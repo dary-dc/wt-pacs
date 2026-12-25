@@ -1,4 +1,4 @@
-// The channels visit's page: docs/app/evidence/port-to-worker.md §Protocol. The app drives it.
+// The channels visits' page: docs/app/evidence/port-to-worker.md §Protocol, leanest-link-on-the-iphone.md §Protocol. The app drives it.
 const worker = new Worker('worker.js');
 let load = 'idle';
 
@@ -50,3 +50,25 @@ worker.onmessage = (e) => {
 
 globalThis.channelsCollect = () => worker.postMessage('collect');
 globalThis.channelsStream = (port) => worker.postMessage({ stream: true, port });
+
+async function serviceWorkerProbe() {
+  if (!navigator.serviceWorker) return 'navigator.serviceWorker undefined';
+  try {
+    const registration = await navigator.serviceWorker.register('frames.js');
+    return `registered, scope ${registration.scope}`;
+  } catch (err) {
+    return String(err);
+  }
+}
+
+globalThis.channelsLean = async () => {
+  let shared = null;
+  let sharedError = null;
+  try {
+    shared = new SharedWorker('side.js').port;
+  } catch (err) {
+    sharedError = String(err);
+  }
+  const lean = { serviceWorker: await serviceWorkerProbe(), sharedError, crossOriginIsolated: globalThis.crossOriginIsolated };
+  worker.postMessage({ lean }, shared ? [shared] : []);
+};

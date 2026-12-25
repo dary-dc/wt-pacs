@@ -1,65 +1,14 @@
-// Our worker's end of the channels visit: stamps each arrival, then checks its bytes. port-to-worker.md §Protocol.
-const arrivals = [];
-const errors = [];
+// Our worker's end of the channels visits: stamps each arrival, then checks its bytes. port-to-worker.md §Protocol;
+// the lean visit's arms: leanest-link-on-the-iphone.md §Protocol.
+importScripts('frames.js');
 let socket;
+const sides = [];
 
-function arrive(via, buffer, start = 0) {
-  const t = performance.now();
-  const bytes = new Uint8Array(buffer, start);
-  const head = new DataView(buffer, start, 8);
-  const block = head.getUint32(0, true);
-  const seq = head.getUint32(4, true);
-  let exact = true;
-  for (let i = 8; i < bytes.length; i++) {
-    if (bytes[i] !== ((i + 7 * block + 13 * seq) & 0xff)) { exact = false; break; }
-  }
-  arrivals.push([block, seq, t, bytes.length, exact, via]);
-}
-
-// A frame, on the stream or as one socket message: u32 little-endian length, a kind byte (0 a message, 1 a ping: u32 sequence), the body.
 function frame(via, kind, buffer, start) {
   if (kind === 0) return arrive(via, buffer, start);
   const seq = new DataView(buffer, start, 4).getUint32(0, true);
   if (via === 'socket-worker') socket.send(`pong ${seq} ${performance.now()}`);
   else fetch(`/channels/pong?seq=${seq}&tw=${performance.now()}`);
-}
-
-async function readStream(reader) {
-  const head = new Uint8Array(5);
-  let headAt = 0;
-  let body = null;
-  let bodyAt = 0;
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) return;
-    let at = 0;
-    while (at < value.length) {
-      if (!body) {
-        const n = Math.min(5 - headAt, value.length - at);
-        head.set(value.subarray(at, at + n), headAt);
-        headAt += n;
-        at += n;
-        if (headAt < 5) break;
-        body = new Uint8Array(new DataView(head.buffer).getUint32(0, true));
-        headAt = 0;
-        bodyAt = 0;
-      }
-      const n = Math.min(body.length - bodyAt, value.length - at);
-      body.set(value.subarray(at, at + n), bodyAt);
-      bodyAt += n;
-      at += n;
-      if (bodyAt === body.length) {
-        frame('scheme-worker', head[4], body.buffer, 0);
-        body = null;
-      }
-    }
-  }
-}
-
-async function openStream() {
-  const response = await fetch('/channels/stream');
-  readStream(response.body.getReader()).catch((err) => errors.push(String(err)));
-  return response.status;
 }
 
 // Resolves with "open", or with what refused it: the thrown error, or the close's code and reason.
@@ -82,6 +31,50 @@ function openSocket(port) {
   });
 }
 
+// One response a frame: the app answers each `/channels/next` with the next message, whole.
+async function eachFrame() {
+  for (;;) {
+    const response = await fetch('/channels/next');
+    if (response.status !== 200) return;
+    arrive('scheme-each', await response.arrayBuffer());
+  }
+}
+
+const within = (ms, promise, late) => Promise.race([promise, new Promise((r) => setTimeout(() => r(late), ms))]);
+
+// A side worker's port: its `ready` settles the promise; its collected arrivals are moved onto this worker's clock.
+function side(port, via) {
+  sides.push(port);
+  return within(5000, new Promise((resolve) => {
+    port.onmessage = (m) => {
+      if (m.data.ready) return resolve(m.data);
+      const shift = m.data.timeOrigin - performance.timeOrigin;
+      for (const a of m.data.arrivals) arrivals.push([a[0], a[1], a[2] + shift, a[3], a[4], a[5]]);
+      errors.push(...m.data.errors);
+      port.collected();
+    };
+  }), { ready: via, error: 'no answer in 5 s' });
+}
+
+function sideWorkers(shared) {
+  const ready = [shared ? side(shared, 'shared-worker') : { ready: 'shared-worker', error: 'no port from the page' }];
+  try {
+    const nested = new Worker('side.js');
+    nested.onerror = (e) => errors.push(`nested-worker: ${e.message}`);
+    ready.push(side(nested, 'nested-worker'));
+  } catch (err) {
+    ready.push({ ready: 'nested-worker', error: String(err) });
+  }
+  return Promise.all(ready);
+}
+
+const collectSides = () => Promise.all(sides.map((port) => within(5000, new Promise((done) => {
+  port.collected = done;
+  port.postMessage('collect');
+}))));
+
+const ready = (extra) => postMessage({ ready: true, ...extra, webTransportInWorker: typeof self.WebTransport, userAgent: navigator.userAgent });
+
 onmessage = (e) => {
   if (e.data === 'ports') {
     const [toWorker, sync] = e.ports;
@@ -89,10 +82,14 @@ onmessage = (e) => {
     sync.onmessage = (m) => sync.postMessage(`pong ${m.data.split(' ')[1]} ${performance.now()}`);
     postMessage({ ready: true, listenerInWorker: typeof self.nativeListener, userAgent: navigator.userAgent });
   } else if (e.data.stream) {
-    Promise.all([openStream(), openSocket(e.data.port)]).then(([status, socketState]) =>
-      postMessage({ ready: true, status, socket: socketState, webTransportInWorker: typeof self.WebTransport, userAgent: navigator.userAgent }))
+    Promise.all([openStream('scheme-worker', frame), openSocket(e.data.port)]).then(([status, socketState]) => ready({ status, socket: socketState }))
+      .catch((err) => postMessage({ ready: true, error: String(err) }));
+  } else if (e.data.lean) {
+    eachFrame().catch((err) => errors.push(`scheme-each: ${err}`));
+    Promise.all([openStream('scheme-worker', frame), openStream('scheme-pieces'), openStream('scheme-offmain'), sideWorkers(e.ports[0])])
+      .then(([status, pieces, offmain, sideStates]) => ready({ status, pieces, offmain, sides: sideStates, ...e.data.lean }))
       .catch((err) => postMessage({ ready: true, error: String(err) }));
   } else if (e.data === 'collect') {
-    postMessage({ arrivals, errors });
+    collectSides().then(() => postMessage({ arrivals, errors }));
   } else arrive(e.data.via, e.data.buffer);
 };

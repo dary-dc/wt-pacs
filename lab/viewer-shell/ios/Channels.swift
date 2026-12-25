@@ -1,5 +1,6 @@
 // The `channels` visit: the app's messages to our worker by a scheme response kept open and by a loopback WebSocket, against
-// evaluateJavaScript and the page's main thread: docs/app/evidence/port-to-worker.md. Writes Documents/channels.json.
+// evaluateJavaScript and the page's main thread: docs/app/evidence/port-to-worker.md; the lean visit's arms beside them:
+// docs/app/evidence/leanest-link-on-the-iphone.md. Writes Documents/channels.json.
 import Network
 import QuartzCore
 import WebKit
@@ -10,7 +11,10 @@ final class Channels {
   let note: (String) -> Void
   let plan: [String: Any]
   let blocks: [[String: Any]]
-  var stream: WKURLSchemeTask?
+  var streams: [String: WKURLSchemeTask] = [:]
+  var next: WKURLSchemeTask?
+  var eachQueue: [Data] = []
+  let offMain = DispatchQueue(label: "channels.offmain")
   var listener: NWListener?
   var socket: NWConnection?
   var listening = false
@@ -40,7 +44,8 @@ final class Channels {
 
   func start() {
     listen { port in
-      self.webView.evaluateJavaScript("channelsStream(\(port))", completionHandler: nil)
+      let open = self.plan["lean"] as? Bool == true ? "channelsLean()" : "channelsStream(\(port))"
+      self.webView.evaluateJavaScript(open, completionHandler: nil)
       self.whenSet("__channelsReady") { ready in
         self.ready = ready
         self.log("ready")
@@ -91,14 +96,16 @@ final class Channels {
     }
   }
 
-  /// `/channels/stream` is kept open and written to; `/channels/pong` is the worker's answer to a ping on it.
+  /// `/channels/stream?arm=` is kept open and written to; `/channels/next` is answered with the next message, whole;
+  /// `/channels/pong` is the worker's answer to a ping on the `scheme-worker` stream.
   func scheme(_ task: WKURLSchemeTask, _ url: URL) {
-    let fields = headers.merging(["Content-Type": "application/octet-stream", "Cache-Control": "no-store"]) { $1 }
-    task.didReceive(HTTPURLResponse(url: url, statusCode: url.path.hasSuffix("/stream") ? 200 : 204, httpVersion: "HTTP/1.1", headerFields: fields)!)
-    if url.path.hasSuffix("/stream") { stream = task; return }
-    let now = Channels.millis()
     let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
     let value = { (name: String) in items.first { $0.name == name }?.value }
+    if url.path.hasSuffix("/next") { next = task; return answerNext() }
+    let fields = headers.merging(["Content-Type": "application/octet-stream", "Cache-Control": "no-store"]) { $1 }
+    task.didReceive(HTTPURLResponse(url: url, statusCode: url.path.hasSuffix("/stream") ? 200 : 204, httpVersion: "HTTP/1.1", headerFields: fields)!)
+    if url.path.hasSuffix("/stream") { streams[value("arm") ?? "scheme-worker"] = task; return }
+    let now = Channels.millis()
     if let seq = value("seq").flatMap(Int.init), let tw = value("tw").flatMap(Double.init) {
       pings.append([pingSent[seq] ?? NSNull(), tw, now])
     }
@@ -106,8 +113,22 @@ final class Channels {
   }
 
   func stopped(_ task: WKURLSchemeTask) {
-    if stream === task { stream = nil; note("stream stopped by the page") }
+    for (arm, t) in streams where t === task { streams[arm] = nil; note("\(arm) stream stopped by the page") }
+    if next === task { next = nil }
   }
+
+  func answerNext() {
+    guard let task = next, !eachQueue.isEmpty else { return }
+    next = nil
+    let body = eachQueue.removeFirst()
+    let fields = headers.merging(["Content-Type": "application/octet-stream", "Cache-Control": "no-store", "Content-Length": String(body.count)]) { $1 }
+    task.didReceive(HTTPURLResponse(url: task.request.url!, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: fields)!)
+    task.didReceive(body)
+    task.didFinish()
+  }
+
+  /// The `scheme-pieces` arm's didReceive size, bytes.
+  static let piece = 64 << 10
 
   /// u32 little-endian length, a kind byte (0 a message, 1 a ping), the body: worker.js reads it.
   static func framed(_ kind: UInt8, _ body: Data) -> Data {
@@ -117,7 +138,18 @@ final class Channels {
     return head + body
   }
 
-  func push(_ kind: UInt8, _ body: Data) { stream?.didReceive(Channels.framed(kind, body)) }
+  func push(_ kind: UInt8, _ body: Data, arm: String = "scheme-worker") { streams[arm]?.didReceive(Channels.framed(kind, body)) }
+
+  func pushPieces(_ body: Data) {
+    let framed = Channels.framed(0, body)
+    for start in stride(from: 0, to: framed.count, by: Channels.piece) { streams["scheme-pieces"]?.didReceive(framed.subdata(in: start..<min(start + Channels.piece, framed.count))) }
+  }
+
+  /// didReceive from a queue of the app's own: WebKit runs it on the app's main run loop and waits (the page's §Source).
+  func pushOffMain(_ body: Data) {
+    let framed = Channels.framed(0, body)
+    offMain.async { self.streams["scheme-offmain"]?.didReceive(framed) }
+  }
 
   /// One frame, one binary WebSocket message.
   func pushSocket(_ kind: UInt8, _ body: Data) {
@@ -148,19 +180,16 @@ final class Channels {
     if seq == plan["messages"] as! Int { return DispatchQueue.main.asyncAfter(deadline: .now() + ms("tailMs"), execute: next) }
     let block = b["block"] as! Int
     let bytes = Channels.message(block, seq, b["bytes"] as! Int)
-    if b["arm"] as! String == "scheme-worker" {
-      let sent = Channels.millis()
-      push(0, bytes)
-      sends.append([block, seq, sent])
-    } else if b["arm"] as! String == "socket-worker" {
-      let sent = Channels.millis()
-      pushSocket(0, bytes)
-      sends.append([block, seq, sent])
-    } else {
-      let text = bytes.base64EncodedString()
-      let sent = Channels.millis()
-      webView.callAsyncJavaScript("deliver(text)", arguments: ["text": text], in: nil, in: .page, completionHandler: nil)
-      sends.append([block, seq, sent])
+    let arm = b["arm"] as! String
+    let text = arm == "eval-main" ? bytes.base64EncodedString() : ""
+    sends.append([block, seq, Channels.millis()])
+    switch arm {
+    case "scheme-pieces": pushPieces(bytes)
+    case "scheme-offmain": pushOffMain(bytes)
+    case "scheme-each": eachQueue.append(bytes); answerNext()
+    case "socket-worker": pushSocket(0, bytes)
+    case "eval-main": webView.callAsyncJavaScript("deliver(text)", arguments: ["text": text], in: nil, in: .page, completionHandler: nil)
+    default: push(0, bytes, arm: arm)
     }
     DispatchQueue.main.asyncAfter(deadline: .now() + ms("gapMs")) { self.send(b, seq + 1, next) }
   }

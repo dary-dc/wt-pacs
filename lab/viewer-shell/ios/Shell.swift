@@ -119,7 +119,7 @@ final class AppScheme: NSObject, WKURLSchemeHandler {
   func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
     let url = task.request.url!
     if url.path == "/carrier" { _ = Carrier(task); return }
-    if url.path == "/channels/stream" || url.path == "/channels/pong" { return Channels.current!.scheme(task, url) }
+    if ["/channels/stream", "/channels/pong", "/channels/next"].contains(url.path) { return Channels.current!.scheme(task, url) }
     if url.path.hasPrefix("/carrier/") { return Carrier.control(task, url) }
     guard let body = try? Data(contentsOf: site.appendingPathComponent(url.path)) else {
       task.didReceive(HTTPURLResponse(url: url, statusCode: 404, httpVersion: "HTTP/1.1", headerFields: headers)!)
