@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 05:13 UTC
-heartbeat: 2026-12-25 05:14 UTC
+heartbeat: 2026-12-25 05:31 UTC
 by: Q24uj363
-outputs: (none yet)
+outputs: claude/fill-not-asked-again-flake d6d0d951e
 
 ## Resume
 
+2026-12-25 05:31 UTC: d6d0d951e: protocol docs/client/evidence/fill-stops-after-ask.md, loop lab/ask-during-fill-loop/run.sh, workflow ask-during-fill-loop.yml (idle+busy, 200 runs each); local 455 runs green (4 cores, 150 under yes-load); next: read the workflow's run, gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/fill-not-asked-again-flake
 2026-12-25 05:14 UTC: branch claude/fill-not-asked-again-flake made at release-v0 2b7610d05; next: reproduce ask-during-fill?client=downloader in a local loop, then the 200-run CI workflow
 2026-12-25 05:13 UTC: claimed. Next: the brief.
 
