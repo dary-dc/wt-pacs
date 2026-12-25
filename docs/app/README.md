@@ -76,5 +76,7 @@ Nothing yet.
 4. **The iOS page's start-up guard** in an app, already asked in
    [`../native/evidence/ios-shell.md`](../native/evidence/ios-shell.md): every kept way on iOS needs the answer.
 5. **Which family to carry on** ([`decision.md`](decision.md): the page kept, the network native, provisional until an iPhone runs the page), after the trials: the page kept keeps every line and one client; no web view keeps
-   the Rust and adds every screen, a second client to keep beside the browser's.
+   the Rust and adds every screen, a second client to keep beside the browser's. On one emulator the page kept costs
+   about 2 × Compose's memory and 1.7 × its processor, as much as Chrome (*measured*, ratios only,
+   [`evidence/client-cost-emulated.md`](evidence/client-cost-emulated.md)); a phone's check is owed. Where it goes, by part and route, and what of it the page could shed: [`evidence/resources-by-route.md`](evidence/resources-by-route.md) (*theory*; outside the frames, which both arms hold alike, the web engine is 4.1 × at peak; on iOS the frames' process has no readable limit).
 6. **Trials for .NET MAUI and full Rust** (*WA* §6 trials 6 and 7): each is named, none is planned.
