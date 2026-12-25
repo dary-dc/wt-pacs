@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 03:24 UTC
-heartbeat: 2026-12-25 06:18 UTC
+heartbeat: 2026-12-25 06:29 UTC
 by: La27Qq1Q
 outputs: claude/app-shell-tauri-arm c1926eb45
 
 ## Resume
 
+2026-12-25 06:29 UTC: 06:29 run 51718621527 done, rows pushed: serial 6 of 45 stalled, own 0 of 60, plain 0 of 60; each stall's missing modules = server sockets holding unread GETs. Next: results in §Where the start stops, design.md line, line doc, result
 2026-12-25 06:18 UTC: 06:18 run 51718621527: snapshot step running; waiting. Next: download viewer-tauri-android, commit rows, results
 2026-12-25 05:47 UTC: 05:47 run 51718621527: stock step done (82 min), snapshot running; waiting. Next: download viewer-tauri-android, commit rows, results
 2026-12-25 05:28 UTC: 05:28 run 51718621527 still running; waiting. Next: download viewer-tauri-android, commit rows, results
