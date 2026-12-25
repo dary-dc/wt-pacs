@@ -170,8 +170,8 @@ write stalled, and why only on stock 133.
 
 **Across both runs:** the localhost arm loaded 34 of 36 visits; the two that did not are both on stock 133 (2 of 18
 there, 0 of 18 on the snapshot), each a stall of the plugin's serving after its first files. *VS*'s plain shell: none of
-its 9 on each WebView (one counted run). Appended: APP-SHELL-TAURI-LOCALHOST-STALL (the plugin's loop answering each request on its own
-thread, rerun until 36 stock visits), with its review.
+its 9 on each WebView (one counted run). Appended: a row running the plugin's loop answering each request on its own thread, until 36 stock
+visits, with its review.
 
 ## The plugin answering each request on its own thread (protocol, 2026-12-25)
 
@@ -200,6 +200,28 @@ stall in 36 is reported as "not shown at this count", and leaves the fix unshown
 A *stall* is a visit whose page never reports (its row a timeout). **Limits:** §Limits; a rate of 2 in 18 seen once and again leaves room for a stall-free 36 by chance (*derived*: at 1 in
 9 per visit, 36 visits pass clean about 1.4% of the time).
 
+**Results, 2026-12-25** (*measured*, run 51701275023 at `231dfd91b`, the protocol at `c01eedbe9`; rows and the trace
+in [`viewer-in-tauri/stall-51701275023-231dfd91b/`](viewer-in-tauri/stall-51701275023-231dfd91b/); the same emulator,
+stock 133.0.6943.137 and snapshot 1779747). **Refuted: the threaded plugin stalls too.**
+
+| arm | stock 133 | snapshot | stalls |
+| --- | --- | --- | --- |
+| localhost (each write on its own thread) | 7 visits, then stopped: round 3's first visit never loaded | 9 visits, round 2's return never loaded | 2 of 16 |
+| localhost-serial (2.4.0's loop, the mutant) | 36 visits, rounds 2, 7 and 11's second visit never loaded | 9 visits, every round's second visit never loaded | 6 of 45 |
+
+The stock threaded arm stopped at 7 by `run.sh`'s rule (a first visit that never reports stops its way of serving), so
+the 36 asked were not reached; one stall refutes it regardless. Every visit that loaded passed what §Results'
+localhost cells pass (`verdict.py` on the rows). **The trace names no stalled write:** in each of the eight
+visits that never loaded, every response served was written (33, 34 or, on the return, 29 of each), and the page's own
+resource list shows each of them ended. The last files are always the decoders' (`htj2k.js`, `xxh3.js`, `wasm-glue.js`,
+`openjph.js` and `.wasm`, `xxh3.wasm`); a visit that loads asks `/client/view/view-worker.js` next, and these never ask
+it. So **the server is not where it stops: the page stops asking**, after it has the decoders' files and before the view
+starts its worker. *Theory, not shown:* one of the steps between, the digest check of each built file
+(`client/decode/wasm-glue.js`, `crypto.subtle.digest`) or the WebAssembly start of the decoder, does not finish.
+The mutant stalled about as often (6 of 45 against 2 of 16, both near 1 in 8; the snapshot, 0 of 18 before, now 4 of
+18), so the plugin's threading is not the cause, and the fix does not belong upstream. Scope: one emulator, two
+WebViews, one series; behaviour only. Appended: a row finding where the page's start stops, and its fix, with its review.
+
 ## Count (derived, by hand, 2026-12-24)
 
 Non-blank lines that are not comments, beside the shared page, relay and driver.
@@ -218,24 +240,27 @@ chain more (Rust's mobile targets, the Tauri command, Gradle 9 or xcodegen).
 ## Which shell leads (derived, 2026-12-25)
 
 **iOS: level.** Tauri's scheme and the plain WKWebView shell give the same cells; Tauri's app code there is its shared
-Rust and configuration, the plain shell's about 50 lines of Swift. **Android: the plain shell, narrowly, on behaviour.**
-Tauri needs its localhost plugin (its own protocol does not start the decoders, as predicted), and that plugin stalled 2
-of 18 visits on stock 133 where the plain shell's server stalled none of its 9; on the snapshot the two are level. On app code
-Tauri needs about half. The order is not final: if APP-SHELL-TAURI-LOCALHOST-STALL removes the stall with a plugin
-answering each request on its own thread, the two are level on Android too, and what separates them is the QUIC part's
+Rust and configuration, the plain shell's about 50 lines of Swift. **Android: open, on behaviour.**
+Tauri needs its localhost plugin (its own protocol does not start the decoders, as predicted), and with it 10 of 97
+visits never loaded across three runs, on both WebViews; the plain shell's server: none of its 9 on each. The plugin's
+writes are cleared (§The plugin answering each request on its own thread): the page stops asking, so the plain shell may
+not be free of it at a count its 9 visits cannot show. The row appended for the page's start decides it. On app code Tauri needs about
+half. If the stall is the page's, the two are level on Android too, and what separates them is the QUIC part's
 language, `quic.md` §5 item 1, the owner's open decision: the Rust core on both phones would sit in Tauri's own process
 with no binding, while the plain shells need one binding per system (UniFFI or JNI and Swift); a native part in each
-system's own language favours the plain shells, which then need no Rust at all. Scope: §Results' and §Rerun's.
+system's own language favours the plain shells, which then need no Rust at all. Scope: §Results', §Rerun's and the threaded plugin's run.
 
 ## In plain words, for the owner
 
 We built the viewer into a Tauri app, the cross-platform framework, and ran it through exactly the tests the two plain
 apps passed. On iPhones (simulated) it behaves exactly like the plain app. On Android (emulated), Tauri's normal way of
 loading pages breaks our decoders, as we expected, so the page has to come from Tauri's small built-in web server. That
-works too, isolated where the phone's web view allows it, except that twice in 36 loads on the older web view the
-server stopped answering partway through and the page never finished loading. The trace shows the page asked and the
-server went quiet. Its code answers one request at a time, which would explain it, but that is not yet shown, so a
-follow-up row tries a version that answers each request separately. Tauri needs about half the app code of the two
+works too, isolated where the phone's web view allows it, except that about one load in ten never finished. We
+suspected Tauri's little server, which answers one request at a time, and tried a version that answers each request on
+its own: it stalled just as often, and a trace of every answer shows the server sent everything the page asked for. The
+page itself stops asking, right after it has fetched the image decoders and before it starts drawing. So the fault is
+most likely in our page's start on Android's web view, not in Tauri, and it may hit the plain Android app too; it ran
+too few loads to show it. A new row finds where the page stops and fixes it. Tauri needs about half the app code of the two
 plain apps, in Rust instead of Swift and Kotlin. Which one to pick mostly depends on your choice of language for the
 network part on phones: Rust favours Tauri, and each system's own language favours the plain apps. Nothing here ran on
 a real phone, and no time from it is a phone's.
