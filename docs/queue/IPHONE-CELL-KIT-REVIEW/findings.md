@@ -60,5 +60,6 @@ said hello`, verdict none), because `judged` checks the hello before the kill: a
   should say the job failed and the reader changed at `02cbe109b`, then the rows were re-read.
 * m2. Boundary mutants survive: the 2 s and 10 s silences and the 1.05 × and 1.50 × ratios taken as `>` for `>=` (or
   back); no test sits on a bound.
-* m3. The tip's run, 51841968675 at `02cbe109b` (the reader's fix and `ps -ww`), was running when this was written:
-  §Result says its reading.
+* m3. CI never read the tip: run 51841968675 at `02cbe109b` (the reader's fix and `ps -ww`) was cancelled at 20:29 by
+  IPHONE-CELL-KIT-FIX's first push (`500455b8e`, run 51843741653). Reading the faults step at the fix's tip falls to
+  IPHONE-CELL-KIT-FIX-REVIEW.
