@@ -1,0 +1,11 @@
+wt_url=https://127.0.0.1:4433/
+ws_url=wss://127.0.0.1:4433/
+cert_sha256=ae11b92f2019920459d2283b3d2d225ab8a9bce55ae76d7116c6e873ebabc0c9
+series=lab/htj2k-transports/.series/series.sbnd
+frames=50
+read_fast_path=preadv2
+read_ring=available
+bind=127.0.0.1
+transport=congestion=bbr
+lab_get=port=4434,path=/series.bin,congestion=bbr
+telemetry=absent
