@@ -84,6 +84,8 @@ Medians (range) over the valid opens:
 * **The 28 "unheard"** are switches "to 52" that come 0.130 s (0.100–0.212) before each move to LTE. In the raw log their request is one kept for
   some other apps by number, not the phone's own default request; network 52 is most likely Android's "no network" placeholder (*theory*). Counted from that earlier line, the app hears
   of LTE after **0.152 s (0.118–0.227)**: the 0.19 s limit between `k` 1 and 2 falls inside that range. The reader's anchor is the later line, as registered for "the first decision"; which one is right is not decided here.
+  One loss's five lines in full, masked: `os-switch-lines-masked.txt`. Over the run, all 56 lines to 52 are other apps' requests; the phone's own request (`callbackRequest: 1`)
+  moves only to a real network, 56 of 56.
 * The app's first word is the loss, not the new network: its default `onLost` comes 0.012 s (0.003–0.042) before that earlier line, and LTE's `onAvailable` 0.164 s (0.131–0.233) after `onLost`.
 * Wi-Fi's return: `D_os` 0.024 s (0.016–0.077), 28 values.
 * The published phone logs are filtered (`tools/net_filter.py`: no address, name or other app); the reader's output on them is byte for byte the same. The raw ones stay on the laptop.
