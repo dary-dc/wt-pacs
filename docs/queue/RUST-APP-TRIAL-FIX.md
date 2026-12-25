@@ -6,6 +6,7 @@ outputs: claude/rust-app-trial, 5bef29211, PR 901
 
 ## Resume
 
+2026-12-25 20:32 UTC: At 5bef29211. Full gate stops at its prerequisites (no WASM client: wasm32 target and wasm-pack absent, not installed by rule); running gate --parts lab,native; line docs, comment budget, lab_lock_follows_root checked by hand. Waiting on CI rust-app run 51843867629 for the fit rows.
 2026-12-25 20:32 UTC: Code and docs pushed to 5bef29211 (B1, M3, fit visit, merge, M2, m1 m2 m5 m6). Running: gate.sh (log to /tmp/wt-ledger/docs/queue/RUST-APP-TRIAL-FIX/gate.log), CI rust-app run 51843867629 on 4d2af95a2. Next: read the fit rows from its artifacts (verdict.mjs), write §Fit and the verdict/plain words, open nothing new (PR 901 exists).
 2026-12-25 20:31 UTC: Pushed c556e723a (B1), M3 verdict drag, fit visit, merge of release-v0 (5711f9c8d), line doc 12281 B (4d2af95a2). CI rust-app run on 4d2af95a2 in flight. Next: gate.sh in parallel; docs page M1/M2/M3/m1 m2 m5 m6; read the run's fit rows.
 2026-12-25 20:26 UTC: B1 pushed c556e723a (own workspace+lock; lab_lock_follows_root [] here, 47 on 24ee286bb). Next: M3 verdict.mjs drag from layout, M1 fit step in app+runners+verdict, then docs M1/M2/m*, merge release-v0, trim line doc, gate.
