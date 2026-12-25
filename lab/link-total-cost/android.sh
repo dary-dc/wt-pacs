@@ -24,8 +24,10 @@ WEBVIEW=$(adb shell dumpsys webviewupdate | grep -m1 -i 'current webview package
 hash="$(openssl x509 -in "$C/cert.pem" -outform DER | openssl dgst -sha256 | awk '{print $NF}')"
 adb install -r "$KIT/shell.apk" >/dev/null
 
-trap 'adb shell "pkill -f $DIR/ || true"; adb shell svc power stayon false || true' EXIT
-adb shell "pkill -f $DIR/ || true; rm -rf $DIR && mkdir -p $DIR"
+# By name: `pkill -f` on the folder would match its own shell's command line.
+STOP="pkill -x series-server; pkill -x loopback-relay; true"
+trap 'adb shell "$STOP"; adb shell svc power stayon false || true' EXIT
+adb shell "$STOP; rm -rf $DIR && mkdir -p $DIR"
 adb push "$BINS/series-server" "$BINS/loopback-relay" "$SBND" \
   "$C/cert.pem" "$C/key.pem" "$DIR/" >/dev/null
 adb shell "chmod 755 $DIR/series-server $DIR/loopback-relay"
