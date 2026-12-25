@@ -1301,6 +1301,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | HOST-SERVES-THE-PROBE-PAGE-REVIEW | 12-25 21:45 | HOST-SERVES-THE-PROBE-PAGE done | blind, §Reviews; not merged | 12-30 20:00 |
 | CALLBACK-APP-START-LINE (the reader voids every switch when the app started before the phone's log) | 12-25 21:45 | — | `claude/callback-app-start-line` from `claude/release-v0`, a draft PR into `claude/release-v0`; `lab/devices/callback_times.py` or the driver's log, one of them | 12-30 12:00 |
 | CALLBACK-APP-START-LINE-REVIEW | 12-25 21:45 | CALLBACK-APP-START-LINE done | blind, §Reviews; not merged | 12-30 20:00 |
+| FRAME-BUFFER-REUSE-THEORY (a fresh buffer for every decoded picture is 12 % of the decode on one runner; when would reusing one help a reader) | 12-25 22:00 | — | theory, `docs/client/evidence/frame-memory-ownership.md` extended on `claude/frame-buffer-reuse` from `claude/release-v0`, a draft PR into it; no product change | 12-30 12:00 |
+| FRAME-BUFFER-REUSE-THEORY-REVIEW | 12-25 22:00 | FRAME-BUFFER-REUSE-THEORY done | blind, §Reviews; not merged | 12-30 20:00 |
 | PAGE-FAILURES-SHOWN-FIX-2 (appended by PAGE-FAILURES-SHOWN-FIX-REVIEW, 12-25: CI's gate red on PR 903; the downloader test fails under load on its head) | 12-25 19:45 | — | `claude/page-failures-shown-fix`, PR 903, pushed on | 12-31 12:00 |
 | PAGE-FAILURES-SHOWN-FIX-2-REVIEW | 12-25 19:45 | PAGE-FAILURES-SHOWN-FIX-2 done | blind, §Reviews; not merged | 12-31 12:00 |
 ## The phone: one sitting
@@ -9965,3 +9967,25 @@ Correct the page's order in place. Nothing is run on a phone. Ends with the plai
 ### CALLBACK-APP-START-LINE-REVIEW
 
 As §Reviews.
+
+### FRAME-BUFFER-REUSE-THEORY (appended 2026-12-25, from COPIES-SOCKET-TO-SCREEN)
+
+*Found (measured, one ubuntu runner, headless Chromium 141, `dbts_a1`, 5 rounds, ratios only; PR 931):* no copy between the
+socket and the texture shows, but the fresh frame buffer taken for every decoded picture is 12 % of the decode.
+`frame-memory-ownership.md` holds a ring of frame slots (choice (c)), not built. Since then the owner's word is that the
+memory of decoded frames follows the device's free memory and our own use, never a constant, so a ring of a fixed size is out.
+*Answer from the sources, simplest first:* (1) what the 12 % is: the allocation, the kernel's zeroed pages at first touch,
+or the collector; which of them a reused buffer avoids, and which it only moves. (2) **When it can help at all:** a buffer
+can be reused only once a frame has been let go. A series held whole lets none go, so its opening fill takes fresh memory
+for every frame with or without reuse; say for which series and gestures (opening fill, scroll past the window, a jump, the
+next series) a reader would see anything, and how much at the fixtures' sizes and `link-conditions.md`'s links, where the
+link and not the decoder sets the pace. (3) The least code that reuses: a frame let go hands its buffer to the next decode
+of the same size, with the present budget deciding how many exist; what stops a slot being written while it is painted, checked
+or written to disk; what happens when the budget shrinks. Compare with (c) and with doing nothing.
+*Rule, before reading on:* no change is proposed for a gain a reader would not see in a common gesture; then the page says
+so and closes the ring. *If* one is seen, name the one cheapest cell on a phone that would settle it; build nothing.
+Ends with the plain-prose explanation for the owner.
+
+### FRAME-BUFFER-REUSE-THEORY-REVIEW
+
+As §Reviews, an advocate for reuse and one for leaving it as it is.
