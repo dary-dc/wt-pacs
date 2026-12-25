@@ -112,7 +112,7 @@ impl Session {
 /// `media` holds a clone of the connection, so without this a dropped session goes on being sent what it asked.
 impl Drop for Session {
     fn drop(&mut self) {
-        self.close();
+        self.connection.close(0u32.into(), b"done");
     }
 }
 
