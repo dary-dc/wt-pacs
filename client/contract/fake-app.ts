@@ -114,8 +114,8 @@ function bridge(port: MessagePort, url: string, memory: Memory | null) {
     flush();
   };
   ws.onclose = ({ code, reason }) => {
-    // A place the page was never told of is the app's to take back; every other one the page gives back.
-    if (memory && current?.at != null && current.have < 8) memory.places.giveBack(current.at);
+    // An envelope never whole is the app's to take back; the page gives back every whole one.
+    if (memory && current?.at != null) memory.places.giveBack(current.at);
     if (memory?.flush === flush) memory.flush = () => {};
     post({ link: "close", code, reason });
     port.close();

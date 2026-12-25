@@ -184,7 +184,6 @@ function portLink(app: AppGift, target: string, sink: Sink): Link {
   const end = (code: number, reason: string) => {
     if (ended) return;
     ended = true;
-    port.onmessage = null;
     opened.reject(new Error(`the app's link closed (${code} ${reason})`));
     sink.closed(code, reason);
     cutShort();
@@ -196,6 +195,8 @@ function portLink(app: AppGift, target: string, sink: Sink): Link {
   const placed = (at: number, n: number) => {
     const head = new DataView(shared!.buffer, at, 8);
     const whole = 4 + head.getUint32(0, false), index = head.getUint32(4, false);
+    // A frame the app finished after this session ended is not read, but its place still goes back.
+    if (ended) return void (n === whole && giveBack(at));
     if (n < 8 || n > whole) return end(1002, `the app told of ${n} bytes of an envelope of ${whole}`);
     sink.landing(index, !landing.has(at));
     if (n < whole) return void landing.set(at, index);
@@ -203,10 +204,11 @@ function portLink(app: AppGift, target: string, sink: Sink): Link {
     if (!sink.placed(index, shared!.subarray(at + 8, at + whole))) giveBack(at);
   };
   const cutShort = () => {
-    for (const [at, index] of landing) sink.cut(index, `truncated: the link ended inside frame ${index}`), giveBack(at);
+    for (const index of landing.values()) sink.cut(index, `truncated: the link ended inside frame ${index}`);
     landing.clear();
   };
   port.onmessage = ({ data }) => {
+    if (ended && !(typeof data === "string" && data.startsWith('{"link":"at"'))) return;
     if (typeof data !== "string") return void sink.bytes(new Uint8Array(data as ArrayBuffer));
     if (!data.startsWith('{"link"')) return void sink.text(data);
     const m = JSON.parse(data) as { link: string; at?: number; n?: number; code?: number; reason?: string };

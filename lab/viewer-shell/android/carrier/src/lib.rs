@@ -10,6 +10,7 @@ use native_client::transport::{cert_hash, Windows, ALPN};
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, OnceLock};
 use tokio::sync::{mpsc, Notify};
+use tokio::task::JoinSet;
 use wtransport::quinn;
 use wtransport::tls::client::{build_default_tls_config, ServerHashVerification};
 use wtransport::tls::{rustls::RootCertStore, Sha256Digest};
@@ -127,9 +128,9 @@ pub enum ToPage {
 }
 
 pub struct Session {
-    control: mpsc::UnboundedSender<String>,
+    /// The page's FoD messages; `None` closes the session.
+    control: mpsc::UnboundedSender<Option<String>>,
     pub events: Mutex<mpsc::Receiver<ToPage>>,
-    stop: Arc<Notify>,
 }
 
 pub fn runtime() -> &'static tokio::runtime::Runtime {
@@ -151,13 +152,8 @@ impl Session {
         let opening = opening_ask(query);
         let (to_page, events) = mpsc::channel(256);
         let (control, from_page) = mpsc::unbounded_channel();
-        let stop = Arc::new(Notify::new());
-        let stopped = stop.clone();
         runtime().spawn(async move {
-            let ended = tokio::select! {
-                r = run(&server, pin, opening, ring, from_page, to_page.clone()) => r,
-                _ = stopped.notified() => Ok(()),
-            };
+            let ended = run(&server, pin, opening, ring, from_page, to_page.clone()).await;
             let (code, reason) = match ended {
                 Ok(()) => (1000, "closed".to_string()),
                 Err(e) => (1006, format!("{e:#}")),
@@ -171,16 +167,16 @@ impl Session {
         Ok(Self {
             control,
             events: Mutex::new(events),
-            stop,
         })
     }
 
     pub fn send(&self, text: String) {
-        let _ = self.control.send(text);
+        let _ = self.control.send(Some(text));
     }
 
+    /// The link's `close` is the last thing `events` gives, after every reader has stopped.
     pub fn close(&self) {
-        self.stop.notify_one();
+        let _ = self.control.send(None);
     }
 }
 
@@ -189,7 +185,7 @@ async fn run(
     pin: [u8; 32],
     opening: Option<String>,
     ring: Option<Arc<Ring>>,
-    mut from_page: mpsc::UnboundedReceiver<String>,
+    mut from_page: mpsc::UnboundedReceiver<Option<String>>,
     to_page: mpsc::Sender<ToPage>,
 ) -> Result<()> {
     let authority = server.trim_start_matches("https://").trim_end_matches('/');
@@ -209,21 +205,29 @@ async fn run(
     to_page
         .send(ToPage::Text(r#"{"link":"open"}"#.into()))
         .await?;
-    let fods = tokio::spawn(server_fod(control_rx, to_page.clone()));
-    let media = tokio::spawn(media(connection.clone(), ring, to_page));
-    let ended = async {
-        while let Some(json) = from_page.recv().await {
-            if json.starts_with(r#"{"link":"close""#) {
-                break;
-            }
-            control.write_all(&fod_framed(&json)).await?;
+    let mut readers = JoinSet::new();
+    readers.spawn(server_fod(control_rx, to_page.clone()));
+    let ended = loop {
+        tokio::select! {
+            uni = connection.accept_uni() => match uni {
+                Ok(mut uni) => {
+                    let (ring, to_page) = (ring.clone(), to_page.clone());
+                    readers.spawn(async move {
+                        while read_envelope(&mut uni, ring.as_deref(), &to_page).await.is_ok() {}
+                        Ok(())
+                    });
+                }
+                Err(e) => break Err(e.into()),
+            },
+            fod = from_page.recv() => match fod.flatten() {
+                Some(json) => control.write_all(&fod_framed(&json)).await?,
+                None => break Ok(()),
+            },
         }
-        Ok::<(), anyhow::Error>(())
-    }
-    .await;
+    };
     connection.close(0u32.into(), b"done");
-    fods.abort();
-    media.abort();
+    // Every reader stopped, so nothing is told after the close: a place not told whole has gone back with its reader.
+    readers.shutdown().await;
     ended
 }
 
@@ -257,23 +261,6 @@ async fn server_fod(mut rx: quinn::RecvStream, to_page: mpsc::Sender<ToPage>) ->
     }
 }
 
-/// Each uni read on its own, so a frame waits on no other stream.
-async fn media(
-    connection: quinn::Connection,
-    ring: Option<Arc<Ring>>,
-    to_page: mpsc::Sender<ToPage>,
-) {
-    while let Ok(mut uni) = connection.accept_uni().await {
-        let (ring, to_page) = (ring.clone(), to_page.clone());
-        tokio::spawn(async move {
-            while read_envelope(&mut uni, ring.as_deref(), &to_page)
-                .await
-                .is_ok()
-            {}
-        });
-    }
-}
-
 /// One envelope off `uni`: into a place of the shared memory, told as it lands, or as bytes. Errs at a clean end too.
 pub async fn read_envelope<R: tokio::io::AsyncRead + Unpin>(
     uni: &mut R,
@@ -292,31 +279,47 @@ pub async fn read_envelope<R: tokio::io::AsyncRead + Unpin>(
         to_page.send(ToPage::Bytes(envelope)).await?;
         return Ok(());
     };
-    let at = ring.take(whole).await;
-    // SAFETY: the place was just taken for this envelope alone; the page reads it only after `at` tells it whole.
+    let mut held = Held {
+        ring,
+        at: ring.take(whole).await,
+        told_whole: false,
+    };
+    let at = held.at;
+    // SAFETY: the place was just taken for this envelope alone; the page reads it only once told it whole.
     let place = unsafe { std::slice::from_raw_parts_mut(ring.start_of(at), whole) };
     place[..FRAME_HEAD_LEN].copy_from_slice(&head);
     let tell = |n: usize| ToPage::Text(format!(r#"{{"link":"at","at":{at},"n":{n}}}"#));
-    let landed = async {
-        to_page.send(tell(FRAME_HEAD_LEN)).await?;
-        let (mut have, mut told) = (FRAME_HEAD_LEN, FRAME_HEAD_LEN);
-        while have < whole {
-            let n = uni.read(&mut place[have..]).await?;
-            if n == 0 {
-                bail!("the stream ended inside an envelope");
-            }
-            have += n;
-            if have == whole || have - told >= TOLD_EVERY {
-                to_page.send(tell(have)).await?;
-                told = have;
-            }
+    to_page.send(tell(FRAME_HEAD_LEN)).await?;
+    let (mut have, mut told) = (FRAME_HEAD_LEN, FRAME_HEAD_LEN);
+    while have < whole {
+        let n = uni.read(&mut place[have..]).await?;
+        if n == 0 {
+            bail!("the stream ended inside an envelope");
         }
-        Ok(())
-    };
-    // An envelope never whole is the app's to take back; the page gives back every whole one.
-    landed.await.inspect_err(|_| {
-        ring.give_back(at);
-    })
+        have += n;
+        if have - told >= TOLD_EVERY && have < whole {
+            to_page.send(tell(have)).await?;
+            told = have;
+        }
+    }
+    to_page.send(tell(whole)).await?;
+    held.told_whole = true;
+    Ok(())
+}
+
+/// A place taken for one envelope: the app's to give back, dropped or cut, until the page is told it whole.
+struct Held<'r> {
+    ring: &'r Ring,
+    at: usize,
+    told_whole: bool,
+}
+
+impl Drop for Held<'_> {
+    fn drop(&mut self) {
+        if !self.told_whole {
+            self.ring.give_back(self.at);
+        }
+    }
 }
 
 fn fod_framed(json: &str) -> Vec<u8> {
@@ -523,6 +526,30 @@ mod tests {
             r#"{"link":"at","at":0,"n":60}"#
         );
         assert_eq!(&memory[..60], &envelope(2, &[2u8; 52])[..]);
+    }
+
+    /// A reader stopped inside an envelope, as a session's close stops it, gives its place back.
+    #[tokio::test]
+    async fn a_reader_stopped_inside_an_envelope_gives_its_place_back() {
+        let (_memory, ring) = ring(100);
+        let ring = Arc::new(ring);
+        let (tx, _rx) = mpsc::channel(64);
+        let (mut server, mut client) = tokio::io::duplex(1024);
+        tokio::io::AsyncWriteExt::write_all(&mut server, &envelope(4, &[4u8; 50])[..20])
+            .await
+            .unwrap();
+        let r = ring.clone();
+        let reader = tokio::spawn(async move { read_envelope(&mut client, Some(&r), &tx).await });
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        assert_eq!(
+            ring.places.lock().unwrap().used,
+            58,
+            "the envelope holds its place while it lands"
+        );
+        reader.abort();
+        let _ = reader.await;
+        assert_eq!(ring.places.lock().unwrap().used, 0);
+        drop(server);
     }
 
     /// The dial's opening ask becomes the FoD message raw QUIC sends behind its handshake.
