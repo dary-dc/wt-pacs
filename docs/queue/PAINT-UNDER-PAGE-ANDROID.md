@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 04:55 UTC
-heartbeat: 2026-12-25 04:55 UTC
+heartbeat: 2026-12-25 05:03 UTC
 by: rhjjzcG6
-outputs: (none yet)
+outputs: claude/paint-under-page-android
 
 ## Resume
 
+2026-12-25 05:03 UTC: Rust and decoders build for x86_64-linux-android (3d658d63b); next: UnderActivity.kt + Painter.kt, under.js Android handler, android/under.sh, workflow paint-under-page-android.yml, then [setup] runs
 2026-12-25 04:55 UTC: claimed. Next: the brief.
 
 ## Result
