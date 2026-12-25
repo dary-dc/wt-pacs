@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 22:08 UTC
-heartbeat: 2026-12-25 22:10 UTC
+heartbeat: 2026-12-25 22:12 UTC
 by: 8zGrc7M9
 outputs: (none yet)
 
@@ -21,6 +21,7 @@ Decided: whether each of four claims holds in the code at `claude/release-v0` (f
 
 ## Resume
 
+2026-12-25 22:12 UTC: 22:50 first trace on claude/order-claims-check (local, lab/ask-order/trace.mjs): steady asks only the far edge; fast scroll asks nearest-unsent once 4 owed; jump waits for 4 stale asks. Next: server models with a write-ahead W (ships, newest, named, list), waits per stop.
 2026-12-25 22:10 UTC: 22:25 code read (controller, store, downloader serveWant, planner, link, pipeline, read_path). Next: branch claude/order-claims-check from claude/release-v0, a node test driving controller+store+downloader with a fake transport.
 2026-12-25 22:08 UTC: claimed. Next: the brief.
 
