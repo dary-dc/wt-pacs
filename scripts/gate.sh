@@ -101,6 +101,9 @@ if part product; then
   step "lab: the visit reports' pause count on synthetic lines (docs/native/evidence/reconnect-only-cases.md §5)"
   run 1 python3 lab/visit-report/pauses_test.py
 
+  step "lab: the 16 KB page check of the apps' native libraries, on synthetic ELFs and APKs (docs/app/evidence/native-libs-16k-pages.md)"
+  run 1 python3 lab/devices/aligned_16k_test.py
+
   step "repo: no personal path in a tracked file"
   run 1 scripts/check_personal_paths.sh
 
