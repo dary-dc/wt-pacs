@@ -33,7 +33,7 @@ and 9 asks in flight); its mutant, the depth fixed at 4, fails it.
 | no gain on small r150 DOWN (ratio > 0.90) | the 4-asks cost is not what the reader waits on: the branch is closed, `protocol-metrics.md` §4 says so |
 | a cell at L over 1.10 of A4's | a fix row: the depth's bound or its estimator, named from the rows |
 
-**Rig.** `lab/want-message/` at `claude/ask-depth-by-link-metrics` (its rows' `a62850fe5`; the far jump's rig: one viewer a visit, Chromium headless,
+**Rig.** `lab/want-message/` at `claude/ask-depth-by-link-metrics` (the far jump's rig: one viewer a visit, Chromium headless,
 `series-server` with `lab-levers`, the relay `lab/scripts/link_impair.py --self-timing`), with this branch's downloader.
 Links: `r150` (75 ms each way, 20 Mbit/s each way, 170-packet queue, no loss) and `r40` (20 ms each way, else the same).
 
@@ -64,7 +64,7 @@ and over the non-`VOID` ones; a verdict that differs between the two is given as
 ## Calibration (not counted, 2026-12-24)
 
 One pair of each cell, small r150, on the first build: JUMP, RETURN and SCROLL ask one or few frames at a time and tie;
-DOWN 684 ms at A4, 639 at L, depth 5. On `Tf` from the gaps: DOWN 688 ms at A4, 519 at L, depth 9. Rows: `lab/want-message/rows/ask-depth-calibration.jsonl` on `claude/ask-depth-by-link-metrics` `a62850fe5`.
+DOWN 684 ms at A4, 639 at L, depth 5. On `Tf` from the gaps: DOWN 688 ms at A4, 519 at L, depth 9. Rows: `lab/want-message/rows/ask-depth-calibration.jsonl` on `claude/ask-depth-by-link-metrics`.
 
 ## Results (2026-12-24, counted)
 
@@ -225,7 +225,7 @@ change (*theory*: a longer new trip gives too shallow a depth, never one over 16
 
 ## The floor below four (pre-registered 2026-12-25, by the floor's session, before its first counted run)
 
-*Found (derived from the code and the rows):* the list trial's A\* (`docs/design/evidence/list-without-a-hold.md` `a209e6339` §2–§3 on
+*Found (derived from the code and the rows):* the list trial's A\* (`docs/design/evidence/list-without-a-hold.md` §2–§3 on
 `claude/list-unheld-trial`), `askDepth` fixed at D_min, 1 at r40 and 2 at r150 on 2.15 MB frames, waited 0.90 against
 1.73 s on r40's jump and 1.88 against 3.54 s on r150's; the depth above, clamped to [4, 16], is 4 on those frames at
 every reading. So the halved jump is not what this branch builds.
@@ -300,7 +300,7 @@ arms on this machine only. Wait: JUMP and SCROLL-JUMP the jump, RETURN and SCROL
 | r150 | SCROLL | 26 861 | 29 205 | 29 095 | 1.087 | 1.083 | 3 151 · 1 758 · 1 807 | 1.000 each | 4 · 2 · 2 |
 | r150 | SCROLL-JUMP | 4 134 | 3 544 | 3 589 | **0.857** | 0.868 | the jump | 1.170 · 1.093 · 1.093 | 4 · 2 · 2 |
 
-Rows: `lab/want-message/rows/ask-floor.jsonl` on `claude/ask-depth-below-four-metrics` `5905eb1c2`; `summary.py` prints the table's
+Rows: `lab/want-message/rows/ask-floor.jsonl` on `claude/ask-depth-below-four-metrics`; `summary.py` prints the table's
 medians. The depth before every gesture read 4 in every arm.
 
 ~~**By the pre-registered rule: the floor is 2.**~~ *Corrected 2026-12-25 (its review's B1; the rerun below):* the rule's two
