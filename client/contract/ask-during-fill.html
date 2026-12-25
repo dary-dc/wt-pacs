@@ -55,6 +55,14 @@
         await sleep(10);
       }
     }
+    /** A fill that stopped short: does the rest come later, and by which session. */
+    async function saidWhy(c, got, at) {
+      const short = got.length;
+      await quiet(() => got.length, 4000);
+      const t = await c.telemetry();
+      const tail = got.slice(-12).map((i, k) => `${i}@${(at[at.length - 12 + k] - at[0]).toFixed(0)}`).join(" ");
+      log(`  stopped at ${short}; ${got.length - short} more within 4 s of quiet; resumedAt ${t.resumedAt} recycledAt ${t.recycledAt}; last: ${tail}`);
+    }
     const served = (p, ms = 3000) => Promise.race([p.then((r) => r, () => null), sleep(ms).then(() => null)]);
 
     try {
@@ -83,13 +91,14 @@
       } else {
         const { DownloaderClient } = await import("/client/transport/consumer.js");
         const got = [];
+        const at = [];
         let askP = null;
         const c = await DownloaderClient.connect(cfg.wt_url, cfg.cert_sha256, {
           port: new Worker("/client/transport/downloader.js", { type: "module" }),
           decode: false,
           decoders: 0,
           transport: SESSIONS[carrier],
-          onFrame: (f) => { got.push(f.frameIndex); if (got.length === AT && !askP) askP = c.requestFrame(ASK); },
+          onFrame: (f) => { got.push(f.frameIndex); at.push(performance.now()); if (got.length === AT && !askP) askP = c.requestFrame(ASK); },
         });
         c.want(Array.from({ length: FILL }, (_, i) => i));
         await until(() => askP, `${client}: ${AT} frames of the fill arrive`);
@@ -97,6 +106,7 @@
         check(asked?.frameIndex === ASK, `${client}: the ask is served during the fill`);
         await quiet(() => got.length, 500);
         check(got.length === FILL, `${client}: the fill completes without being asked again (${got.length} of ${FILL})`);
+        if (got.length < FILL) await saidWhy(c, got, at);
         check(new Set(got).size === got.length, `${client}: no frame arrives twice`);
         c.close();
       }

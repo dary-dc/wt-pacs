@@ -1,0 +1,56 @@
+# client/contract/ask-during-fill.html in a loop on a runner, idle and under load: docs/client/evidence/fill-stops-after-ask.md.
+# A push to this row's branch alone; no secret; rows leave as an artifact.
+name: ask-during-fill-loop
+
+on:
+  push:
+    branches: [claude/fill-not-asked-again-flake]
+    paths: [lab/ask-during-fill-loop/run.sh, client/contract/ask-during-fill.html, client/transport/*.js, .github/workflows/ask-during-fill-loop.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ask-during-fill-loop-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  RUST_VERSION: 1.97.0
+  PLAYWRIGHT_VERSION: 1.56.1
+  CARGO_TERM_COLOR: never
+
+jobs:
+  loop:
+    strategy:
+      fail-fast: false
+      matrix:
+        load: [idle, busy]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - name: Rust and Playwright with Chromium
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+          npm i -g "playwright@$PLAYWRIGHT_VERSION"
+          npx -y "playwright@$PLAYWRIGHT_VERSION" install --with-deps chromium
+      - name: The page's transports
+        run: bash client/transport/ts/build.sh --product
+      - name: 200 runs
+        run: |
+          export NODE_PATH="$(npm root -g)"
+          if [[ "${{ matrix.load }}" == busy ]]; then for _ in $(seq "$(nproc)"); do (yes > /dev/null &); done; fi
+          mkdir -p lab/ask-during-fill-loop/run
+          lab/ask-during-fill-loop/run.sh 200 downloader | tee lab/ask-during-fill-loop/run/summary.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ask-during-fill-loop-${{ matrix.load }}
+          path: lab/ask-during-fill-loop/run/
+          if-no-files-found: warn
