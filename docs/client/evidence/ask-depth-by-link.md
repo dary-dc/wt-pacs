@@ -14,7 +14,7 @@ The question: does the browser's `askDepth` set by the link, `D = ⌈U(1 + RTT/T
   `Tf` from the opening run's goodput and reached depth 5, not 9, on the small-frame cell below: that run's goodput is the
   congestion window opening, not the link.
 * **`RTT + Tf`**: the shortest wait of an ask sent while nothing was owed (no ask, no run), its whole trip.
-* Within [4, 16]: 4 is the old constant, the floor until 8 gaps and one such ask are timed; 16 is what the server takes
+* Within [4, 16] (*since 2026-12-25 [2, 16] once timed: §The floor below four*): 4 is the old constant, the floor until 8 gaps and one such ask are timed; 16 is what the server takes
   before the control stream backs up (`ASKS_AHEAD` 8 in hand and a channel of 8, `server/src/transport/planner.rs`, `server.rs`).
 * **Limits, by design:** the shortest trip is kept across a network change (a stale short trip gives a shallower depth,
   never below 4); no damping. A run's choice reads the same depth (`inRun >= askDepth()`): a run is taken once it
@@ -279,3 +279,56 @@ every arm.
 
 *Calibration (not counted):* one visit each of F2 and F1, r40 `SCROLL-JUMP`: both ran, depth 4 before and 2 at the end
 (F1's `Tf` under 0.86 s); the jump 2 580 and 3 317 ms. Rows not kept.
+
+### Results (2026-12-25, counted): the floor is 2
+
+96 visits at the rig `b07970606` (rows from `5905eb1c2`), F4, F2, F1 interleaved, 4 rounds, two links, four cells; none
+failed, none `VOID`, so the medians over all rows and over the non-`VOID` ones are the same. Host as above; times between
+arms on this machine only. Wait: JUMP and SCROLL-JUMP the jump, RETURN and SCROLL the sum of steps; ms, median of 4;
+`x taken` the median, rounded.
+
+| link | cell | F4 | F2 | F1 | F2/F4 | F1/F4 | slowest F4 · F2 · F1 | x taken F4 · F2 · F1 | depth at the end F4 · F2 · F1 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| r40 | JUMP | 2 170 | 898 | 2 416 | 0.414 | **1.113** | 2 170 · 898 · **2 416** | 1.231 · 1.115 · 1.110 | 4 · 2 · 1–2 |
+| r40 | RETURN | 13 180 | 12 326 | 12 036 | 0.935 | 0.913 | 1 692 · 1 377 · 854 | 1.077 · 1.047 · 1.062 | 4 · 2 · 1 |
+| r40 | SCROLL | 26 507 | 26 518 | 26 690 | 1.000 | 1.007 | 860 · 846 · 854 | 1.000 each | 4 · 2 · 1–2 |
+| r40 | SCROLL-JUMP | 4 170 | 2 602 | 2 176 | 0.624 | 0.522 | the jump | 1.170 · 1.093 · **1.266** | 4 · 2 · 1 |
+| r150 | JUMP | 3 468 | 3 466 | 3 577 | 0.999 | 1.032 | the jump | 1.208 · 1.104 · 1.104 | 4 · 2 · 2 |
+| r150 | RETURN | 13 680 | 12 962 | 12 974 | 0.947 | 0.948 | 2 492 · 1 773 · 1 740 | 1.090 · 1.065 · 1.065 | 4 · 2 · 2 |
+| r150 | SCROLL | 26 861 | 29 205 | 29 095 | 1.087 | 1.083 | 3 151 · 1 758 · 1 807 | 1.000 each | 4 · 2 · 2 |
+| r150 | SCROLL-JUMP | 4 134 | 3 544 | 3 589 | **0.857** | 0.868 | the jump | 1.170 · 1.093 · 1.093 | 4 · 2 · 2 |
+
+Rows: `lab/want-message/rows/ask-floor.jsonl` on `claude/ask-depth-below-four-metrics`; `summary.py` prints the table's
+medians. The depth before every gesture read 4 in every arm.
+
+**By the pre-registered rule: the floor is 2.** F2 survives every rule-out: no slowest step at r40 over F4's, no `x taken`
+over F4's, no wait over 1.10 of F4's (the closest r150 SCROLL, 1.087); and its r150 SCROLL-JUMP is 0.857 of F4's. F1 is
+ruled out twice: r40 JUMP at 1.113 of F4's (wait and slowest step), and r40 SCROLL-JUMP's `x taken` at 1.266 against 1.170.
+*How settled (measured, per visit):* r150 SCROLL-JUMP F2 3 360–3 778 ms against F4 3 911–5 526, no overlap, but the
+median's margin to the 0.90 bar is 0.04; r150 SCROLL F2 28 752–29 863 against F4 26 663–27 253, every F2 visit slower;
+F1's `x taken` at r40 SCROLL-JUMP 1.266 on all four visits against 1.170 on all four. F1's r40 JUMP is bimodal on every
+arm (898 ms or 2–3.4 s a visit), so that rule-out alone would not settle it; the bytes one does.
+
+**Against the predictions (derived above).** *Held:* r150 JUMP ties; r40 SCROLL-JUMP F2/F4 0.624, in 0.45–0.65; r40
+RETURN and SCROLL within 1.10 at F2; the r150 sums within 1.10; the slowest step lower at 2 on r150 (1 758 against 3 151
+on SCROLL). *Refuted:* r40 JUMP did not tie (F2 0.414; the depth read 4 before the jump, so the floor reached the jump's
+own asks once the first head landed: not explained further here); r150 SCROLL-JUMP gained less than predicted (0.857
+against 0.45–0.65); F1 did not lose r40's slowest step (854 against 1 692 ms on RETURN) — at depth 1 a want is taken as
+a run (`inRun >= askDepth()`), 3 messages up against 18 — and lost on bytes instead; `x taken` was not the same on
+every arm: lower at 2 where a jump ends a fill (1.093 against 1.170).
+
+**The cost, measured:** at r150 the scroll's sum rises by 8.7 % (2.3 s over 27 s, every visit), while its slowest step
+falls from 3.2 to 1.8 s: fewer frames owed at once spread the same bytes more evenly over the scroll. The list trial's A\*
+gave 1.08 there too.
+
+**The 50 kB r150 DOWN, once (rows `ask-floor-small.jsonl`):** A4 678 ms, F4 513, F2 510; depth at the end 8 on F4 and
+F2, as rerun 2's: the floor does not reach small frames, where the formula is over 4. F2's visit is the only non-`VOID`
+one.
+
+**Verdict, scope: this rig, 16×16 stand-in frames at `dbts_b1`'s 2.08–2.20 MB, links r40 and r150 at 20 Mbit/s with a
+170-packet queue and no loss, headless Chromium on a 4-core container, the relay overrunning its queue on r150 for every
+arm.** With its floor at 2 once the link is timed, the depth by the link takes 2 on large frames on both links: a jump
+behind a scroll waits 0.62 (r40) and 0.86 (r150) of the fixed 4's, the server writes fewer bytes past it (1.09 against
+1.17 for each byte taken), and r150's scroll takes 8.7 % longer in sum with its slowest step halved. A floor of 1 sends
+more bytes for each byte taken on r40. Not measured: a real decode, a phone, a link whose rate changes, the opening's
+asks before the link is timed (4 in every arm), groups of 8.
