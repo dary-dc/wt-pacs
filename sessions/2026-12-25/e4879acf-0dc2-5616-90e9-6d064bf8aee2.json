@@ -1,0 +1,28 @@
+{
+ "input": 90,
+ "read": 3663461,
+ "w5m": 0,
+ "w1h": 76373,
+ "out": 17423,
+ "requests": 47,
+ "side_requests": 0,
+ "start_load": 44252,
+ "peak_context": 105783,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 1.6925,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-25T03:12:30.511Z",
+ "through": "2026-12-25T03:17:23.417Z",
+ "session_id": "e4879acf-0dc2-5616-90e9-6d064bf8aee2",
+ "line": "usage: 47 requests (0 subagent), read 3663k, write 0 5m + 76k 1h, input 90, output 17k, start load 44k, peak context 106k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$1.69 at list price, claude-opus-5-5, through 2026-12-25 03:17 UTC",
+ "branch": "HEAD",
+ "remote_session": "cse_01BSzJmxmHKAeHtAqdgTiFcb",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
