@@ -84,7 +84,72 @@ build.
 
 ## Results
 
-None yet.
+Protocol pushed at `f1ed349a7`. Counted run: GitHub Actions run 51817083202 on `61b7d89f9`, 2026-12-25; raw rows in
+[`rust-app/run-51817083202/`](rust-app/run-51817083202/) (each step's `rows.json`, the verdicts, the step logs; the
+screenshots and paints left the run as its artifact, their hashes in `sums.txt`). Behaviour only (*measured*, emulator
+and simulator).
+
+| check | Android 16 emulator (x86_64, SwiftShader Vulkan) | iOS 18.6 simulator (iPhone 16, Metal) |
+| --- | --- | --- |
+| first: frame 0 exact, byte for byte against `reference.js` | holds | holds |
+| fill: 56 of 56 frames checked exact by the core | holds | holds |
+| drag along the slider | **fails**: `input swipe` from the slider's left end to its middle leaves the slice at 0 in all three visits (one `moved` row, at the press, none after); in the two tries it reached frame 1 or 2 | holds, with **the app's own events** (no system touch on the simulator): frame 35 of 56, exact |
+| tap on the slider (reported) | the system's tap at three quarters moves the slice to frame 41 of 56, exact, in all three visits | not run |
+| return after leaving | holds: same frame, paint exact, the screenshot's square equal byte for byte | holds, the same |
+| rotation | holds: the window 2400 × 1080, the same frame painted at 586 px, exact, the screenshot equal | not run |
+| network: the system's word, then a re-dial on it | holds: two words (Wi-Fi off, on), each followed by a session dialled with cause `network`, 30–35 ms after the word is kept (the window's 30 ms tick passes it on) | not run (the simulator's traffic is the Mac's); the path monitor's first update reaches the rows at 1.9 s, kept, not a change |
+| *alter* (a sample changed) | caught: "samples differ from the frame's digest" at every step | caught, the same |
+| *deaf* (the word not passed on) | caught: the two words present, no re-dial | not run |
+
+**Lines by language** (non-empty, the app's own files, `lab/rust-app/`): Rust 459 (`lib.rs` 237 the window and the
+visit's rows, `viewer.rs` 146 the core's holder, `android.rs` 37, `ios.rs` 29, `main.rs` 10); Slint 51; **Java 14**
+(`NetworkWord.java`); the Android manifest 17 and the iOS property list 33 lines of XML; build scripts 38 lines of shell
+and 27 of Cargo; the runner and verdict 285 (not the app). The core it holds is `client/native`'s, unchanged. **Written
+by the toolkit, not by us**: Slint's Android backend carries `SlintAndroidJavaHelper.java`, 679 non-empty lines, which
+its build compiles with `javac` and `d8` and loads at run time from memory (S3: `build.rs`, `javahelper.rs`'s
+`InMemoryDexClassLoader`); so the APK holds Java even where we write none. On iOS: no line outside Rust but the
+property list.
+
+**Sizes** (*measured*, release, LTO): Android, `librust_app.so` 24.3 MB unstripped, `libdecode.so` 3.9 MB, the APK 12.1
+MB (x86_64 only); iOS, the simulator binary 19.6 MB (arm64, decoders linked in). Both carry Skia: Slint's iOS guide names
+the Skia renderer (S1), and its Android backend depends on `i-slint-renderer-skia` alone (S3, its `Cargo.toml`).
+
+**Found on the way** (the two tries before the counted run, verdicts in `rust-app/try-*`): Skia's prebuilt Android
+library needs a newer libc++ than NDK 27's (`__hash_memory` not found at load), so the build takes the newest NDK
+offered (30.0 here) and links libc++ statically; a paint fitted to the square differed from the reference by up to 4
+codes (1:1 paints are exact, as the Compose trial found); on iOS the app's own press, dispatched while our tick held its
+state, re-entered it through Slint's callback and the app died (ours, fixed); the emulator's own "System UI isn't
+responding" dialog took a swipe and covered two screenshots (closed before each step since); an idle viewer lets its
+session go (`view.rs` `sessions`), so a network word after that dials nothing, by design: the network step runs while
+the session is up.
+
+**Verdict, with its scope.** On one emulator and one simulator, behaviour only: a window in Rust alone paints the
+series exact on both, comes back exact after leaving, survives a rotation on Android, and re-dials on the system's word
+on Android with 14 lines of Java of ours. It takes a tap but **not a drag on Android**: the slider does not follow an
+`input swipe`, cause not found (between Android's motion events and Slint's touch handling: the backend turns each
+`MotionEvent` into its own touch events, S3 `androidwindowadapter.rs`); on iOS a drag through Slint's own events works,
+a system drag was not tried. So the first outcome stands, with that count, **except the drag**, which is open: until it
+is settled, "usable" is not shown on Android. Not shown anywhere: a phone's time, a screen reader, text entry, the
+store's packaging and signing.
+
+**What follows** (the rule of the same day): the drag is the reader's problem in an all-Rust app, so its cause is a
+row of its own, appended with its review: record the pointer events Slint delivers during a swipe, swipe from the
+handle's centre and from the track, slower and faster, and say whether the cause is ours, the toolkit's or the
+emulator's input. The copy out of the GPU per paint (300 ms for the first paint on SwiftShader, a time not quoted as a
+phone's) is a cost of this build only: Slint's `unstable-wgpu-30` would share the painter's device.
+
+### For the owner, in plain words
+
+We built the viewer as an app written in Rust alone: one Rust screen toolkit (Slint) for the slider and the label, our
+own Rust for the connection, the decoding, the check and the painting, and no web page. It ran on an Android emulator
+and an iPhone simulator. On both it showed every image of the test series exactly, pixel for pixel, and came back
+correctly after the app was left and reopened. On Android it also survived turning the phone sideways, and when Wi-Fi
+went off and on it heard the system and reconnected at once. The only code we had to write outside Rust is 14 lines of
+Java on Android (the system's network notice is only offered to Java); on the iPhone, none. The toolkit itself brings
+about 680 lines of Java on Android, written and maintained by its makers. One thing did not work: dragging the slider
+with a finger on the Android emulator did not move it, though tapping it did. We do not yet know whose fault that is,
+so a follow-up task will find out. Until it is settled, an all-Rust app is a real route, not a wish, but not yet shown
+to be usable for scrolling through a series on Android. Nothing here says how fast it is on a real phone.
 
 ## Sources (fetched 2026-12-25 UTC)
 
