@@ -146,7 +146,7 @@ jobs:
           timeout 60 bash -c 'until grep -q "^cert_sha256=" out/server.log; do sleep 1; done'
           for _ in $(seq 50); do curl -s --cacert "$T/ca.pem" -o /dev/null https://127.0.0.1:8443/ && break; sleep 0.2; done
           curl -s --http2 --cacert "$T/ca.pem" -r 0-99 -o /dev/null -w "nginx %{http_code} HTTP/%{http_version}\n" https://127.0.0.1:8443/series.bin
-          grep -E "^[a-z_]+=" out/server.log | tee out/banner.txt
+          grep -E "^[a-z0-9_]+=" out/server.log | tee out/banner.txt
       - if: steps.plan.outputs.mode != 'off'
         name: Wait for boot; mobile data kept; the CA, the app and the client on the device
         run: |

@@ -106,7 +106,7 @@ def visit(arm, kind, a, pcap):
     time.sleep(1)
     begun = time.monotonic()
     proc, log = start_client(arm, a, state)
-    rows, feed = [], lines(proc)
+    rows, text, feed = [], [], lines(proc)
     while time.monotonic() - begun < LIMIT_MS / 1000 + 15:
         try:
             line = feed.get(timeout=1)
@@ -116,6 +116,8 @@ def visit(arm, kind, a, pcap):
             break
         row = row_of(line)
         if row is None:
+            if line.strip() and len(text) < 20:
+                text.append(line)
             continue
         rows.append(row)
         if kind == "switch" and "switch_s" not in out and row[1] == "first_byte" and row[2] == SWITCH_FRAME:
@@ -130,7 +132,7 @@ def visit(arm, kind, a, pcap):
     adb("shell", "am", "force-stop", PKG)
     subprocess.run(["sudo", "kill", "-INT", str(dump.pid)])
     dump.wait(timeout=10)
-    out["rows"] = rows
+    out["rows"], out["text"] = rows, text
     out["wire"] = wire.read(pcap.read_bytes(), [4433, 4434], [4433, 8443])
     if kind == "switch":
         adb("shell", "svc", "wifi", "enable")
@@ -142,7 +144,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--end", type=int, required=True, help="the fill's bytes: frames 0..15's envelopes")
-    p.add_argument("--cert-sha256", required=True)
+    p.add_argument("--cert-sha256", required=True, type=lambda h: h if len(h) == 64 else sys.exit(f"--cert-sha256 {h!r}"))
     p.add_argument("--rounds", type=int, default=10)
     p.add_argument("--seed", type=int, default=20261225)
     p.add_argument("--arms", default=",".join(ARMS))
