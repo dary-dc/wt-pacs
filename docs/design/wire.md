@@ -152,7 +152,8 @@ session gets, plus its round trip; the loss a radio leaves surfaces mostly as de
 
 **The mechanism** (**theory**). Below ~500 Mbit/s the carrier binds nothing; the decoders or the link's bytes do, which is the
 delivery page's matter ([`delivery.md`](delivery.md) §1). An exact frame asked after a silence is round trips more
-than bytes: slow start from quinn's 12 000 B initial window, 0.04–0.53 s across the profiles (**derived**).
+than bytes: slow start from Cubic's 12 000 B initial window, 0.04–0.53 s across the profiles (**derived**, under Cubic;
+`bbr`, the default since 2026-12-11, starts at 240 000 B and is not derived here; *scoped 2026-12-25*).
 
 **Alternatives.** The congestion controller is `cubic-restart` by default, `bbr` an option (*superseded 2026-12-11*: `bbr` is the
 default, `cubic-restart` an option, [`transport/design.md`](../transport/design.md) §Decided): BBR filled in 0.11–0.12
