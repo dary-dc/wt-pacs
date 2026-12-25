@@ -17,6 +17,9 @@
     { "name": "eight frames of memory", "budget": 8, "events": [{ "at": 400, "scroll": { "by": 1, "times": 10, "every": 50 } }, { "at": 1000, "scroll": { "by": -1, "times": 10, "every": 50 } }] },
     { "name": "the series fits, scrolled during its fill", "frames": 20, "budget": 32, "latencyMs": 40, "events": [{ "at": 0, "scroll": { "by": 1, "times": 10, "every": 20 } }] },
     { "name": "preset on demand", "preset": "on-demand", "events": [{ "at": 400, "scroll": { "by": 1, "times": 5, "every": 50 } }] },
-    { "name": "preset wider", "preset": "wider", "events": [{ "at": 400, "scroll": { "by": 1, "times": 5, "every": 50 } }] }
+    { "name": "preset wider", "preset": "wider", "events": [{ "at": 400, "scroll": { "by": 1, "times": 5, "every": 50 } }] },
+    { "name": "review: a jump during a lost link", "events": [{ "at": 400, "scroll": { "by": 1, "times": 8, "every": 50 } }, { "at": 700, "lose": true }, { "at": 800, "jump": 45 }, { "at": 1300, "back": true }] },
+    { "name": "review: fast scroll backward from the last frame", "latencyMs": 40, "events": [{ "at": 400, "jump": 59 }, { "at": 1200, "scroll": { "by": -1, "times": 40, "every": 5 } }] },
+    { "name": "review: two slices compared, eight frames of memory", "budget": 8, "events": [{ "at": 400, "jump": 10 }, { "at": 700, "jump": 50 }, { "at": 1000, "jump": 10 }, { "at": 1300, "jump": 50 }, { "at": 1600, "step": 1 }, { "at": 1650, "step": 1 }] }
   ]
 }
