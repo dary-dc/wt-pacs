@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { breaksOf, byAddress, choice, choose, deviceOf, errorCode, fromOf, linkTypeOf, MOST_BREAKS, MOST_BYTES, MOST_STEPS, reportOf, send, shownAt, stepsOf, tabBytes } from "./telemetry.js";
+import { breaksOf, byAddress, choice, choose, deviceOf, errorCode, fromOf, linkTypeOf, MOST_BREAKS, MOST_BYTES, MOST_STEPS, reportOf, HELD, UNHELD_IN_FILL, UNHELD_AFTER_FILL, send, shownAt, stepsOf, tabBytes } from "./telemetry.js";
 
 const storage = () => {
   const m = new Map();
@@ -86,8 +86,31 @@ test("the steps record when, which frame and the wait for its picture", () => {
   steps.step(1200, 6);
   steps.painted(1300, 6);
   steps.step(4000, 6);
-  assert.deepEqual(steps.list, [[100, 5, 12], [130, 6, null], [160, 7, 15], [200, 6, 100], [3000, 6, null]]);
+  assert.deepEqual(steps.list, [[100, 5, 12, null], [130, 6, null, null], [160, 7, 15, null], [200, 6, 100, null], [3000, 6, null, null]]);
   assert.equal(steps.past, 0);
+});
+
+/**
+ * Each step takes where the view found its frame, told in the steps' order: held, not held while the opening fill ran, not held after it;
+ * a tell that is not the oldest untold step's frame (the opening's show) is no step's, a step not yet told keeps null, and a step past
+ * MOST_STEPS takes no tell.
+ */
+test("each step records whether its frame was held, and if not whether the opening fill was running", () => {
+  const steps = stepsOf(0);
+  steps.step(100, 5);
+  steps.told({ i: 0, held: false, filling: true });
+  steps.step(110, 6);
+  steps.step(120, 5);
+  steps.step(130, 9);
+  steps.told({ i: 5, held: true, filling: true });
+  steps.told({ i: 6, held: false, filling: true });
+  steps.told({ i: 5, held: false, filling: false });
+  assert.deepEqual(steps.list.map((s) => s[3]), [HELD, UNHELD_IN_FILL, UNHELD_AFTER_FILL, null]);
+  const full = stepsOf(0);
+  for (let k = 0; k < MOST_STEPS + 1; k++) full.step(k, k);
+  for (let k = 0; k < MOST_STEPS + 1; k++) full.told({ i: k, held: true, filling: false });
+  assert.equal(full.list.length, MOST_STEPS);
+  assert.ok(full.list.every((s) => s[3] === HELD));
 });
 
 /** A step left for cine before its picture keeps null: cine's own paint of that frame, at once or after a wrap, is not the step's. */
@@ -99,7 +122,7 @@ test("cine's paint of a step's frame does not close the step", () => {
   steps.painted(900, 4);
   steps.step(1000, 5);
   steps.painted(1020, 5);
-  assert.deepEqual(steps.list, [[100, 4, null], [1000, 5, 20]]);
+  assert.deepEqual(steps.list, [[100, 4, null, null], [1000, 5, 20, null]]);
 });
 
 /** Memory holds MOST_STEPS steps however long the visit: later steps are only counted, and the last kept step, once left, takes no paint. */
@@ -112,8 +135,8 @@ test("steps past MOST_STEPS are counted, not kept", () => {
   steps.painted(9e6, MOST_STEPS - 1);
   assert.equal(steps.list.length, MOST_STEPS);
   assert.equal(steps.past, 500);
-  assert.deepEqual(steps.list.at(-2), [MOST_STEPS - 2, MOST_STEPS - 2, 1]);
-  assert.deepEqual(steps.list.at(-1), [MOST_STEPS - 1, MOST_STEPS - 1, null]);
+  assert.deepEqual(steps.list.at(-2), [MOST_STEPS - 2, MOST_STEPS - 2, 1, null]);
+  assert.deepEqual(steps.list.at(-1), [MOST_STEPS - 1, MOST_STEPS - 1, null, null]);
 });
 
 /**
@@ -207,12 +230,13 @@ test("the report holds the ADR's fields and no other", () => {
   const steps = stepsOf(1000);
   steps.step(1200, 1);
   steps.painted(1230, 1);
+  steps.told({ i: 1, held: false, filling: true });
   const breaks = breaksOf(1000);
   breaks.add(1300.2, "closed", 0, true);
   breaks.painted(1480.6);
   const r = reportOf({ visit: "v", openedAt: 1000, at: 4000.4, sent: 1, page: { ...page, from: "team" }, telemetry, device: { engine: "chromium" }, steps, breaks });
   assert.deepEqual(r, {
-    schema: 6, from: "team", visit: "v", sent: 1, by: "address", openMs: 3000,
+    schema: 7, from: "team", visit: "v", sent: 1, by: "address", openMs: 3000,
     series: { frames: 515, codec: "av1", delivery: "view", client: "ts", preset: "nearby", fillFrames: 515 },
     firstPictureMs: 813, firstExactMs: 8040, fillMs: null, allViewableMs: 2900, allExactMs: null,
     frames: { received: 300, exact: 280, inexact: 1, unchecked: 19, routes: { "av1-webcodecs": 300 } },
@@ -225,7 +249,7 @@ test("the report holds the ADR's fields and no other", () => {
     breaks: [[300, "closed", 0, true, 180]],
     breaksLeftOut: 0,
     memory: { windowFrames: 4096, windowMiB: 256, frameBytes: 65_536, tabBytes: 512_000_000, discarded: false },
-    steps: [[200, 1, 30]],
+    steps: [[200, 1, 30, 1]],
     stepsLeftOut: 0,
   });
   assert.equal(Object.keys(r)[1], "from", "the receiver reads `from` right after the schema");
@@ -275,6 +299,7 @@ test("a report holds at most MOST_BYTES, saying how many steps it left out", () 
   for (let k = 0; k < 10_000; k++) {
     steps.step(36_000_000 + k * 1000, 9000 + (k % 999));
     steps.painted(36_000_000 + k * 1000 + 99_999, 9000 + (k % 999));
+    steps.told({ i: 9000 + (k % 999), held: false, filling: false });
   }
   assert.equal(steps.list.length + steps.past, 10_000);
   const breaks = breaksOf(0);
@@ -283,7 +308,7 @@ test("a report holds at most MOST_BYTES, saying how many steps it left out", () 
   const bytes = new TextEncoder().encode(JSON.stringify(r)).length;
   assert.ok(bytes <= MOST_BYTES && bytes > MOST_BYTES - 32, `${bytes} bytes`);
   assert.equal(r.steps.length + r.stepsLeftOut, 10_000);
-  assert.deepEqual(r.steps[0], [36_000_000, 9000, 99_999]);
+  assert.deepEqual(r.steps[0], [36_000_000, 9000, 99_999, 2]);
   assert.deepEqual([r.breaks.length, r.breaksLeftOut], [MOST_BREAKS, 3]);
   assert.ok(r.breaks.every((b) => JSON.stringify(b).length < 40), "each break under 40 bytes");
   const few = reportOf({ visit: "v", openedAt: 0, at: 1, sent: 0, page, telemetry, device: null, steps: { list: [[1, 2, 3]], past: 0 } });

@@ -311,7 +311,7 @@ of the page's clock, `null` where not reached or not counted (never 0):
 
 | field | unit | the question it answers |
 | --- | --- | --- |
-| `schema` | integer | which table reads the line: 6; a line of 5 (2026-12-24) has none of `breaks`, `breaksLeftOut`; a line of 4 (to 2026-12-24) has no `memory` either; a line of 3 (to 2026-12-18) has none of `from`, `steps`, `stepsLeftOut`, `view.decodedBehind`, `view.cacheQueuePeak`, `view.linkFrames`; a line of 2 (to 2026-12-06) has none of `by`, `series.fillFrames`, `allViewableMs`, `allExactMs`, and its `view.decodeMs` is one mean of every kind; a line of 1 (to 2026-12-04) also no `firstExactMs`, and its `firstPictureMs` is the first exact picture |
+| `schema` | integer | which table reads the line: 7; a line of 6 (to 2026-12-25) has steps of three, without `where`; a line of 5 (2026-12-24) has none of `breaks`, `breaksLeftOut`; a line of 4 (to 2026-12-24) has no `memory` either; a line of 3 (to 2026-12-18) has none of `from`, `steps`, `stepsLeftOut`, `view.decodedBehind`, `view.cacheQueuePeak`, `view.linkFrames`; a line of 2 (to 2026-12-06) has none of `by`, `series.fillFrames`, `allViewableMs`, `allExactMs`, and its `view.decodeMs` is one mean of every kind; a line of 1 (to 2026-12-04) also no `firstExactMs`, and its `firstPictureMs` is the first exact picture |
 | `from` | `user`/`team`/`automated` | who the visit is from: `automated` where a WebDriver drives the browser (`navigator.webdriver`), `team` on a device marked once by `?team=1` (kept in `localStorage` as `wt-pacs.team`, unmarked by `?team=0`), else `user`; second in the line, so the receiver reads it; an automated visit is not kept |
 | `visit` | random UUID, per page load, in memory | which lines are one visit; two visits never link |
 | `sent` | count | which send of the visit this is (0 in a download) |
@@ -348,7 +348,7 @@ of the page's clock, `null` where not reached or not counted (never 0):
 | `memory.frameBytes` | bytes | one whole decoded frame of the series |
 | `memory.tabBytes` | bytes | the tab's memory as Chrome counts it (`performance.measureUserAgentSpecificMemory()`, a cross-origin isolated page only), asked once after the fill, at rest: it resolves at a garbage collection, up to about 20 s later, so the send at the fill and a hide before it resolves carry null; null on other browsers and in Playwright's headless shell, which has no such call (measured once by hand, 2026-12-24, a 3-frame synthetic series in headless Chromium 159: null at the fill's send, 5 467 975 at a hide 25 s later, resolved 17.9 s after the ask) |
 | `memory.discarded` | boolean | `document.wasDiscarded`: the browser discarded this tab before this load (Chromium only), null where not said |
-| `steps` | `[ms, frame, ms]` each | how the reader moved through the slices: each step by a key, the wheel, the slider or a finger, in order, as ms from the page's module running, the frame it went to, and ms until a picture of that frame was painted, `null` where none was (on any step but the last, the reader stepped on before it; on any step, the reader may have started cine before it); cine's own steps are left out, the view worker's and not the reader's; the opening's first frame is not a step |
+| `steps` | `[ms, frame, ms, where]` each | how the reader moved through the slices: each step by a key, the wheel, the slider or a finger, in order, as ms from the page's module running, the frame it went to, ms until a picture of that frame was painted, `null` where none was (on any step but the last, the reader stepped on before it; on any step, the reader may have started cine before it), and where the view found the frame at the step: 0 a picture held, 1 none while the opening fill ran (`fillMs` still null), 2 none after it, `null` until the view told it (schema 7); cine's own steps are left out, the view worker's and not the reader's; the opening's first frame is not a step |
 | `stepsLeftOut` | count | how many of the visit's steps the line does not hold: the first steps are kept until the next would take the line past 16 KiB (`MOST_BYTES`) |
 | `breaks` | `[ms, cause, detail, owed, ms]` each | each end of the visit's session and each change of network the page hears, in order: ms from the page's module running, its cause and detail (below), whether the reader's frame had no picture on screen (`owed`: none yet, or a step or the cine still waiting), and ms until the next picture painted after it, kept for an owed one only, `null` until painted. Before steps in the line, so never cut by them |
 | `breaksLeftOut` | count | breaks past the first 64 (`MOST_BREAKS`), counted, not kept |
@@ -378,11 +378,11 @@ emulated drops and the other causes: [`breaks-by-cause.md`](../client/evidence/b
 agent string, the renderer's name, an error's text, the address (the host's line is `{"at", "report"}` and nothing else).
 
 **Of the view's counts, every one is in it** since schema 4: `decodedBehind`, the store's write queue's peak and the frames over the
-link were the three the report dropped. A step records nothing but its time, frame and wait: the picture's quality, its window and its
+link were the three the report dropped. A step records nothing but its time, frame, wait and whether its frame was held: the picture's quality, its window and its
 exactness stay with the counts above.
 
 **At most 16 KiB a line's body** (`MOST_BYTES`, the receiver's limit): a report without steps, about 1 KB here, leaves room for
-about 1 000 steps (derived: a step of ms in five digits is about 15 bytes); a longer visit keeps its first steps and counts the rest.
+about 880 steps (derived: a step of ms in five digits is about 17 bytes with its `where`, 15 before schema 7); a longer visit keeps its first steps and counts the rest.
 The browser's beacon takes 64 KiB. The receiver's day at its rate limits: `deploy/README.md` §Visit reports.
 
 **Where it is kept**: one line of `/reports/visits.log` (the `visit-reports` volume) a send, `{"at": ISO time, "report": the body as

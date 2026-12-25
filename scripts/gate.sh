@@ -103,6 +103,7 @@ if part product; then
 
   step "lab: the visit reports' pause count on synthetic lines (docs/native/evidence/reconnect-only-cases.md §5)"
   run 1 python3 lab/visit-report/pauses_test.py
+  run 1 python3 lab/visit-report/jumps_test.py
 
   step "repo: no personal path in a tracked file"
   run 1 scripts/check_personal_paths.sh
