@@ -36,7 +36,7 @@ jobs:
         run: |
           mkdir -p out
           { sw_vers; xcodebuild -version; xcrun --sdk iphonesimulator --show-sdk-version; xcrun simctl list runtimes; } | tee out/toolchain.txt
-          all=$(xcrun simctl list runtimes | grep -o "com.apple.CoreSimulator.SimRuntime.iOS-${{ matrix.major }}-[0-9-]*" | sed 's/.*SimRuntime\.//' | sort -V)
+          all=$(xcrun simctl list runtimes | grep -oE "com.apple.CoreSimulator.SimRuntime.iOS-${{ matrix.major }}-[0-9-]+$" | sed 's/.*SimRuntime\.//' | sort -V)
           echo "RUNTIMES=$(echo $(echo "$all" | head -1) $(echo "$all" | tail -1) | tr ' ' '\n' | sort -uV | xargs)" | tee -a "$GITHUB_ENV" out/runtimes.txt
       - name: The doors
         timeout-minutes: 40
