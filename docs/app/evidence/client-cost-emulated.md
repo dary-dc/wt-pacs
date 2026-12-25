@@ -241,6 +241,14 @@ its 1.65); on `dbts_b_max` 3 of 3 exact by the window rule, the page kept 9 of 5
 needed`) and one of Chrome by the run's own stop, neither counted, which the kill rule's two exclusions come from.
 The run before it (51674105573) stopped `costs.py` on a Compose result whose `native` is a list, fixed.
 
+*Rerun 2026-12-25* (run 51691446433 at `78eec708a`, the same emulator image, kit rebuilt, one round each, with each
+visit's `before.jsonl` and the corrected `costs.py`; rows in
+[`client-cost-emulated/dry-run-51691446433-78eec708a/`](client-cost-emulated/dry-run-51691446433-78eec708a/)): 6 of 6
+exact, no kill. The page kept's processes are now its own and one renderer only (`net.wtpacs.viewershell` and its
+`sandboxed_process0`; the provider's `webview_service` and `webview_apk` and the earlier renderer, alive before the
+launch, out). On `dbts_a1` the page kept ÷ Compose 2.03 × at peak, 1.53 × after, 2.39 × processor; on `dbts_b_max`
+0.45 × at peak. One round each, behaviour: no ratio here is counted.
+
 ## For the owner, in plain words
 
 On one emulator, keeping our web page inside an app made the app use about twice the memory of the Compose app with no

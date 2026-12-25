@@ -345,4 +345,14 @@ put to its own row before A5 is sat.
 
 ### Dry run on the emulator, UDP dropped
 
-PENDING
+*Measured, behaviour only*: run 51691446433 at `78eec708a`, the emulator and kit of §On a phone's dry run rebuilt at that
+commit (WebView 133), `udp_dropped.sh` as above, `iptables` on the runner. The rule was in place before the first visit
+(`-A INPUT -p udp -m udp --dport 4433 -j DROP`) and gone after the last (`-P INPUT ACCEPT` alone); the server's log held
+no QUIC session, so the cell is not void. **5 of 5 visits not exact, 0 frames received**: each page stayed on `client ws`,
+re-dialled the relay 14 times a visit on average (70 relay sessions), and every relay session ended "30 s, QUIC
+handshake: timed out" with nothing from the server. As read in the code: the page's WebSocket to the relay opens, its
+leg to the server is the one dropped, and nothing falls back. The runner's step output, the rule's lines and
+`sessions.py`'s 70 lines: [`viewer-in-app-shell/udp-dropped-51691446433-78eec708a/step.txt`](viewer-in-app-shell/udp-dropped-51691446433-78eec708a/step.txt)
+(the run's artifact did not carry the cell's own files; the workflow now uploads them). §On a phone's visits in the same
+run held as in its dry run above (`vs-verdict.txt` there). *Scope:* one emulator, one web view; a phone's web view is
+the same code here (the CSP and the transport file are the shell's, not the system's).
