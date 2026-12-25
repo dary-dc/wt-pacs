@@ -112,7 +112,6 @@ jobs:
     timeout-minutes: 150
     env:
       IMAGE: system-images;android-36;google_apis;x86_64
-      NDK_VERSION: 27.1.12297006
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -136,6 +135,9 @@ jobs:
           sudo apt-get update -q && sudo apt-get install -y -q libpulse0 ninja-build > /dev/null
           SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
           yes | "$SDK/sdkmanager" --licenses > /dev/null || true
+          # Skia's prebuilt library wants a libc++ newer than NDK 27's (__hash_memory): the newest NDK offered.
+          NDK_VERSION=$("$SDK/sdkmanager" --list 2>/dev/null | grep -oE 'ndk;[0-9]+\.[0-9]+\.[0-9]+ ' | cut -d';' -f2 | sort -V | tail -1 | tr -d ' ')
+          echo "NDK $NDK_VERSION"
           "$SDK/sdkmanager" --install emulator platform-tools "platforms;android-36" "build-tools;36.0.0" "ndk;$NDK_VERSION" "$IMAGE" > /dev/null
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$SDK/avdmanager" create avd -n app -k "$IMAGE" -d pixel_6
@@ -169,7 +171,7 @@ jobs:
           timeout 600 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'
           timeout 300 bash -c 'until adb shell service check package | grep -q ": found" && adb shell pm path android | grep -q package:; do sleep 2; done'
           sleep 20
-          { for p in ro.build.fingerprint ro.build.version.sdk; do echo "$p=$(adb shell getprop $p | tr -d '\r')"; done; } > out/device.txt
+          { for p in ro.build.fingerprint ro.build.version.sdk; do echo "$p=$(adb shell getprop $p | tr -d '\r')"; done; echo "ndk=$NDK"; } > out/device.txt
       - name: The visits
         run: OUT=out lab/rust-app/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json /tmp/rust-app.apk
       - if: always()
