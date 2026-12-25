@@ -1,6 +1,6 @@
 state: held
 started: 2026-12-25 20:35 UTC
-heartbeat: 2026-12-25 20:41 UTC
+heartbeat: 2026-12-25 20:50 UTC
 by: a local run session (the owner's phone)
 outputs: this file
 
@@ -8,8 +8,12 @@ B1 with B2 beside it, and A2's W3 in the same visit (`docs/queue/PHONE-PLAN-NATI
 
 ## Resume
 
-Prepared on the laptop, nothing run on the phone or the host. Waits for the images of `f238db911` and the owner's time
+Prepared on the laptop, nothing run on the phone or the host. The images of `f238db911` are ready (the coordinator, 20:49 UTC). Waits only for the owner's time
 (asked by the coordinator). At the start: take `docs/queue/HOST-LOCK.md`; get Chrome Beta past its welcome screens; read the three log properties B2 asks for.
+
+The host, once the time is set and the lock is held: a job on `lab-host/jobs`, script `deploy.sh`, args `f238db911…` (40 hex) and `published`, then
+`health.sh`, as 12-22's sitting did (`20261223-0034-phone-deploy`, 30 s). After the visit the same job with `f893d7743…`, the version last deployed
+that way (`20261223-1632-deploy`), then health, then the lock freed.
 
 ## Set before the run
 
