@@ -51,6 +51,13 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   The fix review's fix (12-25): the plan's A3 at the recomputed 1.90 × (bound 2.05), an `am_kill` of a sampled web view
   pid tested, a web view process started mid-visit named as a limit; the gate owed (no WASM toolchain here); its review next.
 
+* **The page kept on one iPhone: the cell's table, its kit and its commands** (2026-12-25):
+  [`../app/evidence/iphone-cell.md`](../app/evidence/iphone-cell.md), `claude/iphone-cell-kit` from
+  `claude/app-shell-phone-cell`, job `iphone-cell-kit.yml`: decision.md §4's refutations as eight outcomes with a bound
+  each, pushed before any run; the kit is the existing iOS shell (`lab/viewer-shell/ios/cell.sh`), Safari on the same
+  phone as the control, both through the product's `ts` client to the Mac; for a borrowed iPhone and a Mac only (no let
+  phone reads the web process's memory); dry run on simulators; nothing on a phone. Its blind review next.
+
 ## Owed
 
 * The page's own WebTransport in each web view (queued); a change with a frame on the wire; any change on iOS, `.handover` on a `Network.framework` part among them; the
