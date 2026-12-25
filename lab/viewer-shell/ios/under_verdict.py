@@ -1,5 +1,5 @@
-"""The checks of docs/native/evidence/paint-under-page.md §Protocol over under.sh's OUT: each visit's, and whether
-each mutant was caught. Prints one line a visit and writes OUT/verdict.json.
+"""The checks of docs/native/evidence/paint-under-page.md §Protocol over ios/under.sh's or android/under.sh's OUT: each
+visit's, and whether each mutant was caught. Prints one line a visit and writes OUT/verdict.json.
   python3 -I lab/viewer-shell/ios/under_verdict.py OUT"""
 import json
 import struct
@@ -7,7 +7,8 @@ import sys
 import zlib
 from pathlib import Path
 
-# Status bar and home indicator, points: the system draws over both, so the picture is compared between them.
+# iOS's status bar and home indicator, points: the system draws over both, so the picture is compared between them.
+# Android's app hides its bars and reports in pixels what they still cover.
 TOP_PT, BOTTOM_PT = 62, 40
 # Around a control, CSS px: its shadow and the slider thumb's overhang.
 MARGIN = 6
@@ -30,6 +31,18 @@ def bmp(path):
         row = data[start:start + width * step]
         rgb += bytes(c for i in range(0, len(row), step) for c in (row[i + 2], row[i + 1], row[i]))
     return width, abs(height), bytes(rgb)
+
+
+def screencap(path):
+    """Width, height and RGB bytes of `adb exec-out screencap`'s raw RGBA_8888, after its 12- or 16-byte header."""
+    data = path.read_bytes()
+    width, height, fmt = struct.unpack_from("<III", data)
+    start = len(data) - width * height * 4
+    if fmt != 1 or start not in (12, 16):
+        raise ValueError(f"{path.name}: format {fmt}, header {start} bytes")
+    rgb = bytearray(data[start:])
+    del rgb[3::4]
+    return width, height, bytes(rgb)
 
 
 def write_png(path, width, height, channels, data):
@@ -61,8 +74,8 @@ def read_png(path):
 
 def keep_as_png(shots):
     """Each screen and the painter's read-back beside it, as lossless PNG in place of the BMP and the raw RGBA."""
-    for shot in sorted(shots.glob("*.bmp")):
-        w, h, rgb = bmp(shot)
+    for shot in sorted([*shots.glob("*.bmp"), *shots.glob("*.raw")]):
+        w, h, rgb = bmp(shot) if shot.suffix == ".bmp" else screencap(shot)
         write_png(shot.with_suffix(".png"), w, h, 3, rgb)
         shot.unlink()
         painted = shot.with_suffix(".rgba")
@@ -71,7 +84,7 @@ def keep_as_png(shots):
             painted.unlink()
 
 
-def compare(stem, mark, page):
+def compare(stem, mark, page, bars):
     """The screen against the painter's read-back: outside the controls the picture shows through, inside them it does not."""
     shot, painted = Path(f"{stem}-{mark}.png"), Path(f"{stem}-{mark}-readback.png")
     if not shot.exists() or not painted.exists():
@@ -89,7 +102,8 @@ def compare(stem, mark, page):
     out_n = out_same = 0
     drawn = {k: [0, 0] for k in boxes}
     largest = 0
-    for y in range(round(TOP_PT * scale), h - round(BOTTOM_PT * scale), 2):
+    top, bottom = (bars["top"], bars["bottom"]) if bars else (round(TOP_PT * scale), round(BOTTOM_PT * scale))
+    for y in range(top, h - bottom, 2):
         for x in range(0, w, 2):
             diff = max(abs(rgb[3 * (y * w + x) + i] - rgba[4 * (y * w + x) + i]) for i in range(3))
             hit = [k for k, b in boxes.items() if inside(x, y, b)]
@@ -115,7 +129,7 @@ def checks(row, out):
         page, native = rec["page"], rec["native"]
         state, counts = native["state"], native["counts"]
         steps = {s["name"]: s for s in page["steps"]}
-        c = {"screen": compare(stem, mark, page)}
+        c = {"screen": compare(stem, mark, page, native.get("bars"))}
         if mark == "before":
             c["loaded"] = state["held"] == state["count"] and state["exact"] + state["unchecked"] == state["count"] and not state["failed"]
             s = steps["scroll"]

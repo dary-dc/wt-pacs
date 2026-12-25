@@ -1,13 +1,17 @@
-//! The native client's downloader, decode and painter behind C calls, for an iOS app that paints its frames under a
-//! transparent page: docs/native/evidence/paint-under-page.md. Every call but the loader's runs on the app's main thread.
+//! The native client's downloader, decode and painter behind C calls (iOS) and JNI ones (Android), for an app that paints
+//! its frames under a transparent page: docs/native/evidence/paint-under-page.md. Every call but the loader's runs on the
+//! app's main thread.
 use anyhow::{bail, Context, Result};
 use native_client::decode::Decoder;
 use native_client::paint::{Display, Frame, Function, Painter, Photometric, View, Voi};
 use native_client::transport::{cert_hash, dial, Event, Windows};
 use native_client::verify::{digests, exact, Exact};
 use serde_json::{json, Value};
-use std::ffi::{c_char, c_void, CStr, CString};
+use std::ffi::{c_char, CStr, CString};
 use std::sync::{Arc, Mutex};
+
+#[cfg(target_os = "android")]
+mod android;
 
 #[derive(Default)]
 struct Loaded {
@@ -20,8 +24,11 @@ struct Loaded {
 }
 
 pub struct App {
-    surface: wgpu::Surface<'static>,
-    config: wgpu::SurfaceConfiguration,
+    /// None while the app's window has no surface (Android's between `surfaceDestroyed` and `surfaceCreated`).
+    surface: Option<(wgpu::Surface<'static>, wgpu::SurfaceConfiguration)>,
+    instance: wgpu::Instance,
+    adapter: wgpu::Adapter,
+    format: wgpu::TextureFormat,
     painter: Painter,
     /// The same painter on RGBA textures, which paints the frame off screen to compare with the layer's.
     reference: Painter,
@@ -34,26 +41,20 @@ pub struct App {
 
 impl App {
     /// # Safety
-    /// `layer` is a `CAMetalLayer` that outlives the returned `App`.
-    unsafe fn open(layer: *mut c_void, width: u32, height: u32, scale: f64, url: &str, cert: &str, metadata: &str) -> Result<Self> {
+    /// `target`'s layer or window outlives the surface made from it: until `detach`, a later `attach`, or the drop.
+    unsafe fn open(target: wgpu::SurfaceTargetUnsafe, width: u32, height: u32, scale: f64, url: &str, cert: &str, metadata: &str) -> Result<Self> {
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle_from_env());
         // SAFETY: the caller's contract.
-        let surface = unsafe { instance.create_surface_unsafe(wgpu::SurfaceTargetUnsafe::CoreAnimationLayer(layer)) }?;
+        let surface = unsafe { instance.create_surface_unsafe(target) }?;
         let options = wgpu::RequestAdapterOptions { compatible_surface: Some(&surface), ..Default::default() };
         let adapter = pollster::block_on(instance.request_adapter(&options)).context("no wgpu adapter for the layer")?;
-        let caps = surface.get_capabilities(&adapter);
         let unorm = [wgpu::TextureFormat::Rgba8Unorm, wgpu::TextureFormat::Bgra8Unorm];
+        let caps = surface.get_capabilities(&adapter);
         let format = *caps.formats.iter().find(|f| unorm.contains(f)).context("the layer offers no 8-bit unorm format")?;
-        let mut config = surface.get_default_config(&adapter, width.max(1), height.max(1)).context("the layer fits no adapter")?;
-        config.format = format;
-        if !caps.usages.contains(wgpu::TextureUsages::COPY_SRC) {
-            bail!("this layer's drawables cannot be read back");
-        }
-        config.usage |= wgpu::TextureUsages::COPY_SRC;
         let painter = Painter::on(&adapter, format)?;
         let reference = Painter::on(&adapter, wgpu::TextureFormat::Rgba8Unorm)?;
-        surface.configure(&painter.device, &config);
-        let app = Self { surface, config, painter, reference, metadata: serde_json::from_str(metadata)?, loaded: Default::default(), scale, last: Vec::new(), painted: 0 };
+        let mut app = Self { surface: None, instance, adapter, format, painter, reference, metadata: serde_json::from_str(metadata)?, loaded: Default::default(), scale, last: Vec::new(), painted: 0 };
+        app.configure(surface, width, height)?;
         let (url, cert, metadata, loaded) = (url.to_owned(), cert_hash(cert)?, metadata.to_owned(), app.loaded.clone());
         std::thread::spawn(move || {
             let ended = tokio::runtime::Builder::new_current_thread().enable_all().build().map_err(Into::into)
@@ -61,6 +62,33 @@ impl App {
             loaded.lock().unwrap().ended = Some(ended.map_or_else(|e| format!("{e:#}"), |_| "filled".into()));
         });
         Ok(app)
+    }
+
+    /// A new layer or window for the painter, which keeps its format.
+    ///
+    /// # Safety
+    /// As `open`'s.
+    unsafe fn attach(&mut self, target: wgpu::SurfaceTargetUnsafe, width: u32, height: u32) -> Result<()> {
+        self.surface = None;
+        // SAFETY: the caller's contract.
+        let surface = unsafe { self.instance.create_surface_unsafe(target) }?;
+        self.configure(surface, width, height)
+    }
+
+    fn configure(&mut self, surface: wgpu::Surface<'static>, width: u32, height: u32) -> Result<()> {
+        let caps = surface.get_capabilities(&self.adapter);
+        if !caps.formats.contains(&self.format) {
+            bail!("the layer no longer offers {:?}", self.format);
+        }
+        if !caps.usages.contains(wgpu::TextureUsages::COPY_SRC) {
+            bail!("this layer's drawables cannot be read back");
+        }
+        let mut config = surface.get_default_config(&self.adapter, width.max(1), height.max(1)).context("the layer fits no adapter")?;
+        config.format = self.format;
+        config.usage |= wgpu::TextureUsages::COPY_SRC;
+        surface.configure(&self.painter.device, &config);
+        self.surface = Some((surface, config));
+        Ok(())
     }
 
     /// Paints frame `index` on the layer, read back and compared with the same frame painted off screen.
@@ -71,16 +99,19 @@ impl App {
         };
         let frame = frame(&self.metadata, samples)?;
         let display = display(&self.metadata, &frame)?;
-        let (wgpu::CurrentSurfaceTexture::Success(texture) | wgpu::CurrentSurfaceTexture::Suboptimal(texture)) = self.surface.get_current_texture() else {
-            self.surface.configure(&self.painter.device, &self.config);
+        let Some((surface, config)) = &self.surface else {
+            return Ok(json!({ "frame": index, "painted": false, "reason": "no surface" }));
+        };
+        let (wgpu::CurrentSurfaceTexture::Success(texture) | wgpu::CurrentSurfaceTexture::Suboptimal(texture)) = surface.get_current_texture() else {
+            surface.configure(&self.painter.device, config);
             return Ok(json!({ "frame": index, "painted": false, "reason": "no drawable" }));
         };
         self.painter.draw(&texture.texture, &frame, &display, self.scale)?;
         let mut seen = self.painter.read(&texture.texture)?;
-        if self.config.format == wgpu::TextureFormat::Bgra8Unorm {
+        if config.format == wgpu::TextureFormat::Bgra8Unorm {
             seen.chunks_exact_mut(4).for_each(|p| p.swap(0, 2));
         }
-        let (width, height) = (self.config.width, self.config.height);
+        let (width, height) = (config.width, config.height);
         let reference = self.reference.paint(&frame, &display, width, height, self.scale)?;
         let differing = seen.iter().zip(&reference).filter(|(a, b)| a != b).count();
         self.painter.queue.present(texture);
@@ -94,7 +125,8 @@ impl App {
         let held = l.frames.iter().filter(|f| f.is_some()).count();
         let count = self.metadata["frameCount"].as_u64().unwrap_or(0);
         json!({ "count": count, "held": held, "exact": l.exact, "unchecked": l.unchecked, "notExact": l.not_exact,
-                "failed": l.failed, "ended": l.ended, "painted": self.painted, "renderer": self.painter.renderer, "format": format!("{:?}", self.config.format) })
+                "failed": l.failed, "ended": l.ended, "painted": self.painted, "renderer": self.painter.renderer, "backend": format!("{:?}", self.adapter.get_info().backend),
+                "format": format!("{:?}", self.format), "surface": self.surface.is_some() })
     }
 }
 
@@ -194,11 +226,14 @@ fn out(v: Value) -> *mut c_char {
 ///
 /// # Safety
 /// `layer` is a `CAMetalLayer` alive as long as the app; the strings are NUL-terminated.
+#[cfg(target_vendor = "apple")]
 #[no_mangle]
 pub unsafe extern "C" fn app_painter_open(
-    layer: *mut c_void, width: u32, height: u32, scale: f64,
+    layer: *mut std::ffi::c_void, width: u32, height: u32, scale: f64,
     url: *const c_char, cert: *const c_char, metadata: *const c_char, error: *mut *mut c_char,
 ) -> *mut App {
+    // SAFETY: the caller's contract.
+    let layer = wgpu::SurfaceTargetUnsafe::CoreAnimationLayer(layer);
     // SAFETY: the caller's contract.
     match unsafe { App::open(layer, width, height, scale, &text(url), &text(cert), &text(metadata)) } {
         Ok(app) => Box::into_raw(Box::new(app)),

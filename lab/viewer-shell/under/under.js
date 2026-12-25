@@ -2,7 +2,14 @@
 import { sliceSlider } from "/client/viewer/slider.js";
 import { touchOn } from "/client/viewer/touch.js";
 
-const handler = window.webkit.messageHandlers.under;
+/** Android's listener (`addWebMessageListener`) has no reply but its proxy's: the app answers in the order asked. */
+function replying(listener) {
+  const waiting = [];
+  listener.onmessage = (e) => waiting.shift()(JSON.parse(e.data));
+  return { postMessage: (m) => new Promise((resolve) => { waiting.push(resolve); listener.postMessage(JSON.stringify(m)); }) };
+}
+
+const handler = window.webkit?.messageHandlers.under ?? replying(window.under);
 const view = document.getElementById("view");
 const numberEl = document.getElementById("number");
 const sliceEl = document.getElementById("slice");

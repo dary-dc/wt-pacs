@@ -1,4 +1,4 @@
-# The page's controls over the app's paint (iOS simulator)
+# The page's controls over the app's paint (iOS simulator, Android emulator)
 
 The trial T2 of `docs/app/evidence/ways-into-an-app.md` §9.4 (way c1, on `claude/app-options`): the app paints the frames
 with the native client's painter in a Metal view, and a transparent web view above it keeps the viewer's controls.
@@ -30,6 +30,18 @@ Behaviour only: no time from a simulator is a phone's.
   with the same frame painted off screen by the same painter.
 * **The page** (`lab/viewer-shell/under/`): the product viewer's own `slider.js` and `touch.js`, unchanged, over a
   transparent element the size of the window; `show(i)` is one message. Frames, decode and paint never load in it.
+
+* **On Android** (added 2026-12-25; `lab/viewer-shell/android/app/src/main/kotlin/net/wtpacs/viewershell/UnderActivity.kt`):
+  a `SurfaceView` filling the window, and above it a `WebView` whose background is `Color.TRANSPARENT`, the system
+  bars hidden. The page's messages reach the app by `WebViewCompat.addWebMessageListener` (androidx.webkit), whose
+  `onPostMessage` is `@UiThread`, and are answered through its `JavaScriptReplyProxy` in the order asked (`under.js`'s
+  `replying`: the listener has no reply of its own). The same Rust (`lab/app-painter`), its surface made from the
+  `Surface`'s `ANativeWindow` (`src/android.rs`), the decoders built for the x86_64 emulator by
+  `lab/viewer-shell/android/decode.sh`. Android's life-cycle differs from iOS's: the surface goes when the app is sent
+  away, and "After returning from this call, you should no longer try to access this surface." (`SurfaceHolder.Callback
+  .surfaceDestroyed`, Android API reference, read 2026-12-25), so the painter gives its wgpu surface up there and makes
+  one on the new `Surface` in `surfaceChanged`; it paints nothing while the activity is paused, and paints the shown
+  frame again once resumed and on a surface.
 
 ## Protocol
 
@@ -66,6 +78,26 @@ fails 4) and `--drop 3` (every third show answered "painted" with no paint: fail
 
 **Counted for the result**: the messages a gesture costs (2, 3), the page's paint left unused (lines of the viewer's
 view, paint and decode modules the page no longer loads) and the Swift and Rust added.
+
+**On Android** (pre-registered 2026-12-25 by the session that built it, before its first counted run; setup runs carry
+`[setup]`). *Fixtures*: `dbts_a1` as above; `series-server --raw-quic` on GitHub's `ubuntu-24.04` runner, reached from
+the emulator at `10.0.2.2` (its alias for the host's loopback); one x86_64 emulator, the `android-36;google_apis` image,
+`pixel_6` profile, `-gpu swiftshader_indirect` (the painter's GPU is the host's software renderer), the image's own
+WebView; 3 rounds. *Each visit* (`lab/viewer-shell/android/under.sh`) as above, the app sent away to Settings
+(`am start -a android.settings.SETTINGS`) for 10 s and brought back by `am start` of its activity; the screen by `adb
+exec-out screencap`, the read-back as on iOS. *Checks 1–7 and both mutants as written*, with two readings: check 4's
+band is the screen less what the system bars still cover, in pixels, as the app reports at each mark (0 expected, the
+bars hidden); check 7's return is the activity resumed on a new surface. `opaque` leaves the WebView's own background
+(white). *Predictions* (*theory*): the same as iOS's, 24 / 24 / 0 a scroll and 1 / 1 / 0 a jump, picture through
+≥ 99 %, controls over ≥ 5 %, one exact repaint on return. *What else ends it*: a surface whose textures cannot be
+copied from (no `COPY_SRC`) leaves no read-back, a reported miss, not outcome B. Outcome B leads to
+`setZOrderMediaOverlay(true)` once, then the second form, as above. *Counted*: as above, and the Kotlin added and the
+Rust shared with iOS.
+*Amended 2026-12-25, after the first counted run and before its rerun* (that run's result below, unchanged): the
+emulator's error dialogs are hidden (`settings put global hide_error_dialogs 1`), and the window holding the focus is
+kept beside each screen; nothing else changes.
+*Amended again 2026-12-25, after the second counted run and before its rerun*: a dialog already up when the visits
+start, which hiding does not take down, is answered "Wait" before each visit while it holds the focus.
 
 ## Results
 
@@ -178,3 +210,84 @@ slices for the swipe, slice 37 then slice 1 for the jumps) instead of only "the 
 keep every captured image so anyone can redo the pixel comparison. Everything passed again on both iPhone simulators,
 and the two deliberately broken versions were caught. One claim was narrowed: we never asked the app to draw while it
 was in the background, so we only know it redraws correctly when it comes back.
+
+## Android 2026-12-25: the emulator
+
+**Setup runs** (not counted; protocol at `f91db8335`): CI 51729684258 at `e7efcd8a8`, every check passed but 4 (0.25):
+Android's first-time notice for hidden bars ("Viewing full screen") dimmed the screen, marked seen from `ddca1bf90`;
+CI 51732358875, 4 at 0.88: the app's action bar over the top, the activity without one from `31011e50d`; CI 51734588556
+at `31011e50d`, every check passed, both mutants killed (rows kept: [`paint-under-page/android-setup-31011e50d/`](paint-under-page/android-setup-31011e50d/)).
+
+**Fixtures and limits.** `dbts_a1`, 56 frames; one x86_64 emulator, `android-36;google_apis` (build `BE2A.250530.026.F3`),
+`pixel_6` profile, 1080 × 2400 at density 420 (2.625 px a CSS px), the image's own WebView 133.0.6943.137; the painter on
+"SwiftShader Device (Subzero)" through Vulkan (the host's software renderer, `-gpu swiftshader_indirect`), its surface
+`Rgba8Unorm`; NDK 27.3.13750724; the server on the same `ubuntu-24.04` runner. Gestures as on iOS (DOM pointer events
+the page dispatches; Android's touch path not exercised); the slider and finger-scroll modules, not the viewer. One
+series, one image. No time or throughput is claimed, so no saturation point is either.
+
+**First counted run** CI 51736499946 at `336b387fc` (protocol at `f91db8335`; rows and verdict in
+[`paint-under-page/android-run-51736499946-336b387fc/`](paint-under-page/android-run-51736499946-336b387fc/)): **check 4
+failed on every visit** (picture through 0.46–0.49, largest difference 200–244), every other check passed in all 3
+rounds, both mutants killed. The cause (*measured*, the kept screen): the emulator's "System UI isn't responding"
+dialog over the app on every shot of the run, its dim behind it over the whole picture. Not outcome B: the picture
+behind the dialog is the app's (the screen's quarter-size copy kept). The rerun hides error dialogs (the amendment above).
+
+**Second counted run** CI 51739368518 at `ddaa759e6` (rows, verdict and the focused windows in
+[`paint-under-page/android-run-51739368518-ddaa759e6/`](paint-under-page/android-run-51739368518-ddaa759e6/)): the same
+as the first, to the fifth digit (check 4 at 0.485 / 0.463 on every trial visit, all else passed, both mutants killed).
+The focus at every one of the 10 shots: `Application Not Responding: com.android.systemui` (*measured*). Hiding error
+dialogs keeps new ones away, not one already up: the dialog came before the visits (*derived*: identical screens across
+rounds, the setting applied after the build and boot). The rerun answers it first (the second amendment).
+
+**Third counted run** CI 51741637147 at `8ed23325d` (push, success; protocol at `f91db8335` with its two amendments);
+rows, verdict, the device and two screens in [`paint-under-page/android-run-51741637147-8ed23325d/`](paint-under-page/android-run-51741637147-8ed23325d/);
+every screen and read-back as lossless PNG in the run's artifact `paint-under-page-android` (id 17831128920), so checks
+4 and 5 can be recomputed. The focus at all 10 shots: the app's activity (*measured*).
+
+| check (measured) | iOS 18.6 and 26.2, 3 rounds each (CI 51441785520) | Android 36 emulator, 3 rounds (CI 51741637147) |
+| --- | --- | --- |
+| 1. loaded, exact by digest | 56 of 56 each | 56 of 56 each |
+| 2. scroll: messages, frames painted, bytes differing | 24, 24, 0 each | 24, 24, 0 each |
+| 3. jump before and after the return | 1, 1, 0 each (to 37, then 1) | 1, 1, 0 each (to 37, then 1) |
+| 4. picture through: share within ±2 (largest difference) | 1.0 (0) each | 1.0 (0) each; the bars cover 0 px |
+| 5. controls over: share differing > 16, slider / button / number | see the rerun above | 0.113–0.117 / 0.087 / 0.057–0.069 |
+| 6. painter's paints = shows − unpainted + repaints | equal each (25–28) | equal each (26, 28) |
+| 7. one repaint on return, exact; no show answered "away" | yes each | yes each, on a new surface (paused, surface destroyed, resumed, surface created and changed) |
+
+Mutants, round 1: `opaque` **killed** (picture through 0.0, largest difference 255: the WebView's own white covers the
+picture); `drop 3` **killed** (the painter's paints 18 and 19 against 26 and 28 expected).
+
+**Counted** (`wc -l`, at `8ed23325d`). A finger scroll costs **one message a slice stepped** (24 for 24), a jump **one**,
+each answered after its paint: the iOS counts exactly. Added for Android: **206 lines of Kotlin** (`UnderActivity.kt`
+187, `Painter.kt` 19) against iOS's 166 of Swift; **153 lines of Rust** in `lab/app-painter/src/android.rs` (the JNI
+calls and the window's reference), 7 in `under.js` (the reply in the order asked), 2 in the manifest's activity
+(its theme), 2 in the Gradle file. **Shared with iOS**: all of `lab/app-painter/src/lib.rs` (283 lines, 35 more than iOS's
+248: the surface given up and made again, which iOS's layer never needs) and `client/native` unchanged but
+`build.rs`'s static link (6 lines more). The page and its checks are one for both: `under_verdict.py` reads either
+screen (22 lines added, 8 changed).
+
+**Verdict** (scope: one Android 36 x86_64 emulator image on a software Vulkan, one series, driven gestures; the
+first two counted runs lost check 4 to an emulator dialog, not to the app): **outcome A on Android as on iOS**. A
+`SurfaceView` under a `WebView` with a transparent background shows the painter's frames pixel for pixel, the page's
+controls drawn over them; `addWebMessageListener` with its reply proxy carries a scroll and a jump at one message a
+slice, every frame painted and equal to the painter's off-screen paint; on return the painter, its surface gone while
+away, paints the shown frame exactly on the new one. Documented limits not exercised: a post-layout transform on a
+sibling over the `SurfaceView` (its reference, quoted in `docs/app/evidence/routes-without-a-link.md` §7.4 on `claude/page-native-channels`), a real GPU's compositor, Android's own touch path. `setZOrderMediaOverlay` and the
+second form were not needed (step 3 of the plan not taken).
+
+**Proposed for the phone sitting** (not run; this row runs nothing on a phone): on the S23, the same app and page over
+the phone's own Wi-Fi to the lab server, a step's time from the page's pointer event to the painter's present, per
+slice of a 24-slice scroll and per jump, 3 rounds, beside the page's own paint of the same steps (the product viewer):
+it decides whether one message a slice lands within a refresh (16.7 ms at 60 Hz, *theory*) on a phone.
+
+**For the owner, in plain words.** We tried the same idea on Android: the app draws the images itself, underneath, and
+the web page on top only holds the slider and the finger-scroll and is see-through everywhere else. On an Android
+emulator it works exactly as it did on the iPhone simulators: the image shows through untouched, the controls sit on
+top, a swipe costs one small message per slice and each one is drawn, and when you leave the app and come back the
+image is redrawn correctly. Android throws the drawing surface away while the app is in the background, so the app
+has to take a new one when it returns, which is the one real difference from iOS (35 more lines in the shared Rust).
+Two of the three counted runs were spoiled by the emulator's own "System UI isn't responding" pop-up sitting over the
+screen; we recorded both, made the script dismiss it, and the third run passed every check with both broken versions
+caught. This is behaviour only: how fast it feels needs the real phone, and that measurement is proposed for your
+phone sitting, not run.
+
