@@ -1,0 +1,9 @@
+== the gate's doc steps, run one by one on claude/valdi-our-view c3de4efa6, 2026-12-25 13:51 UTC; the full gate stops at its prerequisites step (missing client/transport/wasm/pkg/transport_wasm_bg.wasm; its build.sh downloads tools, not run by the worker's rule): gate.log
+comment budget ok
+line docs within 12 288 bytes; app.md 9575
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 543 files, 5470 links, 6776 backticked paths (444 named beside their commit or removal); 3 unresolved
+(the same 3 unresolved on claude/channels-joined d7297b7b0)
+no personal path
