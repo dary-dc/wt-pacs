@@ -1096,7 +1096,7 @@ navigator.connection?.addEventListener?.("change", networkChanged);
 onmessage = (e) => {
   if (e.data.kind === "link") (consumer = e.data.port).onmessage = command;
   else if (e.data.kind === "app") app = e.data.app;
-  else command(e);
+  else return command(e);
 };
 
 async function command(e) {

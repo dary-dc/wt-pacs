@@ -104,7 +104,7 @@ jobs:
             cargo rustc -q --release -p viewer-shell-carrier --target x86_64-linux-android --crate-type cdylib)
           LIBS=lab/viewer-shell/android/app/jniLibs/x86_64
           mkdir -p "$LIBS" && cp target/x86_64-linux-android/release/libviewer_shell_carrier.so "$LIBS/"
-          bash client/transport/ts/build.sh --product
+          bash client/transport/ts/build.sh
       - name: Gradle
         run: |
           curl -sSLO "https://services.gradle.org/distributions/$GRADLE_DIST-bin.zip"
