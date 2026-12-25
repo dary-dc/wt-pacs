@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 17:25 UTC
-heartbeat: 2026-12-25 17:37 UTC
+heartbeat: 2026-12-25 17:38 UTC
 by: j6S56jGx
-outputs: claude/server-write-ahead 4d3f65106
+outputs: claude/server-write-ahead e8c5036e5
 
 ## Plan
 
@@ -18,6 +18,7 @@ amended in `docs/design/evidence/list-with-a-bound.md`, the transport line doc; 
 
 ## Resume
 
+2026-12-25 17:38 UTC: 18:35: page, trial amendment, design.md Open item, line doc pushed (claude/server-write-ahead). Next: scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/SERVER-WRITE-AHEAD-MODEL/gate.log, then draft PR into claude/list-bounded, then ledger.py done.
 2026-12-25 17:37 UTC: 18:20: docs/transport/evidence/write-ahead.md pushed (4d3f65106). Next: amend list-with-a-bound.md §5 (arms R, LR; B's prediction), design.md §Open line, transport line doc within 12 288 B, gate, draft PR into claude/list-bounded.
 2026-12-25 17:34 UTC: 17:55: branch claude/server-write-ahead from claude/list-bounded; lab/write-ahead/table.py pushed; advocate (do nothing) returned, its text goes into the page's §8. Next: docs/transport/evidence/write-ahead.md, then list-with-a-bound.md §5 amendment, design.md §Open line, transport line doc, gate, draft PR into claude/list-bounded.
 2026-12-25 17:25 UTC: claimed. Next: the brief.
