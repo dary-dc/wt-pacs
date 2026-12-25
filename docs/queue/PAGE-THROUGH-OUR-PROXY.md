@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 16:43 UTC
-heartbeat: 2026-12-25 18:22 UTC
+heartbeat: 2026-12-25 18:44 UTC
 by: Exf5JCED
-outputs: claude/page-through-our-proxy
+outputs: claude/page-through-our-proxy, 73e4a6300, PR 909
 
 ## Resume
 
@@ -20,3 +20,11 @@ outputs: claude/page-through-our-proxy
 2026-12-25 16:43 UTC: claimed. Next: the brief.
 
 ## Result
+
+done: branch claude/page-through-our-proxy 73e4a6300, draft PR 909 into claude/app-docs-gather; page docs/app/evidence/page-through-our-proxy.md, protocol at 950087f4f before every counted run.
+Source (Chromium 162.0.8239.1, WebKit d8e21fca): both refuse WebTransport under an HTTP CONNECT proxy and send loads and the WebSocket through it.
+Android emulator (WebView 133, run 51819730736), measured: the release's page untouched runs exact through the relay (160/160, 3 of 3); across four Wi-Fi switches it keeps one WebSocket while the relay's QUIC moves 4 times, 3 of 3. P1 there.
+iOS 26.5 simulator (WebKit 8624.2.5.10.4, runs 51820499212, 51828565565), measured: WKWebView's WebTransport goes round the proxy (against WebKit main's source); with ?client=ws the page runs exact through the relay, 3 of 3.
+Mutants (a flipped byte, the override unset) caught on both systems. Not run: an iPhone network change, the relay inside an app, any phone, any time.
+No product defect found: the route is not built; that the page must take its WebSocket on iOS is for PAGE-KEPT-WHOLE to take in.
+Gate: lab part green; the product part not run here (no wasm-pack for client/transport/wasm/pkg); CI's gate did not run.
