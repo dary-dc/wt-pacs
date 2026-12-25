@@ -44,7 +44,7 @@ for (link, cell), arms in sorted(cells.items()):
         print(f"{link:6} {cell:11} {arm:3} {len(ms):>2} {m['wait']:>7.0f} {m['last']:>5.0f} {m['slowest']:>7.0f} {m['over 3 s']:>4.0f} {m['messages']:>7.0f} "
               f"{m['bytes up']:>6.0f} {m['x']:>6.3f} {m['x taken']:>7.3f}  x range {min(v['x'] for v in ms):.3f}-{max(v['x'] for v in ms):.3f}")
     wait = {k: median([v["wait"] for v in ms]) for k, ms in arms.items()}
-    for num, den in (("C", "A"), ("A+", "A"), ("C+", "A+"), ("C+", "C"), ("L", "A4")):
+    for num, den in (("C", "A"), ("A+", "A"), ("C+", "A+"), ("C+", "C"), ("L", "A4"), ("F2", "F4"), ("F1", "F4"), ("F1", "F2")):
         if num in wait and den in wait:
             print(f"{'':14} {num}/{den} wait {wait[num] / wait[den]:.3f}")
 for k, n in sorted(bad.items()):

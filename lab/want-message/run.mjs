@@ -24,7 +24,8 @@ const LINKS = {
 const WINDOW = JSON.parse(env.WINDOW || '{"r40": 162500, "r150": 1750000}');
 const opts = (o) => `&opts=${encodeURIComponent(JSON.stringify(o))}`;
 // `A4` is today's fixed depth; `A` and `L`, the depth by the link (docs/client/evidence/ask-depth-by-link.md on claude/ask-depth-by-link).
-const ARMS = { A: "", L: "", A4: opts({ askDepth: 4 }), C: opts({ wantOnWire: true }), "C+": opts({ wantOnWire: "lessArriving" }), "A+": "" };
+// `F4`, `F2`, `F1`: the depth by the link with its floor at 4, 2, 1 once timed (docs/client/evidence/ask-depth-by-link.md §The floor).
+const ARMS = { A: "", L: "", A4: opts({ askDepth: 4 }), F4: opts({ askFloor: 4 }), F2: opts({ askFloor: 2 }), F1: opts({ askFloor: 1 }), C: opts({ wantOnWire: true }), "C+": opts({ wantOnWire: "lessArriving" }), "A+": "" };
 const UNITS = (env.ARMS || "A,C").split(",");
 const { order } = await import(path.join(BASE, "lab/order.mjs"));
 const { chromium } = createRequire(import.meta.url)("playwright");
