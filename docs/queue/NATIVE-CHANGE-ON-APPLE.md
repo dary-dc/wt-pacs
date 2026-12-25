@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 16:43 UTC
-heartbeat: 2026-12-25 16:43 UTC
+heartbeat: 2026-12-25 16:56 UTC
 by: isgkrxu6
-outputs: (none yet)
+outputs: claude/native-change-on-apple acef63239
 
 ## Plan
 
@@ -22,6 +22,7 @@ monitor's word, (2) quinn moving by a rebind on that word, (3) Network.framework
 
 ## Resume
 
+2026-12-25 16:56 UTC: 17:50 UTC: page pre-registered 38099f44e; switch-client macOS + rounds + job acef63239 on claude/native-change-on-apple; CI run 51818019043 counted (82d8790bd's run cancelled: same code, formatter noise). Next: wait the run, commit rows from its artifacts, write Results, PR draft into claude/release-v0.
 2026-12-25 16:43 UTC: claimed. Next: the brief.
 
 ## Result
