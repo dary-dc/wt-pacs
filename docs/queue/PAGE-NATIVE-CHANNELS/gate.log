@@ -1,0 +1,5 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+gate.sh --quick could not run: client/transport/wasm/build.sh needs wasm-pack, absent in this container (not installed by rule).
+Run by hand at b982449c5: line docs within 12 288 bytes; check_links.py 3 unresolved, all in files the branch does not touch (docs/av1/queue.md, docs/cloud-queue.md); check_personal_paths.sh: no personal path. CI did not run.
