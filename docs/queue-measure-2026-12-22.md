@@ -1117,6 +1117,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | SWIFT-SCREENS-TRIAL (the app-routes session, 12-25: the iPhone's screens in Swift over our core, against the Compose trial) | 12-25 13:30 | — | `claude/swift-screens-trial` from `claude/release-v0`; `lab/swift-app/`, a CI job on the simulators and one evidence page; a draft PR into it | 12-29 12:00 |
 | SWIFT-SCREENS-TRIAL-REVIEW | 12-25 13:30 | SWIFT-SCREENS-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
 | CHANNELS-DESKTOP-REVIEW | 12-25 13:45 | CHANNELS-DESKTOP done | blind, §Reviews; PR 875, not merged | 12-28 12:00 |
+| CHANNELS-DESKTOP-FIX (appended by CHANNELS-DESKTOP-REVIEW, 12-25: B1 Electron's no copy needs context isolation off too, B2 "Tauri alone" drops its qualifier; m1-m4) | 12-25 14:50 | — | `claude/channels-desktop`, a commit on PR 875 | 12-28 12:00 |
+| CHANNELS-DESKTOP-FIX-REVIEW | 12-25 14:50 | CHANNELS-DESKTOP-FIX done | blind, §Reviews; PR 875, not merged | 12-28 20:00 |
 | APP-ORDER-AGAIN (the app-routes session, 12-25: the order of the app routes with everything of the 25th in, one page for the owner) | 12-25 13:30 | APP-DOCS-GATHER-REVIEW done, ARM-DECODE-SIMD-REVIEW done, PLAN-PARITY-RUST-REVIEW done, VALDI-OUR-VIEW-REVIEW done, VALDI-OUR-VIEW-FIX-REVIEW done, IPHONE-BY-THE-MINUTE-REVIEW done, SWIFT-SCREENS-TRIAL-REVIEW done, CHANNELS-DESKTOP-REVIEW done | `claude/app-order-again` from `claude/app-docs-gather`, the branches of those rows merged in; a draft PR into it | 12-29 20:00 |
 | APP-ORDER-AGAIN-REVIEW | 12-25 13:30 | APP-ORDER-AGAIN done | blind, §Reviews; not merged | 12-29 23:00 |
 | RELEASE-GATHER-7-ON-TIP (the coordinating session, 12-25: PR 854 brought onto the release that now holds PR 873; six files conflict) | 12-25 14:05 | RELEASE-GATHER-7-FIX done | `claude/release-gather-7`, PR 854 | 12-26 20:00 |
@@ -8638,6 +8640,14 @@ As §Reviews; also count the lines of both trials yourself, by the same rule, an
 ### CHANNELS-DESKTOP-REVIEW
 
 As §Reviews; also open again the source of the three cells that say a frame reaches the page with no copy, of every "does not exist", and of the claim that Tauri alone shares both the page and the Rust core on five systems: each must say it, at the commit or page named.
+
+### CHANNELS-DESKTOP-FIX (appended by CHANNELS-DESKTOP-REVIEW, 2026-12-25)
+
+*Found:* `docs/queue/CHANNELS-DESKTOP-REVIEW/findings.md` B1, B2, m1 to m4. *Decides:* only the page's wording; no new source is read but those the findings quote. *Plan, simplest first,* on `claude/channels-desktop`, one commit on PR 875: (1) B1: Electron's addon row, §The answer 1, the pros table, `docs/app/README.md` §5's sentence and the owner's paragraph say the page's script gets the frame with no copy only with the sandbox **and** context isolation off (`docs/tutorial/context-isolation.md` l. 5 at 54b8578b4 quoted), else 1 through `contextBridge`. (2) B2: "Tauri alone" in `docs/app/README.md` and the owner's paragraph carries answer 5's qualifier (no second language, one bridge); Tauri's five systems quoted from its `README.md`. (3) m1 CEF's 0 "if our core writes into the store, else 1"; m2 D32's quote said of iOS; m3 WebKitGTK's WebTransport sourced as absent; m4 l. 171 named beside its commit. Nothing else changes. *Checked by:* `scripts/check_links.py` back to the base's count; line docs within size; the owner's paragraph reread against §The answer.
+
+### CHANNELS-DESKTOP-FIX-REVIEW
+
+Blind, §Reviews: each finding closed at its source, nothing else changed, `check_links.py` no worse than the base.
 
 ### APP-ORDER-AGAIN (the app-routes session, 2026-12-25)
 
