@@ -76,7 +76,8 @@ same constant in every arm, at most half that round trip, so it orders the arms 
 Per cell and arm: messages sent, arrived, exact, in order; p50 and p95 latency (nearest rank). `read.py` gives them.
 
 **Limits.** Emulator `system-images;android-36;google_apis;x86_64` with the WebView it ships (the run records its
-version), on `ubuntu-24.04`; the simulators on `macos-15`; one run each. No phone, no time quoted as a phone's.
+version), on `ubuntu-24.04`; the simulators on `macos-15`; one counted run each (iOS: one with two arms, one with
+three). No phone, no time quoted as a phone's.
 
 ## Results (*measured*, 2026-12-25, behaviour only)
 
@@ -109,6 +110,27 @@ listener's object in our worker: `typeof nativeListener` = `"undefined"`.
 | 1 210 937 B | `scheme-worker` | 6.67 / 13.74 | 29.10 / 53.08 | 7.35 / 13.73 | 31.50 / 55.57 |
 | 1 210 937 B | `eval-main` | 11.11 / 25.75 | 35.86 / 60.48 | 4.78 / 12.25 | 32.67 / 57.88 |
 
+**iOS with the socket arm** (*measured*, 2026-12-25, run 51745743651 at `e8252e59f`, predictions pushed before it at
+`952865836`; the Android job off, A1 not rerun). Xcode 16.4, iPhone 16, iOS 18.6 and 26.2. The worker's socket
+opened on both runtimes with no ATS key (`socket: "open"`, no error, no close); `typeof WebTransport` in the worker
+`"undefined"` on both, as predicted. Every message of the three arms arrived, exact, in order: 2 400 on each runtime.
+Least round trip 0.94 and 0.65 ms, drift 0.68 and 0.22 ms; the socket's own offset within 0.21 and 0.15 ms of the
+stream's. The hold held: in all 40 held blocks of `eval-main` on each runtime a message waited 30 ms or more.
+
+| size | arm | 18.6 idle | 18.6 held | 18.6 held − idle, p50 | 26.2 idle | 26.2 held | 26.2 held − idle, p50 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 11 B | `scheme-worker` | 0.70 / 1.66 | 19.91 / 43.06 | +19.2 | 0.29 / 2.22 | 20.08 / 49.63 | +19.8 |
+| 11 B | `socket-worker` | 1.01 / 3.46 | 19.07 / 49.30 | +18.1 | 0.69 / 2.66 | 20.77 / 54.20 | +20.1 |
+| 11 B | `eval-main` | 0.99 / 2.20 | 22.13 / 51.10 | +21.1 | 0.61 / 7.93 | 21.85 / 51.68 | +21.2 |
+| 1 210 937 B | `scheme-worker` | 7.37 / 14.91 | 29.88 / 54.58 | +22.5 | 6.02 / 11.73 | 30.25 / 55.72 | +24.2 |
+| 1 210 937 B | `socket-worker` | 7.90 / 17.55 | 32.26 / 56.25 | +24.4 | 6.27 / 14.21 | 33.13 / 66.61 | +26.9 |
+| 1 210 937 B | `eval-main` | 10.26 / 24.72 | 37.91 / 60.15 | +27.6 | 4.14 / 14.85 | 30.63 / 57.08 | +26.5 |
+
+**A run of the earlier code, reported.** Run 51739045098's iOS job was cancelled after it had written a complete iOS
+18.6 visit at `2c0394e66` (iOS code as `5d43fe0f8`, two arms): 1 600 messages, every one exact and in order;
+`scheme-worker` held − idle p50 +17.9 ms (11 B) and +25.2 ms (frame), `eval-main` +27.6 and +24.7. It agrees with I2.
+Rows: `runs/51739045098/ios-iOS-18-6.json`, its toolchain `ios-toolchain.txt`; not counted above.
+
 **Verdict.** Android: **A1**, on this emulator and WebView. A port the page hands to our worker carries every frame
 exact and in order, and a main thread held 50 ms at a time does not move its arrivals (p50 within 0.1 ms, p95 within
 3.1 ms), while the port kept on the main thread and the listener wait for it (+22 to +25 ms p50, p95 near 48 ms). The
@@ -117,10 +139,17 @@ simulators. Our worker's open scheme response receives every frame exact and in 
 about as much as `evaluateJavaScript` (+20 to +24 ms p50 against +21 to +28, p95 near 50 ms): none of the ways tried reaches our
 worker past the page's main thread on iOS. The prediction stands; why (the worker's load passing the main thread) is
 *theory*, not read at a WebKit commit. The hold held in every run (the main-thread arms' p95 rose 35–48 ms).
+The loopback WebSocket from our worker does not change it: it opens, carries every frame exact and in order, and a held
+main thread delays it as much as the other two (+18 to +27 ms p50 on both runtimes, against +21 to +28 for
+`eval-main`): **I2** for the socket as well, its prediction standing, the refutation (held p50 within 10 ms of idle)
+not met. Why is *theory* (a worker's WebSocket bridged through the web process's main thread), not read at a commit.
+The stream read into one buffer (from `e8252e59f`) leaves `scheme-worker`'s idle frame p50 at 7.37 and 6.02 ms against
+6.67 and 7.35 before: no change this one run per version can tell.
 
-**Scope.** One run per system; an emulator and simulators on shared runners, so these order the arms and give no phone
-figure; one WebView (133) and two iOS runtimes. Not tried on iOS: a loopback WebSocket or WebTransport from our worker
-to a native listener (§7.2's row), the one way left that might pass the main thread there.
+**Scope.** One counted run per system and arm set; an emulator and simulators on shared runners, so these order the
+arms and give no phone figure; one WebView (133) and two iOS runtimes, 18.6 and 26.2. Not run on iOS: WebTransport
+from our worker (absent there in a worker on both runtimes; present on the page from 26.4, §7.2's K-f row), and the
+socket on a phone, where a held main thread may weigh differently.
 
 ## For the owner, in plain words
 
@@ -130,5 +159,8 @@ arrived intact and in order, and when we kept the page's main thread busy for 50
 did not slow at all, while the two ways that go through the main thread were held up by about 25 ms on average. So on
 Android the frames can skip the busy part of the page. On iPhone there is no such pipe; the closest thing, a download
 the worker keeps open from the app, worked and was exact, but it was held up by a busy main thread just as much as the
-plain way. On iPhone, then, frames still wait for the page's main thread, unless a local network socket, which we have
-not tried, does better. These are emulator and simulator results: they say which way is better, not how fast a phone is.
+plain way. We then tried the last way left on iPhone, a local network socket the app opens and the worker dials
+directly: it worked too, every frame intact and in order, but it was held up by the busy main thread just as much
+(about 18 to 27 ms on average, like the others). So on iPhone, every way we can try today makes frames wait for the
+page's main thread; the newer iPhone systems' WebTransport is not available inside the worker on the two systems we
+ran. These are emulator and simulator results: they say which way is better, not how fast a phone is.
