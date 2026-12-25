@@ -1,0 +1,16 @@
+{"arm":"parent-32","args":["--max-sessions","32"],"chromium":"159.0.8154.112","opened":16,"seventeenth":"refused: WebTransportError source=session","rows":["open","open","open","open","open","open","open","open","open","open","open","open","open","open","open","open","refused: WebTransportError source=session"]}
+server log, refusals: 2026-12-25T21:03:30.159493Z  INFO series_server::transport::server: session refused: the admission bound is reached peer=127.0.0.1:58087
+{"arm":"branch-default","args":[],"chromium":"159.0.8154.112","opened":17,"seventeenth":"open","rows":["open","open","open","open","open","open","open","open","open","open","open","open","open","open","open","open","open"]}
+server log, refusals: 
+{"arm":"parent-default","args":[],"chromium":"159.0.8154.112","opened":16,"seventeenth":"refused: WebTransportError source=session","rows":["open","open","open","open","open","open","open","open","open","open","open","open","open","open","open","open","refused: WebTransportError source=session"]}
+server log, refusals: 2026-12-25T21:03:35.795893Z  INFO series_server::transport::server: session refused: the admission bound is reached peer=127.0.0.1:42874
+{"arm":"branch-32","args":["--max-sessions","32"],"chromium":"159.0.8154.112","opened":16,"seventeenth":"refused: WebTransportError source=session","rows":["open","open","open","open","open","open","open","open","open","open","open","open","open","open","open","open","refused: WebTransportError source=session"]}
+server log, refusals: 2026-12-25T21:03:38.762850Z  INFO series_server::transport::server: session refused: the admission bound is reached peer=127.0.0.1:50781
+{"arm":"branch-32","args":["--max-sessions","32"],"chromium":"159.0.8154.112","opened":16,"seventeenth":"refused: WebTransportError source=session","rows":["open","open","open","open","open","open","open","open","open","open","open","open","open","open","open","open","refused: WebTransportError source=session"]}
+server log, refusals: 2026-12-25T21:03:41.635428Z  INFO series_server::transport::server: session refused: the admission bound is reached peer=127.0.0.1:33953
+{"arm":"parent-default","args":[],"chromium":"159.0.8154.112","opened":16,"seventeenth":"refused: WebTransportError source=session","rows":["open","open","open","open","open","open","open","open","open","open","open","open","open","open","open","open","refused: WebTransportError source=session"]}
+server log, refusals: 2026-12-25T21:03:44.473828Z  INFO series_server::transport::server: session refused: the admission bound is reached peer=127.0.0.1:35296
+{"arm":"branch-default","args":[],"chromium":"159.0.8154.112","opened":17,"seventeenth":"open","rows":["open","open","open","open","open","open","open","open","open","open","open","open","open","open","open","open","open"]}
+server log, refusals: 
+{"arm":"parent-32","args":["--max-sessions","32"],"chromium":"159.0.8154.112","opened":16,"seventeenth":"refused: WebTransportError source=session","rows":["open","open","open","open","open","open","open","open","open","open","open","open","open","open","open","open","refused: WebTransportError source=session"]}
+server log, refusals: 2026-12-25T21:03:50.060924Z  INFO series_server::transport::server: session refused: the admission bound is reached peer=127.0.0.1:55851
