@@ -1,0 +1,13 @@
+import { createServer } from "node:http";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+const D = process.argv[2];
+const host = createServer((req, res) => { const f = req.url === "/" ? "index.html" : req.url.slice(1);
+  res.writeHead(200, { "Content-Type": f.endsWith(".js") ? "text/javascript" : "text/html" }).end(readFileSync(D + "/" + f)); });
+await new Promise((r) => host.listen(0, "127.0.0.1", r));
+const { chromium } = createRequire("/home/user/wt-pacs/")("playwright");
+const browser = await chromium.launch();
+const tab = await (await browser.newContext()).newPage();
+await tab.goto("http://127.0.0.1:" + host.address().port + "/");
+await tab.waitForFunction(() => document.title === "done", null, { timeout: 10000 });
+await browser.close(); host.close();
