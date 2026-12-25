@@ -14,7 +14,7 @@ export class TransportSession extends FrameSession {
     private readonly socket: WebSocket,
     options: ConnectOptions,
   ) {
-    super({ ...options, readMin: undefined });
+    super(options);
   }
 
   /** `options.wsUrl`, else the server's own TCP listener, on its QUIC port's number: `https://h:p/` dials `wss://h:p/`. */

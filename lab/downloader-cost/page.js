@@ -17,8 +17,7 @@ const scenario = q.get("scenario") || "fill";
 const FILL = Number(q.get("fill") || 80);
 const DECODERS = Number(q.get("decoders") || 3);
 const ASK = Number(q.get("askFrame") || 86);
-// BYM: `readMin` reads each frame through a BYOB reader; `digest` keeps every frame's sha256.
-const READ_MIN = Number(q.get("readMin") || 0) || undefined;
+// `digest` keeps every frame's sha256.
 const DIGEST = q.has("digest");
 const CAP_MS = Number(q.get("capMs") || 30000);
 const DECODER = {
@@ -76,7 +75,6 @@ async function downloaderVariant(cfg, decode) {
     decode,
     decoders: decode ? DECODERS : 0,
     decoder: decode ? await chosenDecoder(q.get("decoder")) : undefined,
-    readMin: READ_MIN,
     onFrame: (f) => deliver(f),
   });
   return {

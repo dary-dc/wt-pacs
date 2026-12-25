@@ -1010,7 +1010,8 @@ adopted; it is at `ba408823`.*
 `claude/av1`). `followQueue` on the downloader, off by default: one decoder at the start, one more when frames
 stay queued after a dispatch, up to `decoders`; a decoder that finishes with nothing queued leaves the pool
 alive and is taken back before another is made. `downloader.test.mjs` held both clauses through the resizing; since
-the flag's removal (row 224) its `startOnNeed` test does.
+the flag's removal (row 224) its `startOnNeed` test did, and since `startOnNeed`'s (2026-12-25, the owner's yes) its decoder
+pool test holds them on a fixed pool.
 The total-time measurement's harness (queue row TOTAL), the delivered OpenJPH build in both arms, whole sound series — tomosynthesis 29 × 614×1359
 and full-field 4 × 3328×4096 — on 20 and 50 Mbit and `lte-good`, 1× and 4×, headless Chromium 141 on 3 of 4
 cores, 16 rounds with the arms Williams-ordered, 6 336/6 336 frames exact, 41 of 384 visits `VOID`. Each
@@ -1950,7 +1951,7 @@ Each item below is the owner's to decide, and is tracked here.
 
 * **The decoder count**: `min(3, hardwareConcurrency)` is the default; a pool that follows the queue
   was built as two lab flags, off by default — `followQueue` (row 112; removed by row 224, at `ba408823`) and
-  `startOnNeed` (row 142, kept), measured in
+  `startOnNeed` (row 142; removed 2026-12-25 at the owner's yes, unrun since), measured in
   [`decode/README.md`](decode/README.md) §Not yet tried (P-START), neither adopted (*corrected, queue row DOCFIX,
   2026-10-13*: this line said "not built"); a phone's scheduler (efficiency cores) and decode speed.
 * **The reader pause** that bounds the compressed queue (§The downloader) — not built.

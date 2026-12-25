@@ -62,7 +62,6 @@ type OpenOpts = {
   failOneInit?: boolean;
   /** A frame whose bytes begin `lose` crashes its stand-in, or is never answered, `times` times in all. */
   lose?: { how: "crash" | "hang"; times: number };
-  readMin?: number;
   /** The client holds a port linked to the downloader, as the view worker's does, so closing it does not end the worker. */
   linked?: boolean;
 };
@@ -107,7 +106,6 @@ function begin(DownloaderClient: DownloaderCtor, opts: OpenOpts) {
     digests: opts.digests,
     survival: opts.survival,
     transportFile: opts.transportFile,
-    readMin: opts.readMin,
     onFrame: opts.onFrame ?? (() => {}),
     onError: opts.onError,
   });
@@ -560,11 +558,11 @@ async function aRefusedOpeningFillReachesTheConsumer(DownloaderClient: Downloade
  * A media stream that ends before the length its own header declares has lost that frame: the
  * consumer is told which frame, and is never handed the part that did arrive as pixels. docs/CLIENTS.md#a-truncated-frame-is-a-failure
  */
-async function aTruncatedFrameIsAFailureNotAFrame(DownloaderClient: DownloaderCtor, check: Check, _log?: Log, readMin?: number) {
+async function aTruncatedFrameIsAFailureNotAFrame(DownloaderClient: DownloaderCtor, check: Check) {
   const frames: Frame[] = [];
   const failures: Fail[] = [];
   const { c, fake } = await open(DownloaderClient, {
-    decode: false, readMin, onFrame: (f) => frames.push(f), onError: (f) => failures.push(f),
+    decode: false, onFrame: (f) => frames.push(f), onError: (f) => failures.push(f),
   });
   c.want([0, 1]);
   await fake.pushFrame(0, enc.encode("frame-zero"));
@@ -577,11 +575,6 @@ async function aTruncatedFrameIsAFailureNotAFrame(DownloaderClient: DownloaderCt
   check(!frames.some((f) => f.frameIndex === 1), "truncated: the frame it cut short never arrives as pixels");
   check(frames.length === 1 && frames[0].frameIndex === 0, `truncated: the whole frame before it still arrives (${frames.map((f) => f.frameIndex).join() || "none"})`);
   c.close();
-}
-
-/** Under `readMin`, a cut whose end is queued before the frame's body is read is named as the default reader names it. */
-async function aTruncatedFrameIsAFailureUnderReadMin(DownloaderClient: DownloaderCtor, check: Check, log: Log) {
-  await aTruncatedFrameIsAFailureNotAFrame(DownloaderClient, (ok, what) => check(ok, `readMin 16 KB: ${what}`), log, 16_384);
 }
 
 /** The vendored decoder, or null with a SKIPPED line naming `what` and how to fetch it. */
@@ -2120,7 +2113,6 @@ export async function run(DownloaderClient: DownloaderCtor, log: Log, only?: str
     aDecoderThatFailsItsInitLeavesThePool,
     framesWithNoDecoderLeftAreNamed,
     anOptionThatCannotBeClonedFailsConnect,
-    aTruncatedFrameIsAFailureUnderReadMin,
   ];
   const clauses = client === "ts" ? [...transport, ...rest] : transport;
   const name = client === "ts" ? "dispatch" : `dispatch-${client}`;

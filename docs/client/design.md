@@ -72,6 +72,7 @@ they start with `../`.
 | An OPFS cache for both web clients, no re-decoding (*superseded 2026-11-30*: re-decoding from local coded bytes is allowed for the cache, Amendment 1, "Yeah. At this point, we don't know which one is going to win") | 2026-10-10 | [`cache-in-opfs.md`](evidence/cache-in-opfs.md) |
 | The cache keeps coded bytes, in the downloader, OPFS by `createWritable` a file a frame, memory where refused, no eviction; decoded frames measured as an arm later | 2026-12-01 | [`cache-plan.md`](evidence/cache-plan.md) §11, built §11.15; its pass over the want only on need, §11.17, and no further than the decoders take, §11.18; the rest located, not cut, §11.19 |
 | The page stays in the pixel path unless a measured cost says otherwise; the checks stay on, the cache read's re-check included | 2026-10-11 | [`page-out-of-pixel-path.md`](evidence/page-out-of-pixel-path.md) §8 |
+| One media reader, the default: the BYOB `readMin` and the lab's `startOnNeed` removed, with their clauses and their lab arms | 2026-12-25 | [`../CLIENTS.md`](../CLIENTS.md) §Reading a frame whole; [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §How many |
 | The downloader re-asks the rest of a fill on the asked frame's head (`refill: "head"`); *the rule* | 2026-10-15 | [`re-asking-the-fill-after-an-ask.md`](evidence/re-asking-the-fill-after-an-ask.md) |
 | Two product clients, TS and WASM | 2026-10-16 | [`../CLIENTS.md`](../CLIENTS.md) |
 | The page names its client and transport in its HTML; a trusted deployment reads no transport file (not built here) | 2026-10-19 | `claude/page-without-transport-file:docs/CLIENTS.md` |
@@ -378,8 +379,7 @@ refusal. Kept against the audit: `refuseWebCodecs`, the demo check's lever for t
 3. The phone run's 10-minute rule stopped its Wi-Fi block after four of six octets: does the rule stand against a
    six-octet reading, and do the run's two `bbr` failures withdraw `bbr`? ([`view-target.md`](evidence/view-target.md),
    [`congestion-controller.md`](evidence/congestion-controller.md)).
-4. `readMin`'s default is open; its cut-stream fix, lost at `dd681539`, is restored (corrected 2026-11-23,
-   `claude/readmin-restore`) ([`../merge-readiness.md`](../merge-readiness.md) H3).
+4. *Moved to Decided 2026-12-25:* `readMin` removed.
 5. The visually-lossless bar, 1.00 or 1.03 of the noise, and whether denoising counts (the owner's questions of
    2026-11-10; [`which-quality-is-visually-lossless.md`](evidence/which-quality-is-visually-lossless.md)).
 6. The ring's Firefox result was run on Firefox 155, not the 159 its bar was set on

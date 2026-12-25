@@ -173,7 +173,7 @@ more than the pairs' 95 % interval, and its fill is no slower; otherwise the sha
 reason for X1's isolation. *Deletes then:* `frame-buffer.js`'s shared branch, the decoder's shared path, the lab's refusal,
 24 lab files' arm. *Undo:* a revert. *Would change it:* a phone where the transferred copy shows in the paint, or none.
 
-**C10, `startOnNeed` and `readMin`: remove**, as `claude/delete-lab-hooks` already does with its evidence
+**C10, `startOnNeed` and `readMin`: remove** (*done 2026-12-25* at the owner's yes), as `claude/delete-lab-hooks` already does with its evidence
 (`lab-hooks.md` there). *What they were for:* `startOnNeed` starts decoders on first need, which saves decoder CPU;
 `readMin` reads the media stream through a BYOB reader, "−97 ms downloader CPU and −38 MB renderer peak a fill at 16 KB"
 (`lab-hooks.md`), at the risk of a re-dial on a very slow link. *Is that need gone:* no; both are trades the owner left open

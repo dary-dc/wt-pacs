@@ -4,10 +4,9 @@
  */
 
 /** `chunk`: bytes a piece, each a task apart; `cutAfter`: the media stream ends inside the first envelope;
- *  `plain`: the media stream is not a byte stream, so it has no BYOB reader; `failWrites`: every
- *  control write rejects. */
+ *  `failWrites`: every control write rejects. */
 export type StubLink = {
-  rttMs: number; tfMs: number; bytes: number; chunk?: number; cutAfter?: number; plain?: boolean; failWrites?: boolean;
+  rttMs: number; tfMs: number; bytes: number; chunk?: number; cutAfter?: number; failWrites?: boolean;
 };
 
 export class StubTransport {
@@ -30,9 +29,7 @@ export class StubTransport {
     this.options = opts;
     this.link = StubTransport.link;
     StubTransport.last = this;
-    const mediaStream = this.link.plain
-      ? new ReadableStream<Uint8Array>({ start: (c) => void (this.media = c as unknown as ReadableByteStreamController) })
-      : new ReadableStream({ type: "bytes", start: (c) => void (this.media = c) });
+    const mediaStream = new ReadableStream({ type: "bytes", start: (c) => void (this.media = c) });
     this.incomingUnidirectionalStreams = new ReadableStream({
       start: (c) => c.enqueue(mediaStream),
     });
@@ -78,11 +75,7 @@ export class StubTransport {
       setTimeout(() => this.media.enqueue(env.slice(at, Math.min(at + chunk, end))), 0);
     }
     if (cutAfter === undefined) return;
-    // As a browser ends a stream: a BYOB read waiting on it resolves done with what it holds.
-    setTimeout(() => {
-      this.media.close();
-      this.media.byobRequest?.respond(0);
-    }, 0);
+    setTimeout(() => this.media.close(), 0);
   }
 }
 
