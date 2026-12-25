@@ -8748,6 +8748,20 @@ by:* `client/viewer/failure-check.mjs`'s assertions turned to the right reading,
 `claude/page-failures-shown`'s tip, and its dialling arm asserting no page error at all; a mutant per fix. Ends with the
 plain-prose explanation for the owner.
 
+*Added by PAGE-FAILURES-SHOWN-REVIEW (2026-12-25), measured on the same series, Chromium:* (6) **a failed frame is not
+seen where a reader looks.** At 412 px with touch the bar is hidden and the refused slice reads `1 / 3 · …`, the mark
+of a picture still coming, for good; at 800 px the status line shows 507 of its 1610 px and the error is past the
+cut; only at 1920 px is it on screen. The failed check is seen (its red mark over the picture). Simplest form: a frame
+that failed shows its failure where the failed check already shows its own, `unshown`'s mark, so both have one place,
+and its number drops the `…`. (7) A failed check's mark reads `NOT EXACT — htj2k gave X, not Y; htj2k gave X, not
+shown`: the second decode's digest followed by the controller's `, not shown` reads as "X, not shown". Say the slice
+is withheld apart from the digests. *Checked by*, in addition: each failure's visible text asserted at 412 px (touch)
+and 800 px, not only the status line's text; `what-the-page-shows-on-failure.md` §Found says its five readings were
+of the status line's text, read at no phone width. (8) `client/transport/downloader.test.mjs` failed once in 24 runs
+here (the first, beside a release `cargo build`), its line lost and not reproduced in 23 more, 12 of them six at once:
+run it 20 times under the same load; if the cause is the new IndexedDB test's 3 s stand-in (theory), wait on the
+dial's own outcome instead of a clock.
+
 ### PAGE-FAILURES-SHOWN-FIX-REVIEW
 
 As §Reviews; also read each of the five on the page (a screenshot of the status line each) and say whether it reads

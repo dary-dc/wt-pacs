@@ -1,0 +1,19 @@
+M1 cache.js store: a refused remove takes the store off disk
+  FAIL the dropped frame is forgotten and the store stays on disk (has false, on disk false)
+FAIL the next frame is kept on disk
+2 failed
+M2 paint-worker.js restored: prepare() removed (no new program after restore)
+  failure-check: FAIL
+M3 viewer.js withheld: the failed check's mark dropped
+  failure-check: FAIL
+M4 head.js: the dialling link's catch removed
+  failure-check: FAIL
+M2 paint-worker.js restored: prepare() removed
+failure-check: FAIL
+  the painter's context lost: the picture is not back exact once restored: [{"i":0,"worst":252,"size":"800x571","sha256":"dff070ab371117f9e4a0dac0aecbac4271945659e5dc24dfb59931ddf106bb25"},{"i":1,"worst":252,"size":"800x571","sha256":"dff070ab371117f9e4a0dac0aecbac4271945659e5dc24dfb59931ddf106bb25"},{"i":2,"worst":252,"size":"800x571","sha256":"dff070ab371117f9e4a0dac0aecbac4271945659e5dc24dfb599
+M3 viewer.js withheld: the mark dropped
+failure-check: FAIL
+  a frame whose check fails: the slice is not marked NOT EXACT: {"className":"","text":""}
+M4 head.js: the dialling catch removed
+failure-check: FAIL
+  a dialling link whose transport file is not found: the transport file's refusal went unhandled: refused: http://127.0.0.1:41937/wt/absent/dev-transport.json answered 404
