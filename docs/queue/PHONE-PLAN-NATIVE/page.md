@@ -155,16 +155,19 @@ WebSocket and ends exact → the claim holds on Android, no native TCP path is b
 needs its own TCP path, or those readers keep the browser: the decision page's. *Form* (*corrected 12-25 by
 APP-SHELL-WEBSOCKET-FALLBACK-FIX*; was "the shell as in A1", whose page reaches only the relay and fails by construction):
 the shell's fallback form (`docs/native/evidence/viewer-in-app-shell.md` §The fallback form, on `claude/app-shell-phone-cell`):
-the page's own `ts` client with its WebSocket fallback, dialling the server on the laptop, its APK built at the sitting
-with `SERVER_HOST` the laptop's address on the Wi-Fi the phone is on (`adb reverse` carries no UDP); the no-rule arm
-(`DROP=0`) first, then the server's UDP port dropped at the laptop (*corrected 12-25*, was "at the lab host"; a host
-firewall rule added and removed by the cell's commands, nothing else changed), 5 visits each (behaviour, not time).
+the page's own `ts` client with its WebSocket fallback, dialling the server on the laptop, the kit's APK told its
+server at each launch, `SERVER_HOST` the laptop's address on the Wi-Fi the phone is on (`adb reverse` carries no UDP)
+(*corrected 12-25 by SHELL-SERVER-AT-LAUNCH*, was "its APK built at the sitting": the laptop has no Gradle and no
+Android SDK); the no-rule arm (`DROP=0`) first, then the page's WebTransport met by silence at the laptop: a bound UDP
+port that never answers (`DROP=port`, no sudo; *corrected 12-25*, was a host firewall rule on the server's port, which
+agreed with it on the emulator, run 51802860263, and stays for CI), 5 visits each (behaviour, not time).
 *Commands:* that section's two, as written there. *Void:* a dropped visit whose server's session lines show a QUIC
 session (UDP not dropped); the no-rule arm is its positive control. *Checked on the emulator* (was *Not checked*: whether
 the shell lets the page fall back at all): run 51725595071, no rule 5 of 5 exact over WebTransport, UDP 4433 dropped 5
 of 5 exact over the WebSocket, 0 QUIC sessions (*measured*, behaviour only; one emulator image, WebView 133, `dbts_a1`,
 first visits, a host firewall drop, no phone's time or web view). *Ready when:* APP-SHELL-WEBSOCKET-FALLBACK-FIX-REVIEW. About 15 min
-for the visits (*theory*), with two Gradle builds at the sitting, one per command (*not measured* on the laptop).
+for the visits (*theory*), with no build at the sitting (*corrected 12-25*, was "two Gradle builds at the sitting, one per
+command"); the laptop builds `series-server`, the relay and the `ts` client as §On a phone does.
 
 **For iPhones, unknown after A** (no Apple device at hand): whether a `WKWebView` holds the page's memory at the series'
 sizes before the system ends it; whether it gives `crossOriginIsolated`, shared WebAssembly memory and workers to a page on
