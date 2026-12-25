@@ -1,0 +1,29 @@
+8 opens, 0 failed
+O nearby on emu ramp, 2 opens, delivered view
+  first picture, ms: median 1156, 1120 to 1192
+  fill of the window, ms: none
+  goodput to the fill, Mbit/s: none
+  scroll: median wait, ms: median 1, 1 to 1
+  scroll: longest wait, ms: median 23, 8 to 38
+  scroll: steps over 100 ms: median 0, 0 to 0
+  scroll: frames passed by unpainted: median 0, 0 to 0
+  O: frames owed at the loss, at least: median 152, 151 to 152
+  O: frames owed at the poll before the loss: median 152, 151 to 153
+  O: frames arrived at the poll before the loss: median 8, 7 to 9
+  O: window at the loss: median 160, 160 to 160
+  O: frames decoded ahead at the loss: median 5.5, 5 to 6
+  O: the command's own time, ms: median 70.3, 56.6 to 84
+  O: Wi-Fi's address gone, after the command returned, ms: median 202, 201 to 204
+  O: the loss on the steps' clock, error, ms: median 65.7, 58.2 to 73.3
+  O: the loss, after the first picture, ms: median 336, 318 to 353
+  O: Wi-Fi off, after frame 8's ask, ms: median -6341, -6354 to -6327
+  O: no bytes after the loss, at least, ms: median 531, 89.8 to 971
+  O: bytes again after the loss, at most, ms: median 784, 358 to 1210
+  O: longest wait before the switch, ms: median 21, 4 to 38
+  O: longest wait across it, ms: median 7, 6 to 8
+  O: steps across it over 100 ms: median 0, 0 to 0
+  O: steps across it passed by unpainted: median 0, 0 to 0
+  O: errors: median 0, 0 to 0
+O nearby: 2 valid; 0 failed after the loss; 2 void: 2 no frame surely owed; 0 missed before it
+  no step over 100 ms or unpainted from Wi-Fi off, first 2 counted of 2: 2 of 2: fewer than 10 counted: no verdict
+O on-demand: 0 valid; 0 failed after the loss; 4 void: 4 no frame surely owed; 0 missed before it

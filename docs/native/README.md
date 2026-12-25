@@ -6,6 +6,7 @@ row builds or measures it until the owner resumes it. Since 2026-12-05 the serve
 (§8.1), and a bare `cargo build` or `cargo test` leaves the crate out: `-p native-client` builds it.
 The current design in one page, with the open choice of a client that keeps its connection across a network change:
 [`design.md`](design.md).
+The viewer in a phone app across a network change, a new goal started from zero on 2026-12-23: [`../app/README.md`](../app/README.md).
 
 ## Status
 

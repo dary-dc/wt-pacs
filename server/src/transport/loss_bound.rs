@@ -23,8 +23,10 @@ pub struct LossBound {
     mtu: u16,
     min_rtt: Duration,
     in_flight: u64,
-    /// A round ends with the first acknowledgement of a packet sent after it began.
+    /// A round ends with the first acknowledgement of a packet sent after it began, once it has
+    /// delivered the window's floor; it is judged at the end of that acknowledgement's batch.
     round_start: Option<Instant>,
+    round_ends: bool,
     round_delivered: u64,
     round_lost: u64,
     round_app_limited: bool,
@@ -43,6 +45,7 @@ impl LossBound {
             min_rtt: Duration::ZERO,
             in_flight: 0,
             round_start: None,
+            round_ends: false,
             round_delivered: 0,
             round_lost: 0,
             round_app_limited: false,
@@ -59,7 +62,7 @@ impl LossBound {
         self.round_app_limited |= app_limited;
         match self.round_start {
             None => self.round_start = Some(now),
-            Some(start) if sent >= start => self.end_round(now, start),
+            Some(start) if sent >= start && self.round_delivered >= self.floor() => self.round_ends = true,
             Some(_) => {}
         }
     }
@@ -92,9 +95,13 @@ impl LossBound {
         self.rates.iter().copied().fold(0.0, f64::max) * self.min_rtt.as_secs_f64()
     }
 
+    fn floor(&self) -> u64 {
+        MIN_PACKETS * u64::from(self.mtu)
+    }
+
     fn cap(&self) -> Option<u64> {
         let hi = self.inflight_hi?;
-        Some(((HEADROOM * hi as f64) as u64).max(MIN_PACKETS * u64::from(self.mtu)))
+        Some(((HEADROOM * hi as f64) as u64).max(self.floor()))
     }
 }
 
@@ -110,6 +117,9 @@ impl Controller for LossBound {
 
     fn on_end_acks(&mut self, now: Instant, in_flight: u64, app_limited: bool, largest: Option<u64>) {
         self.in_flight = in_flight;
+        if let (true, Some(start)) = (std::mem::take(&mut self.round_ends), self.round_start) {
+            self.end_round(now, start);
+        }
         self.inner.on_end_acks(now, in_flight, app_limited, largest);
     }
 
@@ -141,6 +151,7 @@ impl Controller for LossBound {
             min_rtt: self.min_rtt,
             in_flight: self.in_flight,
             round_start: self.round_start,
+            round_ends: self.round_ends,
             round_delivered: self.round_delivered,
             round_lost: self.round_lost,
             round_app_limited: self.round_app_limited,
@@ -187,17 +198,17 @@ mod tests {
         LossBound::new(Arc::new(BbrConfig::default()), Instant::now(), MTU)
     }
 
-    /// One round trip from `start`: `delivered` packets acknowledged in ten pieces, `lost` declared
-    /// lost, `in_flight` left at its end. The first piece acknowledges a packet sent before the
-    /// round, the last one sent at its start, which closes it.
+    /// One round trip from `start`: `delivered` packets acknowledged in ten batches, `lost` declared
+    /// lost, `in_flight` left at each batch's end. The first nine acknowledge packets sent before
+    /// the round, the last one sent at its start, which closes it.
     fn round(b: &mut LossBound, start: Instant, delivered: u64, lost: u64, in_flight: u64) -> Instant {
         b.round_start.get_or_insert(start);
-        b.in_flight = in_flight * PKT;
         b.on_congestion_event(start, start, false, lost * PKT);
         let piece = RTT / 10;
         for i in 1..=10u32 {
             let sent = if i == 10 { start } else { start - RTT };
             b.note_ack(start + piece * i, sent, delivered * PKT / 10, false, RTT);
+            b.on_end_acks(start + piece * i, in_flight * PKT, false, None);
         }
         start + RTT
     }
@@ -257,6 +268,40 @@ mod tests {
         let hi = b.inflight_hi.unwrap();
         round(&mut b, now, 100, 0, 50);
         assert_eq!(b.inflight_hi.unwrap() - hi, PKT, "a lossy round did not restart the growth");
+    }
+
+    /// **One small loss before the first round carries the window's floor does not cap the
+    /// window.** The traced first round of a visit (`300-40-l1`, round 8, FIX-B, jump): 1 301 B
+    /// delivered, one 46-byte packet lost, 196 956 B in flight when the round's first ack lands.
+    #[test]
+    fn one_small_loss_in_the_first_round_sets_no_cap() {
+        let mut b = bound();
+        let t0 = Instant::now();
+        let at = |us: u64| t0 + Duration::from_micros(us);
+        let min_rtt = Duration::from_micros(40_691);
+        b.note_ack(at(41_584), t0, 1_065, false, min_rtt);
+        b.on_end_acks(at(41_584), 92, false, None);
+        b.note_ack(at(41_665), t0, 46, false, min_rtt);
+        b.on_end_acks(at(41_665), 46, false, None);
+        b.on_congestion_event(at(60_000), t0, false, 46);
+        b.note_ack(at(81_980), at(41_700), 190, false, min_rtt);
+        b.on_end_acks(at(81_980), 196_956, false, None);
+        assert_eq!(b.cap(), None, "a 46-byte loss capped the window");
+        assert_eq!(b.window(), b.inner.window());
+    }
+
+    /// A lossy round's `inflight_hi` is the in-flight at the end of the batch that closes it, not
+    /// the batch before: 10 packets then, 90 now, over a 70-packet floor.
+    #[test]
+    fn the_cap_reads_the_in_flight_of_the_closing_batch() {
+        let mut b = bound();
+        let now = round(&mut b, Instant::now(), 100, 0, 100);
+        b.on_congestion_event(now, now, false, 10 * PKT);
+        b.note_ack(now + RTT / 2, now - RTT, 50 * PKT, false, RTT);
+        b.on_end_acks(now + RTT / 2, 10 * PKT, false, None);
+        b.note_ack(now + RTT, now, 40 * PKT, false, RTT);
+        b.on_end_acks(now + RTT, 90 * PKT, false, None);
+        assert_eq!(b.inflight_hi, Some(90 * PKT));
     }
 
     /// **A long clean run after one lossy round leaves the window capped, not the server

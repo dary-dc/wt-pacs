@@ -131,8 +131,8 @@ export class Controller {
   /** Set before the paint loop starts, cleared as it ends: the loop can end before its promise is stored. */
   #looping = false;
   #dirty = false;
-  /** Under an optimal-quality series, the client of its exact series. */
-  exactClient = null;
+  /** Under an optimal-quality series, set once the client holds slice i's exact frame as entry n + i. */
+  exactConnected = false;
   /** The slices asked exact, each `{ failed?, waiting? }`: once its exact frame is checked, its only picture. client/README.md §Optimal quality, exact on request */
   #asked = new Map();
   /** The exact series' frames: only these may be labelled lossless. */
@@ -331,7 +331,7 @@ export class Controller {
 
   /** The telemetry: the window, the frames decoded in a row ahead of the reader and behind, in the reading direction, the cache, mean times in ms, the delivery's clock, the link's counters. */
   async telemetry() {
-    const { link, arrivals, cached, sent, askDepth } = await this.client.telemetry();
+    const { link, arrivals, cached, sent } = await this.client.telemetry();
     const step = this.#lastStep || 1;
     const held = (i) => i >= 0 && i < this.#n && (this.store.has(i) || this.store.has(this.#whole(i)));
     const inARow = (by) => {
@@ -342,7 +342,7 @@ export class Controller {
     const mean = ([ms, frames]) => (frames ? ms / frames : null);
     return {
       at: now(), have: this.#have(), total: this.#fillSize(), decodedAhead: inARow(step), decodedBehind: inARow(-step), cached, fromCache: this.#fromCache,
-      wireMs: mean(this.#times.wire), paintMs: mean(this.#times.paint), link, arrivals, sent, askDepth,
+      wireMs: mean(this.#times.wire), paintMs: mean(this.#times.paint), link, arrivals, sent,
       decodeMs: { view: mean(this.#times.view), level: mean(this.#times.level), exact: mean(this.#times.exact) },
       allViewableMs: this.allViewableMs, allExactMs: this.allExactMs,
     };
@@ -403,7 +403,7 @@ export class Controller {
   async showExact() {
     const i = this.current;
     const slice = this.#asked.get(i);
-    if (!this.exactClient || (slice && !slice.failed)) return;
+    if (!this.exactConnected || (slice && !slice.failed)) return;
     this.#asked.set(i, {});
     this.repaint();
     return this.#fetchExact(i);
@@ -411,7 +411,7 @@ export class Controller {
 
   /** One unpressed ask at a time, the exact series having one decoder: the slice under the hand, else the nearest in the want's decoded part. */
   #askExactAhead() {
-    if (!this.exactClient || this.#fetching.has(this.#askedAhead)) return;
+    if (this.#fetching.has(this.#askedAhead)) return;
     const owed = (i) => this.#asked.has(i) && !this.#asked.get(i).failed && !this.#fetching.has(i) && !this.#exactFrames.has(this.store.get(i));
     const { order, decode } = this.#parts();
     const next = owed(this.current) ? this.current : order.slice(0, decode).find(owed);
@@ -429,7 +429,7 @@ export class Controller {
     this.#fetching.add(i);
     let failed;
     try {
-      const { info } = await this.exactClient.requestFrame(i);
+      const { info } = await this.client.requestFrame(this.#n + i);
       this.#timeDecode(info);
       if (info.exact !== true) failed = info.exact === false ? `not exact: ${info.reason}` : "the exact series has no digest for this frame";
       else if (this.#asked.get(i) === slice) {
@@ -527,18 +527,17 @@ export class Controller {
     return { i, x: col, y: row, stored, modality: stored.map((s) => s * slope + intercept) };
   }
 
-  /** Each frame here, its digest taken where it is held, for a lab harness; `flip`, one sample bit flipped first. lab/viewer/levers.js */
+  /** Each frame here, its digest taken where it is held, and the downloader's reads and start stamps, for a lab harness; `flip`, one sample bit flipped first. lab/viewer/levers.js */
   async ledger({ flip = false } = {}) {
     const { sha256Hex } = await import("../decode/wasm-glue.js");
     const frames = [];
-    let boot;
     for (const i of this.store.keys()) {
       const { info, arrived, painted } = this.store.get(i);
-      boot ??= info.stamps?.boot;
       const samples = new Uint8Array(info.pixels).slice();
       if (flip) samples[samples.length >> 1] ^= 1;
-      frames.push({ i, page: arrived, lastByte: info.stamps?.lastByte, decoded: info.stamps?.decodeEnd, mediaReads: info.stamps?.mediaReads, exact: info.exact, route: info.route, painted, sha: await sha256Hex(samples) });
+      frames.push({ i, page: arrived, lastByte: info.stamps?.lastByte, decoded: info.stamps?.decodeEnd, exact: info.exact, route: info.route, painted, sha: await sha256Hex(samples) });
     }
-    return { frames, firstShownMs: this.firstShownMs, fillMs: this.fillMs, stats: { ...this.client.stats(), resumedAt: (await this.client.telemetry()).resumedAt }, boot };
+    const { mediaReads, boot, resumedAt } = await this.client.telemetry();
+    return { frames, firstShownMs: this.firstShownMs, fillMs: this.fillMs, stats: { ...this.client.stats(), resumedAt }, mediaReads, boot };
   }
 }

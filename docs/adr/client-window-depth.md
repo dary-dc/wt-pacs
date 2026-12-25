@@ -1,6 +1,7 @@
 # ADR: size the client ask window from the link, at the minimum depth that saturates
 
-**Status:** accepted · **Date:** 2026-08-26 · **Tags:** delivery, client, transport
+**Status:** accepted (*corrected 2026-12-23*: the browser client's window this sized was removed 2026-10-03; the ask depth today:
+[`../client/design.md`](../client/design.md) *Decided*, asked again in [`../client/evidence/keep-ahead-depth.md`](../client/evidence/keep-ahead-depth.md)) · **Date:** 2026-08-26 · **Tags:** delivery, client, transport
 
 *2026-10-03: the browser client's window (`ask-window.ts`, the harness's `w=`) is removed — the downloader asks
 every frame at once and its win there was never measured; the code is in history at `7bda871`.
@@ -184,9 +185,6 @@ with `smoothedRtt` and `minRtt` ([`../decode/engines.md`](../decode/engines.md) 
 > its rows: `git show aabc46a:docs/measurements/r2/l2_ask_policy_METHODOLOGY_REVIEW.md`.
 
 ## Which depth ships — open
-
-*Measured in the browser, 2026-12-24:* the formula as the downloader's default, RTT from an ask to its frame's head, `Tf` the mean of a
-run's last 4 gaps: 0.75 of the fixed 4's wait on a jump's refill at 50 kB, r150; tied elsewhere; 4 on 2 MB frames: [`../client/evidence/ask-depth-by-link.md`](../client/evidence/ask-depth-by-link.md).
 
 Whether `auto` earns its estimator over a fixed constant was never measured. The rule, fixed
 before any run (T1):

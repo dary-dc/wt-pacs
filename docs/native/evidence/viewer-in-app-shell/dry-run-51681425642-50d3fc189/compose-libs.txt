@@ -1,0 +1,15 @@
+    10096  1981-01-01 01:01   lib/arm64-v8a/libandroidx.graphics.path.so
+  8889304  1981-01-01 01:01   lib/arm64-v8a/libcompose_app_core.so
+  2962816  1981-01-01 01:01   lib/arm64-v8a/libdecode.so
+   176520  1981-01-01 01:01   lib/arm64-v8a/libjnidispatch.so
+     7252  1981-01-01 01:01   lib/armeabi-v7a/libandroidx.graphics.path.so
+   126496  1981-01-01 01:01   lib/armeabi-v7a/libjnidispatch.so
+   126980  1981-01-01 01:01   lib/armeabi/libjnidispatch.so
+   130556  1981-01-01 01:01   lib/mips/libjnidispatch.so
+   150256  1981-01-01 01:01   lib/mips64/libjnidispatch.so
+     9284  1981-01-01 01:01   lib/x86/libandroidx.graphics.path.so
+   124380  1981-01-01 01:01   lib/x86/libjnidispatch.so
+    10760  1981-01-01 01:01   lib/x86_64/libandroidx.graphics.path.so
+  9041424  1981-01-01 01:01   lib/x86_64/libcompose_app_core.so
+  3998800  1981-01-01 01:01   lib/x86_64/libdecode.so
+   126912  1981-01-01 01:01   lib/x86_64/libjnidispatch.so

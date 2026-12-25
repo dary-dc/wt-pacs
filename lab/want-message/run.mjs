@@ -8,7 +8,7 @@
 // I-bound is I under `bbr-bound`. QUEUED=1 keeps the relay's bytes queued beside each frame begun (`begins`).
 // The bounded list's trial (docs/design/evidence/list-with-a-bound.md §5), each under `bbr-bound`: A4 today's asks at
 // depth 4, A839 at the depth by the link, L the list on a server skipping open frames that begins a frame only under cwnd,
-// B A839 on a server with that bound; A839-bbr and L-bbr the same under `bbr`. SMALL wants FRAMES=600 FRAME_BYTES=50000 SIDE=400.
+// B A839 on a server with that bound (on a tree without PR 839, A*-bound stands for A839 and B is A at depth 4 bounded); A839-bbr and L-bbr the same under `bbr`. SMALL wants FRAMES=600 FRAME_BYTES=50000 SIDE=400.
 import { spawn } from "node:child_process";
 import { appendFileSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -54,6 +54,7 @@ const ARMS = {
   "A-bound": () => [{}, "bound"],
   A4: () => [{ askDepth: 4 }, "bound"],
   A839: () => [{}, "bound"],
+  "A*-bound": (link) => [{ askDepth: dMin(link) }, "bound"],
   L: () => [{ wantOnWire: "lessArriving" }, "open-bound-cwnd"],
   B: () => [{}, "bound-cwnd"],
   "A839-bbr": () => [{}, ""],

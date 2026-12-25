@@ -1,0 +1,45 @@
+# The downloader's tests run 200 times on standard runners, each red run's FAIL lines kept: docs/client/evidence/a-decoder-timeout-in-a-later-test.md.
+# A push to this row's branch alone; no secret; rows leave as an artifact.
+name: both-down-flake
+
+on:
+  push:
+    branches: [claude/both-down-flake]
+    paths: [client/transport/downloader.js, client/transport/downloader.test.mjs, .github/workflows/both-down-flake.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: both-down-flake-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  loop:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - name: 20 runs
+        run: |
+          mkdir -p rows
+          for n in $(seq 1 20); do
+            s=$(date +%s%N)
+            if node client/transport/downloader.test.mjs > out.txt 2>&1; then v=green; else v=red; fi
+            ms=$(( ($(date +%s%N) - s) / 1000000 ))
+            printf '%s\t%s\t%s\t%s\t%s\n' "${{ github.sha }}" "${{ matrix.shard }}" "$n" "$v" "$ms" >> rows/runs.tsv
+            grep '^FAIL' out.txt | sed "s/^/${{ matrix.shard }}\t$n\t/" >> rows/fails.tsv || true
+          done
+          touch rows/fails.tsv
+          cut -f4 rows/runs.tsv | sort | uniq -c
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rows-${{ matrix.shard }}
+          path: rows/

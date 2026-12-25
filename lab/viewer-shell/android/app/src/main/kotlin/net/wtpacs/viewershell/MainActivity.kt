@@ -25,7 +25,7 @@ import java.io.File
 
 /**
  * The product's viewer page in a plain WebView, its files the app's own, over [AssetServer]: docs/native/evidence/viewer-in-app-shell.md.
- * Started with extras `page` (a path and query), `visit` (check, return or change) and `link` (messages or shared, for
+ * Started with extras `page` (a path and query), `visit` (check, return, change, or channels: [Channels]) and `link` (messages or shared, for
  * the `app` client: docs/native/evidence/viewer-without-socket.md); writes files/<visit>.json. A later start with
  * `step` (a slice, 1-based) while open asks it and writes files/step-<slice>.json.
  */
@@ -39,13 +39,14 @@ class MainActivity : Activity() {
     private var before: Any? = null
     private var asking = false
     private lateinit var server: AssetServer
+    private var channels: Channels? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         visit = intent.getStringExtra("visit") ?: "check"
-        for (v in listOf("check", "before", "return", "progress")) File(filesDir, "$v.json").delete()
+        for (v in listOf("check", "before", "return", "progress", "channels")) File(filesDir, "$v.json").delete()
         WebView.setWebContentsDebuggingEnabled(true)
-        server = AssetServer(assets, PORT, HEADERS).also { it.start() }
+        server = AssetServer(assets, PORT, headers(serverOrigins())).also { it.start() }
         webView = WebView(this)
         webView.settings.javaScriptEnabled = true
         webView.keepScreenOn = true
@@ -54,12 +55,13 @@ class MainActivity : Activity() {
         native.put("url", page).put("visit", visit).put("sdkInt", Build.VERSION.SDK_INT)
             .put("device", "${Build.MANUFACTURER} ${Build.MODEL}")
             .put("webView", WebViewCompat.getCurrentWebViewPackage(this)?.let { "${it.packageName} ${it.versionName}" })
-            .put("allowlist", allowlistOrigin())
+            .put("allowlist", allowlistOrigin(Uri.parse(page).let { "${it.scheme}://${it.authority}" }))
             .put("events", events)
         native.put("sharedMemoryOffered", WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_SHARED_ARRAY_BUFFER))
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             WebViewCompat.addDocumentStartJavaScript(webView, PORT_SCRIPT, setOf(ORIGIN))
         } else note("document-start script not offered: no port for the app client")
+        if (visit == "channels") channels = Channels(webView, assets.open("channels/schedule.json").bufferedReader().readText(), ::note)
         webView.webViewClient = Client()
         webView.webChromeClient = object : WebChromeClient() {
             override fun onConsoleMessage(m: ConsoleMessage): Boolean {
@@ -78,21 +80,28 @@ class MainActivity : Activity() {
 
     /** What the page shows every 5 s, to files/progress.json: a visit that times out still says how far it got. */
     private fun progress() {
-        webView.evaluateJavascript("document.getElementById('status')?.textContent ?? null") { status ->
+        webView.evaluateJavascript(assets.open("progress.js").bufferedReader().readText()) { status ->
             File(filesDir, "progress.json").writeText(JSONObject().put("status", status).put("native", native).toString())
         }
         ui.postDelayed(::progress, 5000)
     }
 
     /** The page's origin made cross-origin isolated where the WebView offers it, as app-shell-emulator.md's I1 did. */
-    private fun allowlistOrigin(): Any {
+    private fun allowlistOrigin(origin: String): Any {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE) ||
             !WebViewFeature.isFeatureSupported(WebViewFeature.CROSS_ORIGIN_ISOLATED_ALLOWLIST)
         ) return "not supported"
         return runCatching {
-            WebViewCompat.getProfile(webView).setCrossOriginIsolatedAllowlist(setOf(ORIGIN))
+            WebViewCompat.getProfile(webView).setCrossOriginIsolatedAllowlist(setOf(origin))
             JSONArray(WebViewCompat.getProfile(webView).crossOriginIsolatedAllowlist.toList())
         }.getOrElse { "${it.javaClass.simpleName}: ${it.message}" }
+    }
+
+    /** The server the `ts` client dials, WebTransport and its WebSocket fallback: serve.sh's `LINK=fallback` alone. */
+    private fun serverOrigins(): String {
+        val t = runCatching { JSONObject(assets.open("wt/dev-transport.json").bufferedReader().readText()) }.getOrNull()
+        if (t?.optString("client") != "ts") return ""
+        return listOf("wt_url", "ws_url").joinToString("") { k -> Uri.parse(t.getString(k)).let { " ${it.scheme}://${it.authority}" } }
     }
 
     private fun note(event: String) {
@@ -192,6 +201,7 @@ class MainActivity : Activity() {
             finished = true
             note("loaded")
             if (visit == "page") return
+            channels?.let { return it.start { r -> write("channels", r) } }
             givePort()
             if (visit == "change") {
                 webView.evaluateJavascript(assets.open("drive.js").bufferedReader().readText(), null)
@@ -231,14 +241,14 @@ class MainActivity : Activity() {
         const val PORT_SCRIPT = "{ let ring = null; globalThis.viewerApp = new Promise((r) => addEventListener('message', (e) => {" +
             " if (globalThis.SharedArrayBuffer && e.data instanceof SharedArrayBuffer) ring = e.data; if (e.data === 'app-port') r({ port: e.ports[0], ring }); })); }"
 
-        /** The product's host's headers (server/dev-server.py), Document-Isolation-Policy added, connect-src naming the loopback relay. */
-        val HEADERS = mapOf(
+        /** The product's host's headers (server/dev-server.py), Document-Isolation-Policy added, connect-src naming the loopback relay and [servers]. */
+        fun headers(servers: String) = mapOf(
             "Cross-Origin-Opener-Policy" to "same-origin",
             "Cross-Origin-Embedder-Policy" to "require-corp",
             "Cross-Origin-Resource-Policy" to "same-origin",
             "Document-Isolation-Policy" to "isolate-and-require-corp",
             "Content-Security-Policy" to "default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; " +
-                "img-src 'self' data:; connect-src 'self' ws://127.0.0.1:*; object-src 'none'; base-uri 'none'; " +
+                "img-src 'self' data:; connect-src 'self' ws://127.0.0.1:*$servers; object-src 'none'; base-uri 'none'; " +
                 "frame-ancestors 'none'; form-action 'none'",
         )
 
