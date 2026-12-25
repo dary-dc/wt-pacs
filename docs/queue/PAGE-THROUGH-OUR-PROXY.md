@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 16:43 UTC
-heartbeat: 2026-12-25 18:04 UTC
+heartbeat: 2026-12-25 18:22 UTC
 by: Exf5JCED
 outputs: claude/page-through-our-proxy
 
 ## Resume
 
+2026-12-25 18:22 UTC: 8282abbf4 [ios] rerun of the amended arm (51826314250 died at set -e before unit 1, no rows); lab gate green, product gate needs the WASM pkg (wasm-pack absent here)
 2026-12-25 18:04 UTC: 1b33a95d0 Results (Android P1; iOS first run: WebTransport goes round the proxy) + amendment; 57ba65aa4 [ios] run 51826314250 with proxied-ws arm; next: its rows, verdict, line doc, PR
 2026-12-25 17:46 UTC: android rows committed 614a54ecc: P1 on the emulator (proxied wifi: 1 WebSocket, 4 moves, 160/160 exact, 3/3); waiting on ios run 51820499212; next: Results in the evidence page
 2026-12-25 17:36 UTC: waiting: android run 51819730736 (visits), then ios run 51820499212 queued behind it
