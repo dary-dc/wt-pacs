@@ -86,6 +86,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | WKWEBVIEW-PAINT-STEPS-REVIEW | 12-25 02:20 | WKWEBVIEW-PAINT-STEPS done | blind, §Reviews; not merged | 12-29 20:00 |
 | OLD-WEBVIEW-SLIDER (appended by APP-FEATURES-PROBE-2, 12-25: §6 item 13, no x86_64 WebView 120 to 123 in Chromium's snapshots) | 12-25 02:20 | APP-FEATURES-PROBE-2 done | `claude/app-features-by-route`, `lab/devices/features-probe/`, a dated section of `features-by-route/probe.md` | 12-29 12:00 |
 | OLD-WEBVIEW-SLIDER-REVIEW | 12-25 02:20 | OLD-WEBVIEW-SLIDER done | blind, §Reviews; not merged | 12-29 20:00 |
+| WKWEBVIEW-HASHES-UNTRUSTED (appended by APP-FEATURES-PROBE-FIX, 12-25: every iOS WebTransport arm ran with the run's CA trusted, so whether WKWebView takes `serverCertificateHashes` is not answered) | 12-25 03:05 | — | `claude/app-features-by-route`, `lab/devices/features-probe/`, a dated section of `features-by-route/probe.md` | 12-29 12:00 |
+| WKWEBVIEW-HASHES-UNTRUSTED-REVIEW | 12-25 03:05 | WKWEBVIEW-HASHES-UNTRUSTED done | blind, §Reviews; not merged | 12-29 20:00 |
 | IOS-PAGE-THREADS (the coordinating session, 12-24: why a page inside an iPhone app cannot share memory between threads, and whether it can) | 12-24 22:30 | — | `claude/ios-page-threads` from `claude/release-v0`; a section of `docs/native/evidence/ios-shell.md`, a draft PR into it | 12-26 20:00 |
 | IOS-PAGE-THREADS-REVIEW | 12-24 22:30 | IOS-PAGE-THREADS done | blind, §Reviews; not merged | 12-27 12:00 |
 | MIGRATION-WHOLE-ACCOUNT (the coordinating session, 12-24: the owner: a reconnect loses the state on the server and on the wire, and the decision page undersells it) | 12-24 22:30 | — | `claude/native-transport-decision`, `docs/app/decision.md` §1 corrected in place, PR 823 updated | 12-26 12:00 |
@@ -7662,6 +7664,16 @@ Blind, §Reviews: each round's beats and silences recomputed from the raw rows a
 ### OLD-WEBVIEW-SLIDER-REVIEW
 
 Blind, §Reviews: the listing re-read, each cell against its pre-registered line.
+
+### WKWEBVIEW-HASHES-UNTRUSTED (appended by APP-FEATURES-PROBE-FIX, 2026-12-25)
+
+*Found:* `features-by-route/probe.md` §Results 2 and 3, "By hashes" on iOS: `boot_device` (`lab/devices/features-probe/ios-common.sh`) adds the run's CA to every simulator's keychain, so a session ready on its hashes attempt may have been taken by trust; §Protocol's n12 line left "whether hashes are taken **not known**" and it still is (APP-FEATURES-PROBE-REVIEW m1). *Decides:* whether a page in WKWebView (I-app, I-net) and Safari on iOS 26.5 can dial our server by `serverCertificateHashes` alone, which is how the product dials a pinned host (n12, `client/transport/ts/session.ts`); if not, an app on iOS needs a certificate the system trusts.
+*Plan, simplest first.* (1) Pre-register in a dated section of `probe.md`, pushed before the run: one arm, `series-server-listed` with the hashes attempt only (no fallback by trust), on a simulator booted **without** the CA; the page and its rows reach the Mac by a route that needs no trust (the I-app page is the app's own; the rows by the app's native report, as `wait_row` reads); I-net and Safari only if their page can load untrusted, else named not run. Predicted (*theory*, WebKit's source at the pin read and quoted): ready and 32 frames exact if WebKit honours the hash, else `WebTransportError`; a control round with the CA trusted beside it, interleaved. (2) The iOS job once, three rounds. Behaviour only.
+*Checked by:* the review reading each row against its pre-registered line and the simulator's keychain empty in that run's log. Ends with the plain-prose explanation for the owner.
+
+### WKWEBVIEW-HASHES-UNTRUSTED-REVIEW
+
+Blind, §Reviews: the keychain shown empty, the quote at its pin, each cell against its pre-registered line.
 ### IOS-PAGE-THREADS (the coordinating session, 2026-12-24)
 
 *The owner:* find out why, and whether it is possible at all. *Found* (measured, iOS 18.6 and 26.2 simulators, `ios-shell.md`): a page the app serves on its own scheme is never cross-origin isolated, and a shared WebAssembly memory cannot be posted to a worker; a page from an https server is isolated, but cannot open the loopback WebSocket. The cause was "not traced". *State the scope first:* the product today decodes with up to three workers of one thread each, which needs none of this; what is lost is one frame decoded by several threads. *Decides:* whether that is lost for good on iPhones, and which way of serving the page keeps both.
