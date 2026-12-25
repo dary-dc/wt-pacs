@@ -38,7 +38,7 @@ only, three public sets; not a phone.
 `git diff --stat 2f6b0156f 70ee05b9e`: the four documents and `lab/arm-decode/build.sh`'s one comment, plus the line doc.
 The protocol, predictions and decision table (before line 45 of the page) are untouched. No queue-row name added under
 `docs/`. Comment budget ok; `scripts/check_links.py` 3 unresolved, the same three pre-existing ones. Merged in a scratch
-tree onto `claude/arm-decode-simd` (no conflict): line docs within 12 288 bytes (`docs/lines/native.md` 12 274).
+tree onto `claude/arm-decode-simd` (no conflict): line docs within 12 288 bytes (`docs/lines/native.md` 12 282 with this review's line).
 `scripts/gate.sh --quick --no-browser` stops at its prerequisites (the transport WebAssembly is not built in this
 container): `gate.log` here. CI did not run on PR 884 (no check runs on `70ee05b9e`).
 
@@ -49,10 +49,10 @@ container): `gate.log` here. CI did not run on PR 884 (no check runs on `70ee05b
   not move.
 * m2. "b is under c in every run on every set" holds on the medians; two rounds' c ÷ b reach 1.00 (M1 ultrasound run 2,
   tomosynthesis run 3). The table's "at or under" covers it.
-* m3. `docs/lines/native.md` is 14 bytes under its limit after the merge: the next entry there trims first.
+* m3. `docs/lines/native.md` is 6 bytes under its limit after the merge: the next entry there trims first.
 
 ## Verdict
 
 No blocker; nothing to fix. Not merged (the brief).
 
-ready to merge: claude/arm-decode-simd-review, 70ee05b9e
+ready to merge: claude/arm-decode-simd-review, eee0a5cd4 (70ee05b9e and this review's one-line line-doc update)
