@@ -10,8 +10,13 @@ lab/link-total-cost/kit.sh SERIES.sbnd METADATA.json KIT        # GRADLE=, NDK=:
 lab/link-total-cost/android.sh KIT x86_64                       # a booted emulator; aarch64 on a phone
 lab/link-total-cost/ios.sh SERIES.sbnd METADATA.json iOS-26-2   # macOS with Xcode
 python3 -I lab/link-total-cost/read.py OUT SERIES.sbnd > rows.jsonl 2> verdict.json
-python3 -B lab/link-total-cost/read_test.py
+python3 -I lab/link-total-cost/wakes.py OUT SERIES.sbnd > wakes.jsonl 2> wakes-verdict.json   # main threads apart, posts, asks
+python3 -B lab/link-total-cost/read_test.py && python3 -B lab/link-total-cost/wakes_test.py
 ```
+
+The arm `journal` (`ARMS=`) is the shared memory with a wake only for a reader asleep:
+[`docs/native/evidence/ring-fewer-notices.md`](../../docs/native/evidence/ring-fewer-notices.md), run by
+`.github/workflows/ring-fewer-notices.yml` on a push to `claude/ring-fewer-notices`.
 
 The workflow `.github/workflows/link-total-cost.yml` runs all of it on a push to `claude/link-total-cost` (`[setup]`:
 one round of 256 MiB; `[android]` or `[ios]`: one system).
