@@ -7,10 +7,15 @@ branch), **source** (quoted from outside, fetched 2026-12-25), **derived** (arit
 [`lab/write-ahead/table.py`](../../../lab/write-ahead/table.py)), **theory**. quinn is read at the repository's
 versions as patched: quinn-proto 0.11.19, quinn 0.11.11 (`scripts/patch_crate.sh`). Fixtures named: `dbts_b1`'s 2.15 MB
 frames as padded HTJ2K, and frames of 20 kB and 250 kB; links from [`../link-conditions.md`](../link-conditions.md)
-and the lab's r40 and r150 (20 Mbit/s, 40 and 150 ms). Nothing here is a phone's time.
+and the lab's r40 and r150 (20 Mbit/s, 40 and 150 ms). Nothing here is a phone's time. **Corrected 2026-12-25** after a
+blind review found the rank did not reach quinn's queue for a new stream (§1): the branch now holds `claude/release-v0`
+at `f238db911`, whose quinn-proto patch makes the rank take effect; §§ answer, 1–4, 7 (items 8, 9, 11, 13), 9 and 10
+are corrected in place.
 
 **The answer, short (theory).** On QUIC, rank does the jump and the buffer does not: a new want's frame given a rank
-above everything begun is sent after the bytes already in flight and nothing else, however much is unsent. So the
+above everything begun is sent after the bytes already in flight and nothing else, however much is unsent, **with
+quinn-proto as the release patches it** (`requeue-on-priority`, §1); without that patch the header wtransport writes
+first queues every new stream at rank 0, behind every paused frame ranked above it. So the
 bound on what is written ahead is for memory, and for the window that would otherwise block the new frame's write; it
 need not be dynamic for the jump's sake. Today a jump waits behind its own rank (asks served earliest first) and the
 page holds its new ask back while four are owed; the server's buffer and its loop add nothing at depth 4. The design
@@ -27,23 +32,35 @@ A frame's bytes wait in four places (**read**):
 | place | what holds it | overtaken by a later frame? | let go, and at what cost? |
 | --- | --- | --- | --- |
 | P0 not begun | the page's unsent asks (`downloader.js` `serveWant`), the server's `in_hand` (`planner.rs` `Planner::next`, FIFO) or the want's walk | in the page, yes; in `in_hand`, no: asks are served in arrival order | free: nothing read, nothing written |
-| P1 in quinn, unsent | the stream's send buffer, counted in quinn's 10 MB send window (`config/transport.rs`: `send_window: (8 * STREAM_RWND)`, `STREAM_RWND` = 12 500 × 100 = 1.25 MB) | **yes, at packet granularity**: `write_stream_frames` pops "the stream of the highest priority that currently has pending data" for every STREAM frame, and with `send_fairness` at its default `true` a stream still pending is pushed back by its priority, so a higher one goes first even mid-frame | a reset: `SendStream::reset` gives back `stream.pending.buffered()` to the window and sends RESET_STREAM; a reset stream writes no STREAM frame again (`write_stream_frames`: "should not generate STREAM frames"). No image byte is lost if none had left |
+| P1 in quinn, unsent | the stream's send buffer, counted in quinn's 10 MB send window (`config/transport.rs`: `send_window: (8 * STREAM_RWND)`, `STREAM_RWND` = 12 500 × 100 = 1.25 MB) | **yes, at packet granularity**: `write_stream_frames` pops "the stream of the highest priority that currently has pending data" for every STREAM frame, and with `send_fairness` at its default `true` a stream still pending is pushed back by its priority, so a higher one goes first even mid-frame | a reset: `SendStream::reset` gives back `stream.pending.buffered()`, the unacknowledged bytes and the unsent alike, to the window and sends RESET_STREAM; a reset stream writes no STREAM frame again (`write_stream_frames`: "should not generate STREAM frames"). No image byte is lost if none had left |
 | P2 in flight | the network: the path's round trip and the bottleneck's queue (cwnd − BDP) | no | no; a lost range comes back to P1 at its stream's priority (`StreamsState::retransmit` → `push_pending(id, stream.priority)`) |
 | P3 in the page | the browser's stream buffer, then `pumpFramedStream` | — | the page can stop a stream it has seen; a stream with no byte arrived does not exist for it yet |
 
 quinn's `set_priority`: "Locally buffered data from streams with higher priority will be transmitted before data from
-streams with lower priority" (**source**, docs.rs, quinn 0.11.11). **Read, a limit the page must respect:**
-quinn-proto's `set_priority` writes `stream.priority` only; the pending heap keeps the `PendingStream { priority, .. }`
-it was pushed with until that entry is popped. A stream being sent is popped every packet, so lowering it takes
-effect at once; **a paused stream raised stays under everything above its old rank** until those drain. A design that
-must raise a paused frame cannot rely on it without a patch.
+streams with lower priority" (**source**, docs.rs, quinn 0.11.11); its next sentence: "Changing the priority of a stream
+with pending data may only take effect after that data has been transmitted." **Corrected 2026-12-25.** Unpatched,
+quinn-proto's `set_priority` writes `stream.priority` only, and the pending heap keeps the entry a stream was pushed
+with until it is popped. wtransport writes a stream's WebTransport header in `open_uni`, before `Media::send` can call
+`set_priority`, so every new stream is queued at quinn's default 0 and its frame's rank never reaches the heap: a
+new want's frame would wait behind every paused frame ranked above 0 (the blind review's unit test,
+`claude/work-ledger:docs/queue/SERVER-WRITE-AHEAD-MODEL-REVIEW/`). **As built now (read):** the release's
+`patches/quinn-proto-0.11.19-requeue-on-priority.patch` (`4e83253ee1`, [`ask-behind-fill-headers.md`](ask-behind-fill-headers.md))
+makes `set_priority` move a stream already queued to its new rank, behind the streams queued there. So the header's
+0-entry moves when the stream is ranked, and **a paused stream raised goes first at the next STREAM frame**. Between
+the header's write and the rank, quinn can send only the 2 B header, and only ahead of streams ranked below 0
+(derived). **Measured** (a quinn-proto 0.11.19 unit test as patched, `streams/state.rs`, kept as
+`claude/work-ledger:docs/queue/SERVER-WRITE-AHEAD-MODEL-FIX/rank_reaches_the_queue.rs`): an old stream at rank 5 with 5 000 B unsent;
+a new one at rank 10. Its first STREAM frame is the new stream's whether the rank is set after its 2 B head
+(wtransport's order) or before, and also when the new stream was begun at rank 1 and then raised to 10. With the
+patch's requeue taken out, the head-first and the raise cases both send the old stream first.
 
 **Today's jump, from the code** (r150, 2.15 MB, Tf = 0.86 s, four asks owed; **derived** from the reads):
 
 * *Our own rank.* `take_ask_priority` gives each ask `i32::MAX − n`, earlier asks above later ones, all above fills.
   The jump's ask is the fifth and goes behind the three owed asks not yet sent and the rest of the one being sent:
   **3 Tf + the rest ≈ 2.6–3.4 s**, nearly all of the measured 3.54 s.
-* *The page.* `serveWant` sends `unsent.slice(0, askDepth() − owed)` and `owedAsks()` counts every ask still on the
+* *The page.* `serveWant` sends `unsent.slice(0, askDepth − owed)` (4 in the release, which reverted PR 839's depth by
+  the link on 2026-12-25, `9ac4bb5df`) and `owedAsks()` counts every ask still on the
   wire, wanted or not ("A want replaces the order and nothing else: what is owed stays owed"). At four owed the jump's
   ask **is not sent** until the oldest lands, f·Tf later (f the share of it left, 0–1). Under today's rank this wait
   is **hidden**: the link spends it finishing that frame, which the new ask would have waited behind anyway. Its share
@@ -56,14 +73,16 @@ must raise a paused frame cannot rely on it without a patch.
   up to one Tf.
 * *The network.* RTT, plus the queue ahead under a controller that fills it: 0.15 s on r150 under `bbr-bound`.
 
-So 3.54 ≈ 0.15 + (f + 3) Tf + Tf with f ≈ 0.1 (**derived**; the formula's range at f = 0–1 is 3.6–4.5 s). The
-rank is the cost; the page's wait is behind it.
+So the sum is 0.15 + (f + 3) Tf + Tf = 3.59 + 0.86 f s, 3.6–4.5 s at f = 0–1 (**derived**; corrected 12-25: it
+was given as 3.54 at f ≈ 0.1, which does not compute). The measured 3.54 s is just under the formula's floor, and §4's
+A at r150 2.15 MB (3 870, f = 0.5) is 9 % above it, the one measured cell it can be checked against. The rank is the
+cost; the page's wait is behind it.
 
 ## 2 · The designs and their join
 
 | design | rank | bound | the page | what can stand ahead of a jump's frame |
 | --- | --- | --- | --- | --- |
-| **(d) = A**, as shipped (+ PR 839) | asks earliest first, above fills | quinn's 10 MB window | asks up to `askDepth` owed, withholds the new head | the owed asks, f + D − 1 frames |
+| **(d) = A**, as shipped (depth 4; PR 839's by the link was reverted) | asks earliest first, above fills | quinn's 10 MB window | asks up to `askDepth` owed, withholds the new head | the owed asks, f + D − 1 frames |
 | **(a)** a bound, no re-rank | as A | begin while `U < cwnd` (`U` the connection's unsent stream bytes) | as A | the same frames: they wait in `in_hand` instead of quinn, still FIFO |
 | **L** = (a) + the list | the want's order; a begun frame finishes | `U < cwnd` | one `want`, replacing the last | the begun frame's rest, and a next one if it was begun (`U` had fallen under cwnd) |
 | **(b)** re-rank by want, no bound | newest want above every frame begun before it; a begun frame **pauses** | the window | sends a new want's head at once | in flight only, until the window is full of paused bytes |
@@ -79,7 +98,7 @@ designs that win are L (without pausing) and (c) (with it); they differ by the b
 the ADR itself notes that keying on generation "fixes that inversion". (2) "FIFO is priority-preserving" — it
 preserves the page's order **within** one want; across a jump the page's own priority is the new want, and FIFO
 serves the old one first. (3) "The saving is bounded by one frame time" — it is bounded by `(D − 1)·Tf` at the link's
-minimum depth; what ships is never under 4 (`askDepth`'s floor, PR 839), so on 2.15 MB frames the bound is 3 Tf ≈
+minimum depth; what ships is 4 (PR 839's floor, and the release's fixed depth since its revert), so on 2.15 MB frames the bound is 3 Tf ≈
 2.6 s at r150, not one frame. (4) "only fires on a cache miss" — true, and §5's *nearby* says how rare. 
 `../../adr/reject-server-cancel.md`: its sweep ran at `D ≈ 1` and three unique frames, which its own banner says is
 "not a strong null"; (c) lets go only what has not left (P1, never a byte on the wire), so the cancel ADR's mechanism,
@@ -87,7 +106,8 @@ bytes committed before the cancel lands, is the case (c) leaves alone.
 
 ## 3 · The formula, and when each reading is wrong
 
-**With the rank, the jump does not need a formula** (theory): the new frame's bytes go first out of P1, so the jump
+**With the rank, the jump does not need a formula** (theory; the rank reaches quinn's queue by the requeue patch, §1):
+the new frame's bytes go first out of P1, so the jump
 waits RTT + the network's queue + Tf however large P1 is. The bound then has two jobs: keep memory near a round trip's
 bytes, and never let the link go idle. **The rule: begin the newest want's next frame while that want's unsent bytes
 `U_new` < cwnd**, waking on the next want or after `(U_new − cwnd) ÷ (cwnd ÷ rtt)`, at least 1 ms (as
@@ -112,7 +132,8 @@ A constant C leaves C ÷ rate, which is long on a slow link (memory) and short o
 
 A jump while the reader is ahead of the link, the server serving the old want (f = 0.5). RTT_e = RTT + the queue a
 saturating fill holds (the loaded round trip of `link-conditions.md`; 0 where the controller holds it,
-`bbr-bound`, *theory*). D: PR 839's depth from RTT_e and Tf. Waits in ms; idle: the link's share idle while asks alone
+`bbr-bound`, *theory*). D: PR 839's depth from RTT_e and Tf (the release reverted it to 4 on 12-25: of the cells
+with D > 4 only cellular p50 2.15 MB moves, A 1 118 → 1 058 ms by `cells`' formula at D = 4, and L there is then +16 %). Waits in ms; idle: the link's share idle while asks alone
 serve a window (depth 4 / D); unwanted: bytes sent at a jump for frames the reader left. A *step* (one frame, already
 held under *nearby*) waits 0 in every design; a step at the link's pace waits Tf in every design: no row.
 
@@ -153,7 +174,12 @@ so leaving a group mid-way under (c) pauses or lets go its rest; a group's frame
 changes; the jump's own group waits its key frame's Tf, in every design. Two limits of this table: the queue is assumed
 the same in every design (A's deeper asks may fill it more, which would favour (c) further); every row assumes four asks owed at the jump, the reader ahead of the link: where nothing is owed, as in the last
 trial's r40 JUMP (A drop-free 0.90 s, **measured**, `list-with-a-bound.md` §1), A is RTT + Tf and every design ties; and `x` (bytes written
-for each distinct frame) is 1.000 in every design but (c)'s reset-and-ask-again path (item 11).
+for each distinct frame) is 1.000 in every design but (c)'s reset-and-ask-again path (item 11). Three more (added
+12-25): the queue term is one connection's, but `rate × RTT_e` reaches quinn's 10 MB window on cellular p50 (exactly
+10 MB) and passes it on links of the kind (the cellular p90 queue, 72.7 MB; mmWave's idle BDP, 10.3 MB), which one
+session cannot fill alone, so those cells assume other traffic fills the queue; the frames stop at 2.15 MB, not the
+2.5 MB asked (each design's wait grows with Tf, so their order at 2.15 MB is expected to hold there: not tabled); the
+idle share is given for A only, and bytes sent for each byte needed only at 2.15 MB.
 
 **Bytes sent for each byte needed** (derived, one jump then a window of 8 needed frames): A at 2.15 MB, (8 + 3.5) ÷ 8
 = **1.44**; L (8 + 0.5 + cwnd ÷ F) ÷ 8 = 1.08–1.19; (c) **1.00** when the paused frame is let go before it is finished,
@@ -167,9 +193,9 @@ sent and the reader asks it again. Measured for A: 1.13–1.17 at a jump during 
 | --- | --- | --- |
 | server memory a session | up to quinn's 10 MB written and unacknowledged; measured 9–17 MB held (`../design.md` §Open, *The memory a session holds*) | ≤ cwnd unsent + cwnd in flight + the paused frames (≤ one a quick jump, at most what the window holds before a reset): r150 2.15 MB, 0.375 + 0.375 + 2.15 ≈ **2.9 MB** (derived) |
 | 100 readers | up to 1 GB of pinned frame buffers (the bodies are the pool's, uncopied: `link.rs`) | about 0.3 GB at 2.15 MB frames on r150 (derived) |
-| wakeups and CPU a second | one write a frame; `write_all` wakes as acknowledgements free the window when it is full | one write a frame and about one timer wake a frame begun (theory): at 20 kB frames and 300 Mbit/s, 1 875 frames a second, so about 2–4 k wakes a second against about 1.9 k; on 2.15 MB frames, a few a second |
+| wakeups and CPU a second | one write a frame; `write_all` wakes as acknowledgements free the window when it is full | one write a frame and about one timer wake a frame begun (theory): at 20 kB frames and 300 Mbit/s, 1 875 frames a second, so about 2–4 k wakes a second against about 1.9 k; on 2.15 MB frames, a few a second; on a 1.5 Gbit/s link (5G mmWave) 20 kB frames are about 9 200 a second a session, so twice that in wakes (unmeasured) |
 | disk reads thrown away | none read for nothing, but the owed frames are sent for nothing (7.5 MB a jump at 2.15 MB) | at most the one frame begun and let go before a byte left (read, not sent) |
-| streams open at once, on the phone | the owed asks plus a fill's frames in the window: ≤ 5 at 2.15 MB; up to 500 at 20 kB by the window, capped by the browser's stream credit (not read here) | the newest want's ≤ cwnd ÷ F + 2, plus the paused (each holds stream credit until it ends or is reset) |
+| streams open at once, on the phone | the owed asks plus a fill's frames in the window: ≤ 5 at 2.15 MB; up to 500 at 20 kB by the window, capped by the browser's stream credit (not read here) | the newest want's ≤ cwnd ÷ F + 2, plus the paused (each holds stream credit until it ends or is reset): about 500 at 20 kB on 5G mmWave, against a browser stream credit not read (unmeasured) |
 | half frames held on the phone | the frames on the wire, all finishing | the paused ones, ≤ one a quick jump; a reset one freed at its RESET_STREAM |
 | radio on time | the unwanted bytes, 7.5 MB a jump at 2.15 MB: 3 s at 20 Mbit/s | the paused frame's rest only if it is finished later |
 
@@ -220,8 +246,8 @@ counting against the depth, or the list.
 **9 · The least the server must be told.** Ranked by arrival the scroll's farthest frame goes first (the ADR's
 inversion). The server needs to know only **which ask begins a new want**: one bit on the ask, or, with the list, nothing
 at all — the server derives it: a want whose head is neither open (begun, not acknowledged) nor next in the walk starts
-a new rank; any other want, a step, keeps the rank, so a step never pauses the frame it still wants and never needs a
-raise, which quinn would not honour (§1). **The mark has no life of its own if the list is adopted.**
+a new rank; any other want, a step, keeps the rank, so a step never pauses the frame it still wants and needs no
+raise (quinn as patched honours one, §1, but none is needed here). **The mark has no life of its own if the list is adopted.**
 
 **10 · The memory under re-ranking** (derived, r150, 2.15 MB, cwnd ≈ 0.375 MB, the window W = 10 MB, quick jumps 0.3 s
 apart, each finding one frame half sent):
@@ -251,9 +277,10 @@ That is the simple rule proposed with the question, with one change: the bound c
 page does with half a frame that never ends** (read, `frame-session.ts` `pumpFramedStream`): a reset makes the read
 throw; the catch drops the stream's bytes and leaves the frame's waiter armed, so the frame stays owed (it holds the
 depth and can trip the 3 s silence re-dial). Built, a reset stream must fail its waiter as *not landed, not lost*, so
-the downloader asks it again only if still wanted (theory: a few lines). Returning to a paused frame (RETURN) meets
-quinn's limit of §1: it stays below the newer want until that drains, unless it is reset and asked again or quinn is
-patched to re-push a stream whose rank is raised.
+the downloader asks it again only if still wanted (theory: a few lines). Returning to a paused frame (RETURN)
+raises it (corrected 12-25): quinn as patched moves a raised stream at once (§1, measured in the unit test), so the
+returned frame's rest goes next, behind the bytes in flight, and nothing is sent twice. A frame the new want still
+wants that was begun under an older rank is raised the same way.
 
 **12 · Does the bound cost throughput?** Under `U_new < cwnd` the server has one RTT to refill (§3, derived), from its
 own memory or disk, not across the link: in slow start, yes (the rate is cwnd ÷ RTT); after a tenfold jump of the
@@ -264,7 +291,7 @@ jump; one constant is enough on QUIC where the memory budget is generous, and cw
 free. Without the rank (WebSocket, L), the bound is the jump's cost and must track cwnd.
 
 **13 · With the list, is any depth left in the page?** None: the server's bound replaces it. Thrown away with today's
-messages if the list were adopted (read): `askDepth` with PR 839's `runGaps` and `headMs`; asks, runs and ended runs
+messages if the list were adopted (read): `askDepth` (PR 839's `runGaps` and `headMs` are already gone, reverted); asks, runs and ended runs
 (`issueFill`, `runEnd`, `ended`, `addToFill`); `request_frame`, `stream_frames`, `end_stream`; the planner's `Fill` and
 `in_hand` FIFO; `take_ask_priority` against `take_priority`. Nothing is proposed for them.
 
@@ -302,7 +329,11 @@ advocate's bars go to the trial (`../../design/evidence/list-with-a-bound.md` §
 when four asks are owed at the jump (cellular slow to r40; derived), a tie where nothing is owed; (a) with `TCP_NOTSENT_LOWAT` near cwnd for the
 WebSocket, safe only without a proxy's buffer between. If the owner does not allow pausing, L (the bounded list) is the
 design, and it loses to what ships in five cells of §4 (large frames on deep queues). Scope: arithmetic on medians of
-others' link measurements, a constant queue, one jump with the frame ahead half sent, no loss; quinn read, not run.
+others' link measurements, a constant queue, one jump with the frame ahead half sent, no loss; quinn read, and its
+send order run in one unit test (§1). (b) and (c) rest on quinn-proto's requeue patch (in the release since PR 854):
+without it a new want's frame waits behind every paused frame ranked above 0, and (c) at r150 2.15 MB comes near L
+(about 1.44 s, the review's derivation). The send order is quinn's; the order a browser accepts streams in is not
+read here (`ask-behind-fill-headers.md`, *Not measured*).
 Owed: the trial, amended (`list-with-a-bound.md` §5); a reading trace for how often a jump lands outside what is held.
 How it serves the value statement: a reader who jumps during a load sees the image they asked for after one round trip
 and its own transfer, not after the images they left behind.
@@ -338,3 +369,15 @@ L, the list    up|rest of 1|(=== next, if begun ===)|=== jumped ===|            
 (b) rank only  up|wait for room|=== jumped ===|  first jump ≈ 1.3 s; lost after a few quick jumps
 (c) rank+bound up|=== jumped ===|                                                              ≈ 1.0 s
 ```
+
+(b) and (c) are drawn as they run with the release's quinn patch; without it the jumped image would wait behind every
+paused one (≈ 1.4 s for (c) on that link).
+
+*Amended 2026-12-25.* A review found one thing this rests on was not true as built: the network library files each new
+image's stream at its default rank before our server can rank it, so the new image would have queued behind the
+paused ones. The release already carries a small patch to the library (made for a related delay of asks behind the
+background load) that moves a stream to its new rank the moment it is ranked. With it, a test shows the new image's
+stream sent first, and also an image begun earlier and then raised; without it, both go behind the old one. So the
+design above stands as written, and one limit falls: returning to an image that was paused simply raises it again, and
+its rest goes next. The bounded list's trial must start from the release's current code to have that patch, which
+also takes out the page's link-dependent number of images asked at once (the release went back to four).

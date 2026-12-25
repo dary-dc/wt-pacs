@@ -228,7 +228,7 @@ JUMP, BURST and SMALL at r40 and r150, in the seeded order with the others.
 | --- | --- | --- | --- | --- | --- |
 | A + 839 | asks | none (quinn's window) | asks earliest first | 3.6–4.5 s | three owed frames ahead, the page's wait hidden behind them |
 | B | asks | `U < cwnd` | as A | **as A + 839** (was: ties L) | the owed asks wait in `in_hand`, still first |
-| **R** | asks, the page's new head sent at once (asks of a past want not counted against the depth) | none | newest want first, derived from the head (`write-ahead.md` item 9); a begun frame paused | first jump ≈ 1.3 s; BURST loses its order once paused frames fill the window | the rank alone, undone by memory (item 10) |
+| **R** | asks, the page's new head sent at once (asks of a past want not counted against the depth) | none | newest want first, derived from the head (`write-ahead.md` item 9); a begun frame paused, and raised when wanted again (the requeue patch) | first jump ≈ 1.3 s; BURST loses its order once paused frames fill the window | the rank alone, undone by memory (item 10) |
 | L | the list | `U < cwnd` | the walk; a begun frame finishes | 1.4–2.3 s | the begun frame's rest, and a next if begun |
 | **LR** | the list | the newest want's `U_new < cwnd` | as R; a frame with no byte sent reset at a new want; the oldest paused reset when a write would wait for the window | ≈ 1.0 s; BURST ≤ RTT + Tf a step | (c): only in-flight bytes ahead |
 
@@ -239,8 +239,15 @@ and BURST; on r40's JUMP with nothing owed every arm ties (≈ 0.9 s, RTT + Tf).
 of `write-ahead.md` is wrong); x over 1.05 or a frame owed and never landed in R or LR (the reset path's rescue
 fails). The advocate against any change (`write-ahead.md` §8) adds a bar for the product: ≥ 20 % on the jump's median
 in a cell at an idle RTT ≤ 100 ms with the fill within its spread; the trial reports it, it decides nothing here.
-**Build needed** (by the trial): the rank by want (`set_priority` at a stream's open only; never raised, since quinn
-does not re-rank a stream already queued), the reset of streams with no byte sent, the page's reset as *not landed*.
+**Build needed** (by the trial; corrected 2026-12-25): the rank by want, by `set_priority` at a stream's open and
+raised where a frame the new want still wants was begun under an older rank; the reset of streams with no byte sent;
+the page's reset as *not landed*. The rank reaches quinn's queue only with quinn-proto's `requeue-on-priority` patch
+(`4e83253ee1`, in `claude/release-v0` since PR 854; `write-ahead.md` §1): wtransport writes a stream's header first,
+which queues it at 0. So the trial merges `claude/release-v0`'s tip (at least `f238db911`, as
+`claude/server-write-ahead` did at `340bc9945`) into `claude/list-bounded` before it builds R and LR, and every set
+of counted rows names the commit it ran on: rows counted before that merge are compared only among themselves. That
+tip also reverts PR 839's depth by the link (`9ac4bb5df`), so *A + 839* runs as A with the lab's `askDepth` fixed at
+the ADR's D_min for the link (the A* arm of `lab/want-message/run.mjs`), named so in its rows.
 If LR's resets cannot be built in the row, LR runs without them and its BURST is reported as R's limit, named.
 
 ## 6 · Lines, each design (read, non-blank, product code)

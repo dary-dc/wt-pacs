@@ -142,7 +142,8 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   unsent bytes; the bounded list; a rank by want, newest first, a begun frame paused, with a bound on the newest want's
   unsent bytes and frames with no byte sent let go (c). *Theory:* the rank, not the buffer, sets a jump's wait; (c) is
   nowhere worse than what ships and 1.5–4.3 × faster on 2.15 MB frames with four asks owed; a bound alone changes nothing at a
-  jump; under *nearby* it acts only during the opening fill. *Decides:* the owner, on pausing a begun frame; then the
+  jump; under *nearby* it acts only during the opening fill; the rank reaches quinn's queue by the release's
+quinn-proto requeue patch (a unit test, 12-25). *Decides:* the owner, on pausing a begun frame; then the
   bounded list's trial, amended. *Evidence:* [`evidence/write-ahead.md`](evidence/write-ahead.md) (theory, 2026-12-25).
 * **The ask during a fill as the product:** one server queue with a send window that follows cwnd moved the ask to
   ×0.32–0.90, at a fill cost up to +45 ms in one cell. *Decides:* the owner.
