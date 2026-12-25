@@ -12,6 +12,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 ## Rules of this file
 
 * **Mobile first (the owner, 2026-12-24).** Phones are the product's first platform, computers second; the iPhone may well be the most common one (*not confirmed*: READERS-DEVICES). A design is judged on a phone first. The direction
+* **App routes with no link inside the app come first (the owner, 2026-12-25).** The link between the page and the native part stays a valid way; communication inside the app is avoided where it can be (complexity, efficiency, resources). APP-ROUTES-WITHOUT-LINK compares them. No question is posted to Apple or WebKit.
+* **No branch is copied to start the gate (the owner, 2026-12-25).** Open the draft PR; until GATE-ON-RELEASE-PRS lands, run `scripts/gate.sh` and say CI did not run.
   under study: the network part native, our page kept for everything else (its decoders and its paint); no product for a reader who has only a browser. The decision is open to change until the owner closes it.
 * **Bytes are quoted as sent for each byte needed (1.06× and the like), the owner, 2026-12-23**; a saving in MB may follow it, never stand alone. A frame should be sent once.
 * **A fix leaves the code better by its design, not with one more flag (the owner, 2026-12-23).** A fix row names the simplest form that gives the behaviour and what it removes.
@@ -975,8 +977,18 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | IOS-PAGE-THREADS-RUN-REVIEW (appended by IOS-PAGE-THREADS, 12-24) | 12-24 23:50 | IOS-PAGE-THREADS-RUN done | blind, §Reviews; not merged | 12-29 18:00 |
 | ASK-AHEAD-TEST-TIMING (appended by EXACT-OWN-FILE-DIAL-FIX, 12-24: a series-server test fails at its boundary on `5ada02cb4` too) | 12-24 23:20 | — | `claude/ask-ahead-test-timing` from `claude/exact-own-file`, draft PR into it | 12-29 12:00 |
 | ASK-AHEAD-TEST-TIMING-REVIEW (appended by EXACT-OWN-FILE-DIAL-FIX, 12-24) | 12-24 23:20 | ASK-AHEAD-TEST-TIMING done | blind, §Reviews; not merged | 12-29 20:00 |
-| IOS-PAGE-THREADS-FIX (appended by IOS-PAGE-THREADS-REVIEW, 12-24: W3 ruled out without a hard constraint; a text carrier exists) | 12-24 23:20 | IOS-PAGE-THREADS-REVIEW done | `claude/ios-page-threads-fix` from `claude/ios-page-threads` `73dbc3542`, a draft PR into `claude/ios-page-threads` | 12-27 12:00 |
-| IOS-PAGE-THREADS-FIX-REVIEW (appended by IOS-PAGE-THREADS-REVIEW, 12-24) | 12-24 23:20 | IOS-PAGE-THREADS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| IOS-PAGE-THREADS-FIX (**held**: the product decodes each frame on one thread; LEFTOVERS-CENSUS decides) (appended by IOS-PAGE-THREADS-REVIEW, 12-24: W3 ruled out without a hard constraint; a text carrier exists) | 12-24 23:20 | IOS-PAGE-THREADS-REVIEW done | `claude/ios-page-threads-fix` from `claude/ios-page-threads` `73dbc3542`, a draft PR into `claude/ios-page-threads` | 12-27 12:00 |
+| IOS-PAGE-THREADS-FIX-REVIEW (**held**: the product decodes each frame on one thread; LEFTOVERS-CENSUS decides) (appended by IOS-PAGE-THREADS-REVIEW, 12-24) | 12-24 23:20 | IOS-PAGE-THREADS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| GATE-ON-RELEASE-PRS (the coordinating session, 12-25: the gate runs on every PR into the release branch, so nobody copies a branch to start it) | 12-25 00:45 | — | `claude/gate-on-release-prs` from `claude/release-v0`, a draft PR into it | 12-26 12:00 |
+| GATE-ON-RELEASE-PRS-REVIEW | 12-25 00:45 | GATE-ON-RELEASE-PRS done | blind, §Reviews; not merged | 12-29 12:00 |
+| LEFTOVERS-CENSUS (the coordinating session, 12-25: threads on one frame, and what else the product carries that only the lab ever used) | 12-25 00:45 | — | `claude/leftovers-census` from `claude/release-v0`, a page and a draft PR into it | 12-26 20:00 |
+| LEFTOVERS-CENSUS-REVIEW | 12-25 00:45 | LEFTOVERS-CENSUS done | blind, §Reviews; not merged | 12-29 12:00 |
+| APP-ROUTES-WITHOUT-LINK (the coordinating session, 12-25: the app routes that need no link inside the app, first in priority) | 12-25 00:45 | — | `claude/app-routes-without-link` from `claude/app-options` with `claude/native-transport-decision`, `claude/app-resources-theory` and `claude/app-features-by-route` merged in; `docs/app/evidence/routes-without-a-link.md`, a draft PR into `claude/app-options` | 12-26 20:00 |
+| APP-ROUTES-WITHOUT-LINK-REVIEW | 12-25 00:45 | APP-ROUTES-WITHOUT-LINK done | blind, §Reviews; not merged | 12-29 12:00 |
+| ZERO-RTT-SERVER-COST (the coordinating session, 12-25: the three server changes, built once on a branch, so the decision rests on their real size) | 12-25 00:45 | — | `claude/zero-rtt-server-cost` from `claude/release-v0`, never merged by itself; a draft PR into it | 12-27 12:00 |
+| ZERO-RTT-SERVER-COST-REVIEW | 12-25 00:45 | ZERO-RTT-SERVER-COST done | blind, §Reviews; not merged | 12-29 12:00 |
+| LIST-UNHELD-TRIAL (the coordinating session, 12-25: the ordered list with nothing held back, against today's messages at their best) | 12-25 00:45 | — | `claude/list-unheld-trial` from `claude/messages-by-metrics`, lab code and rows, a draft PR into it | 12-28 12:00 |
+| LIST-UNHELD-TRIAL-REVIEW | 12-25 00:45 | LIST-UNHELD-TRIAL done | blind, §Reviews; not merged | 12-29 12:00 |
 
 ## The phone: one sitting
 
@@ -7641,3 +7653,53 @@ Ends with the plain-prose explanation for the owner.
 ### ASK-AHEAD-TEST-TIMING-REVIEW
 
 Blind, §Reviews.
+
+### GATE-ON-RELEASE-PRS (the coordinating session, 2026-12-25)
+
+*Found:* on `claude/release-v0`, `.github/workflows/gate.yml` runs on `pull_request` into `claude/av1-unified-mainbase`, `claude/core`, `claude/unified`, `claude/eval-release`, `main`, and on `push` to `claude/release-*`. A PR into `claude/release-v0` gets no gate, so sessions push a copy of their branch named `claude/release-…`: 88 of them exist. The copy is checked alone, not merged with the release's tip. *Decides:* the one policy for every session: open the draft PR, and the gate runs.
+*Plan, simplest first.* (1) `claude/release-v0` added to the `pull_request` branches; the older branches nobody opens PRs into removed from both lists, each with its last PR's date. The push rule narrowed to `claude/release-v0` and `main`, unless something named still needs the wider one (read `image.yml`, `gate-parts.sh`, the README, PRs 784 and 793; agree with 793's `gate-passed`). A stacked draft PR (into another work branch) gets no gate: say what it should do, simplest first. (2) `README.md` §5's paragraph corrected; one sentence in the workers' procedure (`docs/queue-2026-11-24.md`, on the ledger): no copy of a branch is pushed to start the gate. (3) Shown: the draft PR itself runs the gate once its base has the change, or the evidence that GitHub reads the workflow from the merge commit, so this very PR shows it. A second push to the PR cancels the first run and the parts still come from the PR's whole diff. (4) The 88 copies listed in the status folder, each with: its tip is contained in the release or in a living branch, or not; **nothing is deleted**.
+*Checked by:* the run's link on this PR; the docs steps. Ends with the plain-prose explanation for the owner.
+
+### GATE-ON-RELEASE-PRS-REVIEW
+
+Blind, §Reviews: a red change cannot reach the release unseen by any path left; the list of copies sampled.
+
+### LEFTOVERS-CENSUS (the coordinating session, 2026-12-25)
+
+*The owner:* "Do we even use that?", about several threads on one frame: is it something of the lab that was built, forgotten, and is now maintained and carried to the app routes? *Found:* the product opens its AV1 decoder with `d.threads ?? 1` and nothing sets `threads`; `simd-mt` lives in `client/decode/wasm/dav1d/build.sh` and `exact.mjs`; `pixels: "shared"` in `frame-buffer.js`, `consumer.js`, `decoder.js` is the lab's; `htj2k.js:37`'s comment speaks of a threaded build that was not adopted (`docs/decode/README.md` §Code-blocks on threads). *Decides:* what leaves the product tree, and what the app routes need not carry. Read first SURFACE-CENSUS's result and `docs/app/decision.md` §7 with SIMPLIFY-NOW's brief on `claude/native-transport-decision`: what they list is cited, not listed again.
+*Plan, simplest first.* (1) The threaded decode and the shared pixels: every file, line, test, build variant, header (are the cross-origin isolation headers needed by anything the product runs?), document; who sets it; what measured gain it had (17–30 % off one large frame with two threads, desktop Chromium; at most 3 % on a fill: `docs/decode/README.md`), and the case for keeping it stated as strongly as it can be. (2) The same question asked of the whole of `client/`, `server/src`, `common/`, `deploy/` and `ingest/`: every option, flag, branch or build variant that no product page, no default and no documented operator's setting reaches. For each: where, lines, who uses it (a lab script by name, or nobody), the last run that used it, what it costs (tests, build minutes, bytes shipped, a port to native), and remove / move to `lab/` / keep, with the reason. A lever a pending queue row needs is kept, the row named. (3) Which of them a row on the queue is now carrying into the app routes. (4) Append the fix row for the removals, **held** for the owner's yes, in step with SIMPLIFY-NOW (one row if they touch the same files). Nothing is removed here.
+*Checked by:* each "nobody" shown by the search that found nothing, over the tree and the open branches' lab scripts. Ends with a table and the plain-prose explanation for the owner.
+
+### LEFTOVERS-CENSUS-REVIEW
+
+Blind, §Reviews. Attack each "nobody uses it" and each "keep".
+
+### APP-ROUTES-WITHOUT-LINK (the coordinating session, 2026-12-25)
+
+*The owner:* routes that need no link inside the app get priority; the link is a valid way, but communication inside the app could and should be avoided (complexity, efficiency, resources). Do our own studies say so too? *Found:* the direction (network part native, our page kept) always needs a link between the page and the native part; on one S23 the message port took 3.52 ms a paced frame and 59 ms a 34 MB fill, the scheme 10.98 and 299.5 ms, beside a network of 53–65 ms and 6.9–8.4 s (measured, `local-link-cost.md` §6); `resources-by-route.md` puts most of the page's extra cost in the web engine. *Decides:* which routes are compared first, and what giving up the link gives up. Theory first, nothing built.
+*Plan, simplest first.* (1) Every way with **no** link, on one frame (how it works, what it needs, for, against, not known), Android and iOS apart: (a) the page's own HTTP/3 (`fetch`) or WebTransport in the web view; (b) no web view: native decoders and paint under Compose or SwiftUI, one Rust core with thin screens, Flutter, React Native with native modules (say exactly which data crosses its JS bridge, and that frames need not). For (b), what crosses between languages inside one process (a pointer, a copy, a call) and why that is or is not "a link". (2) Beside them the page kept with its link: message port, scheme, loopback, shared memory. (3) The link's whole account, each cell labelled: copies, processor, memory at the peak, battery, code lines, failure cases (the page reloads, background, the renderer killed), tests, what every new message costs to add. Then the same account for what replaces it: screens written again, features (`features-by-route.md`), decoders without the page's SIMD, who maintains it. (4) What each route keeps of the connection's needs: migration, reconnect, a way back to WebTransport. (5) What our earlier pages say on the owner's idea, for and against, quoted with their labels; where they lean the other way, say so and why. (6) The order in which to try them, phones first, with the smallest trial that could refute the first; a row for it appended only if theory leaves the choice open.
+*Checked by:* each number read again at its source; no route ruled out by a shell or probe of ours alone. Ends with the plain-prose explanation for the owner.
+
+### APP-ROUTES-WITHOUT-LINK-REVIEW
+
+Blind, §Reviews. Attack the preferred order from both sides: the strongest case for the page with its link, and for no web view.
+
+### ZERO-RTT-SERVER-COST (the coordinating session, 2026-12-25)
+
+*The owner:* whether we take 0-RTT "will depend on those 3 server changes". *Found:* `docs/app/decision.md` §3 on `claude/native-transport-decision`: early data allowed in tickets, `into_0rtt()` on the native ALPN, quinn's `bloom` feature for address tokens; the client keeps one configuration and stores its ticket and tokens. It saves at most one round trip at an open (33–111 ms on the rows' paths, derived). *Decides:* take it with the first native version, later, or never.
+*Plan, simplest first.* (1) Build each change as its own commit, the smallest form, on the native ALPN only: WebTransport and the WebSocket unchanged. For each: lines, new dependencies and their audit, memory a client, what fails if it is wrong, and what it gives **alone** (the tokens may give the round trip without any early data: show which change earns what). (2) Replay: which messages may arrive in early data; anything but a read of a frame refused there, with a test; what a replayed ask costs the server, bounded by a number. (3) Counted, not timed as a phone: round trips to the first frame byte for a new address, an address used before, and a crowded server, with each change on and off, `lab/`'s native client over a relay with a set delay, interleaved; tests mutated. (4) The verdict on one page: gain, size, risk, and what must be done now only if it would be costly to add later.
+*Checked by:* the gate; the counts repeated in every round. Ends with the plain-prose explanation for the owner. Not merged: the owner decides.
+
+### ZERO-RTT-SERVER-COST-REVIEW
+
+Blind, §Reviews. Attack replay first, then "tokens alone give it".
+
+### LIST-UNHELD-TRIAL (the coordinating session, 2026-12-25)
+
+*Found:* `docs/design/protocol-metrics.md` §6 and §7.5 on `claude/messages-by-metrics`: one message, the ordered list of frames still wanted, each new one replacing the last, can run without holding the server back, since the server sees a frame's stream acknowledged (`SendStream::stopped()`). *The owner's rule, to be built as said:* a new list drops only frames the server has not started; a started frame finishes, and nothing interrupts it. *Decides:* whether the list replaces today's messages.
+*Plan, simplest first.* (1) Define "started" exactly as the first byte written into the stream (a disk read ahead is not a start; reads dropped unsent are counted). Write how much started-but-unsent data the server may hold, today's 10 MB against a small bound, and what each does to a jump's wait. (2) Pre-register §6's protocol with §7.5's additions in `docs/design/evidence/` before the first counted row: arms, links, cells (RETURN, SCROLL, a jump, groups of 8, small frames), the numbers that refute each side. The list is §7's recommended form (the *nearby* window as exact indexes, then two ranges), its size on the wire reported. PACE-IN-FOURS is read first if done: a cause of ours is fixed in every arm alike; if not done, both arms record its observables. (3) Build it in `lab/want-message/`, not in the product. (4) Run interleaved, 4 rounds; bytes sent for each byte needed, longest step, first picture, messages, bytes read from disk and never sent. (5) The verdict with its fixtures and limits.
+*Checked by:* a frame named again while open is sent once, a frame dropped before its start is never sent, a started one always arrives whole: each a test, mutated. Ends with the plain-prose explanation for the owner.
+
+### LIST-UNHELD-TRIAL-REVIEW
+
+Blind, §Reviews: the protocol pushed before the rows; the arms equal but for the message; each refutation read against the rows.
