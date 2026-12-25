@@ -1284,6 +1284,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | DISK-READERS-FORCED-ON-RUNNERS-REVIEW | 12-25 17:50 | DISK-READERS-FORCED-ON-RUNNERS done | blind, §Reviews; not merged | 12-29 20:00 |
 | KEEP-ALIVE-IDLE-CELL-FIX (appended by CHOICES-OWED-A-MEASUREMENT-REVIEW, 12-25: Chromium pings every 15 s, so the cell's off arm is predicted not to redial) | 12-25 20:50 | KEEP-ALIVE-IDLE-CELL done | the cell's page on `claude/keep-alive-idle-cell`, a draft PR into `claude/release-v0`; `docs/queue/CHOICES-OWED-A-MEASUREMENT/page.md` §10, §17 and its plain words corrected in place on this branch | 12-29 12:00 |
 | KEEP-ALIVE-IDLE-CELL-FIX-REVIEW | 12-25 20:50 | KEEP-ALIVE-IDLE-CELL-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
+| NATIVE-IDLE-PHONE-TOOLS (appended by KEEP-ALIVE-IDLE-CELL-FIX, 12-25: the re-scoped cell's three tools) | 12-25 22:30 | KEEP-ALIVE-IDLE-CELL-FIX-REVIEW done | `claude/keep-alive-idle-cell`, PR 917 updated | 12-30 12:00 |
+| NATIVE-IDLE-PHONE-TOOLS-REVIEW | 12-25 22:30 | NATIVE-IDLE-PHONE-TOOLS done | blind, §Reviews; not merged | 12-31 12:00 |
 | PAGE-REFUSAL-SEEN (appended by PAGE-FAILURES-SHOWN-FIX, 12-25: a refusal before the picture and a missing exact series are not seen on a phone) | 12-25 18:30 | PAGE-FAILURES-SHOWN-FIX done | `claude/page-refusal-seen` from `claude/page-failures-shown-fix`, a draft PR into `claude/release-v0` | 12-31 12:00 |
 | PAGE-REFUSAL-SEEN-REVIEW | 12-25 18:30 | PAGE-REFUSAL-SEEN done | blind, §Reviews; not merged | 12-31 12:00 |
 
@@ -9528,6 +9530,20 @@ does not show. Nothing runs on a phone or the lab host.
 
 As §Reviews: each client's ping claim traced to its source or measurement, and the cell's arms reach a client that
 redials.
+
+### NATIVE-IDLE-PHONE-TOOLS (appended by KEEP-ALIVE-IDLE-CELL-FIX, 2026-12-25)
+
+*Plan.* `docs/transport/evidence/keep-alive-on-a-phone.md` §5 *What it needs before it runs* (on `claude/keep-alive-idle-cell`,
+as its review leaves it). The least of each, simplest first: (1) `lab/compose-app/android/idle.sh` takes the server's
+address instead of `10.0.2.2`; (2) the idle visit's `waitMs` read from the core's own event for frame `n/2`, not the 50 ms
+poll; (3) the radio read around each visit (`dumpsys battery unplug`, `batterystats` reset and read, the charger given
+back on every exit), kept to the radio and network lines and the app's uid heading (the removed `radio_over` at
+`9ceeae124` is the shape). Each tested and mutated; checked on the emulator by the idle workflow's shape, behaviour only.
+Nothing runs on a phone or the lab host.
+
+### NATIVE-IDLE-PHONE-TOOLS-REVIEW
+
+As §Reviews: the wait's resolution shown on the emulator, and the charger given back on a failed visit.
 
 ### LINK-SHARE-OR-PASS (the app-routes session, 2026-12-25)
 
