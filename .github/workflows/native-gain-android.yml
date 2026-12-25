@@ -29,8 +29,9 @@ env:
   APP: net.wtpacs.appshellprobe/net.wtpacs.appshellprobe.MainActivity
   CELL_COMMIT: 87936ec45a6c3cc2b6b02b7a06db76c498e91e02
   CLIENT_COMMIT: 2448c66c77ec57258bff53f56495f4c3ea446184
-  ROUNDS: '8'
-  SEED: '20261225'
+  ROUNDS: '1'
+  SEED: '20261226'
+  CYCLES: read
 
 jobs:
   cell:
@@ -109,6 +110,8 @@ jobs:
             cargo build -q --locked --release -p switch-client --target x86_64-linux-android
           cp ../target/x86_64-linux-android/release/switch-client "$GITHUB_WORKSPACE/switch-client"
           cd "$GITHUB_WORKSPACE" && sha256sum switch-client | tee switch-client.sha256 | tee -a "$GITHUB_STEP_SUMMARY"
+          $bin/x86_64-linux-android24-clang -O2 -Wall -o cut lab/native-gain/cut.c
+          sha256sum cut | tee cut.sha256 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: The server and its series, this branch's
         run: |
           cargo build -q --release -p series-server
@@ -141,6 +144,7 @@ jobs:
           grep -q "(com.android.webview" out/webview.txt || { echo "the snapshot is not the provider"; exit 1; }
           adb install -r probe.apk
           adb push switch-client /data/local/tmp/switch-client && adb shell chmod 755 /data/local/tmp/switch-client
+          adb push cut /data/local/tmp/cut && adb shell chmod 755 /data/local/tmp/cut
           adb shell getprop ro.build.fingerprint | tee out/emulator.txt
           python3 $N networks | tee out/networks.json
           adb shell settings put global mobile_data_always_on 0
@@ -156,7 +160,7 @@ jobs:
           N=cell/lab/session-survival/emulator_networks.py
           nohup python3 $N watch > out/watch.jsonl 2>&1 &
           python3 lab/native-gain/native_gain.py run --cell cell --out out --app "$APP" --base http://localhost:8792 \
-            --url https://10.0.2.2:4434/ --cert-sha256 "$(cat srv/cert.sha256)" --rounds "$ROUNDS" --seed "$SEED"
+            --url https://10.0.2.2:4434/ --cert-sha256 "$(cat srv/cert.sha256)" --rounds "$ROUNDS" --seed "$SEED" --cycles "$CYCLES"
           python3 lab/native-gain/native_gain.py read out | tee out/read.jsonl
       - if: always()
         run: |
@@ -164,7 +168,7 @@ jobs:
           adb shell cmd wifi set-wifi-enabled enabled || true
           timeout 60 adb logcat -d -b crash > out/logcat-crash.txt 2>&1 || true
           timeout 60 adb logcat -d > out/logcat.txt 2>&1 || true
-          cp emulator.log chromium.sha256 probe.sha256 switch-client.sha256 out/ 2>/dev/null || true
+          cp emulator.log chromium.sha256 probe.sha256 switch-client.sha256 cut.sha256 out/ 2>/dev/null || true
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

@@ -25,10 +25,12 @@ BACK_AFTER_MS = 12000
 TIE_MS = 100
 MOST = 6
 CLIENT = "/data/local/tmp/switch-client"
+CUT, CUTS = "/data/local/tmp/cut", "/data/local/tmp/cuts.txt"
+CUT_ASK, CUT_AFTER_ASK_MS, PLACED_MS = 7, 900, 50
 
 
-def orders(rounds, seed):
-    tries = [(arm, cycle) for cycle in CYCLES for arm in ARMS]
+def orders(rounds, seed, cycles=CYCLES):
+    tries = [(arm, cycle) for cycle in cycles for arm in ARMS]
     rng = random.Random(seed)
     return [rng.sample(tries, len(tries)) for _ in range(rounds)]
 
@@ -44,11 +46,15 @@ def client_args(arm, cycle, url, cert, rows):
     loss = LOSS_MS[cycle]
     args = [CLIENT, "--url", url, "--cert-sha256", cert, "--mode", mode, "--trigger", "os", "--frames", f"0-{FRAMES - 1}",
             "--rows", rows, "--timeout-s", "120",
-            "--switch", f"{loss}=cmd wifi set-wifi-enabled disabled",
-            "--switch", f"{loss + BACK_AFTER_MS}=cmd wifi set-wifi-enabled enabled"]
+            "--switch", f"{loss}={' '.join(cut_args(False))}",
+            "--switch", f"{loss + BACK_AFTER_MS}={' '.join(cut_args(True))}"]
     if cycle == "read":
         return args + ["--ask", "pace", "--pace-ms", str(PACE_MS), "--ahead", "1", "--jump", f"{JUMP[0]}:{JUMP[1]}"]
     return args + ["--ask", "fill"]
+
+
+def cut_args(on, at="now"):
+    return [CUT, CUTS, str(at), "cmd", "wifi", "set-wifi-enabled", "enabled" if on else "disabled"]
 
 
 def quoted(args):
@@ -60,7 +66,8 @@ def wifi(adb, on):
 
 
 def page_try(devtools, adb, port, app, url, cycle):
-    """One page try: the switches on the page's clock from the moment it can ask, the page's result."""
+    """One page try: the cuts placed on the page's clock (read: at its frame 7's ask + 900 ms; fill: 300 ms after it can
+    ask), run on the device at that moment; the page's result."""
     tab = devtools.open_tab(port, url, adb, app)
     page = devtools.Page(tab["webSocketDebuggerUrl"])
     try:
@@ -71,11 +78,19 @@ def page_try(devtools, adb, port, app, url, cycle):
             time.sleep(0.05)
         ready = time.monotonic()
         network = devtools.evaluate(page, "navigator.connection ? navigator.connection.type : null")
+        if cycle == "read":
+            while (asked := devtools.evaluate(page, f"globalThis.__wtpacsAsks?.[{CUT_ASK}] ?? null")) is None:
+                if time.monotonic() - ready > 30:
+                    return {"network": network, "result": None, "why": f"frame {CUT_ASK} never asked"}
+                time.sleep(0.02)
+            loss = asked + CUT_AFTER_ASK_MS
+        else:
+            loss = devtools.evaluate(page, "globalThis.__wtpacsReadyAt") + LOSS_MS["fill"]
+        wall = devtools.evaluate(page, "Date.now() - (performance.timeOrigin + performance.now())")
         switches = []
-        for on, at_ms in ((False, LOSS_MS[cycle]), (True, LOSS_MS[cycle] + BACK_AFTER_MS)):
-            time.sleep(max(0, ready + at_ms / 1000 - time.monotonic()))
-            switches.append({"to": "wifi" if on else "mobile", "at": devtools.evaluate(page, "performance.timeOrigin + performance.now()")})
-            wifi(adb, on)
+        for on, at in ((False, loss), (True, loss + BACK_AFTER_MS)):
+            switches.append({"to": "wifi" if on else "mobile", "at": at, "wall_less_page": wall})
+            subprocess.run([adb, "shell", quoted(cut_args(on, round(at + wall)))], check=False)
         while not devtools.evaluate(page, "!!globalThis.__wtpacsDone"):
             if time.monotonic() - ready > 120:
                 return {"network": network, "switches": switches, "result": None, "why": "not done in 120 s"}
@@ -103,19 +118,23 @@ def run(a):
     import devtools  # noqa: E402  (the cell's lab/phone, on the path handover.py sets)
     devtools.forward(a.adb, a.port, devtools.webview_socket(a.adb, a.app.split("/")[0]))
     os.makedirs(os.path.join(a.out, "rows"), exist_ok=True)
-    plan = orders(a.rounds, a.seed)
+    plan = orders(a.rounds, a.seed, a.cycles.split(","))
     with open(os.path.join(a.out, "tries.jsonl"), "a") as out:
         out.write(json.dumps({"plan": [[f"{arm}:{cycle}" for arm, cycle in o] for o in plan], "seed": a.seed}) + "\n")
         n = 0
         for r, order in enumerate(plan):
             for arm, cycle in order:
                 held = handover.cellular_down(a.adb, a.cellular_down_s)
+                subprocess.run([a.adb, "shell", "rm", "-f", CUTS], check=True)
                 row = {"try": n, "round": r, "arm": arm, "cycle": cycle, "began": time.time() * 1000, **held}
                 if arm == "page":
                     row.update(page_try(devtools, a.adb, a.port, a.app, page_url(a.base, cycle), cycle))
                 else:
                     rows = os.path.join(a.out, "rows", f"{n:03d}-{cycle}-{arm}.tsv")
                     row.update(rust_try(a.adb, arm, cycle, a.url, a.cert_sha256, rows), rows=os.path.basename(rows))
+                cuts = os.path.join(a.out, "rows", f"{n:03d}-{cycle}-{arm}.cuts")
+                if subprocess.run([a.adb, "pull", CUTS, cuts], capture_output=True).returncode == 0:
+                    row["cuts"] = os.path.basename(cuts)
                 row["ended"] = time.time() * 1000
                 out.write(json.dumps(row) + "\n")
                 out.flush()
@@ -138,8 +157,15 @@ def rust_events(path):
         return rust_events_text(f.read())
 
 
-def from_rust(events):
-    """The client's rows as the page's result: when it first asked, each frame's arrival, ask and due, the switches."""
+def cuts_text(text):
+    """The cutter's lines (cut.c) as dicts of ns on both device clocks, in the order cut."""
+    keys = ("monotonic", "realtime", "monotonic_after", "realtime_after", "exit")
+    return [dict(zip(keys, map(int, line.split()))) for line in text.splitlines() if line.strip()]
+
+
+def from_rust(events, cuts=None):
+    """The client's rows as the page's result: when it first asked, each frame's arrival, ask and due, the switches
+    (the cutter's stamps on the rows' clock when given, else the client's own `switch` rows)."""
     asked, due, frames, switches, seen, ready = {}, {}, [], [], [], []
     issued = None
     for t, event, frame, note in events:
@@ -159,13 +185,18 @@ def from_rust(events):
             ready.append(t)
     for f in frames:
         f["askedAt"], f["due"] = asked.get(f["i"]), due.get(f["i"])
+    if cuts is not None:
+        start = next(int(n.split("=")[1]) for _, e, _, n in events if e == "clock")
+        switches = [(c["monotonic"] - start) / 1e6 for c in cuts]
     redials = sum(e[1] == "dial" for e in events) - 1
     moves = sum(e[1] == "move" for e in events)
     return {"issuedAt": issued, "frames": frames, "switches": switches, "redials": redials, "moves": moves,
             "seen": seen, "ready": ready}
 
 
-def from_page(row):
+def from_page(row, cuts=None):
+    """The page's result; the switches are the cutter's realtime stamps put on the page's clock by its `clock` pairs
+    when given, else the driver's own stamps."""
     res = row["result"]
     frames = []
     for f in res["frames"]:
@@ -174,7 +205,11 @@ def from_page(row):
     events = res.get("events") or []
     seen = [e["at"] for e in events if e.get("kind") == "change" and (e.get("link") or {}).get("type") != "none"]
     ready = [e["at"] for e in events if e.get("kind") == "dial-ready"]
-    return {"issuedAt": res["issuedAt"], "frames": frames, "switches": [s["at"] for s in row["switches"]],
+    switches = [s["at"] for s in row["switches"]]
+    if cuts is not None:
+        wall_less_page = statistics.mean(c["wall"] - c["at"] for c in res["clock"])
+        switches = [c["realtime"] / 1e6 - wall_less_page for c in cuts]
+    return {"issuedAt": res["issuedAt"], "frames": frames, "switches": switches,
             "redials": len(res["resumedAt"]), "moves": None, "seen": seen, "ready": ready}
 
 
@@ -225,6 +260,15 @@ def void(row):
     return None if row.get("exit") == 0 else f"exit {row.get('exit')}"
 
 
+def misplaced(cuts, m, cycle):
+    """Why a try's cuts void it: one failed, or a read's loss not at its frame 7's ask + 900 ms within 50 ms."""
+    if any(c["exit"] for c in cuts):
+        return "a cut did not exit 0"
+    if cycle == "read" and (m["loss_after_ask"] is None or abs(m["loss_after_ask"] - CUT_AFTER_ASK_MS) > PLACED_MS):
+        return f"the loss placed {m['loss_after_ask']} ms after the last ask"
+    return None
+
+
 def verdict(diffs):
     """A Rust arm against the page on one moment, from its paired differences (Rust less page, ms)."""
     n = len(diffs)
@@ -249,13 +293,20 @@ def read(a):
         why = void(row)
         m = None
         if why is None:
-            t = from_page(row) if row["arm"] == "page" else from_rust(rust_events(os.path.join(a.dir, "rows", row["rows"])))
+            cuts = None
+            if row.get("cuts"):
+                with open(os.path.join(a.dir, "rows", row["cuts"])) as f:
+                    cuts = cuts_text(f.read())
+            t = from_page(row, cuts) if row["arm"] == "page" else from_rust(rust_events(os.path.join(a.dir, "rows", row["rows"])), cuts)
             m = moments(t, row["cycle"])
             why = None if m else "the switches not seen"
+            if m and cuts is not None:
+                why = misplaced(cuts, m, row["cycle"])
+                m["cut_ms"] = round((cuts[0]["monotonic_after"] - cuts[0]["monotonic"]) / 1e6)
             if m:
                 m.update(redials=t["redials"], moves=t["moves"])
         print(json.dumps({"try": row["try"], "round": row["round"], "arm": row["arm"], "cycle": row["cycle"], "void": why, **(m or {})}))
-        if m:
+        if m and why is None:
             table.setdefault((row["round"], row["cycle"]), {})[row["arm"]] = m
     names = ("loss_read", "jump", "back", "late_ms", "loss_fill")
     for arm in ARMS[1:]:
@@ -284,6 +335,7 @@ def main(argv=None):
     r.add_argument("--cert-sha256", required=True)
     r.add_argument("--seed", type=int, default=20261225)
     r.add_argument("--rounds", type=int, default=8)
+    r.add_argument("--cycles", default=",".join(CYCLES))
     r.add_argument("--settle", type=float, default=10)
     r.add_argument("--cellular-down-s", type=float, default=90)
     d = sub.add_parser("read")

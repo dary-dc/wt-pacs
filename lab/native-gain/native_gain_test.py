@@ -114,14 +114,14 @@ class Plan(unittest.TestCase):
     def test_the_client_switches_on_its_own_clock_and_reads_as_the_page_does(self):
         """Read: the pace, one ahead, the jump, Wi-Fi off at 7900 ms and on 12 s later; fill: one ask, off at 300 ms."""
         read = ng.client_args("migrate", "read", "https://h:1/", "ab", "/r.tsv")
-        self.assertIn("7900=cmd wifi set-wifi-enabled disabled", read)
-        self.assertIn("19900=cmd wifi set-wifi-enabled enabled", read)
+        self.assertIn(f"7900={ng.CUT} {ng.CUTS} now cmd wifi set-wifi-enabled disabled", read)
+        self.assertIn(f"19900={ng.CUT} {ng.CUTS} now cmd wifi set-wifi-enabled enabled", read)
         self.assertEqual(read[read.index("--jump") + 1], "8:40")
         self.assertEqual(read[read.index("--mode") + 1], "migrate")
         self.assertEqual(read[read.index("--trigger") + 1], "os")
         fill = ng.client_args("native", "fill", "https://h:1/", "ab", "/r.tsv")
         self.assertEqual(fill[fill.index("--ask") + 1], "fill")
-        self.assertIn("300=cmd wifi set-wifi-enabled disabled", fill)
+        self.assertIn(f"300={ng.CUT} {ng.CUTS} now cmd wifi set-wifi-enabled disabled", fill)
         self.assertNotIn("--jump", fill)
         self.assertIn("jump=8:40", ng.page_url("http://b", "read"))
         self.assertIn("pace=0", ng.page_url("http://b", "fill"))
@@ -145,6 +145,47 @@ class Plan(unittest.TestCase):
             lines = [json.loads(l) for l in out.getvalue().splitlines()]
             loss = next(l for l in lines if l.get("arm") == "native" and l.get("moment") == "loss_read")
             self.assertEqual((loss["n"], loss["diffs"]), (1, [-300]))
+
+    def test_the_cutters_stamps_are_put_on_each_arms_own_clock(self):
+        """The client's rows start at monotonic 5 s: a cut stamped at monotonic 12.9 s is its 7900 ms. The page's clock
+        pairs put wall 1000 ms ahead of its own: a cut stamped at realtime 18 900 ms is its 17 900 ms. Placed alike, the
+        two arms read alike."""
+        lines = [(0, "clock", None, "monotonic_ns=5000000000")]
+        rust = rust_rows(lines) + read_cycle_rust(400)[len(HEAD):]
+        rust = rust.replace("7900000\tswitch", "7950000\tswitch")
+        cuts = ng.cuts_text("12900000000 0 12940000000 0 0\n24900000000 0 24930000000 0 0\n")
+        r = ng.moments(ng.from_rust(ng.rust_events_text(rust), cuts), "read")
+        self.assertEqual((r["loss_after_ask"], r["loss_read"]), (900, 350))
+        frames = [{"i": i, "at": 10_000 + i * 1000 + (50 if i < 8 else 400), "askedAt": 10_000 + i * 1000} for i in range(9)]
+        j = 10_000 + 8400
+        frames += [{"i": 40, "at": j + 80, "askedAt": j}]
+        frames += [{"i": i, "at": j + k * 1000 + 40, "askedAt": j + k * 1000} for k, i in enumerate((41, 42), 1)]
+        row = {"result": {"issuedAt": 10_000, "frames": frames, "resumedAt": [], "clock": [{"at": 0, "wall": 1000}, {"at": 5, "wall": 1005}]},
+               "switches": [{"at": 17_990}, {"at": 29_990}]}
+        page_cuts = ng.cuts_text(f"0 {18_900 * 10**6} 0 0 0\n0 {30_900 * 10**6} 0 0 0\n")
+        p = ng.moments(ng.from_page(row, page_cuts), "read")
+        self.assertEqual(p["loss_after_ask"], 900)
+        self.assertEqual(p, {k: v for k, v in r.items()})
+
+    def test_a_cut_off_its_place_or_failed_voids_the_try(self):
+        """A read's loss 951 ms after frame 7's ask is off its place by more than 50 ms; 950 is not; a cut that exited 1 voids."""
+        ok = [{"exit": 0}, {"exit": 0}]
+        self.assertIsNone(ng.misplaced(ok, {"loss_after_ask": 950}, "read"))
+        self.assertIn("951", ng.misplaced(ok, {"loss_after_ask": 951}, "read"))
+        self.assertIn("849", ng.misplaced(ok, {"loss_after_ask": 849}, "read"))
+        self.assertIsNone(ng.misplaced(ok, {}, "fill"))
+        self.assertEqual(ng.misplaced([{"exit": 0}, {"exit": 1}], {"loss_after_ask": 900}, "read"), "a cut did not exit 0")
+
+    def test_a_moments_gap_starts_with_the_arrival_before_it_not_earlier(self):
+        """Arrivals at 0, 1000, 1050, 1100 and a moment from 1020: the gaps over it are 50 and 50, not the 1000 before it."""
+        self.assertEqual(ng.longest_gap([0, 1000, 1050, 1100], 1020, float("inf")), 50)
+        self.assertEqual(ng.longest_gap([0, 1000, 1050, 1100], 900, 1040), 1000)
+
+    def test_a_difference_of_exactly_100_ms_is_not_a_tie(self):
+        """-100 and +100 count as shorter and longer; -99 and +99 as ties."""
+        self.assertEqual(ng.verdict([-100] * 8), "native shorter")
+        self.assertEqual(ng.verdict([100] * 8), "page shorter")
+        self.assertEqual(ng.verdict([-99, 99] * 4), "tie")
 
 
 if __name__ == "__main__":

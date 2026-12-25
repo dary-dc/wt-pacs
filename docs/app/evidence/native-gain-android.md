@@ -153,6 +153,45 @@ native −2824 −2815 −72 −62 −88 −145 −13 −190, reconnect −2853 
   first frame is slower is **not explained**); migrate's first frame took 30–37 ms in 6 of 8, 127 and 227 in two. On a phone with mobile data not kept, cellular goes after Wi-Fi
   returns and the page would change network then too; that was not run.
 
+## 7. The read rerun: one cut in every arm (pre-registered 2026-12-25, before its counted run)
+
+*Why* (the review of 2026-12-25, `docs/queue/NATIVE-GAIN-ANDROID-REVIEW/findings.md` B1 on `claude/work-ledger`): the
+cut was not the same act in every arm. The client stamped `switch` and ran `cmd wifi` itself on the device; the page's
+driver stamped the page over DevTools and then ran `adb shell cmd wifi` from the runner. By its own stamps the page's
+cut came 906–974 ms after its frame 7's ask, the clients' 899–901 ms (*measured*, `read.jsonl` `loss_after_ask`), and
+the adb call's delay after the page's stamp is not in the rows. Both offsets lengthen the page's loss.
+
+**Decides:** whether a gain of our own transport over the page is left at a Wi-Fi loss in a read once the cut is one
+act on one clock, placed alike, which is the residual §Results' rows called about 0.1 s.
+
+**Changed, nothing else:**
+
+* **One cutter** (`lab/native-gain/cut.c`, built in the job with the NDK's clang): it stamps `CLOCK_MONOTONIC` and
+  `CLOCK_REALTIME` just before and after `cmd wifi set-wifi-enabled ...` and appends both to a log on the device. The
+  client runs it as its `--switch` command; the page's driver runs it by `adb shell` with a realtime target, and the
+  cutter sleeps on the device until then, so the adb call's delay falls before the target, not after it.
+* **On each arm's clock:** the client's stamps by its rows' `clock` row (`monotonic_ns`); the page's by its `clock`
+  pairs (wall less page, their mean). The loss and the return are the cutter's before-stamps, not the driver's or the
+  client's `switch` rows (`native_gain.py` `cuts_text`, `from_rust`, `from_page`).
+* **Placed alike:** the loss at each arm's own frame 7's ask + 900 ms. The client's pace already asks frame 7 at
+  7.00 s of its clock and cuts at 7.9 s (899–901 ms after it, above); the page publishes each ask
+  (`globalThis.__wtpacsAsks`) and its driver aims the cutter at that ask + 900 ms. The return 12 s after the loss.
+* **A new void:** a read whose loss is more than 50 ms from its frame 7's ask + 900 ms, or a cut that did not exit 0
+  (`misplaced`). Tested, and every test mutated: 9 mutants, all caught.
+* **Only the read cycle**, 8 rounds by 4 arms, seed `20261226`, interleaved as §3 (`--cycles read`). The fill's rows of
+  run 51806019245 stand: its loss is not biased this way (the review: arrivals are continuous up to the cut).
+
+§1's rule, §4's measures and §6's fixtures hold. PAGE-DIALS-AT-CHANGE's page is not done at this push, so there is no
+fifth arm.
+
+**Predictions** (*theory*): the page's cut moves 6–74 ms earlier after its ask, plus the adb delay it no longer
+pays after its stamp; the clients' a few ms later (the cutter's exec). The page's loss in a read falls by about
+that much, and every Rust arm against it is **a tie** in at least 6 of 8 rounds, the web view's kept dead session (1 of
+8 reads in run 51806019245) the exception. Refuted by **native shorter** on any Rust arm: then a gain is left at the
+same cut, and `seen` (the client's rtnetlink `change` against the web view's `change` to cellular, both from the same
+stamp) says whether it is the kernel's word arriving first. That half is *theory* for an app in any case: an app's
+client would hear `ConnectivityManager`, as the web view does, not rtnetlink.
+
 ## Verdict, with its scope
 
 Prediction §5 (*a tie at every moment*) is **refuted** at the loss in a fill (reconnect and migrate shorter) and at the

@@ -135,6 +135,7 @@ if (PACE) {
   const settle = () => { settled += 1; globalThis.__wtpacsFrames = frames.length; if (paced && settled === asked) finish(); };
   const ask = (i) => {
     const askedAt = at();
+    (globalThis.__wtpacsAsks ??= {})[i] = askedAt;
     asked += 1;
     client.requestFrame(i).then(
       () => { frames.push({ i, at: at(), askedAt }); if (JUMP && i === JUMP[0]) landed("jump"); settle(); },
