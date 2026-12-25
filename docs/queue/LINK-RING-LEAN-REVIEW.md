@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 19:16 UTC
-heartbeat: 2026-12-25 19:17 UTC
+heartbeat: 2026-12-25 19:19 UTC
 by: ok7tQLhB
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Blind review of claude/link-ring-lean 4accf0e18 (PR 910, by DqGcXBHw; this sessi
 Ends: findings in docs/queue/LINK-RING-LEAN-REVIEW/findings.md; blockers append FIX row + its review; not merged.
 ## Resume
 
+2026-12-25 19:19 UTC: 2026-12-25 19:19 UTC: code read. Found: server host compiled in (Carrier.kt:49 SERVER_HOST 10.0.2.2, MainActivity.kt:115); a replaced decoder's in-flight shared places never given back (downloader.js replace/again) -> FIFO ring stalls; ring mapping not tied to activity life. Next: rows recomputed, cargo tests + mutants, contract tests, findings file.
 2026-12-25 19:17 UTC: 2026-12-25 19:17 UTC: claimed, plan pushed; protocol 53d75e059 unchanged to counted run a23144f35 (diff empty). Next: rows recomputed, code read (carrier lib.rs, android.rs, app-session.ts, downloader.js), carrier address, mutants.
 2026-12-25 19:16 UTC: claimed. Next: the brief.
 
