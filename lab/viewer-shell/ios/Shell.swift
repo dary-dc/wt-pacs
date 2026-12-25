@@ -1,5 +1,7 @@
 // The product's viewer page in a WKWebView, served from the app's own scheme: docs/native/evidence/viewer-in-app-shell.md.
-// Launched with `--page <path?query> --visit check|return|channels` (Channels.swift); writes what the page reported to Documents/<visit>.json.
+// Launched with `--page <path?query> --visit check|return|channels|load|https` (Channels.swift; load and https:
+// docs/app/evidence/leanest-link-on-the-iphone.md), or `--url` for a page not on the scheme; writes Documents/<visit>.json.
+import Security
 import UIKit
 import WebKit
 
@@ -120,6 +122,7 @@ final class AppScheme: NSObject, WKURLSchemeHandler {
     let url = task.request.url!
     if url.path == "/carrier" { _ = Carrier(task); return }
     if ["/channels/stream", "/channels/pong", "/channels/next"].contains(url.path) { return Channels.current!.scheme(task, url) }
+    if url.path == "/channels/probe" { return Shell.probed(task, url) }
     if url.path.hasPrefix("/carrier/") { return Carrier.control(task, url) }
     guard let body = try? Data(contentsOf: site.appendingPathComponent(url.path)) else {
       task.didReceive(HTTPURLResponse(url: url, statusCode: 404, httpVersion: "HTTP/1.1", headerFields: headers)!)
@@ -141,6 +144,7 @@ final class AppScheme: NSObject, WKURLSchemeHandler {
 }
 
 final class Shell: NSObject, WKNavigationDelegate {
+  static var probes: [String] = []
   let visit = launchArgument("visit") ?? "check"
   var webView: WKWebView!
   var native: [String: Any] = ["events": [String]()]
@@ -154,14 +158,14 @@ final class Shell: NSObject, WKNavigationDelegate {
   }
 
   func start(in window: UIWindow) {
-    for v in ["check", "before", "return", "channels"] { try? FileManager.default.removeItem(at: documents.appendingPathComponent(v + ".json")) }
+    for v in ["check", "before", "return", "channels", "load", "https"] { try? FileManager.default.removeItem(at: documents.appendingPathComponent(v + ".json")) }
     let config = WKWebViewConfiguration()
     config.setURLSchemeHandler(AppScheme(), forURLScheme: "viewer")
     webView = WKWebView(frame: window.bounds, configuration: config)
     webView.navigationDelegate = self
     if #available(iOS 16.4, *) { webView.isInspectable = true }
     window.rootViewController!.view.addSubview(webView)
-    let page = "viewer://app" + (launchArgument("page") ?? "/client/viewer/index.html")
+    let page = launchArgument("url") ?? "viewer://app" + (launchArgument("page") ?? "/client/viewer/index.html")
     native["url"] = page
     native["visit"] = visit
     note("load")
@@ -176,7 +180,13 @@ final class Shell: NSObject, WKNavigationDelegate {
 
   func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
     note("loaded")
-    if visit == "channels" { Channels(webView, note: note).start() } else if visit == "check" { poll() } else if before == nil { drive() }
+    switch visit {
+    case "channels": Channels(webView, note: note).start()
+    case "check": poll()
+    case "load": load()
+    case "https": Channels.whenSet(webView, "__https") { page in write("https", ["page": page, "probes": Shell.probes, "native": self.native]) }
+    default: if before == nil { drive() }
+    }
   }
 
   /// The check's result once the page has set it: lab/viewer/hooks.js.
@@ -193,6 +203,39 @@ final class Shell: NSObject, WKNavigationDelegate {
       self.native["createWritable"] = read["createWritable"]
       write("check", ["page": result, "native": self.native])
     }
+  }
+
+  /// The page's answer to the https visit's fetch, open to any origin and any embedder.
+  static func probed(_ task: WKURLSchemeTask, _ url: URL) {
+    probes.append(url.query ?? "")
+    let fields = ["Access-Control-Allow-Origin": "*", "Cross-Origin-Resource-Policy": "cross-origin", "Content-Type": "text/plain"]
+    task.didReceive(HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: fields)!)
+    task.didReceive(Data("app".utf8))
+    task.didFinish()
+  }
+
+  func load() {
+    let source = try! String(contentsOf: Bundle.main.url(forResource: "load", withExtension: "js")!, encoding: .utf8)
+    let order = launchArgument("order") ?? "idle,wheel,slider"
+    webView.callAsyncJavaScript(source + "\nreturn JSON.stringify(await shellLoad(order.split(',')))", arguments: ["order": order], in: nil, in: .page) { result in
+      let page = (try? result.get()).map(parsed) ?? ["error": String(describing: result)]
+      write("load", ["page": page, "order": order, "native": self.native])
+    }
+  }
+
+  /// Trusts the run's throwaway CA, bundled as ca.der when the https visit is built in.
+  func webView(
+    _ webView: WKWebView, didReceive challenge: URLAuthenticationChallenge,
+    completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void
+  ) {
+    guard let trust = challenge.protectionSpace.serverTrust, let url = Bundle.main.url(forResource: "ca", withExtension: "der"),
+      let der = try? Data(contentsOf: url), let ca = SecCertificateCreateWithData(nil, der as CFData)
+    else { return completionHandler(.performDefaultHandling, nil) }
+    SecTrustSetAnchorCertificates(trust, [ca] as CFArray)
+    var error: CFError?
+    let trusted = SecTrustEvaluateWithError(trust, &error)
+    native["trustEvaluated"] = trusted ? "ok" : String(describing: error)
+    completionHandler(trusted ? .useCredential : .performDefaultHandling, trusted ? URLCredential(trust: trust) : nil)
   }
 
   func drive() {

@@ -202,11 +202,13 @@ final class Channels {
     }
   }
 
+  func whenSet(_ name: String, _ then: @escaping (Any) -> Void) { Channels.whenSet(webView, name, then) }
+
   /// Polls `globalThis[name]`, a JSON string the page sets, every half second.
-  func whenSet(_ name: String, _ then: @escaping (Any) -> Void) {
+  static func whenSet(_ webView: WKWebView, _ name: String, _ then: @escaping (Any) -> Void) {
     webView.evaluateJavaScript("globalThis.\(name) ?? null") { value, _ in
       if value is String { return then(parsed(value)) }
-      DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.whenSet(name, then) }
+      DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { whenSet(webView, name, then) }
     }
   }
 
