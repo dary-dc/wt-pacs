@@ -1,0 +1,74 @@
+block	lines	class
+common/fod/src/lib.rs:54-54	1	a broken client: a FoD message under 4 bytes; decode_fod_msg is the WASM client's and the tests'; the server reads with read_fod_msg
+common/frame-envelope/src/lib.rs:31-35	5	not the server's: unwrap is the WASM client's; the server always writes the whole head
+common/frame-envelope/src/lib.rs:40-40	1	unreachable: a slice of INDEX_LEN always converts
+common/series-bundle/src/format.rs:104-104	1	dead: read_layout always passes HEADER_SIZE bytes; a short file fails at its read (now tested)
+common/series-bundle/src/writer.rs:32-32	1	not the server's: pack-series's writer
+common/series-bundle/src/writer.rs:67-67	1	not the server's: pack-series's writer
+common/series-bundle/src/writer.rs:91-91	1	not the server's: pack-series's writer
+common/series-bundle/src/writer.rs:95-95	1	not the server's: pack-series's writer
+common/series-bundle/src/writer.rs:99-99	1	not the server's: pack-series's writer
+server/src/main.rs:13-15	3	the operator's start and stop; the visit ran 21 of its lines
+server/src/main.rs:18-20	3	the operator's start and stop; the visit ran 21 of its lines
+server/src/main.rs:22-26	5	the operator's start and stop; the visit ran 21 of its lines
+server/src/main.rs:31-32	2	the operator's start and stop; the visit ran 21 of its lines
+server/src/main.rs:35-35	1	the operator's start and stop; the visit ran 21 of its lines
+server/src/main.rs:37-38	2	the operator's start and stop; the visit ran 21 of its lines
+server/src/main.rs:40-42	3	the operator's start and stop; the visit ran 21 of its lines
+server/src/main.rs:45-47	3	the operator's start and stop; the visit ran 21 of its lines
+server/src/main.rs:49-49	1	the operator's start and stop; the visit ran 21 of its lines
+server/src/media/frame_pool.rs:39-41	3	a const fn evaluated at compile time: no run counts it
+server/src/media/frame_store.rs:45-45	1	the operator's: --series names a file that will not open, at start
+server/src/media/frame_store.rs:108-108	1	a slow disk, no lever: RWF_NOWAIT answering EAGAIN part-way needs a real page-cache miss; eviction is not a lever (CLAUDE.md); force_short_reads stands in for it
+server/src/media/frame_store.rs:110-110	1	another system: a filesystem that refuses RWF_NOWAIT after the probe accepted it
+server/src/media/frame_store.rs:112-112	1	another system: as above
+server/src/media/frame_store.rs:149-149	1	a failing device, no lever: the context of a real read error; fail_blocking_reads fails before the read and is tested
+server/src/media/frame_store.rs:196-196	1	a slow disk, no lever: the probe's first byte cold (EAGAIN)
+server/src/media/frame_store.rs:230-230	1	the operator's: the fast-path probe file cannot be created (tools/check-fastpath)
+server/src/media/read_path.rs:248-248	1	another system: a host that refuses io_uring, in the start banner
+server/src/media/read_path.rs:279-282	4	another system: a host that refuses io_uring (a container's seccomp profile); misses then go to the pool, which is tested; no lever without a new one
+server/src/media/read_path.rs:384-384	1	a failing device, not settled: a failed read still owned by the slot it must reuse; the pool lever's failures are abandoned ones
+server/src/media/read_path.rs:488-488	1	unreachable!: an invariant
+server/src/media/uring_reader.rs:57-57	1	unreachable by sizing: the ring has one entry a slot
+server/src/media/uring_reader.rs:74-74	1	a failing device, no lever: an io_uring completion with an errno; the tests fail the ring at its submit
+server/src/transport/banner.rs:41-42	2	logging fields: run only with a subscriber (the visit ran them)
+server/src/transport/banner.rs:56-59	4	another system: overlayfs or tmpfs refusing RWF_NOWAIT, the operator's warning
+server/src/transport/banner.rs:61-61	1	another system: as above
+server/src/transport/link.rs:89-90	2	logging at DEBUG only
+server/src/transport/link.rs:105-105	1	unreachable!: a detached link writes nothing
+server/src/transport/link.rs:116-116	1	a detached link (the probe's): nothing to finish
+server/src/transport/link.rs:131-131	1	a detached link: as above
+server/src/transport/link.rs:153-153	1	a lab arm compiled into the default build: `whole` is false only from lab-levers' stall
+server/src/transport/loss_bound.rs:61-61	1	a lab arm: --congestion bbr-bound
+server/src/transport/loss_bound.rs:74-74	1	a lab arm: --congestion bbr-bound
+server/src/transport/loss_bound.rs:102-104	3	a lab arm: --congestion bbr-bound
+server/src/transport/loss_bound.rs:106-109	4	a lab arm: --congestion bbr-bound
+server/src/transport/loss_bound.rs:111-114	4	a lab arm: --congestion bbr-bound
+server/src/transport/loss_bound.rs:121-124	4	a lab arm: --congestion bbr-bound
+server/src/transport/loss_bound.rs:131-135	5	a lab arm: --congestion bbr-bound
+server/src/transport/loss_bound.rs:137-151	15	a lab arm: --congestion bbr-bound
+server/src/transport/origin.rs:56-56	1	a broken client: an Origin whose scheme is neither http nor https; browsers send neither
+server/src/transport/pipeline.rs:174-182	9	logging fields: run only with a subscriber (the visit ran them)
+server/src/transport/planner.rs:125-125	1	a closing brace counted as a region
+server/src/transport/planner.rs:161-162	2	the product's path, not a failure: a fill whose frames asks have all served
+server/src/transport/reports.rs:146-147	2	the operator's: the report directory will not open
+server/src/transport/reports.rs:153-153	1	the operator's: a report write fails (disk full)
+server/src/transport/restart.rs:68-68	1	a lab arm: --congestion cubic-restart
+server/src/transport/restart.rs:72-82	11	a lab arm: --congestion cubic-restart
+server/src/transport/restart.rs:125-135	11	a lab arm: --congestion cubic-restart
+server/src/transport/restart.rs:141-143	3	a lab arm: --congestion cubic-restart
+server/src/transport/server.rs:120-120	1	the operator's: neither --series nor --root
+server/src/transport/server.rs:194-197	4	the operator's: WTPACS_READ_PATH misspelt
+server/src/transport/server.rs:318-320	3	another system: a host with no IPv6, the bind falls back to IPv4
+server/src/transport/server.rs:331-331	1	unreachable!: an invariant
+server/src/transport/server.rs:338-338	1	another system: as the bind fallback
+server/src/transport/server.rs:354-355	2	the operator's: series-probe's ALPN
+server/src/transport/server.rs:491-491	1	a broken client: a non-fill opening ask
+server/src/transport/server.rs:504-512	9	logging fields: run only with a subscriber (the visit ran them)
+server/src/transport/tuning.rs:47-47	1	a lab arm: --congestion cubic
+server/src/transport/tuning.rs:49-49	1	a lab arm: --congestion bbr-bound
+server/src/transport/websocket.rs:253-253	1	a broken page: a visit report over its cap
+server/src/transport/websocket.rs:293-294	2	a lost link, no lever: a Close that lands while a socket write fails; the existing close-mid-fill test takes the other branch (the Close read between frames)
+server/src/transport/websocket.rs:313-313	1	a broken client: a binary WebSocket message
+server/src/transport/wire.rs:42-42	1	a broken client: a stream finished mid-message (a lost link is a connection error, tested)
+server/src/transport/wire.rs:60-60	1	a broken client: as above

@@ -1,0 +1,73 @@
+common/fod/src/lib.rs:54-54	1	bail!("FodMsg too short");
+common/frame-envelope/src/lib.rs:31-35	5	return Err(format!(
+common/frame-envelope/src/lib.rs:40-40	1	.map_err(|_| "frame envelope header")?,
+common/series-bundle/src/format.rs:104-104	1	bail!("bundle too small");
+common/series-bundle/src/writer.rs:32-32	1	}
+common/series-bundle/src/writer.rs:67-67	1	.with_context(|| format!("frame {} is past the declared count", self.written))?;
+common/series-bundle/src/writer.rs:91-91	1	.with_context(|| format!("rename {} to {}", self.partial.display(), self.path.display()))?
+common/series-bundle/src/writer.rs:95-95	1	_ => Path::new("."),
+common/series-bundle/src/writer.rs:99-99	1	.with_context(|| format!("fsync {}", dir.display()))
+server/src/main.rs:13-15	3	async fn main() -> anyhow::Result<()> {
+server/src/main.rs:18-20	3	rustls::crypto::ring::default_provider()
+server/src/main.rs:22-26	5	let stop = async {
+server/src/main.rs:31-32	2	Ok(())
+server/src/main.rs:35-35	1	async fn shutdown_signal() {
+server/src/main.rs:37-38	2	let mut term = match signal(SignalKind::terminate()) {
+server/src/main.rs:40-42	3	tracing::warn!(%err, "SIGTERM handler unavailable; SIGINT only");
+server/src/main.rs:45-47	3	tokio::select! {
+server/src/main.rs:49-49	1	}
+server/src/media/frame_pool.rs:39-41	3	const fn new() -> Self {
+server/src/media/frame_store.rs:45-45	1	.with_context(|| format!("open series bundle {}", series_path.display()))?;
+server/src/media/frame_store.rs:108-108	1	Some(libc::EAGAIN) => Ok(done),
+server/src/media/frame_store.rs:110-110	1	if done == 0 =>
+server/src/media/frame_store.rs:112-112	1	Ok(0)
+server/src/media/frame_store.rs:149-149	1	.with_context(|| format!("read {} bytes at {offset}", buf.len()))
+server/src/media/frame_store.rs:196-196	1	Err(err) => err.raw_os_error() == Some(libc::EAGAIN),
+server/src/media/frame_store.rs:230-230	1	.with_context(|| format!("create probe file in {}", path.display()))?;
+server/src/media/read_path.rs:248-248	1	Err(err) => format!("refused ({err:#})"),
+server/src/media/read_path.rs:279-282	4	WARNED.call_once(|| {
+server/src/media/read_path.rs:384-384	1	return Err(err);
+server/src/media/read_path.rs:488-488	1	unreachable!("a ring read outlived its ring")
+server/src/media/uring_reader.rs:57-57	1	.map_err(|_| anyhow!("io_uring SQ full"))?;
+server/src/media/uring_reader.rs:74-74	1	e => Err(std::io::Error::from_raw_os_error(-e)).context("io_uring read"),
+server/src/transport/banner.rs:41-42	2	series = %serving,
+server/src/transport/banner.rs:56-59	4	}
+server/src/transport/banner.rs:61-61	1	"pooled_pread"
+server/src/transport/link.rs:89-90	2	let path = connection.quic().stats().path;
+server/src/transport/link.rs:105-105	1	Self::Detached => unreachable!("a detached link has no wire to write to"),
+server/src/transport/link.rs:116-116	1	Self::Detached => Ok(()),
+server/src/transport/link.rs:131-131	1	Self::Detached => {}
+server/src/transport/link.rs:153-153	1	std::future::pending::<()>().await;
+server/src/transport/loss_bound.rs:61-61	1	None => self.round_start = Some(now),
+server/src/transport/loss_bound.rs:74-74	1	}
+server/src/transport/loss_bound.rs:102-104	3	fn on_sent(&mut self, now: Instant, bytes: u64, last_packet_number: u64) {
+server/src/transport/loss_bound.rs:106-109	4	fn on_ack(&mut self, now: Instant, sent: Instant, bytes: u64, app_limited: bool, rtt: &Rtt
+server/src/transport/loss_bound.rs:111-114	4	fn on_end_acks(&mut self, now: Instant, in_flight: u64, app_limited: bool, largest: Option
+server/src/transport/loss_bound.rs:121-124	4	fn on_mtu_update(&mut self, new_mtu: u16) {
+server/src/transport/loss_bound.rs:131-135	5	fn metrics(&self) -> ControllerMetrics {
+server/src/transport/loss_bound.rs:137-151	15	fn clone_box(&self) -> Box<dyn Controller> {
+server/src/transport/origin.rs:56-56	1	_ => None,
+server/src/transport/pipeline.rs:174-182	9	fill_hits = fill.hits,
+server/src/transport/planner.rs:125-125	1	}
+server/src/transport/planner.rs:161-162	2	self.fill = None;
+server/src/transport/reports.rs:146-147	2	warn!(%err, dir = %dir.display(), "a visit report not kept: its day's file would not open"
+server/src/transport/reports.rs:153-153	1	warn!(%err, "a visit report not kept: its write failed");
+server/src/transport/restart.rs:68-68	1	}
+server/src/transport/restart.rs:72-82	11	fn on_ack(
+server/src/transport/restart.rs:125-135	11	fn clone_box(&self) -> Box<dyn Controller> {
+server/src/transport/restart.rs:141-143	3	fn into_any(self: Box<Self>) -> Box<dyn Any> {
+server/src/transport/server.rs:120-120	1	(None, None) => anyhow::bail!("--series or --root"),
+server/src/transport/server.rs:194-197	4	.unwrap_or_else(|err| {
+server/src/transport/server.rs:318-320	3	None => vec![
+server/src/transport/server.rs:331-331	1	unreachable!("the last bind returns its own error")
+server/src/transport/server.rs:338-338	1	socket.set_only_v6(false)?;
+server/src/transport/server.rs:354-355	2	connecting.await.context("probe")?.close(quinn::VarInt::from_u32(0), b"");
+server/src/transport/server.rs:491-491	1	_ => None,
+server/src/transport/server.rs:504-512	9	mtu = s.path.current_mtu,
+server/src/transport/tuning.rs:47-47	1	Self::Cubic => "cubic",
+server/src/transport/tuning.rs:49-49	1	Self::CubicRestart => "cubic-restart",
+server/src/transport/websocket.rs:253-253	1	}
+server/src/transport/websocket.rs:293-294	2	info!(err = %format_args!("{err:#}"), "WebSocket session closed by peer");
+server/src/transport/websocket.rs:313-313	1	Some(Ok(_)) => bail!("a binary message from the client: FoD travels as text"),
+server/src/transport/wire.rs:42-42	1	anyhow::bail!("stream ended before {len} bytes");
+server/src/transport/wire.rs:60-60	1	None => anyhow::bail!("stream ended before {} bytes", out.len()),
