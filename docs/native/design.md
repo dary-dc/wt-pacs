@@ -95,7 +95,7 @@ message channels carry a 262 144 B frame in 1.3–13.8 ms against 53–65 ms on 
 response's last bytes: none binds. *Decides it*: the probe's W1–W3 (unanswered: the probe listened on `::1`), and i3–i5
 (iOS, no device).
 *Evidence so far*: the viewer runs over the app's scheme (iOS 18.6, 26.2 simulators) and a message port (Android 133, 162; shared memory 162 only, posted to the window), every pass as over the socket, behaviour only ([`evidence/viewer-without-socket.md`](evidence/viewer-without-socket.md)).
-*Threads on iOS*: the app's page is not isolated where WebKit predates `312800@main` (isolation was the process's, traced); after it, derived isolated; which iOS carries it, owed to a simulator run ([`evidence/ios-shell.md`](evidence/ios-shell.md) §Why the app's page shares no memory).
+*Threads on iOS*: the app's page is isolated and runs a threaded decoder on iOS 27.2 (WebKit 7625.2, after `312800@main`), not on iOS 26.5 (7624.2), where a loopback page or a loopback `wss://` keeps both; simulators, behaviour only, a device owed ([`evidence/ios-shell.md`](evidence/ios-shell.md) §Results of the run).
 Where the boundary sits, six ways (the wire, the page's own calls, a shipped engine, one Rust source, a helper app,
 all native; *survey*, nothing run): the wire keeps the page unchanged and lets a native cache move behind it later;
 decoders move only at the downloader's messages ([`evidence/native-parts.md`](evidence/native-parts.md)).

@@ -21,6 +21,12 @@ RULES = {
     "i3-localnet": socket_ok,
     "i4": lambda r: "url" in r and r.get("opened") is not True,
     "i5": lambda r: r.get("native", {}).get("streamWaitsTimedOut") == 0 and r.get("bytes") == 8 * 64 * 1024,
+    "w2": lambda r: r.get("crossOriginIsolated") is True and shared(r),
+    "w2-localnet": lambda r: r.get("crossOriginIsolated") is True and shared(r),
+    "w2c-plain": lambda r: r.get("opened", -1) >= 0 and r.get("decoded") == ["64x64"] * 3,
+    "w2c-global": lambda r: r.get("opened", -1) >= 0 and r.get("decoded") == ["64x64"] * 3,
+    "w2-socket": socket_ok,
+    "w4": socket_ok,
 }
 
 

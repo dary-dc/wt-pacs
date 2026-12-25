@@ -1,0 +1,46 @@
+name: ios-page-threads
+on:
+  push:
+    branches: [claude/ios-page-threads-run]
+permissions:
+  contents: read
+jobs:
+  dav1d:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sudo apt-get install -y ninja-build >/dev/null && VARIANTS=simd-mt client/decode/wasm/dav1d/build.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dav1d-simd-mt
+          path: lab/.av1-build/out/simd-mt.*
+  probe:
+    needs: dav1d
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: macos-26
+            runtime: iOS-26-5
+          - image: xcode-27
+            runtime: iOS-27-2
+    runs-on: ${{ matrix.image }}
+    timeout-minutes: 60
+    env:
+      ROUNDS: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dav1d-simd-mt
+          path: dav1d
+      - run: echo "$(ifconfig | awk '/inet / && $2 != "127.0.0.1" {print $2; exit}') probe-host.test" | sudo tee -a /etc/hosts
+      - run: lab/devices/ios-shell-probe/run.sh "$PWD/dav1d" ${{ matrix.runtime }}
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rows-${{ matrix.runtime }}
+          path: |
+            lab/devices/ios-shell-probe/out/rows.jsonl
+            lab/devices/ios-shell-probe/out/runtimes.jsonl

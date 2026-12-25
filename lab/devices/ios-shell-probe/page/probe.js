@@ -93,7 +93,7 @@ async function threads() {
 }
 
 async function socket() {
-  const r = { url: `ws://127.0.0.1:${query.get("port")}/probe` };
+  const r = { url: `${query.get("tls") === "1" ? "wss" : "ws"}://127.0.0.1:${query.get("port")}/probe` };
   let ws;
   try { ws = new WebSocket(r.url); } catch (e) { return { ...r, constructError: errorText(e) }; }
   ws.binaryType = "arraybuffer";

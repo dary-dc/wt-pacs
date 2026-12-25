@@ -242,7 +242,7 @@ is not found, and is what the run below reads.
 | **W7. a private WebKit switch** | — | — | "Apps may only use public APIs" (2.5.1): ruled out | — |
 
 Ways theory leaves standing: **W1, W2, W4**. W1 changes nothing and is checked by reading two new runtimes; W2 costs a
-server and an origin move; W4 keeps the page on our server. They go to one run on the iOS 26 and 27 simulators with the probe, its protocol pushed before it (owed).
+server and an origin move; W4 keeps the page on our server. They go to one run on the iOS 26 and 27 simulators with the probe, its protocol pushed before it (§Results of the run).
 
 ### What it is worth (from `docs/decode/README.md` §Code-blocks on threads, measured; desktop Chromium, 4 cores)
 
@@ -265,3 +265,147 @@ If not, the other way that keeps both is a small web server inside the app on th
 costs a moved storage origin and some care with other apps; a third (a secure local socket from our web page) is less
 likely. It is worth having only for single large images opened one at a time (mammograms, projections), where two
 threads took 17–30 % off a frame on a desktop; a whole series loading is not faster.
+
+## Which WebKit isolates the app's page, and does a loopback page or socket keep both: the run (2026-12-25)
+
+*Pre-registered 2026-12-25 by the session that runs it, before the first counted row; the commit that adds this
+section is the counted run's. Labels as above.*
+
+**Decides:** whether the iOS app keeps its own page and gets one frame on several threads (W1), or needs the loopback
+page (W2) or a loopback `wss://` from our https page (W4), or none of them (§Every way to have both).
+
+**The runtimes, read before any row** (measured, runs `51694481746` and `51694801192`: each runtime's
+`WebKit.framework/Info.plist` `CFBundleVersion`, from `simctl list runtimes -j`'s `runtimeRoot`). The newest iOS 26.x
+any GitHub runner lists is **iOS 26.5** (build 23F77) on `macos-26` (Xcode 26.6, SDK 26.5): WebKit **8624.2.5.10.4**.
+The newest iOS 27 is **iOS 27.2** (build 24B8117) on the `xcode-27` runner (macOS 27.0.1, Xcode 27.1, SDK 27.1):
+WebKit **8625.2.8.10.7**. The other runtimes listed: 26.2 `8623.1.14.10.9`, 26.4.1 `8624.1.16.10.6`, 27.0
+`8625.1.29.10.29`, 27.1 `8625.1.29.10.33`. *Derived:* an iOS build `86xx.a.b.c.d` is WebKit's tag `WebKit-76xx.a.b.c.d`
+(the tags `7623.1.14.10.9`, `7624.1.16.10.6`, `7625.1.29.10.29` and `7625.2.8.10.7` exist with exactly those numbers;
+no Apple or WebKit page states the mapping). `WebKit-7624.2.5.10.4` is not a tag; `7624.2.4` and `7624.2.5.10.5`, either
+side of it, are.
+
+**Matched to the change** (read at each tag, `Source/WebCore/page/LocalDOMWindow.cpp`):
+
+* `WebKit-7624.2.4` and `WebKit-7624.2.5.10.5` (iOS 26.5), `:2026-2030`, still the process's mode:
+  `return ScriptExecutionContext::crossOriginMode() == CrossOriginMode::Isolated;` (the same at `7624.1.16.10.6` `:2020`
+  and `7623.1.14.10.9` `:2004`). So **iOS 26.5 does not carry `312800@main`** (derived).
+* `WebKit-7625.2.8.10.7` (iOS 27.2), `:2033-2037`: `auto* document = this->document(); return document &&
+  document->crossOriginIsolated();`, and the memory's gate of `e871a6981d58` in
+  `Source/WebCore/bindings/js/SerializedScriptValue.cpp:1413`: `if (!isCrossOriginIsolatedContext(m_lexicalGlobalObject)
+  && !JSC::Options::useSharedArrayBuffer()) {`. So **iOS 27.2 carries both commits** (derived; the other lines §Why
+  cites were read at `7625.2.8.18.3`, a later tag of the same branch, and are not re-read).
+
+**W4's trust, read before the run.** A WebSocket's challenge with no data task goes to the page's client: at
+`7625.2.8.10.7` `Source/WebKit/NetworkProcess/cocoa/NetworkSessionCocoa.mm:1722-1727` "if (RefPtr webSocketTask =
+sessionWrapper.webSocketDataTaskMap.get(taskIdentifier).get()) { … didReceiveAuthenticationChallenge(sessionID(),
+webSocketTask->webPageProxyID(), …" (the same at `7624.2.5.10.5` `:1641-1645`). That it reaches the navigation
+delegate's `didReceiveAuthenticationChallenge` from there is theory (the UI side not read).
+
+**The arms** (the probe of §Protocol, at most three arms added; every earlier check kept as a control):
+
+* **W1**, as written: i1 (the app's `/iso/` page, the memory's post) and i1c with and without the global.
+* **W2**: the same `/iso/` page from an http listener in the app on `127.0.0.1:8765` (Network framework, one GET per
+  connection, the scheme handler's files and headers): **w2** the memory's post in the build without the ATS key,
+  **w2-localnet** the same with `NSAllowsLocalNetworking`; in the build with the key, **w2c-plain** and **w2c-global**
+  (i1c's two arms) and **w2-socket** (`ws://127.0.0.1` echo, as i3).
+* **W4**: **w4**, the https `/iso/` page opens `wss://127.0.0.1:<port>` to a TLS echo in the app, its certificate
+  (`IP:127.0.0.1`) from a per-run CA that is **not** in the simulator's trust store; the navigation delegate anchors it
+  if asked and records every challenge (`native.challenges`, `native.loopbackTrustEvaluated`).
+
+**Predictions** (E expected; R refutes; `verdict.py`'s rules, fixed here):
+
+| check | iOS 26.5 (before `312800@main`) | iOS 27.2 (after) | rule (E) |
+| --- | --- | --- | --- |
+| i1 | R: not isolated, `DataCloneError` (as 12-22) | **E**: isolated, the memory posts and is shared both ways, `typeof SharedArrayBuffer` `"undefined"` | as §Protocol |
+| i1c-global | R: no thread (the pool's posts throw) | **E**: `av1_open(2)` ≥ 0, three 64×64 frames | as §Protocol |
+| i1c-plain | no thread | no thread (theory: the glue names the absent global; weak) | as §Protocol |
+| w2, w2-localnet | E: isolated, shared (a network load, a new isolated process) | E | isolated and shared |
+| w2c-plain, w2c-global | E (the isolated process has the global) | E | `av1_open` ≥ 0, three frames |
+| w2-socket | E: opens, both echoes exact (http page, not mixed content) | E | as i3 |
+| w4 | E: a challenge for `127.0.0.1` recorded, trust `ok`, both echoes exact | E | as i3 |
+| i1b, i2, i3, i3-localnet, i4, i5 | as the 12-22 counted run | as 12-22 | as §Protocol |
+
+w2 without the ATS key is not predicted (an http page load at an IP: not read); its row is reported either way. A w4
+socket that opens with no challenge recorded is reported as such (the system trust would then have been asked, which
+holds only the other CA).
+
+**Outcomes and what each leads to.**
+
+| W1 on 27.2 | W2 | W4 | leads to |
+| --- | --- | --- | --- |
+| E | any | any | the app keeps its page; one frame on several threads from iOS 27.2 (which earlier 27.x: 27.0 and 27.1 carry `7625.1.29`, not read); iOS 26 single-threaded unless W2; the client's start-up guard and the decoder build named, a fix row if code changes |
+| R | E | any | only W2 keeps both: its cost (a fixed port, the moved storage origin, the listener's life in the background) goes to the owner |
+| R | R | E | W4: the page stays on our server, the frames over a loopback `wss://` |
+| R | R | R | single-threaded on iOS for good on these runtimes (W3 with a text carrier remains theory) |
+
+**Order.** Three rounds; each round runs the fifteen checks in the order `random.Random(20261222 + round)` shuffles them,
+as §Order. Each runtime runs on its own runner (one runtime per job), so no time is compared between them; none is read.
+
+**Fixtures.** `macos-26` (arm64, Xcode 26.6, SDK 26.5) with the iOS 26.5 runtime; `xcode-27` (arm64, macOS 27.0.1,
+Xcode 27.1, SDK 27.1) with iOS 27.2; iPhone 16 simulator; dav1d 1.5.4 `simd-mt` from `build.sh` on `ubuntu-24.04`; the
+workflow `.github/workflows/ios-page-threads.yml` on this branch only. **Limits:** a simulator, not a device (A1); the
+loopback is the Mac's, shared with the runner's own processes, where a phone's is the phone's; the https page served by
+the runner; each runtime's app built with a different SDK (a linked-on-or-after gate would differ between them: not
+read); no background, port-taken or other-app check.
+
+Runs before this section's commit are pilots, not counted. **Disclosure:** the predictions above were drafted before
+any pilot row was read; both pilots' rows were read before this section was pushed, and no prediction was changed after.
+
+**Pilot 1, 2026-12-25, not counted** (run `51695173733`, commit `b1fc15082`, one round). iOS 26.5 ran every check;
+on iOS 27.2 every launch failed and every row is `timeout` (`simctl` "found nothing to terminate"): an app built with
+the iOS 27 SDK without the scene life cycle does not launch, as Apple's TN3187 says it would ("In the next major release
+following iOS 26, UIScene lifecycle will be required when building with the latest SDK; otherwise, your app won’t
+launch."). A harness fault: the probe then adopted a scene delegate, nothing else changed.
+
+**Pilot 2, 2026-12-25, not counted** (run `51698544112`, commit `c7cf71495`, one round): no timeout on either runtime;
+its harness is the counted run's but for the rounds. Raw rows of both: [`ios-shell/`](ios-shell/) (`pilot-b1fc15082*`,
+`pilot-c7cf71495*`).
+
+### Results of the run (2026-12-25)
+
+**Measured, behaviour only**, counted run `51699962146` at commit `2d2f57652` (the protocol above, pushed before it), 90
+rows, no timeout and no miss: [`ios-shell/rows-2d2f57652.jsonl`](ios-shell/rows-2d2f57652.jsonl), the runtimes as read
+in [`ios-shell/rows-2d2f57652-runtimes.jsonl`](ios-shell/rows-2d2f57652-runtimes.jsonl) (iOS 26.5 WebKit
+`8624.2.5.10.4`, iOS 27.2 WebKit `8625.2.8.10.7`, as the listing read them). `verdict.py` on the rows gives the table.
+**Every check gave one outcome in all three rounds on its runtime, and every row matches its prediction.**
+
+| check | iOS 26.5 (3 of 3) | iOS 27.2 (3 of 3) |
+| --- | --- | --- |
+| i1 (W1) | R as predicted: not isolated, the post throws `DataCloneError` | **E**: isolated, the memory posts, each side sees the other's write, `Atomics.wait` `"ok"`; `typeof SharedArrayBuffer` `"undefined"` |
+| i1c-global (W1) | R as predicted: the pool's posts throw `DataCloneError`, module never ready | **E**: `av1_open(2)` = 0, three 64×64 frames decoded |
+| i1c-plain | no thread (module never ready; R by the rule, as 12-22) | no thread: the module ready, `av1_open(2)` = −48 (the global absent) |
+| w2, w2-localnet (W2) | E: isolated, shared, `typeof SharedArrayBuffer` `"function"`; the page loads **without** the ATS key too | E, the same |
+| w2c-plain, w2c-global (W2) | E: `av1_open` = 0, three frames, with or without the definition | E, the same |
+| w2-socket (W2) | E: opens, 64 KiB and 4 MiB echoed exact | E |
+| w4 (W4) | E: the https page isolated; the delegate **is asked** for `127.0.0.1:<port>` (server trust) each round, trust `ok`, both echoes exact | E, the same |
+| i1b, i2, i3, i3-localnet, i4, i5 | as 12-22 | as 12-22 |
+
+**Verdict, per runtime, with its scope** (iPhone 16 simulator, behaviour only; fixtures and limits as the protocol's;
+a device owed by A1):
+
+* **iOS 27.2 (WebKit 7625.2.8.10.7): W1 holds.** The app's own page, served on its scheme with COOP and COEP, is
+  isolated, shares a `WebAssembly.Memory` with its workers and runs a threaded decoder, once the page defines the
+  `SharedArrayBuffer` global from that memory's buffer. Nothing in the design changes.
+* **iOS 26.5 (WebKit 7624.2.5): W1 does not hold**, as the source predicts; **W2 and W4 both keep both** there (and on
+  27.2): the loopback page is isolated and reaches the loopback socket, and the https page reaches a loopback `wss://`
+  whose certificate only the app trusts, the delegate being asked.
+* **Which iOS first carries it** (derived, not run): 27.0 and 27.1 carry `7625.1.29.10.29` and `.10.33`; the branch
+  `7625.1` contains `312800@main` (§Why: the bisection to `WebKit-7625.1.29`) but those two builds were not read nor run.
+
+**What the client and the decoder build need if W1 is taken** (derived from the rows and the code): nothing changes in
+the product today. The start-up guard no longer refuses a page that is not isolated (`client/transport/consumer.js`
+since `ad333f40f`), and the shipped decoders are single-threaded (`docs/decode/README.md` §Threads). A threaded build,
+if one is ever shipped for the iPhone, must define the global from its memory before the glue runs on iOS 27 (i1c-plain
+against i1c-global) and fall back to one thread on iOS 26; that is a decision about shipping threads, not a defect, so
+no fix row is appended.
+
+### In plain words, for the owner (the run)
+
+We ran the probe app on the newest iPhone simulators GitHub offers, iOS 26.5 and iOS 27.2, and read which WebKit each
+carries from its own files. On iOS 27.2 the app's own page can now share memory between threads and decoded a test
+video with a threaded decoder: the WebKit change of May 2026 is in it, so the design keeps its page as it is. On iOS
+26.5 it still cannot, as the source said. There, two other ways both work: the app serving the page from a small web
+server on the phone's own address, or our web page talking to the app over a secure local connection whose certificate
+the app vouches for (the app is asked, and its answer is honoured). Neither is needed for today's product, which
+decodes one thread per worker; they matter only if we ship multithreaded decoding for large single images on iPhones
+still on iOS 26. All of this is a simulator on a Mac; a real iPhone must confirm it.
