@@ -1,0 +1,40 @@
+wt_url=https://127.0.0.1:4433/
+cert_sha256=9e75db54145c9e69496a961d7107ba28f625c68cbf6bf8218c2d67bd75e812f1
+series=lab/native-change-on-apple/run/series/s.sbnd
+frames=64
+[2m2026-12-25T17:31:44.693191Z[0m [33m WARN[0m [2mseries_server::transport::banner[0m[2m:[0m RWF_NOWAIT is refused here (overlayfs or tmpfs?); every frame costs a blocking-pool round trip. See docs/adr/disk-access.md
+read_fast_path=pooled_pread
+read_ring=not built
+bind=0.0.0.0
+transport=congestion=bbr
+telemetry=absent
+[2m2026-12-25T17:31:44.693232Z[0m [32m INFO[0m [2mseries_server::transport::banner[0m[2m:[0m series-server ready (Media-complete) [3mwt_url[0m[2m=[0mhttps://127.0.0.1:4433/ [3mseries[0m[2m=[0mlab/native-change-on-apple/run/series/s.sbnd
+[2m2026-12-25T17:32:47.956950Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: timed out
+[2m2026-12-25T17:33:20.168576Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: timed out
+[2m2026-12-25T17:33:52.331018Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: timed out
+[2m2026-12-25T17:34:24.534258Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: timed out
+[2m2026-12-25T17:34:56.651460Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: timed out
+[2m2026-12-25T17:35:28.731930Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: timed out
+[2m2026-12-25T17:36:00.905624Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: timed out
+[2m2026-12-25T17:36:33.061179Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: timed out
+[2m2026-12-25T17:37:05.179990Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: timed out
+[2m2026-12-25T17:37:37.309823Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: timed out
+[2m2026-12-25T17:37:53.404185Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: timed out
+[2m2026-12-25T17:38:41.603000Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: timed out
+[2m2026-12-25T17:39:13.695695Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: timed out
+[2m2026-12-25T17:39:45.827956Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: timed out
+[2m2026-12-25T17:40:17.865580Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: timed out
+[2m2026-12-25T17:40:49.999714Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: timed out
+[2m2026-12-25T17:41:22.176842Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: timed out
+[2m2026-12-25T17:41:54.306154Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: timed out
+[2m2026-12-25T17:42:26.433740Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: timed out
+[2m2026-12-25T17:42:58.616715Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: timed out
+[2m2026-12-25T17:43:30.793635Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: timed out
+[2m2026-12-25T17:44:02.883751Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: timed out
+[2m2026-12-25T17:44:35.030673Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: timed out
+[2m2026-12-25T17:45:07.110650Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: timed out
+[2m2026-12-25T17:45:39.204164Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: timed out
+[2m2026-12-25T17:46:11.407631Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: timed out
+[2m2026-12-25T17:46:43.549429Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: timed out
+[2m2026-12-25T17:46:44.764977Z[0m [32m INFO[0m [2mseries_server[0m[2m:[0m shutdown signal received
+[2m2026-12-25T17:46:44.765821Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: closed

@@ -1,0 +1,120 @@
+=== macosx 26.5
+829-nw_parameters_get_service_class(nw_parameters_t parameters);
+830-
+831-/*!
+832: * @typedef nw_multipath_service_t
+833- * @abstract
+834: *		Multipath services represent the modes of multipath usage that are
+835- *		allowed for connections.
+836- */
+837-typedef enum {
+838:	/*! @const nw_multipath_service_disabled No multipath transport will be attempted */
+839:	nw_multipath_service_disabled = 0,
+840:	/*! @const nw_multipath_service_handover Only use the expensive interface when the when the primary one is not available */
+841:	nw_multipath_service_handover = 1,
+842:	/*! @const nw_multipath_service_interactive Use the expensive interface more aggressively to reduce latency */
+843:	nw_multipath_service_interactive = 2,
+844:	/*! @const nw_multipath_service_aggregate Use all available interfaces to provide the highest throughput and lowest latency */
+845:	nw_multipath_service_aggregate = 3,
+846:} nw_multipath_service_t;
+847-
+848-/*!
+849: * @function nw_parameters_set_multipath_service
+850- *
+851- * @abstract
+852: *		Set the multipath service to use for connections.
+853- *
+854- * @param parameters
+855- *		The parameters object to configure
+856- *
+857: * @param multipath_service
+858: *		The multipath service value to use for connections. Defaults to nw_multipath_service_disabled.
+859- */
+860-API_AVAILABLE(macos(10.14), ios(12.0), watchos(5.0), tvos(12.0))
+861-void
+862:nw_parameters_set_multipath_service(nw_parameters_t parameters,
+863:									nw_multipath_service_t multipath_service);
+864-
+865-/*!
+866: * @function nw_parameters_get_multipath_service
+867- *
+868- * @abstract
+869: *		Check the multipath service mode configured on the parameters.
+870- *
+871- * @param parameters
+872- *		The parameters object to check
+873- *
+874- * @result
+875: *		Returns the multipath service configured on the parameters.
+876- */
+877-API_AVAILABLE(macos(10.14), ios(12.0), watchos(5.0), tvos(12.0))
+878:nw_multipath_service_t
+879:nw_parameters_get_multipath_service(nw_parameters_t parameters);
+880-
+881-#pragma mark - Protocol Options
+882-
+853-
+854-/* multipath service type to use for connections.  The default is NSURLSessionMultipathServiceTypeNone */
+855:@property NSURLSessionMultipathServiceType multipathServiceType API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(macos, watchos, tvos);
+856-
+857-/*
+=== iphoneos 26.5
+829-nw_parameters_get_service_class(nw_parameters_t parameters);
+830-
+831-/*!
+832: * @typedef nw_multipath_service_t
+833- * @abstract
+834: *		Multipath services represent the modes of multipath usage that are
+835- *		allowed for connections.
+836- */
+837-typedef enum {
+838:	/*! @const nw_multipath_service_disabled No multipath transport will be attempted */
+839:	nw_multipath_service_disabled = 0,
+840:	/*! @const nw_multipath_service_handover Only use the expensive interface when the when the primary one is not available */
+841:	nw_multipath_service_handover = 1,
+842:	/*! @const nw_multipath_service_interactive Use the expensive interface more aggressively to reduce latency */
+843:	nw_multipath_service_interactive = 2,
+844:	/*! @const nw_multipath_service_aggregate Use all available interfaces to provide the highest throughput and lowest latency */
+845:	nw_multipath_service_aggregate = 3,
+846:} nw_multipath_service_t;
+847-
+848-/*!
+849: * @function nw_parameters_set_multipath_service
+850- *
+851- * @abstract
+852: *		Set the multipath service to use for connections.
+853- *
+854- * @param parameters
+855- *		The parameters object to configure
+856- *
+857: * @param multipath_service
+858: *		The multipath service value to use for connections. Defaults to nw_multipath_service_disabled.
+859- */
+860-API_AVAILABLE(macos(10.14), ios(12.0), watchos(5.0), tvos(12.0))
+861-void
+862:nw_parameters_set_multipath_service(nw_parameters_t parameters,
+863:									nw_multipath_service_t multipath_service);
+864-
+865-/*!
+866: * @function nw_parameters_get_multipath_service
+867- *
+868- * @abstract
+869: *		Check the multipath service mode configured on the parameters.
+870- *
+871- * @param parameters
+872- *		The parameters object to check
+873- *
+874- * @result
+875: *		Returns the multipath service configured on the parameters.
+876- */
+877-API_AVAILABLE(macos(10.14), ios(12.0), watchos(5.0), tvos(12.0))
+878:nw_multipath_service_t
+879:nw_parameters_get_multipath_service(nw_parameters_t parameters);
+880-
+881-#pragma mark - Protocol Options
+882-
+853-
+854-/* multipath service type to use for connections.  The default is NSURLSessionMultipathServiceTypeNone */
+855:@property NSURLSessionMultipathServiceType multipathServiceType API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(macos, watchos, tvos);
+856-
+857-/*

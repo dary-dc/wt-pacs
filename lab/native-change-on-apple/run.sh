@@ -30,11 +30,13 @@ sudo ifconfig feth1 inet 10.78.1.2/24 up
   sw_vers; uname -m
   for i in lo0 feth0 feth1; do ifconfig "$i"; done
   route -n get "$SERVER" | grep -E 'interface|destination'
-  python3 -c "
-import socket
-for src in ('10.78.0.2', '10.78.1.2'):
-    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.bind((src, 0))
-    print(src, '->', '$SERVER', 'sent', s.sendto(b'x', ('$SERVER', 9)))" || true
+  for src in 10.78.0.2 10.78.1.2; do route -n get "$src" | grep -E 'interface|destination'; done
+  echo "--- a datagram each way between each source and $SERVER"
+  if ! python3 lab/native-change-on-apple/round_trip.py "$SERVER" 10.78.0.2 10.78.1.2; then
+    echo "--- no answer: each source's host route put on lo0"
+    for src in 10.78.0.2 10.78.1.2; do sudo route -n add -host "$src" -interface lo0; route -n get "$src" | grep interface; done
+    python3 lab/native-change-on-apple/round_trip.py "$SERVER" 10.78.0.2 10.78.1.2
+  fi
   echo "--- the path monitor, 3 s"
   "$RUN/path-monitor" & M=$!; sleep 3; kill $M
 } > "$RUN/where.txt" 2>&1
@@ -46,7 +48,7 @@ echo '{"frameCount": 64}' > "$RUN/series/metadata.json"
 "$OPENSSL" req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout "$RUN/key.pem" -out "$RUN/cert.pem" \
   -days 10 -nodes -subj /CN=localhost -addext "subjectAltName=IP:$SERVER" 2>/dev/null
 HASH="$("$OPENSSL" x509 -in "$RUN/cert.pem" -outform DER | "$OPENSSL" dgst -sha256 | awk '{print $NF}')"
-"$BIN/series-server" --series "$RUN/series/s.sbnd" --bind 0.0.0.0 --port 4433 --raw-quic \
+"$BIN/series-server" --series "$RUN/series/s.sbnd" --bind "$SERVER" --port 4433 --raw-quic \
   --cert-pem "$RUN/cert.pem" --key-pem "$RUN/key.pem" > "$RUN/server.log" 2>&1 &
 SERVER_PID=$!
 trap 'kill $SERVER_PID 2>/dev/null || true' EXIT

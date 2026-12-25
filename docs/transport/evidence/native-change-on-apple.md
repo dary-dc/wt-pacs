@@ -45,6 +45,14 @@ NWParameters.", with the sample `let parameters = NWParameters .quic(alpn: [ "my
 * **The kind of interface.** Apple names only Wi-Fi and cellular (above). Which interfaces count as "other interfaces"
   for Network.framework is closed source (*not readable*).
 
+**The SDK's headers** (*source*, `headers.txt` of the first run, macOS SDK 26.5 and iOS SDK 26.5 alike, read
+2026-12-25): `Network.framework/Headers/parameters.h`: "`nw_multipath_service_handover` Only use the expensive
+interface when the when the primary one is not available", `nw_parameters_set_multipath_service` `API_AVAILABLE(macos(10.14),
+ios(12.0), watchos(5.0), tvos(12.0))`; `Foundation.framework/Headers/NSURLSession.h`: `@property
+NSURLSessionMultipathServiceType multipathServiceType API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(macos, watchos, tvos);`.
+So Network.framework takes `.handover` on macOS, URLSession does not, and "the expensive interface" is the one it
+moves to (*derived*: cellular, which Apple marks expensive; a runner has none).
+
 **So the runner cannot show it** (*derived*). On one host every route to the server is `lo0` (apple-network-change.md
 §2: the session's address and `en0`'s own both route through `lo0`, *measured* 2026-12-22), so there is no "other
 interface" that reaches the server, and `lo0` is never the interface lost; a runner has no cellular. A handover arm
@@ -109,6 +117,19 @@ at its envelope's length with none `broken`; its content is guarded by QUIC's AE
   short of 64. Any act without the monitor voids the run's tie of act to word.
 
 **What voids a round.** The client not starting, or the server's log showing it restarted: listed, not counted.
+
+## Amendment 2026-12-25, after a void run (before any counted round)
+
+The first run (CI run 51821881757 at `17bedc80b`, rows in [`rows/void-2026-12-25/`](../../../lab/native-change-on-apple/rows/void-2026-12-25/))
+voided by N1 on both runners: every round of 56 ended `handshake timed out`, `none` cells included, while the server
+logged each session (*measured*). Two setup changes, no prediction changed: the server is bound to `10.77.0.1`, not
+`0.0.0.0` (a wildcard socket answers a local destination from that destination's own address, so the client heard its
+answers from `10.78.0.2`, not from the server: *theory*, apple-network-change.md §2's `lo0` rule), and the run checks
+a datagram each way per source (`round_trip.py`), putting each source's host route on `lo0` only if it fails, both in
+`where.txt`. Seen in that run too: **the default path monitor listed only `en0:wiredEthernet`**, not `feth0` or
+`feth1` (`where.txt`, both runners). So `monitor.swift` now runs three monitors, the default one and one each
+`requiredInterfaceType: .wiredEthernet` and `.other`, each line tagged; any line is the OS's word, and the rows say
+which one spoke. If none lists a `feth` interface, N2 is refuted by construction and the page's third outcome holds.
 
 ## Results
 
