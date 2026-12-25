@@ -26,12 +26,12 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 Outside `claude/release-v0`, waiting on the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 12-24: the report's `memory` (schema 5): `claude/view-memory-report`.
-12-25, in `claude/release-gather-7`: #805 (the lab's stamps in `telemetry`),
+12-25, in gather 7: #805 (the lab's stamps in `telemetry`),
 #828 (Apple devices counted), #798 (schema 6, [`breaks-by-cause.md`](../client/evidence/breaks-by-cause.md)).
 12-25: early controls, slice kept (#862, in #873); a test's timer leak (#893).
 12-25, in gather 9: #872 (the ask-during-fill red was its wait,
 [evidence](../client/evidence/fill-stops-after-ask.md)), #827 (`linkOwed`); #839 reverted, open.
-12-25, in gather 10: #894 (uncalled code out), #895 (the owner's removals, `--hold-sessions` kept), #887 (the notice off Chromium).
+12-25, in gather 10: #894 (uncalled code out), #895 (the owner's removals, `--hold-sessions` kept), #887 (the notice off Chromium, none in an app's web view).
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751), gather 5.
@@ -73,7 +73,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
 ## Owed runs
 
-* **One downloader** (PR 861, gather 8 #873, 12-25): fine (every reading tied or better), [`exact-frames-as-further-indexes.md`](../client/evidence/exact-frames-as-further-indexes.md) §The step alone; the old way's pieces gone (one client, no exact transport file on the pair); its blind reviews.
+* **One downloader** (PR 861, gather 8 #873, 12-25): fine (every reading tied or better), [`exact-frames-as-further-indexes.md`](../client/evidence/exact-frames-as-further-indexes.md) §The step alone; the old way's pieces gone; its blind reviews.
 * **On a phone, pre-registered, `lab/phone/viewer_cells.py`'s cells**: M, shared against transferred frames (C9,
   [`exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md) §1 Q2,
   #606, #624); O, frames owed at a loss ([`frames-owed-at-a-network-loss.md`](../client/evidence/frames-owed-at-a-network-loss.md), #827, waits for a build holding it and #869); the phone sitting runs them.
