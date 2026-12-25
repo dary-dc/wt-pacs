@@ -26,7 +26,7 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 12-22: the reviewed fixes: `claude/release-gather-fixes` (#679, `release.md`). Branches outside `claude/release-v0` wait on the owner: the two
 APIs' (§Waits), §PRs' drafts, `claude/device-round-3`, `claude/phone-run`.
 12-24: the report's `memory` (schema 5): `claude/view-memory-report`.
-12-25: early controls, slice kept (#862).
+12-25: early controls, slice kept (#862, in #873).
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751) in `claude/release-gather-5`.
@@ -70,7 +70,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
 ## Owed runs
 
-* **One downloader** (PR 861, `claude/one-downloader`, 2026-12-25): fine (every reading tied or better), [`exact-frames-as-further-indexes.md`](../client/evidence/exact-frames-as-further-indexes.md) §The step alone; the old way's pieces gone (one client, no exact transport file on the pair); its blind reviews.
+* **One downloader** (PR 861, gather 8 #873, 12-25): fine (every reading tied or better), [`exact-frames-as-further-indexes.md`](../client/evidence/exact-frames-as-further-indexes.md) §The step alone; the old way's pieces gone (one client, no exact transport file on the pair); its blind reviews.
 * **Shared against transferred frames on a phone** (C9): pre-registered, cell M of `lab/phone/viewer_cells.py`
   ([`exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md) §1 Q2;
   #606, gathered into #624); the phone sitting runs it.

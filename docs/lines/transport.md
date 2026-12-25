@@ -104,7 +104,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #779, #781 | a vanished WebSocket reader's place back in 30 s; behind nginx, 12 s | drafts; in `claude/release-gather-4` |
 | #622, #650, #629, #641, #668, #631, #651, #655, #603, #633, #626, #628, #625, #673, #681 | the 12-22 fixes and studies | gathered into draft #679 (`claude/release-gather-fixes`) |
 | #687, #750 | wire asks trimmed | in `claude/release-gather-5` |
-| #869 | the re-dial's wait ends at a network's arrival (`redial-after-a-drop.md` §5) | draft, review next |
+| #869 | the re-dial's wait ends at a network's arrival (`redial-after-a-drop.md` §5) | in `claude/release-gather-8` (#873) |
 
 ## Owed runs
 
