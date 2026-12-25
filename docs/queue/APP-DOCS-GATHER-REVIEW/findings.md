@@ -29,7 +29,7 @@ Scratch merge onto the release's present tip `851d5130c` (it moved from the gath
 
 `scripts/check_personal_paths.sh` on the scratch merge exits 1; on the release alone it passes. 31 hits, all in raw logs that
 `claude/app-features-by-route` brought: `docs/app/evidence/features-by-route/probe/{51702958574,51706396155,51711966549,51716190582,
-51720677422,setup-51715508713}/*.log`, each the macOS runner's home (`/Users/runner/work/wt-pacs/...`, `/Users/runner/Library/...`).
+51720677422,setup-51715508713}/*.log`, each the macOS runner's home directory spelled out (its `work/wt-pacs/` checkout and its `Library/` simulator data).
 APP-DOCS-GATHER's Result names the links, the sizes and the budget as checked, not this step. A merge into the release turns its gate red.
 The release's own fix for the same case is `97e74926f` (the runner's home as `~/`).
 
