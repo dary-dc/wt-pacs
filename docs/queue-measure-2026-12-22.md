@@ -1189,6 +1189,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | LINK-TOTAL-COST-REVIEW | 12-25 16:40 | LINK-TOTAL-COST done | blind, §Reviews; not merged | 12-29 12:00 |
 | LINK-RING-LEAN (the app-routes session, 12-25: Android's shared memory with as few copies as can be) | 12-25 16:40 | — | `claude/link-ring-lean` from `claude/app-docs-gather`, `claude/app-trial-no-socket` merged in; a CI job on the emulator, one evidence page; a draft PR into it | 12-28 12:00 |
 | LINK-RING-LEAN-REVIEW | 12-25 16:40 | LINK-RING-LEAN done | blind, §Reviews; not merged | 12-29 12:00 |
+| LINK-RING-LEAN-FIX (appended by LINK-RING-LEAN-REVIEW, 12-25: B1 the server compiled in as 10.0.2.2; B2 a replaced decoder's shared places never given back) | 12-25 20:30 | — | `claude/link-ring-lean`, commits on PR 910; a setup run on the emulator | 12-29 12:00 |
+| LINK-RING-LEAN-FIX-REVIEW | 12-25 20:30 | LINK-RING-LEAN-FIX done | blind, §Reviews; PR 910, not merged | 12-29 20:00 |
 | LINK-IPHONE-LEAN (the app-routes session, 12-25: the leanest link iOS allows) | 12-25 16:40 | — | `claude/link-iphone-lean` from `claude/app-docs-gather`, `claude/app-trial-no-socket` merged in; a CI job on the simulators, one evidence page; a draft PR into it | 12-28 12:00 |
 | LINK-IPHONE-LEAN-REVIEW | 12-25 16:40 | LINK-IPHONE-LEAN done | blind, §Reviews; not merged | 12-29 12:00 |
 | PAGE-THROUGH-OUR-PROXY (the app-routes session, 12-25: the page untouched, its bytes carried by our own connection) | 12-25 16:40 | — | `claude/page-through-our-proxy` from `claude/app-docs-gather`; the smallest trial on both systems, one evidence page; a draft PR into it | 12-28 12:00 |
@@ -9384,6 +9386,14 @@ As §Reviews; also recompute each arm's processor time from the raw rows, and ch
 *Found on a phone, 12-25 (sitting A, A3):* `lab/viewer-shell/android` `Carrier.kt` line 131 compiles in `ws://10.0.2.2:47100/`, the emulator's name for its host, so the app reaches no relay on a phone. Check that what this row builds takes its address at launch.
 
 As §Reviews; also count the copies in the code line by line, and look for a race between the writer and the reader of a slot.
+
+### LINK-RING-LEAN-FIX (appended by LINK-RING-LEAN-REVIEW, 2026-12-25)
+
+*Found:* `docs/queue/LINK-RING-LEAN-REVIEW/findings.md` B1, B2, M1, m1, m2. *Decides:* only that the shell reaches a server off the emulator and the shared memory survives a decoder's replacement; the page's verdict does not move. *Plan,* on `claude/link-ring-lean`, commits on PR 910, simplest first: (B1) the Rust client dials the transport file's `wt_url` as written (or an address from the launch intent), `Carrier.SERVER_HOST` removed, the workflow writing 10.0.2.2 into the file for the emulator; no `10.0.2.2` left in `app/src`. (B2) the shared view kept on the record at dispatch, given back in `replace` for each record of that decoder, cleared on `done`/`failed`; a test in the dispatch rig (a decoder that crashes or misses its deadline holding a shared frame, then the ring lapped) that fails on `4accf0e18`. (M1) `onDestroy` closes the current session; the ring freed, or tied to the process and its SAFETY line saying so. (m1, m2) a Rust test pinning `told_whole` after the last send, a contract clause for a whole frame told after the session's end given back; each mutant of the findings caught. Keep `docs/lines/native.md` within 12 288 bytes (m3). One `[setup]` emulator run shows every pass still holds; no counted run, no time quoted.
+
+### LINK-RING-LEAN-FIX-REVIEW
+
+Blind, §Reviews: B1, B2, M1, m1, m2 closed at their source lines, each new test failing on `4accf0e18` and on its mutant, nothing else changed; ends "ready to merge: branch, commit" or fix rows; not merged.
 
 ### LINK-IPHONE-LEAN (the app-routes session, 2026-12-25)
 
