@@ -48,7 +48,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   ([`../native/evidence/app-shell-options.md`](../native/evidence/app-shell-options.md), PRs 575 and 581, the last review
   owed). Tauri 2 built (2026-12-24, `claude/app-shell-tauri-arm`, `lab/viewer-tauri/`): the viewer as the plain
   shells on iOS and, with the localhost plugin, on Android ([`viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md));
-  an Android rerun with a request trace owed for one visit that never loaded; its blind review next. The local link's cost, theory only ([`local-link-cost.md`](../native/evidence/local-link-cost.md), #597); the page
+  draft PR 847; the plugin stalled 2 of 18 visits on WebView 133 (APP-SHELL-TAURI-LOCALHOST-STALL owed); its blind review next. The local link's cost, theory only ([`local-link-cost.md`](../native/evidence/local-link-cost.md), #597); the page
   over `lab/loopback-relay` against its own session, timed in headless Chromium
   ([`relayed-page-cost.md`](../native/evidence/relayed-page-cost.md), #611; owed: its line in the native design's §Open 4).
 * **The app shell probe** (`lab/devices/app-shell-probe/`, #584 in #601): isolation, a streamed app response and every
