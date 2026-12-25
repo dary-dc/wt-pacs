@@ -1,7 +1,7 @@
 # What the page shows when something fails
 
 **Question (the coordinating session, 2026-12-25).** Sixteen functions a reader meets when something fails were run
-by no test and no visit (`docs/what-the-tests-reach.md` §Results, *Page*, on `claude/code-not-run-is-tested`, PR 876).
+by no test and no visit (`docs/what-the-tests-reach.md` §Results, *Page*, on `claude/code-not-run-is-tested` at `b32070028`, PR 876).
 Does a test now reach each, and does what the page then shows read right to a reader? No new test lever in the product.
 
 ## Method (2026-12-25, measured)
@@ -14,7 +14,7 @@ Does a test now reach each, and does what the page then shows read right to a re
   whose exact series `cut` the host does not serve, a dialling link to a series the host does not serve, and
   `WEBGL_lose_context` called from the check's own module in the view worker (`lab/viewer/check-view.js`
   `loseContext`, `?check=lost`), which takes the context from the painter's next draw.
-* **Reached**: PR 858's V8 tool (`lab/coverage/browser-coverage.cjs` on `claude/code-the-product-runs`) over the check;
+* **Reached**: PR 858's V8 tool (`lab/coverage/browser-coverage.cjs` on `claude/code-the-product-runs` at `d6a5fda56`) over the check;
   a statement's offset counts as run when a take ran it. The node tests by a mutant and by a line printed in the
   function, since node's coverage loses a module collected before the process ends (PR 876 §Method says so).
 * **Mutants**: each new test against the block it claims, by hand, every one failing its test.
