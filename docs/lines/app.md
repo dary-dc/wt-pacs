@@ -42,7 +42,7 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   `claude/app-features-by-route`, PR 838: passes for I-app and I-net on the iOS 26.5 simulator, no 15 s hold, the
   simulator's Safari the same. Reviewed blind 2026-12-25: pre-registered, every round recomputes, the pass stands; one
   blocker, a key not taken on a picture shown from the store (the viewer's controls registered after the dial and the
-  pairing, `client/viewer/viewer.js`); its correction here and the viewer's fix on its own branch next. The device check stays the owner's.
+  pairing, `client/viewer/viewer.js`); its correction here (`f28624dd2`) and the viewer's fix, `claude/viewer-controls-early`, draft PR 862, reviewed blind 2026-12-25: the move holds (its test 5/5, the mutant fails 5/5), but in the on-demand preset an early step is undone when the dial settles (`showFrame(0)` after the awaits); its fix next. The device check stays the owner's.
 * **WKWebView by `serverCertificateHashes` with no CA trusted** (2026-12-25): yes on the iOS 26.5 simulator, I-app and
   Safari, 32 frames exact, a wrong hash refused (`probe.md` §Verdict 5, run 51720677422, workflow `wkwebview-hashes`);
   I-net not run (its https page does not load untrusted in the shell); its blind review next.
