@@ -149,4 +149,12 @@ for (const step of ["first", "rotate"].filter((s) => fs.existsSync(path.join(out
   const shown = screen(path.join(out, "fit", step), p);
   console.log(JSON.stringify({ system, visit: "fit", step, ...short(p), bound: fitBound, within: !p.error && p.worst <= fitBound, screen: shown }));
 }
+// The drag's arms (android/run.sh drags) start and end on the slider of the upright layout the drags leave.
+for (const visit of fs.readdirSync(out).filter((d) => fs.existsSync(path.join(out, d, "drags", "arms.jsonl"))).sort()) {
+  const { x0, x1 } = JSON.parse(fs.readFileSync(path.join(out, visit, "drags", "rows.json"))).layout.slider;
+  const arms = fs.readFileSync(path.join(out, visit, "drags", "arms.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  const off = arms.filter((a) => a.x.some((x) => x < x0 || x > x1)).map((a) => a.x);
+  failed += off.length ? 1 : 0;
+  console.log(JSON.stringify({ system, visit, step: "arms", slider: [x0, x1], arms: arms.length, onSlider: !off.length, off }));
+}
 process.exit(failed ? 1 : 0);

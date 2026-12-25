@@ -52,8 +52,10 @@ navigation() { adb shell cmd overlay enable-exclusive --category "com.android.in
 drags() {
   local dir=$1/drags seed=$2
   mkdir -p "$dir"
-  until_rows "layout['width'] < layout['height']" 30 || echo "not upright within 30 s" >>"$dir/timeout.txt"
-  read -r x0 x1 y < <(slider)
+  local upright=
+  for _ in $(seq 30); do upright=$(upright_slider) && break; sleep 1; done
+  [[ -n $upright ]] || { echo "not upright within 30 s" >>"$dir/timeout.txt"; upright=$(slider); }
+  read -r x0 x1 y <<<"$upright"
   local -A at=([edge]=$((x0 + 8)) [thumb]=$((x0 + $(python3 -c "print(round(10 * $(scale)))"))) [track]=$((x0 + (x1 - x0) / 4)))
   local end=$((x0 + (x1 - x0) * 3 / 4))
   python3 -c "
@@ -90,6 +92,12 @@ print('\\n'.join(a))" >"$dir/order.txt"
 }
 
 slider() { rows | python3 -c "import json,sys; s=json.load(sys.stdin)['layout']['slider']; print(int(s['x0']), int(s['x1']), int(s['y']))"; }
+# The slider of one layout whose window and slider are both upright: the app writes one with the window turned and
+# the slider not yet laid out again.
+upright_slider() {
+  rows | python3 -c "import json,sys; l=json.load(sys.stdin)['layout']; s=l['slider']
+sys.exit(1) if not l['width'] < l['height'] or s['x1'] > l['width'] else print(int(s['x0']), int(s['x1']), int(s['y']))" 2>/dev/null
+}
 
 # The app started afresh with visit.json and EXTRA over it.
 start() {
