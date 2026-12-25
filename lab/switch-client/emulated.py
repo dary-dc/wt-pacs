@@ -3,6 +3,7 @@
 seeded order, one directory of rows per run.
 
   emulated.py OUT --sizes sizes.tsv round --cell lost-0|lost-500|appears --loss 0|1 --ask pace|fill --rounds 20 --seed N
+              [--arms C0,C0-ka,E-err]   the arms each round shuffles (C0-ka: docs/native/evidence/client-keep-alive-netem.md)
   emulated.py OUT --sizes sizes.tsv once --cell lost-0 --arm C0 [--bind 10.9.0.1] [--zero-rtt] [--port-change]
   --no-netem   the links unshaped, for a kernel without sch_netem (a dry run: no wait from it is read)
 
@@ -26,6 +27,7 @@ PACE_MS = 937
 FRAMES = "0-55"
 ARMS = {
     "C0": ["--mode", "none", "--trigger", "os"],
+    "C0-ka": ["--mode", "none", "--trigger", "os", "--keep-alive-ms", "1500"],
     "D1": ["--mode", "reconnect", "--trigger", "os"],
     "E-os": ["--mode", "migrate", "--trigger", "os"],
     "E-err": ["--mode", "migrate", "--trigger", "stall"],
@@ -254,6 +256,13 @@ class Bench:
             log.write(f"{time.monotonic_ns()}\t{time.time_ns()}\tend\n")
 
 
+def arm_list(value):
+    arms = value.split(",")
+    if unknown := [arm for arm in arms if arm not in ARMS]:
+        raise argparse.ArgumentTypeError(f"no such arm: {', '.join(unknown)}")
+    return arms
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("out", type=Path)
@@ -267,6 +276,7 @@ def main():
     r.add_argument("--ask", default="pace", choices=["pace", "fill"])
     r.add_argument("--rounds", type=int, default=20)
     r.add_argument("--seed", type=int, required=True)
+    r.add_argument("--arms", type=arm_list, default=["C0", "D1", "E-os", "E-err"])
     o = sub.add_parser("once")
     o.add_argument("--cell", default="lost-0", choices=["lost-0", "lost-500", "appears"])
     o.add_argument("--arm", required=True, choices=list(ARMS))
@@ -300,7 +310,7 @@ def main():
             with open(d / "order.tsv", "a") as order:
                 order.write(f"# seed {a.seed}\n")
                 for n in range(a.rounds):
-                    arms = list(ARMS)
+                    arms = list(a.arms)
                     rng.shuffle(arms)
                     for arm in arms:
                         settle_s = rng.uniform(0, PACE_MS / 1000) if a.ask == "pace" else 0.0

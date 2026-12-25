@@ -1,0 +1,56 @@
+# The keep-alive cell of docs/native/evidence/client-keep-alive-netem.md on a runner whose kernel has sch_netem:
+# 20 rounds of C0, C0-ka and E-err on emulated.py's Wi-Fi lost fill, one machine. Rows leave as an artifact.
+name: client-keep-alive-netem
+
+on:
+  push:
+    branches: [claude/native-keep-alive-late-route]
+    paths: [.github/workflows/client-keep-alive-netem.yml]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  CARGO_TERM_COLOR: never
+  SIZES: lab/switch-client/dbts_a1-q8-g8-cut.sizes.tsv
+
+jobs:
+  cell:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+      - run: |
+          cargo build --release -p series-server -p pack-series
+          (cd lab && cargo build --release -p switch-client)
+          mkdir bin && cp target/release/{series-server,pack-series,switch-client} bin/
+      - name: The host
+        run: |
+          sudo apt-get install -y -q iproute2 nftables tcpdump >/dev/null
+          sudo modprobe sch_netem
+          { uname -a; nproc; grep -m1 'model name' /proc/cpuinfo; git rev-parse HEAD; } | tee host.txt
+      - name: 20 rounds
+        run: |
+          mkdir -p out
+          sudo python3 lab/switch-client/emulated.py out --sizes "$SIZES" --bin bin round \
+            --cell lost-0 --loss 0 --ask fill --rounds 20 --seed 20261225 --arms C0,C0-ka,E-err || echo "exit $?" >>failed
+          sudo chown -R "$USER" out
+          cp host.txt out/
+          [[ ! -f failed ]] || cp failed out/
+          python3 lab/switch-client/keep_alive_rows.py out/lost-0-loss0-fill > out/runs.tsv
+          cat out/runs.tsv
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: client-keep-alive-netem
+          path: out/
