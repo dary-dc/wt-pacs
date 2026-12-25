@@ -4,6 +4,22 @@ heartbeat: 2026-12-25 14:15 UTC
 by: KHPpXCRq
 outputs: (none yet)
 
+## Plan
+
+Decides nothing; makes decision.md §4's iPhone refutations one sitting. The service survey (iphone-by-the-minute) found none
+that reads the web process's memory, so the kit is for a borrowed iPhone and a Mac (Personal Team), and says so.
+1. Protocol first, `docs/native/evidence/iphone-cell.md` on `claude/iphone-cell-kit`: §4's refutations (kill, freeze/stall,
+   one-thread decode against a reading pace, memory ratio) as a table of outcomes, a bound each, what each leads to for
+   the three routes; pushed before any run.
+2. Kit, smallest: the existing `lab/viewer-shell/ios/` shell (not a new app): a phone mode (devicectl, the owner's team
+   at run time) beside the simulator's; the page in the fallback form (the product's ts client to the server on the
+   Mac's address) in both arms, so Safari on the same phone is the control through the same client; a lab module the
+   kit adds to a scratch tree's page posting rows to the Mac; memory by Instruments (xctrace Activity Monitor) on the
+   phone, host ps in the dry run; kills by the shell's termination note, a page loaded twice, or a visit without its row.
+3. Reader `cell.py`: rows -> the table's verdict; tests: an altered frame, a stall, a killed web process each reach it.
+4. CI dry run on macos-26: iOS 26 and the newest runtime; the three made faults on the simulator; behaviour only.
+5. Page's §By hand: every command for the owner. Line doc, draft PR into claude/app-shell-phone-cell.
+
 ## Resume
 
 2026-12-25 14:15 UTC: claimed. Next: the brief.
