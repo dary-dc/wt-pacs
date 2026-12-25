@@ -330,6 +330,87 @@ drawing each new image on the same thread that listens to the finger, and the to
 was lifted. That is a fix of our own, the next task. Nothing here was measured on a real phone, and no time from the
 emulator is a phone's.
 
+## The flick on Android (protocol pushed 2026-12-25, before the counted run)
+
+**Decides** whether the all-Rust slider follows a flick. Outcomes, simplest first: (a) the release's position is enough:
+the simplest fix stands and the paint stays on the window's thread; (b) the moves must reach the slider: the paint goes
+off the window's thread; (c) neither: the backend's line that drops the moves is named, with its version, and what a
+Slint app must do.
+
+**The cause, read (S5; theory).** Slint's slider returns on the release without a value ("if (event.kind ==
+PointerEventKind.up) { ... return; }"), though the core gives every item under the grab the release's position before
+it (`handle_mouse_grab` runs `input_event_filter_before_children`, which sets `mouse-x`, for each item in the stack).
+So a drag whose moves are not delivered ends where its last delivered move was.
+
+**Fix (a), in `ui/app.slint`:** a `TouchArea` over Slint's slider takes the press, each move and the release, and puts
+the thumb's centre under the finger (fluent's thumb is 20 px); Slint's slider only draws. It removes the slider's own
+relative arithmetic (`pressed-value` plus the move since the press) from the path a touch takes, and the dependence on
+the moves arriving at all. **Arm (b), in `src/lib.rs`:** the painter on a thread of its own, one job at a time, the
+image handed back to the window at its next tick (`Paint::Aside`); the visit's `aside`. It removes the paint's 109–292 ms
+from the window's thread.
+
+**Desk check (2026-12-25, theory checked, not the product's run):** the `.slint` file compiled for Slint's test
+platform, and events sent to it: a press at 2 % of the track, one move to 10 %, the release at 75 % (55 frames) ends at
+42 with the fix and at 4.6 with Slint's slider alone.
+
+**Visits** (`android/run.sh`): the drag's four (`open`, `plain-three`, `plain`, `open-three`, seeds 1225–1228), each
+with the fix, and two more under gesture navigation with the slider kept: `undone` (`{"slintSlider": true}`, the fix
+undone, seed 1229) and `aside` (the fix undone and the paint off the thread, seed 1230). In each, the drag's 15 arms as
+written. **Predictions.** With the fix, every arm within 42 ± 3 where the slider is kept (`plain`, `plain-three`) and
+under three-button navigation with it open (`open-three`); in `open`, the edge and thumb arms still lost to the back
+gesture. `undone` fails some 200 and 800 ms swipes, as the drag's runs did; refuted if it passes all 15 (then the
+runs' failures were not this cause). `aside` passes all 15 if the paint alone holds the moves back (outcome (b) would
+also fix it); fails the fast swipes if the moves are dropped elsewhere. The trial's checks, the drag within 3 of 28
+included, hold in `plain`. **Pass:** `lab/rust-app/arms.py` (the last `moved` index of each arm, 42 ± 3), and
+`verdict.mjs` for the trial's checks. **Fixtures:** the drag's (`dbts_a1`, 56 frames; one API 36 x86_64 emulator,
+SwiftShader, on a GitHub Linux runner; injected input). Behaviour only; no time here is a phone's.
+
+### The flick's results (run 51860913110 at `e31e61d31`, 2026-12-25, measured, behaviour only)
+
+Protocol pushed first at `9d22b372b`. Raw rows, each arm's order and the exclusion region per visit in
+[`rust-app/flick-run-51860913110/`](rust-app/flick-run-51860913110/android/) (`arms.txt` is `arms.py`'s table by arm).
+Fixtures: `dbts_a1`, 56 frames; one API 36 x86_64 emulator (Android 16, SwiftShader) on a GitHub Linux runner; injected
+input, not a finger. Pass: the arm's last `moved` index within 42 ± 3.
+
+| visit (navigation, slider, touch, paint) | arms within 42 ± 3 | the arms that miss |
+|---|---|---|
+| `plain` (gesture, kept, the fix) | **15 of 15** | none |
+| `plain-three` (three-button, kept, the fix) | **15 of 15** | none |
+| `open-three` (three-button, left open, the fix) | **15 of 15** | none |
+| `undone` (gesture, kept, Slint's slider alone) | 12 of 15 | swipes of 200 ms from the edge (8) and the track (15); from the thumb over 800 ms (38) |
+| `aside` (as `undone`, the paint off the window's thread) | 14 of 15 | the 200 ms swipe from the edge (38) |
+| `open` (gesture, left open, the fix) | not read | the first arm's edge swipe went back: the app left the screen and the other 14 ran on the home screen (`open-drags-screen.png`) |
+
+**1. The release's position is enough (outcome a).** With the fix, every arm passes where the slider is kept, and with
+three-button navigation where it is not. Undone, the same app on the same emulator misses three fast swipes, as the drag's
+runs did, so the arms catch the fix taken out. The trial's checks hold in `plain`, the drag included (28, within 3 of 28);
+`alter` and `deaf` are caught; iOS's `plain` passes (its own events land at 0.6, within 3). Each paint still holds the
+window's thread 108–362 ms in `plain` (153 paints); the slider no longer needs the moves that this holds back.
+
+**2. The paint off the thread alone mostly works, but not entirely.** In `aside` the window's thread is free and the moves
+reach Slint's slider: 14 of 15, and the one miss is a 200 ms swipe that ends 4 short. The prediction was all 15, so it is
+refuted as stated: removing the paint from the thread is not enough for a 200 ms flick on this emulator (whether Android
+merges the moves or the 30 ms tick lets them through late is not shown). That arm's code (`Paint::Aside`) stays in
+`lab/rust-app/` as a visit's lever only; the app's default paints on the window's thread.
+
+**3. `open` under gesture navigation:** the back gesture sent the app away in this run. In the drag's runs, the same first
+arm only ended the touch. This visit is about the slider left open, the trial's mistake, and nothing is claimed from it.
+
+**Verdict, with its scope.** On one emulator, behaviour only: the all-Rust slider follows a flick once the app takes the
+release's position: a `TouchArea` over Slint's slider, 25 lines of `ui/app.slint`, the paint left where it is. It removes the slider's
+relative arithmetic and its need for every move from the path a touch takes. Slint's own slider loses a fast flick to
+any thread that is busy (S5: no value on the release). **No fix row follows:** the defect is closed by this change.
+How long a phone's paint takes is not measured.
+
+### The flick, for the owner in plain words
+
+A quick flick of the slider used to stop short. While the app drew each new image, it could not listen to the finger,
+and the toolkit's slider ignores the point where the finger is lifted. Our app now handles the touch on the slider
+itself, and it puts the slider where the finger was let go. On the emulator every flick, fast or slow, now lands where
+it should (45 of 45 tries across three setups), and putting the old slider back makes some flicks miss again. Moving the
+drawing to a separate thread helped too, but less: one fast flick still missed, so we keep the simpler fix. This was a
+phone emulator with simulated touches, not a real phone or a real finger.
+
 ## Sources (fetched 2026-12-25 UTC)
 
 * S1: Slint, iOS platform guide, at tag `v1.19.1`:

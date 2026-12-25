@@ -1,0 +1,15 @@
+track swipe 3000
+thumb swipe 3000
+edge swipe 800
+track swipe 800
+edge motion 0.3
+track swipe 200
+thumb swipe 800
+track motion 0.3
+thumb motion 0
+thumb swipe 200
+edge swipe 3000
+edge motion 0
+edge swipe 200
+track motion 0
+thumb motion 0.3

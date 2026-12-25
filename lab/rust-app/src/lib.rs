@@ -14,7 +14,7 @@ use slint::{ComponentHandle, Image, Rgba8Pixel, SharedPixelBuffer, Timer, TimerM
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
-use std::sync::Mutex;
+use std::sync::{mpsc as std_mpsc, Mutex};
 use std::time::{Duration, Instant};
 
 slint::include_modules!();
@@ -41,6 +41,10 @@ struct Visit {
     open: bool,
     /// The frame fitted to the square rather than 1:1 and centred.
     fit: bool,
+    /// Slint's slider alone, taking the touch itself (the release's position not taken): the fix undone.
+    slint_slider: bool,
+    /// The paint on a thread of its own rather than the window's.
+    aside: bool,
     /// Seconds after the first paint before the app moves its own slider, when no touch came; absent, never.
     own_drag_after: Option<f64>,
 }
@@ -55,6 +59,8 @@ fn visit(files: &Path) -> Result<Visit> {
         deaf: v["deaf"].as_bool() == Some(true),
         open: v["open"].as_bool() == Some(true),
         fit: v["fit"].as_bool() == Some(true),
+        slint_slider: v["slintSlider"].as_bool() == Some(true),
+        aside: v["aside"].as_bool() == Some(true),
         own_drag_after: v["ownDragAfter"].as_f64(),
     })
 }
@@ -94,11 +100,15 @@ pub fn run(files: PathBuf) -> Result<()> {
     let visit = visit(&files)?;
     let core = Rc::new(viewer::Viewer::open(&visit.url, &visit.cert, &visit.metadata)?);
     let painter = Painter::new()?;
+    let renderer = painter.renderer.clone();
     let ui = Viewer::new()?;
     ui.set_last(core.shape.count.saturating_sub(1) as f32);
     ui.set_label("Waiting for the first frame".into());
     let state = Rc::new(RefCell::new(State { files, visit, rows: vec![], painted: None, first_paint: None, touched: false, dirty: true, kept: None }));
-    state.borrow_mut().row(json!({ "renderer": painter.renderer }), core.ms());
+    let (slint_slider, aside) = (state.borrow().visit.slint_slider, state.borrow().visit.aside);
+    ui.set_own_touch(!slint_slider);
+    let mut paint = Paint::new(painter, aside, core.shape.clone());
+    state.borrow_mut().row(json!({ "renderer": renderer }), core.ms());
 
     let (c, s) = (core.clone(), state.clone());
     ui.on_moved(move |v| {
@@ -130,7 +140,7 @@ pub fn run(files: PathBuf) -> Result<()> {
         }
         let layout = place(&ui);
         keep_from_edges(&mut s, &layout, core.ms());
-        if let Err(e) = repaint(&ui, &core, &painter, &mut s, &layout) {
+        if let Err(e) = repaint(&ui, &core, &mut paint, &mut s, &layout) {
             s.row(json!({ "error": format!("{e:#}") }), core.ms());
         }
         let press = own_drag(&mut s, &layout, core.ms());
@@ -162,37 +172,105 @@ fn place(ui: &Viewer) -> Value {
     })
 }
 
+/// A frame to paint: what the window shows once the painter gives its image back.
+struct Job {
+    index: u32,
+    side: u32,
+    pixels: Vec<u8>,
+    display: Display,
+    display_json: Value,
+    exact: u32,
+    layout: Value,
+}
+
+impl Job {
+    /// The image and its milliseconds.
+    fn paint(&self, painter: &Painter, sh: &viewer::Shape) -> (Result<Vec<u8>>, f64) {
+        let frame = Frame { pixels: &self.pixels, width: sh.width, height: sh.height, bits: sh.bits, components: sh.components, signed: sh.signed };
+        let at = Instant::now();
+        let rgba = painter.paint(&frame, &self.display, self.side, self.side, 1.0);
+        (rgba, at.elapsed().as_secs_f64() * 1e3)
+    }
+}
+
+enum Paint {
+    Here(Painter),
+    /// The painter on a thread of its own, one job at a time, so a paint does not hold the window's thread.
+    Aside { ask: std_mpsc::Sender<Job>, done: std_mpsc::Receiver<(Job, Result<Vec<u8>>, f64)>, busy: bool },
+}
+
+impl Paint {
+    fn new(painter: Painter, aside: bool, shape: viewer::Shape) -> Self {
+        if !aside {
+            return Paint::Here(painter);
+        }
+        let (ask, jobs) = std_mpsc::channel::<Job>();
+        let (tell, done) = std_mpsc::channel();
+        std::thread::spawn(move || {
+            for job in jobs {
+                let (rgba, ms) = job.paint(&painter, &shape);
+                if tell.send((job, rgba, ms)).is_err() {
+                    break;
+                }
+            }
+        });
+        Paint::Aside { ask, done, busy: false }
+    }
+}
+
 /// The shown frame painted again when it, or the frame's side, changed and the store holds it.
-fn repaint(ui: &Viewer, core: &viewer::Viewer, painter: &Painter, s: &mut State, layout: &Value) -> Result<()> {
+fn repaint(ui: &Viewer, core: &viewer::Viewer, paint: &mut Paint, s: &mut State, layout: &Value) -> Result<()> {
+    match paint {
+        Paint::Here(painter) => {
+            if let Some(job) = job(core, s, layout)? {
+                let (rgba, ms) = job.paint(painter, &core.shape);
+                show(ui, core, s, job, rgba?, ms)?;
+            }
+        }
+        Paint::Aside { ask, done, busy } => {
+            if let Ok((job, rgba, ms)) = done.try_recv() {
+                *busy = false;
+                show(ui, core, s, job, rgba?, ms)?;
+            }
+            if !*busy {
+                if let Some(job) = job(core, s, layout)? {
+                    ask.send(job).context("the painter's thread ended")?;
+                    *busy = true;
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+fn job(core: &viewer::Viewer, s: &State, layout: &Value) -> Result<Option<Job>> {
     let side = layout["side"].as_u64().unwrap_or(1) as u32;
     if side < 2 {
-        return Ok(());
+        return Ok(None);
     }
     let plan = core.plan.lock().unwrap();
     let index = plan.current;
     if s.painted == Some((index, side)) {
-        return Ok(());
+        return Ok(None);
     }
-    let Some(held) = plan.store.get(index) else { return Ok(()) };
+    let Some(held) = plan.store.get(index) else { return Ok(None) };
     let mut pixels = held.to_vec();
     if s.visit.alter {
         pixels[0] ^= 1;
     }
     let (display_json, display) = display_of(&core.meta, &core.shape, plan.ranges.get(&index).copied(), s.visit.fit)?;
-    let (exact, count) = (plan.exact, core.shape.count);
-    drop(plan);
-    let sh = &core.shape;
-    let frame = Frame { pixels: &pixels, width: sh.width, height: sh.height, bits: sh.bits, components: sh.components, signed: sh.signed };
-    let at = Instant::now();
-    let rgba = painter.paint(&frame, &display, side, side, 1.0)?;
-    let ms = at.elapsed().as_secs_f64() * 1e3;
+    Ok(Some(Job { index, side, pixels, display, display_json, exact: plan.exact, layout: layout.clone() }))
+}
+
+fn show(ui: &Viewer, core: &viewer::Viewer, s: &mut State, job: Job, rgba: Vec<u8>, ms: f64) -> Result<()> {
+    let (index, side) = (job.index, job.side);
     ui.set_frame(Image::from_rgba8(SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(&rgba, side, side)));
-    ui.set_label(format!("Frame {} of {count} · {exact} checked exact", index + 1).into());
+    ui.set_label(format!("Frame {} of {} · {} checked exact", index + 1, core.shape.count, job.exact).into());
     std::fs::write(s.files.join("last.rgba"), &rgba)?;
-    std::fs::write(s.files.join("last.samples"), &pixels)?;
+    std::fs::write(s.files.join("last.samples"), &job.pixels)?;
     s.painted = Some((index, side));
     s.first_paint.get_or_insert_with(Instant::now);
-    s.row(json!({ "paint": index, "side": side, "ms": ms, "display": display_json, "layout": layout }), core.ms());
+    s.row(json!({ "paint": index, "side": side, "ms": ms, "display": job.display_json, "layout": job.layout }), core.ms());
     Ok(())
 }
 
