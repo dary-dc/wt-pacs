@@ -31,7 +31,7 @@ type Sink = {
 };
 
 export class TransportSession extends FrameSession {
-  private link!: Link;
+  private carrier!: Link;
 
   private constructor(options: ConnectOptions) {
     super({ ...options, readMin: undefined });
@@ -64,9 +64,9 @@ export class TransportSession extends FrameSession {
     const stream = new ReadableStream<Uint8Array>({ start: (c) => void (media = c) });
     if (at.startsWith("port:")) {
       if (!options.app) throw new Error("the app gave the page no port");
-      session.link = portLink(options.app, target, sink);
-    } else session.link = schemeLink(target, sink);
-    await settleWithin(session.link.opened, () => session.link.close(), options.dialMs);
+      session.carrier = portLink(options.app, target, sink);
+    } else session.carrier = schemeLink(target, sink);
+    await settleWithin(session.carrier.opened, () => session.carrier.close(), options.dialMs);
     void session.pumpFramedStream(stream).then(() => {
       session.failAll(closed);
       session.close();
@@ -77,15 +77,15 @@ export class TransportSession extends FrameSession {
   }
 
   protected async sendFod(msg: FodMsg) {
-    this.link.send(JSON.stringify(msg));
+    this.carrier.send(JSON.stringify(msg));
   }
 
   close() {
-    this.link.close();
+    this.carrier.close();
   }
 
   releaseWireBuffer(buffer: ArrayBufferLike, at?: number) {
-    if (!(at !== undefined && this.link.release?.(buffer, at))) super.releaseWireBuffer(buffer);
+    if (!(at !== undefined && this.carrier.release?.(buffer, at))) super.releaseWireBuffer(buffer);
   }
 }
 

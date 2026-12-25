@@ -1,0 +1,99 @@
+{
+ "base": "ws",
+ "scheme decode off": {
+  "visits": 5,
+  "misses": 0,
+  "fills_window": {
+   "cpu_s_per_gib": 14.577,
+   "ratio": 1.071,
+   "ratio_range": [
+    0.93,
+    1.151
+   ],
+   "main_s_per_gib": 0.0
+  },
+  "visit": {
+   "cpu_s_per_gib": 17.378,
+   "ratio": 1.049,
+   "ratio_range": [
+    0.938,
+    1.12
+   ],
+   "main_s_per_gib": 0.0
+  },
+  "within": true,
+  "peak_pss_mib": 700.8
+ },
+ "ws decode off": {
+  "visits": 5,
+  "misses": 0,
+  "fills_window": {
+   "cpu_s_per_gib": 13.34,
+   "ratio": 1.0,
+   "ratio_range": [
+    1.0,
+    1.0
+   ],
+   "main_s_per_gib": 0.0
+  },
+  "visit": {
+   "cpu_s_per_gib": 16.339,
+   "ratio": 1.0,
+   "ratio_range": [
+    1.0,
+    1.0
+   ],
+   "main_s_per_gib": 0.0
+  },
+  "within": true,
+  "peak_pss_mib": 781.4
+ },
+ "scheme decode on": {
+  "visits": 5,
+  "misses": 0,
+  "fills_window": {
+   "cpu_s_per_gib": 28.531,
+   "ratio": 1.033,
+   "ratio_range": [
+    0.934,
+    1.109
+   ],
+   "main_s_per_gib": 0.0
+  },
+  "visit": {
+   "cpu_s_per_gib": 31.856,
+   "ratio": 1.035,
+   "ratio_range": [
+    0.944,
+    1.111
+   ],
+   "main_s_per_gib": 0.0
+  },
+  "within": true,
+  "peak_pss_mib": 768.7
+ },
+ "ws decode on": {
+  "visits": 5,
+  "misses": 0,
+  "fills_window": {
+   "cpu_s_per_gib": 28.472,
+   "ratio": 1.0,
+   "ratio_range": [
+    1.0,
+    1.0
+   ],
+   "main_s_per_gib": 0.0
+  },
+  "visit": {
+   "cpu_s_per_gib": 31.569,
+   "ratio": 1.0,
+   "ratio_range": [
+    1.0,
+    1.0
+   ],
+   "main_s_per_gib": 0.0
+  },
+  "within": true,
+  "peak_pss_mib": 754.3
+ }
+}

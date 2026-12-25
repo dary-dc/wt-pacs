@@ -1,7 +1,5 @@
 package net.wtpacs.viewershell
 
-import android.os.Handler
-import android.os.Looper
 import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebMessagePortCompat
 import kotlin.concurrent.thread
@@ -11,7 +9,6 @@ import kotlin.concurrent.thread
  * reads it: docs/native/evidence/shared-memory-one-copy.md §The link. `ring` 0 is the messages link.
  */
 class Carrier(private val port: WebMessagePortCompat, url: String, server: String, cert: String, ring: Long, private val note: (String) -> Unit) {
-    private val ui = Handler(Looper.getMainLooper())
     private val query = url.substringAfter('?', "").let { if (it.isEmpty()) "" else "?$it" }
     private val session = Native.dial(ring, server, cert, query)
     /** Guards `session` from use after `free`. */
@@ -30,7 +27,8 @@ class Carrier(private val port: WebMessagePortCompat, url: String, server: Strin
             while (true) {
                 val next = Native.next(session, 1000) ?: continue
                 val message = if (next is ByteArray) WebMessageCompat(next) else WebMessageCompat(next as String)
-                ui.post { port.postMessage(message) }
+                // From this thread: the port takes any thread, docs/app/evidence/link-total-cost.md §Posting from the relay's thread.
+                port.postMessage(message)
                 if (next is String && next.startsWith("{\"link\":\"close\"")) {
                     note("carrier $next")
                     break
