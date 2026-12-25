@@ -1,0 +1,3 @@
+before status: 5
+before level: 100
+before temperature: 383

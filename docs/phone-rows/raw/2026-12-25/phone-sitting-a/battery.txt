@@ -7,3 +7,6 @@
 2026-12-25T17:27:48Z a3-dbts_a1-start  level: 100 temperature: 360 
 2026-12-25T17:30:00Z a3-stopped  level: 100 temperature: 380 
 2026-12-25T17:30:31Z check  level: 100 temperature: 383 
+2026-12-25T17:32:13Z cooling  level: 100 temperature: 367 
+2026-12-25T17:36:05Z a4-start  level: 100 temperature: 349 
+2026-12-25T18:19:22Z a4-read  level: 97 temperature: 335 

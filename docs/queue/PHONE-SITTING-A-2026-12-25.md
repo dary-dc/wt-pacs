@@ -1,6 +1,6 @@
 state: running
 started: 2026-12-25 16:37 UTC
-heartbeat: 2026-12-25 17:31 UTC
+heartbeat: 2026-12-25 18:19 UTC
 by: a local run session (the owner's phone)
 outputs: this file; docs/phone-rows/raw/2026-12-25/phone-sitting-a/
 
@@ -9,6 +9,8 @@ kit. Data only: nothing decided here, no other row's state changed. No host name
 
 ## Resume
 
+2026-12-25 18:19 UTC: A4's three loads done (§A4). Next: A5 with run 51802860263's kit (`4eab079c3`, `DROP=0` then `DROP=port`, no sudo), once
+the owner has downloaded it. A3 waits for KEPT-RELAY-AT-LAUNCH and its review.
 2026-12-25 17:31 UTC: A3 stopped with no result (§A3): it waits for a rebuilt kit and then starts again from round 1. A4's Chrome and web view
 loads next, once the phone is at 35.0 °C or below. The adb wrapper (§A3) stays on for every load.
 2026-12-25 17:06 UTC: A1 and A2 done, both probe apps uninstalled. A3's two UDP ports reach the laptop from the phone over Wi-Fi (3 of 3
@@ -98,3 +100,33 @@ which was the owner's. This sitting puts a wrapper in front of `adb` (`tools/adb
 view, Chrome, `REPS=3`, the bench tree made at `c73669770` from the kit's `dbts_b1` and `dbts_b1-q8-g8`. **The Chrome loads are Chrome
 Beta 161.0.8219.7; the web view is 159.0.8154.107.** So a tie answers the cell; a gap is "Chrome Beta 161 against this web view 159", not
 "Chrome against the web view", and is not attributed to the shell. Chrome Beta is not cleared; it opened once before with no tab of the owner's.
+
+**Run**, 17:36 to 17:42 UTC, on the charger, all three loads valid: each page in front for its whole load (the phone's own events), isolated,
+34 rows, no failure, 1000 of 1000 HTJ2K frames exact (the view has no digest). *Measured*, effective ms a frame by decoder count:
+
+| load | codec | 1 | 2 | 3 | 4 | saturation | battery, start to end |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1, Chrome Beta | HTJ2K | 68.2 | 31.4 | 25.0 | 20.2 | none to 4 | 34.9 to 38.1 °C |
+| | view (WebCodecs) | 86.7 | 48.9 | 38.5 | 42.0 | 3 | |
+| 2, web view | HTJ2K | 59.5 | 37.2 | 28.6 | 24.9 | none to 4 | 38.1 to 38.3 °C |
+| | view | 145.8 | 62.7 | 48.1 | 56.7 | 3 | |
+| 3, Chrome Beta | HTJ2K | 96.0 | 49.5 | 33.2 | 28.9 | none to 4 | 38.3 °C at its start |
+| | view | 123.8 | 62.8 | 50.7 | 58.0 | 3 | |
+
+`bench_read.py` prints **gap** (`read.txt`): the web view over the mean of the two Chrome loads is 0.72, 0.92, 0.98, 1.01 for HTJ2K and 1.39, 1.12,
+1.08, 1.14 for the view, at 1 to 4 decoders. Three things beside it, before anyone reads that word:
+
+* **The two Chrome loads drift far beyond the 10 % band**: load 3 over load 1 is 1.33 to 1.58 for HTJ2K and 1.28 to 1.43 for the view, more than
+  any difference the web view shows but one. Load 1 started 3.2 °C cooler, and its own drift arms read thermal (1.25 to 1.55); loads 2 and 3
+  read no more than 1.13. So the mean is of two unlike loads.
+* **Reader and page differ.** The page's *gap* is "more than 10 % slower at its saturation count, or saturating at another count": the view saturates
+  at 3 in every load and is 1.08 there, and HTJ2K has no saturation count up to 4 in any. The reader calls a gap at any count, faster or slower.
+  By the page's words this is neither its tie (four of eight ratios are outside 10 %) nor its gap. Which holds is not this session's.
+* The version: whatever is read is Chrome Beta 161 against this web view 159 (above).
+
+For R135 (cell 1's reading, in Chrome): HTJ2K's effective time still falls from 3 to 4 decoders in all three loads, by 19 %, 13 % and 13 %; the bench
+tries no more than 4.
+
+**Load 3's result was read late.** The page ended at 17:42:27 UTC, but `bench.py` did not get the result over DevTools, and the phone left USB at 18:18.
+Read at 18:19 from the same tab, not reloaded (its nonce `load-3-1798220407`), so its battery at the end is missing. Cause not found; no one watched
+the 36 minutes in between.

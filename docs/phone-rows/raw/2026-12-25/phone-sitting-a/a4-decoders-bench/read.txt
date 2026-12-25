@@ -1,0 +1,1 @@
+{"load": "2-webview", "outcome": "gap", "codecs": {"htj2k": {"ratios": {"1": 0.724, "2": 0.92, "3": 0.983, "4": 1.013}, "saturation": null, "chromeSaturation": [null]}, "view": {"ratios": {"1": 1.385, "2": 1.122, "3": 1.078, "4": 1.135}, "saturation": 3, "chromeSaturation": [3]}}}
