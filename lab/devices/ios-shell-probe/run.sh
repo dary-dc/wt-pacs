@@ -48,7 +48,9 @@ path, bundle, localnet = sys.argv[1:]
 info = {"CFBundleIdentifier": bundle, "CFBundleExecutable": "Probe", "CFBundleName": "Probe",
         "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "1.0", "CFBundleVersion": "1",
         "CFBundleSupportedPlatforms": ["iPhoneSimulator"], "MinimumOSVersion": "17.0", "UIDeviceFamily": [1],
-        "LSRequiresIPhoneOS": True, "UILaunchScreen": {}}
+        "LSRequiresIPhoneOS": True, "UILaunchScreen": {},
+        "UIApplicationSceneManifest": {"UIApplicationSupportsMultipleScenes": False, "UISceneConfigurations": {
+            "UIWindowSceneSessionRoleApplication": [{"UISceneDelegateClassName": "SceneDelegate"}]}}}
 if localnet == "1":
     info["NSAppTransportSecurity"] = {"NSAllowsLocalNetworking": True}
 plistlib.dump(info, open(path, "wb"))
