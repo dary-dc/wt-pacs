@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 20:53 UTC
-heartbeat: 2026-12-25 21:12 UTC
+heartbeat: 2026-12-25 21:42 UTC
 by: axoaWNuD
 outputs: claude/native-gain-android, 433f3b12b, PR 890
 
 ## Resume
 
+2026-12-25 21:42 UTC: 433f3b12b; counted read rerun 51848643402 still running at 30 min; waiting again. Next as before.
 2026-12-25 21:12 UTC: 433f3b12b: dry run 51847198336 good (page cut at ask+900, clients +910). Counted read rerun 51848643402 running (8 rounds x 4 arms, seed 20261226). Next: when done, artifact into docs/app/evidence/native-gain-android/counted-rerun-51848643402/, read, results+verdict+plain words corrected in place, line doc, PR 890 body.
 2026-12-25 21:00 UTC: dd85ef535; dry run 51847198336 in progress. Gate here stops at the prerequisite step (client/transport/wasm/pkg missing; build.sh needs a download): not run; native_gain_test 15 OK, comment budget ok. Next: read dry run, ROUNDS 8.
 2026-12-25 20:59 UTC: dd85ef535 pushed: cutter, reading, tests (15, 9 mutants), §7 pre-registered, dry run ROUNDS 1 on push. Next: read the dry run (gh api actions/runs?branch=claude/native-gain-android), then ROUNDS 8 commit for the counted run, then results into the page.
