@@ -45,7 +45,7 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   pairing, `client/viewer/viewer.js`); its correction here (`f28624dd2`) and the viewer's fix, `claude/viewer-controls-early`, draft PR 862, reviewed blind 2026-12-25: the move holds (its test 5/5, the mutant fails 5/5), but in the on-demand preset an early step is undone when the dial settles (`showFrame(0)` after the awaits); its fix next. The device check stays the owner's.
 * **WKWebView by `serverCertificateHashes` with no CA trusted** (2026-12-25): yes on the iOS 26.5 simulator, I-app and
   Safari, 32 frames exact, a wrong hash refused (`probe.md` §Verdict 5, run 51720677422, workflow `wkwebview-hashes`);
-  I-net not run (its https page does not load untrusted in the shell); its blind review next.
+  I-net not run (its https page does not load untrusted in the shell). Reviewed blind 2026-12-25: no blocker, ready to merge at `fe9e12eaa`; four wording minors, I-net named in the n12 line among them (`docs/queue/WKWEBVIEW-HASHES-UNTRUSTED-REVIEW/findings.md` on the work ledger).
 * **An emulator with WebView 120 to 123** (2026-12-25): the released images for API 33 to 35 ship 101 to 113 or 124; the
   unlisted Android 15 previews `x86_64-VanillaIceCream_r01` to `_r03` ship 120 and 122 (found by the blind review,
   corrected in place in `probe.md` §Item 13). Run on `_r01` against API 36 (Verdict 6, 51723279595): the slider upright
