@@ -920,7 +920,7 @@ async function start(m) {
   if (cache) toConsumer({ kind: "kept", indices: cache.kept() });
   // The decoders come up without the session URL, which arrives in `dial`; `decodersUp` gates
   // dispatch alone — docs/ARCHITECTURE.md §The downloader.
-  if (cfg.want) setWant(cfg.want, cfg.decodeFirst);
+  if (cfg.want) setWant(cfg.want);
   if (cfg.decode) await Promise.all(ready);
   boot.decodersReady = now();
   decodersUp = true;

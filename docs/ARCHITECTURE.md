@@ -490,7 +490,7 @@ leaving 10 in and 11 out; the 2026-12-06 table listed 12 + 12.
 | to the downloader | fields | who sends it in the product |
 | --- | --- | --- |
 | `link` | a `MessagePort`: the consumer's messages come on it from now on, and its replies go back on it | the page (`View.dial`), port 1 to the downloader, port 2 to the view worker |
-| `start` | config, and optionally `want` and `decodeFirst`: the first want's | the page (`View.dial`, the first want riding it) |
+| `start` | config, and optionally `want`: the first want, all of it decoded (the start option `decodeFirst` removed 2026-12-25) | the page (`View.dial`, the first want riding it) |
 | `dial` | url, cert hash | the same |
 | `want` | frame indices in the order wanted, `decodeFirst`; replaces the last want | the view's store (`FrameStore.want`, `link`) |
 | `ask` | one frame index, `N + i` for slice i's exact frame | the controller (`#fetchExact`) |
