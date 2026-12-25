@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 05:13 UTC
-heartbeat: 2026-12-25 05:48 UTC
+heartbeat: 2026-12-25 06:01 UTC
 by: Q24uj363
 outputs: claude/fill-not-asked-again-flake f1c93ea4d
 
 ## Resume
 
+2026-12-25 06:01 UTC: waiting on run 51734628239 (gate order, 800 pages a leg); gate history scan: 1 red of 63 gate runs that reached the page since 12-23; next: artifacts, pauses, decide
 2026-12-25 05:48 UTC: run 1 (51732472239): 0 red of 400; pushed second protocol + gate-order loop; next: read the new ask-during-fill-loop run on this branch, then decide (pause margin)
 2026-12-25 05:43 UTC: waiting on run 51732472239 (ask-during-fill-loop idle+busy); next: download its artifacts, count reds, commit rows under docs/client/evidence/raw/
 2026-12-25 05:31 UTC: d6d0d951e: protocol docs/client/evidence/fill-stops-after-ask.md, loop lab/ask-during-fill-loop/run.sh, workflow ask-during-fill-loop.yml (idle+busy, 200 runs each); local 455 runs green (4 cores, 150 under yes-load); next: read the workflow's run, gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/fill-not-asked-again-flake
