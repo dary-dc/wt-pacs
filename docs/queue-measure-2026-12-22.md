@@ -1017,6 +1017,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | RELEASE-GATHER-7-REVIEW | 12-25 01:20 | RELEASE-GATHER-7 done | blind, §Reviews; not merged | 12-31 12:00 |
 | FILL-NOT-ASKED-AGAIN-FLAKE (appended by GATE-ON-RELEASE-PRS, 12-25: `ask-during-fill` red once on the release's code, green on its rerun) | 12-25 01:30 | — | `claude/fill-not-asked-again-flake` from `claude/release-v0`, a draft PR into it | 12-29 12:00 |
 | FILL-NOT-ASKED-AGAIN-FLAKE-REVIEW (appended by GATE-ON-RELEASE-PRS, 12-25) | 12-25 01:30 | FILL-NOT-ASKED-AGAIN-FLAKE done | blind, §Reviews; not merged | 12-31 12:00 |
+| ASK-DEPTH-BY-LINK-FIX-2 (appended by ASK-DEPTH-BY-LINK-FIX-REVIEW, 12-25: `askDepth()` is `NaN` when the trip and four gaps read 0, and a want then gets no asks, measured on a 1 ms clock) | 12-25 01:50 | ASK-DEPTH-BY-LINK-FIX-REVIEW done | `claude/ask-depth-by-link`; draft PR's branch | 12-28 20:00 |
+| ASK-DEPTH-BY-LINK-FIX-2-REVIEW (appended by ASK-DEPTH-BY-LINK-FIX-REVIEW, 12-25) | 12-25 01:50 | ASK-DEPTH-BY-LINK-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 20:00 |
 
 ## The phone: one sitting
 
@@ -7912,3 +7914,20 @@ Blind, §Reviews: each part equals its reviewed commit but for the conflicts nam
 ### FILL-NOT-ASKED-AGAIN-FLAKE-REVIEW
 
 Blind, §Reviews.
+
+### ASK-DEPTH-BY-LINK-FIX-2 (appended by ASK-DEPTH-BY-LINK-FIX-REVIEW, 2026-12-25)
+
+*Found:* `docs/queue/ASK-DEPTH-BY-LINK-FIX-REVIEW/findings.md` B1: `headMs` 0 and a mean gap of 0 give 0/0, so `askDepth()`
+is `NaN` and `serveWant` issues no ask (*measured*, the tests' served link on a clock rounded to 1 ms, 0.3 ms trip: 2 of
+4 wants stopped). *Decides:* the form that keeps the depth a whole number in [4, 16] on every input. *Plan, simplest first.*
+(1) The trip and the frame time each read as at least the clock's step (say `Math.max(1, …)` ms, both), which removes the
+0/0 and adds no flag; (2) `|| 4` after the clamp, if (1) changes a measured depth. Ruled out: any that moves rerun 2's
+depths (8 on 50 kB at r150, 4 on 2.1 MB) in the existing tests. *Checked by:* a downloader test on a 1 ms clock with a
+0.3 ms trip and 0 ms frames whose want lands whole (mutated: without the change it stops), the three depth tests still
+passing; the minors m1–m3 answered on the evidence page or left to the gathering row. Nothing on a phone or the lab host.
+Ends with the plain-prose explanation for the owner.
+
+### ASK-DEPTH-BY-LINK-FIX-2-REVIEW (appended by ASK-DEPTH-BY-LINK-FIX-REVIEW, 2026-12-25)
+
+Blind, §Reviews: attack whether any input still gives a depth outside [4, 16] or not a whole number, and whether the
+existing depth tests' readings moved.
