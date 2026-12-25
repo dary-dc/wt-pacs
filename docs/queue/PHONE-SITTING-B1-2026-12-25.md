@@ -1,12 +1,19 @@
 state: done
 started: 2026-12-25 20:35 UTC
-heartbeat: 2026-12-25 22:02 UTC
+heartbeat: 2026-12-25 23:38 UTC
 by: a local run session (the owner's phone)
 outputs: this file; docs/phone-rows/raw/2026-12-25/phone-sitting-b1/
 
 B1 with B2 beside it, and A2's W3 in the same visit (`docs/queue/PHONE-PLAN-NATIVE/page.md` §B, §A2). Data only. No host name, address or serial.
 
 ## Resume
+
+2026-12-25 23:38 UTC, what the phone waits for, as told by the two coordinating sessions (nothing tonight):
+* **B3 is held**: `D1` leaves a frame on the dead connection until its idle timeout (`native-transport-arms.md` §12.6). Not before RECONNECT-KEEPS-DEAD-WIFI and its review.
+* **LINK-TOTAL-COST**: one visit with RING-FEWER-NOTICES' arms, after CARRIER-ASK-WAIT; commit, run and command to come.
+* **Sitting C is held** until CONTROLLER-DECISION, which may change its arms: no time and no ports asked of the owner.
+* **W3**: on any visit, after HOST-SERVES-THE-PROBE-PAGE and its review.
+* B1's recovery and B2's `D_os` are not quoted before SITTING-B1-READING's review.
 
 2026-12-25 22:02 UTC: B1 and B2 done, §Result; the phone and the host given back, the lock free. Left: W3, on a later visit.
 2026-12-25 21:34 UTC: `f238db911` deployed (job `20261225-2128-phone-deploy`); the uncounted pair read GO (at least 6 frames owed at *nearby*'s loss); the counted
