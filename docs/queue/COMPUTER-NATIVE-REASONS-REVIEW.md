@@ -18,6 +18,7 @@ Checked by: each finding names file:line, the source and the recount command.
 
 ## Resume
 
+2026-12-25 21:50 UTC: Plan pushed; page read. Next: recount §1 at aa62b4f8d, open sources, findings.md
 2026-12-25 21:50 UTC: claimed. Next: the brief.
 
 ## Result
