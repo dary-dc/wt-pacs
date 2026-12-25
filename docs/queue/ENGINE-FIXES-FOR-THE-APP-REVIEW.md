@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 17:25 UTC
-heartbeat: 2026-12-25 17:25 UTC
+heartbeat: 2026-12-25 17:27 UTC
 by: YD6qesJc
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Ends "ready to merge: branch, commit" (not merged: the row says so) or fix rows 
 
 ## Resume
 
+2026-12-25 17:27 UTC: 17:40 order and rows checked: page 704f6ae56 before run 51809960758, amendment ab3bdeea4 before counted 51813380560; steps.txt reproduces from held.jsonl on both images; next: gate on scratch merge of claude/engine-fixes-for-the-app onto release-v0, then findings
 2026-12-25 17:25 UTC: claimed. Next: the brief.
 
 ## Result
