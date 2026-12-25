@@ -320,3 +320,44 @@ One arm added, the rest rerun as written (a replication): `series-server-listed`
 `--allow-origin probe://app --allow-origin https://probe-host.test:8443` (udp 4434), the operator's documented way to
 admit a page not on the host it dials. **Predicted** (*theory*): ready and 32 frames exact from I-app, I-net and
 Safari, the origin being the only cause; refuted by a refusal from I-app.
+
+## Results, the listed origin and a replication: run 51706396155 (`7c4304892`), 2026-12-25
+
+*Measured*, raw in [`probe/51706396155/`](probe/51706396155/); the fixture of run 51702958574 (the same runtime and
+framework versions, `versions.txt`). 36 of 36 and 15 of 15 loads gave their row; every cell agrees in 3 of 3 rounds.
+
+* `series-server-listed`: ready by hashes and **32 frames exact** from I-app, I-net and Safari. The prediction holds:
+  the origin was the only cause of I-app's refusal.
+* Every cell of run 51702958574 **replicated**: `aioquic` refused everywhere (TLS completed, the request cancelled),
+  `aioquic-sessions` 32 MiB exact everywhere, `series-server` without the list refusing I-app only ("origin not
+  allowed origin="probe://app"", 3 of 3) and carrying 32 frames to I-net and Safari; Lockdown's cells the same.
+
+## Verdict 2 and 3, with their scope
+
+* **n12 on iOS 26.5, answered**: WKWebView's own WebTransport carries a 32 MiB series exactly from our server, by
+  `serverCertificateHashes`, from an https page (I-net) and from the app's own scheme (I-app), as Safari does,
+  **provided the server lists the app scheme's origin** (`--allow-origin probe://app`): by default it refuses that
+  origin, and the page sees only a `WebTransportError` with an empty message. The first run's refusal was the
+  stand-in's: aioquic 1.2.0 sends no max-sessions setting, and Network.framework waits for one (it accepts -07's,
+  `0xc671706a`, which wtransport 0.7.2 sends; it sends -07's and -13's itself).
+* **Lockdown Mode (§6 item 12), answered for the web view's own setting**: no WebAssembly, WebGL2, WebTransport,
+  WebCodecs or IndexedDB in WKWebView's page, from either origin. The viewer as built cannot run for a reader in
+  Lockdown Mode on any route that keeps the page (*derived*: it needs WebGL2 to paint, n2, and WebAssembly to decode).
+  The system-wide switch is taken to act the same through the same policy (*derived* from the source above, not run:
+  a simulator has no switch).
+* **Scope**: one simulator runtime (iOS 26.5), one device type, loopback-like paths between the simulator and its Mac,
+  32 frames asked one at a time, three rounds per cell; nothing about an iPhone's network, speed or memory, nor iOS 27
+  (no runtime). The stall Safari for macOS shows after 7 or 23 frames (`safari-session.md`) did not appear within 32
+  frames here; a longer series is not run. **Not run**: §6 items 11 and 13 (§Protocol 3's last paragraph), queued.
+
+## For the owner, in plain words (2026-12-25)
+
+The question left open yesterday was whether an iPhone app's built-in browser can use our fast connection. It can.
+Our test server had been missing one small "I support this" flag that iPhones wait for, so they hung up politely;
+our real server sends that flag, and an iPhone app's page fetched a full 32-picture series from it, every byte right,
+three times out of three, both when the page comes from our website and when it is packaged inside the app. There is
+one catch, and it is a setting, not a code change: a page packaged inside an app introduces itself with the app's own
+address, which our server turns away unless we list it at start-up. We also checked Lockdown Mode, Apple's
+extra-security setting: with it on, the app's built-in browser switches off everything the viewer is built on, so the
+viewer cannot work there at all; reaching those readers would take a fully native viewer. All of this is on Apple's
+simulator, not a phone, and says nothing about speed.

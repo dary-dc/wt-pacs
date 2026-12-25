@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-25 (each way judged on cost, upkeep and exposure; the page's needs against every way, and run on emulators and simulators). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-25 (WebTransport in WKWebView and Lockdown Mode run on a simulator; each way judged on cost, upkeep and exposure; the page's needs against every way, and run on emulators and simulators). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -36,10 +36,10 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   the probe `lab/devices/features-probe/` and its workflow `app-features-probe`, on `claude/app-features-by-route`;
   pre-registered, setup runs, counted runs 51687240464 (Android) and 51690580765 (iOS, Android replicated). Reviewed
   2026-12-25: rows and verdicts recompute; one blocker, the iOS "handshake complete" not shown by the server's log
-  (`docs/queue/APP-FEATURES-PROBE-REVIEW/findings.md` on the work ledger), its fix next. Queued from it: WebTransport in WKWebView against the product's server, and §6's items 11 to 13.
+  (`docs/queue/APP-FEATURES-PROBE-REVIEW/findings.md` on the work ledger), its fix next. WebTransport in WKWebView and Lockdown Mode run 2026-12-25 (workflow `wkwebview-webtransport`, runs 51702958574 and 51706396155, `probe.md` §Results 2 and 3); §6 items 11 and 13 queued, and the app origin's line in `docs/WIRE.md`.
 
 ## Owed
 
-* The page's own WebTransport in each web view (queued); a change with a frame on the wire; any change on iOS, `.handover` on a `Network.framework` part among them; the
+* The page's own WebTransport from Android's loopback origin and on iOS 27; a change with a frame on the wire; any change on iOS, `.handover` on a `Network.framework` part among them; the
   browser's viewer with frames held ahead; .NET MAUI and full Rust named, not planned; every way on a phone, timed; §5.2's iOS copies, version and stop cells from §9.5's scheme advocate.
 * The owner's choices: [`../app/README.md`](../app/README.md) §Open.

@@ -214,7 +214,7 @@ more. A number is the first version. **M** cells name the run (*VS* `viewer-in-a
 | n9 quota, `persist`, eviction | `estimate` 61, `persist` 55 (S); eviction **not known** | as A-net | as A-net | `estimate` 17, `persist` 15.2 (S); WebKit's deletion rules (*EN* row 10, `cache-in-opfs.md`) | **not known** for an app-scheme origin | unseen eviction |
 | n10 streams | yes, 43 (S) | yes; **M** VS | yes (S) | yes, 10.3 (S); transferable streams only from 27 (S), not used | yes; **M** IS i5, VS | no transport |
 | n11 transferable buffers | yes (*theory*: in every engine since long before n1; not in the raw rows) | yes; **M** VS | yes | yes (*theory*, as A-net) | yes; **M** VS | a copy per hop |
-| n12 WebTransport | yes, 97 (S: MDN); Blink gives it to a secure context with no flag (*WA* O51); **not run** in a WebView | as A-net, from an https origin (P1); from the loopback origin **not known** | yes, 97 (S) | from 26.4 (S: MDN); 26 where Network.framework's functions load, 27 always (*EN* row 7, S); **not run** in WKWebView | as I-net, on a custom scheme **not known** | the WebSocket |
+| n12 WebTransport | yes, 97 (S: MDN); Blink gives it to a secure context with no flag (*WA* O51); **not run** in a WebView | as A-net, from an https origin (P1); from the loopback origin **not known** | yes, 97 (S) | from 26.4 (S: MDN); 26 where Network.framework's functions load, 27 always (*EN* row 7, S); **yes** on the 26.5 simulator, 32 frames exact from our server by hashes (**M** `probe.md` §Verdict 2; *corrected 2026-12-25*, it read "**not run** in WKWebView") | **yes** on 26.5 once the server lists the scheme's origin (`--allow-origin`); refused without (**M**, the same; it read "on a custom scheme **not known**") | the WebSocket |
 | n13 WebSocket in a worker | yes (S) | yes; **M** VS (loopback relay) | yes (S) | yes (S); to the loopback **no** (**M** IS i4) | yes; to the loopback yes (**M** IS i3, VS) | no fallback |
 | n14 `getStats` | 160 (S); current 159 lacks it | as A-net | as A-net | 26.4 (S) | as I-net | counters missing |
 | n15 one page's memory | the render process, which "Multiple WebView instances may be associated with"; the app must handle `onRenderProcessGone` or it "will crash … or be killed" (S, P5); the limit **not known** (a device's) | as A-net | Chrome's tab limits, **not known** | the content process: "WebKit calls this method when the process for the specified web view terminates for any reason" (S, P6); the limit **not known** | as I-net | the page lost; the app reloads it |
@@ -320,8 +320,14 @@ The page of §6 run three rounds in the two shell probes on an Android 16 emulat
 
 * n6 (item 1): A-net and A-app **exact**, both layouts, both WebViews; I-net, I-app: not supported on the runner's chip.
 * n12 (item 3): A-app from `appassets.androidplatform.net` carries 32 MiB exactly with `serverCertificateHashes`; iOS
-  26.2 has no `WebTransport`; on 26.5 the session is refused after the handshake by the stand-in server in every
-  WKWebView route and Safari: **still not known** against ours. The loopback origin not run.
+  26.2 has no `WebTransport`; on 26.5 (*corrected 2026-12-25*, it read "refused ... by the stand-in server ... **still
+  not known** against ours") WKWebView carries our server's 32 frames exactly from I-net, as Safari does, and **from
+  I-app only once the server lists the app scheme's origin** (`--allow-origin probe://app`, then 32 frames exact, 3 of 3):
+  with no list, ours refuses `probe://app` ("origin not allowed"). The stand-in was refused for want of a max-sessions setting, which ours sends. The loopback
+  origin not run.
+* Lockdown Mode (item 12, *added 2026-12-25*): set on the web view, WKWebView's page has no WebAssembly, WebGL2,
+  `WebTransport`, `VideoDecoder` or IndexedDB on the iOS 26.5 simulator, so the viewer cannot run for a reader in
+  Lockdown Mode on any route that keeps the page.
 * n9, n20, n31 (items 4, 6): an iOS app scheme has a quota and keeps `localStorage`, IndexedDB and the private file
   system across a relaunch; its cookie is never set. Android keeps all four, **once the shell enables DOM storage**
   (without it `localStorage` is `null`).
