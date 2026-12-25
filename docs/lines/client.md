@@ -30,6 +30,7 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 #828 (Apple devices counted), #798 (schema 6, [`breaks-by-cause.md`](../client/evidence/breaks-by-cause.md)).
 12-25: early controls, slice kept (#862, in #873); a test's timer leak (#893).
 12-25: page failures: 7 fixed, the CI gate fixed (#903).
+12-25: a refusal before the picture and a missing pair seen on a phone (`claude/page-refusal-seen`).
 12-25, gather 9: #872 (its red was [its wait](../client/evidence/fill-stops-after-ask.md)),
 #827 (`linkOwed`); #839 reverted, open.
 

@@ -158,6 +158,7 @@ for (const screen of SCREENS) {
     say(label, (await tab.ahead)?.status() === 404, "the transport file was not asked, or not refused");
     const status = await statusOnce(tab, /^error: refused: .*\/series\/absent\/metadata answered 404$/);
     say(label, /^error: refused: .*\/series\/absent\/metadata answered 404$/.test(status), `the status line does not name the metadata's refusal: ${status}`);
+    if (process.env.SHOTS) await tab.screenshot({ path: `${process.env.SHOTS}/${label.replace(/\W+/g, "-")}.png` });
     const mark = await seen(tab, "mark");
     say(label, mark === "NOT SHOWN — series absent is not on this server", `the refusal is not seen over the picture in a reader's words: "${mark ?? `unseen: ${await text(tab, "mark")}`}"`);
     await new Promise((r) => setTimeout(r, 1000));
@@ -174,6 +175,7 @@ for (const screen of SCREENS) {
     const status = await statusOnce(tab, /error: refused: \/series\/cut\/metadata answered 404/);
     say(label, /error: refused: \/series\/cut\/metadata answered 404/.test(status), `the status line does not name the missing pair: ${status}`);
     say(label, await tab.$eval("#lossless", (el) => el.hidden), "the lossless button shows with no pair");
+    if (process.env.SHOTS) await tab.screenshot({ path: `${process.env.SHOTS}/${label.replace(/\W+/g, "-")}.png` });
     const quality = await seen(tab, "quality");
     say(label, quality === "AV1 view · no lossless copy to come", `the label does not say no lossless copy is to come: "${quality ?? `unseen: ${await text(tab, "quality")}`}"`);
     say(label, !tab.errors.length, `page errors: ${tab.errors.join("; ")}`);

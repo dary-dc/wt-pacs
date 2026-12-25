@@ -140,8 +140,9 @@ matched the encoder's reconstruction; no such digest exists).
   follows the exact frame's paint, and only when that frame's `exact` is `true`; *Lossless check failed · AV1 view shown* in red, the
   optimal-quality frame kept and the reason on the status line, when it is `false`, `unchecked` or the ask failed; the button then asks again;
   *Not ready · lossless asked again when connected* in grey over the last picture, no button, while a slice asked exact waits
-  for its lost exact frame.
-  No button goes back to the view.
+  for its lost exact frame; *AV1 view · no lossless copy to come* in grey, no button, once the pair is refused.
+  No button goes back to the view. A page that does not open says why over the picture, `NOT SHOWN — <reason>`
+  (`screen.js` `refusalMark`), a series the host does not serve by its name; the status line keeps the URL.
 * **Routes**: WebCodecs first for a depth cut; dav1d-WASM only after WebCodecs refused the frame or its probe failed, the
   route in each frame's `info.route` and the refusal in `info.refusal` (§Which decoder, per payload). A 12-bit stored form
   is lossless AV1, refused by name before either decoder (an optimal-quality series is ≤ 10 bits by the owner's rule; the
