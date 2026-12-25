@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ios"))
-from under_verdict import keep_as_png, read_png  # noqa: E402
+from under_verdict import keep_as_png, read_png, write_png  # noqa: E402
 
 # iOS's status bar and home indicator, points; Android hides its bars.
 TOP_PT, BOTTOM_PT = 62, 40
@@ -21,13 +21,16 @@ KEPT = re.compile(r"^/client/(transport/|paint/(?!voi\.js|reference\.js)|decode/
 
 def compare(stem, mark, page, native, ios):
     """Inside the app's view, outside the controls the picture shows through; inside them it does not."""
-    shot, painted = Path(f"{stem}-{mark}.png"), Path(f"{stem}-{mark}-readback.png")
+    shot, painted, raw = Path(f"{stem}-{mark}.png"), Path(f"{stem}-{mark}-readback.png"), Path(f"{stem}-{mark}.rgba")
+    s = native["surface"]
+    if raw.exists() and raw.stat().st_size == round(s["width"]) * round(s["height"]) * 4:
+        write_png(painted, round(s["width"]), round(s["height"]), 4, raw.read_bytes())
+        raw.unlink()
     if not shot.exists() or not painted.exists():
         return {"error": "no shot" if not shot.exists() else "no read-back"}
     w, h, _, rgb = read_png(shot)
     pw, ph, _, rgba = read_png(painted)
     scale = w / page["innerWidth"]
-    s = native["surface"]
     left, top = (round(page["picture"]["left"] * scale), round(page["picture"]["top"] * scale)) if ios else (s["left"], s["top"])
     if (pw, ph) != (round(page["picture"]["width"] * scale), round(page["picture"]["height"] * scale)) and (pw, ph) != (s["width"], s["height"]):
         return {"error": f"read-back {pw}x{ph}, the view {s['width']}x{s['height']}"}

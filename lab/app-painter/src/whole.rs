@@ -36,12 +36,16 @@ struct Held {
     fill_ms: Option<f64>,
     ended: Option<String>,
     landed: Vec<(f64, u32)>,
+    /// Each session dialled or ended, ms from the connect.
+    sessions: Vec<(f64, String)>,
 }
 
 pub struct Whole {
     n: usize,
     metadata: Value,
     paired: bool,
+    /// The link's on-demand preset: each slice asked when shown, none filled.
+    on_demand: bool,
     held: Arc<Mutex<Held>>,
     asks: Option<mpsc::UnboundedSender<Ask>>,
     /// The exact series of an optimal-quality view, but its digests: `exactOnView` brings them.
@@ -63,7 +67,7 @@ pub struct Whole {
 
 impl Whole {
     pub fn new() -> Self {
-        Self { n: 0, metadata: Value::Null, paired: false, held: Default::default(), asks: None, exact_series: None, asked: HashSet::new(), exact_asked: HashSet::new(),
+        Self { n: 0, metadata: Value::Null, paired: false, on_demand: false, held: Default::default(), asks: None, exact_series: None, asked: HashSet::new(), exact_asked: HashSet::new(),
                current: 0, voi: None, invert: false, pose: fit(), progress: Value::Null, painted: None, started: Instant::now(), started_epoch_ms: 0, active: true }
     }
 }
@@ -115,6 +119,7 @@ impl App {
         w.metadata = meta.clone();
         self.metadata = meta.clone();
         let on_demand = m["decode"].as_u64() == Some(1);
+        w.on_demand = on_demand;
         let url = m["url"].as_str().context("url")?;
         // The native client's raw QUIC has one series a session: the pair's exact series is on its own server.
         let view = (url.split('?').next().unwrap_or(url).to_owned(), cert_hash(m["cert"].as_str().context("cert")?)?, meta.to_string());
@@ -195,7 +200,9 @@ impl App {
             }
         };
         if samples.is_empty() {
-            self.ask(Ask::View(i as u32), false, i);
+            if self.whole.on_demand {
+                self.ask(Ask::View(i as u32), false, i);
+            }
             return vec![];
         }
         if !self.whole.active {
@@ -272,47 +279,104 @@ impl App {
     pub fn whole_state(&self) -> Value {
         let h = self.whole.held.lock().unwrap();
         json!({ "count": self.whole.n, "held": h.view.iter().filter(|f| f.is_some()).count(), "exactHeld": h.exact.iter().filter(|f| f.is_some()).count(),
-                "seen": h.seen, "failed": h.failed, "fillMs": h.fill_ms, "ended": h.ended, "painted": self.painted, "landed": h.landed, "connectedEpochMs": self.whole.started_epoch_ms as u64,
+                "seen": h.seen, "failed": h.failed, "fillMs": h.fill_ms, "ended": h.ended, "painted": self.painted, "landed": h.landed, "sessions": h.sessions, "connectedEpochMs": self.whole.started_epoch_ms as u64,
                 "renderer": self.painter.renderer, "surface": self.surface.is_some(), "current": self.whole.current })
     }
 }
 
-/// The view's session, filled or asked frame by frame, and the exact series' once its first frame is asked.
-async fn serve(view: Spec, n: usize, on_demand: bool,
-               mut asks: mpsc::UnboundedReceiver<Ask>, held: &Mutex<Held>) -> Result<()> {
+/// The view's session, filled or asked frame by frame, and the exact series' once its first frame is asked. A session that
+/// ends is dialled again at the next ask, or at once while the fill owes frames: an idle one is closed by its timeout.
+async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedReceiver<Ask>, held: &Mutex<Held>) -> Result<()> {
     let start = Instant::now();
+    let ms = || start.elapsed().as_secs_f64() * 1000.0;
     let windows = Windows::default();
-    let mut vs = dial_bounded(&view.0, view.1, &windows, HELD_UNREAD).await.context("dial the view")?;
     let mut decoder = Decoder::new(&view.2)?;
     let meta: Value = serde_json::from_str(&view.2)?;
     let shift = meta["lossy"]["bitsStored"].as_u64().zip(meta["lossy"]["depth"].as_u64()).map_or(0, |(b, d)| b - d) as u32;
     let view_digests = digests(&view.2)?;
-    if !on_demand {
-        vs.fill(0, n as u32 - 1).await?;
-    }
+    let owed = || !on_demand && held.lock().unwrap().view.iter().any(|f| f.is_none());
+    let note = |what: String| held.lock().unwrap().sessions.push((ms(), what));
+    let mut vs: Option<Session> = None;
     let mut exact_series: Option<Spec> = None;
     let mut es: Option<(Session, Decoder, Option<Vec<u64>>)> = None;
+    let mut exact_decoder: Option<(Decoder, Option<Vec<u64>>)> = None;
+    let mut retry = false;
+    // Asked and not landed: asked again on a new session.
+    let mut pending: HashSet<u32> = HashSet::new();
+    let mut exact_pending: HashSet<u32> = HashSet::new();
     loop {
+        if vs.is_none() && (owed() || retry) {
+            match dial_bounded(&view.0, view.1, &windows, HELD_UNREAD).await {
+                Ok(mut s) => {
+                    note("view dialled".into());
+                    let missing: Vec<u32> = held.lock().unwrap().view.iter().enumerate().filter(|(_, f)| f.is_none()).map(|(i, _)| i as u32).collect();
+                    if !on_demand && missing.len() == n {
+                        s.fill(0, n as u32 - 1).await?;
+                    } else if !on_demand {
+                        for i in missing {
+                            s.ask(i).await?;
+                        }
+                    } else {
+                        for &i in &pending {
+                            s.ask(i).await?;
+                        }
+                    }
+                    vs = Some(s);
+                    retry = false;
+                }
+                Err(e) => {
+                    note(format!("view dial failed: {e:#}"));
+                    tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+                    continue;
+                }
+            }
+        }
         tokio::select! {
             ask = asks.recv() => match ask {
                 None => break,
-                Some(Ask::View(i)) => vs.ask(i).await?,
-                Some(Ask::ExactSeries(spec)) => exact_series = Some(spec),
+                Some(Ask::View(i)) => {
+                    pending.insert(i);
+                    match vs.as_mut() {
+                        Some(s) => s.ask(i).await?,
+                        None => retry = true,
+                    }
+                }
+                Some(Ask::ExactSeries(spec)) => {
+                    exact_decoder = Some((Decoder::new(&spec.2)?, digests(&spec.2)?));
+                    exact_series = Some(spec);
+                }
                 Some(Ask::Exact(i)) => {
-                    let Some((url, cert, m)) = &exact_series else { continue };
+                    exact_pending.insert(i);
+                    let Some((url, cert, _)) = &exact_series else { continue };
                     if es.is_none() {
-                        es = Some((dial_bounded(url, *cert, &windows, HELD_UNREAD).await.context("dial the exact series")?, Decoder::new(m)?, digests(m)?));
+                        match dial_bounded(url, *cert, &windows, HELD_UNREAD).await {
+                            Ok(s) => {
+                                note("exact dialled".into());
+                                let (d, dig) = exact_decoder.take().unwrap_or((Decoder::new(&exact_series.as_ref().unwrap().2)?, None));
+                                es = Some((s, d, dig));
+                                for &k in exact_pending.iter().filter(|&&k| k != i) {
+                                    es.as_mut().unwrap().0.ask(k).await?;
+                                }
+                            }
+                            Err(e) => {
+                                note(format!("exact dial failed: {e:#}"));
+                                held.lock().unwrap().failed.push(format!("frame {i}: lossless: {e:#}"));
+                                continue;
+                            }
+                        }
                     }
                     es.as_mut().unwrap().0.ask(i).await?;
                 }
             },
-            ev = vs.next() => match ev.context("the view's session ended")?? {
-                Event::Frame { index, body, .. } => {
+            ev = async { vs.as_mut().unwrap().next().await }, if vs.is_some() => match ev {
+                Some(Ok(Event::Frame { index, body, .. })) => {
                     let decoded = decoder.decode(&body).map(|s| if shift > 0 { widened(&s, shift) } else { s });
+                    let at = ms();
                     let mut h = held.lock().unwrap();
                     let i = index as usize;
+                    pending.remove(&index);
                     h.wire_bytes[i] = body.len() as u64;
-                    h.landed.push((start.elapsed().as_secs_f64() * 1000.0, index));
+                    h.landed.push((at, index));
                     match decoded {
                         Ok(samples) => match exact(&samples, view_digests.as_ref().and_then(|d| d.get(i).copied())) {
                             Exact::False => { h.seen[1] += 1; h.failed.push(format!("frame {i}: not exact")) }
@@ -324,30 +388,43 @@ async fn serve(view: Spec, n: usize, on_demand: bool,
                         Err(e) => h.failed.push(format!("frame {i}: {e:#}")),
                     }
                     if !on_demand && h.fill_ms.is_none() && h.view.iter().all(|f| f.is_some()) {
-                        h.fill_ms = Some(start.elapsed().as_secs_f64() * 1000.0);
+                        h.fill_ms = Some(at);
                     }
                 }
-                Event::Refused { frame, reason } => held.lock().unwrap().failed.push(format!("frame {frame}: refused: {reason}")),
+                Some(Ok(Event::Refused { frame, reason })) => held.lock().unwrap().failed.push(format!("frame {frame}: refused: {reason}")),
+                Some(Err(e)) => (vs = None, note(format!("view ended: {e:#}"))).1,
+                None => (vs = None, note("view ended".into())).1,
             },
-            ev = async { es.as_mut().unwrap().0.next().await }, if es.is_some() => {
-                let (_, d, dig) = es.as_mut().unwrap();
-                match ev.context("the exact series' session ended")?? {
-                    Event::Frame { index, body, .. } => {
-                        let i = index as usize;
-                        let decoded = d.decode(&body);
-                        let mut h = held.lock().unwrap();
-                        match decoded.map(|s| (exact(&s, dig.as_ref().and_then(|d| d.get(i).copied())), s)) {
-                            Ok((Exact::True, s)) => h.exact[i] = Some(s),
-                            Ok((e, _)) => h.failed.push(format!("frame {i}: lossless: {}", if e == Exact::False { "not exact" } else { "no digest" })),
-                            Err(e) => h.failed.push(format!("frame {i}: lossless: {e:#}")),
-                        }
+            ev = async { es.as_mut().unwrap().0.next().await }, if es.is_some() => match ev {
+                Some(Ok(Event::Frame { index, body, .. })) => {
+                    let (_, d, dig) = es.as_mut().unwrap();
+                    let i = index as usize;
+                    exact_pending.remove(&index);
+                    let decoded = d.decode(&body);
+                    let mut h = held.lock().unwrap();
+                    match decoded.map(|s| (exact(&s, dig.as_ref().and_then(|d| d.get(i).copied())), s)) {
+                        Ok((Exact::True, s)) => h.exact[i] = Some(s),
+                        Ok((e, _)) => h.failed.push(format!("frame {i}: lossless: {}", if e == Exact::False { "not exact" } else { "no digest" })),
+                        Err(e) => h.failed.push(format!("frame {i}: lossless: {e:#}")),
                     }
-                    Event::Refused { frame, reason } => held.lock().unwrap().failed.push(format!("frame {frame}: lossless: refused: {reason}")),
+                }
+                Some(Ok(Event::Refused { frame, reason })) => held.lock().unwrap().failed.push(format!("frame {frame}: lossless: refused: {reason}")),
+                Some(Err(e)) => {
+                    let (_, d, dig) = es.take().unwrap();
+                    exact_decoder = Some((d, dig));
+                    note(format!("exact ended: {e:#}"));
+                }
+                None => {
+                    let (_, d, dig) = es.take().unwrap();
+                    exact_decoder = Some((d, dig));
+                    note("exact ended".into());
                 }
             }
         }
     }
-    vs.close();
+    if let Some(s) = vs {
+        s.close();
+    }
     Ok(())
 }
 
