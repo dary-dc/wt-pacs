@@ -81,7 +81,7 @@ tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no b
 ## In flight
 
 * **The next batch gathered** (12-25, `claude/release-gather-9` on #854, draft PR #892): 872, 858 ([`what-the-product-runs.md`](../what-the-product-runs.md)),
-  839 with #874's evidence, 827, 877 (the app's pages); each test red without its change.
+  827, 877 (app pages), each red without it; 839 reverted. CI red: SETTINGS-OWNERS-ENDED.
 * **Visit reports kept by the server** (ADR telemetry §10.7): draft PR 795; `claude/release-gather-6` merged in
   12-24 (behind nginx a report counts the reader it names); review and host run owed; `BY-HAND.md` keeps them in the
   server: draft PR 818, CI green.
