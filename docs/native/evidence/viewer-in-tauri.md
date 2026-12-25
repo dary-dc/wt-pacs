@@ -8,7 +8,7 @@ Labels as in `CLAUDE.md`: **source**, **theory**, **derived**, **measured** (beh
 
 [`viewer-in-app-shell.md`](viewer-in-app-shell.md) (*VS*) ran the viewer in the plain system web views; the shell
 survey, re-read with phones first, ranks those plain shells and Tauri 2 level on reading, Capacitor third, and leaves
-the order to a Tauri build (the survey's page, ledger `docs/queue/APP-SHELL-PHONE-FIRST/page.md` §The answer and §3, as
+the order to a Tauri build (the survey's page, ledger `9dddac821`, `docs/queue/APP-SHELL-PHONE-FIRST/page.md` §The answer and §3, as
 corrected 2026-12-24). No Tauri build had run, so Tauri could be losing to its absence (`CLAUDE.md` §Measurement). This
 builds Tauri's best effort and runs *VS*'s visits and passes on it unchanged.
 
@@ -170,6 +170,6 @@ chain more (Rust's mobile targets, the Tauri command, Gradle 9 or xcodegen).
 
 ## Sources
 
-* **P1, P2, P4, Q1**: as the survey's page names them (ledger `docs/queue/APP-SHELL-PHONE-FIRST/page.md` §Sources).
+* **P1, P2, P4, Q1**: as the survey's page names them (ledger `9dddac821`, `docs/queue/APP-SHELL-PHONE-FIRST/page.md` §Sources).
 * wry `0.58.2`, `src/android/kotlin/WryActivity.kt`: `open fun onWebViewCreate(webView: WebView) { }`, called at the end
   of `setWebView`; `src/android/main_pipe.rs`: `"setWebView"` called before `load_url(&mut self.env, &webview, &url, headers, true)`.
