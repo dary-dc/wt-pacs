@@ -477,6 +477,7 @@ prints each frame's last-byte time and checks each frame against the bundle.
 | media streams | server uni, prefixed `0x54` + session id (`stream_header.rs:331`) | server uni, from byte 0 |
 | FoD, envelope, media streams, priorities | above | the same bytes, the same rules |
 | the opening ask | `?ask=` in the CONNECT's path | dropped: the client's first FoD message rides its first 1-RTT flight, the flight a WebTransport client's CONNECT rides, so it reaches the server when `?ask=` does: a cold fill's first frame ties (+0.6 and +1.1 ms at 20 and 50 Mbit, inside the A/A; [`client/evidence/native-client-wire-parity.md`](client/evidence/native-client-wire-parity.md), the lab check of [`native/README.md`](native/README.md) §8.5, run 2026-10-28 on `claude/native-step1-check`). *Corrected 2026-11-14:* this said read, not measured, the check not run |
+| 0-RTT | refused by wtransport: the CONNECT waits for the handshake | a resumed client's FoD messages may ride its 0-RTT flight and are read at once, answered under RFC 9000 §8.1's cap (`3×` what the server received, and one datagram more in quinn) until the client's address is proved; before the handshake completes, only `request_frame` and `stream_frames` are taken, any other message ends the session, for a replayer can resend that flight. Why and what it costs: [`transport/evidence/zero-rtt-server-cost.md`](transport/evidence/zero-rtt-server-cost.md) |
 | datagrams | negotiated, unused by the server | the same: both sides' quinn defaults offer them (read from quinn-proto 0.11.18, not observed). *Corrected 2026-10-27:* the design said not negotiated |
 | goodbye | `CLOSE_WEBTRANSPORT_SESSION` capsule, or the connection's close | the connection's application close; the server's stop is `STOPPING`, 0x100, defined by this ALPN |
 | certificate | pinned by SHA-256, ≤ 14 days (the browser's rule) | the same pin and rule, through wtransport's `ServerHashVerification` (`tls.rs:785–795`), so one certificate serves both |
@@ -485,4 +486,4 @@ Tests: `the_native_client_gets_webtransports_bytes` (in both stream modes until 
 exactly as they reach a WebTransport client of the same server, each frame the bundle's) and
 `an_unknown_alpn_is_refused_in_the_handshake`, both in `client/native`; `the_default_server_refuses_the_native_alpn`
 (`server.rs`), the same refusal without the flag; `a_raw_session_closed_before_its_control_stream_ends_cleanly`
-(`server.rs`), a goodbye on this path too.
+(`server.rs`), a goodbye on this path too; `a_second_native_dial_has_its_early_data_accepted`, `an_ask_in_early_data_is_answered_before_the_handshake_completes` and `only_a_read_is_taken_from_early_data` (`server.rs`), 0-RTT.

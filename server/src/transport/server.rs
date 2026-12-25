@@ -15,6 +15,7 @@ use crate::transport::{banner, websocket};
 use crate::transport::wire::{read_fod_msg, QuicStream};
 use anyhow::{Context, Result};
 use fod::FodMsg;
+use futures_util::FutureExt;
 use std::future::Future;
 use std::ops::ControlFlow;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
@@ -357,10 +358,10 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions) -> Resul
         return Ok(());
     }
     if alpn.as_deref() == Some(NATIVE_ALPN) {
-        let connection = connecting.await.context("raw QUIC session")?;
+        let Ok((connection, handshake)) = connecting.into_0rtt() else { unreachable!("a server's 0-RTT is always Ok") };
         #[cfg(feature = "telemetry")]
         tokio::spawn(crate::record::path::run(connection.clone()));
-        let result = serve_raw(&connection, &sessions).await;
+        let result = serve_raw(&connection, handshake, &sessions).await;
         return ended(&connection, result);
     }
     let session_request = IncomingSessionFuture::with_quic_connecting(connecting).await.context("incoming session")?;
@@ -414,9 +415,10 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions) -> Resul
     ended(connection.quic_connection(), result)
 }
 
-/// No opening ask: the first FoD message rides the client's first flight. `docs/WIRE.md` §The raw QUIC mapping.
-/// A raw session names no series, so under `--root` it is refused as a bad series name.
-async fn serve_raw(connection: &quinn::Connection, sessions: &Sessions) -> Result<()> {
+/// No opening ask: the first FoD message rides the client's first flight, 0-RTT's when it holds a ticket.
+/// `docs/WIRE.md` §The raw QUIC mapping. A raw session names no series, so under `--root` it is refused as a bad
+/// series name.
+async fn serve_raw(connection: &quinn::Connection, handshake: quinn::ZeroRttAccepted, sessions: &Sessions) -> Result<()> {
     let store = match sessions.store_for("").await {
         Ok(store) => store,
         Err(refusal) => {
@@ -429,8 +431,30 @@ async fn serve_raw(connection: &quinn::Connection, sessions: &Sessions) -> Resul
     let session = QuicSession::Raw(connection.clone());
     let control = ControlStream::Open(QuicSend::Raw(send));
     let link = Link::quic(session, control);
-    let read = |tx| async move { while read_asks(&mut recv, &tx).await.is_continue() {} };
+    let read = |tx| async move {
+        let mut handshake = Some(handshake);
+        loop {
+            let mut msg = read_fod_msg(&mut recv).await;
+            match handshake.as_mut().map(FutureExt::now_or_never) {
+                Some(None) => msg = msg.and_then(only_a_read),
+                Some(Some(_)) => handshake = None,
+                None => {}
+            }
+            if forward(msg, &tx).await.is_break() {
+                break;
+            }
+        }
+    };
     sessions.serve(sessions.pipeline(store, link), None, read).await
+}
+
+/// Read before the handshake completes, a message came in 0-RTT, which a replayer can send again: only a read is
+/// taken there. `docs/WIRE.md` §The raw QUIC mapping.
+fn only_a_read(msg: Option<FodMsg>) -> Result<Option<FodMsg>> {
+    match msg {
+        Some(FodMsg::RequestFrame { .. } | FodMsg::StreamFrames { .. }) | None => Ok(msg),
+        Some(other) => anyhow::bail!("{other:?} in 0-RTT: only a read may arrive before the handshake completes"),
+    }
 }
 
 /// However a session ended, its path is reported and a goodbye is not an error.
@@ -573,6 +597,7 @@ mod tests {
     use frame_envelope::unwrap;
     use std::io::Write;
     use std::path::Path;
+    use std::sync::atomic::Ordering;
     use std::time::Duration;
     use wtransport::config::IpBindConfig;
     use wtransport::endpoint::endpoint_side;
@@ -1068,6 +1093,113 @@ mod tests {
             assert_eq!(read_raw_frame(&connection).await, (0, pattern(0)));
         })
         .await;
+    }
+
+    /// **An ask in 0-RTT is answered before the handshake completes, under three times what the client sent**: behind
+    /// a relay that lets no handshake finish, as a replayed first flight's cannot, the frame's head still arrives,
+    /// and the server sends no more than `3×` the bytes it received (RFC 9000 §8.1), its repeats included, and one
+    /// datagram more: quinn sends a whole one while any budget is left (`connection/mod.rs:590–595`).
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn an_ask_in_early_data_is_answered_before_the_handshake_completes() {
+        const MAX_DATAGRAM: usize = 1500;
+        let fx = Fixture::new(1);
+        let server = tokio::spawn(run_server(ServeConfig { raw_quic: true, ..fx.config() }));
+        until_bound(fx.port, Duration::from_secs(5)).await;
+        against(server, async {
+            let (endpoint, config) = early_client(&fx, false);
+            prime(&endpoint, &config, SocketAddr::from(([127, 0, 0, 1], fx.port))).await.close(0u32.into(), b"");
+            let (relay, bytes) = unfinishable(fx.port).await;
+            let dialling = endpoint.connect_with(config, relay, "localhost").expect("dial");
+            let Ok((connection, _)) = dialling.into_0rtt() else { panic!("the ticket allowed no early data") };
+            let _control = ask_raw(&connection, &[FodMsg::RequestFrame { frame: 0 }]).await;
+            let mut uni = tokio::time::timeout(Duration::from_secs(3), connection.accept_uni())
+                .await
+                .expect("no answer before the handshake completed")
+                .expect("accept uni");
+            let mut head = [0u8; 4];
+            uni.read_exact(&mut head).await.expect("envelope head");
+            tokio::time::sleep(Duration::from_secs(2)).await;
+            let (up, down) = (bytes[0].load(Ordering::Relaxed), bytes[1].load(Ordering::Relaxed));
+            assert!(down <= 3 * up + MAX_DATAGRAM, "the server sent {down} B for the {up} B it received");
+            assert!(down < pattern(0).len(), "the whole frame came: the cap bounded nothing");
+        })
+        .await;
+    }
+
+    /// **A message other than a read, arriving in 0-RTT, ends the session**, and the same messages after the handshake
+    /// are served: `end_stream` then an ask get their frame on a completed dial and none behind a relay that lets no
+    /// handshake finish.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn only_a_read_is_taken_from_early_data() {
+        let fx = Fixture::new(1);
+        let server = tokio::spawn(run_server(ServeConfig { raw_quic: true, ..fx.config() }));
+        until_bound(fx.port, Duration::from_secs(5)).await;
+        against(server, async {
+            let at = SocketAddr::from(([127, 0, 0, 1], fx.port));
+            let (endpoint, config) = early_client(&fx, false);
+            prime(&endpoint, &config, at).await.close(0u32.into(), b"");
+            let asks = [FodMsg::EndStream, FodMsg::RequestFrame { frame: 0 }];
+
+            let dialling = endpoint.connect_with(config.clone(), at, "localhost").expect("dial");
+            let Ok((connection, accepted)) = dialling.into_0rtt() else { panic!("the ticket allowed no early data") };
+            assert!(accepted.await, "the server rejected the early data");
+            let _control = ask_raw(&connection, &asks).await;
+            assert_eq!(read_raw_frame(&connection).await.0, 0, "after the handshake the ask went unanswered");
+            connection.close(0u32.into(), b"");
+
+            let (relay, _) = unfinishable(fx.port).await;
+            let dialling = endpoint.connect_with(config, relay, "localhost").expect("dial");
+            let Ok((connection, _)) = dialling.into_0rtt() else { panic!("the ticket allowed no early data") };
+            let _control = ask_raw(&connection, &asks).await;
+            let answered = tokio::time::timeout(Duration::from_secs(2), connection.accept_uni()).await;
+            assert!(!matches!(answered, Ok(Ok(_))), "a frame came after an end_stream in early data");
+        })
+        .await;
+    }
+
+    /// A relay to `port` that holds each of the server's datagrams 100 ms and drops the client's from when the first of
+    /// them is passed on, so no handshake through it completes; the bytes passed on, client to server then back.
+    async fn unfinishable(port: u16) -> (SocketAddr, Arc<[std::sync::atomic::AtomicUsize; 2]>) {
+        use std::sync::atomic::{AtomicBool, AtomicUsize};
+        let front = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
+        let relay = front.local_addr().expect("relay addr");
+        let back = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
+        back.connect(("127.0.0.1", port)).await.expect("relay upstream");
+        let bytes = Arc::new([AtomicUsize::new(0), AtomicUsize::new(0)]);
+        let answered = Arc::new(AtomicBool::new(false));
+        let client = Arc::new(std::sync::Mutex::new(None));
+        let (up_front, up_back, up_bytes, up_answered, up_client) =
+            (front.clone(), back.clone(), bytes.clone(), answered.clone(), client.clone());
+        tokio::spawn(async move {
+            let mut buf = vec![0u8; 65536];
+            while let Ok((n, from)) = up_front.recv_from(&mut buf).await {
+                if !up_answered.load(Ordering::Relaxed) {
+                    *up_client.lock().unwrap() = Some(from);
+                    up_back.send(&buf[..n]).await.ok();
+                    up_bytes[0].fetch_add(n, Ordering::Relaxed);
+                }
+            }
+        });
+        let (held, mut due) = tokio::sync::mpsc::unbounded_channel::<(tokio::time::Instant, Vec<u8>)>();
+        tokio::spawn(async move {
+            let mut buf = vec![0u8; 65536];
+            while let Ok(n) = back.recv(&mut buf).await {
+                held.send((tokio::time::Instant::now() + Duration::from_millis(100), buf[..n].to_vec())).ok();
+            }
+        });
+        let down_bytes = bytes.clone();
+        tokio::spawn(async move {
+            while let Some((at, datagram)) = due.recv().await {
+                tokio::time::sleep_until(at).await;
+                answered.store(true, Ordering::Relaxed);
+                let to = *client.lock().unwrap();
+                if let Some(to) = to {
+                    front.send_to(&datagram, to).await.ok();
+                    down_bytes[1].fetch_add(datagram.len(), Ordering::Relaxed);
+                }
+            }
+        });
+        (relay, bytes)
     }
 
     /// A client of `wt-pacs/1` whose one config keeps its tickets across dials and sends early data on a resumed
