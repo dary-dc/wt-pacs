@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-25 20:46 UTC
-heartbeat: 2026-12-25 21:30 UTC
+heartbeat: 2026-12-25 21:49 UTC
 by: dsaZwaYN
 outputs: claude/page-dials-at-change, a115ef76b, PR 921
 
@@ -15,3 +15,11 @@ outputs: claude/page-dials-at-change, a115ef76b, PR 921
 2026-12-25 20:46 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: draft PR 921 into `claude/release-v0`, `claude/page-dials-at-change` `a115ef76b`, CI gate green on it (run 51850832637). Locally the gate stopped at its first check, because the WASM client is not built in this container; the unit tests, the comment budget and the link check passed.
+Change: `networkChanged()` now dials for every page when the connection's type moves to a new type that is not `none`, even while the session is still open. An unknown type (desktop Chromium) dials nothing, as shipped. Removed: the `networkChange` option, its `recycle` arm, the lab page's `change=` and its owners line. Test: a session that stays open and silent, a `change` to cellular, and the dial within 50 ms (*measured*, fake transport). It fails on three mutants.
+Rerun: `redial-after-a-drop.md` §6, pre-registered at `969e91bcf`. Counted run 51847474797, the page arm alone, 8 rounds, none void (emulator, behaviour only): 16 of 16 losses re-dialled at once, and none was over 1 s (fill 219–403 ms, read 1–371).
+But not because of the change: in all 16 the web view closed the session before the page saw cellular (3 of 16 kept it before; why is *not explained*). So on the emulator the fix's own path rests on the unit test alone.
+Its cost: the page now also dials when Wi-Fi comes back. On this emulator, whose cellular never goes, that left a gap of 18–229 ms, over 100 ms in 5 of 8 reads (the old run: −6–27, another runner).
+Plain words: the page no longer waits for a connection the web view should have dropped. It now also switches back to Wi-Fi at once, which costs a tenth or two of a second on an emulator. On a phone, where mobile data goes away after Wi-Fi returns, the old page would have had to reconnect then anyway (theory).
+Owner decision: keep the dial at Wi-Fi's return (simplest, one rule), or restrict the dial to a loss. A phone run that times the return decides it (none queued). PAGE-DIALS-AT-CHANGE-REVIEW is next.
