@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 13:19 UTC
-heartbeat: 2026-12-25 13:31 UTC
+heartbeat: 2026-12-25 13:40 UTC
 by: UYvYqZzq
 outputs: (none yet)
 
@@ -23,6 +23,7 @@ second coverage run with the new tests.
 
 ## Resume
 
+2026-12-25 13:40 UTC: 15:35: 0ac3e8f5c pushed (a page test: decoders never up). Raw rows classed in docs/what-the-tests-reach/ (uncommitted). Next: the page docs/what-the-tests-reach.md, what-stays lines, a fix row for the page's failure displays, line doc, gate, draft PR.
 2026-12-25 13:31 UTC: 14:45: page: of 198 functions the gate's page check never ran (PR 858 page-check.json), the gate's node tests under NODE_V8_COVERAGE reach 97; 71 are reached by no test and no visit. Next: read the 71, tests for the reader-met ones, then the page.
 2026-12-25 13:29 UTC: 14:20: abc828a68 pushed: 6 server tests (5 lines newly reached, mutated: 7 killed, 2 equivalent survivors). Residual 90 server lines classified in scratch. Next: page's unrun functions from PR 858 page-check.json + node tests under V8 coverage; then the page and what-stays lines.
 2026-12-25 13:24 UTC: 13:50: server tests under coverage: 1939 of 2121 lines (lcov DA, tests cut) run; 182 unrun, ~60 outside lab arms. Next: tests A truncated bundle, B EIO open, C failed read-ahead, D link lost mid-frame, E ws ping; then page.
