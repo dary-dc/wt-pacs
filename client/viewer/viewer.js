@@ -208,7 +208,7 @@ const pair = await pairing.catch((e) => {
 sliceEl.hidden = false;
 if (pair) connectExact(pair);
 panelsOn();
-if (preset.decode === 1) showFrame(0);
+if (preset.decode === 1) showFrame(view.current);
 
 /** The telemetry's report: sent at each hide and once at the fill while it is on; the button saves it either way. */
 function report() {
