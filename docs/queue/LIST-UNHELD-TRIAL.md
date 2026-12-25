@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 00:40 UTC
-heartbeat: 2026-12-25 04:23 UTC
+heartbeat: 2026-12-25 04:24 UTC
 by: SrYfrwyh
 outputs: claude/list-unheld-trial, PR 856
 
 ## Resume
 
+2026-12-25 04:24 UTC: 04:24 rows done, results and verdict pushed. Next: gate (what this container can run), the line-doc size check on the merge onto claude/messages-by-metrics, PR body, done.
 2026-12-25 04:23 UTC: 04:23 counted rows 128 of 128 + small 32 of 32 pushed; run continuing. Resume: rerun §2's command with FIRST=<next round> RUNS=<rest> (a partial cell dropped and rerun), then the small one; then summary, verdict.
 2026-12-25 04:01 UTC: 04:01 counted rows 128 of 128 + small 0 of 32 pushed; run continuing. Resume: rerun §2's command with FIRST=<next round> RUNS=<rest> (a partial cell dropped and rerun), then the small one; then summary, verdict.
 2026-12-25 03:40 UTC: 03:40 counted rows 114 of 128 + small 0 of 32 pushed; run continuing. Resume: rerun §2's command with FIRST=<next round> RUNS=<rest> (a partial cell dropped and rerun), then the small one; then summary, verdict.
