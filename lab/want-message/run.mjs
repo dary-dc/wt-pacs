@@ -40,8 +40,8 @@ const CELLS = {
 const RUN = path.join(BASE, "target/want-message");
 mkdirSync(RUN, { recursive: true });
 const kids = [];
-const run = (cmd, args, cwd, log) => {
-  const c = spawn(cmd, args, { cwd, stdio: ["ignore", "pipe", "pipe"], detached: true });
+const run = (cmd, args, cwd, log, env) => {
+  const c = spawn(cmd, args, { cwd, env: { ...process.env, ...env }, stdio: ["ignore", "pipe", "pipe"], detached: true });
   if (log) { c.stdout.on("data", (d) => appendFileSync(log, d)); c.stderr.on("data", (d) => appendFileSync(log, d)); }
   kids.push(c);
   return c;
@@ -66,7 +66,7 @@ const servers = Object.entries(SERVERS).map(([key, port]) => {
   writeFileSync(serverLog(key), "");
   const lever = key ? ["--send-window-bytes", String(WINDOW[key])] : [];
   return run("taskset", ["-c", CPU, path.join(BASE, "target/release/series-server"), "--port", String(port), "--series", path.join(DIR, "series.sbnd"),
-    "--cert-pem", path.join(BASE, "server/dev-cert/cert.pem"), "--key-pem", path.join(BASE, "server/dev-cert/key.pem"), ...lever], BASE, serverLog(key));
+    "--cert-pem", path.join(BASE, "server/dev-cert/cert.pem"), "--key-pem", path.join(BASE, "server/dev-cert/key.pem"), ...lever], BASE, serverLog(key), { RUST_LOG: "series_server::transport::link=debug" });
 });
 const host = run("taskset", ["-c", CPU, "python3", "server/dev-server.py", "--port", "8765", "--metadata", path.join(DIR, "metadata.json"),
   "--transport", path.join(RUN, "transport.json")], BASE, path.join(RUN, "host.log"));
@@ -88,6 +88,38 @@ function watch() {
         return fn.call(this, e);
       });
     },
+  });
+}
+
+/** Run in the downloader and its decoders as each starts, so the steps' frames, long after, are all heard: each frame
+ *  handed to the view, with its last byte's time (epoch ms). A script fetched through a route loses its local address space and its dial. */
+const LANDED = `globalThis.__landed = [];
+for (const [o, k] of [[MessagePort.prototype, "postMessage"], [globalThis, "postMessage"]]) {
+  const f = o[k];
+  o[k] = function (m, ...rest) {
+    if (m?.kind === "frame") globalThis.__landed.push({ i: m.index, ask: m.stamps?.ask, lastByte: m.stamps?.lastByte, bytes: m.wireBytes });
+    return f.call(this, m, ...rest);
+  };
+}
+`;
+const HANDS_ON = /\/(downloader|decoder)\.js/;
+const landed = async (page) => (await Promise.all(page.workers().filter((w) => HANDS_ON.test(w.url())).map((w) => w.evaluate(() => globalThis.__landed).catch(() => null)))).flat();
+
+/** The server's asks as it began writing each, and its path line, from its log past `from`. */
+function serverSide(log, from) {
+  const lines = readFileSync(log, "utf8").slice(from).replace(/\x1b\[[0-9;]*m/g, "").split("\n");
+  const field = (l, key) => Number(l.match(new RegExp(` ${key}=(\\d+)`))?.[1]);
+  const asks = lines.filter((l) => l.includes("ask written")).map((l) => ({ i: field(l, "frame"), t: Date.parse(l.split(" ")[0]), cwnd: field(l, "cwnd") }));
+  const p = lines.find((l) => l.includes("session path"));
+  const path = p && Object.fromEntries(["rtt_us", "cwnd", "sent", "lost", "congestion_events"].map((k) => [k, field(p, k)]));
+  return { asks, path };
+}
+
+/** The relay's server->client drops, `CLOCK_MONOTONIC` ns made epoch ms by an anchor taken beside it. */
+function drops(file, anchor) {
+  return readFileSync(file, "utf8").split("\n").filter(Boolean).map((l) => {
+    const [ns, cause, size] = l.split(" ");
+    return { t: Math.round(anchor.epoch + Number(BigInt(ns) - anchor.mono) / 1e6), cause, size: Number(size) };
   });
 }
 
@@ -116,12 +148,14 @@ async function written(log, from) {
 async function visit(arm, link, cell) {
   const key = arm.endsWith("+") ? link : "";
   const log = serverLog(key);
-  const relay = run("taskset", ["-c", RELAY_CPU, "python3", path.join(BASE, "lab/scripts/link_impair.py"), "--self-timing",
+  const dropLog = path.join(RUN, "drops.log");
+  const relay = run("taskset", ["-c", RELAY_CPU, "python3", path.join(BASE, "lab/scripts/link_impair.py"), "--self-timing", "--drop-log", dropLog,
     "--udp", `5433:${SERVERS[key]}`, "--tcp", "9700:8765", ...LINKS[link]], BASE);
   let tally = "";
   relay.stdout.on("data", (d) => (tally += d));
   relay.stderr.on("data", (d) => (tally += d));
   await ready(relay, /READY/);
+  const anchor = { mono: process.hrtime.bigint(), epoch: Date.now() };
   const logFrom = readFileSync(log, "utf8").length;
   const browser = await chromium.launch();
   const row = { arm, link, cell, sendWindow: WINDOW[key] ?? null };
@@ -129,6 +163,7 @@ async function visit(arm, link, cell) {
   try {
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
     await page.addInitScript(watch);
+    page.on("worker", (w) => HANDS_ON.test(w.url()) && w.evaluate(LANDED).catch(() => {}));
     await page.goto(`http://127.0.0.1:9700/?view=worker${ARMS[arm]}`, { waitUntil: "commit" });
     const started = await page.waitForFunction(() => {
       const e = globalThis.__events ?? [];
@@ -152,23 +187,26 @@ async function visit(arm, link, cell) {
           const e = globalThis.__events;
           const bad = e.find((x) => x.type === "failed" && x.t >= t0);
           if (bad) return { error: `${bad.scope}: ${bad.reason}` };
-          if (e.some((x) => x.type === "shown" && x.i === to && x.t >= t0)) return { ms: performance.now() - t0 };
+          if (e.some((x) => x.type === "shown" && x.i === to && x.t >= t0)) return { ms: performance.now() - t0, at: performance.timeOrigin + t0 };
           if (performance.now() - t0 > 60000) return { error: `${to}: no paint in 60 s` };
         }
       };
-      const steps = [];
+      const steps = [], stepAt = [];
       for (const to of path) {
         const s = await go(to);
         if (s.error) return s;
         steps.push(Math.round(s.ms));
+        stepAt.push(Math.round(s.at));
         await new Promise((ok) => setTimeout(ok, dwell));
       }
-      return { steps };
+      return { steps, stepAt };
     }, { path: c.path, dwell: c.dwell });
     if (r.error) throw new Error(r.error);
     row.steps = r.steps;
+    row.stepAt = r.stepAt;
     await page.waitForTimeout(1000);
     row.telemetry = await telemetry(page);
+    row.landed = (await landed(page)).map((f) => ({ ...f, ask: f.ask && Math.round(f.ask), lastByte: f.lastByte ? Math.round(f.lastByte) : null }));
   } catch (e) {
     row.error = e.message.split("\n")[0];
   } finally {
@@ -177,7 +215,10 @@ async function visit(arm, link, cell) {
   // Before the relay goes, so the browser's close reaches the server and the session's tally is this visit's.
   row.written = await written(log, logFrom);
   await new Promise((done) => (relay.exitCode != null ? done() : (relay.once("exit", done), process.kill(-relay.pid, "SIGTERM"))));
+  Object.assign(row, serverSide(log, logFrom));
+  row.drops = drops(dropLog, anchor);
   row.void = /VOID/.test(tally);
+  row.relayTally = tally.match(/udp :\d+ client->server[^\n]*/)?.[0];
   row.relay = tally.match(/self-timing[^\n]*/)?.[0];
   return row;
 }
