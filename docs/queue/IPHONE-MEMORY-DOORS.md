@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 21:09 UTC
-heartbeat: 2026-12-25 22:23 UTC
+heartbeat: 2026-12-25 22:35 UTC
 by: WzBSobzR
 outputs: claude/iphone-memory-doors, 861414b91
 
 ## Resume
 
+2026-12-25 22:35 UTC: 2026-12-25 22:35 UTC: setup run 51856917321 (861414b91): iOS 26 job green: WebRTC data channel with both ends in our worker delivered 1 MiB exact while the page's main thread was held (9 of 10); file door snapshot, held; xcode-27 job running; next: read 27, commit rows, counted run
 2026-12-25 22:23 UTC: 2026-12-25 22:23 UTC: setup run 51849326285 (4e17596db): iOS 26 rows (artifact memory-doors-26), the xcode-27 job hung to its 60 min limit with no log; pushed 861414b91 (data-channel door, 16 MiB arms, command limits, progress lines); next: read its run, then counted run
 2026-12-25 21:46 UTC: 2026-12-25 21:46 UTC: setup run 51849326285: iOS 26 job done (file door works, snapshot; worker file read held by main thread); iOS 27 job still running; local edits: data-channel door, 16 MiB per arm; next: read the 27 job, push the edits
 2026-12-25 21:32 UTC: 2026-12-25 21:32 UTC: setup run 51849326285 at 4e17596db running on macos-26 and xcode-27 (the xcode-27 label works); uncommitted locally: the WebRTC data-channel door (worker holds both ends); next: read the run's logs/artifacts, fix, push
