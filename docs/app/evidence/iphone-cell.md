@@ -85,7 +85,7 @@ each arm's fill.
 
 **Memory.** On the phone, Instruments' Activity Monitor (`xcrun xctrace record --template 'Activity Monitor'
 --all-processes`) across each visit; the arm's processes are those not alive before it (as `client-cost-emulated.md`'s
-`arms_own`), and the page's is the newest `com.apple.WebKit.WebContent` among them. Its physical footprint's peak is the
+`arms_own`), and the page's is the ~~newest~~ `com.apple.WebKit.WebContent` among them with the largest peak (*amended*, below). Its physical footprint's peak is the
 figure. On the simulator, the host's `ps` resident size of the same processes, behaviour only.
 
 **Kills.** (a) The shell's `webViewWebContentProcessDidTerminate`, which posts a row and reloads the page; (b) a page
@@ -179,4 +179,7 @@ most 10 min and steps of about 2 min; not timed on a phone).
    mkdir -p docs/app/evidence/iphone-cell/phone-<date> && cp -R out/phone/visits.jsonl out/phone/reports.jsonl out/phone/mem \
      out/phone/jetsam docs/app/evidence/iphone-cell/phone-<date>/
    ```
-   The `.trace` files hold every process on the phone: they stay on the Mac.
+   The `.trace` files hold every process on the phone: they stay on the Mac. If `cell.py` cannot read one (its
+   reading of Instruments' export is not dry-run: a simulator has no Activity Monitor service, §Dry run), open it in
+   Instruments, Activity Monitor, and write the largest *Memory* of the visit's new `com.apple.WebKit.WebContent` processes
+   into `mem/<token>.tsv` as two lines, `0 0 0 none` then `1 1 <bytes> com.apple.WebKit.WebContent`.
