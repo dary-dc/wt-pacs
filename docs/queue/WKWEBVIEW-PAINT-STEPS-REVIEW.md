@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 03:50 UTC
-heartbeat: 2026-12-25 03:52 UTC
+heartbeat: 2026-12-25 03:54 UTC
 by: 4tqPyuUf
 outputs: (none yet)
 
@@ -12,6 +12,7 @@ Ends "ready to merge: branch, commit" or fix rows appended. Output: docs/queue/W
 
 ## Resume
 
+2026-12-25 03:54 UTC: 2026-12-25 04:25 UTC: recomputed all 36 rounds (own script); numbers agree with Results 4/5; pre-registration ok (acec1ac56 ancestor of run 51711966549's 87f72df21, amendment 9403291a0 ancestor of 1124b0f6c); found B1: run 51711966549 order 6's first key never taken (controls registered after await connectView/pairing, viewer.js:108-168); gate --quick running on 435097354; next: findings.md, fix rows appended
 2026-12-25 03:52 UTC: 2026-12-25 04:05 UTC: claimed, plan pushed; reading Protocol 4, paint-steps.js, ios-paint-steps.sh at 435097354; next: own recomputation of each round from probe/51711966549 and probe/51716190582 held.jsonl.gz + server.log, pre-registration times from gh api
 2026-12-25 03:50 UTC: claimed. Next: the brief.
 
