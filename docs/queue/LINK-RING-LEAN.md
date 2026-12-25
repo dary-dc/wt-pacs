@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 16:43 UTC
-heartbeat: 2026-12-25 18:19 UTC
+heartbeat: 2026-12-25 18:38 UTC
 by: DqGcXBHw
 outputs: claude/link-ring-lean a23144f35
 
 ## Resume
 
+2026-12-25 18:38 UTC: Counted run 51828059484 (a23144f35): stock arm done, snapshot arms running. Next: rows into Results.
 2026-12-25 18:19 UTC: Setup run 3 (51825411708, 77b85574f): every pass on every arm. Counted run: 51828059484 a23144f35 (3 rounds, protocol at 53d75e059). Next: its rows into the page's Results, verdict, design line, PR.
 2026-12-25 17:57 UTC: Setup run 2 found two defects (stock: SharedArrayBuffer named where not isolated; snapshot: a decoder's returned SAB object never matched, stall at 13 frames), fixed at 77b85574f, mutant M4 caught. Setup run 3: 51825411708 77b85574f in_progress. Next: its rows, then the counted run.
 2026-12-25 17:45 UTC: Setup run 2 (51821606646, c220669d0): built, stock arm ran, snapshot arm running. Next: read its artifact link-ring-lean-android (rows.jsonl), fix, then the counted run.
