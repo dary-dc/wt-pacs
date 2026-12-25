@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 14:15 UTC
-heartbeat: 2026-12-25 19:40 UTC
+heartbeat: 2026-12-25 20:15 UTC
 by: KHPpXCRq
-outputs: claude/iphone-cell-kit a6b3328b8, PR 896
+outputs: claude/iphone-cell-kit 388078c0f, PR 896
 
 ## Plan
 
@@ -45,3 +45,14 @@ that reads the web process's memory, so the kit is for a borrowed iPhone and a M
 2026-12-25 14:15 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-25: `docs/app/evidence/iphone-cell.md` on `claude/iphone-cell-kit` 388078c0f, draft PR 896 into `claude/app-shell-phone-cell`.
+Protocol first (`f223a8aff`, before any run): decision.md §4's refutations as 8 outcomes, a bound each, what each leads to for K/U/N; amended twice before any phone run (kit only, no bound moved).
+Kit: the existing iOS shell (`lab/viewer-shell/ios/` cell.sh, cell.js, cell_report.py, cell.py + cell_test.py, sign.sh), app and Safari on one phone through the product's ts client; for a borrowed iPhone and a Mac, free (no service reads the web process's memory).
+Dry run (measured, behaviour only, iOS 26.5 simulator = the runner's newest, macos-26, Xcode 26.6, one round of dbts_a1 and dbts_b_max): runs 51814722911, 51823209339, 51833092367.
+Every visit ran; fills exact (b_max: the page's 9-frame window); altered digest -> row 4, web process stopped 25 s -> row 2, killed -> row 1 (51814722911; 51833092367 re-read at the tip).
+Not dry-run (theory): devicectl, signing, the phone's Instruments memory reading (Activity Monitor refuses a simulator); §By hand gives a by-hand reading.
+Last kit fix (ps -ww) after the last read run; CI's run on the tip not read. Gate: --quick --no-browser stops at prerequisites (no WASM pkg here); budget, line docs, links (3 unresolved, untouched files) by hand; CI's gate did not run.
+Found and acted on: a key right after the first picture is dropped (viewer.js adds its controls after its awaits): FIRST-KEY-AFTER-PICTURE-FIX and review appended.
+Plain words: the question "does our page hold up inside an iPhone app" is now one two-hour sitting with a borrowed iPhone and a Mac, every outcome decided in advance; on the simulator the whole kit ran and three faults made on purpose landed where they should.
+Owner's: borrow an iPhone 11 or newer and a Mac with Xcode, and run §By hand.
