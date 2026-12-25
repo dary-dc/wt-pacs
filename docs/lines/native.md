@@ -49,7 +49,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 * **The release's viewer over the app's view** (2026-12-25): `claude/under-page-whole` (draft PR 906 into
   `claude/paint-under-page-android`): every control but telemetry and the strip, no frame or decoder in the page (CI
   51821556002, [`under-page-whole.md`](../native/evidence/under-page-whole.md)). Owed: its blind review. The network
-  change's fix (2026-12-25): `claude/under-page-whole-fix` (draft PR into `claude/under-page-whole`), the view's sessions
+  change's fix (2026-12-25): `claude/under-page-whole-fix` (draft PR 920 into `claude/under-page-whole`), the view's sessions
   dialled again at the system's news, 30 s to under 0.5 s on the emulator (CI 51840469224); owed: its blind review, iOS
   on a device.
 * **The app shell probe** (`lab/devices/app-shell-probe/`, #584 in #601): isolation, a streamed app response and every
