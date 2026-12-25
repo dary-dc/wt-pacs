@@ -1023,6 +1023,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | FILL-NOT-ASKED-AGAIN-FLAKE-REVIEW (appended by GATE-ON-RELEASE-PRS, 12-25) | 12-25 01:30 | FILL-NOT-ASKED-AGAIN-FLAKE done | blind, §Reviews; not merged | 12-31 12:00 |
 | ASK-DEPTH-BY-LINK-FIX-2 (appended by ASK-DEPTH-BY-LINK-FIX-REVIEW, 12-25: `askDepth()` is `NaN` when the trip and four gaps read 0, and a want then gets no asks, measured on a 1 ms clock) | 12-25 01:50 | ASK-DEPTH-BY-LINK-FIX-REVIEW done | `claude/ask-depth-by-link`; draft PR's branch | 12-28 20:00 |
 | ASK-DEPTH-BY-LINK-FIX-2-REVIEW (appended by ASK-DEPTH-BY-LINK-FIX-REVIEW, 12-25) | 12-25 01:50 | ASK-DEPTH-BY-LINK-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 20:00 |
+| RELEASE-REQUIRES-GATE (**the owner's**: a repository setting no session can make; appended by GATE-ON-RELEASE-PRS-REVIEW, 12-25: `claude/release-v0` has no required check, so a PR into it merges with its gate red, pending, skipped by `[skip ci]` or absent) | 12-25 02:40 | PR 793 merged | the owner, in the repository's rules | 12-31 12:00 |
+| RELEASE-REQUIRES-GATE-REVIEW (appended by GATE-ON-RELEASE-PRS-REVIEW, 12-25) | 12-25 02:40 | RELEASE-REQUIRES-GATE done | blind, §Reviews; reads the rulesets; not merged | 12-31 20:00 |
 
 ## The phone: one sitting
 
@@ -7953,3 +7955,11 @@ Ends with the plain-prose explanation for the owner.
 
 Blind, §Reviews: attack whether any input still gives a depth outside [4, 16] or not a whole number, and whether the
 existing depth tests' readings moved.
+
+### RELEASE-REQUIRES-GATE (appended by GATE-ON-RELEASE-PRS-REVIEW, 2026-12-25)
+
+*Found:* `docs/queue/GATE-ON-RELEASE-PRS-REVIEW/findings.md` paths 1 and 2. *Decides:* whether a PR into the release can merge without a green gate. *Plan, simplest first.* (1) Once PR 793 lands, the owner adds `claude/release-v0` to the ruleset that requires `gate-passed` on `main` (or a second one like it); GitHub keeps a skipped run's check pending, which blocks the merge. (2) Nothing else: a direct push stays possible to whoever the rules allow, and the push run reads it. *Checked by:* the review row.
+
+### RELEASE-REQUIRES-GATE-REVIEW
+
+Blind, §Reviews: `gh api repos/{owner}/{repo}/rulesets` names `claude/release-v0` with `gate-passed` required and enforcement active; an open draft PR into the release shows the check required. Ends with the plain-prose explanation for the owner.
