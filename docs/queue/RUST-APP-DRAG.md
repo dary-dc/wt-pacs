@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 19:53 UTC
-heartbeat: 2026-12-25 20:56 UTC
+heartbeat: 2026-12-25 21:01 UTC
 by: vvSaF2Ky
 outputs: claude/rust-app-drag
 
 ## Resume
 
+2026-12-25 21:01 UTC: f248efd57: second try showed nav switch relaunches the activity; navigation now per visit (open, plain-three, plain, open-three, 15 arms each); counted run in CI; next: tabulate with scratchpad arms.py, commit rows, results
 2026-12-25 20:56 UTC: still waiting on run 51843265970 android job (60 arms take ~15 min more than the trial)
 2026-12-25 20:46 UTC: still waiting on run 51843265970 android job (ios green); next as before
 2026-12-25 20:36 UTC: waiting on counted run 51843265970 (16047c2ff); tabulator in scratchpad arms.py; next: download rust-app-android, tabulate, commit raw rows, write results
