@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 16:29 UTC
-heartbeat: 2026-12-25 16:33 UTC
+heartbeat: 2026-12-25 16:44 UTC
 by: hEVJsToq
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Decided: a blind review of PR 895 (`claude/simplify-now` 41a9c39d9 over `claude/
 
 ## Resume
 
+2026-12-25 16:44 UTC: 17:25 UTC: tests rerun green (series-server default and lab-levers, fod, window-harness, relay build, transport-wasm check, node, ts, tsc); mutants redone; found: recycle()'s issueFill survives (the removed rig clause claimed it); next: scope check, findings file
 2026-12-25 16:33 UTC: 16:50 UTC: diff read (47 files); node tests, ts tests (session.js rebuilt to its pin), type-check pass on 41a9c39d9; next: cargo tests under the gate's feature sets, the mutants, the sender grep across branches
 2026-12-25 16:29 UTC: claimed. Next: the brief.
 
