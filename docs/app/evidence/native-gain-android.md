@@ -111,7 +111,7 @@ the return.
 ## Results (2026-12-25, *measured*, behaviour; times only between arms on the same runner)
 
 Run 51806019245 at `bc98044c4` (the tools as the dry run left them; this page's §1–§5 at `0af154c22`, pushed before
-it), `ROUNDS: 8`: 64 tries, **none void**; every page read asked frames 0–8 then 40–59, frame 40 asked as frame 8 landed, cellular down before every drop. Rows and the reading:
+it), `ROUNDS: 8`: 64 tries, **none void**; every page read asked frames 0–8 (and 9 in round 3) then 40–59, frame 40 asked as frame 8 landed, cellular down before every drop. Rows and the reading:
 [`native-gain-android/counted-51806019245/`](native-gain-android/counted-51806019245/) (`read.jsonl` is
 `native_gain.py read` of them). The fixtures are §6's; the switch client's sha256 is in `switch-client.sha256`.
 
