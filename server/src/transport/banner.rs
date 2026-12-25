@@ -33,6 +33,10 @@ pub(super) fn print(config: &ServeConfig, port: u16, series: &Series, bound: &st
     };
     println!("bind={bound}");
     println!("transport={}", config.tuning.describe());
+    #[cfg(feature = "lab-get")]
+    if let Some(port) = config.lab_get.port {
+        println!("lab_get=port={port},path={},congestion={}", crate::transport::lab_get::PATH, config.tuning.congestion.as_str());
+    }
     #[cfg(feature = "telemetry")]
     println!("telemetry=compile-time");
     #[cfg(not(feature = "telemetry"))]

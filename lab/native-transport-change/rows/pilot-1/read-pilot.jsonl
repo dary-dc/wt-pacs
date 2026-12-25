@@ -1,0 +1,14 @@
+{"label": "pilot", "round": 0, "slot": 0, "arm": "HE2", "kind": "switch", "mutate": null, "switch_s": 8.911, "void": null, "end": "recovered", "bytes_ok": true, "path": "tcp:3", "F": 15.742332, "G": 2.096378, "moved": null, "A": 0.805396}
+{"label": "pilot", "round": 0, "slot": 1, "arm": "HE3-off", "kind": "plain", "mutate": null, "switch_s": null, "void": null, "end": "carried", "bytes_ok": true, "path": "one", "F": 15.678247, "G": 2.21391, "moved": null}
+{"label": "pilot", "round": 0, "slot": 2, "arm": "HE3", "kind": "plain", "mutate": null, "switch_s": null, "void": null, "end": "carried", "bytes_ok": true, "path": "one", "F": 15.035741, "G": 1.573171, "moved": null}
+{"label": "pilot", "round": 0, "slot": 3, "arm": "HE2", "kind": "plain", "mutate": null, "switch_s": null, "void": null, "end": "carried", "bytes_ok": true, "path": "tcp:1", "F": 14.936936, "G": 2.018142, "moved": null}
+{"label": "pilot", "round": 0, "slot": 4, "arm": "OKWS", "kind": "plain", "mutate": null, "switch_s": null, "void": null, "end": "carried", "bytes_ok": true, "path": "tcp:1", "F": 15.309728, "G": 2.412392, "moved": null}
+{"label": "pilot", "round": 0, "slot": 5, "arm": "HE3", "kind": "switch", "mutate": null, "switch_s": 8.86, "void": null, "end": "carried", "bytes_ok": true, "path": "moved", "F": 15.486121, "G": 1.946562, "moved": null, "A": 0.4503800000000009}
+{"label": "pilot", "round": 0, "slot": 6, "arm": "NQR", "kind": "plain", "mutate": null, "switch_s": null, "void": "protocol"}
+{"label": "pilot", "round": 0, "slot": 7, "arm": "NQR", "kind": "switch", "mutate": null, "switch_s": null, "void": "protocol"}
+{"label": "pilot", "round": 0, "slot": 8, "arm": "NQM", "kind": "switch", "mutate": null, "switch_s": null, "void": "protocol"}
+{"label": "pilot", "round": 0, "slot": 9, "arm": "OKWS", "kind": "switch", "mutate": null, "switch_s": 9.16, "void": null, "end": "recovered", "bytes_ok": true, "path": "tcp:2", "F": 16.161646, "G": 2.504392, "moved": null, "A": 0.8519180000000013}
+{"label": "pilot", "round": 0, "slot": 10, "arm": "OK2", "kind": "switch", "mutate": null, "switch_s": 9.039, "void": null, "end": "recovered", "bytes_ok": true, "path": "tcp:2", "F": 15.945042, "G": 2.09023, "moved": null, "A": 1.075432000000001}
+{"label": "pilot", "round": 0, "slot": 11, "arm": "HE3-off", "kind": "switch", "mutate": null, "switch_s": 8.68, "void": null, "end": "recovered", "bytes_ok": true, "path": "redialled", "F": 15.495624, "G": 1.854986, "moved": null, "A": -0.1826230000000013}
+{"label": "pilot", "round": 0, "slot": 12, "arm": "NQM", "kind": "plain", "mutate": null, "switch_s": null, "void": "protocol"}
+{"label": "pilot", "round": 0, "slot": 13, "arm": "OK2", "kind": "plain", "mutate": null, "switch_s": null, "void": null, "end": "carried", "bytes_ok": true, "path": "tcp:1", "F": 14.86961, "G": 1.951454, "moved": null}

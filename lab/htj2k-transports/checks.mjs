@@ -168,7 +168,7 @@ export function judge(row, arm) {
   if (wrong.length) return `check 5: frame ${wrong.map((i) => `${i} ${row.exact?.[i] ?? "unchecked"}`).join(", ")}`;
   const missing = owed.filter((i) => !(i in row.lastByte));
   if (missing.length && !row.timedOut && !row.void) return `frame ${missing.join(", ")} not delivered: ${JSON.stringify(row.failures)}`;
-  if (arm.proto && row.kind === "jump" && !missing.length) {
+  if (arm.aborts && row.kind === "jump" && !missing.length) {
     const t = row.lastByte;
     const owedAtAsk = FILL.filter((i) => !(t[i] <= row.askAt));
     const after = owedAtAsk.slice(1).filter((i) => t[i] <= t[JUMP_TO]);

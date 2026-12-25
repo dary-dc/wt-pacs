@@ -158,7 +158,10 @@ the tile and fill readers' advice) is compiled only under `lab-levers` too. `--c
 its controller is the lab's crate [`lab/cc-classify`](../lab/cc-classify/README.md), which the `lab-classify` feature
 compiles in, and the server holds only the flag's wiring. The `telemetry` feature, off by default, compiles in the crate [`telemetry/`](telemetry/) (the Tap and its report, path sampling,
 the controller traces `WTPACS_CC_TRACE` and `WTPACS_LOSS_TRACE`), and the server holds `RecordedPipeline` and the tap's call sites;
-the default build carries none of it, and `scripts/gate.sh` checks that by symbol and literal. One switch is for a
+the default build carries none of it, and `scripts/gate.sh` checks that by symbol and literal. The `lab-get` feature
+adds `--lab-get-port P --lab-get-file F`: `F` at `/series.bin` by HTTP/3 `GET` on UDP `P`, one `Range` honoured, on a
+quinn endpoint of its own built from the sessions' transport flags, its controller on the banner's `lab_get=` line
+([`docs/transport/evidence/exact-frames-under-loss.md`](../docs/transport/evidence/exact-frames-under-loss.md) §5). One switch is for a
 deployment, not the lab:
 `WTPACS_READ_PATH=pool` takes the tile reader off its ring
 ([`docs/adr/disk-access.md`](../docs/adr/disk-access.md) §Flags).
