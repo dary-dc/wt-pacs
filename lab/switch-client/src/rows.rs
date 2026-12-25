@@ -16,11 +16,23 @@ impl Rows {
         Self { start, out }
     }
 
-    pub fn row(&mut self, at: Instant, event: &str, frame: Option<u32>, bytes: Option<u64>, note: &str) {
+    pub fn row(
+        &mut self,
+        at: Instant,
+        event: &str,
+        frame: Option<u32>,
+        bytes: Option<u64>,
+        note: &str,
+    ) {
         let t = at.saturating_duration_since(self.start).as_micros();
         let dash = |v: Option<u64>| v.map_or("-".to_string(), |v| v.to_string());
         let note = if note.is_empty() { "-" } else { note };
-        let _ = writeln!(self.out, "{t}\t{event}\t{}\t{}\t{note}", dash(frame.map(u64::from)), dash(bytes));
+        let _ = writeln!(
+            self.out,
+            "{t}\t{event}\t{}\t{}\t{note}",
+            dash(frame.map(u64::from)),
+            dash(bytes)
+        );
         let _ = self.out.flush();
     }
 }
@@ -39,7 +51,10 @@ impl Cpu {
             libc::getrusage(libc::RUSAGE_SELF, &mut usage);
             [usage.ru_utime, usage.ru_stime]
         };
-        let now = used.iter().map(|t| Duration::new(t.tv_sec as u64, t.tv_usec as u32 * 1000)).sum();
+        let now = used
+            .iter()
+            .map(|t| Duration::new(t.tv_sec as u64, t.tv_usec as u32 * 1000))
+            .sum();
         let since = now - self.last;
         self.last = now;
         since
@@ -111,7 +126,10 @@ mod tests {
             x = std::hint::black_box(x.wrapping_mul(31).wrapping_add(7));
         }
         let burned = cpu.since_last();
-        assert!(burned >= Duration::from_millis(200), "{burned:?} after a 300 ms burn");
+        assert!(
+            burned >= Duration::from_millis(200),
+            "{burned:?} after a 300 ms burn"
+        );
         assert_eq!(cpu.last, total + burned);
     }
 }

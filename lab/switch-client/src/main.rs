@@ -1,6 +1,7 @@
 //! Asks a series' frames over raw QUIC and, when the network changes, reconnects or migrates; one row per event.
 //! `lab/switch-client/README.md`.
 
+#[cfg(any(target_os = "linux", target_os = "android"))]
 mod netlink;
 mod path;
 mod rows;
@@ -23,7 +24,8 @@ pub enum Mode {
 
 #[derive(Clone, Copy, PartialEq, Debug, ValueEnum)]
 pub enum Trigger {
-    /// The OS's word: an rtnetlink message after which the route to the server leaves from another address.
+    /// The OS's word (an rtnetlink message, or a `--monitor` line) after which the route to the server leaves from
+    /// another address.
     Os,
     /// `--silence-ms` with frames owed and no media byte since the oldest owed ask, a closed connection, or a
     /// failed send or write.
@@ -74,6 +76,12 @@ pub struct Args {
     /// Android: a network up beside the default (mobile kept up), moved to while the default has no route.
     #[arg(long)]
     pub standby: Option<path::NetId>,
+    /// `sh -c CMD` for the run's length; each line it writes is the OS's word (Apple's path monitor).
+    #[arg(long)]
+    pub monitor: Option<String>,
+    /// The sources to bind, in order of preference; the first one held stands in for the route's.
+    #[arg(long, value_delimiter = ',')]
+    pub sources: Vec<std::net::IpAddr>,
     /// `MS=CMD` or `first_byte:F=CMD`: `sh -c CMD` at MS ms on the rows' clock, or at frame F's first byte; repeatable.
     #[arg(long, value_parser = switch)]
     pub switch: Vec<Switch>,
@@ -97,7 +105,10 @@ fn switch(s: &str) -> Result<Switch> {
         Some(frame) => When::FirstByte(frame.parse()?),
         None => When::At(std::time::Duration::from_millis(when.parse()?)),
     };
-    Ok(Switch { when, command: command.to_string() })
+    Ok(Switch {
+        when,
+        command: command.to_string(),
+    })
 }
 
 fn frames(s: &str) -> Result<(u32, u32)> {
@@ -124,31 +135,93 @@ fn main() -> Result<()> {
     let runtime = tokio::runtime::Runtime::new()?;
     runtime.block_on(async {
         let _ = wtransport::tls::rustls::crypto::ring::default_provider().install_default();
-        let netlink = signals.clone();
-        let (seen, mut kinds) = tokio::sync::mpsc::unbounded_channel();
-        match netlink::watch(seen) {
-            Ok(()) => drop(tokio::spawn(async move {
-                while let Some((at, kind)) = kinds.recv().await {
-                    let _ = netlink.send(run::Signal::Netlink(at, kind));
-                }
-            })),
-            Err(err) => eprintln!("no rtnetlink watch: {err}"),
-        }
+        #[cfg(any(target_os = "linux", target_os = "android"))]
+        watch_netlink(signals.clone());
+        let _monitor = match &args.monitor {
+            Some(command) => Some(monitor(command, signals)?),
+            None => None,
+        };
         run::run(&args, rows, watch).await
     })
+}
+
+#[cfg(any(target_os = "linux", target_os = "android"))]
+fn watch_netlink(signals: tokio::sync::mpsc::UnboundedSender<run::Signal>) {
+    let (seen, mut kinds) = tokio::sync::mpsc::unbounded_channel();
+    match netlink::watch(seen) {
+        Ok(()) => drop(tokio::spawn(async move {
+            while let Some((at, kind)) = kinds.recv().await {
+                let _ = signals.send(run::Signal::Netlink(at, kind));
+            }
+        })),
+        Err(err) => eprintln!("no rtnetlink watch: {err}"),
+    }
+}
+
+/// Each line `command` writes is sent as `Signal::Monitor`, stamped on arrival; the child dies with the handle.
+fn monitor(
+    command: &str,
+    signals: tokio::sync::mpsc::UnboundedSender<run::Signal>,
+) -> Result<tokio::process::Child> {
+    use tokio::io::AsyncBufReadExt;
+    let mut child = tokio::process::Command::new("sh")
+        .arg("-c")
+        .arg(command)
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::piped())
+        .kill_on_drop(true)
+        .spawn()
+        .with_context(|| format!("--monitor {command}"))?;
+    let mut lines = tokio::io::BufReader::new(child.stdout.take().context("no stdout")?).lines();
+    tokio::spawn(async move {
+        while let Ok(Some(line)) = lines.next_line().await {
+            if signals
+                .send(run::Signal::Monitor(Instant::now(), line))
+                .is_err()
+            {
+                break;
+            }
+        }
+    });
+    Ok(child)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// Each line the monitor's command writes arrives as one `Monitor` signal, in order.
+    #[tokio::test]
+    async fn each_monitor_line_is_one_signal() {
+        let (signals, mut got) = tokio::sync::mpsc::unbounded_channel();
+        let _child = monitor("printf 'satisfied en0\\nunsatisfied\\n'", signals).unwrap();
+        for want in ["satisfied en0", "unsatisfied"] {
+            match got.recv().await {
+                Some(run::Signal::Monitor(_, line)) => assert_eq!(line, want),
+                _ => panic!("no {want}"),
+            }
+        }
+    }
+
     /// A switch is due at a time in ms or at a frame's first byte, and its command keeps any later `=`.
     #[test]
     fn a_switch_names_its_moment_then_its_command() {
         let at = switch("8000=svc wifi disable").unwrap();
-        assert_eq!(at, Switch { when: When::At(std::time::Duration::from_secs(8)), command: "svc wifi disable".into() });
+        assert_eq!(
+            at,
+            Switch {
+                when: When::At(std::time::Duration::from_secs(8)),
+                command: "svc wifi disable".into()
+            }
+        );
         let on = switch("first_byte:16=settings put global k=1").unwrap();
-        assert_eq!(on, Switch { when: When::FirstByte(16), command: "settings put global k=1".into() });
+        assert_eq!(
+            on,
+            Switch {
+                when: When::FirstByte(16),
+                command: "settings put global k=1".into()
+            }
+        );
         assert!(switch("soon=x").is_err() && switch("8000").is_err());
     }
 }

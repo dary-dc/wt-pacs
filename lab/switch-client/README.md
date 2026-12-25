@@ -22,12 +22,14 @@ switch-client --url https://HOST:4433/ --cert-sha256 HEX --mode migrate|reconnec
 | --- | --- |
 | `--mode` | `reconnect`, `migrate`, or `none`: an unbound socket, and on a change only the `change` row |
 | `--zero-rtt` | reconnect only: the new connection's first ask in 0-RTT when the session ticket allows it |
-| `--trigger os` | an rtnetlink message (links, addresses, routes, policy rules) after which the route to the server leaves from another address |
+| `--trigger os` | an rtnetlink message (links, addresses, routes, policy rules), or a `--monitor` line, after which the route to the server leaves from another address |
 | `--trigger stall` | `--silence-ms` with a frame owed and no media byte since the oldest owed ask was written; the connection closed; a failed write on the control stream; or a failed send on the current socket |
 | `--ask pace` | one `request_frame` every `--pace-ms`, each frame of `--frames` once, in order: the viewer's one-at-a-time ask |
 | `--ask fill` | one `stream_frames` of `--frames` |
 | `--network` | Android: the first socket bound to that `netId` by `android_setsocknetwork`; absent, to the default network's (§The phone) |
 | `--standby` | Android: a network up beside the default (mobile kept up); a change moves to it while the default has no route |
+| `--monitor` | `sh -c CMD` for the run's length; each line it writes is the OS's word (Apple's path monitor, `lab/native-change-on-apple/monitor.swift`) |
+| `--sources` | `A,B,...`: the first the host still holds is the source, in place of the route's (one host, `docs/transport/evidence/native-change-on-apple.md` §2) |
 | `--switch` | `sh -c CMD` once, at `MS` on the rows' clock (from the client's start, its dial included) or right after frame `F`'s first byte; repeatable |
 
 A reconnect asks again what it is still owed: a fill from its first frame not yet whole, a pace each frame asked and not
@@ -53,6 +55,7 @@ stamp): sort by `t_us`.
 | `handshake` | it is established | `1rtt`, `0rtt_accepted`, `0rtt_rejected`, `0rtt_unavailable` (no ticket allowing early data) |
 | `answered` | a socket's first datagram in: on the new path, the first packet the server answered | `socket=N` |
 | `netlink` | an rtnetlink message arrived, logged under either trigger | its kind (`new_rule`, `del_rule` among them) |
+| `monitor` | a `--monitor` line arrived, logged under either trigger | the line |
 | `change` | the change was seen | the trigger, the old and new source |
 | `move` | migrate: the session was moved to the new socket | `socket=N` |
 | `keep`, `close` | reconnect beside a live old address: what the old connection keeps; its close once paid | `conn=N`, `frames=` |
