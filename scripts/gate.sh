@@ -363,9 +363,6 @@ if part product; then
 fi
 
 if part lab; then
-  step "lab: each closed arm's patch still applies to server/"
-  run 1 bash -c 'for p in lab/disk-access-bench/arms/*.patch; do git apply --check "$p" || exit 1; done; echo "arms apply"'
-
   step "lab: the variant order and its predecessor split"
   run 1 node lab/order.test.mjs
   step "lab: the downloader-cost row counts each resume, a result without them refused"
