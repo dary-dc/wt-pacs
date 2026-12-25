@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 20:40 UTC
-heartbeat: 2026-12-25 21:34 UTC
+heartbeat: 2026-12-25 21:42 UTC
 by: oqXiSG5w
-outputs: claude/computer-receive-cost, 1ea78a882, PR 922
+outputs: claude/computer-receive-cost, 9072a2d51, PR 922
 
 ## Resume
 
+2026-12-25 21:42 UTC: Counted: Linux and macOS in run 51851351102 at 1ea78a882; Windows alone in run 51852143824 at 9072a2d51 (its build swaps fixed after the counted run started). Next: wait both, download artifacts (gh api repos/dary-dc/wt-pacs/actions/runs/RUN/artifacts) into lab/recv-cost/rows/, summary, §5, line doc, done.
 2026-12-25 21:34 UTC: Counted run pushed at 1ea78a882 (ROUNDS=7, COUNTED=yes; Windows untested past its build fix d4be7b5e0). Pilots not counted. Next: wait for the run (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/computer-receive-cost&event=push), download artifacts into lab/recv-cost/rows/, summary, §5, line doc, done.
 2026-12-25 21:21 UTC: PR 922 (draft, into claude/release-v0). Pilots (not counted): Linux and macOS ran at 588c59755; Windows failed on WSL bash, fixed at 3c0d96045 (portable_build: Git bash, cygpath). Next: Windows pilot at the tip; then ROUNDS=7 COUNTED=yes; rows into lab/recv-cost/rows/; §5.
 2026-12-25 21:01 UTC: 0a3e47b10: lever --peer-ack-every (a954a07f0, tested, two mutants caught), lab/recv-cost rewritten, workflow pushed (pilot ROUNDS=1, COUNTED=no). Local Linux pilot ran (not counted). Next: read the CI pilot (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/computer-receive-cost), fix, then set ROUNDS=7 COUNTED=yes, push, wait, commit rows, write §5.
