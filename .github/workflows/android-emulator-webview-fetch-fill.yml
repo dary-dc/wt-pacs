@@ -121,7 +121,7 @@ jobs:
         run: |
           for _ in $(seq 60); do python3 lab/session-survival/emulator_networks.py networks | grep -q CELLULAR || break; sleep 2; done
           echo "before the cell: $(python3 lab/session-survival/emulator_networks.py networks | grep -q CELLULAR && echo 'cellular up' || echo 'cellular down')"
-          adb shell "echo '_ --ignore-certificate-errors-spki-list=$(cat out/spki.txt) --ignore-certificate-errors' > /data/local/tmp/webview-command-line"
+          adb shell "echo '_ --ignore-certificate-errors-spki-list=$(cat out/spki.txt) --ignore-certificate-errors --log-net-log=/data/user/0/net.wtpacs.appshellprobe/cache/netlog.json' > /data/local/tmp/webview-command-line"
           lab/session-survival/fetch_fill_phone.sh out out/transport.json "$(cat out/get-origin.txt)"
           python3 lab/session-survival/handover.py summary out/handover.jsonl out/path.jsonl | tee out/summary.txt
           python3 lab/session-survival/handover.py lab-get-summary out/handover.jsonl out/lab-get.jsonl | tee out/summary-fetch.txt
@@ -132,6 +132,9 @@ jobs:
           pkill -f series-server || true
           adb shell rm -f /data/local/tmp/webview-command-line || true
           timeout 60 adb logcat -d -b crash > out/logcat-crash.txt 2>&1 || true
+          timeout 60 adb logcat -d > out/logcat.txt 2>&1 || true
+          adb shell am force-stop net.wtpacs.appshellprobe || true
+          timeout 120 adb exec-out run-as net.wtpacs.appshellprobe cat cache/netlog.json > out/netlog.json 2>&1 || true
           rm -f out/key.pem && cp emulator.log chromium.sha256 probe.sha256 out/ || true
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
