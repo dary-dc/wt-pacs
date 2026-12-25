@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-25 (#826); 12-24 (#750, #763, #812); 12-23 (#779, #781); 12-22 (#668; #624 over #623; #627; the WebSocket fallback; #673, #681); the rest
+Last verified 2026-12-25 (#826, #856); 12-24 (#750, #763, #812); 12-23 (#779, #781); 12-22 (#668; #624 over #623; #627; the WebSocket fallback; #673, #681); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file; git keeps them (`71550b59b`, `f09556301`, `7d564d6a4`; T7, decided: `9b067f95b`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, §The questions by number, which
 T1–T11 rest on) and [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md). Labels:
@@ -69,6 +69,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   by our metrics, neither chosen (A held best, its hold tuned); the ideal, ranges unheld on
   `stopped()`, a want when owed again, a skip re-sent; trial owed ([`../design/protocol-metrics.md`](../design/protocol-metrics.md); #826).
   §7: one form, ranges; today's frames land in fours on r150, cause owed.
+* **The list unheld** (12-25, draft #856 into `claude/messages-by-metrics`): `--want-skips-open` (lab), the list against
+  A at its best, pre-registered in [`../design/evidence/list-without-a-hold.md`](../design/evidence/list-without-a-hold.md); counted run under way.
 * **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
   at 10 Mbit/s or 80 ms, so open for a design ([`../transport/evidence/fill-cut-cost.md`](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered
