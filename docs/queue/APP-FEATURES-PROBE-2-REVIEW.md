@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 02:27 UTC
-heartbeat: 2026-12-25 02:28 UTC
+heartbeat: 2026-12-25 02:31 UTC
 by: XzX3ATzJ
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Blind review (§Reviews) of APP-FEATURES-PROBE-2 at claude/app-features-by-route
 
 ## Resume
 
+2026-12-25 02:31 UTC: 02:55 all cells recomputed (agree), pins re-read (WebKit 7624.2.5.10.5/7624.5.3.10.4, drafts 07/14/15, aioquic 1.2.0, wtransport 0.7.2: verbatim), order and pre-registration ok. Found B1 (by-hashes claim with CA trusted; brief's m1 not run), m1, m2, n1, n2. Next: findings.md, fix rows, line doc, done
 2026-12-25 02:28 UTC: 02:40 plan pushed; read probe.md Protocols 2-3, Results; pre-registration order checked against run times (ok; amendment text stamped 01:45, committed 01:35). Next: rows recomputed, quotes at pins, code/workflow, findings.md
 2026-12-25 02:27 UTC: claimed. Next: the brief.
 
