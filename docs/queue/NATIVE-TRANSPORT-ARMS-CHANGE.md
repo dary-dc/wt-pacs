@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 20:59 UTC
-heartbeat: 2026-12-25 22:00 UTC
+heartbeat: 2026-12-25 22:14 UTC
 by: era9wYme
-outputs: claude/native-transport-arms-change 5394e0527, draft PR 925
+outputs: claude/native-transport-arms-change 1d974a23a, draft PR 925
 
 ## Resume
 
+2026-12-25 22:14 UTC: 1d974a23a: pilots done (rows/pilot-1, pilot-3), §12 amended before counted rows; counted job (mutant then 10 rounds) run 51855914214 in flight. Next: download its artifact into lab/native-transport-change/rows/counted/, write §12.6 results, design line, lines doc, done.
 2026-12-25 22:00 UTC: Pilot 2 (51852236329) stopped at the switch-client's '-' columns; fixed 0c950db8c, pilot 3 in flight. Next: read it; then plan.json mutant, then counted.
 2026-12-25 21:42 UTC: Pilot 1 (run 51849905653) rows committed: app arms all work, HE3 moved; NQ arms void (cert hash not read; fixed e6aeda7f0). Pilot 2 run 51852236329 in flight. Next: read it; if NQ arms work, plan.json mode mutant, push, then counted.
 2026-12-25 21:11 UTC: 5394e0527: app, driver, readers, workflow pushed; draft PR 925 into claude/release-v0. Pilot run 51848582855 in flight (plan.json mode pilot). Next: read its artifact (gh api actions/runs/51848582855), fix, then mutant then counted (edit lab/native-transport-change/plan.json, push).
