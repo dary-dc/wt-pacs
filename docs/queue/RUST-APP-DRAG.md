@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 19:53 UTC
-heartbeat: 2026-12-25 20:11 UTC
+heartbeat: 2026-12-25 20:21 UTC
 by: vvSaF2Ky
 outputs: claude/rust-app-drag
 
 ## Resume
 
+2026-12-25 20:21 UTC: try 51840209917 read: the trial's swipe (from x=50 px) ends ~110 ms after the press (hover off at 35 logical px), motionevent from x=291 follows every move to 43; suspect the system back-gesture zone at the left edge cancelling the touch; run.sh loop lost its stdin to adb after arm 1 (fix: mapfile). Next: nav-mode arms, exclusion fix, rerun
 2026-12-25 20:11 UTC: waiting on try run 51840209917 (750e04f37); next: download rust-app-android artifact, read out/plain/drags/arms.jsonl and rows.json
 2026-12-25 20:01 UTC: b059f7514 protocol pushed; try run 51840209917 on 750e04f37 in progress; next: wait for it (gh api runs/51840209917), download rust-app-android artifact, read out/plain/drags
 2026-12-25 20:00 UTC: 750e04f37 pushed (probe rows + 10 drag arms in plain visit, workflow on this branch); CI rust-app run on it is the try; next: protocol section in docs/native/evidence/rust-app.md §Drag, then read the try's artifact
