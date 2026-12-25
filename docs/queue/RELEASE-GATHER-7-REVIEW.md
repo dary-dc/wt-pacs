@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 02:43 UTC
-heartbeat: 2026-12-25 02:45 UTC
+heartbeat: 2026-12-25 02:46 UTC
 by: dPiT1FSz
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" (the owner merges; this row does not) or f
 
 ## Resume
 
+2026-12-25 02:46 UTC: 03:08 UTC: 786 revert exact, run 51703365772 red / 51704977780 green read; 045ed37c2 read, native-client 17 pass, its Drop mutant killed by a_dropped_session_closes_its_connection. Next: series-server tests at tip, 50e3ee42d, 737 port, 798 finding.
 2026-12-25 02:45 UTC: 02:58 UTC: parts' second parents = reviewed commits but 798 (59ecae3d8: REPORT-ASKS-AGAIN blocked, its review never ran; reviewed is 58bc4e0bd); every merge tree = git merge-tree's automerge except conflicted files (+737 deploy/README.md). Next: read code conflicts (805, 737, 798 downloader.test.mjs, deploy/*), the fixes 045ed37c2 50e3ee42d, mutants.
 2026-12-25 02:43 UTC: claimed. Next: the brief.
 
