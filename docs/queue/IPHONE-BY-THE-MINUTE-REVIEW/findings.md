@@ -5,7 +5,7 @@ Blind review, 2026-12-25, of `docs/app/evidence/iphone-by-the-minute.md` on `cla
 
 ## How the sources were reopened
 
-Every page behind a met or a price was fetched again on 2026-12-25 14:10–14:30 UTC with `curl` (raw HTML, tags stripped,
+Every page behind a met or a price was fetched again on 2026-12-25 near 14:10 UTC with `curl` (raw HTML, tags stripped,
 entities and quotes normalised) and each quoted phrase was searched for: `check.py` reads `quotes-in.tsv` (79 phrases, 54 pages; a phrase is a quote's key words,
 not always the whole quote) and writes `quotes.tsv` (found in the text / found only in the raw HTML / missed, with the HTTP code). Pages
 `curl` could not read were reopened otherwise: Apple's documentation through its own JSON (`/tutorials/data/documentation/…json`),
