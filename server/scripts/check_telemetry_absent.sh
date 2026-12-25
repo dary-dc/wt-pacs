@@ -40,4 +40,4 @@ if grep -q 'transport::lab_levers' <(nm -C "$BIN") \
   exit 1
 fi
 
-echo "OK: no telemetry symbols, no lab controller and no lab lever in default build"
+echo "OK: no telemetry symbols and no lab lever in default build"

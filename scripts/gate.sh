@@ -350,7 +350,7 @@ if part product; then
     fi
     step "client: absence check (default bundle carries no telemetry)"
     run 1 bash client/scripts/check_telemetry_absent.sh
-    step "server: absence check (default release binary carries no Tap and no lab controller)"
+    step "server: absence check (default release binary carries no Tap and no lab lever)"
     run 1 bash server/scripts/check_telemetry_absent.sh
     step "absence check (the images and the default build carry no lab code)"
     run 1 bash scripts/check_lab_absent.sh
