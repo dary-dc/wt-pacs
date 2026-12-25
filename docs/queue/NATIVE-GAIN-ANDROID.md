@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 14:49 UTC
-heartbeat: 2026-12-25 16:21 UTC
+heartbeat: 2026-12-25 16:23 UTC
 by: XnFJN1bM
-outputs: claude/native-gain-android f7ecadb3a, draft PR 890
+outputs: claude/native-gain-android 1f6ab321c, draft PR 890
 
 ## Plan
 
@@ -27,3 +27,16 @@ Checked: page pushed before the first counted run; dry run first; counted run 8 
 2026-12-25 14:49 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-25: docs/app/evidence/native-gain-android.md (pre-registered at 0af154c22). The counted run was 51806019245 at bc98044c4: 8 rounds x 4 arms x 2 cycles, 64 tries, none void. Rows are in counted-51806019245/.
+Fixtures: one ubuntu-24.04 runner and its android-36 x86_64 emulator, WebView 162 (snapshot 1779747) in the app shell probe. The release tip's server ran with --raw-quic and no bbr-min-rtt-from-start. The series was 60 frames of 593 KiB. The switch client 2448c66c7 ran from adb shell on rtnetlink. Behaviour only; no phone's time.
+Measured, Wi-Fi lost while reading: page 30-981 ms, native 150-203, reconnect 126-245, migrate 136-183. Not decided under the 100 ms rule. Loss plus jump (derived): the Rust arms were shorter in 6/6/7 of 8.
+Wi-Fi lost in a fill: page 216-3084, Rust 108-260. Reconnect and migrate were shorter (6 and 7 of 8); native not decided. The jump and the late frames tie.
+At Wi-Fi's return the page was shorter than reconnect, because the emulator keeps cellular up and the page never re-dialled.
+Mechanism: in 3 of 16 losses the web view kept the dead session. The page saw cellular at 310-358 ms but waited 1.06-3.1 s for the close. Otherwise the kernel's word came about 35 ms before the web view's change, and the Rust handshake took 2 ms against 13-28.
+Not explained: a new Wi-Fi connection's first frame took 105-256 ms in 12 of 16 Rust tries.
+Prediction (a tie at every moment) refuted at the fill's loss and at the return.
+Action: PAGE-DIALS-AT-CHANGE and its review appended (ledger 0be7ccef4).
+Gate: --quick --no-browser stops at the WASM prerequisite here. The lab part was run by hand: GATE OK (log in the status dir). The comment budget, personal paths and links pass (3 pre-existing). native.md is 12 249 B. CI's gate did not run on PR 890.
+Outputs: claude/native-gain-android 1f6ab321c, draft PR 890 into claude/release-v0.
+For the owner: on Android our own transport is about a tenth of a second faster at a Wi-Fi loss, except when the web view keeps a dead connection (3 of 16). In those cases the page waited 1-3 s, which is the page's fault and is being fixed. After that fix, an Android app would be built for the iPhone's sake and for choosing the network, not for Android's wait.
