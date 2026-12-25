@@ -1039,6 +1039,21 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | RELEASE-REQUIRES-GATE-REVIEW (appended by GATE-ON-RELEASE-PRS-REVIEW, 12-25) | 12-25 02:40 | RELEASE-REQUIRES-GATE done | blind, §Reviews; reads the rulesets; not merged | 12-31 20:00 |
 | ZERO-RTT-SERVER-COST-FIX (appended by ZERO-RTT-SERVER-COST-REVIEW, 12-25: the early-data gate fails open when the handshake ends uncompleted, and its test gates only the first message; the page's scope, the ticket store's reach, the owed cell) | 12-25 02:45 | — | `claude/zero-rtt-server-cost`, PR 857 updated; never merged by itself | 12-28 12:00 |
 | ZERO-RTT-SERVER-COST-FIX-REVIEW (appended by ZERO-RTT-SERVER-COST-REVIEW, 12-25) | 12-25 02:45 | ZERO-RTT-SERVER-COST-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
+| CHANNELS-NATIVE-CODE (the coordinating session, 12-25: inside a native app, every way between the app's language, our core and the screen) | 12-25 02:50 | — | `claude/channels-native-code` from `claude/page-native-channels`; one evidence page, a draft PR into it | 12-27 12:00 |
+| CHANNELS-CROSS-PLATFORM (the coordinating session, 12-25: every channel in the frameworks that write one app for both phones) | 12-25 02:50 | — | `claude/channels-cross-platform` from `claude/page-native-channels`; one evidence page, a draft PR into it | 12-27 12:00 |
+| CHANNELS-ENGINE-WITHOUT-WEB (the coordinating session, 12-25: our page's logic in a script engine with no web view) | 12-25 02:50 | — | `claude/channels-engine-without-web` from `claude/page-native-channels`; one evidence page, a draft PR into it | 12-27 12:00 |
+| APP-ROUTES-WIDE-SEARCH (the coordinating session, 12-25: the app routes nobody here has listed yet) | 12-25 02:50 | — | `claude/app-routes-wide-search` from `claude/page-native-channels`; one evidence page, a draft PR into it | 12-27 12:00 |
+| CHANNELS-PORT-TO-WORKER (the coordinating session, 12-25: does a native part reach our worker without the page's main thread; a run on the emulator and the simulators) | 12-25 02:50 | PAGE-NATIVE-CHANNELS done | `claude/channels-port-to-worker` from `claude/page-native-channels`; a CI job and one evidence page, a draft PR into it | 12-28 12:00 |
+| CHANNELS-PORT-TO-WORKER-REVIEW | 12-25 02:50 | CHANNELS-PORT-TO-WORKER done | blind, §Reviews; not merged | 12-30 12:00 |
+| CHANNELS-DESKTOP (the coordinating session, 12-25: the same question for computers) | 12-25 06:20 | WEEK-RESET done | `claude/channels-desktop` from `claude/page-native-channels`; one evidence page, a draft PR into it | 12-31 12:00 |
+| CHANNELS-JOINED (the coordinating session, 12-25: one table, every route by every channel, and what it changes in the order of the routes) | 12-25 02:50 | CHANNELS-NATIVE-CODE done, CHANNELS-CROSS-PLATFORM done, CHANNELS-ENGINE-WITHOUT-WEB done, APP-ROUTES-WIDE-SEARCH done | `claude/channels-joined` from `claude/page-native-channels`, the four branches merged in; a draft PR into it | 12-31 12:00 |
+| CHANNELS-JOINED-REVIEW | 12-25 02:50 | CHANNELS-JOINED done | blind, §Reviews; it also opens the sources of the four pages, which have no review of their own; not merged | 12-31 12:00 |
+| WHAT-STAYS-LIST (the coordinating session, 12-25: every place the product keeps more than one way, for the owner to say what stays) | 12-25 02:50 | CODE-THE-PRODUCT-RUNS done | `docs/queue/what-stays-list.md` on this branch | 12-26 12:00 |
+| OPEN-PRS-NOTHING-LOST-1 (the coordinating session, 12-25: open PRs from 600 up: is anything important parked and forgotten) | 12-25 02:50 | — | `docs/queue/OPEN-PRS-NOTHING-LOST-1/table.md` on this branch | 12-26 20:00 |
+| OPEN-PRS-NOTHING-LOST-2 (the coordinating session, 12-25: the same, PRs 400 to 599) | 12-25 06:20 | WEEK-RESET done | `docs/queue/OPEN-PRS-NOTHING-LOST-2/table.md` on this branch | 12-31 12:00 |
+| OPEN-PRS-NOTHING-LOST-3 (the coordinating session, 12-25: the same, PRs below 400) | 12-25 06:20 | WEEK-RESET done | `docs/queue/OPEN-PRS-NOTHING-LOST-3/table.md` on this branch | 12-31 12:00 |
+| CODE-NOT-RUN-IS-TESTED (the coordinating session, 12-25: the product lines no reader's run reached: does a test reach each) | 12-25 06:20 | WEEK-RESET done, CODE-THE-PRODUCT-RUNS-REVIEW done | `claude/code-not-run-is-tested` from `claude/release-v0`, a draft PR into it | 12-31 12:00 |
+| CODE-NOT-RUN-IS-TESTED-REVIEW | 12-25 06:20 | CODE-NOT-RUN-IS-TESTED done | blind, §Reviews; not merged | 12-31 12:00 |
 
 ## The phone: one sitting
 
@@ -8050,3 +8065,75 @@ explanation for the owner. Not merged: the owner decides.
 
 Blind, §Reviews: mutants A, B and C of `mutants.diff` redone against the new test; the corrected sentences against the
 sources quoted in the findings; nothing outside the four items changed.
+
+### CHANNELS-NATIVE-CODE (the coordinating session, 2026-12-25)
+
+*Common to the channel rows.* The owner, 12-25: "we need to know about every possible channel in every possible app route. We might even need to consider or search for other app routes." Read first `docs/app/evidence/routes-without-a-link.md` (all, §7 is the model) and `docs/app/evidence/features-by-route.md` on `claude/page-native-channels`; do not repeat what they hold. For **each** channel: who starts it and its direction; binary or text; an event or a call that waits; which threads and processes it touches; copies of a frame's bytes, counted from the source; whether it can carry a decoded frame or only gestures; the oldest system or version; its state (stable, preview, dropped); what our code writes on each side. Every cell cites the vendor's page or the source line, quoted; "does not exist" needs such a line, else "not found". Label each figure measured, read or theory. Nothing is ruled out here: the pros, cons and needs, in the frame the other pages use. Phones first. Nothing is posted anywhere. Ends with a plain-prose explanation for the owner, twenty lines at most.
+
+*This row.* The routes with no web view and our core in Rust or C: Kotlin with Compose, Swift with SwiftUI or UIKit, full Rust, Kotlin Multiplatform. (1) App language to core and back: JNI (arrays copied or pinned, direct `ByteBuffer`, `@CriticalNative`, callbacks from a native thread), UniFFI and its cost, Swift's C interop, Kotlin/Native's cinterop, a C ABI with function pointers. (2) Core to screen with no copy through the app's language: `ANativeWindow`, `AHardwareBuffer`, `SurfaceControl`, `SurfaceTexture`, Vulkan or GL import; `CVPixelBuffer` and `IOSurface`, `CAMetalLayer`, `AVSampleBufferDisplayLayer`; which of them hold a 12-bit or 16-bit gray sample. (3) The hardware decoder's output on each, and whether the core reads it. (4) Which part of our present browser client is written again on each route.
+
+### CHANNELS-CROSS-PLATFORM (the coordinating session, 2026-12-25)
+
+*Common:* the first paragraph of §CHANNELS-NATIVE-CODE's brief, all of it.
+
+*This row.* One section a framework: React Native (JSI, Turbo Modules, Fabric views, `ArrayBuffer` shared with native, worklets on another thread), Flutter (`dart:ffi`, platform channels, `Texture`, external typed data, isolates, platform views), MAUI (P/Invoke, handlers, `HybridWebView`), Capacitor and Cordova (what their bridge is underneath, and whether bytes cross as text), Tauri on phones (commands, raw payloads, channels, its custom scheme), NativeScript, Compose Multiplatform. For each: can it carry a frame with no copy, can our core call into it from its own thread, and does the framework force a link that a plain app would not have?
+
+### CHANNELS-ENGINE-WITHOUT-WEB (the coordinating session, 2026-12-25)
+
+*Common:* the first paragraph of §CHANNELS-NATIVE-CODE's brief, all of it.
+
+*This row.* Our page's logic (`client/`: what to ask for, the window of frames, the gestures) kept in its own language, run by a script engine inside the app, with network, decode and paint native: JavaScriptCore on iOS, Android's `JavaScriptEngine` library, Hermes, V8 or QuickJS embedded. For each: does it run inside the app's process, is there compilation to machine code on iOS (Apple's rule, quoted), WebAssembly, workers, native functions called directly, bytes shared without a copy, its size in the app, who keeps it up to date. Then list, by file, which of our modules could run there unchanged and which touch the page (`document`, `canvas`, `Worker`, `fetch`, `WebTransport`). It decides whether "one logic, two apps, no web view" exists as a route.
+
+### APP-ROUTES-WIDE-SEARCH (the coordinating session, 2026-12-25)
+
+*Common:* the first paragraph of §CHANNELS-NATIVE-CODE's brief, all of it.
+
+*This row.* Search widely, then name each route not in `routes-without-a-link.md`: an engine other than the system's (GeckoView, an embedded Chromium, Servo; Apple's BrowserEngineKit and where it is allowed), the installed web app (Trusted Web Activity, Home Screen web apps) and what it changes in network and memory, Skia, wgpu, Slint, Qt, Godot or Unity as the drawing layer, Swift on Android and Skip, Lynx, Valdi, Kotlin/Native, and what the search itself brings up. One paragraph and one table line a route: how it works, its channels, its network (can our own QUIC with migration run in it), its decoder and paint, bit depth, state and who maintains it, what of our code stays. Then the three the owner should look at beside the present ones, and the ones that fall by a hard fact, with the fact quoted. Look first at open source medical viewers and at apps that move many large pictures: which route did they take, by their own word.
+
+### CHANNELS-PORT-TO-WORKER (the coordinating session, 2026-12-25)
+
+*Common:* the first paragraph of §CHANNELS-NATIVE-CODE's brief, all of it.
+
+*This row, a run.* §7 of `routes-without-a-link.md` holds, as theory, that a message port can be handed to our worker so that the page's main thread is out of the way. Try it: on the Android emulator (`createWebMessageChannel`, and `addWebMessageListener` for the control) and, for whatever iOS offers that reaches a worker, on the simulators. Two arms interleaved, 20 pairs: to the main thread and passed on, and straight to the worker; with the main thread idle and with it held for 50 ms at a time. Report bytes exact, order kept, arrival latency (p50, p95). One size a DBT frame has and one a gesture has. The host is an emulator: say it orders the arms and gives no phone figure. Reuse the shells in `claude/app-shell-*`; write no new one.
+
+### CHANNELS-PORT-TO-WORKER-REVIEW
+
+As §Reviews; also break the handing-over on purpose and see the test fail, and check that the held main thread was really held.
+
+### CHANNELS-DESKTOP (the coordinating session, 2026-12-25)
+
+*Common:* the first paragraph of §CHANNELS-NATIVE-CODE's brief, all of it.
+
+*This row.* Computers, second in order: Electron (main to renderer, `MessagePort`, utility process, native addons, shared memory or its absence), WebView2 (`PostSharedBufferToScript`, host objects), WKWebView on macOS, CEF, Tauri, Qt, Compose for desktop. The browser product stays the fallback on computers. Which one lets one core serve phones and computers?
+
+### CHANNELS-JOINED (the coordinating session, 2026-12-25)
+
+One table: every route in a row, every way of crossing in a column group (app language to core, page to native, core to screen), in the frame of `routes-without-a-link.md`, with the evidence pages behind it; add CHANNELS-DESKTOP and CHANNELS-PORT-TO-WORKER where they are done, else name them as owed. Open again the source of each cell that decides something. Then: which routes carry frames with no copy through a script or a web engine; which only need gestures to cross; which new route deserves the owner's look; and what changes, if anything, in the provisional order. Routes with no link inside go first (the owner, 12-25). An order is a recommendation, not a decision: write what would turn it. Update `docs/app/decision.md` only with a pointer. Ends with the plain-prose explanation for the owner.
+
+### CHANNELS-JOINED-REVIEW
+
+As §Reviews; also open at least 25 sources over the four evidence pages, all the "does not exist" ones first, and list each cell whose source does not say it.
+
+### WHAT-STAYS-LIST (the coordinating session, 2026-12-25)
+
+The owner, 12-25, on new designs replacing the old way: "that depends. We don't want always that. Sometimes severals paths are wanted, but generally, except it's a product decision, only one remains. I would propose to move to a pending or todo whenever something like that is found, because it might be product decision too to decide what stays." So: one living list, `docs/queue/what-stays-list.md`, on this branch. A line for every place the release keeps two or more ways to do one thing, or a thing nobody uses. Start from `docs/queue/CODE-THE-PRODUCT-RUNS/findings-census.md` (the 13 on the owner, the 9 on nobody, the 6 on a run), `docs/what-the-product-runs.md` on `claude/code-the-product-runs`, `docs/paths-inventory.md`, SIMPLIFY-NOW, LAB-FLAGS-OWNED, UNCALLED-CODE; check each against `claude/release-v0` with PR 854 in. Each line: **what it is for** in plain words, who asked for it and when (its commit or document), who uses it today, what a reader or an operator would lose without it, whether it comes back in the native app, the options, a recommendation, and *yours to decide* or *already decided* with the owner's words. Where two sources disagree, say which is right today. Order: what a reader could notice first. The purposes come from the commits and the documents, never from the name. Remove nothing; ask nothing twice.
+
+### OPEN-PRS-NOTHING-LOST-1 (the coordinating session, 2026-12-25)
+
+The owner, 12-25: "just to be sure we r not loosing nothing important, tell me about these and others in this sate" (reviewed or finished work that is in no batch). For each open PR from 600 up (read by api.github.com without a credential): is its content in `claude/release-v0` or in PR 854 (compare the content, not only the ancestry), replaced by a later PR (name it), waiting on a named decision, waiting on nothing (forgotten), or a study whose page should be in the release's `docs/`? One line each: what it gives, state of its review and gate, verdict, next step. Head the page with the forgotten ones and the ones with something a reader would gain. Close no PR, delete nothing, merge nothing. Append a row only for a forgotten change with a clear gain, at most five.
+
+### OPEN-PRS-NOTHING-LOST-2 (the coordinating session, 2026-12-25)
+
+As OPEN-PRS-NOTHING-LOST-1, for the open PRs 400 to 599.
+
+### OPEN-PRS-NOTHING-LOST-3 (the coordinating session, 2026-12-25)
+
+As OPEN-PRS-NOTHING-LOST-1, for the open PRs below 400; most were absorbed by the unified branch, so check content, not branch names.
+
+### CODE-NOT-RUN-IS-TESTED (the coordinating session, 2026-12-25)
+
+`docs/what-the-product-runs.md` (`claude/code-the-product-runs`) lists the server and page lines that no reader's run reached: about 255 of error handling, 165 of the cold read, and the page's. Run the test suites with the same coverage tool: for each block still not reached, the smallest test through the store's or the transport's own test levers that reaches it, or the reason it cannot be reached (then a line in `docs/queue/what-stays-list.md`). Only blocks a reader can meet: a lost link, a bad file, a refused session, a slow disk. Mutate each new test. No new test lever in the product.
+
+### CODE-NOT-RUN-IS-TESTED-REVIEW
+
+As §Reviews; also rerun the coverage and mutate three of the tests.
