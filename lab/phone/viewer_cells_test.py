@@ -960,5 +960,23 @@ class PageScripts(unittest.TestCase):
         self.assertEqual((got["fill"]["made"], got["report"]["made"]), (1, 2))
 
 
+class PhoneByPackage(unittest.TestCase):
+    def test_the_intent_the_version_the_renderers_memory_and_the_forward_go_to_the_named_package_only(self):
+        """The person's own Chrome holds the plain DevTools socket and the channel under test the pid's: `Phone` attaches to
+        the named channel and no adb call it makes names the other one."""
+        import devtools_test as dt
+        d = dt.Device(self, {"chrome_devtools_remote": dt.STABLE, "chrome_devtools_remote_222": dt.BETA},
+                      {dt.STABLE: "111", dt.BETA: "222"})
+        phone = v.Phone(d.adb, d.port, dt.BETA)
+        phone.open("https://example.test/viewer")
+        phone.version()
+        phone.pss()
+        self.assertEqual(v.devtools.answering_package(d.port), dt.BETA)
+        calls = [" ".join(c) for c in d.calls()]
+        self.assertFalse([c for c in calls if dt.STABLE in c or c.endswith("localabstract:chrome_devtools_remote")])
+        for needed in ("android.intent.action.VIEW", "dumpsys package", "sandboxed_process"):
+            self.assertTrue(any(needed in c and dt.BETA in c for c in calls), needed)
+
+
 if __name__ == "__main__":
     unittest.main()
