@@ -1,0 +1,17 @@
+M-app  500ms         order  1: loss shown no; steps painted 7/7; view worker's longest silence 0.12 s; last frame 0.01 s after the last step; asks written 7; received 8
+M-app  500ms         order  6: loss shown no; steps painted 6/7; view worker's longest silence 0.54 s; last frame 0.02 s after the last step; asks written 7; received 8
+M-app  500ms         order 16: loss shown no; steps painted 7/7; view worker's longest silence 0.12 s; last frame 0.02 s after the last step; asks written 7; received 8
+M-app  after-restore order  2: loss shown no; steps painted 7/7; view worker's longest silence 0.12 s; last frame 0.01 s after the last step; asks written 8; received 9
+M-app  after-restore order 10: loss shown no; steps painted 7/7; view worker's longest silence 0.12 s; last frame 0.02 s after the last step; asks written 8; received 9
+M-app  after-restore order 15: loss shown no; steps painted 7/7; view worker's longest silence 0.12 s; last frame 0.01 s after the last step; asks written 8; received 9
+M-net  500ms         order  4: loss shown no; steps painted 7/7; view worker's longest silence 0.12 s; last frame 0.02 s after the last step; asks written 7; received 8
+M-net  500ms         order  9: loss shown no; steps painted 7/7; view worker's longest silence 0.21 s; last frame 0.02 s after the last step; asks written 7; received 8
+M-net  500ms         order 14: loss shown no; steps painted 7/7; view worker's longest silence 0.17 s; last frame 0.02 s after the last step; asks written 7; received 8
+M-net  after-restore order  5: loss shown no; steps painted 7/7; view worker's longest silence 0.12 s; last frame 0.02 s after the last step; asks written 8; received 9
+M-net  after-restore order 11: loss shown no; steps painted 7/7; view worker's longest silence 0.12 s; last frame 0.02 s after the last step; asks written 8; received 9
+M-net  after-restore order 12: loss shown no; steps painted 7/7; view worker's longest silence 0.13 s; last frame 0.02 s after the last step; asks written 8; received 9
+safari 500ms         order  8: loss shown yes; steps painted 2/7; view worker's longest silence 15.04 s; last frame 13.40 s after the last step; asks written 6; received 7
+safari 500ms         order 17: loss shown yes; steps painted 2/7; view worker's longest silence 15.03 s; last frame 12.47 s after the last step; asks written 6; received 7
+safari after-restore order  3: loss shown yes; steps painted 2/7; view worker's longest silence 15.04 s; last frame 12.41 s after the last step; asks written 7; received 8
+safari after-restore order  7: loss shown yes; steps painted 2/7; view worker's longest silence 15.03 s; last frame 13.40 s after the last step; asks written 7; received 8
+safari after-restore order 13: loss shown yes; steps painted 2/7; view worker's longest silence 15.03 s; last frame 12.38 s after the last step; asks written 7; received 8

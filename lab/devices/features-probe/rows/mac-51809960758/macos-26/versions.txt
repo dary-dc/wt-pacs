@@ -1,0 +1,7 @@
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+Safari 27.2 21625.2.8.18.4
+/System/Library/Frameworks/WebKit.framework 21624.5.1.11.3
+/System/Cryptexes/App/System/Library/Frameworks/WebKit.framework 2026-12-25 15:54:24.203 defaults[6808:24116] 
+arm64

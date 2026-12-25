@@ -1,0 +1,59 @@
+500ms order 1 M-app Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko): frame 1 not painted in 60 s
+500ms order 4 M-net Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko): frame 1 not painted in 60 s
+500ms order 6 M-app Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko): frame 1 not painted in 60 s
+500ms order 8 safari Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+  decoder.js:10ts: longest silence 0.12 s from 4.51
+  decoder.js:37fy: longest silence 0.12 s from 4.51
+  decoder.js:j9dz: longest silence 0.12 s from 25.08
+  downloader.js:ltgd: longest silence 0.12 s from 25.08
+  view-worker.js:4w1b: longest silence 15.04 s from 0.00; lost at 15.32, draws after it: yes, by 15.43
+500ms order 9 M-net Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko): frame 1 not painted in 60 s
+500ms order 14 M-net Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko): frame 1 not painted in 60 s
+500ms order 16 M-app Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko): frame 1 not painted in 60 s
+500ms order 17 safari Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+  decoder.js:aios: longest silence 0.12 s from 30.90
+  decoder.js:og2v: longest silence 0.12 s from 30.90
+  decoder.js:oypm: longest silence 0.12 s from 28.09
+  downloader.js:0ocf: longest silence 0.12 s from 30.90
+  view-worker.js:9ljy: longest silence 15.05 s from 0.00; lost at 15.05, draws after it: yes, by 16.47
+    after port.postMessage 23 ms from 16.45
+after-restore order 2 M-app Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko): frame 1 not painted in 60 s
+after-restore order 3 safari Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+  decoder.js:48ga: longest silence 0.13 s from 16.37
+    after the restore: steps again from 16.59, longest silence 0.12 s from 33.26
+  decoder.js:bzr3: longest silence 0.13 s from 16.37
+    after the restore: steps again from 16.59, longest silence 0.12 s from 48.37
+  decoder.js:ohv0: longest silence 0.12 s from 48.37
+    after the restore: steps again from 16.59, longest silence 0.12 s from 48.37
+  downloader.js:3gox: longest silence 0.12 s from 16.37
+    after the restore: steps again from 16.59, longest silence 0.12 s from 33.26
+  view-worker.js:exxg: longest silence 16.43 s from 0.00; lost at 16.43, draws after it: yes, by 16.43
+    after the restore: steps again from 16.59, longest silence 15.50 s from 16.59
+    after postMessage 392 ms from 31.70
+after-restore order 5 M-net Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko): frame 1 not painted in 60 s
+after-restore order 7 safari Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+  decoder.js:b22r: longest silence 0.12 s from 24.21
+    after the restore: steps again from 15.66, longest silence 0.12 s from 24.21
+  decoder.js:dumm: longest silence 0.12 s from 6.60
+    after the restore: steps again from 15.66, longest silence 0.12 s from 24.21
+  decoder.js:nb0v: longest silence 0.12 s from 45.98
+    after the restore: steps again from 15.66, longest silence 0.12 s from 45.98
+  downloader.js:h4j3: longest silence 0.12 s from 6.60
+    after the restore: steps again from 15.66, longest silence 0.12 s from 24.21
+  view-worker.js:5zjo: longest silence 15.06 s from 0.00; lost at 15.44, draws after it: yes, by 15.55
+    after the restore: steps again from 15.66, longest silence 15.04 s from 15.66
+after-restore order 10 M-app Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko): frame 1 not painted in 60 s
+after-restore order 11 M-net Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko): frame 1 not painted in 60 s
+after-restore order 12 M-net Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko): frame 1 not painted in 60 s
+after-restore order 13 safari Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+  decoder.js:8k6c: longest silence 0.12 s from 7.19
+    after the restore: steps again from 15.71, longest silence 0.12 s from 28.29
+  decoder.js:xhhn: longest silence 0.12 s from 7.19
+    after the restore: steps again from 15.71, longest silence 0.12 s from 19.84
+  decoder.js:zdob: longest silence 0.12 s from 7.19
+    after the restore: steps again from 15.71, longest silence 0.12 s from 28.29
+  downloader.js:dtdn: longest silence 0.12 s from 7.19
+    after the restore: steps again from 15.71, longest silence 0.12 s from 28.29
+  view-worker.js:ooi4: longest silence 15.14 s from 15.62; lost at 15.42, draws after it: yes, by 15.52
+    after the restore: steps again from 15.71, longest silence 15.05 s from 15.71
+after-restore order 15 M-app Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko): frame 1 not painted in 60 s

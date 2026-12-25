@@ -1,0 +1,17 @@
+M-app  500ms         order  1: VOID frame 1 not painted in 60 s
+M-app  500ms         order  6: VOID frame 1 not painted in 60 s
+M-app  500ms         order 16: VOID frame 1 not painted in 60 s
+M-app  after-restore order  2: VOID frame 1 not painted in 60 s
+M-app  after-restore order 10: VOID frame 1 not painted in 60 s
+M-app  after-restore order 15: VOID frame 1 not painted in 60 s
+M-net  500ms         order  4: VOID frame 1 not painted in 60 s
+M-net  500ms         order  9: VOID frame 1 not painted in 60 s
+M-net  500ms         order 14: VOID frame 1 not painted in 60 s
+M-net  after-restore order  5: VOID frame 1 not painted in 60 s
+M-net  after-restore order 11: VOID frame 1 not painted in 60 s
+M-net  after-restore order 12: VOID frame 1 not painted in 60 s
+safari 500ms         order  8: loss shown yes; steps painted 2/7; view worker's longest silence 15.04 s; last frame 12.36 s after the last step; asks written 6; received 7
+safari 500ms         order 17: loss shown yes; steps painted 2/7; view worker's longest silence 15.05 s; last frame 13.44 s after the last step; asks written 6; received 7
+safari after-restore order  3: loss shown yes; steps painted 2/7; view worker's longest silence 15.50 s; last frame 15.46 s after the last step; asks written 8; received 8
+safari after-restore order  7: loss shown yes; steps painted 2/7; view worker's longest silence 15.04 s; last frame 15.26 s after the last step; asks written 8; received 8
+safari after-restore order 13: loss shown yes; steps painted 2/7; view worker's longest silence 15.05 s; last frame 15.31 s after the last step; asks written 8; received 8
