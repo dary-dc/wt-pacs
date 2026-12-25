@@ -1181,6 +1181,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | RUST-APP-TRIAL-REVIEW | 12-25 14:45 | RUST-APP-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
 | RUST-APP-DRAG (appended by RUST-APP-TRIAL, 12-25: the Rust app's slider does not follow a drag on Android) | 12-25 17:10 | RUST-APP-TRIAL done | `claude/rust-app-drag` from `claude/rust-app-trial`; the evidence page extended; a draft PR into `claude/rust-app-trial` | 12-28 20:00 |
 | RUST-APP-DRAG-REVIEW | 12-25 17:10 | RUST-APP-DRAG done | blind, §Reviews; merge rule as the newest Amendment allows | 12-29 20:00 |
+| RUST-APP-FLICK (appended by RUST-APP-DRAG, 12-25: a fast drag lands short on Android) | 12-25 22:40 | RUST-APP-DRAG done | `claude/rust-app-flick` from `claude/rust-app-drag`; the evidence page extended; a draft PR into `claude/rust-app-drag` | 12-29 20:00 |
+| RUST-APP-FLICK-REVIEW | 12-25 22:40 | RUST-APP-FLICK done | blind, §Reviews; merge rule as the newest Amendment allows | 12-29 23:00 |
 | RUST-APP-TRIAL-FIX (appended by RUST-APP-TRIAL-REVIEW, 12-25: B1 the lab lock, M1 the crop and the fitted paint, M2, M3 the drag check) | 12-25 20:15 | — | `claude/rust-app-trial`, commits on PR 901 | 12-28 20:00 |
 | RUST-APP-TRIAL-FIX-REVIEW | 12-25 20:15 | RUST-APP-TRIAL-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | UNDER-PAGE-WHOLE (the app-routes session, 12-25: the whole route where our page keeps only its controls) | 12-25 14:45 | — | `claude/under-page-whole` from `claude/paint-under-page-android`; a CI job on the emulator and the simulator, one evidence page; a draft PR into it | 12-28 20:00 |
@@ -9174,6 +9176,24 @@ trial's workflow; or the cause shown with the arm that removes it. Emulator: beh
 ### RUST-APP-DRAG-REVIEW
 
 As §Reviews; also rerun the drag from the review's own seed of start points and durations.
+
+### RUST-APP-FLICK (appended by RUST-APP-DRAG, 2026-12-25)
+
+*Plan.* `docs/native/evidence/rust-app.md` §The drag's results (run 51847393685, PR 929): with the slider kept from the
+back gesture, swipes of 200 ms (and from the thumb over 800 ms) end at 6–38 of 42 in every visit: each new frame's paint
+holds the window's thread 109–292 ms on SwiftShader, the moves after it never reach the slider, and Slint's slider takes
+no value from the release; the trial's corrected drag check (within 3 of 28) gets 23–24. *Decides:* whether the
+all-Rust slider follows a flick | the release's position is enough (a slider of ours over Slint's `TouchArea`, or the
+value set from the probe's release row) | the simplest fix, the paint left where it is | ; | the moves must reach it |
+the paint off the window's thread (the painter's work on a thread of its own, the image handed back to the window) |
+; | neither | name the backend's line that drops the moves, its version, and what a Slint app must do |. *Simplest first:*
+the release's position; then the paint off the thread for one arm. Name what each fix removes. *Checked by:* the drag's
+four visits of 15 arms as written, every arm within 42 ± 3 where the slider is kept, and the trial's drag check met; a
+fix undone on purpose fails them. Emulator: behaviour only.
+
+### RUST-APP-FLICK-REVIEW
+
+As §Reviews; also rerun the 200 ms swipes from the review's own seed of start points.
 
 ### RUST-APP-TRIAL-FIX (appended by RUST-APP-TRIAL-REVIEW, 2026-12-25)
 
