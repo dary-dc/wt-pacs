@@ -53,6 +53,9 @@ pub(crate) struct Media {
     asks: u32,
     #[cfg(feature = "lab-levers")]
     open: Option<OpenFrames>,
+    /// Entries from here are the exact file's, asked in a band of their own. `docs/client/evidence/exact-frames-as-further-indexes.md`
+    exact_from: Option<u32>,
+    exacts: u32,
 }
 
 /// The opening ask is served before the client opens control, so its stream may still be coming.
@@ -63,9 +66,9 @@ pub(crate) enum ControlStream {
 }
 
 impl Link {
-    pub(crate) fn quic(connection: QuicSession, control: ControlStream) -> Self {
+    pub(crate) fn quic(connection: QuicSession, control: ControlStream, exact_from: Option<u32>) -> Self {
         Self::Quic {
-            media: Media::default(),
+            media: Media { exact_from, ..Media::default() },
             control,
             connection,
             #[cfg(feature = "lab-levers")]
@@ -164,17 +167,40 @@ impl Link {
 }
 
 impl Media {
+    /// The stream's priority; quinn moves its header, already queued at 0, to it.
+    /// `docs/transport/evidence/ask-behind-fill-headers.md`.
+    fn rank(&mut self, idx: u32, ask: bool) -> i32 {
+        match (ask, self.exact_from) {
+            (true, Some(n)) if idx >= n => take_exact_priority(&mut self.exacts),
+            (true, _) => take_ask_priority(&mut self.asks),
+            (false, Some(_)) => take_priority(&mut self.fills).saturating_sub(EXACT_BAND),
+            (false, None) => take_priority(&mut self.fills),
+        }
+    }
+
     /// `whole` false is the lab stall's cut frame, whose stream must never finish.
     async fn send(&mut self, connection: &QuicSession, idx: u32, head: Bytes, body: Bytes, whole: bool, ask: bool) -> Result<()> {
         let mut uni = connection.open_uni().await?;
-        let priority = if ask { take_ask_priority(&mut self.asks) } else { take_priority(&mut self.fills) };
+        let priority = self.rank(idx, ask);
         let _ = uni.quic().set_priority(priority);
+        // Beside an exact file an ask's write leaves the loop, so the next ask's stream opens while this one waits for room.
+        if ask && self.exact_from.is_some() {
+            self.acks.spawn(async move {
+                if let Ok(None) = write_frame(uni.quic(), head, body).await {
+                    let _ = uni.quic().finish();
+                    let _ = uni.quic().stopped().await;
+                }
+            });
+            while self.acks.try_join_next().is_some() {}
+            return Ok(());
+        }
         #[cfg(feature = "lab-levers")]
         let open = self.open.clone().inspect(|open| open.start(idx));
         #[cfg(feature = "lab-levers")]
         let rtt = connection.quic().rtt();
         // A stop on a frame's stream declines that frame alone; quinn has reset the stream. `docs/WIRE.md` §FoD messages.
-        if let Some(code) = write_frame(uni.quic(), head, body).await? {
+        let stopped = write_frame(uni.quic(), head, body).await?;
+        if let Some(code) = stopped {
             debug!(%code, "frame's stream stopped by the peer");
             #[cfg(feature = "lab-levers")]
             open.inspect(|open| open.stop(idx));
@@ -257,6 +283,16 @@ fn take_priority(seq: &mut u32) -> i32 {
 fn take_ask_priority(asks: &mut u32) -> i32 {
     let p = i32::MAX - i32::try_from(*asks).unwrap_or(i32::MAX).min(i32::MAX - 1);
     *asks = asks.saturating_add(1);
+    p
+}
+
+/// The exact asks' ranks, `-1` down to `1 - EXACT_BAND`; beside an exact file the fill ranks below them.
+const EXACT_BAND: i32 = 1 << 30;
+
+/// Under quinn's default 0 and over every fill, earlier above later.
+fn take_exact_priority(exacts: &mut u32) -> i32 {
+    let p = -1 - i32::try_from(*exacts).unwrap_or(i32::MAX).min(EXACT_BAND - 2);
+    *exacts = exacts.saturating_add(1);
     p
 }
 
@@ -347,5 +383,21 @@ mod tests {
         assert!(ask.iter().all(|a| fill.iter().all(|f| a > f)), "an ask ranks at or below a fill: {ask:?} {fill:?}");
         let (mut seq, mut asks) = (0, u32::MAX);
         assert!(take_ask_priority(&mut asks) > take_priority(&mut seq), "the last ask ranks at or below the first fill");
+    }
+
+    /// Beside an exact file, the ranks `Media::send` gives: exact asks under every view ask and under 0, where quinn queues
+    /// a new stream's header before its rank is set, and over every fill frame; earlier exact asks above later ones.
+    #[test]
+    fn exact_asks_rank_under_view_asks_and_new_headers_and_over_fill_frames() {
+        let mut media = Media { exact_from: Some(4), ..Media::default() };
+        let fill = media.rank(0, false);
+        let exact: Vec<i32> = (4..7).map(|i| media.rank(i, true)).collect();
+        let ask = media.rank(1, true);
+        assert!(exact.windows(2).all(|w| w[0] > w[1]), "an earlier exact ask does not outrank a later one: {exact:?}");
+        assert!(exact.iter().all(|&e| e > fill && e < 0 && e < ask), "an exact ask is outside the band: {exact:?} against {fill}, {ask}");
+        let mut late = Media { exact_from: Some(4), exacts: 1_000_000_000, ..Media::default() };
+        assert!(late.rank(5, true) > late.rank(0, false), "a late exact ask fell to the fill's ranks");
+        let mut release = Media::default();
+        assert_eq!(release.rank(0, false), 0, "without an exact file the fill's ranks moved");
     }
 }

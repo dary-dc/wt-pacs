@@ -267,9 +267,17 @@ file is touched; no segment can spell `.`, `/` or `%`. The series is the file `D
 named series rather than DICOM ones (fixtures) lays each under the study segment `id` and the series segment
 of its **series id**'s bytes in hex (`scripts/series-root.sh`; [`glossary.md`](glossary.md)).
 
-The query may carry `?digest=`, the bundle's digest from the metadata the page holds; the server reads only `ask`
-and `digest`. A v1 bundle has no digest, so a session naming one is refused "series changed" before the series is opened. Why each of these:
+The query may carry `?digest=`, the bundle's digest from the metadata the page holds; the server reads only `ask`,
+`digest` and `exact`. A v1 bundle has no digest, so a session naming one is refused "series changed" before the series is opened. Why each of these:
 [`adr/serving-by-uid.md`](adr/serving-by-uid.md).
+
+`?exact=<Series>` names, under `--root`, the exact series beside the view in the view's study folder, by its coded UID
+(a static host's `/id/` segment is the exact series id's bytes in hex, as the view's is). With N the view's frame count
+and M the exact series', the session then serves N + M entries: `request_frame` of `N + i` is the exact file's entry
+`i`, ranked under every ask of the view and over every fill frame; a `stream_frames` reaching an entry `≥ N` is refused,
+and an ask `≥ N` keeps the fill going. A name that is not a coded UID, or a file not found, serves the view alone, and
+each ask `≥ N` is refused out of range. `--series` and the raw QUIC session read no `exact`.
+[`client/evidence/exact-frames-as-further-indexes.md`](client/evidence/exact-frames-as-further-indexes.md).
 
 ## Which pages may dial
 

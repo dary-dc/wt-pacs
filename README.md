@@ -86,11 +86,14 @@ python3 server/dev-server.py --port 8765 --series us_cine_smoke
 scripts/gate.sh
 ```
 
-The same gate runs in CI, `.github/workflows/gate.yml`, on every pull request into and every push to `main` and the
-older integration branches the workflow lists, and on every push to a `claude/release-*` branch: its product part every
-time, its lab and native parts each as its own job when a path they use changed (`scripts/gate-parts.sh`, against the PR's base or
-the push before). A push's run is never cancelled or replaced by the next, so no push's change escapes those parts, and a
-branch's last run alone no longer says the branch is whole: a red lab or native job stays on its own push. Every prerequisite
+The same gate runs in CI, `.github/workflows/gate.yml`, on every pull request into and every push to `claude/release-v0`
+and `main`: its product part every time, its lab and native parts each as its own job when a path they use changed
+(`scripts/gate-parts.sh`, against the PR's base or the push before). A pull request's run checks the change merged onto
+its base's tip (none runs while the PR conflicts with it), its parts from the PR's whole diff, and a new push to the PR
+replaces it; so open the draft PR, and push no copy of a branch to start the gate. A PR stacked on another work branch
+gets no run: `scripts/gate.sh` there, and its run comes when it is retargeted onto the release and pushed. A push's run
+is never cancelled or replaced by the next, so no push's change escapes those parts, and a branch's last run alone no
+longer says the branch is whole: a red lab or native job stays on its own push. Every prerequisite
 above present, so a skip not on the workflow's list fails it, and the deploy image built with
 `deploy/check_equivalence.sh` and the viewer's page check run through it. No timing runs there: a shared
 runner is not a measurement host. Performance is guarded by counts instead, which no runner moves:
@@ -173,16 +176,10 @@ target/release/series-server --port 4433 --series target/my.sbnd \
 python3 server/dev-server.py --port 8765 --metadata target/my.metadata.json
 ```
 
-An optimal-quality series and its exact series (client/README.md §Optimal quality, exact on request) run as two servers, the
-static host naming the second by the id the lossy metadata gives:
-
-```bash
-target/release/series-server --port 4434 --series target/my-exact.sbnd \
-  --cert-pem server/dev-cert/cert.pem --key-pem server/dev-cert/key.pem   # beside the optimal-quality series' on 4433
-sed 's/:4433/:4434/' client/dev-transport.json > target/exact-transport.json
-python3 server/dev-server.py --port 8765 --metadata target/my-lossy.metadata.json \
-  --exact-metadata target/my-exact.metadata.json --exact-transport target/exact-transport.json
-```
+An optimal-quality series and its exact series (client/README.md §Optimal quality, exact on request) run as one
+server under `--root`, the exact frames on the view's own session (`?exact=`, docs/WIRE.md §Naming the series):
+`scripts/demo-pair.sh DIR ID` (§Demo) lays both out and starts it with the static host, `DIR` holding `ID.sbnd`,
+`ID.metadata.json` and the same two for the exact series the metadata names.
 
 Open `http://127.0.0.1:8765/`. The wheel and the arrow keys step; space or the button runs the cine; a drag moves
 window and level, a shift or right drag pans, ctrl-wheel and `+`/`-` zoom; `r` turns, `h` and `v` flip, `i`
@@ -241,8 +238,8 @@ scripts/demo-series.sh                           # ingest/tools.sh, twelve sets 
 ```
 
 **One series**, one command — `scripts/demo-pair.sh` stops servers left running, renews the certificate when it ends
-within a day (before any server loads it, so the page pins the hash both servers have), then starts the
-optimal-quality series on 4433, its exact series on 4434 and the static host on 8765, and keeps them up until Ctrl-C
+within a day (before any server loads it, so the page pins its hash), then starts one server on 4433 serving the
+optimal-quality series and its exact series under `--root` (the exact frames ride the view's session), and the static host on 8765, and keeps them up until Ctrl-C
 or until one stops (their logs in `target/demo-pair/`):
 
 ```bash
@@ -343,7 +340,7 @@ OPENSSL="podman run --rm -i --network none -v $PWD/server/dev-cert:$PWD/server/d
 On the phone, in Chrome: `chrome://flags/#unsafely-treat-insecure-origin-as-secure`, the origin printed
 above (`http://` the address `:8765`, no path), **Enabled**, **Relaunch**; then that origin with `/?overlay=1`. The
 tether may hand the laptop another address on another plug-in: when the printed origin changes, enter it in the flag
-again. The ports, 8765/tcp and 4433–4434/udp, lie inside the 1025–65535 that Fedora Workstation's default zone admits;
+again. The ports, 8765/tcp and 4433/udp, lie inside the 1025–65535 that Fedora Workstation's default zone admits;
 whether the tether's interface lands in that zone is *unverified* — `firewall-cmd --get-zone-of-interface="$IF"`
 names it (without root, *unverified*), and when nothing arrives on another zone, use Wi-Fi as step 1 does. Nothing
 arriving, without root for `tcpdump`: the page not loading is TCP 8765 not reaching the laptop; the page loading but
@@ -456,15 +453,15 @@ LAPTOP_IP=$(ip -4 -o addr show dev "$IF" | awk '{print $4}' | cut -d/ -f1 | head
 UDP over that link is ordinary IP — *derived*; *unverified* on the device, and the dial in step 4 is the check. Whether
 `adb devices` still lists the phone with tethering on is *unverified*: if it does not, use Wi-Fi.
 
-**2 · The firewall.** Fedora's firewalld may drop UDP 4433, and 4434 for a pair's exact series, on the zone that
-interface lands in; this opens both for 12 hours:
+**2 · The firewall.** Fedora's firewalld may drop UDP 4433 on the zone that
+interface lands in; this opens it for 12 hours:
 "the rule will be active for the specified amount of time and will be removed automatically afterwards" (`--add-port`, [firewall-cmd(1)](https://firewalld.org/documentation/man-pages/firewall-cmd.html)):
 
 ```bash
 . target/phone.env
 if sudo firewall-cmd --state >/dev/null 2>&1; then
   ZONE=$(sudo firewall-cmd --get-zone-of-interface="$IF" 2>/dev/null | grep -vx 'no zone') || ZONE=$(sudo firewall-cmd --get-default-zone)
-  sudo firewall-cmd --zone="$ZONE" --add-port=4433/udp --add-port=4434/udp --timeout=12h
+  sudo firewall-cmd --zone="$ZONE" --add-port=4433/udp --timeout=12h
 fi
 ```
 
@@ -487,36 +484,22 @@ python3 server/dev-server.py --port 8765 --metadata target/my.metadata.json --tr
 
 A new certificate is a new hash: after any renewal, write the file again and restart Terminal 2.
 
-**3b · A pair.** An optimal-quality series and its exact series (§The viewer on a DICOM series) run as two servers;
-the exact series' transport file names the laptop's address too, on 4434. In place of Terminals 1 and 2 above:
+**3b · A pair.** An optimal-quality series and its exact series (§The viewer on a DICOM series) run as one server,
+the exact frames on the view's session. In place of Terminals 1 and 2 above:
 
 ```bash
 . target/phone.env
-./server/scripts/gen_dev_cert.sh --if-needed
-HASH=$(openssl x509 -in server/dev-cert/cert.pem -outform DER | openssl dgst -sha256 | awk '{print $2}')
-for p in 4433 4434; do
-  printf '{"wt_url": "https://%s:%s/", "cert_sha256": "%s"}\n' "$LAPTOP_IP" "$p" "$HASH" > target/phone-transport-$p.json
-done
-# Terminal 1 — the optimal-quality series
-target/release/series-server --port 4433 --series target/my-lossy.sbnd \
-  --cert-pem server/dev-cert/cert.pem --key-pem server/dev-cert/key.pem --allow-origin http://127.0.0.1:8765
-# Terminal 3 — its exact series
-target/release/series-server --port 4434 --series target/my-exact.sbnd \
-  --cert-pem server/dev-cert/cert.pem --key-pem server/dev-cert/key.pem --allow-origin http://127.0.0.1:8765
-# Terminal 2 — the static host, naming the exact series by the id the lossy metadata gives
-python3 server/dev-server.py --port 8765 --metadata target/my-lossy.metadata.json \
-  --transport target/phone-transport-4433.json \
-  --exact-metadata target/my-exact.metadata.json --exact-transport target/phone-transport-4434.json
+DIAL=$LAPTOP_IP scripts/demo-pair.sh DIR ID   # DIR and ID as §Demo; the transport files name the laptop's address
 ```
 
-`l` on the phone then fetches the frame from 4434; the label reads *Lossless* only once its digest matched.
+`l` on the phone then asks the exact frame on the same session; the label reads *Lossless* only once its digest matched.
 
 **4 · The page.** `adb reverse tcp:8765 tcp:8765`, then open `http://127.0.0.1:8765/` in Chrome on the phone. Without
 `adb reverse`, `chrome://inspect`'s port forwarding does the same: "a listening TCP port on your Android device that
 maps to a TCP port on your development machine" — **Port forwarding**, `8765` → `127.0.0.1:8765`, **Enable port
 forwarding** ([Chrome DevTools](https://developer.chrome.com/docs/devtools/remote-debugging/local-server)). The status
 line reads `received N, exact N` once frames arrive, and Terminal 1 logs `session path … rtt_us=` when the session
-closes. When nothing arrives, `sudo tcpdump -ni "$IF" udp port 4433 -c 5` (4434 when `l` stalls on a pair): no packets, the phone is not reaching that
+closes. When nothing arrives, `sudo tcpdump -ni "$IF" udp port 4433 -c 5`: no packets, the phone is not reaching that
 address (Wi-Fi isolation; the other link); packets but no session, the firewall, or the server refusing the page's origin (403: step 3's `--allow-origin`).
 
 **5 · The console.** On the laptop's Chrome, `chrome://inspect#devices`, "Make sure Discover USB devices is enabled",
@@ -566,8 +549,8 @@ target/levers/release/series-server --port 4433 --series target/my.sbnd --segmen
   --cert-pem server/dev-cert/cert.pem --key-pem server/dev-cert/key.pem --allow-origin http://127.0.0.1:8765
 ```
 
-For a pair, both servers are the lab build: `--port 4433` with the optimal-quality series, `--port 4434` with its exact
-series, each with `--segmentation-offload false` and the page's `--allow-origin`.
+For a pair, the one server is the lab build under `--root` with both series (as `scripts/demo-pair.sh` lays them),
+with `--segmentation-offload false` and the page's `--allow-origin`.
 
 The shaped round trip is Terminal 1's `rtt_us` per session. **Afterwards:** `cloud_netem.sh off` as above,
 `adb reverse --remove-all`, USB tethering off; the firewall's port closes itself.

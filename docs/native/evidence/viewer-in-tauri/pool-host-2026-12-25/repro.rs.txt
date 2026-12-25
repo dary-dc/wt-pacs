@@ -1,0 +1,27 @@
+use std::io::{Read, Write};
+use std::net::TcpStream;
+use std::time::{Duration, Instant};
+fn main() {
+    let conns: usize = std::env::args().nth(1).map(|a| a.parse().unwrap()).unwrap_or(6);
+    let gap: u64 = std::env::args().nth(3).map(|a| a.parse().unwrap()).unwrap_or(0);
+    let trials: usize = std::env::args().nth(2).map(|a| a.parse().unwrap()).unwrap_or(200);
+    let mut stuck_trials = 0;
+    for t in 0..trials {
+        let server = tiny_http::Server::http("127.0.0.1:0").unwrap();
+        let port = server.server_addr().to_ip().unwrap().port();
+        std::thread::spawn(move || for req in server.incoming_requests() { let _ = req.respond(tiny_http::Response::from_string("ok")); });
+        let socks: Vec<TcpStream> = (0..conns).map(|_| { std::thread::sleep(Duration::from_millis(gap)); TcpStream::connect(("127.0.0.1", port)).unwrap() }).collect();
+        for s in &socks { let mut s = s; s.write_all(b"GET / HTTP/1.1\r\nHost: x\r\n\r\n").unwrap(); }
+        let mut stuck = 0;
+        for s in &socks {
+            s.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+            let mut buf = [0u8; 256]; let mut s = s;
+            let at = Instant::now();
+            match s.read(&mut buf) { Ok(n) if n > 0 => {}, _ => { stuck += 1; let _ = at; } }
+        }
+        if stuck > 0 { stuck_trials += 1; eprintln!("trial {t}: {stuck} of {conns} connections never answered in 2 s"); }
+        // keep-alive sockets left open, as a browser leaves them, until the trial ends
+        drop(socks);
+    }
+    println!("{stuck_trials} of {trials} trials had a connection never answered ({conns} connections each)");
+}

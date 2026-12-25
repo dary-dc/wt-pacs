@@ -449,15 +449,15 @@ mod tests {
         let (cert, key) = (dir.join("cert.pem"), dir.join("key.pem"));
         identity.certificate_chain().store_pemfile(&cert).await.unwrap();
         identity.private_key().store_secret_pemfile(&key).await.unwrap();
-        let port = std::net::UdpSocket::bind("127.0.0.1:0").and_then(|s| s.local_addr()).unwrap().port();
         let [cert, key, series] = [cert, key, series].map(|p| p.display().to_string());
-        let port_arg = port.to_string();
-        let args = ["s", "--series", &series, "--port", &port_arg, "--bind", "127.0.0.1", "--raw-quic", "--cert-pem", &cert];
+        let args = ["s", "--series", &series, "--port", "0", "--bind", "127.0.0.1", "--raw-quic", "--cert-pem", &cert];
         let config = Server::parse_from([&args[..], &["--key-pem", &key]].concat()).serve;
-        tokio::spawn(series_server::run_server(config, std::future::pending()));
+        let server = series_server::BoundServer::bind(config).await.unwrap();
+        let addr = server.local_addr().unwrap();
+        tokio::spawn(server.serve(std::future::pending()));
         let hash = identity.certificate_chain().as_slice()[0].hash();
         let hex: String = hash.as_ref().iter().map(|b| format!("{b:02x}")).collect();
-        (([127, 0, 0, 1], port).into(), hex)
+        (addr, hex)
     }
 
     /// A UDP relay to `server` that drops every datagram either way while `dark` is set and, if `slow`, waits 1 ms

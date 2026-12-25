@@ -1,0 +1,12 @@
+# tiny_http 0.12.0, Server::http on 127.0.0.1, one request loop answering each request at once; this session's cloud
+# container (Linux, 4 cores); repro.rs.txt: `repro CONNECTIONS TRIALS GAP_MS`, each trial a new server, every connection
+# held open after its request, a connection unanswered in 2 s counted.
+repro 6 100 0   -> 72 of 100 trials had a connection never answered (6 connections each)
+repro 6 30 50   -> 0 of 30 trials had a connection never answered (6 connections each)
+repro 4 30 0    -> 0 of 30 trials had a connection never answered (4 connections each)
+repro 5 30 0    -> 22 of 30 trials had a connection never answered (5 connections each)
+# The plugin's test (lab/viewer-tauri/localhost-plugin/src/lib.rs `every_connection_opened_together_is_answered`, 8
+# connections together, 20 trials), run on this container with the plugin's Tauri types stubbed (no GTK here):
+Serving::PerConnection -> ok (1 passed, 2.02 s)
+Serving::Serial        -> panicked: an answer within 5 s: WouldBlock
+Serving::Threaded      -> panicked: an answer within 5 s: WouldBlock
