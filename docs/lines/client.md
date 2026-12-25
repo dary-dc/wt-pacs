@@ -74,7 +74,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
   pause's tree, after the pause's verdict; built.
 * **On a phone, pre-registered, `lab/phone/viewer_cells.py`'s cells**: M, shared against transferred frames (C9,
   [`exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md) §1 Q2,
-  #606, #624); O, frames owed at a loss ([`frames-owed-at-a-network-loss.md`](../client/evidence/frames-owed-at-a-network-loss.md), #827, rule in review: first 10 counted).
+  #606, #624); O, frames owed at a loss ([`frames-owed-at-a-network-loss.md`](../client/evidence/frames-owed-at-a-network-loss.md), #827, rule in review).
 * **The next phone round** ([`devices.md`](../devices.md) §7): the decoder route and per-frame arrivals by decoder
   count; cells: [`device-model.md`](../decode/mobile/device-model.md)'s prediction, G-scroll (cache-plan.md §11.16),
   memory churn's M2 and the phone's ~1.5 GiB growth ([`navigation-memory.md`](../client/evidence/navigation-memory.md) §7).
