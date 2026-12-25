@@ -4,9 +4,9 @@ name: gate
 
 on:
   pull_request:
-    branches: [claude/av1-unified-mainbase, claude/core, claude/unified, claude/eval-release, main]
+    branches: [claude/release-v0, main]
   push:
-    branches: [claude/av1-unified-mainbase, claude/core, claude/unified, claude/eval-release, main, 'claude/release-*']
+    branches: [claude/release-v0, main]
 
 permissions:
   contents: read
