@@ -112,6 +112,8 @@ for (const visit of fs.readdirSync(out).filter((d) => ["plain", "alter", "deaf"]
     touch: drag ? (drag.rows.some((r) => r.ownDrag) ? "the app's own events" : "the system's touch") : null,
     return: back && back.i === drag?.i && equal(back) && equal(screen(dir("return"), back)) ? true : back && { ...short(back), screen: screen(dir("return"), back) },
   };
+  const tap = step("tap");
+  if (tap) checks.tap = { i: tap.i, exact: equal(tap), of: n };
   if (turned) {
     const wide = turned.layout && turned.layout.width > turned.layout.height;
     checks.rotate = wide && turned.i === drag?.i && turned.side !== drag?.side && equal(turned) && equal(screen(dir("rotate"), turned))
@@ -124,7 +126,7 @@ for (const visit of fs.readdirSync(out).filter((d) => ["plain", "alter", "deaf"]
     checks.network = words.length && redial ? true : { words, dials: network.rows.filter((r) => r.dial !== undefined) };
   }
   const screens = Object.fromEntries(["first", "drag"].map((s) => [s, fs.existsSync(dir(s)) ? screen(dir(s), painted(dir(s))) : null]));
-  const pass = Object.entries(checks).every(([k, v]) => k === "touch" || v === true);
+  const pass = Object.entries(checks).every(([k, v]) => ["touch", "tap"].includes(k) || v === true);
   const caught = { plain: pass, alter: checks.first !== true, deaf: checks.network !== undefined && checks.network !== true && checks.network.words?.length > 0 }[visit];
   failed += caught ? 0 : 1;
   const renderer = first?.rows?.find((r) => r.renderer)?.renderer;
