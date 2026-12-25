@@ -4,6 +4,18 @@ heartbeat: 2026-12-25 13:44 UTC
 by: Tfy8BwjY
 outputs: (none yet)
 
+## Plan
+
+Decided: whether Valdi goes to a trial or falls, by reading its source at a named commit; Skip's ComposeView for (1), (2).
+Options, simplest first: (a) the reading shows a native view our painter owns (CAMetalLayer / SurfaceView or TextureView)
+lives in a `<custom-view>` through layout, reuse and scrolling, gestures reach it, a Rust library links: specify the
+smallest trial (emulator + simulator, behaviour only); (b) one cell fails by a quoted line (view recycled and its surface
+torn down with no hook, no native gesture, interpreted engine that cannot load the planner): Valdi falls on that cell;
+(c) a cell is not answerable from source: say so and name the trial that would answer it.
+Checked: clone Snapchat/Valdi and skiptools/skip-ui at a commit, quote file:line for every cell, name what refutes each.
+Output: a section of docs/app/evidence/routes-wide-search.md on claude/valdi-our-view (from claude/channels-joined), the
+line doc, a draft PR into claude/channels-joined; gate run locally, CI not run (rule of this file).
+
 ## Resume
 
 2026-12-25 13:44 UTC: claimed. Next: the brief.
