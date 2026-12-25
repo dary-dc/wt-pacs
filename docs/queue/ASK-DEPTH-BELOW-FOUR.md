@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 05:34 UTC
-heartbeat: 2026-12-25 06:22 UTC
+heartbeat: 2026-12-25 06:50 UTC
 by: 53B8mSnf
 outputs: claude/ask-depth-below-four b2ea2007e; claude/ask-depth-below-four-metrics b07970606
 
 ## Resume
 
+2026-12-25 06:50 UTC: counted run in progress, rows pushed in part (rig claude/ask-depth-below-four-metrics, rows/ask-floor.jsonl); resume: FIRST=<next round> RUNS=<left>, same env
 2026-12-25 06:22 UTC: counted run in progress, rows pushed in part (rig claude/ask-depth-below-four-metrics, rows/ask-floor.jsonl); resume: FIRST=<next round> RUNS=<left>, same env
 2026-12-25 06:03 UTC: counted run in progress, rows pushed in part (rig claude/ask-depth-below-four-metrics, rows/ask-floor.jsonl); resume: FIRST=<next round> RUNS=<left>, same env
 2026-12-25 05:56 UTC: counted run in progress, 16 of 96 visits pushed (rig claude/ask-depth-below-four-metrics, rows/ask-floor.jsonl); resume: FIRST=<next round> RUNS=<left> with the env of the run line below
