@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 21:12 UTC
-heartbeat: 2026-12-25 21:58 UTC
+heartbeat: 2026-12-25 22:20 UTC
 by: mEkZR2Ve
 outputs: claude/native-libs-16k-pages b39607619
 
 ## Resume
 
+2026-12-25 22:20 UTC: raw rows committed. Run 51854051442 compose: r28 libs aligned, control (r27) refused by name and shown PageSizeMismatchDialog (pageSizeCompat=4), fixed 0 and 4/4 visits pass. Tauri job still running in 51849472681. Next: page results, README line, line doc, PR.
 2026-12-25 21:58 UTC: fd: run 51851699063 compose: ours aligned on r28 (core, decode, x86_64+arm64), JNA aligned; graphics-path 1.0.1 flagged by a too-literal RELRO rule (its RELRO padded past its LOAD, next RW LOAD on a later page); rule fixed, tested, mutated, pushed; next: the new run's compose job (control + 16 KB launch + visits).
 2026-12-25 21:38 UTC: b39607619 pushed: run 51851699063 (compose with control); run 51849472681: react-native and flutter on the 16 KB image, every .so aligned, 4/4 visits pass each; tauri still running. Next: evidence page, README line, line doc, PR.
 2026-12-25 21:34 UTC: run 51849472681: compose failed at the arm64 decoders (script path), fix committed locally, pushed once react-native/flutter finish (cancel-in-progress). Gate --quick red on base's 3 check_links lines, not this change.
