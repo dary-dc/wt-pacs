@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 21:00 UTC
-heartbeat: 2026-12-25 21:04 UTC
+heartbeat: 2026-12-25 21:06 UTC
 by: 21KEeg16
-outputs: (none yet)
+outputs: claude/work-ledger docs/queue/SERVER-WRITE-AHEAD-MODEL-FIX-REVIEW/ (findings.md, tests.md); reviewed claude/server-write-ahead 835ac5347, PR 904
 
 ## Plan
 Blind review of `claude/server-write-ahead` at `835ac5347` (PR 904) against `e8c5036e5` and the merged `f238db911`.
@@ -22,3 +22,12 @@ Ends "ready to merge: branch, commit" or fix rows, with the owner's plain prose.
 2026-12-25 21:00 UTC: claimed. Next: the brief.
 
 ## Result
+
+No blocker: B1 closed. Ready to merge: `claude/server-write-ahead`, `835ac5347` (PR 904, into `claude/list-bounded`; one test-file hunk to resolve). Not merged, as briefed.
+Measured (quinn-proto 0.11.19 as `patch_crate.sh` patches it at `835ac5347`): the first review's test now sends the new stream first in both orders, and the fix's test passes. Three mutants fail: the requeue patch reversed (head-first case, and the raise case alone), and the requeue re-pushing at 0.
+Read: the page, `design.md`'s Open line and `list-with-a-bound.md` §5 state the order as built: it holds with the release's patch, RETURN may raise, and the trial merges the release tip before R and LR. Derived figures recomputed: A 1 118 → 1 058 ms and L +16 % at cellular p50 2.15 MB, the only cell of 24 the depth revert moves. m1–m4 are in the page.
+Nothing else changed past the merge: merge follow-ups in tests and one lab-only tally filter. Server tests pass (default, lab-levers). Comment budget ok. Line docs within size on the merge onto `claude/list-bounded` `3bbd4736b`. The gate stops at its prerequisites (no WASM build), and CI did not run.
+Minors in `docs/queue/SERVER-WRITE-AHEAD-MODEL-FIX-REVIEW/findings.md`: m1, quinn-proto's own `requeue_stream_priority` fails under the release's patch (pre-existing, not gated). m2, the first row's Result still says set_priority does not move a queued stream. m3, the lab tally now skips the exact's frames. m4, the conflict.
+Scope: quinn's send order only, in unit tests; the order a browser accepts streams in is not read.
+For the owner: the fix's claim holds. With the network library fix the release already carries, a newly jumped-to image goes out first, and so does a paused image raised again. Without that fix, both wait behind the old one. The design needs no new code for this. Only bookkeeping remains: one of the library's own old tests now disagrees with the patch, and one earlier status note is out of date.
+Owner decision (unchanged): whether a begun frame may pause.
