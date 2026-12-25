@@ -81,7 +81,7 @@ tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no b
 ## In flight
 
 * **The next batches gathered** (12-25): `claude/release-gather-9` on `9c7399ff8`, #892: 872, 858 ([what runs](../what-the-product-runs.md)),
-  827, 877, each red without it; 839 reverted; guard on the tree. On it, `claude/release-gather-10`, #912: 894, 895, 887.
+  827, 877; 839 reverted. On it, `claude/release-gather-10`, #912: 894, 895, 887.
 * **Visit reports kept by the server** (ADR telemetry §10.7): draft PR 795; `claude/release-gather-6` merged in
   12-24 (behind nginx a report counts the reader it names); review and host run owed; `BY-HAND.md` keeps them in the
   server: draft PR 818, CI green.
