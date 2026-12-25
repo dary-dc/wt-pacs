@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 16:43 UTC
-heartbeat: 2026-12-25 18:47 UTC
+heartbeat: 2026-12-25 19:07 UTC
 by: ThrpEpmk
 outputs: claude/link-iphone-lean b6ecf9e51
 
 ## Resume
 
+2026-12-25 19:07 UTC: Setup run 3 (51826799976 at 43b065f21) still running. Next: read it; then the counted run
 2026-12-25 18:47 UTC: Setup run 3 (51826799976 at 43b065f21) still running (three runtimes). Next: read it; then the counted run
 2026-12-25 18:28 UTC: Setup run 3 (51826799976 at 43b065f21) running. Next: read it; then the counted run (a lab/ commit without [setup])
 2026-12-25 18:08 UTC: Setup run 3 at 43b065f21 running (no channels visit: wt with --max-sessions, https, load on every iOS 26 runtime); protocol amended at b6ecf9e51. Next: read it; then the counted run (a lab/ commit without [setup]); then results, line doc, PR into claude/app-docs-gather
