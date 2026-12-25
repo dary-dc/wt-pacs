@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 00:32 UTC
-heartbeat: 2026-12-25 01:58 UTC
+heartbeat: 2026-12-25 02:28 UTC
 by: bqkTLNuJ
 outputs: claude/native-c0-fill-moves, ef3865af5
 
 ## Resume
 
+2026-12-25 02:28 UTC: Attempt 2 (CI run 51696963328 at ef3865af5) still in its 20 rounds at 02:30; same next steps.
 2026-12-25 01:58 UTC: Attempt 2 (CI run 51696963328 at ef3865af5) still in its 20 rounds at 02:00 (deaths at 120 s make it long); same next steps.
 2026-12-25 01:29 UTC: Attempt 2 (CI run 51696963328 at ef3865af5) still in its 20 rounds at 01:30; same next steps.
 2026-12-25 01:10 UTC: Attempt 2 (CI run 51696963328 at ef3865af5) in its 20 rounds; same next steps: download artifact c0-fill-moves, commit rows, results + verdict, line doc, draft PR.
