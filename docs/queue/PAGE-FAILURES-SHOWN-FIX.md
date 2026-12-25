@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 16:35 UTC
-heartbeat: 2026-12-25 17:17 UTC
+heartbeat: 2026-12-25 17:23 UTC
 by: 5X19EcQC
-outputs: claude/page-failures-shown-fix 72a8c684a
+outputs: claude/page-failures-shown-fix eb4a213ea
 
 ## Resume
 
+2026-12-25 17:23 UTC: 19:15 UTC: eb4a213ea pushed (downloader test 20/20 loaded). Running scripts/gate.sh --quick --brief --log /tmp/wt-ledger/docs/queue/PAGE-FAILURES-SHOWN-FIX/gate.log; then draft PR into claude/release-v0, line-doc size on the merged tree, done
 2026-12-25 17:17 UTC: 18:55 UTC: 72a8c684a pushed (docs, line doc); PAGE-REFUSAL-SEEN + review appended on the ledger. In progress (unpushed): carriersWorld's poll cap 50->500 for a load-sensitive 'silent session'; 20 loaded runs going. Next: commit it if green, gate --brief, draft PR, done
 2026-12-25 17:12 UTC: 18:20 UTC: b00d7298a pushed: (8) found measured (a 10 s decoder deadline of the need/crash worlds fires into 'both down'; 1 of 18 runs failed under 8 busy loops), fixed in the test; 20 loaded runs on the fix running. Next: append the phone-refusal fix row + review, evidence (8), line doc, gate, draft PR
 2026-12-25 17:00 UTC: 17:55 UTC: 0e7bc21e8 pushed (docs, every mutant killed, mutants.log and on-old-tip.txt on the ledger). Next: (8) downloader.test.mjs 20x beside a cargo release build; phone visibility of a refusal before the picture (fix row?); line doc; gate; draft PR into claude/release-v0
