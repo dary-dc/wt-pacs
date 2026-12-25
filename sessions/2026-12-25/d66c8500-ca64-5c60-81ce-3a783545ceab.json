@@ -1,0 +1,28 @@
+{
+ "input": 197,
+ "read": 13288998,
+ "w5m": 0,
+ "w1h": 161120,
+ "out": 44629,
+ "requests": 103,
+ "side_requests": 0,
+ "start_load": 44246,
+ "peak_context": 190531,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 4.8401,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-25T00:39:31.871Z",
+ "through": "2026-12-25T00:53:59.602Z",
+ "session_id": "d66c8500-ca64-5c60-81ce-3a783545ceab",
+ "line": "usage: 103 requests (0 subagent), read 13289k, write 0 5m + 161k 1h, input 197, output 45k, start load 44k, peak context 191k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$4.84 at list price, claude-opus-5-5, through 2026-12-25 00:53 UTC",
+ "branch": "claude/leftovers-census",
+ "remote_session": "cse_01BSzJmwiKhQVa2SYbS8hxh8",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
