@@ -58,6 +58,7 @@ on threads ([`../native/README.md`](../native/README.md) §Built). The page's co
 * A slice asked exact has one picture, the exact one: once checked, its exact frame takes the slice's place in the store, its view frame let go and never painted again (*changed 2026-12-03*, Amendment 13; it was held beside the store, never in it, until the reader left the slice); its exact series' downloader keeps its coded bytes like any other (Amendment 1, 2026-11-30: "I don't see a reason why not to cache the lossless frame too").
 * Every option still under investigation is a setting whose default is the tip's behaviour, until its rule decides it.
 * Lab settings never load in a product module, and the web image refuses them by name.
+* The reader's controls answer from the view's creation, before the dial and the pairing settle: a picture painted early, from the cache, steps at the first key ([`client/viewer/early-key-check.mjs`](../../client/viewer/early-key-check.mjs)).
 * A page left (`pagehide`) closes its sessions, the page to each downloader directly; one restored from the back-forward cache reloads ([`../transport/evidence/admission.md`](../transport/evidence/admission.md) §2026-12-22).
 
 ## Decided

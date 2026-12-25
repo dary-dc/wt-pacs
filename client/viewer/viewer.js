@@ -105,19 +105,7 @@ view = new View(booted, canvas, { meta, decode: preset.decode, keepMs: preset.ke
 // none: docs/transport/evidence/admission.md §2026-12-22.
 addEventListener("pagehide", () => view.close());
 addEventListener("pageshow", (e) => e.persisted && location.reload());
-await connectView();
-// A refused pair leaves the view, the reason on the status line and no lossless button.
-const pair = await pairing.catch((e) => {
-  fail(e.message);
-  hooks?.report({ error: e.message });
-  return null;
-});
-sliceEl.hidden = false;
-if (pair) exactOnView(pair);
-panelsOn();
-if (preset.decode === 1) showFrame(0);
-
-// The reader's controls.
+// The reader's controls, before the waits: a picture painted early answers them. docs/client/design.md §Rules
 losslessEl.onclick = () => {
   visit.losslessPresses += 1;
   view.exact();
@@ -209,6 +197,18 @@ touchOn(canvas, document.getElementById("finger"), {
 if (tapMode) canvas.addEventListener("touchend", (e) => e.preventDefault());
 canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 addEventListener("resize", () => view.resize(size()));
+
+await connectView();
+// A refused pair leaves the view, the reason on the status line and no lossless button.
+const pair = await pairing.catch((e) => {
+  fail(e.message);
+  hooks?.report({ error: e.message });
+  return null;
+});
+sliceEl.hidden = false;
+if (pair) exactOnView(pair);
+panelsOn();
+if (preset.decode === 1) showFrame(view.current);
 
 /** The telemetry's report: sent at each hide and once at the fill while it is on; the button saves it either way. */
 function report() {
