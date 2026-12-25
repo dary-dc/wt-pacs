@@ -1,0 +1,28 @@
+{
+ "input": 143,
+ "read": 7070054,
+ "w5m": 0,
+ "w1h": 108977,
+ "out": 30150,
+ "requests": 75,
+ "side_requests": 0,
+ "start_load": 44232,
+ "peak_context": 138388,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 2.8894,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-25T13:38:48.227Z",
+ "through": "2026-12-25T13:48:21.161Z",
+ "session_id": "7498ce52-7f14-5899-9433-6c36e68f0e70",
+ "line": "usage: 75 requests (0 subagent), read 7070k, write 0 5m + 109k 1h, input 143, output 30k, start load 44k, peak context 138k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$2.89 at list price, claude-opus-5-5, through 2026-12-25 13:48 UTC",
+ "branch": "claude/app-docs-gather",
+ "remote_session": "cse_01BSzJmzkjPEreuAUKgeVbmu",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
