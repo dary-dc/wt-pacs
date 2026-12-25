@@ -1131,7 +1131,9 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | ZERO-RTT-GATED-REVIEW | 12-25 14:05 | ZERO-RTT-GATED done | blind, §Reviews; not merged | 12-27 12:00 |
 | LIST-BOUNDED-THEORY (the coordinating session, 12-25: why the list lost its trial, what in that trial was the list's and what was not, and the fair one written down) | 12-25 14:05 | — | `claude/list-bounded` from `claude/list-unheld-trial` with `claude/pace-in-fours-controller` and `claude/ask-depth-by-link` merged in; a draft PR into `claude/messages-by-metrics` | 12-27 12:00 |
 | LIST-BOUNDED-THEORY-REVIEW | 12-25 14:05 | LIST-BOUNDED-THEORY done | blind, §Reviews; not merged | 12-28 12:00 |
-| LIST-BOUNDED-TRIAL (the coordinating session, 12-25: the list with a small bound on what the server has begun, against the messages we ship) | 12-25 14:05 | LIST-BOUNDED-THEORY-REVIEW done | `claude/list-bounded`, lab code and rows | 12-29 20:00 |
+| LIST-BOUNDED-THEORY-FIX (LIST-BOUNDED-THEORY-REVIEW's B1, B2) | 12-25 16:20 | LIST-BOUNDED-THEORY-REVIEW done | `claude/list-bounded`, PR 891 updated | 12-27 20:00 |
+| LIST-BOUNDED-THEORY-FIX-REVIEW | 12-25 16:20 | LIST-BOUNDED-THEORY-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
+| LIST-BOUNDED-TRIAL (the coordinating session, 12-25: the list with a small bound on what the server has begun, against the messages we ship) | 12-25 14:05 | LIST-BOUNDED-THEORY-FIX-REVIEW done | `claude/list-bounded`, lab code and rows | 12-29 20:00 |
 | LIST-BOUNDED-TRIAL-REVIEW | 12-25 14:05 | LIST-BOUNDED-TRIAL done | blind, §Reviews; not merged | 12-30 12:00 |
 | RELEASE-GATHER-9 (the coordinating session, 12-25: the next batch: PRs 839, 858, 872, 827, 877) | 12-25 14:05 | RELEASE-GATHER-7-ON-TIP-REVIEW done | `claude/release-gather-9`, a draft PR into `claude/release-v0` | 12-28 12:00 |
 | RELEASE-GATHER-9-REVIEW | 12-25 14:05 | RELEASE-GATHER-9 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 12:00 |
@@ -8756,9 +8758,28 @@ Ends with the plain-prose explanation for the owner: the mechanism, step by step
 
 As §Reviews; attack the six points above as well as the page: any of them wrong is a blocker.
 
+### LIST-BOUNDED-THEORY-FIX (LIST-BOUNDED-THEORY-REVIEW, 2026-12-25)
+
+*Plan.* From `docs/queue/LIST-BOUNDED-THEORY-REVIEW/findings.md`; docs and lab code on `claude/list-bounded`, nothing
+run counted. Decided: (B1) r40 JUMP is a tie, not a halving: A's and I's visits split by the relay's drops (drop-free A
+901 / 1 038, I 899–901 ms); correct `list-with-a-bound.md` §1 point 1 and §4's r40 JUMP row (A ≈ 0.9 s drop-free,
+nothing begun ahead; L ties at best), `list-without-a-hold.md` §4 (a), `protocol-metrics.md`'s correction and §7's
+prose; r40 BURST's loss is the walk's (13 500 derived, 13 832 at the fix), r150's stands. (B2) the bound's `U = W −
+udp_tx.bytes` drifts by headers and every retransmission (5–6 % of datagrams lost under `bbr-bound`): replace it with a
+reading that has none, simplest first: (1) the connection's unsent stream bytes from the patched quinn-proto (each send
+buffer's offset less its unsent mark), one accessor; (2) only if (1) cannot be had, begin-to-begin deltas less lost and
+header bytes, its drift bounded in the page. Ruled out: any tuned number. Checked by: a unit test of the accessor
+(mutated), one debug visit per link logging U and cwnd at each begin against the relay's queue (n = 1, not counted);
+§5 keeps its arms and cells, its refutation rule says whether r150's JUMP and BURST must both reach 0.90 (m2); m1 and
+m3 (commit the advocates' texts or say they are not kept). Corrected in place, each with its date.
+
+### LIST-BOUNDED-THEORY-FIX-REVIEW
+
+As §Reviews; B1 and B2 closed, U's reading rerun on the debug rows, nothing else changed.
+
 ### LIST-BOUNDED-TRIAL (the coordinating session, 2026-12-25)
 
-The protocol LIST-BOUNDED-THEORY pre-registered and its review passed, run as written, lab code only. Each prediction against its rows; a miss is explained from the logs or named as not explained, never passed over; each loser is checked once for losing to its build. *Decides:* whether the list is built in the product. Ends with the plain-prose explanation for the owner.
+The protocol LIST-BOUNDED-THEORY pre-registered, as LIST-BOUNDED-THEORY-FIX corrected it and its review passed, run as written, lab code only. Each prediction against its rows; a miss is explained from the logs or named as not explained, never passed over; each loser is checked once for losing to its build. *Decides:* whether the list is built in the product. Ends with the plain-prose explanation for the owner.
 
 ### LIST-BOUNDED-TRIAL-REVIEW
 
