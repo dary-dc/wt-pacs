@@ -1161,6 +1161,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | UNDER-PAGE-PHONE-KIT-REVIEW | 12-25 14:45 | UNDER-PAGE-PHONE-KIT done | blind, §Reviews; not merged | 12-28 12:00 |
 | NATIVE-GAIN-ANDROID (the app-routes session, 12-25: what our own transport still gains on Android over today's page) | 12-25 14:45 | — | `claude/native-gain-android` from `claude/release-v0`; an emulator cell and one evidence page; a draft PR into it | 12-28 20:00 |
 | NATIVE-GAIN-ANDROID-REVIEW | 12-25 14:45 | NATIVE-GAIN-ANDROID done | blind, §Reviews; not merged | 12-29 20:00 |
+| PAGE-DIALS-AT-CHANGE (NATIVE-GAIN-ANDROID, 12-25: the page waited 1-3 s on a session the web view kept after Wi-Fi went, though it had seen cellular) | 12-25 16:40 | — | `claude/page-dials-at-change` from `claude/release-v0`; a draft PR into it | 12-28 20:00 |
+| PAGE-DIALS-AT-CHANGE-REVIEW | 12-25 16:40 | PAGE-DIALS-AT-CHANGE done | blind, §Reviews; not merged | 12-29 20:00 |
 | NATIVE-CHANGE-ON-APPLE (the app-routes session, 12-25: our own transport across a network change on Apple's system, never run) | 12-25 14:45 | — | `claude/native-change-on-apple` from `claude/release-v0`; a CI job on the macOS runners and one evidence page; a draft PR into it | 12-28 20:00 |
 | NATIVE-CHANGE-ON-APPLE-REVIEW | 12-25 14:45 | NATIVE-CHANGE-ON-APPLE done | blind, §Reviews; not merged | 12-29 20:00 |
 | FEATURES-NATIVE-ROUTES (the app-routes session, 12-25: every feature we have or want, in every route with our own transport) | 12-25 14:45 | — | `claude/features-native-routes` from `claude/app-features-by-route`; one evidence page; a draft PR into it | 12-28 12:00 |
@@ -8923,6 +8925,26 @@ As §Reviews; also list every control of the release's viewer and check that eac
 ### NATIVE-GAIN-ANDROID-REVIEW
 
 As §Reviews; also check that the page's arm is the release's tip and at its best, and recompute each difference from the rows.
+
+### PAGE-DIALS-AT-CHANGE (NATIVE-GAIN-ANDROID, 2026-12-25)
+
+*Plan.* Decides: whether the shipped page dials at a network change that reaches a network while its session is still
+open, so a session the web view keeps after the old network went no longer holds the reader. Found
+(`docs/app/evidence/native-gain-android.md` §Results on `claude/native-gain-android`, run 51806019245, emulator,
+behaviour): in 3 of 16 Wi-Fi losses the web view did not close the session; the page saw `change` to cellular 310-358 ms
+after the drop and waited for its own 3 s silence or the web view's close at 1.06 s. Options, simplest first: (1) the
+`networkChanged()` test of `client/transport/downloader.js` (a new type, not `none`) dials as `networkChange: "redial"`
+does, for every page, and the `networkChange` option and its `recycle` arm go (what it removes); (2) the same only while
+no frame has arrived since the change; (3) keep the option, change the default (rejected unless (1) loses: one more
+flag). Ruled out by: the wake's rerun at the return (`redial-after-a-drop.md` §5, `change=redial` 6-407 ms at Wi-Fi's
+return against 22-30 as shipped) priced against a phone where cellular goes after Wi-Fi returns. Checked: a downloader
+test with the fake transport where the session stays open after a `change` to cellular, the dial follows within 50 ms,
+mutated; then the web view cell of `native-gain-android.md` rerun with the page alone against its counted rows (the
+same workflow, the page's arm), pushed before it. Behaviour on an emulator; no time is a phone's.
+
+### PAGE-DIALS-AT-CHANGE-REVIEW
+
+As §Reviews; also check the removed option has no other caller (lab cells included) and recompute the rerun's waits from its rows.
 
 ### NATIVE-CHANGE-ON-APPLE (the app-routes session, 2026-12-25)
 
