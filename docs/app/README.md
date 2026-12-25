@@ -5,7 +5,8 @@ Android and Apple devices, so that it goes on across a network change. It starts
 native client ([`../native/README.md`](../native/README.md)), whose goal was a faster client than the browser's. The
 evidence: [`evidence/ways-into-an-app.md`](evidence/ways-into-an-app.md) (*WA*); each way judged on what it keeps, costs,
 rests on and exposes: [`evidence/routes-compared.md`](evidence/routes-compared.md); whether to build the network part
-native, step by step with its pros and cons: [`decision.md`](decision.md) (open). The work in flight:
+native, step by step with its pros and cons: [`decision.md`](decision.md) (open). The routes with no link inside the app, against the page kept with its link:
+[`evidence/routes-without-a-link.md`](evidence/routes-without-a-link.md). The work in flight:
 [`../lines/app.md`](../lines/app.md).
 
 ## The goal
@@ -41,7 +42,7 @@ Each way's whole frame, Android and iOS apart, with its sources: *WA* §5; what 
 | kept, c messages | as a, no frame socket; re-dialled through the port, 5 of 6 (*measured*) | to iOS 26 not possible as binary; from iOS 27 a buffer, app to page, read as a Latin-1 string on the page's main thread (*source*, *WA* §5.3) | all and the carrier; 135 lines of Kotlin | Android 16 emulator, WebView 133 and 162, a change | a change with a frame on the wire |
 | kept, d shared memory | as c, 3 of 3 on WebView 162 | none found | all and the carrier; a ring | Android 16 emulator, WebView 162 only; an alpha library | when it leaves alpha |
 | kept, e WebView HTTP/3 | **moves**, 20 of 20 switches per WebView (*measured*), against its source's reading | re-dials: WebKit opts nothing in | all and a carrier; an HTTP/3 door at the server | Android 16 emulator, WebView 133 and 162 (the lab's door) | whether a phone's WebView moves |
-| kept, f its own WebTransport | re-dials as the browser (*theory*); **owed** | re-dials: WebKit handles no path event (**not found** in its source); **owed** | all; nothing added | **owed** | the trial itself |
+| kept, f its own WebTransport | re-dials as the browser (*theory*) | re-dials: WebKit handles no path event (**not found** in its source) | all; nothing added | Android 16 emulator, WebView 133 and 162, a change; iOS 26.4 and 26.5 simulators, absent on 26.2 (*measured*, behaviour; corrected 2026-12-25: said owed) | a phone's re-dial in a web view |
 | React Native | the Rust session re-dials make-before-break (*measured*) or moves by a rebind | as Android (*theory*); a session on Network.framework would move by `.handover` (*source*, untried) | 752 lines of our JS untouched, `client/native`'s downloader, the Rust; ~1 000 written; every screen | Android 16 emulator, a change; iOS 18.6 simulator | a change with a frame on the wire; iOS's change |
 | Flutter | as React Native (*measured*) | as React Native (*theory*) | the Rust; ~1 100 written; every screen | Android 16 emulator, a change; iOS 18.6 simulator | the paint off the main thread, where the trial put it |
 | Compose | as React Native (*measured*) | as React Native (*theory*) | the Rust and its simpler plan; ~1 200 written, bindings generated; every screen | Android 16 emulator, a change; iOS 18.6 simulator | the plan's parity with the browser's |
@@ -80,5 +81,5 @@ Nothing yet.
 5. **Which family to carry on** ([`decision.md`](decision.md): the page kept, the network native, provisional until an iPhone runs the page), after the trials: the page kept keeps every line and one client; no web view keeps
    the Rust and adds every screen, a second client to keep beside the browser's. On one emulator the page kept costs
    about 2 × Compose's memory and 1.7 × its processor, as much as Chrome (*measured*, ratios only,
-   [`evidence/client-cost-emulated.md`](evidence/client-cost-emulated.md)); a phone's check is owed. Where it goes, by part and route, and what of it the page could shed: [`evidence/resources-by-route.md`](evidence/resources-by-route.md) (*theory*; outside the frames, which both arms hold alike, the web engine is 4.1 × at peak; on iOS the frames' process has no readable limit).
+   [`evidence/client-cost-emulated.md`](evidence/client-cost-emulated.md)); a phone's check is owed. Where it goes, by part and route, and what of it the page could shed: [`evidence/resources-by-route.md`](evidence/resources-by-route.md) (*theory*; outside the frames, which both arms hold alike, the web engine is 4.1 × at peak; on iOS the frames' process has no readable limit). With no link inside the app, only no web view saves the engine's cost; the page's own transport saves the link's code alone; Android's web view HTTP/3 first, iOS no web view first, provisional ([`evidence/routes-without-a-link.md`](evidence/routes-without-a-link.md), *theory*).
 6. **Trials for .NET MAUI and full Rust** (*WA* §6 trials 6 and 7): each is named, none is planned.
