@@ -1092,8 +1092,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | OPEN-PRS-NOTHING-LOST-3 (the coordinating session, 12-25: the same, PRs below 400) | 12-25 06:20 | WEEK-RESET done | `docs/queue/OPEN-PRS-NOTHING-LOST-3/table.md` on this branch | 12-31 12:00 |
 | CODE-NOT-RUN-IS-TESTED (the coordinating session, 12-25: the product lines no reader's run reached: does a test reach each) | 12-25 06:20 | WEEK-RESET done, CODE-THE-PRODUCT-RUNS-REVIEW done, CODE-THE-PRODUCT-RUNS-FIX done (added by CODE-THE-PRODUCT-RUNS-REVIEW, 12-25: B1) | `claude/code-not-run-is-tested` from `claude/release-v0`, a draft PR into it | 12-31 12:00 |
 | CODE-NOT-RUN-IS-TESTED-REVIEW | 12-25 06:20 | CODE-NOT-RUN-IS-TESTED done | blind, §Reviews; not merged | 12-31 12:00 |
-| PAGE-FAILURES-SHOWN (appended by CODE-NOT-RUN-IS-TESTED, 12-25: what the page shows when something fails is in no test) | 12-25 16:20 | — | `claude/page-failures-shown` from `claude/release-v0`, a draft PR into it | 12-31 12:00 |
-| PAGE-FAILURES-SHOWN-REVIEW | 12-25 16:20 | PAGE-FAILURES-SHOWN done | blind, §Reviews; not merged | 12-31 12:00 |
+| PAGE-FAILURES-SHOWN (appended by CODE-NOT-RUN-IS-TESTED, 12-25: what the page shows when something fails is in no test) | 12-25 13:45 | — | `claude/page-failures-shown` from `claude/release-v0`, a draft PR into it | 12-31 12:00 |
+| PAGE-FAILURES-SHOWN-REVIEW | 12-25 13:45 | PAGE-FAILURES-SHOWN done | blind, §Reviews; not merged | 12-31 12:00 |
 | APP-DOCS-GATHER (the app-routes session, 12-25: the app's pages have never reached the release) | 12-25 13:30 | — | `claude/app-docs-gather` from `claude/release-v0`: the reviewed app branches in one; a draft PR into it | 12-28 12:00 |
 | APP-DOCS-GATHER-REVIEW | 12-25 13:30 | APP-DOCS-GATHER done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-28 20:00 |
 | ARM-DECODE-SIMD (the app-routes session, 12-25: exact decoding in an app with no web page, on Arm) | 12-25 13:30 | — | `claude/arm-decode-simd` from `claude/release-v0`; a CI job on Arm Linux and Apple silicon and one evidence page; a draft PR into it | 12-28 20:00 |
