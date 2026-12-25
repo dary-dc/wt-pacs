@@ -1,0 +1,3 @@
+early-key-check: FAIL
+  ?preset=on-demand: the early step was undone when the dial settled: "1 / 8"
+  ?preset=on-demand: slice 2 was not shown after the dial settled: "1 / 8"
