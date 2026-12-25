@@ -231,7 +231,9 @@ change (*theory*: a longer new trip gives too shallow a depth, never one over 16
 every reading. So the halved jump is not what this branch builds.
 
 **Decision.** The depth's floor once 4 gaps and one head are timed: 4 (as built), 2, or 1 (the formula unclamped). Before
-that the depth stays 4 in every arm. Outcomes:
+that the depth stays 4 in every arm. *4 gaps, not the brief's 8 (the fixing session, 2026-12-25, its review's m2):* the
+floor applies where the formula does, once rerun 2's 4 gaps (`Tf` their mean) and one head are timed; 8 would add a second
+count for the floor alone, one more constant for the same timing. Outcomes:
 
 | outcome | leads to |
 | --- | --- |
