@@ -1179,6 +1179,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | NATIVE-TRANSPORT-ARMS-REVIEW | 12-25 16:40 | NATIVE-TRANSPORT-ARMS done | blind, §Reviews; not merged | 12-29 20:00 |
 | WIRELESS-COMPUTER-QUIC (the app-routes session, 12-25: what a native QUIC gives a computer on Wi-Fi that a browser's does not) | 12-25 16:40 | — | `claude/wireless-computer-quic` from `claude/release-v0`; one evidence page, theory from what is on file; a draft PR into it | 12-27 20:00 |
 | WIRELESS-COMPUTER-QUIC-REVIEW | 12-25 16:40 | WIRELESS-COMPUTER-QUIC done | blind, §Reviews; not merged | 12-28 20:00 |
+| COMPUTER-RECEIVE-COST (WIRELESS-COMPUTER-QUIC's cell, 12-25) | 12-25 18:00 | — | `claude/computer-receive-cost` from `claude/release-v0`; CI runners, a new workflow; a draft PR into it | 12-29 20:00 |
+| COMPUTER-RECEIVE-COST-REVIEW | 12-25 18:00 | COMPUTER-RECEIVE-COST done | blind, §Reviews; not merged | 12-29 23:00 |
 | PAGE-KEPT-WHOLE (the app-routes session, 12-25: the page kept whole over a native transport: the smallest app that is complete) | 12-25 16:40 | LINK-SHARE-OR-PASS-REVIEW done, LINK-RING-LEAN done, LINK-IPHONE-LEAN done, PAGE-THROUGH-OUR-PROXY done | `claude/page-kept-whole` from `claude/app-docs-gather`, the branches of those rows merged in; one evidence page; a draft PR into it | 12-29 12:00 |
 | PAGE-KEPT-WHOLE-REVIEW | 12-25 16:40 | PAGE-KEPT-WHOLE done | blind, §Reviews; not merged | 12-29 20:00 |
 | NATIVE-GAIN-ANDROID (the app-routes session, 12-25: what our own transport still gains on Android over today's page) | 12-25 14:45 | — | `claude/native-gain-android` from `claude/release-v0`; an emulator cell and one evidence page; a draft PR into it | 12-28 20:00 |
@@ -9137,6 +9139,14 @@ As §Reviews; also check that each control arm is at its best and not a straw ma
 ### WIRELESS-COMPUTER-QUIC-REVIEW
 
 As §Reviews.
+
+### COMPUTER-RECEIVE-COST (appended by WIRELESS-COMPUTER-QUIC, 2026-12-25)
+
+*Plan.* *Decides:* | on a system where Chrome reads one datagram a call (Windows, macOS), a quinn client at its best has a receive ceiling above Chrome's by more than the bar and Chrome's is under 1 Gbit/s | a computer case for the native part on that system, sized next by the app's link | ; | none | computers stay with the browser's QUIC |. Start from `docs/native/evidence/native-quic-on-wifi.md` §3.2 c and §7 on `claude/wireless-computer-quic`, and `docs/native/quic.md` §6 N1 (its runner and rule, `lab/recv-cost`). *Arms*, interleaved on one runner in a seeded order: Chrome 158 or the runner's own (the product's page reading the shared stream; every process's CPU counted); a quinn client at its best (stream window ≥ the BDP; URO on Windows, GRO on Linux, `fast-apple-datapath` on and off on macOS, printed); the server's `ACK_FREQUENCY` toward the quinn client at one in 10, and its default as a second arm on Linux. *Cells:* loopback on `windows-latest`, `macos-latest`, `ubuntu-24.04`: client CPU per 10⁶ B and the fill's ceiling; on Linux, `quic.md` N1's 2 % random-loss relay form with both ACK rates, which splits that result's cause. No time is quoted across runners; where the runner saturates, say so and claim nothing past it. Protocol, counts and rule pushed before the first counted run. If a workflow push is refused, end `blocked` with the refusal quoted.
+
+### COMPUTER-RECEIVE-COST-REVIEW
+
+As §Reviews; also check that the quinn arm is at its best (window, batching, ACK rate) and that Chrome's arm runs as a reader's would (its defaults, no flags).
 
 ### PAGE-KEPT-WHOLE (the app-routes session, 2026-12-25)
 
