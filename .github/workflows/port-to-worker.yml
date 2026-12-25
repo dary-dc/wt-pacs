@@ -43,6 +43,8 @@ jobs:
             out/toolchain.txt
 
   android:
+    # Off while the iOS half is rerun: Android's A1 stands at run 51739045098 (port-to-worker.md §Results).
+    if: false
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:

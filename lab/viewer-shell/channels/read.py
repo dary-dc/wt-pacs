@@ -20,6 +20,12 @@ def offset(pings: list[list[float]]) -> tuple[float, float]:
     return tw - (t0 + t1) / 2, t1 - t0
 
 
+def socket_offset(run: dict, half: int) -> float | None:
+    """The clocks joined again over the socket's own first ping series: a check on the stream's offset."""
+    pings = run.get("socketPings", [])[:half]
+    return offset(pings)[0] if any(p[0] is not None for p in pings) else None
+
+
 def cells(run: dict) -> list[dict]:
     plan = run["plan"]
     half = plan["pings"]
@@ -46,7 +52,9 @@ def cells(run: dict) -> list[dict]:
     for row in rows.values():
         lat = row.pop("latency")
         out.append(row | {"p50_ms": nearest_rank(lat, 50), "p95_ms": nearest_rank(lat, 95)})
-    meta = {"least_rtt_ms": rtt, "offset_drift_ms": None if after is None else after - before}
+    by_socket = socket_offset(run, half)
+    meta = {"least_rtt_ms": rtt, "offset_drift_ms": None if after is None else after - before,
+            "socket_offset_minus_ms": None if by_socket is None else by_socket - before}
     return [r | meta for r in sorted(out, key=lambda r: (r["size"], r["load"], r["arm"]))]
 
 
@@ -57,7 +65,7 @@ def main(paths: list[str]) -> None:
             print(f"{path}: no result: {json.dumps(run)[:300]}")
             continue
         rows = cells(run)
-        print(f"\n{path}: {run['system']}, least round trip {rows[0]['least_rtt_ms']:.2f} ms, offset drift {rows[0]['offset_drift_ms']}")
+        print(f"\n{path}: {run['system']}, least round trip {rows[0]['least_rtt_ms']:.2f} ms, offset drift {rows[0]['offset_drift_ms']}, socket offset − stream offset {rows[0]['socket_offset_minus_ms']}")
         print("| size | load | arm | sent | arrived | exact | blocks in order | p50 ms | p95 ms |")
         print("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
         for r in rows:

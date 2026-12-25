@@ -1,5 +1,6 @@
-// The `channels` visit: the app's messages to our worker by a scheme response kept open, against evaluateJavaScript
-// and the page's main thread: docs/app/evidence/port-to-worker.md. Writes Documents/channels.json.
+// The `channels` visit: the app's messages to our worker by a scheme response kept open and by a loopback WebSocket, against
+// evaluateJavaScript and the page's main thread: docs/app/evidence/port-to-worker.md. Writes Documents/channels.json.
+import Network
 import QuartzCore
 import WebKit
 
@@ -10,9 +11,15 @@ final class Channels {
   let plan: [String: Any]
   let blocks: [[String: Any]]
   var stream: WKURLSchemeTask?
+  var listener: NWListener?
+  var socket: NWConnection?
+  var listening = false
   var sends: [[Any]] = []
   var pings: [[Any]] = []
   var pingSent: [Int: Double] = [:]
+  var socketPings: [[Any]] = []
+  var socketPingSent: [Int: Double] = [:]
+  var notes: [String] = []
   var ready: Any = NSNull()
 
   init(_ webView: WKWebView, note: @escaping (String) -> Void) {
@@ -26,12 +33,61 @@ final class Channels {
 
   static func millis() -> Double { CACurrentMediaTime() * 1000 }
 
+  func log(_ event: String) {
+    notes.append(event)
+    note(event)
+  }
+
   func start() {
-    webView.evaluateJavaScript("channelsStream()", completionHandler: nil)
-    whenSet("__channelsReady") { ready in
-      self.ready = ready
-      self.note("ready")
-      self.ping(0) { self.block(0) { self.ping(0) { self.collect() } } }
+    listen { port in
+      self.webView.evaluateJavaScript("channelsStream(\(port))", completionHandler: nil)
+      self.whenSet("__channelsReady") { ready in
+        self.ready = ready
+        self.log("ready")
+        self.ping(0) { self.block(0) { self.ping(0) { self.collect() } } }
+      }
+    }
+  }
+
+  /// A WebSocket listener on 127.0.0.1, any port; `then` gets the port, or 0 when it was refused (the refusal logged).
+  func listen(_ then: @escaping (UInt16) -> Void) {
+    let ws = NWProtocolWebSocket.Options()
+    ws.maximumMessageSize = 8 << 20
+    let params = NWParameters.tcp
+    params.defaultProtocolStack.applicationProtocols.insert(ws, at: 0)
+    params.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: .any)
+    let listener: NWListener
+    do { listener = try NWListener(using: params) } catch { log("listener: \(error)"); return then(0) }
+    listener.newConnectionHandler = { connection in
+      self.log("socket accepted")
+      self.socket = connection
+      connection.stateUpdateHandler = { state in self.log("socket \(state)") }
+      connection.start(queue: .main)
+      self.receive(connection)
+    }
+    listener.stateUpdateHandler = { state in
+      self.log("listener \(state)")
+      guard !self.listening else { return }
+      switch state {
+      case .ready: self.listening = true; then(listener.port!.rawValue)
+      case .failed: self.listening = true; then(0)
+      default: break
+      }
+    }
+    listener.start(queue: .main)
+    self.listener = listener
+  }
+
+  /// The worker's pongs on the socket, text `pong <seq> <worker ms>`.
+  func receive(_ connection: NWConnection) {
+    connection.receiveMessage { data, _, _, error in
+      let now = Channels.millis()
+      if let error { return self.log("socket receive: \(error)") }
+      let words = data.flatMap { String(data: $0, encoding: .utf8) }?.split(separator: " ") ?? []
+      if words.count == 3, let seq = Int(words[1]), let tw = Double(words[2]) {
+        self.socketPings.append([self.socketPingSent[seq] ?? NSNull(), tw, now])
+      }
+      self.receive(connection)
     }
   }
 
@@ -53,12 +109,20 @@ final class Channels {
     if stream === task { stream = nil; note("stream stopped by the page") }
   }
 
-  /// A frame on the stream: u32 little-endian length, a kind byte (0 a message, 1 a ping), the body: worker.js reads it.
-  func push(_ kind: UInt8, _ body: Data) {
+  /// u32 little-endian length, a kind byte (0 a message, 1 a ping), the body: worker.js reads it.
+  static func framed(_ kind: UInt8, _ body: Data) -> Data {
     var head = Data()
     withUnsafeBytes(of: UInt32(body.count).littleEndian) { head.append(contentsOf: $0) }
     head.append(kind)
-    stream?.didReceive(head + body)
+    return head + body
+  }
+
+  func push(_ kind: UInt8, _ body: Data) { stream?.didReceive(Channels.framed(kind, body)) }
+
+  /// One frame, one binary WebSocket message.
+  func pushSocket(_ kind: UInt8, _ body: Data) {
+    let binary = NWConnection.ContentContext(identifier: "frame", metadata: [NWProtocolWebSocket.Metadata(opcode: .binary)])
+    socket?.send(content: Channels.framed(kind, body), contentContext: binary, isComplete: true, completion: .idempotent)
   }
 
   func ping(_ i: Int, _ next: @escaping () -> Void) {
@@ -68,6 +132,8 @@ final class Channels {
     withUnsafeBytes(of: UInt32(seq).littleEndian) { body.append(contentsOf: $0) }
     pingSent[seq] = Channels.millis()
     push(1, body)
+    socketPingSent[seq] = Channels.millis()
+    pushSocket(1, body)
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { self.ping(i + 1, next) }
   }
 
@@ -86,6 +152,10 @@ final class Channels {
       let sent = Channels.millis()
       push(0, bytes)
       sends.append([block, seq, sent])
+    } else if b["arm"] as! String == "socket-worker" {
+      let sent = Channels.millis()
+      pushSocket(0, bytes)
+      sends.append([block, seq, sent])
     } else {
       let text = bytes.base64EncodedString()
       let sent = Channels.millis()
@@ -98,7 +168,8 @@ final class Channels {
   func collect() {
     webView.evaluateJavaScript("setLoad('idle'); channelsCollect()", completionHandler: nil)
     whenSet("__channels") { page in
-      write("channels", ["system": "ios", "ready": self.ready, "plan": self.plan, "sends": self.sends, "pings": self.pings, "page": page])
+      write("channels", ["system": "ios", "ready": self.ready, "plan": self.plan, "sends": self.sends, "pings": self.pings,
+                        "socketPings": self.socketPings, "notes": self.notes, "page": page])
     }
   }
 

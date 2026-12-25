@@ -6,7 +6,7 @@ import json
 import random
 import sys
 
-ARMS = {"android": ["port-worker", "port-main", "listener"], "ios": ["scheme-worker", "eval-main"]}
+ARMS = {"android": ["port-worker", "port-main", "listener"], "ios": ["scheme-worker", "socket-worker", "eval-main"]}
 SIZES = {"gesture": 11, "frame": 1_210_937}
 ROUNDS = 20
 SEED = 20261225

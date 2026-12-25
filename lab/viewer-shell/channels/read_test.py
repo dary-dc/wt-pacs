@@ -29,6 +29,14 @@ class ReadTest(unittest.TestCase):
         self.assertEqual((row["sent"], row["arrived"], row["exact"], row["in_order"]), (4, 4, 2, 0))
         self.assertEqual((row["p50_ms"], row["p95_ms"]), (5, 11))
         self.assertEqual(row["offset_drift_ms"], 0)
+        self.assertIsNone(row["socket_offset_minus_ms"])
+
+    def test_socket_offset_is_checked_against_the_stream(self):
+        """The socket's pings give their own offset, reported as its difference from the stream's."""
+        r = run([], [], [[0, 1001, 2], [10, 1011, 12]])
+        r["socketPings"] = [[0, 1004, 2], [10, 1013, 14], [20, 1, 30]]
+        (row,) = cells(r)
+        self.assertEqual(row["socket_offset_minus_ms"], 3)
 
 
 if __name__ == "__main__":

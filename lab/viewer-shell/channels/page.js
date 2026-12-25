@@ -49,4 +49,4 @@ worker.onmessage = (e) => {
 };
 
 globalThis.channelsCollect = () => worker.postMessage('collect');
-globalThis.channelsStream = () => worker.postMessage('stream');
+globalThis.channelsStream = (port) => worker.postMessage({ stream: true, port });
