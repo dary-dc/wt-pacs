@@ -1,0 +1,502 @@
+[
+ {
+  "runtime": "android-36",
+  "round": 1,
+  "visit": "under",
+  "role": "trial",
+  "state": "FAILED",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "pictureThrough": 0.48512,
+     "largestDiff": 244,
+     "controlsDrawn": {
+      "slice": 0.161,
+      "finger": 0.0852,
+      "number": 0.0663
+     }
+    },
+    "loaded": true,
+    "scroll": {
+     "messages": 24,
+     "slices": 24,
+     "painted": 24,
+     "differing": 0,
+     "ok": true
+    },
+    "jump": {
+     "messages": 1,
+     "to": 37,
+     "asked": 37,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 26,
+     "expected": 26,
+     "ok": true
+    },
+    "pictureThrough": false,
+    "controlsOver": true,
+    "events": [
+     "1798179616505 create",
+     "1798179616507 resume",
+     "1798179616637 surface created",
+     "1798179616637 surface changed 1080 x 2400",
+     "1798179617108 painter open",
+     "1798179617108 load"
+    ]
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "pictureThrough": 0.46302,
+     "largestDiff": 200,
+     "controlsDrawn": {
+      "slice": 0.1887,
+      "finger": 0.0852,
+      "number": 0.0557
+     }
+    },
+    "jump": {
+     "messages": 1,
+     "to": 1,
+     "asked": 1,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 28,
+     "expected": 28,
+     "ok": true
+    },
+    "pictureThrough": false,
+    "controlsOver": true,
+    "repainted": true,
+    "neverAway": true,
+    "events": [
+     "1798179616505 create",
+     "1798179616507 resume",
+     "1798179616637 surface created",
+     "1798179616637 surface changed 1080 x 2400",
+     "1798179617108 painter open",
+     "1798179617108 load",
+     "1798179649034 pause",
+     "1798179649976 surface destroyed",
+     "1798179660118 resume",
+     "1798179660228 surface created",
+     "1798179660237 surface changed 1080 x 2400"
+    ]
+   }
+  }
+ },
+ {
+  "runtime": "android-36",
+  "round": 1,
+  "visit": "opaque",
+  "role": "mutant",
+  "state": "killed",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "pictureThrough": 0.00022,
+     "largestDiff": 244,
+     "controlsDrawn": {
+      "slice": 0.9999,
+      "finger": 1.0,
+      "number": 1.0
+     }
+    },
+    "loaded": true,
+    "scroll": {
+     "messages": 24,
+     "slices": 24,
+     "painted": 24,
+     "differing": 0,
+     "ok": true
+    },
+    "jump": {
+     "messages": 1,
+     "to": 37,
+     "asked": 37,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 26,
+     "expected": 26,
+     "ok": true
+    },
+    "pictureThrough": false,
+    "controlsOver": true,
+    "events": [
+     "1798179667697 create",
+     "1798179667698 resume",
+     "1798179667788 surface created",
+     "1798179667788 surface changed 1080 x 2400",
+     "1798179668173 painter open",
+     "1798179668173 load"
+    ]
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "pictureThrough": 8e-05,
+     "largestDiff": 200,
+     "controlsDrawn": {
+      "slice": 0.998,
+      "finger": 1.0,
+      "number": 1.0
+     }
+    },
+    "jump": {
+     "messages": 1,
+     "to": 1,
+     "asked": 1,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 28,
+     "expected": 28,
+     "ok": true
+    },
+    "pictureThrough": false,
+    "controlsOver": true,
+    "repainted": true,
+    "neverAway": true,
+    "events": [
+     "1798179667697 create",
+     "1798179667698 resume",
+     "1798179667788 surface created",
+     "1798179667788 surface changed 1080 x 2400",
+     "1798179668173 painter open",
+     "1798179668173 load",
+     "1798179697927 pause",
+     "1798179699000 surface destroyed",
+     "1798179708502 resume",
+     "1798179708560 surface created",
+     "1798179708560 surface changed 1080 x 2400"
+    ]
+   }
+  }
+ },
+ {
+  "runtime": "android-36",
+  "round": 1,
+  "visit": "drop",
+  "role": "mutant",
+  "state": "killed",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "pictureThrough": 0.48512,
+     "largestDiff": 244,
+     "controlsDrawn": {
+      "slice": 0.161,
+      "finger": 0.0852,
+      "number": 0.0663
+     }
+    },
+    "loaded": true,
+    "scroll": {
+     "messages": 24,
+     "slices": 24,
+     "painted": 24,
+     "differing": 0,
+     "ok": true
+    },
+    "jump": {
+     "messages": 1,
+     "to": 37,
+     "asked": 37,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 18,
+     "expected": 26,
+     "ok": false
+    },
+    "pictureThrough": false,
+    "controlsOver": true,
+    "events": [
+     "1798179716130 create",
+     "1798179716132 resume",
+     "1798179716281 surface created",
+     "1798179716286 surface changed 1080 x 2400",
+     "1798179716566 painter open",
+     "1798179716566 load"
+    ]
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "pictureThrough": 0.48558,
+     "largestDiff": 244,
+     "controlsDrawn": {
+      "slice": 0.161,
+      "finger": 0.0852,
+      "number": 0.0557
+     }
+    },
+    "jump": {
+     "messages": 1,
+     "to": 1,
+     "asked": 1,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 19,
+     "expected": 28,
+     "ok": false
+    },
+    "pictureThrough": false,
+    "controlsOver": true,
+    "repainted": true,
+    "neverAway": true,
+    "events": [
+     "1798179716130 create",
+     "1798179716132 resume",
+     "1798179716281 surface created",
+     "1798179716286 surface changed 1080 x 2400",
+     "1798179716566 painter open",
+     "1798179716566 load",
+     "1798179742056 pause",
+     "1798179742680 surface destroyed",
+     "1798179752452 resume",
+     "1798179752519 surface created",
+     "1798179752519 surface changed 1080 x 2400"
+    ]
+   }
+  }
+ },
+ {
+  "runtime": "android-36",
+  "round": 2,
+  "visit": "under",
+  "role": "trial",
+  "state": "FAILED",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "pictureThrough": 0.48512,
+     "largestDiff": 244,
+     "controlsDrawn": {
+      "slice": 0.161,
+      "finger": 0.0852,
+      "number": 0.0663
+     }
+    },
+    "loaded": true,
+    "scroll": {
+     "messages": 24,
+     "slices": 24,
+     "painted": 24,
+     "differing": 0,
+     "ok": true
+    },
+    "jump": {
+     "messages": 1,
+     "to": 37,
+     "asked": 37,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 26,
+     "expected": 26,
+     "ok": true
+    },
+    "pictureThrough": false,
+    "controlsOver": true,
+    "events": [
+     "1798179759467 create",
+     "1798179759469 resume",
+     "1798179759552 surface created",
+     "1798179759552 surface changed 1080 x 2400",
+     "1798179759810 painter open",
+     "1798179759810 load"
+    ]
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "pictureThrough": 0.46302,
+     "largestDiff": 200,
+     "controlsDrawn": {
+      "slice": 0.1887,
+      "finger": 0.0852,
+      "number": 0.0557
+     }
+    },
+    "jump": {
+     "messages": 1,
+     "to": 1,
+     "asked": 1,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 28,
+     "expected": 28,
+     "ok": true
+    },
+    "pictureThrough": false,
+    "controlsOver": true,
+    "repainted": true,
+    "neverAway": true,
+    "events": [
+     "1798179759467 create",
+     "1798179759469 resume",
+     "1798179759552 surface created",
+     "1798179759552 surface changed 1080 x 2400",
+     "1798179759810 painter open",
+     "1798179759810 load",
+     "1798179789406 pause",
+     "1798179790266 surface destroyed",
+     "1798179799812 resume",
+     "1798179799995 surface created",
+     "1798179799995 surface changed 1080 x 2400"
+    ]
+   }
+  }
+ },
+ {
+  "runtime": "android-36",
+  "round": 3,
+  "visit": "under",
+  "role": "trial",
+  "state": "FAILED",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "pictureThrough": 0.48512,
+     "largestDiff": 244,
+     "controlsDrawn": {
+      "slice": 0.161,
+      "finger": 0.0852,
+      "number": 0.0663
+     }
+    },
+    "loaded": true,
+    "scroll": {
+     "messages": 24,
+     "slices": 24,
+     "painted": 24,
+     "differing": 0,
+     "ok": true
+    },
+    "jump": {
+     "messages": 1,
+     "to": 37,
+     "asked": 37,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 26,
+     "expected": 26,
+     "ok": true
+    },
+    "pictureThrough": false,
+    "controlsOver": true,
+    "events": [
+     "1798179807855 create",
+     "1798179807860 resume",
+     "1798179807953 surface created",
+     "1798179807953 surface changed 1080 x 2400",
+     "1798179808207 painter open",
+     "1798179808207 load"
+    ]
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "pictureThrough": 0.46302,
+     "largestDiff": 200,
+     "controlsDrawn": {
+      "slice": 0.1887,
+      "finger": 0.0852,
+      "number": 0.0557
+     }
+    },
+    "jump": {
+     "messages": 1,
+     "to": 1,
+     "asked": 1,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 28,
+     "expected": 28,
+     "ok": true
+    },
+    "pictureThrough": false,
+    "controlsOver": true,
+    "repainted": true,
+    "neverAway": true,
+    "events": [
+     "1798179807855 create",
+     "1798179807860 resume",
+     "1798179807953 surface created",
+     "1798179807953 surface changed 1080 x 2400",
+     "1798179808207 painter open",
+     "1798179808207 load",
+     "1798179837872 pause",
+     "1798179838619 surface destroyed",
+     "1798179848392 resume",
+     "1798179848425 surface created",
+     "1798179848425 surface changed 1080 x 2400"
+    ]
+   }
+  }
+ }
+]

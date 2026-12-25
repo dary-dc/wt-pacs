@@ -93,6 +93,9 @@ bars hidden); check 7's return is the activity resumed on a new surface. `opaque
 copied from (no `COPY_SRC`) leaves no read-back, a reported miss, not outcome B. Outcome B leads to
 `setZOrderMediaOverlay(true)` once, then the second form, as above. *Counted*: as above, and the Kotlin added and the
 Rust shared with iOS.
+*Amended 2026-12-25, after the first counted run and before its rerun* (that run's result below, unchanged): the
+emulator's error dialogs are hidden (`settings put global hide_error_dialogs 1`), and the window holding the focus is
+kept beside each screen; nothing else changes.
 
 ## Results
 
@@ -205,3 +208,25 @@ slices for the swipe, slice 37 then slice 1 for the jumps) instead of only "the 
 keep every captured image so anyone can redo the pixel comparison. Everything passed again on both iPhone simulators,
 and the two deliberately broken versions were caught. One claim was narrowed: we never asked the app to draw while it
 was in the background, so we only know it redraws correctly when it comes back.
+
+## Android 2026-12-25: the emulator
+
+**Setup runs** (not counted; protocol at `f91db8335`): CI 51729684258 at `e7efcd8a8`, every check passed but 4 (0.25):
+Android's first-time notice for hidden bars ("Viewing full screen") dimmed the screen, marked seen from `ddca1bf90`;
+CI 51732358875, 4 at 0.88: the app's action bar over the top, the activity without one from `31011e50d`; CI 51734588556
+at `31011e50d`, every check passed, both mutants killed (rows kept: [`paint-under-page/android-setup-31011e50d/`](paint-under-page/android-setup-31011e50d/)).
+
+**Fixtures and limits.** `dbts_a1`, 56 frames; one x86_64 emulator, `android-36;google_apis` (build `BE2A.250530.026.F3`),
+`pixel_6` profile, 1080 × 2400 at density 420 (2.625 px a CSS px), the image's own WebView 133.0.6943.137; the painter on
+"SwiftShader Device (Subzero)" through Vulkan (the host's software renderer, `-gpu swiftshader_indirect`), its surface
+`Rgba8Unorm`; NDK 27.3.13750724; the server on the same `ubuntu-24.04` runner. Gestures as on iOS (DOM pointer events
+the page dispatches; Android's touch path not exercised); the slider and finger-scroll modules, not the viewer. One
+series, one image. No time or throughput is claimed, so no saturation point is either.
+
+**First counted run** CI 51736499946 at `336b387fc` (protocol at `f91db8335`; rows and verdict in
+[`paint-under-page/android-run-51736499946-336b387fc/`](paint-under-page/android-run-51736499946-336b387fc/)): **check 4
+failed on every visit** (picture through 0.46–0.49, largest difference 200–244), every other check passed in all 3
+rounds, both mutants killed. The cause (*measured*, the kept screen): the emulator's "System UI isn't responding"
+dialog over the app on every shot of the run, its dim behind it over the whole picture. Not outcome B: the picture
+behind the dialog is the app's (the screen's quarter-size copy kept). The rerun hides error dialogs (the amendment above).
+

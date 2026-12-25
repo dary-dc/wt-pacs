@@ -32,6 +32,8 @@ cp "$ROOT/target/x86_64-linux-android/release/libapp_painter.so" "$OUT/build/jni
 adb install -r "$HERE/app/build/outputs/apk/debug/app-debug.apk" >/dev/null
 # Android's first-time notice for the hidden bars dims the screen over the picture: marked seen.
 adb shell settings put secure immersive_mode_confirmations confirmed
+# A system dialog (an emulator's "System UI isn't responding") dims the whole screen: not shown.
+adb shell settings put global hide_error_dialogs 1
 
 # Waits up to $2 seconds for the app's files/$1.json and prints it, or "timeout" (or "ended" once the app is gone).
 wait_for() {
@@ -47,6 +49,7 @@ wait_for() {
 
 # The screen as the emulator shows it beside the frame the painter read back, at the mark $3.
 shoot() {
+  adb shell dumpsys window | grep -m1 mCurrentFocus | tr -d '\r' >"$OUT/shots/$1-$2.focus.txt" || true
   adb exec-out screencap >"$OUT/shots/$1-$2.raw" || true
   adb exec-out run-as "$PKG" cat "files/$2.rgba" >"$OUT/shots/$1-$2.rgba" 2>/dev/null || rm -f "$OUT/shots/$1-$2.rgba"
 }
