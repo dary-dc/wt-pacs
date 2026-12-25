@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 14:49 UTC
-heartbeat: 2026-12-25 15:13 UTC
+heartbeat: 2026-12-25 15:34 UTC
 by: vdcPSJe9
-outputs: claude/rust-app-trial f1ed349a7
+outputs: claude/rust-app-trial 47bd3d414
 
 ## Resume
 
+2026-12-25 15:34 UTC: 47bd3d414: fixes after build try 51803822531 (Android: librust_app.so needed libc++, now static; iOS: series-server on macOS). New run on 47bd3d414 is the first after the protocol (f1ed349a7) that can paint; read it: gh api 'repos/dary-dc/wt-pacs/actions/runs?branch=claude/rust-app-trial&per_page=3'.
 2026-12-25 15:13 UTC: Build try 51803822531: iOS failed building series-server on macOS (TCP_USER_TIMEOUT); fix committed locally (macos_build.py), held until the Android job of that run ends so the push does not cancel it. Next: read android job, push fixes together.
 2026-12-25 15:03 UTC: f1ed349a7: protocol page pushed (before any counted run). Build try run 51803822531 (f4862963a, not counted) in progress; next read its jobs, fix, push; the first run after f1ed349a7 that builds is counted.
 2026-12-25 15:02 UTC: f4862963a: app, builds, runners, verdict, workflow pushed; CI run 51803822531 is a build try (not counted). Next: protocol page docs/native/evidence/rust-app.md pushed before the counted run; then read run 51803822531 (gh api repos/dary-dc/wt-pacs/actions/runs/51803822531/jobs).
