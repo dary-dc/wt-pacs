@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 01:18 UTC
-heartbeat: 2026-12-25 01:50 UTC
+heartbeat: 2026-12-25 01:57 UTC
 by: jxp6oqSr
 outputs: (none yet)
 
 ## Resume
 
+2026-12-25 01:57 UTC: results pushed at b1caadc78; next: census + fix rows on the ledger, gate --quick, draft PR
 2026-12-25 01:50 UTC: guard scripts/unset_settings.sh (51 lines) + gate step at 6c7a8e634; visits re-running with per-length keys (scratch runvisits.sh); next: report, classification, page, fix rows LAB-FLAGS-OWNED on the ledger (the guard needs it live)
 2026-12-25 01:45 UTC: visits 1 and 2 run under coverage (raw in scratch, to commit as docs/what-the-product-runs/ rows); lab/coverage/visit.mjs at dc08d2350; report.mjs written; next: server llvm-cov report, classification, page
 2026-12-25 01:33 UTC: pre-registered at 248a88af1 (docs/what-the-product-runs.md); coverage preload e5db3700d tested and mutated; census of removal findings in scratch (to commit); next: lab/coverage/visit.mjs, run visit 1 (run_check.sh under coverage with CARGO_TARGET_DIR=target-cov) and visit 2
