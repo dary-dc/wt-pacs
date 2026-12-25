@@ -69,7 +69,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   by our metrics ([`../design/protocol-metrics.md`](../design/protocol-metrics.md), #826); one form, ranges; r150's
   fours `bbr`'s drops (#850, #859). The unheld list (#856) lost to begun bytes, not as a message; the bounded one's
   trial owed, amended 12-25 ([`evidence`](../design/evidence/list-with-a-bound.md) §5).
-  Write-ahead (theory): rank, not buffer; pausing the owner's ([`write-ahead.md`](../transport/evidence/write-ahead.md)).
+  Write-ahead (theory): rank not buffer; pausing the owner's ([`write-ahead.md`](../transport/evidence/write-ahead.md)).
 * **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
   at 10 Mbit/s or 80 ms, so open for a design ([`../transport/evidence/fill-cut-cost.md`](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered
@@ -80,7 +80,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   Owed: the handover cell's phone run; network-change.md §6's five measurements, the owner's; the cell's re-dial-over-move test case at 3 800, not 4 000.
 * **T9** WebKit: macOS 15's Safari stalls after 7 frames a session, waiting for stream credit (**measured** on two macOS
   runners, #607; [`../transport/evidence/safari-session.md`](../transport/evidence/safari-session.md)). Owed: the owner's
-  call on macOS 15 (a recycle under 7 frames, or the WebSocket); the iPhone: §Owed runs.
+  call on macOS 15 (a recycle under 7 frames, or the WebSocket); iPhone: §Owed runs.
 * **T10** the open path (the dial before the metadata, the code fetched from the list): in the release (PR 494); its data cost: §Waits for the owner.
 * **T11** which delivery on which link (crossovers at 77, 97, 357 Mbit/s, **derived**): real links.
 * **Gaps** owned by none: no phone on a real link against the host; no client telemetry of RTT or loss
