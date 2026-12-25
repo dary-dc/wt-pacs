@@ -63,8 +63,10 @@ anywhere, or `tokens` from `base` outside the crowded column. A new reader is th
 | change | commit | product lines | dependencies | memory |
 | --- | --- | --- | --- | --- |
 | 1. tickets offer 0-RTT: `tls.max_early_data_size = u32::MAX` in `build_endpoint` | `1671b667d` | 1 and a comment | none | none new: resumption is stateful already, rustls's default store of 256 sessions, two a connection (*source*, `rustls/src/server/builder.rs:113`, `:123`) |
-| 2. `into_0rtt()` on `wt-pacs/1`; before the handshake completes only `request_frame` and `stream_frames` are taken, any other message ends the session | `f3f2ae70f` | 24 added, 6 removed, 5 of them comments | none (`futures-util`, already one) | none a client beyond today's session; a replay's, below |
+| 2. `into_0rtt()` on `wt-pacs/1`; before the handshake completes only `request_frame` and `stream_frames` are taken, any other message ends the session | `f3f2ae70f`, and `769bfee3a` (below) | 27 added, 6 removed, 6 of them comments | none (`futures-util`, already one) | none a client beyond today's session; a replay's, below |
 | 3. address tokens: quinn-proto's `bloom` feature | `7fe0b3833`, `Cargo.lock` at `5d666e138` | one feature and a comment | `fastbloom` 0.17.0 and `siphasher` 1.0.6, both MIT or Apache-2.0; `fastbloom` has no `unsafe`, `siphasher` 12 `unsafe` lines (read, 2026-12-25) | 8 B a token used while the log is a hash set, bounded at 10 MiB for the whole server, then fixed (`bloom_token_log.rs:252`, *source*); two tokens of about 60 B sent a connection (*not measured*) |
+
+**What fails if a change is wrong, found while building it:** with change 2 the server may close a raw session before its handshake completes, and such a close reaches the client as `APPLICATION_ERROR` with its code and reason dropped (RFC 9000 §10.2.3); the existing test `under_root_a_raw_session_is_refused_as_a_bad_series_name` failed on it, and the refusal now waits for the handshake (`769bfee3a`, after the counted run, on a path it did not take: the run served `--series`). A reader whose early data is rejected (its ticket gone with a restart, another server process, or the store's 256 places full) falls back to a full handshake and asks again: no gain, no loss.
 
 Tests, each mutated (the change taken out, the test seen to fail, 2026-12-25), all in `server.rs`:
 
