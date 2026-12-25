@@ -612,22 +612,28 @@ mod tests {
     use wtransport::{ClientConfig, Endpoint, ServerConfig};
     use tokio_tungstenite::tungstenite;
 
-    /// The server with no stop, for every test but the stop's own.
+    /// The server with no stop, for a test whose start fails.
     fn run_server(config: ServeConfig) -> impl Future<Output = Result<()>> {
         super::run_server(config, std::future::pending())
+    }
+
+    /// `config` bound, its port read back, and served until the test ends.
+    async fn serving(config: ServeConfig) -> (u16, tokio::task::JoinHandle<Result<()>>) {
+        let bound = BoundServer::bind(config).await.expect("bound");
+        let port = bound.local_addr().expect("address").port();
+        (port, tokio::spawn(bound.serve(std::future::pending())))
     }
 
     type Ws = tokio_tungstenite::WebSocketStream<tokio_rustls::client::TlsStream<tokio::net::TcpStream>>;
 
     /// A series of `frames` frames and a dev certificate in a temp dir of its own, removed on
-    /// drop; a port free for UDP and TCP alike; the crypto provider installed.
+    /// drop; the crypto provider installed.
     struct Fixture {
         dir: PathBuf,
         series: PathBuf,
         cert_pem: PathBuf,
         key_pem: PathBuf,
         cert_hash: [u8; 32],
-        port: u16,
     }
 
     impl Fixture {
@@ -643,13 +649,13 @@ mod tests {
             let series = write_series(&dir, frames);
             let (cert_pem, key_pem, cert_hash) = write_dev_cert(&dir);
             let _ = rustls::crypto::ring::default_provider().install_default();
-            Self { dir, series, cert_pem, key_pem, cert_hash, port: free_port_for_both() }
+            Self { dir, series, cert_pem, key_pem, cert_hash }
         }
 
-        /// A server on loopback `port`: shared streams, every lab flag off, no opening ask.
+        /// A server on a free loopback port: shared streams, every lab flag off, no opening ask.
         fn config(&self) -> ServeConfig {
             ServeConfig {
-                wt_port: self.port,
+                wt_port: 0,
                 series_path: Some(self.series.clone()),
                 root: None,
                 cert_pem: self.cert_pem.clone(),
@@ -853,9 +859,10 @@ mod tests {
             .await
             .expect("identity");
         let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
+        let port = endpoint.local_addr().expect("bound").port();
         let server =
             tokio::spawn(async move { handle_incoming(endpoint.accept().await.expect("incoming"), sessions).await });
-        let connection = dial(fx.port, fx.cert_hash, "").await;
+        let connection = dial(port, fx.cert_hash, "").await;
         client(connection.clone()).await;
         let ended = tokio::time::timeout(Duration::from_secs(10), server)
             .await
@@ -1040,8 +1047,9 @@ mod tests {
         let (config, sessions) = (ServeConfig { raw_quic: true, ..fx.config() }, plain_sessions(&fx.series));
         let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem).await.expect("identity");
         let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
+        let port = endpoint.local_addr().expect("bound").port();
         let server = tokio::spawn(async move { handle_incoming(endpoint.accept().await.expect("incoming"), sessions).await });
-        let connection = dial_raw(&fx).await.expect("raw QUIC");
+        let connection = dial_raw(&fx, port).await.expect("raw QUIC");
         connection.close(0u32.into(), b"gone");
         let ended = tokio::time::timeout(Duration::from_secs(10), server).await.expect("never ended").expect("task");
         assert!(ended.is_ok(), "a close before the control stream ended the raw session as {ended:?}");
@@ -1052,9 +1060,9 @@ mod tests {
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn under_root_a_raw_session_is_refused_as_a_bad_series_name() {
         let fx = Fixture::new(1);
-        let server = tokio::spawn(run_server(ServeConfig { raw_quic: true, ..fx.rooted() }));
+        let (port, server) = serving(ServeConfig { raw_quic: true, ..fx.rooted() }).await;
         against(server, async {
-            let connection = dial_raw(&fx).await.expect("raw QUIC");
+            let connection = dial_raw(&fx, port).await.expect("raw QUIC");
             let closed = tokio::time::timeout(Duration::from_secs(5), connection.closed()).await.expect("never closed");
             let (code, reason) = (REFUSED[0].1, REFUSED[0].2);
             assert!(
@@ -1071,9 +1079,9 @@ mod tests {
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn the_default_server_refuses_the_native_alpn() {
         let fx = Fixture::new(1);
-        let server = tokio::spawn(run_server(fx.config()));
+        let (port, server) = serving(fx.config()).await;
         against(server, async {
-            let refused = tokio::time::timeout(Duration::from_secs(5), dial_raw(&fx)).await.expect("never answered");
+            let refused = tokio::time::timeout(Duration::from_secs(5), dial_raw(&fx, port)).await.expect("never answered");
             assert!(
                 matches!(&refused, Err(quinn::ConnectionError::ConnectionClosed(close))
                     if u64::from(close.error_code) == 0x178),
@@ -1103,10 +1111,10 @@ mod tests {
         .await;
     }
 
-    /// A raw QUIC dial of the fixture's server, offering `wt-pacs/1` alone.
-    async fn dial_raw(fx: &Fixture) -> Result<quinn::Connection, quinn::ConnectionError> {
+    /// A raw QUIC dial of the server on `port`, offering `wt-pacs/1` alone.
+    async fn dial_raw(fx: &Fixture, port: u16) -> Result<quinn::Connection, quinn::ConnectionError> {
         let client = quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client");
-        dial_raw_from(&client, fx, SocketAddr::from(([127, 0, 0, 1], fx.port))).await
+        dial_raw_from(&client, fx, SocketAddr::from(([127, 0, 0, 1], port))).await
     }
 
     async fn dial_raw_from(client: &quinn::Endpoint, fx: &Fixture, server: SocketAddr) -> Result<quinn::Connection, quinn::ConnectionError> {
@@ -1554,22 +1562,14 @@ mod tests {
         endpoint
     }
 
-    /// The first WebTransport session the server on `port` answers, within five seconds;
+    /// A WebTransport session with the server bound on `port`, answered within five seconds;
     /// `query` rides the session URL.
     async fn dial(port: u16, cert_hash: [u8; 32], query: &str) -> wtransport::Connection {
         let endpoint = client(pinned(cert_hash));
-        let url = format!("https://127.0.0.1:{port}/{query}");
-        for _ in 0..50 {
-            match endpoint.connect(url.clone()).await {
-                Ok(connection) => return connection,
-                Err(_) => tokio::time::sleep(Duration::from_millis(100)).await,
-            }
-        }
-        panic!("server never accepted a connection");
+        tokio::time::timeout(Duration::from_secs(5), endpoint.connect(format!("https://127.0.0.1:{port}/{query}"))).await.expect("never answered").expect("session refused")
     }
 
-    /// A WebSocket upgraded over TLS that trusts `cert_pem`, on the first TCP connection the
-    /// server on `port` takes; `query` rides the upgrade's URL.
+    /// A WebSocket upgraded over TLS that trusts `cert_pem`, to the server on `port`; `query` rides the upgrade's URL.
     async fn ws_dial(port: u16, cert_pem: &Path, query: &str) -> Ws {
         let (ws, _) = tokio_tungstenite::client_async(format!("wss://localhost:{port}/{query}"), ws_tls(port, cert_pem).await)
             .await
@@ -1577,7 +1577,7 @@ mod tests {
         ws
     }
 
-    /// TLS that trusts `cert_pem`, on the first TCP connection the server on `port` takes.
+    /// TLS that trusts `cert_pem`, to the server on `port`.
     async fn ws_tls(port: u16, cert_pem: &Path) -> tokio_rustls::client::TlsStream<tokio::net::TcpStream> {
         use rustls::pki_types::{pem::PemObject, CertificateDer, ServerName};
         let mut roots = rustls::RootCertStore::empty();
@@ -1638,45 +1638,16 @@ mod tests {
             (vec!["https://viewer.example.org".to_owned()], "https://viewer.example.org", "http://127.0.0.1:8765"),
         ] {
             let fx = Fixture::new(1);
-            let server = tokio::spawn(run_server(ServeConfig { websocket: true, allow_origins: listed.clone(), ..fx.config() }));
-            until_bound(fx.port, Duration::from_secs(10)).await;
+            let (port, server) = serving(ServeConfig { websocket: true, allow_origins: listed.clone(), ..fx.config() }).await;
             against(server, async {
-                let served = dial_from(fx.port, fx.cert_hash, admitted).await;
+                let served = dial_from(port, fx.cert_hash, admitted).await;
                 assert!(served.is_ok(), "{admitted} under {listed:?} was refused: {:?}", served.err());
-                let turned = dial_from(fx.port, fx.cert_hash, refused).await;
+                let turned = dial_from(port, fx.cert_hash, refused).await;
                 assert!(matches!(turned, Err(ConnectingError::SessionRejected)), "{refused} under {listed:?} got {:?}", turned.map(|_| ()));
-                assert_eq!(ws_status_from(fx.port, &fx.cert_pem, admitted).await, 101, "{admitted} under {listed:?}");
-                assert_eq!(ws_status_from(fx.port, &fx.cert_pem, refused).await, 403, "{refused} under {listed:?}");
+                assert_eq!(ws_status_from(port, &fx.cert_pem, admitted).await, 101, "{admitted} under {listed:?}");
+                assert_eq!(ws_status_from(port, &fx.cert_pem, refused).await, 403, "{refused} under {listed:?}");
             })
             .await;
-        }
-    }
-
-    /// A port nobody is listening on right now. Racy in principle; the alternative is a
-    /// fixed port, which collides with a developer running the server.
-    fn free_port() -> u16 {
-        std::net::UdpSocket::bind("127.0.0.1:0")
-            .and_then(|s| s.local_addr())
-            .expect("free port")
-            .port()
-    }
-
-    /// Until the server holds `port`: a server that never binds fails the test rather than hangs it.
-    async fn until_bound(port: u16, deadline: Duration) {
-        let give_up = tokio::time::Instant::now() + deadline;
-        while std::net::UdpSocket::bind(("127.0.0.1", port)).is_ok() {
-            assert!(tokio::time::Instant::now() < give_up, "the server never bound port {port}");
-            tokio::time::sleep(Duration::from_millis(20)).await;
-        }
-    }
-
-    /// A port free for UDP and TCP alike, for a server that also binds its WebSocket on it.
-    fn free_port_for_both() -> u16 {
-        loop {
-            let port = free_port();
-            if std::net::TcpListener::bind(("127.0.0.1", port)).is_ok() {
-                return port;
-            }
         }
     }
 
@@ -1688,15 +1659,9 @@ mod tests {
         }
     }
 
-    /// The first TCP connection the server's WebSocket listener takes, within five seconds.
+    /// A TCP connection to the WebSocket listener bound on `port`.
     async fn connect_tcp(port: u16) -> tokio::net::TcpStream {
-        for _ in 0..50 {
-            if let Ok(tcp) = tokio::net::TcpStream::connect(("127.0.0.1", port)).await {
-                return tcp;
-            }
-            tokio::time::sleep(Duration::from_millis(100)).await;
-        }
-        panic!("server never listened on TCP port {port}");
+        tokio::net::TcpStream::connect(("127.0.0.1", port)).await.expect("no TCP listener")
     }
 
     /// A WebSocket server whose TCP port is taken fails the test with its own bind error, not a
@@ -1704,10 +1669,9 @@ mod tests {
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_server_that_cannot_listen_fails_with_its_own_error() {
         let fx = Fixture::new(1);
-        let port = fx.port;
-        let held = std::net::TcpListener::bind(("127.0.0.1", port)).expect("hold the TCP port");
-        assert!(std::net::TcpListener::bind(("127.0.0.1", port)).is_err(), "the hold took nothing");
-        let server = tokio::spawn(run_server(ServeConfig { websocket: true, ..fx.config() }));
+        let held = std::net::TcpListener::bind("127.0.0.1:0").expect("hold a TCP port");
+        let port = held.local_addr().expect("held").port();
+        let server = tokio::spawn(run_server(ServeConfig { wt_port: port, websocket: true, ..fx.config() }));
         let client = async move {
             let _tcp = connect_tcp(port).await;
             std::future::pending::<()>().await;
@@ -1727,31 +1691,32 @@ mod tests {
     async fn quic_and_the_websocket_present_one_certificate() {
         use sha2::{Digest, Sha256};
         let fx = Fixture::new(1);
-        let server = tokio::spawn(run_server(ServeConfig { websocket: true, ..fx.config() }));
-        until_bound(fx.port, Duration::from_secs(10)).await;
+        let (port, server) = serving(ServeConfig { websocket: true, ..fx.config() }).await;
         against(server, async {
-            let quic = dial_from(fx.port, fx.cert_hash, "http://127.0.0.1:8765").await;
+            let quic = dial_from(port, fx.cert_hash, "http://127.0.0.1:8765").await;
             assert!(quic.is_ok(), "QUIC refused the pinned hash: {:?}", quic.err());
-            let tls = ws_tls(fx.port, &fx.cert_pem).await;
+            let tls = ws_tls(port, &fx.cert_pem).await;
             let leaf = tls.get_ref().1.peer_certificates().and_then(|chain| chain.first()).expect("a leaf").clone();
             assert_eq!(<[u8; 32]>::from(Sha256::digest(leaf.as_ref())), fx.cert_hash);
         })
         .await;
     }
 
-    /// **A key file with no key fails the start once, naming that file**, before any listener binds.
+    /// **A key file with no key fails the start once, naming that file**, before any listener binds: on a
+    /// port already held, a bind first would fail with the bind's error instead.
     #[tokio::test]
     async fn a_key_file_without_a_key_fails_the_start_naming_it() {
         let fx = Fixture::new(1);
         let key_pem = fx.dir.join("no-key.pem");
         std::fs::write(&key_pem, "").expect("empty key file");
-        let ended = tokio::time::timeout(Duration::from_secs(5), run_server(ServeConfig { websocket: true, key_pem: key_pem.clone(), ..fx.config() }))
+        let held = std::net::UdpSocket::bind("127.0.0.1:0").expect("hold a UDP port");
+        let wt_port = held.local_addr().expect("held").port();
+        let ended = tokio::time::timeout(Duration::from_secs(5), run_server(ServeConfig { wt_port, websocket: true, key_pem: key_pem.clone(), ..fx.config() }))
             .await
             .expect("the start hung");
         let why = format!("{:#}", ended.expect_err("the start passed"));
         assert!(why.contains(&key_pem.display().to_string()), "{why}");
         assert_eq!(why.matches("no private key").count(), 1, "{why}");
-        assert!(std::net::UdpSocket::bind(("127.0.0.1", fx.port)).is_ok(), "QUIC bound before the key was read");
     }
 
     /// **A stop closes every session with the server's code.** The server's runtime ends when
@@ -1763,11 +1728,16 @@ mod tests {
         let idle = TransportTuning { max_idle_timeout_ms: Some(2_000), ..TransportTuning::default() };
         let config = ServeConfig { tuning: idle, ..fx.config() };
         let (stop, stopped) = oneshot::channel::<()>();
+        let (bound, port) = oneshot::channel();
         let server = std::thread::spawn(move || {
             let runtime = tokio::runtime::Runtime::new().expect("runtime");
-            runtime.block_on(super::run_server(config, async { stopped.await.ok(); }))
+            runtime.block_on(async {
+                let server = BoundServer::bind(config).await?;
+                bound.send(server.local_addr()?.port()).ok();
+                server.serve(async { stopped.await.ok(); }).await
+            })
         });
-        let connection = dial(fx.port, fx.cert_hash, "").await;
+        let connection = dial(port.await.expect("the server never bound"), fx.cert_hash, "").await;
         let _control = open_control(&connection).await;
         stop.send(()).expect("stop");
         let closed = tokio::time::timeout(Duration::from_secs(5), connection.closed()).await.expect("never closed");
@@ -1786,22 +1756,22 @@ mod tests {
         use tokio::io::AsyncReadExt;
         let fx = Fixture::new(1);
         let one = AdmissionLimits { max_sessions: 1, max_sessions_per_address: 1 };
-        let server = tokio::spawn(run_server(ServeConfig { admission: one, websocket: true, ..fx.config() }));
+        let (port, server) = serving(ServeConfig { admission: one, websocket: true, ..fx.config() }).await;
         against(server, async {
-            let first = dial(fx.port, fx.cert_hash, "").await;
+            let first = dial(port, fx.cert_hash, "").await;
             let endpoint = client(pinned(fx.cert_hash));
-            let refused = endpoint.connect(format!("https://127.0.0.1:{}/", fx.port));
+            let refused = endpoint.connect(format!("https://127.0.0.1:{}/", port));
             let refused = tokio::time::timeout(Duration::from_secs(5), refused).await.expect("no answer");
             assert!(
                 matches!(&refused, Err(wtransport::error::ConnectingError::ConnectionError(
                     wtransport::error::ConnectionError::ConnectionClosed(close))) if close.to_string().contains("refused")),
                 "a dial past the bound got {refused:?}"
             );
-            let mut tcp = connect_tcp(fx.port).await;
+            let mut tcp = connect_tcp(port).await;
             let read = tokio::time::timeout(Duration::from_secs(5), tcp.read(&mut [0; 1])).await.expect("the TCP connection stayed open");
             assert!(matches!(read, Ok(0) | Err(_)), "a WebSocket past the bound read {read:?}");
             first.close(VarInt::from_u32(0), b"");
-            dial(fx.port, fx.cert_hash, "").await;
+            dial(port, fx.cert_hash, "").await;
         })
         .await;
     }
@@ -1814,9 +1784,9 @@ mod tests {
         let fx = Fixture::new(1);
         let two = AdmissionLimits { max_sessions: 10, max_sessions_per_address: 2 };
         let config = ServeConfig { admission: two, websocket: true, websocket_behind_proxy: true, ..fx.config() };
-        let server = tokio::spawn(run_server(config));
+        let (port, server) = serving(config).await;
         against(server, async {
-            let dial = |reader| ws_naming(fx.port, &fx.cert_pem, reader);
+            let dial = |reader| ws_naming(port, &fx.cert_pem, reader);
             let held = [dial(Some("192.0.2.1")).await, dial(Some("192.0.2.1")).await];
             assert!(held.iter().all(Result::is_ok), "the bound refused a named reader under it");
             assert_eq!(dial(Some("192.0.2.1")).await.err(), Some(503), "a third session from one named reader was admitted");
@@ -1833,10 +1803,10 @@ mod tests {
         use tokio::io::AsyncReadExt;
         let fx = Fixture::new(1);
         let one = AdmissionLimits { max_sessions: 10, max_sessions_per_address: 1 };
-        let server = tokio::spawn(run_server(ServeConfig { admission: one, websocket: true, ..fx.config() }));
+        let (port, server) = serving(ServeConfig { admission: one, websocket: true, ..fx.config() }).await;
         against(server, async {
-            let _held = ws_naming(fx.port, &fx.cert_pem, Some("192.0.2.1")).await.expect("under the bound");
-            let mut tcp = connect_tcp(fx.port).await;
+            let _held = ws_naming(port, &fx.cert_pem, Some("192.0.2.1")).await.expect("under the bound");
+            let mut tcp = connect_tcp(port).await;
             let read = tokio::time::timeout(Duration::from_secs(5), tcp.read(&mut [0; 1])).await.expect("the TCP connection stayed open");
             assert!(matches!(read, Ok(0) | Err(_)), "a second dial from one socket address, naming another reader, read {read:?}");
         })
@@ -1849,9 +1819,9 @@ mod tests {
     async fn a_named_reader_takes_no_place_unless_behind_a_proxy() {
         let fx = Fixture::new(1);
         let two = AdmissionLimits { max_sessions: 2, max_sessions_per_address: 10 };
-        let server = tokio::spawn(run_server(ServeConfig { admission: two, websocket: true, ..fx.config() }));
+        let (port, server) = serving(ServeConfig { admission: two, websocket: true, ..fx.config() }).await;
         against(server, async {
-            let held = [ws_naming(fx.port, &fx.cert_pem, Some("192.0.2.1")).await, ws_naming(fx.port, &fx.cert_pem, Some("192.0.2.1")).await];
+            let held = [ws_naming(port, &fx.cert_pem, Some("192.0.2.1")).await, ws_naming(port, &fx.cert_pem, Some("192.0.2.1")).await];
             assert!(held.iter().all(Result::is_ok), "a dial's named reader took a place of the two without the flag");
         })
         .await;
@@ -1866,10 +1836,10 @@ mod tests {
         let places = 4;
         let limits = AdmissionLimits { max_sessions: places, max_sessions_per_address: 64 };
         let hold = TransportTuning { max_idle_timeout_ms: Some(10_000), ..TransportTuning::default() };
-        let server = tokio::spawn(run_server(ServeConfig { admission: limits, tuning: hold, ..fx.config() }));
+        let (port, server) = serving(ServeConfig { admission: limits, tuning: hold, ..fx.config() }).await;
         against(server, async {
-            drop(dial(fx.port, fx.cert_hash, "").await);
-            let server: SocketAddr = format!("127.0.0.1:{}", fx.port).parse().expect("address");
+            drop(dial(port, fx.cert_hash, "").await);
+            let server: SocketAddr = format!("127.0.0.1:{}", port).parse().expect("address");
             let mut silent = Vec::new();
             for k in 0..places {
                 let relay = tokio::net::UdpSocket::bind(format!("127.0.0.{}:0", 10 + k)).await.expect("relay");
@@ -1882,7 +1852,7 @@ mod tests {
             }
             tokio::time::sleep(Duration::from_millis(200)).await;
             let endpoint = client(pinned(fx.cert_hash));
-            let honest = endpoint.connect(format!("https://127.0.0.1:{}/", fx.port));
+            let honest = endpoint.connect(format!("https://127.0.0.1:{}/", port));
             let honest = tokio::time::timeout(Duration::from_secs(5), honest).await.expect("no answer");
             assert!(honest.is_ok(), "silent Initials locked out an honest dial: {:?}", honest.err());
         })
@@ -1894,12 +1864,12 @@ mod tests {
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn under_root_a_session_gets_its_named_series_or_a_close_saying_why() {
         let fx = Fixture::new(2);
-        let server = tokio::spawn(run_server(fx.rooted()));
+        let (port, server) = serving(fx.rooted()).await;
         against(server, async {
-            dial(fx.port, fx.cert_hash, "TOMG/TOMG").await;
+            dial(port, fx.cert_hash, "TOMG/TOMG").await;
             for (url, code, reason) in REFUSED {
                 let endpoint = client(pinned(fx.cert_hash));
-                let dialled = endpoint.connect(format!("https://127.0.0.1:{}/{url}", fx.port));
+                let dialled = endpoint.connect(format!("https://127.0.0.1:{}/{url}", port));
                 let closed = match tokio::time::timeout(Duration::from_secs(5), dialled).await.expect("no answer") {
                     Ok(connection) => tokio::time::timeout(Duration::from_secs(5), connection.closed()).await.expect("never closed"),
                     Err(wtransport::error::ConnectingError::ConnectionError(closed)) => closed,
@@ -1911,7 +1881,7 @@ mod tests {
                     "{url}: the client saw {closed:?}"
                 );
             }
-            let connection = dial(fx.port, fx.cert_hash, "TOMG/TOMG?ask=fill:1-1").await;
+            let connection = dial(port, fx.cert_hash, "TOMG/TOMG?ask=fill:1-1").await;
             let mut media = connection.accept_uni().await.expect("media");
             let (idx, body) = tokio::time::timeout(Duration::from_secs(5), read_envelope(&mut media)).await.expect("no frame");
             assert_eq!((idx, body), (1, pattern(1)), "the named series was not the one served");
@@ -1924,10 +1894,10 @@ mod tests {
     async fn under_root_a_websocket_refusal_is_a_close_with_its_code() {
         use futures_util::StreamExt;
         let fx = Fixture::new(2);
-        let server = tokio::spawn(run_server(ServeConfig { websocket: true, ..fx.rooted() }));
+        let (port, server) = serving(ServeConfig { websocket: true, ..fx.rooted() }).await;
         against(server, async {
             for (url, code, reason) in REFUSED {
-                let mut ws = ws_dial(fx.port, &fx.cert_pem, url).await;
+                let mut ws = ws_dial(port, &fx.cert_pem, url).await;
                 let close = match tokio::time::timeout(Duration::from_secs(5), ws.next()).await.expect("never closed") {
                     Some(Ok(tungstenite::Message::Close(Some(close)))) => close,
                     other => panic!("{url}: {other:?}, not a Close"),
@@ -1952,16 +1922,6 @@ mod tests {
         }
         assert_eq!(tree.opens(), 0, "a refused name reached the disk");
         assert!(sessions.store_for("/TOMG/TOMG").await.is_ok());
-    }
-
-    /// The wait for the server's port has a deadline: on a port nobody binds it panics, it does not spin.
-    #[tokio::test]
-    async fn the_wait_for_a_port_fails_rather_than_hangs() {
-        let wait = tokio::spawn(until_bound(free_port(), Duration::from_millis(200)));
-        let joined = tokio::time::timeout(Duration::from_secs(5), wait)
-            .await
-            .expect("the wait for a port has no deadline");
-        assert!(joined.expect_err("a port nobody bound passed the wait").is_panic());
     }
 
     /// Read one length-prefixed envelope off the shared media stream.
@@ -2011,8 +1971,8 @@ mod tests {
     async fn an_opening_ask_is_served_behind_the_accept() {
         for (query, want) in [("?ask=fill:3-3", Some(3u32)), ("?ask=fill:99-99", None)] {
             let fx = Fixture::new(6);
-            let server = tokio::spawn(run_server(ServeConfig { opening_ask: true, ..fx.config() }));
-            let connection = dial(fx.port, fx.cert_hash, query).await;
+            let (port, server) = serving(ServeConfig { opening_ask: true, ..fx.config() }).await;
+            let connection = dial(port, fx.cert_hash, query).await;
 
             // No control stream is opened: the frame must arrive on the URL ask alone.
             let media = tokio::time::timeout(
@@ -2062,13 +2022,13 @@ mod tests {
         use tokio_tungstenite::tungstenite::Message;
         for (query, want) in [("?ask=fill:3-3", Some(3u32)), ("?ask=fill:99-99", None)] {
             let fx = Fixture::new(6);
-            let server = tokio::spawn(run_server(ServeConfig {
+            let (port, server) = serving(ServeConfig {
                 opening_ask: true,
                 websocket: true,
                 ..fx.config()
-            }));
+            }).await;
             against(server, async {
-                let mut socket = ws_dial(fx.port, &fx.cert_pem, query).await;
+                let mut socket = ws_dial(port, &fx.cert_pem, query).await;
 
                 // Nothing is sent: the frame must arrive on the URL ask alone.
                 let mut bytes = Vec::new();
@@ -2104,9 +2064,9 @@ mod tests {
     async fn a_silent_websocket_peer_is_dropped_at_the_handshake_deadline() {
         use tokio::io::AsyncReadExt;
         let fx = Fixture::new(1);
-        let server = tokio::spawn(run_server(ServeConfig { websocket: true, ..fx.config() }));
+        let (port, server) = serving(ServeConfig { websocket: true, ..fx.config() }).await;
         against(server, async {
-            let mut tcp = connect_tcp(fx.port).await;
+            let mut tcp = connect_tcp(port).await;
             let mut byte = [0u8; 1];
             let closed = tokio::time::timeout(
                 websocket::HANDSHAKE + Duration::from_secs(3),
@@ -2193,10 +2153,11 @@ mod tests {
             .await
             .expect("identity");
         let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
+        let port = endpoint.local_addr().expect("bound").port();
         let server = tokio::spawn(async move {
             handle_incoming(endpoint.accept().await.expect("incoming"), sessions).await
         });
-        let connection = dial(fx.port, fx.cert_hash, "?ask=fill:0-2").await;
+        let connection = dial(port, fx.cert_hash, "?ask=fill:0-2").await;
         assert_eq!(Frames(connection.clone()).whole(3).await, [0, 1, 2], "the opening fill served the wrong frames");
         connection.close(0u32.into(), b"done");
         tokio::time::timeout(Duration::from_secs(10), server)
@@ -2322,8 +2283,9 @@ mod tests {
         let config = fx.config();
         let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem).await.expect("identity");
         let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
+        let port = endpoint.local_addr().expect("bound").port();
         let server = tokio::spawn(async move { handle_incoming(endpoint.accept().await.expect("incoming"), sessions).await });
-        let connection = dial(fx.port, fx.cert_hash, "?ask=fill:0-2").await;
+        let connection = dial(port, fx.cert_hash, "?ask=fill:0-2").await;
         let quic = connection.quic_connection().clone();
         let path = rows_path.to_string_lossy().into_owned();
         let sampler = tokio::spawn(async move { sample_until_closed(quic, PathSampler::new(0), interval, &path).await });
@@ -2347,22 +2309,10 @@ mod tests {
     async fn a_held_dial_neither_connects_nor_fails() {
         let fx = Fixture::new(1);
         let lab = LabLevers { hold_sessions: true, ..LabLevers::default() };
-        let server = tokio::spawn(run_server(ServeConfig { lab, ..fx.config() }));
+        let (port, server) = serving(ServeConfig { lab, ..fx.config() }).await;
         let endpoint = client(pinned(fx.cert_hash));
-        let url = format!("https://127.0.0.1:{}/", fx.port);
-        // A dial that errors is a server not listening yet; one that hangs is the hold.
-        let mut held = false;
-        for _ in 0..50 {
-            match tokio::time::timeout(Duration::from_secs(2), endpoint.connect(url.clone())).await {
-                Ok(Ok(_)) => panic!("a held session request was answered"),
-                Ok(Err(_)) => tokio::time::sleep(Duration::from_millis(100)).await,
-                Err(_) => {
-                    held = true;
-                    break;
-                }
-            }
-        }
-        assert!(held, "the server never took the dial");
+        let dialled = tokio::time::timeout(Duration::from_secs(2), endpoint.connect(format!("https://127.0.0.1:{port}/"))).await;
+        assert!(dialled.is_err(), "a held session request was answered: {:?}", dialled.map(|d| d.map(|_| ())));
         server.abort();
     }
 
@@ -2377,8 +2327,8 @@ mod tests {
         let whole = (8 + pattern(0).len()) as u64;
         let budget = whole + (8 + pattern(1).len() / 2) as u64;
         let lab = LabLevers { stall_after_bytes: Some(budget), ..LabLevers::default() };
-        let server = tokio::spawn(run_server(ServeConfig { lab, ..fx.config() }));
-        let connection = dial(fx.port, fx.cert_hash, "").await;
+        let (port, server) = serving(ServeConfig { lab, ..fx.config() }).await;
+        let connection = dial(port, fx.cert_hash, "").await;
         let (mut send, _recv) =
             connection.open_bi().await.expect("open control").await.expect("control");
         write_fod_msg(&mut send, &FodMsg::StreamFrames { from: 0, to: frames - 1 })
@@ -2488,14 +2438,13 @@ mod tests {
         // The allowance is sized for Cubic's 12 000-byte start; BBR, the default, starts at 240 000.
         let tuning = TransportTuning { congestion: crate::transport::tuning::Congestion::CubicRestart, ..TransportTuning::default() };
         let lab = LabLevers { send_window_follows_cwnd: true, ..LabLevers::default() };
-        let server = tokio::spawn(run_server(ServeConfig { lab, tuning, ..fx.config() }));
-        until_bound(fx.port, Duration::from_secs(5)).await;
+        let (port, server) = serving(ServeConfig { lab, tuning, ..fx.config() }).await;
 
         // The server's datagrams are dropped while `dark`; the client's always pass.
         let front = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
         let relay = front.local_addr().expect("relay addr");
         let back = tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay");
-        back.connect(("127.0.0.1", fx.port)).await.expect("relay upstream");
+        back.connect(("127.0.0.1", port)).await.expect("relay upstream");
         let dark = Arc::new(std::sync::atomic::AtomicBool::new(false));
         let darkened = dark.clone();
         let relaying = tokio::spawn(async move {
@@ -2554,9 +2503,8 @@ mod tests {
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn settings_ride_the_handshake_flight() {
         let fx = Fixture::new(1);
-        let server = tokio::spawn(run_server(fx.config()));
-        until_bound(fx.port, Duration::from_secs(5)).await;
-        assert_settings_before_the_handshake(fx.port, fx.cert_hash).await;
+        let (port, server) = serving(fx.config()).await;
+        assert_settings_before_the_handshake(port, fx.cert_hash).await;
         server.abort();
     }
 
@@ -2640,9 +2588,7 @@ mod tests {
     async fn a_lost_first_flight_is_repeated_whole() {
         const ONE_WAY: Duration = Duration::from_millis(50);
         let fx = Fixture::new(1);
-        let port = fx.port;
-        let server = tokio::spawn(run_server(fx.config()));
-        until_bound(port, Duration::from_secs(5)).await;
+        let (port, server) = serving(fx.config()).await;
 
         // Every datagram is delayed ONE_WAY; the server's burst in the first ONE_WAY after its
         // first datagram — its first flight — is dropped.
@@ -2717,9 +2663,7 @@ mod tests {
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_client_hello_in_two_datagrams_still_gets_its_session() {
         let fx = Fixture::new(1);
-        let port = fx.port;
-        let server = tokio::spawn(run_server(fx.config()));
-        until_bound(port, Duration::from_secs(5)).await;
+        let (port, server) = serving(fx.config()).await;
 
         // The client's second datagram is held 100 ms; every other passes at once.
         let front = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
@@ -2770,11 +2714,10 @@ mod tests {
         let fx = Fixture::new(1);
         // Each relayed dial's session is held to the idle timeout; crowded, the server would answer with a Retry.
         let uncrowded = AdmissionLimits { max_sessions_per_address: 4 * DIALS, ..AdmissionLimits::default() };
-        let server = tokio::spawn(run_server(ServeConfig { admission: uncrowded, ..fx.config() }));
-        until_bound(fx.port, Duration::from_secs(5)).await;
+        let (port, server) = serving(ServeConfig { admission: uncrowded, ..fx.config() }).await;
         let mut flights = Vec::new();
         for _ in 0..DIALS {
-            flights.push(half_rtt_datagrams(fx.port, fx.cert_hash).await);
+            flights.push(half_rtt_datagrams(port, fx.cert_hash).await);
         }
         server.abort();
         let worst = flights.iter().max().copied().unwrap_or(0);
@@ -2914,8 +2857,8 @@ mod tests {
         Fut: Future<Output = ()>,
     {
         let fx = Fixture::new(frames);
-        let server = tokio::spawn(run_server(fx.config()));
-        let connection = dial(fx.port, fx.cert_hash, "").await;
+        let (port, server) = serving(fx.config()).await;
+        let connection = dial(port, fx.cert_hash, "").await;
         let (control, _control_recv) = open_control(&connection).await;
         body(control, Frames(connection.clone())).await;
         server.abort();
@@ -2928,9 +2871,8 @@ mod tests {
     async fn a_goodbye_right_after_the_asks_still_gets_every_frame() {
         let frames = 24u32;
         let fx = Fixture::new(frames);
-        let server = tokio::spawn(run_server(ServeConfig { raw_quic: true, ..fx.config() }));
-        until_bound(fx.port, Duration::from_secs(5)).await;
-        let connection = dial_raw(&fx).await.expect("raw QUIC");
+        let (port, server) = serving(ServeConfig { raw_quic: true, ..fx.config() }).await;
+        let connection = dial_raw(&fx, port).await.expect("raw QUIC");
         let (mut control, _recv) = connection.open_bi().await.expect("control");
         for frame in 0..frames {
             control.write_all(&fod::encode_fod_msg(&FodMsg::RequestFrame { frame }).unwrap()).await.expect("ask");
@@ -3038,14 +2980,13 @@ mod tests {
         let (frames, asked) = (64u32, 63u32);
         let fx = Fixture::new(frames);
         let tuning = TransportTuning { send_window: Some(64 << 20), ..TransportTuning::default() };
-        let server = tokio::spawn(run_server(ServeConfig { tuning, raw_quic: true, ..fx.config() }));
-        until_bound(fx.port, Duration::from_secs(5)).await;
+        let (port, server) = serving(ServeConfig { tuning, raw_quic: true, ..fx.config() }).await;
 
         // The client's datagrams always pass; the server's, as many as the last count sent on `light`.
         let front = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
         let relay = front.local_addr().expect("relay addr");
         let back = tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay");
-        back.connect(("127.0.0.1", fx.port)).await.expect("relay upstream");
+        back.connect(("127.0.0.1", port)).await.expect("relay upstream");
         let mut written = crate::transport::link::written::watch(back.local_addr().expect("relay upstream addr"));
         let mut until_written = async |frame: u32, ask: bool| {
             let seen = async { while written.recv().await.expect("watched") != (frame, ask) {} };
@@ -3151,8 +3092,8 @@ mod tests {
         let asked = frames - 1;
         let fx = Fixture::new(frames);
         let lab = LabLevers { fill_resumes_after_asks: true, ..LabLevers::default() };
-        let server = tokio::spawn(run_server(ServeConfig { lab, ..fx.config() }));
-        let connection = dial(fx.port, fx.cert_hash, "").await;
+        let (port, server) = serving(ServeConfig { lab, ..fx.config() }).await;
+        let connection = dial(port, fx.cert_hash, "").await;
         let (mut control, _control_recv) = open_control(&connection).await;
         let mut media = Frames(connection.clone());
         write_fod_msg(&mut control, &FodMsg::StreamFrames { from: 0, to: frames - 1 }).await.expect("fill");
@@ -3187,9 +3128,9 @@ mod tests {
 
         let frames = 3u32;
         let fx = Fixture::new(frames);
-        let server = tokio::spawn(run_server(ServeConfig { websocket: true, ..fx.config() }));
+        let (port, server) = serving(ServeConfig { websocket: true, ..fx.config() }).await;
         against(server, async {
-            let mut ws = ws_dial(fx.port, &fx.cert_pem, "").await;
+            let mut ws = ws_dial(port, &fx.cert_pem, "").await;
 
             let ask = |msg: FodMsg| Message::text(serde_json::to_string(&msg).unwrap());
             ws.send(ask(FodMsg::StreamFrames { from: 0, to: frames - 1 }))
