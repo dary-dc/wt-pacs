@@ -1227,6 +1227,10 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | PAGE-REFUSAL-SEEN (appended by PAGE-FAILURES-SHOWN-FIX, 12-25: a refusal before the picture and a missing exact series are not seen on a phone) | 12-25 18:30 | PAGE-FAILURES-SHOWN-FIX done | `claude/page-refusal-seen` from `claude/page-failures-shown-fix`, a draft PR into `claude/release-v0` | 12-31 12:00 |
 | PAGE-REFUSAL-SEEN-REVIEW | 12-25 18:30 | PAGE-REFUSAL-SEEN done | blind, §Reviews; not merged | 12-31 12:00 |
 
+| FALLBACK-SWITCH-WITHOUT-TYPE (appended by ADOPTED-GAIN-OR-TRADE-CLIENT, 12-25: on Safari no connection type exists, so a handover's silence moves the page to the WebSocket for the rest of the page) | 12-25 19:00 | — | `claude/fallback-switch-without-type` from `claude/release-v0`; draft PR into it | 12-30 12:00 |
+| FALLBACK-SWITCH-WITHOUT-TYPE-REVIEW | 12-25 19:00 | FALLBACK-SWITCH-WITHOUT-TYPE done | blind, §Reviews; not merged | 12-31 12:00 |
+| FINGER-SCROLL-CELL (appended by ADOPTED-GAIN-OR-TRADE-CLIENT, 12-25: one finger's 8 CSS px a slice, built, never tried on a phone) | 12-25 19:00 | — | a cell in §The phone: one sitting and its protocol on `claude/finger-scroll-cell`; nothing run | 12-30 12:00 |
+| FINGER-SCROLL-CELL-REVIEW | 12-25 19:00 | FINGER-SCROLL-CELL done | blind, §Reviews; not merged | 12-31 12:00 |
 ## The phone: one sitting
 
 The phone is not used piecemeal: every cell that needs one waits for a single complete sitting, run when all of these are ready.
@@ -9357,3 +9361,19 @@ As §Reviews; also follow the phone commands word by word from an empty folder w
 ### PHONE-CHROME-BY-PACKAGE-REVIEW
 
 As §Reviews; list every `adb` call in `lab/` that names a browser's package and say which a person's own browser could still receive.
+
+### FALLBACK-SWITCH-WITHOUT-TYPE (appended by ADOPTED-GAIN-OR-TRADE-CLIENT, 2026-12-25)
+
+*Found:* `docs/queue/ADOPTED-GAIN-OR-TRADE-CLIENT/page.md` line 2. `networkChanged` in `client/transport/downloader.js` counts a switch only by a new `navigator.connection.type` or `offline`; WebKit does not implement the Network Information API (webkit.org/tracking-prevention), so on Safari and every iPhone a handover that never goes offline leaves `lost(true)` moving the page to the WebSocket until it is left. *Plan.* Decide what counts as a switch where no type exists, simplest first: (a) nothing changes, the move stated as the iPhone's cost; (b) `online` and a return from a hidden page count as a switch; (c) B's WebTransport probe beside a session C moved, the page returning when it reaches. What rules each out: (a) if the WebSocket costs a phone's link (T6, owed: say so, not measured); (b) if a stall on Safari also follows such an event; (c) its added dial against Chromium's handshake budget. Checked in `downloader.test.mjs` with `navigator.connection` absent (fails first on the release), mutated; behaviour under WebKit by safaridriver on a macOS runner (§CI machines), no time quoted. The fix by its design, not one more flag; its plain words for the owner.
+
+### FALLBACK-SWITCH-WITHOUT-TYPE-REVIEW
+
+As §Reviews; run the new test on `claude/release-v0` and see it fail.
+
+### FINGER-SCROLL-CELL (appended by ADOPTED-GAIN-OR-TRADE-CLIENT, 2026-12-25)
+
+*Found:* `docs/client/evidence/finger-scroll.md`: one finger scrolls 8 CSS px a slice, "built, not tried on a phone"; every phone reader uses it. *Plan.* Write the cell for the one sitting, nothing run: the decision (keep 8 px, or which other), each outcome and what it leads to, the measures (slices per swipe against the reader's intent, overshoot on a stop, the frames the window must hold at that speed), the series (a short cine and a 50-slice DBT), the order seeded, the owner's hand named as the only operator, the time it adds to the sitting. Add its line to §The phone: one sitting. No product change.
+
+### FINGER-SCROLL-CELL-REVIEW
+
+As §Reviews.
