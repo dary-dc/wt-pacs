@@ -4,6 +4,17 @@ heartbeat: 2026-12-25 17:26 UTC
 by: SoaVodY6
 outputs: (none yet)
 
+## Plan
+
+Decided (the owner, 12-25): items 30, 32, 33, 35, 36, 37, 38, 39 of `what-stays-list.md`, as recommended there; not 4, 29, 34.
+Branch `claude/simplify-build-and-deploy` from `claude/release-v0` 9c7399ff8; one commit per item, smallest first, the workspace split (38) last.
+Order: 30 build-arm64.sh; 35 check_equivalence --cert; 32 -stats tag (image.yml, name-main-images.sh); 33 VIEWS;
+39 the gate's patch check; 36 cert-compression (removed: no measured gain on a real chain is on record, checked first); 37 lab-classify; 38 lab crates out of the workspace and Containerfile stage.
+Each: first `git grep` the whole tree (client/ server/ common/ deploy/ scripts/ .github/ lab/ docs/ README) for a user the list does not name,
+and the app lines' branches (`git branch -r | grep app`, grep there) and the by-hand deploy page; a user found stops that item and is reported.
+Check: `scripts/gate.sh --brief` after the set (and `cargo build` per commit for 36-38); the lab crates build alone after 38;
+draft PR into `claude/release-v0`; CI's gate and the image workflow on the branch read after the push, or said not to have run.
+
 ## Resume
 
 2026-12-25 17:26 UTC: claimed. Next: the brief.
