@@ -1143,22 +1143,22 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | SHELL-SERVER-AT-LAUNCH-REVIEW | 12-25 14:00 | SHELL-SERVER-AT-LAUNCH done | blind, §Reviews; not merged | 12-28 20:00 |
 | PAGE-FAILURES-SHOWN-FIX (appended by PAGE-FAILURES-SHOWN, 12-25: five things a reader reads wrong when something fails) | 12-25 15:30 | PAGE-FAILURES-SHOWN done | `claude/page-failures-shown-fix` from `claude/page-failures-shown`, a draft PR into `claude/release-v0` carrying both | 12-31 12:00 |
 | PAGE-FAILURES-SHOWN-FIX-REVIEW | 12-25 15:30 | PAGE-FAILURES-SHOWN-FIX done | blind, §Reviews; not merged | 12-31 12:00 |
-| RUST-ONLY-HOW-FAR (the app-routes session, 12-25, the owner's question: can the app be Rust completely) | 12-25 14:50 | — | `claude/rust-only-how-far` from `claude/channels-joined`; one evidence page; a draft PR into it | 12-27 20:00 |
-| RUST-ONLY-HOW-FAR-REVIEW | 12-25 14:50 | RUST-ONLY-HOW-FAR done | blind, §Reviews; not merged | 12-29 20:00 |
-| RUST-APP-TRIAL (the app-routes session, 12-25: our Rust window on both phones, never run there) | 12-25 14:50 | — | `claude/rust-app-trial` from `claude/release-v0`; `lab/rust-app/`, a CI job on the emulator and the simulator, one evidence page; a draft PR into it | 12-28 12:00 |
-| RUST-APP-TRIAL-REVIEW | 12-25 14:50 | RUST-APP-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
-| UNDER-PAGE-WHOLE (the app-routes session, 12-25: the whole route where our page keeps only its controls) | 12-25 14:50 | — | `claude/under-page-whole` from `claude/paint-under-page-android`; a CI job on the emulator and the simulator, one evidence page; a draft PR into it | 12-28 20:00 |
-| UNDER-PAGE-WHOLE-REVIEW | 12-25 14:50 | UNDER-PAGE-WHOLE done | blind, §Reviews; not merged | 12-29 20:00 |
-| UNDER-PAGE-PHONE-KIT (the app-routes session, 12-25: the paint under our page, made ready for the S23) | 12-25 14:52 | — | `claude/under-page-phone-kit` from `claude/paint-under-page-android`; a CI kit, the page's phone plan; a draft PR into it | 12-27 20:00 |
-| UNDER-PAGE-PHONE-KIT-REVIEW | 12-25 14:52 | UNDER-PAGE-PHONE-KIT done | blind, §Reviews; not merged | 12-28 12:00 |
-| NATIVE-GAIN-ANDROID (the app-routes session, 12-25: what our own transport still gains on Android over today's page) | 12-25 14:50 | — | `claude/native-gain-android` from `claude/release-v0`; an emulator cell and one evidence page; a draft PR into it | 12-28 20:00 |
-| NATIVE-GAIN-ANDROID-REVIEW | 12-25 14:50 | NATIVE-GAIN-ANDROID done | blind, §Reviews; not merged | 12-29 20:00 |
-| NATIVE-CHANGE-ON-APPLE (the app-routes session, 12-25: our own transport across a network change on Apple's system, never run) | 12-25 14:50 | — | `claude/native-change-on-apple` from `claude/release-v0`; a CI job on the macOS runners and one evidence page; a draft PR into it | 12-28 20:00 |
-| NATIVE-CHANGE-ON-APPLE-REVIEW | 12-25 14:50 | NATIVE-CHANGE-ON-APPLE done | blind, §Reviews; not merged | 12-29 20:00 |
-| FEATURES-NATIVE-ROUTES (the app-routes session, 12-25: every feature we have or want, in every route with our own transport) | 12-25 14:50 | — | `claude/features-native-routes` from `claude/app-features-by-route`; one evidence page; a draft PR into it | 12-28 12:00 |
-| FEATURES-NATIVE-ROUTES-REVIEW | 12-25 14:50 | FEATURES-NATIVE-ROUTES done | blind, §Reviews; not merged | 12-29 20:00 |
-| VALDI-TRIAL (the app-routes session, 12-25: our painter in a Valdi screen, behaviour only) | 12-25 14:50 | VALDI-OUR-VIEW-FIX-REVIEW done | `claude/valdi-trial` from `claude/valdi-our-view`; `lab/valdi-app/`, a CI job, one evidence page; a draft PR into it | 12-29 12:00 |
-| VALDI-TRIAL-REVIEW | 12-25 14:50 | VALDI-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
+| RUST-ONLY-HOW-FAR (the app-routes session, 12-25, the owner's question: can the app be Rust completely) | 12-25 14:45 | — | `claude/rust-only-how-far` from `claude/channels-joined`; one evidence page; a draft PR into it | 12-27 20:00 |
+| RUST-ONLY-HOW-FAR-REVIEW | 12-25 14:45 | RUST-ONLY-HOW-FAR done | blind, §Reviews; not merged | 12-29 20:00 |
+| RUST-APP-TRIAL (the app-routes session, 12-25: our Rust window on both phones, never run there) | 12-25 14:45 | — | `claude/rust-app-trial` from `claude/release-v0`; `lab/rust-app/`, a CI job on the emulator and the simulator, one evidence page; a draft PR into it | 12-28 12:00 |
+| RUST-APP-TRIAL-REVIEW | 12-25 14:45 | RUST-APP-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
+| UNDER-PAGE-WHOLE (the app-routes session, 12-25: the whole route where our page keeps only its controls) | 12-25 14:45 | — | `claude/under-page-whole` from `claude/paint-under-page-android`; a CI job on the emulator and the simulator, one evidence page; a draft PR into it | 12-28 20:00 |
+| UNDER-PAGE-WHOLE-REVIEW | 12-25 14:45 | UNDER-PAGE-WHOLE done | blind, §Reviews; not merged | 12-29 20:00 |
+| UNDER-PAGE-PHONE-KIT (the app-routes session, 12-25: the paint under our page, made ready for the S23) | 12-25 14:45 | — | `claude/under-page-phone-kit` from `claude/paint-under-page-android`; a CI kit, the page's phone plan; a draft PR into it | 12-27 20:00 |
+| UNDER-PAGE-PHONE-KIT-REVIEW | 12-25 14:45 | UNDER-PAGE-PHONE-KIT done | blind, §Reviews; not merged | 12-28 12:00 |
+| NATIVE-GAIN-ANDROID (the app-routes session, 12-25: what our own transport still gains on Android over today's page) | 12-25 14:45 | — | `claude/native-gain-android` from `claude/release-v0`; an emulator cell and one evidence page; a draft PR into it | 12-28 20:00 |
+| NATIVE-GAIN-ANDROID-REVIEW | 12-25 14:45 | NATIVE-GAIN-ANDROID done | blind, §Reviews; not merged | 12-29 20:00 |
+| NATIVE-CHANGE-ON-APPLE (the app-routes session, 12-25: our own transport across a network change on Apple's system, never run) | 12-25 14:45 | — | `claude/native-change-on-apple` from `claude/release-v0`; a CI job on the macOS runners and one evidence page; a draft PR into it | 12-28 20:00 |
+| NATIVE-CHANGE-ON-APPLE-REVIEW | 12-25 14:45 | NATIVE-CHANGE-ON-APPLE done | blind, §Reviews; not merged | 12-29 20:00 |
+| FEATURES-NATIVE-ROUTES (the app-routes session, 12-25: every feature we have or want, in every route with our own transport) | 12-25 14:45 | — | `claude/features-native-routes` from `claude/app-features-by-route`; one evidence page; a draft PR into it | 12-28 12:00 |
+| FEATURES-NATIVE-ROUTES-REVIEW | 12-25 14:45 | FEATURES-NATIVE-ROUTES done | blind, §Reviews; not merged | 12-29 20:00 |
+| VALDI-TRIAL (the app-routes session, 12-25: our painter in a Valdi screen, behaviour only) | 12-25 14:45 | VALDI-OUR-VIEW-FIX-REVIEW done | `claude/valdi-trial` from `claude/valdi-our-view`; `lab/valdi-app/`, a CI job, one evidence page; a draft PR into it | 12-29 12:00 |
+| VALDI-TRIAL-REVIEW | 12-25 14:45 | VALDI-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
 
 ## The phone: one sitting
 
