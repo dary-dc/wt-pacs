@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 02:43 UTC
-heartbeat: 2026-12-25 03:29 UTC
+heartbeat: 2026-12-25 03:43 UTC
 by: qFyHmAjT
 outputs: claude/app-shell-phone-cell 19a140392, PR 844
 
 ## Resume
 
+2026-12-25 03:43 UTC: run 51713146988: A5 fallback step completed (success); job still running (cost dry runs), its log and artifact at the job's end; then gh run download 51713146988 -n dry-run, out/udp-* into docs/native/evidence/viewer-in-app-shell/fallback-51713146988-bcfcb8866/
 2026-12-25 03:29 UTC: waiting run 51713146988 at bcfcb8866 (android job at Compose's build); then gh run download 51713146988 -n dry-run, out/udp-* into docs/native/evidence/viewer-in-app-shell/fallback-51713146988-bcfcb8866/, result in §The fallback form
 2026-12-25 02:58 UTC: run 51712172409 cancelled by another row's push (bcfcb8866, which holds 54d92e3af); now waiting run 51713146988 at bcfcb8866; then gh run download 51713146988 -n dry-run, out/udp-* into docs/native/evidence/viewer-in-app-shell/fallback-51713146988-bcfcb8866/, result in §The fallback form
 2026-12-25 02:54 UTC: 19a140392: line doc updated, merge onto release-v0 clean, line docs within size; waiting run 51712172409 (app-shell-phone-cell.yml at 54d92e3af); then gh run download 51712172409 -n dry-run, copy out/udp-* to docs/native/evidence/viewer-in-app-shell/fallback-51712172409-54d92e3af/, write the result in §The fallback form
