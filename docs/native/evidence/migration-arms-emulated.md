@@ -245,6 +245,9 @@ runner type, frames of `dbts_a1-q8-g8-cut`'s sizes):
   (78 of 80). At the reading pace C0 survives (I1) and stays an arm; I7 decides it on the phone. *Theory*, not run: a
   keep-alive under the idle timeout would move C0 at its first PING. (*Corrected*; *was*: "I7 on the phone decides it
   there", which left §5.3's C0 fill rounds in and did not scope the finding to a client with no keep-alive.)
+  *Not reproduced 2026-12-25* at `b231eb140`, the same driver and cell: C0's fill moved by itself in 20 of 20
+  ([`client-keep-alive-netem.md`](client-keep-alive-netem.md)); the finding holds at `b76b09bcc`, and which change
+  between the two moved C0 is not tested, so §5.3's choice to run no C0 fill round rests on it until that is read.
 * *NM* §4's Wi-Fi-appears rows overstate E-os's and C0's cost for a frame already in flight: the old path still delivers
   it. Make-before-break D1 pays nothing extra for it either (the fill's frame in flight: a median 17–25 ms where the
   first run's D1 took 100 ms). (*Corrected*; *was*: "The tool's D1 is not make-before-break; that row's D1 is not what

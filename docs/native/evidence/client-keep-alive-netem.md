@@ -60,6 +60,38 @@ Times here are from one runner, quoted only between arms interleaved on it; **no
 that fails to start (the harness, not the arm) is reported, not rerun. *Where the host
 saturates*: `cpu.tsv` per second; nothing is claimed from a second above 80 % on any core.
 
-## Results
+## Results, 2026-12-25
 
-*Not yet run.*
+**Measured**, 20 rounds × 3 arms, 60 runs, on one GitHub standard Linux runner (4 cores, AMD EPYC 9V74, kernel
+7.0.0-1020-azure, `sch_netem`), CI run 51690059903 at `b231eb140` (the page, the driver and the workflow), release
+builds. Every run started and exited 0; none was rerun. The order is the seed's. **Where the host saturates**: not
+reached, no core above 8 % busy in any second (`cpu.tsv`). Rows, `order.tsv`, the router's captures and `runs.tsv`:
+[`rows/2026-12-25-keep-alive-netem/`](../../../lab/switch-client/rows/2026-12-25-keep-alive-netem/); the run's artifact
+expires 2027-03-24.
+
+| arm | ends `done` | resume after the change, ms (between arms here only) | `pings=` | first datagram from `cell`, ms after Wi-Fi lost |
+| --- | --- | --- | --- | --- |
+| C0 | **20 of 20** | 242–278 | 4 in all 20 | 109–134, 69–72 bytes |
+| C0-ka | 20 of 20 | 239–275 | 4 in all 20 (no PING of its own) | 110–131, 69–71 bytes |
+| E-err | 20 of 20, each `move socket=1` | 168–190 | 5 in all 20 | 109–137, 58 bytes |
+
+* **The predictions.** C0 missed: it died in 0 of 20, not at least 18. C0-ka held (`done` 20 of 20), but its keep-alive
+  never fired: it moved as C0 did, before its 1.5 s. E-err held on `done`; its resume was below C0-ka's in all 20.
+* **The case is gone, not only from this cell.** The same driver, cell and arm killed C0's fill in 19 of 20 on 12-22
+  (`migration-arms-emulated.md`, at `b76b09bcc`); here, at `b231eb140`, in 0 of 20. Between the two the switch client
+  changed (19 commits under `lab/switch-client/src`) and the server gained the quinn-proto patch that keeps a new BBR out of
+  ProbeRtt at its start (`ad291e2c1`); which of them, if either, moved C0 is **not tested**. The runner's processor differs
+  too (Intel on 12-22).
+* **What moved C0** (*theory*, from the captures: QUIC's payload is not read): in every C0 run the client's first datagram
+  from `cell` left 109–134 ms after Wi-Fi lost, small, before any keep-alive could fire. That is near one probe timeout
+  of the old path (a 40 ms round trip, its variance and quinn's 25 ms ACK delay), so the client had something
+  ack-eliciting in flight (a flow-control credit, say) and its probe left by the route now via `cell`; the server then
+  validated the new address (`migration initiated` in `server.log`) and resent.
+
+**Verdict, as pre-registered: the third row.** C0 died in 0 of 20, at most 10: the cell does not reproduce the case,
+so nothing joins N, and no arm is chosen from an emulation; N runs `--arms D1,E-os` as before. *Scope:* this emulation
+(three namespaces, netem 20 and 40 ms each way, 50 Mbit/s, loss 0, the route back at once, the switch at the 8th
+frame), quinn-proto 0.11.19 as patched at `b231eb140`, the server's defaults, release builds, one runner; not a phone
+and not a radio. What it does show: on this build a fill crossing Wi-Fi lost moved C0 by itself in 20 of 20, so
+`migration-arms-emulated.md`'s "C0 is a dead arm during a fill on Wi-Fi lost" holds at its commit and is not
+reproduced at this one.
