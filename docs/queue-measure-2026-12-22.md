@@ -1181,8 +1181,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | RUST-APP-TRIAL-REVIEW | 12-25 14:45 | RUST-APP-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
 | RUST-APP-DRAG (appended by RUST-APP-TRIAL, 12-25: the Rust app's slider does not follow a drag on Android) | 12-25 17:10 | RUST-APP-TRIAL done | `claude/rust-app-drag` from `claude/rust-app-trial`; the evidence page extended; a draft PR into `claude/rust-app-trial` | 12-28 20:00 |
 | RUST-APP-DRAG-REVIEW | 12-25 17:10 | RUST-APP-DRAG done | blind, §Reviews; merge rule as the newest Amendment allows | 12-29 20:00 |
-| RUST-APP-DRAG-FIX (appended by RUST-APP-DRAG-REVIEW, 12-25: B1, the drags drawn from a rotated slider) | 12-26 00:10 | — | `claude/rust-app-drag-fix` from `claude/rust-app-drag`; a draft PR into `claude/rust-app-drag` | 12-29 20:00 |
-| RUST-APP-DRAG-FIX-REVIEW | 12-26 00:10 | RUST-APP-DRAG-FIX done | blind, §Reviews; merge rule as the newest Amendment allows | 12-29 23:00 |
+| RUST-APP-DRAG-FIX (appended by RUST-APP-DRAG-REVIEW, 12-25: B1, the drags drawn from a rotated slider) | 12-25 23:20 | — | `claude/rust-app-drag-fix` from `claude/rust-app-drag`; a draft PR into `claude/rust-app-drag` | 12-29 20:00 |
+| RUST-APP-DRAG-FIX-REVIEW | 12-25 23:20 | RUST-APP-DRAG-FIX done | blind, §Reviews; merge rule as the newest Amendment allows | 12-29 23:00 |
 | RUST-APP-FLICK (appended by RUST-APP-DRAG, 12-25: a fast drag lands short on Android) | 12-25 22:40 | RUST-APP-DRAG done | `claude/rust-app-flick` from `claude/rust-app-drag`; the evidence page extended; a draft PR into `claude/rust-app-drag` | 12-29 20:00 |
 | RUST-APP-FLICK-REVIEW | 12-25 22:40 | RUST-APP-FLICK done | blind, §Reviews; merge rule as the newest Amendment allows | 12-29 23:00 |
 | RUST-APP-TRIAL-FIX (appended by RUST-APP-TRIAL-REVIEW, 12-25: B1 the lab lock, M1 the crop and the fitted paint, M2, M3 the drag check) | 12-25 20:15 | — | `claude/rust-app-trial`, commits on PR 901 | 12-28 20:00 |
