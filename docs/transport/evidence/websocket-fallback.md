@@ -253,6 +253,64 @@ intended behaviour.
 answered: one round trip on a healthy link) keeps the day's memory; the probe adds one WebTransport handshake to the
 server per first dial over the WebSocket.
 
+### Where the browser names no network (2026-12-25)
+
+**Decides** what counts as a network switch where `navigator.connection` does not exist, so that a switch's silence does
+not move the page to the WebSocket. WebKit lists the Network Information API among "features we have decided to not yet
+implement" (webkit.org/tracking-prevention, *source*, fetched 2026-12-25 by the review that found it); MDN's
+browser-compat-data has it `"version_added": false` for Safari and Safari on iOS
+([`apple-network-change.md`](apple-network-change.md) §3, *source*). On `claude/release-v0` `f238db911` only `offline`
+counted there: an `online`, or a page back from away (the consumer's `check`: `visibilitychange` to visible, `pageshow`,
+`freeze`, `resume`), left the next silence proving a stalled WebTransport (*read*, `networkChanged`, `command`).
+
+**The options, simplest first** (each *theory* unless marked):
+
+* **(a) Nothing changes**, the move stated as the iPhone's cost. Ruled out only if the WebSocket costs a phone's link;
+  that is T6, still owed (not measured). Kept for the case no event marks (below).
+* **(b) `online` and a return from away count as a switch.** Ruled out if a stall on Safari follows such an event. On
+  macOS 15 the stall comes at a session's seventh frame whatever happened before ([`safari-session.md`](safari-session.md)
+  §Rerun, *measured*), so a return before it costs that page one more stall wait before the move, and none once the page
+  is on the WebSocket, since a switch only keeps WebTransport for the next session (*derived*). Not ruled out.
+* **(c) B's probe beside a session C moved, the page back on WebTransport when it reaches.** On macOS 15 the probe
+  reaches (the dial succeeds; the stall comes after seven frames), so the page would come back and stall again on every
+  probe, which undoes C on the one browser C is for, beside the added dial on Chromium's handshake budget (*derived*).
+  Ruled out.
+
+**Chosen: (b)**, in the shape the code already had: `offline`, `online` and the page's return each record a possible
+switch (`mayHaveMoved` in `downloader.js`); no flag, no per-browser branch. It counts a return on every browser: on
+Chromium that excuses one silence on a network that starves UDP after its handshake, one stall wait before the move
+(*derived*). What it leaves (*theory*): a handover while the page is shown and Safari fires nothing. There, on macOS,
+Safari ends the session at the page's next send into the lost address (§2 of `apple-network-change.md`, *measured*,
+loopback), a closure that moves nothing; only a fill in which the page sends nothing goes silent and moves. Whether an
+iPhone fires `online`, `offline` or neither at a handover, and whether its session then closes or goes silent, is a
+device reading this cannot replace.
+
+**Tests, failed first and mutated.** `downloader.test.mjs` *a switch without a type*: with no `navigator.connection`,
+an `online` or a `check` during a session keeps the silence on WebTransport for one more session, then the WebSocket
+(quic,quic,tcp); with no event the silence moves at once (quic,tcp). Against `f238db911`'s downloader it fails 2
+checks (`online`, `check`: quic,tcp). Four mutants each fail: `online` not recorded; `check` only watching;
+`mayHaveMoved` not recording (with `offline`'s three cases); every silence without a type kept on WebTransport.
+
+**Under WebKit, protocol** (pushed before the first counted run; a behaviour, no time quoted). `lab/fallback-switch-without-type/`,
+on GitHub's `macos-15` and `macos-26` runners, Safari by `safaridriver`, loopback, the release `series-server` with
+`--websocket`; a 40-frame series of one 38 KB 16-bit grey HTJ2K frame with digests. WebTransport through a UDP relay
+that serves each client port (each session) 400 000 bytes and then nothing; the WebSocket through a counting TCP
+relay. Arms, 3 rounds each, order shuffled with seed 25: `quiet` (no event); `return` (the window minimized and
+maximized once the first session has 76 000 bytes, before its silence is proved; where Safari shows no `hidden` then
+`visible`, the event is dispatched and the row says so); `return-release` (the same on `f238db911`'s downloader).
+Each row also reads `typeof navigator.connection` in the page and in a worker.
+
+| arm | predicted | refuted by |
+| --- | --- | --- |
+| all | `navigator.connection` undefined in page and worker; 40/40 exact | a defined connection, or a frame missing or not exact |
+| `quiet` | 1 WebTransport session, then the WebSocket | 2 or more sessions |
+| `return` | 2 WebTransport sessions, then the WebSocket | 1 session |
+| `return-release` | 1 WebTransport session, then the WebSocket | 2 sessions |
+
+On `macos-15` Safari's own stall at the seventh frame (about 266 KB) may be the silence before the relay's; either is a
+silence, the prediction is the same. What the stand-ins lack: no handover, no new address, no iPhone; a minimized
+window is a return from away, not a locked phone.
+
 ## Scope
 
 Reading of `claude/release-v0` `aa8e4958e`; measurements quoted from their pages with their fixtures: Safari on two
