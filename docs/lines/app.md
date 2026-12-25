@@ -59,7 +59,7 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   PR 848, a draft into `claude/app-options`; its blind review next.
 * **Every way the page and a native part talk** (2026-12-25): the same page's §7, every channel on Android and iOS,
   what the web view does with no part, and messages only (K-h) placed in the order; read and theory;
-  `claude/page-native-channels`, a draft PR into `claude/app-routes-without-link`; its blind review next. Owed: K-h's
+  `claude/page-native-channels`, PR 853, a draft into `claude/app-routes-without-link`; its blind review next. Owed: K-h's
   Android trial (queued).
 
 ## Owed
