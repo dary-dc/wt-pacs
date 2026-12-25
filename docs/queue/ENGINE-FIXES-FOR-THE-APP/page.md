@@ -147,3 +147,50 @@ showed its picture within a fraction of a second. The difference is that Safari 
 an app uses the one built into the system, which is a version older. So the Safari-only fix (PR 796) can wait. One
 catch: the next iPhone and Mac systems will give apps that newer WebKit, so we will test the iPhone 27 simulator next.
 If the freeze shows there, the fix is needed for the app after all.
+
+## Protocol 4 on the iOS 27.2 simulator: pre-registered 2026-12-25 17:40 UTC, before any run, by IOS-27-PAINT-STEPS's session
+
+*Decision*: whether our viewer in **WKWebView on iOS 27.2** (the simulator's system WebKit `8625.2.8.10.7`, the 625
+that Safari 27.2 brings to macOS) holds about 15 s after a paint. It decides whether PR 796's bitmap hand-off is owed to
+the app on iOS 27 (item 1).
+
+*The run*: workflow `ios-paint-steps` on `claude/engine-fixes-for-the-app`, `lab/devices/features-probe/ios-paint-steps.sh`
+as `docs/app/evidence/features-by-route/probe.md` §Protocol 4 and its 03:20 amendment wrote it (on
+`claude/app-features-by-route`): the release's viewer with `lab/redial-after-drop/beats.sh` applied, `paint-steps.js`,
+the bound, arms `500ms` and `after-restore`, routes **I-app** (`probe://app/…`), **I-net** (`https://probe-host.test:8443/…`)
+and the simulator's **Safari** as the control, 3 rounds, each round's six loads in an order seeded 1224 + round, the app
+and Safari terminated and every origin's `WebsiteData` removed before each load. Two jobs of one run, started together:
+iOS **27.2** on the `xcode-27` runner, and iOS **26.5** on `macos-26` as the control that repeats Results 5 of probe.md.
+The iOS shell probe takes the scene life cycle `claude/ios-page-threads-run` gave it (`c7cf71495`; an app built with the
+iOS 27 SDK does not launch without it, TN3187), on both jobs. The server and the packer are built once for macOS on
+`macos-26` and given to both jobs. Each runtime's `WebKit.framework/Info.plist` and `MobileSafari.app/Info.plist` bundle
+versions are recorded (`versions.txt`). The first run in which every load of both jobs gives its row is counted; any
+before it is setup, reported, not counted.
+
+*One change from probe.md's Protocol 4*, the one this page's 16:25 amendment made for the Mac: the server also serves the
+WebSocket (`--websocket`) and the transport file names `ws_url` on the same host and port. Where WebTransport is defined
+the page dials it, as before; a route that runs over the WebSocket is named so in its result.
+
+*Outcomes, per route and runtime* (Protocol 4's words): **Passes**: in every `after-restore` round the 7 steps after the
+restore (or after the first step's paint, when no loss shows within 45 s) are painted and the view worker's longest
+silence from the first of them is under 2 s; and in every `500ms` round its longest silence from the first step is under
+2 s. **Fails**: a view-worker silence of 10 s or more after a step in any round. **Neither**: silences between 2 and
+10 s, or rounds of one route that disagree.
+
+*What each leads to*: I-app or I-net **Fails** on 27.2 → PR 796 goes on for the app (its form A or B for the owner).
+Both **Pass** on 27.2 → item 1 waits until every app route is measured. The 27.2 Safari control is reported either way;
+the 26.5 job is read only as a control (a 26.5 route that Fails would contradict Results 5, and the run then decides
+nothing until that is understood).
+
+*Theory*, two predictions, neither preferred: (a) the hold came with WebKit 625 (this page's Verdict: every route that
+held ran 625, every one that did not ran 621 or 624) → I-app, I-net and Safari **Fail** on 27.2; (b) the hold is the
+macOS GPU process's or Safari for macOS's alone → every iOS route **Passes** on 27.2, as on 26.5. (b) is refuted by any
+iOS 27.2 route that Fails; (a) by all three Passing. A 27.2 Safari that Fails while WKWebView Passes separates Safari from
+WebKit 625 on iOS.
+
+*Fixtures*: §13's series (80 copies of the contract's 16-bit grey frame), `series-server` built for macOS with
+`--allow-origin probe://app --allow-origin https://probe-host.test:8443 --websocket`, the transport with the leaf's
+hash and the run's CA in the simulator's keychain and in the app; one iPhone 16 simulator per runtime; each runtime's app
+built with its runner's newest Xcode and SDK. *Limits*: a simulator, not an iPhone: behaviour only, its paint is not an
+iPhone's GPU's, no time quoted as a reader's; one runner, one device type per runtime; the two runtimes on different
+runners (macOS 26 against macOS 27), so a difference between them is the runtime's or the host's, not told apart here.
