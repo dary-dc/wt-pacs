@@ -94,7 +94,7 @@ in the Android WebView (no mixed content, Local Network Access off) and from an 
 message channels carry a 262 144 B frame in 1.3–13.8 ms against 53–65 ms on the wire, and the scheme does not hold back a
 response's last bytes: none binds. *Decides it*: the probe's W1–W3 (unanswered: the probe listened on `::1`), and i3–i5
 (iOS, no device).
-*Evidence so far*: the viewer runs over the app's scheme (iOS 18.6, 26.2 simulators) and a message port (Android 133, 162; shared memory 162 only, posted to the window), every pass as over the socket, behaviour only ([`evidence/viewer-without-socket.md`](evidence/viewer-without-socket.md)).
+*Evidence so far*: the viewer runs over the app's scheme (iOS 18.6, 26.2 simulators) and a message port (Android 133, 162; shared memory 162 only, posted to the window), every pass as over the socket, behaviour only ([`evidence/viewer-without-socket.md`](evidence/viewer-without-socket.md)). On 162 the shell's Rust QUIC client writes each frame where the page reads it: exact, one copy after QUIC (the decoder's), the port by the WebView's own flag where the memory is not offered, behaviour only ([`evidence/shared-memory-one-copy.md`](evidence/shared-memory-one-copy.md)).
 Where the boundary sits, six ways (the wire, the page's own calls, a shipped engine, one Rust source, a helper app,
 all native; *survey*, nothing run): the wire keeps the page unchanged and lets a native cache move behind it later;
 decoders move only at the downloader's messages ([`evidence/native-parts.md`](evidence/native-parts.md)).

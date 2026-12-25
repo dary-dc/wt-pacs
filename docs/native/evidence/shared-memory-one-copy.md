@@ -102,3 +102,76 @@ Behaviour and copies only: no time from an emulator or a CI runner is a phone's,
 server (`viewer-without-socket.md` §The page and the fixture). The server is on the runner's loopback through the
 emulator's network (`10.0.2.2`), not a real network. The downloader's give-back is exercised by the run, not by a unit
 test of its own (the contract drives the session, not the downloader).
+
+## Setup runs (before the counted run)
+
+1. Run 51820238125 at `6806285f3`: the shell's Rust part did not build (`ring`'s C code found no compiler for
+   `x86_64-linux-android`); the NDK's compiler and archiver named in the workflow.
+2. Run 51821606646 at `c220669d0` ([rows](shared-memory-one-copy/setup-51821606646-c220669d0/android-rows.jsonl)), two
+   defects of this branch, *measured*: on stock 133 the downloader did not start, "Uncaught ReferenceError:
+   SharedArrayBuffer is not defined" (a page that is not isolated has no such name, and the code named it); on snapshot
+   162 over shared memory the first check stopped at 13 of 56 frames, the memory full: a decoder's worker hands back its
+   own object for the shared memory, and the link compared it with the page's by identity, so no place came back. Both
+   fixed at `77b85574f`; the contract now gives back through a clone (`structuredClone`), and a mutant restoring the
+   identity check fails 4 of its clauses.
+3. Run 51825411708 at `77b85574f` ([rows](shared-memory-one-copy/setup-51825411708-77b85574f/android-rows.jsonl)): every
+   pass on every arm, one round.
+
+## Results, 2026-12-25 (measured, behaviour only)
+
+Run 51828059484 at `a23144f35`, protocol at `53d75e059`, three rounds
+([rows](shared-memory-one-copy/run-51828059484-a23144f35/android-rows.jsonl)); one x86_64 Android 16 emulator
+(`sdk_gphone64_x86_64`, SDK 36); stock WebView `133.0.6943.137`, snapshot `162.0.8232.0`.
+
+| pass | stock 133, shared asked (ran messages) | snapshot 162, messages | snapshot 162, shared |
+| --- | --- | --- | --- |
+| first frame | 3 of 3 | 3 of 3 | 3 of 3 |
+| fill, painted = decoded | 3 of 3 | 3 of 3 | 3 of 3 |
+| jump | 3 of 3 | 3 of 3 | 3 of 3 |
+| scroll | 3 of 3 | 3 of 3 | 3 of 3 |
+| second visit from the cache | 3 of 3 | 3 of 3 | 3 of 3 |
+| back from the background, a frame asked | 3 of 3 | 3 of 3 | 3 of 3 |
+| across a network change | 3 of 3 | 3 of 3 | 3 of 3 |
+
+* **Exact, every visit**: each first and second check received 56 of 56, 56 exact, none inexact or unchecked, on every
+  arm; no "a place given back that was not held" note in any row.
+* **The flag chose the link**: on stock 133 the shell's `native.link` read `messages` in all 12 visits (the page not
+  isolated, `crossOriginIsolated` false); on 162 `shared` in every shared visit, isolated.
+* **Across a network change**: both asked slices painted in 9 of 9 visits, 3 on each arm; each such visit's shell noted
+  three dials, so the page dialled the Rust client again through the same port after the switch.
+* **Copies** (*derived*, §The copies of a frame, at `a23144f35`): on 162 over shared memory, one copy of a frame after
+  our QUIC's read, the decoder's into its own memory; with the cache writing (a first visit), one more, the cache's own,
+  as on every link.
+
+## Verdict
+
+**The viewer runs exact over Android's shared memory with one copy after our QUIC**, the memory held by the downloader's
+worker and the page's main thread out of the path after load, and falls back to the messages link by the WebView's own
+flag: scope, one emulator, one series of one codec, WebView 162 and 133, behaviour only. So on Android the link is as
+lean as the copies go: the route's first choice where the memory is offered, the messages link where not. What keeps it
+from being a product choice is not the link but its library: the class is three weeks old in an alpha
+(§The library being alpha), and offered by no stable WebView here.
+
+## Owed
+
+* A phone: no time here is one, and the flag's answer on a phone's WebView is not read.
+* The downloader's give-back has no test of its own; this run is its only check (§Limits).
+* AV1 through dav1d and WebCodecs over shared memory (their copy is the same in the code, not run).
+
+## In plain words, for the owner
+
+Inside the Android test app, the part that talks to the server is now our own Rust QUIC code, and it writes each
+picture straight into a block of memory that the viewer page can read directly. The page reads the picture where it
+lies and hands it to the decoder, which makes the only copy on the way, into its own working memory, as it would for
+any source. Nothing else carries the picture: the app only sends the page a short note saying where a picture is and
+how much of it has arrived, and the page sends a note back when it has finished with it so the space can be reused.
+If the page is slow, the app waits for space and the server is told to slow down; nothing is lost. On the emulator,
+with the newest Android web view, all 56 pictures arrived intact on every visit, also after leaving the app and
+coming back and after switching between Wi-Fi and mobile data. On the older web view, which does not offer shared
+memory, the app saw that by itself and used the message channel instead, with the same results. Two mistakes of ours
+were found and fixed on the way (one made the older web view fail to start, one made the memory fill up after 13
+pictures); tests now catch both. The catch is the library: Google added this shared memory three weeks ago, only in a
+test release, so it can still change or disappear; if it does, the app falls back to the message channel with no
+change to the page. None of this measures speed on a phone. **Owner's choice:** whether a first product version on
+Android may rely on an alpha library for its leanest link, or starts on the message channel and adds shared memory once
+it is in a stable release.
