@@ -1,6 +1,6 @@
 state: running
 started: 2026-12-25 16:37 UTC
-heartbeat: 2026-12-25 17:06 UTC
+heartbeat: 2026-12-25 17:31 UTC
 by: a local run session (the owner's phone)
 outputs: this file; docs/phone-rows/raw/2026-12-25/phone-sitting-a/
 
@@ -9,6 +9,8 @@ kit. Data only: nothing decided here, no other row's state changed. No host name
 
 ## Resume
 
+2026-12-25 17:31 UTC: A3 stopped with no result (§A3): it waits for a rebuilt kit and then starts again from round 1. A4's Chrome and web view
+loads next, once the phone is at 35.0 °C or below. The adb wrapper (§A3) stays on for every load.
 2026-12-25 17:06 UTC: A1 and A2 done, both probe apps uninstalled. A3's two UDP ports reach the laptop from the phone over Wi-Fi (3 of 3
 datagrams each). Next: A3, which waits for a Chrome channel of its own on the phone.
 2026-12-25 16:45 UTC: A1 done; A2's four loads done, its timed links running since 16:43 (about 25 min). Next: A3, which waits for a
@@ -75,3 +77,24 @@ applied by `tools/links_read.py` (`links-read.txt`):
 
 "Refuted" is the study's predicted time for one paced frame, not the link. The five links also timed on 2026-12-22 give the same
 medians within 6 % but the shared buffer's fill (27.8 ms then); the WebSocket's are the first on a phone.
+
+## A3. The page's memory and processor inside an app: stopped, no result
+
+Started 17:27 UTC on `dbts_a1`, stopped in round 2. **No ratio, nothing counted; no kill was seen.** The kit's two page-kept APKs dial
+`ws://10.0.2.2:47100/` (`lab/viewer-shell/android` `Carrier.kt` l. 131, compiled in), the emulator's alias for its host, so on a phone
+the app never reaches the relay: "failed to connect to /10.0.2.2 (port 47100)", no session at the relay. Round 1's page-kept visit is
+void (no frame); its Chrome Beta and Compose visits were exact, 56 of 56, and are not counted. `client-cost-emulated.md` §On a phone
+item 3 says these frames cross `adb reverse` "as on the emulator"; the emulator used the alias, so its dry run could not show this. The
+rebuild is another row's; A3 then starts from round 1 with its three arms.
+
+**The browser arm runs in Chrome Beta** (`CHROME=com.chrome.beta`), the owner's own Chrome left alone. Both run at once: the first started
+holds the DevTools socket `chrome_devtools_remote`, the other's name ends in its pid, and `run.sh` and `bench.sh` forward the plain name,
+which was the owner's. This sitting puts a wrapper in front of `adb` (`tools/adb-guard.sh`): it refuses every command that names
+`com.android.chrome` and takes a DevTools socket only when it answers as `com.chrome.beta`. PHONE-CHROME-BY-PACKAGE is the lab's own fix.
+
+## A4. The decoders' bench in Chrome and in the web view
+
+*Written before its first load.* Protocol: `docs/native/evidence/decoders-in-app-shell.md` at `1a046b39a`, as written, order Chrome, web
+view, Chrome, `REPS=3`, the bench tree made at `c73669770` from the kit's `dbts_b1` and `dbts_b1-q8-g8`. **The Chrome loads are Chrome
+Beta 161.0.8219.7; the web view is 159.0.8154.107.** So a tie answers the cell; a gap is "Chrome Beta 161 against this web view 159", not
+"Chrome against the web view", and is not attributed to the shell. Chrome Beta is not cleared; it opened once before with no tab of the owner's.

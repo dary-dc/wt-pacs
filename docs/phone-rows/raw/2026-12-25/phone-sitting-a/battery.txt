@@ -4,3 +4,6 @@
 2026-12-25T16:41:03Z a2-start  level: 100 temperature: 341 
 2026-12-25T16:43:04Z a2-links-start  level: 100 temperature: 346 
 2026-12-25T17:02:30Z a2-end  level: 100 temperature: 341 
+2026-12-25T17:27:48Z a3-dbts_a1-start  level: 100 temperature: 360 
+2026-12-25T17:30:00Z a3-stopped  level: 100 temperature: 380 
+2026-12-25T17:30:31Z check  level: 100 temperature: 383 
