@@ -189,6 +189,14 @@ test("whereOf tells a step's frame held or not, and the opening fill running or 
   assert.deepEqual(c.whereOf(8), { i: 8, held: false, filling: false });
 });
 
+/** Under one frame at a time no opening fill runs, so a step's frame is never told in it, before a take or after. */
+test("whereOf under one frame at a time tells no opening fill", () => {
+  const { c } = rig({ frames: 10, decode: 1 });
+  assert.deepEqual(c.whereOf(1), { i: 1, held: false, filling: false });
+  c.take(frame(0));
+  assert.deepEqual(c.whereOf(1), { i: 1, held: false, filling: false });
+});
+
 /** Over the window, the fill is the window's: its time is taken, and progress reports it whole, once the window's frames are here. */
 test("the fill of a series over the window ends with the window", () => {
   const { c, events } = rig({ frames: 10, budget: 4 });
