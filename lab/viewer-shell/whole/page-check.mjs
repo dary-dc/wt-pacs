@@ -67,7 +67,8 @@ const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 await page.addInitScript(standIn);
 await page.goto(`${origin}/client/viewer/index.html?drive=1`);
-page.on("console", (m) => m.type() === "error" && errors.push(`console: ${m.text()}`));
+const consoled = [];
+page.on("console", (m) => m.type() === "error" && consoled.push(m.text()));
 await page.waitForFunction(() => globalThis.standInMarks?.before, null, { timeout: 60_000 }).catch(async (e) => {
   console.log(await page.evaluate(() => [globalThis.driveAt, document.getElementById("status").textContent, document.getElementById("quality").textContent]), errors, asked.filter((a) => a.startsWith("404")));
   throw e;
@@ -75,7 +76,7 @@ await page.waitForFunction(() => globalThis.standInMarks?.before, null, { timeou
 const before = await page.evaluate(() => globalThis.standInMarks.before);
 await browser.close();
 server.close();
-fs.writeFileSync(path.join(out, "page-check.json"), JSON.stringify({ before, asked, errors }, null, 1));
+fs.writeFileSync(path.join(out, "page-check.json"), JSON.stringify({ before, asked, errors, consoled }, null, 1));
 
 const step = Object.fromEntries(before.steps.map((s) => [s.name, s]));
 const sent = (s, kind) => s.messages[`sent ${kind}`]?.n ?? 0;
