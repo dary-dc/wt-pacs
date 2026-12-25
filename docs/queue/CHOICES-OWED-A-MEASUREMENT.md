@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 17:25 UTC
-heartbeat: 2026-12-25 17:31 UTC
+heartbeat: 2026-12-25 17:34 UTC
 by: hYZTD38H
-outputs: (none yet)
+outputs: claude/work-ledger: page 10df81e5a, rows 5fbd57fe2, line 8067f8f60; no PR
 
 ## Plan
 
@@ -22,3 +22,10 @@ rows appended to `docs/queue-measure-2026-12-22.md`, its review row already ther
 2026-12-25 17:25 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-25: `docs/queue/CHOICES-OWED-A-MEASUREMENT/page.md` (ledger 10df81e5a), a reading of `claude/release-v0` 9c7399ff8 and quinn-proto 0.11.19; nothing run.
+Theory answers four: the 100 ms throttle stays (a bound for 12 lines); the JS range pass runs for no reader (our decoder has `getRange`), move it to the lab; the deferred GL start's reason is gone (`join`'s dial is empty), call it directly under the standing timing check; `end_stream` has no sender and no reason since PR 861 (the wake arm cannot apply; on one session it would end the reader's fill): remove it. Item 31 follows 12.
+Found: sitting C (item 9) runs image B5 (`0e3174c89`), which lacks PR 803's loss-bound fix; the initial-window flag's "12 000" and proposed 38 400 are Cubic's, while `bbr`, the default, starts at 240 000 B (source), so the proposal would slow the start.
+Rows appended with reviews (ledger 5fbd57fe2): SITTING-C-IMAGE-AFTER-BOUND-FIX; INITIAL-WINDOW-WORDS-UNDER-BBR (words only); KEEP-ALIVE-IDLE-CELL (a phone cell's protocol: without a keep-alive a read past ~30 s closes the session and Lossless pays a dial; the radio's cost unmeasured); DISK-READERS-FORCED-ON-RUNNERS (items 12, 13: PR 648's protocol as written, forced regime, x64 and arm64 runners; the device half stays with its named hosts). One run row of the four allowed.
+Plain words: four choices need no measurement; the controller sitting must first get a server with today's BBR fix; the 38 400-byte start was measured under Cubic and would slow BBR; the disk readers' protocol finally gets a first run; the keep-alive is a battery-against-wait trade only a phone can size.
+Owner: answer items 8 (range pass, GL start), 10 (initial window: (b) recommended), 17 (remove recommended) by number in `what-stays-list.md`.
