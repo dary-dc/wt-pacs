@@ -232,8 +232,7 @@ What needs them in the client:
   "degrades the client silently rather than failing, since the downloader refuses to start" disagree with each other on
   wording; the code throws).
 * Actual SharedArrayBuffer uses: client/view/clock.js:73-79, the `wait` tick source (`Atomics.wait`); but the product's
-  cine uses `source = "timeout"` (client/view/view.js:162, view-worker.js:103 "the product's on this worker's timer, a
-  lab's on another"). client/decode/frame-buffer.js:1-6 shares frames only under the lab key `pixels: "shared"`
+  cine runs on the view worker's timer (client/view/clock.js `Cine.run`; the `source` choice removed 2026-12-25). client/decode/frame-buffer.js:1-6 shares frames only under the lab key `pixels: "shared"`
   (consumer.js:41 in `LAB_KEYS`).
 * WASM decoder threads: none. No `pthread` in client/decode/wasm/build/ (grep empty); docs/decode/README.md:2841 "libjxl
   single-threaded ... (threads possible: the page is already cross-origin isolated)".

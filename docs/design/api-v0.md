@@ -96,7 +96,7 @@ them fails the gate's behaviour check (`view.check is not a function`) (measured
 
 **Options.**
 
-* **V1, keep**, minus `tick`. Seven names a reader of `view.js` must learn are not the product.
+* **V1, keep**, minus `tick` (*removed 2026-12-25*, with the cine's posted ticks, at the owner's yes). Seven names a reader of `view.js` must learn are not the product.
 * **V2, one lab door** (theory): the constructor's `lab` and a single `View.lab(kind, args)` call carry `ledger`, `check`,
   `cine`, `repaint`, `close`; `valueAt`, which nothing but its own test calls, goes like `tick`; the worker's lab half is
   imported only when `lab` was given. The product's surface is then the 14 names above (*corrected*, B1; was 15, with

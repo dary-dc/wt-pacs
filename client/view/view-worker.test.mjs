@@ -84,10 +84,8 @@ test("the cine's paints are kept only for a lab that asked", async () => {
     send({ kind: "check", id: ++id, phase: "take", args: { frame: { frameIndex: 0, info } } });
     await settle(20);
     const painted = globalThis.painter.paints.length;
-    send({ kind: "play", fps: 50, t0: 1000, source: "posted" });
-    await settle(10);
-    send({ kind: "tick", t: 1000 });
-    await settle(20);
+    send({ kind: "play", fps: 1, t0: performance.timeOrigin + performance.now() });
+    await settle(30);
     send({ kind: "pause" });
     assert.ok(globalThis.painter.paints.length > painted, "the cine painted frame 0");
     return (await call("cine")).length;
