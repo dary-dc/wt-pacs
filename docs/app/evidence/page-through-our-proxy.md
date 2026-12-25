@@ -147,4 +147,50 @@ WebSocket. This contradicts §1's reading of WebKit `main`, whose `NetworkTransp
 under a TCP proxy: the shipping WebKit predates that line (*derived*; its build is recorded from the amended run). Mutants:
 alter caught (0 received); unused caught by the check.
 
-*The amended iOS run is not yet in.*
+**iOS, amended** (run 51828565565 at `8282abbf4`, WebKit 8624.2.5.10.4; rows: [`lab/page-through-our-proxy/rows/ios-51828565565`](../../../lab/page-through-our-proxy/rows/ios-51828565565/rows.jsonl)), **measured**:
+
+| arm | 80 of 80 exact, fill ended | WebTransport sessions at the server | tunnels: to the page's port, to the socket's |
+| --- | --- | --- | --- |
+| direct | 3 of 3 | 1 each | 0, 0 |
+| proxied | 3 of 3 | 1 each (round the proxy) | 71, 0 each |
+| proxied-ws | 3 of 3 | 0 | 71, **1** each |
+
+The first run's finding repeats on this build (3 of 3), and the page told to take its WebSocket runs exact with the
+socket through the relay (3 MB a visit through its one tunnel). Mutants on proxied-ws: alter caught (0 received),
+unused caught (no tunnel). The run before it (51826314250) ended at a script defect before its first unit and has no rows.
+
+## Verdict
+
+**P1 on the Android emulator** (WebView 133): the release's page, untouched, runs exact through an app's proxy and keeps
+its socket across four Wi-Fi switches while our connection moves under it. **On the iOS 26.5 simulator, P2 for the page
+as it is**: WKWebView's WebTransport goes round an HTTP CONNECT proxy, so the frames would not cross our connection;
+**P1 once the page takes its WebSocket** (a query parameter today; in an app, its transport file), exact, through the
+relay. Not run: a network change on iOS (a simulator's network is the Mac's), the relay inside an app (it ran as a
+process beside the web view), any phone, any time. Scope: one emulator image, one simulator runtime, loopback links.
+
+## 4, as measured
+
+* **The page's own choice moves the route on iOS**: `main`'s WebKit refuses WebTransport under such a proxy (§1), the
+  shipping build sends it round. An app must name the WebSocket to the page on iOS, and on Android may (its WebTransport
+  fails at once there; whether that first failed dial costs time is not measured).
+* **Tunnels**: on Android two a visit (nginx speaks HTTP/2: the loads share one); on iOS against `dev-server.py`
+  (HTTP/1.1) 71 a visit. Each is a QUIC stream on one connection: no new handshake, but each the relay must open.
+* **What crosses**: the page's TLS bytes, unchanged (`tunnels` down = what the server's port sent, within the count's
+  timing); our QUIC's own overhead on top is not counted here.
+* **The server's end** saw every reader at its own address (127.0.0.1); admission by address would count the relay.
+* The copies, the order of one stream inside another, and the limits stay *theory* (§4).
+
+## For the owner
+
+An app can leave our web page exactly as it is and still carry its traffic over our own connection: the app tells
+its web view "send everything through this proxy", the proxy lives inside the app, and it forwards the page's
+connection over our QUIC link to a small relay next to the server. The page never sees the network change, because
+its connection ends inside the phone; only our link has to cope, and on the Android emulator it did, moving to the new
+network four times while the page kept one WebSocket and showed every frame exact.
+
+The catch is that the page then uses its WebSocket, not WebTransport: both engines refuse to send WebTransport
+through this kind of proxy, and on the iPhone's current engine it even slips past the proxy and goes direct, so on iOS
+the app has to tell the page to use its WebSocket. The price, not yet measured: the bytes are encrypted twice and
+copied through the app, a jump can wait behind a fill already on the one stream, and the server sees every reader
+as the relay unless the relay passes the reader's address on. Nothing here ran on a phone, on an iPhone's network
+change, or with the relay inside a real app; those are the next trials if this route is wanted.

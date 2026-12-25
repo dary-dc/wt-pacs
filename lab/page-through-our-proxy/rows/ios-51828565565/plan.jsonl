@@ -1,0 +1,11 @@
+{"round": 0, "arm": "proxied", "visit": "open", "mutant": null}
+{"round": 0, "arm": "direct", "visit": "open", "mutant": null}
+{"round": 0, "arm": "proxied-ws", "visit": "open", "mutant": null}
+{"round": 1, "arm": "direct", "visit": "open", "mutant": null}
+{"round": 1, "arm": "proxied", "visit": "open", "mutant": null}
+{"round": 1, "arm": "proxied-ws", "visit": "open", "mutant": null}
+{"round": 2, "arm": "proxied-ws", "visit": "open", "mutant": null}
+{"round": 2, "arm": "direct", "visit": "open", "mutant": null}
+{"round": 2, "arm": "proxied", "visit": "open", "mutant": null}
+{"round": 3, "arm": "proxied-ws", "visit": "open", "mutant": "alter"}
+{"round": 3, "arm": "proxied-ws", "visit": "open", "mutant": "unused"}
