@@ -1085,7 +1085,7 @@ mod tests {
         against(server, async {
             let at = SocketAddr::from(([127, 0, 0, 1], fx.port));
             let (endpoint, config) = early_client(&fx, true);
-            prime(&endpoint, &config, at).await.close(0u32.into(), b"");
+            prime(&endpoint, &config, at).await.0.close(0u32.into(), b"");
             let dialling = endpoint.connect_with(config, at, "localhost").expect("dial");
             let Ok((connection, accepted)) = dialling.into_0rtt() else { panic!("the ticket allowed no early data") };
             let _control = ask_raw(&connection, &[FodMsg::RequestFrame { frame: 0 }]).await;
@@ -1107,7 +1107,7 @@ mod tests {
         until_bound(fx.port, Duration::from_secs(5)).await;
         against(server, async {
             let (endpoint, config) = early_client(&fx, false);
-            prime(&endpoint, &config, SocketAddr::from(([127, 0, 0, 1], fx.port))).await.close(0u32.into(), b"");
+            prime(&endpoint, &config, SocketAddr::from(([127, 0, 0, 1], fx.port))).await.0.close(0u32.into(), b"");
             let (relay, bytes) = unfinishable(fx.port).await;
             let dialling = endpoint.connect_with(config, relay, "localhost").expect("dial");
             let Ok((connection, _)) = dialling.into_0rtt() else { panic!("the ticket allowed no early data") };
@@ -1137,7 +1137,7 @@ mod tests {
         against(server, async {
             let at = SocketAddr::from(([127, 0, 0, 1], fx.port));
             let (endpoint, config) = early_client(&fx, false);
-            prime(&endpoint, &config, at).await.close(0u32.into(), b"");
+            prime(&endpoint, &config, at).await.0.close(0u32.into(), b"");
             let asks = [FodMsg::EndStream, FodMsg::RequestFrame { frame: 0 }];
 
             let dialling = endpoint.connect_with(config.clone(), at, "localhost").expect("dial");
@@ -1155,6 +1155,77 @@ mod tests {
             assert!(!matches!(answered, Ok(Ok(_))), "a frame came after an end_stream in early data");
         })
         .await;
+    }
+
+    /// **An address token lifts the cap**: behind the same relay, a client holding a token for its address gets the
+    /// asked frame whole before the handshake completes, as a replay from that address with that token would.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn an_address_token_lifts_the_cap_on_an_early_answer() {
+        let fx = Fixture::new(1);
+        let server = tokio::spawn(run_server(ServeConfig { raw_quic: true, ..fx.config() }));
+        until_bound(fx.port, Duration::from_secs(5)).await;
+        against(server, async {
+            let (endpoint, config) = early_client(&fx, true);
+            prime(&endpoint, &config, SocketAddr::from(([127, 0, 0, 1], fx.port))).await.0.close(0u32.into(), b"");
+            let (relay, _) = unfinishable(fx.port).await;
+            let dialling = endpoint.connect_with(config, relay, "localhost").expect("dial");
+            let Ok((connection, _)) = dialling.into_0rtt() else { panic!("the ticket allowed no early data") };
+            let _control = ask_raw(&connection, &[FodMsg::RequestFrame { frame: 0 }]).await;
+            assert_eq!(read_raw_frame(&connection).await, (0, pattern(0)), "the frame did not come whole");
+        })
+        .await;
+    }
+
+    /// **A crowded server answers a dial holding an address token without a Retry**, and one without a token with
+    /// it: past half the per-address bound (one session of two) a token proves the address a Retry would.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn an_address_token_spares_a_crowded_servers_retry() {
+        let fx = Fixture::new(1);
+        let admission = AdmissionLimits { max_sessions_per_address: 2, ..AdmissionLimits::default() };
+        let server = tokio::spawn(run_server(ServeConfig { raw_quic: true, admission, ..fx.config() }));
+        until_bound(fx.port, Duration::from_secs(5)).await;
+        against(server, async {
+            let at = SocketAddr::from(([127, 0, 0, 1], fx.port));
+            let (endpoint, config) = early_client(&fx, true);
+            let _crowding = prime(&endpoint, &config, at).await;
+            assert!(!answered_with_a_retry(fx.port, &endpoint, config).await, "the dial with a token met a Retry");
+            let (endpoint, config) = early_client(&fx, false);
+            assert!(answered_with_a_retry(fx.port, &endpoint, config).await, "the server was not crowded: the test proves nothing");
+        })
+        .await;
+    }
+
+    /// Whether the server's first datagram to a dial through a plain relay is a Retry (RFC 9000 §17.2.5: long
+    /// header, type 3), once the dial has ended its handshake either way.
+    async fn answered_with_a_retry(port: u16, endpoint: &quinn::Endpoint, config: quinn::ClientConfig) -> bool {
+        let front = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
+        let relay = front.local_addr().expect("relay addr");
+        let back = tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay");
+        back.connect(("127.0.0.1", port)).await.expect("relay upstream");
+        let (first, mut answer) = tokio::sync::mpsc::channel(1);
+        let relaying = tokio::spawn(async move {
+            let (mut up, mut down) = (vec![0u8; 65536], vec![0u8; 65536]);
+            let mut client = None;
+            loop {
+                tokio::select! {
+                    Ok((n, from)) = front.recv_from(&mut up) => {
+                        client = Some(from);
+                        back.send(&up[..n]).await.ok();
+                    }
+                    Ok(n) = back.recv(&mut down) => {
+                        first.try_send(down[0] & 0xf0 == 0xf0).ok();
+                        if let Some(to) = client {
+                            front.send_to(&down[..n], to).await.ok();
+                        }
+                    }
+                }
+            }
+        });
+        if let Ok(connection) = endpoint.connect_with(config, relay, "localhost").expect("dial").await {
+            connection.close(0u32.into(), b"");
+        }
+        relaying.abort();
+        answer.recv().await.expect("the server sent nothing")
     }
 
     /// A relay to `port` that holds each of the server's datagrams 100 ms and drops the client's from when the first of
@@ -1217,12 +1288,17 @@ mod tests {
         (quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client"), quic)
     }
 
-    /// A completed dial with one frame read whole, by when the server's tickets and tokens have arrived.
-    async fn prime(endpoint: &quinn::Endpoint, config: &quinn::ClientConfig, at: SocketAddr) -> quinn::Connection {
+    /// A completed dial with one frame read whole, by when the server's tickets and tokens have arrived; the session
+    /// lasts while its control stream is held.
+    async fn prime(
+        endpoint: &quinn::Endpoint,
+        config: &quinn::ClientConfig,
+        at: SocketAddr,
+    ) -> (quinn::Connection, (quinn::SendStream, quinn::RecvStream)) {
         let connection = endpoint.connect_with(config.clone(), at, "localhost").expect("dial").await.expect("handshake");
-        let _control = ask_raw(&connection, &[FodMsg::RequestFrame { frame: 0 }]).await;
+        let control = ask_raw(&connection, &[FodMsg::RequestFrame { frame: 0 }]).await;
         read_raw_frame(&connection).await;
-        connection
+        (connection, control)
     }
 
     /// The control stream is returned, for a dropped one ends the session.
