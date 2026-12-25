@@ -1,0 +1,26 @@
+## check_personal_paths
+no personal path
+exit 0
+## check_links
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 562 files, 5556 links, 6911 backticked paths (447 named beside their commit or removal); 3 unresolved
+exit 0
+## release alone 851d5130c
+no personal path
+exit 0
+check_links exit 1
+3
+## release + 71a22ae33 (before the fix)
+a personal path above: take it from the environment, or make it relative to the repository
+docs/app/evidence/features-by-route/probe/setup-51715508713/series-server-listed.log:11:[2m2026-12-25T03:19:07.829163Z[0m [32m INFO[0m [2mseries_server::transport::banner[0m[2m:[0m series-server ready (Media-complete) [3mwt_url[0m[2m=[0mhttps://127.0.0.1:4434/ [3mseries[0m[2m=[0m/Users/runner/work/wt-pacs/wt-pacs/out/build/series/series.sbnd
+exit 1
+merged check_links exit 1
+## comment budget
+comment budget ok
+exit 0
+## docs/lines/app.md bytes
+5886
+## diff 71a22ae33..aa62b4f8d outside docs/app/evidence/features-by-route/probe and docs/lines/app.md
+0
