@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 06:40 UTC
-heartbeat: 2026-12-25 06:47 UTC
+heartbeat: 2026-12-25 06:48 UTC
 by: 8GVCMES7
-outputs: (none yet)
+outputs: claude/channels-joined, d7297b7b0, PR 868
 
 ## Resume
 
@@ -16,3 +16,13 @@ outputs: (none yet)
 2026-12-25 06:40 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 12-25 on `claude/channels-joined` (PR 868, draft into `claude/page-native-channels`), commits ead3014d0..d7297b7b0: B1–B4 and M1–M5 of `docs/queue/CHANNELS-JOINED-REVIEW/findings.md` corrected in place, each correction marked with its date, its source fetched again 2026-12-25 (*read*/*source*; nothing run or measured).
+B1: Valdi's `<custom-view>` takes a `UIView` or `View` (`docs/docs/native-customviews.md` l.5, quoted); only a GPU surface in it is unread; the owner's decision now reads "whether a Metal or Surface view in a Valdi `<custom-view>` is read next".
+B2: Skip's `ComposeView` quoted (skip.dev skip-ui); RBC's Skip condition back to WS's "if iOS is the first platform".
+B3: RBC §2 quotes JNA direct mapping ("near that of custom JNI", FAQ l.190, l.194; UniFFI CHANGELOG l.300); ~10X kept for interface mapping only.
+B4: XP's Capacitor cells: `JavaScriptReplyProxy` is `@UiThread` and Capacitor posts `resolve` with no hop (MessageHandler.java:97, PluginCall `resolve`, same at the pin and on main): "our thread calling in" is accepted by its code, against WebView's contract.
+M1 EW: iOS JIT entitlements exist only for a browser engine's web content extension (BrowserEngineKit, S16). M2 WS: Skia has `R16UNorm`/`R16Float` red. M3 WS: LibGodot embeds, desktop only; Godot's R16 "may be unsupported on mobile". M4 NC: Metal r16Unorm "All" from Apple4; C3, C15, C17 pins fixed; attach cost "no figure found" with jni-rs's "expensive". M5: XP §8 corrected (the trial's Kotlin interface implemented in Swift, read in `lab/compose-app`); RBC's N-co cell says both.
+No reordering: no corrected cell moves a route. Minors left to the file's minors row. Line-doc size step green on a scratch merge onto `claude/page-native-channels`. Gate not run past its prerequisites here: `client/transport/wasm/pkg` is not built in this container and building it fetches a tool (`docs/queue/CHANNELS-JOINED-FIX/gate.log`); its doc-link step run alone: 3 unresolved, the same 3 as before the fix; CI did not run.
+For the owner, in plain words: the review found four places where our pages said "not found" or quoted the wrong number although the sources said otherwise. Valdi and Skip both document how to put a native view of ours inside their screens, so the open question is narrower: whether our GPU drawing view works in that slot. The Android binding we would use is cheaper than the page said. One web-shell claim about threads was wrong, which only weakens a route already out of the front. Nothing changes in the recommended order.
+Owner's decision (unchanged but reworded): whether a Metal or Surface view in a Valdi `<custom-view>` is read next.
