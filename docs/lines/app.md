@@ -77,7 +77,9 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   Owed: the same for computers (queued), the port to our worker (running).
 * **A view our GPU painter draws in a Valdi screen, and in a Skip one** (2026-12-25): read at Valdi `2b02652b8` and
   skip-ui `ff3af4936`, [`routes-wide-search.md`](../app/evidence/routes-wide-search.md) §7; Valdi stands, a trial of
-  behaviour specified there; `claude/valdi-our-view`, draft PR 878 into `claude/channels-joined`; its blind review next.
+  behaviour specified there; `claude/valdi-our-view`, draft PR 878 into `claude/channels-joined`; its review's
+  blocker and two majors corrected in place 12-25 (the planner loads as JavaScript once CommonJS, the hit-test path, a
+  Metal view in Valdi's iOS tree), verdict unchanged; the fix's review next.
 
 ## Owed
 
