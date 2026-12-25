@@ -425,7 +425,21 @@ this emulator. **So the page's own WebSocket reached the server over TCP and eve
 **Not shown: that the form uses WebTransport when it can.** With no rule every visit also went over the WebSocket, and
 its first picture came about 4 s sooner than with the rule, so WebTransport failed at once rather than waiting out a
 drop; its error is not in the rows. Nor is the void rule read: `udp_dropped.sh` counted `session path` in `server.log`,
-empty here as in every earlier cell, the server's lines being on stdout. Both are fixed at the next commit (the rule
-reads `server.out`, which the artifact now carries, and a counting rule says how many datagrams reached the host with no
-drop), and the cell is run again. *Scope:* one emulator, one web view; no time here is a phone's.
+empty here as in every earlier cell, the server's lines being on stdout. Both fixed at `ea09aeea6` (the rule reads
+`server.out`, which the artifact now carries; a counting rule says how many datagrams reached the host with no drop).
+*Scope:* one emulator, one web view; no time here is a phone's.
+
+**Run again, 51720059534 at `ea09aeea6`** (same fixture; rows:
+[`viewer-in-app-shell/fallback-51720059534-ea09aeea6/`](viewer-in-app-shell/fallback-51720059534-ea09aeea6/)): the same
+10 of 10 exact over the WebSocket. With no rule, 20 datagrams to UDP 4433 reached the host (`datagrams.txt`) and the
+server logged two QUIC handshakes a visit, each "aborted by peer: ... 46: certificate unknown" (`server.out`, 10 of
+10): **WebTransport reached the server and the page refused its certificate.** The cause, read in the code: `serve()`
+makes a new certificate at every call, so the kit's APK names, in its bundled transport file, the hash of the
+certificate made when the kit was built, not the one its visits serve. The `ws` form is untouched by this (its relay
+takes the hash at the visit); a phone build made at the sitting is too (one `serve` call writes both). With the rule,
+no QUIC session at the server (`session path` 0, now read from `server.out`): not void. Each visit's first `wss:`
+handshake also ends "CertificateUnknown" at the server before the shell's `proceed()` lets the next one through (5 of
+5 visits; `server.out`), one TLS round trip more per visit on this certificate (*theory* for its cost). Fixed at the next
+commit: the kit carries the fallback APK's certificate (`kit/fallback-cert/`) and its visits serve it (`serve.sh`
+`CERT=`); the cell is run again.
 

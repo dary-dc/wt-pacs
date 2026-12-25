@@ -13,10 +13,15 @@ serve() {
   # The page's origin is the Android shell's (MainActivity.ORIGIN), not the host it dials.
   [[ ${LINK:-ws} == fallback ]] && fallback=(--websocket --allow-origin http://127.0.0.1:47200)
   mkdir -p "$out"
-  "${OPENSSL:-openssl}" req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout "$out/key.pem" -out "$out/cert.pem" \
-    -days 2 -nodes -subj '/CN=localhost' -addext 'basicConstraints=critical,CA:FALSE' \
-    -addext 'keyUsage=critical,digitalSignature' -addext 'extendedKeyUsage=serverAuth' \
-    -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' 2>/dev/null
+  # CERT, a folder with cert.pem and key.pem: the certificate an APK built earlier names by its hash (LINK=fallback).
+  if [[ -n ${CERT:-} ]]; then
+    cp "$CERT/cert.pem" "$CERT/key.pem" "$out/"
+  else
+    "${OPENSSL:-openssl}" req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout "$out/key.pem" -out "$out/cert.pem" \
+      -days 2 -nodes -subj '/CN=localhost' -addext 'basicConstraints=critical,CA:FALSE' \
+      -addext 'keyUsage=critical,digitalSignature' -addext 'extendedKeyUsage=serverAuth' \
+      -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' 2>/dev/null
+  fi
   hash="$("${OPENSSL:-openssl}" x509 -in "$out/cert.pem" -outform DER | "${OPENSSL:-openssl}" dgst -sha256 | awk '{print $NF}')"
   NO_COLOR=1 "$bin/series-server" --port "$SERVER_PORT" --series "$sbnd" --raw-quic --cert-pem "$out/cert.pem" --key-pem "$out/key.pem" ${fallback[@]+"${fallback[@]}"} \
     >"$out/server.out" 2>"$out/server.log" &

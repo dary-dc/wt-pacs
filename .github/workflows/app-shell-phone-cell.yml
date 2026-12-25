@@ -181,6 +181,8 @@ jobs:
             source "$ROOT/lab/viewer-shell/serve.sh"
             LINK=$link serve "$PWD/demo/$series.sbnd" "$PWD/demo/$series.metadata.json" "/tmp/site-$name"
             kill "${SERVED[@]}" && wait "${SERVED[@]}" 2>/dev/null || true
+            # The fallback APK's transport file names this certificate's hash: its visits serve it (CERT=).
+            [[ $link != fallback ]] || { mkdir -p kit/fallback-cert && cp "/tmp/site-$name"/{cert,key}.pem kit/fallback-cert/; }
             mkdir -p "/tmp/drive-$name" && cp "$ROOT/lab/viewer-shell/drive.js" "/tmp/drive-$name/"
             (cd "$ROOT/lab/viewer-shell/android" && rm -rf app/build && SITE="$SITE" DRIVE="/tmp/drive-$name" $GRADLE assembleDebug)
             cp "$ROOT/lab/viewer-shell/android/app/build/outputs/apk/debug/app-debug.apk" "kit/$name.apk"
@@ -189,7 +191,7 @@ jobs:
           cp compose/lab/compose-app/app/build/outputs/apk/release/app-release.apk kit/compose.apk
           unzip -l kit/compose.apk | grep -E 'lib/.*\.so' | tee kit/compose-libs.txt
           cp demo/*.sbnd demo/*.metadata.json kit/
-          (cd kit && sha256sum ./* | tee SHA256SUMS)
+          (cd kit && find . -type f ! -name SHA256SUMS | sort | xargs sha256sum | tee SHA256SUMS)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: phone-kit
@@ -215,11 +217,11 @@ jobs:
           sleep 5
           # A counting rule, no verdict of its own: how many datagrams to the server's port reached this host with no drop.
           sudo iptables -I INPUT -p udp --dport 4433 -j ACCEPT
-          APK=kit/viewer-shell-fallback-dbts_a1.apk DROP=0 OUT=out/udp-passing lab/viewer-shell/android/udp_dropped.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json stock || true
+          CERT=kit/fallback-cert APK=kit/viewer-shell-fallback-dbts_a1.apk DROP=0 OUT=out/udp-passing lab/viewer-shell/android/udp_dropped.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json stock || true
           sudo iptables -L INPUT -v -n -x | grep 4433 | tee out/udp-passing/datagrams.txt
           sudo iptables -D INPUT -p udp --dport 4433 -j ACCEPT
           sleep 5
-          APK=kit/viewer-shell-fallback-dbts_a1.apk OUT=out/udp-dropped lab/viewer-shell/android/udp_dropped.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json stock
+          CERT=kit/fallback-cert APK=kit/viewer-shell-fallback-dbts_a1.apk OUT=out/udp-dropped lab/viewer-shell/android/udp_dropped.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json stock
           sudo iptables -S INPUT | tee out/udp-dropped/rule-after.txt
       - name: Dry run, the app's cost on dbts_a1, one round
         if: always()
