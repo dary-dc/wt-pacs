@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 17:43 UTC
-heartbeat: 2026-12-25 17:43 UTC
+heartbeat: 2026-12-25 17:44 UTC
 by: V2QjWnUu
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Blind review of PR 889 (`claude/rust-only-how-far` cb3ade4a2 into `claude/channe
 
 ## Resume
 
+2026-12-25 17:44 UTC: 17:50 plan pushed; reading PR 889 page (cb3ade4a2). Next: recount local lines, open each 'must' source, look for covering bindings; findings in docs/queue/RUST-ONLY-HOW-FAR-REVIEW/findings.md
 2026-12-25 17:43 UTC: claimed. Next: the brief.
 
 ## Result
