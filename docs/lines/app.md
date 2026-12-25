@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-24 (each way judged on cost, upkeep and exposure; its cost to the device on an emulator). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-25 (each way judged on cost, upkeep and exposure; its cost to the device on an emulator). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -42,7 +42,9 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   [`client-cost-emulated.md`](../app/evidence/client-cost-emulated.md) §On a phone (its phone decision table and kill
   rule, pre-registered) and [`decoders-in-app-shell.md`](../native/evidence/decoders-in-app-shell.md) (pre-registered),
   each run once on an emulator (run 51681425642: every command ran; one finding acted on in the release's serve.sh); draft PR
-  844 into `claude/release-v0`; nothing on a phone; its blind review next.
+  844 into `claude/release-v0`; nothing on a phone. Its review's fix (12-25): other apps' web view processes out of the
+  page kept's cost and kills (the emulator's peak ratio 1.90 ×, recomputed), A3's table the plan's, the laptop serves A,
+  A5's commands; the shell has no WebSocket fallback, so A5 waits on the queued fallback form. Its blind review next.
 
 ## Owed
 
