@@ -1,0 +1,7 @@
+mut 1 exit 101: 6 |  transport::server::tests::a_non_read_after_a_read_in_early_data_ends_the_session  transport::server::tests::a_second_native_dial_has_its_early_data_accepted  transport::server::tests::an_address_token_lifts_the_cap_on_an_early_answer  transport::server::tests::an_ask_in_early_data_is_answered_before_the_handshake_completes  transport::server::tests::only_a_read_is_taken_from_early_data 
+mut 2 exit 101: 4 |  transport::server::tests::an_address_token_lifts_the_cap_on_an_early_answer  transport::server::tests::an_ask_in_early_data_is_answered_before_the_handshake_completes  transport::server::tests::only_a_read_is_taken_from_early_data 
+mut 3 exit 101: 3 |  transport::server::tests::a_non_read_after_a_read_in_early_data_ends_the_session  transport::server::tests::only_a_read_is_taken_from_early_data 
+mut 4 exit 101: 2 |  transport::server::tests::a_non_read_after_a_read_in_early_data_ends_the_session 
+mut 5 exit 101: 3 |  transport::server::tests::an_address_token_lifts_the_cap_on_an_early_answer  transport::server::tests::an_address_token_spares_a_crowded_servers_retry 
+mut 6 exit 101: 2 |  transport::server::tests::only_a_read_is_taken_from_early_data 
+unmutated exit 0: test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 194 filtered out; finished in 2.17s
