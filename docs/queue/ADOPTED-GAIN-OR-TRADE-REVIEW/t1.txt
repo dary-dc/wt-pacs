@@ -1,0 +1,22 @@
+visits 300 void 4 error 0
+CLEAN J1 jumpMs A/P 0.98; fillMs A/P 0.99; sent P 12.8 A 12.1, lost P 0.66 A 0.00 MB; n P 5 A 5
+CLEAN J3 jumpMs A/P 0.96; fillMs A/P 1.00; sent P 15.9 A 15.2, lost P 0.67 A 0.00 MB; n P 5 A 5
+CLEAN K jumpMs A/P 0.84; fillMs A/P 1.03; sent P 24.3 A 24.8, lost P 0.66 A 0.00 MB; n P 5 A 4
+CLEAN X fillMs A/P 1.01; sent P 8.2 A 7.5, lost P 0.66 A 0.00 MB; n P 5 A 5
+LTE J1 jumpMs A/P 0.48; fillMs A/P 0.50; sent P 12.2 A 11.7, lost P 0.01 A 0.01 MB; n P 4 A 5
+LTE J3 jumpMs A/P 0.34; fillMs A/P 0.34; sent P 15.2 A 15.2, lost P 0.02 A 0.02 MB; n P 5 A 5
+LTE K jumpMs A/P 0.20; fillMs A/P 0.91; sent P 16.1 A 18.4, lost P 0.02 A 0.03 MB; n P 5 A 5
+LTE X fillMs A/P 0.91; sent P 7.5 A 8.0, lost P 0.01 A 0.01 MB; n P 5 A 5
+LOSS J1 jumpMs A/P 0.08; fillMs A/P 0.18; sent P 11.3 A 7.7, lost P 0.09 A 0.08 MB; n P 5 A 5
+LOSS J3 jumpMs A/P 0.13; fillMs A/P 0.28; sent P 14.4 A 28.8, lost P 0.16 A 13.55 MB; n P 5 A 5
+LOSS K jumpMs A/P 0.12; fillMs A/P 0.51; sent P 16.2 A 25.2, lost P 0.40 A 8.51 MB; n P 5 A 5
+LOSS X fillMs A/P 0.31; sent P 7.6 A 7.6, lost P 0.06 A 0.08 MB; n P 5 A 5
+DEEP103 J1 jumpMs A/P 1.13; fillMs A/P 0.95; sent P 12.1 A 12.1, lost P 0.00 A 0.00 MB; n P 5 A 5
+DEEP103 J3 jumpMs A/P 1.07; fillMs A/P 0.96; sent P 15.2 A 15.2, lost P 0.00 A 0.00 MB; n P 5 A 5
+DEEP103 K jumpMs A/P 0.93; fillMs A/P 0.98; sent P 23.6 A 23.6, lost P 0.00 A 0.00 MB; n P 5 A 5
+DEEP103 X fillMs A/P 0.98; sent P 7.5 A 7.5, lost P 0.00 A 0.00 MB; n P 4 A 5
+DEEP18 J1 jumpMs A/P 0.23; fillMs A/P 0.63; sent P 13.7 A 7.4, lost P 2.48 A 0.00 MB; n P 5 A 5
+DEEP18 J3 jumpMs A/P 0.41; fillMs A/P 0.70; sent P 16.8 A 10.5, lost P 2.50 A 0.00 MB; n P 5 A 5
+DEEP18 K jumpMs A/P 0.25; fillMs A/P 0.98; sent P 19.9 A 13.4, lost P 2.98 A 0.00 MB; n P 5 A 5
+DEEP18 X fillMs A/P 0.96; sent P 9.3 A 7.5, lost P 1.81 A 0.00 MB; n P 5 A 5
+LOSS visits losing > 1 MB: 7 [('J1', 'A', 6.6), ('J3', 'A', 13.5), ('J3', 'A', 14.9), ('J3', 'A', 16.1), ('K', 'A', 8.5), ('K', 'A', 9.4), ('K', 'A', 19.8)]

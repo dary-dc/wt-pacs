@@ -1,0 +1,9 @@
+== wifi: fills (s) per arm, passed loads only
+  A: n=6 median 2.587 range 2.374-3.315
+  B: n=6 median 2.618 range 2.381-16.459
+  C: n=5 median 2.750 range 2.389-3.491
+  D: n=5 median 2.683 range 2.588-3.062
+  worker / page: per level cubic-restart [5.642, 0.808, 0.881, 1.003, 1.058, 1.215] median 1.030, bbr [None, None, 1.014, 0.891, 1.329, 1.16] median 1.087
+  worker / page: no difference shown at n = 10 (3 below 1, median 1.036, range 0.808-5.642)
+  bbr / cubic-restart: per level page [1.05, None, 0.939, 1.13, 1.086, 1.149] median 1.086, worker [None, 1.027, 1.081, 1.003, 1.364, 1.097] median 1.081
+  bbr / cubic-restart: cubic-restart faster (9 of 10 above 1, median 1.084)
