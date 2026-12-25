@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 20:21 UTC
-heartbeat: 2026-12-25 20:21 UTC
+heartbeat: 2026-12-25 20:22 UTC
 by: 5DPgLywE
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Blind review of PR 896 (`claude/iphone-cell-kit` 388078c0f into `claude/app-shel
 
 ## Resume
 
+2026-12-25 20:22 UTC: 20:40 UTC: read page, cell.py, tests (19 pass), rows re-read at tip. Next: why runs 51823209339/51833092367 failed, mutants, 3 made-up results, findings.md
 2026-12-25 20:21 UTC: claimed. Next: the brief.
 
 ## Result
