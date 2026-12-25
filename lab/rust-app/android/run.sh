@@ -90,10 +90,9 @@ print('\\n'.join(a))" >"$dir/order.txt"
 
 slider() { rows | python3 -c "import json,sys; s=json.load(sys.stdin)['layout']['slider']; print(int(s['x0']), int(s['x1']), int(s['y']))"; }
 
-visit() {
-  local name=$1 extra=$2 seed=${3:-} dir="$OUT/$1"
-  mkdir -p "$dir"
-  navigation "${4:-gestural}"
+# The app started afresh with visit.json and EXTRA over it.
+start() {
+  local extra=$1
   adb shell am force-stop "$PKG"
   adb shell pm clear "$PKG" >/dev/null
   adb shell svc wifi enable
@@ -104,6 +103,13 @@ visit() {
     adb shell "run-as $PKG sh -c 'cat > files/visit.json'"
   adb logcat -c || true
   adb shell am start -W -n "$ACTIVITY" >/dev/null
+}
+
+visit() {
+  local name=$1 seed=${3:-} dir="$OUT/$1"
+  mkdir -p "$dir"
+  navigation "${4:-gestural}"
+  start "$2"
 
   until_rows "any(r.get('paint') == 0 for r in rows)" 180 || echo "no first paint within 180 s" >>"$dir/timeout.txt"
   keep "$dir" first
@@ -155,3 +161,13 @@ visit plain-three '{}' 1227 threebutton
 visit plain '{}' 1225
 visit open-three '{"open": true}' 1228 threebutton
 navigation gestural
+
+# Reported, not a check: the frame fitted to the square, upright and turned.
+mkdir -p "$OUT/fit"
+start '{"fit": true}'
+until_rows "any(r.get('paint') == 0 for r in rows)" 180 || echo "no first paint within 180 s" >>"$OUT/fit/timeout.txt"
+keep "$OUT/fit" first
+adb shell settings put system user_rotation 1
+sleep 6
+keep "$OUT/fit" rotate
+adb shell settings put system user_rotation 0

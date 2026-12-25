@@ -134,6 +134,9 @@ if part product; then
     skip "the compose files' resolved check (docker compose)"
   fi
 
+  step "deploy: the kept visit reports counted by system and engine, each visit once, team visits left out"
+  run 1 "$PYTHON" deploy/visit_devices_test.py
+
   step "scripts: README §Demo's pair starter serves the pair whole and stops with it"
   run 1 bash scripts/demo-pair_test.sh
 
@@ -292,10 +295,11 @@ if part product; then
   run 1 python3 lab/host/runner_test.py
   run 1 python3 deploy/agent_test.py
 
-  step "deploy: the server's start, the renewal hook, the deploy command and the host's setup; the prebuilt recipe's server stage is the Containerfile's"
+  step "deploy: the server's start, the renewal hook, the deploy command, main's images named and the host's setup; the prebuilt recipe's server stage is the Containerfile's"
   run 1 sh deploy/server_start_test.sh
   run 1 sh deploy/renew_test.sh
   run 1 sh deploy/push-image_test.sh
+  run 1 sh deploy/name-main-images_test.sh
   run 1 sh deploy/deploy_test.sh
   run 1 sh deploy/host-setup_test.sh
 
@@ -405,10 +409,11 @@ if part lab; then
     skip "the link profile's namespace test (root or sudo -n, and the kernel's netem, prio and u32)"
   fi
 
-  step "lab: the device kit's plan, bundle reader, collector and the phone's network log"
+  step "lab: the device kit's plan, bundle reader, collector, the phone's network log and its callback times"
   run 1 node lab/devices/plan.test.mjs
   run 1 python3 lab/devices/collector_test.py
   run 1 python3 lab/devices/phone_net_test.py
+  run 1 python3 lab/devices/callback_times_test.py
 
   step "lab: the rigs' Firefox driver reads Marionette's framing; with FIREFOX_PATH, a worker starts 300 workers under it"
   run 1 env NODE_PATH="$(npm root -g)" node lab/opfs-cache/browser.test.mjs

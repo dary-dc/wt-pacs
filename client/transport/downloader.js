@@ -14,9 +14,8 @@ let overWebSocket = false;
 
 /** clock.js's `now`, not imported: an import is one more fetch before this worker starts. */
 const now = () => performance.timeOrigin + performance.now();
-/** Epoch ms of this worker's start, for the lab's ledger; the first frame dispatched carries them: docs/client/evidence/view-worker-start.md §The view worker's start, timed. */
+/** Epoch ms of this worker's start, for the lab's ledger; the telemetry reply carries them: docs/client/evidence/view-worker-start.md §The view worker's start, timed. */
 const boot = { downloaderEvaluated: now() };
-let bootCarried = false;
 /** The page, or the view worker over the port the page links it to: docs/client/evidence/frame-store-owner.md §3, *Built*. */
 let consumer = null;
 const toConsumer = (m, transfer = []) => (consumer ?? globalThis).postMessage(m, transfer);
@@ -231,8 +230,6 @@ function dispatch(d, index, rec) {
   rec.decoder = d;
   rec.stamps.dispatched = now();
   rec.stamps.decoder = d.id;
-  if (!bootCarried) rec.stamps.boot = { ...boot };
-  bootCarried = true;
   d.outstanding += 1;
   if (d.outstanding === 1) arm(d);
   d.next = index + 1;
@@ -328,7 +325,6 @@ function landed(index, frame, since) {
   if (rec.priority === "ask") forgetEnded();
   rec.stamps.lastByte = lastByteAt;
   rec.stamps.wireMs = lastByteAt - Math.max(rec.stamps.ask, since);
-  rec.stamps.mediaReads = session?.stats().mediaReads;
   inHand(index, rec, frame.bytes);
 }
 
@@ -667,8 +663,19 @@ function lost(proved, { idle = false } = {}) {
   if (!proved && !session.stats().closed) return false;
   // A silent session the network did not move is what Safari's stalled WebTransport looks like: the page finishes on the WebSocket.
   if (proved && !idle && !networkMoved && cfg.fallback && !overWebSocket) toConsumer({ kind: "carrier", overWebSocket: (overWebSocket = true) });
+  if (!idle) sessionEnded(session);
   resuming ??= resume(idle).finally(() => { resuming = null; });
   return true;
+}
+
+/** The page's record of a session's end: closed, with its code where the close carried one, or silent. docs/adr/telemetry-in-production.md §8, `breaks` */
+let endedSession = null;
+function sessionEnded(s) {
+  if (s === endedSession) return;
+  endedSession = s;
+  const closedBy = s.stats().closed;
+  const code = /\(code (\d+)\)/.exec(closedBy)?.[1];
+  toConsumer({ kind: "ended", cause: closedBy ? "closed" : "silent", code: code === undefined ? null : Number(code) });
 }
 
 const owedAsks = () =>
@@ -1086,6 +1093,7 @@ async function firstDial() {
 async function live() {
   await resuming;
   if (session && !session.stats().closed) return session;
+  if (session) sessionEnded(session);
   try {
     await connect();
   } catch (e) {
@@ -1136,7 +1144,7 @@ async function command(e) {
       return void serveWant();
     }
     if (m.kind === "check") return void watch();
-    if (m.kind === "telemetry") return void toConsumer({ kind: "telemetry", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals }, resumedAt: [...resumedAt], recycledAt: [...recycledAt] });
+    if (m.kind === "telemetry") return void toConsumer({ kind: "telemetry", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals }, mediaReads: session?.stats().mediaReads ?? null, boot: { ...boot }, resumedAt: [...resumedAt], recycledAt: [...recycledAt] });
     // A decoded frame is forgotten only once the page has it, unless decoded again as its group's reference. docs/ARCHITECTURE.md §The downloader
     if (m.kind === "ack") return void (isReference(m.index) || records.delete(m.index));
     if (m.kind === "undelivered") {

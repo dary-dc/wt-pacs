@@ -64,6 +64,10 @@ function differ(a, b) {
 
 const equal = (c) => !!c && !c.error && c.worst === 0;
 
+// Where the drag lets go, as a fraction of the slider: android/run.sh's swipe ends at its middle, src/lib.rs own_drag at 0.6.
+const release = { "the system's touch": 0.5, "the app's own events": 0.6 };
+const slackFrames = 3;
+
 /** A step's last paint: its samples against the series' digest, its RGBA against client/paint/reference.js. */
 function painted(dir) {
   const file = (f) => path.join(dir, f);
@@ -110,10 +114,14 @@ for (const visit of fs.readdirSync(out).filter((d) => ["plain", "alter", "deaf"]
   const checks = {
     first: first && first.i === 0 && equal(first) ? true : first && short(first),
     fill: frames.length >= n && frames.every((r) => r.exact === true) ? true : { frames: frames.length, inexact: frames.filter((r) => r.exact !== true).length },
-    drag: drag && drag.i > 0 && drag.rows.some((r) => r.moved !== undefined) && equal(drag) ? true : drag && short(drag),
+    drag: null,
     touch: drag ? (drag.rows.some((r) => r.ownDrag) ? "the app's own events" : "the system's touch") : null,
     return: back && back.i === before?.i && equal(back) && equal(screen(dir("return"), back)) ? true : back && { ...short(back), screen: screen(dir("return"), back) },
   };
+  if (drag) {
+    const at = Math.round(release[checks.touch] * (n - 1));
+    checks.drag = Math.abs(drag.i - at) <= slackFrames && drag.rows.some((r) => r.moved !== undefined) && equal(drag) ? true : { ...short(drag), at };
+  }
   if (tap) checks.tap = { i: tap.i, exact: equal(tap), of: n };
   if (turned) {
     const wide = turned.layout && turned.layout.width > turned.layout.height;
@@ -133,5 +141,12 @@ for (const visit of fs.readdirSync(out).filter((d) => ["plain", "alter", "deaf"]
   const renderer = first?.rows?.find((r) => r.renderer)?.renderer;
   const errors = (network ?? back ?? first)?.rows?.filter((r) => r.error) ?? [];
   console.log(JSON.stringify({ system, visit, pass, caught, checks, screens, renderer, errors }));
+}
+// Reported, not a check: docs/native/README.md holds the fitted paint to this many codes off the reference.
+const fitBound = 1;
+for (const step of ["first", "rotate"].filter((s) => fs.existsSync(path.join(out, "fit", s)))) {
+  const p = painted(path.join(out, "fit", step));
+  const shown = screen(path.join(out, "fit", step), p);
+  console.log(JSON.stringify({ system, visit: "fit", step, ...short(p), bound: fitBound, within: !p.error && p.worst <= fitBound, screen: shown }));
 }
 process.exit(failed ? 1 : 0);

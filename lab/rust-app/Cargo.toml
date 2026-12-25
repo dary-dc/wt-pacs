@@ -4,15 +4,18 @@ version = "0.1.0"
 edition = "2021"
 description = "The viewer as an app in Rust alone: client/native's core under one Slint window. docs/native/evidence/rust-app.md"
 
+# Its own workspace and lock, so the toolkit's crates stay out of lab/Cargo.lock: scripts/dep_audit.py LAB_LOCKS.
+[workspace]
+
 # Android takes the library as `cargo rustc --lib --crate-type cdylib`; iOS and a computer run the binary.
 [lib]
 crate-type = ["rlib"]
 
 [dependencies]
-anyhow = { workspace = true }
+anyhow = "1"
 native-client = { path = "../../client/native", features = ["decode", "paint"] }
-serde_json = { workspace = true }
-tokio = { workspace = true }
+serde_json = "1"
+tokio = { version = "1.53", features = ["full"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
 slint = { version = "=1.19.1", default-features = false, features = ["std", "compat-1-2", "backend-android-activity-06"] }
@@ -28,3 +31,12 @@ slint = { version = "=1.19.1", default-features = false, features = ["std", "com
 
 [build-dependencies]
 slint-build = "=1.19.1"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+
+[patch.crates-io]
+wtransport = { path = "../../patched/wtransport" }
+quinn-proto = { path = "../../patched/quinn-proto" }
+quinn = { path = "../../patched/quinn" }

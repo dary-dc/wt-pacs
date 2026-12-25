@@ -27,6 +27,15 @@ if [ -n "$WS_UPSTREAM" ]; then
   export WS_UPSTREAM
   WEBSOCKET=$(envsubst '${WS_UPSTREAM}' < /etc/nginx/templates/websocket.conf)
 fi
+# The page names the transport's origin, port included, for its lookup to start with the page's: docs/transport/design.md.
+hint() {
+  printf '%s' "$1" | grep -Eq '^https://[]A-Za-z0-9.:[-]+(/.*)?$' || { echo "$2 \"$1\" has no https origin" >&2; exit 1; }
+  printf '<link rel="dns-prefetch" href="%s">\n' "$(printf '%s' "$1" | sed -E 's#^(https://[^/]+).*#\1#')"
+}
+HINTS=$(hint "$WT_URL" WT_URL)
+PAGE=/srv/wt-pacs/client/viewer/index.html
+# A restarted container renders its page again, so the previous hints go first.
+HINTS="$HINTS" awk '!/^<link rel="dns-prefetch"/ { print } /<\/title>/ { print ENVIRON["HINTS"] }' "$PAGE" > "$PAGE.new" && mv "$PAGE.new" "$PAGE"
 export SERIES HTTP_LISTEN TLS_LISTEN WT_ORIGINS WEBSOCKET
 envsubst '${SERIES} ${HTTP_LISTEN} ${TLS_LISTEN} ${WT_ORIGINS} ${WEBSOCKET}' < /etc/nginx/templates/wt-pacs.conf.template > /etc/nginx/conf.d/default.conf
 exec nginx -g 'daemon off;'
