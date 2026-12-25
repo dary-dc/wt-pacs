@@ -41,7 +41,7 @@ The ultrasound fixtures are lossy-sourced (`docs/FIXTURES.md`), so no row below 
 | `--max-sessions-per-address` | 16 from one address, an IPv6 one by its /64 | `admission.rs:9` | the same; **guess**: the owner's quarter (2026-12-15) of 64, room for the pages of many readers behind one NAT; one page holds one session a series; not measured (*corrected 2026-12-16*: 64 until then) | none |
 
 `--series`/`--root` are required, one of the two. Lab-only (`lab-levers`), not shipped: `--force-pool-reads`,
-`--hold-sessions`, `--stall-after-bytes`, `--segmentation-offload`, `--send-window-follows-cwnd`,
+`--hold-sessions`, `--segmentation-offload`, `--send-window-follows-cwnd`,
 `--advise-tile-names`, `--fill-resumes-after-asks`, `--send-window-bytes`, `--initial-rtt-ms`;
 `--congestion cubic-classify` (`lab-classify`); `LAB_FRAME_CACHE_*` (`lab-frame-cache`). A deployment runs quinn's send
 window, as `transport-conclusions.md` §3 *Flow-control windows* chose ("Windows stay at quinn's defaults.", measured),
@@ -191,7 +191,7 @@ The receiver has no port or AE title: it takes two directories (`ingest/receiver
 | `decodeMs` | 10 000 ms | `downloader.js:29` | `ARCHITECTURE.md`: the slowest decode measured "is 355 ms a frame … ~28× under it; a phone's is not measured" | theory |
 | `frozenMs` | 1 000 ms | `downloader.js:29` | `docs/reviews/hidden-page-decode.md`: a timer never a second late "is assumed, not measured" | none |
 | `ATTEMPTS` | 2 | `downloader.js:31` | `ARCHITECTURE.md`: "Lost twice, a frame fails by name"; **derived**: one re-ask separates a decoder lost by chance (another decodes the frame) from a frame that takes down each decoder it reaches, and a third try would cost a third decoder for a frame lost twice; **untested**: no loss rate was measured that 2 would fail | none |
-| `startOnNeed`, `readMin`, `recycleAtBytes` | off | `downloader.js:191`, `:772`, `:807`, `:264` | `docs/levers.md` and `ARCHITECTURE.md`: each measured or proposed, none adopted | measured, not adopted |
+| `startOnNeed`, `readMin` | off | `downloader.js:191`, `:772`, `:807` (`recycleAtBytes`, `:264`, removed 2026-12-25) | `docs/levers.md` and `ARCHITECTURE.md`: each measured or proposed, none adopted | measured, not adopted |
 | the wire buffer ring | `decoders × perDecoder + 2` | `downloader.js` `openSession` | `docs/decode/README.md` §The wire buffer ring: "**The size stays `decoders × perDecoder + 2`.** 2, 8 and 16 on both shapes, n = 5: **peak does not move with the size**"; desktop Chrome 148, loopback, an 87-frame series | measured |
 | close deadline | 1 000 ms | `client/transport/consumer.js:9` | `ARCHITECTURE.md` §Closing a client: "after 1 s if it never does (a downloader wedged in a long task)"; **code**: only a wedged downloader is waited for; **untested** | none |
 | `VIEW_MEMORY` | 256 MiB of decoded frames a tab | `client/view/controller.js:7` | `docs/client/evidence/what-a-view-asks-for.md`: "**M, the budget.** **Assumed**"; the owner left the number to the sessions; its size per device class is phase 2's measurement. The owner, 2026-12-01: it stays the line above which a read counts a cost, and every memory difference is reported in full beside it (Amendment 2) | none (assumed) |

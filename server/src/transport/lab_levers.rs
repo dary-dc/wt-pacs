@@ -2,8 +2,6 @@
 
 use crate::media::frame_store::FrameStore;
 use crate::transport::server::{largest_frame, Series, ServeConfig, Sessions};
-use bytes::Bytes;
-use frame_envelope::FRAME_HEAD_LEN;
 use tracing::warn;
 use wtransport::endpoint::IncomingSessionFuture;
 use wtransport::quinn;
@@ -16,9 +14,6 @@ pub struct LabLevers {
     /// Lab only: take each CONNECT and never answer it. docs/ARCHITECTURE.md §A dial that never settles
     #[arg(long, default_value_t = false)]
     pub hold_sessions: bool,
-    /// Lab only: each session sends this many media bytes, then nothing, with no FIN. docs/ARCHITECTURE.md
-    #[arg(long, value_name = "BYTES")]
-    pub stall_after_bytes: Option<u64>,
     /// Lab only: `false` sends each datagram alone, so netem on the sending host drops datagrams,
     /// not whole GSO batches (docs/rig-limits.md §3).
     #[arg(long, default_value_t = true, action = clap::ArgAction::Set)]
@@ -46,7 +41,6 @@ impl Default for LabLevers {
         Self {
             force_pool_reads: false,
             hold_sessions: false,
-            stall_after_bytes: None,
             segmentation_offload: true,
             send_window_follows_cwnd: false,
             advise_tile_names: false,
@@ -71,7 +65,6 @@ impl LabLevers {
             sessions.lab.cwnd_follows = true;
         }
         sessions.lab.advise_tile_names = self.advise_tile_names;
-        sessions.lab.stall = self.stall_after_bytes;
         sessions.lab.fill_resumes = self.fill_resumes_after_asks;
         sessions
     }
@@ -88,7 +81,6 @@ impl LabLevers {
 #[derive(Clone, Default)]
 pub(crate) struct SessionLevers {
     pub(crate) advise_tile_names: bool,
-    pub(crate) stall: Option<u64>,
     pub(crate) cwnd_follows: bool,
     pub(crate) fill_resumes: bool,
 }
@@ -100,40 +92,23 @@ impl SessionLevers {
     }
 
     pub(crate) fn link(&self, store: &FrameStore) -> LinkLevers {
-        LinkLevers { stall_left: self.stall, cwnd_ahead: self.cwnd_ahead(store) }
+        LinkLevers { cwnd_ahead: self.cwnd_ahead(store) }
     }
 }
 
-/// What a QUIC link does before each frame under `--stall-after-bytes` and `--send-window-follows-cwnd`.
+/// What a QUIC link does before each frame under `--send-window-follows-cwnd`.
 #[derive(Default)]
 pub(crate) struct LinkLevers {
-    /// Envelope bytes left before the session stalls.
-    stall_left: Option<u64>,
     /// The send window is set to cwnd + this before each frame.
     cwnd_ahead: Option<u64>,
 }
 
 impl LinkLevers {
-    /// The frame cut to the bytes left, when it crosses the stall; `None` sends it whole.
-    pub(crate) fn before_send(&mut self, quic: &quinn::Connection, head: &Bytes, body: &Bytes) -> Option<(Bytes, Bytes, bool)> {
+    pub(crate) fn before_send(&self, quic: &quinn::Connection) {
         if let Some(ahead) = self.cwnd_ahead {
             quic.set_send_window(quic.stats().path.cwnd + ahead);
         }
-        let left = self.stall_left.as_mut()?;
-        let whole = (FRAME_HEAD_LEN + body.len()) as u64;
-        if whole > *left {
-            return Some(within(head.clone(), body.clone(), *left as usize));
-        }
-        *left -= whole;
-        None
     }
-}
-
-/// The envelope's first `budget` bytes as head and body, and whether that is all of it.
-fn within(head: Bytes, body: Bytes, budget: usize) -> (Bytes, Bytes, bool) {
-    let whole = budget >= head.len() + body.len();
-    let body = body.slice(..budget.saturating_sub(head.len()).min(body.len()));
-    (head.slice(..budget.min(head.len())), body, whole)
 }
 
 /// Warns for each lever that is on, so a lab flag is never mistaken for a deployment.
@@ -144,9 +119,6 @@ pub(super) fn apply(mut config: ServeConfig) -> ServeConfig {
     }
     if lab.hold_sessions {
         warn!("--hold-sessions: no session is answered; this is a lab flag, not a deployment one");
-    }
-    if let Some(bytes) = lab.stall_after_bytes {
-        warn!(bytes, "--stall-after-bytes: every session stalls; this is a lab flag, not a deployment one");
     }
     if lab.advise_tile_names {
         warn!("--advise-tile-names: tile names past the slots are advised; this is a lab flag, not a deployment one");
@@ -169,25 +141,5 @@ pub(super) fn apply(mut config: ServeConfig) -> ServeConfig {
 pub(super) async fn hold_session(incoming: quinn::Incoming) {
     if let Ok(_unanswered) = IncomingSessionFuture::with_quic_incoming(incoming).await {
         std::future::pending::<()>().await;
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// A budget cuts the envelope where it ends, head first, and only a budget that covers the
-    /// head and the body leaves the frame whole.
-    #[test]
-    fn a_budget_cuts_the_envelope_head_first() {
-        let (head, body) = (Bytes::from_static(b"HEADHEAD"), Bytes::from_static(b"body"));
-        let cut = |budget| {
-            let (h, b, whole) = within(head.clone(), body.clone(), budget);
-            (h.len(), b.len(), whole)
-        };
-        assert_eq!(cut(usize::MAX), (8, 4, true));
-        assert_eq!(cut(12), (8, 4, true));
-        assert_eq!(cut(11), (8, 3, false));
-        assert_eq!(cut(5), (5, 0, false));
     }
 }

@@ -2340,48 +2340,6 @@ mod tests {
         server.abort();
     }
 
-    /// With `stall_after_bytes` a session's frames carry exactly that many bytes — the last frame
-    /// cut inside its envelope, its stream left open with no FIN — and then nothing: WebKit bug
-    /// 319818's stall. `docs/ARCHITECTURE.md` §Recycling before the stall.
-    #[cfg(feature = "lab-levers")]
-    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn a_stalled_session_sends_its_budget_and_then_nothing() {
-        let frames = 4u32;
-        let fx = Fixture::new(frames);
-        let whole = (8 + pattern(0).len()) as u64;
-        let budget = whole + (8 + pattern(1).len() / 2) as u64;
-        let lab = LabLevers { stall_after_bytes: Some(budget), ..LabLevers::default() };
-        let server = tokio::spawn(run_server(ServeConfig { lab, ..fx.config() }));
-        let connection = dial(fx.port, fx.cert_hash, "").await;
-        let (mut send, _recv) =
-            connection.open_bi().await.expect("open control").await.expect("control");
-        write_fod_msg(&mut send, &FodMsg::StreamFrames { from: 0, to: frames - 1 })
-            .await
-            .expect("ask the fill");
-        let mut streams = Vec::new();
-        for _ in 0..2 {
-            let mut uni = tokio::time::timeout(Duration::from_secs(5), connection.accept_uni())
-                .await
-                .expect("no frame's uni")
-                .expect("accept a frame's uni");
-            let mut got = 0u64;
-            let mut buf = vec![0u8; 64 * 1024];
-            let ended = loop {
-                match tokio::time::timeout(Duration::from_millis(1500), uni.read(&mut buf)).await {
-                    Ok(Ok(Some(n))) => got += n as u64,
-                    Ok(_) => break true,
-                    Err(_) => break false,
-                }
-            };
-            streams.push((got, ended));
-        }
-        streams.sort_unstable_by_key(|&(_, ended)| !ended);
-        assert_eq!(streams, [(whole, true), (budget - whole, false)], "not one whole frame and one cut, left open");
-        let more = tokio::time::timeout(Duration::from_millis(500), connection.accept_uni()).await;
-        assert!(more.is_err(), "a frame came past the budget");
-        server.abort();
-    }
-
     /// `--segmentation-offload` reaches the transport tuning the endpoint is built from, either way.
     #[cfg(feature = "lab-levers")]
     #[test]
