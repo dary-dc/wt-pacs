@@ -409,6 +409,11 @@ the official approach agreed as the main candidate; it is not yet a final produc
 alone is served in any case (it is the exact series) and is also a measurement arm; the optimal-quality view alone
 is a measurement arm only. What series that are not cine-like get is not stated yet.
 
+**Phones first, computers second** (the owner, 2026-12-24): a design is judged on a phone first, and the iPhone may
+be the most common one (*not confirmed*). The direction under study, open until the owner closes it: the network part
+native in an app, our page kept for everything else (its asking, its decoders, its paint), and no product for a reader
+who has only a browser. Pages written before 2026-12-24 that put computers first are corrected where they said it.
+
 The client's design: [`client/design.md`](client/design.md).
 
 ## The client above the transport
@@ -919,7 +924,7 @@ and since 2026-10-03 sends every ask at once (the client window removed, [`adr/c
 A FIFO server serves an order sent whole as it was sent, and nothing takes it back. The downloader would keep the
 want and send only `D_min` of it ahead, re-reading it at each new want: what is not yet sent reorders for nothing. Reader speed sets how far the want
 reaches and its split (draft 5), never `D_min`, which stays the link's (that ADR's correction of 2026-08-26).
-`D_min` saturated the link six of six on the native harness (that ADR, E1); in the browser it was never measured.
+`D_min` saturated the link six of six on the native harness (that ADR, E1); in the browser it cut a jump's window refill to 0.75 at 50 kB, r150, and stays at 4 on 2 MB frames ([`client/evidence/ask-depth-by-link.md`](client/evidence/ask-depth-by-link.md)).
 **The deciding measurement, and the cheapest here:** the same frames as `request_frame`s held at `D_min` against one
 `stream_frames` run, last frame and bytes, on the five total-time links, interleaved — a lab page and no server change.
 A tie means patterns 1–4 and 7 need nothing from the wire; a loss means ascending stretches go as runs, which an ask

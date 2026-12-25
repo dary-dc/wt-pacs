@@ -1,0 +1,224 @@
+# Does the want's ask depth follow the link?
+
+The question: does the browser's `askDepth` set by the link, `D = ⌈U(1 + RTT/Tf)⌉`, `U` 0.95
+([`../../adr/client-window-depth.md`](../../adr/client-window-depth.md), accepted), shorten a reader's wait where the fixed
+4 leaves the link idle, and cost nothing where 4 already fills it?
+
+## Built (2026-12-24)
+
+*Replaced 2026-12-25 by §Rerun 2's estimator: the two estimates below overshot on large frames.*
+
+`client/transport/downloader.js` `askDepth()`, the default when the lab's `askDepth` key is unset:
+
+* **`Tf`**: the median of the last 8 gaps between frame arrivals, the ADR's. *Measured, calibration:* the first build took
+  `Tf` from the opening run's goodput and reached depth 5, not 9, on the small-frame cell below: that run's goodput is the
+  congestion window opening, not the link.
+* **`RTT + Tf`**: the shortest wait of an ask sent while nothing was owed (no ask, no run), its whole trip.
+* Within [4, 16]: 4 is the old constant, the floor until 8 gaps and one such ask are timed; 16 is what the server takes
+  before the control stream backs up (`ASKS_AHEAD` 8 in hand and a channel of 8, `server/src/transport/planner.rs`, `server.rs`).
+* **Limits, by design:** the shortest trip is kept across a network change (a stale short trip gives a shallower depth,
+  never below 4); no damping. A run's choice reads the same depth (`inRun >= askDepth()`): a run is taken once it
+  ascends D frames.
+
+Checked by `theAskDepthFollowsTheLink` in `downloader.test.mjs` (a stand-in: 50 kB frames at 20 Mbit/s, 150 ms; depth 9
+and 9 asks in flight); its mutant, the depth fixed at 4, fails it.
+
+## Protocol (pre-registered 2026-12-24, by the row's session, before the first counted run)
+
+**Decision.** Whether the depth by the link replaces the fixed 4 as the product's default (this branch). Outcomes:
+
+| outcome | leads to |
+| --- | --- |
+| small r150 DOWN's wait at L ≤ 0.90 of A4's, and no cell's at L over 1.10 of A4's | the depth by the link ships: this branch goes to review |
+| no gain on small r150 DOWN (ratio > 0.90) | the 4-asks cost is not what the reader waits on: the branch is closed, `protocol-metrics.md` §4 says so |
+| a cell at L over 1.10 of A4's | a fix row: the depth's bound or its estimator, named from the rows |
+
+**Rig.** `lab/want-message/` at `claude/ask-depth-by-link-metrics` (the far jump's rig: one viewer a visit, Chromium headless,
+`series-server` with `lab-levers`, the relay `lab/scripts/link_impair.py --self-timing`), with this branch's downloader.
+Links: `r150` (75 ms each way, 20 Mbit/s each way, 170-packet queue, no loss) and `r40` (20 ms each way, else the same).
+
+**Fixtures.** *small*: 50 frames of 50 000 B (`SIZE=50000 COUNT=50 series.mjs`), *big*: `dbts_b1`'s 50 sizes,
+2.08–2.20 MB. Both are 16×16 HTJ2K codestreams padded to their size, decode trivial, metadata `dbts_b1`'s (a 15-frame
+window). A stand-in: it lacks a real decode and real pixels; its waits are the wire's, never a reader's on a phone.
+
+**Arms.** `A4` (`opts={"askDepth":4}`, today's), `L` (no key: by the link). Interleaved by `lab/order.mjs`, 4 rounds.
+
+**Cells.** `DOWN`: 3 s after the opening fill, jump to the last frame, then step down 14 frames at once (dwell 0): the
+window is asked as asks. `SCROLL`: the series up, one frame each 100 ms after it is shown. The wait is the sum of steps.
+
+| fixture | link | cells |
+| --- | --- | --- |
+| small | r150, r40 | DOWN, SCROLL |
+| big | r150 | DOWN, SCROLL |
+
+**Predictions (derived).** small r150: `Tf` 20 ms, D = ⌈0.95 × 170/20⌉ = 9. DOWN at A4 takes ⌈15/4⌉ = 4 rounds of about
+170 ms; at L the first round is at 4 (no idle ask timed yet), the 11 left at 9 take 2: 3 rounds, **L/A4 ≈ 0.75**;
+refuted at > 0.90. small r40: D = ⌈0.95 × 60/20⌉ = 3, so 4: **tie** (0.90–1.10), depth 4. big r150: `Tf` ≈ 860 ms,
+D = ⌈0.95 × 1010/860⌉ = 2, so 4: **tie**, depth 4. SCROLL asks one new frame a step: **tie** on every fixture.
+The depth each visit reached is read from the telemetry (`askDepth`).
+
+**Misses.** Every visit is reported. The relay's `VOID` (its packets' lateness p99 over 1 ms) marks a row; calibration
+voided 9 of 10 here at p99 1.0–1.6 ms, max 5 ms, against round trips of 40 and 150 ms. Medians are given over all rows
+and over the non-`VOID` ones; a verdict that differs between the two is given as not decided.
+
+## Calibration (not counted, 2026-12-24)
+
+One pair of each cell, small r150, on the first build: JUMP, RETURN and SCROLL ask one or few frames at a time and tie;
+DOWN 684 ms at A4, 639 at L, depth 5. On `Tf` from the gaps: DOWN 688 ms at A4, 519 at L, depth 9. Rows: `lab/want-message/rows/ask-depth-calibration.jsonl` on `claude/ask-depth-by-link-metrics`.
+
+## Results (2026-12-24, counted)
+
+48 visits, 4 rounds, at the rig `a62850fe5` (client `29dd17f7f`, this branch's `ab59b66af` downloader), interleaved; none
+failed. `VOID`: 26 of 32 on small, 1 of 16 on big (relay p99 1.0–1.6 ms). Container: 4 cores, server, page host and
+browser on 3, the relay on the 4th; times are between arms on this machine only. Wait = sum of steps, ms, median of 4.
+
+| fixture | link | cell | A4 | L | L/A4 (all) | L/A4 (non-VOID) | depth at L |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| small | r150 | DOWN | 681 | 505 | **0.742** | — (all VOID) | 9 |
+| small | r150 | SCROLL | 228 | 220 | 0.965 | 1.017 (1 row) | 4 |
+| small | r40 | DOWN | 294 | 297 | 1.009 | — | 4 |
+| small | r40 | SCROLL | 233 | 231 | 0.994 | — | 4 |
+| big | r150 | DOWN | 14 859 | 14 755 | 0.993 | 0.993 | 4, 5, 7 |
+| big | r150 | SCROLL | 26 832 | 27 021 | 1.007 | 1.007 | 16 |
+
+Rows: `lab/want-message/rows/ask-depth.jsonl` on `claude/ask-depth-by-link-metrics` (`fcf85e6ef`, `6f5e5f6da`).
+
+**Measured against the predictions.** Small r150 DOWN: 0.742 against 0.75 derived, depth 9 as derived; each A4 visit
+shows its 4-ask rounds as a ~105 ms step every fourth frame. Small r40 and every SCROLL tie, as predicted. **Refuted:**
+big r150's depth, predicted 4, reached 4–7 on DOWN and 16, the server's bound, on SCROLL, with no wait moved by it here.
+Every row's verdict is the same over all rows and over the non-`VOID` ones where any are left; small r150 DOWN has none
+left, and its effect (176 ms) is over 30 times the relay's worst lateness.
+
+**Why the big frames overshoot (measured, a debug build, 4 visits, `ask-depth-diagnosis.jsonl`).** The idle ask's trip
+on 2.1 MB frames was 3.5–3.7 s against 1.0 s for a round trip and a frame at 20 Mbit/s, and the 8 arrival gaps ran
+42–1660 ms against 860 ms, their median 500–900 ms on one visit and lower on another: frames on several streams at
+once end close together, so a gap is not a frame's time. Requiring the idle ask to see no other arrival left the trip
+at 3.5 s (not kept). Over-depth on large frames costs nothing measured here; what it costs a reader who jumps while 16
+large frames are owed is not measured.
+
+**Verdict, scope: this rig, 16×16 stand-in frames, two shaped links, headless Chromium in a container.** By the
+pre-registered rule the depth by the link ships: on 50 kB frames at 150 ms it cuts the window's refill after a jump by a
+quarter, and it ties wherever 4 already filled the link. Its estimator is not yet right on large frames, where it
+should stay at 4 and reached 16; its fix is owed before this merges.
+
+## Rerun: the estimator fixed (pre-registered 2026-12-24, by the fixing session, before its first counted run)
+
+**The fix (575b09006).** *Derived from the code and the rows above:* the ask sent "with nothing owed" leaves in the same
+turn as the D − 1 asks after it, and asks share the link, so its trip on 2.1 MB frames held four of them:
+0.15 + 4 × 0.84 = 3.5 s, the trip measured. Frames sharing the link end together, so arrival gaps run short. Now:
+
+* **`Tf`**: the second shortest of the last 8 gaps between frames of one run, which comes down one stream and has the
+  link to itself: the run's fastest, but for one frame read late with the next. A run shared with asks gives longer
+  gaps, so a shallower depth. *Amended after calibration, before the first counted run:* the median, first pre-registered,
+  gave depth 7 on small r150 (the opening run's last 8 gaps 19.7–29.3 ms, median 26.7: still ramping), and DOWN 0.80;
+  the second shortest gave 9 and 0.73.
+* **`RTT`**: the shortest wait from an ask to its frame's head (its first bytes), which no frame's size and no sharing
+  lengthens.
+* `D = ⌈0.95 (1 + RTT/Tf)⌉` within [4, 16], 4 until 8 gaps and one head are timed; the arrival gaps and the idle ask's
+  trip are gone. Tests: `bigFramesSharingTheLinkKeepFour` (2 MB frames, asks sharing the link and ending together; the
+  replaced estimator gives 16 and fails it) and `theAskDepthStopsAtTheServersSixteen` (the clamp at 64 fails it).
+
+**Decision.** Whether this estimator replaces the replaced one in PR 839. Outcomes:
+
+| outcome | leads to |
+| --- | --- |
+| small r150 DOWN's wait at L ≤ 0.80 of A4's, big's depth ≤ 5 at every reading, no cell's wait at L over 1.10 of A4's | the fix stands: PR 839 goes to its fix review |
+| small r150 DOWN at L > 0.80 of A4 | ruled out (the brief's rule): the gain is lost, the next option (the ADR's damping) is tried |
+| big's depth > 5 at any reading | ruled out: the next option |
+| a cell's wait at L over 1.10 of A4's | a fix row named from the rows |
+
+**Rig.** As above, at `claude/ask-depth-by-link-metrics` `1ca3f144c` (this fix in the rig's downloader, a `SCROLL-JUMP`
+cell, `summary.py --all`). Arms `A4` and `L`, interleaved by `lab/order.mjs`, 4 rounds, link `r150` only.
+
+**Cells.** *small*: `DOWN`. *big*: `DOWN`, `SCROLL`, and `SCROLL-JUMP`: 3 s after the opening fill, up 16 frames one
+each 100 ms after it is shown, then the jump to the last frame; its wait is the jump's step: what a reader pays while
+the depth's frames are owed (asks are served in order and none is withdrawn).
+
+**Predictions (derived).** small r150: `Tf` 20 ms (50 kB at 20 Mbit/s), RTT 150 ms, D = ⌈0.95 × 8.5⌉ = 9; DOWN
+**L/A4 ≈ 0.75**, as measured above. big r150: `Tf` ≈ 860 ms, D = ⌈0.95 × 1.17⌉ = 2, so **4** at every reading; DOWN,
+SCROLL and SCROLL-JUMP **tie** (0.90–1.10). The SCROLL-JUMP's step: between one frame's trip, about 1.0 s, and four
+owed frames before it, about 4.4 s, on both arms. Bytes the server wrote for each byte the downloader took (`x taken`):
+the same on both arms in each cell, big DOWN about 1.07–1.13 as above.
+
+**Calibration (not counted, 2026-12-24).** One pair small r150 DOWN at each statistic (above); big r150 at L, one visit
+each: DOWN depth 4 at both readings, 14 527 ms; SCROLL-JUMP depth 4, the jump 4 107 ms. Rows not kept (a debug build
+read the gaps).
+
+**Readings and misses.** The depth from the telemetry before the gesture and at the visit's end (two readings, not its
+peak). Every visit reported; medians over all rows and over the non-`VOID` ones; a verdict that differs between the two
+is given as not decided.
+
+### Results (2026-12-25, counted): ruled out
+
+32 visits at the rig `1ca3f144c`, A4 against L interleaved, 4 rounds, none failed; `VOID` 8 of 8 on small, 1 of 24 on
+big. Container as above; times between arms only. Wait = sum of steps (SCROLL-JUMP: the jump), ms, median of 4; `x taken`
+= bytes the server wrote for each byte the downloader took, median.
+
+| fixture | cell | A4 | L | L/A4 (all) | L/A4 (non-VOID) | depth at L (end) | x taken A4, L |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| small | DOWN | 681 | 507 | **0.744** | — (all VOID) | 8, 9, 8, 9 | 1.000, 1.000 |
+| big | DOWN | 14 701 | 14 376 | 0.978 | 0.970 | 4, 5, 4, 4 | 1.131, 1.133 |
+| big | SCROLL | 26 868 | 26 756 | 0.996 | 0.996 | 4, 6, 5, 4 | 1.000, 1.000 |
+| big | SCROLL-JUMP | 4 760 | 4 448 | 0.934 | 0.934 | 4, 7, 4, 4 | 1.163, 1.170 |
+
+Rows: `lab/want-message/rows/ask-depth-fix-small.jsonl`, `ask-depth-fix-big.jsonl` on `claude/ask-depth-by-link-metrics`
+(`8cf590138`, `25135d1da`). **Verdict by the pre-registered rule: ruled out**, big's depth read 6 and 7 (over 5),
+though no wait moved: every big cell ties, the jump behind a scroll included. *Measured, a debug build, 4 visits at L:*
+the shortest ask-to-head wait was 153 ms on every visit (the round trip, as built for), but a run's gaps on 2.1 MB frames
+ran 3–2 308 ms: a run's frames also go out on several streams at once and end close together, so a short gap reached the
+second shortest. The mean of any 4 consecutive gaps in those visits was 587–1 105 ms (depth 4).
+
+## Rerun 2: `Tf` as the mean of a run's last 4 gaps (pre-registered 2026-12-25, by the fixing session, before its first counted run)
+
+**The change.** `Tf` is the mean of the last 4 gaps between frames of one run: frames that end together give one short
+gap and one long, and the mean keeps their sum; 4, not 8, so the opening run's last gaps (still ramping on small r150:
+19.7–29.3 ms over its last 8) weigh as the link now is. Test: `bigFramesSharingTheLinkKeepFour`'s run now ends its frames
+two at a time; the second shortest gives 16 and fails it, the replaced estimator too. RTT is unchanged.
+
+**Decision, rig, arms, cells, readings, misses:** as in the rerun above, at the rig `2ac73cea5`; no
+calibration. **Predictions (derived).** small r150 DOWN: the last 4 opening-run gaps ≈ 21.5 ms, D = ⌈0.95 × (1 + 152/21.5)⌉ = 8;
+L/A4 ≈ 0.75 (11 frames after the first 4 asks take 2 rounds at 6 or more), refuted over 0.80. big r150: mean of 4
+gaps 587–1 105 ms, D = 4 at every reading; every cell ties (0.90–1.10). `x taken` as in the rerun above.
+
+### Results (2026-12-25, counted): the fix stands
+
+32 visits at the rig `2ac73cea5`, A4 against L interleaved, 4 rounds, none failed; `VOID` 8 of 8 on small, 0 of 24 on
+big. Measures as in the rerun above.
+
+| fixture | cell | A4 | L | L/A4 | depth at L (before, end) | x taken A4, L |
+| --- | --- | --- | --- | --- | --- | --- |
+| small | DOWN | 679 | 509 | **0.750** (all VOID) | 4, 8 every visit | 1.000, 1.000 |
+| big | DOWN | 14 184 | 14 324 | 1.010 | 4, 4 every visit | 1.131, 1.131 |
+| big | SCROLL | 26 850 | 26 808 | 0.998 | 4, 4 every visit | 1.000, 1.000 |
+| big | SCROLL-JUMP | 4 172 | 3 986 | 0.956 | 4, 4 every visit | 1.170, 1.170 |
+
+Rows: `lab/want-message/rows/ask-depth-fix2-small.jsonl`, `ask-depth-fix2-big.jsonl` on `claude/ask-depth-by-link-metrics`
+(`186c61f19`, `50e771a93`). Every prediction held: depth 8 on small r150 and DOWN at 0.750 (refuted over 0.80); 4 at
+every reading on 2.1 MB frames; every big cell ties. The jump behind a scroll on 2.1 MB frames waits about 4 s on both
+arms: four owed frames and its own, as derived; that is the fixed 4's cost and this change does not add to it. The big
+DOWN's 1.13 bytes written for each byte taken is the same on both arms: frames written past an ask ending the fill.
+
+**Verdict, scope: this rig, 16×16 stand-in frames at 50 kB and at `dbts_b1`'s 2.08–2.20 MB, link r150 at 20 Mbit/s,
+headless Chromium in a container, the depth read twice a visit (not its peak).** The estimator — the round trip from an ask
+to its frame's head, `Tf` the mean of a run's last 4 gaps — keeps the small-frame gain (a jump's window refill at 0.75)
+and stays at the floor of 4 on large frames, where the replaced one reached 16. Not measured: r40 on this estimator
+(the formula gives 3, so 4), a real decode, a phone, a link whose rate changes within a session.
+
+## A clock coarser than the trip (2026-12-25, the fixing session)
+
+*Found by the fix's review (measured, node, the tests' served link):* when the clock's step is longer than both the ask's
+trip and the frames' spacing, the trip and the 4 gaps all read 0, the depth is 0/0, `NaN`, and a want gets no asks. *Fixed:*
+each of the two times reads as at least 1 ms before the division, so the depth is a whole number in [4, 16] on every input
+(*derived*: both are then finite and at least 1, the trip's `Infinity` returning 4 before). No flag added.
+
+*Checked (measured, node in a container, the served link at 0.3 ms round trip and 0 ms a frame, a run of 16 then a want of
+32):* on a clock rounded to 4 ms all 48 land at depth 4; without the floors the want stops at 20 of 48, depth `NaN`, in 4 of
+4 runs. On a 1 ms clock this container stopped none of 6 (one read `NaN` after the want had landed), so the test uses 4 ms.
+The three depth tests still read 9 ±1, 4 and 16: rerun 2's times (trips about 150 ms, gaps 20 ms and up) are above 1 ms, so
+its depths cannot move (*derived*). Which browsers and links give a 0 trip is not measured.
+
+*Scope of the verdict above, from the same review.* The depth is read twice a visit and the first reading is 4 by
+construction (nothing timed yet): one informative reading a visit, not the peak, which only the fake link's test pins at 16.
+The mean of 4 gaps was chosen from rerun 1's visits on the same fixtures and confirmed on them: in-sample; a fixture not used
+to choose it (r40, other frame sizes) is the out-of-sample check, not run. The trip and the gaps are kept across a network
+change (*theory*: a longer new trip gives too shallow a depth, never one over 16), not measured.

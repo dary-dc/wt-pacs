@@ -1,6 +1,7 @@
 // node client/transport/downloader.test.mjs — decoders a start makes, a timed-out ask, lost decodes; no browser.
 import v8 from "node:v8";
 import vm from "node:vm";
+import { decodedCount, wantOrder } from "../view/controller.js";
 globalThis.onmessage ??= null;
 globalThis.addEventListener ??= () => {};
 const posted = [];
@@ -306,6 +307,7 @@ async function aRedialHeldPastTheWaitIsFollowedAtOnce() {
   check(refused >= 140, `a dial refused at once is followed 150 ms after its start (${refused.toFixed(0)} ms)`);
 }
 await aRedialHeldPastTheWaitIsFollowedAtOnce();
+
 
 /** A transport whose fill and asks the test feeds by hand. */
 function handFed() {
@@ -1070,6 +1072,52 @@ async function aShortWantRidesTheDial() {
   check(after.opening === null && after.asks.join() === "5", `once the session is up a short want is an ask (${after.asks})`);
 }
 await aShortWantRidesTheDial();
+
+/**
+ * A dial that rode no run issues the run wanted once it opens, once: the reader's steps held behind it ask nothing twice. Twelve
+ * steps behind a held first dial and behind a re-dial an ask started, in groups of 8 (one run) and frames alone (asks).
+ */
+async function aRunWaitingOnADialIsIssuedOnce() {
+  for (const g of [8, 1]) for (const redial of [false, true]) {
+    const w = { dials: 0, fills: [], asks: [], open: null, session: null };
+    globalThis.fakeTransport = {
+      connect: async () => {
+        const s = (w.session = { closed: null });
+        if (++w.dials === (redial ? 2 : 1)) await new Promise((r) => (w.open = r));
+        return {
+          requestFrame: (i) => (w.asks.push(i), new Promise(() => {})),
+          stats: () => ({ closed: s.closed, lastByteAt: performance.now() }),
+          fillFrames: (from, to) => w.fills.push(`${from}-${to}`),
+          endStream: async () => {},
+          close() {},
+        };
+      },
+    };
+    const name = `held-dial-steps-${g}-${redial}`;
+    await import(`./downloader.js?${name}`);
+    const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // ${name}`;
+    await onmessage({ data: { kind: "start", config: { transport, decode: false, decoders: 0, groupLength: g, frameCount: 96, survival: { stallMs: 60_000, redialMs: 1, tries: 2 } } } });
+    const held = [onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } })];
+    if (redial) {
+      await held.pop();
+      w.session.closed = "the path went";
+      held.push(onmessage({ data: { kind: "ask", index: 40 } }));
+    }
+    await settle();
+    for (let c = 40; c < 52; c++) {
+      const order = wantOrder(c, 96, g, 1);
+      held.push(onmessage({ data: { kind: "want", indices: order, decodeFirst: decodedCount(order, 16, g) } }));
+      await settle();
+    }
+    w.open();
+    for (let t = 0; t < 10; t++) await settle();
+    const label = `${redial ? "a re-dial" : "the first dial"}, groups of ${g}`;
+    check(new Set(w.fills).size === w.fills.length, `${label}: no run issued twice (${w.fills})`);
+    check(new Set(w.asks).size === w.asks.length, `${label}: no frame asked twice (${w.asks})`);
+    check(g === 1 || w.fills.join() === "48-63", `${label}: the steps' run is issued (${w.fills})`);
+  }
+}
+await aRunWaitingOnADialIsIssuedOnce();
 
 
 /**
@@ -2715,5 +2763,107 @@ async function aWantOnWireIsRangesLessWhatIsArriving() {
 }
 await aWantOnWireIsRangesLessWhatIsArriving();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, the transport file read after a failed dial and not waited on, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run, a want on the wire as ranges less what is arriving: ok");
+/** A served link, half of `rttMs` each way, `frameMs` a frame: a run's frames and asks one at a time; with `shared`, as several streams do, a run's frames ending two at a time and the asks of one turn on the link together, each head at once and every frame ending with the last. */
+function servedLink({ rttMs = 150, frameMs = 20, bytes = 50_000, shared = false } = {}) {
+  const halfMs = rttMs / 2;
+  const link = { free: 0, owed: 0, peak: 0, turn: null };
+  const sent = (atServer) => {
+    link.free = Math.max(link.free, atServer) + frameMs;
+    return link.free + halfMs;
+  };
+  const at = (t) => new Promise((resolve) => setTimeout(resolve, t - performance.now()));
+  const frame = (i) => ({ frameIndex: i, bytes: new Uint8Array(bytes), timing: {} });
+  const turnEnd = () => {
+    if (!link.turn) {
+      const turn = (link.turn = { start: Math.max(link.free, performance.now() + halfMs), n: 0 });
+      turn.end = new Promise((resolve) => setTimeout(() => ((link.turn = null), resolve((link.free = turn.start + turn.n * frameMs) + halfMs))));
+    }
+    link.turn.n++;
+    return link.turn;
+  };
+  globalThis.fakeTransport = {
+    connect: async () => ({
+      requestFrame: async (i, onHead) => {
+        link.peak = Math.max(link.peak, ++link.owed);
+        let end;
+        if (shared) {
+          const turn = turnEnd();
+          at(turn.start + halfMs).then(onHead);
+          end = await turn.end;
+        } else {
+          end = sent(performance.now() + halfMs);
+          at(end - frameMs).then(onHead);
+        }
+        await at(end);
+        link.owed--;
+        return frame(i);
+      },
+      stats: () => ({ closed: null, lastByteAt: performance.now() }),
+      fillFrames: (from, to, onFrame) => {
+        const start = performance.now() + halfMs;
+        for (let i = from; i <= to; i++) {
+          const end = sent(start);
+          at(shared ? end + (i % 2 ? 0 : frameMs) : end).then(() => onFrame(frame(i)));
+        }
+      },
+      endStream: async () => {},
+      close() {},
+    }),
+  };
+  return link;
+}
+
+/** A run of `run` frames, then a want of `asks` frames from the far end down; the depth and the most asks in flight at once. */
+async function depthOn(name, link, run, asks) {
+  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // ${name}`;
+  posted.length = 0;
+  await import(`./downloader.js?${name}`);
+  await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, survival: false } } });
+  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  const until = async (n) => {
+    for (let k = 0; k < 1000 && posted.filter((m) => m.kind === "frame").length < n; k++) await new Promise((r) => setTimeout(r, 10));
+  };
+  await onmessage({ data: { kind: "want", indices: [...Array(run).keys()] } });
+  await until(run);
+  await onmessage({ data: { kind: "want", indices: Array.from({ length: asks }, (_, k) => 63 - k) } });
+  await until(run + asks);
+  const { askDepth } = await telemetryReply();
+  return { frames: posted.filter((m) => m.kind === "frame").length, askDepth, peak: link.peak };
+}
+
+/** On a link whose round trip holds 7.5 frames, a want of asks keeps 0.95 × (1 + 150/20) rounded up, 9 (8 to 10 on a real clock), in flight once a run and an ask have timed it, not 4. Mutant: the depth fixed at 4. */
+async function theAskDepthFollowsTheLink() {
+  const { frames, askDepth, peak } = await depthOn("depth", servedLink(), 16, 32);
+  check(frames === 48, `every frame of both wants lands (${frames} of 48)`);
+  check(askDepth >= 8 && askDepth <= 10 && peak >= 8 && peak <= 10, `about 9 asks in flight on a 150 ms, 20 ms-a-frame link, timer jitter aside (depth ${askDepth}, peak ${peak})`);
+}
+await theAskDepthFollowsTheLink();
+
+/** 2 MB frames at 200 Mbit/s, 80 ms each on a 15 ms round trip: the formula gives 0.95 × (1 + 15/80), so the floor 4, though the run's frames end two at a time and asks sharing the link end together, their first trip holding four frames. Mutants: `Tf` from every arrival's gap and the trip of the first ask sent with nothing owed, the estimator this replaces (16); `Tf` the second shortest of the run's gaps. */
+async function bigFramesSharingTheLinkKeepFour() {
+  const { frames, askDepth, peak } = await depthOn("depth-big", servedLink({ rttMs: 15, frameMs: 80, bytes: 2_000_000, shared: true }), 10, 16);
+  check(frames === 26, `every frame of both wants lands (${frames} of 26)`);
+  check(askDepth === 4 && peak === 4, `the depth stays at 4 on large frames sharing the link (depth ${askDepth}, peak ${peak})`);
+}
+await bigFramesSharingTheLinkKeepFour();
+
+/** On a link whose round trip holds 75 frames the depth stops at the server's 16 commands. Mutant: the clamp at 64. */
+async function theAskDepthStopsAtTheServersSixteen() {
+  const { frames, askDepth, peak } = await depthOn("depth-bound", servedLink({ frameMs: 2 }), 16, 40);
+  check(frames === 56, `every frame of both wants lands (${frames} of 56)`);
+  check(askDepth === 16 && peak === 16, `no more than the server's 16 asks in flight (depth ${askDepth}, peak ${peak})`);
+}
+await theAskDepthStopsAtTheServersSixteen();
+
+/** On a clock coarser than the trip and the frames' spacing, both read 0, and a want of asks still lands whole at the floor 4. Mutant: without the 1 ms floors the depth is 0/0, NaN, and the want stops (20 of 48). */
+async function aCoarseClockKeepsTheDepthWhole() {
+  const real = performance.now.bind(performance);
+  Object.defineProperty(performance, "now", { value: () => Math.floor(real() / 4) * 4, configurable: true });
+  const { frames, askDepth } = await depthOn("depth-coarse", servedLink({ rttMs: 0.3, frameMs: 0 }), 16, 32).finally(() => delete performance.now);
+  check(frames === 48, `every frame of both wants lands on a 4 ms clock (${frames} of 48)`);
+  check(askDepth === 4, `the depth is the floor 4, a whole number (depth ${askDepth})`);
+}
+await aCoarseClockKeepsTheDepthWhole();
+
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, a run waiting on a dial issued once, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, the transport file read after a failed dial and not waited on, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run, the ask depth by the link, on large frames sharing the link, at the server's bound, on a coarse clock, a want on the wire as ranges less what is arriving: ok");
 process.exit(failed ? 1 : 0);
