@@ -45,6 +45,8 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   844 into `claude/release-v0`; nothing on a phone. Its review's fix (12-25): other apps' web view processes out of the
   page kept's cost and kills (the emulator's peak ratio 1.90 ×, recomputed), A3's table the plan's, the laptop serves A,
   A5's commands; the shell has no WebSocket fallback, so A5 waits on the queued fallback form. Its blind review next.
+  The fallback form (12-25): `LINK=fallback`, the product's `ts` client to the server with its WebSocket served, A5 run in
+  it with UDP passing and dropped on the emulator (run 51712172409 owed); its blind review next.
 
 ## Owed
 
