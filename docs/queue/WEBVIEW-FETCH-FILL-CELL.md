@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 03:19 UTC
-heartbeat: 2026-12-25 04:49 UTC
+heartbeat: 2026-12-25 05:08 UTC
 by: BcBfMxG5
 outputs: claude/webview-fetch-fill-cell 0e705ab51
 
 ## Resume
 
+2026-12-25 05:08 UTC: Run 5 (51725834156) rounds still running at 05:08 (started ~04:46). Next as before.
 2026-12-25 04:49 UTC: Run 5 (51725834156) past the reach check, its rounds running since about 04:46 (~45 min). Pushed 0e705ab51 (the two conditions in the cell's section). Next: artifact webview-fetch-fill → docs/transport/evidence/frames-over-http3/2026-12-25-webview-dry-5/, handover.py trial, §The dry run, PR.
 2026-12-25 04:38 UTC: Dry run 4 (51724595430): with the cert an app anchor, both wires failed: Chromium's QUIC needs a known root unless the origin is forced. Run 5 = 51725834156 at d22411f9e: emulator WebView takes Chrome's two flags as the cert stand-in, hint still asked. Next: read run 5 (~1 h if the rounds run), trial, §The dry run with runs 1-5, PR into claude/fetch-fill-phone-tools.
 2026-12-25 04:28 UTC: Dry run 3 (51723177082): QUIC handshake reached, the stand-in cert refused under the SPKI flag. Run 4 = 51724595430 at 982fb02e2: the emulator trusts the server's cert via the APK's network security config (CI-only), no cert flag. Next: read it; if the rounds run (~45 min), trial, write §The dry run, PR.
