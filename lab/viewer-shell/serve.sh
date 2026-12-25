@@ -12,6 +12,7 @@ serve() {
   local sbnd=$1 metadata=$2 out=$3 bin="${CARGO_TARGET_DIR:-$ROOT/target}/release" hash fallback=()
   # The page's origin is the Android shell's (MainActivity.ORIGIN), not the host it dials.
   [[ ${LINK:-ws} == fallback ]] && fallback=(--websocket --allow-origin http://127.0.0.1:47200)
+  for o in ${ORIGINS:-}; do fallback+=(--allow-origin "$o"); done
   mkdir -p "$out"
   "${OPENSSL:-openssl}" req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout "$out/key.pem" -out "$out/cert.pem" \
     -days 2 -nodes -subj '/CN=localhost' -addext 'basicConstraints=critical,CA:FALSE' \

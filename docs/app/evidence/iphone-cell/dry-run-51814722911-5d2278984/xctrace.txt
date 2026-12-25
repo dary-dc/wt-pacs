@@ -1,0 +1,12 @@
+
+* [Error] Activity monitoring service not available on this device.
+
+Recording completed. Saving output file...
+Output file saved as: probe.trace
+                                                               ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/runner/work/wt-pacs/wt-pacs/lab/viewer-shell/ios/cell.py", line 146, in <lambda>
+    pick = lambda *keys: next(i for k in keys for i, c in enumerate(cols) if k in c)
+                         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+StopIteration
+0 out/xctrace.tsv
+0

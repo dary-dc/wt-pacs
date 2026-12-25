@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-25 (each way judged on cost, upkeep and exposure; its cost to the device on an emulator). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-25 20:55 (each way judged on cost, upkeep and exposure; its cost to the device on an emulator). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -56,6 +56,17 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   The page kept told its relay at launch (12-25): the kit's page kept dialled the emulator's `10.0.2.2`; now `run.sh`
   tells it `127.0.0.1` (`kept-relay.patch`, run 51823578306: 6 of 6 through `adb reverse`, the mutant stops at its first
   visit); the kit for A3 is that run's; CI's gate green; its blind review next.
+
+* **The page kept on one iPhone: the cell's table, its kit and its commands** (2026-12-25):
+  [`../app/evidence/iphone-cell.md`](../app/evidence/iphone-cell.md), `claude/iphone-cell-kit` from
+  `claude/app-shell-phone-cell`, job `iphone-cell-kit.yml`: decision.md §4's refutations as eight outcomes with a bound
+  each, pushed before any run; the kit is the existing iOS shell (`lab/viewer-shell/ios/cell.sh`), Safari on the same
+  phone as the control, both through the product's `ts` client to the Mac; for a borrowed iPhone and a Mac only (no let
+  phone reads the web process's memory), free; dry run on the iOS 26.5 simulator (runs 51814722911, 51823209339,
+  51833092367): every visit ran, and an altered frame, a stopped web process and a killed one each reached their row; the
+  phone's memory reading (Instruments) not dry-run; nothing on a phone; draft PR 896. Reviewed blind; fixed 12-25: no step needs
+  a phone or a Mac at hand, rows 5–8 read on a phone's rows only, each row leads where decision.md §4 says, every kill,
+  void and bound tested and mutated. Its review next; a free cloud trial only on the owner's word.
 
 ## Owed
 

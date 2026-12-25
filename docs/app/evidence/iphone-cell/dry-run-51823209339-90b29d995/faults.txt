@@ -1,0 +1,3 @@
+fault alter: row 4 reached
+fault stall: row 2 NOT reached
+fault kill: row 1 reached

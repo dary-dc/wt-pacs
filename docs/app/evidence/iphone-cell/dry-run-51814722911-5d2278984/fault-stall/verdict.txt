@@ -1,0 +1,13 @@
+dbts_a1 r1 app fill: ok
+dbts_a1 r1 app steps: ok
+dbts_a1 r1 safari fill: ok
+dbts_a1 r1 safari steps: ok
+A simulator's run: behaviour only; no time or memory below is a phone's.
+| series | round | arm | visit | found | web content peak MB | arm's sum MB | decode ms (median) | longest silence s | void |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| dbts_a1 | 1 | app | fill | – | 706 | 1135 | – | – |  |
+| dbts_a1 | 1 | app | steps | 2 | 275 | 970 | 22.0 | 25.23 |  |
+| dbts_a1 | 1 | safari | fill | – | 681 | 1510 | – | – |  |
+| dbts_a1 | 1 | safari | steps | – | 340 | 1285 | 28.9 | 1.32 |  |
+row 2 holds: 1 visit(s) of the app; Safari 0
+verdict: row 2, a freeze at steps or at the return: K refuted; U next

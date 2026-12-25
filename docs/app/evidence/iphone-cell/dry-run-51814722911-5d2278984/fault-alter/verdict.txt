@@ -1,0 +1,15 @@
+frame 28's digest altered
+dbts_a1 r1 app fill: ok
+dbts_a1 r1 app steps: ok
+dbts_a1 r1 safari fill: ok
+Safari did not open: the visit has no hello
+dbts_a1 r1 safari steps: ok
+A simulator's run: behaviour only; no time or memory below is a phone's.
+| series | round | arm | visit | found | web content peak MB | arm's sum MB | decode ms (median) | longest silence s | void |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| dbts_a1 | 1 | app | fill | 4 | 779 | 1098 | – | – |  |
+| dbts_a1 | 1 | app | steps | – | 270 | 718 | 25.5 | 0.20 | 6 step(s) the page did not take |
+| dbts_a1 | 1 | safari | fill | 4 | – | – | – | – |  |
+| dbts_a1 | 1 | safari | steps | – | 341 | 913 | 22.4 | 0.46 |  |
+row 4 holds: 1 visit(s) of the app; Safari 1
+verdict: row 4, painted ≠ decoded: K does not stand on this phone until its cause is named; a fix row

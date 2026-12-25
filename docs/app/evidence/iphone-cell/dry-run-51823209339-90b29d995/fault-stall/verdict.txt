@@ -1,0 +1,13 @@
+dbts_a1 r1 app fill: ok
+dbts_a1 r1 app steps: ok
+dbts_a1 r1 safari fill: ok
+dbts_a1 r1 safari steps: ok
+A simulator's run: behaviour only; no time or memory below is a phone's.
+| series | round | arm | visit | found | web content peak MB | arm's sum MB | decode ms (median) | longest silence s | void |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| dbts_a1 | 1 | app | fill | – | 704 | 1141 | – | – |  |
+| dbts_a1 | 1 | app | steps | – | 166 | 776 | 26.0 | 0.98 |  |
+| dbts_a1 | 1 | safari | fill | – | 708 | 1547 | – | – |  |
+| dbts_a1 | 1 | safari | steps | – | 338 | 1245 | 21.6 | 0.20 |  |
+row 7 holds: the page kept's web content peak ÷ Safari's, median of 1: 0.99 ×
+verdict: row 7, as the emulator: K stands on iOS for this phone on every refutation decision.md §4 names
