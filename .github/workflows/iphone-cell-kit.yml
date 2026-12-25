@@ -1,0 +1,135 @@
+# The iPhone cell's kit run whole on simulators, iOS 26 and the newest the runner has, then the three faults made on
+# purpose: behaviour only, no figure. docs/app/evidence/iphone-cell.md §Dry run
+name: iphone-cell-kit
+
+on:
+  push:
+    branches: [claude/iphone-cell-kit]
+    paths-ignore: ['docs/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-cell-kit-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  CARGO_TERM_COLOR: never
+
+jobs:
+  series:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - name: dbts_a1 and dbts_b_max as scripts/demo-series.sh makes them
+        run: |
+          sudo apt-get install -y -q nasm ninja-build > /dev/null
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install -q meson
+          /tmp/venv/bin/pip install -q --require-hashes -r ingest/requirements.txt
+          /tmp/venv/bin/pip install -q --require-hashes -r lab/av1/requirements.txt
+          rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+          PATH="/tmp/venv/bin:$PATH" VENV=/tmp/venv scripts/demo-series.sh demo dbts_a1 dbts_b_max
+          ls -l demo/*.sbnd
+          (cd demo && sha256sum dbts_a1.* dbts_b_max.* | tee SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: demo-series
+          path: |
+            demo/dbts_a1.sbnd
+            demo/dbts_a1.metadata.json
+            demo/dbts_b_max.sbnd
+            demo/dbts_b_max.metadata.json
+            demo/SHA256SUMS
+
+  ios:
+    needs: series
+    runs-on: macos-26
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        runtime: [ios-26, newest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: demo-series
+          path: demo
+      - name: GNU sha256sum and sed first, as scripts/patch_crate.sh and beats.sh expect
+        run: |
+          brew install coreutils gnu-sed
+          echo "$(brew --prefix coreutils)/libexec/gnubin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix gnu-sed)/libexec/gnubin" >> "$GITHUB_PATH"
+      - name: The reader's tests
+        run: python3 -I lab/viewer-shell/ios/cell_test.py
+      - name: The server and the relay, built for macOS
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+          python3 lab/safari-session/macos_build.py
+          cargo build -q --release --no-default-features -p series-server
+          (cd lab && cargo build -q --release -p loopback-relay)
+      - name: The page's transports
+        run: bash client/transport/ts/build.sh --product
+      - name: The newest Xcode, and the runtime this leg runs
+        run: |
+          mkdir -p out
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          { xcodebuild -version; xcrun simctl list runtimes; sw_vers; uname -m; } | tee out/toolchain.txt
+          all=$(xcrun simctl list runtimes | grep -o 'com.apple.CoreSimulator.SimRuntime.iOS-[0-9-]*' | sed 's/.*SimRuntime\.//' | sort -V)
+          if [[ ${{ matrix.runtime }} == ios-26 ]]; then R=$(grep '^iOS-26' <<<"$all" | tail -1); else R=$(tail -1 <<<"$all"); fi
+          [[ -n $R ]] || { echo "no runtime for ${{ matrix.runtime }}"; exit 1; }
+          [[ ${{ matrix.runtime }} == newest && $R == $(grep '^iOS-26' <<<"$all" | tail -1) ]] && echo "the newest runtime is the iOS 26 leg's: $R" | tee out/same.txt
+          echo "RUNTIME=$R" | tee -a "$GITHUB_ENV"
+      - name: The sitting, whole, one round a series
+        run: |
+          OPENSSL="$(brew --prefix openssl@3)/bin/openssl" ROUNDS="1 1" SIM=$RUNTIME OUT="$PWD/out/whole" \
+            lab/viewer-shell/ios/cell.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json demo/dbts_b_max.sbnd demo/dbts_b_max.metadata.json \
+            | tee out/whole.txt
+      - name: Each fault made on purpose reaches its verdict
+        run: |
+          for f in alter:4 stall:2 kill:1; do
+            OPENSSL="$(brew --prefix openssl@3)/bin/openssl" ROUNDS=1 SIM=$RUNTIME FAULT=${f%:*} OUT="$PWD/out/fault-${f%:*}" \
+              lab/viewer-shell/ios/cell.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json | tee "out/fault-${f%:*}.txt" || true
+            tail -1 "out/fault-${f%:*}.txt" | grep -q "^verdict: row ${f#*:}," && echo "fault ${f%:*}: row ${f#*:} reached" | tee -a out/faults.txt \
+              || echo "fault ${f%:*}: row ${f#*:} NOT reached" | tee -a out/faults.txt
+          done
+          ! grep -q 'NOT reached' out/faults.txt
+      - name: The phone's memory path, Instruments' Activity Monitor on this simulator for 15 s
+        if: always()
+        run: |
+          D=$(xcrun simctl create probe "iPhone 16" "com.apple.CoreSimulator.SimRuntime.$RUNTIME")
+          xcrun simctl boot "$D" && xcrun simctl bootstatus "$D" -b >/dev/null
+          xcrun simctl openurl "$D" https://example.invalid/ || true
+          xcrun xctrace record --device "$D" --template 'Activity Monitor' --all-processes --time-limit 15s --output out/probe.trace \
+            >out/xctrace-record.txt 2>&1 || true
+          python3 -I lab/viewer-shell/ios/cell.py --xctrace out/probe.trace >out/xctrace.tsv 2>out/xctrace-export.txt || true
+          { tail -5 out/xctrace-record.txt; tail -5 out/xctrace-export.txt; wc -l out/xctrace.tsv; grep -c WebContent out/xctrace.tsv || true; } | tee out/xctrace.txt
+          xcrun simctl delete "$D" || true
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: iphone-cell-${{ matrix.runtime }}
+          path: |
+            out/*.txt
+            out/*.tsv
+            out/*/visits.jsonl
+            out/*/reports.jsonl
+            out/*/faults.txt
+            out/*/mem/*.tsv
+            out/*/host-*/*.log
+            out/*/host-*/*.out

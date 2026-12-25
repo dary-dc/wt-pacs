@@ -33,6 +33,7 @@ TREE="$OUT/tree"
 [[ -d $TREE ]] && git -C "$REPO" worktree remove --force "$TREE"
 git -C "$REPO" worktree add -q --detach "$TREE" HEAD
 cp -R "$REPO/client/transport/ts/dist" "$TREE/client/transport/ts/"
+cp "$HERE/cell.js" "$TREE/lab/viewer-shell/ios/"
 (cd "$TREE" && lab/redial-after-drop/beats.sh >/dev/null)
 sed -i.orig 's#</body>#<script type="module" src="/lab/viewer-shell/ios/cell.js"></script></body>#' "$TREE/client/viewer/index.html"
 grep -q 'viewer-shell/ios/cell.js' "$TREE/client/viewer/index.html" || { echo "cell.js not added to the page" >&2; exit 1; }
@@ -73,14 +74,14 @@ if [[ -n ${SIM:-} ]]; then
   xcrun simctl keychain "$D" add-root-cert "$CERT/ca.pem"
   install() { xcrun simctl uninstall "$D" "$BUNDLE" || true; xcrun simctl install "$D" "$1"; }
   launch() { local id=$1; shift; xcrun simctl launch --terminate-running-process "$D" "$id" "$@" >/dev/null; }
-  front() { xcrun simctl launch "$D" "$1" >/dev/null; }
+  front() { xcrun simctl launch "$D" "$1" >/dev/null || true; }
   safari() { xcrun simctl terminate "$D" com.apple.mobilesafari 2>/dev/null || true; xcrun simctl openurl "$D" "$1"; }
   stop() { xcrun simctl terminate "$D" "$1" 2>/dev/null || true; }
 else
   D=$DEVICE
   install() { xcrun devicectl device uninstall app --device "$D" "$BUNDLE" >/dev/null 2>&1 || true; xcrun devicectl device install app --device "$D" "$1" >/dev/null; }
   launch() { local id=$1; shift; xcrun devicectl device process launch --device "$D" --terminate-existing "$id" "$@" >/dev/null; }
-  front() { xcrun devicectl device process launch --device "$D" "$1" >/dev/null; }
+  front() { xcrun devicectl device process launch --device "$D" "$1" >/dev/null || true; }
   safari() {
     stop com.apple.mobilesafari
     xcrun devicectl device process launch --device "$D" --payload-url "$1" com.apple.mobilesafari >/dev/null \
@@ -106,7 +107,7 @@ fi
 sample_start() {
   local file=$1
   if [[ -n ${SIM:-} ]]; then
-    { while :; do ps -axo pid=,rss=,comm= | awk -v t="$(date +%s)" '/WebKit|Shell.app|MobileSafari/ {print t, $1, $2 * 1024, $3}'; sleep 1; done; } >"$file.tsv" &
+    { while :; do ps -axo pid=,rss=,comm= | awk -v t="$(date +%s)" '/WebKit|Shell.app|MobileSafari/ {p = $1; b = $2 * 1024; $1 = $2 = ""; sub(/^ +/, ""); print t, p, b, $0}'; sleep 1; done; } >"$file.tsv" &
   else
     # A background job of a script ignores SIGINT, which is how xctrace is stopped: given back before the exec.
     perl -e '$SIG{INT} = "DEFAULT"; exec @ARGV' xcrun xctrace record --device "$D" --template 'Activity Monitor' --all-processes \
@@ -135,10 +136,10 @@ wait_for() {
   return 1
 }
 
-# The faults made on purpose: the web process the visit opened, stopped 25 s or killed.
+# The faults made on purpose: the web process the visit opened, stopped 25 s once the steps begin, or killed in the fill.
 fault() {
-  local pid
-  sleep "$1"
+  local t=$1 pid
+  if [[ $FAULT == stall ]]; then wait_for "$t" stepping 240 || true; sleep 1; else wait_for "$t" hello 120 || true; sleep 3; fi
   pid=$(pgrep -n -f com.apple.WebKit.WebContent || true)
   [[ -n $pid ]] || { echo "fault: no web process" >&2; return; }
   case $FAULT in
@@ -180,7 +181,7 @@ visit() {
   sample_start "$mem"
   start=$(date +%s)
   local faulted=""
-  if [[ $FAULT == stall && $kind == steps ]] || [[ $FAULT == kill && $kind == fill ]]; then fault 8 & faulted=$!; fi
+  if [[ $FAULT == stall && $kind == steps ]] || [[ $FAULT == kill && $kind == fill ]]; then fault "$t" & faulted=$!; fi
   if [[ $arm == app ]]; then
     launch "$BUNDLE" --page "/client/viewer/index.html?$query" --visit cell --report "$REPORT" --connect "https://$ADDR:* wss://$ADDR:*"
   else
@@ -209,7 +210,7 @@ for k in $(seq 0 2 $((${#SERIES[@]} - 1))); do
   kill "${SERVED[@]:-}" 2>/dev/null || true
   serve "$sbnd" "$metadata" "$OUT/host-$name"
   mkdir -p "$SITE/lab/viewer-shell/ios" "$SITE/lab/redial-after-drop"
-  cp "$HERE/cell.js" "$SITE/lab/viewer-shell/ios/"
+  cp "$TREE/lab/viewer-shell/ios/cell.js" "$SITE/lab/viewer-shell/ios/"
   cp "$TREE/lab/redial-after-drop/beat.js" "$SITE/lab/redial-after-drop/"
   if [[ $FAULT == alter ]]; then
     python3 -I - "$SITE/series/metadata" <<'PY'
@@ -228,7 +229,8 @@ PY
     port=$((SAFARI_BASE + round))
     python3 -I "$TREE/server/dev-server.py" --bind "$ADDR" --port "$port" --cert "$CERT/cert.pem" --key "$CERT/key.pem" \
       --metadata "$SITE/series/metadata" --transport "$SITE/wt/dev-transport.json" >"$OUT/host-$name/page-$port.out" 2>&1 &
-    HELD+=($!)
+    page=$!
+    HELD+=("$page")
     order=$(python3 -I -c 'import random, sys; a = ["app", "safari"]; random.Random(1225 + int(sys.argv[1])).shuffle(a); print(*a)' "$round")
     n=0
     for arm in $order; do
@@ -238,7 +240,7 @@ PY
       visit "$name" "$round" "$n" "$arm" steps
       [[ $arm == app ]] && stop "$BUNDLE" || stop com.apple.mobilesafari
     done
-    kill "${HELD[-1]}" 2>/dev/null || true
+    kill "$page" 2>/dev/null || true
   done
 done
 python3 -I "$HERE/cell.py" "$OUT"

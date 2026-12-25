@@ -53,6 +53,7 @@ async function steps() {
   const first = await until(() => $("number").textContent === `1 / ${total()}`, FIRST_PAINT);
   if (!first) return post("row", { error: `frame 1 not painted in ${FIRST_PAINT / 1000} s`, status: $("status").textContent });
   const n = total(), t0 = Date.now(), stepped = [];
+  post("stepping");
   for (let k = 0; k < STEPS; k++) {
     await sleep(t0 + k * EVERY - Date.now());
     const at = Date.now();
