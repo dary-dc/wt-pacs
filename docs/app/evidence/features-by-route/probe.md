@@ -258,3 +258,8 @@ module that runs refutes the last.
 revision 1333730 (*measured*, the bucket's listing 2026-12-25), inside Chromium 129 (branch positions: 128 at 1331488,
 129 at 1343869, chromiumdash); `Android_x64/` holds none. Item 11 needs the product's viewer and §13's step driver
 inside the shell probe, a harness of its own; both go to the follow-up row named in the result.
+
+**Amended 2026-12-25 01:45 UTC, before any counted run.** Run 51701988023 (`40623f45b`) is a setup run: the server did
+not build on macOS, `error[E0599]: no method named `set_tcp_user_timeout` found for struct `SockRef<'_>``
+(`server/src/transport/websocket.rs:100`, added after `safari-session.md`'s substitution was written). The job now also
+drops that one call, the WebSocket listener's TCP_USER_TIMEOUT, which no arm here uses; nothing else changes.
