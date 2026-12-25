@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 15:33 UTC
-heartbeat: 2026-12-25 15:42 UTC
+heartbeat: 2026-12-25 15:43 UTC
 by: ZqEWeP7R
-outputs: (none yet)
+outputs: docs/queue/ZERO-RTT-GATED-REVIEW/ (findings, mutants); verdict on PR 857 e94c4dd4e
 
 ## Plan
 
@@ -22,3 +22,18 @@ Ends "ready to merge: branch, commit" or the fix rows appended to queue-measure-
 2026-12-25 15:33 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 12-25: a blind review of PR 857 (`claude/zero-rtt-server-cost`) at `e94c4dd4e`. **Ready to merge: `claude/zero-rtt-server-cost`, `e94c4dd4e`.** Not merged: taking 0-RTT is the owner's decision. Findings are in `docs/queue/ZERO-RTT-GATED-REVIEW/findings.md`.
+Checked:
+* Both merges are in the tip, and nothing outside the brief changed.
+* CI is green at the tip on product, lab, native, parts and deploy.
+* Server tests pass here, 197 and 203 with telemetry. The full local gate was not run: this container has no WASM toolchain.
+* Six mutants were redone, each killed (`mutants.txt`).
+* Both protocols were committed before their rows, and the rows are interleaved. The two tables recompute to the digit.
+* The BBR ProbeRtt cause was confirmed in quinn-proto's source (`is_min_rtt_expired` is `true` until a first ProbeRtt). The page's rustls, quinn and wtransport sources were read.
+Attacker's read (*derived*): no code defect. Before the handshake an early message can only ask for frames. Anything else ends the session, the gate stays shut on a connection that never completes, and only the control stream is read.
+Minors, no fix row:
+* m1: §Replay counts only replayed flights. A reader can mint two early flights per dial and send them from forged addresses. That evades the per-address bound, but not the Retry at 128 sessions. The memory ceiling stays below the existing 256 × 10 MB; reaching it takes one address instead of 16.
+* m2: design.md quotes a 0.65 `R` gap; a second run measured 0.34 `R`.
+* m3: the WebTransport ALPN's early data is untested.
+For the owner: the code does what the page says, and every test catches the break it was written for. The one thing the page understates: someone who visits once can fake later visits from other addresses. Each fake visit makes the server read ahead up to 10 MB for 30 s, but the server's crowding rule caps how many there can be, below what attackers could already do without 0-RTT. Whether to take 0-RTT is yours.
