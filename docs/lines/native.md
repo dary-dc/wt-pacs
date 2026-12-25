@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-25 (the gather, §In flight); 2026-12-24 (reconnect-only cases, the memory rule, phones first, which phone first, Apple devices counted, an app's callbacks), 12-23 (the probe's loopback fix), 12-22 (#615's make-before-break), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-25 (the gather, §In flight; app web views' paint); 2026-12-24 (reconnect-only cases, the memory rule, phones first, which phone first, Apple devices counted, an app's callbacks), 12-23 (the probe's loopback fix), 12-22 (#615's make-before-break), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -23,7 +23,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 * **Merged 2026-12-24:** the cases only a reconnect serves (#821, [`../native/evidence/reconnect-only-cases.md`](../native/evidence/reconnect-only-cases.md);
   owed: the owner's run of `lab/visit-report/pauses.py` on the deployment's reports); the memory rule that follows the device, a
   design (#820, [`../native/evidence/memory-that-follows-the-device.md`](../native/evidence/memory-that-follows-the-device.md); owed: peak resident memory by part, the phone test of its §5); phones first in the pages (#824).
-* **Engine fixes the app needs** (2026-12-25, `claude/engine-fixes-for-the-app`, rows in `lab/devices/features-probe/rows/mac-51813380560/`): WKWebView in a macOS app never held, 24 of 24, Safari 12 of 12; PR 796 waits; owed: the same steps on the iOS 27 simulator (WebKit 625, as Safari 27.2).
+* **Engine fixes the app needs** (2026-12-25, `claude/engine-fixes-for-the-app`, `lab/devices/features-probe/rows/`): no app web view held on macOS 15, 26 or the iOS 26.5, 27.2 simulators (48 of 48), Safari for macOS 12 of 12; PR 796 waits; owed: an app's on macOS 27 (system WebKit 625).
 * **The phone harness** (#615, `claude/native-switch-harness` `8cf66ed85`): a `close` row when the old connection
   closes after the new one is up; the aarch64 client built in CI with its sha256 (`.github/workflows/switch-client-android.yml`).
 * **In `claude/release-gather-7`** (2026-12-25, draft PR 854, into the release): #830 with its fix #835, when an app hears a network
@@ -33,13 +33,9 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 * **A frame cut by the app link's loss** (2026-12-24, `claude/truncated-frame-owed`, draft PR into `claude/release-v0`):
   the contract's `aCutIsTheSessionsLossOnlyAtItsEnd` and a downloader test; the trial's app carrier fixed on
   `claude/truncated-frame-owed-port` (`6204ea562`); the port's change visit rerun on `claude/truncated-frame-owed-run`.
-  The link check's fail on `docs/CLIENTS.md` closed by the page's commit beside its path (2026-12-24).
 
-* **A Compose Multiplatform app, tried** (2026-12-23, `claude/app-trial-compose`, `lab/compose-app/`): the core over
-  UniFFI painting into the platform's view, on an Android emulator and the iOS simulator
-  ([`../native/evidence/compose-app.md`](../native/evidence/compose-app.md)), PR 734, reviewed; gathered with PRs 720 and 738
-  (`claude/release-gather-2`, 12-23). Owed: one copy
-  of `display.rs` and `decoders.sh`, now in both `lab/rn-app/core/` and `lab/compose-app/core/`.
+* **A Compose Multiplatform app, tried** (2026-12-23, `lab/compose-app/`, [`../native/evidence/compose-app.md`](../native/evidence/compose-app.md)):
+  merged (PR 734). Owed: one copy of `display.rs` and `decoders.sh`, now in both `lab/rn-app/core/` and `lab/compose-app/core/`.
 
 * **Where the page's boundary with a native part sits** (2026-12-22, survey, nothing run): six options by boundary;
   the wire (a), one Rust source (d) and, on Android only, shared memory (b) worth a trial, each named on an emulator;
