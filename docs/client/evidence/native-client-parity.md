@@ -121,7 +121,7 @@ the fakes reach it. What holds native to the browser today is
 * **Two rigs.** The session's (`closure: "fail"`) wraps `transport::Session`; the downloader's (`closure: "redial"`)
   wraps `ResumingSession` with `Asking`, which is native's downloader.
 
-**What maps, and what does not.** Mapped: `noticesClose`, `bothStreamModes`, `reportsStats` (`inFlight`; `mediaReads`
+**What maps, and what does not.** Mapped: `noticesClose`, `bothStreamModes`, `reportsStats` (`inFlight`, removed 2026-12-25 with the sessions' count; `mediaReads`
 is optional), `oneDialServesLaterAsks`, `pushedFill`, `aTruncatedFrameIsAFailure`, `aDeadSessionNamesWhatItOwed`,
 `aLaterFailureIsNotTheFillsOne`, `redialsAfterClosure` (downloader rig), `aSlowFrameHoldsNoOther`,
 `aFrameIsLateOnlyWhenTheSessionGoesQuiet`, `endStreamIsAPromise`, `cancellable`, `anAskIsOnTheWireBeforeItReturns`,

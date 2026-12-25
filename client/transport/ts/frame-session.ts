@@ -268,7 +268,6 @@ export abstract class FrameSession {
   stats() {
     return {
       closed: this.closedReason,
-      inFlight: this.waiters.size,
       lastByteAt: this.lastByteAt,
       mediaReads: this.reads,
     };

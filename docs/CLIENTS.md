@@ -28,7 +28,7 @@ and the downloader takes any module exporting `TransportSession` as `config.tran
 | `fillFrames(from, to, onFrame, onError?)` | a fill **pushed** as it lands, no waiter per frame — §Fills are pushed |
 | `endStream()` | **stop a running fill without ending the session** |
 | `releaseWireBuffer(buffer)` | hand a delivered frame's buffer back to the session's ring ([`decode/README.md`](decode/README.md) §The wire buffer ring) |
-| `stats()` / `close()` | `closed`, `inFlight`, `lastByteAt`, … / end the session now |
+| `stats()` / `close()` | `closed`, `lastByteAt`, … (`inFlight` removed 2026-12-25) / end the session now |
 
 A `FrameResult` is `{ frameIndex, bytes, timing: { askMs, lastChunkMs } }`, times in
 `performance.now()` milliseconds. *Corrected 2026-10-03:* it also carried `tier`, `codec`,
@@ -186,7 +186,6 @@ by name while the rest still run.
 | `transferable` | transferring a frame's buffer detaches it, and does not detach a frame delivered beside it on the same stream |
 | `noticesClose` | §A closed session is noticed at once, driven by the stream ending and by `closed` alone |
 | `bothStreamModes` | every frame of a run arrives in the order asked, on one stream and on a stream per frame |
-| `reportsStats` | `inFlight` counts outstanding asks and returns to zero |
 | `oneDialServesLaterAsks` | an ask long after the dial is served without a second dial |
 | `redialsAfterClosure` | a session opened after a closure serves again |
 | `pushedFill` | §Fills are pushed |

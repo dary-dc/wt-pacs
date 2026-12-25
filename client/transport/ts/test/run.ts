@@ -74,7 +74,7 @@ async function aFailedAskWriteDisarmsItsWaiter() {
   process.off("unhandledRejection", onUnobserved);
   assert(/reset/.test(first), `failed ask write: the ask rejects with the write's error, saw "${first}"`);
   assert(/reset/.test(again), `failed ask write: asking again is a fresh ask, saw "${again}"`);
-  assert(session.stats().inFlight === 0, `failed ask write: no waiter is left armed (${session.stats().inFlight})`);
+  assert(session["waiters"].size === 0, `failed ask write: no waiter is left armed (${session["waiters"].size})`);
   assert(unobserved.length === 0, `failed ask write: no rejection goes unobserved (${unobserved.join("; ") || "none"})`);
 }
 

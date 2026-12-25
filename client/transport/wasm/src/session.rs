@@ -670,7 +670,6 @@ impl TransportSession {
         let s = self.state.borrow();
         let out = Object::new();
         set(&out, "closed", &s.closed.as_deref().map_or(JsValue::NULL, JsValue::from_str))?;
-        set(&out, "inFlight", &JsValue::from(s.waiters.len() as u32))?;
         set(&out, "lastByteAt", &JsValue::from(s.last_byte_ms))?;
         set(&out, "mediaReads", &JsValue::from(s.media_reads))?;
         Ok(out.into())
