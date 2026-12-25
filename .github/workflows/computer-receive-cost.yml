@@ -17,8 +17,8 @@ concurrency:
 env:
   RUST_VERSION: 1.97.0
   CARGO_TERM_COLOR: never
-  ROUNDS: 1
-  COUNTED: "no"
+  ROUNDS: 7
+  COUNTED: "yes"
 
 jobs:
   cells:
