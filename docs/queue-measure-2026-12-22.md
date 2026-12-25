@@ -207,6 +207,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | EXACT-OWN-FILE-DIAL-FIX-REVIEW | 12-24 21:30 | EXACT-OWN-FILE-DIAL-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | EXACT-OWN-FILE-REDIAL-FIX (appended by EXACT-OWN-FILE-BUILD-REVIEW, 12-24) | 12-24 22:30 | EXACT-OWN-FILE-DIAL-FIX done | `claude/exact-own-file-redial` from `claude/exact-own-file-dial`, draft PR into it; a dated section of `exact-frames-as-further-indexes.md` | 12-29 12:00 |
 | EXACT-OWN-FILE-REDIAL-FIX-REVIEW | 12-24 22:30 | EXACT-OWN-FILE-REDIAL-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
+| EXACT-OWN-FILE-REDIAL-TEST (appended by EXACT-OWN-FILE-REDIAL-FIX-REVIEW, 12-25) | 12-25 00:40 | EXACT-OWN-FILE-REDIAL-FIX-REVIEW done | on `claude/exact-own-file-redial` (or the branch it was merged into), draft PR into `claude/exact-own-file-dial` | 12-29 12:00 |
+| EXACT-OWN-FILE-REDIAL-TEST-REVIEW | 12-25 00:40 | EXACT-OWN-FILE-REDIAL-TEST done | blind, §Reviews; not merged | 12-29 20:00 |
 | MESSAGES-COMPLETE (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/ideal-protocol`, PR 763 updated | 12-25 20:00 |
 | MESSAGES-COMPLETE-REVIEW | 12-24 02:00 | MESSAGES-COMPLETE done | blind, §Reviews; not merged | 12-25 20:00 |
 | MESSAGES-COMPLETE-FIX | 12-24 03:38 | MESSAGES-COMPLETE-REVIEW done | `docs/design/protocol.md` on `claude/ideal-protocol`, PR 763 updated | 12-25 20:00 |
@@ -6520,6 +6522,19 @@ changes (then the first picture against REL on LOSS, interleaved, pre-registered
 the branch; fixtures and limits named.
 
 ### EXACT-OWN-FILE-REDIAL-FIX-REVIEW
+
+Blind, §Reviews.
+
+### EXACT-OWN-FILE-REDIAL-TEST (appended by EXACT-OWN-FILE-REDIAL-FIX-REVIEW, 2026-12-25)
+
+*Plan.* *Decides:* nothing new; closes M1 of `docs/queue/EXACT-OWN-FILE-REDIAL-FIX-REVIEW/findings.md`. *Found:* the first
+dial's WebSocket URL (`downloader.js:979`, `wsUrl: keepExact(cfg.wsUrl, m.url)`) has no test; its mutant `wsUrl: cfg.wsUrl`
+passes. *Simplest first:* (a) one check in `aRedialKeepsTheExactFile`, its world started with a `wsUrl`, that the first dial's
+WebSocket URL carries `exact=`; (b) a test of its own only if (a) would change what the existing checks see. No code change.
+Mutated: the line's mutant fails the new check. The evidence's §Every session of a paired view, its Tests line, says it; the
+gate on the branch.
+
+### EXACT-OWN-FILE-REDIAL-TEST-REVIEW
 
 Blind, §Reviews.
 
