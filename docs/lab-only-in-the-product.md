@@ -77,7 +77,7 @@ is new. `common/` has no option, flag or feature of its own (read: no `clap`, no
 
 **The search that found nothing** (each "nobody" above): `git grep -l -E -e '<name>' <ref> -- lab scripts ':!*.md'
 ':!*.jsonl' ':!*.csv'` over the release and each of the 225 open branches: `fill-resumes-after-asks` none;
-`hold-sessions` only the two patches and `lab/dial-deadline/run.mjs`; `threads: [2-9]` (a decoder asked for threads)
+`hold-sessions` only the two patches and the removed `lab/dial-deadline/run.mjs`; `threads: [2-9]` (a decoder asked for threads)
 none in `lab/` or `scripts/`.
 
 ## 3. What the queue carries into the app routes
@@ -89,7 +89,7 @@ none in `lab/` or `scripts/`.
   isolation for something else the product needs (none is known).
 * **The device kit's probes** (`lab/devices/ios-shell-probe` i1c loads `simd-mt`; `lab/devices/app-shell-probe` asks for
   a shared buffer over the message port): kept by the standing rule on the kit; no change.
-* `docs/app/decision.md` §4 already says the iOS page stays on one thread "and nothing is lost today"; nothing of §1 is
+* `claude/native-transport-decision:docs/app/decision.md` §4 already says the iOS page stays on one thread "and nothing is lost today"; nothing of §1 is
   on the native part's list.
 
 ## Fixtures and limits
