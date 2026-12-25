@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 13:19 UTC
-heartbeat: 2026-12-25 13:19 UTC
+heartbeat: 2026-12-25 13:24 UTC
 by: UYvYqZzq
 outputs: (none yet)
 
@@ -23,6 +23,7 @@ second coverage run with the new tests.
 
 ## Resume
 
+2026-12-25 13:24 UTC: 13:50: server tests under coverage: 1939 of 2121 lines (lcov DA, tests cut) run; 182 unrun, ~60 outside lab arms. Next: tests A truncated bundle, B EIO open, C failed read-ahead, D link lost mid-frame, E ws ping; then page.
 2026-12-25 13:19 UTC: claimed. Next: the brief.
 
 ## Result
