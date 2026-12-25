@@ -69,7 +69,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **The messages** (12-24): a frame asked again is sent again; `end_session` out, `fill_ended` in (#763, #667); judged
   by our metrics ([`../design/protocol-metrics.md`](../design/protocol-metrics.md), #826); one form, ranges; r150's
   fours `bbr`'s drops (#850, #859). The unheld list (#856) lost to begun bytes, not as a message; the bounded one's
-  trial half run 12-25: RETURN, SCROLL tie; JUMP, BURST, SMALL owed, R, LR too (§8 of [`evidence`](../design/evidence/list-with-a-bound.md)).
+  trial half run 12-25: RETURN, SCROLL tie; JUMP, BURST, SMALL, R, LR owed (§8 of [`evidence`](../design/evidence/list-with-a-bound.md)).
   Write-ahead (theory, #904): rank, not buffer, by the requeue patch; pausing the owner's ([`write-ahead.md`](../transport/evidence/write-ahead.md)).
 * **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
   at 10 Mbit/s or 80 ms, so open for a design ([fill-cut-cost](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
