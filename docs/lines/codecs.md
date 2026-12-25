@@ -21,7 +21,9 @@ measured, and every result names its fixtures.
 ## In flight
 
 * **Asked-frame readers** (PR 648, [page](../disk-access/evidence/asked-frame-readers.md)): 2nd fix 12-22: the fill's
-  misses printed, unjudged; its review, then 3 hosts' runs.
+  misses printed, unjudged. 12-25: forced misses on two standard runners (`claude/disk-readers-runners`, draft PR
+  into `claude/disk-readers`): 64 and 256 sessions refused by the admission bound, its fix queued; 1 and 16 ran, CPU
+  a frame a tie, 16 saturated. Owed: the fix, then 64 and 256; the 3 hosts' runs.
 * **Element playback, shelved** (the owner, 2026-12-15): its code reverted from the release (`fda592905`, `040f763a1`;
   PR 536 merged at `3dc0bc3c3`); under `?play=element-url` it still booted the view worker and dialled a WebTransport session
   it asked nothing of, beside the MP4's HTTP/3 fetch, so no comparison with the other arms was fair by construction. The
