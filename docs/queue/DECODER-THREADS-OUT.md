@@ -6,6 +6,7 @@ outputs: claude/decoder-threads-out
 
 ## Resume
 
+2026-12-25 18:44 UTC: 2026-12-25 18:44 UTC: branch claude/decoder-threads-out at 9c7399ff8; next: lab/decode-threads/loader.js and the four lab users
 2026-12-25 18:44 UTC: 2026-12-25 18:44 UTC: branch claude/decoder-threads-out at 9c7399ff8 (release-v0); next: lab/decode-threads/loader.js and the four lab users, then the product's hooks out and the flip glue
 2026-12-25 18:42 UTC: claimed. Next: the brief.
 
