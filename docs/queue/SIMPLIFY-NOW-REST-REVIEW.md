@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 18:22 UTC
-heartbeat: 2026-12-25 18:25 UTC
+heartbeat: 2026-12-25 18:29 UTC
 by: kxzGjSnR
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Blind review of `claude/simplify-now` `32f265844` (PR 895) against SIMPLIFY-NOW-
 
 ## Resume
 
+2026-12-25 18:29 UTC: 19:00 UTC: (1), B2, m1, m2, item 5 mutants redone (all fail); CI green on 32f265844 (run 51825446568); minor found: app-line branches pass readMin: undefined in app-session.ts; local gate steps running (scratchpad runsteps.sh), then mutants for items 20, 21, 23 and wanted.delete
 2026-12-25 18:25 UTC: 18:42 UTC: (1) hold-sessions, B2, m1, m2 closed, each mutant seen to fail; next steps 6-8 and (4) wanted.delete, their mutants and sender search
 2026-12-25 18:24 UTC: 18:35 UTC: (1) --hold-sessions checked: same 18 lines as before e20ce657d, lab-levers suite 205 green, three mutants fail; next B2, m1, m2
 2026-12-25 18:22 UTC: claimed. Next: the brief.
