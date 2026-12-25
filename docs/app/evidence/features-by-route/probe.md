@@ -534,8 +534,12 @@ cannot load untrusted), its loads kept in the order and their native rows kept.
 * **No hold of about 15 s on any route, 18 of 18 rounds**: no silence of the view worker reached 2 s, and no page
   showed a lost context, so `after-restore`'s seven steps followed the first step's paint after 45 s, with no restore.
 * By the bound as pre-registered: **I-net passes**; **I-app is *Neither***: its rounds disagree, two of six leaving
-  two steps' frames unshown (the next step's frame shown instead, the view worker silent 1.87 s and 0.61 s, its slow
-  calls `gl.getUniformLocation` of 314–320 ms in order 6); **Fails on no route**. Safari on the simulator, the
+  two steps' frames unshown (the view worker silent 1.87 s and 0.61 s, its slow calls `gl.getUniformLocation` of
+  314–320 ms in order 6); **Fails on no route**. (*Corrected in place 2026-12-25*: this said both rounds' unshown
+  steps were the next step's frame shown instead. That holds for order 2's two and for order 6's slice 6. Order 6's
+  first key, at +0 ms on a picture shown at 454 ms from the store, moved nothing: seven keys moved six slices, `owed`
+  `7 / 80` (*measured*, the row). The page had not yet registered its controls, which waited on the dial and the
+  pairing (*derived*, `client/viewer/viewer.js`): a viewer defect on any browser, not a simulator time.) Safari on the simulator, the
   control, holds no more than WKWebView, unlike Safari for macOS on the same runner image (§13).
 * **Found, a fixture flaw**: the server wrote asks only in each origin's first load (orders 0, 1, 4, and frame 8 of
   orders 3 and 5); every later load's frames came from the viewer's own store of coded frames (OPFS,
@@ -555,8 +559,10 @@ run is counted if every load gives its row, and its verdict joins Results 4's.
 
 ## Results 5: run 51716190582 (`1124b0f6c`), 2026-12-25 03:25–03:45 UTC, each origin's storage cleared
 
-*Measured*, raw in [`probe/51716190582/`](probe/51716190582/) (as Results 4's, and `cleared.log`: Safari's and the
-app's `WebsiteData/Default` removed before each load). The same Xcode, runtime and WebKit as Results 4. 18 of 18 loads
+*Measured*, raw in [`probe/51716190582/`](probe/51716190582/) (as Results 4's, and `cleared.log`: each line removes the
+`WebsiteData/Default` directory the previous load left, none before the first; *corrected in place 2026-12-25*, it
+said each was removed before each load). That every round was network-fed is shown by the server's log: 18 sessions,
+none with a hit. The same Xcode, runtime and WebKit as Results 4. 18 of 18 loads
 gave their row and every round asked the server for each of its frames (7 or 8 asks written, 8 or 9 frames received
 exact): counted, none void.
 
@@ -578,10 +584,14 @@ with the frames from the network.
   does not extend to WKWebView here: on this simulator §11's bitmap hand-off is not owed for the app.
 * Safari on the same simulator behaves as WKWebView does, so the hold of §13 is Safari for macOS's on these runners,
   not WebKit's on every Apple platform (*derived*, from this control and §13, on one runner image).
-* **Found and why nothing is to be done**: in Results 4 two of I-app's five loads fed from the viewer's store left two
-  steps' frames unshown, with view-worker silences of 0.61 and 1.87 s, under the bound; not seen with network-fed
-  frames, nor on I-net or Safari. A simulator's times are not a phone's (the file's rules), so this is not chased here;
-  item 11's device check (the owner's, §6) is where a pause a reader would notice would show.
+* **Found, and what is done**: in Results 4 two of I-app's five loads fed from the viewer's store left two steps'
+  frames unshown, with view-worker silences of 0.61 and 1.87 s, under the bound; not seen with network-fed frames,
+  nor on I-net or Safari. Three of the four are a later step's frame shown instead: a simulator's times are not a
+  phone's (the file's rules), so they are not chased here; item 11's device check (the owner's, §6) is where a pause a
+  reader would notice would show. The fourth, order 6's first key, is the viewer ignoring a reader on a picture painted
+  before its dial and pairing settle, on any browser: fixed in the viewer by registering its controls before those
+  waits, a change of its own into the release branch. (*Corrected in place 2026-12-25*: this bullet said nothing was to
+  be done for all four.)
 * **Scope**: behaviour on one iPhone 16 simulator, iOS 26.5 (WebKit 8624.2.5.10.4), on `macos-26` runners; §13's
   80-frame grey series on the runner's own network; no Content-Security-Policy and no cross-origin isolation on either
   route; the dial by hash with the CA trusted. Nothing about an iPhone's GPU or its times: item 11's device cell stays
@@ -593,6 +603,7 @@ On a Mac in the cloud, Safari freezes our viewer for about 15 seconds after a pi
 whether an iPhone app's built-in browser does the same. On Apple's iPhone simulator it does not: we stepped through a
 series 24 times in the app's built-in browser, from the app itself and from our website, and 12 times in the
 simulator's own Safari for comparison, and every step showed its picture within a fraction of a second; the longest pause was under
-two seconds, once. The simulator's Safari did not freeze either, so the 15-second freeze looks like something about
+two seconds, once. One press was ignored: the viewer did not yet listen to the keys when the picture came early from
+its own store, a fault of ours on every browser, now fixed in the viewer. The simulator's Safari did not freeze either, so the 15-second freeze looks like something about
 Safari on those cloud Macs, not about iPhones. This says how the app behaves, not how fast a real iPhone is: the check
 on a real phone that you already have planned (open the viewer, press the right arrow a few times) still decides it.
