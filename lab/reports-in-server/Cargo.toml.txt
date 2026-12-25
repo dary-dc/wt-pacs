@@ -1,0 +1,15 @@
+[package]
+name = "sketch"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+hyper = { version = "1.12", features = ["server", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+http-body = "1"
+tokio = { version = "1", features = ["full"] }
+tokio-tungstenite = { version = "0.28", default-features = false, features = ["handshake"] }
+futures-util = { version = "0.3", default-features = false, features = ["sink"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+bytes = "1"
+[workspace]

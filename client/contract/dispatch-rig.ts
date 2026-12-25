@@ -16,7 +16,8 @@ type Downloader = {
   requestFrame(index: number): Promise<Frame>;
   want(indices: number[]): void;
   close(): void;
-  stats(): { resumedAt: number[]; recycledAt: number[]; exact?: Record<string, Record<string, number>> };
+  stats(): { exact?: Record<string, Record<string, number>> };
+  telemetry(): Promise<{ resumedAt: number[]; recycledAt: number[] }>;
 };
 type DownloaderCtor = {
   connect(url: string, certHash: string, opts: Record<string, unknown>): Promise<Downloader>;
@@ -24,7 +25,7 @@ type DownloaderCtor = {
 type Wire = { op: string; from?: number; to?: number; frame?: number };
 type Log = (line: string) => void;
 type Clause = (DownloaderClient: DownloaderCtor, check: Check, log: Log) => Promise<void>;
-type RealDecoder = { glue: string; wasm: string; dir: string; codec?: string; depth?: number; split?: number; offset?: number; rct?: boolean };
+type RealDecoder = { glue: string; wasm: string; dir: string; codec?: string; depth?: number; offset?: number };
 
 let world = 0;
 /** The client the downloader dials through, `ts` or `wasm`: `run`'s. */
@@ -63,6 +64,8 @@ type OpenOpts = {
   /** A frame whose bytes begin `lose` crashes its stand-in, or is never answered, `times` times in all. */
   lose?: { how: "crash" | "hang"; times: number };
   readMin?: number;
+  /** The client holds a port linked to the downloader, as the view worker's does, so closing it does not end the worker. */
+  linked?: boolean;
 };
 
 /** The stand-ins' hold, seen from the page; only a stand-in already holding is sure to hear the release. */
@@ -83,7 +86,8 @@ function begin(DownloaderClient: DownloaderCtor, opts: OpenOpts) {
   const ch = `wtpacs-dispatch-${++world}`;
   const fake = workerFake(ch);
   const hold = decoderHold(ch);
-  const port = new Worker("/client/transport/downloader.js", { type: "module" });
+  const worker = new Worker("/client/transport/downloader.js", { type: "module" });
+  const port = opts.linked ? linkedPort(worker) : worker;
   const connect = DownloaderClient.connect((opts.url ?? "https://contract.invalid/") as string, CERT, {
     port,
     decode: opts.decode ?? true,
@@ -110,8 +114,14 @@ function begin(DownloaderClient: DownloaderCtor, opts: OpenOpts) {
     onError: opts.onError,
   });
   // A connect refused before the client exists leaves the worker made for it to the rig.
-  connect.catch(() => port.terminate());
-  return { connect, fake, hold };
+  connect.catch(() => worker.terminate());
+  return { connect, fake, hold, worker, port };
+}
+
+function linkedPort(worker: Worker) {
+  const { port1, port2 } = new MessageChannel();
+  worker.postMessage({ kind: "link", port: port1 }, [port1]);
+  return port2;
 }
 
 async function open(DownloaderClient: DownloaderCtor, opts: OpenOpts) {
@@ -124,6 +134,21 @@ const wireOf = (msgs: Wire[]) =>
   msgs.map((m) =>
     m.op === "stream_frames" ? `stream_frames ${m.from}-${m.to}` : m.op === "request_frame" ? `request_frame ${m.frame}` : m.op,
   );
+
+/** Answers every `request_frame` sent from now on until stopped: a group decoded again from its keyframe asks the wire. */
+function answeringAsks(fake: WorkerFake, bytesOf: (i: number) => Uint8Array | Promise<Uint8Array>) {
+  let stopped = false;
+  void (async () => {
+    let seen = (await fake.controlMessages()).length;
+    while (!stopped) {
+      const msgs = (await fake.controlMessages()) as Wire[];
+      for (const m of msgs.slice(seen)) if (m.op === "request_frame") await fake.pushFrame(m.frame!, await bytesOf(m.frame!));
+      seen = msgs.length;
+      await settle(10);
+    }
+  })();
+  return () => void (stopped = true);
+}
 
 /** Before the first dial the fake refuses `controlMessages`: nothing is on the wire yet. */
 const onTheWire = (fake: WorkerFake, needle: string) =>
@@ -776,25 +801,13 @@ function asPayload(frame: Uint8Array, depth: number) {
   return out;
 }
 
-/** The writer's golden payloads: each a depth or a layout docs/av1/payload-format.md treats apart, plain and optimized. */
-const GOLDEN = ["g8", "g9", "g10", "g12", "s11", "s13", "g14", "c8"] as const;
-const GOLDEN_SHAPE: Record<string, string> = {
-  g8: "1x8-bit", g9: "1x9-bit", g10: "1x10-bit", g12: "1x12-bit", s11: "1x11-bit signed", s13: "1x13-bit signed", g14: "1x14-bit", c8: "3x8-bit",
-};
+/** The writer's golden payloads of the view's forms: grey of 8, 9 and 10 bits, plain and optimized; the rest are lossless AV1. */
 const golden = (rep: string, name: string) => `${PAYLOADS}/${rep}/${name}`;
-/** The split-exactness check's payloads: b = 8…16 bits, every split k from the smallest whose top fits 12 bits to a top of 8, unsigned and signed. */
-const MATRIX = Array.from({ length: 9 }, (_, i) => i + 8).flatMap((b) =>
-  Array.from({ length: Math.max(b - 8, 4) - Math.max(0, b - 12) + 1 }, (_, j) => Math.max(0, b - 12) + j)
-    .flatMap((k) => (["u", "s"] as const).map((sign) => [b, k, sign] as const)));
-
-/** The payload's stream units' lengths: what a WebCodecs spy saw of it, if it saw it. */
-function unitLengths(payload: Uint8Array) {
-  const v = new DataView(payload.buffer, payload.byteOffset);
-  const len = v.getUint32(16, true);
-  if (!payload[3]) return [len];
-  const top = v.getUint32(20, true);
-  return [top, len - 4 - top];
-}
+const VIEW = [["plain", "g8"], ["plain", "g9"], ["plain", "g10"], ["optimized", "g8"], ["optimized", "g9"]].map(([r, n]) => golden(r, n));
+const VIEW_SHAPE: Record<string, string> = { g8: "1x8-bit", g9: "1x9-bit", g10: "1x10-bit" };
+const viewShape = (bases: readonly string[]) => (i: number) => `64x48 ${VIEW_SHAPE[bases[i].split("/").pop()!]}`;
+/** A payload's one unit, as a WebCodecs spy reports its length. */
+const unitLength = (payload: Uint8Array) => new DataView(payload.buffer, payload.byteOffset).getUint32(16, true);
 
 /** Payloads through the real decoder behind the spy worker, and the length of every unit a VideoDecoder was handed. */
 async function av1Through(
@@ -817,9 +830,11 @@ async function av1Through(
   });
   c.want(payloads.map((_, i) => i));
   const frames = await Promise.all(payloads.map((n) => (typeof n === "string" ? fetched(n) : n)));
+  const stop = answeringAsks(fake, (i) => frames[i]);
   // All at once, so a decoder holds `perDecoder` of them together.
   await Promise.all(frames.map((b, i) => fake.pushFrame(i, b)));
-  await until(() => got.length + failures.length >= payloads.length, 8000);
+  await until(() => new Set([...got, ...failures].map((f) => f.frameIndex)).size >= payloads.length, 8000);
+  stop();
   c.close();
   await settle(50);
   spy.close();
@@ -853,23 +868,16 @@ function rangeOf(f: Frame) {
 }
 
 /**
- * Every golden payload from the writer, plain and optimized, decodes through the downloader to the
- * samples its source's checksum was written from, through WebCodecs where it takes them and through
- * dav1d-WASM in a browser without it — and the notices the build owes are served beside it.
+ * Every golden payload of the view's forms decodes through the downloader to the samples its source's
+ * checksum was written from, through WebCodecs where it takes them and through dav1d-WASM in a browser
+ * without it — and the notices the build owes are served beside it.
  * docs/av1/payload-format.md
  */
 async function anAv1ItemDecodesToItsSource(DownloaderClient: DownloaderCtor, check: Check, log: Log) {
   if (!(await served(AV1.glue))) return void log(`  SKIPPED: AV1 — no ${AV1_DIR} (client/decode/wasm/build/build.sh)`);
   for (const mode of webcodecsVariants()) {
-    for (const rep of ["plain", "optimized"]) {
-      const bases = GOLDEN.map((n) => golden(rep, n));
-      const r = await av1Through(DownloaderClient, bases.map((b) => `${b}.av1`), mode);
-      await exactAv1(check, `av1 ${mode === "spy" ? "webcodecs" : "dav1d"}`, r.got, bases, (i) => `64x48 ${GOLDEN_SHAPE[GOLDEN[i]]}`);
-    }
-    const bases = MATRIX.map(([b, k, sign]) => `${PAYLOADS}/matrix/b${b}k${k}${sign}`);
-    const r = await av1Through(DownloaderClient, bases.map((b) => `${b}.av1`), mode);
-    await exactAv1(check, `av1 matrix ${mode === "spy" ? "webcodecs" : "dav1d"}`, r.got, bases,
-      (i) => `32x24 1x${MATRIX[i][0]}-bit${MATRIX[i][2] === "s" ? " signed" : ""}`);
+    const r = await av1Through(DownloaderClient, VIEW.map((b) => `${b}.av1`), mode);
+    await exactAv1(check, `av1 ${mode === "spy" ? "webcodecs" : "dav1d"}`, r.got, VIEW, viewShape(VIEW));
   }
   const notices = await fetch(`${AV1_DIR}/../THIRD_PARTY_NOTICES`).then((r) => (r.ok ? r.text() : ""), () => "");
   const patents = await fetch(`${AV1_DIR}/PATENTS`).then((r) => (r.ok ? r.text() : ""), () => "");
@@ -879,60 +887,51 @@ async function anAv1ItemDecodesToItsSource(DownloaderClient: DownloaderCtor, che
 }
 
 /**
- * The decoder is chosen per payload: a payload whose streams are all ≤ 10 bits reaches WebCodecs, every
- * stream of it; one with a 12-bit stream never does; a payload WebCodecs fails on is decoded by
- * dav1d-WASM, exactly; and a frame WebCodecs returns late, from an earlier unit, is never taken for
- * the unit in hand. docs/av1/payload-format.md §Decoder choice, per payload
+ * The decoder is chosen per payload: a payload of the view's forms reaches WebCodecs; one WebCodecs fails
+ * on is decoded by dav1d-WASM, exactly; and a frame WebCodecs returns late, from an earlier unit, is never
+ * taken for the unit in hand. docs/av1/payload-format.md §Decoder choice, per payload
  */
 async function anAv1ItemTakesWebCodecsOnlyWhereItIsExact(DownloaderClient: DownloaderCtor, check: Check, log: Log) {
   if (typeof VideoDecoder !== "function") return void log("  SKIPPED: WebCodecs — this browser has no VideoDecoder");
   if (!(await served(AV1.glue))) return void log(`  SKIPPED: WebCodecs — no ${AV1_DIR} (client/decode/wasm/build/build.sh)`);
-  const shallow = [...["g8", "g9", "g10", "c8"].map((n) => golden("plain", n)), ...["g8", "g9", "g10", "g12", "s11", "s13", "c8"].map((n) => golden("optimized", n)), golden("grey420", "g8")];
-  const deep = [...["g12", "s11", "s13", "g14"].map((n) => golden("plain", n)), ...["g14"].map((n) => golden("optimized", n))];
-  const shape = (bases: string[]) => (i: number) => `64x48 ${GOLDEN_SHAPE[bases[i].split("/").pop()!]}`;
+  const shallow = VIEW;
+  const shape = viewShape(shallow);
   const wc = await av1Through(DownloaderClient, shallow.map((b) => `${b}.av1`), "spy");
-  await exactAv1(check, "webcodecs", wc.got, shallow, shape(shallow));
-  const missed = wc.frames.flatMap((f, i) => (unitLengths(f).every((n) => wc.units.includes(n)) ? [] : [i]));
-  check(missed.length === 0, `webcodecs: every stream of every ≤ 10-bit payload reached it (missed: ${missed.join() || "none"})`);
+  await exactAv1(check, "webcodecs", wc.got, shallow, shape);
+  const missed = wc.frames.flatMap((f, i) => (wc.units.includes(unitLength(f)) ? [] : [i]));
+  check(missed.length === 0, `webcodecs: every payload reached it (missed: ${missed.join() || "none"})`);
   const spans = wc.got.map((f) => f.info.stamps as { decodeStart: number; decodeEnd: number }).sort((a, b) => a.decodeStart - b.decodeStart);
   const overlaps = spans.filter((s, i) => i > 0 && s.decodeStart < spans[i - 1].decodeEnd).length;
   check(spans.length === shallow.length && overlaps === 0, `webcodecs: its decoder takes the payloads it holds one at a time (${overlaps} overlapping)`);
   const [payload, probe] = ["/client/decode/av1-payload.js", "/client/decode/av1-probe.js"];
-  const { codecString, sequence, units: streams } = await import(payload);
+  const { codecString, sequence } = await import(payload);
   const { PROBES } = await import(probe);
   const own = (u: Uint8Array) => codecString(sequence(u));
-  const derived = new Set<string>(wc.frames.flatMap((f) => {
-    const v = new DataView(f.buffer, f.byteOffset);
-    return streams(f.subarray(20, 20 + v.getUint32(16, true)), f[3]).filter(Boolean).map(own);
-  }));
+  const derived = new Set<string>(wc.frames.map((f) => own(f.subarray(20, 20 + unitLength(f)))));
   const probes = Object.values(PROBES as Record<string, { unit: string }>).map((p) => own(Uint8Array.from(atob(p.unit), (c) => c.charCodeAt(0))));
   const foreign = wc.codecs.filter((c) => !derived.has(c) && !probes.includes(c));
   check(foreign.length === 0 && [...derived].every((c) => wc.codecs.includes(c)),
-    `webcodecs: configured with each stream's own codec string, ${[...derived].join(", ")} (others: ${foreign.join() || "none"})`);
-
-  const d12 = await av1Through(DownloaderClient, deep.map((b) => `${b}.av1`), "spy");
-  await exactAv1(check, "webcodecs, 12-bit", d12.got, deep, shape(deep));
-  check(d12.units.length === 0, `webcodecs: a payload with a 12-bit stream never reaches it (${d12.units.length} units)`);
+    `webcodecs: configured with each unit's own codec string, ${[...derived].join(", ")} (others: ${foreign.join() || "none"})`);
 
   const failing = await av1Through(DownloaderClient, shallow.map((b) => `${b}.av1`), "fail");
-  await exactAv1(check, "webcodecs failing", failing.got, shallow, shape(shallow));
+  await exactAv1(check, "webcodecs failing", failing.got, shallow, shape);
   check(failing.units.length > 0, `webcodecs failing: it was handed the payloads, and dav1d decoded them (${failing.units.length} units)`);
 
   const stale = await av1Through(DownloaderClient, shallow.map((b) => `${b}.av1`), "stale");
-  await exactAv1(check, "webcodecs, a late frame first", stale.got, shallow, shape(shallow));
+  await exactAv1(check, "webcodecs, a late frame first", stale.got, shallow, shape);
 }
 
 /**
- * A malformed payload reaches the consumer as a failure that names what is wrong with it, through
- * either decoder, and never as pixels: each case docs/av1/payload-format.md lists. The decoder that
- * refused them decodes the next payload exactly.
+ * A malformed payload, or one of lossless AV1's, reaches the consumer as a failure that names what is wrong
+ * with it, through either decoder, and never as pixels: each case docs/av1/payload-format.md lists. The
+ * decoder that refused them decodes the next payload exactly.
  */
 async function aMalformedAv1ItemIsRefusedByName(DownloaderClient: DownloaderCtor, check: Check, log: Log) {
   if (!(await served(AV1.glue))) return void log(`  SKIPPED: AV1 payload refusals — no ${AV1_DIR} (client/decode/wasm/build/build.sh)`);
-  const g12 = await fetched(`${golden("optimized", "g12")}.av1`);
   const g10 = await fetched(`${golden("plain", "g10")}.av1`);
   const g8 = await fetched(`${golden("plain", "g8")}.av1`);
-  const c8 = await fetched(`${golden("plain", "c8")}.av1`);
+  const [split, rct, deep, colour] = await Promise.all([["optimized", "g12"], ["optimized", "c8"], ["plain", "g12"], ["plain", "c8"]]
+    .map(([r, n]) => fetched(`${golden(r, n)}.av1`)));
   const set = (b: Uint8Array, at: number, value: number) => {
     const out = Uint8Array.from(b);
     out[at] = value;
@@ -944,21 +943,21 @@ async function aMalformedAv1ItemIsRefusedByName(DownloaderClient: DownloaderCtor
     return out;
   };
   const cases: [Uint8Array, RegExp][] = [
-    [set(g12, 0, 2), /version 2, not 1/],
-    [set(g12, 4, 4), /unknown flag bits 0x4/],
-    [set(g12, 3, 9), /split 9, over 8/],
-    [set(g12, 1, 17), /bits 17, over 16/],
-    [set(g12, 4, 2), /rct with split 2/],
-    [u32(g12, 8, 5), /offset 5 without signed/],
-    [set(g12, 1, 13), /bits 13 over depth 10 \+ split 2/],
-    [set(set(g12, 1, 8), 3, 0), /depth 10 for a top of 8 bits, not 8/],
-    [u32(g12, 12, 2), /2 frames, 1 expected/],
-    [u32(g12, 16, 1e6), /frame 0 overruns the payload/],
-    [set(set(g8, 1, 10), 2, 10), /top stream 8-bit, header says 10/],
-    [set(g10, 4, 2), /top stream of 1 planes under rct, not three/],
-    [set(c8, 4, 1), /three planes without rct/],
+    [set(g10, 0, 2), /version 2, not 1/],
+    [set(g10, 4, 4), /unknown flag bits 0x4/],
+    [set(g10, 2, 9), /depth 9, not 8 or 10/],
+    [u32(g10, 8, 5), /offset 5 without signed/],
+    [set(g10, 1, 11), /bits 11 over depth 10/],
+    [set(g10, 1, 8), /depth 10 for 8 bits, not 8/],
+    [u32(g10, 12, 2), /2 frames, 1 expected/],
+    [u32(g10, 16, 1e6), /frame 0 overruns the payload/],
+    [set(set(g8, 1, 10), 2, 10), /stream 8-bit, header says 10/],
+    [split, /split 2: lossless AV1, decoded in the lab only/],
+    [rct, /rct: lossless AV1, decoded in the lab only/],
+    [deep, /depth 12: lossless AV1, decoded in the lab only/],
+    [colour, /three planes: lossless AV1 colour, decoded in the lab only/],
   ];
-  const good = `${golden("optimized", "g12")}`;
+  const good = `${golden("plain", "g10")}`;
   for (const mode of webcodecsVariants()) {
     const what = mode === "spy" ? "webcodecs" : "dav1d";
     const r = await av1Through(DownloaderClient, [...cases.map(([b]) => b), `${good}.av1`], mode);
@@ -986,39 +985,39 @@ async function anAv1FrameThatCannotDecodeAloneIsAFailure(DownloaderClient: Downl
     onFrame: (f) => frames.push(f), onError: (f) => failures.push(f),
   });
   c.want([0, 1, 2, 3, 4]);
-  await fake.pushFrame(0, asPayload(await fetched(`${AV1_SET}/c8.av1`), 8));
+  await fake.pushFrame(0, asPayload(await fetched(`${AV1_SET}/g8.av1`), 8));
   await fake.pushFrame(1, asPayload(await fetched(`${AV1_SET}/inter.av1`), 8));
   await fake.pushFrame(2, new Uint8Array(0));
   await fake.pushFrame(3, await fetched("/client/README.md"));
-  await fake.pushFrame(4, await fetched(`${golden("plain", "g12")}.av1`));
+  await fake.pushFrame(4, await fetched(`${golden("plain", "g10")}.av1`));
   await until(() => frames.length + failures.length >= 5, 5000);
   const refused = failures.map((f) => f.frameIndex).sort((a, b) => a - b).join() || "none";
   check(refused === "1,2,3", `av1: a frame of a group, an empty payload and a non-AV1 file are refused (${refused})`);
   check(frames.map((f) => f.frameIndex).join() === "0,4", `av1: none of them arrives as a frame (${frames.map((f) => f.frameIndex).join() || "none"})`);
   const after = frames.find((f) => f.frameIndex === 4);
-  const want = (await (await fetch(`${golden("plain", "g12")}.sha256`)).text()).trim();
+  const want = (await (await fetch(`${golden("plain", "g10")}.sha256`)).text()).trim();
   check(after !== undefined && (await sha256(after.bytes)) === want, "av1: the next frame after them is still exact");
   c.close();
 }
 
 /**
  * Through WebCodecs as through dav1d: a frame of a group, an empty frame, colour coded as YUV 4:2:0
- * or 4:4:4, a keyframe cut short and a unit that closes WebCodecs' decoder are each a failure, never
- * samples, and the decoder that refused them decodes the next payload exactly.
+ * or 4:4:4, grey as 4:2:0 with mid-grey chroma, a keyframe cut short and a unit that closes WebCodecs'
+ * decoder are each a failure, never samples, and the decoder that refused them decodes the next payload exactly.
  */
 async function anAv1FrameEitherDecoderCannotReturnExactlyIsAFailure(DownloaderClient: DownloaderCtor, check: Check, log: Log) {
   if (!(await served(AV1.glue))) return void log(`  SKIPPED: AV1 refusals by decoder — no ${AV1_DIR}`);
-  const c8 = await fetched(`${AV1_SET}/c8.av1`);
-  const bare = [c8, await fetched(`${AV1_SET}/inter.av1`), new Uint8Array(0), await fetched(`${AV1_SET}/yuv420.av1`),
-    await fetched(`${AV1_SET}/yuv444.av1`), c8.subarray(0, c8.length >> 1), new Uint8Array(1)];
+  const g8 = await fetched(`${AV1_SET}/g8.av1`);
+  const bare = [g8, await fetched(`${AV1_SET}/inter.av1`), new Uint8Array(0), await fetched(`${AV1_SET}/yuv420.av1`),
+    await fetched(`${AV1_SET}/yuv444.av1`), await fetched(`${AV1_SET}/grey420.av1`), g8.subarray(0, g8.length >> 1), new Uint8Array(1)];
   const payloads: (string | Uint8Array)[] = [...bare.map((b) => asPayload(b, 8)), `${golden("plain", "g10")}.av1`];
   const want = (await (await fetch(`${golden("plain", "g10")}.sha256`)).text()).trim();
   for (const mode of webcodecsVariants()) {
     const what = mode === "spy" ? "webcodecs" : "dav1d";
     const r = await av1Through(DownloaderClient, payloads, mode);
     const refused = r.failures.map((f) => f.frameIndex).sort((a, b) => a - b).join() || "none";
-    check(refused === "1,2,3,4,5,6", `${what}: a frame of a group, an empty frame, YUV colour, a cut keyframe and a decoder closed under it are refused (${refused})`);
-    const after = r.got.find((f) => f.frameIndex === 7);
+    check(refused === "1,2,3,4,5,6,7", `${what}: a frame of a group, an empty frame, YUV colour, 4:2:0 grey, a cut keyframe and a decoder closed under it are refused (${refused})`);
+    const after = r.got.find((f) => f.frameIndex === 8);
     check(after !== undefined && (await sha256(after.bytes)) === want, `${what}: the next payload after them is still exact`);
   }
 }
@@ -1028,20 +1027,18 @@ const digestOf = async (base: string) => (await (await fetch(`${base}.xxh3`)).te
 const verdicts = (got: Frame[]) => [...got].sort((a, b) => a.frameIndex - b.frameIndex).map((f) => `${f.info.route}:${f.info.exact}`).join() || "none";
 
 /**
- * AV1 payloads checked against the writer's digests (`NAME.xxh3`, Python's xxhash): every golden shape and
- * every matrix payload exact through whichever decoder took it; a sample changed in WebCodecs' output is
+ * AV1 payloads checked against the writer's digests (`NAME.xxh3`, Python's xxhash): every golden payload of
+ * the view's forms exact through whichever decoder took it; a sample changed in WebCodecs' output is
  * decoded again by dav1d-WASM and matches; digests matching neither decoder's frame leave each frame false,
  * the second decode or its failure named. docs/adr/exactness-in-production.md §Built
  */
 async function anAv1FrameIsCheckedAgainstItsDigest(DownloaderClient: DownloaderCtor, check: Check, log: Log) {
   if (!(await served(AV1.glue))) return void log(`  SKIPPED: AV1 frame check — no ${AV1_DIR} (client/decode/wasm/dav1d/build.sh)`);
   if (!(await served(HASHER))) return void log(`  SKIPPED: AV1 frame check — no ${HASHER} (client/decode/wasm/build/build.sh)`);
-  const shallow = ["g8", "g10", "s11", "s13", "c8"].map((n) => golden("optimized", n));
-  const deep = ["g12", "g14"].map((n) => golden("plain", n));
-  const bases = [...shallow, ...deep];
+  const bases = VIEW;
   const digests = await Promise.all(bases.map(digestOf));
   const through = (mode: "spy" | "none" | "flip", d = digests) => av1Through(DownloaderClient, bases.map((b) => `${b}.av1`), mode, { digests: d });
-  const want = (wc: string) => [...shallow.map(() => wc), ...deep.map(() => "av1-dav1d")].map((p) => `${p}:true`).join();
+  const want = (wc: string) => bases.map(() => `${wc}:true`).join();
   let wcTook = false;
 
   for (const mode of webcodecsVariants()) {
@@ -1051,11 +1048,6 @@ async function anAv1FrameIsCheckedAgainstItsDigest(DownloaderClient: DownloaderC
     wcTook ||= took === want("av1-webcodecs");
     check(took === want("av1-dav1d") || (mode === "spy" && took === want("av1-webcodecs")),
       `av1 check ${mode === "spy" ? "webcodecs" : "dav1d"}: every frame matches its digest, by the decoder that took it (${took})`);
-    const matrix = MATRIX.map(([b, k, sign]) => `${PAYLOADS}/matrix/b${b}k${k}${sign}`);
-    const m = await av1Through(DownloaderClient, matrix.map((b) => `${b}.av1`), mode, { digests: await Promise.all(matrix.map(digestOf)) });
-    const off = m.got.filter((f) => f.info.exact !== true).map((f) => matrix[f.frameIndex].split("/").pop());
-    check(m.got.length === matrix.length && off.length === 0,
-      `av1 check matrix ${mode === "spy" ? "webcodecs" : "dav1d"}: every depth, split and sign matches its digest (${m.got.length - off.length}/${matrix.length}; off: ${off.slice(0, 6).join() || "none"})`);
     const wrong = await through(mode, [...digests.slice(1), digests[0]]);
     const twice = wrong.got.every((f) => /gave .*; (.* gave|no second decode)/.test(f.info.reason ?? ""));
     check(wrong.got.length === bases.length && wrong.got.every((f) => f.info.exact === false) && twice,
@@ -1063,7 +1055,7 @@ async function anAv1FrameIsCheckedAgainstItsDigest(DownloaderClient: DownloaderC
   }
   if (!wcTook) return void log("  SKIPPED: AV1 frame check, a WebCodecs sample changed — WebCodecs took none of these payloads here");
   const flipped = await through("flip");
-  check(verdicts(flipped.got) === want("av1-dav1d") && flipped.got.filter((f) => f.frameIndex < shallow.length).every((f) => f.info.mismatchOn === "av1-webcodecs"),
+  check(verdicts(flipped.got) === want("av1-dav1d") && flipped.got.every((f) => f.info.mismatchOn === "av1-webcodecs"),
     `av1 check: a sample changed in WebCodecs' output is decoded again by dav1d-WASM, and matches (${verdicts(flipped.got)})`);
 }
 
@@ -1087,7 +1079,7 @@ async function anUnknownCodecIsRefusedBeforeTheDial(DownloaderClient: Downloader
 
 const G8 = `${AV1_SET}/g8x20`;
 /** The older fixtures' depth per set: each unit goes to the downloader as a payload of one frame. */
-const DEPTH: Record<string, number> = { g8x20: 8, whole12: 12, l2g1: 10, l2g8x20: 12 };
+const DEPTH: Record<string, number> = { g8x20: 8, l2g1: 10 };
 const unit = async (set: string, i: number) => asPayload(await fetched(`${set}/${String(i).padStart(3, "0")}.av1`), DEPTH[set.split("/").pop()!]);
 const source = async (set: string, i: number) => (await (await fetch(`${set}/${String(i).padStart(3, "0")}.sha256`)).text()).trim();
 /** A promise that may never settle, settled anyway: a hung ask fails its check by name. */
@@ -1105,8 +1097,8 @@ async function inexact(set: string, frames: Frame[], want: number[]) {
 }
 
 /**
- * A G = 8 series and a series that is one group decode to their sources through the fill: every
- * frame of a group on the decoder that took its keyframe, in order. docs/av1/adr-unit.md §3
+ * A G = 8 series decodes to its sources through the fill: every frame of a group on the decoder that
+ * took its keyframe, in order. docs/av1/adr-unit.md §3
  */
 async function aGroupDecodesOnOneDecoderInOrder(
   DownloaderClient: DownloaderCtor,
@@ -1114,7 +1106,7 @@ async function aGroupDecodesOnOneDecoderInOrder(
   log: (line: string) => void,
 ) {
   if (!(await served(AV1.glue))) return void log(`  SKIPPED: AV1 groups — no ${AV1_DIR} (client/decode/wasm/build/build.sh)`);
-  for (const [set, g, n] of [[G8, 8, 20], [`${AV1_SET}/whole12`, 12, 12]] as const) {
+  for (const [set, g, n] of [[G8, 8, 20]] as const) {
     const got: Frame[] = [];
     const { c, fake } = await open(DownloaderClient, {
       decoders: 3, perDecoder: 2, delayMs: 0, realDecoder: AV1, groupLength: g, frameCount: n,
@@ -1133,8 +1125,9 @@ async function aGroupDecodesOnOneDecoderInOrder(
 /**
  * A group decodes through WebCodecs as through dav1d-WASM: an 8-bit G = 8 series reaches WebCodecs
  * unit by unit, every frame its source's; a unit mid-group that gives neither a frame nor an error
- * fails by name, the rest of its group with it, and the next group is exact; a keyframe that is not
- * one is refused even by a decoder whose group was cut short. lab/av1/decode/latency
+ * has its group decoded again from the keyframe once, then fails by name, the rest of its group with
+ * it, and the next group is exact; a keyframe that is not one is refused even by a decoder whose
+ * group was cut short. lab/av1/decode/latency
  */
 async function aGroupDecodesThroughEitherDecoder(
   DownloaderClient: DownloaderCtor,
@@ -1150,12 +1143,14 @@ async function aGroupDecodesThroughEitherDecoder(
     const r = await av1Through(DownloaderClient, names, mode, group);
     check((await inexact(G8, r.got, range(0, 19))) === "none" && r.failures.length === 0,
       `${what}: G = 8, every frame its source's (inexact: ${await inexact(G8, r.got, range(0, 19))})`);
-    const reached = r.frames.filter((f) => r.units.includes(unitLengths(f)[0])).length;
+    const reached = r.frames.filter((f) => r.units.includes(unitLength(f))).length;
     check(reached === (mode === "spy" ? 20 : 0), `${what}: a group's units reach WebCodecs only where it is there (${reached})`);
     // A temporal delimiter alone: a unit with no frame in it.
     const stalled = await av1Through(DownloaderClient, names.map((n, i) => (i === 3 ? asPayload(new Uint8Array([0x12, 0]), 8) : n)), mode, group);
     const refused = stalled.failures.map((f) => f.frameIndex).sort((a, b) => a - b).join() || "none";
     check(refused === "3,4,5,6,7", `${what}: a unit mid-group with no frame fails, and its group's rest (${refused})`);
+    const zeros = stalled.got.filter((f) => f.frameIndex === 0).length;
+    check(zeros === 2, `${what}: first its group is decoded again from the keyframe, once (frame 0 ${zeros} times)`);
     check((await inexact(G8, stalled.got, range(8, 19))) === "none", `${what}: the next group is still exact (inexact: ${await inexact(G8, stalled.got, range(8, 19))})`);
     // Group 0 left at frame 4 still holds its references: frame 9's bytes sent as a keyframe must not decode against them.
     const module = `/client/decode/${mode === "spy" ? "av1-webcodecs.js" : "av1-dav1d.js"}`;
@@ -1246,7 +1241,8 @@ async function askMidFill(DownloaderClient: DownloaderCtor, check: (c: boolean, 
 
 /**
  * A frame of a group that fails takes the rest of its group with it, each named, never decoded
- * against a broken reference; the next group decodes exactly. docs/av1/adr-unit.md §3 invariant 4
+ * against a broken reference, once a decode failing is tried again from the keyframe; the next group
+ * decodes exactly. docs/av1/adr-unit.md §3 invariant 4
  */
 async function aFailedFrameFailsTheRestOfItsGroup(
   DownloaderClient: DownloaderCtor,
@@ -1265,6 +1261,7 @@ async function aFailedFrameFailsTheRestOfItsGroup(
     const asks = range(0, 15).map((i) =>
       c.requestFrame(i).then((f) => void got.push(f), (e) => void rejected.push([i, String(e?.message ?? e)])));
     await until(async () => (await fake.controlMessages()).length >= 16);
+    const stop = answeringAsks(fake, (i) => (i === 3 ? new Uint8Array(0) : unit(G8, i)));
     // Refused last, on a quiet wire: 4..7 wait on 3, so its failure itself has to reach them.
     const order = how === "undecodable" ? range(0, 15) : [0, 1, 2, ...range(4, 15), 3];
     for (const i of order) {
@@ -1273,9 +1270,13 @@ async function aFailedFrameFailsTheRestOfItsGroup(
       else await until(() => got.length >= 11).then(() => fake.pushRefusal(i, "gone"));
     }
     await within(Promise.all(asks));
+    stop();
     const failed = new Set(failures.map((f) => f.frameIndex));
-    const decoded = got.map((f) => f.frameIndex).sort((a, b) => a - b).join();
+    const decoded = [...new Set(got.map((f) => f.frameIndex))].sort((a, b) => a - b).join();
     check(decoded === "0,1,2,8,9,10,11,12,13,14,15", `group: frame 3 ${how}, 4..7 never reach the page as frames (${decoded})`);
+    // Frame 0 was acknowledged long before: only the group decoded again from its keyframe brings it twice.
+    const zeros = got.filter((f) => f.frameIndex === 0).length;
+    check(zeros === (how === "undecodable" ? 2 : 1), `group: frame 3 ${how}, its group decoded again from the keyframe only where 3 failed its decode, once (frame 0 ${zeros} times)`);
     const named = rejected.sort((a, b) => a[0] - b[0]).filter(([i, why]) => i === 3 || /frame \d+ (of its group did not decode|was not decoded before it here)/.test(why));
     check(named.map(([i]) => i).join() === "3,4,5,6,7", `group: frame 3 ${how}, 3..7 each fail by name (${named.map(([i]) => i).join() || "none"} of ${rejected.length})`);
     check((await inexact(G8, got, [0, 1, 2, ...range(8, 15)])) === "none", `group: frame 3 ${how}, the frames that arrived are their sources'`);
@@ -1350,52 +1351,28 @@ async function scalableThrough(
   c.close();
   await settle(50);
   spy.close();
-  const toWebCodecs = units.filter((u) => lengths.includes(unitLengths(u)[0])).length;
+  const toWebCodecs = units.filter((u) => lengths.includes(unitLength(u))).length;
   return { seen, frames, screen, reasons, toWebCodecs };
 }
 
 const scalableUnits = (set: string, n: number) => Promise.all(range(0, n - 1).map((i) => unit(`${SCALABLE}/${set}`, i)));
 
-/**
- * A scalable frame — a lossy half-size base under a lossless top — reaches the page once through dav1d-WASM:
- * its exact frame at the series' size, the base decoded and passed over. At G = 1 and in groups, asked or
- * filled; a single-layer series alike. docs/av1/adr-unit.md §6
- */
-async function aScalableFrameReachesThePageExactOnly(
+/** Through dav1d-WASM a unit with spatial layers fails by name, nothing of it on screen; the single-layer keyframes either side are exact. */
+async function aScalableUnitFailsByNameThroughDav1d(
   DownloaderClient: DownloaderCtor,
   check: (c: boolean, w: string) => void,
   log: (line: string) => void,
 ) {
   if (!(await served(AV1.glue))) return void log(`  SKIPPED: AV1 scalable — no ${AV1_DIR} (client/decode/wasm/build/build.sh)`);
-  const sets = [["l2g1", 4, undefined, true], ["l2g8x20", 20, 8, false]] as const;
-  for (const [set, n, groupLength, ask] of sets) {
-    const what = `scalable ${set}, ${ask ? "asked" : "filled"}`;
-    const r = await scalableThrough(DownloaderClient, await scalableUnits(set, n), { groupLength, mode: "none", ask });
-    const all = range(0, n - 1);
-    check((await inexact(`${SCALABLE}/${set}`, r.frames, all)) === "none",
-      `${what}: every exact frame its source's (inexact: ${await inexact(`${SCALABLE}/${set}`, r.frames, all)})`);
-    check(r.frames.length === n && r.frames.every((f) => f.info.width === 64 && f.info.height === 48),
-      `${what}: one frame each, at the series' size (${r.frames.map((f) => `${f.frameIndex}:${f.info.width}x${f.info.height}`).join() || "none"})`);
-  }
-  const single = await scalableThrough(DownloaderClient, await Promise.all(range(0, 19).map((i) => unit(G8, i))), { groupLength: 8, mode: "none", ask: false });
-  check(single.frames.length === 20 && (await inexact(G8, single.frames, range(0, 19))) === "none",
-    `scalable: a single-layer series stays exact (${single.frames.length} frames)`);
-}
-
-/** A scalable unit whose top layer is missing fails by name, nothing of it on screen; the frames either side are exact. docs/av1/adr-unit.md §6 */
-async function aScalableFrameWithoutItsTopFailsByName(
-  DownloaderClient: DownloaderCtor,
-  check: (c: boolean, w: string) => void,
-  log: (line: string) => void,
-) {
-  if (!(await served(AV1.glue))) return void log(`  SKIPPED: AV1 scalable, no top — no ${AV1_DIR} (client/decode/wasm/build/build.sh)`);
-  const units = await scalableUnits("l2g1", 3);
-  units[1] = asPayload(await fetched(`${SCALABLE}/notop.av1`), 10);
+  const key = await unit(G8, 0);
+  const units = [key, await unit(`${SCALABLE}/l2g1`, 1), key];
   const r = await scalableThrough(DownloaderClient, units, { mode: "none", ask: true });
-  check(r.seen.filter((e) => e.endsWith("1")).join() === "x1" && !r.screen.has(1), `scalable, no top: frame 1 fails, nothing shown for it (${r.seen.join()})`);
-  check(/spatial layer 0 of 1 is the unit's last/.test(r.reasons.get(1) ?? ""), `scalable, no top: by name (${r.reasons.get(1) ?? "no failure"})`);
-  check((await inexact(`${SCALABLE}/l2g1`, r.frames, [0, 2])) === "none" && r.frames.length === 2,
-    `scalable, no top: the frames either side are exact (${r.frames.map((f) => f.frameIndex).join()})`);
+  check(r.seen.filter((e) => e.endsWith("1")).join() === "x1" && !r.screen.has(1), `scalable: frame 1 fails, nothing shown for it (${r.seen.join()})`);
+  check(/a unit with 2 spatial layers/.test(r.reasons.get(1) ?? ""), `scalable: by name (${r.reasons.get(1) ?? "no failure"})`);
+  const want = await source(G8, 0);
+  const exact = await Promise.all(r.frames.map(async (f) => (await sha256(f.bytes)) === want));
+  check(r.frames.map((f) => f.frameIndex).sort().join() === "0,2" && exact.every(Boolean),
+    `scalable: the keyframes either side are exact (${r.frames.map((f) => f.frameIndex).join()})`);
 }
 
 /** Through WebCodecs, a ≤ 10-bit scalable series is exact: it returns the highest layer it is fed. docs/av1/adr-unit.md §6 */
@@ -1497,6 +1474,58 @@ async function theWaitDoublesAfterEachRedialItCauses(DownloaderClient: Downloade
   c.close();
 }
 
+/**
+ * A reader stepping through a dead path keeps asking, and an ask is not a byte: silence is counted from the
+ * oldest work still owed, so the path is re-dialled at stallMs however often the reader asks.
+ */
+async function aReaderAskingAtAPaceStillFindsADeadPath(DownloaderClient: DownloaderCtor, check: Check) {
+  const stallMs = 300;
+  const pace = stallMs / 4;
+  const { c, fake } = await open(DownloaderClient, { decode: false, survival: { ...QUICK, stallMs } });
+  let asks = 0;
+  const asking = setInterval(() => void c.requestFrame(100 + asks++).catch(() => null), pace);
+  const redialled = await until(async () => (await fake.dials()) >= 2, 4 * stallMs);
+  clearInterval(asking);
+  check(redialled, `survival: a reader asking every ${pace} ms on a silent session is re-dialled by ${4 * stallMs} ms (${asks} asks, ${await fake.dials()} dials)`);
+  c.close();
+}
+
+/**
+ * The doubled wait is for a path that never delivers: once the re-dialled session delivers a byte, its own
+ * silence is judged against stallMs again, not against the doubled wait.
+ */
+async function aRedialThatDeliversGivesTheWaitBack(DownloaderClient: DownloaderCtor, check: Check) {
+  const stallMs = 300;
+  const { c, fake, got } = await stalledFill(DownloaderClient, { survival: { ...QUICK, stallMs } });
+  if (!(await until(async () => (await fake.dials()) >= 2))) {
+    check(false, `survival: the silent session is re-dialled (${await fake.dials()} dials)`);
+    return c.close();
+  }
+  await fake.pushFrame(2, enc.encode("fill-2"));
+  await until(() => got.length >= 3);
+  const third = await until(async () => (await fake.dials()) >= 3, 6 * stallMs);
+  const at = await fake.dialledAt();
+  const gap = Math.round(at[2] - at[1]);
+  check(third && gap < 1.5 * stallMs, `survival: after a re-dial that delivered, the next silence is judged against stallMs (third dial ${gap} ms after the second, stallMs ${stallMs})`);
+  c.close();
+}
+
+/** A reader who pauses longer than stallMs with nothing owed, then asks, is not re-dialled for the pause. */
+async function aPauseWithNothingOwedIsNotSilence(DownloaderClient: DownloaderCtor, check: Check) {
+  const stallMs = 300;
+  const got: Frame[] = [];
+  const { c, fake } = await open(DownloaderClient, { decode: false, survival: { ...QUICK, stallMs }, onFrame: (f) => got.push(f) });
+  c.want([0, 1]);
+  await settle();
+  for (const i of [0, 1]) await fake.pushFrame(i, enc.encode(`fill-${i}`));
+  await until(() => got.length >= 2);
+  await new Promise((r) => setTimeout(r, 3 * stallMs));
+  void c.requestFrame(1).catch(() => null);
+  await new Promise((r) => setTimeout(r, stallMs / 2));
+  check((await fake.dials()) === 1, `survival: an ask after a ${3 * stallMs} ms pause with nothing owed keeps its session (${await fake.dials()} dials)`);
+  c.close();
+}
+
 /** A session the API itself calls closed needs no silence to prove it. The fill is resumed rather than failed:
  *  naming what was owed is what happens when resumption runs out, not what happens first. */
 async function aDeadSessionIsResumedNotReported(DownloaderClient: DownloaderCtor, check: Check) {
@@ -1512,7 +1541,8 @@ async function aDeadSessionIsResumedNotReported(DownloaderClient: DownloaderCtor
   const all = await until(() => got.length >= 6, 3000);
   check(all, `survival: the fill finishes (${got.length}/6)`);
   check(failures.length === 0, `survival: and nothing reached the consumer as a failure (${failures.map((f) => f.frameIndex).join() || "none"})`);
-  check(c.stats().resumedAt.length === 1, `survival: and the page learns when it was resumed (${c.stats().resumedAt.length} times)`);
+  const { resumedAt } = await c.telemetry();
+  check(resumedAt.length === 1, `survival: and the page learns when it was resumed (${resumedAt.length} times)`);
   c.close();
 }
 
@@ -1648,7 +1678,8 @@ async function aSessionNearItsBudgetIsReplaced(DownloaderClient: DownloaderCtor,
   const seen = got.map((f) => f.frameIndex).join();
   check(all && seen === "0,1,2,3,4,5", `recycle: the fill finishes across the two, each frame once (${seen})`);
   check(failures.length === 0, `recycle: with nothing reported as failed (${failures.map((f) => f.frameIndex).join() || "none"})`);
-  check(c.stats().recycledAt.length > 0, `recycle: and the page learns when (${c.stats().recycledAt.length} times)`);
+  const { recycledAt } = await c.telemetry();
+  check(recycledAt.length > 0, `recycle: and the page learns when (${recycledAt.length} times)`);
   c.close();
 }
 
@@ -1941,14 +1972,45 @@ async function anUndefinedOptionKeepsItsDefault(DownloaderClient: DownloaderCtor
   c.close();
 }
 
-/** A first dial refused outright fails `connect` at once and names why; only a dial that never settles is tried again. */
-async function aRefusedFirstDialFailsAtOnce(DownloaderClient: DownloaderCtor, check: Check) {
-  const { connect } = begin(DownloaderClient, { decode: false, survival: QUICK, refuseDials: 1 });
-  const outcome = await Promise.race([
-    connect.then((c) => (c.close(), "started"), (e) => String((e as Error)?.message ?? e)),
-    settle(3000).then(() => "still pending at 3 s"),
-  ]);
-  check(/dial refused/.test(outcome), `dial: a refused first dial fails connect and names why (${outcome})`);
+/**
+ * A first dial that fails is tried again as a re-dial is, `tries` dials in all, then fails `connect` naming why: Chromium fails a
+ * handshake that heard nothing for 4 s, a dark path, as it fails a refusal.
+ */
+async function aFailedFirstDialIsTriedAsARedialIs(DownloaderClient: DownloaderCtor, check: Check) {
+  const outcome = (connect: Promise<{ close(): void }>) =>
+    Promise.race([
+      connect.then((c) => (c.close(), "started"), (e) => String((e as Error)?.message ?? e)),
+      settle(3000).then(() => "still pending at 3 s"),
+    ]);
+  const twice = await outcome(begin(DownloaderClient, { decode: false, survival: QUICK, refuseDials: QUICK.tries - 1 }).connect);
+  check(twice === "started", `dial: a first dial failed ${QUICK.tries - 1} times starts on the next (${twice})`);
+  const always = await outcome(begin(DownloaderClient, { decode: false, survival: QUICK, refuseDials: QUICK.tries }).connect);
+  check(/dial refused/.test(always), `dial: a first dial failed ${QUICK.tries} times fails connect and names why (${always})`);
+}
+
+/** A first dial that fails after the client is closed is not tried again, though the downloader's worker lives on. */
+async function aClosedClientTriesNoFurtherFirstDial(DownloaderClient: DownloaderCtor, check: Check) {
+  const survival = { ...QUICK, dialMs: 150 };
+  const { fake, worker, port } = begin(DownloaderClient, { decode: false, survival, hangDials: 1, linked: true });
+  await until(async () => (await fake.dials().catch(() => 0)) >= 1);
+  port.postMessage({ kind: "close" });
+  await settle(survival.dialMs + survival.redialMs + 400);
+  const dials = await fake.dials();
+  check(dials === 1, `dial: a first dial that fails after close is not tried again (${dials} dials)`);
+  worker.terminate();
+}
+
+/** A close during the wait between first dials ends them: no dial after it. */
+async function aCloseDuringTheFirstDialsWaitEndsThem(DownloaderClient: DownloaderCtor, check: Check) {
+  const survival = { ...QUICK, redialMs: 600 };
+  const { fake, worker, port } = begin(DownloaderClient, { decode: false, survival, refuseDials: 1, linked: true });
+  await until(async () => (await fake.dials().catch(() => 0)) >= 1);
+  await settle(100);
+  port.postMessage({ kind: "close" });
+  await settle(survival.redialMs + 400);
+  const dials = await fake.dials();
+  check(dials === 1, `dial: a close during the wait between first dials ends them (${dials} dials)`);
+  worker.terminate();
 }
 
 /** A command during a resumption waits for it rather than dialling beside it: one session, and the ask on it. */
@@ -2057,6 +2119,9 @@ export async function run(DownloaderClient: DownloaderCtor, log: Log, only?: str
     aSessionWhoseBytesKeepComingIsKept,
     aSilentSessionIsRedialled,
     theWaitDoublesAfterEachRedialItCauses,
+    aReaderAskingAtAPaceStillFindsADeadPath,
+    aRedialThatDeliversGivesTheWaitBack,
+    aPauseWithNothingOwedIsNotSilence,
     aDeadSessionIsResumedNotReported,
     aRedialAfterTheHashChangedConnects,
     anOwedAskIsReaskedAfterAResume,
@@ -2074,7 +2139,9 @@ export async function run(DownloaderClient: DownloaderCtor, log: Log, only?: str
     whenTheRedialsRunOutAnOwedAskIsNamed,
     theRedialsAreGivenBackOnceSpent,
     anUndefinedOptionKeepsItsDefault,
-    aRefusedFirstDialFailsAtOnce,
+    aFailedFirstDialIsTriedAsARedialIs,
+    aClosedClientTriesNoFurtherFirstDial,
+    aCloseDuringTheFirstDialsWaitEndsThem,
     aCommandDuringAResumeDialsNoSessionOfItsOwn,
   ];
   /** The decoders' and the downloader's own, whichever client carried the bytes. */
@@ -2103,8 +2170,7 @@ export async function run(DownloaderClient: DownloaderCtor, log: Log, only?: str
     aFailedFrameFailsTheRestOfItsGroup,
     aDecoderRefusesAFrameWhosePredecessorItDidNotDecode,
     aGroupWithoutItsSeriesLengthIsRefused,
-    aScalableFrameReachesThePageExactOnly,
-    aScalableFrameWithoutItsTopFailsByName,
+    aScalableUnitFailsByNameThroughDav1d,
     aScalableFrameThroughWebCodecsIsExact,
     aClosedClientEndsEveryWorkerItStarted,
     aDownloaderThatNeverAnswersIsEndedAnyway,

@@ -76,7 +76,7 @@ fn probe(server: &Server, cert: &str) -> bool {
 
 fn probe_at(server: &Server, host: &str, cert: &str) -> bool {
     Command::new(env!("CARGO_BIN_EXE_series-probe"))
-        .args(["--addr", &format!("{host}:{}", server.port), "--timeout-ms", "1000", "--cert-pem"])
+        .args(["--addr", &format!("{host}:{}", server.port), "--cert-pem"])
         .arg(server.dir.join(format!("{cert}.pem")))
         .stderr(Stdio::null())
         .status()

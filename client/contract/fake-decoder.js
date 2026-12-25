@@ -89,6 +89,6 @@ onmessage = async (e) => {
     decodeSeq: seq,
     maxInFlight,
   });
-  postMessage({ kind: "done", index: m.index, byteCount: bytes.length });
+  postMessage({ kind: "done", index: m.index });
   inFlight -= 1;
 };

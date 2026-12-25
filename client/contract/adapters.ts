@@ -41,11 +41,6 @@ export async function websocketImpl(): Promise<Implementation> {
   return { ...(await sessionImpl("transport-ws", "client/transport/ts/dist/ws-session.js")), overWebSocket: true };
 }
 
-/** Either carrier, whichever dials first: the race's winner is one of the two above. */
-export async function raceImpl(): Promise<Implementation> {
-  return sessionImpl("transport-race", "client/transport/ts/dist/race-session.js");
-}
-
 async function sessionImpl(name: string, bundle: string): Promise<Implementation> {
   const { TransportSession } = await load(bundle);
   return { name, connect: (url, certHash, options) => TransportSession.connect(url, certHash, options) };

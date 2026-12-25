@@ -1,0 +1,54 @@
+wt_url=https://127.0.0.1:4433/
+ws_url=wss://127.0.0.1:4433/
+cert_sha256=ef719fcc617d393778545171dc94f846eec899bf97987ca84b8773fd1125577e
+series=lab/apple-network-change/run/series.sbnd
+frames=40
+2026-12-22T22:29:59.253620Z  WARN series_server::transport::banner: RWF_NOWAIT is refused here (overlayfs or tmpfs?); every frame costs a blocking-pool round trip. See docs/adr/disk-access.md
+read_fast_path=pooled_pread
+read_ring=not built
+bind=0.0.0.0
+transport=congestion=bbr
+telemetry=absent
+2026-12-22T22:29:59.253778Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=lab/apple-network-change/run/series.sbnd
+2026-12-22T22:30:00.370622Z  WARN series_server::transport::websocket: WebSocket session ended err=WebSocket upgrade: WebSocket protocol error: No "Connection: upgrade" header: No "Connection: upgrade" header
+2026-12-22T22:30:18.436961Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-22T22:30:49.124220Z  INFO series_server::transport::pipeline: session reads hits=0 misses=3 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=3 named=1 in_flight=1 ring=false fills=0
+2026-12-22T22:30:49.124860Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=4077 cwnd=126431 sent=288 lost=0 congestion_events=0 datagrams_tx=287 sendmsg=287
+2026-12-22T22:30:49.124901Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-22T22:31:12.336997Z  INFO series_server::transport::pipeline: session reads hits=0 misses=3 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=3 named=1 in_flight=1 ring=false fills=0
+2026-12-22T22:31:12.342755Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=14725 cwnd=182044 sent=290 lost=0 congestion_events=0 datagrams_tx=289 sendmsg=289
+2026-12-22T22:31:12.343144Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-22T22:31:30.648030Z  INFO series_server::transport::pipeline: session reads hits=0 misses=3 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=3 named=1 in_flight=1 ring=false fills=0
+2026-12-22T22:31:30.648890Z  WARN series_server::transport::websocket: WebSocket session ended err=read the WebSocket: IO error: Connection reset by peer (os error 54): Connection reset by peer (os error 54)
+2026-12-22T22:31:40.077125Z  INFO series_server::transport::pipeline: session reads hits=0 misses=6 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=6 named=1 in_flight=1 ring=false fills=0
+2026-12-22T22:31:49.694306Z  INFO series_server::transport::pipeline: session reads hits=0 misses=6 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=6 named=1 in_flight=1 ring=false fills=0
+2026-12-22T22:31:49.700756Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=2485 cwnd=504690 sent=565 lost=0 congestion_events=0 datagrams_tx=567 sendmsg=567
+2026-12-22T22:31:49.700813Z  WARN series_server::transport::server: session ended err=stream reset by peer: error 91141958510811
+2026-12-22T22:32:12.447535Z  INFO series_server::transport::pipeline: session reads hits=0 misses=3 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=3 named=1 in_flight=1 ring=false fills=0
+2026-12-22T22:32:12.448496Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=7587 cwnd=179694 sent=290 lost=0 congestion_events=0 datagrams_tx=289 sendmsg=289
+2026-12-22T22:32:12.448796Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-22T22:32:16.910716Z  INFO series_server::transport::pipeline: session reads hits=0 misses=3 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=3 named=1 in_flight=1 ring=false fills=0
+2026-12-22T22:32:16.910932Z  WARN series_server::transport::websocket: WebSocket session ended err=read the WebSocket: IO error: Connection reset by peer (os error 54): Connection reset by peer (os error 54)
+2026-12-22T22:32:21.258887Z  INFO series_server::transport::pipeline: session reads hits=0 misses=6 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=6 named=1 in_flight=1 ring=false fills=0
+2026-12-22T22:32:30.612329Z  INFO series_server::transport::pipeline: session reads hits=0 misses=6 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=6 named=1 in_flight=1 ring=false fills=0
+2026-12-22T22:32:37.628383Z  INFO series_server::transport::pipeline: session reads hits=0 misses=6 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=6 named=1 in_flight=1 ring=false fills=0
+2026-12-22T22:33:10.381234Z  INFO series_server::transport::pipeline: session reads hits=0 misses=3 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=3 named=1 in_flight=1 ring=false fills=0
+2026-12-22T22:33:10.407896Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=20528 cwnd=159984 sent=287 lost=0 congestion_events=0 datagrams_tx=286 sendmsg=286
+2026-12-22T22:33:10.408175Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-22T22:33:10.910451Z  INFO series_server::transport::pipeline: session reads hits=0 misses=6 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=6 named=1 in_flight=1 ring=false fills=0
+2026-12-22T22:33:15.017715Z  INFO series_server::transport::pipeline: session reads hits=0 misses=6 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=6 named=1 in_flight=1 ring=false fills=0
+2026-12-22T22:33:15.018045Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=7019 cwnd=351816 sent=567 lost=0 congestion_events=0 datagrams_tx=566 sendmsg=566
+2026-12-22T22:33:15.018085Z  WARN series_server::transport::server: session ended err=stream reset by peer: error 91141958510811
+2026-12-22T22:33:33.339869Z  INFO series_server::transport::pipeline: session reads hits=0 misses=3 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=3 named=1 in_flight=1 ring=false fills=0
+2026-12-22T22:33:33.340718Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=10001 cwnd=422501 sent=290 lost=0 congestion_events=0 datagrams_tx=289 sendmsg=289
+2026-12-22T22:33:33.341068Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-22T22:33:42.206850Z  INFO series_server::transport::pipeline: session reads hits=0 misses=3 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=3 named=1 in_flight=1 ring=false fills=0
+2026-12-22T22:33:42.208581Z  WARN series_server::transport::websocket: WebSocket session ended err=read the WebSocket: IO error: Connection reset by peer (os error 54): Connection reset by peer (os error 54)
+2026-12-22T22:33:46.549016Z  INFO series_server::transport::pipeline: session reads hits=0 misses=6 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=6 named=1 in_flight=1 ring=false fills=0
+2026-12-22T22:33:46.549092Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=5021 cwnd=442154 sent=568 lost=0 congestion_events=0 datagrams_tx=567 sendmsg=567
+2026-12-22T22:33:46.549119Z  WARN series_server::transport::server: session ended err=stream reset by peer: error 91141958510811
+2026-12-22T22:33:56.132653Z  INFO series_server::transport::pipeline: session reads hits=0 misses=6 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=6 named=1 in_flight=1 ring=false fills=0
+2026-12-22T22:33:56.602202Z  INFO series_server: shutdown signal received
+2026-12-22T22:33:56.604777Z  INFO series_server::transport::pipeline: session reads hits=0 misses=3 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=3 named=1 in_flight=1 ring=false fills=0
+2026-12-22T22:33:56.604848Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=10196 cwnd=144732 sent=290 lost=0 congestion_events=0 datagrams_tx=290 sendmsg=290
+2026-12-22T22:33:56.604861Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed

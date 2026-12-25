@@ -46,9 +46,13 @@ Here it is lossless only, one frame a payload, in this project's own format. The
 * **Frame groups: G = 1.** Inter coding does not pay on DBT (15 volumes, best +1.51 % on one, every other
   larger at every G > 1); cine and ABUS have no sound data — §Frame groups, [`frame-groups.md`](frame-groups.md) §1.
 * **Preview: measured, not adopted.** Whether a lossy picture may come first is the owner's ruling — §Preview.
+  **Corrected 2026-12-23:** the owner ruled on 2026-11-09 — the view is the lossy optimal-quality picture, the exact
+  HTJ2K frame on request (§The owner's decisions); only the scalable (SVC) carrier stays out.
 
 **Focus (owner, 2026-10-03): AV1 alone**, not combined with HTJ2K — that is what the coming real-time stack is expected to
 use, and where the learning is.
+**Corrected 2026-12-23:** superseded by the owner's 2026-11-09 decision, which combines them: the AV1 optimal-quality
+view plus the exact HTJ2K frame on request (§The owner's decisions).
 
 ### Content
 
@@ -1718,13 +1722,14 @@ are in [`lab/av1/delivery/scalable/tool`](../../lab/av1/delivery/scalable/tool/R
 * **Fixed, lab path only.** `av1-webcodecs.js` reads `stallMs` from the decoder config. The default stays 2 000 ms,
   so the product is unchanged. The tool's worker sets 10 000 ms, the downloader's `decodeMs`. At 4×: 16/16 in each
   of 3 rounds, interleaved with the 2 s runs. A unit with no frame still fails by name, with the rest of its group,
-  and the next group is exact.
+  and the next group is exact (*since 2026-12-22*, `claude/replaced-decoder-group`: after its group is decoded again from the keyframe, once a group a visit).
 * **Proposed, not built (the product's, structural).** (a) At G > 1 a fixed bound loses whole groups on any CPU
   slow enough for one frame to take 2 s. That is a phone on `dbts_b1`-sized frames (*derived*). The bound would need
   to tell a slow frame from one that never comes. Whether WebCodecs can tell them apart is *unverified*:
   `decodeQueueSize` is "The number of pending decode requests. This number will decrease as the underlying codec is
   ready to accept new input" [P3], which is not a completion signal. Re-asking the group from its keyframe after a
-  mid-group flush also works. (b) Where dav1d-WASM refuses a delta unit it never held, `av1.js` should report the
+  mid-group flush also works. *Built 2026-12-22* (`claude/replaced-decoder-group`): once a group a visit, on a new decoder. A CPU that
+  stalls on the same frame again still loses the group's rest (*derived*; not run under `cpu_throttle.mjs`). (b) Where dav1d-WASM refuses a delta unit it never held, `av1.js` should report the
   WebCodecs error instead.
 * **Safety: none on exactness.** No wrong frame was shown, and the per-frame check was not involved. It bears on
   availability: six slices stayed on their previews for the rest of the visit, since the downloader does not re-ask
@@ -2030,7 +2035,7 @@ any better than AV1_XFORM_QUANT_B." Neither release touches `tx_search.c`, and m
 
 **Not re-pinned.** Neither release changes the decoder, the lossless path or the alt-ref fault; the one fix on the
 product's path cannot arise one frame per run. A re-pin for the encoder's fuzz fixes would go straight to 3.15.3 and
-must first re-run: the client's golden payloads (`ingest/coded-frames/make_golden.py`, compared by the gate), row
+must first re-run: the client's golden payloads (`lab/av1/tools/make_golden.py`, moved 2026-12-22, compared by the gate), row
 VERSIONS' 22 cells (`lab/av1/tools/newer/aom_bytes.py`) against the new pin, row TOOL's synthetic matrix
 ([`lab/av1`](../../lab/av1/README.md) §The cells, the only inter cells), and, for 3.15.3, the `allintra` 7 bytes
 (the projections of rows 14 and 33, DBTSCALE) and row 15's 12-bit layers. Byte-identical there, every other byte and exactness result carries
@@ -2440,6 +2445,9 @@ HTJ2K frame on a slow device": a phone is owed.
 * 2026-11-04: no per-browser-version defaults; every decision states its fixtures' limits.
 * 2026-11-05: full depth on the client; one noise point per candidate; lossless AV1 and SVC kept outside the top.
 * 2026-11-06: a preview, if any, is the small full-size stream only; reduced-resolution previews not considered now.
+  *Corrected 2026-12-23:* moved for HTJ2K on 2026-12-01, when a resolution level no smaller than the screen became one
+  of three deliveries ([`../client/design.md`](../client/design.md) §Decided); an AV1 reduced-resolution base has not
+  been judged again, on phones or elsewhere.
 * 2026-11-09: optimal quality plus the exact HTJ2K frame on request; the residual dropped. G fixed per modality by
   measurement (no adaptive detector); Q per series by the noise rule; the PCS chooses both, and our side handles any
   Q, G and depth. Splitting the optimal-quality picture's decoded samples into top and low streams: discarded (it needs a second

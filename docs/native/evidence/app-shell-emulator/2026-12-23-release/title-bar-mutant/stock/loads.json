@@ -1,0 +1,7 @@
+{
+ "coop": "timeout",
+ "dip": "timeout",
+ "dip-empty-allowlist": "row",
+ "dip-cleartext-default": "timeout",
+ "url": "row"
+}

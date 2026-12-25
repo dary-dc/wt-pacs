@@ -85,7 +85,7 @@ impl Session {
     }
 
     pub async fn fill(&mut self, from: u32, to: u32) -> Result<()> {
-        self.send(&FodMsg::StreamFrames { from: Some(from), to: Some(to) }).await
+        self.send(&FodMsg::StreamFrames { from, to }).await
     }
 
     /// `None` once the session has ended and every frame read has been handed on.
@@ -104,6 +104,13 @@ impl Session {
 
     async fn send(&mut self, msg: &FodMsg) -> Result<()> {
         self.control.write_all(&encode_fod_msg(msg)?).await.context("write FoD")
+    }
+}
+
+/// `media` holds a clone of the connection, so without this a dropped session goes on being sent what it asked.
+impl Drop for Session {
+    fn drop(&mut self) {
+        self.close();
     }
 }
 
@@ -229,6 +236,11 @@ pub(crate) mod tests {
 
     /// The server on `series`, on a loopback port, with a fresh certificate; its URL and pin.
     pub(crate) async fn serve(dir: &Path, series: &Path) -> (String, [u8; 32]) {
+        serve_with(dir, series, &[]).await
+    }
+
+    /// As `serve`, the server given `flags` too.
+    pub(crate) async fn serve_with(dir: &Path, series: &Path, flags: &[&str]) -> (String, [u8; 32]) {
         let _ = wtransport::tls::rustls::crypto::ring::default_provider().install_default();
         let identity = wtransport::Identity::self_signed(["localhost", "127.0.0.1"]).expect("certificate");
         let (cert, key) = (dir.join("cert.pem"), dir.join("key.pem"));
@@ -238,7 +250,7 @@ pub(crate) mod tests {
         let [cert, key] = [cert, key].map(|p| p.display().to_string());
         let series = series.display().to_string();
         let args = ["s", "--series", &series, "--port", &port.to_string(), "--bind", "127.0.0.1", "--raw-quic"];
-        let args = [&args[..], &["--cert-pem", &cert, "--key-pem", &key]].concat();
+        let args = [&args[..], &["--cert-pem", &cert, "--key-pem", &key], flags].concat();
         let config = Server::parse_from(args).serve;
         tokio::spawn(series_server::run_server(config, std::future::pending()));
         let hash = *identity.certificate_chain().as_slice()[0].hash().as_ref();
@@ -267,7 +279,7 @@ pub(crate) mod tests {
     /// order; and how many frames each brings.
     fn phases() -> [(FodMsg, usize); 4] {
         let ask = |frame| (FodMsg::RequestFrame { frame }, 1);
-        [(FodMsg::StreamFrames { from: Some(0), to: Some(2) }, 3), ask(2), ask(0), ask(1)]
+        [(FodMsg::StreamFrames { from: 0, to: 2 }, 3), ask(2), ask(0), ask(1)]
     }
 
     /// `(index, codestream)` in phase order; per-frame streams may land in any order within a fill.
@@ -359,6 +371,26 @@ pub(crate) mod tests {
         for (index, body) in &native {
             assert_eq!(body, &bundle[*index as usize], "frame {index} is not the bundle's");
         }
+    }
+
+    /// **A session dropped mid-fill closes its connection, and only its own.** As the trial apps hand over at a
+    /// network change: a second session dialled, the first one's task aborted while the server fills it; the first
+    /// connection is closed by the client within 5 s, the second stays open.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_dropped_session_closes_its_connection() {
+        let dir = temp_dir("dropped");
+        let (url, hash) = serve(&dir, Path::new(FIXTURE)).await;
+        let windows = Windows::default();
+        let mut old = until_up(|| dial(&url, hash, &windows)).await;
+        old.fill(0, 2).await.expect("fill");
+        next_frame(&mut old).await;
+        let (old_connection, new) = (old.connection.clone(), until_up(|| dial(&url, hash, &windows)).await);
+        let task = tokio::spawn(async move { let _old = old; std::future::pending::<()>().await });
+        task.abort();
+        let closed = tokio::time::timeout(Duration::from_secs(5), old_connection.closed()).await;
+        std::fs::remove_dir_all(&dir).ok();
+        assert!(matches!(closed, Ok(quinn::ConnectionError::LocallyClosed)), "the old connection was left open: {closed:?}");
+        assert!(new.connection.close_reason().is_none(), "the new connection was closed too");
     }
 
     /// A client offering an ALPN the server does not is refused in the handshake with

@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-24 (each way judged on cost, upkeep and exposure). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-24 (the native decision's §1 corrected after its review). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -29,6 +29,19 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   per way and sub-option on what it keeps, its copies and decode, its transport's server cost (on both CPU bounds), who
   maintains each dependency, the stores' rules, exposure and what breaks it; read, not run; on `claude/app-options`, PR
   707. Reviewed blind, three blockers, corrected in place 2026-12-24 (its §10); the fix's own blind review next. The app's own memory and processor per way, on one emulator: a runner row queued.
+* **The native decision** (2026-12-24): [`../app/decision.md`](../app/decision.md), each step's pros and cons, theory
+  first; `claude/native-transport-decision`, PR 823, a draft into `claude/app-options`; reviewed, corrected in place
+  (iOS's page on one thread, noticing net of Android's `change`), then again (Android's gain under 0.8 s if the page's
+  dial is fast, each outcome tied to building), its fix review next. What it owes on a phone is its
+  §Owed. Its §7 (2026-12-24) lists what native removes and when: little by itself; a *now* list for the owner's yes;
+  raw QUIC must first carry the session's address; reviewed blind, corrected in place 2026-12-24 (`recycle()` and
+  `end_stream` kept for owed runs, each piece's users named), its fix review next. Its §3 (2026-12-24) weighs 0-RTT at the open on an address used
+  before: one `R` for any frame, unweighed, "not now" provisional on the open's wait on a phone (§Owed 7); its blind review next.
+  Its §1 (2026-12-24) holds one table of what a port-only change, a move, a reconnect, a connection opened early and
+  one held ready each keep or lose on the server, the wire and the client, and corrects the port-only window (kept for an
+  IPv4 client since 2026-12-21); reviewed blind, corrected in place 2026-12-24 (read-ahead kept in the page cache, no
+  changed series refused today, the move's wait `[2R, 3R] + X(f)`), its fix review next. `migrating-client.md`, `candidate-discovery.md` and
+  `native-migration.md` corrected in place on the same branch.
 
 ## Owed
 

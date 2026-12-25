@@ -56,9 +56,8 @@ impl Congestion {
 
 #[derive(Clone, Debug, PartialEq, clap::Args)]
 pub struct TransportTuning {
-    /// QUIC send window per connection in bytes: unacknowledged data held, so N sessions × this
-    /// bounds memory under slow clients.
-    #[arg(long = "send-window-bytes")]
+    /// Lab only: set by `--send-window-bytes`, a flag of the `lab-levers` build.
+    #[arg(skip)]
     pub send_window: Option<u64>,
     /// QUIC idle timeout.
     #[arg(long)]
@@ -73,13 +72,9 @@ pub struct TransportTuning {
     /// opt-in: docs/transport/link-conditions.md §Re-measured, proposed, the window behind deep buffers.
     #[arg(long = "initial-window-bytes")]
     pub initial_window: Option<u64>,
-    /// The RTT assumed before the first sample, which sets the first probe timeout.
-    /// quinn default: 333 ms.
-    #[arg(long)]
-    pub initial_rtt_ms: Option<u64>,
-    /// Lab only: set by `--reply-repeated-initial`, a flag of the `lab-levers` build.
+    /// Lab only: set by `--initial-rtt-ms`, a flag of the `lab-levers` build.
     #[arg(skip)]
-    pub reply_repeated_initial: bool,
+    pub initial_rtt_ms: Option<u64>,
     /// Lab only: set by `--segmentation-offload`, a flag of the `lab-levers` build.
     #[arg(skip = true)]
     pub segmentation_offload: bool,
@@ -94,7 +89,6 @@ impl Default for TransportTuning {
             congestion: Congestion::default(),
             initial_window: None,
             initial_rtt_ms: None,
-            reply_repeated_initial: false,
             segmentation_offload: true,
         }
     }
@@ -118,7 +112,6 @@ impl TransportTuning {
         if let Some(ms) = self.initial_rtt_ms {
             tc.initial_rtt(Duration::from_millis(ms));
         }
-        tc.reply_repeated_initial(self.reply_repeated_initial);
         tc.enable_segmentation_offload(self.segmentation_offload);
 
         let factory = self.congestion.factory(self.initial_window);
@@ -144,9 +137,6 @@ impl TransportTuning {
         }
         if let Some(v) = self.initial_rtt_ms {
             parts.push(format!("initial_rtt_ms={v}"));
-        }
-        if self.reply_repeated_initial {
-            parts.push("reply_repeated_initial".to_string());
         }
         if !matches!(self.congestion, Congestion::Cubic) {
             parts.push(format!("congestion={}", self.congestion.as_str()));
@@ -196,7 +186,6 @@ mod tests {
             congestion: Congestion::Bbr,
             initial_window: Some(32 * 1200),
             initial_rtt_ms: Some(100),
-            reply_repeated_initial: true,
             segmentation_offload: false,
         };
         t.to_transport_config().expect("builds");
@@ -213,7 +202,6 @@ mod tests {
             (TransportTuning { keep_alive_interval_ms: Some(20_000), ..stock() }, "keep_alive_interval_ms=20000"),
             (TransportTuning { initial_window: Some(38_400), ..stock() }, "initial_window=38400"),
             (TransportTuning { initial_rtt_ms: Some(100), ..stock() }, "initial_rtt_ms=100"),
-            (TransportTuning { reply_repeated_initial: true, ..stock() }, "reply_repeated_initial"),
             (TransportTuning { segmentation_offload: false, ..stock() }, "segmentation_offload=false"),
         ] {
             assert!(t.describe().contains(want), "{} lacks {want}", t.describe());

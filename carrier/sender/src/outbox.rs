@@ -1,17 +1,10 @@
 //! What the sender keeps: each package until it is stored, what each revision carried for good
 //! (docs/adr/pcs-transfer.md §15.7, §15.8).
-use anyhow::{bail, Context, Result};
+use anyhow::{Context, Result};
 use carrier::handoff::{write_durably, PackageName};
 use std::fs::{self, File};
 use std::io;
 use std::path::{Path, PathBuf};
-
-/// What a revision carried, read back to rebuild it as it was first built.
-pub struct Carried {
-    pub compressed: bool,
-    /// Relative to the exam directory; the bundle, always `<unit>/series.sbnd`, is not listed.
-    pub groups: Vec<String>,
-}
 
 pub struct Outbox(PathBuf);
 
@@ -43,29 +36,20 @@ impl Outbox {
         Ok(revisions)
     }
 
-    pub fn carried(&self, unit: &str, n: u64) -> Result<Carried> {
+    /// The groups revision `n` carried, read back to rebuild it as it was first built.
+    pub fn carried(&self, unit: &str, n: u64) -> Result<Vec<String>> {
         let path = self.0.join(unit).join(n.to_string());
         let text = fs::read_to_string(&path).with_context(|| format!("{}", path.display()))?;
-        let mut lines = text.lines();
-        let compressed = match lines.next() {
-            Some("metadata zstd") => true,
-            Some("metadata plain") => false,
-            other => bail!("{}: {other:?} is not the metadata line", path.display()),
-        };
-        Ok(Carried {
-            compressed,
-            groups: lines.map(String::from).collect(),
-        })
+        Ok(text.lines().map(String::from).collect())
     }
 
-    pub fn write_carried(&self, unit: &str, n: u64, carried: &Carried) -> Result<()> {
+    pub fn write_carried(&self, unit: &str, n: u64, groups: &[String]) -> Result<()> {
         let dir = self.0.join(unit);
         if !dir.exists() {
             fs::create_dir(&dir)?;
             File::open(&self.0)?.sync_all()?;
         }
-        let metadata = if carried.compressed { "zstd" } else { "plain" };
-        let text = format!("metadata {metadata}\n{}\n", carried.groups.join("\n"));
+        let text = format!("{}\n", groups.join("\n"));
         Ok(write_durably(&dir.join(n.to_string()), text.as_bytes())?)
     }
 

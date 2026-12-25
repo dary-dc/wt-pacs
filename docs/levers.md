@@ -108,12 +108,12 @@ the session's own fill (theory, (D)); each line gives its result and the protoco
 | 32-packet initial window | cq W1: −28 to −33 % first ask; cq W1b: +11.8 % on a 10-packet queue; rows 119, 132, 140 | open (row 167 item 3: its losing cell is a 10-packet queue; IWDEEP proposed) | TC §A 32-packet initial window |
 | The opening ask, pushed at open | cq PUSH, W1b: 454.7 → 103.9 ms; cq WSA | held (the default) | TC §The bytes the viewer needs anyway |
 | A per-client jump start from a saved window | — (the push recovers 130 of 134 ms) | never (little to win) | TC §What the numbers support |
-| Initial RTT 100 ms | cq W2; rows 130, 139: the rule fails, the 100 ms arm never worse | held; row 139's "review's call" has no row | TC §Measured: IRTTMEASURE |
+| Initial RTT 100 ms (`--initial-rtt-ms`, a `lab-levers` flag since 2026-12-22) | cq W2; rows 130, 139: the rule fails, the 100 ms arm never worse | held; row 139's "review's call" has no row | TC §Measured: IRTTMEASURE |
 | Answering a repeated client Initial (RFC 9002 §6.2.3) | — (row 139's rule says to queue it; never queued) | **never** | TC §A 100 ms initial RTT, read from sources |
 | A per-address RTT cache | — | never | same |
 | Packet and persistent-congestion thresholds | cq W2, N2: nothing changes | held | TC §An outage |
 | Flow-control windows | window harness: a stalled client costs 180 kB; row 152 | held for Chromium (6 MiB); flips for a quinn client (row 167 item 4) | TC §Flow-control windows |
-| Send window 768 KB against 10 MB | cq T12: drops 1 348 → 0, +17.8 % CPU/MB at depth 4; row 81: 3.7–4.8 MB per session | held (row 167 item 5) | [`rig-limits.md`](rig-limits.md) §What a browser receives |
+| Send window 768 KB against 10 MB (`--send-window-bytes`, a `lab-levers` flag since 2026-12-22) | cq T12: drops 1 348 → 0, +17.8 % CPU/MB at depth 4; row 81: 3.7–4.8 MB per session | held (row 167 item 5) | [`rig-limits.md`](rig-limits.md) §What a browser receives |
 | A send window tracking cwnd + 2 frames, so an ask does not wait behind the written-ahead fill | row 167's ninth item (theory): an ask waits behind 6 MiB written ahead, 0.49 s at 103 Mbit/s and 2.8 s at 18 (D), ~0.1 s with the cap | **trade-off** (row 171: ask −34 to −67 % where the credit does not bind, fill +0.7–11 %, RSS −1.5 to −4.5 MB; ASKTHENFILL proposed) | [`transport/link-conditions.md`](transport/link-conditions.md) §Re-measured, proposed |
 | GSO segment cap 45 or 24 | TC §4: −16 to −21 % CPU, p99 1.9 → 27.5 ms; cq GS1: `cap24` −16 % with no tail; FASTCLOCK: 24 −14 to −21 % CPU a MB, fills and asks a tie | **adopted, 24** (the default build since 2026-10-14, row 192) | TC §4 |
 | Pacing (quinn's, always on) | — (cq TAX inferred it) | never | native/quic.md §7.1, §7.6 |

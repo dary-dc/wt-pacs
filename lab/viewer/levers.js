@@ -17,9 +17,12 @@ export function levers(q) {
   if (removed) throw new Error(`refused: ${removed} — removed from the product; its last commit is 014822c5e`);
   if ("digests" in opts && !(Array.isArray(opts.digests) && opts.digests.length)) throw new Error("refused: opts.digests — a list of the frames' digests; the frame check cannot be turned off");
   if ("pixels" in opts && opts.pixels !== "shared") throw new Error(`refused: pixels ${JSON.stringify(opts.pixels)} — "shared", the lab's old arm; transferred frames are the default`);
+  if (opts.pixels === "shared" && !globalThis.crossOriginIsolated) throw new Error('refused: pixels "shared" on a page not cross-origin isolated — its frames are SharedArrayBuffers');
   const start = STARTS.find((k) => k in opts);
   if (start) throw new Error(`refused: ${start} — the one start order now, no setting`);
   for (const k of ["settle", "after"]) if (q.has(k) && !q.get("post")) throw new Error(`refused: ?${k} without ?post — the rig's`);
+  const held = q.has("held") ? Number(q.get("held")) : undefined;
+  if (held !== undefined && !(Number.isInteger(held) && held > 0)) throw new Error(`refused: held ${JSON.stringify(q.get("held"))} — the memory window in frames, a whole number over 0`);
   const settle = q.get("settle") ?? "fence";
   if (!["fence", "read"].includes(settle)) throw new Error(`refused: settle ${JSON.stringify(settle)} — fence or read`);
   // docs/adr/frame-path.md §7: the page busy from here, and after the fill a cine of `cine` seconds.
@@ -30,7 +33,8 @@ export function levers(q) {
     opts,
     transport: q.get("wt") ? { wt_url: q.get("wt"), cert_sha256: q.get("hash") } : undefined,
     metadata: q.get("metadata") ?? undefined,
-    ...(q.get("post") && totalTime(q.get("post"), q.get("origin"), settle, opts, q.get("fill") === "0" ? Number(q.get("after") ?? 0) : 0, Boolean(q.get("trace")), tasks, spans)),
+    held,
+    ...(q.get("post") && totalTime(q.get("post"), q.get("origin"), settle, opts, q.get("preset") === "on-demand" ? Number(q.get("after") ?? 0) : 0, Boolean(q.get("trace")), tasks, spans)),
     ...(seconds && { cine: cineOf(seconds * 1000) }),
     ...(q.get("trace") && { trace: { steps: sawtooth, everyMs: STEP_MS } }),
   };
@@ -45,7 +49,7 @@ function totalTime(post, origin, settle, opts, after, traced, tasks, spans) {
   const send = (what, body) => fetch(`${post}${what}`, { method: "POST", body: body && JSON.stringify(body) });
   return {
     // The rig times "shown", so each paint waits for its draw: client/paint/README.md §When a paint has executed.
-    settle,
+    settle: `/lab/paint-settle/${settle}.js`,
     steps: Array.from({ length: after }, (_, k) => k + 1),
     started: () => send("hello"),
     filled: () => send("filled"),
@@ -63,7 +67,7 @@ function totalTime(post, origin, settle, opts, after, traced, tasks, spans) {
         frames: asked.length ? [] : frames.map(({ i, page, lastByte, exact, painted }) => ({ i, page, lastByte, exact, painted })),
         failures: errors.map((reason) => ({ reason })), sha, previews: [], previewSha: {},
         after: asked.map(({ i, at }) => ({ i, ms: arrived.get(i) - at, screen: byIndex.get(i).painted - byIndex.get(i).decoded, handoff: byIndex.get(i).decoded })),
-        tasks, spans, cine, resumes: stats.resumedAt.length, checked: stats.exact, boot,
+        tasks, spans, cine, resumes: stats.resumedAt.length, overWebSocket: stats.overWebSocket, checked: stats.exact, boot,
         ...(traced && { trace: waits(stepped, arrived), painted: waits(stepped, new Map(frames.filter((f) => f.painted).map((f) => [f.i, f.painted]))) }) }).catch(() => {});
     },
   };

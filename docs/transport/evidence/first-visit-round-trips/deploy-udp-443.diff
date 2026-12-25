@@ -1,0 +1,14 @@
+diff --git a/deploy/compose.yml b/deploy/compose.yml
+index 3e56ee594..1a8b69abf 100644
+--- a/deploy/compose.yml
++++ b/deploy/compose.yml
+@@ -24,7 +24,8 @@ services:
+       - "transport:/run/wt-pacs:z"
+       - "${TLS_DIR:-./no-tls}:/supplied:ro,z"
+     ports:
+-      - "${PUBLISH_ADDR:-127.0.0.1}:4433:4433/udp"
++      # WT_PORT=443 with WT_URL=https://<page host>/ saves the dial's lookup: docs/transport/evidence/first-visit-round-trips.md.
++      - "${PUBLISH_ADDR:-127.0.0.1}:${WT_PORT:-4433}:4433/udp"
+     # At most SERVER_CPUS of the host's cores, a guess: deploy/README.md §Container settings.
+     cpus: "${SERVER_CPUS:-2}"
+     # A QUIC handshake to the server itself; nothing restarts an unhealthy container: deploy/README.md §Health.

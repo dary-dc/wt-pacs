@@ -1,0 +1,4 @@
+# Written by serve.sh for each run; the rest of the template flutter create fills in at the workflow.
+/visit.json
+/.dart_tool/
+/build/

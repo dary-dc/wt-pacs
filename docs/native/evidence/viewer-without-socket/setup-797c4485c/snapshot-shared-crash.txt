@@ -1,0 +1,2 @@
+12-23 08:14:25.610  9316  9316 E AndroidRuntime: java.lang.UnsupportedOperationException: Posting SharedArrayBuffer over MessagePort is not supported
+12-23 08:14:25.610  9316  9316 E AndroidRuntime: 	at org.chromium.content.browser.AppWebMessagePort.d(chromium-SystemWebView.apk-default-823200007:100)

@@ -1,0 +1,16 @@
+rtt=40 h3-alt-svc round 2: VOID, the relay was late
+rtt=40 h3-record+wt-443+hint round 3: VOID, the relay was late
+rtt=40 h3-record round 5: VOID, the relay was late
+rtt 40 done
+rtt=80 h3-record round 0: VOID, the relay was late
+rtt=80 h3-record+wt-443 round 2: VOID, the relay was late
+rtt=80 h3-record round 5: VOID, the relay was late
+rtt=80 today+wt-443 round 6: VOID, the relay was late
+rtt 80 done
+rtt=160 h3-record+wt-443 round 1: VOID, the relay was late
+rtt=160 today+wt-443 round 1: VOID, the relay was late
+rtt=160 today+wt-443 round 4: VOID, the relay was late
+rtt=160 today+wt-443 round 5: VOID, the relay was late
+rtt=160 today round 6: VOID, the relay was late
+rtt=160 h3-record+wt-443+hint round 6: VOID, the relay was late
+rtt 160 done

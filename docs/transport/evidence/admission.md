@@ -210,6 +210,99 @@ one browser opening pages faster than any reader, not a reader. The product's 16
 under Chromium 141 with the flag at 16, green at 64 (two runs).
 
 **What it leaves a reader** (*derived*, not run): on a browser that behaves as Chromium 141 does, sixteen pages
-opened from one address within about 30 s, closed or not, refuse the seventeenth until one times out. A reader
+opened from one address within about 30 s, closed or not, refuse the seventeenth until one times out. *Changed 2026-12-22*: a
+page closed or left now gives its place back (§2026-12-22); pages kept open still count. A reader
 paging through series one tab at a time stays well under it; several readers behind one NAT share it, as
 §2026-12-08 says.
+
+## 2026-12-22: the page closes its sessions when the reader leaves
+
+The question: §2026-12-16 left a reader on a browser that behaves as Chromium 141 holding a place for each page it
+left until the idle timeout. Does closing the sessions on `pagehide` give the place back, and does it cost the
+back-forward cache a reader has?
+
+**The check** (`client/viewer/check.mjs --leave`, in `client/viewer/run_check.sh`): the server with
+`--max-sessions-per-address 1`; a reader's page (no `?check=1`, whose end closes the view itself) filled, then left,
+by going to another page or by closing its tab; 1 s later a page in a fresh profile, so its frames come off the wire,
+must fill within 15 s. Each way on a server of its own.
+
+**Measured** (a 4-core cloud container, loopback, the gate's 3-frame `grey-16` series, the TS client; playwright 1.63.0
+driving each browser by `CHROME_PATH`):
+
+| page | Chromium 141.0.7390.37 (playwright 1.56.1's, the CI's) | Chrome for Testing 159.0.8154.112 |
+| --- | --- | --- |
+| `claude/release-v0` `524e57ed0` | red, both ways: the next page's dial `Opening handshake failed`, no fill in 15 s (1 run; 1 more with one server for both ways) | green (1 run) |
+| `pagehide` → `View.close()` alone, through the view worker | red, both ways (2 runs) | green (2 runs) |
+| `pagehide` → `View.close()`, which also posts `close` to each downloader itself | green, 3 of 3, interleaved | green, 3 of 3, interleaved |
+
+The close that goes page → view worker → consumer → downloader does not reach the session before the page's workers
+end; one message straight from the page to each downloader does. The server's log shows each closed page's session
+`closed by peer` (read, one run, under `RUST_LOG=info`). Not timed: how long the place takes to come back under the
+1 s, and a reader's wait on reopening (the close runs on the page left, not on the new page's dial).
+
+**The back-forward cache** (*source*, not measured: headless playwright restored no page from the cache here, a plain
+JSON page included, so neither browser's behaviour could be read). Chromium's own test,
+`content/browser/back_forward_cache_features_browsertest.cc` (main, read 2026-12-22), quoted:
+
+> `// Pages with inactive WebTransport should be cached.` … `window.onpagehide = event => { transport.close(); };` …
+> `EXPECT_TRUE(rfh_a->IsInBackForwardCache());` … `ExpectRestored(FROM_HERE);`
+
+and, of a dedicated worker's: `// Confirms that a page using a dedicated worker with a closed WebTransport is cached
+as WebTransport is not a sticky feature.` So an open session keeps a page out of the cache (*derived*: it is a
+non-sticky blocking feature, `kWebTransport`), and the page at `524e57ed0` never had the cache: the change costs a
+reader none. Closing on `pagehide` makes the page eligible, and a page restored from it would have no session, so
+the page reloads on a `pageshow` that is `persisted`; what a reader sees then is a reload, as before.
+
+**Verdict**, scope Chromium 141 and 159 on loopback, one page at a time: a page left gives its place back within 1 s.
+The phone check's `--max-sessions-per-address 64` stays (it opens pages faster than a reader). Other engines not run.
+
+**For the owner, in plain words.** When a reader left a page, an older Chrome kept its connection to our server open
+for about half a minute, and the server counted it against the reader's address, so a reader flicking through many
+series could be turned away. The page now hangs up itself as the reader leaves, and the server frees the place at
+once. Going back to the page reloads it, which is what already happened.
+
+## 2026-12-24: behind nginx's tunnel every WebSocket was nginx's address
+
+The question: in published mode nginx's `location /id/` dials `server:4433` itself, and the server counted a WebSocket
+by the address of the socket it accepted (`websocket.rs`, `admit(peer.ip())`), so every reader's WebSocket counted
+against nginx's one address (*derived* from the code, 2026-12-24). Does the per-address bound hold behind the tunnel?
+
+**The check** (`.github/workflows/gate.yml`, deploy job, the step after *The WebSocket through nginx on 443*;
+`deploy/websocket_readers.mjs`): `compose.yml` up with a test certificate, `EVERY_SERIES=1`, the 3-frame `grey-16`
+series. One reader, the runner, opens 16 WebSockets through `wss://127.0.0.1/id/67726579` and holds them; another
+reader, a `node:22.22.0-alpine` container on the compose network with its own address, dials `wss://web/id/…` once;
+then the first reader dials a 17th. Behaviour only, no time read.
+
+| build | the first reader's 16 | another reader's first | the first reader's 17th |
+| --- | --- | --- | --- |
+| `claude/release-v0` `f893d7743` + the check (`eeab8dcf4`, run 51486715382) | opened 16 | **refused** | refused |
+| the fix (`6dabeba2c`, run 51488821300) | opened 16 | **opened** | refused |
+
+**Measured** (behaviour, one run each): before the fix, the defect as derived, one reader's 16 WebSockets turn every
+other reader's away; after it, the other reader is admitted and the first reader's 17th is still refused, so the bound
+holds per reader through the tunnel. Before, every step ahead of it green; after, the whole deploy job green.
+
+**The fix.** nginx sends `X-Real-IP $remote_addr`; under `--websocket-behind-proxy` the server takes a WebSocket's
+place at its upgrade request, by that address (400 naming none, 503 past the bound). Of the two forms the brief named,
+exempting nginx's address from the per-address bound was simpler in code but leaves one reader free to take all 256
+places; this one keeps the bound per reader and adds a flag, a header read and a second point where a place is taken.
+What it moves: behind the proxy a place is taken after TLS, not before it, so TLS handshakes in flight are bounded by
+nginx's upstream connections rather than by the 256. *Theory*, not measured: the bound is the nginx image's default
+`worker_connections 1024` per worker (`worker_processes auto`, one per CPU; read from the pinned
+`nginx:1.29-alpine-slim` image's `/etc/nginx/nginx.conf`), two connections a tunnel, each held at most the server's
+10 s handshake deadline (`websocket.rs` `HANDSHAKE`). Tests, each mutated:
+`behind_a_proxy_each_named_reader_is_bounded_by_its_own_address`,
+`a_named_reader_is_ignored_unless_behind_a_proxy` and `a_named_reader_takes_no_place_unless_behind_a_proxy` (`server.rs`); `OnlyATunnelledServerTakesTheReaderFromItsProxy`
+(`deploy/compose_test.py`). The origin check is unchanged (its test, `a_page_from_another_origin_is_refused_on_both_wires`, untouched and green).
+
+**Scope.** Docker compose on a GitHub runner, one runner address and one container address; nginx's `$remote_addr` is
+the address Docker hands it (the bridge gateway for the runner's own dials), so behind a NAT or a CDN every reader
+there is still one address. Rootless podman's port forward was not run: if it rewrites a TCP reader's source as
+§2026-12-08 found it does for UDP, nginx sees one address and the bound is still everyone's. `compose.host.yml` is
+unchanged (each WebSocket dialled directly).
+
+**For the owner, in plain words.** On the published site the WebSocket fallback goes through the web server, which
+connects to our server on the reader's behalf. Our server only saw the web server's address, so it thought all
+fallback readers were one person and let only 16 sessions in at once, across everyone; the gate showed a second reader
+turned away while a first held 16. The web server now passes on each reader's address, and our server counts by that,
+only on the listener where the web server is the one caller. Each reader again gets 16, with 256 in all.

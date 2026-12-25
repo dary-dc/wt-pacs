@@ -17,9 +17,11 @@ let downloader = null;
 let lastPainted = null;
 let progress = null;
 let latest = null;
-/** A lab's settle (client/paint/paint-worker.js) and the viewer check's module; none in the product. */
+/** A lab's settle (client/paint/paint-worker.js), loaded before the first paint, the viewer check's module, and whether it reads the cine's paints; none in the product. */
 let settle;
+let settling;
 let checks;
+let logCine = false;
 let cine = null;
 /** Resolves once the paint module holds its WebGL2 context, made once the dial has gone: docs/client/evidence/frame-store-owner.md §3, *Proposed: the page dials*. */
 const gl = Promise.withResolvers();
@@ -50,15 +52,19 @@ function paint(frame, display, { read = false } = {}) {
 
 function start({ canvas, meta, decode, keepMs, size, lab = {} }) {
   boot.viewStart = now();
-  controller = new Controller({ meta, decode, keepMs, paint, emit, size });
-  settle = lab.settle;
+  controller = new Controller({ meta, decode, keepMs, paint, emit, size, ...(lab.held && { budget: lab.held }) });
+  settling = lab.settle && import(lab.settle).then((m) => (settle = m.settle), (e) => emit("failed", { scope: "worker", reason: `settle: ${e.message}` }));
   checks = lab.check && import(lab.check);
+  logCine = Boolean(lab.logCine);
   gl.canvas = canvas;
 }
 
-function startPainter(canvas) {
+async function startPainter(canvas) {
+  if (settling) await settling;
   try {
-    emit("renderer", { renderer: painter.start(canvas, (why) => emit("failed", { scope: "worker", reason: `painter: ${why}` })) });
+    const lost = (why) => emit("failed", { scope: "worker", reason: `painter: ${why}` });
+    const restored = () => ((lastPainted = null), controller.repaint());
+    emit("renderer", { renderer: painter.start(canvas, lost, restored) });
   } catch (e) {
     emit("renderer", { error: e.message });
     emit("failed", { scope: "worker", reason: `painter: ${e.message}` });
@@ -73,19 +79,15 @@ function startPainter(canvas) {
  * riding its start, and the store sends its want once linked if it differs. The store acks each frame the consumer
  * hands it.
  */
-async function connect({ port, url, certHash, opts, issuedAt, sent }) {
+async function connect({ port, issuedAt, sent }) {
   boot.viewConnect = now();
   downloader = port;
   controller.issuedAt = issuedAt;
   const { store } = controller;
-  const want = store.want(controller.want(), controller.decodeFirst);
-  const connecting = DownloaderClient.connect(url, certHash, {
-    ...opts,
-    want,
-    decodeFirst: store.askedDecoded,
+  store.want(controller.want(), controller.decodeFirst);
+  const connecting = DownloaderClient.join({
     port,
     heldAcks: true,
-    dialled: true,
     onFrame: (f) => controller.take(f),
     onError: ({ frameIndex, reason, lost }) => controller.refused(frameIndex, reason, lost),
   });
@@ -104,7 +106,7 @@ async function connectExact({ port, url, certHash, opts }) {
 async function play({ fps, t0, source }) {
   const cue = pause();
   const { Cine } = await import("./clock.js");
-  if (cue === cues) cine = new Cine({ fps, t0, source, show: (i) => controller.show(i) });
+  if (cue === cues) cine = new Cine({ fps, t0, source, show: (i) => controller.show(i), log: logCine ? [] : null });
 }
 
 function pause() {

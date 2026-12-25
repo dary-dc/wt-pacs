@@ -43,7 +43,7 @@ From the merge note (queue row MERGEPREP, 2026-10-10), what still holds.
   `common/series-bundle`; the client as `client/transport/`, `client/decode/` and `client/contract/` (retired:
   `client/conformance/`).
 * **Not code**: synthetic AV1 golden payloads under `client/contract/av1/` (483 kB of content, the 2.2 MB above on
-  disk), each with its `.sha256`, made by `ingest/coded-frames/make_golden.py`; raw measurement rows under `lab/`. No
+  disk), each with its `.sha256`, made by `ingest/coded-frames/make_golden.py` (at `55da266aa`; in `lab/av1/tools/` since 12-22); raw measurement rows under `lab/`. No
   fetched data, no built binary, no secret, as the merge note checked them on 2026-10-10; not re-checked here.
 
 ## Completely functional: what was run
@@ -128,7 +128,7 @@ within each group, and the groups are ranked by what merging needs first.
 | D8 | `ingest/from-parser/same.py` rebuilds by hand the metadata `from_dicom.py` writes | `same.py:35-37`; `from_dicom.py:51-53` | simplify: one `metadata()` | ~10 |
 | D9 | **the WASM transport**, a second full client in Rust that the product never loads. It duplicates `frame-session.ts` and the gate needs wasm-pack for it. | `client/transport/wasm/` (~780 lines) | **move to lab**, beside `lab/other-clients`. This is structural: propose it first. *Rejected 2026-10-16 by the owner: two product clients ([`CLIENTS.md`](CLIENTS.md) §Proposed: the WASM client as a second product client, row 263).* | ~780 moved |
 | — | the two ingests (`from-dicom`, Python; `from-parser`, Rust) | `docs/ingest/README.md` §4 | **keep**: one reads DICOM, the other is the compiled ingest, and it is phase 1 | — |
-| — | dual-stack bind written twice (QUIC, TCP) | `server.rs:242-273`; `websocket.rs:63-75` | keep: two libraries | — |
+| — | dual-stack bind written twice (QUIC, TCP) | `server.rs:242-273`; `websocket.rs:63-75` | keep: two libraries (corrected 2026-12-24: one helper, `bind_any`, now binds both; the libraries differ only after the socket) | — |
 
 ### 6. Dead code
 

@@ -1,7 +1,7 @@
 pub mod media;
 #[cfg(feature = "telemetry")]
 pub use server_telemetry as record;
-pub mod transport;
+mod transport;
 
 #[cfg(feature = "lab-levers")]
 pub use transport::LabLevers;

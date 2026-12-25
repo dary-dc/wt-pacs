@@ -1,0 +1,13 @@
+wt_url=https://127.0.0.1:4433/
+ws_url=wss://127.0.0.1:4433/
+cert_sha256=652b82de74b291aa2b021d476d488722d796ccf5c60b8053d29ad3478aab1d15
+series=lab/redial-after-drop/run/series.sbnd
+frames=80
+[2m2026-12-23T09:10:16.145581Z[0m [33m WARN[0m [2mseries_server::transport::banner[0m[2m:[0m RWF_NOWAIT is refused here (overlayfs or tmpfs?); every frame costs a blocking-pool round trip. See docs/adr/disk-access.md
+read_fast_path=pooled_pread
+read_ring=not built
+bind=0.0.0.0
+transport=congestion=bbr
+telemetry=absent
+[2m2026-12-23T09:10:16.145852Z[0m [32m INFO[0m [2mseries_server::transport::banner[0m[2m:[0m series-server ready (Media-complete) [3mwt_url[0m[2m=[0mhttps://127.0.0.1:4433/ [3mseries[0m[2m=[0mlab/redial-after-drop/run/series.sbnd
+[2m2026-12-23T09:18:18.489895Z[0m [32m INFO[0m [2mseries_server[0m[2m:[0m shutdown signal received

@@ -19,7 +19,8 @@ limit), so the frame waits for the path's validation, which takes as long as a n
 the product's server refuses 0-RTT today, so the 0-RTT reconnect cannot run without a server change; quinn hides every
 send error, so "migrate on a write error" needs a wrapped socket; quinn's client socket is unconnected with no source
 address set, so a connection that does nothing may move by itself when the route moves; and the server's default
-dual-stack socket sees an IPv4 client as an IPv6 address, so every move resets its round-trip estimate and window. Each
+dual-stack socket saw an IPv4 client as an IPv6 address, so a port-only change reset its round-trip estimate and window,
+until a server patch of 2026-12-21 that keeps them for an IPv4 client (*corrected 2026-12-24*: said every move resets). Each
 is checked first, by an intervention (§5.1).
 
 ## 1. How a native client learns of a change
@@ -99,11 +100,16 @@ built file the lines past each are shifted (*corrected 2026-12-22*: it named `:2
   RTT and the congestion controller (`PathData::from_previous`, `:3069`); **otherwise, IPv6 port-only changes
   included, it starts from the initial RTT (333 ms) and the initial window**, as RFC 9000 §9.4 asks for an address
   change and allows for a port-only one. The reset happens at the move, not on validation.
-* **On the product's server as run by default, every move resets.** It binds `[::]` dual-stack unless `--bind` is given
-  (`server/src/transport/server.rs:279–283`), so an IPv4 client's address arrives as an IPv4-mapped IPv6 address:
-  quinn-udp decodes an `AF_INET6` source as `SocketAddr::V6` (`quinn-udp/src/unix.rs:781–785`), and no `to_canonical`
-  appears in the three crates. `remote.is_ipv4()` is then false, so **a port-only NAT rebinding resets the RTT and the
-  window too** (*source* for each line; the consequence *theory*, checked by I2).
+* **On the product's server as run by default, an IPv4 client's port-only change keeps the window; an IPv6 client's
+  resets.** It binds `[::]` dual-stack unless `--bind` is given (`server/src/transport/server.rs:279–283`), so an IPv4
+  client's address arrives as an IPv4-mapped IPv6 address: quinn-udp decodes an `AF_INET6` source as `SocketAddr::V6`
+  (`quinn-udp/src/unix.rs:781–785`). Unpatched quinn-proto 0.11.19 compares the addresses as they come, so there
+  `remote.is_ipv4()` is false and a port-only NAT rebinding resets the RTT and the window (*source* for each line);
+  since 2026-12-21 the server patches quinn-proto to compare them canonical, so an IPv4 client's port-only change keeps
+  them (*measured*, loopback and a real `[::]` socket,
+  [`../../transport/evidence/port-only-change.md`](../../transport/evidence/port-only-change.md)). A move to a new
+  address resets on any bind (*corrected 2026-12-24*: this bullet said every move resets, a port-only rebinding
+  included, true only before the patch; checked by I2).
 * **Before validation the server sends one datagram.** The new path starts with nothing sent or received
   (`paths.rs:84–85`, `:127–128`); the server may send only while "`self.total_recvd * 3 < self.total_sent +
   bytes_to_send`" is false (`anti_amplification_blocked`, `paths.rs:160`), with one full-MTU datagram allowed on any
@@ -235,7 +241,7 @@ chose, so they wait `S_b`.
 | Wi-Fi lost (to mobile) | `S + next send − a + [2R, 3R] + X(F)` | `S_b + D_os − a + 2R + X(F)` | `S_b + D_os − a + [2R, 3R] + X(f)` | `max(S_b, D_err or D_sil) − a + [2R, 3R] + X(f)` |
 | mobile to Wi-Fi (old path alive for `L`) | nothing until the default moves; then as Wi-Fi lost with `S` → 0, the in-flight answers restarted from a reset window | make-before-break: in-flight answers finish on the old connection; new asks `2R_w + X(F)` on Wi-Fi once dialled, before `L` ends: **no wait beyond the new path's `R_w + X(F)`** | in-flight answers move to Wi-Fi at a reset window: `[2R_w, 3R_w] + X(f)` for them | the old path does not fail before `L`: E-err does nothing until then, then as Wi-Fi lost with `S` → 0 |
 | Wi-Fi fading | the OS's move, then as Wi-Fi lost; losses before | as Wi-Fi lost, `D_os` the OS's decision | as D1 | `D_sil` decides: the only arm that can act before the OS |
-| a carrier NAT rebinding | passive migration, **all arms alike**: `[2R, 3R] + X(f)`, the window kept only for IPv4 with the same IP on a server bound to an IPv4 address; reset on the default dual-stack bind (§2) | the same (no OS signal: D1 does nothing) | the same | the same |
+| a carrier NAT rebinding | passive migration, **all arms alike**: `[2R, 3R] + X(f)`, the window kept for an IPv4 client on either bind, reset for an IPv6 client (§2; *corrected 2026-12-24*: said reset on the default dual-stack bind, true before the server's patch of 2026-12-21, port-only-change.md) | the same (no OS signal: D1 does nothing) | the same | the same |
 | the device's address renewed by the carrier | as C0 for Wi-Fi lost with `S` → 0 | `D_rt` (an address event; no Android callback sourced) `+ 2R + X(F)` | `D_rt + [2R, 3R] + X(f)` | `D_err + [2R, 3R] + X(f)` |
 | IPv4 ↔ IPv6 | dies unless the OS translates (464XLAT, *theory*) | dials the server's other family, if it has one | **impossible**: the server's address cannot change (RFC 9000 §9) | impossible |
 | VPN on | as mobile to Wi-Fi, + the tunnel's UDP (network-change §2) | as mobile to Wi-Fi | as mobile to Wi-Fi | as mobile to Wi-Fi |
@@ -292,7 +298,8 @@ action.
   side of each link: `wifi` 20 ms each way, `cell` 40 ms each way (`R` 40 and 80 ms, inside the phone's measured
   33–48 and 49–111 ms); loss 0 and 1 % on `cell`; rate 50 Mbit/s on both.
 * **The switch, scripted**: Wi-Fi lost = remove `wifi`'s address and routes, then after `S_emul` add the default via
-  `cell` (`S_emul` 0 and 500 ms); Wi-Fi appears = add `wifi` and move the default to it, keep `cell` for `L` = 5 s,
+  `cell` (`S_emul` 0 and 500 ms); Wi-Fi appears = add `wifi` and move the default to it, keep `cell` for `L` = 5 s (the phone's, measured
+  2026-12-22 at `mobile_data_always_on` 0: 1.70–2.08 s, [`network-change.md`](../../transport/evidence/network-change.md) §8),
   then remove `cell`'s default.
 * **Load**: asks one at a time every 937 ms (the phone's pace); and a fill, for the "a download running" state. Frames:
   `dbts_a1`'s, fixed order; the client logs each frame's bytes.

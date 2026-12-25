@@ -12,14 +12,14 @@ export const PRESETS = {
 };
 export const DEFAULT_PRESET = "nearby";
 const STORED = "wt-pacs.data-usage";
-/** The links of the lab's scripts, kept as aliases. */
-const ALIASES = [["fill", "0", "on-demand"], ["window", "v0", "wider"]];
+/** Links' former names for on demand and wider: refused, never read as the default. client/README.md §The viewer */
+const RETIRED = ["fill", "window"];
 
-/** The preset `?preset=` or an alias names, else the one chosen on this device, else the default; throws on a name it does not know. */
+/** The preset `?preset=` names, else the one chosen on this device, else the default; throws on a retired or unknown name. */
 export function presetOf(q, storage = globalThis.localStorage) {
-  const named = [...(q.has("preset") ? [q.get("preset")] : []), ...ALIASES.filter(([k, v]) => q.get(k) === v).map(([, , name]) => name)];
-  if (named.length > 1) throw new Error(`refused: ${named.join(" and ")} — one data usage preset at a time`);
-  const name = named[0] ?? chosen(storage) ?? DEFAULT_PRESET;
+  const retired = RETIRED.find((k) => q.has(k));
+  if (retired) throw new Error(`refused: ?${retired} — ?preset= names the data usage: ${Object.keys(PRESETS).join(", ")}`);
+  const name = q.get("preset") ?? chosen(storage) ?? DEFAULT_PRESET;
   if (!Object.hasOwn(PRESETS, name)) throw new Error(`refused: preset ${JSON.stringify(name)} — ${Object.keys(PRESETS).join(", ")}`);
   return { name, ...PRESETS[name] };
 }

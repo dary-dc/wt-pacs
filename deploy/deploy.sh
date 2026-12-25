@@ -15,6 +15,9 @@ on_branch() {
 }
 
 start() {
+  # The server keeps the visit reports; web's visits.log stays as it was, still nginx's: README §Visit reports.
+  "${compose[@]}" run -q --rm --no-deps --user 0 --entrypoint chown server 10001 /reports >/dev/null 2>&1 ||
+    { failed="start (the reports' folder to the server)"; return 1; }
   "${compose[@]}" up -d --wait --no-build >/dev/null 2>&1 || { failed="start (docker compose up --wait)"; return 1; }
   echo "started"
 }
@@ -27,15 +30,20 @@ checks() {
   head=$(fetch -I "https://$domain/") || true
   grep -qi '^HTTP/2 200' <<<"$head" && grep -qi '^cross-origin-embedder-policy: require-corp' <<<"$head" &&
     grep -qi '^strict-transport-security: max-age=31536000' <<<"$head" || { failed="the page"; return 1; }
+  # The transport on UDP 443 and the page's HTTP/3 cannot share it: README §The transport on UDP 443.
+  [[ ! ${wt_url%/} =~ ^https://[^:/]+(:443)?$ ]] || ! grep -qi '^alt-svc:.*h3' <<<"$head" || { failed="UDP 443 for one of two"; return 1; }
   fetch -m 5 -o /dev/null "http://$domain:8765/" || plain=$?
   [[ $plain =~ ^(7|28|52|56)$ ]] || { failed="no plain-HTTP copy"; return 1; }
   list=$(fetch "https://$domain/series/index.json") || true
   grep -qF "\"$series\"" <<<"$list" || { failed="the list"; return 1; }
   transport=$(fetch "https://$domain/wt/$series/dev-transport.json") || true
-  grep -qF "\"wt_url\": \"https://$domain:4433/" <<<"$transport" && grep -qF '"cert_sha256": ""' <<<"$transport" ||
+  grep -qF "\"wt_url\": \"${wt_url%/}/" <<<"$transport" && grep -qF '"cert_sha256": ""' <<<"$transport" ||
     { failed="a series' transport"; return 1; }
+  # Where the page's `ws` client dials: the file's ws_url, else its wt_url (docs/WIRE.md §The WebSocket mapping).
+  ws=$(sed -n 's/.*"ws_url": "\([^"]*\)".*/\1/p' <<<"$transport")
+  [[ -n $ws ]] || ws=$(sed -n 's/.*"wt_url": "\([^"]*\)".*/\1/p' <<<"$transport")
   ws=$(fetch -o /dev/null -w '%{http_code}' --http1.1 -H 'Connection: Upgrade' -H 'Upgrade: websocket' \
-    -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' "https://$domain:4433/") || true
+    -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' "https://${ws#*://}") || true
   [[ $ws == 101 ]] || { failed="the WebSocket"; return 1; }
   echo "checked at $domain: the page, no plain-HTTP copy, the list, a series' transport, the WebSocket"
 }
@@ -49,7 +57,10 @@ main() {
   domain=$(env_value DOMAIN)
   [[ -n $domain ]] || domain=$(env_value WT_URL | sed -n 's#^[a-z]*://\([^:/]*\).*#\1#p')
   series=$(env_value SERIES)
+  wt_url=$(env_value WT_URL)
+  [[ -n $wt_url ]] || wt_url="https://$domain:4433/"
   [[ -n $domain && -n $series ]] || refuse "deploy/.env names no DOMAIN (nor WT_URL) or no SERIES" 2
+  [[ $(env_value WEB_HOST_NETWORK) != 1 ]] || compose+=(-f deploy/compose.web-host.yml)
   git fetch -q origin claude/release-v0 main
   on_branch "$commit" || refuse "$commit is in neither origin/claude/release-v0 nor origin/main" 2
   # A newer commit is judged by its own checks, an older one by these: README §From an empty host to the internet.

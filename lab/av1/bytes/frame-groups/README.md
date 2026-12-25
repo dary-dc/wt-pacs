@@ -24,7 +24,7 @@ $P lab/av1/bytes/frame-groups/report.py $W
 ```
 
 **`rho.py`** takes each frame's LOCO-I median-predictor residual on the optimized representation's top and low
-streams (`ingest.plan`), and for every pair of adjacent slices and every 64×64 block of frame t at least 8 px from
+streams (`lab/av1/tools/lossless.py`'s `plan`), and for every pair of adjacent slices and every 64×64 block of frame t at least 8 px from
 the edge, the Pearson correlation with frame t + 1's residual at the best integer offset within ±8 px and at
 offset 0; per series the 10th, 50th and 90th percentiles over blocks and pairs. A block where either residual is
 constant (the air around the breast) has no correlation and is left out. **`rho_test.py`** is §2's mutation: frames

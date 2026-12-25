@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "ingest/coded-frames"))
+sys.path.insert(0, str(ROOT / "lab/av1/tools"))
 from make_golden import PAYLOADS, SETS, content  # noqa: E402
 
 FRAMES = 12

@@ -34,6 +34,13 @@ assert.equal(lastError([failed], { i: 2, quality: "failed" }), failed);
 assert.equal(lastError([failed], { i: 3, quality: "optimal" }), failed);
 assert.equal(lastError(["frame 2: refused"], { i: 2, quality: "lossless" }), "frame 2: refused");
 
+/** A lost ask's error leaves the status line once its frame is shown after it, and stands again if lost again after; a lost lossless ask does not leave on any picture. */
+const lostAsk = "frame 22: Failed to fetch dynamically imported module; asked again";
+assert.equal(lastError(["frame 1: refused", lostAsk], { i: 150, quality: "optimal" }, new Map([[22, 2]])), "frame 1: refused");
+assert.equal(lastError([lostAsk], { i: 150, quality: "optimal" }, new Map([[22, 0]])), lostAsk);
+assert.equal(lastError([lostAsk], { i: 22, quality: "optimal" }, new Map([[21, 1]])), lostAsk);
+assert.equal(lastError(["frame 22: lossless: dial; asked again"], { i: 22, quality: "optimal" }, new Map([[22, 1]])), "frame 22: lossless: dial; asked again");
+
 /** The label's colour is its class, and its text says the same beside it: green the neutral *AV1 view*, blue Lossless with a check mark, red a failed check; none on a series without a pair. */
 assert.deepEqual(labelOf("optimal"), { className: "optimal", text: "AV1 view" });
 assert.deepEqual(labelOf("asking"), { className: "asking", text: "AV1 view · fetching lossless…" });

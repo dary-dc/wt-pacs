@@ -2,7 +2,8 @@
 
 Runs the protocol pre-registered in [`docs/decode/README.md`](../../../../docs/decode/README.md) §Grey path
 protocol, pre-registered (at `e0474332`), as written. The session that ran it was given only the protocol. The
-reading is in that file, §Grey path, measured.
+reading is in that file, §Grey path, measured. Run it at `e0474332`: the lines `products.mjs` breaks (4:2:0 grey's
+`neutral()` among them) have since left the client, and it stops naming that commit when one is missing.
 
 ```bash
 lab/av1/tools/tools.sh aom dav1d                      # libaom 3.15.1 (aomenc, aomdec), dav1d 1.5.4; needs meson and ninja

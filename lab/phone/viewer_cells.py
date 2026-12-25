@@ -8,6 +8,7 @@ cells. Standard library only.
   viewer_cells.py --read rows.jsonl
 """
 import argparse
+import itertools
 import json
 import math
 import os
@@ -56,6 +57,8 @@ CELLS = {
     "M": [arm("transferred", "c30", opts={}, memory=True), arm("shared", "c30", opts={"pixels": "shared"}, memory=True)],
     # The product's viewer at reading pace across Wi-Fi lost and back; on-demand has no fill to wait for.
     "S": [arm("nearby", "f937", preset="nearby", switch=WIFI_SWITCH), arm("on-demand", "f937", preset="on-demand", switch=WIFI_SWITCH)],
+    # Its origins are one server each, one controller each; slice 40 asked as the first picture shows, as sent-bytes.md's jump.
+    "C": [arm("jump", "", delivery="exact", during="j40")],
 }
 # A cell whose arms run in their written order, each series' arms together: E's cached open reads its cold open's frames.
 IN_ORDER = {"E"}
@@ -120,6 +123,7 @@ const n = Number(slider.max) + 1;
 const step = %s;
 const value = Number(step.slice(1));
 const atStart = await report();
+if (!atStart.steps) return { schema: atStart.schema ?? null };
 const from = atStart.steps.length;
 const presses = [];
 if (step[0] === "f" || step[0] === "j") {
@@ -171,12 +175,20 @@ WIPE_JS = r"""(async () => {
 FILL_VIEW_JS = "__cells.fillReport.then((r) => r.view && { bytes: r.view.bytes, at: r.view.at })"
 LOADED_JS = "`${JSON.stringify(document.title)} at ${location.pathname}${location.search}`"
 NOT_THE_VIEWER = "not the viewer"
+NO_STEPS = "the viewer's report has no steps"
 
 PAGE_BYTES_JS = "[...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')].reduce((a, e) => a + e.transferSize, 0)"
 
 
 def page_fn(body):
     return f"(async () => {{ {body} }})()"
+
+
+def run_step(page, step):
+    phase = evaluate(page, page_fn(STEP_JS % json.dumps(step)))
+    if "step" not in phase:
+        raise RuntimeError(f"{NO_STEPS} (its schema {phase['schema']}): the deploy's client is older than schema 4, which this driver reads")
+    return phase
 
 
 def parse_origin(text):
@@ -190,8 +202,10 @@ def plan(cells, pairs, origins, seed, series=(None,)):
     """Warm-ups first, one an origin a client; then each cell's pairs, every arm on every origin and series, the arms in turn.
 
     Each block of as many pairs as arms puts each arm first once, in an order `seed` shuffles a block; the origins and
-    series take turns leading each arm's opens. A cell of IN_ORDER keeps its arms' order, each series' arms together."""
-    out = [{"cell": "warm-up", "pair": 0, "origin": o, "series": series[0], **a} for a in WARM_UPS for o in origins]
+    series take turns leading each arm's opens. A cell of IN_ORDER keeps its arms' order, each series' arms together.
+    Cell C opens its places in each of their orders once a block, the block's orders shuffled by `seed`, and warms up with its own arm."""
+    warm_ups = CELLS["C"] if cells == ["C"] else WARM_UPS
+    out = [{"cell": "warm-up", "pair": 0, "origin": o, "series": series[0], **a} for a in warm_ups for o in origins]
     places = [(o, s) for s in series for o in origins]
     for c in cells:
         if c not in CELLS:
@@ -202,6 +216,10 @@ def plan(cells, pairs, origins, seed, series=(None,)):
             random.Random(f"{seed}:{c}:{p // len(arms)}").shuffle(turns)
             k, r = turns[p % len(arms)], p % len(places)
             rotated = places[r:] + places[:r]
+            if c == "C":
+                orders = list(itertools.permutations(places))
+                random.Random(f"{seed}:{c}:{p // len(orders)}").shuffle(orders)
+                rotated = list(orders[p % len(orders)])
             turned = ([(a, pl) for pl in rotated for a in arms] if c in IN_ORDER
                       else [(a, pl) for a in arms[k:] + arms[:k] for pl in rotated])
             opens = [{"cell": c, "pair": p, "origin": o, "series": s, **a} for a, (o, s) in turned]
@@ -362,7 +380,7 @@ def wait_for(page, expression, seconds, what):
 
 def switching(browser, schedule, clock=time.monotonic, sleep=time.sleep):
     """Wi-Fi switched at each (seconds, what) of `schedule` from now, in a thread; the returned join gives each
-    switch's seconds when its command returned. A schedule left early still ends with Wi-Fi enabled."""
+    switch's seconds when its command was issued and when it returned. A schedule left early still ends with Wi-Fi enabled."""
     done, stop, t0 = [], threading.Event(), clock()
 
     def loop():
@@ -370,8 +388,9 @@ def switching(browser, schedule, clock=time.monotonic, sleep=time.sleep):
             for at, what in schedule:
                 if stop.wait(max(0.0, at - (clock() - t0))):
                     break
+                issued = round(clock() - t0, 3)
                 browser.switch_wifi(what)
-                done.append({"what": what, "s": round(clock() - t0, 3)})
+                done.append({"what": what, "issued": issued, "s": round(clock() - t0, 3)})
         finally:
             if not done or done[-1]["what"] != "enable":
                 browser.switch_wifi("enable")
@@ -414,7 +433,7 @@ def run_open(browser, base, arm, series):
         phases = []
         if arm["during"]:
             wait_for(page, "__cells.firstPictureMs !== null || __cells.status !== undefined", 120, "the first picture")
-            phases.append({**evaluate(page, page_fn(STEP_JS % json.dumps(arm["during"]))), "during": True})
+            phases.append({**run_step(page, arm["during"]), "during": True})
         fills = arm.get("preset") != "on-demand"
         wait_for(page, f"(({'__cells.fillMs !== null' if fills else 'true'}) && __cells.firstPictureMs !== null) || __cells.status !== undefined || __cells.errors.length > 0",
                  120, "the fill and the first picture" if fills else "the first picture")
@@ -428,7 +447,7 @@ def run_open(browser, base, arm, series):
         for step in filter(None, arm["steps"].split(",")):
             joined = switching(browser, arm["switch"]) if arm.get("switch") else None
             try:
-                phases.append(evaluate(page, page_fn(STEP_JS % json.dumps(step))))
+                phases.append(run_step(page, step))
             finally:
                 if joined:
                     row["switches"] = joined()
@@ -481,13 +500,24 @@ def wire_mb(rows):
     return sum((r.get("report") or {}).get("view", {}).get("bytes") or 0 for r in rows if r.get("kind") == "open") / 1e6
 
 
+def no_devtools(port, error):
+    return (f"refused: Chrome's DevTools did not answer on port {port} ({error}); they sleep while Chrome is in the background: "
+            "bring Chrome to the front, then run again (the rows so far are kept)")
+
+
 def drive(a):
     origins = dict(parse_origin(o) for o in a.origin)
     browser = Desktop(a.port) if a.desktop else Phone(a.adb, a.port)
     if "S" in a.cells.split(",") and not (a.wifi and a.cells == "S"):
         raise SystemExit("refused: cell S switches the phone's Wi-Fi itself, starting each open on it: --cells S --wifi, alone")
+    if "C" in a.cells.split(",") and a.cells != "C":
+        raise SystemExit("refused: cell C's origins are controllers, not hosts: --cells C, alone")
     if browser.state().get("wifi") and not a.wifi:
         raise SystemExit("refused: the phone's Wi-Fi is on and the cells are cellular; --wifi runs them on it")
+    try:
+        devtools.tabs(browser.port)
+    except OSError as e:
+        raise SystemExit(no_devtools(a.port, e))
     try:
         with open(a.out) as f:
             rows = [json.loads(line) for line in f if line.strip()]
@@ -515,12 +545,19 @@ def drive(a):
         if wire_mb(rows) > a.most_mb:
             print(f"stopped: {wire_mb(rows):.0f} MB on the wire, over --most-mb {a.most_mb}", flush=True)
             break
-        r = {"kind": "open", "at": time.time(), **o, **run_open(browser, origins[o["origin"]], o, o["series"])}
+        try:
+            r = {"kind": "open", "at": time.time(), **o, **run_open(browser, origins[o["origin"]], o, o["series"])}
+        except OSError as e:
+            out.close()
+            raise SystemExit(no_devtools(a.port, e))
         write(r)
         print(f"{o['cell']} {o['pair']} {o['origin']} {o['series'] or ''} {o['arm']}: {'ok' if r['ok'] else r['failure']}", flush=True)
         if not r["ok"] and r["failure"].startswith(NOT_THE_VIEWER):
             out.close()
             raise SystemExit(f"refused: {o['origin']}'s / is {r['failure'][len(NOT_THE_VIEWER) + 2:]}; a host of several series wants --series")
+        if not r["ok"] and r["failure"].startswith(NO_STEPS):
+            out.close()
+            raise SystemExit(f"refused: on {o['origin']}, {r['failure']}; deploy a newer client there")
         failed = 0 if r["ok"] else failed + 1
         if failed == FAILED_IN_A_ROW:
             print(f"stopped: {failed} opens failed in a row", flush=True)
@@ -561,19 +598,19 @@ def measures(row):
 
 def across_switch(row):
     """Cell S: the reader's steps from Wi-Fi off to the walk's end, on the steps' clock, against the steps before it;
-    frames held, the steps after Wi-Fi off before the first that waited over 100 ms or passed unpainted."""
+    steps painted, the steps after Wi-Fi off before the first that waited over 100 ms or passed unpainted."""
     phase = next(ph for ph in row["phases"] if ph["step"][0] == "f")
-    times = {s["what"]: phase["startMs"] + s["s"] * 1000 for s in row.get("switches") or []}
+    times = {s["what"]: phase["startMs"] + s["issued"] * 1000 for s in row.get("switches") or []}
     if not {"disable", "enable"} <= times.keys():
         return {"S: switches done": len(times)}
     steps = row["report"]["steps"][phase["from"]:phase["to"]]
     before = [w for at, _, w in steps if at < times["disable"] and w is not None]
     during = [w for at, _, w in steps if at >= times["disable"]]
     painted = [w for w in during if w is not None]
-    held = next((k for k, w in enumerate(during) if w is None or w > 100), len(during))
+    painted_in_a_row = next((k for k, w in enumerate(during) if w is None or w > 100), len(during))
     return {"S: longest wait before the switch, ms": before and max(before), "S: longest wait across it, ms": painted and max(painted),
             "S: steps across it over 100 ms": sum(w > 100 for w in painted), "S: steps across it passed by unpainted": during.count(None),
-            "S: frames held at Wi-Fi off": held, "S: errors": sum((row["report"].get("errors") or {}).values())}
+            "S: steps painted after Wi-Fi off": painted_in_a_row, "S: errors": sum((row["report"].get("errors") or {}).values())}
 
 
 def decode_ms(row):

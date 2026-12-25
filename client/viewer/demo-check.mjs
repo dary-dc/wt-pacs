@@ -104,7 +104,7 @@ async function pass(browser, query) {
   };
   const shown = (i, after) => until((l) => l.some((e) => e.id === "overlay" && e.text && e.frame === i + 1 && e.t > after), 30000);
   const n = lossyMeta.frameCount;
-  const filling = !query.includes("fill=0");
+  const filling = !query.includes("preset=on-demand");
   const status = async () => (await log()).findLast((e) => e.id === "status")?.text;
   const arrived = async () => Number((await status())?.match(/received (\d+)/)?.[1] ?? 0);
   const ahead = [];
@@ -233,7 +233,7 @@ const browser = await createRequire(import.meta.url)("playwright").chromium.laun
 const report = { id, exactId, passes: [] };
 try {
   await serve(dir);
-  for (const query of ["", "&fill=0"]) {
+  for (const query of ["", "&preset=on-demand"]) {
     const r = await pass(browser, query);
     judge(r);
     check(JSON.stringify(r.labels) === JSON.stringify(LABELS), `${query}: the label ran ${JSON.stringify(r.labels)}, not ${JSON.stringify(LABELS)}`);
@@ -252,7 +252,7 @@ try {
   for (const f of [`${id}.sbnd`, `${id}.metadata.json`, `${exactId}.sbnd`]) symlinkSync(path.resolve(file(f)), `${T}/${f}`);
   writeFileSync(`${T}/${exactId}.metadata.json`, JSON.stringify(bad));
   await serve(T);
-  const r = await pass(browser, "&fill=0");
+  const r = await pass(browser, "&preset=on-demand");
   // The pass's second `l` lands on the failed label, so it asks again (the retry) and fails again; away and back, the view stays labelled failed.
   const RETRIED = [LABELS[0], LABELS[1], FAILED, LABELS[1], FAILED, LABELS[0], FAILED];
   check(JSON.stringify(r.labels) === JSON.stringify(RETRIED), `a wrong digest, \`l\` and its retry: the label ran ${JSON.stringify(r.labels)}, not ${JSON.stringify(RETRIED)}`);
