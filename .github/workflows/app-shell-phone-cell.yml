@@ -206,7 +206,13 @@ jobs:
           adb shell dumpsys webviewupdate | grep -i "current webview package" | tee out/stock-webview.txt
           APK=kit/viewer-shell-dbts_a1.apk ROUNDS=1 OUT=out/vs lab/viewer-shell/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json stock
           python3 lab/viewer-shell/verdict.py out/vs/rows.jsonl | tee out/vs/verdict.txt
-      - name: Dry run, the app's cost on dbts_a1, one round
+      - name: Dry run, A5, the shell with the server's UDP port dropped, 5 visits
+        if: always()
+        run: |
+          sleep 5
+          APK=kit/viewer-shell-dbts_a1.apk OUT=out/udp-dropped lab/viewer-shell/android/udp_dropped.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json stock
+          python3 lab/viewer-shell/sessions.py out/udp-dropped/rows.jsonl out/udp-dropped/host-stock-ws/relay.log | tee out/udp-dropped/sessions.txt
+          sudo iptables -S INPUT | tee out/udp-dropped/rule-after.txt
         if: always()
         run: |
           python3 -B lab/app-client-cost/costs_test.py

@@ -103,6 +103,8 @@ CHECK="/client/viewer/index.html?check=1&deadline=300"
 for round in $(seq "$ROUNDS"); do
   adb shell pm clear "$PKG" >/dev/null
   visit "$round" first check "$CHECK"
+  # VISITS=first: the first visit only, every round (udp_dropped.sh).
+  [[ ${VISITS:-all} == first ]] && continue
   # A first visit that never reports will not report on a repeat: the arm stops, its row kept.
   tail -1 "$OUT/rows.jsonl" | grep -q '"result": {"timeout"' && break
   visit "$round" again check "$CHECK"
