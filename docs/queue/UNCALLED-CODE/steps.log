@@ -1,0 +1,25 @@
+FAIL: scripts/comment_budget.sh
+   0.18     74    410  client/view/controller.js
+   0.18     26    144  client/view/view.js
+
+2 file(s) over budget: 0.18 comment lines per code line, floor 10.
+Cut the comment, or move it to docs/ and leave a pointer. CLAUDE.md#comments
+FAIL: python3 scripts/check_links.py
+PATH docs/client/evidence/navigation-memory.md:160: `client/paint/painter.js`
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+PATH docs/reviews/understand/clean.md:45: `client/paint/painter.js`
+checked 529 files, 5369 links, 6580 backticked paths (441 named beside their commit or removal); 5 unresolved
+FAIL: bash client/scripts/check_worker_safe.sh
+missing client/transport/ts/dist/ws-session.js — build both clients first: client/transport/ts/build.sh and client/transport/wasm/build.sh (README.md §Prerequisites)
+FAIL: node client/contract/run.mjs
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v22.24.0
+ok=37 bad=4
+
+[exited with code 0]
+
+Rerun after c6f4ea4ad: comment budget ok; check_links 3 unresolved (docs/cloud-queue.md x2, pre-existing; 1 counted as before on release-v0); TS build ok; check_worker_safe and contract need the WASM client (not built: no wasm-pack); viewer page check needs the decoder vendor.
