@@ -77,8 +77,9 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   Owed: the same for computers (queued), the port to our worker (running), Valdi's custom view read.
 * **Can the app be Rust completely** (2026-12-25): [`../app/evidence/rust-only-how-far.md`](../app/evidence/rust-only-how-far.md),
   each need by route on both phones and the Rust toolkits from their own pages; read, not run; no Swift needed on the
-  iPhone, Android's callbacks need Java bytecode (ours, a crate's or a toolkit's); `claude/rust-only-how-far` from
-  `claude/channels-joined`, a draft PR into it; its blind review next.
+  iPhone, Android's callbacks need Java bytecode (a crate's or a toolkit's, no route needs ours, theory);
+  `claude/rust-only-how-far` from `claude/channels-joined`, draft PR 889; reviewed blind, one blocker (the web view's
+  client classes are not a must), corrected in place 2026-12-25; the fix's review next.
 
 ## Owed
 

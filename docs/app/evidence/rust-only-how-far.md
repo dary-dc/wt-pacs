@@ -24,14 +24,22 @@ page), **derived** (from those), **theory**, **estimate** (a line count not take
    an abstract class. What Rust reaches without our Java is what the NDK gives (`NativeActivity`: "There is no need to
    derive from this class", S1; window, input, configuration, window flags, the socket's network, S2, S5) and every plain
    call to a Java object over JNI.
-3. **So on Android the count by route is** (*derived*, lines *estimate* unless marked): **C** about 10 to 40 lines of
-   Java or Kotlin we write, or none if we take a crate's prebuilt bytecode (§2); **A and B** a web view needs its client
-   classes, about 100 to 300 lines of Kotlin, or 1 445 lines a tool writes for us (Tauri's wry, *read*, §3).
+3. **So on Android every route can have no Java or Kotlin of ours** (*theory*, not run): the Java that is left is a
+   library's or a tool's (AndroidX `GameActivity`, a crate's prebuilt dex, Tauri's wry). The web view needs no client
+   class of ours for the one load we make: `shouldOverrideUrlLoading` "is not called for navigations which the app
+   initiated with loadUrl()" (S9), so a bare `WebView`, made and loaded by JNI calls, can show our page served on
+   loopback by our Rust, the link a loopback WebSocket (§1.1). Its client classes are the simplest way, not the only one:
+   about 100 to 300 lines of Kotlin of ours (*estimate*), or 1 445 lines a tool writes (wry, *read*, §3). Not read:
+   whether `NativeActivity`'s taken surface lets a view draw over it, and the manifest's leave for cleartext to
+   `127.0.0.1`.
 4. **The system's word on a network change is the one need with no C route on Android** (S5: no callback in the NDK's
    networking group; S6: apps targeting API 30 "cannot use the `bind()` function on `NETLINK_ROUTE` sockets"). Three
    ways in: 9 lines of Kotlin (the Compose trial's `watchNetwork`, *read*); a prebuilt receiver from
    `jni-min-helper` (S8) fed by `registerNetworkCallback(NetworkRequest, PendingIntent)` (S4b), no Java of ours
-   (*theory*, not run); or polling `getActiveNetwork` over JNI, no Java, at the poll's delay (*theory*).
+   (*theory*, not run); a crate that does exactly this, netwatcher 0.8.0, whose 81-line Java extends `NetworkCallback`
+   and is loaded as prebuilt dex, no Java of ours (*read*, S27; it reports interface and address changes over all
+   networks, not the default network's change our core re-dials on, so whether that is enough is a trial's); or polling
+   `getActiveNetwork` over JNI, no Java, at the poll's delay (*theory*).
 5. **The screens are the larger question, and that is the toolkit's, not the language's** (§4): none of the Rust toolkits is past "work in progress" or
    "experimental" on phones by its own words; Slint is the one with a phone guide for both, the soft keyboard and the
    safe areas documented (S15), and on Android it does that with 1 190 lines of its own Java compiled into a `.dex` its
@@ -43,9 +51,10 @@ page), **derived** (from those), **theory**, **estimate** (a line count not take
    wry's web view ourselves, through the handles `with_webview` gives (the JNI environment, activity and `WebView`; the
    `WKWebView` and its `UIViewController`, S19), *theory*.
 
-"Two languages new to us" is therefore **a cost of routes A and B on Android** (a web view's client classes), a few
-dozen lines on route C on Android, and nothing on the iPhone; on every route the larger new code is the screens, in
-whichever language draws them (*derived*).
+"Two languages new to us" is therefore **not a must on any route**: nothing on the iPhone (*derived*), and on Android
+no Java or Kotlin of ours on any route (*theory*), with a library's or a tool's Java in the package; writing a few dozen
+lines (the network's word) or a web view's client classes (routes A and B) is the simpler way, not the only one. On
+every route the larger new code is the screens, in whichever language draws them (*derived*).
 
 ## 1. What the app needs, need by need
 
@@ -57,8 +66,8 @@ Cells: **R** Rust reaches it (C interface, NDK, objc2, or a plain JNI call; no c
 
 | need | A | B | C | how, labelled |
 | --- | --- | --- | --- | --- |
-| start, lifecycle | R or T | R or T | R | `NativeActivity` "can simply declare it in your manifest, and use the NDK APIs from there" (S1); android-activity: "the only way to build a native Android application purely in Rust without any Java or Kotlin code at all" (S3); a web view needs an `Activity` that hosts views: T (wry's `WryActivity.kt`, 204 lines, *read*) or J |
-| a web view | J or T | J or T | — | `WebView` is a Java class; created by JNI calls (R), but serving our page needs `WebViewClient`, a "public class" to extend for `shouldInterceptRequest` (S9); wry: `RustWebViewClient.kt` 314 lines (*read*) |
+| start, lifecycle | R or T | R or T | R | `NativeActivity` "can simply declare it in your manifest, and use the NDK APIs from there" (S1); android-activity: "the only way to build a native Android application purely in Rust without any Java or Kotlin code at all" (S3); a web view needs an `Activity` that hosts views: T (AndroidX `GameActivity`; wry's `WryActivity.kt`, 204 lines, *read*) or J; whether `NativeActivity`'s taken surface lets a view draw is not read |
+| a web view | R or T | R or T | — | `WebView` is a Java class, made and loaded by JNI calls (R, *theory*): `shouldOverrideUrlLoading` "is not called for navigations which the app initiated with loadUrl()" (S9), and our page is served on loopback by our Rust, cleartext to `127.0.0.1` allowed in the manifest (T, *theory*). `WebViewClient`, a "public class" (S9), is needed only to serve the page by `shouldInterceptRequest`: wry's `RustWebViewClient.kt`, 314 lines (*read*) |
 | link page ↔ Rust | J, T or R | J, T or R | — | a `@JavascriptInterface` object or `WebMessagePort.WebMessageCallback` (a "public static abstract" class, S9): J or T; a loopback WebSocket served by Rust needs neither (R, *theory*; *WA* §5.1) |
 | a layer under the page | — | J or R | — | `SurfaceHolder.Callback` is a "public static interface" (S9), so a dynamic proxy can implement it (R through S8's prebuilt handler, *theory*); the trial's callback is 14 lines of Kotlin (*read*) |
 | the surface for our painter | R | R | R | `ANativeWindow` from the NDK (S2); from a Java `Surface` by `ANativeWindow_fromSurface` (*read*, `lab/compose-app/core/src/android.rs`) |
@@ -68,7 +77,7 @@ Cells: **R** Rust reaches it (C interface, NDK, objc2, or a plain JNI call; no c
 | screen reader | — (the web view's) | — (the web view's) | T | Android's accessibility tree is Java (`AccessibilityNodeProvider`, *theory*); AccessKit's Android adapter (§4) |
 | safe areas | — (the page's CSS) | — (the page's CSS) | R | `onContentRectChanged` in `ANativeActivityCallbacks` (S2); the window's insets by plain JNI calls (*theory*) |
 | rotation | R | R | R | `onConfigurationChanged` and `AConfiguration` (S2) |
-| network change | J, T or R | J, T or R | J, T or R | §Answer 4 |
+| network change | J, T or R | J, T or R | J, T or R | §Answer 4; T by netwatcher 0.8.0's prebuilt Java (S27), its scope there |
 | choosing a network | R | R | R | `android_setsocknetwork` "Set the network to be used by the given socket file descriptor … Available since API level 23"; "The Java signed long value can be safely cast to a net_handle_t" (S5) |
 | keeping the screen on | R | R | R | `ANativeActivity_setWindowFlags`: "Calls getWindow().setFlags() of the given activity … can be called from *any* thread" (S2) |
 | links that open the app | T, R | T, R | T, R | the intent filter is manifest XML (T); the opening `Intent` read by JNI calls (R); `onNewIntent` is not among `NativeActivity`'s callbacks (S1), so a link to an open app relaunches it or needs J (*theory*) |
@@ -87,7 +96,7 @@ Cells: **R** Rust reaches it (C interface, NDK, objc2, or a plain JNI call; no c
 | touch, slider, lists | — | — | R | the toolkit's (§4) |
 | text entry | — | — | R | `UITextInput` bound in `objc2-ui-kit` 0.3.2 (*read*); a toolkit must implement it (§4) |
 | screen reader | — | — | R | `UIAccessibilityElement` bound (*read*); a toolkit must expose it (§4) |
-| safe areas, rotation | — / R | — / R | R | `UIView`'s `safeAreaInsets` and `viewWillTransitionToSize:` are Objective-C (*theory*: names not each read in the binding) |
+| safe areas, rotation | — / R | — / R | R | `safeAreaInsets` (`UIView.rs`) and `viewWillTransitionToSize:` (`UIViewController.rs`) bound in `objc2-ui-kit` 0.3.2 (*read*) |
 | network change | R | R | R | `nw_path_monitor_create`, C, iOS 12 (*WA* O101) |
 | choosing a network | R | R | R | `nw_parameters` with a required interface, C (*WA* §5.15; *theory* for quinn's own socket) |
 | keeping the screen on | R | R | R | `UIApplication`'s `idleTimerDisabled`, Objective-C (bound, *read*) |
@@ -101,13 +110,14 @@ Cells: **R** Rust reaches it (C interface, NDK, objc2, or a plain JNI call; no c
 
 | route | Android: Rust | Android: Java or Kotlin ours | Android: written by a tool | iPhone: Rust | iPhone: Swift or Objective-C | iPhone: written by a tool |
 | --- | --- | --- | --- | --- | --- | --- |
-| A | 3 287 kept, the link's end 100 to 300 (*estimate*) | 11 with Tauri (its `MainActivity.kt`, *read*), or 100 to 300 without (*estimate*) | wry's 1 445 Kotlin, Tauri's 2 279-line Kotlin library, 170 lines of Kotlin build code (*read*, S19) | 3 287 kept, the link's end 100 to 300 (*estimate*) | 0 (Tauri's iOS template has no Swift; its 831-line Swift package serves plugins, *read*) | `main.mm` 6 lines, XcodeGen's `project.yml` 175 (*read*, S19) |
-| B | 3 287 kept, the paint's place under the page and the controls' messages 200 to 500 (*estimate*) | 14 to 80: the surface callback (14 in the trial, *read*) and moving the web view into a layout (*estimate*); 0 if both go through JNI calls and a prebuilt proxy (*theory*) | as A | 3 287 kept, the layer and messages 200 to 500 (*estimate*) | 0 (*derived*, §1.2) | as A |
-| C | 3 287 kept, the screens 500 to 1 500 and the platform's edges 100 to 200 (*estimate*) | 0 to 40: the network's word (9 in the trial, *read*) or none (§Answer 4) | the manifest, Gradle's build for the bundle (S11), the toolkit's own Java (Slint: 1 190, *read*) or `GameActivity` | the same Rust (*estimate*) | 0 (*derived*) | `Info.plist`, the project (Slint's comes from XcodeGen, S15) |
+| A | 3 287 kept, the link's end 100 to 300 (*estimate*) | 0 by JNI calls and a loopback link (*theory*, §Answer 3); 11 with Tauri (its `MainActivity.kt`, *read*); 100 to 300 with the client classes, the simplest way (*estimate*) | with Tauri: wry's 1 445 Kotlin, Tauri's Kotlin library 2 279 (`src/main`, tests apart), its template's build code 297 (138 `.kts` and 159 Kotlin in `buildSrc`) (*read*, 3.0.0-alpha.7, S19) | 3 287 kept, the link's end 100 to 300 (*estimate*) | 0 (Tauri's iOS template has no Swift; its 831-line Swift package serves plugins, *read*) | `main.mm` 6 lines, XcodeGen's `project.yml` 175 (*read*, S19) |
+| B | 3 287 kept, the paint's place under the page and the controls' messages 200 to 500 (*estimate*) | 0 if the web view, the surface callback and the layout go through JNI calls and a prebuilt proxy (*theory*); 14 to 80 written the simple way: the surface callback (14 in the trial, *read*) and moving the web view into a layout (*estimate*) | as A | 3 287 kept, the layer and messages 200 to 500 (*estimate*) | 0 (*derived*, §1.2) | as A |
+| C | 3 287 kept, the screens 500 to 1 500 and the platform's edges 100 to 200 (*estimate*) | 0 to 40: the network's word (9 in the trial, *read*), or none by netwatcher's or jni-min-helper's prebuilt Java, or by polling (§Answer 4) | the manifest, Gradle's build for the bundle (S11), the toolkit's own Java (Slint: 1 190, *read*) or `GameActivity` | the same Rust (*estimate*) | 0 (*derived*) | `Info.plist`, the project (Slint's comes from XcodeGen, S15) |
 
 ## 3. Tauri as the holder of our page
 
-*Source and read* (S18, S19, `wc -l` on the `dev` branches and on wry 0.58.2). Tauri states phones as "iOS/iPadOS | 9 and
+*Source and read* (S18, S19, `wc -l` on the 3.0.0-alpha.7 crates, which are the `dev` branch's 3.0, and on wry 0.58.2;
+stable is 2.13.1; the documentation quoted is v2's). Tauri states phones as "iOS/iPadOS | 9 and
 above" and "Android | 7 and above (currently 8 and above)"; licence "MIT or MIT/Apache 2.0 where applicable";
 maintained by "The Tauri Programme within The Commons Conservancy". "The tauri android init and tauri ios init
 commands create the Android and iOS projects in gen/android/ and gen/apple/" (S18).
@@ -161,6 +171,16 @@ is still Java in our package, built by Gradle or by the toolkit's own `build.rs`
 * A **R** cell means a binding or a C interface exists and was read or quoted; it does not mean we have called it.
   Each one becomes measured only in a trial (the all-Rust trial takes route C).
 
+## Corrected 2026-12-25, after a blind review
+
+* Withdrawn: "**A and B** a web view needs its client classes" and the closing "**a cost of routes A and B on
+  Android**". `shouldOverrideUrlLoading` is not called for an app's own `loadUrl` (S9), so the client classes are the
+  simple way, not a must: on Android no route needs Java or Kotlin of ours (*theory*). Answer 3, §1.1, §2 and the plain
+  words corrected.
+* Added: netwatcher 0.8.0 as a crate that already carries the network's word on Android, with its scope (S27).
+* Tauri's counts said to be of 3.0.0-alpha.7 (`dev`); the template's build code is 297 lines with `buildSrc`, not the
+  170 first given; the library's 2 279 is `src/main`. §1.2's safe areas and rotation are *read*, no longer *theory*.
+
 ## Sources (fetched 2026-12-25 UTC)
 
 * S1 Android, `NativeActivity`: https://developer.android.com/reference/android/app/NativeActivity — "Convenience for implementing an activity that will be implemented purely in native code … There is no need to derive from this class; you can simply declare it in your manifest, and use the NDK APIs from there."
@@ -171,7 +191,7 @@ is still Java in our package, built by Gradle or by the toolkit's own `build.rs`
 * S6 Android, identifiers: https://developer.android.com/training/articles/user-data-ids — for apps targeting Android 11: "Apps cannot use the `bind()` function on `NETLINK_ROUTE` sockets."; "most developers should use the higher-level APIs of `ConnectivityManager`".
 * S7 Java, `Proxy`: https://developer.android.com/reference/java/lang/reflect/Proxy — "A *dynamic proxy class* … is a class that implements a list of interfaces"; `InMemoryDexClassLoader`: https://developer.android.com/reference/dalvik/system/InMemoryDexClassLoader — "loads classes from a buffer containing a DEX file", API 26.
 * S8 `jni-min-helper` 0.4.7 (crates.io, read): "Minimal helper for `jni-rs`, supporting dynamic proxies, Android dex embedding, runtime permission request and broadcast receiver"; its prebuilt Java is 156 lines (`java/*.java`); "MIT OR Apache-2.0".
-* S9 Android: `WebViewClient` (https://developer.android.com/reference/android/webkit/WebViewClient, "public class"), `WebMessagePort.WebMessageCallback` ("public static abstract"), `SurfaceHolder.Callback` ("public static interface"), `WebView.addJavascriptInterface` ("annotated with `JavascriptInterface` can be accessed from JavaScript").
+* S9 Android: `WebViewClient` (https://developer.android.com/reference/android/webkit/WebViewClient, "public class"), `WebMessagePort.WebMessageCallback` ("public static abstract"), `SurfaceHolder.Callback` ("public static interface"), `WebView.addJavascriptInterface` ("annotated with `JavascriptInterface` can be accessed from JavaScript"); `WebViewClient.shouldOverrideUrlLoading`: "If a WebViewClient is not provided, by default WebView will ask Activity Manager to choose the proper handler for the URL."; "this is not called for navigations which the app initiated with loadUrl()".
 * S10 objc2 0.6.5 `define_class!`: https://docs.rs/objc2/latest/objc2/macro.define_class.html — "Create a new Objective-C class … You can specify protocols that the class should implement, along with any required/optional methods for said protocols." S10b `objc2-ui-kit` 0.3.2 and `objc2-web-kit` 0.3.2 (docs.rs and the crate's source, read): `UIApplicationMain`, `UITextInput`, `UIAccessibilityElement`, `UIDocumentPickerViewController` bound; `WKWebView` under `#[cfg(target_os = "macos")]`.
 * S11 Android App Bundle: https://developer.android.com/guide/app-bundle — "From August 2021, new apps are required to publish with the Android App Bundle on Google Play."
 * S12 wry 0.58.2 (crates.io, read): `src/wkwebview/ios/WKWebView.rs` ("imported from `objc2-web-kit` and modified to match iOS", 625 lines), `src/wkwebview/class/url_scheme_handler.rs` (379), `src/android/kotlin/*.kt` (1 445).
@@ -181,7 +201,7 @@ is still Java in our package, built by Gradle or by the toolkit's own `build.rs`
 * S16 Slint's Android backend (read, `master`): `internal/backends/android-activity/java/SlintAndroidJavaHelper.java` (1 190 lines: `SlintInputConnection extends BaseInputConnection`, `WindowInsets`), `build.rs` (82, `javac` and a dexer), `javahelper.rs` (`include_bytes!(… "/classes.dex")`, `InMemoryDexClassLoader::new`).
 * S17 AccessKit: https://github.com/AccessKit/accesskit (README: the Android and iOS adapters; "They don't yet support rich text or hypertext"); its winit adapter's README: "The Android implementation of this adapter currently only works with GameActivity".
 * S18 Tauri: https://github.com/tauri-apps/tauri (README), https://v2.tauri.app/develop/plugins/develop-mobile/ ("Plugins can run native mobile code written in Kotlin (or Java) and Swift"; "A Tauri plugin for Android is defined as a Kotlin class …"; "A Tauri plugin for iOS is defined as a Swift class …"; "While Tauri doesn't directly provide a mechanism to call Rust from your plugin code, using JNI on Android and FFI on iOS allows plugins to call shared code"), https://v2.tauri.app/start/project-structure/.
-* S19 Tauri and wry source (read, `dev`): `crates/tauri-cli/templates/mobile` (`MainActivity.kt` 11, build Kotlin 170, `main.mm` 6, `project.yml` 175), `crates/tauri/mobile/android` (2 279 Kotlin), `ios-api/Sources` (831 Swift); wry `src/android/mod.rs` (`jni_handle`: "the jni evironment, Android activity and WebView"), `src/android/main_pipe.rs` (`setContentView`), tao `platform_impl/ios/window.rs` and its Android window handle.
+* S19 Tauri and wry source (read, the crates tauri and tauri-cli 3.0.0-alpha.7, `dev`'s 3.0): `templates/mobile` (`MainActivity.kt` 11; build code 297: `.kts` 138, `buildSrc` Kotlin 159; `main.mm` 6, `project.yml` 175), `mobile/android` (2 279 Kotlin in `src/main`, 49 more in its tests), `ios-api/Sources` (831 Swift); wry `src/android/mod.rs` (`jni_handle`: "the jni evironment, Android activity and WebView"), `src/android/main_pipe.rs` (`setContentView`), tao `platform_impl/ios/window.rs` and its Android window handle.
 * S20 winit: https://github.com/rust-windowing/winit (`FEATURES.md`: "Mobile – iOS – Android"; "Platform features are not" taken care of by the core maintainers; `winit-android/src/lib.rs` on `NativeActivity` and `GameActivity`).
 * S21 egui: https://github.com/emilk/egui (README, eframe's README and changelog).
 * S22 Dioxus: https://github.com/DioxusLabs/dioxus, https://dioxuslabs.com/learn/0.7/guides/platforms/mobile ("rendered with either the platform's WebView or experimentally with WGPU"), https://github.com/DioxusLabs/blitz.
@@ -189,6 +209,7 @@ is still Java in our package, built by Gradle or by the toolkit's own `build.rs`
 * S24 Xilem: https://github.com/linebender/xilem (README, Masonry's README); https://github.com/rust-mobile/android-view ("WIP: Implement an Android view in Rust").
 * S25 Bevy: https://github.com/bevyengine/bevy (README, `examples/README.md`).
 * S26 Freya https://github.com/freya-rs/freya (`examples/android/README.md`); GPUI https://github.com/zed-industries/gpui; Iced, Floem, Kas: their READMEs.
+* S27 netwatcher 0.8.0 (crates.io, read; "MIT", updated 2026-08-17): README "| Android  | 5.0         | ✅    | ✅     | Watch requires extra setup."; `java/net/octet_stream/netwatcher/NetwatcherSupportAndroid.java` (81 lines, extends `NetworkCallback`: `onAvailable`, `onLost`, `onCapabilitiesChanged`, `onLinkPropertiesChanged`) compiled to dex by its `build.rs`, loaded by `DexClassLoader` in `watch_android.rs`; the context from `ndk-context`.
 
 ## For the owner, in plain words
 
@@ -196,14 +217,15 @@ Can the phone app be written only in Rust? On the iPhone, yes: everything the ap
 called from Rust, including the web view, and a widely used library already does it that way. The only things in
 other forms are configuration files Apple's tools need.
 
-On Android, nearly: the system tells an app about a network change only by calling a Java class the app supplies,
-and Rust cannot make a Java class. That costs us nine lines of Kotlin (what our trial wrote), or none if we use a small
-library that ships the Java ready-made, or none if we ask the system every so often instead of being told. Keeping our
-web page (routes A and B) costs more Java on Android, because the web view only talks to Java classes: either a
-hundred or so lines of our own, or about 1 450 lines that Tauri writes and keeps for us.
+On Android, very likely yes too, though nothing was tried: the system tells an app about a network change only by
+calling a Java class the app supplies, and Rust cannot make a Java class. But libraries ship such classes ready-made;
+one (netwatcher) does exactly this job, though it reports changes of the network interfaces, not the "which network
+is the default" change our code re-dials on. Or we write nine lines of Kotlin, as our trial did. Keeping our web page
+(routes A and B) needs no Java of ours either if our Rust serves the page on the phone itself and the web view just
+loads it; the usual way, with a hundred or so lines of Kotlin, or Tauri's ready-made 1 450, is simpler, not required.
 
-So "two new languages" is not the cost of an app. It is a few dozen lines on Android, nothing on the iPhone, and a
-larger but tool-written amount if we keep the page on Android. The real cost of an all-Rust app is elsewhere: every
+So "two new languages" is not the cost of an app: nothing on the iPhone, and on Android at most a few dozen lines
+of ours on any route, possibly none, with other people's Java in the package. The real cost of an all-Rust app is elsewhere: every
 screen written again in a Rust toolkit, and none of those toolkits says it is finished on phones. Slint comes
 closest; on Android it does its typing and its screen-edge handling with its own Java, and no toolkit names an app in
 a store. Whether one of them is good enough is what the all-Rust trial on the emulator and simulator should show.
