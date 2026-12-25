@@ -23,6 +23,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 * **Merged 2026-12-24:** the cases only a reconnect serves (#821, [`../native/evidence/reconnect-only-cases.md`](../native/evidence/reconnect-only-cases.md);
   owed: the owner's run of `lab/visit-report/pauses.py` on the deployment's reports); the memory rule that follows the device, a
   design (#820, [`../native/evidence/memory-that-follows-the-device.md`](../native/evidence/memory-that-follows-the-device.md); owed: peak resident memory by part, the phone test of its §5); phones first in the pages (#824).
+* **Engine fixes the app needs** (2026-12-25, `claude/engine-fixes-for-the-app`, rows in `lab/devices/features-probe/rows/mac-51813380560/`): WKWebView in a macOS app never held, 24 of 24, Safari 12 of 12; PR 796 waits; owed: the same steps on the iOS 27 simulator (WebKit 625, as Safari 27.2).
 * **The phone harness** (#615, `claude/native-switch-harness` `8cf66ed85`): a `close` row when the old connection
   closes after the new one is up; the aarch64 client built in CI with its sha256 (`.github/workflows/switch-client-android.yml`).
 
