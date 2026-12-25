@@ -1,4 +1,4 @@
-state: blocked
+state: done
 started: 2026-12-24 15:33 UTC
 heartbeat: 2026-12-24 15:43 UTC
 by: XCZgEJGC
@@ -13,6 +13,8 @@ outputs: claude/visit-records-switches 59ecae3d8, PR 798 updated
 2026-12-24 15:33 UTC: claimed. Next: the brief.
 
 ## Result
+
+*Closed by the coordinating session, 2026-12-25:* the gate it waited for has run. PR 854 (`claude/release-gather-7`, `7a6c9b467`) contains `59ecae3d8` as it is, and CI run 51704977780 is green there: parts, product, lab, native, deploy, gate-passed (read by the REST API). It is the gate on the combined tree, not on this branch alone. No review has read these three commits yet: REPORT-ASKS-AGAIN-REVIEW does. What follows is the worker's text of 12-24.
 
 Blocked on the gate alone: the work is pushed (`claude/visit-records-switches` 59ecae3d8, PR 798 updated). The CI gate does not run on this branch, and pushing a `claude/release-*` mirror branch to start it was refused (auto mode, "destructive or unwanted"). The local gate stops at its prerequisite: wasm-pack is absent and, by rule, not installed. Log: `docs/queue/REPORT-ASKS-AGAIN/gate.log`.
 Done: `claude/release-v0` merged in (560854414). Nine conflicts resolved toward #795. The server's `reports.rs` keeps schema 1 to 6 and refuses an automated 6 and any 7. nginx's and the dev host's receivers are gone. New words and key (7b2d5e46a). ADR §7 records the decision (dated); §8 quotes the new words.
