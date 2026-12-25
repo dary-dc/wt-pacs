@@ -955,8 +955,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | MESSAGES-BY-METRICS-FIX-REVIEW (appended by MESSAGES-BY-METRICS-REVIEW, 12-24) | 12-24 21:15 | MESSAGES-BY-METRICS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | MESSAGES-BY-METRICS-FIX-2 (appended by MESSAGES-BY-METRICS-FIX-REVIEW, 12-24) | 12-24 22:45 | MESSAGES-BY-METRICS-FIX-REVIEW done | `docs/design/protocol-metrics.md` only, on `claude/messages-by-metrics`; not merged | 12-28 12:00 |
 | MESSAGES-BY-METRICS-FIX-2-REVIEW (appended by MESSAGES-BY-METRICS-FIX-REVIEW, 12-24) | 12-24 22:45 | MESSAGES-BY-METRICS-FIX-2 done | blind, §Reviews; not merged | 12-28 20:00 |
-| MESSAGES-BY-METRICS-FIX-3 (appended by MESSAGES-BY-METRICS-FIX-2-REVIEW, 12-25: B1 §6's page loop sends no want when a frame is owed again, so a still reader stalls into the WebSocket) | 12-25 00:20 | MESSAGES-BY-METRICS-FIX-2-REVIEW done | `docs/design/protocol-metrics.md` only, on `claude/messages-by-metrics`; not merged | 12-28 20:00 |
-| MESSAGES-BY-METRICS-FIX-3-REVIEW (appended by MESSAGES-BY-METRICS-FIX-2-REVIEW, 12-25) | 12-25 00:20 | MESSAGES-BY-METRICS-FIX-3 done | blind, §Reviews; not merged | 12-29 12:00 |
+| MESSAGES-BY-METRICS-FIX-3 (appended by MESSAGES-BY-METRICS-FIX-2-REVIEW, 12-24: B1 §6's page loop sends no want when a frame is owed again, so a still reader stalls into the WebSocket) | 12-24 23:55 | MESSAGES-BY-METRICS-FIX-2-REVIEW done | `docs/design/protocol-metrics.md` only, on `claude/messages-by-metrics`; not merged | 12-28 20:00 |
+| MESSAGES-BY-METRICS-FIX-3-REVIEW (appended by MESSAGES-BY-METRICS-FIX-2-REVIEW, 12-24) | 12-24 23:55 | MESSAGES-BY-METRICS-FIX-3 done | blind, §Reviews; not merged | 12-29 12:00 |
 | ZERO-RTT-AT-OPEN (appended by ZERO-RTT-ARM-REVIEW, 12-24: decision §3 omits 0-RTT with an address token at the open, one `R` for any frame, theory) | 12-24 21:24 | NATIVE-TRANSPORT-DECISION-FIX-REVIEW done | `claude/native-transport-decision`, `docs/app/decision.md` §3 and its table row corrected in place, PR 823 updated | 12-28 12:00 |
 | ZERO-RTT-AT-OPEN-REVIEW (appended by ZERO-RTT-ARM-REVIEW, 12-24) | 12-24 21:24 | ZERO-RTT-AT-OPEN done | blind, §Reviews; not merged | 12-28 20:00 |
 | PACE-IN-FOURS (appended by MESSAGES-LIST-OR-RANGES, 12-24: today's messages unheld land frames in fours on r150; the code read says one by one) | 12-24 22:30 | — | `claude/pace-in-fours` from `claude/messages-by-metrics` `dbcd9ef18`, a dated section of `docs/transport/evidence/want-on-the-wire.md`, a draft PR into `claude/messages-by-metrics`; its fix row and review if the cause is ours | 12-28 12:00 |
@@ -7287,7 +7287,7 @@ product code; the line-doc size step on the merged tree.
 Blind, §Reviews. Attack first whether the rule for a frame skipped as open has a case left that stalls, and whether the
 recommendation now follows the slowest-step score.
 
-### MESSAGES-BY-METRICS-FIX-3 (appended by MESSAGES-BY-METRICS-FIX-2-REVIEW, 2026-12-25)
+### MESSAGES-BY-METRICS-FIX-3 (appended by MESSAGES-BY-METRICS-FIX-2-REVIEW, 2026-12-24)
 
 *Plan.* From `docs/queue/MESSAGES-BY-METRICS-FIX-2-REVIEW/findings.md` B1. Decides: whether §6's page loop leaves any
 frame owed with no want to carry it. Simplest first, in `docs/design/protocol-metrics.md` only, corrected in place:
