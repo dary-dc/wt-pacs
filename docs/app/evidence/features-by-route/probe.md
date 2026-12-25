@@ -224,3 +224,37 @@ SHA-256 compared with the fixture's; the first error ends the load and is record
 
 A load the tools fail (no row, a build fault) is a setup fault, fixed and rerun, its rows kept raw and counted for
 nothing, as the first protocol's setup run.
+
+## Protocol 3, the engine under Lockdown Mode in WKWebView (§6 item 12): pre-registered 2026-12-25 01:34 UTC
+
+*By the session that builds and runs it, before any counted run. Behaviour only.*
+
+**Decides** whether WebAssembly and WebGL2, which the viewer needs (n2, the decoders), run in WKWebView with Lockdown
+Mode on. If WebGL2 is off, no page that paints with it can serve a reader in Lockdown Mode, whatever the route.
+
+**It can be set on a simulator, for one web view** (*source*, WebKit `WebKit-7624.5.3.10.4`,
+`UIProcess/API/Cocoa/WKWebpagePreferences.mm`): `setLockdownModeEnabled:` needs an entitlement only to turn it off,
+"On iOS, the web browser entitlement is required to disable lockdown mode." (624), and a web view that sets nothing
+takes the system's: "Leaving lockdownModeEnabled unset lets it fall through to lockdownModeEnabledBySystem()." (856).
+So the app's own setting stands in for the system switch (*derived*: one policy, `setLockdownModeEnabled`, read by both;
+what else the system switch changes outside WebKit is not read). The shell probe takes `--lockdown 1` and sets
+`defaultWebpagePreferences.isLockdownModeEnabled`.
+
+**Routes** on the iOS 26.5 runtime: I-app and I-net, each with and without Lockdown (`-lockdown`), and Safari
+(system Lockdown off) as the control; three rounds, the five loads in a seeded order (seed 20261226 + round). **The
+case** `engine`: `typeof WebAssembly`, a 34-byte module compiled, instantiated and its export run (42 expected);
+`getContext("webgl2")` on a canvas and on an `OffscreenCanvas` (on the main thread: the product's is in a worker,
+not run here); `typeof` of `WebTransport`, `VideoDecoder`, `indexedDB`.
+
+**Predictions** (*theory*). Without Lockdown: every check present and the module returns 42 (as run 51690580765's
+26.5 rows). With it: WebGL2 null on both canvases (`UnifiedWebPreferences.yaml`: `WebGLEnabled` has
+"disableInLockdownMode: true"), and `WebTransport` absent (the same for `WebTransportEnabled`), `VideoDecoder`
+absent (`WebCodecsVideoEnabled`), `indexedDB` absent (`IndexedDBAPIEnabled`); WebAssembly off (*theory*, from
+Apple's description of Lockdown, not read in the source here). A WebGL2 context under Lockdown refutes the first; a
+module that runs refutes the last.
+
+**Items 11 and 13, not run in this protocol**, each for a reason found before building: item 13 needs WebView 120 to
+123 on an x86_64 emulator, and the public Chromium snapshots for Android x86_64 (`AndroidDesktop_x64/`) start at
+revision 1333730 (*measured*, the bucket's listing 2026-12-25), inside Chromium 129 (branch positions: 128 at 1331488,
+129 at 1343869, chromiumdash); `Android_x64/` holds none. Item 11 needs the product's viewer and §13's step driver
+inside the shell probe, a harness of its own; both go to the follow-up row named in the result.
