@@ -32,7 +32,7 @@ Wi-Fi, LTE and 5G links look like to an endpoint, and what each controller costs
 * **"BBRv3 is one of the best controllers for lossy and wireless links": half right.** BBRv3 tolerates random loss up
   to its 2 % per round by design (S), so on a lossy link it keeps the rate where CUBIC does not; that half holds. On a
   wireless link the hazard is a fall of the rate under a deep buffer, which raises no loss: there BBRv3, like BBRv1,
-  keeps sending at the remembered rate until its filter ages out, for **up to two probe cycles, 4–6 s** (theory from
+  keeps sending at the remembered rate until its filter ages out, for **one to two probe cycles, 2–6 s** (theory from
   §5.3.3.8, not quantified by the draft), and its loss bound never fires. It is better than CUBIC on wireless
   links, by the queue; whether it is better than BBRv1 there, theory cannot say (§Where theory cannot order).
 * **Not the target's answer from the specifications alone:** Copa's queue is the smallest (under 2 ms, D) but its
@@ -187,7 +187,7 @@ there is any, is iid and independent of the rate: the case the brief asks about,
   BDP or below each cycle; UP stands a quarter BDP for about a round; between, ~0 (theory).
 * **One loss** under 2 %: the rate falls by its share. **A burst** over 2 % in one round: one cut to 0.7 of what was in
   flight. **A jitter:** as BBRv1, the filter keeps good samples. **A fall** ×4 in a deep buffer: nothing is lost, so
-  neither bound fires; the old max ages out of a filter of two probe cycles, **4–6 s** with the queue of up to two old
+  neither bound fires; the old max ages out of a filter of the current and the previous probe cycle, **2–6 s**, with the queue of up to two old
   BDPs meanwhile (theory, from §2.11 and §5.3.3.8; the draft's own test A.16, "Decreasing Bandwidth 10x and Ensuring
   Max Bandwidth Adapts Down", sets the requirement and no time). **A rise** ×4 is found within one UP phase, ~7
   rounds of 1.25 (D), but UP comes only every 2–3 s.
@@ -287,7 +287,7 @@ independent measurement (link-conditions.md).
   random loss v1 keeps more of the rate, since v3's probes are cut (D: 7–9 % of probe rounds at 1 %).
 * *Wireless:* partly. Its gain there is the queue, not the loss: with nothing lost it stands ~0 where CUBIC stands
   463 ms. But on a fall of the radio's rate, the wireless case its signal handles worst, its loss bound does not fire
-  under a deep buffer and the filter holds the old rate for 4–6 s (theory), longer than BBRv1's 10 rounds (2.1–4.2 s, D);
+  under a deep buffer and the filter holds the old rate for 2–6 s (theory), as long as BBRv1's 10 rounds (2.1–4.2 s, D) or longer;
   its own draft lists cellular handoff and application-limited flows as open (§3.8).
 * So: **best of these on random loss beside CUBIC, and lower-queue than CUBIC everywhere; not shown best on a
   wireless link's fall**, where no specification here has a fast answer but Copa's delay signal, which has its own
@@ -309,7 +309,7 @@ the server's send buffer. All (D), on the three links above; nothing here is a m
 | same, cellular p10 | 1 710 · 888 ms | 1 037 · 215 | 985 · 163 | 985 · 163 | as CUBIC |
 | same, Wi-Fi median | 308 · 240 ms | 97 · 29 | 87 · 19 | 87 · 19 | as CUBIC |
 | **a quiet read, then a jump** | window kept (RFC); with a restart (`cubic-restart`): the 2.1 MB frame 284 ms against 189, the 250 kB 130 against 45 (median) | the remembered rate at once, no ProbeRTT on an idle restart | as v1; old samples kept | not specified | as CUBIC |
-| **a fall of the rate during the read** | the kept window meets a slower link: a burst into the buffer, then cuts on its overflow | 2 old BDPs in flight: 182 ms of queue for ~2.1 s (median ÷ 4) | up to 2 old BDPs for 4–6 s (theory) | `dq` rises in one RTT, cut at once | as CUBIC |
+| **a fall of the rate during the read** | the kept window meets a slower link: a burst into the buffer, then cuts on its overflow | 2 old BDPs in flight: 182 ms of queue for ~2.1 s (median ÷ 4) | up to 2 old BDPs for 2–6 s (theory) | `dq` rises in one RTT, cut at once | as CUBIC |
 | **two sessions** (the reader's two series servers on one phone) | share fairly at one RTT; the queue is still the buffer, now both sessions' | each estimates the whole pipe: both window-bound at 2 BDP, a BDP of shared queue (theory) | headroom 15 % below the loss bound; in a deep buffer no loss: theory cannot say | the default mode synchronises as one sender of δ̂ = (Σ 1/δ)⁻¹ (§3): a mean queue of 1.25/δ̂ = 5 packets for two | as CUBIC |
 
 **Bytes.** No controller here sends a frame twice except for a loss it detects; the bytes each costs above the frames is
@@ -320,8 +320,8 @@ overflows nothing below the buffer. Our sender's 2.1× at 150 ms is quinn's, not
 ## Where theory cannot order two controllers
 
 * **BBRv1 against BBRv3 on a phone's link.** v1 keeps more rate under 1–3 % random loss; v3 bounds what it overflows
-  and drains its queue each cycle; on a fall of the rate under a deep buffer v1's 10-round filter forgets sooner than
-  v3's two cycles. Which dominates depends on the mix of random loss, falls and buffer depth on real links, which no
+  and drains its queue each cycle; on a fall of the rate under a deep buffer v1's 10-round filter forgets as soon as
+  v3's one to two cycles, or sooner. Which dominates depends on the mix of random loss, falls and buffer depth on real links, which no
   specification gives. *What decides it:* the server's own round-trip and delivery samples on a phone's link (the
   design's T1 needs the same reading).
 * **BBRv3 against Copa.** Copa's queue is the smaller, its fall the faster; its delay signal and mode switch are
