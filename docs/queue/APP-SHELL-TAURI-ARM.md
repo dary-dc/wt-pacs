@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 21:35 UTC
-heartbeat: 2026-12-25 00:42 UTC
+heartbeat: 2026-12-25 01:04 UTC
 by: qbALZiSJ
-outputs: claude/app-shell-tauri-arm d884fb3b7, draft PR 847
+outputs: claude/app-shell-tauri-arm 7132991fe, draft PR 847
 
 ## Resume
 
@@ -22,3 +22,14 @@ outputs: claude/app-shell-tauri-arm d884fb3b7, draft PR 847
 2026-12-24 21:35 UTC: claimed. Next: the brief.
 
 ## Result
+
+Built a Tauri 2 app (lab/viewer-tauri) and ran the viewer-in-app-shell protocol on it unchanged, on the same CI fixtures: the iOS 18.6 and 26.2 simulators, and one x86_64 Android 16 emulator with WebViews 133 and 162. Behaviour only; nothing ran on a phone. The protocol was pushed at 05f506879, before any run; the counted runs were named at 87c12fb83. Counted: run 51683813039. Android rerun with a trace: run 51691911916. Page: docs/native/evidence/viewer-in-tauri.md.
+iOS: on Tauri's scheme every cell matches the plain WKWebView shell (all passes 3 of 3; 18.6 keeps no cache, as before).
+Android, Tauri's own protocol: "decoder 1 crashed" on every visit, on both WebViews, as predicted.
+Android, tauri-plugin-localhost (Document-Isolation-Policy from on_request, the allowlist from MainActivity.onWebViewCreate): the same as the plain shell's loopback server, isolated on 162. The exception: on WebView 133, 2 of 18 visits never loaded. The trace shows the plugin stopped serving after 33 files. The suspected cause is that it writes every response from one thread; this is derived from its source, not shown.
+Which leads: iOS level; Android the plain shell, narrowly, until APP-SHELL-TAURI-LOCALHOST-STALL (appended with its review) is run. App code beside the shared page and relay: Tauri about 68 lines (Rust, JSON, Kotlin, plist), the plain shells about 127 (Swift, Kotlin).
+Still waits on quic.md §5 item 1, the QUIC part's language: the Rust core on both phones favours Tauri (no binding); each system's own language favours the plain shells.
+Also fixed: serve.sh packed an app-session.js that the release never builds; macos_build.py now also patches set_tcp_user_timeout, which is Linux-only and stopped the release's server building on macOS. Not a product fault: the server ships on Linux.
+Gate: comment budget, line-doc size, links and personal paths pass with the release merged in. The full gate did not run here: its WASM prerequisite needs wasm-pack, which this container lacks. Draft PR 847 into claude/release-v0.
+In plain words: Tauri runs the viewer exactly like the plain iPhone app. On Android it needs its small built-in web server, which stalled twice in 36 loads on the older web view; a follow-up row tests a fix. Tauri needs about half the app code. Your choice of language for the phone's network part decides most of the rest.
+Owner's decision: quic.md §5 item 1 (unchanged, now with this evidence).
