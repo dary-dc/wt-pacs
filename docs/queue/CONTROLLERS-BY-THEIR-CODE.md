@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 22:08 UTC
-heartbeat: 2026-12-25 22:22 UTC
+heartbeat: 2026-12-25 22:25 UTC
 by: vYqAKJ8a
-outputs: claude/controllers-by-code, 64aea714d, PR 939
+outputs: claude/controllers-by-code, ba1c2db59, PR 939
 
 ## Plan
 
@@ -25,3 +25,12 @@ Checked by: every cell carries a file:line at a named commit; the review re-read
 2026-12-25 22:08 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-26: `docs/transport/controllers-in-code.md` on `claude/controllers-by-code` (ba1c2db59), draft PR 939 into `claude/release-v0`. Read from source only, with every cell's file:line at a pinned commit.
+- Every defect the brief listed is in quinn-proto 0.11.19's BBR. The bandwidth filter keeps the connection's all-time maximum. Its sample is one packet over the gap between two ACK frames. The pacer never reads `pacing_rate`. The min RTT is the lifetime minimum. ProbeRtt starts at the first ACK, while the window is at 240 kB. Startup compares a gain with a byte count.
+- Four more defects. Startup never ends while the sender is app-limited. A loss changes nothing in Startup, and after Startup only adds about a round of packet conservation. There is no restart from idle. A network change that keeps the same IPv4 address keeps the old state. The controller has no tests; only the filter has one.
+- The upstream repair for 0.11.x is PRs 3101 and 3102. They conflict with each other, so carrying both means a hand merge of about 400 lines. Neither has a review after 17 days. Maintainers call this BBR "deprecated" and point to the BBRv3 draft, PR 2481, which targets `main` only. Even with both PRs, the pacer, the loss response and restart from idle stay as they are.
+- The seven other stacks all sample the rate per packet, use windowed filters and pace at the controller's rate; six default to CUBIC. noq `main` ships a BBRv3 whose Startup is effectively unpaced (about 266 Mbit/s) and which lacks precautionary probing; its PR 936 fixes these.
+- A correction to `transport-conclusions.md` §1, made in place: draft-07 enters ProbeRTT up to once every 10 s; the 5 s interval was draft-06's.
+- The gate could not run here, because the WASM prerequisites are not built in this container. I ran the docs steps by hand: the link check shows only the 3 failures also present on the release, and the line docs are within size. CI did not run.
+- Action: the next step is already queued as CONTROLLER-DECISION, which decides whether the default `bbr` stays. Changing the product was outside this row.
