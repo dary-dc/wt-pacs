@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 16:43 UTC
-heartbeat: 2026-12-25 17:14 UTC
+heartbeat: 2026-12-25 17:35 UTC
 by: qhAm2DH2
-outputs: claude/link-total-cost aa52b4062
+outputs: claude/link-total-cost 774142992
 
 ## Plan
 
@@ -22,6 +22,7 @@ Decides: a link's processor seconds a gigabyte within 10 % of the page's own Web
 
 ## Resume
 
+2026-12-25 17:35 UTC: setup: iOS ws exact (4 fills, decode on 224 of 224), iOS scheme held to the deadline after 4 fills reached the page side (relay log); stall watchdog added 774142992; android setup run 51820007778 running; next: read both setup runs, then the counted run
 2026-12-25 17:14 UTC: setup run 51818218967: kit built (both Android ABIs), android exit 143 (pkill matched its own shell), fixed aa52b4062, run 51820007778 queued behind the iOS job; next: read both, then the counted run
 2026-12-25 17:00 UTC: protocol pushed 4ec2a20e3; setup run 51818218967 at 14717c5bd in progress; next: read it (gh api runs/51818218967/jobs), fix, then the counted run
 2026-12-25 16:58 UTC: setup run pushed at 14717c5bd (workflow link-total-cost.yml, lab/link-total-cost/); next: read the setup run, write docs/app/evidence/link-total-cost.md (protocol) and push before the counted run
