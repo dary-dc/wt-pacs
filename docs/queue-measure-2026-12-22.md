@@ -1213,10 +1213,10 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | LINK-IPHONE-LEAN-REVIEW | 12-25 16:40 | LINK-IPHONE-LEAN done | blind, §Reviews; not merged | 12-29 12:00 |
 | VIEWER-SCROLL-HOLD-FIX (appended by LINK-IPHONE-LEAN, 12-25: our viewer holds its main thread for most of a scroll on the iOS simulators, up to 476 ms) | 12-25 21:20 | — | `claude/viewer-scroll-hold-fix` from `claude/release-v0`; the cause found beside an empty page, then removed; a draft PR into `claude/release-v0` | 12-29 20:00 |
 | VIEWER-SCROLL-HOLD-FIX-REVIEW | 12-25 21:20 | VIEWER-SCROLL-HOLD-FIX done | blind, §Reviews; not merged | 12-29 23:00 |
-| LINK-IPHONE-LEAN-FIX (appended by VIEWER-SCROLL-HOLD-FIX, 12-26: §Results 3's hold was the probe's message channel; `product_test.sh` red on `app-session.js`) | 12-26 00:05 | — | `claude/link-iphone-lean`, commits on PR 923 | 12-29 12:00 |
-| LINK-IPHONE-LEAN-FIX-REVIEW | 12-26 00:05 | LINK-IPHONE-LEAN-FIX done | blind, §Reviews; PR 923, not merged | 12-29 20:00 |
-| WORKER-PORT-WAIT-IOS (appended by VIEWER-SCROLL-HOLD-FIX, 12-26: does each message between our two workers wait on WebKit's networking process on iOS) | 12-26 00:05 | — | `claude/worker-port-wait-ios` from `claude/viewer-scroll-hold-fix`; a CI job on the simulators, one evidence page; a draft PR into `claude/viewer-scroll-hold-fix` | 12-29 20:00 |
-| WORKER-PORT-WAIT-IOS-REVIEW | 12-26 00:05 | WORKER-PORT-WAIT-IOS done | blind, §Reviews; not merged | 12-29 23:00 |
+| LINK-IPHONE-LEAN-FIX (appended by VIEWER-SCROLL-HOLD-FIX, 12-25: §Results 3's hold was the probe's message channel; `product_test.sh` red on `app-session.js`) | 12-25 23:50 | — | `claude/link-iphone-lean`, commits on PR 923 | 12-29 12:00 |
+| LINK-IPHONE-LEAN-FIX-REVIEW | 12-25 23:50 | LINK-IPHONE-LEAN-FIX done | blind, §Reviews; PR 923, not merged | 12-29 20:00 |
+| WORKER-PORT-WAIT-IOS (appended by VIEWER-SCROLL-HOLD-FIX, 12-25: does each message between our two workers wait on WebKit's networking process on iOS) | 12-25 23:50 | — | `claude/worker-port-wait-ios` from `claude/viewer-scroll-hold-fix`; a CI job on the simulators, one evidence page; a draft PR into `claude/viewer-scroll-hold-fix` | 12-29 20:00 |
+| WORKER-PORT-WAIT-IOS-REVIEW | 12-25 23:50 | WORKER-PORT-WAIT-IOS done | blind, §Reviews; not merged | 12-29 23:00 |
 | PAGE-THROUGH-OUR-PROXY (the app-routes session, 12-25: the page untouched, its bytes carried by our own connection) | 12-25 16:40 | — | `claude/page-through-our-proxy` from `claude/app-docs-gather`; the smallest trial on both systems, one evidence page; a draft PR into it | 12-28 12:00 |
 | PAGE-THROUGH-OUR-PROXY-REVIEW | 12-25 16:40 | PAGE-THROUGH-OUR-PROXY done | blind, §Reviews; not merged | 12-29 12:00 |
 | PAGE-THROUGH-OUR-PROXY-FIX (appended by PAGE-THROUGH-OUR-PROXY-REVIEW, 12-25: B1 the server end's address and safety claims against the rows and the code) | 12-25 19:50 | — | `claude/page-through-our-proxy`, a commit on PR 909 | 12-29 12:00 |
@@ -10348,7 +10348,7 @@ As §Reviews.
 
 As §Reviews.
 
-### LINK-IPHONE-LEAN-FIX (appended by VIEWER-SCROLL-HOLD-FIX, 2026-12-26)
+### LINK-IPHONE-LEAN-FIX (appended by VIEWER-SCROLL-HOLD-FIX, 2026-12-25)
 
 *Found:* `docs/app/evidence/viewer-scroll-hold.md` §Results and §Verdict (on `claude/viewer-scroll-hold-fix`, run
 51860602448): the load visit's `MessageChannel` loop waits 0.02–0.67 of its time on an empty page with no script, while
@@ -10367,7 +10367,7 @@ either way. (2) `product_test.sh`: the product build names three bundles if `hea
 
 As §Reviews; also run `product_test.sh` and read CI's gate on the tip.
 
-### WORKER-PORT-WAIT-IOS (appended by VIEWER-SCROLL-HOLD-FIX, 2026-12-26)
+### WORKER-PORT-WAIT-IOS (appended by VIEWER-SCROLL-HOLD-FIX, 2026-12-25)
 
 *Found:* `docs/app/evidence/viewer-scroll-hold.md` §Verdict, *Open*: on the iOS simulators a `MessageChannel` loop on
 the page waits longer while our viewer scrolls (0.65–0.87) than on an empty page (0.14–0.40), the main thread being free
