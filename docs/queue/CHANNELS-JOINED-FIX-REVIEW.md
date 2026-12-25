@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 06:52 UTC
-heartbeat: 2026-12-25 06:52 UTC
+heartbeat: 2026-12-25 06:53 UTC
 by: 8wkQDidV
-outputs: (none yet)
+outputs: reviewing claude/channels-joined d7297b7b0, PR 868
 
 ## Plan
 
@@ -14,6 +14,7 @@ Ends "ready to merge: branch, commit", or a blocker appends its fix row and revi
 
 ## Resume
 
+2026-12-25 06:53 UTC: Diff eaa5ac374..d7297b7b0 read: every hunk maps to B1-B4/M1-M5 or the line doc; next: refetch each source (Valdi, skip-ui, JNA FAQ, UniFFI CHANGELOG, Capacitor MessageHandler/PluginCall, JavaScriptReplyProxy, BrowserEngineKit, rust-skia, Skia SkColorType.h, Godot 4.6 + Image docs, Metal table, C3/C15/C17 pins, jni-rs java_vm.rs:509)
 2026-12-25 06:52 UTC: claimed. Next: the brief.
 
 ## Result
