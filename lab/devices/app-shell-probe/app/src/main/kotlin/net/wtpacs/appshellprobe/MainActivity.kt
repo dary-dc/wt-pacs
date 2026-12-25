@@ -77,8 +77,12 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Inside the system bars: from targetSdk 35 a window is drawn edge to edge, under them. */
-    private fun show(view: View) = setContentView(FrameLayout(this).apply { fitsSystemWindows = true; addView(view) })
+    /** Inside the system bars, or under them with the `edge` extra: from targetSdk 35 a window is drawn edge to edge. */
+    private fun show(view: View) {
+        val edge = intent.getBooleanExtra("edge", false)
+        if (edge && Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(false)
+        setContentView(FrameLayout(this).apply { fitsSystemWindows = !edge; addView(view) })
+    }
 
     override fun onDestroy() {
         echo.close()
