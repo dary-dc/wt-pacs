@@ -2,8 +2,8 @@
 # loopback relay before it on RELAY_PORT, and SITE, the tree the shell serves on its own scheme.
 #   serve SERIES.sbnd METADATA.json OUT     sets SITE and SERVED (pids); needs series-server and loopback-relay built
 # LINK names the page's link to the frames: ws (the loopback WebSocket), scheme or port (the `app` client, no socket:
-# docs/native/evidence/viewer-without-socket.md), or fallback (the product's `ts` client to the server, SERVER_HOST:
-# docs/native/evidence/viewer-in-app-shell.md §The fallback form).
+# docs/native/evidence/viewer-without-socket.md), or fallback (the `ts` client to the server: viewer-in-app-shell.md
+# §The fallback form). SERVER_HOST (127.0.0.1 unless set): the server as the device dials it, the transport file's wt_url.
 RELAY_PORT=47100
 SERVER_PORT=4433
 
@@ -39,11 +39,11 @@ serve() {
     for f in ws-session app-session; do [[ ! -f $ROOT/client/transport/ts/dist/$f.js ]] || echo "client/transport/ts/dist/$f.js"; done; } \
     | tar -C "$ROOT" -cf - -T - | tar -C "$SITE" -xf -
   cp "$metadata" "$SITE/series/metadata"
-  local client=ws url="ws://127.0.0.1:$RELAY_PORT/" wt_host=127.0.0.1
+  local client=ws url="ws://127.0.0.1:$RELAY_PORT/" wt_host=${SERVER_HOST:-127.0.0.1}
   case "${LINK:-ws}" in
     scheme) client=app url=viewer://app/carrier ;;
     port) client=app url=port: ;;
-    fallback) wt_host=${SERVER_HOST:-127.0.0.1} client=ts url="wss://${SERVER_HOST:-127.0.0.1}:$SERVER_PORT/" ;;
+    fallback) client=ts url="wss://$wt_host:$SERVER_PORT/" ;;
   esac
   printf '{"wt_url": "https://%s:%s/", "cert_sha256": "%s", "client": "%s", "ws_url": "%s"}\n' \
     "$wt_host" "$SERVER_PORT" "$hash" "$client" "$url" >"$SITE/wt/dev-transport.json"

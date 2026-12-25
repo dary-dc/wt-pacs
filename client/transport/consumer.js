@@ -249,6 +249,7 @@ export function configOf(opts) {
   if (!Number.isInteger(g) || g < 1 || (g > 1 && !Number.isInteger(opts.frameCount))) {
     throw new Error(`groupLength ${g} needs a whole number ≥ 1, and above 1 the series' frameCount`);
   }
+  // Relaxed on this lab branch alone: docs/native/evidence/viewer-in-app-shell.md §The page.
   return opts;
 }
 

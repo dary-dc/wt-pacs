@@ -11,12 +11,15 @@ import { spawn } from "node:child_process";
 import { FakeTransport, installFakeTransport } from "./fake-transport.ts";
 import { FakeWebSocket, installFakeWebSocket } from "./fake-websocket.ts";
 import {
+  appDial,
+  appImpl,
   type Implementation,
   typescriptImpl,
   wasmBuilt,
   wasmImpl,
   websocketImpl,
 } from "./adapters.ts";
+import { runAppLinkClauses, runSharedMemoryClauses } from "./fake-app.ts";
 import { runClauses, runSessionClauses, type SessionRig } from "./clauses.ts";
 import { type RingFake, runRing } from "./ring.ts";
 
@@ -96,7 +99,7 @@ function nodeRig(impl: Implementation, fake: Fake): SessionRig {
   };
 }
 
-const CLIENTS = ["transport-ts", "transport-wasm", "transport-ws"];
+const CLIENTS = ["transport-ts", "transport-wasm", "transport-ws", "transport-app-port", "transport-app-shared", "transport-app-scheme"];
 const only = process.argv[2];
 if (!only) {
   const runs = await Promise.all(CLIENTS.map((name) => new Promise<{ out: string; code: number }>((resolve) => {
@@ -151,12 +154,28 @@ if (!wasmBuilt()) {
   process.exit(2);
 }
 console.log(`\n${only}`);
-const impl = await { "transport-ts": typescriptImpl, "transport-wasm": wasmImpl, "transport-ws": websocketImpl }[only]!();
+const byName: Record<string, () => Promise<Implementation>> = {
+  "transport-ts": typescriptImpl,
+  "transport-wasm": wasmImpl,
+  "transport-ws": websocketImpl,
+  "transport-app-port": () => appImpl("port"),
+  "transport-app-shared": () => appImpl("shared"),
+  "transport-app-scheme": () => appImpl("scheme"),
+};
+const impl = await byName[only]!();
 const fake = impl.overWebSocket ? overWebSocket : overWebTransport;
 const rig = nodeRig(impl, fake);
 await runClauses(rig, check);
 await runSessionClauses(rig, check);
-await runRing(impl, fake, check);
+if (only === "transport-app-shared") inapplicable.push("ring: the wire buffer ring — frames are read in place in the app's shared memory");
+else await runRing(impl, fake, check);
+if (only.startsWith("transport-app-")) {
+  await runAppLinkClauses(impl.name, () => rig.open(), () => FakeWebSocket.last, check);
+}
+if (only === "transport-app-shared") {
+  overWebSocket.install();
+  await runSharedMemoryClauses(await appDial(), () => FakeWebSocket.last, check);
+}
 console.log(`RESULT ${JSON.stringify({ ran, failed, inapplicable, strays: strays.length })}`);
 // A cancelled fill leaves its waiters armed until FRAME_TIMEOUT_MS; exit rather than wait them out.
 process.exit(failed ? 1 : 0);

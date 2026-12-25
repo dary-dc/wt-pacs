@@ -1,0 +1,360 @@
+/**
+ * The app shells' native side (lab/viewer-shell), written once more over the fake WebSocket, so each link of
+ * app-session.ts is driven by every clause the WebSocket client is. docs/native/evidence/viewer-without-socket.md
+ */
+import type { ConnectOptions } from "./clauses.ts";
+
+/** Where the shells' native part dials: the relay, a stand-in for an in-process QUIC client. */
+const RELAY = "ws://relay.test/";
+/** Small, so a fill wraps it and waits on the page's credit many times over. */
+export const RING_BYTES = 64 * 1024;
+
+type Native = { relay: (url: string) => WebSocket };
+const native: Native = {
+  relay: (url) => {
+    const ws = new WebSocket(RELAY + (url.includes("?") ? url.slice(url.indexOf("?")) : ""));
+    ws.binaryType = "arraybuffer";
+    return ws;
+  },
+};
+
+/**
+ * The shared memory's places, as the app's native part keeps them (lab/viewer-shell/android/ring): taken in write
+ * order, whole and contiguous, given back in any order; a place is written again only once every older one is back.
+ */
+export class Places {
+  private held: { at: number; n: number; back: boolean }[] = [];
+  private used = 0;
+  private next = 0;
+
+  constructor(readonly size: number) {}
+
+  /** Where `n` bytes go, or null until enough comes back; a place that would cross the end starts the next lap. */
+  take(n: number): number | null {
+    if (this.used === 0) this.next = 0;
+    const skip = this.next + n > this.size ? this.size - this.next : 0;
+    if (this.used + skip + n > this.size) return null;
+    const at = skip ? 0 : this.next;
+    this.held.push({ at, n: skip + n, back: false });
+    this.used += skip + n;
+    this.next = (at + n) % this.size;
+    return at;
+  }
+
+  /** False for a place not held: given back twice, or never taken. */
+  giveBack(at: number): boolean {
+    const place = this.held.find((p) => p.at === at && !p.back);
+    if (!place) return false;
+    place.back = true;
+    while (this.held[0]?.back) this.used -= this.held.shift()!.n;
+    return true;
+  }
+}
+
+/** What the app gives the page: its port, each dial bringing its own channel's end (`ports[0]`), and the shared memory. */
+export type AppGift = { port: MessagePort; ring: SharedArrayBuffer | null };
+
+export function appGift(shared: boolean): AppGift {
+  const { port1, port2 } = new MessageChannel();
+  const ring = shared ? new SharedArrayBuffer(RING_BYTES) : null;
+  const memory = ring && { bytes: new Uint8Array(ring), places: new Places(RING_BYTES), flush: () => {} };
+  port2.onmessage = ({ data, ports }) => {
+    const m = JSON.parse(data as string);
+    if (m.link === "dial") bridge(ports[0], m.url, memory);
+    if (m.link === "read" && memory) {
+      if (!memory.places.giveBack(m.at)) return void wrongGiveBacks.push(m.at);
+      // Written over at once, so a page that read after giving back reads this instead.
+      memory.bytes.fill(0xee, m.at, m.at + 8 + new DataView(ring!, m.at, 4).getUint32(0, false) - 4);
+      memory.flush();
+    }
+  };
+  return { port: port1, ring };
+}
+
+/** Places the page gave back that it did not hold: twice, or never told of. */
+const wrongGiveBacks: number[] = [];
+
+type Memory = { bytes: Uint8Array; places: Places; flush: () => void };
+
+/** An envelope is placed whole at its head and told as its bytes land; one too large for the memory comes as messages. */
+function bridge(port: MessagePort, url: string, memory: Memory | null) {
+  const ws = native.relay(url);
+  const post = (o: object) => port.postMessage(JSON.stringify(o));
+  let unplaced = new Uint8Array(0);
+  let current: { at: number | null; whole: number; have: number } | null = null;
+  const flush = () => {
+    while (memory) {
+      if (!current) {
+        if (unplaced.length < 4) return;
+        const whole = 4 + new DataView(unplaced.buffer, unplaced.byteOffset, 4).getUint32(0, false);
+        const at = whole > RING_BYTES ? null : memory.places.take(whole);
+        if (at === null && whole <= RING_BYTES) return;
+        current = { at, whole, have: 0 };
+      }
+      const n = Math.min(unplaced.length, current.whole - current.have);
+      if (n === 0) return;
+      const part = unplaced.subarray(0, n);
+      if (current.at === null) port.postMessage(part.slice().buffer);
+      else memory.bytes.set(part, current.at + current.have);
+      current.have += n;
+      unplaced = unplaced.slice(n);
+      if (current.at !== null && current.have >= 8) post({ link: "at", at: current.at, n: current.have });
+      if (current.have === current.whole) current = null;
+    }
+  };
+  if (memory) memory.flush = flush;
+  ws.onopen = () => post({ link: "open" });
+  ws.onmessage = ({ data }) => {
+    if (typeof data === "string") return void port.postMessage(data);
+    if (!memory) return void port.postMessage(data, [data as ArrayBuffer]);
+    const joined = new Uint8Array(unplaced.length + (data as ArrayBuffer).byteLength);
+    joined.set(unplaced);
+    joined.set(new Uint8Array(data as ArrayBuffer), unplaced.length);
+    unplaced = joined;
+    flush();
+  };
+  ws.onclose = ({ code, reason }) => {
+    // An envelope never whole is the app's to take back; the page gives back every whole one.
+    if (memory && current?.at != null) memory.places.giveBack(current.at);
+    if (memory?.flush === flush) memory.flush = () => {};
+    post({ link: "close", code, reason });
+    port.close();
+  };
+  port.onmessage = ({ data }) => {
+    if (!(data as string).startsWith('{"link"')) return void ws.send(data as string);
+    if (JSON.parse(data as string).link === "close") ws.close(1000);
+  };
+}
+
+export function installAppScheme() {
+  const real = globalThis.fetch;
+  const cut = seeded(0x5eed);
+  const sessions = new Map<string, WebSocket>();
+  let next = 0;
+  globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+    const url = new URL(String(input));
+    if (url.protocol !== "viewer:") return real(input, init);
+    const ws = sessions.get(url.searchParams.get("session") ?? "");
+    if (url.pathname.endsWith("/up")) return ws?.send(url.searchParams.get("m")!), new Response(null, { status: 204 });
+    const id = String(++next);
+    const relay = native.relay(String(input));
+    sessions.set(id, relay);
+    return new Promise<Response>((resolve) => {
+      let body!: ReadableStreamDefaultController<Uint8Array>;
+      const record = (kind: number, payload: Uint8Array) => {
+        const all = new Uint8Array(5 + payload.length);
+        all[0] = kind;
+        new DataView(all.buffer).setUint32(1, payload.length, true);
+        all.set(payload, 5);
+        // A media payload stays one piece after its header's cut: the clauses count a read per media chunk.
+        for (let i = 0; i < all.length; ) {
+          const n = kind !== 0 ? 1 + Math.floor(cut() * 8) : i === 0 ? 1 + Math.floor(cut() * 5) : all.length;
+          body.enqueue(all.subarray(i, i + n));
+          i += n;
+        }
+      };
+      const stream = new ReadableStream<Uint8Array>({ start: (c) => void (body = c) });
+      relay.onopen = () => resolve(new Response(stream, { headers: { "Carrier-Session": id } }));
+      relay.onmessage = ({ data }) =>
+        typeof data === "string" ? record(1, new TextEncoder().encode(data)) : record(0, new Uint8Array(data as ArrayBuffer));
+      relay.onclose = ({ code, reason }) => {
+        sessions.delete(id);
+        resolve(new Response(null, { status: 502 }));
+        record(2, new TextEncoder().encode(JSON.stringify({ code, reason })));
+        body.close();
+      };
+      init?.signal?.addEventListener("abort", () => relay.close(1000));
+    });
+  }) as typeof fetch;
+}
+
+/** WebKit may hand the body on in pieces of any size: a record is cut at seeded boundaries, its header included. */
+function seeded(seed: number) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
+  };
+}
+
+export type AppLinkKind = "port" | "shared" | "scheme";
+
+/** The options a shell's page gives the `app` client for each link. */
+export function appOptions(kind: AppLinkKind, options: ConnectOptions = {}): ConnectOptions & { wsUrl: string; app?: ReturnType<typeof appGift> } {
+  if (kind === "scheme") return { ...options, wsUrl: "viewer://app/carrier" };
+  const app = appGift(kind === "shared");
+  const { fill: opening } = options;
+  const fill = opening && { ...opening, onFrame: (f: Parameters<typeof opening.onFrame>[0]) => opening.onFrame(copiedOut(app.port, f)) };
+  return { ...options, ...(fill && { fill }), wsUrl: "port:", app };
+}
+
+type Frame = { bytes: Uint8Array };
+
+/** A frame read in place, done with as a decoder is once it has copied it into its own memory. */
+export function copiedOut<F extends Frame>(port: MessagePort, f: F): F {
+  if (!(f.bytes.buffer instanceof SharedArrayBuffer)) return f;
+  const bytes = f.bytes.slice();
+  port.postMessage(JSON.stringify({ link: "read", at: f.bytes.byteOffset - 8 }));
+  return { ...f, bytes };
+}
+
+/** Every clause but the links' own takes a frame and is done with it, so its shared memory goes back at once. */
+export function doneWithEach<S extends { requestFrame: Function; fillFrames: Function }>(s: S, port: MessagePort): S {
+  const ask = s.requestFrame.bind(s), fill = s.fillFrames.bind(s);
+  s.requestFrame = ((i: number, onHead?: () => void) => ask(i, onHead).then((f: Frame) => copiedOut(port, f))) as S["requestFrame"];
+  s.fillFrames = ((from: number, to: number, onFrame: (f: Frame) => void, onError?: unknown) =>
+    fill(from, to, (f: Frame) => onFrame(copiedOut(port, f)), onError)) as S["fillFrames"];
+  return s;
+}
+
+/** The links' own claims, beyond the clauses every client meets. */
+export async function runAppLinkClauses(
+  name: string,
+  open: () => Promise<{ requestFrame(i: number): Promise<{ bytes: Uint8Array }>; close(): void }>,
+  last: () => { pushFrame(i: number, c: Uint8Array): void; pushRefusal(i: number, reason: string): void },
+  check: (cond: boolean, what: string) => void,
+) {
+  /** A FoD message the server sends reaches the session: a refused ask is rejected with the server's reason. */
+  const s = await open();
+  const refused = s.requestFrame(4).then(() => "delivered", (e) => String(e?.message ?? e));
+  await new Promise((r) => setTimeout(r, 30));
+  last().pushRefusal(4, "no such frame");
+  const reason = await Promise.race([refused, new Promise((r) => setTimeout(() => r("still pending"), 2000))]);
+  check(String(reason).includes("no such frame"), `${name}: a server's refusal reaches the ask (${reason})`);
+
+  /** Frames three times the ring, back to back, arrive byte for byte: no write lands on bytes the page has not read. */
+  const big = (i: number) => Uint8Array.from({ length: 3 * RING_BYTES + 17 * i }, (_, k) => (k * 31 + i) & 255);
+  const asked = [5, 6, 7].map((i) => s.requestFrame(i));
+  await new Promise((r) => setTimeout(r, 30));
+  for (const i of [5, 6, 7]) last().pushFrame(i, big(i));
+  const got = await Promise.race([Promise.all(asked), new Promise<null>((r) => setTimeout(() => r(null), 5000))]);
+  const exact = got?.every((f, k) => {
+    const want = big(5 + k);
+    return f.bytes.length === want.length && f.bytes.every((b, j) => b === want[j]);
+  });
+  check(exact === true, `${name}: frames larger than the ring arrive exact (${got ? "compared" : "not all arrived"})`);
+  s.close();
+}
+
+export type PlacedSession = {
+  requestFrame(i: number): Promise<{ bytes: Uint8Array }>;
+  releaseWireBuffer(buffer: ArrayBufferLike, at?: number): void;
+  close(): void;
+};
+
+type Server = { pushFrame(i: number, c: Uint8Array): void };
+
+/** The shared memory's own claims, on sessions whose frames stay where the app wrote them. */
+export async function runSharedMemoryClauses(
+  dial: (app: AppGift) => Promise<PlacedSession>,
+  last: () => Server,
+  check: (cond: boolean, what: string) => void,
+) {
+  const name = "transport-app-shared";
+  const body = (i: number, n: number) => Uint8Array.from({ length: n }, (_, k) => (k * 7 + i * 13) & 255);
+  const same = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((x, j) => x === b[j]);
+  const within = <T>(p: Promise<T>, ms: number) => Promise.race([p, new Promise<null>((r) => setTimeout(() => r(null), ms))]);
+  // As a decoder's worker gives it back: its own object for the same memory, not the page's.
+  const back = (s: PlacedSession, f: { bytes: Uint8Array }) => s.releaseWireBuffer(structuredClone(f.bytes.buffer), f.bytes.byteOffset);
+
+  /** A frame is read where the app wrote it: a view of the shared memory, no copy in the page. */
+  const app = appGift(true);
+  const s = await dial(app);
+  const first = s.requestFrame(1);
+  await new Promise((r) => setTimeout(r, 20));
+  last().pushFrame(1, body(1, 1000));
+  const one = await within(first, 2000);
+  check(one?.bytes.buffer === app.ring && same(one.bytes, body(1, 1000)), `${name}: a frame is read in place in the shared memory, exact`);
+
+  /**
+   * While a frame is held, frames three times the memory wait for it rather than land on it; given back, they arrive
+   * exact, each read in place.
+   */
+  const n = Math.floor(RING_BYTES / 3);
+  const asked = [2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => s.requestFrame(i));
+  await new Promise((r) => setTimeout(r, 20));
+  for (let i = 2; i <= 10; i++) last().pushFrame(i, body(i, n));
+  const waited = (await within(asked[2], 300)) === null;
+  check(waited && one !== null && same(one.bytes, body(1, 1000)), `${name}: a held frame is not written over: the frames behind it wait (${waited ? "waited" : "did not wait"})`);
+  if (one) back(s, one);
+  let exact = true;
+  for (const [k, p] of asked.entries()) {
+    const f = await within(p, 2000);
+    exact &&= f !== null && f.bytes.buffer === app.ring && same(f.bytes, body(2 + k, n));
+    if (f) back(s, f);
+  }
+  check(exact, `${name}: frames three times the memory arrive exact and in place as the frames before them go back`);
+
+  /** A frame the page did not want goes back at once: the memory is not left short by it. */
+  last().pushFrame(40, body(40, n));
+  const after = [11, 12, 13].map((i) => s.requestFrame(i));
+  await new Promise((r) => setTimeout(r, 20));
+  for (const i of [11, 12, 13]) last().pushFrame(i, body(i, n));
+  let kept = true;
+  for (const [k, p] of after.entries()) {
+    const f = await within(p, 2000);
+    kept &&= f !== null && same(f.bytes, body(11 + k, n));
+    if (f) back(s, f);
+  }
+  check(kept, `${name}: an unwanted frame's memory goes back, so the frames behind it still fit`);
+
+  /** An envelope larger than the shared memory comes as a message, exact. */
+  const big = s.requestFrame(14);
+  await new Promise((r) => setTimeout(r, 20));
+  last().pushFrame(14, body(14, RING_BYTES + 5));
+  const large = await within(big, 2000);
+  check(large !== null && large.bytes.buffer !== app.ring && same(large.bytes, body(14, RING_BYTES + 5)), `${name}: a frame larger than the shared memory arrives exact as a message`);
+
+  /** A frame of an ended session given back after the re-dial frees its memory for the new session's frames. */
+  const held = s.requestFrame(15);
+  await new Promise((r) => setTimeout(r, 20));
+  last().pushFrame(15, body(15, 2 * n));
+  const old = await within(held, 2000);
+  s.close();
+  const t = await dial(app);
+  const next = [16, 17].map((i) => t.requestFrame(i));
+  await new Promise((r) => setTimeout(r, 20));
+  for (const i of [16, 17]) last().pushFrame(i, body(i, n));
+  if (old) back(s, old);
+  let redialled = old !== null;
+  for (const [k, p] of next.entries()) {
+    const f = await within(p, 2000);
+    redialled &&= f !== null && same(f.bytes, body(16 + k, n));
+    if (f) back(t, f);
+  }
+  check(redialled, `${name}: a frame given back after a re-dial makes room for the new session's frames (${old ? "held" : "never arrived"})`);
+  t.close();
+
+  /** A frame the app tells whole after the page's session ended is not read, and its place goes back. */
+  const late = await lateWholeGivenBack(dial);
+  check(late, `${name}: a frame told whole after the session ended is given back (${late ? "given back" : "never"})`);
+
+  /** Every place the page gave back was one it held. */
+  check(wrongGiveBacks.length === 0, `${name}: each place given back once (${wrongGiveBacks.length} wrong)`);
+}
+
+/** An app of its own: it opens the dial, the page closes it, then the app tells a whole frame at 0 and waits for `read`. */
+async function lateWholeGivenBack(dial: (app: AppGift) => Promise<PlacedSession>): Promise<boolean> {
+  const { port1, port2 } = new MessageChannel();
+  const ring = new SharedArrayBuffer(64);
+  const head = new DataView(ring);
+  head.setUint32(0, 4 + 16, false);
+  head.setUint32(4, 7, false);
+  let session: MessagePort | null = null;
+  const read = new Promise<boolean>((resolve) => {
+    port2.onmessage = ({ data, ports }) => {
+      const m = JSON.parse(data as string);
+      if (m.link === "dial") (session = ports[0]).postMessage(JSON.stringify({ link: "open" }));
+      if (m.link === "read") resolve(m.at === 0);
+    };
+    setTimeout(() => resolve(false), 1000);
+  });
+  const s = await dial({ port: port1, ring });
+  s.close();
+  session!.postMessage(JSON.stringify({ link: "at", at: 0, n: 24 }));
+  const given = await read;
+  port1.close();
+  port2.close();
+  return given;
+}
