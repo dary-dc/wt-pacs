@@ -1,0 +1,55 @@
+// The viewer's one screen: the frame at 1:1 device pixels, a label, a slider for the slice.
+import { Slider } from "std-widgets.slint";
+
+export struct Span {
+    x: length,
+    y: length,
+    width: length,
+}
+
+export component Viewer inherits Window {
+    // Physical pixels over the scale factor, so the frame lands on whole device pixels.
+    in property <image> frame;
+    in property <length> side;
+    in property <length> frame-top;
+    in property <string> label;
+    in property <float> last;
+    in-out property <float> slice;
+    out property <length> top: self.safe-area-insets.top;
+    out property <length> bottom: self.safe-area-insets.bottom;
+    out property <Span> slider-at: { x: slider.absolute-position.x, y: slider.absolute-position.y + slider.height / 2, width: slider.width };
+    callback moved(float);
+    background: black;
+
+    Image {
+        x: 0;
+        y: root.frame-top;
+        width: root.side;
+        height: root.side;
+        source: root.frame;
+        image-fit: fill;
+        image-rendering: pixelated;
+    }
+
+    VerticalLayout {
+        x: 0;
+        y: root.frame-top + root.side;
+        width: root.width;
+        height: root.height - self.y - root.bottom;
+        padding: 16px;
+        spacing: 12px;
+        alignment: start;
+        Text {
+            text: root.label;
+            color: white;
+            font-size: 18px;
+        }
+        slider := Slider {
+            minimum: 0;
+            maximum: root.last;
+            step: 1;
+            value <=> root.slice;
+            changed(v) => { root.moved(v); }
+        }
+    }
+}

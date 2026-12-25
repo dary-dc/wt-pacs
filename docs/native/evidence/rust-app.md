@@ -1,0 +1,159 @@
+# Can the viewer be an app in Rust alone, its screens included, on Android and on iOS?
+
+*Protocol written 2026-12-25 by the session that builds and runs it, before any counted run, and pushed first (its
+commit is cited in §Results). Labels as in `CLAUDE.md`: **source**, **theory**, **derived**, **measured** (behaviour on
+an emulator or a simulator only: no time from here is a phone's), **not found**.*
+
+## The decision
+
+`ways-into-an-app.md` §5.11 (on `claude/app-docs-gather`, cited as *WA*) has the full-Rust way "not run (not planned)",
+and names the cheapest thing that settles it: "`client/native`'s window on the emulator, a series painted exact" and
+"the same on the simulator". The core ran on both under Compose ([`compose-app.md`](compose-app.md)); its own window,
+with its screens in a Rust toolkit, never did. This decides whether an all-Rust app is a route or a wish.
+
+| outcome | leads to |
+| --- | --- |
+| our window paints a series exact on both, takes a touch, and hears of a network change, with no more than a few dozen lines outside Rust | the way stands, with that count |
+| it needs a screen layer of another language to be usable | screens in Swift, Kotlin or Compose, the reason named |
+| it cannot be built or booted on a system | nothing learnt there; the other system is still delivered |
+
+**Predictions** (*theory*, before the run). The session, decoders, check, plan and painter are the Compose trial's and
+pass as there. The window opens on both through Slint's own start. Lines outside Rust: one Java class on Android
+(`NetworkCallback` is a class an app extends, *WA* §5.15), none on iOS (`nw_path_monitor` is C), plus the manifest and
+the property list. *Refuted by:* a check below failing for a cause in the toolkit or the platform's start rather than
+in our code; or a Java, Kotlin, Swift or Objective-C file this app must carry beyond the one class.
+
+## The app, as built (`lab/rust-app/`)
+
+* **One toolkit: Slint 1.19.1.** The trial takes the toolkit the survey of Rust's screen toolkits favours if it is done, else
+  Slint. The survey was running, not done, when this was built (2026-12-25 14:49 UTC): Slint, by that rule, not by a
+  comparison here. Its iOS guide: "This is implemented through the Winit backend and the Skia Renderer" (S1). Its
+  Android module: the entry is `android_main`, `slint::android::init(app)`, the feature `backend-android-activity-06`,
+  and "The APK's activity must be `android.app.NativeActivity` or a subclass" (S2, paraphrased by the fetch, not
+  verbatim). So the start on Android is android-activity's, which winit's Android support is built on too, not winit's
+  own: said so, since the brief asked for winit's.
+* **The core, unchanged**: `client/native`'s session (`view.rs` `sessions`: one re-dial, make-before-break, on the
+  system's word), decoders, check (`verify.rs`), plan (`view.rs` `Store` and `want`, the store holding the whole
+  series) and painter (`paint.rs` on wgpu). `src/viewer.rs` holds them as the Compose trial's core does, without its
+  bindings (copied from `lab/compose-app/core/src/lib.rs`, so the two trials run the same core).
+* **The screen** (`ui/app.slint`): the frame as an `Image`, square, at whole device pixels below the safe area's top
+  (`image-rendering: pixelated`); a label; a `Slider` whose value is the slice. Our painter paints offscreen at the
+  square's size in device pixels, the frame 1:1 with its samples and centred (as the Compose trial; amended before
+  the counted run, see §Results), and the RGBA goes to Slint as an image: **one copy out of the GPU and one back
+  in per paint** (*theory*: a cost the Compose trial, painting into the platform's surface, does not pay; Slint's
+  `unstable-wgpu-30` feature would share our wgpu device and remove it, not tried here).
+* **The network's word.** Android: `android/NetworkWord.java` extends `ConnectivityManager.NetworkCallback`, as the
+  Compose trial's Kotlin does (a change is an `onAvailable` for a network other than the last); Rust loads it from the
+  APK through the activity's class loader, registers its one native method and calls
+  `registerDefaultNetworkCallback` over JNI (`src/android.rs`). iOS: `nw_path_monitor_create` and its update handler as
+  a block from Rust (`src/ios.rs`); every update after the first is a change.
+* **The builds, with no Gradle and no Xcode project.** Android (`android/build.sh`): `aapt2` links the manifest,
+  `javac` and `d8` the one class, the two libraries zipped in, `zipalign`, `apksigner` with a throwaway key. iOS
+  (`ios/build.sh`): cargo's binary for `aarch64-apple-ios-sim`, the property list Slint's guide asks for (its scene
+  delegate `SlintWindowSceneDelegate`), signed ad hoc.
+
+## The checks
+
+The runner drives the app from outside and keeps, at each step, the app's rows, its last paint (RGBA and the samples it
+was painted from) and a screenshot (`android/run.sh`, `ios/run.sh`); `verdict.mjs` judges. Three visits on Android
+(the two checks of the checks, then plain), two on iOS. Before each step on Android the system's dialogs are closed
+(`CLOSE_SYSTEM_DIALOGS`; added before the counted run, see §Results).
+
+| step | what is done | holds when |
+| --- | --- | --- |
+| first | the app opened on the series | frame 0 painted; its samples' xxh3 is the series' digest and its RGBA is `client/paint/reference.js`'s on them, byte for byte |
+| fill | wait for every frame | every frame decoded and checked exact by the core (`verify.rs`) |
+| drag | Android: `input swipe` along the slider, from its left end to its middle; iOS: the simulator takes no touch from the command line, so the app sends Slint pointer events to its own slider 15 s after the first paint (3 s in the try before the counted run) (said so in the verdict as "the app's own events") | a `moved` row, a frame other than 0 painted, exact as above |
+| tap (Android, added before the counted run; reported, not a pass condition) | `input tap` at three quarters of the slider | the frame painted, and which |
+| return | Android: Home, then the activity started again; iOS: Settings launched, then the app | the same frame shown, its paint exact, the screenshot's square equal to it byte for byte |
+| rotate (Android) | `user_rotation 1` | the window wider than tall, the same frame painted at the new side, exact, the screenshot's square equal |
+| network (Android; run right after the fill, amended before the counted run) | `svc wifi disable`, 20 s, `svc wifi enable`, 20 s | a word from `NetworkWord` passed to the core, then a session dialled with cause `network` after it |
+
+**Checks of the checks.** *alter*: one sample's byte flipped before the paint; the first check must fail (the samples
+no longer match the digest). *deaf*: the network's word kept in the rows but not passed to the core; the network check
+must fail with the word present. The run passes when the plain visit holds and both are caught.
+
+**Counted.** Lines by language, from the files (non-empty lines; generated files apart: Slint's Rust from the `.slint`
+file, its Java helper); the APK's and the binary's sizes.
+
+**Fixtures and limits.** The demo's first set `dbts_a1` as `scripts/demo-series.sh` makes it; GitHub's `ubuntu-24.04`
+runner with an Android 16 (API 36) x86_64 emulator, `swiftshader_indirect`; `macos-15` with Xcode 16.4 and an iOS 18.6
+iPhone 16 simulator. Behaviour only. Not run: rotation on the simulator (no command turns it), a touch from the system
+on the simulator, a network change on the simulator (its traffic is the Mac's), a screen reader, text entry, a store
+build.
+
+## Results
+
+Protocol pushed at `f1ed349a7`. Counted run: GitHub Actions run 51817083202 on `61b7d89f9`, 2026-12-25; raw rows in
+[`rust-app/run-51817083202/`](rust-app/run-51817083202/) (each step's `rows.json`, the verdicts, the step logs; the
+screenshots and paints left the run as its artifact, their hashes in `sums.txt`). Behaviour only (*measured*, emulator
+and simulator).
+
+| check | Android 16 emulator (x86_64, SwiftShader Vulkan) | iOS 18.6 simulator (iPhone 16, Metal) |
+| --- | --- | --- |
+| first: frame 0 exact, byte for byte against `reference.js` | holds | holds |
+| fill: 56 of 56 frames checked exact by the core | holds | holds |
+| drag along the slider | **fails**: `input swipe` from the slider's left end to its middle leaves the slice at 0 in all three visits (one `moved` row, at the press, none after); in the two tries it reached frame 1 or 2 | holds, with **the app's own events** (no system touch on the simulator): frame 35 of 56, exact |
+| tap on the slider (reported) | the system's tap at three quarters moves the slice to frame 41 of 56, exact, in all three visits | not run |
+| return after leaving | holds: same frame, paint exact, the screenshot's square equal byte for byte | holds, the same |
+| rotation | holds: the window 2400 × 1080, the same frame painted at 586 px, exact, the screenshot equal | not run |
+| network: the system's word, then a re-dial on it | holds: two words (Wi-Fi off, on), each followed by a session dialled with cause `network`, 30–35 ms after the word is kept (the window's 30 ms tick passes it on) | not run (the simulator's traffic is the Mac's); the path monitor's first update reaches the rows at 1.9 s, kept, not a change |
+| *alter* (a sample changed) | caught: "samples differ from the frame's digest" at every step | caught, the same |
+| *deaf* (the word not passed on) | caught: the two words present, no re-dial | not run |
+
+**Lines by language** (non-empty, the app's own files, `lab/rust-app/`): Rust 459 (`lib.rs` 237 the window and the
+visit's rows, `viewer.rs` 146 the core's holder, `android.rs` 37, `ios.rs` 29, `main.rs` 10); Slint 51; **Java 14**
+(`NetworkWord.java`); the Android manifest 17 and the iOS property list 33 lines of XML; build scripts 38 lines of shell
+and 27 of Cargo; the runner and verdict 285 (not the app). The core it holds is `client/native`'s, unchanged. **Written
+by the toolkit, not by us**: Slint's Android backend carries `SlintAndroidJavaHelper.java`, 679 non-empty lines, which
+its build compiles with `javac` and `d8` and loads at run time from memory (S3: `build.rs`, `javahelper.rs`'s
+`InMemoryDexClassLoader`); so the APK holds Java even where we write none. On iOS: no line outside Rust but the
+property list.
+
+**Sizes** (*measured*, release, LTO): Android, `librust_app.so` 24.3 MB unstripped, `libdecode.so` 3.9 MB, the APK 12.1
+MB (x86_64 only); iOS, the simulator binary 19.6 MB (arm64, decoders linked in). Both carry Skia: Slint's iOS guide names
+the Skia renderer (S1), and its Android backend depends on `i-slint-renderer-skia` alone (S3, its `Cargo.toml`).
+
+**Found on the way** (the two tries before the counted run, verdicts in `rust-app/try-*`): Skia's prebuilt Android
+library needs a newer libc++ than NDK 27's (`__hash_memory` not found at load), so the build takes the newest NDK
+offered (30.0 here) and links libc++ statically; a paint fitted to the square differed from the reference by up to 4
+codes (1:1 paints are exact, as the Compose trial found); on iOS the app's own press, dispatched while our tick held its
+state, re-entered it through Slint's callback and the app died (ours, fixed); the emulator's own "System UI isn't
+responding" dialog took a swipe and covered two screenshots (closed before each step since); an idle viewer lets its
+session go (`view.rs` `sessions`), so a network word after that dials nothing, by design: the network step runs while
+the session is up.
+
+**Verdict, with its scope.** On one emulator and one simulator, behaviour only: a window in Rust alone paints the
+series exact on both, comes back exact after leaving, survives a rotation on Android, and re-dials on the system's word
+on Android with 14 lines of Java of ours. It takes a tap but **not a drag on Android**: the slider does not follow an
+`input swipe`, cause not found (between Android's motion events and Slint's touch handling: the backend turns each
+`MotionEvent` into its own touch events, S3 `androidwindowadapter.rs`); on iOS a drag through Slint's own events works,
+a system drag was not tried. So the first outcome stands, with that count, **except the drag**, which is open: until it
+is settled, "usable" is not shown on Android. Not shown anywhere: a phone's time, a screen reader, text entry, the
+store's packaging and signing.
+
+**What follows** (the rule of the same day): the drag is the reader's problem in an all-Rust app, so its cause is a
+row of its own, appended with its review: record the pointer events Slint delivers during a swipe, swipe from the
+handle's centre and from the track, slower and faster, and say whether the cause is ours, the toolkit's or the
+emulator's input. The copy out of the GPU per paint (300 ms for the first paint on SwiftShader, a time not quoted as a
+phone's) is a cost of this build only: Slint's `unstable-wgpu-30` would share the painter's device.
+
+### For the owner, in plain words
+
+We built the viewer as an app written in Rust alone: one Rust screen toolkit (Slint) for the slider and the label, our
+own Rust for the connection, the decoding, the check and the painting, and no web page. It ran on an Android emulator
+and an iPhone simulator. On both it showed every image of the test series exactly, pixel for pixel, and came back
+correctly after the app was left and reopened. On Android it also survived turning the phone sideways, and when Wi-Fi
+went off and on it heard the system and reconnected at once. The only code we had to write outside Rust is 14 lines of
+Java on Android (the system's network notice is only offered to Java); on the iPhone, none. The toolkit itself brings
+about 680 lines of Java on Android, written and maintained by its makers. One thing did not work: dragging the slider
+with a finger on the Android emulator did not move it, though tapping it did. We do not yet know whose fault that is,
+so a follow-up task will find out. Until it is settled, an all-Rust app is a real route, not a wish, but not yet shown
+to be usable for scrolling through a series on Android. Nothing here says how fast it is on a real phone.
+
+## Sources (fetched 2026-12-25 UTC)
+
+* S1: Slint, iOS platform guide, `docs/astro/src/content/docs/guide/platforms/mobile/ios.mdx` at tag `v1.19.1`
+  (raw.githubusercontent.com/slint-ui/slint).
+* S2: Slint's `slint::android` module, docs.rs/slint/latest/slint/android.
+* S3: `i-slint-backend-android-activity` 1.19.1 from crates.io: `build.rs` and `java/SlintAndroidJavaHelper.java`.
