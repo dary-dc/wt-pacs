@@ -1,0 +1,41 @@
+| runtime | round | arm | phase | held share | page's | engine's | mean wait ms | gap max ms | > 50 ms | page JS ms | largest kinds, ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| iOS-26-2 | 1 | viewer | idle | 0.12 | 0.00 | 0.12 | 4.10 | 154 | 3 | 0 |  |
+| iOS-26-2 | 1 | viewer | wheel | 0.77 | 0.69 | 0.08 | 43.93 | 434 | 13 | 106 | HTMLCanvasElement wheel 83, Worker message 23 |
+| iOS-26-2 | 1 | viewer | slider | 0.84 | 0.77 | 0.07 | 34.45 | 309 | 19 | 97 | HTMLInputElement input 76, Worker message 21 |
+| iOS-26-2 | 1 | empty | idle | 0.26 | 0.00 | 0.26 | 6.79 | 162 | 2 | 0 |  |
+| iOS-26-2 | 1 | empty | wheel | 0.13 | 0.00 | 0.13 | 4.75 | 206 | 1 | 0 |  |
+| iOS-26-2 | 1 | empty | slider | 0.43 | 0.00 | 0.43 | 34.10 | 386 | 9 | 0 |  |
+| iOS-26-4 | 1 | empty | wheel | 0.47 | 0.00 | 0.47 | 7.07 | 112 | 4 | 0 |  |
+| iOS-26-4 | 1 | empty | slider | 0.53 | 0.00 | 0.53 | 13.63 | 200 | 7 | 0 |  |
+| iOS-26-4 | 1 | empty | idle | 0.56 | 0.00 | 0.56 | 22.70 | 309 | 5 | 0 |  |
+| iOS-26-4 | 1 | viewer | wheel | 0.58 | 0.45 | 0.13 | 10.77 | 179 | 7 | 37 | HTMLCanvasElement wheel 37, Worker message 0 |
+| iOS-26-4 | 1 | viewer | slider | 0.57 | 0.41 | 0.16 | 20.27 | 319 | 8 | 36 | HTMLInputElement input 21, Worker message 15 |
+| iOS-26-4 | 1 | viewer | idle | 0.49 | 0.00 | 0.49 | 34.77 | 437 | 5 | 0 |  |
+| iOS-26-5 | 1 | empty | idle | 0.21 | 0.00 | 0.21 | 2.23 | 114 | 1 | 0 |  |
+| iOS-26-5 | 1 | empty | wheel | 0.46 | 0.00 | 0.46 | 45.37 | 347 | 6 | 0 |  |
+| iOS-26-5 | 1 | empty | slider | 0.60 | 0.00 | 0.60 | 52.47 | 380 | 8 | 0 |  |
+| iOS-26-5 | 1 | viewer | idle | 0.19 | 0.00 | 0.19 | 1.13 | 28 | 0 | 0 |  |
+| iOS-26-5 | 1 | viewer | wheel | 0.61 | 0.46 | 0.15 | 7.88 | 79 | 8 | 44 | HTMLCanvasElement wheel 44, Worker message 0 |
+| iOS-26-5 | 1 | viewer | slider | 0.74 | 0.63 | 0.11 | 21.44 | 258 | 14 | 45 | HTMLInputElement input 39, Worker message 6 |
+
+| runtime | arm | phase | rounds | held share, median | page's, median | mean wait ms, median |
+| --- | --- | --- | --- | --- | --- | --- |
+| iOS-26-2 | empty | idle | 1 | 0.26 | 0.00 | 6.8 |
+| iOS-26-2 | empty | slider | 1 | 0.43 | 0.00 | 34.1 |
+| iOS-26-2 | empty | wheel | 1 | 0.13 | 0.00 | 4.7 |
+| iOS-26-2 | viewer | idle | 1 | 0.12 | 0.00 | 4.1 |
+| iOS-26-2 | viewer | slider | 1 | 0.84 | 0.77 | 34.5 |
+| iOS-26-2 | viewer | wheel | 1 | 0.77 | 0.69 | 43.9 |
+| iOS-26-4 | empty | idle | 1 | 0.56 | 0.00 | 22.7 |
+| iOS-26-4 | empty | slider | 1 | 0.53 | 0.00 | 13.6 |
+| iOS-26-4 | empty | wheel | 1 | 0.47 | 0.00 | 7.1 |
+| iOS-26-4 | viewer | idle | 1 | 0.49 | 0.00 | 34.8 |
+| iOS-26-4 | viewer | slider | 1 | 0.57 | 0.41 | 20.3 |
+| iOS-26-4 | viewer | wheel | 1 | 0.58 | 0.45 | 10.8 |
+| iOS-26-5 | empty | idle | 1 | 0.21 | 0.00 | 2.2 |
+| iOS-26-5 | empty | slider | 1 | 0.60 | 0.00 | 52.5 |
+| iOS-26-5 | empty | wheel | 1 | 0.46 | 0.00 | 45.4 |
+| iOS-26-5 | viewer | idle | 1 | 0.19 | 0.00 | 1.1 |
+| iOS-26-5 | viewer | slider | 1 | 0.74 | 0.63 | 21.4 |
+| iOS-26-5 | viewer | wheel | 1 | 0.61 | 0.46 | 7.9 |

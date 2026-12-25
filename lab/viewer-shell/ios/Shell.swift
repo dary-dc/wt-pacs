@@ -217,7 +217,8 @@ final class Shell: NSObject, WKNavigationDelegate {
   func load() {
     let source = try! String(contentsOf: Bundle.main.url(forResource: "load", withExtension: "js")!, encoding: .utf8)
     let order = launchArgument("order") ?? "idle,wheel,slider"
-    webView.callAsyncJavaScript(source + "\nreturn JSON.stringify(await shellLoad(order.split(',')))", arguments: ["order": order], in: nil, in: .page) { result in
+    let probe = launchArgument("probe") ?? "channel"
+    webView.callAsyncJavaScript(source + "\nreturn JSON.stringify(await shellLoad(order.split(','), probe))", arguments: ["order": order, "probe": probe], in: nil, in: .page) { result in
       let page = (try? result.get()).map(parsed) ?? ["error": String(describing: result)]
       write("load", ["page": page, "order": order, "native": self.native])
     }

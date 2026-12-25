@@ -18,6 +18,11 @@ class HoldReadTest(unittest.TestCase):
         r = blamed(phase([], [], [[1.0, 2.0, "a"], [5.0, 7.0, "b"], [9.0, 3.0, "a"]]))
         self.assertEqual((list(r["kinds"].items()), r["js_ms"], r["callbacks"]), ([("b", 7.0), ("a", 5.0)], 12.0, 3))
 
+    def test_the_pages_js_share_is_its_callbacks_time_over_the_span(self):
+        """The page's JS share counts only the callbacks' own time, however many gaps they start in."""
+        r = blamed(phase([0.0, 500.0], [100.0, 100.0], [[10.0, 4.0, "a"], [510.0, 6.0, "b"]]))
+        self.assertEqual((r["js_share"], r["page_share"]), (0.01, 0.2))
+
     def test_a_page_with_no_callbacks_is_all_the_engines(self):
         """The empty page has no callbacks: all its held time is the engine's."""
         r = blamed(phase([0.0], [200.0], None))

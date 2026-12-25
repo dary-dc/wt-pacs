@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The load visit of docs/app/evidence/viewer-scroll-hold.md on each simulator runtime: per round, each arm once in a seeded
-# order; rows to OUT/rows.jsonl. Arms: empty (no script of the page), viewer (this tree's), and before (the viewer at
-# BEFORE, a commit, when set).
+# order; rows to OUT/rows.jsonl. An arm is a page, empty (no script of the page), viewer (this tree's) or before (the
+# viewer at BEFORE, a commit, when set), under a probe, channel or window (load.js).
 #   lab/viewer-shell/ios/hold.sh SERIES.sbnd METADATA.json RUNTIME...   macOS with Xcode, the series' server and relay built
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -51,14 +51,14 @@ PY
 
 timed "$SITE"
 shell net.wtpacs.viewershell "$SITE"
-ARMS=(empty viewer)
+PAGES=(empty viewer)
 if [[ -n ${BEFORE:-} ]]; then
   before="$OUT/build/site-before"
   rm -rf "$before" && cp -R "$SITE" "$before"
   git -C "$ROOT" archive "$BEFORE" client | tar -C "$before" -xf -
   timed "$before"
   shell net.wtpacs.viewershell.before "$before"
-  ARMS+=(before)
+  PAGES+=(before)
   git -C "$ROOT" rev-parse "$BEFORE" >"$OUT/before.txt"
 fi
 
@@ -72,10 +72,10 @@ done
 
 # One load visit of bundle $2 on device $1; prints Documents/load.json once written, or "timeout".
 visit() {
-  local d=$1 bundle=$2 page=$3 order=$4 path
+  local d=$1 bundle=$2 page=$3 order=$4 probe=$5 path
   path="$(xcrun simctl get_app_container "$d" "$bundle" data)/Documents/load.json"
   rm -f "$path"
-  xcrun simctl launch --terminate-running-process "$d" "$bundle" --visit load --page "$page" --order "$order" >/dev/null
+  xcrun simctl launch --terminate-running-process "$d" "$bundle" --visit load --page "$page" --order "$order" --probe "$probe" >/dev/null
   for _ in $(seq 240); do
     if [[ -s $path ]]; then cat "$path"; xcrun simctl terminate "$d" "$bundle" || true; return; fi
     sleep 1
@@ -84,18 +84,22 @@ visit() {
   xcrun simctl terminate "$d" "$bundle" || true
 }
 
+ARMS=()
+for page in "${PAGES[@]}"; do ARMS+=("$page-channel" "$page-window"); done
+
 for round in $(seq "$ROUNDS"); do
   for k in "${!RUNTIMES[@]}"; do
     d=${DEVICES[$k]} r=${RUNTIMES[$k]}
     arms=$(python3 -I -c 'import random, sys; a = sys.argv[2:]; random.Random(20261226 + int(sys.argv[1])).shuffle(a); print(" ".join(a))' "$round$k" "${ARMS[@]}")
     for arm in $arms; do
       order=$(python3 -I -c 'import random, sys; p = ["idle", "wheel", "slider"]; random.Random(20261225 + int(sys.argv[1])).shuffle(p); print(",".join(p))' "$round$k")
-      case $arm in
-        empty) result=$(visit "$d" net.wtpacs.viewershell /lab/viewer-shell/empty.html "$order") ;;
-        viewer) result=$(visit "$d" net.wtpacs.viewershell "$VIEWER" "$order") ;;
-        before) result=$(visit "$d" net.wtpacs.viewershell.before "$VIEWER" "$order") ;;
+      page=${arm%-*} probe=${arm##*-}
+      case $page in
+        empty) result=$(visit "$d" net.wtpacs.viewershell /lab/viewer-shell/empty.html "$order" "$probe") ;;
+        viewer) result=$(visit "$d" net.wtpacs.viewershell "$VIEWER" "$order" "$probe") ;;
+        before) result=$(visit "$d" net.wtpacs.viewershell.before "$VIEWER" "$order" "$probe") ;;
       esac
-      printf '{"runtime": "%s", "round": %s, "arm": "%s", "visit": "load", "order": "%s", "result": %s}\n' "$r" "$round" "$arm" "$order" "$result" >>"$OUT/rows.jsonl"
+      printf '{"runtime": "%s", "round": %s, "arm": "%s", "probe": "%s", "visit": "load", "order": "%s", "result": %s}\n' "$r" "$round" "$page" "$probe" "$order" "$result" >>"$OUT/rows.jsonl"
       echo "$r round $round $arm $order: $(head -c 160 <<<"$result")"
     done
   done
