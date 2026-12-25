@@ -4,7 +4,7 @@
 # LINK names the page's link to the frames: ws (the loopback WebSocket), scheme or port (the `app` client, no socket:
 # docs/native/evidence/viewer-without-socket.md), or fallback (the product's `ts` client to the server itself, its
 # WebSocket fallback served; SERVER_HOST the server as the page dials it: docs/native/evidence/viewer-in-app-shell.md
-# §The fallback form).
+# §The fallback form); WT_PORT, the port its wt_url names, the server's unless set.
 RELAY_PORT=47100
 SERVER_PORT=4433
 
@@ -13,15 +13,10 @@ serve() {
   # The page's origin is the Android shell's (MainActivity.ORIGIN), not the host it dials.
   [[ ${LINK:-ws} == fallback ]] && fallback=(--websocket --allow-origin http://127.0.0.1:47200)
   mkdir -p "$out"
-  # CERT, a folder with cert.pem and key.pem: the certificate an APK built earlier names by its hash (LINK=fallback).
-  if [[ -n ${CERT:-} ]]; then
-    cp "$CERT/cert.pem" "$CERT/key.pem" "$out/"
-  else
-    "${OPENSSL:-openssl}" req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout "$out/key.pem" -out "$out/cert.pem" \
-      -days 2 -nodes -subj '/CN=localhost' -addext 'basicConstraints=critical,CA:FALSE' \
-      -addext 'keyUsage=critical,digitalSignature' -addext 'extendedKeyUsage=serverAuth' \
-      -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' 2>/dev/null
-  fi
+  "${OPENSSL:-openssl}" req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout "$out/key.pem" -out "$out/cert.pem" \
+    -days 2 -nodes -subj '/CN=localhost' -addext 'basicConstraints=critical,CA:FALSE' \
+    -addext 'keyUsage=critical,digitalSignature' -addext 'extendedKeyUsage=serverAuth' \
+    -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' 2>/dev/null
   hash="$("${OPENSSL:-openssl}" x509 -in "$out/cert.pem" -outform DER | "${OPENSSL:-openssl}" dgst -sha256 | awk '{print $NF}')"
   NO_COLOR=1 "$bin/series-server" --port "$SERVER_PORT" --series "$sbnd" --raw-quic --cert-pem "$out/cert.pem" --key-pem "$out/key.pem" ${fallback[@]+"${fallback[@]}"} \
     >"$out/server.out" 2>"$out/server.log" &
@@ -47,5 +42,5 @@ serve() {
     fallback) wt_host=${SERVER_HOST:-127.0.0.1} client=ts url="wss://${SERVER_HOST:-127.0.0.1}:$SERVER_PORT/" ;;
   esac
   printf '{"wt_url": "https://%s:%s/", "cert_sha256": "%s", "client": "%s", "ws_url": "%s"}\n' \
-    "$wt_host" "$SERVER_PORT" "$hash" "$client" "$url" >"$SITE/wt/dev-transport.json"
+    "$wt_host" "${WT_PORT:-$SERVER_PORT}" "$hash" "$client" "$url" >"$SITE/wt/dev-transport.json"
 }

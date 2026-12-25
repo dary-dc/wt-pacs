@@ -172,8 +172,8 @@ jobs:
         run: |
           mkdir -p kit
           # tree, LINK, series, APK name: the site each shell bundles comes from serve.sh, as in run.sh.
-          # SERVER_HOST: the fallback form's server as the emulator reaches this host (serve.sh).
-          export SERVER_HOST=10.0.2.2
+          # SERVER_HOST: a documentation address (RFC 5737) that serves nobody; run.sh hands the APK its server at launch.
+          export SERVER_HOST=192.0.2.1
           for build in .:ws:dbts_a1:viewer-shell-dbts_a1 .:fallback:dbts_a1:viewer-shell-fallback-dbts_a1 kept:port:dbts_a1:kept-dbts_a1 \
             kept:port:dbts_b_max:kept-dbts_b_max; do
             IFS=: read -r tree link series name <<< "$build"
@@ -181,8 +181,6 @@ jobs:
             source "$ROOT/lab/viewer-shell/serve.sh"
             LINK=$link serve "$PWD/demo/$series.sbnd" "$PWD/demo/$series.metadata.json" "/tmp/site-$name"
             kill "${SERVED[@]}" && wait "${SERVED[@]}" 2>/dev/null || true
-            # The fallback APK's transport file names this certificate's hash: its visits serve it (CERT=).
-            [[ $link != fallback ]] || { mkdir -p kit/fallback-cert && cp "/tmp/site-$name"/{cert,key}.pem kit/fallback-cert/; }
             mkdir -p "/tmp/drive-$name" && cp "$ROOT/lab/viewer-shell/drive.js" "/tmp/drive-$name/"
             (cd "$ROOT/lab/viewer-shell/android" && rm -rf app/build && SITE="$SITE" DRIVE="/tmp/drive-$name" $GRADLE assembleDebug)
             cp "$ROOT/lab/viewer-shell/android/app/build/outputs/apk/debug/app-debug.apk" "kit/$name.apk"
@@ -211,18 +209,36 @@ jobs:
           adb shell dumpsys webviewupdate | grep -i "current webview package" | tee out/stock-webview.txt
           APK=kit/viewer-shell-dbts_a1.apk ROUNDS=1 OUT=out/vs lab/viewer-shell/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json stock
           python3 lab/viewer-shell/verdict.py out/vs/rows.jsonl | tee out/vs/verdict.txt
-      - name: Dry run, A5, the shell's fallback form with UDP passing then dropped, 5 visits each
+      - name: Dry run, A5, the shell's fallback form told its server at launch, 5 visits with UDP passing, dropped, silent
         if: always()
+        env:
+          SERVER_HOST: 10.0.2.2
+          APK: kit/viewer-shell-fallback-dbts_a1.apk
+          A5: lab/viewer-shell/android/udp_dropped.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json stock
         run: |
           sleep 5
           # A counting rule, no verdict of its own: how many datagrams to the server's port reached this host with no drop.
           sudo iptables -I INPUT -p udp --dport 4433 -j ACCEPT
-          CERT=kit/fallback-cert APK=kit/viewer-shell-fallback-dbts_a1.apk DROP=0 OUT=out/udp-passing lab/viewer-shell/android/udp_dropped.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json stock || true
+          DROP=0 OUT=out/udp-passing $A5 || true
           sudo iptables -L INPUT -v -n -x | grep 4433 | tee out/udp-passing/datagrams.txt
           sudo iptables -D INPUT -p udp --dport 4433 -j ACCEPT
           sleep 5
-          CERT=kit/fallback-cert APK=kit/viewer-shell-fallback-dbts_a1.apk OUT=out/udp-dropped lab/viewer-shell/android/udp_dropped.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json stock
+          DROP=rule OUT=out/udp-dropped $A5 || true
           sudo iptables -S INPUT | tee out/udp-dropped/rule-after.txt
+          sleep 5
+          DROP=port OUT=out/udp-silent $A5 || true
+          # The checks: the extra left out (the APK's own file names nobody), and a hash the server's certificate is not.
+          sleep 5
+          DROP=0 ROUNDS=1 TRANSPORT=none OUT=out/udp-no-extra $A5 || true
+          printf '{"wt_url": "https://%s:4433/", "cert_sha256": "%064d", "client": "ts", "ws_url": "wss://%s:4433/"}' \
+            "$SERVER_HOST" 0 "$SERVER_HOST" > /tmp/wrong-hash.json
+          sleep 5
+          DROP=0 ROUNDS=1 TRANSPORT=/tmp/wrong-hash.json OUT=out/udp-wrong-hash $A5 || true
+          count() { grep -c " first $2" "out/$1/udp-dropped.txt" || true; }
+          { echo "passing $(count udp-passing 'exact over WebTransport') dropped $(count udp-dropped 'exact over the WebSocket')" \
+              "silent $(count udp-silent 'exact over the WebSocket') no-extra $(count udp-no-extra 'exact')" \
+              "wrong-hash $(count udp-wrong-hash 'exact over the WebSocket')"; } | tee out/a5-checks.txt
+          grep -qx 'passing 5 dropped 5 silent 5 no-extra 0 wrong-hash 1' out/a5-checks.txt
       - name: Dry run, the app's cost on dbts_a1, one round
         if: always()
         run: |
