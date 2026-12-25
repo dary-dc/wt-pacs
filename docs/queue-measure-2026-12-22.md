@@ -1025,8 +1025,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | LIST-UNHELD-TRIAL-REVIEW | 12-25 00:45 | LIST-UNHELD-TRIAL done | blind, §Reviews; not merged | 12-29 12:00 |
 | CODE-THE-PRODUCT-RUNS (the coordinating session, 12-25: what the product's code really runs, by coverage and not by search; and every removal already found and never done) | 12-25 01:20 | — | `claude/code-the-product-runs` from `claude/release-v0` with `claude/leftovers-census` merged in; a page, a draft PR into `claude/release-v0` | 12-27 12:00 |
 | CODE-THE-PRODUCT-RUNS-REVIEW | 12-25 01:20 | CODE-THE-PRODUCT-RUNS done | blind, §Reviews; not merged | 12-31 12:00 |
-| CODE-THE-PRODUCT-RUNS-FIX (appended by CODE-THE-PRODUCT-RUNS-REVIEW, 12-25: B1, B2, M1–M3; m1–m3) | 12-25 04:25 | — | `claude/code-the-product-runs`, PR 858 updated | 12-28 12:00 |
-| CODE-THE-PRODUCT-RUNS-FIX-REVIEW | 12-25 04:25 | CODE-THE-PRODUCT-RUNS-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
+| CODE-THE-PRODUCT-RUNS-FIX (appended by CODE-THE-PRODUCT-RUNS-REVIEW, 12-25: B1, B2, M1–M3; m1–m3) | 12-25 03:43 | — | `claude/code-the-product-runs`, PR 858 updated | 12-28 12:00 |
+| CODE-THE-PRODUCT-RUNS-FIX-REVIEW | 12-25 03:43 | CODE-THE-PRODUCT-RUNS-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | LAB-FLAGS-OWNED (**held**: the owner's yes; appended by CODE-THE-PRODUCT-RUNS, 12-25: server flags nobody sets) | 12-25 03:30 | CODE-THE-PRODUCT-RUNS-REVIEW done | `claude/code-the-product-runs`'s tip, a new branch, a draft PR into `claude/release-v0` | 12-31 12:00 |
 | LAB-FLAGS-OWNED-REVIEW (**held** with it) | 12-25 03:30 | LAB-FLAGS-OWNED done | blind, §Reviews; not merged | 12-31 20:00 |
 | UNCALLED-CODE (**held**: the owner's yes; appended by CODE-THE-PRODUCT-RUNS, 12-25) | 12-25 03:30 | CODE-THE-PRODUCT-RUNS-REVIEW done | a new branch from `claude/release-v0`, a draft PR into it | 12-31 12:00 |
