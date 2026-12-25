@@ -4,6 +4,21 @@ heartbeat: 2026-12-25 18:45 UTC
 by: Ag7UMMBv
 outputs: (none yet)
 
+## Plan
+
+Decided by the trial: whether the list is built in the product (`docs/design/evidence/list-with-a-bound.md` §5, run as
+written; arms R and LR from the amendment on `claude/server-write-ahead`, PR 904).
+1. Build §3's bound (`U < cwnd` before each begin, a lab flag; unit test, mutated) and the arms L and B in the rig; the
+   opening want on the dial for L; check by one uncounted visit a link.
+2. Build SMALL (600 frames of 50 000 B, its gestures) and try G8 (a coded-group series); G8 not built is named not run.
+3. Counted, at once: RETURN and SCROLL (arms A, A + 839, L; no R, LR or B there), 10 rounds, seeded order, rows pushed
+   as they land; then the `bbr` leg.
+4. R and LR: their build (rank by want, pause, reset) waits for SERVER-WRITE-AHEAD-MODEL-FIX, which corrects that
+   spec in place (its review's B1: a new stream's rank never reaches quinn's heap). Not built to a spec under a blocker.
+5. Counted JUMP, BURST, SMALL (all six arms together), G8; intervals by `interval.py`; 6 more rounds where it straddles.
+6. Evidence: each prediction against its rows, losers re-checked once, plain words; the line doc.
+If step 4's fix has not landed when 1-3 are pushed, the row ends blocked on it, not on a guess.
+
 ## Resume
 
 2026-12-25 18:45 UTC: claimed. Next: the brief.
