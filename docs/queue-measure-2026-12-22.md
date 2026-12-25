@@ -1100,6 +1100,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | APP-DOCS-GATHER-FIX-REVIEW (appended by APP-DOCS-GATHER-REVIEW, 12-25) | 12-25 14:00 | APP-DOCS-GATHER-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-28 20:00 |
 | ARM-DECODE-SIMD (the app-routes session, 12-25: exact decoding in an app with no web page, on Arm) | 12-25 13:30 | — | `claude/arm-decode-simd` from `claude/release-v0`; a CI job on Arm Linux and Apple silicon and one evidence page; a draft PR into it | 12-28 20:00 |
 | ARM-DECODE-SIMD-REVIEW | 12-25 13:30 | ARM-DECODE-SIMD done | blind, §Reviews; not merged | 12-29 12:00 |
+| ARM-DECODE-SIMD-FIX (appended by ARM-DECODE-SIMD-REVIEW, 12-25: B1 the verdict against the pre-registered table on M1; M1, M2; m1 to m3) | 12-25 14:50 | — | `claude/arm-decode-simd-review`, a commit on its draft PR 884 into `claude/arm-decode-simd` | 12-28 20:00 |
+| ARM-DECODE-SIMD-FIX-REVIEW | 12-25 14:50 | ARM-DECODE-SIMD-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 12:00 |
 | PLAN-PARITY-RUST (the app-routes session, 12-25: does the Rust client's plan ask and show what the browser's does) | 12-25 13:30 | — | `claude/plan-parity-rust` from `claude/release-v0`; a test rig over both plans and one evidence page; a draft PR into it | 12-28 20:00 |
 | PLAN-PARITY-RUST-REVIEW | 12-25 13:30 | PLAN-PARITY-RUST done | blind, §Reviews; not merged | 12-29 12:00 |
 | PLAN-PARITY-RUST-FIX (appended by PLAN-PARITY-RUST-REVIEW, 12-25: B1 a loss longer than one dial, T8 wrong; m1 to m4) | 12-25 14:15 | — | `claude/plan-parity-rust-review`, a commit on its draft PR into `claude/plan-parity-rust` | 12-28 20:00 |
@@ -8558,6 +8560,23 @@ As §Reviews: B1 and m1 closed; the changed logs differ from their parents only 
 ### ARM-DECODE-SIMD-REVIEW
 
 As §Reviews; also rerun the job once and recompute the ratios from its rows; check that arm (a) is the build the app trials really use.
+
+### ARM-DECODE-SIMD-FIX (appended by ARM-DECODE-SIMD-REVIEW, 2026-12-25)
+
+*Plan.* From `docs/queue/ARM-DECODE-SIMD-REVIEW/findings.md` B1, M1, M2, m1 to m3; documents and one comment only, nothing run,
+on `claude/arm-decode-simd-review` (pulled first). *Decided:* `docs/decode/evidence/arm-native-simd.md`'s Verdict states the
+pre-registered outcome per machine and set over the three runs, and labels any other reading a departure. *Simplest first:*
+(a) B1 and M1 corrected in place (`docs/adr/disk-access.md` §2 the model) in the Verdict, the plain prose, `docs/decode/README.md`'s
+P-ARM line and `docs/codecs/README.md`'s row, the owner's question worded from the pre-registered outcome; (b) M2: the N2 verdict
+scoped to the SIMDe translation, the 64 → 16 alignment named as a second difference (theory), `build.sh`'s comment corrected;
+(c) m1, m2 a clause each beside the text they qualify. *Rules out:* a new run (M2's re-check waits on a port being chosen).
+*Checked by:* every number traceable to a committed run's rows, `scripts/check_links.py` and the comment budget clean, no
+queue-row name in `docs/`. A session that wrote neither the work (KuCAavJi) nor the review (6Jzaa5si).
+
+### ARM-DECODE-SIMD-FIX-REVIEW
+
+As §Reviews: each finding closed against its text in the findings file, the per-set outcomes recomputed from the three runs' rows, nothing
+else changed. Ends "ready to merge: branch, commit" or fix rows; not merged.
 
 ### PLAN-PARITY-RUST (the app-routes session, 2026-12-25)
 
