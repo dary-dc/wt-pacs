@@ -1106,6 +1106,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | PLAN-PARITY-RUST-REVIEW | 12-25 13:30 | PLAN-PARITY-RUST done | blind, §Reviews; not merged | 12-29 12:00 |
 | PLAN-PARITY-RUST-FIX (appended by PLAN-PARITY-RUST-REVIEW, 12-25: B1 a loss longer than one dial, T8 wrong; m1 to m4) | 12-25 14:15 | — | `claude/plan-parity-rust-review`, a commit on its draft PR into `claude/plan-parity-rust` | 12-28 20:00 |
 | PLAN-PARITY-RUST-FIX-REVIEW | 12-25 14:15 | PLAN-PARITY-RUST-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 12:00 |
+| VIEWER-CELLS-SWITCH-TEST (appended by PLAN-PARITY-RUST-FIX-REVIEW, 12-25: a lab test red 6 of 6 at PR 880's tip, 4 of 6 on the release, by its rounding) | 12-25 15:20 | — | `claude/viewer-cells-switch-test` from `claude/release-v0`; one test line; a draft PR into `claude/release-v0` | 12-28 20:00 |
+| VIEWER-CELLS-SWITCH-TEST-REVIEW | 12-25 15:20 | VIEWER-CELLS-SWITCH-TEST done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 12:00 |
 | VALDI-OUR-VIEW (the app-routes session, 12-25: can a view our GPU painter draws sit in a Valdi screen, and in a Skip one) | 12-25 13:30 | — | `claude/valdi-our-view` from `claude/channels-joined`; a section of `routes-wide-search.md`; a draft PR into it | 12-28 12:00 |
 | VALDI-OUR-VIEW-REVIEW | 12-25 13:30 | VALDI-OUR-VIEW done | blind, §Reviews; not merged | 12-28 20:00 |
 | VALDI-OUR-VIEW-FIX (appended by VALDI-OUR-VIEW-REVIEW, 12-25: B1, M1, M2) | 12-25 14:05 | — | `claude/valdi-our-view`; PR 878 updated | 12-28 12:00 |
@@ -8617,6 +8619,21 @@ removed; the rig and wire `--expect` green; the gate as run by the review.
 As §Reviews: B1 and m1 to m4 closed as `findings.md` states them, the cited lines reread at `2b7610d05`, nothing else
 changed. Merges `claude/plan-parity-rust-review` into `claude/plan-parity-rust` `--no-ff` only as the newest Amendment's
 merge rule allows; ends "ready to merge: branch, commit" for PR 880.
+
+### VIEWER-CELLS-SWITCH-TEST (appended by PLAN-PARITY-RUST-FIX-REVIEW, 2026-12-25)
+
+*Plan.* From `docs/queue/PLAN-PARITY-RUST-FIX-REVIEW/findings.md` §Not run here. *Decided:* the test asks of `switching`
+what its millisecond rounding can keep. `lab/phone/viewer_cells.py` `switching` rounds `issued` and `s` to 3 places
+each, so a 50 ms command can read 0.049 apart; `test_each_switch_keeps_when_its_command_was_issued_and_returned` asks
+0.05 and fails 6 of 6 at `da79093cf`, 4 of 6 at `851d5130c`. *Simplest first:* (a) the test's bound is the sleep less the
+two roundings, `0.05 - 0.001`, its claim unchanged; `switching` unchanged. (b) Only if (a) still fails alone in 20 runs
+on an idle container: the sleep made longer than the bound by a margin, and the reason in one line. *Ruled out:* a retry,
+a skip, or changing what `switching` records. *Checked by:* the test alone 20 of 20 green; a mutant with `issued` taken
+after the command turns it red; the gate's lab part.
+
+### VIEWER-CELLS-SWITCH-TEST-REVIEW
+
+As §Reviews: the 20 runs and the mutant redone, nothing else changed. Ends "ready to merge: branch, commit".
 
 ### VALDI-OUR-VIEW (the app-routes session, 2026-12-25)
 
