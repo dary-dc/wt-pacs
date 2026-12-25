@@ -14,10 +14,24 @@ Each point re-read against `lab/want-message/rows/unheld.jsonl` and `summary.py`
 
 1. **The bar was messages we do not ship.** The verdict compared I with A\* (`askDepth` 1 or 2). Against **A**, which
    ships, and which PR 839's depth-by-link is on 2.15 MB frames (its floor of 4 at every reading, `../../client/evidence/ask-depth-by-link.md`):
-   r150 JUMP 3 562 against 3 542 ms (tie), r40 JUMP 900 against 1 728 (I 0.52 ×), SCROLL 26 540 / 26 506 and 26 684 /
-   27 109 (ties), RETURN −2 % (r40) and +12 % (r150) on the sum, BURST +9 % and +12 % on the sum, +15 % and +30 % on the
-   slowest step. A\*'s own gain did not settle: depth 2 against 4 on r150's jump behind a scroll, 12 rounds, 0.861, 95 %
-   0.742–0.936 against a 0.90 bar, and SCROLL 1.079 (the same page). **Kept.**
+   r150 JUMP 3 562 against 3 542 ms (tie), r40 JUMP a tie (below), SCROLL 26 540 / 26 506 and 26 684 /
+   27 109 (ties), RETURN −2 % (r40) and +12 % (r150) on the sum, BURST +12 % on r150's sum and +30 % on its slowest
+   step. A\*'s own gain did not settle: depth 2 against 4 on r150's jump behind a scroll, 12 rounds, 0.861, 95 %
+   0.742–0.936 against a 0.90 bar, and SCROLL 1.079 (the same page). **Kept, corrected.**
+   *Corrected 2026-12-25 (LIST-BOUNDED-THEORY-REVIEW's B1):* this said I "halves r40's JUMP (900 against 1 728, I 0.52 ×)".
+   The two medians are over visits the relay dropped and visits it did not (**measured**, `unheld.jsonl`, r40 JUMP, the
+   jump's wait in ms and the relay's server→client bytes dropped):
+
+   | arm | round 0 | 1 | 2 | 3 |
+   | --- | --- | --- | --- | --- |
+   | A | 2 418 (45 953) | 901 (0) | 1 038 (178) | 2 512 (41 809) |
+   | I | 2 814 (49 115) | 899 (0) | 901 (0) | 900 (0) |
+
+   Without drops they tie (A 901 and 1 038, I 899–901), and with them too (A 2 418 and 2 512, I 2 814): the 0.52 × was
+   point 5's overrun landing on two A visits and one I visit. A's drop-free 0.90 s is RTT + Tf (derived): nothing was
+   begun ahead of its jump. It also said I loses BURST on both links; on r40 its sum without the walk's second copies is
+   about 13 500 ms (derived, [`list-without-a-hold.md`](list-without-a-hold.md) §3) and 13 832 at §2's fix (slowest 4 519;
+   `walk-fixed.jsonl`, n = 2, not interleaved) against A's 13 966 (4 570): r40's loss was the walk's, r150's stands.
 2. **The jump's loss is the server's begun bytes, not the message.** A at depth 4 loses r150's jump by the same wait
    (3 542 ms): behind up to three owed asks the server has begun, theory RTT + 3 Tf + Tf = 0.15 + 3.44 = 3.6 s
    (derived). I lost it behind quinn's 10 MB (§1 of that page). A\* bounds what is begun by construction, one or two
@@ -72,16 +86,37 @@ trip's bytes (BDP) 100 kB at r40, 375 kB at r150.
 | **L**, the list bounded | one `want` of ranges each change (C+'s rule), less frames arriving | the walk, open frames passed over (§2's fix), **the bound** | ≤ one round trip's bytes unsent plus the one frame begun |
 
 **The bound (theory, built by the trial).** The server begins the next frame only while the bytes it has handed to
-quinn and the connection has not yet sent are under the congestion window: `U = W − T < cwnd`, `W` the session's
-envelope bytes written, `T` its `udp_tx.bytes`, `cwnd` from `path`; all three read from `quinn::Connection::stats()`.
-A begun frame is written whole (the owner's rule). The loop waits on the next want or a timer of `(U − cwnd) ÷ (cwnd ÷
+quinn and the connection has not yet sent are under the congestion window: `U < cwnd`, `U` the connection's
+`unsent_stream_bytes()` (every send stream's bytes written less those sent once: each send buffer's offset less its
+unsent mark, an accessor the repository's quinn-proto and quinn patches add, `patches/*-unsent-stream-bytes.patch`), `cwnd`
+from `stats().path`. A begun frame is written whole (the owner's rule). The loop waits on the next want or a timer of `(U − cwnd) ÷ (cwnd ÷
 rtt)`, at least 1 ms. So at any moment the bytes begun and not acknowledged are at most cwnd in flight, under cwnd
 unsent, and the one frame begun: about a round trip's bytes plus one frame, as the owner put it, within a factor of
 cwnd ÷ BDP (about 1–2 under BBR, theory). Why not the send window (`--send-window-bytes`, C+'s hold): quinn's window
 counts in flight, acknowledged-not-released and unsent together, and a hold near the BDP left r150's sender short of
 data (the derived 437 500 B took 4.2 × A's scroll, n = 1, `../protocol-metrics.md` §3.2). This bound holds unsent bytes
-only; the in-flight bytes stay the controller's. `T` counts headers and retransmissions, so `U` reads low by a few per
-cent (theory): it errs toward beginning sooner, never toward an idle link. No number is tuned to a link.
+only; the in-flight bytes stay the controller's. `U` holds no header, no acknowledgement and no retransmission: a lost
+range queued again is the controller's to resend and is not counted, so `U` cannot drift over a session. No number is
+tuned to a link.
+
+*Corrected 2026-12-25 (LIST-BOUNDED-THEORY-REVIEW's B2):* this read `U = W − T`, `W` the envelope bytes written and `T`
+the connection's `udp_tx.bytes`, and said `U` "reads low by a few per cent". **Read:** quinn-proto 0.11.19 adds each
+datagram's whole length to `udp_tx`, headers, AEAD tags, ACK-only packets and every retransmission, cumulative over the
+session; under `bbr-bound` 5–6 % of datagrams were lost and counted again (`rows/bound.jsonl`). **Derived:** `T` runs
+ahead of the frame bytes sent by about 5–8 % of all written, so that `U` fell under cwnd for good after about 5 MB at
+r150 and 1.4 MB at r40, and every later begin would have passed: the trial would have raced the unbounded list again.
+
+**The reading checked** (**measured**, one debug visit a link, not counted: r40 and r150 BURST, the list unheld on a
+server skipping open frames under `bbr-bound` with no bound, the rig at `7d2639a14`, `QUEUED=1`; rows
+[`rows/unsent-check.jsonl`](../../../lab/want-message/rows/unsent-check.jsonl), `begins`: each frame begun with `U`, cwnd
+and the relay's server→client bytes queued). At the visit's first begins, 0–7 ms apart, `U` grows by each frame
+written less about 18–20 kB, what the relay holds then (frame 0, 2 113 277 B and its head, begun; at frame 1's begin `U` 2 093 730, the
+relay 19 890 B). After the fill drains `U` reads **0** at the next begin, on both links, after about 40 MB written and 1 635 (r40) and
+2 640 (r150) datagrams lost: no drift. With no bound, `U` at every later begin is **7.0–9.6 MB**, quinn's 10 MB window
+nearly full, against cwnd 232–758 kB: what §1 point 2 said the list waited behind, now read. cwnd less the relay's queue
+sits near the BDP (r40: 280 kB − 180 kB; r150: 520 kB − 135 kB against 375 kB; read off the rows, derived): in flight
+is the controller's and the queue its excess. Under the bound, every one of those later begins would have waited.
+Scope: one visit a link, one 4-core container; a check of the reading, not of the bound.
 
 **What the server can read and the bound does not use:** `stopped()` (it marks open and delivered frames, §2), `rtt`
 beside `cwnd` (only in the timer). The WebSocket has no cwnd: there the bound is the socket's own send buffer, not
@@ -95,7 +130,7 @@ Waits for a jump: RTT (the want up, the first byte down) + what is ahead of the 
 | cell | A | A + 839 | L | L's side |
 | --- | --- | --- | --- | --- |
 | JUMP 2.15 MB, r150 | 0.15 + ≤ 3 Tf + 0.86 ≈ **3.5 s** (measured 3.54) | as A | 0.15 + U ÷ rate (≤ 0.15–0.3) + ≤ Tf + 0.86: **1.2–2.2 s**, about 1.6 | **wins**, L/A ≈ 0.45 |
-| JUMP 2.15 MB, r40 | measured 1.73 s (1–3 owed at the jump) | as A | 0.04 + ≤ 0.08 + ≤ Tf + 0.86: **0.9–1.8 s**, about 1.35 | wins, ≈ 0.8; may not settle |
+| JUMP 2.15 MB, r40 | drop-free 0.90 and 1.04 s (measured): RTT + Tf, nothing begun ahead | as A | 0.04 + ≤ 0.08 + ≤ Tf + 0.86: **0.9–1.8 s** | **ties at best** (≈ 1.0); loses, up to ≈ 2 ×, when one begun frame is ahead |
 | BURST 2.15 MB, slowest step | behind ≤ 3 owed asks for frames the burst passed: measured 4.0–4.6 s | as A | the burst's last frame first in the newest want, behind ≤ U + one begun: **≤ 2.2 s** | **wins**, ≈ 0.5 |
 | RETURN, SCROLL 2.15 MB | the link's pace: a step a Tf; slowest near Tf + RTT under `bbr-bound` | as A | the same: the next frame is begun as the last drains | **ties** (0.9–1.1), sum and slowest |
 | small 50 kB, r150, the series still arriving: the window's refill after a jump | 4 asks a round trip: 0.47 of the link (§4 of `protocol-metrics.md`); measured 679 ms | 0.94 once timed; measured 509 ms (0.75 × A) | the walk, cwnd-bound from the first want: 0.15 + 15 × 0.02 ≈ **0.45 s** | ties A + 839 (≈ 0.9); wins A before 839 is timed |
@@ -106,11 +141,14 @@ Waits for a jump: RTT (the want up, the first byte down) + what is ahead of the 
 | bytes written ÷ bytes taken (the owner's form's nearest) | a jump during a fill 1.13–1.17 (measured, ask-depth-by-link) | as A | ≤ one begun frame a change of the want | L lower on JUMP, BURST |
 | first picture | rides the address | as A | must ride it as `?want=`; built so in the trial, else +1 RTT | ties |
 
-**Where L should win, and why:** on large frames, wherever the reader moves faster than the link (JUMP, BURST), because
-the bound is in bytes at the server, where the unsent bytes are known, while a depth is a count of frames estimated in
+*Corrected 2026-12-25 (B1):* r40's JUMP row read "A measured 1.73 s (1–3 owed at the jump)" and "wins, ≈ 0.8; may not
+settle": the 1.73 s was the relay's drops (§1 point 1); A had nothing begun ahead of the jump, so L can only tie or lose.
+
+**Where L should win, and why:** on large frames wherever the reader moves faster than the link (r150's JUMP, BURST on
+both links), because the bound is in bytes at the server, where the unsent bytes are known, while a depth is a count of frames estimated in
 the page, which on 2.15 MB frames cannot go below 4 without the link idling (A\*'s SCROLL loss). **Tie:** wherever the
-reader moves at the link's pace (RETURN, SCROLL) and on small frames once 839 is timed. **Lose:** nowhere on these
-deciding metrics by theory; the risks are the bound's (it starves the link if `U` reads high, refuted by a fill's idle
+reader moves at the link's pace (RETURN, SCROLL) and on small frames once 839 is timed. **Lose:** r40's JUMP when the
+jump finds a frame begun (A, drop-free, had none); nowhere else on these deciding metrics by theory; the risks are the bound's (it starves the link if `U` reads high, refuted by a fill's idle
 time) and §2's left path (a frame owed and never landed). **What the list says that 839 does not:** only through its
 bound. A bound on begun bytes could also be put under today's messages (A + 839 + the bound): by this theory that arm
 ties L on every cell, so if L wins, it wins by the bound, and the message's case is its lines (§6) and the cases of
@@ -126,7 +164,9 @@ about 2 × on r150 and fills a small series from the first round trip; concedes 
 A + 839's, any sum over 1.1 ×, no gain on a small jump before 839 is timed, a frame lost, or x over 1.05. *Taken in:*
 §3's bound counts the frame begun and holds unsent bytes only, under cwnd, not a send window, against both advocates'
 starving point; r40's step cost of one begun frame is a prediction to refute (RETURN, SCROLL tie, above); both
-concession rules are in §5's.
+concession rules are in §5's. *Not kept (2026-12-25, the review's m3):* the advocates' own texts were never committed
+and the sessions that wrote them are gone; this summary is the record of what each said, and nothing else of theirs is
+cited.
 
 ## 5 · The fair trial (pre-registered by this push, before any counted run)
 
@@ -152,7 +192,7 @@ a cell whose deciding ratio's 95 % interval straddles its bar after 10 gets 6 mo
 (ask-depth-by-link's rerun) computes it: 20 000 resampled medians, seed 1, ratio of the two arms' medians.
 
 **Measures, per visit**, as the last trial, plus each step's wait, the fill's time (`allViewableMs`), the bound's
-`U` and cwnd at each begin (the server's debug line), frames passed over as open and as delivered, frames owed and
+`U` and cwnd at each begin (the server's `frame begun` debug line, the row's `begins`; built at `bb7b85175`), frames passed over as open and as delivered, frames owed and
 never landed, `drops`.
 
 **Deciding metrics** (§1 of `protocol-metrics.md`, D only): 1 the first picture; 2 a jump's wait, a cell's slowest step
@@ -162,7 +202,9 @@ carrier changes; 6 the server's list ≤ 8 KiB. Messages up are reported and dec
 **Predictions:** §4's table. **L is refuted** by any of: in a cell, its slowest step's (JUMP: the jump's; SMALL: the
 refill's and the fill's) ratio to the better of A and A + 839 with a 95 % interval wholly over 1.10; x over 1.05; a
 frame owed and never landed, a stall or a carrier change; the first picture more than one RTT later; and, as the
-advocate for A + 839 asks, if it is not ≤ 0.90 on r150's JUMP or BURST. **A + 839 is refuted** where L is not refuted and
+advocate for A + 839 asks, unless its ratio of medians is ≤ 0.90 on **both** r150's JUMP and r150's BURST (either one
+over 0.90 refutes it, as L's own advocate conceded; *corrected 2026-12-25, the review's m2:* this read "on r150's JUMP
+or BURST", which read both ways). **A + 839 is refuted** where L is not refuted and
 beats it with an interval wholly under 0.90 on JUMP or BURST at r150. **The bound, not the list**, is credited where B
 ties L (interval within 0.90–1.10) and beats A + 839.
 
@@ -183,7 +225,9 @@ stay; the list's lines decide only if the owner wants them to.
 ## 7 · For the owner, in plain words
 
 The list lost its first trial for reasons that were mostly not the list's. It was judged against today's messages
-tuned by hand, which we do not ship; against the ones we ship it tied or won but for the quick bursts. Where it lost,
+tuned by hand, which we do not ship; against the ones we ship it tied everywhere but the quick bursts on the slow link
+(*corrected 2026-12-25:* this said "tied or won"; its one win, the jump on the short link, was the test link dropping
+packets in two of today's four runs and one of the list's; on clean runs both take 0.9 s). Where it lost,
 the server had raced ahead, starting up to ten megabytes of images the reader no longer wanted, and a begun image
 always finishes, so the image the reader jumped to waited behind them. Today's messages at depth 4 do the same, a little
 less. The extra messages it sent cost a few hundred bytes and our own rules say they decide nothing. The images sent
@@ -200,5 +244,13 @@ the list, bounded         up|== rest of 1 begun ==|=== jumped ===|              
 
 The bounded list lets the server begin a new image only when what it has handed to the network and not yet sent is
 less than one round trip's worth; the image already begun finishes, as you asked, and nothing else stands in front.
-Theory says it should halve the jump and the bursts on large images and tie everywhere else. But the same bound could
-be put under today's messages, so the trial also races that, to tell whether the list or the bound wins.
+Theory says it should halve the jump on the slow link and the bursts on large images, at best tie the jump on the
+short link (where today's had nothing begun ahead, and the list can lose when an image is), and tie everywhere else.
+But the same bound could be put under today's messages, so the trial also races that, to tell whether the list or the
+bound wins.
+
+*Corrected 2026-12-25.* How the server knows what it has handed over and not yet sent: the first version read a counter
+that also counts packet headers and every resent packet since the visit began, so after a few megabytes it would have
+believed nothing was waiting and stopped holding back. It now asks the network library directly for the bytes it holds
+unsent, which counts neither. One test run a link showed the reading exact: zero when nothing waits, and, with nothing
+holding the server back, 7 to 9.6 MB waiting at each new image, the thing the bound is there to stop.
