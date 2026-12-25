@@ -1,0 +1,9 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+by hand at 1883b4de6 (the tip contains claude/ask-depth-by-link db6ba13f3, so the merge is the tip):
+comment budget ok
+docs/lines/client.md 12288 bytes
+checked 523 files, 5341 links, 6512 backticked paths (443 named beside their commit or removal); 7 unresolved
+downloader.test.mjs exit 0
+mutant ASK_FLOOR=4: 2 failed (bigFramesTimedTakeTheFloor, aCoarseClockKeepsTheDepthWhole); ASK_FLOOR=1: 0 failed

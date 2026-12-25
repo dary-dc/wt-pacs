@@ -1057,6 +1057,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | WANTED-LIST-IN-PRODUCT-REVIEW | 12-25 01:20 | WANTED-LIST-IN-PRODUCT done | blind, §Reviews; not merged | 12-31 12:00 |
 | ASK-DEPTH-BELOW-FOUR (appended by WANTED-LIST-IN-PRODUCT-REVIEW, 12-25: the trial's halved jump came at depth 2 on 2.15 MB frames; PR 839 never goes below 4, so builds none of it, read from its code and rows) | 12-25 05:30 | ASK-DEPTH-BY-LINK-FIX-2 done | `claude/ask-depth-below-four` from `claude/ask-depth-by-link`, a draft PR into it | 12-29 12:00 |
 | ASK-DEPTH-BELOW-FOUR-REVIEW (appended by WANTED-LIST-IN-PRODUCT-REVIEW, 12-25) | 12-25 05:30 | ASK-DEPTH-BELOW-FOUR done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 20:00 |
+| ASK-DEPTH-BELOW-FOUR-FIX (appended by ASK-DEPTH-BELOW-FOUR-REVIEW, 12-25: B1, the floor admitted on margins four rounds do not settle; m1, m2) | 12-25 08:00 | — | `claude/ask-depth-below-four` (rig `claude/ask-depth-below-four-metrics`), PR 874 | 12-29 12:00 |
+| ASK-DEPTH-BELOW-FOUR-FIX-REVIEW (appended by ASK-DEPTH-BELOW-FOUR-REVIEW, 12-25) | 12-25 08:00 | ASK-DEPTH-BELOW-FOUR-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 20:00 |
 | RELEASE-GATHER-7 (the coordinating session, 12-25: the reviewed changes that wait, on one branch with one gate, for one yes) | 12-25 01:20 | — | `claude/release-gather-7` from `claude/release-v0`, a draft PR into it | 12-26 20:00 |
 | RELEASE-GATHER-7-REVIEW | 12-25 01:20 | RELEASE-GATHER-7 done | blind, §Reviews; not merged | 12-31 12:00 |
 | RELEASE-GATHER-7-FIX (appended by RELEASE-GATHER-7-REVIEW, 12-25) | 12-25 03:30 | REPORT-ASKS-AGAIN-REVIEW done | `claude/release-gather-7`, PR 854 | 12-29 12:00 |
@@ -8275,6 +8277,28 @@ the floor (mutated: the 4 restored fails it); the existing depth tests pass. Fix
 
 Blind, §Reviews: the page pushed before the first counted row, the medians recomputed from the rows, the mutant redone,
 the floor not chosen on a margin the rows cannot settle, the correction made in place. Ends "ready to merge: branch, commit" or fix rows.
+
+### ASK-DEPTH-BELOW-FOUR-FIX (appended by ASK-DEPTH-BELOW-FOUR-REVIEW, 2026-12-25)
+
+*Found:* `docs/queue/ASK-DEPTH-BELOW-FOUR-REVIEW/findings.md` B1: the floor 2 is admitted by r150 SCROLL-JUMP F2/F4 0.857 (bar 0.90)
+and kept by r150 SCROLL 1.087 (bound 1.10), and four rounds settle neither: one round of four crosses each bar (0.916, 1.120), and a
+resampled 95 % interval of each median ratio crosses it (0.64–0.93, 1.06–1.11); the first leans on one F4 visit (5 526 ms). *Decides:*
+whether the floor is 2 or stays 4, on rows that settle it. *Plan, simplest first.* (1) Pre-registered as a dated rerun section of
+`ask-depth-by-link.md` §The floor below four, pushed before the first counted row: the same rig and fixtures, r150 only, SCROLL-JUMP and
+SCROLL, F4 and F2 interleaved by `lab/order.mjs` (F1 stays out, on bytes), 8 new rounds pooled with the 4 counted. The rule fixed
+there before any row: settled when the pooled ratio's interval (the method named, with its seed) lies wholly on one side of each bar;
+F2 kept only if both settle its way; settled against F2 or not settled after 12 rounds: the floor stays 4, `ASK_FLOOR` and PR 874 closed
+with the reason on the page. (2) The verdict in place on the page, ARCHITECTURE's and the ADR's lines, and WANTED-LIST-IN-PRODUCT's
+corrected Result if it moves. (3) m1: the floor test on a link where the formula gives 1 (e.g. a 15 ms trip, 400 ms frames), so
+`ASK_FLOOR = 1` fails it, mutated both ways; m2: the page says the floor applies after 4 gaps, not the brief's 8, and why. *Checked by:*
+the pre-registration's push before the first new row (its commit cited); the interval recomputable from the rows by a script on the rig;
+`downloader.test.mjs` green and red under both mutants. Fixtures and the relay's overrun named. Ends with the plain-prose explanation
+for the owner.
+
+### ASK-DEPTH-BELOW-FOUR-FIX-REVIEW (appended by ASK-DEPTH-BELOW-FOUR-REVIEW, 2026-12-25)
+
+Blind, §Reviews: the rerun's page pushed before its first row, the interval recomputed from the pooled rows, both mutants redone, the
+verdict the pre-registered rule's. Ends "ready to merge: branch, commit" or fix rows.
 
 ### RELEASE-GATHER-7 (the coordinating session, 2026-12-25)
 
