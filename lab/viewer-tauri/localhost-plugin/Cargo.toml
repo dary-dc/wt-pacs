@@ -1,0 +1,13 @@
+# tauri-plugin-localhost 2.4.0 as published, one change: docs/native/evidence/viewer-in-tauri.md (its own thread).
+[package]
+edition = "2024"
+rust-version = "1.90"
+name = "tauri-plugin-localhost"
+version = "2.4.0"
+license = "Apache-2.0 OR MIT"
+publish = false
+
+[dependencies]
+http = "1"
+tauri = { version = "2.12", default-features = false }
+tiny_http = "0.12"

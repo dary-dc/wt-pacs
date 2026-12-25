@@ -166,7 +166,8 @@ jobs:
       - name: The image's own WebView
         run: |
           adb shell dumpsys webviewupdate | grep -i "current webview package" | tee out/stock-webview.txt
-          OUT=out lab/viewer-tauri/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json stock scheme localhost
+          adb logcat -G 64M
+          ROUNDS=12 OUT=out lab/viewer-tauri/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json stock localhost localhost-serial
       - name: The Chromium snapshot's WebView, made the provider
         if: always()
         run: |
@@ -174,7 +175,7 @@ jobs:
           adb shell cmd webviewupdate set-webview-implementation com.android.webview
           adb shell dumpsys webviewupdate | grep -i "current webview package" | tee out/snapshot-webview.txt
           grep -q "(com.android.webview" out/snapshot-webview.txt || { echo "the snapshot is not the provider: arm not run"; exit 1; }
-          OUT=out lab/viewer-tauri/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json snapshot scheme localhost
+          OUT=out lab/viewer-tauri/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json snapshot localhost localhost-serial
       - if: always()
         run: |
           python3 lab/viewer-shell/verdict.py out/rows.jsonl || true

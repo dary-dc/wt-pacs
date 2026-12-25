@@ -1,6 +1,6 @@
 //! The lab's driver: the visits of docs/native/evidence/viewer-in-app-shell.md, their files as lab/viewer-shell's shells
 //! write them. Started with `visit.json` in the app's data folder: `page` (a path and query), `visit` (check or return)
-//! and `serve` (scheme: Tauri's own protocol; localhost: the localhost plugin).
+//! and `serve` (scheme: Tauri's own protocol; localhost: the localhost plugin; localhost-serial: its write in the loop).
 use std::path::PathBuf;
 use std::sync::{mpsc, Mutex};
 use std::thread::{sleep, spawn};
@@ -65,8 +65,9 @@ pub fn open(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     let asked: Value = serde_json::from_str(&std::fs::read_to_string(dir.join("visit.json"))?)?;
     let page = asked["page"].as_str().unwrap_or("/client/viewer/index.html");
     let serve = asked["serve"].as_str().unwrap_or("scheme");
+    tauri_plugin_localhost::SERIAL.store(serve == "localhost-serial", std::sync::atomic::Ordering::Relaxed);
     let url = match serve {
-        "localhost" => WebviewUrl::External(format!("http://127.0.0.1:{}{page}", crate::PORT).parse()?),
+        "localhost" | "localhost-serial" => WebviewUrl::External(format!("http://127.0.0.1:{}{page}", crate::PORT).parse()?),
         _ => WebviewUrl::CustomProtocol(format!("{SCHEME_ORIGIN}{page}").parse()?),
     };
     let visit = Visit {

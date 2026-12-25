@@ -1,7 +1,8 @@
 # The viewer in a Tauri 2 app
 
 The product's viewer page in a Tauri 2 app, on Tauri's own protocol (`scheme`) or served by `tauri-plugin-localhost`
-(`localhost`, Android), its frames over `lab/loopback-relay` as `lab/viewer-shell` has them. The protocol, the passes and
+(`localhost`, Android; `localhost-plugin/` is its 2.4.0 with each response written on a thread of its own,
+`localhost-serial` the same with the write back in the loop), its frames over `lab/loopback-relay` as `lab/viewer-shell` has them. The protocol, the passes and
 the results: [`docs/native/evidence/viewer-in-tauri.md`](../../docs/native/evidence/viewer-in-tauri.md).
 
 ```bash

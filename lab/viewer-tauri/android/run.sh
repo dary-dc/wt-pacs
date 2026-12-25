@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Every visit of docs/native/evidence/viewer-in-app-shell.md in the Tauri app on the booted emulator, once per way of
 # serving the page, rows appended to OUT/rows.jsonl.
-#   lab/viewer-tauri/android/run.sh SERIES.sbnd METADATA.json WEBVIEW_LABEL SERVE...   SERVE: scheme or localhost;
+#   lab/viewer-tauri/android/run.sh SERIES.sbnd METADATA.json WEBVIEW_LABEL SERVE...   SERVE: scheme, localhost or localhost-serial;
 #   adb on PATH; TAURI= the tauri command; series-server, loopback-relay and client/transport/ts/dist/ws-session.js built
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
