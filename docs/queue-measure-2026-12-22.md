@@ -1025,6 +1025,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | LIST-UNHELD-TRIAL-REVIEW | 12-25 00:45 | LIST-UNHELD-TRIAL done | blind, §Reviews; not merged | 12-29 12:00 |
 | CODE-THE-PRODUCT-RUNS (the coordinating session, 12-25: what the product's code really runs, by coverage and not by search; and every removal already found and never done) | 12-25 01:20 | — | `claude/code-the-product-runs` from `claude/release-v0` with `claude/leftovers-census` merged in; a page, a draft PR into `claude/release-v0` | 12-27 12:00 |
 | CODE-THE-PRODUCT-RUNS-REVIEW | 12-25 01:20 | CODE-THE-PRODUCT-RUNS done | blind, §Reviews; not merged | 12-31 12:00 |
+| CODE-THE-PRODUCT-RUNS-FIX (appended by CODE-THE-PRODUCT-RUNS-REVIEW, 12-25: B1, B2, M1–M3; m1–m3) | 12-25 04:25 | — | `claude/code-the-product-runs`, PR 858 updated | 12-28 12:00 |
+| CODE-THE-PRODUCT-RUNS-FIX-REVIEW | 12-25 04:25 | CODE-THE-PRODUCT-RUNS-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | LAB-FLAGS-OWNED (**held**: the owner's yes; appended by CODE-THE-PRODUCT-RUNS, 12-25: server flags nobody sets) | 12-25 03:30 | CODE-THE-PRODUCT-RUNS-REVIEW done | `claude/code-the-product-runs`'s tip, a new branch, a draft PR into `claude/release-v0` | 12-31 12:00 |
 | LAB-FLAGS-OWNED-REVIEW (**held** with it) | 12-25 03:30 | LAB-FLAGS-OWNED done | blind, §Reviews; not merged | 12-31 20:00 |
 | UNCALLED-CODE (**held**: the owner's yes; appended by CODE-THE-PRODUCT-RUNS, 12-25) | 12-25 03:30 | CODE-THE-PRODUCT-RUNS-REVIEW done | a new branch from `claude/release-v0`, a draft PR into it | 12-31 12:00 |
@@ -1064,7 +1066,7 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | OPEN-PRS-NOTHING-LOST-1 (the coordinating session, 12-25: open PRs from 600 up: is anything important parked and forgotten) | 12-25 02:50 | — | `docs/queue/OPEN-PRS-NOTHING-LOST-1/table.md` on this branch | 12-26 20:00 |
 | OPEN-PRS-NOTHING-LOST-2 (the coordinating session, 12-25: the same, PRs 400 to 599) | 12-25 06:20 | WEEK-RESET done | `docs/queue/OPEN-PRS-NOTHING-LOST-2/table.md` on this branch | 12-31 12:00 |
 | OPEN-PRS-NOTHING-LOST-3 (the coordinating session, 12-25: the same, PRs below 400) | 12-25 06:20 | WEEK-RESET done | `docs/queue/OPEN-PRS-NOTHING-LOST-3/table.md` on this branch | 12-31 12:00 |
-| CODE-NOT-RUN-IS-TESTED (the coordinating session, 12-25: the product lines no reader's run reached: does a test reach each) | 12-25 06:20 | WEEK-RESET done, CODE-THE-PRODUCT-RUNS-REVIEW done | `claude/code-not-run-is-tested` from `claude/release-v0`, a draft PR into it | 12-31 12:00 |
+| CODE-NOT-RUN-IS-TESTED (the coordinating session, 12-25: the product lines no reader's run reached: does a test reach each) | 12-25 06:20 | WEEK-RESET done, CODE-THE-PRODUCT-RUNS-REVIEW done, CODE-THE-PRODUCT-RUNS-FIX done (added by CODE-THE-PRODUCT-RUNS-REVIEW, 12-25: B1) | `claude/code-not-run-is-tested` from `claude/release-v0`, a draft PR into it | 12-31 12:00 |
 | CODE-NOT-RUN-IS-TESTED-REVIEW | 12-25 06:20 | CODE-NOT-RUN-IS-TESTED done | blind, §Reviews; not merged | 12-31 12:00 |
 
 ## The phone: one sitting
@@ -8000,6 +8002,29 @@ Blind, §Reviews: the protocol pushed before the rows; the arms equal but for th
 ### CODE-THE-PRODUCT-RUNS-REVIEW
 
 Blind, §Reviews. Attack each "never run" (a path the visits missed) and each "error handling" (a second way under a polite name). Also (LEFTOVERS-CENSUS-FIX-REVIEW m4, 12-25): `scripts/settings-owners.txt:8` names SIMPLIFY-NOW as `--advise-tile-names`'s owner, which LEFTOVERS-CENSUS-FIX moved out of SIMPLIFY-NOW (kept for PR 648's owed run): name that run's owner or a fix row.
+
+### CODE-THE-PRODUCT-RUNS-FIX (appended by CODE-THE-PRODUCT-RUNS-REVIEW, 2026-12-25)
+
+*Plan, simplest first* (`docs/queue/CODE-THE-PRODUCT-RUNS-REVIEW/findings.md`, its `repro/`). On `claude/code-the-product-runs`, PR 858.
+(1) **B1:** in `lab/coverage/report.mjs`, a line inside a function no take ran is not run (one condition, as `repro/report-fixed.mjs`);
+`browser-coverage.test.mjs` gains the repro's case (an async function defines an uncalled function after an `await`, a take during the
+await) and fails with the condition removed. Ruled out only if the fix belongs in the preload: then there, the same test. (2) The two
+visits rerun under the fixed tool, the rows replaced, `docs/what-the-product-runs.md`'s numbers corrected in place and dated
+(`docs/adr/disk-access.md` §2's form), the pre-registered part untouched. (3) **B2:** `scripts/settings-owners.txt` out of
+`product_files`; shown red with an owner that is not a live row, green as committed; the mutant (the exclusion removed) passes the
+dead owner. (4) **M1:** `named_reader`, `admit` and the reports path counted as "the product's path, not visited" with the cold read;
+the visit's scope named as `compose.host.yml`'s. (5) **M2, M3:** the guard sees `std::env::var("…")` names in the default build's
+`server/src`, an option read as `cfg.x` without `??` where the page names it, and does not count `x: undefined` as setting it; each of
+`WTPACS_READ_PATH`, `networkChange`, `readMin` given an owners line (LAB-FLAGS-OWNED for the server's, UNCALLED-CODE for the client's)
+and named on the page; if the guard passes about 60 lines, the uncaught forms are listed on the page instead. (6) m1 (a take keyed by
+the script's length), m3 (`scripts/` measurement drivers out of `product_files`, each flag they alone set given an owner) if each is a
+line or two; m2 said on the page. M4 is the coordinator's (queue PR 648's run; then the owners line names it).
+*Checked by:* each changed test mutated; the guard red and green as above; the gate's runnable steps, CI's run named or "CI did not run".
+
+### CODE-THE-PRODUCT-RUNS-FIX-REVIEW
+
+Blind, §Reviews: B1's repro reports `return i * 2` unrun; `cache.js` and `viewer.js` no longer 100 % with functions never run; the
+guard red on a dead owner; nothing outside the findings changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### LAB-FLAGS-OWNED (appended by CODE-THE-PRODUCT-RUNS, 2026-12-25; held for the owner's yes)
 
