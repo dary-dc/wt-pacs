@@ -647,7 +647,9 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   x1.056, +74 ms, on the relay's LTE form; after it, a tie; `lab/view-dk/opening/`).
 * **The notice.** A browser not built on Chromium sees one line on top of the list and of the viewer: on a computer, that
   the viewer is made for Chrome, Edge and other Chromium browsers; on an iPhone or iPad, where every browser is WebKit,
-  only that this device's browsers are not fully supported yet. Its button hides it for good in that browser. On the viewer
+  only that this device's browsers are not fully supported yet. An app's own web view, whose engine the app chooses, gets none: on iOS
+  its agent has no `Safari/` (*measured*, the lab's iOS shell in the simulator's iOS 18.6 and 26.2; `lab/viewer-shell/channels/runs/`),
+  and Android's WebView names Chrome. Its button hides it for good in that browser. On the viewer
   its height comes off the picture's top before the view is sized (`viewer/screen.js` `noticeOn`; the engine by
   `viewer/telemetry.js` `browserOf`, which takes an iPad asking for a computer's pages, a Mac with a touch screen, for iOS).
 * **Data usage.** A setting on the series list, *data usage*, beside its other options, chooses one of four presets in

@@ -85,7 +85,8 @@ const NOTICE_CLOSED = "wt-pacs.notice";
 /** The notice's words for a browser not built on Chromium, else null; every browser on an iPhone or iPad is WebKit, so none is named to install there. */
 export function noticeOf({ userAgent, maxTouchPoints }) {
   const { engine, system } = browserOf(userAgent, maxTouchPoints);
-  if (engine === "chromium") return null;
+  // An app's web view on iOS sends no `Safari/`, and an app chooses its engine: client/README.md §The notice.
+  if (engine === "chromium" || (system === "ios" && !/Safari\//.test(userAgent))) return null;
   return system === "ios" ? "On an iPhone or iPad the viewer may be slow or not work properly: this device's browsers are not fully supported yet."
     : "Made for Chrome, Edge and other Chromium browsers. In this browser it may be slow or not work properly.";
 }

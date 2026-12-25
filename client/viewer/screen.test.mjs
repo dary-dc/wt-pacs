@@ -133,6 +133,9 @@ const UA = {
   firefox: "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0",
   safari: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
   chromeIos: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1",
+  appIos: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148",
+  appIpad: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",
+  appAndroid: "Mozilla/5.0 (Linux; Android 16; sdk_gphone64_x86_64 Build/BE2A.250530.026.F3; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/133.0.6943.137 Mobile Safari/537.36",
 };
 const RECOMMENDS = /^Made for Chrome, Edge and other Chromium browsers\./;
 const IOS = /iPhone or iPad.*not fully supported yet/;
@@ -145,6 +148,11 @@ for (const b of ["firefox", "safari"]) assert.match(noticeOf({ userAgent: UA[b] 
 for (const nav of [{ userAgent: UA.chromeIos, maxTouchPoints: 5 }, { userAgent: UA.safari, maxTouchPoints: 5 }]) {
   assert.match(noticeOf(nav), IOS, nav.userAgent);
   assert.doesNotMatch(noticeOf(nav), /Chrome|Edge|install/, nav.userAgent);
+}
+
+/** Inside an app's own web view no notice shows, since the app chooses its engine: the iOS shell's agent (no `Safari/`), an iPad's that asks for a computer's pages, and Android's WebView. */
+for (const nav of [{ userAgent: UA.appIos, maxTouchPoints: 5 }, { userAgent: UA.appIpad, maxTouchPoints: 5 }, { userAgent: UA.appAndroid, maxTouchPoints: 5 }]) {
+  assert.equal(noticeOf(nav), null, nav.userAgent);
 }
 
 const fakeDoc = () => {
