@@ -78,7 +78,7 @@ the drain at 0, the `linkFrames` check off, the row's owed as `linkOwed(before)`
 `emulator-5/read.txt` byte for byte; run 4's, with each loss recomputed from its events, reproduces
 `read-by-the-count-bound.txt` (*measured*). The FIX-REVIEW's B1, M1, m1–m4 are each closed as briefed. Nothing outside
 the brief changed (cell, tests, page, raw rows, workflow mutant, line doc). The simpler form: none found; the bound is
-one subtraction. `scripts/gate.sh --quick --no-browser --parts lab`: see the status file.
+one subtraction. `scripts/gate.sh --quick --no-browser --parts lab` green at `0f89aa534` (`gate.log` beside this file; the fetch's rate test and the link profile's namespace test skipped); the full gate not run (no built WASM client here).
 
 ## Verdict
 

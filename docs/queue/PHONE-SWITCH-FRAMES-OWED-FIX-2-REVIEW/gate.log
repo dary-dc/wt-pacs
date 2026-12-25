@@ -1,0 +1,115 @@
+
+== lab: each closed arm's patch still applies to server/
+arms apply
+   (0 s)
+
+== lab: the variant order and its predecessor split
+order: all passed
+   (1 s)
+
+== lab: the downloader-cost row counts each resume, a result without them refused
+row: ok
+   (0 s)
+
+== perf: each arm of the nightly's campaign, and the value a round it judges
+perf_campaign: ok
+   (0 s)
+
+== lab: the viewer's levers — a fill's time and reads, steps on demand, the sawtooth trace, Experiment 2's rule over rows, an emulated switch's wait from a frame's first ask
+levers: a fill's time and reads, steps on demand, the refusals, the settle, the window held: ok
+   (0 s)
+beacon: 8/8 passed
+   (0 s)
+ok: named containers alone are read
+   (0 s)
+ok test_a_link_with_no_congestion_event_reports_no_minimum_and_no_queue_rather_than_zero
+   (0 s)
+ok test_a_load_without_a_fill_has_no_share_and_no_rest_and_is_left_out_of_the_medians
+   (0 s)
+OK
+   (3 s)
+OK
+   (0 s)
+ok   it lands 300 ms after the switch (300)
+   (0 s)
+trace: the sawtooth, each step's wait: ok
+   (0 s)
+
+== lab: the net check's arms by their slots, and the HTTP/3 comparison's void rules, readings and verdict
+ok test_the_command_reads_the_switch_log_and_the_rows_files_and_ignores_the_restore_line
+   (0 s)
+h3 cells and net log: every claim holds
+   (0 s)
+h3 ask during a fill and the fill's levers: every claim holds
+   (0 s)
+ok test_levers_floor_from_c3
+   (5 s)
+
+== lab: the handover cell's outcome a switch, W's from path rows and S's from nginx's logs; the fetch arm's ranged retry
+OK
+   (1 s)
+fetch-range: ok
+   (0 s)
+
+== lab: the lab host's arms, its ceiling test and its HTTP/3 job
+ok test_the_runner_s_timeout_still_puts_the_deploy_back
+   (7 s)
+ok test_delta_counts_what_rose
+   (28 s)
+ok test_phone_logs_written_labelled
+   (0 s)
+
+== lab: the fast link's floors meet the 20 Mbit/s rows they are checked against
+ok test_a_measured_receive_cost_replaces_the_range
+   (0 s)
+
+== lab: the lab host's link profile shapes the product's ports alone, and is removed by clear, its deadline and the job's end or SIGTERM
+SKIPPED: the link profile's namespace test (root or sudo -n, and the kernel's netem, prio and u32)
+
+== lab: the device kit's plan, bundle reader, collector and the phone's network log
+all tests passed
+   (0 s)
+all tests passed
+   (0 s)
+ok: a hung adb: both clock checks are rows ([{'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmp93nwjes5/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798158497291.323, 'host_after_ms': 1798158497492.293, 'host_ms': 1798158497492.3022}, {'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmp93nwjes5/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798158497493.1572, 'host_after_ms': 1798158497695.2178, 'host_ms': 1798158497695.2275}])
+   (1 s)
+
+== lab: the rigs' Firefox driver reads Marionette's framing; with FIREFOX_PATH, a worker starts 300 workers under it
+skipped: nested workers under the driver — no FIREFOX_PATH
+   (0 s)
+
+== lab: the AV1 fetch refuses a lossy source its set does not mark
+provenance: 17/17 cases
+   (0 s)
+
+== lab: the AV1 fetch writes the frame rate its source states
+SKIPPED: the fetch's rate test needs pydicom, numpy (PYTHON=... with lab/av1/requirements.txt) and FFmpeg
+
+== lab: row 258's verdict rule
+ok test_an_effect_fewer_than_eight_rounds_in_ten_agree_on_is_a_tie
+   (0 s)
+
+== lab: the lab crates' tests, the root's two and lab/'s workspace (their variants are part of the API)
+
+   (25 s)
+
+   (27 s)
+
+== lab: the Go and h3 clients compile
+go: downloading golang.org/x/text v0.17.0
+   (15 s)
+   (8 s)
+
+== lab: the server's lab features — the frame cache compiles, cubic-classify's wiring holds, the lab levers' tests pass
+
+   (13 s)
+
+   (16 s)
+
+   (31 s)
+
+   (14 s)
+
+GATE OK in 196 s, parts lab; skipped:
+  SKIPPED: the fetch's rate test needs pydicom, numpy (PYTHON=... with lab/av1/requirements.txt) and FFmpeg
+  SKIPPED: the link profile's namespace test (root or sudo -n, and the kernel's netem, prio and u32)
