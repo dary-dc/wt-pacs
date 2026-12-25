@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or fix rows appended with their review.
 
 ## Resume
 
+2026-12-25 13:50 UTC: plan pushed; diff read (tests only + docs, no product lever). Next: worktree of 8fc21da34, rerun server coverage, then 3 mutants.
 2026-12-25 13:50 UTC: claimed. Next: the brief.
 
 ## Result
