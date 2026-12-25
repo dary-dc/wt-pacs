@@ -2444,6 +2444,30 @@ mod tests {
         .await;
     }
 
+    /// **A WebSocket session of a paired view serves an ask `≥ N`** from the exact file, as its WebTransport one does.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_websocket_session_of_a_paired_view_reads_the_exact_file() {
+        use futures_util::{SinkExt, StreamExt};
+        use tokio_tungstenite::tungstenite::Message;
+        let fx = Fixture::new(4);
+        let server = tokio::spawn(run_server(ServeConfig { websocket: true, ..fx.paired(3) }));
+        against(server, async {
+            let mut ws = ws_dial(fx.port, &fx.cert_pem, PAIRED).await;
+            let ask = serde_json::to_string(&FodMsg::RequestFrame { frame: 6 }).unwrap();
+            ws.send(Message::text(ask)).await.expect("exact ask");
+            let mut wire = Vec::new();
+            while wire.len() < 4 || wire.len() < 4 + u32::from_be_bytes(wire[..4].try_into().unwrap()) as usize {
+                match tokio::time::timeout(Duration::from_secs(5), ws.next()).await.expect("no frame") {
+                    Some(Ok(Message::Binary(chunk))) => wire.extend_from_slice(&chunk),
+                    other => panic!("the exact ask got {other:?}"),
+                }
+            }
+            let (idx, body) = unwrap(&wire[4..]).expect("envelope");
+            assert_eq!((idx, body == &pattern(6)[..]), (6, true), "entry 6 did not come from the exact file");
+        })
+        .await;
+    }
+
     /// The server's SETTINGS leave with its handshake flight: a client that loses everything it
     /// sends after its first flight — so the server's handshake can never complete — still
     /// receives the HTTP/3 control stream, opening with SETTINGS. Without
