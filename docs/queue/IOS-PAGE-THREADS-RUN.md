@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 00:30 UTC
-heartbeat: 2026-12-25 01:29 UTC
+heartbeat: 2026-12-25 01:37 UTC
 by: mpqyj3Qm
-outputs: claude/ios-page-threads-run 1bd30682d
+outputs: claude/ios-page-threads-run 3b64e317a, draft PR 855 into claude/ios-page-threads
 
 ## Resume
 
@@ -14,3 +14,13 @@ outputs: claude/ios-page-threads-run 1bd30682d
 2026-12-25 00:30 UTC: claimed. Next: the brief.
 
 ## Result
+
+Protocol pushed at `2d2f57652` before the counted run (`docs/native/evidence/ios-shell.md`, last section). Runtimes, WebKit read from each `WebKit.framework/Info.plist`: iOS 26.5 `8624.2.5.10.4` (macos-26, Xcode 26.6), iOS 27.2 `8625.2.8.10.7` (xcode-27 runner, Xcode 27.1); matched to tags: 7624.2.x still reads the process's mode, 7625.2.8.10.7 carries `312800@main` and `e871a6981d58` (source quoted).
+Counted run `51699962146`: 90 rows, 3 rounds, no timeout, every row as predicted; iPhone 16 simulator, behaviour only, a device owed.
+* W1 holds on iOS 27.2: the app's scheme page is isolated, the memory posts and is shared, the threaded dav1d decodes 3 frames once the page defines the `SharedArrayBuffer` global (without it `av1_open` = -48).
+* iOS 26.5: W1 refuted as the source predicts; W2 (loopback http page, loads without the ATS key) and W4 (wss://127.0.0.1, the navigation delegate is asked for the loopback certificate) both keep both, on 27.2 too.
+* Pilots: 1 (iOS 27 SDK build never launched without the scene life cycle, TN3187; harness fixed), 2 (clean); raw rows committed, not counted.
+No fix row: the start-up guard already admits an unisolated page and the product ships single-threaded decoders; a threaded build for iPhones would need the global defined on 27 and a one-thread fallback on 26, a shipping decision.
+For the review (IOS-PAGE-THREADS-FIX): W4 now measured E, so W3's "dominated by W4 while W4 holds" stands on these runtimes.
+Gate: --quick --no-browser --parts lab,native green (gate.log); the product part needs the WASM client build this container lacks.
+In plain words: on iOS 27.2 the app's own page can share memory and decode on several threads, so the design keeps its page; on iOS 26.5 it cannot, but serving the page from the app's own loopback address, or a secure loopback connection the app vouches for, both work. Today's product needs none of it.
