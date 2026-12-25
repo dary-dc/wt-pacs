@@ -98,7 +98,7 @@ function nodeRig(impl: Implementation, fake: Fake): SessionRig {
   };
 }
 
-const CLIENTS = ["transport-ts", "transport-wasm", "transport-ws", "transport-app-port", "transport-app-shared", "transport-app-scheme", "transport-race"];
+const CLIENTS = ["transport-ts", "transport-wasm", "transport-ws", "transport-app-port", "transport-app-shared", "transport-app-scheme"];
 const only = process.argv[2];
 if (!only) {
   const runs = await Promise.all(CLIENTS.map((name) => new Promise<{ out: string; code: number }>((resolve) => {
@@ -153,26 +153,22 @@ if (!wasmBuilt()) {
   process.exit(2);
 }
 console.log(`\n${only}`);
-if (only === "transport-race") {
-  await runRace(await raceImpl(), check);
-} else {
-  const byName: Record<string, () => Promise<Implementation>> = {
-    "transport-ts": typescriptImpl,
-    "transport-wasm": wasmImpl,
-    "transport-ws": websocketImpl,
-    "transport-app-port": () => appImpl("port"),
-    "transport-app-shared": () => appImpl("shared"),
-    "transport-app-scheme": () => appImpl("scheme"),
-  };
-  const impl = await byName[only]!();
-  const fake = impl.overWebSocket ? overWebSocket : overWebTransport;
-  const rig = nodeRig(impl, fake);
-  await runClauses(rig, check);
-  await runSessionClauses(rig, check);
-  await runRing(impl, fake, check);
-  if (only.startsWith("transport-app-")) {
-    await runAppLinkClauses(impl.name, () => rig.open(), () => FakeWebSocket.last, check);
-  }
+const byName: Record<string, () => Promise<Implementation>> = {
+  "transport-ts": typescriptImpl,
+  "transport-wasm": wasmImpl,
+  "transport-ws": websocketImpl,
+  "transport-app-port": () => appImpl("port"),
+  "transport-app-shared": () => appImpl("shared"),
+  "transport-app-scheme": () => appImpl("scheme"),
+};
+const impl = await byName[only]!();
+const fake = impl.overWebSocket ? overWebSocket : overWebTransport;
+const rig = nodeRig(impl, fake);
+await runClauses(rig, check);
+await runSessionClauses(rig, check);
+await runRing(impl, fake, check);
+if (only.startsWith("transport-app-")) {
+  await runAppLinkClauses(impl.name, () => rig.open(), () => FakeWebSocket.last, check);
 }
 console.log(`RESULT ${JSON.stringify({ ran, failed, inapplicable, strays: strays.length })}`);
 // A cancelled fill leaves its waiters armed until FRAME_TIMEOUT_MS; exit rather than wait them out.

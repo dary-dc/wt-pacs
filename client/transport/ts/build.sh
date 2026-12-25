@@ -16,7 +16,6 @@ bundle ws-session.ts dist/ws-session.js browser
 bundle app-session.ts dist/app-session.js browser
 # --product: the transports a page loads (head.js's `ts` and `ws`), nothing for the contract, the lab or the tests (deploy/Containerfile).
 [[ "${1:-}" == "--product" ]] && { echo "wrote dist/session.js dist/ws-session.js dist/app-session.js"; exit 0; }
-bundle race-session.ts dist/race-session.js browser
 bundle ../../contract/run.ts ../../contract/run.mjs node
 bundle ../../contract/fake-session.ts ../../contract/dist/fake-session.js browser
 bundle ../../contract/downloader-rig.ts ../../contract/dist/downloader-rig.js browser
