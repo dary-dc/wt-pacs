@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-25, 2026-12-24 (the phone's arms, build, the keep-alive cell, the shared parts, their fix, the suite under load), 2026-12-23 (the first version, its trial), 2026-12-22 (the studies gathered, #624; the harness, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-25 (C0's fill), 12-24 (the phone's arms, build, the keep-alive cell, the shared parts), 2026-12-23, 2026-12-22 (the studies gathered, #624; the harness, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -34,12 +34,13 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   The seven parts both orders share, the plain reconnect, in `client/native` (`claude/native-shared-switch-parts`, from
   *nearby*'s tip, draft PR 788 into it; [`shared-switch-parts.md`](../native/evidence/shared-switch-parts.md)): the trial's
   cells on it as the harness's reconnect, every frame exact. Its review's fix (2026-12-24): the tries as the browser's
-  (§6), the lab's relays (§7: the slow-link relay's drops, 0 loaded since `496d2799b`, and the tests they and load broke, §7.3–§7.5); CI's gate on
+  (§6), the lab's relays and the tests they broke (§7); CI's gate on
   `claude/release-native-shared-switch-parts`.
   The fixes' blind reviews next.
   The phone's D1 is the first version's make-before-break (`claude/native-first-version-phone-arm`, PR 829, reviewed);
   the build `a8dd1c378`, CI run 51673069305 (`claude/native-keep-alive-arm`, PR 834). Keep-alive emulated twice
-  (`client-keep-alive.md`, `-netem.md`): C0 lived, no arm, N runs D1, E-os. Fix review next.
+  (`client-keep-alive.md`, `-netem.md`): no arm. C0's fill lives by the BBR patch, dies without it
+  (`c0-fill-moves.md`, `claude/native-c0-fill-moves`, draft PR): N's fill rounds run C0. Review next.
 
 * **A Compose Multiplatform app, tried** (2026-12-23, `claude/app-trial-compose`, `lab/compose-app/`): the core over
   UniFFI painting into the platform's view, on an Android emulator and the iOS simulator
