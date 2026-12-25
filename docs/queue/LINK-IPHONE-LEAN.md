@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 16:43 UTC
-heartbeat: 2026-12-25 17:26 UTC
+heartbeat: 2026-12-25 17:37 UTC
 by: ThrpEpmk
-outputs: claude/link-iphone-lean 17f9926fb
+outputs: claude/link-iphone-lean 919d16cbc
 
 ## Resume
 
+2026-12-25 17:37 UTC: Setup run 1 (51817641620) read: rows in lab/viewer-shell/channels/runs/setup-17f9926fb; all lean arms exact but shared-worker (no answer); no service worker API; https probe refused; WebTransport defined in the worker on iOS 26.5. Setup run 2 (51822977135 at 919d16cbc) adds the wt visit. Next: read it, amend the protocol (dated) for the wt visit, push the counted run without [setup]
 2026-12-25 17:26 UTC: Setup run 51817641620 still in its visits (two channels visits of ~10 min each, then https and load). Next: read its artifact, fix, push the counted run
 2026-12-25 17:06 UTC: Setup run 51817641620 at 17f9926fb in its visits step (builds passed on macos-26). Protocol at ff71f3559. Gate not runnable here (no wasm-pack); type-check and the lab tests pass. Next: read its artifact, fix, push the counted run
 2026-12-25 16:56 UTC: Protocol page pushed at ff71f3559 (docs/app/evidence/leanest-link-on-the-iphone.md). Setup run 51817641620 at 17f9926fb running; run 51817873194 (no [setup], before the page) cancelled. Next: read the setup run's artifact link-iphone-lean, fix, then push the counted run (a lab/ commit without [setup]) and cite its commit
