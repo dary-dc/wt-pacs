@@ -447,7 +447,10 @@ the browser's per-stream flow control at 150 ms; an ask ending a run whose frame
 rank. Held, the window (1.75 MB) is under one frame (2.15 MB), so no two frames are ever in quinn at once and none can
 share the link, which fits A+'s steady steps (theory). What decides it: the page's landing time for each frame and the
 server's `session path` line (lost packets, congestion events), on A unheld at r150. The list, unheld, writes frames the
-same way and would meet the same cause.
+same way and would meet the same cause. *Measured 2026-12-25* ([`want-on-the-wire.md`](../transport/evidence/want-on-the-wire.md) §Why today's
+messages land in fours): the fours came back short of their pre-registered bound, so no cause is named; the fill is
+ruled out (every slow frame had its own ask); the reader's frame shares the link with the three asked after it under
+about three in five datagrams dropped (A+ half as many); without drops (r40) four asks in quinn land in order.
 
 **7.5 What §6's trial must then hold.** Beside its cells: a **groups-of-8** cell (R's entries fall to about N/8 and a
 gesture to one message a group; the table above predicts the same counts for today's and the list); a cell of **several
