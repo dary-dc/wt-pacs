@@ -133,6 +133,8 @@ most 10 min and steps of about 2 min; not timed on a phone).
    git clone https://github.com/dary-dc/wt-pacs.git && cd wt-pacs && git checkout <the kit's commit, §Dry run>
    rustup toolchain install 1.97.0 --profile minimal && rustup default 1.97.0
    python3 lab/safari-session/macos_build.py
+   # Linux's TCP_USER_TIMEOUT has no macOS call: the same swap as the macOS lab jobs (iphone-cell-kit.yml)
+   sed -i 's/SockRef::from(&listener).set_tcp_user_timeout(Some(USER_TIMEOUT)).context("TCP_USER_TIMEOUT")?;/let _ = USER_TIMEOUT;/' server/src/transport/websocket.rs
    cargo build --release --no-default-features -p series-server
    (cd lab && cargo build --release -p loopback-relay)
    bash client/transport/ts/build.sh --product
@@ -166,7 +168,7 @@ most 10 min and steps of about 2 min; not timed on a phone).
    keep the rows, take the address out first, then commit only these:
    ```bash
    sed -i "s/$ADDR/ADDR/g" out/phone/reports.jsonl
-   mkdir -p docs/app/evidence/iphone-cell/phone-<date> && cp -R out/phone/visits.jsonl out/phone/reports.jsonl out/phone/mem/*.tsv \
+   mkdir -p docs/app/evidence/iphone-cell/phone-<date> && cp -R out/phone/visits.jsonl out/phone/reports.jsonl out/phone/mem \
      out/phone/jetsam docs/app/evidence/iphone-cell/phone-<date>/
    ```
    The `.trace` files hold every process on the phone: they stay on the Mac.
