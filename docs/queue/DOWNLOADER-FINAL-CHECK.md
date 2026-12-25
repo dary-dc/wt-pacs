@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 02:43 UTC
-heartbeat: 2026-12-25 03:08 UTC
+heartbeat: 2026-12-25 03:09 UTC
 by: h7xBEcXJ
-outputs: claude/one-downloader 4e83253ee
+outputs: claude/one-downloader 4e83253ee, draft PR 861
 
 ## Resume
 
+2026-12-25 03:09 UTC: Draft PR 861 (claude/one-downloader 4e83253ee into claude/release-v0). Installing gate prerequisites (wasm32, wasm-pack, cargo-audit) per README; next: gate, page checks, protocol page pushed before the counted run.
 2026-12-25 03:08 UTC: Steps 1-2 pushed: claude/one-downloader 4e83253ee (code dff7b49a7, docs e4c1a7649, PR 852's patch+test, mutant killed). Next: full gate (scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/DOWNLOADER-FINAL-CHECK/gate.log in /home/user/od), draft PR into claude/release-v0, page checks QUIC+WS, the pre-registered run.
 2026-12-25 03:04 UTC: Step 1 code pushed: claude/one-downloader dff7b49a7 (fast-forward from the release 2b7610d05): one downloader, no pause, no lab keys, exact frames cached, dialling link names exact. Server tests 190 pass; client node tests pass; cache test mutants killed. Next: evidence pages + docs (ARCHITECTURE, client README/design, WIRE ?exact=), then PR 852's patch, gate, page checks, the pre-registered run (worktree /home/user/od).
 2026-12-25 02:45 UTC: Started 02:45. Porting the design (PRs 833/842/846 product diff, minus the pause and the lab keys) onto claude/release-v0 2b7610d05 in a worktree; claude/one-downloader exists as an old ancestor of the release (PR 672), to be fast-forwarded. Next: push step (1).
