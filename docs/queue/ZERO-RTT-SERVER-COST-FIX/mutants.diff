@@ -1,0 +1,25 @@
+# Mutants of server/src/transport/server.rs at 85972b69a, run 2026-12-25 by ZERO-RTT-SERVER-COST-FIX with
+# `cargo test --locked -q --lib early_data` in server/ (four tests: the three early-data tests and the new one).
+#
+# A (the refusal removed): KILLED by only_a_read_is_taken_from_early_data and
+# a_non_read_after_a_read_in_early_data_ends_the_session (server.rs:1160, :1188).
+-                Some(_) => msg = msg.and_then(only_a_read),
++                Some(_) => {}
+#
+# B (only the first message read before the handshake gated): KILLED by
+# a_non_read_after_a_read_in_early_data_ends_the_session (server.rs:1188: two frames came).
+-                Some(_) => msg = msg.and_then(only_a_read),
++                Some(_) => { msg = msg.and_then(only_a_read); handshake = None; }
+#
+# C (the guard removed: the gate lifts when the connection ended uncompleted, 3fc01819f's code): SURVIVED, 4 passed.
+# No test reaches it: once the connection has ended nothing can be sent, so nothing is observable (theory).
+-                Some(Some(_)) if connection.close_reason().is_none() => handshake = None,
++                Some(Some(_)) => handshake = None,
+#
+# D (the brief's literal form, lift on `true` only): KILLED by only_a_read_is_taken_from_early_data (server.rs:1350,
+# "accept uni: ApplicationClosed"): the server's ZeroRttAccepted gives accepted_0rtt(), `false` on a completed dial
+# whose 0-RTT was not accepted (quinn/src/connection.rs:1120), so the gate never lifted.
+-                Some(Some(_)) if connection.close_reason().is_none() => handshake = None,
++                Some(Some(true)) => handshake = None,
+#
+# The new test passed 5 of 5 runs on the fix; the server's lib tests 187 passed, 4 ignored.
