@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 03:46 UTC
 heartbeat: 2026-12-25 04:08 UTC
 by: XARTxjDs
-outputs: (none yet)
+outputs: claude/code-the-product-runs, 62bb787a5, PR 858
 
 ## Resume
 
@@ -16,3 +16,12 @@ outputs: (none yet)
 2026-12-25 03:46 UTC: claimed. Next: the brief.
 
 ## Result
+
+done 12-25: `claude/code-the-product-runs` 62bb787a5, PR 858 updated (draft into `claude/release-v0`).
+B1 + m1 (d6a5fda56): the preload drops from the run every span of a function no take ran, and keys a script's rows by its length (one row a script); the test gains a function defined after an await. It fails on four mutants and on the preload as first committed. The repro's `return i * 2` is now reported not run.
+Rerun (measured): both visits, one 4-core container, headless Chromium, the synthetic set made again from the page's description, ts client only (no wasm-pack: `session-adapter.js` 9 lines not run). Old tool in the same container: 4 091 / 3 364 / 3 612 against the first 4 092 / 3 354 / 3 622. Fixed: 4 060 of 4 820 (84 %, was 85 %); reader's visit 3 264 (68 %, was 70 %); `cache.js` 91 → 80, `viewer.js` 429 → 411. Rows replaced; numbers corrected in place and dated; the pre-registered part untouched; the server's rows kept.
+B2, M2, m3 (0b712313c): the owners file and the measurement drivers are out of the product files. The guard also sees `env::var` in the default build, `cfg.x`, and does not count `x: undefined`, key tables or TS fields. `guard-checks.log`: red on a dead owner, green as committed, the mutant passes the dead owner; each new form is red without its owners line. Ten new owners lines: two LAB-FLAGS-OWNED, eight UNCALLED-CODE. Uncaught forms listed on the page.
+M1, M3, m2 on the page: the proxy path (about 20 lines, read) moved to "the product's path, not visited"; the visit's scope is `compose.host.yml`'s; the BYOB reader is listed; the refused series reached no server. M4 is the coordinator's, named on the page.
+Gate: stops at its prerequisites (no WASM client). By hand, all green: comment budget, line docs (release.md at 12 288), guard, preload test. Links show the same three reds as release-v0. CI did not run (0 check runs on 62bb787a5).
+Coordinator: UNCALLED-CODE's brief does not name the eight client options its owners lines now give it.
+For the owner: the coverage tool counted some lines as run when they had not run, so the page's share was about one point too high (84 %, not 85 %). The build check also never checked who owns a setting. Both are fixed, and the check now sees three more ways a setting can hide. Nothing for you to decide here.
