@@ -120,11 +120,11 @@ one with). Nothing here is a phone's time; the arms are compared only with each 
 | r40 | JUMP | 1 728 | 902 | 1 497 | 900 | — | 1.000 | nothing |
 | r40 | RETURN | 12 281 | 12 215 | 14 554 | 11 978 | 990 · 1 452 · 1 493 · 872 | 1.000 | messages up 27 against A's 20 |
 | r40 | SCROLL | 26 506 | 26 740 | 32 524 | 26 540 | 852 · 1 512 · 1 493 · 870 | 1.000 | nothing |
-| r40 | BURST | 13 966 | 11 644 | 12 103 | 15 264 | 4 570 · 5 442 · 4 025 · 5 264 | 1.084, the page's | the sum 1.31 × A\*'s (1.16 × without the page's second copies, derived); slowest 1.31 × A\*+'s (not separable from them) |
+| r40 | BURST | 13 966 | 11 644 | 12 103 | 15 264 | 4 570 · 5 442 · 4 025 · 5 264 | 1.084, the server walk's | the sum 1.31 × A\*'s (1.16 × without the second copies, derived); slowest 1.31 × A\*+'s (not separable from them) |
 | r150 | JUMP | 3 542 | 1 878 | 1 548 | **3 562** | — | 1.000 | the jump 1.90 × A\*'s, 2.30 × A\*+'s, over 3 s |
 | r150 | RETURN | 13 251 | 13 256 | 13 885 | 14 856 | 2 535 · 1 800 · 1 207 · 2 712 | 1.000 | the sum 1.12 × A\*'s; slowest 2.25 × A\*+'s; messages 27 against 20 |
 | r150 | SCROLL | 27 109 | 29 336 | 30 755 | 26 684 | 3 145 · 1 778 · 1 271 · 2 606 | 1.000 | slowest 2.05 × A\*+'s |
-| r150 | BURST | 14 128 | 12 535 | 9 846 | 15 764 | 4 006 · 3 715 · 3 098 · 5 210 | 1.027, the page's | the sum 1.26 × A\*'s; slowest 1.68 × A\*+'s |
+| r150 | BURST | 14 128 | 12 535 | 9 846 | 15 764 | 4 006 · 3 715 · 3 098 · 5 210 | 1.027, the server walk's | the sum 1.26 × A\*'s; slowest 1.68 × A\*+'s |
 
 Beside them (measured): I's want is about 35 B on the wire (938 B for 27 on RETURN, 1 225 B for 35 on SCROLL); the
 first picture is a tie but for the held arm (r150 JUMP: A\* 14.3 s, I 14.7 s, A\*+ 20.8 s); I names to the reader about
@@ -140,23 +140,28 @@ long small-frame series is still arriving is owed. It cannot change the verdict 
 **The prediction against the rows.** As predicted, I lost r150's JUMP by its started bytes: 3.56 s, inside §1's 4.8 s
 bound, about 1.7 s over A\* (two frames of 2.15 MB). Not predicted: on r40 without drops the jump ties A\* (0.90 s), since
 the server had nothing started when the jump came; and I's x went over 1.05 on r40 BURST, from frames written twice that
-are the page's, not the list's (*Correction*, below; this sentence said the cause was not separated).
+are the server walk's, not the list's (*Correction*, below; this sentence said the cause was not separated, then the page's).
 
 **Each loser re-checked once for losing to its build.** I's r150 waits are those of an unheld arm on a link the
 controller overruns (A unheld has steps over 3 s there too); its JUMP loss is the owner's rule itself, a started frame
 not overtaken (§1); its messages up are its send rule, one want a change of the window, and §7.3 derives no saving from
-the head rule on one-frame steps; its x on BURST is its page's (*Correction*, below; this said "not explained"). A\* lost r40's slowest steps to A (1 452–1 512 against
+the head rule on one-frame steps; its x on BURST is the server walk's (*Correction*, below; this said "not explained", then "its page's"). A\* lost r40's slowest steps to A (1 452–1 512 against
 852–990 ms): its D_min of 1 on 2.15 MB frames at 40 ms, by the ADR's formula, leaves one frame in flight, which the
 unloaded formula does not charge for; that loss is A\*'s build, so today's messages are judged against A as well as A\*.
 
-*Correction (2026-12-25), the frames written twice.* **Measured (the rows):** all 18 frames I wrote twice on BURST (r40:
+*Correction (2026-12-25), the frames written twice; its cause retracted the same day.* **Measured (the rows):** all 18 frames I wrote twice on BURST (r40:
 frames 18, 23 and 28 in each of the 4 visits; r150: 1 to 3 a visit) were handed on to the view once, and the copy handed
 on was the first: named at the burst's first want, its last byte before the second write. The second write followed the
 first copy's landing, by 1.3–2.7 s on r40 and 0.75–3.6 s on r150 but for one (r150 round 2, frame 16: 70 ms, inside half
-a round trip). The server writes a frame only when a want names it and it is not open (the walk in `planner.rs`; the
-`with_want_skips_open_…` tests in `server.rs`), so each was named again after its first copy was in the page's hands:
-the I arm's page wanted it again, and the list carried that want. Which part of the page names it again is not
-separated by these rows. **Not the cause:** the two candidates named, a frame acknowledged before the page read its head
+a round trip). This said each was named again after its first copy was in the page's hands, the I arm's page wanting
+it again. *Retracted 2026-12-25, a debug visit (r40
+BURST, I, the downloader's wants logged; [`list-with-a-bound.md`](list-with-a-bound.md) §2):* the page never named a
+frame after it landed. **Read and measured:** frame 18 was begun 16.5 s after the first want logged; the page's last want naming it went at
+18.35 s, while it was still owed; it landed at 20.44 s; the server's walk reached it at 21.98 s, after its stream had
+closed, and wrote it again; no want after its landing named it. The walk read "open" when it reached a frame, not when
+the want came, and the want stays until the next (C+'s send rule sends none on a landing). **The cause is the server's
+walk**, not the page: fixed in `planner.rs` (a frame acknowledged whole since the want came is not written again under
+it; one the page stopped is), a test mutated, 0 frames twice on one visit each of r40 and r150 BURST. **Not the cause:** the two candidates named, a frame acknowledged before the page read its head
 (above) and `deliver` (`client/transport/ts/frame-session.ts`) throwing away a frame the server had started and a newer
 want left out (shown by a test in `client/transport/ts/test/run.ts`, which fails when such a frame is handed on), would
 each have the second copy handed on, named at the second want; the rows refute both for these frames. **Derived**
@@ -166,6 +171,21 @@ server wrote after it: r40 BURST's sum is about 13 500 ms, 1.16 × A\*'s, still 
 So x counts against no arm here, and r40 BURST is refuted on its sum alone.
 
 ## 4 · Verdict (scope: this rig, 2.15 MB frames, r40 and r150, the server's default controller)
+
+*Corrected 2026-12-25 on a re-reading ([`list-with-a-bound.md`](list-with-a-bound.md) §1), each point checked against
+the rows:* **(a)** the bar was A\*, which does not ship; against **A, which ships** (and is PR 839's depth-by-link on
+these frames, its floor of 4), I ties r150's JUMP (3 562 against 3 542 ms) and both SCROLLs (26 540 / 26 506; 26 684 /
+27 109), halves r40's JUMP (900 against 1 728), is mixed on RETURN (−2 % r40, +12 % r150 on the sum) and loses BURST
+(+9 % and +12 % on the sum, +15 % and +30 % on the slowest step). A\*'s own gain on large frames did not settle in its
+later trial (depth 2 against 4, 12 rounds: 0.861, 95 % 0.742–0.936 against a 0.90 bar; `ask-depth-by-link.md`).
+**(b)** The jump's loss is the server's unbounded begun bytes, which A at depth 4 shares (A's r150 jump is the same wait):
+two things changed between A\* and I, the message and the bound; outcome (2) named a bound on begun bytes as the next
+step. **(c)** Messages up decide nothing by §1 of `protocol-metrics.md` (T), though its §6 listed them among the
+refutations; on one-frame steps no send rule saves a message (its §7.3), so the 27 against 20 says nothing of the list.
+**(d)** The x of BURST was the server walk's (§3). **(e)** r150 was overrun by the default controller for every unheld
+arm; `--congestion bbr-bound` removes it. **(f)** Small frames and groups of 8 did not run. *So the verdict below holds
+only as written for its scope:* the list **unheld** does not beat today's messages on this rig; nothing here refutes
+the list as a message. What is refuted is a list with no bound on what the server has begun, on an overrun link.
 
 **The list unheld does not replace today's messages** (outcome 3). Its grounds: the messages up on RETURN (27 against
 A's 20, both links) and r150's jump, waiting behind the frames the server had started (1.90 × A\*'s). Refuted in 6 of 8
@@ -184,8 +204,12 @@ images it has not begun, and always finishes one it has begun, with nothing held
 messages on the same test links. It did not win anywhere and lost in most places. On the test link with the longer delay (150 ms), when the reader
 jumps, the image they want waits behind the images the server had already begun, about 3.6 s against 1.9 s for today's
 messages tuned to the link. It sends more messages up than today's, one each time the screen's set of images changes,
-and on quick bursts it was slower. (*Corrected 2026-12-25:* this said the list sent some images twice on quick bursts.
-It did, but because our test page asked for them again after it already had them: our page's doing, not the list's.) On the short-delay link (40 ms) it was as good as today's, not better.
+and on quick bursts it was slower. (*Corrected 2026-12-25:* against today's messages as they ship, not as tuned, it
+tied or won everywhere but the bursts and one of the step-by-step tests; its loss on a jump is the server running ahead
+with nothing to bound it, which today's messages share; the extra messages are a few hundred bytes and our own rules
+say they decide nothing.) (*Corrected 2026-12-25:* this said the list sent some images twice on quick bursts.
+It did, because the test server sent again an image it had already delivered when it reached it in the list, not
+because our page asked again, as a first correction said. Fixed in the test server.) On the short-delay link (40 ms) it was as good as today's, not better.
 So today's messages stay. Two things this test showed beyond the question: setting today's ask depth from the link
 halves a jump's wait (0.9 s against 1.7 s at 40 ms, 1.9 against 3.5 at 150 ms), which the depth-by-link work
 already under way builds; and the test link drops most of the server's packets under its default sending, which the
