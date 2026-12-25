@@ -63,7 +63,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   by the protocol's rule; provisional on reading B, which the owner has not chosen.
 * **T6** the WebSocket fallback, built (#650, gathered in #679): what it costs the readers it moves, on a phone's real link
   (the cellular sitting's cell T).
-* **Per-address bound only when crowded** (`claude/admission-when-crowded`): draft PR, its review next.
+* **Per-address bound only when crowded** (`claude/admission-when-crowded`, #918): the deploy check crowds its server for the per-address step (12-25); its review next.
 * **A vanished WebSocket reader** (#779): its place held past 120 s; `TCP_USER_TIMEOUT` 30 s: back in 31 s (**measured**,
   `claude/ws-dead-reader-run` §7.1); behind nginx, keep-alive on 443: 12 s (#781).
 * **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
