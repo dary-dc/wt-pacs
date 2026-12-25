@@ -1,0 +1,304 @@
+t_us	event	frame	bytes	note
+0	clock	-	-	monotonic_ns=2621723738997
+1935	dial	-	-	conn=0 socket=0 src=10.0.2.16@net203
+1001926	due	0	-	-
+3154	ask	0	-	conn=0
+4601	handshake	-	-	conn=0 1rtt
+6752	first_byte	0	-	-
+32360	half	0	316455	-
+55633	last_byte	0	607240	conn=0 exact=unchecked
+2001926	due	1	-	-
+1002694	ask	1	-	conn=0
+1005062	first_byte	1	-	-
+1021816	half	1	305308	-
+1042430	last_byte	1	607240	conn=0 exact=unchecked
+3001926	due	2	-	-
+2003310	ask	2	-	conn=0
+2005988	first_byte	2	-	-
+2024927	half	2	308142	-
+2039563	last_byte	2	607240	conn=0 exact=unchecked
+4001926	due	3	-	-
+3003069	ask	3	-	conn=0
+3004788	first_byte	3	-	-
+3028250	half	3	303888	-
+3046313	last_byte	3	607240	conn=0 exact=unchecked
+5001926	due	4	-	-
+4002726	ask	4	-	conn=0
+4004744	first_byte	4	-	-
+4025651	half	4	309560	-
+4044829	last_byte	4	607240	conn=0 exact=unchecked
+6001926	due	5	-	-
+5003038	ask	5	-	conn=0
+5005815	first_byte	5	-	-
+5025793	half	5	308148	-
+5043395	last_byte	5	607240	conn=0 exact=unchecked
+7001926	due	6	-	-
+6003509	ask	6	-	conn=0
+6005476	first_byte	6	-	-
+6022404	half	6	309574	-
+6038035	last_byte	6	607240	conn=0 exact=unchecked
+8001926	due	7	-	-
+7003130	ask	7	-	conn=0
+7005556	first_byte	7	-	-
+7020910	half	7	306728	-
+7038464	last_byte	7	607240	conn=0 exact=unchecked
+7902737	switch	-	-	cmd wifi set-wifi-enabled disabled
+7918279	switch_exit	-	-	exit status: 0
+7965403	netlink	-	-	new_link
+9001926	due	8	-	-
+8002736	ask	8	-	conn=0
+8019970	netlink	-	-	new_link
+8036476	netlink	-	-	new_link
+8037489	netlink	-	-	del_route
+8037503	netlink	-	-	del_route
+8037608	netlink	-	-	del_route
+8037622	netlink	-	-	del_route
+8037622	netlink	-	-	del_route
+8037623	netlink	-	-	del_route
+8037624	netlink	-	-	del_route
+8037660	netlink	-	-	del_route
+8037671	netlink	-	-	del_route
+8037672	netlink	-	-	del_route
+8037673	netlink	-	-	del_route
+8037674	netlink	-	-	del_addr
+8037926	netlink	-	-	del_addr
+8037956	netlink	-	-	del_addr
+8096886	netlink	-	-	new_rule
+8096943	netlink	-	-	new_rule
+8097021	netlink	-	-	new_rule
+8097292	netlink	-	-	new_rule
+8097296	netlink	-	-	new_rule
+8097297	netlink	-	-	new_rule
+8099970	netlink	-	-	del_rule
+8099978	netlink	-	-	del_rule
+8099978	netlink	-	-	del_rule
+8099979	netlink	-	-	del_rule
+8099980	netlink	-	-	del_rule
+8099981	netlink	-	-	del_rule
+8099982	netlink	-	-	del_rule
+8099983	netlink	-	-	del_rule
+8099984	netlink	-	-	del_rule
+8099984	netlink	-	-	del_rule
+8101496	netlink	-	-	del_rule
+8101502	netlink	-	-	del_rule
+8101504	netlink	-	-	del_rule
+8101505	netlink	-	-	del_rule
+8101506	netlink	-	-	del_rule
+8101507	netlink	-	-	del_rule
+8101508	netlink	-	-	del_rule
+8101509	netlink	-	-	del_rule
+8132029	netlink	-	-	del_addr
+8132035	netlink	-	-	del_route
+8132906	netlink	-	-	new_link
+8133126	netlink	-	-	new_route
+8133138	netlink	-	-	new_route
+8133147	netlink	-	-	new_route
+8133156	netlink	-	-	new_route
+8133165	netlink	-	-	new_route
+8133173	netlink	-	-	new_addr
+8158435	netlink	-	-	new_rule
+8158659	netlink	-	-	new_rule
+8158694	netlink	-	-	new_rule
+8159024	netlink	-	-	new_rule
+8159035	netlink	-	-	new_rule
+8159098	netlink	-	-	new_rule
+8159107	netlink	-	-	new_rule
+8159116	netlink	-	-	new_rule
+8160317	netlink	-	-	new_route
+8163282	netlink	-	-	new_route
+8163319	netlink	-	-	new_route
+8163622	netlink	-	-	new_route
+8184870	netlink	-	-	new_rule
+8186483	change	-	-	os src=10.0.2.16@net203->10.0.2.15@net204
+8186498	in_flight	-	-	-
+8186506	dial	-	-	conn=1 socket=1 src=10.0.2.15@net204
+8185375	netlink	-	-	new_rule
+8189341	handshake	-	-	conn=1 1rtt
+8192647	first_byte	8	-	-
+8203736	netlink	-	-	new_rule
+8203742	netlink	-	-	new_rule
+8203743	netlink	-	-	new_rule
+8203743	netlink	-	-	new_rule
+8203745	netlink	-	-	new_rule
+8203745	netlink	-	-	new_rule
+8203746	netlink	-	-	new_rule
+8203747	netlink	-	-	new_rule
+8204155	netlink	-	-	del_rule
+8204180	netlink	-	-	del_rule
+8204202	netlink	-	-	del_rule
+8204222	netlink	-	-	del_rule
+8204350	netlink	-	-	del_rule
+8204353	netlink	-	-	del_rule
+8231575	half	8	304525	-
+8247734	last_byte	8	607240	conn=1 exact=unchecked
+8247734	jump	40	-	from=8
+8247734	due	40	-	-
+8249566	ask	40	-	conn=1
+8259947	first_byte	40	-	-
+8287264	half	40	306708	-
+8296784	last_byte	40	607240	conn=1 exact=unchecked
+9148342	netlink	-	-	new_addr
+9148956	netlink	-	-	new_route
+9148972	netlink	-	-	new_route
+9148973	netlink	-	-	new_route
+9148974	netlink	-	-	new_addr
+10247734	due	41	-	-
+9249039	ask	41	-	conn=1
+9249905	first_byte	41	-	-
+9255082	half	41	588676	-
+9255283	last_byte	41	607240	conn=1 exact=unchecked
+10168377	netlink	-	-	new_addr
+11247734	due	42	-	-
+10249564	ask	42	-	conn=1
+10251300	first_byte	42	-	-
+10254264	half	42	383341	-
+10285274	last_byte	42	607240	conn=1 exact=unchecked
+12247734	due	43	-	-
+11248685	ask	43	-	conn=1
+11250530	first_byte	43	-	-
+11254661	half	43	316624	-
+11257378	last_byte	43	607240	conn=1 exact=unchecked
+13247734	due	44	-	-
+12248756	ask	44	-	conn=1
+12253449	first_byte	44	-	-
+12255373	half	44	356322	-
+12285451	last_byte	44	607240	conn=1 exact=unchecked
+14247734	due	45	-	-
+13249085	ask	45	-	conn=1
+13250061	first_byte	45	-	-
+13253958	half	45	370518	-
+13254412	last_byte	45	607240	conn=1 exact=unchecked
+15247734	due	46	-	-
+14249438	ask	46	-	conn=1
+14254138	first_byte	46	-	-
+14257381	half	46	478475	-
+14287560	last_byte	46	607240	conn=1 exact=unchecked
+16247734	due	47	-	-
+15249193	ask	47	-	conn=1
+15250624	first_byte	47	-	-
+15255038	half	47	303865	-
+15256329	last_byte	47	607240	conn=1 exact=unchecked
+17247734	due	48	-	-
+16249201	ask	48	-	conn=1
+16250423	first_byte	48	-	-
+16255404	half	48	540847	-
+16255563	last_byte	48	607240	conn=1 exact=unchecked
+18247734	due	49	-	-
+17249097	ask	49	-	conn=1
+17253657	first_byte	49	-	-
+17256350	half	49	414556	-
+17256655	last_byte	49	607240	conn=1 exact=unchecked
+19247734	due	50	-	-
+18249078	ask	50	-	conn=1
+18253367	first_byte	50	-	-
+18287577	half	50	304803	-
+18295808	last_byte	50	607240	conn=1 exact=unchecked
+20247734	due	51	-	-
+19249412	ask	51	-	conn=1
+19250263	first_byte	51	-	-
+19253569	half	51	389101	-
+19253990	last_byte	51	607240	conn=1 exact=unchecked
+19903411	switch	-	-	cmd wifi set-wifi-enabled enabled
+19919881	switch_exit	-	-	exit status: 0
+19927525	netlink	-	-	new_link
+19978798	netlink	-	-	new_link
+21247734	due	52	-	-
+20248917	ask	52	-	conn=1
+20250458	first_byte	52	-	-
+20251493	half	52	306657	-
+20254196	last_byte	52	607240	conn=1 exact=unchecked
+22247734	due	53	-	-
+21248675	ask	53	-	conn=1
+21249868	first_byte	53	-	-
+21253273	half	53	303856	-
+21317124	last_byte	53	607240	conn=1 exact=unchecked
+23247734	due	54	-	-
+22249080	ask	54	-	conn=1
+22250195	first_byte	54	-	-
+22253865	half	54	305272	-
+22255742	last_byte	54	607240	conn=1 exact=unchecked
+24247734	due	55	-	-
+23248780	ask	55	-	conn=1
+23250243	first_byte	55	-	-
+23256095	half	55	492317	-
+23256594	last_byte	55	607240	conn=1 exact=unchecked
+23791623	netlink	-	-	new_link
+23793172	netlink	-	-	new_link
+23808699	netlink	-	-	new_route
+23808705	netlink	-	-	new_route
+23808757	netlink	-	-	new_route
+23808769	netlink	-	-	new_addr
+23825250	netlink	-	-	new_addr
+23825256	netlink	-	-	new_route
+23825257	netlink	-	-	new_route
+23825257	netlink	-	-	new_route
+23830154	netlink	-	-	new_rule
+23830302	netlink	-	-	new_rule
+23830311	netlink	-	-	new_rule
+23830319	netlink	-	-	new_rule
+23830327	netlink	-	-	new_rule
+23830334	netlink	-	-	new_rule
+23830341	netlink	-	-	new_rule
+23830348	netlink	-	-	new_rule
+23830585	netlink	-	-	new_route
+23832541	netlink	-	-	new_route
+23832727	netlink	-	-	new_route
+23847065	netlink	-	-	new_route
+23847224	netlink	-	-	new_route
+23848638	netlink	-	-	new_route
+23933453	netlink	-	-	new_rule
+23933602	netlink	-	-	new_rule
+23935146	change	-	-	os src=10.0.2.15@net204->10.0.2.16@net205
+23935161	in_flight	-	-	-
+23935170	dial	-	-	conn=2 socket=2 src=10.0.2.16@net205
+23933634	netlink	-	-	del_rule
+23933655	netlink	-	-	del_rule
+23936481	handshake	-	-	conn=2 1rtt
+23953940	netlink	-	-	new_rule
+23954131	netlink	-	-	new_rule
+23954134	netlink	-	-	new_rule
+23954135	netlink	-	-	new_rule
+23954135	netlink	-	-	new_rule
+23954136	netlink	-	-	new_rule
+23954137	netlink	-	-	new_rule
+23954138	netlink	-	-	new_rule
+23954335	netlink	-	-	del_rule
+23954339	netlink	-	-	del_rule
+23954355	netlink	-	-	del_rule
+23954357	netlink	-	-	del_rule
+23954365	netlink	-	-	del_rule
+23954389	netlink	-	-	del_rule
+23954392	netlink	-	-	del_rule
+23954400	netlink	-	-	del_rule
+25247734	due	56	-	-
+24249275	ask	56	-	conn=2
+24253503	first_byte	56	-	-
+24276851	half	56	347877	-
+24318132	last_byte	56	607240	conn=2 exact=unchecked
+24568747	netlink	-	-	new_addr
+24569904	netlink	-	-	new_route
+24569913	netlink	-	-	new_route
+24570352	netlink	-	-	new_route
+24570355	netlink	-	-	new_addr
+24570356	netlink	-	-	new_route
+24570357	netlink	-	-	new_addr
+24578666	netlink	-	-	new_route
+24578759	netlink	-	-	new_route
+26247734	due	57	-	-
+25248739	ask	57	-	conn=2
+25250510	first_byte	57	-	-
+25263851	half	57	342230	-
+25276726	last_byte	57	607240	conn=2 exact=unchecked
+25336345	netlink	-	-	new_addr
+25336773	netlink	-	-	new_addr
+27247734	due	58	-	-
+26249060	ask	58	-	conn=2
+26251042	first_byte	58	-	-
+26267249	half	58	309499	-
+26285022	last_byte	58	607240	conn=2 exact=unchecked
+28247734	due	59	-	-
+27248781	ask	59	-	conn=2
+27251115	first_byte	59	-	-
+27271279	half	59	303812	-
+27283324	last_byte	59	607240	conn=2 exact=unchecked
+27283971	end	-	-	done twice=0 conns=3

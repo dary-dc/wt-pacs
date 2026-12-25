@@ -108,6 +108,76 @@ route changed 258–274 ms after it. At Wi-Fi's return the page kept its session
 stays up: the emulator pilot of 2026-12-22 found its cellular network never torn down) while every Rust arm went to Wi-Fi when the route did, about 4 s after
 the return.
 
-## Results
+## Results (2026-12-25, *measured*, behaviour; times only between arms on the same runner)
 
-Not yet run.
+Run 51806019245 at `bc98044c4` (the tools as the dry run left them; this page's §1–§5 at `0af154c22`, pushed before
+it), `ROUNDS: 8`: 64 tries, **none void**, cellular down before every drop. Rows and the reading:
+[`native-gain-android/counted-51806019245/`](native-gain-android/counted-51806019245/) (`read.jsonl` is
+`native_gain.py read` of them). The fixtures are §6's; the switch client's sha256 is in `switch-client.sha256`.
+
+| moment | page | native | reconnect | migrate | verdict (§1), native / reconnect / migrate |
+| --- | --- | --- | --- | --- | --- |
+| loss, read | 30–981 ms | 150–203 | 126–245 | 136–183 | not decided / not decided / not decided |
+| jump | 13–429 ms | 16–54 | 22–65 | 4–7 | tie / tie / not decided |
+| back | −6–27 ms | 28–231 | 30–246 | 21–223 | not decided / **page shorter** / tie |
+| late | 0–26 ms, one frame once | 0 | 0 | 0 | tie / tie / tie |
+| loss, fill | 216–3084 ms | 108–260 | 136–231 | 110–196 | not decided / **native shorter** / **native shorter** |
+
+Paired differences (Rust less page, ms, rounds 0–7), from `read.jsonl`: loss in a read, native −119 −132 −97 −809 89
+−29 173 −106, reconnect −63 −122 −53 −790 49 15 110 −96, migrate −152 −104 −117 −817 59 −78 113 −79; loss in a fill,
+native −2824 −2815 −72 −62 −88 −145 −13 −190, reconnect −2853 −2818 −113 −143 −76 −105 −33 −187, migrate −2888 −2842
+−109 −123 −77 −143 −93 −134; back, reconnect 148 200 178 58 243 190 27 181.
+
+**Where the page's wait comes from** (*measured*, the page's own events beside the client's rows):
+
+* **The web view kept a dead session in 3 of 16 losses.** In 13 the session closed 0.2 s after the drop and the page
+  dialled on cellular's arrival, as §5 of the wake's page found. In rounds 0 and 1 of the fill and round 3 of the read it
+  did not: the page saw cellular 310–358 ms after the drop, dialled nothing, and waited for its session to end, by its
+  own 3 s silence (fills: closed at 3101 and 3129 ms, the fill asked again from frame 9 and 10) or by the web view's
+  close at 1059 ms (the read). As shipped, `built` dials at a network change only once its session has ended. Every Rust
+  arm acts on the route's change, so none waited so (0 of 48).
+* **Otherwise the clients are a little earlier at each step.** The kernel's route reached the clients 256–379 ms after
+  the drop (medians 281–321); the web view's `change` reached the page at 283–366 (medians 321 and 355): about 35 ms
+  later. A Rust connection or move was up 1–3 ms after that; the page's dial 13–28 ms after it when it dialled at once.
+  In the five reads where the session closed promptly and frame 8 rode the new one, the page's loss was 222–308 ms
+  against 126–245 for the clients.
+* **Where frame 8 fell.** The page's pace drifts (its loss came 906–974 ms after frame 7's ask, the clients' at
+  899–901), and in rounds 4 and 6 frame 8 was asked late enough to land on the old path's last packets: the wait moved
+  to frame 40 (429 and 375 ms). Summed, the loss and the jump (*derived*, not a pre-registered measure): page 235–1004
+  ms, native 166–250, reconnect 153–291, migrate 140–190; the clients shorter by 100 ms or more in 6, 6 and 7 of 8
+  rounds.
+* **Wi-Fi's return.** The page never re-dialled at the return (one re-dial a try, at the loss, 8 of 8): its session
+  stayed on cellular, which the emulator keeps up. The clients followed the route to Wi-Fi about 4 s after the return;
+  native and reconnect paid a new connection's first frame, 105–256 ms from its first byte in 12 of 16 (35–81 in the
+  other four) against 26–49 for the next (on cellular after the loss frame 40 took 16–65 ms from its ask: why Wi-Fi's
+  first frame is slower is **not explained**); migrate's first frame took 30–37 ms in 6 of 8, 127 and 227 in two. On a phone with mobile data not kept, cellular goes after Wi-Fi
+  returns and the page would change network then too; that was not run.
+
+## Verdict, with its scope
+
+Prediction §5 (*a tie at every moment*) is **refuted** at the loss in a fill (reconnect and migrate shorter) and at the
+return (reconnect longer); the read's loss is not decided at this n, the jump and late frames tie. What our own
+transport gains over today's page at a Wi-Fi loss on this emulator is two things of unequal size: **0.7 to 2.8 s when
+the web view keeps a dead session** (3 of 16 losses), which the page can take back itself by dialling on a `change` that
+reaches a network while its session is open; and **about 0.1 s otherwise** (the kernel's word ~35 ms before the web
+view's, a 2 ms handshake against 15–20), under §1's 100 ms band in most rounds. At the return the page's lead is the
+emulator's cellular staying up. Scope: one GitHub-hosted runner's Android 36 emulator, its own NAT for both networks,
+WebView 162 from a snapshot, the switch client run as the shell user on the kernel's word, 593 KiB random frames, no
+loss or shaping, `bbr-min-rtt-from-start` in no arm; order and behaviour, no time here is a phone's.
+
+**Action** (*a problem found gets its action the same day*): the page's wait on a session the web view keeps is queued
+as its fix, the page dialling at a `change` that reaches a network while its session is open, with its review. The
+Wi-Fi return's slow first frame on a new connection is left to a phone run: the emulator's Wi-Fi alone shows it.
+
+## For the owner, in plain words
+
+We put today's page in an app's web view and our own Rust connection side by side on one Android emulator, cut Wi-Fi
+under each while a reader stepped through a series or downloaded it whole, and timed how much longer the next picture
+took. Most of the time the two are close: our Rust code is about a tenth of a second quicker, because Android tells it
+about the new network a little sooner and its reconnect is faster; a reader would hardly notice. But in 3 of 16 cuts
+the web view did not notice the old connection had died, and the page sat waiting 1 to 3 seconds although it already
+knew mobile data was up. That is a fault in our page, not a reason for an app: the page should reconnect as soon as it
+sees a new network, and that fix is queued. When Wi-Fi came back, the page looked better only because the emulator
+never turns mobile data off, as your phone does. So on Android, after that fix, our own transport would gain about a
+tenth of a second at a network change on this evidence: the app would be built for the iPhone's sake and for choosing
+the network, not for Android's wait. An emulator shows the order of events, not your phone's times.

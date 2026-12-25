@@ -1,0 +1,79 @@
+{"try": 0, "round": 0, "arm": "reconnect", "cycle": "fill", "void": null, "loss_fill": 231, "usual": 37, "seen": 367, "ready": 370, "redials": 1, "moves": 0}
+{"try": 1, "round": 0, "arm": "native", "cycle": "fill", "void": null, "loss_fill": 260, "usual": 62, "seen": 379, "ready": 381, "redials": 1, "moves": 0}
+{"try": 2, "round": 0, "arm": "page", "cycle": "read", "void": null, "loss_read": 308, "usual": 1005, "seen": 317, "ready": 330, "back": 4, "jump": 111, "late": 0, "late_ms": 0, "loss_after_ask": 911, "redials": 1, "moves": null}
+{"try": 3, "round": 0, "arm": "reconnect", "cycle": "read", "void": null, "loss_read": 245, "usual": 1005, "seen": 295, "ready": 297, "back": 152, "jump": 35, "late": 0, "late_ms": 0, "loss_after_ask": 900, "redials": 2, "moves": 0}
+{"try": 4, "round": 0, "arm": "native", "cycle": "read", "void": null, "loss_read": 189, "usual": 1004, "seen": 275, "ready": 276, "back": 28, "jump": 54, "late": 0, "late_ms": 0, "loss_after_ask": 901, "redials": 2, "moves": 0}
+{"try": 5, "round": 0, "arm": "migrate", "cycle": "read", "void": null, "loss_read": 156, "usual": 1006, "seen": 287, "ready": 289, "back": 21, "jump": 5, "late": 0, "late_ms": 0, "loss_after_ask": 900, "redials": 0, "moves": 2}
+{"try": 6, "round": 0, "arm": "migrate", "cycle": "fill", "void": null, "loss_fill": 196, "usual": 44, "seen": 319, "ready": 322, "redials": 0, "moves": 1}
+{"try": 7, "round": 0, "arm": "page", "cycle": "fill", "void": null, "loss_fill": 3084, "usual": 96, "seen": 358, "ready": 3136, "redials": 1, "moves": null}
+{"try": 8, "round": 1, "arm": "native", "cycle": "fill", "void": null, "loss_fill": 205, "usual": 36, "seen": 287, "ready": 289, "redials": 1, "moves": 0}
+{"try": 9, "round": 1, "arm": "page", "cycle": "fill", "void": null, "loss_fill": 3020, "usual": 104, "seen": 310, "ready": 3110, "redials": 1, "moves": null}
+{"try": 10, "round": 1, "arm": "reconnect", "cycle": "read", "void": null, "loss_read": 160, "usual": 1008, "seen": 298, "ready": 301, "back": 199, "jump": 22, "late": 0, "late_ms": 0, "loss_after_ask": 900, "redials": 2, "moves": 0}
+{"try": 11, "round": 1, "arm": "page", "cycle": "read", "void": null, "loss_read": 282, "usual": 1012, "seen": 324, "ready": 341, "back": -1, "jump": 20, "late": 0, "late_ms": 0, "loss_after_ask": 955, "redials": 1, "moves": null}
+{"try": 12, "round": 1, "arm": "migrate", "cycle": "read", "void": null, "loss_read": 178, "usual": 1006, "seen": 305, "ready": 307, "back": 117, "jump": 6, "late": 0, "late_ms": 0, "loss_after_ask": 900, "redials": 0, "moves": 2}
+{"try": 13, "round": 1, "arm": "native", "cycle": "read", "void": null, "loss_read": 150, "usual": 1007, "seen": 282, "ready": 284, "back": 231, "jump": 16, "late": 0, "late_ms": 0, "loss_after_ask": 901, "redials": 2, "moves": 0}
+{"try": 14, "round": 1, "arm": "migrate", "cycle": "fill", "void": null, "loss_fill": 178, "usual": 40, "seen": 323, "ready": 325, "redials": 0, "moves": 1}
+{"try": 15, "round": 1, "arm": "reconnect", "cycle": "fill", "void": null, "loss_fill": 202, "usual": 79, "seen": 378, "ready": 381, "redials": 1, "moves": 0}
+{"try": 16, "round": 2, "arm": "migrate", "cycle": "read", "void": null, "loss_read": 137, "usual": 1002, "seen": 263, "ready": 264, "back": 28, "jump": 7, "late": 0, "late_ms": 0, "loss_after_ask": 899, "redials": 0, "moves": 2}
+{"try": 17, "round": 2, "arm": "page", "cycle": "fill", "void": null, "loss_fill": 293, "usual": 80, "seen": 348, "ready": 370, "redials": 1, "moves": null}
+{"try": 18, "round": 2, "arm": "native", "cycle": "fill", "void": null, "loss_fill": 221, "usual": 99, "seen": 366, "ready": 368, "redials": 1, "moves": 0}
+{"try": 19, "round": 2, "arm": "native", "cycle": "read", "void": null, "loss_read": 157, "usual": 1009, "seen": 279, "ready": 281, "back": 161, "jump": 41, "late": 0, "late_ms": 0, "loss_after_ask": 901, "redials": 2, "moves": 0}
+{"try": 20, "round": 2, "arm": "reconnect", "cycle": "fill", "void": null, "loss_fill": 180, "usual": 84, "seen": 324, "ready": 327, "redials": 1, "moves": 0}
+{"try": 21, "round": 2, "arm": "migrate", "cycle": "fill", "void": null, "loss_fill": 184, "usual": 53, "seen": 298, "ready": 299, "redials": 0, "moves": 1}
+{"try": 22, "round": 2, "arm": "reconnect", "cycle": "read", "void": null, "loss_read": 201, "usual": 1004, "seen": 280, "ready": 281, "back": 200, "jump": 65, "late": 0, "late_ms": 0, "loss_after_ask": 900, "redials": 2, "moves": 0}
+{"try": 23, "round": 2, "arm": "page", "cycle": "read", "void": null, "loss_read": 254, "usual": 1005, "seen": 318, "ready": 336, "back": 22, "jump": 20, "late": 0, "late_ms": 0, "loss_after_ask": 910, "redials": 1, "moves": null}
+{"try": 24, "round": 3, "arm": "migrate", "cycle": "fill", "void": null, "loss_fill": 173, "usual": 89, "seen": 348, "ready": 350, "redials": 0, "moves": 1}
+{"try": 25, "round": 3, "arm": "native", "cycle": "read", "void": null, "loss_read": 172, "usual": 1003, "seen": 285, "ready": 286, "back": 157, "jump": 23, "late": 0, "late_ms": 0, "loss_after_ask": 899, "redials": 2, "moves": 0}
+{"try": 26, "round": 3, "arm": "migrate", "cycle": "read", "void": null, "loss_read": 164, "usual": 1005, "seen": 293, "ready": 295, "back": 34, "jump": 7, "late": 0, "late_ms": 0, "loss_after_ask": 901, "redials": 0, "moves": 2}
+{"try": 27, "round": 3, "arm": "page", "cycle": "read", "void": null, "loss_read": 981, "usual": 1008, "seen": 328, "ready": 1064, "back": 27, "jump": 23, "late": 1, "late_ms": 26, "loss_after_ask": 944, "redials": 1, "moves": null}
+{"try": 28, "round": 3, "arm": "reconnect", "cycle": "fill", "void": null, "loss_fill": 153, "usual": 55, "seen": 312, "ready": 314, "redials": 1, "moves": 0}
+{"try": 29, "round": 3, "arm": "native", "cycle": "fill", "void": null, "loss_fill": 234, "usual": 49, "seen": 330, "ready": 330, "redials": 1, "moves": 0}
+{"try": 30, "round": 3, "arm": "page", "cycle": "fill", "void": null, "loss_fill": 296, "usual": 60, "seen": 352, "ready": 379, "redials": 1, "moves": null}
+{"try": 31, "round": 3, "arm": "reconnect", "cycle": "read", "void": null, "loss_read": 191, "usual": 1002, "seen": 292, "ready": 293, "back": 85, "jump": 59, "late": 0, "late_ms": 0, "loss_after_ask": 900, "redials": 2, "moves": 0}
+{"try": 32, "round": 4, "arm": "migrate", "cycle": "fill", "void": null, "loss_fill": 181, "usual": 49, "seen": 342, "ready": 344, "redials": 0, "moves": 1}
+{"try": 33, "round": 4, "arm": "page", "cycle": "fill", "void": null, "loss_fill": 258, "usual": 44, "seen": 366, "ready": 384, "redials": 1, "moves": null}
+{"try": 34, "round": 4, "arm": "reconnect", "cycle": "fill", "void": null, "loss_fill": 182, "usual": 83, "seen": 316, "ready": 318, "redials": 1, "moves": 0}
+{"try": 35, "round": 4, "arm": "reconnect", "cycle": "read", "void": null, "loss_read": 126, "usual": 1007, "seen": 256, "ready": 258, "back": 246, "jump": 27, "late": 0, "late_ms": 0, "loss_after_ask": 900, "redials": 2, "moves": 0}
+{"try": 36, "round": 4, "arm": "native", "cycle": "read", "void": null, "loss_read": 166, "usual": 1013, "seen": 263, "ready": 265, "back": 212, "jump": 47, "late": 0, "late_ms": 0, "loss_after_ask": 900, "redials": 2, "moves": 0}
+{"try": 37, "round": 4, "arm": "page", "cycle": "read", "void": null, "loss_read": 77, "usual": 1004, "seen": 324, "ready": 346, "back": 3, "jump": 429, "late": 0, "late_ms": 0, "loss_after_ask": 963, "redials": 1, "moves": null}
+{"try": 38, "round": 4, "arm": "migrate", "cycle": "read", "void": null, "loss_read": 136, "usual": 1011, "seen": 278, "ready": 280, "back": 24, "jump": 4, "late": 0, "late_ms": 0, "loss_after_ask": 900, "redials": 0, "moves": 2}
+{"try": 39, "round": 4, "arm": "native", "cycle": "fill", "void": null, "loss_fill": 170, "usual": 79, "seen": 289, "ready": 291, "redials": 1, "moves": 0}
+{"try": 40, "round": 5, "arm": "page", "cycle": "read", "void": null, "loss_read": 222, "usual": 1009, "seen": 283, "ready": 304, "back": -6, "jump": 13, "late": 0, "late_ms": 0, "loss_after_ask": 917, "redials": 1, "moves": null}
+{"try": 41, "round": 5, "arm": "native", "cycle": "fill", "void": null, "loss_fill": 108, "usual": 115, "seen": 287, "ready": 288, "redials": 1, "moves": 0}
+{"try": 42, "round": 5, "arm": "reconnect", "cycle": "read", "void": null, "loss_read": 237, "usual": 1005, "seen": 286, "ready": 288, "back": 184, "jump": 54, "late": 0, "late_ms": 0, "loss_after_ask": 900, "redials": 2, "moves": 0}
+{"try": 43, "round": 5, "arm": "page", "cycle": "fill", "void": null, "loss_fill": 253, "usual": 65, "seen": 345, "ready": 366, "redials": 1, "moves": null}
+{"try": 44, "round": 5, "arm": "reconnect", "cycle": "fill", "void": null, "loss_fill": 148, "usual": 127, "seen": 347, "ready": 350, "redials": 1, "moves": 0}
+{"try": 45, "round": 5, "arm": "migrate", "cycle": "fill", "void": null, "loss_fill": 110, "usual": 111, "seen": 285, "ready": 287, "redials": 0, "moves": 1}
+{"try": 46, "round": 5, "arm": "migrate", "cycle": "read", "void": null, "loss_read": 144, "usual": 1011, "seen": 283, "ready": 286, "back": 24, "jump": 6, "late": 0, "late_ms": 0, "loss_after_ask": 900, "redials": 0, "moves": 2}
+{"try": 47, "round": 5, "arm": "native", "cycle": "read", "void": null, "loss_read": 193, "usual": 1004, "seen": 311, "ready": 312, "back": 157, "jump": 28, "late": 0, "late_ms": 0, "loss_after_ask": 900, "redials": 2, "moves": 0}
+{"try": 48, "round": 6, "arm": "page", "cycle": "fill", "void": null, "loss_fill": 216, "usual": 63, "seen": 362, "ready": 382, "redials": 1, "moves": null}
+{"try": 49, "round": 6, "arm": "native", "cycle": "read", "void": null, "loss_read": 203, "usual": 1007, "seen": 284, "ready": 287, "back": 56, "jump": 47, "late": 0, "late_ms": 0, "loss_after_ask": 900, "redials": 2, "moves": 0}
+{"try": 50, "round": 6, "arm": "reconnect", "cycle": "read", "void": null, "loss_read": 140, "usual": 1006, "seen": 263, "ready": 264, "back": 30, "jump": 38, "late": 0, "late_ms": 0, "loss_after_ask": 900, "redials": 2, "moves": 0}
+{"try": 51, "round": 6, "arm": "migrate", "cycle": "read", "void": null, "loss_read": 143, "usual": 1007, "seen": 278, "ready": 280, "back": 223, "jump": 5, "late": 0, "late_ms": 0, "loss_after_ask": 900, "redials": 0, "moves": 2}
+{"try": 52, "round": 6, "arm": "native", "cycle": "fill", "void": null, "loss_fill": 203, "usual": 80, "seen": 326, "ready": 327, "redials": 1, "moves": 0}
+{"try": 53, "round": 6, "arm": "reconnect", "cycle": "fill", "void": null, "loss_fill": 183, "usual": 63, "seen": 312, "ready": 314, "redials": 1, "moves": 0}
+{"try": 54, "round": 6, "arm": "page", "cycle": "read", "void": null, "loss_read": 30, "usual": 1006, "seen": 334, "ready": 352, "back": 3, "jump": 375, "late": 0, "late_ms": 0, "loss_after_ask": 974, "redials": 1, "moves": null}
+{"try": 55, "round": 6, "arm": "migrate", "cycle": "fill", "void": null, "loss_fill": 123, "usual": 88, "seen": 310, "ready": 312, "redials": 0, "moves": 1}
+{"try": 56, "round": 7, "arm": "native", "cycle": "read", "void": null, "loss_read": 156, "usual": 1002, "seen": 268, "ready": 269, "back": 68, "jump": 36, "late": 0, "late_ms": 0, "loss_after_ask": 900, "redials": 2, "moves": 0}
+{"try": 57, "round": 7, "arm": "reconnect", "cycle": "fill", "void": null, "loss_fill": 136, "usual": 133, "seen": 300, "ready": 302, "redials": 1, "moves": 0}
+{"try": 58, "round": 7, "arm": "native", "cycle": "fill", "void": null, "loss_fill": 133, "usual": 98, "seen": 292, "ready": 293, "redials": 1, "moves": 0}
+{"try": 59, "round": 7, "arm": "page", "cycle": "fill", "void": null, "loss_fill": 323, "usual": 56, "seen": 361, "ready": 389, "redials": 1, "moves": null}
+{"try": 60, "round": 7, "arm": "reconnect", "cycle": "read", "void": null, "loss_read": 166, "usual": 1002, "seen": 292, "ready": 294, "back": 188, "jump": 22, "late": 0, "late_ms": 0, "loss_after_ask": 901, "redials": 2, "moves": 0}
+{"try": 61, "round": 7, "arm": "migrate", "cycle": "read", "void": null, "loss_read": 183, "usual": 1005, "seen": 312, "ready": 314, "back": 33, "jump": 7, "late": 0, "late_ms": 0, "loss_after_ask": 900, "redials": 0, "moves": 2}
+{"try": 62, "round": 7, "arm": "page", "cycle": "read", "void": null, "loss_read": 262, "usual": 1007, "seen": 297, "ready": 317, "back": 7, "jump": 88, "late": 0, "late_ms": 0, "loss_after_ask": 906, "redials": 1, "moves": null}
+{"try": 63, "round": 7, "arm": "migrate", "cycle": "fill", "void": null, "loss_fill": 189, "usual": 40, "seen": 327, "ready": 328, "redials": 0, "moves": 1}
+{"arm": "native", "moment": "loss_read", "n": 8, "median_diff": -101.5, "diffs": [-119, -132, -97, -809, 89, -29, 173, -106], "arm_range": [150, 203], "page_range": [30, 981], "verdict": "not decided at this n"}
+{"arm": "native", "moment": "jump", "n": 8, "median_diff": -28.0, "diffs": [-57, -4, 21, 0, -382, 15, -328, -52], "arm_range": [16, 54], "page_range": [13, 429], "verdict": "tie"}
+{"arm": "native", "moment": "back", "n": 8, "median_diff": 134.5, "diffs": [24, 232, 139, 130, 209, 163, 53, 61], "arm_range": [28, 231], "page_range": [-6, 27], "verdict": "not decided at this n"}
+{"arm": "native", "moment": "late_ms", "n": 8, "median_diff": 0.0, "diffs": [0, 0, 0, -26, 0, 0, 0, 0], "arm_range": [0, 0], "page_range": [0, 26], "verdict": "tie"}
+{"arm": "native", "moment": "loss_fill", "n": 8, "median_diff": -116.5, "diffs": [-2824, -2815, -72, -62, -88, -145, -13, -190], "arm_range": [108, 260], "page_range": [216, 3084], "verdict": "not decided at this n"}
+{"arm": "reconnect", "moment": "loss_read", "n": 8, "median_diff": -58.0, "diffs": [-63, -122, -53, -790, 49, 15, 110, -96], "arm_range": [126, 245], "page_range": [30, 981], "verdict": "not decided at this n"}
+{"arm": "reconnect", "moment": "jump", "n": 8, "median_diff": -32.0, "diffs": [-76, 2, 45, 36, -402, 41, -337, -66], "arm_range": [22, 65], "page_range": [13, 429], "verdict": "tie"}
+{"arm": "reconnect", "moment": "back", "n": 8, "median_diff": 179.5, "diffs": [148, 200, 178, 58, 243, 190, 27, 181], "arm_range": [30, 246], "page_range": [-6, 27], "verdict": "page shorter"}
+{"arm": "reconnect", "moment": "late_ms", "n": 8, "median_diff": 0.0, "diffs": [0, 0, 0, -26, 0, 0, 0, 0], "arm_range": [0, 0], "page_range": [0, 26], "verdict": "tie"}
+{"arm": "reconnect", "moment": "loss_fill", "n": 8, "median_diff": -128.0, "diffs": [-2853, -2818, -113, -143, -76, -105, -33, -187], "arm_range": [136, 231], "page_range": [216, 3084], "verdict": "native shorter"}
+{"arm": "migrate", "moment": "loss_read", "n": 8, "median_diff": -91.5, "diffs": [-152, -104, -117, -817, 59, -78, 113, -79], "arm_range": [136, 183], "page_range": [30, 981], "verdict": "not decided at this n"}
+{"arm": "migrate", "moment": "jump", "n": 8, "median_diff": -48.5, "diffs": [-106, -14, -13, -16, -425, -7, -370, -81], "arm_range": [4, 7], "page_range": [13, 429], "verdict": "not decided at this n"}
+{"arm": "migrate", "moment": "back", "n": 8, "median_diff": 23.5, "diffs": [17, 118, 6, 7, 21, 30, 220, 26], "arm_range": [21, 223], "page_range": [-6, 27], "verdict": "tie"}
+{"arm": "migrate", "moment": "late_ms", "n": 8, "median_diff": 0.0, "diffs": [0, 0, 0, -26, 0, 0, 0, 0], "arm_range": [0, 0], "page_range": [0, 26], "verdict": "tie"}
+{"arm": "migrate", "moment": "loss_fill", "n": 8, "median_diff": -128.5, "diffs": [-2888, -2842, -109, -123, -77, -143, -93, -134], "arm_range": [110, 196], "page_range": [216, 3084], "verdict": "native shorter"}
