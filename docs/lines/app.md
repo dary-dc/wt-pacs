@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-25 (the app routes with no link inside the app, against the page kept with its link). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-25 (every way the page and a native part talk, and the form where only messages cross). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -57,6 +57,10 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   theory: the link is the small cost, the web engine the large; only no web view saves the engine. Android's web view
   HTTP/3 first (the sitting's cell, the owner's decision), iOS no web view first, provisional; `claude/app-routes-without-link`,
   PR 848, a draft into `claude/app-options`; its blind review next.
+* **Every way the page and a native part talk** (2026-12-25): the same page's §7, every channel on Android and iOS,
+  what the web view does with no part, and messages only (K-h) placed in the order; read and theory;
+  `claude/page-native-channels`, a draft PR into `claude/app-routes-without-link`; its blind review next. Owed: K-h's
+  Android trial (queued).
 
 ## Owed
 
