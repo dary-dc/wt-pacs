@@ -53,7 +53,7 @@ for runtime in "$@"; do
   say "$runtime: create, boot, install"
   d=$(limit 120 xcrun simctl create "doors-$runtime" "iPhone 17" "com.apple.CoreSimulator.SimRuntime.$runtime")
   DEVICES+=("$d")
-  { limit 600 xcrun simctl boot "$d"; limit 600 xcrun simctl bootstatus "$d" -b >/dev/null; limit 120 xcrun simctl install "$d" "$APP"; } >&2
+  { limit 900 xcrun simctl boot "$d"; limit 900 xcrun simctl bootstatus "$d" -b >/dev/null; limit 900 xcrun simctl install "$d" "$APP"; } >&2
   visit "$d" "$runtime" "" "$ROUNDS"
 done
 for mutant in native page; do visit "${DEVICES[0]}" "$1" "$mutant" 1; done
