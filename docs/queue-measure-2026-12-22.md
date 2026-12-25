@@ -1199,6 +1199,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | NATIVE-GAIN-ANDROID-REVIEW | 12-25 14:45 | NATIVE-GAIN-ANDROID done | blind, §Reviews; not merged | 12-29 20:00 |
 | PAGE-DIALS-AT-CHANGE (NATIVE-GAIN-ANDROID, 12-25: the page waited 1-3 s on a session the web view kept after Wi-Fi went, though it had seen cellular) | 12-25 16:40 | — | `claude/page-dials-at-change` from `claude/release-v0`; a draft PR into it | 12-28 20:00 |
 | PAGE-DIALS-AT-CHANGE-REVIEW | 12-25 16:40 | PAGE-DIALS-AT-CHANGE done | blind, §Reviews; not merged | 12-29 20:00 |
+| NATIVE-GAIN-ANDROID-FIX (NATIVE-GAIN-ANDROID-REVIEW B1, 12-25: the cut not the same act in every arm; the residual 0.1 s and its cause not shown) | 12-25 18:20 | — | `claude/native-gain-android` (PR 890); the page corrected in place, the read cycle rerun | 12-29 12:00 |
+| NATIVE-GAIN-ANDROID-FIX-REVIEW | 12-25 18:20 | NATIVE-GAIN-ANDROID-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | NATIVE-CHANGE-ON-APPLE (the app-routes session, 12-25: our own transport across a network change on Apple's system, never run) | 12-25 14:45 | — | `claude/native-change-on-apple` from `claude/release-v0`; a CI job on the macOS runners and one evidence page; a draft PR into it | 12-28 20:00 |
 | NATIVE-CHANGE-ON-APPLE-REVIEW | 12-25 14:45 | NATIVE-CHANGE-ON-APPLE done | blind, §Reviews; not merged | 12-29 20:00 |
 | FEATURES-NATIVE-ROUTES (the app-routes session, 12-25: every feature we have or want, in every route with our own transport) | 12-25 14:45 | — | `claude/features-native-routes` from `claude/app-features-by-route`; one evidence page; a draft PR into it | 12-28 12:00 |
@@ -9072,6 +9074,27 @@ same workflow, the page's arm), pushed before it. Behaviour on an emulator; no t
 ### PAGE-DIALS-AT-CHANGE-REVIEW
 
 As §Reviews; also check the removed option has no other caller (lab cells included) and recompute the rerun's waits from its rows.
+
+### NATIVE-GAIN-ANDROID-FIX (NATIVE-GAIN-ANDROID-REVIEW B1, 2026-12-25)
+
+*Plan.* Decides: whether a gain of our own transport over the page is left at a Wi-Fi loss in a read once the cut is
+the same act in every arm, which is the residual NATIVE-GAIN-ANDROID called "about 0.1 s". Found
+(`docs/queue/NATIVE-GAIN-ANDROID-REVIEW/findings.md` B1, run 51806019245): the Rust client stamps and runs `cmd wifi`
+on the device, while the page's driver stamps the page and then runs `adb shell` from the runner. The page's cut came
+5–74 ms later after its last ask. Both offsets favour the Rust arms by tens of ms, the size of the claimed gain. Options,
+simplest first: (1) every arm's cut made by one device-side command that stamps the device's clock just before and after
+`cmd wifi` (the page's rows put on that clock by the page's `clock` pairs, the client's by its `monotonic_ns`), and the
+read's cut placed at each arm's own frame-7 ask + 900 ms; (2) the same cut, the read's loss measured from frame 8's
+due instead (rejected unless (1) cannot place the cut: a second measure to keep). Checked: a reading test of the
+placement, mutated; the `longest_gap` window's start tested (findings m1), mutated; the protocol change and its
+predictions pushed before the rerun; the read cycle, 8 rounds x 4 arms, seeded and interleaved; the fill's rows kept.
+The page's Verdict, Result and plain words are corrected in place (`docs/adr/disk-access.md` §2), with "kernel's word
+first" held as *theory* for an app on `ConnectivityManager`. If PAGE-DIALS-AT-CHANGE is done by the rerun, its page
+runs as a fifth arm beside the tip's, said which. Behaviour on an emulator; no time is a phone's.
+
+### NATIVE-GAIN-ANDROID-FIX-REVIEW
+
+As §Reviews; also check the cut is the same act on one clock in every arm, and recompute each difference from the rows.
 
 ### NATIVE-CHANGE-ON-APPLE (the app-routes session, 2026-12-25)
 

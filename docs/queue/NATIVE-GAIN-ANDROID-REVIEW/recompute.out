@@ -1,0 +1,21 @@
+read page loss [308, 282, 254, 981, 77, 222, 30, 262]
+  native less page [-119, -132, -97, -809, 89, -29, 173, -106] shorter by 100+: 4
+    the cut later after the last ask in the page's try by (ms) [10, 54, 9, 45, 63, 17, 74, 6]
+    loss+jump less page [-176, -136, -76, -809, -293, -14, -155, -158] shorter by 100+: 6
+    the same, the cut's place equalised [-166, -82, -67, -764, -230, 3, -81, -152] shorter by 100+: 4
+  reconnect less page [-63, -122, -53, -790, 49, 15, 110, -96] shorter by 100+: 2
+    the cut later after the last ask in the page's try by (ms) [11, 55, 10, 44, 63, 17, 74, 5]
+    loss+jump less page [-139, -120, -8, -754, -353, 56, -227, -162] shorter by 100+: 6
+    the same, the cut's place equalised [-128, -65, 2, -710, -290, 73, -153, -157] shorter by 100+: 5
+  migrate less page [-152, -104, -117, -817, 59, -78, 113, -79] shorter by 100+: 4
+    the cut later after the last ask in the page's try by (ms) [11, 55, 11, 43, 63, 17, 74, 6]
+    loss+jump less page [-258, -118, -130, -833, -366, -85, -257, -160] shorter by 100+: 7
+    the same, the cut's place equalised [-247, -63, -119, -790, -303, -68, -183, -154] shorter by 100+: 6
+fill page loss [3084, 3020, 293, 296, 258, 253, 216, 323]
+  native less page [-2824, -2815, -72, -62, -88, -145, -13, -190] shorter by 100+: 4
+  reconnect less page [-2853, -2818, -113, -143, -76, -105, -33, -187] shorter by 100+: 6
+  migrate less page [-2888, -2842, -109, -123, -77, -143, -93, -134] shorter by 100+: 6
+page none after the arm's own cut stamp: n 16, 195-267 ms, median 224
+page cellular after the arm's own cut stamp: n 16, 283-366 ms, median 331
+rust del_route after the arm's own cut stamp: n 48, 126-232 ms, median 160
+rust change after the arm's own cut stamp: n 48, 256-379 ms, median 294
