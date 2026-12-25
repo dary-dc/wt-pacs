@@ -57,13 +57,14 @@ pub struct Whole {
     /// The frame and the series it was painted from, so a poll repaints only for a better one.
     painted: Option<(usize, bool)>,
     started: Instant,
+    started_epoch_ms: u128,
     pub active: bool,
 }
 
 impl Whole {
     pub fn new() -> Self {
         Self { n: 0, metadata: Value::Null, paired: false, held: Default::default(), asks: None, exact_series: None, asked: HashSet::new(), exact_asked: HashSet::new(),
-               current: 0, voi: None, invert: false, pose: fit(), progress: Value::Null, painted: None, started: Instant::now(), active: true }
+               current: 0, voi: None, invert: false, pose: fit(), progress: Value::Null, painted: None, started: Instant::now(), started_epoch_ms: 0, active: true }
     }
 }
 
@@ -132,6 +133,7 @@ impl App {
         let (tx, rx) = mpsc::unbounded_channel();
         w.asks = Some(tx);
         w.started = Instant::now();
+        w.started_epoch_ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis());
         let held = w.held.clone();
         let n = w.n;
         std::thread::spawn(move || {
@@ -270,7 +272,7 @@ impl App {
     pub fn whole_state(&self) -> Value {
         let h = self.whole.held.lock().unwrap();
         json!({ "count": self.whole.n, "held": h.view.iter().filter(|f| f.is_some()).count(), "exactHeld": h.exact.iter().filter(|f| f.is_some()).count(),
-                "seen": h.seen, "failed": h.failed, "fillMs": h.fill_ms, "ended": h.ended, "painted": self.painted, "landed": h.landed,
+                "seen": h.seen, "failed": h.failed, "fillMs": h.fill_ms, "ended": h.ended, "painted": self.painted, "landed": h.landed, "connectedEpochMs": self.whole.started_epoch_ms as u64,
                 "renderer": self.painter.renderer, "surface": self.surface.is_some(), "current": self.whole.current })
     }
 }

@@ -16,4 +16,9 @@ object Painter {
     external fun show(app: Long, index: Int): String
     external fun state(app: Long): String
     external fun save(app: Long, path: String): Boolean
+    /** The page's message to the app's view; what goes back, a JSON array: lab/app-painter/src/whole.rs. */
+    external fun message(app: Long, message: String): String
+    external fun poll(app: Long): String
+    external fun active(app: Long, active: Boolean): String
+    external fun wholeState(app: Long): String
 }

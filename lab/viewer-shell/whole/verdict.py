@@ -1,0 +1,149 @@
+"""The checks of docs/native/evidence/under-page-whole.md §Protocol over android/whole.sh's or ios/whole.sh's OUT: each
+visit's, and whether each mutant was caught. Prints one line a visit and writes OUT/verdict.json.
+  python3 -I lab/viewer-shell/whole/verdict.py OUT"""
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ios"))
+from under_verdict import keep_as_png, read_png  # noqa: E402
+
+# iOS's status bar and home indicator, points; Android hides its bars.
+TOP_PT, BOTTOM_PT = 62, 40
+MARGIN = 6
+SAME, DRAWN = 2, 16
+# What a gesture sends, by drive.js and touch.js (theory): a slice each 8 px, a display a finger a move.
+SENT = {"step": ("show", 1), "scroll": ("show", 24), "jump": ("show", 1), "contrast": ("display", 10), "zoom": ("display", 20),
+        "pan": ("display", 20), "reset": ("display", 1), "lossless": ("exact", 1)}
+KEPT = re.compile(r"^/client/(transport/|paint/(?!voi\.js|reference\.js)|decode/(?!depth-cut\.js|wasm-glue\.js))")
+
+
+def compare(stem, mark, page, native, ios):
+    """Inside the app's view, outside the controls the picture shows through; inside them it does not."""
+    shot, painted = Path(f"{stem}-{mark}.png"), Path(f"{stem}-{mark}-readback.png")
+    if not shot.exists() or not painted.exists():
+        return {"error": "no shot" if not shot.exists() else "no read-back"}
+    w, h, _, rgb = read_png(shot)
+    pw, ph, _, rgba = read_png(painted)
+    scale = w / page["innerWidth"]
+    s = native["surface"]
+    left, top = (round(page["picture"]["left"] * scale), round(page["picture"]["top"] * scale)) if ios else (s["left"], s["top"])
+    if (pw, ph) != (round(page["picture"]["width"] * scale), round(page["picture"]["height"] * scale)) and (pw, ph) != (s["width"], s["height"]):
+        return {"error": f"read-back {pw}x{ph}, the view {s['width']}x{s['height']}"}
+    boxes = {k: [round((c["left"] - MARGIN) * scale), round((c["top"] - MARGIN) * scale), round((c["left"] + c["width"] + MARGIN) * scale),
+                 round((c["top"] + c["height"] + MARGIN) * scale)] for k, c in page["controls"].items()}
+    lo, hi = (round(TOP_PT * scale), h - round(BOTTOM_PT * scale)) if ios else (0, h)
+    out_n = out_same = largest = 0
+    drawn = {k: [0, 0] for k in boxes}
+    for y in range(0, ph, 2):
+        sy = top + y
+        if not lo <= sy < hi:
+            continue
+        for x in range(0, pw, 2):
+            sx = left + x
+            if not 0 <= sx < w:
+                continue
+            diff = max(abs(rgb[3 * (sy * w + sx) + i] - rgba[4 * (y * pw + x) + i]) for i in range(3))
+            hit = [k for k, b in boxes.items() if b[0] <= sx < b[2] and b[1] <= sy < b[3]]
+            for k in hit:
+                drawn[k][0] += 1
+                drawn[k][1] += diff > DRAWN
+            if not hit:
+                out_n += 1
+                out_same += diff <= SAME
+                largest = max(largest, diff)
+    return {"screen": [w, h], "view": [left, top, pw, ph], "pictureThrough": round(out_same / max(out_n, 1), 5), "largestDiff": largest,
+            "controlsDrawn": {k: round(v[1] / v[0], 4) for k, v in drawn.items() if v[0]}}
+
+
+def mark_checks(row, mark, stem):
+    rec = row.get(mark)
+    if not isinstance(rec, dict):
+        return {"error": rec}
+    page, native = rec["page"], rec["native"]
+    state, ios = native["state"] or {}, row["system"] == "ios"
+    log = page["log"]
+    c = {"screen": compare(stem, mark, page, native, ios)}
+    scr = c["screen"]
+    c["pictureThrough"] = scr.get("pictureThrough", 0) >= 0.99
+    c["controlsOver"] = bool(scr.get("controlsDrawn")) and all(v >= 0.05 for v in scr["controlsDrawn"].values())
+    painted_events = sum(1 for m in log if m[1] == "received" and m[2] == "shown" and m[7])
+    c["everyShowPainted"] = {"painter": state.get("painted"), "shownPainted": painted_events, "ok": state.get("painted") == painted_events}
+    c["neverAway"] = not any(m[2] == "away" for m in log)
+    steps = {s["name"]: s for s in page["steps"]}
+    on_demand = row["visit"] == "on-demand"
+    for name, s in steps.items():
+        kind, n = SENT.get(name, (None, None))
+        sent = s["messages"].get(f"sent {kind}", {}).get("n", 0) if kind else None
+        settled = not s["seen"]["number"].endswith("…")
+        r = {"sent": s["messages"], "shown": s["shown"], "differing": s["differing"], "qualities": s["qualities"], "seen": s["seen"]}
+        if name == "lossless":
+            r["ok"] = sent == n and "lossless" in s["qualities"] and s["seen"]["quality"] == "✓ Lossless" and s["differing"] == 0
+        elif name == "cine":
+            shows = s["messages"].get("sent show", {}).get("n", 0)
+            r["ok"] = shows >= 10 and (on_demand or s["shown"] >= shows - 1) and s["differing"] == 0
+        elif on_demand:
+            r["ok"] = sent == n and settled and s["differing"] == 0
+        else:
+            r["ok"] = sent == n and s["shown"] == n and s["painted"] == n and settled and s["differing"] == 0
+        c[name] = r
+    if mark == "before":
+        asked = native.get("asked", [])
+        c["modules"] = {"kept": [a for a in asked if a.startswith("200 ") and KEPT.match(a[4:])], "refused": [a for a in asked if a.startswith("404 ")],
+                        "ok": not any(a.startswith("200 ") and KEPT.match(a[4:]) for a in asked)}
+        held, count = state.get("held"), state.get("count")
+        c["loaded"] = (held < count if on_demand else held == count) and not state.get("failed")
+        c["jumpTo"] = steps["jump"]["lastShown"] == page["n"] * 2 // 3
+    else:
+        rep = native.get("repainted") or []
+        c["repainted"] = native["counts"]["repaints"] == 1 and any(m.get("event") == "shown" and m.get("painted") and m.get("differing") == 0 for m in rep)
+    return c
+
+
+def change(row):
+    """Whether Wi-Fi went off inside the fill, and whether the fill ended whole after it."""
+    ch, rec = row.get("change"), row.get("before")
+    if not isinstance(ch, dict) or not isinstance(rec, dict):
+        return {"error": "no change or no before"}
+    state = rec["native"]["state"]
+    t0, off = state["connectedEpochMs"], ch["wifiOffMs"]
+    after = [i for t, i in state["landed"] if t0 + t > off]
+    return {"framesAfterOff": len(after), "fillMs": state["fillMs"], "offAtMs": off - t0, "failed": state["failed"], "ended": state["ended"],
+            "network": ch.get("after"), "inFill": bool(after), "ok": bool(after) and state["fillMs"] is not None and not state["failed"]}
+
+
+def passed(c):
+    flat = [v for k, v in c.items() if isinstance(v, bool)] + [v["ok"] for v in c.values() if isinstance(v, dict) and "ok" in v]
+    return "error" not in c and all(flat)
+
+
+def main():
+    out = Path(sys.argv[1])
+    keep_as_png(out / "shots")
+    rows = [json.loads(l) for l in (out / "rows.jsonl").read_text().splitlines() if l.strip()]
+    verdict, failures = [], 0
+    for row in rows:
+        stem = str(out / "shots" / f"{row['runtime']}-{row['round']}-{row['visit']}")
+        c = {m: mark_checks(row, m, stem) for m in ("before", "return")}
+        if row["visit"] == "change":
+            c["change"] = change(row)
+        ok = {m: passed(v) for m, v in c.items()}
+        role = "mutant" if row["visit"] in ("opaque", "drop") else "trial"
+        if role == "trial":
+            state = "passed" if all(ok.values()) else "FAILED"
+        elif any("error" in x for x in c.values()):
+            state = "NOT RUN"
+        else:
+            caught = {"opaque": lambda x: not x["pictureThrough"], "drop": lambda x: not x["everyShowPainted"]["ok"]}[row["visit"]]
+            state = "killed" if any(caught(x) for x in c.values()) else "SURVIVED"
+        failures += state in ("FAILED", "NOT RUN", "SURVIVED")
+        verdict.append({"runtime": row["runtime"], "round": row["round"], "visit": row["visit"], "role": role, "state": state, "checks": c})
+        failed = [f"{m}.{k}" for m, x in c.items() for k, v in x.items() if v is False or (isinstance(v, dict) and v.get("ok") is False)]
+        print(f"{row['runtime']} {row['round']} {row['visit']}: {state}{' ' + ' '.join(failed) if failed else ''}")
+    (out / "verdict.json").write_text(json.dumps(verdict, indent=1, ensure_ascii=False))
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
