@@ -626,7 +626,7 @@ its own store, a fault of ours on every browser, now fixed in the viewer. The si
 Safari on those cloud Macs, not about iPhones. This says how the app behaves, not how fast a real iPhone is: the check
 on a real phone that you already have planned (open the viewer, press the right arrow a few times) still decides it.
 
-## Protocol 6, the slice slider and the insets on WebView 120 (§6 item 13): pre-registered 2026-12-25 04:45 UTC, by the session that runs it
+## Protocol 6, the slice slider and the insets on WebView 120 (§6 item 13): pre-registered 2026-12-25 ~~04:45~~ 04:15 UTC (*corrected 2026-12-25*: the header's time was mistyped; the commit `4ac2b29c1` is 04:15, the run's code `238c4b50a` 04:17), by the session that runs it
 
 *Decision*: whether the floor's two named costs show on a real WebView below 124 and below 135
 (`features-by-route.md` C8, C9, n36). If they show, the costs named in §In short stand as written, now *measured* on an
@@ -676,3 +676,54 @@ and this section says so.
 **a preview OS, not a released Android**: every result here says so; one image for 120, none for 121 to 123
 (122.0.6225.0 on `_r03` is not run); an emulator's touch is `input swipe`'s, not a finger's; swiftshader's paint, not a
 phone's GPU.
+
+## Results 6: run 51723279595 (`238c4b50a`), 2026-12-25 04:17–04:30 UTC; the protocol pushed at `4ac2b29c1` before it
+
+The first run, counted (every load gave its rows; no setup run before it). The preview image booted from the hand-made AVD
+(`probe/old-webview/51723279595/preview-config.ini`); the providers read before each load and the pages' user agents
+agree: `wv120` Chrome/120.0.6099.193 (`ro.build.version.codename=VanillaIceCream`, SDK 34), `wv133` 133.0.6943.137 and
+`wv162` 162.0.8232.0 (Android 16, SDK 36). *Measured*, all on emulators, 3 rounds each, the arms interleaved:
+
+| arm | slider (CSS px) | value after 10→90 %, after 10→30 % (`max` 79) | slider | after the picture's swipe | picture | inset edge to edge | bar's bottom of the view | inset read |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `wv120` | 27 × 827 | 14, 57 · 7, 56 · 14, 56 | **drags** (3/3) | 77, 76, 73 | steps (3/3) | 0 | 915 of 915 | **not read** (3/3) |
+| `wv133` | 27 × 802 | 69, 21 · 71, 23 · 70, 23 | drags (3/3) | 41, 43, 43 | steps (3/3) | 0 | 915 of 915 | **not read** (3/3) |
+| `wv162` | 27 × 802 | 68, 23 · 71, 8 · 68, 21 | drags (3/3) | 41, 28, 40 | steps (3/3) | 24 | 890.3 of 914 | read (3/3) |
+
+The screenshots (a third of their size, `probe/old-webview/51723279595/*.png`): on every arm the slider is drawn
+**upright** at the right edge (`*-2-slider.png`). On `wv120` its direction is **reversed**: slice 0 at the bottom, the
+last at the top (the thumb near the top reads 58 / 80 on `wv120-1-2-slider.png`, 22 / 80 on `wv133-1-2-slider.png`; the
+values above: a swipe ending at 90 % of the height gives 7 to 14 on 120 and 68 to 71 on 133 and 162). Edge to edge,
+`wv120` and `wv133` draw the bar's buttons under the gesture handle, cut by the screen's bottom (`*-4-edge.png`);
+`wv162` draws them 24 CSS px above it. Raw: `probe/old-webview/51723279595/loads.jsonl` (one line a load),
+`rows.jsonl` (the page's states), `table.md`, `device.txt`, the image's sha256 and `source.properties`.
+
+## Verdict 6, with its scope
+
+* **The slider drags on 120** (the cell's *theory* refuted): on WebView 120.0.6099.193 the slice slider is drawn upright
+  and a finger drags it along the series, but **from bottom to top**, the reverse of 124 and later, where slice 0 is
+  at the top. MDN's "119–120: Only supported for select and button elements" does not hold for this build's range
+  input; why is not known (*theory*, not checked: an older vertical-range path, drawn bottom to top as Chromium's
+  `slider-vertical` appearance was). So C8's cost on 120 is a slider that runs the other way from the finger on the
+  picture (down on the picture moves its thumb up), not one that cannot be dragged.
+* **The picture steps the slices** on all three (as predicted).
+* **The inset is not read below 135** (as predicted): 0 on 120 and on 133, and the bar sits under the system's
+  navigation when the shell draws edge to edge; read (24 CSS px) on 162. C9 stands as written, now *measured*.
+* *Scope*: behaviour on x86_64 emulators, one runner; **120 on an Android 15 preview, not a released Android** (the
+  WebView is Chromium's own build, the same on a released OS by *theory*, not checked); 121 to 123 not run (122.0.6225.0
+  on `_r03`, a development build, is the next to run if 121–123 matter); `input swipe`, not a finger; a Pixel 6 profile.
+
+*Nothing is to be done in the product* (§Rules of this file, a problem found): the reversed direction costs a reader on
+120 to 123 only the slider's sense, every slice still reached by it and by the picture; turning it would need a test of
+the engine's version in the page, the kind of flag the 2026-12-23 rule rules out; the floor stays 120 with the cost named
+in C8. Whether to accept it or raise the floor to 124 is the owner's (`features-by-route.md` C8).
+
+## For the owner, in plain words (item 13, run)
+
+We ran our viewer on an emulator carrying the old Android web engine 120, from an early Android 15 test build, next to
+Android 16 with engines 133 and 162. The slice slider on the right works on 120: it stands upright and a finger can drag
+it to any slice, but it runs upside down (the first slice at the bottom instead of the top), so it moves against the
+finger on the picture. We had expected it to lie flat and not drag at all; that is better than we feared. The bottom bar
+problem is real: in an app drawn to the screen's edge, engines 120 and 133 put our buttons under the phone's gesture bar,
+while 162 leaves room. Nothing changes in the product; the question for you is whether an upside-down slider on phones
+with an engine from early 2024 is acceptable, or whether the oldest supported engine should move to 124.
