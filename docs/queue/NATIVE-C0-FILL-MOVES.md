@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 00:32 UTC
-heartbeat: 2026-12-25 02:28 UTC
+heartbeat: 2026-12-25 02:53 UTC
 by: bqkTLNuJ
-outputs: claude/native-c0-fill-moves, ef3865af5
+outputs: claude/native-c0-fill-moves, bc3d02eee
 
 ## Resume
 
+2026-12-25 02:53 UTC: Results + verdict pushed bc3d02eee (server's BBR patch ad291e2c1 is the cause; C0 fill rounds return via phone.py --fill-arms). Next: line doc (trim to <=12288 B), Sitting 3 page on ledger (command, ~106 min, 2.0-2.8 GB), draft PR into claude/native-keep-alive-late-route, ledger done.
 2026-12-25 02:28 UTC: Attempt 2 (CI run 51696963328 at ef3865af5) still in its 20 rounds at 02:30; same next steps.
 2026-12-25 01:58 UTC: Attempt 2 (CI run 51696963328 at ef3865af5) still in its 20 rounds at 02:00 (deaths at 120 s make it long); same next steps.
 2026-12-25 01:29 UTC: Attempt 2 (CI run 51696963328 at ef3865af5) still in its 20 rounds at 01:30; same next steps.
