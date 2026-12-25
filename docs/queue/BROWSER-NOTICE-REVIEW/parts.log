@@ -1,0 +1,122 @@
+== scripts/comment_budget.sh
+comment budget ok
+exit 0
+== python3 scripts/check_links.py
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 528 files, 5366 links, 6576 backticked paths (440 named beside their commit or removal); 3 unresolved
+exit 1
+== node client/viewer/screen.test.mjs
+screen: ok
+exit 0
+== node --test client/viewer/telemetry.test.mjs
+TAP version 13
+# Subtest: the address turns it on by telemetry=1 alone
+ok 1 - the address turns it on by telemetry=1 alone
+  ---
+  duration_ms: 1.41487
+  type: 'test'
+  ...
+# Subtest: the choice is off until made, kept, and unchosen where storage throws
+ok 2 - the choice is off until made, kept, and unchosen where storage throws
+  ---
+  duration_ms: 0.254842
+  type: 'test'
+  ...
+# Subtest: a yes kept from the words without the steps is asked again, a no stands
+ok 3 - a yes kept from the words without the steps is asked again, a no stands
+  ---
+  duration_ms: 0.073424
+  type: 'test'
+  ...
+# Subtest: a visit is from a user, the team or an automated run
+ok 4 - a visit is from a user, the team or an automated run
+  ---
+  duration_ms: 0.621368
+  type: 'test'
+  ...
+# Subtest: the steps record when, which frame and the wait for its picture
+ok 5 - the steps record when, which frame and the wait for its picture
+  ---
+  duration_ms: 0.196527
+  type: 'test'
+  ...
+# Subtest: cine's paint of a step's frame does not close the step
+ok 6 - cine's paint of a step's frame does not close the step
+  ---
+  duration_ms: 0.114409
+  type: 'test'
+  ...
+# Subtest: steps past MOST_STEPS are counted, not kept
+ok 7 - steps past MOST_STEPS are counted, not kept
+  ---
+  duration_ms: 1.301214
+  type: 'test'
+  ...
+# Subtest: errors leave as codes, never their text
+ok 8 - errors leave as codes, never their text
+  ---
+  duration_ms: 0.167585
+  type: 'test'
+  ...
+# Subtest: the device is told by kind, never by its strings
+ok 9 - the device is told by kind, never by its strings
+  ---
+  duration_ms: 0.698402
+  type: 'test'
+  ...
+# Subtest: the report holds the ADR's fields and no other
+ok 10 - the report holds the ADR's fields and no other
+  ---
+  duration_ms: 0.605975
+  type: 'test'
+  ...
+# Subtest: memory the page cannot know is null
+ok 11 - memory the page cannot know is null
+  ---
+  duration_ms: 0.165597
+  type: 'test'
+  ...
+# Subtest: the tab's memory is the browser's count or null
+ok 12 - the tab's memory is the browser's count or null
+  ---
+  duration_ms: 0.235633
+  type: 'test'
+  ...
+# Subtest: the first picture and the first exact picture are stamped apart
+ok 13 - the first picture and the first exact picture are stamped apart
+  ---
+  duration_ms: 0.071721
+  type: 'test'
+  ...
+# Subtest: link counters a browser does not keep are null
+ok 14 - link counters a browser does not keep are null
+  ---
+  duration_ms: 0.076451
+  type: 'test'
+  ...
+# Subtest: a report holds at most MOST_BYTES, saying how many steps it left out
+ok 15 - a report holds at most MOST_BYTES, saying how many steps it left out
+  ---
+  duration_ms: 3.089925
+  type: 'test'
+  ...
+# Subtest: a report is sent as one text body to the transport file's reports_url
+ok 16 - a report is sent as one text body to the transport file's reports_url
+  ---
+  duration_ms: 0.095845
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51.349796
+exit 0
+== bash -c 'for f in docs/lines/*.md; do n=$(wc -c <$f); ((n>12288)) && echo OVER $f; done; true'
+exit 0
