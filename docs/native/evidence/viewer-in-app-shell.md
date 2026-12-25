@@ -321,11 +321,10 @@ item 2), 5 first visits, behaviour only. *Void:* the cell, when the server's log
 the rule did not hold. **Corrected 2026-12-25:** the shell is the fallback form (§The fallback form below), the plan's
 first form failing by construction (what follows); the rule, the void rule and the 5 visits unchanged.
 
-```bash
-# as §On a phone, after its visits; sudo on the laptop (a Linux one: another system's firewall is not written here)
-APK=kit/viewer-shell-dbts_a1.apk OUT=phone/udp lab/viewer-shell/android/udp_dropped.sh kit/dbts_a1.sbnd kit/dbts_a1.metadata.json phone
-python3 lab/viewer-shell/sessions.py phone/udp/rows.jsonl phone/udp/host-phone-ws/relay.log
-```
+**The commands are §The fallback form's** (*superseded 2026-12-25*: this block ran the `ws` APK,
+`APK=kit/viewer-shell-dbts_a1.apk`, and `sessions.py` on the relay's log; with `udp_dropped.sh` now serving the fallback
+form by default, it would sit that APK against the fallback form's server and fail as below). Sudo on the laptop, a
+Linux one: another system's firewall is not written here.
 
 **Whether the shell lets the page fall back to its WebSocket** (*read* in the code at this branch): **it does not.**
 
@@ -405,6 +404,13 @@ most private space; *not read* for WebView 133).
 SERVER_HOST=ADDR DROP=0 OUT=phone/udp-passing lab/viewer-shell/android/udp_dropped.sh kit/dbts_a1.sbnd kit/dbts_a1.metadata.json phone
 SERVER_HOST=ADDR OUT=phone/udp lab/viewer-shell/android/udp_dropped.sh kit/dbts_a1.sbnd kit/dbts_a1.metadata.json phone
 ```
+
+On the phone no rule is in place for the `DROP=0` arm, so its `rule.txt` reads "no rule"; the emulator run's
+`udp-passing/rule.txt` holds an `ACCEPT` rule because the workflow adds one there to count the datagrams that reach the
+port (`datagrams.txt`), a counter with no verdict of its own. The kit's fallback certificate is made with `-days 2`
+(`serve.sh`), so the kit's fallback APK serves an emulator only within two days of the kit's build (*theory*:
+WebTransport refuses an expired certificate); the phone's APK, built at the sitting with no `CERT=`, names a certificate
+made that day.
 
 ### The fallback form on the emulator (2026-12-25)
 
