@@ -23,11 +23,12 @@ slint::include_modules!();
 const CONTROLS: f32 = 140.0;
 
 /// The platform's word that the default network changed, from whichever thread it calls on.
-static HEARD: Mutex<Option<mpsc::Sender<&'static str>>> = Mutex::new(None);
+static HEARD: Mutex<Option<mpsc::Sender<(&'static str, bool)>>> = Mutex::new(None);
 
-pub fn heard(what: &'static str) {
+/// `changed`: the session is dialled again on it; otherwise the word is only kept in the rows.
+pub fn heard(what: &'static str, changed: bool) {
     if let Some(tx) = HEARD.lock().unwrap().as_ref() {
-        let _ = tx.send(what);
+        let _ = tx.send((what, changed));
     }
 }
 
@@ -113,9 +114,9 @@ pub fn run(files: PathBuf) -> Result<()> {
         for e in core.events.try_iter() {
             s.row(e, core.ms());
         }
-        for what in words.try_iter() {
-            let passed = !s.visit.deaf;
-            s.row(json!({ "word": what, "passed": passed }), core.ms());
+        for (what, changed) in words.try_iter() {
+            let passed = changed && !s.visit.deaf;
+            s.row(json!({ "word": what, "changed": changed, "passed": passed }), core.ms());
             if passed {
                 core.network_changed();
             }
