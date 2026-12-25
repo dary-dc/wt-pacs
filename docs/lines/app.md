@@ -65,7 +65,7 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
 
 * **Every channel in the cross-platform frameworks** (2026-12-25): [`../app/evidence/channels-cross-platform.md`](../app/evidence/channels-cross-platform.md),
   React Native, Flutter, MAUI, Capacitor, Cordova, Tauri, NativeScript, Compose Multiplatform: each channel and the three
-  answers (a frame with no copy, our core from its own thread, a forced link); read and theory; `claude/channels-cross-platform`,
+  answers (a frame with no copy, our core from its own thread, a forced link); read and theory; `claude/channels-cross-platform`, PR 865,
   a draft PR into `claude/page-native-channels`; its input to the joined table (queued).
 
 ## Owed
