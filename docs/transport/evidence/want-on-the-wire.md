@@ -274,3 +274,112 @@ under the same server setting. That setting, which keeps the server from running
 scroll by about a seventh for both. Nothing changes in the product; the team now chooses between the two message
 designs on their code and that setting, not on wasted data.
 
+
+## Why today's messages land in fours on r150 (pre-registered 2026-12-25, by the session that runs it, before its runs)
+
+*Found* (`docs/design/protocol-metrics.md` §7.4, measured on this page's rows): on r150, unheld (A), RETURN's steps past
+the window come as a slow one of 1.5–3.4 s followed by three short ones; held (A+) and on r40 they come one by one. The
+code read says the server writes asks one at a time at falling ranks and quinn sends the highest-ranked stream with
+data first, so by rank alone they would land one by one.
+
+**The decision.** Whether the cause is ours (the server's writes, the page's runs and asks) or the rig's (the relay's
+queue, the browser), and so whether the list of indexes, unheld, inherits it.
+
+* **Ours:** a fix row and its review are appended, the simplest form that gives one-by-one landing.
+* **The rig's:** this section says which of the trial's r150 numbers stand.
+
+**What each visit now records** (lab code only, `lab/want-message/run.mjs`; no product change): each frame's last
+byte in the page (the downloader's own `stamps.lastByte`, epoch ms, read off each frame it or a decoder hands to the
+view); the start of each step (epoch ms); each ask the server began writing, its frame and time (the server's existing
+`ask written` debug line, `RUST_LOG=series_server::transport::link=debug`); the server's existing `session path` line
+(sent, lost, congestion events, cwnd); every server→client datagram the relay dropped and its time (the relay's existing
+`--drop-log`, its `CLOCK_MONOTONIC` made epoch by an anchor taken as the relay starts). The server writes no line at a
+frame's last write: a fill's writes are not logged at all.
+
+**Terms.** A *step past the window* is RETURN's step to frame 15–30. A *slow step* is one of them of at least 1.5 s; a
+*four* is a slow step whose three next steps are each under 1.5 s. A step's *flight* runs from the server's `ask
+written` for its frame (the last before the frame landed) to the frame's last byte in the page; *drops in flight* are
+the relay's drops whose time lies in it; *overlap* is the number of other frames whose `ask written` lies in it. A
+frame with no `ask written` before it landed was sent as a fill.
+
+**The fours reproduced** (checked before any cause is named): A on r150 has a four in at least 3 of its 4 visits, the
+median over its fours of the longest of the three steps after under 600 ms, and A+ on r150 fewer slow steps than A in
+all. Otherwise no cause is named and the page says the fours did not come back.
+
+**Candidates, what each predicts, what refutes each** (*theory*):
+
+| | **L**, losses at the relay's 170-packet queue | **F**, the browser's per-stream flow control at 150 ms | **R**, an ask ending a run whose frames sit in quinn at fill rank |
+| --- | --- | --- | --- |
+| drops | in the flight of at least 80 % of slow steps; A+ fewer per visit than A | not needed: slow steps also in drop-free flights | not needed |
+| server's lines | `lost` and `congestion_events` high in A, lower in A+ | `lost` may be 0 | a slow step's frame has no `ask written`: it went as a fill |
+| landing | the slow frame lands about with the next three | the same | the same |
+| refuted by | more than 20 % of slow steps with no drop in flight | no slow step in a drop-free flight, or at least 80 % of drop-free flights with overlap ≥ 1 under 1.5 s | at least 80 % of slow steps' frames with their own `ask written` |
+
+Under L the queue that drops is the rig's and the rate that overfills it is the server's: L is named **ours** when A+,
+whose only difference is the server's send window, has at most half A's drops per visit; otherwise the rig's.
+
+**The run.** `claude/pace-in-fours`, the trial's rig as written (two links, 20 Mbit/s each way, 170-packet queue, no
+loss; the 50-frame `dbts_b1`-sized fixture; headless Chromium; `series-server` with `lab-levers`; one cloud container
+of 4 vCPUs, the server on cores 0–2, the relay on 3). RETURN only, arms A and A+ interleaved by `lab/order.mjs`, links
+r150 and r40 in each round (A on r40 the control; A+ on r40 rides along and decides nothing), 4 rounds, 16 visits:
+`ARMS=A,A+ CELLS=RETURN LINKS=r150,r40 RUNS=4 OUT=lab/want-message/rows/fours.jsonl`. Read by
+`python3 lab/want-message/fours.py lab/want-message/rows/fours.jsonl`. Two smoke visits (A, A+ on r150) checked the
+records and are not counted. *What it lacks*, as the trial's: a trivial decode, one-frame groups, and a cloud
+container's times, quoted only between interleaved arms.
+
+### Results (2026-12-25, the rows at `2e77798b4`)
+
+16 visits, 4 rounds, at `6fb61c4c1` (the protocol above pushed before them), interleaved; none failed, none VOID.
+[`fours.jsonl`](../../../lab/want-message/rows/fours.jsonl), `python3 lab/want-message/fours.py
+lab/want-message/rows/fours.jsonl` (*measured*):
+
+| link | arm | slow steps | fours (visits) | longest of the three after, median | drops a visit, median | `lost`, median | drops a second during the steps |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| r150 | A | 8 | 5 (4 of 4) | 651 ms | 67 710 | 67 251 | 2 232–2 585 |
+| r150 | A+ | 0 | 0 | | 31 822 | 31 389 | 843–978 |
+| r40 | A | 0 | 0 | | 0 | 0 | 0 |
+| r40 | A+ | 0 | 0 | | 0 | 0 | 0 |
+
+**The fours reproduced? Two of three tests hold, one misses:** A has a four in each of its 4 visits and A+ no slow
+step, but the longest of the three steps after a four is a median 651 ms, over the 600 ms set above (the trial's 314
+ms over 16 visits of RETURN and SCROLL; here 5 fours, RETURN only). **By the rule above, no cause is named.** What the
+rows show without naming one (*measured*, read from the visits' records):
+
+* **R is refuted on its own test:** each of the 8 slow steps' frames had its own `ask written`, 0.96–0.97 s before
+  the step began for frame 15 and 1.3–2.5 s before for the others; none went as a fill.
+* **The pattern is not landing out of order.** On every link and arm the frames 15–30 land in their order (one pair
+  of 60 reversed, in A on r150), a median 0.89 s apart on A r150 and r40 and 0.97 s on A+ r150. The slow step is the
+  first of four frames asked together: in A the downloader's four asks for 15–18 are written within 0.31 s, 0.97 s
+  before the step to 15, and frame 15 lands 3.2–3.4 s after its ask, the other three within the next 0.9–1.5 s; in A+
+  the same ask lands alone, 1.2–1.6 s after it. Four frames are 3.44 s of the link (derived): **in A the reader's frame
+  shares the link with the three asked after it, against their ranks.**
+* **L's test holds but cannot separate:** every slow step's flight has drops (8 of 8), as every flight on r150 does:
+  A drops 2 200–2 600 datagrams a second during the steps against about 1 700 the link carries (derived: 20 Mbit/s
+  over 1 452 B), so about three of five sent are dropped; A+ about 900 a second. A+ has 0.47 of A's drops a visit, the
+  half that names L *ours* above.
+* **F is not tested:** r150 has no drop-free flight in either arm. On r40, where no datagram drops, all 64 of A's
+  flights have four asks in quinn at once and land in order, 0.89 s apart: ranks hold there without loss.
+
+**Theory, not measured here:** with about three in five datagrams dropped, the reader's stream spends most of its
+time waiting for its lost data to be declared lost, holding no data to send; quinn then sends the next stream that
+has some, the next ask's. Its last packets need several rounds of loss and recovery, so it finishes about when the
+three behind it do. The drops are the server's: `bbr` sends about twice what a 150 ms path holds
+([`../design.md`](../design.md) §Open, `bbr` against `bbr-bound`). What would separate L from F is the same visit
+without the drops: four asks in quinn at once on r150, no datagram dropped.
+
+**Verdict** (scope: the trial's rig, one 4-vCPU cloud container, the 50-frame padded fixture, RETURN, 20 Mbit/s with
+a 170-packet tail-drop queue, Chromium headless). The fours came back short of the pre-registered bound, so no cause
+is named; R is out; L fits every row and F is untested. What stands of the trial's r150 numbers: its A and A+ waits as
+measured under `bbr`'s drops, which A+'s window halves; nothing in them is yet the reader's on a path that drops less.
+The list of indexes, unheld, writes asks the same way and would meet the same sharing under the same drops (theory).
+Next: the same visits under `--congestion bbr-bound` beside `bbr`, on r150, which takes the drops away without
+touching ranks: one-by-one landing there names L and the server's controller as the cause; fours there name F.
+
+**For the owner, in plain words.** On the slower link the viewer asks for four images at once, and the first one,
+the one the reader is waiting for, should come first. It does not: it arrives with the other three, about two and a
+half seconds late. We ruled out one suspect (the images were all properly asked for). The likely cause is that our
+server sends about twice as fast as the test link can carry, so more than half its packets are thrown away, and while
+the first image waits for its lost pieces to be resent, the link carries pieces of the other three. On the faster
+link, where nothing is thrown away, the images arrive one by one as intended. The test fell just short of the bar we
+set in advance for calling the pattern reproduced, so this is not yet a finding; the next run, with the server's
+gentler sending setting, would settle it.
