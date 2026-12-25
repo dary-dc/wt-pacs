@@ -1219,6 +1219,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | WIRELESS-COMPUTER-QUIC-REVIEW | 12-25 16:40 | WIRELESS-COMPUTER-QUIC done | blind, §Reviews; not merged | 12-28 20:00 |
 | COMPUTER-RECEIVE-COST (WIRELESS-COMPUTER-QUIC's cell, 12-25) | 12-25 18:00 | — | `claude/computer-receive-cost` from `claude/release-v0`; CI runners, a new workflow; a draft PR into it | 12-29 20:00 |
 | COMPUTER-RECEIVE-COST-REVIEW | 12-25 18:00 | COMPUTER-RECEIVE-COST done | blind, §Reviews; not merged | 12-29 23:00 |
+| WIRELESS-COMPUTER-QUIC-FIX (appended by WIRELESS-COMPUTER-QUIC-REVIEW, 12-25: B1 the 45.2 % is QUIC against HTTP/2) | 12-25 21:00 | — | `claude/wireless-computer-quic`, a commit on PR 898; reading only | 12-28 12:00 |
+| WIRELESS-COMPUTER-QUIC-FIX-REVIEW | 12-25 21:00 | WIRELESS-COMPUTER-QUIC-FIX done | blind, §Reviews; PR 898, not merged | 12-28 20:00 |
 | PAGE-KEPT-WHOLE (the app-routes session, 12-25: the page kept whole over a native transport: the smallest app that is complete) | 12-25 16:40 | LINK-SHARE-OR-PASS-REVIEW done, LINK-RING-LEAN done, LINK-IPHONE-LEAN done, PAGE-THROUGH-OUR-PROXY done | `claude/page-kept-whole` from `claude/app-docs-gather`, the branches of those rows merged in; one evidence page; a draft PR into it | 12-29 12:00 |
 | PAGE-KEPT-WHOLE-REVIEW | 12-25 16:40 | PAGE-KEPT-WHOLE done | blind, §Reviews; not merged | 12-29 20:00 |
 | COPIES-SOCKET-TO-SCREEN (the app-routes session, 12-25: every copy of a frame from the socket to the screen, what each costs, which can go) | 12-25 20:30 | — | `claude/copies-socket-to-screen` from `claude/app-docs-gather`; one evidence page and a CI job; a draft PR into it | 12-28 12:00 |
@@ -9643,6 +9645,14 @@ As §Reviews.
 ### COMPUTER-RECEIVE-COST-REVIEW
 
 As §Reviews; also check that the quinn arm is at its best (window, batching, ACK rate) and that Chrome's arm runs as a reader's would (its defaults, no flags).
+
+### WIRELESS-COMPUTER-QUIC-FIX (appended by WIRELESS-COMPUTER-QUIC-REVIEW, 2026-12-25)
+
+*Plan.* Close B1, M1 and m1 to m4 of `docs/queue/WIRELESS-COMPUTER-QUIC-REVIEW/findings.md` in place on `claude/wireless-computer-quic` (PR 898), reading only. Simplest first: B1, quote the WWW '24 sentence whole ("compared to the TCP+TLS+HTTP/2 counterpart"), size the browser-against-native gap from the paper's §3.2 and §1 with its fixture (Ubuntu 18.04, one desktop, 2023's Chrome; Mac and Windows "similar", no figures), and correct §3.2 c, §6, §8 and `design.md` §Open 7; M1, say URO is opt-in in quinn-udp 0.5.16 on Windows and why (`windows.rs` 128, the issue it names, read or **not found**); m1 to m3 the citations and figures as worded; m4, bring the branch up to `claude/release-v0` by a merge and trim `docs/lines/native.md` to the gate's 12 288 bytes. Ruled out: any change past the findings. Checked by: the gate's doc steps on the merged tree; CI's run on PR 898 read. If the corrected sizing puts the mechanism under the bar, the verdict and the cell's row say so.
+
+### WIRELESS-COMPUTER-QUIC-FIX-REVIEW
+
+Blind, §Reviews: B1, M1 and m1 to m4 closed as the findings ask, every changed quote read at its source, nothing else changed; ends "ready to merge: branch, commit" or fix rows. Not merged.
 
 ### PAGE-KEPT-WHOLE (the app-routes session, 2026-12-25)
 
