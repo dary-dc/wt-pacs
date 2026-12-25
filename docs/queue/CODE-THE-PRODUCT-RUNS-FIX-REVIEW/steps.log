@@ -1,0 +1,14 @@
+== scripts/comment_budget.sh
+comment budget ok
+exit 0
+== scripts/unset_settings.sh
+exit 0
+== python3 scripts/check_links.py
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 524 files, 5349 links, 6606 backticked paths (442 named beside their commit or removal); 3 unresolved
+exit 0
+== scripts/check_personal_paths.sh
+no personal path
+exit 0
