@@ -1,0 +1,155 @@
+500ms order 0 safari Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+  decoder.js:3ae5: longest silence 0.14 s from 5.61
+  decoder.js:pf2m: longest silence 0.14 s from 5.61
+  decoder.js:w35v: longest silence 0.14 s from 5.61
+  downloader.js:37ea: longest silence 0.13 s from 5.61
+  view-worker.js:zown: longest silence 15.54 s from 0.10; lost at 15.64, draws after it: yes, by 15.74
+500ms order 1 M-app Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)
+  decoder.js:dpbl: longest silence 0.12 s from 22.76
+  decoder.js:j1pe: longest silence 0.12 s from 22.76
+  decoder.js:ylle: longest silence 0.12 s from 21.59
+  downloader.js:iysk: longest silence 0.12 s from 13.86
+  view-worker.js:eq6z: longest silence 0.12 s from 5.53
+500ms order 4 M-net Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)
+  decoder.js:3vu5: longest silence 0.12 s from 27.81
+  decoder.js:9ydm: longest silence 0.12 s from 27.81
+  decoder.js:rafq: longest silence 0.12 s from 27.81
+  downloader.js:2tyh: longest silence 0.14 s from 0.50
+  view-worker.js:s8na: longest silence 0.23 s from 0.44
+    gl.getUniformLocation 154 ms from 0.51
+500ms order 6 M-app Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)
+  decoder.js:1dex: longest silence 0.56 s from 0.00
+  decoder.js:3fe5: longest silence 0.56 s from 0.00
+  decoder.js:lp20: longest silence 0.56 s from 0.00
+  downloader.js:vq6h: longest silence 0.56 s from 0.00
+  view-worker.js:tw0l: longest silence 0.56 s from 0.00
+500ms order 8 safari Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+  decoder.js:3clz: longest silence 0.12 s from 8.82
+  decoder.js:y4h2: longest silence 0.12 s from 8.82
+  decoder.js:z4r3: longest silence 0.12 s from 8.82
+  downloader.js:akgb: longest silence 0.12 s from 8.82
+  view-worker.js:hyay: longest silence 15.04 s from 0.00; lost at 15.33, draws after it: yes, by 15.45
+500ms order 9 M-net Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)
+  decoder.js:7ynd: longest silence 0.12 s from 26.34
+  decoder.js:8jcf: longest silence 0.14 s from 0.42
+  decoder.js:xnsf: longest silence 0.14 s from 0.42
+  downloader.js:scfj: longest silence 0.12 s from 26.34
+  view-worker.js:xy6m: longest silence 0.12 s from 26.34
+    gl.getUniformLocation 22 ms from 0.56
+500ms order 14 M-net Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)
+  decoder.js:4hsp: longest silence 0.12 s from 21.24
+  decoder.js:o4yc: longest silence 0.12 s from 21.24
+  decoder.js:x6kp: longest silence 0.12 s from 21.24
+  downloader.js:td0e: longest silence 0.12 s from 21.24
+  view-worker.js:bewu: longest silence 0.12 s from 21.24
+500ms order 16 M-app Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)
+  decoder.js:7ohy: longest silence 0.74 s from 0.00
+  decoder.js:7z5j: longest silence 0.74 s from 0.00
+  decoder.js:vbd9: longest silence 0.74 s from 0.00
+  downloader.js:v2db: longest silence 0.74 s from 0.00
+  view-worker.js:2igg: longest silence 0.74 s from 0.00
+500ms order 17 safari Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+  decoder.js:dqgt: longest silence 0.12 s from 18.13
+  decoder.js:g85d: longest silence 0.12 s from 18.13
+  decoder.js:rr6w: longest silence 0.12 s from 31.06
+  downloader.js:uoun: longest silence 0.12 s from 10.24
+  view-worker.js:dw4y: longest silence 15.06 s from 0.00; lost at 15.64, draws after it: yes, by 15.74
+after-restore order 2 M-app Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)
+  decoder.js:15ge: longest silence 0.59 s from 0.00
+    after the restore: steps again from 45.10, longest silence 0.13 s from 71.71
+  decoder.js:3sf8: longest silence 0.59 s from 0.00
+    after the restore: steps again from 45.10, longest silence 0.14 s from 71.59
+  decoder.js:ganj: longest silence 0.59 s from 0.00
+    after the restore: steps again from 45.10, longest silence 0.15 s from 71.59
+  downloader.js:kbxm: longest silence 0.59 s from 0.00
+    after the restore: steps again from 45.10, longest silence 0.12 s from 71.59
+  view-worker.js:u62k: longest silence 0.59 s from 0.00
+    after the restore: steps again from 45.10, longest silence 0.14 s from 71.59
+after-restore order 3 safari Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+  decoder.js:aplk: longest silence 0.12 s from 30.68
+    after the restore: steps again from 15.74, longest silence 0.12 s from 30.68
+  decoder.js:dcsd: longest silence 0.12 s from 30.68
+    after the restore: steps again from 15.74, longest silence 0.12 s from 30.68
+  decoder.js:rrz4: longest silence 0.12 s from 30.68
+    after the restore: steps again from 15.74, longest silence 0.12 s from 30.68
+  downloader.js:0wpn: longest silence 0.12 s from 30.68
+    after the restore: steps again from 15.74, longest silence 0.12 s from 30.68
+  view-worker.js:b7ko: longest silence 15.12 s from 15.69; lost at 15.48, draws after it: yes, by 15.59
+    after the restore: steps again from 15.74, longest silence 15.06 s from 15.74
+after-restore order 5 M-net Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)
+  decoder.js:175f: longest silence 0.12 s from 42.37
+    after the restore: steps again from 45.20, longest silence 0.12 s from 66.53
+  decoder.js:5jj6: longest silence 0.12 s from 42.37
+    after the restore: steps again from 45.20, longest silence 0.12 s from 66.53
+  decoder.js:d1cx: longest silence 0.12 s from 42.37
+    after the restore: steps again from 45.20, longest silence 0.12 s from 66.53
+  downloader.js:dq3q: longest silence 0.12 s from 42.37
+    after the restore: steps again from 45.20, longest silence 0.12 s from 72.06
+  view-worker.js:v6b2: longest silence 0.12 s from 42.37
+    after the restore: steps again from 45.20, longest silence 0.12 s from 72.06
+after-restore order 7 safari Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+  decoder.js:4ceg: longest silence 0.13 s from 3.38
+    after the restore: steps again from 15.71, longest silence 0.13 s from 25.27
+  decoder.js:8ha9: longest silence 0.13 s from 3.38
+    after the restore: steps again from 15.71, longest silence 0.12 s from 24.61
+  decoder.js:u5mj: longest silence 0.13 s from 3.38
+    after the restore: steps again from 15.71, longest silence 0.13 s from 25.27
+  downloader.js:9gp9: longest silence 0.13 s from 3.38
+    after the restore: steps again from 15.71, longest silence 0.13 s from 25.27
+  view-worker.js:7knw: longest silence 15.03 s from 15.71; lost at 15.41, draws after it: yes, by 15.51
+    after the restore: steps again from 15.71, longest silence 15.03 s from 15.71
+after-restore order 10 M-app Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)
+  decoder.js:advp: longest silence 0.43 s from 0.00
+    after the restore: steps again from 45.03, longest silence 0.12 s from 50.92
+  decoder.js:s83i: longest silence 0.43 s from 0.00
+    after the restore: steps again from 45.03, longest silence 0.12 s from 50.92
+  decoder.js:xgrc: longest silence 0.43 s from 0.00
+    after the restore: steps again from 45.03, longest silence 0.12 s from 50.92
+  downloader.js:l5kv: longest silence 0.43 s from 0.00
+    after the restore: steps again from 45.03, longest silence 0.12 s from 50.92
+  view-worker.js:onuf: longest silence 0.43 s from 0.00
+    after the restore: steps again from 45.03, longest silence 0.12 s from 50.92
+after-restore order 11 M-net Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)
+  decoder.js:952d: longest silence 0.12 s from 76.06
+    after the restore: steps again from 45.10, longest silence 0.12 s from 76.06
+  decoder.js:qo11: longest silence 0.12 s from 76.06
+    after the restore: steps again from 45.10, longest silence 0.12 s from 76.06
+  decoder.js:qs2w: longest silence 0.12 s from 76.06
+    after the restore: steps again from 45.10, longest silence 0.12 s from 76.06
+  downloader.js:86ng: longest silence 0.12 s from 76.06
+    after the restore: steps again from 45.10, longest silence 0.12 s from 76.06
+  view-worker.js:pzw2: longest silence 0.12 s from 76.06
+    after the restore: steps again from 45.10, longest silence 0.12 s from 76.06
+after-restore order 12 M-net Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)
+  decoder.js:5g9y: longest silence 0.12 s from 59.02
+    after the restore: steps again from 45.20, longest silence 0.12 s from 59.02
+  decoder.js:7w2a: longest silence 0.12 s from 27.22
+    after the restore: steps again from 45.20, longest silence 0.12 s from 59.02
+  decoder.js:icfy: longest silence 0.12 s from 6.20
+    after the restore: steps again from 45.20, longest silence 0.12 s from 59.02
+  downloader.js:hacr: longest silence 0.12 s from 59.02
+    after the restore: steps again from 45.20, longest silence 0.12 s from 59.02
+  view-worker.js:0q3m: longest silence 0.12 s from 59.02
+    after the restore: steps again from 45.20, longest silence 0.12 s from 59.02
+after-restore order 13 safari Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+  decoder.js:abhi: longest silence 0.12 s from 37.48
+    after the restore: steps again from 15.51, longest silence 0.12 s from 37.48
+  decoder.js:dl0h: longest silence 0.12 s from 23.11
+    after the restore: steps again from 15.51, longest silence 0.12 s from 23.11
+  decoder.js:ugyy: longest silence 0.12 s from 23.11
+    after the restore: steps again from 15.51, longest silence 0.12 s from 23.11
+  downloader.js:1je1: longest silence 0.12 s from 6.52
+    after the restore: steps again from 15.51, longest silence 0.12 s from 37.48
+  view-worker.js:evh2: longest silence 15.05 s from 15.49; lost at 15.38, draws after it: yes, by 15.49
+    after the restore: steps again from 15.51, longest silence 15.04 s from 15.51
+after-restore order 15 M-app Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)
+  decoder.js:c2yj: longest silence 0.59 s from 0.00
+    after the restore: steps again from 45.15, longest silence 0.12 s from 65.05
+  decoder.js:gsc0: longest silence 0.57 s from 0.01
+    after the restore: steps again from 45.15, longest silence 0.12 s from 65.05
+  decoder.js:ks6n: longest silence 0.57 s from 0.01
+    after the restore: steps again from 45.15, longest silence 0.12 s from 65.05
+  downloader.js:onyc: longest silence 0.59 s from 0.00
+    after the restore: steps again from 45.15, longest silence 0.12 s from 65.05
+  view-worker.js:jsy6: longest silence 0.58 s from 0.01
+    after the restore: steps again from 45.15, longest silence 0.12 s from 65.05
