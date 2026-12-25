@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 17:26 UTC
-heartbeat: 2026-12-25 17:45 UTC
+heartbeat: 2026-12-25 17:49 UTC
 by: F7BuaTSE
 outputs: (none yet)
 
 ## Resume
 
+2026-12-25 17:49 UTC: (4) done 0c3b03707; next (5) B2 no-ask recycle case in aRecycleAsksOnlyWhatIsOwed + ARCHITECTURE §Recycling, then (6) m1 m2
 2026-12-25 17:45 UTC: items 5,20,21,23 done (23 at def36d622); next brief (4) arrived's wanted.delete, (5) B2 no-ask recycle test, (6) m1 defaults.md, m2 two ask= in fod
 2026-12-25 17:44 UTC: items 5,20,21 done (21 at 33866129d); next item 23 start option decodeFirst, then (4) wanted.delete, (5) B2, (6) m1 m2
 2026-12-25 17:42 UTC: items 5 535a439a8 and 20 7582f6d94 done; next item 21 stats().inFlight then 23 decodeFirst start option
