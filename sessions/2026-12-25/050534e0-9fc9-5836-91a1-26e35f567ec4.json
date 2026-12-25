@@ -1,0 +1,28 @@
+{
+ "input": 234,
+ "read": 16351255,
+ "w5m": 0,
+ "w1h": 178845,
+ "out": 74639,
+ "requests": 123,
+ "side_requests": 0,
+ "start_load": 44233,
+ "peak_context": 208256,
+ "idle_over_5m": 1,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 6.1947,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-25T13:40:21.458Z",
+ "through": "2026-12-25T14:15:41.845Z",
+ "session_id": "050534e0-9fc9-5836-91a1-26e35f567ec4",
+ "line": "usage: 123 requests (0 subagent), read 16351k, write 0 5m + 179k 1h, input 234, output 75k, start load 44k, peak context 208k, 0 misses (0 rewritten), 1 waits over 5 min, 0 compactions, ~$6.19 at list price, claude-opus-5-5, through 2026-12-25 14:15 UTC",
+ "branch": "claude/arm-decode-simd",
+ "remote_session": "cse_01BSzJmyngvc1Uy4KuCAavJi",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
