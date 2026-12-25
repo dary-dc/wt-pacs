@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 17:44 UTC
-heartbeat: 2026-12-25 17:44 UTC
+heartbeat: 2026-12-25 17:46 UTC
 by: Xa243Q7i
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge" is not asked (no branch here to merge but PR 902: say whet
 
 ## Resume
 
+2026-12-25 17:46 UTC: CLIENT 14, 23, 4, 12 recomputed (c*.py, c*.txt in the row's folder): all stand; 4's 20 s loss is +0.46 s median, to +0.60, not 'about 0.4'. Next: SERVER T1 from the RANKED-ADOPT rows, then page.md
 2026-12-25 17:44 UTC: claimed. Next: the brief.
 
 ## Result
