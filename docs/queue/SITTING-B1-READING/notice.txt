@@ -1,0 +1,3 @@
+nearby: the page's `online` after the app's onAvailable, ms: median 37, 27 to 50, n=14
+on-demand: the page's `online` after the app's onAvailable, ms: median 36, 25 to 39, n=14
+error of each, ms: median ±33, ±23 to ±44

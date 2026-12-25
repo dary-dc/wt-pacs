@@ -1,0 +1,62 @@
+== nearby: 14 valid
+  err ±76  rises 15(>-183,f10) 1151(>1026,f11) 1277(>1151,f12) 1528(>1401,f13)  breaks closed:1,21391 offline:93 type none:93 online:331 type cellular:331 type wifi:16622
+  err ±120  rises -52(>-274,f12) 1189(>1064,f14) 1315(>1189,f16) 6477(>6354,f19)  breaks closed:81,21324 offline:140 type none:140 online:286 type cellular:286 type wifi:15571
+  err ±84  rises -50(>-230,f11) 1710(>1585,f12) 1836(>1710,f14) 1960(>1836,f16)  breaks offline:58 type none:58 closed:127,21360 online:204 type cellular:204 type wifi:15684
+  err ±68  rises 3(>-158,f10) 1873(>1747,f11) 2121(>1996,f12) 2247(>2121,f13)  breaks offline:91 type none:91 closed:113,21494 online:247 type cellular:247 type wifi:15640
+  err ±68  rises -22(>-213,f3) 1229(>1105,f4) 1353(>1229,f7) 1481(>1353,f14)  breaks closed:7,21418 offline:90 type none:90 online:247 type cellular:247 type wifi:15595
+  err ±66  rises 6(>-190,f3) 884(>759,f4) 1261(>1136,f5) 1386(>1261,f7)  breaks closed:94,21464 offline:106 type none:106 online:245 type cellular:245 type wifi:15860
+  err ±65  rises -30(>-225,f4) 1367(>1240,f5) 1628(>1493,f6) 1877(>1752,f7)  breaks closed:7,21406 offline:110 type none:110 online:318 type cellular:318 type wifi:15698
+  err ±109  rises -41(>-226,f12) 852(>726,f13) 1102(>976,f15) 1352(>1228,f16)  breaks offline:30 type none:30 closed:58,21442 online:266 type cellular:266 type wifi:15719
+  err ±68  rises -14(>-228,f12) 3650(>3527,f13) 3775(>3650,f14) 3900(>3775,f16)  breaks offline:96 type none:96 online:276 type cellular:276 silent:2941 type wifi:15582 closed:21356
+  err ±78  rises -75(>-286,f4) 1186(>1061,f5) 1311(>1186,f7) 1433(>1311,f11)  breaks offline:116 type none:116 closed:119,21302 online:300 type cellular:300 type wifi:15584
+  err ±69  rises 23(>-221,f13) 2301(>2174,f14) 2549(>2424,f15) 2686(>2549,f16)  breaks closed:23,21417 offline:125 type none:125 online:296 type cellular:296 type wifi:15902
+  err ±68  rises -13(>-199,f9) 2756(>2631,f10) 3135(>3007,f11) 3508(>3383,f12)  breaks offline:119 type none:119 closed:142,21450 online:273 type cellular:273 type wifi:15822
+  err ±52  rises -17(>-218,f12) 3155(>3028,f13) 3657(>3533,f14) 3909(>3784,f15)  breaks offline:92 type none:92 closed:119,21436 online:291 type cellular:291 type wifi:15632
+  err ±61  rises -37(>-217,f12) 2749(>2624,f13) 3125(>3001,f14) 3374(>3248,f15)  breaks closed:-21,21379 offline:100 type none:100 online:305 type cellular:305 type wifi:15603
+  first rise (poll that read it) -20 (-75–23), n=14
+  next rise past 0.2 s (poll that read it) 1538 (852–3650), n=14
+  next rise, the poll before it 1412 (726–3527), n=14
+  old session closed (first `closed`) 87 (-21–21356), n=14
+  page offline 98 (30–140), n=14
+  page online 281 (204–331), n=14
+  page type cellular 281 (204–331), n=14
+  next rise less type cellular 1278 (586–3374), n=14
+  first rise less closed -104 (-21370–14), n=14
+  first rise's poll-before less closed -284 (-21584–-184), n=14
+  loss error ± 68 (52–120), n=14
+  first rise read no later than the old session's end (`closed`/`silent`) break: 13 of 14
+  first rise read before the page's `online`: 14 of 14
+  next rise read after the old session's end break: 14 of 14
+  next rise read after the page's `type cellular`: 14 of 14
+  next rise less the old session's end break: 1291 (709–3036), n=14
+  sessions ended silent (no `closed` before the next rise): [2941]
+  the sitting's figure (the poll's return less the loss's middle, host clock): 1552 (863–3662), n=14
+== on-demand: 10 valid
+  err ±55  rises -6(>-176,f11) 1495(>1370,f12) 1743(>1618,f13) 1997(>1870,f14)  breaks offline:76 type none:76 closed:113,22287 online:224 type cellular:224 type wifi:15888
+  err ±77  rises -27(>-222,f15) 1100(>977,f16) 7531(>7404,f17) 7655(>7531,f20)  breaks offline:58 type none:58 closed:90,22259 online:227 type cellular:228 type wifi:15675
+  err ±63  rises -8(>-189,f15) 2770(>2645,f16) 8230(>8104,f17) 8735(>8611,f18)  breaks offline:107 type none:107 closed:130,22280 online:268 type cellular:268 type wifi:15667
+  err ±78  rises -32(>-223,f13) 1504(>1376,f14) 1878(>1752,f15) 2126(>2001,f16)  breaks closed:-16,22246 offline:134 type none:134 online:261 type cellular:261 type wifi:15618
+  err ±93  rises -58(>-239,f15) 2581(>2456,f16) 7776(>7651,f17) 7901(>7776,f18)  breaks offline:52 type none:52 closed:103,22243 online:269 type cellular:269 type wifi:15620
+  err ±86  rises -40(>-225,f15) 1598(>1470,f16) 8153(>8027,f17) 8530(>8403,f18)  breaks offline:82 type none:82 closed:141,22250 online:201 type cellular:201 type wifi:15634
+  err ±84  rises -0(>-198,f15) 1005(>881,f16) 7566(>7440,f19) 7689(>7566,f24)  breaks offline:58 type none:58 closed:134,22283 online:293 type cellular:293 type wifi:15695
+  err ±52  rises -39(>-223,f14) 1594(>1469,f15) 1718(>1594,f16) 7513(>7387,f20)  breaks closed:61,22247 offline:106 type none:106 online:246 type cellular:246 type wifi:15607
+  err ±86  rises -32(>-211,f14) 1095(>969,f15) 1218(>1095,f16) 7414(>7284,f17)  breaks closed:-5,22256 offline:66 type none:66 online:234 type cellular:234 type wifi:15525
+  err ±64  rises 3(>-178,f15) 2395(>2268,f16) 7960(>7830,f17) 8332(>8208,f18)  breaks closed:-7,22282 offline:102 type none:102 online:264 type cellular:264 type wifi:15699
+  first rise (poll that read it) -29 (-58–3), n=10
+  next rise past 0.2 s (poll that read it) 1549 (1005–2770), n=10
+  next rise, the poll before it 1423 (881–2645), n=10
+  old session closed (first `closed`) 97 (-16–141), n=10
+  page offline 79 (52–134), n=10
+  page online 254 (201–293), n=10
+  page type cellular 254 (201–293), n=10
+  next rise less type cellular 1310 (712–2502), n=10
+  first rise less closed -118 (-181–10), n=10
+  first rise's poll-before less closed -300 (-366–-171), n=10
+  loss error ± 78 (52–93), n=10
+  first rise read no later than the old session's end (`closed`/`silent`) break: 9 of 10
+  first rise read before the page's `online`: 10 of 10
+  next rise read after the old session's end break: 10 of 10
+  next rise read after the page's `type cellular`: 10 of 10
+  next rise less the old session's end break: 1488 (871–2640), n=10
+  sessions ended silent (no `closed` before the next rise): []
+  the sitting's figure (the poll's return less the loss's middle, host clock): 1560 (1016–2782), n=10
