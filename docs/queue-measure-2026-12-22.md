@@ -1147,6 +1147,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | BROWSER-NOTICE-REVIEW | 12-25 14:05 | BROWSER-NOTICE done | blind, §Reviews; not merged | 12-28 12:00 |
 | ENGINE-FIXES-FOR-THE-APP (the coordinating session, 12-25: which Safari and WebKit fixes an app on iOS or macOS would need, and which only a browser reader would) | 12-25 14:05 | — | `docs/queue/ENGINE-FIXES-FOR-THE-APP/page.md` on this branch; the one run, if needed, on `claude/engine-fixes-for-the-app` | 12-27 20:00 |
 | ENGINE-FIXES-FOR-THE-APP-REVIEW | 12-25 14:05 | ENGINE-FIXES-FOR-THE-APP done | blind, §Reviews; not merged | 12-28 20:00 |
+| IOS-27-PAINT-STEPS (appended by ENGINE-FIXES-FOR-THE-APP, 12-25: the hold follows Safari 27.2's WebKit 625, which apps get with iOS 27) | 12-25 16:55 | — | `claude/engine-fixes-for-the-app`, pulled first; a dated section of `docs/queue/ENGINE-FIXES-FOR-THE-APP/page.md` on this branch | 12-29 20:00 |
+| IOS-27-PAINT-STEPS-REVIEW | 12-25 16:55 | IOS-27-PAINT-STEPS done | blind, §Reviews; not merged | 12-30 12:00 |
 | SHELL-SERVER-AT-LAUNCH (the app-routes session, 12-25: evening A's A5 cannot be built on the laptop) | 12-25 14:00 | — | `claude/app-shell-phone-cell`, PR 844: the fallback form's APK told its server when it starts; the kit rebuilt in CI, its dry run on the emulator | 12-28 12:00 |
 | BOTH-DOWN-FLAKE (appended by RELEASE-GATHER-7-ON-TIP, 12-25: the downloader's `both down` red once in CI on PR 854's code, green on the same code before) | 12-25 15:00 | — | `claude/both-down-flake` from `claude/release-v0`, a draft PR into it | 12-29 12:00 |
 | BOTH-DOWN-FLAKE-REVIEW (appended by RELEASE-GATHER-7-ON-TIP, 12-25) | 12-25 15:00 | BOTH-DOWN-FLAKE done | blind, §Reviews; not merged | 12-31 12:00 |
@@ -8882,6 +8884,26 @@ As §Reviews.
 *The owner, 12-25:* work that helps only other browsers can wait, unless the app needs it too, "like for webkit on iOS and macOS". *Decides:* which of our WebKit and Firefox items stop now and which go on. *Plan.* List every open or merged item that is there for an engine other than Chromium (PR 796's hand-off; the restore after a lost context; the session's stall after some frames; the start-loss re-dial; `safari-*`, `where-safari-holds-the-asks.md`; the oldest WebView's limits). For each: who meets it (a Safari reader; our page in an app's web view on iOS, on macOS; an Android WebView; nobody if the app paints natively), by what evidence (`features-by-route/probe.md` already shows no 15 s hold in WKWebView on the iOS 26.5 simulator), and the verdict: go on, wait, or drop. One gap is known: WKWebView in a **macOS** app was never tried, where Safari on the same test Macs froze 13 to 17 s. If the list turns on it, run `paint-steps` there on GitHub's macOS runner, protocol pushed first. App routes themselves belong to another session: this page is given to it, not a route chosen here. Ends with the plain-prose explanation for the owner.
 
 ### ENGINE-FIXES-FOR-THE-APP-REVIEW
+
+As §Reviews.
+
+### IOS-27-PAINT-STEPS (appended by ENGINE-FIXES-FOR-THE-APP, 2026-12-25)
+
+*Found* (`docs/queue/ENGINE-FIXES-FOR-THE-APP/page.md` §Verdict, run 51813380560): our viewer in WKWebView in a macOS app
+never held (24 of 24 rounds, macOS 15 and 26) while Safari 27.2 held 12 of 12 on the same runners; Safari's GPU process
+runs from its staged WebKit 625, the app's from the system's 621 or 624, and the iOS 26.5 simulator (8624) held on no
+route. An app gets WebKit 625 with iOS 27 (8625.2.8.10.7, `ios-shell.md`). *Decides:* whether PR 796's bitmap hand-off is
+owed to the app on iOS 27 (item 1 of the page). *Plan, simplest first.* `probe.md` Protocol 4 as written (bound, arms,
+routes I-app, I-net and the simulator's Safari, 3 rounds, seed 1224 + round, each origin's storage cleared) on the
+iOS 27.2 simulator on the `xcode-27` runner, the release's viewer (`claude/release-v0`) with `beats.sh` applied, and an
+iOS 26.5 job interleaved on `macos-26` as the control; the iOS shell probe with the scene life cycle that
+`claude/ios-page-threads-run` added for the iOS 27 SDK (TN3187). Protocol pushed before the counted run, as a dated
+section of the page. *Outcomes:* I-app or I-net Fails on 27.2 → PR 796 goes on for the app (its form A or B for the
+owner); both Pass → item 1 waits for every app route measured; the 27.2 Safari control is reported either way. Record
+each runtime's WebKit (`WebKit.framework/Info.plist`). Behaviour only; a simulator is not an iPhone. Ends with the
+plain-prose explanation for the owner.
+
+### IOS-27-PAINT-STEPS-REVIEW
 
 As §Reviews.
 
