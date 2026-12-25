@@ -4,6 +4,17 @@ heartbeat: 2026-12-25 06:04 UTC
 by: CLw3vYeb
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: one evidence page, `docs/app/evidence/routes-wide-search.md`, on `claude/app-routes-wide-search`
+from `claude/page-native-channels`; a draft PR into it; nothing built or run, so every row is *source* or *theory*.
+1. Read `routes-without-a-link.md` and `features-by-route.md` (and *WA* where it already holds a route) so nothing is repeated.
+2. Search first: open-source medical viewers and apps that move many large pictures, which route each took, by its own word.
+3. One paragraph and one table line per route the brief names and per route the search brings up: how it works, channels,
+   network (own QUIC with migration), decoder and paint, bit depth, state and maintainer, what of our code stays.
+4. Then the three to look at beside the present ones, and those that fall by a hard fact, the fact quoted.
+Checked by: every cell a quoted source with its URL or "not found"; the page's line-doc pointer; gate `--quick` on the branch.
+
 ## Resume
 
 2026-12-25 06:04 UTC: claimed. Next: the brief.
