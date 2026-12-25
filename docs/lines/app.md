@@ -31,7 +31,9 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
 * **The browser under test by its package** (2026-12-25): every lab script that drives a browser over adb attaches only to
   the DevTools socket answering as the package named, none taken by default on a phone, and `bench_read.py` prints
   *undecided* where the page's table says neither tie nor gap ([`../../lab/phone/README.md`](../../lab/phone/README.md)
-  §Which browser DevTools reaches); `claude/phone-chrome-by-package`; tests with a fake `adb`; no emulator run; its review next.
+  §Which browser DevTools reaches); `claude/phone-chrome-by-package`, reviewed to no blocker; its fix
+  (`claude/phone-chrome-by-package-fix`: the two emulator scripts' fixed Chrome removed, tests of `Phone`, `handover.run` and
+  a faster load) under review; tests with a fake `adb`; no emulator run.
 * **Where the resources go, by route** (2026-12-24): [`../app/evidence/resources-by-route.md`](../app/evidence/resources-by-route.md);
   theory; three defects of the run to their fix row; PR 832.
 * **The page's needs against every way** (2026-12-24): [`../app/evidence/features-by-route.md`](../app/evidence/features-by-route.md),
