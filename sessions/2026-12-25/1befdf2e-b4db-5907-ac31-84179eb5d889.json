@@ -1,0 +1,28 @@
+{
+ "input": 175,
+ "read": 13580079,
+ "w5m": 0,
+ "w1h": 181720,
+ "out": 59874,
+ "requests": 91,
+ "side_requests": 0,
+ "start_load": 44242,
+ "peak_context": 211131,
+ "idle_over_5m": 4,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 5.368,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-25T15:44:06.953Z",
+ "through": "2026-12-25T16:43:27.835Z",
+ "session_id": "1befdf2e-b4db-5907-ac31-84179eb5d889",
+ "line": "usage: 91 requests (0 subagent), read 13580k, write 0 5m + 182k 1h, input 175, output 60k, start load 44k, peak context 211k, 0 misses (0 rewritten), 4 waits over 5 min, 0 compactions, ~$5.37 at list price, claude-opus-5-5, through 2026-12-25 16:43 UTC",
+ "branch": "claude/engine-fixes-for-the-app",
+ "remote_session": "cse_01BSzJn1jYjHWXRrBeqaYp8u",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
