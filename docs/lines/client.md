@@ -19,7 +19,7 @@ The native 10-bit hardware route is paused; the web's mobile options first (the 
 
 ## One view
 
-The view worker is the one view (PR 466, 2026-12-02); the page view's last commit `23367a270`, tag `view/page-last`.
+The view worker is the one view (PR 466, 12-02); the page view's last: tag `view/page-last` (`23367a270`).
 
 ## In flight
 
@@ -30,6 +30,7 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 #828 (Apple devices counted), #798 (schema 6, [`breaks-by-cause.md`](../client/evidence/breaks-by-cause.md)).
 12-25: early controls, slice kept (#862, in #873).
 12-25: the ask-during-fill red was its wait ([evidence](../client/evidence/fill-stops-after-ask.md)): `claude/fill-not-asked-again-flake`, PR 872.
+12-25: `askDepth` by the link, no NaN: PR 839.
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751) in `claude/release-gather-5`.
@@ -116,11 +117,11 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 * **The two APIs**: `claude/api-v0-candidates` `3cd50677e` (its second review's B2, the name `first`); the probes
   `claude/api-v0-d2` `deb80c254` (D2's lab door) and `claude/single-series-probe` `30acb17c0` (the one-series host);
   [`api-v0.md`](../design/api-v0.md)'s owner decisions not yet taken.
-* **The evidence pages' calls** (answers not re-checked): [`integrity-model.md`](../client/evidence/integrity-model.md)
+* **The evidence pages' calls**: [`integrity-model.md`](../client/evidence/integrity-model.md)
   §9; [`non-cine-series.md`](../client/evidence/non-cine-series.md) §8; [`exact-unasked.md`](../client/evidence/exact-unasked.md)
   (the exact frame on a dwell, recommended yes; r-m1: the owner's line to carry *T*d > 0.54 s);
   [`ask-model.md`](../client/evidence/ask-model.md) §7 (a protocol row only on the owner's yes).
-* **Telemetry**: does a kept *Don't send* win over `?telemetry=1`? (TELEMETRY-V0-3's M2, left as built)
+* **Telemetry**: does a kept *Don't send* win over `?telemetry=1`? (left as built)
 * **MODES-ONE-WINDOW**: blocked for the owner after its fix loop's second round (O1 timed from frame 0 shown with
   the old offsets never reaches the keep part; `MODES-ONE-WINDOW-FIX-REVIEW.md` in the ledger).
 * **The device round** (rounds to 2026-12-11: [`devices.md`](../devices.md), the ledger's PHONE-ROUND-* files; not
