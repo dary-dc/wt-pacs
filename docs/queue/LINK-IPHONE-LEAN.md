@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 16:43 UTC
-heartbeat: 2026-12-25 19:40 UTC
+heartbeat: 2026-12-25 20:00 UTC
 by: ThrpEpmk
 outputs: claude/link-iphone-lean d16cf92cb
 
 ## Resume
 
+2026-12-25 20:00 UTC: Counted run 51834414809 at d16cf92cb running (three channels visits). Then: rows, results, verdict, PR
 2026-12-25 19:40 UTC: Counted run 51834414809 at d16cf92cb running. Then: rows, results, verdict, PR
 2026-12-25 19:21 UTC: Counted run 51834414809 at d16cf92cb running. Then: rows, results, verdict, PR
 2026-12-25 19:11 UTC: Counted run 51834414809 at d16cf92cb (protocol at 5e6cabfa5) running, ~70 min. Then: download artifact link-iphone-lean, rows to lab/viewer-shell/channels/runs/51834414809/, read.py + lean_read.py, results and verdict in docs/app/evidence/leanest-link-on-the-iphone.md, line doc docs/lines/app.md, draft PR into claude/app-docs-gather, fix row if a defect
