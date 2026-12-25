@@ -55,6 +55,15 @@ the row labels (K-a … N-ru) are *RC* §1's.*
    memory, processor and decode. On iOS, *D*'s order: the page kept, tried first on an iPhone (*D* §4's cell); no web
    view if that refutes it; provisional, since no iPhone is at hand. (*Corrected 2026-12-25*: said the deciding Android
    cell was already in the sitting's list, which gives it on stock nginx, and iOS no web view first.)
+6. **The page can talk to a native part, and the talk can be kept to messages** (§7, *added 2026-12-25*). Android's
+   recommended channel, `addWebMessageListener`, is two-way, binary from WebView 116, and copies across the process
+   boundary: the message channel already measured (*source*, *LL*). With no native part the web view's own network code
+   already runs in the app's process, so a part adds 0–2 copies and the UI thread's hop (*theory*). With network,
+   decode and paint native (K-h), only gestures and states cross, about 11 bytes a step (*measured*, simulators). On
+   iOS it is one of the page-kept forms *D*'s iPhone cell would try, the one left if the page is refuted on its paint
+   or its decoded window, not on the engine's memory at rest; on Android it joins the phone cells after K-e; *theory*,
+   provisional. (*Corrected 2026-12-25*: said "on iOS it goes ahead of the page with its link", against an order with
+   no web view first that §6 no longer holds.)
 
 ## 1. The ways with no link, one frame each, Android and iOS apart
 
@@ -83,7 +92,7 @@ buffer (**not measured**). A call, not a copy of the frame, and no second proces
 | scheme the app answers | `shouldInterceptRequest` | streamed piece by piece from iOS 11 (run on the simulator) | the carrier; 87 lines of Swift | S23: 10.98 ms, 299.5 ms (*LL* §6) |
 | loopback WebSocket | the shell's loopback origin | from the app's scheme only; Apple advises closing the socket at every background | none in the page | **not measured** (the probe listened on `::1`); 1.17–6.54 ms a frame (*theory*, *LL* §3) |
 | shared memory | an alpha library, WebView 162 only | none found | a ring | S23: 1.30 ms, 27.8 ms (*LL* §6) |
-| controls only (K-h) | — | the page keeps the controls, the app paints under it; a gesture a message | 166 Swift, 248 Rust; the page's paint dropped | behaviour only, simulator (*RC* §2) |
+| messages only, no frame through the page (K-h; *corrected 2026-12-25*: it read "controls only", under "with its link") | not tried (§7.4) | the page keeps the controls, the app paints under it; a gesture a message | 166 Swift, 248 Rust; the page's paint dropped | behaviour only, simulator (*RC* §2) |
 
 The network on the same phone, another evening: 53–65 ms a frame, 6.9–8.4 s a fill (*measured*, *LL* §1). "**No link
 binds**" (*LL* §6). Rows from *FR* §4 and *RC* §2.
@@ -184,6 +193,148 @@ cell, where no web view first had no trial to refute it. Against it: every page-
 the paint's stall on test Macs (*D* §4), and a page with no link re-dials as Safari does. (*Corrected 2026-12-25*: said
 no web view first on iOS and that this "reverses nothing" in *D*; it reversed *D* on iOS. The order now is *D*'s.)
 
+## 7. Every way the page and a native part can talk, and the form where no picture crosses
+
+*Added 2026-12-25 at the owner's question: "can our code in a web view really talk to a native network part, by an
+event channel in Kotlin perhaps, with a foreign-function call behind it? How is the talk avoided?" Read and theory;
+nothing built or run for this section. Android's sources fetched 2026-12-25 (A-n below); iOS's are *WA* §9's (O-n,
+fetched 2026-12-23), not fetched again here. Two words from here on: **frames through the page**, a frame's bytes
+crossing from the app's part into the page (K-a to K-d); **messages**, the gestures and states the page and the app
+tell each other while no frame crosses (K-h). "Link" named both in earlier pages; §2's row is renamed to match.*
+
+**Decides:** whether the form where only messages cross (network, decode and paint native, the page for the screens)
+goes ahead of the two compared so far, no web view and the page with its link.
+
+### 7.1 Yes: the channel exists, and on Android it is the one we measured
+
+Android's guide names three, and recommends one: "`addWebMessageListener` is the most modern and recommended approach
+for communication between the web content and native app code" (A1). It is two-way and asynchronous ("Bidirectional",
+"Asynchronous (Listener on main thread)", A1), carries "either strings or `byte[]` arrays" (A1), `ArrayBuffer` "only
+… from `WebView` version 116" (A3, 1.8.0-alpha01), and "Even with byte arrays, the system copies data across the
+inter-process communication (IPC) boundary between the app and the isolated process that WebView uses to render the
+web content." (A1). This is the message channel of *LL* §2.1 and §6 (S23: 3.52 ms a paced frame, *measured*). Behind
+it our code is Kotlin calling the Rust part through JNI (*WA* §9.3); no other foreign-function path into the page
+exists (7.2, the last rows).
+
+### 7.2 Every channel, Android and iOS
+
+Columns: **dir** ↓ app to page, ↑ page to app; **as** binary or text; **ev** events (messages) or calls; **th** the
+threads it runs on; **cp** a frame's copies on *LL* §2's basis; **from** the version. "Not found" means no vendor or
+engine line was found either way. (*Corrected 2026-12-25*: lacked WebTransport from our worker on loopback, the
+worker's and the service worker's requests, the packet tunnels and the text-only channels; none changes 7.3–7.5.)
+
+| channel | dir | as | ev | th | cp | from | source |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Android** `addWebMessageListener` + `JavaScriptReplyProxy` | ↓↑ | `byte[]`/`ArrayBuffer`, string | events; the page must post first: "it needs to post a message from JavaScript first, so the app will have a `JavaScriptReplyProxy` object to respond" (A2) | "The listener callback runs on the application's main (UI) thread" (A1); the page's main thread: the object is injected "in the global scope (`window.objectName`)" (A1), into workers **not found** | 3–4 (*LL* §2.1, theory) | WebView 82, binary 116 (A1, A3) | A1, A2, A3 |
+| `JavaScriptReplyProxy#executeJavaScript` | ↓ | script text | a call | the UI thread (*theory*) | a string | androidx 1.16.0 (A3) | A3: "Execute JavaScript as response to a web message sent from a page in the same frame/world combo" |
+| `postWebMessage` + `createWebMessageChannel` ports | ↓↑ | as above | events | `setWebMessageCallback(callback, handler)` "on the handler that is provided by the application" (A4): **the only Android channel off the UI thread by API**; page side: wherever the port lives | 3–4 (*theory*, as the listener) | API 23; binary WebView 116 (A3, A4) | A1: "Use this method when you need a simple, async channel for string-based data in earlier Android versions"; A4 |
+| — **a port handed to our worker** | ↓↑ | as above | events | the worker's thread, the page's main thread out of the path | as above, + 0 (a transfer) | — | *theory*: "MessagePort objects are transferable objects." (A6, HTML); WebView's own page says only "It is possible to transfer both ports of a channel to JS" and "a port cannot be transferred if one of these has ever happened: i. a message callback was set, ii. a message was posted on it" (A4); **not run** |
+| shared memory: `SharedArrayBuffer` in `WebMessageCompat` | ↓↑ | memory | a buffer posted once, then writes | the part's own | 1 (*LL* §2.1) | **alpha**: androidx 1.19.0-alpha03, 2026-12-02 (A3); stable is 1.18.0 (A3); WebView 159+ (*LL*) | A3: "Adds `SharedArrayBuffer` which supplies a `ByteBuffer` for the shared memory, this can be used in `WebMessageCompat` for `WebViewCompat#postWebMessage` and `JavaScriptReplyProxy#postMessage`" |
+| `addJavascriptInterface` | ↑ (sync return) | numbers, strings, typed arrays as Java arrays; "`ArrayBuffer`, `DataView` … evaluate to `null`"; "Array return values are not supported" (A1) | a synchronous call: "The JavaScript execution environment blocks until the method in your Android code returns" (A1) | "a background thread" (A1) | ≥ 2 (*theory*) | API 1 | A1: "We don't recommend using this method for modern applications" |
+| `evaluateJavascript`, `addDocumentStartJavaScript` | ↓ | script text | a call | the UI thread (*theory*) | a string, base64 for bytes | API 19; androidx 1.9.0 (A3) | A1, A3 |
+| `shouldInterceptRequest` (the app's scheme) | ↓ (the ask in the URL) | a stream | a request | a pool thread, 4096 B a JNI call (*LL* §2.1) | 4–5 (*LL*) | API 21 | A1: "For very large files (>10 MB), use the `shouldInterceptRequest` method to stream data" |
+| a loopback socket (WebSocket, WebTransport, HTTP) | ↓↑ | binary | events | the network service's IO thread, then the page's | 4–6 (*LL*) | any | *LL* §2.1; *WA* A8 |
+| — **WebTransport from our worker** to the part on loopback | ↓↑ | binary | events | the worker's, the page's main thread out of the path | as above | as the page's WebTransport | A9: `[Exposed=(Window,Worker), SecureContext] interface WebTransport`; a link of its own (*WA* a26 L), not run on loopback |
+| — **a dedicated worker's requests** | ↓ | a stream | a request | as above | as above | — | *derived*, not run: the worker's subresource loads carry its page's frame when `kUseAncestorRenderFrameForWorker` is on, "`FEATURE_ENABLED_BY_DEFAULT`" (A12), so they reach the page's `WebViewClient`; without it the frame is `nullptr` and WebView answers them as a service worker's: "A service worker and worker subresources set nullptr to \|frame\|" (A12). The version it turned on: **not read** |
+| `ServiceWorkerClient.shouldInterceptRequest` (a service worker's requests) | ↓ | a stream | a request | "called on a thread other than the UI thread" (A10) | as the scheme (*theory*) | API 24 (A10) | A10: "If the return value is null, the Service Worker will continue to load the resource as usual. Otherwise, the return response and data will be used." |
+| the web view pointed at a proxy the app runs (`ProxyController.setProxyOverride`) | — | the page's own requests | — | the proxy's | +2 (*theory*) | androidx 1.1.0 (A5) | A5: "Sets `ProxyConfig` which will be used by all WebViews in the app"; whether QUIC or WebTransport passes a proxy: **not found** |
+| a packet tunnel in the app (`VpnService`) | — | the page's own packets | — | the app's reading thread | +2 a packet (*theory*) | API 14 (A11) | A11: "Each read from the descriptor retrieves an outgoing packet which was routed to the interface. Each write to the descriptor injects an incoming packet just like it was received from the interface."; "User action is required the first time an application creates a VPN connection." |
+| **iOS** message handler with reply (`addScriptMessageHandlerWithReply`) | ↑ then ↓ | the six types: "NSNumber, NSString, NSDate, NSArray, NSDictionary, and NSNull" (O21): **no binary** | events | the app's main thread (*not read*); `window.webkit` is `Exposed=Window` (O133): **no worker** | base64, ≥ 2 | 14 (O103) | *WA* a9 |
+| `evaluateJavaScript`, `callAsyncJavaScript` | ↓ | script or the six types (O89) | a call | the app's main thread (*theory*) | base64 | 8; 14 | *WA* a10, a11 |
+| named buffers (`addBuffer(_:name:to:)`) | ↓ only | memory read as a string | a buffer, then a read | the page's main thread | 1–2 in the app (Swift's form 2) | **27** | O84; *WA* a13 |
+| `WKURLSchemeHandler` | ↓, the ask as a body ↑ | a stream | a request | "every task call runs through `callOnMainRunLoopAndWait`"; **a worker reaches it** (*WA* a1, *derived*) | 3–4 (*LL* §2.2) | 11 | O20; *WA* a1–a3 |
+| a loopback socket (WebSocket, WebTransport, HTTP; WebTransport from our worker as on Android, A9) | ↓↑ | binary | events | the network process's, then the page's | 4–5 (*LL* §2.2) | from the app's scheme only (*LL*) | *WA* a26 |
+| a proxy the app names (`WKWebsiteDataStore.proxyConfigurations`) | — | the page's own requests | — | the proxy's | +2 (*theory*) | 17 | O121; *WA* a29 |
+| a packet tunnel (`NEPacketTunnelProvider`) | — | the page's own packets | — | the extension's process (*theory*) | +2 a packet (*theory*) | 9 (O122) | *WA* a34: "The principal class for a packet tunnel provider app extension" (O122) |
+| shared memory between app and page | — | — | — | — | — | **not found** | *WA* a37: none in 230 public headers (O133) |
+| **text only, or no bytes** (each in *WA* §9, out of a frame's path) | ↑ or ↓ | strings, or a reference | | | | | iOS: a navigation the app watches (`decidePolicyFor`, a19), `prompt()` answered (`runJavaScriptTextInputPanelWithPrompt`, a32, synchronous), the message handler without reply (a8, iOS 8, ↑ only), user scripts (`addUserScript`, a12, ↓ at load), `WKJSHandle` (a14, iOS 27, by reference, no bytes); Android: `shouldOverrideUrlLoading` (a navigation, no *WA* row), `onJsPrompt` (A13); a WebRTC data channel to a peer inside the app is binary but a link of its own, as the loopback socket (a27) |
+| **does not exist: a native function called inside the page's process** | — | — | — | — | — | Android: **not found**; the page runs in "the isolated process that WebView uses to render the web content" (A1), "sandboxed so it actually has even fewer permissions" (A7) | iOS: **not found** as public API; WebKit's private interfaces are out by "Apps may only use public APIs" (O130, *WA* a36) |
+| **does not exist: an extension of the engine in native code** | — | — | — | — | — | Android: **not found**; iOS: a web extension exists but is JavaScript with "JSON-serializable" messages (O103, *WA* a22), not native code in the engine | *WA* a22 |
+
+### 7.3 What the page does with no native part, and what a part adds
+
+Where each piece runs (*read*): on Android "WebView's browser code runs in the app's process", with "other services
+(ex. GPU service, Network Service) in-process on all OS versions" (A7); the page in the sandboxed renderer (A1, A7). On
+iOS the page runs in WebKit's web content process and its WebTransport in the network process
+(`NetworkProcess/webtransport/cocoa/NetworkTransportStreamCocoa.mm`, O133). Our client dials from its downloader
+worker (`client/view/view.js` starts `transport/downloader.js` as a worker; *read*), so no main thread is in its path.
+
+| a frame's bytes | the page's own WebTransport (K-f), Android | the same, iOS | a native part with the message channel (K-b), Android |
+| --- | --- | --- | --- |
+| path | kernel → Chromium's QUIC in the **app's process** → a data pipe → the renderer → our worker | kernel → the network process → IPC → the content process → our worker | kernel → quinn in the app's process → JNI into a `byte[]` → the UI thread → serialised → IPC → the renderer's main thread → our worker |
+| copies | kernel 1, decrypt 0–1, into the pipe 1, into the stream's chunk 1: **3–4** (*theory*, Chromium's code for this path not read) | **3–4** the same way (*theory*) | kernel 1, decrypt 0–1, into Java 0–1, serialised 1, IPC 0–1, `ArrayBuffer` 1, to the worker 0 (transfer): **3–6** (*LL* §2.1 plus the receive, *theory*) |
+| threads | network IO → renderer IO → the worker (*theory*) | network process → content process → the worker (*theory*) | quinn's → **the UI thread** → renderer → the page's main thread → the worker |
+
+So (*derived*, theory): on Android a native part adds **0–2 copies and two thread hops, one of them the app's UI
+thread**, over what the web view already does inside the same app process; the processes crossed are the same two.
+Measured, that difference is the 3.52 ms a paced frame and 59.0 ms a fill on the S23 (*LL* §6). A port handed to the
+worker (7.2) would take the page's main thread out of it; the UI thread stays unless the port's callback is given a
+handler on another thread (A4).
+
+### 7.4 The form where only messages cross (K-h)
+
+**What crosses** (*measured* on two iOS simulators, behaviour only, [`paint-under-page.md`](https://github.com/dary-dc/wt-pacs/blob/claude/app-trial-paint-under-page/docs/native/evidence/paint-under-page.md)
+at `788531844`): one message a slice stepped (24 for a 24-slice scroll), one a jump, each answered after its paint.
+The trial's ask is `{show: i}`, about 11 bytes as JSON, its answer about 41 (`{frame, painted, differing}`, the
+trial's check field included) (*derived* from `under.js` and `Under.swift`). No frame's byte enters the page.
+
+| | native | the page's | written twice beside the browser's client |
+| --- | --- | --- | --- |
+| network, the cache | `client/native`'s downloader (already ours) | — | no: the native client exists (*RC* §2) |
+| decode | dav1d, OpenJPH native; OpenJPH **no SIMD on Arm** (*read*), 0.87–1.82 × the page's decode time (*derived*, *RR* §2) | — | no: the native decoders exist |
+| paint, window and level, zoom and pan | `client/native`'s wgpu painter (248 Rust lines in the trial) | the gestures that ask for them | **yes**: the viewer's view, paint and decode modules, 1749 lines the page no longer loads, have a native twin to keep in step (*measured* count, the trial) |
+| the controls, the screens, the report | — | the slider, the touch, every screen | no |
+
+Against `features-by-route.md`'s needs (*theory*): it **eases** the paint stall on WebKit (n2, n34: no WebGL2 in the
+page), the page's 256 MiB decoded window (n15: the frames are the app's heap), shared memory and threads (n5: the page
+needs none); it **keeps** the engine's memory at rest (≥ ~79 MiB of renderer, *RR* §1) but moves the fill's transient
+(131.6 MiB on the emulator, *RR* §1) native; it **costs** a native decode without SIMD on Arm and a message per step
+whose paint must land within a refresh (16.7 ms at 60 Hz, *theory*); the report's device fields (n28) come from the app.
+
+**Android's same layering** (*source*): "the SurfaceView punches a hole in its window to allow its surface to be
+displayed" and "The view hierarchy will take care of correctly compositing with the Surface any siblings of the
+SurfaceView that would normally appear on top of it … though note however that it can have an impact on performance
+since a full alpha-blended composite will be performed each time the Surface changes." (A8). Its documented faults:
+"If the post-layout transform properties are used to draw a sibling view on top of the SurfaceView, the view may not
+be properly composited with the surface." (A8). A transparent `WebView` over it is a `View` background
+(`setBackgroundColor`), with no WebView page that documents the layering: **not found**.
+
+### 7.5 Its place in the order (*theory*, provisional)
+
+| | the page with its link (K-a–K-d) | messages only (K-h) | no web view (N rows) |
+| --- | --- | --- | --- |
+| frames through the page | yes | **no** | no page |
+| the engine kept | yes | yes, at rest | no |
+| new code | the carrier and a part | the paint's twin, a message handler | every screen |
+| iOS's page-kept risks (*D* §4) | all | the paint's and the decoded window's go; the content process's limit stays for the page | none |
+
+On **iOS**, §6 keeps *D*'s order: the page kept, tried first on an iPhone (*D* §4's cell), no web view if that refutes
+it. K-h is one of the page-kept forms that cell would try, beside K-f with no link and the scheme: its peak memory,
+a jetsam, the decode time and the WebGL2 freeze (*D* §4). A refutation on the paint's freeze or the decoded window's
+memory refutes the page drawing frames, not K-h, which draws none and holds none; so K-h is the page-kept form left
+before no web view. A refutation on the content process's memory at rest refutes K-h with the rest, and no web view
+follows. *Theory*, provisional: no iPhone has run any form. (*Corrected 2026-12-25*: said K-h "goes ahead of the page
+with its link" and "stays behind no web view only on the engine's memory at rest", against an order with no web view
+first that §6 no longer holds.) On **Android**, K-e stays first (§6); then K-h sits beside no web view and the page with its link, decided by
+the same phone cells (memory, processor, native decode) plus one of its own: a paint per message within a refresh.
+**Its smallest trial**, appended to the queue: `paint-under-page.md`'s checks on Android, a `SurfaceView` under a
+transparent `WebView` on the emulator (behaviour only), then the S23 (a step's time from gesture to paint).
+
+### 7.6 Sources (fetched 2026-12-25 UTC)
+
+* A1 https://developer.android.com/develop/ui/views/layout/webapps/native-api-access-jsbridge
+* A2 https://developer.android.com/reference/androidx/webkit/WebViewCompat (`addWebMessageListener`, `postWebMessage`)
+* A3 https://developer.android.com/jetpack/androidx/releases/webkit (1.8.0-alpha01, 1.9.0, 1.16.0-alpha03, 1.18.0, 1.19.0-alpha03; stable 1.18.0, alpha 1.19.0-alpha04, 2026-12-16)
+* A4 https://developer.android.com/reference/android/webkit/WebMessagePort
+* A5 https://developer.android.com/reference/androidx/webkit/ProxyController
+* A6 https://html.spec.whatwg.org/multipage/web-messaging.html
+* A7 https://chromium.googlesource.com/chromium/src/+/HEAD/android_webview/docs/architecture.md
+* A8 https://developer.android.com/reference/android/view/SurfaceView
+* A9 https://github.com/w3c/webtransport/blob/main/index.bs (the WebTransport interface's IDL)
+* A10 https://developer.android.com/reference/android/webkit/ServiceWorkerClient
+* A11 https://developer.android.com/reference/android/net/VpnService
+* A12 Chromium at `817a0baad7f` (2026-12-25): `android_webview/browser/aw_content_browser_client.cc`, `content/browser/worker_host/dedicated_worker_host.cc`, `third_party/blink/common/features.cc`
+
 ## Fixtures and limits
 
 Theory throughout. The measured numbers it uses: one S23, Android 16, WebView 159, one evening's LTE path (*LL*);
@@ -191,6 +342,9 @@ one Android 16 emulator, WebView 133, software paint, one 56-frame series, 7 rou
 emulator and simulator behaviour of the trials, no time (*WA*, `viewer-over-its-own-webtransport.md`; HTTP/3 moves on a quinn stand-in in WebViews, and on the product's lab path in Chromium only, `frames-over-http3.md`); GitHub runners,
 N ≤ 16, for the server's cost (*RC* §3). No iPhone ran anything; no phone ran any no-link route. The link's processor
 time and the door's server cost are not measured. Line counts are the trials', not a product's.
+§7 is read and theory: Android's pages fetched 2026-12-25, iOS's quoted from *WA* §9 (2026-12-23) and not fetched
+again; no channel was run for it; K-h's counts are two iOS simulators', one 56-frame series, driven gestures; its
+Android form is not tried.
 
 ## For the owner, in plain words
 
@@ -209,6 +363,27 @@ Chrome that moved, not a web view. The emulator does not switch the way your pho
 the web view on our own server's HTTP/3 path, raced against the page simply reconnecting as fast as it can; a new row
 writes that test. Even if it moves, by our decision page's terms it can win at most about half a second a network
 change, possibly nothing, so it orders the routes with no talk and does not settle the talk. For the iPhone we keep the decision
-page's order: try the page in the app on an iPhone first, and drop the page only if it fails there. **Owner's
-decisions:** whether the web view's HTTP/3 test joins the phone sitting (it orders Android's routes with no talk), and
-whether the iPhone's order (the page first, on an iPhone) stands until one is at hand.
+page's order: try the page in the app on an iPhone first, and drop the page only if it fails there.
+
+You also asked whether our page inside the app can really talk to a native network part, say through an event
+channel in Kotlin with a call into our Rust behind it. Yes: Android recommends exactly that channel, it carries raw
+bytes both ways, and it is the one we already timed on your phone at a few milliseconds a picture. Each picture is
+copied across into the page's process on the way, and the app's main thread handles every message. What surprised us
+is how little a native part adds on Android: the web view's own network code already runs inside the app, so the
+picture crosses the same boundary either way. The talk can be avoided without dropping the page: let the app fetch,
+decode and draw the pictures itself, under a see-through page that keeps the buttons and screens. Then only small
+messages cross ("show slice 37", about eleven bytes), never a picture. On iPhone simulators that worked, every step
+drawn and exact. It keeps the web engine's memory at rest, removes the drawing problems we saw on Apple's engine, and
+means the drawing code exists twice, ours in the browser and ours in the app. On the iPhone, where we try the page
+first, it is the way of keeping the page that is left if the page fails there on drawing or on the pictures' memory; if
+it fails on the web engine's own memory, this fails with it and only dropping the page remains. On Android it sits next
+to the others, and we queued its Android trial.
+
+The table of channels also lists the ones that carry only text (a watched navigation, a `prompt()` the app answers)
+and the ones the page uses without any channel of ours: a connection to the app on the phone's own address from our
+worker, the web view's own requests the app answers, and a VPN inside the app. None of them changes the answer.
+
+**Owner's decisions:** whether the web view's HTTP/3 test joins the phone sitting (it orders Android's routes with no
+talk), whether the iPhone's order (the page first, on an iPhone, messages only the page-kept form left if the page fails
+on drawing or memory) stands until one is at hand, and whether messages only (K-h) is the form the page-kept routes take
+from here.
