@@ -4,6 +4,17 @@ heartbeat: 2026-12-25 22:08 UTC
 by: VDCGPYBd
 outputs: (none yet)
 
+## Plan
+
+Decides: which QUIC stack the server runs (stay on quinn with Cubic; quinn + own `Controller`; quinn + carried patches; noq; another stack).
+Simplest first: stay on quinn + Cubic needs nothing; each other option is ruled out by a sourced hard constraint (no WebTransport over HTTP/3, no priority
+overtaking, licence, no Rust binding that a server/ rewrite can carry) or kept with its cost in lines.
+Steps: (1) read `docs/native/quic-compared.md`, `docs/ingest/link.md`, the quinn patch and `server/` transport code on `claude/release-v0`;
+(2) each stack's own sources (repo, docs, releases, advisories) quoted verbatim, dated; (3) one frame, options x the brief's criteria;
+(4) quinn-the-stack vs quinn's BBR separated; (5) recommendation, what would change it; plain prose for the owner.
+Output `docs/transport/server-quic-stack.md` on `claude/server-quic-stack` from `claude/release-v0`, draft PR into it; theory only, nothing run.
+Checked by: every claim sourced or labelled derived; the review row (advocates for staying and leaving).
+
 ## Resume
 
 2026-12-25 22:08 UTC: claimed. Next: the brief.
