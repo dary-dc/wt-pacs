@@ -37,7 +37,7 @@ codesign --force --sign - "$app"
 
 python3 -I "$HERE/serve.py" "$BUILD/page" "$BUILD/certs/leaf.pem" "$BUILD/certs/leaf.key" 8443 "$OUT/rows.jsonl" &
 SERVE=$!
-python3 "$HERE/wt_server.py" "$BUILD/certs/leaf.pem" "$BUILD/certs/leaf.key" 8444 &
+python3 "$HERE/wt_server.py" "$BUILD/certs/leaf.pem" "$BUILD/certs/leaf.key" 8444 >"$OUT/wt.log" 2>&1 &
 WT=$!
 DEVICES=()
 trap 'kill $SERVE $WT; for d in "${DEVICES[@]:-}"; do xcrun simctl delete "$d" || true; done' EXIT
@@ -73,11 +73,14 @@ launch() {
   local device=$1 route=$2 url=$3
   if [[ $route == safari ]]; then
     xcrun simctl terminate "$device" com.apple.mobilesafari 2>/dev/null || true
-    xcrun simctl openurl "$device" "$url"
+    for _ in 1 2 3; do xcrun simctl openurl "$device" "$url" && break; sleep 10; done || true
   else
     rm -f "$(xcrun simctl get_app_container "$device" "$BUNDLE" data)/Documents/result.json"
-    xcrun simctl launch --terminate-running-process "$device" "$BUNDLE" --url "$url" \
-      --fullscreen "$([[ $route == I-app-fullscreen ]] && echo 1 || echo 0)" >/dev/null
+    for _ in 1 2 3; do
+      xcrun simctl launch --terminate-running-process "$device" "$BUNDLE" --url "$url" \
+        --fullscreen "$([[ $route == I-app-fullscreen ]] && echo 1 || echo 0)" >/dev/null && break
+      sleep 10
+    done || true
   fi
 }
 

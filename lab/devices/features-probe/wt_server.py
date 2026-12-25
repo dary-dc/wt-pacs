@@ -29,13 +29,16 @@ class Handler(QuicConnectionProtocol):
         self.asked = {}  # stream id: the count's bytes so far, None once answered
 
     def quic_event_received(self, event):
-        if isinstance(event, ProtocolNegotiated) and event.alpn_protocol in H3_ALPN:
-            self.h3 = H3Connection(self._quic, enable_webtransport=True)
+        if isinstance(event, ProtocolNegotiated):
+            print(f"handshake done, alpn {event.alpn_protocol}", flush=True)
+            if event.alpn_protocol in H3_ALPN:
+                self.h3 = H3Connection(self._quic, enable_webtransport=True)
         if self.h3 is None:
             return
         for e in self.h3.handle_event(event):
             if isinstance(e, HeadersReceived):
                 h = dict(e.headers)
+                print("request", {k.decode(): v.decode(errors="replace") for k, v in h.items()}, flush=True)
                 ok = h.get(b":method") == b"CONNECT" and h.get(b":protocol") == b"webtransport"
                 self.h3.send_headers(e.stream_id, [(b":status", b"200" if ok else b"404"), (b"sec-webtransport-http3-draft", b"draft02")],
                                      end_stream=not ok)

@@ -6,7 +6,7 @@ const token = q.get("token") ?? "none";
 const WT_BYTES = 32 << 20;
 const BEACON_BYTES = 64 * 1024 - 1;
 
-const error = (e) => ({ error: `${e?.name ?? "Error"}: ${e?.message ?? e}` });
+const error = (e) => ({ error: `${e?.name ?? "Error"}: ${e?.message ?? e}`, ...(e?.source && { source: e.source, streamErrorCode: e.streamErrorCode }) });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const timeout = (ms, p) => Promise.race([p, sleep(ms).then(() => ({ error: `timeout ${ms} ms` }))]);
 const settle = (p) => Promise.resolve().then(() => p).catch(error);
@@ -22,8 +22,10 @@ function av1() {
 /** One bidirectional stream asking for WT_BYTES; exact when every byte i is i % 251. */
 async function carry(url, options) {
   const wt = new WebTransport(url, options);
+  const opened = performance.now();
   try {
-    await wt.ready;
+    await wt.ready.catch(({ name, message, source, streamErrorCode }) =>
+      Promise.reject({ name, message: `${message} (after ${Math.round(performance.now() - opened)} ms)`, source, streamErrorCode }));
     const stream = await wt.createBidirectionalStream();
     const ask = new DataView(new ArrayBuffer(8));
     ask.setBigUint64(0, BigInt(WT_BYTES));

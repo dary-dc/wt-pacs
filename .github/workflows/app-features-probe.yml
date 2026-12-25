@@ -153,6 +153,7 @@ jobs:
         with:
           name: features-ios
           path: |
+            out/*.log
             out/*.jsonl
             out/*.txt
             out/*.md
