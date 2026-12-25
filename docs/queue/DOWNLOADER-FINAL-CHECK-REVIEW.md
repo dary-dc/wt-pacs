@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 04:59 UTC
-heartbeat: 2026-12-25 04:59 UTC
+heartbeat: 2026-12-25 05:02 UTC
 by: 3KS4Y3yg
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Checked by: each finding with its file:line or row count. Ends "ready to merge: 
 
 ## Resume
 
+2026-12-25 05:02 UTC: 2026-12-25 05:20 UTC: Read: protocol 299731914 pushed 03:14:53, first visit 03:25:57; rule.py and bytes.py rerun from rows reproduce every quoted figure; voids 25 balanced; client mutants (lost exact ask, cache kept/read) redone, killed. Old-way remnants found: controller.exactClient shim, client/README.md §Optimal quality stale, dev-server --exact-transport/demo-pair exact-transport.json unread by the pair. Next: server tests in /home/user/rv (cargo test -p series-server exact), mutants, findings.
 2026-12-25 04:59 UTC: claimed. Next: the brief.
 
 ## Result
