@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 19:50 UTC
-heartbeat: 2026-12-25 19:50 UTC
+heartbeat: 2026-12-25 19:52 UTC
 by: wwQemScs
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" (not merged) or the fix rows.
 
 ## Resume
 
+2026-12-25 19:52 UTC: 2026-12-25 19:52 UTC: reaches.mjs rerun (base fails, fix passes, 3 mutants caught) and copy.mjs (htj2k-copy.js's mainScriptUrlOrBlob now dropped by m1) pushed in docs/queue/DECODER-THREADS-OUT-FIX-REVIEW/; next: steps.sh on the fix merged onto claude/release-v0, findings, fix row
 2026-12-25 19:50 UTC: claimed. Next: the brief.
 
 ## Result
