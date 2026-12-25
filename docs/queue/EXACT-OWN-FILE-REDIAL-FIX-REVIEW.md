@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 00:10 UTC
-heartbeat: 2026-12-25 00:10 UTC
+heartbeat: 2026-12-25 00:12 UTC
 by: xumQVmbp
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ outputs: (none yet)
 
 ## Resume
 
+2026-12-25 00:12 UTC: 2026-12-25 00:12 UTC: diff read; client test rerun (ok), its two mutants fail it; the first dial's wsUrl line (downloader.js:979) survives its mutant (no test); building server tests in /tmp/claude-0/rv to rerun the WebSocket test and its mutant (exact_for -> None). Next: the docs read, CI read, findings.
 2026-12-25 00:10 UTC: claimed. Next: the brief.
 
 ## Result
