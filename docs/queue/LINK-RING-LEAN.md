@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 16:43 UTC
-heartbeat: 2026-12-25 17:45 UTC
+heartbeat: 2026-12-25 17:57 UTC
 by: DqGcXBHw
-outputs: claude/link-ring-lean c220669d0
+outputs: claude/link-ring-lean 77b85574f
 
 ## Resume
 
+2026-12-25 17:57 UTC: Setup run 2 found two defects (stock: SharedArrayBuffer named where not isolated; snapshot: a decoder's returned SAB object never matched, stall at 13 frames), fixed at 77b85574f, mutant M4 caught. Setup run 3: 51825411708 77b85574f in_progress. Next: its rows, then the counted run.
 2026-12-25 17:45 UTC: Setup run 2 (51821606646, c220669d0): built, stock arm ran, snapshot arm running. Next: read its artifact link-ring-lean-android (rows.jsonl), fix, then the counted run.
 2026-12-25 17:26 UTC: Setup run 1 failed at the NDK's C compiler for ring (fixed). Setup run 2: 51821606646 on c220669d0. Next: its rows; then the counted run.
 2026-12-25 17:22 UTC: Setup run 51820238125 building (android job). Gate local: contract 462/462, downloader/decoder/view tests green after a merge fix; gate stops at 3 dead links that are app-docs-gather's own (docs/av1/queue.md:180, docs/cloud-queue.md:9,230). Next: setup run's rows, then the counted run (a push without [setup]/[skip ci]).
