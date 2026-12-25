@@ -360,3 +360,52 @@ launch."). A harness fault: the probe then adopted a scene delegate, nothing els
 **Pilot 2, 2026-12-25, not counted** (run `51698544112`, commit `c7cf71495`, one round): no timeout on either runtime;
 its harness is the counted run's but for the rounds. Raw rows of both: [`ios-shell/`](ios-shell/) (`pilot-b1fc15082*`,
 `pilot-c7cf71495*`).
+
+### Results of the run (2026-12-25)
+
+**Measured, behaviour only**, counted run `51699962146` at commit `2d2f57652` (the protocol above, pushed before it), 90
+rows, no timeout and no miss: [`ios-shell/rows-2d2f57652.jsonl`](ios-shell/rows-2d2f57652.jsonl), the runtimes as read
+in [`ios-shell/rows-2d2f57652-runtimes.jsonl`](ios-shell/rows-2d2f57652-runtimes.jsonl) (iOS 26.5 WebKit
+`8624.2.5.10.4`, iOS 27.2 WebKit `8625.2.8.10.7`, as the listing read them). `verdict.py` on the rows gives the table.
+**Every check gave one outcome in all three rounds on its runtime, and every row matches its prediction.**
+
+| check | iOS 26.5 (3 of 3) | iOS 27.2 (3 of 3) |
+| --- | --- | --- |
+| i1 (W1) | R as predicted: not isolated, the post throws `DataCloneError` | **E**: isolated, the memory posts, each side sees the other's write, `Atomics.wait` `"ok"`; `typeof SharedArrayBuffer` `"undefined"` |
+| i1c-global (W1) | R as predicted: the pool's posts throw `DataCloneError`, module never ready | **E**: `av1_open(2)` = 0, three 64×64 frames decoded |
+| i1c-plain | no thread (module never ready; R by the rule, as 12-22) | no thread: the module ready, `av1_open(2)` = −48 (the global absent) |
+| w2, w2-localnet (W2) | E: isolated, shared, `typeof SharedArrayBuffer` `"function"`; the page loads **without** the ATS key too | E, the same |
+| w2c-plain, w2c-global (W2) | E: `av1_open` = 0, three frames, with or without the definition | E, the same |
+| w2-socket (W2) | E: opens, 64 KiB and 4 MiB echoed exact | E |
+| w4 (W4) | E: the https page isolated; the delegate **is asked** for `127.0.0.1:<port>` (server trust) each round, trust `ok`, both echoes exact | E, the same |
+| i1b, i2, i3, i3-localnet, i4, i5 | as 12-22 | as 12-22 |
+
+**Verdict, per runtime, with its scope** (iPhone 16 simulator, behaviour only; fixtures and limits as the protocol's;
+a device owed by A1):
+
+* **iOS 27.2 (WebKit 7625.2.8.10.7): W1 holds.** The app's own page, served on its scheme with COOP and COEP, is
+  isolated, shares a `WebAssembly.Memory` with its workers and runs a threaded decoder, once the page defines the
+  `SharedArrayBuffer` global from that memory's buffer. Nothing in the design changes.
+* **iOS 26.5 (WebKit 7624.2.5): W1 does not hold**, as the source predicts; **W2 and W4 both keep both** there (and on
+  27.2): the loopback page is isolated and reaches the loopback socket, and the https page reaches a loopback `wss://`
+  whose certificate only the app trusts, the delegate being asked.
+* **Which iOS first carries it** (derived, not run): 27.0 and 27.1 carry `7625.1.29.10.29` and `.10.33`; the branch
+  `7625.1` contains `312800@main` (§Why: the bisection to `WebKit-7625.1.29`) but those two builds were not read nor run.
+
+**What the client and the decoder build need if W1 is taken** (derived from the rows and the code): nothing changes in
+the product today. The start-up guard no longer refuses a page that is not isolated (`client/transport/consumer.js`
+since `ad333f40f`), and the shipped decoders are single-threaded (`docs/decode/README.md` §Threads). A threaded build,
+if one is ever shipped for the iPhone, must define the global from its memory before the glue runs on iOS 27 (i1c-plain
+against i1c-global) and fall back to one thread on iOS 26; that is a decision about shipping threads, not a defect, so
+no fix row is appended.
+
+### In plain words, for the owner (the run)
+
+We ran the probe app on the newest iPhone simulators GitHub offers, iOS 26.5 and iOS 27.2, and read which WebKit each
+carries from its own files. On iOS 27.2 the app's own page can now share memory between threads and decoded a test
+video with a threaded decoder: the WebKit change of May 2026 is in it, so the design keeps its page as it is. On iOS
+26.5 it still cannot, as the source said. There, two other ways both work: the app serving the page from a small web
+server on the phone's own address, or our web page talking to the app over a secure local connection whose certificate
+the app vouches for (the app is asked, and its answer is honoured). Neither is needed for today's product, which
+decodes one thread per worker; they matter only if we ship multithreaded decoding for large single images on iPhones
+still on iOS 26. All of this is a simulator on a Mac; a real iPhone must confirm it.
