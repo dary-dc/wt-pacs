@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 14:15 UTC
-heartbeat: 2026-12-25 18:28 UTC
+heartbeat: 2026-12-25 19:00 UTC
 by: KHPpXCRq
-outputs: claude/iphone-cell-kit 90b29d995, PR 896
+outputs: claude/iphone-cell-kit a6b3328b8, PR 896
 
 ## Plan
 
@@ -22,6 +22,7 @@ that reads the web process's memory, so the kit is for a borrowed iPhone and a M
 
 ## Resume
 
+2026-12-25 19:00 UTC: run 51823209339 at 90b29d995: sitting whole (row 7 on the sim), alter and kill reached, stall missed (wrong pid); fixed at a6b3328b8, run 51833092367 a6b3328b8 running; then §Dry run cites it, ledger done
 2026-12-25 18:28 UTC: final-commit run 51823209339: faults step
 2026-12-25 18:09 UTC: final-commit run 51823209339: sitting step
 2026-12-25 17:49 UTC: final-commit run 51823209339 at 90b29d995: series job; next cite it, ledger done
