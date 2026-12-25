@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 01:18 UTC
-heartbeat: 2026-12-25 01:18 UTC
+heartbeat: 2026-12-25 01:22 UTC
 by: EjgYCXqV
 outputs: (none yet)
 
@@ -19,6 +19,7 @@ Checked by: each finding with its command and its output; ends "ready to merge: 
 
 ## Resume
 
+2026-12-25 01:22 UTC: Read done at f012a120e: B1 client/native/src/decode.rs:44 av1_threads(0) missed; B2 --advise-tile-names is arm A2 of lab/disk-readers/run.sh on PR 648/678/705; M1 flip-glue cannot read its own URL (new Function eval); m1 step 4 file list; m2 fill cores. Next: findings.md, fix rows, link check, done.
 2026-12-25 01:18 UTC: claimed. Next: the brief.
 
 ## Result
