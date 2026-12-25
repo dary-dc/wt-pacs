@@ -1,8 +1,8 @@
-state: started
+state: blocked
 started: 2026-12-25 06:25 UTC
-heartbeat: 2026-12-25 06:31 UTC
+heartbeat: 2026-12-25 06:37 UTC
 by: DyTdRRg7
-outputs: (none yet)
+outputs: docs/queue/CHANNELS-JOINED-REVIEW/findings.md on claude/work-ledger; PR 868 reviewed at eaa5ac374, not merged
 
 ## Plan
 
@@ -22,3 +22,13 @@ Checked by: each source line quoted with its URL and fetch date.
 2026-12-25 06:25 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blocked 12-25 (blind review of PR 868, `claude/channels-joined` eaa5ac374; not merged): four cells whose source does not say them. Read only; over 100 sources opened over the four pages, absences first: `docs/queue/CHANNELS-JOINED-REVIEW/findings.md`, raw tables in its `sources/`.
+* B1: Valdi's native-view handover is documented (`native-customviews.md`: `<custom-view>` injects a `UIView` or `View`), not "not found"; only a GPU surface in it stays unread.
+* B2: Skip hosts Compose content in SwiftUI (`ComposeView`), not "not found how"; RBC also changed WS's condition for Skip.
+* B3: RBC §2 gives UniFFI on Android JNA interface mapping's "~10X"; UniFFI uses direct mapping since 0.30, "near that of custom JNI".
+* B4: XP's "no UI-thread requirement found" on `JavaScriptReplyProxy`: its page says `@UiThread`.
+* Majors M1–M5 (iOS JIT entitlement in BrowserEngineKit's extension; Skia has `R16UNorm`; LibGodot desktop only; Metal `r16Unorm` from Apple4; NC vs XP on Kotlin → Swift → UniFFI) and minors (labels, pointers, a queue-row name in `docs/`).
+* Holds: RL cells and the §3 order restatement; §4's re-fetched quotes; paint.rs/window.rs; owed rows, pointer, line-doc size on the merged tree; links as base. No finding moves RBC's order.
+* Appended CHANNELS-JOINED-FIX (on `claude/channels-joined`) and CHANNELS-JOINED-FIX-REVIEW. Line doc not touched: the branch is the fix row's.
+Owner: none new; the Valdi decision now reads "whether a GPU view in a `<custom-view>` is read next".
