@@ -388,6 +388,11 @@ if part lab; then
   run 1 python3 lab/switch-client/emulated_rows_test.py
   run 1 node lab/viewer/trace.test.mjs
 
+  step "lab: DevTools reached only as the browser named, and the decoders' bench read by its page's table"
+  run 1 python3 lab/phone/devtools_test.py
+  run 1 python3 lab/session-survival/switches_test.py
+  run 1 python3 lab/viewer-shell/android/bench_read_test.py
+
   step "lab: the net check's arms by their slots, and the HTTP/3 comparison's void rules, readings and verdict"
   run 1 python3 lab/net-client/assign_test.py
   run 1 node lab/net-client/h3.test.mjs
