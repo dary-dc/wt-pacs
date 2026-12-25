@@ -16,6 +16,7 @@ protocol and what each cell is expected to show are in
 | `ios-paint-steps.sh RUNTIME`, `paint-steps.js` | the product's viewer (beats applied) in WKWebView, I-app and I-net, and the simulator's Safari, the page running `held_asks.py`'s `500ms` and `after-restore` itself (probe.md §Protocol 4) |
 | `ios-common.sh` | sourced by the two iOS drivers: the app's build, a simulator, one load and its row |
 | `android.sh`, `ios.sh`, `desktop.sh` | each route's load and relaunch, three rounds, on an emulator, simulators, the runner's Chrome |
+| `image-webview.sh TAG FILE AAPT`, `super_partitions.py` | the WebView an Android SDK x86_64 system image ships, read from its `system.img` without booting (`probe/old-webview/`) |
 | `verdict.py` | a line per route and cell, and whether the rounds agree |
 
 The same page is the phone sitting's app cell: open `features.html` from the app shell probe (Android: its URL field;
