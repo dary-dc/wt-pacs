@@ -106,7 +106,7 @@ Broken on purpose, it fails: every slice to the hand at once (`show(target)`) fa
 taken by the mouse's drag fails *a finger's scroll changed the picture*. Screenshots:
 `claude/work-ledger:docs/queue/FINGER-SCROLL/shots/`.
 
-## 6. The phone cell (protocol, pre-registered 2026-12-25 by the FINGER-SCROLL-CELL row; nothing run)
+## 6. The phone cell (protocol, pre-registered 2026-12-25 by the FINGER-SCROLL-CELL row, its targets redrawn the same day after its review; nothing run)
 
 One cell of the one phone sitting (`claude/work-ledger:docs/queue-measure-2026-12-22.md` §The phone: one sitting).
 It runs §4's items 1 and 2 as counted trials; items 3 to 5 stay a pass or fail on the sheet.
@@ -122,16 +122,18 @@ Two bars, each per arm and series, over both rounds:
 * **Precise:** at least 11 of the 12 stops end on their slice, and the far stops' median overshoot is at most 1 slice.
 * **Crossing:** the median stroke covers at least half the series (two strokes from end to end).
 
+Read in order: the first row that applies decides, and N when none does.
+
 | outcome | when | leads to |
 | --- | --- | --- |
 | **K** | 8 meets both bars on both series | 8 stays; §2's "not tried on a phone" becomes "tried on one phone, one hand" |
-| **F** | 8 fails *precise* on a series, 16 meets both on both | a fix row: `SLICE_PX = 16`, the constant and this page, nothing else |
-| **C** | 8 fails *crossing* on a series, 4 meets both on both | as F, with 4 |
-| **S** | the two series are met by different arms only | a design row: a distance by the series (the picture's height over the count, floor and ceiling from these rows), for the owner |
-| **N** | no arm meets both bars on a series | the table goes to the owner as a trade; a speed-dependent step is a question for a later row, not built |
+| **F** | 16 meets both bars on both series | a fix row: `SLICE_PX = 16`, the constant and this page, nothing else |
+| **C** | 4 meets both bars on both series | as F, with 4 |
+| **S** | each series is met by some arm | a design row: a distance by the series (the picture's height over the count, floor and ceiling from these rows), for the owner |
+| **N** | otherwise: a series no arm meets | the table goes to the owner as a trade; a speed-dependent step is a question for a later row, not built |
 
-The owner's rating of each block (*too slow*, *right*, *too twitchy*) decides nothing alone; between two arms that both
-meet both bars it picks, and if it contradicts the bars the result says so.
+The owner's rating of each block (*too slow*, *right*, *too twitchy*) decides nothing alone; when F and C both apply it picks
+between 16 and 4, and if it contradicts the outcome the result says so.
 
 ### 6.2 Predictions (*theory*) and what refutes them
 
@@ -152,7 +154,7 @@ meet both bars it picks, and if it contradicts the bars the result says so.
 **The frames the window must hold at that speed** (*derived*, reported beside P4, decides nothing here). From each
 trial's peak rate v (the most steps in any 250 ms, × 4), a series larger than its window empties the A frames held ahead
 (about ¾ of W, `ask-model.md` §15) on a stroke longer than A ÷ (1 − 1 ÷ (v · t)), t the decode a frame. For
-`dbts_b1`'s 26 MiB frames (W = 9, A ≈ 7) at v = 30 slices/s and the container's 80 ms (`memory-window-by-device.md`
+`dbts_b_max`'s 26 MiB frames (53 × 3328×4096, W = 9, A ≈ 7) at v = 30 slices/s and the container's 80 ms (`memory-window-by-device.md`
 §3), that is about 12 slices: a stroke of P1's length on such a series waits. The phone's t is not measured.
 
 ### 6.3 Fixtures and set-up
@@ -165,15 +167,20 @@ trial's peak rate v (the most steps in any 250 ms, × 4), a series larger than i
   the sitting's build with one line changed, against the same series servers:
 
   ```bash
-  for px in 4 8 16; do
-    git worktree add --detach /tmp/finger-$px "$BUILD"
-    sed -i "s/^export const SLICE_PX = 8;$/export const SLICE_PX = $px;/" /tmp/finger-$px/client/viewer/touch.js
-    grep -c "^export const SLICE_PX = $px;$" /tmp/finger-$px/client/viewer/touch.js   # 1, or stop
+  python3 -I -c 'import json, random; px = random.SystemRandom().sample([4, 8, 16], 3); print(json.dumps({a: {"px": p, "port": 8771 + i} for i, (a, p) in enumerate(zip("ABC", px))}))' > arms.json
+  for arm in A B C; do
+    read -r px port < <(python3 -I -c "import json; a = json.load(open('arms.json'))['$arm']; print(a['px'], a['port'])")
+    git worktree add --detach "/tmp/finger-$arm" "$BUILD"
+    sed -i "s/^export const SLICE_PX = 8;$/export const SLICE_PX = $px;/" "/tmp/finger-$arm/client/viewer/touch.js"
+    grep -qx "export const SLICE_PX = $px;" "/tmp/finger-$arm/client/viewer/touch.js" || { echo "arm $arm unchanged: stop"; exit 1; }
+    (cd "/tmp/finger-$arm" && python3 server/dev-server.py --bind "$BIND" --port "$port" "${PAGE_ARGS[@]}") &
   done
-  python3 -I -c 'import json, random; print(json.dumps(dict(zip("ABC", random.SystemRandom().sample([4, 8, 16], 3)))))' > arms.json
   ```
 
-  The sheet names the arms A, B and C; `arms.json` maps them to px and ports and is read after the last rating.
+  `arms.json` maps A, B and C to px and ports (8771, 8772, 8773 by letter, so a port says nothing of its px); the block prints
+  neither px. `$BIND` and `PAGE_ARGS` are the rest of the viewer driver's `dev-server.py` line (`lab/phone/run_test.mjs` at
+  `a684cfa5a`). **The session that sets up the sitting starts the three servers and does not open `arms.json`**; the owner
+  opens the origins by letter, rates by letter, and `arms.json` is read after the last rating.
   Each page is opened `?telemetry=1`: the report's `steps` (`[atMs, frame, waitMs]`, one a slice the finger shows,
   `client/viewer/telemetry.js`) are the rows. A report holds about 1 100 steps in 16 KiB; a block is about 400, so one
   visit a block, and its `stepsLeftOut` must be 0.
@@ -188,44 +195,64 @@ then on the sheet's line:
    A fumble (a wrong target, a tap that brings up the bar) is marked on the sheet and kept, flagged.
 3. §4's items 3 to 5, each pass or fail, then the rating.
 
-Rows are split into trials at gaps of 1.5 s or more. A stop's **overshoot** is the most slices shown past its target in
-the direction of travel; its **error** the last slice less the target (frames in `steps` count from 0, the number from 1).
-A stroke's **slices** are its steps. Two rounds; in each, the series and then the arms in a seeded order, the targets
-drawn from the target slice before (near 2–5 slices away, mid 10–20, far 30 or more), seed `20261225-finger`:
+Rows are split into trials at gaps of 3 s or more (the rest), and the trials matched to the sheet's lines in order; a block
+whose count is not 8 (2 strokes, 6 stops) is flagged, matched by hand against the sheet, and said in the result. A stop's
+**overshoot** is the most slices shown past its target in the direction of travel; its **error** the last slice less the
+target (frames in `steps` count from 0, the number from 1). A stroke's **slices** are its steps.
+
+Two rounds; in each, the series and then the arms in a seeded order. Each round draws each series' six targets once, and
+its three arms get the same six in the same order. A target is drawn from the target slice before (the first from slice 1: near 2–5 slices
+away, mid 10–20, far 30 or more) and at least 8 slices from either end, so the clamp at the first and last slice (§4 item 3)
+never hides an overshoot of up to 8, twice P2's widest; a far exists only from near either end (from slices 19–38 of `dbts_a1`'s
+9..48, none), so a draw that meets a band with no target is drawn again whole, the bands' counts kept. Seed `20261225-finger`;
+*room* is the slices past the target before the end, in the travel from the stop before:
 
 ```python
 import random
 r = random.Random("20261225-finger")
 series = {"usb_cine": 64, "dbts_a1": 56}
 bands = {"near": (2, 5), "mid": (10, 20), "far": (30, 63)}
+EDGE = 8
+def stops(n):
+    while True:  # redrawn until every band has a target: a far exists only from near either end
+        cur, ts = 1, []
+        for b in r.sample(list(bands), 3) + r.sample(list(bands), 3):
+            lo, hi = bands[b]
+            ks = [k for k in range(EDGE + 1, n - EDGE + 1) if lo <= abs(k - cur) <= hi]
+            if not ks:
+                break
+            k = r.choice(ks)
+            ts.append(f"{k} ({b}, room {n - k if k > cur else k - 1})")
+            cur = k
+        else:
+            return ts
 for rnd in (1, 2):
     for s in r.sample(list(series), 2):
-        n = series[s]
+        ts = stops(series[s])
         for arm in r.sample(["A", "B", "C"], 3):
-            cur, ts = 1, []
-            for b in r.sample(list(bands), 3) + r.sample(list(bands), 3):
-                lo, hi = bands[b]
-                cur = r.choice([k for k in range(1, n + 1) if lo <= abs(k - cur) <= hi])
-                ts.append(f"{cur} ({b})")
             print(f"| {rnd} | {s} | {arm} | " + ", ".join(ts) + " |")
 ```
 
 | round | series | arm | stops, in order |
 | --- | --- | --- | --- |
-| 1 | dbts_a1 | B | 41 (far), 39 (near), 52 (mid), 10 (far), 27 (mid), 25 (near) |
-| 1 | dbts_a1 | C | 54 (far), 56 (near), 42 (mid), 27 (mid), 22 (near), 55 (far) |
-| 1 | dbts_a1 | A | 5 (near), 43 (far), 53 (mid), 4 (far), 23 (mid), 18 (near) |
-| 1 | usb_cine | B | 6 (near), 59 (far), 47 (mid), 49 (near), 30 (mid), 63 (far) |
-| 1 | usb_cine | C | 6 (near), 22 (mid), 62 (far), 42 (mid), 39 (near), 9 (far) |
-| 1 | usb_cine | A | 35 (far), 37 (near), 18 (mid), 54 (far), 39 (mid), 41 (near) |
-| 2 | usb_cine | A | 6 (near), 50 (far), 37 (mid), 54 (mid), 7 (far), 9 (near) |
-| 2 | usb_cine | C | 43 (far), 41 (near), 57 (mid), 52 (near), 33 (mid), 63 (far) |
-| 2 | usb_cine | B | 54 (far), 59 (near), 40 (mid), 30 (mid), 62 (far), 64 (near) |
-| 2 | dbts_a1 | C | 38 (far), 27 (mid), 31 (near), 1 (far), 17 (mid), 19 (near) |
-| 2 | dbts_a1 | A | 4 (near), 24 (mid), 54 (far), 56 (near), 44 (mid), 2 (far) |
-| 2 | dbts_a1 | B | 3 (near), 23 (mid), 55 (far), 40 (mid), 45 (near), 1 (far) |
+| 1 | dbts_a1 | A | 19 (mid, room 37), 14 (near, room 13), 47 (far, room 9), 10 (far, room 9), 28 (mid, room 28), 26 (near, room 25) |
+| 1 | dbts_a1 | B | 19 (mid, room 37), 14 (near, room 13), 47 (far, room 9), 10 (far, room 9), 28 (mid, room 28), 26 (near, room 25) |
+| 1 | dbts_a1 | C | 19 (mid, room 37), 14 (near, room 13), 47 (far, room 9), 10 (far, room 9), 28 (mid, room 28), 26 (near, room 25) |
+| 1 | usb_cine | B | 18 (mid, room 46), 49 (far, room 15), 47 (near, room 46), 11 (far, room 10), 14 (near, room 50), 25 (mid, room 39) |
+| 1 | usb_cine | A | 18 (mid, room 46), 49 (far, room 15), 47 (near, room 46), 11 (far, room 10), 14 (near, room 50), 25 (mid, room 39) |
+| 1 | usb_cine | C | 18 (mid, room 46), 49 (far, room 15), 47 (near, room 46), 11 (far, room 10), 14 (near, room 50), 25 (mid, room 39) |
+| 2 | dbts_a1 | B | 14 (mid, room 42), 9 (near, room 8), 40 (far, room 16), 10 (far, room 9), 13 (near, room 43), 23 (mid, room 33) |
+| 2 | dbts_a1 | C | 14 (mid, room 42), 9 (near, room 8), 40 (far, room 16), 10 (far, room 9), 13 (near, room 43), 23 (mid, room 33) |
+| 2 | dbts_a1 | A | 14 (mid, room 42), 9 (near, room 8), 40 (far, room 16), 10 (far, room 9), 13 (near, room 43), 23 (mid, room 33) |
+| 2 | usb_cine | C | 11 (mid, room 53), 56 (far, room 8), 54 (near, room 53), 50 (near, room 49), 40 (mid, room 39), 9 (far, room 8) |
+| 2 | usb_cine | A | 11 (mid, room 53), 56 (far, room 8), 54 (near, room 53), 50 (near, room 49), 40 (mid, room 39), 9 (far, room 8) |
+| 2 | usb_cine | B | 11 (mid, room 53), 56 (far, room 8), 54 (near, room 53), 50 (near, room 49), 40 (mid, room 39), 9 (far, room 8) |
 
-Each arm and series has 12 stops, 4 of each band, and 4 strokes.
+It replaces the table of `0831b5ab8`, whose targets reached the series' ends and gave the arms unequal room (its review's B1).
+The check over this table, run twice with the script (the same table both times): 72 stops, the least room 8, the three arms'
+targets equal within each series and round, 24 of each band.
+
+Each arm and series has 12 stops, 4 of each band, and 4 strokes; the three arms of a series see the same 12.
 
 ### 6.5 Time it adds to the sitting (*derived*)
 
@@ -237,4 +264,6 @@ rests, items 3 to 5 and the rating: about 2 min. 12 blocks are about 25 min, the
 
 One phone, one hand, its owner's; 24 stops and 8 strokes an arm, enough to see a bar missed by a wide margin, not to
 rank two arms that both pass. Two series of 56 and 64 slices: a 280-slice stack is outside this cell (§2's travel there
-is 2 240 px at 8, *derived*), and so is a series larger than its window (P4). The browser's refresh rate is not read.
+is 2 240 px at 8, *derived*), and so is a series larger than its window (P4). The browser's refresh rate is not read. No stop
+lies within 8 slices of a series' end, so a reader's stop at the first or last slices is not measured. Within a round the second
+and third arm of a series meet targets the hand has just met; the arms' seeded order spreads that, two rounds do not cancel it.
