@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 00:40 UTC
-heartbeat: 2026-12-25 04:24 UTC
+heartbeat: 2026-12-25 04:36 UTC
 by: SrYfrwyh
-outputs: claude/list-unheld-trial, PR 856
+outputs: claude/list-unheld-trial, ce02abf54, PR 856
 
 ## Resume
 
@@ -25,3 +25,13 @@ outputs: claude/list-unheld-trial, PR 856
 2026-12-25 00:40 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-25. `claude/list-unheld-trial` at `ce02abf54` (from `claude/messages-by-metrics` `d9b23a625`), draft PR 856 into `claude/messages-by-metrics`; not merged.
+Built (lab only): `series-server --want-skips-open`, a want passes over frames written and not yet acknowledged whole, a started frame always finishes; 4 tests, 6 mutants caught. Arms A, A* (askDepth = D_min), A*+ (A* held as C+), I (C+'s page, the skipping server) in `lab/want-message/run.mjs`.
+Protocol pushed at `d2094590d` (`docs/design/evidence/list-without-a-hold.md` §1–2) before the first counted row; 128 visits, 4 rounds interleaved, r40 and r150, JUMP RETURN SCROLL BURST (rows `4b1367263`); one VOID, none failed. Groups of 8 not run: the padded HTJ2K fixture cannot carry a coded group.
+Measured: I refuted in 6 of 8 cells: x 1.084 on r40 BURST; 27 messages up against A's 20 on RETURN (both links); r150's jump 3.56 s against A*'s 1.88 s (its started bytes, inside §1's 4.8 s bound); r150 slowest steps 1.5–2.3 × the held arm's. Ties A and A* on r40 JUMP and SCROLL. Verdict: today's messages stay.
+Fixtures and limits: one 4-core cloud container, headless Chromium, the relay at 20 Mbit/s with a 170-packet queue, overrun by every unheld arm on r150 (a median 66 000 datagrams dropped a visit) and on 25 of 64 r40 visits; no time is a phone's.
+Also measured: A* halves a jump against A (0.90 vs 1.73 s at r40, 1.88 vs 3.54 s at r150), evidence for ASK-DEPTH-BY-LINK; A*'s D_min of 1 at r40 loses r40's slowest step to A (1.45–1.51 vs 0.85–0.99 s).
+Not done: the small-frame cell (22 of 32 visits VOID by the relay's timing, and the 2.5 MB series is in hand before the first gesture): owed, and it cannot reverse the verdict. Gate: stops at its prerequisites here (no WASM build); `--parts lab` fails on the closed-arm patch as on the base; server tests pass with and without `lab-levers` (`docs/queue/LIST-UNHELD-TRIAL/`). CI did not run.
+No fix row: the list is not in the product, so no reader pays; the depth gain is ASK-DEPTH-BY-LINK's, the drops PACE-IN-FOURS-CONTROLLER's. A stray `cargo fmt` reformatted 25 server files in `6a4228c4c`, undone in the next commit; and a 78 MB rows file sits in two early commits' history (the drops, since kept as bursts).
+For the owner: we built your list as you asked, newest list only, nothing held back, a begun image always finished, and raced it against today's messages on the same test links. It won nowhere and lost in most places: when the reader jumps on the longer-delay link, the wanted image waits behind the ones the server had begun (3.6 s against 1.9 s), it sends more messages up, and on quick bursts it sent some images twice. So today's messages stay. Your call, only if you want to go on: let the server hold back what it begins (a small bound), which would shorten the jump but is the hold this trial set out to avoid.
