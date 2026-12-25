@@ -413,18 +413,18 @@ kit's `viewer-shell-fallback-dbts_a1.apk` built with `SERVER_HOST=10.0.2.2`, the
 §Dry run on the emulator, 5 first visits with no rule then 5 with it. Rows:
 [`viewer-in-app-shell/fallback-51713146988-bcfcb8866/`](viewer-in-app-shell/fallback-51713146988-bcfcb8866/).
 
-| | visits exact | over | first picture |
-|---|---|---|---|
-| no rule | 5 of 5, 56 of 56 frames each | the WebSocket, 5 of 5 | 2.1–2.6 s |
-| UDP 4433 dropped | 5 of 5, 56 of 56 frames each | the WebSocket, 5 of 5 | 6.0–6.4 s |
+| | visits exact | over |
+|---|---|---|
+| no rule | 5 of 5, 56 of 56 frames each | the WebSocket, 5 of 5 |
+| UDP 4433 dropped | 5 of 5, 56 of 56 frames each | the WebSocket, 5 of 5 |
 
 The rule was in place before the dropped visits and gone after (`rule.txt`, `rule-after.txt`). Each visit's shell
 event reads "certificate refused by the WebView: 3, accepted (the lab's own)" (3, `SSL_UNTRUSTED`) and the web view's
 log "net_error -202" (`ERR_CERT_AUTHORITY_INVALID`) once a visit (`logcat-tls.txt`): the `wss:` path read above holds on
 this emulator. **So the page's own WebSocket reached the server over TCP and every visit was exact with UDP dropped.**
 **Not shown: that the form uses WebTransport when it can.** With no rule every visit also went over the WebSocket, and
-its first picture came about 4 s sooner than with the rule, so WebTransport failed at once rather than waiting out a
-drop; its error is not in the rows. Nor is the void rule read: `udp_dropped.sh` counted `session path` in `server.log`,
+its first picture came sooner than with the rule (not interleaved, so no time is quoted), so WebTransport failed at
+once rather than waiting out a drop; its error is not in the rows. Nor is the void rule read: `udp_dropped.sh` counted `session path` in `server.log`,
 empty here as in every earlier cell, the server's lines being on stdout. Both fixed at `ea09aeea6` (the rule reads
 `server.out`, which the artifact now carries; a counting rule says how many datagrams reached the host with no drop).
 *Scope:* one emulator, one web view; no time here is a phone's.
@@ -442,4 +442,19 @@ handshake also ends "CertificateUnknown" at the server before the shell's `proce
 5 visits; `server.out`), one TLS round trip more per visit on this certificate (*theory* for its cost). Fixed at the next
 commit: the kit carries the fallback APK's certificate (`kit/fallback-cert/`) and its visits serve it (`serve.sh`
 `CERT=`); the cell is run again.
+
+**Run again, 51725595071 at `1c68c3048`**, the kit's certificate served (same fixture; rows:
+[`viewer-in-app-shell/fallback-51725595071-1c68c3048/`](viewer-in-app-shell/fallback-51725595071-1c68c3048/)):
+
+| | visits exact | over | QUIC sessions at the server | `wss:` handshakes refused |
+|---|---|---|---|---|
+| no rule | 5 of 5, 56 of 56 frames each | WebTransport, 5 of 5 | 5 | 0 |
+| UDP 4433 dropped | 5 of 5, 56 of 56 frames each | the WebSocket, 5 of 5 | 0 (not void) | 5, one a visit, before `proceed()` |
+
+The rule was in place before the dropped visits and gone after; with no rule, 26 902 datagrams reached the server's
+port. **Verdict (behaviour only):** in the fallback form the page inside the app dials WebTransport when UDP passes and,
+when it is dropped, falls back to its own WebSocket to the server and gets every frame exact. So A5 can be sat as a test
+of the decision page's §5 claim, in this form, with the phone's APK built at the sitting (§The cost on a phone above).
+*Scope:* one emulator image, WebView 133, one series (`dbts_a1`, 56 frames), first visits only, a firewall drop on the
+host (not a network that drops UDP on its way); nothing here is a phone's time or a phone's web view.
 
