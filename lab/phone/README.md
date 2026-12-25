@@ -226,3 +226,24 @@ Each controller against `bbr` within each pair, a pair with a failed open left o
 ratio's median and whether it is within 1 + δ (`DELTA`, the page's rule), and *lower* or *higher* when a one-sided sign
 test at 2.5 % says so (10 of 12 pairs), else *no difference shown*; each controller's failed opens. Checked by
 `controllers_test.py`, each test broken on purpose once; not run on a phone or against a server.
+
+### Cell K: a long read, then *Lossless*, against a server keep-alive
+
+One arm, `h120,p0`: after the fill and the first picture, frame 0 left untouched for 120 s, then **lossless** pressed on
+it, its wait from the press to the label. Its **origins are the arms**, as cell C's: two servers, `off` with neither
+`--keep-alive-interval-ms` nor `--max-idle-timeout-ms`, `on` with both; each block of two pairs opens them in both orders
+once, by `--seed`. K runs alone and warms up with one press a server, no read.
+
+The read is the step `hS`: the driver sends the page nothing for S seconds. On the phone it takes the charger away for
+them (`dumpsys battery unplug`), resets `batterystats`, and after them keeps of its dump only the radio and network lines
+and the `uid:` headings, with Chrome's uid, as the phase's `radio`; the charger is given back (`dumpsys battery reset`)
+even when the read fails. The protocol and its rule:
+[`docs/transport/evidence/keep-alive-on-a-phone.md`](../../docs/transport/evidence/keep-alive-on-a-phone.md).
+
+```bash
+python3 lab/phone/viewer_cells.py --origin off=https://$LAB_HOST:4434 --origin on=https://$LAB_HOST:4435 \
+  --out rows-k.jsonl --cells K --pairs 6 --series dbts_a1 [--wifi] [--most-mb 1000]
+```
+
+Checked by `viewer_cells_test.py` (the plan's orders, the hold left to the phone, the charger's override and the lines
+kept), each test broken on purpose once; not run on a phone.

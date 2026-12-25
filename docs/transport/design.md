@@ -148,7 +148,8 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   fast link unmeasured. *Decides:* a run of it as the default on a fast and a slow link, interleaved; then the owner, with
   the ask above.
 * **The idle radio and keep-alive:** by report a radio idles after 5–10.5 s and wakes in 0.19–1.9 s; neither the
-  browser's ping nor the 20 s keep-alive prevents it. *Decides:* a device trace.
+  browser's ping nor the 20 s keep-alive prevents it. *Decides:* a device trace; whether the deploy sets the pair, a
+  phone cell pre-registered, not run ([`evidence/keep-alive-on-a-phone.md`](evidence/keep-alive-on-a-phone.md)).
   [`transport-conclusions.md`](transport-conclusions.md) §3 *The idle radio*; [`../adr/transport-idle-sessions.md`](../adr/transport-idle-sessions.md).
 * **Browsers beyond Chromium:** draft-02 and draft-07 negotiate in Chrome and Firefox; Safari 27.2 on macOS 15 and 26
   negotiates and delivers exact, but its session stalls, at about 7 MiB every time on macOS 15 and once in three at
