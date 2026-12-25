@@ -1285,6 +1285,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | FALLBACK-SWITCH-WITHOUT-TYPE-REVIEW | 12-25 19:00 | FALLBACK-SWITCH-WITHOUT-TYPE done | blind, §Reviews; not merged | 12-31 12:00 |
 | FINGER-SCROLL-CELL (appended by ADOPTED-GAIN-OR-TRADE-CLIENT, 12-25: one finger's 8 CSS px a slice, built, never tried on a phone) | 12-25 19:00 | — | a cell in §The phone: one sitting and its protocol on `claude/finger-scroll-cell`; nothing run | 12-30 12:00 |
 | FINGER-SCROLL-CELL-REVIEW | 12-25 19:00 | FINGER-SCROLL-CELL done | blind, §Reviews; not merged | 12-31 12:00 |
+| FINGER-SCROLL-CELL-FIX (appended by FINGER-SCROLL-CELL-REVIEW, 12-25) | 12-25 21:30 | FINGER-SCROLL-CELL-REVIEW done | `claude/finger-scroll-cell` (PR 916), §6 only; nothing run | 12-30 12:00 |
+| FINGER-SCROLL-CELL-FIX-REVIEW | 12-25 21:30 | FINGER-SCROLL-CELL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-31 12:00 |
 | PAGE-FAILURES-SHOWN-FIX-2 (appended by PAGE-FAILURES-SHOWN-FIX-REVIEW, 12-25: CI's gate red on PR 903; the downloader test fails under load on its head) | 12-25 19:45 | — | `claude/page-failures-shown-fix`, PR 903, pushed on | 12-31 12:00 |
 | PAGE-FAILURES-SHOWN-FIX-2-REVIEW | 12-25 19:45 | PAGE-FAILURES-SHOWN-FIX-2 done | blind, §Reviews; not merged | 12-31 12:00 |
 ## The phone: one sitting
@@ -1299,7 +1301,7 @@ The phone is not used piecemeal: every cell that needs one waits for a single co
 | the viewer cells on both hosts | ready at `claude/phone-viewer-driver` `a684cfa5a` |
 | HTTP/3 fetch across a switch | the owner's decision, after EMULATOR-SWITCH-ORDER: with stock nginx it is expected to read `died` at every switch |
 | the fill by HTTP/3 `GET` in the app's web view, K-e against K-f (`frames-over-http3.md` §The phone cell in the app's web view) | reviewed at `claude/webview-fetch-fill-cell` `87936ec45` (WEBVIEW-FETCH-FILL-CELL-REVIEW, 12-25); runs after REDIAL-ON-NETWORK-RETURN-REVIEW done, on its build; needs the host's certificate chaining to a public root |
-| one finger's distance a slice, 4 against 8 against 16 CSS px, the owner's hand alone, about 30 min (`docs/client/evidence/finger-scroll.md` §6) | FINGER-SCROLL-CELL-REVIEW done; on the sitting's build, three page origins of one line each (§6.3) |
+| one finger's distance a slice, 4 against 8 against 16 CSS px, the owner's hand alone, about 30 min (`docs/client/evidence/finger-scroll.md` §6) | FINGER-SCROLL-CELL-FIX-REVIEW done (FINGER-SCROLL-CELL-REVIEW's B1, 12-25); on the sitting's build, three page origins of one line each (§6.3) |
 | the loss mix on a radio (T1), HTJ2K decode per frame, frame memory shared against transferred | PHONE-DECODE-MEMORY-PROTOCOL-FIX-REVIEW done (its review's B1, 12-22); the loss mix rides on the server's rows of the cells above |
 
 *Derived from the protocols, nothing run:* measurements 1 to 3 at least 75 min, the fill about 20, the native arms about 3 h, the local links about 25
@@ -9775,6 +9777,14 @@ As §Reviews; run the new test on `claude/release-v0` and see it fail.
 ### FINGER-SCROLL-CELL-REVIEW
 
 As §Reviews.
+
+### FINGER-SCROLL-CELL-FIX (appended by FINGER-SCROLL-CELL-REVIEW, 2026-12-25)
+
+*Found:* `docs/queue/FINGER-SCROLL-CELL-REVIEW/findings.md` B1, m1 to m4. §6.4's targets sit at or next to a series' end, where the clamp hides overshoot, and unequally: `dbts_a1` arm C has three far stops with room 2, 1 and 0, `usb_cine` arm A none, so *precise* can pass an arm by its draw. *Plan, simplest first.* (1) B1: every target at least 8 slices from either end; the three arms of one series in one round get the same six targets; a far stop drawn only where one exists (none from slices 19–38 of `dbts_a1`'s 9..48), the bands' counts kept; the script and its table regenerated from seed `20261225-finger`, the room of every stop printed beside it and none under 8. (2) m1: the window paragraph's series is `dbts_b_max` (26 MiB, W = 9), or `dbts_b1` recomputed (W = 15). (3) m2: the outcomes read as an ordered rule, the first that applies, else N. (4) m3: `arms.json` holds ports as well as px, and who starts the servers is named. (5) m4: trials mapped to the sheet's lines by the 3 s rest, a block whose count is not 8 flagged. Checked by: the new script run twice prints the same table; a one-line check over it shows every stop's room ≥ 8 and the arms' targets equal within a series and round. Nothing outside §6 changes; nothing run; the page pushed on PR 916.
+
+### FINGER-SCROLL-CELL-FIX-REVIEW
+
+As §Reviews: the script rerun, its table and the rooms recomputed, the outcomes checked exhaustive, nothing outside §6 changed; ends "ready to merge: branch, commit" or fix rows.
 
 ### JUMPS-THAT-WAIT (the coordinating session, 2026-12-25)
 
