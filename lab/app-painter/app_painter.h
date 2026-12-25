@@ -14,3 +14,4 @@ char *app_painter_message(App *app, const char *message);
 char *app_painter_poll(App *app);
 char *app_painter_active(App *app, bool active);
 char *app_painter_whole_state(App *app);
+char *app_painter_attach(App *app, void *layer, uint32_t width, uint32_t height);

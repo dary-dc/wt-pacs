@@ -329,3 +329,17 @@ pub unsafe extern "C" fn app_painter_whole_state(app: *mut App) -> *mut c_char {
     // SAFETY: the caller's contract.
     out(unsafe { &*app }.whole_state())
 }
+
+/// The layer again at a new size, once the view has moved to the page's picture: null, or why it cannot be painted on.
+///
+/// # Safety
+/// `app` is from `app_painter_open`; `layer` as `app_painter_open`'s.
+#[cfg(target_vendor = "apple")]
+#[no_mangle]
+pub unsafe extern "C" fn app_painter_attach(app: *mut App, layer: *mut std::ffi::c_void, width: u32, height: u32) -> *mut c_char {
+    // SAFETY: the caller's contract.
+    match unsafe { (*app).attach(wgpu::SurfaceTargetUnsafe::CoreAnimationLayer(layer), width, height) } {
+        Ok(()) => std::ptr::null_mut(),
+        Err(e) => out(json!(format!("{e:#}"))),
+    }
+}
