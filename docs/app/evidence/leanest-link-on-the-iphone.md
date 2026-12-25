@@ -146,7 +146,8 @@ without them, so a refusal by the embedder policy is told from one by the scheme
 waits 15 s for it (5 s before).
 
 **3. The load visit**, `ROUNDS` times per runtime, interleaved with 2: the product's viewer page
-(`?preset=on-demand`, the `dbts_a1` demo series, the `app` client over the scheme, `LINK=scheme`), after its first
+(`?preset=on-demand&client=app`, the `dbts_a1` demo series, the `app` client over the scheme, `LINK=scheme`; the
+`client=app` *amended after the third setup run*: without it the page took `ws` where it has no WebTransport, 26.2), after its first
 paint, three phases of 5 s, each after 4 s of rest (*amended after the first setup run*, where the idle phase after
 the slider's showed its backlog; 3 s once before), in a seeded order (`random.Random(20261225 + round·10 + runtime index)`): `idle`;
 `wheel`, a wheel event on the view every 16 ms, a slice each, turning at the ends; `slider`, the slice slider moved one
@@ -176,6 +177,10 @@ on the Mac's processor, so a phone's main thread may be held longer by the same 
   request reaching the app; `WebTransport` undefined in the worker on 26.2; on 26.5 the session failed
   (`WebTransportError`, the server's log: the client's settings, then its stream reset); the load visit painted on
   26.5 only, its idle phase held more than its scrolling ones. Not counted.
+
+* `51826799976` at `43b065f21`, no channels visit, iOS 26.2, 26.4 and 26.5 (rows: [`lab/viewer-shell/channels/runs/setup-43b065f21/`](../../../lab/viewer-shell/channels/runs/setup-43b065f21/)):
+  the WebTransport visit ran on 26.4 and 26.5, every ask exact; the load visit failed on 26.2 because the page chose
+  the `ws` client (no WebTransport on the page there), fixed by naming the client. Not counted.
 
 ## Not done
 
