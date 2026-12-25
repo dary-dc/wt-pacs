@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 03:50 UTC
-heartbeat: 2026-12-25 03:50 UTC
+heartbeat: 2026-12-25 03:52 UTC
 by: 4tqPyuUf
 outputs: (none yet)
 
@@ -12,6 +12,7 @@ Ends "ready to merge: branch, commit" or fix rows appended. Output: docs/queue/W
 
 ## Resume
 
+2026-12-25 03:52 UTC: 2026-12-25 04:05 UTC: claimed, plan pushed; reading Protocol 4, paint-steps.js, ios-paint-steps.sh at 435097354; next: own recomputation of each round from probe/51711966549 and probe/51716190582 held.jsonl.gz + server.log, pre-registration times from gh api
 2026-12-25 03:50 UTC: claimed. Next: the brief.
 
 ## Result
