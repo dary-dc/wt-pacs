@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 13:52 UTC
-heartbeat: 2026-12-25 13:56 UTC
+heartbeat: 2026-12-25 14:01 UTC
 by: Jdu2tJRu
-outputs: (none yet)
+outputs: claude/page-failures-shown c93c8e42b, PR not yet
 
 ## Resume
 
+2026-12-25 14:01 UTC: part 1 pushed c93c8e42b (three node tests, each mutant-killed; unkeep and uncached already tested: 'a refused run', 'a failed decode in a group' fail on their mutants; cache.js:79's catch is equivalent to its absence). Next: part 2, the viewer's browser check (needs cargo release build, transport wasm pkg, decoder vendor)
 2026-12-25 13:56 UTC: taken 13:53; branch claude/page-failures-shown from claude/release-v0 851d5130c (local, not pushed yet); found unkeep and uncached already tested and mutant-killed (876's node coverage lost them); next: node tests for downloader.js:925 openCache refused, :1020 IndexedDB refused, cache.js:79, then the browser check
 2026-12-25 13:52 UTC: claimed. Next: the brief.
 
