@@ -1216,6 +1216,14 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | SIMPLIFY-BUILD-AND-DEPLOY-REVIEW | 12-25 16:15 | SIMPLIFY-BUILD-AND-DEPLOY done | blind, §Reviews; not merged | 12-31 20:00 |
 | CHOICES-OWED-A-MEASUREMENT (the coordinating session, 12-25: the owner: what waits for a measurement gets its row) | 12-25 16:15 | — | `docs/queue/CHOICES-OWED-A-MEASUREMENT/page.md` on this branch, and the rows it appends | 12-28 12:00 |
 | CHOICES-OWED-A-MEASUREMENT-REVIEW | 12-25 16:15 | CHOICES-OWED-A-MEASUREMENT done | blind, §Reviews | 12-29 12:00 |
+| SITTING-C-IMAGE-AFTER-BOUND-FIX (appended by CHOICES-OWED-A-MEASUREMENT, 12-25: sitting C's image predates PR 803) | 12-25 17:50 | — | `docs/queue/PHONE-SHORT-SITTING/page.md` §Sitting C and §Builds re-pushed; the image from a CI run of the release | 12-28 12:00 |
+| SITTING-C-IMAGE-AFTER-BOUND-FIX-REVIEW | 12-25 17:50 | SITTING-C-IMAGE-AFTER-BOUND-FIX done | blind, §Reviews | 12-29 12:00 |
+| INITIAL-WINDOW-WORDS-UNDER-BBR (appended by CHOICES-OWED-A-MEASUREMENT, 12-25: the flag's 12 000 is Cubic's) | 12-25 17:50 | — | `claude/initial-window-words` from `claude/release-v0`, a draft PR into it | 12-28 12:00 |
+| INITIAL-WINDOW-WORDS-UNDER-BBR-REVIEW | 12-25 17:50 | INITIAL-WINDOW-WORDS-UNDER-BBR done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 12:00 |
+| KEEP-ALIVE-IDLE-CELL (appended by CHOICES-OWED-A-MEASUREMENT, 12-25: what a server keep-alive costs a phone while the reader reads) | 12-25 17:50 | — | `claude/keep-alive-idle-cell` from `claude/release-v0`: a pre-registered phone cell, nothing run; a draft PR into it | 12-29 12:00 |
+| KEEP-ALIVE-IDLE-CELL-REVIEW | 12-25 17:50 | KEEP-ALIVE-IDLE-CELL done | blind, §Reviews; not merged | 12-29 20:00 |
+| DISK-READERS-FORCED-ON-RUNNERS (appended by CHOICES-OWED-A-MEASUREMENT, 12-25: items 12 and 13, the mechanism half) | 12-25 17:50 | — | `claude/disk-readers-runners` from `claude/disk-readers` `461b927e0`: a workflow, the rows, a dated Results section; a draft PR into `claude/disk-readers` | 12-29 12:00 |
+| DISK-READERS-FORCED-ON-RUNNERS-REVIEW | 12-25 17:50 | DISK-READERS-FORCED-ON-RUNNERS done | blind, §Reviews; not merged | 12-29 20:00 |
 | PAGE-REFUSAL-SEEN (appended by PAGE-FAILURES-SHOWN-FIX, 12-25: a refusal before the picture and a missing exact series are not seen on a phone) | 12-25 18:30 | PAGE-FAILURES-SHOWN-FIX done | `claude/page-refusal-seen` from `claude/page-failures-shown-fix`, a draft PR into `claude/release-v0` | 12-31 12:00 |
 | PAGE-REFUSAL-SEEN-REVIEW | 12-25 18:30 | PAGE-REFUSAL-SEEN done | blind, §Reviews; not merged | 12-31 12:00 |
 
@@ -9155,6 +9163,65 @@ As §Reviews.
 ### CHOICES-OWED-A-MEASUREMENT-REVIEW
 
 As §Reviews.
+
+### SITTING-C-IMAGE-AFTER-BOUND-FIX (appended by CHOICES-OWED-A-MEASUREMENT, 2026-12-25)
+
+*Plan.* `docs/queue/CHOICES-OWED-A-MEASUREMENT/page.md` §9. Sitting C's three servers run image B5 (`0e3174c89`), which
+predates PR 803 (the loss bound's round fix, merged into `claude/release-v0` 12-25 17:11). Run as written, its `bbr-bound`
+arm judges code the release no longer has. Simplest first: (1) the image the release's own workflow already builds from
+a commit that holds PR 803, if one exists (named by run and checksum); (2) else one CI run of that workflow on the
+release, by the rules of this file's §CI machines. Re-push §Sitting C and §Builds with the new image (keep B5's line as
+*was*, dated), and say whether sittings 2–4, which also name B5, need it (they do not run `bbr-bound`: say so or show
+otherwise). The cell, its arms, seeds and rule unchanged. Nothing runs on the phone or the lab host.
+
+### SITTING-C-IMAGE-AFTER-BOUND-FIX-REVIEW
+
+As §Reviews: the image's commit holds PR 803 (`git merge-base --is-ancestor`), its checksum matches the run, nothing
+else of §Sitting C changed.
+
+### INITIAL-WINDOW-WORDS-UNDER-BBR (appended by CHOICES-OWED-A-MEASUREMENT, 2026-12-25)
+
+*Plan.* `docs/queue/CHOICES-OWED-A-MEASUREMENT/page.md` §10. Words only, no behaviour: `tuning.rs`'s comment on
+`initial_window` ("quinn's own is 12 000. 38 400 is proposed"), `docs/defaults.md`'s row and
+`docs/transport/link-conditions.md` §3's proposal say Cubic's start; under `bbr`, the default since 12-11, quinn-proto
+0.11.19 starts at 240 000 B (`congestion/bbr/mod.rs:534`, `:648`), so the proposed 38 400 would slow it. Correct each in
+place (the proposal kept as *was*, scoped to Cubic and dated); the comment one line with its `docs/` pointer. No flag
+moved: that is item 10's answer. Gate as this file's rules say.
+
+### INITIAL-WINDOW-WORDS-UNDER-BBR-REVIEW
+
+As §Reviews: the two quinn constants re-read from the pinned source; nothing but words changed.
+
+### KEEP-ALIVE-IDLE-CELL (appended by CHOICES-OWED-A-MEASUREMENT, 2026-12-25)
+
+*Plan.* `docs/queue/CHOICES-OWED-A-MEASUREMENT/page.md` §10. *Decides:* whether the deploy sets
+`--keep-alive-interval-ms` (20 s with a 60 s idle timeout, `docs/adr/transport-idle-sessions.md`) | the phone's cost of
+it is small against the dial it saves | the deploy sets it | ; | it is not | the flag stays, unset, and the reader's
+*Lossless* after a long read pays a dial |. One page, pushed before any run: a phone cell in one sitting (Android, the
+product's viewer, Chromium), arms keep-alive on and off, a read of a few minutes on one frame then *Lossless*,
+interleaved and seeded; measured the *Lossless* wait (the redial included) and the battery's draw over the read as the
+phone exposes it, on Wi-Fi and on mobile; the predictions (theory: the off arm waits at least two round trips more; the
+on arm's radio wakes every 20 s) and what refutes them; minutes and mobile data; where it joins PHONE-SITTING-3-SHEET's
+order. Reuse the sitting tools that exist (`lab/phone/`), adding the least. Nothing runs here.
+
+### KEEP-ALIVE-IDLE-CELL-REVIEW
+
+As §Reviews; also whether the battery reading can separate the arms at the counts proposed.
+
+### DISK-READERS-FORCED-ON-RUNNERS (appended by CHOICES-OWED-A-MEASUREMENT, 2026-12-25)
+
+*Plan.* `docs/queue/CHOICES-OWED-A-MEASUREMENT/page.md` §12–13. Run `docs/disk-access/evidence/asked-frame-readers.md`'s
+protocol **as written** (`claude/disk-readers` `461b927e0`), forced regime only (`lab/disk-readers/run.sh`, its default
+`ROUNDS` and `SESSIONS`), on one `ubuntu-24.04` and one `ubuntu-24.04-arm` standard runner, by this file's §CI machines
+(a new workflow on the row's branch, push-triggered, `contents: read`, pinned actions). First `--plan` on each; a host
+that cannot run a cell says so, nothing is cut silently. Rows and `host.txt` committed from the artifacts. A dated
+Results section judges prediction 1 only (CPU a frame, threads, the wait contrasts at 16 sessions and over), per host,
+`SATURATED` counts judged as the script marks them; no verdict on the device half (past RAM), which stays with the
+protocol's named hosts. If the workflow's push is refused, `blocked` with the refusal quoted.
+
+### DISK-READERS-FORCED-ON-RUNNERS-REVIEW
+
+As §Reviews: recompute the summary from `rows.tsv` on both hosts; the A/As' spread against every contrast judged.
 
 ### LINK-SHARE-OR-PASS (the app-routes session, 2026-12-25)
 
