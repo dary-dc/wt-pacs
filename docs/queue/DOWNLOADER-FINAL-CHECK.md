@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 02:43 UTC
-heartbeat: 2026-12-25 03:25 UTC
+heartbeat: 2026-12-25 03:32 UTC
 by: h7xBEcXJ
 outputs: claude/one-downloader 299731914, draft PR 861
 
 ## Resume
 
+2026-12-25 03:32 UTC: Counted run in progress (/home/user/runs/rows.jsonl, 14 visits of 48). Next: rule.py, rows to lab/one-downloader-check/rows/, pair-check.mjs (QUIC, WS, reconnect, older server), gate.
 2026-12-25 03:25 UTC: Smoke (1 round LTE, not counted) passed 03:25. Counted run started 03:25 after the protocol 299731914: REL=/home/user/rel OD=/home/user/odrun DIR=/home/user/demo RUNS=6 OUT=/home/user/runs/rows.jsonl node lab/one-downloader-check/run.mjs; then rule.py, raw rows to the branch, gate (wasm pkg built), page checks.
 2026-12-25 03:14 UTC: Protocol pre-registered at 299731914 (03:14 UTC), before any counted visit. demo-pair to one --root server 851158b9d. Waiting on builds: ingest tools (/home/user/tools.log), wasm-pack (/home/user/prereq.log); then demo-series dbts_b1, both trees built with log.patch (/home/user/rel at 2b7610d05, /home/user/od), smoke visit, the run.
 2026-12-25 03:09 UTC: Draft PR 861 (claude/one-downloader 4e83253ee into claude/release-v0). Installing gate prerequisites (wasm32, wasm-pack, cargo-audit) per README; next: gate, page checks, protocol page pushed before the counted run.
