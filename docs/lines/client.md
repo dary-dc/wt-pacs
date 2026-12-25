@@ -23,9 +23,10 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 
 ## In flight
 
-12-22: the reviewed fixes: `claude/release-gather-fixes` (#679, `release.md`). Branches outside `claude/release-v0` wait on the owner: the two
+Branches outside `claude/release-v0` wait on the owner: the two
 APIs' (§Waits), §PRs' drafts, `claude/device-round-3`, `claude/phone-run`.
 12-24: the report's `memory` (schema 5): `claude/view-memory-report`.
+12-24: #805, the downloader's reads and start stamps in its `telemetry` reply; #816 merged in.
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751) in `claude/release-gather-5`.
@@ -52,8 +53,8 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 | #808 | cine's paints kept only for a lab; review owed |
 | #774 | the next run once a run's frames land; rerun 12-23, review owed |
 | #367 | demo tip into `claude/core` |
-| #645, #640, #642, #666, #670, #638, #649, #659, #634, #662, #660, #652, #650, #665, #637, #663 | gathered into draft #679 (`claude/release-gather-fixes`) |
-| #502 | modules revalidated on every open: out of V0 (the owner, 12-15) |
+| #645, #640, #642, #666, #670, #638, #649, #659, #634, #662, #660, #652, #650, #665, #637, #663 | in `claude/release-v0` by #679 |
+| #502 | modules revalidated on every open: out of V0 (the owner, 12-15), open |
 | #382 | unified branch's review record |
 | #401 | merge queue stage A: 62 branches (`claude/merge-a-client`), reviewed 11-15, no blocker |
 | #370 | the load report, superseded by the visit's |

@@ -1012,8 +1012,12 @@ async function aHeadThatCrossesTwiceIsDecodedOnce() {
 }
 await aHeadThatCrossesTwiceIsDecodedOnce();
 
-/** The first frame dispatched carries the start's stamps, each taken, in the order the start passed them; no later frame carries them. */
-async function theFirstFrameCarriesTheStart() {
+/**
+ * The lab's stamps leave the frames: no frame carries the start's stamps or the session's media reads, and the session's
+ * `mediaReads` is read only when the telemetry is asked; that reply carries both, the start's stamps each taken in order.
+ * Mutants: a frame stamped with `mediaReads` as it lands; the start's stamps carried on the first frame.
+ */
+async function theLabsStampsRideTheTelemetry() {
   const decoding = [];
   globalThis.Worker = class {
     postMessage(m) {
@@ -1022,18 +1026,32 @@ async function theFirstFrameCarriesTheStart() {
     }
     terminate() {}
   };
-  const w = await wantWorld("boot-stamps", { decoders: 1, perDecoder: 2, decoderWorker: "x" });
+  let readsAsked = 0;
+  const w = servedInOrder();
+  const connect = globalThis.fakeTransport.connect;
+  globalThis.fakeTransport.connect = async () => {
+    const s = await connect();
+    return { ...s, stats: () => ({ ...s.stats(), get mediaReads() { return (readsAsked += 1), 5; } }) };
+  };
+  const transport = "data:text/javascript,export const TransportSession = globalThis.fakeTransport; // lab-stamps";
+  await import("./downloader.js?lab-stamps");
+  await onmessage({ data: { kind: "start", config: { transport, survival: false, decoders: 1, perDecoder: 2, decoderWorker: "x" } } });
+  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  posted.length = 0;
   await onmessage({ data: { kind: "want", indices: [0, 1, 2, 3] } });
-  w.onFill(frame(0));
-  w.onFill(frame(1));
+  for (const i of [0, 1, 2]) w.onFill(frame(i));
   await settle();
-  const b = decoding[0]?.stamps.boot ?? {};
+  const stamped = decoding.filter((m) => "boot" in m.stamps || "mediaReads" in m.stamps).length;
+  check(decoding.length === 2 && stamped === 0 && readsAsked === 0, `no frame carries the lab's stamps, no read counted per frame (${decoding.length} dispatched, ${stamped} stamped, ${readsAsked} reads asked)`);
+  await onmessage({ data: { kind: "telemetry" } });
+  const t = posted.find((m) => m.kind === "telemetry");
+  const b = t?.boot ?? {};
   const order = ["downloaderEvaluated", "downloaderStart", "dialReceived", "dial", "sessionOpen", "firstIn"];
   const inOrder = order.every((k, j) => typeof b[k] === "number" && (j === 0 || b[order[j - 1]] <= b[k]));
-  check(inOrder && b.decodersReady >= b.downloaderStart, `the first frame's start stamps, in order (${JSON.stringify(b)})`);
-  check(decoding.length === 2 && decoding[1].stamps.boot === undefined, `the second frame carries none (${decoding.length} dispatched)`);
+  check(t?.mediaReads === 5 && readsAsked === 1, `the telemetry reads the session's media reads once (${t?.mediaReads}, ${readsAsked} asked)`);
+  check(inOrder && b.decodersReady >= b.downloaderStart, `the telemetry's start stamps, in order (${JSON.stringify(b)})`);
 }
-await theFirstFrameCarriesTheStart();
+await theLabsStampsRideTheTelemetry();
 
 /** The run the dial carries, if any, and the asks after it, for a want that rides `start`. */
 async function openingOf(name, config) {
@@ -2729,5 +2747,5 @@ async function anEstimateLeavesTheSilenceRule() {
 }
 await anEstimateLeavesTheSilenceRule();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, a run waiting on a dial issued once, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, the transport file read after a failed dial and not waited on, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run: ok");
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, a run waiting on a dial issued once, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the lab's stamps on the telemetry, none on a frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, the transport file read after a failed dial and not waited on, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run: ok");
 process.exit(failed ? 1 : 0);
