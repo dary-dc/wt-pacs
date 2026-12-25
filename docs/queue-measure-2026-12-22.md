@@ -1051,6 +1051,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | DOWNLOADER-REMNANTS-FIX-REVIEW (appended by DOWNLOADER-FINAL-CHECK-REVIEW, 12-25) | 12-25 05:10 | DOWNLOADER-REMNANTS-FIX done | blind, §Reviews; ends "ready to merge: claude/one-downloader, commit" or fix rows | 12-30 12:00 |
 | WANTED-LIST-IN-PRODUCT (the coordinating session, 12-25: the ordered list as the product's message, if its trial holds) | 12-25 01:20 | LIST-UNHELD-TRIAL-REVIEW done | `claude/wanted-list` from `claude/release-v0`, a draft PR into it; the owner's word of 12-25: merged if the final check is fine | 12-30 12:00 |
 | WANTED-LIST-IN-PRODUCT-REVIEW | 12-25 01:20 | WANTED-LIST-IN-PRODUCT done | blind, §Reviews; not merged | 12-31 12:00 |
+| ASK-DEPTH-BELOW-FOUR (appended by WANTED-LIST-IN-PRODUCT-REVIEW, 12-25: the trial's halved jump came at depth 2 on 2.15 MB frames; PR 839 never goes below 4, so builds none of it, read from its code and rows) | 12-25 05:30 | ASK-DEPTH-BY-LINK-FIX-2 done | `claude/ask-depth-below-four` from `claude/ask-depth-by-link`, a draft PR into it | 12-29 12:00 |
+| ASK-DEPTH-BELOW-FOUR-REVIEW (appended by WANTED-LIST-IN-PRODUCT-REVIEW, 12-25) | 12-25 05:30 | ASK-DEPTH-BELOW-FOUR done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 20:00 |
 | RELEASE-GATHER-7 (the coordinating session, 12-25: the reviewed changes that wait, on one branch with one gate, for one yes) | 12-25 01:20 | — | `claude/release-gather-7` from `claude/release-v0`, a draft PR into it | 12-26 20:00 |
 | RELEASE-GATHER-7-REVIEW | 12-25 01:20 | RELEASE-GATHER-7 done | blind, §Reviews; not merged | 12-31 12:00 |
 | RELEASE-GATHER-7-FIX (appended by RELEASE-GATHER-7-REVIEW, 12-25) | 12-25 03:30 | REPORT-ASKS-AGAIN-REVIEW done | `claude/release-gather-7`, PR 854 | 12-29 12:00 |
@@ -8192,6 +8194,29 @@ its "ready to merge: claude/one-downloader, commit" is the merge's word.
 ### WANTED-LIST-IN-PRODUCT-REVIEW
 
 Blind, §Reviews. Attack a lost frame first (a list crossing a frame's end, a reconnect), then what is left of the old messages. Ends "ready to merge: branch, commit" or fix rows.
+
+### ASK-DEPTH-BELOW-FOUR (appended by WANTED-LIST-IN-PRODUCT-REVIEW, 2026-12-25)
+
+*Found:* `docs/queue/WANTED-LIST-IN-PRODUCT-REVIEW/findings.md` B1: the trial's A\* (`askDepth` = D_min, 1 at r40 and 2 at
+r150 on 2.15 MB frames) halved a jump against depth 4 (0.90 against 1.73 s at r40, 1.88 against 3.54 s at r150, measured on
+`claude/list-unheld-trial`), but PR 839 clamps the depth to [4, 16] and read 4 on big frames at every reading, so it is
+depth 4 there. *Decides:* the depth's lower bound once the link is timed. *Plan, simplest first.* (1) The clamp's 4 lowered
+to a fixed floor once 8 gaps and one head are timed (4 stays the depth before that), one constant, no flag; candidates 2 and
+1 (1 = the formula unclamped). (2) Pre-registered on the want-message rig, pushed before the first counted row: floor 4
+(PR 839 as it is), 2, 1, interleaved in `lab/order.mjs`'s seeded order, 4 rounds, r40 and r150, 2.15 MB frames, JUMP,
+RETURN, SCROLL; the jump, the sum, the slowest step, bytes sent for each byte taken. Predicted (theory): 2 halves r150's
+jump and keeps r40's slowest step within 10 % of 4's; 1 loses r40's slowest step (as A\* did, 1.45–1.51 against 0.85–0.99 s).
+Ruled out: a floor whose slowest step at r40 is over 4's by more than 10 %, or whose bytes per byte taken rise over 4's.
+(3) The 50 kB r150 cell rerun once on the chosen floor: its depth 8 must not move. (4) In the same change, WANTED-LIST-IN-PRODUCT's
+Result corrected in place: its smallest change is this row, not PR 839 alone; and its owner paragraph's jump is against
+the depth by link, not today's 4 (findings m3). *Checked by:* a downloader test that a timed big-frame link at 150 ms takes
+the floor (mutated: the 4 restored fails it); the existing depth tests pass. Fixtures and the host's saturation named
+(the relay at 20 Mbit/s overruns on r150, as the trial says). Ends with the plain-prose explanation for the owner.
+
+### ASK-DEPTH-BELOW-FOUR-REVIEW (appended by WANTED-LIST-IN-PRODUCT-REVIEW, 2026-12-25)
+
+Blind, §Reviews: the page pushed before the first counted row, the medians recomputed from the rows, the mutant redone,
+the floor not chosen on a margin the rows cannot settle, the correction made in place. Ends "ready to merge: branch, commit" or fix rows.
 
 ### RELEASE-GATHER-7 (the coordinating session, 2026-12-25)
 
