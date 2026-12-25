@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 00:45 UTC
-heartbeat: 2026-12-25 01:41 UTC
+heartbeat: 2026-12-25 01:51 UTC
 by: p8FbN5MC
 outputs: (none yet)
 
 ## Resume
 
+2026-12-25 01:51 UTC: gate stopped at its prerequisites (no wasm pkg: needs wasm32 target and wasm-pack, not installed by rule); running its cargo steps directly (server default/telemetry/lab-levers, native-client, lab window-harness --locked); next: draft PR, done
 2026-12-25 01:41 UTC: results and verdict pushed 41cd213c6; next: scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/ZERO-RTT-SERVER-COST/gate.log, line-doc size on the merged tree, draft PR into claude/release-v0, ledger.py done
 2026-12-25 01:39 UTC: rows pushed ba5e7f28e (225, 0 failed); next: results + verdict on docs/transport/evidence/zero-rtt-server-cost.md, design.md's 0-RTT line, docs/lines/native.md, gate, draft PR into claude/release-v0
 2026-12-25 01:29 UTC: counted run started 01:29: lab/scripts/zero_rtt_cells.sh <scratch arms> <scratch out> 5 100 (protocol at d75905378, pilot of arm all only, uncounted); next: rows into docs/transport/evidence/zero-rtt-server-cost/rows.jsonl, results, verdict, gate
