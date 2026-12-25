@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 16:43 UTC
-heartbeat: 2026-12-25 18:56 UTC
+heartbeat: 2026-12-25 19:15 UTC
 by: qhAm2DH2
-outputs: claude/link-total-cost 019818c23, PR 908
+outputs: claude/link-total-cost 3ab256512, PR 908
 
 ## Plan
 
@@ -22,6 +22,7 @@ Decides: a link's processor seconds a gigabyte within 10 % of the page's own Web
 
 ## Resume
 
+2026-12-25 19:15 UTC: counted run A 51829363867 at 46a70137a read (rows committed 96de2526e, f37bbde91): Android port 0.99x, ws 0.96x, shared 1.17x of wt decode off; decode on all within; shared had 3 corrupt frames in 2 of 5 visits: the ring's skip credited early (fixed 3ab256512); Android rerun B 51834925817 running; next: read B, write Results/Verdict
 2026-12-25 18:56 UTC: counted run 51829363867 at 46a70137a in its rounds (both systems); PR 908 draft; next: read artifacts, Results/Verdict/plain words, ledger done
 2026-12-25 18:30 UTC: draft PR 908 into claude/app-docs-gather; counted run 51829363867 at 46a70137a running; next: read its artifacts, Results, Verdict, plain words in link-total-cost.md, then ledger done
 2026-12-25 18:29 UTC: counted run 51829363867 at 46a70137a started (5 rounds, 1 GiB a visit; Android 8 visits a round, iOS 4); app client's telemetry and close fixed (contract passes); next: read the counted run's artifacts (gh api runs/51829363867/artifacts), write Results, Verdict, plain words; line doc; draft PR into claude/app-docs-gather
