@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 14:15 UTC
-heartbeat: 2026-12-25 15:04 UTC
+heartbeat: 2026-12-25 15:22 UTC
 by: KHPpXCRq
-outputs: claude/iphone-cell-kit ee9923c12
+outputs: claude/iphone-cell-kit 2ba730fc0
 
 ## Plan
 
@@ -22,6 +22,7 @@ that reads the web process's memory, so the kit is for a borrowed iPhone and a M
 
 ## Resume
 
+2026-12-25 15:22 UTC: pushed 2ba730fc0 (fixes after setup run 51802372683: memory attribution, step frames, 33 s away, server port wait; protocol amended before any phone run) and the setup rows. Next: the new run's rows, §Dry run, PR
 2026-12-25 15:04 UTC: waiting on run 51802372683 (series job); local commit not pushed: cell.py visit window (push after the run)
 2026-12-25 14:50 UTC: pushed ee9923c12 (the macOS build's TCP_USER_TIMEOUT swap; jetsam listing). First run 51799842517 failed at the macOS build. Waiting on the new iphone-cell-kit run; then commit rows, §Dry run, PR
 2026-12-25 14:37 UTC: waiting on CI run 51799842517 (series job ~21 min, then macOS legs); unpushed local: cell.py jetsam listing + test (push after the run, a push cancels it). Gate --quick --no-browser stops at prerequisites (no WASM pkg); links: 3 unresolved in untouched files
