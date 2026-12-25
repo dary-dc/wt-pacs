@@ -106,6 +106,6 @@ for round in $(seq "$ROUNDS"); do
     order=$(python3 -I -c 'import random, sys; p = ["idle", "wheel", "slider"]; random.Random(20261225 + int(sys.argv[1])).shuffle(p); print(",".join(p))' "$round$k")
     row "$r" "$round" https-isolated - "$(visit "$d" https https 60 --url "https://$HOST:$HTTPS_PORT/iso/https.html")"
     row "$r" "$round" https-plain - "$(visit "$d" https https 60 --url "https://$HOST:$HTTPS_PORT/https.html")"
-    row "$r" "$round" load "$order" "$(visit "$d" load load 240 --page "/client/viewer/index.html?preset=on-demand" --order "$order")"
+    row "$r" "$round" load "$order" "$(visit "$d" load load 240 --page "/client/viewer/index.html?preset=on-demand&client=app" --order "$order")"
   done
 done
