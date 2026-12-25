@@ -1,0 +1,16 @@
+04:24:16 reached on mobile data: both wires, Wi-Fi off from the page's start
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 0 built: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+Traceback (most recent call last):
+  File "/home/runner/work/wt-pacs/wt-pacs/lab/session-survival/handover.py", line 453, in <module>
+    main()
+  File "/home/runner/work/wt-pacs/wt-pacs/lab/session-survival/handover.py", line 449, in main
+    {"run": run, "trial": trial, "summary": summary, "fetch-summary": fetch_summary, "lab-get-summary": lab_get_summary}[a.cmd](a)
+  File "/home/runner/work/wt-pacs/wt-pacs/lab/session-survival/handover.py", line 125, in run
+    row = one_round(a.adb, a.port, url, a.to_mobile_at, a.to_wifi_at, budget, a.app)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/wt-pacs/wt-pacs/lab/session-survival/handover.py", line 62, in one_round
+    raise RuntimeError("the page never dialled")
+RuntimeError: the page never dialled
+04:25:26 put back: Wi-Fi on, no flags file, no debug app, mobile_data_always_on 0

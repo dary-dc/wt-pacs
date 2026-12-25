@@ -64,9 +64,18 @@ jobs:
             "https://storage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/$CHROMIUM_REVISION/chrome-android-desktop.zip"
           sha256sum chromium.zip | tee chromium.sha256
           unzip -q -j chromium.zip chrome-android-desktop/apks/SystemWebView.apk && rm chromium.zip
-      - name: The app shell probe
+      - name: The app shell probe, trusting the server's certificate as the phone trusts the host's
         working-directory: lab/devices/app-shell-probe
         run: |
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 2 -subj /CN=10.0.2.2 \
+            -addext subjectAltName=IP:10.0.2.2 -keyout /tmp/lab-key.pem -out /tmp/lab-cert.pem 2> /dev/null
+          F=app/src/cleartextAllowed
+          mkdir -p $F/res/raw $F/res/xml && cp /tmp/lab-cert.pem $F/res/raw/lab_cert.pem
+          printf '%s\n' '<network-security-config><base-config cleartextTrafficPermitted="true"><trust-anchors>' \
+            '<certificates src="system"/><certificates src="@raw/lab_cert"/></trust-anchors></base-config></network-security-config>' \
+            > $F/res/xml/lab_trust.xml
+          sed -i 's|<application |<application android:networkSecurityConfig="@xml/lab_trust" |' $F/AndroidManifest.xml
+          cat $F/AndroidManifest.xml $F/res/xml/lab_trust.xml
           curl -sSLO "https://services.gradle.org/distributions/$GRADLE-bin.zip"
           echo "$(curl -sSL "https://services.gradle.org/distributions/$GRADLE-bin.zip.sha256")  $GRADLE-bin.zip" | sha256sum -c
           unzip -q "$GRADLE-bin.zip" -d /tmp
@@ -114,14 +123,15 @@ jobs:
           python3 lab/session-survival/emulator_networks.py switch --cycles 3 | tee out/default-switch.jsonl
       - name: The server
         run: |
-          nohup lab/session-survival/fetch_fill_server.sh out 10.0.2.2 > out/server-script.log 2>&1 &
+          CERT=/tmp/lab-cert.pem KEY=/tmp/lab-key.pem nohup lab/session-survival/fetch_fill_server.sh out 10.0.2.2 \
+            > out/server-script.log 2>&1 &
           timeout 1500 bash -c 'until [[ -s out/transport.json ]]; do sleep 2; done'
           sleep 5 && cat out/transport.json out/get-origin.txt && tail -3 out/server.log && pgrep -f series-server
       - name: The cell, as the sitting runs it
         run: |
           for _ in $(seq 60); do python3 lab/session-survival/emulator_networks.py networks | grep -q CELLULAR || break; sleep 2; done
           echo "before the cell: $(python3 lab/session-survival/emulator_networks.py networks | grep -q CELLULAR && echo 'cellular up' || echo 'cellular down')"
-          adb shell "echo '_ --ignore-certificate-errors-spki-list=$(cat out/spki.txt) --ignore-certificate-errors --log-net-log=/data/user/0/net.wtpacs.appshellprobe/cache/netlog.json' > /data/local/tmp/webview-command-line"
+          adb shell "echo '_ --log-net-log=/data/user/0/net.wtpacs.appshellprobe/cache/netlog.json' > /data/local/tmp/webview-command-line"
           lab/session-survival/fetch_fill_phone.sh out out/transport.json "$(cat out/get-origin.txt)"
           python3 lab/session-survival/handover.py summary out/handover.jsonl out/path.jsonl | tee out/summary.txt
           python3 lab/session-survival/handover.py lab-get-summary out/handover.jsonl out/lab-get.jsonl | tee out/summary-fetch.txt
