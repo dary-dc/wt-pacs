@@ -4,6 +4,18 @@ heartbeat: 2026-12-25 20:09 UTC
 by: njGt69m3
 outputs: (none yet)
 
+## Plan
+
+Decided: review only, blind (this session wrote none of the fix); not merged. Steps, simplest first:
+(1) Diff `db6d70d5b..a82a0bf5a` on `claude/link-share-or-pass`: the files touched are the page, the line doc, nothing else.
+(2) B1: the port given as 3 + D above 64 KiB, 4 + D at or below, ipcz crossing named as not read (4 a floor), at §The answer 1,
+§2.1, §5 and the owner's paragraph; "only the message's size limit goes" corrected in place. Check the cited lines at
+Chromium 162.0.8239.0 (`big_buffer.cc`, `big_buffer_mojom_traits.cc`, `array_serialization.h:144`, the mojom traits).
+(3) m1 `aw_main_delegate.cc:255-257` quoted, label derived; (4) m2 `ReadableByteStreamController.cpp:324` at the WebKit tag,
+`readMin` in the client; (5) m3 one §3 row for a15, out for the origin, counts theory.
+(4) No other line moved: every hunk mapped to B1/m1-m3; `check_links.py` and line-doc size no worse than the base.
+Ends "ready to merge: claude/link-share-or-pass, <commit>" or fix rows with their review.
+
 ## Resume
 
 2026-12-25 20:09 UTC: claimed. Next: the brief.
