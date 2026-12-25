@@ -76,6 +76,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | APP-FEATURES-BY-ROUTE-CSS-FIX-REVIEW | 12-24 23:36 | APP-FEATURES-BY-ROUTE-CSS-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 | APP-FEATURES-PROBE (the coordinating session, 12-24: the same list, run and not only read) | 12-24 22:30 | APP-FEATURES-BY-ROUTE-REVIEW done | `claude/app-features-by-route`, the probe under `lab/devices/`, its rows and a section of the page | 12-28 12:00 |
 | APP-FEATURES-PROBE-REVIEW | 12-24 22:30 | APP-FEATURES-PROBE done | blind, §Reviews; not merged | 12-29 12:00 |
+| APP-FEATURES-PROBE-2 (appended by APP-FEATURES-PROBE, 12-25: WebTransport in WKWebView refused by the stand-in server; §6 items 11 to 13 added after the protocol) | 12-25 00:50 | APP-FEATURES-PROBE done | `claude/app-features-by-route`, `lab/devices/features-probe/`, a dated section of `features-by-route/probe.md` | 12-29 12:00 |
+| APP-FEATURES-PROBE-2-REVIEW | 12-25 00:50 | APP-FEATURES-PROBE-2 done | blind, §Reviews; not merged | 12-29 20:00 |
 | IOS-PAGE-THREADS (the coordinating session, 12-24: why a page inside an iPhone app cannot share memory between threads, and whether it can) | 12-24 22:30 | — | `claude/ios-page-threads` from `claude/release-v0`; a section of `docs/native/evidence/ios-shell.md`, a draft PR into it | 12-26 20:00 |
 | IOS-PAGE-THREADS-REVIEW | 12-24 22:30 | IOS-PAGE-THREADS done | blind, §Reviews; not merged | 12-27 12:00 |
 | MIGRATION-WHOLE-ACCOUNT (the coordinating session, 12-24: the owner: a reconnect loses the state on the server and on the wire, and the decision page undersells it) | 12-24 22:30 | — | `claude/native-transport-decision`, `docs/app/decision.md` §1 corrected in place, PR 823 updated | 12-26 12:00 |
@@ -7550,6 +7552,15 @@ Blind, §Reviews. Attack first the floor statement against the CSS (rerun `scan2
 
 Blind, §Reviews.
 
+### APP-FEATURES-PROBE-2 (appended by APP-FEATURES-PROBE, 2026-12-25)
+
+*Found:* `docs/app/evidence/features-by-route/probe.md` §Results, iOS: on the iOS 26.5 simulator every WKWebView route and Safari complete QUIC and TLS with `wt_server.py` (aioquic 1.2.0, draft 02) and refuse the session before its CONNECT (18 handshakes, no request), while Chrome and WebView carry 32 MiB from it; and `features-by-route.md` §6 items 11 to 13 were added after the probe's protocol. *Decides:* whether the page's own WebTransport works in WKWebView (n12 on iOS), and items 11 to 13 on a simulator or emulator.
+*Plan, simplest first.* (1) Read what WebKit asks of a server's SETTINGS before its CONNECT (WebKit's source at the 26.5 tag, quoted) against what aioquic sends; then the probe's `webTransport` case on iOS 26.5 against the product's `series-server` (wtransport 0.7, `cargo build -p series-server` on the Mac), the same three routes, three rounds; if refused there too, the error and the server's log are the result. (2) Items 11 to 13 each as §6 words them, with the harness their source pages name (`where-safari-holds-the-asks.md` §13; Lockdown Mode where a simulator can set it, else *device*; a WebView 120 to 123 build on the emulator), each pre-registered before its run. Behaviour only, as the probe's.
+*Checked by:* the review re-reading the WebKit quote at its pin and each row against its protocol line. Ends with the plain-prose explanation for the owner.
+
+### APP-FEATURES-PROBE-2-REVIEW
+
+Blind, §Reviews: the quotes at their pins, each cell against its pre-registered line, the server named in every iOS row.
 ### IOS-PAGE-THREADS (the coordinating session, 2026-12-24)
 
 *The owner:* find out why, and whether it is possible at all. *Found* (measured, iOS 18.6 and 26.2 simulators, `ios-shell.md`): a page the app serves on its own scheme is never cross-origin isolated, and a shared WebAssembly memory cannot be posted to a worker; a page from an https server is isolated, but cannot open the loopback WebSocket. The cause was "not traced". *State the scope first:* the product today decodes with up to three workers of one thread each, which needs none of this; what is lost is one frame decoded by several threads. *Decides:* whether that is lost for good on iPhones, and which way of serving the page keeps both.
