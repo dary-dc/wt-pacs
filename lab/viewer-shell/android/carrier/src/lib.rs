@@ -1,0 +1,541 @@
+//! The viewer shell's native part on Android: one raw QUIC session per page dial, each frame's envelope written by
+//! QUIC's read straight into the page's shared memory, the page told as its bytes land.
+//! The link's messages: `docs/native/evidence/shared-memory-one-copy.md` §The link.
+
+mod android;
+
+use anyhow::{bail, Context, Result};
+use frame_envelope::{envelope_len, FRAME_HEAD_LEN, INDEX_LEN};
+use native_client::transport::{cert_hash, Windows, ALPN};
+use std::collections::VecDeque;
+use std::sync::{Arc, Mutex, OnceLock};
+use tokio::sync::{mpsc, Notify};
+use wtransport::quinn;
+use wtransport::tls::client::{build_default_tls_config, ServerHashVerification};
+use wtransport::tls::{rustls::RootCertStore, Sha256Digest};
+
+/// How often a landing envelope is told of between its head and its end, in bytes.
+const TOLD_EVERY: usize = 64 * 1024;
+
+/// The shared memory's places: taken in write order, whole and contiguous, given back in any order; a place is
+/// written again only once every older one is back. client/contract/fake-app.ts's `Places` is the same rule.
+#[derive(Debug)]
+pub struct Places {
+    size: usize,
+    held: VecDeque<(usize, usize, bool)>,
+    used: usize,
+    next: usize,
+}
+
+impl Places {
+    pub fn new(size: usize) -> Self {
+        Self {
+            size,
+            held: VecDeque::new(),
+            used: 0,
+            next: 0,
+        }
+    }
+
+    /// Where `n` bytes go, or `None` until enough comes back; a place that would cross the end starts the next lap.
+    pub fn take(&mut self, n: usize) -> Option<usize> {
+        if self.used == 0 {
+            self.next = 0;
+        }
+        let skip = if self.next + n > self.size {
+            self.size - self.next
+        } else {
+            0
+        };
+        if self.used + skip + n > self.size {
+            return None;
+        }
+        let at = if skip > 0 { 0 } else { self.next };
+        self.held.push_back((at, skip + n, false));
+        self.used += skip + n;
+        self.next = (at + n) % self.size;
+        Some(at)
+    }
+
+    /// False for a place not held: given back twice, or never taken.
+    pub fn give_back(&mut self, at: usize) -> bool {
+        let Some(place) = self.held.iter_mut().find(|(a, _, back)| *a == at && !back) else {
+            return false;
+        };
+        place.2 = true;
+        while let Some(&(_, n, true)) = self.held.front() {
+            self.used -= n;
+            self.held.pop_front();
+        }
+        true
+    }
+}
+
+/// The page's shared memory, for the page's life: its sessions come and go, the places it holds stay.
+pub struct Ring {
+    base: *mut u8,
+    size: usize,
+    places: Mutex<Places>,
+    freed: Notify,
+}
+
+// SAFETY: `base` is written only inside places `Places` hands out, each to one envelope's reader at a time, and the
+// Java side keeps the mapping alive for the Ring's life (Carrier.kt holds the ByteBuffer).
+unsafe impl Send for Ring {}
+unsafe impl Sync for Ring {}
+
+impl Ring {
+    /// # Safety
+    /// `base..base + size` stays mapped and is written by no one else in Rust for the Ring's life.
+    pub unsafe fn new(base: *mut u8, size: usize) -> Self {
+        Self {
+            base,
+            size,
+            places: Mutex::new(Places::new(size)),
+            freed: Notify::new(),
+        }
+    }
+
+    async fn take(&self, n: usize) -> usize {
+        loop {
+            let freed = self.freed.notified();
+            if let Some(at) = self.places.lock().unwrap().take(n) {
+                return at;
+            }
+            freed.await;
+        }
+    }
+
+    pub fn give_back(&self, at: usize) -> bool {
+        let back = self.places.lock().unwrap().give_back(at);
+        self.freed.notify_waiters();
+        back
+    }
+
+    fn start_of(&self, at: usize) -> *mut u8 {
+        self.base.wrapping_add(at)
+    }
+}
+
+/// What the shell posts to the page's port, in order.
+#[derive(Debug, PartialEq)]
+pub enum ToPage {
+    /// A FoD message from the server, or the link's own (`open`, `at`, `close`).
+    Text(String),
+    /// Media stream bytes: every envelope on the messages link, one too large for the shared memory on the other.
+    Bytes(Vec<u8>),
+}
+
+pub struct Session {
+    control: mpsc::UnboundedSender<String>,
+    pub events: Mutex<mpsc::Receiver<ToPage>>,
+    stop: Arc<Notify>,
+}
+
+pub fn runtime() -> &'static tokio::runtime::Runtime {
+    static RT: OnceLock<tokio::runtime::Runtime> = OnceLock::new();
+    RT.get_or_init(|| {
+        tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(2)
+            .enable_all()
+            .build()
+            .unwrap()
+    })
+}
+
+impl Session {
+    /// Dials `server` (`https://host:port/`) pinned to `cert`; `query` is the page's dial (`?ask=…`), `ring` the
+    /// shared memory, absent for the messages link.
+    pub fn dial(server: String, cert: &str, query: &str, ring: Option<Arc<Ring>>) -> Result<Self> {
+        let pin = cert_hash(cert)?;
+        let opening = opening_ask(query);
+        let (to_page, events) = mpsc::channel(256);
+        let (control, from_page) = mpsc::unbounded_channel();
+        let stop = Arc::new(Notify::new());
+        let stopped = stop.clone();
+        runtime().spawn(async move {
+            let ended = tokio::select! {
+                r = run(&server, pin, opening, ring, from_page, to_page.clone()) => r,
+                _ = stopped.notified() => Ok(()),
+            };
+            let (code, reason) = match ended {
+                Ok(()) => (1000, "closed".to_string()),
+                Err(e) => (1006, format!("{e:#}")),
+            };
+            let close = format!(
+                r#"{{"link":"close","code":{code},"reason":{}}}"#,
+                json_string(&reason)
+            );
+            let _ = to_page.send(ToPage::Text(close)).await;
+        });
+        Ok(Self {
+            control,
+            events: Mutex::new(events),
+            stop,
+        })
+    }
+
+    pub fn send(&self, text: String) {
+        let _ = self.control.send(text);
+    }
+
+    pub fn close(&self) {
+        self.stop.notify_one();
+    }
+}
+
+async fn run(
+    server: &str,
+    pin: [u8; 32],
+    opening: Option<String>,
+    ring: Option<Arc<Ring>>,
+    mut from_page: mpsc::UnboundedReceiver<String>,
+    to_page: mpsc::Sender<ToPage>,
+) -> Result<()> {
+    let authority = server.trim_start_matches("https://").trim_end_matches('/');
+    let addr = tokio::net::lookup_host(authority)
+        .await?
+        .next()
+        .context("no address for the server")?;
+    let endpoint = quinn::Endpoint::client("0.0.0.0:0".parse()?)?;
+    let connection = endpoint
+        .connect_with(client_config(pin)?, addr, "localhost")?
+        .await
+        .context("QUIC handshake")?;
+    let (mut control, control_rx) = connection.open_bi().await?;
+    if let Some(json) = opening {
+        control.write_all(&fod_framed(&json)).await?;
+    }
+    to_page
+        .send(ToPage::Text(r#"{"link":"open"}"#.into()))
+        .await?;
+    let fods = tokio::spawn(server_fod(control_rx, to_page.clone()));
+    let media = tokio::spawn(media(connection.clone(), ring, to_page));
+    let ended = async {
+        while let Some(json) = from_page.recv().await {
+            if json.starts_with(r#"{"link":"close""#) {
+                break;
+            }
+            control.write_all(&fod_framed(&json)).await?;
+        }
+        Ok::<(), anyhow::Error>(())
+    }
+    .await;
+    connection.close(0u32.into(), b"done");
+    fods.abort();
+    media.abort();
+    ended
+}
+
+/// The receive windows are native-client's, which are Chromium's: the same credit as the page's own WebTransport.
+fn client_config(pin: [u8; 32]) -> Result<quinn::ClientConfig> {
+    let verifier = ServerHashVerification::new([Sha256Digest::new(pin)]);
+    let mut tls =
+        build_default_tls_config(Arc::new(RootCertStore::empty()), Some(Arc::new(verifier)));
+    tls.alpn_protocols = vec![ALPN.to_vec()];
+    let windows = Windows::default();
+    let mut transport = quinn::TransportConfig::default();
+    transport.stream_receive_window(quinn::VarInt::from_u64(windows.stream)?);
+    transport.receive_window(quinn::VarInt::from_u64(windows.connection)?);
+    let mut config = quinn::ClientConfig::new(Arc::new(
+        quinn::crypto::rustls::QuicClientConfig::try_from(tls)?,
+    ));
+    config.transport_config(Arc::new(transport));
+    Ok(config)
+}
+
+/// `[4B LE len][JSON]` on the control stream, one text message each.
+async fn server_fod(mut rx: quinn::RecvStream, to_page: mpsc::Sender<ToPage>) -> Result<()> {
+    loop {
+        let mut len = [0u8; 4];
+        rx.read_exact(&mut len).await?;
+        let len = u32::from_le_bytes(len) as usize;
+        fod::check_fod_len(len)?;
+        let mut body = vec![0u8; len];
+        rx.read_exact(&mut body).await?;
+        to_page.send(ToPage::Text(String::from_utf8(body)?)).await?;
+    }
+}
+
+/// Each uni read on its own, so a frame waits on no other stream.
+async fn media(
+    connection: quinn::Connection,
+    ring: Option<Arc<Ring>>,
+    to_page: mpsc::Sender<ToPage>,
+) {
+    while let Ok(mut uni) = connection.accept_uni().await {
+        let (ring, to_page) = (ring.clone(), to_page.clone());
+        tokio::spawn(async move {
+            while read_envelope(&mut uni, ring.as_deref(), &to_page)
+                .await
+                .is_ok()
+            {}
+        });
+    }
+}
+
+/// One envelope off `uni`: into a place of the shared memory, told as it lands, or as bytes. Errs at a clean end too.
+pub async fn read_envelope<R: tokio::io::AsyncRead + Unpin>(
+    uni: &mut R,
+    ring: Option<&Ring>,
+    to_page: &mpsc::Sender<ToPage>,
+) -> Result<()> {
+    use tokio::io::AsyncReadExt;
+    let mut head = [0u8; FRAME_HEAD_LEN];
+    uni.read_exact(&mut head).await?;
+    let whole = FRAME_HEAD_LEN + envelope_len(head[..4].try_into()?).map_err(anyhow::Error::msg)?
+        - INDEX_LEN;
+    let Some(ring) = ring.filter(|r| whole <= r.size) else {
+        let mut envelope = head.to_vec();
+        envelope.resize(whole, 0);
+        uni.read_exact(&mut envelope[FRAME_HEAD_LEN..]).await?;
+        to_page.send(ToPage::Bytes(envelope)).await?;
+        return Ok(());
+    };
+    let at = ring.take(whole).await;
+    // SAFETY: the place was just taken for this envelope alone; the page reads it only after `at` tells it whole.
+    let place = unsafe { std::slice::from_raw_parts_mut(ring.start_of(at), whole) };
+    place[..FRAME_HEAD_LEN].copy_from_slice(&head);
+    let tell = |n: usize| ToPage::Text(format!(r#"{{"link":"at","at":{at},"n":{n}}}"#));
+    let landed = async {
+        to_page.send(tell(FRAME_HEAD_LEN)).await?;
+        let (mut have, mut told) = (FRAME_HEAD_LEN, FRAME_HEAD_LEN);
+        while have < whole {
+            let n = uni.read(&mut place[have..]).await?;
+            if n == 0 {
+                bail!("the stream ended inside an envelope");
+            }
+            have += n;
+            if have == whole || have - told >= TOLD_EVERY {
+                to_page.send(tell(have)).await?;
+                told = have;
+            }
+        }
+        Ok(())
+    };
+    // An envelope never whole is the app's to take back; the page gives back every whole one.
+    landed.await.inspect_err(|_| {
+        ring.give_back(at);
+    })
+}
+
+fn fod_framed(json: &str) -> Vec<u8> {
+    let mut framed = (json.len() as u32).to_le_bytes().to_vec();
+    framed.extend_from_slice(json.as_bytes());
+    framed
+}
+
+/// The dial's `ask=` as the FoD message raw QUIC sends in its place, as lab/loopback-relay does.
+fn opening_ask(query: &str) -> Option<String> {
+    let ask = query
+        .trim_start_matches('?')
+        .split('&')
+        .find_map(|f| f.strip_prefix("ask="))?;
+    match ask.split_once(':')? {
+        ("frame", n) => Some(format!(
+            r#"{{"op":"request_frame","frame":{}}}"#,
+            n.parse::<u32>().ok()?
+        )),
+        ("fill", range) => {
+            let (from, to) = range.split_once('-')?;
+            let (from, to) = (from.parse::<u32>().ok()?, to.parse::<u32>().ok()?);
+            Some(format!(
+                r#"{{"op":"stream_frames","from":{from},"to":{to}}}"#
+            ))
+        }
+        _ => None,
+    }
+}
+
+fn json_string(s: &str) -> String {
+    let mut out = String::from("\"");
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use frame_envelope::frame_head;
+
+    /// Places are handed out whole and contiguous, never over a held one, and an older one held keeps the space
+    /// behind it from being written again even when newer ones come back.
+    #[test]
+    fn a_place_is_never_written_while_an_older_one_is_held() {
+        let mut p = Places::new(100);
+        assert_eq!(p.take(40), Some(0));
+        assert_eq!(p.take(40), Some(40));
+        assert_eq!(
+            p.take(30),
+            None,
+            "30 more would cross the end into the place at 0"
+        );
+        assert!(p.give_back(40));
+        assert_eq!(
+            p.take(30),
+            None,
+            "the place at 0 is still held, so nothing is free past it"
+        );
+        assert!(p.give_back(0));
+        assert_eq!(
+            p.take(30),
+            Some(0),
+            "all back: the next starts at the memory's start"
+        );
+    }
+
+    /// A place given back twice, or never taken, is refused and frees nothing.
+    #[test]
+    fn a_place_given_back_twice_frees_nothing() {
+        let mut p = Places::new(100);
+        assert_eq!(p.take(60), Some(0));
+        assert!(p.give_back(0));
+        assert!(!p.give_back(0));
+        assert!(!p.give_back(7));
+        assert_eq!(p.take(60), Some(0));
+        assert_eq!(p.take(50), None, "60 held: 50 more do not fit");
+    }
+
+    /// A lap: a place that would cross the end starts at 0, the bytes it skipped before the end counted as held.
+    #[test]
+    fn a_place_that_would_cross_the_end_starts_the_next_lap() {
+        let mut p = Places::new(100);
+        assert_eq!(p.take(30), Some(0));
+        assert_eq!(p.take(50), Some(30));
+        assert!(p.give_back(0));
+        assert_eq!(p.take(30), Some(0), "20 left before the end: the next lap");
+        assert_eq!(p.take(1), None, "the skipped 20 are held with it");
+        assert!(p.give_back(30));
+        assert_eq!(p.take(50), Some(30));
+        assert_eq!(p.take(1), None);
+        assert!(p.give_back(0) && p.give_back(30));
+        assert_eq!(p.take(100), Some(0));
+    }
+
+    /// The bytes a lap skips count against the free space: a place that fits only without them waits.
+    #[test]
+    fn a_lap_waits_when_the_skipped_bytes_leave_too_little() {
+        let mut p = Places::new(100);
+        assert_eq!(p.take(10), Some(0));
+        assert_eq!(p.take(70), Some(10));
+        assert!(p.give_back(0));
+        assert_eq!(p.take(25), None, "0..25 would cross the place held at 10");
+    }
+
+    fn ring(size: usize) -> (Vec<u8>, Ring) {
+        let mut memory = vec![0u8; size];
+        // SAFETY: the Vec outlives the Ring in each test and nothing else writes it.
+        let ring = unsafe { Ring::new(memory.as_mut_ptr(), size) };
+        (memory, ring)
+    }
+
+    fn envelope(index: u32, body: &[u8]) -> Vec<u8> {
+        let mut e = frame_head(index, body.len() as u32).to_vec();
+        e.extend_from_slice(body);
+        e
+    }
+
+    fn told(events: &mut mpsc::Receiver<ToPage>) -> Vec<String> {
+        let mut out = Vec::new();
+        while let Ok(ToPage::Text(t)) = events.try_recv() {
+            out.push(t);
+        }
+        out
+    }
+
+    /// An envelope lands whole in its place, told at its head and at its end; the bytes are the envelope's own.
+    #[tokio::test]
+    async fn an_envelope_lands_whole_in_its_place_told_at_head_and_end() {
+        let (memory, ring) = ring(1 << 20);
+        let (tx, mut rx) = mpsc::channel(64);
+        let body: Vec<u8> = (0..1000u32).map(|i| (i * 7) as u8).collect();
+        let wire = envelope(9, &body);
+        read_envelope(&mut &wire[..], Some(&ring), &tx)
+            .await
+            .unwrap();
+        assert_eq!(
+            told(&mut rx),
+            [
+                r#"{"link":"at","at":0,"n":8}"#,
+                r#"{"link":"at","at":0,"n":1008}"#
+            ]
+        );
+        assert_eq!(&memory[..1008], &wire[..]);
+    }
+
+    /// An envelope larger than the memory comes as bytes, whole, and takes no place.
+    #[tokio::test]
+    async fn an_envelope_larger_than_the_memory_comes_as_bytes() {
+        let (_memory, ring) = ring(100);
+        let (tx, mut rx) = mpsc::channel(64);
+        let wire = envelope(3, &[5u8; 200]);
+        read_envelope(&mut &wire[..], Some(&ring), &tx)
+            .await
+            .unwrap();
+        assert_eq!(rx.try_recv().unwrap(), ToPage::Bytes(wire));
+        assert_eq!(ring.places.lock().unwrap().used, 0);
+    }
+
+    /// An envelope its stream cuts short is taken back by the app: its place is free again.
+    #[tokio::test]
+    async fn an_envelope_cut_short_is_taken_back_by_the_app() {
+        let (_memory, ring) = ring(100);
+        let (tx, _rx) = mpsc::channel(64);
+        let wire = envelope(3, &[5u8; 50]);
+        assert!(read_envelope(&mut &wire[..30], Some(&ring), &tx)
+            .await
+            .is_err());
+        assert_eq!(ring.places.lock().unwrap().used, 0);
+    }
+
+    /// A reader waits for space rather than write over a held place, and goes on once it is given back.
+    #[tokio::test]
+    async fn a_reader_waits_for_a_held_place_to_come_back() {
+        let (memory, ring) = ring(100);
+        let ring = Arc::new(ring);
+        let (tx, mut rx) = mpsc::channel(64);
+        let first = envelope(1, &[1u8; 52]);
+        read_envelope(&mut &first[..], Some(&ring), &tx)
+            .await
+            .unwrap();
+        told(&mut rx);
+        let second = envelope(2, &[2u8; 52]);
+        let (r, t) = (ring.clone(), tx.clone());
+        let late = tokio::spawn(async move { read_envelope(&mut &second[..], Some(&r), &t).await });
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        assert!(
+            !late.is_finished(),
+            "the second envelope was written while the first was held"
+        );
+        assert_eq!(&memory[..60], &first[..]);
+        assert!(ring.give_back(0));
+        late.await.unwrap().unwrap();
+        assert_eq!(
+            told(&mut rx).last().unwrap(),
+            r#"{"link":"at","at":0,"n":60}"#
+        );
+        assert_eq!(&memory[..60], &envelope(2, &[2u8; 52])[..]);
+    }
+
+    /// The dial's opening ask becomes the FoD message raw QUIC sends behind its handshake.
+    #[test]
+    fn the_opening_ask_is_a_fod_message() {
+        assert_eq!(
+            opening_ask("?ask=fill:0-9").as_deref(),
+            Some(r#"{"op":"stream_frames","from":0,"to":9}"#)
+        );
+        assert_eq!(
+            opening_ask("?x=1&ask=frame:4").as_deref(),
+            Some(r#"{"op":"request_frame","frame":4}"#)
+        );
+        assert_eq!(opening_ask(""), None);
+    }
+}

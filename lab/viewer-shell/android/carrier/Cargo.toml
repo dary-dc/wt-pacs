@@ -1,0 +1,18 @@
+[package]
+name = "viewer-shell-carrier"
+version = "0.1.0"
+edition = "2021"
+description = "The viewer shell's native part on Android: raw QUIC to the server, each frame written where the page reads it. docs/native/evidence/shared-memory-one-copy.md"
+
+# Built for the shell as `cargo rustc --crate-type cdylib` (the workflow).
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
+anyhow = { workspace = true }
+fod = { path = "../../../../common/fod" }
+frame-envelope = { path = "../../../../common/frame-envelope" }
+native-client = { path = "../../../../client/native" }
+tokio = { workspace = true }
+wtransport = { version = "0.7", default-features = false, features = ["quinn", "ring"] }
+jni = { version = "0.22.4", default-features = false }

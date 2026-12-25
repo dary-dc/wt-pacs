@@ -9,6 +9,7 @@ members = [
     "metadata-store",
     "switch-client",
     "loopback-relay",
+    "viewer-shell/android/carrier",
     "rn-app/core",
     "compose-app/core",
     "compose-app/bindgen",
