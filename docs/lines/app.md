@@ -55,7 +55,7 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   one emulator and one simulator, ratios only, the phone's kit (`link-total-cost-kit`) and its commands; workflow
   `link-total-cost`; on `claude/link-total-cost`, draft PR 908 into `claude/app-docs-gather`. The `app` client's
   telemetry and close and the shared ring's overwrite fixed there (`3ab256512`). The carrier posts from the relay's thread
-  (`aeadd76c2`, run 51845614987): the port's sends stay on the UI thread, about 1.1 s a GiB. Owed: the kit of a run at or after
+  (`aeadd76c2`, run 51845614987): the port's sends stay on the UI thread, about 1.1 s a GiB. `read.py` reads the UI thread and the renderer's main thread apart and calls a window that starts before the app a miss (`6d7af16c4`); every run read again (review B1, M1). Owed: the kit of a run at or after
   `aeadd76c2` on the S23; Android's scheme carrier, not built.
 * **Not gathered:** `claude/paint-under-page-android` and `claude/webview-fetch-fill-cell` (their pages rest on client and
   server code of their own, on a base 980 commits behind the release).
