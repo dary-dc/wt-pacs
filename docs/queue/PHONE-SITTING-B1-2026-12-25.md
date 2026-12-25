@@ -1,0 +1,24 @@
+state: held
+started: 2026-12-25 20:35 UTC
+heartbeat: 2026-12-25 20:35 UTC
+by: a local run session (the owner's phone)
+outputs: this file
+
+B1 with B2 beside it, and A2's W3 in the same visit (`docs/queue/PHONE-PLAN-NATIVE/page.md` §B, §A2). Data only. No host name, address or serial.
+
+## Resume
+
+Prepared on the laptop, nothing run on the phone or the host. Waits for the images of `f238db911`, B2's app kit on the laptop and the owner's time
+(asked by the coordinator). At the start: take `docs/queue/HOST-LOCK.md`; get Chrome Beta past its welcome screens; read the three log properties B2 asks for.
+
+## Set before the run
+
+* **Commits.** Server images `f238db911`. Driver `claude/phone-chrome-by-package-fix` `0863c6284`, `--package com.chrome.beta`: `f238db911` names the
+  owner's everyday Chrome. No difference between the two in `server`, `client`, `common`, `carrier`; in the lab, the browser by package only.
+  B2's app: run 51667972224 (`c66b292ba`, its sources equal `f238db911`'s); its reader from `f238db911`.
+* **Browser.** Chrome Beta 161.0.8219.7. Cell S's rows (12-22) were taken in stable Chrome 159.0.8154.112 (their start line): both stated, no ratio.
+* **One uncounted pair first**, agreed with the coordinator: cell O, `--pairs 1`, seed `20261225-trial`, a file of its own, never in the counted rows.
+  It is read by `tools/trial_read.py` for one thing, whether frames were owed at *nearby*'s loss by the driver's own rule; it shows no wait and no
+  recovery. **GO**: the counted run follows as pre-registered (`frames-owed-at-a-network-loss.md` §4), driver and page unedited. **STOP**
+  (no frame surely owed): no counted run, the numbers to the coordinator. **ASK** (the open failed, or is void for another reason): the same, by reason.
+* **Mobile data.** At most 0.65 GB counted (`--most-mb 650`) and about 0.05 GB for the uncounted pair.
