@@ -1466,9 +1466,10 @@ over 40 / 80 / 160 ms, five variants interleaved, n = 7 a delay:
 
 **An RSA chain costs a round trip on every cold open and reconnect (+60–80 ms at the target's round
 trip); an ECDSA chain costs nothing — issue the server an ECDSA certificate.** Certificate compression
-(`series-server`'s `cert-compression` feature, no code) buys the round trip back, −32.3 % on the
-Certificate message; Chrome 148 offers it over QUIC, brotli only. **It stays off by default**: five
-crates and +1.29 MiB on the binary, for what ECDSA gets with none. **A leaf-only PEM** makes the
+(rustls's brotli and zlib, no code of ours) bought the round trip back, −32.3 % on the
+Certificate message; Chrome 148 offers it over QUIC, brotli only. Five crates and +1.29 MiB on the
+binary, for what ECDSA gets with none, and no gain measured on a real chain: the feature was removed
+2026-12-25 at the owner's yes; the script's compressed arms run at `9c7399ff8`. **A leaf-only PEM** makes the
 browser fetch the intermediate over AIA on every cold open until cached; `deploy/check_equivalence.sh`
 warns on one ([`../deploy/README.md`](../deploy/README.md)). The fetch's cost is not measured.
 

@@ -309,8 +309,6 @@ if part product; then
   run 1 cargo test -p series-server --features telemetry --quiet -- --nocapture
   step "server: compiles without io_uring (the pool path alone)"
   run 1 cargo check -p series-server --no-default-features --all-targets --quiet
-  step "server: compiles with cert-compression"
-  run 1 cargo check -p series-server --features cert-compression --all-targets --quiet
   step "carrier: the resumable upload, mutual TLS, refusals, and the PCS's script through a proxy that cuts and stalls"
   run 1 cargo test -p carrier --quiet
   step "sender: the package build from an exam tree, and the sender through the carrier and the PCS's script"

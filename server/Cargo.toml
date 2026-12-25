@@ -29,9 +29,6 @@ lab-classify = ["dep:cc-classify"]
 # io_uring for a tile miss. Optional so a build without it still compiles, to the
 # pool path -- see docs/adr/disk-access.md.
 uring = ["dep:io-uring"]
-# RFC 8879 certificate compression. Off: it pulls brotli and zlib-rs into the tree and does
-# nothing until a peer offers the extension -- docs/ARCHITECTURE.md §What production adds.
-cert-compression = ["rustls/brotli", "rustls/zlib"]
 
 [dependencies]
 anyhow = { workspace = true }
