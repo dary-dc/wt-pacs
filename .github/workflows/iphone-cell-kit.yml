@@ -96,14 +96,19 @@ jobs:
           all=$(xcrun simctl list runtimes | grep -o 'com.apple.CoreSimulator.SimRuntime.iOS-[0-9-]*' | sed 's/.*SimRuntime\.//' | sort -V)
           if [[ ${{ matrix.runtime }} == ios-26 ]]; then R=$(grep '^iOS-26' <<<"$all" | tail -1); else R=$(tail -1 <<<"$all"); fi
           [[ -n $R ]] || { echo "no runtime for ${{ matrix.runtime }}"; exit 1; }
-          [[ ${{ matrix.runtime }} == newest && $R == $(grep '^iOS-26' <<<"$all" | tail -1) ]] && echo "the newest runtime is the iOS 26 leg's: $R" | tee out/same.txt
+          if [[ ${{ matrix.runtime }} == newest && $R == $(grep '^iOS-26' <<<"$all" | tail -1) ]]; then
+            echo "the newest runtime is the iOS 26 leg's: $R; this leg runs nothing more" | tee out/same.txt
+            echo "SAME=1" >> "$GITHUB_ENV"
+          fi
           echo "RUNTIME=$R" | tee -a "$GITHUB_ENV"
       - name: The sitting, whole, one round a series
+        if: env.SAME != '1'
         run: |
           OPENSSL="$(brew --prefix openssl@3)/bin/openssl" ROUNDS="1 1" SIM=$RUNTIME OUT="$PWD/out/whole" \
             lab/viewer-shell/ios/cell.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json demo/dbts_b_max.sbnd demo/dbts_b_max.metadata.json \
             | tee out/whole.txt
       - name: Each fault made on purpose reaches its verdict
+        if: env.SAME != '1'
         run: |
           for f in alter:4 stall:2 kill:1; do
             OPENSSL="$(brew --prefix openssl@3)/bin/openssl" ROUNDS=1 SIM=$RUNTIME FAULT=${f%:*} OUT="$PWD/out/fault-${f%:*}" \
@@ -113,7 +118,7 @@ jobs:
           done
           ! grep -q 'NOT reached' out/faults.txt
       - name: The phone's memory path, Instruments' Activity Monitor on this simulator for 15 s
-        if: always()
+        if: always() && env.SAME != '1' && env.RUNTIME != ''
         run: |
           D=$(xcrun simctl create probe "iPhone 16" "com.apple.CoreSimulator.SimRuntime.$RUNTIME")
           xcrun simctl boot "$D" && xcrun simctl bootstatus "$D" -b >/dev/null

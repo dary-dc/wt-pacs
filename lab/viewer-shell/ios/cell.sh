@@ -197,7 +197,8 @@ visit() {
   else
     if wait_for "$t" row 240; then
       front com.apple.Preferences
-      sleep 30
+      # The page is hidden a moment after the other app opens; 33 s here kept it hidden at least 30 s on the simulator.
+      sleep 33
       if [[ $arm == app ]]; then front "$BUNDLE"; else front com.apple.mobilesafari; fi
       wait_for "$t" return 120 || waited=no
     else waited=no; fi
@@ -211,7 +212,7 @@ visit() {
 
 for k in $(seq 0 2 $((${#SERIES[@]} - 1))); do
   sbnd=${SERIES[$k]} metadata=${SERIES[$((k + 1))]} name=$(basename "${SERIES[$k]}" .sbnd)
-  kill "${SERVED[@]:-}" 2>/dev/null || true
+  if [[ -n ${SERVED:-} ]]; then kill "${SERVED[@]}" 2>/dev/null || true; wait "${SERVED[@]}" 2>/dev/null || true; fi
   serve "$sbnd" "$metadata" "$OUT/host-$name"
   mkdir -p "$SITE/lab/viewer-shell/ios" "$SITE/lab/redial-after-drop"
   cp "$TREE/lab/viewer-shell/ios/cell.js" "$SITE/lab/viewer-shell/ios/"

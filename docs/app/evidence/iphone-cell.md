@@ -92,6 +92,14 @@ figure. On the simulator, the host's `ps` resident size of the same processes, b
 that says hello twice under one visit's token (Safari reopens a tab whose process ended); (c) a visit with a hello and no
 row by its deadline. After the sitting, any `JetsamEvent` report the phone holds is copied and listed beside them.
 
+**Amended 2026-12-25, after the simulator's first whole run (51802372683, behaviour only) and before any phone run.**
+Three things that run showed of the kit, none of the table's bounds moved: (1) *the page's web content process is the
+arm's new one with the largest peak*, not the newest: Safari starts spare web content processes of its own, and the
+newest was one of them (150 MB against its arm's 1383 MB summed); (2) *a step's frame is the one `#number` names just
+after the key*, as `paint-steps.js` reads it, and a key the page did not take voids the visit: the first run counted from
+an assumed frame and read every step 500 ms late; (3) *away is the page's own hidden time, at least 30 s*: the Mac's
+30 s gave the page 26–27 s hidden, so the Mac now waits 33 s and a shorter away voids the return.
+
 ## Fixtures and limits (stated before any run)
 
 `dbts_a1` (56 frames of 1142 × 1785, 12-bit, HTJ2K with digests) and `dbts_b_max` (53 × 3328 × 4096), both from

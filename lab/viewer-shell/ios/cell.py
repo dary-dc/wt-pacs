@@ -15,6 +15,7 @@ from pathlib import Path
 # iphone-cell.md §The table: ms, ms, ms, ms, a ratio.
 FREEZE_MS, STALL_MS, PAINT_MS, DECODE_MS = 10_000, 2_000, 20_000, 500
 AS_EMULATOR, FAR_ABOVE = 1.05, 1.50
+AWAY_MS = 30_000
 RATIO_SERIES = "dbts_a1"
 WEB = "com.apple.WebKit.WebContent"
 
@@ -46,7 +47,7 @@ def memory(path):
     web = [r for r in new if WEB in r[3]]
     if not web:
         return {"web": None, "sum": None}
-    page = max(web, key=lambda r: (min(t for t, p, *_ in web if p == r[1]), r[1]))[1]
+    page = max(web, key=lambda r: r[2])[1]
     at = defaultdict(int)
     for t, _, b, _ in new:
         at[t] += b
@@ -90,6 +91,11 @@ def judged(visit, reports, out):
         out["found"].add(3)
     if back and back.get("error"):
         out["void"] = f"the return: {back['error']}"
+    elif back and back.get("awayMs", 0) < AWAY_MS:
+        out["void"] = f"away {back['awayMs'] / 1000:.1f} s, under {AWAY_MS / 1000:.0f}"
+    untaken = sum(not s.get("taken", True) for s in row["steps"])
+    if untaken:
+        out["void"] = f"{untaken} step(s) the page did not take"
     out["decode"] = [a["decodeMs"] for a in asks if isinstance(a.get("decodeMs"), (int, float))]
     out["silenceMs"] = row["silenceMs"]
     return out

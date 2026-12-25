@@ -54,13 +54,15 @@ async function steps() {
   if (!first) return post("row", { error: `frame 1 not painted in ${FIRST_PAINT / 1000} s`, status: $("status").textContent });
   const n = total(), t0 = Date.now(), stepped = [];
   post("stepping");
+  // Each step's frame is the one the page says it asked, read at once, as paint-steps.js reads it.
   for (let k = 0; k < STEPS; k++) {
     await sleep(t0 + k * EVERY - Date.now());
-    const at = Date.now();
+    const at = Date.now(), was = $("number").textContent;
     dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
-    stepped.push({ frame: k + 2, at });
+    const now = $("number").textContent;
+    stepped.push({ frame: Number(now.split(" / ")[0]), at, taken: now !== was });
   }
-  await until(() => paintedAt(w, stepped.at(-1).at, STEPS + 1), PAINT_WAIT);
+  await until(() => paintedAt(w, stepped.at(-1).at, stepped.at(-1).frame), PAINT_WAIT);
   for (const s of stepped) {
     const seen = paintedAt(w, s.at, s.frame);
     Object.assign(s, { paintedMs: seen && seen.at - s.at, decodeMs: seen ? decodeMs(seen.overlay) : null });
@@ -68,7 +70,7 @@ async function steps() {
   const jump = await ask(w, () => slider(n - 1), n);
   const edges = [t0, ...w.beats.filter((b) => b >= t0), Date.now()];
   const silenceMs = Math.max(...edges.slice(1).map((b, k) => b - edges[k]));
-  await post("row", { n, steps: stepped, jump, silenceMs, beats: w.beats.length, status: $("status").textContent });
+  await post("row", { n, steps: stepped, jump, silenceMs, beats: w.beats.length, status: $("status").textContent, log: w.log.slice(0, 400) });
 
   // Away and back: the Mac opens another app on this row, then this one again (iphone-cell.md §The visits).
   let hidden = null;
