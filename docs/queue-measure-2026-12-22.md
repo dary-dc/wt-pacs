@@ -1110,6 +1110,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | VALDI-OUR-VIEW-FIX-REVIEW | 12-25 14:05 | VALDI-OUR-VIEW-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 | IPHONE-BY-THE-MINUTE (the app-routes session, 12-25: a real iPhone without owning one) | 12-25 13:30 | — | `claude/iphone-by-the-minute` from `claude/channels-joined`; one evidence page; a draft PR into it | 12-27 20:00 |
 | IPHONE-BY-THE-MINUTE-REVIEW | 12-25 13:30 | IPHONE-BY-THE-MINUTE done | blind, §Reviews; not merged | 12-28 12:00 |
+| IPHONE-BY-THE-MINUTE-FIX (appended by IPHONE-BY-THE-MINUTE-REVIEW, 12-25: B1, B2, B3, M1–M5) | 12-25 14:35 | — | `claude/iphone-by-the-minute`, the page corrected in place; PR 881 updated | 12-28 12:00 |
+| IPHONE-BY-THE-MINUTE-FIX-REVIEW | 12-25 14:35 | IPHONE-BY-THE-MINUTE-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 | IPHONE-CELL-KIT (the app-routes session, 12-25: the iPhone cell, ready to run on any iPhone) | 12-25 13:30 | IPHONE-BY-THE-MINUTE-REVIEW done | `claude/iphone-cell-kit` from `claude/app-shell-phone-cell`; the protocol, the app and its reader, run on the simulator; a draft PR into it | 12-29 12:00 |
 | IPHONE-CELL-KIT-REVIEW | 12-25 13:30 | IPHONE-CELL-KIT done | blind, §Reviews; not merged | 12-29 20:00 |
 | SWIFT-SCREENS-TRIAL (the app-routes session, 12-25: the iPhone's screens in Swift over our core, against the Compose trial) | 12-25 13:30 | — | `claude/swift-screens-trial` from `claude/release-v0`; `lab/swift-app/`, a CI job on the simulators and one evidence page; a draft PR into it | 12-29 12:00 |
@@ -8602,6 +8604,20 @@ As §Reviews: B1, M1, M2 and m1 to m4 closed against the source at `2b02652b8`; 
 ### IPHONE-BY-THE-MINUTE-REVIEW
 
 As §Reviews; also open again every page behind a met or a price, and say what the cheapest way cannot answer of `decision.md` §Owed 3.
+
+### IPHONE-BY-THE-MINUTE-FIX (appended by IPHONE-BY-THE-MINUTE-REVIEW, 2026-12-25)
+
+*Plan.* From `docs/queue/IPHONE-BY-THE-MINUTE-REVIEW/findings.md`. Decided: the page only, corrected in place (`CLAUDE.md` §Docs), no code. Simplest first:
+(B1) §4 and N5/N6 say what `Shell.swift:213` does today (the end noted into the app's own JSON, not the device log); read, for AWS Device Farm,
+BrowserStack and Sauce Labs, how an app's own files come back, quoted, or else write "the kit logs to the device log" as a need the cell kit owes;
+(B2) the verdict lists per let service met / may meet / not met with not found never counted as met, and names the look that settles AWS's N1;
+(B3) a need row for the return after 30 s away, labelled theory unless a service's page says it; M1–M5 as the findings word them; the page's
+"What the cheapest way cannot answer" taken from the findings, kept labelled; `decision.md` §Owed 3's line moved if the verdict's words change.
+Ruled out: a new page or any account opened. *Checked by:* every new quote reopened by the review; the verdict's lines match the table cell for cell.
+
+### IPHONE-BY-THE-MINUTE-FIX-REVIEW
+
+As §Reviews; also check the verdict against the table cell for cell and reopen each quote the fix added.
 
 ### IPHONE-CELL-KIT (the app-routes session, 2026-12-25)
 

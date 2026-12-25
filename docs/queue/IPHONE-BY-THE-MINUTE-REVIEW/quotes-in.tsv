@@ -1,0 +1,79 @@
+https://aws.amazon.com/device-farm/pricing/	$0.17 / DEVICE MINUTE
+https://aws.amazon.com/device-farm/pricing/	one-time free trial of 1,000 device minutes
+https://aws.amazon.com/device-farm/pricing/	STARTS AT $250.00/MONTH
+https://aws.amazon.com/device-farm/pricing/	STARTS AT $200/MONTH
+https://docs.aws.amazon.com/devicefarm/latest/developerguide/devices.html	interactive device list in your AWS console
+https://docs.aws.amazon.com/devicefarm/latest/developerguide/devices.html	They do not have carrier connections
+https://docs.aws.amazon.com/devicefarm/latest/developerguide/custom-test-environments-hosts.html	iOS 17 to 27
+https://docs.aws.amazon.com/devicefarm/latest/developerguide/apps.html	replaces the embedded provisioning profile with a wildcard profile
+https://docs.aws.amazon.com/devicefarm/latest/developerguide/apps.html	removes entitlements such as App Group
+https://docs.aws.amazon.com/devicefarm/latest/developerguide/apps.html	You need a Mac with Xcode installed
+https://docs.aws.amazon.com/devicefarm/latest/developerguide/test-types-ios-xctest-ui.html	supports XCTest UI tests written in both Objective-C and Swift
+https://docs.aws.amazon.com/devicefarm/latest/developerguide/sessions.html	manual interaction in a web browser and running Appium tests from a local client
+https://docs.aws.amazon.com/devicefarm/latest/developerguide/sessions.html	stores your apps and files for 30 days
+https://docs.aws.amazon.com/devicefarm/latest/developerguide/reports.html	complete Device Console logs for iOS tests
+https://docs.aws.amazon.com/devicefarm/latest/developerguide/how-to-access-session-results.html	A video capture of the device screen during the session
+https://docs.aws.amazon.com/devicefarm/latest/developerguide/how-to-simulate-network-connections-and-conditions.html	full, unhindered Wi-Fi connection
+https://aws.amazon.com/device-farm/faqs/	tested in Chrome on Android and Safari on iOS
+https://docs.aws.amazon.com/devicefarm/latest/developerguide/data-protection.html	including uninstallation of your app
+https://docs.aws.amazon.com/devicefarm/latest/developerguide/data-protection.html	possible for data to persist between sessions in some cases
+https://docs.aws.amazon.com/devicefarm/latest/developerguide/data-protection.html	not encrypted at rest
+https://docs.aws.amazon.com/devicefarm/latest/developerguide/data-protection.html	400
+https://docs.aws.amazon.com/devicefarm/latest/developerguide/limits.html	150-minute hard limit
+https://docs.aws.amazon.com/general/latest/gr/devicefarm.html	us-west-2
+https://www.browserstack.com/list-of-browsers-and-platforms/app_live	27.2
+https://www.browserstack.com/list-of-browsers-and-platforms/app_live	iPhone 17
+https://www.browserstack.com/docs/app-automate/appium/resign-ios-apps	automatically re-signs your main app
+https://browserstack.com/support/faq/app-live/app-app-live/for-ios-what-export-method-should-i-choose-to-build-the-app-for-testing-on-browserstack-app-live	Ad hoc deployment
+https://www.browserstack.com/docs/app-automate/xcuitest/debug-failed-tests/app-performance	iOS 14
+https://www.browserstack.com/docs/app-automate/xcuitest/debug-failed-tests/app-performance	26 Beta
+https://www.browserstack.com/docs/app-automate/xcuitest/debug-failed-tests/app-performance	exclusive to Device Cloud Pro
+https://www.browserstack.com/docs/app-live/session-debugging/iOS-crash-logs	only if your app crashes
+https://www.browserstack.com/support/faq/app-live/devices-and-operating-systems/why-do-browserstack-devices-have-vpn-or-proxy-enabled-and-can-it-be-disabled	cannot be disabled
+https://www.browserstack.com/docs/app-live/local-testing/network-and-architecture	TCP-level connection
+https://www.browserstack.com/security	original factory settings
+https://www.browserstack.com/docs/app-automate/xcuitest/set-up-test-env/upload-apps/delete-apps	after 30 days of inactivity
+https://www.browserstack.com/docs/app-automate/xcuitest/timeouts	is 2 hours
+https://www.browserstack.com/support/faq/plans-pricing/plans/what-do-i-get-with-a-free-trial	100 minutes
+https://saucelabs.com/platform/supported-browsers-devices	iOS 27 was available on real devices on release day
+https://changelog.saucelabs.com/en/now-available-iphone-17-series-on-sauce-labs-real-device-cloud-5qtvXSqi	iOS 26
+https://docs.saucelabs.com/mobile-apps/features/ios-app-resigning/	resigning must be enabled
+https://docs.saucelabs.com/mobile-apps/features/mobile-app-diagnostics/device-vitals	physical memory allocated to the app
+https://docs.saucelabs.com/mobile-apps/real-device-access-api/connect-adb-and-xcode-to-remote-devices/	iOS 16 and earlier
+https://docs.saucelabs.com/mobile-apps/real-device-access-api/connect-adb-and-xcode-to-remote-devices/	private devices only
+https://docs.saucelabs.com/mobile-apps/real-device-cleaning/	only Safari remains installed
+https://docs.saucelabs.com/mobile-apps/supported-devices/	do not perform factory resets
+https://docs.saucelabs.com/secure-connections/sauce-connect-5/	HTTP/2
+https://docs.saucelabs.com/mobile-apps/live-testing/live-mobile-app-testing/	up to 6 hours
+https://saucelabs.com/pricing	$39
+https://saucelabs.com/pricing	$49
+https://saucelabs.com/signup	60 Automated and Live Testing minutes
+https://docs.saucelabs.com/mobile-apps/app-storage/	60 days
+https://docs.saucelabs.com/test-results/archived-test-results	retained for 30 days
+https://firebase.google.com/docs/test-lab/migrate	fully shut down on September 30, 2027
+https://firebase.google.com/docs/test-lab/ios/run-xctest	re-signs your app with its own provisioning
+https://firebase.google.com/docs/test-lab/ios/get-started	maximum of 45 minutes on physical devices
+https://firebase.google.com/docs/test-lab/ios/get-started	reset system settings for physical devices
+https://firebase.google.com/docs/test-lab/ios/available-testing-devices	support videos in the results
+https://firebase.google.com/docs/test-lab/usage-quotas-pricing	$5 per hour for each physical device
+https://firebase.google.com/docs/test-lab/usage-quotas-pricing	30 minutes of test time per day on physical devices
+https://testingbot.com/support/app-automate/help/app-resigning	re-sign the .ipa file with our own provisioning
+https://testingbot.com/support/mobile/cleaning	installed by the customer are deleted
+https://testingbot.com/pricing	$20
+https://www.testmuai.com/pricing/	$49
+https://www.testmuai.com/blog/xcode-instruments/	attaching Instruments to Real Device Cloud iPhones
+https://kobiton.com/pricing/	$83
+https://kobiton.com/pricing/	500 mins
+https://developer.apple.com/support/compare-memberships/	expire after 7 days
+https://developer.apple.com/support/compare-memberships/	7 days from issuance
+https://developer.apple.com/programs/	$99
+https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device	Turn on Developer Mode on a device
+https://developer.apple.com/documentation/xcode/diagnosing-issues-using-crash-reports-and-device-logs	doesn’t include jetsam event reports
+https://developer.apple.com/documentation/xcode/identifying-high-memory-use-with-jetsam-event-reports	Only the jettisoned process has the reason key
+https://developer.apple.com/documentation/webkit/wkwebview/isinspectable	Safari Web Inspector
+https://developer.apple.com/documentation/os/recording-performance-data	OSSignposter
+https://support.apple.com/guide/iphone/supported-models-iphe3fa5df43/ios	iPhone 11
+https://developer.apple.com/forums/thread/823061	ActiveHard 2048 MB
+https://developer.apple.com/forums/thread/823061	stricter jetsam limits than iPads
+https://www.backmarket.com/en-us/c/iphone/iphone-11-price	173
+https://www.apple.com/shop/refurbished/iphone	659

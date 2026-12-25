@@ -1,0 +1,79 @@
+text	200	355334	$0.17 / DEVICE MINUTE	https://aws.amazon.com/device-farm/pricing/
+text	200	355334	one-time free trial of 1,000 device minutes	https://aws.amazon.com/device-farm/pricing/
+text	200	355334	STARTS AT $250.00/MONTH	https://aws.amazon.com/device-farm/pricing/
+text	200	355334	STARTS AT $200/MONTH	https://aws.amazon.com/device-farm/pricing/
+text	200	17579	interactive device list in your AWS console	https://docs.aws.amazon.com/devicefarm/latest/developerguide/devices.html
+text	200	17579	They do not have carrier connections	https://docs.aws.amazon.com/devicefarm/latest/developerguide/devices.html
+text	200	23930	iOS 17 to 27	https://docs.aws.amazon.com/devicefarm/latest/developerguide/custom-test-environments-hosts.html
+text	200	27338	replaces the embedded provisioning profile wi	https://docs.aws.amazon.com/devicefarm/latest/developerguide/apps.html
+text	200	27338	removes entitlements such as App Group	https://docs.aws.amazon.com/devicefarm/latest/developerguide/apps.html
+text	200	27338	You need a Mac with Xcode installed	https://docs.aws.amazon.com/devicefarm/latest/developerguide/apps.html
+text	200	49339	supports XCTest UI tests written in both Obje	https://docs.aws.amazon.com/devicefarm/latest/developerguide/test-types-ios-xctest-ui.html
+text	200	13992	manual interaction in a web browser and runni	https://docs.aws.amazon.com/devicefarm/latest/developerguide/sessions.html
+text	200	13992	stores your apps and files for 30 days	https://docs.aws.amazon.com/devicefarm/latest/developerguide/sessions.html
+text	200	21824	complete Device Console logs for iOS tests	https://docs.aws.amazon.com/devicefarm/latest/developerguide/reports.html
+text	200	19930	A video capture of the device screen during t	https://docs.aws.amazon.com/devicefarm/latest/developerguide/how-to-access-session-results.html
+text	200	17121	full, unhindered Wi-Fi connection	https://docs.aws.amazon.com/devicefarm/latest/developerguide/how-to-simulate-network-connections-and-conditions.html
+text	200	491981	tested in Chrome on Android and Safari on iOS	https://aws.amazon.com/device-farm/faqs/
+text	200	21251	including uninstallation of your app	https://docs.aws.amazon.com/devicefarm/latest/developerguide/data-protection.html
+text	200	21251	possible for data to persist between sessions	https://docs.aws.amazon.com/devicefarm/latest/developerguide/data-protection.html
+text	200	21251	not encrypted at rest	https://docs.aws.amazon.com/devicefarm/latest/developerguide/data-protection.html
+text	200	21251	400	https://docs.aws.amazon.com/devicefarm/latest/developerguide/data-protection.html
+text	200	27022	150-minute hard limit	https://docs.aws.amazon.com/devicefarm/latest/developerguide/limits.html
+text	200	14408	us-west-2	https://docs.aws.amazon.com/general/latest/gr/devicefarm.html
+text	200	388596	27.2	https://www.browserstack.com/list-of-browsers-and-platforms/app_live
+text	200	388596	iPhone 17	https://www.browserstack.com/list-of-browsers-and-platforms/app_live
+text	200	381013	automatically re-signs your main app	https://www.browserstack.com/docs/app-automate/appium/resign-ios-apps
+text	200	232118	Ad hoc deployment	https://browserstack.com/support/faq/app-live/app-app-live/for-ios-what-export-method-should-i-choose-to-build-the-app-for-testing-on-browserstack-app-live
+text	200	354185	iOS 14	https://www.browserstack.com/docs/app-automate/xcuitest/debug-failed-tests/app-performance
+text	200	354185	26 Beta	https://www.browserstack.com/docs/app-automate/xcuitest/debug-failed-tests/app-performance
+text	200	354185	exclusive to Device Cloud Pro	https://www.browserstack.com/docs/app-automate/xcuitest/debug-failed-tests/app-performance
+text	200	350630	only if your app crashes	https://www.browserstack.com/docs/app-live/session-debugging/iOS-crash-logs
+text	200	232712	cannot be disabled	https://www.browserstack.com/support/faq/app-live/devices-and-operating-systems/why-do-browserstack-devices-have-vpn-or-proxy-enabled-and-can-it-be-disabled
+text	200	353121	TCP-level connection	https://www.browserstack.com/docs/app-live/local-testing/network-and-architecture
+text	200	191305	original factory settings	https://www.browserstack.com/security
+text	200	352051	after 30 days of inactivity	https://www.browserstack.com/docs/app-automate/xcuitest/set-up-test-env/upload-apps/delete-apps
+text	200	350892	is 2 hours	https://www.browserstack.com/docs/app-automate/xcuitest/timeouts
+text	200	232342	100 minutes	https://www.browserstack.com/support/faq/plans-pricing/plans/what-do-i-get-with-a-free-trial
+text	200	209594	iOS 27 was available on real devices on relea	https://saucelabs.com/platform/supported-browsers-devices
+text	200	51774	iOS 26	https://changelog.saucelabs.com/en/now-available-iphone-17-series-on-sauce-labs-real-device-cloud-5qtvXSqi
+text	200	40729	resigning must be enabled	https://docs.saucelabs.com/mobile-apps/features/ios-app-resigning/
+text	200	46153	physical memory allocated to the app	https://docs.saucelabs.com/mobile-apps/features/mobile-app-diagnostics/device-vitals
+text	200	60300	iOS 16 and earlier	https://docs.saucelabs.com/mobile-apps/real-device-access-api/connect-adb-and-xcode-to-remote-devices/
+text	200	60300	private devices only	https://docs.saucelabs.com/mobile-apps/real-device-access-api/connect-adb-and-xcode-to-remote-devices/
+text	200	39331	only Safari remains installed	https://docs.saucelabs.com/mobile-apps/real-device-cleaning/
+text	200	78616	do not perform factory resets	https://docs.saucelabs.com/mobile-apps/supported-devices/
+text	200	33067	HTTP/2	https://docs.saucelabs.com/secure-connections/sauce-connect-5/
+text	200	84307	up to 6 hours	https://docs.saucelabs.com/mobile-apps/live-testing/live-mobile-app-testing/
+text	200	396977	$39	https://saucelabs.com/pricing
+text	200	396977	$49	https://saucelabs.com/pricing
+text	200	8908	60 Automated and Live Testing minutes	https://saucelabs.com/signup
+text	200	97671	60 days	https://docs.saucelabs.com/mobile-apps/app-storage/
+text	200	42444	retained for 30 days	https://docs.saucelabs.com/test-results/archived-test-results
+text	200	326340	fully shut down on September 30, 2027	https://firebase.google.com/docs/test-lab/migrate
+text	200	330031	re-signs your app with its own provisioning	https://firebase.google.com/docs/test-lab/ios/run-xctest
+text	200	334847	maximum of 45 minutes on physical devices	https://firebase.google.com/docs/test-lab/ios/get-started
+text	200	334847	reset system settings for physical devices	https://firebase.google.com/docs/test-lab/ios/get-started
+text	200	337563	support videos in the results	https://firebase.google.com/docs/test-lab/ios/available-testing-devices
+text	200	329789	$5 per hour for each physical device	https://firebase.google.com/docs/test-lab/usage-quotas-pricing
+text	200	329789	30 minutes of test time per day on physical d	https://firebase.google.com/docs/test-lab/usage-quotas-pricing
+text	200	288778	re-sign the .ipa file with our own provisioni	https://testingbot.com/support/app-automate/help/app-resigning
+text	200	284883	installed by the customer are deleted	https://testingbot.com/support/mobile/cleaning
+text	200	227684	$20	https://testingbot.com/pricing
+text	200	977555	$49	https://www.testmuai.com/pricing/
+text	200	215223	attaching Instruments to Real Device Cloud iP	https://www.testmuai.com/blog/xcode-instruments/
+MISS	403	5669	$83	https://kobiton.com/pricing/
+MISS	403	5669	500 mins	https://kobiton.com/pricing/
+text	200	200216	expire after 7 days	https://developer.apple.com/support/compare-memberships/
+text	200	200216	7 days from issuance	https://developer.apple.com/support/compare-memberships/
+text	200	113723	$99	https://developer.apple.com/programs/
+MISS	200	18829	Turn on Developer Mode on a device	https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device
+MISS	200	19153	doesn’t include jetsam event reports	https://developer.apple.com/documentation/xcode/diagnosing-issues-using-crash-reports-and-device-logs
+MISS	200	19096	Only the jettisoned process has the reason ke	https://developer.apple.com/documentation/xcode/identifying-high-memory-use-with-jetsam-event-reports
+raw	200	18588	Safari Web Inspector	https://developer.apple.com/documentation/webkit/wkwebview/isinspectable
+MISS	200	18505	OSSignposter	https://developer.apple.com/documentation/os/recording-performance-data
+text	200	1031306	iPhone 11	https://support.apple.com/guide/iphone/supported-models-iphe3fa5df43/ios
+MISS	200	202661	ActiveHard 2048 MB	https://developer.apple.com/forums/thread/823061
+MISS	200	202661	stricter jetsam limits than iPads	https://developer.apple.com/forums/thread/823061
+raw	200	530421	173	https://www.backmarket.com/en-us/c/iphone/iphone-11-price
+text	200	365703	659	https://www.apple.com/shop/refurbished/iphone
