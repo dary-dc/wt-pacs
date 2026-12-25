@@ -87,7 +87,7 @@ trial; two rounds of each visit kind.
 | Compose, NDK r27, the control (51854051442) | the same, x86_64 ours | `libcompose_app_core` and `libdecode` refused by name: four LOADs at `0x1000`, RELRO end shared with writable data | `AppWarnings: Showing PageSizeMismatchDialog`, `pageSizeCompat=4`; the notice on screen ([`launch-control.png`](native-libs-16k-pages/run-51854051442/launch-control.png)): "This app isn't 16 KB compatible. ELF alignment check failed. This app will be run using page size compatible mode." |
 | React Native 0.81.6, NDK r28 (51849472681) | ours and 10 of React Native's own (`libreactnative`, `libhermes`, `libc++_shared` …), x86_64 | 12 of 12 aligned | 4 of 4 visits pass |
 | Flutter 3.50.4, NDK r28 (51849472681) | `libflutter_app_core`, `libdecode`, `libflutter`, `libapp`, x86_64 | 4 of 4 aligned | 4 of 4 visits pass |
-| Tauri (51849472681) | TAURI_RESULT | | |
+| Tauri 2.13.1, the runner's NDK 30.0.16248370 (51849472681) | `libviewer_tauri`, x86_64 | aligned, at each of its 20 installs | three arms of 10 visits: first frame 10, 10 and 9 of 10, the jump, the scroll and the return from the background 10 of 10; fill and the second visit 0 of 10, as on the 4 KB image in [`viewer-in-tauri.md`](../../native/evidence/viewer-in-tauri.md) (its Android fill 0 of 3, \|Δ\| 1): not moved by the page size |
 
 React Native's and Flutter's rows were read by the check's first form, the stricter RELRO rule; they pass either.
 
