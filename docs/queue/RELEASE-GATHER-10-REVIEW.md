@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 19:32 UTC
-heartbeat: 2026-12-25 19:37 UTC
+heartbeat: 2026-12-25 19:39 UTC
 by: KUvKbiiY
-outputs: (none yet)
+outputs: docs/queue/RELEASE-GATHER-10-REVIEW/findings.md; PR 912 at 8d193d9c8 ready to merge, not merged
 
 ## Plan
 
@@ -20,3 +20,13 @@ Ends "ready to merge: branch, commit" or fix rows. Findings in `docs/queue/RELEA
 2026-12-25 19:32 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, blind review of `claude/release-gather-10` `8d193d9c8` (draft PR 912 into `claude/release-v0`): no blocker. Nothing merged.
+Each merge (#894 `1fd30a51b`, #895 `32f265844`, #887 `334b563c9`) is at the commit its review passed, and its tree equals the automatic merge but for the conflicts named. The resolutions are right (controller.js `valueAt` dropped, telemetry.js the release's iOS order).
+887's m1 was rerun: green, and red on two mutants. #887's test is red with its change reversed and on two more mutants. The settings guard is green, and red on two mutants.
+PR 839 is absent; `--hold-sessions` is present with its test. 30 client suites, comment budget and line-doc size are green by hand; server tests were not run here.
+CI run 51833852289 is green on `8d193d9c8`. The scratch merge onto `claude/release-v0` `9c7399ff8` is clean.
+Minors: m1 (theory) a future Mac app in WKWebView would show the notice; m2 a product row in `docs/what-the-product-runs.md` still names the moved painter. `docs/queue/RELEASE-GATHER-10-REVIEW/findings.md`.
+Fixtures: Linux container (Node), CI's runners; no phone, no lab host; nothing timed.
+For the owner: the batch is what its reviews passed, put together correctly. A reader sees one change: the notice for browsers not built on Chromium, which no longer shows inside the iPhone app. CI is green. It is ready for your yes.
+ready to merge: claude/release-gather-10, 8d193d9c8
