@@ -167,6 +167,12 @@ On this branch with an empty owners file it fails on 17 flags, `WTPACS_READ_PATH
 unused on 12-21 (the third, `--reply-repeated-initial`, is gone); the owners file names the row that decides each (the server's lab flags, the client's
 options, the levers). `--advise-tile-names` is owned by the levers' row, which no longer removes it: it is kept for an owed run of the disk readers' lab arm that has no row yet.
 
+*2026-12-25, after PRs 894 and 895 (measured, an empty owners file on `claude/release-gather-10`):* it fails on 14 flags,
+`WTPACS_READ_PATH`, `threads` and four client options; `--stall-after-bytes`, `--opening-ask`, `--fill-resumes-after-asks`,
+`decodeFirst`, `readMin`, `recycleAtBytes` and `startOnNeed` are gone with their owners' lines. `networkChange`,
+`transportFileOnFailure` and `refuseWebCodecs` are owned by [`lab-only-in-the-product.md`](lab-only-in-the-product.md) §2,
+which keeps them, and `decoderWorker`, the contract's decoder seam, by [`client/README.md`](../client/README.md).
+
 **What it does not see:** an option read through another name than `d`, `opts`, `o`, `options` or `cfg`, or by
 destructuring; one set by a computed key or a spread; an environment setting read by `var_os`, through a constant, or
 outside `server/src`; a flag not declared by `#[arg(long …)]`; a file of `scripts/` that drives a measurement but is not
