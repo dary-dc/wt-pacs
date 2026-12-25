@@ -111,9 +111,15 @@ def change(row):
         return {"error": "no change or no before"}
     state = rec["native"]["state"]
     t0, off = state["connectedEpochMs"], ch["wifiOffMs"]
-    after = [i for t, i in state["landed"] if t0 + t > off]
-    return {"framesAfterOff": len(after), "fillMs": state["fillMs"], "offAtMs": off - t0, "failed": state["failed"], "ended": state["ended"],
-            "network": ch.get("after"), "inFill": bool(after), "ok": bool(after) and state["fillMs"] is not None and not state["failed"]}
+    after = [t for t, _ in state["landed"] if t0 + t > off]
+    landed = [t for t, _ in state["landed"]]
+    first_after = min(after, default=None)
+    times = sorted(t for t in landed if t0 + t > off - 2000)
+    gap = max((b - a for a, b in zip(times, times[1:])), default=None)
+    return {"framesAfterOff": len(after), "fillMs": state["fillMs"], "offAtMs": off - t0, "firstAfterOffMs": first_after,
+            "longestGapMs": None if gap is None else round(gap), "sessions": state.get("sessions"),
+            "failed": state["failed"], "ended": state["ended"], "network": [ch.get("before"), ch.get("after")], "inFill": bool(after),
+            "ok": bool(after) and state["fillMs"] is not None and not state["failed"]}
 
 
 def passed(c):

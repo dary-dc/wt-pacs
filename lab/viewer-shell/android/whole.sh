@@ -74,7 +74,9 @@ clear_dialogs() {
     sleep 3
   done
 }
-default_network() { adb shell dumpsys connectivity | grep -m1 -o 'Active default network: [0-9]*' | tr -d '\r' || true; }
+default_network() {
+  echo "$(adb shell dumpsys connectivity | grep -m1 -o 'Active default network: [0-9]*' | tr -d '\r'); $(adb shell ip route get 10.0.2.2 | head -1 | tr -d '\r')" || true
+}
 
 # One visit: the page's gestures, a shot, the app sent away to Settings and brought back, its return gesture, a shot.
 # `change`: Wi-Fi off once the first frame has landed, on again after the gestures.
@@ -91,10 +93,12 @@ visit() {
   if [[ $name == change ]]; then
     local filling off
     filling=$(wait_for filling 240 0.2)
+    local was
+    was=$(default_network)
     off=$(adb shell date +%s%3N | tr -d '\r')
     adb shell svc wifi disable
     sleep 3
-    change=$(printf '{"filling": %s, "wifiOffMs": %s, "after": "%s"}' "$filling" "$off" "$(default_network)")
+    change=$(printf '{"filling": %s, "wifiOffMs": %s, "before": "%s", "after": "%s"}' "$filling" "$off" "$was" "$(default_network)")
   fi
   before=$(wait_for before 420)
   [[ $name != change ]] || adb shell svc wifi enable
