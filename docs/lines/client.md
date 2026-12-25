@@ -27,7 +27,7 @@ Branches outside `claude/release-v0` wait on the owner: the two
 APIs' (§Waits), §PRs' drafts, `claude/device-round-3`, `claude/phone-run`.
 12-24: the report's `memory` (schema 5): `claude/view-memory-report`.
 12-25: early controls, slice kept (#862, in #873).
-12-25: the page's failures tested, five readings owed a fix: `claude/page-failures-shown`.
+12-25: the page's failures tested and seven readings fixed (`claude/page-failures-shown-fix`, carrying `claude/page-failures-shown`); a refusal before the picture and a missing pair, unseen on a phone, owed a fix.
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751) in `claude/release-gather-5`.

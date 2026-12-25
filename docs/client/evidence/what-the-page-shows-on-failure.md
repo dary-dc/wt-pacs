@@ -94,5 +94,15 @@ Same fixtures and limits as §Method.
 Mutants: one per change, each failing its test (`failure-check.mjs`, `screen.test.mjs`, `controller.test.mjs`); the
 log is `claude/work-ledger:docs/queue/PAGE-FAILURES-SHOWN-FIX/mutants.log`.
 
-Still not seen on a phone: a refusal before the first picture (5) and a missing pair are on the status line, which a
-touch screen shows only on a tap; the picture is black and nothing says why until then. Measured above at 412 px.
+**Still not seen on a phone (measured, 412 px with touch):** a refusal before the first picture (5) leaves the screen
+black, its reason on the status line, which a touch screen shows only on a tap; a missing pair reads `AV1 view`, its
+reason on the status line, hidden there and past the cut at 800 px. Each is owed a fix with its review: the refusal's
+reason where a withheld slice's shows, the missing pair's in the quality label.
+
+**The downloader test's one failure in 24 (measured).** `downloader.test.mjs` failed once beside a release build, its
+line lost. Under 8 busy loops on the 4 cores it failed 1 run in 18: `both down` read the failure of an earlier test's
+world, `decoder 1 answered nothing in 10000 ms`. Two worlds (*start on need*, *a crash is recovered*) left hand-fed
+decoders owing frames; 10 s later their deadline posted into the shared message list about 0.4 s before `both down`
+read it, so load decides the order. The IndexedDB test's 3 s stand-in is not the cause: that test took 23–40 ms, loaded
+or not. Fixed in the test: both worlds answer what they owe before they end; no late deadline fires after it (read by a
+line printed at each, three runs). Loaded reruns: see the work's status.
