@@ -312,7 +312,6 @@ export class Controller {
     return [...levels, ...order.map((i) => this.#whole(i))];
   }
 
-  /** The store's key for frame `i`'s whole frame. */
   #whole(i) {
     return this.#level ? this.#n + i : i;
   }
