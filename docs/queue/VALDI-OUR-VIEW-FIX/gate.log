@@ -1,0 +1,14 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+== doc steps of scripts/gate.sh run directly at 321383814; the full gate stopped at prerequisites (no WASM client build in this container); CI did not run
+comment budget ok
+rc=0
+line docs checked
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 543 files, 5470 links, 6776 backticked paths (444 named beside their commit or removal); 3 unresolved
+links rc=1
+
+OK
+== the 3 unresolved links are the same at 9fbdf695a (before this row), none in files this row touched. Line-doc size on claude/valdi-our-view merged onto claude/channels-joined in a scratch tree: all within 12 288 bytes (app.md 9765).
