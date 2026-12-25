@@ -1,6 +1,6 @@
 // node client/viewer/screen.test.mjs — what the page writes of a shown frame says one thing of it.
 import assert from "node:assert/strict";
-import { cacheText, labelOf, lastError, losslessAskable, markOf, telemetryText, numberOf, overlayText, panelOn, unfoldOnTap, withExtras } from "./screen.js";
+import { cacheText, labelOf, lastError, losslessAskable, markOf, noticeOf, noticeOn, telemetryText, numberOf, overlayText, panelOn, unfoldOnTap, withExtras } from "./screen.js";
 
 const lossy = { q: 8, g: 16, depth: 10, bitsStored: 12 };
 const about = { route: "htj2k", wireBytes: 2048, decodeMs: 3 };
@@ -125,5 +125,59 @@ assert.equal(cacheText(next), "cached 40; read from the cache 3");
 assert.equal(numberOf(47, 96, { i: 47 }), "48 / 96");
 assert.equal(numberOf(47, 96, { i: 46 }), "48 / 96 · …");
 assert.equal(numberOf(0, 96, null), "1 / 96 · …");
+
+const UA = {
+  chrome: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  edge: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0",
+  samsung: "Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/26.0 Chrome/122.0.0.0 Mobile Safari/537.36",
+  firefox: "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0",
+  safari: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
+  chromeIos: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1",
+};
+const RECOMMENDS = /^Made for Chrome, Edge and other Chromium browsers\./;
+const IOS = /iPhone or iPad.*not fully supported yet/;
+
+/** Chrome, Edge and Samsung Internet, all Chromium, get no notice; Firefox and Safari on a computer are told the Chromium browsers are the ones the viewer is made for. */
+for (const b of ["chrome", "edge", "samsung"]) assert.equal(noticeOf({ userAgent: UA[b] }), null, b);
+for (const b of ["firefox", "safari"]) assert.match(noticeOf({ userAgent: UA[b] }), RECOMMENDS, b);
+
+/** Chrome on an iPhone is WebKit, and so is an iPad's Safari that asks for a computer's pages: told this device is not fully supported, never to install Chrome. */
+for (const nav of [{ userAgent: UA.chromeIos, maxTouchPoints: 5 }, { userAgent: UA.safari, maxTouchPoints: 5 }]) {
+  assert.match(noticeOf(nav), IOS, nav.userAgent);
+  assert.doesNotMatch(noticeOf(nav), /Chrome|Edge|install/, nav.userAgent);
+}
+
+const fakeDoc = () => {
+  const made = (tag) => ({ tag, hidden: false, children: [], attrs: {}, append(...c) { this.children.push(...c); }, setAttribute(k, v) { this.attrs[k] = v; } });
+  return { body: { first: null, prepend(e) { this.first = e; } }, createElement: made };
+};
+const memory = () => {
+  const m = new Map();
+  return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
+};
+
+/** The notice goes on top of the page with its words and a close button; closed, it hides, and this browser does not show it again; a Chromium browser gets none. */
+{
+  const s = memory();
+  const doc = fakeDoc();
+  const n = noticeOn(doc, { userAgent: UA.firefox }, s);
+  assert.equal(doc.body.first, n);
+  assert.match(n.children[0], RECOMMENDS);
+  const close = n.children[1];
+  assert.equal(close.attrs["aria-label"], "Close");
+  close.onclick();
+  assert.equal(n.hidden, true);
+  assert.equal(noticeOn(fakeDoc(), { userAgent: UA.firefox }, s), null);
+  assert.equal(noticeOn(fakeDoc(), { userAgent: UA.chrome }, memory()), null);
+}
+
+/** Where storage throws the notice is still shown and still closes; it is shown again at the next page, never hidden by an error. */
+{
+  const broken = { getItem() { throw new Error("denied"); }, setItem() { throw new Error("denied"); } };
+  const n = noticeOn(fakeDoc(), { userAgent: UA.safari }, broken);
+  assert.doesNotThrow(() => n.children[1].onclick());
+  assert.equal(n.hidden, true);
+  assert.notEqual(noticeOn(fakeDoc(), { userAgent: UA.safari }, broken), null);
+}
 
 console.log("screen: ok");

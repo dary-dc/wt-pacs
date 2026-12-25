@@ -645,6 +645,11 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   `head.js` is the 18th: a preload placed before it moves it, and the metadata after it, a round trip later, so a new
   preload goes after it (*measured* 2026-12-11, VIEW-DK-BUILD-FIX-2: `view/presets.js` before it cost the first picture
   x1.056, +74 ms, on the relay's LTE form; after it, a tie; `lab/view-dk/opening/`).
+* **The notice.** A browser not built on Chromium sees one line on top of the list and of the viewer: on a computer, that
+  the viewer is made for Chrome, Edge and other Chromium browsers; on an iPhone or iPad, where every browser is WebKit,
+  only that this device's browsers are not fully supported yet. Its button hides it for good in that browser. On the viewer
+  its height comes off the picture's top before the view is sized (`viewer/screen.js` `noticeOn`; the engine by
+  `viewer/telemetry.js` `browserOf`, which takes an iPad asking for a computer's pages, a Mac with a touch screen, for iOS).
 * **Data usage.** A setting on the series list, *data usage*, beside its other options, chooses one of four presets in
   order of data used: *on demand* (only the frame looked at), *nearby* (the default: the frames around the reader that
   fit in memory), *wider* (also ten seconds of the link further on, kept coded on the device) and *whole series* (every

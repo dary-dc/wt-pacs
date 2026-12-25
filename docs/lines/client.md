@@ -31,7 +31,7 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 12-25: early controls, slice kept (#862, in #873); a test's timer leak (#893).
 12-25, in gather 9: #872 (the ask-during-fill red was its wait,
 [evidence](../client/evidence/fill-stops-after-ask.md)), #827 (`linkOwed`); #839 reverted, open.
-12-25, in gather 10: #894 (uncalled code out), #895 (the owner's removals, `--hold-sessions` kept).
+12-25, in gather 10: #894 (uncalled code out), #895 (the owner's removals, `--hold-sessions` kept), #887 (the notice off Chromium).
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751), gather 5.

@@ -105,16 +105,22 @@ export const errorCode = (e) => String(e).split(":")[0].replace(/[^a-z ]/gi, "")
 const ENGINES = [["firefox", /Firefox\/(\d+)/], ["chromium", /Chrom(?:e|ium)\/(\d+)/], ["webkit", /Version\/(\d+)[.\d]* (?:Mobile\/\S+ )?Safari/]];
 const SYSTEMS = [["android", /Android/], ["ios", /iPhone|iPad|iPod/], ["windows", /Windows/], ["macos", /Mac OS X/], ["linux", /Linux|X11/]];
 
-/** What makes two reports comparable, and nothing finer: the engine and its major version, the system's family, cores, memory, screen, renderer kind. */
-export function deviceOf({ userAgent, maxTouchPoints, hardwareConcurrency, deviceMemory, connection }, { width, height, dpr }, renderer) {
+/** The browser's engine, its major version and the system's family; an iPad asking for a computer's pages says it is a Mac, but has a touch screen. */
+export function browserOf(userAgent, maxTouchPoints = 0) {
   const named = SYSTEMS.find(([, re]) => re.test(userAgent))?.[0] ?? "other";
   // An iPad's Safari sends the Mac's agent, and no Mac has a touch screen: docs/app/evidence/readers-devices.md §Our own readers.
   const system = named === "macos" && maxTouchPoints > 1 ? "ios" : named;
   // On iOS every browser is WebKit, its version the system's; Safari's `OS` is frozen at 18 from iOS 26, its `Version` is not.
   const [engine, major] = system === "ios" ? ["webkit", (userAgent.match(/Version\/(\d+)/) ?? userAgent.match(/OS (\d+)_/))?.[1]]
     : ENGINES.map(([e, re]) => [e, userAgent.match(re)?.[1]]).find(([, v]) => v) ?? ["other"];
+  return { engine, major: major ? Number(major) : null, system };
+}
+
+/** What makes two reports comparable, and nothing finer: the engine and its major version, the system's family, cores, memory, screen, renderer kind. */
+export function deviceOf({ userAgent, maxTouchPoints, hardwareConcurrency, deviceMemory, connection }, { width, height, dpr }, renderer) {
+  const { engine, major, system } = browserOf(userAgent, maxTouchPoints);
   return {
-    engine, major: major ? Number(major) : null, system, mobile: system === "ios" || /Mobi|Android/.test(userAgent),
+    engine, major, system, mobile: system === "ios" || /Mobi|Android/.test(userAgent),
     cores: hardwareConcurrency ?? null, memoryGB: deviceMemory ?? null, link: connection?.effectiveType ?? null,
     screen: { width: Math.round(width), height: Math.round(height), dpr },
     renderer: renderer === null ? null : softwareRenderer(renderer) ? "software" : "hardware",

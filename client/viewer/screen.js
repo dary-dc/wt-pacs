@@ -1,4 +1,5 @@
 /** What the page writes of a shown frame: its mark, the overlay's line and the status line's error. client/README.md §The page */
+import { browserOf } from "./telemetry.js";
 
 export function withExtras(href, q) {
   const on = ["strip", "telemetry", "overlay"].filter((k) => q.get(k) === "1").map((k) => `${k}=1`).join("&");
@@ -78,3 +79,30 @@ export function telemetryText(m, before) {
 }
 
 export const cacheText = (m) => `cached ${m.cached.ahead + m.cached.decoded}; read from the cache ${m.fromCache}`;
+
+const NOTICE_CLOSED = "wt-pacs.notice";
+
+/** The notice's words for a browser not built on Chromium, else null; every browser on an iPhone or iPad is WebKit, so none is named to install there. */
+export function noticeOf({ userAgent, maxTouchPoints }) {
+  const { engine, system } = browserOf(userAgent, maxTouchPoints);
+  if (engine === "chromium") return null;
+  return system === "ios" ? "On an iPhone or iPad the viewer may be slow or not work properly: this device's browsers are not fully supported yet."
+    : "Made for Chrome, Edge and other Chromium browsers. In this browser it may be slow or not work properly.";
+}
+
+/** Puts the notice due to this browser on top of `doc`'s body, until its button hides it for good; returns it, or null where none is due or it was closed. */
+export function noticeOn(doc, nav = globalThis.navigator, storage = globalThis.localStorage) {
+  const text = noticeOf(nav);
+  const closed = () => { try { return storage.getItem(NOTICE_CLOSED) === "1"; } catch { return false; } };
+  if (text === null || closed()) return null;
+  const notice = Object.assign(doc.createElement("p"), { id: "notice" });
+  const close = Object.assign(doc.createElement("button"), { type: "button", textContent: "×", title: "Close" });
+  close.setAttribute("aria-label", "Close");
+  close.onclick = () => {
+    notice.hidden = true;
+    try { storage.setItem(NOTICE_CLOSED, "1"); } catch {}
+  };
+  notice.append(text, close);
+  doc.body.prepend(notice);
+  return notice;
+}
