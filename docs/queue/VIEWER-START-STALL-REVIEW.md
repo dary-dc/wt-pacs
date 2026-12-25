@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 06:37 UTC
-heartbeat: 2026-12-25 06:37 UTC
+heartbeat: 2026-12-25 06:45 UTC
 by: rBNgvbL4
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ End: "ready to merge: branch, commit" or fix rows appended to the queue file.
 
 ## Resume
 
+2026-12-25 06:45 UTC: 07:05 checks so far: protocol 5687b66b2 before run 51718621527 (c1926eb45); rows identical to the artifact; 6 of 45 / 0 of 60 / 0 of 60 recomputed; 9 pending files, each an unread 723-729 B GET on the server end; tiny_http pool source quoted verbatim; host repro rerun (67 of 100); plugin test rerun stubbed and both tiny_http mutants fail; response Connection header ruled out as a simpler fix (tiny_http drops it). Next: gate on a scratch merge onto release-v0 (bf7b39065), then findings and result
 2026-12-25 06:37 UTC: claimed. Next: the brief.
 
 ## Result
