@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 01:18 UTC
-heartbeat: 2026-12-25 01:29 UTC
+heartbeat: 2026-12-25 01:35 UTC
 by: pe3iKSnZ
-outputs: claude/app-features-by-route, 40623f45b
+outputs: claude/app-features-by-route, ded7ccb6f
 
 ## Resume
 
+2026-12-25 01:35 UTC: 01:35 protocol 3 (Lockdown) df867b9a9, its tools ded7ccb6f; runs 51701988023 (40623f45b, protocol 2) and the next (ded7ccb6f, protocols 2+3) of wkwebview-webtransport.yml; next: download artifacts into docs/app/evidence/features-by-route/probe/<run>/webtransport/, write results; items 11, 13 to a follow-up row
 2026-12-25 01:29 UTC: 01:30 tools pushed 40623f45b (wkwebview-webtransport.yml; local Chromium check: all three arms exact). Next: read the run (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/app-features-by-route), copy its artifact to probe/<run>/webtransport/, write §Results 2; then part (2) items 11-13
 2026-12-25 01:23 UTC: 02:00 protocol 2 pre-registered ebe144246 (probe.md §Protocol 2); next: wt_server.py --max-sessions + settings log, features.js series case, ios-webtransport.sh, new workflow wkwebview-webtransport.yml; push, wait for the run
 2026-12-25 01:20 UTC: 01:40 claimed; read WebKit 7624.5.3.10.4 NetworkTransportSessionCocoa.mm (SETTINGS live in closed Network.framework), IETF drafts 02-15, aioquic 1.2.0 and wtransport 0.7.2 SETTINGS; next: pre-register §Protocol 2 in probe.md on claude/app-features-by-route, then the series-server + settings arms in app-features-probe.yml
