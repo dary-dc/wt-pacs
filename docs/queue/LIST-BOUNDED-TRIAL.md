@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 18:45 UTC
-heartbeat: 2026-12-25 18:45 UTC
+heartbeat: 2026-12-25 18:51 UTC
 by: Ag7UMMBv
-outputs: (none yet)
+outputs: claude/list-bounded 7a84210ac
 
 ## Plan
 
@@ -21,6 +21,7 @@ If step 4's fix has not landed when 1-3 are pushed, the row ends blocked on it, 
 
 ## Resume
 
+2026-12-25 18:51 UTC: 18:20 step 1a done: --begin-under-cwnd at 7a84210ac (tests mutated: no wait → [0,1,2,3,9]; < as <=). Next: ?want= opening want (session.ts + server), rig arms A(askDepth 4), A+839, L, B, then SMALL.
 2026-12-25 18:45 UTC: claimed. Next: the brief.
 
 ## Result
