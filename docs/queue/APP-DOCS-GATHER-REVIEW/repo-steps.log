@@ -1,0 +1,92 @@
+repo steps of scripts/gate.sh run by hand on the scratch merge of claude/app-docs-gather 71a22ae33 onto claude/release-v0 851d5130c (1209adf42), 2026-12-25 13:57 UTC
+== scripts/comment_budget.sh
+comment budget ok
+exit 0
+== python3 scripts/check_links.py
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 562 files, 5556 links, 6911 backticked paths (447 named beside their commit or removal); 3 unresolved
+exit 1
+== python3 scripts/check_links_test.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.006s
+
+OK
+exit 0
+== scripts/check_personal_paths.sh
+docs/app/evidence/features-by-route/probe/51716190582/server.log:11:[2m2026-12-25T03:23:08.644305Z[0m [32m INFO[0m [2mseries_server::transport::banner[0m[2m:[0m series-server ready (Media-complete) [3mwt_url[0m[2m=[0mhttps://127.0.0.1:4433/ [3mseries[0m[2m=[0m~/work/wt-pacs/wt-pacs/out/build/series/series.sbnd
+docs/app/evidence/features-by-route/probe/51720677422/series-server-listed.log:3:series=~/work/wt-pacs/wt-pacs/out/build/series/series.sbnd
+docs/app/evidence/features-by-route/probe/51720677422/series-server-listed.log:11:[2m2026-12-25T04:01:19.931201Z[0m [32m INFO[0m [2mseries_server::transport::banner[0m[2m:[0m series-server ready (Media-complete) [3mwt_url[0m[2m=[0mhttps://127.0.0.1:4434/ [3mseries[0m[2m=[0m~/work/wt-pacs/wt-pacs/out/build/series/series.sbnd
+docs/app/evidence/features-by-route/probe/setup-51715508713/series-server-listed.log:3:series=~/work/wt-pacs/wt-pacs/out/build/series/series.sbnd
+docs/app/evidence/features-by-route/probe/setup-51715508713/series-server-listed.log:11:[2m2026-12-25T03:19:07.829163Z[0m [32m INFO[0m [2mseries_server::transport::banner[0m[2m:[0m series-server ready (Media-complete) [3mwt_url[0m[2m=[0mhttps://127.0.0.1:4434/ [3mseries[0m[2m=[0m~/work/wt-pacs/wt-pacs/out/build/series/series.sbnd
+a personal path above: take it from the environment, or make it relative to the repository
+exit 1
+== bash scripts/check_lab_absent.sh
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+OK: no lab crate, source, lever or module in the images or the default build; lab/ only through head.js's gate
+exit 0
+== bash client/scripts/check_telemetry_absent.sh
+
+  test/run.mjs  24.8kb
+
+⚡ Done in 5ms
+wrote dist/session.js dist/ws-session.js ../../contract/run.mjs ../../contract/dist/{fake-session,downloader-rig,dispatch-rig}.js test/run.mjs
+FAIL: missing the WASM client: client/transport/wasm/build.sh
+exit 1
+== bash server/scripts/check_telemetry_absent.sh
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: `series-server` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.13s
+OK: no telemetry symbols, no lab controller and no lab lever in default build
+exit 0
+== line docs
+line docs checked
+== node lab/devices/plan.test.mjs
+ok: every frame's bytes are its loose file's
+ok: a bundle with another magic is refused
+all tests passed
+exit 0
+== python3 lab/devices/collector_test.py
+ok: rows: written whole, stamped
+ok: --phone-net: the phone's log beside the rows, a clock check first
+all tests passed
+exit 0
+== python3 lab/devices/phone_net_test.py
+ok: a missing adb: both clock checks are rows ([{'source': 'clock', 'refused': "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmptz38csen/no-such-adb'", 'host_before_ms': 1798207148072.9136, 'host_after_ms': 1798207148073.6594, 'host_ms': 1798207148073.6667}, {'source': 'clock', 'refused': "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmptz38csen/no-such-adb'", 'host_before_ms': 1798207148374.6636, 'host_after_ms': 1798207148375.4055, 'host_ms': 1798207148375.417}])
+ok: a missing adb: each follower is a row ({'ip', 'logcat'})
+ok: a hung adb: both clock checks are rows ([{'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmppyeh3d8h/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798207148376.4602, 'host_after_ms': 1798207148577.7236, 'host_ms': 1798207148577.7366}, {'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmppyeh3d8h/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798207148578.982, 'host_after_ms': 1798207148780.3, 'host_ms': 1798207148780.3123}])
+exit 0
+== python3 lab/visit-report/pauses_test.py
+exit 0
+== python3 -I lab/app-client-cost/costs_test.py
+  File "/tmp/claude-0/wtm/lab/app-client-cost/costs_test.py", line 6, in <module>
+    from costs import arms_own, cost, exact_page, kills, ratios, rows
+ModuleNotFoundError: No module named 'costs'
+exit 1
+== python3 -I lab/viewer-shell/android/bench_read_test.py
+  File "/tmp/claude-0/wtm/lab/viewer-shell/android/bench_read_test.py", line 3, in <module>
+    from bench_read import verdict
+ModuleNotFoundError: No module named 'bench_read'
+exit 1
+== python3 -I lab/viewer-shell/channels/read_test.py
+  File "/tmp/claude-0/wtm/lab/viewer-shell/channels/read_test.py", line 3, in <module>
+    from read import cells, nearest_rank, offset
+ModuleNotFoundError: No module named 'read'
+exit 1
+== (cd lab/app-client-cost && python3 costs_test.py)  [the -I runs above fail on the sibling import only]
+
+OK
+== (cd lab/viewer-shell/android && python3 bench_read_test.py)  [the -I runs above fail on the sibling import only]
+
+OK
+== (cd lab/viewer-shell/channels && python3 read_test.py)  [the -I runs above fail on the sibling import only]
+
+OK
