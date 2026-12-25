@@ -1213,6 +1213,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | NATIVE-TRANSPORT-ARMS-REVIEW | 12-25 16:40 | NATIVE-TRANSPORT-ARMS done | blind, §Reviews; not merged | 12-29 20:00 |
 | NATIVE-TRANSPORT-ARMS-CHANGE (NATIVE-TRANSPORT-ARMS, 12-25: its step 3, appended as its brief allows) | 12-25 19:30 | — | `claude/native-transport-arms-change` from `claude/release-v0`; a section of `docs/transport/evidence/native-transport-arms.md` (on `claude/native-transport-arms`, PR 900), the protocol first; a draft PR | 12-29 20:00 |
 | NATIVE-TRANSPORT-ARMS-CHANGE-REVIEW | 12-25 19:30 | NATIVE-TRANSPORT-ARMS-CHANGE done | blind, §Reviews; not merged | 12-29 23:00 |
+| NATIVE-TRANSPORT-ARMS-FIX (appended by NATIVE-TRANSPORT-ARMS-REVIEW, 12-25: B1 the deploy image, B2 the mutants shown on every arm) | 12-25 21:10 | — | `claude/native-transport-arms`, commits on PR 900 | 12-29 12:00 |
+| NATIVE-TRANSPORT-ARMS-FIX-REVIEW | 12-25 21:10 | NATIVE-TRANSPORT-ARMS-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | WIRELESS-COMPUTER-QUIC (the app-routes session, 12-25: what a native QUIC gives a computer on Wi-Fi that a browser's does not) | 12-25 16:40 | — | `claude/wireless-computer-quic` from `claude/release-v0`; one evidence page, theory from what is on file; a draft PR into it | 12-27 20:00 |
 | WIRELESS-COMPUTER-QUIC-REVIEW | 12-25 16:40 | WIRELESS-COMPUTER-QUIC done | blind, §Reviews; not merged | 12-28 20:00 |
 | COMPUTER-RECEIVE-COST (WIRELESS-COMPUTER-QUIC's cell, 12-25) | 12-25 18:00 | — | `claude/computer-receive-cost` from `claude/release-v0`; CI runners, a new workflow; a draft PR into it | 12-29 20:00 |
@@ -9606,6 +9608,25 @@ where the arm says on must show the difference, or the page says the switch cann
 
 As §Reviews; also check that every platform client is set as its documentation advises for a change of network, and
 name the setting it lacks if it is not.
+
+### NATIVE-TRANSPORT-ARMS-FIX (appended by NATIVE-TRANSPORT-ARMS-REVIEW, 2026-12-25)
+
+*Plan, simplest first.* On `claude/native-transport-arms` (PR 900), from `docs/queue/NATIVE-TRANSPORT-ARMS-REVIEW/findings.md`.
+**B1**: `deploy/Containerfile` copies `lab/native-arms`'s `Cargo.toml` and `src` as it does every other lab member; checked by
+PR 900's `deploy` job green. **B2**: a mutant passes only when its check fires on **every** arm it names (the run no longer
+ends at the first fire; the rule in `checks.mjs` with a test that fails on today's any-visit rule, mutated); `cubic` run where
+a cubic visit completes so `ss` reads it (*derived* in the findings: `b3-150`'s cannot, `c40` can), NH2 and NWS each `VOID`
+for `cubic` read; mode `mutants` rerun on a runner and its rows committed under `rows/native/mutants/`; §11 *Interventions*
+corrected in place (CLAUDE.md §Docs): what run 51823178945 showed and what the new run shows, arm by arm. **m1 to m4** as
+worded. Ruled out: rerunning the counted run (the counted rows carry each check's property, the findings' *What holds*;
+the verdict is not moved). Checked by: the new mutant run's jobs and rows read arm by arm; `scripts/gate.sh` or CI's gate
+and `deploy` on PR 900; the line-doc size step on the branch merged onto `claude/release-v0` in a scratch tree.
+
+### NATIVE-TRANSPORT-ARMS-FIX-REVIEW
+
+Blind, §Reviews: B1 (`deploy` green on PR 900) and B2 (every mutant fired on every arm it names, read from the committed
+rows; the new test fails on the old rule and on a mutant) closed, m1 to m4 as worded, §11's verdict unchanged, nothing
+else changed; ends "ready to merge: branch, commit" or fix rows.
 
 ### WIRELESS-COMPUTER-QUIC (the app-routes session, 2026-12-25)
 

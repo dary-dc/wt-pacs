@@ -14,7 +14,7 @@ Blind review (session `6YKp47rr`; the work's `dKpJ7aNk`), 2026-12-25, of `claude
   0.95–1.22 s; NQS 1.08–1.15 s and 1.92–2.04 s, so "half (`c150`) to seven eighths (`c40`)" holds (0.51, 0.88).
 * **The counted rows carry each check's property directly** (read here from every row): `tcpCongestion` `bbr` on 638 of
   640 NH2 and NWS visits (the two others are the two `VOID`, nothing read); the banner's `congestion=bbr` (and
-  `lab_get=` for NH3) on all 1 280 QUIC visits; every delivered frame `exact` on all 1 600 native visits; frame 40 before
+  `lab_get=` for NH3) on all 1 280 QUIC visits; every delivered frame `exact` on all 1 920 native visits; frame 40 before
   every owed fill frame but one on 479 of 480 NQS, NH3 and NH2 jumps (the other a `TIMEOUT` with no ask). So the
   verdict, C on every lossy form, stands on these rows.
 * **Merged onto `claude/release-v0` `f238db911`** in a scratch tree: no conflict; line docs within 12 288 bytes;
