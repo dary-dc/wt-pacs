@@ -1,0 +1,18 @@
+
+== client: the native core's decode — every committed frame digest of the product's forms, through ingest/tools.sh's dav1d and OpenJPH, lossless AV1 refused by name — and its view module's want, store, credits and hand-over
+SKIPPED: the native decode needs ingest/tools.sh's build (INGEST_BUILD=...)
+
+== client: the native core over raw QUIC, against the server and a WebTransport client
+
+   (40 s)
+
+== client: the native painter's tests, and its 1:1 cells against the browser suite's CPU reference (wgpu on Mesa lavapipe)
+SKIPPED: the native painter check needs numpy (PYTHON=...) and Mesa lavapipe (mesa-vulkan-drivers)
+
+== client: the native window under Xvfb with every paint thread, each paint read back from its surface against the CPU reference
+SKIPPED: the native window check needs Mesa lavapipe, ingest/tools.sh's build, Xvfb and xdotool
+
+GATE OK in 40 s, parts native; skipped:
+  SKIPPED: the native decode needs ingest/tools.sh's build (INGEST_BUILD=...)
+  SKIPPED: the native painter check needs numpy (PYTHON=...) and Mesa lavapipe (mesa-vulkan-drivers)
+  SKIPPED: the native window check needs Mesa lavapipe, ingest/tools.sh's build, Xvfb and xdotool
