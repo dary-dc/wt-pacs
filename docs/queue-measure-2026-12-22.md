@@ -1104,6 +1104,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | PLAN-PARITY-RUST-REVIEW | 12-25 13:30 | PLAN-PARITY-RUST done | blind, §Reviews; not merged | 12-29 12:00 |
 | VALDI-OUR-VIEW (the app-routes session, 12-25: can a view our GPU painter draws sit in a Valdi screen, and in a Skip one) | 12-25 13:30 | — | `claude/valdi-our-view` from `claude/channels-joined`; a section of `routes-wide-search.md`; a draft PR into it | 12-28 12:00 |
 | VALDI-OUR-VIEW-REVIEW | 12-25 13:30 | VALDI-OUR-VIEW done | blind, §Reviews; not merged | 12-28 20:00 |
+| VALDI-OUR-VIEW-FIX (appended by VALDI-OUR-VIEW-REVIEW, 12-25: B1, M1, M2) | 12-25 14:50 | — | `claude/valdi-our-view`; PR 878 updated | 12-28 12:00 |
+| VALDI-OUR-VIEW-FIX-REVIEW | 12-25 14:50 | VALDI-OUR-VIEW-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 | IPHONE-BY-THE-MINUTE (the app-routes session, 12-25: a real iPhone without owning one) | 12-25 13:30 | — | `claude/iphone-by-the-minute` from `claude/channels-joined`; one evidence page; a draft PR into it | 12-27 20:00 |
 | IPHONE-BY-THE-MINUTE-REVIEW | 12-25 13:30 | IPHONE-BY-THE-MINUTE done | blind, §Reviews; not merged | 12-28 12:00 |
 | IPHONE-CELL-KIT (the app-routes session, 12-25: the iPhone cell, ready to run on any iPhone) | 12-25 13:30 | IPHONE-BY-THE-MINUTE-REVIEW done | `claude/iphone-cell-kit` from `claude/app-shell-phone-cell`; the protocol, the app and its reader, run on the simulator; a draft PR into it | 12-29 12:00 |
@@ -1111,7 +1113,7 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | SWIFT-SCREENS-TRIAL (the app-routes session, 12-25: the iPhone's screens in Swift over our core, against the Compose trial) | 12-25 13:30 | — | `claude/swift-screens-trial` from `claude/release-v0`; `lab/swift-app/`, a CI job on the simulators and one evidence page; a draft PR into it | 12-29 12:00 |
 | SWIFT-SCREENS-TRIAL-REVIEW | 12-25 13:30 | SWIFT-SCREENS-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
 | CHANNELS-DESKTOP-REVIEW | 12-25 13:45 | CHANNELS-DESKTOP done | blind, §Reviews; PR 875, not merged | 12-28 12:00 |
-| APP-ORDER-AGAIN (the app-routes session, 12-25: the order of the app routes with everything of the 25th in, one page for the owner) | 12-25 13:30 | APP-DOCS-GATHER-REVIEW done, ARM-DECODE-SIMD-REVIEW done, PLAN-PARITY-RUST-REVIEW done, VALDI-OUR-VIEW-REVIEW done, IPHONE-BY-THE-MINUTE-REVIEW done, SWIFT-SCREENS-TRIAL-REVIEW done, CHANNELS-DESKTOP-REVIEW done | `claude/app-order-again` from `claude/app-docs-gather`, the branches of those rows merged in; a draft PR into it | 12-29 20:00 |
+| APP-ORDER-AGAIN (the app-routes session, 12-25: the order of the app routes with everything of the 25th in, one page for the owner) | 12-25 13:30 | APP-DOCS-GATHER-REVIEW done, ARM-DECODE-SIMD-REVIEW done, PLAN-PARITY-RUST-REVIEW done, VALDI-OUR-VIEW-REVIEW done, VALDI-OUR-VIEW-FIX-REVIEW done, IPHONE-BY-THE-MINUTE-REVIEW done, SWIFT-SCREENS-TRIAL-REVIEW done, CHANNELS-DESKTOP-REVIEW done | `claude/app-order-again` from `claude/app-docs-gather`, the branches of those rows merged in; a draft PR into it | 12-29 20:00 |
 | APP-ORDER-AGAIN-REVIEW | 12-25 13:30 | APP-ORDER-AGAIN done | blind, §Reviews; not merged | 12-29 23:00 |
 | RELEASE-GATHER-7-ON-TIP (the coordinating session, 12-25: PR 854 brought onto the release that now holds PR 873; six files conflict) | 12-25 14:05 | RELEASE-GATHER-7-FIX done | `claude/release-gather-7`, PR 854 | 12-26 20:00 |
 | RELEASE-GATHER-7-ON-TIP-REVIEW | 12-25 14:05 | RELEASE-GATHER-7-ON-TIP done | blind, §Reviews; ends "ready to merge: branch, commit"; the coordinating session merges on the owner's standing yes | 12-27 12:00 |
@@ -8564,6 +8566,14 @@ As §Reviews; also add three gesture lists of your own, one with a jump during a
 ### VALDI-OUR-VIEW-REVIEW
 
 As §Reviews; also open the source of every cell that lets Valdi stand or fall, at the commit named.
+
+### VALDI-OUR-VIEW-FIX (appended by VALDI-OUR-VIEW-REVIEW, 2026-12-25: B1; M1, M2; m1 to m4)
+
+*Plan.* From `docs/queue/VALDI-OUR-VIEW-REVIEW/findings.md`. Decided: §7's text only; the verdict (Valdi stands, to a trial) is not reopened. On `claude/valdi-our-view`, simplest first, each corrected in place as `docs/adr/disk-access.md` §2 does (the claim, what refutes it, the corrected claim), quoting the source lines the findings name at Valdi `2b02652b8`: (1) B1: item 4 says the planner's `.js` files load as JavaScript (`valdi_compiled.bzl:244`, `valdi_core`'s `Long.js` loaded by `Init.js:44`) once their ES module syntax is made CommonJS (the loader's wrapper, `JavaScriptUtils.cpp:808`; the syntax point *theory*), not rewritten into TypeScript; the owner paragraph, the line doc and `routes-by-channel.md` where they carry the cost, the same; the trial adds one converted planner module loaded on both phones. (2) M1: item 2's iOS sentence names the `hitTest:` overrides, the default `super` path and the custom hit-test case through script; the trial states no custom hit test above our view. (3) M2: item 1's iOS sentence cites the `CAMetalLayer` view in `<animatedimage>`, *theory* becoming *source*. (4) m1 to m4 in one pass. Ruled out: any new reading beyond the findings' lines. Checked by: each quote re-opened at the commit; the doc steps of the gate (`scripts/gate.sh`, CI did not run, §Rules of this file); the line-doc size step on the branch merged onto `claude/channels-joined` in a scratch tree.
+
+### VALDI-OUR-VIEW-FIX-REVIEW
+
+As §Reviews: B1, M1, M2 and m1 to m4 closed against the source at `2b02652b8`; nothing else in §7 changed (`git diff`); the verdict unchanged. Ends "ready to merge: branch, commit" or fix rows.
 
 ### IPHONE-BY-THE-MINUTE (the app-routes session, 2026-12-25)
 
