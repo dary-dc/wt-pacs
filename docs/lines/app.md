@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-25 (the app's pages gathered onto the release in one merge, `claude/app-docs-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-25 (the app's pages gathered onto the release in one merge, `claude/app-docs-gather`; the 16 KB pages fix on `claude/native-libs-16k-pages`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -51,6 +51,9 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   emulator and two simulators, behaviour only, workflow `port-to-worker`; PR 870.
 * **The viewer in a Tauri app** (2026-12-25): [`../native/evidence/viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md)
   §Where the start stops, workflow `app-shell-tauri-arm`; PR 847.
+* **Native libraries on 16 KB pages** (2026-12-25): [`../app/evidence/native-libs-16k-pages.md`](../app/evidence/native-libs-16k-pages.md);
+  NDK r28 in every Android trial's job, the check `lab/devices/aligned_16k.py` before each install, workflow
+  `native-libs-16k`; on a 16 KB emulator. Owed: the same on `claude/link-ring-lean` and `claude/rust-app-trial`.
 * **Not gathered:** `claude/paint-under-page-android` and `claude/webview-fetch-fill-cell` (their pages rest on client and
   server code of their own, on a base 980 commits behind the release).
 
