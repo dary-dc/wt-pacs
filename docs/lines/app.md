@@ -67,6 +67,11 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   texture), the hardware decoders (none for HTJ2K), what each route writes again; `claude/channels-native-code`, a draft
   PR into `claude/page-native-channels`; its review next, then the joined page.
 
+* **Every channel in the cross-platform frameworks** (2026-12-25): [`../app/evidence/channels-cross-platform.md`](../app/evidence/channels-cross-platform.md),
+  React Native, Flutter, MAUI, Capacitor, Cordova, Tauri, NativeScript, Compose Multiplatform: each channel and the three
+  answers (a frame with no copy, our core from its own thread, a forced link); read and theory; `claude/channels-cross-platform`, PR 865,
+  a draft PR into `claude/page-native-channels`; its input to the joined table (queued).
+
 ## Owed
 
 * The page's own WebTransport in each web view (queued); a change with a frame on the wire; any change on iOS, `.handover` on a `Network.framework` part among them; the
