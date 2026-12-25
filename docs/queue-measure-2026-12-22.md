@@ -1241,6 +1241,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | COMPUTER-NATIVE-REASONS-FIX-REVIEW | 12-25 22:20 | COMPUTER-NATIVE-REASONS-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | NATIVE-LIBS-16K-PAGES (the app-routes session, 12-25: our Android libraries are not built for 16 KB memory pages) | 12-25 20:30 | — | `claude/native-libs-16k-pages` from `claude/app-docs-gather`; the build lines, a check in each job, a line in the app's document; a draft PR into it | 12-28 12:00 |
 | NATIVE-LIBS-16K-PAGES-REVIEW | 12-25 20:30 | NATIVE-LIBS-16K-PAGES done | blind, §Reviews; not merged | 12-29 12:00 |
+| NATIVE-LIBS-16K-BRANCHES (appended by NATIVE-LIBS-16K-PAGES, 12-25) | 12-26 00:00 | NATIVE-LIBS-16K-PAGES done | `claude/link-ring-lean` and `claude/rust-app-trial`: the NDK line and the check; a draft PR into each | 12-29 12:00 |
+| NATIVE-LIBS-16K-BRANCHES-REVIEW | 12-26 00:00 | NATIVE-LIBS-16K-BRANCHES done | blind, §Reviews; not merged | 12-29 18:00 |
 | NATIVE-CLIENT-LONG-READ (the app-routes session, 12-25: the native client's connection ends in a long read) | 12-25 21:20 | — | `claude/native-client-long-read` from `claude/release-v0`: the client's keep-alive, its test, the line in `docs/adr/transport-idle-sessions.md`; a draft PR into it | 12-28 20:00 |
 | NATIVE-CLIENT-LONG-READ-REVIEW | 12-25 21:20 | NATIVE-CLIENT-LONG-READ done | blind, §Reviews; not merged | 12-29 20:00 |
 | NATIVE-GAIN-ANDROID (the app-routes session, 12-25: what our own transport still gains on Android over today's page) | 12-25 14:45 | — | `claude/native-gain-android` from `claude/release-v0`; an emulator cell and one evidence page; a draft PR into it | 12-28 20:00 |
@@ -9942,6 +9944,21 @@ As §Reviews; recount §1's three columns.
 *Found:* `docs/queue/PHONE-SITTING-A-2026-12-25.md` §A3, the second visit: Android 16 on the phone shows an "App Compatibility" notice over the Compose trial at every launch, because `libcompose_app_core.so` and `libdecode.so` have LOAD segments not aligned to 16 KB (it also names `libandroidx.graphics.path.so` and `libjnidispatch.so`, "Unknown error"). The notice covers the picture, and an app store may refuse such a library. *Decides:* only that no native library of ours, in any Android trial, is built so. *Plan, simplest first:* quote the official page on 16 KB pages (which systems and NDK versions, the linker's flag, the stores' rule with its date); find why ours are not aligned (the NDK version, `cargo`'s linker arguments, the decoder's CMake); the one flag in the one place each build shares, for the page-kept shell, the lean ring, Compose, React Native, Flutter, Tauri and the all-Rust app; libraries of others: a version that is aligned, or named as owed. A check in each job reads every `.so` of the APK with `readelf -l` and fails by the library's name; its mutant is the flag taken out. Then one emulator run with a 16 KB system image, the picture exact and no notice. Say in one line whether the phone's costs of §A3 could move by it; do not measure that here.
 
 ### NATIVE-LIBS-16K-PAGES-REVIEW
+
+As §Reviews.
+
+### NATIVE-LIBS-16K-BRANCHES (appended by NATIVE-LIBS-16K-PAGES, 2026-12-25)
+
+*Found:* `docs/app/evidence/native-libs-16k-pages.md` §Not on this branch (on `claude/native-libs-16k-pages`, PR 938):
+the lean ring's `link-ring-lean.yml` links `libviewer_shell_carrier.so` with NDK 27.1.12297006 (4 KB, *derived* from
+that page's control); the all-Rust app's `rust-app.yml` takes the newest NDK, but nothing reads its Skia prebuilt.
+*Plan, simplest first:* on each branch, its own draft PR: (1) NDK 28.2.13676358 where 27.1 is named; (2)
+`lab/devices/aligned_16k.py` (from PR 938's branch, as it stands) run on each APK before it is installed; (3) one push
+of each branch's workflow: the check's lines in the result. A library of others refused: an aligned version, or named
+as owed. *Decides:* only that those two trials' native libraries load on 16 KB pages. No emulator run on a 16 KB image
+is owed beyond PR 938's.
+
+### NATIVE-LIBS-16K-BRANCHES-REVIEW
 
 As §Reviews.
 
