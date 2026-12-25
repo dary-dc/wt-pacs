@@ -31,6 +31,7 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 12-25: early controls, slice kept (#862, in #873); a test's timer leak (#893).
 12-25, in gather 9: #872 (the ask-during-fill red was its wait,
 [evidence](../client/evidence/fill-stops-after-ask.md)), #827 (`linkOwed`); #839 reverted, open.
+12-25, in gather 10: #894 (uncalled code out).
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751), gather 5.
@@ -58,7 +59,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 | #367 | demo tip into `claude/core` |
 | #502 | modules revalidated on every open: out of V0 (the owner, 12-15), open |
 | #382 | unified branch's review record |
-| #401 | merge queue stage A: 62 branches (`claude/merge-a-client`), reviewed 11-15, no blocker |
+| #401 | merge queue stage A: 62 branches (`claude/merge-a-client`), no blocker (11-15) |
 | #370 | the load report, superseded by the visit's |
 | #368 | the label's integrity and coding-error check ([`codecs.md`](codecs.md#optimal-quality)) |
 | #369 | a proposal kept out of the unified branch |

@@ -517,7 +517,7 @@ leaving 10 in and 11 out; the 2026-12-06 table listed 12 + 12.
 Between the page and the view worker (`view.js`, `view-worker.js` `INTENTS` and `CALLS`): **intents**, posted and
 not answered, `start {canvas, meta, decode, keepMs, size}` (a data usage preset's two numbers, `client/view/presets.js`), `show {i}`, `exact`, `display`, `size`, `play {fps,
 t0, source}`, `pause`, `trigger` (forwarded to the downloader as `check`), and a lab's `tick`; **calls**, answered
-by id, `connect`, `exactOnView`, `repaint`, `valueAt`, `telemetry`, `strip`, `close`, and a lab's `ledger`, `cine`,
+by id, `connect`, `exactOnView`, `repaint`, `telemetry`, `strip`, `close`, and a lab's `ledger`, `cine`,
 `check`; **events**, `renderer`, `progress`, `shown`, `withheld`, `waiting`, `failed {scope}`.
 
 Stamps are epoch milliseconds (`timeOrigin + now`; each context has its own `timeOrigin`), converted

@@ -42,7 +42,7 @@ The page is 334 lines. About 110 of them serve a check or a lab harness rather t
 ## 2. The view worker and the painter carry five lab settings through product signatures
 
 `ViewWorker(canvas, { …, watch, settle, watchWrites, booted, glAfterDial })` (`client/view/view.js:91`),
-`Painter(canvas, { onLost, settle })` (`client/paint/painter.js:12`), `view-worker.js`'s `start` (52–57) and
+`Painter(canvas, { onLost, settle })` (`lab/painter/painter.js:12`), `view-worker.js`'s `start` (52–57) and
 `connect` (`writer`, `holdEveryOther`, `waitAhead`, 79–112), `ledger` (149) and `check` (154);
 `controller.ledger({ flip })` (`controller.js:250–262`), `controller.ascending` (`waitAhead`, 31).
 In the demo none is set: `settle` is undefined, `watchWrites` false, `writer` none.

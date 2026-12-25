@@ -73,7 +73,6 @@ export class View {
     return { downloader, port: port2, sent: firstWant ?? [], unstarted: unstarted.promise };
   }
 
-  /** `View.dial`, then `join`. */
   connect(url, certHash, opts, issuedAt, dialled) {
     if (dialled !== undefined) return Promise.reject(new Error("View.connect dials its own downloader: one already dialled is joined with view.join(dialled, issuedAt)"));
     return this.join(View.dial(url, certHash, opts), issuedAt);
@@ -141,10 +140,6 @@ export class View {
 
   repaint() {
     return this.#call("repaint");
-  }
-
-  valueAt(x, y) {
-    return this.#call("valueAt", { x, y });
   }
 
   ledger(lab) {
