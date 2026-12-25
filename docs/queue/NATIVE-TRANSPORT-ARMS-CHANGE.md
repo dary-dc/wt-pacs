@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 20:59 UTC
-heartbeat: 2026-12-25 23:28 UTC
+heartbeat: 2026-12-25 23:29 UTC
 by: era9wYme
-outputs: claude/native-transport-arms-change 2f0dae557, draft PR 925
+outputs: claude/native-transport-arms-change e18b94876, draft PR 925
 
 ## Resume
 
@@ -17,3 +17,13 @@ outputs: claude/native-transport-arms-change 2f0dae557, draft PR 925
 2026-12-25 20:59 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: `docs/transport/evidence/native-transport-arms.md` §12 (protocol 7a511234d, amended before counted rows at 1d974a23a) and §12.6 (results) on `claude/native-transport-arms-change` e18b94876, draft PR 925 into `claude/release-v0` (holds PR 900, merged in).
+Measured, Android 16 emulator on a GitHub runner, HttpEngine 133.0.6876.3, OkHttp 5.5.1, dbts_b1 frames 0-15, loopback shaped to 20 Mbit/s, Wi-Fi lost with cellular up: run 51855914214, 10 counted rounds, 140 visits, 0 void, every frame exact; rows in `lab/native-transport-change/rows/counted/`.
+By the pre-registered rule: L-HE3. HttpEngine HTTP/3 (migration on, app re-asks after an error) ended 10/10 whole, median added wait 0.38 s against our raw QUIC migrate's -0.04 s (bar 0.5 s, inside by 0.08 s). HE2 0.66, OK2 0.72, OKWS 0.89 s: outside the bar.
+Check 3 failed: HttpEngine moved its connection in 5 of 10 switches (4 x ERR_NETWORK_CHANGED, 1 protocol error; the app's re-ask carried those); HE3-off has the same median 0.38 s plus one 14.6 s wait. The mutant fired (0/3 moved against 3/3), so the switch tells on from off.
+Ours (NQM) moved 10/10; the reader's longest wait in a switch visit 1.0 s against 1.7-2.1 s for every platform client.
+Our reconnect (NQR) lost to its implementation: lab/switch-client's make-before-break keeps frame 8 on the dead Wi-Fi connection until quinn's 30 s idle timeout, 10/10 (A 23.9 s); does not move the outcome.
+Not measured: a phone's times, the host's CPU, iPhone, no-cellular-up changes, Wi-Fi's return.
+Gate: scripts/gate.sh --quick --no-browser stops at the WASM prerequisite in this container; CI's gate on PR 925 fails at the server image build on `lab/native-arms` missing from the build context, as it does on PR 900 (not this change). Python readers' tests pass, each mutated.
+Owner: whether HttpEngine's 0.08 s margin and half-rate migration are enough to lean on it at a change, or a phone run first; and whether the switch-client reconnect's keep on Wi-Fi lost is fixed.
