@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 01:18 UTC
-heartbeat: 2026-12-25 01:21 UTC
+heartbeat: 2026-12-25 01:34 UTC
 by: gyfBGvc2
-outputs: (none yet)
+outputs: review of claude/ask-ahead-test-timing 6a9d9f8fe, PR 852; findings on claude/work-ledger
 
 ## Plan
 Blind review of claude/ask-ahead-test-timing 6a9d9f8fe (PR 852) against its brief, §Reviews (code).
@@ -21,3 +21,12 @@ Ends "ready to merge: branch, commit" or fix rows appended.
 2026-12-25 01:18 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 12-25. No blocker. ready to merge: claude/ask-ahead-test-timing, 6a9d9f8fe (PR 852 into claude/exact-own-file; not merged, per the row).
+Checked against quinn-proto 0.11.19's source: the patch re-ranks a queued stream once, loses and doubles none; applies; 0.11.19 is the newest release, no upstream fix to take.
+Rerun (measured, one 4-vCPU container, the test's 48-fill quinn-client fixture): fill streams begun when the ask ended 1-2 alone (5 runs), 1-3 in 12 full-suite runs, all green.
+Mutants redone: patch removed 37-39, red 3/3; stream not reinserted, red 2/2. Raw rows recompute to the evidence page's tables.
+One other failure in 12 full-suite runs: the known half-RTT flake (fix fd26e28a2 not in this base), not reachable by the patch.
+Minors m1-m4 (a Cargo.toml comment, the alone row's 7 vs 8, line-doc pointers, no product-level test of Media::send's order): docs/queue/ASK-AHEAD-TEST-TIMING-REVIEW/findings.md.
+Gate --quick --no-browser stops at prerequisites (no WASM build here); comment budget, line-doc size ok; CI did not run (stacked PR, 0 checks). Line doc not edited: no output branch, transport.md is 1 byte under its limit.
+For the owner: the fix is a small, correct change to the network library so a frame the reader jumps to really goes out first; the reviewer reran its test and broke the fix on purpose twice, and the test caught both.
