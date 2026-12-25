@@ -2,6 +2,7 @@
 
 Last verified 2026-12-25 (the app's pages gathered onto the release in one merge, `claude/app-docs-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 Last verified 2026-12-25 (every channel in each desktop shell). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-25 (every route by every channel, joined; Rust only, how far). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -92,6 +93,12 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   behaviour specified there; `claude/valdi-our-view`, draft PR 878 into `claude/channels-joined`; its review's
   blocker and two majors corrected in place 12-25 (the planner loads as JavaScript once CommonJS, the hit-test path, a
   Metal view in Valdi's iOS tree), verdict unchanged; the fix's review next.
+  Owed: the same for computers (queued), the port to our worker (running), Valdi's custom view read.
+* **Can the app be Rust completely** (2026-12-25): [`../app/evidence/rust-only-how-far.md`](../app/evidence/rust-only-how-far.md),
+  each need by route on both phones and the Rust toolkits from their own pages; read, not run; no Swift needed on the
+  iPhone, Android's callbacks need Java bytecode (a crate's or a toolkit's, no route needs ours, theory);
+  `claude/rust-only-how-far` from `claude/channels-joined`, draft PR 889; reviewed blind, one blocker (the web view's
+  client classes are not a must), corrected in place 2026-12-25; the fix's review next.
 
 ## Owed
 
