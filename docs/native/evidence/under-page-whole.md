@@ -23,8 +23,9 @@ change?**
 * **The page** is the release's tree, served by the app from its own files (`lab/viewer-shell/whole/site.sh`). Two
   modules are replaced, by path: `client/view/view.js` by `lab/viewer-shell/whole/view.js`, the same class and methods
   `viewer.js` calls, each a JSON message to the app, and `client/decode/wasm-glue.js` by one line that builds nothing.
-  `client/transport/`, `client/decode/` and `client/paint/` are left out, but the three files the page's own modules
-  import (`decode/depth-cut.js`, `paint/voi.js`, `paint/reference.js`). The page's one change is a line of style,
+  `client/transport/`, `client/decode/` and `client/paint/` are left out, but three files the page's own modules
+  import, or import on a path the visit does not take (`decode/depth-cut.js`; `paint/voi.js` and `paint/reference.js`, which
+  `controller.js` imports only in a function the app's view never calls). The page's one change is a line of style,
   `html, body { background: transparent }`, without which its black covers the app's view (`index.diff` in the
   rows). The visit's driver (`drive.js`) is added as a second module; it dispatches the gestures on the page's own
   elements, so the viewer's handlers run unchanged.
@@ -109,3 +110,92 @@ first counted run.
 
 **Counted for the result**: per gesture, the messages each way and their bytes (JSON characters, all ASCII but the
 label text); what the page loads and does not; the Kotlin, Swift and Rust added.
+
+## Results
+
+**Counted run**, CI 51821556002 at `de4753718`, 3 rounds; protocol pushed at `6a2a73422`, its settle rule and dialog
+answer at `b5dbbfdf3`, both before it. *Measured*, behaviour only. Rows:
+[`under-page-whole/android-run-51821556002-de4753718/`](under-page-whole/android-run-51821556002-de4753718/)IOS_ROWS.
+
+**Fixtures and their limits.** `dbts_a1-q8-g1-cut` (56 frames of 1142 × 1785, 12 bits stored, an AV1 view at Q 8, G 1, a
+depth cut to 10 bits, 4 657 899 bytes) and `dbts_a1` (its exact HTJ2K series, 67 815 143 bytes), each on its own
+`series-server --raw-quic` on the runner, over the host's loopback (the emulator's NAT, the simulator's shared stack):
+no real network's loss or delay. Android: one x86_64 emulator, Android 16 (API 36), `pixel_6` (1080 × 2400, 420 dpi),
+WebView 133.0.6943.137, the painter on SwiftShader (Vulkan). IOS_FIXTURE The page is the release's at `851d5130c`.
+The page's gestures are DOM events it dispatches on itself: the systems' touch delivery and hit testing are not
+exercised (a driven pointer has no capture: `drive.js` lets `setPointerCapture` fail, nothing else). The screens and
+read-backs are compared at one mark before and one after the return, not at each gesture.
+
+**Verdict: outcome A on Android**IOS_VERDICT. Every check of every visit passed, in every round; both mutants killed in
+round 1 (`opaque` by the picture through, `drop` by every show painted).
+
+| gesture (Android, each round alike) | page → app: messages, bytes | app → page: `shown`, bytes | frames painted, bytes differing | what the reader sees |
+| --- | --- | --- | --- | --- |
+| step (ArrowDown) | 1 `show`, 21 | 1, 208 | 1, 0 | the next slice, "AV1 view" |
+| scroll, 12 × 16 px | 24 `show`, 520 | 24, 5 008 | 24, 0 | 24 slices on, one a refresh |
+| jump (slider to 37) | 1 `show`, 22 | 1, 209 | 1, 0 | slice 38 / 56 |
+| contrast, 10 moves | 10 `display`, 1 804 | 10, 2 204 | 10, 0 | the window moved |
+| zoom, 10 moves | 20 `display`, 3 678 | 20, 4 400 | 20, 0 | twice the size |
+| pan, 10 moves | 20 `display`, 3 820 | 20, 4 400 | 20, 0 | moved by (40, 30) px |
+| reset (`0`) | 1 `display`, 145 | 1, 209 | 1, 0 | fitted again |
+| cine, 2 s | 20 `show`, 440 | 20, 4 180 | 20, 0 | 20 slices at 10 a second |
+| lossless | 1 `exact`, 16 | 2, 420 | 2, 0 | "AV1 view · fetching lossless…", then "✓ Lossless" |
+| leave 10 s and return | — | 1 (the repaint), — | 1, 0 | the same slice at once; then a step, 1 / 1 |
+
+A visit's whole exchange (round 1, *measured*): the page sent 102 messages, 12 506 bytes, of which `connect` (the
+view's metadata, 828) and `exactOnView` (the exact series' 56 digests, 1 105); the app sent 115 events, 23 420 bytes,
+100 of them `shown`. No frame byte crosses: the frames cross the network once, to the Rust (56 of 56 decoded, each
+once, in every visit, the change's included; the bytes of a frame cut by a session's end are not counted). The fill
+took 2.1–2.3 s on the emulator, the first picture 1.1 s after the page's connect (*behaviour*, not a phone's times).
+
+**On demand** (`?preset=on-demand`): every count of messages holds; a slice is painted once it lands if still under
+the hand, so a scroll of 24 shows paints 1 frame (the last) and a step 1 or 2; every gesture settles on its slice
+painted, lossless included.
+
+**What loads** (*measured*, the app's file server's log). The page asked 21 files: `index.html`, 16 of the release's
+modules (and the driver), its two metadata files and its transport file. Of `client/transport/`, `client/decode/` and
+`client/paint/` only `decode/depth-cut.js` and the stand-in `decode/wasm-glue.js`; `paint/voi.js` and
+`paint/reference.js`, kept in the tree, were never asked. `client/view/controller.js` (544 lines) and `store.js` load
+for the four names `viewer.js` takes from the controller. The release's `index.html` preloads 11 files the page never runs, refused
+(404): `transport/consumer.js`, `downloader.js`, `ts/dist/session.js`, `decode/decoder.js`, five AV1 decode modules,
+`paint/paint-worker.js` and the WASM manifest. The page's change: one line of style (`index.diff`).
+
+**The network change** (Android, *measured*; the prediction refuted). Wi-Fi went off 1.4–2.1 s into the fill (the
+route to the host moved from `wlan0` to `eth0`, the emulator's mobile network). In every round the view's session then
+stayed silent until quinn's idle timeout ended it, **30.0 s** later (the longest wait between frames 29 998–30 033 ms);
+`whole.rs` dialled again at once over the new network and the fill ended whole at 32.3–32.6 s, nothing failed, the
+reader's slice painted throughout from what had landed. The session did not move by itself. *Action*: UNDER-PAGE-WHOLE-FIX
+(appended to the work queue): the app passes the system's news of a new default network to the Rust, which dials again
+at once.
+
+**What still crosses, and B's price** (*from the code*, the release's `viewer.js` read control by control; the
+exercised ones *measured* above):
+
+| control of the release's viewer | in B | exercised |
+| --- | --- | --- |
+| slider; keys ←/→/↑/↓, PageUp/PageDown, Home/End; wheel; one-finger scroll | one `show` a slice | slider, ArrowDown, scroll |
+| finger button (slices / window); one-finger window drag; a mouse's drag (window, or pan with shift or a second button) | one `display` a move, the page holding the window from the last `shown` | finger drag |
+| two-finger pinch and pan; keys `+`, `=`, `-`, ctrl-wheel | one `display` a finger's move | pinch, pan |
+| keys `r`, `h`, `v`, `i` (rotate, flip, invert); `0` and Escape (reset) | one `display` | reset |
+| cine button; space | one `show` a frame, on the page's clock | cine |
+| lossless button; `l` | one `exact`; the label follows the `shown` events | lossless |
+| status line and quality label (tap unfolds); slice number; mark | the page's own, from `progress` and `shown` | read at each mark |
+| full screen button, `f` | the page's own (Fullscreen API in the web view) | no |
+| series list link (`?series=`) | the page's own navigation | no (one series) |
+| telemetry: report button, sending box, ask Send / Don't send, `?telemetry=1` panel | **not carried**: the app's view keeps no telemetry (`telemetry` is refused), so the panel shows the refusal and a report has no counts | no |
+| strip (`?strip=1`) | **not carried**: the view has no `strip()` | no |
+| overlay (`?overlay=1`) | partly: route `app` and wire bytes, no decode time | no |
+| renderer in the status line | "the app's", not the painter's name | read |
+
+**Added** (lines, *counted*): Rust `whole.rs` 454 and 109 in `lib.rs`/`android.rs` (shared by both systems); Kotlin
+`WholeActivity.kt` 204; Swift `Whole.swift` 187; the page's side `view.js` 166 and `wasm-glue.js` 2; the lab's `drive.js`,
+`site.sh`, `verdict.py`, `page-check.mjs` and the two `whole.sh`.
+
+**For the owner, in plain words.** The phone app can keep the viewer's own page for every button and gesture and do
+everything else itself: fetch the frames, decode them and draw them under the page. On an Android emulator and two iPhone
+simulators the release's viewer worked that way unchanged but one line of style: every step, scroll, contrast drag, zoom,
+pan, cine and the lossless button did what it does in the browser, each costing a message of about 20 to 200 bytes
+each way and never a frame. What the page loses is its telemetry panel and the strip, which would have to be rebuilt on
+the app's side. One real problem showed: when Wi-Fi went off in the middle of loading, the app's connection sat silent
+for 30 seconds before it gave up and reconnected; a fix is queued so the app reconnects as soon as the phone says the
+network changed. These are emulators and simulators, so nothing here says how fast it feels on a phone.
