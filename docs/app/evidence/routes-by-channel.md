@@ -43,8 +43,8 @@ serialising bridge inside the app on a frame's or a gesture's path.
 | **N-ru** full Rust (Slint, egui; Skia, SDL3 below wgpu: no gain over it, though Skia has a 16-bit red format) | none | none | wgpu on winit's window | **none** | **no** | *NC* §4, *WS* §3 |
 | **N-js in one process** (JavaScriptCore on iOS; Hermes, V8, QuickJS on both) | the engine's C or C++ API, no-copy `ArrayBuffer`s; interpreted on iOS | none | as N-pl | **none**; only indexes and gestures enter the engine | **no** | *EW* §1–2 |
 | **N-js on Android's JavaScriptEngine** | Kotlin ports to a sandbox process, ≥ 2 copies for bytes | none | as N-pl | **none** | **yes**, every call a message | *EW* §1–2 |
-| **Valdi** | C++, Swift or Kotlin bindings | none | our view as a `<custom-view>`, which takes a `UIView` or `View` (*source*); a GPU surface in it unread | **none** (*theory*) | **no** | *WS* §3, §6 |
-| **Skip**, SwiftUI on both | Swift's C import | none | on Android our view in a `ComposeView` (*source*); a wgpu surface in it not shown | **none** (*theory*) | **no**; +60 MB on Android | *WS* §3, §6 |
+| **Valdi** | C++, Swift or Kotlin bindings | none | our view as a `<custom-view>`, which takes a `UIView` or `View` (*source*); a GPU surface in it read, not run (*WS* §7) | **none** (*theory*) | **no** | *WS* §3, §6 |
+| **Skip**, SwiftUI on both | Swift's C import | none | on Android our view in a `ComposeView` (*source*); there Compose's own `AndroidView` (*WS* §7) | **none** (*theory*) | **no**; +60 MB on Android | *WS* §3, §6 |
 | **Lynx** | native modules, `ArrayBuffer` → `byte[]` (copies, *theory*) | none | a custom element | **none** | **no** | *WS* §5 |
 | **Qt Quick, Godot** | C ABI, GDExtension | none | `R16` with native import; Godot's `R16` "may be unsupported on mobile", then converted to float | **none** | **no** | *WS* §5 |
 
@@ -115,9 +115,9 @@ planner on one engine on an emulator and a simulator, behaviour only, decides it
 **The new route for the owner's look: Valdi** (*WS* §6). It is the one route the search found where the screens are
 written once, in TypeScript, with no web view and no link, and our painter could sit in a `<custom-view>`. Its
 native-view handover is documented: a `<custom-view>` injects a `UIView` or `View` (§4; *corrected 2026-12-25*, this
-said **not found**). Whether a Metal or Surface view in it works, and a 16-bit view, are unread: that is the step
-before any trial. Skip matters if iOS is the first platform (*RL*, not confirmed): one SwiftUI code would serve both
-phones (+60 MB on Android); on Android Compose sits in its tree by `ComposeView` (§4), a wgpu surface there not shown. N-pl,
+said **not found**). Whether a Metal or Surface view in it works was unread; read at its source, nothing stops it, and a
+trial of behaviour is next (*WS* §7, *corrected 2026-12-25*). Skip matters if iOS is the first platform (*RL*, not confirmed): one SwiftUI code would serve both
+phones (+60 MB on Android); on Android Compose sits in its tree by `ComposeView` (§4), Compose's own `AndroidView` there (*WS* §7). N-pl,
 which *WS* ranks first, is not new: it is the form item 2 above already recommends.
 
 ## 4. The deciding cells, opened again (fetched 2026-12-25 UTC)
@@ -151,7 +151,7 @@ reading of it stands, unchecked here. The trial's own reads (*RL* §7.4, *NC* an
 Read and theory throughout; no channel, framework or engine was run for this page. Its measured inputs are the other
 pages': one S23 (the link's time, *RL* §2), two iOS simulators for K-h (behaviour only), the emulator trials of the
 native routes (*RC*). No iPhone ran anything; no call cost across a binding is measured; a GPU surface inside Valdi's
-and Skip's documented native-view slots is not read; the planner's time on an interpreter is not timed. A source re-fetched is as of 2026-12-25 and a
+and Skip's documented native-view slots is read at their source, not run (*WS* §7); the planner's time on an interpreter is not timed. A source re-fetched is as of 2026-12-25 and a
 vendor's page can change. Computers are owed (above).
 
 ## For the owner, in plain words
