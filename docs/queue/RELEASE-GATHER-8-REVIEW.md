@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 07:57 UTC
-heartbeat: 2026-12-25 07:57 UTC
+heartbeat: 2026-12-25 07:58 UTC
 by: rjiBPyXk
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Decided: whether `claude/release-gather-8` (PR 873) is ready to merge into `clau
 
 ## Resume
 
+2026-12-25 07:58 UTC: Merges read: 861 tree = 4cb014328; 862 and 869 differ from git's own merge only in viewer.js and downloader.test.mjs, both exact unions; 97e74926f only the log path. Next: 869's red-without-change rerun on 2b7610d05, then CI's run at 97e74926f.
 2026-12-25 07:57 UTC: claimed. Next: the brief.
 
 ## Result
