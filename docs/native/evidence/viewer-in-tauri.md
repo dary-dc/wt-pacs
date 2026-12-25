@@ -173,6 +173,33 @@ there, 0 of 18 on the snapshot), each a stall of the plugin's serving after its 
 its 9 on each WebView (one counted run). Appended: APP-SHELL-TAURI-LOCALHOST-STALL (the plugin's loop answering each request on its own
 thread, rerun until 36 stock visits), with its review.
 
+## The plugin answering each request on its own thread (protocol, 2026-12-25)
+
+*Written by one session before the run and pushed first; its commit is cited in its results.* It decides whether
+Tauri's best Android arm is level with the plain shell on behaviour (§Which shell leads).
+
+**The change** (lab only): `lab/viewer-tauri/localhost-plugin/`, `tauri-plugin-localhost` 2.4.0's source taken in by
+`[patch.crates-io]`, its doc comments cut (`scripts/comment_budget.sh`) and one change: `req.respond(resp)` runs in a
+thread of its own (`std::thread::spawn`) instead of in the `incoming_requests()` loop. What it removes: the one serial
+write every later request waits behind. tiny_http keeps each connection's responses in order itself. Beside it, lab
+only: after each response's write, `viewer-tauri written <path>` to logcat, so that served and written can be paired.
+
+**The arms**, interleaved in each round in the order seed 1224 draws (`android/run.sh`): **localhost**, the threaded copy;
+**localhost-serial**, the mutant, the same copy with the write back in the loop (a switch set from `visit.json`, read at
+each request). Tauri's own protocol is not run again (its result does not depend on the plugin).
+
+**The visits:** Android only, the same emulator and the two WebViews; first, again, return; **12 rounds on stock 133**
+(36 visits per arm) and the protocol's 3 on the snapshot (9 per arm). The first Android run at the commit that adds the
+copy is the counted run, whatever it shows; a run that does not build is setup and is named here.
+
+**Predictions** (*derived* from §Rerun): localhost, no stall in its 45 visits, and every other pass as §Results'
+localhost cells; localhost-serial, stalls on stock 133 at about §Rerun's 2 in 18. *Refuted by* one localhost visit that
+never loads; the trace then names the write that stalled: the last path served but never written. The mutant showing no
+stall in 36 is reported as "not shown at this count", and leaves the fix unshown, not refuted.
+
+A *stall* is a visit whose page never reports (its row a timeout). **Limits:** §Limits; a rate of 2 in 18 seen once and again leaves room for a stall-free 36 by chance (*derived*: at 1 in
+9 per visit, 36 visits pass clean about 1.4% of the time).
+
 ## Count (derived, by hand, 2026-12-24)
 
 Non-blank lines that are not comments, beside the shared page, relay and driver.
