@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 06:04 UTC
-heartbeat: 2026-12-25 06:06 UTC
+heartbeat: 2026-12-25 06:10 UTC
 by: CLw3vYeb
 outputs: claude/app-routes-wide-search
 
@@ -17,6 +17,7 @@ Checked by: every cell a quoted source with its URL or "not found"; the page's l
 
 ## Resume
 
+2026-12-25 06:10 UTC: 06:25 UTC: two of three research reports in (medical viewers and large-picture apps; other engines and installed web apps), key Apple, Discord, Shopify, OHIF quotes re-fetched. Next: the drawing-layer report, then write docs/app/evidence/routes-wide-search.md.
 2026-12-25 06:06 UTC: 06:15 UTC: plan pushed; branch claude/app-routes-wide-search at origin/claude/page-native-channels; three research subagents running (medical viewers, other engines and web apps, drawing layers and languages). Next: write docs/app/evidence/routes-wide-search.md from their quotes.
 2026-12-25 06:04 UTC: claimed. Next: the brief.
 
