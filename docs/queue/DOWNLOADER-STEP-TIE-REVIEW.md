@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 05:55 UTC
-heartbeat: 2026-12-25 05:55 UTC
+heartbeat: 2026-12-25 05:57 UTC
 by: Ex65eukg
-outputs: (none yet)
+outputs: docs/queue/DOWNLOADER-STEP-TIE-REVIEW/findings.md; ready to merge: claude/one-downloader, 79e9cdbc3 (PR 861)
 
 ## Plan
 
@@ -20,3 +20,16 @@ Ends "ready to merge: claude/one-downloader, <commit>" or fix rows.
 2026-12-25 05:55 UTC: claimed. Next: the brief.
 
 ## Result
+
+**Ready to merge: claude/one-downloader, 79e9cdbc3** (no blocker). Blind review of DOWNLOADER-STEP-TIE: the protocol
+`f70aa6d61` was pushed at 05:07:51Z, before the first counted visit (05:13:16Z); the 48 rows are what it says (cell S, five
+steps a visit, 12 rounds, LTE and LOSS, REL `2b7610d05` against OD, the seeded alternation, none void or in error);
+`rule.py` rerun from the rows gives the result's numbers (LTE −3 [−13, +7] margin 17, LOSS −14 [−44, +7] margin 19, tie or
+better), and an independent recompute of the medians agrees. LOSS's "not decided" line is overridden by the protocol's own
+pre-registered "at 12 rounds the verdict stands". Nothing timed changed after the run (only `docs/` and `lab/`), the tip
+merges cleanly into `claude/release-v0` (still at `2b7610d05`), the row's gate passed at the tip; CI ran no workflow on it.
+Minors m1 to m3 (an uncommitted smoke row, the script's contradicting line, build commits not in the rows):
+`docs/queue/DOWNLOADER-STEP-TIE-REVIEW/findings.md`. Fixtures: one 4-vCPU container, headless Chromium, software decode,
+the relay's LTE and LOSS, `dbts_b1` at `nearby`; no rerun here. The merge's word also needs DOWNLOADER-REMNANTS-FIX-REVIEW.
+For the owner: the check that moving to the next slice is no slower with one downloader was run as announced beforehand,
+and its numbers come out the same when recomputed from its raw rows. Nothing found stops the merge.
