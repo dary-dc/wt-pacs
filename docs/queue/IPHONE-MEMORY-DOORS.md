@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 21:09 UTC
-heartbeat: 2026-12-25 21:32 UTC
+heartbeat: 2026-12-25 21:46 UTC
 by: WzBSobzR
 outputs: claude/iphone-memory-doors, 4e17596db
 
 ## Resume
 
+2026-12-25 21:46 UTC: 2026-12-25 21:46 UTC: setup run 51849326285: iOS 26 job done (file door works, snapshot; worker file read held by main thread); iOS 27 job still running; local edits: data-channel door, 16 MiB per arm; next: read the 27 job, push the edits
 2026-12-25 21:32 UTC: 2026-12-25 21:32 UTC: setup run 51849326285 at 4e17596db running on macos-26 and xcode-27 (the xcode-27 label works); uncommitted locally: the WebRTC data-channel door (worker holds both ends); next: read the run's logs/artifacts, fix, push
 2026-12-25 21:17 UTC: 2026-12-25 22:05 UTC: protocol pushed 12d9d110f; app+job pushed 4e17596db (first run = setup); next: read the run (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/iphone-memory-doors), fix, counted run, then source doors section
 2026-12-25 21:12 UTC: 2026-12-25 21:35 UTC: found the runner label xcode-27 (macOS 27, Xcode 27.0-27.3, iOS 27.0-27.3 simulators, runner-images xcode-27-arm64-Readme 20261216); WebKit-7626.1.17.10.8 read: addBuffer, runOpenPanel on iOS 18.4, evaluateJavaScript forces a user gesture; next: lab/devices/memory-doors/ probe app + .github/workflows/iphone-memory-doors.yml
