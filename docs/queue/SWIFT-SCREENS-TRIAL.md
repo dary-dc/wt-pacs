@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 13:47 UTC
-heartbeat: 2026-12-25 14:07 UTC
+heartbeat: 2026-12-25 14:26 UTC
 by: FCQtZ5Dg
 outputs: claude/swift-screens-trial
 
 ## Resume
 
+2026-12-25 14:26 UTC: run 51797110249 at 734607e0e: both apps built on leg 1, visits running; next: download artifacts into docs/native/evidence/swift-app/run-51797110249-734607e0e/, write Results
 2026-12-25 14:07 UTC: 734607e0e: server built at 0e00b66f4 (release-v0's server does not build on macOS); run on 734607e0e pending; next: read jobs, results, counts
 2026-12-25 13:55 UTC: f1f645e39 workflow, then protocol amended (both apps on both legs); CI run on f1f645e39 running; next: read run jobs, fix build if red, write Results with counts (lines, bindings, threads, layers, sizes, upgrade, viewer controls)
 2026-12-25 13:53 UTC: c7e4e3d60: lab/swift-app, swift-app.yml, protocol page pushed; CI run on push; next: read the run (gh api actions runs for branch), fix the build if red, then the side-by-side counts
