@@ -1035,6 +1035,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | WANTED-LIST-IN-PRODUCT-REVIEW | 12-25 01:20 | WANTED-LIST-IN-PRODUCT done | blind, §Reviews; not merged | 12-31 12:00 |
 | RELEASE-GATHER-7 (the coordinating session, 12-25: the reviewed changes that wait, on one branch with one gate, for one yes) | 12-25 01:20 | — | `claude/release-gather-7` from `claude/release-v0`, a draft PR into it | 12-26 20:00 |
 | RELEASE-GATHER-7-REVIEW | 12-25 01:20 | RELEASE-GATHER-7 done | blind, §Reviews; not merged | 12-31 12:00 |
+| RELEASE-GATHER-7-FIX (appended by RELEASE-GATHER-7-REVIEW, 12-25) | 12-25 03:30 | REPORT-ASKS-AGAIN-REVIEW done | `claude/release-gather-7`, PR 854 | 12-29 12:00 |
+| RELEASE-GATHER-7-FIX-REVIEW | 12-25 03:30 | RELEASE-GATHER-7-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | FILL-NOT-ASKED-AGAIN-FLAKE (appended by GATE-ON-RELEASE-PRS, 12-25: `ask-during-fill` red once on the release's code, green on its rerun) | 12-25 01:30 | — | `claude/fill-not-asked-again-flake` from `claude/release-v0`, a draft PR into it | 12-29 12:00 |
 | FILL-NOT-ASKED-AGAIN-FLAKE-REVIEW (appended by GATE-ON-RELEASE-PRS, 12-25) | 12-25 01:30 | FILL-NOT-ASKED-AGAIN-FLAKE done | blind, §Reviews; not merged | 12-31 12:00 |
 | ASK-DEPTH-BY-LINK-FIX-2 (appended by ASK-DEPTH-BY-LINK-FIX-REVIEW, 12-25: `askDepth()` is `NaN` when the trip and four gaps read 0, and a want then gets no asks, measured on a 1 ms clock) | 12-25 01:50 | ASK-DEPTH-BY-LINK-FIX-REVIEW done | `claude/ask-depth-by-link`; draft PR's branch | 12-28 20:00 |
@@ -8050,6 +8052,14 @@ Blind, §Reviews. Attack a lost frame first (a list crossing a frame's end, a re
 ### RELEASE-GATHER-7-REVIEW
 
 Blind, §Reviews: each part equals its reviewed commit but for the conflicts named. Ends "ready to merge: branch, commit" or fix rows.
+
+### RELEASE-GATHER-7-FIX (appended by RELEASE-GATHER-7-REVIEW, 2026-12-25)
+
+*Found:* `docs/queue/RELEASE-GATHER-7-REVIEW/findings.md` B1: PR 798 is merged at `59ecae3d8`, which no review has passed (the last said ready at `58bc4e0bd`; REPORT-ASKS-AGAIN, blocked on CI's gate alone, added the release merge `560854414` and `7b2d5e46a` after it, and REPORT-ASKS-AGAIN-REVIEW has not run). Every other part equals its reviewed commit. *Decides:* the commit 798 enters at, or that it leaves. *Plan, simplest first.* (1) REPORT-ASKS-AGAIN-REVIEW says ready at `59ecae3d8`: nothing changes on the branch; the row ends done naming that review (CI's gate it lacked is run 51704977780 on PR 854, 798 among the parts). (2) Ready at a later commit: merge that commit `--no-ff` into `claude/release-gather-7`, conflicts named. (3) Not ready by this row's latest: revert `abb032f71` (`-m 1`) and with it `50e3ee42d` (its tests leave with 798's), 798 named left out in the PR body and the line doc. m1 to m3 of the findings go with it (the PR body's footer and row name, 849's stale note, the PR's number in the line docs). *Checked by:* CI's gate on PR 854 green at the new tip (or the tip unchanged, case 1). Nothing merged into the release. Ends with the plain-prose explanation for the owner.
+
+### RELEASE-GATHER-7-FIX-REVIEW
+
+Blind, §Reviews: 798's part equals the commit its review named; nothing else on the branch moved. Ends "ready to merge: branch, commit" or fix rows.
 
 ### FILL-NOT-ASKED-AGAIN-FLAKE (appended by GATE-ON-RELEASE-PRS, 2026-12-25)
 
