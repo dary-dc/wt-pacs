@@ -204,26 +204,72 @@ below, and its rows here are not the verdict's.
 
 No miss on iOS: 20 of 20 visits exact, every frame at decode on matching its digest.
 
-## Results, Android again with the ring fixed: run RUN_B at `3ab256512`
+## Results, Android again with the ring fixed: run 51834925817 at `3ab256512`, 2026-12-25 (*measured*)
 
-PENDING_B
+The same protocol and arms, Android alone, on another runner of the same kind; 40 of 40 visits exact, `shared` at
+decode on included (5 of 5, every frame matching its digest, where the first run had 2 misses in 5): the ring's fix
+holds on this check. Rows: [`link-total-cost/run-51834925817-3ab256512/`](link-total-cost/run-51834925817-3ab256512/).
+
+| arm | decode | s a GiB | ratio to `wt` | the app's process | the web view's renderer | the relay | the relay's reader in the app | the main threads | peak PSS, MiB |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `wt` | off | 10.96 (10.49–11.71) | 1 | 7.06 | 3.87 | — | — | 0.46 | 236 (233–326) |
+| `ws` | off | 11.13 (11.07–11.28) | **1.02** (0.96–1.06) | 3.46 | 4.97 | 2.69 | — | 0.43 | 287 (281–290) |
+| `port` | off | 13.30 (13.10–13.43) | **1.22** (1.14–1.25) | 7.17 | 3.41 | 2.71 | 2.87 | 2.32 | 329 (314–363) |
+| `shared` | off | 15.55 (15.16–16.98) | **1.43** (1.34–1.55) | 8.83 | 3.86 | 2.84 | 3.58 | 2.88 | 325 (315–336) |
+| `wt` | on | 25.84 (25.27–26.18) | 1 | 7.03 | 18.81 | — | — | 0.72 | 306 (305–313) |
+| `ws` | on | 25.86 (25.33–26.04) | **1.00** (0.99–1.01) | 3.17 | 19.72 | 2.94 | — | 0.69 | 374 (371–385) |
+| `port` | on | 28.57 (28.38–28.77) | **1.11** (1.09–1.13) | 7.10 | 18.56 | 2.90 | 2.85 | 2.45 | 427 (410–450) |
+| `shared` | on | 30.17 (29.52–30.71) | **1.17** (1.13–1.19) | 8.31 | 18.89 | 2.96 | 3.39 | 2.76 | 420 (399–450) |
+
+**The two runs disagree on `port`** (0.99 and 1.22 at decode off): each run's ratios are between arms interleaved on
+one runner, but the runners differ (`wt` itself spent 12.95 s a GiB on the first and 10.96 on the second, its app's
+`NetworkService` thread most of the change), so a ratio near the bar moves with the machine. `ws` stayed within 10 %
+in both, `shared` above it in both.
 
 ## Predictions against the results
 
-* **P1 refuted** for `ws` (0.96 ×) and `port` (0.99 ×): within 10 % of `wt` at decode off. The relay's QUIC and its
-  loopback hop cost about what the web view's own QUIC costs in the app's process (`wt`'s app 8.94 s a GiB, mostly its
-  `NetworkService` thread; `ws`'s app 4.02 and the relay 2.79). SHARED_P1
-* **P2 holds**: at decode on every link within 1.10 × (`ws` 0.94, `port` 1.00, SHARED_P2); decoding is two thirds of
-  every arm's processor.
-* **P3 holds**: `port` puts 2.58 s a GiB on the app's UI thread at decode off against `wt`'s 0.49 (5 ×), SHARED_P3.
-  At `port`'s 82.9 MB/s that is a fifth of the UI thread's time while a fill runs (*derived*: 2.58 s a GiB × 0.077 GiB/s).
-* **P4 refuted** for `port`: its peak PSS is 38 MiB over `wt`'s at decode off and 143 MiB at decode on, over the 32
-  predicted; `ws` within (−14 and +68 MiB at decode on: refuted there too). SHARED_P4
+* **P1, decode off: refuted for `ws`** (0.96 and 1.02 × `wt`), **split for `port`** (0.99 in the first run, 1.22 in
+  the second), **holds for `shared`** (1.17, then 1.43). The relay's QUIC and its loopback hop cost about what the web
+  view's own QUIC costs in the app's process (`wt`'s app 7.06–8.94 s a GiB, mostly its `NetworkService` thread; `ws`'s
+  app 3.46–4.02 and the relay 2.69–2.79). The predicted order failed at its end: `shared` costs more than `port`, not
+  less: its app process and its reader spend more (8.83 and 3.58 s a GiB against 7.17 and 2.87). Why is not shown;
+  *theory*: two messages a write (the notice and the credit) where `port` sends one, and the writer's waits on credit.
+* **P2, decode on: holds in the first run** (`ws` 0.94, `port` 1.00; `shared` 1.02 on 3 visits), **refuted in the
+  second for `port` and `shared`** (1.11 and 1.17; `ws` 1.00). Decoding is about two thirds of every arm's processor,
+  so the links' extra shrinks there but does not vanish.
+* **P3 holds in both runs**: `port` puts 2.32–2.58 s a GiB on the app's UI thread at decode off against `wt`'s
+  0.46–0.49 (5 ×), `shared` 2.88–3.06. At `port`'s 78–83 MB/s that is a sixth to a fifth of the UI thread's time while
+  a fill runs (*derived*: 2.32 s a GiB × 0.073 GiB/s, 2.58 × 0.077).
+* **P4 refuted** for `port` and `ws`: `port`'s peak PSS is 38 and 93 MiB over `wt`'s at decode off (the two runs) and
+  121–143 MiB at decode on, over the 32 predicted; `ws` within in the first run at decode off (−14 MiB), over in the second (+51) and 68 MiB over at decode on in both.
+  **Holds for `shared`**: 69 and 89 MiB over `wt`'s at decode off, more than its 16 MiB ring.
 * **P5 holds**: iOS's `scheme` within 1.2 × `ws` (1.07 decode off, 1.03 on).
 
 ## Verdict (scope: one emulator and one simulator, ratios between arms on one runner, never a phone's time)
 
-VERDICT
+**Android, on the emulator: the loopback socket (`ws`) is within 10 % of the page's own WebTransport** a GiB in both
+runs, decode off and on (0.96 and 1.02; 0.94 and 1.00): on this machine that link is no reason against the route. It
+is the leanest of the three.
+
+**The port is on the bar, not settled**: within it in one run (0.99, 1.00), over it in the other (1.22, 1.11). Where
+over, its price is about 2.3 s of processor a GiB and 93 MiB more at the peak (second run, decode off), and in both
+runs a sixth to a fifth of the app's UI thread during a fill.
+
+**Shared memory is over the bar in every count**: 1.43 and 1.17 in the run with the ring fixed; its price there is
+4.6 s a GiB and 89 MiB at decode off, 4.3 s a GiB at decode on, and the same UI-thread share as the port. It is not
+the lean link on this emulator; its point, one copy fewer, does not show in the processor here.
+
+Every link arm carries the relay, a stand-in in a process of its own; `port` and `shared` also carry the app's
+WebSocket reading from it (2.85–3.58 s a GiB in its reader thread), which an app whose QUIC is in its own process
+would not have. Taking that thread out (*derived*, the relay's own share of the hop cannot be split): `port` 10.43 s a
+GiB (0.95 ×) and `shared` 11.97 (1.09 ×) in the second run. So a built route's port may well fall inside the bar; this
+run does not show it.
+
+**iOS, on the simulator: the scheme is within 1.2 × the loopback socket** (1.07 and 1.03): the two cost alike there.
+The page's own WebTransport is not an arm on iOS (§The arms), so the bar itself is not tested on iOS.
+
+What decides the open part: the kit on the S23 (§On a phone), whose ratios are a phone's; until then, no number here
+is quoted as a phone's.
 
 ## Defects found, and their action
 
@@ -232,7 +278,7 @@ VERDICT
 * **The `app` client did not mark its session closed before reading what had already arrived**, a clause the release
   added after the trial branched: fixed on this branch, the clause passing on the three app links.
 * **The shared memory's ring could write over unread bytes** (the skipped tail credited at the write): fixed at
-  `3ab256512` in `Carrier.kt`, the page's reader and the fake app; checked by the run above (RING_CHECK). No contract
+  `3ab256512` in `Carrier.kt`, the page's reader and the fake app; checked by the second run (5 of 5 `shared` visits at decode on exact, against 2 misses in 5 before). No contract
   clause catches it: in one JavaScript thread the fake app's reader always runs before its writer sees a credit, so
   the lap never happens there; the emulator's decode-on visits are its check.
 * **The app's UI thread carries every message of `port` and `shared`** (`Carrier.kt` posts each through the main
@@ -250,4 +296,25 @@ VERDICT
 
 ## In plain words, for the owner
 
-PLAIN
+We wanted to know whether carrying the frames from the app's own network code into our page costs the phone much more
+work than letting the page fetch them itself with WebTransport. We let the same page pull a gigabyte of the same
+series over each link, with and without decoding, and counted every bit of processor time and memory the app and its
+web view used, on an Android emulator and an iPhone simulator.
+
+On Android, the simplest link, a WebSocket on the phone's own loopback, cost the same as the page's own WebTransport:
+within a few percent, in both runs. Handing the frames to the page through Android's message port cost about the same
+in one run and a fifth more in the other, so it sits right at the 10 % line we set; it also keeps the app's main
+thread busy a sixth to a fifth of the time while frames flow, which a phone could feel as a less smooth scroll. Shared
+memory, which on paper copies least, cost the most: about 40 % more work at full speed, 17 % more with decoding.
+
+On the iPhone simulator, the app's own scheme cost the same as the loopback WebSocket. We could not compare it with the
+page's own WebTransport there, since the simulator's iOS is too old for it.
+
+Two cautions. These are an emulator's and a simulator's numbers, so only the order of the links holds, not the times;
+the phone kit is ready to run on the S23 in under 25 minutes and will say whether the port stays on the right side of
+the line. And our stand-in for the app's network part adds one hop a real app would not have, so a built app should
+do no worse than this.
+
+Along the way three faults in the trial's link code were found and fixed: the shared-memory ring could overwrite
+frames not yet read (three corrupted frames in one run), the app link never answered the page's status request, and it
+did not mark itself closed the way the release's WebSocket client now does.
