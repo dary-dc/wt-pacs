@@ -1193,6 +1193,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | PAGE-THROUGH-OUR-PROXY-REVIEW | 12-25 16:40 | PAGE-THROUGH-OUR-PROXY done | blind, §Reviews; not merged | 12-29 12:00 |
 | NATIVE-TRANSPORT-ARMS (the app-routes session, 12-25: the control arms: native HTTP/2, HTTP/3 and WebSocket beside our QUIC and the page's WebTransport) | 12-25 16:40 | — | `claude/native-transport-arms` from `claude/release-v0`; one evidence page, the protocol first, then the runs; a draft PR into it | 12-28 20:00 |
 | NATIVE-TRANSPORT-ARMS-REVIEW | 12-25 16:40 | NATIVE-TRANSPORT-ARMS done | blind, §Reviews; not merged | 12-29 20:00 |
+| NATIVE-TRANSPORT-ARMS-CHANGE (NATIVE-TRANSPORT-ARMS, 12-25: its step 3, appended as its brief allows) | 12-25 19:30 | — | `claude/native-transport-arms-change` from `claude/release-v0`; a section of `docs/transport/evidence/native-transport-arms.md` (on `claude/native-transport-arms`, PR 900), the protocol first; a draft PR | 12-29 20:00 |
+| NATIVE-TRANSPORT-ARMS-CHANGE-REVIEW | 12-25 19:30 | NATIVE-TRANSPORT-ARMS-CHANGE done | blind, §Reviews; not merged | 12-29 23:00 |
 | WIRELESS-COMPUTER-QUIC (the app-routes session, 12-25: what a native QUIC gives a computer on Wi-Fi that a browser's does not) | 12-25 16:40 | — | `claude/wireless-computer-quic` from `claude/release-v0`; one evidence page, theory from what is on file; a draft PR into it | 12-27 20:00 |
 | WIRELESS-COMPUTER-QUIC-REVIEW | 12-25 16:40 | WIRELESS-COMPUTER-QUIC done | blind, §Reviews; not merged | 12-28 20:00 |
 | COMPUTER-RECEIVE-COST (WIRELESS-COMPUTER-QUIC's cell, 12-25) | 12-25 18:00 | — | `claude/computer-receive-cost` from `claude/release-v0`; CI runners, a new workflow; a draft PR into it | 12-29 20:00 |
@@ -9351,6 +9353,26 @@ As §Reviews; also prove from the server's side which address the frames came fr
 ### NATIVE-TRANSPORT-ARMS-REVIEW
 
 As §Reviews; also check that each control arm is at its best and not a straw man, and name the setting it lacks if it is not.
+
+### NATIVE-TRANSPORT-ARMS-CHANGE (appended by NATIVE-TRANSPORT-ARMS, 2026-12-25)
+
+*Plan, simplest first.* NATIVE-TRANSPORT-ARMS's step (3), left out as over a day: **the platform's own clients at a
+change of network, on the Android emulator, behaviour and the reader's added wait only**. *Decides:* | a platform
+client (HttpEngine with `setDefaultNetworkMigration` on; OkHttp's HTTP/2 or WebSocket) carries a fill across Wi-Fi
+lost and mobile kept with no more added wait than our raw QUIC (`lab/switch-client`, reconnect and migrate) | the app
+can lean on that client at a change too | ; | none does | our own transport's code at a change is earned, on Android
+|. Arms: HttpEngine HTTP/3 (migration on, and off as its control), HttpEngine HTTP/2, OkHttp HTTP/2, OkHttp WebSocket,
+our raw QUIC reconnecting and migrating; each against the release's server (raw QUIC, `--websocket`, the `lab-get`
+path of `claude/native-transport-arms`) and nginx for HTTP/2; each quoting what its documentation promises (on file in
+`native-transport-arms.md` §3). Start from `docs/transport/evidence/emulator-network-switch.md`, `http3-switch.md` and
+`redial-after-a-drop.md`, their tools and their switch order, and do not redo them; one emulator, arms interleaved, no
+time quoted as a phone's. *Checked by:* each arm's protocol read from its own log; a mutant that leaves migration off
+where the arm says on must show the difference, or the page says the switch cannot tell them apart.
+
+### NATIVE-TRANSPORT-ARMS-CHANGE-REVIEW
+
+As §Reviews; also check that every platform client is set as its documentation advises for a change of network, and
+name the setting it lacks if it is not.
 
 ### WIRELESS-COMPUTER-QUIC (the app-routes session, 2026-12-25)
 
