@@ -1,0 +1,72 @@
+function	class
+client/paint/paint-worker.js (anonymous):215	reader-met, owed: webglcontextlost (a phone dropping the GL context)
+client/transport/cache.js (anonymous):79	reader-met, owed: an OPFS remove failing
+client/transport/consumer.js (anonymous):69	a default no caller leaves out
+client/transport/consumer.js (anonymous):70	a default no caller leaves out
+client/transport/downloader.js promote:124	the product's path, not a failure: a frame asked while it waits in the fill (PR 858)
+client/transport/downloader.js (anonymous):174	the product's path, not a failure
+client/transport/downloader.js (anonymous):211	a lab arm: startOnNeed
+client/transport/downloader.js lose:245	reader-met, reached now: decodersThatNeverComeUpFailTheStart (downloader.test.mjs)
+client/transport/downloader.js (anonymous):368	the product's path under wider/whole-series, not a failure
+client/transport/downloader.js askable:377	the product's path under wider/whole-series, not a failure
+client/transport/downloader.js keepAhead:394	the product's path under wider/whole-series, not a failure
+client/transport/downloader.js unkeep:403	reader-met under wider/whole-series: a kept frame the wire refused
+client/transport/downloader.js (anonymous):438	the product's path, not a failure
+client/transport/downloader.js uncached:830	reader-met under wider/whole-series: a kept keyframe whose decode failed (a bad file)
+client/transport/downloader.js worker.onmessageerror:856	another browser: a decoder's message that cannot be deserialised
+client/transport/downloader.js (anonymous):888	reader-met, owed: the frame cache refused at open (a private window); the catch is the fallback
+client/transport/downloader.js r.onerror:977	reader-met, owed: IndexedDB refused (a private window)
+client/transport/downloader.js (anonymous):1098	another browser: the page could not read a decoder's message
+client/view/view-worker.js (anonymous):56	a lab arm: lab.settle
+client/view/view-worker.js lost:65	reader-met, owed: the painter lost (a phone dropping the GL context)
+client/view/view-worker.js onError:92	reader-met, owed: a frame the wire refused reaching the controller (a bad file)
+client/view/view-worker.js valueAt:133	dead (PR 858; what-stays 24)
+client/view/view.js downloader.onmessage:101	a lab arm: the lab watch
+client/view/view.js cine:190	a lab arm (PR 858)
+client/viewer/head.js (anonymous):12	a lab arm: lab levers' import failing
+client/viewer/head.js (anonymous):39	the transport file's load and its catch (a failed load: reader-met, owed)
+client/viewer/head.js (anonymous):40	the transport file's load and its catch (a failed load: reader-met, owed)
+client/viewer/touch.js tapped:30	a default no caller leaves out
+client/viewer/viewer.js statusEl.onclick.qualityEl.onclick:30	the page's own controls, hooks and silencing catches, not a failure the reader is shown (keys, taps, the ask-send toggle, the check hooks)
+client/viewer/viewer.js (anonymous):46	the page's own controls, hooks and silencing catches, not a failure the reader is shown (keys, taps, the ask-send toggle, the check hooks)
+client/viewer/viewer.js (anonymous):63	reader-met, owed: the early dial refused (a refused session)
+client/viewer/viewer.js (anonymous):79	the page's own controls, hooks and silencing catches, not a failure the reader is shown (keys, taps, the ask-send toggle, the check hooks)
+client/viewer/viewer.js (anonymous):97	the page's own controls, hooks and silencing catches, not a failure the reader is shown (keys, taps, the ask-send toggle, the check hooks)
+client/viewer/viewer.js (anonymous):106	the page's own controls, hooks and silencing catches, not a failure the reader is shown (keys, taps, the ask-send toggle, the check hooks)
+client/viewer/viewer.js (anonymous):110	reader-met, owed: the pairing failing (the AV1 view's exact pair)
+client/viewer/viewer.js ArrowRight:157	the page's own controls, hooks and silencing catches, not a failure the reader is shown (keys, taps, the ask-send toggle, the check hooks)
+client/viewer/viewer.js PageDown:157	the page's own controls, hooks and silencing catches, not a failure the reader is shown (keys, taps, the ask-send toggle, the check hooks)
+client/viewer/viewer.js ArrowLeft:158	the page's own controls, hooks and silencing catches, not a failure the reader is shown (keys, taps, the ask-send toggle, the check hooks)
+client/viewer/viewer.js PageUp:158	the page's own controls, hooks and silencing catches, not a failure the reader is shown (keys, taps, the ask-send toggle, the check hooks)
+client/viewer/viewer.js =:159	the page's own controls, hooks and silencing catches, not a failure the reader is shown (keys, taps, the ask-send toggle, the check hooks)
+client/viewer/viewer.js (anonymous):202	the page's own controls, hooks and silencing catches, not a failure the reader is shown (keys, taps, the ask-send toggle, the check hooks)
+client/viewer/viewer.js (anonymous):210	the page's own controls, hooks and silencing catches, not a failure the reader is shown (keys, taps, the ask-send toggle, the check hooks)
+client/viewer/viewer.js document.getElementById.onclick:255	the page's own controls, hooks and silencing catches, not a failure the reader is shown (keys, taps, the ask-send toggle, the check hooks)
+client/viewer/viewer.js document.getElementById.onclick:256	the page's own controls, hooks and silencing catches, not a failure the reader is shown (keys, taps, the ask-send toggle, the check hooks)
+client/viewer/viewer.js sendEl.onchange:257	the page's own controls, hooks and silencing catches, not a failure the reader is shown (keys, taps, the ask-send toggle, the check hooks)
+client/viewer/viewer.js shown:266	the page's own controls, hooks and silencing catches, not a failure the reader is shown (keys, taps, the ask-send toggle, the check hooks)
+client/viewer/viewer.js dialEarly:282	the list's dialling link, not visited (PR 858)
+client/viewer/viewer.js withheld:423	reader-met, owed: a frame the check withheld shown as not exact
+client/viewer/viewer.js waiting:424	reader-met, owed: the page waiting on the link (a slow link)
+client/viewer/viewer.js failed:425	reader-met, owed: a frame or the start failing shown on the page (a bad file, a refused session); no test or visit made one fail
+client/viewer/viewer.js unshown:434	reader-met, owed: as the three above
+client/viewer/viewer.js (anonymous):242	the page's own controls, hooks and silencing catches, not a failure the reader is shown (keys, taps, the ask-send toggle, the check hooks)
+client/viewer/viewer.js (anonymous):243	the page's own controls, hooks and silencing catches, not a failure the reader is shown (keys, taps, the ask-send toggle, the check hooks)
+client/transport/ts/wire.ts (in session.js) decodeFodBody:11	the session's control stream and error callbacks (a refused or lost session), matched by name only; the contract rig is the test that reaches them, not run here
+client/transport/ts/frame-session.ts (in session.js) (anonymous):27	the session's control stream and error callbacks (a refused or lost session), matched by name only; the contract rig is the test that reaches them, not run here
+client/transport/ts/frame-session.ts (in session.js) (anonymous):31	the session's control stream and error callbacks (a refused or lost session), matched by name only; the contract rig is the test that reaches them, not run here
+client/transport/ts/frame-session.ts (in session.js) onControl:128	the session's control stream and error callbacks (a refused or lost session), matched by name only; the contract rig is the test that reaches them, not run here
+client/transport/ts/frame-session.ts (in session.js) (anonymous):132	the session's control stream and error callbacks (a refused or lost session), matched by name only; the contract rig is the test that reaches them, not run here
+client/transport/ts/frame-session.ts (in session.js) endStream:214	the session's control stream and error callbacks (a refused or lost session), matched by name only; the contract rig is the test that reaches them, not run here
+client/transport/ts/frame-session.ts (in session.js) le32:235	the session's control stream and error callbacks (a refused or lost session), matched by name only; the contract rig is the test that reaches them, not run here
+client/transport/ts/frame-session.ts (in session.js) expire:93	the session's control stream and error callbacks (a refused or lost session), matched by name only; the contract rig is the test that reaches them, not run here
+client/transport/ts/frame-session.ts (in session.js) (anonymous):186	the session's control stream and error callbacks (a refused or lost session), matched by name only; the contract rig is the test that reaches them, not run here
+client/transport/ts/frame-session.ts (in session.js) onError:198	the session's control stream and error callbacks (a refused or lost session), matched by name only; the contract rig is the test that reaches them, not run here
+client/transport/ts/frame-session.ts (in session.js) (anonymous):203	the session's control stream and error callbacks (a refused or lost session), matched by name only; the contract rig is the test that reaches them, not run here
+client/transport/ts/session.ts (in session.js) (anonymous):347	the session's control stream and error callbacks (a refused or lost session), matched by name only; the contract rig is the test that reaches them, not run here
+client/transport/ts/session.ts (in session.js) (anonymous):351	the session's control stream and error callbacks (a refused or lost session), matched by name only; the contract rig is the test that reaches them, not run here
+client/transport/ts/frame-session.ts (in ws-session.js) (anonymous):9	the session's control stream and error callbacks (a refused or lost session), matched by name only; the contract rig is the test that reaches them, not run here
+client/transport/ts/frame-session.ts (in ws-session.js) onControl:110	the session's control stream and error callbacks (a refused or lost session), matched by name only; the contract rig is the test that reaches them, not run here
+client/transport/ts/frame-session.ts (in ws-session.js) (anonymous):157	the session's control stream and error callbacks (a refused or lost session), matched by name only; the contract rig is the test that reaches them, not run here
+client/transport/ts/frame-session.ts (in ws-session.js) endStream:196	the session's control stream and error callbacks (a refused or lost session), matched by name only; the contract rig is the test that reaches them, not run here
+client/transport/ts/ws-session.ts (in ws-session.js) (anonymous):349	the session's control stream and error callbacks (a refused or lost session), matched by name only; the contract rig is the test that reaches them, not run here
