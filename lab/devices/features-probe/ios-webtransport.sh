@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The page's WebTransport in WKWebView against three servers on one iOS runtime, loads in a seeded order:
+# The page's WebTransport in WKWebView against four servers on one iOS runtime, loads in a seeded order:
 #   ios-webtransport.sh RUNTIME   (as ios.sh, and series-server and pack-series built in target/release)
 # features-by-route/probe.md §Protocol 2. Rows land in out/rows.jsonl, the servers' logs in out/.
 set -euo pipefail
@@ -48,6 +48,10 @@ PIDS+=($!)
 "$REPO/target/release/series-server" --port 4433 --bind 0.0.0.0 --series "$BUILD/series/series.sbnd" \
   --cert-pem "$BUILD/certs/leaf.pem" --key-pem "$BUILD/certs/leaf.key" >"$OUT/series-server.log" 2>&1 &
 PIDS+=($!)
+"$REPO/target/release/series-server" --port 4434 --bind 0.0.0.0 --series "$BUILD/series/series.sbnd" \
+  --cert-pem "$BUILD/certs/leaf.pem" --key-pem "$BUILD/certs/leaf.key" \
+  --allow-origin probe://app --allow-origin "$NET" >"$OUT/series-server-listed.log" 2>&1 &
+PIDS+=($!)
 DEVICE=
 trap 'kill "${PIDS[@]}"; [[ -z $DEVICE ]] || xcrun simctl delete "$DEVICE" || true' EXIT
 
@@ -71,15 +75,16 @@ server_of() {
     aioquic) echo "&cases=webTransport&wt=https://probe-host.test:8444/wt" ;;
     aioquic-sessions) echo "&cases=webTransport&wt=https://probe-host.test:8445/wt" ;;
     series-server) echo "&cases=series&series=https://probe-host.test:4433/" ;;
+    series-server-listed) echo "&cases=series&series=https://probe-host.test:4434/" ;;
   esac
 }
 
 LOADS=()
-for route in I-app I-net safari; do for arm in aioquic aioquic-sessions series-server; do LOADS+=("$route:$arm"); done; done
+for route in I-app I-net safari; do for arm in aioquic aioquic-sessions series-server series-server-listed; do LOADS+=("$route:$arm"); done; done
 for round in $(seq "$ROUNDS"); do
   for load in $(seeded_order $((SEED + round)) "${LOADS[@]}"); do
     route=${load%%:*} arm=${load#*:} token="$route-$arm-$RUNTIME-$round"
-    echo "load $token $(date -u +%T)" | tee -a "$OUT/wt-aioquic.log" "$OUT/wt-aioquic-sessions.log" >>"$OUT/series-server.log"
+    echo "load $token $(date -u +%T)" | tee -a "$OUT"/wt-aioquic{,-sessions}.log "$OUT/series-server-listed.log" >>"$OUT/series-server.log"
     launch "$DEVICE" "$route" "$(url_of "$route")?route=$route+$arm/$RUNTIME&round=$round&token=$token&report=$NET&hash=$hash&phase=write$(server_of "$arm")"
     echo "$token: $(WAIT_S=1300 wait_row "$DEVICE" "$route" "$token" write)"
   done
