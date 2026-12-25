@@ -21,7 +21,7 @@ Blind review of draft PR 846, `claude/exact-own-file-redial` `7676b9ad2` (code `
 * B1 closed: a re-dial takes `keepExact(wt_url, dial.url)`, so `exact=` rides every later transport-file URL (the chain
   holds: each re-dial reads it from the last `dial.url`); a failed read leaves `dial` as it was; `websocket.rs` builds its
   pipeline with `exact_for(&url)`, the same `path?query` form `store_for` already reads there. Nothing outside the brief changed.
-* Form (a)'s ruling-out holds (read): the host setup writes `EVERY_SERIES=1` (`deploy/README.md` §`deploy/setup.sh`), so the
+* Form (a)'s ruling-out holds (read): the host setup writes `EVERY_SERIES=1` (`deploy/README.md`, `deploy/host-setup.sh`'s paragraph), so the
   deploy runs `--root` (`deploy/server-start.sh:28`); a paired session's `Link` takes `exact_from` (`server.rs:375`), and under
   it every ask's write leaves the loop and every fill drops by `EXACT_BAND` (`link.rs:143-170`), asks `< N` included. So the
   server pairing alone would change the release's sessions. Simpler than (b) within "release defaults unchanged": none found.
