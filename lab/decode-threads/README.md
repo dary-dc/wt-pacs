@@ -17,8 +17,12 @@ threaded build starts its helpers from: a glue evaluated as a function body has 
 `threads`, makes dav1d's `_av1_open` open with that many. A `data:` URL, not a Blob URL, so a harness in Node
 (`lab/av1/delivery/total-time/run.mjs`, `top-first/run.mjs`) builds it as a page does.
 
-Users: `lab/av1/delivery/fill/page.js` (`EXT@T`), `lab/av1/decode/settings/index.html` (`ext@T`), and the two
-`run.mjs` above (`built(n)`).
+Users: `lab/av1/delivery/fill/page.js` (`EXT@T`), `lab/av1/decode/settings/index.html` (`ext@T`), the two
+`run.mjs` above (`built(n)`), `lab/downloader-cost/page.js` (`?decoder=lab:<variant>`) and
+`lab/av1/decode/memory/page.js` (a variant's `openjph`).
+
+Cost: one more module fetch and import at a decoder worker's start, paid by these lab arms only, not by the
+product's build or the vendor package beside them (*theory*, not measured).
 
 Limits: the glue's `import` is root-relative, so the served tree must hold `lab/decode-threads/loader.js` (a
 `--serve` tree older than it does not); a pinned descriptor's `sha256` is checked against the one-line glue, so

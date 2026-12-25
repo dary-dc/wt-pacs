@@ -4,6 +4,8 @@
  * own measure; `mode=first` times a fresh worker's init and its first frames. Every frame is hashed against
  * the checksum written when the series was fetched. lab/av1/decode/memory/README.md
  */
+import { threadedGlue } from "/lab/decode-threads/loader.js";
+
 const q = new URLSearchParams(location.search);
 const DIR = q.get("frames");
 const SET = q.get("set");
@@ -25,7 +27,9 @@ function variant(entry) {
   if (OPENJPH[VARIANT] || codec === "htj2k") {
     // A variant may name one of lab/decode-bench/wasm/build.sh's builds (lab/av1/decode/htj2k-threads).
     const [dir, name] = OPENJPH[VARIANT] ?? (openjph ? ["/lab/.openjph-build/wasm", openjph] : OPENJPH.htj2k);
-    return { ext: "htj2k", worker: probeWorker, decoder: { glue: `${dir}/${name}.js`, wasm: `${dir}/${name}.wasm`, dir } };
+    const own = `${dir}/${name}.js`;
+    const glue = !OPENJPH[VARIANT] && openjph ? threadedGlue({ glue: own, name: "OpenJPHModule" }) : own;
+    return { ext: "htj2k", worker: probeWorker, decoder: { glue, wasm: `${dir}/${name}.wasm`, dir } };
   }
   if (MUTATE === "split" && connect.split) connect.split--;
   return { ext: ext ?? VARIANT, worker: probeWorker, groupLength: group,

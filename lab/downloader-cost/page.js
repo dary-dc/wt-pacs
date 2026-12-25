@@ -10,6 +10,7 @@
  */
 import { DownloaderClient } from "/client/transport/consumer.js";
 import { built } from "/client/decode/wasm-glue.js";
+import { threadedGlue } from "/lab/decode-threads/loader.js";
 
 const q = new URLSearchParams(location.search);
 const variant = q.get("variant") || "Dw";
@@ -36,7 +37,7 @@ const SOURCE_DECODER = {
 
 // DECODERBUILD: ?decoder=built is the product's own build, checked against its manifest; `lab:<variant>` is one of
 // lab/decode-bench/wasm/build.sh's.
-const labDecoder = (n) => ({ glue: `/lab/.openjph-build/wasm/${n}.js`, wasm: `/lab/.openjph-build/wasm/${n}.wasm`, dir: "/lab/.openjph-build/wasm" });
+const labDecoder = (n) => ({ glue: threadedGlue({ glue: `/lab/.openjph-build/wasm/${n}.js`, name: "OpenJPHModule" }), wasm: `/lab/.openjph-build/wasm/${n}.wasm`, dir: "/lab/.openjph-build/wasm" });
 const chosenDecoder = async (name) =>
   name === "source" ? SOURCE_DECODER : name === "built" ? await built("openjph") : name?.startsWith("lab:") ? labDecoder(name.slice(4)) : DECODER;
 
