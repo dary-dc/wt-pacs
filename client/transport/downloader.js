@@ -108,16 +108,16 @@ const tally = (msg) => {
   sent.messages += 1;
   sent.bytes += 4 + new TextEncoder().encode(JSON.stringify(msg)).length;
 };
-/** ms: the last 8 gaps between frames of one run, which has the link to itself; and the shortest ask to its frame's head. */
+/** ms: the last 4 gaps between frames of one run; and the shortest wait from an ask to its frame's head. */
 const runGaps = [];
 let headMs = Infinity;
 
 /** A want's D_min, frames: the lab's `askDepth`, else docs/adr/client-window-depth.md's by the link, within [4, the server's 16 commands]. */
 function askDepth() {
   if (cfg.askDepth) return cfg.askDepth;
-  if (runGaps.length < 8 || headMs === Infinity) return 4;
-  // The second shortest: a run's fastest, but for one frame read late with the next. docs/client/evidence/ask-depth-by-link.md
-  const frameMs = [...runGaps].sort((a, b) => a - b)[1];
+  if (runGaps.length < 4 || headMs === Infinity) return 4;
+  // Their mean: a run's frames share the link and end close together. docs/client/evidence/ask-depth-by-link.md
+  const frameMs = runGaps.reduce((a, b) => a + b) / 4;
   return Math.min(16, Math.max(4, Math.ceil(0.95 * (1 + headMs / frameMs))));
 }
 
@@ -655,7 +655,7 @@ function fillHandlers(from, to) {
       const t = performance.now();
       if (first) bytes += frame.bytes.length;
       else first = t;
-      if (last) runGaps.splice(0, runGaps.push(t - last) - 8);
+      if (last) runGaps.splice(0, runGaps.push(t - last) - 4);
       last = t;
       if (frame.frameIndex === to && t > first) goodput = bytes / (t - first);
       const issued = runs;
