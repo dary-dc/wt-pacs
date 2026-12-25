@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 03:24 UTC
-heartbeat: 2026-12-25 06:29 UTC
+heartbeat: 2026-12-25 06:34 UTC
 by: La27Qq1Q
-outputs: claude/app-shell-tauri-arm c1926eb45
+outputs: claude/app-shell-tauri-arm 1b848dfc9, draft PR 847 (protocol 5687b66b2, counted run 51718621527 at c1926eb45)
 
 ## Resume
 
@@ -19,3 +19,11 @@ outputs: claude/app-shell-tauri-arm c1926eb45
 2026-12-25 03:24 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. The page's start does not stall on its own: Tauri's localhost plugin's server (tiny_http 0.12) does. Its pool leaves a connection unread when the WebView opens more at once than it has idle threads. Shown on the host (6 connections together: one never answered in 72 of 100 trials) and on the emulator.
+Re-read of the pushed trace (derived): in every earlier stall, 1 or 2 of the page's own modules never reached the plugin. The decoders' files were head.js's preloads, so the brief's theory (the digest check, the WebAssembly start) does not hold.
+Counted run 51718621527 at c1926eb45, protocol 5687b66b2, measured, behaviour only (one Android 16 emulator, stock 133 and snapshot 1779747, dbts_a1). 2.4.0's tiny_http loop: 6 of 45 stalled. In each stall, `pending` names the missing modules, the plugin never logged them, and the server end of each one's connection held a GET's 723-729 bytes unread. A thread per connection (the plugin's copy, lab): 0 of 60. The plain shell interleaved: 0 of 60.
+Fix: the product needs none (the page is not the cause). The lab's plugin copy serves a thread per connection, about 40 lines that replace tiny_http. Its test fails on both tiny_http arms (mutated) and passed on the runner.
+Not run: the plain shell's return page fixed to ?preset=on-demand (it asked ?fill=0, refused by this release, so its returns counted only as module graphs that finished) and interleave.sh's stall count fixed to include returns. Run 51739949789, which these fixes started, was cancelled at its start.
+Gate: lab parts green (--quick --no-browser). The full gate needs the WASM client's build tools (wasm-pack, wasm32), which this container lacks; CI's gate on PR 847 was not read.
+Owner: Tauri on Android works only if we own its page server (or the plugin gets fixed). With that, Android is level with the plain shell on behaviour, and the choice rests on the QUIC part's language (quic.md §5 item 1).
