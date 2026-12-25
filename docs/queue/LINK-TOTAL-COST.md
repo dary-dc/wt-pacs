@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 16:43 UTC
-heartbeat: 2026-12-25 18:29 UTC
+heartbeat: 2026-12-25 18:30 UTC
 by: qhAm2DH2
-outputs: claude/link-total-cost 46a70137a
+outputs: claude/link-total-cost 019818c23, PR 908
 
 ## Plan
 
@@ -22,6 +22,7 @@ Decides: a link's processor seconds a gigabyte within 10 % of the page's own Web
 
 ## Resume
 
+2026-12-25 18:30 UTC: draft PR 908 into claude/app-docs-gather; counted run 51829363867 at 46a70137a running; next: read its artifacts, Results, Verdict, plain words in link-total-cost.md, then ledger done
 2026-12-25 18:29 UTC: counted run 51829363867 at 46a70137a started (5 rounds, 1 GiB a visit; Android 8 visits a round, iOS 4); app client's telemetry and close fixed (contract passes); next: read the counted run's artifacts (gh api runs/51829363867/artifacts), write Results, Verdict, plain words; line doc; draft PR into claude/app-docs-gather
 2026-12-25 18:19 UTC: Android setup run 51825997931 exact on all 8 visits; fills window bracketed by idle (b-commit), protocol updated; waiting on the iOS job of 51825997931 (scheme with the stall watchdog); next: the counted run, a push without [setup]
 2026-12-25 18:02 UTC: setup: android hung at the device server's start (adb shell held open), fixed 26c3b63b9 (run 51825997931 queued); run 51822882722 (774142992) for its iOS job with the stall watchdog; next: read them, then the counted run
