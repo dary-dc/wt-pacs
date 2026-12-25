@@ -57,7 +57,6 @@ type OpenOpts = {
   hangDials?: number;
   /** The first `n` dials are refused. */
   refuseDials?: number;
-  recycleAtBytes?: number;
   transportFile?: string;
   /** One stand-in decoder fails its init when `hold.release()` is called. */
   failOneInit?: boolean;
@@ -107,7 +106,6 @@ function begin(DownloaderClient: DownloaderCtor, opts: OpenOpts) {
     frameCount: opts.frameCount,
     digests: opts.digests,
     survival: opts.survival,
-    recycleAtBytes: opts.recycleAtBytes,
     transportFile: opts.transportFile,
     readMin: opts.readMin,
     onFrame: opts.onFrame ?? (() => {}),
@@ -1645,44 +1643,6 @@ async function aFrameBetweenDeathsGivesTheRedialsBack(DownloaderClient: Download
   c.close();
 }
 
-/**
- * A session near its byte budget is replaced before it stalls: past three quarters the next is
- * dialled, the remainder asked on it and nothing that arrived, and the old one closed.
- * docs/ARCHITECTURE.md §Recycling before the stall
- */
-async function aSessionNearItsBudgetIsReplaced(DownloaderClient: DownloaderCtor, check: Check) {
-  const got: Frame[] = [];
-  const failures: Fail[] = [];
-  const { c, fake } = await open(DownloaderClient, {
-    decode: false, survival: { ...QUICK, stallMs: 30_000 },
-    recycleAtBytes: 400, onFrame: (f) => got.push(f), onError: (f) => failures.push(f),
-  });
-  // 108 envelope bytes a frame: two are under 300, three over it and under the whole budget.
-  const body = (i: number) => enc.encode(`fill-${i}`.padEnd(100, "."));
-  c.want([0, 1, 2, 3, 4, 5]);
-  await settle();
-  for (const i of [0, 1]) await fake.pushFrame(i, body(i));
-  await until(() => got.length >= 2);
-  await settle(100);
-  check((await fake.dials()) === 1, `recycle: under three quarters of the budget the session is kept (${await fake.dials()} dials)`);
-  await fake.pushFrame(2, body(2));
-  const replaced = await until(async () => (await fake.dials()) >= 2 && (await fake.controlMessages()).length > 0);
-  check(replaced, `recycle: past three quarters a second session is dialled and asked (${await fake.dials()} dials)`);
-  if (!replaced) return c.close();
-  check(await fake.replacedClosed(), "recycle: the session it replaced is closed");
-  const wire = wireOf(await fake.controlMessages());
-  check(wire.length > 0 && wire.every((w) => w === "stream_frames 3-5"),
-    `recycle: the new session is asked for the remainder and nothing that arrived (${wire.join(", ")})`);
-  for (const i of [3, 4, 5]) await fake.pushFrame(i, body(i));
-  const all = await until(() => got.length >= 6, 3000);
-  const seen = got.map((f) => f.frameIndex).join();
-  check(all && seen === "0,1,2,3,4,5", `recycle: the fill finishes across the two, each frame once (${seen})`);
-  check(failures.length === 0, `recycle: with nothing reported as failed (${failures.map((f) => f.frameIndex).join() || "none"})`);
-  const { recycledAt } = await c.telemetry();
-  check(recycledAt.length > 0, `recycle: and the page learns when (${recycledAt.length} times)`);
-  c.close();
-}
-
 /** A dial that never settles is closed at `dialMs` and dialled again. docs/ARCHITECTURE.md §A dial that never settles */
 async function aDialThatNeverSettlesIsDialledAgain(DownloaderClient: DownloaderCtor, check: Check) {
   const { c, fake } = await open(DownloaderClient, {
@@ -1913,29 +1873,6 @@ async function aSilentSessionOwingAnAskIsRedialled(DownloaderClient: DownloaderC
   c.close();
 }
 
-/** Recycling carries an outstanding ask over: the new session is asked for it, and it settles there. */
-async function aRecycledSessionTakesTheOwedAsk(DownloaderClient: DownloaderCtor, check: Check) {
-  const got: Frame[] = [];
-  const { c, fake } = await open(DownloaderClient, {
-    decode: false, survival: { ...QUICK, stallMs: 30_000 }, recycleAtBytes: 300, onFrame: (f) => got.push(f),
-  });
-  const body = (i: number) => enc.encode(`fill-${i}`.padEnd(100, "."));
-  c.want([0, 1, 2]);
-  await settle();
-  for (const i of [0, 1]) await fake.pushFrame(i, body(i));
-  await until(() => got.length >= 2);
-  const asked = c.requestFrame(50).then((f) => text(f.bytes), (e: Error) => `failed: ${e.message}`);
-  await onTheWire(fake, "request_frame 50");
-  // The third frame crosses three quarters of the budget while the ask is still owed.
-  await fake.pushFrame(2, body(2));
-  const replaced = await until(async () => (await fake.dials()) >= 2 && wireOf((await fake.controlMessages()) as Wire[]).includes("request_frame 50"));
-  check(replaced, `recycle: the new session is asked for the ask still owed (${wireOf((await fake.controlMessages()) as Wire[]).join(", ") || "nothing"})`);
-  await fake.pushFrame(50, enc.encode("ask-50"));
-  const f = await Promise.race([asked, settle(2000).then(() => "never")]);
-  check(f === "ask-50", `recycle: and the ask settles there (${f})`);
-  c.close();
-}
-
 /** Once the re-dials run out an outstanding ask is named too, rejecting the promise the page holds. */
 async function whenTheRedialsRunOutAnOwedAskIsNamed(DownloaderClient: DownloaderCtor, check: Check) {
   const { c, fake } = await open(DownloaderClient, { decode: false, survival: { ...QUICK, stallMs: 30_000 } });
@@ -2128,14 +2065,12 @@ export async function run(DownloaderClient: DownloaderCtor, log: Log, only?: str
     whenTheRedialsRunOutWhatWasOwedIsNamed,
     aSessionThatNeverDeliversSpendsTheRedials,
     aFrameBetweenDeathsGivesTheRedialsBack,
-    aSessionNearItsBudgetIsReplaced,
     aDialThatNeverSettlesIsDialledAgain,
     aDialThatNeverSettlesAtAllIsNamed,
     aFailedRedialNamesWhatItWasAskedFor,
     aCloseDuringARedialAdoptsNoSession,
     anAskAloneOnAClosedSessionIsReasked,
     aSilentSessionOwingAnAskIsRedialled,
-    aRecycledSessionTakesTheOwedAsk,
     whenTheRedialsRunOutAnOwedAskIsNamed,
     theRedialsAreGivenBackOnceSpent,
     anUndefinedOptionKeepsItsDefault,

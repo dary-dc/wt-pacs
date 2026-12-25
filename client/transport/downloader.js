@@ -57,10 +57,9 @@ let owedSince = 0;
 let quietMs = 0;
 /** ms a dial may take, doubled by each dial it ends: the browser holds dials back after failed ones. docs/ARCHITECTURE.md §Re-dial and re-issue */
 let dialMs = 0;
-/** Envelope bytes the live session has delivered, and the dial of its replacement once one is under way. */
-let sessionBytes = 0;
 /** When the last frame's bytes, any frame's, were all here: a frame's wire time starts at its ask or there, the later. */
 let lastByteAt = 0;
+/** The dial of the live session's replacement once one is under way. */
 let recycling = null;
 /** Set by `close`: a dial that opens after it is closed, not adopted. */
 let closed = false;
@@ -281,12 +280,10 @@ function arrived(index, frame) {
   boot.firstIn ??= now();
   redials = 0;
   wanted.delete(index);
-  sessionBytes += frame.bytes.length + 8;
   arrivals.bytes += frame.bytes.length;
   arrivals.frames += 1;
   const since = lastByteAt;
   lastByteAt = now();
-  if (cfg.recycleAtBytes && sessionBytes >= 0.75 * cfg.recycleAtBytes) startRecycle();
   if (!cfg.levels) landed(index, frame, since);
   else layered(index, frame, since);
   watch();
@@ -682,8 +679,7 @@ function retire() {
   session.close();
 }
 
-/** A session swapped for its replacement before a byte budget runs out, the replacement dialled
- *  while the old one still delivers. docs/ARCHITECTURE.md §Recycling before the stall */
+/** A session swapped for its replacement at a network change, the replacement dialled while the old one still delivers. */
 async function recycle() {
   const ep = epoch;
   const next = await openSession(null).catch(() => null);
@@ -1046,7 +1042,6 @@ async function remember(host, failed) {
 function adopt(next) {
   session = next;
   dialMs = deadlines.dialMs;
-  sessionBytes = 0;
   owedSince = performance.now();
   // A fill riding the dial goes on the wire with it, so its silence is watched from here.
   watch();

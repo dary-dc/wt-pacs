@@ -1071,10 +1071,11 @@ routes on it; which AV1 decoder takes a payload is `av1.js`'s alone. **Kept, and
 * *A truncated envelope (transport) and an undecodable frame (decoder)* are different failures, not
   one check twice.
 * *Built and not adopted:* groups (`wholeGroups`, `orphaned`, `decoderFor`'s group rule, ~25 lines of
-  `downloader.js`, each decoder's continuity), `recycleAtBytes` (WebKit's 16 MB stall), and
+  `downloader.js`, each decoder's continuity) and
   `decode: false` (lab and tests). Each is reached by a clause; none costs a frame that does not use it. *Corrected
   2026-12-01:* the preview port (`onPreview`), `mixed` in `av1.js` and `openingAsk: false`, listed here until then,
-  were removed (last at `014822c5e`; [`client/design.md`](client/design.md), *Settings removed 2026-12-01*).
+  were removed (last at `014822c5e`; [`client/design.md`](client/design.md), *Settings removed 2026-12-01*);
+  `recycleAtBytes` (WebKit's 16 MB stall) on 2026-12-25 (§Recycling before the stall).
 
 *The fill's time is unchanged*: the HTJ2K frames through `client/downloader/` as it was before the
 row (`downloader_variant.sh bbdf08b`, decoders included) against the tree, the client state-machine review's harness and cells,
@@ -1748,16 +1749,21 @@ throttle's longest hold, 90 s. `aDialHeldBackPastItsDeadlineIsWaitedOut` holds i
 ### Recycling before the stall
 
 WebKit bug 319818: QUIC flow control never refills, so a session stalls after 16 MB of `MAX_DATA` —
-on every iPhone browser, by report (not reproduced: no WebKit runs here). Today's client survives it
-as a death: `stallMs` of silence, a re-dial, the remainder re-issued. **`recycleAtBytes: N`** (off
-by default) does it on purpose instead: past three quarters of N delivered on one session the next
-is dialled in the background, and once it is ready the old one is closed and the records' remainder
-issued on the new one, as a resume issues it. A lab server flag, `--stall-after-bytes N`, makes the
-bug's shape: each session sends N media bytes, the last frame cut inside its envelope, then nothing
-and no FIN (`a_stalled_session_sends_its_budget_and_then_nothing`, three mutants caught). The
-clause `aSessionNearItsBudgetIsReplaced` holds the client (three mutants caught).
+on every iPhone browser, by report. *Corrected 2026-12-25:* this said "not reproduced: no WebKit runs here"; Safari
+on macOS 15 stalls after **7 frames** a session whatever their size, and on macOS 26 once in three after 23 MiB
+([`transport/evidence/safari-session.md`](transport/evidence/safari-session.md), *measured* on two CI runners, loopback;
+no iPhone). Today's client survives it as a death: `stallMs` of silence, a re-dial, the remainder re-issued.
 
-**What it costs** ([`../lab/session-survival/recycle_cells.sh`](../lab/session-survival/recycle_cells.sh),
+**Retired 2026-12-25: the byte trigger.** `recycleAtBytes: N` dialled the next session past three quarters of N
+delivered on one, closed the old one once the new was ready and issued the records' remainder on it, as a resume
+does; the lab server's `--stall-after-bytes N` made the bug's shape (N media bytes a session, then nothing and no
+FIN). No page set the trigger, and safari-session.md shows a byte budget would not have prevented the stall it saw
+(a bound by frames). Both are gone, with their clauses and `recycle_cells.sh`; the swap itself, `recycle()`, stays
+for the lab's network-change arm `networkChange: "recycle"`, whose test `aRecycleAsksOnlyWhatIsOwed` (`downloader.test.mjs`)
+holds the two claims the removed clause made (the owed ask re-asked on the new session, nothing that arrived asked
+twice). The code as it was: `git show 851d5130c:client/transport/downloader.js`. The readings below stand as measured.
+
+**What it cost** (`lab/session-survival/recycle_cells.sh` at `851d5130c`,
 2026-10-02): headless Chromium, the downloader (`decode: false`) through the relay at 20 Mbit with a
 200-packet queue, a 61 MB fill (87 frames of 701 KB), N = 16 MiB, 7 rounds Williams-ordered, each
 run its own server and relay, `--self-timing` (two runs `VOID`, dropped), 609 of 609 frames

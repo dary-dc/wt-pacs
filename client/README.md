@@ -554,11 +554,11 @@ one path by which a timer failed an ask the transport might still deliver.
 [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) has the states, the
 reasons and what a cut costs today against built.
 
-**A session can be recycled before a byte budget runs out** — `recycleAtBytes: N`, off by default.
-Past three quarters of N delivered on one session, the next is dialled in the background; once it is
-ready the old one is closed and the records' remainder is issued on the new one, exactly as a resume
-issues it, and the page is told as `telemetry()`'s `recycledAt`. It is for WebKit's session that stalls after
-16 MB; what it costs, and against what, is `docs/ARCHITECTURE.md` §Recycling before the stall.
+**A session can be recycled at a network change** — `networkChange: "recycle"`, the lab's arm, off by default:
+the next session is dialled while the old one still delivers; once it is ready the old one is closed and what the
+records still owe is asked on the new one, exactly as a resume asks it, and the page is told as `telemetry()`'s
+`recycledAt`. The byte budget that also triggered it, `recycleAtBytes`, was retired 2026-12-25
+(`docs/ARCHITECTURE.md` §Recycling before the stall).
 
 **A frame is transferred, not shared** — the default since 2026-12-03; `pixels: "shared"` is the lab's old arm.
 Each decoder writes a frame into an `ArrayBuffer` and transfers it to the consumer, which holds
@@ -568,24 +568,23 @@ the only reference; the page stays cross-origin isolated either way. It exists t
 **Every decision is held by a test** (2026-10-07). A sweep of 76 mutants over
 `downloader.js` and `consumer.js` — each branch, guard and threshold broken in turn, the node tests
 and both browser rigs run against it — left 32 alive. Each of the 21 that were decisions no test
-reached now has one that fails on its mutant (`dispatch-rig.ts` unless named):
+reached now has one that fails on its mutant (`dispatch-rig.ts` unless named; the byte budget's left with it 2026-12-25):
 
 | decision | test | its mutant |
 | --- | --- | --- |
 | a frame to the least busy decoder | `aFrameGoesToTheLeastBusyDecoder` | the first decoder with room |
 | a fill skips frames already recorded | `aFillOfFramesInHandAsksOnlyTheRest` | re-records them |
 | a lost decoder fails the start only when none is left | `aDecoderLostBeforeTheDialDoesNotFailTheStart` | `lose()` reports every loss |
-| recycling at three quarters of the budget | `aSessionNearItsBudgetIsReplaced` (its budget moved to 400 B) | at the whole budget |
 | a failed ask on a closed session resumes it | `anAskAloneOnAClosedSessionIsReasked` | the ask fails |
 | silence condemns a session owing only an ask | `aSilentSessionOwingAnAskIsRedialled` | only a fill counts |
-| a recycled session is asked the owed asks | `aRecycledSessionTakesTheOwedAsk` | only the fill is re-issued |
+| a recycled session is asked the owed asks | `aRecycleAsksOnlyWhatIsOwed` (`downloader.test.mjs`, since 2026-12-25) | only the fill is re-issued |
 | spent re-dials fail the owed asks too | `whenTheRedialsRunOutAnOwedAskIsNamed` | only the fill is named |
 | spent re-dials are given back | `theRedialsAreGivenBackOnceSpent` | the next death fails at once |
 | an option passed as `undefined` keeps its default | `anUndefinedOptionKeepsItsDefault` | survival switched off |
 | only a dial that never settles is retried at start | `aRefusedFirstDialFailsAtOnce` | a refusal is retried |
 | a command waits for a resumption under way | `aCommandDuringAResumeDialsNoSessionOfItsOwn` | dials beside it |
 | a second ask for one frame is refused | `aSecondAskForTheSameFrameIsRefused` | it replaces the first's waiter |
-| `telemetry()`'s `resumedAt`, `recycledAt` | `aDeadSessionIsResumedNotReported`, `aSessionNearItsBudgetIsReplaced` | never recorded |
+| `telemetry()`'s `resumedAt`, `recycledAt` | `aDeadSessionIsResumedNotReported`, `aChangeRecyclesBeforeClosing` (`downloader.test.mjs`) | never recorded |
 | `groupLength` a whole number ≥ 1; a page not cross-origin isolated starts | `consumer.test.mjs` | not checked; refused |
 
 Four were dead code and are gone: `promote()`'s guard on a frame already asked and its `pump()` (a
