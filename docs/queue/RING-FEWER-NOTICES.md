@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 21:53 UTC
-heartbeat: 2026-12-25 22:23 UTC
+heartbeat: 2026-12-25 22:34 UTC
 by: 1Asq5gwE
-outputs: claude/ring-fewer-notices 9d20306ad, PR 940
+outputs: claude/ring-fewer-notices 93d36e816, PR 940
 
 ## Resume
 
+2026-12-25 22:34 UTC: Setup run 51855478130 rows committed dbc80d2a4 (no miss). Counted run 51858124745 at 93d36e816 (5 rounds, 1 GiB, 5 arms) running. Next: wait (gh api actions/runs/51858124745), commit its artifact under docs/native/evidence/ring-fewer-notices/run-51858124745-93d36e816/, results, verdict, design line, line doc, done.
 2026-12-25 22:23 UTC: Draft PR 940 into claude/app-docs-gather. Setup run 51855478130: series, kit green (Kotlin and Rust for both ABIs build); android job running. Next: read its artifact (gh api runs/51855478130/artifacts), then the counted run.
 2026-12-25 22:11 UTC: Protocol pushed f3acf9fd5 before any counted run. Setup run 51855478130 at 9d20306ad (1 round, 256 MiB). Next: wait for it (gh api runs/51855478130), fix what it shows, then the counted run by a non-doc push without [setup].
 2026-12-25 22:09 UTC: Code pushed 695f2ebf4 [skip ci]: journal (page, fake, Rust, Kotlin), cost page arm journal + asks, wakes.py, workflow ring-fewer-notices.yml. Next: protocol page docs/native/evidence/ring-fewer-notices.md pushed, then a [setup] push to run one round, then the counted run.
