@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-25 (every way the page and a native part talk, and the form where only messages cross). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-25 (every way the page and a native part talk: the review's fixes). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -54,12 +54,13 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   33 needs from the code crossed with the web views by how the page is served, and each need's native counterpart; read,
   not run; `claude/app-features-by-route`, a draft PR into `claude/app-options`. Reviewed 2026-12-24: two blockers (the oldest WebView, the paint on WebKit); corrected in place 2026-12-24 (the floor 119, the paint on WebKit partly, software AV1, Lockdown Mode); re-reviewed 2026-12-24: one blocker (`URL.canParse` makes the floor 120); corrected again 2026-12-24 (the floor 120, six minors); its review 2026-12-24: one blocker (the slice slider's vertical form needs WebView 124; the page has no CSS need); corrected a third time 2026-12-24 (n36, the CSS; the floor 120 kept with the slider's cost on 120–123 named; `viewport-fit` 135 a cell per route); its fix review 2026-12-24: no blocker, three wording minors, not merged; the probe next.
 * **The routes with no link inside the app** (2026-12-25): [`../app/evidence/routes-without-a-link.md`](../app/evidence/routes-without-a-link.md),
-  theory: the link is the small cost, the web engine the large; only no web view saves the engine. Android's web view
-  HTTP/3 first (the sitting's cell, the owner's decision), iOS no web view first, provisional; `claude/app-routes-without-link`,
-  PR 848, a draft into `claude/app-options`; its blind review next.
+  theory: the link small in time, its memory and processor not separated from the engine's; only no web view saves the
+  engine's floor. Android's web view HTTP/3 against its own re-dial first (a queued row specifies the cell), iOS
+  the page kept first on an iPhone, provisional; `claude/app-routes-without-link`, PR 848, a draft into `claude/app-options`;
+  its review's four blockers fixed in place, the fix's review next.
 * **Every way the page and a native part talk** (2026-12-25): the same page's §7, every channel on Android and iOS,
   what the web view does with no part, and messages only (K-h) placed in the order; read and theory;
-  `claude/page-native-channels`, PR 853, a draft into `claude/app-routes-without-link`; its blind review next. Owed: K-h's
+  `claude/page-native-channels`, PR 853, a draft into `claude/app-routes-without-link`; its review's two blockers fixed (the iOS order, the missing channels), the fix's review next. Owed: K-h's
   Android trial (queued).
 
 ## Owed
