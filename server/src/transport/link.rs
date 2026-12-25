@@ -1,10 +1,10 @@
 //! Everything a session writes — frames and refusals — through one owner per transport; the
 //! codestream handed to quinn whole and uncopied. `docs/adr/disk-access.md`.
 
+#[cfg(feature = "lab-levers")]
+use crate::transport::lab_levers::{LinkLevers, OpenFrames};
 use crate::transport::websocket::WsWriter;
 use crate::transport::wire::{write_fod_msg, QuicStream};
-#[cfg(feature = "lab-levers")]
-use crate::transport::lab_levers::LinkLevers;
 #[cfg(feature = "lab-levers")]
 use anyhow::anyhow;
 use anyhow::{Context, Result};
@@ -51,6 +51,8 @@ pub(crate) struct Media {
     acks: JoinSet<()>,
     fills: u32,
     asks: u32,
+    #[cfg(feature = "lab-levers")]
+    open: Option<OpenFrames>,
 }
 
 /// The opening ask is served before the client opens control, so its stream may still be coming.
@@ -73,10 +75,20 @@ impl Link {
 
     #[cfg(feature = "lab-levers")]
     pub(crate) fn with_levers(mut self, levers: LinkLevers) -> Self {
-        if let Self::Quic { lab, .. } = &mut self {
+        if let Self::Quic { lab, media, .. } = &mut self {
+            media.open = levers.open.clone();
             *lab = levers;
         }
         self
+    }
+
+    /// Lab only: the frames written and not yet acknowledged whole, when `--want-skips-open` is on.
+    #[cfg(feature = "lab-levers")]
+    pub(crate) fn open_frames(&self) -> Option<OpenFrames> {
+        match self {
+            Self::Quic { media, .. } => media.open.clone(),
+            _ => None,
+        }
     }
 
     /// `body` is the whole codestream in the reader's own buffer; quinn keeps it until the
@@ -84,18 +96,30 @@ impl Link {
     pub(crate) async fn send_frame(&mut self, idx: u32, body: Bytes, ask: bool) -> Result<()> {
         let head = Bytes::copy_from_slice(&frame_head(idx, body.len() as u32));
         match self {
-            Self::Quic { media, connection, #[cfg(feature = "lab-levers")] lab, .. } => {
+            Self::Quic {
+                media,
+                connection,
+                #[cfg(feature = "lab-levers")]
+                lab,
+                ..
+            } => {
                 if ask && tracing::enabled!(Level::DEBUG) {
                     let path = connection.quic().stats().path;
-                    debug!(frame = idx, cwnd = path.cwnd, rtt_us = path.rtt.as_micros() as u64, "ask written");
+                    debug!(
+                        frame = idx,
+                        cwnd = path.cwnd,
+                        rtt_us = path.rtt.as_micros() as u64,
+                        "ask written"
+                    );
                 }
                 #[cfg(feature = "lab-levers")]
-                if let Some((head, body, whole)) = lab.before_send(connection.quic(), &head, &body) {
-                    media.send(connection, head, body, whole, ask).await?;
+                if let Some((head, body, whole)) = lab.before_send(connection.quic(), &head, &body)
+                {
+                    media.send(connection, idx, head, body, whole, ask).await?;
                     connection.quic().closed().await;
                     return Err(anyhow!("the session stalled after its byte budget"));
                 }
-                let sent = media.send(connection, head, body, true, ask).await;
+                let sent = media.send(connection, idx, head, body, true, ask).await;
                 #[cfg(test)]
                 written::note(connection.quic().remote_address(), idx, ask);
                 sent
@@ -108,7 +132,10 @@ impl Link {
 
     pub(crate) async fn refuse(&mut self, frame: u32, reason: String) -> Result<()> {
         warn!(frame, %reason, "frame refused");
-        let msg = FodMsg::FrameError { frame_index: frame, reason };
+        let msg = FodMsg::FrameError {
+            frame_index: frame,
+            reason,
+        };
         match self {
             Self::Quic { control, .. } => control.write(&msg).await,
             Self::WebSocket(ws) => ws.send_fod(&msg).await,
@@ -120,7 +147,10 @@ impl Link {
     /// However the session ended: the frames' streams get their grace, a WebSocket its close.
     pub(crate) async fn finish(&mut self) {
         match self {
-            Self::Quic { media: Media { acks, .. }, .. } => {
+            Self::Quic {
+                media: Media { acks, .. },
+                ..
+            } => {
                 let _ = tokio::time::timeout(Duration::from_secs(2), async {
                     while acks.join_next().await.is_some() {}
                 })
@@ -135,13 +165,29 @@ impl Link {
 
 impl Media {
     /// `whole` false is the lab stall's cut frame, whose stream must never finish.
-    async fn send(&mut self, connection: &QuicSession, head: Bytes, body: Bytes, whole: bool, ask: bool) -> Result<()> {
+    async fn send(
+        &mut self,
+        connection: &QuicSession,
+        idx: u32,
+        head: Bytes,
+        body: Bytes,
+        whole: bool,
+        ask: bool,
+    ) -> Result<()> {
         let mut uni = connection.open_uni().await?;
-        let priority = if ask { take_ask_priority(&mut self.asks) } else { take_priority(&mut self.fills) };
+        let priority = if ask {
+            take_ask_priority(&mut self.asks)
+        } else {
+            take_priority(&mut self.fills)
+        };
         let _ = uni.quic().set_priority(priority);
+        #[cfg(feature = "lab-levers")]
+        let open = self.open.clone().inspect(|open| open.start(idx));
         // A stop on a frame's stream declines that frame alone; quinn has reset the stream. `docs/WIRE.md` §FoD messages.
         if let Some(code) = write_frame(uni.quic(), head, body).await? {
             debug!(%code, "frame's stream stopped by the peer");
+            #[cfg(feature = "lab-levers")]
+            open.inspect(|open| open.end(idx));
             return Ok(());
         }
         // A dropped stream is finished, so a cut one is held open instead.
@@ -149,6 +195,8 @@ impl Media {
             if whole {
                 let _ = uni.quic().finish();
                 let _ = uni.quic().stopped().await;
+                #[cfg(feature = "lab-levers")]
+                open.inspect(|open| open.end(idx));
             } else {
                 std::future::pending::<()>().await;
             }
@@ -168,10 +216,17 @@ impl QuicSession {
 
     async fn open_uni(&self) -> Result<QuicSend> {
         Ok(match self {
-            Self::WebTransport(connection) => {
-                QuicSend::WebTransport(connection.open_uni().await.context("open uni")?.await.context("uni ready")?)
+            Self::WebTransport(connection) => QuicSend::WebTransport(
+                connection
+                    .open_uni()
+                    .await
+                    .context("open uni")?
+                    .await
+                    .context("uni ready")?,
+            ),
+            Self::Raw(connection) => {
+                QuicSend::Raw(connection.open_uni().await.context("open uni")?)
             }
-            Self::Raw(connection) => QuicSend::Raw(connection.open_uni().await.context("open uni")?),
         })
     }
 }
@@ -219,7 +274,11 @@ fn take_ask_priority(asks: &mut u32) -> i32 {
 }
 
 /// The peer's stop code, if it stopped this stream.
-async fn write_frame(uni: &mut quinn::SendStream, head: Bytes, body: Bytes) -> Result<Option<quinn::VarInt>> {
+async fn write_frame(
+    uni: &mut quinn::SendStream,
+    head: Bytes,
+    body: Bytes,
+) -> Result<Option<quinn::VarInt>> {
     match uni.write_all_chunks(&mut [head, body]).await {
         Ok(_) => Ok(None),
         Err(quinn::WriteError::Stopped(code)) => Ok(Some(code)),
@@ -236,7 +295,8 @@ pub(crate) mod written {
     use std::sync::{LazyLock, Mutex};
     use tokio::sync::mpsc::{unbounded_channel, UnboundedReceiver, UnboundedSender};
 
-    static WATCHED: LazyLock<Mutex<HashMap<SocketAddr, UnboundedSender<(u32, bool)>>>> = LazyLock::new(Default::default);
+    static WATCHED: LazyLock<Mutex<HashMap<SocketAddr, UnboundedSender<(u32, bool)>>>> =
+        LazyLock::new(Default::default);
 
     /// `(frame, ask)` for each frame written to a session with `peer`.
     pub(crate) fn watch(peer: SocketAddr) -> UnboundedReceiver<(u32, bool)> {
@@ -263,15 +323,24 @@ mod tests {
         let (closed, coming) = oneshot::channel();
         let mut control = ControlStream::Coming(coming);
         drop(closed);
-        let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().expect("rt");
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .expect("rt");
         rt.block_on(async {
-            let msg = FodMsg::FrameError { frame_index: 9, reason: "out of range".into() };
+            let msg = FodMsg::FrameError {
+                frame_index: 9,
+                reason: "out of range".into(),
+            };
             tokio::time::timeout(Duration::from_secs(2), control.write(&msg))
                 .await
                 .expect("the refusal waited on a control stream that can no longer come")
                 .expect("refuse");
         });
-        assert!(matches!(control, ControlStream::Gone), "a control stream that cannot come is still awaited");
+        assert!(
+            matches!(control, ControlStream::Gone),
+            "a control stream that cannot come is still awaited"
+        );
     }
 
     /// Fill order is stream priority: every later fill frame ranks strictly below every earlier
@@ -301,9 +370,18 @@ mod tests {
         let (mut seq, mut asks) = (0, 0);
         let fill: Vec<i32> = (0..3).map(|_| take_priority(&mut seq)).collect();
         let ask: Vec<i32> = (0..3).map(|_| take_ask_priority(&mut asks)).collect();
-        assert!(ask.windows(2).all(|w| w[0] > w[1]), "later asks not ranked below earlier ones: {ask:?}");
-        assert!(ask.iter().all(|a| fill.iter().all(|f| a > f)), "an ask ranks at or below a fill: {ask:?} {fill:?}");
+        assert!(
+            ask.windows(2).all(|w| w[0] > w[1]),
+            "later asks not ranked below earlier ones: {ask:?}"
+        );
+        assert!(
+            ask.iter().all(|a| fill.iter().all(|f| a > f)),
+            "an ask ranks at or below a fill: {ask:?} {fill:?}"
+        );
         let (mut seq, mut asks) = (0, u32::MAX);
-        assert!(take_ask_priority(&mut asks) > take_priority(&mut seq), "the last ask ranks at or below the first fill");
+        assert!(
+            take_ask_priority(&mut asks) > take_priority(&mut seq),
+            "the last ask ranks at or below the first fill"
+        );
     }
 }

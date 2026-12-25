@@ -54,30 +54,51 @@ mod tests {
     use series_server::{Congestion, TransportTuning};
 
     fn parse(flags: &[&str]) -> ServeConfig {
-        Args::try_parse_from([&["series-server", "--series", "s.sbnd"], flags].concat()).expect("parses").serve
+        Args::try_parse_from([&["series-server", "--series", "s.sbnd"], flags].concat())
+            .expect("parses")
+            .serve
     }
 
     /// BBR is the default controller; the restart after a silence stays a flag. docs/adr/stream-shape.md §Adopted.
     #[test]
     fn the_default_controller_is_bbr() {
         assert_eq!(parse(&[]).tuning.congestion, Congestion::Bbr);
-        assert_eq!(parse(&["--congestion", "cubic-restart"]).tuning.congestion, Congestion::CubicRestart);
-        assert_eq!(parse(&["--congestion", "cubic"]).tuning.congestion, Congestion::Cubic);
-        assert_eq!(parse(&["--congestion", "bbr-bound"]).tuning.congestion, Congestion::BbrBound);
+        assert_eq!(
+            parse(&["--congestion", "cubic-restart"]).tuning.congestion,
+            Congestion::CubicRestart
+        );
+        assert_eq!(
+            parse(&["--congestion", "cubic"]).tuning.congestion,
+            Congestion::Cubic
+        );
+        assert_eq!(
+            parse(&["--congestion", "bbr-bound"]).tuning.congestion,
+            Congestion::BbrBound
+        );
     }
 
     /// `cubic-classify` is the lab's: a build without `lab-classify` refuses the flag.
     #[cfg(not(feature = "lab-classify"))]
     #[test]
     fn the_default_build_has_no_cubic_classify() {
-        assert!(Args::try_parse_from(["series-server", "--series", "s.sbnd", "--congestion", "cubic-classify"]).is_err());
+        assert!(Args::try_parse_from([
+            "series-server",
+            "--series",
+            "s.sbnd",
+            "--congestion",
+            "cubic-classify"
+        ])
+        .is_err());
     }
 
     /// Under `lab-classify` the flag names the lab's controller.
     #[cfg(feature = "lab-classify")]
     #[test]
     fn cubic_classify_parses_under_its_feature() {
-        assert_eq!(parse(&["--congestion", "cubic-classify"]).tuning.congestion, Congestion::CubicClassify);
+        assert_eq!(
+            parse(&["--congestion", "cubic-classify"]).tuning.congestion,
+            Congestion::CubicClassify
+        );
     }
 
     /// A server serves `--series` or `--root`, never both and never neither; `--root` takes no
@@ -85,10 +106,23 @@ mod tests {
     #[test]
     fn root_and_series_are_exclusive_and_one_is_required() {
         let args = |flags: &[&str]| Args::try_parse_from([&["series-server"], flags].concat());
-        assert_eq!(args(&["--root", "r"]).expect("parses").serve.root.as_deref(), Some(std::path::Path::new("r")));
-        assert!(args(&["--series", "s.sbnd", "--root", "r"]).is_err(), "both parsed");
+        assert_eq!(
+            args(&["--root", "r"])
+                .expect("parses")
+                .serve
+                .root
+                .as_deref(),
+            Some(std::path::Path::new("r"))
+        );
+        assert!(
+            args(&["--series", "s.sbnd", "--root", "r"]).is_err(),
+            "both parsed"
+        );
         assert!(args(&[]).is_err(), "neither parsed");
-        assert!(args(&["--root", "r", "--force-pool-reads"]).is_err(), "a per-series flag parsed under --root");
+        assert!(
+            args(&["--root", "r", "--force-pool-reads"]).is_err(),
+            "a per-series flag parsed under --root"
+        );
     }
 
     /// The opening ask is on unless turned off, and the bare flag the lab scripts pass still parses.
@@ -110,10 +144,14 @@ mod tests {
     #[test]
     fn every_transport_flag_the_lab_passes_parses() {
         let flags = [
-            "--max-idle-timeout-ms", "2",
-            "--keep-alive-interval-ms", "3",
-            "--congestion", "bbr",
-            "--initial-window-bytes", "4",
+            "--max-idle-timeout-ms",
+            "2",
+            "--keep-alive-interval-ms",
+            "3",
+            "--congestion",
+            "bbr",
+            "--initial-window-bytes",
+            "4",
         ];
         let tuning = TransportTuning {
             send_window: None,
@@ -132,13 +170,22 @@ mod tests {
     #[test]
     fn the_default_build_refuses_every_lab_lever() {
         let flags = [
-            &["--force-pool-reads"][..], &["--hold-sessions"], &["--stall-after-bytes", "1"], &["--segmentation-offload", "false"],
+            &["--force-pool-reads"][..],
+            &["--hold-sessions"],
+            &["--stall-after-bytes", "1"],
+            &["--segmentation-offload", "false"],
             &["--send-window-follows-cwnd"],
-            &["--advise-tile-names"], &["--fill-resumes-after-asks"],
-            &["--send-window-bytes", "1"], &["--initial-rtt-ms", "5"],
+            &["--advise-tile-names"],
+            &["--fill-resumes-after-asks"],
+            &["--send-window-bytes", "1"],
+            &["--initial-rtt-ms", "5"],
         ];
         for flag in flags {
-            assert!(Args::try_parse_from([&["series-server", "--series", "s.sbnd"], flag].concat()).is_err(), "{flag:?} parsed");
+            assert!(
+                Args::try_parse_from([&["series-server", "--series", "s.sbnd"], flag].concat())
+                    .is_err(),
+                "{flag:?} parsed"
+            );
         }
     }
 
@@ -146,10 +193,21 @@ mod tests {
     #[cfg(feature = "lab-levers")]
     #[test]
     fn lab_lever_arms_parse_under_root() {
-        let flags = ["--send-window-follows-cwnd", "--congestion", "bbr", "--initial-window-bytes", "38400"];
-        let serve = Args::try_parse_from([&["series-server", "--root", "r"][..], &flags].concat()).expect("parses").serve;
+        let flags = [
+            "--send-window-follows-cwnd",
+            "--congestion",
+            "bbr",
+            "--initial-window-bytes",
+            "38400",
+        ];
+        let serve = Args::try_parse_from([&["series-server", "--root", "r"][..], &flags].concat())
+            .expect("parses")
+            .serve;
         assert!(serve.lab.send_window_follows_cwnd);
-        assert_eq!((serve.tuning.congestion, serve.tuning.initial_window), (Congestion::Bbr, Some(38400)));
+        assert_eq!(
+            (serve.tuning.congestion, serve.tuning.initial_window),
+            (Congestion::Bbr, Some(38400))
+        );
     }
 
     /// Under `lab-levers` every lever the lab passes parses into its field.
@@ -159,10 +217,19 @@ mod tests {
         use series_server::LabLevers;
         assert_eq!(parse(&[]).lab, LabLevers::default());
         let flags = [
-            "--force-pool-reads", "--hold-sessions", "--stall-after-bytes", "7", "--segmentation-offload", "false",
+            "--force-pool-reads",
+            "--hold-sessions",
+            "--stall-after-bytes",
+            "7",
+            "--segmentation-offload",
+            "false",
             "--send-window-follows-cwnd",
-            "--advise-tile-names", "--fill-resumes-after-asks",
-            "--send-window-bytes", "1", "--initial-rtt-ms", "5",
+            "--advise-tile-names",
+            "--fill-resumes-after-asks",
+            "--send-window-bytes",
+            "1",
+            "--initial-rtt-ms",
+            "5",
         ];
         let lab = LabLevers {
             force_pool_reads: true,

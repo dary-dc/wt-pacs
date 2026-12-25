@@ -33,7 +33,11 @@ impl AsyncUdpSocket for WidestBatch {
         let size = transmit.segment_size.unwrap_or(transmit.contents.len());
         let segments: Vec<&[u8]> = transmit.contents.chunks(size).collect();
         for segment in &segments {
-            let one = udp::Transmit { contents: segment, segment_size: None, ..*transmit };
+            let one = udp::Transmit {
+                contents: segment,
+                segment_size: None,
+                ..*transmit
+            };
             while let Err(e) = self.inner.try_send(&one) {
                 if e.kind() != io::ErrorKind::WouldBlock {
                     return Err(e);
@@ -80,9 +84,10 @@ async fn widest_batch(bytes: usize) -> usize {
         .self_signed(&key)
         .expect("cert");
     let cert_der = quinn::rustls::pki_types::CertificateDer::from(cert.der().to_vec());
-    let key_der = quinn::rustls::pki_types::PrivateKeyDer::try_from(key.serialize_der()).expect("key der");
-    let server_config =
-        quinn::ServerConfig::with_single_cert(vec![cert_der.clone()], key_der).expect("server config");
+    let key_der =
+        quinn::rustls::pki_types::PrivateKeyDer::try_from(key.serialize_der()).expect("key der");
+    let server_config = quinn::ServerConfig::with_single_cert(vec![cert_der.clone()], key_der)
+        .expect("server config");
 
     let std_socket = std::net::UdpSocket::bind((Ipv4Addr::LOCALHOST, 0)).expect("bind");
     let widest = Arc::new(AtomicUsize::new(0));
@@ -102,16 +107,27 @@ async fn widest_batch(bytes: usize) -> usize {
     let mut roots = quinn::rustls::RootCertStore::empty();
     roots.add(cert_der).expect("root");
     let mut client = quinn::Endpoint::client((Ipv4Addr::LOCALHOST, 0).into()).expect("client");
-    client.set_default_client_config(quinn::ClientConfig::with_root_certificates(Arc::new(roots)).expect("client config"));
+    client.set_default_client_config(
+        quinn::ClientConfig::with_root_certificates(Arc::new(roots)).expect("client config"),
+    );
 
     let send = tokio::spawn(async move {
-        let connection = server.accept().await.expect("incoming").await.expect("server handshake");
+        let connection = server
+            .accept()
+            .await
+            .expect("incoming")
+            .await
+            .expect("server handshake");
         let mut stream = connection.open_uni().await.expect("open uni");
         stream.write_all(&vec![0x5a; bytes]).await.expect("write");
         stream.finish().expect("finish");
         connection.closed().await;
     });
-    let connection = client.connect(server_addr, "localhost").expect("connect").await.expect("client handshake");
+    let connection = client
+        .connect(server_addr, "localhost")
+        .expect("connect")
+        .await
+        .expect("client handshake");
     let mut stream = connection.accept_uni().await.expect("accept uni");
     let received = stream.read_to_end(bytes).await.expect("read");
     assert_eq!(received.len(), bytes);

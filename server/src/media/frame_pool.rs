@@ -42,7 +42,9 @@ impl Pool {
 
     /// A poisoned pool holds nothing but spare buffers, so recovering beats failing a send.
     fn buffers(&self) -> MutexGuard<'_, Vec<Vec<u8>>> {
-        self.0.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+        self.0
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
     fn take(&self) -> Vec<u8> {
@@ -100,11 +102,23 @@ mod tests {
         let frame = POOL.hand_off(buf, 600);
         assert_eq!(frame.len(), 600);
         assert_eq!(frame.as_ptr(), ptr, "the frame was copied on hand-off");
-        assert_eq!(POOL.pooled(), 0, "the buffer came back while quinn still held it");
+        assert_eq!(
+            POOL.pooled(),
+            0,
+            "the buffer came back while quinn still held it"
+        );
         drop(frame);
-        assert_eq!(POOL.pooled(), 1, "the buffer did not come back when quinn dropped it");
+        assert_eq!(
+            POOL.pooled(),
+            1,
+            "the buffer did not come back when quinn dropped it"
+        );
         let reused = POOL.take();
-        assert_eq!(reused.as_ptr(), ptr, "take() did not reuse the returned buffer");
+        assert_eq!(
+            reused.as_ptr(),
+            ptr,
+            "take() did not reuse the returned buffer"
+        );
     }
 
     /// **A frame dropped on another thread still comes back.** The work-stealing runtime may
@@ -117,10 +131,16 @@ mod tests {
         buf.resize(1000, 7);
         let ptr = buf.as_ptr();
         let frame = POOL.hand_off(buf, 1000);
-        std::thread::spawn(move || drop(frame)).join().expect("drop thread");
+        std::thread::spawn(move || drop(frame))
+            .join()
+            .expect("drop thread");
         assert_eq!(POOL.pooled(), 1, "the other thread kept the buffer");
         let reused = POOL.take();
-        assert_eq!(reused.as_ptr(), ptr, "the buffer did not come back to this thread");
+        assert_eq!(
+            reused.as_ptr(),
+            ptr,
+            "the buffer did not come back to this thread"
+        );
     }
 
     /// Every reader in the process takes from and returns to the product's pool, other tests'
@@ -138,7 +158,9 @@ mod tests {
     #[test]
     fn the_pool_stops_growing_at_its_cap() {
         static POOL: Pool = Pool::new();
-        let frames: Vec<_> = (0..POOL_CAP + 8).map(|_| POOL.hand_off(vec![0u8; 16], 16)).collect();
+        let frames: Vec<_> = (0..POOL_CAP + 8)
+            .map(|_| POOL.hand_off(vec![0u8; 16], 16))
+            .collect();
         drop(frames);
         assert_eq!(POOL.pooled(), POOL_CAP, "the pool grew past its cap");
     }

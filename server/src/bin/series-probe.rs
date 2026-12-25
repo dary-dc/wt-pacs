@@ -3,7 +3,9 @@
 use anyhow::{bail, Context, Result};
 use clap::Parser;
 use rustls::client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier};
-use rustls::crypto::{ring, verify_tls12_signature, verify_tls13_signature, WebPkiSupportedAlgorithms};
+use rustls::crypto::{
+    ring, verify_tls12_signature, verify_tls13_signature, WebPkiSupportedAlgorithms,
+};
 use rustls::pki_types::{CertificateDer, ServerName, UnixTime};
 use rustls::{DigitallySignedStruct, SignatureScheme};
 use series_server::PROBE_ALPN;
@@ -40,26 +42,46 @@ async fn main() -> std::process::ExitCode {
 }
 
 async fn probe(args: Args) -> Result<()> {
-    let leaf = Certificate::load_pemfile(&args.cert_pem).await.context("the server's certificate")?;
+    let leaf = Certificate::load_pemfile(&args.cert_pem)
+        .await
+        .context("the server's certificate")?;
     let provider = Arc::new(ring::default_provider());
-    let verifier = Arc::new(TheServersLeaf { der: leaf.der().to_vec(), algorithms: provider.signature_verification_algorithms });
+    let verifier = Arc::new(TheServersLeaf {
+        der: leaf.der().to_vec(),
+        algorithms: provider.signature_verification_algorithms,
+    });
     let mut tls = rustls::ClientConfig::builder_with_provider(provider)
         .with_protocol_versions(&[&rustls::version::TLS13])?
         .dangerous()
         .with_custom_certificate_verifier(verifier)
         .with_no_client_auth();
     tls.alpn_protocols = vec![PROBE_ALPN.to_vec()];
-    let config = quinn::ClientConfig::new(Arc::new(quinn::crypto::rustls::QuicClientConfig::try_from(tls)?));
+    let config = quinn::ClientConfig::new(Arc::new(
+        quinn::crypto::rustls::QuicClientConfig::try_from(tls)?,
+    ));
     let (any, loopback): (SocketAddr, SocketAddr) = if args.addr.is_ipv6() {
-        ((Ipv6Addr::UNSPECIFIED, 0).into(), (Ipv6Addr::LOCALHOST, args.addr.port()).into())
+        (
+            (Ipv6Addr::UNSPECIFIED, 0).into(),
+            (Ipv6Addr::LOCALHOST, args.addr.port()).into(),
+        )
     } else {
-        ((Ipv4Addr::UNSPECIFIED, 0).into(), (Ipv4Addr::LOCALHOST, args.addr.port()).into())
+        (
+            (Ipv4Addr::UNSPECIFIED, 0).into(),
+            (Ipv4Addr::LOCALHOST, args.addr.port()).into(),
+        )
     };
-    let remote = if args.addr.ip().is_unspecified() { loopback } else { args.addr };
+    let remote = if args.addr.ip().is_unspecified() {
+        loopback
+    } else {
+        args.addr
+    };
     let endpoint = quinn::Endpoint::client(any)?;
     let handshake = endpoint.connect_with(config, remote, "localhost")?;
     let answered = async {
-        handshake.await.context("handshake")?.close(quinn::VarInt::from_u32(0), b"");
+        handshake
+            .await
+            .context("handshake")?
+            .close(quinn::VarInt::from_u32(0), b"");
         endpoint.wait_idle().await;
         Ok(())
     };

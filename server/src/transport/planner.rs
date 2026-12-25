@@ -1,5 +1,7 @@
 //! What to serve next, decided without I/O. `docs/adr/disk-access.md`.
 
+#[cfg(feature = "lab-levers")]
+use crate::transport::lab_levers::OpenFrames;
 use anyhow::Result;
 #[cfg(feature = "lab-levers")]
 use std::collections::BTreeSet;
@@ -12,7 +14,10 @@ pub const ASKS_AHEAD: usize = 8;
 #[derive(Debug)]
 pub enum Command {
     Frame(u32),
-    Fill { from: u32, to: u32 },
+    Fill {
+        from: u32,
+        to: u32,
+    },
     EndStream,
     EndSession,
     Failed(anyhow::Error),
@@ -25,9 +30,15 @@ pub enum Command {
 #[derive(Debug, PartialEq, Eq)]
 pub enum Step {
     /// `frame` and every name in `next` are in range.
-    Serve { frame: u32, next: Next },
+    Serve {
+        frame: u32,
+        next: Next,
+    },
     /// The only source of refusal text.
-    Refuse { frame: u32, reason: String },
+    Refuse {
+        frame: u32,
+        reason: String,
+    },
     Wait,
     End,
 }
@@ -81,6 +92,9 @@ pub struct Planner {
     /// The want's ranges not yet walked; the front one's first end is the next frame.
     #[cfg(feature = "lab-levers")]
     walk: VecDeque<[u32; 2]>,
+    /// The frames the walk passes over, as the link keeps them.
+    #[cfg(feature = "lab-levers")]
+    open: Option<OpenFrames>,
 }
 
 impl Planner {
@@ -93,13 +107,24 @@ impl Planner {
             fill_resumes: false,
             #[cfg(feature = "lab-levers")]
             walk: VecDeque::new(),
+            #[cfg(feature = "lab-levers")]
+            open: None,
         }
     }
 
     /// Lab only: an ask no longer ends a fill but goes before it. docs/WIRE.md §Proposed: one queue, an ask moves its frame to the front
     #[cfg(feature = "lab-levers")]
     pub fn fill_resumes(self, on: bool) -> Self {
-        Self { fill_resumes: on, ..self }
+        Self {
+            fill_resumes: on,
+            ..self
+        }
+    }
+
+    /// Lab only: the walk passes over the frames `open` holds. docs/design/evidence/list-without-a-hold.md
+    #[cfg(feature = "lab-levers")]
+    pub fn skipping_open(self, open: Option<OpenFrames>) -> Self {
+        Self { open, ..self }
     }
 
     pub fn push(&mut self, ask: Command) {
@@ -127,7 +152,9 @@ impl Planner {
                     return Ok(step);
                 }
             }
-            let Some(ask) = self.in_hand.pop_front() else { return Ok(Step::Wait) };
+            let Some(ask) = self.in_hand.pop_front() else {
+                return Ok(Step::Wait);
+            };
             #[cfg(feature = "lab-levers")]
             let ends_the_fill = !(self.fill_resumes && matches!(ask, Command::Frame(_)));
             #[cfg(not(feature = "lab-levers"))]
@@ -143,14 +170,23 @@ impl Planner {
                 Command::Want(order) => self.walk = order.into(),
                 Command::Fill { from, to } => match fill_range(from, to, self.frames) {
                     Ok((frame, to)) => self.fill = Some(Fill::new(frame, to)),
-                    Err(reason) => return Ok(Step::Refuse { frame: from, reason }),
+                    Err(reason) => {
+                        return Ok(Step::Refuse {
+                            frame: from,
+                            reason,
+                        })
+                    }
                 },
                 Command::Frame(frame) => {
                     if let Err(reason) = frame_in_range(frame, self.frames) {
                         return Ok(Step::Refuse { frame, reason });
                     }
                     #[cfg(feature = "lab-levers")]
-                    if let Some(fill) = self.fill.as_mut().filter(|f| (f.frame..=f.to).contains(&frame)) {
+                    if let Some(fill) = self
+                        .fill
+                        .as_mut()
+                        .filter(|f| (f.frame..=f.to).contains(&frame))
+                    {
                         fill.served.insert(frame);
                     }
                     let names = self
@@ -158,11 +194,16 @@ impl Planner {
                         .iter()
                         .take_while(|a| matches!(a, Command::Frame(_) | Command::EndStream))
                         .filter_map(|a| match a {
-                            Command::Frame(f) => frame_in_range(*f, self.frames).is_ok().then_some(*f),
+                            Command::Frame(f) => {
+                                frame_in_range(*f, self.frames).is_ok().then_some(*f)
+                            }
                             _ => None,
                         })
                         .collect();
-                    return Ok(Step::Serve { frame, next: Next::Tiles(names) });
+                    return Ok(Step::Serve {
+                        frame,
+                        next: Next::Tiles(names),
+                    });
                 }
             }
         }
@@ -181,7 +222,10 @@ impl Planner {
             Some(after) => fill.frame = after,
             None => self.fill = None,
         }
-        Some(Step::Serve { frame, next: Next::Fill { after, first } })
+        Some(Step::Serve {
+            frame,
+            next: Next::Fill { after, first },
+        })
     }
 }
 
@@ -189,22 +233,49 @@ impl Planner {
 impl Planner {
     /// The walk's next frame, naming those after it; a range reaching past the series is refused whole.
     fn walk_step(&mut self) -> Option<Step> {
-        let [from, to] = self.walk.pop_front()?;
-        if from.max(to) >= self.frames {
-            let reason = format!("want {from}..={to} outside the series ({})", self.frames);
-            return Some(Step::Refuse { frame: from.max(to), reason });
+        loop {
+            let [from, to] = self.walk.pop_front()?;
+            if from.max(to) >= self.frames {
+                let reason = format!("want {from}..={to} outside the series ({})", self.frames);
+                return Some(Step::Refuse {
+                    frame: from.max(to),
+                    reason,
+                });
+            }
+            if from != to {
+                self.walk
+                    .push_front([if from < to { from + 1 } else { from - 1 }, to]);
+            }
+            if self.is_open(from) {
+                tracing::info!(frame = from, "want skipped an open frame");
+                continue;
+            }
+            let next = self
+                .walk
+                .iter()
+                .flat_map(|&[a, b]| range(a, b))
+                .filter(|&f| !self.is_open(f))
+                .take(ASKS_AHEAD - 1)
+                .collect();
+            return Some(Step::Serve {
+                frame: from,
+                next: Next::Tiles(next),
+            });
         }
-        if from != to {
-            self.walk.push_front([if from < to { from + 1 } else { from - 1 }, to]);
-        }
-        let next = self.walk.iter().flat_map(|&[a, b]| range(a, b)).take(ASKS_AHEAD - 1).collect();
-        Some(Step::Serve { frame: from, next: Next::Tiles(next) })
+    }
+
+    fn is_open(&self, frame: u32) -> bool {
+        self.open.as_ref().is_some_and(|open| open.contains(frame))
     }
 }
 
 #[cfg(feature = "lab-levers")]
 fn range(a: u32, b: u32) -> Box<dyn Iterator<Item = u32>> {
-    if a <= b { Box::new(a..=b) } else { Box::new((b..=a).rev()) }
+    if a <= b {
+        Box::new(a..=b)
+    } else {
+        Box::new((b..=a).rev())
+    }
 }
 
 pub fn frame_in_range(frame: u32, frames: u32) -> Result<(), String> {
@@ -253,7 +324,13 @@ mod tests {
     fn a_want_walks_its_ranges_in_order() {
         let mut plan = Planner::new(10);
         plan.push(Command::Want(vec![[4, 4], [6, 5], [7, 8]]));
-        assert_eq!(plan.next(|| None).unwrap(), Step::Serve { frame: 4, next: tiles(&[6, 5, 7, 8]) });
+        assert_eq!(
+            plan.next(|| None).unwrap(),
+            Step::Serve {
+                frame: 4,
+                next: tiles(&[6, 5, 7, 8])
+            }
+        );
         assert_eq!(served(&mut plan), [6, 5, 7, 8].map(Some));
     }
 
@@ -263,10 +340,53 @@ mod tests {
     fn a_want_replaces_the_last_and_serves_again_what_it_names() {
         let mut plan = Planner::new(10);
         plan.push(Command::Want(vec![[0, 5]]));
-        assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, .. }));
-        assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 1, .. }));
+        assert!(matches!(
+            plan.next(|| None).unwrap(),
+            Step::Serve { frame: 0, .. }
+        ));
+        assert!(matches!(
+            plan.next(|| None).unwrap(),
+            Step::Serve { frame: 1, .. }
+        ));
         plan.push(Command::Want(vec![[1, 2]]));
         assert_eq!(served(&mut plan), [1, 2].map(Some));
+    }
+
+    /// Skipping open frames, a want naming a frame still open passes over it, in its place and among the names after it,
+    /// and serves it again once it has closed.
+    #[cfg(feature = "lab-levers")]
+    #[test]
+    fn a_want_passes_over_an_open_frame_until_it_closes() {
+        let open = OpenFrames::default();
+        let mut plan = Planner::new(10).skipping_open(Some(open.clone()));
+        open.start(1);
+        open.start(4);
+        plan.push(Command::Want(vec![[0, 5]]));
+        assert_eq!(
+            plan.next(|| None).unwrap(),
+            Step::Serve {
+                frame: 0,
+                next: tiles(&[2, 3, 5])
+            }
+        );
+        assert_eq!(served(&mut plan), [2, 3, 5].map(Some));
+        open.end(1);
+        plan.push(Command::Want(vec![[4, 4], [1, 1]]));
+        assert_eq!(served(&mut plan), [Some(1)]);
+    }
+
+    /// A frame a want named and the next want drops is never served, if the walk had not reached it.
+    #[cfg(feature = "lab-levers")]
+    #[test]
+    fn a_frame_dropped_before_its_start_is_never_served() {
+        let mut plan = Planner::new(10).skipping_open(Some(OpenFrames::default()));
+        plan.push(Command::Want(vec![[0, 5]]));
+        assert!(matches!(
+            plan.next(|| None).unwrap(),
+            Step::Serve { frame: 0, .. }
+        ));
+        plan.push(Command::Want(vec![[9, 8]]));
+        assert_eq!(served(&mut plan), [9, 8].map(Some));
     }
 
     /// An ask during a walk is served first and the walk goes on behind it.
@@ -275,7 +395,10 @@ mod tests {
     fn an_ask_during_a_walk_goes_first_and_the_walk_goes_on() {
         let mut plan = Planner::new(10);
         plan.push(Command::Want(vec![[0, 3]]));
-        assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, .. }));
+        assert!(matches!(
+            plan.next(|| None).unwrap(),
+            Step::Serve { frame: 0, .. }
+        ));
         plan.push(Command::Frame(9));
         assert_eq!(served(&mut plan), [9, 1, 2, 3].map(Some));
     }
@@ -285,8 +408,11 @@ mod tests {
     #[test]
     fn a_want_ends_a_running_fill() {
         let mut plan = Planner::new(10);
-        plan.push(Command::Fill { from: Some(0), to: Some(9) });
-        assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, .. }));
+        plan.push(Command::Fill { from: 0, to: 9 });
+        assert!(matches!(
+            plan.next(|| None).unwrap(),
+            Step::Serve { frame: 0, .. }
+        ));
         plan.push(Command::Want(vec![[5, 5]]));
         assert_eq!(served(&mut plan), [Some(5)]);
     }
@@ -307,7 +433,13 @@ mod tests {
         for frame in [4, 5, 6] {
             plan.push(Command::Frame(frame));
         }
-        assert_eq!(plan.next(|| None).unwrap(), Step::Serve { frame: 4, next: tiles(&[5, 6]) });
+        assert_eq!(
+            plan.next(|| None).unwrap(),
+            Step::Serve {
+                frame: 4,
+                next: tiles(&[5, 6])
+            }
+        );
     }
 
     /// Each ask served names the asks still behind it, and the next one served names one fewer.
@@ -317,8 +449,20 @@ mod tests {
         for frame in [1, 4, 5] {
             plan.push(Command::Frame(frame));
         }
-        assert_eq!(plan.next(|| None).unwrap(), Step::Serve { frame: 1, next: tiles(&[4, 5]) });
-        assert_eq!(plan.next(|| None).unwrap(), Step::Serve { frame: 4, next: tiles(&[5]) });
+        assert_eq!(
+            plan.next(|| None).unwrap(),
+            Step::Serve {
+                frame: 1,
+                next: tiles(&[4, 5])
+            }
+        );
+        assert_eq!(
+            plan.next(|| None).unwrap(),
+            Step::Serve {
+                frame: 4,
+                next: tiles(&[5])
+            }
+        );
     }
 
     /// A fill recites `from..=to` inclusive, each frame naming the next, and only its first
@@ -330,7 +474,10 @@ mod tests {
         let mut served = Vec::new();
         loop {
             match plan.next(|| None).unwrap() {
-                Step::Serve { frame, next: Next::Fill { after, first } } => served.push((frame, after, first)),
+                Step::Serve {
+                    frame,
+                    next: Next::Fill { after, first },
+                } => served.push((frame, after, first)),
                 Step::Wait => break,
                 other => panic!("{other:?}"),
             }
@@ -352,7 +499,10 @@ mod tests {
     fn end_stream_stops_a_fill_before_the_next_frame() {
         let mut plan = Planner::new(10);
         plan.push(Command::Fill { from: 3, to: 7 });
-        assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 3, .. }));
+        assert!(matches!(
+            plan.next(|| None).unwrap(),
+            Step::Serve { frame: 3, .. }
+        ));
         let mut arrived = Some(Command::EndStream);
         assert!(matches!(plan.next(|| arrived.take()).unwrap(), Step::Wait));
     }
@@ -362,9 +512,18 @@ mod tests {
     fn a_data_request_during_a_fill_ends_it_and_is_served_next() {
         let mut plan = Planner::new(10);
         plan.push(Command::Fill { from: 0, to: 5 });
-        assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, .. }));
+        assert!(matches!(
+            plan.next(|| None).unwrap(),
+            Step::Serve { frame: 0, .. }
+        ));
         let mut arrived = Some(Command::Frame(9));
-        assert_eq!(plan.next(|| arrived.take()).unwrap(), Step::Serve { frame: 9, next: tiles(&[]) });
+        assert_eq!(
+            plan.next(|| arrived.take()).unwrap(),
+            Step::Serve {
+                frame: 9,
+                next: tiles(&[])
+            }
+        );
     }
 
     /// `EndSession` mid-fill: nothing more is served.
@@ -372,7 +531,10 @@ mod tests {
     fn end_session_during_a_fill_ends_the_session() {
         let mut plan = Planner::new(6);
         plan.push(Command::Fill { from: 0, to: 5 });
-        assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, .. }));
+        assert!(matches!(
+            plan.next(|| None).unwrap(),
+            Step::Serve { frame: 0, .. }
+        ));
         let mut arrived = Some(Command::EndSession);
         assert!(matches!(plan.next(|| arrived.take()).unwrap(), Step::End));
         assert!(matches!(plan.next(|| None).unwrap(), Step::Wait));
@@ -413,7 +575,10 @@ mod tests {
         plan.push(Command::Frame(99));
         assert_eq!(
             plan.next(|| None).unwrap(),
-            Step::Refuse { frame: 99, reason: "frame index 99 out of range (4)".into() }
+            Step::Refuse {
+                frame: 99,
+                reason: "frame index 99 out of range (4)".into()
+            }
         );
     }
 
@@ -424,7 +589,13 @@ mod tests {
         for frame in [1, 99, 2] {
             plan.push(Command::Frame(frame));
         }
-        assert_eq!(plan.next(|| None).unwrap(), Step::Serve { frame: 1, next: tiles(&[2]) });
+        assert_eq!(
+            plan.next(|| None).unwrap(),
+            Step::Serve {
+                frame: 1,
+                next: tiles(&[2])
+            }
+        );
     }
 
     /// A fill is counted by its first frame once, and a fill stopped before its first frame never.
@@ -440,14 +611,23 @@ mod tests {
             firsts
         };
         assert_eq!(firsts(vec![Command::Fill { from: 2, to: 5 }]), 1);
-        assert_eq!(firsts(vec![Command::Fill { from: 0, to: 9 }, Command::EndStream]), 0);
+        assert_eq!(
+            firsts(vec![Command::Fill { from: 0, to: 9 }, Command::EndStream]),
+            0
+        );
     }
 
     /// Both refusal texts are the ones `docs/WIRE.md` §FoD messages documents, word for word.
     #[test]
     fn the_refusal_texts_are_the_documented_ones() {
-        assert_eq!(frame_in_range(9, 4), Err("frame index 9 out of range (4)".into()));
-        assert_eq!(fill_range(2, 9, 4), Err("StreamFrames 2..=9 outside 0..=3".into()));
+        assert_eq!(
+            frame_in_range(9, 4),
+            Err("frame index 9 out of range (4)".into())
+        );
+        assert_eq!(
+            fill_range(2, 9, 4),
+            Err("StreamFrames 2..=9 outside 0..=3".into())
+        );
         assert_eq!(fill_range(0, 0, 0), Err("series is empty".into()));
     }
 
@@ -482,7 +662,10 @@ mod tests {
         plan.push(Command::Frame(4));
         assert_eq!(
             plan.next(|| None).unwrap(),
-            Step::Serve { frame: 2, next: tiles(&[4]) },
+            Step::Serve {
+                frame: 2,
+                next: tiles(&[4])
+            },
             "an end_stream ends no ask, so 4 is still read ahead"
         );
     }
@@ -496,7 +679,10 @@ mod tests {
         plan.push(Command::Frame(9));
         assert_eq!(
             plan.next(|| None).unwrap(),
-            Step::Serve { frame: 5, next: tiles(&[]) },
+            Step::Serve {
+                frame: 5,
+                next: tiles(&[])
+            },
             "a fill is queued, so 9 is not the next frame to read"
         );
     }
@@ -522,7 +708,9 @@ mod tests {
         fn resuming_fill(frames: u32, from: u32, to: u32) -> Planner {
             let mut plan = Planner::new(frames).fill_resumes(true);
             plan.push(Command::Fill { from, to });
-            assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame, .. } if frame == from));
+            assert!(
+                matches!(plan.next(|| None).unwrap(), Step::Serve { frame, .. } if frame == from)
+            );
             plan
         }
 
@@ -531,11 +719,22 @@ mod tests {
         fn with_fill_resumes_an_ask_mid_fill_is_served_next_and_the_fill_resumes() {
             let mut plan = resuming_fill(10, 0, 4);
             let mut arrived = Some(Command::Frame(9));
-            assert_eq!(plan.next(|| arrived.take()).unwrap(), Step::Serve { frame: 9, next: tiles(&[]) });
+            assert_eq!(
+                plan.next(|| arrived.take()).unwrap(),
+                Step::Serve {
+                    frame: 9,
+                    next: tiles(&[])
+                }
+            );
             let fill = |after, first| Next::Fill { after, first };
             assert_eq!(
                 served(&mut plan),
-                vec![(1, fill(Some(2), false)), (2, fill(Some(3), false)), (3, fill(Some(4), false)), (4, fill(None, false))]
+                vec![
+                    (1, fill(Some(2), false)),
+                    (2, fill(Some(3), false)),
+                    (3, fill(Some(4), false)),
+                    (4, fill(None, false))
+                ]
             );
         }
 
@@ -544,18 +743,35 @@ mod tests {
         fn with_fill_resumes_a_frame_an_ask_served_is_skipped() {
             let mut plan = resuming_fill(10, 0, 5);
             let mut arrived = Some(Command::Frame(3));
-            assert!(matches!(plan.next(|| arrived.take()).unwrap(), Step::Serve { frame: 3, .. }));
+            assert!(matches!(
+                plan.next(|| arrived.take()).unwrap(),
+                Step::Serve { frame: 3, .. }
+            ));
             let rest = served(&mut plan);
             assert_eq!(frames_of(&rest), vec![1, 2, 4, 5]);
-            assert_eq!(rest[1].1, Next::Fill { after: Some(4), first: false }, "the read-ahead named a frame already served");
+            assert_eq!(
+                rest[1].1,
+                Next::Fill {
+                    after: Some(4),
+                    first: false
+                },
+                "the read-ahead named a frame already served"
+            );
         }
 
         /// With `fill_resumes`, several asks in hand all go before the fill, in ask order.
         #[test]
         fn with_fill_resumes_several_asks_go_before_the_fill_in_ask_order() {
             let mut plan = resuming_fill(10, 0, 9);
-            let mut arrived = vec![Command::Frame(7), Command::Frame(2), Command::Frame(5)].into_iter();
-            assert_eq!(plan.next(|| arrived.next()).unwrap(), Step::Serve { frame: 7, next: tiles(&[2, 5]) });
+            let mut arrived =
+                vec![Command::Frame(7), Command::Frame(2), Command::Frame(5)].into_iter();
+            assert_eq!(
+                plan.next(|| arrived.next()).unwrap(),
+                Step::Serve {
+                    frame: 7,
+                    next: tiles(&[2, 5])
+                }
+            );
             assert_eq!(frames_of(&served(&mut plan)), vec![2, 5, 1, 3, 4, 6, 8, 9]);
         }
 
@@ -564,7 +780,10 @@ mod tests {
         fn with_fill_resumes_a_new_fill_replaces_the_running_one() {
             let mut plan = resuming_fill(10, 0, 5);
             let mut arrived = Some(Command::Fill { from: 7, to: 8 });
-            assert!(matches!(plan.next(|| arrived.take()).unwrap(), Step::Serve { frame: 7, .. }));
+            assert!(matches!(
+                plan.next(|| arrived.take()).unwrap(),
+                Step::Serve { frame: 7, .. }
+            ));
             assert_eq!(frames_of(&served(&mut plan)), vec![8]);
         }
 
@@ -575,9 +794,19 @@ mod tests {
             for end in ends {
                 let mut plan = resuming_fill(10, 0, 5);
                 let mut arrived = vec![Command::Frame(8), end()].into_iter();
-                assert!(matches!(plan.next(|| arrived.next()).unwrap(), Step::Serve { frame: 8, .. }));
-                assert!(matches!(plan.next(|| None).unwrap(), Step::Wait | Step::End));
-                assert!(served(&mut plan).is_empty(), "the fill outlived {:?}", end());
+                assert!(matches!(
+                    plan.next(|| arrived.next()).unwrap(),
+                    Step::Serve { frame: 8, .. }
+                ));
+                assert!(matches!(
+                    plan.next(|| None).unwrap(),
+                    Step::Wait | Step::End
+                ));
+                assert!(
+                    served(&mut plan).is_empty(),
+                    "the fill outlived {:?}",
+                    end()
+                );
             }
         }
     }
