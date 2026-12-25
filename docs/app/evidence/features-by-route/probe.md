@@ -510,6 +510,15 @@ each SHA-256 compared. **Rounds** three; in each, the twelve simulator × route 
 A load the tools fail (no row, a build fault, the trust store unreadable) is a setup fault, fixed and rerun, its rows
 kept raw and counted for nothing.
 
+**Amended 2026-12-25 04:05 UTC, before any counted run.** Run 51715508713 (`ec44bb58b`) is a setup run, raw in
+[`probe/setup-51715508713/`](probe/setup-51715508713/), counted for nothing: the trust store was unreadable ("no such
+column: sha1", both simulators), so `bare`'s keychain is not shown empty there. The reader now lists every table of each
+`TrustStore.sqlite3` with its schema and counts the rows holding the CA's DER, SHA-1 or SHA-256 (raw or hex); `ca`
+showing it present stays the check's own control. Also seen there, and kept as written: on `bare`, I-net's https page
+does not load (`NSURLErrorDomain` -1202, "The certificate for this server is invalid", 6 of 6) although the app's own
+evaluation of the bundled CA returns "ok"; so I-net on `bare` is **named not run** (the brief's rule for a page that
+cannot load untrusted), its loads kept in the order and their native rows kept.
+
 ## Results 4: run 51711966549 (`87f72df21`), 2026-12-25 02:51–03:16 UTC
 
 *Measured*, raw in [`probe/51711966549/`](probe/51711966549/) (`held.jsonl.gz`, the server's log; `beats.txt` and
