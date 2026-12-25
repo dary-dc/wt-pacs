@@ -9,7 +9,7 @@ how long does the reader wait. docs/transport/evidence/connection-migration.md Â
   handover.py lab-get-summary rows.jsonl lab-get-rows.jsonl
   handover.py trial rows.jsonl path-rows.jsonl lab-get-rows.jsonl [--drops emulator_networks-rounds.jsonl]
 
-`run` drives Chrome on the phone over adb; `summary` joins its rows with the server's path rows
+`run` drives Chrome on the phone over adb, or with `--app` an app's web view; `summary` joins its rows with the server's path rows
 (WTPACS_PATH_TELEMETRY_PATH) by wall clock and prints one line a round, an outcome a switch; with http3-get's rows, the
 HTTP/3 fetch beside the fill as well (docs/transport/evidence/http3-switch.md). `fetch-summary` does the same
 for the fetch arm from S's two logs (`h3.sh phone`, addresses labelled): docs/transport/evidence/h3-fetch.md Â§The rule for
@@ -52,8 +52,8 @@ def ready(page):
         raise
 
 
-def one_round(adb, port, url, to_mobile_at, to_wifi_at, budget_s):
-    tab = devtools.open_tab(port, url, adb)
+def one_round(adb, port, url, to_mobile_at, to_wifi_at, budget_s, app=None):
+    tab = devtools.open_tab(port, url, adb, app)
     page = devtools.Page(tab["webSocketDebuggerUrl"])
     try:
         start = time.monotonic()
@@ -74,7 +74,11 @@ def one_round(adb, port, url, to_mobile_at, to_wifi_at, budget_s):
         return {"network": network, "switches": switches, "result": devtools.evaluate(page, "globalThis.__wtpacsResult")}
     finally:
         wifi(adb, True)
-        page.call("Page.close")
+        if app:  # the app's one web view stays; its page is left, as a closed tab's is
+            page.call("Page.navigate", url="about:blank")
+            page.ws.sock.close()
+        else:
+            page.call("Page.close")
 
 
 def cellular_down(adb, timeout_s):
@@ -97,7 +101,8 @@ def arm_orders(arms, rounds, seed):
 
 
 def run(a):
-    devtools.forward(a.adb, a.port)
+    devtools.forward(a.adb, a.port, devtools.webview_socket(a.adb, a.app.split("/")[0]) if a.app else
+                     "chrome_devtools_remote")
     with open(a.out, "a") as out:
         orders = [o.split(",") for o in a.order.split(";")] if a.order else arm_orders(a.arms.split(","), a.rounds, a.seed)
         held_in_a_row = 0
@@ -117,7 +122,7 @@ def run(a):
                           f"{', '.join(held['cellular_holders']) or 'no package named'}: close it", flush=True)
                 if a.held_stop and held_in_a_row >= a.held_stop:
                     sys.exit(f"stopped before round {r} {arm}: cellular up at {held_in_a_row} tries in a row")
-                row = one_round(a.adb, a.port, url, a.to_mobile_at, a.to_wifi_at, budget)
+                row = one_round(a.adb, a.port, url, a.to_mobile_at, a.to_wifi_at, budget, a.app)
                 row.update({"round": r, "arm": arm, "began": began, "ended": time.time() * 1000, **held})
                 out.write(json.dumps(row) + "\n")
                 out.flush()
@@ -423,6 +428,7 @@ def main(argv=None):
     r.add_argument("--settle", type=float, default=20, help="s for Wi-Fi to come back between rounds")
     r.add_argument("--cellular-down-s", type=float, default=0, help="before each try, wait up to this for cellular to go")
     r.add_argument("--held-stop", type=int, default=0, help="stop when this many tries in a row would start with cellular up")
+    r.add_argument("--app", help="package/activity: each try's page in that running app's web view, not a browser tab")
     s = sub.add_parser("summary")
     s.add_argument("rows")
     s.add_argument("path_rows")

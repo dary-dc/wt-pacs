@@ -202,6 +202,8 @@ class OpenTab(unittest.TestCase):
 
     def stand_in(self, intents):
         url = self.URL
+        self.new_tab_asks = 0
+        case = self
 
         class H(http.server.BaseHTTPRequestHandler):
             def log_message(self, *_):
@@ -213,6 +215,7 @@ class OpenTab(unittest.TestCase):
                 self.wfile.write(json.dumps(body).encode())
 
             def do_PUT(self):
+                case.new_tab_asks += 1
                 self.send(500, "Could not create new page")
 
             def do_GET(self):
@@ -237,6 +240,18 @@ class OpenTab(unittest.TestCase):
         self.assertEqual(intents[0][:2], ["adb", "shell"])
         self.assertIn(f"-d '{self.URL}'", intents[0][2])
         self.assertIn("-n org.chromium.chrome/", intents[0][2])
+
+    def test_an_app_component_gets_the_intent_and_devtools_is_not_asked_for_a_tab(self):
+        """With an app's component the URL goes by a VIEW intent to that component, no new tab is asked of DevTools,
+        and the target returned is the one at that URL."""
+        intents = []
+        port = self.stand_in(intents)
+        with mock.patch.object(devtools.subprocess, "run", lambda args, **_: intents.append(args)):
+            tab = devtools.open_tab(port, self.URL, "adb", "net.example.app/net.example.app.Main")
+        self.assertEqual(tab["id"], "T")
+        self.assertEqual(len(intents), 1)
+        self.assertIn(f"-d '{self.URL}' -n net.example.app/net.example.app.Main", intents[0][2])
+        self.assertEqual(self.new_tab_asks, 0)
 
     def test_without_adb_a_refused_new_tab_raises(self):
         """Without adb the refusal is the caller's: nothing is sent to the device."""

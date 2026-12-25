@@ -377,3 +377,133 @@ to measure, on the phone, before anything is built into the product. That test i
 (§The phone cell): about an hour to an hour and a quarter and under 90 MB of mobile data, the phone's settings put back. Tried four times on the
 emulator, the tools ran every try; there the switch costs a reader almost nothing, so only the phone can say whether the
 new path beats the quick reconnect, and with 8 rounds only if it beats it by about half a second or more.
+
+## The phone cell in the app's web view (pre-registered 2026-12-25, before any run)
+
+*Written with its tools by the session that built them, which runs no phone; protocol only. The dry run at its end is
+the tools' check on the emulator, not a result.*
+
+**The decision.** The page's own HTTP/3 `fetch` (K-e) against its own WebTransport re-dialling at its best (K-f), in an
+app's web view with no link to a native part, on the S23 (`docs/app/evidence/routes-without-a-link.md` §6 on
+`claude/app-routes-without-link`, its holds and refuted as written there). The reading is §The phone cell's `trial`:
+
+| `trial`'s `verdict` | §6 reads | leads to (§6) |
+| --- | --- | --- |
+| `holds` | holds | "Android has a page with no link and no part that keeps a moved fill"; what the link and the native part still buy is read against `native-migration.md` §5.3's native arms in the same sitting |
+| `refuted: the fill died or fell back at most drops` | refuted | "the second door buys nothing; the no-link page route is K-f, re-dialling as the browser"; the choice is the page kept with its link against no web view |
+| `refuted: not shorter than the best WebTransport arm in most rounds` | refuted | the same |
+| `not decided at this n` | neither | no route chosen on this evidence: the gain at the drop is below what 8 rounds resolve (§The phone cell) |
+
+**What changes from §The phone cell, and nothing else.** Arms, the Williams square, switches, rounds, void tries and
+drops, the wait for cellular and the held stop, the server and its series, the mobile data and minutes, and `trial`'s
+reading are §The phone cell's, unchanged. Changed:
+
+* the page opens in the app shell probe's web view (`lab/devices/app-shell-probe`, `app-shell-options.md` §9.4's
+  probe, its `cleartextAllowed` debug build), in Chrome's place: one activity holding one `WebView`, JavaScript on,
+  a plain `WebViewClient`, its DevTools turned on by the app;
+* each try's URL reaches the app by a VIEW intent to that activity, and its end loads `about:blank`: the web view and
+  its network stack are kept across tries, as Chrome's process is kept across tabs;
+* the `GET` path's origin is handed to the web view by `Profile#preferQuicFor` (below) at the app's start, in place of
+  `--origin-to-force-quic-on`: on the phone no flags file and no debug app are written.
+
+**How the web view reaches the `GET` path over QUIC without a flag** (*read* 2026-12-25 in Chromium's `main` at
+`e6a4439fb6`, version 162.0.8238.0, its branch heads where named, and androidx.webkit 1.19.0-alpha04's sources):
+
+1. **A flag: not on a stock phone.** `android_webview/docs/commandline-flags.md`: "this guide only applies to
+   userdebug/eng devices and emulators. Most users and app developers **do not** have debuggable devices, and therefore
+   cannot follow this guide. If you need to toggle flags on production Android devices, you can use [WebView
+   DevTools](developer-ui.md)." That UI offers only `ProductionSupportedFlagList.java`'s entries, and none of its
+   command-line switches forces QUIC on an origin (its QUIC entries are features of the stack, such as port migration).
+2. **The door's `Alt-Svc`: not built.** It needs a TCP door at the origin; the lab path has none (§The phone cell's
+   fixtures).
+3. **`Profile#preferQuicFor`: on a stock phone whose web view is 143 or newer.** androidx.webkit's Javadoc: "Advises
+   that the given origins support the QUIC protocol and that WebView should use that to connect to them. [...] Calling
+   this API tells WebView to prefer HTTP3 connections for these origins." It needs the feature `ADD_QUIC_HINTS_V1`, is
+   marked `@ExperimentalAddQuicHints`, and was `addQuicHints` before (deprecated, "There is no difference in
+   functionality"). In the web view, `services/network/network_context.cc` `NetworkContext::AddQuicHints` gives the
+   origin a QUIC alternative service at its own port that never expires: "By passing in an empty host, the origin's
+   host will be used", `net::AlternativeService alternative_service(net::NextProto::kProtoQUIC, "", origin.port());`,
+   set with `base::Time::Max()`. With nothing on TCP at that port, the TCP attempt's failure is dropped while the QUIC
+   one runs (`net/http/http_stream_factory_job_controller.cc` `OnStreamFailed`: "Hey, we've got other jobs! Maybe one
+   of them will succeed, let's just ignore this failure."). Its kill switch, `kWebViewAddQuicHints`, is
+   `FEATURE_ENABLED_BY_DEFAULT` (`android_webview/common/aw_features.cc`). The web view lists `ADD_QUIC_HINTS_V1` among
+   its supported features from branch 7499 (M143) on and not at 7444 (M142)
+   (`support_lib_glue/SupportLibWebViewChromiumFactory.java` at each branch head).
+
+Two conditions the dry runs found (*measured* on the emulator, each then *read* in the source, below): the app must hold
+`ACCESS_NETWORK_STATE` ("use of this class requires that the app have the platform ACCESS_NETWORK_STATE permission",
+`net/android/java/src/org/chromium/net/NetworkChangeNotifierAutoDetect.java`; without it the QUIC attempt failed at once
+with `ERR_INTERNET_DISCONNECTED`), and the server's certificate must chain to a root in the phone's system store:
+`net/quic/crypto/proof_verifier_chromium.cc` turns a verified chain that is not `is_issued_by_known_root` into
+`ERR_QUIC_CERT_ROOT_NOT_KNOWN` unless the host is allowed, and `net/quic/quic_session_pool.cc` allows only the hosts of
+`origins_to_force_quic_on` ("an empty string allows local trust anchors for all hosts" is set only by
+`force_quic_everywhere` or `debug_allow_quic_for_local_trust_anchors`). An app's own trust anchor does not count: with
+one, both wires failed their handshakes. WebTransport by `serverCertificateHashes` is the one exception.
+
+So the web view's first `GET` goes over QUIC with no flag and no door (*theory* until the reach check passes); its
+migration is the stack's own: `kMigrateSessionsOnNetworkChangeV2` is enabled by default on Android
+(`net/base/features.cc`), and the web view registers Chromium's network-change notifier while a web view lives
+(`AwNetworkChangeNotifierRegistrationPolicy.java`). The web view's own network settings read there: a QUIC idle timeout
+of 300 s and the platform's certificate verifier (Chrome Root Store off). A phone's field-trial seed may change any of
+this; it is not readable here.
+
+**Predictions** (*theory*). §The phone cell's, unchanged: the same stack, the same migration default. If the fill dies
+at most drops in the web view while it moved in Chrome on the emulator (§Results), the difference is the web view's
+configuration or its seed: a net log (WebView DevTools' `net-log` flag) would show which.
+
+**Fixtures.** §The phone cell's, with: the host's certificate chaining to a public root (above; the cell cannot run
+on a self-made one), the S23's web view provider, its package and version written to `browser.txt`
+with the app's facts (the hint's outcome among them); the probe built at the commit the review passes, where `adb`
+reaches the phone (`lab/devices/app-shell-probe/README.md` §Build). Chrome is not used.
+
+**Commands.** On the host, as §The phone cell. On the laptop, the probe installed:
+`APP=net.wtpacs.appshellprobe/net.wtpacs.appshellprobe.MainActivity CLOCK_CMD=<prints the host's clock in ms>
+lab/session-survival/fetch_fill_phone.sh <out> transport.json "$(cat get-origin.txt)"`. With `APP` it starts the app at
+`about:blank` with the origin as the hint, and stops before any round unless the app logs the hint `added`; then the
+reach check and the rounds as §The phone cell, and `handover.py trial` after.
+
+**Limits.** §The phone cell's, and: the probe's web view is a plain one, not the shell the product would ship; the hint
+API is an alpha's, experimental, and may change; one origin hinted.
+
+**The dry runs** (*measured*, the tools' check, behaviour only, 2026-12-25). `.github/workflows/android-emulator-webview-fetch-fill.yml`:
+the `android-36` emulator on one `ubuntu-24.04` runner, the Chromium snapshot `1779747`'s `SystemWebView.apk`
+(162.0.8232.0) made the provider, the probe's `cleartextAllowed` debug build, the default order, 8 rounds. Rows under
+[`frames-over-http3/`](frames-over-http3/), one folder a run.
+
+* **1** (run 51720821265, `2026-12-25-webview-dry-1/`): the hint `added`; the WebTransport try of the reach check done; the
+  fill's page never ready, no `GET` at the server.
+* **2** (51721987022, `-dry-2/`, its net log's lines for the first `GET` kept): the hint worked, the request found the
+  QUIC alternative service and started a QUIC job, which failed at once with `ERR_INTERNET_DISCONNECTED`, the page's
+  `navigator.connection.type` `unknown`: the probe lacked `ACCESS_NETWORK_STATE` (above). Added to the probe.
+* **3** (51723177082, `-dry-3/`): the QUIC handshake reached the server and the web view closed it,
+  `CERTIFICATE_VERIFY_FAILED`, under `--ignore-certificate-errors-spki-list`: the server's own certificate chains to
+  no known root (above).
+* **4** (51724595430, `-dry-4/`): that certificate trusted as the app's own anchor and given to both wires, no hash: both
+  wires failed their handshakes, the known-root rule again.
+* **5** (51725834156 at `d22411f9e`, `-dry-5/`): on the emulator only, the web view's flags file holds Chrome's two
+  flags as the certificate's stand-in (`--origin-to-force-quic-on` for the `GET` path, the SPKI list; the transport
+  file's hash for WebTransport), the hint still asked and logged `added`. The reach check passed; 32 of 32 tries done, 60
+  frames each, no try waited for cellular, no drop void; the rounds took 40.7 min. The fill `moved` at 16 of 16
+  switches with a `GET` in flight at each; `built` and `redial` re-dialled at 16 of 16; `recycle` re-dialled at every
+  drop and swapped at every return. `trial`, rerun on the rows byte for byte: best arm `built`, the fill shorter in 8 of 8
+  paired rounds, median difference −1 123 ms, standard error 2 ms, `holds` — the emulator's switch, not a phone's.
+
+**What run 5 shows beyond the tools.** Every WebTransport arm added about 1.1 s at the drop on this runner (1 058–1 138
+ms; Chrome's fourth dry run added under 0.2 s, a different run, so not a comparison): the session closed 0.15–0.22 s
+after the drop's stamp, the client dialled at once while no network was up, that dial failed, the page saw cellular
+0.26–0.35 s after the stamp, and the next dial came 1.000–1.002 s after the failure (`events` in `handover.jsonl`, 24 of 24 tries).
+`client/transport/downloader.js` `resume()` sleeps `redialMs` after a failed dial, deaf to the network's return,
+`networkChanged()` included. It is the shipped client's, so (a) at its best is handicapped by it on a phone too, and
+the cell would then favour the fill for a reason that is not the transport's: the re-dial's fix comes before the
+sitting runs this cell (the work ledger's fix row). On a phone whose cellular takes longer than the five tries' 5 s to
+come up, the same loop fails the owed frames (*derived* from `deadlines`, not seen here).
+
+**For the owner, in plain words.** We now have the phone test for the page inside an app, with no link to native code:
+the app tells the phone's built-in browser engine (a setting Android's web view has had since version 143, no hidden
+flag needed) to talk to our server's HTTP/3 door directly. On the emulator that works end to end, the background
+download over HTTP/3 kept going through every Wi-Fi loss and return, 16 of 16, nothing lost. Two things the app needs
+were found on the way: a standard Android permission to see the network, and a server certificate from a public
+authority (the engine will not use HTTP/3 or our WebTransport otherwise, unless the certificate's fingerprint is given,
+as our client does today). The emulator also showed a flaw in our client, not the app: after the network drops, its
+first reconnect attempt fails and it then waits a full second even if the phone's mobile data is already up. That will
+be fixed before the phone test, so the test compares the two ways fairly. Nothing here is a phone's timing.
