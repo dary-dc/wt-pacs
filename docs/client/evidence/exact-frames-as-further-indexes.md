@@ -553,8 +553,9 @@ it on every link. *Decides:* how every session of a paired view reads the exact 
   Client +4 code lines, server 0 net (comments and blanks out). Without `oneDownloader` no dial carries `exact=`, so nothing
   changes in the release.
 * **Tests**, each mutated: a re-dial after a lost session dials the transport file's new `wt_url` with `exact=` kept after its
-  own query, and its WebSocket URL with it (`downloader.test.mjs` `aRedialKeepsTheExactFile`; mutant `keepExact` returning
-  `url`: both checks failed); a WebSocket session of a paired view serves entry `N + 2` from the exact file
+  own query, and its WebSocket URL with it, and the first dial's WebSocket URL carries `exact=` too (`downloader.test.mjs`
+  `aRedialKeepsTheExactFile`; mutant `keepExact` returning `url`: all three checks failed; mutant the first dial's
+  `wsUrl: cfg.wsUrl`: the first-dial check failed, added 12-25); a WebSocket session of a paired view serves entry `N + 2` from the exact file
   (`a_websocket_session_of_a_paired_view_reads_the_exact_file`; mutant the pipeline built with `None`: failed). That a
   WebTransport session dialled with `exact=` serves an ask `≥ N` was already tested (`with_an_exact_file_an_exact_ask_reads_the_exact_file`).
 
