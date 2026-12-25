@@ -1,0 +1,28 @@
+{
+ "input": 96,
+ "read": 4304329,
+ "w5m": 0,
+ "w1h": 89549,
+ "out": 26803,
+ "requests": 51,
+ "side_requests": 0,
+ "start_load": 44251,
+ "peak_context": 118959,
+ "idle_over_5m": 2,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 2.1137,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-25T07:33:35.732Z",
+ "through": "2026-12-25T08:00:57.646Z",
+ "session_id": "46b809a7-d7c1-5800-9a74-ce2b6a8c2e51",
+ "line": "usage: 51 requests (0 subagent), read 4304k, write 0 5m + 90k 1h, input 96, output 27k, start load 44k, peak context 119k, 0 misses (0 rewritten), 2 waits over 5 min, 0 compactions, ~$2.11 at list price, claude-opus-5-5, through 2026-12-25 08:00 UTC",
+ "branch": "claude/channels-port-to-worker-fix-review",
+ "remote_session": "cse_01BSzJmwAjuUCh7KaozLWDAf",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
