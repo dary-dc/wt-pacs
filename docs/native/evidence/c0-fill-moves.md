@@ -27,8 +27,9 @@ With the builds differing, by the crossed builds (*a build moves* = done in at l
 | any other pair | | no single side; reported, nothing halved |
 
 **What N does.** C0 fill rounds return to N's schedule (`lab/switch-client/phone.py`, held by `phone_test.py`) only if
-`new`, the build N runs, moves (done in at least 18 of 20) and the named cause is in the product or the client N runs,
-not the machine. Otherwise N keeps no C0 fill round. Either way the one line of `migration-arms-emulated.md` and of
+`new` moves (done in at least 18 of 20) and the named cause is in the product or the client N runs,
+not the machine. Otherwise N keeps no C0 fill round. (*Corrected 2026-12-25*: `new` is not the build N runs; N's sitting 3
+serves B5, `0e3174c89`, whose server lacks `ad291e2c1`; *was* "`new`, the build N runs, moves".) Either way the one line of `migration-arms-emulated.md` and of
 `native-migration.md` §5.3 that the verdict moves changes in the same commit.
 
 ## The cell
@@ -125,7 +126,7 @@ without the patch. Rows, `order.tsv`, captures and server logs (`runs.tar.gz`) a
 * **Why** (*theory*, not tested here: the server's sends before the switch were not captured). The client's first sends
   fall in two groups, 23–28 ms (about quinn's 25 ms ACK delay: an ACK owed for data just received) and 82–96 ms (about
   one probe timeout of the old path: something ack-eliciting in flight). Every move without the patch is in the first
-  group; with it, 37 of 40 are in the second. Without the patch the server's BBR enters ProbeRtt at the connection's
+  group; with it, 35 of 40 are in the second (*was* 37 of 40). Without the patch the server's BBR enters ProbeRtt at the connection's
   start and cuts its window to `0.75 ×` its bandwidth estimate `×` min RTT, 4 MTU at the least
   ([`first-version-trial.md`](first-version-trial.md) §6, which also removes it at a moved path's start), so at the switch
   the client rarely owes an ACK or has a frame of its own unacknowledged, sends nothing, and nothing tells the server
@@ -133,10 +134,13 @@ without the patch. Rows, `order.tsv`, captures and server logs (`runs.tar.gz`) a
   A two-way capture before the switch would decide it.
 
 **Verdict, as pre-registered: the second row of the first table, then the second row of the crossed table.** The
-builds differ, the server is the cause, and within it the quinn-proto patch `ad291e2c1`. `new`, the build N runs, moves,
-and the cause is in the product server, so **C0 fill rounds return to N's schedule**: `phone.py --fill-arms D1,E-os,C0`
-(tested in `phone_test.py`, mutated), on a server that carries `bbr-min-rtt-from-start` (without it C0's fill died here
-in 20 of 20). *Scope:* this emulation (three namespaces, netem 20 and 40 ms each way, 50 Mbit/s, loss 0, the route back
+builds differ, the server is the cause, and within it the quinn-proto patch `ad291e2c1`. `new` moves
+and the cause is in the product server, but N's sitting 3 serves B5 (`0e3174c89`), whose `scripts/patch_crate.sh` lacks
+`bbr-min-rtt-from-start` (`ad291e2c1` is on neither `main` nor `claude/release-v0`), and without it C0's fill died here in
+37 of 40 (`old-server` 17, `new-nopatch` 20); so by the pre-registered rule **N keeps no C0 fill round until its server
+carries `ad291e2c1`**, and then runs them with `phone.py --fill-arms D1,E-os,C0` (tested in `phone_test.py`, mutated).
+(*Corrected 2026-12-25*; *was* "`new`, the build N runs, moves, and the cause is in the product server, so C0 fill rounds
+return to N's schedule".) *Scope:* this emulation (three namespaces, netem 20 and 40 ms each way, 50 Mbit/s, loss 0, the route back
 at once, the switch at the 8th frame of a fill), quinn-proto 0.11.19 as patched at each commit, the server's defaults,
 release builds, one runner; not a phone and not a radio. "C0 is a dead arm during a fill on Wi-Fi lost" holds for a
 server without the patch; with it, C0 moved by itself here in 40 of 40.
@@ -148,6 +152,8 @@ it happens to send something on the new network, which tells the server where it
 on 12-25 it always did. Running both versions side by side on one machine, and swapping their halves, shows the
 difference is the server's congestion-control fix from 12-23 (the one that stops a new connection from throttling
 itself at the start): with it the server is sending flat out at the switch, so the client always has a reply to send;
-without it, the client usually sits silent and the download dies after 30 seconds. So the phone run gets C0's fill
-rounds back, about 12 more cycles, as long as its server has that fix. This is an emulation's behaviour, not a phone's
+without it, the client usually sits silent and the download dies after 30 seconds. That fix is on no release
+branch yet and the phone run's server image does not carry it, so the phone run keeps no C0 fill round; they come back,
+about 12 more cycles, once that server is rebuilt with the fix (*corrected 2026-12-25*; *was* "So the phone run gets C0's
+fill rounds back, about 12 more cycles, as long as its server has that fix"). This is an emulation's behaviour, not a phone's
 timing.

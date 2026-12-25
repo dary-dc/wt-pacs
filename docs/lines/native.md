@@ -40,7 +40,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   The phone's D1 is the first version's make-before-break (`claude/native-first-version-phone-arm`, PR 829, reviewed);
   the build `a8dd1c378`, CI run 51673069305 (`claude/native-keep-alive-arm`, PR 834). Keep-alive emulated twice
   (`client-keep-alive.md`, `-netem.md`): no arm. C0's fill lives by the BBR patch, dies without it
-  (`c0-fill-moves.md`, `claude/native-c0-fill-moves`, draft PR): N's fill rounds run C0. Review next.
+  (`c0-fill-moves.md`, `claude/native-c0-fill-moves`, PR 860): no C0 fill round until N's server has `ad291e2c1`. Fix review next.
 
 * **A Compose Multiplatform app, tried** (2026-12-23, `claude/app-trial-compose`, `lab/compose-app/`): the core over
   UniFFI painting into the platform's view, on an Android emulator and the iOS simulator
