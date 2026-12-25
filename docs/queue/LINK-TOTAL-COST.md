@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 16:43 UTC
-heartbeat: 2026-12-25 19:27 UTC
+heartbeat: 2026-12-25 20:03 UTC
 by: qhAm2DH2
-outputs: claude/link-total-cost 2e31d342d, PR 908
+outputs: claude/link-total-cost a2eec047e, PR 908
 
 ## Plan
 
@@ -37,3 +37,14 @@ Decides: a link's processor seconds a gigabyte within 10 % of the page's own Web
 2026-12-25 16:43 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. `docs/app/evidence/link-total-cost.md` on `claude/link-total-cost` (draft PR 908 into `claude/app-docs-gather`; CI's gate did not run: no PR into the release; local: comment budget, links, personal paths, type-check, contract on ts/ws/three app links pass; no wasm-pack here, so not the whole gate). Protocol pushed before the counted runs (4ec2a20e3, 39b9a39d6); runs 51829363867 at 46a70137a (both systems) and 51834925817 at 3ab256512 (Android, the ring fixed); raw rows and every visit's samples committed.
+*Measured*, ratios between interleaved arms on one runner, fixtures: one API 36 x86_64 emulator with WebView 162, one iOS 26.2 simulator on macos-15, `dbts_a1`, 1 GiB a visit, 5 rounds, server and relay on the device; never a phone's time.
+Android, processor s a GiB over the fills against the page's own WebTransport: loopback socket 0.96 and 1.02 (decode on 0.94, 1.00): within the 10 % bar, the leanest link; port 0.99 and 1.22 (on 1.00, 1.11): on the bar, not settled, its price where over 2.3 s a GiB and +93 MiB peak; shared memory 1.43 with the ring fixed (on 1.17): over, price 4.6 s a GiB and +89 MiB. Port and ring put 2.3–3.1 s a GiB on the app's UI thread (a sixth to a fifth of it during a fill) against 0.5.
+iOS: the scheme 1.07 and 1.03 × the loopback socket; the page's own WebTransport not testable there (simulator below 26.4).
+Predictions: P1 refuted for ws, split for port, held for shared; P2 split between runs; P3 held; P4 refuted for port and ws; P5 held.
+Defects found and fixed on the branch: the shared ring wrote over unread bytes (3 corrupt frames in 2 of 5 visits; 0 of 5 after), the app client's telemetry threw on every app link, and it missed the release's closed-before-read clause (contract clauses added/passing). LINK-RING-LEAN works on the same ring: take 3ab256512.
+Action appended: LINK-CARRIER-OFF-MAIN and its review (the carrier's messages off the UI thread). Not run: Android's scheme carrier (named, owed if port and ring both fail on a phone).
+Phone part: kit `link-total-cost-kit` of run 51834925817 (APK, arm64 server and relay, certificate valid 13 days, SHA256SUMS), `ROUNDS=2 lab/link-total-cost/android.sh kit aarch64`, under 25 min, frames from the phone itself; table and void rule pushed first. The kit of run 51829363867 carries the ring defect: not that one.
+In plain words: on the emulator, carrying frames from the app into our page over a loopback WebSocket costs the same work as the page fetching them itself; the message port sits right at our 10 % line and keeps the app's main thread busy, and shared memory, though it copies least, costs most. The phone decides the port.
+Owner: run the kit on the S23 when it suits (one sitting, under 25 minutes).
