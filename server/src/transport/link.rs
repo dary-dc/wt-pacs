@@ -4,7 +4,7 @@
 use crate::transport::websocket::WsWriter;
 use crate::transport::wire::{write_fod_msg, QuicStream};
 #[cfg(feature = "lab-levers")]
-use crate::transport::lab_levers::LinkLevers;
+use crate::transport::lab_levers::{LinkLevers, OpenFrames};
 #[cfg(feature = "lab-levers")]
 use anyhow::anyhow;
 use anyhow::{Context, Result};
@@ -51,6 +51,8 @@ pub(crate) struct Media {
     acks: JoinSet<()>,
     fills: u32,
     asks: u32,
+    #[cfg(feature = "lab-levers")]
+    open: Option<OpenFrames>,
 }
 
 /// The opening ask is served before the client opens control, so its stream may still be coming.
@@ -73,10 +75,20 @@ impl Link {
 
     #[cfg(feature = "lab-levers")]
     pub(crate) fn with_levers(mut self, levers: LinkLevers) -> Self {
-        if let Self::Quic { lab, .. } = &mut self {
+        if let Self::Quic { lab, media, .. } = &mut self {
+            media.open = levers.open.clone();
             *lab = levers;
         }
         self
+    }
+
+    /// Lab only: the frames written and not yet acknowledged whole, when `--want-skips-open` is on.
+    #[cfg(feature = "lab-levers")]
+    pub(crate) fn open_frames(&self) -> Option<OpenFrames> {
+        match self {
+            Self::Quic { media, .. } => media.open.clone(),
+            _ => None,
+        }
     }
 
     /// `body` is the whole codestream in the reader's own buffer; quinn keeps it until the
@@ -91,11 +103,11 @@ impl Link {
                 }
                 #[cfg(feature = "lab-levers")]
                 if let Some((head, body, whole)) = lab.before_send(connection.quic(), &head, &body) {
-                    media.send(connection, head, body, whole, ask).await?;
+                    media.send(connection, idx, head, body, whole, ask).await?;
                     connection.quic().closed().await;
                     return Err(anyhow!("the session stalled after its byte budget"));
                 }
-                let sent = media.send(connection, head, body, true, ask).await;
+                let sent = media.send(connection, idx, head, body, true, ask).await;
                 #[cfg(test)]
                 written::note(connection.quic().remote_address(), idx, ask);
                 sent
@@ -135,13 +147,17 @@ impl Link {
 
 impl Media {
     /// `whole` false is the lab stall's cut frame, whose stream must never finish.
-    async fn send(&mut self, connection: &QuicSession, head: Bytes, body: Bytes, whole: bool, ask: bool) -> Result<()> {
+    async fn send(&mut self, connection: &QuicSession, idx: u32, head: Bytes, body: Bytes, whole: bool, ask: bool) -> Result<()> {
         let mut uni = connection.open_uni().await?;
         let priority = if ask { take_ask_priority(&mut self.asks) } else { take_priority(&mut self.fills) };
         let _ = uni.quic().set_priority(priority);
+        #[cfg(feature = "lab-levers")]
+        let open = self.open.clone().inspect(|open| open.start(idx));
         // A stop on a frame's stream declines that frame alone; quinn has reset the stream. `docs/WIRE.md` §FoD messages.
         if let Some(code) = write_frame(uni.quic(), head, body).await? {
             debug!(%code, "frame's stream stopped by the peer");
+            #[cfg(feature = "lab-levers")]
+            open.inspect(|open| open.end(idx));
             return Ok(());
         }
         // A dropped stream is finished, so a cut one is held open instead.
@@ -149,6 +165,8 @@ impl Media {
             if whole {
                 let _ = uni.quic().finish();
                 let _ = uni.quic().stopped().await;
+                #[cfg(feature = "lab-levers")]
+                open.inspect(|open| open.end(idx));
             } else {
                 std::future::pending::<()>().await;
             }

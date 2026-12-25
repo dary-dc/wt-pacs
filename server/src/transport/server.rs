@@ -259,6 +259,8 @@ impl Sessions {
         }
         let reader = tokio::spawn(read(tx));
         let plan = self.planner(product.store());
+        #[cfg(feature = "lab-levers")]
+        let plan = plan.skipping_open(product.open_frames());
         #[cfg(feature = "telemetry")]
         let result = match (self.taps)() {
             Some(tap) => drive(&mut RecordedPipeline::new(product, tap), &mut asks, plan).await,
@@ -3122,6 +3124,210 @@ mod tests {
         assert!(at < asked as usize, "the ask waited for the whole fill: {order:?}");
         order.sort_unstable();
         assert_eq!(order, (0..frames).collect::<Vec<_>>(), "the fill lost a frame to the ask");
+        server.abort();
+    }
+
+    /// A relay to the server on `port` that drops the server's datagrams while `lit` holds false, and a watch on the frames
+    /// the server writes to it.
+    #[cfg(feature = "lab-levers")]
+    async fn dimmable_relay(
+        port: u16,
+    ) -> (
+        SocketAddr,
+        tokio::sync::mpsc::UnboundedReceiver<(u32, bool)>,
+        tokio::sync::watch::Sender<bool>,
+    ) {
+        let front = tokio::net::UdpSocket::bind("127.0.0.1:0")
+            .await
+            .expect("relay");
+        let relay = front.local_addr().expect("relay addr");
+        let back = tokio::net::UdpSocket::bind("127.0.0.1:0")
+            .await
+            .expect("relay");
+        back.connect(("127.0.0.1", port))
+            .await
+            .expect("relay upstream");
+        let written =
+            crate::transport::link::written::watch(back.local_addr().expect("relay upstream addr"));
+        let (lit, light) = tokio::sync::watch::channel(true);
+        tokio::spawn(async move {
+            let (mut up, mut down, mut client) = (vec![0u8; 65536], vec![0u8; 65536], None);
+            loop {
+                tokio::select! {
+                    Ok((n, from)) = front.recv_from(&mut up) => {
+                        client = Some(from);
+                        back.send(&up[..n]).await.ok();
+                    }
+                    Ok(n) = back.recv(&mut down) => {
+                        let on = *light.borrow();
+                        if let (true, Some(to)) = (on, client) {
+                            front.send_to(&down[..n], to).await.ok();
+                        }
+                    }
+                }
+            }
+        });
+        (relay, written, lit)
+    }
+
+    /// Frames as they arrive whole, each checked against the fixture, until none comes for `quiet`.
+    #[cfg(feature = "lab-levers")]
+    async fn whole_frames(connection: &quinn::Connection, quiet: Duration) -> Vec<u32> {
+        let mut got = Vec::new();
+        while let Ok(Ok(mut uni)) = tokio::time::timeout(quiet, connection.accept_uni()).await {
+            let bytes = tokio::time::timeout(Duration::from_secs(10), uni.read_to_end(usize::MAX))
+                .await
+                .expect("a frame's stream never ended")
+                .expect("a frame's stream");
+            let (idx, codestream) = unwrap(&bytes[4..]).expect("envelope");
+            assert_eq!(
+                codestream,
+                &pattern(idx)[..],
+                "frame {idx} came back cut or wrong"
+            );
+            got.push(idx);
+        }
+        got.sort_unstable();
+        got
+    }
+
+    /// With `--want-skips-open`, a frame a want names again while its stream is written and unacknowledged is not
+    /// written again, and a frame the next want drops after its first byte still arrives whole, once.
+    #[cfg(feature = "lab-levers")]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn with_want_skips_open_an_open_frame_is_written_once_and_arrives_whole() {
+        let fx = Fixture::new(32);
+        let lab = LabLevers {
+            want_skips_open: true,
+            ..LabLevers::default()
+        };
+        let server = tokio::spawn(run_server(ServeConfig {
+            lab,
+            raw_quic: true,
+            ..fx.config()
+        }));
+        until_bound(fx.port, Duration::from_secs(5)).await;
+        let (relay, mut written, lit) = dimmable_relay(fx.port).await;
+        let endpoint = quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client");
+        let connection = dial_raw_from(&endpoint, &fx, relay)
+            .await
+            .expect("raw QUIC");
+        let (mut control, _recv) = connection.open_bi().await.expect("control");
+        let want = |order: Vec<[u32; 2]>| fod::encode_fod_msg(&FodMsg::Want { order }).unwrap();
+        async fn until_written(
+            written: &mut tokio::sync::mpsc::UnboundedReceiver<(u32, bool)>,
+            frame: u32,
+        ) {
+            let seen = async { while written.recv().await.expect("watched").0 != frame {} };
+            tokio::time::timeout(Duration::from_secs(10), seen)
+                .await
+                .expect("the server never wrote it");
+        }
+
+        lit.send(false).expect("dark");
+        control.write_all(&want(vec![[0, 7]])).await.expect("want");
+        until_written(&mut written, 7).await;
+        control
+            .write_all(&want(vec![[0, 7]]))
+            .await
+            .expect("the same want");
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        let mut again = Vec::new();
+        while let Ok(frame) = written.try_recv() {
+            again.push(frame.0);
+        }
+        assert!(
+            again.is_empty(),
+            "frames written again while open: {again:?}"
+        );
+        control
+            .write_all(&want(vec![[20, 20]]))
+            .await
+            .expect("a want that drops them");
+        until_written(&mut written, 20).await;
+        lit.send(true).expect("light");
+        let mut expected: Vec<u32> = (0..8).collect();
+        expected.push(20);
+        assert_eq!(
+            whole_frames(&connection, Duration::from_secs(3)).await,
+            expected
+        );
+        server.abort();
+    }
+
+    /// With `--want-skips-open`, a frame acknowledged whole is closed: a want that names it again has it written again.
+    #[cfg(feature = "lab-levers")]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn with_want_skips_open_an_acknowledged_frame_named_again_is_written_again() {
+        let fx = Fixture::new(8);
+        let lab = LabLevers {
+            want_skips_open: true,
+            ..LabLevers::default()
+        };
+        let server = tokio::spawn(run_server(ServeConfig {
+            lab,
+            raw_quic: true,
+            ..fx.config()
+        }));
+        let connection = dial_raw(&fx).await.expect("raw QUIC");
+        let (mut control, _recv) = connection.open_bi().await.expect("control");
+        let want = fod::encode_fod_msg(&FodMsg::Want {
+            order: vec![[0, 3]],
+        })
+        .unwrap();
+        control.write_all(&want).await.expect("want");
+        assert_eq!(
+            whole_frames(&connection, Duration::from_millis(500)).await,
+            [0, 1, 2, 3]
+        );
+        control.write_all(&want).await.expect("the same want");
+        assert_eq!(
+            whole_frames(&connection, Duration::from_millis(500)).await,
+            [0, 1, 2, 3]
+        );
+        server.abort();
+    }
+
+    /// With `--want-skips-open`, a frame whose stream the page stops mid-write is closed: a want that names it again
+    /// has it written again, whole.
+    #[cfg(feature = "lab-levers")]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn with_want_skips_open_a_stopped_frame_named_again_is_written_again() {
+        let mut fx = Fixture::new(1);
+        let big = vec![7u8; 8 << 20];
+        fx.series = fx.dir.join("big.sbnd");
+        series_bundle::write_bundle(&fx.series, br#"{"frameCount":1}"#, &[&big[..]]).expect("write series");
+        let lab = LabLevers {
+            want_skips_open: true,
+            ..LabLevers::default()
+        };
+        let server = tokio::spawn(run_server(ServeConfig {
+            lab,
+            raw_quic: true,
+            ..fx.config()
+        }));
+        until_bound(fx.port, Duration::from_secs(5)).await;
+        let connection = dial_raw(&fx).await.expect("raw QUIC");
+        let (mut control, _recv) = connection.open_bi().await.expect("control");
+        let want = fod::encode_fod_msg(&FodMsg::Want { order: vec![[0, 0]] }).unwrap();
+        control.write_all(&want).await.expect("want");
+        let mut first = connection.accept_uni().await.expect("frame 0's stream");
+        let mut head = [0u8; 8];
+        first.read_exact(&mut head).await.expect("frame 0's head");
+        first.stop(0u32.into()).expect("stop frame 0");
+        let again = async {
+            loop {
+                control.write_all(&want).await.expect("the want again");
+                if let Ok(Ok(mut uni)) = tokio::time::timeout(Duration::from_millis(300), connection.accept_uni()).await {
+                    return uni.read_to_end(usize::MAX).await.expect("frame 0 again");
+                }
+            }
+        };
+        let bytes = tokio::time::timeout(Duration::from_secs(10), again)
+            .await
+            .expect("the stopped frame was never written again");
+        let (idx, codestream) = unwrap(&bytes[4..]).expect("envelope");
+        assert_eq!((idx, codestream.len()), (0, big.len()));
         server.abort();
     }
 

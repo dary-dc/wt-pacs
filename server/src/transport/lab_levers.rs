@@ -4,6 +4,8 @@ use crate::media::frame_store::FrameStore;
 use crate::transport::server::{largest_frame, Series, ServeConfig, Sessions};
 use bytes::Bytes;
 use frame_envelope::FRAME_HEAD_LEN;
+use std::collections::HashSet;
+use std::sync::{Arc, Mutex};
 use tracing::warn;
 use wtransport::endpoint::IncomingSessionFuture;
 use wtransport::quinn;
@@ -36,6 +38,10 @@ pub struct LabLevers {
     /// Lab only: the QUIC send window per connection, unacknowledged data held; quinn's own is 10 MB. docs/defaults.md
     #[arg(long, value_name = "BYTES")]
     pub send_window_bytes: Option<u64>,
+    /// Lab only: a `want` skips the frames whose stream is written and not yet acknowledged whole; quinn's window is not held.
+    /// docs/design/evidence/list-without-a-hold.md
+    #[arg(long, default_value_t = false)]
+    pub want_skips_open: bool,
     /// Lab only: the RTT assumed before the first sample, which sets the first probe timeout; quinn's own is 333 ms.
     #[arg(long, value_name = "MS")]
     pub initial_rtt_ms: Option<u64>,
@@ -52,6 +58,7 @@ impl Default for LabLevers {
             advise_tile_names: false,
             fill_resumes_after_asks: false,
             send_window_bytes: None,
+            want_skips_open: false,
             initial_rtt_ms: None,
         }
     }
@@ -73,6 +80,7 @@ impl LabLevers {
         sessions.lab.advise_tile_names = self.advise_tile_names;
         sessions.lab.stall = self.stall_after_bytes;
         sessions.lab.fill_resumes = self.fill_resumes_after_asks;
+        sessions.lab.skips_open = self.want_skips_open;
         sessions
     }
 
@@ -91,6 +99,7 @@ pub(crate) struct SessionLevers {
     pub(crate) stall: Option<u64>,
     pub(crate) cwnd_follows: bool,
     pub(crate) fill_resumes: bool,
+    pub(crate) skips_open: bool,
 }
 
 impl SessionLevers {
@@ -100,7 +109,7 @@ impl SessionLevers {
     }
 
     pub(crate) fn link(&self, store: &FrameStore) -> LinkLevers {
-        LinkLevers { stall_left: self.stall, cwnd_ahead: self.cwnd_ahead(store) }
+        LinkLevers { stall_left: self.stall, cwnd_ahead: self.cwnd_ahead(store), open: self.skips_open.then(OpenFrames::default) }
     }
 }
 
@@ -111,6 +120,25 @@ pub(crate) struct LinkLevers {
     stall_left: Option<u64>,
     /// The send window is set to cwnd + this before each frame.
     cwnd_ahead: Option<u64>,
+    pub(crate) open: Option<OpenFrames>,
+}
+
+/// A session's frames from their first byte written until the peer has acknowledged all of the stream, or stopped it.
+#[derive(Clone, Default)]
+pub(crate) struct OpenFrames(Arc<Mutex<HashSet<u32>>>);
+
+impl OpenFrames {
+    pub(crate) fn start(&self, frame: u32) {
+        self.0.lock().unwrap().insert(frame);
+    }
+
+    pub(crate) fn end(&self, frame: u32) {
+        self.0.lock().unwrap().remove(&frame);
+    }
+
+    pub(crate) fn contains(&self, frame: u32) -> bool {
+        self.0.lock().unwrap().contains(&frame)
+    }
 }
 
 impl LinkLevers {
@@ -156,6 +184,9 @@ pub(super) fn apply(mut config: ServeConfig) -> ServeConfig {
     }
     if let Some(bytes) = lab.send_window_bytes {
         warn!(bytes, "--send-window-bytes: a lab flag, not a deployment one");
+    }
+    if lab.want_skips_open {
+        warn!("--want-skips-open: a want skips frames still open; a lab flag, not a deployment one");
     }
     if let Some(ms) = lab.initial_rtt_ms {
         warn!(ms, "--initial-rtt-ms: a lab flag, not a deployment one");

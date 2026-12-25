@@ -69,6 +69,9 @@ on r150's slowest step, only because a change needs A+'s window by a rule or I m
 (`askDepth` by the ADR's D_min, `fill_ended`, PR 667) are the arm to beat. I, the list without the hold, on `stopped()`
 with §3.1's re-send rule, is buildable; theory gives it the unheld x, not the held step: A's slow unheld steps are not
 explained (§3.2, §7.4) and may reach an unheld list too. §6's trial, with A at its best, A+ and I, decides.
+*§6's trial ran 2026-12-25* ([`evidence/list-without-a-hold.md`](evidence/list-without-a-hold.md)): I refuted in 6 of 8
+cells, none on bytes (27 messages against 20 on RETURN, r150's jump 1.9 × A at its best's; a burst's x 1.084 is the
+page's); today's messages stay.
 
 ## 1 · The metrics, before any candidate is scored
 

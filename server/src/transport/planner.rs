@@ -2,6 +2,8 @@
 
 use anyhow::Result;
 #[cfg(feature = "lab-levers")]
+use crate::transport::lab_levers::OpenFrames;
+#[cfg(feature = "lab-levers")]
 use std::collections::BTreeSet;
 use std::collections::VecDeque;
 
@@ -81,6 +83,9 @@ pub struct Planner {
     /// The want's ranges not yet walked; the front one's first end is the next frame.
     #[cfg(feature = "lab-levers")]
     walk: VecDeque<[u32; 2]>,
+    /// The frames the walk passes over, as the link keeps them.
+    #[cfg(feature = "lab-levers")]
+    open: Option<OpenFrames>,
 }
 
 impl Planner {
@@ -93,6 +98,8 @@ impl Planner {
             fill_resumes: false,
             #[cfg(feature = "lab-levers")]
             walk: VecDeque::new(),
+            #[cfg(feature = "lab-levers")]
+            open: None,
         }
     }
 
@@ -100,6 +107,12 @@ impl Planner {
     #[cfg(feature = "lab-levers")]
     pub fn fill_resumes(self, on: bool) -> Self {
         Self { fill_resumes: on, ..self }
+    }
+
+    /// Lab only: the walk passes over the frames `open` holds. docs/design/evidence/list-without-a-hold.md
+    #[cfg(feature = "lab-levers")]
+    pub fn skipping_open(self, open: Option<OpenFrames>) -> Self {
+        Self { open, ..self }
     }
 
     pub fn push(&mut self, ask: Command) {
@@ -189,16 +202,26 @@ impl Planner {
 impl Planner {
     /// The walk's next frame, naming those after it; a range reaching past the series is refused whole.
     fn walk_step(&mut self) -> Option<Step> {
-        let [from, to] = self.walk.pop_front()?;
-        if from.max(to) >= self.frames {
-            let reason = format!("want {from}..={to} outside the series ({})", self.frames);
-            return Some(Step::Refuse { frame: from.max(to), reason });
+        loop {
+            let [from, to] = self.walk.pop_front()?;
+            if from.max(to) >= self.frames {
+                let reason = format!("want {from}..={to} outside the series ({})", self.frames);
+                return Some(Step::Refuse { frame: from.max(to), reason });
+            }
+            if from != to {
+                self.walk.push_front([if from < to { from + 1 } else { from - 1 }, to]);
+            }
+            if self.is_open(from) {
+                tracing::info!(frame = from, "want skipped an open frame");
+                continue;
+            }
+            let next = self.walk.iter().flat_map(|&[a, b]| range(a, b)).filter(|&f| !self.is_open(f)).take(ASKS_AHEAD - 1).collect();
+            return Some(Step::Serve { frame: from, next: Next::Tiles(next) });
         }
-        if from != to {
-            self.walk.push_front([if from < to { from + 1 } else { from - 1 }, to]);
-        }
-        let next = self.walk.iter().flat_map(|&[a, b]| range(a, b)).take(ASKS_AHEAD - 1).collect();
-        Some(Step::Serve { frame: from, next: Next::Tiles(next) })
+    }
+
+    fn is_open(&self, frame: u32) -> bool {
+        self.open.as_ref().is_some_and(|open| open.contains(frame))
     }
 }
 
@@ -269,6 +292,34 @@ mod tests {
         assert_eq!(served(&mut plan), [1, 2].map(Some));
     }
 
+    /// Skipping open frames, a want naming a frame still open passes over it, in its place and among the names after it,
+    /// and serves it again once it has closed.
+    #[cfg(feature = "lab-levers")]
+    #[test]
+    fn a_want_passes_over_an_open_frame_until_it_closes() {
+        let open = OpenFrames::default();
+        let mut plan = Planner::new(10).skipping_open(Some(open.clone()));
+        open.start(1);
+        open.start(4);
+        plan.push(Command::Want(vec![[0, 5]]));
+        assert_eq!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, next: tiles(&[2, 3, 5]) });
+        assert_eq!(served(&mut plan), [2, 3, 5].map(Some));
+        open.end(1);
+        plan.push(Command::Want(vec![[4, 4], [1, 1]]));
+        assert_eq!(served(&mut plan), [Some(1)]);
+    }
+
+    /// A frame a want named and the next want drops is never served, if the walk had not reached it.
+    #[cfg(feature = "lab-levers")]
+    #[test]
+    fn a_frame_dropped_before_its_start_is_never_served() {
+        let mut plan = Planner::new(10).skipping_open(Some(OpenFrames::default()));
+        plan.push(Command::Want(vec![[0, 5]]));
+        assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, .. }));
+        plan.push(Command::Want(vec![[9, 8]]));
+        assert_eq!(served(&mut plan), [9, 8].map(Some));
+    }
+
     /// An ask during a walk is served first and the walk goes on behind it.
     #[cfg(feature = "lab-levers")]
     #[test]
@@ -285,7 +336,7 @@ mod tests {
     #[test]
     fn a_want_ends_a_running_fill() {
         let mut plan = Planner::new(10);
-        plan.push(Command::Fill { from: Some(0), to: Some(9) });
+        plan.push(Command::Fill { from: 0, to: 9 });
         assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, .. }));
         plan.push(Command::Want(vec![[5, 5]]));
         assert_eq!(served(&mut plan), [Some(5)]);

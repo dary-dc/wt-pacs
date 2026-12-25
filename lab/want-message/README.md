@@ -10,6 +10,7 @@ here is proposed for the product.
 | `run.mjs` | the visits, arms interleaved by `lab/order.mjs`; one row a visit; an arm ending in `+` reaches a server with the addendum's send window |
 | `forms.mjs` | the one want written three ways over `wantOrder`, and the messages a gesture sends under each send rule; `--check` traces the list's 27 on RETURN; nothing run on a link |
 | `summary.py` | each link and cell, each arm: step waits, messages and bytes up, bytes sent for each byte needed |
+| `twice.py` | the I arm's frames written twice on BURST: which copy the page handed on, and the steps without the second copies |
 | `rows/` | the rows, committed as they land |
 
 ```bash
