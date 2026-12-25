@@ -101,7 +101,7 @@ in `docs/`). **Without it**: what the code does today where the feature is missi
 
 | # | need | where | status | without it |
 | --- | --- | --- | --- | --- |
-| n1 | module workers, nested (decoders inside the downloader's worker) | `client/transport/downloader.js` `new Worker(…, {type: "module"})`; `client/view/view.js`; `client/paint/painter.js` | product | nothing runs: every stage is a module worker |
+| n1 | module workers, nested (decoders inside the downloader's worker) | `client/transport/downloader.js` `new Worker(…, {type: "module"})`; `client/view/view.js`; `client/paint/painter.js` (in `lab/painter/` since `1fd30a51b`) | product | nothing runs: every stage is a module worker |
 | n2 | `transferControlToOffscreen`, WebGL2 on an `OffscreenCanvas` in a worker | `client/view/view.js`, `client/paint/paint-worker.js` | product | no paint (no main-thread painter is kept) |
 | n3 | WebGL2 integer textures: `R16UI` read by a `usampler2D` | `client/paint/paint-worker.js` | product | no exact paint above 8 bits |
 | n4 | WebAssembly with fixed-width SIMD (OpenJPH, dav1d, XXH3 all built `-msimd128`) | `client/decode/wasm/build/README.md` | product | no HTJ2K, no dav1d, no frame check: no build without SIMD is kept |

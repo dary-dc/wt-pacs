@@ -91,7 +91,7 @@ page's tool alone.
 | the page's files the viewer loads (`client/`, TypeScript counted in its bundle) | 4 820 | 4 060 (84 %; *corrected*, was 4 092, 85 %) | 3 264 (68 %; *corrected*, was 3 354, 70 %) |
 | `client/telemetry/` (loaded only by `lab/harness/shell.js`) | 1 342 | 0 | 0 |
 | `client/` node tools and checks (`*.mjs`: paint cells and window, depth-cut, OPFS stand-in, crafted, one-port, dav1d's) | 815 | 0 | 0 |
-| `client/paint/painter.js` and its worker (the viewer paints with `paint-worker.js`) | 72 | 0 | 0 |
+| `client/paint/painter.js` and its worker (the viewer paints with `paint-worker.js`; in `lab/painter/` since `1fd30a51b`) | 72 | 0 | 0 |
 
 Lines are llvm-cov's (lines in a counted region) for Rust and code lines outside comments for the page; the two do not
 compare. `lab-levers`, `lab-frame-cache` and `telemetry` are features off in the default build and not counted: no lab
@@ -124,7 +124,7 @@ while it waits in the fill (`promote`), the list's dialling link and preset choi
 list), `valueAt` through `controller.js`, `view.js` and `view-worker.js` (dead: nothing calls it), `View.cine` (called by
 `lab/viewer/levers.js` alone, a lab arm), the decoder's `threads` (set by nothing). Two whole parts load in no product page:
 `client/telemetry/` (1 342 lines, the lab harness's recorder) and `client/paint/painter.js` (72, a second painter used by
-`paint/check.html` and `lab/paint-reuse`).
+`paint/check.html` and `lab/paint-reuse`; in `lab/painter/` since `1fd30a51b`).
 
 **Ten "dead" verdicts attacked by hand** (`git grep` at `68d63d034`): `valueAt` ×3 — no caller anywhere: holds;
 `TransportTuning::default` — tests and a doc line only: holds; `AdmissionLimits::default` — no caller: holds;
