@@ -126,8 +126,10 @@ def make(directory):
             f.write("\n".join(digests) + "\n")
         with open(os.path.join(d, "metadata.json"), "w") as f:
             json.dump({"frameCount": count, "seriesLabel": name}, f)
-        subprocess.run([PACK, "--metadata", os.path.join(d, "metadata.json"), "--frames", d,
-                        "--output", os.path.join(d, f"{name}.sbnd")], check=True, capture_output=True)
+        packed = subprocess.run([PACK, "--metadata", os.path.join(d, "metadata.json"), "--frames", d,
+                                 "--output", os.path.join(d, f"{name}.sbnd")], capture_output=True, text=True)
+        if packed.returncode != 0:
+            sys.exit(f"pack-series: {packed.stderr.strip()}")
         print(f"{name}: {count} x {size} B, packed")
 
 

@@ -10,10 +10,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: computer-receive-cost-${{ github.ref }}
-  cancel-in-progress: false
-
 env:
   RUST_VERSION: 1.97.0
   CARGO_TERM_COLOR: never
@@ -26,12 +22,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - image: ubuntu-24.04
-            system: linux
-            chrome: google-chrome
-          - image: macos-latest
-            system: darwin
-            chrome: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
           - image: windows-latest
             system: win32
             chrome: C:\Program Files\Google\Chrome\Application\chrome.exe

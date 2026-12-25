@@ -67,6 +67,10 @@ use std::os::unix::io::AsRawFd;""", WINDOWS_FILE_EXT),
     ("server/src/media/frame_store.rs", """    let wrote = file.write_at(&[0u8; 4096], 0);""",
      """    let wrote = std::os::windows::fs::FileExt::seek_write(&file, &[0u8; 4096], 0);"""),
     ("common/series-bundle/src/format.rs", """use std::os::unix::fs::FileExt;""", WINDOWS_FILE_EXT),
+    ("common/series-bundle/src/writer.rs", """        File::open(dir)
+            .and_then(|d| d.sync_all())
+            .with_context(|| format!("fsync {}", dir.display()))""", """        let _ = dir;
+        Ok(())"""),
     ("server/src/media/series_tree.rs", """use std::os::unix::fs::MetadataExt;
 """, ""),
     ("server/src/media/series_tree.rs", """    Ok((meta.dev(), meta.ino()))""", """    let _ = meta;
