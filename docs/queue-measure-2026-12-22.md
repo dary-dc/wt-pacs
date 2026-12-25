@@ -1217,6 +1217,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | VALDI-TRIAL-REVIEW | 12-25 14:45 | VALDI-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
 | SERVER-WRITE-AHEAD-MODEL (the coordinating session, 12-25: the owner: how much the server should have written ahead, on any link, so that the link is full and a new ask waits for as little as possible; theory only) | 12-25 16:15 | LIST-BOUNDED-THEORY-FIX-REVIEW done | `claude/server-write-ahead` from `claude/list-bounded`, a draft PR into it | 12-28 12:00 |
 | SERVER-WRITE-AHEAD-MODEL-REVIEW | 12-25 16:15 | SERVER-WRITE-AHEAD-MODEL done | blind, §Reviews; not merged | 12-29 12:00 |
+| JUMPS-THAT-WAIT (the coordinating session, 12-25: how often does a reader jump to an image not yet held; write-ahead.md §9 owes it) | 12-25 18:30 | — | `docs/queue/JUMPS-THAT-WAIT/page.md` on this branch; code only if the report lacks it, `claude/jumps-that-wait` from `claude/release-v0`, a draft PR into it | 12-29 12:00 |
+| JUMPS-THAT-WAIT-REVIEW | 12-25 18:30 | JUMPS-THAT-WAIT done | blind, §Reviews; not merged | 12-30 12:00 |
 | ADOPTED-GAIN-OR-TRADE-CLIENT (the coordinating session, 12-25: the owner: did we merge trade-offs as if they were gains, and does their evidence still hold) | 12-25 16:15 | — | `docs/queue/ADOPTED-GAIN-OR-TRADE-CLIENT/page.md` on this branch | 12-28 12:00 |
 | ADOPTED-GAIN-OR-TRADE-SERVER (the coordinating session, 12-25: the same, server, transport, deploy) | 12-25 16:15 | — | `docs/queue/ADOPTED-GAIN-OR-TRADE-SERVER/page.md` on this branch | 12-28 12:00 |
 | ADOPTED-GAIN-OR-TRADE-REVIEW | 12-25 16:15 | ADOPTED-GAIN-OR-TRADE-CLIENT done, ADOPTED-GAIN-OR-TRADE-SERVER done | blind, §Reviews, both pages | 12-29 12:00 |
@@ -8889,6 +8891,8 @@ As §Reviews; B1 and B2 closed, U's reading rerun on the debug rows, nothing els
 
 The protocol LIST-BOUNDED-THEORY pre-registered, as LIST-BOUNDED-THEORY-FIX corrected it and its review passed, run as written, lab code only. Each prediction against its rows; a miss is explained from the logs or named as not explained, never passed over; each loser is checked once for losing to its build. *Decides:* whether the list is built in the product. Ends with the plain-prose explanation for the owner.
 
+*The owner, 12-25 17:20, on the order:* that a new image waits behind the ones left "doesn't make sense"; new above old, always; and "we'll need to discard what it's already written at some point". Read by the coordinating session as: **the trial may pause a begun frame and let go what `write-ahead.md` item 11 lets go** (arms R and LR run). Taking it into the product is asked again with the trial's result. Report the held and the not-held jump apart, and the opening fill apart from the rest.
+
 ### LIST-BOUNDED-TRIAL-REVIEW
 
 As §Reviews; also recompute the table from the raw rows, and read the test page's code for a cost it charges to one arm only.
@@ -9453,6 +9457,8 @@ As §Reviews; also follow the phone commands word by word from an empty folder w
 
 *Found by the phone session, 12-25:* with two Chrome channels running, the first holds the DevTools socket `chrome_devtools_remote` and the second gets `chrome_devtools_remote_<pid>`. The scripts forward the plain name, so they attach to whichever browser holds it: the person's own, not the one under test. `bench.sh` also defaults to `com.android.chrome` and force-stops it. *Plan, simplest first.* (1) One helper, used by every script that forwards that name (`git grep chrome_devtools_remote -- lab`): given a package, it tries its pid's socket, then the plain one, and accepts a socket only if `/json/version` names that package (`Android-Package`); none: it stops and says so. (2) No default package on a physical phone: the package is named by the caller; the emulator's scripts may name theirs. (3) Nothing force-stops, clears or sets as debug app a package the caller did not name. *Checked by:* a test with a fake `adb`: two channels, either order, the wrong one never attached; mutated. An emulator run if one is at hand, else said. The phone session's wrapper is the model of the behaviour, not of the code. KEPT-RELAY-AT-LAUNCH edits `lab/app-client-cost/run.sh` on `claude/app-shell-phone-cell` (PR 844): merge that branch in before editing the file.
 
+*Added 12-25 18:30, same scripts:* (4) `bench_read.py`'s verdict follows `decoders-in-app-shell.md`'s table as written: a gap is slower than the band at the saturation count or another saturation count, not any count or either direction; what is neither tie nor gap is printed *undecided*. A test of each, mutated. The phone's first three loads (`PHONE-SITTING-A-2026-12-25.md` §A4) must read *undecided*.
+
 ### PHONE-CHROME-BY-PACKAGE-REVIEW
 
 As §Reviews; list every `adb` call in `lab/` that names a browser's package and say which a person's own browser could still receive.
@@ -9470,5 +9476,13 @@ As §Reviews; run the new test on `claude/release-v0` and see it fail.
 *Found:* `docs/client/evidence/finger-scroll.md`: one finger scrolls 8 CSS px a slice, "built, not tried on a phone"; every phone reader uses it. *Plan.* Write the cell for the one sitting, nothing run: the decision (keep 8 px, or which other), each outcome and what it leads to, the measures (slices per swipe against the reader's intent, overshoot on a stop, the frames the window must hold at that speed), the series (a short cine and a 50-slice DBT), the order seeded, the owner's hand named as the only operator, the time it adds to the sitting. Add its line to §The phone: one sitting. No product change.
 
 ### FINGER-SCROLL-CELL-REVIEW
+
+As §Reviews.
+
+### JUMPS-THAT-WAIT (the coordinating session, 2026-12-25)
+
+*Decides:* how much the server's order at a jump is worth: under *nearby* a jump waits only during the opening fill, or in a series larger than what is held (`docs/transport/evidence/write-ahead.md` §5, on `claude/server-write-ahead`), and nobody knows how often readers jump then. *Plan, simplest first.* (1) Read what a visit report says today (`client/viewer/telemetry.js`, schema 6): can one tell, for each jump, whether the image was held, whether the opening fill was still running, and how long it waited? (2) If yes: a script over reports that prints it, tried on synthetic ones, and the count of real visits needed for the answer to mean something. (3) If no: the smallest field that would, no new timer, inside the 16 KiB, behind the reader's yes as everything else; its text for the consent page if a word changes. (4) Without any trace, theory: for the series sizes we hold and the links of `link-conditions.md`, how long the opening fill lasts, that is, how long a jump can wait at all. No real report is copied to the repository.
+
+### JUMPS-THAT-WAIT-REVIEW
 
 As §Reviews.
