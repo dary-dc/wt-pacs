@@ -21,6 +21,9 @@ and UNCALLED-CODE (`docs/queue-measure-2026-12-22.md`), `docs/queue/TO-DECIDE-12
 where *measured* names `docs/what-the-product-runs.md`'s two visits (synthetic series, one container, headless Chromium,
 every read a page-cache hit).
 
+*2026-12-25, SIMPLIFY-NOW-REST:* items 5, 20, 21 and 23 answered by the owner (remove; `decoderWorker` kept) and built on
+`claude/simplify-now` (PR 895); they left this list.
+
 **Order:** what a reader could notice first (§A), then what changes the transfer a reader waits on (§B), the client's code
 nobody calls (§C), the operator's deploy (§D), the build and the lab's place in it (§E), and last the second ways you have
 already chosen to keep (§F).
@@ -56,14 +59,6 @@ embedding the viewer in another site's page and opening it from some links (that
 needs none. *Options:* keep; drop (one block of the template, two checks in `deploy/`, a README paragraph). *Recommended:*
 drop, unless item 6 brings shared frames back. **Yours to decide** ("The owner's: whether the deploy keeps the three
 headers", isolation-need.md; put to you there, not on TO-DECIDE-12-24). *Added 12-25 (the coordinating session): without these headers Chrome refuses `measureUserAgentSpecificMemory`, so the visit report loses its tab-memory field (`client/viewer/telemetry.js:99` then gives null). The recommendation above did not count that; **decided, the owner, 12-25 17:20: they stay for now**; if the report stops needing them they may be left for development.*
-
-**5. Two clocks for the cine: `timeout` and `posted`; `View.tick`, `View.cine`** (`client/view/clock.js:13,21`, `view.js`,
-`view-worker.js`). *For:* `timeout` is the product's cine clock; `posted` and `tick` let something outside drive the frames,
-and `cine()` returns each paint's log for the lab (`lab/viewer/levers.js` alone). The other three sources went 12-22
-(`30f625017`). *Used by:* `posted`/`tick`: tests only; `cine()`: one lab file (*measured*: not run on either visit).
-*Lost without them:* nothing a reader runs. *Native:* no. *Options:* remove `posted` and `tick`, one lab door for the rest
-(`docs/design/api-v0.md` D2, 12-06, "V1, keep, minus `tick`"); keep for V2. *Recommended:* remove `posted` and `tick`.
-**Yours to decide** (waiting 19 days on "the owner's V1 or V2", surface-census).
 
 **6. Frame memory: a transferred buffer (default) or `pixels: "shared"`** (`client/decode/frame-buffer.js`, `decoder.js`).
 *For:* `shared` was the old default, kept as a lab arm when transferred buffers replaced it (`a3a24708d`, 12-03, MEMORY-CHURN-
@@ -178,30 +173,11 @@ native needs; SIMPLIFY-NOW's step 4 was written from the lab-only census, which 
 `--fill-resumes-after-asks`; keep `--hold-sessions` while the browser's phone arm is owed; keep `--advise-tile-names` for
 PR 648. **Yours to decide.**
 
-**20. The BYOB reader `readMin` and `startOnNeed`** (`client/transport/consumer.js` `LAB_KEYS`, `session.js`,
-`ws-session.js`, `downloader.js:205`). *For:* `readMin` reads a stream into the caller's buffer, a second way of reading it;
-`startOnNeed` starts one decoder and adds more as frames queue (`docs/ARCHITECTURE.md` §How many). *Used by:* the contract's
-rig, the telemetry tests, 2 and 5 `lab/` files (*measured*: `readMin`'s functions never ran). *Native:* no. **Sources
-disagree:** "`startOnNeed` and `readMin`: remove" (`claude/delete-lab-hooks`, 12-06; paths-inventory C10, 12-21), against
-"keep while those harnesses pass it" / "keep (a contract clause is its user)" (lab-only census §2, 12-25). *Right today:*
-the later census, on the fact it states; but a contract clause that tests only a lab key is not a reader's user.
-*Recommended:* remove both with their clauses. **Yours to decide.**
-
 ## C. The client's code nobody calls
-
-**21. `stats().inFlight` on the TS and WASM sessions** (`frame-session.ts:290`). *For:* a count of frames asked and not yet
-come; the downloader keeps its own. *Used by:* contract fakes and rigs. *Options:* drop it ("Drop `inFlight` from the
-session's stats", `surface-census/wire.md` C9, 12-22). *Recommended:* drop. **Yours to decide** (no row took it).
 
 **22. Per-frame lab stamps `stamps.mediaReads`, `boot`** (`downloader.js`, `consumer.js`). *For:* the lab's ledger of when
 media was read. *Options:* out of the product, built as PR 805 (open). **Yours to decide:** it is in TO-DECIDE-12-24 D1
 ("two more are ready on 816's tree: PR 805 …").
-
-**23. A start option that the product passes another way: `decodeFirst`; and `decoderWorker`** (`downloader.js:852,907`).
-*For:* `decodeFirst` as a start option sets how much of the first want is decoded; the product passes it with each want
-instead (`controller.js:293`, `store.want(…, this.decodeFirst)`). `decoderWorker` swaps the decoder's worker for a lab one
-(11 lab files, the dispatch contract). *Native:* no. *Recommended:* drop the start option `decodeFirst`; keep
-`decoderWorker` as the lab's one decoder seam. **Yours to decide.**
 
 **24. Code with no caller: `valueAt` (`controller.js`, `view.js`, `view-worker.js`), `TransportTuning::default`,
 `AdmissionLimits::default`** (tests alone). *Recommended:* UNCALLED-CODE steps 1–2. **Yours to decide** (held).
