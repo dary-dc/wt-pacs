@@ -1,0 +1,12 @@
+== new-product
+ask-during-fill (downloader): red 0 of 3
+== new-pause
+ask-during-fill (downloader): red 0 of 3
+== old-pause
+red: run 1 downloader
+red: run 2 downloader
+red: run 3 downloader
+ask-during-fill (downloader): red 3 of 3
+== old-product
+ask-during-fill (downloader): red 0 of 3
+exit 0
