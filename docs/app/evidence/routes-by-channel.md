@@ -34,7 +34,7 @@ serialising bridge inside the app on a frame's or a gesture's path.
 | **K-f2**, the Home Screen web app | — | Chrome's `postMessage`, strings; none on iOS | Chrome's, WebKit's | as K-f1 | **no**; no native part at all | *WS* §2, §5 |
 | **Capacitor, Cordova** | — | JSON text, bytes as base64, both ways (*read*) | the page's | **yes**, base64 | **yes**, forced | *XP* §4–5 |
 | **Tauri 2** | none: our Rust is the command | iOS binary over `ipc://`; Android `invoke` JSON text (*read*) | the page's | **yes** | **yes**, forced | *XP* §6 |
-| **N-pl** Kotlin + Compose on Android, Swift on iOS | JNI or UniFFI over JNA (Android); Swift's C import, 0 copies, stable (iOS) | none | `ANativeWindow` in a `SurfaceView`; `CAMetalLayer` | **none** | **no** | *NC* §1–2, §4 |
+| **N-pl** Kotlin + Compose on Android, Swift on iOS | JNI or UniFFI over JNA's direct mapping (Android); Swift's C import, 0 copies, stable (iOS) | none | `ANativeWindow` in a `SurfaceView`; `CAMetalLayer` | **none** | **no** | *NC* §1–2, §4 |
 | **N-co** Compose Multiplatform | as Android's N-pl; on iOS cinterop (**Beta**) or Kotlin → Swift → UniFFI: two bindings | none | as N-pl; on iOS a second compositor above our layer | **none** | **no** | *NC* §1, *XP* §8 |
 | **N-fl** Flutter | `dart:ffi`, a typed list over our memory; our thread posts | none | a `Texture`: on iOS BGRA8 or 8-bit YUV only (*read*) | **none** | **no**; the root isolate on the main thread | *XP* §2 |
 | **N-rn** React Native | JSI `ArrayBuffer` over our buffer; our thread only by posting to the JS thread | none | a native view our painter draws | **none** | **no**; the JS thread a hop | *XP* §1, *RC* N-rn |
@@ -43,8 +43,8 @@ serialising bridge inside the app on a frame's or a gesture's path.
 | **N-ru** full Rust (Slint, egui; Skia, SDL3 below wgpu) | none | none | wgpu on winit's window | **none** | **no** | *NC* §4, *WS* §3 |
 | **N-js in one process** (JavaScriptCore on iOS; Hermes, V8, QuickJS on both) | the engine's C or C++ API, no-copy `ArrayBuffer`s; interpreted on iOS | none | as N-pl | **none**; only indexes and gestures enter the engine | **no** | *EW* §1–2 |
 | **N-js on Android's JavaScriptEngine** | Kotlin ports to a sandbox process, ≥ 2 copies for bytes | none | as N-pl | **none** | **yes**, every call a message | *EW* §1–2 |
-| **Valdi** | C++, Swift or Kotlin bindings | none | our view as a `<custom-view>` (*theory*, its handover **not found**) | **none** (*theory*) | **no** | *WS* §3, §6 |
-| **Skip**, SwiftUI on both | Swift's C import | none | our wgpu view: **not found** how | **none** (*theory*) | **no**; +60 MB on Android | *WS* §3, §6 |
+| **Valdi** | C++, Swift or Kotlin bindings | none | our view as a `<custom-view>`, which takes a `UIView` or `View` (*source*); a GPU surface in it unread | **none** (*theory*) | **no** | *WS* §3, §6 |
+| **Skip**, SwiftUI on both | Swift's C import | none | on Android our view in a `ComposeView` (*source*); a wgpu surface in it not shown | **none** (*theory*) | **no**; +60 MB on Android | *WS* §3, §6 |
 | **Lynx** | native modules, `ArrayBuffer` → `byte[]` (copies, *theory*) | none | a custom element | **none** | **no** | *WS* §5 |
 | **Qt Quick, Godot** | C ABI, GDExtension | none | `R16` with native import; Godot converts it to float on mobile | **none** | **no** | *WS* §5 |
 
@@ -76,8 +76,9 @@ there is, but the link is there, with its own thread and failure cases (*RL* §3
 Across a **call in one process**, gestures only: every no-web-view route above. That crossing is not a link in the
 sense the owner's rule avoids (*RL* answer 3): one address space, no second process to die alone. Its cost is a
 binding to keep and the framework's own thread, which differs by route (*XP* answer): none of its own in N-pl's Swift
-and N-ru; JNA's per-call cost on Android under UniFFI, "an order of magnitude (~10X) greater time than equivalent custom
-JNI" for interface mapping (*NC* §1, not ours to measure yet); React Native's one JS thread; Flutter's and
+and N-ru; on Android UniFFI's JNA, which uses direct mapping since 0.30 (*NC* §1): "JNA direct mapping can provide
+performance near that of custom JNI" (§4; no figure for it, not ours to measure yet; *corrected 2026-12-25*: this
+quoted interface mapping's "~10X", which UniFFI no longer uses); React Native's one JS thread; Flutter's and
 NativeScript's main thread.
 
 ## 3. What changes in the order (*theory*, provisional)
@@ -113,8 +114,10 @@ planner on one engine on an emulator and a simulator, behaviour only, decides it
 
 **The new route for the owner's look: Valdi** (*WS* §6). It is the one route the search found where the screens are
 written once, in TypeScript, with no web view and no link, and our painter could sit in a `<custom-view>`. Its
-native-view handover and a 16-bit view in it are **not found**: reading Valdi's custom-view page for a GPU surface is
-the step before any trial. Skip matters only if one SwiftUI code for both phones is wanted (+60 MB on Android). N-pl,
+native-view handover is documented: a `<custom-view>` injects a `UIView` or `View` (§4; *corrected 2026-12-25*, this
+said **not found**). Whether a Metal or Surface view in it works, and a 16-bit view, are unread: that is the step
+before any trial. Skip matters if iOS is the first platform (*RL*, not confirmed): one SwiftUI code would serve both
+phones (+60 MB on Android); on Android Compose sits in its tree by `ComposeView` (§4), a wgpu surface there not shown. N-pl,
 which *WS* ranks first, is not new: it is the form item 2 above already recommends.
 
 ## 4. The deciding cells, opened again (fetched 2026-12-25 UTC)
@@ -125,7 +128,10 @@ which *WS* ranks first, is not new: it is the form item 2 above already recommen
 | iOS's page ↔ app messages carry no binary (K-h, iOS) | developer.apple.com `…/webkit/wkscriptmessage/body` | "Allowed types are" `NSNumber`, `NSString`, `NSDate`, `NSArray`, `NSDictionary`, "and" `NSNull` |
 | Android's JavaScriptEngine is a link | developer.android.com `…/androidx/javascriptengine/JavaScriptSandbox` | "represents a connection to an isolated process" |
 | no engine compiles on iOS | Apple's `com.apple.security.cs.allow-jit` (its JSON): platforms `macOS` only; v8.dev/blog/jitless | "Some platforms (e.g. iOS, smart TVs, game consoles) prohibit write access to executable memory for non-privileged applications" |
-| JNA's interface mapping | java-native-access/jna `www/FrequentlyAskedQuestions.md` (master) | "an order of magnitude (~10X) greater time than equivalent custom JNI (whether it actually does in the context of your application is a different question)" |
+| JNA's interface mapping (not UniFFI's) | java-native-access/jna `www/FrequentlyAskedQuestions.md` (master) | "an order of magnitude (~10X) greater time than equivalent custom JNI (whether it actually does in the context of your application is a different question)" |
+| JNA's direct mapping (UniFFI's on Android) | same file, l.190 and l.194; mozilla/uniffi-rs `CHANGELOG.md` (main) l.300, under v0.30.0 | "JNA direct mapping can provide performance near that of custom JNI"; "a speedup of about an order of magnitude moving to JNA direct mapping, and a factor of two or three moving from there to custom JNI"; "Switch to JNA direct mapping" |
+| Valdi's native view | Snapchat/Valdi `docs/docs/native-customviews.md` (main) l.5 | "This works on all four platforms: iOS (`UIView`), Android (`View`), macOS (`NSView`), and web (DOM elements)." |
+| Skip's Compose in SwiftUI | skip.dev/docs/modules/skip-ui | "ComposeView is an Android-only SwiftUI view that you can use to embed Compose directly into your SwiftUI view tree." |
 | UniFFI copies a vector | mozilla/uniffi-rs@`3c41e07` `uniffi_core/src/ffi_converter_impls.rs:330` | "Vectors are currently always passed by serializing to a buffer." |
 | the screen takes no gray | developer.apple.com `…/cametallayer/pixelformat` (its JSON); gfx-rs/wgpu trunk `wgpu-hal/src/vulkan/conv.rs` `map_vk_surface_formats` | "You must use one of the following formats:" `bgra8Unorm`, `bgra8Unorm_srgb`, `rgba16Float`, `rgb10a2Unorm`, …; wgpu's Vulkan surface map: `Bgra8Unorm(Srgb)`, `Rgba8(Unorm, UnormSrgb, Snorm)`, `Rgb10a2Unorm`, `Rgba16(Float, Unorm, Snorm)`, no single channel (*read*) |
 | Flutter's iOS texture is 8-bit | flutter/flutter@`bc1f407e` `engine/src/flutter/shell/platform/darwin/graphics/FlutterDarwinExternalTextureMetal.mm:136–142` | `kCVPixelFormatType_420YpCbCr8BiPlanar…` or `kCVPixelFormatType_32BGRA`, else "Unsupported pixel format: " (*read*) |
@@ -144,8 +150,8 @@ reading of it stands, unchecked here. The trial's own reads (*RL* §7.4, *NC* an
 
 Read and theory throughout; no channel, framework or engine was run for this page. Its measured inputs are the other
 pages': one S23 (the link's time, *RL* §2), two iOS simulators for K-h (behaviour only), the emulator trials of the
-native routes (*RC*). No iPhone ran anything; no call cost across a binding is measured; Valdi's and Skip's native GPU
-view are not read; the planner's time on an interpreter is not timed. A source re-fetched is as of 2026-12-25 and a
+native routes (*RC*). No iPhone ran anything; no call cost across a binding is measured; a GPU surface inside Valdi's
+and Skip's documented native-view slots is not read; the planner's time on an interpreter is not timed. A source re-fetched is as of 2026-12-25 and a
 vendor's page can change. Computers are owed (above).
 
 ## For the owner, in plain words
@@ -162,9 +168,9 @@ on the iPhone, if the page fails there, dropping the page now comes before the d
 rule puts the way with no link first; and "dropping the page" on the iPhone should mean screens in Swift over our core,
 the plainest channel there is, rather than the shared Kotlin toolkit, whose iPhone binding is still marked beta. The
 price is writing the screens twice. The one new way worth your look is Valdi: screens written once in TypeScript, no web
-page, no link; whether it can host our drawing view is not yet read. The web-page shells (Capacitor, Cordova, Tauri)
+page, no link; it can hold a native view of ours, but whether that view can be our GPU drawing view is not yet read. The web-page shells (Capacitor, Cordova, Tauri)
 and Android's sandboxed JavaScript fall behind, since each forces a link others avoid.
 
 **Owner's decisions:** whether no web view goes ahead of messages only (K-h) on the iPhone, as the no-link rule
 suggests; whether the iPhone's no-web-view form is Swift screens (two screen languages) or a shared toolkit; whether
-Valdi is read next.
+a Metal or Surface view in a Valdi `<custom-view>` is read next.

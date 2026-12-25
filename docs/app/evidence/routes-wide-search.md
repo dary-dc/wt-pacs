@@ -188,8 +188,11 @@ it adds a second shared language (*theory*).
 its native mode: "Your Swift is compiled natively for Android using the official Swift SDK for Android", "the mode we
 recommend for most apps", "Native Swift on Android has direct access to C and C++ libraries through Swift's built-in
 interop", and it "adds approximately 60 megabytes to your final Android app bundle size"
-([modes](https://skip.dev/docs/modes/)). One SwiftUI screen code for both, our Rust under it through C. A paint
-surface on Android (a Compose view holding our wgpu surface): **not found**.
+([modes](https://skip.dev/docs/modes/)). One SwiftUI screen code for both, our Rust under it through C. Compose code
+sits in its SwiftUI tree: "ComposeView is an Android-only SwiftUI view that you can use to embed Compose directly into
+your SwiftUI view tree" ([skip-ui](https://skip.dev/docs/modules/skip-ui/), fetched 2026-12-25), so a Compose view
+holding our `SurfaceView` would sit there (*theory*); a wgpu surface in it is not shown. *Corrected 2026-12-25:* this
+said the handover was **not found**; the page above documents it.
 
 **Lynx (ByteDance).** JavaScript screens on native views; "native modules can only be used in Background Thread
 Scripting", and an `ArrayBuffer` maps to `NSData` or `byte[]` ([modules](https://lynxjs.org/guide/use-native-modules.html)),
@@ -203,8 +206,12 @@ no JavaScript bridges"; "Write performance-critical code in C++, Swift, Kotlin, 
 to TypeScript"; "Use platform-specific views within Valdi layouts via `<custom-view>`"; "1.0 is the first stable
 release"; "Valdi has been widely used in Snap's production apps for the last 8 years"
 ([repo](https://github.com/Snapchat/Valdi)). Screens in TypeScript, our language, but written again against its
-components, not the DOM; our core through C++ bindings; our wgpu view as a `<custom-view>` (*theory*). One maintainer
-company, open since 2025-11.
+components, not the DOM; our core through C++ bindings; our wgpu view as a `<custom-view>`, which takes a native view:
+"Valdi supports injecting native views inside of an existing valdi feature through the `<custom-view>` element in TSX.
+This works on all four platforms: iOS (`UIView`), Android (`View`), macOS (`NSView`), and web (DOM elements)."
+([custom views](https://github.com/Snapchat/Valdi/blob/main/docs/docs/native-customviews.md), fetched 2026-12-25). A
+GPU surface in it (a `CAMetalLayer`-backed `UIView`, a `SurfaceView`) is not shown: that it works is *theory*. One
+maintainer company, open since 2025-11.
 
 **Kotlin/Native** (N-co's iOS half in *RC*): "The C libraries import is in Beta"; objects "could be pinned... pointers
 to such objects' inner data could be passed to C functions" ([cinterop](https://kotlinlang.org/docs/native-c-interop.html));
@@ -239,9 +246,9 @@ exact as today"), named here so it is not searched again.
 | Unity + our core | game engine | none | yes (*theory*) | `R16`, external Metal/Vulkan texture | stable; full-screen only as a library | the core; screens in C# |
 | SDL3 GPU + our core | GPU layer, no widgets | none | yes (*theory*) | `R16_UNORM` not universal | stable, SDL | the core; every screen |
 | Swift on Android | Swift beside Kotlin | Swift Java | yes, our Rust (*theory*) | as N-co | official since Swift 6.3 | the core; Kotlin screens |
-| Skip (Fuse) | SwiftUI on both | Swift's C interop | yes (*theory*) | our wgpu view, **not found** how | open source, Skip | the core; SwiftUI screens; +60 MB on Android |
+| Skip (Fuse) | SwiftUI on both | Swift's C interop | yes (*theory*) | our wgpu view in a `ComposeView` on Android (*source*); a wgpu surface in it not shown | open source, Skip | the core; SwiftUI screens; +60 MB on Android |
 | Lynx | JS screens, native views | native modules, `ArrayBuffer` → `byte[]` | yes, in a native module (*theory*) | our view as a custom element (*theory*) | production, ByteDance | the core; screens again in its JS |
-| Valdi | TypeScript compiled to native views | C++/Swift/Kotlin bindings | yes (*theory*) | our view as `<custom-view>` (*theory*) | 1.0 stable, Snap | the core; screens again in TypeScript |
+| Valdi | TypeScript compiled to native views | C++/Swift/Kotlin bindings | yes (*theory*) | our view as `<custom-view>`, a `UIView` or `View` (*source*); a GPU surface in it unread | 1.0 stable, Snap | the core; screens again in TypeScript |
 | server renders, streams | video to the phone | none | — | the server's 8-bit render | Kitware's trame | none of the client: **out by goal** |
 
 ## 6. What the owner should look at, and what falls
@@ -253,8 +260,9 @@ exact as today"), named here so it is not searched again.
    Swift and Kotlin. It is not new; what is new is that it is now the field's answer, not an outlier.
 2. **Valdi.** The one new route with screens in TypeScript, no web view and no bridge, a stable 1.0 from a company that
    ran it eight years in production, and a native-view slot for our wgpu painter. It would let the screens be one code
-   in our language without a web engine's memory; it does not run the page's DOM code. Its native-view handover and
-   a 16-bit view in it are **not found**: the first thing to read.
+   in our language without a web engine's memory; it does not run the page's DOM code. Its native-view handover is
+   documented, a `UIView` or `View` in a `<custom-view>` (§3; *corrected 2026-12-25*, this said **not found**); whether
+   a Metal or Surface view in it works, and a 16-bit view, are unread: the first thing to read.
 3. **Skip with Swift on Android.** One SwiftUI screen code, native on Android since Swift 6.3, C interop for our core,
    at +60 MB on Android. It matters if iOS is the first platform (*RL*, not confirmed): the iPhone app's screens would
    serve Android too.
@@ -278,8 +286,9 @@ refused), WPE (a prototype), Skia and SDL3 (below wgpu), Slint (8-bit images), G
 bindings), Kotlin/Native (N-co). TWA and the Home Screen web app are the browser product installed: they add nothing
 to the reader's wait and keep the browser's re-dial.
 
-**Not found, to read next:** GeckoView's size and process; a Home Screen web app's memory limit; Valdi's and Skip's
-handling of a native GPU view; Qt's current iOS licence.
+**Not found, to read next:** GeckoView's size and process; a Home Screen web app's memory limit; a GPU surface (a
+Metal or Surface view) inside Valdi's `<custom-view>` and Skip's `ComposeView`, whose native-view handovers are
+documented (§3); Qt's current iOS licence.
 
 ## For the owner, in plain words
 
