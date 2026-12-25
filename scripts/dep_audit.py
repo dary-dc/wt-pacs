@@ -8,7 +8,8 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LAB_LOCKS = ["lab/Cargo.lock", "lab/metadata-store/update-link/Cargo.lock", "lab/other-clients/h3/Cargo.lock"]
+LAB_LOCKS = ["lab/Cargo.lock", "lab/metadata-store/update-link/Cargo.lock", "lab/other-clients/h3/Cargo.lock",
+             "lab/rust-app/Cargo.lock"]
 NPM_LOCKS = ["client/transport/ts/package-lock.json"]
 
 

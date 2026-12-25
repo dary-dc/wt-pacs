@@ -8,8 +8,8 @@ export IPHONEOS_DEPLOYMENT_TARGET=15.0
 # build.rs asks for libdecode.so and links -ldecode, which ld finds as the .so first: here the .so is the archive.
 mkdir -p "$OUT/decode/payload"
 cp "$DECODERS/payload/libdecode.a" "$OUT/decode/payload/libdecode.so"
-(cd "$HERE/../.." && INGEST_BUILD="$OUT/decode" RUSTFLAGS="-C link-arg=-lc++" \
-  cargo build -q --release -p rust-app --bin rust-app --target aarch64-apple-ios-sim)
+(cd "$HERE/.." && INGEST_BUILD="$OUT/decode" RUSTFLAGS="-C link-arg=-lc++" \
+  cargo build -q --release --bin rust-app --target aarch64-apple-ios-sim)
 APP="$OUT/RustApp.app"
 mkdir -p "$APP"
 cp "$HERE/../../../target/aarch64-apple-ios-sim/release/rust-app" "$APP/"
