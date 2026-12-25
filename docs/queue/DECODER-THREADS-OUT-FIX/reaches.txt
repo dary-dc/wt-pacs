@@ -1,0 +1,20 @@
+## base 987df2b07
+downloader-cost lab:cb2: mainScriptUrlOrBlob null FAIL, want /lab/.openjph-build/wasm/cb2.js
+memory openjph cb2: mainScriptUrlOrBlob null FAIL, want /lab/.openjph-build/wasm/cb2.js
+memory htj2k4 (unthreaded, own glue): mainScriptUrlOrBlob null ok
+exit 1
+## fix 775db5c5c
+downloader-cost lab:cb2: mainScriptUrlOrBlob /lab/.openjph-build/wasm/cb2.js ok
+memory openjph cb2: mainScriptUrlOrBlob /lab/.openjph-build/wasm/cb2.js ok
+memory htj2k4 (unthreaded, own glue): mainScriptUrlOrBlob null ok
+exit 0
+## mutant: dc page back to the raw glue
+downloader-cost lab:cb2: mainScriptUrlOrBlob null FAIL, want /lab/.openjph-build/wasm/cb2.js
+memory openjph cb2: mainScriptUrlOrBlob /lab/.openjph-build/wasm/cb2.js ok
+memory htj2k4 (unthreaded, own glue): mainScriptUrlOrBlob null ok
+exit 1
+## mutant: mem page back to the raw glue
+downloader-cost lab:cb2: mainScriptUrlOrBlob /lab/.openjph-build/wasm/cb2.js ok
+memory openjph cb2: mainScriptUrlOrBlob null FAIL, want /lab/.openjph-build/wasm/cb2.js
+memory htj2k4 (unthreaded, own glue): mainScriptUrlOrBlob null ok
+exit 1
