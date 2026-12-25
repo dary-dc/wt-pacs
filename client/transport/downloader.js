@@ -110,9 +110,10 @@ let headMs = Infinity;
 function askDepth() {
   if (cfg.askDepth) return cfg.askDepth;
   if (runGaps.length < 4 || headMs === Infinity) return 4;
-  // Their mean: a run's frames share the link and end close together. docs/client/evidence/ask-depth-by-link.md
-  const frameMs = runGaps.reduce((a, b) => a + b) / 4;
-  return Math.min(16, Math.max(4, Math.ceil(0.95 * (1 + headMs / frameMs))));
+  // Their mean: a run's frames share the link and end close together. Each time at least 1 ms, as a clock coarser than both reads 0
+  // (0/0). docs/client/evidence/ask-depth-by-link.md
+  const frameMs = Math.max(1, runGaps.reduce((a, b) => a + b) / 4);
+  return Math.min(16, Math.max(4, Math.ceil(0.95 * (1 + Math.max(1, headMs) / frameMs))));
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

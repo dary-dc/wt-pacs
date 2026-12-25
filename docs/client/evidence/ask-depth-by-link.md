@@ -203,3 +203,22 @@ headless Chromium in a container, the depth read twice a visit (not its peak).**
 to its frame's head, `Tf` the mean of a run's last 4 gaps — keeps the small-frame gain (a jump's window refill at 0.75)
 and stays at the floor of 4 on large frames, where the replaced one reached 16. Not measured: r40 on this estimator
 (the formula gives 3, so 4), a real decode, a phone, a link whose rate changes within a session.
+
+## A clock coarser than the trip (2026-12-25, the fixing session)
+
+*Found by the fix's review (measured, node, the tests' served link):* when the clock's step is longer than both the ask's
+trip and the frames' spacing, the trip and the 4 gaps all read 0, the depth is 0/0, `NaN`, and a want gets no asks. *Fixed:*
+each of the two times reads as at least 1 ms before the division, so the depth is a whole number in [4, 16] on every input
+(*derived*: both are then finite and at least 1, the trip's `Infinity` returning 4 before). No flag added.
+
+*Checked (measured, node in a container, the served link at 0.3 ms round trip and 0 ms a frame, a run of 16 then a want of
+32):* on a clock rounded to 4 ms all 48 land at depth 4; without the floors the want stops at 20 of 48, depth `NaN`, in 4 of
+4 runs. On a 1 ms clock this container stopped none of 6 (one read `NaN` after the want had landed), so the test uses 4 ms.
+The three depth tests still read 9 ±1, 4 and 16: rerun 2's times (trips about 150 ms, gaps 20 ms and up) are above 1 ms, so
+its depths cannot move (*derived*). Which browsers and links give a 0 trip is not measured.
+
+*Scope of the verdict above, from the same review.* The depth is read twice a visit and the first reading is 4 by
+construction (nothing timed yet): one informative reading a visit, not the peak, which only the fake link's test pins at 16.
+The mean of 4 gaps was chosen from rerun 1's visits on the same fixtures and confirmed on them: in-sample; a fixture not used
+to choose it (r40, other frame sizes) is the out-of-sample check, not run. The trip and the gaps are kept across a network
+change (*theory*: a longer new trip gives too shallow a depth, never one over 16), not measured.
