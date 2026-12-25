@@ -1,0 +1,28 @@
+{
+ "input": 253,
+ "read": 19789271,
+ "w5m": 0,
+ "w1h": 192651,
+ "out": 83858,
+ "requests": 131,
+ "side_requests": 0,
+ "start_load": 44238,
+ "peak_context": 222062,
+ "idle_over_5m": 12,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 7.1772,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-25T04:54:20.175Z",
+ "through": "2026-12-25T07:03:45.119Z",
+ "session_id": "b037f58d-8399-5235-803c-2cea4ebac54f",
+ "line": "usage: 131 requests (0 subagent), read 19789k, write 0 5m + 193k 1h, input 253, output 84k, start load 44k, peak context 222k, 0 misses (0 rewritten), 12 waits over 5 min, 0 compactions, ~$7.18 at list price, claude-opus-5-5, through 2026-12-25 07:03 UTC",
+ "branch": "claude/paint-under-page-android",
+ "remote_session": "cse_01BSzJn1ozN9CwkArhjjzcG6",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
