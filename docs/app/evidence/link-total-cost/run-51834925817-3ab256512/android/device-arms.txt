@@ -1,0 +1,7 @@
+webview=com.android.webview
+clk_tck=100
+ro.product.model=sdk_gphone64_x86_64
+ro.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys
+ro.build.version.sdk=36
+MemTotal:        4014288 kB
+    versionName=162.0.8232.0

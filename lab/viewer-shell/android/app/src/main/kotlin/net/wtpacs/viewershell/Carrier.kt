@@ -1,7 +1,5 @@
 package net.wtpacs.viewershell
 
-import android.os.Handler
-import android.os.Looper
 import androidx.webkit.SharedArrayBuffer
 import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebMessagePortCompat
@@ -21,8 +19,7 @@ import java.util.concurrent.TimeUnit
  * `ring`: the page's shared memory, which the relay's bytes go through instead of ArrayBuffer messages; one session
  * writes it at a time (the shell ends the last before the next).
  */
-class Carrier(private val port: WebMessagePortCompat, url: String, ring: SharedArrayBuffer?, private val note: (String) -> Unit) {
-    private val ui = Handler(Looper.getMainLooper())
+class Carrier(private val port: WebMessagePortCompat, url: String, ring: SharedArrayBuffer?, relay: String, private val note: (String) -> Unit) {
     private val lock = Object()
     private val shared = ring != null
     private val view: ByteBuffer? = ring?.mapAndCreateByteBuffer()
@@ -47,11 +44,12 @@ class Carrier(private val port: WebMessagePortCompat, url: String, ring: SharedA
             }
         })
         val query = url.substringAfter('?', "").let { if (it.isEmpty()) "" else "?$it" }
-        socket = client.newWebSocket(Request.Builder().url(RELAY + query).build(), Listener())
+        socket = client.newWebSocket(Request.Builder().url(relay + query).build(), Listener())
     }
 
+    // From the relay's thread: the port takes any thread, docs/app/evidence/link-total-cost.md §Posting from the relay's thread.
     private fun post(message: WebMessageCompat) {
-        ui.post { if (!ended || message.type == WebMessageCompat.TYPE_STRING) port.postMessage(message) }
+        if (!ended || message.type == WebMessageCompat.TYPE_STRING) port.postMessage(message)
     }
 
     private fun link(o: JSONObject) {
@@ -101,7 +99,6 @@ class Carrier(private val port: WebMessagePortCompat, url: String, ring: SharedA
             while (written + skip + n - read > RING_BYTES && !ended) lock.wait(1000)
             if (ended) return
             written += skip
-            read += skip
             at = (written % RING_BYTES).toInt()
             val out = view!!.duplicate()
             out.position(at)
@@ -110,7 +107,8 @@ class Carrier(private val port: WebMessagePortCompat, url: String, ring: SharedA
             src.limit(from + n)
             out.put(src)
             written += n
-            link(JSONObject().put("link", "at").put("at", at).put("n", n))
+            // The skipped tail is credited with this write, once the page has read what lies before it.
+            link(JSONObject().put("link", "at").put("at", at).put("n", n).put("skip", skip))
         }
     }
 

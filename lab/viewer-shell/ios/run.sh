@@ -34,7 +34,8 @@ plistlib.dump({"CFBundleIdentifier": bundle, "CFBundleExecutable": "Shell", "CFB
                "LSRequiresIPhoneOS": True, "UILaunchScreen": {},
                "NSAppTransportSecurity": {"NSAllowsLocalNetworking": True}}, open(path, "wb"))
 PY
-xcrun --sdk iphonesimulator swiftc -O -parse-as-library -target "$(uname -m)-apple-ios17.0-simulator" "$HERE/Shell.swift" -o "$app/Shell"
+xcrun --sdk iphonesimulator swiftc -O -parse-as-library -target "$(uname -m)-apple-ios17.0-simulator" "$HERE/Shell.swift" "$HERE/Channels.swift" \
+  -o "$app/Shell"
 cp -R "$SITE" "$app/site"
 cp "$HERE/../drive.js" "$app/"
 codesign --force --sign - "$app"
