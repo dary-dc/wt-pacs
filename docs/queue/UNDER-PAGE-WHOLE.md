@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 14:49 UTC
-heartbeat: 2026-12-25 18:10 UTC
+heartbeat: 2026-12-25 18:19 UTC
 by: PmZMdCUb
-outputs: (none yet)
+outputs: claude/under-page-whole, e26cc3de0, PR 906
 
 ## Resume
 
@@ -21,3 +21,11 @@ outputs: (none yet)
 2026-12-25 14:49 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. Form B whole: the release's own viewer (claude/release-v0 851d5130c) in a transparent web view over the app's view; the native client's Rust holds connection, decoding and paint (lab/app-painter/src/whole.rs); the page swaps only client/view/view.js and a one-line wasm-glue.js, loads no transport, decode or paint module, changes one line of style.
+Counted run CI 51821556002 at de4753718 (protocol pushed at 6a2a73422 before it), behaviour only: Android 36 emulator, every check of every visit in 3 rounds; iOS 18.6 and 26.2 simulators, 23 of 24 trial visits, one scroll's count off by one repaint at the picture's move (explained in the rows, kept as failed); both mutants killed everywhere. Outcome A.
+Every control works but telemetry (refused by the app's view) and the strip (no strip()); each gesture costs one message of 16-200 bytes out and one shown of about 210 back, a pinch one display per finger move; no frame byte crosses; 56 of 56 frames decoded once per visit.
+Wi-Fi off in a fill (Android): the session sat silent 30.0 s until quinn's idle timeout, then whole.rs redialled and the fill ended whole; prediction (it moves by itself) refuted. UNDER-PAGE-WHOLE-FIX and its review appended (8020c4d7c).
+Rust alone not tried: wry's Android side is generated Kotlin (WryActivity); the trial's Kotlin and Swift are thin carriers, every decision in the shared Rust.
+Gate not run here (wasm-pack absent, not installed); CI's gate does not run on a PR into this base; lab and docs only.
+Outputs: claude/under-page-whole e26cc3de0, draft PR 906 into claude/paint-under-page-android; docs/native/evidence/under-page-whole.md.
