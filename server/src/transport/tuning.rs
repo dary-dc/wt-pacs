@@ -80,6 +80,7 @@ pub struct TransportTuning {
     pub segmentation_offload: bool,
 }
 
+#[cfg(test)]
 impl Default for TransportTuning {
     fn default() -> Self {
         Self {
@@ -158,6 +159,19 @@ mod tests {
     /// quinn's stock stack: the knob under test is then the only departure from it.
     fn stock() -> TransportTuning {
         TransportTuning { congestion: Congestion::Cubic, ..TransportTuning::default() }
+    }
+
+    /// `TransportTuning::default()`, the tests' fixture, is what the server runs with when no transport flag is given.
+    #[test]
+    fn no_transport_flag_parses_to_the_default_tuning() {
+        #[derive(clap::Parser)]
+        struct Flags {
+            #[command(flatten)]
+            tuning: TransportTuning,
+        }
+        let unset = <Flags as clap::Parser>::try_parse_from(["series-server"]).expect("no flags").tuning;
+        assert_eq!(unset, TransportTuning::default());
+        assert_eq!(unset.initial_window, None);
     }
 
     /// The default, BBR, starts at quinn's 240 000 bytes, Cubic at its 12 000, and the flag's 38 400 reaches every

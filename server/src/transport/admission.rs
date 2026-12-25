@@ -18,6 +18,7 @@ pub struct AdmissionLimits {
     pub max_sessions_per_address: usize,
 }
 
+#[cfg(test)]
 impl Default for AdmissionLimits {
     fn default() -> Self {
         Self { max_sessions: MAX_SESSIONS, max_sessions_per_address: MAX_SESSIONS_PER_ADDRESS }
