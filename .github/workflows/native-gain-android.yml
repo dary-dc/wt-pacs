@@ -24,8 +24,6 @@ env:
   RUST_VERSION: 1.97.0
   CARGO_TERM_COLOR: never
   IMAGE: system-images;android-36;google_apis;x86_64
-  ANDROID_USER_HOME: /home/runner/.android
-  ANDROID_AVD_HOME: /home/runner/.android/avd
   CHROMIUM_REVISION: '1779747'
   GRADLE: gradle-8.14.3
   APP: net.wtpacs.appshellprobe/net.wtpacs.appshellprobe.MainActivity
@@ -54,6 +52,8 @@ jobs:
           path: native
       - name: KVM for the emulator
         run: |
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
+          echo "ANDROID_AVD_HOME=$HOME/.android/avd" >> "$GITHUB_ENV"
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Emulator, image and AVD
