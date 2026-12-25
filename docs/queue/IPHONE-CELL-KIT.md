@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 14:15 UTC
-heartbeat: 2026-12-25 14:21 UTC
+heartbeat: 2026-12-25 14:28 UTC
 by: KHPpXCRq
 outputs: claude/iphone-cell-kit f223a8aff
 
@@ -22,6 +22,7 @@ that reads the web process's memory, so the kit is for a borrowed iPhone and a M
 
 ## Resume
 
+2026-12-25 14:28 UTC: kit pushed 949604436 (cell.sh, cell.js, cell_report.py, cell.py+test, sign.sh, Shell.swift cell visit, serve.sh ORIGINS, workflow iphone-cell-kit.yml). Next: read CI run of iphone-cell-kit on this branch (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/iphone-cell-kit), fix, commit raw rows, then §By hand and §Dry run on the page
 2026-12-25 14:21 UTC: protocol pushed f223a8aff (docs/app/evidence/iphone-cell.md). Next: the kit in lab/viewer-shell/ios (cell.sh, cell.js, cell_report.py, cell.py + test, sign.sh), then the workflow iphone-cell-kit.yml
 2026-12-25 14:15 UTC: claimed. Next: the brief.
 
