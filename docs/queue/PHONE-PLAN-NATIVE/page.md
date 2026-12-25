@@ -112,12 +112,14 @@ which *VS* gives for the emulator only (*read*). About 30 min (*derived*: *VS*'s
 load whose WebSocket did not open (the red line within 20 s), as written there. *Ready:* PR 717's APKs, CI run
 51259735160. About 35 min after the start.
 
-**A3. The page's memory and processor inside an app** *(corrected 12-24, B2: the bound, the kill, the fixture)*.
+**A3. The page's memory and processor inside an app** *(corrected 12-24, B2: the bound, the kill, the fixture; 12-25, the emulator's figures recomputed with other apps' web view processes out)*.
 *Decides:* whether the phone refutes the decision page's §4 for Android, "the phone's memory ratio is far above the
 emulator's" or a kill of the page kept "at a study's peak" (*stated*, written there for an iPhone; read here for Android as
 well, this page's reading, the decision page's to accept). Emulated (*measured*, unreviewed, one Android 16 x86_64 emulator
-on one runner, one 56-frame series): the page kept ÷ Compose "PSS 1.98 × at peak (1.78–2.12), 1.56 × after (1.55–1.68),
-processor 1.73 × (1.65–3.56)"; "Chrome ÷ the page kept: 1.01–1.05 ×". The pre-registration's own two bounds (within 1.2 ×,
+on one runner, one 56-frame series): the page kept ÷ Compose PSS **1.90 × at peak (1.71–2.05), 1.49 × after (1.47–1.61)**,
+processor 1.73 × (1.65–3.56), Chrome ÷ the page kept 1.10 × (0.97–1.22) (*derived*, `client-cost-emulated.md`
+§Recomputed, 12-25; first read with other apps' web view processes in: 1.98 × (1.78–2.12), 1.56 × after, Chrome 1.01–1.05 ×).
+The pre-registration's own two bounds (within 1.2 ×,
 at least 1.5 ×; *stated*, `client-cost-emulated.md` §The decision) decide the family choice and whether a phone check is
 owed, not whether a route falls: this run is that check. *The phone's decision table* (to be pushed by
 APP-SHELL-PHONE-CELL's page before the run, the bound below unless its author states a better one with its reason):
@@ -125,8 +127,8 @@ APP-SHELL-PHONE-CELL's page before the run, the bound below unless its author st
 | on the phone, the page kept ÷ Compose, PSS at peak (median of the rounds), and any kill | leads to |
 | --- | --- |
 | a kill, a low-memory kill or a lost renderer of the page kept (`onRenderProcessGone`, the system's kill in `logcat`), in any round | **refutes**: the decision page's §4 refutation holds on Android; the page-keeping route is weighed against a native paint there (counted, never void) |
-| above 2.5 × | **refutes** "as the emulator": the phone's ratio is far above it (*derived* bound: 2.5 is 0.38 above the emulator's highest round, 2.12, so not its spread) |
-| 2.12 × or under | the emulator's figure stands for this phone; the route stands on memory |
+| above 2.5 × | **refutes** "as the emulator": the phone's ratio is far above it (*derived* bound: 2.5 is 0.45 above the emulator's highest round, 2.05 recomputed (0.38 above 2.12 as first read), so not its spread) |
+| 2.05 × or under | the emulator's figure stands for this phone; the route stands on memory |
 | between | the phone's number replaces the emulator's in the decision page's §4; nothing else moves |
 
 Processor and Chrome ÷ the page kept are reported beside it with no bound: no page acts on them yet. *Protocol:*
