@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 06:52 UTC
-heartbeat: 2026-12-25 06:55 UTC
+heartbeat: 2026-12-25 06:56 UTC
 by: 8wkQDidV
-outputs: reviewing claude/channels-joined d7297b7b0, PR 868
+outputs: docs/queue/CHANNELS-JOINED-FIX-REVIEW/findings.md on claude/work-ledger; PR 868 reviewed at d7297b7b0, ready to merge, not merged
 
 ## Plan
 
@@ -19,3 +19,12 @@ Ends "ready to merge: branch, commit", or a blocker appends its fix row and revi
 2026-12-25 06:52 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 12-25: blind review of PR 868, `claude/channels-joined` at `d7297b7b0` (fix `ead3014d0..d7297b7b0` over `eaa5ac374`); findings in `docs/queue/CHANNELS-JOINED-FIX-REVIEW/findings.md`.
+B1–B4 and M1–M5 closed: each deciding source fetched again 2026-12-25 by the reviewer (Valdi custom-views l.5, skip-ui ComposeView, JNA FAQ l.190/l.194 and UniFFI CHANGELOG l.300, JavaScriptReplyProxy's @UiThread and Capacitor's MessageHandler/PluginCall, BrowserEngineKit's JIT page, rust-skia and SkColorType.h, Godot 4.6 and Image.xml, Metal's feature-set table, the C3/C15/C17 pins, jni-rs java_vm.rs l.509); every cell says what its source says.
+Nothing else changed: every hunk of the five evidence pages maps to one finding; the sixth file is the line doc's entry; no route reordered; no queue-row name in `docs/`.
+Scratch merge onto `claude/page-native-channels`: no conflict, line docs within size (app.md 9 250 bytes), links 3 unresolved as on the base, comment budget green. The gate's other steps not run (docs only; wasm pkg not built here); CI did not run.
+Minors m1–m4 (two Skip cells labelled *source* for what is *theory*; an App.kt line off by one; C3's path root ambiguous; S16's second quote drops its condition), for the file's minors row; none blocks.
+ready to merge: claude/channels-joined, d7297b7b0 (into `claude/page-native-channels`; not merged by this row, its output says so).
+For the owner, in plain words: the corrections hold. Each of the nine places the first review flagged now says what its source says, checked again today, and nothing else in the pages moved. Four small wording and label slips remain, none changing a conclusion or the recommended order.
+Owner's decision (unchanged): whether a Metal or Surface view in a Valdi `<custom-view>` is read next.
