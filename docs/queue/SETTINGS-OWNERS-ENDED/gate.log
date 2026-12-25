@@ -1,0 +1,16 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+## by hand on 1e306505f (the gate stops at its prerequisites: no WASM client build here)
+[exit 0] scripts/comment_budget.sh
+comment budget ok
+[exit 0] scripts/unset_settings.sh
+
+[exit 0] bash -c 'over=0; for f in docs/lines/*.md; do n=$(wc -c <"$f"); if (( n > 12288 )); then echo "$f is $n bytes, over 12 288"; over=1; fi; done; (( over == 0 )) && echo "line docs within 12 288 bytes"'
+line docs within 12 288 bytes
+[exit 1] python3 scripts/check_links.py
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 576 files, 5637 links, 7073 backticked paths (449 named beside their commit or removal); 3 unresolved
+[exit 0] python3 scripts/check_links_test.py
+
+OK
