@@ -61,6 +61,32 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
 * **One real iPhone without owning one** (2026-12-25): [`../app/evidence/iphone-by-the-minute.md`](../app/evidence/iphone-by-the-minute.md),
   thirteen needs against five services and a phone of one's own; read, nothing opened; a borrowed iPhone and a Mac meet every need at $0,
   no let phone reads the web process's memory; `claude/iphone-by-the-minute`, a draft PR into `claude/channels-joined`; blind review 2026-12-25: every quote holds; corrected in place the same day (the shell's end-of-process note goes to its own file, so the cell kit owes a device-log line; the verdict cell for cell; the return after 30 s; what the cheapest way cannot answer), PR 881 updated; fix review 2026-12-25: B1 to B3 and M1 to M5 closed, the verdict matches §2 cell for cell, the 17 new quotes hold, no blocker; three minors go to the cell kit (the kill note reaches a file only at the visit's next write; the device-log line's privacy and length).
+  33 needs from the code crossed with the web views by how the page is served, and each need's native counterpart; read,
+  not run; `claude/app-features-by-route`, a draft PR into `claude/app-options`. Reviewed 2026-12-24: two blockers (the oldest WebView, the paint on WebKit); corrected in place 2026-12-24 (the floor 119, the paint on WebKit partly, software AV1, Lockdown Mode); re-reviewed 2026-12-24: one blocker (`URL.canParse` makes the floor 120); corrected again 2026-12-24 (the floor 120, six minors); its review 2026-12-24: one blocker (the slice slider's vertical form needs WebView 124; the page has no CSS need); corrected a third time 2026-12-24 (n36, the CSS; the floor 120 kept with the slider's cost on 120–123 named; `viewport-fit` 135 a cell per route); its fix review 2026-12-24: no blocker, three wording minors, not merged; the probe next.
+* **The routes with no link inside the app** (2026-12-25): [`../app/evidence/routes-without-a-link.md`](../app/evidence/routes-without-a-link.md),
+  theory: the link small in time, its memory and processor not separated from the engine's; only no web view saves the
+  engine's floor. Android's web view HTTP/3 against its own re-dial first (a queued row specifies the cell), iOS
+  the page kept first on an iPhone, provisional; `claude/app-routes-without-link`, PR 848, a draft into `claude/app-options`;
+  its review's four blockers fixed in place, the fix's review next.
+* **Every way the page and a native part talk** (2026-12-25): the same page's §7, every channel on Android and iOS,
+  what the web view does with no part, and messages only (K-h) placed in the order; read and theory;
+  `claude/page-native-channels`, PR 853, a draft into `claude/app-routes-without-link`; its review's two blockers fixed (the iOS order, the missing channels), the fix's review next. Owed: K-h's
+  Android trial (queued).
+* **Every channel inside a native app, in the cross-platform frameworks, and the routes searched wide** (2026-12-25):
+  [`channels-native-code.md`](../app/evidence/channels-native-code.md), [`channels-cross-platform.md`](../app/evidence/channels-cross-platform.md),
+  [`routes-wide-search.md`](../app/evidence/routes-wide-search.md); read; PRs 864, 865, 867 into `claude/page-native-channels`; reviewed by the joined page's review.
+* **Every route by every channel, joined** (2026-12-25): [`../app/evidence/routes-by-channel.md`](../app/evidence/routes-by-channel.md),
+  one table, the deciding sources opened again; no web view carries no frame through a script or a web engine; on iOS
+  no web view (Swift first) ahead of messages only by the no-link rule; Valdi for the owner's look; theory, provisional;
+  `claude/channels-joined`, PRs 864 to 867 merged in, draft PR 868 into `claude/page-native-channels`; its review's four
+  blockers and five majors corrected in place 12-25 (Valdi's and Skip's native-view slots documented, UniFFI's direct
+  mapping, Capacitor's `@UiThread` reply), no reordering; the fix's review next.
+  Owed: the same for computers (queued), the port to our worker (running).
+* **A view our GPU painter draws in a Valdi screen, and in a Skip one** (2026-12-25): read at Valdi `2b02652b8` and
+  skip-ui `ff3af4936`, [`routes-wide-search.md`](../app/evidence/routes-wide-search.md) §7; Valdi stands, a trial of
+  behaviour specified there; `claude/valdi-our-view`, draft PR 878 into `claude/channels-joined`; its review's
+  blocker and two majors corrected in place 12-25 (the planner loads as JavaScript once CommonJS, the hit-test path, a
+  Metal view in Valdi's iOS tree), verdict unchanged; the fix's review next.
 
 ## Owed
 
