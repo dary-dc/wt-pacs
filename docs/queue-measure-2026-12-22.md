@@ -1137,6 +1137,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | ENGINE-FIXES-FOR-THE-APP-REVIEW | 12-25 14:05 | ENGINE-FIXES-FOR-THE-APP done | blind, §Reviews; not merged | 12-28 20:00 |
 | SHELL-SERVER-AT-LAUNCH (the app-routes session, 12-25: evening A's A5 cannot be built on the laptop) | 12-25 14:00 | — | `claude/app-shell-phone-cell`, PR 844: the fallback form's APK told its server when it starts; the kit rebuilt in CI, its dry run on the emulator | 12-28 12:00 |
 | SHELL-SERVER-AT-LAUNCH-REVIEW | 12-25 14:00 | SHELL-SERVER-AT-LAUNCH done | blind, §Reviews; not merged | 12-28 20:00 |
+| PAGE-FAILURES-SHOWN-FIX (appended by PAGE-FAILURES-SHOWN, 12-25: five things a reader reads wrong when something fails) | 12-25 15:30 | PAGE-FAILURES-SHOWN done | `claude/page-failures-shown-fix` from `claude/page-failures-shown`, a draft PR into `claude/release-v0` carrying both | 12-31 12:00 |
+| PAGE-FAILURES-SHOWN-FIX-REVIEW | 12-25 15:30 | PAGE-FAILURES-SHOWN-FIX done | blind, §Reviews; not merged | 12-31 12:00 |
 
 ## The phone: one sitting
 
@@ -8728,3 +8730,25 @@ As §Reviews.
 ### SHELL-SERVER-AT-LAUNCH-REVIEW
 
 As §Reviews; also follow the sitting's commands as written on a machine with no Gradle and no Android SDK but `adb`, up to the point where a phone is needed, and say where they stop.
+
+### PAGE-FAILURES-SHOWN-FIX (appended by PAGE-FAILURES-SHOWN, 2026-12-25)
+
+*Found:* `docs/client/evidence/what-the-page-shows-on-failure.md` §Found on `claude/page-failures-shown` (measured,
+Chromium, the check's series): (1) a frame openjph refuses reads `error: frame 0: 163048`, its exception a number;
+(2) errors name frames from 0 where the status line and the slice number count from 1; (3) after a failed frame the
+status line says `filling` for good; (4) the painter's loss stays on the status line once the context is restored and
+the picture is back exact; (5) a dialling link to a series the host does not serve shows `loading…` while its dial is
+tried again, its metadata's 404 unhandled. *Plan, simplest first.* One change each where the text is made, no flag:
+(1) the decoder's refusal of a thrown non-Error says the codestream was refused, in words (`client/decode/htj2k.js` or
+`wasm-glue.js`, wherever the number becomes the reason); (2) the page's `failed` handler names the frame as the number
+does, from 1, the one place it formats it; (3) a failed frame counts towards the fill's end, which then says how many
+failed; (4) a restore clears the painter's error, the restored callback already there; (5) the page reads a metadata
+refusal while the dial is tried, as `head.js` reads the transport file's, and shows it. Name what each removes. *Checked
+by:* `client/viewer/failure-check.mjs`'s assertions turned to the right reading, each failing on
+`claude/page-failures-shown`'s tip, and its dialling arm asserting no page error at all; a mutant per fix. Ends with the
+plain-prose explanation for the owner.
+
+### PAGE-FAILURES-SHOWN-FIX-REVIEW
+
+As §Reviews; also read each of the five on the page (a screenshot of the status line each) and say whether it reads
+right to a reader.

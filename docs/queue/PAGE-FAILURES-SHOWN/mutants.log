@@ -1,0 +1,23 @@
+# PAGE-FAILURES-SHOWN mutants, 2026-12-25, on claude/page-failures-shown (from claude/release-v0 851d5130c).
+# Each: the mutant applied by sed, the test run, the file restored. Container: 4 cores, Linux, node 22.24.0, Chrome for Testing 159.0.8154.112 (SwiftShader).
+
+## node: client/transport/downloader.test.mjs, cache.test.mjs
+downloader.js start: openCache(...).catch(() => null) -> openCache(...)        FAIL frame 0 asked of the wire, nothing kept (asks , kept 0)   [a cache that cannot open]
+downloader.js requested: r.onerror = () => reject(r.error) -> () => {}        FAIL WebTransport first, then the WebSocket, which serves (none: the dial waits on the refused read)   [a refused IndexedDB]
+downloader.js unkeep: body removed                                            FAIL frame 10 not asked again, 11 next (0-9,10,10)   [existing: a refused run]
+downloader.js uncached: return false after the guard                          FAIL asked once, not failed (asks , failed 10); FAIL the consumer told frame 10 is no longer kept   [existing]
+cache.js:79 .catch(() => {}) -> .catch(() => { onDisk = false; })             FAIL the next frame is kept on disk   [a refused remove]
+cache.js:79 .catch(() => {}) removed                                          passes: equivalent (the outer catch takes the error; a remove is never a full store)
+
+## browser: client/viewer/failure-check.mjs
+viewer.js failed: handler a no-op            FAIL a frame the decoder refuses / a frame whose check fails / the painter's context lost: the status line does not name it
+viewer.js withheld: handler a no-op          FAIL a frame whose check fails: the slice is not marked NOT EXACT
+view-worker.js onError: a no-op              FAIL a frame the decoder refuses: the status line does not name frame 0's failure
+paint-worker.js onLost(lost) removed         FAIL the painter's context lost: the status line does not name the loss
+view-worker.js lost: a no-op                 FAIL the painter's context lost: the status line does not name the loss
+head.js:39 the dialling catch removed        FAIL a dialling link whose transport file is not found: the transport file's refusal went unhandled
+viewer.js:204 the pair's fail(e.message) removed   FAIL an AV1 view whose exact series is not found: the status line does not name the missing pair
+
+## reached (PR 858's lab/coverage/browser-coverage.cjs over failure-check.mjs; offsets on release-v0's files)
+ran viewer.js:412 withheld, :414 failed, :424 unshown, :204 the pair's catch; head.js:39, :40; view-worker.js:65 lost, :92 onError; paint-worker.js:216-218 webglcontextlost, :221 restored
+NOT viewer.js:413 waiting, :63 the early dial's catch (each needs a new lever: the evidence doc's §Results)
