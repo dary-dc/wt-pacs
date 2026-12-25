@@ -1227,6 +1227,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | WIRELESS-COMPUTER-QUIC-FIX-REVIEW | 12-25 21:00 | WIRELESS-COMPUTER-QUIC-FIX done | blind, §Reviews; PR 898, not merged | 12-28 20:00 |
 | PAGE-KEPT-WHOLE (the app-routes session, 12-25: the page kept whole over a native transport: the smallest app that is complete) | 12-25 16:40 | LINK-SHARE-OR-PASS-REVIEW done, LINK-RING-LEAN done, LINK-IPHONE-LEAN done, PAGE-THROUGH-OUR-PROXY done | `claude/page-kept-whole` from `claude/app-docs-gather`, the branches of those rows merged in; one evidence page; a draft PR into it | 12-29 12:00 |
 | PAGE-KEPT-WHOLE-REVIEW | 12-25 16:40 | PAGE-KEPT-WHOLE done | blind, §Reviews; not merged | 12-29 20:00 |
+| PAGE-KEPT-WHOLE-FIX (appended by PAGE-KEPT-WHOLE-REVIEW, 12-25: on Android the page server is a loopback socket, so the per-launch secret leaks and port 0 moves the page's origin) | 12-25 22:40 | PAGE-KEPT-WHOLE-REVIEW done | `claude/page-kept-whole`, PR 933 updated; `docs/app/evidence/page-kept-whole.md` corrected in place | 12-29 12:00 |
+| PAGE-KEPT-WHOLE-FIX-REVIEW | 12-25 22:40 | PAGE-KEPT-WHOLE-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | COPIES-SOCKET-TO-SCREEN (the app-routes session, 12-25: every copy of a frame from the socket to the screen, what each costs, which can go) | 12-25 20:30 | — | `claude/copies-socket-to-screen` from `claude/app-docs-gather`; one evidence page and a CI job; a draft PR into it | 12-28 12:00 |
 | COPIES-SOCKET-TO-SCREEN-REVIEW | 12-25 20:30 | COPIES-SOCKET-TO-SCREEN done | blind, §Reviews; not merged | 12-29 12:00 |
 | IPHONE-MEMORY-DOORS (the app-routes session, 12-25: every door by which an app's memory reaches our page's code on iOS, tried) | 12-25 20:30 | — | `claude/iphone-memory-doors` from `claude/app-docs-gather`; one evidence page, a CI job on the simulators; a draft PR into it | 12-28 12:00 |
@@ -9755,6 +9757,14 @@ Blind, §Reviews: B1, M1 and m1 to m4 closed as the findings ask, every changed 
 ### PAGE-KEPT-WHOLE-REVIEW
 
 As §Reviews; also name what a reader would miss first in the version proposed.
+
+### PAGE-KEPT-WHOLE-FIX (appended by PAGE-KEPT-WHOLE-REVIEW, 2026-12-25)
+
+*Plan.* From `docs/queue/PAGE-KEPT-WHOLE-REVIEW/findings.md`. Decided: how the Android shell keeps its two loopback sockets (the page server and the relay) closed to other apps while the page's origin stays fixed. Reading and theory, nothing run. Options, simplest first: (1) a fixed page port, the app ending if its bind fails, and one per-launch token given to the web view by `CookieManager` and required by `AssetServer` and the relay (RFC 6265 §8.5, quoted in the findings: cookies are not port-scoped); (2) the transport file and metadata served through `shouldInterceptRequest`, the page still over loopback; (3) anything simpler found. Each is ruled out by a sourced fact: for (1), whether the WebView sends a cookie on a `ws://127.0.0.1` upgrade and on a worker's fetch; for (2), whether the page's own fetches of those files are intercepted (`viewer-in-app-shell.md` setup run 5). Then B1 and M1 are corrected in place in §1, §4's Kotlin count, §6 step 4 and §6's lists, and m1–m7 as the findings word them (m8 if a source is found). State whether the verdict still holds. *Checked by:* every changed count recomputed by a command quoted on the page at a named commit; the plain words updated.
+
+### PAGE-KEPT-WHOLE-FIX-REVIEW
+
+As §Reviews: B1, M1 and m1–m7 closed as the findings ask, every changed count recomputed, nothing else changed.
 
 ### SIMPLIFY-NOW-REST (the coordinating session, 2026-12-25)
 
