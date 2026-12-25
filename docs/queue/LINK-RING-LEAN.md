@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 16:43 UTC
-heartbeat: 2026-12-25 17:16 UTC
+heartbeat: 2026-12-25 17:22 UTC
 by: DqGcXBHw
-outputs: claude/link-ring-lean 53d75e059
+outputs: claude/link-ring-lean 6e773c049
 
 ## Resume
 
+2026-12-25 17:22 UTC: Setup run 51820238125 building (android job). Gate local: contract 462/462, downloader/decoder/view tests green after a merge fix; gate stops at 3 dead links that are app-docs-gather's own (docs/av1/queue.md:180, docs/cloud-queue.md:9,230). Next: setup run's rows, then the counted run (a push without [setup]/[skip ci]).
 2026-12-25 17:16 UTC: Protocol pushed at 53d75e059 (docs/native/evidence/shared-memory-one-copy.md). Setup run 51820238125 (6806285f3) in progress. Next: read its android job; fix setup failures; then push the counted run (a commit without [setup]); results into the page.
 2026-12-25 17:15 UTC: Setup CI run 51820238125 on 6806285f3 (link-ring-lean.yml, ROUNDS=1). Next: evidence page docs/native/evidence/shared-memory-one-copy.md (protocol, copies from code, sources) pushed before the counted run; then a push without [setup] is the counted run.
 2026-12-25 17:12 UTC: Rust native part pushed (lab/viewer-shell/android/carrier, 10 tests, mutants R1-R4 caught); page side green. Next: Kotlin glue (Native.kt, Carrier.kt via JNI, MainActivity feature flag picks shared or messages, read on the app port), workflow .github/workflows/link-ring-lean.yml, evidence page docs/native/evidence/shared-memory-one-copy.md pushed before the counted run.
