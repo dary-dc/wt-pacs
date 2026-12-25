@@ -89,7 +89,7 @@ tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no b
   (PRs 782, 789, 816), in the release; 773 out (its check's read in `stacks_end_to_end.sh`).
 * **The reviewed changes gathered** (12-25, `claude/release-gather-7`, draft PR 854): 849 (the gate
   on PRs into the release), 825, 805, 817+819, 803, 765, 737, 756 (four ADRs), 784+793 (`main` by a PR, [evidence](../deploy/evidence/main-by-pr.md);
-  owed: the ruleset, the owner's), 828, 830+835, 843, 798 (at its reviewed `59ecae3d8`); out: 736, its fix already in the release; 786, which needs #773.
+  owed: the ruleset, the owner's), 828, 830+835, 843, 798 (at its reviewed `59ecae3d8`); out: 736, its fix already in the release; 786, which needs #773. On the release's `851d5130c` (#873) 12-25, CI green.
 
 * **The demo deploy** of `main` `52b4bf95c`: live since 12-18 17:56 UTC, outside checks passed; owed: a phone over
   cellular, the deploy agent.
