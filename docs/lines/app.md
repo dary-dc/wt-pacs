@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-25 (every route by every channel, joined). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-25 (the app's pages gathered onto the release; every route by every channel, joined; a port to our worker, run). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -73,8 +73,12 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   no web view (Swift first) ahead of messages only by the no-link rule; Valdi for the owner's look; theory, provisional;
   `claude/channels-joined`, PRs 864 to 867 merged in, draft PR 868 into `claude/page-native-channels`; its review's four
   blockers and five majors corrected in place 12-25 (Valdi's and Skip's native-view slots documented, UniFFI's direct
-  mapping, Capacitor's `@UiThread` reply), no reordering; the fix's review next.
-  Owed: the same for computers (queued), the port to our worker (running), Valdi's custom view read.
+  mapping, Capacitor's `@UiThread` reply), no reordering; the fix's blind review found no blocker, ready at `d7297b7b0`.
+  Owed: the same for computers (queued), Valdi's custom view read.
+* **A port to our worker** (2026-12-25): [`../app/evidence/port-to-worker.md`](../app/evidence/port-to-worker.md), run on
+  the emulator and two simulators, behaviour only: on Android the port skips the page's main thread; on iOS neither the open
+  scheme response nor a loopback WebSocket from our worker does (the review's fix, run 51745743651);
+  `claude/channels-port-to-worker`, PR 870, a draft into `claude/page-native-channels`; the fix's blind review found no blocker, ready at `3c600f750`.
 
 ## Owed
 

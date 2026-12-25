@@ -1,5 +1,5 @@
 // The product's viewer page in a WKWebView, served from the app's own scheme: docs/native/evidence/viewer-in-app-shell.md.
-// Launched with `--page <path?query> --visit check|return`; writes what the page reported to Documents/<visit>.json.
+// Launched with `--page <path?query> --visit check|return|channels` (Channels.swift); writes what the page reported to Documents/<visit>.json.
 import UIKit
 import WebKit
 
@@ -119,6 +119,7 @@ final class AppScheme: NSObject, WKURLSchemeHandler {
   func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
     let url = task.request.url!
     if url.path == "/carrier" { _ = Carrier(task); return }
+    if url.path == "/channels/stream" || url.path == "/channels/pong" { return Channels.current!.scheme(task, url) }
     if url.path.hasPrefix("/carrier/") { return Carrier.control(task, url) }
     guard let body = try? Data(contentsOf: site.appendingPathComponent(url.path)) else {
       task.didReceive(HTTPURLResponse(url: url, statusCode: 404, httpVersion: "HTTP/1.1", headerFields: headers)!)
@@ -131,6 +132,7 @@ final class AppScheme: NSObject, WKURLSchemeHandler {
   }
 
   func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {
+    Channels.current?.stopped(task)
     for c in Carrier.sessions.values where c.task === task {
       c.stopped = true
       c.socket.cancel(with: .normalClosure, reason: nil)
@@ -152,7 +154,7 @@ final class Shell: NSObject, WKNavigationDelegate {
   }
 
   func start(in window: UIWindow) {
-    for v in ["check", "before", "return"] { try? FileManager.default.removeItem(at: documents.appendingPathComponent(v + ".json")) }
+    for v in ["check", "before", "return", "channels"] { try? FileManager.default.removeItem(at: documents.appendingPathComponent(v + ".json")) }
     let config = WKWebViewConfiguration()
     config.setURLSchemeHandler(AppScheme(), forURLScheme: "viewer")
     webView = WKWebView(frame: window.bounds, configuration: config)
@@ -174,7 +176,7 @@ final class Shell: NSObject, WKNavigationDelegate {
 
   func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
     note("loaded")
-    if visit == "check" { poll() } else if before == nil { drive() }
+    if visit == "channels" { Channels(webView, note: note).start() } else if visit == "check" { poll() } else if before == nil { drive() }
   }
 
   /// The check's result once the page has set it: lab/viewer/hooks.js.

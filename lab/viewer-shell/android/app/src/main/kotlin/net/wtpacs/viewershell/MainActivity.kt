@@ -25,7 +25,7 @@ import java.io.File
 
 /**
  * The product's viewer page in a plain WebView, its files the app's own, over [AssetServer]: docs/native/evidence/viewer-in-app-shell.md.
- * Started with extras `page` (a path and query), `visit` (check, return or change) and `link` (messages or shared, for
+ * Started with extras `page` (a path and query), `visit` (check, return, change, or channels: [Channels]) and `link` (messages or shared, for
  * the `app` client: docs/native/evidence/viewer-without-socket.md); writes files/<visit>.json. A later start with
  * `step` (a slice, 1-based) while open asks it and writes files/step-<slice>.json.
  */
@@ -39,11 +39,12 @@ class MainActivity : Activity() {
     private var before: Any? = null
     private var asking = false
     private lateinit var server: AssetServer
+    private var channels: Channels? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         visit = intent.getStringExtra("visit") ?: "check"
-        for (v in listOf("check", "before", "return", "progress")) File(filesDir, "$v.json").delete()
+        for (v in listOf("check", "before", "return", "progress", "channels")) File(filesDir, "$v.json").delete()
         WebView.setWebContentsDebuggingEnabled(true)
         server = AssetServer(assets, PORT, HEADERS).also { it.start() }
         webView = WebView(this)
@@ -60,6 +61,7 @@ class MainActivity : Activity() {
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             WebViewCompat.addDocumentStartJavaScript(webView, PORT_SCRIPT, setOf(ORIGIN))
         } else note("document-start script not offered: no port for the app client")
+        if (visit == "channels") channels = Channels(webView, assets.open("channels/schedule.json").bufferedReader().readText(), ::note)
         webView.webViewClient = Client()
         webView.webChromeClient = object : WebChromeClient() {
             override fun onConsoleMessage(m: ConsoleMessage): Boolean {
@@ -192,6 +194,7 @@ class MainActivity : Activity() {
             finished = true
             note("loaded")
             if (visit == "page") return
+            channels?.let { return it.start { r -> write("channels", r) } }
             givePort()
             if (visit == "change") {
                 webView.evaluateJavascript(assets.open("drive.js").bufferedReader().readText(), null)
