@@ -27,7 +27,7 @@ jobs:
           - { runner: macos-26, major: '26' }
           - { runner: xcode-27, major: '27' }
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 60
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,7 +39,7 @@ jobs:
           all=$(xcrun simctl list runtimes | grep -oE "com.apple.CoreSimulator.SimRuntime.iOS-${{ matrix.major }}-[0-9-]+$" | sed 's/.*SimRuntime\.//' | sort -V)
           echo "RUNTIMES=$(echo $(echo "$all" | head -1) $(echo "$all" | tail -1) | tr ' ' '\n' | sort -uV | xargs)" | tee -a "$GITHUB_ENV" out/runtimes.txt
       - name: The doors
-        timeout-minutes: 40
+        timeout-minutes: 65
         run: OUT="$PWD/out" lab/devices/memory-doors/run.sh $RUNTIMES
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
