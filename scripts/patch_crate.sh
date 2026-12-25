@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # A crates.io crate with its patch from patches/ applied, into DIR. Run by patched/CRATE/build.rs;
 # why each patch exists: docs/ARCHITECTURE.md §Early SETTINGS and §What early SETTINGS cost, and for quinn
-# docs/transport/transport-conclusions.md §4; quinn-proto's port-only-mapped docs/transport/evidence/port-only-change.md.
+# docs/transport/transport-conclusions.md §4; quinn-proto's port-only-mapped docs/transport/evidence/port-only-change.md,
+# its requeue-on-priority docs/transport/evidence/ask-behind-fill-headers.md.
 #
 #   scripts/patch_crate.sh CRATE DIR [--copy-src SRC]   SRC receives the patched modules
 #   scripts/patch_crate.sh CRATE --check                 apply in a temp dir (gate.sh)
@@ -14,7 +15,7 @@ CRATE="${1:?$usage}"
 case "$CRATE" in
   wtransport) VERSION=0.7.2 WHAT=settings-in-handshake
     CHECKSUM=b4273ce3157a3262a68665f8d3f20a0ac0c5b8a69ffd67f05ae986832ebec036 ;;
-  quinn-proto) VERSION=0.11.19 WHAT="probe-every-space port-only-mapped"
+  quinn-proto) VERSION=0.11.19 WHAT="probe-every-space requeue-on-priority port-only-mapped"
     CHECKSUM=0e750cca55fe4f0439a15d0bb529da9651e79993e8e72c61a899a36d462befbe ;;
   quinn) VERSION=0.11.11 WHAT=mtu-gso
     CHECKSUM=0c1a41e437b6bbd489372cd4971de128e85c855f56c57f283d20ff016cf7c0a8 ;;

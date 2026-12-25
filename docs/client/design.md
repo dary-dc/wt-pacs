@@ -16,7 +16,7 @@ page (UI only) ── show(i) · exact · setDisplay · play · pause · valueAt
 downloader worker ◄── want {ordered misses} · ack ──────────────── frame store
   session · a record per owed frame · the cache of coded frames (OPFS) · the wire
   └ decoders (nested workers) ── frame {ArrayBuffer, transferred; exact} ──► frame store
-exact series: a second downloader, one decoder, no fill ── the exact frame ──► the store, in its slice's place
+exact frames: entries N.. of the view's session, one decoder of their own ── the exact frame ──► the store, in its slice's place
 ```
 
 | module | owns | where it runs (one view since 2026-12-02, [`../lines/client.md`](../lines/client.md) §One view) |
@@ -45,7 +45,7 @@ on threads ([`../native/README.md`](../native/README.md) §Built). The page's co
 * One owner per frame: the downloader owns what is owed (asked, in flight, decoding, unacked), the store what is held; it changes owner at the ack.
 * No frame is lost silently: a crash, an unreadable delivery or a decode that never returns ends in a re-decode or a loud failure.
 * A group broken mid-way (G > 1: its decoder lost, a decode failed) is decoded again from its keyframe on a new decoder, once a group a visit: [`../reviews/hidden-page-decode.md`](../reviews/hidden-page-decode.md) §3.
-* The controller decides what is wanted; the store decides from where; only the store sends the view's downloader a want (the controller asks the exact series' downloader itself, `#fetchExact`, and reads the counters for `?telemetry=1`).
+* The controller decides what is wanted; the store decides from where; only the store sends the view's downloader a want (the controller asks the exact frame itself, `#fetchExact`, as entry `N + i` of the same downloader, and reads the counters for `?telemetry=1`).
 * The want stays ordered down to the wire; the server does not reorder ([`../adr/reject-server-ordering.md`](../adr/reject-server-ordering.md)).
 * A frame is (series, index, metadata version); the generation steps only when the series or its version changes.
 * A frame leaves memory only over the byte budget (256 MiB of decoded frames by default, [*M, the budget*](evidence/what-a-view-asks-for.md)), farthest from the current frame first; the fill stops at the window, so nothing it asks is let go on arrival, and a frame let go is read from the downloader's cache when wanted again.
@@ -58,6 +58,7 @@ on threads ([`../native/README.md`](../native/README.md) §Built). The page's co
 * A slice asked exact has one picture, the exact one: once checked, its exact frame takes the slice's place in the store, its view frame let go and never painted again (*changed 2026-12-03*, Amendment 13; it was held beside the store, never in it, until the reader left the slice); its exact series' downloader keeps its coded bytes like any other (Amendment 1, 2026-11-30: "I don't see a reason why not to cache the lossless frame too").
 * Every option still under investigation is a setting whose default is the tip's behaviour, until its rule decides it.
 * Lab settings never load in a product module, and the web image refuses them by name.
+* The reader's controls answer from the view's creation, before the dial and the pairing settle: a picture painted early, from the cache, steps at the first key ([`client/viewer/early-key-check.mjs`](../../client/viewer/early-key-check.mjs)).
 * A page left (`pagehide`) closes its sessions, the page to each downloader directly; one restored from the back-forward cache reloads ([`../transport/evidence/admission.md`](../transport/evidence/admission.md) §2026-12-22).
 
 ## Decided
@@ -133,6 +134,7 @@ they start with `../`.
 | On Apple devices the two latest major versions are assumed: iOS and iPadOS 26 and 27 now; 26.0 to 26.3 lack WebTransport and get the WebSocket client unless the link names another (Chromium, not Safari); macOS's reading open | 2026-12-23 | [`../CLIENTS.md`](../CLIENTS.md) §Apple versions the product assumes |
 | A fill's next run is issued when the run's last owed frame lands, not its frame `to`: a run's frames land in any order, and a run from a frame in flight sends it twice (*built*, draft PR 774; *the rule*, the fix alone on the trial's downloader, measured on an LTE stand-in: a frame written twice in 0 of 12 visits against 10 of 12, the refill end −143 ms [−220, −100], bytes 1.002× sent for each byte needed against 1.050×) | 2026-12-23 | [`next-run-after-its-frames.md`](evidence/next-run-after-its-frames.md) |
 | A dial issues the run wanted during it once, not once for each command that waited on it (*built*, draft PR 822; measured, the downloader driven after an ask, 20 Mbit/s and 60 ms: a frame read twice in 0 of 4 tries against 4 of 4, bytes 1.06× read for each byte needed against 1.29×, the rest frames of a run the reader left) | 2026-12-24 | [`a-run-waiting-on-a-dial.md`](evidence/a-run-waiting-on-a-dial.md) |
+| One downloader a page: the exact frame of slice *i* is entry `N + i` of the view's session, read by the server from the exact series' own file that `?exact=` names, ranked under the view's asks and over the fill; the second downloader, its session and the exact transport file's fetch removed (the owner: merged if the final check is fine; *measured*: every reading a tie or better against the release on both emulated links, the step in five steps a visit, one DBT volume, headless Chromium, software decode) | 2026-12-25 | [`exact-frames-as-further-indexes.md`](evidence/exact-frames-as-further-indexes.md) §Brought to the release |
 
 ## Known limits
 
@@ -182,14 +184,6 @@ bought only near returns. *Recommended, provisional:* keep the constant, add the
 the phone check ([`memory-window-by-device.md`](evidence/memory-window-by-device.md) §6, §7).
 In an app shell, the page could take its window's bytes from its host, which reads the device: Android and the desktops, not
 iOS (*theory*, [`../native/evidence/memory-that-follows-the-device.md`](../native/evidence/memory-that-follows-the-device.md) §4).
-
-**One downloader or two** (the owner, 2026-12-22). Today an optimal-quality series and its exact series each have a
-downloader and a session, because the wire names one series a session. Options: one worker holding both sessions, one
-session naming the series, the second session opened on the first press. *So far, theory:* only one session changes what
-the press waits for (one controller, the exact stream ranked first), at a wire, server and client cost; one worker gives the
-reader nothing, and the late session spares an idle worker, session and decoder at a dial on the press, the decoder being the
-lazy decoder's to take without one (*corrected 2026-12-22:* "give the reader nothing" for both). *Decides:* the lab's one-connection C re-run under BBR against the pause's winner,
-after the pause measurement ([`one-downloader.md`](evidence/one-downloader.md) §5).
 
 **Which delivery, on which link and series.** *Decided 2026-12-01* (§Decided): three deliveries, each selectable
 from the URL, the AV1 view first the default. *Open:* where each wins. *Theory*, nothing run
