@@ -1205,6 +1205,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | LINK-RING-LEAN-FIX-REVIEW | 12-25 20:30 | LINK-RING-LEAN-FIX done | blind, §Reviews; PR 910, not merged | 12-29 20:00 |
 | LINK-IPHONE-LEAN (the app-routes session, 12-25: the leanest link iOS allows) | 12-25 16:40 | — | `claude/link-iphone-lean` from `claude/app-docs-gather`, `claude/app-trial-no-socket` merged in; a CI job on the simulators, one evidence page; a draft PR into it | 12-28 12:00 |
 | LINK-IPHONE-LEAN-REVIEW | 12-25 16:40 | LINK-IPHONE-LEAN done | blind, §Reviews; not merged | 12-29 12:00 |
+| VIEWER-SCROLL-HOLD-FIX (appended by LINK-IPHONE-LEAN, 12-25: our viewer holds its main thread for most of a scroll on the iOS simulators, up to 476 ms) | 12-25 21:20 | — | `claude/viewer-scroll-hold-fix` from `claude/release-v0`; the cause found beside an empty page, then removed; a draft PR into `claude/release-v0` | 12-29 20:00 |
+| VIEWER-SCROLL-HOLD-FIX-REVIEW | 12-25 21:20 | VIEWER-SCROLL-HOLD-FIX done | blind, §Reviews; not merged | 12-29 23:00 |
 | PAGE-THROUGH-OUR-PROXY (the app-routes session, 12-25: the page untouched, its bytes carried by our own connection) | 12-25 16:40 | — | `claude/page-through-our-proxy` from `claude/app-docs-gather`; the smallest trial on both systems, one evidence page; a draft PR into it | 12-28 12:00 |
 | PAGE-THROUGH-OUR-PROXY-REVIEW | 12-25 16:40 | PAGE-THROUGH-OUR-PROXY done | blind, §Reviews; not merged | 12-29 12:00 |
 | PAGE-THROUGH-OUR-PROXY-FIX (appended by PAGE-THROUGH-OUR-PROXY-REVIEW, 12-25: B1 the server end's address and safety claims against the rows and the code) | 12-25 19:50 | — | `claude/page-through-our-proxy`, a commit on PR 909 | 12-29 12:00 |
@@ -9801,3 +9803,23 @@ As §Reviews; also try to refute reason 1 by the file count and open every quote
 ### NATIVE-LIBS-16K-PAGES-REVIEW
 
 As §Reviews.
+
+### VIEWER-SCROLL-HOLD-FIX (appended by LINK-IPHONE-LEAN, 2026-12-25)
+
+*Found:* `docs/app/evidence/leanest-link-on-the-iphone.md` §Results 3 (on `claude/link-iphone-lean`, run 51834414809):
+the product's viewer on the app's scheme, scrolled by scripted wheel and slider events every 16 ms, held its main thread
+0.71–0.99 of each 5 s, with 7 to 34 holds over 50 ms and up to 476 ms, on iOS 26.2, 26.4 and 26.5 simulators; its idle
+phase held it 0.19–0.68 with nothing received. On iOS every frame of every link waits for that thread. Simulators only:
+no time is a phone's. *Plan, simplest first.* (1) The control the run lacked: the same probe (`lab/viewer-shell/load.js`)
+on an empty page and on the viewer at rest, so what is the viewer's is told from what is WebKit's on the simulator.
+(2) What runs in the gaps: `performance.mark`/`measure` around the viewer's input handlers, its paint and its worker
+messages in a lab build, on the same visit (`lab/viewer-shell/ios/lean.sh`'s load visit, `link-iphone-lean.yml`);
+the largest share named at its line. (3) Remove it in the simplest form that keeps the behaviour (§Rules: no flag),
+and say what it removes; rerun the load visit interleaved before and after (seeded order), Chromium's viewer too if
+the cause is not WebKit's. *Decides:* | a share of the viewer's own code is most of the hold | fixed, the hold before
+and after | ; | the simulator's own (the empty page holds as much) | nothing to fix here; the phone row owes it |.
+
+### VIEWER-SCROLL-HOLD-FIX-REVIEW
+
+As §Reviews; also rerun the empty-page control and check the before-and-after arms were interleaved.
+
