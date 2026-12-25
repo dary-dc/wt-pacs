@@ -1213,8 +1213,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | NATIVE-TRANSPORT-ARMS-REVIEW | 12-25 16:40 | NATIVE-TRANSPORT-ARMS done | blind, §Reviews; not merged | 12-29 20:00 |
 | NATIVE-TRANSPORT-ARMS-CHANGE (NATIVE-TRANSPORT-ARMS, 12-25: its step 3, appended as its brief allows) | 12-25 19:30 | — | `claude/native-transport-arms-change` from `claude/release-v0`; a section of `docs/transport/evidence/native-transport-arms.md` (on `claude/native-transport-arms`, PR 900), the protocol first; a draft PR | 12-29 20:00 |
 | NATIVE-TRANSPORT-ARMS-CHANGE-REVIEW | 12-25 19:30 | NATIVE-TRANSPORT-ARMS-CHANGE done | blind, §Reviews; not merged | 12-29 23:00 |
-| NATIVE-TRANSPORT-ARMS-FIX (appended by NATIVE-TRANSPORT-ARMS-REVIEW, 12-25: B1 the deploy image, B2 the mutants shown on every arm) | 12-25 21:10 | — | `claude/native-transport-arms`, commits on PR 900 | 12-29 12:00 |
-| NATIVE-TRANSPORT-ARMS-FIX-REVIEW | 12-25 21:10 | NATIVE-TRANSPORT-ARMS-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
+| NATIVE-TRANSPORT-ARMS-FIX (appended by NATIVE-TRANSPORT-ARMS-REVIEW, 12-25: B1 the deploy image, B2 the mutants shown on every arm) | 12-25 20:55 | — | `claude/native-transport-arms`, commits on PR 900 | 12-29 12:00 |
+| NATIVE-TRANSPORT-ARMS-FIX-REVIEW | 12-25 20:55 | NATIVE-TRANSPORT-ARMS-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | WIRELESS-COMPUTER-QUIC (the app-routes session, 12-25: what a native QUIC gives a computer on Wi-Fi that a browser's does not) | 12-25 16:40 | — | `claude/wireless-computer-quic` from `claude/release-v0`; one evidence page, theory from what is on file; a draft PR into it | 12-27 20:00 |
 | WIRELESS-COMPUTER-QUIC-REVIEW | 12-25 16:40 | WIRELESS-COMPUTER-QUIC done | blind, §Reviews; not merged | 12-28 20:00 |
 | COMPUTER-RECEIVE-COST (WIRELESS-COMPUTER-QUIC's cell, 12-25) | 12-25 18:00 | — | `claude/computer-receive-cost` from `claude/release-v0`; CI runners, a new workflow; a draft PR into it | 12-29 20:00 |
