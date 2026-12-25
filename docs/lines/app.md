@@ -40,7 +40,9 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
 * **§13's steps in WKWebView** (2026-12-25): `probe.md` Protocol 4, Results 4 and 5, Verdict 4; workflow
   `wkwebview-paint-steps`, runs 51711966549 and 51716190582 (the second with each origin's storage cleared), on
   `claude/app-features-by-route`, PR 838: passes for I-app and I-net on the iOS 26.5 simulator, no 15 s hold, the
-  simulator's Safari the same. Its blind review next; the device check stays the owner's.
+  simulator's Safari the same. Reviewed blind 2026-12-25: pre-registered, every round recomputes, the pass stands; one
+  blocker, a key not taken on a picture shown from the store (the viewer's controls registered after the dial and the
+  pairing, `client/viewer/viewer.js`); its correction here and the viewer's fix on its own branch next. The device check stays the owner's.
 * **An emulator with WebView 120 to 123** (2026-12-25): none; the 57 x86_64 images for API 33 to 35 ship 101 to 113 or
   124 (`probe.md` §Item 13, `lab/devices/features-probe/image-webview.sh`); the slider's cell stays *theory* until a device. Reviewed blind 2026-12-25: one blocker, the unlisted Android 15 preview
   images `x86_64-VanillaIceCream_r01` to `_r03` ship 120 and 122 (`docs/queue/OLD-WEBVIEW-SLIDER-REVIEW/findings.md` on the work ledger); its correction and run next.
