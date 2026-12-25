@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 03:19 UTC
-heartbeat: 2026-12-25 04:17 UTC
+heartbeat: 2026-12-25 04:28 UTC
 by: BcBfMxG5
-outputs: claude/webview-fetch-fill-cell dd30c00c8
+outputs: claude/webview-fetch-fill-cell 982fb02e2
 
 ## Resume
 
+2026-12-25 04:28 UTC: Dry run 3 (51723177082): QUIC handshake reached, the stand-in cert refused under the SPKI flag. Run 4 = 51724595430 at 982fb02e2: the emulator trusts the server's cert via the APK's network security config (CI-only), no cert flag. Next: read it; if the rounds run (~45 min), trial, write §The dry run, PR.
 2026-12-25 04:17 UTC: Dry run 2 (51721987022): the hint works (net log: alt-svc quic found, QUIC job tried) but QUIC failed ERR_INTERNET_DISCONNECTED: the probe lacked ACCESS_NETWORK_STATE (Chromium's notifier needs it). Fixed at dd30c00c8; run 3 = 51723177082 in progress. Next: read its artifact; if 32 tries done, trial, write §The dry run, PR.
 2026-12-25 04:07 UTC: Dry run 1 (51720821265): hint added on WebView 162.0.8232.0, built try done, fetch-fill page never ready, no GET at the server; rows in docs/transport/evidence/frames-over-http3/2026-12-25-webview-dry-1/. Run 2 (51721987022, e3a3a9e2c) adds logcat and a net log to find why. Next: read them, fix, rerun.
 2026-12-25 03:58 UTC: Pushed 3aa7000a8, 7d9ebaf00 (tools, workflow, line doc). Dry run: run 51720821265 (android-emulator-webview-fetch-fill) in progress. gate --quick: fails at the line-doc size step on docs/lines/release.md, 12 676 bytes already at 6572aa4cc (not this row's); changed code's tests run directly, all OK; Kotlin built locally. Next: wait on the run (gh api repos/dary-dc/wt-pacs/actions/runs/51720821265), download artifact webview-fetch-fill, commit rows under docs/transport/evidence/frames-over-http3/2026-12-25-webview-dry/, write §The dry run, PR into claude/fetch-fill-phone-tools.
