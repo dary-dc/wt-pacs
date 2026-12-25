@@ -1128,6 +1128,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | IPHONE-CELL-KIT-REVIEW | 12-25 13:30 | IPHONE-CELL-KIT done | blind, §Reviews; not merged | 12-29 20:00 |
 | FIRST-KEY-AFTER-PICTURE-FIX (appended by IPHONE-CELL-KIT, 12-25) | 12-25 16:40 | — | `claude/first-key-after-picture` from `claude/release-v0`; a draft PR into it | 12-28 20:00 |
 | FIRST-KEY-AFTER-PICTURE-FIX-REVIEW | 12-25 16:40 | FIRST-KEY-AFTER-PICTURE-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
+| IPHONE-CELL-KIT-FIX (appended by IPHONE-CELL-KIT-REVIEW, 12-25) | 12-25 21:00 | — | `claude/iphone-cell-kit` (PR 896 updated) | 12-29 12:00 |
+| IPHONE-CELL-KIT-FIX-REVIEW | 12-25 21:00 | IPHONE-CELL-KIT-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | SWIFT-SCREENS-TRIAL (the app-routes session, 12-25: the iPhone's screens in Swift over our core, against the Compose trial) | 12-25 13:30 | — | `claude/swift-screens-trial` from `claude/release-v0`; `lab/swift-app/`, a CI job on the simulators and one evidence page; a draft PR into it | 12-29 12:00 |
 | SWIFT-SCREENS-TRIAL-REVIEW | 12-25 13:30 | SWIFT-SCREENS-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
 | CHANNELS-DESKTOP-REVIEW | 12-25 13:45 | CHANNELS-DESKTOP done | blind, §Reviews; PR 875, not merged | 12-28 12:00 |
@@ -8839,6 +8841,26 @@ back); the viewer check green; the cell kit's rows on the simulator (`lab/viewer
 ### FIRST-KEY-AFTER-PICTURE-FIX-REVIEW
 
 As §Reviews; also whether any control added earlier now acts before the view can take it.
+### IPHONE-CELL-KIT-FIX (appended by IPHONE-CELL-KIT-REVIEW, 2026-12-25)
+
+*Plan.* From `docs/queue/IPHONE-CELL-KIT-REVIEW/findings.md` B1–B3, on `claude/iphone-cell-kit`. Decided: what the kit
+claims and how it reads, not a new kit. Simplest first: (1) B3: `judged` reads a kill before the hello (the `terminated`
+row first), and one test each for kill (c), the three voids, the return's frame owed, a paint over 20 s, the
+largest-peak web process, the ratio on `dbts_a1` only, each mutated; (2) B1: on rows whose `device` is not `phone`,
+`cell.py` reads rows 1–4 only and prints rows 5–8 as "not a phone's: not read"; the page's §The way and §By hand say what
+GitHub's simulators give (rows 1–4, behaviour) and that rows 5–8 need a phone; the borrowed iPhone and the Mac are
+removed as the way (the owner, 12-25 16:35), and a free cloud trial is named with what it would answer of the table
+(at most rows 1, 2, 4, 5; never 6–8, no service reads N4) and built only on the owner's word (the account is theirs);
+(3) B2: the table's last column says §4's way (no page, or wait for WebKit); where the kit thinks U fits better, a
+marked *theory* line beside it, for the owner. Removes: the phone-and-Mac steps, the verdict line a simulator cannot
+give. Ruled out: building a service driver before the owner opens a trial. Checked by: the tests, their mutants, the
+committed dry-run rows re-read (rows 1, 2, 4 still reached; rows 5–8 no longer printed as a verdict), m1–m3 folded in.
+
+### IPHONE-CELL-KIT-FIX-REVIEW
+
+As §Reviews: B1–B3 closed, the mutants redone, the three made-up results of the findings re-applied and each leading
+where `decision.md` §4 says; no step needs a phone or a Mac at hand; nothing else changed.
+
 ### SWIFT-SCREENS-TRIAL (the app-routes session, 2026-12-25)
 
 *From:* `routes-by-channel.md` §3 item 2: with no web page on the iPhone, Swift screens over our Rust core are recommended ahead of Compose Multiplatform, by reading alone; Compose ran on the simulator, Swift never did. *Decides:* whether that recommendation stands. | Swift reaches the same checks with no second binding and no compositor above our layer | stands | ; | it needs as many bindings or lines as Compose's iOS half | falls: one shared screen code is then the better buy |. *Plan, simplest first.* `lab/swift-app/`: the Rust core of `lab/compose-app/core` as it is, through a C header (no generated binding unless the plain one fails, and say why), the painter on a `CAMetalLayer` in a `UIView`, a SwiftUI screen with exactly what the Compose trial shows, no more. The same `verdict.mjs` checks. Then side by side, read from both trees and from the runs: lines written by hand for each phone and shared; bindings; threads a gesture crosses to the paint; the layers between our picture and the screen; the app's size; what breaks at a toolkit's upgrade. The controls of today's viewer that neither trial has are counted, with their lines in `client/`, so the price of "every screen again" is a list and not a phrase. Simulators iOS 26 and the newest the runner has: behaviour only, no time quoted as a phone's. *Checked by:* every frame exact at the read-back; a sample altered on purpose turns it red.
