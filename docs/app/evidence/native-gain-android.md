@@ -111,7 +111,7 @@ the return.
 ## Results (2026-12-25, *measured*, behaviour; times only between arms on the same runner)
 
 Run 51806019245 at `bc98044c4` (the tools as the dry run left them; this page's §1–§5 at `0af154c22`, pushed before
-it), `ROUNDS: 8`: 64 tries, **none void**, cellular down before every drop. Rows and the reading:
+it), `ROUNDS: 8`: 64 tries, **none void**; every page read asked frames 0–8 then 40–59, frame 40 asked as frame 8 landed, cellular down before every drop. Rows and the reading:
 [`native-gain-android/counted-51806019245/`](native-gain-android/counted-51806019245/) (`read.jsonl` is
 `native_gain.py read` of them). The fixtures are §6's; the switch client's sha256 is in `switch-client.sha256`.
 
@@ -134,7 +134,7 @@ native −2824 −2815 −72 −62 −88 −145 −13 −190, reconnect −2853 
   dialled on cellular's arrival, as §5 of the wake's page found. In rounds 0 and 1 of the fill and round 3 of the read it
   did not: the page saw cellular 310–358 ms after the drop, dialled nothing, and waited for its session to end, by its
   own 3 s silence (fills: closed at 3101 and 3129 ms, the fill asked again from frame 9 and 10) or by the web view's
-  close at 1059 ms (the read). As shipped, `built` dials at a network change only once its session has ended. Every Rust
+  close at 1059 ms (the read, where frame 9 was asked on the pace before frame 8 landed). As shipped, `built` dials at a network change only once its session has ended. Every Rust
   arm acts on the route's change, so none waited so (0 of 48).
 * **Otherwise the clients are a little earlier at each step.** The kernel's route reached the clients 256–379 ms after
   the drop (medians 281–321); the web view's `change` reached the page at 283–366 (medians 321 and 355): about 35 ms
