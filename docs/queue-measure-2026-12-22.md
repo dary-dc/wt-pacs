@@ -1241,6 +1241,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | IPHONE-MEMORY-DOORS-REVIEW | 12-25 20:30 | IPHONE-MEMORY-DOORS done | blind, §Reviews; not merged | 12-29 12:00 |
 | RING-FEWER-NOTICES (the app-routes session, 12-25: Android's shared memory without a message a write: does its total then beat the local socket's?) | 12-25 20:30 | LINK-RING-LEAN-FIX done, LINK-CARRIER-OFF-MAIN done | `claude/ring-fewer-notices` from `claude/app-docs-gather`, `claude/link-ring-lean` and `claude/link-total-cost` merged in; a CI job, one evidence page; a draft PR into it | 12-29 12:00 |
 | RING-FEWER-NOTICES-REVIEW | 12-25 20:30 | RING-FEWER-NOTICES done | blind, §Reviews; not merged | 12-29 20:00 |
+| CARRIER-ASK-WAIT (appended by RING-FEWER-NOTICES, 12-25: a frame asked alone comes 55–71 ms through the app's Rust carrier against the local socket's 24, decode off) | 12-25 23:40 | — | `claude/ring-fewer-notices`, commits on PR 940; a CI run | 12-29 12:00 |
+| CARRIER-ASK-WAIT-REVIEW | 12-25 23:40 | CARRIER-ASK-WAIT done | blind, §Reviews; not merged | 12-29 20:00 |
 | COMPUTER-NATIVE-REASONS (the app-routes session, 12-25: every reason for, and against, a native transport and an app on computers, each checked) | 12-25 20:30 | — | `claude/computer-native-reasons` from `claude/app-docs-gather`; one evidence page, reading only; a draft PR into it | 12-28 12:00 |
 | COMPUTER-NATIVE-REASONS-REVIEW | 12-25 20:30 | COMPUTER-NATIVE-REASONS done | blind, §Reviews; not merged | 12-29 12:00 |
 | COMPUTER-NATIVE-REASONS-FIX (appended by COMPUTER-NATIVE-REASONS-REVIEW, 12-25: B1) | 12-25 22:20 | — | `claude/computer-native-reasons`, PR 926; reading only | 12-29 12:00 |
@@ -9999,6 +10001,14 @@ As §Reviews.
 ### RING-FEWER-NOTICES-REVIEW
 
 As §Reviews.
+
+### CARRIER-ASK-WAIT (appended by RING-FEWER-NOTICES, 2026-12-25)
+
+*Found* (run 51858124745, `docs/native/evidence/ring-fewer-notices.md` §Results, one emulator, decode off): a frame asked alone after a 300 ms pause waits a median 55 ms (`port`), 71 (`shared`), 67 (`journal`) against 24 over the local socket and 20 over the page's own WebTransport; the relay behind the socket runs the same Rust QUIC stack (`native-client`), so the extra is in the app's carrier or its hand-overs. It alone keeps that page's verdict provisional. *Plan.* *Decides:* | the asked frame through the carrier comes no later than the socket's (the page's rule: × 1.10, or + 1 ms) | `journal` meets both halves of the rule and the page's verdict loses *provisional* | ; | it does not | the hop that holds it named at its source and counted, and the verdict stays the second outcome |. Simplest first: (1) time-stamp one ask at each hop in a `[setup]` run (the page's post, Kotlin's `onMessage`, `Native.send`, the control stream's write, the first envelope byte, the whole told, Kotlin's post, the page's receipt), 20 asks, arms `ws`, `port`, `journal`; candidates, each ruled in or out by those stamps: the page's ask delivered on the app's UI thread (`setWebMessageCallback` with no handler), `Native.next`'s `block_on` on a two-thread runtime, QUIC's window after the idle, Chromium's UI-thread hop of each post. (2) The simplest change that removes the hop, tested and mutated, and what it removes. (3) The page's protocol rerun as written (five arms interleaved, five rounds, 1 GiB), its results added as a dated section and its verdict corrected in place.
+
+### CARRIER-ASK-WAIT-REVIEW
+
+As §Reviews; also check from the rows that the stamps sum to the asked frame's wait, and that the rerun's arms and order are the protocol's.
 
 ### COMPUTER-NATIVE-REASONS (the app-routes session, 2026-12-25)
 
