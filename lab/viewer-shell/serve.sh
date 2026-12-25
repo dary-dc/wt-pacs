@@ -2,9 +2,8 @@
 # loopback relay before it on RELAY_PORT, and SITE, the tree the shell serves on its own scheme.
 #   serve SERIES.sbnd METADATA.json OUT     sets SITE and SERVED (pids); needs series-server and loopback-relay built
 # LINK names the page's link to the frames: ws (the loopback WebSocket), scheme or port (the `app` client, no socket:
-# docs/native/evidence/viewer-without-socket.md), or fallback (the product's `ts` client to the server:
-# docs/native/evidence/viewer-in-app-shell.md §The fallback form). SERVER_HOST, the server's address as the device dials
-# it (127.0.0.1 unless set), goes into the transport file's wt_url, which the client or the app's native part dials.
+# docs/native/evidence/viewer-without-socket.md), or fallback (the `ts` client to the server: viewer-in-app-shell.md
+# §The fallback form). SERVER_HOST (127.0.0.1 unless set): the server as the device dials it, the transport file's wt_url.
 RELAY_PORT=47100
 SERVER_PORT=4433
 

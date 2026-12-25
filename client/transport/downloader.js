@@ -237,6 +237,7 @@ function dispatch(d, index, rec) {
   d.outstanding += 1;
   if (d.outstanding === 1) arm(d);
   d.next = index + 1;
+  if (isShared(rec.bytes.buffer)) d.held.set(index, rec.bytes);
   if (cache && !cache.has(index)) copies.set(index, rec.bytes.slice());
   d.worker.postMessage(
     { kind: "decode", index, key: isKey(index), bytes: rec.bytes, stamps: rec.stamps },
@@ -799,6 +800,8 @@ function replace(d, reason) {
   d.gone = true;
   clearTimeout(d.deadline);
   d.worker.terminate();
+  for (const bytes of d.held.values()) giveBack(bytes);
+  d.held.clear();
   const at = decoders.indexOf(d);
   if (at >= 0) decoders[at] = spawn();
   for (const [index, rec] of records) if (rec.decoder === d) again(index, rec, reason);
@@ -871,7 +874,8 @@ function uncached(index) {
 function spawn() {
   // The decoder is a seam like the transport: a test points it at a controllable stand-in.
   const worker = new Worker(cfg.decoderWorker ?? new URL("../decode/decoder.js", import.meta.url), { type: "module" });
-  const d = { worker, outstanding: 0, next: null, id: spawned++, live: false, deadline: null };
+  // `held`: index → the shared memory a frame dispatched to it is read in, given back by its answer or its replacement.
+  const d = { worker, outstanding: 0, next: null, id: spawned++, live: false, deadline: null, held: new Map() };
   d.up = new Promise((r) => { d.ready = r; });
   const ch = new MessageChannel();
   // Firefox drops frames in flight once this object is collected: ARCHITECTURE.md §The downloader.
@@ -883,8 +887,9 @@ function spawn() {
   };
   worker.onmessageerror = () => replace(d, `a message from decoder ${d.id} could not be read`);
   worker.onmessage = (e) => {
-    if (isShared(e.data.buffer)) placer?.releaseWireBuffer(e.data.buffer, e.data.at);
-    else if (e.data.buffer) session?.releaseWireBuffer(e.data.buffer);
+    if (isShared(e.data.buffer)) {
+      if (d.held.delete(e.data.index)) placer?.releaseWireBuffer(e.data.buffer, e.data.at);
+    } else if (e.data.buffer) session?.releaseWireBuffer(e.data.buffer);
     if (e.data.kind === "done") {
       keep(e.data);
       const rec = records.get(e.data.index);

@@ -326,6 +326,35 @@ export async function runSharedMemoryClauses(
   check(redialled, `${name}: a frame given back after a re-dial makes room for the new session's frames (${old ? "held" : "never arrived"})`);
   t.close();
 
+  /** A frame the app tells whole after the page's session ended is not read, and its place goes back. */
+  const late = await lateWholeGivenBack(dial);
+  check(late, `${name}: a frame told whole after the session ended is given back (${late ? "given back" : "never"})`);
+
   /** Every place the page gave back was one it held. */
   check(wrongGiveBacks.length === 0, `${name}: each place given back once (${wrongGiveBacks.length} wrong)`);
+}
+
+/** An app of its own: it opens the dial, the page closes it, then the app tells a whole frame at 0 and waits for `read`. */
+async function lateWholeGivenBack(dial: (app: AppGift) => Promise<PlacedSession>): Promise<boolean> {
+  const { port1, port2 } = new MessageChannel();
+  const ring = new SharedArrayBuffer(64);
+  const head = new DataView(ring);
+  head.setUint32(0, 4 + 16, false);
+  head.setUint32(4, 7, false);
+  let session: MessagePort | null = null;
+  const read = new Promise<boolean>((resolve) => {
+    port2.onmessage = ({ data, ports }) => {
+      const m = JSON.parse(data as string);
+      if (m.link === "dial") (session = ports[0]).postMessage(JSON.stringify({ link: "open" }));
+      if (m.link === "read") resolve(m.at === 0);
+    };
+    setTimeout(() => resolve(false), 1000);
+  });
+  const s = await dial({ port: port1, ring });
+  s.close();
+  session!.postMessage(JSON.stringify({ link: "at", at: 0, n: 24 }));
+  const given = await read;
+  port1.close();
+  port2.close();
+  return given;
 }
