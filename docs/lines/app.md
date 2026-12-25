@@ -71,7 +71,9 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
 * **Every route by every channel, joined** (2026-12-25): [`../app/evidence/routes-by-channel.md`](../app/evidence/routes-by-channel.md),
   one table, the deciding sources opened again; no web view carries no frame through a script or a web engine; on iOS
   no web view (Swift first) ahead of messages only by the no-link rule; Valdi for the owner's look; theory, provisional;
-  `claude/channels-joined`, PRs 864 to 867 merged in, a draft PR into `claude/page-native-channels`; its review next.
+  `claude/channels-joined`, PRs 864 to 867 merged in, draft PR 868 into `claude/page-native-channels`; its review's four
+  blockers and five majors corrected in place 12-25 (Valdi's and Skip's native-view slots documented, UniFFI's direct
+  mapping, Capacitor's `@UiThread` reply), no reordering; the fix's review next.
   Owed: the same for computers (queued), the port to our worker (running), Valdi's custom view read.
 
 ## Owed

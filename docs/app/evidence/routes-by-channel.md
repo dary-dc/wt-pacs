@@ -166,7 +166,7 @@ our JavaScript in Android's separate sandbox; every other gesture-only way has n
 the order to try things: nothing at the front (the page reaching the server by itself still goes first on both phones);
 on the iPhone, if the page fails there, dropping the page now comes before the draw-under-the-page form, because your
 rule puts the way with no link first; and "dropping the page" on the iPhone should mean screens in Swift over our core,
-the plainest channel there is, rather than the shared Kotlin toolkit, whose iPhone binding is still marked beta. The
+the plainest channel there is, rather than the shared Kotlin toolkit, whose iPhone binding is either marked beta or a second one to keep. The
 price is writing the screens twice. The one new way worth your look is Valdi: screens written once in TypeScript, no web
 page, no link; it can hold a native view of ours, but whether that view can be our GPU drawing view is not yet read. The web-page shells (Capacitor, Cordova, Tauri)
 and Android's sandboxed JavaScript fall behind, since each forces a link others avoid.
