@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 14:49 UTC
-heartbeat: 2026-12-25 15:02 UTC
+heartbeat: 2026-12-25 15:03 UTC
 by: vdcPSJe9
-outputs: claude/rust-app-trial f4862963a
+outputs: claude/rust-app-trial f1ed349a7
 
 ## Resume
 
+2026-12-25 15:03 UTC: f1ed349a7: protocol page pushed (before any counted run). Build try run 51803822531 (f4862963a, not counted) in progress; next read its jobs, fix, push; the first run after f1ed349a7 that builds is counted.
 2026-12-25 15:02 UTC: f4862963a: app, builds, runners, verdict, workflow pushed; CI run 51803822531 is a build try (not counted). Next: protocol page docs/native/evidence/rust-app.md pushed before the counted run; then read run 51803822531 (gh api repos/dary-dc/wt-pacs/actions/runs/51803822531/jobs).
 2026-12-25 14:57 UTC: c53db4423: lab/rust-app crate (viewer core + Slint window) compiles on the host. Next: android.rs (android_main, NetworkWord via JNI), ios.rs (nw_path_monitor), the APK and .app builds, runners, verdict, workflow .github/workflows/rust-app.yml on push to claude/rust-app-trial.
 2026-12-25 14:49 UTC: claimed. Next: the brief.
