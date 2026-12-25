@@ -423,6 +423,8 @@ async fn serve_raw(connection: &quinn::Connection, handshake: quinn::ZeroRttAcce
         Ok(store) => store,
         Err(refusal) => {
             log_series_refusal(refusal, "");
+            // Closed before the handshake completes, the code and reason are lost (RFC 9000 §10.2.3).
+            handshake.await;
             connection.close(quinn::VarInt::from_u32(refusal.code()), refusal.reason().as_bytes());
             return Ok(());
         }
