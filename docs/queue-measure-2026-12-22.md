@@ -122,6 +122,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | PHONE-SWITCH-FRAMES-OWED-FIX-2-REVIEW (appended by PHONE-SWITCH-FRAMES-OWED-FIX-REVIEW, 12-24) | 12-24 23:50 | PHONE-SWITCH-FRAMES-OWED-FIX-2 done | blind, §Reviews; not merged | 12-28 12:00 |
 | PHONE-SWITCH-FRAMES-OWED-FIX-3 (appended by PHONE-SWITCH-FRAMES-OWED-FIX-2-REVIEW, 12-25: B1 a failed open leaves the verdict) | 12-25 00:30 | — | `claude/phone-switch-frames-owed`: failed opens counted, a stale view voided; draft PR 827 updated | 12-28 20:00 |
 | PHONE-SWITCH-FRAMES-OWED-FIX-3-REVIEW (appended by PHONE-SWITCH-FRAMES-OWED-FIX-2-REVIEW, 12-25) | 12-25 00:30 | PHONE-SWITCH-FRAMES-OWED-FIX-3 done | blind, §Reviews; not merged | 12-29 12:00 |
+| PHONE-SWITCH-FRAMES-OWED-FIX-4 (appended by PHONE-SWITCH-FRAMES-OWED-FIX-3-REVIEW, 12-25: B1 the worst outcome reads no verdict) | 12-25 02:00 | — | `claude/phone-switch-frames-owed`: the verdict on the first 10 counted, decided early at 2 not riding out; draft PR 827 updated | 12-28 20:00 |
+| PHONE-SWITCH-FRAMES-OWED-FIX-4-REVIEW (appended by PHONE-SWITCH-FRAMES-OWED-FIX-3-REVIEW, 12-25) | 12-25 02:00 | PHONE-SWITCH-FRAMES-OWED-FIX-4 done | blind, §Reviews; not merged | 12-29 20:00 |
 | APP-NETWORK-CALLBACK-TIMES (appended by PHONE-PLAN-NATIVE, 12-24: `D_os` has no row and sets the native nearby depth) | 12-24 20:35 | — | `claude/app-network-callback-times` from `claude/release-v0`: an Android logger, its page, an emulator behaviour run; draft PR into it | 12-27 12:00 |
 | APP-NETWORK-CALLBACK-TIMES-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 20:35 | APP-NETWORK-CALLBACK-TIMES done | blind, §Reviews; not merged | 12-27 20:00 |
 | APP-NETWORK-CALLBACK-TIMES-FIX (appended by APP-NETWORK-CALLBACK-TIMES-REVIEW, 12-24: B1 a move to no network counted unheard; M1 the clock join unchecked) | 12-24 22:15 | APP-NETWORK-CALLBACK-TIMES-REVIEW done | `claude/app-network-callback-times-fix` from `claude/app-network-callback-times` 33bb68470, a draft PR into it | 12-27 20:00 |
@@ -7131,6 +7133,16 @@ Blind, §Reviews. Attack first whether the count bound can call valid a round wh
 ### PHONE-SWITCH-FRAMES-OWED-FIX-3-REVIEW
 
 Blind, §Reviews. Attack first whether any open that saw the loss can still leave the verdict without counting, and whether the freshness check can void a round by its outcome.
+
+### PHONE-SWITCH-FRAMES-OWED-FIX-4 (appended by PHONE-SWITCH-FRAMES-OWED-FIX-3-REVIEW, 2026-12-25)
+
+*Found:* `docs/queue/PHONE-SWITCH-FRAMES-OWED-FIX-3-REVIEW/findings.md` B1, m1, m2: at `670823ab1` the run stops after 4 failed opens in a row (both arms), and `owed_rule` gives no verdict under 10 counted, so an outcome that breaks the page in both arms reads "no verdict" though 2 counted opens not riding out already decide *pays*; the rule reads `9 * n / 10` over up to 14 counted, where the page says 9 of 10. *Decides:* whether cell O can be run on the phone's sitting as pre-registered.
+*Plan, simplest first.* (1) B1: *nearby*'s verdict on its first 10 counted opens in run order; fewer than 10 counted: *pays the loss* once 2 of them did not ride out, else no verdict; the 4-in-a-row stop kept. What it removes: the threshold that moves with `n`, and the worst outcome read as no verdict. (2) m1: a test of a failure read at the open's end (no exception) after the loss, counted, mutated by deleting the end stamp. (3) m2 in the page's §3 in place. (4) The page's §4 amended in place, dated, before any counted run; runs 4 and 5 read again, not rerun.
+*Checked by:* each new rule tested and mutated; no time from the emulator quoted. Ends with the plain-prose explanation for the owner.
+
+### PHONE-SWITCH-FRAMES-OWED-FIX-4-REVIEW
+
+Blind, §Reviews. Attack first whether a run that stops early can still read *rides out* or no verdict when the counted opens already decide *pays*, and whether the first-10 cut can be chosen by the outcome.
 
 ### APP-NETWORK-CALLBACK-TIMES (appended by PHONE-PLAN-NATIVE, 2026-12-24)
 
