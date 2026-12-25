@@ -17,6 +17,8 @@ pub enum Signal {
     Netlink(Instant, &'static str),
     /// One line of `--monitor`'s output: Apple's path monitor reporting an update.
     Monitor(Instant, String),
+    /// One line of `--watch`'s output, logged and never acted on.
+    Watch(Instant, String),
     /// A change whatever the routes say, so a test can move a session on loopback.
     #[cfg(test)]
     Force(Instant),
@@ -25,6 +27,9 @@ pub enum Signal {
     Appears(Instant),
     #[cfg(test)]
     Socket(SocketEvent),
+    /// The session taken as on `source`, so the next OS word finds the first held source changed.
+    #[cfg(test)]
+    OnSource(std::net::IpAddr),
 }
 
 /// The connection a make-before-break reconnect left, until the answers it owes are whole or it fails.
@@ -252,6 +257,9 @@ impl Run<'_> {
                 self.rows.row(at, "monitor", None, None, &line);
                 self.on_os_word(at).await;
             }
+            Signal::Watch(at, line) => self.rows.row(at, "watch", None, None, &line),
+            #[cfg(test)]
+            Signal::OnSource(source) => self.path.source = source,
             #[cfg(test)]
             Signal::Force(at) => self.change(at, "forced", false).await,
             #[cfg(test)]
@@ -525,6 +533,8 @@ mod tests {
         Appears,
         Netlink,
         Monitor,
+        /// The session taken as on another source, then `Signal`s of these lines: `true` the monitor's, `false` a watch's.
+        Strayed(&'static [bool]),
         Dark(Duration),
         Slow,
         Socket(Vec<SocketEvent>),
@@ -569,6 +579,14 @@ mod tests {
                 Then::Appears => signals.send(Signal::Appears(Instant::now())).unwrap(),
                 Then::Netlink => signals.send(Signal::Netlink(Instant::now(), "addr")).unwrap(),
                 Then::Monitor => signals.send(Signal::Monitor(Instant::now(), "satisfied lo0".into())).unwrap(),
+                Then::Strayed(words) => {
+                    signals.send(Signal::OnSource([127, 0, 0, 9].into())).unwrap();
+                    for &monitor in words {
+                        let line = "satisfied lo0".to_string();
+                        let at = Instant::now();
+                        signals.send(if monitor { Signal::Monitor(at, line) } else { Signal::Watch(at, line) }).unwrap();
+                    }
+                }
                 Then::Dark(d) => {
                     dark.store(true, Ordering::Relaxed);
                     tokio::time::sleep(d).await;
@@ -727,6 +745,29 @@ mod tests {
         let rows = rows_of(40, 1 << 20, &flags, Then::Monitor).await;
         assert_eq!(count(&rows, "monitor", "satisfied lo0"), 1);
         assert_eq!(count(&rows, "dial", "src=127.0.0.3 bound=127.0.0.3"), 1);
+        assert_eq!(count(&rows, "change", ""), 0);
+        assert_eq!(count(&rows, "end", "conns=1"), 1);
+    }
+
+    /// Under the OS trigger, a path monitor's update after which the first held source is another moves the session
+    /// once, and a second update on that source moves nothing more.
+    #[tokio::test]
+    async fn a_monitor_update_whose_held_source_changed_makes_one_change() {
+        let flags = [&FILL[..], &["--mode", "migrate", "--sources", "10.255.255.254,127.0.0.3"]].concat();
+        let rows = rows_of(40, 1 << 20, &flags, Then::Strayed(&[true, true])).await;
+        assert_eq!(count(&rows, "monitor", "satisfied lo0"), 2);
+        assert_eq!(count(&rows, "change", "os src=127.0.0.9->127.0.0.3"), 1);
+        assert_eq!(count(&rows, "change", ""), 1);
+        assert_eq!(count(&rows, "move", "socket=1"), 1);
+        assert_eq!(count(&rows, "end", "conns=1"), 1);
+    }
+
+    /// A watch line is logged and acted on under no trigger, even when the first held source changed.
+    #[tokio::test]
+    async fn a_watch_line_moves_nothing() {
+        let flags = [&FILL[..], &["--mode", "migrate", "--sources", "10.255.255.254,127.0.0.3"]].concat();
+        let rows = rows_of(40, 1 << 20, &flags, Then::Strayed(&[false])).await;
+        assert_eq!(count(&rows, "watch", "satisfied lo0"), 1);
         assert_eq!(count(&rows, "change", ""), 0);
         assert_eq!(count(&rows, "end", "conns=1"), 1);
     }

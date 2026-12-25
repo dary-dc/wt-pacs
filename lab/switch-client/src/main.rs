@@ -79,6 +79,9 @@ pub struct Args {
     /// `sh -c CMD` for the run's length; each line it writes is the OS's word (Apple's path monitor).
     #[arg(long)]
     pub monitor: Option<String>,
+    /// `sh -c CMD` for the run's length; each line it writes is a `watch` row, never acted on (the routing socket).
+    #[arg(long)]
+    pub watch: Option<String>,
     /// The sources to bind, in order of preference; the first one held stands in for the route's.
     #[arg(long, value_delimiter = ',')]
     pub sources: Vec<std::net::IpAddr>,
@@ -134,10 +137,10 @@ fn main() -> Result<()> {
         let _ = wtransport::tls::rustls::crypto::ring::default_provider().install_default();
         #[cfg(any(target_os = "linux", target_os = "android"))]
         watch_netlink(signals.clone());
-        let _monitor = match &args.monitor {
-            Some(command) => Some(monitor(command, signals)?),
-            None => None,
-        };
+        let _children = [(&args.monitor, run::Signal::Monitor as Word), (&args.watch, run::Signal::Watch)]
+            .into_iter()
+            .filter_map(|(command, word)| command.as_ref().map(|c| lines(c, word, signals.clone())))
+            .collect::<Result<Vec<_>>>()?;
         run::run(&args, rows, watch).await
     })
 }
@@ -155,8 +158,10 @@ fn watch_netlink(signals: tokio::sync::mpsc::UnboundedSender<run::Signal>) {
     }
 }
 
-/// Each line `command` writes is sent as `Signal::Monitor`, stamped on arrival; the child dies with the handle.
-fn monitor(command: &str, signals: tokio::sync::mpsc::UnboundedSender<run::Signal>) -> Result<tokio::process::Child> {
+type Word = fn(Instant, String) -> run::Signal;
+
+/// Each line `command` writes is sent as `word`, stamped on arrival; the child dies with the handle.
+fn lines(command: &str, word: Word, signals: tokio::sync::mpsc::UnboundedSender<run::Signal>) -> Result<tokio::process::Child> {
     use tokio::io::AsyncBufReadExt;
     let mut child = tokio::process::Command::new("sh")
         .arg("-c")
@@ -165,11 +170,11 @@ fn monitor(command: &str, signals: tokio::sync::mpsc::UnboundedSender<run::Signa
         .stdout(std::process::Stdio::piped())
         .kill_on_drop(true)
         .spawn()
-        .with_context(|| format!("--monitor {command}"))?;
+        .with_context(|| format!("sh -c {command}"))?;
     let mut lines = tokio::io::BufReader::new(child.stdout.take().context("no stdout")?).lines();
     tokio::spawn(async move {
         while let Ok(Some(line)) = lines.next_line().await {
-            if signals.send(run::Signal::Monitor(Instant::now(), line)).is_err() {
+            if signals.send(word(Instant::now(), line)).is_err() {
                 break;
             }
         }
@@ -185,7 +190,7 @@ mod tests {
     #[tokio::test]
     async fn each_monitor_line_is_one_signal() {
         let (signals, mut got) = tokio::sync::mpsc::unbounded_channel();
-        let _child = monitor("printf 'satisfied en0\\nunsatisfied\\n'", signals).unwrap();
+        let _child = lines("printf 'satisfied en0\\nunsatisfied\\n'", run::Signal::Monitor, signals).unwrap();
         for want in ["satisfied en0", "unsatisfied"] {
             match got.recv().await {
                 Some(run::Signal::Monitor(_, line)) => assert_eq!(line, want),

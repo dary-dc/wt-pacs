@@ -1,5 +1,5 @@
 """Rounds of (arm, cut) in a seeded order: switch-client from a feth address, the cut deleting it.
-docs/transport/evidence/native-change-on-apple.md §Protocol"""
+docs/transport/evidence/native-change-on-apple.md §Protocol; --trigger stall, §The failed send as the word"""
 import argparse
 import json
 import random
@@ -37,25 +37,32 @@ def main():
     p.add_argument("--per-cell", type=int, default=6)
     p.add_argument("--checks", type=int, default=2)
     p.add_argument("--seed", type=int, default=1225)
+    p.add_argument("--trigger", choices=("os", "stall"), default="os")
+    p.add_argument("--watch", help="a command whose lines the client logs only")
     a = p.parse_args()
     with open(a.out / "rounds.jsonl", "w") as log:
-        for order, (arm, cut, heard) in enumerate(rounds(a.per_cell, a.checks, a.seed)):
+        for order, (arm, cut, counted) in enumerate(rounds(a.per_cell, a.checks, a.seed)):
+            stall_check = a.trigger == "stall" and not counted
+            heard = counted or stall_check
+            trigger = "os" if stall_check else a.trigger
             restore()
             time.sleep(2)
-            rows = a.out / f"{order:02}-{arm}-{cut}{'' if heard else '-dropped'}.tsv"
-            line = [a.client, "--url", a.url, "--cert-sha256", a.cert_sha256, "--mode", arm, "--trigger", "os",
+            rows = a.out / f"{order:02}-{arm}-{cut}{'' if counted else '-os' if stall_check else '-dropped'}.tsv"
+            line = [a.client, "--url", a.url, "--cert-sha256", a.cert_sha256, "--mode", arm, "--trigger", trigger,
                     "--ask", "pace", "--pace-ms", "100", "--frames", "0-63", "--timeout-s", "40",
                     "--sources", f"{WIFI[1]},{MOBILE[1]}", "--rows", str(rows)]
             if heard:
                 line += ["--monitor", a.monitor]
+            if a.watch:
+                line += ["--watch", a.watch]
             if cut == "loss":
                 line += ["--switch", f"first_byte:{CUT_AT_FRAME}={CUT}"]
             done = subprocess.run(line, capture_output=True, text=True)
-            row = {"order": order, "arm": arm, "cut": cut, "monitor": heard, "exit": done.returncode,
+            row = {"order": order, "arm": arm, "cut": cut, "monitor": heard, "trigger": trigger, "exit": done.returncode,
                    "rows": rows.name, "stderr": done.stderr[-400:]}
             log.write(json.dumps(row) + "\n")
             log.flush()
-            print(json.dumps({k: row[k] for k in ("order", "arm", "cut", "monitor", "exit")}), flush=True)
+            print(json.dumps({k: row[k] for k in ("order", "arm", "cut", "monitor", "trigger", "exit")}), flush=True)
     restore()
 
 

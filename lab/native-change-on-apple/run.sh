@@ -37,6 +37,10 @@ sudo ifconfig feth1 inet 10.78.1.2/24 up
     for src in 10.78.0.2 10.78.1.2; do sudo route -n add -host "$src" -interface lo0; route -n get "$src" | grep interface; done
     python3 lab/native-change-on-apple/round_trip.py "$SERVER" 10.78.0.2 10.78.1.2
   fi
+  echo "--- route -n monitor into a file, an alias added and removed on lo0, then killed: lines here were written at once"
+  route -n monitor > "$RUN/route-check.txt" 2>&1 & R=$!; sleep 1
+  sudo ifconfig lo0 alias 10.77.0.9; sleep 0.5; sudo ifconfig lo0 -alias 10.77.0.9; sleep 1; kill $R
+  grep -c . "$RUN/route-check.txt" || true; grep -E '^RTM_' "$RUN/route-check.txt" || true
   echo "--- the path monitor, 3 s"
   "$RUN/path-monitor" & M=$!; sleep 3; kill $M
 } > "$RUN/where.txt" 2>&1

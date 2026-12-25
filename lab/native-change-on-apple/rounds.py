@@ -4,8 +4,9 @@ import json
 import sys
 from pathlib import Path
 
-COLUMNS = ("order arm cut monitor end monitor_ms change_ms acted_ms resume_ms whole sent_per_needed conns "
-           "send_errors first_monitor_after_cut").split()
+COLUMNS = ("order arm cut monitor trigger end monitor_ms change_ms acted_ms resume_ms whole sent_per_needed conns "
+           "send_errors first_monitor_after_cut deladdr_ms why send_error_from_deladdr_ms change_from_deladdr_ms "
+           "acted_from_deladdr_ms next_whole_from_deladdr_ms").split()
 
 
 def read(path):
@@ -32,6 +33,10 @@ def summary(round_, rows):
     acted = next((r for r in rows if r[1] in ("move", "dial") and r[0] > (at or 0) and "conn=0 " not in r[4]), None)
     resume = first(rows, "last_byte", at) if at is not None else None
     whole = {r[2]: r[3] for r in rows if r[1] == "last_byte"}
+    deladdr = next((r for r in rows if r[1] == "watch" and r[4].startswith("RTM_DELADDR") and r[0] >= (at or 0)), None)
+    zero = deladdr and deladdr[0]
+    send_error = first(rows, "send_error", zero) if zero else None
+    next_whole = first(rows, "last_byte", change[0]) if change else None
     end = next((r[4] for r in rows if r[1] == "end"), "none")
     fields = dict(f.split("=", 1) for f in end.split()[1:] if "=" in f)
     needed = sum(whole.values())
@@ -44,6 +49,12 @@ def summary(round_, rows):
         "whole": f"{len(whole)}/64", "sent_per_needed": f"{sent / needed:.3f}" if needed and sent else "-",
         "conns": fields.get("conns", "-"), "send_errors": sum(1 for r in rows if r[1] == "send_error"),
         "first_monitor_after_cut": monitor[4].replace("\t", " ") if monitor else "-",
+        "trigger": round_.get("trigger", "os"), "deladdr_ms": ms(zero, at),
+        "why": change[4].split()[0] if change else "-",
+        "send_error_from_deladdr_ms": ms(send_error and send_error[0], zero),
+        "change_from_deladdr_ms": ms(change and change[0], zero),
+        "acted_from_deladdr_ms": ms(acted and acted[0], zero),
+        "next_whole_from_deladdr_ms": ms(next_whole and next_whole[0], zero),
     }
 
 
