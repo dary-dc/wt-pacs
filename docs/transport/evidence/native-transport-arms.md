@@ -5,7 +5,8 @@ is blind (§8). **The protocol; what is measured is in §11 alone.** Every predi
 **derived**); a number from a run cites its file. This page is pushed before the first counted row, and the run cites
 the commit that holds it. An amendment goes in before a counted row or not at all. Amended 2026-12-25, before any
 counted row, after the smoke (runs 51818801866 and 51820548735, not counted): when each arm re-asks the fill's remainder
-(§5), and a native client holds its connection until the driver has read the server's sockets.*
+(§5), and a native client holds its connection until the driver has read the server's sockets; after the pilot (run
+51825288622), bytes as the relay counts them (§6).*
 
 ## 1 · The decision
 
@@ -106,8 +107,10 @@ stock nginx over HTTP/3 (its sender cannot be set, `exact-frames-under-loss.md` 
 a frame's last byte. **F** (the fill), **J** (the jump), **G** (the largest wait between in-order completions) decide;
 F0, JF, G99 inform. Added here, informing only:
 
-* **B** and **BJ**, bytes sent per byte needed (the relay's `server->client` offered over the frames' envelopes), as
-  [`sent-bytes.md`](sent-bytes.md) defines them for the harness.
+* **BR** and **BRJ**, bytes sent per byte needed: the relay's `server->client` offered bytes (IP packets) over the
+  frames' envelopes, every arm alike. *Amended after the pilot, before any counted row*: the page said B and BJ as
+  [`sent-bytes.md`](sent-bytes.md) defines them, which need the server's telemetry build for the QUIC arms; this run's
+  server has none, so B and BJ exist for the TCP arms only and are not read.
 * **CPU**, plain visits: the client process's user and system time over the visit plus the server process's
   (`clientCpuMs + server.cpuMs`, ms). A native arm only: a browser's processes are not counted. *Theory*: this is a
   Linux x86 runner's, never a phone's.
