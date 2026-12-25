@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 01:18 UTC
-heartbeat: 2026-12-25 01:35 UTC
+heartbeat: 2026-12-25 01:36 UTC
 by: pe3iKSnZ
-outputs: claude/app-features-by-route, ded7ccb6f
+outputs: claude/app-features-by-route, 5f1cca602
 
 ## Resume
 
+2026-12-25 01:36 UTC: 01:47 setup run 51701988023 failed to build (TCP_USER_TIMEOUT on macOS), fixed 5f1cca602, amendment in probe.md; counted run 51702851164 (protocols 2, 3); next: its artifact into probe/51702851164/, results; follow-up row for items 11, 13
 2026-12-25 01:35 UTC: 01:35 protocol 3 (Lockdown) df867b9a9, its tools ded7ccb6f; runs 51701988023 (40623f45b, protocol 2) and the next (ded7ccb6f, protocols 2+3) of wkwebview-webtransport.yml; next: download artifacts into docs/app/evidence/features-by-route/probe/<run>/webtransport/, write results; items 11, 13 to a follow-up row
 2026-12-25 01:29 UTC: 01:30 tools pushed 40623f45b (wkwebview-webtransport.yml; local Chromium check: all three arms exact). Next: read the run (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/app-features-by-route), copy its artifact to probe/<run>/webtransport/, write §Results 2; then part (2) items 11-13
 2026-12-25 01:23 UTC: 02:00 protocol 2 pre-registered ebe144246 (probe.md §Protocol 2); next: wt_server.py --max-sessions + settings log, features.js series case, ios-webtransport.sh, new workflow wkwebview-webtransport.yml; push, wait for the run
