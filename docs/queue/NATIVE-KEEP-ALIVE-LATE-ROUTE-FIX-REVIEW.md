@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 00:25 UTC
-heartbeat: 2026-12-25 00:26 UTC
+heartbeat: 2026-12-25 00:27 UTC
 by: kVRr6LY8
-outputs: (none yet)
+outputs: claude/work-ledger 10c831c91 (findings); reviewed claude/native-keep-alive-late-route 2448c66c7, PR 845
 
 ## Resume
 
@@ -10,3 +10,11 @@ outputs: (none yet)
 2026-12-25 00:25 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 12-25: B1 closed, nothing else changed, no blocker, no minors. ready to merge: claude/native-keep-alive-late-route, 2448c66c7 (PR 845, into claude/native-keep-alive-arm), not merged.
+Rechecked from every rows.tsv: the new column times each run from the client's netlink del_addr (Wi-Fi lost), one per run, within 0.01-0.28 ms of the first del_route; resumes C0 243-279, C0-ka 241-277, E-err 243-278 ms (measured); E-err below C0-ka 8 of 20, below C0 13 of 20; the 12-24 cell's 14 of 20 holds on both origins.
+Code: test passes, five mutants redone here each fail it; both runs.tsv regenerate byte-identical, first six columns unchanged; comment budget ok; line doc 12 287 B on the merged tree (the target is an ancestor). Pcaps not re-read.
+Fixtures and limits: one GitHub runner, netem emulation (12-25) and emulate.sh (12-24); no phone, no radio; times only between arms on one machine. Full gate not run (no built WASM client here); the touched steps run by hand.
+Line doc on the fix branch still says "Fix review next": not this row's branch, left for the merge.
+Findings: docs/queue/NATIVE-KEEP-ALIVE-LATE-ROUTE-FIX-REVIEW/findings.md.
+For the owner: the corrected page now times every arm from the same moment, the client losing Wi-Fi, and on that clock all three resume within 241-279 ms. I recomputed this from the raw rows and it holds. So migration shows no lead in this cell, and the fix can be merged.
