@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Claim: scripts/demo-pair.sh serves a pair whole from one server: the page's two transport files name the dialled
-# address and port and each series' /id/ segment, the server serves both under --root and admits the page at its bound
+# Claim: scripts/demo-pair.sh serves a pair whole from one server: the page's one transport file names the dialled
+# address and port and the view's /id/ segment, none is served for the exact series, the server serves both under --root and admits the page at its bound
 # address and its loopback ones when dialled at another host (a phone on the LAN, or over adb reverse), the static host
 # serves both series' metadata, and stopping the starter stops both.
 set -euo pipefail
@@ -17,11 +17,13 @@ BIND=127.0.0.2 DIAL=10.9.8.7 DIAL_PORTS="5433" scripts/demo-pair.sh "$T" smoke-q
 pair=$!
 for _ in $(seq 300); do grep -q 'demo pair ready' "$T/out" && break; kill -0 $pair 2>/dev/null || break; sleep 0.1; done
 grep -q 'demo pair ready' "$T/out" || { cat "$T/out"; echo "FAIL: the pair did not come up"; exit 1; }
-get() { python3 -c 'import sys, urllib.request; print(urllib.request.urlopen("http://127.0.0.2:8765" + sys.argv[1]).read().decode())' "$1"; }
+get() { python3 -c 'import sys, urllib.request, urllib.error
+try: print(urllib.request.urlopen("http://127.0.0.2:8765" + sys.argv[1]).read().decode())
+except urllib.error.HTTPError as e: print(e.code)' "$1"; }
 fails=0
 expect() { [[ "$2" == *"$3"* ]] || { echo "FAIL: $1: $2"; fails=$((fails + 1)); }; }
 expect "the page's transport file" "$(get /wt/dev-transport.json)" '"wt_url": "https://10.9.8.7:5433/id/736d6f6b652d7138"'
-expect "the exact series' transport file" "$(get /wt/smoke/dev-transport.json)" '"wt_url": "https://10.9.8.7:5433/id/736d6f6b65"'
+expect "no exact series' transport file" "$(get /wt/smoke/dev-transport.json)" '404'
 expect "the metadata" "$(get /series/metadata)" '"lossy"'
 expect "the exact series' metadata" "$(get /series/smoke/metadata)" '"exact"'
 expect "the server's root" "$(pgrep -af 'series-server --port 4433 ')" "--root target/demo-pair/root"
@@ -37,4 +39,4 @@ sleep 0.5
 left=$( (pgrep -af "$T/"; pgrep -af "port 4433 --root target/demo-pair/root") || true)
 [[ -z "$left" ]] || { echo "FAIL: left running after the starter stopped: $left"; fails=$((fails + 1)); }
 [[ $fails -eq 0 ]] || exit 1
-echo "ok: the pair served whole from one server, each transport file naming its series, and stopped with its starter"
+echo "ok: the pair served whole from one server, its one transport file naming the view, and stopped with its starter"
