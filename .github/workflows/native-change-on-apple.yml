@@ -5,7 +5,7 @@ name: native-change-on-apple
 on:
   push:
     branches: [claude/native-change-on-apple]
-    paths: [lab/native-change-on-apple/**, lab/switch-client/**, .github/workflows/native-change-on-apple.yml]
+    paths: [lab/native-change-on-apple/**, lab/switch-client/**, lab/safari-session/macos_build.py, .github/workflows/native-change-on-apple.yml]
 
 permissions:
   contents: read
