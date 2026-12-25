@@ -6,7 +6,7 @@ phone. Standard library only.
   switches.py --base URL --transport FILE --out rows.jsonl --arm NAME=QUERY [--arm ...]
               [--rounds 4 | --order A,B;B,A] [--switch wifi-off@8 --switch wifi-on@20] [--fill 64] [--pace 937]
               [--seed N | --offsets MS,...] [--settle 20] [--budget S] [--page PATH] [--ready JS] [--ready-at JS] [--done JS] [--result JS]
-              [--net-log FILE] [--mobile-data-always-on 0|1] [--adb "adb -s SERIAL"] [--port 9222] [--simulate]
+              [--net-log FILE] [--mobile-data-always-on 0|1] [--adb "adb -s SERIAL"] [--package PKG] [--port 9222] [--simulate]
 """
 import argparse
 import json
@@ -122,14 +122,14 @@ def check_transport(base, path, served=None):
 
 
 class Phone:
-    def __init__(self, adb, port):
+    def __init__(self, adb, port, package):
         self.adb, self.port = adb, port
-        subprocess.run(adb + ["forward", f"tcp:{port}", "localabstract:chrome_devtools_remote"], check=True,
-                       stdout=subprocess.DEVNULL)
+        self.package = devtools.browser_package(adb, package)
+        devtools.forward(adb, port, self.package)
 
     def open(self, url):
         subprocess.run(self.adb + ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", shlex.quote(url),
-                                   "com.android.chrome"], check=True, stdout=subprocess.DEVNULL)
+                                   self.package], check=True, stdout=subprocess.DEVNULL)
 
     def switch(self, action, page):
         subprocess.run(self.adb + ["shell", "cmd", "wifi", "set-wifi-enabled", "enabled" if WIFI[action] else "disabled"],
@@ -264,7 +264,7 @@ def run(a):
     if len(offsets) != len(plan):
         raise SystemExit(f"STOP: --offsets gives {len(offsets)} offsets for {len(plan)} rounds")
     check_transport(a.base, a.transport)
-    device = Simulated(a.port) if a.simulate else Phone(a.adb, a.port)
+    device = Simulated(a.port) if a.simulate else Phone(a.adb, a.port, a.package)
     if a.mobile_data_always_on is not None:
         fix_always_on(device, a.mobile_data_always_on)
     stale = stale_tabs(a.port, a.base, a.page)
@@ -326,6 +326,7 @@ def parse(argv=None):
     ap.add_argument("--mobile-data-always-on", choices=["0", "1"], help="written before the cell, read before each try; a phone run needs it")
     ap.add_argument("--adb", type=shlex.split, default=[os.path.expanduser("~/opt/platform-tools/adb")])
     ap.add_argument("--port", type=int, default=9222)
+    ap.add_argument("--package", help="the browser under test, on a phone a channel of its own (com.chrome.beta)")
     ap.add_argument("--simulate", action="store_true", help="desktop Chromium, each switch simulated in the page")
     a = ap.parse_args(argv)
     if a.simulate and (a.net_log or a.mobile_data_always_on):

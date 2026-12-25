@@ -6,7 +6,11 @@ import hashlib
 import http.server
 import io
 import json
+import os
+import shutil
 import socket
+import subprocess
+import tempfile
 import struct
 import sys
 import threading
@@ -243,6 +247,111 @@ class OpenTab(unittest.TestCase):
         port = self.stand_in([])
         with self.assertRaises(urllib.error.HTTPError):
             devtools.open_tab(port, self.URL)
+
+
+FAKE_ADB = f"""#!{sys.executable}
+import json, os, sys
+here = os.path.dirname(sys.argv[0])
+device = json.load(open(os.path.join(here, "device.json")))
+with open(os.path.join(here, "argv"), "a") as f:
+    f.write(json.dumps(sys.argv[1:]) + "\\n")
+args = sys.argv[1:]
+if args[:2] == ["shell", "pidof"]:
+    print(device["pids"].get(args[2], ""))
+elif args[:1] == ["shell"] and "getprop" in args[1]:
+    print(device["qemu"])
+elif args[:2] == ["forward", "--remove"]:
+    os.remove(os.path.join(here, "forwarded"))
+elif args[:1] == ["forward"]:
+    open(os.path.join(here, "forwarded"), "w").write(args[2].removeprefix("localabstract:"))
+"""
+
+
+class Device:
+    """A fake adb and the DevTools endpoint behind its forward: each abstract socket answers as its browser, a name
+    nobody holds closes the connection as adb's forward does."""
+
+    def __init__(self, test, sockets, pids, qemu="0"):
+        self.dir = tempfile.mkdtemp()
+        test.addCleanup(shutil.rmtree, self.dir)
+        with open(os.path.join(self.dir, "device.json"), "w") as f:
+            json.dump({"sockets": sockets, "pids": pids, "qemu": qemu}, f)
+        self.adb = os.path.join(self.dir, "adb")
+        with open(self.adb, "w") as f:
+            f.write(FAKE_ADB)
+        os.chmod(self.adb, 0o755)
+        here = self.dir
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *_):
+                pass
+
+            def do_GET(self):
+                try:
+                    package = sockets.get(open(os.path.join(here, "forwarded")).read())
+                except FileNotFoundError:
+                    package = None
+                if package is None:
+                    self.close_connection = True
+                    return
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(json.dumps({"Android-Package": package}).encode())
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        test.addCleanup(server.shutdown)
+        self.port = server.server_address[1]
+
+    def calls(self):
+        with open(os.path.join(self.dir, "argv")) as f:
+            return [json.loads(line) for line in f]
+
+
+STABLE, BETA = "com.android.chrome", "com.chrome.beta"
+
+
+class Forward(unittest.TestCase):
+    def test_two_channels_in_either_order_each_gets_its_own_socket(self):
+        """Whichever channel started first holds the plain name; asked for either, the forward ends on the socket that
+        answers as that package, never on the other channel's."""
+        for first, second in ((STABLE, BETA), (BETA, STABLE)):
+            sockets = {"chrome_devtools_remote": first, "chrome_devtools_remote_222": second}
+            d = Device(self, sockets, {first: "111", second: "222"})
+            for package in (first, second):
+                name = devtools.forward([d.adb], d.port, package, within_s=0)
+                self.assertEqual(sockets[name], package)
+                self.assertEqual(devtools.answering_package(d.port), package)
+
+    def test_no_socket_of_the_named_browser_stops_and_leaves_nothing_forwarded(self):
+        """Only the person's own Chrome running: asked for the channel under test, it stops rather than attach to it."""
+        d = Device(self, {"chrome_devtools_remote": STABLE}, {STABLE: "111"})
+        with self.assertRaises(SystemExit) as stop:
+            devtools.forward([d.adb], d.port, BETA, within_s=0)
+        self.assertIn(BETA, str(stop.exception))
+        self.assertEqual(d.calls()[-1], ["forward", "--remove", f"tcp:{d.port}"])
+        self.assertIsNone(devtools.answering_package(d.port))
+
+    def test_a_phone_has_no_default_browser_and_an_emulator_has_its_chrome(self):
+        """With no package named a phone stops before any forward; an emulator takes its own Chrome; a named package is
+        taken as named."""
+        phone = Device(self, {"chrome_devtools_remote": STABLE}, {STABLE: "111"})
+        with self.assertRaises(SystemExit):
+            devtools.forward([phone.adb], phone.port, None, within_s=0)
+        self.assertFalse(any(c[0] == "forward" for c in phone.calls()))
+        emulator = Device(self, {"chrome_devtools_remote": STABLE}, {STABLE: "111"}, qemu="1")
+        self.assertEqual(devtools.browser_package([emulator.adb], None), STABLE)
+        self.assertEqual(devtools.browser_package([phone.adb], BETA), BETA)
+
+    def test_the_command_line_forwards_to_the_named_browser_and_refuses_an_unnamed_one_on_a_phone(self):
+        """The shell scripts' form: `forward` exits 0 on the named browser's socket; `package` with none named fails."""
+        d = Device(self, {"chrome_devtools_remote": STABLE, "chrome_devtools_remote_222": BETA}, {STABLE: "111", BETA: "222"})
+        script = str(Path(devtools.__file__))
+        ok = subprocess.run([sys.executable, "-I", script, "--adb", d.adb, "--port", str(d.port), "--package", BETA, "forward"])
+        self.assertEqual(ok.returncode, 0)
+        self.assertEqual(devtools.answering_package(d.port), BETA)
+        refused = subprocess.run([sys.executable, "-I", script, "--adb", d.adb, "package"], capture_output=True, text=True)
+        self.assertNotEqual(refused.returncode, 0)
+        self.assertIn("name the browser under test", refused.stderr)
 
 
 if __name__ == "__main__":

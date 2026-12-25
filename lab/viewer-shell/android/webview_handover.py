@@ -16,7 +16,7 @@ devtools = handover.devtools
 PKG = "net.wtpacs.viewershell"
 
 
-def forward(adb, port):
+def forward(adb, port, package):
     """The shell's WebView socket is named by its process, so it is forwarded at each round's start."""
 
 
