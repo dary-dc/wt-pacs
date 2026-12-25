@@ -311,6 +311,12 @@ On `macos-15` Safari's own stall at the seventh frame (about 266 KB) may be the 
 silence, the prediction is the same. What the stand-ins lack: no handover, no new address, no iPhone; a minimized
 window is a return from away, not a locked phone.
 
+**Run 1 void** (`51844848687` at `47e1186a0`, 2026-12-25): the harness read `navigator.connection` from a worker before
+the return, and that script hung to WebDriver's timeout, so every `return` round's return came after Safari's own
+silence had already moved the page (the minimize after the session's last byte: about 280 KB on macos-15, Safari's
+own stall; 400 KB on macos-26, the relay's). Both images, 9 of 9 rounds each: 1 session, then the WebSocket, 40/40 exact. No arm is counted from it ([rows](../../../lab/fallback-switch-without-type/rows/)). The
+fix, before run 2: the network is read after the round, with a 2 s bound; arms, order and predictions unchanged.
+
 ## Scope
 
 Reading of `claude/release-v0` `aa8e4958e`; measurements quoted from their pages with their fixtures: Safari on two

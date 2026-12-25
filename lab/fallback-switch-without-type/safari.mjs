@@ -119,8 +119,9 @@ async function call(method, p, body) {
   return v;
 }
 
-/** What the page's realm and a worker's say of the network: the Network Information API and `onLine`. */
+/** What the page's realm and a worker's say of the network, read after the round so it delays nothing before the return. */
 const NETWORK = `const done = arguments[arguments.length - 1];
+setTimeout(() => done({ page: { connection: typeof navigator.connection, onLine: navigator.onLine }, worker: "no answer in 2 s" }), 2000);
 const w = new Worker(URL.createObjectURL(new Blob(["postMessage({ connection: typeof navigator.connection, onLine: navigator.onLine })"], { type: "text/javascript" })));
 w.onmessage = (e) => done({ page: { connection: typeof navigator.connection, onLine: navigator.onLine }, worker: e.data });`;
 const SEEN = `if (!window.__seen) { window.__seen = []; document.addEventListener("visibilitychange", () => window.__seen.push(document.visibilityState)); } return window.__seen;`;
@@ -150,13 +151,13 @@ async function round(arm) {
     });
     await call("POST", `/session/${sid}/url`, { url: PAGES[tree] });
     await call("POST", `/session/${sid}/execute/sync`, { script: SEEN, args: [] });
-    const network = await call("POST", `/session/${sid}/execute/async`, { script: NETWORK, args: [] }).catch((e) => ({ error: e.message }));
     let returned = null;
     if (away) {
       for (let n = 0; n < 200 && ![...udp.clients.values()].some((c) => c.sent >= 76_000); n++) await sleep(25);
       returned = { atBytes: Math.max(0, ...[...udp.clients.values()].map((c) => c.sent)), ...(await returnFromAway(sid)) };
     }
     const r = await result;
+    const network = await call("POST", `/session/${sid}/execute/async`, { script: NETWORK, args: [] }).catch((e) => ({ error: e.message }));
     const frames = r.frames ?? [];
     return { safari: v.capabilities.browserVersion, network, returned, overWebSocket: r.overWebSocket ?? null, resumes: r.resumes ?? null,
       sessions: udp.clients.size, sentPerSession: [...udp.clients.values()].map((c) => c.sent), webSockets: tcp.connections,
