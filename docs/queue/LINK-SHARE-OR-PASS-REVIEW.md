@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 17:37 UTC
-heartbeat: 2026-12-25 17:40 UTC
+heartbeat: 2026-12-25 17:44 UTC
 by: 4cYEvzc2
-outputs: (none yet)
+outputs: docs/queue/LINK-SHARE-OR-PASS-REVIEW/findings.md, ledger 19487ef2e, PR 899 not merged
 
 ## Plan
 
@@ -24,3 +24,11 @@ Decided: whether `docs/app/evidence/link-share-or-pass.md` (PR 899, `claude/link
 2026-12-25 17:37 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, blind, read only: PR 899 (`claude/link-share-or-pass` db6d70d5b) reviewed; one blocker, not merged. Findings: `docs/queue/LINK-SHARE-OR-PASS-REVIEW/findings.md`; the reviewer's own count, pushed before the page was read: `count.md` (ledger 0de6a1b25).
+Count from source (Chromium 162.0.8239.0, quiche 625458a8, WebKit-7626.1.17.10.8), derived: Android's own WebTransport 3 + D; WKWebView's 3 + D from the document, 4 + D from a worker, its main thread always in the path. This agrees with the page. About 25 quoted lines checked at their tags, all as given.
+B1: the port carrying `byte[]` is 3 + D only above 64 KiB. At or below 64 KiB the BigBuffer is inline and mojo copies it into the message (`array_serialization.h:144`), so it is 4 + D, a floor. The "tie by the port" in the answer, §5 and the owner's paragraph depends on size. The decision does not move: shared memory, at 1 + D, still beats the browser's own.
+m1: WebView's network service in the app's process is derived (`aw_main_delegate.cc:255-257`), not theory. m2: iOS BYOB reads cost one copy more (`ReadableByteStreamController.cpp:324`), and the client's `readMin` mode uses them. m3: a way not named: files under `loadFileURL` (WA a15). It is out because of the origin, and theory says it is no cheaper than the scheme.
+Appended: LINK-SHARE-OR-PASS-FIX (it takes B1 and m1 to m3, one commit on PR 899) and its review.
+Scope: one tag of each engine; closed iOS libraries and ipcz's carriage are not read; nothing was run or timed.
+Owner, in plain words: the earlier page's conclusion holds. On Android, an app's shared memory can hand each picture to our page with fewer copies than the browser's own connection makes. The app's message channel only ties with the browser for pieces over 64 KiB; smaller pieces cost one copy more. No new decision.
