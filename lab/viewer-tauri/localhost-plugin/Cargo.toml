@@ -1,4 +1,4 @@
-# tauri-plugin-localhost 2.4.0 as published, one change: docs/native/evidence/viewer-in-tauri.md (its own thread).
+# tauri-plugin-localhost 2.4.0 as published, its server the lab's to choose: docs/native/evidence/viewer-in-tauri.md (§The arms).
 [package]
 edition = "2024"
 rust-version = "1.90"

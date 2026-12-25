@@ -40,3 +40,10 @@ serve() {
   printf '{"wt_url": "https://127.0.0.1:%s/", "cert_sha256": "%s", "client": "%s", "ws_url": "%s"}\n' \
     "$SERVER_PORT" "$hash" "$client" "$url" >"$SITE/wt/dev-transport.json"
 }
+
+# The device's TCP sockets on the page's port 47200 (B860), as JSON: [local, remote, state, "tx_queue:rx_queue"] each.
+# Bytes waiting in a receive queue say which end has not read them: docs/native/evidence/viewer-in-tauri.md §Where the start stops.
+sockets() {
+  adb shell cat /proc/net/tcp /proc/net/tcp6 2>/dev/null \
+    | python3 -I -c 'import json, sys; print(json.dumps([l.split()[1:5] for l in sys.stdin if ":B860 " in l]))' || echo null
+}

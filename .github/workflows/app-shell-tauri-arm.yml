@@ -99,9 +99,10 @@ jobs:
     needs: series
     if: ${{ !contains(github.event.head_commit.message, '[ios]') }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 150
+    timeout-minutes: 340
     env:
       IMAGE: system-images;android-36;google_apis;x86_64
+      GRADLE_DIST: gradle-8.14.3
       SNAPSHOT: https://storage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/1779747
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -150,6 +151,23 @@ jobs:
           rustup target add x86_64-linux-android
           echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
           echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+      - name: The localhost plugin's own test, on the runner
+        run: |
+          sudo apt-get install -y -q libwebkit2gtk-4.1-dev libsoup-3.0-dev > /dev/null
+          (cd lab/viewer-tauri && cargo test -q --locked -p tauri-plugin-localhost)
+      - name: Gradle, for the plain shell
+        run: |
+          curl -sSLO "https://services.gradle.org/distributions/$GRADLE_DIST-bin.zip"
+          echo "$(curl -sSL "https://services.gradle.org/distributions/$GRADLE_DIST-bin.zip.sha256")  $GRADLE_DIST-bin.zip" | sha256sum -c
+          unzip -q "$GRADLE_DIST-bin.zip" -d /tmp
+          cat > /tmp/mirror.gradle <<'GRADLE'
+          def mirror = { it.maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" } }
+          beforeSettings { s ->
+              s.pluginManagement.repositories { mirror(delegate) }
+              s.dependencyResolutionManagement.repositories { mirror(delegate) }
+          }
+          GRADLE
+          echo "GRADLE=env JAVA_HOME=$JAVA_HOME_17_X64 /tmp/$GRADLE_DIST/bin/gradle -q --init-script /tmp/mirror.gradle" >> "$GITHUB_ENV"
       - name: The Chromium snapshot's WebView
         run: |
           curl -sSL "$SNAPSHOT/chrome-android-desktop.zip" -o chromium.zip
@@ -167,7 +185,7 @@ jobs:
         run: |
           adb shell dumpsys webviewupdate | grep -i "current webview package" | tee out/stock-webview.txt
           adb logcat -G 64M
-          ROUNDS=12 OUT=out lab/viewer-tauri/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json stock localhost localhost-serial
+          OUT=out lab/viewer-tauri/android/interleave.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json stock
       - name: The Chromium snapshot's WebView, made the provider
         if: always()
         run: |
@@ -175,7 +193,7 @@ jobs:
           adb shell cmd webviewupdate set-webview-implementation com.android.webview
           adb shell dumpsys webviewupdate | grep -i "current webview package" | tee out/snapshot-webview.txt
           grep -q "(com.android.webview" out/snapshot-webview.txt || { echo "the snapshot is not the provider: arm not run"; exit 1; }
-          OUT=out lab/viewer-tauri/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json snapshot localhost localhost-serial
+          OUT=out lab/viewer-tauri/android/interleave.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json snapshot
       - if: always()
         run: |
           python3 lab/viewer-shell/verdict.py out/rows.jsonl || true

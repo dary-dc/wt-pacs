@@ -1,6 +1,7 @@
 //! The lab's driver: the visits of docs/native/evidence/viewer-in-app-shell.md, their files as lab/viewer-shell's shells
 //! write them. Started with `visit.json` in the app's data folder: `page` (a path and query), `visit` (check or return)
-//! and `serve` (scheme: Tauri's own protocol; localhost: the localhost plugin; localhost-serial: its write in the loop).
+//! and `serve` (scheme: Tauri's own protocol; localhost: the localhost plugin; localhost-serial: its write in the loop;
+//! localhost-own: the plugin's files on a thread per connection, no tiny_http).
 use std::path::PathBuf;
 use std::sync::{mpsc, Mutex};
 use std::thread::{sleep, spawn};
@@ -8,15 +9,14 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde_json::{json, Value};
 use tauri::webview::PageLoadEvent;
+use tauri_plugin_localhost::Serving;
 use tauri::{App, AppHandle, Manager, RunEvent, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
 
 const DRIVE: &str = include_str!("../../viewer-shell/drive.js");
 const CHECK: &str = "globalThis.__viewerResult ? JSON.stringify({result: __viewerResult, userAgent: navigator.userAgent, \
     isolated: crossOriginIsolated, createWritable: typeof globalThis.FileSystemFileHandle?.prototype.createWritable}) : null";
 
-/// The page's status line, its load state and its last resources, so a visit that never loads says where it stopped.
-const PROGRESS: &str = "JSON.stringify({status: document.getElementById('status')?.textContent ?? null, readyState: document.readyState, \
-    resources: performance.getEntriesByType('resource').map(e => e.name.replace(location.origin, '') + ' ' + Math.round(e.responseEnd)).slice(-8)})";
+const PROGRESS: &str = include_str!("../../viewer-shell/progress.js");
 
 #[cfg(target_os = "android")]
 const SCHEME_ORIGIN: &str = "http://tauri.localhost";
@@ -65,9 +65,14 @@ pub fn open(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     let asked: Value = serde_json::from_str(&std::fs::read_to_string(dir.join("visit.json"))?)?;
     let page = asked["page"].as_str().unwrap_or("/client/viewer/index.html");
     let serve = asked["serve"].as_str().unwrap_or("scheme");
-    tauri_plugin_localhost::SERIAL.store(serve == "localhost-serial", std::sync::atomic::Ordering::Relaxed);
+    let serving = match serve {
+        "localhost-serial" => Serving::Serial,
+        "localhost-own" => Serving::PerConnection,
+        _ => Serving::Threaded,
+    };
+    let _ = tauri_plugin_localhost::SERVING.set(serving);
     let url = match serve {
-        "localhost" | "localhost-serial" => WebviewUrl::External(format!("http://127.0.0.1:{}{page}", crate::PORT).parse()?),
+        "localhost" | "localhost-serial" | "localhost-own" => WebviewUrl::External(format!("http://127.0.0.1:{}{page}", crate::PORT).parse()?),
         _ => WebviewUrl::CustomProtocol(format!("{SCHEME_ORIGIN}{page}").parse()?),
     };
     let visit = Visit {

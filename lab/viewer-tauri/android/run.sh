@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Every visit of docs/native/evidence/viewer-in-app-shell.md in the Tauri app on the booted emulator, once per way of
 # serving the page, rows appended to OUT/rows.jsonl.
-#   lab/viewer-tauri/android/run.sh SERIES.sbnd METADATA.json WEBVIEW_LABEL SERVE...   SERVE: scheme, localhost or localhost-serial;
+#   lab/viewer-tauri/android/run.sh SERIES.sbnd METADATA.json WEBVIEW_LABEL SERVE...   SERVE: scheme, localhost, localhost-serial or localhost-own;
 #   adb on PATH; TAURI= the tauri command; series-server, loopback-relay and client/transport/ts/dist/ws-session.js built
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -33,7 +33,7 @@ if [[ ! -f $apk ]]; then
 fi
 adb install -r "$apk" >/dev/null
 
-# Waits up to $2 seconds for the app's $1.json and prints it, or its last progress as a timeout.
+# Waits up to $2 seconds for the app's $1.json and prints it, or its last progress and the sockets as a timeout.
 wait_for() {
   local got
   for _ in $(seq "$2"); do
@@ -43,7 +43,7 @@ wait_for() {
   done
   got=$(adb exec-out run-as "$PKG" cat progress.json 2>/dev/null || true)
   [[ $got == '{'* ]] || got=null
-  echo "{\"timeout\": $got}"
+  echo "{\"timeout\": $got, \"sockets\": $(sockets)}"
 }
 
 # One visit: check (the page's own check) or return (drive.js's steps, the app sent home and brought back between them).
@@ -73,14 +73,11 @@ visit() {
 CHECK="/client/viewer/index.html?check=1&deadline=300"
 # Each round's order of the ways of serving, from SEED (docs/native/evidence/viewer-in-tauri.md §The arms).
 order() { python3 -I -c 'import random, sys; r = random.Random(f"{sys.argv[1]}-{sys.argv[2]}"); a = sys.argv[3:]; r.shuffle(a); print(*a)' "${SEED:-1224}" "$@"; }
-declare -A STOPPED=()
-for round in $(seq "$ROUNDS"); do
+# ROUND=<n> runs round n alone, so a job can interleave the shells round by round (android/interleave.sh).
+for round in ${ROUND:-$(seq "$ROUNDS")}; do
   for serve in $(order "$round" "$@"); do
-    [[ -z ${STOPPED[$serve]:-} ]] || continue
     adb shell pm clear "$PKG" >/dev/null
     visit "$serve" "$round" first check "$CHECK"
-    # A first visit that never reports will not report on a repeat: that way of serving stops, its row kept.
-    if tail -1 "$OUT/rows.jsonl" | grep -q '"result": {"timeout"'; then STOPPED[$serve]=1; continue; fi
     visit "$serve" "$round" again check "$CHECK"
     adb shell pm clear "$PKG" >/dev/null
     visit "$serve" "$round" return return "/client/viewer/index.html?preset=on-demand"
