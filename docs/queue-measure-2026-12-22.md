@@ -9263,6 +9263,12 @@ run. Read: whether each lives, frames whole of 64, `sent_per_needed`, connection
 act and to the next frame whole between arms (the runner's, interleaved, never a phone's). *Checked by:* the trigger
 set back to `os` (the monitor's), which must act on nothing, as the first run showed. Should the review of
 NATIVE-CHANGE-ON-APPLE find the first run's fixture wrong, that review's fix comes first.
+*From NATIVE-CHANGE-ON-APPLE-REVIEW (2026-12-25, M1 and m1 of its findings; no fix row of its own).* The cut's
+instant is known only within the `ifconfig` command's 41–182 ms, and the first run's "93–113 ms" to the failed send is
+the 100 ms pace (the refusal comes 0.1–0.8 ms after the next send). Before the first counted run: the kernel's own
+stamp of the loss beside the command's, the routing socket's lines (`route -n monitor`) through one more child the
+client logs and does not act on, and the waits read from it; and one test in `run.rs` that a monitor word whose first
+held source changed makes one change (the mutant dropping `Signal::Monitor`'s `on_os_word` survives today).
 
 ### NATIVE-CHANGE-ON-APPLE-SEND-ERROR-REVIEW
 
