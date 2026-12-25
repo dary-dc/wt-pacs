@@ -2,7 +2,7 @@
 
 *Decides:* the design of the server's write-ahead (what it begins, in which rank, what it lets go), and with it whether
 the page keeps an ask depth. Written 2026-12-25 on `claude/server-write-ahead` (from `claude/list-bounded` at
-`65689270a`). **Theory only: nothing here was built or timed.** Labels: **read** (code or a page here, at this
+`65689270a`). **Theory only: nothing here was built or timed.** Sections 1–6 and the items of §7 follow the question's numbered parts. Labels: **read** (code or a page here, at this
 branch), **source** (quoted from outside, fetched 2026-12-25), **derived** (arithmetic shown, or
 [`lab/write-ahead/table.py`](../../../lab/write-ahead/table.py)), **theory**. quinn is read at the repository's
 versions as patched: quinn-proto 0.11.19, quinn 0.11.11 (`scripts/patch_crate.sh`). Fixtures named: `dbts_b1`'s 2.15 MB
@@ -206,7 +206,10 @@ cost is the bound's wakes and the near-link refill case of §3. How often reader
   and little handed to the transport: (c)'s three parts. (The tool reading the draft returned quotes of at most 125
   characters; each above is whole as returned.)
 
-## 7 · Items 8–13
+## 7 · Items 7–13
+
+**7 · The bounded list's trial, amended** before its first counted row: two arms (R, the rank alone; LR, (c) on the
+list), B's prediction corrected, and refutations for each: [`list-with-a-bound.md`](../../design/evidence/list-with-a-bound.md) §5, *Amended 2026-12-25*.
 
 **8 · The page's own wait** (checked, read): confirmed: `serveWant` sends nothing new at four owed, and owed counts
 asks of past wants. Its share of today's 3.5 s is 0 (hidden behind the rank, §1); under a server re-rank alone it is
@@ -244,7 +247,7 @@ or 3 of whole ones (counting the newest frame and the in-flight bytes, 6 half fr
    reset (wastes the share sent; asked again costs it whole). **Pause; reset the oldest paused frame no longer wanted
    only when the newest frame's write would wait for the window**, or when stream credit runs out.
 
-That is the simple rule the brief proposed, with one change: the bound counts the newest want's bytes only. **What the
+That is the simple rule proposed with the question, with one change: the bound counts the newest want's bytes only. **What the
 page does with half a frame that never ends** (read, `frame-session.ts` `pumpFramedStream`): a reset makes the read
 throw; the catch drops the stream's bytes and leaves the frame's waiter armed, so the frame stays owed (it holds the
 depth and can trip the 3 s silence re-dial). Built, a reset stream must fail its waiter as *not landed, not lost*, so

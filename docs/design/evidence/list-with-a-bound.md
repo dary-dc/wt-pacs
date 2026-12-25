@@ -153,6 +153,11 @@ time) and §2's left path (a frame owed and never landed). **What the list says 
 bound. A bound on begun bytes could also be put under today's messages (A + 839 + the bound): by this theory that arm
 ties L on every cell, so if L wins, it wins by the bound, and the message's case is its lines (§6) and the cases of
 `protocol-metrics.md` §3. The trial runs that arm too (§5) so the two are not changed at once again.
+*Corrected 2026-12-25 (`../../transport/evidence/write-ahead.md` §2):* B does **not** tie L at a jump. Under B the
+page still holds four asks owed and withholds the new one, and the server serves `in_hand` in arrival order, so the
+three owed frames still go first: the bound moves them from quinn to the planner and changes nothing at the jump
+(theory: B's JUMP and BURST as A + 839's). If L wins there, it wins by the list's replacement of what is not begun,
+with the bound, not by the bound alone.
 
 **The advocates** (two sessions given the code and pages, none of this text; read only). *For A + 839:* it beats L on
 r40's steps at large frames (depth 4 against one begun; the depth-1 arm measured 1.45–1.51 s against 0.85–0.99), and
@@ -213,6 +218,30 @@ is worth a product row. (2) L not refuted and beats A + 839, B ties L: the bound
 lines and §3 of `protocol-metrics.md`; the owner chooses between a bound under today's messages and the list. (3) L
 beats A + 839 and B does not: the list is built in the product, after a design. (4) Everything ties: today's messages
 stay; the list's lines decide only if the owner wants them to.
+
+### Amended 2026-12-25, before the first counted row (`../../transport/evidence/write-ahead.md` §7 item 7)
+
+The arms keep the message, the bound and the rank apart. Each added arm under `--congestion bbr-bound`, the same binary;
+JUMP, BURST and SMALL at r40 and r150, in the seeded order with the others.
+
+| arm | message | bound | rank | predicted, r150 JUMP 2.15 MB (theory, `write-ahead.md` §4) | why |
+| --- | --- | --- | --- | --- | --- |
+| A + 839 | asks | none (quinn's window) | asks earliest first | 3.6–4.5 s | three owed frames ahead, the page's wait hidden behind them |
+| B | asks | `U < cwnd` | as A | **as A + 839** (was: ties L) | the owed asks wait in `in_hand`, still first |
+| **R** | asks, the page's new head sent at once (asks of a past want not counted against the depth) | none | newest want first, derived from the head (`write-ahead.md` item 9); a begun frame paused | first jump ≈ 1.3 s; BURST loses its order once paused frames fill the window | the rank alone, undone by memory (item 10) |
+| L | the list | `U < cwnd` | the walk; a begun frame finishes | 1.4–2.3 s | the begun frame's rest, and a next if begun |
+| **LR** | the list | the newest want's `U_new < cwnd` | as R; a frame with no byte sent reset at a new want; the oldest paused reset when a write would wait for the window | ≈ 1.0 s; BURST ≤ RTT + Tf a step | (c): only in-flight bytes ahead |
+
+**Predictions with their reasons** (theory): B ≈ A + 839 on JUMP and BURST (the order is unchanged), B lower on server
+memory; R < L on the first jump, R > LR on BURST past three quick jumps; LR ≤ L in every cell, ≤ 0.8 × on r150's JUMP
+and BURST; on r40's JUMP with nothing owed every arm ties (≈ 0.9 s, RTT + Tf). **Refutations added:** LR not under
+0.9 × L on r150's JUMP (the pause buys nothing); B under 0.9 × A + 839 on JUMP (the bound alone moves the jump, and §2
+of `write-ahead.md` is wrong); x over 1.05 or a frame owed and never landed in R or LR (the reset path's rescue
+fails). The advocate against any change (`write-ahead.md` §8) adds a bar for the product: ≥ 20 % on the jump's median
+in a cell at an idle RTT ≤ 100 ms with the fill within its spread; the trial reports it, it decides nothing here.
+**Build needed** (by the trial): the rank by want (`set_priority` at a stream's open only; never raised, since quinn
+does not re-rank a stream already queued), the reset of streams with no byte sent, the page's reset as *not landed*.
+If LR's resets cannot be built in the row, LR runs without them and its BURST is reported as R's limit, named.
 
 ## 6 · Lines, each design (read, non-blank, product code)
 
