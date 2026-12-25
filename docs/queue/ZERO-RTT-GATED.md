@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 14:29 UTC
-heartbeat: 2026-12-25 14:58 UTC
+heartbeat: 2026-12-25 15:02 UTC
 by: 6DmD3eJ3
-outputs: claude/zero-rtt-server-cost, 9694bb2db, PR 857
+outputs: claude/zero-rtt-server-cost, 3e57a167f, PR 857
 
 ## Resume
 
+2026-12-25 15:02 UTC: 12-25 15:10: the fix exists as PR 785 (bbr-clock-at-start, owner's); my appended rows withdrawn. Protocol for early on PR 785's patch pushed 3e57a167f. Next: build base-clock, early-clock in scratch, run CELLS=used:2 10 rounds, then page + verdict, result.
 2026-12-25 14:58 UTC: 12-25 15:35: cause read and written at 9694bb2db (page §Why the early 262 144 B cell is slower, verdict, design.md, native.md; m1 m2 m3 done). Next: the tests' mutants redone on the merged tree; CI on 9694bb2db; append the BBR-start fix row + review to queue-measure; result.
 2026-12-25 14:55 UTC: 12-25 15:20: cause read from traces (uncounted, scratch builds with a BBR log line): quinn BBR's ProbeRtt at its first non-app-limited ACK caps the 262 kB frame's tail at 0.75 x its crude bw estimate x min RTT, a lottery in both arms; early adds (b) 2/10 rows at 7.8 R when the 0.5-RTT flight's ACK is that first one. A pilot app-limited patch did not move mode (a). Next: page section results+verdict, fix row appended, m1 m2, CI.
 2026-12-25 14:46 UTC: 12-25 15:05: cause rows landed (not yet committed): BBR early 4.70 vs base 4.05 (10 each), Cubic early 6.60 vs base 6.67, no loss: C1-like (controller), C2 refuted. Trace: same bulk start at 1 R in both; early's tail after 3 R sends under a smaller cwnd. Next: instrument BBR in scratch builds to read why, then commit rows + page.
