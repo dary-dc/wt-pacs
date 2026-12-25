@@ -100,7 +100,8 @@ jobs:
           (cd lab && cargo build -q --release -p loopback-relay)
           rustup target add x86_64-linux-android
           BIN="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
-          (cd lab && CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$BIN/x86_64-linux-android26-clang" \
+          (cd lab && CC_x86_64_linux_android="$BIN/x86_64-linux-android26-clang" AR_x86_64_linux_android="$BIN/llvm-ar" \
+            CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$BIN/x86_64-linux-android26-clang" \
             cargo rustc -q --release -p viewer-shell-carrier --target x86_64-linux-android --crate-type cdylib)
           LIBS=lab/viewer-shell/android/app/jniLibs/x86_64
           mkdir -p "$LIBS" && cp target/x86_64-linux-android/release/libviewer_shell_carrier.so "$LIBS/"
