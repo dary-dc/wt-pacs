@@ -63,6 +63,8 @@ struct Written {
     bytes: u64,
     frames_twice: u64,
     bytes_twice: u64,
+    /// The frames the reader was named to start ahead, at most `TILE_SLOTS − 1` a read: an upper bound on what it read.
+    ahead: std::collections::HashMap<u32, u32>,
 }
 
 impl ProductPipeline {
@@ -159,6 +161,8 @@ impl ProductPipeline {
     async fn read_store(&mut self, frame: u32, next: &Next) -> Result<Bytes> {
         #[cfg(feature = "lab-levers")]
         let advise_past_slots = self.advise_past_slots;
+        #[cfg(feature = "lab-levers")]
+        self.note_ahead(next);
         let Self { store, fill, tile, mode: read_mode, fills, .. } = self;
         let span = store.frame_span(frame);
         let ahead = ahead(store, next);
@@ -183,6 +187,19 @@ impl ProductPipeline {
     }
 }
 
+#[cfg(feature = "lab-levers")]
+impl ProductPipeline {
+    fn note_ahead(&mut self, next: &Next) {
+        let names: &[u32] = match next {
+            Next::Fill { after, .. } => after.as_slice(),
+            Next::Tiles(names) => &names[..names.len().min(TILE_SLOTS - 1)],
+        };
+        for &f in names {
+            self.written.ahead.insert(f, self.store.frame_span(f).len);
+        }
+    }
+}
+
 impl Drop for ProductPipeline {
     /// In `Drop` because a session ends several ways, and a miss rate only some of them
     /// report is worse than none. `docs/adr/disk-access.md` §Reporting.
@@ -190,7 +207,8 @@ impl Drop for ProductPipeline {
         #[cfg(feature = "lab-levers")]
         {
             let w = &self.written;
-            info!(frames = w.frames, bytes = w.bytes, frames_twice = w.frames_twice, bytes_twice = w.bytes_twice, "session written");
+            let ahead_unwritten: u64 = w.ahead.iter().filter(|(f, _)| !w.seen.contains(f)).map(|(_, &len)| u64::from(len)).sum();
+            info!(frames = w.frames, bytes = w.bytes, frames_twice = w.frames_twice, bytes_twice = w.bytes_twice, ahead_unwritten, "session written");
         }
         let fill = self.fill.as_ref().map(FillReader::stats).unwrap_or_default();
         let tile = self
