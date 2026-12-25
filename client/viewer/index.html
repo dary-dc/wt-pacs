@@ -41,8 +41,8 @@
   #bar a { color: #8cf; }
   #status { overflow: hidden; text-overflow: ellipsis; }
   #bar.unfolded { height: auto; min-height: 2.2em; white-space: normal; flex-wrap: wrap; padding: 0.4em 0.6em; }
-  #mark { position: absolute; top: calc(0.6em + var(--top)); left: calc(0.6em + var(--left)); padding: 0.2em 0.5em; border-radius: 3px; display: none; }
-  #mark.inexact { display: block; background: #b00; color: #fff; }
+  #mark { position: absolute; top: calc(0.6em + var(--top)); left: calc(0.6em + var(--left)); right: calc(2.8em + var(--right)); width: fit-content; padding: 0.2em 0.5em; border-radius: 3px; display: none; }
+  #mark:is(.inexact, .refused) { display: block; background: #b00; color: #fff; }
   #mark.unchecked { display: block; background: #555; color: #fff; }
   #mark.level { display: block; background: #035; color: #fff; }
   #quality { position: absolute; top: calc(0.6em + var(--top)); right: calc(0.6em + var(--right)); padding: 0.2em 0.5em; border-radius: 3px; background: #333; color: #fff; }

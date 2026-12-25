@@ -190,6 +190,23 @@ test("the fill of a series over the window ends with the window", () => {
   assert.deepEqual(events.filter(([t]) => t === "progress").at(-1)[1].total, 4);
 });
 
+/** A frame refused and a frame failing its check each end their part of the fill, whichever comes last: it ends, and its progress says how many failed. */
+test("a fill with failed frames ends and counts them", () => {
+  const bad = (i) => Object.assign(frame(i), { info: { ...frame(i).info, exact: false, reason: "htj2k gave 1, not 2" } });
+  const failures = [(c) => c.refused(1, "undecodable: the decoder refused the codestream"), (c) => c.take(bad(3))];
+  for (const order of [failures, [...failures].reverse()]) {
+    const { c, events } = rig({ frames: 4 });
+    c.take(frame(0));
+    c.take(frame(2));
+    order[0](c);
+    assert.equal(c.fillMs, null);
+    order[1](c);
+    assert.notEqual(c.fillMs, null);
+    const last = events.filter(([t]) => t === "progress").at(-1)[1];
+    assert.deepEqual([last.have, last.failed, last.total, last.fillMs], [2, 2, 4, c.fillMs]);
+  }
+});
+
 /**
  * The one order: the current frame, its group, then nearest first on each side; still, the two sides in turn, the later
  * first, a held group a frame nearer; moving, three ahead for each one behind, one behind from a window of three, a side
@@ -440,7 +457,7 @@ test("a frame checked false is withheld, never painted", async () => {
   assert.equal(c.store.has(1), false, "not stored");
   assert.ok(painted.every(({ f }) => f?.info !== bad.info), "never reaches the painter");
   assert.deepEqual(events.filter(([t]) => t === "withheld").at(-1)[1], { i: 1, reason: "htj2k gave 1, not 2", exact: false });
-  assert.deepEqual(events.filter(([t]) => t === "failed").at(-1)[1], { scope: "frame", i: 1, reason: "not exact: htj2k gave 1, not 2, not shown" });
+  assert.deepEqual(events.filter(([t]) => t === "failed").at(-1)[1], { scope: "frame", i: 1, reason: "not exact, not shown: htj2k gave 1, not 2" });
   assert.equal(c.seen.inexact, 1, "counted as not exact");
   c.show(2);
   c.show(1);
@@ -1224,6 +1241,18 @@ test("a late level picture into a full store evicts no whole", () => {
   c.take(levelPicture(0));
   assert.deepEqual([...c.store.keys()].sort(), [10, 11]);
   assert.equal(c.seen.unchecked, 1, "counted as delivered, though not stored");
+});
+
+/** A level series' whole refused, its level picture here, ends its part of the fill: the fill ends and counts it failed. */
+test("a level series' refused whole ends the fill as failed", () => {
+  const { c, events } = rig({ frames: 2, level: 1 });
+  c.take(frame(2));
+  c.take(levelPicture(1));
+  assert.equal(c.fillMs, null);
+  c.refused(3, "undecodable: the decoder refused the codestream");
+  assert.notEqual(c.fillMs, null);
+  const last = events.filter(([t]) => t === "progress").at(-1)[1];
+  assert.deepEqual([last.have, last.failed, last.total], [1, 1, 2]);
 });
 
 /** With the budget the window, a late level picture landing last leaves the window's wholes held and the fill complete. */
