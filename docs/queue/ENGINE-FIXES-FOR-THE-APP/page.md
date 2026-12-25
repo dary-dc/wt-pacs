@@ -1,0 +1,81 @@
+# Which engine fixes the app needs, and which only a browser reader does
+
+Written 2026-12-25 by ENGINE-FIXES-FOR-THE-APP's session, from the status files, PRs and evidence pages named in each row,
+read at `claude/work-ledger` and `claude/release-v0` `851d5130c` that day. *Read* means read there; *measured* is a
+named run's; *theory* and *derived* are labelled.
+
+## The decision
+
+The owner, 12-25: work that helps only other browsers can wait, unless the app needs it too, "like for webkit on iOS and
+macOS". This page decides, for each open or merged item that exists for an engine other than Chromium, whether it
+**goes on** (the app meets it, or it costs nothing to finish), **waits** (only a browser reader meets it: nothing more is
+spent on it until the owner says so) or is **dropped**. App routes are not chosen here; the page is given to the
+app-routes session.
+
+Who can meet an item: **S** a Safari reader (macOS or iOS); **I** our page in WKWebView in an iOS app; **M** our page in
+WKWebView in a macOS app (Tauri on macOS is WKWebView); **A** our page in an Android WebView (Chromium); **F** a Firefox
+reader; **N** nobody, when the app paints and carries frames natively.
+
+## The list
+
+| # | item | where it stands | who meets it, by what evidence | verdict |
+| --- | --- | --- | --- | --- |
+| 1 | The bitmap hand-off in WebKit (PR 796, `claude/safari-bitmap-handoff` `4836f5ec9`, open into `claude/release-v0`) | built, measured, review done; owner's choice form A or B | **S** on macOS: the 13–17 s hold, 28 and 30 of 72 reader points, cured 12 of 12 (*measured*, GitHub macOS runners, `bitmap-hand-off.md`). **I**: no hold on the iOS 26.5 simulator, 24 WKWebView rounds and 12 of its Safari, longest silence 1.87 s (*measured*, `features-by-route/probe.md` Verdict 4). **M**: never tried. **A**, **F**: not met (Chromium; Firefox not run). | **turns on M**: the run below. M holds: goes on (a Mac app with our page needs it). M does not: waits (Safari for macOS only). |
+| 2 | Repaint after a restored WebGL context (`client/paint/paint-worker.js:220`, in the release; PRs 726, 731, 742 are its evidence chain, open) | in the release | Found through S's hold, but any engine whose GPU process restarts loses a context (*theory*; not measured outside S). PR 796 §Restore: no round reached it once the hand-off was in. | **goes on as it is**: kept, nothing more built. The open docs PRs 726, 731, 742 merge as reviewed; no further Safari run. |
+| 3 | The start of the paint when the context is already lost (PR 797, merged) | in the release | Any engine (an error message, `isContextLost()`). | nothing to do |
+| 4 | The session's stall after some frames, T9 (`docs/transport/design.md`; PR 607 merged) and `recycleAtBytes` (in `downloader.js`, off by default) | measured; the owner's question open (macOS 15: recycle under 7 frames, or the WebSocket) | **S** on macOS 15: 7 frames a session whatever their size, 3 of 3 (*measured*, `safari-session.md`); macOS 26: none in 40 frames, once at 23 MiB in 1 of 3. **I**: WKWebView on the iOS 26.5 simulator carried 32 frames of 1 MiB on one session, exact, 3 of 3 (*measured*, probe.md Results 2), so the 16 MB stall that `recycleAtBytes` was built for (WebKit bug 319818, "by report") was not seen there. **M** on macOS 15: *theory* only (WKWebView shares the system's network process with Safari); met only if a Mac app's page carries its own WebTransport. **N** when the network part is native. | **waits.** No recycle by frame count is built. `recycleAtBytes` stays off; the iPhone sitting's session (a whole series on one session) decides whether it is dropped. |
+| 5 | A first dial lost before its open is dialled again (PR 736, `claude/start-loss-redial` `3fbc435f5`, ready to merge) | review done, ready to merge; owner's decision on the 4 s | Found in the **app** on the Android emulator (a network change 0.6 s after the first dial); not engine-specific: Chromium's 1006 and refusal look the same (*read*, START-LOSS-REDIAL's Result). | **goes on** (A, I, M and every browser) |
+| 6 | The dial deadline (`DialTimeoutError`, WebKit bug 319879) | in the release | Not WebKit's alone: Chromium stays pending too on a CONNECT never answered (*measured*, ARCHITECTURE §A dial that never settles). | nothing to do |
+| 7 | Controls registered before the dial settles (PR 862, merged) | in the release | Found in I; a fault of the viewer on every engine. | nothing to do |
+| 8 | Safari and a network change, the vendors' words (PR 843, docs, review done) | docs | S, and I or M when the page carries its own transport across a network change (the routes with no link). | **goes on as docs**, merged as reviewed; its owner question (post to WebKit or Apple) is closed by the 12-25 rule "No question is posted to Apple or WebKit". |
+| 9 | Where Safari holds the asks, Safari draws the release, Safari's hold in WebKit's source (`where-safari-holds-the-asks.md`, `safari-draws-the-release.md`, workflows `safari-held-asks`, `safari-paint-hold`, `safari-draws-release`) | docs and lab, in the release | S; their question is item 1's. | **waits**: no further run, no WebKit report. The workflows stay (they fire on their own branches only). |
+| 10 | The oldest WebView's limits (`probe.md` Item 13, Protocol 6, PR 838): on WebView 120 the slice slider runs bottom to top; insets 0 up to 133 | measured; the owner's choice (accept, or floor 124) | **A** only (*measured*, Android 15 preview image, behaviour only). | **goes on**: it is the app's; the owner's choice stands; nothing is built |
+| 11 | The iOS app's page and shared memory (PRs 841, 855; IOS-PAGE-THREADS-FIX queued) | docs, simulator runs | **I** only. | **goes on** |
+| 12 | WKWebView's routes: WebTransport by hash, the app origin, Lockdown Mode (PR 838) | measured on the iOS 26.5 simulator | **I**. | **goes on** |
+| 13 | iPads and iOS 26 counted right in a visit report (PR 828) | open | S and I (an iPad's and iOS 26's user agents). | **goes on** |
+| 14 | The notice to readers on other browsers (PR 887) | built, review queued | S, F. It is the owner's ask of 12-25 and the companion of this page's "waits". | **goes on** |
+| 15 | Firefox: the full-range AV1 colour lost in Firefox 155 (`element-colour-match.md` §5, bug 2057759, fixed for 157); the rigs' Firefox driver step in `scripts/gate.sh` | docs; one gate step | **F** only; no app route uses Gecko (*read*: none of the routes in `features-by-route.md`). | **waits**: no rerun on Firefox 157; the gate step stays until a simplify row weighs it |
+
+Nothing in the queue's pending rows is for Safari or Firefox alone, so no row stops; what stops is the further work each
+"waits" names (a recycle by frames, a WebKit report, Firefox reruns, more Safari runs).
+
+## The one gap: WKWebView in a macOS app (item 1)
+
+Pre-registered 2026-12-25, before any counted run, by this row's session.
+
+*Decision*: whether our viewer in **WKWebView in a macOS app** holds about 15 s after a paint, as Safari for macOS does on
+the same GitHub runners. It decides item 1: hold, PR 796 goes on for the app; no hold while Safari holds, PR 796 waits.
+
+*The run*: workflow `mac-paint-steps` on `claude/engine-fixes-for-the-app` (from `claude/release-v0` `851d5130c`), the
+same `paint-steps.js` and bound as `probe.md` Protocol 4 (§13's arms of `where-safari-holds-the-asks.md`), the product's
+viewer from the release with `lab/redial-after-drop/beats.sh` applied. A macOS app of one window and one WKWebView
+(`lab/devices/mac-shell-probe/Probe.swift`), its website data removed before each load. Routes: **M-app** (the viewer
+from the app's own scheme, `probe://app/…`), **M-net** (from `https://probe-host.test:8443/…`), and **Safari** on the
+same page as the control, through `safaridriver` (a fresh automation session each load). Arms `500ms` and
+`after-restore`; 3 routes × 2 arms × 3 rounds, each round's six loads in an order seeded 1224 + round; images
+`macos-15` and `macos-26`, each its own job. The first run in which every load gives its row is counted; any before
+it is setup, reported, not counted.
+
+*Outcomes, per route and image* (Protocol 4's words):
+
+* **Passes**: in every `after-restore` round the 7 steps after the restore (or after the first step's paint, when no loss
+  shows within 45 s) are painted and the view worker's longest silence from the first of them is under 2 s; and in every
+  `500ms` round its longest silence from the first step is under 2 s.
+* **Fails**: a view-worker silence of 10 s or more after a step in any round.
+* **Neither**: silences between 2 and 10 s, or rounds of one route that disagree.
+
+*What each leads to*: M-app or M-net **Fails** on an image → item 1 goes on (the hand-off is owed to a Mac app on that
+macOS). Both **Pass** on both images while the Safari control **Fails** on the same image → item 1 waits, and the hold is
+Safari's for macOS, not WebKit's on a Mac. The Safari control **does not Fail** → the run cannot tell the two apart:
+nothing decided, said so.
+
+*Theory*, which predicts **Fails**: WKWebView in an app and Safari use the same system WebKit and the same GPU process,
+where the hold sits (`where-safari-holds-the-asks.md` §15: `RemoteImageBufferProxy::flushDrawingContext` unanswered, the
+GPU process ended at 15 s). Against it: on the iOS 26.5 simulator neither WKWebView nor that simulator's Safari held,
+on a different WebKit (8624.2.5.10.4 against Safari 27.2's 7625.2.8.18). The run records each route's WebKit version
+(the app's `WebKit.framework` bundle version, Safari's), so a pass is read against the build it ran.
+
+*Fixtures*: 80 copies of the contract's 16-bit grey frame (`grey-16.j2c`), `series-server` built for macOS with
+`--allow-origin probe://app --allow-origin https://probe-host.test:8443`, the transport file with the leaf's hash, the
+run's CA trusted by the System keychain and by the app. *Limits*: GitHub's macOS runners are virtual machines with
+virtual GPUs; behaviour only, no time quoted as a reader's; one Safari and one WebKit per image; nothing of a real Mac.
