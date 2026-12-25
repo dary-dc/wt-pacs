@@ -1,7 +1,7 @@
 wt_url=https://127.0.0.1:4433/
 ws_url=wss://127.0.0.1:4433/
 cert_sha256=1bbf1efbb9bd6af0ab1ccd26ceec8945e1e9d9478c3e525320e1c04225157441
-series=/Users/runner/work/wt-pacs/wt-pacs/out/build/series/series.sbnd
+series=~/work/wt-pacs/wt-pacs/out/build/series/series.sbnd
 frames=80
 [2m2026-12-25T16:22:24.660427Z[0m [33m WARN[0m [2mseries_server::transport::banner[0m[2m:[0m RWF_NOWAIT is refused here (overlayfs or tmpfs?); every frame costs a blocking-pool round trip. See docs/adr/disk-access.md
 read_fast_path=pooled_pread
@@ -9,7 +9,7 @@ read_ring=not built
 bind=0.0.0.0
 transport=congestion=bbr
 telemetry=absent
-[2m2026-12-25T16:22:24.660689Z[0m [32m INFO[0m [2mseries_server::transport::banner[0m[2m:[0m series-server ready (Media-complete) [3mwt_url[0m[2m=[0mhttps://127.0.0.1:4433/ [3mseries[0m[2m=[0m/Users/runner/work/wt-pacs/wt-pacs/out/build/series/series.sbnd
+[2m2026-12-25T16:22:24.660689Z[0m [32m INFO[0m [2mseries_server::transport::banner[0m[2m:[0m series-server ready (Media-complete) [3mwt_url[0m[2m=[0mhttps://127.0.0.1:4433/ [3mseries[0m[2m=[0m~/work/wt-pacs/wt-pacs/out/build/series/series.sbnd
 [2m2026-12-25T16:22:42.249513Z[0m [33m WARN[0m [2mseries_server::transport::websocket[0m[2m:[0m WebSocket session ended [3merr[0m[2m=[0mTLS handshake: peer doesn't support any known protocol
 [2m2026-12-25T16:22:43.838165Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m1 [3mcwnd[0m[2m=[0m286300 [3mrtt_us[0m[2m=[0m121697
 [2m2026-12-25T16:22:59.050064Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m2 [3mcwnd[0m[2m=[0m325266 [3mrtt_us[0m[2m=[0m68953
