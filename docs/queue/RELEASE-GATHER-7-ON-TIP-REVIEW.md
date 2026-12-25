@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 15:18 UTC
-heartbeat: 2026-12-25 15:21 UTC
+heartbeat: 2026-12-25 15:23 UTC
 by: VetqkXs8
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: claude/release-gather-7, <commit>" or fix rows with their 
 
 ## Resume
 
+2026-12-25 15:23 UTC: Server mutant (exact read never) fails 4 of 5 as named; merge touches only the 6 conflicts + view-worker.test; line docs within size. CI on d6cd8154b red: gate (product) the BOTH-DOWN-FLAKE test, present on both parents. Running downloader.test 30x interleaved tip vs release (scratchpad loop.sh). Next: findings, verdict.
 2026-12-25 15:21 UTC: Conflicts read against both parents (union, nothing new); client tests green; 798's two and 861/805's four mutants fail as named; 5 exact-file server tests green. Next: the server mutant, CI on d6cd8154b, line-doc size on the merged tree.
 2026-12-25 15:18 UTC: plan pushed. Next: conflicts against both parents (git diff 661fb8bd0^1/^2), tests and mutants, CI on d6cd8154b.
 2026-12-25 15:18 UTC: claimed. Next: the brief.
