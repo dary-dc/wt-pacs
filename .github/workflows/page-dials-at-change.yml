@@ -28,7 +28,7 @@ env:
   APP: net.wtpacs.appshellprobe/net.wtpacs.appshellprobe.MainActivity
   CELL_COMMIT: 87936ec45a6c3cc2b6b02b7a06db76c498e91e02
   GAIN_COMMIT: 1f6ab321c55af1d1b3f260f525fb4b87a4be05c9
-  ROUNDS: '1'
+  ROUNDS: '8'
   SEED: '20261225'
 
 jobs:
