@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 17:25 UTC
-heartbeat: 2026-12-25 17:25 UTC
+heartbeat: 2026-12-25 17:27 UTC
 by: hYZTD38H
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ rows appended to `docs/queue-measure-2026-12-22.md`, its review row already ther
 
 ## Resume
 
+2026-12-25 17:27 UTC: 17:45 UTC: plan pushed (0764ef54d); item 8 read at release-v0 9c7399ff8 (all three pieces exist). Next: items 17, 9, 10, 12, 13, 31, then the page in docs/queue/CHOICES-OWED-A-MEASUREMENT/page.md
 2026-12-25 17:25 UTC: claimed. Next: the brief.
 
 ## Result
