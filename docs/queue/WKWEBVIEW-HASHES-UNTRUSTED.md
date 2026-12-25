@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 03:11 UTC
-heartbeat: 2026-12-25 03:15 UTC
+heartbeat: 2026-12-25 03:27 UTC
 by: AX7Q8Q3P
 outputs: claude/app-features-by-route ec44bb58b
 
 ## Resume
 
+2026-12-25 03:27 UTC: run 51715508713 (wkwebview-hashes, ec44bb58b) in progress; gate --quick stops at prerequisites (no wasm-pack), log on the ledger; next: when the run completes, gh api .../actions/runs/51715508713/artifacts, unzip into docs/app/evidence/features-by-route/probe/51715508713/, write Results 5
 2026-12-25 03:15 UTC: Protocol 5 pushed 890228dbf; code and job pushed ec44bb58b (wkwebview-hashes.yml fires on it); next: read the run (gh api repos/dary-dc/wt-pacs/actions/workflows/wkwebview-hashes.yml/runs), commit its artifact under probe/<run>/, write Results 5
 2026-12-25 03:13 UTC: claimed 03:12; on claude/app-features-by-route (dc105da10): writing Protocol 5 in probe.md (hashes only, simulator without the CA, CA-trusted control interleaved, a wrong-hash control), then ios-hashes.sh + .github/workflows/wkwebview-hashes.yml; next: push the protocol, then the code, then read the run
 2026-12-25 03:11 UTC: claimed. Next: the brief.
