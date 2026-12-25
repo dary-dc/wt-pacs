@@ -97,11 +97,6 @@ async function connect({ port, issuedAt, sent }) {
   store.link(controller.client, sent);
 }
 
-/** An optimal-quality series' exact series, on a downloader of its own: no fill, each frame asked when the reader asks it. */
-async function connectExact({ port, url, certHash, opts }) {
-  controller.exactClient = await DownloaderClient.connect(url, certHash, { ...opts, port });
-}
-
 /** The cine, on the clock `source` names: the product's on this worker's timer, a lab's on another. */
 async function play({ fps, t0, source }) {
   const cue = pause();
@@ -123,12 +118,15 @@ const INTENTS = {
   exact: () => controller.showExact(),
   display: ({ display }) => controller.setDisplay(display),
   size: ({ size }) => controller.resize(size),
-  trigger: () => [controller.client, controller.exactClient].forEach((c) => c?.check()),
+  trigger: () => controller.client?.check(),
 };
 
 const CALLS = {
   connect,
-  connectExact,
+  exactOnView: ({ exact }) => {
+    downloader.postMessage({ kind: "exact", ...exact });
+    controller.exactConnected = true;
+  },
   repaint: () => controller.repaint(),
   valueAt: ({ x, y }) => controller.valueAt(x, y),
   ledger: async ({ flip }) => {
@@ -139,7 +137,7 @@ const CALLS = {
   telemetry: () => controller.telemetry(),
   strip: () => controller.strip(),
   check: async ({ phase, args }) => (await checks)[phase]({ controller, port: downloader, ...args }),
-  close: () => (controller.exactClient?.close(), controller.client.close()),
+  close: () => controller.client.close(),
 };
 
 // Set after the paint module's own handler, which its import installed.

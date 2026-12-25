@@ -85,14 +85,9 @@ export class View {
     return this.#link("connect", dialled, { issuedAt, sent: dialled.sent });
   }
 
-  /** An optimal-quality series' exact series, on a second downloader linked the same way, which the view worker dials. */
-  connectExact(url, certHash, opts) {
-    const downloader = new Worker(new URL("../transport/downloader.js", import.meta.url), { type: "module" });
-    const unstarted = Promise.withResolvers();
-    downloader.onerror = (e) => unstarted.reject(new Error(`the downloader did not start: ${e.message || "its script did not load"}`));
-    const { port1, port2 } = new MessageChannel();
-    downloader.postMessage({ kind: "link", port: port1 }, [port1]);
-    return this.#link("connectExact", { downloader, port: port2, unstarted: unstarted.promise }, { url, certHash, opts });
+  /** The exact frames, as entries `from..` of the view's own series on its downloader. */
+  exactOnView(exact) {
+    return this.#call("exactOnView", { exact });
   }
 
   #link(kind, { downloader, port, unstarted }, args) {

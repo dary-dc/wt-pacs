@@ -1,0 +1,12 @@
+  ok  a reconnect with a lossless frame owed paints it exact ({"t":7176.375,"type":"shown","i":0,"exact":true}; frame 1 of 50 · client ts · delivery view · received 8, exact 0, not exact 0, no dige
+pair check: each press painted exact, over QUIC, the WebSocket and a reconnect
+  ok  a reconnect with a lossless frame owed paints it exact ({"t":7093.035000000149,"type":"shown","i":0,"exact":true}; frame 1 of 50 · client ts · delivery view · received 8, exact 0, not exact 0
+pair check: each press painted exact, over QUIC, the WebSocket and a reconnect
+  ok  a reconnect with a lossless frame owed paints it exact ({"t":6869.030000000261,"type":"shown","i":0,"exact":true}; frame 1 of 50 · client ts · delivery view · received 8, exact 0, not exact 0
+pair check: each press painted exact, over QUIC, the WebSocket and a reconnect
+  ok  a reconnect with a lossless frame owed paints it exact ({"t":7165.2949999999255,"type":"shown","i":0,"exact":true}; frame 1 of 50 · client ts · delivery view · received 8, exact 0, not exact 
+pair check: each press painted exact, over QUIC, the WebSocket and a reconnect
+  ok  a reconnect with a lossless frame owed paints it exact ({"t":1036.1000000005588,"type":"shown","i":0,"exact":true}; frame 1 of 50 · client ts · delivery view · received 8, exact 0, not exact 
+pair check: each press painted exact, over QUIC, the WebSocket and a reconnect
+  ok  a reconnect with a lossless frame owed paints it exact ({"t":7156.845000000671,"type":"shown","i":0,"exact":true}; frame 1 of 50 · client ts · delivery view · received 8, exact 0, not exact 0
+pair check: each press painted exact, over QUIC, the WebSocket and a reconnect

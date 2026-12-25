@@ -214,17 +214,19 @@ impl Sessions {
         sessions
     }
 
-    pub(super) fn pipeline(&self, store: Arc<FrameStore>, link: Link) -> ProductPipeline {
+    pub(super) fn pipeline(&self, store: Arc<FrameStore>, exact: Option<Arc<FrameStore>>, link: Link) -> ProductPipeline {
         #[cfg(feature = "lab-levers")]
         let link = link.with_levers(self.lab.link(&store));
-        let pipeline = ProductPipeline::new(store, link, self.read_mode);
+        let pipeline = ProductPipeline::new(store, link, self.read_mode).with_exact(exact);
         #[cfg(feature = "lab-levers")]
         let pipeline = pipeline.advising_past_slots(self.lab.advise_tile_names);
         pipeline
     }
 
-    fn planner(&self, store: &FrameStore) -> Planner {
-        let plan = Planner::new(store.frame_count());
+    fn planner(&self, product: &ProductPipeline) -> Planner {
+        let n = product.store().frame_count();
+        let exact = product.exact_frames();
+        let plan = Planner::new(n + exact.unwrap_or(0)).exact_from(exact.map(|_| n));
         #[cfg(feature = "lab-levers")]
         let plan = plan.fill_resumes(self.lab.fill_resumes);
         plan
@@ -243,6 +245,15 @@ impl Sessions {
         found.unwrap_or(Err(SeriesRefusal::Busy))
     }
 
+    /// The exact series `?exact=` names by its coded UID in the view's study under `--root`; none, or not found, serves the view alone.
+    pub(super) async fn exact_for(&self, url: &str) -> Option<Arc<FrameStore>> {
+        let Series::Tree(tree) = &self.series else { return None };
+        let view = SeriesName::parse(url.split('?').next().unwrap_or_default())?;
+        let name = view.beside(query(url, "exact")?)?;
+        let tree = Arc::clone(tree);
+        tokio::task::spawn_blocking(move || tree.find(&name, None).ok()).await.ok().flatten()
+    }
+
     /// One session, whatever carries it: `opening` first, then each ask `read` forwards, until
     /// the asks end or a send fails. The reader is stopped before this returns.
     pub(super) async fn serve<F>(
@@ -259,7 +270,7 @@ impl Sessions {
             tx.send(ask).await.ok();
         }
         let reader = tokio::spawn(read(tx));
-        let plan = self.planner(product.store());
+        let plan = self.planner(&product);
         #[cfg(feature = "telemetry")]
         let result = match (self.taps)() {
             Some(tap) => drive(&mut RecordedPipeline::new(product, tap), &mut asks, plan).await,
@@ -372,6 +383,7 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions) -> Resul
     }
     let url = session_request.path().to_owned();
     let found = sessions.store_for(&url).await;
+    let exact = sessions.exact_for(&url).await;
     let connection = session_request.accept().await.context("accept session")?;
     let store = match found {
         Ok(store) => store,
@@ -389,7 +401,8 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions) -> Resul
     tokio::spawn(crate::record::path::run(connection.quic_connection().clone()));
 
     let session = || QuicSession::WebTransport(connection.clone());
-    let link = |control| Link::quic(session(), control);
+    let exact_from = exact.as_ref().map(|_| store.frame_count());
+    let link = |control| Link::quic(session(), control, exact_from);
     let result = async {
         match opening {
             Some(ask) => {
@@ -401,13 +414,13 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions) -> Resul
                     ctl_tx.send(QuicSend::WebTransport(send)).ok();
                     while read_asks(&mut recv, &tx).await.is_continue() {}
                 };
-                sessions.serve(sessions.pipeline(store, link), Some(ask), read).await
+                sessions.serve(sessions.pipeline(store, exact, link), Some(ask), read).await
             }
             None => {
                 let (send, mut recv) = connection.accept_bi().await.context("accept control bidi")?;
                 let link = link(ControlStream::Open(QuicSend::WebTransport(send)));
                 let read = |tx| async move { while read_asks(&mut recv, &tx).await.is_continue() {} };
-                sessions.serve(sessions.pipeline(store, link), None, read).await
+                sessions.serve(sessions.pipeline(store, exact, link), None, read).await
             }
         }
     }
@@ -432,7 +445,7 @@ async fn serve_raw(connection: &quinn::Connection, handshake: quinn::ZeroRttAcce
     let (send, mut recv) = connection.accept_bi().await.context("accept control bidi")?;
     let session = QuicSession::Raw(connection.clone());
     let control = ControlStream::Open(QuicSend::Raw(send));
-    let link = Link::quic(session, control);
+    let link = Link::quic(session, control, None);
     let connection = connection.clone();
     let read = |tx| async move {
         // Its `bool` is whether 0-RTT was accepted, also `false` when the connection ended uncompleted: hence the
@@ -450,7 +463,7 @@ async fn serve_raw(connection: &quinn::Connection, handshake: quinn::ZeroRttAcce
             }
         }
     };
-    sessions.serve(sessions.pipeline(store, link), None, read).await
+    sessions.serve(sessions.pipeline(store, None, link), None, read).await
 }
 
 /// Read before the handshake completes, a message came in 0-RTT, which a replayer can send again: only a read is
@@ -680,7 +693,22 @@ mod tests {
         fn rooted(&self) -> ServeConfig {
             ServeConfig { series_path: None, root: Some(self.root()), opening_ask: true, ..self.config() }
         }
+
+        /// Under `--root`, `TOMG/TOMG` this fixture's `n` view frames and `TOMG/EXAC` `m` exact ones, its entry `i`
+        /// holding `pattern(n + i)`: what a one bundle of `n + m` would serve.
+        fn paired(&self, m: u32) -> ServeConfig {
+            let root = self.root();
+            let n = FrameStore::open(&self.series).expect("the view").frame_count();
+            let bodies: Vec<Vec<u8>> = (n..n + m).map(pattern).collect();
+            let refs: Vec<&[u8]> = bodies.iter().map(Vec::as_slice).collect();
+            series_bundle::write_bundle(&root.join("TOMG/EXAC.sbnd"), format!("{{\"frameCount\":{m}}}").as_bytes(), &refs)
+                .expect("write the exact series");
+            ServeConfig { series_path: None, root: Some(root), ..self.config() }
+        }
     }
+
+    /// The view's series with its exact one named, as the page dials it.
+    const PAIRED: &str = "TOMG/TOMG?exact=EXAC";
 
     /// Each refusal under `--root`, as `(URL path and query, code, reason)`: docs/WIRE.md §Refusing a series.
     const REFUSED: [(&str, u32, &str); 4] = [
@@ -2799,6 +2827,155 @@ mod tests {
         server.abort();
     }
 
+    /// With an exact file, an exact ask's write does not hold the session: with the exact frame's write held by a
+    /// client that never reads its stream, a view ask made after it still arrives whole.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn with_an_exact_file_a_view_ask_arrives_while_an_exact_write_is_held() {
+        let fx = Fixture::new(4);
+        let server = tokio::spawn(run_server(fx.paired(4)));
+        until_bound(fx.port, Duration::from_secs(5)).await;
+        let mut config = pinned(fx.cert_hash);
+        let mut transport = wtransport::quinn::TransportConfig::default();
+        transport.stream_receive_window(wtransport::quinn::VarInt::from_u32(16 * 1024));
+        config.quic_config_mut().transport_config(Arc::new(transport));
+        let connection = client(config).connect(format!("https://127.0.0.1:{}/{PAIRED}", fx.port)).await.expect("session");
+        let (mut control, _recv) = open_control(&connection).await;
+
+        write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: 5 }).await.expect("exact ask");
+        let _held = tokio::time::timeout(Duration::from_secs(5), connection.accept_uni()).await.expect("no stream").expect("uni");
+        write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: 1 }).await.expect("view ask");
+        let mut view = tokio::time::timeout(Duration::from_secs(5), connection.accept_uni())
+            .await
+            .expect("the view ask's stream never opened: the exact write held the session")
+            .expect("uni");
+        let (idx, body) = tokio::time::timeout(Duration::from_secs(5), read_envelope(&mut view)).await.expect("the view ask never ended");
+        assert_eq!((idx, body == pattern(1)), (1, true), "the second stream is not the view ask, whole");
+        server.abort();
+    }
+
+    /// With an exact file, a view ask made while exact frames wait unsent in quinn ends before the last of them: its stream's
+    /// header, queued at 0 before its rank is set, is not held under the exact band. The server's datagrams are dropped
+    /// while the asks are made, so the exact frames are still queued when the view ask is read.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn with_an_exact_file_a_view_ask_is_not_held_behind_exact_frames_queued() {
+        let (view, exact) = (1u32, 8u32..16);
+        let fx = Fixture::new(8);
+        let server = tokio::spawn(run_server(fx.paired(8)));
+        until_bound(fx.port, Duration::from_secs(5)).await;
+
+        let front = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
+        let relay = front.local_addr().expect("relay addr");
+        let back = tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay");
+        back.connect(("127.0.0.1", fx.port)).await.expect("relay upstream");
+        let dark = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let darkened = dark.clone();
+        let relaying = tokio::spawn(async move {
+            let (mut up, mut down) = (vec![0u8; 65536], vec![0u8; 65536]);
+            let mut client = None;
+            loop {
+                tokio::select! {
+                    Ok((n, from)) = front.recv_from(&mut up) => {
+                        client = Some(from);
+                        back.send(&up[..n]).await.ok();
+                    }
+                    Ok(n) = back.recv(&mut down) => {
+                        if let (false, Some(to)) = (darkened.load(std::sync::atomic::Ordering::Relaxed), client) {
+                            front.send_to(&down[..n], to).await.ok();
+                        }
+                    }
+                }
+            }
+        });
+
+        let connection = client(pinned(fx.cert_hash)).connect(format!("https://{relay}/{PAIRED}")).await.expect("session");
+        let (mut control, _recv) = open_control(&connection).await;
+        dark.store(true, std::sync::atomic::Ordering::Relaxed);
+        for frame in exact.clone() {
+            write_fod_msg(&mut control, &FodMsg::RequestFrame { frame }).await.expect("exact ask");
+        }
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: view }).await.expect("view ask");
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        dark.store(false, std::sync::atomic::Ordering::Relaxed);
+
+        let (done, mut ended) = tokio::sync::mpsc::unbounded_channel();
+        for _ in 0..=exact.len() {
+            let mut uni = tokio::time::timeout(Duration::from_secs(10), connection.accept_uni()).await.expect("a frame never came").expect("uni");
+            let done = done.clone();
+            tokio::spawn(async move { done.send(read_envelope(&mut uni).await.0).ok() });
+        }
+        let mut order = Vec::new();
+        while order.len() <= exact.len() {
+            order.push(tokio::time::timeout(Duration::from_secs(10), ended.recv()).await.expect("a frame never ended").expect("frame"));
+        }
+        assert!(order.iter().any(|&i| i == view), "the view ask never arrived: {order:?}");
+        assert_ne!(order.last(), Some(&view), "the view ask ended after every exact frame queued before it: {order:?}");
+        relaying.abort();
+        server.abort();
+    }
+
+    /// **An ask `≥ N` reads the exact file at `i − N`, and an ask under `N` the view's**: entry `N + i` comes back as the
+    /// exact file's entry `i`, so a session served from two files sees the indexes one bundle would give it.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn with_an_exact_file_an_exact_ask_reads_the_exact_file() {
+        let fx = Fixture::new(4);
+        let server = tokio::spawn(run_server(fx.paired(3)));
+        against(server, async {
+            let connection = dial(fx.port, fx.cert_hash, PAIRED).await;
+            let (mut control, _recv) = open_control(&connection).await;
+            for frame in [6, 1, 4] {
+                write_fod_msg(&mut control, &FodMsg::RequestFrame { frame }).await.expect("ask");
+                let mut media = tokio::time::timeout(Duration::from_secs(5), connection.accept_uni()).await.expect("no stream").expect("uni");
+                let (idx, body) = tokio::time::timeout(Duration::from_secs(5), read_envelope(&mut media)).await.expect("no frame");
+                assert_eq!((idx, body == pattern(frame)), (frame, true), "entry {frame} did not come from its file");
+            }
+        })
+        .await;
+    }
+
+    /// **An exact file named but missing serves the view and refuses each ask `≥ N`**, as out of range.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn an_exact_file_missing_serves_the_view_and_refuses_exact_asks() {
+        let fx = Fixture::new(4);
+        let server = tokio::spawn(run_server(fx.paired(4)));
+        against(server, async {
+            let connection = dial(fx.port, fx.cert_hash, "TOMG/TOMG?exact=NONE").await;
+            let (mut control, mut recv) = open_control(&connection).await;
+            write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: 2 }).await.expect("view ask");
+            let mut media = tokio::time::timeout(Duration::from_secs(5), connection.accept_uni()).await.expect("no stream").expect("uni");
+            let (idx, body) = tokio::time::timeout(Duration::from_secs(5), read_envelope(&mut media)).await.expect("no frame");
+            assert_eq!((idx, body == pattern(2)), (2, true), "the view was not served");
+            write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: 4 }).await.expect("exact ask");
+            let refusal = tokio::time::timeout(Duration::from_secs(5), read_fod_msg(&mut recv)).await.expect("no refusal").expect("refusal");
+            assert!(matches!(refusal, Some(FodMsg::FrameError { frame_index: 4, .. })), "the exact ask got {refusal:?}");
+        })
+        .await;
+    }
+
+    /// **A WebSocket session of a paired view serves an ask `≥ N`** from the exact file, as its WebTransport one does.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_websocket_session_of_a_paired_view_reads_the_exact_file() {
+        use futures_util::{SinkExt, StreamExt};
+        use tokio_tungstenite::tungstenite::Message;
+        let fx = Fixture::new(4);
+        let server = tokio::spawn(run_server(ServeConfig { websocket: true, ..fx.paired(3) }));
+        against(server, async {
+            let mut ws = ws_dial(fx.port, &fx.cert_pem, PAIRED).await;
+            let ask = serde_json::to_string(&FodMsg::RequestFrame { frame: 6 }).unwrap();
+            ws.send(Message::text(ask)).await.expect("exact ask");
+            let mut wire = Vec::new();
+            while wire.len() < 4 || wire.len() < 4 + u32::from_be_bytes(wire[..4].try_into().unwrap()) as usize {
+                match tokio::time::timeout(Duration::from_secs(5), ws.next()).await.expect("no frame") {
+                    Some(Ok(Message::Binary(chunk))) => wire.extend_from_slice(&chunk),
+                    other => panic!("the exact ask got {other:?}"),
+                }
+            }
+            let (idx, body) = unwrap(&wire[4..]).expect("envelope");
+            assert_eq!((idx, body == &pattern(6)[..]), (6, true), "entry 6 did not come from the exact file");
+        })
+        .await;
+    }
+
     /// The server's SETTINGS leave with its handshake flight: a client that loses everything it
     /// sends after its first flight — so the server's handshake can never complete — still
     /// receives the HTTP/3 control stream, opening with SETTINGS. Without
@@ -3362,6 +3539,86 @@ mod tests {
         accepting.abort();
         relaying.abort();
         server.abort();
+    }
+
+    /// **A stream ranked after its first bytes are queued is sent at its rank**, as `Media::send` ranks a frame's
+    /// stream after wtransport has queued its header at quinn's default: with the server's datagrams lost while 48
+    /// fill streams and then an ask are queued, the ask arrives whole before most fill streams have a byte.
+    /// `docs/transport/evidence/ask-behind-fill-headers.md`.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_stream_ranked_after_its_header_is_queued_is_sent_at_its_rank() {
+        let fills = 48usize;
+        let fx = Fixture::new(1);
+        let tuning = TransportTuning { send_window: Some(64 << 20), ..TransportTuning::default() };
+        let config = ServeConfig { raw_quic: true, tuning, ..fx.config() };
+        let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem).await.expect("identity");
+        let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
+        let port = endpoint.local_addr().expect("bound").port();
+        let accepted = tokio::spawn(async move {
+            let server = endpoint.accept().await.expect("incoming").await.expect("handshake");
+            (endpoint, server)
+        });
+
+        // The server's datagrams are dropped while `dark`; the client's always pass.
+        let front = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
+        let relay = front.local_addr().expect("relay addr");
+        let back = tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay");
+        back.connect(("127.0.0.1", port)).await.expect("relay upstream");
+        let dark = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let darkened = dark.clone();
+        let relaying = tokio::spawn(async move {
+            let (mut up, mut down) = (vec![0u8; 65536], vec![0u8; 65536]);
+            let mut client = None;
+            loop {
+                tokio::select! {
+                    Ok((n, from)) = front.recv_from(&mut up) => {
+                        client = Some(from);
+                        back.send(&up[..n]).await.ok();
+                    }
+                    Ok(n) = back.recv(&mut down) => {
+                        if let (false, Some(to)) = (darkened.load(std::sync::atomic::Ordering::Relaxed), client) {
+                            front.send_to(&down[..n], to).await.ok();
+                        }
+                    }
+                }
+            }
+        });
+
+        let client = quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client");
+        let connection = dial_raw_from(&client, &fx, relay).await.expect("raw QUIC");
+        let (_endpoint, server) = accepted.await.expect("accept task");
+        dark.store(true, std::sync::atomic::Ordering::Relaxed);
+        let header = [0x54u8, 0, 0];
+        let mut streams = Vec::new();
+        for (rank, body) in (0..fills).map(|k| (-(k as i32), 64 << 10)).chain([(i32::MAX, 64 << 10)]) {
+            let mut uni = server.open_uni().await.expect("open");
+            uni.write_all(&header).await.expect("header");
+            uni.set_priority(rank).expect("rank");
+            uni.write_all(&vec![1u8; body]).await.expect("body");
+            uni.finish().expect("finish");
+            streams.push(uni);
+        }
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        dark.store(false, std::sync::atomic::Ordering::Relaxed);
+
+        let mut fill = Vec::new();
+        for _ in 0..fills {
+            fill.push(connection.accept_uni().await.expect("fill stream"));
+        }
+        let mut ask = connection.accept_uni().await.expect("ask stream");
+        tokio::time::timeout(Duration::from_secs(10), ask.read_to_end(1 << 20))
+            .await
+            .expect("the ask arrived")
+            .expect("read");
+        let mut begun = 0;
+        for stream in &mut fill {
+            if let Ok(Ok(Some(_))) = tokio::time::timeout(Duration::ZERO, stream.read_chunk(usize::MAX, true)).await {
+                begun += 1;
+            }
+        }
+        assert!(begun < fills / 4, "{begun} of {fills} fill streams had bytes when the ask ended");
+        drop(streams);
+        relaying.abort();
     }
 
     /// A data request during a fill ends the fill and is then served.
