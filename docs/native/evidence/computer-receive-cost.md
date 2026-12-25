@@ -34,11 +34,14 @@ ACK rate (the server asking the quinn client for one ACK in 10, as Chromium does
 * **Runners:** GitHub's `ubuntu-24.04`, `windows-latest`, `macos-latest`, one job each; every arm of a system on the
   same runner, in the same job. **No time is compared across runners.** A runner's cores are a cloud machine's, not a
   laptop's on battery: a ceiling here is the runner's.
-* **Server:** `series-server` from this branch's tree, `lab-levers` build, the product's defaults (`bbr`) on loopback;
+* **Server:** `series-server` from this branch's tree, `lab-levers` build, the release's stream shape (one ranked uni
+  stream a frame; the shared stream N1 read is removed, [`../../adr/stream-shape.md`](../../adr/stream-shape.md)), the
+  product's controller (`bbr`) on loopback;
   N1's `cubic-restart` on the loss cell, so it repeats N1's form. On macOS and Windows its Linux-only calls are replaced
   for the job alone by `lab/recv-cost/portable_build.py` (the disk reads become plain positioned reads; nothing on the
   send path changes). `--peer-ack-every 10` asks a peer that supports ACK frequency for one ACK every 10 ack-eliciting
   packets (quinn does; Chromium does not advertise `min_ack_delay`, so Chrome's arm is untouched by it).
+* **Reading:** both clients read every uni stream the server opens, as the product's `session.ts` does.
 * **Series:** N1's: 800 × 250 000 B and 800 × 32 000 B of random bytes, packed, SHA-256 of each frame written when made;
   every frame of every fill checked after the clock stops.
 * **Arms:**
