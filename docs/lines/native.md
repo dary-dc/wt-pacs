@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-24 (the reconnect-only cases, the memory rule's design, phones first), 2026-12-23 (the probe's loopback fix onto the release), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624; the phone harness's make-before-break, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-25 (the Swift screens' trial), 2026-12-24 (the reconnect-only cases, the memory rule's design, phones first), 2026-12-23 (the probe's loopback fix onto the release), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624; the phone harness's make-before-break, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -30,6 +30,10 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   the contract's `aCutIsTheSessionsLossOnlyAtItsEnd` and a downloader test; the trial's app carrier fixed on
   `claude/truncated-frame-owed-port` (`6204ea562`); the port's change visit rerun on `claude/truncated-frame-owed-run`.
   The link check's fail on `docs/CLIENTS.md` closed by the page's commit beside its path (2026-12-24).
+
+* **Swift screens, tried** (2026-12-25, `claude/swift-screens-trial`, `lab/swift-app/`): the Compose trial's core
+  under SwiftUI by a C header, 6 of 6 visits pass on iOS 18.6, 26.2, 26.5 simulators
+  ([`../native/evidence/swift-app.md`](../native/evidence/swift-app.md)); draft PR into `claude/release-v0`, its review owed.
 
 * **A Compose Multiplatform app, tried** (2026-12-23, `claude/app-trial-compose`, `lab/compose-app/`): the core over
   UniFFI painting into the platform's view, on an Android emulator and the iOS simulator
