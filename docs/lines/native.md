@@ -20,7 +20,8 @@ measurement.
 ## In flight
 
 Finished entries leave this file; the longer 12-22 text: `git show f09556301:docs/lines/native.md`.
-* **2026-12-25:** OpenJPH on Arm with and without SIMD kernels, draft #879 into the release, its review next:
+* **2026-12-25:** OpenJPH on Arm with and without SIMD kernels, draft #879 into the release; reviewed (a third run, draft #884 into #879's branch): one blocker, the verdict against its
+  pre-registered table on M1, its fix next:
   [`../decode/evidence/arm-native-simd.md`](../decode/evidence/arm-native-simd.md).
 * **Merged 2026-12-24:** the cases only a reconnect serves (#821, [`../native/evidence/reconnect-only-cases.md`](../native/evidence/reconnect-only-cases.md);
   owed: the owner's run of `lab/visit-report/pauses.py` on the deployment's reports); the memory rule that follows the device, a
