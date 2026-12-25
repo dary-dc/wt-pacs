@@ -1,6 +1,6 @@
 # Which change moved C0's fill on Wi-Fi lost, where it died on 12-22?
 
-*Pre-registered 2026-12-25 (the commit is cited in the results), before the first counted run, by the session that
+*Pre-registered 2026-12-25 00:38 UTC (`b22b2cdf4`), before the first counted run, by the session that
 runs it (it wrote neither the switch client, the server's patch nor the emulation). Labels: **source**, **derived**,
 **measured**, **theory**.*
 

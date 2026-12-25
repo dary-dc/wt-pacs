@@ -1,0 +1,81 @@
+# The cell of docs/native/evidence/c0-fill-moves.md on a runner whose kernel has sch_netem: C0 on emulated.py's Wi-Fi
+# lost fill, 20 rounds of five builds (the 12-22 and 12-25 clients and servers, crossed, and the 12-25 server without
+# its BBR patch) in a seeded order on one machine. Rows leave as an artifact.
+name: c0-fill-moves
+
+on:
+  push:
+    branches: [claude/native-c0-fill-moves]
+    paths: [.github/workflows/c0-fill-moves.yml]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  CARGO_TERM_COLOR: never
+  SIZES: lab/switch-client/dbts_a1-q8-g8-cut.sizes.tsv
+  OLD: b76b09bcc
+  NEW: b231eb140
+
+jobs:
+  cell:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+      - name: Three source trees
+        run: |
+          git worktree add --detach w-old "$OLD"
+          git worktree add --detach w-new "$NEW"
+          git worktree add --detach w-nopatch "$NEW"
+          sed -i 's/ bbr-min-rtt-from-start"/"/' w-nopatch/scripts/patch_crate.sh
+          grep -n 'quinn-proto) VERSION' w-*/scripts/patch_crate.sh | tee trees.txt
+      - name: Builds
+        run: |
+          for w in old new nopatch; do
+            export CARGO_TARGET_DIR="$PWD/t-$w"
+            (cd "w-$w" && cargo build --release -p series-server -p pack-series)
+            [[ $w == nopatch ]] || (cd "w-$w/lab" && cargo build --release -p switch-client)
+          done
+          mk() { mkdir "bin-$1" && cp "t-$2/release/switch-client" "t-$3/release/series-server" "bin-$1/"; }
+          mk old old old; mk new new new; mk new-nopatch new nopatch; mk old-client old new; mk old-server new old
+          mkdir bin && cp t-new/release/pack-series bin/
+          sha256sum bin-*/* | tee -a trees.txt
+      - name: The patch is out of the nopatch server
+        run: |
+          (cd w-nopatch && CARGO_TARGET_DIR="$PWD/../t-nopatch" cargo test --release -p series-server --lib \
+            a_new_bbr_starts_in_startup_not_probe_rtt 2>&1 || true) | grep -E '^test |test result' | tee patch-check.txt
+      - name: The host
+        run: |
+          sudo apt-get install -y -q iproute2 nftables tcpdump >/dev/null
+          sudo modprobe sch_netem
+          sudo modprobe nfnetlink_log
+          { uname -a; nproc; grep -m1 'model name' /proc/cpuinfo; git rev-parse HEAD; } | tee host.txt
+      - name: 20 rounds
+        run: |
+          mkdir -p out
+          sudo python3 lab/switch-client/emulated.py out --sizes "$SIZES" --bin bin round \
+            --cell lost-0 --loss 0 --ask fill --rounds 20 --seed 20261225 --arms C0 --client-capture \
+            --builds old=bin-old,new=bin-new,new-nopatch=bin-new-nopatch,old-client=bin-old-client,old-server=bin-old-server \
+            || echo "exit $?" >>failed
+          sudo chown -R "$USER" out
+          cp host.txt trees.txt patch-check.txt out/
+          [[ ! -f failed ]] || cp failed out/
+          python3 lab/switch-client/fill_moves_rows.py out/lost-0-loss0-fill > out/runs.tsv
+          cat out/runs.tsv
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: c0-fill-moves
+          path: out/
