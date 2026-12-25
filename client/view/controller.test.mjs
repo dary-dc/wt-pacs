@@ -488,11 +488,15 @@ test("the ledger's flip changes the digest, not the frame", async () => {
 /** Frame `i` of the exact series: other samples than the optimal-quality one's, and `exact` as its decoder checked it. */
 const exactFrame = (i, exact = true) => ({ frameIndex: i, info: { ...frame(i).info, pixels: new Uint16Array([9, 9, 9, 9, 9, 9]).buffer, exact, route: "htj2k", reason: exact === false ? "digest" : undefined } });
 
-/** An optimal-quality series' rig whose exact series answers each ask through `answer(i)`, the asks recorded. */
+/** An optimal-quality series' rig whose one client answers entry `n + i`, slice i's exact frame, through `r.answer(i)`, the asks recorded. */
 function optimalRig(answer = (i) => Promise.resolve(exactFrame(i)), opts = {}) {
   const r = rig({ held: [0, 1, 2, 3], lossy: { q: 30, g: 1, depth: 10 }, ...opts });
   r.exactAsks = [];
-  r.c.exactClient = { requestFrame: (i) => (r.exactAsks.push(i), answer(i)) };
+  r.answer = answer;
+  const n = opts.frames ?? 4;
+  const view = r.c.client.requestFrame;
+  r.c.client.requestFrame = (k) => (k < n ? view(k) : (r.exactAsks.push(k - n), r.answer(k - n)));
+  r.c.exactConnected = true;
   r.labels = () => r.events.filter(([t]) => t === "shown").map(([, e]) => e.quality);
   return r;
 }
@@ -709,7 +713,7 @@ test("a group's view frame of an exact slice is not kept while its exact frame i
   await r.c.showExact();
   await r.walk(1, 20);
   const later = Promise.withResolvers();
-  r.c.exactClient.requestFrame = (i) => (r.exactAsks.push(i), later.promise);
+  r.answer = (i) => later.promise;
   const back = r.walk(20, 1);
   for (let k = 0; k < 200 && r.c.current !== 1; k++) await new Promise(setImmediate);
   assert.equal(r.c.current, 1);
@@ -726,7 +730,7 @@ test("an exact slice failing its check on the way back shows its view, labelled 
   await r.c.showExact();
   await r.walk(1, 12);
   const later = Promise.withResolvers();
-  r.c.exactClient.requestFrame = (i) => (r.exactAsks.push(i), later.promise);
+  r.answer = (i) => later.promise;
   await r.walk(12, 2);
   const back = r.c.show(1);
   later.resolve(exactFrame(1, false));
@@ -767,7 +771,7 @@ test("the slice under the hand is asked at once, whatever far exact ask is in fl
   await r.walk(2, 16);
   const far = Promise.withResolvers();
   const near = Promise.withResolvers();
-  r.c.exactClient.requestFrame = (i) => (r.exactAsks.push(i), i === 16 ? far.promise : near.promise);
+  r.answer = (i) => i === 16 ? far.promise : near.promise;
   const farAsk = r.c.showExact();
   await r.walk(16, 3);
   const back = r.c.show(2);
@@ -791,7 +795,7 @@ test("an exact slice whose ask is lost on the way back keeps the last picture an
   await r.c.showExact();
   await r.walk(1, 12);
   const answers = [lostAsk(), lostAsk(), lostAsk()];
-  r.c.exactClient.requestFrame = (i) => (r.exactAsks.push(i), answers.shift() ?? Promise.resolve(exactFrame(i)));
+  r.answer = (i) => answers.shift() ?? Promise.resolve(exactFrame(i));
   await r.walk(12, 2);
   const asked = r.wants.length;
   const paints = r.painted.length;
@@ -817,7 +821,7 @@ test("a lost exact slice left behind is asked again only on coming back near it"
   await r.c.showExact();
   await r.walk(1, 12);
   let down = true;
-  r.c.exactClient.requestFrame = (i) => (r.exactAsks.push(i), down ? lostAsk() : Promise.resolve(exactFrame(i)));
+  r.answer = (i) => down ? lostAsk() : Promise.resolve(exactFrame(i));
   await r.walk(12, 2);
   r.c.show(1);
   for (let k = 0; k < 20; k++) await new Promise(setImmediate);
@@ -833,7 +837,7 @@ test("a lost exact slice left behind is asked again only on coming back near it"
   assert.equal(r.shownAt(1).at(-1), "lossless");
   await r.walk(1, 12);
   const later = Promise.withResolvers();
-  r.c.exactClient.requestFrame = (i) => (r.exactAsks.push(i), later.promise);
+  r.answer = (i) => later.promise;
   const waits = r.events.filter(([t]) => t === "waiting").length;
   await r.walk(12, 2);
   const back = r.c.show(1);
@@ -846,8 +850,7 @@ test("a lost exact slice left behind is asked again only on coming back near it"
 function fifoExact(r) {
   const queue = [];
   const fifo = { inFlight: 0, most: 0, served: [] };
-  r.c.exactClient.requestFrame = (i) => {
-    r.exactAsks.push(i);
+  r.answer = (i) => {
     fifo.most = Math.max(fifo.most, ++fifo.inFlight);
     const d = Promise.withResolvers();
     queue.push({ i, d });
@@ -921,7 +924,7 @@ test("an exact slice whose ask is refused on the way back shows its view, failed
   await r.step(1);
   await r.c.showExact();
   await r.walk(1, 12);
-  r.c.exactClient.requestFrame = (i) => (r.exactAsks.push(i), rejected("frame 1 unavailable: no such frame", false));
+  r.answer = (i) => rejected("frame 1 unavailable: no such frame", false);
   const asks = r.exactAsks.length;
   await r.walk(12, 2);
   r.c.show(1);
@@ -942,12 +945,12 @@ test("a re-press on a slice whose unpressed ask failed leaves the hand's slice a
     await r.c.showExact();
   }
   await r.walk(5, 16);
-  r.c.exactClient.requestFrame = (i) => (r.exactAsks.push(i), rejected(`frame ${i} unavailable: no such frame`, false));
+  r.answer = (i) => rejected(`frame ${i} unavailable: no such frame`, false);
   await r.walk(16, 5);
   for (let k = 0; k < 20; k++) await new Promise(setImmediate);
   assert.equal(r.shownAt(5).at(-1), "failed");
   const pending = [];
-  r.c.exactClient.requestFrame = (i) => (r.exactAsks.push(i), new Promise((res) => pending.push({ i, res })));
+  r.answer = (i) => new Promise((res) => pending.push({ i, res }));
   const asks = r.exactAsks.length;
   const press = r.c.showExact();
   await r.walk(5, 3);
@@ -980,7 +983,7 @@ test("every held slice exact stays within the memory window", async () => {
 test("a failed slice is shown and wanted from its view, and can be asked again", async () => {
   const answers = [exactFrame(1, false), exactFrame(1)];
   const r = walkRig();
-  r.c.exactClient.requestFrame = (i) => (r.exactAsks.push(i), Promise.resolve(answers.shift()));
+  r.answer = (i) => Promise.resolve(answers.shift());
   await r.step(1);
   await r.c.showExact();
   assert.equal(r.labels().at(-1), "failed");
@@ -1115,7 +1118,7 @@ test("an unchecked exact frame is labelled failed with its reason", async () => 
 /** `l` before the exact series is connected asks nothing and leaves the label at optimal quality. */
 test("lossless before the exact series is connected asks nothing", async () => {
   const r = optimalRig();
-  r.c.exactClient = null;
+  r.c.exactConnected = false;
   await r.c.repaint();
   await r.c.showExact();
   await r.c.repaint();
@@ -1304,7 +1307,8 @@ test("the telemetry times every slice viewable and every slice exact, and each k
   view.client.telemetry = c.client.telemetry;
   view.take(timed(0, "av1-webcodecs", "unchecked", 5));
   view.take(timed(1, "av1-dav1d", "unchecked", 7));
-  view.exactClient = { requestFrame: (i) => Promise.resolve(timed(i, "htj2k-openjph", true, 40)) };
+  view.client.requestFrame = (k) => Promise.resolve(timed(k - 2, "htj2k-openjph", true, 40));
+  view.exactConnected = true;
   t = await view.telemetry();
   assert.ok(Number.isFinite(t.allViewableMs));
   assert.equal(t.allExactMs, null, "a view frame is never exact");
@@ -1396,7 +1400,7 @@ async function wantSession(g) {
   for (const i of rest) for (let k = group(i) * g; k < (group(i) + 1) * g; k++) if (group(k) !== group(lost)) r.c.take(frame(k));
   await new Promise((done) => setTimeout(done, 20));
   await r.step(17);
-  r.c.exactClient.requestFrame = () => Promise.reject(new Error("refused"));
+  r.answer = () => Promise.reject(new Error("refused"));
   await r.c.showExact();
   await r.walk(17, 14);
   const progress = r.events.filter(([t]) => t === "progress").map(([, e]) => `${e.have}/${e.total}`);

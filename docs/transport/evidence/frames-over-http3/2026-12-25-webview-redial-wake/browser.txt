@@ -1,0 +1,5 @@
+driven: net.wtpacs.appshellprobe/net.wtpacs.appshellprobe.MainActivity
+    versionName=1
+  Current WebView package (name, version): (com.android.webview, 162.0.8232.0)
+the app: {"source":"intent","webView":"com.android.webview 162.0.8232.0","quicOrigin":"https:\/\/10.0.2.2:4443","quicHint":"added"}
+flags: none of Chrome's

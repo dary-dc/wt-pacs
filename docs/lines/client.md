@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-24 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
+Last verified 2026-12-25 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
 `LINE-DOCS-CLIENT/map.md`, `CLIENT-TRIM/map.md` or `CLIENT-TRIM-FIX/map.md`. The product:
 [`ARCHITECTURE.md`](../ARCHITECTURE.md) §The product; [the design](../client/design.md) and its open questions; the findings: [`evidence/`](../client/evidence/).
 
@@ -28,6 +28,7 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 12-24: the report's `memory` (schema 5): `claude/view-memory-report`.
 12-25, in `claude/release-gather-7`: #805 (the lab's stamps in `telemetry`),
 #828 (Apple devices counted), #798 (schema 6, [`breaks-by-cause.md`](../client/evidence/breaks-by-cause.md)).
+12-25: early controls, slice kept (#862, in #873).
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751) in `claude/release-gather-5`.
@@ -35,10 +36,10 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 **Known, not carried by a row:**
 
 * `?series=0` lists, not opens: nginx's `if ($arg_series)` is false for `0` (PR 476 §Fix review).
-* A browser mutant leaving the metrics panel hidden survives: the check reads its text shown or not (PR 470, m1).
-* `again()`'s failed re-dial after a decoder loss is named, not changed (PR 438 §Re-review 2).
+* A mutant hiding the metrics panel survives: the check reads its text, shown or not (PR 470, m1).
+* `again()`'s failed re-dial after a decoder loss: named, not changed (PR 438 §Re-review 2).
 * `claude/device-round-3:lab/devices/release-page.js` `losslessTwice` waits for a lossless button gone since LOSSLESS-STAYS.
-* The safety report for exactness failures (the 2026-11-14 decision) is not built.
+* The exactness failures' safety report (decided 2026-11-14) is not built.
 * `prefer-software` has no recorded reason ([`hardware.md`](../decode/hardware.md) §18).
 * The telemetry check renders `${ELEMENT}`, `${MEDIA_SRC}` empty since the element's shelving (minor).
 * Minors open: PR 451 §Re-review's three; PR 435 §Re-review 2's three; WINDOW-REFETCH-DECODING-REVIEW's nits (its
@@ -69,9 +70,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
 ## Owed runs
 
-* **One downloader or two** ([`one-downloader.md`](../client/evidence/one-downloader.md) §5, 2026-12-22, theory): the lab's
-  one-connection C (`claude/exact-race-run` `6941f78f6`) re-run under BBR (the relay's too) against A and A with the pause's adopted arm, on the
-  pause's tree, after the pause's verdict; nothing to build first.
+* **One downloader** (PR 861, gather 8 #873, 12-25): fine (every reading tied or better), [`exact-frames-as-further-indexes.md`](../client/evidence/exact-frames-as-further-indexes.md) §The step alone; the old way's pieces gone (one client, no exact transport file on the pair); its blind reviews.
 * **Shared against transferred frames on a phone** (C9): pre-registered, cell M of `lab/phone/viewer_cells.py`
   ([`exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md) §1 Q2;
   #606, gathered into #624); the phone sitting runs it.

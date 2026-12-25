@@ -147,25 +147,21 @@ test("a restored context repaints the current frame, uploaded anew", async () =>
 });
 
 /**
- * A series with an optimal-quality pair runs two sessions, the view's and the exact series': one drop ends both, and the
- * page hears one break, the view's.
+ * A series with an optimal-quality pair asks its exact frames on the view's one session: a drop ends it, and the page
+ * hears one break.
  */
-test("a pair's two sessions ending on one drop give one break", async () => {
-  const dial = async (kind, extra) => {
-    const { port1, port2 } = new MessageChannel();
-    onmessage({ data: { kind, id: ++id, port: port1, url: "https://x.invalid/", certHash: "ab", opts: {}, ...extra } });
-    await settle(10);
-    port2.postMessage({ kind: "started" });
-    await settle(20);
-    return port2;
-  };
-  const view = await dial("connect", { issuedAt: now(), sent: [] });
-  const exact = await dial("connectExact", {});
-  const before = posted.filter((m) => m.type === "ended").length;
-  for (const port of [view, exact]) port.postMessage({ kind: "ended", cause: "closed", code: null });
+test("a pair's exact series on the view's session: one drop gives one break", async () => {
+  const { port1, port2 } = new MessageChannel();
+  onmessage({ data: { kind: "connect", id: ++id, port: port1, issuedAt: now(), sent: [] } });
+  await settle(10);
+  port2.postMessage({ kind: "started" });
   await settle(20);
-  view.close();
-  exact.close();
+  onmessage({ data: { kind: "exactOnView", id: ++id, exact: { from: 3, digests: [] } } });
+  await settle(10);
+  const before = posted.filter((m) => m.type === "ended").length;
+  port2.postMessage({ kind: "ended", cause: "closed", code: null });
+  await settle(20);
+  port2.close();
   assert.equal(posted.filter((m) => m.type === "ended").length - before, 1);
 });
 

@@ -131,8 +131,8 @@ export class Controller {
   /** Set before the paint loop starts, cleared as it ends: the loop can end before its promise is stored. */
   #looping = false;
   #dirty = false;
-  /** Under an optimal-quality series, the client of its exact series. */
-  exactClient = null;
+  /** Under an optimal-quality series, set once the client holds slice i's exact frame as entry n + i. */
+  exactConnected = false;
   /** The slices asked exact, each `{ failed?, waiting? }`: once its exact frame is checked, its only picture. client/README.md §Optimal quality, exact on request */
   #asked = new Map();
   /** The exact series' frames: only these may be labelled lossless. */
@@ -403,7 +403,7 @@ export class Controller {
   async showExact() {
     const i = this.current;
     const slice = this.#asked.get(i);
-    if (!this.exactClient || (slice && !slice.failed)) return;
+    if (!this.exactConnected || (slice && !slice.failed)) return;
     this.#asked.set(i, {});
     this.repaint();
     return this.#fetchExact(i);
@@ -411,7 +411,7 @@ export class Controller {
 
   /** One unpressed ask at a time, the exact series having one decoder: the slice under the hand, else the nearest in the want's decoded part. */
   #askExactAhead() {
-    if (!this.exactClient || this.#fetching.has(this.#askedAhead)) return;
+    if (this.#fetching.has(this.#askedAhead)) return;
     const owed = (i) => this.#asked.has(i) && !this.#asked.get(i).failed && !this.#fetching.has(i) && !this.#exactFrames.has(this.store.get(i));
     const { order, decode } = this.#parts();
     const next = owed(this.current) ? this.current : order.slice(0, decode).find(owed);
@@ -429,7 +429,7 @@ export class Controller {
     this.#fetching.add(i);
     let failed;
     try {
-      const { info } = await this.exactClient.requestFrame(i);
+      const { info } = await this.client.requestFrame(this.#n + i);
       this.#timeDecode(info);
       if (info.exact !== true) failed = info.exact === false ? `not exact: ${info.reason}` : "the exact series has no digest for this frame";
       else if (this.#asked.get(i) === slice) {

@@ -6,7 +6,7 @@ import { presetOf } from "/client/view/presets.js";
 import { View } from "/client/view/view.js";
 import { fullScreenOn } from "/client/viewer/fullscreen.js";
 import { cacheOf, checkDial, dialOf } from "/client/viewer/dial-link.js";
-import { checkPair, deliveryOf, levelOn, pairOf } from "/client/viewer/pair.js";
+import { checkPair, deliveryOf, levelOn, pairOf, withExact } from "/client/viewer/pair.js";
 import { cacheText, labelOf, losslessAskable, lastError, markOf, numberOf, overlayText, panelOn, telemetryText, unfoldOnTap, withExtras } from "/client/viewer/screen.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
 import { touchOn } from "/client/viewer/touch.js";
@@ -105,19 +105,7 @@ view = new View(booted, canvas, { meta, decode: preset.decode, keepMs: preset.ke
 // none: docs/transport/evidence/admission.md §2026-12-22.
 addEventListener("pagehide", () => view.close());
 addEventListener("pageshow", (e) => e.persisted && location.reload());
-await connectView();
-// A refused pair leaves the view, the reason on the status line and no lossless button.
-const pair = await pairing.catch((e) => {
-  fail(e.message);
-  hooks?.report({ error: e.message });
-  return null;
-});
-sliceEl.hidden = false;
-if (pair) connectExact(pair);
-panelsOn();
-if (preset.decode === 1) showFrame(0);
-
-// The reader's controls.
+// The reader's controls, before the waits: a picture painted early answers them. docs/client/design.md §Rules
 losslessEl.onclick = () => {
   visit.losslessPresses += 1;
   view.exact();
@@ -210,6 +198,18 @@ if (tapMode) canvas.addEventListener("touchend", (e) => e.preventDefault());
 canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 addEventListener("resize", () => view.resize(size()));
 
+await connectView();
+// A refused pair leaves the view, the reason on the status line and no lossless button.
+const pair = await pairing.catch((e) => {
+  fail(e.message);
+  hooks?.report({ error: e.message });
+  return null;
+});
+sliceEl.hidden = false;
+if (pair) exactOnView(pair);
+panelsOn();
+if (preset.decode === 1) showFrame(view.current);
+
 /** The telemetry's report: sent at each hide and once at the fill while it is on; the button saves it either way. */
 function report() {
   const page = { frames: n, codec: meta.codec ?? "htj2k", delivery: delivery.name, client: transport.client, preset: preset.name,
@@ -300,7 +300,7 @@ async function dialEarly({ url, meta: m }) {
   const opts = await startOf(m, url, globalThis.viewerSeries.transport);
   await levers.started?.();
   issuedAt = boot.connect = now();
-  return View.dial(url, "", opts);
+  return View.dial(withExact(url, m), "", opts);
 }
 /** What the downloader of series `m` at `url` starts with: its decoder, digests, groups and cache, and the view worker's first want. */
 async function startOf(m, url, file, levels) {
@@ -354,13 +354,12 @@ async function delivered(name, fellBack) {
 async function pairFetched(meta) {
   const p = pairOf(meta);
   if (!p) return null;
-  const [exactMeta, exactTransport] = await Promise.all([p.metadata, p.transport].map((u) => fetch(u).then((r) => {
-    if (!r.ok) throw new Error(`refused: ${u} answered ${r.status}`);
-    return r.json();
-  })));
+  const r = await fetch(p.metadata);
+  if (!r.ok) throw new Error(`refused: ${p.metadata} answered ${r.status}`);
+  const exactMeta = await r.json();
   checkPair(meta, exactMeta);
   boot.pair = now();
-  return { ...p, meta: exactMeta, transport: exactTransport };
+  return { ...p, meta: exactMeta };
 }
 /** The view joins the early dial, or starts its downloader and dials now; a failure is shown and stops the page. */
 async function connectView() {
@@ -371,7 +370,7 @@ async function connectView() {
       // A lab harness slows the CPU from here: lab/viewer/levers.js.
       await levers.started?.();
       issuedAt = boot.connect = now();
-      await view.connect(transport.wt_url, transport.cert_sha256, opts, issuedAt);
+      await view.connect(withExact(transport.wt_url, meta), transport.cert_sha256, opts, issuedAt);
     }
   } catch (e) {
     fail(`connect: ${e.message}`);
@@ -379,20 +378,10 @@ async function connectView() {
     throw e;
   }
 }
-/** The exact series on its own downloader: no fill, one decoder, a frame asked only when the reader asks it. */
-async function connectExact(pair) {
-  const opts = {
-    transport: transport.module,
-    fallback: transport.fallback,
-    transportFile: new URL(`/wt/${pair.id}/dev-transport.json`, location).href,
-    digests: pair.meta.digests.frames,
-    cache: cacheOf(pair.transport.wt_url, pair.meta),
-    wsUrl: pair.transport.ws_url,
-    decoders: 1,
-    decoder: await builds.openjph,
-  };
+/** Entry `n + i` of the view's series is slice i's exact frame, on the view's downloader. */
+async function exactOnView(pair) {
   try {
-    await view.connectExact(pair.transport.wt_url, pair.transport.cert_sha256, opts);
+    await view.exactOnView({ from: n, decoder: await builds.openjph, digests: pair.meta.digests.frames });
     exactConnected = true;
     losslessEl.hidden = !losslessAskable(qualityEl.className);
   } catch (e) {
