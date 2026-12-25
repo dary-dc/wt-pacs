@@ -1,0 +1,28 @@
+{
+ "input": 367,
+ "read": 36315167,
+ "w5m": 0,
+ "w1h": 263744,
+ "out": 111234,
+ "requests": 192,
+ "side_requests": 0,
+ "start_load": 44237,
+ "peak_context": 293155,
+ "idle_over_5m": 19,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 11.5991,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-24T21:33:48.045Z",
+ "through": "2026-12-25T01:05:05.517Z",
+ "session_id": "8f57fc7c-cbcf-5376-b204-55ac413bc508",
+ "line": "usage: 192 requests (0 subagent), read 36315k, write 0 5m + 264k 1h, input 367, output 111k, start load 44k, peak context 293k, 0 misses (0 rewritten), 19 waits over 5 min, 0 compactions, ~$11.60 at list price, claude-opus-5-5, through 2026-12-25 01:05 UTC",
+ "branch": "claude/app-shell-tauri-arm",
+ "remote_session": "cse_01BSzJn1htkzLwgyqbALZiSJ",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
