@@ -101,7 +101,6 @@ class Carrier(private val port: WebMessagePortCompat, url: String, ring: SharedA
             while (written + skip + n - read > RING_BYTES && !ended) lock.wait(1000)
             if (ended) return
             written += skip
-            read += skip
             at = (written % RING_BYTES).toInt()
             val out = view!!.duplicate()
             out.position(at)
@@ -110,7 +109,8 @@ class Carrier(private val port: WebMessagePortCompat, url: String, ring: SharedA
             src.limit(from + n)
             out.put(src)
             written += n
-            link(JSONObject().put("link", "at").put("at", at).put("n", n))
+            // The skipped tail is credited with this write, once the page has read what lies before it.
+            link(JSONObject().put("link", "at").put("at", at).put("n", n).put("skip", skip))
         }
     }
 

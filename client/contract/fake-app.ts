@@ -45,9 +45,8 @@ function bridge(port: MessagePort, url: string, ring: Uint8Array | null) {
       at = written % RING_BYTES;
       ring.set(part, at);
       written += part.length;
-      read += skip;
       waiting.shift();
-      post({ link: "at", at, n: part.length });
+      post({ link: "at", at, n: part.length, skip });
     }
   };
   ws.onopen = () => post({ link: "open" });

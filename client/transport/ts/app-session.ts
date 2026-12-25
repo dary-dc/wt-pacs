@@ -175,12 +175,13 @@ function portLink(app: AppGift, target: string, sink: Sink): Link {
   port.onmessage = ({ data }) => {
     if (typeof data !== "string") return void sink.bytes(new Uint8Array(data as ArrayBuffer));
     if (!data.startsWith('{"link"')) return void sink.text(data);
-    const m = JSON.parse(data) as { link: string; at?: number; n?: number; code?: number; reason?: string };
+    const m = JSON.parse(data) as { link: string; at?: number; n?: number; skip?: number; code?: number; reason?: string };
     if (m.link === "open") opened.resolve();
     else if (m.link === "at" && ring) {
       // Copied out before the credit goes back, after which the app may write over it.
       sink.bytes(ring.slice(m.at!, m.at! + m.n!));
-      port.postMessage(JSON.stringify({ link: "read", n: m.n }));
+      // The ring's tail the app skipped before this write is free only now that what lay before it is read.
+      port.postMessage(JSON.stringify({ link: "read", n: m.n! + (m.skip ?? 0) }));
     } else if (m.link === "close") end(m.code ?? 1006, m.reason ?? "");
   };
   port.onmessageerror = () => end(1011, "the app's message could not be read here");
