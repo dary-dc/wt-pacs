@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 19:07 UTC
-heartbeat: 2026-12-25 19:19 UTC
+heartbeat: 2026-12-25 19:28 UTC
 by: EdxWdeCa
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Ends "ready to merge: branch, commit" or appends fix rows + review. Not merged (
 
 ## Resume
 
+2026-12-25 19:28 UTC: 20:05 UTC: found: PR 903's CI gate (product) red at check_links (2 paths in the evidence page, from PR 883); own mutants 15, one survived (controller #progress whole-withheld arm); downloader.test.mjs fails under heavy load on 44df77d45 (a 10 s decoder deadline, PR 893's guard). Next: interleave downloader test fix vs claude/release-v0 under 8 busy loops, then findings
 2026-12-25 19:19 UTC: 19:45 UTC: failure-check green on 44df77d45 (both widths), 20 asserts red on claude/page-failures-shown 0a6d99cc0; screenshots of the five readings at 412 touch/800/1920 in /tmp/claude-0/shots. Next: own mutants, one per fix; downloader test 20x under load; findings
 2026-12-25 19:09 UTC: 19:25 UTC: diff read (eb4a213ea vs claude/page-failures-shown, merge 44df77d45's resolution); release build of series-server/pack-series running in /tmp/claude-0/fix (CARGO_TARGET_DIR=/tmp/claude-0/target). Next: failure-check on fix and on old tip, mutants, screenshots
 2026-12-25 19:07 UTC: claimed. Next: the brief.
