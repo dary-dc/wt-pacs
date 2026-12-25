@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 18:52 UTC
-heartbeat: 2026-12-25 18:52 UTC
+heartbeat: 2026-12-25 18:53 UTC
 by: dR6LXPzf
-outputs: (none yet)
+outputs: claude/release-gather-10, d7b998799, no PR yet
 
 ## Plan
 
@@ -15,6 +15,7 @@ From `claude/release-gather-9` `1e306505f` (PR 892 not merged; reviewed ready by
 
 ## Resume
 
+2026-12-25 18:53 UTC: 894, 895, 887 merged --no-ff on claude/release-gather-10 d7b998799 (conflicts: controller.js valueAt dropped, HEAD's ledger comment kept; telemetry.js browserOf takes the release's iOS Version-first order; client.md union). Next: 887 m1 (no notice in the app's web view), settings-owners rows, gate, PR
 2026-12-25 18:52 UTC: claimed. Next: the brief.
 
 ## Result
