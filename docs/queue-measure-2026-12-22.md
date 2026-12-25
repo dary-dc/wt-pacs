@@ -1108,7 +1108,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | IPHONE-CELL-KIT-REVIEW | 12-25 13:30 | IPHONE-CELL-KIT done | blind, §Reviews; not merged | 12-29 20:00 |
 | SWIFT-SCREENS-TRIAL (the app-routes session, 12-25: the iPhone's screens in Swift over our core, against the Compose trial) | 12-25 13:30 | — | `claude/swift-screens-trial` from `claude/release-v0`; `lab/swift-app/`, a CI job on the simulators and one evidence page; a draft PR into it | 12-29 12:00 |
 | SWIFT-SCREENS-TRIAL-REVIEW | 12-25 13:30 | SWIFT-SCREENS-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
-| APP-ORDER-AGAIN (the app-routes session, 12-25: the order of the app routes with everything of the 25th in, one page for the owner) | 12-25 13:30 | APP-DOCS-GATHER-REVIEW done, ARM-DECODE-SIMD-REVIEW done, PLAN-PARITY-RUST-REVIEW done, VALDI-OUR-VIEW-REVIEW done, IPHONE-BY-THE-MINUTE-REVIEW done, SWIFT-SCREENS-TRIAL-REVIEW done, CHANNELS-DESKTOP done | `claude/app-order-again` from `claude/app-docs-gather`, the branches of those rows merged in; a draft PR into it | 12-29 20:00 |
+| CHANNELS-DESKTOP-REVIEW | 12-25 13:45 | CHANNELS-DESKTOP done | blind, §Reviews; PR 875, not merged | 12-28 12:00 |
+| APP-ORDER-AGAIN (the app-routes session, 12-25: the order of the app routes with everything of the 25th in, one page for the owner) | 12-25 13:30 | APP-DOCS-GATHER-REVIEW done, ARM-DECODE-SIMD-REVIEW done, PLAN-PARITY-RUST-REVIEW done, VALDI-OUR-VIEW-REVIEW done, IPHONE-BY-THE-MINUTE-REVIEW done, SWIFT-SCREENS-TRIAL-REVIEW done, CHANNELS-DESKTOP-REVIEW done | `claude/app-order-again` from `claude/app-docs-gather`, the branches of those rows merged in; a draft PR into it | 12-29 20:00 |
 | APP-ORDER-AGAIN-REVIEW | 12-25 13:30 | APP-ORDER-AGAIN done | blind, §Reviews; not merged | 12-29 23:00 |
 
 ## The phone: one sitting
@@ -8561,6 +8562,10 @@ As §Reviews; also apply the verdict's table to three made-up results, one a kil
 ### SWIFT-SCREENS-TRIAL-REVIEW
 
 As §Reviews; also count the lines of both trials yourself, by the same rule, and look for the arm made worse than its best.
+
+### CHANNELS-DESKTOP-REVIEW
+
+As §Reviews; also open again the source of the three cells that say a frame reaches the page with no copy, of every "does not exist", and of the claim that Tauri alone shares both the page and the Rust core on five systems: each must say it, at the commit or page named.
 
 ### APP-ORDER-AGAIN (the app-routes session, 2026-12-25)
 
