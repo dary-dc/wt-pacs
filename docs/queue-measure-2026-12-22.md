@@ -1005,6 +1005,10 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | LIST-UNHELD-TRIAL-REVIEW | 12-25 00:45 | LIST-UNHELD-TRIAL done | blind, §Reviews; not merged | 12-29 12:00 |
 | CODE-THE-PRODUCT-RUNS (the coordinating session, 12-25: what the product's code really runs, by coverage and not by search; and every removal already found and never done) | 12-25 01:20 | — | `claude/code-the-product-runs` from `claude/release-v0` with `claude/leftovers-census` merged in; a page, a draft PR into `claude/release-v0` | 12-27 12:00 |
 | CODE-THE-PRODUCT-RUNS-REVIEW | 12-25 01:20 | CODE-THE-PRODUCT-RUNS done | blind, §Reviews; not merged | 12-31 12:00 |
+| LAB-FLAGS-OWNED (**held**: the owner's yes; appended by CODE-THE-PRODUCT-RUNS, 12-25: server flags nobody sets) | 12-25 03:30 | CODE-THE-PRODUCT-RUNS-REVIEW done | `claude/code-the-product-runs`'s tip, a new branch, a draft PR into `claude/release-v0` | 12-31 12:00 |
+| LAB-FLAGS-OWNED-REVIEW (**held** with it) | 12-25 03:30 | LAB-FLAGS-OWNED done | blind, §Reviews; not merged | 12-31 20:00 |
+| UNCALLED-CODE (**held**: the owner's yes; appended by CODE-THE-PRODUCT-RUNS, 12-25) | 12-25 03:30 | CODE-THE-PRODUCT-RUNS-REVIEW done | a new branch from `claude/release-v0`, a draft PR into it | 12-31 12:00 |
+| UNCALLED-CODE-REVIEW (**held** with it) | 12-25 03:30 | UNCALLED-CODE done | blind, §Reviews; not merged | 12-31 20:00 |
 | PAGE-NATIVE-CHANNELS (the coordinating session, 12-25: every way our page and a native part can talk, and the form where no picture crosses) | 12-25 01:20 | — | `claude/page-native-channels` from `claude/app-routes-without-link`; a section of its page, a draft PR into it | 12-26 20:00 |
 | PAGE-NATIVE-CHANNELS-REVIEW | 12-25 01:20 | PAGE-NATIVE-CHANNELS done | blind, §Reviews; not merged | 12-31 12:00 |
 | PAINT-UNDER-PAGE-ANDROID (PAGE-NATIVE-CHANNELS, 12-25: the page's controls over the app's paint on Android, behaviour) | 12-25 01:24 | PAGE-NATIVE-CHANNELS done | `claude/paint-under-page-android` from `claude/app-trial-paint-under-page`; a CI job on the emulator; a draft PR into it | 12-29 20:00 |
@@ -7840,6 +7844,24 @@ Blind, §Reviews: the protocol pushed before the rows; the arms equal but for th
 ### CODE-THE-PRODUCT-RUNS-REVIEW
 
 Blind, §Reviews. Attack each "never run" (a path the visits missed) and each "error handling" (a second way under a polite name).
+
+### LAB-FLAGS-OWNED (appended by CODE-THE-PRODUCT-RUNS, 2026-12-25; held for the owner's yes)
+
+*Found* (`docs/what-the-product-runs.md` on `claude/code-the-product-runs`): eight `series-server` flags that no product or deploy file sets reach code in the default build: `--congestion` (`cubic`, `cubic-restart`: `restart.rs`, 100 lines; `bbr-bound`: `loss_bound.rs`, 109), `--initial-rtt-ms`, `--initial-window-bytes`, `--keep-alive-interval-ms`, `--segmentation-offload`, `--send-window-bytes`, `--send-window-follows-cwnd`, `--raw-quic` (`common/fod`, `frame-envelope`, `wire.rs`, `serve_raw`, `Link::Raw`). `scripts/settings-owners.txt` names this row as their owner, so the gate turns red when this row ends with any still unowned.
+*Plan, simplest first.* For each flag, one of: (a) removed with its code and tests; (b) moved behind `lab-levers`; (c) set by the deploy (a default the owner adopts, as `bbr-bound` may be); (d) its owners line names the live row that runs it. The owner chooses per flag; absent a choice, (b). Each step its own commit; each changed test mutated; `scripts/unset_settings.sh` green with this row's lines gone from the owners file.
+
+### LAB-FLAGS-OWNED-REVIEW
+
+Blind, §Reviews: no flag the deploy or a live row passes removed; the guard red on a flag put back.
+
+### UNCALLED-CODE (appended by CODE-THE-PRODUCT-RUNS, 2026-12-25; held for the owner's yes)
+
+*Found* (the same page): `valueAt` in `client/view/controller.js:514`, `view.js:151`, `view-worker.js:133`, called by nothing; `TransportTuning::default` and `AdmissionLimits::default`, used by tests alone; `client/paint/painter.js` and `painter-worker.js`, a second painter no product page loads (`paint/check.html`, `lab/paint-reuse` use it). `client/telemetry/` loads only in `lab/harness/shell.js`: not here, TELEMETRY-INTO-PRODUCT decides it.
+*Plan, simplest first.* (1) `valueAt` gone at all three. (2) The two `Default` impls under `#[cfg(test)]` or replaced by the tests' own fixtures. (3) The second painter moved to `lab/` with its two users, or kept on the owner's word with the reason in `client/paint/README.md`. Each its own commit; the gate green; nothing a product page loads changed (the viewer's page check run).
+
+### UNCALLED-CODE-REVIEW
+
+Blind, §Reviews: each removal re-run by `git grep` for a caller, the viewer's page check green.
 
 ### PAGE-NATIVE-CHANNELS (the coordinating session, 2026-12-25)
 
