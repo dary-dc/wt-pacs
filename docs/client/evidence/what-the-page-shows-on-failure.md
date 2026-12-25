@@ -92,7 +92,8 @@ Same fixtures and limits as §Method.
 | 7 | `NOT EXACT, not shown — htj2k gave X, not Y; htj2k gave X` | `markOf` and the controller's reason say *not shown* before the digests |
 
 Mutants: one per change, each failing its test (`failure-check.mjs`, `screen.test.mjs`, `controller.test.mjs`); the
-log is `claude/work-ledger:docs/queue/PAGE-FAILURES-SHOWN-FIX/mutants.log`.
+log is `claude/work-ledger:docs/queue/PAGE-FAILURES-SHOWN-FIX/mutants.log`. (3)'s level arm, a level series' whole refused,
+has its own controller test since (2026-12-25): with `#progress`'s whole-withheld check removed, that fill never ends.
 
 **Still not seen on a phone (measured, 412 px with touch):** a refusal before the first picture (5) leaves the screen
 black, its reason on the status line, which a touch screen shows only on a tap; a missing pair reads `AV1 view`, its
@@ -107,6 +108,20 @@ read it, so load decides the order. The IndexedDB test's 3 s stand-in is not the
 or not. Fixed in the test: both worlds answer what they owe before they end (the release branch fixed the same leak meanwhile, PR 893, whose form is kept); no late deadline fires after it (read by a
 line printed at each, three runs). Loaded again, one run in 11 failed a second way: *a silent session* found its world
 still on its first dial, the world's wait for a frame capped at 500 ms; the cap is now 5 s, which only a world that
-posts nothing waits out (none does: the longest waited 150 ms). With both, 20 of 20 loaded runs passed. Raising the
+posts nothing waits out (none does: the longest waited 150 ms). With both, 20 of 20 loaded runs passed, at `eb4a213ea` only (corrected below). Raising the
 same cap in the other world's helper made *all 11 frames decoded* fail 3 runs in 5 and was undone. Fixtures: the
 container of §Method, node 22.24.0; the load a stand-in for a build, not the reviewer's build itself.
+
+**Corrected 2026-12-25 (measured): six more worlds left a decoder owing a frame.** With the release merged in
+(`44df77d45`), the review measured 20 loaded runs in 20 failing, `decoder 1 answered nothing in 10000 ms (lost 2 times)`.
+Held 11 s before the test exits (by hand, not committed), the deadlines name their worlds: *a group lost with its
+decoder*, *a late ack*, and the cache's *a lost decoder re-dispatches its copy* (three worlds) and *a kept frame in a
+group that fails its decode*, each crashing or failing decoder 0 and leaving decoder 1 holding frames it never
+answered, 19 deadlines in all. A deadline fires 10 s after its world, so it lands inside the run only when the run
+outlasts it: load decides, not the world. Fixed in the test: each of the six answers what decoder 1 holds before it
+ends (`answerAll`); no clock lengthened. Held 11 s again, none fires. Loaded (raw rows:
+`claude/work-ledger:docs/queue/PAGE-FAILURES-SHOWN-FIX-2/downloader-loaded.tsv`): 8 busy loops on the 4 cores, 20 runs
+in 20 pass, 13.2–14.0 s each; there the test before the fix also passes (it ran 13.4 s, the reviewer's 14–15 s), so
+the fix's effect shows only with the test and the 8 loops on one core: before it 5 runs in 5 leak (8 to 19 deadlines),
+after it none. On one core both also fail timing checks of their own (*all 11 frames decoded*, *the jump's frames in
+its order*): a ninth of a core is past what those fakes' waits allow, and no reader's path is in them.

@@ -29,7 +29,7 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 12-25, in `claude/release-gather-7`: #805 (the lab's stamps in `telemetry`),
 #828 (Apple devices counted), #798 (schema 6, [`breaks-by-cause.md`](../client/evidence/breaks-by-cause.md)).
 12-25: early controls, slice kept (#862, in #873); a test's timer leak (#893).
-12-25: page failures tested, 7 readings fixed: `claude/page-failures-shown-fix`; 2 unseen on a phone owed.
+12-25: page failures tested, 7 fixed, CI gate fixed: `claude/page-failures-shown-fix`, #903; 2 owed.
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
