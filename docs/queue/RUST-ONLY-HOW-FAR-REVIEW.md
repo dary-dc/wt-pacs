@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 17:43 UTC
-heartbeat: 2026-12-25 17:44 UTC
+heartbeat: 2026-12-25 17:47 UTC
 by: V2QjWnUu
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Blind review of PR 889 (`claude/rust-only-how-far` cb3ade4a2 into `claude/channe
 
 ## Resume
 
+2026-12-25 17:47 UTC: 18:25 checks done (wry, objc2-web-kit, objc2-ui-kit, netwatcher, jni-min-helper, tauri 3.0.0-alpha.7 crates read; Android docs fetched). One blocker (web view client not a must), M1 netwatcher. Next: findings.md, fix rows appended, done
 2026-12-25 17:44 UTC: 17:50 plan pushed; reading PR 889 page (cb3ade4a2). Next: recount local lines, open each 'must' source, look for covering bindings; findings in docs/queue/RUST-ONLY-HOW-FAR-REVIEW/findings.md
 2026-12-25 17:43 UTC: claimed. Next: the brief.
 
