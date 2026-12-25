@@ -1,0 +1,28 @@
+{
+ "input": 160,
+ "read": 10016253,
+ "w5m": 0,
+ "w1h": 142403,
+ "out": 50736,
+ "requests": 83,
+ "side_requests": 0,
+ "start_load": 44255,
+ "peak_context": 171814,
+ "idle_over_5m": 3,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 4.1578,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-25T20:29:41.069Z",
+ "through": "2026-12-25T21:08:41.942Z",
+ "session_id": "4fbda5c1-f63c-5353-89b6-55026ca1b3ef",
+ "line": "usage: 83 requests (0 subagent), read 10016k, write 0 5m + 142k 1h, input 160, output 51k, start load 44k, peak context 172k, 0 misses (0 rewritten), 3 waits over 5 min, 0 compactions, ~$4.16 at list price, claude-opus-5-5, through 2026-12-25 21:08 UTC",
+ "branch": "claude/keep-alive-idle-cell",
+ "remote_session": "cse_01BSzJmxP5aVBCVEAAqPRQWW",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
