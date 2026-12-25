@@ -318,7 +318,8 @@ hold; *fill* and *again* fail by the rule only on the read-backs' worst |Δ| 1, 
 network drops UDP. *Form, as the plan writes it:* the shell as in §On a phone, the series server's UDP port dropped by a
 firewall rule the commands add and remove (`android/udp_dropped.sh`, `iptables` on the laptop, which serves the frames:
 item 2), 5 first visits, behaviour only. *Void:* the cell, when the server's log shows a QUIC session (`session path`):
-the rule did not hold.
+the rule did not hold. **Corrected 2026-12-25:** the shell is the fallback form (§The fallback form below), the plan's
+first form failing by construction (what follows); the rule, the void rule and the 5 visits unchanged.
 
 ```bash
 # as §On a phone, after its visits; sudo on the laptop (a Linux one: another system's firewall is not written here)
@@ -341,7 +342,7 @@ python3 lab/viewer-shell/sessions.py phone/udp/rows.jsonl phone/udp/host-phone-w
 So A5 as written answers "a visit that does not" by construction (*theory*): it tests the lab shell, not the claim that
 the page's own WebSocket reaches the server over TCP. That claim needs a shell whose page holds the product's `ts`
 client with its fallback and may reach the server (connect-src, a `--websocket` server): a change to the lab shell,
-put to its own row before A5 is sat.
+put to its own row before A5 is sat: §The fallback form.
 
 ### Dry run on the emulator, UDP dropped
 
@@ -356,3 +357,53 @@ leg to the server is the one dropped, and nothing falls back. The runner's step 
 (the run's artifact did not carry the cell's own files; the workflow now uploads them). §On a phone's visits in the same
 run held as in its dry run above (`vs-verdict.txt` there). *Scope:* one emulator, one web view; a phone's web view is
 the same code here (the CSP and the transport file are the shell's, not the system's).
+
+### The fallback form (2026-12-25)
+
+*What changes, nothing else:* `LINK=fallback` in `serve.sh` writes the transport file the product's host writes for a
+page with WebTransport: `client ts` (so `head.js` gives it the WebSocket fallback), `wt_url` `https://SERVER_HOST:4433/`
+and `ws_url` `wss://SERVER_HOST:4433/`, the server's own; the server is started with `--websocket` and
+`--allow-origin http://127.0.0.1:47200` (the shell's page origin, not the host it dials). The shell reads that file and,
+for a `ts` client only, adds its two origins to `connect-src` (`MainActivity.kt` `serverOrigins`); every other form's
+headers are as before. The relay still starts and nothing dials it. `udp_dropped.sh` runs this form by default, with
+`DROP=0` the same 5 visits with no rule; the viewer check's result now carries `overWebSocket`, the consumer's own
+flag (`lab/viewer/check-view.js`). *Behaviour expected (theory):* no rule, every visit over WebTransport; the rule in
+place, the first dial to WebTransport fails unreached, the downloader dials `ws_url` and every visit is exact over the
+WebSocket (`client/transport/downloader.js` `dialEither`).
+
+**Does the shell's `onReceivedSslError` cover the `wss:` dial?** *Read*, Chromium at `main` 164ed35e6dc1 on 2026-12-25,
+not the emulator's 133 (the run below is the check). The lab's certificate is self-signed and names `localhost` and
+`127.0.0.1`, so a `wss:` to it fails verification; `serverCertificateHashes` covers WebTransport only. The path, quoted:
+
+1. `services/network/websocket.cc`, the handshake's error goes to the page's observer:
+   "`impl_->url_loader_network_observer_->OnSSLCertificateError(url, net_error, ssl_info, fatal, ...)`".
+2. `content/browser/websockets/websocket_connector_impl.cc`, that observer is the frame's:
+   "`storage_partition->CreateURLLoaderNetworkObserverForFrame(frame_id)`"; a dedicated worker's socket names its
+   ancestor frame (`dedicated_worker_host.cc`: "`ancestor_render_frame_host->GetGlobalId()`").
+3. `content/browser/ssl/ssl_manager.cc`, with a frame and no remembered decision:
+   "`GetContentClient()->browser()->AllowCertificateError(web_contents, cert_error, ssl_info, request_url,
+   is_primary_main_frame_request, fatal, ...)`"; the one test before it, `ShouldDenyRequestOnCertificateError`, is
+   content's default in WebView ("`return false;`", not overridden in `aw_content_browser_client.cc`).
+4. `android_webview/browser/aw_content_browser_client.cc`, WebView's `AllowCertificateError` hands every request to
+   the app: "`client->AllowCertificateError(cert_error, ssl_info.cert.get(), request_url, ...)`", and
+   `aw_contents_client_bridge.cc` calls the Java side's `allowCertificateError`, which reaches `onReceivedSslError`.
+
+So (*read*) the shell's `handler.proceed()` admits the `wss:` dial as it admits a page load; its event names the
+error (`certificate refused by the WebView: ...`). A run where the WebSocket fails its handshake refutes this.
+
+**The cost on a phone** (*theory*): the phone's page must reach the laptop's UDP 4433 when no rule is in place, and
+`adb reverse` carries TCP only, so `SERVER_HOST` is the laptop's address on the Wi-Fi the phone is on, written into the
+APK's transport file: the kit's fallback APK names the emulator's `10.0.2.2` and serves the emulator alone. At the
+sitting the APK is built on the laptop (`run.sh` builds it when `APK` is unset), about one Gradle build per command.
+The rule names no interface, so it drops the phone's datagrams on the laptop's Wi-Fi as it drops the emulator's on
+loopback. A page on `127.0.0.1` dialling a private address passes Chromium's local network checks (loopback is the
+most private space; *not read* for WebView 133).
+
+```bash
+# as §On a phone, the phone also on the laptop's Wi-Fi; ADDR the laptop's address there; GRADLE= as run.sh's
+SERVER_HOST=ADDR DROP=0 OUT=phone/udp-passing lab/viewer-shell/android/udp_dropped.sh kit/dbts_a1.sbnd kit/dbts_a1.metadata.json phone
+SERVER_HOST=ADDR OUT=phone/udp lab/viewer-shell/android/udp_dropped.sh kit/dbts_a1.sbnd kit/dbts_a1.metadata.json phone
+```
+
+*On the emulator:* owed, the run of `app-shell-phone-cell.yml` at `54d92e3af`.
+
