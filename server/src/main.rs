@@ -123,6 +123,7 @@ mod tests {
             initial_window: Some(4),
             initial_rtt_ms: None,
             segmentation_offload: true,
+            peer_ack_every: None,
         };
         assert_eq!(parse(&flags).tuning, tuning);
     }
@@ -162,7 +163,7 @@ mod tests {
             "--force-pool-reads", "--hold-sessions", "--stall-after-bytes", "7", "--segmentation-offload", "false",
             "--send-window-follows-cwnd",
             "--advise-tile-names", "--fill-resumes-after-asks",
-            "--send-window-bytes", "1", "--initial-rtt-ms", "5",
+            "--send-window-bytes", "1", "--initial-rtt-ms", "5", "--peer-ack-every", "10",
         ];
         let lab = LabLevers {
             force_pool_reads: true,
@@ -174,6 +175,7 @@ mod tests {
             fill_resumes_after_asks: true,
             send_window_bytes: Some(1),
             initial_rtt_ms: Some(5),
+            peer_ack_every: Some(10),
         };
         let args = parse(&flags);
         assert_eq!(args.lab, lab);

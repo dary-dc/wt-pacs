@@ -1288,6 +1288,41 @@ mod tests {
         [initial, before, after]
     }
 
+    /// ACKs a quinn client sends while it receives 8 MiB from a server built with `peer_ack_every`.
+    async fn client_acks_over_8_mib(peer_ack_every: Option<u64>) -> u64 {
+        let fx = Fixture::new(1);
+        let tuning = TransportTuning { peer_ack_every, ..TransportTuning::default() };
+        let config = ServeConfig { raw_quic: true, tuning, bind: Some(LOOPBACK_V4), ..fx.config() };
+        let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem).await.expect("identity");
+        let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
+        let port = endpoint.local_addr().expect("bound").port();
+        let sent = tokio::spawn(async move {
+            let server = endpoint.accept().await.expect("incoming").await.expect("handshake");
+            let mut send = server.open_uni().await.expect("open uni");
+            send.write_all(&vec![0u8; 8 << 20]).await.expect("write");
+            send.finish().expect("finish");
+            send.stopped().await.expect("acknowledged");
+            endpoint
+        });
+        let client = quinn::Endpoint::client(SocketAddr::new(LOOPBACK_V4, 0)).expect("client");
+        let connection = dial_raw_from(&client, &fx, SocketAddr::new(LOOPBACK_V4, port)).await.expect("raw QUIC");
+        let mut recv = connection.accept_uni().await.expect("accept uni");
+        recv.read_to_end(16 << 20).await.expect("read");
+        let _endpoint = sent.await.expect("send task");
+        let acks = connection.stats().frame_tx.acks;
+        connection.close(0u32.into(), b"done");
+        acks
+    }
+
+    /// `peer_ack_every: 10` reaches a quinn peer as ACK_FREQUENCY: it ACKs at most a third as often as at its
+    /// default of one ACK in 2 (one in 10 would be a fifth).
+    #[tokio::test]
+    async fn peer_ack_every_ten_cuts_a_quinn_client_s_acks() {
+        let (every_two, every_ten) = (client_acks_over_8_mib(None).await, client_acks_over_8_mib(Some(10)).await);
+        eprintln!("client ACKs over 8 MiB: default {every_two}, peer_ack_every=10 {every_ten}");
+        assert!(every_ten * 3 <= every_two, "default {every_two}, peer_ack_every=10 {every_ten}");
+    }
+
     /// An IPv4 socket seen as a dual-stack IPv6 one, `[::]` with `IPV6_V6ONLY` off, for hosts without IPv6: every
     /// peer's address IPv4-mapped (ipv6(7)), which quinn-udp passes on unmapped.
     #[derive(Debug)]
@@ -2398,18 +2433,23 @@ mod tests {
         }
     }
 
-    /// `--send-window-bytes` and `--initial-rtt-ms` reach the transport tuning the endpoint is built from, and its banner.
+    /// `--send-window-bytes`, `--initial-rtt-ms` and `--peer-ack-every` reach the transport tuning the endpoint is built
+    /// from, and its banner.
     #[cfg(feature = "lab-levers")]
     #[test]
-    fn lab_lever_send_window_and_initial_rtt_reach_the_tuning() {
+    fn lab_lever_send_window_initial_rtt_and_peer_ack_every_reach_the_tuning() {
         let fx = Fixture::new(1);
-        let lab = LabLevers { send_window_bytes: Some(2_000_000), initial_rtt_ms: Some(100), ..LabLevers::default() };
+        let lab = LabLevers {
+            send_window_bytes: Some(2_000_000), initial_rtt_ms: Some(100), peer_ack_every: Some(10), ..LabLevers::default()
+        };
         let applied = lab_levers::apply(ServeConfig { lab, ..fx.config() });
-        assert_eq!((applied.tuning.send_window, applied.tuning.initial_rtt_ms), (Some(2_000_000), Some(100)));
-        let banner = applied.tuning.describe();
+        let t = &applied.tuning;
+        assert_eq!((t.send_window, t.initial_rtt_ms, t.peer_ack_every), (Some(2_000_000), Some(100), Some(10)));
+        let banner = t.describe();
         assert!(banner.contains("send_window=2000000") && banner.contains("initial_rtt_ms=100"), "{banner}");
-        let unset = lab_levers::apply(fx.config());
-        assert_eq!((unset.tuning.send_window, unset.tuning.initial_rtt_ms), (None, None));
+        assert!(banner.contains("peer_ack_every=10"), "{banner}");
+        let unset = lab_levers::apply(fx.config()).tuning;
+        assert_eq!((unset.send_window, unset.initial_rtt_ms, unset.peer_ack_every), (None, None, None));
     }
 
     /// `--force-pool-reads` makes the store the server serves read every frame as a miss, where the

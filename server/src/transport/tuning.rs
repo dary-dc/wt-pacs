@@ -6,7 +6,7 @@ use anyhow::{anyhow, Result};
 use std::sync::Arc;
 use std::time::Duration;
 use wtransport::quinn::congestion::{BbrConfig, ControllerFactory, CubicConfig};
-use wtransport::quinn::{IdleTimeout, TransportConfig};
+use wtransport::quinn::{AckFrequencyConfig, IdleTimeout, TransportConfig, VarInt};
 
 /// Congestion controller. quinn's BBR is a port of quiche's BBRv1, not BBRv3.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default, clap::ValueEnum)]
@@ -78,6 +78,9 @@ pub struct TransportTuning {
     /// Lab only: set by `--segmentation-offload`, a flag of the `lab-levers` build.
     #[arg(skip = true)]
     pub segmentation_offload: bool,
+    /// Lab only: set by `--peer-ack-every`, a flag of the `lab-levers` build.
+    #[arg(skip)]
+    pub peer_ack_every: Option<u64>,
 }
 
 impl Default for TransportTuning {
@@ -90,6 +93,7 @@ impl Default for TransportTuning {
             initial_window: None,
             initial_rtt_ms: None,
             segmentation_offload: true,
+            peer_ack_every: None,
         }
     }
 }
@@ -113,6 +117,10 @@ impl TransportTuning {
             tc.initial_rtt(Duration::from_millis(ms));
         }
         tc.enable_segmentation_offload(self.segmentation_offload);
+        if let Some(packets) = self.peer_ack_every {
+            let threshold = VarInt::from_u64(packets.saturating_sub(1)).map_err(|_| anyhow!("peer_ack_every {packets} out of range"))?;
+            tc.ack_frequency_config(Some(AckFrequencyConfig::default().ack_eliciting_threshold(threshold).clone()));
+        }
 
         let factory = self.congestion.factory(self.initial_window);
         #[cfg(feature = "telemetry")]
@@ -143,6 +151,9 @@ impl TransportTuning {
         }
         if !self.segmentation_offload {
             parts.push("segmentation_offload=false".to_string());
+        }
+        if let Some(v) = self.peer_ack_every {
+            parts.push(format!("peer_ack_every={v}"));
         }
         if parts.is_empty() {
             return "default".to_string();
@@ -187,6 +198,7 @@ mod tests {
             initial_window: Some(32 * 1200),
             initial_rtt_ms: Some(100),
             segmentation_offload: false,
+            peer_ack_every: Some(10),
         };
         t.to_transport_config().expect("builds");
     }
@@ -202,6 +214,7 @@ mod tests {
             (TransportTuning { keep_alive_interval_ms: Some(20_000), ..stock() }, "keep_alive_interval_ms=20000"),
             (TransportTuning { initial_window: Some(38_400), ..stock() }, "initial_window=38400"),
             (TransportTuning { initial_rtt_ms: Some(100), ..stock() }, "initial_rtt_ms=100"),
+            (TransportTuning { peer_ack_every: Some(10), ..stock() }, "peer_ack_every=10"),
             (TransportTuning { segmentation_offload: false, ..stock() }, "segmentation_offload=false"),
         ] {
             assert!(t.describe().contains(want), "{} lacks {want}", t.describe());

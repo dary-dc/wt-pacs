@@ -152,7 +152,8 @@ refuses them: `--force-pool-reads` (every read a miss), `--hold-sessions` (a dia
 not GSO batches), `--send-window-follows-cwnd`,
 `--advise-tile-names` (row 259's arm T1, not adopted), `--fill-resumes-after-asks` (an
 ask during a fill, [`docs/client/evidence/ask-during-a-fill.md`](../docs/client/evidence/ask-during-a-fill.md)), and
-`--send-window-bytes` and `--initial-rtt-ms`, quinn's defaults in a deployment ([`docs/defaults.md`](../docs/defaults.md)). Their wiring is `transport/lab_levers.rs`;
+`--send-window-bytes` and `--initial-rtt-ms`, quinn's defaults in a deployment ([`docs/defaults.md`](../docs/defaults.md)), and
+`--peer-ack-every` (ACK_FREQUENCY to a quinn peer, [`docs/native/evidence/computer-receive-cost.md`](../docs/native/evidence/computer-receive-cost.md)). Their wiring is `transport/lab_levers.rs`;
 since 2026-12-22 the state they set in the product's types (the planner's `served` set, the link's stall and window,
 the tile and fill readers' advice) is compiled only under `lab-levers` too. `--congestion cubic-classify` is not in a default build at all:
 its controller is the lab's crate [`lab/cc-classify`](../lab/cc-classify/README.md), which the `lab-classify` feature

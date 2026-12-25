@@ -39,6 +39,10 @@ pub struct LabLevers {
     /// Lab only: the RTT assumed before the first sample, which sets the first probe timeout; quinn's own is 333 ms.
     #[arg(long, value_name = "MS")]
     pub initial_rtt_ms: Option<u64>,
+    /// Lab only: ask a peer that supports ACK frequency (quinn; not Chromium) for one ACK per this many packets.
+    /// docs/native/evidence/computer-receive-cost.md
+    #[arg(long, value_name = "PACKETS", value_parser = clap::value_parser!(u64).range(1..))]
+    pub peer_ack_every: Option<u64>,
 }
 
 impl Default for LabLevers {
@@ -53,6 +57,7 @@ impl Default for LabLevers {
             fill_resumes_after_asks: false,
             send_window_bytes: None,
             initial_rtt_ms: None,
+            peer_ack_every: None,
         }
     }
 }
@@ -160,8 +165,12 @@ pub(super) fn apply(mut config: ServeConfig) -> ServeConfig {
     if let Some(ms) = lab.initial_rtt_ms {
         warn!(ms, "--initial-rtt-ms: a lab flag, not a deployment one");
     }
+    if let Some(packets) = lab.peer_ack_every {
+        warn!(packets, "--peer-ack-every: a lab flag, not a deployment one");
+    }
     config.tuning.send_window = config.tuning.send_window.or(lab.send_window_bytes);
     config.tuning.initial_rtt_ms = config.tuning.initial_rtt_ms.or(lab.initial_rtt_ms);
+    config.tuning.peer_ack_every = lab.peer_ack_every;
     config.tuning.segmentation_offload = lab.segmentation_offload;
     config
 }

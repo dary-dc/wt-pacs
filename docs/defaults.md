@@ -42,7 +42,7 @@ The ultrasound fixtures are lossy-sourced (`docs/FIXTURES.md`), so no row below 
 
 `--series`/`--root` are required, one of the two. Lab-only (`lab-levers`), not shipped: `--force-pool-reads`,
 `--hold-sessions`, `--stall-after-bytes`, `--segmentation-offload`, `--send-window-follows-cwnd`,
-`--advise-tile-names`, `--fill-resumes-after-asks`, `--send-window-bytes`, `--initial-rtt-ms`;
+`--advise-tile-names`, `--fill-resumes-after-asks`, `--send-window-bytes`, `--initial-rtt-ms`, `--peer-ack-every`;
 `--congestion cubic-classify` (`lab-classify`); `LAB_FRAME_CACHE_*` (`lab-frame-cache`). A deployment runs quinn's send
 window, as `transport-conclusions.md` §3 *Flow-control windows* chose ("Windows stay at quinn's defaults.", measured),
 and quinn's 333 ms initial RTT, which §3 *The first timeout, at 1 % loss* left "**Not changed**: the right number is the
