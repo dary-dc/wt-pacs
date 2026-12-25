@@ -1179,6 +1179,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | RUST-APP-TRIAL-REVIEW | 12-25 14:45 | RUST-APP-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
 | RUST-APP-DRAG (appended by RUST-APP-TRIAL, 12-25: the Rust app's slider does not follow a drag on Android) | 12-25 17:10 | RUST-APP-TRIAL done | `claude/rust-app-drag` from `claude/rust-app-trial`; the evidence page extended; a draft PR into `claude/rust-app-trial` | 12-28 20:00 |
 | RUST-APP-DRAG-REVIEW | 12-25 17:10 | RUST-APP-DRAG done | blind, §Reviews; merge rule as the newest Amendment allows | 12-29 20:00 |
+| RUST-APP-TRIAL-FIX (appended by RUST-APP-TRIAL-REVIEW, 12-25: B1 the lab lock, M1 the crop and the fitted paint, M2) | 12-25 20:15 | — | `claude/rust-app-trial`, commits on PR 901 | 12-28 20:00 |
+| RUST-APP-TRIAL-FIX-REVIEW | 12-25 20:15 | RUST-APP-TRIAL-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | UNDER-PAGE-WHOLE (the app-routes session, 12-25: the whole route where our page keeps only its controls) | 12-25 14:45 | — | `claude/under-page-whole` from `claude/paint-under-page-android`; a CI job on the emulator and the simulator, one evidence page; a draft PR into it | 12-28 20:00 |
 | UNDER-PAGE-WHOLE-REVIEW | 12-25 14:45 | UNDER-PAGE-WHOLE done | blind, §Reviews; not merged | 12-29 20:00 |
 | UNDER-PAGE-WHOLE-FIX (appended by UNDER-PAGE-WHOLE, 12-25: Wi-Fi off in a fill held the app's view 30 s, until the native session's idle timeout ended it) | 12-25 17:40 | UNDER-PAGE-WHOLE done | `claude/under-page-whole-fix` from `claude/under-page-whole`; its CI job's `change` visit; a draft PR into it | 12-30 20:00 |
@@ -9115,6 +9117,27 @@ trial's workflow; or the cause shown with the arm that removes it. Emulator: beh
 ### RUST-APP-DRAG-REVIEW
 
 As §Reviews; also rerun the drag from the review's own seed of start points and durations.
+
+### RUST-APP-TRIAL-FIX (appended by RUST-APP-TRIAL-REVIEW, 2026-12-25)
+
+*Plan.* From `docs/queue/RUST-APP-TRIAL-REVIEW/findings.md`. **B1** (the gate red): `lab/rust-app` its own workspace
+and lock, as `lab/other-clients/h3` is, named in `scripts/dep_audit.py`'s `LAB_LOCKS`; `lab/Cargo.toml` and
+`lab/Cargo.lock` back to `claude/release-v0`'s; the workflow's builds pointed at the new lock. Removes 280 packages and
+four version bumps from the lock every lab crate shares. Ruled out if `client/native` cannot build from a second
+workspace: then name why and pin the four bumped crates back. **M1**: the page's verdict and plain words say the screens
+show a 1:1 crop (57 % of the frame in portrait, 17 % rotated) with no fit, zoom or pan; one more step in the trial's
+workflow, *fit* (reported, not a pass condition), paints the frame fitted and quotes its worst against the reference with
+the 1-code bound `docs/native/README.md` holds it to; over the bound on SwiftShader, name whether the cause is the
+emulator's sampling or the painter's (one arm on lavapipe as M1 ran) and, if the painter's, append its fix row. **M2**:
+the page dates `53c8edd2c` after the counted run's start and says the counting rule moved from the first painting run.
+Minors m1, m2, m5 on the page; m3 by merging `claude/release-v0` into the branch (the conflicts as the findings say) and
+trimming `docs/lines/native.md` under 12 288 bytes. *Checked by:* `dep_audit.py`'s `lab_lock_follows_root()` empty on
+the branch (and failing on `24ee286bb`); the workflow's run on the fix commit, its verdicts read; gate as §Rules of this
+file say. RUST-APP-DRAG, if running, merges this branch's tip before its review.
+
+### RUST-APP-TRIAL-FIX-REVIEW
+
+As §Reviews: B1's function rerun on both commits, the fit step's rows recomputed, nothing else in the trial changed.
 
 ### UNDER-PAGE-WHOLE (the app-routes session, 2026-12-25)
 
