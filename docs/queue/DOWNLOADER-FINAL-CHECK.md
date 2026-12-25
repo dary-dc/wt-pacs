@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 02:43 UTC
-heartbeat: 2026-12-25 04:25 UTC
+heartbeat: 2026-12-25 04:37 UTC
 by: h7xBEcXJ
 outputs: claude/one-downloader cf557c05a, draft PR 861
 
 ## Resume
 
+2026-12-25 04:37 UTC: Gate running in /home/user/od on cf557c05a (unshallowed the clone for check_links' history lookups). Next: done with the result; PR 861 text.
 2026-12-25 04:25 UTC: Result pushed cf557c05a: not fine (the step not shown a tie at 12 rounds; all else tie or better); defect found (a lost exact ask failed as refused) fixed 91e92f6f4 with test; DOWNLOADER-STEP-TIE + review appended (dee4222bc). Next: full gate in /home/user/od (log to /tmp/wt-ledger/docs/queue/DOWNLOADER-FINAL-CHECK/gate.log), line-doc scratch merge, PR text, done.
 2026-12-25 04:03 UTC: Extra rounds 6-11 running (run2.log, at round 9). Next: rule.py, rows committed, pair-check.mjs, gate.
 2026-12-25 03:49 UTC: 6 counted rounds done 03:48 (/home/user/runs/rows.jsonl): not decided on both forms (15 of 48 visits VOID, LTE step wide), so the protocol's 6 more rounds run (FIRST=6, run2.log), until ~04:15. Rig deviation found: this relay has no last_full, so every X visit waited the 45 s cap; bytes read with fillDone alone.
