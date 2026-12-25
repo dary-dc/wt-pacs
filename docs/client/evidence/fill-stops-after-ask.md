@@ -51,7 +51,7 @@ pause between frames after the ask, in ms (n = 200 a cell):
 | busy | WebTransport | 27 | 46 | 295 |
 | busy | WebSocket | 14 | 23 | 25 |
 
-The 295 ms pause came in a session that lost no packet. Busy, 91 of 800 sessions lost packets on loopback; none was red.
+The 295 ms pause came in a session that lost no packet. Busy, 91 of the 400 QUIC sessions lost packets on loopback (58 of the 200 downloader ones); none was red.
 Rows: [`raw/fill-stops-after-ask-2.jsonl`](raw/fill-stops-after-ask-2.jsonl). *Also measured*, by `gh api` over the gate's
 100 runs from 2026-12-23 15:45 to 2026-12-25 05:00: of the 63 product jobs that reached the page, one was red, the one
 above. Scope as the first run.
