@@ -1,0 +1,18 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+
+== repo: comment budget
+comment budget ok
+   (0 s)
+
+== repo: every line doc in docs/lines/ is at most 12 288 bytes (docs/lines/README.md)
+line docs within 12 288 bytes
+   (0 s)
+
+== repo: every doc link, anchor, backticked path and cited archive tag resolves, the docs/ pages' links included
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 524 files, 5345 links, 6515 backticked paths (441 named beside their commit or removal); 3 unresolved
+
+GATE FAILED: python3 scripts/check_links.py

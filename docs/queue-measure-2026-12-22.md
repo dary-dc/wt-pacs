@@ -124,6 +124,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | APP-SHELL-TAURI-ARM-REVIEW | 12-24 21:10 | APP-SHELL-TAURI-ARM done | blind, §Reviews; not merged | 12-29 20:00 |
 | APP-SHELL-TAURI-LOCALHOST-STALL (appended by APP-SHELL-TAURI-ARM, 12-25) | 12-25 01:04 | APP-SHELL-TAURI-ARM done | `claude/app-shell-tauri-arm`, rows and a verdict; no product change | 12-29 12:00 |
 | APP-SHELL-TAURI-LOCALHOST-STALL-REVIEW | 12-25 01:04 | APP-SHELL-TAURI-LOCALHOST-STALL done | blind, §Reviews; not merged | 12-29 20:00 |
+| VIEWER-START-STALL (appended by APP-SHELL-TAURI-LOCALHOST-STALL, 12-25) | 12-25 03:20 | — | `claude/app-shell-tauri-arm`, where the page's start stops and its fix | 12-29 12:00 |
+| VIEWER-START-STALL-REVIEW | 12-25 03:20 | VIEWER-START-STALL done | blind, §Reviews; not merged | 12-29 20:00 |
 | PHONE-SWITCH-FRAMES-OWED (appended by PHONE-PLAN-NATIVE, 12-24: cell S's *nearby* 10 of 10 is not valid for a fill in flight) | 12-24 20:35 | — | `claude/phone-switch-frames-owed` from `claude/release-v0`: the cell, its pre-registered page, an emulator behaviour run; draft PR into it | 12-27 12:00 |
 | PHONE-SWITCH-FRAMES-OWED-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 20:35 | PHONE-SWITCH-FRAMES-OWED done | blind, §Reviews; not merged | 12-27 20:00 |
 | PHONE-SWITCH-FRAMES-OWED-FIX (appended by PHONE-SWITCH-FRAMES-OWED-REVIEW, 12-24) | 12-24 22:10 | — | `claude/phone-switch-frames-owed`: cell O by the 20:55 and 21:30 amendments; draft PR 827 updated | 12-27 12:00 |
@@ -7132,6 +7134,16 @@ Blind, §Reviews: whether the Tauri arm is its best effort (a failure Tauri's do
 ### APP-SHELL-TAURI-LOCALHOST-STALL-REVIEW
 
 Blind, §Reviews: the change is only the plugin's threading; no emulator time quoted as a phone's; the verdict's scope.
+
+### VIEWER-START-STALL (appended by APP-SHELL-TAURI-LOCALHOST-STALL, 2026-12-25)
+
+*Found:* `docs/native/evidence/viewer-in-tauri.md` §The plugin answering each request on its own thread (`claude/app-shell-tauri-arm` `2dce165c0`, run 51701275023): 10 of 97 visits of the Tauri app's localhost arm never loaded, on both WebViews (stock 133 and the snapshot), with the plugin threaded or not; in each, every response served was written and the page's own resource list shows each ended; the last files are always the decoders' (`htj2k.js`, `xxh3.js`, `wasm-glue.js`, `openjph.js`/`.wasm`, `xxh3.wasm`), and the page never asks `/client/view/view-worker.js`, which every visit that loads asks next. *Theory, not shown:* a step between does not finish: the digest check (`client/decode/wasm-glue.js` `pinned`, `crypto.subtle.digest`) or the decoder's WebAssembly start. *Not known:* whether the plain shell (`lab/viewer-shell/android`, 0 of 9 per WebView) shows it at a larger count. *Decides:* whether the reader's page can stop at its start on Android's WebView, and Android's line of `viewer-in-tauri.md` §Which shell leads.
+*Plan, simplest first.* (1) Name the step: a lab-only trace in the page under `?check=1` (the lab hooks; no product change) of each start step's begin and end from the decoders' fetch to the view's worker, written to `progress.json` as it is; Tauri's localhost arm on the same fixture (stock and snapshot, the serial plugin as shipped) until 3 stalls or 60 visits, and the plain shell's Android arm interleaved in the same job at the same count. Pre-registered on the page before the run. (2) The fix, simplest by its design (Rules: no flag): the step that does not finish named, the product's code changed so it cannot wait forever or does not need the step, what it removes named; rerun both arms to 60 visits each; predicts no stall; refuted by one. (3) If the plain shell never stalls in 60 and Tauri does, say so: the cause is Tauri's, and the page's trace names where.
+*Checked by:* the page's commit before each run; the rows and `verdict.py` as written; the fix's test mutated (the old code restored, the test fails); no emulator time quoted as a phone's. Ends with the plain-prose explanation for the owner.
+
+### VIEWER-START-STALL-REVIEW
+
+Blind, §Reviews: the step named from the trace, not assumed; the fix by its design and only the product change it needs; the plain shell counted at the same visits; no emulator time quoted as a phone's.
 
 ### PHONE-SWITCH-FRAMES-OWED (appended by PHONE-PLAN-NATIVE, 2026-12-24)
 
