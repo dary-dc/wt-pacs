@@ -1,0 +1,146 @@
+# What does each link cost over a session, beside the page's own WebTransport?
+
+Question: the route wanted first keeps our page whole and makes only the transport native
+([`../README.md`](../README.md)), so the page and the app need a link between them. Its wait is timed
+([`../../native/evidence/local-link-cost.md`](../../native/evidence/local-link-cost.md) §6: one S23, a paced frame
+and a 34 MB fill: shared buffer 1.30 ms and 27.8 ms, port 3.52 and 59.0, scheme 10.98 and 299.5). **Never measured: the
+processor time, the memory and the main threads' share a link takes over a whole session**, and never beside the
+page's own WebTransport. Protocol written 2026-12-25 by the row that runs it, from the brief the app-routes session
+gave it (the decision, the arms and the metrics are the brief's; the predictions are this row's, *theory*). Pushed
+before the first counted run; the commit is named in §Results.
+
+## The decision
+
+| Outcome | Leads to |
+| --- | --- |
+| A link's processor time a GiB within 10 % of the page's own WebTransport's (median of the per-round ratios ≤ 1.10) | the link is no reason against the route, on that system |
+| Above it | the extra, in processor seconds a GiB and in peak memory, is the route's price; the leanest link is named |
+
+Read apart for decode off (the shipped downloader up to the decoder's input) and decode on (the same, then the
+page's own decoders), Android and iOS apart. An emulator's or a simulator's ratio says how the arms order on that
+machine; it is not a phone's, and no time here is one.
+
+## The arms
+
+**Android** (one emulator; every arm in the same app, `lab/viewer-shell/android`, the same page and the same series):
+
+| arm | the page's client | path of a frame |
+| --- | --- | --- |
+| `wt`, the page's own WebTransport | `ts` (`client/transport/ts/dist/session.js`), no fallback | the series' server → the web view's QUIC → our worker |
+| `ws`, the loopback socket | `ws` (`ws-session.js`) | the server → the relay's QUIC → a loopback WebSocket → the web view → our worker |
+| `port`, Android's port held by our worker | `app` over `port:` (`app-session.ts`) | the server → the relay → the app's WebSocket client (`Carrier.kt`) → `ArrayBuffer` messages on a `MessagePort` → our worker |
+| `shared`, shared memory | `app` over `port:`, the ring | as `port`, the bytes written into one `SharedArrayBuffer` and a short message naming each write |
+
+**iOS** (one simulator): `scheme` (`app` over `viewer://app/carrier`, the app's `WKURLSchemeHandler` streaming one
+response, `ios/Shell.swift`'s `Carrier`) and `ws`, the same loopback socket as Android's. The page's own WebTransport
+is not an iOS arm: the iPhone's web view has it from iOS 26.4 ([`features-by-route/probe.md`](features-by-route/probe.md)),
+the runner's simulator is 26.2.
+
+**Not run: Android's scheme.** This shell serves the page from a loopback server because the page cannot start from
+`shouldInterceptRequest` ([`viewer-in-app-shell.md`](../../native/evidence/viewer-in-app-shell.md) setup run 5); a
+scheme carrier for the frames alone is not built on Android. Its wait on a phone is the slowest of the four
+(`local-link-cost.md` §6: 10.98 ms a paced frame, 299.5 ms a fill). Owed if the port and the shared memory both fail
+the bar.
+
+**The native part is a stand-in on every link arm**: `lab/loopback-relay`, a QUIC client in a process of its own that
+speaks the WebSocket mapping on loopback ([`viewer-without-socket.md`](../../native/evidence/viewer-without-socket.md)
+§The links). An app's own native part would hold the QUIC client in the app's process, so `port` and `shared` carry
+one hop more than a built route would: the relay's WebSocket serving, the loopback socket both ways and the app's
+WebSocket reading (OkHttp's threads, read apart). The `ws` arm is that hop as a route of its own. The relay and the
+series' server run **on the device**, so every process an arm uses is counted on the device and no host or network is
+in the path.
+
+## The consumer
+
+`lab/link-total-cost/` (`index.html`, `page.js`), loaded in the shell's web view as a lab page of the page's own
+origin: the shipped downloader (`client/transport/downloader.js` through `DownloaderClient`), one session, every frame
+of the series asked at once, again and again until the visit's bytes (1 GiB, `2^30`) have arrived; decode off
+(`decode: false`, the coded frames handed to the page) or decode on (the page's own HTJ2K decoders, `openjph`, each
+frame checked against its xxh3-64 digest). One consumer for every arm; only the client's carrier changes. The fixture
+is `dbts_a1` (`scripts/demo-series.sh demo dbts_a1`, 56 frames of 1142 × 1785, 12-bit HTJ2K with digests).
+
+## What is read
+
+A sampler on the host (`sample_android.py`, `sample_ios.py`), every 2 s from the launch to the result:
+
+* **Processor time**: on Android `/proc/<pid>/stat` utime + stime of every process of the app (the app's, every process
+  of the web view's provider), the relay's (the arm's native part) and the server's, and each thread's
+  `/proc/<pid>/task/<tid>/stat`; on iOS `ps`'s `time` of the app, the simulator's WebKit processes (WebContent,
+  Networking, GPU), the relay and the server. A process alive before the launch (the relay, the server) counts from
+  its ticks then. **The server's time is shown and not counted**: it is the same for every arm and not the app's.
+* **Processor seconds a GiB**: the counted time over the visit (launch to result) ÷ the bytes the page received in GiB;
+  the window of the fills alone (first ask to last frame) is read as well, from the device's clock.
+* **Main threads** (Android only): the app's UI thread (its tid is its pid) and the web view renderer's `CrRendererMain`.
+* **Memory**: PSS (`dumpsys meminfo -c`, the native processes by `smaps_rollup`) on Android, RSS on iOS; the peak of
+  the counted processes' sum over the samples.
+* **Bytes exact**: every fill brings the series' frames' bytes as the bundle's index lists them (1.00 × of the bytes
+  needed, each frame once a fill); decode on, every frame matched its digest.
+
+A visit is a **miss** when its page reports an error, a frame failed, a fill's bytes differ from the series', or a
+digest did not match; a miss is reported and not counted. Each visit's rows in `link-total-cost/<run>/`.
+
+## Order and counting
+
+5 rounds. In each, decode off then decode on; within each, the arms in the order
+`random.Random(20261225 + round + 10 × decode).shuffle`. The app is stopped and cleared before every visit. The verdict
+is the median over rounds of each arm's ratio to the same round's `wt` (Android), with the range; on iOS `scheme` to
+`ws`. A ratio is quoted only between arms of one job on one runner.
+
+## Predictions (*theory*, this row's, before any counted run)
+
+From the copies counted in `local-link-cost.md` §2:
+
+* **P1, decode off, Android.** Every link arm above 1.10 × `wt` a GiB: `wt`'s QUIC runs in the web view's network
+  service in the app's process and hands the renderer each read once; every link arm runs its QUIC in the relay
+  instead and adds the loopback socket both ways (2 kernel copies) and a WebSocket's framing and parsing; `port` and
+  `shared` add OkHttp's read and the app's message to the renderer. Expected order: `wt` < `ws` ≤ `shared` < `port`,
+  `port` at 1.3–2 ×. Refuted if any link arm is within 1.10 ×.
+* **P2, decode on, Android.** Decoding dominates the processor (HTJ2K in WebAssembly, three decoders), so every link
+  arm within 1.10 × `wt`. Refuted if any is above.
+* **P3, main threads.** `port` and `shared` put the app's UI thread on the path (`Carrier.kt` posts every message, and
+  for `shared` every write's notice, through the main looper): at least 0.2 s a GiB of the app's UI thread, where `wt`
+  and `ws` spend under 0.05 s. The renderer's main thread is in no arm's path (the port is our worker's). Refuted if
+  `port`'s UI thread is within 2 × `wt`'s.
+* **P4, memory.** `shared`'s peak at least `wt`'s plus its 16 MiB ring; `port`'s and `ws`'s within 32 MiB of `wt`'s.
+* **P5, iOS.** `scheme` within 1.2 × `ws` a GiB: both cross one process boundary to the web content process; the scheme
+  adds the app's main thread (`callOnMainRunLoopAndWait`) and the loopback socket the network process's reading.
+
+## Fixtures and limits, stated before the runs
+
+* **Android**: one `system-images;android-36;google_apis;x86_64` emulator (Pixel 6, 4 GB, `swiftshader_indirect`) on a
+  GitHub `ubuntu-24.04` runner, the Chromium snapshot's WebView 162 made the provider for every arm (the shared memory
+  needs 159 or later; the image's own is 133). x86_64 builds of the server and the relay on the emulator.
+* **iOS**: one iPhone 16 simulator, iOS 26.2, on a `macos-15` runner; its processes are the Mac's, so their time is the
+  Mac's and their memory RSS, not an iPhone's.
+* The relay stands in for the app's own QUIC client (§The arms): `port` and `shared` are over-counted by one loopback
+  hop; OkHttp's threads are shown so a reader can take them out, the kernel's share of the hop cannot be.
+* Clock ticks of 10 ms; a visit of 1 GiB runs for tens of seconds, thousands of ticks.
+* The sampler's `adb shell` and `dumpsys` run on the emulator for every arm alike, in processes not counted.
+* No time from an emulator or a simulator is a phone's; their ratios say how the arms order there.
+
+## On a phone: the kit and the commands (pre-registered 2026-12-25, before any phone run)
+
+The kit is the workflow's artifact `link-total-cost-kit` (`lab/link-total-cost/kit.sh`): the shell's APK (no native
+code, so one APK for both ABIs), `series-server` and `loopback-relay` for `aarch64` and `x86_64`, the certificate the
+APK's transport file names by its hash (valid 13 days from the build), the series and `SHA256SUMS`. The frames are
+served **from the phone itself**: no server host, no mobile data, Wi-Fi may be off.
+
+```bash
+# the laptop: this branch at the kit's commit, the kit unpacked to ./kit, adb sees the phone, the phone on charge
+(cd kit && sha256sum -c SHA256SUMS)
+ROUNDS=2 OUT=phone lab/link-total-cost/android.sh kit aarch64     # about 16 visits of 1 GiB: 25 minutes at most
+```
+
+The table it fills, `phone/verdict.json`, is the emulator's: per arm and decode, processor seconds a GiB, the ratio to
+the round's `wt` and its range, peak PSS, the main threads a GiB. **Void rule**: a round with a miss, a temperature
+read by `dumpsys battery` above 40 °C at a visit's start, or a visit that ran past 15 minutes is void and rerun once;
+a second void ends the sitting with what was counted. The phone's own WebView must be 159 or later for `shared`
+(read in `phone/device-arms.txt`); below it `shared` is a miss by name.
+
+## Setup runs (before the counted run)
+
+None yet.
+
+## Results
+
+Not run.
