@@ -1167,6 +1167,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | PAGE-FAILURES-SHOWN-FIX-REVIEW | 12-25 15:30 | PAGE-FAILURES-SHOWN-FIX done | blind, §Reviews; not merged | 12-31 12:00 |
 | RUST-ONLY-HOW-FAR (the app-routes session, 12-25, the owner's question: can the app be Rust completely) | 12-25 14:45 | — | `claude/rust-only-how-far` from `claude/channels-joined`; one evidence page; a draft PR into it | 12-27 20:00 |
 | RUST-ONLY-HOW-FAR-REVIEW | 12-25 14:45 | RUST-ONLY-HOW-FAR done | blind, §Reviews; not merged | 12-29 20:00 |
+| RUST-ONLY-HOW-FAR-FIX (RUST-ONLY-HOW-FAR-REVIEW's B1, M1, m1, m2) | 12-25 18:30 | RUST-ONLY-HOW-FAR-REVIEW done | `claude/rust-only-how-far`, PR 889 updated | 12-29 20:00 |
+| RUST-ONLY-HOW-FAR-FIX-REVIEW | 12-25 18:30 | RUST-ONLY-HOW-FAR-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | RUST-APP-TRIAL (the app-routes session, 12-25: our Rust window on both phones, never run there) | 12-25 14:45 | — | `claude/rust-app-trial` from `claude/release-v0`; `lab/rust-app/`, a CI job on the emulator and the simulator, one evidence page; a draft PR into it | 12-28 12:00 |
 | RUST-APP-TRIAL-REVIEW | 12-25 14:45 | RUST-APP-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
 | RUST-APP-DRAG (appended by RUST-APP-TRIAL, 12-25: the Rust app's slider does not follow a drag on Android) | 12-25 17:10 | RUST-APP-TRIAL done | `claude/rust-app-drag` from `claude/rust-app-trial`; the evidence page extended; a draft PR into `claude/rust-app-trial` | 12-28 20:00 |
@@ -9006,6 +9008,23 @@ right to a reader.
 ### RUST-ONLY-HOW-FAR-REVIEW
 
 As §Reviews; also open the source of every "must be Kotlin" and "must be Swift", and look for one a binding already covers.
+
+### RUST-ONLY-HOW-FAR-FIX
+
+*Plan.* From `docs/queue/RUST-ONLY-HOW-FAR-REVIEW/findings.md`; reading only, on `claude/rust-only-how-far`, PR 889. Decided: correct
+`docs/app/evidence/rust-only-how-far.md` in place, no new page. B1: a bare `WebView` made and loaded by JNI calls needs no client of
+ours for an app-initiated `loadUrl` (Android's `shouldOverrideUrlLoading` page, quoted), our page served on loopback by our Rust;
+so Answer 3, §1.1's web-view row, §2's A and B cells, the closing sentence, the plain words and `docs/app/README.md` item 6 say:
+on Android no Java or Kotlin of ours on any route (*theory*), Java a library ships (GameActivity, a crate's dex, Tauri's wry), the
+client classes the simplest way, not the only one; name what is not read (whether `NativeActivity`'s taken surface lets a view
+draw; loopback cleartext in the manifest). M1: netwatcher 0.8.0 in Answer 4, §1.1 and §2, with its scope (interfaces over all
+networks, not the default network's change). m1: Tauri's version (`dev` is 3.0) and what each count includes; m2: §1.2's row
+*read*. Simplest form: fewer claims, each labelled; nothing added past the findings. Checked by: every changed sentence against
+the finding it closes; `scripts/check_links.py` unchanged in its unresolved count; the line doc's size.
+
+### RUST-ONLY-HOW-FAR-FIX-REVIEW
+
+As §Reviews: B1, M1, m1, m2 closed at their sources, nothing else changed; not merged.
 
 ### RUST-APP-TRIAL (the app-routes session, 2026-12-25)
 
