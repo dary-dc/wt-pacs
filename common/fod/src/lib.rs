@@ -1,5 +1,4 @@
 //! FoD control messages on the WebTransport **bidirectional control stream**.
-//!
 //! Wire: LE u32 length + JSON body.
 //! Media-complete: frame completion is one envelope payload on a server uni stream.
 
@@ -63,8 +62,7 @@ pub fn decode_fod_body(body: &[u8]) -> Result<FodMsg> {
     serde_json::from_slice(body).context("deserialize FodMsg")
 }
 
-/// The `StreamFrames` a session address carries in its query as `ask=fill:A-B`, where there is no control stream
-/// yet; anything else there, none. A value is never unescaped. `docs/WIRE.md` §The opening ask
+/// `ask=fill:A-B` in the address's query, never unescaped, as the fill it asks: `docs/WIRE.md` §The opening ask
 pub fn ask_in_address(address: &str) -> Option<FodMsg> {
     let query = address.split_once('?')?.1;
     let ask = query.split('&').find_map(|f| f.strip_prefix("ask="))?;
@@ -72,7 +70,6 @@ pub fn ask_in_address(address: &str) -> Option<FodMsg> {
     Some(FodMsg::StreamFrames { from: from.parse().ok()?, to: to.parse().ok()? })
 }
 
-/// `address` with the fill `from..=to` as its opening ask, the form `ask_in_address` reads.
 pub fn address_with_ask(address: &str, from: u32, to: u32) -> String {
     let sep = if address.contains('?') { '&' } else { '?' };
     format!("{address}{sep}ask=fill:{from}-{to}")

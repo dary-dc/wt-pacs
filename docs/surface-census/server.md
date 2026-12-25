@@ -30,7 +30,7 @@ row repeats one of it, the row says so; the S/D rows were not re-proposed.
 | `--raw-quic` | server.rs:64 | none (`deploy/README.md:280`) | `lab/switch-client/*`, `lab/loopback-relay/run.sh`, `client/paint/window.mjs`, `client/native/src/transport.rs` | lab / paused native client (S4) |
 | `--force-pool-reads` | lab_levers.rs:12 | — | `lab/scripts/cold_series.sh`, `fill_order_cells.sh`, `scripts/perf_counts.mjs`, disk-access-bench | lab (feature) |
 | `--hold-sessions` | lab_levers.rs:15 | — | only context lines of `lab/disk-access-bench/arms/{fit-zeroed,ring-no-coop}.patch:11` | none (S6) |
-| `--stall-after-bytes` | lab_levers.rs:18 | — | `lab/session-survival/recycle_cells.sh` | lab |
+| `--stall-after-bytes` | lab_levers.rs:18 | — | `lab/session-survival/recycle_cells.sh` (removed 2026-12-25 with the flag) | lab |
 | `--segmentation-offload` | lab_levers.rs:22 | — | `lab/scripts/lossy_link_levers.sh:24`, `README.md:563` | lab |
 | `--send-window-follows-cwnd` | lab_levers.rs:26 | — | `lab/ranked-deep-cause/run.mjs`, `lab/host/arms_test.py` | lab (moving the lab's code out of the product touches it) |
 | `--reply-repeated-initial` | lab_levers.rs:30 | — | none outside `server/` and docs | none (S6; the complexity summary item 7) |
