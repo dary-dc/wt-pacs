@@ -1145,8 +1145,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | RELEASE-GATHER-9-REVIEW | 12-25 14:05 | RELEASE-GATHER-9 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 12:00 |
 | RELEASE-GATHER-9-FIX (appended by RELEASE-GATHER-9-REVIEW, 12-25: B1, PR 839 in the tree) | 12-25 16:40 | RELEASE-GATHER-9-REVIEW done | `claude/release-gather-9`, PR 892 updated | 12-28 12:00 |
 | RELEASE-GATHER-9-FIX-REVIEW | 12-25 16:40 | RELEASE-GATHER-9-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 12:00 |
-| SETTINGS-OWNERS-ENDED (appended by RELEASE-GATHER-9-FIX, 12-25: PR 892's CI red at #858's settings guard) | 12-25 17:30 | — | `claude/release-gather-9`, PR 892 updated | 12-28 12:00 |
-| SETTINGS-OWNERS-ENDED-REVIEW | 12-25 17:30 | SETTINGS-OWNERS-ENDED done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 12:00 |
+| SETTINGS-OWNERS-ENDED (appended by RELEASE-GATHER-9-FIX, 12-25: PR 892's CI red at #858's settings guard) | 12-25 16:53 | — | `claude/release-gather-9`, PR 892 updated | 12-28 12:00 |
+| SETTINGS-OWNERS-ENDED-REVIEW | 12-25 16:53 | SETTINGS-OWNERS-ENDED done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 12:00 |
 | BROWSER-NOTICE (the coordinating session, 12-25: the owner: say on the page that Chromium browsers are the recommended ones) | 12-25 14:05 | — | `claude/browser-notice` from `claude/release-v0`, a draft PR into it | 12-27 12:00 |
 | BROWSER-NOTICE-REVIEW | 12-25 14:05 | BROWSER-NOTICE done | blind, §Reviews; not merged | 12-28 12:00 |
 | ENGINE-FIXES-FOR-THE-APP (the coordinating session, 12-25: which Safari and WebKit fixes an app on iOS or macOS would need, and which only a browser reader would) | 12-25 14:05 | — | `docs/queue/ENGINE-FIXES-FOR-THE-APP/page.md` on this branch; the one run, if needed, on `claude/engine-fixes-for-the-app` | 12-27 20:00 |
