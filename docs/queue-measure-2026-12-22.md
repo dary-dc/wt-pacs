@@ -1291,6 +1291,10 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | FINGER-SCROLL-CELL-REVIEW | 12-25 19:00 | FINGER-SCROLL-CELL done | blind, §Reviews; not merged | 12-31 12:00 |
 | FINGER-SCROLL-CELL-FIX (appended by FINGER-SCROLL-CELL-REVIEW, 12-25) | 12-25 21:30 | FINGER-SCROLL-CELL-REVIEW done | `claude/finger-scroll-cell-fix` from `claude/finger-scroll-cell` `0831b5ab8`, a draft PR into `claude/release-v0`; §6 only; nothing run | 12-30 12:00 |
 | FINGER-SCROLL-CELL-FIX-REVIEW | 12-25 21:30 | FINGER-SCROLL-CELL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-31 12:00 |
+| HOST-SERVES-THE-PROBE-PAGE (the phone sitting's W3 has no way to be served: no job of the lab host serves a lab page) | 12-25 21:45 | — | `claude/host-serves-probe-page` from `claude/release-v0`, a draft PR into `claude/release-v0`; `lab/host/` and its test, `lab/devices/app-shell-probe/README.md` | 12-30 12:00 |
+| HOST-SERVES-THE-PROBE-PAGE-REVIEW | 12-25 21:45 | HOST-SERVES-THE-PROBE-PAGE done | blind, §Reviews; not merged | 12-30 20:00 |
+| CALLBACK-APP-START-LINE (the reader voids every switch when the app started before the phone's log) | 12-25 21:45 | — | `claude/callback-app-start-line` from `claude/release-v0`, a draft PR into `claude/release-v0`; `lab/devices/callback_times.py` or the driver's log, one of them | 12-30 12:00 |
+| CALLBACK-APP-START-LINE-REVIEW | 12-25 21:45 | CALLBACK-APP-START-LINE done | blind, §Reviews; not merged | 12-30 20:00 |
 | PAGE-FAILURES-SHOWN-FIX-2 (appended by PAGE-FAILURES-SHOWN-FIX-REVIEW, 12-25: CI's gate red on PR 903; the downloader test fails under load on its head) | 12-25 19:45 | — | `claude/page-failures-shown-fix`, PR 903, pushed on | 12-31 12:00 |
 | PAGE-FAILURES-SHOWN-FIX-2-REVIEW | 12-25 19:45 | PAGE-FAILURES-SHOWN-FIX-2 done | blind, §Reviews; not merged | 12-31 12:00 |
 ## The phone: one sitting
@@ -9879,5 +9883,39 @@ As §Reviews; also rerun the empty-page control and check the before-and-after a
 *Found:* `docs/queue/CHOICES-OWED-A-MEASUREMENT-REVIEW/findings.md` B1: Chromium pings an idle connection on a 15 s timer (`docs/adr/transport-idle-sessions.md`), while `client/native/src/transport.rs` `connect` sets no keep-alive and the server's is off by default, so a reader who looks at one picture past the idle timeout loses the native connection and dials again. *Decides:* | the client holds a session through a read of several minutes with the server unchanged | it ships in the client | ; | it does not | the line that stops it |. *Plan, simplest first:* first a test that shows the loss (a server with a short idle timeout, no ask, then an ask on the same session), failing today; then `keep_alive_interval` in `connect`, one constant, its value chosen against the smaller of the two idle timeouts and Chromium's 15 s; the mutant is the line taken out. Quote quinn on when it arms the ping (NATIVE-KEEP-ALIVE-ARM-FIX read: only on a packet received). Say what it costs on a phone as *theory*: a ping wakes the radio, so when the app leaves the screen it should stop; name where each trial's code would stop it, do not build it. Not the 1.5 s keep-alive of the network-change arms, which is another question. KEEP-ALIVE-IDLE-CELL-FIX measures on a phone.
 
 ### NATIVE-CLIENT-LONG-READ-REVIEW
+
+As §Reviews.
+
+### HOST-SERVES-THE-PROBE-PAGE (appended 2026-12-25, from the sitting B1)
+
+*Found:* W3 asks whether a page at a typed https address on the network, held in an app's web view, may open the app's own
+`ws://127.0.0.1` relay and stay isolated (`docs/native/evidence/app-shell-options.md` §W3). The emulator answered it only
+for a private address with certificate errors ignored. `docs/queue/PHONE-SITTING-PLAN/page.md` serves the page by a command
+typed on the lab host; the phone's session has no shell there, and the host's job queue runs only `lab/host/*.sh` of a commit.
+*Do:* the smallest `lab/host` job that serves `lab/devices/app-shell-probe/page` with the probe's own `serve.py` under the
+host's trusted name, on a port the host already opens, for a stated number of minutes, and puts back whatever it stopped
+even when it fails or is killed (`h3.sh` is the model for taking and returning the port). It takes the host's lock as the other jobs do.
+The certificate and key are read where the deploy keeps them; neither path, name nor address of the host goes into the repo,
+a log or the rows. Say first whether serving it needs the deploy down at all; if a simpler way exists with no new script, say so and write that instead.
+*Checked by:* a test beside the others in `lab/host`, no host touched: served and stopped; stopped by a kill with the
+deploy put back; a taken port refused. A mutant per claim. Nothing is run on the lab host or a phone. Write the one-line
+job for W3 into the probe's README. Ends with the plain-prose explanation for the owner.
+
+### HOST-SERVES-THE-PROBE-PAGE-REVIEW
+
+As §Reviews. Also: what is left running, and what of the host is shown, when the job is killed at each step.
+
+### CALLBACK-APP-START-LINE (appended 2026-12-25, from the sitting B1)
+
+*Found (measured on the phone):* `docs/native/evidence/network-callback-times.md` has the app started before the sitting,
+so its `service.start` row comes before the driver's phone log begins, and `lab/devices/callback_times.py` then voids every
+switch ("app neither in front nor in its service"). The sitting took the line from the phone's own log, with its own time,
+and put it before the rows by hand.
+*Do:* one fix, the simplest that needs no hand: the driver's log starts early enough to hold the app's start, or the reader
+takes the start from the phone's log, or the page's order changes. Never count a switch whose start row was not seen. *Checked by:* a
+test with the app started before the log, failing on `f238db911`, and one where no start row exists anywhere, still void.
+Correct the page's order in place. Nothing is run on a phone. Ends with the plain-prose explanation for the owner.
+
+### CALLBACK-APP-START-LINE-REVIEW
 
 As §Reviews.
