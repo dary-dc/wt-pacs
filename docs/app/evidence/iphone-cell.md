@@ -1,0 +1,119 @@
+# The page kept, on one iPhone: the cell's table, its kit and its commands
+
+*Protocol written 2026-12-25 by the session that builds the kit, before any run on a phone or a simulator, and pushed
+first (its commit is cited in §Dry run). Labels as in `CLAUDE.md`: **source**, **theory**, **derived**, **measured**
+(behaviour on a simulator only), **not found**.*
+
+## The decision
+
+`docs/app/decision.md` §4 (on `claude/iphone-by-the-minute` at `44fec3bc3`) leaves iOS undecided until an iPhone is at
+hand, and names what refutes the page kept there: "Refuted if an iPhone kills or freezes the page kept at a study's
+peak, decodes too slowly on one thread for a reading pace, or the phone's memory ratio is far above the emulator's; then
+iOS goes to no page, or waits for WebKit." Its §Owed 3 asks: "peak memory and any kill at a study's fill, the
+single-threaded decode time a frame against Safari's on the same phone, the WebGL2 paint at steps and jumps, a return
+after 30 s away." This page turns both into one sitting with one phone. It decides nothing until a phone runs it.
+
+**The way.** No let phone reads the web content process's memory (`iphone-by-the-minute.md` §5, *source*, on
+`claude/iphone-by-the-minute`), so the kit is built for **a borrowed iPhone (11 or newer, iOS 26 or 27) and a Mac with
+Xcode** signed by a free Personal Team, and for nothing else. A let phone could run every visit but the memory's; the
+kit does not try it.
+
+## The table (written before any number is seen)
+
+Three routes for iOS (decision.md §4's columns): **K**, the page kept (the network part native or not, the page decodes
+and paints); **U**, the app painting under the page (the decoders and the paint native, the page transparent above
+them); **N**, no web page. One outcome per row, each read on the page kept (the app arm) with Safari on the same phone
+beside it. **A kill counts, never void**: a killed visit is the refuting outcome and stays out of every ratio.
+
+| # | outcome on the phone | bound (the reader, `cell.py`) | leads to |
+| --- | --- | --- | --- |
+| 1 | **a kill** of the page kept, on either series, in any visit | the shell's note that its web content process ended, the page opened twice in one visit, or a visit's row never sent (§Kills) | **refutes K** on iOS for this phone: U next (the decoded frames leave the web process), N after it. Safari killed too on the same series: the browser's way back fails there as well, said beside it |
+| 2 | **a freeze** at steps or at the return | a step's frame not painted within 20 s, or the view worker silent 10 s or more after a step, in any steps visit | **refutes K**: U next (a native paint does not wait on WebKit's). Safari frozen the same way: WebKit's on this phone, said beside it |
+| 3 | **a stall** short of a freeze | the view worker's longest silence from the first step 2 s or more and under 10 s, or rounds that disagree | reported as it is, **nothing decided** (`features-by-route/probe.md` Protocol 4's *Neither*); a second sitting owed |
+| 4 | **painted ≠ decoded** | any frame not exact by digest, or a read-back's worst \|Δ\| above 0, in a visit not killed | **K does not stand on this phone until its cause is named**: a fix row; if Safari shows it too, WebKit's paint on this GPU, and U is weighed |
+| 5 | **too slow on one thread** | the page kept's median decode a frame (the overlay's) above **500 ms**, the steps' pace | **refutes K with one thread**: the page kept waits on an isolated page (WebKit) or U's native decoder |
+| 6 | **memory far above the emulator's** | the page kept's web content peak ÷ Safari's above **1.50 ×**, median of the rounds on `dbts_a1` | **refutes "as the emulator"** (decision.md §4's ratio); U is measured next for its memory |
+| 7 | **as the emulator** | that ratio **1.05 ×** or under, and none of 1–5 | **K stands on iOS for this phone** on every refutation §4 names; the choice between K, U and N goes back to cost and upkeep |
+| 8 | **between** | that ratio above 1.05 and at most 1.50, and none of 1–5 | the phone's number replaces the emulator's in §4; nothing else moves |
+
+The rows are read in order: the first that holds is the verdict, and every row that holds is printed.
+
+**Where the bounds come from.** Rows 2 and 3: `features-by-route/probe.md` Protocol 4's bound, unchanged ("all 7 steps
+after the restore paint, and the view worker's longest silence from the first of them is under 2 s"; "a view-worker
+silence of 10 s or more after a step" fails; on `claude/app-features-by-route`), and `viewer-in-app-shell.md`'s 20 s a
+step. Row 5: the steps' pace, one step every 500 ms (`held_asks.py`'s `EVERY`), as the reading pace; a frame that takes
+longer to decode on the only thread cannot keep up with it (*theory*). Rows 6–8: on the emulator, Chrome ÷ the page kept
+was 1.01–1.05 × (`client-cost-emulated.md`, *measured*, unreviewed), so the page kept ÷ the browser is about 1.0; 1.05 is
+the emulator's edge, and 1.50 keeps the 0.45 margin the Android table keeps above its worst round (2.05 against 2.5,
+`client-cost-emulated.md` §On a phone) (*derived*). The emulator's page kept ÷ Compose (1.90 ×) cannot be read on an
+iPhone: no native viewer exists for iOS, so the browser is the iPhone's only second arm.
+
+**Reported with no bound**, deciding nothing yet: the page kept's own web content peak against the phone's memory; the
+sum of each arm's processes (the app or Safari, and WebKit's GPU and network processes started in the visit); Safari's
+decode a frame beside the page kept's; the jump's paint; the fill's time; the return's.
+
+**Predictions** (*theory*, this row's): no kill on `dbts_a1`; on `dbts_b_max` not predicted. No freeze on a phone's GPU
+(the hold of `safari-draws-the-release.md` was a runner's virtual GPU). Every frame exact. Decode a frame on one thread
+under 500 ms (the simulator's figures are not a phone's, so this is a guess). The ratio near 1.0: the same engine, the
+same page and client.
+
+## The arms and the visits
+
+**The page.** The product's viewer in the shell's fallback form (`viewer-in-app-shell.md` §The fallback form): the
+product's `ts` client dials `series-server` on the Mac at its address, WebTransport first, its WebSocket after. **Both
+arms run the same client to the same server**, so the arms differ by their web view only:
+
+* **app**: `lab/viewer-shell/ios/Shell.swift`, the page from the app's bundle on `viewer://app/`, not cross-origin isolated;
+* **Safari**: the same tree served by `server/dev-server.py` over https on the Mac's address, isolated by its headers.
+
+Two lab parts, applied by the kit to a scratch work tree and never committed applied: `lab/redial-after-drop/beats.sh`
+(each worker's beats, as Protocol 4) and one `<script type="module">` for `lab/viewer-shell/ios/cell.js`, which runs the
+visit and posts its row to the Mac (`cell_report.py`). The page's start-up guard is relaxed as on this branch.
+
+**The visits**, per arm, per round:
+
+1. **fill**: `?check=1`, the viewer check as `viewer-in-app-shell.md` §The visits (a fill, exactness, a held step, a
+   window change, two asks, four read-backs against a CPU paint); the row is the check's result.
+2. **steps**: `?preset=on-demand&overlay=1`: frame 1 painted, then 14 steps forward one every 500 ms, then a jump to
+   the last frame; each step's `#number` and the overlay's decode time of the frame shown; the beats; then the app sent
+   away for **30 s** (the Settings app opened, then the arm opened again) and, back, the middle frame asked: painted
+   within 20 s.
+
+**Order.** Rounds of `dbts_a1` (5) then `dbts_b_max` (3, a study's peak). In each round the two arms in an order seeded
+by 1225 + round; each arm's two visits back to back; the app reinstalled and Safari's data for the address cleared before
+each arm's fill.
+
+**Memory.** On the phone, Instruments' Activity Monitor (`xcrun xctrace record --template 'Activity Monitor'
+--all-processes`) across each visit; the arm's processes are those not alive before it (as `client-cost-emulated.md`'s
+`arms_own`), and the page's is the newest `com.apple.WebKit.WebContent` among them. Its physical footprint's peak is the
+figure. On the simulator, the host's `ps` resident size of the same processes, behaviour only.
+
+**Kills.** (a) The shell's `webViewWebContentProcessDidTerminate`, which posts a row and reloads the page; (b) a page
+that says hello twice under one visit's token (Safari reopens a tab whose process ended); (c) a visit with a hello and no
+row by its deadline. After the sitting, any `JetsamEvent` report the phone holds is copied and listed beside them.
+
+## Fixtures and limits (stated before any run)
+
+`dbts_a1` (56 frames of 1142 × 1785, 12-bit, HTJ2K with digests) and `dbts_b_max` (53 × 3328 × 4096), both from
+`scripts/demo-series.sh`; one view of one study at a time; the page holds at most 256 MiB of decoded frames, so on
+`dbts_b_max` its peak is its window's (`client-cost-emulated.md` §On a phone). One phone is one memory limit (an
+iPhone 11 answers for the smallest on iOS 26, not the most common). The Mac's Wi-Fi is the network; no change of network.
+A finger is not driven (keys, the slider and the wheel are). Instruments samples: its peak is a sample's, not the true
+one. A simulator's run is behaviour only: its WebKit, paint and memory are the Mac's, and no time or memory from it is a
+phone's.
+
+## The kit
+
+`lab/viewer-shell/ios/`, the shell that exists, not a new app:
+
+| file | what |
+| --- | --- |
+| `cell.sh` | the sitting: serves, builds and installs the shell, runs every visit of every round on a phone (`DEVICE=`) or a simulator (`SIM=`), samples memory, writes `rows.jsonl` |
+| `cell.js` | the page's half: runs a visit, posts its row |
+| `cell_report.py` | the Mac's end of the rows: https, one line a POST |
+| `cell.py` | the reader: rows to the table's verdict |
+| `cell_test.py` | the reader against made rows: each outcome reached |
+| `sign.sh` | the shell signed for a phone with the owner's Personal Team, found on the Mac at run time |
+
+No secret, no signing identity and no address is in the repository: the team, the phone and the Mac's address are
+given to the commands at run time.
