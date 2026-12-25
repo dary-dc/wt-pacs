@@ -138,7 +138,7 @@ native −2824 −2815 −72 −62 −88 −145 −13 −190, reconnect −2853 
   arm acts on the route's change, so none waited so (0 of 48).
 * **Otherwise the clients are a little earlier at each step.** The kernel's route reached the clients 256–379 ms after
   the drop (medians 281–321); the web view's `change` reached the page at 283–366 (medians 321 and 355): about 35 ms
-  later. A Rust connection or move was up 1–3 ms after that; the page's dial 13–28 ms after it when it dialled at once.
+  later (*corrected 2026-12-25*: from stamps the adb call separated, §7; 15–31 ms at the medians from one stamp, §8). A Rust connection or move was up 1–3 ms after that; the page's dial 13–28 ms after it when it dialled at once.
   In the five reads where the session closed promptly and frame 8 rode the new one, the page's loss was 222–308 ms
   against 126–245 for the clients.
 * **Where frame 8 fell.** The page's pace drifts (its loss came 906–974 ms after frame 7's ask, the clients' at
@@ -198,14 +198,57 @@ same cut, and `seen` (the client's rtnetlink `change` against the web view's `ch
 stamp) says whether it is the kernel's word arriving first. That half is *theory* for an app in any case: an app's
 client would hear `ConnectivityManager`, as the web view does, not rtnetlink.
 
+## 8. The read rerun's results (2026-12-25, *measured*, behaviour; times only between arms on the same runner)
+
+Run 51848643402 at `433f3b12b` (§7 pushed at `dd85ef535` before it, its dry run 51847198336 before that),
+`ROUNDS: 8`, read cycle only, seed `20261226`: 32 tries, **none void**, 64 cuts each exiting 0. The page's loss was
+placed 899–901 ms after its frame 7's ask, the clients' 909–911 ms (10 ms later, against the clients). Rows and the
+reading: [`native-gain-android/counted-rerun-51848643402/`](native-gain-android/counted-rerun-51848643402/)
+(`read.jsonl` is `native_gain.py read` of them; `cut.sha256` the cutter's build). Fixtures as §6.
+
+| moment | page | native | reconnect | migrate | verdict (§1), native / reconnect / migrate |
+| --- | --- | --- | --- | --- | --- |
+| loss, read | 180–340 ms | 131–235 | 128–207 | 102–149 | **tie** / not decided / not decided |
+| jump | 25–103 ms | 26–130 | 41–106 | 11–18 | tie / tie / tie |
+| back | −7–20 ms | 64–162 | 53–199 | 55–167 | tie / tie / tie |
+| late | 0 | 0 | 0 | 0 | tie / tie / tie |
+
+Paired differences in the read's loss (Rust less page, ms, rounds 0–7): native −68 −65 −25 −209 −40 −28 −108 −30
+(median −52.5; 2 of 8 at 100 ms or more), reconnect −104 −154 −47 −212 −37 −11 −114 −8 (median −75.5; 4 of 8),
+migrate −148 −178 −64 −191 −97 −88 −154 −61 (median −122.5; 4 of 8). None was longer than the page's.
+
+* **No dead session kept** this time: in 8 of 8 reads the page dialled once, on cellular's arrival.
+* **The networks seen, from one stamp.** The web view's `change` to cellular reached the page 285–330 ms after the cut
+  (median 310.5); rtnetlink's route reached the clients 264–336 (medians: native 289.5, reconnect 295, migrate 279):
+  15–31 ms earlier at the median, the ranges overlapping. The page's dial was ready 11–34 ms after its `change`; a
+  Rust connection or move 1–4 ms after its.
+* **migrate's lead** is at frame 8 and frame 40 alike (jump 11–18 ms against 25–130 for the new connections).
+  *Theory*, not tested here: the moved connection keeps its congestion window, a new one starts its window again.
+* **The return** is as §Results found: the page stayed on the emulator's cellular, which stays up (one dial a try,
+  8 of 8); the "tie" there compares nothing with a move.
+
+What run 51806019245's reading said that this one corrects:
+
+| Retracted | What is true |
+| --- | --- |
+| the page's cut came where the clients' did (§4) | it came 6–74 ms later after its frame 7's ask, by its own stamp, and an adb call later still (§7) |
+| "the kernel's word ~35 ms before the web view's" | 15–31 ms at the medians, from one stamp on the device, the ranges overlapping |
+| "a 2 ms handshake against 15–20" | a Rust connection up 1–4 ms after its network, the page's dial 11–34 ms after its `change` |
+| "about 0.1 s otherwise" | at the same cut: native about 0.05 s (a tie by §1), reconnect about 0.08 s and migrate about 0.12 s, each 100 ms or more shorter in 4 of 8 only (not decided) |
+
 ## Verdict, with its scope
 
 Prediction §5 (*a tie at every moment*) is **refuted** at the loss in a fill (reconnect and migrate shorter) and at the
 return (reconnect longer); the read's loss is not decided at this n, the jump and late frames tie. What our own
 transport gains over today's page at a Wi-Fi loss on this emulator is two things of unequal size: **0.7 to 2.8 s when
 the web view keeps a dead session** (3 of 16 losses), which the page can take back itself by dialling on a `change` that
-reaches a network while its session is open; and **about 0.1 s otherwise** (the kernel's word ~35 ms before the web
-view's, a 2 ms handshake against 15–20), under §1's 100 ms band in most rounds. At the return the page's lead is the
+reaches a network while its session is open; and, otherwise, at the read's loss with the cut made one act in every arm
+(§7–§8, *corrected 2026-12-25*: this said "about 0.1 s otherwise (the kernel's word ~35 ms before the web view's, a 2 ms
+handshake against 15–20)", read from a cut that came later in the page's arm), **about 0.05 s for the plain reconnect, a
+tie, and 0.08–0.12 s for reconnect and migrate, not decided at n = 8** (each 100 ms shorter in 4 of 8 rounds). Of that,
+the network seen first is 15–31 ms (medians), from rtnetlink, which an app's client would not hear: it would hear
+`ConnectivityManager`, as the web view does (*theory*, not run), so that part may not be an app's. The rest is the
+dial (1–4 ms against 11–34) and, for migrate, a connection that keeps its window (*theory*). At the return the page's lead is the
 emulator's cellular staying up. Scope: one GitHub-hosted runner's Android 36 emulator, its own NAT for both networks,
 WebView 162 from a snapshot, the switch client run as the shell user on the kernel's word, 593 KiB random frames, no
 loss or shaping, `bbr-min-rtt-from-start` in no arm; order and behaviour, no time here is a phone's.
@@ -218,11 +261,16 @@ Wi-Fi return's slow first frame on a new connection is left to a phone run: the 
 
 We put today's page in an app's web view and our own Rust connection side by side on one Android emulator, cut Wi-Fi
 under each while a reader stepped through a series or downloaded it whole, and timed how much longer the next picture
-took. Most of the time the two are close: our Rust code is about a tenth of a second quicker, because Android tells it
-about the new network a little sooner and its reconnect is faster; a reader would hardly notice. But in 3 of 16 cuts
+took. Most of the time the two are close. A first run said our Rust code was about a tenth of a second quicker; that
+run cut Wi-Fi a few hundredths of a second later under the page than under the Rust code, which flattered the Rust
+code. Rerun with the cut made the same way at the same moment in every case (*corrected 2026-12-25*), the plain Rust
+reconnect is about five hundredths of a second quicker, which counts as a tie, and the two cleverer Rust ways about
+eight and twelve hundredths, too close to call in eight tries. Part of that lead is Android telling our test program
+about the new network a little sooner, by a channel a real app would not use, so an app may not keep it. A reader
+would hardly notice any of it. But in 3 of 16 cuts
 the web view did not notice the old connection had died, and the page sat waiting 1 to 3 seconds although it already
 knew mobile data was up. That is a fault in our page, not a reason for an app: the page should reconnect as soon as it
 sees a new network, and that fix is queued. When Wi-Fi came back, the page looked better only because the emulator
-never turns mobile data off, as your phone does. So on Android, after that fix, our own transport would gain about a
+never turns mobile data off, as your phone does. So on Android, after that fix, our own transport would gain at most about a
 tenth of a second at a network change on this evidence: the app would be built for the iPhone's sake and for choosing
 the network, not for Android's wait. An emulator shows the order of events, not your phone's times.
