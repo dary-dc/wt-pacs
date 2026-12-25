@@ -100,6 +100,19 @@ async function series() {
   return out;
 }
 
+/** What Lockdown Mode turns off, as the product uses it: WebAssembly compiled and run, WebGL2 on a canvas and offscreen. */
+async function engine() {
+  const wasm = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 127, 3, 2, 1, 0, 7, 5, 1, 1, 102, 0, 0, 10, 6, 1, 4, 0, 65, 42, 11]);
+  const gl2 = (canvas) => settle(Promise.resolve().then(() => canvas.getContext("webgl2") !== null));
+  return {
+    webAssembly: typeof WebAssembly,
+    wasmRun: typeof WebAssembly === "object" ? await settle(WebAssembly.instantiate(wasm).then(({ instance }) => instance.exports.f())) : null,
+    webgl2Canvas: await gl2(document.createElement("canvas")),
+    webgl2Offscreen: typeof OffscreenCanvas === "function" ? await gl2(new OffscreenCanvas(1, 1)) : "absent",
+    webTransport: typeof WebTransport, videoDecoder: typeof VideoDecoder, indexedDB: typeof indexedDB,
+  };
+}
+
 async function storage() {
   const s = navigator.storage;
   if (!s) return { storageManager: "absent" };
@@ -180,7 +193,7 @@ async function beacon() {
   return { sendBeacon, sendBeaconArrived, keepalive, keepaliveArrived: await settle(seen(`${token}-k`)) };
 }
 
-const CASES = { av1, webTransport, series, storage, fullscreen, beacon, kept: () => kept(true) };
+const CASES = { av1, webTransport, series, engine, storage, fullscreen, beacon, kept: () => kept(true) };
 
 async function run() {
   const row = {

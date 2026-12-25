@@ -48,6 +48,8 @@ def cells(row):
         s = row["series"]
         out["n12 series hashes"] = frames(s.get("withHashes")) or short(s)
         out["n12 series trust"] = frames(s.get("byTrust"))
+    if "engine" in row:
+        out["Lockdown engine"] = row["engine"]
     if "storage" in row:
         s = row["storage"]
         e = s.get("estimate", s)

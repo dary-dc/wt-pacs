@@ -1,5 +1,5 @@
-# The page's WebTransport in WKWebView on the iOS 26.5 simulator, against two stand-in servers and the product's;
-# behaviour only. docs/app/evidence/features-by-route/probe.md §Protocol 2
+# The page's WebTransport in WKWebView on the iOS 26.5 simulator, against two stand-in servers and the product's, and
+# the engine under the web view's Lockdown Mode; behaviour only. docs/app/evidence/features-by-route/probe.md §Protocols 2, 3
 name: wkwebview-webtransport
 
 on:
@@ -59,10 +59,14 @@ jobs:
         run: |
           python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q aioquic==1.2.0
           echo "$(ifconfig | awk '/inet / && $2 != "127.0.0.1" {print $2; exit}') probe-host.test" | sudo tee -a /etc/hosts
+      - name: The engine with and without the web view's Lockdown Mode, three rounds
+        run: PATH="$(brew --prefix openssl@3)/bin:$PATH" OUT="$PWD/out" lab/devices/features-probe/ios-lockdown.sh "$RUNTIME"
       - name: Three routes, three servers, three rounds
         run: PATH="/tmp/venv/bin:$(brew --prefix openssl@3)/bin:$PATH" OUT="$PWD/out" lab/devices/features-probe/ios-webtransport.sh "$RUNTIME"
       - if: always()
         run: python3 -I lab/devices/features-probe/verdict.py out/rows.jsonl $(ls out/native.jsonl 2>/dev/null) | tee out/verdict.md || true
+      - if: always()
+        run: python3 -I lab/devices/features-probe/verdict.py out/lockdown.jsonl | tee out/lockdown-verdict.md || true
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

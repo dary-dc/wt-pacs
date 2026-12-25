@@ -42,7 +42,8 @@ launch() {
     rm -f "$(xcrun simctl get_app_container "$device" "$BUNDLE" data)/Documents/result.json"
     for _ in 1 2 3; do
       xcrun simctl launch --terminate-running-process "$device" "$BUNDLE" --url "$url" \
-        --fullscreen "$([[ $route == I-app-fullscreen ]] && echo 1 || echo 0)" >/dev/null && break
+        --fullscreen "$([[ $route == I-app-fullscreen ]] && echo 1 || echo 0)" \
+        --lockdown "$([[ $route == *-lockdown ]] && echo 1 || echo 0)" >/dev/null && break
       sleep 10
     done || true
   fi
@@ -52,12 +53,12 @@ launch() {
 wait_row() {
   local device=$1 route=$2 token=$3 phase=$4 native
   for _ in $(seq "${WAIT_S:-240}"); do
-    if python3 -I "$HERE/has_row.py" "$OUT/rows.jsonl" "$token" "$phase"; then echo row; return; fi
+    if python3 -I "$HERE/has_row.py" "${ROWS:-$OUT/rows.jsonl}" "$token" "$phase"; then echo row; return; fi
     if [[ $route != safari ]]; then
       native="$(xcrun simctl get_app_container "$device" "$BUNDLE" data)/Documents/result.json"
       if [[ -s $native ]] && grep -q "$token" "$native"; then
         sleep 5
-        python3 -I "$HERE/has_row.py" "$OUT/rows.jsonl" "$token" "$phase" && { echo row; return; }
+        python3 -I "$HERE/has_row.py" "${ROWS:-$OUT/rows.jsonl}" "$token" "$phase" && { echo row; return; }
         (cat "$native"; echo) >>"$OUT/native.jsonl"; echo native; return
       fi
     fi
