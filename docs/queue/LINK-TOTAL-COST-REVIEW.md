@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 20:13 UTC
-heartbeat: 2026-12-25 20:13 UTC
+heartbeat: 2026-12-25 20:15 UTC
 by: mEaXmbhF
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ End: "ready to merge: branch, commit" or fix rows appended with their reviews. N
 
 ## Resume
 
+2026-12-25 20:15 UTC: 2026-12-25 20:15 UTC: plan pushed; protocol before both counted runs (checked); kit: APK keeps ws://10.0.2.2 as fallback only, android.sh passes --es relay ws://127.0.0.1:47100/, CI reader threads read 0.0.1:47100 (checked); next: recompute every arm from visits.tar.gz with an independent script, process coverage, read_test mutant
 2026-12-25 20:13 UTC: claimed. Next: the brief.
 
 ## Result
