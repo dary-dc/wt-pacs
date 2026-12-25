@@ -249,7 +249,7 @@ All from [`reconnect-0rtt`](https://github.com/dary-dc/wt-pacs/blob/claude/recon
 
 ## 4. Where native stops, Android and iOS apart
 
-The ways, their links and their trials: *WA* §5, [`routes-compared.md`](evidence/routes-compared.md) §1–§3.
+The ways, their links and their trials: *WA* §5, [`routes-compared.md`](evidence/routes-compared.md) §1–§3; every route by every channel, and what that moves in the order: [`routes-by-channel.md`](evidence/routes-by-channel.md) (*theory*).
 
 | | the network only, the page kept | the decoders too | no page at all |
 | --- | --- | --- | --- |
