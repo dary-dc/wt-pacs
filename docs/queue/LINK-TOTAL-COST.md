@@ -4,6 +4,22 @@ heartbeat: 2026-12-25 16:44 UTC
 by: qhAm2DH2
 outputs: claude/link-total-cost 5c69e7678
 
+## Plan
+
+Decides: a link's processor seconds a gigabyte within 10 % of the page's own WebTransport's, or the extra named (the brief).
+1. Branch: `claude/link-total-cost` from `claude/app-docs-gather`, `claude/app-trial-no-socket` merged in (done, 5c69e7678).
+2. Page `docs/app/evidence/link-total-cost.md`: decision, outcomes, predictions (theory from `local-link-cost.md` §2 and §6), arms,
+   metrics, order, void rule, fixtures and limits; pushed before the first counted run.
+3. Consumer `lab/link-total-cost/`: one page in the shell's web view, the shipped downloader (`DownloaderClient`), fills of
+   `dbts_a1` until 1 GiB, decode off then on; per arm the client `ts` (WebTransport), `app` over port or shared memory, `ws`.
+   Server and relay on the device itself (x86_64 builds on the emulator, arm64 for the phone kit), so every process is the device's.
+4. Sampler: PSS and per-thread ticks of every process of the app (app, web view's renderer and services, our relay), the main
+   threads (the app's, `CrRendererMain`) apart; `read.py` sums them, with a test, mutated.
+5. CI: `.github/workflows/link-total-cost.yml` (emulator; macOS simulator for scheme and loopback), push to this branch only.
+   Android scheme: not in this shell (named, owed).
+6. Phone part: the arm64 APK and binaries in CI with SHA256SUMS, the commands, the table and void rule pushed before.
+7. Results, verdict with scope, the plain-prose explanation; line doc; draft PR into `claude/app-docs-gather`.
+
 ## Resume
 
 2026-12-25 16:44 UTC: merged app-trial-no-socket into claude/link-total-cost 5c69e7678 (conflicts resolved, race left out); next: gate --quick, then protocol page pushed before any run, then CI workflow
