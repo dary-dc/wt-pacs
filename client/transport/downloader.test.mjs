@@ -362,6 +362,8 @@ function handDecoders() {
 }
 
 const settle = () => new Promise((r) => setTimeout(r, 0));
+/** Every frame still owed answered, so no decoder's deadline fires into a later test's messages. */
+const answerAll = (made) => made.forEach((w) => { while (w.decoding.length && !w.terminated) w.finish(); });
 const frame = (i) => ({ frameIndex: i, bytes: new Uint8Array(4), timing: {} });
 
 /**
@@ -399,6 +401,7 @@ async function startOnNeed() {
   for (const i of [10, 12, 13]) fed.fill(frame(i));
   await settle();
   check(made.length === 3 && busy().every((n) => n === 1), `idle decoders stay in the pool: three frames on three (${busy()})`);
+  answerAll(made);
 }
 await startOnNeed();
 
@@ -441,6 +444,7 @@ async function aCrashIsRecovered() {
   await settle();
   check(made[1]?.decoding.map((m) => m.index).join() === "0,1", `the new decoder takes them (${made[1].decoding.map((m) => m.index)})`);
   check(failed().length === 0, `nothing fails (${failed().map((m) => m.reason)})`);
+  answerAll(made);
 }
 await aCrashIsRecovered();
 
