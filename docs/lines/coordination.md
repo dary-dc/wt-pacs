@@ -88,16 +88,25 @@ enabled", was wrong), and nothing enabled them again. Found 12-08 13:30. Since 1
 enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/queue-2026-11-30.md`. The second account's
 *wt-pacs transport worker* finished Amendment 26's rows (LAB-HOST-BUILD-REVIEW, 12-08 03:20) and is off.
 
-## Resume 2026-12-25, 17:20 UTC (PR 854 merged; the order in which the server sends, theory first)
+## Resume 2026-12-25, 21:30 UTC (PR 892 merged; the server's order cured on paper; the queue full)
 
-* **Release:** `claude/release-v0` = `9c7399ff8` (PRs 873 and 854, the second with 893). `main` not moved.
-* **Next batch:** PR 892 (`claude/release-gather-9`: 858, 872, 827, 877; **839 is out, the owner's word, not adopted**). Red only at 858's own guard: SETTINGS-OWNERS-ENDED, then its review, then one yes from the owner. After it RELEASE-GATHER-10: 887, 894, 895.
-* **Once 892 is merged:** name its commit to the phone session for cell B1 (needs PR 827's `linkOwed`; the lab host's hold is free, `HOST-LOCK.md`).
-* **The ordered list (PR 891):** the 40 ms "halving" was the relay's drops, a tie. SERVER-WRITE-AHEAD-MODEL is due (theory: bound, re-rank by the newest want, both); the trial waits for its review.
-* **The owner's rule, 12-25:** good for the common case and safe for the rest; no trade-off adopted that may not pay off; theory covers the whole space. ADOPTED-GAIN-OR-TRADE-CLIENT and -SERVER judge what is already merged.
-* **0-RTT (PR 857, `e94c4dd4e`):** reviewed and green; serves native clients only, taken when the app needs it.
-* **Asked of the owner, open:** may a started frame pause while the newly wanted one goes first (it finishes later, nothing re-sent); keep the isolation headers (item 4, the report's tab memory needs them); items 29 and 34.
-* Everything native is the app-routes session's; the phone is the phone session's.
+* **Release:** `claude/release-v0` `f238db911` (PR 892 merged, all ten checks green, images built). `main` not moved.
+  PR 912 (gather 10: 887, 894, 895; `8d193d9c8`) is reviewed and green; its merge waits for the owner's explicit word.
+* **Ready for the next gather:** PR 905 `bbb16a357` (one conflict, `docs/lines/release.md`), PR 911 `849cca0fb`,
+  PR 902 `1c6651116` (docs), PR 844 `273c00677`, then PR 913 and PR 914 `0863c6284`. PR 857 when the native client needs it.
+* **The server's order:** SERVER-WRITE-AHEAD-MODEL-FIX and its review done: the release's requeue patch makes a new want go
+  first (quinn-proto unit tests; no time measured). LIST-BOUNDED-TRIAL runs on: R and LR use that merge, 87 of 120 visits at 21:05.
+  Pausing a begun frame is allowed in the trial only; the product needs the owner's word.
+* **Under fix:** PR 918 (sessions per address bound only when half full; its deploy check expects the old refusal),
+  PR 919 (reports say whether a jump's frame was held; the end-to-end check does not assert it), PR 916 (finger scroll's
+  targets), PR 917 (keep-alive cell, re-aimed at the native client). Under review: FALLBACK-SWITCH-WITHOUT-TYPE,
+  PAGE-FAILURES-SHOWN-FIX-2 (PR 903), INITIAL-WINDOW-WORDS-UNDER-BBR (PR 915). Started 21:22 too: PAGE-REFUSAL-SEEN,
+  VIEWER-SCROLL-HOLD-FIX.
+* **Phone:** sitting A done but for W3; `docs/queue/PHONE-SITTING-B1-2026-12-25.md` is ready on image `f238db911` with the
+  driver of `0863c6284`; it waits for a time. Sitting C (`9c7399ff8`'s dev image) waits for a time and two ports.
+* **Waits for the owner:** PR 912; the phone times; the four clean-ups of CHOICES-OWED-A-MEASUREMENT (its review: `end_stream`'s
+  removal is wider than the page lists, m2); BBR as default only after sitting C.
+* **Dispatch:** past eight running rows the starter starts nothing; ready rows are then fired by hand, once each.
 
 ## Resume 2026-12-24, 20:30 UTC (phones first; the native decision and the messages written out, theory first)
 
