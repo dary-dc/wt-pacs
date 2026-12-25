@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 22:08 UTC
-heartbeat: 2026-12-25 22:08 UTC
+heartbeat: 2026-12-25 22:10 UTC
 by: vYqAKJ8a
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Checked by: every cell carries a file:line at a named commit; the review re-read
 
 ## Resume
 
+2026-12-25 22:10 UTC: 22:25 sources fetched to /tmp/claude-0/src (quinn-proto 0.11.19 crate checksum-verified, quinn main 72f03d46, PR heads, noq, 7 stacks); next: read quinn BBR, subagents on the other stacks, page docs/transport/controllers-in-code.md
 2026-12-25 22:08 UTC: claimed. Next: the brief.
 
 ## Result
