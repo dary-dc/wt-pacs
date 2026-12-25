@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 13:16 UTC
-heartbeat: 2026-12-25 13:21 UTC
+heartbeat: 2026-12-25 13:23 UTC
 by: UgXzVrwo
-outputs: (none yet)
+outputs: claude/work-ledger, docs/queue/OPEN-PRS-NOTHING-LOST-2/table.md (ad88d0338); no row appended
 
 ## Plan
 
@@ -23,3 +23,12 @@ Checked by: every "in release" verdict backed by the file-level comparison the t
 2026-12-25 13:16 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 12-25. `docs/queue/OPEN-PRS-NOTHING-LOST-2/table.md` (this branch): the 49 open PRs numbered 400 to 599, one line each.
+Method: as OPEN-PRS-NOTHING-LOST-1 (its `cmp.py`, `sum2.py`): each PR's own diff compared file by file with `claude/release-v0` 2b7610d05 and PR 854's head 7a6c9b467, ancestry checked, then read against the status files, the line docs' §PRs, coordination §PRs (12-16) and the two phone pages; gate from the heads' check runs. Limits: a text match (later edits count as missing); docs/queue and docs/lines left out.
+Counts: 22 in the release (14 by ancestry, 8 by content), 1 in 854 (578), 2 overtaken (401, 482), 2 not adopted (502, 526), 8 wait on a named decision or phone sitting, 6 studies with a page not in the release's docs, 7 studies or lab rigs kept on their branches, 1 forgotten.
+Forgotten: 480, the phone cell M17 (lossy against lossless HTJ2K), reviewed no blocker 12-05, never merged, named by neither phone page. Lab only, no reader gain until a phone runs it: no row appended.
+Reader gain waiting: 522 (TCP idle setting for the WebSocket fallback), 506 and 508 (picture edge, a known limit by the owner's 12-15 word), 489 (phone sitting D).
+Study pages only on branches: link ceiling (519), exact behind fill (524), one mode (497), WebTransport status (505), M-R2 (503), VL criterion (420), plus 522's and 490's evidence.
+Closed, deleted, merged nothing.
+For the owner: nothing a reader would feel is lost in PRs 400 to 599. Two decisions you were given before 12-17 have dropped off your decision page: whether to set the TCP idle setting that speeds up the WebSocket fallback after a pause (522, recommended adopt, cheap to undo), and the naming page's last blocker (513: accept with a line, or one more fix round). One reviewed phone cell (480) should go into a sitting or be dropped.
