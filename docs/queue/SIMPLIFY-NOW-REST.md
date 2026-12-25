@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-25 17:26 UTC
-heartbeat: 2026-12-25 17:59 UTC
+heartbeat: 2026-12-25 18:14 UTC
 by: F7BuaTSE
 outputs: claude/simplify-now 32f265844, PR 895 (draft)
 
@@ -20,3 +20,12 @@ outputs: claude/simplify-now 32f265844, PR 895 (draft)
 2026-12-25 17:26 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done on `claude/simplify-now` at `32f265844`, draft PR 895 into `claude/release-v0` (body updated). CI's gate on that tip: green (run 51825446568: product, lab, native, deploy, parts).
+Merged in first: `claude/release-v0` `9c7399ff8` and `claude/uncalled-code` (PR 894 `1fd30a51b`), both conflicting.
+(1) `--hold-sessions` back as it was (`2a25338d8`, `6d8e15a9b`). (2) Removed: the cine's posted ticks (`View.tick`, `tick` intent, `play`'s `source`); `readMin` and `startOnNeed` with their clause, tests and lab arms (`lab/downloader-cost/reads.mjs` deleted); `stats().inFlight` on the TS and WASM sessions with `reportsStats`; the start option `decodeFirst` (`decoderWorker` kept). (3) PR 894 merged in. (4) A test claims `arrived`'s `wanted.delete`; the line stays (dropped, landed frames are asked again). (5) B2: no-ask case in `aRecycleAsksOnlyWhatIsOwed`, ARCHITECTURE corrected. (6) m1, m2 closed.
+Every new or changed test mutated, each mutant seen to fail. what-stays-list items 5, 20, 21, 23 left the list (`563e370d8`).
+Search for users the list does not name: only `lab/frame-clock/arms.js` on five October native branches, a retired harness; left.
+Checked in this container (Linux, behaviour only): server tests in 3 feature sets, fod, wasm cargo check, tsc, 79 of the gate's unit/repo/lab steps. Local gate not run (no wasm32 or wasm-pack here); CI ran it. Lab scripts the gate does not run were not run (av1 delivery runs, netrules arms.sh, levers.js in a browser).
+Lost claims, said plainly: pushedFill's "no waiter" check goes with inFlight (no API left to observe it on WASM).
+For the owner: everything you said yes to on 12-25 is now on PR 895, and `--hold-sessions` is back as you asked. The PR passes CI and waits for SIMPLIFY-NOW-REST-REVIEW. No decision is owed.
