@@ -3288,6 +3288,49 @@ mod tests {
         server.abort();
     }
 
+    /// With `--want-skips-open`, a frame whose stream the page stops mid-write is closed: a want that names it again
+    /// has it written again, whole.
+    #[cfg(feature = "lab-levers")]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn with_want_skips_open_a_stopped_frame_named_again_is_written_again() {
+        let mut fx = Fixture::new(1);
+        let big = vec![7u8; 8 << 20];
+        fx.series = fx.dir.join("big.sbnd");
+        series_bundle::write_bundle(&fx.series, br#"{"frameCount":1}"#, &[&big[..]]).expect("write series");
+        let lab = LabLevers {
+            want_skips_open: true,
+            ..LabLevers::default()
+        };
+        let server = tokio::spawn(run_server(ServeConfig {
+            lab,
+            raw_quic: true,
+            ..fx.config()
+        }));
+        until_bound(fx.port, Duration::from_secs(5)).await;
+        let connection = dial_raw(&fx).await.expect("raw QUIC");
+        let (mut control, _recv) = connection.open_bi().await.expect("control");
+        let want = fod::encode_fod_msg(&FodMsg::Want { order: vec![[0, 0]] }).unwrap();
+        control.write_all(&want).await.expect("want");
+        let mut first = connection.accept_uni().await.expect("frame 0's stream");
+        let mut head = [0u8; 8];
+        first.read_exact(&mut head).await.expect("frame 0's head");
+        first.stop(0u32.into()).expect("stop frame 0");
+        let again = async {
+            loop {
+                control.write_all(&want).await.expect("the want again");
+                if let Ok(Ok(mut uni)) = tokio::time::timeout(Duration::from_millis(300), connection.accept_uni()).await {
+                    return uni.read_to_end(usize::MAX).await.expect("frame 0 again");
+                }
+            }
+        };
+        let bytes = tokio::time::timeout(Duration::from_secs(10), again)
+            .await
+            .expect("the stopped frame was never written again");
+        let (idx, codestream) = unwrap(&bytes[4..]).expect("envelope");
+        assert_eq!((idx, codestream.len()), (0, big.len()));
+        server.abort();
+    }
+
     /// **The WebSocket path.** Binary messages, joined, are the shared uni stream's bytes — each
     /// frame whole, in fill order, its codestream split across messages so a client sees it move —
     /// and a refusal comes back as a text message holding FoD's JSON. `docs/ARCHITECTURE.md`.
