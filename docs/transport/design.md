@@ -108,6 +108,10 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   ×1.01–1.23), every HTTP `fetch` arm jumps in ×0.30–0.55 of WT's time, clean included; at 150 ms the QUIC arms have
   about half their packets dropped at the relay's queue and the TCP arms about 3 %, so a TCP arm's difference there may
   be the senders', not the transport's (next item): [`evidence/exact-frames-under-loss.md`](evidence/exact-frames-under-loss.md) §11.
+  *Measured 2026-12-25*, the same forms with native clients and no browser: our raw QUIC ties hyperium's HTTP/3 on the
+  fill and beats HTTP/2 and WebSocket (×1.02–1.13); HTTP/3 and HTTP/2 jump in ×0.31–0.60 of its time; stopping the
+  fill's streams at the ask gives our wire ×0.50–0.73; no outcome on any lossy form; our client at least as good as
+  the page's WebTransport: [`evidence/native-transport-arms.md`](evidence/native-transport-arms.md) §11.
 * **quinn's `bbr` sends about twice what a 150 ms path holds: keep it, or `bbr-bound`.** The excess is our sender's
   (Decided, 2026-12-22): sent-bytes ratio 2.1 through the relay and 2.05 through a kernel qdisc, the kernel's `bbr`
   1.07. *Options:* keep `bbr` (twice the bytes and 2.4–3.4 × the server's CPU at 150 ms; at 40 ms 4–6 of 20 QUIC visits

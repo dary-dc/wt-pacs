@@ -35,6 +35,30 @@ default controller left; check 1; on a runner, where it is cubic), `ge-r-100` (c
 (the driver drops the log's client→server lines; check 2's line count), `no-force-quic` (check 3), `await-restored`
 (check 4), `digest` (frame 0's digest altered; check 5).
 
+## Native arms
+
+[`docs/transport/evidence/native-transport-arms.md`](../../docs/transport/evidence/native-transport-arms.md) (§5, §8):
+the same visits from a native client of each protocol, `lab/native-arms` (`cargo build --release -p native-arms`), in
+place of the browser, interleaved with the page's `WT` on the same runner; `.github/workflows/native-transport-arms.yml`
+runs `native-plan.json`.
+
+| arm | client | server |
+| --- | --- | --- |
+| `NQ`, `NQ'` (reference, A/A) | `--arm quic`: raw QUIC on `wt-pacs/1`, the FoD control stream, a uni a frame (`docs/WIRE.md` §The raw QUIC mapping) | the series-server with `--raw-quic` |
+| `NQS` | `--arm quic-stop`: as `NQ`, and an ask first stops every media stream then open (`STOP_SENDING`), so what the fill had written is not sent; and any opened after it but the asked frame's, until the next fill; the remainder re-asked from its first frame not whole | as `NQ` |
+| `NH3` | `--arm h3`: hyperium `h3` on quinn, the fill shape of `fetch-session.ts` | the `lab-get` path |
+| `NH2` | `--arm h2`: the `h2` crate over tokio-rustls, `TCP_NODELAY`, the fill shape | nginx, as `H2` |
+| `NWS` | `--arm ws`: tungstenite over tokio-rustls, `TCP_NODELAY`; FoD as text, envelopes as binary | `--websocket`, as `WS` |
+
+Every native arm grants 6 MB a stream and 15 MB a connection (the HTTP/2 arm as its stream and connection windows),
+pins the certificate by SHA-256, and re-asks the fill's remainder as its browser counterpart does: `NQ` and `NWS` on
+frame 40's head, `NQS`, `NH3` and `NH2` on its last byte (the HTTP carrier hands a frame over only whole). A frame is
+checked byte for byte against `series.bin` (the browser arms decode it and check its samples). The row adds `client`,
+`clientCpuMs` (the client process's user and system time over the visit) and, on a plain visit, `CPU` (the client's
+and the server's). `--mutate ask-after-fill` holds a native jump's ask until the fill is whole (check 4); `digest`
+flips a byte of frame 0's expected bytes in the native client (check 5). `summary.py --ref NQ` reads `NQ` as the
+reference and `NQ'` as its A/A.
+
 **A row** (one JSON line a visit): `form run round arm kind prev seed pilot mutate page at`; `tcpSettings` read back;
 `banner` (the series-server's `key=value` lines, or nginx's version); `browser` and `switches`; `busiestCore` `{visit,
 median, max}` (the visit's busiest core, and the median and maximum of its one-second samples); `limitMs`, `timedOut`;

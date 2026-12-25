@@ -78,6 +78,9 @@ pub struct ServeConfig {
     #[cfg(feature = "lab-levers")]
     #[command(flatten)]
     pub lab: LabLevers,
+    #[cfg(feature = "lab-get")]
+    #[command(flatten)]
+    pub lab_get: crate::transport::LabGet,
 }
 
 /// `H3_NO_ERROR`, HTTP/3's code for a graceful close.
@@ -137,6 +140,8 @@ impl BoundServer {
             (None, None) => anyhow::bail!("--series or --root"),
         };
 
+        #[cfg(feature = "lab-get")]
+        crate::transport::lab_get::spawn(&config.lab_get, config.bind, &config.tuning, &identity)?;
         banner::print(&config, port, &series, &bound, &cert_sha256);
         Ok(BoundServer {
             endpoint,
@@ -684,6 +689,8 @@ mod tests {
                 allow_origins: Vec::new(),
                 #[cfg(feature = "lab-levers")]
                 lab: LabLevers::default(),
+                #[cfg(feature = "lab-get")]
+                lab_get: Default::default(),
             }
         }
     }

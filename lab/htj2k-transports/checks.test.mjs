@@ -102,10 +102,11 @@ test("check 3 voids the wrong protocol", () => {
 test("check 4 stops a jump whose frame 40 landed behind the fill", () => {
   const lastByte = { ...stamps((i) => 100 * (i + 1)), [JUMP_TO]: 2000 };
   const late = plain({ kind: "jump", askAt: 500, lastByte, exact: exactAll([JUMP_TO]), protocols: ["h2"] });
-  assert.match(judge(late, { proto: "h2" }), /check 4: frame 40 landed after frame 6, 7/);
+  assert.match(judge(late, { proto: "h2", aborts: true }), /check 4: frame 40 landed after frame 6, 7/);
+  assert.equal(judge(late, { proto: "wt-pacs/1" }), null, "an arm whose fill is ended by the server, not aborted, takes no check 4");
   const inTime = { ...lastByte, [JUMP_TO]: 650, 5: 600 };
   for (const i of FILL.slice(6)) inTime[i] += 200;
-  assert.equal(judge(plain({ kind: "jump", askAt: 500, lastByte: inTime, exact: exactAll([JUMP_TO]), protocols: ["h2"] }), { proto: "h2" }), null);
+  assert.equal(judge(plain({ kind: "jump", askAt: 500, lastByte: inTime, exact: exactAll([JUMP_TO]), protocols: ["h2"] }), { proto: "h2", aborts: true }), null);
 });
 
 /** Check 5: a frame that fails its digest stops the run, a VOID visit's too; a frame never delivered stops it unless VOID or TIMEOUT. */
