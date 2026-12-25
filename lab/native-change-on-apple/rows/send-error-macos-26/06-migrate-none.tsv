@@ -1,0 +1,326 @@
+t_us	event	frame	bytes	note
+6778	dial	-	-	conn=0 socket=0 src=10.78.0.2 bound=10.78.0.2
+13544	handshake	-	-	conn=0 1rtt
+11755	answered	-	-	socket=0
+13937	ask	0	-	conn=0
+15578	first_byte	0	-	-
+18428	last_byte	0	131080	-
+29067	monitor	-	-	default satisfied en0:wiredEthernet,en0:wiredEthernet
+29080	monitor	-	-	wiredEthernet satisfied en0:wiredEthernet,en0:wiredEthernet
+29080	monitor	-	-	other satisfied en0:wiredEthernet,en0:wiredEthernet
+117997	ask	1	-	conn=0
+119173	first_byte	1	-	-
+121011	last_byte	1	131080	-
+215770	ask	2	-	conn=0
+216656	first_byte	2	-	-
+218182	last_byte	2	131080	-
+315665	ask	3	-	conn=0
+316506	first_byte	3	-	-
+321340	last_byte	3	131080	-
+357478	watch	-	-	-
+357497	watch	-	-	got message of size 108 on Fri Dec 25 21:48:41 2026
+357498	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+357499	watch	-	-	locks:  inits: 
+357499	watch	-	-	sockaddrs: <DST>
+357500	watch	-	-	 224.0.0.251
+357500	watch	-	-	-
+357500	watch	-	-	got message of size 108 on Fri Dec 25 21:48:41 2026
+357501	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+357501	watch	-	-	locks:  inits: 
+357512	watch	-	-	sockaddrs: <DST>
+357512	watch	-	-	 224.0.0.251
+357513	watch	-	-	-
+357513	watch	-	-	got message of size 108 on Fri Dec 25 21:48:41 2026
+357513	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+357514	watch	-	-	locks:  inits: 
+357514	watch	-	-	sockaddrs: <DST>
+357514	watch	-	-	 224.0.0.251
+357515	watch	-	-	-
+357515	watch	-	-	got message of size 108 on Fri Dec 25 21:48:41 2026
+357515	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+357515	watch	-	-	locks:  inits: 
+357516	watch	-	-	sockaddrs: <DST>
+357516	watch	-	-	 224.0.0.251
+417676	ask	4	-	conn=0
+418492	first_byte	4	-	-
+420036	last_byte	4	131080	-
+456769	watch	-	-	-
+456771	watch	-	-	got message of size 108 on Fri Dec 25 21:48:41 2026
+456773	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+456773	watch	-	-	locks:  inits: 
+456774	watch	-	-	sockaddrs: <DST>
+456774	watch	-	-	 224.0.0.251
+515661	ask	5	-	conn=0
+516556	first_byte	5	-	-
+518083	last_byte	5	131080	-
+618945	ask	6	-	conn=0
+619792	first_byte	6	-	-
+621183	last_byte	6	131080	-
+718429	ask	7	-	conn=0
+719472	first_byte	7	-	-
+720800	last_byte	7	131080	-
+819781	ask	8	-	conn=0
+820671	first_byte	8	-	-
+822204	last_byte	8	131080	-
+919102	ask	9	-	conn=0
+919920	first_byte	9	-	-
+921328	last_byte	9	131080	-
+999947	watch	-	-	-
+999961	watch	-	-	got message of size 108 on Fri Dec 25 21:48:42 2026
+999962	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+999963	watch	-	-	locks:  inits: 
+999965	watch	-	-	sockaddrs: <DST>
+999965	watch	-	-	 224.0.0.251
+1001618	cpu	-	-	us=67285
+1020745	ask	10	-	conn=0
+1021516	first_byte	10	-	-
+1022939	last_byte	10	131080	-
+1117056	ask	11	-	conn=0
+1117908	first_byte	11	-	-
+1119228	last_byte	11	131080	-
+1217557	ask	12	-	conn=0
+1218404	first_byte	12	-	-
+1219917	last_byte	12	131080	-
+1317532	ask	13	-	conn=0
+1318648	first_byte	13	-	-
+1320357	last_byte	13	131080	-
+1415909	ask	14	-	conn=0
+1417529	first_byte	14	-	-
+1418424	last_byte	14	131080	-
+1520429	ask	15	-	conn=0
+1521391	first_byte	15	-	-
+1522790	last_byte	15	131080	-
+1621154	ask	16	-	conn=0
+1621949	first_byte	16	-	-
+1623371	last_byte	16	131080	-
+1717842	ask	17	-	conn=0
+1718641	first_byte	17	-	-
+1720325	last_byte	17	131080	-
+1817766	ask	18	-	conn=0
+1818852	first_byte	18	-	-
+1822346	last_byte	18	131080	-
+1921393	ask	19	-	conn=0
+1923004	first_byte	19	-	-
+1924975	last_byte	19	131080	-
+2001963	cpu	-	-	us=37329
+2018382	ask	20	-	conn=0
+2019208	first_byte	20	-	-
+2020812	last_byte	20	131080	-
+2118665	ask	21	-	conn=0
+2119436	first_byte	21	-	-
+2120757	last_byte	21	131080	-
+2219912	ask	22	-	conn=0
+2220658	first_byte	22	-	-
+2222089	last_byte	22	131080	-
+2251984	watch	-	-	-
+2251994	watch	-	-	got message of size 108 on Fri Dec 25 21:48:43 2026
+2251995	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+2251995	watch	-	-	locks:  inits: 
+2251996	watch	-	-	sockaddrs: <DST>
+2251996	watch	-	-	 224.0.0.251
+2252373	watch	-	-	-
+2252374	watch	-	-	got message of size 108 on Fri Dec 25 21:48:43 2026
+2252374	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+2252374	watch	-	-	locks:  inits: 
+2252375	watch	-	-	sockaddrs: <DST>
+2252375	watch	-	-	 224.0.0.251
+2252642	watch	-	-	-
+2252643	watch	-	-	got message of size 108 on Fri Dec 25 21:48:43 2026
+2252643	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+2252643	watch	-	-	locks:  inits: 
+2252643	watch	-	-	sockaddrs: <DST>
+2252644	watch	-	-	 224.0.0.251
+2252644	watch	-	-	-
+2252644	watch	-	-	got message of size 108 on Fri Dec 25 21:48:43 2026
+2252644	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+2252644	watch	-	-	locks:  inits: 
+2252645	watch	-	-	sockaddrs: <DST>
+2252645	watch	-	-	 224.0.0.251
+2315763	ask	23	-	conn=0
+2316478	first_byte	23	-	-
+2317893	last_byte	23	131080	-
+2357081	watch	-	-	-
+2357090	watch	-	-	got message of size 108 on Fri Dec 25 21:48:43 2026
+2357091	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+2357091	watch	-	-	locks:  inits: 
+2357093	watch	-	-	sockaddrs: <DST>
+2357093	watch	-	-	 224.0.0.251
+2357387	watch	-	-	-
+2357387	watch	-	-	got message of size 108 on Fri Dec 25 21:48:43 2026
+2357387	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+2357387	watch	-	-	locks:  inits: 
+2357388	watch	-	-	sockaddrs: <DST>
+2357388	watch	-	-	 224.0.0.251
+2357670	watch	-	-	-
+2357671	watch	-	-	got message of size 108 on Fri Dec 25 21:48:43 2026
+2357672	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+2357672	watch	-	-	locks:  inits: 
+2357672	watch	-	-	sockaddrs: <DST>
+2357672	watch	-	-	 224.0.0.251
+2357673	watch	-	-	-
+2357673	watch	-	-	got message of size 108 on Fri Dec 25 21:48:43 2026
+2357673	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+2357673	watch	-	-	locks:  inits: 
+2357673	watch	-	-	sockaddrs: <DST>
+2357674	watch	-	-	 224.0.0.251
+2420725	ask	24	-	conn=0
+2421451	first_byte	24	-	-
+2422855	last_byte	24	131080	-
+2460575	watch	-	-	-
+2460588	watch	-	-	got message of size 108 on Fri Dec 25 21:48:43 2026
+2460589	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+2460590	watch	-	-	locks:  inits: 
+2460591	watch	-	-	sockaddrs: <DST>
+2460591	watch	-	-	 224.0.0.251
+2515707	ask	25	-	conn=0
+2516469	first_byte	25	-	-
+2517913	last_byte	25	131080	-
+2620751	ask	26	-	conn=0
+2621544	first_byte	26	-	-
+2623150	last_byte	26	131080	-
+2716434	ask	27	-	conn=0
+2717245	first_byte	27	-	-
+2718654	last_byte	27	131080	-
+2820212	ask	28	-	conn=0
+2820997	first_byte	28	-	-
+2822153	last_byte	28	131080	-
+2914933	ask	29	-	conn=0
+2915691	first_byte	29	-	-
+2917582	last_byte	29	131080	-
+3002949	cpu	-	-	us=35489
+3016358	ask	30	-	conn=0
+3017245	first_byte	30	-	-
+3018548	last_byte	30	131080	-
+3114531	ask	31	-	conn=0
+3115959	first_byte	31	-	-
+3118000	last_byte	31	131080	-
+3221456	ask	32	-	conn=0
+3222260	first_byte	32	-	-
+3223491	last_byte	32	131080	-
+3319754	ask	33	-	conn=0
+3320632	first_byte	33	-	-
+3322010	last_byte	33	131080	-
+3416944	ask	34	-	conn=0
+3417696	first_byte	34	-	-
+3419001	last_byte	34	131080	-
+3517009	ask	35	-	conn=0
+3517766	first_byte	35	-	-
+3518983	last_byte	35	131080	-
+3618499	ask	36	-	conn=0
+3619665	first_byte	36	-	-
+3622407	last_byte	36	131080	-
+3715085	ask	37	-	conn=0
+3715906	first_byte	37	-	-
+3717036	last_byte	37	131080	-
+3816015	ask	38	-	conn=0
+3817800	first_byte	38	-	-
+3819443	last_byte	38	131080	-
+3920909	ask	39	-	conn=0
+3921698	first_byte	39	-	-
+3922948	last_byte	39	131080	-
+4001915	cpu	-	-	us=34877
+4017600	ask	40	-	conn=0
+4018428	first_byte	40	-	-
+4019650	last_byte	40	131080	-
+4117301	ask	41	-	conn=0
+4118105	first_byte	41	-	-
+4119385	last_byte	41	131080	-
+4215580	ask	42	-	conn=0
+4216468	first_byte	42	-	-
+4217826	last_byte	42	131080	-
+4316461	ask	43	-	conn=0
+4317284	first_byte	43	-	-
+4318519	last_byte	43	131080	-
+4420026	ask	44	-	conn=0
+4420805	first_byte	44	-	-
+4421917	last_byte	44	131080	-
+4517728	ask	45	-	conn=0
+4518453	first_byte	45	-	-
+4519804	last_byte	45	131080	-
+4616530	ask	46	-	conn=0
+4617376	first_byte	46	-	-
+4618604	last_byte	46	131080	-
+4716822	ask	47	-	conn=0
+4717732	first_byte	47	-	-
+4720892	last_byte	47	131080	-
+4817091	ask	48	-	conn=0
+4817877	first_byte	48	-	-
+4819303	last_byte	48	131080	-
+4917083	ask	49	-	conn=0
+4917845	first_byte	49	-	-
+4919225	last_byte	49	131080	-
+5005348	cpu	-	-	us=33531
+5011509	watch	-	-	-
+5011516	watch	-	-	got message of size 108 on Fri Dec 25 21:48:46 2026
+5011517	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+5011517	watch	-	-	locks:  inits: 
+5011522	watch	-	-	sockaddrs: <DST>
+5011522	watch	-	-	 224.0.0.251
+5012456	watch	-	-	-
+5012457	watch	-	-	got message of size 108 on Fri Dec 25 21:48:46 2026
+5012458	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+5012458	watch	-	-	locks:  inits: 
+5012458	watch	-	-	sockaddrs: <DST>
+5012458	watch	-	-	 224.0.0.251
+5012806	watch	-	-	-
+5012806	watch	-	-	got message of size 108 on Fri Dec 25 21:48:46 2026
+5012807	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+5012807	watch	-	-	locks:  inits: 
+5012807	watch	-	-	sockaddrs: <DST>
+5012808	watch	-	-	 224.0.0.251
+5012808	watch	-	-	-
+5012812	watch	-	-	got message of size 108 on Fri Dec 25 21:48:46 2026
+5012812	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+5012813	watch	-	-	locks:  inits: 
+5012813	watch	-	-	sockaddrs: <DST>
+5012813	watch	-	-	 224.0.0.251
+5014725	ask	50	-	conn=0
+5015330	first_byte	50	-	-
+5016510	last_byte	50	131080	-
+5116647	watch	-	-	-
+5116649	watch	-	-	got message of size 108 on Fri Dec 25 21:48:46 2026
+5116650	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+5116650	watch	-	-	locks:  inits: 
+5116652	watch	-	-	sockaddrs: <DST>
+5116652	watch	-	-	 224.0.0.251
+5117039	ask	51	-	conn=0
+5117631	first_byte	51	-	-
+5118913	last_byte	51	131080	-
+5215678	ask	52	-	conn=0
+5216472	first_byte	52	-	-
+5217698	last_byte	52	131080	-
+5314800	ask	53	-	conn=0
+5316682	first_byte	53	-	-
+5320060	last_byte	53	131080	-
+5421205	ask	54	-	conn=0
+5422627	first_byte	54	-	-
+5423772	last_byte	54	131080	-
+5519155	ask	55	-	conn=0
+5519958	first_byte	55	-	-
+5521501	last_byte	55	131080	-
+5621213	ask	56	-	conn=0
+5621996	first_byte	56	-	-
+5623133	last_byte	56	131080	-
+5716467	ask	57	-	conn=0
+5717277	first_byte	57	-	-
+5717939	last_byte	57	131080	-
+5816650	ask	58	-	conn=0
+5817428	first_byte	58	-	-
+5818730	last_byte	58	131080	-
+5915833	ask	59	-	conn=0
+5916253	first_byte	59	-	-
+5917219	last_byte	59	131080	-
+6002428	cpu	-	-	us=32823
+6016589	ask	60	-	conn=0
+6017504	first_byte	60	-	-
+6018043	last_byte	60	131080	-
+6173764	ask	61	-	conn=0
+6178925	first_byte	61	-	-
+6180863	last_byte	61	131080	-
+6215898	ask	62	-	conn=0
+6217258	first_byte	62	-	-
+6218188	last_byte	62	131080	-
+6423114	ask	63	-	conn=0
+6574919	first_byte	63	-	-
+6576035	last_byte	63	131080	-
+6576400	end	-	-	done twice=0 udp_rx=8592068 conns=1

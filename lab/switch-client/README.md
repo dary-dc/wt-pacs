@@ -29,6 +29,7 @@ switch-client --url https://HOST:4433/ --cert-sha256 HEX --mode migrate|reconnec
 | `--network` | Android: the first socket bound to that `netId` by `android_setsocknetwork`; absent, to the default network's (§The phone) |
 | `--standby` | Android: a network up beside the default (mobile kept up); a change moves to it while the default has no route |
 | `--monitor` | `sh -c CMD` for the run's length; each line it writes is the OS's word (Apple's path monitor, `lab/native-change-on-apple/monitor.swift`) |
+| `--watch` | `sh -c CMD` for the run's length; each line it writes is logged and never acted on (`route -n monitor`, the routing socket) |
 | `--sources` | `A,B,...`: the first the host still holds is the source, in place of the route's (one host, `docs/transport/evidence/native-change-on-apple.md` §2) |
 | `--switch` | `sh -c CMD` once, at `MS` on the rows' clock (from the client's start, its dial included) or right after frame `F`'s first byte; repeatable |
 
@@ -56,6 +57,7 @@ stamp): sort by `t_us`.
 | `answered` | a socket's first datagram in: on the new path, the first packet the server answered | `socket=N` |
 | `netlink` | an rtnetlink message arrived, logged under either trigger | its kind (`new_rule`, `del_rule` among them) |
 | `monitor` | a `--monitor` line arrived, logged under either trigger | the line |
+| `watch` | a `--watch` line arrived | the line |
 | `change` | the change was seen | the trigger, the old and new source |
 | `move` | migrate: the session was moved to the new socket | `socket=N` |
 | `keep`, `close` | reconnect beside a live old address: what the old connection keeps; its close once paid | `conn=N`, `frames=` |

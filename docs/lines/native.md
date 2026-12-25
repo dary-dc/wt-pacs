@@ -20,8 +20,9 @@ measurement.
 ## In flight
 
 Finished entries leave this file; the longer 12-22 text: `git show f09556301:docs/lines/native.md`.
-* **Our client across a change on macOS** (12-25, `claude/native-change-on-apple`, draft PR): the monitor silent for a
-  fake interface, the loss heard at a send ([`native-change-on-apple.md`](../transport/evidence/native-change-on-apple.md)).
+* **Our client across a change on macOS** (12-25, `claude/native-change-on-apple`, PR 907; then `…-send-error`): monitor
+  silent; on the failed send both arms keep 64/64, migrate on one connection
+  ([`native-change-on-apple.md`](../transport/evidence/native-change-on-apple.md)). Owed: its review.
 * **Merged 2026-12-24:** #821 (owed: the owner's run of `lab/visit-report/pauses.py`), #820 (owed: memory by
   part, its §5 on a phone), #824.
 * **The phone harness** (#615, `claude/native-switch-harness` `8cf66ed85`): a `close` row when the old connection

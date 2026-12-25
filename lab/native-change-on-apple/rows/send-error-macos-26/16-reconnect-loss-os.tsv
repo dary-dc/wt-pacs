@@ -1,0 +1,359 @@
+t_us	event	frame	bytes	note
+6736	dial	-	-	conn=0 socket=0 src=10.78.0.2 bound=10.78.0.2
+10774	handshake	-	-	conn=0 1rtt
+9986	answered	-	-	socket=0
+11730	ask	0	-	conn=0
+14032	first_byte	0	-	-
+14502	last_byte	0	131080	-
+25695	monitor	-	-	default satisfied en0:wiredEthernet,en0:wiredEthernet
+25731	monitor	-	-	wiredEthernet satisfied en0:wiredEthernet,en0:wiredEthernet
+25732	monitor	-	-	other satisfied en0:wiredEthernet,en0:wiredEthernet
+113448	ask	1	-	conn=0
+114313	first_byte	1	-	-
+116594	last_byte	1	131080	-
+161880	watch	-	-	-
+161881	watch	-	-	got message of size 108 on Fri Dec 25 21:50:40 2026
+161882	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+161882	watch	-	-	locks:  inits: 
+161883	watch	-	-	sockaddrs: <DST>
+161883	watch	-	-	 224.0.0.251
+161883	watch	-	-	-
+161884	watch	-	-	got message of size 108 on Fri Dec 25 21:50:40 2026
+161884	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+161884	watch	-	-	locks:  inits: 
+161884	watch	-	-	sockaddrs: <DST>
+161885	watch	-	-	 224.0.0.251
+161885	watch	-	-	-
+161885	watch	-	-	got message of size 108 on Fri Dec 25 21:50:40 2026
+161885	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+161886	watch	-	-	locks:  inits: 
+161886	watch	-	-	sockaddrs: <DST>
+161886	watch	-	-	 224.0.0.251
+161886	watch	-	-	-
+161887	watch	-	-	got message of size 108 on Fri Dec 25 21:50:40 2026
+161887	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+161887	watch	-	-	locks:  inits: 
+161887	watch	-	-	sockaddrs: <DST>
+161888	watch	-	-	 224.0.0.251
+214485	ask	2	-	conn=0
+215409	first_byte	2	-	-
+219346	last_byte	2	131080	-
+271973	watch	-	-	-
+271975	watch	-	-	got message of size 108 on Fri Dec 25 21:50:40 2026
+271976	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+271976	watch	-	-	locks:  inits: 
+271976	watch	-	-	sockaddrs: <DST>
+271977	watch	-	-	 224.0.0.251
+319593	ask	3	-	conn=0
+320388	first_byte	3	-	-
+321831	last_byte	3	131080	-
+415713	ask	4	-	conn=0
+416995	first_byte	4	-	-
+418184	last_byte	4	131080	-
+517637	ask	5	-	conn=0
+518759	first_byte	5	-	-
+520159	last_byte	5	131080	-
+617138	ask	6	-	conn=0
+618116	first_byte	6	-	-
+619408	last_byte	6	131080	-
+717098	ask	7	-	conn=0
+718471	first_byte	7	-	-
+719856	last_byte	7	131080	-
+817232	ask	8	-	conn=0
+818109	first_byte	8	-	-
+819415	last_byte	8	131080	-
+907335	watch	-	-	-
+907342	watch	-	-	got message of size 108 on Fri Dec 25 21:50:40 2026
+907342	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+907343	watch	-	-	locks:  inits: 
+907343	watch	-	-	sockaddrs: <DST>
+907343	watch	-	-	 224.0.0.251
+914978	ask	9	-	conn=0
+915989	first_byte	9	-	-
+917338	last_byte	9	131080	-
+1004572	cpu	-	-	us=53052
+1016593	ask	10	-	conn=0
+1017563	first_byte	10	-	-
+1018770	last_byte	10	131080	-
+1113822	ask	11	-	conn=0
+1114793	first_byte	11	-	-
+1116233	last_byte	11	131080	-
+1214038	ask	12	-	conn=0
+1215553	first_byte	12	-	-
+1217081	last_byte	12	131080	-
+1318453	ask	13	-	conn=0
+1319298	first_byte	13	-	-
+1320584	last_byte	13	131080	-
+1414480	ask	14	-	conn=0
+1415365	first_byte	14	-	-
+1416822	last_byte	14	131080	-
+1516030	ask	15	-	conn=0
+1517270	first_byte	15	-	-
+1518294	last_byte	15	131080	-
+1613622	ask	16	-	conn=0
+1614869	first_byte	16	-	-
+1615341	switch	16	-	sudo ifconfig feth0 inet 10.78.0.2 delete && sudo ifconfig feth0 down
+1617392	last_byte	16	131080	-
+1655710	watch	-	-	-
+1655722	watch	-	-	got message of size 135 on Fri Dec 25 21:50:41 2026
+1655723	watch	-	-	RTM_DELETE: Delete Route: len 135, pid: 0, seq 0, errno 0, flags:<CLONING,CONDEMNED>
+1655723	watch	-	-	locks:  inits: 
+1655724	watch	-	-	sockaddrs: <DST,GATEWAY,NETMASK>
+1655724	watch	-	-	 10.78.0.0 index: 12  (255) ffff ffff 75ff
+1655724	watch	-	-	-
+1655725	watch	-	-	got message of size 80 on Fri Dec 25 21:50:41 2026
+1655725	watch	-	-	RTM_DELADDR: address being removed from iface: len 80, metric 0, flags:<UP,CLONING>
+1655725	watch	-	-	sockaddrs: <NETMASK,IFP,IFA,BRD>
+1655726	watch	-	-	 255.255.255.0 index: 12 feth0:66.65.74.68.0.0 10.78.0.2 10.78.0.255
+1655726	watch	-	-	-
+1655726	watch	-	-	got message of size 72 on Fri Dec 25 21:50:41 2026
+1655727	watch	-	-	RTM_DELMADDR: multicast group membership removed from iface: len 72, 
+1655727	watch	-	-	sockaddrs: <GATEWAY,IFP,IFA>
+1655728	watch	-	-	 index: 0 1.0.5e.0.0.1 index: 12 feth0:66.65.74.68.0.0 224.0.0.1
+1679702	switch_exit	-	-	exit status: 0
+1715068	ask	17	-	conn=0
+1715247	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+1747306	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+1747319	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+1810861	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+1810883	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+1812614	ask	18	-	conn=0
+1812770	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+1914102	ask	19	-	conn=0
+1914366	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+2004277	cpu	-	-	us=30550
+2016698	ask	20	-	conn=0
+2016960	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+2021822	watch	-	-	-
+2021825	watch	-	-	got message of size 112 on Fri Dec 25 21:50:41 2026
+2021825	watch	-	-	RTM_IFINFO: iface status change: len 112, if# 12, flags:<BROADCAST,RUNNING,SIMPLEX,MULTICAST>
+2021826	watch	-	-	-
+2021826	watch	-	-	got message of size 108 on Fri Dec 25 21:50:42 2026
+2021826	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+2021827	watch	-	-	locks:  inits: 
+2021827	watch	-	-	sockaddrs: <DST>
+2021827	watch	-	-	 224.0.0.251
+2022104	watch	-	-	-
+2022105	watch	-	-	got message of size 108 on Fri Dec 25 21:50:42 2026
+2022106	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+2022106	watch	-	-	locks:  inits: 
+2022106	watch	-	-	sockaddrs: <DST>
+2022107	watch	-	-	 224.0.0.251
+2022363	watch	-	-	-
+2022364	watch	-	-	got message of size 108 on Fri Dec 25 21:50:42 2026
+2022364	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+2022364	watch	-	-	locks:  inits: 
+2022365	watch	-	-	sockaddrs: <DST>
+2022365	watch	-	-	 224.0.0.251
+2115812	ask	21	-	conn=0
+2116087	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+2164182	watch	-	-	-
+2164194	watch	-	-	got message of size 108 on Fri Dec 25 21:50:42 2026
+2164195	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+2164195	watch	-	-	locks:  inits: 
+2164196	watch	-	-	sockaddrs: <DST>
+2164196	watch	-	-	 224.0.0.251
+2164467	watch	-	-	-
+2164467	watch	-	-	got message of size 108 on Fri Dec 25 21:50:42 2026
+2164468	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+2164468	watch	-	-	locks:  inits: 
+2164468	watch	-	-	sockaddrs: <DST>
+2164469	watch	-	-	 224.0.0.251
+2164725	watch	-	-	-
+2164745	watch	-	-	got message of size 108 on Fri Dec 25 21:50:42 2026
+2164748	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+2164748	watch	-	-	locks:  inits: 
+2164748	watch	-	-	sockaddrs: <DST>
+2164749	watch	-	-	 224.0.0.251
+2217665	ask	22	-	conn=0
+2217945	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+2317535	ask	23	-	conn=0
+2317794	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+2416079	ask	24	-	conn=0
+2416382	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+2516507	ask	25	-	conn=0
+2516777	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+2614030	ask	26	-	conn=0
+2614326	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+2713363	ask	27	-	conn=0
+2713646	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+2818627	ask	28	-	conn=0
+2818885	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+2914364	ask	29	-	conn=0
+2914621	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+3002345	cpu	-	-	us=13790
+3015606	ask	30	-	conn=0
+3015870	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+3114589	ask	31	-	conn=0
+3114873	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+3216699	ask	32	-	conn=0
+3216957	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+3313272	ask	33	-	conn=0
+3313526	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+3416579	ask	34	-	conn=0
+3416829	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+3515261	ask	35	-	conn=0
+3515511	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+3616621	ask	36	-	conn=0
+3616872	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+3718243	ask	37	-	conn=0
+3718495	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+3816411	ask	38	-	conn=0
+3816686	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+3913820	ask	39	-	conn=0
+3914080	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+4003183	cpu	-	-	us=12067
+4018699	ask	40	-	conn=0
+4018948	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+4116959	ask	41	-	conn=0
+4117214	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+4218736	ask	42	-	conn=0
+4219022	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+4314514	ask	43	-	conn=0
+4314778	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+4417662	ask	44	-	conn=0
+4418001	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+4514700	ask	45	-	conn=0
+4514963	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+4614783	ask	46	-	conn=0
+4615045	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+4715242	ask	47	-	conn=0
+4715545	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+4816250	ask	48	-	conn=0
+4816513	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+4913145	ask	49	-	conn=0
+4913416	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+5005482	cpu	-	-	us=11809
+5014576	ask	50	-	conn=0
+5014814	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+5114653	ask	51	-	conn=0
+5114883	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+5213395	ask	52	-	conn=0
+5213630	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+5313601	ask	53	-	conn=0
+5313872	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+5417647	ask	54	-	conn=0
+5417900	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+5517070	ask	55	-	conn=0
+5517337	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+5615923	ask	56	-	conn=0
+5616173	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+5715579	ask	57	-	conn=0
+5715855	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+5816077	ask	58	-	conn=0
+5816332	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+5913807	ask	59	-	conn=0
+5914053	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+6003027	cpu	-	-	us=11612
+6017135	ask	60	-	conn=0
+6017363	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+6115340	ask	61	-	conn=0
+6115591	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+6166195	watch	-	-	-
+6166200	watch	-	-	got message of size 108 on Fri Dec 25 21:50:46 2026
+6166204	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+6166205	watch	-	-	locks:  inits: 
+6166207	watch	-	-	sockaddrs: <DST>
+6166208	watch	-	-	 224.0.0.251
+6166573	watch	-	-	-
+6166574	watch	-	-	got message of size 108 on Fri Dec 25 21:50:46 2026
+6166574	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+6166574	watch	-	-	locks:  inits: 
+6166574	watch	-	-	sockaddrs: <DST>
+6166575	watch	-	-	 224.0.0.251
+6166575	watch	-	-	-
+6166575	watch	-	-	got message of size 108 on Fri Dec 25 21:50:46 2026
+6166575	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+6166575	watch	-	-	locks:  inits: 
+6166575	watch	-	-	sockaddrs: <DST>
+6166575	watch	-	-	 224.0.0.251
+6212960	ask	62	-	conn=0
+6213220	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+6314130	ask	63	-	conn=0
+6314353	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+6434377	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+6434389	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+6673962	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+6674017	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+7002865	cpu	-	-	us=9287
+7159770	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+7159797	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+8005127	cpu	-	-	us=7728
+8117687	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+8117708	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+9006091	cpu	-	-	us=8329
+10006997	cpu	-	-	us=7998
+10026346	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+10026367	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+11006660	cpu	-	-	us=8276
+11045641	watch	-	-	-
+11045654	watch	-	-	got message of size 108 on Fri Dec 25 21:50:51 2026
+11045655	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+11045655	watch	-	-	locks:  inits: 
+11045656	watch	-	-	sockaddrs: <DST>
+11045656	watch	-	-	 224.0.0.251
+11045890	watch	-	-	-
+11045891	watch	-	-	got message of size 108 on Fri Dec 25 21:50:51 2026
+11045891	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+11045891	watch	-	-	locks:  inits: 
+11045891	watch	-	-	sockaddrs: <DST>
+11045892	watch	-	-	 224.0.0.251
+11046204	watch	-	-	-
+11046205	watch	-	-	got message of size 108 on Fri Dec 25 21:50:51 2026
+11046205	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+11046205	watch	-	-	locks:  inits: 
+11046206	watch	-	-	sockaddrs: <DST>
+11046206	watch	-	-	 224.0.0.251
+12006301	cpu	-	-	us=9920
+13005466	cpu	-	-	us=8278
+13844881	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+13844908	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+14002842	cpu	-	-	us=8488
+15005198	cpu	-	-	us=8485
+16003455	cpu	-	-	us=8536
+17002009	cpu	-	-	us=8070
+18008503	cpu	-	-	us=6682
+19004646	cpu	-	-	us=7775
+20003577	cpu	-	-	us=7909
+21004404	cpu	-	-	us=8656
+21476529	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+21476556	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+22004508	cpu	-	-	us=8954
+23002831	cpu	-	-	us=7868
+24007070	cpu	-	-	us=7753
+25006544	cpu	-	-	us=7879
+26005356	cpu	-	-	us=7966
+27006745	cpu	-	-	us=8443
+28001314	cpu	-	-	us=7501
+29005419	cpu	-	-	us=7570
+30005050	cpu	-	-	us=7174
+31008416	cpu	-	-	us=7540
+31716635	closed	-	-	conn=0 timed out
+32003547	cpu	-	-	us=7518
+33003036	cpu	-	-	us=7275
+34003977	cpu	-	-	us=7352
+35002501	cpu	-	-	us=7487
+36002092	cpu	-	-	us=7920
+37003262	cpu	-	-	us=7690
+38002500	cpu	-	-	us=7436
+38103800	watch	-	-	-
+38103805	watch	-	-	got message of size 108 on Fri Dec 25 21:51:18 2026
+38103806	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+38103807	watch	-	-	locks:  inits: 
+38103808	watch	-	-	sockaddrs: <DST>
+38103808	watch	-	-	 224.0.0.251
+38104284	watch	-	-	-
+38104285	watch	-	-	got message of size 108 on Fri Dec 25 21:51:18 2026
+38104285	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+38104285	watch	-	-	locks:  inits: 
+38104286	watch	-	-	sockaddrs: <DST>
+38104286	watch	-	-	 224.0.0.251
+38104371	watch	-	-	-
+38104371	watch	-	-	got message of size 108 on Fri Dec 25 21:51:18 2026
+38104371	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+38104371	watch	-	-	locks:  inits: 
+38104372	watch	-	-	sockaddrs: <DST>
+38104372	watch	-	-	 224.0.0.251
+39002888	cpu	-	-	us=9019
+40002260	cpu	-	-	us=6452
+40014317	end	-	-	timeout twice=0 udp_rx=2286626 conns=1

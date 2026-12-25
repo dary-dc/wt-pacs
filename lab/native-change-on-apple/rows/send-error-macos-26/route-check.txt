@@ -1,0 +1,292 @@
+
+got message of size 108 on Fri Dec 25 21:47:06 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:06 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:06 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:06 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:06 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:06 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 120 on Fri Dec 25 21:47:06 2026
+RTM_MISS: Lookup failed on this address: len 120, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 2620:149:a43:280::2
+
+got message of size 120 on Fri Dec 25 21:47:06 2026
+RTM_MISS: Lookup failed on this address: len 120, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 2620:149:a43:280::5
+
+got message of size 120 on Fri Dec 25 21:47:06 2026
+RTM_MISS: Lookup failed on this address: len 120, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 2620:149:1368::14
+
+got message of size 120 on Fri Dec 25 21:47:06 2026
+RTM_MISS: Lookup failed on this address: len 120, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 2620:149:1368::1c
+
+got message of size 120 on Fri Dec 25 21:47:06 2026
+RTM_MISS: Lookup failed on this address: len 120, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 2620:149:a43:280::7
+
+got message of size 120 on Fri Dec 25 21:47:06 2026
+RTM_MISS: Lookup failed on this address: len 120, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 2620:149:1368::6
+
+got message of size 108 on Fri Dec 25 21:47:06 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:06 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:06 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:06 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:06 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:07 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:07 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:07 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:07 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:07 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:07 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:07 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:07 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:07 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:07 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:07 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:07 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 80 on Fri Dec 25 21:47:07 2026
+RTM_NEWADDR: address being added to iface: len 80, metric 0, flags:
+sockaddrs: <NETMASK,IFP,IFA,BRD>
+ (0) 0 ff index: 1 lo0 10.77.0.9 10.77.0.9
+
+got message of size 124 on Fri Dec 25 21:47:07 2026
+RTM_ADD: Add Route: len 124, pid: 0, seq 0, errno 0, flags:<UP,HOST,LOCAL>
+locks:  inits: 
+sockaddrs: <DST,GATEWAY>
+ 10.77.0.9 10.77.0.9
+
+got message of size 108 on Fri Dec 25 21:47:07 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:07 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:07 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:07 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:07 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:07 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:07 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:07 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:07 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 124 on Fri Dec 25 21:47:08 2026
+RTM_DELETE: Delete Route: len 124, pid: 0, seq 0, errno 0, flags:<HOST,LOCAL,CONDEMNED>
+locks:  inits: 
+sockaddrs: <DST,GATEWAY>
+ 10.77.0.9 10.77.0.9
+
+got message of size 80 on Fri Dec 25 21:47:08 2026
+RTM_DELADDR: address being removed from iface: len 80, metric 0, flags:<UP>
+sockaddrs: <NETMASK,IFP,IFA,BRD>
+ (0) 0 ff index: 1 lo0 10.77.0.9 10.77.0.9
+
+got message of size 108 on Fri Dec 25 21:47:08 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:08 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:08 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:08 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:09 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:09 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251
+
+got message of size 108 on Fri Dec 25 21:47:09 2026
+RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+locks:  inits: 
+sockaddrs: <DST>
+ 224.0.0.251

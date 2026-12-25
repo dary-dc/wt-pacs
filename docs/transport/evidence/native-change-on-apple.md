@@ -172,8 +172,8 @@ that failed send (the switch client's `stall` trigger) does not need the monitor
 then moves or re-dials is the follow-up row's to measure. On an iPhone the monitor watches Wi-Fi and cellular, which
 this runner cannot remove (*theory*); whether and when it speaks there stays unmeasured.
 
-**Done about it the same day.** The follow-up row `NATIVE-CHANGE-ON-APPLE-SEND-ERROR` and its review are appended to
-the queue: both arms with `--trigger stall` on this fixture, the predictions on a section of this page pushed first.
+**Done about it the same day.** A follow-up measurement and its review: both arms with `--trigger stall` on this
+fixture, its predictions in §The failed send as the word, pushed first.
 
 **For the owner, in plain words.** We asked which of three ways our own app's connection should use to survive an
 iPhone dropping Wi-Fi. On Apple's test machines in the cloud we can remove a network address under a live
@@ -183,3 +183,119 @@ came, and the third way (Apple's own built-in handover) cannot be shown without 
 cellular. What did work, every time: the moment our app tried to send after the address vanished, the system refused
 the send within a tenth of a second. That refusal is a signal we can act on without Apple's watcher, and the next row
 tests both of our ways acting on it. Nothing here is a time an iPhone would show.
+
+## The failed send as the word (pre-registered 2026-12-25, before its first counted run)
+
+*By the session that runs it, at the commit the result cites; the page above stands as written.*
+
+**The decision.** On Apple's system, with the loss heard only at a failed send (`EADDRNOTAVAIL`, the Results above),
+does our client keep the reader's frames by **migrate** (the same connection rebound on that send) or **reconnect** (a
+new connection on it)?
+
+| outcome | leads to |
+| --- | --- |
+| both keep every frame, one connection for migrate, two for reconnect | migrate on the failed send is the native client's way on Apple's system (one connection, no handshake), reconnect its fallback |
+| migrate fails (a frame lost, refused, closed, timeout) where reconnect does not | reconnect on the failed send; why migrate failed is the next measurement |
+| reconnect fails where migrate does not | migrate on the failed send, reconnect not kept as its fallback here until its failure is read |
+| both fail | the failed send alone does not carry the reader's frames on this fixture; why is the next measurement |
+| the check acts | void: an act the rows cannot tie to the failed send |
+
+**What changes from the Protocol above, and nothing else.** The fixture, the job, the server, the 64 frames, the cut at
+frame 16's first byte, the counts (6 rounds a cell an arm, 2 checks an arm, 28 a runner), seed 1225 and both runners
+are as above. (1) **Both arms run `--trigger stall`**: a failed send on the current socket, a closed connection or
+300 ms with a frame owed and no media byte is a change (the switch client's existing trigger; no new code acts).
+(2) **The check** is each arm under `loss` with the trigger set back to `os`, the monitor's, which acted on nothing in
+the first run; it must act on nothing again. (3) **Every round runs the path monitor** (`--monitor`, its lines logged; it
+acts only under `os`) and **the routing socket's lines**: `route -n monitor` as one more child, `--watch`, each line a
+`watch` row stamped by the client on arrival and never acted on. (4) The run prints in `where.txt` whether `route -n
+monitor` writes through a pipe at once: an alias added and removed on `lo0` while it runs.
+
+**The cut's clock.** The first run knew the cut only within the `ifconfig` command's 41–182 ms (its start, `switch`;
+its exit, `switch_exit`), and its "93–113 ms" to the failed send is the 100 ms pace: the refusal comes 0.1–0.8 ms
+after the client's next send. Here the cut's instant is the first `watch` row starting `RTM_DELADDR` after `switch`:
+the kernel's routing message for the address's removal as the client receives it (*theory*: written by the kernel at
+the delete, through `route` and a pipe in well under a millisecond; `route`'s own stamp is `ctime`'s whole second, so
+not used). Every wait below is read from it; a `loss` round without that line keeps its other readings and gives no
+wait.
+
+**What is read** (`rounds.py`, one line a round, the first run's columns kept): `deladdr_ms` (the `RTM_DELADDR` line
+after the command's start), and from it `send_error_ms` (the first failed send), `change_ms` and its reason (the
+`change` row's first word), `acted_ms` (the move, or the dial of connection 1), `next_whole_ms` (the first frame
+whole after the change); the end, frames whole of 64, `sent_per_needed`, connections.
+
+**Predictions** (*theory*).
+
+* S1 (`none`, both arms): `done`, 64/64, one connection, no change row, `sent_per_needed` ≤ 1.035. A miss voids that
+  runner's other cells.
+* S2 (`loss`, the cut's clock): an `RTM_DELADDR` line in every round, after `switch`; the first failed send within
+  one pace of it (≤ 110 ms), at the client's next send. Refuted if 2 or more of a runner's 12 `loss` rounds have no
+  such line: the waits are then the command's, as in the first run, and say so.
+* S3 (`loss`, `migrate`): one change, `send_error`, a `move`, one connection, `done` 64/64, `sent_per_needed` ≤ 1.035.
+  Refuted if 2 or more of 6 end otherwise.
+* S4 (`loss`, `reconnect`): one change, `send_error`, a dial of connection 1, `done` 64/64, two connections;
+  `sent_per_needed` up to one frame's bytes over S3's (the frame in flight asked again, 1/64). Refuted as S3.
+* S5 (`loss`, between arms, the runner's times only): `acted_ms` alike (the same failed send), `next_whole_ms` of
+  `reconnect` above `migrate`'s by its handshake, a few ms on loopback; no verdict hangs on it.
+* S6 (the check, `os`): no change row, no move or dial, the failed sends logged, the 40 s timeout at 17/64 as the
+  first run. Any act voids the run.
+
+**What voids a round.** As above: the client not starting, or the server restarting. A run whose `where.txt` shows
+no `route -n monitor` line within 1 s of the `lo0` alias's change is void (the clock unread), amended here, and rerun.
+
+### Results (CI run 51852222729 at `f15e61609`, 2026-12-25)
+
+**Fixtures.** As the first run: `macos-15` (15.8.3) and `macos-26` (26.7.3), GitHub's arm64 runners; release builds;
+64 frames of 128 KiB random bytes; loopback, no shaping; 28 rounds a runner in seed 1225's order, none voided (the
+server logged no error or restart). The section was pushed at `61b20bb91`, before the job's first run. Rows:
+[`rows/send-error-macos-15/`](../../../lab/native-change-on-apple/rows/send-error-macos-15/),
+[`rows/send-error-macos-26/`](../../../lab/native-change-on-apple/rows/send-error-macos-26/): `rounds.tsv` is
+`rounds.py` at the results commit over the run's rows (it now finds a failed send from the cut's start, not only
+after the `RTM_DELADDR` line, which one round's send preceded); the run's own is `rounds-run.tsv`. The clock check
+passed on both runners: `route -n monitor` wrote `RTM_NEWADDR` and `RTM_DELADDR` for the `lo0` alias into a file
+before it was killed (`where.txt`). One client on loopback: the runner is nowhere near saturation, and no time here is
+a phone's.
+
+| cell (each runner) | rounds | end | frames whole | `sent_per_needed` | conns | change | failed sends |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `none`, both arms, `stall` | 6 + 6 | `done` 12 of 12 | 64/64 | 1.024 | 1 | 0 | 0 |
+| `loss`, `migrate`, `stall` | 6 | `done` 6 of 6 | 64/64 | 1.025 | 1 | 1, `send_error`, a `move` | 1 |
+| `loss`, `reconnect`, `stall` | 6 | `done` 6 of 6 | 64/64 | 1.025 | 2 | 1, `send_error`, a dial of conn 1 | 1 |
+| check: `loss`, both arms, `os` | 2 + 2 | `timeout` 4 of 4 | 17/64 | 1.026 | 1 | 0 | 65 |
+
+The same on both runners, round for round (*measured*). **The waits, from the `RTM_DELADDR` line** (*measured*, the
+runner's clock, both arms interleaved):
+
+| runner | `RTM_DELADDR` after the command's start | its line to the failed send | failed send to the act | act to the next frame whole, `migrate` / `reconnect` (median) |
+| --- | --- | --- | --- | --- |
+| `macos-15` | 23–50 ms | −0.0 to 75 ms | 0.3–0.8 ms | 5.4 / 2.3 ms (1.7–71 / 1.5–3.3) |
+| `macos-26` | 28–68 ms | 32–68 ms | 0.2–0.4 ms | 2.1 / 3.3 ms (1.4–3.8 / 1.9–4.0) |
+
+* **S1 holds**: every control `done`, 64/64, one connection, 1.024.
+* **S2 holds**: an `RTM_DELADDR` line in all 16 `loss` rounds of each runner, and the first failed send within one
+  pace of it, at the client's next datagram out: mostly the next paced ask, in two `macos-15` rounds a datagram quinn
+  sent at once (the failed send 0.0 and 0.1 ms from the line). The first run's "93–113 ms" was the pace; the loss
+  itself reaches the routing socket 23–68 ms into the `ifconfig` command.
+* **S3 and S4 hold**: one change each, on the failed send, then every frame whole; migrate on one connection,
+  reconnect on two. Reconnect's bytes are migrate's, 1.025: the failed datagram's frame was asked again on the new
+  connection before any of its bytes were sent, so nothing came twice (*derived*, from the rows: no `again` row).
+* **S5**: the act follows the failed send by under 1 ms in both arms. Reconnect's extra handshake does not show on
+  loopback: the medians differ by 1–3 ms in opposite directions on the two runners, and `macos-15`'s two migrate
+  rounds at 71 ms waited for the next paced ask (their failed send was quinn's own datagram, not an ask). No verdict
+  hangs on it, as predicted.
+* **S6 holds**: under `os` the arms acted on nothing; the path monitor wrote nothing after the cut in any round of
+  either runner, as in the first run.
+
+**Verdict, with its scope.** The first outcome: on two macOS runners, a `feth` address deleted under a live connection
+on loopback, **both arms keep every frame when they act on the failed send**, migrate on its one connection and
+reconnect on two, at the same bytes. So **migrate on the failed send** is the native client's way on Apple's system
+for this loss (one connection, no handshake), reconnect its fallback. Not shown here (*theory*, the review of the
+first run lists them): a phone's real radio, a loss that leaves the address in place (sends succeed into nothing and
+no failed send comes; then only the `stall` trigger's silence or quinn's timeout speak), a real round trip, NAT
+rebinding, and whether the server accepts a migrated path behind a carrier's NAT.
+
+**For the owner, in plain words.** When the test Mac's network address disappears, the system refuses our app's very
+next packet; we tried both of our ways of reacting to that refusal. Both worked every time on both Mac versions: every
+image arrived whole, with no extra data. Moving the existing connection to the other network (migrate) uses one
+connection instead of two, so it is the one to build first, with a fresh connection as the fallback. This is a test
+machine, not an iPhone, and the times are not a phone's; a Wi-Fi that goes quiet without losing its address is a
+different case this run cannot show.
