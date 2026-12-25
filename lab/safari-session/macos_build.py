@@ -1,10 +1,10 @@
-"""Lets server/ build on macOS for this job alone: the two Linux-only calls replaced. docs/transport/evidence/safari-session.md §The server on macOS."""
+"""Lets server/ build on macOS for this job alone: the Linux-only calls replaced. docs/transport/evidence/safari-session.md §The server on macOS."""
 import sys
 from pathlib import Path
 
-PATH = Path(__file__).resolve().parents[2] / "server/src/media/frame_store.rs"
+SERVER = Path(__file__).resolve().parents[2] / "server/src"
 SWAPS = [
-    ("""    let n = unsafe {
+    ("media/frame_store.rs", """    let n = unsafe {
         libc::preadv2(file.as_raw_fd(), &iov, 1, offset as libc::off_t, libc::RWF_NOWAIT)
     };""",
      """    let _ = (file, offset, &iov);
@@ -12,7 +12,7 @@ SWAPS = [
         return Err(std::io::Error::from_raw_os_error(libc::ENOSYS));
     }
     let n: isize = -1;"""),
-    ("""        unsafe {
+    ("media/frame_store.rs", """        unsafe {
             libc::posix_fadvise(
                 self.file.as_raw_fd(),
                 offset as libc::off_t,
@@ -21,12 +21,14 @@ SWAPS = [
             );
         }""",
      """        let _ = (offset, len);"""),
+    ("transport/websocket.rs", """    SockRef::from(&listener).set_tcp_user_timeout(Some(USER_TIMEOUT)).context("TCP_USER_TIMEOUT")?;""",
+     """    let _ = USER_TIMEOUT;"""),
 ]
 
-text = PATH.read_text()
-for old, new in SWAPS:
+for name, old, new in SWAPS:
+    path = SERVER / name
+    text = path.read_text()
     if text.count(old) != 1:
-        sys.exit(f"macos_build: the code to replace is not in {PATH} once: {old.splitlines()[1].strip()}")
-    text = text.replace(old, new)
-PATH.write_text(text)
-print(f"macos_build: {len(SWAPS)} Linux-only calls replaced in {PATH.name}")
+        sys.exit(f"macos_build: the code to replace is not in {path} once: {old.splitlines()[0].strip()}")
+    path.write_text(text.replace(old, new))
+print(f"macos_build: {len(SWAPS)} Linux-only calls replaced")
