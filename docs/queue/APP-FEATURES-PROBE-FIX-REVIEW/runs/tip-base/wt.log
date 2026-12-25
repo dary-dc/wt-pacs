@@ -1,0 +1,18 @@
+webtransport on udp 8444, settings H3Connection
+quic [9ae07696691ea90d] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [9ae07696691ea90d] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [9ae07696691ea90d] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [9ae07696691ea90d] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [9ae07696691ea90d] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [9ae07696691ea90d] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [9ae07696691ea90d] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [9ae07696691ea90d] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [9ae07696691ea90d] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [9ae07696691ea90d] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [9ae07696691ea90d] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [9ae07696691ea90d] Negotiated protocol version 0x00000001 (VERSION_1)
+alpn chosen, h3
+quic [9ae07696691ea90d] ALPN negotiated protocol h3
+handshake completed, the client's Finished verified
+client settings {'0x1': 65536, '0x6': 16384, '0x7': 100, '0x33': 1, '0xffd277': 1, '0x2b603742': 1, '0x90d315921': 317137837}
+request {':scheme': 'https', ':method': 'CONNECT', ':authority': '127.0.0.1:8444', ':path': '/wt', ':protocol': 'webtransport', 'sec-webtransport-http3-draft02': '1', 'origin': 'https://127.0.0.1:8443'}

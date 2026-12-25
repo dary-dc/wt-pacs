@@ -1,0 +1,31 @@
+webtransport on udp 8444, settings H3Connection
+quic [cba3f2d583519661] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [cba3f2d583519661] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [cba3f2d583519661] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [cba3f2d583519661] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [cba3f2d583519661] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [cba3f2d583519661] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [cba3f2d583519661] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [cba3f2d583519661] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [cba3f2d583519661] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [cba3f2d583519661] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [cba3f2d583519661] Negotiated protocol version 0x00000001 (VERSION_1)
+alpn chosen, h3
+quic [cba3f2d583519661] Connection close received (code 0x12E, reason 199:TLS handshake failure (ENCRYPTION_HANDSHAKE) 46: certificate unknown. SSLErrorStack:[handshake.cc:319] error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED)
+quic [8599cc0e128b837b] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [8599cc0e128b837b] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [8599cc0e128b837b] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [8599cc0e128b837b] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [8599cc0e128b837b] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [8599cc0e128b837b] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [8599cc0e128b837b] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [8599cc0e128b837b] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [8599cc0e128b837b] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [8599cc0e128b837b] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [8599cc0e128b837b] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [8599cc0e128b837b] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [8599cc0e128b837b] Negotiated protocol version 0x00000001 (VERSION_1)
+alpn chosen, h3
+quic [8599cc0e128b837b] Connection close received (code 0x12E, reason 199:TLS handshake failure (ENCRYPTION_HANDSHAKE) 46: certificate unknown. SSLErrorStack:[handshake.cc:319] error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED)
+closed, code 0x12e, frame 6, reason '199:TLS handshake failure (ENCRYPTION_HANDSHAKE) 46: certificate unknown. SSLErrorStack:[handshake.cc:319] error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED'
+closed, code 0x12e, frame 6, reason '199:TLS handshake failure (ENCRYPTION_HANDSHAKE) 46: certificate unknown. SSLErrorStack:[handshake.cc:319] error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED'
