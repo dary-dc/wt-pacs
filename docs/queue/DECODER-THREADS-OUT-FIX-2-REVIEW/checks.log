@@ -1,0 +1,18 @@
+PASS bash scripts/comment_budget.sh
+PASS bash -c for f in docs/lines/*.md; do n=$(wc -c <"$f"); (( n > 12288 )) && { echo "$f $n"; exit 1; }; done; true
+FAIL python3 scripts/check_links.py
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 539 files, 5426 links, 6635 backticked paths (440 named beside their commit or removal); 3 unresolved
+PASS bash client/transport/ts/build.sh
+PASS node client/transport/ts/test/run.mjs
+PASS node client/decode/av1.test.mjs
+PASS node client/decode/decoder.test.mjs
+PASS node client/decode/htj2k.test.mjs
+PASS node client/decode/level.test.mjs
+PASS node client/decode/wasm-glue.test.mjs
+PASS node client/decode/xxh3.test.mjs
+PASS node client/transport/downloader.test.mjs
+PASS node client/transport/consumer.test.mjs
+PASS bash -c cd client/transport/ts && npx tsc -p tsconfig.check.json && npx tsc -p ../../contract/tsconfig.json
