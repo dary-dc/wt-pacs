@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 13:44 UTC
-heartbeat: 2026-12-25 13:44 UTC
+heartbeat: 2026-12-25 13:46 UTC
 by: Tfy8BwjY
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ line doc, a draft PR into claude/channels-joined; gate run locally, CI not run (
 
 ## Resume
 
+2026-12-25 13:46 UTC: 13:58 reading Valdi@2b02652b8 (clone /tmp/src/Valdi): recycling opt-in both phones, Android backend default, touches via ValdiTouchTarget read; next threads, engine, bindings, size, Skip; then write §7 of routes-wide-search.md on claude/valdi-our-view
 2026-12-25 13:44 UTC: claimed. Next: the brief.
 
 ## Result
