@@ -56,7 +56,10 @@ the product's page then takes its WebSocket, as it does after any dial that neve
 **The relay** ([`lab/page-relay`](../../../lab/page-relay/src/main.rs), Rust, quinn 0.11): the phone's end is an HTTP
 CONNECT proxy on `127.0.0.1:8118`; a `CONNECT` naming the one origin it serves opens one bidirectional stream on one
 QUIC connection to the server's end; any other target is answered `403`. The server's end opens, for each stream, a TCP
-connection to the one address it was started with: no address crosses the wire, so it cannot be asked for another host.
+connection to the target the stream's first byte numbers among those it was started with (one on Android, two on iOS):
+an index crosses the wire, never an address, so it cannot be asked for a host it was not started with (*corrected
+2026-12-25*: this said "the one address it was started with: no address crosses the wire"; the index came with the iOS
+run's second target).
 The QUIC certificate is pinned by its SHA-256. The page's own TLS runs inside, end to end with the server.
 
 **Android** ([`lab/page-through-our-proxy/`](../../../lab/page-through-our-proxy/README.md)): an app of one
@@ -99,11 +102,18 @@ caught by the check that the relay carried the page's bytes.
   WebSocket's order.
 * **Limits**: the relay's flow-control windows sit between the page's TCP and the server: a stalled page reader
   backs up into the relay's buffers, then into our QUIC's credit.
-* **The server's end**: a process beside the server that accepts any QUIC client with the ALPN and opens one fixed
-  port; its exposure is the port's own, but the server sees every reader at the end's address, so admission by the
-  reader's address needs the end to pass it on, as nginx does with `X-Real-IP`.
+* **The server's end**: a process beside the server that accepts any QUIC client with the ALPN and opens only the
+  targets it was started with. No client is authenticated: the pinned certificate protects the phone from a false
+  server, not the server from a stranger, so every target is open to anyone who reaches the end's UDP port, and a target
+  served on loopback only is widened to it (on Android `127.0.0.1:443`, which `deploy/compose.yml` publishes on loopback,
+  behind `0.0.0.0:4434`). What would keep it safe (*theory*): a token or a client certificate each phone end presents,
+  and public targets only. The server sees every reader at the end's address, so admission by the reader's address
+  needs the end to pass it on, as nginx does with `X-Real-IP` (*corrected 2026-12-25*: this said "its exposure is the
+  port's own").
+* **The phone's end on Android** listens on a loopback port any app on the device can dial (*theory*), and through it
+  reach the server's end as the page does.
 
-## Protocol amendment, 2026-12-25 18:40 (pushed before its run)
+## Protocol amendment, 2026-12-25 18:04 (pushed before its run)
 
 The first iOS run (§Results, iOS) showed WebTransport going round the proxy. An arm is added on iOS alone:
 **proxied-ws**, the same proxy with the page told to take its WebSocket (`?client=ws`, a parameter the product page
@@ -135,7 +145,9 @@ simulator, Xcode 26.6, `macos-26`, the phone end a process on the Mac. Behaviour
   at each switch (the server end saw the peer's address change 4 times) and kept its streams. **P1 on the emulator.**
   The direct page's WebTransport ended once in the same schedule and was dialled again (2 sessions a visit).
 * Mutants: **alter** (one byte flipped a tunnel) — the page showed no frame, received 0, its TLS refused the tunnel;
-  never a frame shown as exact. **unused** (no override) — exact over its own WebTransport, and caught by the relay's
+  never a frame shown as exact. It broke the page's loads before its WebSocket opened (nginx saw no upgrade; the
+  tunnels carried 192 kB, 108 kB and 6 kB down), so on Android it did not exercise the frames' path; on iOS it did
+  (§4, as measured). **unused** (no override) — exact over its own WebTransport, and caught by the relay's
   tunnel count (0). The server end opens only its one target: a `CONNECT` to another `host:port` is answered `403` by
   the phone end (checked on the container with `curl`, not in a counted run).
 
@@ -157,7 +169,8 @@ alter caught (0 received); unused caught by the check.
 
 The first run's finding repeats on this build (3 of 3), and the page told to take its WebSocket runs exact with the
 socket through the relay (3 MB a visit through its one tunnel). Mutants on proxied-ws: alter caught (0 received),
-unused caught (no tunnel). The run before it (51826314250) ended at a script defect before its first unit and has no rows.
+unused caught (no tunnel). The run before it (51826314250) ended at a script defect before its first unit and has no rows; so did 51818354763
+(iOS at `40331ea8b`, the page server not up).
 
 ## Verdict
 
@@ -177,7 +190,14 @@ process beside the web view), any phone, any time. Scope: one emulator image, on
   (HTTP/1.1) 71 a visit. Each is a QUIC stream on one connection: no new handshake, but each the relay must open.
 * **What crosses**: the page's TLS bytes, unchanged (a flipped one is refused by the page's TLS, the alter mutant);
   our QUIC's own overhead on top is not counted here.
-* **The server's end** saw every reader at its own address (127.0.0.1); admission by address would count the relay.
+* **Which address the server saw**: nginx logged `172.18.0.1`, the compose bridge's gateway, for the direct page and
+  the relay alike, so on Android the address cannot tell the arms apart. Time and bytes do: each of nginx's six `101`
+  lines (102 485 817–821 B sent) closes in the same second as one of the relay server end's six WebSocket streams
+  (103 038 580–624 B down), and the relay carried no stream in a direct visit. On iOS the alter mutant's four
+  WebSocket tunnels end in the same second as series-server's four refused WebSocket ends (`BadRecordMac`): the server
+  saw the altered bytes arrive through the relay. That admission by address would count the relay stays *theory*
+  (*corrected 2026-12-25*: this said "saw every reader at its own address (127.0.0.1); admission by address would count
+  the relay"; `127.0.0.1` was the emulator's address at the relay's end, not a reader's at the server).
 * The copies, the order of one stream inside another, and the limits stay *theory* (§4).
 
 ## For the owner
