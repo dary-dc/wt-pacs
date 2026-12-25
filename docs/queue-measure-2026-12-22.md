@@ -1307,6 +1307,22 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | FRAME-BUFFER-REUSE-THEORY-REVIEW | 12-25 22:00 | FRAME-BUFFER-REUSE-THEORY done | blind, §Reviews; not merged | 12-30 20:00 |
 | SITTING-B1-READING (the browser's recovery after a lost Wi-Fi: two definitions, 56 ms and 1.55 s; the app's notice counted from two OS lines) | 12-25 22:20 | — | `docs/queue/SITTING-B1-READING/page.md` on the ledger; the committed rows read again, nothing run | 12-28 12:00 |
 | SITTING-B1-READING-REVIEW | 12-25 22:20 | SITTING-B1-READING done | blind, §Reviews | 12-28 20:00 |
+| CONTROLLERS-BY-THEIR-SPEC (each congestion controller characterised from its RFC or draft against our traffic and wireless links; first of the controller decision) | 12-25 22:20 | — | theory, `docs/transport/controllers.md` §The specifications, on `claude/controllers-by-spec` from `claude/release-v0`, a draft PR into it | 12-27 12:00 |
+| CONTROLLERS-BY-THEIR-SPEC-REVIEW | 12-25 22:20 | CONTROLLERS-BY-THEIR-SPEC done | blind, §Reviews; not merged | 12-27 20:00 |
+| CONTROLLERS-BY-THEIR-CODE (what quinn, its fork and the other stacks really implement, line by line against the specification) | 12-25 22:20 | — | theory from source, `docs/transport/controllers-in-code.md` on `claude/controllers-by-code` from `claude/release-v0`, a draft PR into it | 12-27 12:00 |
+| CONTROLLERS-BY-THEIR-CODE-REVIEW | 12-25 22:20 | CONTROLLERS-BY-THEIR-CODE done | blind, §Reviews; not merged | 12-27 20:00 |
+| SERVER-QUIC-STACK (stay on quinn, patch it, take its fork, or serve from another stack; the controller is the reason to ask) | 12-25 22:20 | — | theory, `docs/transport/server-quic-stack.md` on `claude/server-quic-stack` from `claude/release-v0`, a draft PR into it | 12-27 12:00 |
+| SERVER-QUIC-STACK-REVIEW | 12-25 22:20 | SERVER-QUIC-STACK done | blind, §Reviews; not merged | 12-27 20:00 |
+| CONTROLLER-DECISION (the options in one frame, for the release now and for the product after, and the fewest tests that settle what theory cannot) | 12-25 22:20 | CONTROLLERS-BY-THEIR-SPEC-REVIEW, CONTROLLERS-BY-THEIR-CODE-REVIEW, SERVER-QUIC-STACK-REVIEW done | `docs/queue/CONTROLLER-DECISION/page.md` on the ledger | 12-28 12:00 |
+| CONTROLLER-DECISION-REVIEW | 12-25 22:20 | CONTROLLER-DECISION done | blind, §Reviews | 12-28 20:00 |
+| ORDER-CLAIMS-CHECK (what the coordinating session told the owner of asks, lists and the server's order, checked against the code by someone else) | 12-25 22:20 | — | `docs/queue/ORDER-CLAIMS-CHECK/page.md` on the ledger; unit tests of the real modules where a claim can be shown, nothing timed | 12-27 12:00 |
+| ORDER-CLAIMS-CHECK-REVIEW | 12-25 22:20 | ORDER-CLAIMS-CHECK done | blind, §Reviews | 12-27 20:00 |
+| LIST-PROPOSAL (the ordered list with the server's order, against what ships, as one proposal the owner can adopt or refuse) | 12-25 22:20 | LIST-BOUNDED-TRIAL-REVIEW, ORDER-CLAIMS-CHECK-REVIEW done | `docs/queue/LIST-PROPOSAL/page.md` on the ledger | 12-30 12:00 |
+| LIST-PROPOSAL-REVIEW | 12-25 22:20 | LIST-PROPOSAL done | blind, §Reviews | 12-30 20:00 |
+| CLEAN-UPS-OF-THREE (the owner's yes of 12-25: items 8's range pass and GL start, item 17's `end_stream`) | 12-25 22:20 | — | `claude/clean-ups-of-three` from `claude/release-v0`, a commit an item, a draft PR into it | 12-30 12:00 |
+| CLEAN-UPS-OF-THREE-REVIEW | 12-25 22:20 | CLEAN-UPS-OF-THREE done | blind, §Reviews; not merged | 12-30 20:00 |
+| SERVER-CPUS-BY-LOAD (the limit of two cores a server container is a guess, never loaded) | 12-25 22:20 | — | theory first, then one runner; `deploy/README.md` §Container settings and an evidence page, `claude/server-cpus-by-load` from `claude/release-v0`, a draft PR into it | 12-30 12:00 |
+| SERVER-CPUS-BY-LOAD-REVIEW | 12-25 22:20 | SERVER-CPUS-BY-LOAD done | blind, §Reviews; not merged | 12-30 20:00 |
 | PAGE-FAILURES-SHOWN-FIX-2 (appended by PAGE-FAILURES-SHOWN-FIX-REVIEW, 12-25: CI's gate red on PR 903; the downloader test fails under load on its head) | 12-25 19:45 | — | `claude/page-failures-shown-fix`, PR 903, pushed on | 12-31 12:00 |
 | PAGE-FAILURES-SHOWN-FIX-2-REVIEW | 12-25 19:45 | PAGE-FAILURES-SHOWN-FIX-2 done | blind, §Reviews; not merged | 12-31 12:00 |
 ## The phone: one sitting
@@ -10023,3 +10039,122 @@ Nothing is run, no product change. Ends with the plain-prose explanation for the
 ### SITTING-B1-READING-REVIEW
 
 As §Reviews: the medians recomputed from the committed rows, and an advocate for each definition.
+
+### The congestion controller (the owner, 2026-12-25)
+
+*Why:* the owner's word: it is one of the most important pieces of the transport, it is to be solved now, and the arguments may not be our own
+numbers, which our implementation and our links bias. First each controller from its specification, then its implementations, then a decision.
+*What is on file, to extend and not redo:* `docs/transport/transport-conclusions.md` §1 (*The way out, surveyed*, *Beyond Cubic and BBR*),
+`docs/transport/bbr-cost.md`, `docs/transport/evidence/sent-bytes.md`, `docs/client/evidence/congestion-controller.md`, `docs/native/quic-compared.md`
+§3, `docs/transport/link-conditions.md`, and the ledger's BBR-* and HOST-CC-* results. Where one of our measurements is quoted, say what of it is our
+implementation's or our relay's. *Rule for the four rows:* sources verbatim with revision or commit; no change to the product; no new measurement.
+Sitting C (three controllers on a phone) waits for CONTROLLER-DECISION, which may change its arms.
+
+### CONTROLLERS-BY-THEIR-SPEC (appended 2026-12-25)
+
+From the specifications alone: NewReno (RFC 9002), CUBIC (RFC 9438) with HyStart++ (RFC 9406), BBRv1 (its first draft and the paper), BBRv3
+(draft-ietf-ccwg-bbr, revision 07 or the newest), and those a stack we could use ships: Copa, L4S/Prague, others only if they answer the target. For each, in
+one frame: what it takes as the signal of congestion; its state and its equations; the rate and the queue it settles at, derived, against loss rate and round trip;
+what one loss, a burst, a jitter of the round trip, a sudden fall and a sudden rise of the link do to it; how long it takes to find a link's rate from a start and after silence;
+its share beside CUBIC; what its authors say it does not do well (the draft names application-limited traffic: ours is, between gestures).
+*Then the links:* what is known from standards and measurement papers of loss, delay and rate on Wi-Fi, LTE and 5G as an endpoint sees them, given that the radio
+retransmits below IP: is random loss at IP the common case there, or are a changing rate and a deep queue? The owner's assumption to verify, not to agree with:
+"BBRv3 is one of the best controllers for lossy and wireless links". *Then our traffic:* an opening fill, a scroll in steps, a jump that must overtake, a quiet
+read, two sessions; what each controller costs each, in time, in bytes and in the queue a jump waits behind. Where the theory cannot order two controllers, say so.
+Ends with the plain-prose explanation for the owner, who reads it to learn the subject: the mechanism in simple words, with its numbers.
+
+### CONTROLLERS-BY-THEIR-SPEC-REVIEW
+
+As §Reviews: every equation and quotation against its source, every derivation redone; an advocate for CUBIC, one for BBRv1, one for BBRv3.
+
+### CONTROLLERS-BY-THEIR-CODE (appended 2026-12-25)
+
+*Known, to verify and complete:* quinn-proto 0.11.19's `congestion/bbr` calls itself "Experimental! Use at your own risk." Read in its source: the bandwidth
+filter is offered only samples above its maximum, so it never forgets one; a sample is one packet over the gap between two acknowledgements; the pacer refills at
+1.25 windows a round trip and never reads the controller's `pacing_rate`; the min RTT is the connection's lifetime's; ProbeRtt starts at the first acknowledgement; Startup compares a gain
+with a window in bytes; the initial window is 240 000 B. Upstream: issues and PRs 1254, 2481 (BBRv3, a draft PR, open since 2025-12-21), 2968, 3014, 3017, 3101, 3102, the last two written for 0.11.x.
+*Do:* (1) a table, each rule of the specification against each implementation: followed, changed, missing, and what a reader of images pays for it: quinn's Cubic, NewReno, BBR and
+pacer; ours (`restart.rs`, `loss_bound.rs`, the lab's classifier); quinn PR 2481; the fork noq's `bbr3` and its PR 936; then more shortly
+Google's QUICHE, Cloudflare's quiche, picoquic, msquic, ngtcp2, s2n-quic, mvfst. (2) For quinn's BBR as released, with no patch of ours, what follows from the
+defects on a link with jitter, a deep queue, a policer, a change of network: derived, then set beside what others measured (the PRs' own tables, by whom, on what). (3) What the
+smallest set of upstream patches on 0.11.19 would repair and what would remain; how many lines we would carry, and who reviews them upstream. (4) How each project says its BBR may be used, and who runs it in
+production by their own word. Never infer maturity from a star count: releases, advisories, tests of the controller, open defects and their age.
+Ends with the plain-prose explanation for the owner.
+
+### CONTROLLERS-BY-THEIR-CODE-REVIEW
+
+As §Reviews: each cell of the table read again in the source at its commit; an advocate for quinn as it is.
+
+### SERVER-QUIC-STACK (appended 2026-12-25)
+
+*The owner's question:* is quinn mature enough for a server whose readers are on wireless links, when its controller for that is marked experimental? *Options in one frame* (how, what it needs, for, against): stay on
+quinn with Cubic; quinn with our own controller through its public `Controller` trait (and what the pacer denies it); quinn with carried patches; the fork noq; another server stack (Google's QUICHE, Cloudflare's
+quiche, msquic, picoquic, others). For each: WebTransport over HTTP/3 as our browsers speak it, stream priority with a new rank overtaking queued data (we carry a patch for it in quinn), resets, pacing by the controller,
+migration and multipath, 0-RTT, the WebSocket path beside it, licence, releases and advisories, what of `server/` would be rewritten in lines and what of our tests would carry over, and how we would go back.
+Start from `docs/native/quic-compared.md` and `docs/ingest/link.md`, brought up to date. Separate what is *immature in quinn* from what is *immature in one controller of quinn*.
+A recommendation, with what would change it. Ends with the plain-prose explanation for the owner.
+
+### SERVER-QUIC-STACK-REVIEW
+
+As §Reviews, an advocate for staying and one for leaving.
+
+### CONTROLLER-DECISION (appended 2026-12-25)
+
+From the three pages and their reviews. Two questions apart: **the release now** (the default a deployment starts with; the candidates include `cubic-restart`, `bbr-bound`, quinn's BBR with the upstream repairs, and BBR as it is) and
+**the product after**. Each option in one frame, judged by the owner's rule: good for the common case and safe for the rest, no trade for a gain we do not know, no picture at all the worst loss.
+Say what theory decides, and for the rest the fewest tests, each with the prediction that would refute the theory, on a link shaped as real ones are; restate sitting C's arms or withdraw it.
+If the evidence says a default should change before any test, say it plainly on the first line. The change itself waits for the owner. Ends with the plain-prose explanation for the owner.
+
+### CONTROLLER-DECISION-REVIEW
+
+As §Reviews, an advocate for each option of the first question.
+
+### ORDER-CLAIMS-CHECK (appended 2026-12-25)
+
+*The owner doubts four things the coordinating session said and asks for a check, not for agreement.* Take each as unproven; show it from the code at `claude/release-v0`
+(`client/view/controller.js`, `client/transport/downloader.js` `serveWant`, the server's `planner.rs`, `pipeline.rs`, `frame_store.rs`, `link.rs`), or refute it.
+(1) *Said:* while a reader scrolls, the newest ask is for the frame furthest ahead. *The owner:* the window is ordered nearest first, so the nearest is asked first; why would a far one be asked first? Drive the real
+modules through an opening, ten steady steps, a fast scroll and a jump, and print each want's order and each ask as sent, in order, held and owed frames beside them. Say in which gestures the last ask sent is the farthest wanted, in which not, and how often the two orders differ.
+(2) *The owner's design:* the server always serves the newest ask first, drops what it has not written, and lowers or removes what it has. With today's asks, one frame a message, what does it do in each of the
+four gestures: which frames still wanted would be dropped or overtaken, who asks them again, and after how long? Then the same rule with the smallest addition that repairs it (a want's number on each ask; asks named still wanted), and with the list. If the owner's rule works as it is, say so.
+(3) *Said:* the list tells the server a jump from a scroll, "for free". Does the server need to know, for order, for dropping, for neither?
+(4) *The owner:* a frame read from disk and not yet handed to QUIC is a state of its own, missing from the account. Draw every place a frame's bytes can be from the file to the wire, with its bound in frames and bytes, who may overtake or drop there and what that wastes; correct
+`docs/transport/evidence/write-ahead.md` §1 if it lacks one. The frame store reads by `pread`, not through a memory map (`docs/adr/disk-access.md`).
+Also: when are memory-driven drops needed if the server is told nothing of jumps, only of bytes? Ends with the plain-prose explanation for the owner, with one small drawn example of a scroll and of a jump.
+
+### ORDER-CLAIMS-CHECK-REVIEW
+
+As §Reviews, an advocate for the owner's design as they stated it.
+
+### LIST-PROPOSAL (appended 2026-12-25)
+
+*The owner:* if the list has proven itself with the better design, formalise the proposal; once the blockers are solved it is adopted and improved after; with a comparison against what ships.
+One page: the messages and the server's rule, drawn; what of today's code goes, what comes, in lines; then a table, gesture by gesture and link class by link class, of today's messages, the owner's
+newest-ask-first rule (ORDER-CLAIMS-CHECK's form of it) and the list: time to the wanted frame, bytes wasted, memory, each *measured*, *derived* or *theory*. The common gestures first (opening fill, scroll inside what is held,
+the next series), then the jump. Where the trial did not beat what ships, say so on the first line: "proven" is the trial's to grant. What it still depends on: the controller (CONTROLLER-DECISION),
+whether a begun frame may pause (the owner's), the WebSocket path, old pages against a new server. Steps to adopt, each one revertible, and the test that would stop it. Ends with the plain-prose explanation for the owner.
+
+### LIST-PROPOSAL-REVIEW
+
+As §Reviews, an advocate for the messages we ship.
+
+### CLEAN-UPS-OF-THREE (appended 2026-12-25)
+
+*The owner's yes, 2026-12-25*, to three of the four in `docs/queue/CHOICES-OWED-A-MEASUREMENT/page.md`; the fourth, `--initial-window-bytes` (§10), waits for the owner and is not touched.
+(1) §8: the JavaScript pixel-range pass moves to `lab/`, no reader runs it. (2) §8: the GPU painter is started directly, not deferred, with the usual timing check of the first picture, interleaved, on a runner. (3) §17: the message
+that ends a fill, `end_stream`, goes, with the wider scope the review found (`docs/queue/CHOICES-OWED-A-MEASUREMENT-REVIEW/findings.md` m1, m2: both transports' methods, three clauses, four other files). A server must still survive an old page that sends it: say what it does
+then, and test it. Read what each part is for before removing it; anything found in use stops that item and is written down. Ends with the plain-prose explanation for the owner.
+
+### CLEAN-UPS-OF-THREE-REVIEW
+
+As §Reviews.
+
+### SERVER-CPUS-BY-LOAD (appended 2026-12-25)
+
+`SERVER_CPUS` is 2 a container by guess (`deploy/README.md` §Container settings, `deploy/compose.yml`). *Theory first:* what a session costs the server's processor in a fill, a scroll and a quiet read, from the measurements on file; so
+how many readers two cores hold at the common links, and what a reader sees past it (a CPU quota stops the whole server for the rest of each period: say how long, from the kernel's documentation). *Then, only if the theory leaves the choice open,* one run on a CI runner: quotas of 1, 2 and none, interleaved, sessions
+raised until the host itself saturates, which is named and nothing claimed past it. Answers: keep 2, raise it, or drop the quota for a weight. Ends with the plain-prose explanation for the owner.
+
+### SERVER-CPUS-BY-LOAD-REVIEW
+
+As §Reviews.
