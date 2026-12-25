@@ -1,0 +1,4 @@
+aligned lab/flutter-app/android/../build/app/outputs/flutter-apk/app-release.apk:lib/x86_64/libapp.so
+aligned lab/flutter-app/android/../build/app/outputs/flutter-apk/app-release.apk:lib/x86_64/libdecode.so
+aligned lab/flutter-app/android/../build/app/outputs/flutter-apk/app-release.apk:lib/x86_64/libflutter.so
+aligned lab/flutter-app/android/../build/app/outputs/flutter-apk/app-release.apk:lib/x86_64/libflutter_app_core.so

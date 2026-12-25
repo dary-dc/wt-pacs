@@ -1,0 +1,1 @@
+12-25 22:17:24.383   730   741 I system_server: Background concurrent copying GC freed 16MB AllocSpace bytes, 26(816KB) LOS objects, 43% free, 31MB/55MB, paused 36us,41us total 1.500s

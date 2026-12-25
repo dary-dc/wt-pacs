@@ -1,0 +1,6 @@
+aligned control.apk:lib/arm64-v8a/libandroidx.graphics.path.so
+aligned control.apk:lib/arm64-v8a/libjnidispatch.so
+aligned control.apk:lib/x86_64/libandroidx.graphics.path.so
+UNALIGNED control.apk:lib/x86_64/libcompose_app_core.so; LOAD align 0x1000; LOAD align 0x1000; LOAD align 0x1000; LOAD align 0x1000; GNU_RELRO ends 0x74d000, writable data after it on the same 16 KB page
+UNALIGNED control.apk:lib/x86_64/libdecode.so; LOAD align 0x1000; LOAD align 0x1000; LOAD align 0x1000; LOAD align 0x1000; GNU_RELRO ends 0x18a000, writable data after it on the same 16 KB page
+aligned control.apk:lib/x86_64/libjnidispatch.so

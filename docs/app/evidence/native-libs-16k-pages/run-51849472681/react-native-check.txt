@@ -1,0 +1,12 @@
+aligned lab/rn-app/android/app/build/outputs/apk/release/app-release.apk:lib/x86_64/libappmodules.so
+aligned lab/rn-app/android/app/build/outputs/apk/release/app-release.apk:lib/x86_64/libc++_shared.so
+aligned lab/rn-app/android/app/build/outputs/apk/release/app-release.apk:lib/x86_64/libdecode.so
+aligned lab/rn-app/android/app/build/outputs/apk/release/app-release.apk:lib/x86_64/libfbjni.so
+aligned lab/rn-app/android/app/build/outputs/apk/release/app-release.apk:lib/x86_64/libhermes.so
+aligned lab/rn-app/android/app/build/outputs/apk/release/app-release.apk:lib/x86_64/libhermestooling.so
+aligned lab/rn-app/android/app/build/outputs/apk/release/app-release.apk:lib/x86_64/libimagepipeline.so
+aligned lab/rn-app/android/app/build/outputs/apk/release/app-release.apk:lib/x86_64/libjsi.so
+aligned lab/rn-app/android/app/build/outputs/apk/release/app-release.apk:lib/x86_64/libnative-filters.so
+aligned lab/rn-app/android/app/build/outputs/apk/release/app-release.apk:lib/x86_64/libnative-imagetranscoder.so
+aligned lab/rn-app/android/app/build/outputs/apk/release/app-release.apk:lib/x86_64/libreactnative.so
+aligned lab/rn-app/android/app/build/outputs/apk/release/app-release.apk:lib/x86_64/librn_app_core.so
