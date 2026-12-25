@@ -38,7 +38,7 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   `serverCertificateHashes` with no CA trusted, the slider reversed on WebView 120. The viewer's early-controls fix is PR 862
   (in a release batch). **Held out of this gathering as a product change:** the app's origin listed (`docs/WIRE.md`
   §Which pages may dial, `deploy/README.md` §Run it, `origin.rs`'s two test cases; `857e5ee20`, `f49d66796`, reviewed, no
-  blocker), still on `claude/app-features-by-route`, for a release merge. Owner: accept the reversed slider or floor 124.
+  blocker), still on `claude/app-features-by-route`, for a release merge: PR 838 stays open for it, not replaced. Owner: accept the reversed slider or floor 124.
 * **The routes with no link inside the app; every way the page and a native part talk** (2026-12-25):
   [`../app/evidence/routes-without-a-link.md`](../app/evidence/routes-without-a-link.md) and its §7; theory, provisional;
   PRs 848, 853. Owed: messages only (K-h) on Android (queued).

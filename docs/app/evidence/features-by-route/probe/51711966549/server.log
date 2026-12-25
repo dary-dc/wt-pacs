@@ -1,6 +1,6 @@
 wt_url=https://127.0.0.1:4433/
 cert_sha256=9c40e549dc91ae6b2dad277c8e103cb8ca518d31e6943f9f81ab26e8f7c9a4ce
-series=/Users/runner/work/wt-pacs/wt-pacs/out/build/series/series.sbnd
+series=~/work/wt-pacs/wt-pacs/out/build/series/series.sbnd
 frames=80
 [2m2026-12-25T02:51:27.173171Z[0m [33m WARN[0m [2mseries_server::transport::banner[0m[2m:[0m RWF_NOWAIT is refused here (overlayfs or tmpfs?); every frame costs a blocking-pool round trip. See docs/adr/disk-access.md
 read_fast_path=pooled_pread
@@ -8,7 +8,7 @@ read_ring=not built
 bind=0.0.0.0
 transport=congestion=bbr
 telemetry=absent
-[2m2026-12-25T02:51:27.173235Z[0m [32m INFO[0m [2mseries_server::transport::banner[0m[2m:[0m series-server ready (Media-complete) [3mwt_url[0m[2m=[0mhttps://127.0.0.1:4433/ [3mseries[0m[2m=[0m/Users/runner/work/wt-pacs/wt-pacs/out/build/series/series.sbnd
+[2m2026-12-25T02:51:27.173235Z[0m [32m INFO[0m [2mseries_server::transport::banner[0m[2m:[0m series-server ready (Media-complete) [3mwt_url[0m[2m=[0mhttps://127.0.0.1:4433/ [3mseries[0m[2m=[0m~/work/wt-pacs/wt-pacs/out/build/series/series.sbnd
 [2m2026-12-25T02:54:46.725106Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m1 [3mcwnd[0m[2m=[0m168093 [3mrtt_us[0m[2m=[0m66586
 [2m2026-12-25T02:54:47.422012Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m2 [3mcwnd[0m[2m=[0m286236 [3mrtt_us[0m[2m=[0m30148
 [2m2026-12-25T02:54:47.624262Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m3 [3mcwnd[0m[2m=[0m325202 [3mrtt_us[0m[2m=[0m28589
