@@ -45,7 +45,7 @@ unless asked. *Used by:* `lab/net-client/exact.mjs`, `lab/proposals/*`, `lab/vie
 them. *Lost without them:* a support person asking a reader to add `?overlay=1` and read it back; the lab's checks would
 move to the lab's levers. *Native:* the page's, so yes. *Options:* keep as a support tool; move behind the lab's levers
 (`?overlay` refused unless the host serves `lab/viewer/levers.js`, as `?opts` is). *Recommended:* keep `?overlay=1` as the
-one support view and move `?strip=1` to the lab (it needs its own module and has only lab users). **Yours to decide**
+one support view and move `?strip=1` to the lab (it needs its own module and has only lab users). **Decided, the owner, 12-25: both stay in the product** ("I use the strip a lot")
 (paths-inventory C16: "candidate", never asked).
 
 **4. Cross-origin isolation headers on the deployed page** (`deploy/nginx/wt-pacs.conf.template:28–30`). *For:* letting the
@@ -55,7 +55,7 @@ required it was removed (`ad333f40f`, 12-22); the headers stayed. *Used by:* not
 embedding the viewer in another site's page and opening it from some links (that page's cases). *Native:* the app's page
 needs none. *Options:* keep; drop (one block of the template, two checks in `deploy/`, a README paragraph). *Recommended:*
 drop, unless item 6 brings shared frames back. **Yours to decide** ("The owner's: whether the deploy keeps the three
-headers", isolation-need.md; put to you there, not on TO-DECIDE-12-24).
+headers", isolation-need.md; put to you there, not on TO-DECIDE-12-24). *Added 12-25 (the coordinating session): without these headers Chrome refuses `measureUserAgentSpecificMemory`, so the visit report loses its tab-memory field (`client/viewer/telemetry.js:99` then gives null). The recommendation above did not count that; the owner is asked again.*
 
 **5. Two clocks for the cine: `timeout` and `posted`; `View.tick`, `View.cine`** (`client/view/clock.js:13,21`, `view.js`,
 `view-worker.js`). *For:* `timeout` is the product's cine clock; `posted` and `tick` let something outside drive the frames,

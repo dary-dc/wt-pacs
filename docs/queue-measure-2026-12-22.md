@@ -64,8 +64,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | SIMPLIFY-AT-NATIVE-REVIEW | 12-24 21:15 | SIMPLIFY-AT-NATIVE done | blind, §Reviews; not merged | 12-28 12:00 |
 | SIMPLIFY-AT-NATIVE-FIX (appended by SIMPLIFY-AT-NATIVE-REVIEW, 12-24: B1, M1–M3, m1) | 12-24 22:35 | SIMPLIFY-AT-NATIVE-REVIEW done | `claude/native-transport-decision`, §7 corrected in place, PR 823 updated; SIMPLIFY-NOW's brief in step | 12-27 12:00 |
 | SIMPLIFY-AT-NATIVE-FIX-REVIEW | 12-24 22:35 | SIMPLIFY-AT-NATIVE-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
-| SIMPLIFY-NOW (**held**: the owner's yes to the removals; appended by SIMPLIFY-AT-NATIVE, 12-24, step 4 by LEFTOVERS-CENSUS, 12-25: what no client uses, removed before native) | 12-24 22:30 | SIMPLIFY-AT-NATIVE-FIX-REVIEW done | a new branch from `claude/release-v0`, a draft PR into it | 12-31 12:00 |
-| SIMPLIFY-NOW-REVIEW (**held** with it) | 12-24 22:30 | SIMPLIFY-NOW done | blind, §Reviews; not merged | 12-31 20:00 |
+| SIMPLIFY-NOW (the owner's yes, 12-25; appended by SIMPLIFY-AT-NATIVE, 12-24, step 4 by LEFTOVERS-CENSUS, 12-25: what no client uses, removed before native) | 12-24 22:30 | SIMPLIFY-AT-NATIVE-FIX-REVIEW done | a new branch from `claude/release-v0`, a draft PR into it | 12-31 12:00 |
+| SIMPLIFY-NOW-REVIEW | 12-24 22:30 | SIMPLIFY-NOW done | blind, §Reviews; not merged | 12-31 20:00 |
 | APP-FEATURES-BY-ROUTE (the coordinating session, 12-24: the owner: everything our web app needs, against every app route; it decides the route) | 12-24 22:30 | — | `claude/app-features-by-route` from `claude/release-v0` with `claude/app-options` merged in; `docs/app/evidence/features-by-route.md`, a draft PR into `claude/app-options` | 12-26 20:00 |
 | APP-FEATURES-BY-ROUTE-REVIEW | 12-24 22:30 | APP-FEATURES-BY-ROUTE done | blind, §Reviews; not merged | 12-27 12:00 |
 | APP-FEATURES-BY-ROUTE-FIX (appended by APP-FEATURES-BY-ROUTE-REVIEW, 12-24: B1 the oldest WebView is 119, not 109; B2 the paint on WebKit, a measured fault not weighed) | 12-24 23:00 | APP-FEATURES-BY-ROUTE-REVIEW done | `claude/app-features-by-route`, the page corrected in place, PR 838 updated | 12-26 20:00 |
@@ -1039,8 +1039,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | CODE-THE-PRODUCT-RUNS-FIX-REVIEW | 12-25 03:43 | CODE-THE-PRODUCT-RUNS-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | LAB-FLAGS-OWNED (**held**: the owner's yes; appended by CODE-THE-PRODUCT-RUNS, 12-25: server flags nobody sets) | 12-25 03:30 | CODE-THE-PRODUCT-RUNS-REVIEW done | `claude/code-the-product-runs`'s tip, a new branch, a draft PR into `claude/release-v0` | 12-31 12:00 |
 | LAB-FLAGS-OWNED-REVIEW (**held** with it) | 12-25 03:30 | LAB-FLAGS-OWNED done | blind, §Reviews; not merged | 12-31 20:00 |
-| UNCALLED-CODE (**held**: the owner's yes; appended by CODE-THE-PRODUCT-RUNS, 12-25) | 12-25 03:30 | CODE-THE-PRODUCT-RUNS-REVIEW done | a new branch from `claude/release-v0`, a draft PR into it | 12-31 12:00 |
-| UNCALLED-CODE-REVIEW (**held** with it) | 12-25 03:30 | UNCALLED-CODE done | blind, §Reviews; not merged | 12-31 20:00 |
+| UNCALLED-CODE (the owner's yes, 12-25; appended by CODE-THE-PRODUCT-RUNS, 12-25) | 12-25 03:30 | CODE-THE-PRODUCT-RUNS-REVIEW done | a new branch from `claude/release-v0`, a draft PR into it | 12-31 12:00 |
+| UNCALLED-CODE-REVIEW | 12-25 03:30 | UNCALLED-CODE done | blind, §Reviews; not merged | 12-31 20:00 |
 | PAGE-NATIVE-CHANNELS (the coordinating session, 12-25: every way our page and a native part can talk, and the form where no picture crosses) | 12-25 01:20 | — | `claude/page-native-channels` from `claude/app-routes-without-link`; a section of its page, a draft PR into it | 12-26 20:00 |
 | PAGE-NATIVE-CHANNELS-REVIEW | 12-25 01:20 | PAGE-NATIVE-CHANNELS done | blind, §Reviews; not merged | 12-31 12:00 |
 | PAGE-NATIVE-CHANNELS-FIX (PAGE-NATIVE-CHANNELS-REVIEW, 12-25: B1 the iOS order moved under §7.5, B2 channels the table lacks) | 12-25 03:10 | — | `claude/page-native-channels`, PR 853 | 12-28 12:00 |
@@ -1067,8 +1067,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | FILL-NOT-ASKED-AGAIN-FLAKE-REVIEW (appended by GATE-ON-RELEASE-PRS, 12-25) | 12-25 01:30 | FILL-NOT-ASKED-AGAIN-FLAKE done | blind, §Reviews; not merged | 12-31 12:00 |
 | ASK-DEPTH-BY-LINK-FIX-2 (appended by ASK-DEPTH-BY-LINK-FIX-REVIEW, 12-25: `askDepth()` is `NaN` when the trip and four gaps read 0, and a want then gets no asks, measured on a 1 ms clock) | 12-25 01:50 | ASK-DEPTH-BY-LINK-FIX-REVIEW done | `claude/ask-depth-by-link`; draft PR's branch | 12-28 20:00 |
 | ASK-DEPTH-BY-LINK-FIX-2-REVIEW (appended by ASK-DEPTH-BY-LINK-FIX-REVIEW, 12-25) | 12-25 01:50 | ASK-DEPTH-BY-LINK-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 20:00 |
-| RELEASE-REQUIRES-GATE (**the owner's**: a repository setting no session can make; appended by GATE-ON-RELEASE-PRS-REVIEW, 12-25: `claude/release-v0` has no required check, so a PR into it merges with its gate red, pending, skipped by `[skip ci]` or absent) | 12-25 02:40 | PR 793 merged | the owner, in the repository's rules | 12-31 12:00 |
-| RELEASE-REQUIRES-GATE-REVIEW (appended by GATE-ON-RELEASE-PRS-REVIEW, 12-25) | 12-25 02:40 | RELEASE-REQUIRES-GATE done | blind, §Reviews; reads the rulesets; not merged | 12-31 20:00 |
+| RELEASE-REQUIRES-GATE (**held**, 12-25: not asked again, the coordinating session reads CI before each merge; a repository setting no session can make; appended by GATE-ON-RELEASE-PRS-REVIEW, 12-25: `claude/release-v0` has no required check, so a PR into it merges with its gate red, pending, skipped by `[skip ci]` or absent) | 12-25 02:40 | PR 793 merged | the owner, in the repository's rules | 12-31 12:00 |
+| RELEASE-REQUIRES-GATE-REVIEW (**held** with it; appended by GATE-ON-RELEASE-PRS-REVIEW, 12-25) | 12-25 02:40 | RELEASE-REQUIRES-GATE done | blind, §Reviews; reads the rulesets; not merged | 12-31 20:00 |
 | ZERO-RTT-SERVER-COST-FIX (appended by ZERO-RTT-SERVER-COST-REVIEW, 12-25: the early-data gate fails open when the handshake ends uncompleted, and its test gates only the first message; the page's scope, the ticket store's reach, the owed cell) | 12-25 02:45 | — | `claude/zero-rtt-server-cost`, PR 857 updated; never merged by itself | 12-28 12:00 |
 | ZERO-RTT-SERVER-COST-FIX-REVIEW (appended by ZERO-RTT-SERVER-COST-REVIEW, 12-25) | 12-25 02:45 | ZERO-RTT-SERVER-COST-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 | CHANNELS-NATIVE-CODE (the coordinating session, 12-25: inside a native app, every way between the app's language, our core and the screen) | 12-25 02:50 | — | `claude/channels-native-code` from `claude/page-native-channels`; one evidence page, a draft PR into it | 12-27 12:00 |
@@ -1133,7 +1133,7 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | LIST-BOUNDED-THEORY-REVIEW | 12-25 14:05 | LIST-BOUNDED-THEORY done | blind, §Reviews; not merged | 12-28 12:00 |
 | LIST-BOUNDED-THEORY-FIX (LIST-BOUNDED-THEORY-REVIEW's B1, B2) | 12-25 16:20 | LIST-BOUNDED-THEORY-REVIEW done | `claude/list-bounded`, PR 891 updated | 12-27 20:00 |
 | LIST-BOUNDED-THEORY-FIX-REVIEW | 12-25 16:20 | LIST-BOUNDED-THEORY-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
-| LIST-BOUNDED-TRIAL (the coordinating session, 12-25: the list with a small bound on what the server has begun, against the messages we ship) | 12-25 14:05 | LIST-BOUNDED-THEORY-FIX-REVIEW done | `claude/list-bounded`, lab code and rows | 12-29 20:00 |
+| LIST-BOUNDED-TRIAL (the coordinating session, 12-25: the list with a small bound on what the server has begun, against the messages we ship) | 12-25 14:05 | SERVER-WRITE-AHEAD-MODEL-REVIEW done | `claude/list-bounded`, lab code and rows | 12-31 12:00 |
 | LIST-BOUNDED-TRIAL-REVIEW | 12-25 14:05 | LIST-BOUNDED-TRIAL done | blind, §Reviews; not merged | 12-30 12:00 |
 | RELEASE-GATHER-9 (the coordinating session, 12-25: the next batch: PRs 839, 858, 872, 827, 877) | 12-25 14:05 | RELEASE-GATHER-7-ON-TIP-REVIEW done | `claude/release-gather-9`, a draft PR into `claude/release-v0` | 12-28 12:00 |
 | RELEASE-GATHER-9-REVIEW | 12-25 14:05 | RELEASE-GATHER-9 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 12:00 |
@@ -1163,6 +1163,15 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | FEATURES-NATIVE-ROUTES-REVIEW | 12-25 14:45 | FEATURES-NATIVE-ROUTES done | blind, §Reviews; not merged | 12-29 20:00 |
 | VALDI-TRIAL (the app-routes session, 12-25: our painter in a Valdi screen, behaviour only) | 12-25 14:45 | VALDI-OUR-VIEW-FIX-REVIEW done | `claude/valdi-trial` from `claude/valdi-our-view`; `lab/valdi-app/`, a CI job, one evidence page; a draft PR into it | 12-29 12:00 |
 | VALDI-TRIAL-REVIEW | 12-25 14:45 | VALDI-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
+| SERVER-WRITE-AHEAD-MODEL (the coordinating session, 12-25: the owner: how much the server should have written ahead, on any link, so that the link is full and a new ask waits for as little as possible; theory only) | 12-25 16:15 | LIST-BOUNDED-THEORY-FIX-REVIEW done | `claude/server-write-ahead` from `claude/list-bounded`, a draft PR into it | 12-28 12:00 |
+| SERVER-WRITE-AHEAD-MODEL-REVIEW | 12-25 16:15 | SERVER-WRITE-AHEAD-MODEL done | blind, §Reviews; not merged | 12-29 12:00 |
+| ADOPTED-GAIN-OR-TRADE-CLIENT (the coordinating session, 12-25: the owner: did we merge trade-offs as if they were gains, and does their evidence still hold) | 12-25 16:15 | — | `docs/queue/ADOPTED-GAIN-OR-TRADE-CLIENT/page.md` on this branch | 12-28 12:00 |
+| ADOPTED-GAIN-OR-TRADE-SERVER (the coordinating session, 12-25: the same, server, transport, deploy) | 12-25 16:15 | — | `docs/queue/ADOPTED-GAIN-OR-TRADE-SERVER/page.md` on this branch | 12-28 12:00 |
+| ADOPTED-GAIN-OR-TRADE-REVIEW | 12-25 16:15 | ADOPTED-GAIN-OR-TRADE-CLIENT done, ADOPTED-GAIN-OR-TRADE-SERVER done | blind, §Reviews, both pages | 12-29 12:00 |
+| SIMPLIFY-BUILD-AND-DEPLOY (the owner's yes, 12-25, to these items of `what-stays-list.md`) | 12-25 16:15 | SIMPLIFY-NOW-REVIEW done | `claude/simplify-build-and-deploy` from `claude/release-v0`, a draft PR into it | 12-31 12:00 |
+| SIMPLIFY-BUILD-AND-DEPLOY-REVIEW | 12-25 16:15 | SIMPLIFY-BUILD-AND-DEPLOY done | blind, §Reviews; not merged | 12-31 20:00 |
+| CHOICES-OWED-A-MEASUREMENT (the coordinating session, 12-25: the owner: what waits for a measurement gets its row) | 12-25 16:15 | — | `docs/queue/CHOICES-OWED-A-MEASUREMENT/page.md` on this branch, and the rows it appends | 12-28 12:00 |
+| CHOICES-OWED-A-MEASUREMENT-REVIEW | 12-25 16:15 | CHOICES-OWED-A-MEASUREMENT done | blind, §Reviews | 12-29 12:00 |
 
 ## The phone: one sitting
 
@@ -8201,6 +8210,8 @@ line or two; m2 said on the page. M4 is the coordinator's (queue PR 648's run; t
 Blind, §Reviews: B1's repro reports `return i * 2` unrun; `cache.js` and `viewer.js` no longer 100 % with functions never run; the
 guard red on a dead owner; nothing outside the findings changed. Ends "ready to merge: branch, commit" or fix rows.
 
+*The owner, 12-25, to SIMPLIFY-NOW: yes to its five steps, with these changes.* Step 4 removes `--fill-resumes-after-asks` alone; `--hold-sessions` stays while the browser's phone arm is owed. Three steps more, from `what-stays-list.md`: (6) `posted` and `tick` in `client/view/clock.js` and the view (item 5); (7) `readMin` and `startOnNeed` with their contract clauses (item 20), their lab users edited or named as retired; (8) `stats().inFlight` (item 21) and the start option `decodeFirst` (item 23), `decoderWorker` kept. `recycleAtBytes` is a yes the second time: it replaces the 12-09 keep. Each answered item leaves `what-stays-list.md`. Before each removal, search `lab/`, `docs/` and the open branches of the native and app lines for a user the list does not name; one found is said and left.
+
 ### LAB-FLAGS-OWNED (appended by CODE-THE-PRODUCT-RUNS, 2026-12-25; held for the owner's yes)
 
 *Found* (`docs/what-the-product-runs.md` on `claude/code-the-product-runs`): eight `series-server` flags that no product or deploy file sets reach code in the default build: `--congestion` (`cubic`, `cubic-restart`: `restart.rs`, 100 lines; `bbr-bound`: `loss_bound.rs`, 109), `--initial-rtt-ms`, `--initial-window-bytes`, `--keep-alive-interval-ms`, `--segmentation-offload`, `--send-window-bytes`, `--send-window-follows-cwnd`, `--raw-quic` (`common/fod`, `frame-envelope`, `wire.rs`, `serve_raw`, `Link::Raw`). `scripts/settings-owners.txt` names this row as their owner, so the gate turns red when this row ends with any still unowned.
@@ -8214,6 +8225,8 @@ Blind, §Reviews: no flag the deploy or a live row passes removed; the guard red
 
 *Found* (the same page): `valueAt` in `client/view/controller.js:514`, `view.js:151`, `view-worker.js:133`, called by nothing; `TransportTuning::default` and `AdmissionLimits::default`, used by tests alone; `client/paint/painter.js` and `painter-worker.js`, a second painter no product page loads (`paint/check.html`, `lab/paint-reuse` use it). `client/telemetry/` loads only in `lab/harness/shell.js`: not here, TELEMETRY-INTO-PRODUCT decides it.
 *Plan, simplest first.* (1) `valueAt` gone at all three. (2) The two `Default` impls under `#[cfg(test)]` or replaced by the tests' own fixtures. (3) The second painter moved to `lab/` with its two users, or kept on the owner's word with the reason in `client/paint/README.md`. Each its own commit; the gate green; nothing a product page loads changed (the viewer's page check run).
+
+*The owner, 12-25: yes, the second painter to `lab/` (item 25). One step more: (4) the check in `format.rs:104` that can never fail (item 48).* SIMPLIFY-NOW touches `controller.js` and `view.js` too: whichever branch ends second merges the first in.
 
 ### UNCALLED-CODE-REVIEW
 
@@ -8920,3 +8933,48 @@ The trial of the paint under our page (`docs/native/evidence/paint-under-page.md
 ### UNDER-PAGE-PHONE-KIT-REVIEW
 
 As §Reviews; also follow the phone commands word by word from an empty folder, and check that the two arms' times start and stop at the same events.
+
+### SERVER-WRITE-AHEAD-MODEL (the coordinating session, 2026-12-25)
+
+*The owner, 12-25:* on a link with a long round trip a new ask has already paid the way up, so the server must serve it at once; keep what is written ahead "as shallow as possible while maximizing throughput at all times"; handle it dynamically, by the link and the frame, not by fixed numbers, if one formula can match the variety of links; watch the cost in server and client resources, since *nearby* was chosen so that both can work for throughput; theory considers the whole space. *Decides:* the design of the server's write-ahead, and with it whether an ask depth in the page is needed at all. Theory only: nothing is built or timed here.
+*What to work out.*
+1. **Where a byte can still be overtaken.** The four places a frame waits: not begun; in quinn's buffer, unsent; in flight and in the link's queue; in the page. quinn's `set_priority`: "Locally buffered data from streams with higher priority will be transmitted before data from streams with lower priority" (docs.rs, quinn 0.11.11). Today `take_ask_priority` ranks earlier asks above later ones, so a jump's ask goes behind asks for frames left behind: say, from the code, which part of a jump's wait is our own rank, which the buffer, which the write loop (`Media::send` awaits room, so a new ask may not even be read), which the network's.
+2. **Three designs and their join:** (a) a bound on unsent bytes, no re-rank; (b) re-rank by want: frames of the newest want above all begun before it, a begun frame **pauses and still finishes whole, nothing is cut**; (c) both, the bound then only for memory and for the loop's reaction; (d) today's rank with a depth in the page. The owner's rule is that a started frame finishes; whether pausing it is within the rule is the owner's question, asked: give (b) and (c) their value and their cost without deciding it. Earlier rejections to answer by name: `docs/adr/reject-server-ordering.md` (its §2 bounds the saving by a depth at the link's minimum, which is not what ships on large frames) and `reject-server-cancel.md`.
+3. **The formula**, from what the server reads continuously (cwnd, RTT, unsent bytes), no number tuned to a link; what happens when each reading is wrong: cwnd inflated by a controller that overruns the queue, a radio whose rate moves by ten in a second, an RTT that holds the queue's own delay, an idle session, the first seconds, a WebSocket (no cwnd; Linux's `TCP_NOTSENT_LOWAT`, `tcp_info`), a reader's flow control. Where no single formula holds, say where and what is safe there.
+4. **The table**: links from `docs/transport/link-conditions.md` (several, cellular p50 and p90, Wi-Fi, long delay, wired), frames of 20 kB to 2.5 MB, groups of 8; for each design: the wait at a jump, at a step, the link's idle share, bytes sent for each needed. Name every cell where a design is worse than what ships.
+5. **Resources:** server memory a session (today up to quinn's 10 MB written and unacknowledged) and for 100 readers, wakeups and CPU a second against today's, disk reads thrown away; on the phone, streams open at once, half frames held in memory, radio on time. And *nearby*: at ordinary scroll speed the frame is already held; show that the design costs nothing there, or what it costs.
+6. **How others do it**, primary sources only: HTTP/2 and HTTP/3 prioritised servers, `TCP_NOTSENT_LOWAT`, media servers over QUIC.
+7. **Amend LIST-BOUNDED's trial** before its first counted row: the arms that keep the message, the bound and the rank apart, each prediction with its reason.
+An advocate against the whole idea ("nearby already hides it; do nothing"), given none of the text. Ends with the plain-prose explanation for the owner, one jump drawn in time for each design.
+
+### SERVER-WRITE-AHEAD-MODEL-REVIEW
+
+As §Reviews; also check each statement on quinn in its source at our patched version, and try three links the page did not choose.
+
+### ADOPTED-GAIN-OR-TRADE-CLIENT (the coordinating session, 2026-12-25)
+
+*The owner, 12-25:* "we prefer something that is good for the common case and safe for the rest, rather than adopting trade-offs for things that we don't know if they'll pay off"; they may have approved some without seeing it. *Plan.* Every change of the client's behaviour merged into `claude/release-v0` since 2026-12-01 (behaviour, not refactors), one line each: what a reader gains, in which gesture and on which link, how common; what anyone loses (a wait, bytes, memory, battery, a limit), where; the evidence, and does it stand: compared with what shipped then? visits mixed that did and did not overrun the relay (its `drops`)? a median of four? a part void or never run? theory agreeing or not? Verdict: **gain** (nobody loses), **bounded** (the loss is named, small, and rarer than the gain), **trade** (not so), **not shown** (the evidence does not carry it). For each *trade* and *not shown*: keep, undo, or the one run that settles it, with the reason; append at most five rows, the ones a common reader would notice. Correct a page found wrong in place. Change no product code. Also weigh the frame itself: where would the owner's rule have refused something we are glad of? Ends with the plain-prose explanation for the owner, the *trade* and *not shown* first.
+
+### ADOPTED-GAIN-OR-TRADE-SERVER (the coordinating session, 2026-12-25)
+
+As ADOPTED-GAIN-OR-TRADE-CLIENT, for the server, the transport, the wire and the deploy, defaults included (`docs/defaults.md`).
+
+### ADOPTED-GAIN-OR-TRADE-REVIEW
+
+As §Reviews; recompute five verdicts from their raw rows, the two most in favour of a change among them.
+
+### SIMPLIFY-BUILD-AND-DEPLOY (the coordinating session, 2026-12-25)
+
+*The owner, 12-25: yes* to items 30, 32, 33, 35, 36, 37, 38 and 39 of `docs/queue/what-stays-list.md`, as recommended there: `deploy/build-arm64.sh`, the `-stats` tag's two names, `VIEWS`, `check_equivalence.sh --cert`, the `cert-compression` feature, the lab's controller out of the server's build, the lab's crates out of the product's workspace and image stage, the gate's check of the lab's patches. **Not** 4, 29 and 34: not answered. Each its own commit, the smallest first, the workspace split last; for each, first search for a user the list does not name, the by-hand deploy page and the app lines' branches included. CI's gate green, and the image built once by the branch's own workflow run if the workflow allows it; if not, say so.
+
+### SIMPLIFY-BUILD-AND-DEPLOY-REVIEW
+
+As §Reviews.
+
+### CHOICES-OWED-A-MEASUREMENT (the coordinating session, 2026-12-25)
+
+*The owner, 12-25:* what waits for a measurement gets its row. Items 8, 9, 10, 12, 13, 17 and 31 of `docs/queue/what-stays-list.md`. For each, theory first: what each outcome would change for a reader or the server, and whether theory already answers it; if it does, say the answer and recommend it, no run. Otherwise append the smallest run that settles it, its protocol pushed first, or name the row or phone cell that already owns it (item 9: the phone plan's C). Item 17: since PR 861 there is no second session to wake before *Lossless*, so check first whether `end_stream` still has a reason. Item 8: find whether the range pass and the late GPU start still exist. At most four run rows. Ends with the plain-prose explanation for the owner.
+
+### CHOICES-OWED-A-MEASUREMENT-REVIEW
+
+As §Reviews.
