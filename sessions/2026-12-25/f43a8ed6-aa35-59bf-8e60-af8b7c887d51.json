@@ -1,0 +1,28 @@
+{
+ "input": 113,
+ "read": 5227028,
+ "w5m": 0,
+ "w1h": 89410,
+ "out": 26498,
+ "requests": 59,
+ "side_requests": 0,
+ "start_load": 44241,
+ "peak_context": 118821,
+ "idle_over_5m": 4,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 2.2911,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-25T08:01:46.438Z",
+ "through": "2026-12-25T08:47:27.278Z",
+ "session_id": "f43a8ed6-aa35-59bf-8e60-af8b7c887d51",
+ "line": "usage: 59 requests (0 subagent), read 5227k, write 0 5m + 89k 1h, input 113, output 26k, start load 44k, peak context 119k, 0 misses (0 rewritten), 4 waits over 5 min, 0 compactions, ~$2.29 at list price, claude-opus-5-5, through 2026-12-25 08:47 UTC",
+ "branch": "claude/ask-depth-below-four-metrics",
+ "remote_session": "cse_01BSzJmyVngH1uySQLADxXVS",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
