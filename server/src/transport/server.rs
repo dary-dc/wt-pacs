@@ -2999,22 +2999,29 @@ mod tests {
         .await;
     }
 
-    /// **An ask is not queued behind the fill.** With the whole fill written and the server's
-    /// datagrams lost while the ask comes, a fresh ask for the fill's last frame finishes before
-    /// most of the fill, that frame's own copy among them. `docs/adr/stream-shape.md` §Asks first.
+    /// **A stream ranked after its first bytes are queued is sent at its rank**, as `Media::send` ranks a frame's
+    /// stream after wtransport has queued its header at quinn's default: with the server's datagrams lost while 48
+    /// fill streams and then an ask are queued, the ask arrives whole before most fill streams have a byte.
+    /// `docs/transport/evidence/ask-behind-fill-headers.md`.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn an_ask_finishes_ahead_of_the_fill_queued_before_it() {
-        let (frames, asked) = (64u32, 63u32);
-        let fx = Fixture::new(frames);
+    async fn a_stream_ranked_after_its_header_is_queued_is_sent_at_its_rank() {
+        let fills = 48usize;
+        let fx = Fixture::new(1);
         let tuning = TransportTuning { send_window: Some(64 << 20), ..TransportTuning::default() };
-        let server = tokio::spawn(run_server(ServeConfig { tuning, ..fx.config() }));
-        until_bound(fx.port, Duration::from_secs(5)).await;
+        let config = ServeConfig { raw_quic: true, tuning, ..fx.config() };
+        let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem).await.expect("identity");
+        let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
+        let port = endpoint.local_addr().expect("bound").port();
+        let accepted = tokio::spawn(async move {
+            let server = endpoint.accept().await.expect("incoming").await.expect("handshake");
+            (endpoint, server)
+        });
 
         // The server's datagrams are dropped while `dark`; the client's always pass.
         let front = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
         let relay = front.local_addr().expect("relay addr");
         let back = tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay");
-        back.connect(("127.0.0.1", fx.port)).await.expect("relay upstream");
+        back.connect(("127.0.0.1", port)).await.expect("relay upstream");
         let dark = Arc::new(std::sync::atomic::AtomicBool::new(false));
         let darkened = dark.clone();
         let relaying = tokio::spawn(async move {
@@ -3035,32 +3042,41 @@ mod tests {
             }
         });
 
-        let connection = client(pinned(fx.cert_hash)).connect(format!("https://{relay}/")).await.expect("session");
-        let (mut control, _recv) = open_control(&connection).await;
+        let client = quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client");
+        let connection = dial_raw_from(&client, &fx, relay).await.expect("raw QUIC");
+        let (_endpoint, server) = accepted.await.expect("accept task");
         dark.store(true, std::sync::atomic::Ordering::Relaxed);
-        write_fod_msg(&mut control, &FodMsg::StreamFrames { from: None, to: None }).await.expect("fill");
-        tokio::time::sleep(Duration::from_millis(300)).await;
-        write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: asked }).await.expect("ask");
+        let header = [0x54u8, 0, 0];
+        let mut streams = Vec::new();
+        for (rank, body) in (0..fills).map(|k| (-(k as i32), 64 << 10)).chain([(i32::MAX, 64 << 10)]) {
+            let mut uni = server.open_uni().await.expect("open");
+            uni.write_all(&header).await.expect("header");
+            uni.set_priority(rank).expect("rank");
+            uni.write_all(&vec![1u8; body]).await.expect("body");
+            uni.finish().expect("finish");
+            streams.push(uni);
+        }
         tokio::time::sleep(Duration::from_millis(300)).await;
         dark.store(false, std::sync::atomic::Ordering::Relaxed);
 
-        let (done, mut finished) = tokio::sync::mpsc::unbounded_channel();
-        let accepting = tokio::spawn(async move {
-            while let Ok(mut uni) = connection.accept_uni().await {
-                let done = done.clone();
-                tokio::spawn(async move { done.send(read_envelope(&mut uni).await.0).ok() });
-            }
-        });
-        let mut order = Vec::new();
-        while let Ok(Some(idx)) = tokio::time::timeout(Duration::from_secs(3), finished.recv()).await {
-            order.push(idx);
+        let mut fill = Vec::new();
+        for _ in 0..fills {
+            fill.push(connection.accept_uni().await.expect("fill stream"));
         }
-        let at = order.iter().position(|&f| f == asked).expect("the ask was never served");
-        assert!(order.len() > frames as usize / 2, "the fill was not queued when the ask came: {order:?}");
-        assert!(at < order.len() / 2, "frame {asked} first finished {at}th of {}: {order:?}", order.len());
-        accepting.abort();
+        let mut ask = connection.accept_uni().await.expect("ask stream");
+        tokio::time::timeout(Duration::from_secs(10), ask.read_to_end(1 << 20))
+            .await
+            .expect("the ask arrived")
+            .expect("read");
+        let mut begun = 0;
+        for stream in &mut fill {
+            if let Ok(Ok(Some(_))) = tokio::time::timeout(Duration::ZERO, stream.read_chunk(usize::MAX, true)).await {
+                begun += 1;
+            }
+        }
+        assert!(begun < fills / 4, "{begun} of {fills} fill streams had bytes when the ask ended");
+        drop(streams);
         relaying.abort();
-        server.abort();
     }
 
     /// A data request during a fill ends the fill and is then served.
