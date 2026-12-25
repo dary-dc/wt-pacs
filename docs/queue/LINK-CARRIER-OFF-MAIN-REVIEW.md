@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 23:31 UTC
-heartbeat: 2026-12-25 23:31 UTC
+heartbeat: 2026-12-25 23:34 UTC
 by: YQ6KxZiL
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Decides: is LINK-CARRIER-OFF-MAIN (claude/link-total-cost 1a4657c71..ef67a53ec, 
 
 ## Resume
 
+2026-12-25 23:34 UTC: 2026-12-25 23:58 UTC: pre-registration before run (20:45:16 < run 20:45:42), sources checked at tags, UI thread (tid=pid, comm acs.viewershell) and CrRendererMain recomputed independently from both runs' visits, equal to the page; next: docs diffs, §Names, order/close race, findings into docs/queue/LINK-CARRIER-OFF-MAIN-REVIEW/findings.md
 2026-12-25 23:31 UTC: claimed. Next: the brief.
 
 ## Result
