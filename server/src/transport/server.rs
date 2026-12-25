@@ -2528,13 +2528,12 @@ mod tests {
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn with_an_exact_file_a_view_ask_arrives_while_an_exact_write_is_held() {
         let fx = Fixture::new(4);
-        let server = tokio::spawn(run_server(fx.paired(4)));
-        until_bound(fx.port, Duration::from_secs(5)).await;
+        let (port, server) = serving(fx.paired(4)).await;
         let mut config = pinned(fx.cert_hash);
         let mut transport = wtransport::quinn::TransportConfig::default();
         transport.stream_receive_window(wtransport::quinn::VarInt::from_u32(16 * 1024));
         config.quic_config_mut().transport_config(Arc::new(transport));
-        let connection = client(config).connect(format!("https://127.0.0.1:{}/{PAIRED}", fx.port)).await.expect("session");
+        let connection = client(config).connect(format!("https://127.0.0.1:{}/{PAIRED}", port)).await.expect("session");
         let (mut control, _recv) = open_control(&connection).await;
 
         write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: 5 }).await.expect("exact ask");
@@ -2556,13 +2555,12 @@ mod tests {
     async fn with_an_exact_file_a_view_ask_is_not_held_behind_exact_frames_queued() {
         let (view, exact) = (1u32, 8u32..16);
         let fx = Fixture::new(8);
-        let server = tokio::spawn(run_server(fx.paired(8)));
-        until_bound(fx.port, Duration::from_secs(5)).await;
+        let (port, server) = serving(fx.paired(8)).await;
 
         let front = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
         let relay = front.local_addr().expect("relay addr");
         let back = tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay");
-        back.connect(("127.0.0.1", fx.port)).await.expect("relay upstream");
+        back.connect(("127.0.0.1", port)).await.expect("relay upstream");
         let dark = Arc::new(std::sync::atomic::AtomicBool::new(false));
         let darkened = dark.clone();
         let relaying = tokio::spawn(async move {
@@ -2615,9 +2613,9 @@ mod tests {
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn with_an_exact_file_an_exact_ask_reads_the_exact_file() {
         let fx = Fixture::new(4);
-        let server = tokio::spawn(run_server(fx.paired(3)));
+        let (port, server) = serving(fx.paired(3)).await;
         against(server, async {
-            let connection = dial(fx.port, fx.cert_hash, PAIRED).await;
+            let connection = dial(port, fx.cert_hash, PAIRED).await;
             let (mut control, _recv) = open_control(&connection).await;
             for frame in [6, 1, 4] {
                 write_fod_msg(&mut control, &FodMsg::RequestFrame { frame }).await.expect("ask");
@@ -2633,9 +2631,9 @@ mod tests {
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn an_exact_file_missing_serves_the_view_and_refuses_exact_asks() {
         let fx = Fixture::new(4);
-        let server = tokio::spawn(run_server(fx.paired(4)));
+        let (port, server) = serving(fx.paired(4)).await;
         against(server, async {
-            let connection = dial(fx.port, fx.cert_hash, "TOMG/TOMG?exact=NONE").await;
+            let connection = dial(port, fx.cert_hash, "TOMG/TOMG?exact=NONE").await;
             let (mut control, mut recv) = open_control(&connection).await;
             write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: 2 }).await.expect("view ask");
             let mut media = tokio::time::timeout(Duration::from_secs(5), connection.accept_uni()).await.expect("no stream").expect("uni");
@@ -2654,9 +2652,9 @@ mod tests {
         use futures_util::{SinkExt, StreamExt};
         use tokio_tungstenite::tungstenite::Message;
         let fx = Fixture::new(4);
-        let server = tokio::spawn(run_server(ServeConfig { websocket: true, ..fx.paired(3) }));
+        let (port, server) = serving(ServeConfig { websocket: true, ..fx.paired(3) }).await;
         against(server, async {
-            let mut ws = ws_dial(fx.port, &fx.cert_pem, PAIRED).await;
+            let mut ws = ws_dial(port, &fx.cert_pem, PAIRED).await;
             let ask = serde_json::to_string(&FodMsg::RequestFrame { frame: 6 }).unwrap();
             ws.send(Message::text(ask)).await.expect("exact ask");
             let mut wire = Vec::new();
