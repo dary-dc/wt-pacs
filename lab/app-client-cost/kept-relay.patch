@@ -1,0 +1,44 @@
+diff --git a/lab/viewer-shell/android/app/src/main/kotlin/net/wtpacs/viewershell/Carrier.kt b/lab/viewer-shell/android/app/src/main/kotlin/net/wtpacs/viewershell/Carrier.kt
+index 1413d5d33..0a8c65f8c 100644
+--- a/lab/viewer-shell/android/app/src/main/kotlin/net/wtpacs/viewershell/Carrier.kt
++++ b/lab/viewer-shell/android/app/src/main/kotlin/net/wtpacs/viewershell/Carrier.kt
+@@ -21,7 +21,7 @@ import java.util.concurrent.TimeUnit
+  * `ring`: the page's shared memory, which the relay's bytes go through instead of ArrayBuffer messages; one session
+  * writes it at a time (the shell ends the last before the next).
+  */
+-class Carrier(private val port: WebMessagePortCompat, url: String, ring: SharedArrayBuffer?, private val note: (String) -> Unit) {
++class Carrier(private val port: WebMessagePortCompat, relay: String, url: String, ring: SharedArrayBuffer?, private val note: (String) -> Unit) {
+     private val ui = Handler(Looper.getMainLooper())
+     private val lock = Object()
+     private val shared = ring != null
+@@ -47,7 +47,7 @@ class Carrier(private val port: WebMessagePortCompat, url: String, ring: SharedA
+             }
+         })
+         val query = url.substringAfter('?', "").let { if (it.isEmpty()) "" else "?$it" }
+-        socket = client.newWebSocket(Request.Builder().url(RELAY + query).build(), Listener())
++        socket = client.newWebSocket(Request.Builder().url(relay + query).build(), Listener())
+     }
+ 
+     private fun post(message: WebMessageCompat) {
+diff --git a/lab/viewer-shell/android/app/src/main/kotlin/net/wtpacs/viewershell/MainActivity.kt b/lab/viewer-shell/android/app/src/main/kotlin/net/wtpacs/viewershell/MainActivity.kt
+index f7274b1ce..8a9fa714d 100644
+--- a/lab/viewer-shell/android/app/src/main/kotlin/net/wtpacs/viewershell/MainActivity.kt
++++ b/lab/viewer-shell/android/app/src/main/kotlin/net/wtpacs/viewershell/MainActivity.kt
+@@ -110,6 +110,8 @@ class MainActivity : Activity() {
+         } else SharedArrayBuffer.allocate("carrier", Carrier.RING_BYTES).also {
+             WebViewCompat.postWebMessage(webView, WebMessageCompat(it), Uri.parse(ORIGIN))
+         }
++        val relay = intent.getStringExtra("relay") ?: Carrier.RELAY
++        native.put("relay", relay)
+         var current: Carrier? = null
+         val (mine, theirs) = WebViewCompat.createWebMessageChannel(webView)
+         mine.setWebMessageCallback(object : WebMessagePortCompat.WebMessageCallbackCompat() {
+@@ -123,7 +125,7 @@ class MainActivity : Activity() {
+                         return session.postMessage(WebMessageCompat(m.toString()))
+                     }
+                     current?.close()
+-                    current = Carrier(session, m.getString("url"), ring, ::note)
++                    current = Carrier(session, relay, m.getString("url"), ring, ::note)
+                 }
+             }
+         })

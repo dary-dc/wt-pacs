@@ -45,7 +45,7 @@ wait_for() {
 
 TRANSPORT="${TRANSPORT:-$SITE/wt/dev-transport.json}"
 start() {
-  adb shell "am start -W $1 -n $PKG/.MainActivity --es page '$2' --es visit $3 --es link $LINK" \
+  adb shell "am start -W $1 -n $PKG/.MainActivity --es page '$2' --es visit $3 --es link $LINK --es relay ws://127.0.0.1:$RELAY_PORT/" \
     "$([[ $TRANSPORT == none ]] || echo "--es transport '$(cat "$TRANSPORT")'")" >/dev/null
 }
 

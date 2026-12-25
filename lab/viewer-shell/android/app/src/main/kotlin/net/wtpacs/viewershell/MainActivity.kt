@@ -120,6 +120,8 @@ class MainActivity : Activity() {
         } else SharedArrayBuffer.allocate("carrier", Carrier.RING_BYTES).also {
             WebViewCompat.postWebMessage(webView, WebMessageCompat(it), Uri.parse(ORIGIN))
         }
+        val relay = intent.getStringExtra("relay") ?: Carrier.RELAY
+        native.put("relay", relay)
         var current: Carrier? = null
         val (mine, theirs) = WebViewCompat.createWebMessageChannel(webView)
         mine.setWebMessageCallback(object : WebMessagePortCompat.WebMessageCallbackCompat() {
@@ -133,7 +135,7 @@ class MainActivity : Activity() {
                         return session.postMessage(WebMessageCompat(m.toString()))
                     }
                     current?.close()
-                    current = Carrier(session, m.getString("url"), ring, ::note)
+                    current = Carrier(session, relay, m.getString("url"), ring, ::note)
                 }
             }
         })

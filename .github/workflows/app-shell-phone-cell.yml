@@ -123,6 +123,13 @@ jobs:
         run: |
           nohup emulator -avd phone -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -partition-size 8192 -memory 4096 \
             -camera-back none > emulator.log 2>&1 &
+      - name: The page kept told its relay at launch, its built-in address one that serves nobody (RFC 5737)
+        run: |
+          git -C kept apply "$GITHUB_WORKSPACE/lab/app-client-cost/kept-relay.patch"
+          CARRIER=kept/lab/viewer-shell/android/app/src/main/kotlin/net/wtpacs/viewershell/Carrier.kt
+          sed -i 's#"ws://10.0.2.2:47100/"#"ws://192.0.2.1:47100/"#' "$CARRIER"
+          grep -q '"ws://192.0.2.1:47100/"' "$CARRIER"
+          git -C kept diff --stat
       - name: The shell's and the page kept's servers, relays and transports
         run: |
           rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
@@ -246,6 +253,17 @@ jobs:
           sleep 5
           KEPT_APK=kit/kept-dbts_a1.apk ROUNDS=1 OUT=out/cost-dbts_a1 \
             lab/app-client-cost/run.sh kept compose demo/dbts_a1.sbnd demo/dbts_a1.metadata.json kit/compose.apk
+      - name: The mutant, the relay's extra dropped, stops at the page kept's first visit
+        if: always()
+        run: |
+          sleep 5
+          if KEPT_RELAY= KEPT_APK=kit/kept-dbts_a1.apk ROUNDS=1 OUT=out/mutant-relay \
+            lab/app-client-cost/run.sh kept compose demo/dbts_a1.sbnd demo/dbts_a1.metadata.json kit/compose.apk 2> out/mutant-relay.txt; then
+            echo "the mutant ran through" && exit 1
+          fi
+          tail -3 out/mutant-relay.txt
+          grep -q "never reached its relay" out/mutant-relay.txt
+          ! ls out/mutant-relay/*-kept/visit.json 2> /dev/null
       - name: Dry run, the app's cost on dbts_b_max, one round
         if: always()
         run: |
@@ -292,6 +310,7 @@ jobs:
             out/udp-*/*.txt
             out/udp-*/rows.jsonl
             out/udp-*/host-*/*.log
+            out/mutant-relay/host-*/*.log
             out/udp-*/host-*/server.out
             out/cost-*/verdict.json
             out/cost-*/compose-verdict.jsonl
