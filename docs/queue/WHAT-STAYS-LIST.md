@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 06:50 UTC
-heartbeat: 2026-12-25 06:50 UTC
+heartbeat: 2026-12-25 06:54 UTC
 by: uxhMLzyL
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Checked by: every census row present at HEAD has a line or a reason it has none;
 
 ## Resume
 
+2026-12-25 06:54 UTC: 06:5x-07:25 sources read (census, what-the-product-runs, paths-inventory, decision.md §7, the three held briefs, TO-DECIDE-12-24, coordination); tree: release-v0 + PR 854 head 7a6c9b467 (a fast-forward) in /tmp/wt-rel. Next: write docs/queue/what-stays-list.md on the ledger and push.
 2026-12-25 06:50 UTC: claimed. Next: the brief.
 
 ## Result
