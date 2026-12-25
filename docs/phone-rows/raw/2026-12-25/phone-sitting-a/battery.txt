@@ -10,3 +10,8 @@
 2026-12-25T17:32:13Z cooling  level: 100 temperature: 367 
 2026-12-25T17:36:05Z a4-start  level: 100 temperature: 349 
 2026-12-25T18:19:22Z a4-read  level: 97 temperature: 335 
+2026-12-25T18:41:49Z a5-start  level: 100 temperature: 329 
+2026-12-25T18:42:03Z a5-end  level: 100 temperature: 329 
+2026-12-25T18:42:07Z a5-start  level: 100 temperature: 331 
+2026-12-25T18:45:53Z a5-end  level: 100 temperature: 349 
+2026-12-25T18:46:07Z a4-rerun-start  level: 100 temperature: 348 

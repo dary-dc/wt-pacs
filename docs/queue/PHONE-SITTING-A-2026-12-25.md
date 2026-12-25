@@ -1,6 +1,6 @@
 state: running
 started: 2026-12-25 16:37 UTC
-heartbeat: 2026-12-25 18:21 UTC
+heartbeat: 2026-12-25 18:46 UTC
 by: a local run session (the owner's phone)
 outputs: this file; docs/phone-rows/raw/2026-12-25/phone-sitting-a/
 
@@ -9,6 +9,7 @@ kit. Data only: nothing decided here, no other row's state changed. No host name
 
 ## Resume
 
+2026-12-25 18:46 UTC: A5 done (§A5). A4's rerun running since 18:46. Left after it: A3, held for KEPT-RELAY-AT-LAUNCH's review; W3, with B1; the end.
 2026-12-25 18:21 UTC: A4's rerun at equal starting temperature written (§A4, the rerun), not started; A5 goes first if its kit arrives before.
 2026-12-25 18:19 UTC: A4's three loads done (§A4). Next: A5 with run 51802860263's kit (`4eab079c3`, `DROP=0` then `DROP=port`, no sudo), once
 the owner has downloaded it. A3 waits for KEPT-RELAY-AT-LAUNCH and its review.
@@ -102,7 +103,7 @@ view, Chrome, `REPS=3`, the bench tree made at `c73669770` from the kit's `dbts_
 Beta 161.0.8219.7; the web view is 159.0.8154.107.** So a tie answers the cell; a gap is "Chrome Beta 161 against this web view 159", not
 "Chrome against the web view", and is not attributed to the shell. Chrome Beta is not cleared; it opened once before with no tab of the owner's.
 
-**Undecided** by the page's written rule, which holds (the coordinating session, 18:25 UTC): the reader's *gap* does not count. These three loads
+**Undecided** by the page's written rule, which holds (the coordinating session): the reader's *gap* does not count. These three loads
 are not pooled with the rerun's.
 
 **Run**, 17:36 to 17:42 UTC, on the charger, all three loads valid: each page in front for its whole load (the phone's own events), isolated,
@@ -152,3 +153,22 @@ adb wrapper and Chrome Beta 161.0.8219.7 against the web view 159.0.8154.107 is 
 
 Tools: `tools/a4r.sh` (the runner), `tools/pairs_read.py` (the rule; checked on made loads: equal reads tie, 20 % slower everywhere reads gap, 20 % slower
 at one decoder only reads undecided).
+
+## A5. The page's WebSocket inside the app when UDP gets no answer
+
+Protocol: `viewer-in-app-shell.md` §The fallback form at `4eab079c3`, as written, pushed before the run. Kit: run 51802860263, its archive's SHA-256
+`484ee99e…6f235a`, the review's, all 14 sums hold. 18:41 to 18:46 UTC, `dbts_a1`, first visits, the server on the laptop over home Wi-Fi, no firewall
+rule: `DROP=0`, then `DROP=port`, where the page's WebTransport address is a bound UDP port that never answers. *Measured*, one phone, WebView
+159.0.8154.107:
+
+| arm | visits exact | over | QUIC sessions at the server | read-backs, worst |
+| --- | --- | --- | --- | --- |
+| UDP answered | 5 of 5, 56 of 56 frames each | WebTransport, 5 of 5 | 5 | 0 in 20 of 20 |
+| UDP silent | 5 of 5, 56 of 56 frames each | the WebSocket, 5 of 5 | 0: not void | 0 in 20 of 20 |
+
+So the plan's first outcome: every visit opened the page's WebSocket and ended exact. Each silent visit's first `wss:` handshake was refused for the
+lab's own certificate and accepted by the shell, as on the emulator.
+Seen beside it, not a pre-registered reading, the arms not interleaved: the first picture came at 4.4 s in all five silent visits (4366 to 4449 ms)
+against 0.33 to 0.54 s with UDP answered, the page waiting on WebTransport before it dials the WebSocket.
+*Limits:* a silent port on the laptop, not a network that drops UDP on its way; one series, one Wi-Fi network.
+A first start installed nothing (the earlier kit's shell has another signing key) and made no visit; that shell was removed and the cell started again.

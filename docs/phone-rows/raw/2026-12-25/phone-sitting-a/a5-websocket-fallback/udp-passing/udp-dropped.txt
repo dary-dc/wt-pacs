@@ -1,0 +1,6 @@
+drop=0 quic_sessions_at_the_server=5
+1 first exact over WebTransport frame 1 of 56 · client ts · delivery view · received 56, exact 56, not exact 0, no digest 0 · routes: htj2k 56 · codec htj2k · renderer Adreno (TM) 740 · first 
+2 first exact over WebTransport frame 1 of 56 · client ts · delivery view · received 56, exact 56, not exact 0, no digest 0 · routes: htj2k 56 · codec htj2k · renderer Adreno (TM) 740 · first 
+3 first exact over WebTransport frame 1 of 56 · client ts · delivery view · received 56, exact 56, not exact 0, no digest 0 · routes: htj2k 56 · codec htj2k · renderer Adreno (TM) 740 · first 
+4 first exact over WebTransport frame 1 of 56 · client ts · delivery view · received 56, exact 56, not exact 0, no digest 0 · routes: htj2k 56 · codec htj2k · renderer Adreno (TM) 740 · first 
+5 first exact over WebTransport frame 1 of 56 · client ts · delivery view · received 56, exact 56, not exact 0, no digest 0 · routes: htj2k 56 · codec htj2k · renderer Adreno (TM) 740 · first 

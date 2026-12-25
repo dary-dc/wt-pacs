@@ -1,0 +1,22 @@
+wt_url=https://<addr>:4433/
+ws_url=wss://<addr>:4433/
+cert_sha256=21f2eec1a4e51671f1ab507416b5823d162d93820db6c14544f87a8e0eb0602c
+series=kit/dbts_a1.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-25T18:43:48.583337Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://<addr>:4433/ series=kit/dbts_a1.sbnd
+2026-12-25T18:44:00.117553Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: received fatal alert: CertificateUnknown
+2026-12-25T18:44:02.032312Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-25T18:44:23.910211Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: received fatal alert: CertificateUnknown
+2026-12-25T18:44:25.984953Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-25T18:44:47.808558Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: received fatal alert: CertificateUnknown
+2026-12-25T18:44:49.841320Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-25T18:45:11.533509Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: received fatal alert: CertificateUnknown
+2026-12-25T18:45:13.651830Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-25T18:45:35.276964Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: received fatal alert: CertificateUnknown
+2026-12-25T18:45:37.284799Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-25T18:45:53.721369Z  INFO series_server: shutdown signal received
