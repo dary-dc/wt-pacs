@@ -341,7 +341,7 @@ action.
   ([`client-keep-alive.md`](client-keep-alive.md)): C0 died in only 4 of 20, so by that page's pre-registered table no
   keep-alive arm is chosen and the command is `--arms D1,E-os` (*was* `--arms D1,E-os,E-os-ka`). Rerun on the netem emulation
   where C0 had died ([`client-keep-alive-netem.md`](client-keep-alive-netem.md), 2026-12-25): C0 moved by itself in 20
-  of 20 there too on today's build, so again no arm is chosen and the command stands.
+  of 20 there on today's build, as in 16 of 20 in the first cell (*was* "20 of 20 there too"), so again no arm is chosen and the command stands.
 * **Bindings** (§4): C0 unbound; D1, E-os and E-err bound by `android_setsocknetwork` to the `netId` of the network in
   use before the switch, read from `dumpsys connectivity` before each cycle and logged.
 * **Switches**: Wi-Fi lost (`svc wifi disable` at 8 s) and Wi-Fi appears (`svc wifi enable` at 20 s), the 2026-12-10

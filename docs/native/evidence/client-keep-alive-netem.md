@@ -41,7 +41,8 @@ emulation that already shows the case is reused, and no knob is added.
   `.github/workflows/client-keep-alive-netem.yml` on this branch, pushed after this page.
 * **Read from each run's rows** by [`keep_alive_rows.py`](../../../lab/switch-client/keep_alive_rows.py) into
   `runs.tsv`: the end (`done`, or `timeout` at the run's 120 s limit); `pings=` on the end row; the resume, the first
-  `last_byte` after the `change` row, in ms from it.
+  `last_byte` after the `change` row, in ms from it, and in ms from the client's netlink `del_addr` (Wi-Fi lost), one
+  origin for every arm (added 12-25 at review: a `change` row is C0's new route but E-err's first send error).
 
 ## Predictions
 
@@ -69,21 +70,33 @@ reached, no core above 8 % busy in any second (`cpu.tsv`). Rows, `order.tsv`, th
 [`rows/2026-12-25-keep-alive-netem/`](../../../lab/switch-client/rows/2026-12-25-keep-alive-netem/); the run's artifact
 expires 2027-03-24.
 
-| arm | ends `done` | resume after the change, ms (between arms here only) | `pings=` | first datagram from `cell`, ms after Wi-Fi lost |
+| arm | ends `done` | resume after Wi-Fi lost, ms (between arms here only) | `pings=` | first datagram from `cell` at the router, ms after Wi-Fi lost; IP length |
 | --- | --- | --- | --- | --- |
-| C0 | **20 of 20** | 242–278 | 4 in all 20 | 109–134, 69–72 bytes |
-| C0-ka | 20 of 20 | 239–275 | 4 in all 20 (no PING of its own) | 110–131, 69–71 bytes |
-| E-err | 20 of 20, each `move socket=1` | 168–190 | 5 in all 20 | 109–137, 58 bytes |
+| C0 | **20 of 20** | 243–279 | 4 in all 20 | 109–134; 69–72 bytes |
+| C0-ka | 20 of 20 | 241–277 | 4 in all 20 (no PING of its own) | 110–131; 69–71 bytes |
+| E-err | 20 of 20, each `move socket=1` | 243–278 | 5 in all 20 | 109–137; 58 bytes |
+
+*Corrected 12-25 at review.* The resume column *was* "after the change": 242–278, 239–275 and 168–190 ms, each from its
+arm's own `change` row, which is C0's new route (about 1.5 ms after Wi-Fi lost) but E-err's first send error (67–96 ms
+after it), so it compared two clocks; it is now from the client's `del_addr` for every arm (`resume_from_lost_ms` in
+`runs.tsv`). The capture column *was* "first datagram from `cell`, ms after Wi-Fi lost" with "bytes": the capture is
+the router's `r-srv`, so it is when the datagram reached the router, after `cell`'s 40 ms on the client's side, and the
+length is the IP packet's (UDP payload 41–44 and 30).
 
 * **The predictions.** C0 missed: it died in 0 of 20, not at least 18. C0-ka held (`done` 20 of 20), but its keep-alive
-  never fired: it moved as C0 did, before its 1.5 s. E-err held on `done`; its resume was below C0-ka's in all 20.
+  never fired: it moved as C0 did, before its 1.5 s. E-err held on `done`; on the one origin its resume was below C0-ka's in 8 of 20 and C0's in 13 of 20, the three arms
+  within 241–279 ms: a tie on this cell, not a lead for migration (*was* "below C0-ka's in all 20", from each arm's own
+  `change` row).
 * **The case is gone, not only from this cell.** The same driver, cell and arm killed C0's fill in 19 of 20 on 12-22
   (`migration-arms-emulated.md`, at `b76b09bcc`); here, at `b231eb140`, in 0 of 20. Between the two the switch client
   changed (19 commits under `lab/switch-client/src`) and the server gained the quinn-proto patch that keeps a new BBR out of
   ProbeRtt at its start (`ad291e2c1`); which of them, if either, moved C0 is **not tested**. The runner's processor differs
   too (Intel on 12-22).
 * **What moved C0** (*theory*, from the captures: QUIC's payload is not read): in every C0 run the client's first datagram
-  from `cell` left 109–134 ms after Wi-Fi lost, small, before any keep-alive could fire. That is near one probe timeout
+  from `cell` reached the router 109–134 ms after Wi-Fi lost (*measured*), so it left the client about 69–94 ms after
+  (*derived*, less `cell`'s 40 ms), small, before any keep-alive could fire (*was* "left 109–134 ms after"). E-err's
+  first send error came 67–96 ms after Wi-Fi lost: the same probe, failing on E-err's bound socket and leaving by `cell`
+  on C0's unbound one (*theory*, consistent). That is near one probe timeout
   of the old path (a 40 ms round trip, its variance and quinn's 25 ms ACK delay), so the client had something
   ack-eliciting in flight (a flow-control credit, say) and its probe left by the route now via `cell`; the server then
   validated the new address (`migration initiated` in `server.log`) and resent.
