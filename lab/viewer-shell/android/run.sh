@@ -2,7 +2,8 @@
 # Every visit of docs/native/evidence/viewer-in-app-shell.md on the booted emulator, rows appended to OUT/rows.jsonl.
 #   lab/viewer-shell/android/run.sh SERIES.sbnd METADATA.json WEBVIEW_LABEL   adb on PATH; GRADLE= the gradle command;
 #   series-server, loopback-relay and client/transport/ts/dist/{ws,app}-session.js built; LINK= ws (default), messages or
-#   shared: the page's link to the frames, docs/native/evidence/viewer-without-socket.md, which adds the change visit
+#   shared: the page's link to the frames, docs/native/evidence/viewer-without-socket.md, which adds the change visit;
+#   or fallback, the `ts` client to the server (serve.sh)
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
@@ -18,7 +19,7 @@ mkdir -p "$OUT"
 source "$HERE/../serve.sh"
 # Waited on, so the next arm's server finds its ports free.
 trap 'kill "${SERVED[@]}" 2>/dev/null || true; wait "${SERVED[@]}" 2>/dev/null || true; adb reverse --remove-all || true' EXIT
-LINK=$([[ $LINK == ws ]] && echo ws || echo port) serve "$SBND" "$METADATA" "$OUT/host-$LABEL-$LINK"
+LINK=$([[ $LINK == ws || $LINK == fallback ]] && echo "$LINK" || echo port) serve "$SBND" "$METADATA" "$OUT/host-$LABEL-$LINK"
 adb reverse "tcp:$RELAY_PORT" "tcp:$RELAY_PORT"
 
 mkdir -p "$OUT/drive" && cp "$HERE/../drive.js" "$OUT/drive/"
@@ -110,5 +111,5 @@ for round in $(seq "$ROUNDS"); do
   visit "$round" again check "$CHECK"
   adb shell pm clear "$PKG" >/dev/null
   visit "$round" return return "/client/viewer/index.html?preset=on-demand"
-  [[ $LINK == ws ]] || change "$round"
+  [[ $LINK == ws || $LINK == fallback ]] || change "$round"
 done

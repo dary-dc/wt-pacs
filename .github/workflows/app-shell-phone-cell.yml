@@ -172,7 +172,10 @@ jobs:
         run: |
           mkdir -p kit
           # tree, LINK, series, APK name: the site each shell bundles comes from serve.sh, as in run.sh.
-          for build in .:ws:dbts_a1:viewer-shell-dbts_a1 kept:port:dbts_a1:kept-dbts_a1 kept:port:dbts_b_max:kept-dbts_b_max; do
+          # SERVER_HOST: the fallback form's server as the emulator reaches this host (serve.sh).
+          export SERVER_HOST=10.0.2.2
+          for build in .:ws:dbts_a1:viewer-shell-dbts_a1 .:fallback:dbts_a1:viewer-shell-fallback-dbts_a1 kept:port:dbts_a1:kept-dbts_a1 \
+            kept:port:dbts_b_max:kept-dbts_b_max; do
             IFS=: read -r tree link series name <<< "$build"
             ROOT="$(cd "$tree" && pwd)"
             source "$ROOT/lab/viewer-shell/serve.sh"
@@ -206,12 +209,13 @@ jobs:
           adb shell dumpsys webviewupdate | grep -i "current webview package" | tee out/stock-webview.txt
           APK=kit/viewer-shell-dbts_a1.apk ROUNDS=1 OUT=out/vs lab/viewer-shell/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json stock
           python3 lab/viewer-shell/verdict.py out/vs/rows.jsonl | tee out/vs/verdict.txt
-      - name: Dry run, A5, the shell with the server's UDP port dropped, 5 visits
+      - name: Dry run, A5, the shell's fallback form with UDP passing then dropped, 5 visits each
         if: always()
         run: |
           sleep 5
-          APK=kit/viewer-shell-dbts_a1.apk OUT=out/udp-dropped lab/viewer-shell/android/udp_dropped.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json stock
-          python3 lab/viewer-shell/sessions.py out/udp-dropped/rows.jsonl out/udp-dropped/host-stock-ws/relay.log | tee out/udp-dropped/sessions.txt
+          APK=kit/viewer-shell-fallback-dbts_a1.apk DROP=0 OUT=out/udp-passing lab/viewer-shell/android/udp_dropped.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json stock || true
+          sleep 5
+          APK=kit/viewer-shell-fallback-dbts_a1.apk OUT=out/udp-dropped lab/viewer-shell/android/udp_dropped.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json stock
           sudo iptables -S INPUT | tee out/udp-dropped/rule-after.txt
       - name: Dry run, the app's cost on dbts_a1, one round
         if: always()
@@ -263,9 +267,9 @@ jobs:
             out/vs/host-*/*.log
             out/cost-*/rows.jsonl
             out/cost-*/*/before.jsonl
-            out/udp-dropped/*.txt
-            out/udp-dropped/rows.jsonl
-            out/udp-dropped/host-*/*.log
+            out/udp-*/*.txt
+            out/udp-*/rows.jsonl
+            out/udp-*/host-*/*.log
             out/cost-*/verdict.json
             out/cost-*/compose-verdict.jsonl
             out/cost-*/device-arms.txt
