@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 20:59 UTC
-heartbeat: 2026-12-25 22:34 UTC
+heartbeat: 2026-12-25 23:04 UTC
 by: era9wYme
 outputs: claude/native-transport-arms-change 1d974a23a, draft PR 925
 
 ## Resume
 
+2026-12-25 23:04 UTC: Counted job run 51855914214 at 1d974a23a in its visits (23:04). Next: its artifact into rows/counted/, §12.6, design line, lines doc, done.
 2026-12-25 22:34 UTC: Counted job run 51855914214 at 1d974a23a still in its visits. Next: download its artifact into lab/native-transport-change/rows/counted/, §12.6 results, design line, lines doc, done.
 2026-12-25 22:14 UTC: 1d974a23a: pilots done (rows/pilot-1, pilot-3), §12 amended before counted rows; counted job (mutant then 10 rounds) run 51855914214 in flight. Next: download its artifact into lab/native-transport-change/rows/counted/, write §12.6 results, design line, lines doc, done.
 2026-12-25 22:00 UTC: Pilot 2 (51852236329) stopped at the switch-client's '-' columns; fixed 0c950db8c, pilot 3 in flight. Next: read it; then plan.json mutant, then counted.
