@@ -120,6 +120,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | APP-SHELL-PHONE-CELL-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 20:35 | APP-SHELL-PHONE-CELL done | blind, §Reviews; not merged | 12-28 20:00 |
 | APP-SHELL-PHONE-CELL-FIX (appended by APP-SHELL-PHONE-CELL-REVIEW, 12-24: B1 §A5 not built, B2 other apps' web view processes in the page kept's cost and kills) | 12-24 23:55 | — | `claude/app-shell-phone-cell`, PR 844 updated | 12-28 12:00 |
 | APP-SHELL-PHONE-CELL-FIX-REVIEW (appended by APP-SHELL-PHONE-CELL-REVIEW, 12-24) | 12-24 23:55 | APP-SHELL-PHONE-CELL-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
+| APP-SHELL-WEBSOCKET-FALLBACK (appended by APP-SHELL-PHONE-CELL-FIX, 12-25: the shell's page has no WebSocket to the server, so A5 cannot test §5's claim) | 12-25 01:30 | — | `claude/app-shell-phone-cell`, PR 844 updated | 12-28 12:00 |
+| APP-SHELL-WEBSOCKET-FALLBACK-REVIEW (appended by APP-SHELL-PHONE-CELL-FIX, 12-25) | 12-25 01:30 | APP-SHELL-WEBSOCKET-FALLBACK done; APP-SHELL-PHONE-CELL-FIX-REVIEW done | blind, §Reviews; not merged | 12-29 12:00 |
 | NATIVE-FIRST-VERSION-PHONE-ARM (appended by PHONE-PLAN-NATIVE, 12-24: sitting N's reconnect arm is not the version that would ship) | 12-24 20:35 | — | `claude/native-first-version-phone-arm` from `claude/native-shared-switch-parts`: arm `F` in `phone.py`, the client for the phone from CI; draft PR into `claude/native-shared-switch-parts` | 12-28 12:00 |
 | NATIVE-FIRST-VERSION-PHONE-ARM-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 20:35 | NATIVE-FIRST-VERSION-PHONE-ARM done | blind, §Reviews; not merged | 12-28 20:00 |
 | NATIVE-KEEP-ALIVE-ARM (appended by NATIVE-FIRST-VERSION-PHONE-ARM-REVIEW, 12-24: sitting N's keep-alive arm, and `F` is `D1`) | 12-24 21:20 | — | `claude/native-keep-alive-arm` from `claude/native-first-version-phone-arm`: arm `E-os-ka` in `phone.py`, the client for the phone from CI; draft PR into `claude/native-first-version-phone-arm` | 12-28 12:00 |
@@ -7108,6 +7110,26 @@ owed). *Checked by:* the dry run's rows; nothing timed quoted as a phone's. Ends
 
 Blind, §Reviews: B1, B2, M1, M2 closed against the findings; the new tests mutated; nothing else changed; ends "ready to
 merge: branch, commit" or fix rows.
+
+### APP-SHELL-WEBSOCKET-FALLBACK (appended by APP-SHELL-PHONE-CELL-FIX, 2026-12-25)
+
+*Found* (`docs/native/evidence/viewer-in-app-shell.md` §A network that drops UDP, on `claude/app-shell-phone-cell`, read
+in the code): the shell's page cannot fall back to a WebSocket to the server: its transport file names `client ws` to the
+loopback relay (the viewer gives a fallback to `ts` only), the relay's leg to the server is QUIC, its CSP's `connect-src`
+admits `ws://127.0.0.1:*` only, and its server has no `--websocket`. So the plan's A5 fails by construction and says
+nothing of the decision page's §5 claim. *Decides:* whether A5 can be sat as a test of the claim.
+*Plan, simplest first.* (1) A `LINK=fallback` form of the shell, the fewest lines: `serve.sh` writes the product's `ts`
+client, `wt_url` and `ws_url` the server's own, the server started with `--websocket`; the shell's `connect-src` names the
+server's origin for that form only; argued from the code whether the shell's `onReceivedSslError` covers a `wss:` with
+the lab's certificate, else the form's cost said. (2) `udp_dropped.sh` runs that form; the void rule unchanged; 5 visits.
+(3) Run once on the emulator in the phone cell's workflow, with and without the rule: without it WebTransport, with it the
+WebSocket (`overWebSocket` in the result), each exact. (4) The plan's A5 names the form, in the same push as the page.
+*Checked by:* the emulator's rows, behaviour only; no time quoted as a phone's. Ends with the plain-prose explanation.
+
+### APP-SHELL-WEBSOCKET-FALLBACK-REVIEW
+
+Blind, §Reviews: the form gives the claim's path and no other change; the emulator's two runs read from their rows; ends
+"ready to merge: branch, commit" or fix rows.
 
 ### NATIVE-FIRST-VERSION-PHONE-ARM (appended by PHONE-PLAN-NATIVE, 2026-12-24)
 
