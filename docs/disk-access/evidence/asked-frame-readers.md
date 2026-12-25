@@ -260,7 +260,7 @@ so `summary.py` marks `s16` **SATURATED** and judges no wait there (§Saturation
   (not part of prediction 1) every wait contrast is a tie on both hosts; the pool's A/A resolution at `s1` p50 is
   63 % on x64 (A1 2.23 ms against A1aa 2.85 ms), so that cell resolves nothing finer.
 * *Ring against pool on CPU a frame:* **a tie** at 1 and 16 sessions, one slot and four, on both hosts: medians
-  −1.3 % to +1.2 % on x64 (resolution 1.9–2.1 %), −4.2 % to −0.6 % on arm64 (resolution 2.3–4.5 %; `s1`, one slot:
+  −1.3 % to +0.2 % on x64 (resolution 1.9–2.1 %), −4.2 % to −0.6 % on arm64 (resolution 2.3–4.5 %; `s1`, one slot:
   −4.2 % against 4.5 %, signs 100 %, the nearest to resolving). Within the prediction ("a tie or ring lower by ≤ ~9 %").
   Server CPU a frame: 453–457 µs at `s1`, 361–367 µs at `s16` on x64; 537–571 and 480–488 µs on arm64.
 * *Threads:* ring arms flat at 3–4 on both hosts. Pool arms: on x64 they rise from 1 to 16 sessions (A1 3.5 → 8.5,
@@ -270,7 +270,7 @@ so `summary.py` marks `s16` **SATURATED** and judges no wait there (§Saturation
 * Every other contrast (reads at once, names advised) is a tie on CPU a frame at both counts on both hosts.
 
 **Verdict, scoped:** on these two runners, forced misses, loopback, 164 kB frames, 1 and 16 sessions: the ring and the
-pool cost the same CPU a frame to within ~2–5 %, and the ring holds fewer threads. Nothing about wait under load
+pool cost the same CPU a frame to within ~2–5 %, and the ring holds no more threads than the pool (fewer on x64 at 16 sessions). Nothing about wait under load
 (saturated at 16, nothing above), and nothing about a device (past RAM stays with the protocol's named hosts). The
 part of prediction 1 that this run can test is not refuted.
 
@@ -278,5 +278,5 @@ part of prediction 1 that this run can test is not refuted.
 ARM. Two things came out. First, the test script as written cannot go past 16 readers at once, because the server
 correctly refuses more than 16 sessions from one address and the test runs everything from one address; a fix to the
 script is queued. Second, at 1 and 16 readers, the two ways of reading the disk (the ring and the thread pool) cost
-the same processor time per image, and the ring uses fewer threads. With only one core each for server and client,
+the same processor time per image, and the ring never uses more threads. With only one core each for server and client,
 16 readers already fill the machine, so these runs say nothing yet about which way makes a reader wait less.
