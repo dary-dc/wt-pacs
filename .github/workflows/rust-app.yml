@@ -155,9 +155,10 @@ jobs:
           cargo build -q --release -p series-server
           PATH="/tmp/venv/bin:$PATH" lab/compose-app/core/decoders.sh android /tmp/decoders
           BIN="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
-          # Slint's Android backend compiles its Java helper with these at build time.
+          # Slint's Android backend compiles its Java helper with JAVA_HOME and ANDROID_HOME; a C++ part of its tree needs libc++.
           (cd lab && JAVA_HOME="$JDK" ANDROID_HOME="$ANDROID_HOME" CC_x86_64_linux_android="$BIN/x86_64-linux-android26-clang" \
             AR_x86_64_linux_android="$BIN/llvm-ar" CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$BIN/x86_64-linux-android26-clang" \
+            CARGO_TARGET_X86_64_LINUX_ANDROID_RUSTFLAGS="-C link-arg=-lc++_static -C link-arg=-lc++abi" \
             INGEST_BUILD=/tmp/decoders cargo rustc -q --release -p rust-app --lib --target x86_64-linux-android --crate-type cdylib)
           mkdir -p out
           JDK="$JDK" lab/rust-app/android/build.sh target/x86_64-linux-android/release/librust_app.so /tmp/decoders/payload/libdecode.so /tmp/rust-app.apk
