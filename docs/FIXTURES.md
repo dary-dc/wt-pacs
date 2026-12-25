@@ -127,8 +127,10 @@ is the owner's design call.
 The gate's step from a real stack to the page (`scripts/stacks_end_to_end.sh`): `usb_cine`, `usb_cine_rgb` and
 `dbts_a1` of §AV1 data, each through `from_dicom.py`, its bundle's `digests` held to the set's pin in
 `lab/av1/data.json` (every frame's XXH3-64 the fetched frame's), then served and opened by the viewer's page check
-(`client/viewer/check.mjs`) in the page and in the view worker, failing unless every pinned frame is received and
-exact. `dbts_a1` enters as its pinned DICOM object; the two clips are AVI, so each enters as one multi-frame US object
+(`client/viewer/check.mjs`) in the page and in the view worker, failing unless the memory window of the default preset,
+*nearby*, is received and exact. For these sets the window is the whole set (derived: 256 MiB holds 1024 of `usb_cine`'s
+512² 8-bit frames, 341 of `usb_cine_rgb`'s in colour, 65 of `dbts_a1`'s 1142×1785 at 16 bits, against 64, 64 and 56).
+`dbts_a1` enters as its pinned DICOM object; the two clips are AVI, so each enters as one multi-frame US object
 written from its pinned frames (`ingest/from-dicom/stack_fixture.py`, 8-bit, MONOCHROME2 or RGB). The gate skips it
 by name until the three sets are fetched, 1.7 GB in all, 1.5 GB of it the clips' zip (the gate workflow fetches them
 on a cache miss and keeps the sets, not the zip):

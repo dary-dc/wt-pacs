@@ -30,6 +30,7 @@ APIs' (§Waits), §PRs' drafts, `claude/device-round-3`, `claude/phone-run`.
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751) in `claude/release-gather-5`.
+12-24: the viewer and stacks checks expect the preset's window: `claude/check-windowed-series-fix`, draft #786 on #773.
 
 **Known, not carried by a row:**
 
