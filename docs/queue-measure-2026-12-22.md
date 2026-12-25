@@ -1290,6 +1290,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | KEEP-ALIVE-IDLE-CELL-REVIEW | 12-25 17:50 | KEEP-ALIVE-IDLE-CELL done | blind, §Reviews; not merged | 12-29 20:00 |
 | DISK-READERS-FORCED-ON-RUNNERS (appended by CHOICES-OWED-A-MEASUREMENT, 12-25: items 12 and 13, the mechanism half) | 12-25 17:50 | — | `claude/disk-readers-runners` from `claude/disk-readers` `461b927e0`: a workflow, the rows, a dated Results section; a draft PR into `claude/disk-readers` | 12-29 12:00 |
 | DISK-READERS-FORCED-ON-RUNNERS-REVIEW | 12-25 17:50 | DISK-READERS-FORCED-ON-RUNNERS done | blind, §Reviews; not merged | 12-29 20:00 |
+| DISK-READERS-ADMISSION-FIX (appended by DISK-READERS-FORCED-ON-RUNNERS, 12-25: 64 and 256 sessions refused by the server's admission bound; a failed cell leaves its server and sampler running) | 12-25 23:30 | — | `claude/disk-readers-admission-fix` from `claude/disk-readers-runners`; `run.sh`, then the forced run at the defaults on both runners, a dated Results section; a draft PR into `claude/disk-readers` | 12-29 12:00 |
+| DISK-READERS-ADMISSION-FIX-REVIEW | 12-25 23:30 | DISK-READERS-ADMISSION-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | KEEP-ALIVE-IDLE-CELL-FIX (appended by CHOICES-OWED-A-MEASUREMENT-REVIEW, 12-25: Chromium pings every 15 s, so the cell's off arm is predicted not to redial) | 12-25 20:50 | KEEP-ALIVE-IDLE-CELL done | the cell's page on `claude/keep-alive-idle-cell`, a draft PR into `claude/release-v0`; `docs/queue/CHOICES-OWED-A-MEASUREMENT/page.md` §10, §17 and its plain words corrected in place on this branch | 12-29 12:00 |
 | KEEP-ALIVE-IDLE-CELL-FIX-REVIEW | 12-25 20:50 | KEEP-ALIVE-IDLE-CELL-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | NATIVE-IDLE-PHONE-TOOLS (appended by KEEP-ALIVE-IDLE-CELL-FIX, 12-25: the re-scoped cell's three tools) | 12-25 22:30 | KEEP-ALIVE-IDLE-CELL-FIX-REVIEW done | `claude/keep-alive-idle-cell`, PR 917 updated | 12-30 12:00 |
@@ -9535,6 +9537,24 @@ protocol's named hosts. If the workflow's push is refused, `blocked` with the re
 ### DISK-READERS-FORCED-ON-RUNNERS-REVIEW
 
 As §Reviews: recompute the summary from `rows.tsv` on both hosts; the A/As' spread against every contrast judged.
+
+
+### DISK-READERS-ADMISSION-FIX (appended by DISK-READERS-FORCED-ON-RUNNERS, 2026-12-25)
+
+*Plan.* Found (`docs/disk-access/evidence/asked-frame-readers.md` §Results 2026-12-25, rows under
+`lab/disk-readers/rows/2026-12-25-runners/as-written/`): every session of `lab/disk-readers/run.sh` comes from
+127.0.0.1, the server admits 16 a client address (`--max-sessions-per-address`, `server/src/transport/admission.rs`),
+so the protocol's 64- and 256-session cells are refused on every host; and on that error `run.sh` exits (`set -e`) with
+the cell's server and thread sampler still running, so a piped run hangs (2 h 10 min on both runners). Decided: the
+simplest form that runs the protocol's counts. Options, simplest first: (a) `cell` passes the server's existing
+`--max-sessions` and `--max-sessions-per-address` at twice the cell's sessions (no cell crowded, every cell alike;
+no new flag, no server change); (b) one `trap` in `run.sh` that kills the cell's server and sampler on any exit,
+which replaces nothing but stops the hang. Both; nothing else in the protocol changes, and the page's §Protocol says
+the admission bounds in one line. Checked: `run.sh --quick` with `SESSIONS="1 64"` runs to its summary in a container;
+a cell made to fail (a wrong `--series`) exits at once with no process left (`pgrep series-server`), the mutation
+(the trap removed) hangs. Then the forced regime at the script's defaults on both runners through
+`claude/disk-readers-runners`' workflow (its `SESSIONS` line removed), rows committed, a dated Results section judging
+prediction 1 at 64 and 256 as DISK-READERS-FORCED-ON-RUNNERS's brief says, `SATURATED` as the script marks it.
 
 ### KEEP-ALIVE-IDLE-CELL-FIX (appended by CHOICES-OWED-A-MEASUREMENT-REVIEW, 2026-12-25)
 
