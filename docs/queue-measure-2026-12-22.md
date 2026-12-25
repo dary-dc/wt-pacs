@@ -1327,6 +1327,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | FRAME-BUFFER-REUSE-THEORY-REVIEW | 12-25 22:00 | FRAME-BUFFER-REUSE-THEORY done | blind, §Reviews; not merged | 12-30 20:00 |
 | SITTING-B1-READING (the browser's recovery after a lost Wi-Fi: two definitions, 56 ms and 1.55 s; the app's notice counted from two OS lines) | 12-25 22:20 | — | `docs/queue/SITTING-B1-READING/page.md` on the ledger; the committed rows read again, nothing run | 12-28 12:00 |
 | SITTING-B1-READING-REVIEW | 12-25 22:20 | SITTING-B1-READING done | blind, §Reviews | 12-28 20:00 |
+| SILENT-SESSION-AT-A-MOVE (appended by SITTING-B1-READING, 12-25: a dead session the browser kept open waited the 3 s stall after the page heard mobile data, 1 of 28 losses) | 12-25 23:50 | SITTING-B1-READING-REVIEW done | `claude/silent-session-at-a-move` from `claude/release-v0`; tests that fail first; a draft PR into it | 12-29 12:00 |
+| SILENT-SESSION-AT-A-MOVE-REVIEW | 12-25 23:50 | SILENT-SESSION-AT-A-MOVE done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 20:00 |
 | CONTROLLERS-BY-THEIR-SPEC (each congestion controller characterised from its RFC or draft against our traffic and wireless links; first of the controller decision) | 12-25 22:20 | — | theory, `docs/transport/controllers.md` §The specifications, on `claude/controllers-by-spec` from `claude/release-v0`, a draft PR into it | 12-27 12:00 |
 | CONTROLLERS-BY-THEIR-SPEC-REVIEW | 12-25 22:20 | CONTROLLERS-BY-THEIR-SPEC done | blind, §Reviews; not merged | 12-27 20:00 |
 | CONTROLLERS-BY-THEIR-CODE (what quinn, its fork and the other stacks really implement, line by line against the specification) | 12-25 22:20 | — | theory from source, `docs/transport/controllers-in-code.md` on `claude/controllers-by-code` from `claude/release-v0`, a draft PR into it | 12-27 12:00 |
@@ -10194,6 +10196,26 @@ Nothing is run, no product change. Ends with the plain-prose explanation for the
 ### SITTING-B1-READING-REVIEW
 
 As §Reviews: the medians recomputed from the committed rows, and an advocate for each definition.
+
+### SILENT-SESSION-AT-A-MOVE (appended by SITTING-B1-READING, 2026-12-25)
+
+*Plan.* Decided by `docs/queue/SITTING-B1-READING/page.md` §3 on the ledger: in 1 of 24 valid opens (1 of 28 losses) Chrome
+did not close the WebTransport session at a Wi-Fi loss; the page heard `type cellular` at 276 ms and waited for the 3 s stall
+(`silent` at 2941 ms), its next frame read at 3650 ms against 0.85–3.2 s in the others (*measured*, one phone, n = 1).
+Options, simplest first: (1) in `networkChanged()`, a move to a new network while work is owed starts the existing
+`recycle()` (the replacement dialled while the old one may still deliver; no wait at Wi-Fi's return when the old path lives),
+and `cfg.networkChange` with its lab key goes; (2) the same with `lost(true)` (break before make); (3) nothing, if the review
+of the reading finds the case is not the browser keeping a dead session. (2) loses a live session's frame in flight at Wi-Fi's
+return; (1) does not, by `recycle()`'s design (`docs/ARCHITECTURE.md` §Recycling before the stall). Before building, read
+`docs/transport/evidence/network-change.md` §6–7: if its pre-registered protocol has the arms decided by a run not yet made,
+end `done` saying so and name the cell, building nothing. *Checked by*: a downloader test with the fake transport where the
+session neither closes nor delivers after a `change` to `cellular` with a frame owed: the frame arrives on a new session within
+one dial, not after `stallMs`; it fails on `claude/release-v0`, and the mutants (the move ignored, `none` counted as a move,
+nothing owed) fail it; `redial-after-a-drop.md` §5's test still passes. The fix names in its evidence what it removes.
+
+### SILENT-SESSION-AT-A-MOVE-REVIEW
+
+As §Reviews, the plan above beside the diff; whether option (1) changes what the network-change protocol was to decide.
 
 ### The congestion controller (the owner, 2026-12-25)
 
