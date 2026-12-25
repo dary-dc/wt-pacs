@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 14:29 UTC
-heartbeat: 2026-12-25 15:07 UTC
+heartbeat: 2026-12-25 15:08 UTC
 by: 6DmD3eJ3
-outputs: claude/zero-rtt-server-cost, 3e57a167f, PR 857
+outputs: claude/zero-rtt-server-cost, aa4da1049, PR 857
 
 ## Resume
 
+2026-12-25 15:08 UTC: 12-25 15:30: CI found THIRD_PARTY_NOTICES stale (bloom brings 5 crates, page said 2): regenerated + page corrected at aa4da1049. Waiting on CI's gate for aa4da1049; then the result. Commands: gh api repos/dary-dc/wt-pacs/commits/aa4da1049/check-runs
 2026-12-25 15:07 UTC: 12-25 15:20: clock-patch run done (rows in docs/transport/evidence/zero-rtt-server-cost/clock/, not yet committed): base-clock 3.10, early-clock 3.08, base 4.04, early 4.38. Next: page results+verdict, commit, CI, result.
 2026-12-25 15:02 UTC: 12-25 15:10: the fix exists as PR 785 (bbr-clock-at-start, owner's); my appended rows withdrawn. Protocol for early on PR 785's patch pushed 3e57a167f. Next: build base-clock, early-clock in scratch, run CELLS=used:2 10 rounds, then page + verdict, result.
 2026-12-25 14:58 UTC: 12-25 15:35: cause read and written at 9694bb2db (page §Why the early 262 144 B cell is slower, verdict, design.md, native.md; m1 m2 m3 done). Next: the tests' mutants redone on the merged tree; CI on 9694bb2db; append the BBR-start fix row + review to queue-measure; result.
