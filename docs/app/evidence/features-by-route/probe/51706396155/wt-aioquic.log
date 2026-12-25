@@ -1,0 +1,148 @@
+webtransport on udp 8444, settings H3Connection
+quic [216c6ed762dbe1b7] Negotiated protocol version 0x00000001 (VERSION_1)
+alpn chosen, h3
+quic [216c6ed762dbe1b7] ALPN negotiated protocol h3
+handshake completed, the client's Finished verified
+client settings {'0x1': 16383, '0x7': 100, '0x33': 1, '0x59cf455a2': 4027904524, '0xc671706a': 1, '0x14e9cd29': 1, '0x2b61': 8388608, '0x2b64': 100, '0x2b65': 100}
+quic [216c6ed762dbe1b7] Stream 0 reset by peer (error code 268, final size 0)
+quic [216c6ed762dbe1b7] Connection close received (code 0x100, reason )
+quic [8cf95f36403599fe] Negotiated protocol version 0x00000001 (VERSION_1)
+alpn chosen, h3
+quic [8cf95f36403599fe] ALPN negotiated protocol h3
+handshake completed, the client's Finished verified
+client settings {'0x1': 16383, '0x7': 100, '0x33': 1, '0x66d9cd294': 4280708900, '0xc671706a': 1, '0x14e9cd29': 1, '0x2b61': 8388608, '0x2b64': 100, '0x2b65': 100}
+quic [8cf95f36403599fe] Stream 0 reset by peer (error code 268, final size 0)
+quic [8cf95f36403599fe] Connection close received (code 0x100, reason )
+closed, code 0x100, frame None, reason ''
+closed, code 0x100, frame None, reason ''
+quic [83a72b02bc26254d] Negotiated protocol version 0x00000001 (VERSION_1)
+alpn chosen, h3
+quic [83a72b02bc26254d] ALPN negotiated protocol h3
+handshake completed, the client's Finished verified
+client settings {'0x1': 16383, '0x7': 100, '0x33': 1, '0x1ef820f006': 3502848009, '0xc671706a': 1, '0x14e9cd29': 1, '0x2b61': 8388608, '0x2b64': 100, '0x2b65': 100}
+quic [83a72b02bc26254d] Stream 0 reset by peer (error code 268, final size 0)
+quic [83a72b02bc26254d] Connection close received (code 0x100, reason )
+quic [545edafb29378b8b] Negotiated protocol version 0x00000001 (VERSION_1)
+alpn chosen, h3
+quic [545edafb29378b8b] ALPN negotiated protocol h3
+handshake completed, the client's Finished verified
+client settings {'0x1': 16383, '0x7': 100, '0x33': 1, '0x21ee6668': 2111699460, '0xc671706a': 1, '0x14e9cd29': 1, '0x2b61': 8388608, '0x2b64': 100, '0x2b65': 100}
+quic [545edafb29378b8b] Stream 0 reset by peer (error code 268, final size 0)
+quic [545edafb29378b8b] Connection close received (code 0x100, reason )
+closed, code 0x100, frame None, reason ''
+closed, code 0x100, frame None, reason ''
+quic [113453981199af9b] Negotiated protocol version 0x00000001 (VERSION_1)
+alpn chosen, h3
+quic [113453981199af9b] ALPN negotiated protocol h3
+handshake completed, the client's Finished verified
+client settings {'0x1': 16383, '0x7': 100, '0x33': 1, '0x12740b4397': 309467613, '0xc671706a': 1, '0x14e9cd29': 1, '0x2b61': 8388608, '0x2b64': 100, '0x2b65': 100}
+quic [113453981199af9b] Stream 0 reset by peer (error code 268, final size 0)
+quic [113453981199af9b] Connection close received (code 0x100, reason )
+quic [57811c2ed0c38c4b] Negotiated protocol version 0x00000001 (VERSION_1)
+alpn chosen, h3
+quic [57811c2ed0c38c4b] ALPN negotiated protocol h3
+handshake completed, the client's Finished verified
+client settings {'0x1': 16383, '0x7': 100, '0x33': 1, '0x5d882180b': 3458621884, '0xc671706a': 1, '0x14e9cd29': 1, '0x2b61': 8388608, '0x2b64': 100, '0x2b65': 100}
+quic [57811c2ed0c38c4b] Stream 0 reset by peer (error code 268, final size 0)
+quic [57811c2ed0c38c4b] Connection close received (code 0x100, reason )
+closed, code 0x100, frame None, reason ''
+closed, code 0x100, frame None, reason ''
+quic [7f534492b5457f5f] Negotiated protocol version 0x00000001 (VERSION_1)
+alpn chosen, h3
+quic [7f534492b5457f5f] ALPN negotiated protocol h3
+handshake completed, the client's Finished verified
+client settings {'0x1': 16383, '0x7': 100, '0x33': 1, '0x139da2be03': 538896886, '0xc671706a': 1, '0x14e9cd29': 1, '0x2b61': 8388608, '0x2b64': 100, '0x2b65': 100}
+quic [7f534492b5457f5f] Stream 0 reset by peer (error code 268, final size 0)
+quic [7f534492b5457f5f] Connection close received (code 0x100, reason )
+quic [7bff43251208d378] Negotiated protocol version 0x00000001 (VERSION_1)
+alpn chosen, h3
+quic [7bff43251208d378] ALPN negotiated protocol h3
+handshake completed, the client's Finished verified
+client settings {'0x1': 16383, '0x7': 100, '0x33': 1, '0x156cc9ca4e': 3094784989, '0xc671706a': 1, '0x14e9cd29': 1, '0x2b61': 8388608, '0x2b64': 100, '0x2b65': 100}
+quic [7bff43251208d378] Stream 0 reset by peer (error code 268, final size 0)
+quic [7bff43251208d378] Connection close received (code 0x100, reason )
+closed, code 0x100, frame None, reason ''
+closed, code 0x100, frame None, reason ''
+quic [e9bf9351c299831c] Negotiated protocol version 0x00000001 (VERSION_1)
+alpn chosen, h3
+quic [e9bf9351c299831c] ALPN negotiated protocol h3
+handshake completed, the client's Finished verified
+client settings {'0x1': 16383, '0x7': 100, '0x33': 1, '0x13f507e01c': 3503914894, '0xc671706a': 1, '0x14e9cd29': 1, '0x2b61': 8388608, '0x2b64': 100, '0x2b65': 100}
+quic [e9bf9351c299831c] Stream 0 reset by peer (error code 268, final size 0)
+quic [e9bf9351c299831c] Connection close received (code 0x100, reason )
+quic [1cf9f09d99d1771c] Negotiated protocol version 0x00000001 (VERSION_1)
+alpn chosen, h3
+quic [1cf9f09d99d1771c] ALPN negotiated protocol h3
+handshake completed, the client's Finished verified
+client settings {'0x1': 16383, '0x7': 100, '0x33': 1, '0x1efd0ddd55': 887379555, '0xc671706a': 1, '0x14e9cd29': 1, '0x2b61': 8388608, '0x2b64': 100, '0x2b65': 100}
+quic [1cf9f09d99d1771c] Stream 0 reset by peer (error code 268, final size 0)
+quic [1cf9f09d99d1771c] Connection close received (code 0x100, reason )
+closed, code 0x100, frame None, reason ''
+closed, code 0x100, frame None, reason ''
+quic [87921334413dd853] Negotiated protocol version 0x00000001 (VERSION_1)
+alpn chosen, h3
+quic [87921334413dd853] ALPN negotiated protocol h3
+handshake completed, the client's Finished verified
+client settings {'0x1': 16383, '0x7': 100, '0x33': 1, '0xaeffd500e': 120593421, '0xc671706a': 1, '0x14e9cd29': 1, '0x2b61': 8388608, '0x2b64': 100, '0x2b65': 100}
+quic [87921334413dd853] Stream 0 reset by peer (error code 268, final size 0)
+quic [87921334413dd853] Connection close received (code 0x100, reason )
+quic [7ba1849eb46ad3c3] Negotiated protocol version 0x00000001 (VERSION_1)
+alpn chosen, h3
+quic [7ba1849eb46ad3c3] ALPN negotiated protocol h3
+handshake completed, the client's Finished verified
+client settings {'0x1': 16383, '0x7': 100, '0x33': 1, '0x1af5cf9b1c': 3163262824, '0xc671706a': 1, '0x14e9cd29': 1, '0x2b61': 8388608, '0x2b64': 100, '0x2b65': 100}
+quic [7ba1849eb46ad3c3] Stream 0 reset by peer (error code 268, final size 0)
+quic [7ba1849eb46ad3c3] Connection close received (code 0x100, reason )
+closed, code 0x100, frame None, reason ''
+closed, code 0x100, frame None, reason ''
+quic [5c3df5be0cb6822c] Negotiated protocol version 0x00000001 (VERSION_1)
+alpn chosen, h3
+quic [5c3df5be0cb6822c] ALPN negotiated protocol h3
+handshake completed, the client's Finished verified
+client settings {'0x1': 16383, '0x7': 100, '0x33': 1, '0x10a0152bb9': 3338597127, '0xc671706a': 1, '0x14e9cd29': 1, '0x2b61': 8388608, '0x2b64': 100, '0x2b65': 100}
+quic [5c3df5be0cb6822c] Stream 0 reset by peer (error code 268, final size 0)
+quic [5c3df5be0cb6822c] Connection close received (code 0x100, reason )
+quic [aff6ed51dc89735a] Negotiated protocol version 0x00000001 (VERSION_1)
+alpn chosen, h3
+quic [aff6ed51dc89735a] ALPN negotiated protocol h3
+handshake completed, the client's Finished verified
+client settings {'0x1': 16383, '0x7': 100, '0x33': 1, '0xebb09928b': 2370179457, '0xc671706a': 1, '0x14e9cd29': 1, '0x2b61': 8388608, '0x2b64': 100, '0x2b65': 100}
+quic [aff6ed51dc89735a] Stream 0 reset by peer (error code 268, final size 0)
+quic [aff6ed51dc89735a] Connection close received (code 0x100, reason )
+closed, code 0x100, frame None, reason ''
+closed, code 0x100, frame None, reason ''
+quic [8a0e8c968e59533f] Negotiated protocol version 0x00000001 (VERSION_1)
+alpn chosen, h3
+quic [8a0e8c968e59533f] ALPN negotiated protocol h3
+handshake completed, the client's Finished verified
+client settings {'0x1': 16383, '0x7': 100, '0x33': 1, '0xf45de0769': 1280889923, '0xc671706a': 1, '0x14e9cd29': 1, '0x2b61': 8388608, '0x2b64': 100, '0x2b65': 100}
+quic [8a0e8c968e59533f] Stream 0 reset by peer (error code 268, final size 0)
+quic [8a0e8c968e59533f] Connection close received (code 0x100, reason )
+quic [1dcd31ecd9fcd8e7] Negotiated protocol version 0x00000001 (VERSION_1)
+alpn chosen, h3
+quic [1dcd31ecd9fcd8e7] ALPN negotiated protocol h3
+handshake completed, the client's Finished verified
+client settings {'0x1': 16383, '0x7': 100, '0x33': 1, '0x19cc087db3': 1807194561, '0xc671706a': 1, '0x14e9cd29': 1, '0x2b61': 8388608, '0x2b64': 100, '0x2b65': 100}
+quic [1dcd31ecd9fcd8e7] Stream 0 reset by peer (error code 268, final size 0)
+quic [1dcd31ecd9fcd8e7] Connection close received (code 0x100, reason )
+closed, code 0x100, frame None, reason ''
+closed, code 0x100, frame None, reason ''
+quic [ff55ca12f7d2a1e9] Negotiated protocol version 0x00000001 (VERSION_1)
+alpn chosen, h3
+quic [ff55ca12f7d2a1e9] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [ff55ca12f7d2a1e9] ALPN negotiated protocol h3
+handshake completed, the client's Finished verified
+client settings {'0x1': 16383, '0x7': 100, '0x33': 1, '0x88cb7d256': 2986445817, '0xc671706a': 1, '0x14e9cd29': 1, '0x2b61': 8388608, '0x2b64': 100, '0x2b65': 100}
+quic [ff55ca12f7d2a1e9] Stream 0 reset by peer (error code 268, final size 0)
+quic [ff55ca12f7d2a1e9] Connection close received (code 0x100, reason )
+quic [7f434be26ec9a2bc] Negotiated protocol version 0x00000001 (VERSION_1)
+alpn chosen, h3
+quic [7f434be26ec9a2bc] ALPN negotiated protocol h3
+handshake completed, the client's Finished verified
+client settings {'0x1': 16383, '0x7': 100, '0x33': 1, '0x312190e62': 2231364910, '0xc671706a': 1, '0x14e9cd29': 1, '0x2b61': 8388608, '0x2b64': 100, '0x2b65': 100}
+quic [7f434be26ec9a2bc] Stream 0 reset by peer (error code 268, final size 0)
+quic [7f434be26ec9a2bc] Connection close received (code 0x100, reason )
+closed, code 0x100, frame None, reason ''
+closed, code 0x100, frame None, reason ''
+load safari-series-server-listed-iOS-26-5-3 02:20:16
+load I-net-series-server-iOS-26-5-3 02:20:27

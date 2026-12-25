@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-25 (the gather, §In flight; threads on one frame: not carried); 2026-12-24 (reconnect-only cases, the memory rule, phones first, which phone first, Apple devices counted, an app's callbacks), 12-23 (the probe's loopback fix), 12-22 (#615's make-before-break), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-25 (the gather, §In flight; threads on one frame: not carried; the Tauri stall is tiny_http's); 2026-12-24 (Tauri built; reconnect-only cases, the memory rule, phones first, which phone first, Apple devices counted, an app's callbacks), 12-23 (the probe's loopback fix), 12-22 (#615's make-before-break), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -49,7 +49,9 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   corrected 12-22 after its blind review (iOS's binary route by the app's scheme restored), its fix review next.
 * **An app shell around the page**: Tauri 2 with a loopback relay recommended provisionally
   ([`../native/evidence/app-shell-options.md`](../native/evidence/app-shell-options.md), PRs 575 and 581, the last review
-  owed). The local link's cost, theory only ([`local-link-cost.md`](../native/evidence/local-link-cost.md), #597); the page
+  owed). Tauri 2 built (2026-12-24, `claude/app-shell-tauri-arm`, `lab/viewer-tauri/`): the viewer as the plain
+  shells on iOS and, with the localhost plugin, on Android ([`viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md));
+  draft PR 847; the 1-in-8 stall is tiny_http's pool in the plugin, not the page: a thread per connection, 0 of 60 (§Where the start stops; review owed). The local link's cost, theory only ([`local-link-cost.md`](../native/evidence/local-link-cost.md), #597); the page
   over `lab/loopback-relay` against its own session, timed in headless Chromium
   ([`relayed-page-cost.md`](../native/evidence/relayed-page-cost.md), #611; owed: its line in the native design's §Open 4).
 * **The app shell probe** (`lab/devices/app-shell-probe/`, #584 in #601): isolation, a streamed app response and every
