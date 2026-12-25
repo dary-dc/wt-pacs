@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 22:09 UTC
-heartbeat: 2026-12-25 22:14 UTC
+heartbeat: 2026-12-25 22:20 UTC
 by: GiTzUupC
-outputs: (none yet)
+outputs: claude/controllers-by-spec c3a96e943
 
 ## Plan
 Decided here: each controller's behaviour from its specification alone, against wireless links and our traffic; no choice (CONTROLLER-DECISION makes it).
@@ -15,6 +15,7 @@ Decided here: each controller's behaviour from its specification alone, against 
 Checked by: every quote with source and revision; every number labelled theory/derived/measured; the review row redoes the derivations.
 ## Resume
 
+2026-12-25 22:20 UTC: Page and script pushed on claude/controllers-by-spec c3a96e943; next: gate (line-doc size on merged scratch tree), draft PR into claude/release-v0, done
 2026-12-25 22:14 UTC: Sources fetched and read (RFC 9002/9438/9406/9330-9332/3819, BBR draft-00 and ccwg-07, Copa, Prague-04, Sprout, Anomaly, TS 23.501 v18.8.0); next: branch claude/controllers-by-spec from claude/release-v0, derive script and docs/transport/controllers.md
 2026-12-25 22:09 UTC: claimed. Next: the brief.
 
