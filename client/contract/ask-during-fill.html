@@ -63,6 +63,7 @@
       const tail = got.slice(-12).map((i, k) => `${i}@${(at[at.length - 12 + k] - at[0]).toFixed(0)}`).join(" ");
       log(`  stopped at ${short}; ${got.length - short} more within 4 s of quiet; resumedAt ${t.resumedAt} recycledAt ${t.recycledAt}; last: ${tail}`);
     }
+    const longestPause = (t) => t.slice(1).reduce((m, x, k) => Math.max(m, x - t[k]), 0);
     const served = (p, ms = 3000) => Promise.race([p.then((r) => r, () => null), sleep(ms).then(() => null)]);
 
     try {
@@ -107,6 +108,7 @@
         await quiet(() => got.length, 500);
         check(got.length === FILL, `${client}: the fill completes without being asked again (${got.length} of ${FILL})`);
         if (got.length < FILL) await saidWhy(c, got, at);
+        log(`  longest pause between frames after the ask: ${longestPause(at.slice(AT - 1)).toFixed(0)} ms`);
         check(new Set(got).size === got.length, `${client}: no frame arrives twice`);
         c.close();
       }

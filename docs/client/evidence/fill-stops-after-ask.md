@@ -24,3 +24,17 @@ run in `rows.jsonl` with the page's log and the server's session lines. On a red
 and logs how many more frames came, the last twelve arrivals with their times, and the telemetry's re-dial stamps.
 `.github/workflows/ask-during-fill-loop.yml` runs it on `ubuntu-24.04` twice: idle, and busy (one `yes` a core).
 *Behaviour, not time:* a runner's times are not a phone's, and nothing here is quoted as a reader's wait.
+
+## First run (2026-12-25, run 51732472239 at `d6d0d951e`)
+
+*Measured.* `downloader` alone, 200 runs a leg: **idle 0 red of 200, busy 0 red of 200.** Busy, 14 of 200 sessions
+lost packets on loopback (`lost` up to 705, `congestion_events` up to 12) and every fill still completed. Rows:
+[`raw/fill-stops-after-ask-1.jsonl`](raw/fill-stops-after-ask-1.jsonl). Scope: one runner image, the synthetic series,
+the debug server; the failing gate ran the page fifth on its server, after three refusal pages and the raw `ts` page.
+
+## Second run, protocol (2026-12-25, before it)
+
+The gate's order on one server, `ts downloader ws downloader-ws` each run (the WASM pair needs a `wasm-pack` build the
+loop does not make), 200 runs a leg, idle and busy. Every downloader page now logs its longest pause between frames
+after the ask, so a green run shows its margin to the 500 ms wait. *Prediction, timing:* some pause near 500 ms on a
+runner; *defect:* a red whose rest never comes in the 4 s more, or comes by a re-dial.

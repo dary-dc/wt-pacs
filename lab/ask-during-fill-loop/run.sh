@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # client/contract/ask-during-fill.html N times on run_wire.sh's server and series, one row per run in run/rows.jsonl:
 # the page's log and the server's session lines of that run. docs/client/evidence/fill-stops-after-ask.md
-# usage: run.sh [N] [CLIENT]
+# usage: run.sh [N] [CLIENT...], each run driving the clients in their order
 set -euo pipefail
 N=${1:-200}
-CLIENT=${2:-downloader}
+CLIENTS=("${@:2}")
+[[ ${#CLIENTS[@]} -gt 0 ]] || CLIENTS=(downloader)
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="$ROOT/lab/ask-during-fill-loop/run"
 cd "$ROOT"
@@ -37,13 +38,15 @@ WT="wt=https://127.0.0.1:$WT_PORT/&hash=$CERT_HASH"
 : > "$OUT/rows.jsonl"
 red=0
 for k in $(seq "$N"); do
-  from=$(wc -l < "$T/server.log")
-  rc=0
-  page=$(node client/contract/drive_page.cjs "http://127.0.0.1:$PORT/client/contract/ask-during-fill.html?client=$CLIENT&$WT" 2>/dev/null) || rc=$?
-  sleep 0.2
-  [[ $rc -eq 0 ]] || red=$((red + 1))
-  tail -n +"$((from + 1))" "$T/server.log" | grep "session " | sed 's/\x1b\[[0-9;]*m//g' |
-    jq -cRn --argjson run "$k" --argjson rc "$rc" --arg client "$CLIENT" --arg page "$page" \
-      '{run: $run, client: $client, red: ($rc != 0), page: ($page | split("\n") | map(select(length > 0))), server: [inputs]}' >> "$OUT/rows.jsonl"
+  for client in "${CLIENTS[@]}"; do
+    from=$(wc -l < "$T/server.log")
+    rc=0
+    page=$(node client/contract/drive_page.cjs "http://127.0.0.1:$PORT/client/contract/ask-during-fill.html?client=$client&$WT" 2>/dev/null) || rc=$?
+    sleep 0.2
+    [[ $rc -eq 0 ]] || { red=$((red + 1)); echo "red: run $k $client"; }
+    tail -n +"$((from + 1))" "$T/server.log" | { grep "session " || true; } | sed 's/\x1b\[[0-9;]*m//g' |
+      jq -cRn --argjson run "$k" --argjson rc "$rc" --arg client "$client" --arg page "$page" \
+        '{run: $run, client: $client, red: ($rc != 0), page: ($page | split("\n") | map(select(length > 0))), server: [inputs]}' >> "$OUT/rows.jsonl"
+  done
 done
-echo "ask-during-fill ($CLIENT): red $red of $N"
+echo "ask-during-fill (${CLIENTS[*]}): red $red of $((N * ${#CLIENTS[@]}))"
