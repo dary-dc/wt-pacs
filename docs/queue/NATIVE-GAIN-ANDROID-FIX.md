@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 20:53 UTC
-heartbeat: 2026-12-25 22:00 UTC
+heartbeat: 2026-12-25 22:26 UTC
 by: axoaWNuD
-outputs: claude/native-gain-android, f30e29eaf, PR 890
+outputs: claude/native-gain-android, 527deebdb, PR 890
 
 ## Resume
 
@@ -16,3 +16,9 @@ outputs: claude/native-gain-android, f30e29eaf, PR 890
 2026-12-25 20:53 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. B1 is closed on `claude/native-gain-android` at `527deebdb` (draft PR 890). Every arm's cut is now one device-side command, `lab/native-gain/cut.c`, which stamps both device clocks just before and after `cmd wifi`. Each arm's stamps go on its own clock: the page's by its `clock` pairs, the client's by its `monotonic_ns`. The page's cut is aimed at its own frame 7's ask + 900 ms. A new void rule drops a read whose cut is more than 50 ms off that place. The reading has 15 tests, including the `longest_gap` start (m1) and the 100 ms band's edge. 9 mutants, all caught. The first run's reading is unchanged byte for byte.
+The protocol (§7) was pushed at `dd85ef535`. Then came the dry run 51847198336 and the counted read rerun 51848643402: 8 rounds x 4 arms, seed 20261226, 32 tries, none void. The page's cut landed 899–901 ms after its ask, the clients' 909–911 ms. The fill's rows of 51806019245 stand.
+*Measured* (one runner's Android 36 emulator, WebView 162, the switch client as the shell user on rtnetlink, behaviour only, no time is a phone's): at the read's loss, native ties with the page (6 of 8 within 100 ms, median 52 ms shorter). Reconnect and migrate are not decided (medians 76 and 122 ms shorter, 4 of 8 at 100 ms or more). The network was seen 15–31 ms sooner through rtnetlink (medians), which an app would not hear (*theory*). No dead session was kept this time. The Verdict, Results and plain words are corrected in place, with a Retracted/What is true table (§8).
+PAGE-DIALS-AT-CHANGE was not done, so there was no fifth arm. `scripts/gate.sh` could not run in this container (it stops at the WASM prerequisite); CI's gate is green on 527deebdb, after two fixes: a link and the runner home in the logs. `claude/release-v0` is merged in and the line doc is trimmed to 12 285 bytes. One extra native-gain run, started by the merge push, was cancelled.
+In plain words: once Wi-Fi was cut the same way at the same moment under both, our Rust code's lead over the page at a Wi-Fi loss shrank to about 0.05 s for the plain reconnect, which counts as a tie, and 0.08–0.12 s for the other two, too close to call in eight tries. Part of that lead comes from a signal a real app would not use.
