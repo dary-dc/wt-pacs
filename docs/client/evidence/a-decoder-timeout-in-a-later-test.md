@@ -25,6 +25,28 @@ test can see it (fixed in `client/transport/downloader.test.mjs`).
   red, ms) and every `FAIL` line.
 * **Mutation.** The fix's guard is checked by putting one leak back (`aCrashIsRecovered` not ending its world): red.
 
-## Results
+## Results (2026-12-25)
 
-Owed.
+Fixture: `downloader.test.mjs` alone under Node 22.22.0, ten GitHub `ubuntu-24.04` runners, 20 runs each in sequence
+(a run's mean 11.5 s); stand-in transports and decoders, no browser, no network. Behaviour only: no time here is a reader's.
+Protocol pushed at `e03481e15`, before both runs.
+
+| commit | what | runs | red | the red runs' FAIL |
+| --- | --- | --- | --- | --- |
+| `df5a8fa23` | before the fix | 200 (run 51809837699) | 2, both on one runner (runs 3 and 10, 11.8 s each) | `both down: quic,tcp,quic,tcp,quic,tcp, "decoder 1 answered nothing in 10000 ms (lost 2 times)", 0 remembered` |
+| `d2fb27ab1` | the fix | 200 (run 51810093433) | 0 | — |
+
+*Measured:* the red runs read exactly CI's message, and only the test of both carriers down; the other test named in the
+question (six re-dials) did not go red in these 400 runs. *Derived:* 2 in 200 against 0 in 200 does not by itself
+separate the two (it is the mechanism that does); the guard makes the leak deterministic: with `aCrashIsRecovered` not
+ending its world (mutant), every run is red with `a world left a decoder owing a frame: decoder 1 answered nothing in
+10000 ms (lost 2 times)`, twice (frames 0 and 1). The `startOnNeed` leak posts nothing (its frames are asked again, not
+failed), so the guard cannot see it; ending its world removes its three timers (the temporary log shows none fire).
+
+## Verdict
+
+The test, not the product. A reader's page never sees it: each world here is a module copy whose timers live on in one
+process, where the browser runs one downloader per worker and ends its decoders with it. The handshake error stands as
+the reason when both carriers are down. Fixed in the test by ending the two worlds that left a decoder owing a frame,
+and by failing by name on any `failed` that names the default 10 s decode deadline, which no test waits out on purpose.
+Scope: this test file under Node; raw rows: the two runs' artifacts, copied to the work ledger at `ada0c704a` (`runs-*.tsv`, `fails-*.tsv`).
