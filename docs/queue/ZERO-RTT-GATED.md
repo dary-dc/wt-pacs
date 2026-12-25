@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 14:29 UTC
-heartbeat: 2026-12-25 15:14 UTC
+heartbeat: 2026-12-25 15:31 UTC
 by: 6DmD3eJ3
-outputs: claude/zero-rtt-server-cost, e94c4dd4e, PR 857
+outputs: claude/zero-rtt-server-cost, e94c4dd4e, PR 857 (draft, not merged)
 
 ## Resume
 
@@ -20,3 +20,11 @@ outputs: claude/zero-rtt-server-cost, e94c4dd4e, PR 857
 2026-12-25 14:29 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 12-25 on `claude/zero-rtt-server-cost` (PR 857, draft, not merged). (1) `claude/release-v0` 851d5130c merged at 303c645f0 (one conflict, `serve_raw`: this branch's early-data gate on the release's new `Link::quic`/`pipeline` arities) and `claude/gate-on-release-prs` at 146588a34: CI's gate now runs on PR 857 itself.
+(2) CI found three reds, each fixed: `docs/lines/release.md` over size (12 307 B), a doc path on another branch named without its commit, and the bloom feature's crates: THIRD_PARTY_NOTICES stale (five crates shipped, not the two the page said: corrected in place) and `lab/Cargo.lock`'s siphasher drift. Local gate stops at its prerequisites (no WASM toolchain, not installed by rule); server tests pass with both features, both `cargo check`s.
+(3) The owed cell, read (protocol pushed first, 2f25a87b7; 10 rounds, 4 arms, one container, userspace relay at 100 ms, no loss, one 262 144 B frame): under BBR `early`'s last byte 4.70 R against `base`'s 4.05, under Cubic 6.60 against 6.67, no loss. Cause (traces of scratch builds, uncounted; source): quinn 0.11.19's BBR enters ProbeRtt at its first non-app-limited ACK and caps the tail past the 240 kB start window at 0.75 × a crude bandwidth estimate × min RTT, in both arms; early data makes the low estimate likelier. Not the 0-RTT changes. On PR 785's existing `bbr-clock-at-start` patch (protocol pushed first, 3e57a167f): 3.08 R with early data, 3.10 without, against 4.04.
+(4) m1 (the owner's paragraph), m2 (native line), m3 (the gate's comment on one line) done. The six 0-RTT tests' five mutations redone on the merged tree: each killed.
+CI's gate on PR 857 at e94c4dd4e: product, lab, native and deploy green (run read by gh api, 15:31 UTC).
+Withdrawn: a fix row I appended for the same BBR cause, before any take: PR 785 is that fix.
+For the owner, 0-RTT from nothing: opening a secure connection costs a round trip of handshake before the first request may leave. With 0-RTT, a reader that visited this server before keeps a ticket and sends its request with its very first packet, so the first byte of the first picture comes one round trip sooner (on a phone, tens to hundreds of milliseconds). It helps only returning readers whose ticket is still remembered (about 128 recent visits), and nothing for new ones. Its risk: those early packets can be recorded and replayed by an attacker, so the server takes only a request to read a frame from them, which is harmless to repeat; a replay costs at most a few kilobytes, or one window sent to the reader's own address. The large picture that read slower was the server's start-up pacing, which PR 785 fixes for every connection. Decisions yours: whether to take 0-RTT (later, with the app's half, is the page's advice) and PR 785.
