@@ -17,3 +17,4 @@ removed entry, as in [`../CLIENT-TRIM/map.md`](../CLIENT-TRIM/map.md). Line numb
 
 * Header: "Last verified" at `2c19d4a57` (CLIENT-TRIM-FIX), this map named beside the two before it.
 * §In flight: "Nothing is being built at `2c19d4a57`".
+* §In flight: "12-22: the reviewed fixes: `claude/release-gather-fixes` (#679, `release.md`)." (PAGE-FAILURES-SHOWN, 12-25: #679 merged into `claude/release-v0`; room for its own line).
