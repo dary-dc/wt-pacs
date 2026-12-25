@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 05:40 UTC
-heartbeat: 2026-12-25 05:45 UTC
+heartbeat: 2026-12-25 05:50 UTC
 by: gARCfKXW
-outputs: (none yet)
+outputs: claude/channels-native-code fb983b7d9
 
 ## Plan
 
@@ -19,6 +19,7 @@ Decides nothing alone: it fills the native routes' cells of the channel table CH
 
 ## Resume
 
+2026-12-25 05:50 UTC: page pushed (44a2841a9) and line doc; next: gate on the branch, draft PR into claude/page-native-channels, done
 2026-12-25 05:45 UTC: iOS sources in; Android and Rust-binding sources being read; our code read (compose trial: UniFFI over JNA + one JNI call for Surface; iOS Kotlin->Swift->UniFFI; R16Uint texture, RGBA8 surface). Next: write docs/app/evidence/channels-native-code.md on claude/channels-native-code
 2026-12-25 05:42 UTC: 05:55 plan pushed; branch claude/channels-native-code from claude/page-native-channels 230602b40; reading sources and our code; next: write docs/app/evidence/channels-native-code.md
 2026-12-25 05:40 UTC: claimed. Next: the brief.
