@@ -1,6 +1,6 @@
 # Release
 
-Last verified 2026-12-25 (§In flight, gathers 7 and 9; longer: `7d564d6a4`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17; PR 509's merge
+Last verified 2026-12-25 (§In flight, gathers 7, 9, 10; longer: `7d564d6a4`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17; PR 509's merge
 and the demo deploy's state 2026-12-18 18:10 UTC. Finished entries
 go to git: to `71550b59b` by LINE-DOCS-RELEASE, each a line of
 `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`; since by LINE-DOCS-RELEASE-FIX-2 (its `map.md`);
@@ -80,8 +80,8 @@ tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no b
 
 ## In flight
 
-* **The next batch gathered** (12-25, `claude/release-gather-9` on `9c7399ff8`, draft PR #892): 872, 858 ([`what-the-product-runs.md`](../what-the-product-runs.md)),
-  827, 877 (app pages), each red without it; 839 reverted; guard on the tree.
+* **The next batches gathered** (12-25): `claude/release-gather-9` on `9c7399ff8`, #892: 872, 858 ([what runs](../what-the-product-runs.md)),
+  827, 877, each red without it; 839 reverted; guard on the tree. On it, `claude/release-gather-10`, #912: 894, 895, 887.
 * **Visit reports kept by the server** (ADR telemetry §10.7): draft PR 795; `claude/release-gather-6` merged in
   12-24 (behind nginx a report counts the reader it names); review and host run owed; `BY-HAND.md` keeps them in the
   server: draft PR 818, CI green.
