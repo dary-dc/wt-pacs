@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 13:46 UTC
-heartbeat: 2026-12-25 13:46 UTC
+heartbeat: 2026-12-25 13:47 UTC
 by: TE9NWGEu
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Checked by: every met and price has its quote and link; the blind review reopens
 
 ## Resume
 
+2026-12-25 13:47 UTC: plan pushed; three readers on the services (AWS; BrowserStack and Sauce Labs; Firebase, others, Apple, used phone). Next: write docs/app/evidence/iphone-by-the-minute.md on claude/iphone-by-the-minute from their quotes
 2026-12-25 13:46 UTC: claimed. Next: the brief.
 
 ## Result
