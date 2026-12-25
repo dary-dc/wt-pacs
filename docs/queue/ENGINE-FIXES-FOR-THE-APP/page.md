@@ -33,7 +33,7 @@ reader; **N** nobody, when the app paints and carries frames natively.
 | 11 | The iOS app's page and shared memory (PRs 841, 855; IOS-PAGE-THREADS-FIX queued) | docs, simulator runs | **I** only. | **goes on** |
 | 12 | WKWebView's routes: WebTransport by hash, the app origin, Lockdown Mode (PR 838) | measured on the iOS 26.5 simulator | **I**. | **goes on** |
 | 13 | iPads and iOS 26 counted right in a visit report (PR 828) | open | S and I (an iPad's and iOS 26's user agents). | **goes on** |
-| 14 | The notice to readers on other browsers (PR 887) | built, review queued | S, F. It is the owner's ask of 12-25 and the companion of this page's "waits". | **goes on** |
+| 14 | The notice to readers on other browsers (PR 887) | built, reviewed | S, F. It is the owner's ask of 12-25 and the companion of this page's "waits". | **goes on** |
 | 15 | Firefox: the full-range AV1 colour lost in Firefox 155 (`element-colour-match.md` §5, bug 2057759, fixed for 157); the rigs' Firefox driver step in `scripts/gate.sh` | docs; one gate step | **F** only; no app route uses Gecko (*read*: none of the routes in `features-by-route.md`). | **waits**: no rerun on Firefox 157; the gate step stays until a simplify row weighs it |
 
 Nothing in the queue's pending rows is for Safari or Firefox alone, so no row stops; what stops is the further work each
