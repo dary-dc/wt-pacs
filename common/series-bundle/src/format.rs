@@ -86,27 +86,23 @@ fn parse_layout(bytes: &[u8]) -> Result<ParsedLayout> {
 /// Two preads: the fixed header, then the whole prefix. Index entries use the file length.
 pub fn read_layout(file: &File) -> Result<ParsedLayout> {
     let file_len = file.metadata().context("stat bundle")?.len();
-    let mut prefix = vec![0u8; HEADER_SIZE];
-    file.read_exact_at(&mut prefix, 0).context("read header")?;
-    let len = prefix_len(&prefix)?;
+    let mut header = [0u8; HEADER_SIZE];
+    file.read_exact_at(&mut header, 0).context("read header")?;
+    let len = prefix_len(&header);
     ensure!(
         len <= file_len,
         "bundle header declares {len} bytes of index and metadata in a {file_len}-byte file"
     );
-    prefix.resize(len as usize, 0);
+    let mut prefix = vec![0u8; len as usize];
     file.read_exact_at(&mut prefix, 0).context("read index")?;
     parse_layout_checked(&prefix, file_len)
 }
 
 /// Bytes from the start of the file up to the first frame, read off the fixed header.
-fn prefix_len(header: &[u8]) -> Result<u64> {
-    if header.len() < HEADER_SIZE {
-        bail!("bundle too small");
-    }
-    let metadata_len = u32::from_le_bytes(header[8..12].try_into()?);
-    let frame_count = u32::from_le_bytes(header[12..16].try_into()?);
-    let index_len = u64::from(frame_count) * INDEX_ENTRY_SIZE as u64;
-    Ok(HEADER_SIZE as u64 + index_len + u64::from(metadata_len))
+fn prefix_len(header: &[u8; HEADER_SIZE]) -> u64 {
+    let le32 = |at: usize| u64::from(u32::from_le_bytes([header[at], header[at + 1], header[at + 2], header[at + 3]]));
+    let (metadata_len, frame_count) = (le32(8), le32(12));
+    HEADER_SIZE as u64 + frame_count * INDEX_ENTRY_SIZE as u64 + metadata_len
 }
 
 /// A bundle laid out by hand from the format, for the parser and the writer to be checked against.
@@ -162,6 +158,29 @@ mod tests {
         let got = read_layout(&File::open(&path).unwrap());
         let _ = std::fs::remove_file(&path);
         assert!(got.is_err(), "a 16-byte file declaring u32::MAX frames was accepted");
+    }
+
+    /// Read from a file, a bundle whose frame count and metadata length differ has the layout its bytes parse to.
+    #[test]
+    fn a_bundle_read_from_its_file_has_the_layout_of_its_bytes() {
+        let bytes = bundle(&[b"aaa", b"bbbb", b"c"], br#"{"series":1}"#);
+        let path = std::env::temp_dir().join(format!("sbnd-read-{}.sbnd", std::process::id()));
+        std::fs::write(&path, &bytes).unwrap();
+        let got = read_layout(&File::open(&path).unwrap());
+        let _ = std::fs::remove_file(&path);
+        let (got, want) = (got.expect("a well-formed bundle"), parse_layout(&bytes).unwrap());
+        assert_eq!((got.index, got.metadata, got.data_base), (want.index, want.metadata, want.data_base));
+    }
+
+    /// A file shorter than the fixed header is refused at its first read, naming the header.
+    #[test]
+    fn a_file_shorter_than_its_header_is_refused_at_the_header_read() {
+        let path = std::env::temp_dir().join(format!("sbnd-short-{}.sbnd", std::process::id()));
+        std::fs::write(&path, &bundle(&[b"aaa"], b"{}")[..10]).unwrap();
+        let got = read_layout(&File::open(&path).unwrap());
+        let _ = std::fs::remove_file(&path);
+        let err = format!("{:#}", got.expect_err("a 10-byte file was read as a bundle"));
+        assert!(err.contains("read header"), "the refusal does not name the header: {err}");
     }
 
     /// An index entry that points past the end of the file is a corrupt bundle. It must be
