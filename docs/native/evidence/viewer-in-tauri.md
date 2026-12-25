@@ -218,9 +218,82 @@ resource list shows each of them ended. The last files are always the decoders' 
 it. So **the server is not where it stops: the page stops asking**, after it has the decoders' files and before the view
 starts its worker. *Theory, not shown:* one of the steps between, the digest check of each built file
 (`client/decode/wasm-glue.js`, `crypto.subtle.digest`) or the WebAssembly start of the decoder, does not finish.
+*Corrected 2026-12-25 (§Where the start stops): those last files are `head.js`'s preloads; in each of these visits 1 or 2
+of the page's own modules never reached the plugin, so the start stops before `viewer.js` runs, and the theory above does not hold.*
 The mutant stalled about as often (6 of 45 against 2 of 16, both near 1 in 8; the snapshot, 0 of 18 before, now 4 of
 18), so the plugin's threading is not the cause, and the fix does not belong upstream. Scope: one emulator, two
 WebViews, one series; behaviour only. Appended: a row finding where the page's start stops, and its fix, with its review.
+
+## Where the start stops (protocol, 2026-12-25)
+
+*Written by one session before the run and pushed first; its commit is cited in its results.* It decides whether the
+reader's page can stop at its start on Android's WebView, and Android's line of §Which shell leads.
+
+**What the trace already shows** (*derived*, re-read of the pushed rows; no new run). The visits that never loaded
+did not stop after the decoders' files: those are `head.js`'s preloads, asked once the metadata lands, while the page's
+own module graph was still being fetched. Matching each visit's served paths against the files `viewer.js` imports
+before it starts the view worker (the `modulepreload` list of `client/viewer/index.html`): in all 8 stalled visits of
+run 51701275023 (`stall-51701275023-231dfd91b/trace.txt`), 1 or 2 of those modules never reached the plugin
+(`dial-link.js` and `screen.js` 3 times, `telemetry.js` with `consumer.js` or `touch.js`, `controller.js` with the
+decoders' manifest, `dial-link.js` alone, `consumer.js` alone on a return); in the stall of §Rerun
+(`served.txt` 280-312), `telemetry.js` and `consumer.js`. Each of the 53 visits that loaded was served all of them. So
+the module graph never completes, `viewer.js` never runs, and the digest check and the WebAssembly start are not
+reached: the brief's theory does not hold. The request is lost between the WebView and the plugin's request loop.
+
+**Why, in theory** (*theory, from the source*): `tiny_http` 0.12.0 (the plugin's server, `Cargo.lock`) hands each new
+connection to a pool that keeps 4 idle threads, and each thread then serves its connection until the browser closes it.
+Its `src/util/task_pool.rs`, `spawn`:
+
+```
+        if self.sharing.waiting_tasks.load(Ordering::Acquire) == 0 {
+            self.add_thread(Some(code));
+        } else {
+            queue.push_back(code);
+            self.sharing.condvar.notify_one();
+        }
+```
+
+A woken thread leaves `waiting_tasks` only once it has the queue's lock again, so connections accepted together each
+see the same idle threads and are queued for them; past the idle count, a queued connection waits for a thread to come
+free, which a browser's kept-alive connections never give it. The plain shell's `AssetServer.kt` starts a thread for
+each connection and closes it after one answer, so it predicts no such loss.
+
+**On the host** (*measured*, behaviour only; this session's cloud container, 4 cores; tiny_http 0.12.0 with a request
+loop answering each at once; rows and source in [`viewer-in-tauri/pool-host-2026-12-25/`](viewer-in-tauri/pool-host-2026-12-25/)):
+connections opened together and held open, one GET each, an answer due within 2 s: 6 together, a connection never
+answered in 72 of 100 trials; 5 together, 22 of 30; 4 together, 0 of 30; 6 opened 50 ms apart, 0 of 30. The plugin's new
+test (`every_connection_opened_together_is_answered`, 8 together, 20 trials) passes on a thread per connection and fails
+on both tiny_http arms. Scope: one machine, a synthetic client; it shows the mechanism, not the WebView's rate.
+
+**The change** (lab only; no product change, since the page is not where it stops): the plugin's copy chooses its
+server once, from `visit.json`: **localhost-serial**, 2.4.0's tiny_http loop as shipped; **localhost-own**, no
+tiny_http, a thread per connection and one request a connection, as `AssetServer.kt` does (what it removes: tiny_http
+and its pool from the app). The trace adds, in the plugin, `viewer-tauri asked <path> <client address>` as each request
+leaves tiny_http's loop and `unanswered` where no file matches; in both shells, `progress.json` from one
+`lab/viewer-shell/progress.js`, with `pending`, each file the HTML asks that has not ended; and at each timeout, the
+device's sockets on port 47200 from `/proc/net/tcp` (`serve.sh` `sockets`), whose receive queues say which end holds
+unread bytes.
+
+**The arms and visits**: the Android emulator and the two WebViews of §Results (stock 133, then the snapshot); per
+WebView 10 rounds of `lab/viewer-tauri/android/interleave.sh`, each round the three arms in the order seed 1225 draws,
+**localhost-serial**, **localhost-own** and the plain shell (`lab/viewer-shell/android/run.sh`), each a first, a
+second and a return visit: 30 visits per arm per WebView, 60 per arm. An arm stops on a WebView at its third stall
+(the brief's "until 3 stalls"). **Changed from the earlier protocols** (the review's M1): a first visit that never
+loads no longer stops its arm; the next visit runs. The first Android run at the commit that adds this is the counted
+run, whatever it shows; a run that does not build is setup and is named here.
+
+**Predictions** (from the theory above): localhost-serial stalls at about §The plugin's 1 in 8 and reaches 3 stalls on
+each WebView; in each stall, `pending` names the missing modules, the plugin never logs them `asked`, and a socket on
+47200 holds the request's bytes in the server end's receive queue (bytes unread by the server). localhost-own and the
+plain shell: no stall in 60 visits each. **Refuted by**: a localhost-own or plain-shell visit that never loads (then
+the page's start is the cause, and `pending` with the sockets names where); or a localhost-serial stall whose sockets
+hold no unread bytes on the server's end (then the WebView did not send it). localhost-serial with no stall in 60 is
+"not shown at this count" (at 1 in 8, 60 clean visits happen about 0.03% of the time, *derived*).
+
+**What it leads to**: if the predictions hold, the stall is tiny_http's, in Tauri's plugin and not in the page; the
+product's page needs no change, and Tauri's Android arm is level with the plain shell on behaviour only with a server
+of its own (§Which shell leads). If the page stalls under either other arm, the fix is the product's, named from
+`pending`. **Limits:** §Limits; behaviour only, no time from the emulator quoted; one series.
 
 ## Count (derived, by hand, 2026-12-24)
 
