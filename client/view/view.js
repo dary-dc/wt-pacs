@@ -143,10 +143,6 @@ export class View {
     return this.#call("repaint");
   }
 
-  valueAt(x, y) {
-    return this.#call("valueAt", { x, y });
-  }
-
   ledger(lab) {
     return this.#call("ledger", lab);
   }

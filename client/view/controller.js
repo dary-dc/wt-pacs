@@ -510,23 +510,6 @@ export class Controller {
     return this.repaint();
   }
 
-  /** The current frame's sample under CSS pixel (x, y) of the canvas, stored and through its rescale; null off the image. */
-  async valueAt(x, y) {
-    const i = this.current;
-    const f = this.#shownFrame(i);
-    if (!f) return null;
-    const [{ toSource }, { rescale }] = await Promise.all([import("../paint/reference.js"), import("../paint/voi.js")]);
-    const { width, height, dpr } = this.size;
-    const p = toSource(f.info, this.#pose, Math.round(width * dpr), Math.round(height * dpr), dpr)(Math.floor(x * dpr), Math.floor(y * dpr));
-    if (!p) return null;
-    const { width: w, height: h, components } = f.info;
-    const [col, row] = [Math.min(w - 1, Math.floor(p[0])), Math.min(h - 1, Math.floor(p[1]))];
-    const full = 2 ** (f.info.cutShift ?? 0);
-    const stored = [...samplesOf(f.info).subarray((row * w + col) * components, (row * w + col + 1) * components)].map((s) => s * full);
-    const { slope, intercept } = rescale(this.display(i, f.info).rescale);
-    return { i, x: col, y: row, stored, modality: stored.map((s) => s * slope + intercept) };
-  }
-
   /** Each frame here, its digest taken where it is held, for a lab harness; `flip`, one sample bit flipped first. lab/viewer/levers.js */
   async ledger({ flip = false } = {}) {
     const { sha256Hex } = await import("../decode/wasm-glue.js");

@@ -101,18 +101,6 @@ test("a frame already here is not taken again", async () => {
   assert.equal(painted.length, before);
 });
 
-/** Turned a quarter clockwise on a 2×3 canvas, the top-left pixel is the image's bottom-left sample; off the image is null. */
-test("valueAt maps a canvas point back through the pose", async () => {
-  const { c } = rig({ held: [0] });
-  c.setDisplay({ pose: { fit: false, zoom: 1, panX: 0, panY: 0, rotate: 90, flipH: false, flipV: false } });
-  assert.deepEqual(await c.valueAt(0, 0), { i: 0, x: 0, y: 1, stored: [3], modality: [3] });
-  assert.deepEqual((await c.valueAt(1, 2)).stored, [2]);
-  c.setDisplay({ pose: { fit: false, zoom: 1, panX: 0, panY: 0, rotate: 90, flipH: true, flipV: false } });
-  assert.deepEqual((await c.valueAt(0, 0)).stored, [0]);
-  c.size = { width: 4, height: 3, dpr: 1 };
-  assert.equal(await c.valueAt(3, 0), null);
-});
-
 /** Past its budget the store lets go of the frame farthest from the current one. */
 test("the memory window lets the farthest frame go", async () => {
   const { c } = rig({ budget: 2 });
@@ -997,15 +985,13 @@ test("a failed slice is shown and wanted from its view, and can be asked again",
 
 /**
  * A depth cut's frames reach the painter with their shift, the exact frame painted in place without one; its window
- * from the decoded range and the sample under the cursor are at full depth.
+ * from the decoded range is at full depth.
  */
 test("a depth cut's frames are painted with their shift, the exact frame without", async () => {
   const r = optimalRig(undefined, { lossy: { q: 8, g: 1, depth: 10, bitsStored: 12 }, bitsStored: 12, bits: 10, window: null });
   await r.c.repaint();
   assert.equal(r.painted.at(-1).f.info.cutShift, 2);
   assert.deepEqual(r.painted.at(-1).display.voi, { center: 10, width: 21, function: "LINEAR" });
-  r.c.size = { width: 3, height: 2, dpr: 1 };
-  assert.deepEqual((await r.c.valueAt(2.5, 1.5)).stored, [20]);
   await r.c.showExact();
   assert.equal(r.painted.at(-1).f.info.route, "htj2k");
   assert.equal(r.painted.at(-1).f.info.cutShift, undefined);

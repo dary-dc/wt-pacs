@@ -9,7 +9,7 @@ grayscale pipeline, with fit, zoom, pan, quarter turns and flips. One module, tw
 | `painter-worker.js` | the check's paint worker, started by `painter.js`; not in the product's web image | runs `paint-worker.js` on its own thread: `start`, then one `painted` a paint |
 | `paint-worker.js` | a module (`start`, `paint`), in the view worker or in `painter-worker.js`; it installs no handler | WebGL2: uploads the frame, windows it, places it |
 | `voi.js` | both | the window table, from PS3.3 |
-| `reference.js` | the check, and a view's `valueAt` (`toSource`) | the same contract a second time on the CPU |
+| `reference.js` | the check | the same contract a second time on the CPU |
 | `cells.mjs` | the check | the frames and cells, shared with the native painter's check (`native.mjs`) |
 
 ```js
