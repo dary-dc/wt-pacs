@@ -53,7 +53,7 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
 
 * **The product's features by route, our Rust holding the connection** (2026-12-25): [`../app/evidence/features-native-routes.md`](../app/evidence/features-native-routes.md),
   19 features of today's viewer and 10 wanted against A, B and six no-page routes; read, not run; `claude/features-native-routes`,
-  a draft PR into `claude/app-features-by-route`; its blind review FEATURES-NATIVE-ROUTES-REVIEW next.
+  draft PR 888 into `claude/app-features-by-route`; its blind review FEATURES-NATIVE-ROUTES-REVIEW next.
 
 ## Owed
 
