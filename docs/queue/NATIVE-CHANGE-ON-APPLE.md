@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 16:43 UTC
-heartbeat: 2026-12-25 16:56 UTC
+heartbeat: 2026-12-25 17:08 UTC
 by: isgkrxu6
-outputs: claude/native-change-on-apple acef63239
+outputs: claude/native-change-on-apple cf32c3d2b
 
 ## Plan
 
@@ -22,6 +22,7 @@ monitor's word, (2) quinn moving by a rebind on that word, (3) Network.framework
 
 ## Resume
 
+2026-12-25 17:08 UTC: 17:08 UTC: page 38099f44e; code+job on claude/native-change-on-apple cf32c3d2b; first run failed building series-server on macOS (TCP_USER_TIMEOUT), macos_build.py fixed fa507423f; run 51819422713 counted. Next: wait it (gh api .../actions/runs/51819422713), download artifacts into lab/native-change-on-apple/rows/<runner>/, write Results, line doc, draft PR into claude/release-v0.
 2026-12-25 16:56 UTC: 17:50 UTC: page pre-registered 38099f44e; switch-client macOS + rounds + job acef63239 on claude/native-change-on-apple; CI run 51818019043 counted (82d8790bd's run cancelled: same code, formatter noise). Next: wait the run, commit rows from its artifacts, write Results, PR draft into claude/release-v0.
 2026-12-25 16:43 UTC: claimed. Next: the brief.
 
