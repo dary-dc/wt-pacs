@@ -25,6 +25,10 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   design (#820, [`../native/evidence/memory-that-follows-the-device.md`](../native/evidence/memory-that-follows-the-device.md); owed: peak resident memory by part, the phone test of its §5); phones first in the pages (#824).
 * **The phone harness** (#615, `claude/native-switch-harness` `8cf66ed85`): a `close` row when the old connection
   closes after the new one is up; the aarch64 client built in CI with its sha256 (`.github/workflows/switch-client-android.yml`).
+* **`native-fill` closes on every exit** (2026-12-23, `claude/native-fill-close`, draft PR into `claude/release-v0`): it
+  returned before its CONNECTION_CLOSE left about three exits in four, so the server held the place to its idle timeout;
+  `Session::close` now awaits the endpoint's idle, at most 1 s. Test `client/native/tests/exit.rs`. The lab's `cold_fill` awaits that close too (2026-12-23;
+  unawaited, the now-async close never ran); its review is owed.
 
 * **The server bound before it serves** (2026-12-24, `claude/server-bound-address`, draft PR into `claude/release-v0`):
   `BoundServer::bind` then `serve`; `--port 0` read back, so the native client's and the switch-client's test servers no

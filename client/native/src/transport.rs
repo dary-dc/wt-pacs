@@ -6,7 +6,7 @@ use bytes::Bytes;
 use fod::{check_fod_len, decode_fod_body, encode_fod_msg, FodMsg};
 use frame_envelope::{envelope_len, FRAME_HEAD_LEN, INDEX_LEN};
 use std::sync::Arc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 use tokio::io::{AsyncRead, AsyncReadExt};
 use tokio::sync::{mpsc, Semaphore};
 use wtransport::quinn;
@@ -34,7 +34,7 @@ pub enum Event {
 }
 
 pub struct Session {
-    _endpoint: quinn::Endpoint,
+    endpoint: quinn::Endpoint,
     connection: quinn::Connection,
     control: quinn::SendStream,
     events: mpsc::Receiver<Result<Event>>,
@@ -76,7 +76,7 @@ async fn connect(url: &str, cert_sha256: [u8; 32], windows: &Windows, alpn: &[u8
     let (tx, events) = mpsc::channel(held);
     tokio::spawn(refusals(recv, tx.clone()));
     tokio::spawn(media(connection.clone(), tx));
-    Ok(Session { _endpoint: endpoint, connection, control, events })
+    Ok(Session { endpoint, connection, control, events })
 }
 
 impl Session {
@@ -98,8 +98,10 @@ impl Session {
         event
     }
 
-    pub fn close(&self) {
+    /// Waits, at most a second, for the close to leave: a process that exits first may never send it.
+    pub async fn close(self) {
         self.connection.close(0u32.into(), b"done");
+        let _ = tokio::time::timeout(Duration::from_secs(1), self.endpoint.wait_idle()).await;
     }
 
     async fn send(&mut self, msg: &FodMsg) -> Result<()> {
@@ -205,7 +207,6 @@ pub(crate) mod tests {
     use clap::Parser;
     use frame_envelope::frame_head;
     use std::path::{Path, PathBuf};
-    use std::time::Duration;
 
     const FIXTURE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/us_cine_smoke/us_cine_smoke.sbnd");
 
@@ -299,7 +300,7 @@ pub(crate) mod tests {
         session.ask(99).await.expect("ask");
         let refused = tokio::time::timeout(Duration::from_secs(10), session.next()).await.expect("no refusal");
         assert!(matches!(refused, Some(Ok(Event::Refused { frame: 99, .. }))), "an out-of-range ask was not refused by name");
-        session.close();
+        session.close().await;
         got
     }
 
@@ -400,7 +401,7 @@ pub(crate) mod tests {
         let dir = temp_dir("alpn");
         let (url, hash) = serve(&dir, Path::new(FIXTURE)).await;
         let windows = Windows::default();
-        until_up(|| dial(&url, hash, &windows)).await.close();
+        until_up(|| dial(&url, hash, &windows)).await.close().await;
         let refused = connect(&url, hash, &windows, b"wt-pacs/0", 1).await.err().expect("an unknown ALPN was served");
         std::fs::remove_dir_all(&dir).ok();
         let code = refused.chain().find_map(|e| match e.downcast_ref() {
