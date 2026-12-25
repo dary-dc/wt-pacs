@@ -93,7 +93,7 @@ async function main() {
     await new Promise((r) => setTimeout(r, ASK_PAUSE_MS));
     const t0 = at();
     const f = await client.requestFrame((k * 7) % n);
-    asks.push({ ms: Math.round((at() - t0) * 10) / 10, bytes: f.info.wireBytes });
+    asks.push({ at: Math.round(t0 * 1000) / 1000, ms: Math.round((at() - t0) * 10) / 10, bytes: f.info.wireBytes });
   }
   const stats = client.stats();
   await idle();

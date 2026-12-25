@@ -3,6 +3,7 @@
 //! The link's messages: `docs/native/evidence/shared-memory-one-copy.md` §The link.
 
 mod android;
+pub mod stamps;
 
 use anyhow::{bail, Context, Result};
 use frame_envelope::{envelope_len, FRAME_HEAD_LEN, INDEX_LEN};
@@ -276,6 +277,7 @@ impl Session {
     }
 
     pub fn send(&self, text: String) {
+        stamps::put(stamps::SENT);
         let _ = self.control.send(Some(text));
     }
 
@@ -326,7 +328,11 @@ async fn run(
                 Err(e) => break Err(e.into()),
             },
             fod = from_page.recv() => match fod.flatten() {
-                Some(json) => control.write_all(&fod_framed(&json)).await?,
+                Some(json) => {
+                    stamps::put(stamps::HEARD);
+                    control.write_all(&fod_framed(&json)).await?;
+                    stamps::put(stamps::WRITTEN);
+                }
                 None => break Ok(()),
             },
         }
@@ -377,6 +383,7 @@ pub async fn read_envelope<R: tokio::io::AsyncRead + Unpin>(
     use tokio::io::AsyncReadExt;
     let mut head = [0u8; FRAME_HEAD_LEN];
     uni.read_exact(&mut head).await?;
+    stamps::put(stamps::FIRST_BYTE);
     let whole = FRAME_HEAD_LEN + envelope_len(head[..4].try_into()?).map_err(anyhow::Error::msg)?
         - INDEX_LEN;
     let Some(ring) = ring.filter(|r| whole <= r.size) else {
@@ -384,6 +391,7 @@ pub async fn read_envelope<R: tokio::io::AsyncRead + Unpin>(
         envelope.resize(whole, 0);
         uni.read_exact(&mut envelope[FRAME_HEAD_LEN..]).await?;
         to_page.send(ToPage::Bytes(envelope)).await?;
+        stamps::put(stamps::WHOLE);
         return Ok(());
     };
     let mut held = Held {
@@ -409,6 +417,7 @@ pub async fn read_envelope<R: tokio::io::AsyncRead + Unpin>(
         }
     }
     ring.tell(dial, at, whole, to_page).await?;
+    stamps::put(stamps::WHOLE);
     held.told_whole = true;
     Ok(())
 }

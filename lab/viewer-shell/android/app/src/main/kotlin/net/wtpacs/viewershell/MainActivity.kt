@@ -225,7 +225,8 @@ class MainActivity : Activity() {
                 run("first") { b -> write("change", JSONObject().put("page", b)) }
             } else if (visit == "cost") {
                 poll("globalThis.__linkCost ? JSON.stringify(__linkCost) : null") { r ->
-                    write("cost", JSONObject().put("page", r).put("posted", JSONObject().put("texts", Carrier.texts.get()).put("bytes", Carrier.arrays.get())))
+                    write("cost", JSONObject().put("page", r).put("posted", JSONObject().put("texts", Carrier.texts.get()).put("bytes", Carrier.arrays.get()))
+                        .put("stamps", Stamps.latest()))
                 }
             } else if (visit == "check") {
                 poll("globalThis.__viewerResult ? JSON.stringify({result: __viewerResult, userAgent: navigator.userAgent, isolated: crossOriginIsolated, createWritable: typeof globalThis.FileSystemFileHandle?.prototype.createWritable}) : null") { read ->

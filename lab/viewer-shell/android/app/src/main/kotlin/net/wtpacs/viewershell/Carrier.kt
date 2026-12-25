@@ -21,15 +21,20 @@ class Carrier(private val port: WebMessagePortCompat, url: String, server: Strin
             override fun onMessage(p: WebMessagePortCompat, message: WebMessageCompat?) {
                 val text = message?.data ?: return
                 if (text.startsWith("{\"link\":\"close\"")) close()
-                else if (!text.startsWith("{\"link\"")) live { Native.send(session, text) }
+                else if (!text.startsWith("{\"link\"")) {
+                    Stamps.put(Stamps.ASKED)
+                    live { Native.send(session, text) }
+                }
             }
         })
         thread(name = "carrier") {
             while (true) {
                 val next = Native.next(session, 1000) ?: continue
+                Stamps.put(Stamps.NEXT)
                 val message = if (next is ByteArray) WebMessageCompat(next) else WebMessageCompat(next as String)
                 // From this thread: the port takes any thread, docs/app/evidence/link-total-cost.md §Posting from the relay's thread.
                 port.postMessage(message)
+                Stamps.put(Stamps.POSTED)
                 (if (next is ByteArray) arrays else texts).incrementAndGet()
                 if (next is String && next.startsWith("{\"link\":\"close\"")) {
                     note("carrier $next")

@@ -181,3 +181,26 @@ pub extern "system" fn Java_net_wtpacs_viewershell_Native_free<'a>(
         Ok(())
     })
 }
+
+#[no_mangle]
+pub extern "system" fn Java_net_wtpacs_viewershell_Native_micros<'a>(
+    _: EnvUnowned<'a>,
+    _: JClass<'a>,
+) -> jlong {
+    crate::stamps::micros() as jlong
+}
+
+/// The latest stamps as JSON, `[[hop, micros], …]`.
+#[no_mangle]
+pub extern "system" fn Java_net_wtpacs_viewershell_Native_stamps<'a>(
+    env: EnvUnowned<'a>,
+    _: JClass<'a>,
+) -> JString<'a> {
+    let pairs: Vec<String> = crate::stamps::latest()
+        .iter()
+        .map(|(hop, at)| format!("[{hop},{at}]"))
+        .collect();
+    call(env, |env| {
+        Ok(JString::from_str(env, format!("[{}]", pairs.join(",")))?)
+    })
+}
