@@ -1,0 +1,141 @@
+1798154905.608 session 1 opened, opening ask {"op":"stream_frames","from":0,"to":55}
+1798154905.636 session 1 from the server: frame 0
+1798154905.637 session 1 to the page: frame 0
+1798154905.678 session 1 from the server: frame 1
+1798154905.682 session 1 to the page: frame 1
+1798154905.726 session 1 from the server: frame 2
+1798154905.728 session 1 to the page: frame 2
+1798154905.766 session 1 from the server: frame 3
+1798154905.767 session 1 to the page: frame 3
+1798154905.801 session 1 from the server: frame 4
+1798154905.805 session 1 to the page: frame 4
+1798154905.821 session 1 from the server: frame 5
+1798154905.822 session 1 to the page: frame 5
+1798154905.828 session 1 from the server: frame 6
+1798154905.830 session 1 to the page: frame 6
+1798154905.834 session 1 from the server: frame 7
+1798154905.835 session 1 to the page: frame 7
+1798154905.840 session 1 from the server: frame 8
+1798154905.842 session 1 to the page: frame 8
+1798154905.845 session 1 from the server: frame 9
+1798154905.846 session 1 to the page: frame 9
+1798154905.852 session 1 from the server: frame 10
+1798154905.855 session 1 to the page: frame 10
+1798154905.858 session 1 from the server: frame 12
+1798154905.858 session 1 to the page: frame 12
+1798154905.860 session 1 from the server: frame 11
+1798154905.864 session 1 from the server: frame 13
+1798154905.866 session 1 from the server: frame 14
+1798154905.875 session 1 from the server: frame 15
+1798154905.876 session 1 to the page: frame 11
+1798154905.878 session 1 to the page: frame 13
+1798154905.879 session 1 to the page: frame 14
+1798154905.896 session 1 to the page: frame 15
+1798154905.896 session 1 from the server: frame 16
+1798154905.897 session 1 from the server: frame 17
+1798154905.898 session 1 from the server: frame 18
+1798154905.908 session 1 from the server: frame 20
+1798154905.912 session 1 from the server: frame 19
+1798154905.916 session 1 from the server: frame 22
+1798154905.916 session 1 from the server: frame 21
+1798154905.919 session 1 from the server: frame 23
+1798154905.922 session 1 from the server: frame 24
+1798154905.929 session 1 from the server: frame 26
+1798154905.931 session 1 from the server: frame 27
+1798154905.932 session 1 from the server: frame 25
+1798154905.933 session 1 to the page: frame 16
+1798154905.933 session 1 to the page: frame 17
+1798154905.934 session 1 from the server: frame 28
+1798154905.936 session 1 from the server: frame 29
+1798154905.942 session 1 from the server: frame 30
+1798154905.944 session 1 to the page: frame 18
+1798154905.950 session 1 from the server: frame 31
+1798154905.956 session 1 from the server: frame 32
+1798154905.959 session 1 to the page: frame 20
+1798154905.960 session 1 to the page: frame 19
+1798154905.960 session 1 from the server: frame 33
+1798154905.963 session 1 from the server: frame 34
+1798154905.967 session 1 from the server: frame 35
+1798154905.970 session 1 from the server: frame 36
+1798154905.971 session 1 from the server: frame 37
+1798154905.972 session 1 from the server: frame 38
+1798154905.976 session 1 to the page: frame 22
+1798154905.976 session 1 to the page: frame 21
+1798154905.979 session 1 from the server: frame 39
+1798154905.984 session 1 from the server: frame 40
+1798154905.991 session 1 from the server: frame 41
+1798154906.001 session 1 from the server: frame 43
+1798154906.003 session 1 from the server: frame 44
+1798154906.004 session 1 from the server: frame 42
+1798154906.011 session 1 from the server: frame 45
+1798154906.017 session 1 from the server: frame 46
+1798154906.020 session 1 from the server: frame 47
+1798154906.026 session 1 from the server: frame 48
+1798154906.036 session 1 from the server: frame 52
+1798154906.038 session 1 from the server: frame 49
+1798154906.040 session 1 from the server: frame 50
+1798154906.040 session 1 from the server: frame 51
+1798154906.042 session 1 from the server: frame 53
+1798154906.047 session 1 from the server: frame 54
+1798154906.048 session 1 from the server: frame 55
+1798154906.092 session 1 to the page: frame 23
+1798154906.115 session 1 to the page: frame 24
+1798154906.115 session 1 to the page: frame 26
+1798154906.186 session 1 to the page: frame 25
+1798154906.186 session 1 to the page: frame 27
+1798154906.244 session 1 to the page: frame 28
+1798154906.244 session 1 to the page: frame 29
+1798154906.264 session 1 to the page: frame 30
+1798154906.335 session 1 to the page: frame 31
+1798154906.336 session 1 to the page: frame 32
+1798154906.368 session 1 to the page: frame 33
+1798154906.368 session 1 to the page: frame 34
+1798154906.390 session 1 to the page: frame 35
+1798154906.421 session 1 to the page: frame 36
+1798154906.422 session 1 to the page: frame 37
+1798154906.520 session 1 to the page: frame 38
+1798154906.520 session 1 to the page: frame 39
+1798154906.559 session 1 to the page: frame 40
+1798154906.559 session 1 to the page: frame 41
+1798154906.641 session 1 to the page: frame 43
+1798154906.661 session 1 to the page: frame 44
+1798154906.661 session 1 to the page: frame 42
+1798154906.678 session 1 to the page: frame 45
+1798154906.678 session 1 to the page: frame 46
+1798154906.691 session 1 to the page: frame 47
+1798154906.692 session 1 to the page: frame 48
+1798154906.697 session 1 to the page: frame 52
+1798154906.698 session 1 to the page: frame 49
+1798154906.728 session 1 to the page: frame 50
+1798154906.729 session 1 to the page: frame 51
+1798154906.746 session 1 to the page: frame 53
+1798154906.746 session 1 to the page: frame 54
+1798154906.767 session 1 to the page: frame 55
+1798154909.034 session 1 ended: the page closed
+1798154929.999 session 2 opened, opening ask none
+1798154932.986 session 2 ended: the page closed
+1798154953.713 session 3 opened, opening ask {"op":"stream_frames","from":0,"to":0}
+1798154953.755 session 3 from the server: frame 0
+1798154953.757 session 3 to the page: frame 0
+1798154954.378 session 3 from the page: {"op":"request_frame","frame":55}
+1798154954.382 session 3 from the server: frame 55
+1798154954.383 session 3 to the page: frame 55
+1798154954.481 session 3 from the page: {"op":"request_frame","frame":54}
+1798154954.485 session 3 from the server: frame 54
+1798154954.485 session 3 to the page: frame 54
+1798154954.638 session 3 from the page: {"op":"request_frame","frame":53}
+1798154954.646 session 3 from the server: frame 53
+1798154954.647 session 3 to the page: frame 53
+1798154954.787 session 3 from the page: {"op":"request_frame","frame":52}
+1798154954.790 session 3 from the server: frame 52
+1798154954.791 session 3 to the page: frame 52
+1798154954.951 session 3 from the page: {"op":"request_frame","frame":51}
+1798154954.955 session 3 from the server: frame 51
+1798154954.955 session 3 to the page: frame 51
+1798154955.067 session 3 from the page: {"op":"request_frame","frame":50}
+1798154955.074 session 3 from the server: frame 50
+1798154955.075 session 3 to the page: frame 50
+1798154971.449 session 3 from the page: {"op":"request_frame","frame":27}
+1798154971.464 session 3 from the server: frame 27
+1798154971.465 session 3 to the page: frame 27
+1798154972.682 session 3 ended: WebSocket protocol error: Connection reset without closing handshake: Connection reset without closing handshake

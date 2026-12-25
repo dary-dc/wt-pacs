@@ -46,10 +46,9 @@ fn start_server_bound(test: &str, bind: &str) -> Server {
     let dir = std::env::temp_dir().join(format!("series-probe-{}-{test}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("temp dir");
     let (cert, key) = write_cert(&dir, "served");
-    let port = std::net::UdpSocket::bind("127.0.0.1:0").expect("free port").local_addr().unwrap().port();
     let series = Path::new(env!("CARGO_MANIFEST_DIR")).join("../fixtures/us_cine_smoke/us_cine_smoke.sbnd");
     let child = Command::new(env!("CARGO_BIN_EXE_series-server"))
-        .args(["--bind", bind, "--port", &port.to_string(), "--series"])
+        .args(["--bind", bind, "--port", "0", "--series"])
         .arg(series)
         .arg("--cert-pem")
         .arg(&cert)
@@ -59,10 +58,24 @@ fn start_server_bound(test: &str, bind: &str) -> Server {
         .stderr(Stdio::null())
         .spawn()
         .expect("series-server");
+    let port = bound_port(&dir.join("server.log"));
     let server = Server { child, port, dir };
     let ready_at = if bind == "0.0.0.0" { "127.0.0.1" } else { bind };
     assert!((0..40).any(|_| probe_at(&server, ready_at, "served") || pause()), "the server never answered a probe");
     server
+}
+
+/// The port the banner's `wt_url=` line names, once the server has printed it.
+fn bound_port(log: &Path) -> u16 {
+    for _ in 0..40 {
+        let banner = std::fs::read_to_string(log).unwrap_or_default();
+        if let Some(url) = banner.lines().find_map(|line| line.strip_prefix("wt_url=")) {
+            let port = url.trim_end_matches('/').rsplit(':').next().expect("a port in wt_url");
+            return port.parse().expect("wt_url's port");
+        }
+        pause();
+    }
+    panic!("the server never printed its wt_url");
 }
 
 fn pause() -> bool {

@@ -10,7 +10,7 @@ import { checkPair, deliveryOf, levelOn, pairOf, withExact } from "/client/viewe
 import { cacheText, labelOf, losslessAskable, lastError, markOf, numberOf, overlayText, panelOn, telemetryText, unfoldOnTap, withExtras } from "/client/viewer/screen.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
 import { touchOn } from "/client/viewer/touch.js";
-import { byAddress, choice, choose, deviceOf, download, fromOf, reportOf, send, shownAt, softwareRenderer, stepsOf, tabBytes } from "/client/viewer/telemetry.js";
+import { breaksOf, byAddress, choice, choose, deviceOf, download, fromOf, linkTypeOf, reportOf, send, shownAt, softwareRenderer, stepsOf, tabBytes } from "/client/viewer/telemetry.js";
 
 // The page: its elements and the link's switches; nothing fetched.
 const q = new URLSearchParams(location.search);
@@ -93,7 +93,7 @@ let view = null;
 /** Set once the exact series is connected: the lossless button shows only then. */
 let exactConnected = false;
 const openedAt = now();
-const visit = { id: crypto.randomUUID(), openedAt, from: fromOf(q), steps: stepsOf(openedAt), losslessPresses: 0, sent: 0, firstPictureMs: null, firstExactMs: null, telemetry: null, tabBytes: null, by: byAddress(q) ? "address" : null, sending: false, asked: false, polling: false, filled: false, fillSent: false };
+const visit = { id: crypto.randomUUID(), openedAt, from: fromOf(q), steps: stepsOf(openedAt), breaks: breaksOf(openedAt), losslessPresses: 0, sent: 0, firstPictureMs: null, firstExactMs: null, telemetry: null, tabBytes: null, by: byAddress(q) ? "address" : null, sending: false, asked: false, polling: false, filled: false, fillSent: false };
 hooks?.arm(() => ({ received: progress.have, errors }));
 watchRoom();
 const follow = sliceSlider(sliceEl, n, { show, pause: () => view.playing && toggleCine() });
@@ -217,7 +217,7 @@ function report() {
     firstExactMs: visit.firstExactMs, progress, errors, losslessPresses: visit.losslessPresses,
     memory: { windowFrames: memoryWindow(meta), frameBytes: decodedBytes(meta), tabBytes: visit.tabBytes, discarded: document.wasDiscarded } };
   const device = deviceOf(navigator, { width: screen.width, height: screen.height, dpr: self.devicePixelRatio || 1 }, rendererName === "starting" ? null : rendererName);
-  return reportOf({ visit: visit.id, openedAt: visit.openedAt, at: now(), sent: visit.sent, page, telemetry: visit.telemetry, device, steps: visit.steps });
+  return reportOf({ visit: visit.id, openedAt: visit.openedAt, at: now(), sent: visit.sent, page, telemetry: visit.telemetry, device, steps: visit.steps, breaks: visit.breaks });
 }
 function sendNow() {
   visit.sent += 1;
@@ -255,8 +255,25 @@ function askOnce() {
 document.getElementById("ask-send").onclick = () => sending(true);
 document.getElementById("ask-keep").onclick = () => sending(false);
 sendEl.onchange = () => sending(sendEl.checked);
+/** A break's frame owed: the reader's frame has no picture on screen. */
+function owed() {
+  return shown === null || shown.i !== view.current;
+}
+function broke(cause, detail = null) {
+  visit.breaks.add(now(), cause, detail, owed());
+}
+let hiddenAt = null;
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden" && visit.sending) sendNow();
+  if (document.visibilityState === "visible" && hiddenAt !== null) broke("back", Math.round(now() - hiddenAt));
+  hiddenAt = document.visibilityState === "hidden" ? now() : null;
+  if (hiddenAt !== null && visit.sending) sendNow();
+});
+addEventListener("online", () => broke("online"));
+addEventListener("offline", () => broke("offline"));
+let linkType = linkTypeOf(navigator.connection?.type);
+navigator.connection?.addEventListener?.("change", () => {
+  const type = linkTypeOf(navigator.connection.type);
+  if (type !== linkType) broke("type", (linkType = type));
 });
 document.getElementById("report").onclick = async () => {
   visit.telemetry = await view.telemetry().catch(() => visit.telemetry);
@@ -401,6 +418,7 @@ function viewEvents() {
       errorsWhenShown.set(s.i, errors.length);
       shownAt(visit, s);
       visit.steps.painted(s.drawnMs + issuedAt, s.i);
+      visit.breaks.painted(s.drawnMs + issuedAt);
       const mark = markOf(s);
       markEl.className = mark.className;
       markEl.textContent = mark.text;
@@ -411,6 +429,7 @@ function viewEvents() {
     },
     withheld: (w) => unshown(null, w.exact === false ? markOf(w) : undefined),
     waiting: () => unshown("waiting"),
+    ended: ({ cause, code }) => broke(cause, code),
     failed: ({ scope, i, reason }) => fail(scope === "frame" ? `frame ${i}: ${reason}` : `${scope}: ${reason}`),
   };
 }

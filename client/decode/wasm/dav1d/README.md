@@ -39,8 +39,9 @@ libdav1d, is the one that runs assembly.
 
 `-msimd128` is the compiler's auto-vectorisation only: dav1d has no hand-written WASM SIMD. The
 threaded variant builds and decodes (four threads, Node 22); in a browser it needs cross-origin
-isolation, which the client already has for its `SharedArrayBuffer`s, and its pool is workers spawned
-from inside a decoder worker. The emscripten glue is not counted in the sizes.
+isolation, which the client already has for its `SharedArrayBuffer`s (*corrected 2026-12-25:* the product's page needs
+no isolation and sets no thread, [`../../../../docs/lab-only-in-the-product.md`](../../../../docs/lab-only-in-the-product.md) §1),
+and its pool is workers spawned from inside a decoder worker. The emscripten glue is not counted in the sizes.
 
 What the link pulls in (`-Wl,--trace`): `libdav1d.a`, emscripten's libc (musl, MIT), dlmalloc
 (public domain) and compiler-rt (Apache-2.0 with LLVM exception). No libc++: the wrapper is C.

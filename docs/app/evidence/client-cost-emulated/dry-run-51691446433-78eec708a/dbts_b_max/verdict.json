@@ -1,0 +1,54 @@
+{
+ "misses": [],
+ "killed": [],
+ "ratios": {
+  "kept/compose peak_kb": {
+   "rounds": 1,
+   "median": 0.445,
+   "range": [
+    0.445,
+    0.445
+   ]
+  },
+  "kept/compose after_kb": {
+   "rounds": 1,
+   "median": 0.351,
+   "range": [
+    0.351,
+    0.351
+   ]
+  },
+  "kept/compose cpu_ticks": {
+   "rounds": 1,
+   "median": 0.439,
+   "range": [
+    0.439,
+    0.439
+   ]
+  },
+  "browser/compose peak_kb": {
+   "rounds": 1,
+   "median": 0.477,
+   "range": [
+    0.477,
+    0.477
+   ]
+  },
+  "browser/compose after_kb": {
+   "rounds": 1,
+   "median": 0.376,
+   "range": [
+    0.376,
+    0.376
+   ]
+  },
+  "browser/compose cpu_ticks": {
+   "rounds": 1,
+   "median": 0.472,
+   "range": [
+    0.472,
+    0.472
+   ]
+  }
+ }
+}

@@ -37,7 +37,7 @@ on the mammogram's one frame: one cause failing two criteria.
 | `firstIn`: the first frame's last byte (the transport reports no first byte; this stands for it) | the downloader | both |
 | `firstHeld`, `firstDrawn`: the first exact frame held, and drawn | the store; the paint | both |
 
-The downloader's stamps ride the first frame it dispatches; the view worker's ride its ledger.
+The downloader's stamps rode the first frame it dispatched when this was measured; they now ride its `telemetry` reply, which the ledger asks (2026-12-24, no stamp changed). The view worker's ride its ledger.
 
 **Run.** A (`page`), its A/A (`pageaa`) and B′ (`worker`); the quiet page; Chromium and Firefox; §7's four series;
 `r50000`; **1×**; 12 rounds, cells and arms interleaved by `run.mjs` (`lab/order.mjs`); kept as §7 keeps a visit
