@@ -1,10 +1,9 @@
 # Every copy of a frame from the socket to the screen: what each costs, which can go
 
 Question: the route wanted keeps our page whole and makes only the transport native ([`../README.md`](../README.md)).
-The copies of the **coded** frame past our QUIC were counted ([`link-share-or-pass.md`](link-share-or-pass.md) on
-`claude/link-share-or-pass`: Android's shared memory 1 + D, the port 3–4 + D, the page's own WebTransport 3 + D; D the
+The copies of the **coded** frame past our QUIC were counted (`link-share-or-pass.md` on `claude/link-share-or-pass`: Android's shared memory 1 + D, the port 3–4 + D, the page's own WebTransport 3 + D; D the
 write into the decoder's WebAssembly memory), and then the arm that copies least cost the most processor on an emulator
-([`link-total-cost.md`](link-total-cost.md) on `claude/link-total-cost`). So a count is not a price. This page lists
+(`link-total-cost.md` on `claude/link-total-cost`). So a count is not a price. This page lists
 every copy from the socket to the texture, prices each against a plain copy of the same bytes on one runner, says what
 taking D away needs, and tries the removals that need no new engine.
 
@@ -88,7 +87,10 @@ loaded by its glue with its digests, its `frameBuffer`, its `hasher`; the upload
 
 **Exactness**, out of the timing: every frame's copy hashed against the series' digest; the copy against the decoder's
 pixels; in round 0, each upload read back and compared with the frame. **Mutants**, each must fail the run's summary:
-`upload-offset` (the view of the decoder's memory two bytes late), `copy-short` (the copy two bytes short).
+`upload-offset` (the view of the decoder's memory two bytes late), `copy-shifted` (the copy two bytes early). *Setup run 51849803788 at `a798d2190`, before any counted run*: the first
+form, `copy-short` (the copy two bytes short), was **not caught** on `dbts_a1`: the frame's last sample is 0, as the
+fresh buffer's is, so the digest still matched (56 of 56); `upload-offset` was caught (56 of 56 read-backs wrong). The
+mutant was changed to `copy-shifted`; no arm, threshold or prediction changed.
 
 **Probes** (behaviour): a BYOB read into a view of WebAssembly memory, and a transfer of that memory.
 

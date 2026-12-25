@@ -5,7 +5,7 @@ from the decoder's own memory checked exact. The protocol, the results and their
 [`docs/app/evidence/copies-socket-to-screen.md`](../../docs/app/evidence/copies-socket-to-screen.md).
 
 ```bash
-ROUNDS=5 SEED=20261225 node lab/copies-socket-to-screen/run.mjs SERIES.sbnd METADATA.json > rows.jsonl   # MUTANT=upload-offset|copy-short
+ROUNDS=5 SEED=20261225 node lab/copies-socket-to-screen/run.mjs SERIES.sbnd METADATA.json > rows.jsonl   # MUTANT=upload-offset|copy-shifted
 python3 -I lab/copies-socket-to-screen/read.py rows.jsonl     # exit 1 when a frame was not exact
 python3 -B lab/copies-socket-to-screen/read_test.py
 ```

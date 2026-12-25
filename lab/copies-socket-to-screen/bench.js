@@ -133,7 +133,7 @@ export async function run({ bundle, digests, rounds, seed, mutant, emit }) {
         const s = performance.now();
         if (arm === "copy-out") {
           frame = frameBuffer(out.length);
-          new Uint8Array(frame).set(mutant === "copy-short" ? out.subarray(0, out.length - 2) : out);
+          new Uint8Array(frame).set(mutant === "copy-shifted" ? out.subarray(2) : out);
         } else if (arm === "copy-kept") kept.set(out);
         else if (arm === "hash") hashOf(kept);
         else if (arm === "hash-copies") {

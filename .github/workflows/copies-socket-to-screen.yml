@@ -53,7 +53,7 @@ jobs:
       - name: Each mutant is caught
         run: |
           mkdir -p out
-          for m in upload-offset copy-short; do
+          for m in upload-offset copy-shifted; do
             MUTANT=$m ROUNDS=1 NODE_PATH="$(npm root -g)" node lab/copies-socket-to-screen/run.mjs demo/dbts_a1.sbnd demo/dbts_a1.metadata.json > "out/mutant-$m.jsonl"
             if python3 -I lab/copies-socket-to-screen/read.py "out/mutant-$m.jsonl" > /dev/null; then echo "mutant $m not caught"; exit 1; fi
           done

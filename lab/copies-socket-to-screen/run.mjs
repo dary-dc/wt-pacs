@@ -1,5 +1,5 @@
 // The bench on a fresh headless Chromium, the repository served cross-origin isolated on loopback; rows to stdout.
-//   node run.mjs SERIES.sbnd [METADATA.json]      ROUNDS=5 SEED=1 MUTANT=upload-offset|copy-short
+//   node run.mjs SERIES.sbnd [METADATA.json]      ROUNDS=5 SEED=1 MUTANT=upload-offset|copy-shifted
 import { createServer } from "node:http";
 import { readFileSync, statSync } from "node:fs";
 import { extname, join, resolve } from "node:path";
