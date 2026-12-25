@@ -388,6 +388,8 @@ if part lab; then
   run 1 python3 lab/net-client/h3_read_test.py
   step "lab: the handover cell's outcome a switch, W's from path rows and S's from nginx's logs; the fetch arm's ranged retry"
   run 1 python3 lab/session-survival/handover_test.py
+  step "lab: the native gain cell's reading, one rule for the page and the Rust arms"
+  run 1 python3 lab/native-gain/native_gain_test.py
   run 1 node lab/session-survival/fetch-range.test.mjs
   step "lab: the lab host's arms, its ceiling test and its HTTP/3 job"
   run 1 python3 lab/host/arms_test.py
