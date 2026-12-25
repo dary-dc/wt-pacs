@@ -4,8 +4,9 @@ use crate::media::frame_store::FrameStore;
 use crate::transport::server::{largest_frame, Series, ServeConfig, Sessions};
 use bytes::Bytes;
 use frame_envelope::FRAME_HEAD_LEN;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 use tracing::warn;
 use wtransport::endpoint::IncomingSessionFuture;
 use wtransport::quinn;
@@ -124,14 +125,14 @@ pub(crate) struct LinkLevers {
 }
 
 /// A session's frames from their first byte written until the peer has acknowledged all of the stream, or stopped it;
-/// and those acknowledged whole since the last want.
+/// and those acknowledged whole, with when and the round trip then.
 #[derive(Clone, Default)]
 pub(crate) struct OpenFrames(Arc<Mutex<Frames>>);
 
 #[derive(Default)]
 struct Frames {
     open: HashSet<u32>,
-    delivered: HashSet<u32>,
+    delivered: HashMap<u32, (Instant, Duration)>,
 }
 
 impl OpenFrames {
@@ -139,13 +140,14 @@ impl OpenFrames {
         self.0.lock().unwrap().open.insert(frame);
     }
 
-    /// `delivered` when the peer acknowledged all of the stream, not when it stopped it.
-    pub(crate) fn end(&self, frame: u32, delivered: bool) {
+    pub(crate) fn stop(&self, frame: u32) {
+        self.0.lock().unwrap().open.remove(&frame);
+    }
+
+    pub(crate) fn deliver(&self, frame: u32, rtt: Duration) {
         let mut frames = self.0.lock().unwrap();
         frames.open.remove(&frame);
-        if delivered {
-            frames.delivered.insert(frame);
-        }
+        frames.delivered.insert(frame, (Instant::now(), rtt));
     }
 
     pub(crate) fn contains(&self, frame: u32) -> bool {
@@ -153,11 +155,12 @@ impl OpenFrames {
     }
 
     pub(crate) fn delivered(&self, frame: u32) -> bool {
-        self.0.lock().unwrap().delivered.contains(&frame)
+        self.0.lock().unwrap().delivered.contains_key(&frame)
     }
 
+    /// A want may have left the page before a frame it names landed there, up to a round trip before it arrives here.
     pub(crate) fn forget_delivered(&self) {
-        self.0.lock().unwrap().delivered.clear();
+        self.0.lock().unwrap().delivered.retain(|_, (at, rtt)| at.elapsed() < *rtt);
     }
 }
 

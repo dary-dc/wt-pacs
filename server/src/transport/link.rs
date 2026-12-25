@@ -153,11 +153,13 @@ impl Media {
         let _ = uni.quic().set_priority(priority);
         #[cfg(feature = "lab-levers")]
         let open = self.open.clone().inspect(|open| open.start(idx));
+        #[cfg(feature = "lab-levers")]
+        let rtt = connection.quic().rtt();
         // A stop on a frame's stream declines that frame alone; quinn has reset the stream. `docs/WIRE.md` §FoD messages.
         if let Some(code) = write_frame(uni.quic(), head, body).await? {
             debug!(%code, "frame's stream stopped by the peer");
             #[cfg(feature = "lab-levers")]
-            open.inspect(|open| open.end(idx, false));
+            open.inspect(|open| open.stop(idx));
             return Ok(());
         }
         // A dropped stream is finished, so a cut one is held open instead.
@@ -167,7 +169,10 @@ impl Media {
                 #[cfg_attr(not(feature = "lab-levers"), allow(unused_variables))]
                 let stopped = uni.quic().stopped().await;
                 #[cfg(feature = "lab-levers")]
-                open.inspect(|open| open.end(idx, matches!(stopped, Ok(None))));
+                open.inspect(|open| match stopped {
+                    Ok(None) => open.deliver(idx, rtt),
+                    _ => open.stop(idx),
+                });
             } else {
                 std::future::pending::<()>().await;
             }
