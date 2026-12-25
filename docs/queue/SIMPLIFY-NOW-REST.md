@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 17:26 UTC
-heartbeat: 2026-12-25 17:49 UTC
+heartbeat: 2026-12-25 17:51 UTC
 by: F7BuaTSE
 outputs: (none yet)
 
 ## Resume
 
+2026-12-25 17:51 UTC: (1)-(6) done at 6c31a36c4; next: gate --brief, line doc, PR 895 body, what-stays-list items 5/20/21/23 out, result
 2026-12-25 17:49 UTC: (4) done 0c3b03707; next (5) B2 no-ask recycle case in aRecycleAsksOnlyWhatIsOwed + ARCHITECTURE §Recycling, then (6) m1 m2
 2026-12-25 17:45 UTC: items 5,20,21,23 done (23 at def36d622); next brief (4) arrived's wanted.delete, (5) B2 no-ask recycle test, (6) m1 defaults.md, m2 two ask= in fod
 2026-12-25 17:44 UTC: items 5,20,21 done (21 at 33866129d); next item 23 start option decodeFirst, then (4) wanted.delete, (5) B2, (6) m1 m2
