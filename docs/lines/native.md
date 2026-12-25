@@ -33,7 +33,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 
 * **Swift screens, tried** (2026-12-25, `claude/swift-screens-trial`, `lab/swift-app/`): the Compose trial's core
   under SwiftUI by a C header, 6 of 6 visits pass on iOS 18.6, 26.2, 26.5 simulators
-  ([`../native/evidence/swift-app.md`](../native/evidence/swift-app.md)); draft PR into `claude/release-v0`, its review owed.
+  ([`../native/evidence/swift-app.md`](../native/evidence/swift-app.md)); draft PR 885, its review owed.
 
 * **A Compose Multiplatform app, tried** (2026-12-23, `claude/app-trial-compose`, `lab/compose-app/`): the core over
   UniFFI painting into the platform's view, on an Android emulator and the iOS simulator
