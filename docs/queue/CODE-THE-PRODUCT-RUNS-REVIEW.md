@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 03:27 UTC
-heartbeat: 2026-12-25 03:39 UTC
+heartbeat: 2026-12-25 03:41 UTC
 by: cRuw7sFa
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Ends "ready to merge: branch, commit" or fix rows; findings in `docs/queue/CODE-
 
 ## Resume
 
+2026-12-25 03:41 UTC: 04:12 B2 found: guard self-matches settings-owners.txt (owner never checked; red on a dead owner once excluded). M: proxy path filed as error handling; WTPACS_READ_PATH env unguarded; advise-tile-names: no run row exists. Next: coverage test + mutants, gate steps by hand, findings.md, fix rows
 2026-12-25 03:39 UTC: 03:58 B1 found and reproduced (docs/queue/CODE-THE-PRODUCT-RUNS-REVIEW/repro, notes.md): browser coverage counts unrun functions' lines after an await. Next: quantify on rerun visits (scratch), server classes attack, guard rerun+mutant, settings-owners:8, gate
 2026-12-25 03:30 UTC: 03:45 plan pushed (ledger ca430aa8f); pre-registration holds (248a88af1 before raw rows); reading report.mjs: cache.js 91/91 lines run with read/remember never run (page-visit.json) = line counts inflated? next: find cause, rerun one check under coverage
 2026-12-25 03:27 UTC: claimed. Next: the brief.
