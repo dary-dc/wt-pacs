@@ -109,7 +109,8 @@ the page dials, waits for `ready`, closes, repeats unattended (a dial a few seco
 an evening). **Field:** the same loop on cellular, ≥ 1 000 opens per arm over several days, interleaved; a lost first
 flight is rare there, so the field reads the tail (p99 of open) and the count of repeated Initials the server saw.
 **Decides:** row 187's prediction (+699 ± 50 ms on a swallowed flight for a browser) on the phone's stack, by row
-189's rule; the field adds whether the lever is ever exercised.
+189's rule; the field adds whether the lever is ever exercised. *Corrected 2026-12-22:* `--reply-repeated-initial` is
+removed (`transport/transport-conclusions.md` §3, *Answering a repeated Initial*); its arm needs `524e57ed0`'s tree.
 
 ### D5 — memory and energy
 

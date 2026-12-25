@@ -1,8 +1,8 @@
 /**
  * Node entry: the clauses in clauses.ts against every client implementation, over the fake
- * WebTransport or WebSocket installed on the global scope, then the race between the two.
+ * WebTransport or WebSocket installed on the global scope.
  *
- *   bash client/transport/ts/build.sh && node client/contract/run.mjs [transport-ts|transport-wasm|transport-ws|transport-race]
+ *   bash client/transport/ts/build.sh && node client/contract/run.mjs [transport-ts|transport-wasm|transport-ws]
  *
  * With no name, each implementation runs in its own process, side by side: the fakes are global to a
  * process, and one clause waits out 16 s of a trickled frame on each.
@@ -12,7 +12,6 @@ import { FakeTransport, installFakeTransport } from "./fake-transport.ts";
 import { FakeWebSocket, installFakeWebSocket } from "./fake-websocket.ts";
 import {
   type Implementation,
-  raceImpl,
   typescriptImpl,
   wasmBuilt,
   wasmImpl,
@@ -20,7 +19,6 @@ import {
 } from "./adapters.ts";
 import { runClauses, runSessionClauses, type SessionRig } from "./clauses.ts";
 import { type RingFake, runRing } from "./ring.ts";
-import { runRace } from "./race.ts";
 
 const CERT = "ab".repeat(32);
 // A cancelled fill leaves waiters nothing will ever settle; their eventual timeout is not a
@@ -98,7 +96,7 @@ function nodeRig(impl: Implementation, fake: Fake): SessionRig {
   };
 }
 
-const CLIENTS = ["transport-ts", "transport-wasm", "transport-ws", "transport-race"];
+const CLIENTS = ["transport-ts", "transport-wasm", "transport-ws"];
 const only = process.argv[2];
 if (!only) {
   const runs = await Promise.all(CLIENTS.map((name) => new Promise<{ out: string; code: number }>((resolve) => {
@@ -123,7 +121,7 @@ if (!only) {
     total.inapplicable.push(...r.inapplicable);
     total.strays += r.strays;
   }
-  report(total.ran, total.failed, total.inapplicable, total.strays, CLIENTS.length - 1);
+  report(total.ran, total.failed, total.inapplicable, total.strays, CLIENTS.length);
   process.exit(total.failed ? 1 : 0);
 }
 if (!CLIENTS.includes(only)) {
@@ -138,7 +136,7 @@ function report(ran: number, failed: number, inapplicable: string[], strays: num
   }
   if (strays) console.log(`\n  ${strays} abandoned waiter(s) rejected after their fill was cancelled`);
   console.log(
-    `\ncontract: ${ran - failed}/${ran} checks passed across ${impls} implementations and the race; ` +
+    `\ncontract: ${ran - failed}/${ran} checks passed across ${impls} implementations; ` +
       `${inapplicable.length} not applicable`,
   );
 }
@@ -153,16 +151,12 @@ if (!wasmBuilt()) {
   process.exit(2);
 }
 console.log(`\n${only}`);
-if (only === "transport-race") {
-  await runRace(await raceImpl(), check);
-} else {
-  const impl = await { "transport-ts": typescriptImpl, "transport-wasm": wasmImpl, "transport-ws": websocketImpl }[only]!();
-  const fake = impl.overWebSocket ? overWebSocket : overWebTransport;
-  const rig = nodeRig(impl, fake);
-  await runClauses(rig, check);
-  await runSessionClauses(rig, check);
-  await runRing(impl, fake, check);
-}
+const impl = await { "transport-ts": typescriptImpl, "transport-wasm": wasmImpl, "transport-ws": websocketImpl }[only]!();
+const fake = impl.overWebSocket ? overWebSocket : overWebTransport;
+const rig = nodeRig(impl, fake);
+await runClauses(rig, check);
+await runSessionClauses(rig, check);
+await runRing(impl, fake, check);
 console.log(`RESULT ${JSON.stringify({ ran, failed, inapplicable, strays: strays.length })}`);
 // A cancelled fill leaves its waiters armed until FRAME_TIMEOUT_MS; exit rather than wait them out.
 process.exit(failed ? 1 : 0);

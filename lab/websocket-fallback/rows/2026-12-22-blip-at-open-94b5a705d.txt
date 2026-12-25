@@ -1,0 +1,21 @@
+# docs/queue/WEBSOCKET-FALLBACK-REVIEW/blip-check.mjs (claude/work-ledger), run unchanged from client/viewer/ at 94b5a705d, 2026-12-22
+both down 0 ms from navigation | WebTransport, first picture 261 ms, 40/40 frames exact, 0 re-dials | next page: WebTransport, first picture 235 ms, 40/40 frames exact, 0 re-dials
+both down 1000 ms from navigation | WebTransport, first picture 1146 ms, 40/40 frames exact, 0 re-dials | next page: WebTransport, first picture 228 ms, 40/40 frames exact, 0 re-dials
+both down 2000 ms from navigation | WebTransport, first picture 2310 ms, 40/40 frames exact, 0 re-dials | next page: WebTransport, first picture 263 ms, 40/40 frames exact, 0 re-dials
+both down 3000 ms from navigation | WebSocket, first picture 4274 ms, 40/40 frames exact, 0 re-dials | next page: WebTransport, first picture 290 ms, 40/40 frames exact, 0 re-dials
+both down 3500 ms from navigation | WebSocket, first picture 4270 ms, 40/40 frames exact, 0 re-dials | next page: WebTransport, first picture 263 ms, 40/40 frames exact, 0 re-dials
+both down 4000 ms from navigation | WebSocket, first picture 4258 ms, 40/40 frames exact, 0 re-dials | next page: WebTransport, first picture 283 ms, 40/40 frames exact, 0 re-dials
+both down 4500 ms from navigation | WebSocket, first picture 4649 ms, 40/40 frames exact, 0 re-dials | next page: WebTransport, first picture 244 ms, 40/40 frames exact, 0 re-dials
+both down 5000 ms from navigation | WebSocket, first picture 5142 ms, 40/40 frames exact, 0 re-dials | next page: WebTransport, first picture 254 ms, 40/40 frames exact, 0 re-dials
+both down 6000 ms from navigation | WebSocket, first picture 6142 ms, 40/40 frames exact, 0 re-dials | next page: WebTransport, first picture 251 ms, 40/40 frames exact, 0 re-dials
+both down 8000 ms from navigation | WebSocket, first picture 8146 ms, 40/40 frames exact, 0 re-dials | next page: WebTransport, first picture 221 ms, 40/40 frames exact, 0 re-dials
+both down 0 ms from navigation | WebTransport, first picture 235 ms, 40/40 frames exact, 0 re-dials | next page: WebTransport, first picture 261 ms, 40/40 frames exact, 0 re-dials
+both down 1000 ms from navigation | WebTransport, first picture 2295 ms, 40/40 frames exact, 0 re-dials | next page: WebTransport, first picture 235 ms, 40/40 frames exact, 0 re-dials
+both down 2000 ms from navigation | WebTransport, first picture 2297 ms, 40/40 frames exact, 0 re-dials | next page: WebTransport, first picture 220 ms, 40/40 frames exact, 0 re-dials
+both down 3000 ms from navigation | WebSocket, first picture 4232 ms, 40/40 frames exact, 0 re-dials | next page: WebTransport, first picture 238 ms, 40/40 frames exact, 0 re-dials
+both down 3500 ms from navigation | WebSocket, first picture 4254 ms, 40/40 frames exact, 0 re-dials | next page: WebTransport, first picture 245 ms, 40/40 frames exact, 0 re-dials
+both down 4000 ms from navigation | WebSocket, first picture 4255 ms, 40/40 frames exact, 0 re-dials | next page: WebTransport, first picture 240 ms, 40/40 frames exact, 0 re-dials
+both down 4500 ms from navigation | WebSocket, first picture 4635 ms, 40/40 frames exact, 0 re-dials | next page: WebTransport, first picture 233 ms, 40/40 frames exact, 0 re-dials
+both down 5000 ms from navigation | WebSocket, first picture 5134 ms, 40/40 frames exact, 0 re-dials | next page: WebTransport, first picture 243 ms, 40/40 frames exact, 0 re-dials
+both down 6000 ms from navigation | WebSocket, first picture 6133 ms, 40/40 frames exact, 0 re-dials | next page: WebTransport, first picture 262 ms, 40/40 frames exact, 0 re-dials
+both down 8000 ms from navigation | WebSocket, first picture 8144 ms, 40/40 frames exact, 0 re-dials | next page: WebTransport, first picture 216 ms, 40/40 frames exact, 0 re-dials

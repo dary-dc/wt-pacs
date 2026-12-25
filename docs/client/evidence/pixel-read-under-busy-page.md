@@ -86,7 +86,7 @@ poll's turn past the read's. The read's figure in a task is one call a task: the
 only one of its 20 ms slots that starts inside it. Nothing here says why Firefox asks the page; the source reading
 above is the reason given, unmeasured.
 
-**A settle that needs no other thread** (step 2, `client/paint/settle.js`, `settle-check.mjs`): the fence, polled on
+**A settle that needs no other thread** (step 2, `client/paint/settle.js`, `settle-check.mjs`; moved to `lab/paint-settle/` by `aa2578212`): the fence, polled on
 a 1 ms timer, waits for a draw to execute on both engines; `gl.finish()` returns early on SwiftShader and waits on
 llvmpipe, so it is no settle for both. Proved with a draw of 145–250 ms: [`../../client/paint/README.md`](../../../client/paint/README.md)
 §When a paint has executed, with its mutants. The probe's own fence polled once a task, the shape its protocol named;

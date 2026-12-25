@@ -214,7 +214,7 @@ part of it a client bound to the new network still waits (0 with mobile kept up,
 asks it whole (*NM* §4, *MM* §5, derived). No row has a fill crossing a switch on the phone, so `ΔX` has no band there
 (*NM* §Fixtures). This is the one state where migration (A, B, C) can beat a re-dial (C, A, D) by more than its cost.
 
-**Mobile to Wi-Fi (the old path alive for `L`):** D with a make-before-break dial, no wait beyond the pre-switch median
+**Mobile to Wi-Fi (the old path alive for `L`, 1.70–2.08 s on one phone at `mobile_data_always_on` 0, *NC* §8):** D with a make-before-break dial, no wait beyond the pre-switch median
 76–102 ms (*theory*, *NC* §4: the new dial must take the new default network, not read in Chromium); C or A re-dialling
 before `L` ends, 0.13–0.30 s for a new ask and nothing for one in flight; moving, the same for a new ask and
 `[2R_w, 3R_w] + X(f)` for one in flight, so **re-dial ≤ move on this switch** (*NM* §4, theory); B on Android, Chromium

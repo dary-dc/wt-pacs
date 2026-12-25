@@ -62,7 +62,8 @@ the owner; every choice in it is the owner's (§7).*
 
 **The question.** What else does a native viewer need beyond its transport ([`quic.md`](quic.md)) and its decoders
 ([`../decode/README.md`](../decode/README.md) §Not yet tried), and how is it measured? Desktop is the first target
-because it is easier to start there; phones are the goal (the owner, 2026-10-10).
+because it is easier to start there; phones are the goal (the owner, 2026-10-10). *Corrected 2026-12-24:* phones
+first, computers second ([`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The product); the order below was desktop's.
 
 ## Contents
 
@@ -174,7 +175,7 @@ device kind: [`../client/evidence/what-the-cache-leaves-on-a-device.md`](../clie
 | **Flutter 3.47** | yes | flutter_rust_bridge 2.13 | a `Texture` per platform: D3D11 on Windows, **OpenGL** on Linux, a `CVPixelBuffer` copy on Apple, `SurfaceProducer` on Android | BSD-3; quarterly releases | Dart; five texture paths |
 | **Tauri 2** | yes | the app is Rust | the UI is the system web view; a wgpu window under a child web view only on macOS, Windows and X11 — **not Wayland, iOS or Android** | MIT/Apache; updater desktop only | a web UI again |
 | Compose Multiplatform | yes (desktop on the JVM) | UniFFI's third-party KMP bindings | iOS: UIKit interop; desktop and Android: not read | Apache-2.0; iOS stable since 1.8.0 (2025-05) | Kotlin; a JVM on desktop |
-| .NET MAUI · React Native | **no Linux** | C# or C++ | not read | MIT | fails "desktop first" on Linux |
+| .NET MAUI · React Native | **no Linux** | C# or C++ | not read | MIT | set aside for no Linux under "desktop first"; phones first, that reason falls (2026-12-24) |
 
 **A shell around the page instead** (2026-12-20, read, nothing built): the page in Tauri 2's web view, a Rust relay
 holding native QUIC and handing frames over a loopback WebSocket the client already speaks; provisional on whether each
@@ -183,7 +184,7 @@ phone's web view isolates the page and allows loopback: [`evidence/app-shell-opt
 Rust's iOS and Android targets are Tier 2: guaranteed to build, tests not run by the Rust project, so the core's tests
 run on a simulator or device in this project's CI.
 
-* **The smallest shape, built 2026-10-28** (`native-window`, `client/native/src/window.rs`, feature `window`): winit 0.30 and M1's painter on the wgpu surface. It opens a series over `wt-pacs/1`, decodes and checks every frame, steps with the wheel and arrows without wrapping, sets the window by drag, and toggles 1:1 and fitted with F. Under Xvfb on lavapipe, `client/paint/window.mjs` drives it with xdotool over a committed 4-frame grey series (`lab/fixtures/window_grey16`) and one RGB frame (`window_rgb8`), since grey cannot show the surface's channel order. All 7 grey 1:1 paints, read back from the surface across the 4 frames, and the RGB one have |Δ| = 0; the fitted one is within 1 code, the bound it is held to, as M1 measured. An off-by-one window fails all 7; a channel swap in the shader or in the read-back fails the RGB paint (|Δ| 76); F ignored fails the fitted one (|Δ| 62).
+* **The smallest shape, built 2026-10-28** (`native-window`, `client/native/src/window.rs`, feature `window`): winit 0.30 and M1's painter on the wgpu surface. It opens a series over `wt-pacs/1`, decodes and checks every frame, steps with the wheel and arrows without wrapping, sets the window by drag, and toggles 1:1 and fitted with F. Under Xvfb on lavapipe, `client/paint/window.mjs` drives it with xdotool over a committed 4-frame grey series (`lab/fixtures/window_grey16`) and one RGB frame (`window_rgb8`), since grey cannot show the surface's channel order. All 7 grey 1:1 paints, read back from the surface across the 4 frames, and the RGB one have |Δ| = 0; the fitted one is within 1 code, the bound it is held to, as M1 measured. An off-by-one window fails all 7; a channel swap in the shader or in the read-back fails the RGB paint (|Δ| 76); F ignored fails the fitted one (|Δ| 62). *Corrected 2026-12-22:* with lossless AV1 to the lab, the grey series is the lossy view's form (plain `g9`, `g10`, `g9`, `g10`: two bytes a sample, as the old frames) and the RGB frame HTJ2K (`client/contract/frames/colour-8.j2c`); the |Δ| above are of the old frames, not rerun here.
 * **What it took:** 302 lines of Rust plus 40 changed in `paint.rs` so it draws into any texture, and 128 of check. winit brings 37 crates on Linux (92 `Cargo.lock` entries across every target), and `libxkbcommon-x11` at run time. A clean dev build of the crate on 4 cores goes from 56 s to 75–80 s. Only X11 was run; Wayland is built and untried.
 * **What it leaves for decision 2:** everything a toolkit or native UI is chosen for — text, menus, layout, accessibility, persistence — and the mobile window, untried. It shows that the core and the painter need nothing from the shape but a surface, so any row of the table can host them.
 
@@ -241,8 +242,8 @@ on lavapipe. The gate's browser steps also need README.md §Prerequisites' first
 the two fetches and `client/transport/wasm/build.sh`). The stock container has a docker client and no daemon, so the
 full gate fails at the decoders' rebuild; `scripts/gate.sh --quick` runs every native step and skips that one by name.
 
-Order: **desktop in cloud containers first**, so each row runs unattended; **then a desktop with a GPU** (the owner's);
-**then phones**. Every timed row interleaves its arms, prints each arm's full settings (server build, controller and
+Order (2026-10-11): **desktop in cloud containers first**, so each row runs unattended; **then a desktop with a GPU** (the owner's);
+**then phones**. *Corrected 2026-12-24:* phones are the first platform; containers stay the place to show behaviour, never a phone's times. Every timed row interleaves its arms, prints each arm's full settings (server build, controller and
 initial window, relay profile, decoder build) and differs in the lever alone; every frame is checked bit-exact against
 the ingest digests. Rows already proposed elsewhere slot in here and are not repeated: [`quic.md`](quic.md) §6 N1
 RECVCOST (receive CPU per MB) and N2 NATIVEWT (which native clients reach the server) are the first transport rows;
@@ -546,8 +547,9 @@ opened), and on `tokio`. Modules, each added by the step that needs it:
   hash-wasm and Python's `xxhash` already wrote (`client/decode/xxh3.test.mjs`'s lengths; the goldens'
   `NAME.xxh3`, 109 files).
 * **`decode`** (step 2): OpenJPH 0.31.0 and dav1d 1.5.4 at the WASM builds' pins (`client/decode/wasm/build/pins.sh`),
-  and the AV1 payload reader and split merge ported from `av1-payload.js` and `av1-frame.js`
-  ([`../av1/payload-format.md`](../av1/payload-format.md)). Behind a cargo feature, so the default build stays C-free.
+  and the AV1 payload reader ported from `av1-payload.js` and `av1-frame.js`
+  ([`../av1/payload-format.md`](../av1/payload-format.md)); *corrected 2026-12-22:* the split merge, the inverse RCT and
+  plain RGB are gone with lossless AV1 to the lab, refused by name. Behind a cargo feature, so the default build stays C-free.
   *Corrected 2026-10-28, found in #201:* not compiled from the WASM wrappers, which are emscripten bindings, but linked
   through the ingest's native shim `ingest/coded-frames/decode.cpp`; and every native decode opens a fresh decoder, so
   a mismatch is `false` at once rather than decoded again.
@@ -1006,7 +1008,7 @@ raw QUIC reach the store once each and the downloader ends owing none.
 | `view` | 3 | 4 | 2 | 1 intent + 1 `shown`, 1 upload |
 | `core` | 2 | 4 | 2 | 1 intent + 1 `shown`, 1 upload |
 
-Two copies because AV1 merges into `out` first; HTJ2K makes one. With the two-frame budget, evicted frames come back
+Two copies because AV1 merges into `out` first (*corrected 2026-12-22:* the merge is gone, AV1 offsets into `out` first); HTJ2K makes one. With the two-frame budget, evicted frames come back
 (from the wire or the cache) and the means rise: `view` 3.25–3.50 threads, 5.50 messages, 3.00 copies.
 
 **Where it departed from the mapping.**

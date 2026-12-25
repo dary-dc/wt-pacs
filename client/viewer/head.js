@@ -2,7 +2,7 @@
 // The metadata names the codec: only that codec's modules and WASM are fetched ahead (lab/page-open/codec.html).
 {
   const q = new URLSearchParams(location.search);
-  const asked = ["opts", "wt", "hash", "metadata", "post", "origin", "busy", "cine", "check", "deadline", "mutate", "trace", "settle", "after"].filter((k) => q.has(k));
+  const asked = ["opts", "wt", "hash", "metadata", "post", "origin", "busy", "cine", "check", "deadline", "mutate", "trace", "settle", "after", "held"].filter((k) => q.has(k));
   // `?series=<id>`, one of several series on this host, else the one it serves: client/README.md §The viewer, *Several series*.
   const id = q.get("series");
   const named = id === null || /^[\w-]+$/.test(id);
@@ -31,24 +31,25 @@
     if (!r.ok) throw new Error(`refused: ${r.url} answered ${r.status}`);
     return r.json();
   }));
+  // Without WebTransport (Safari before 26.4) the WebSocket is the client a link does not name: docs/CLIENTS.md §Choosing the client.
+  const webTransport = typeof WebTransport !== "undefined";
   // A dialling link dials before the transport file lands, which then checks the link's port: viewer/dial-link.js.
-  const dialling = q.has("port") && (q.get("delivery") ?? "view") === "view";
+  const dialling = webTransport && q.has("port") && (q.get("delivery") ?? "view") === "view";
   // Read only once the metadata lands; a page refused before then leaves its failure unread.
   if (dialling) globalThis.viewerTransportFile.catch(() => {});
   globalThis.viewerTransport = (dialling ? globalThis.viewerLab.then((lab) => lab.transport ?? {}) : globalThis.viewerTransportFile).then((t) => {
-    const client = q.get("client") ?? t.client ?? "ts";
+    const client = q.get("client") ?? (webTransport ? t.client ?? "ts" : "ws");
     if (!Object.hasOwn(CLIENTS, client)) throw new Error(`refused: client ${JSON.stringify(client)} — ts, wasm or ws`);
     if (client === "wasm") for (const f of CLIENTS.wasm) link("preload", f, f.endsWith(".wasm") ? "fetch" : "script");
-    return { ...t, client, module: CLIENTS[client][0] };
+    return { ...t, client, module: CLIENTS[client][0], fallback: client === "ts" ? CLIENTS.ws[0] : undefined };
   });
   const preloadCodec = (m) => {
     const dec = "/client/decode";
     const av1 = m.codec === "av1";
-    const name = av1 ? "dav1d" : "openjph";
-    const modules = av1 ? ["av1.js", "av1-payload.js", "av1-frame.js", "av1-dav1d.js", "av1-webcodecs.js", "av1-probe.js"] : ["htj2k.js"];
+    const modules = av1 ? ["av1.js", "av1-payload.js", "av1-frame.js", "av1-webcodecs.js", "av1-probe.js"] : ["htj2k.js"];
     for (const f of [...modules, "wasm-glue.js", ...(m.digests ? ["xxh3.js"] : [])]) link("preload", `${dec}/${f}`, "script");
-    link("preload", `${dec}/wasm/built/${name}/${name}.js`, "fetch");
-    link("preload", `${dec}/wasm/built/${name}/${name}.wasm`, "fetch");
+    // dav1d is the decoder workers' to fetch, on a refusal alone: docs/client/evidence/dav1d-fetched-on-need.md
+    if (!av1) for (const f of ["openjph.js", "openjph.wasm"]) link("preload", `${dec}/wasm/built/openjph/${f}`, "fetch");
     if (m.digests) link("preload", `${dec}/wasm/built/xxh3/xxh3.wasm`, "fetch");
   };
   // A dialling link is an AV1 view's, which carries no digests.

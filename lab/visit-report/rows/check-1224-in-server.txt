@@ -1,0 +1,53 @@
+# lab/visit-report/check.mjs at the branch's working tree, 2026-12-24T02:24:25Z, this cloud container: Node v22.24.0, Playwright's Chromium headless, loopback; behaviour only, no time claimed
+ok: a server that keeps reports, named by the transport file, asks once the first picture is up
+ok: the toggle waits for the choice
+ok: unchosen, a visit sends nothing: 0 lines
+ok: unchosen, the next visit asks again
+ok: chosen: the question goes, the toggle shows send on
+ok: pressed after the fill, its send goes at the press, the page still visible: 1 lines
+ok: and once more on leaving: 2 lines
+ok: the line is its time and the report: at,report
+ok: the report counts the visit: {"received":24,"exact":24,"inexact":0,"unchecked":0,"routes":{"htj2k":24}}
+ok: times, the view's counts and the device: first 102 ms, first exact 102 ms, fill 176 ms, view {"at":7698,"held":24,"window":24,"decodedAhead":23,"decodedBehind":0,"cached":0,"cachedAhead":0,"fromCache":24,"cacheQueuePeak":0,"downloadMs":null,"decodeMs":{"view":null,"level":null,"exact":2.9083150227864585},"paintMs":21.09500000020489,"bytes":0,"linkFrames":0,"rttMs":null,"packetsLost":null,"packetsSent":null}
+ok: every slice viewable at 176 ms, exact at 176 ms; decode by kind {"view":null,"level":null,"exact":2.9083150227864585}
+ok: the line holds no 127.0.0.1
+ok: the line holds no grey
+ok: the line holds no ebe8671885ad7e72700be70f
+ok: the line holds no https://127.0.0.1:34727/
+ok: the line holds no HeadlessChrome
+ok: the line holds no SwiftShader
+a report's line: 1139 bytes
+ok: the choice is remembered on the device
+ok: kept, it sends once as the fill ends or the choice is read, whichever is last, the page still visible: 1 lines
+ok: the button saves the visit's report, indented: telemetry-50c5fffe-6e13-44d9-9cad-e366b7018fac.json
+ok: turned off and on again after the fill, it sends nothing more: 0 lines
+ok: turned off, nothing more is sent: 0 lines
+ok: no report, nor the old offer's GET, reaches the static host: 
+ok: a body over 16384 bytes is refused
+ok: and not kept
+ok: a POST from another site's page is refused and not kept
+ok: an opaque Origin is refused
+ok: a body holding a control byte, not JSON, is not kept
+ok: a body that is not a report is not kept
+ok: a report from the page's own origin with quotes and backslashes stays one line, escaped
+ok: the largest report the server keeps is kept: 16383 bytes
+ok: and its line is at most twice the cap: 32795 bytes
+ok: a report whose fields come in another order is kept
+ok: the receiver answers no plain HTTP
+ok: a schema the page never wrote is not kept
+ok: a schema 1 report, from a page loaded before the step, is kept
+ok: a burst from one address is cut at 5: 5 of 40 kept, 11 answered 429, 24 closed by admission
+ok: two each from 60 addresses are each within its own burst: 120 of 120 kept
+ok: the server's log names no reporter's address
+the worst case a day: the day's cap, 64 MiB, 2046 lines of 32795 bytes
+ok: ?telemetry=1: no question, the panel shown, the toggle on
+ok: sent once as the fill ended, the page still visible: 1 lines
+ok: the fill's report has the delivery's times: fill 267 ms, every slice viewable 267 ms, exact 267 ms
+ok: the panel shows the counts it sends
+ok: and once more at the hide
+ok: the address kept no choice: the next visit without it asks
+ok: and shows no panel
+ok: a server with no --reports answers a report 404
+ok: and its page shows no choice
+ok: the button saves the report all the same
+telemetry check: ok

@@ -1,0 +1,24 @@
+diff --git a/client/view/controller.js b/client/view/controller.js
+index f2a9cb934..65bee7cb7 100644
+--- a/client/view/controller.js
++++ b/client/view/controller.js
+@@ -164,6 +164,7 @@ export class Controller {
+ 
+   /** `f.ack`, when the consumer leaves the ack to the store. */
+   take(f) {
++    (globalThis.__frameLog ??= []).push({ i: f.frameIndex, taken: now(), route: f.info.route, ...f.info.stamps, boot: undefined });
+     if (this.#cutShift && f.info.bits !== CUT_DEPTH) {
+       f.ack?.();
+       return this.refused(f.frameIndex, `a depth cut's frame decoded at ${f.info.bits} bits, not ${CUT_DEPTH}`);
+diff --git a/client/view/view-worker.js b/client/view/view-worker.js
+index cb86d5a86..5b4f91a82 100644
+--- a/client/view/view-worker.js
++++ b/client/view/view-worker.js
+@@ -134,6 +134,7 @@ const CALLS = {
+     return { ...l, boot: { ...boot, ...l.boot } };
+   },
+   cine: () => cine?.log ?? [],
++  stamps: () => globalThis.__frameLog ?? [],
+   telemetry: () => controller.telemetry(),
+   strip: () => controller.strip(),
+   check: async ({ phase, args }) => (await checks)[phase]({ controller, port: downloader, ...args }),

@@ -16,7 +16,7 @@ function broken(out, name, file, find, replace) {
   symlinkSync(path.join(SRC, "wasm"), path.join(dst, "wasm"));
   const at = path.join(dst, file);
   const text = readFileSync(at, "utf8");
-  if (text.split(find).length !== 2) throw new Error(`${file}: "${find}" is not found exactly once`);
+  if (text.split(find).length !== 2) throw new Error(`${file}: "${find}" is not found exactly once: run this at e0474332, README.md here`);
   writeFileSync(at, text.replace(find, replace));
 }
 

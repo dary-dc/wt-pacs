@@ -1,0 +1,294 @@
+order 0 chrome none: cut R-3.04s, painted R+0.01s
+  dial R-4.818s ?ask=fill:0-0; first answer R-4.805s; packets sent before it 2 at R 
+    R-4.817s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-4.803s HANDSHAKE_DONE_FRAME_RECEIVED  {}
+    R-4.800s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->CONNECTED {"last_state": "CONNECTING", "next_state": "CONNECTED"}
+order 1 chrome removed-20s: cut R-20.41s, painted R+1.00s
+  dial R-20.576s ?ask=fill:0-0; first answer R-20.572s; packets sent before it 0 at R 
+    R-20.576s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-20.570s HANDSHAKE_DONE_FRAME_RECEIVED  {}
+    R-20.570s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->CONNECTED {"last_state": "CONNECTING", "next_state": "CONNECTED"}
+    R-20.290s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTED->FAILED Write failed with error: -108 (Unknown error: -108)
+    R-20.290s CLOSED  Write failed with error: -108 (Unknown error: -108)
+  dial R-20.282s /; first answer none; packets sent before it 6 at R -20.28 -20.28 -19.92 -19.27 -18.00 -16.26
+    R-20.282s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-16.257s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4023990us. Timeout:4s num_undecryptable_packets: 0 {}
+    R-16.257s CLOSED  No recent network activity after 4023990us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R-15.154s /; first answer none; packets sent before it 6 at R -15.15 -15.15 -14.79 -14.12 -12.77 -11.01
+    R-15.154s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-11.005s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4148138us. Timeout:4s num_undecryptable_packets: 0 {}
+    R-11.005s CLOSED  No recent network activity after 4148138us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R-9.799s /; first answer none; packets sent before it 6 at R -9.80 -9.80 -9.35 -8.59 -7.25 -5.65
+    R-9.799s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-5.649s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4148870us. Timeout:4s num_undecryptable_packets: 0 {}
+    R-5.649s CLOSED  No recent network activity after 4148870us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R-4.349s /; first answer none; packets sent before it 6 at R -4.35 -4.35 -3.90 -3.18 -1.85 -0.29
+    R-4.349s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-0.286s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4062339us. Timeout:4s num_undecryptable_packets: 0 {}
+    R-0.286s CLOSED  No recent network activity after 4062339us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R+0.957s /; first answer R+0.960s; packets sent before it 0 at R 
+    R+0.957s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R+0.962s HANDSHAKE_DONE_FRAME_RECEIVED  {}
+    R+0.962s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->CONNECTED {"last_state": "CONNECTING", "next_state": "CONNECTED"}
+order 2 chrome removed-20s: cut R-20.33s, painted R+0.94s
+  dial R-20.600s ?ask=fill:0-0; first answer R-20.573s; packets sent before it 2 at R 
+    R-20.599s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-20.567s HANDSHAKE_DONE_FRAME_RECEIVED  {}
+    R-20.533s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->CONNECTED {"last_state": "CONNECTING", "next_state": "CONNECTED"}
+    R-20.274s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTED->FAILED Write failed with error: -108 (Unknown error: -108)
+    R-20.274s CLOSED  Write failed with error: -108 (Unknown error: -108)
+  dial R-20.269s /; first answer none; packets sent before it 6 at R -20.27 -20.27 -19.95 -19.23 -17.89 -16.12
+    R-20.269s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-16.120s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4148399us. Timeout:4s num_undecryptable_packets: 0 {}
+    R-16.120s CLOSED  No recent network activity after 4148399us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R-16.045s /; first answer none; packets sent before it 6 at R -16.04 -16.04 -15.60 -14.85 -13.53 -12.03
+    R-16.045s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-12.028s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4015197us. Timeout:4s num_undecryptable_packets: 0 {}
+    R-12.028s CLOSED  No recent network activity after 4015197us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R-11.929s /; first answer none; packets sent before it 6 at R -11.93 -11.93 -11.59 -10.85 -9.64 -7.83
+    R-11.929s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-7.829s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4098559us. Timeout:4s num_undecryptable_packets: 0 {}
+    R-7.829s CLOSED  No recent network activity after 4098559us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R-7.663s /; first answer none; packets sent before it 6 at R -7.66 -7.66 -7.30 -6.66 -5.38 -3.60
+    R-7.663s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-3.595s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4066473us. Timeout:4s num_undecryptable_packets: 0 {}
+    R-3.595s CLOSED  No recent network activity after 4066473us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R-3.379s /; first answer none; packets sent before it 6 at R -3.38 -3.38 -2.96 -2.26 -0.91 +0.69
+    R-3.379s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R+0.688s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4065652us. Timeout:4s num_undecryptable_packets: 0 {}
+    R+0.688s CLOSED  No recent network activity after 4065652us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R+0.909s /; first answer R+0.911s; packets sent before it 9 at R 
+    R+0.909s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R+0.913s HANDSHAKE_DONE_FRAME_RECEIVED  {}
+    R+0.913s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->CONNECTED {"last_state": "CONNECTING", "next_state": "CONNECTED"}
+order 3 chrome removed-3s: cut R-3.11s, painted R+1.10s
+  dial R-3.267s ?ask=fill:0-0; first answer R-3.266s; packets sent before it 6 at R 
+    R-3.267s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-3.265s HANDSHAKE_DONE_FRAME_RECEIVED  {}
+    R-3.264s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->CONNECTED {"last_state": "CONNECTING", "next_state": "CONNECTED"}
+    R-3.045s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTED->FAILED Write failed with error: -108 (Unknown error: -108)
+    R-3.045s CLOSED  Write failed with error: -108 (Unknown error: -108)
+  dial R-3.040s /; first answer none; packets sent before it 6 at R -3.04 -3.04 -2.73 -1.99 -0.74 +1.06
+    R-3.040s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R+1.057s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4096067us. Timeout:4s num_undecryptable_packets: 0 {}
+    R+1.058s CLOSED  No recent network activity after 4096067us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R+1.075s /; first answer R+1.077s; packets sent before it 0 at R 
+    R+1.075s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R+1.077s HANDSHAKE_DONE_FRAME_RECEIVED  {}
+    R+1.078s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->CONNECTED {"last_state": "CONNECTING", "next_state": "CONNECTED"}
+order 4 chrome removed-3s: cut R-3.11s, painted R+2.14s
+  dial R-3.254s ?ask=fill:0-0; first answer R-3.252s; packets sent before it 0 at R 
+    R-3.254s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-3.251s HANDSHAKE_DONE_FRAME_RECEIVED  {}
+    R-3.250s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->CONNECTED {"last_state": "CONNECTING", "next_state": "CONNECTED"}
+    R-3.055s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTED->FAILED Write failed with error: -108 (Unknown error: -108)
+    R-3.055s CLOSED  Write failed with error: -108 (Unknown error: -108)
+  dial R-3.050s /; first answer none; packets sent before it 6 at R -3.05 -3.05 -2.73 -2.03 -0.68 +1.01
+    R-3.050s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R+1.014s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4063513us. Timeout:4s num_undecryptable_packets: 0 {}
+    R+1.015s CLOSED  No recent network activity after 4063513us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R+2.111s /; first answer R+2.112s; packets sent before it 12 at R 
+    R+2.111s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R+2.113s HANDSHAKE_DONE_FRAME_RECEIVED  {}
+    R+2.113s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->CONNECTED {"last_state": "CONNECTING", "next_state": "CONNECTED"}
+order 5 chrome removed-3s: cut R-3.23s, painted R+1.96s
+  dial R-3.442s ?ask=fill:0-0; first answer R-3.439s; packets sent before it 7 at R 
+    R-3.442s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-3.438s HANDSHAKE_DONE_FRAME_RECEIVED  {}
+    R-3.431s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->CONNECTED {"last_state": "CONNECTING", "next_state": "CONNECTED"}
+    R-3.174s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTED->FAILED Write failed with error: -108 (Unknown error: -108)
+    R-3.174s CLOSED  Write failed with error: -108 (Unknown error: -108)
+  dial R-3.168s /; first answer none; packets sent before it 6 at R -3.17 -3.17 -2.73 -2.07 -0.72 +0.85
+    R-3.168s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R+0.847s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4014131us. Timeout:4s num_undecryptable_packets: 0 {}
+    R+0.847s CLOSED  No recent network activity after 4014131us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R+1.922s /; first answer R+1.924s; packets sent before it 2 at R 
+    R+1.922s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R+1.925s HANDSHAKE_DONE_FRAME_RECEIVED  {}
+    R+1.926s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->CONNECTED {"last_state": "CONNECTING", "next_state": "CONNECTED"}
+order 6 chrome none: cut R-3.02s, painted R+0.01s
+  dial R-3.208s ?ask=fill:0-0; first answer R-3.206s; packets sent before it 5 at R 
+    R-3.208s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-3.205s HANDSHAKE_DONE_FRAME_RECEIVED  {}
+    R-3.203s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->CONNECTED {"last_state": "CONNECTING", "next_state": "CONNECTED"}
+order 7 chrome none: cut R-3.10s, painted R+0.01s
+  dial R-3.406s ?ask=fill:0-0; first answer R-3.404s; packets sent before it 0 at R 
+    R-3.406s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-3.403s HANDSHAKE_DONE_FRAME_RECEIVED  {}
+    R-3.403s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->CONNECTED {"last_state": "CONNECTING", "next_state": "CONNECTED"}
+order 8 chrome removed-3s: cut R-3.12s, painted R+1.14s
+  dial R-3.365s ?ask=fill:0-0; first answer R-3.362s; packets sent before it 0 at R 
+    R-3.365s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-3.360s HANDSHAKE_DONE_FRAME_RECEIVED  {}
+    R-3.358s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->CONNECTED {"last_state": "CONNECTING", "next_state": "CONNECTED"}
+    R-3.084s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTED->FAILED Write failed with error: -108 (Unknown error: -108)
+    R-3.084s CLOSED  Write failed with error: -108 (Unknown error: -108)
+  dial R-3.077s /; first answer none; packets sent before it 6 at R -3.08 -3.08 -2.65 -2.01 -0.69 +1.00
+    R-3.077s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R+1.004s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4080473us. Timeout:4s num_undecryptable_packets: 0 {}
+    R+1.004s CLOSED  No recent network activity after 4080473us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R+1.113s /; first answer R+1.115s; packets sent before it 2 at R 
+    R+1.114s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R+1.116s HANDSHAKE_DONE_FRAME_RECEIVED  {}
+    R+1.117s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->CONNECTED {"last_state": "CONNECTING", "next_state": "CONNECTED"}
+order 9 chrome removed-20s: cut R-20.21s, painted R+1.14s
+  dial R-20.338s ?ask=fill:0-0; first answer R-20.336s; packets sent before it 7 at R 
+    R-20.338s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-20.335s HANDSHAKE_DONE_FRAME_RECEIVED  {}
+    R-20.335s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->CONNECTED {"last_state": "CONNECTING", "next_state": "CONNECTED"}
+    R-20.150s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTED->FAILED Write failed with error: -108 (Unknown error: -108)
+    R-20.150s CLOSED  Write failed with error: -108 (Unknown error: -108)
+  dial R-20.144s /; first answer none; packets sent before it 6 at R -20.14 -20.14 -19.83 -19.13 -17.90 -16.13
+    R-20.144s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-16.133s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4009483us. Timeout:4s num_undecryptable_packets: 0 {}
+    R-16.133s CLOSED  No recent network activity after 4009483us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R-16.020s /; first answer none; packets sent before it 6 at R -16.02 -16.02 -15.68 -15.08 -13.78 -11.90
+    R-16.020s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-11.896s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4122728us. Timeout:4s num_undecryptable_packets: 0 {}
+    R-11.896s CLOSED  No recent network activity after 4122728us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R-11.718s /; first answer none; packets sent before it 6 at R -11.72 -11.72 -11.28 -10.53 -9.33 -7.71
+    R-11.718s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-7.712s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4005105us. Timeout:4s num_undecryptable_packets: 0 {}
+    R-7.712s CLOSED  No recent network activity after 4005105us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R-7.508s /; first answer none; packets sent before it 6 at R -7.51 -7.51 -7.06 -6.35 -5.04 -3.48
+    R-7.508s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-3.479s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4028427us. Timeout:4s num_undecryptable_packets: 0 {}
+    R-3.479s CLOSED  No recent network activity after 4028427us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R-3.262s /; first answer none; packets sent before it 6 at R -3.26 -3.26 -2.90 -2.28 -1.01 +0.78
+    R-3.262s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R+0.780s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4041164us. Timeout:4s num_undecryptable_packets: 0 {}
+    R+0.780s CLOSED  No recent network activity after 4041164us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R+1.114s /; first answer R+1.115s; packets sent before it 2 at R 
+    R+1.114s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R+1.116s HANDSHAKE_DONE_FRAME_RECEIVED  {}
+    R+1.116s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->CONNECTED {"last_state": "CONNECTING", "next_state": "CONNECTED"}
+order 10 chrome removed-20s: cut R-20.21s, painted R+0.68s
+  dial R-20.480s ?ask=fill:0-0; first answer R-20.478s; packets sent before it 22 at R 
+    R-20.480s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-20.477s HANDSHAKE_DONE_FRAME_RECEIVED  {}
+    R-20.477s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->CONNECTED {"last_state": "CONNECTING", "next_state": "CONNECTED"}
+    R-20.155s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTED->FAILED Write failed with error: -108 (Unknown error: -108)
+    R-20.155s CLOSED  Write failed with error: -108 (Unknown error: -108)
+  dial R-20.152s /; first answer none; packets sent before it 6 at R -20.15 -20.15 -19.73 -19.11 -17.90 -16.14
+    R-20.152s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-16.138s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4013676us. Timeout:4s num_undecryptable_packets: 0 {}
+    R-16.138s CLOSED  No recent network activity after 4013676us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R-15.013s /; first answer none; packets sent before it 6 at R -15.01 -15.01 -14.70 -14.09 -12.88 -10.91
+    R-15.013s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-10.913s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4098307us. Timeout:4s num_undecryptable_packets: 0 {}
+    R-10.913s CLOSED  No recent network activity after 4098307us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R-9.727s /; first answer none; packets sent before it 6 at R -9.73 -9.73 -9.31 -8.68 -7.35 -5.65
+    R-9.727s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-5.654s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4071968us. Timeout:4s num_undecryptable_packets: 0 {}
+    R-5.654s CLOSED  No recent network activity after 4071968us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R-4.584s /; first answer none; packets sent before it 6 at R -4.58 -4.58 -4.19 -3.48 -2.21 -0.58
+    R-4.584s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-0.582s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4000555us. Timeout:4s num_undecryptable_packets: 0 {}
+    R-0.582s CLOSED  No recent network activity after 4000555us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R+0.649s /; first answer R+0.651s; packets sent before it 14 at R 
+    R+0.649s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R+0.652s HANDSHAKE_DONE_FRAME_RECEIVED  {}
+    R+0.652s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->CONNECTED {"last_state": "CONNECTING", "next_state": "CONNECTED"}
+order 11 chrome removed-20s: cut R-20.21s, painted R+1.18s
+  dial R-20.389s ?ask=fill:0-0; first answer R-20.387s; packets sent before it 5 at R 
+    R-20.389s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-20.382s HANDSHAKE_DONE_FRAME_RECEIVED  {}
+    R-20.381s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->CONNECTED {"last_state": "CONNECTING", "next_state": "CONNECTED"}
+    R-20.173s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTED->FAILED Write failed with error: -108 (Unknown error: -108)
+    R-20.173s CLOSED  Write failed with error: -108 (Unknown error: -108)
+  dial R-20.169s /; first answer none; packets sent before it 6 at R -20.17 -20.17 -19.73 -19.11 -17.76 -16.09
+    R-20.169s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-16.088s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4079584us. Timeout:4s num_undecryptable_packets: 0 {}
+    R-16.088s CLOSED  No recent network activity after 4079584us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R-15.973s /; first answer none; packets sent before it 6 at R -15.97 -15.97 -15.55 -14.92 -13.58 -11.89
+    R-15.973s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-11.890s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4081421us. Timeout:4s num_undecryptable_packets: 0 {}
+    R-11.890s CLOSED  No recent network activity after 4081421us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R-11.754s /; first answer none; packets sent before it 6 at R -11.75 -11.75 -11.35 -10.70 -9.41 -7.67
+    R-11.754s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-7.668s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4084906us. Timeout:4s num_undecryptable_packets: 0 {}
+    R-7.668s CLOSED  No recent network activity after 4084906us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R-7.539s /; first answer none; packets sent before it 6 at R -7.54 -7.54 -7.09 -6.34 -5.04 -3.39
+    R-7.539s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-3.389s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4147792us. Timeout:4s num_undecryptable_packets: 0 {}
+    R-3.389s CLOSED  No recent network activity after 4147792us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R-3.145s /; first answer none; packets sent before it 6 at R -3.14 -3.14 -2.76 -2.01 -0.79 +0.88
+    R-3.145s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R+0.882s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4025271us. Timeout:4s num_undecryptable_packets: 0 {}
+    R+0.882s CLOSED  No recent network activity after 4025271us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R+1.140s /; first answer R+1.142s; packets sent before it 8 at R 
+    R+1.140s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R+1.143s HANDSHAKE_DONE_FRAME_RECEIVED  {}
+    R+1.144s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->CONNECTED {"last_state": "CONNECTING", "next_state": "CONNECTED"}
+order 12 chrome removed-3s: cut R-3.21s, painted R+1.04s
+  dial R-3.407s ?ask=fill:0-0; first answer R-3.404s; packets sent before it 2 at R 
+    R-3.407s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-3.403s HANDSHAKE_DONE_FRAME_RECEIVED  {}
+    R-3.403s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->CONNECTED {"last_state": "CONNECTING", "next_state": "CONNECTED"}
+    R-3.187s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTED->FAILED Write failed with error: -108 (Unknown error: -108)
+    R-3.187s CLOSED  Write failed with error: -108 (Unknown error: -108)
+  dial R-3.182s /; first answer none; packets sent before it 6 at R -3.18 -3.18 -2.86 -2.14 -0.91 +0.96
+    R-3.182s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R+0.961s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4142069us. Timeout:4s num_undecryptable_packets: 0 {}
+    R+0.961s CLOSED  No recent network activity after 4142069us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R+1.007s /; first answer R+1.009s; packets sent before it 0 at R 
+    R+1.007s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R+1.010s HANDSHAKE_DONE_FRAME_RECEIVED  {}
+    R+1.011s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->CONNECTED {"last_state": "CONNECTING", "next_state": "CONNECTED"}
+order 13 chrome none: cut R-3.02s, painted R+0.02s
+  dial R-3.320s ?ask=fill:0-0; first answer R-3.316s; packets sent before it 4 at R 
+    R-3.320s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-3.312s HANDSHAKE_DONE_FRAME_RECEIVED  {}
+    R-3.312s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->CONNECTED {"last_state": "CONNECTING", "next_state": "CONNECTED"}
+order 14 chrome removed-20s: cut R-20.18s, painted R+0.58s
+  dial R-20.314s ?ask=fill:0-0; first answer R-20.313s; packets sent before it 0 at R 
+    R-20.314s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-20.312s HANDSHAKE_DONE_FRAME_RECEIVED  {}
+    R-20.312s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->CONNECTED {"last_state": "CONNECTING", "next_state": "CONNECTED"}
+    R-20.146s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTED->FAILED Write failed with error: -108 (Unknown error: -108)
+    R-20.146s CLOSED  Write failed with error: -108 (Unknown error: -108)
+  dial R-20.141s /; first answer none; packets sent before it 6 at R -20.14 -20.14 -19.78 -19.07 -17.86 -16.08
+    R-20.141s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-16.080s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4060286us. Timeout:4s num_undecryptable_packets: 0 {}
+    R-16.080s CLOSED  No recent network activity after 4060286us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R-14.964s /; first answer none; packets sent before it 6 at R -14.96 -14.96 -14.56 -13.93 -12.71 -10.88
+    R-14.964s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-10.880s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4082277us. Timeout:4s num_undecryptable_packets: 0 {}
+    R-10.880s CLOSED  No recent network activity after 4082277us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R-9.831s /; first answer none; packets sent before it 6 at R -9.83 -9.83 -9.51 -8.83 -7.62 -5.82
+    R-9.831s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-5.814s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4015508us. Timeout:4s num_undecryptable_packets: 0 {}
+    R-5.814s CLOSED  No recent network activity after 4015508us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R-4.763s /; first answer none; packets sent before it 6 at R -4.76 -4.76 -4.45 -3.83 -2.48 -0.64
+    R-4.763s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-0.641s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4120314us. Timeout:4s num_undecryptable_packets: 0 {}
+    R-0.641s CLOSED  No recent network activity after 4120314us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R+0.541s /; first answer R+0.543s; packets sent before it 5 at R 
+    R+0.541s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R+0.545s HANDSHAKE_DONE_FRAME_RECEIVED  {}
+    R+0.545s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->CONNECTED {"last_state": "CONNECTING", "next_state": "CONNECTED"}
+order 15 chrome none: cut R-3.02s, painted R+0.01s
+  dial R-3.250s ?ask=fill:0-0; first answer R-3.248s; packets sent before it 18 at R 
+    R-3.250s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-3.247s HANDSHAKE_DONE_FRAME_RECEIVED  {}
+    R-3.246s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->CONNECTED {"last_state": "CONNECTING", "next_state": "CONNECTED"}
+order 16 chrome removed-3s: cut R-3.08s, painted R+2.15s
+  dial R-3.265s ?ask=fill:0-0; first answer R-3.262s; packets sent before it 0 at R 
+    R-3.265s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-3.261s HANDSHAKE_DONE_FRAME_RECEIVED  {}
+    R-3.259s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->CONNECTED {"last_state": "CONNECTING", "next_state": "CONNECTED"}
+    R-3.040s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTED->FAILED Write failed with error: -108 (Unknown error: -108)
+    R-3.040s CLOSED  Write failed with error: -108 (Unknown error: -108)
+  dial R-3.036s /; first answer none; packets sent before it 6 at R -3.04 -3.04 -2.69 -2.02 -0.71 +0.97
+    R-3.036s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R+0.975s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->FAILED No recent network activity after 4010168us. Timeout:4s num_undecryptable_packets: 0 {}
+    R+0.975s CLOSED  No recent network activity after 4010168us. Timeout:4s num_undecryptable_packets: 0 {}
+  dial R+2.106s /; first answer R+2.108s; packets sent before it 0 at R 
+    R+2.106s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R+2.109s HANDSHAKE_DONE_FRAME_RECEIVED  {}
+    R+2.109s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->CONNECTED {"last_state": "CONNECTING", "next_state": "CONNECTED"}
+order 17 chrome none: cut R-3.14s, painted R+0.02s
+  dial R-3.421s ?ask=fill:0-0; first answer R-3.417s; packets sent before it 5 at R 
+    R-3.421s WEBTRANSPORT_CLIENT_STATE_CHANGED NEW->CONNECTING {"last_state": "NEW", "next_state": "CONNECTING"}
+    R-3.414s HANDSHAKE_DONE_FRAME_RECEIVED  {}
+    R-3.414s WEBTRANSPORT_CLIENT_STATE_CHANGED CONNECTING->CONNECTED {"last_state": "CONNECTING", "next_state": "CONNECTED"}

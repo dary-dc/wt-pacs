@@ -1,0 +1,128 @@
+# The Wi-Fi visits rerun: the release's images and the fix's, the product's viewer in the Android emulator's Chrome,
+# behaviour only, no time from it is a phone's. docs/client/evidence/release-on-an-android-emulator.md §Rerun
+name: wifi-loss-on-android
+
+on:
+  push:
+    branches: [claude/wifi-loss-websocket-fix]
+    paths-ignore: ['docs/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wifi-loss-on-android-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  CARGO_TERM_COLOR: never
+  COMPOSE_BAKE: "false"
+  IMAGE: system-images;android-36;google_apis;x86_64
+  RELEASE: 19b9465fa01c7c786f19c48852593747119bfcff
+  SCENARIOS: wifi:nearby wifi:on-demand
+  SEED: '20261223'
+  ROUNDS: '3'
+  OJPH_TAG: 0.31.0
+  OJPH_COMMIT: c68064d0e4cad8e96bab9a068f6cc4e7799744fc
+
+jobs:
+  visits:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: 3.11.17
+      - name: KVM for the emulator, the Android user home from $HOME
+        run: |
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV" && echo "ANDROID_AVD_HOME=$HOME/.android/avd" >> "$GITHUB_ENV"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulator, image and AVD, booted
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q libpulse0 > /dev/null
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$SDK/sdkmanager" --licenses > /dev/null || true
+          "$SDK/sdkmanager" --install emulator platform-tools "$IMAGE" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$SDK/avdmanager" create avd -n visits -k "$IMAGE" -d pixel_6
+          sed -i 's/^hw.ramSize=.*//' "$ANDROID_AVD_HOME/visits.avd/config.ini" && echo hw.ramSize=4096 >> "$ANDROID_AVD_HOME/visits.avd/config.ini"
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd visits -no-window -no-snapshot -no-audio -no-boot-anim \
+            -gpu swiftshader_indirect -camera-back none > emulator.log 2>&1 &
+      - name: The series, 160 distinct frames coded lossless with their digests
+        run: |
+          pip install -q --require-hashes -r ingest/requirements.txt
+          git -c advice.detachedHead=false clone -q --depth 1 --branch "$OJPH_TAG" https://github.com/aous72/OpenJPH.git "$RUNNER_TEMP/ojph-src"
+          [ "$(git -C "$RUNNER_TEMP/ojph-src" rev-parse HEAD)" = "$OJPH_COMMIT" ]
+          cmake -S "$RUNNER_TEMP/ojph-src" -B "$RUNNER_TEMP/ojph-b" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/ojph" \
+            -DCMAKE_INSTALL_LIBDIR=lib -DOJPH_ENABLE_TIFF_SUPPORT=OFF > /dev/null
+          cmake --build "$RUNNER_TEMP/ojph-b" -j"$(nproc)" > /dev/null && cmake --install "$RUNNER_TEMP/ojph-b" > /dev/null
+          rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+          cargo build -q --release -p pack-series
+          S="$RUNNER_TEMP/studies" && mkdir -p "$S"
+          python3 lab/release-on-android/series.py --ojph "$RUNNER_TEMP/ojph" --out "$RUNNER_TEMP/series" --frames 160 --size 1024
+          cp "$RUNNER_TEMP/series/metadata.json" "$S/ramp.metadata.json"
+          target/release/pack-series --metadata "$S/ramp.metadata.json" --frames "$RUNNER_TEMP/series/frames" --output "$S/ramp.sbnd" > /dev/null
+          ls -la "$S"
+      - name: Each commit's images, as image.yml builds them
+        run: |
+          for arm in release:$RELEASE fix:$GITHUB_SHA; do
+            name=${arm%%:*} commit=${arm#*:} dir="$RUNNER_TEMP/at-$name"
+            git worktree add -q --detach "$dir" "$commit"
+            (cd "$dir" && bash client/decode/wasm/fetch_xxh3.sh > /dev/null && docker compose -f deploy/compose.yml build -q)
+            for image in wt-pacs-server wt-pacs-web; do docker tag "$image:latest" "$image:$name"; done
+            echo "$name $(git -C "$dir" rev-parse HEAD)" | tee -a "$RUNNER_TEMP/arms.txt"
+          done
+      - name: The page's certificate, a CA's leaf naming both hosts
+        run: |
+          T="$RUNNER_TEMP/tls" && mkdir -p "$T" "$RUNNER_TEMP/no-tls"
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 2 -subj /CN=visits-ca \
+            -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign -keyout "$T/ca-key.pem" -out "$T/ca.pem" 2>/dev/null
+          openssl req -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -subj /CN=10.0.2.2 -keyout "$T/key.pem" -out "$T/leaf.csr" 2>/dev/null
+          printf 'subjectAltName=IP:10.0.2.2,IP:127.0.0.1,DNS:localhost\nextendedKeyUsage=serverAuth\nbasicConstraints=critical,CA:FALSE\n' > "$T/ext"
+          openssl x509 -req -in "$T/leaf.csr" -CA "$T/ca.pem" -CAkey "$T/ca-key.pem" -CAcreateserial -days 2 -extfile "$T/ext" -out "$T/leaf.pem" 2>/dev/null
+          cat "$T/leaf.pem" "$T/ca.pem" > "$T/cert.pem" && chmod 0644 "$T/key.pem"
+          echo "SPKI=$(openssl x509 -in "$T/leaf.pem" -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | base64)" >> "$GITHUB_ENV"
+          echo "TLS_DIR=$T" >> "$GITHUB_ENV"
+          echo "NO_TLS=$RUNNER_TEMP/no-tls" >> "$GITHUB_ENV"
+          echo "STUDIES=$RUNNER_TEMP/studies" >> "$GITHUB_ENV"
+          echo "SERIES=ramp" >> "$GITHUB_ENV"
+      - name: Wait for boot
+        run: |
+          timeout 600 adb wait-for-device || { tail -40 emulator.log; exit 1; }
+          timeout 600 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'
+          timeout 300 bash -c 'until adb shell service check wifi | grep -q ": found" && adb shell service check connectivity | grep -q ": found"; do sleep 2; done'
+      - name: The emulator's Chrome, its certificate route probed on the release's page
+        run: |
+          mkdir -p out
+          cp "$RUNNER_TEMP/arms.txt" out/
+          c=(docker compose -p wtpacs -f "$RUNNER_TEMP/at-release/deploy/compose.yml" -f lab/release-on-android/compose.hash.yml)
+          for image in wt-pacs-server wt-pacs-web; do docker tag "$image:release" "$image:latest"; done
+          WT_URL=https://10.0.2.2:4433/ WS_URL=wss://10.0.2.2/ VISIT_REPORTS=0 "${c[@]}" up -d --wait --no-build
+          CA="$TLS_DIR/ca.pem" PROBE_URL=https://10.0.2.2/ lab/release-on-android/emulator_chrome.sh out
+          "${c[@]}" down -v
+      - name: The visits
+        run: |
+          ARMS="release=$RUNNER_TEMP/at-release fix=$RUNNER_TEMP/at-fix" \
+            lab/release-on-android/run.sh out
+      - if: always()
+        run: mkdir -p out && cp emulator.log out/ || true
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: wifi-loss-on-android
+          path: out/

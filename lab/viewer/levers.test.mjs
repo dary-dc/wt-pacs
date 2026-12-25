@@ -28,7 +28,7 @@ await aFillCarriesItsTimeAndReads();
 
 /** On demand, the steps are frames 1 … after, each timed from its step to its frame held, with its hand-off; no fill frame is reported. */
 async function onDemandStepsAreTimed() {
-  const l = lab({ opts: "{}", fill: "0", after: "3" });
+  const l = lab({ opts: "{}", preset: "on-demand", after: "3" });
   check(l.steps.join() === "1,2,3", `the steps (${l.steps})`);
   const frames = [frame(0, 10, 2), frame(1, 120, 4), frame(2, 260, 6), frame(3, 300, 8)];
   const r = await finished(l, { fillMs: null, frames, stepped: [{ i: 1, at: 100 }, { i: 2, at: 200 }, { i: 3, at: 290 }] });
@@ -59,7 +59,12 @@ function settingsTheViewCannotHonourAreRefused() {
     [{ opts: JSON.stringify({ shortRuns: true }) }, "refused: shortRuns — the one start order now, no setting"],
     [{ opts: JSON.stringify({ pixels: "transfer" }) }, 'refused: pixels "transfer" — "shared", the lab\'s old arm; transferred frames are the default'],
   ]) check(refusal(query) === said, `${JSON.stringify(query)}: ${refusal(query)}`);
-  check(refusal({ opts: JSON.stringify({ pixels: "shared" }) }) === null, "pixels shared taken");
+  globalThis.crossOriginIsolated = true;
+  check(refusal({ opts: JSON.stringify({ pixels: "shared" }) }) === null, "pixels shared taken on an isolated page");
+  globalThis.crossOriginIsolated = false;
+  const said = refusal({ opts: JSON.stringify({ pixels: "shared" }) });
+  check(said === 'refused: pixels "shared" on a page not cross-origin isolated — its frames are SharedArrayBuffers', `pixels shared refused on a page not isolated: ${said}`);
+  delete globalThis.crossOriginIsolated;
 }
 settingsTheViewCannotHonourAreRefused();
 
@@ -80,8 +85,8 @@ theFrameCheckStaysOn();
 
 /** The rig's paint settles by a fence unless a visit names the read; anything else is refused, and a page without the rig has none. */
 function theRigsSettle() {
-  check(lab({}).settle === "fence", `the rig's settle by default: ${lab({}).settle}`);
-  check(lab({ settle: "read" }).settle === "read", `settle read: ${lab({ settle: "read" }).settle}`);
+  check(lab({}).settle === "/lab/paint-settle/fence.js", `the rig's settle by default: ${lab({}).settle}`);
+  check(lab({ settle: "read" }).settle === "/lab/paint-settle/read.js", `settle read: ${lab({ settle: "read" }).settle}`);
   let said = null;
   try {
     lab({ settle: "finish" });
@@ -90,7 +95,7 @@ function theRigsSettle() {
   }
   check(said === 'refused: settle "finish" — fence or read', `settle finish: ${said}`);
   check(levers(new URLSearchParams({})).settle === undefined, "no rig, no settle");
-  for (const query of [{ settle: "read" }, { fill: "0", after: "3" }]) {
+  for (const query of [{ settle: "read" }, { preset: "on-demand", after: "3" }]) {
     let refused = null;
     try {
       levers(new URLSearchParams(query));
@@ -102,5 +107,20 @@ function theRigsSettle() {
 }
 theRigsSettle();
 
-console.log(failed ? `${failed} failed` : "levers: a fill's time and reads, steps on demand, the refusals, the settle: ok");
+/** `?held=N` reaches the page as the memory window in frames; anything but a whole number over 0 is refused by name. */
+function heldIsTheWindowInFrames() {
+  check(levers(new URLSearchParams({ held: "8" })).held === 8 && levers(new URLSearchParams({})).held === undefined, "held=8 is 8 frames; no held, none");
+  for (const held of ["0", "-4", "2.5", "x", ""]) {
+    let refused = null;
+    try {
+      levers(new URLSearchParams({ held }));
+    } catch (e) {
+      refused = e.message;
+    }
+    check(refused?.startsWith("refused: held"), `held=${JSON.stringify(held)} refused: ${refused}`);
+  }
+}
+heldIsTheWindowInFrames();
+
+console.log(failed ? `${failed} failed` : "levers: a fill's time and reads, steps on demand, the refusals, the settle, the window held: ok");
 process.exit(failed ? 1 : 0);

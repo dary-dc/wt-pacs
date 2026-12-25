@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { byAddress, choice, choose, deviceOf, ENDPOINT, errorCode, fromOf, MOST_BYTES, MOST_STEPS, offered, reportOf, send, shownAt, stepsOf } from "./telemetry.js";
+import { byAddress, choice, choose, deviceOf, errorCode, fromOf, MOST_BYTES, MOST_STEPS, reportOf, send, shownAt, stepsOf, tabBytes } from "./telemetry.js";
 
 const storage = () => {
   const m = new Map();
@@ -99,17 +99,6 @@ test("steps past MOST_STEPS are counted, not kept", () => {
   assert.deepEqual(steps.list.at(-1), [MOST_STEPS - 1, MOST_STEPS - 1, null]);
 });
 
-/** Only a 204 offers the choice: a host without the receiver answers 404, a failed fetch offers nothing. */
-test("the host offers reports by a 204 alone", async () => {
-  const asked = [];
-  const answer = (status) => (url, init) => (asked.push([url, init.cache]), Promise.resolve({ status }));
-  assert.equal(await offered(answer(204)), true);
-  assert.equal(await offered(answer(404)), false);
-  assert.equal(await offered(answer(200)), false);
-  assert.equal(await offered(() => Promise.reject(new TypeError("offline"))), false);
-  assert.deepEqual(asked[0], [ENDPOINT, "no-store"]);
-});
-
 /** An error leaves as the words before its first colon: no URL, path, number or reason text. */
 test("errors leave as codes, never their text", () => {
   assert.equal(errorCode("connect: refused: https://host.example:4433/ answered 404"), "connect");
@@ -138,6 +127,7 @@ test("the device is told by kind, never by its strings", () => {
 });
 
 const page = {
+  memory: { windowFrames: 4096, frameBytes: 65_536, tabBytes: 512_000_000, discarded: false },
   frames: 515, codec: "av1", delivery: "view", client: "ts", preset: "nearby", fillFrames: 515, by: "address", firstPictureMs: 812.6, firstExactMs: 8040.2, losslessPresses: 2,
   progress: { have: 300, total: 515, fillMs: null, seen: { exact: 280, inexact: 1, unchecked: 19, routes: { "av1-webcodecs": 300 } } },
   errors: ["frame 3: lossless: refused", "frame 9: lossless: refused", "connect: https://host.example:4433/ lost"],
@@ -157,7 +147,7 @@ test("the report holds the ADR's fields and no other", () => {
   steps.painted(1230, 1);
   const r = reportOf({ visit: "v", openedAt: 1000, at: 4000.4, sent: 1, page: { ...page, from: "team" }, telemetry, device: { engine: "chromium" }, steps });
   assert.deepEqual(r, {
-    schema: 4, from: "team", visit: "v", sent: 1, by: "address", openMs: 3000,
+    schema: 5, from: "team", visit: "v", sent: 1, by: "address", openMs: 3000,
     series: { frames: 515, codec: "av1", delivery: "view", client: "ts", preset: "nearby", fillFrames: 515 },
     firstPictureMs: 813, firstExactMs: 8040, fillMs: null, allViewableMs: 2900, allExactMs: null,
     frames: { received: 300, exact: 280, inexact: 1, unchecked: 19, routes: { "av1-webcodecs": 300 } },
@@ -167,6 +157,7 @@ test("the report holds the ADR's fields and no other", () => {
       downloadMs: 21.5, decodeMs: { view: 3.2, level: null, exact: 41.7 }, paintMs: 1.1, bytes: 12_345_678, linkFrames: 300, rttMs: 31,
       packetsLost: 2, packetsSent: 9000 },
     device: { engine: "chromium" },
+    memory: { windowFrames: 4096, windowMiB: 256, frameBytes: 65_536, tabBytes: 512_000_000, discarded: false },
     steps: [[200, 1, 30]],
     stepsLeftOut: 0,
   });
@@ -174,6 +165,24 @@ test("the report holds the ADR's fields and no other", () => {
   const early = reportOf({ visit: "v", openedAt: 0, at: 1, sent: 0, page, telemetry: null, device: null });
   assert.deepEqual([early.view, early.allViewableMs, early.allExactMs, early.steps, early.stepsLeftOut], [null, null, null, [], 0]);
   assert.doesNotMatch(JSON.stringify(r), /host\.example|https?:/);
+});
+
+/** Memory a browser does not say, and a window no frame size bounds, are null, not zero or Infinity; a discarded tab says so. */
+test("memory the page cannot know is null", () => {
+  const unknown = { memory: { windowFrames: Infinity, frameBytes: NaN, tabBytes: null, discarded: undefined } };
+  const r = reportOf({ visit: "v", openedAt: 0, at: 1, sent: 0, page: { ...page, ...unknown }, telemetry: null, device: null });
+  assert.deepEqual(r.memory, { windowFrames: null, windowMiB: null, frameBytes: null, tabBytes: null, discarded: null });
+  const back = reportOf({ visit: "v", openedAt: 0, at: 1, sent: 0, page: { ...page, memory: { ...page.memory, discarded: true } }, telemetry: null, device: null });
+  assert.equal(back.memory.discarded, true);
+  assert.deepEqual(reportOf({ visit: "v", openedAt: 0, at: 1, sent: 0, page: { ...page, memory: undefined }, telemetry: null, device: null }).memory.tabBytes, null);
+});
+
+/** The tab's memory is Chrome's count where it gives one, and null where the call is missing, throws or rejects (a page not cross-origin isolated). */
+test("the tab's memory is the browser's count or null", async () => {
+  assert.equal(await tabBytes({ measureUserAgentSpecificMemory: async () => ({ bytes: 123_456_789, breakdown: [] }) }), 123_456_789);
+  assert.equal(await tabBytes({}), null);
+  assert.equal(await tabBytes({ measureUserAgentSpecificMemory: () => { throw new DOMException("not isolated", "SecurityError"); } }), null);
+  assert.equal(await tabBytes({ measureUserAgentSpecificMemory: () => Promise.reject(new Error("no")) }), null);
 });
 
 /** The first picture is the first painted, whatever it is; the first exact picture is the first exact frame's, a resolution preview's or a view's never. */
@@ -210,10 +219,11 @@ test("a report holds at most MOST_BYTES, saying how many steps it left out", () 
   assert.deepEqual([few.steps, few.stepsLeftOut], [[[1, 2, 3]], 0]);
 });
 
-/** One beacon to the endpoint, a JSON string body, which the browser sends as text/plain: no preflight. */
-test("a report is sent as one text body to the endpoint", () => {
+/** One beacon to the transport file's `reports_url`, a JSON string body, which the browser sends as text/plain: no preflight. */
+test("a report is sent as one text body to the transport file's reports_url", () => {
   const sent = [];
-  assert.equal(send({ visit: "v" }, (url, body) => (sent.push([url, body]), true)), true);
-  assert.deepEqual(sent, [[ENDPOINT, '{"visit":"v"}']]);
-  assert.equal(send({ visit: "v" }, () => false), false);
+  const url = "https://pacs.example:4433/visit-report";
+  assert.equal(send({ visit: "v" }, url, (to, body) => (sent.push([to, body]), true)), true);
+  assert.deepEqual(sent, [[url, '{"visit":"v"}']]);
+  assert.equal(send({ visit: "v" }, url, () => false), false);
 });

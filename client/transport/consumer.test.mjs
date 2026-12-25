@@ -1,5 +1,5 @@
 // node client/transport/consumer.test.mjs — what `connect` refuses before it starts the downloader; acks and unreadable deliveries; a delivered frame not failed.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { DownloaderClient, LAB_KEYS, PRODUCT_KEYS } from "./consumer.js";
 
 let failed = 0;
@@ -34,12 +34,26 @@ function theListsAreTheKeysTheDownloaderReads() {
 }
 theListsAreTheKeysTheDownloaderReads();
 
-// The cine's clock waits on a SharedArrayBuffer, so a page that is not cross-origin isolated is refused.
-globalThis.crossOriginIsolated = false;
-check(/cross-origin isolated/.test(await refusal({})), "a page not cross-origin isolated is refused");
-// Undecoded bytes need no shared memory: that start gets as far as starting the downloader.
-const isolated = await Promise.race([refusal({ decode: false }), new Promise((r) => setTimeout(() => r("no start in 1 s"), 1000))]);
-check(/start posted/.test(isolated), `decode: false is not refused for isolation (${isolated})`);
+/** A product key is one the product's page or view sets; a key only a lab or a test sets is the lab's. */
+function theProductKeysAreTheProductsOwn() {
+  const view = new URL("../view/", import.meta.url);
+  const files = readdirSync(view).filter((f) => f.endsWith(".js")).map((f) => new URL(f, view));
+  const product = [...files, new URL("../viewer/viewer.js", import.meta.url)].map((u) => readFileSync(u, "utf8")).join("\n");
+  const unset = Object.keys(PRODUCT_KEYS).filter((k) => !new RegExp(`\\b${k}\\b`).test(product));
+  check(unset.length === 0, `every product key is named by the product (only a lab's or a test's: ${unset})`);
+}
+theProductKeysAreTheProductsOwn();
+
+/** Nothing the product runs needs shared memory, so a page that is not cross-origin isolated starts, decoding or not: docs/client/evidence/isolation-need.md. */
+async function aPageNotIsolatedStarts() {
+  globalThis.crossOriginIsolated = false;
+  for (const opts of [{}, { decode: false }]) {
+    const got = await Promise.race([refusal(opts), new Promise((r) => setTimeout(() => r("no start in 1 s"), 1000))]);
+    check(got === "start posted", `${JSON.stringify(opts)} starts on a page not isolated (${got})`);
+  }
+  globalThis.crossOriginIsolated = true;
+}
+await aPageNotIsolatedStarts();
 
 /** The page acknowledges every frame it is handed, and reports an unreadable delivery with its decoder's id. */
 async function acksAndUnreadable() {
@@ -145,7 +159,7 @@ async function bytesOverEitherBuffer() {
 }
 await bytesOverEitherBuffer();
 
-/** `telemetry` is answered by the downloader's reply, in order, with the frames its cache took; a client that ends answers what is still waiting, and every later ask at once, with no link counters. */
+/** `telemetry` is answered by the downloader's reply, in order, with the frames its cache took; a client that ends answers what is still waiting, and every later ask at once, with no link counters and no resume or recycle stamps. */
 async function telemetryIsAnswered() {
   let worker;
   globalThis.Worker = class {
@@ -165,9 +179,10 @@ async function telemetryIsAnswered() {
   check(m.link?.rttMs === 9 && m.arrivals?.bytes === 5 && m.cached.ahead === 1 && m.cached.decoded === 0, `the downloader's answer and the frames cached (${JSON.stringify(m)})`);
   worker.mute = true;
   const waiting = client.telemetry();
-  worker.onmessage({ data: { kind: "closed", reason: "gone" } });
+  worker.onmessage({ data: { kind: "closed" } });
   const after = await Promise.race([waiting, new Promise((r) => setTimeout(() => r("still waiting"), 50))]);
   check(after?.link === null && after.arrivals === null && after.cached?.ahead === 1, `an ended client answers with no link counters (${JSON.stringify(after)})`);
+  check(after?.resumedAt === null && after.recycledAt === null, `nor stamps, said as null (${JSON.stringify(after)})`);
   const late = await Promise.race([client.telemetry(), new Promise((r) => setTimeout(() => r("still waiting"), 50))]);
   check(late?.link === null, `an ask after the end is answered at once (${JSON.stringify(late)})`);
 }
@@ -195,5 +210,37 @@ async function keptFollowsTheCache() {
 }
 await keptFollowsTheCache();
 
-console.log(failed ? `${failed} failed` : "consumer refusals, the configuration's keys, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, telemetry answered, kept follows the cache: ok");
+/** The downloader's `closed` names no reason: a frame still waiting is refused with the consumer's own. */
+async function closedIsTheConsumersReason() {
+  let worker;
+  globalThis.Worker = class {
+    constructor() {
+      worker = this;
+    }
+    postMessage(m) {
+      if (m.kind === "dial") queueMicrotask(() => this.onmessage({ data: { kind: "started" } }));
+    }
+    terminate() {}
+  };
+  const client = await DownloaderClient.connect("https://x.invalid/", "ab", { port: new Worker() });
+  const waiting = client.requestFrame(4).catch((e) => e.message);
+  worker.onmessage({ data: { kind: "closed" } });
+  const said = await waiting;
+  check(said === "frame 4 unavailable: closed by the consumer", `a frame waiting at the close is refused with the consumer's reason (${said})`);
+  check(client.stats().closed === "closed by the consumer", `and the client says it closed (${client.stats().closed})`);
+}
+await closedIsTheConsumersReason();
+
+/** Joining a downloader the page started and dialled posts it nothing, and is ready at its `started`. */
+async function aJoinPostsNothing() {
+  const posted = [];
+  const port = { postMessage: (m) => posted.push(m.kind), terminate() {} };
+  const joining = DownloaderClient.join({ port });
+  port.onmessage({ data: { kind: "started" } });
+  const client = await joining;
+  check(client instanceof DownloaderClient && posted.length === 0, `a join posts nothing to the downloader (${posted})`);
+}
+await aJoinPostsNothing();
+
+console.log(failed ? `${failed} failed` : "consumer refusals, the configuration's keys, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, telemetry answered, kept follows the cache, closed is the consumer's reason, a join posts nothing: ok");
 process.exit(failed ? 1 : 0);

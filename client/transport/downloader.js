@@ -7,7 +7,10 @@ import { openCache } from "./cache.js";
 
 /** The transport is a seam: a third implementation plugs in here. docs/CLIENTS.md §The seam */
 const DEFAULT_TRANSPORT = "/client/transport/ts/dist/session.js";
-let TransportSession = null;
+const carriers = new Map();
+const carrier = async (url) => carriers.get(url) ?? carriers.set(url, (await import(url)).TransportSession).get(url);
+/** Set once this page's dials go to `cfg.fallback`, the WebSocket: docs/transport/evidence/websocket-fallback.md §Built */
+let overWebSocket = false;
 
 /** clock.js's `now`, not imported: an import is one more fetch before this worker starts. */
 const now = () => performance.timeOrigin + performance.now();
@@ -26,7 +29,7 @@ let session = null;
 let cfg = { decoders: Math.min(3, navigator.hardwareConcurrency || 3), decode: true, perDecoder: 2, survival: true, askDepth: 4 };
 /** ms, and how many re-dials. `cfg.survival` as an object overrides them; `false` turns all but `decodeMs` off. */
 // A decode deadline firing `frozenMs` late found this thread stopped (a hidden page): docs/reviews/hidden-page-decode.md
-const deadlines = { stallMs: 3000, redialMs: 1000, tries: 5, dialMs: 5000, decodeMs: 10_000, frozenMs: 1000 };
+const deadlines = { stallMs: 3000, redialMs: 1000, tries: 6, dialMs: 5000, decodeMs: 10_000, frozenMs: 1000 };
 /** A frame lost with its decoder this many times fails by name. docs/ARCHITECTURE.md §The downloader */
 const ATTEMPTS = 2;
 /** Past the longest hold a browser puts on a dial, 60 s at up to 1.5 times. docs/ARCHITECTURE.md §Re-dial and re-issue */
@@ -45,9 +48,12 @@ let epoch = 0;
 let resuming = null;
 /** Re-dials since a frame arrived or an idle re-dial opened: a session that dies before delivering spends them too. */
 let redials = 0;
+/** Epoch ms of each resume and each recycle, answered in `telemetry`. */
+const resumedAt = [];
+const recycledAt = [];
 let stall = null;
-/** When the owed work last went on the wire, and the silence after it that condemns the session. */
-let issuedAt = 0;
+/** Since when this session has owed work, 0 when it owes none; and the silence after it that condemns the session. */
+let owedSince = 0;
 let quietMs = 0;
 /** ms a dial may take, doubled by each dial it ends: the browser holds dials back after failed ones. docs/ARCHITECTURE.md §Re-dial and re-issue */
 let dialMs = 0;
@@ -69,8 +75,10 @@ const queue = { ask: [], fill: [] };
 const wanted = new Set();
 /** The consumer's want, in its order, each frame until its bytes are here. docs/client/evidence/frame-store-owner.md §3, *Built* */
 let order = new Set();
-/** The want's decode part, whole and in its order: `order` loses each frame as it comes in hand, this does not. */
-let decodeOrder = [];
+/** The want's decode part, whole, each frame to its place in it: `order` loses each frame as it comes in hand, this does not. */
+let decodeAt = new Map();
+/** False only while no frame of the want is kept and unread and none was read for one: `serveKept` then has nothing to do. */
+let keptForWant = false;
 /** A level series' prefixes, kept for the session so a rest asked again still finds its own; rests landed before it. client/README.md §Deliveries */
 const prefixes = new Map();
 const parked = new Map();
@@ -92,6 +100,8 @@ const unkept = new Set();
 /** Set once the cache did not keep a kept frame: the keep part asks nothing more. ask-model.md §12.12 R2 */
 let keepStopped = false;
 const refetched = new Set();
+/** Keyframes of the groups decoded again from the keyframe: a decode failing inside one again fails, so a frame that never decodes ends. */
+const regrouped = new Set();
 /** The latest run's coded bytes over its first frame to its last, in bytes per ms; and every frame arrived. */
 let goodput = 0;
 const arrivals = { bytes: 0, frames: 0 };
@@ -106,16 +116,19 @@ function fail(index, reason, lost = false) {
   order.delete(index);
   toConsumer({ kind: "failed", index, reason, lost });
   serveWant();
+  wakeIfQuiet();
+  watch();
 }
 
 /** Asks come before fill frames; a frame already in hand moves up rather than being re-asked. */
 function promote(index) {
-  // No pump: a frame waits in a queue only while no decoder can take it, and moving it frees none.
   const at = queue.fill.indexOf(index);
   if (at < 0) return;
   queue.fill.splice(at, 1);
-  queue.ask.push(index);
+  enqueue(index, "ask");
   records.get(index).priority = "ask";
+  // A left frame waiting for the want waits no more.
+  pump();
 }
 
 /** Frames per group, a keyframe at every multiple of it. docs/av1/adr-unit.md §3 */
@@ -156,6 +169,10 @@ function decoderFor(index) {
 /** A frame whose predecessor will never reach a decoder cannot decode: it fails by name. */
 const orphaned = (index) => !isKey(index) && !records.has(index - 1) && !decoders.some((d) => d.next === index);
 
+/** A fill frame the decode part has left waits while one of its frames decodes: docs/client/evidence/return-seen-wait.md */
+const waitsForWant = (index, rec) =>
+  rec.priority === "fill" && !decodeAt.has(index) && [...decodeAt.keys()].some((i) => records.get(i)?.state === "decoding" && !records.get(i).decoded);
+
 /** Never leave a decoder idle: up to `perDecoder` outstanding each. docs/decode/README.md §Dispatch */
 function pump() {
   if (!decodersUp) return;
@@ -173,7 +190,7 @@ function pump() {
         fail(index, `frame ${index - 1} of its group did not decode`);
         continue;
       }
-      const d = decoderFor(index);
+      const d = !waitsForWant(index, rec) && decoderFor(index);
       if (!d) {
         at += 1;
         continue;
@@ -255,14 +272,18 @@ function arrived(index, frame) {
   boot.firstIn ??= now();
   redials = 0;
   wanted.delete(index);
-  watch();
   sessionBytes += frame.bytes.length + 8;
   arrivals.bytes += frame.bytes.length;
   arrivals.frames += 1;
   const since = lastByteAt;
   lastByteAt = now();
   if (cfg.recycleAtBytes && sessionBytes >= 0.75 * cfg.recycleAtBytes) startRecycle();
-  if (!cfg.levels) return landed(index, frame, since);
+  if (!cfg.levels) landed(index, frame, since);
+  else layered(index, frame, since);
+  watch();
+}
+
+function layered(index, frame, since) {
   const F = cfg.levels.frames;
   if (index >= F) return prefixes.has(index - F) ? landed(index, joined(index - F, frame), since) : void parked.set(index - F, frame);
   const prefix = frame.bytes.slice();
@@ -305,12 +326,12 @@ function landed(index, frame, since) {
 function inHand(index, rec, bytes) {
   if (!cfg.decode) {
     records.delete(index);
-    toConsumer({ kind: "frame", index, pixels: bytes, wireBytes: bytes.length, stamps: rec.stamps, decoded: false }, [bytes.buffer]);
+    toConsumer({ kind: "frame", index, pixels: bytes, wireBytes: bytes.length, stamps: rec.stamps }, [bytes.buffer]);
     return void serveWant();
   }
   rec.bytes = bytes;
   rec.state = "queued";
-  queue[rec.priority].push(index);
+  enqueue(index, rec.priority);
   serveWant();
   pump();
 }
@@ -342,7 +363,8 @@ async function read(index, rec) {
 /** A want replaces the order and nothing else: what is owed stays owed. */
 function setWant(indices, decodeFirst = indices.length) {
   order = new Set(wholeGroups(indices.slice(0, decodeFirst)));
-  decodeOrder = [...order];
+  decodeAt = new Map([...order].map((i, at) => [i, at]));
+  keptForWant = true;
   keepOrder = cfg.keepMs > 0 && cache ? indices.slice(decodeFirst).filter((i) => !order.has(i)) : [];
   serveWant();
 }
@@ -387,6 +409,7 @@ function unkeep(index) {
 
 function toCache(index, bytes, ahead) {
   cache.write(index, bytes);
+  keptForWant ||= order.has(index);
   toConsumer({ kind: "cached", index, ahead, kept: cache.has(index), waitingPeak: cache.waitingPeak() });
 }
 
@@ -396,14 +419,23 @@ function toCache(index, bytes, ahead) {
  * still kept: docs/client/evidence/cache-plan.md §11.16
  */
 function serveKept() {
-  if (!cache) return;
-  // Frames the wire owes take no decoder until they land: counted, they would leave the decoders idle meanwhile.
-  const owed = (i) => (order.has(i) && cache.has(i)) || ["queued", "reading"].includes(records.get(i)?.state);
+  if (!cache || !keptForWant) return;
+  // Neither frames the wire owes nor frames awaiting their ack take a decoder's turn: counted, they would leave the decoders idle.
+  const owed = (i) => (order.has(i) && cache.has(i) && !held(i)) || ["queued", "reading"].includes(records.get(i)?.state);
   // In groups, a decoder's chain needs its group read whole: the bound slowed the fill, cache-plan.md §11.16.
   const take = cfg.decode && groupLength() === 1 ? decoders.length * cfg.perDecoder : Infinity;
-  const next = decodeOrder.filter(owed).slice(0, take);
+  // `order` keeps the want's order, so its walk stops at `take`; frames in hand have left it and are merged in by place.
+  const found = new Set();
+  for (const i of order) {
+    if (found.size === take) break;
+    if (owed(i)) found.add(i);
+  }
+  for (const i of records.keys()) if (decodeAt.has(i) && owed(i)) found.add(i);
+  const next = [...found].sort((a, b) => place(a) - place(b)).slice(0, take);
   const near = new Set(next);
-  for (const i of [...queue.ask, ...queue.fill]) if (!near.has(i) && !groupNear(i, near) && !begun(i)) unqueue(i);
+  const left = new Set();
+  for (const i of [...queue.ask, ...queue.fill]) if (!near.has(i) && !groupNear(i, near) && !begun(i) && unqueue(i)) left.add(i);
+  if (left.size) order = new Set([...decodeAt.keys()].filter((i) => order.has(i) || left.has(i)));
   next.forEach((i, at) => {
     const priority = at < cfg.askDepth ? "ask" : "fill";
     if (fromCache(i, priority)) records.get(i).forWant = true;
@@ -411,9 +443,21 @@ function serveKept() {
   });
   // In place: `pump` may be iterating these arrays.
   const queued = [...queue.ask, ...queue.fill].filter((i) => records.get(i)?.state === "queued");
-  const rank = (i) => (near.has(i) ? next.indexOf(i) : next.length);
-  queued.sort((a, b) => rank(a) - rank(b));
+  queued.sort((a, b) => place(a) - place(b));
   for (const p of ["ask", "fill"]) queue[p].splice(0, Infinity, ...queued.filter((i) => records.get(i).priority === p));
+  keptForWant = [...records.values()].some((r) => r.forWant);
+  for (const i of order) if ((keptForWant ||= cache.has(i))) break;
+}
+
+/** A frame's place in the want's decode part; one it does not name comes after all of them. */
+const place = (i) => decodeAt.get(i) ?? Infinity;
+
+/** Into its queue in the want's order, behind every frame placed before it. */
+function enqueue(index, priority) {
+  const q = queue[priority];
+  let at = q.length;
+  while (at > 0 && place(q[at - 1]) > place(index)) at -= 1;
+  q.splice(at, 0, index);
 }
 
 /** A frame of its group from `i` on is among `near`: dropping `i` would leave that one without its predecessor. */
@@ -425,11 +469,11 @@ function groupNear(i, near) {
 /** A decoder is inside `i`'s group, at `i` or before it: its chain reaches `i` only through the queue. */
 const begun = (i) => decoders.some((d) => d.next > i - (i % groupLength()) && d.next <= i);
 
-/** A queued frame read for a want leaves for the cache, still owed if the want holds it. */
+/** A queued frame read for a want leaves for the cache; true when the want holds it, so it is owed again. */
 function unqueue(i) {
-  if (!records.get(i)?.forWant || records.get(i).state !== "queued") return;
+  if (!records.get(i)?.forWant || records.get(i).state !== "queued") return false;
   records.delete(i);
-  if (decodeOrder.includes(i)) order.add(i);
+  return decodeAt.has(i);
 }
 
 /** The want's head first: one run while it ascends D_min frames or more and nothing else is owed, else up to D_min asks. */
@@ -496,7 +540,6 @@ async function ask(index, s) {
     issueFill();
   };
   asksInFlight += 1;
-  issuedAt = performance.now();
   watch();
   const promise = requestOnce(s, index, release);
   try {
@@ -545,6 +588,8 @@ function nextRun() {
   return { from, to: runEnd(from, (i) => wanted.has(i)) };
 }
 
+const owes = (from, to) => [...wanted].some((i) => i >= from && i <= to);
+
 /** The contiguous run from `from` over the frames `next` admits. */
 function runEnd(from, next) {
   let to = from;
@@ -564,9 +609,10 @@ function fillHandlers(from, to) {
       else first = t;
       if (frame.frameIndex === to && t > first) goodput = bytes / (t - first);
       const issued = runs;
+      const owed = wanted.has(frame.frameIndex);
       arrived(frame.frameIndex, frame);
-      // A second fill of the same run would end the first on the server and send its head again.
-      if (frame.frameIndex === to && runs === issued) issueFill();
+      // A fill while a frame of this run is in flight would end it on the server and send that frame again.
+      if (owed && !owes(from, to) && runs === issued) issueFill();
     },
     // A refused range is one frame_error at `from`, so the run fails whole.
     onError: (_index, reason) => {
@@ -585,18 +631,21 @@ function issueFill() {
   const { onFrame, onError } = fillHandlers(run.from, run.to);
   session.fillFrames(run.from, run.to, onFrame, onError);
   runs += 1;
-  issuedAt = performance.now();
   watch();
 }
 
 
-/** No byte for `quietMs` while frames are owed is a dead path; each re-dial it causes doubles the
- *  wait. A frame slower than the wait still moves bytes. docs/ARCHITECTURE.md §Detection by the bytes */
+/** No byte for `quietMs` since the oldest work still owed is a dead path; each re-dial it causes doubles the
+ *  wait until a session delivers. A frame slower than the wait still moves bytes. docs/ARCHITECTURE.md §Detection by the bytes */
 function watch() {
   clearTimeout(stall);
   stall = null;
-  if (!cfg.survival || !session || (wanted.size === 0 && owedAsks().length === 0)) return;
-  const quiet = performance.now() - Math.max(session.stats().lastByteAt ?? 0, issuedAt);
+  if (!cfg.survival || !session) return;
+  if (wanted.size === 0 && owedAsks().length === 0) return void (owedSince = 0);
+  owedSince ||= performance.now();
+  const heardAt = session.stats().lastByteAt ?? 0;
+  if (heardAt) quietMs = deadlines.stallMs;
+  const quiet = performance.now() - Math.max(heardAt, owedSince);
   if (quiet < quietMs) return void (stall = setTimeout(watch, quietMs - quiet));
   quietMs *= 2;
   lost(true);
@@ -607,6 +656,8 @@ function watch() {
 function lost(proved, { idle = false } = {}) {
   if (!cfg.survival || !dial || !session) return false;
   if (!proved && !session.stats().closed) return false;
+  // A silent session the network did not move is what Safari's stalled WebTransport looks like: the page finishes on the WebSocket.
+  if (proved && !idle && !networkMoved && cfg.fallback && !overWebSocket) toConsumer({ kind: "carrier", overWebSocket: (overWebSocket = true) });
   resuming ??= resume(idle).finally(() => { resuming = null; });
   return true;
 }
@@ -632,12 +683,16 @@ async function recycle() {
   adopt(next);
   reaskOwed();
   issueFill();
-  toConsumer({ kind: "recycled" });
+  recycledAt.push(now());
 }
 
 function startRecycle() {
   recycling ??= recycle().finally(() => { recycling = null; });
 }
+
+/** A new connection type, or `offline`, since the last session was dropped, its re-dial included: its silence is the switch's, not a stalled WebTransport's.
+ *  A `change` keeping the type is a new estimate (desktop Chromium has no type): not counted. */
+let networkMoved = false;
 
 /** The connection's type at the last network event: a `change` that keeps it (a new rtt or downlink estimate) or reaches `none` has no new network to dial on. */
 let linkType = navigator.connection?.type;
@@ -645,6 +700,7 @@ let linkType = navigator.connection?.type;
 /** The lab's answers to a network change (`cfg.networkChange`), off unless asked: claude/network-change-theory:docs/transport/evidence/network-change.md §6 */
 function networkChanged() {
   const type = navigator.connection?.type;
+  if (type !== linkType) networkMoved = true;
   // Unknown types (desktop Chromium) act on every event. docs/queue/SWITCH-ARMS-ADVOCATES/page.md on claude/work-ledger
   const moved = type === undefined || (type !== linkType && type !== "none");
   linkType = type;
@@ -658,17 +714,20 @@ async function resume(idle) {
   clearTimeout(stall);
   retire();
   session = null;
+  networkMoved = false;
   dialling = null;
   while (redials < deadlines.tries) {
     if (closed || (!idle && wanted.size === 0 && owedAsks().length === 0)) return;
     redials += 1;
+    const dialledAt = performance.now();
     try {
       await connect();
       if (idle) redials = 0;
       reaskOwed();
-      return void toConsumer({ kind: "resumed" });
+      return void resumedAt.push(now());
     } catch {
-      await sleep(deadlines.redialMs);
+      // Tries start `redialMs` apart: a dial the browser held that long is tried again at once. docs/transport/evidence/redial-after-a-drop.md §4
+      await sleep(deadlines.redialMs - (performance.now() - dialledAt));
     }
   }
   redials = 0;
@@ -681,10 +740,14 @@ function onDone(d) {
   d.outstanding -= 1;
   arm(d);
   pump();
-  if (quietNow && isQuiet()) quietNow = void quietNow.resolve();
+  wakeIfQuiet();
 }
 
 const isQuiet = () => [...wanted].every((i) => records.get(i)?.priority === "keep") && queue.ask.length + queue.fill.length === 0 && owedAsks().length === 0 && decoders.every((d) => d.outstanding === 0);
+
+function wakeIfQuiet() {
+  if (quietNow && isQuiet()) quietNow = void quietNow.resolve();
+}
 
 async function quiet() {
   while (!isQuiet()) await (quietNow ??= Promise.withResolvers()).promise;
@@ -714,11 +777,31 @@ function replace(d, reason) {
 }
 
 /** Its coded bytes went with the decoder: dispatched again from their copy or the cache, else asked of the wire again. */
-async function again(index, rec, reason) {
+function again(index, rec, reason) {
   rec.attempts += 1;
   if (rec.attempts >= ATTEMPTS) return fail(index, `${reason} (lost ${rec.attempts} times)`);
   rec.decoder = null;
   rec.priority = "ask";
+  fromKeyframe(index, reason);
+  bytesAgain(index, rec, reason);
+}
+
+/** The new decoder holds none of the group: its frames before `index` that no record holds are decoded again, and the page given them twice. */
+function fromKeyframe(index, reason) {
+  if (isKey(index)) return;
+  const key = index - (index % groupLength());
+  regrouped.add(key);
+  for (let j = key; j < index; j++) {
+    if (records.has(j)) continue;
+    record(j, "ask", now());
+    bytesAgain(j, records.get(j), reason);
+  }
+}
+
+/** Asked again since its decoder was lost, and a later frame of its group waits on it. */
+const isReference = (index) => records.get(index)?.decoder === null && !isKey(index + 1) && records.has(index + 1);
+
+function bytesAgain(index, rec, reason) {
   const copy = copies.get(index);
   copies.delete(index);
   if (copy) return inHand(index, rec, copy);
@@ -775,6 +858,8 @@ function spawn() {
     if (e.data.buffer) session?.releaseWireBuffer(e.data.buffer);
     if (e.data.kind === "done") {
       keep(e.data);
+      const rec = records.get(e.data.index);
+      if (rec) rec.decoded = true;
       onDone(d);
     }
     else if (e.data.kind === "ready") {
@@ -784,6 +869,8 @@ function spawn() {
     }
     else if (e.data.kind === "init-failed") lose(d, e.data.reason);
     else if (e.data.kind === "failed") {
+      // The decoder's chain inside the group is broken, as a stall's flush breaks it: av1-webcodecs.js `STALL_MS`.
+      if (!isKey(e.data.index) && !regrouped.has(e.data.index - (e.data.index % groupLength()))) return void replace(d, e.data.reason);
       copies.delete(e.data.index);
       if (!uncached(e.data.index)) fail(e.data.index, e.data.reason);
       onDone(d);
@@ -805,6 +892,7 @@ async function start(m) {
   if (cfg.survival && cfg.survival !== true) Object.assign(deadlines, cfg.survival);
   quietMs = deadlines.stallMs;
   dialMs = deadlines.dialMs;
+  if (cfg.fallback) failedHosts = readFailedHosts();
   cache = await opened;
   if (cache) toConsumer({ kind: "kept", indices: cache.kept() });
   // The decoders come up without the session URL, which arrives in `dial`; `decodersUp` gates
@@ -830,8 +918,8 @@ async function followTransportFile() {
 
 async function openSession(opening) {
   if (dialled && cfg.transportFile && !cfg.transportFileOnFailure) await followTransportFile();
+  const first = !dialled;
   dialled = true;
-  TransportSession ??= (await import(cfg.transport ?? DEFAULT_TRANSPORT)).TransportSession;
   // The ring is sized by what can be between the wire and a decoder. docs/decode/README.md §The wire buffer ring
   const options = { wireBuffers: cfg.decoders * cfg.perDecoder + 2 };
   if (cfg.survival) options.dialMs = dialMs;
@@ -839,13 +927,14 @@ async function openSession(opening) {
   if (opening) options.fill = opening;
   if (dial.wsUrl) options.wsUrl = dial.wsUrl;
   boot.dial ??= now();
-  const next = await TransportSession.connect(dial.url, dial.certHash, options).catch((e) => {
+  const next = await dialEither(options, first).catch((e) => {
     if (e?.name === "DialTimeoutError") dialMs = Math.min(2 * dialMs, MAX_DIAL_MS);
     // Read during the wait before the next try, not ahead of it: the next dial takes whatever pair is in hand.
     if (cfg.transportFileOnFailure && cfg.transportFile) void followTransportFile();
     throw e;
   });
   boot.sessionOpen ??= now();
+  if (cfg.fallback) toConsumer({ kind: "carrier", overWebSocket });
   if (closed) {
     next.close();
     throw new Error("closed by the consumer");
@@ -853,11 +942,69 @@ async function openSession(opening) {
   return next;
 }
 
+/** WebTransport, else the WebSocket when WebTransport never reached the server; only the page's first dial is remembered for the host. */
+async function dialEither(options, first) {
+  const host = new URL(dial.url).hostname;
+  if (first && cfg.fallback) overWebSocket = Date.now() - ((await failedHosts).get(host) ?? -Infinity) < DAY_MS;
+  const webTransport = cfg.transport ?? DEFAULT_TRANSPORT;
+  const [primary, other] = overWebSocket ? [cfg.fallback, webTransport] : [webTransport, cfg.fallback];
+  let next;
+  try {
+    next = await (await carrier(primary)).connect(dial.url, dial.certHash, options);
+  } catch (e) {
+    if (!cfg.fallback || !(overWebSocket || e?.unreached)) throw e;
+    // Both failing is a server down: the first error stands and nothing is remembered.
+    next = await (await carrier(other)).connect(dial.url, dial.certHash, options).catch(() => { throw e; });
+    overWebSocket = !overWebSocket;
+    if (first) void remember(host, overWebSocket);
+  }
+  if (first && overWebSocket) void probe(host, webTransport);
+  return next;
+}
+
+/** One WebTransport dial beside the WebSocket session: if it reaches the server, the host is forgotten. docs/transport/evidence/websocket-fallback.md §Built */
+async function probe(host, webTransport) {
+  const reached = await (await carrier(webTransport)).connect(dial.url, dial.certHash, { dialMs }).catch(() => null);
+  reached?.close();
+  if (reached) await remember(host, false);
+}
+
+const DAY_MS = 86_400_000;
+/** host → epoch ms its WebTransport dial failed; read at the start, so the first dial waits on nothing. */
+let failedHosts = Promise.resolve(new Map());
+const requested = (r) => new Promise((resolve, reject) => {
+  r.onsuccess = () => resolve(r.result);
+  r.onerror = () => reject(r.error);
+});
+/** IndexedDB, as a worker has no localStorage. */
+async function hostsStore(mode) {
+  const open = indexedDB.open("wt-pacs.over-websocket", 1);
+  open.onupgradeneeded = () => open.result.createObjectStore("hosts");
+  return (await requested(open)).transaction("hosts", mode).objectStore("hosts");
+}
+async function readFailedHosts() {
+  try {
+    const hosts = await hostsStore("readonly");
+    const [keys, ats] = await Promise.all([requested(hosts.getAllKeys()), requested(hosts.getAll())]);
+    return new Map(keys.map((k, i) => [k, ats[i]]));
+  } catch {
+    return new Map();
+  }
+}
+async function remember(host, failed) {
+  try {
+    const hosts = await hostsStore("readwrite");
+    await requested(failed ? hosts.put(Date.now(), host) : hosts.delete(host));
+  } catch {
+    /* unkept: the next page dials WebTransport first */
+  }
+}
+
 function adopt(next) {
   session = next;
   dialMs = deadlines.dialMs;
   sessionBytes = 0;
-  issuedAt = performance.now();
+  owedSince = performance.now();
   // A fill riding the dial goes on the wire with it, so its silence is watched from here.
   watch();
 }
@@ -870,25 +1017,24 @@ async function connect() {
     const run = nextRun();
     const opening = run && { ...run, ...fillHandlers(run.from, run.to) };
     adopt(await openSession(opening));
-    return opening;
+    if (!opening) issueFill();
   })();
-  let opening = null;
   try {
-    opening = await dialling;
+    await dialling;
   } finally {
     dialling = null;
   }
-  if (!opening) issueFill();
 }
 
-/** A first dial that never settles is tried again, as a re-dial is; one that fails says so at once. */
+/** A first dial is tried as a re-dial is: Chromium fails a handshake on a dark path as it fails a refusal. docs/ARCHITECTURE.md §A dial that never settles */
 async function firstDial() {
   for (let n = 1; ; n++) {
     try {
       return await connect();
     } catch (e) {
-      if (!cfg.survival || n >= deadlines.tries || e?.name !== "DialTimeoutError") throw e;
+      if (!cfg.survival || closed || n >= deadlines.tries) throw e;
       await sleep(deadlines.redialMs);
+      if (closed) throw e;
     }
   }
 }
@@ -913,7 +1059,10 @@ class DialError extends Error {
 
 // The page's own triggers — visibility, pageshow, freeze/resume — are forwarded by consumer.js.
 addEventListener("online", networkChanged);
-addEventListener("offline", watch);
+addEventListener("offline", () => {
+  networkMoved = true;
+  watch();
+});
 navigator.connection?.addEventListener?.("change", networkChanged);
 
 onmessage = (e) => (e.data.kind === "link" ? ((consumer = e.data.port).onmessage = command) : command(e));
@@ -936,13 +1085,15 @@ async function command(e) {
       return;
     }
     if (m.kind === "want") {
+      // Set in its place among the acks, before any wait: set after a dial, it asks again what was acked meanwhile. docs/client/evidence/nearby-small-window.md
+      setWant(m.indices, m.decodeFirst);
       await live();
-      return void setWant(m.indices, m.decodeFirst);
+      return void serveWant();
     }
     if (m.kind === "check") return void watch();
-    if (m.kind === "telemetry") return void toConsumer({ kind: "telemetry", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals } });
-    // A decoded frame is forgotten only once the page has it. docs/ARCHITECTURE.md §The downloader
-    if (m.kind === "ack") return void records.delete(m.index);
+    if (m.kind === "telemetry") return void toConsumer({ kind: "telemetry", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals }, resumedAt: [...resumedAt], recycledAt: [...recycledAt] });
+    // A decoded frame is forgotten only once the page has it, unless decoded again as its group's reference. docs/ARCHITECTURE.md §The downloader
+    if (m.kind === "ack") return void (isReference(m.index) || records.delete(m.index));
     if (m.kind === "undelivered") {
       const d = decoders.find((x) => x.id === m.decoder);
       return void (d && replace(d, `a frame from decoder ${d.id} could not be read on the page`));
@@ -952,7 +1103,7 @@ async function command(e) {
       clearTimeout(stall);
       session?.close();
       // The decoders end with this worker; ending them here first can strand it. docs/ARCHITECTURE.md §Closing a client
-      return void toConsumer({ kind: "closed", reason: "closed by the consumer" });
+      return void toConsumer({ kind: "closed" });
     }
   } catch (err) {
     const reason = String(err?.message ?? err);

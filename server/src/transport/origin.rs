@@ -65,8 +65,9 @@ pub(crate) fn parse_origin(value: &str) -> Result<String, String> {
 mod tests {
     use super::*;
 
-    /// With no list, a page is admitted when its host is the host it dialled, whatever the ports; a page on
-    /// another host, an opaque origin and a host that only shares a prefix are refused; no `Origin` is admitted.
+    /// With no list, a page is admitted when its host is the host it dialled, whatever its scheme and port (an
+    /// app's `capacitor://localhost` dialling `localhost`); a page on another host, an opaque origin and a host
+    /// that only shares a prefix are refused; no `Origin` is admitted.
     #[test]
     fn by_default_a_page_on_the_dialled_host_is_admitted() {
         let same = Origins::new(&[]);
@@ -76,6 +77,8 @@ mod tests {
             (Some("http://[::1]:8765"), "[::1]:4433", true),
             (Some("https://Viewer.Example.org"), "viewer.example.org:4433", true),
             (None, "127.0.0.1:4433", true),
+            (Some("capacitor://localhost"), "localhost:4433", true),
+            (Some("probe://app"), "probe-host.test:4433", false),
             (Some("https://evil.example"), "viewer.example.org:4433", false),
             (Some("https://viewer.example.org.evil.example"), "viewer.example.org:4433", false),
             (Some("http://localhost:8765"), "127.0.0.1:4433", false),

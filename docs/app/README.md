@@ -57,6 +57,8 @@ cost per transport is measured (any QUIC 5.4–25.9 × the WebSocket's processor
 and 1.1–9.3 × counting core 0's softirq, the other bound; about twice its memory; runners, N ≤ 16), the phone's is not for any way; the page kept rests on web views updated outside our release, no web view
 moves TLS and the decoders into our own process.
 
+Every need of today's page is met in Android's WebView from 120 and WKWebView on iOS 26 and 27, or done without by the code as it is (on WebView 120–123 the slice slider is not draggable, a finger on the picture still steps; below 135 an edge-to-edge shell must inset the bar), but the paint on WebKit: it stalls about 15 s every step or two in Safari on macOS runners, not in WKWebView nor Safari on the iOS 26.5 simulator (*measured*, behaviour only), not known on a device, and Lockdown Mode leaves WKWebView's page no WebAssembly, WebGL2 or WebTransport (*measured* on the iOS 26.5 simulator, the web view's own setting); of the not-known cells ([`evidence/features-by-route.md`](evidence/features-by-route.md), *read*), the probe on emulators and simulators answers AV1 (exact in WebView 133 and 162, absent on the iOS simulator), WebTransport in WebView (32 MiB exact) and an iOS app scheme's storage, reports and full screen, and finds that an Android shell must turn DOM storage and full screen on; WebTransport in WKWebView carries our server's series exactly on 26.5, from the app's scheme once the server lists its origin; iOS 27, and the paint and a page's memory on a device stay open ([`evidence/features-by-route/probe.md`](evidence/features-by-route/probe.md), *measured* 2026-12-25).
+
 Nothing is eliminated: each constraint found fixes where the work goes, not whether the way can be built (*WA* §The
 answer).
 

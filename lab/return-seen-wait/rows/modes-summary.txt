@@ -1,0 +1,9 @@
+144 visits, 144 kept, 0 void or failed
+
+| cell | N | N2 | F | bound | Fisher p (F against N + N2) | moves |
+| --- | --- | --- | --- | --- | --- | --- |
+| SCROLL | 9 of 16 | 5 of 16 | 8 of 16 | 13 | 0.458 | no |
+| SIL30 | 8 of 16 | 5 of 16 | 8 of 16 | 11 | 0.378 | no |
+| RETURN | 9 of 16 | 6 of 16 | 4 of 16 | 6 | 0.125 | no |
+
+The rule: RETURN falls: False | SCROLL rises: False | SIL30 rises: False -> not proposed

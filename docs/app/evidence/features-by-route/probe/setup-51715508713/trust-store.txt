@@ -1,0 +1,8 @@
+bare private/var/protected/trustd/private/TrustStore.sqlite3 unreadable: no such column: sha1
+bare stores 1, rows 0 [], the run's CA 74C2980582AF7E7C2116F447590278295E72E483 absent
+ca private/var/protected/trustd/private/TrustStore.sqlite3 unreadable: no such column: sha1
+ca stores 1, rows 0 [], the run's CA 74C2980582AF7E7C2116F447590278295E72E483 absent
+after the loads: bare private/var/protected/trustd/private/TrustStore.sqlite3 unreadable: no such column: sha1
+after the loads: bare stores 1, rows 0 [], the run's CA 74C2980582AF7E7C2116F447590278295E72E483 absent
+after the loads: ca private/var/protected/trustd/private/TrustStore.sqlite3 unreadable: no such column: sha1
+after the loads: ca stores 1, rows 0 [], the run's CA 74C2980582AF7E7C2116F447590278295E72E483 absent

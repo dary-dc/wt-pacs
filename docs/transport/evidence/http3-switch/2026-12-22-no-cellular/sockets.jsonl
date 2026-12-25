@@ -1,0 +1,1582 @@
+{"unix_ms": 1797955617256, "sockets": []}
+{"unix_ms": 1797955618355, "sockets": []}
+{"unix_ms": 1797955619416, "sockets": []}
+{"unix_ms": 1797955620447, "sockets": []}
+{"unix_ms": 1797955621476, "sockets": []}
+{"unix_ms": 1797955622517, "sockets": []}
+{"unix_ms": 1797955623550, "sockets": []}
+{"unix_ms": 1797955624600, "sockets": []}
+{"unix_ms": 1797955625637, "sockets": []}
+{"unix_ms": 1797955626674, "sockets": []}
+{"unix_ms": 1797955627706, "sockets": []}
+{"unix_ms": 1797955628738, "sockets": []}
+{"unix_ms": 1797955629771, "sockets": []}
+{"unix_ms": 1797955630802, "sockets": []}
+{"unix_ms": 1797955631834, "sockets": []}
+{"unix_ms": 1797955632864, "sockets": []}
+{"unix_ms": 1797955633899, "sockets": []}
+{"unix_ms": 1797955634931, "sockets": []}
+{"unix_ms": 1797955635962, "sockets": []}
+{"unix_ms": 1797955636997, "sockets": []}
+{"unix_ms": 1797955638037, "sockets": []}
+{"unix_ms": 1797955639070, "sockets": []}
+{"unix_ms": 1797955640139, "sockets": []}
+{"unix_ms": 1797955641311, "sockets": []}
+{"unix_ms": 1797955642390, "sockets": [{"port": 60498, "network": "WIFI", "net": 106}]}
+{"unix_ms": 1797955643421, "sockets": [{"port": 60498, "network": "WIFI", "net": 106}]}
+{"unix_ms": 1797955644453, "sockets": [{"port": 60498, "network": "WIFI", "net": 106}]}
+{"unix_ms": 1797955645485, "sockets": [{"port": 60498, "network": "WIFI", "net": 106}]}
+{"unix_ms": 1797955646518, "sockets": [{"port": 60498, "network": "WIFI", "net": 106}]}
+{"unix_ms": 1797955647549, "sockets": [{"port": 60498, "network": "WIFI", "net": 106}]}
+{"unix_ms": 1797955648670, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955649703, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955650736, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955651770, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955652803, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955653836, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955654892, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955655964, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955657012, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955658043, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955659080, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955660110, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955661144, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955662176, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955663209, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955664279, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955665338, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955666371, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955667404, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955668437, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955669470, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955670511, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955671545, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955672577, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955673610, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955674642, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955675675, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955676707, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955677741, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955678773, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955679826, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955680860, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955681897, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955682931, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955683963, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955684995, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955686027, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955687060, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955688094, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955689126, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955690158, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955691192, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955692225, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955693258, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955694295, "sockets": [{"port": 57521, "network": "CELLULAR", "net": 107}]}
+{"unix_ms": 1797955695348, "sockets": [{"port": 57521, "network": "other", "net": null}]}
+{"unix_ms": 1797955696382, "sockets": [{"port": 48209, "network": "WIFI", "net": 108}]}
+{"unix_ms": 1797955697415, "sockets": [{"port": 48209, "network": "WIFI", "net": 108}]}
+{"unix_ms": 1797955698447, "sockets": [{"port": 48209, "network": "WIFI", "net": 108}]}
+{"unix_ms": 1797955699482, "sockets": [{"port": 48209, "network": "WIFI", "net": 108}]}
+{"unix_ms": 1797955700515, "sockets": [{"port": 48209, "network": "WIFI", "net": 108}]}
+{"unix_ms": 1797955701546, "sockets": []}
+{"unix_ms": 1797955702578, "sockets": []}
+{"unix_ms": 1797955703610, "sockets": []}
+{"unix_ms": 1797955704641, "sockets": []}
+{"unix_ms": 1797955705673, "sockets": []}
+{"unix_ms": 1797955706704, "sockets": []}
+{"unix_ms": 1797955707735, "sockets": []}
+{"unix_ms": 1797955708767, "sockets": []}
+{"unix_ms": 1797955709798, "sockets": []}
+{"unix_ms": 1797955710829, "sockets": []}
+{"unix_ms": 1797955711863, "sockets": []}
+{"unix_ms": 1797955712894, "sockets": []}
+{"unix_ms": 1797955713927, "sockets": []}
+{"unix_ms": 1797955714959, "sockets": []}
+{"unix_ms": 1797955715989, "sockets": []}
+{"unix_ms": 1797955717022, "sockets": []}
+{"unix_ms": 1797955718053, "sockets": []}
+{"unix_ms": 1797955719083, "sockets": []}
+{"unix_ms": 1797955720114, "sockets": []}
+{"unix_ms": 1797955721201, "sockets": []}
+{"unix_ms": 1797955722284, "sockets": []}
+{"unix_ms": 1797955723385, "sockets": [{"port": 34780, "network": "WIFI", "net": 108}]}
+{"unix_ms": 1797955724416, "sockets": [{"port": 34780, "network": "WIFI", "net": 108}]}
+{"unix_ms": 1797955725486, "sockets": [{"port": 34780, "network": "WIFI", "net": 108}]}
+{"unix_ms": 1797955726516, "sockets": [{"port": 34780, "network": "WIFI", "net": 108}]}
+{"unix_ms": 1797955727546, "sockets": [{"port": 34780, "network": "WIFI", "net": 108}]}
+{"unix_ms": 1797955728577, "sockets": [{"port": 34780, "network": "WIFI", "net": 108}]}
+{"unix_ms": 1797955729616, "sockets": []}
+{"unix_ms": 1797955730648, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955731678, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955732708, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955733738, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955734768, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955735800, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955736831, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955737861, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955738891, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955739928, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955740957, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955741988, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955743019, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955744049, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955745090, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955746207, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955747248, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955748280, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955749312, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955750340, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955751370, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955752402, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955753434, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955754465, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955755497, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955756528, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955757559, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955758590, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955759621, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955760653, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955761684, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955762716, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955763747, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955764782, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955765813, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955766845, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955767876, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955768907, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955769938, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955770971, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955772001, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955773033, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955774065, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955775096, "sockets": [{"port": 39156, "network": "CELLULAR", "net": 109}]}
+{"unix_ms": 1797955776126, "sockets": [{"port": 39156, "network": "other", "net": null}]}
+{"unix_ms": 1797955777157, "sockets": [{"port": 51612, "network": "WIFI", "net": 110}]}
+{"unix_ms": 1797955778188, "sockets": [{"port": 51612, "network": "WIFI", "net": 110}]}
+{"unix_ms": 1797955779221, "sockets": [{"port": 51612, "network": "WIFI", "net": 110}]}
+{"unix_ms": 1797955780252, "sockets": [{"port": 51612, "network": "WIFI", "net": 110}]}
+{"unix_ms": 1797955781285, "sockets": [{"port": 51612, "network": "WIFI", "net": 110}]}
+{"unix_ms": 1797955782317, "sockets": []}
+{"unix_ms": 1797955783348, "sockets": []}
+{"unix_ms": 1797955784379, "sockets": []}
+{"unix_ms": 1797955785412, "sockets": []}
+{"unix_ms": 1797955786443, "sockets": []}
+{"unix_ms": 1797955787473, "sockets": []}
+{"unix_ms": 1797955788504, "sockets": []}
+{"unix_ms": 1797955789536, "sockets": []}
+{"unix_ms": 1797955790566, "sockets": []}
+{"unix_ms": 1797955791597, "sockets": []}
+{"unix_ms": 1797955792627, "sockets": []}
+{"unix_ms": 1797955793658, "sockets": []}
+{"unix_ms": 1797955794689, "sockets": []}
+{"unix_ms": 1797955795721, "sockets": []}
+{"unix_ms": 1797955796754, "sockets": []}
+{"unix_ms": 1797955797785, "sockets": []}
+{"unix_ms": 1797955798815, "sockets": []}
+{"unix_ms": 1797955799846, "sockets": []}
+{"unix_ms": 1797955800877, "sockets": []}
+{"unix_ms": 1797955801952, "sockets": []}
+{"unix_ms": 1797955803020, "sockets": [{"port": 50382, "network": "WIFI", "net": 110}]}
+{"unix_ms": 1797955804105, "sockets": [{"port": 50382, "network": "WIFI", "net": 110}]}
+{"unix_ms": 1797955805136, "sockets": [{"port": 50382, "network": "WIFI", "net": 110}]}
+{"unix_ms": 1797955806167, "sockets": [{"port": 50382, "network": "WIFI", "net": 110}]}
+{"unix_ms": 1797955807199, "sockets": [{"port": 50382, "network": "WIFI", "net": 110}]}
+{"unix_ms": 1797955808229, "sockets": [{"port": 50382, "network": "WIFI", "net": 110}]}
+{"unix_ms": 1797955809261, "sockets": [{"port": 50382, "network": "WIFI", "net": 110}]}
+{"unix_ms": 1797955810320, "sockets": [{"port": 50382, "network": "other", "net": null}]}
+{"unix_ms": 1797955811353, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955812384, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955813415, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955814445, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955815476, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955816506, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955817537, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955818569, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955819600, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955820630, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955821664, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955822696, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955823729, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955824760, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955825789, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955826871, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955827903, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955828935, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955829968, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955830999, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955832030, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955833061, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955834092, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955835124, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955836154, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955837185, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955838218, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955839248, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955840284, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955841318, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955842349, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955843380, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955844410, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955845442, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955846473, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955847503, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955848535, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955849566, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955850596, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955851629, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955852661, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955853692, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955854724, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955855755, "sockets": [{"port": 39666, "network": "CELLULAR", "net": 111}]}
+{"unix_ms": 1797955856787, "sockets": [{"port": 47286, "network": "WIFI", "net": 112}]}
+{"unix_ms": 1797955857819, "sockets": [{"port": 47286, "network": "WIFI", "net": 112}]}
+{"unix_ms": 1797955858850, "sockets": [{"port": 47286, "network": "WIFI", "net": 112}]}
+{"unix_ms": 1797955859880, "sockets": [{"port": 47286, "network": "WIFI", "net": 112}]}
+{"unix_ms": 1797955860911, "sockets": [{"port": 47286, "network": "WIFI", "net": 112}]}
+{"unix_ms": 1797955861976, "sockets": []}
+{"unix_ms": 1797955863008, "sockets": []}
+{"unix_ms": 1797955864039, "sockets": []}
+{"unix_ms": 1797955865070, "sockets": []}
+{"unix_ms": 1797955866101, "sockets": []}
+{"unix_ms": 1797955867132, "sockets": []}
+{"unix_ms": 1797955868162, "sockets": []}
+{"unix_ms": 1797955869193, "sockets": []}
+{"unix_ms": 1797955870224, "sockets": []}
+{"unix_ms": 1797955871254, "sockets": []}
+{"unix_ms": 1797955872285, "sockets": []}
+{"unix_ms": 1797955873320, "sockets": []}
+{"unix_ms": 1797955874360, "sockets": []}
+{"unix_ms": 1797955875391, "sockets": []}
+{"unix_ms": 1797955876421, "sockets": []}
+{"unix_ms": 1797955877451, "sockets": []}
+{"unix_ms": 1797955878482, "sockets": []}
+{"unix_ms": 1797955879513, "sockets": []}
+{"unix_ms": 1797955880544, "sockets": []}
+{"unix_ms": 1797955881575, "sockets": []}
+{"unix_ms": 1797955882646, "sockets": [{"port": 55552, "network": "WIFI", "net": 112}]}
+{"unix_ms": 1797955883734, "sockets": [{"port": 55552, "network": "WIFI", "net": 112}]}
+{"unix_ms": 1797955884764, "sockets": [{"port": 55552, "network": "WIFI", "net": 112}]}
+{"unix_ms": 1797955885795, "sockets": [{"port": 55552, "network": "WIFI", "net": 112}]}
+{"unix_ms": 1797955886826, "sockets": [{"port": 55552, "network": "WIFI", "net": 112}]}
+{"unix_ms": 1797955887857, "sockets": [{"port": 55552, "network": "WIFI", "net": 112}]}
+{"unix_ms": 1797955888889, "sockets": [{"port": 55552, "network": "WIFI", "net": 112}]}
+{"unix_ms": 1797955889920, "sockets": [{"port": 55552, "network": "WIFI", "net": 112}]}
+{"unix_ms": 1797955890954, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955891985, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955893019, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955894050, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955895085, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955896116, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955897145, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955898177, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955899208, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955900240, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955901271, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955902302, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955903334, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955904365, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955905396, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955906428, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955907460, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955908492, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955909523, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955910555, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955911587, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955912619, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955913651, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955914682, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955915713, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955916745, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955917775, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955918806, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955919837, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955920871, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955921901, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955922933, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955923964, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955924995, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955926027, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955927059, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955928090, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955929122, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955930154, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955931185, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955932216, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955933246, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955934278, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955935310, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955936344, "sockets": [{"port": 53584, "network": "CELLULAR", "net": 113}]}
+{"unix_ms": 1797955937376, "sockets": [{"port": 38725, "network": "WIFI", "net": 114}]}
+{"unix_ms": 1797955938408, "sockets": [{"port": 38725, "network": "WIFI", "net": 114}]}
+{"unix_ms": 1797955939443, "sockets": [{"port": 38725, "network": "WIFI", "net": 114}]}
+{"unix_ms": 1797955940475, "sockets": [{"port": 38725, "network": "WIFI", "net": 114}]}
+{"unix_ms": 1797955941508, "sockets": [{"port": 38725, "network": "WIFI", "net": 114}]}
+{"unix_ms": 1797955942539, "sockets": []}
+{"unix_ms": 1797955943570, "sockets": []}
+{"unix_ms": 1797955944601, "sockets": []}
+{"unix_ms": 1797955945632, "sockets": []}
+{"unix_ms": 1797955946663, "sockets": []}
+{"unix_ms": 1797955947693, "sockets": []}
+{"unix_ms": 1797955948725, "sockets": []}
+{"unix_ms": 1797955949756, "sockets": []}
+{"unix_ms": 1797955950789, "sockets": []}
+{"unix_ms": 1797955951820, "sockets": []}
+{"unix_ms": 1797955952853, "sockets": []}
+{"unix_ms": 1797955953884, "sockets": []}
+{"unix_ms": 1797955954914, "sockets": []}
+{"unix_ms": 1797955955944, "sockets": []}
+{"unix_ms": 1797955956976, "sockets": []}
+{"unix_ms": 1797955958007, "sockets": []}
+{"unix_ms": 1797955959037, "sockets": []}
+{"unix_ms": 1797955960068, "sockets": []}
+{"unix_ms": 1797955961100, "sockets": []}
+{"unix_ms": 1797955962246, "sockets": []}
+{"unix_ms": 1797955963388, "sockets": [{"port": 54020, "network": "WIFI", "net": 114}]}
+{"unix_ms": 1797955964422, "sockets": [{"port": 54020, "network": "WIFI", "net": 114}]}
+{"unix_ms": 1797955965455, "sockets": [{"port": 54020, "network": "WIFI", "net": 114}]}
+{"unix_ms": 1797955966498, "sockets": [{"port": 54020, "network": "WIFI", "net": 114}]}
+{"unix_ms": 1797955967530, "sockets": [{"port": 54020, "network": "WIFI", "net": 114}]}
+{"unix_ms": 1797955968561, "sockets": [{"port": 54020, "network": "WIFI", "net": 114}]}
+{"unix_ms": 1797955969593, "sockets": [{"port": 54020, "network": "WIFI", "net": 114}]}
+{"unix_ms": 1797955970633, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797955971665, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797955972696, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797955973727, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797955974759, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797955975790, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797955976822, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797955977854, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797955978885, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797955979915, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797955980948, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797955981991, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797955983022, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797955984055, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797955985086, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797955986286, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797955987318, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797955988349, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797955989380, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797955990412, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797955991442, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797955992473, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797955993508, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797955994539, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797955995571, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797955996602, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797955997637, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797955998670, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797955999700, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797956000731, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797956001762, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797956002793, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797956003826, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797956004859, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797956005890, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797956006921, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797956007953, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797956008985, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797956010017, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797956011048, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797956012081, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797956013112, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797956014143, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797956015175, "sockets": [{"port": 34759, "network": "CELLULAR", "net": 115}]}
+{"unix_ms": 1797956016206, "sockets": [{"port": 34759, "network": "other", "net": null}]}
+{"unix_ms": 1797956017240, "sockets": [{"port": 59045, "network": "WIFI", "net": 116}]}
+{"unix_ms": 1797956018270, "sockets": [{"port": 59045, "network": "WIFI", "net": 116}]}
+{"unix_ms": 1797956019301, "sockets": [{"port": 59045, "network": "WIFI", "net": 116}]}
+{"unix_ms": 1797956020333, "sockets": [{"port": 59045, "network": "WIFI", "net": 116}]}
+{"unix_ms": 1797956021363, "sockets": [{"port": 59045, "network": "WIFI", "net": 116}]}
+{"unix_ms": 1797956022394, "sockets": []}
+{"unix_ms": 1797956023426, "sockets": []}
+{"unix_ms": 1797956024458, "sockets": []}
+{"unix_ms": 1797956025491, "sockets": []}
+{"unix_ms": 1797956026523, "sockets": []}
+{"unix_ms": 1797956027554, "sockets": []}
+{"unix_ms": 1797956028586, "sockets": []}
+{"unix_ms": 1797956029621, "sockets": []}
+{"unix_ms": 1797956030653, "sockets": []}
+{"unix_ms": 1797956031688, "sockets": []}
+{"unix_ms": 1797956032719, "sockets": []}
+{"unix_ms": 1797956033761, "sockets": []}
+{"unix_ms": 1797956034792, "sockets": []}
+{"unix_ms": 1797956035823, "sockets": []}
+{"unix_ms": 1797956036854, "sockets": []}
+{"unix_ms": 1797956037888, "sockets": []}
+{"unix_ms": 1797956038919, "sockets": []}
+{"unix_ms": 1797956039951, "sockets": []}
+{"unix_ms": 1797956040982, "sockets": []}
+{"unix_ms": 1797956042013, "sockets": []}
+{"unix_ms": 1797956043108, "sockets": [{"port": 57278, "network": "WIFI", "net": 116}]}
+{"unix_ms": 1797956044208, "sockets": [{"port": 57278, "network": "WIFI", "net": 116}]}
+{"unix_ms": 1797956045267, "sockets": [{"port": 57278, "network": "WIFI", "net": 116}]}
+{"unix_ms": 1797956046298, "sockets": [{"port": 57278, "network": "WIFI", "net": 116}]}
+{"unix_ms": 1797956047330, "sockets": [{"port": 57278, "network": "WIFI", "net": 116}]}
+{"unix_ms": 1797956048362, "sockets": [{"port": 57278, "network": "WIFI", "net": 116}]}
+{"unix_ms": 1797956049393, "sockets": [{"port": 57278, "network": "WIFI", "net": 116}]}
+{"unix_ms": 1797956050459, "sockets": [{"port": 57278, "network": "other", "net": null}]}
+{"unix_ms": 1797956051490, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956052520, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956053551, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956054581, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956055612, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956056642, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956057673, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956058704, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956059735, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956060766, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956061799, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956062830, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956063861, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956064892, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956065924, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956067086, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956068120, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956069152, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956070184, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956071216, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956072247, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956073279, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956074312, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956075343, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956076375, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956077406, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956078439, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956079471, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956080508, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956081540, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956082571, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956083602, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956084633, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956085665, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956086696, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956087728, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956088765, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956089797, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956090836, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956091867, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956092898, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956093929, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956094960, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956095996, "sockets": [{"port": 53183, "network": "CELLULAR", "net": 117}]}
+{"unix_ms": 1797956097028, "sockets": [{"port": 43371, "network": "WIFI", "net": 118}]}
+{"unix_ms": 1797956098060, "sockets": [{"port": 43371, "network": "WIFI", "net": 118}]}
+{"unix_ms": 1797956099091, "sockets": [{"port": 43371, "network": "WIFI", "net": 118}]}
+{"unix_ms": 1797956100123, "sockets": [{"port": 43371, "network": "WIFI", "net": 118}]}
+{"unix_ms": 1797956101153, "sockets": [{"port": 43371, "network": "WIFI", "net": 118}]}
+{"unix_ms": 1797956102184, "sockets": []}
+{"unix_ms": 1797956103217, "sockets": []}
+{"unix_ms": 1797956104246, "sockets": []}
+{"unix_ms": 1797956105278, "sockets": []}
+{"unix_ms": 1797956106310, "sockets": []}
+{"unix_ms": 1797956107341, "sockets": []}
+{"unix_ms": 1797956108372, "sockets": []}
+{"unix_ms": 1797956109404, "sockets": []}
+{"unix_ms": 1797956110436, "sockets": []}
+{"unix_ms": 1797956111467, "sockets": []}
+{"unix_ms": 1797956112499, "sockets": []}
+{"unix_ms": 1797956113533, "sockets": []}
+{"unix_ms": 1797956114564, "sockets": []}
+{"unix_ms": 1797956115595, "sockets": []}
+{"unix_ms": 1797956116628, "sockets": []}
+{"unix_ms": 1797956117659, "sockets": []}
+{"unix_ms": 1797956118689, "sockets": []}
+{"unix_ms": 1797956119721, "sockets": []}
+{"unix_ms": 1797956120753, "sockets": []}
+{"unix_ms": 1797956121785, "sockets": []}
+{"unix_ms": 1797956122905, "sockets": []}
+{"unix_ms": 1797956124022, "sockets": [{"port": 33238, "network": "WIFI", "net": 118}]}
+{"unix_ms": 1797956125112, "sockets": [{"port": 33238, "network": "WIFI", "net": 118}]}
+{"unix_ms": 1797956126147, "sockets": [{"port": 33238, "network": "WIFI", "net": 118}]}
+{"unix_ms": 1797956127178, "sockets": [{"port": 33238, "network": "WIFI", "net": 118}]}
+{"unix_ms": 1797956128214, "sockets": [{"port": 33238, "network": "WIFI", "net": 118}]}
+{"unix_ms": 1797956129245, "sockets": [{"port": 33238, "network": "WIFI", "net": 118}]}
+{"unix_ms": 1797956130276, "sockets": [{"port": 33238, "network": "WIFI", "net": 118}]}
+{"unix_ms": 1797956131309, "sockets": []}
+{"unix_ms": 1797956132340, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956133372, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956134403, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956135435, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956136467, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956137498, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956138529, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956139561, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956140593, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956141624, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956142657, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956143690, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956144721, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956145752, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956146784, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956147823, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956148853, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956149885, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956150919, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956151950, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956152981, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956154012, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956155044, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956156077, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956157109, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956158149, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956159189, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956160220, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956161280, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956162313, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956163344, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956164378, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956165411, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956166443, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956167476, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956168508, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956169540, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956170573, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956171605, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956172636, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956173669, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956174700, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956175736, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956176768, "sockets": [{"port": 36575, "network": "CELLULAR", "net": 119}]}
+{"unix_ms": 1797956177800, "sockets": [{"port": 36575, "network": "other", "net": null}]}
+{"unix_ms": 1797956178832, "sockets": [{"port": 33305, "network": "WIFI", "net": 120}]}
+{"unix_ms": 1797956179864, "sockets": [{"port": 33305, "network": "WIFI", "net": 120}]}
+{"unix_ms": 1797956180896, "sockets": [{"port": 33305, "network": "WIFI", "net": 120}]}
+{"unix_ms": 1797956181933, "sockets": [{"port": 33305, "network": "WIFI", "net": 120}]}
+{"unix_ms": 1797956182991, "sockets": []}
+{"unix_ms": 1797956184022, "sockets": []}
+{"unix_ms": 1797956185054, "sockets": []}
+{"unix_ms": 1797956186086, "sockets": []}
+{"unix_ms": 1797956187117, "sockets": []}
+{"unix_ms": 1797956188148, "sockets": []}
+{"unix_ms": 1797956189178, "sockets": []}
+{"unix_ms": 1797956190208, "sockets": []}
+{"unix_ms": 1797956191240, "sockets": []}
+{"unix_ms": 1797956192275, "sockets": []}
+{"unix_ms": 1797956193306, "sockets": []}
+{"unix_ms": 1797956194342, "sockets": []}
+{"unix_ms": 1797956195373, "sockets": []}
+{"unix_ms": 1797956196405, "sockets": []}
+{"unix_ms": 1797956197436, "sockets": []}
+{"unix_ms": 1797956198468, "sockets": []}
+{"unix_ms": 1797956199499, "sockets": []}
+{"unix_ms": 1797956200530, "sockets": []}
+{"unix_ms": 1797956201562, "sockets": []}
+{"unix_ms": 1797956202592, "sockets": []}
+{"unix_ms": 1797956203794, "sockets": []}
+{"unix_ms": 1797956204889, "sockets": [{"port": 40914, "network": "WIFI", "net": 120}]}
+{"unix_ms": 1797956205921, "sockets": [{"port": 40914, "network": "WIFI", "net": 120}]}
+{"unix_ms": 1797956206951, "sockets": [{"port": 40914, "network": "WIFI", "net": 120}]}
+{"unix_ms": 1797956208001, "sockets": [{"port": 40914, "network": "WIFI", "net": 120}]}
+{"unix_ms": 1797956209032, "sockets": [{"port": 40914, "network": "WIFI", "net": 120}]}
+{"unix_ms": 1797956210065, "sockets": [{"port": 40914, "network": "WIFI", "net": 120}]}
+{"unix_ms": 1797956211097, "sockets": [{"port": 40914, "network": "WIFI", "net": 120}]}
+{"unix_ms": 1797956212130, "sockets": [{"port": 40914, "network": "other", "net": null}]}
+{"unix_ms": 1797956213161, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956214192, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956215227, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956216259, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956217291, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956218322, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956219352, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956220382, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956221412, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956222444, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956223475, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956224506, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956225538, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956226569, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956227617, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956228677, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956229708, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956230739, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956231772, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956232802, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956233833, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956234864, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956235895, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956236927, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956237958, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956238994, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956240026, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956241058, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956242090, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956243123, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956244158, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956245189, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956246221, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956247253, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956248284, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956249316, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956250347, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956251378, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956252409, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956253441, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956254479, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956255512, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956256545, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956257576, "sockets": [{"port": 39189, "network": "CELLULAR", "net": 121}]}
+{"unix_ms": 1797956258607, "sockets": [{"port": 58181, "network": "WIFI", "net": 122}]}
+{"unix_ms": 1797956259638, "sockets": [{"port": 58181, "network": "WIFI", "net": 122}]}
+{"unix_ms": 1797956260669, "sockets": [{"port": 58181, "network": "WIFI", "net": 122}]}
+{"unix_ms": 1797956261700, "sockets": [{"port": 58181, "network": "WIFI", "net": 122}]}
+{"unix_ms": 1797956262732, "sockets": [{"port": 58181, "network": "WIFI", "net": 122}]}
+{"unix_ms": 1797956263763, "sockets": []}
+{"unix_ms": 1797956264795, "sockets": []}
+{"unix_ms": 1797956265827, "sockets": []}
+{"unix_ms": 1797956266858, "sockets": []}
+{"unix_ms": 1797956267889, "sockets": []}
+{"unix_ms": 1797956268918, "sockets": []}
+{"unix_ms": 1797956269948, "sockets": []}
+{"unix_ms": 1797956270978, "sockets": []}
+{"unix_ms": 1797956272012, "sockets": []}
+{"unix_ms": 1797956273042, "sockets": []}
+{"unix_ms": 1797956274072, "sockets": []}
+{"unix_ms": 1797956275101, "sockets": []}
+{"unix_ms": 1797956276132, "sockets": []}
+{"unix_ms": 1797956277162, "sockets": []}
+{"unix_ms": 1797956278192, "sockets": []}
+{"unix_ms": 1797956279222, "sockets": []}
+{"unix_ms": 1797956280252, "sockets": []}
+{"unix_ms": 1797956281293, "sockets": []}
+{"unix_ms": 1797956282324, "sockets": []}
+{"unix_ms": 1797956283353, "sockets": []}
+{"unix_ms": 1797956284457, "sockets": [{"port": 52428, "network": "WIFI", "net": 122}]}
+{"unix_ms": 1797956285531, "sockets": [{"port": 52428, "network": "WIFI", "net": 122}]}
+{"unix_ms": 1797956286598, "sockets": [{"port": 52428, "network": "WIFI", "net": 122}]}
+{"unix_ms": 1797956287629, "sockets": [{"port": 52428, "network": "WIFI", "net": 122}]}
+{"unix_ms": 1797956288666, "sockets": [{"port": 52428, "network": "WIFI", "net": 122}]}
+{"unix_ms": 1797956289696, "sockets": [{"port": 52428, "network": "WIFI", "net": 122}]}
+{"unix_ms": 1797956290724, "sockets": [{"port": 52428, "network": "WIFI", "net": 122}]}
+{"unix_ms": 1797956291808, "sockets": [{"port": 52428, "network": "other", "net": null}]}
+{"unix_ms": 1797956292838, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956293867, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956294896, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956295927, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956296956, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956297987, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956299017, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956300047, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956301076, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956302106, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956303136, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956304169, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956305198, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956306228, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956307258, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956308409, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956309439, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956310468, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956311498, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956312529, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956313559, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956314589, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956315619, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956316649, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956317679, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956318710, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956319740, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956320770, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956321800, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956322831, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956323862, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956324891, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956325922, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956326952, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956327983, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956329013, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956330043, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956331073, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956332103, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956333134, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956334165, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956335195, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956336227, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956337258, "sockets": [{"port": 48545, "network": "CELLULAR", "net": 123}]}
+{"unix_ms": 1797956338287, "sockets": [{"port": 48630, "network": "WIFI", "net": 124}]}
+{"unix_ms": 1797956339318, "sockets": [{"port": 48630, "network": "WIFI", "net": 124}]}
+{"unix_ms": 1797956340348, "sockets": [{"port": 48630, "network": "WIFI", "net": 124}]}
+{"unix_ms": 1797956341377, "sockets": [{"port": 48630, "network": "WIFI", "net": 124}]}
+{"unix_ms": 1797956342406, "sockets": [{"port": 48630, "network": "WIFI", "net": 124}]}
+{"unix_ms": 1797956343436, "sockets": []}
+{"unix_ms": 1797956344466, "sockets": []}
+{"unix_ms": 1797956345496, "sockets": []}
+{"unix_ms": 1797956346526, "sockets": []}
+{"unix_ms": 1797956347557, "sockets": []}
+{"unix_ms": 1797956348586, "sockets": []}
+{"unix_ms": 1797956349616, "sockets": []}
+{"unix_ms": 1797956350646, "sockets": []}
+{"unix_ms": 1797956351676, "sockets": []}
+{"unix_ms": 1797956352705, "sockets": []}
+{"unix_ms": 1797956353735, "sockets": []}
+{"unix_ms": 1797956354765, "sockets": []}
+{"unix_ms": 1797956355797, "sockets": []}
+{"unix_ms": 1797956356828, "sockets": []}
+{"unix_ms": 1797956357855, "sockets": []}
+{"unix_ms": 1797956358884, "sockets": []}
+{"unix_ms": 1797956359911, "sockets": []}
+{"unix_ms": 1797956360940, "sockets": []}
+{"unix_ms": 1797956361966, "sockets": []}
+{"unix_ms": 1797956362995, "sockets": []}
+{"unix_ms": 1797956364208, "sockets": []}
+{"unix_ms": 1797956365293, "sockets": [{"port": 51503, "network": "WIFI", "net": 124}]}
+{"unix_ms": 1797956366363, "sockets": [{"port": 51503, "network": "WIFI", "net": 124}]}
+{"unix_ms": 1797956367394, "sockets": [{"port": 51503, "network": "WIFI", "net": 124}]}
+{"unix_ms": 1797956368423, "sockets": [{"port": 51503, "network": "WIFI", "net": 124}]}
+{"unix_ms": 1797956369452, "sockets": [{"port": 51503, "network": "WIFI", "net": 124}]}
+{"unix_ms": 1797956370479, "sockets": [{"port": 51503, "network": "WIFI", "net": 124}]}
+{"unix_ms": 1797956371509, "sockets": [{"port": 51503, "network": "WIFI", "net": 124}]}
+{"unix_ms": 1797956372548, "sockets": [{"port": 51503, "network": "other", "net": null}]}
+{"unix_ms": 1797956373578, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956374605, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956375635, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956376663, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956377693, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956378722, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956379750, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956380779, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956381808, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956382842, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956383880, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956384909, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956385938, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956386970, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956388000, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956389029, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956390072, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956391101, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956392131, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956393161, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956394191, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956395221, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956396258, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956397288, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956398317, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956399347, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956400377, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956401407, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956402439, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956403473, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956404503, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956405532, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956406561, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956407590, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956408619, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956409651, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956410679, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956411710, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956412741, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956413770, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956414801, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956415832, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956416862, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956417892, "sockets": [{"port": 34327, "network": "CELLULAR", "net": 125}]}
+{"unix_ms": 1797956418923, "sockets": [{"port": 48929, "network": "WIFI", "net": 126}]}
+{"unix_ms": 1797956419952, "sockets": [{"port": 48929, "network": "WIFI", "net": 126}]}
+{"unix_ms": 1797956420982, "sockets": [{"port": 48929, "network": "WIFI", "net": 126}]}
+{"unix_ms": 1797956422012, "sockets": [{"port": 48929, "network": "WIFI", "net": 126}]}
+{"unix_ms": 1797956423043, "sockets": [{"port": 48929, "network": "WIFI", "net": 126}]}
+{"unix_ms": 1797956424119, "sockets": []}
+{"unix_ms": 1797956425149, "sockets": []}
+{"unix_ms": 1797956426180, "sockets": []}
+{"unix_ms": 1797956427212, "sockets": []}
+{"unix_ms": 1797956428245, "sockets": []}
+{"unix_ms": 1797956429279, "sockets": []}
+{"unix_ms": 1797956430310, "sockets": []}
+{"unix_ms": 1797956431342, "sockets": []}
+{"unix_ms": 1797956432374, "sockets": []}
+{"unix_ms": 1797956433405, "sockets": []}
+{"unix_ms": 1797956434435, "sockets": []}
+{"unix_ms": 1797956435465, "sockets": []}
+{"unix_ms": 1797956436496, "sockets": []}
+{"unix_ms": 1797956437526, "sockets": []}
+{"unix_ms": 1797956438556, "sockets": []}
+{"unix_ms": 1797956439586, "sockets": []}
+{"unix_ms": 1797956440617, "sockets": []}
+{"unix_ms": 1797956441647, "sockets": []}
+{"unix_ms": 1797956442677, "sockets": []}
+{"unix_ms": 1797956443710, "sockets": []}
+{"unix_ms": 1797956444841, "sockets": []}
+{"unix_ms": 1797956445953, "sockets": [{"port": 39611, "network": "WIFI", "net": 126}]}
+{"unix_ms": 1797956446986, "sockets": [{"port": 39611, "network": "WIFI", "net": 126}]}
+{"unix_ms": 1797956448016, "sockets": [{"port": 39611, "network": "WIFI", "net": 126}]}
+{"unix_ms": 1797956449046, "sockets": [{"port": 39611, "network": "WIFI", "net": 126}]}
+{"unix_ms": 1797956450078, "sockets": [{"port": 39611, "network": "WIFI", "net": 126}]}
+{"unix_ms": 1797956451109, "sockets": [{"port": 39611, "network": "WIFI", "net": 126}]}
+{"unix_ms": 1797956452139, "sockets": [{"port": 39611, "network": "WIFI", "net": 126}]}
+{"unix_ms": 1797956453170, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956454200, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956455230, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956456259, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956457289, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956458319, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956459350, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956460379, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956461414, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956462444, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956463474, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956464504, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956465534, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956466564, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956467594, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956468624, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956469655, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956470685, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956471715, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956472747, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956473778, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956474814, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956475845, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956476875, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956477908, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956478939, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956479969, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956481000, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956482030, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956483061, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956484091, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956485122, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956486151, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956487184, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956488215, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956489246, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956490277, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956491308, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956492339, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956493369, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956494399, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956495431, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956496462, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956497492, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956498523, "sockets": [{"port": 40047, "network": "CELLULAR", "net": 127}]}
+{"unix_ms": 1797956499552, "sockets": [{"port": 43744, "network": "WIFI", "net": 128}]}
+{"unix_ms": 1797956500583, "sockets": [{"port": 43744, "network": "WIFI", "net": 128}]}
+{"unix_ms": 1797956501612, "sockets": [{"port": 43744, "network": "WIFI", "net": 128}]}
+{"unix_ms": 1797956502642, "sockets": [{"port": 43744, "network": "WIFI", "net": 128}]}
+{"unix_ms": 1797956503672, "sockets": [{"port": 43744, "network": "WIFI", "net": 128}]}
+{"unix_ms": 1797956504702, "sockets": []}
+{"unix_ms": 1797956505733, "sockets": []}
+{"unix_ms": 1797956506763, "sockets": []}
+{"unix_ms": 1797956507795, "sockets": []}
+{"unix_ms": 1797956508825, "sockets": []}
+{"unix_ms": 1797956509856, "sockets": []}
+{"unix_ms": 1797956510886, "sockets": []}
+{"unix_ms": 1797956511916, "sockets": []}
+{"unix_ms": 1797956512947, "sockets": []}
+{"unix_ms": 1797956513977, "sockets": []}
+{"unix_ms": 1797956515007, "sockets": []}
+{"unix_ms": 1797956516038, "sockets": []}
+{"unix_ms": 1797956517068, "sockets": []}
+{"unix_ms": 1797956518098, "sockets": []}
+{"unix_ms": 1797956519129, "sockets": []}
+{"unix_ms": 1797956520159, "sockets": []}
+{"unix_ms": 1797956521193, "sockets": []}
+{"unix_ms": 1797956522223, "sockets": []}
+{"unix_ms": 1797956523252, "sockets": []}
+{"unix_ms": 1797956524281, "sockets": []}
+{"unix_ms": 1797956525364, "sockets": []}
+{"unix_ms": 1797956526453, "sockets": [{"port": 60873, "network": "WIFI", "net": 128}]}
+{"unix_ms": 1797956527483, "sockets": [{"port": 60873, "network": "WIFI", "net": 128}]}
+{"unix_ms": 1797956528514, "sockets": [{"port": 60873, "network": "WIFI", "net": 128}]}
+{"unix_ms": 1797956529545, "sockets": [{"port": 60873, "network": "WIFI", "net": 128}]}
+{"unix_ms": 1797956530575, "sockets": [{"port": 60873, "network": "WIFI", "net": 128}]}
+{"unix_ms": 1797956531604, "sockets": [{"port": 60873, "network": "WIFI", "net": 128}]}
+{"unix_ms": 1797956532653, "sockets": [{"port": 60873, "network": "WIFI", "net": 128}]}
+{"unix_ms": 1797956533684, "sockets": []}
+{"unix_ms": 1797956534715, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956535744, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956536775, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956537804, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956538834, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956539866, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956540895, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956541924, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956542954, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956543985, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956545016, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956546047, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956547077, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956548108, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956549216, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956550249, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956551281, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956552312, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956553345, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956554382, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956555413, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956556442, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956557472, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956558502, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956559533, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956560562, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956561593, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956562625, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956563655, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956564686, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956565716, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956566746, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956567776, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956568806, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956569838, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956570868, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956571898, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956572929, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956573961, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956574991, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956576020, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956577052, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956578080, "sockets": [{"port": 39209, "network": "CELLULAR", "net": 129}]}
+{"unix_ms": 1797956579118, "sockets": [{"port": 39209, "network": "other", "net": null}]}
+{"unix_ms": 1797956580148, "sockets": [{"port": 60815, "network": "WIFI", "net": 130}]}
+{"unix_ms": 1797956581177, "sockets": [{"port": 60815, "network": "WIFI", "net": 130}]}
+{"unix_ms": 1797956582207, "sockets": [{"port": 60815, "network": "WIFI", "net": 130}]}
+{"unix_ms": 1797956583239, "sockets": [{"port": 60815, "network": "WIFI", "net": 130}]}
+{"unix_ms": 1797956584271, "sockets": [{"port": 60815, "network": "WIFI", "net": 130}]}
+{"unix_ms": 1797956585337, "sockets": []}
+{"unix_ms": 1797956586367, "sockets": []}
+{"unix_ms": 1797956587396, "sockets": []}
+{"unix_ms": 1797956588434, "sockets": []}
+{"unix_ms": 1797956589463, "sockets": []}
+{"unix_ms": 1797956590496, "sockets": []}
+{"unix_ms": 1797956591526, "sockets": []}
+{"unix_ms": 1797956592553, "sockets": []}
+{"unix_ms": 1797956593581, "sockets": []}
+{"unix_ms": 1797956594607, "sockets": []}
+{"unix_ms": 1797956595638, "sockets": []}
+{"unix_ms": 1797956596665, "sockets": []}
+{"unix_ms": 1797956597696, "sockets": []}
+{"unix_ms": 1797956598725, "sockets": []}
+{"unix_ms": 1797956599755, "sockets": []}
+{"unix_ms": 1797956600784, "sockets": []}
+{"unix_ms": 1797956601814, "sockets": []}
+{"unix_ms": 1797956602844, "sockets": []}
+{"unix_ms": 1797956603874, "sockets": []}
+{"unix_ms": 1797956604903, "sockets": []}
+{"unix_ms": 1797956605977, "sockets": []}
+{"unix_ms": 1797956607031, "sockets": [{"port": 44763, "network": "WIFI", "net": 130}]}
+{"unix_ms": 1797956608061, "sockets": [{"port": 44763, "network": "WIFI", "net": 130}]}
+{"unix_ms": 1797956609091, "sockets": [{"port": 44763, "network": "WIFI", "net": 130}]}
+{"unix_ms": 1797956610120, "sockets": [{"port": 44763, "network": "WIFI", "net": 130}]}
+{"unix_ms": 1797956611150, "sockets": [{"port": 44763, "network": "WIFI", "net": 130}]}
+{"unix_ms": 1797956612179, "sockets": [{"port": 44763, "network": "WIFI", "net": 130}]}
+{"unix_ms": 1797956613208, "sockets": [{"port": 44763, "network": "WIFI", "net": 130}]}
+{"unix_ms": 1797956614238, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956615267, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956616298, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956617328, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956618358, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956619387, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956620416, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956621447, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956622477, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956623508, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956624537, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956625579, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956626609, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956627639, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956628669, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956629701, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956630732, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956631763, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956632794, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956633824, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956634854, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956635884, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956636914, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956637945, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956638977, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956640008, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956641039, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956642068, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956643097, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956644126, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956645156, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956646185, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956647216, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956648246, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956649276, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956650305, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956651335, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956652365, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956653396, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956654425, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956655455, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956656485, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956657515, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956658544, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956659573, "sockets": [{"port": 60783, "network": "CELLULAR", "net": 131}]}
+{"unix_ms": 1797956660601, "sockets": [{"port": 59867, "network": "WIFI", "net": 132}]}
+{"unix_ms": 1797956661632, "sockets": [{"port": 59867, "network": "WIFI", "net": 132}]}
+{"unix_ms": 1797956662661, "sockets": [{"port": 59867, "network": "WIFI", "net": 132}]}
+{"unix_ms": 1797956663696, "sockets": [{"port": 59867, "network": "WIFI", "net": 132}]}
+{"unix_ms": 1797956664725, "sockets": [{"port": 59867, "network": "WIFI", "net": 132}]}
+{"unix_ms": 1797956665755, "sockets": []}
+{"unix_ms": 1797956666784, "sockets": []}
+{"unix_ms": 1797956667815, "sockets": []}
+{"unix_ms": 1797956668845, "sockets": []}
+{"unix_ms": 1797956669880, "sockets": []}
+{"unix_ms": 1797956670909, "sockets": []}
+{"unix_ms": 1797956671937, "sockets": []}
+{"unix_ms": 1797956672966, "sockets": []}
+{"unix_ms": 1797956673992, "sockets": []}
+{"unix_ms": 1797956675022, "sockets": []}
+{"unix_ms": 1797956676048, "sockets": []}
+{"unix_ms": 1797956677078, "sockets": []}
+{"unix_ms": 1797956678104, "sockets": []}
+{"unix_ms": 1797956679133, "sockets": []}
+{"unix_ms": 1797956680160, "sockets": []}
+{"unix_ms": 1797956681193, "sockets": []}
+{"unix_ms": 1797956682221, "sockets": []}
+{"unix_ms": 1797956683250, "sockets": []}
+{"unix_ms": 1797956684277, "sockets": []}
+{"unix_ms": 1797956685408, "sockets": []}
+{"unix_ms": 1797956686498, "sockets": [{"port": 43700, "network": "WIFI", "net": 132}]}
+{"unix_ms": 1797956687593, "sockets": [{"port": 43700, "network": "WIFI", "net": 132}]}
+{"unix_ms": 1797956688622, "sockets": [{"port": 43700, "network": "WIFI", "net": 132}]}
+{"unix_ms": 1797956689652, "sockets": [{"port": 43700, "network": "WIFI", "net": 132}]}
+{"unix_ms": 1797956690680, "sockets": [{"port": 43700, "network": "WIFI", "net": 132}]}
+{"unix_ms": 1797956691709, "sockets": [{"port": 43700, "network": "WIFI", "net": 132}]}
+{"unix_ms": 1797956692739, "sockets": [{"port": 43700, "network": "WIFI", "net": 132}]}
+{"unix_ms": 1797956693768, "sockets": [{"port": 43700, "network": "other", "net": null}]}
+{"unix_ms": 1797956694797, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956695829, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956696859, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956697888, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956698917, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956699947, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956700976, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956702005, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956703034, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956704064, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956705093, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956706124, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956707153, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956708182, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956709222, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956710284, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956711314, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956712345, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956713379, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956714409, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956715439, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956716469, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956717500, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956718531, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956719561, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956720591, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956721620, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956722651, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956723681, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956724711, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956725743, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956726774, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956727804, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956728835, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956729866, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956730897, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956731927, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956732957, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956733987, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956735017, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956736051, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956737080, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956738110, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956739141, "sockets": [{"port": 45999, "network": "CELLULAR", "net": 133}]}
+{"unix_ms": 1797956740171, "sockets": [{"port": 45999, "network": "other", "net": null}]}
+{"unix_ms": 1797956741205, "sockets": [{"port": 45784, "network": "WIFI", "net": 134}]}
+{"unix_ms": 1797956742236, "sockets": [{"port": 45784, "network": "WIFI", "net": 134}]}
+{"unix_ms": 1797956743270, "sockets": [{"port": 45784, "network": "WIFI", "net": 134}]}
+{"unix_ms": 1797956744301, "sockets": [{"port": 45784, "network": "WIFI", "net": 134}]}
+{"unix_ms": 1797956745347, "sockets": []}
+{"unix_ms": 1797956746377, "sockets": []}
+{"unix_ms": 1797956747405, "sockets": []}
+{"unix_ms": 1797956748435, "sockets": []}
+{"unix_ms": 1797956749463, "sockets": []}
+{"unix_ms": 1797956750493, "sockets": []}
+{"unix_ms": 1797956751523, "sockets": []}
+{"unix_ms": 1797956752552, "sockets": []}
+{"unix_ms": 1797956753581, "sockets": []}
+{"unix_ms": 1797956754612, "sockets": []}
+{"unix_ms": 1797956755641, "sockets": []}
+{"unix_ms": 1797956756670, "sockets": []}
+{"unix_ms": 1797956757700, "sockets": []}
+{"unix_ms": 1797956758731, "sockets": []}
+{"unix_ms": 1797956759762, "sockets": []}
+{"unix_ms": 1797956760792, "sockets": []}
+{"unix_ms": 1797956761820, "sockets": []}
+{"unix_ms": 1797956762850, "sockets": []}
+{"unix_ms": 1797956763879, "sockets": []}
+{"unix_ms": 1797956764910, "sockets": []}
+{"unix_ms": 1797956766060, "sockets": []}
+{"unix_ms": 1797956767144, "sockets": [{"port": 42416, "network": "WIFI", "net": 134}]}
+{"unix_ms": 1797956768225, "sockets": [{"port": 42416, "network": "WIFI", "net": 134}]}
+{"unix_ms": 1797956769255, "sockets": [{"port": 42416, "network": "WIFI", "net": 134}]}
+{"unix_ms": 1797956770286, "sockets": [{"port": 42416, "network": "WIFI", "net": 134}]}
+{"unix_ms": 1797956771317, "sockets": [{"port": 42416, "network": "WIFI", "net": 134}]}
+{"unix_ms": 1797956772346, "sockets": [{"port": 42416, "network": "WIFI", "net": 134}]}
+{"unix_ms": 1797956773377, "sockets": [{"port": 42416, "network": "WIFI", "net": 134}]}
+{"unix_ms": 1797956774407, "sockets": []}
+{"unix_ms": 1797956775438, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956776469, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956777499, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956778529, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956779560, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956780589, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956781618, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956782649, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956783677, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956784707, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956785746, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956786777, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956787806, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956788836, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956789875, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956790905, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956791935, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956792964, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956793993, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956795024, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956796053, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956797083, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956798112, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956799143, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956800174, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956801205, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956802234, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956803264, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956804299, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956805332, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956806362, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956807392, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956808423, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956809453, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956810483, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956811514, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956812542, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956813572, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956814602, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956815632, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956816662, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956817692, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956818723, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956819752, "sockets": [{"port": 57398, "network": "CELLULAR", "net": 135}]}
+{"unix_ms": 1797956820781, "sockets": [{"port": 57398, "network": "other", "net": null}]}
+{"unix_ms": 1797956821815, "sockets": [{"port": 51279, "network": "WIFI", "net": 136}]}
+{"unix_ms": 1797956822845, "sockets": [{"port": 51279, "network": "WIFI", "net": 136}]}
+{"unix_ms": 1797956823874, "sockets": [{"port": 51279, "network": "WIFI", "net": 136}]}
+{"unix_ms": 1797956824902, "sockets": [{"port": 51279, "network": "WIFI", "net": 136}]}
+{"unix_ms": 1797956825954, "sockets": []}
+{"unix_ms": 1797956826983, "sockets": []}
+{"unix_ms": 1797956828014, "sockets": []}
+{"unix_ms": 1797956829044, "sockets": []}
+{"unix_ms": 1797956830074, "sockets": []}
+{"unix_ms": 1797956831103, "sockets": []}
+{"unix_ms": 1797956832133, "sockets": []}
+{"unix_ms": 1797956833162, "sockets": []}
+{"unix_ms": 1797956834192, "sockets": []}
+{"unix_ms": 1797956835221, "sockets": []}
+{"unix_ms": 1797956836250, "sockets": []}
+{"unix_ms": 1797956837279, "sockets": []}
+{"unix_ms": 1797956838310, "sockets": []}
+{"unix_ms": 1797956839340, "sockets": []}
+{"unix_ms": 1797956840369, "sockets": []}
+{"unix_ms": 1797956841399, "sockets": []}
+{"unix_ms": 1797956842430, "sockets": []}
+{"unix_ms": 1797956843459, "sockets": []}
+{"unix_ms": 1797956844488, "sockets": []}
+{"unix_ms": 1797956845526, "sockets": []}
+{"unix_ms": 1797956846825, "sockets": []}
+{"unix_ms": 1797956847871, "sockets": [{"port": 53882, "network": "WIFI", "net": 136}]}
+{"unix_ms": 1797956848939, "sockets": [{"port": 53882, "network": "WIFI", "net": 136}]}
+{"unix_ms": 1797956849969, "sockets": [{"port": 53882, "network": "WIFI", "net": 136}]}
+{"unix_ms": 1797956851001, "sockets": [{"port": 53882, "network": "WIFI", "net": 136}]}
+{"unix_ms": 1797956852030, "sockets": [{"port": 53882, "network": "WIFI", "net": 136}]}
+{"unix_ms": 1797956853061, "sockets": [{"port": 53882, "network": "WIFI", "net": 136}]}
+{"unix_ms": 1797956854094, "sockets": [{"port": 53882, "network": "WIFI", "net": 136}]}
+{"unix_ms": 1797956855123, "sockets": [{"port": 53882, "network": "other", "net": null}]}
+{"unix_ms": 1797956856153, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956857182, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956858211, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956859241, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956860272, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956861301, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956862331, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956863361, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956864391, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956865420, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956866451, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956867482, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956868513, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956869543, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956870573, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956871603, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956872633, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956873663, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956874694, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956875724, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956876754, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956877784, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956878815, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956879845, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956880874, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956881904, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956882940, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956883971, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956885001, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956886031, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956887062, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956888091, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956889125, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956890155, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956891185, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956892216, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956893246, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956894277, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956895307, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956896337, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956897367, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956898397, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956899430, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956900461, "sockets": [{"port": 38295, "network": "CELLULAR", "net": 137}]}
+{"unix_ms": 1797956901491, "sockets": [{"port": 38295, "network": "other", "net": null}]}
+{"unix_ms": 1797956902524, "sockets": [{"port": 46382, "network": "WIFI", "net": 138}]}
+{"unix_ms": 1797956903554, "sockets": [{"port": 46382, "network": "WIFI", "net": 138}]}
+{"unix_ms": 1797956904583, "sockets": [{"port": 46382, "network": "WIFI", "net": 138}]}
+{"unix_ms": 1797956905612, "sockets": [{"port": 46382, "network": "WIFI", "net": 138}]}
+{"unix_ms": 1797956906666, "sockets": []}
+{"unix_ms": 1797956907696, "sockets": []}
+{"unix_ms": 1797956908729, "sockets": []}
+{"unix_ms": 1797956909782, "sockets": []}
+{"unix_ms": 1797956910812, "sockets": []}
+{"unix_ms": 1797956911842, "sockets": []}
+{"unix_ms": 1797956912870, "sockets": []}
+{"unix_ms": 1797956913900, "sockets": []}
+{"unix_ms": 1797956914928, "sockets": []}
+{"unix_ms": 1797956915960, "sockets": []}
+{"unix_ms": 1797956916988, "sockets": []}
+{"unix_ms": 1797956918019, "sockets": []}
+{"unix_ms": 1797956919049, "sockets": []}
+{"unix_ms": 1797956920079, "sockets": []}
+{"unix_ms": 1797956921111, "sockets": []}
+{"unix_ms": 1797956922141, "sockets": []}
+{"unix_ms": 1797956923170, "sockets": []}
+{"unix_ms": 1797956924200, "sockets": []}
+{"unix_ms": 1797956925229, "sockets": []}
+{"unix_ms": 1797956926259, "sockets": []}
+{"unix_ms": 1797956927359, "sockets": []}
+{"unix_ms": 1797956928443, "sockets": [{"port": 36266, "network": "WIFI", "net": 138}]}
+{"unix_ms": 1797956929553, "sockets": [{"port": 36266, "network": "WIFI", "net": 138}]}
+{"unix_ms": 1797956930583, "sockets": [{"port": 36266, "network": "WIFI", "net": 138}]}
+{"unix_ms": 1797956931613, "sockets": [{"port": 36266, "network": "WIFI", "net": 138}]}
+{"unix_ms": 1797956932643, "sockets": [{"port": 36266, "network": "WIFI", "net": 138}]}
+{"unix_ms": 1797956933679, "sockets": [{"port": 36266, "network": "WIFI", "net": 138}]}
+{"unix_ms": 1797956934710, "sockets": [{"port": 36266, "network": "WIFI", "net": 138}]}
+{"unix_ms": 1797956935742, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956936772, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956937801, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956938831, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956939861, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956940892, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956941923, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956942952, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956943982, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956945012, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956946041, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956947073, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956948103, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956949138, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956950168, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956951199, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956952230, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956953260, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956954290, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956955321, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956956352, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956957383, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956958415, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956959448, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956960479, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956961510, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956962542, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956963574, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956964604, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956965634, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956966667, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956967698, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956968728, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956969759, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956970788, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956971820, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956972851, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956973884, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956974918, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956975953, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956976986, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956978019, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956979050, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956980081, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956981113, "sockets": [{"port": 55654, "network": "CELLULAR", "net": 139}]}
+{"unix_ms": 1797956982144, "sockets": [{"port": 40826, "network": "WIFI", "net": 140}]}
+{"unix_ms": 1797956983174, "sockets": [{"port": 40826, "network": "WIFI", "net": 140}]}
+{"unix_ms": 1797956984203, "sockets": [{"port": 40826, "network": "WIFI", "net": 140}]}
+{"unix_ms": 1797956985235, "sockets": [{"port": 40826, "network": "WIFI", "net": 140}]}
+{"unix_ms": 1797956986266, "sockets": [{"port": 40826, "network": "WIFI", "net": 140}]}
+{"unix_ms": 1797956987297, "sockets": []}
+{"unix_ms": 1797956988328, "sockets": []}
+{"unix_ms": 1797956989359, "sockets": []}
+{"unix_ms": 1797956990390, "sockets": []}
+{"unix_ms": 1797956991420, "sockets": []}
+{"unix_ms": 1797956992450, "sockets": []}
+{"unix_ms": 1797956993481, "sockets": []}
+{"unix_ms": 1797956994512, "sockets": []}
+{"unix_ms": 1797956995544, "sockets": []}
+{"unix_ms": 1797956996575, "sockets": []}
+{"unix_ms": 1797956997606, "sockets": []}
+{"unix_ms": 1797956998638, "sockets": []}
+{"unix_ms": 1797956999669, "sockets": []}
+{"unix_ms": 1797957000702, "sockets": []}
+{"unix_ms": 1797957001734, "sockets": []}
+{"unix_ms": 1797957002762, "sockets": []}
+{"unix_ms": 1797957003792, "sockets": []}
+{"unix_ms": 1797957004822, "sockets": []}
+{"unix_ms": 1797957005851, "sockets": []}
+{"unix_ms": 1797957006881, "sockets": []}
+{"unix_ms": 1797957008013, "sockets": []}
+{"unix_ms": 1797957009117, "sockets": [{"port": 51994, "network": "WIFI", "net": 140}]}
+{"unix_ms": 1797957010150, "sockets": [{"port": 51994, "network": "WIFI", "net": 140}]}
+{"unix_ms": 1797957011180, "sockets": [{"port": 51994, "network": "WIFI", "net": 140}]}
+{"unix_ms": 1797957012211, "sockets": [{"port": 51994, "network": "WIFI", "net": 140}]}
+{"unix_ms": 1797957013243, "sockets": [{"port": 51994, "network": "WIFI", "net": 140}]}
+{"unix_ms": 1797957014273, "sockets": [{"port": 51994, "network": "WIFI", "net": 140}]}
+{"unix_ms": 1797957015318, "sockets": [{"port": 51994, "network": "WIFI", "net": 140}]}
+{"unix_ms": 1797957016348, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957017380, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957018410, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957019440, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957020470, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957021501, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957022531, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957023562, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957024592, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957025622, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957026651, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957027684, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957028716, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957029745, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957030775, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957031889, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957032922, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957033952, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957034983, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957036013, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957037044, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957038076, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957039109, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957040139, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957041173, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957042205, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957043236, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957044266, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957045297, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957046327, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957047361, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957048391, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957049422, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957050452, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957051483, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957052515, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957053545, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957054575, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957055605, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957056635, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957057670, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957058703, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957059738, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957060771, "sockets": [{"port": 45770, "network": "CELLULAR", "net": 141}]}
+{"unix_ms": 1797957061803, "sockets": [{"port": 45770, "network": "other", "net": null}]}
+{"unix_ms": 1797957062834, "sockets": [{"port": 39929, "network": "WIFI", "net": 142}]}
+{"unix_ms": 1797957063870, "sockets": [{"port": 39929, "network": "WIFI", "net": 142}]}
+{"unix_ms": 1797957064904, "sockets": [{"port": 39929, "network": "WIFI", "net": 142}]}
+{"unix_ms": 1797957065933, "sockets": [{"port": 39929, "network": "WIFI", "net": 142}]}
+{"unix_ms": 1797957066964, "sockets": [{"port": 39929, "network": "WIFI", "net": 142}]}
+{"unix_ms": 1797957067991, "sockets": []}
+{"unix_ms": 1797957069023, "sockets": []}
+{"unix_ms": 1797957070053, "sockets": []}
+{"unix_ms": 1797957071086, "sockets": []}
+{"unix_ms": 1797957072116, "sockets": []}
+{"unix_ms": 1797957073147, "sockets": []}
+{"unix_ms": 1797957074179, "sockets": []}
+{"unix_ms": 1797957075209, "sockets": []}
+{"unix_ms": 1797957076240, "sockets": []}
+{"unix_ms": 1797957077271, "sockets": []}
+{"unix_ms": 1797957078302, "sockets": []}
+{"unix_ms": 1797957079333, "sockets": []}
+{"unix_ms": 1797957080364, "sockets": []}
+{"unix_ms": 1797957081394, "sockets": []}
+{"unix_ms": 1797957082425, "sockets": []}
+{"unix_ms": 1797957083454, "sockets": []}
+{"unix_ms": 1797957084486, "sockets": []}
+{"unix_ms": 1797957085517, "sockets": []}
+{"unix_ms": 1797957086547, "sockets": []}
+{"unix_ms": 1797957087752, "sockets": []}
+{"unix_ms": 1797957088868, "sockets": [{"port": 56792, "network": "WIFI", "net": 142}]}
+{"unix_ms": 1797957089959, "sockets": [{"port": 56792, "network": "WIFI", "net": 142}]}
+{"unix_ms": 1797957090991, "sockets": [{"port": 56792, "network": "WIFI", "net": 142}]}
+{"unix_ms": 1797957092046, "sockets": [{"port": 56792, "network": "WIFI", "net": 142}]}
+{"unix_ms": 1797957093076, "sockets": [{"port": 56792, "network": "WIFI", "net": 142}]}
+{"unix_ms": 1797957094107, "sockets": [{"port": 56792, "network": "WIFI", "net": 142}]}
+{"unix_ms": 1797957095138, "sockets": [{"port": 56792, "network": "WIFI", "net": 142}]}
+{"unix_ms": 1797957096168, "sockets": []}
+{"unix_ms": 1797957097201, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957098233, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957099266, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957100297, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957101328, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957102358, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957103390, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957104420, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957105451, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957106481, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957107513, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957108543, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957109575, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957110606, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957111636, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957112687, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957113718, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957114749, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957115779, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957116812, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957117844, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957118876, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957119910, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957120942, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957121973, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957123018, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957124049, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957125082, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957126114, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957127143, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957128174, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957129206, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957130242, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957131272, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957132303, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957133337, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957134368, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957135400, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957136431, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957137462, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957138493, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957139525, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957140556, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957141587, "sockets": [{"port": 36221, "network": "CELLULAR", "net": 143}]}
+{"unix_ms": 1797957142619, "sockets": [{"port": 36221, "network": "other", "net": null}]}
+{"unix_ms": 1797957143650, "sockets": [{"port": 55663, "network": "WIFI", "net": 144}]}
+{"unix_ms": 1797957144681, "sockets": [{"port": 55663, "network": "WIFI", "net": 144}]}
+{"unix_ms": 1797957145712, "sockets": [{"port": 55663, "network": "WIFI", "net": 144}]}
+{"unix_ms": 1797957146743, "sockets": [{"port": 55663, "network": "WIFI", "net": 144}]}
+{"unix_ms": 1797957147774, "sockets": [{"port": 55663, "network": "WIFI", "net": 144}]}
+{"unix_ms": 1797957148804, "sockets": []}
+{"unix_ms": 1797957149835, "sockets": []}
+{"unix_ms": 1797957150868, "sockets": []}
+{"unix_ms": 1797957151904, "sockets": []}
+{"unix_ms": 1797957152937, "sockets": []}
+{"unix_ms": 1797957153967, "sockets": []}
+{"unix_ms": 1797957154998, "sockets": []}
+{"unix_ms": 1797957156029, "sockets": []}
+{"unix_ms": 1797957157059, "sockets": []}
+{"unix_ms": 1797957158090, "sockets": []}
+{"unix_ms": 1797957159121, "sockets": []}
+{"unix_ms": 1797957160150, "sockets": []}
+{"unix_ms": 1797957161181, "sockets": []}
+{"unix_ms": 1797957162213, "sockets": []}
+{"unix_ms": 1797957163245, "sockets": []}
+{"unix_ms": 1797957164275, "sockets": []}
+{"unix_ms": 1797957165306, "sockets": []}
+{"unix_ms": 1797957166337, "sockets": []}
+{"unix_ms": 1797957167367, "sockets": []}
+{"unix_ms": 1797957168477, "sockets": []}
+{"unix_ms": 1797957169634, "sockets": [{"port": 33442, "network": "WIFI", "net": 144}]}
+{"unix_ms": 1797957170744, "sockets": [{"port": 33442, "network": "WIFI", "net": 144}]}
+{"unix_ms": 1797957171776, "sockets": [{"port": 33442, "network": "WIFI", "net": 144}]}
+{"unix_ms": 1797957172854, "sockets": [{"port": 33442, "network": "WIFI", "net": 144}]}
+{"unix_ms": 1797957173886, "sockets": [{"port": 33442, "network": "WIFI", "net": 144}]}
+{"unix_ms": 1797957174917, "sockets": [{"port": 33442, "network": "WIFI", "net": 144}]}
+{"unix_ms": 1797957175949, "sockets": [{"port": 33442, "network": "WIFI", "net": 144}]}
+{"unix_ms": 1797957176982, "sockets": [{"port": 33442, "network": "other", "net": null}]}
+{"unix_ms": 1797957178013, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957179043, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957180078, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957181109, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957182145, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957183176, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957184204, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957185241, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957186269, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957187299, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957188330, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957189360, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957190391, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957191421, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957192507, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957193549, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957194579, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957195610, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957196642, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957197673, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957198708, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957199740, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957200772, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957201802, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957202833, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957203865, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957204897, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957205928, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957206958, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957207990, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957209021, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957210051, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957211086, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957212118, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957213150, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957214180, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957215211, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957216242, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957217272, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957218303, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957219335, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957220366, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957221397, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957222430, "sockets": [{"port": 37820, "network": "CELLULAR", "net": 145}]}
+{"unix_ms": 1797957223459, "sockets": [{"port": 49584, "network": "WIFI", "net": 146}]}
+{"unix_ms": 1797957224491, "sockets": [{"port": 49584, "network": "WIFI", "net": 146}]}
+{"unix_ms": 1797957225521, "sockets": [{"port": 49584, "network": "WIFI", "net": 146}]}
+{"unix_ms": 1797957226552, "sockets": [{"port": 49584, "network": "WIFI", "net": 146}]}
+{"unix_ms": 1797957227583, "sockets": [{"port": 49584, "network": "WIFI", "net": 146}]}
+{"unix_ms": 1797957228614, "sockets": []}
+{"unix_ms": 1797957229646, "sockets": []}
+{"unix_ms": 1797957230681, "sockets": []}
+{"unix_ms": 1797957231713, "sockets": []}
+{"unix_ms": 1797957232744, "sockets": []}
+{"unix_ms": 1797957233775, "sockets": []}
+{"unix_ms": 1797957234805, "sockets": []}
+{"unix_ms": 1797957235836, "sockets": []}
+{"unix_ms": 1797957236867, "sockets": []}
+{"unix_ms": 1797957237898, "sockets": []}
+{"unix_ms": 1797957238928, "sockets": []}
+{"unix_ms": 1797957239958, "sockets": []}
+{"unix_ms": 1797957240988, "sockets": []}
+{"unix_ms": 1797957242019, "sockets": []}
+{"unix_ms": 1797957243050, "sockets": []}
+{"unix_ms": 1797957244082, "sockets": []}
+{"unix_ms": 1797957245112, "sockets": []}
+{"unix_ms": 1797957246142, "sockets": []}
+{"unix_ms": 1797957247173, "sockets": []}
+{"unix_ms": 1797957248203, "sockets": []}
+{"unix_ms": 1797957249238, "sockets": []}
+{"unix_ms": 1797957250269, "sockets": []}
+{"unix_ms": 1797957251299, "sockets": []}
+{"unix_ms": 1797957252329, "sockets": []}
+{"unix_ms": 1797957253363, "sockets": []}

@@ -271,7 +271,7 @@ f6f5dce5a61e3db0d4b0e2e13357a73a21224fff9f77422195200300735315a4  openjph.js    
 
 * **Exact.** `parity.mjs` on nine sets, 783 frames — 8-bit colour ×2, 8-bit grey, 16-bit unsigned ×3, 16-bit
   signed, 12-bit signed ×2 — byte-identical to the package, to the encoder's input, on every getter, and its packed
-  range identical to the JS pass. The 107 AV1 payloads of the contract set decode exact through the dav1d build in
+  range identical to the JS pass. The 107 AV1 payloads of the contract set (most of them lossless AV1, refused by the client since 2026-12-22) decoded exact through the dav1d build in
   Chromium 141, Firefox 157.0.1 and WebKitGTK 2.52.6 with `SharedArrayBuffer` on
   (`lab/decode-bench/av1-engines/run.mjs`); WebKitGTK as shipped has none, the known limit (§AV1 in WebKit and Firefox).
 * **Reproducible.** Built from two clones at different paths with different caches, all eight outputs are
@@ -1981,6 +1981,10 @@ truncation (117/120 contract). The TypeScript client's `readMin` is a separate p
 
 ## AV1
 
+*What the product takes of it (2026-12-22):* grey 4:0:0 at 8 or 10 bits, one unit a frame, the optimal-quality view.
+The 4:2:0, 4:2:2 and 4:4:4 cells, 12 bits and the split payload are lossless AV1, the lab's, refused by name in the
+client ([`../av1/payload-format.md`](../av1/payload-format.md) §The product and the lab); the measurements below stand as run.
+
 ### WebCodecs, what it decodes exactly
 
 Headless Chromium 141.0.7390.37 (the lab's), Linux container, no GPU, 2026-10-03
@@ -2337,7 +2341,8 @@ on the same frames at 1× (range 0.67–1.12, faster in 9 of 10 rounds) and 0.62
 a container's times, not a phone's. Chromium is unchanged: it returns `I444`, and its frames and choice stay as before. Three
 mutations failed the new checks: G and B swapped, the RGB path removed, and grey taken as RGB.
 
-**Proposed: 8-bit grey coded as full-range 4:2:0.** *Built and measured since (queue row GREY420), not adopted:* every reader path takes it as grey, Firefox's frames reach the page through WebCodecs exactly, and its slow-CPU fills gain 13–26 % on fast links while Chromium's lose 0.2–3.4 % ([`docs/av1/payload-format.md`](../av1/payload-format.md) §8-bit grey as 4:2:0). The ingest would code 8-bit grey with mid-grey
+**Proposed: 8-bit grey coded as full-range 4:2:0.** *Built and measured since (queue row GREY420), not adopted; the
+reader paths removed 2026-12-22 ([`../av1/payload-format.md`](../av1/payload-format.md) §8-bit grey as 4:2:0):* every reader path took it as grey, Firefox's frames reach the page through WebCodecs exactly, and its slow-CPU fills gain 13–26 % on fast links while Chromium's lose 0.2–3.4 % ([`docs/av1/payload-format.md`](../av1/payload-format.md) §8-bit grey as 4:2:0). The ingest would code 8-bit grey with mid-grey
 chroma and the full-range flag instead of 4:0:0. The cost is +0.07 % bytes on the ultrasound's grey (+0.06 %
 at 10 bits). The client would take `BGRX` with R = G = B as grey. Chromium still returns `I420` with neutral
 chroma, which `read()` already takes. In Firefox this would make every 8-bit grey series exact through
@@ -2640,7 +2645,9 @@ Sources, fetched 2026-11-02:
   `XXH_STRIPE_LEN 64`-byte stripes, and each lane does `xacc[lane] = XXH_mult32to64_add64(…)` (`XXH3_scalarRound`).
   GLSL ES 3.00 stops at 32 bits (above). WGSL: "The scalar types are bool, AbstractInt, AbstractFloat, i32, u32, f32,
   and f16". Each stripe adds into the accumulators of the stripe before it, so the hash is serial over the frame
-  *derived*.
+  *derived*. *Corrected 2026-12-23:* a block's stripe contributions are a sum formed in any order, so only the
+  scrambles between blocks are serial, and 64-bit lanes are built from `vec2<u32>` ([`hardware-10bit.md`](hardware-10bit.md)
+  §5.4, derived, untimed).
 * WebAssembly has the SIMD a merge needs: "Vector instructions (also known as SIMD instructions, single instruction
   multiple data) provide basic operations over values of vector type". The vector shift group is `shl | shr_sx`.
   The client's XXH3 is already a SIMD128 build (`xxh3.js`).
@@ -2656,9 +2663,9 @@ Sources, fetched 2026-11-02:
 | 5 | **F — the digest fused** into the merge, XXH3 updated a row at a time while the row is in cache | ≤ 1 %: at most the digest's re-read | ≤ 0.5 % | no, but the codec would return the digest, and `decoder.js` would compare it | unchanged | holds; below what 150 rounds resolve |
 | 6 | **Rg — the range from ingest metadata**, two numbers a frame | 0–2 %: two compares a sample, which did not separate from the spread in the exploratory profiles | ≤ 1 % | yes: metadata | the range is then the ingest's, versioned with the digests, and not read from the decoded samples | holds; it pays only as G's enabler |
 | 7 | **L — a `copyTo` layout** that lands planes where they are needed | 0 on a split frame: `copyTo` cannot shift or interleave (above) | — | — | — | — |
-| 8 | **K0 — no split at 10 bits** (`b1`), one 10-bit stream | ~15–20 % on `b1` alone, less what a 10-bit top decodes over an 8-bit one, which is *unverified* | — | yes: ingest | unchanged | already measured slower end to end: 0.97–1.15 of HTJ2K against k = 2's 0.95–0.99, at +2.7–2.9 % bytes ([`split-rule`](../../lab/av1/delivery/split-rule/README.md) §Bytes) |
+| 8 | **K0 — no split at 10 bits** (`b1`), one 10-bit stream | ~15–20 % on `b1` alone, less what a 10-bit top decodes over an 8-bit one, which is *unverified* | — | yes: ingest | unchanged | already measured slower end to end: 0.97–1.15 of HTJ2K against k = 2's 0.95–0.99, at +2.7–2.9 % bytes ([`split-rule`](../../lab/av1/delivery/split-rule/README.md) §Bytes). *Corrected 2026-12-23:* holds for the lossless split only; since 2026-11-10 the optimal-quality view is one stream at its own depth ≤ 10 ([`../av1/README.md`](../av1/README.md) §The owner's decisions) |
 | 9 | **D12 — the dav1d-WASM 12-bit path** (`a1`, `c1`) as one 12-bit stream | negative: D's frame is 1.6–2.0× W's | the merge's 6–11 %, against the low stream's whole decode | yes: ingest | unchanged | measured slower: 1.02–1.09 of HTJ2K against 0.94–0.97, and 1.52–1.54 at 4× on 50 Mbit, at +8–10 % bytes (same source) |
-| 10 | **a GPU digest** | — | — | yes | XXH3 does not map to the GPU (above). A parallel digest would be a new digest | not pursued |
+| 10 | **a GPU digest** | — | — | yes | XXH3 does not map to the GPU (above). A parallel digest would be a new digest. *Corrected 2026-12-23:* it maps, derived: block sums in parallel, one scramble chain ([`hardware-10bit.md`](hardware-10bit.md) §5.4, 2026-11-14), untimed | not pursued; untimed, no GPU here |
 
 How the savings are derived:
 

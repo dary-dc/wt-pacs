@@ -1,0 +1,37 @@
+500ms order 3 safari 27.2
+  decoder.js:0opx: longest silence 0.23 s from 63.24
+  decoder.js:n5lg: longest silence 0.23 s from 63.24
+  decoder.js:tbm5: longest silence 0.23 s from 63.24
+  downloader.js:83pw: longest silence 0.23 s from 63.24
+  view-worker.js:2y5r: longest silence 15.05 s from 0.00; lost at 15.05, draws after it: none
+    after postMessage 442 ms from 15.05
+500ms order 5 safari 27.2
+  decoder.js:0zn2: longest silence 0.12 s from 49.53
+  decoder.js:3ays: longest silence 0.12 s from 49.53
+  decoder.js:gqa7: longest silence 0.12 s from 49.53
+  downloader.js:ackx: longest silence 0.12 s from 49.53
+  view-worker.js:cw0a: longest silence 15.06 s from 0.00; lost at 15.06, draws after it: none
+chrome-500ms order 0 chrome 159.0.8154.59
+  decoder.js:9a4e: longest silence 0.53 s from 33.10
+  decoder.js:sw9o: longest silence 0.53 s from 33.11
+  decoder.js:tzyp: longest silence 0.53 s from 33.10
+  downloader.js:7jun: longest silence 0.47 s from 33.16
+  view-worker.js:r60g: longest silence 0.47 s from 33.16
+chrome-500ms order 2 chrome 159.0.8154.59
+  decoder.js:8u4u: longest silence 0.24 s from 18.03
+  decoder.js:saw0: longest silence 0.27 s from 17.36
+  decoder.js:t071: longest silence 0.27 s from 17.36
+  downloader.js:37fj: longest silence 0.24 s from 5.68
+  view-worker.js:gwl5: longest silence 0.24 s from 5.68
+one order 1 safari 27.2
+  decoder.js:1vor: longest silence 0.46 s from 30.16
+  decoder.js:lrsb: longest silence 0.46 s from 30.16
+  decoder.js:xse0: longest silence 0.46 s from 30.16
+  downloader.js:c7yj: longest silence 0.46 s from 30.16
+  view-worker.js:6cu5: longest silence 16.45 s from 0.00; lost at 16.45, draws after it: none
+one order 4 safari 27.2
+  decoder.js:juxn: longest silence 0.16 s from 2.06
+  decoder.js:k92c: longest silence 0.15 s from 2.06
+  decoder.js:umg6: longest silence 0.16 s from 2.06
+  downloader.js:nd4l: longest silence 0.16 s from 2.06
+  view-worker.js:39qs: longest silence 15.04 s from 0.00; lost at 15.40, draws after it: none

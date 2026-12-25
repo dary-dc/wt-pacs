@@ -123,24 +123,16 @@ impl SeriesTree {
 
     /// The store a new session on `name` reads. Blocks: call from the blocking pool.
     pub fn find(&self, name: &SeriesName, digest: Option<&str>) -> Result<Arc<FrameStore>, SeriesRefusal> {
-        let path = series_path(&self.root, name);
-        let store = self.current(name, &path)?;
-        if pairs(&store, digest) {
-            return Ok(store);
-        }
-        let (store, file) = self.open(&path)?;
-        if !pairs(&store, digest) {
+        // A v1 bundle carries no digest, so any digest is a mismatch. `docs/adr/serving-by-uid.md` §5
+        if digest.is_some() {
             return Err(SeriesRefusal::Changed);
         }
-        Ok(self.keep(name, store, file))
-    }
-
-    fn current(&self, name: &SeriesName, path: &Path) -> Result<Arc<FrameStore>, SeriesRefusal> {
-        let file = file_id(path)?;
+        let path = series_path(&self.root, name);
+        let file = file_id(&path)?;
         if let Some(store) = self.held(name, file) {
             return Ok(store);
         }
-        let (store, file) = self.open(path)?;
+        let (store, file) = self.open(&path)?;
         Ok(self.keep(name, store, file))
     }
 
@@ -199,11 +191,6 @@ impl SeriesTree {
     pub(crate) fn held_series(&self) -> usize {
         self.open.lock().unwrap().values().filter(|held| held.store.strong_count() > 0).count()
     }
-}
-
-/// A v1 bundle carries no digest, so a digest asked of it is a mismatch. `docs/adr/serving-by-uid.md` §5
-fn pairs(_store: &FrameStore, digest: Option<&str>) -> bool {
-    digest.is_none()
 }
 
 fn file_id(path: &Path) -> Result<FileId, SeriesRefusal> {
@@ -384,18 +371,18 @@ mod tests {
         assert_eq!(frame(&open), b"kept");
     }
 
-    /// **A digest pairs metadata and bundle.** A v1 bundle has none, so any digest is refused
-    /// "changed", after exactly one reopen; no digest is served.
+    /// **A digest against a v1 bundle is refused at once.** A v1 bundle has none, so any digest is
+    /// refused "changed" without opening the series or displacing the store sessions hold.
     #[test]
-    fn a_digest_against_a_v1_bundle_is_refused_after_one_reopen() {
+    fn a_digest_against_a_v1_bundle_is_refused_without_an_open() {
         let t = Tree::new();
         let n = name("1.2", "1.2.3");
         t.publish(&n, b"a");
         let open = t.tree.find(&n, None).unwrap();
-        assert_eq!(t.tree.opens(), 1);
         assert_eq!(t.tree.find(&n, Some(&"ab".repeat(32))).err(), Some(SeriesRefusal::Changed));
-        assert_eq!(t.tree.opens(), 2, "not exactly one reopen");
-        assert!(Arc::ptr_eq(&open, &t.tree.find(&n, None).unwrap()), "the refused reopen displaced the held store");
+        assert_eq!(t.tree.find(&name("9.9", "1.2.3"), Some("00")).err(), Some(SeriesRefusal::Changed), "a missing series was looked up");
+        assert_eq!(t.tree.opens(), 1, "a digest reached the disk");
+        assert!(Arc::ptr_eq(&open, &t.tree.find(&n, None).unwrap()), "the refusal displaced the held store");
     }
 
     /// A file at the name that reads whole and is not a bundle is refused "unreadable", not "not found".

@@ -3,7 +3,6 @@
  * Pass 1 windows the frame through the table into an RGBA8 texture at source size; pass 2 draws one quad
  * that samples it bilinearly. client/paint/README.md §How it paints
  */
-import { settled } from "./settle.js";
 import { tableShape, windowTable } from "./voi.js";
 import { now } from "../view/clock.js";
 
@@ -104,25 +103,35 @@ function texture(internal, w, h, filter) {
   return t;
 }
 
-/** Uploads straight from the shared buffer; skipped when the same frame is painted again. */
+/** Uploads straight from the shared buffer into textures kept while the size and format hold; skipped for the same frame. */
 function upload(frame, f, same) {
   if (same && source) return false;
-  gl.deleteTexture(source);
-  source = texture(f.internal, frame.width, frame.height, gl.NEAREST);
-  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, frame.width, frame.height, f.fmt, f.type,
-    new f.View(frame.pixels, frame.byteOffset ?? 0, frame.width * frame.height * frame.components));
-  gl.deleteTexture(picture);
-  picture = texture(gl.RGBA8, frame.width, frame.height, gl.LINEAR);
-  cached.frame = { width: frame.width, height: frame.height };
+  const { width, height } = frame;
+  const sized = cached.frame?.width === width && cached.frame?.height === height;
+  if (sized && cached.frame.internal === f.internal) gl.bindTexture(gl.TEXTURE_2D, source);
+  else {
+    gl.deleteTexture(source);
+    source = texture(f.internal, width, height, gl.NEAREST);
+  }
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, width, height, f.fmt, f.type,
+    new f.View(frame.pixels, frame.byteOffset ?? 0, width * height * frame.components));
+  if (!sized) {
+    gl.deleteTexture(picture);
+    picture = texture(gl.RGBA8, width, height, gl.LINEAR);
+  }
+  cached.frame = { width, height, internal: f.internal };
   return true;
 }
 
-function windowPass(frame, display, f) {
-  const table = windowTable(frame, display);
+/** Windows the frame into the picture; the table is built and uploaded only when `key` changes. */
+function windowPass(frame, display, f, key) {
   const { entries, offset } = tableShape(frame);
-  gl.deleteTexture(tableTex);
-  tableTex = texture(gl.R8UI, 256, entries / 256, gl.NEAREST);
-  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, entries / 256, gl.RED_INTEGER, gl.UNSIGNED_BYTE, table);
+  if (cached.table !== key) {
+    const table = windowTable(frame, display);
+    gl.deleteTexture(tableTex);
+    tableTex = texture(gl.R8UI, 256, entries / 256, gl.NEAREST);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, entries / 256, gl.RED_INTEGER, gl.UNSIGNED_BYTE, table);
+  }
   const { p, at } = program(`window:${f.sampler}:${frame.components}`, VERT_FULL, WINDOW(f.sampler, frame.components === 3));
   gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, picture, 0);
@@ -189,30 +198,47 @@ function readback(width, height) {
   return rows;
 }
 
-/** The renderer's name, or a throw saying why nothing can be painted; `onLost` hears of a context lost later. */
-export function start(offscreen, onLost) {
+/** Every object the context held is gone after a loss: the next paint makes them again; its limits are read again. */
+function prepare() {
+  programs.clear();
+  source = tableTex = picture = null;
+  cached.frame = cached.table = null;
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  fbo = gl.createFramebuffer();
+  // Pass 1 uploads the frame and windows it whole, so a side is bounded by the texture and the viewport alike.
+  largest = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), ...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
+}
+
+/** The renderer's name, or a throw saying why nothing can be painted; `onLost` hears of a context lost later, `onRestored` of its return. */
+export function start(offscreen, onLost, onRestored = () => {}) {
   canvas = offscreen;
   canvas.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();
     lost = "the WebGL2 context was lost";
     onLost(lost);
   });
+  canvas.addEventListener("webglcontextrestored", () => {
+    lost = null;
+    prepare();
+    onRestored();
+  });
   gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false });
   if (!gl) {
     lost = "WebGL2 is not available";
     throw new Error(lost);
   }
-  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-  fbo = gl.createFramebuffer();
-  // Pass 1 uploads the frame and windows it whole, so a side is bounded by the texture and the viewport alike.
-  largest = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), ...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
+  if (gl.isContextLost()) {
+    lost = "the WebGL2 context was lost";
+    throw new Error(lost);
+  }
+  prepare();
   const dbg = gl.getExtension("WEBGL_debug_renderer_info");
   return dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
 }
 
 /**
- * One paint, a null `frame` the cleared canvas: upload if the frame is new, window if the frame or the window changed, place always. A lab's `settle`
- * returns once drawn: `fence`, or `read`, which waits on a busy page in Firefox. README §When a paint has executed
+ * One paint, a null `frame` the cleared canvas: upload if the frame is new, window if the frame or the window changed, place always. A lab's
+ * `settle(gl)` returns once drawn: README §When a paint has executed
  */
 export async function paint({ frame, same, display, width, height, dpr, read, settle }) {
   if (lost) throw new Error(lost);
@@ -234,33 +260,15 @@ export async function paint({ frame, same, display, width, height, dpr, read, se
   }
   const f = format(frame);
   const fresh = upload(frame, f, same);
-  const key = JSON.stringify([display.photometric, display.invert, display.rescale, display.voi, frame.cutShift]);
+  // Everything `windowTable` and `tableShape` read: the frame's samples are not in it.
+  const key = JSON.stringify([display.photometric, display.invert, display.rescale, display.voi, frame.cutShift, frame.bits, frame.signed, frame.components]);
   if (fresh || cached.table !== key) {
-    windowPass(frame, display, f);
+    windowPass(frame, display, f, key);
     cached.table = key;
   }
   placePass(display, width, height, dpr);
   const pixels = read ? readback(width, height) : null;
-  if (!read && settle === "fence") await settled(gl);
-  if (!read && settle === "read") gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+  if (!read && settle) await settle(gl);
   // `drawn`: ms since the epoch, so a thread that waits for the reply can still time the draw; unsettled, its issue.
   return { ms: performance.now() - t0, uploaded: fresh, pixels, drawn: now() };
 }
-
-// As its own worker, the painter's; imported by the view worker, which replaces this handler with its own.
-self.onmessage = async ({ data }) => {
-  if (data.kind === "start") {
-    try {
-      self.postMessage({ kind: "ready", renderer: start(data.canvas, (reason) => self.postMessage({ kind: "lost", reason })) });
-    } catch (e) {
-      self.postMessage({ kind: "lost", reason: e.message });
-    }
-    return;
-  }
-  try {
-    const r = await paint(data);
-    self.postMessage({ kind: "painted", id: data.id, ...r }, r.pixels ? [r.pixels.buffer] : []);
-  } catch (e) {
-    self.postMessage({ kind: "painted", id: data.id, error: e.message });
-  }
-};
