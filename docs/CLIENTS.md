@@ -82,14 +82,19 @@ opening `fill` rides the upgrade's URL as over WebTransport, armed and never sen
 closes, the bytes already received are read first, so a frame the close cut short is named
 as truncated rather than merely owed.
 
-### The race
+### The fallback
 
-`race-session.ts`, opt-in. Dials both at once and keeps whichever session is ready
-first; the other is closed when its own dial settles. An opening fill rides the WebSocket's URL
-alone, since in both URLs both servers would push it: if QUIC wins it is asked there as
-`stream_frames`, and the losing socket's close fails none of its frames. If both dials fail, one
-error names both, a `DialTimeoutError` if either timed out. Why race rather than detect, and which
-wins on loopback and on a link: [`ARCHITECTURE.md`](ARCHITECTURE.md) §The TCP fallback.
+The downloader's `fallback`, the WebSocket's module, which the viewer sets for the `ts` client. A WebTransport dial
+that never reached the server (`ready` rejected or past its deadline, or no `WebTransport`: `session.ts` marks the
+error `unreached`) is followed at once by a WebSocket dial; a series refused behind `ready` is not. If the WebSocket
+opens, the page stays on it, and when that was the page's first dial the host is remembered a day (IndexedDB, in the
+worker), so the next page dials the WebSocket first; if that fails, WebTransport is dialled and the host forgotten.
+Beside a first dial's WebSocket session, one WebTransport dial is made and closed: if it reaches the server, the host
+is forgotten (a network down as the page opened, or UDP that passes again).
+Both failing throws WebTransport's error and remembers nothing. A session proved silent (the stall watch, an ask's
+timeout) re-dials over the WebSocket for the rest of the page, unremembered. The race of both, built before, was
+removed (its last commit `524e57ed0`). Why, and what each case costs:
+[`transport/evidence/websocket-fallback.md`](transport/evidence/websocket-fallback.md).
 
 ### Choosing the client
 
@@ -104,16 +109,23 @@ page, by name on the status line, before the WASM client's code is fetched or an
 by the HTML, is fetched, and nothing dials); a client that fails to load fails the start, with no
 fallback to the other. The status line names the client, and the page check runs on each (`--client`).
 
+**A browser without `WebTransport`** (Safari before 26.4, §Apple versions the product assumes) loads `"ws"` in place of
+the client the transport file names or the default: the deployment's transport file always names one (`CLIENT`, `ts`
+unless set), so the choice reads what the browser has, not what the file omits. A `?client=` is kept as named. A dialling
+link there does not dial early but reads the transport file first, since the WebSocket's `ws_url` is only there
+(published, TCP on the QUIC port is closed). `crafted.mjs` holds each case, four mutants killed; the hosted page check
+(`check.mjs --without-webtransport`) shows it end to end (2026-12-23, below).
+
 **`?client=` on the page's URL** names the client before the transport file does, from the same map, so a link still
 picks no code (row RELEASE-WS-SWITCH, 2026-12-02). It adds the third name, **`"ws"`**: the TS client over the WebSocket
 (`dist/ws-session.js`), so one page can compare it with WebTransport on the same series; the default is unchanged
-and a plain link never fetches its bundle. It answers only where the server runs with `--websocket`
+and a plain link fetches its bundle only in a browser without `WebTransport` (above). It answers only where the server runs with `--websocket`
 ([`../deploy/README.md`](../deploy/README.md)), and a WebSocket cannot pin a certificate by hash: on the dev
 certificate the browser refuses it, so it needs a certificate the browser trusts. The page's policy names each
 transport origin as `wss:` too: Chromium refused `wss://h:p/` under `connect-src https://h:p` (measured, Playwright's
 1.63 build). `crafted.mjs` holds it: under the web image's own policy, `?client=ws` opens one WebSocket to the
 transport file's URL and dials no QUIC, and a plain link fetches no WebSocket bundle; `?client=rust` is refused by
-name; four mutants killed there, a fifth by `product_test.sh` (`--product` without the WebSocket bundle), and `dev-server.test.py` fails the dev host's policy without `wss:`. The race (`race-session.js`) stays the contract suite's; no `lab/` script loads it (2026-12-21).
+name; four mutants killed there, a fifth by `product_test.sh` (`--product` without the WebSocket bundle), and `dev-server.test.py` fails the dev host's policy without `wss:`. The race (`race-session.js`) was removed 2026-12-22 (§The fallback).
 Where a proxy fronts the WebSocket, the transport file's **`ws_url`** names it apart, and the `ws` client dials that instead,
 on the first dial and on each re-dial that reads the file again (row WS-NGINX-443, 2026-12-07: the published deploy's nginx on
 443, [`../deploy/README.md`](../deploy/README.md) §The WebSocket on 443); the dispatch rig's restart check and the gate's deploy
@@ -154,8 +166,8 @@ client/contract/run.mjs` runs the suite on another build of the WASM client.
 | `fake-transport.ts`, `fake-websocket.ts` | the global stand-ins, and the frame pushers |
 | `clauses.ts` | the clauses, written against a rig any client can supply |
 | `adapters.ts` | one surface; the only place that knows how the implementations differ |
-| `ring.ts`, `race.ts` | the wire buffer ring against every session; the race's outcomes |
-| `run.ts` → `run.mjs` | Node entry: every implementation, then the race |
+| `ring.ts` | the wire buffer ring against every session |
+| `run.ts` → `run.mjs` | Node entry: every implementation |
 | `fake-session.ts`, `worker-fake.ts`, `downloader-rig.ts` | the downloader rig: the fake installed inside the downloader's worker, under either client |
 | `dispatch-rig.ts` | the downloader's own behaviours against a stalling decoder ([`ARCHITECTURE.md`](ARCHITECTURE.md)); its transport clauses under either client |
 | `ask-during-fill.html`, `run_wire.sh` | against the real server |
@@ -171,7 +183,7 @@ by name while the rest still run.
 | --- | --- |
 | `workerSafe` | every timestamp is a real reading, `lastChunkMs ≥ askMs` — asserted on the value, so silent zeros fail |
 | `cancellable` | `end_stream` goes out, the session is not closed, and a frame asked afterwards is served |
-| `endStreamIsAPromise` | `endStream()` returns a promise, so the downloader's `.catch` on it cannot throw |
+| `endStreamIsAPromise` | `endStream()` returns a promise, so a caller's `.catch` on it cannot throw. *Corrected 2026-12-22:* this said "the downloader's"; the downloader no longer calls `endStream()` |
 | `transferable` | transferring a frame's buffer detaches it, and does not detach a frame delivered beside it on the same stream |
 | `noticesClose` | §A closed session is noticed at once, driven by the stream ending and by `closed` alone |
 | `bothStreamModes` | every frame of a run arrives in the order asked, on one stream and on a stream per frame |
@@ -193,13 +205,14 @@ downloader's rig cannot reach: `onHeadRunsBeforeTheBody` (an asked frame's `onHe
 `anEmptyHashDialsUnpinned` (no `serverCertificateHashes` without a hash, one with) and
 `mediaReadsCountsTheMediaReads` (a read per media chunk), and
 `anUnreadableEnvelopeStopsItsStreamAlone` (an envelope of length 2 fails its frame with `invalid frame length 2`, its
-stream is cancelled, the next ask is served and the session stays open; WebSocket: not applicable). They were the TypeScript unit tests' until row 265;
+stream is cancelled, the next ask is served and the session stays open; WebSocket: not applicable), and
+`aCutIsTheSessionsLossOnlyAtItsEnd` (the session reads closed when a frame its end cut short is named, where one stream
+is the session; live, where the frame had a stream of its own). They were the TypeScript unit tests' until row 265;
 `onHead` under `readMin` stays there.
 
 `ring.ts` adds, per session implementation: a buffer handed back is read into again, one still
 held is not, the free list never exceeds its size, a frame in a larger buffer is a view of its own
-length, and a buffer smaller than the frame is dropped rather than grown. `race.ts` has one clause
-per outcome — QUIC first, TCP first, QUIC refused (and both refused) — and the opening fill.
+length, and a buffer smaller than the frame is dropped rather than grown.
 
 **Over a WebSocket, independent delivery is not applicable**, and is reported by name rather than
 counted: the per-frame halves of `bothStreamModes` and `pushedFill`, and `aSlowFrameHoldsNoOther`; and
@@ -338,6 +351,15 @@ narrowed** by mode: nothing on the wire says which mode is in force, and a strea
 mid-frame looks the same under all of them, so narrowing would need a wire field and a server
 change.
 
+**A cut that is the session's end is the session's loss.** Where one stream is the session (a WebSocket, or any carrier
+whose one byte stream ends with it), the session marks itself closed before it reads the bytes already here, so the
+downloader, which judges a refusal by `stats().closed`, owes the cut frame to the re-dial and asks it once on the next
+session; on a live session the same cut fails the frame. A carrier that ends its stream before marking itself closed
+turns every frame in flight at a link's loss into a failure (found 2026-12-24 at a network change with a frame on the
+wire, `docs/app/evidence/change-with-frame-on-wire.md` §The port at `88b308072`
+on `claude/app-change-frame-owed`). Over WebTransport a lost connection errors its streams' reads rather than ending them,
+so what they owed is named by `closed` (*theory* from the code, not run on a lost link here).
+
 An envelope whose length no client reads (under 4 or over 64 MiB) is failed the same way, as
 `invalid frame length N` for the index behind it, and both clients then cancel the stream's reader, which a browser sends as
 `STOP_SENDING`: the server drops that frame alone and the session serves on ([`WIRE.md`](WIRE.md) §FoD messages).
@@ -436,6 +458,33 @@ The quinn cells are the controls: the count follows the flag, so the zero is Chr
 Chromium 141 does not advertise `min_ack_delay`**, so nothing this server sets shortens its ACK
 delay. Not checked on Chromium 148.
 
+## Apple versions the product assumes
+
+**On Apple devices the product assumes the two latest major versions: iOS and iPadOS 26 and 27 now** (the owner,
+2026-12-23). Nothing is built or measured for an older one.
+
+* **Settled.** No cache path for Safari before 26: `createWritable`, the cache's only writer, is Safari 26
+  (browser-compat-data, [`client/evidence/cache-plan.md`](client/evidence/cache-plan.md) §7.2 item 4), so iOS 18.6's
+  lack of it is moot.
+* **26.0 to 26.3 have no WebTransport, and are served over the WebSocket.** "Safari 26.4 adds support for WebTransport" (WebKit, *WebKit
+  Features for Safari 26.4*, 24 March 2026, [`transport/evidence/safari-session.md`](transport/evidence/safari-session.md)).
+  *Read from the code, not run:* the default `ts` client's `new WebTransport` throws, `firstDial` passes it on (only a
+  `DialTimeoutError` is retried), and the page stops with `error: connect: …` on its status line and no picture. No
+  client is chosen by what the browser has (§Choosing the client); `?client=ws` reaches the same reader over the
+  WebSocket the deployment already serves (`deploy/README.md`, `--websocket`). A reader on 26.0 to 26.3 who opens a
+  plain link sees the error. *Corrected 2026-12-23, the same day:* the page now picks `ws` where `WebTransport` is absent
+  and the link names no client (§Choosing the client). *Measured in Chromium, not Safari:* the hosted page check on a
+  3-frame 16-bit HTJ2K series, a server with `--websocket` on loopback, a transport file naming `ts` and `WebTransport`
+  deleted from the page before its scripts: 3 of 3 received, 3 exact, status line `client ws`; the same page with
+  `WebTransport` present: `client ts`, 3 exact. Limits: deleted from the page only (its worker keeps it, so the check
+  shows the choice, not a worker without it); one loopback host; no dialling link end to end (that needs an AV1
+  series: `crafted.mjs` shows its choice and that it waits for the file); no Safari 26.0 to 26.3 run.
+* **macOS, for the owner.** Safari's version is not the system's: Safari 27.2 ran on macOS 15.8.3 and 26.7.3
+  ([`transport/evidence/safari-session.md`](transport/evidence/safari-session.md), *measured*). The rule read as
+  **Safari 26 and 27** keeps macOS 15, whose Safari stops granting streams after 7 a session there; read as **macOS 26
+  and 27**, that stall leaves the target and macOS 26's (once in three, after 23 frames) stays; that the system, not
+  Safari, decides is *theory* there. Which reading holds is the owner's.
+
 ## On WebKit: what the clients rely on, and what happens without it
 
 No WebKit browser runs here. The WebKit column is WebKit's published status as read on 2026-09-19,
@@ -444,7 +493,7 @@ the code does, read from the code.
 
 | API | relied on by | WebKit | without it |
 | --- | --- | --- | --- |
-| `WebTransport` | both WebTransport clients | shipped in Safari and iOS 26.4 (MDN browser-compat-data `api.WebTransport`, read 2026-10-02; *corrected from "26"*); a dial can hang with `ready` never settling (bug 319879); flow control never refills, so a session stalls after 16 MB (bug 319818, [`ARCHITECTURE.md`](ARCHITECTURE.md) §Recycling before the stall) | the downloader's `dialMs` ends a hung dial and retries; both clients do so when given `dialMs` (the WASM one since row 265) |
+| `WebTransport` | both WebTransport clients | shipped in Safari and iOS 26.4 (MDN browser-compat-data `api.WebTransport`, read 2026-10-02; *corrected from "26"*); a dial can hang with `ready` never settling (bug 319879); flow control never refills, so a session stalls after 16 MB (bug 319818, [`ARCHITECTURE.md`](ARCHITECTURE.md) §Recycling before the stall) | absent, the page loads the WebSocket client unless the link names one (§Choosing the client); a hung dial: the downloader's `dialMs` ends it and retries, both clients do so when given `dialMs` (the WASM one since row 265) |
 | `serverCertificateHashes` | both WebTransport clients, the dev setup | not checked | the dial fails; a deployment uses a CA-signed certificate, which the clients do not care about |
 | `SharedArrayBuffer`, `crossOriginIsolated` | the downloader's pixel path | not checked | `DownloaderClient.connect` throws *serve the page cross-origin isolated* unless `decode: false` |
 | module workers, a worker started from a worker | the downloader and its decoders | not checked | the downloader does not start, and `connect` rejects |
@@ -511,7 +560,7 @@ new place.
   loads the adapter from its new place.
 * The contract suite's WASM adapter (`adapters.ts`): `WTPACS_WASM_PKG=<pkg> node client/contract/run.mjs` runs every
   clause on the moved client, as it runs a feature build today. Without the variable, `run.mjs` runs the TypeScript
-  sessions and the race and says the WASM client was not run. `refusals.html?client=wasm` stays for a lab wire run.
+  sessions and says the WASM client was not run. `refusals.html?client=wasm` stays for a lab wire run.
 * Every lab harness that dials it (`lab/page-open`, `lab/dial-deadline` (removed; at `e0dd6d4fb`), `lab/scripts/downloader_both_clients.sh`,
   `lab/scripts/verify_e2e.py`, `lab/telemetry-cost` (removed; at `e0dd6d4fb`)) and every dav1d-WASM run, their paths rewritten; the recorder's
   `transport-wasm` label; `lab/av1/delivery/scalable/two-layer/dav1d_wrap_op.c` including the wrapper where it is.
@@ -553,7 +602,7 @@ whatever of theirs has landed.
 
 **What each is for**, from what `docs/` holds.
 
-* **TypeScript, the default:** 4.1 KB gzipped against 110 KB (W10), the whole surface (the WebSocket, the race,
+* **TypeScript, the default:** 4.1 KB gzipped against 110 KB (W10), the whole surface (the WebSocket, its fallback,
   `readMin`), and a hand reading of `WIRE.md` (`client/transport/ts/wire.ts`).
 * **WASM, the server's wire code in the browser:** it parses with the server's own crates, `common/fod` and
   `common/frame-envelope`, so a wire change the server compiles with, it compiles with. In the product it is the second
@@ -585,9 +634,8 @@ whatever of theirs has landed.
 | W13 | *Closed by rows 274 and 277.* **The rigs and the page check load TS alone**: `fake-session.ts` re-exports the TS session, `ask-during-fill.html` knows `ts`, `ws` and the downloader over each, the page check serves a transport file without `client` | `client/contract/fake-session.ts:9`; `client/contract/run_browser.sh:11`; `client/contract/ask-during-fill.html:17,57,84`; `client/viewer/check.mjs:59-60` | ~+45 | no |
 | W14 | *Closed by row 265.* **The surface's TS-only tests** — `onHead` before the body, the dial deadline, the opening fill in the URL, the unpinned dial — sit in the TS unit tests and the dispatch rig, not in `clauses.ts`, so nothing holds WASM to them | `client/transport/ts/test/run.ts:84-85`; `client/contract/dispatch-rig.ts:1730-1750` | ~+80 test | no |
 
-Out of scope: `readMin`, the WebSocket and the race are TS's alone and off by default, so with `client: "wasm"` the
-page is WebTransport only. A race whose QUIC arm is the WASM session is structural, and the fallback itself is open
-([`ARCHITECTURE.md`](ARCHITECTURE.md) §Open). CI already builds the WASM client (`.github/workflows/gate.yml:78-126`)
+Out of scope: `readMin` and the WebSocket fallback are TS's alone, so with `client: "wasm"` the page is WebTransport
+only (the WASM client marks no dial `unreached`; §The fallback). CI already builds the WASM client (`.github/workflows/gate.yml:78-126`)
 and gains only the steps below.
 
 **The shape.** TS the default; WASM chosen by the transport file's `client` (by the page's HTML since the owner's
@@ -670,7 +718,8 @@ Done 2026-10-17 (row 264), as proposed: all three files moved.*
 `index.html`, `cell.html` and `shell.js` (428 lines) are the lab's, and the image never served them; a reader of
 `client/` met them among the product. They are now [`lab/harness/`](../lab/harness/), with `cellcheck.sh` and
 `cellcheck.mjs`, which drive them, beside them (from `scripts/`). The dev host's `/harness/` route points there, so
-every URL the pages, `cellcheck.mjs` and the lab's drivers open is unchanged. `deploy/check_equivalence.sh` dropped
+every URL the pages, `cellcheck.mjs` and the lab's drivers open is unchanged. *Corrected 2026-12-23: the `/harness/` route was
+removed 2026-12-22 (PR 687); the pages, `cellcheck.mjs` and the lab's drivers now open `/lab/harness/`.* `deploy/check_equivalence.sh` dropped
 `/client/harness/cell.html` from its hidden paths (18 → 17; `/harness/` and `/lab/` stay hidden). The self-check
 checks the product rather than measuring it; `lab/README.md` says so. Not taken: serving the pages at
 `/lab/harness/` with no route, which would have rewritten their links and every driver's URL; and keeping the

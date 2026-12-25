@@ -1,0 +1,48 @@
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+Safari 27.2 (21625.2.8.18.4)
+arm64
+--- interfaces
+lo0 gif0 stf0 anpi0 XHC12 en1 en0 utun0 utun1 utun2 utun3
+
+Hardware Port: Ethernet
+Device: en0
+Ethernet Address: ca:9f:06:6d:34:b9
+
+Hardware Port: Ethernet Adapter (en1)
+Device: en1
+Ethernet Address: 7e:f2:d9:15:d2:0f
+
+VLAN Configurations
+===================
+lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 16384
+	inet 127.0.0.1 netmask 0xff000000
+gif0: flags=8010<POINTOPOINT,MULTICAST> mtu 1280
+stf0: flags=0<> mtu 1280
+anpi0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+en1: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+en0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+	inet 192.168.64.2 netmask 0xffffff00 broadcast 192.168.64.255
+utun0: flags=8051<UP,POINTOPOINT,RUNNING,MULTICAST> mtu 1500
+utun1: flags=8051<UP,POINTOPOINT,RUNNING,MULTICAST> mtu 1380
+utun2: flags=8051<UP,POINTOPOINT,RUNNING,MULTICAST> mtu 2000
+utun3: flags=8051<UP,POINTOPOINT,RUNNING,MULTICAST> mtu 1000
+--- a second interface: a feth pair
+feth0: flags=8802<BROADCAST,SIMPLEX,MULTICAST> mtu 1500
+	options=8<VLAN_HWTAGGING>
+	ether 66:65:74:68:00:00
+	peer: <none>
+	media: autoselect
+	status: inactive
+--- the session's address 10.77.0.1
+destination: 10.77.0.1
+  interface: lo0
+--- this host's en0 address 192.168.64.2
+destination: 192.168.64.2
+  interface: en0
+...certificate verification successful.
+---
+No extended validation result found
+Certificate Transparency (CT) status: not verified
+Unable to find at least 2 signed certificate timestamps (SCTs) from approved logs

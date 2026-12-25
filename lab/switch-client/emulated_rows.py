@@ -201,7 +201,7 @@ def one(run, server_log):
     mig = [line for _, line in server_lines(server_log, start[1], end[1]) if "migration initiated" in line]
     out["server_migrations"] = len(mig)
     out["migrated_to"] = ",".join(sorted({line.split("remote=")[1] for line in mig}))
-    asks = {f: t for t, e, f, b, n in r if e in ("ask",) and f is not None}
+    asks = {f: t for t, e, f, b, n in reversed(r) if e == "ask" and f is not None}  # the first: NM §5.3's statistic
     first = {f: t for t, e, f, b, n in reversed(r) if e == "first_byte"}
     last = {f: (t, b) for t, e, f, b, n in r if e == "last_byte"}
     if asks:
@@ -217,7 +217,7 @@ def one(run, server_log):
             return out
         t_ask = t_sw
     t_last, size = last[frame]
-    out.update(frame=frame, a_ms=_ms(t_ask, t_sw), wait_ms=_ms(t_last, max(t_ask, t_sw)))
+    out.update(frame=frame, a_ms=_ms(t_ask, t_sw), wait_ms=_ms(t_last, max(t_ask, t_sw)), land_ms=_ms(t_last, t_sw))
     sent_new = None if first_new is None else first_new - R_S[net] / 2  # the router's capture is one way downstream
     kept = [n for t, e, f, b, n in r if e == "keep" and t >= t_sw]
     if kept and frame in {int(f) for f in re.findall(r"\d+", kept[0].split("frames=")[1])}:
@@ -272,8 +272,8 @@ def cpu_max(cpu_file, mono_from, mono_to):
 
 
 COLS = ["cell", "ask", "run", "arm", "settle_ms", "end", "conns", "S_ms", "change_ms", "action_ms", "send_error_ms",
-        "first_new_ms", "bound_early", "server_migrations", "migrated_to", "frame", "a_ms", "wait_ms", "pred_lo_ms",
-        "pred_hi_ms", "inside", "cpu_max", "resumed", "note"]
+        "first_new_ms", "bound_early", "server_migrations", "migrated_to", "frame", "a_ms", "wait_ms", "land_ms",
+        "pred_lo_ms", "pred_hi_ms", "inside", "cpu_max", "resumed", "note"]
 
 
 def main():
@@ -299,7 +299,7 @@ def main():
 
 def print_summary(lines):
     print("\n# cell\tarm\truns\tdone\tmoved_or_dialled\tbound_early\tsaturated\tinside\tmedian_action_ms\t"
-          "median_wait_ms\tmedian_pred_lo_hi_ms", file=sys.stderr)
+          "median_wait_ms\tmedian_land_ms\tmedian_pred_lo_hi_ms", file=sys.stderr)
     groups = {}
     for out in lines:
         groups.setdefault((out["cell"], out["arm"]), []).append(out)
@@ -311,7 +311,8 @@ def print_summary(lines):
         print(f"{cell}\t{arm}\t{len(runs)}\t{sum(o['end'] == 'done' for o in runs)}\t{moved}\t"
               f"{sum(o.get('bound_early', 0) for o in runs)}\t{sum(float(o['cpu_max']) > 0.8 for o in runs)}\t"
               f"{sum(inside)}/{len(inside)}\t{med(num('action_ms') if arm != 'C0' else num('first_new_ms'))}\t"
-              f"{med(num('wait_ms'))}\t{med(num('pred_lo_ms'))}-{med(num('pred_hi_ms'))}", file=sys.stderr)
+              f"{med(num('wait_ms'))}\t{med(num('land_ms'))}\t{med(num('pred_lo_ms'))}-{med(num('pred_hi_ms'))}",
+              file=sys.stderr)
 
 
 if __name__ == "__main__":

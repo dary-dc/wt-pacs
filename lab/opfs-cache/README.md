@@ -1,7 +1,7 @@
 # opfs-cache
 
 Firefox driven over Marionette on an Xvfb display (`DISPLAY`, `FIREFOX_PATH`), and a static host of the repository:
-`browser.mjs`, which `client/paint/settle-check.mjs` uses. Not over WebDriver BiDi, whose session hangs a worker
+`browser.mjs`, which `lab/paint-settle/check.mjs` uses. Not over WebDriver BiDi, whose session hangs a worker
 that starts a worker ([`frame-memory-ownership.md`](../../docs/client/evidence/frame-memory-ownership.md), *Firefox's fills that never start*).
 `browser.test.mjs` checks the driver, live with `FIREFOX_PATH`.
 

@@ -47,7 +47,7 @@ echo transport=ok
 sleep 600
 STEP
   sleep 1
-  rc=0; (cd "$R" && CHROME_PATH="$W/chrome" node client/viewer/check.mjs --url "http://127.0.0.1:$page/" --fill 0 --restart "sh $W/restart.sh") || rc=$?
+  rc=0; (cd "$R" && CHROME_PATH="$W/chrome" node client/viewer/check.mjs --url "http://127.0.0.1:$page/" --restart "sh $W/restart.sh") || rc=$?
   printf '%s\tafter\t%s\t\t%s\n' "$run" "$(serial)" "$rc" >> "$OUT"
   kill "$host" "$(cat server.pid)" 2>/dev/null || true
 done

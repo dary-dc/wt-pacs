@@ -315,7 +315,8 @@ median write cost a frame at S1; **writes in flight**, 1 or 3, by the median wri
    under a busy page a WebKit fill's writes queue behind its long tasks (cache-io-thread (a), corrected 2026-10-29). The
    option's on WebKit; a busy-page cell on WebKit is owed before adoption there (§5).
 4. **Safari from 26 only**: `createWritable` is `"version_added": "26"` (`api/FileSystemFileHandle.json`), and off in
-   Lockdown Mode (cache-io-thread (b)); OPFS-SYNC has Safari 15.2. Older Safari has no writer for this arm. The option's.
+   Lockdown Mode (cache-io-thread (b)); OPFS-SYNC has Safari 15.2. Older Safari has no writer for this arm. The option's. *Moot since 2026-12-23*: the
+   product assumes Safari 26 and later on Apple devices ([`../../CLIENTS.md`](../../CLIENTS.md) §Apple versions the product assumes).
 5. **Nothing reserves space**: the probe checks and releases; a group is refused mid-fill when another write took the
    room. The option's (no reservation in fs).
 6. **A frame is not on disk until its group closes**: up to G − 1 more frames than a file a frame lost by a kill, and a
@@ -1687,3 +1688,134 @@ parent `b390ad038` with an A/A, interleaved, 7 pairs a cell (5 for the other sto
 Every cell a tie, the A/A within 3 ms. What the fix gives back: the unfixed change's sooner first picture in the 8–49 cell
 (432 → 276 ms at 143 ms a decode) came from decoders left idle for the head; it now waits behind kept frames already with a
 decoder, as in the parent. The scroll cells of the table above, re-timed on the fix: `claude/work-ledger:docs/queue/SCROLL-BACKLOG-FIX/read.txt`.
+
+**Corrected 2026-12-22: the bound stopped the fill short** (page, protocol and rows:
+`claude/work-ledger:docs/queue/FILL-STOPS-SHORT/page.md`, raw rows `lab/waste-decode/rows-fill.jsonl` and
+`rows-fill-fix.jsonl`). The bound counted, as owed, a frame the want held that was decoded and not yet acknowledged by the
+page. A want led by such frames (the reader scrolling back over frames just decoded) spent its `decoders × perDecoder` turns
+on them, left its kept rest out, and the frames were then dropped from the order as held; once the decoders were idle nothing
+read the rest, and the acks that followed wake nothing. The window stayed short until the reader moved again. Fixed: a frame
+awaiting its ack takes no turn (`serveKept`'s `owed`); test S1b fails without it. *Measured* on the product's viewer, headless
+Chromium, SwiftShader, software decode, loopback, one 4-core container, `dbts_b1` exact HTJ2K (50 frames, window 15; open,
+20 forward, `End`, 20 back), the window as the view worker counts it 5 s and 30 s after the last key: before the fix 9 to 11
+of 15 in 6 of 6 rounds, then interleaved with the fix 11 of 15 in 5 of 6 rounds; the fix 15 of 15 at 5 s in 6 of 6.
+Behaviour, not time; one fixture, one session shape; not run on a phone, a GPU, another browser or a real link.
+
+### 11.17 · The kept pass on need (2026-12-22)
+
+**The waste** (*measured*, `claude/work-ledger:docs/queue/WASTE-CLIENT/page.md` R9): `serveKept` ran from every `pump`
+and `serveWant`, about 1 800 times a 600-frame session, each a filter of the whole decode order: 810 776 calls of its
+`owed` test cold, where the cache held nothing of the want.
+
+**The change** (`client/transport/downloader.js`). A pass runs after a want change, and after that only while a frame of
+the want is kept and unread or a frame read for a want is still owed (`keptForWant`); a cache write of a frame the want
+holds sets it again. The queues now stay in the want's order as frames land (`enqueue`), which the pass used to restore
+on every event, and the pass sorts each queue by the frame's place in the want rather than ranking only the next frames
+the decoders take. What decodes first is the same: the decoders take only from the front, and the front holds the want's
+earliest queued frames either way (theory). §11.16's rule is kept: the want's next frames read in its order, at most as
+many as the decoders take.
+
+**Tested** (`client/transport/downloader.test.mjs`, S11 to S14): a cold fill of 200 frames looks at each once (the parent
+looks 120 200 times); frames landing out of order and a reversed want decode in the want's order; a reopen with a jump
+reads in the same order as the parent; a frame read for the want leaves the queue when wire frames take its place, and is
+read again. Each failed on a mutant (the parent; a landed frame pushed at the queue's end; no pass on a want change; a
+frame read for a want not counted). The line that sets the flag on a cache write of a wanted frame has no test: it covers
+a decode's end racing its acknowledgement, which the stand-ins cannot order.
+
+**Measured** (protocol pushed before the run: `claude/work-ledger:docs/queue/KEPT-PASS-ON-NEED/page.md`, `d2d507d79`;
+rows, driver and `read.txt` beside it). Parent `55da266aa` against the change `3b981d989`, interleaved in a seeded order,
+2026-12-22 16:52–17:03 UTC. Counts: the client waste count's harness unchanged (`lab/waste-client/` at `claude/waste-client`
+`8a5abc31b`), 5 rounds each; medians (range):
+
+| visit | `owed` calls: parent → change | `serveKept` share of the downloader's busy samples | downloader busy samples |
+| --- | --- | --- | --- |
+| cold | 810 776 → **600** | 16.6 % (10.3–18.5) → **0 %** | 3 220 → 2 670 |
+| reopen | 808 216 → 808 216 | 22.2 % → 22.7 % | 1 413 → 1 406 |
+
+Frames on the wire, decodes (600) and cache reads (1 200 reopen) equal in both arms. First picture and fill, the viewer's
+own status line with no probe, 7 pairs (`time.mjs`), medians, ms: cold 151 → 135 and 1 287 → 1 213; reopen 163 → 180 and
+977 → 1 003. The pre-registered slowdown (above 10 % in median with the change slower in 5 pairs or more) is not met: the
+reopen's first picture is 10.4 % above in median but slower in 4 of 7 pairs, inside both arms' ranges (125–198 ms).
+
+**Verdict, with its scope.** Cold, the pass is gone: one look a want. A reopen is unchanged, as predicted: every frame of
+its want is kept until read, so the pass still runs on each event and filters the whole order, 22.7 % of the
+downloader's busy samples. Bounding that needs the set of the want's kept, unread frames kept beside the order (option
+(b)), owed. Limits: one series shape (600 frames, 512 × 512 12-bit lossless HTJ2K, CT-like, a 512-frame window), the
+loopback, a 4-core cloud container, headless Chromium, the default preset; counts and shares between arms on one
+machine, never a phone's time.
+
+### 11.18 · The reopen's pass bounded to the decoders' take (2026-12-22)
+
+**The change** (`client/transport/downloader.js`, `serveKept`; option (a) of §11.17's owed bound). The pass no longer
+filters the want's whole decode order: it walks `order`, the want's frames not in hand, now kept in the want's order (a
+frame leaving the queue is put back at its place, not at the end), and stops once it holds as many frames as the
+decoders take; the frames in hand that the want names are merged in by their place. Which frames are read and in what
+order is unchanged (theory: the first `take` of a union are among the first `take` of each part, `order` being sorted).
+
+**Tested** (`client/transport/downloader.test.mjs`, S15): a reopen of 200 kept frames looks 1 795 times with one decoder
+(the parent 120 200), decoded in order; S1–S14 unchanged. Mutants each failing a test: the parent (S15); a frame put back
+at the end of `order` (S8); no merge of the frames in hand (test 1, the kept head before queued fill frames); no stop at
+the take (S15).
+
+**Measured** (protocol pushed before the run: `claude/work-ledger:docs/queue/KEEP-SET-BESIDE-ORDER/page.md`,
+`2fbf32930`; rows and `read.txt` beside it). Parent `170fe89bb` against the change `7bee3ca59`, §11.17's harness and
+driver unchanged, interleaved in its seeded order, 2026-12-22. Medians (range), 5 rounds:
+
+| visit | `owed` calls: parent → change | `serveKept` share of the downloader's busy samples |
+| --- | --- | --- |
+| cold | 600 → 600 | 0 % → 0.1 % |
+| reopen | 808 216 → **115 495** (103 853–135 816) | 22.4 % (21.1–22.9) → **15.4 %** (14.2–16.0) |
+
+Frames on the wire, decodes (600), cache reads (1 200 reopen) and `serveKept` calls (1 798 reopen) equal in both arms.
+First picture and fill, 7 pairs, medians, ms: cold 170 → 174 and 1 325 → 1 297; reopen 182 → 194 and 1 152 → 1 133;
+the pre-registered slowdown (above 10 % with the change slower in 5 pairs or more) is met by no cell.
+
+**Verdict, with its scope.** The looks fell by 86 %, the share by about a third, short of the 5 % the protocol set:
+option (a) is not enough by its own rule. Its prediction of the looks (at most 5 % of the parent's, about 20 a pass) is
+refuted too: 14.3 %, about 64 a pass, because the merge of the frames in hand calls `owed` on every record the want
+names, decoded ones included (the diagnostic's diff). A diagnostic variant, not pre-registered and not interleaved (the in-hand
+frames picked by state before any look; 2 rounds; rows beside the counted ones), looks 10 444 times, 6 a pass, and
+still shows 14.4 %: the looks are no longer the cost, so a set of the kept, unread frames beside the order (option (b))
+would not remove what is left. What is left is `serveKept`'s own self time (81 samples of 265 in the median reopen
+round) and what it starts, unattributed between the scans over every record and both queues that each pass makes and
+the cache reads it begins; locating it is owed. Limits as §11.17: one series shape (600 frames, 512 × 512 12-bit
+lossless HTJ2K, CT-like), the loopback, a 4-core cloud container, headless Chromium, the default preset; counts and
+shares between arms on one machine, never a phone's time.
+
+### 11.19 · What is left of the reopen's pass, located (2026-12-22)
+
+**Located** (*measured*, one reopen of §11.17's harness on §11.18's pass, the downloader's raw profile split by line and
+callee: `claude/work-ledger:docs/queue/KEEP-SET-BESIDE-ORDER-FIX/finding.md`). Of `serveKept`'s 223 inclusive samples
+(14.5 % of the downloader's busy 1 539), 103 are the cache reads it starts (`fromCache`; 95 of them on the first line of
+`cache.read` that awaits OPFS, `getFileHandle`), 120 its own work, of which the merge's walk over every record is the
+largest line (36 self, plus most of `owed`'s 21). The reads are the read's cost wherever it is started, so the 5 % §11.18
+set for the whole pass cannot be met by any change to the pass; the pass's own part, `serveKept` less the reads under it,
+is the quantity judged below.
+
+**Tried** (option (a) of the brief): the merge, and `keptForWant`'s scan, walk the queues and a set of the reads in
+flight instead of every record. Tested at `c2b5899b1` (a reopen of 200 kept frames with no acknowledgement: 61 097 looks on §11.18's
+pass, under 2 000 with the bound; the bound's two terms each killed by a test of a read or a lost decode for a want the
+reader left); every mutant of it failed a test.
+
+**Measured** (protocol pushed before the run: `claude/work-ledger:docs/queue/KEEP-SET-BESIDE-ORDER-FIX/page.md`,
+`808802da3`; rows, profiles and `read.txt` beside it). §11.18's pass `d7fcae08b` against the bound `c2b5899b1`,
+interleaved in the seeded order, 5 count and 7 time rounds an arm. Reopen medians (range):
+
+| | §11.18's pass | the bound |
+| --- | --- | --- |
+| `owed` calls | 128 415 (124 253–162 781) | 20 504 (20 475–20 514) |
+| `serveKept`, share of busy samples | 17.0 % (15.4–17.5) | 13.2 % (12.3–14.7) |
+| its own part | 9.1 % (8.8–9.4) | 5.8 % (4.8–6.1) |
+| the reads it starts | 7.9 % (6.0–8.5) | 7.5 % (7.0–8.9) |
+
+Wire frames, decodes (600), cache reads (1 200) and `serveKept` calls (1 798) equal; cold unchanged (`owed` 600, share
+below 0.2 %). First picture and fill a tie by the protocol's rule (cold fill 1.0997× the parent's, slower in 5 of 7, just
+under its 10 %; the cold visit runs no pass worth a sample, so *theory* reads it as the container's spread).
+
+**Verdict, with its scope.** The bound cuts the looks by 84 % but the pass's own part by a third, short of the half the
+protocol asked: **not adopted**, §11.18's pass kept. What is left of the own part has no single home (the change's
+profile: the sort, the merge, the queues' rebuild and `keptForWant`, each a few samples of a pass run 1 798 times), and
+neither §11.18's cut nor this one moved first picture or fill. Nothing further is cut in the pass: its whole cost, about
+65 ms of samples over a 1.5 s reopen fill, never showed in the reader's wait (*measured* tie, twice). The test the
+review owed for the kept, unread frames' term of `keptForWant` (S16: frames read for the want, pushed out by frames from
+the wire, still read in their turn) is in. Limits as §11.17.

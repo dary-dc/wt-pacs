@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-24 (each way judged on cost, upkeep and exposure). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-25 (the app routes with no link inside the app: the review's fixes). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -29,9 +29,38 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   per way and sub-option on what it keeps, its copies and decode, its transport's server cost (on both CPU bounds), who
   maintains each dependency, the stores' rules, exposure and what breaks it; read, not run; on `claude/app-options`, PR
   707. Reviewed blind, three blockers, corrected in place 2026-12-24 (its §10); the fix's own blind review next. The app's own memory and processor per way, on one emulator: a runner row queued.
+* **The native decision** (2026-12-24): [`../app/decision.md`](../app/decision.md), each step's pros and cons, theory
+  first; `claude/native-transport-decision`, PR 823, a draft into `claude/app-options`; reviewed, corrected in place
+  (iOS's page on one thread, noticing net of Android's `change`), then again (Android's gain under 0.8 s if the page's
+  dial is fast, each outcome tied to building), its fix review next. What it owes on a phone is its
+  §Owed. Its §7 (2026-12-24) lists what native removes and when: little by itself; a *now* list for the owner's yes;
+  raw QUIC must first carry the session's address; reviewed blind, corrected in place 2026-12-24 (`recycle()` and
+  `end_stream` kept for owed runs, each piece's users named), its fix review next. Its §3 (2026-12-24) weighs 0-RTT at the open on an address used
+  before: one `R` for any frame, unweighed, "not now" provisional on the open's wait on a phone (§Owed 7); its blind review next.
+  Its §1 (2026-12-24) holds one table of what a port-only change, a move, a reconnect, a connection opened early and
+  one held ready each keep or lose on the server, the wire and the client, and corrects the port-only window (kept for an
+  IPv4 client since 2026-12-21); reviewed blind, corrected in place 2026-12-24 (read-ahead kept in the page cache, no
+  changed series refused today, the move's wait `[2R, 3R] + X(f)`), its fix review next. `migrating-client.md`, `candidate-discovery.md` and
+  `native-migration.md` corrected in place on the same branch.
+* **What each family costs the device** (2026-12-24): [`../app/evidence/client-cost-emulated.md`](../app/evidence/client-cost-emulated.md),
+  the page kept, Compose and the viewer in Chrome on one emulator, PSS and processor per visit, ratios only;
+  `claude/app-client-cost` from `claude/app-options`, job `app-client-cost.yml`; protocol pushed before any run;
+  measured: 21 of 21 visits exact, the page kept 1.98 × Compose's memory at peak, 1.73 × its processor, Chrome the same;
+  its blind review next.
+* **Where the resources go, by route** (2026-12-24): [`../app/evidence/resources-by-route.md`](../app/evidence/resources-by-route.md),
+  theory on the run's per-process rows and the code: the gap is the second engine, not the decoders; three defects of the
+  run (ticks, the relay's QUIC, the trial's unbounded store) to their fix row; on `claude/app-resources-theory`, PR 832. Reviewed blind, one blocker (R1's rule-out bound) and the coded size, corrected in place 2026-12-24 (its §Corrected); the fix's own blind review next.
+* **The page's needs against every way** (2026-12-24): [`../app/evidence/features-by-route.md`](../app/evidence/features-by-route.md),
+  33 needs from the code crossed with the web views by how the page is served, and each need's native counterpart; read,
+  not run; `claude/app-features-by-route`, a draft PR into `claude/app-options`. Reviewed 2026-12-24: two blockers (the oldest WebView, the paint on WebKit); corrected in place 2026-12-24 (the floor 119, the paint on WebKit partly, software AV1, Lockdown Mode); re-reviewed 2026-12-24: one blocker (`URL.canParse` makes the floor 120); corrected again 2026-12-24 (the floor 120, six minors); its review 2026-12-24: one blocker (the slice slider's vertical form needs WebView 124; the page has no CSS need); corrected a third time 2026-12-24 (n36, the CSS; the floor 120 kept with the slider's cost on 120–123 named; `viewport-fit` 135 a cell per route); its fix review 2026-12-24: no blocker, three wording minors, not merged; the probe next.
+* **The routes with no link inside the app** (2026-12-25): [`../app/evidence/routes-without-a-link.md`](../app/evidence/routes-without-a-link.md),
+  theory: the link small in time, its memory and processor not separated from the engine's; only no web view saves the
+  engine's floor. Android's web view HTTP/3 against its own re-dial first (a queued row specifies the cell), iOS
+  the page kept first on an iPhone, provisional; `claude/app-routes-without-link`, PR 848, a draft into `claude/app-options`;
+  its review's four blockers fixed in place, the fix's review next.
 
 ## Owed
 
 * The page's own WebTransport in each web view (queued); a change with a frame on the wire; any change on iOS, `.handover` on a `Network.framework` part among them; the
-  browser's viewer with frames held ahead; .NET MAUI and full Rust named, not planned; every way on a phone, timed; §5.2's iOS copies, version and stop cells from §9.5's scheme advocate.
+  browser's viewer with frames held ahead; .NET MAUI and full Rust named, not planned; every way on a phone, timed, and its memory and processor (the emulator's ratios to check); §5.2's iOS copies, version and stop cells from §9.5's scheme advocate.
 * The owner's choices: [`../app/README.md`](../app/README.md) §Open.

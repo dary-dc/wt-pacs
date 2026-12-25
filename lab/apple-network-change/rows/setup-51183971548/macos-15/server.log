@@ -1,0 +1,91 @@
+wt_url=https://127.0.0.1:4433/
+ws_url=wss://127.0.0.1:4433/
+cert_sha256=d483de960e3a48eb79d5474268266b9823b8c663ac29683216b87f2aa22c690d
+series=lab/apple-network-change/run/series.sbnd
+frames=40
+2026-12-22T22:17:43.617967Z  WARN series_server::transport::banner: RWF_NOWAIT is refused here (overlayfs or tmpfs?); every frame costs a blocking-pool round trip. See docs/adr/disk-access.md
+read_fast_path=pooled_pread
+read_ring=not built
+bind=0.0.0.0
+transport=congestion=bbr
+telemetry=absent
+2026-12-22T22:17:43.618017Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=lab/apple-network-change/run/series.sbnd
+2026-12-22T22:17:44.710831Z  WARN series_server::transport::websocket: WebSocket session ended err=WebSocket upgrade: WebSocket protocol error: No "Connection: upgrade" header: No "Connection: upgrade" header
+2026-12-22T22:17:56.362068Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:18:26.812829Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:18:28.392488Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:18:58.679304Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:18:58.679304Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:19:00.629482Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:19:00.629692Z  WARN series_server::transport::websocket: WebSocket session ended err=WebSocket upgrade: HTTP error: 403 Forbidden
+2026-12-22T22:19:20.968553Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:19:20.970027Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:19:22.468987Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:19:22.469099Z  WARN series_server::transport::websocket: WebSocket session ended err=WebSocket upgrade: HTTP error: 403 Forbidden
+2026-12-22T22:19:25.889930Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:19:25.889968Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:19:27.278168Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:19:40.578054Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:19:40.578152Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:19:40.578172Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:19:42.285297Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:19:53.727618Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:19:53.727911Z  WARN series_server::transport::websocket: WebSocket session ended err=WebSocket upgrade: HTTP error: 403 Forbidden
+2026-12-22T22:20:14.273324Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:20:14.273325Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:20:14.273390Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:20:14.274214Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:20:15.747279Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:20:15.747361Z  WARN series_server::transport::websocket: WebSocket session ended err=WebSocket upgrade: HTTP error: 403 Forbidden
+2026-12-22T22:20:17.323060Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:20:17.323144Z  WARN series_server::transport::websocket: WebSocket session ended err=WebSocket upgrade: HTTP error: 403 Forbidden
+2026-12-22T22:20:21.113657Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:20:21.113928Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:20:21.113943Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:20:21.113827Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:20:22.666635Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:20:22.666720Z  WARN series_server::transport::websocket: WebSocket session ended err=WebSocket upgrade: HTTP error: 403 Forbidden
+2026-12-22T22:20:26.214862Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:20:26.214946Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:20:26.214965Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:20:26.214978Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:20:27.390178Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:20:57.788964Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:20:57.789339Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:20:57.789356Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:20:57.789364Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:20:57.789385Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:20:59.284411Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:21:12.574338Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:21:12.574479Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:21:12.574515Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:21:12.574529Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:21:12.574339Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:21:12.574575Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:21:14.001998Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:21:14.002127Z  WARN series_server::transport::websocket: WebSocket session ended err=WebSocket upgrade: HTTP error: 403 Forbidden
+2026-12-22T22:21:15.480655Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:21:26.865013Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:21:26.867364Z  WARN series_server::transport::websocket: WebSocket session ended err=WebSocket upgrade: HTTP error: 403 Forbidden
+2026-12-22T22:21:47.501028Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:21:47.501965Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:21:47.501345Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:21:47.501372Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:21:47.502009Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:21:47.502030Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:21:47.502032Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:21:49.008119Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:22:00.466926Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:22:00.468331Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:22:14.010427Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:22:14.011759Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:22:14.013152Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:22:14.013206Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:22:14.013226Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:22:14.013178Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:22:14.013242Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:22:14.013561Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:22:14.014341Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: unknown error: TLS error
+2026-12-22T22:22:15.394533Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:22:15.394637Z  WARN series_server::transport::websocket: WebSocket session ended err=WebSocket upgrade: HTTP error: 403 Forbidden
+2026-12-22T22:22:15.693539Z  INFO series_server: shutdown signal received

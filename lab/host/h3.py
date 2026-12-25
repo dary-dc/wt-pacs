@@ -196,7 +196,7 @@ def settings(src):
 
 def serve(seconds, series, env, workers=None):
     if port_taken():
-        print(f"h3.sh: {PORT} is taken (the pair's exact server, or ceiling.sh?)")
+        print(f"h3.sh: {PORT} is taken (ceiling.sh?)")
         return 3
     results = Path(env["RESULTS"])
     tls = deploy_env(env["LAB_SRC"])["TLS_DIR"]

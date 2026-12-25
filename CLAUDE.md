@@ -1,7 +1,8 @@
 # Working rules for this repository
 
 A WebTransport PACS server: `server/` is the product, `lab/` measures it, `docs/` is where
-every number and every reason lives. `README.md` runs it.
+every number and every reason lives. `README.md` runs it. Phones come first, computers second:
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) §The product.
 
 ## Code
 

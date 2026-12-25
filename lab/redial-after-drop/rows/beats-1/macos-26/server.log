@@ -1,0 +1,59 @@
+wt_url=https://127.0.0.1:4433/
+ws_url=wss://127.0.0.1:4433/
+cert_sha256=ca891dd712c6a3377fe11d34dd7df5210ad4db77d3f19a95c02d83f833fc22df
+series=lab/redial-after-drop/run/series.sbnd
+frames=80
+[2m2026-12-23T08:42:56.702632Z[0m [33m WARN[0m [2mseries_server::transport::banner[0m[2m:[0m RWF_NOWAIT is refused here (overlayfs or tmpfs?); every frame costs a blocking-pool round trip. See docs/adr/disk-access.md
+read_fast_path=pooled_pread
+read_ring=not built
+bind=0.0.0.0
+transport=congestion=bbr
+telemetry=absent
+[2m2026-12-23T08:42:56.702767Z[0m [32m INFO[0m [2mseries_server::transport::banner[0m[2m:[0m series-server ready (Media-complete) [3mwt_url[0m[2m=[0mhttps://127.0.0.1:4433/ [3mseries[0m[2m=[0mlab/redial-after-drop/run/series.sbnd
+[2m2026-12-23T08:43:09.775331Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m1 [3mcwnd[0m[2m=[0m286225 [3mrtt_us[0m[2m=[0m2425
+[2m2026-12-23T08:43:10.259519Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m2 [3mcwnd[0m[2m=[0m325520 [3mrtt_us[0m[2m=[0m1667
+[2m2026-12-23T08:43:10.755766Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m3 [3mcwnd[0m[2m=[0m364492 [3mrtt_us[0m[2m=[0m1363
+[2m2026-12-23T08:43:11.265921Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m4 [3mcwnd[0m[2m=[0m403463 [3mrtt_us[0m[2m=[0m1339
+[2m2026-12-23T08:43:11.769693Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m5 [3mcwnd[0m[2m=[0m442435 [3mrtt_us[0m[2m=[0m1817
+[2m2026-12-23T08:43:12.263638Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m6 [3mcwnd[0m[2m=[0m481408 [3mrtt_us[0m[2m=[0m1856
+[2m2026-12-23T08:43:12.782101Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m7 [3mcwnd[0m[2m=[0m520381 [3mrtt_us[0m[2m=[0m1768
+[2m2026-12-23T08:43:55.637219Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m1 [3mcwnd[0m[2m=[0m350460 [3mrtt_us[0m[2m=[0m21133
+[2m2026-12-23T08:44:12.915532Z[0m [32m INFO[0m [2mseries_server::transport::pipeline[0m[2m:[0m session reads [3mhits[0m[2m=[0m0 [3mmisses[0m[2m=[0m8 [3mmiss_rate[0m[2m=[0m1.0 [3mfill_hits[0m[2m=[0m0 [3mfill_misses[0m[2m=[0m1 [3mtile_hits[0m[2m=[0m0 [3mtile_misses[0m[2m=[0m7 [3mnamed[0m[2m=[0m1 [3min_flight[0m[2m=[0m1 [3mring[0m[2m=[0mfalse [3mfills[0m[2m=[0m1
+[2m2026-12-23T08:44:12.916095Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session path [3mmtu[0m[2m=[0m1452 [3mrtt_us[0m[2m=[0m1597 [3mcwnd[0m[2m=[0m559354 [3msent[0m[2m=[0m248 [3mlost[0m[2m=[0m0 [3mcongestion_events[0m[2m=[0m0 [3mdatagrams_tx[0m[2m=[0m247 [3msendmsg[0m[2m=[0m247
+[2m2026-12-23T08:44:12.916146Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mconnection lost: timed out
+[2m2026-12-23T08:44:29.827418Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m1 [3mcwnd[0m[2m=[0m286249 [3mrtt_us[0m[2m=[0m2642
+[2m2026-12-23T08:44:30.469886Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m2 [3mcwnd[0m[2m=[0m325550 [3mrtt_us[0m[2m=[0m1313
+[2m2026-12-23T08:44:30.866758Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m3 [3mcwnd[0m[2m=[0m364522 [3mrtt_us[0m[2m=[0m2687
+[2m2026-12-23T08:44:31.365788Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m4 [3mcwnd[0m[2m=[0m403494 [3mrtt_us[0m[2m=[0m2198
+[2m2026-12-23T08:44:31.890775Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m5 [3mcwnd[0m[2m=[0m442467 [3mrtt_us[0m[2m=[0m2197
+[2m2026-12-23T08:44:32.335562Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m6 [3mcwnd[0m[2m=[0m481439 [3mrtt_us[0m[2m=[0m1828
+[2m2026-12-23T08:44:32.855960Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m7 [3mcwnd[0m[2m=[0m520412 [3mrtt_us[0m[2m=[0m2293
+[2m2026-12-23T08:45:07.135663Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m1 [3mcwnd[0m[2m=[0m286266 [3mrtt_us[0m[2m=[0m9134
+[2m2026-12-23T08:45:22.195115Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m2 [3mcwnd[0m[2m=[0m325241 [3mrtt_us[0m[2m=[0m6390
+[2m2026-12-23T08:45:22.233647Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m3 [3mcwnd[0m[2m=[0m364207 [3mrtt_us[0m[2m=[0m17726
+[2m2026-12-23T08:45:22.258270Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m4 [3mcwnd[0m[2m=[0m401959 [3mrtt_us[0m[2m=[0m20749
+[2m2026-12-23T08:45:22.258334Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m5 [3mcwnd[0m[2m=[0m401959 [3mrtt_us[0m[2m=[0m20749
+[2m2026-12-23T08:45:22.258345Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m7 [3mcwnd[0m[2m=[0m401959 [3mrtt_us[0m[2m=[0m20749
+[2m2026-12-23T08:45:32.000019Z[0m [32m INFO[0m [2mseries_server::transport::pipeline[0m[2m:[0m session reads [3mhits[0m[2m=[0m0 [3mmisses[0m[2m=[0m8 [3mmiss_rate[0m[2m=[0m1.0 [3mfill_hits[0m[2m=[0m0 [3mfill_misses[0m[2m=[0m1 [3mtile_hits[0m[2m=[0m0 [3mtile_misses[0m[2m=[0m7 [3mnamed[0m[2m=[0m1 [3min_flight[0m[2m=[0m1 [3mring[0m[2m=[0mfalse [3mfills[0m[2m=[0m1
+[2m2026-12-23T08:45:32.000180Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session path [3mmtu[0m[2m=[0m1452 [3mrtt_us[0m[2m=[0m1582 [3mcwnd[0m[2m=[0m559384 [3msent[0m[2m=[0m248 [3mlost[0m[2m=[0m0 [3mcongestion_events[0m[2m=[0m0 [3mdatagrams_tx[0m[2m=[0m247 [3msendmsg[0m[2m=[0m247
+[2m2026-12-23T08:45:32.000266Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mconnection lost: timed out
+[2m2026-12-23T08:46:13.228885Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m1 [3mcwnd[0m[2m=[0m164423 [3mrtt_us[0m[2m=[0m10319
+[2m2026-12-23T08:46:45.662623Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m1 [3mcwnd[0m[2m=[0m286210 [3mrtt_us[0m[2m=[0m29938
+[2m2026-12-23T08:47:00.718069Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m2 [3mcwnd[0m[2m=[0m5808 [3mrtt_us[0m[2m=[0m16978
+[2m2026-12-23T08:47:00.774046Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m3 [3mcwnd[0m[2m=[0m325176 [3mrtt_us[0m[2m=[0m30331
+[2m2026-12-23T08:47:00.780294Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m4 [3mcwnd[0m[2m=[0m69696 [3mrtt_us[0m[2m=[0m5138
+[2m2026-12-23T08:47:00.780398Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m5 [3mcwnd[0m[2m=[0m69696 [3mrtt_us[0m[2m=[0m5138
+[2m2026-12-23T08:47:00.786783Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m7 [3mcwnd[0m[2m=[0m69696 [3mrtt_us[0m[2m=[0m1972
+[2m2026-12-23T08:47:49.028329Z[0m [32m INFO[0m [2mseries_server[0m[2m:[0m shutdown signal received
+[2m2026-12-23T08:47:49.041539Z[0m [32m INFO[0m [2mseries_server::transport::pipeline[0m[2m:[0m session reads [3mhits[0m[2m=[0m0 [3mmisses[0m[2m=[0m2 [3mmiss_rate[0m[2m=[0m1.0 [3mfill_hits[0m[2m=[0m0 [3mfill_misses[0m[2m=[0m1 [3mtile_hits[0m[2m=[0m0 [3mtile_misses[0m[2m=[0m1 [3mnamed[0m[2m=[0m1 [3min_flight[0m[2m=[0m1 [3mring[0m[2m=[0mfalse [3mfills[0m[2m=[0m1
+[2m2026-12-23T08:47:49.069820Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session path [3mmtu[0m[2m=[0m1452 [3mrtt_us[0m[2m=[0m5856 [3mcwnd[0m[2m=[0m286093 [3msent[0m[2m=[0m70 [3mlost[0m[2m=[0m0 [3mcongestion_events[0m[2m=[0m0 [3mdatagrams_tx[0m[2m=[0m70 [3msendmsg[0m[2m=[0m70
+[2m2026-12-23T08:47:49.069866Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session closed by peer [3merr[0m[2m=[0mconnection lost: closed
+[2m2026-12-23T08:47:49.042537Z[0m [32m INFO[0m [2mseries_server::transport::pipeline[0m[2m:[0m session reads [3mhits[0m[2m=[0m0 [3mmisses[0m[2m=[0m7 [3mmiss_rate[0m[2m=[0m1.0 [3mfill_hits[0m[2m=[0m0 [3mfill_misses[0m[2m=[0m1 [3mtile_hits[0m[2m=[0m0 [3mtile_misses[0m[2m=[0m6 [3mnamed[0m[2m=[0m3 [3min_flight[0m[2m=[0m3 [3mring[0m[2m=[0mfalse [3mfills[0m[2m=[0m1
+[2m2026-12-23T08:47:49.042435Z[0m [32m INFO[0m [2mseries_server::transport::pipeline[0m[2m:[0m session reads [3mhits[0m[2m=[0m0 [3mmisses[0m[2m=[0m2 [3mmiss_rate[0m[2m=[0m1.0 [3mfill_hits[0m[2m=[0m0 [3mfill_misses[0m[2m=[0m1 [3mtile_hits[0m[2m=[0m0 [3mtile_misses[0m[2m=[0m1 [3mnamed[0m[2m=[0m1 [3min_flight[0m[2m=[0m1 [3mring[0m[2m=[0mfalse [3mfills[0m[2m=[0m1
+[2m2026-12-23T08:47:49.070272Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session path [3mmtu[0m[2m=[0m1452 [3mrtt_us[0m[2m=[0m28697 [3mcwnd[0m[2m=[0m284769 [3msent[0m[2m=[0m77 [3mlost[0m[2m=[0m0 [3mcongestion_events[0m[2m=[0m0 [3mdatagrams_tx[0m[2m=[0m77 [3msendmsg[0m[2m=[0m77
+[2m2026-12-23T08:47:49.070303Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session closed by peer [3merr[0m[2m=[0mconnection lost: closed
+[2m2026-12-23T08:47:49.069989Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session path [3mmtu[0m[2m=[0m1452 [3mrtt_us[0m[2m=[0m4647 [3mcwnd[0m[2m=[0m69696 [3msent[0m[2m=[0m204 [3mlost[0m[2m=[0m0 [3mcongestion_events[0m[2m=[0m0 [3mdatagrams_tx[0m[2m=[0m204 [3msendmsg[0m[2m=[0m204
+[2m2026-12-23T08:47:49.070413Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session closed by peer [3merr[0m[2m=[0mconnection lost: closed
+[2m2026-12-23T08:47:49.070742Z[0m [32m INFO[0m [2mseries_server::transport::pipeline[0m[2m:[0m session reads [3mhits[0m[2m=[0m0 [3mmisses[0m[2m=[0m7 [3mmiss_rate[0m[2m=[0m1.0 [3mfill_hits[0m[2m=[0m0 [3mfill_misses[0m[2m=[0m1 [3mtile_hits[0m[2m=[0m0 [3mtile_misses[0m[2m=[0m6 [3mnamed[0m[2m=[0m3 [3min_flight[0m[2m=[0m3 [3mring[0m[2m=[0mfalse [3mfills[0m[2m=[0m1
+[2m2026-12-23T08:47:49.070770Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session path [3mmtu[0m[2m=[0m1452 [3mrtt_us[0m[2m=[0m14069 [3mcwnd[0m[2m=[0m520157 [3msent[0m[2m=[0m210 [3mlost[0m[2m=[0m0 [3mcongestion_events[0m[2m=[0m0 [3mdatagrams_tx[0m[2m=[0m210 [3msendmsg[0m[2m=[0m210
+[2m2026-12-23T08:47:49.070781Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session closed by peer [3merr[0m[2m=[0mconnection lost: closed

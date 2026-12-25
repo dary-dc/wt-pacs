@@ -27,23 +27,26 @@ The ultrasound fixtures are lossy-sourced (`docs/FIXTURES.md`), so no row below 
 | default | value | set at | chosen by | kind |
 | --- | --- | --- | --- | --- |
 | `--port` | 4433 (UDP; TCP too with `--websocket`) | `server/src/transport/server.rs:36` | chosen by no measurement; **harmless**: the client reads the server's URL from the transport file and the deploy publishes the port it maps, so the number is a convention, not a tuning | none |
-| `--bind` | `[::]` dual-stack, else `0.0.0.0` | `server.rs:54`, fallback `:253–256` | chosen by no measurement; **code**: every address of the host, IPv6 and IPv4, so the default serves whatever the host has; exposure is narrowed by the deploy's `PUBLISH_ADDR`, not here | none |
+| `--bind` | `[::]` dual-stack, else `0.0.0.0` | `server.rs`, fallback `bind_any` (QUIC and the WebSocket alike) | chosen by no measurement; **code**: every address of the host, IPv6 and IPv4, so the default serves whatever the host has; exposure is narrowed by the deploy's `PUBLISH_ADDR`, not here | none |
 | `--cert-pem`, `--key-pem` | `server/dev-cert/{cert,key}.pem`, relative to the working directory | `server.rs:44`, `:46` | the dev certificate; the container always passes its own (`deploy/server-start.sh:31–32`) | none |
 | `--opening-ask` | on | `server.rs:58` | `docs/ARCHITECTURE.md` §The opening ask: "**On by default** since 2026-10-02 (a measured win with no cell against it)" | measured |
 | `--websocket` | off | `server.rs:61` | `docs/WIRE.md` §The WebSocket mapping: "Off by default"; **harmless**: QUIC is the product's link and "one process serves both", so off only leaves the TCP port closed until a deploy asks for it; no measurement chose off | none |
+| `--websocket-behind-proxy` | off: a WebSocket and a visit report counted by its socket's address | `server.rs` `ServeConfig` | `deploy/README.md` §The WebSocket on 443: on in `compose.yml`'s `server`, whose TCP nginx's tunnel alone reaches; trusts `X-Real-IP` from every dial, so off wherever a reader dials directly | none |
 | `--congestion` | `bbr` | `server/src/transport/tuning.rs:15–17` | `docs/adr/stream-shape.md` §Adopted: ranked streams under `bbr` cost in none of 30 readings on the five relay forms and help in 18; `cubic-restart`, the default from 2026-10-02 (`docs/transport/transport-conclusions.md` §3 *After a blink*), stays a flag | measured |
-| `--send-window-bytes` | quinn's default | `tuning.rs:60–61` | `transport-conclusions.md` §3 *Flow-control windows*: "Windows stay at quinn's defaults." | measured |
 | stream receive windows | quinn's default (not set in `server/`) | — | `docs/adr/transport-quic-stream-receive-window-defaults.md`: "**Ship and measure with quinn / wtransport stack defaults for stream flow control.**" | measured |
 | `--max-idle-timeout-ms` | quinn's default (30 s by the ADR; quinn's source not read) | `tuning.rs:63–64` | `docs/adr/transport-idle-sessions.md` (proposed): "The current default is the library's 30 s, which is below the browser's own and leaves no margin." It proposes 60 s, not accepted | none |
 | `--keep-alive-interval-ms` | off | `tuning.rs:67–68` | the same ADR: "Keep-alive is built and **off by default**; nothing changes until this ADR is accepted." | none |
 | `--initial-window-bytes` | quinn's 12 000 | `tuning.rs:73–74` | `docs/transport/link-conditions.md`: "*proposed, opt-in* since row 191 (the owner, 2026-10-13): the default is quinn's 12 000." 38 400 measured better; the owner kept 12 000, again on 2026-12-01 for this release, the link work later (Amendment 2) | owner |
-| `--initial-rtt-ms` | quinn's 333 ms | `tuning.rs:77–78` | `transport-conclusions.md` §3 *The first timeout, at 1 % loss*: "**Not changed**: the right number is the target's round trip, which this rig cannot stand in for" | none |
 | `--max-sessions` | 256 open at once, both carriers | `server/src/transport/admission.rs:8` | `docs/WIRE.md` §How many sessions a server admits; **guess**: the owner's quarter (2026-12-15) of the first guess, 1024, the thousand stalled sessions `transport-conclusions.md` §9 item 9 asks a host to hold; neither measured on one (*corrected 2026-12-16*: 1024 until then) | none |
 | `--max-sessions-per-address` | 16 from one address, an IPv6 one by its /64 | `admission.rs:9` | the same; **guess**: the owner's quarter (2026-12-15) of 64, room for the pages of many readers behind one NAT; one page holds one session a series; not measured (*corrected 2026-12-16*: 64 until then) | none |
 
 `--series`/`--root` are required, one of the two. Lab-only (`lab-levers`), not shipped: `--force-pool-reads`,
 `--hold-sessions`, `--stall-after-bytes`, `--segmentation-offload`, `--send-window-follows-cwnd`,
-`--reply-repeated-initial`, `--advise-tile-names`, `--fill-resumes-after-asks`; `--congestion cubic-classify` (`lab-classify`); `LAB_FRAME_CACHE_*` (`lab-frame-cache`).
+`--advise-tile-names`, `--fill-resumes-after-asks`, `--send-window-bytes`, `--initial-rtt-ms`;
+`--congestion cubic-classify` (`lab-classify`); `LAB_FRAME_CACHE_*` (`lab-frame-cache`). A deployment runs quinn's send
+window, as `transport-conclusions.md` §3 *Flow-control windows* chose ("Windows stay at quinn's defaults.", measured),
+and quinn's 333 ms initial RTT, which §3 *The first timeout, at 1 % loss* left "**Not changed**: the right number is the
+target's round trip, which this rig cannot stand in for" (*corrected 2026-12-22*: both were default-build flags until then).
 
 ## Server: environment, build and constants
 
@@ -78,13 +81,14 @@ is 56 B"), `MAX_FRAME_LEN` 64 MiB (`common/frame-envelope/src/lib.rs:8–9`, "Th
 
 | default | value | set at | chosen by | kind |
 | --- | --- | --- | --- | --- |
-| flags the start script passes | `--series` (or `--root` when `EVERY_SERIES` is set), `--cert-pem`, `--key-pem`: every transport default above holds; under `compose.host.yml` also `--bind ${PUBLISH_ADDR:-127.0.0.1} --websocket`, and `--port 4434` for the exact service | `deploy/server-start.sh:31–32`; `--root` with `EVERY_SERIES` set, `:20–27`; `compose.host.yml:7`, `:11` | `deploy/README.md`: "`server-start.sh` passes no `--websocket`" | — |
+| flags the start script passes | `--series` (or `--root` when `EVERY_SERIES` is set), `--cert-pem`, `--key-pem`, then the service's `command`: under `compose.yml` both services add `--websocket`, so every transport default above holds but that one; under `compose.host.yml` also `--bind ${PUBLISH_ADDR:-127.0.0.1}`, and `--port 4434` for the exact service | `deploy/server-start.sh:35–36`; `--root` with `EVERY_SERIES` set, `:22–28`; `compose.yml:21`, `:51`; `compose.host.yml:8`, `:16` | `deploy/README.md`: "The WebSocket fallback is on in both modes (`--websocket`)" | — |
 | certificate | ECDSA P-256, 10 days, localhost and 127.0.0.1, unless `/supplied` holds one | `server-start.sh:10–19` | `deploy/README.md`: "A certificate pinned by hash (`serverCertificateHashes`) must be valid for at most 14 days." | theory (the standard's rule) |
 | `RESTART_AFTER` | `9d` | `deploy/compose.yml:17`, `:45`; `server-start.sh:6` | restarted "before the browser refuses the old one" (`deploy/README.md`) | theory |
 | `CLIENT` | `ts` | `compose.yml:18`, `:46`; `server-start.sh:6` | `docs/levers.md`: "both clients: fill 120 against 125 ms … held (TS the default)" | measured (a tie) |
 | `SERIES`, `STUDIES` | `us_cine_smoke`, `../fixtures/us_cine_smoke` read-only | `compose.yml:15`, `:21` | the smoke fixture; **harmless**: the repository's own fixture, so `compose up` serves something with nothing set; a deployment names its own | none |
-| `WT_URL`, `EXACT_WT_URL`, `EXACT_SERIES` | `https://127.0.0.1:4433/`, `…:4434/`, empty | `compose.yml:16`, `:43–44` | **derived**: the loopback address of the two published ports (the server's 4433, the exact service's 4434), matching `PUBLISH_ADDR`; an empty `EXACT_SERIES` means no pair | none |
-| `VISIT_REPORTS` | reports kept (unset, empty or `1`); `0` keeps none and the page offers no telemetry; any other value refused at the start | `compose.yml:69`, `deploy/nginx/entrypoint.sh:22–26` | the owner, 2026-12-18: "a user's yes is the only switch the client's telemetry has"; a deployment that wants none says so | owner |
+| `WT_URL` | `https://127.0.0.1:4433/` | `compose.yml:16` | **derived**: the loopback address of the published port, matching `PUBLISH_ADDR`; a pair is served by the one server under `EVERY_SERIES` | none |
+| `VISIT_REPORTS` | reports kept by the server where its certificate is supplied: `1` keeps them, the default in `compose.yml`'s `server` and only there; unset, empty or `0` at the script keeps none and the page offers no telemetry; any other value refused at the start | `compose.yml:21`, `deploy/server-start.sh:7`, `:23–30` | the owner, 2026-12-18: "a user's yes is the only switch the client's telemetry has"; a deployment that wants none says so; kept by the server, not nginx: the owner, 2026-12-24 (`adr/telemetry-in-production.md` §10) | owner |
+| `WEB_HOST_NETWORK` | off: web published from Docker's bridge | `deploy/deploy.sh:63`, `compose.web-host.yml` | `1` puts web on the host's network so a reader whose network passes only TCP 443 reaches the WebSocket and the visit report through nginx's tunnel; off, as the owner's brief of 2026-12-24 asks (`deploy/README.md` §Visit reports) | owner |
 | `PUBLISH_ADDR` | `127.0.0.1` | `compose.yml:25–26`, `:52–53`, `:69–70` | **derived**: nothing is published off the host unless the operator asks for it; the demo's deploy uses the host network instead (the owner, 2026-12-01, `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 2), `deploy/compose.host.yml` (PR 477), which binds `PUBLISH_ADDR` itself | none |
 | `TLS_PORT`, `TLS_DIR` | 443, `./no-tls` (HTTP on 8765 only) | `compose.yml:70`, `:23` | **harmless**: the page is served over TLS only when the operator supplies a certificate, then on HTTPS's usual port | none |
 | `MEMLOCK` | 64 MiB | `compose.yml:12`, `:40` | `deploy/README.md`: "64 MiB: ~7 500 rings at 8.7 KiB, for this uid"; raising it "Not measured here" | theory |
@@ -106,7 +110,7 @@ is 56 B"), `MAX_FRAME_LEN` 64 MiB (`common/frame-envelope/src/lib.rs:8–9`, "Th
 
 | default | value | set at | chosen by | kind |
 | --- | --- | --- | --- | --- |
-| codec for `--codec auto` | HTJ2K | `ingest/from-dicom/from_dicom.py:24`, `:38`, `:44` | `docs/FIXTURES.md` §From DICOM: "`auto` is HTJ2K: the per-series codec rule (queue row TOTAL4) adopted AV1 for no series" | measured |
+| codec | HTJ2K, the only one since 2026-12-22 | `ingest/from-dicom/from_dicom.py:35` | `docs/FIXTURES.md` §From DICOM: "the per-series codec rule (queue row TOTAL4) adopted AV1 for no series" | measured |
 | decompositions | 5 | `ingest/from-parser/encode.cpp:29`; `ingest/coded-frames/ingest.py:26` | `docs/decode/README.md` §Encoder settings (HTJ2KENC, 35 settings, 9 series): "No setting is 0.5 % under the served profile on any series but the 256² PET, where 3 decompositions save 0.9 %" | measured |
 | code block | 64 × 64 | `encode.cpp:30`; `ingest.py:26` | the same sweep | measured |
 | progression | RPCL | `encode.cpp:31`; `ingest.py:26` | bytes: "LRCP's bytes equal RPCL's on every cell"; order: `docs/av1/encoder-settings.md` §7, "a prefix of a frame is an exact smaller picture" | measured (a tie) and theory |
@@ -114,12 +118,12 @@ is 56 B"), `MAX_FRAME_LEN` 64 MiB (`common/frame-envelope/src/lib.rs:8–9`, "Th
 | tiles | one | `encode.cpp:26–27` | chosen by no measurement; `docs/av1/README.md`: "tiles delayed, not closed" | none |
 | colour transform | RCT on three components | `encode.cpp:32` | matches `ojph_compress`; **untested**: RCT against none on colour was never measured, and the only colour fixture (`usb_cine_rgb`) is lossy-sourced, so no bytes verdict could rest on it | none |
 | reversible 5/3 | on | `encode.cpp:33`; `ingest.py:26` | forced by lossless | theory |
-| SIZ depth | the series' BitsStored | `encode.cpp:24`; `ingest.py:243–245` (the input PNM's `maxval`, which `ojph_compress` reads) | HTJ2KENC: a 16-bit SIZ gives "1.0000–1.0017 of the bytes and no decode change" | measured |
-| frame digest | XXH3-64 | `ingest/from-parser/src/main.rs:159`; `ingest/coded-frames/ingest.py:357` | `docs/levers.md`: "SHA-256 → XXH3-64 \| row 136: hashing 16–41 % of HTJ2K CPU" | measured |
-| `--jobs` | 4 | `ingest/from-parser/src/main.rs:23`; `from_dicom.py:40` | `docs/levers.md`: "row 52: 4 workers 3.5–3.9×"; 4 against other counts not measured | measured (a speed-up at 4) |
+| SIZ depth | the series' BitsStored | `encode.cpp:24`; `ingest.py:142–144` (the input PNM's `maxval`, which `ojph_compress` reads) | HTJ2KENC: a 16-bit SIZ gives "1.0000–1.0017 of the bytes and no decode change" | measured |
+| frame digest | XXH3-64 | `ingest/from-parser/src/main.rs:159`; `ingest/coded-frames/ingest.py:82` | `docs/levers.md`: "SHA-256 → XXH3-64 \| row 136: hashing 16–41 % of HTJ2K CPU" | measured |
+| `--jobs` | 4 | `ingest/from-parser/src/main.rs:23`; `from_dicom.py:28` | `docs/levers.md`: "row 52: 4 workers 3.5–3.9×"; 4 against other counts not measured | measured (a speed-up at 4) |
 | pins | libaom 3.15.1, dav1d 1.5.4, OpenJPH 0.31.0 | `ingest/tools.sh:11–16` | `docs/av1/README.md` (VERSIONS): "libaom's head … writes the same bytes as 3.15.1 … Nothing adopted, no pin changed." | measured |
 
-Lossless AV1 (`from_dicom.py --codec av1`, never chosen by `auto`): its presets by modality, split, container depth,
+Lossless AV1 (the lab's since 2026-12-22, `lab/av1/tools/lossless.py`; the product's ingest refuses it): its presets by modality, split, container depth,
 4:0:0 grey, G = 1, one thread and screen tools are each measured (`docs/av1/payload-format.md`, `docs/av1/README.md`,
 `docs/av1/encoder-settings.md` POCGAP; `docs/FIXTURES.md` for the presets: "the fastest, … within 2 % of the
 slowest's bytes").
@@ -147,7 +151,7 @@ slowest's bytes").
 | header cap | 4 KiB | `ingest/receiver/src/package.rs:14` | stated in `pacs-receiver.md`; **derived**: the header is "exactly five lines" (`pacs-receiver.md`), so 4 KiB is far above any valid one and bounds the read before it is parsed | none |
 | group cap | 64 MiB | `package.rs:15` | stated in `pacs-receiver.md`: "a group past 64 MiB is refused before it is read"; **code**: it bounds the memory one group can take; **untested**: not checked against the largest instance a PCS sends | none |
 | metadata cap | 1 GiB | `package.rs:17` | `pacs-receiver.md`: "a placeholder until the largest series is measured" | none |
-| study database | WAL, `synchronous=FULL` | `ingest/receiver/src/study_db.rs:65–66` | `pacs-receiver.md`: "the rows change together or not at all" | theory |
+| study database | SQLite's default rollback journal, `synchronous=FULL` (*corrected 2026-12-22:* WAL and a 5 s `busy_timeout` until then, dropped: one writer under the lock, no reader in the product) | `ingest/receiver/src/study_db.rs:64` | `pacs-receiver.md`: "the rows change together or not at all" | theory |
 | codec when the metadata names none | HTJ2K | `lib.rs:474` | **code**: the client's rule too (`client/transport/consumer.js`: "absent is HTJ2K", `docs/av1/adr-unit.md` §1), so a bundle without `codec` reads the same on both sides | none |
 | frame alignment | none, frames back to back | `common/series-bundle/src/writer.rs:51–56` | `docs/disk-layout/README.md`: "nothing pads a frame to a sector or a page" | none |
 | writer buffer | 8 KiB | `writer.rs:37` | `disk-layout/README.md`: "(b) is a tie. `pack-series` keeps its 8 KiB `BufWriter`." | measured (a tie) |

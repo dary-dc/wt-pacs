@@ -21,10 +21,10 @@ Design and what it is for: [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md).
 | `decoder.js` | one decoder instance: loads the series' codec module and posts each frame it returns to the consumer |
 | `htj2k.js` | an HTJ2K codestream behind the codec modules' interface, one OpenJPH decoder object reused; pixels into the frame's buffer, sign extension and range in one pass |
 | `av1.js` | an AV1 payload behind the codec modules' interface, its decoder chosen per payload; loaded only for an AV1 series |
-| `av1-payload.js` | the payload's header read, and every malformed case refused by name |
+| `av1-payload.js` | the payload's header read, and every malformed case, and the lab's lossless forms, refused by name |
 | `av1-dav1d.js`, `av1-webcodecs.js` | one stream unit through dav1d-WASM or through WebCodecs, as a picture |
-| `av1-frame.js` | a picture checked against the header and merged to the contract: planes interleaved, split, colour transform and offset undone |
-| `av1-probe.js` | a 16×16 unit per layout WebCodecs may take, and its checksum (made by `ingest/coded-frames/make_golden.py`) |
+| `av1-frame.js` | a grey picture checked against the header and placed in the contract, its offset undone |
+| `av1-probe.js` | a 16×16 grey unit per depth WebCodecs may take, 8 and 10, and its checksum |
 | `wasm-glue.js` | an Emscripten module from its classic glue in a module worker, for OpenJPH and dav1d alike; a build under `wasm/built/` with its manifest digests |
 | `xxh3.js` | the frame check's XXH3-64, over the built xxHash |
 | `frame-buffer.js` | a decoded frame's memory: an `ArrayBuffer` the decoder transfers, or under the lab's `pixels: "shared"` a `SharedArrayBuffer` |
@@ -42,24 +42,27 @@ from `decode/wasm/built/dav1d/` (`glue`, `wasm`, `dir` as for OpenJPH; its notic
 `decode/wasm/built/THIRD_PARTY_NOTICES`) or WebCodecs; anything else makes `connect` reject
 with `unknown codec "…"` before a worker starts. Every entry is a payload of
 [`docs/av1/payload-format.md`](../docs/av1/payload-format.md): a 16-byte header that says the source's
-bits, the coded depth, the low bits split apart, signed and offset, the colour transform, then one
-frame (G = 1). The payload comes out in the same `{pixels, width, bits, signed, range}` as an HTJ2K
-frame, colour interleaved R, G, B; a malformed one fails with `undecodable: av1 payload: …` naming
-what is wrong, before or after decoding, and never as pixels.
+bits, the coded depth (8 or 10), signed and offset, then one grey unit. The payload comes out in the same
+`{pixels, width, bits, signed, range}` as an HTJ2K frame; a malformed one fails with `undecodable: av1 payload: …`
+naming what is wrong, before or after decoding, and never as pixels. Lossless AV1 — a split, the colour transform, a
+12-bit stream, three planes — is the lab's (`lab/av1/tools/lossless.py`): its payload fails by name (`… lossless AV1,
+decoded in the lab only`), and a series of codec `"av1"` without `lossy` is refused by `viewer/pair.js` before anything
+is fetched.
 
-**Which decoder, per payload.** WebCodecs when every stream of the payload is ≤ 10 bits, `VideoDecoder`
-exists, and the probe for each stream's layout — grey 8 or 10-bit, 4:4:4 8 or 10-bit, told apart
-before decoding by the header and the unit's `seq_profile` — returned its samples, once per worker;
-dav1d-WASM otherwise, and for a payload WebCodecs fails on. An optimal-quality series (`decoder.optimal`) takes WebCodecs first
+**Which decoder, per payload.** WebCodecs when `VideoDecoder` exists and the probe for the payload's depth —
+grey 8 or 10-bit — returned its samples, once per worker; dav1d-WASM otherwise, and for a payload WebCodecs fails on. An optimal-quality series (`decoder.optimal`) takes WebCodecs first
 at any depth and dav1d only after WebCodecs refused the frame; over 10 bits the first refusal holds for the worker
-([`docs/av1/payload-format.md`](../docs/av1/payload-format.md) §Decoder choice, per payload). Both modules are imported, and dav1d's
-glue and WASM fetched, when the decoder starts, beside the dial; each is initialised on first use,
-and an import that fails is tried again on the next payload. Before, the first payload waited for all of
+([`docs/av1/payload-format.md`](../docs/av1/payload-format.md) §Decoder choice, per payload). WebCodecs' module is imported when the decoder starts, beside the dial,
+and probes the layout an optimal-quality series names (`g` and its depth); dav1d's module, glue and WASM are fetched
+then only on a refusal there (no `VideoDecoder`, a failed probe, the lab's lever) or for a series that names none,
+else on a payload's refusal: −253 to −263 ms to the first picture where WebCodecs takes the series, no cost where it
+refuses ([`dav1d-fetched-on-need.md`](../docs/client/evidence/dav1d-fetched-on-need.md) §2026-12-22, one cloud host).
+Each module is initialised on first use, and an import that fails is tried again on the next payload. Before, the first payload waited for all of
 it: **−1.0 serial round trips to the first exact frame through WebCodecs and −3.0 through dav1d on
 100–300 ms links, cold, every paired round** (10.02 → 8.98 and 11.93 → 8.96; HTJ2K 7.99); warm,
 nothing moves. On a link under 20 ms a ≤ 10-bit series pays for the fallback's 238 KB arriving
-beside its first frame (+26 ms at 10 ms, +67 on loopback), dav1d wins from 10 ms (a depth hint that fetches dav1d only
-after WebCodecs refuses `g{depth}` resolves it on a branch, not here:
+beside its first frame (+26 ms at 10 ms, +67 on loopback), dav1d wins from 10 ms (the probe above, fetching dav1d only
+after WebCodecs refuses `g{depth}`, is that depth hint:
 [`docs/client/evidence/av1-cold-open-depth-hint.md`](../docs/client/evidence/av1-cold-open-depth-hint.md)). A page that knows
 the series is AV1 can `preload` the seven AV1 modules, the glue and the WASM, as `lab/page-open/codec.html`
 does: AV1 then reaches HTJ2K's 8.0. [`lab/page-open/README.md`](../lab/page-open/README.md)
@@ -74,15 +77,14 @@ keyframe sits at every multiple of G and the frames between decode only after it
 payload: an ask for any frame asks its whole group from the keyframe, a fill asks whole groups, and a
 group's frames go to one decoder in index order. A frame that fails fails the rest of its group,
 each by name. Each unit reaches the decoder as a payload of one frame. [`docs/av1/adr-unit.md`](../docs/av1/adr-unit.md) §3, *Built*; the dispatch rig
-checks a G = 8 set and a one-group set (`client/contract/av1/{g8x20,whole12}`) frame by frame.
+checks an 8-bit grey G = 8 set (`client/contract/av1/g8x20`) frame by frame.
 A ≤ 10-bit series in groups decodes through WebCodecs, not flushed inside a group
 ([`docs/decode/README.md`](../docs/decode/README.md) §WebCodecs without a flush).
 
-**A scalable AV1 series.** A unit with a lossy base layer under a lossless top decodes through
-dav1d-WASM to its exact frame, the base decoded and passed over; the preview the base once made was
-removed on 2026-12-01 (the product shows no low-resolution preview; last at `014822c5e`). A unit without its top
-fails by name. WebCodecs returns the exact frame. [`docs/av1/adr-unit.md`](../docs/av1/adr-unit.md) §6; the
-dispatch rig checks `client/contract/av1/scalable/`.
+**A scalable AV1 series is refused.** A unit with spatial layers fails by name through dav1d-WASM (`a unit with 2
+spatial layers`), its base never shown as the frame; no ingest writes one. The walk that decoded the top was removed on
+2026-12-22, the preview the base once made on 2026-12-01. WebCodecs still returns the top it is fed.
+[`docs/av1/adr-unit.md`](../docs/av1/adr-unit.md) §6; the dispatch rig checks `client/contract/av1/scalable/l2g1`.
 
 **Optimal quality, exact on request** (2026-11-09; the product's approach and its status:
 [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) §The product). A series whose metadata carries `"codec": "av1"`,
@@ -140,12 +142,12 @@ matched the encoder's reconstruction; no such digest exists).
   No button goes back to the view.
 * **Routes**: WebCodecs first for a depth cut; dav1d-WASM only after WebCodecs refused the frame or its probe failed, the
   route in each frame's `info.route` and the refusal in `info.refusal` (§Which decoder, per payload). A 12-bit stored form
-  goes to dav1d alone, its depth named as the refusal (an optimal-quality series is ≤ 10 bits by the owner's rule; the
-  WebCodecs try over 10 bits was removed on 2026-12-01, last at `014822c5e`). The demo shows
+  is lossless AV1, refused by name before either decoder (an optimal-quality series is ≤ 10 bits by the owner's rule; the
+  WebCodecs try over 10 bits was removed on 2026-12-01, last at `014822c5e`; dav1d's 12-bit route on 2026-12-22). The demo shows
   no stored form (the owner, 2026-11-11: a lab option); the fallback keeps its browser check through the lab's
   `refuseWebCodecs` (`?opts={"refuseWebCodecs":true}`, `demo-check.mjs --refuse-webcodecs`), which refuses WebCodecs on a
   ≤ 10-bit series by name.
-* **The copy out of the decoder**: an unsplit unsigned plane with no offset is placed by a native copy a row, then its
+* **The copy out of the decoder**: an unsigned plane with no offset is placed by a native copy a row, then its
   range, on both routes; each decode copies into a fresh buffer ([`copying-a-frame-out-of-the-decoder.md`](../docs/client/evidence/copying-a-frame-out-of-the-decoder.md)).
 * **Groups.** `lossy.g` reaches the downloader as `groupLength` (§An AV1 series in groups): a jump mid-group decodes
   from the group's keyframe on one decoder, and the whole group lands in the store, so a scroll through it asks and
@@ -312,7 +314,7 @@ bilinear draw at ×2.4–3.1 reduction, no mipmaps, skips samples; *theory*, not
 
 *Limits.* One level a series (*L* = 1 by default): a canvas that would take level 2 is shown level 1, scaled down.
 The deploy image serves no level series yet (`dev-server.py --level-metadata --level-transport` does). In on-demand
-mode (`fill=0`) a step asks the frame's level picture, then its whole (corrected 2026-12-02, FIT-SWITCH-FIX: this
+mode (`?preset=on-demand`) a step asks the frame's level picture, then its whole (corrected 2026-12-02, FIT-SWITCH-FIX: this
 said the level picture only, true of the page view's ask path, now removed). A level picture's coordinates under the cursor are the level's.
 The level is decided once, at boot, from the canvas's size: a phone turned after the page opened keeps that choice.
 
@@ -364,11 +366,11 @@ the frames are now held and painted in the view worker, and the path below is ot
    whole, so a scroll through it asks nothing more. Held by `transport/downloader.test.mjs`
    (`aJumpMidGroupDecodesFromItsKeyframe`, G 1, 8, 16) and `view/controller.test.mjs` (*a scroll through a group after
    a jump into it asks nothing*).
-4. **The route: WebCodecs first, dav1d-WASM only after a refusal.** `decode/av1.js` `route` and `decodeFrame`: a
-   payload of 10 bits or fewer goes to WebCodecs once its layout's probe passed; a deeper one (the stored form) goes to
-   dav1d alone, WebCodecs not tried, its depth named in `info.refusal`, which the overlay shows. Held by
-   `decode/av1.test.mjs` (the route cases), `decode/decoder.test.mjs` (the refusal reaches the consumer) and
-   `decode/depth-cut.browser.mjs` (a 12-bit unit to dav1d alone).
+4. **The route: WebCodecs first, dav1d-WASM only after a refusal.** `decode/av1.js` `decodeFrame`: a payload goes to
+   WebCodecs once its depth's probe passed, else to dav1d, the refusal named in `info.refusal`, which the overlay shows; a
+   deeper one (the stored form) is lossless AV1, refused by name before either. Held by `decode/av1.test.mjs` (the route
+   cases), `decode/decoder.test.mjs` (the refusal reaches the consumer) and `decode/depth-cut.browser.mjs` (a 12-bit
+   unit refused by name).
 5. **The depth cut, for D > 10 only.** WebCodecs decodes AV1 up to 10 bits, so a 12-bit series' view is coded from its
    10-bit codes; the painter windows code c at its full-depth value c · 2^(D−10) through one table, no shift pass.
    D ≤ 10 is coded at its own depth: `pairOf` refuses a cut that is not 10 bits from a `bitsStored` over 10. Held by
@@ -424,6 +426,7 @@ before it is called not exact (`decoder.js` `checked`; [`docs/adr/exactness-in-p
 `DownloaderClient.connect(url, certHash, opts)` passes on only the keys `consumer.js` lists in `PRODUCT_KEYS` and
 `LAB_KEYS`, each with its unit, and refuses any other by name (`docs/design/api-v0.md` §5). `opts.want` is the first want's
 indices, sent in `start` so it does not wait for a round trip through the page. `lab/fill-at-start/` (removed; at `e0dd6d4fb`) prices it.
+`DownloaderClient.join({ port, … })` takes a downloader the page already started and dialled (`View.dial`) and posts it nothing.
 
 **Only the dial needs the URL.** `url` and `certHash` may each be a promise: the worker, the
 decoders and the transport import start at once and the dial waits alone. The opening fill rides
@@ -516,8 +519,8 @@ clock: the last byte the transport delivered. **No byte for `stallMs` while fram
 session is re-dialled, the wait doubling after each re-dial it caused, and exactly what the records
 still owe is issued on the new one — the fill's remainder as a run and any outstanding ask again, with
 nothing that arrived re-fetched and nothing re-decoded. A resume is the same request, so the page's waiters and records stay valid and the only thing it is
-told is when each resume happened, as `stats().resumedAt`. `survival: false` turns it off; an object overrides
-`{ stallMs: 3000, redialMs: 1000, tries: 5, dialMs: 5000 }`, where `tries` counts the re-dials since a
+told is when each resume happened, as `telemetry()`'s `resumedAt` (`null`, with `recycledAt` and `arrivals`, once the client has closed). `survival: false` turns it off; an object overrides
+`{ stallMs: 3000, redialMs: 1000, tries: 6, dialMs: 5000 }`, where the tries start `redialMs` apart and `tries` counts the re-dials since a
 frame last arrived, so sessions that are accepted and never deliver end in the owed frames named. A dial whose `ready` has not settled by
 `dialMs` is closed and counts as a failed try, the first dial included. Given `transportFile`, the transport file's
 absolute URL (the viewer's), every dial after the first reads it again and dials the URL and hash it names, so an open
@@ -552,7 +555,7 @@ reasons and what a cut costs today against built.
 **A session can be recycled before a byte budget runs out** — `recycleAtBytes: N`, off by default.
 Past three quarters of N delivered on one session, the next is dialled in the background; once it is
 ready the old one is closed and the records' remainder is issued on the new one, exactly as a resume
-issues it, and the page is told as `stats().recycledAt`. It is for WebKit's session that stalls after
+issues it, and the page is told as `telemetry()`'s `recycledAt`. It is for WebKit's session that stalls after
 16 MB; what it costs, and against what, is `docs/ARCHITECTURE.md` §Recycling before the stall.
 
 **A frame is transferred, not shared** — the default since 2026-12-03; `pixels: "shared"` is the lab's old arm.
@@ -580,8 +583,8 @@ reached now has one that fails on its mutant (`dispatch-rig.ts` unless named):
 | only a dial that never settles is retried at start | `aRefusedFirstDialFailsAtOnce` | a refusal is retried |
 | a command waits for a resumption under way | `aCommandDuringAResumeDialsNoSessionOfItsOwn` | dials beside it |
 | a second ask for one frame is refused | `aSecondAskForTheSameFrameIsRefused` | it replaces the first's waiter |
-| `stats().resumedAt`, `stats().recycledAt` | `aDeadSessionIsResumedNotReported`, `aSessionNearItsBudgetIsReplaced` | never recorded |
-| `groupLength` a whole number ≥ 1; cross-origin isolation unless `decode: false` | `consumer.test.mjs` | not checked |
+| `telemetry()`'s `resumedAt`, `recycledAt` | `aDeadSessionIsResumedNotReported`, `aSessionNearItsBudgetIsReplaced` | never recorded |
+| `groupLength` a whole number ≥ 1; a page not cross-origin isolated starts | `consumer.test.mjs` | not checked; refused |
 
 Four were dead code and are gone: `promote()`'s guard on a frame already asked and its `pump()` (a
 frame waits in a queue only while no decoder can take it, and moving it frees none), the record's
@@ -600,12 +603,12 @@ against the fixture's `.sha256`; `lab/harness/cell.html` runs a lab cell over an
 ./server/scripts/gen_dev_cert.sh
 cargo run --release -p series-server -- --port 4433 --series <series>.sbnd
 python3 server/dev-server.py --port 8765
-# then open http://127.0.0.1:8765/harness/ in a cross-origin-isolated context
+# then open http://127.0.0.1:8765/lab/harness/ in a cross-origin-isolated context
 ```
 
-**The page must be cross-origin isolated**: the cine's `wait` clock blocks on a `SharedArrayBuffer`
-(`view/clock.js`), and `DownloaderClient.connect` refuses without it. Pixels are an `ArrayBuffer` the
-decoder transfers (a `SharedArrayBuffer` under the lab's `pixels: "shared"`). `dev-server.py` and `deploy/nginx` both send the headers.
+**Cross-origin isolation is the lab's**: its `wait` clock blocks on a `SharedArrayBuffer`, and its `pixels: "shared"`
+makes frames of them (refused on a page not isolated). The product's pixels are an `ArrayBuffer` the decoder transfers,
+and it runs without isolation ([`isolation-need.md`](../docs/client/evidence/isolation-need.md)). `dev-server.py` and `deploy/nginx` both send the headers.
 
 **The transport is a seam.** `config.transport` is a module URL exporting `TransportSession`,
 defaulting to `client/transport/ts/dist/session.js`. A third implementation plugs in there without
@@ -647,7 +650,9 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   frame kept coded). It is chosen before a series opens, so nothing reloads, and an open viewer's preset never changes
   (moved off the viewer's bar 2026-12-18). The choice is kept by the browser, and every series opened after it runs
   under it; a host of one series has no list, so there the setting is `?preset=` alone. `?preset=<name>` overrides
-  the kept choice, and `?fill=0` and `?window=v0` are the lab scripts' aliases of on demand and wider. A choice saved under the names before 2026-12-16,
+  the kept choice; a link with `?fill=` or `?window=` is refused by name (*corrected 2026-12-22*: until then `?fill=0` and
+  `?window=v0` were the lab scripts' aliases of on demand and wider, and a link without the alias's value opened the
+  default). A choice saved under the names before 2026-12-16,
   *window* and *read-ahead*, opens the default. The view worker sees only the preset's two
   numbers, frames decoded and ms of the link kept ahead (`view/presets.js`; [`docs/client/evidence/ask-model.md`](../docs/client/evidence/ask-model.md) §14;
   *built 2026-12-11*, VIEW-DK-BUILD; `view/presets.test.mjs` holds each preset's asks to the release's under its old switch).
@@ -687,11 +692,11 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   series' WebTransport URL, its identity the metadata's frame count, digests or `lossy`, and source fingerprint; a lab
   turns it off with `?opts={"cache":false}`. Past 256 MiB of decoded frames (counted in the
   series' frames, `view/controller.js`) the frame farthest from the current one leaves memory and is wanted again on
-  return, from the cache; the fill asks only that window, nearest first, and a step asks only the frames entering it (*built 2026-11-23*; [`docs/client/evidence/what-a-view-asks-for.md`](../docs/client/evidence/what-a-view-asks-for.md) *M, the budget*). *Corrected 2026-11-22*, before that build: this said "past 256 MiB the frames on disk farthest from the current one leave memory" while `view/store.js`'s `FrameStore` took a `budget` no caller gave, so no frame left memory then. A step to a frame not yet here wants it ahead of the fill. With `?fill=0`
+  return, from the cache; the fill asks only that window, nearest first, and a step asks only the frames entering it (*built 2026-11-23*; [`docs/client/evidence/what-a-view-asks-for.md`](../docs/client/evidence/what-a-view-asks-for.md) *M, the budget*). *Corrected 2026-11-22*, before that build: this said "past 256 MiB the frames on disk farthest from the current one leave memory" while `view/store.js`'s `FrameStore` took a `budget` no caller gave, so no frame left memory then. A step to a frame not yet here wants it ahead of the fill. With `?preset=on-demand`
   there is no fill, and each step wants its frame alone; a frame a replaced want had asked is kept when it comes
   (*corrected 2026-12-02*: until the one view, the page view asked each step's frame, the newest ask alone kept).
 * **Where the frames are.** In the view worker (`view/view-worker.js`), the one view since 2026-12-02
-  ([`docs/lines/client.md`](../docs/lines/client.md) §One view; `?view=page` is refused by name). There
+  ([`docs/lines/client.md`](../docs/lines/client.md) §One view; a `?view=` link opens it, *corrected 2026-12-22*: refused by name until then). There
   `view/controller.js` holds the current frame and paints over `view/store.js`'s frames with the paint worker's code as
   a module; it tells the store its want and the store sends the downloader the misses. The decoders post to it, and
   the page (`view/view.js`) sends intents and hears `shown`, `progress` and `failed`, never a frame
@@ -773,7 +778,7 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   *Send* sends it, kept, and shows no panel); the bar's *telemetry* box only once the host answers that it keeps reports, and
   where it keeps none the panel alone, nothing sent after its answer (`viewer/telemetry-check.mjs`). Polled once a second while on (`view.telemetry()`, to the controller
   in the view worker). The window: how many frames lie decoded in a row ahead of the reader, in the reading direction,
-  and how many behind (under `?window=v0` the frames kept coded ahead are not in it: they are the cache's); the mean
+  and how many behind (under *wider* the frames kept coded ahead are not in it: they are the cache's); the mean
   wire, decode (by kind: the view's frame, a level picture, an exact frame, each only once decoded) and paint times, a frame's wire time from its ask or from any frame's last byte,
   the later (stamped `wireMs` by the downloader); the network: the frames' coded bytes in over the last second (the
   downloader's `arrivals`, no envelope) as Mbit/s, *idle* when none came, and all of them so far as MB; and, where the
@@ -799,7 +804,7 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   each drop. The page asks once a displayed frame (`requestAnimationFrame`), the next ask after the last answer, and
   redraws only on a change. Not counted as kept: a frame whose write to disk failed after the memory store too was
   full (it never shows kept, but the strip cannot see it leave); a frame withheld after a failed decode shows *not asked for*. The exact series of a pair is not on it. Works with
-  `?window=v0` and every `?delivery=` (a level series' level picture and whole are their frame's). Timed:
+  `?preset=wider` and every `?delivery=` (a level series' level picture and whole are their frame's). Timed:
   `lab/window-strip/time.mjs` ([`docs/lines/client.md`](../docs/lines/client.md), *The window strip*).
 * **Lab parameters.** `?opts=`, `?wt=`/`?hash=`, `?metadata=`, `?post=`, and `?origin=` let a lab harness drive the
   same page; `?opts=` may hand it other frame digests, never none (the frame check stays on). They load from `lab/viewer/levers.js`, which only the dev host serves: on the web image a link carrying
@@ -813,6 +818,7 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   `?mutate=`) is a lab parameter too: the viewer check's modules, `lab/viewer/check-page.js` and `check-view.js`,
   load through `lab/viewer/hooks.js`, and the view worker imports the latter by the URL its `lab` setting names.
   `?check=cine` adds a 1.5 s cine to the check; `?cine=` is the lab's (N seconds after the fill, `lab/viewer/levers.js`).
+  `?held=N` holds a memory window of N frames in place of the 256 MiB one, so a small window can be seen on any device (2026-12-24).
   `?series=`, `?fill=`, `?overlay=`, `?telemetry=` and `?client=` (`ts`, `wasm` or `ws`, the WebSocket; [`docs/CLIENTS.md`](../docs/CLIENTS.md)
   §Choosing the client) are the page's own.
 * **Its policy.** The page and every script it loads carry a Content-Security-Policy ([`deploy/README.md`](../deploy/README.md)
@@ -821,11 +827,11 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
 **Its check**, `viewer/check.mjs`, takes a bundle (or `--url`, a host already running, whose `lab/` requests it answers
 from the checkout, in Chromium alone, since no image serves `lab/`). It serves the bundle, opens
 the page with `?check=1` in headless Chromium, or in a stock Firefox (`--engine firefox`, `FIREFOX_PATH`), and the
-page itself runs the protocol after the fill: an ask of a delivered frame, then an ask of the last. With `--fill 0` it first steps the page itself: to the middle frame, the last and the middle again
-at once, then to the last twice. `--window v0` opens it with `?window=v0`; with
+page itself runs the protocol after the fill: an ask of a delivered frame, then an ask of the last. With `--preset on-demand` it first steps the page itself: to the middle frame, the last and the middle again
+at once, then to the last twice. `--preset NAME` opens it with `?preset=NAME`; with
 `--tabs` (Chromium) it opens the page in one profile four times: a first tab, a second beside it, a reopen, and a
 reopen after a byte of the middle frame's kept coded bytes is flipped. `--client wasm` names the WASM client in the transport file it serves; with `--url`, the one the host's file names.
-With `--url … --fill 0 --restart CMD` it instead opens `?fill=0`, runs CMD (which
+With `--url … --restart CMD` it instead opens `?preset=on-demand`, runs CMD (which
 restarts the host's server and prints its `transport=` line) after frame 0 is exact, and fails unless the next step
 arrives exact with no error within 20 s (docs/ARCHITECTURE.md §An open page follows a server restart). It passes no lab parameter, so it runs the same against the web image: the result is
 read off the page in Chromium and off Firefox's stdout (`devtools.console.stdout.content`). It fails:
@@ -847,6 +853,8 @@ read off the page in Chromium and off Firefox's stdout (`devtools.console.stdout
 * with `--tabs`, a first tab that reads a frame from an empty cache; any tab not complete and exact; a reopen that
   takes any frame off the wire or holds one not read from the cache; after the corruption, any frame but that one off
   the wire, or any readback off;
+* with `--leave`, the server at one place an address: a reader's page left for another page, or its tab closed, and a
+  page 1 s later, in a fresh profile, not filled within 15 s (docs/transport/evidence/admission.md §2026-12-22);
 * with `--pair`, the same series in the other codec painting a different readback;
 * with `--cine`, a cine that did not move;
 * with `--phones`, on a touch screen at seven sizes (320, 360, 390, 412 and 430 CSS px wide, and two landscapes), the strip
@@ -861,5 +869,5 @@ Headless Firefox has no WebGL: on a host without a display, run the check under 
 (Mesa's llvmpipe), and it runs Firefox windowed. The run here used conda-forge's `firefox-157.0.1-hee9eb32_0` and
 `mesalib-26.2.3-he59ec28_0` (SHA-256 `e94b9a63c490809eb615d0c18d1ae4e7d60a6f7756c7ec7b2a6b6a2032a26b53`), with
 `LD_LIBRARY_PATH`, `__EGL_VENDOR_LIBRARY_DIRS` and `LIBGL_DRIVERS_PATH` pointing into that environment. The gate runs `viewer/run_check.sh`: a three-frame HTJ2K series of
-the contract's frame, in Chromium, on each client once filled with `--cine` and once with `--fill 0`, under each view. It names as skipped the cross-codec arm and Firefox, which need the DICOM ingest's
+the contract's frame, in Chromium, on each client once filled with `--cine` and once with `--preset on-demand`, under each view. It names as skipped the cross-codec arm and Firefox, which need the DICOM ingest's
 bundles and a GL display. What it measured: `docs/ARCHITECTURE.md` §The viewer.

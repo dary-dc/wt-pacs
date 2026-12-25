@@ -1,12 +1,10 @@
 /** Telemetry: what the page already computed of this visit, sent to the host by the user's choice or the address's, and theirs to download. docs/adr/telemetry-in-production.md §8 */
 
-export const SCHEMA = 4;
-/** The most bytes a report's body holds, its steps cut to fit: the receiver's limit, deploy/nginx/visit-report.conf. */
+export const SCHEMA = 5;
+/** The most bytes a report's body holds, its steps cut to fit: the receiver's limit, server/src/transport/reports.rs. */
 export const MOST_BYTES = 16 * 1024;
 /** Steps kept in memory; more could never fit in MOST_BYTES, each being at least 8 bytes. */
 export const MOST_STEPS = 2048;
-/** Where the host keeps reports: a GET answered 204 offers it, a POST is one report. The receiver's name: deploy/nginx/visit-report.conf */
-export const ENDPOINT = "/visit-report";
 const CHOICE = "wt-pacs.telemetry-steps";
 /** The choice under the words without the steps: its no stands, its yes is asked again. */
 const CHOICE_BEFORE_STEPS = "wt-pacs.telemetry";
@@ -69,9 +67,6 @@ export function stepsOf(openedAt) {
   };
 }
 
-/** Whether this host keeps reports; asked once, after the first picture. */
-export const offered = (get = fetch) => get(ENDPOINT, { cache: "no-store" }).then((r) => r.status === 204, () => false);
-
 export const softwareRenderer = (name) => /swiftshader|llvmpipe|software|basic render/i.test(name);
 
 /** An error as a code, its words before the first colon: the rest can carry a URL. */
@@ -100,7 +95,19 @@ export function shownAt(visit, { drawnMs, exact }) {
   if (exact === true) visit.firstExactMs ??= drawnMs;
 }
 
+/** The tab's memory in bytes, where Chrome counts it (a cross-origin isolated page), else null; it resolves at a garbage collection, up to about 20 s after the ask. */
+export const tabBytes = (perf = globalThis.performance) => Promise.resolve().then(() => perf.measureUserAgentSpecificMemory()).then((m) => m.bytes, () => null);
+
 const ms = (x) => (x === null || x === undefined ? null : Math.round(x));
+
+const finite = (x) => (Number.isFinite(x) ? x : null);
+/** The view's memory window and decoded frame, and what the browser says of the tab: §8, `memory`. */
+function memoryOf({ windowFrames, frameBytes, tabBytes, discarded } = {}) {
+  const frames = finite(windowFrames);
+  const bytes = finite(frameBytes);
+  return { windowFrames: frames, windowMiB: frames === null || bytes === null ? null : Math.round((frames * bytes) / 2 ** 20), frameBytes: bytes,
+    tabBytes: tabBytes ?? null, discarded: discarded ?? null };
+}
 
 /** This visit's report so far, from the page's own state `page` and the view's last `telemetry()` (null before one): its fields, docs/adr/telemetry-in-production.md §8. */
 export function reportOf({ visit, openedAt, at, sent, page, telemetry: t, device, steps = { list: [], past: 0 } }) {
@@ -123,6 +130,7 @@ export function reportOf({ visit, openedAt, at, sent, page, telemetry: t, device
       packetsLost: t.link?.packetsLost ?? null, packetsSent: t.link?.packetsSent ?? null,
     },
     device,
+    memory: memoryOf(page.memory),
     steps: [],
     stepsLeftOut: steps.list.length + steps.past,
   };
@@ -137,8 +145,8 @@ export function reportOf({ visit, openedAt, at, sent, page, telemetry: t, device
   return report;
 }
 
-/** One safelisted text body, so no preflight; false where the browser refused it (its keepalive budget, 64 KiB). */
-export const send = (report, beacon = (url, body) => navigator.sendBeacon(url, body)) => beacon(ENDPOINT, JSON.stringify(report));
+/** One safelisted text body to the transport file's `reports_url`, so no preflight; false where the browser refused it (its keepalive budget, 64 KiB). */
+export const send = (report, url, beacon = (to, body) => navigator.sendBeacon(to, body)) => beacon(url, JSON.stringify(report));
 
 /** The report as a file the browser saves: indented JSON, nothing opened. */
 export function download(report, doc = document) {

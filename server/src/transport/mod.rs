@@ -8,6 +8,7 @@ pub(crate) mod origin;
 pub(crate) mod restart;
 pub(crate) mod pipeline;
 pub(crate) mod planner;
+pub(crate) mod reports;
 pub(crate) mod server;
 pub(crate) mod tuning;
 pub(crate) mod websocket;
@@ -15,6 +16,5 @@ pub(crate) mod wire;
 
 #[cfg(feature = "lab-levers")]
 pub use lab_levers::LabLevers;
-pub use admission::AdmissionLimits;
 pub use server::{run_server, ServeConfig, PROBE_ALPN};
 pub use tuning::{Congestion, TransportTuning};

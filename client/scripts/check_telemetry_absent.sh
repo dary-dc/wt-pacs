@@ -5,7 +5,7 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 
 DIST="$ROOT/client/transport/ts/dist"
-BUNDLES=(session.js ws-session.js race-session.js)
+BUNDLES=(session.js ws-session.js)
 WASM_JS="$ROOT/client/transport/wasm/pkg/transport_wasm.js"
 WASM_BG="$ROOT/client/transport/wasm/pkg/transport_wasm_bg.wasm"
 

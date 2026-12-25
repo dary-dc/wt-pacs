@@ -10,7 +10,8 @@ refutes it, are pre-registered in a dated section of that page, written apart fr
 MainActivity ── WebView ── the test page (page/), from either
                   │          https://appassets.androidplatform.net/coop/  the client's three isolation headers
                   │          https://appassets.androidplatform.net/dip/   those plus Document-Isolation-Policy
-                  │          a URL typed at start: page/ served by serve.py over https
+                  │          a URL typed at start, or given as the `url` extra (`am start --es url`), opened at once
+                  ├─ DOM storage on; with the `fullscreen` extra, a WebChromeClient that shows the view a page puts full screen
                   ├─ Profile#setCrossOriginIsolatedAllowlist(the page's origin, or empty), where the WebView offers it
                   ├─ https://appassets.androidplatform.net/stream/  16 chunks of 64 KiB, 100 ms apart, from a thread
                   ├─ https://appassets.androidplatform.net/held/    100 KiB, then 2 s, then the end
@@ -23,16 +24,17 @@ MainActivity ── WebView ── the test page (page/), from either
 
 | file | what |
 | --- | --- |
-| `app/.../MainActivity.kt` | the start screen (four buttons, a URL field), the WebView, the asset loader and its headers, the streamed body, the isolation opt-in, the message port, the reply proxy |
-| `app/.../EchoServer.kt` | a WebSocket echo (RFC 6455) on the loopback interface, a free port; fragments joined, each message echoed whole, but a text ask, answered with frames; a peer gone without a close frame ends its connection, not the app |
+| `app/.../MainActivity.kt` | the start screen (the build's name, five buttons, a URL field) inside the system bars, the WebView, the asset loader and its headers, the streamed body, the isolation opt-in, the message port, the reply proxy |
+| `app/.../EchoServer.kt` | a WebSocket echo (RFC 6455) on `127.0.0.1` by number, a free port, its URL handed to the page (§Emulator says why not `getLoopbackAddress()`); fragments joined, each message echoed whole, but a text ask, answered with frames; a peer gone without a close frame ends its connection, not the app |
 | `app/.../Ask.kt` | the page's text ask, `<link> <frames> <frameBytes> <messageBytes> <busyMs>`, and the stamps of each frame's first write |
 | `app/src/cleartextAllowed/AndroidManifest.xml` | `usesCleartextTraffic="true"`, in the `cleartextAllowed` build only |
-| `app/src/test/.../EchoServerTest.kt` | the echo against RFC 6455's worked handshake, every length form, sizes to 4 MiB, a fragmented message, ping, close, a peer gone mid-message, an ask and its stamps, the ask's form |
+| `app/src/test/.../EchoServerTest.kt` | the echo answering at the URL the page is given, against RFC 6455's worked handshake, every length form, sizes to 4 MiB, a fragmented message, ping, close, a peer gone mid-message, an ask and its stamps, the ask's form |
 | `page/index.html`, `page/probe.js`, `page/worker.js` | the test page: the capabilities, the stream, then the three carriers; the row shown, saved through the app, copyable |
 | `page/links.html`, `page/links.js` | the timed local links: each link's frames at reading pace and a fill, interleaved by round; see Local links |
 | `page/common.js` | what both pages share: the timeout, the stream's timing, the offered port |
 | `serve.py` | `page/` at `/coop/` and `/dip/` with those headers and the same stream at `/stream/`, over https with `--cert`/`--key`; `--echo-port` adds a desktop echo |
 | `smoke.mjs` | the page in desktop Chromium through `serve.py`, the two message carriers answered by page-side echoes: see Run |
+| `emulator_run.py`, `.github/workflows/android-probe-loopback-fix.yml` | both APKs built with their checksums, every load run on an Android 16 emulator by a tap at each button's place: see Emulator |
 
 ## Two builds
 
@@ -140,7 +142,8 @@ reaches the phone.
    I1, *empty allowlist* I3, the cleartext default build W2, the typed URL (step 2) W3; every app load in *App shell
    probe* also answers W1 (the WebSocket), S1 (the stream) and M1 (the reply proxy). No load answers I2 (no isolation
    header); M2 is not probed (§Limits).
-   Last, in *App shell probe*, *Local links, timed* (about 25 minutes): the phone on charge, the screen on, nothing else
+   Last, in *App shell probe*, *Local links, timed* (about 25 minutes; a WebSocket that does not open is named in red at
+   the top within 20 s and left out of the run): the phone on charge, the screen on, nothing else
    in front; it answers the local link cost study's W1t, S1t, S1f and M1t, and times the shared buffer and the message
    port without a band. W1r's read sizes are the network service's and reach neither the page nor the app: they need a
    net log taken outside the probe, and are unanswered without one.
@@ -148,16 +151,40 @@ reaches the phone.
    `python3 serve.py --bind 0.0.0.0 --port 8460 --cert fullchain.pem --key privkey.pem`, then type
    `https://<name>:8460/dip/index.html` and *Page from this URL*. The app adds that origin to the allowlist.
 3. `adb pull` the rows. Record the phone's model and its WebView version from the row, nothing else about the phone.
- Desktop smoke test, no phone: `node smoke.mjs [OUT.json]` (Playwright with its Chromium). Four loads: `/coop/` and
+ Desktop smoke test, no phone: `node smoke.mjs [OUT.json]` (Playwright with its Chromium). Five loads: `/coop/` and
 `/dip/` with `serve.py`'s echo, then `/dip/` with no WebSocket whose page-side echoes change one byte, then
 `/dip/links.html` shortened to 2 rounds of 3 frames and a fill of 8, every ask answered by `serve.py` or a page-side
 stand-in, with a stand-in `probeApp` whose clock runs an hour ahead and which leaves each link a minute-old stamp; it must
 visit every link every round in the rotated order, see the held body end after its pause, count a stamp for every frame
-asked, and map every stand-in-stamped paced frame to a time within -1 ms and half the pace. The page-side
+asked, and map every stand-in-stamped paced frame to a time within -1 ms and half the pace; last, the same page of one
+round whose stand-in WebSocket URL has no listener, which must say so on the page, record why in `webSocketOpened`, and
+time the other five links. The page-side
 echoes answer only an `ArrayBuffer`, as the app's two carriers do. It exits 0 when every load is isolated, the
 stream's first chunk reaches the reader before half its end time, every size of every carrier comes back exact in the
 first two loads, and none does in the third. It binds ports 8461 and 8462: rerun within a minute in a cloud container
 and the echo's bind fails on the last run's `TIME_WAIT` (seen 2026-12-21).
+
+## Emulator
+
+`.github/workflows/android-probe-loopback-fix.yml` runs on a push to its branch: both APKs and the unit tests, the APKs'
+SHA-256 kept with the toolchain, the listener test run once more against an echo bound to `::1` (it must fail), then
+`emulator_run.py` on an Android 16 (API 36) x86_64 emulator, the image's own WebView: every load of §Run, the timed links
+in both builds, each button tapped at the middle of its bounds as `uiautomator` reports them (`<load>-tap.txt`), so a
+title bar drawn over a button takes the tap and the load writes no row. Behaviour only: no time from it is a phone's.
+
+**Why the phone's first sitting met the wrong address and the emulator did not** (2026-12-23). Android's libcore
+changes `InetAddress.getLoopbackAddress()` (`ojluni/src/main/java/java/net/InetAddress.java`, main, read 2026-12-23):
+"// Android-changed: Always returns IPv6 loopback address in Android." `return impl.loopbackAddresses()[0];`, and
+`Inet6AddressImpl.loopbackAddresses()` is `new InetAddress[]{Inet6Address.LOOPBACK, Inet4Address.LOOPBACK}`: `::1`.
+The JVM where the unit tests run returns `127.0.0.1` (measured here: OpenJDK, with and without
+`-Djava.net.preferIPv6Addresses=true`), so the tests passed. The emulator did show it: its setup run found the echo on
+`::1` only and the fix went on that run's branch (`claude/local-link-emulator`, `eeb73a6e3`), never onto this one, from
+which the phone's APKs were built (`349dd3fed`). The emulator's later runs were of the fixed build. A listener for a
+page is bound to the address the page dials, by number, and hands the page that URL.
+
+Since targetSdk 35 a window is drawn edge to edge; the theme's action bar then covered the first two buttons on
+Android 16. The app has no action bar (its name heads the start screen) and its views sit inside the system bars
+(`fitsSystemWindows`).
 
 ## Limits
 

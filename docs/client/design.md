@@ -36,7 +36,7 @@ pairing, WebCodecs first for AV1 with dav1d-WASM after a refusal, the label and 
 of coded frames, in the downloader, on by default (2026-12-01). Pixels cross in a transferred `ArrayBuffer` by default
 since 2026-12-03 (`pixels: "shared"` is the lab's old arm, [`evidence/navigation-memory.md`](evidence/navigation-memory.md) §7).
 The cine runs on the view worker's own timer (`client/view/clock.js`, source `timeout`); the other tick sources
-(`raf`, `channel`, `wait`, the page's posted ticks) are a lab's only. Not built: M5's ring of frame slots, proposed for the owner and in no setting of the client; its status:
+are a lab's only: the page's posted ticks. `raf`, `channel` and `wait` were deleted 2026-12-22, unrun since 2026-11-19 (last at `b1c7a996f`). Not built: M5's ring of frame slots, proposed for the owner and in no setting of the client; its status:
 [`evidence/speed-of-the-assembled-design.md`](evidence/speed-of-the-assembled-design.md). Native has the same modules
 on threads ([`../native/README.md`](../native/README.md) §Built). The page's code: [`../../client/README.md`](../../client/README.md).
 
@@ -44,6 +44,7 @@ on threads ([`../native/README.md`](../native/README.md) §Built). The page's co
 
 * One owner per frame: the downloader owns what is owed (asked, in flight, decoding, unacked), the store what is held; it changes owner at the ack.
 * No frame is lost silently: a crash, an unreadable delivery or a decode that never returns ends in a re-decode or a loud failure.
+* A group broken mid-way (G > 1: its decoder lost, a decode failed) is decoded again from its keyframe on a new decoder, once a group a visit: [`../reviews/hidden-page-decode.md`](../reviews/hidden-page-decode.md) §3.
 * The controller decides what is wanted; the store decides from where; only the store sends the view's downloader a want (the controller asks the exact series' downloader itself, `#fetchExact`, and reads the counters for `?telemetry=1`).
 * The want stays ordered down to the wire; the server does not reorder ([`../adr/reject-server-ordering.md`](../adr/reject-server-ordering.md)).
 * A frame is (series, index, metadata version); the generation steps only when the series or its version changes.
@@ -57,6 +58,7 @@ on threads ([`../native/README.md`](../native/README.md) §Built). The page's co
 * A slice asked exact has one picture, the exact one: once checked, its exact frame takes the slice's place in the store, its view frame let go and never painted again (*changed 2026-12-03*, Amendment 13; it was held beside the store, never in it, until the reader left the slice); its exact series' downloader keeps its coded bytes like any other (Amendment 1, 2026-11-30: "I don't see a reason why not to cache the lossless frame too").
 * Every option still under investigation is a setting whose default is the tip's behaviour, until its rule decides it.
 * Lab settings never load in a product module, and the web image refuses them by name.
+* A page left (`pagehide`) closes its sessions, the page to each downloader directly; one restored from the back-forward cache reloads ([`../transport/evidence/admission.md`](../transport/evidence/admission.md) §2026-12-22).
 
 ## Decided
 
@@ -67,13 +69,14 @@ they start with `../`.
 | --- | --- | --- |
 | An unsplit unsigned plane with no offset leaves the decoder by a native copy a row, then its range (the native pack), on WebCodecs and dav1d-WASM; the copy buffer stays fresh a decode (*the rule*: no regression, A/A resolved) | 2026-12-05 | [`copying-a-frame-out-of-the-decoder.md`](evidence/copying-a-frame-out-of-the-decoder.md) §3.5 |
 | An OPFS cache for both web clients, no re-decoding (*superseded 2026-11-30*: re-decoding from local coded bytes is allowed for the cache, Amendment 1, "Yeah. At this point, we don't know which one is going to win") | 2026-10-10 | [`cache-in-opfs.md`](evidence/cache-in-opfs.md) |
-| The cache keeps coded bytes, in the downloader, OPFS by `createWritable` a file a frame, memory where refused, no eviction; decoded frames measured as an arm later | 2026-12-01 | [`cache-plan.md`](evidence/cache-plan.md) §11, built §11.15 |
+| The cache keeps coded bytes, in the downloader, OPFS by `createWritable` a file a frame, memory where refused, no eviction; decoded frames measured as an arm later | 2026-12-01 | [`cache-plan.md`](evidence/cache-plan.md) §11, built §11.15; its pass over the want only on need, §11.17, and no further than the decoders take, §11.18; the rest located, not cut, §11.19 |
 | The page stays in the pixel path unless a measured cost says otherwise; the checks stay on, the cache read's re-check included | 2026-10-11 | [`page-out-of-pixel-path.md`](evidence/page-out-of-pixel-path.md) §8 |
 | The downloader re-asks the rest of a fill on the asked frame's head (`refill: "head"`); *the rule* | 2026-10-15 | [`re-asking-the-fill-after-an-ask.md`](evidence/re-asking-the-fill-after-an-ask.md) |
 | Two product clients, TS and WASM | 2026-10-16 | [`../CLIENTS.md`](../CLIENTS.md) |
 | The page names its client and transport in its HTML; a trusted deployment reads no transport file (not built here) | 2026-10-19 | `claude/page-without-transport-file:docs/CLIENTS.md` |
 | Client telemetry is for production too, sampled | 2026-10-23 | [`what-a-load-report-sends.md`](evidence/what-a-load-report-sends.md) |
 | The view worker's shape: frames never return to the main thread; VOI part of paint; paint first; the store never decides a paint and alone asks the downloader | 2026-10-28 | [`view-worker-design.md`](evidence/view-worker-design.md) §Target |
+| A switch keeps the paint's textures while the frame's size and format hold, and its window table while its key (the window, photometric, rescale, the frame's bits, sign, components and depth cut) holds: 1 table and 3 textures a session (built on `claude/paint-reuse`, not merged) | 2026-12-22 | [`paint-reuse.md`](evidence/paint-reuse.md) |
 | The red team's revision: an ordered want, versioned frames, credits (*not built*: no count of dispatched unacked frames; a decoder takes at most two at a time, `perDecoder`, freed at its `done`), writes off thread, one `failed {scope, reason}`, eviction only over budget | 2026-10-29 | [`view-worker-design.md`](evidence/view-worker-design.md) §Review: the red team |
 | The ring of slots is a merge candidate once its mechanism is understood | 2026-10-30 | [`frame-memory-ownership.md`](evidence/frame-memory-ownership.md) *How the ring works* |
 | Build the core architecture with the simple cine only, on one branch; every option a setting defaulting to today | 2026-10-30 | [`speed-of-the-assembled-design.md`](evidence/speed-of-the-assembled-design.md) §The core, assembled |
@@ -93,8 +96,8 @@ they start with `../`.
 | The application loads while the series loads, as when a reader opens a study's URL directly; no listing view | 2026-11-11 | `e5b20cba:docs/lines/optimal-quality.md` §Decisions, afternoon |
 | AV1 tiles wait; HTJ2K with tiles and resolution levels matched to the screen, for DBT and other large matrices, is investigated and compared with this approach (*decided 2026-12-01*: the resolution preview, rows below; tiles still wait) | 2026-11-11 | the same; [`exact-frame-by-htj2k-layout.md`](evidence/exact-frame-by-htj2k-layout.md) |
 | The integrity and coding-error check is a proposal (#368), the owner's to decide | 2026-11-11 | `claude/oq-integrity-build:docs/reviews/oq-integrity.md` |
-| `cubic-restart` the default congestion controller; `bbr` and `bbr-bound` stay options; real-world runs decide | 2026-11-11 | [`../transport/transport-conclusions.md`](../transport/transport-conclusions.md) §1 |
-| Mobile on lossy wireless; no TCP for the fill unless proven; fill and on-demand latency optimized separately; resilience parked | 2026-11-11 | `claude/work-ledger:docs/queue-2026-11-10.md` |
+| `cubic-restart` the default congestion controller; `bbr` and `bbr-bound` stay options; real-world runs decide (*superseded 2026-12-11*: `bbr` is the build's default, `cubic-restart` an option, [`../transport/design.md`](../transport/design.md) §Decided) | 2026-11-11 | [`../transport/transport-conclusions.md`](../transport/transport-conclusions.md) §1 |
+| Mobile on lossy wireless; no TCP for the fill unless proven; fill and on-demand latency optimized separately; resilience parked (*superseded 2026-12-20*: keeping the session across a network change is an open question since 2026-12-20, theory from sources and code only, nothing run, [`network-change.md`](../transport/evidence/network-change.md)) | 2026-11-11 | `claude/work-ledger:docs/queue-2026-11-10.md` |
 | Telemetry off by default (rate 0); the frame clock kept | 2026-11-11 | the same |
 | Telemetry is essential and built now, sampled; one implementation per job, so the phone's beacon becomes a switch over the load report | 2026-11-11 | [`what-a-load-report-sends.md`](evidence/what-a-load-report-sends.md) |
 | The core design reaches `main`; then two weeks with no merges but those the owner names, one question a branch and a draft PR | 2026-11-11 | [`../lines/release.md`](../lines/release.md) |
@@ -126,7 +129,10 @@ they start with `../`.
 | On a touch screen one finger on the picture scrolls the slices by the distance it moves (8 CSS px a slice, every series), every slice in turn; two fingers pinch and pan; a button turns one finger into window and level | 2026-12-03, the owner | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 14; [`finger-scroll.md`](evidence/finger-scroll.md) (built, not tried on a phone) |
 | An AV1 view's link from the list carries the dial's six fields where the host's certificate is trusted, and the page dials before its metadata lands, checking them, and its port against the transport file, when both land: about one round trip off the open (*measured*, one container, a synthetic 24-frame study) | 2026-12-04, by the cell's rule | [`open-dial-first.md`](evidence/open-dial-first.md) |
 | The page preloads the decoder manifest its dial waits for, so it lands beside the first modules: about one round trip off a direct open whose code is not cached, a tie with the code cached (*measured*, one container, a synthetic 24-frame study, a dialling link) | 2026-12-06, by the cell's rule, adopted with no regression | [`manifest-preload.md`](evidence/manifest-preload.md) |
-| Once two steps agree, the memory window runs three ahead of the reader for each one behind, kept through a stop and a one-step turn, the held groups first after a one-step turn, a jump asked around the new frame at once (*built*; *measured*: a tie or better on every leg it changes, up to 8 % less wait back over the frames kept and 10–15 % fewer bytes at G 1; one forward leg at G 8, where both builds ask the same frames, past its rule by 0.3 %, decided a tie: both builds ask the same frames there; one DBT volume, one emulated link, software decode) | 2026-12-18, the owner | [`evidence/ask-model.md`](evidence/ask-model.md) §15 |
+| Once two steps agree, the memory window runs three ahead of the reader for each one behind, kept through a stop and a one-step turn, the held groups first after a one-step turn, a jump asked around the new frame at once (*built*; *measured*: a tie or better on every leg it changes, up to 8 % less wait back over the frames kept and 10–15 % fewer bytes at G 1; one forward leg at G 8, where both builds ask the same frames, past its rule by 0.3 %, decided a tie: both builds ask the same frames there; one DBT volume, one emulated link, software decode). Under windows of 4 to 32 frames *nearby* holds the order's frames at every gesture and sends each frame once, the exact series over a link slower than the steps included; a want held by a re-dial is set before it, in its place among the acks (*measured* 2026-12-24, one 64-frame cine, G 8 and G 1, loopback and one emulated link, headless Chromium; the re-dial in the Node harness only; [`evidence/nearby-small-window.md`](evidence/nearby-small-window.md)) | 2026-12-18, the owner | [`evidence/ask-model.md`](evidence/ask-model.md) §15 |
+| On Apple devices the two latest major versions are assumed: iOS and iPadOS 26 and 27 now; 26.0 to 26.3 lack WebTransport and get the WebSocket client unless the link names another (Chromium, not Safari); macOS's reading open | 2026-12-23 | [`../CLIENTS.md`](../CLIENTS.md) §Apple versions the product assumes |
+| A fill's next run is issued when the run's last owed frame lands, not its frame `to`: a run's frames land in any order, and a run from a frame in flight sends it twice (*built*, draft PR 774; *the rule*, the fix alone on the trial's downloader, measured on an LTE stand-in: a frame written twice in 0 of 12 visits against 10 of 12, the refill end −143 ms [−220, −100], bytes 1.002× sent for each byte needed against 1.050×) | 2026-12-23 | [`next-run-after-its-frames.md`](evidence/next-run-after-its-frames.md) |
+| A dial issues the run wanted during it once, not once for each command that waited on it (*built*, draft PR 822; measured, the downloader driven after an ask, 20 Mbit/s and 60 ms: a frame read twice in 0 of 4 tries against 4 of 4, bytes 1.06× read for each byte needed against 1.29×, the rest frames of a run the reader left) | 2026-12-24 | [`a-run-waiting-on-a-dial.md`](evidence/a-run-waiting-on-a-dial.md) |
 
 ## Known limits
 
@@ -168,6 +174,23 @@ laptop, home Wi-Fi). The largest fixture is `dbts_b1`, 107 MB exact, while large
 verdict here reaches a multi-gigabyte series. Transport itself (HTJ2K alone against TCP-based
 stacks, WebSocket included) is another subject (the owner, 2026-11-14).
 
+**The memory window by device** (the owner, 2026-12-24). Options: the constant 256 MiB; by device class (`deviceMemory`,
+Chrome only); shrinking when hidden, on a failed allocation or on a system warning. *So far:* a page sees no free memory and no
+warning in any browser (*sources*); *measured* in one container on `dbts_b_max` (26 MiB frames): the tab is about 430 MiB plus
+the window, a cine 130–330 more, and a tab short of memory is killed with nothing seen first (33 of 33); a window past 9 frames
+bought only near returns. *Recommended, provisional:* keep the constant, add the report's memory fields, decide the class on
+the phone check ([`memory-window-by-device.md`](evidence/memory-window-by-device.md) §6, §7).
+In an app shell, the page could take its window's bytes from its host, which reads the device: Android and the desktops, not
+iOS (*theory*, [`../native/evidence/memory-that-follows-the-device.md`](../native/evidence/memory-that-follows-the-device.md) §4).
+
+**One downloader or two** (the owner, 2026-12-22). Today an optimal-quality series and its exact series each have a
+downloader and a session, because the wire names one series a session. Options: one worker holding both sessions, one
+session naming the series, the second session opened on the first press. *So far, theory:* only one session changes what
+the press waits for (one controller, the exact stream ranked first), at a wire, server and client cost; one worker gives the
+reader nothing, and the late session spares an idle worker, session and decoder at a dial on the press, the decoder being the
+lazy decoder's to take without one (*corrected 2026-12-22:* "give the reader nothing" for both). *Decides:* the lab's one-connection C re-run under BBR against the pause's winner,
+after the pause measurement ([`one-downloader.md`](evidence/one-downloader.md) §5).
+
 **Which delivery, on which link and series.** *Decided 2026-12-01* (§Decided): three deliveries, each selectable
 from the URL, the AV1 view first the default. *Open:* where each wins. *Theory*, nothing run
 (`claude/link-profiles-map:docs/transport/link-profiles.md` §5–§7, 2026-12-02): on the round's phone with `dbts_b1`
@@ -192,13 +215,22 @@ phone where an arm's regime changes; one table per profile, in the repository. *
 The profiles and each arm's regime on them, from sources: [`../transport/link-profiles.md`](../transport/link-profiles.md)
 (2026-11-14).
 
+**Whether a stall reads the stack's round trip.** A stall is called by waiting out silence, `getStats()` having been taken as
+absent from Chrome ([`../adr/client-window-depth.md`](../adr/client-window-depth.md)); [`engines.md`](../decode/engines.md) §Measured, row 3, records it present on Chromium 160.0.8173.0, a
+pre-release build (`smoothedRtt`, `minRtt`, `rttVariation`, `estimatedSendRate`), and on Firefox. *Options:* silence
+alone; the stack's RTT where `getStats()` resolves, silence elsewhere. *Theory:* the RTT shortens the wait before a
+stall is called on a link whose round trip is known. *Decides:* a stable Chromium's `getStats()`, then a stall timed
+both ways. *So far:* nothing run.
+
 **The copy out of the browser's decoder, on a phone.** The native pack is decided on a cloud host (row in *Decided*); whether it
 gains as much on a phone's memory bandwidth and collector is open. *Decides:* the phone's cell,
 [`copying-a-frame-out-of-the-decoder.md`](evidence/copying-a-frame-out-of-the-decoder.md) §4, one command.
 
 **Where the cache keeps frames.** OPFS, IndexedDB, Cache Storage, Storage Buckets or memory only; decoded samples (no
 decode on reopen) or coded bytes (a decode on every reopen, which the 2026-10-10 rule excludes). *Leaning*, theory
-only ([`cache-options.md`](evidence/cache-options.md)): OPFS as built, decoded samples. *Decides:* a phone's cold read
+only ([`cache-options.md`](evidence/cache-options.md)): OPFS as built, decoded samples. *Corrected 2026-12-23:* the
+2026-10-10 rule was lifted 2026-11-30 and coded bytes in OPFS decided and built 2026-12-01 (§Decided, this page); what
+stays open is decoded frames per device. *Decides:* a phone's cold read
 and check of one decoded frame, measured against its decode. *So far:* no cache writer arm passed on either engine
 ([`cache-io-thread.md`](evidence/cache-io-thread.md)); the ring of slots qualifies on both under the amended bar, its
 build waiting for review ([`frame-memory-ownership.md`](evidence/frame-memory-ownership.md)); per-engine limits in
@@ -290,6 +322,15 @@ owner's: an ask during a fill ([`ask-during-a-fill.md`](evidence/ask-during-a-fi
 ([`what-a-scroll-ahead-asks.md`](evidence/what-a-scroll-ahead-asks.md)), an ask behind the decoders
 ([`ask-behind-a-decoder-queue.md`](evidence/ask-behind-a-decoder-queue.md)).
 
+**The default's keep depth** (the owner, 2026-12-22: is K = 0 the best default). Options: K = 0 (*nearby*), seconds of
+link (*wider*, 10 s; 2 s), frames or MB, the rest under a size, K only one way. *Theory:* K moves nothing where the series
+fits its memory window; on several GB, seconds of link are a few frames. *Decides:* a K that removes a wait of 100 ms or
+more and costs no jump over 50 ms. *Evidence (measured, one series and link, 2026-12-22):* every K removes 0.35 to 1.3 s on
+a scroll, a silence and a return, and costs a far jump while it keeps about 80 ms; K only one way (2 s, after two steps the
+same way) removes 0.8 s on a scroll at no cost to either jump under `cubic-restart`, so it is proposed to the owner as
+the default, its MB beside it, scoped to that controller (T1); under `bbr` K = 0 stands
+([`keep-ahead-depth.md`](evidence/keep-ahead-depth.md) §8, §9.2.1).
+
 **On demand past the decoder's rate** (§Known limits; the owner, 2026-12-18: documented now, designed later). Options,
 each *theory*, nothing run: (a) a late frame painted when it is nearer the reader's position than the one shown, so a
 fast scroll shows more of its path, at a paint each; (b) the frames passed let go at once, so on demand holds about one
@@ -297,6 +338,17 @@ frame and no scattered ones, and a step back decodes again; (c) the frames aroun
 kept copies, with no network use (the owner's idea, the first candidate), so a scroll near the reader waits on no
 decode, at the memory and decoder work *nearby* spends, without its link use. *Decides:* a timed scroll over kept
 frames at several speeds: each step's wait and the frames painted against the steps. *Evidence:* none yet.
+
+**Safari holds the view worker after a paint.** On two macOS runner images (virtual GPUs), Safari 27.2's view worker
+runs nothing for about 15 s after a context's first or second paint, inside no call, and Safari drops the WebGL2
+context 0–0.6 s after it runs again; the asks wait behind it. At the transferred canvas's hand-off (*derived*; shown on
+a stand-in). The painter repaints once the context is restored, and the restored context holds again at its next
+paint (*measured*, 4 of 4). A kept drawing buffer does not free it; an `ImageBitmap` hand-off to a `bitmaprenderer`
+canvas did, on the stand-in (6 of 6; [`where-safari-holds-the-asks.md`](evidence/where-safari-holds-the-asks.md)
+§8–§13). The release at `b0faea90a` does the same in Safari 27.2 on both images, over both transports: every frame
+exact, a wait of about 15 s at the second step, at a jump and at most returns (*measured*,
+[`safari-draws-the-release.md`](evidence/safari-draws-the-release.md) §4). *Open:* whether a real Apple GPU holds; the bitmap hand-off (§11, proposed), owed on these runners.
+*Decides:* its design's review; the owner's steps on a Mac or iPhone say whether readers are hit.
 
 **The view worker's open table**, seven questions, each with what decides it
 ([`view-worker-design.md`](evidence/view-worker-design.md) §Target; the cine clock:
@@ -337,13 +389,19 @@ refusal. Kept against the audit: `refuseWebCodecs`, the demo check's lever for t
 6. The ring's Firefox result was run on Firefox 155, not the 159 its bar was set on
    ([`frame-memory-ownership.md`](evidence/frame-memory-ownership.md)).
 
-**Elsewhere:** the viewer's code fetched while the list is read: about three round trips off a first visit's click, a tie on a second, 0.4 MB a list visit on an empty cache (*measured*, one synthetic study, not merged; [`list-preload.md`](evidence/list-preload.md)); native's open items ([`../lines/native.md`](../lines/native.md); its evidence is `evidence/native-*.md`); dav1d fetched only when WebCodecs refuses ([`dav1d-fetched-on-need.md`](evidence/dav1d-fetched-on-need.md),
+**Elsewhere:** the viewer's code fetched while the list is read: about three round trips off a first visit's click, a tie on a second, 0.4 MB a list visit on an empty cache (*measured*, one synthetic study, not merged; [`list-preload.md`](evidence/list-preload.md)); native's open items ([`../lines/native.md`](../lines/native.md); its evidence is `evidence/native-*.md`); dav1d fetched only when WebCodecs refuses, built and all three rules met on the product's viewer, −253 to −263 ms to the first picture accepted, none lost refused; the series list still warms dav1d (*measured* 2026-12-22, one cloud host, two DBT volumes, views opened cold; in review, not merged; [`dav1d-fetched-on-need.md`](evidence/dav1d-fetched-on-need.md),
 [`av1-cold-open-depth-hint.md`](evidence/av1-cold-open-depth-hint.md)); a wake before the exact ask
 ([`wake-before-lossless.md`](evidence/wake-before-lossless.md)); the WebGL painter on a real GPU; Firefox and WebKit
 ([`browser-av1-profile-support.md`](evidence/browser-av1-profile-support.md),
 [`browser-decode-routes.md`](evidence/browser-decode-routes.md); each result per engine: [`../decode/engines.md`](../decode/engines.md)); `sf.jxl` and G > 1 for AV1 cine from the PCS
 contract ([`../lines/codecs.md`](../lines/codecs.md)); the reviews' and proposals' open items in
 [`../lines/client.md`](../lines/client.md).
+
+**A return to a seen frame under *nearby*.** The old run's frames, landing outside the want, decode beside the return's
+own and double its decode on three cores (*measured*, [`return-seen-wait.md`](evidence/return-seen-wait.md) §4). A
+change that holds them back while the want decodes is **proposed** (2026-12-22, a pre-registered rank test, §11 to §12
+there): F's returns faster than today's (P 0.64, p 0.017) with no cost on the jump or the scroll cells, on one series,
+one link and a 4-core container; its gain on a phone is not measured.
 
 **What series that are not cine-like get.** Not stated yet. *So far (2026-11-22), theory and sources only*
 ([`non-cine-series.md`](evidence/non-cine-series.md)): three classes, not one. A large single frame at 12 bits or
@@ -354,3 +412,14 @@ stills are a stack of exact frames once the ingest admits a real series (mixed s
 source: refused today). Over 12 bits waits with tiles (2026-10-10). A frame larger than the device's largest texture
 is refused by name, the canvas cleared (*corrected 2026-12-01*: it painted nothing and said nothing;
 [`../../client/paint/README.md`](../../client/paint/README.md) §The contract). *Decides:* the `non-cine-series` page, then the owner.
+
+**Whether the deploy keeps the cross-origin isolation headers.** Nothing the product runs needs isolation (2026-12-22,
+read, not run: [`isolation-need.md`](evidence/isolation-need.md)); the lab's `wait` clock and `pixels: "shared"` do.
+Keeping them costs a viewer framed by, or opened from, another origin's page (derived from the browsers' rules) and buys
+the product nothing. *Decides:* the owner.
+
+**One name per concept in the page's start messages.** *transport* names the transport file's URL, its contents and
+the client's module; `levels` reaches the decoder apart from `groupLength`; *decode* is D in the view's start and
+"deliver coded" in the downloader's. Options per item: rename, leave. *Proposed 2026-12-22, read, nothing built:* the
+URL one name and `levels` once, about 17 lines, nothing a deployment sees; the rest optional or left
+([`transport-and-decode-names.md`](evidence/transport-and-decode-names.md)). *Decides:* the owner's review.

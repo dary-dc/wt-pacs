@@ -1,0 +1,22 @@
+== base
+ platform IOSSIMULATOR
+    minos 15.1
+      sdk 15.5
+{"CFBundleShortVersionString":"0.1","CFBundleIdentifier":"net.wtpacs.composeapp","UILaunchScreen":{},"CADisableMinimumFrameDurationOnPhone":true,"CFBundleName":"ComposeApp","UIDeviceFamily":[1],"CFBundleExecutable":"ComposeAppIos","CFBundlePackageType":"APPL","MinimumOSVersion":"15.1","CFBundleVersion":"1"}
+== plist
+ platform IOSSIMULATOR
+    minos 15.1
+      sdk 15.5
+{"CFBundleName":"ComposeApp","DTXcode":"1640","DTSDKName":"iphonesimulator18.5","DTSDKBuild":"22F76","CFBundleVersion":"1","BuildMachineOSBuild":"24H241","DTPlatformName":"iphonesimulator","CFBundlePackageType":"APPL","CFBundleShortVersionString":"0.1","CFBundleSupportedPlatforms":["iPhoneSimulator"],"UILaunchScreen":{},"CFBundleExecutable":"ComposeAppIos","DTCompiler":"com.apple.compilers.llvm.clang.1_0","MinimumOSVersion":"15.1","CFBundleIdentifier":"net.wtpacs.composeapp","UIDeviceFamily":[1],"DTPlatformVersion":"18.5","DTXcodeBuild":"16F6","CADisableMinimumFrameDurationOnPhone":true,"DTPlatformBuild":"22F76"}
+== minos
+variants/minos/ComposeApp.app/ComposeAppIos:
+ platform IOSSIMULATOR
+    minos 18.0
+      sdk 15.5
+{"CFBundleShortVersionString":"0.1","CFBundleIdentifier":"net.wtpacs.composeapp","UILaunchScreen":{},"CADisableMinimumFrameDurationOnPhone":true,"CFBundleName":"ComposeApp","UIDeviceFamily":[1],"CFBundleExecutable":"ComposeAppIos","CFBundlePackageType":"APPL","MinimumOSVersion":"15.1","CFBundleVersion":"1"}
+== sdk
+variants/sdk/ComposeApp.app/ComposeAppIos:
+ platform IOSSIMULATOR
+    minos 15.1
+      sdk 18.5
+{"CFBundleShortVersionString":"0.1","CFBundleIdentifier":"net.wtpacs.composeapp","UILaunchScreen":{},"CADisableMinimumFrameDurationOnPhone":true,"CFBundleName":"ComposeApp","UIDeviceFamily":[1],"CFBundleExecutable":"ComposeAppIos","CFBundlePackageType":"APPL","MinimumOSVersion":"15.1","CFBundleVersion":"1"}

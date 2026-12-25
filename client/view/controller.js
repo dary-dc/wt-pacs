@@ -72,10 +72,14 @@ export function openingWant(n, { decode, keepMs }, w, g = 1) {
   return order.slice(0, decodedCount(order, Math.min(decode, w), g));
 }
 
-/** The memory window a view holds by default, in frames: the series' whole decoded frames that fit in 256 MiB; a sample is one byte at 8 bits or in colour, else two. */
-export function memoryWindow({ width, height, channels = 1, bitsStored }) {
-  const sample = channels === 3 || bitsStored <= 8 ? 1 : 2;
-  const w = Math.floor(VIEW_MEMORY / (width * height * channels * sample));
+/** A whole decoded frame's bytes, NaN where the metadata has no size: a sample is one byte at 8 bits or in colour, else two. */
+export function decodedBytes({ width, height, channels = 1, bitsStored }) {
+  return width * height * channels * (channels === 3 || bitsStored <= 8 ? 1 : 2);
+}
+
+/** The memory window a view holds by default, in frames: the series' whole decoded frames that fit in 256 MiB. */
+export function memoryWindow(meta) {
+  const w = Math.floor(VIEW_MEMORY / decodedBytes(meta));
   // Metadata without the frame's size bounds nothing.
   return Number.isNaN(w) ? Infinity : w;
 }
@@ -102,6 +106,8 @@ export class Controller {
   #group;
   /** The groups the last want decoded: wantOrder's `held`. */
   #heldGroups = new Set();
+  /** The last want's decoded part: the fill. */
+  #fill = null;
   /** The last step's sign; wantOrder's `toward`, set once two steps in a row agree and kept through a stop or a turn of one step. */
   #lastStep = 0;
   #toward = 0;
@@ -296,6 +302,7 @@ export class Controller {
   want() {
     const { order, decode } = this.#parts();
     this.#heldGroups = new Set(order.slice(0, decode).map((i) => Math.floor(i / this.#group)));
+    this.#fill = order.slice(0, decode);
     if (!this.#level) {
       this.decodeFirst = decode;
       return order;
@@ -357,11 +364,17 @@ export class Controller {
   /** The fill's frames here: the window's held. */
   #have() {
     if (this.#oneFrame) return this.#wholes;
-    return this.want().slice(0, this.decodeFirst).filter((k) => k === this.#whole(k % this.#n) && this.store.has(k)).length;
+    return this.#filling().filter((i) => this.store.has(this.#whole(i))).length;
   }
 
   #fillSize() {
-    return this.#parts().decode;
+    return this.#filling().length;
+  }
+
+  /** The order moves only on a want, so the fill is the last want's. */
+  #filling() {
+    if (!this.#fill) this.want();
+    return this.#fill;
   }
 
   /** Held, or withheld and so painted as nothing. */
@@ -461,7 +474,7 @@ export class Controller {
     if (lost) {
       this.store.lost(i);
       if (this.#rewant) return;
-      this.#emit("failed", { scope: "frame", i, reason: `${reason}; asked again` });
+      this.#emit("failed", { scope: "frame", i: i % this.#n, reason: `${reason}; asked again` });
       this.#rewant = setTimeout(() => ((this.#rewant = null), this.store.want(this.want(), this.decodeFirst)), this.#retryMs);
       return;
     }
@@ -526,6 +539,6 @@ export class Controller {
       if (flip) samples[samples.length >> 1] ^= 1;
       frames.push({ i, page: arrived, lastByte: info.stamps?.lastByte, decoded: info.stamps?.decodeEnd, mediaReads: info.stamps?.mediaReads, exact: info.exact, route: info.route, painted, sha: await sha256Hex(samples) });
     }
-    return { frames, firstShownMs: this.firstShownMs, fillMs: this.fillMs, stats: this.client.stats(), boot };
+    return { frames, firstShownMs: this.firstShownMs, fillMs: this.fillMs, stats: { ...this.client.stats(), resumedAt: (await this.client.telemetry()).resumedAt }, boot };
   }
 }

@@ -20,6 +20,8 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import bytes as run  # noqa: E402
+sys.path.insert(0, str(HERE.parent / "tools"))
+import lossless as lossless_ingest  # noqa: E402
 from bytes import AOM, Middle, aomenc_args, forms, htj2k_residual, ingest, obu, write_y4m, y4m_frames  # noqa: E402
 
 GROUPS = (1, 8, 16, 0)
@@ -96,7 +98,7 @@ def residual(build, d, s, form, frames, row):
 def lossless(build, out, s, codec, preset):
     d = out / s.name / ("htj2k" if codec == "htj2k" else "lossless")
     d.mkdir(parents=True, exist_ok=True)
-    payloads = ingest.coded(build, s, s.n, codec, 4, "optimized", None, preset)
+    payloads = ingest.coded(build, s, s.n, codec, 4) if codec == "htj2k" else lossless_ingest.coded(build, s, s.n, 4, "optimized", None, preset)
     for i, data in payloads:
         (d / f"{i:03d}.{'j2c' if codec == 'htj2k' else 'av1'}").write_bytes(data)
     want = next(r[2] for r in map(json.loads, (HERE / "results/lossless.jsonl").open()) if r[:2] == [s.name, codec])

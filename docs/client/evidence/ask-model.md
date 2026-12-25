@@ -123,7 +123,9 @@ unsourced; the rule takes it as the start of the path and needs nothing else.
 * **Two options the arithmetic offers, named and not pursued:** holding the *coded* bytes of frames outside the
   window (the view is 464 KB a frame against 17 MB decoded, ×37, D), so a return costs a decode and no round trip;
   and holding frames at the screen's size. The first reopens "no re-decoding" (2026-10-10), the second "no
-  low-resolution preview" (§10).
+  low-resolution preview" (§10). *Corrected 2026-12-23:* "no re-decoding" was lifted 2026-11-30 and the coded-bytes
+  cache built 2026-12-01; a resolution preview no smaller than the screen is a delivery since 2026-12-01
+  ([`../design.md`](../design.md) §Decided).
 
 ### 3.4 "A slice may be skipped"
 

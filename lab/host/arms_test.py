@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import arms  # noqa: E402
 
-BASE = {"server": ["--bind", "10.0.0.5", "--websocket"], "exact": ["--bind", "10.0.0.5", "--port", "4434", "--websocket"]}
+BASE = {"server": ["--bind", "10.0.0.5", "--websocket"]}
 
 
 def fake_docker(d, fail_on_up=0):
@@ -23,7 +23,7 @@ import json, sys
 from pathlib import Path
 args = sys.argv[1:]
 if "ps" in args and "--services" in args:
-    print("server\\nexact\\nweb")
+    print("server\\nweb")
 elif "config" in args:
     print({config!r})
 elif "up" in args:
@@ -31,8 +31,7 @@ elif "up" in args:
     calls = Path({str(Path(d, 'ups'))!r})
     ups = calls.read_text().splitlines() if calls.exists() else []
     services = json.loads(Path(override).read_text())["services"]
-    ups.append(json.dumps({{"server": services["server"]["command"], "exact": services["exact"]["command"],
-                           "up": args[args.index("up"):]}}))
+    ups.append(json.dumps({{"server": services["server"]["command"], "up": args[args.index("up"):]}}))
     calls.write_text("\\n".join(ups) + "\\n")
     sys.exit(1 if len(ups) == {fail_on_up} else 0)
 """)
@@ -97,8 +96,7 @@ def test_each_slot_recreates_every_server_with_its_arm_s_flags_logs_it_and_the_d
     assert r.returncode == 0, r
     b = ["--initial-window-bytes", "38400"]
     assert [u["server"] for u in ups] == [BASE["server"], BASE["server"] + b, BASE["server"] + b, BASE["server"], BASE["server"]]
-    assert [u["exact"] for u in ups] == [BASE["exact"], BASE["exact"] + b, BASE["exact"] + b, BASE["exact"], BASE["exact"]]
-    assert all({"--force-recreate", "--wait", "--no-build", "server", "exact"} <= set(u["up"]) for u in ups), ups
+    assert all({"--force-recreate", "--wait", "--no-build", "server"} <= set(u["up"]) for u in ups), ups
     assert all("web" not in u["up"] for u in ups), ups
     slots, restored = rows[:-1], rows[-1]
     assert [(s["slot"], s["block"], s["arm"]) for s in slots] == [(0, 0, "A"), (1, 0, "B"), (2, 1, "B"), (3, 1, "A")]
@@ -115,7 +113,7 @@ def test_a_switch_that_fails_still_puts_the_deploy_back():
 
 
 def test_the_runner_s_timeout_still_puts_the_deploy_back():
-    """SIGTERM, as `timeout` sends it, during a slot: the servers are recreated as deployed and the log says so."""
+    """SIGTERM, as `timeout` sends it, during a slot: the server is recreated as deployed and the log says so."""
     with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as results:
         fake_docker(d)
         env = {**os.environ, "PATH": f"{d}:{os.environ['PATH']}", "RESULTS": results, "LAB_SRC": "/src"}

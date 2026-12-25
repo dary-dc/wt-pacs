@@ -10,6 +10,14 @@ appears, so the verdict sent the phone run ahead with an arm below its best. D1 
 four Wi-Fi-appears cells are rerun (§The rounds, rerun); C0's fill is scoped and its consequence applied; two counts and
 one cause are corrected and one count added. Each correction is marked where it stands; what it replaced follows *Was*.*
 
+*Corrected in place 2026-12-23, after a reading of these rows (`docs/transport/evidence/switch-designs.md` at
+`5b6df4623` §6 item 6, on `claude/switch-best-designs`): `emulated_rows.py` timed a pace wait from a frame's **last**
+ask, and D1's re-ask on the new connection is logged as an ask, so D1's wait started after its dial and hid it. A wait
+now runs from the frame's first ask, or from the switch when that came later (*NM* §5.3's statistic), with the frame's
+landing time from the switch beside it (`land_ms`); every `runs.tsv` and `summary.tsv` linked here is recomputed from
+the same rows. No run moves in or out of its band; D1's pace medians at `S_emul` 500 ms move (§The rounds, *The waits
+from the first ask*).*
+
 ## The decision
 
 Whether each arm of *NM* §4 — C0 (do nothing), D1 (reconnect), E-os (migrate on the OS's word), E-err (migrate on a
@@ -165,6 +173,21 @@ as *NM* §4's "mobile to Wi-Fi" row has it for E-os, and 1 above at `S_emul` 500
 the band all on Wi-Fi appears"). C0's fill: on Wi-Fi appears inside in 6 of 40 and below in 34, for the same reason as
 E-os (*added*: this page reported E-os's and E-err's and not C0's); on Wi-Fi lost, the 78 runs above.
 
+**The waits from the first ask** (*corrected* 2026-12-23; *derived* from the same rows and run 50949525501's captures,
+the counts above reproduced exactly by the earlier rule first). 27 runs change their wait, all D1 at the pace: 11 and 9
+in the two `S_emul` 500 ms cells, 2 at `S_emul` 0 with 1 % loss, 5 on Wi-Fi appears (the first run's D1, since
+replaced by the rerun). Each band is drawn from the same ask, so it moves with the wait: the counts inside are
+unchanged in every cell. D1's median pace wait at `S_emul` 500 ms is **263 ms** at 0 % loss and **217 ms** at 1 %
+(*was* 108 and 108, against E-os's 190 and 315); its median band at 0 % loss is 248–368 ms (*was* 94–214). A median
+across runs mixes asks made before the switch, timed from it, with asks made after it, so it reads where the seeded
+pace put the asks, not the arm. The arms compare on the asks made in the first 600 ms after the switch, by their
+landing time from it: at 0 % loss D1 12 of 12 and E-os 11 of 11 at **691–693 ms**, C0 13 at 703–1 051, E-err 11 at
+724–855; at 1 %, D1 11 at 692–756, E-os 16 at 691–4 137 (one waited a probe timeout), C0 14 at 700–902, E-err 16 at
+709–964. At `S_emul` 500 ms D1 and E-os land a frame together: neither is one `R` faster (*NM* §4: D1 − E-os in
+`[−R, 0]`, here 0). **How a read of a switch times its waits**, the phone's sitting 3 included: from the frame's first
+ask, or from the switch when that came later, never from a re-ask, and the arms paired on the landing time of the
+frames asked before the action.
+
 ### The rounds, rerun: Wi-Fi appears with D1 make-before-break (2026-12-22, runner run 50964160084, at `3cf8ed38b`)
 
 **What changed.** The switch client's D1, at `3cf8ed38b`: while the old address is still the host's (`still_assigned`
@@ -227,7 +250,8 @@ runner type, frames of `dbts_a1-q8-g8-cut`'s sizes):
   first run's D1 took 100 ms). (*Corrected*; *was*: "The tool's D1 is not make-before-break; that row's D1 is not what
   the phone run would measure.")
 * The pace waits fall inside §4's bands in 462 of 480 runs of the first run and in 153 of 160 of the rerun; the
-  emulation gives no reason to change them before the phone run.
+  emulation gives no reason to change them before the phone run. (*Checked* 2026-12-23 with each wait from the
+  frame's first ask: the same counts.)
 * What goes to the phone run: D1 as fixed here (make-before-break while the old network stays), no C0 fill round, the
   rest as pre-registered. The phone harness carries the switch client's earlier D1 and needs the same fix.
 
@@ -248,3 +272,9 @@ server starts a moved connection at a much larger speed allowance than the paper
 picture already on its way still arrives over mobile data, so moving costs less there than predicted. No timing here is
 a phone's. The phone test can go ahead once this fix has been reviewed and the phone's copy of the program has the same
 fix.
+
+A correction, 2026-12-23: our counting started the reconnect's clock at its second request for a picture, after it had
+already spent time reconnecting, so when the network vanished for half a second the reconnect looked about 80 ms
+faster than moving the connection. Counted from the first request, the two deliver the picture at the same moment on
+the link without loss, about 0.69 s after the switch. Nothing else in the results changes, and the phone test will
+count the same way.

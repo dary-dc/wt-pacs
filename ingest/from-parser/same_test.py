@@ -95,7 +95,7 @@ def test_off_writes_the_exact_series_alone():
 
 
 def test_htj2k_needs_no_aomenc():
-    """A build without libaom codes HTJ2K and refuses AV1 by name: aomenc is asked for only when coding AV1."""
+    """A build without libaom codes HTJ2K and refuses the lossy AV1 view by name: aomenc is asked for only when coding AV1."""
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         build = tmp / "build"
@@ -108,7 +108,7 @@ def test_htj2k_needs_no_aomenc():
         except same.ingest.Refused as e:
             raise AssertionError(f"HTJ2K refused: {e}")
         try:
-            same.ingest.coded(build, s, s.n, "av1", 1)
+            same.ingest.coded(build, s, s.n, "av1", 1, lossy=(8, 1))
             raise AssertionError("AV1 coded without aomenc")
         except same.ingest.Refused as e:
             assert "aomenc" in str(e), e
