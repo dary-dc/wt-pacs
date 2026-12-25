@@ -160,6 +160,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | NATIVE-KEEP-ALIVE-LATE-ROUTE-FIX-REVIEW (appended by NATIVE-KEEP-ALIVE-LATE-ROUTE-REVIEW, 12-25) | 12-25 00:15 | NATIVE-KEEP-ALIVE-LATE-ROUTE-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 | NATIVE-C0-FILL-MOVES (appended by NATIVE-KEEP-ALIVE-LATE-ROUTE, 12-25: C0's fill no longer dies on the netem emulation) | 12-25 00:30 | — | `claude/native-c0-fill-moves` from `claude/native-keep-alive-late-route`'s tip, a draft PR into it | 12-28 20:00 |
 | NATIVE-C0-FILL-MOVES-REVIEW | 12-25 00:30 | NATIVE-C0-FILL-MOVES done | blind, §Reviews; not merged | 12-29 12:00 |
+| NATIVE-C0-FILL-MOVES-FIX (appended by NATIVE-C0-FILL-MOVES-REVIEW, 12-25: B1, the verdict applied to a server Sitting 3 does not run; m1, m4) | 12-25 03:30 | — | `claude/native-c0-fill-moves`, PR 860 updated, and the ledger's Sitting 3 | 12-28 20:00 |
+| NATIVE-C0-FILL-MOVES-FIX-REVIEW (appended by NATIVE-C0-FILL-MOVES-REVIEW, 12-25) | 12-25 03:30 | NATIVE-C0-FILL-MOVES-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | ZERO-RTT-ARM (appended by PHONE-PLAN-NATIVE, 12-24: 0-RTT cannot run, the server refuses it) | 12-24 20:35 | NATIVE-TRANSPORT-DECISION-REVIEW done | a verdict in its status file, and only if it builds, `claude/zero-rtt-arm` from `claude/native-shared-switch-parts`, draft PR into it | 12-29 12:00 |
 | ZERO-RTT-ARM-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 20:35 | ZERO-RTT-ARM done | blind, §Reviews; not merged | 12-29 20:00 |
 | RECONNECT-CASES-HOW-OFTEN (the coordinating session, 12-24: the owner asks how common the cases are that only a reconnect serves) | 12-24 15:30 | — | `claude/reconnect-cases` from `claude/release-v0`, a page and a draft PR into it | 12-27 12:00 |
@@ -7399,6 +7401,26 @@ Ends with the plain-prose explanation for the owner.
 ### NATIVE-C0-FILL-MOVES-REVIEW
 
 Blind, §Reviews. Attack first whether the old build reproduced the deaths on the same runner, and whether the change named is the cause and not the machine.
+
+### NATIVE-C0-FILL-MOVES-FIX (appended by NATIVE-C0-FILL-MOVES-REVIEW, 2026-12-25)
+
+*Found* (`docs/queue/NATIVE-C0-FILL-MOVES-REVIEW/findings.md` B1): the page returns C0 fill rounds to N on "`new`, the build N runs",
+but Sitting 3 serves B5 (`0e3174c89`), whose `patch_crate.sh` lacks `bbr-min-rtt-from-start` (`ad291e2c1` is on neither `main` nor
+`claude/release-v0`); without it C0's fill died here in 37 of 40. The sitting's `phone.py` branch has no `--fill-arms`. *Decides:* what
+Sitting 3 runs on the fill. Nothing built or run.
+*Plan, simplest first.* (1) On `claude/native-c0-fill-moves`: `c0-fill-moves.md`'s "the build N runs" (lines 30 and 136) corrected in
+place (*was* …): N's server is B5, without the patch, so by the pre-registered rule N keeps no C0 fill round until its server carries
+`ad291e2c1`; the same in the one line of `migration-arms-emulated.md` and *NM* §5.3 and in the plain words (m4: the patch is on no
+release branch yet); m1 (35 of 40, not 37) in the same commit. `phone.py --fill-arms` stays (tested). (2) On the ledger, Sitting 3 back
+to 72 cycles, about 95 min, 1.6–2.4 GB, no `--fill-arms`, its correction line saying so (*was* 84 cycles …), and one line: C0 fill rounds
+return with `--fill-arms D1,E-os,C0` (84 cycles, about 106 min, 2.0–2.8 GB) once B5 is replaced by an image built at a commit carrying the
+patch and `phone.py` comes from a branch that has `--fill-arms`. Only if the run sheet already names such an image, name it as B5's
+replacement instead of (2)'s revert. *Checked by:* `grep` of each corrected line; `git merge-base --is-ancestor ad291e2c1` on the image's
+commit if one is named. Ends with the plain-prose explanation for the owner.
+
+### NATIVE-C0-FILL-MOVES-FIX-REVIEW
+
+Blind, §Reviews. Attack first whether Sitting 3's server, as finally written, carries `ad291e2c1` wherever it runs C0 on the fill.
 
 ### ZERO-RTT-ARM (appended by PHONE-PLAN-NATIVE, 2026-12-24)
 
