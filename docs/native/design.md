@@ -114,3 +114,13 @@ frames waiting for credits outweigh the store on the largest series, *derived*),
 shed decoders and credits before going under eight frames, and refuse to open rather than be killed (*theory*). *Decides it*:
 a phone filled by other apps ([`evidence/memory-that-follows-the-device.md`](evidence/memory-that-follows-the-device.md) §5).
 *Evidence so far*: the systems' signals, sourced; nothing run.
+
+**7. A computer on Wi-Fi** (the owner, 2026-12-25: a computer seldom changes network; does QUIC of our own still pay?).
+*Theory from sources* ([`evidence/native-quic-on-wifi.md`](evidence/native-quic-on-wifi.md)): QUIC against TCP turns on
+the server's controller, not the client; Chromium 158's 6 MiB window binds only past ~630 Mbit/s at 40 ms; a laptop's
+address changes are rare and the page re-dials. One mechanism passes the bar on paper: Chromium reads one datagram a
+call on Windows and macOS, and a published study puts browsers up to 45.2 % short on fast links from receive cost.
+A native part at its best must set its window to the BDP and take the server's `ACK_FREQUENCY`; at its defaults it
+ACKs five times as often as Chromium. *Decides it*: receive CPU and ceiling, Chrome against a quinn client, on Windows,
+macOS and Linux runners (queued). *Evidence so far*: none run on Windows or macOS; on a Linux runner Chromium's receive
+path does not bind at 1 Gbit/s.
