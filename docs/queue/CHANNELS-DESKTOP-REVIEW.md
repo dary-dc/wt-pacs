@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 14:09 UTC
-heartbeat: 2026-12-25 14:10 UTC
+heartbeat: 2026-12-25 14:12 UTC
 by: zLuMB2Qn
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Decides: whether PR 875 (`claude/channels-desktop` 627525365, `docs/app/evidence
 
 ## Resume
 
+2026-12-25 14:12 UTC: Sources re-opened: D20, D6, D7, D9, D10, D12, D15-D18, D25, D26, D30-D36, Tauri README; candidate findings: Electron 0-copy omits contextIsolation; Tauri-alone sentence in plain prose drops 'no second language'; D32 quote iOS-only; WebKitGTK WebTransport absent in source. Next: diff of README and line doc, scratch merge, gate size step, findings.
 2026-12-25 14:10 UTC: Plan pushed; re-opened D20 (CEF zero-copy holds), D6/D7/D9 (Electron 0-copy omits contextIsolation: candidate finding), D10/D12 (WebView2 holds, no worker shared buffer). Next: absences (D0, D19, D33, D25 grep, WebKitGTK WebTransport), Tauri five systems.
 2026-12-25 14:09 UTC: claimed. Next: the brief.
 
