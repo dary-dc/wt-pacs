@@ -1,0 +1,13 @@
+rc=0  scripts/comment_budget.sh  | comment budget ok
+rc=1  python3 scripts/check_links.py  | checked 529 files, 5369 links, 6580 backticked paths (442 named beside their commit or removal); 3 unresolved
+rc=0  sh deploy/web-files_test.sh  | every module the prod and dev web images' files name is in them; prod carries no lab/, dev exactly the nine
+rc=0  node client/paint/voi.test.mjs  | voi: 15/15 passed
+rc=0  node client/paint/paint-worker.test.mjs  | paint-worker: 3 passed
+rc=0  node client/view/controller.test.mjs  | controller: 82/82 passed
+rc=0  node client/view/window.test.mjs  | ok a decoder owed the rest of a wanted group takes no keyframe meanwhile
+rc=0  node client/viewer/list.test.mjs  | list: ok
+rc=0  node client/view/view.test.mjs  | view: 18/18 passed
+rc=0  node client/view/view-worker.test.mjs  | view worker: 6/6 passed
+rc=0  node client/viewer/viewer-names.test.mjs  | viewer names: levers, options and headTransport bound once each
+rc=0  node client/paint/check.mjs --zoom1  | a restored context paints the same frame again
+rc=2  bash client/viewer/run_check.sh  | the decoder vendor is missing: bash client/decode/wasm/fetch_openjph.sh (or skip every browser step: scripts/gate.sh --no-browser)
