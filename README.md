@@ -86,11 +86,14 @@ python3 server/dev-server.py --port 8765 --series us_cine_smoke
 scripts/gate.sh
 ```
 
-The same gate runs in CI, `.github/workflows/gate.yml`, on every pull request into and every push to `main` and the
-older integration branches the workflow lists, and on every push to a `claude/release-*` branch: its product part every
-time, its lab and native parts each as its own job when a path they use changed (`scripts/gate-parts.sh`, against the PR's base or
-the push before). A push's run is never cancelled or replaced by the next, so no push's change escapes those parts, and a
-branch's last run alone no longer says the branch is whole: a red lab or native job stays on its own push. Every prerequisite
+The same gate runs in CI, `.github/workflows/gate.yml`, on every pull request into and every push to `claude/release-v0`
+and `main`: its product part every time, its lab and native parts each as its own job when a path they use changed
+(`scripts/gate-parts.sh`, against the PR's base or the push before). A pull request's run checks the change merged onto
+its base's tip (none runs while the PR conflicts with it), its parts from the PR's whole diff, and a new push to the PR
+replaces it; so open the draft PR, and push no copy of a branch to start the gate. A PR stacked on another work branch
+gets no run: `scripts/gate.sh` there, and its run comes when it is retargeted onto the release and pushed. A push's run
+is never cancelled or replaced by the next, so no push's change escapes those parts, and a branch's last run alone no
+longer says the branch is whole: a red lab or native job stays on its own push. Every prerequisite
 above present, so a skip not on the workflow's list fails it, and the deploy image built with
 `deploy/check_equivalence.sh` and the viewer's page check run through it. No timing runs there: a shared
 runner is not a measurement host. Performance is guarded by counts instead, which no runner moves:

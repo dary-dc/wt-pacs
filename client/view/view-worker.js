@@ -90,6 +90,7 @@ async function connect({ port, issuedAt, sent }) {
     heldAcks: true,
     onFrame: (f) => controller.take(f),
     onError: ({ frameIndex, reason, lost }) => controller.refused(frameIndex, reason, lost),
+    onEnded: (e) => emit("ended", e),
   });
   // A task later, so the dial has been posted: connect posts it after a microtask.
   setTimeout(() => startPainter(gl.canvas));
