@@ -7,7 +7,7 @@ import { View } from "/client/view/view.js";
 import { fullScreenOn } from "/client/viewer/fullscreen.js";
 import { cacheOf, checkDial, dialOf } from "/client/viewer/dial-link.js";
 import { checkPair, deliveryOf, levelOn, pairOf, withExact } from "/client/viewer/pair.js";
-import { cacheText, labelOf, losslessAskable, lastError, markOf, numberOf, overlayText, panelOn, telemetryText, unfoldOnTap, withExtras, withheldMark } from "/client/viewer/screen.js";
+import { cacheText, labelOf, losslessAskable, lastError, markOf, numberOf, overlayText, panelOn, refusalMark, telemetryText, unfoldOnTap, withExtras, withheldMark } from "/client/viewer/screen.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
 import { touchOn } from "/client/viewer/touch.js";
 import { breaksOf, byAddress, choice, choose, deviceOf, download, fromOf, linkTypeOf, reportOf, send, shownAt, softwareRenderer, stepsOf, tabBytes } from "/client/viewer/telemetry.js";
@@ -101,6 +101,7 @@ let invert = false;
 let view = null;
 /** Set once the exact series is connected: the lossless button shows only then. */
 let exactConnected = false;
+let pairRefused = false;
 const openedAt = now();
 const visit = { id: crypto.randomUUID(), openedAt, from: fromOf(q), steps: stepsOf(openedAt), breaks: breaksOf(openedAt), losslessPresses: 0, sent: 0, firstPictureMs: null, firstExactMs: null, telemetry: null, tabBytes: null, by: byAddress(q) ? "address" : null, sending: false, asked: false, polling: false, filled: false, fillSent: false };
 hooks?.arm(() => ({ received: progress.have, errors }));
@@ -208,8 +209,10 @@ canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 addEventListener("resize", () => view.resize(size()));
 
 await connectView();
-// A refused pair leaves the view, the reason on the status line and no lossless button.
+// A refused pair leaves the view, the reason on the status line, its label saying so and no lossless button.
 const pair = await pairing.catch((e) => {
+  pairRefused = true;
+  if (shown) showQuality(shown);
   fail(e.message);
   hooks?.report({ error: e.message });
   return null;
@@ -297,6 +300,9 @@ await hooks?.run({ n, decode: preset.decode, view, progress: () => progress, err
 /** Shows why the page does not open, tells a lab harness, and stops the page: awaited, it never settles. */
 function refuse(why, hooks) {
   statusEl.textContent = `error: ${why}`;
+  const mark = refusalMark(why);
+  markEl.className = mark.className;
+  markEl.textContent = mark.text;
   hooks?.report({ error: why });
   return new Promise(() => {});
 }
@@ -461,7 +467,7 @@ function unshown(quality, mark = { className: "", text: "" }, at = null) {
 /** The quality label says what is painted, as the controller judged it; the overlay, `?overlay=1`, how it got here. */
 function showQuality({ quality, about }) {
   qualityEl.hidden = !quality;
-  const label = labelOf(quality);
+  const label = labelOf(pairRefused && quality === "optimal" ? "unpaired" : quality);
   qualityEl.className = label.className;
   qualityEl.textContent = label.text;
   losslessEl.hidden = !exactConnected || !losslessAskable(quality);

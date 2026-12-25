@@ -3,8 +3,8 @@
  * the decoder refuses and a frame whose check fails are each named in words on the status line, counting frames from 1,
  * the fill ends saying one failed, their slice shows no picture under a mark over it that says why (NOT SHOWN, NOT EXACT)
  * and a number that is final, and the next slice is shown; the painter's context lost names the loss, which leaves once
- * the picture is back exact; an AV1 view whose exact series is not found names it, shows no lossless button and its
- * label, seen, says no lossless copy is to come; a dialling link to a series the host does not serve names the
+ * the picture is back exact; an AV1 view whose exact series is not found, before or after its first picture, names it,
+ * shows no lossless button and its label, seen, says no lossless copy is to come; a dialling link to a series the host does not serve names the
  * metadata's refusal, and the mark over the picture, seen, says that series is not on this server, with no page error.
  * docs/client/evidence/what-the-page-shows-on-failure.md
  *
@@ -164,9 +164,13 @@ for (const screen of SCREENS) {
     say(label, !tab.errors.length, `page errors: ${tab.errors.join("; ")}`);
     await tab.context().close();
   }
-  {
-    const label = on("an AV1 view whose exact series is not found");
-    const tab = await tabOn(view.url, screen);
+  // The pair's refusal comes before the first picture, or is held until it is painted.
+  for (const late of [false, true]) {
+    const label = on(`an AV1 view whose exact series is not found${late ? " after its first picture" : ""}`);
+    const tab = await tabOn(view.url, screen, (t) => late && t.route("**/series/cut/metadata", async (r) => {
+      await t.waitForFunction(() => document.getElementById("quality").textContent === "AV1 view", null, { timeout: 20_000 }).catch(() => {});
+      await r.continue();
+    }));
     const status = await statusOnce(tab, /error: refused: \/series\/cut\/metadata answered 404/);
     say(label, /error: refused: \/series\/cut\/metadata answered 404/.test(status), `the status line does not name the missing pair: ${status}`);
     say(label, await tab.$eval("#lossless", (el) => el.hidden), "the lossless button shows with no pair");

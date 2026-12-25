@@ -1,6 +1,6 @@
 // node client/viewer/screen.test.mjs — what the page writes of a shown frame says one thing of it.
 import assert from "node:assert/strict";
-import { cacheText, labelOf, lastError, losslessAskable, markOf, telemetryText, numberOf, overlayText, panelOn, unfoldOnTap, withExtras, withheldMark } from "./screen.js";
+import { cacheText, labelOf, lastError, losslessAskable, markOf, telemetryText, numberOf, overlayText, panelOn, refusalMark, unfoldOnTap, withExtras, withheldMark } from "./screen.js";
 
 const lossy = { q: 8, g: 16, depth: 10, bitsStored: 12 };
 const about = { route: "htj2k", wireBytes: 2048, decodeMs: 3 };
@@ -24,6 +24,12 @@ assert.deepEqual(markOf({ exact: false, reason: "decode", quality: "optimal" }),
 /** A slice withheld for good is marked with why: a check that read false as NOT EXACT, a frame that never came as NOT SHOWN, each saying it is not shown before the reason. */
 assert.deepEqual(withheldMark({ exact: false, reason: "htj2k gave 1, not 2; htj2k gave 1" }), { className: "inexact", text: "NOT EXACT, not shown — htj2k gave 1, not 2; htj2k gave 1" });
 assert.deepEqual(withheldMark({ reason: "undecodable: the decoder refused the codestream" }), { className: "refused", text: "NOT SHOWN — undecodable: the decoder refused the codestream" });
+
+/** A page that does not open is marked NOT SHOWN with why: a series the host does not serve by its name, or as the series, not as a URL and an HTTP code; any other refusal as it reads. */
+assert.deepEqual(refusalMark("refused: http://127.0.0.1:8000/series/absent/metadata answered 404"), { className: "refused", text: "NOT SHOWN — series absent is not on this server" });
+assert.deepEqual(refusalMark("refused: http://127.0.0.1:8000/series/metadata answered 404"), { className: "refused", text: "NOT SHOWN — the series is not on this server" });
+assert.deepEqual(refusalMark("refused: http://127.0.0.1:8000/series/absent/metadata answered 500"), { className: "refused", text: "NOT SHOWN — http://127.0.0.1:8000/series/absent/metadata answered 500" });
+assert.deepEqual(refusalMark("refused: a dialling link names no ?series="), { className: "refused", text: "NOT SHOWN — a dialling link names no ?series=" });
 
 /** The overlay gives an optimal-quality frame its series' Q, G and depth cut, and the exact frame none of them (REVIEW-BLIND C3). */
 assert.equal(overlayText({ route: "av1-webcodecs", wireBytes: 1024, decodeMs: 1.25 }, "optimal", lossy), "av1-webcodecs · 1.0 KB · decode 1.3 ms · Q 8 · G 16 · 10-bit depth cut of 12");
@@ -58,9 +64,12 @@ assert.deepEqual(labelOf("asking"), { className: "asking", text: "AV1 view · fe
 assert.deepEqual(labelOf("lossless"), { className: "lossless", text: "✓ Lossless" });
 assert.deepEqual(labelOf("failed"), { className: "failed", text: "Lossless check failed · AV1 view shown" });
 assert.deepEqual(labelOf("waiting"), { className: "waiting", text: "Not ready · lossless asked again when connected" });
+/** A view whose pair was refused says no lossless copy is to come, beside the view's own words. */
+assert.deepEqual(labelOf("unpaired"), { className: "unpaired", text: "AV1 view · no lossless copy to come" });
+assert.equal(losslessAskable("unpaired"), false);
 
 /** No label word claims a quality the view cannot back, nor calls it lossy (visually-lossless 1 and 2, Amendment 1): only the exact frame's says Lossless. */
-for (const q of ["optimal", "asking", "failed", "waiting"]) assert.doesNotMatch(labelOf(q).text, /optimal|quality|lossy|visually|✓/i);
+for (const q of ["optimal", "asking", "failed", "waiting", "unpaired"]) assert.doesNotMatch(labelOf(q).text, /optimal|quality|lossy|visually|✓/i);
 
 /** The button is there only where a press asks something: never while the exact frame is asked or shown, nor on a series without a pair. */
 for (const q of ["optimal", "failed"]) assert.equal(losslessAskable(q), true);
