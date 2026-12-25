@@ -66,12 +66,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   [`../transport/evidence/rootless-publish.md`](../transport/evidence/rootless-publish.md)). Owed if ever wanted: the
   rate between 218 Mbit/s and 0.8 Gbit/s where tap drops begin.
 * **The messages** (12-24): a frame asked again is sent again; `end_session` out, `fill_ended` in (#763, #667); judged
-  by our metrics, neither chosen (A held best, its hold tuned); the ideal, ranges unheld on
-  `stopped()`, a want when owed again, a skip re-sent; trial owed ([`../design/protocol-metrics.md`](../design/protocol-metrics.md); #826).
-  §7: one form, ranges; today's frames land in fours on r150, cause owed.
-* **The list unheld** (12-25, draft #856 into `claude/messages-by-metrics`): `--want-skips-open` (lab), the list against
-  A at its best ([`../design/evidence/list-without-a-hold.md`](../design/evidence/list-without-a-hold.md)): refuted in 6 of 8
-  cells, today's messages stay; the small-frame cell owed (VOID, and in hand before its gestures).
+  by our metrics ([`../design/protocol-metrics.md`](../design/protocol-metrics.md), #826). The list unheld, tried
+  12-25 (#856, [`evidence`](../design/evidence/list-without-a-hold.md)): refuted in 6 of 8 cells, today's stay; small frames owed.
 * **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
   at 10 Mbit/s or 80 ms, so open for a design ([`../transport/evidence/fill-cut-cost.md`](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered
