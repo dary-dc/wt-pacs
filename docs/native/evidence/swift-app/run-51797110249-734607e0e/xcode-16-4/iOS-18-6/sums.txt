@@ -1,0 +1,12 @@
+e5ab513272a74c59cef45d323c48585871ac5164a1271ee1f95bf52f7c295dcc  out/iOS-18-6/1-plain/first.rgba
+ac16998bb7131482a63d9279e96542e1fdf7fb22392992110f40585a0100d982  out/iOS-18-6/1-plain/jump.rgba
+9cd1e7cfc059e69ee8ac32bf0d8dff9024c298d9d99451043add0000098cd8ed  out/iOS-18-6/1-plain/scroll.rgba
+e5ab513272a74c59cef45d323c48585871ac5164a1271ee1f95bf52f7c295dcc  out/iOS-18-6/2-plain/first.rgba
+ac16998bb7131482a63d9279e96542e1fdf7fb22392992110f40585a0100d982  out/iOS-18-6/2-plain/jump.rgba
+9cd1e7cfc059e69ee8ac32bf0d8dff9024c298d9d99451043add0000098cd8ed  out/iOS-18-6/2-plain/scroll.rgba
+9a5c37ba67f4bf9e5f8492c3489ddf4d5b28d04daa00239b241b4168bb4763a0  out/iOS-18-6/1-plain/first.samples
+64846c3c793ff4689a56cb4586e1e713ba6b05d507b4e6d2e0c61bdfbdfb5336  out/iOS-18-6/1-plain/jump.samples
+ae14d32011d19299a9cb3064d87205fd285ce475ac2809d8a0fdfcfa2f1cd41d  out/iOS-18-6/1-plain/scroll.samples
+9a5c37ba67f4bf9e5f8492c3489ddf4d5b28d04daa00239b241b4168bb4763a0  out/iOS-18-6/2-plain/first.samples
+64846c3c793ff4689a56cb4586e1e713ba6b05d507b4e6d2e0c61bdfbdfb5336  out/iOS-18-6/2-plain/jump.samples
+ae14d32011d19299a9cb3064d87205fd285ce475ac2809d8a0fdfcfa2f1cd41d  out/iOS-18-6/2-plain/scroll.samples

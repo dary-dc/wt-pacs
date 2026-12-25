@@ -132,10 +132,10 @@ jobs:
             [[ -d $app ]] || continue
             exe="$app/$(plutil -extract CFBundleExecutable raw "$app/Info.plist")"
             xcrun strip -x -o /tmp/stripped "$exe"
-            echo "$(basename "$app") bundle_kib=$(du -sk "$app" | cut -f1) executable_bytes=$(stat -f %z "$exe") stripped_bytes=$(stat -f %z /tmp/stripped) $(vtool -show-build "$exe" | awk '$1 == "minos" || $1 == "sdk" {printf "%s=%s ", $1, $2}')"
+            echo "$(basename "$app") bundle_kib=$(du -sk "$app" | cut -f1) executable_bytes=$(wc -c <"$exe" | tr -d " ") stripped_bytes=$(wc -c </tmp/stripped | tr -d " ") $(vtool -show-build "$exe" | awk '$1 == "minos" || $1 == "sdk" {printf "%s=%s ", $1, $2}')"
             find "$app" -type f | sed "s|^$app/||" | sort | tr '\n' ' '; echo
           done | tee out/sizes.txt
-          for lib in target/aarch64-apple-ios-sim/release/*.a /tmp/decoders/payload/libdecode.a; do echo "$lib $(stat -f %z "$lib")"; done | tee -a out/sizes.txt
+          for lib in target/aarch64-apple-ios-sim/release/*.a /tmp/decoders/payload/libdecode.a; do echo "$lib $(wc -c <"$lib" | tr -d " ")"; done | tee -a out/sizes.txt
       - name: The visits, two plain ones per runtime
         run: |
           for r in $RUNTIMES; do
