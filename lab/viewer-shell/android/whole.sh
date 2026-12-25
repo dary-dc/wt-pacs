@@ -79,7 +79,7 @@ default_network() {
 }
 
 # One visit: the page's gestures, a shot, the app sent away to Settings and brought back, its return gesture, a shot.
-# `change`: Wi-Fi off once the first frame has landed, on again after the gestures.
+# `change` and its mutant `unwired`: Wi-Fi off once the first frame has landed, on again after the gestures.
 visit() {
   local round=$1 name=$2 page=$3 before back change=null start=$(date +%s)
   shift 3
@@ -90,7 +90,7 @@ visit() {
   adb shell run-as "$PKG" sh -c "'rm -f files/*'" || true
   adb logcat -c || true
   adb shell "am start -W -n $PKG/.WholeActivity --es page '$page' --es wtExact https://$WT_HOST:$EXACT_PORT/ $*" >/dev/null
-  if [[ $name == change ]]; then
+  if [[ $name == change || $name == unwired ]]; then
     local filling off
     filling=$(wait_for filling 240 0.2)
     local was
@@ -101,7 +101,7 @@ visit() {
     change=$(printf '{"filling": %s, "wifiOffMs": %s, "before": "%s", "after": "%s"}' "$filling" "$off" "$was" "$(default_network)")
   fi
   before=$(wait_for before 420)
-  [[ $name != change ]] || adb shell svc wifi enable
+  [[ $change == null ]] || adb shell svc wifi enable
   sleep 1
   shoot "$stem" before
   if [[ $before == '"ended"' || $before == '"timeout"' ]]; then
@@ -131,6 +131,7 @@ for round in $(seq "$ROUNDS"); do
   if [[ $round == 1 ]]; then
     visit "$round" opaque "" --ez opaque true
     visit "$round" drop "" --ei drop 3
+    visit "$round" unwired "&change=1" --ez unwired true
   fi
 done
 cp "$SITE/index.diff" "$SITE.files" "$OUT/" 2>/dev/null || true

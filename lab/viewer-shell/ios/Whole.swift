@@ -1,6 +1,7 @@
 // The release's viewer in a transparent WKWebView, its view held by the native client in a Metal view below it at the
 // picture's rectangle: docs/native/evidence/under-page-whole.md. Launched with `--page QUERY` and `--exact URL`; writes
 // Documents/<mark>.json and .rgba at each of the page's marks. `--opaque` and `--drop N` are the check's mutants.
+import Network
 import UIKit
 import WebKit
 
@@ -56,6 +57,8 @@ final class Whole: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
   var repainted: Any = NSNull()
   var active = true
   var back = false
+  let paths = NWPathMonitor()
+  var interface: String?
   let drop = Int(launchArgument("drop") ?? "0") ?? 0
 
   func note(_ event: String) { events.append("\(Int(Date().timeIntervalSince1970 * 1000)) \(event)") }
@@ -100,6 +103,8 @@ final class Whole: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         if case .failure(let e) = r { self.note("return failed: \(e)") }
       }
     }
+    paths.pathUpdateHandler = { self.pathUpdated($0) }
+    paths.start(queue: .main)
     Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { _ in
       if let p = self.painter, self.active { self.send(text(app_painter_poll(p))) }
     }
@@ -113,6 +118,16 @@ final class Whole: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     painter = app_painter_open(Unmanaged.passUnretained(layer).toOpaque(), 1, 1, Double(picture.contentScaleFactor), "", "", "{}", &error)
     opened = painter == nil ? ["error": text(error) ?? "no reason given"] : ["scale": picture.contentScaleFactor]
     note("painter \(painter == nil ? "failed" : "open")")
+  }
+
+  /// The first path's interface is the one the view dials on; each other one after it, the view's sessions dial again.
+  func pathUpdated(_ path: NWPath) {
+    guard let now = path.availableInterfaces.first?.name else { return }
+    let was = interface
+    interface = now
+    guard let was, was != now else { return }
+    note("network \(was) to \(now)")
+    if let p = painter { send(text(app_painter_message(p, string(["kind": "network"])))) }
   }
 
   func send(_ messages: String?) {

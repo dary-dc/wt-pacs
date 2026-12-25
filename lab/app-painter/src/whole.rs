@@ -19,6 +19,8 @@ enum Ask {
     View(u32),
     Exact(u32),
     ExactSeries(Spec),
+    /// The system's default network is another: the sessions on the old one are ended and dialled again.
+    NetworkChanged,
 }
 
 /// A series' URL, its server's certificate hash and its metadata.
@@ -105,6 +107,12 @@ impl App {
                 self.paint_current()
             }
             "size" => vec![],
+            "network" => {
+                if let Some(tx) = &self.whole.asks {
+                    let _ = tx.send(Ask::NetworkChanged);
+                }
+                vec![]
+            }
             "telemetry" => vec![reply(Err(anyhow::anyhow!("the app's view keeps no telemetry")))],
             "close" => {
                 self.whole.asks = None;
@@ -291,7 +299,7 @@ impl App {
 }
 
 /// The view's session, filled or asked frame by frame, and the exact series' once its first frame is asked. A session that
-/// ends is dialled again at the next ask, or at once while the fill owes frames: an idle one is closed by its timeout.
+/// ends, or whose network is gone, is dialled again at once while it owes frames: an idle one is closed by its timeout.
 async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedReceiver<Ask>, held: &Mutex<Held>) -> Result<()> {
     let start = Instant::now();
     let ms = || start.elapsed().as_secs_f64() * 1000.0;
@@ -306,12 +314,11 @@ async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedR
     let mut exact_series: Option<Spec> = None;
     let mut es: Option<(Session, Decoder, Option<Vec<u64>>)> = None;
     let mut exact_decoder: Option<(Decoder, Option<Vec<u64>>)> = None;
-    let mut retry = false;
     // Asked and not landed: asked again on a new session.
     let mut pending: HashSet<u32> = HashSet::new();
     let mut exact_pending: HashSet<u32> = HashSet::new();
     loop {
-        if vs.is_none() && (owed() || retry) {
+        if vs.is_none() && (owed() || !pending.is_empty()) {
             match dial_bounded(&view.0, view.1, &windows, HELD_UNREAD).await {
                 Ok(mut s) => {
                     note("view dialled".into());
@@ -328,7 +335,6 @@ async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedR
                         }
                     }
                     vs = Some(s);
-                    retry = false;
                 }
                 Err(e) => {
                     note(format!("view dial failed: {e:#}"));
@@ -337,14 +343,35 @@ async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedR
                 }
             }
         }
+        if let (None, Some((url, cert, meta)), false) = (&es, &exact_series, exact_pending.is_empty()) {
+            match dial_bounded(url, *cert, &windows, HELD_UNREAD).await {
+                Ok(mut s) => {
+                    note("exact dialled".into());
+                    for &k in &exact_pending {
+                        s.ask(k).await?;
+                    }
+                    let (d, dig) = match exact_decoder.take() {
+                        Some(d) => d,
+                        None => (Decoder::new(meta)?, None),
+                    };
+                    es = Some((s, d, dig));
+                }
+                Err(e) => {
+                    note(format!("exact dial failed: {e:#}"));
+                    let mut h = held.lock().unwrap();
+                    for k in exact_pending.drain() {
+                        h.failed.push(format!("frame {k}: lossless: {e:#}"));
+                    }
+                }
+            }
+        }
         tokio::select! {
             ask = asks.recv() => match ask {
                 None => break,
                 Some(Ask::View(i)) => {
                     pending.insert(i);
-                    match vs.as_mut() {
-                        Some(s) => s.ask(i).await?,
-                        None => retry = true,
+                    if let Some(s) = vs.as_mut() {
+                        s.ask(i).await?;
                     }
                 }
                 Some(Ask::ExactSeries(spec)) => {
@@ -353,25 +380,20 @@ async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedR
                 }
                 Some(Ask::Exact(i)) => {
                     exact_pending.insert(i);
-                    let Some((url, cert, _)) = &exact_series else { continue };
-                    if es.is_none() {
-                        match dial_bounded(url, *cert, &windows, HELD_UNREAD).await {
-                            Ok(s) => {
-                                note("exact dialled".into());
-                                let (d, dig) = exact_decoder.take().unwrap_or((Decoder::new(&exact_series.as_ref().unwrap().2)?, None));
-                                es = Some((s, d, dig));
-                                for &k in exact_pending.iter().filter(|&&k| k != i) {
-                                    es.as_mut().unwrap().0.ask(k).await?;
-                                }
-                            }
-                            Err(e) => {
-                                note(format!("exact dial failed: {e:#}"));
-                                held.lock().unwrap().failed.push(format!("frame {i}: lossless: {e:#}"));
-                                continue;
-                            }
-                        }
+                    if let Some((s, ..)) = es.as_mut() {
+                        s.ask(i).await?;
                     }
-                    es.as_mut().unwrap().0.ask(i).await?;
+                }
+                Some(Ask::NetworkChanged) => {
+                    if let Some(s) = vs.take() {
+                        s.close();
+                        note("view ended: the network changed".into());
+                    }
+                    if let Some((s, d, dig)) = es.take() {
+                        s.close();
+                        exact_decoder = Some((d, dig));
+                        note("exact ended: the network changed".into());
+                    }
                 }
             },
             ev = async { vs.as_mut().unwrap().next().await }, if vs.is_some() => match ev {
@@ -397,7 +419,10 @@ async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedR
                         h.fill_ms = Some(at);
                     }
                 }
-                Some(Ok(Event::Refused { frame, reason })) => held.lock().unwrap().failed.push(format!("frame {frame}: refused: {reason}")),
+                Some(Ok(Event::Refused { frame, reason })) => {
+                    pending.remove(&frame);
+                    held.lock().unwrap().failed.push(format!("frame {frame}: refused: {reason}"))
+                }
                 Some(Err(e)) => (vs = None, note(format!("view ended: {e:#}"))).1,
                 None => (vs = None, note("view ended".into())).1,
             },
@@ -414,7 +439,10 @@ async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedR
                         Err(e) => h.failed.push(format!("frame {i}: lossless: {e:#}")),
                     }
                 }
-                Some(Ok(Event::Refused { frame, reason })) => held.lock().unwrap().failed.push(format!("frame {frame}: lossless: refused: {reason}")),
+                Some(Ok(Event::Refused { frame, reason })) => {
+                    exact_pending.remove(&frame);
+                    held.lock().unwrap().failed.push(format!("frame {frame}: lossless: refused: {reason}"))
+                }
                 Some(Err(e)) => {
                     let (_, d, dig) = es.take().unwrap();
                     exact_decoder = Some((d, dig));

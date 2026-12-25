@@ -37,9 +37,10 @@ change?**
   as on demand (each slice asked when shown) against the rest (the whole series filled); `show` paints the slice if it
   is held, `display` repaints it with the page's window, invert and pose, `exact` asks the slice's exact frame, which
   is painted once its digest matches. Each paint is read back and compared with the same frame painted off screen.
-  A session that ends is dialled again at the next ask, or at once while the fill owes frames: the native client sends
-  no keep-alive, so a session idle 30 s is closed by its timeout (seen in the setup runs: the lossless frame, asked
-  after it, never came).
+  A session that ends, or whose network the system has replaced, is dialled again at once while it owes frames: the
+  native client sends no keep-alive, so a session idle 30 s is closed by its timeout (seen in the setup runs: the
+  lossless frame, asked after it, never came). The app passes the system's news of a new default network (Android's
+  `registerDefaultNetworkCallback`, iOS's `NWPathMonitor`) as the message `network` (§The network change, the fix).
   The native client's raw QUIC carries one series a session, so the optimal-quality view's exact series is on a second
   server and a second session (the page's own client asks both on one).
 * **The picture's rectangle** is the page's: the view sends it whenever it has moved (at each show and display, and on
@@ -206,3 +207,63 @@ each way and never a frame. What the page loses is its telemetry panel and the s
 the app's side. One real problem showed: when Wi-Fi went off in the middle of loading, the app's connection sat silent
 for 30 seconds before it gave up and reconnected; a fix is queued so the app reconnects as soon as the phone says the
 network changed. These are emulators and simulators, so nothing here says how fast it feels on a phone.
+
+## The network change, the fix (2026-12-25)
+
+**Decision.** Does ending the view's sessions at the system's news of a new default network, and dialling again at
+once, remove the 30 s wait the counted run measured (§Results, *The network change*)? Yes: the app's view keeps it, and
+the reader's wait at a network change is a dial, not an idle timeout. No: quinn's `Endpoint::rebind` at the same news
+is tried next (`native-migration.md` §4 derives it ties a redial at best and costs a round trip more).
+
+**The way** (`whole.rs`, `WholeActivity.kt`, `Whole.swift`). The app hears the default network change (Android:
+`ConnectivityManager.registerDefaultNetworkCallback`'s `onAvailable` for a network other than the first; iOS:
+`NWPathMonitor`'s first available interface other than the last) and sends the app's view `{"kind": "network"}`
+through the call that carries the page's messages. The view closes its open sessions; its loop dials again at once
+whatever is owed: the fill's missing frames, the on-demand slices asked and not landed, and now the lossless frames
+asked and not landed (before, those waited for the next lossless ask, which the page does not repeat). The `retry`
+flag goes: a slice asked and not landed is what says to dial.
+
+**Protocol** (pre-registered here, before the first counted run; CI `under-page-whole-fix.yml` on this branch, the same
+jobs, fixtures and visits as §Protocol). Check 8 tightened: the longest wait between frames from 2 s before Wi-Fi goes
+off to the fill's end **under 5 s** on the emulator (behaviour, not a phone's time), the fill whole, nothing failed;
+3 rounds. Mutant in round 1, `unwired`: the `change` visit with the callback not registered; *killed* when its longest
+wait is 5 s or more. **Prediction** (*theory*): the wait falls from 30 s to the dial over `eth0` plus the fill's own
+pace, under 2 s on the runner's loopback; `unwired` brings the 30 s back. Refuted if the wait stays 5 s or more, a
+frame fails, or the fill does not end. iOS: the simulator shares the Mac's network, which the job cannot change, so
+the iOS half is built and run through its visits but its network change is not exercised. Checked before the run: the
+counted run's three `change` rows at `de4753718` fail the tightened check 8 (waits 29 998–30 033 ms) and would kill
+`unwired`.
+
+**Results** (*measured*, behaviour only), CI 51840469224 at `2d284cedd`, 3 rounds; protocol pushed at `3fd6ed061`, before
+it. Rows: [`under-page-whole/android-fix-run-51840469224-2d284cedd/`](under-page-whole/android-fix-run-51840469224-2d284cedd/)
+and [`under-page-whole/ios-fix-run-51840469224-2d284cedd/`](under-page-whole/ios-fix-run-51840469224-2d284cedd/).
+Fixtures and their limits as §Results: the same series, emulator, simulators and loopback servers, no real network's
+loss or delay; the times are a runner's, between visits interleaved on it, never a phone's.
+
+| Android visit | Wi-Fi off at | view ended by the news | longest wait between frames | fill whole at | failed |
+| --- | --- | --- | --- | --- | --- |
+| `change`, round 1 | 1.75 s | 2.06 s, dialled again 3 ms later | **224 ms** | 2.50 s | none |
+| `change`, round 2 | 1.89 s | 2.15 s, 2 ms | **178 ms** | 2.38 s | none |
+| `change`, round 3 | 1.70 s | 1.98 s, 2 ms | **459 ms** | 2.70 s | none |
+| `unwired` (mutant), round 1 | 1.83 s | — (the idle timeout at 31.9 s) | 30 005 ms | 32.07 s | none: **killed** |
+
+(The two clocks are the device's and the app's view's start, so "ended by the news" is ±a few ms.) The default network
+went from `wlan0` to `eth0` (the emulator's mobile network) in every round, as in the counted run. Wi-Fi back on after
+*before* sent the news again; the fill was whole, nothing was owed, nothing was dialled. **The prediction held**: the 30 s
+wait is gone (30.0 s in every counted round at `de4753718`, under 0.5 s here), the fill ended whole, nothing failed, and the
+mutant brings the 30 s back. Every other Android check passed as at `de4753718` (`whole` 3 / 3, `opaque` and `drop`
+killed) but one: `on-demand` round 3's *step* counted two `show`s for one ArrowDown. Its step window also holds the page's
+`exactOnView`, which the page sends once at its start: the gesture began before the page's own start-up had ended (on
+demand `drive.js` starts at once), a race in the driver's settle rule, not in the app's view (the on-demand path asks
+and dials as before). iOS: 12 of 12 trial visits passed and the 4 mutants killed on iOS 18.6 and 26.2; the path monitor
+built and ran, the simulator's network did not change, so the iOS half of the fix is not exercised.
+
+**Verdict** (scope: one Android 36 emulator, loopback servers, Wi-Fi to the emulator's mobile network in a fill): the
+system's news of a new default network, passed to the app's view, removes the idle timeout's 30 s; quinn's `rebind` is
+not needed for this. Not shown: a real phone's radio (the time to its news and to a dial over a mobile network), and iOS.
+
+**For the owner, in plain words.** When the phone's network changes in the middle of loading a study, the app now
+reconnects as soon as the phone tells it the network changed, instead of sitting silent for 30 seconds. On the Android
+emulator the longest pause in the frames fell from 30 seconds to under half a second, the study still loaded whole, and
+switching the fix off brought the 30 seconds back. iPhone gets the same fix, but its simulator cannot switch networks, so
+it is built, not yet shown working. These are emulator times, not a phone's.
