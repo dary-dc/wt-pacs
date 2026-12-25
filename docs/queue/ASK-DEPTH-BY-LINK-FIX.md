@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 23:42 UTC
-heartbeat: 2026-12-25 00:22 UTC
+heartbeat: 2026-12-25 00:31 UTC
 by: WwvXRR6Y
 outputs: (none yet)
 
 ## Resume
 
+2026-12-25 00:31 UTC: 00:31 UTC: big rows 25135d1da: waits tie (DOWN 0.978, SCROLL 0.996, SCROLL-JUMP 0.934) but L's depth read 5, 6, 7 at visit ends: over 5, option 1 ruled out by the pre-registered rule. Next: a debug visit (runGaps, headMs) to see why, then option 2 (damping) or a cleaner estimate, a new dated pre-registration, rerun big.
 2026-12-25 00:22 UTC: 00:22 UTC: big rows in part pushed on claude/ask-depth-by-link-metrics; run continues. Next: last rows, results.
 2026-12-25 00:02 UTC: 00:02 UTC: small rows 8cf590138 on claude/ask-depth-by-link-metrics: DOWN L/A4 0.744 (681 vs 507 ms), depth 8-9, all VOID. Big run in progress (OUT rows/ask-depth-fix-big.jsonl; resume missing rounds with FIRST=). Next: big rows, results section, ARCHITECTURE/ADR lines, tests run, PR 839 body.
 2026-12-24 23:57 UTC: 23:57 UTC: c208f90aa (Tf = 2nd shortest of 8 run gaps, after calibration: median gave depth 7), pre-registration final at fe4a3a54f; rig 1ca3f144c. Counted run started: worktree /home/user/wm, fixtures /tmp/claude-0/fx/{small,big} (series.mjs, SIZE=50000 COUNT=50 for small), RUNS=4 ARMS=A4,L LINKS=r150; small CELLS=DOWN OUT=lab/want-message/rows/ask-depth-fix-small.jsonl; big CELLS=DOWN,SCROLL,SCROLL-JUMP OUT=.../ask-depth-fix-big.jsonl. A resume reruns missing rounds with FIRST=.
