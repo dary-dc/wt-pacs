@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 01:18 UTC
-heartbeat: 2026-12-25 02:44 UTC
+heartbeat: 2026-12-25 03:00 UTC
 by: eW3PtHvc
 outputs: claude/app-shell-tauri-arm 231dfd91b, draft PR 847
 
 ## Resume
 
+2026-12-25 03:00 UTC: rows pushed a731b6d56; refuted: threaded arm stalled (stock r3 first; snapshot r2 return), served==written in every stalled visit, page stops after the decoders' files before view-worker.js; next: page results section, line doc, design.md line, append page-stall row + review
 2026-12-25 02:44 UTC: run 51701275023: stock step done 02:24, snapshot step running; next: rows into docs/native/evidence/viewer-in-tauri/stall-51701275023-231dfd91b/
 2026-12-25 02:24 UTC: counted run 51701275023: stock step running since 01:34 (02:30 now), longer than predicted; next: rows into docs/native/evidence/viewer-in-tauri/stall-51701275023-231dfd91b/
 2026-12-25 02:04 UTC: counted run 51701275023 still in stock visits (02:05); next: rows into docs/native/evidence/viewer-in-tauri/stall-51701275023-231dfd91b/
