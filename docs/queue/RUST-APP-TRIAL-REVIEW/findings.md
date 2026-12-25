@@ -56,6 +56,14 @@ paint" as counted; runs 51810944632 and 51814362598 both painted after it and be
 verdicts committed, and nothing they show is better than the counted run (Android's drag reached frame 1 or 2 there, 0
 here), so no result is hidden; the page should say the counting rule moved, and when.
 
+**M3. The drag check passes a drag that does not work.** `verdict.mjs` holds the drag when the slice is anywhere
+above 0 (`drag.i > 0`). The swipe ends at the slider's middle, where the slice should be about 27 of 56 ((540 − 42) /
+(1038 − 42) × 55, from the rows' layout; the tap at three quarters lands on 41, as that arithmetic gives). In attempt 2
+(§Attempt 2) the swipe moved the slice to frame 1 in two visits, and the check **holds** there: on the same commit the
+Android plain visit passes, though the drag is as broken as in attempt 1. The page's "fails" is right only because
+attempt 1 happened to stay at 0. *Simplest form:* the drag holds when the slice lands within a few frames of where the
+swipe ends, computed from the layout as the tap's is; RUST-APP-DRAG's "a drag that moves the slice" needs the same.
+
 ## Minor (gathered, no fix row of their own)
 
 * m1. iOS size: `du -k` gives 19 556 KiB of disk use, which is 20.0 MB or 19.1 MiB, not "19.6 MB"; a file size
@@ -69,6 +77,10 @@ here), so no result is hidden; the page should say the counting rule moved, and 
 * m5. The slider's track right of the handle is drawn black on the black window (every pixel `(0, 0, 0)` from the handle
   to the end, both systems): the reader cannot see where the slider ends.
 
+* m6. iOS's first step can be kept after the app's own press (15 s after the first paint): in attempt 2's *alter*
+  visit the first paint came at 3.96 s and the step was kept after the press at 18.98 s (`i: 35`). Caught there anyway;
+  on the plain visit the same late keep would fail the first check for the runner's timing, not the app's.
+
 ## What a reader would miss first in the screens shown
 
 The whole image. Every screen shows a centred 1:1 crop of a 1142 × 1785 frame: in portrait the top and bottom 20 % are
@@ -79,8 +91,36 @@ patient's, and a way to another series.
 
 ## Attempt 2
 
-(below, when read)
+Run 51817083202 attempt 2, 2026-12-25 19:55–20:15 UTC, same commit `61b7d89f9`, the same workflow (*measured*,
+behaviour only): its verdicts reproduced from its artifacts by `verdict.mjs` as attempt 1's were; rows and verdicts in
+[`attempt-2/`](attempt-2/), the mutant script in [`mutants.py`](mutants.py).
+
+| check | Android | iOS |
+| --- | --- | --- |
+| first, fill (56 of 56), return, rotation: exact | holds, as attempt 1 | holds, as attempt 1 |
+| network: a re-dial after each word | holds: 30 ms after each (7329 → 7359, 28727 → 28757 ms) | not run |
+| *alter*, *deaf* | both caught | *alter* caught |
+| drag | the swipe moved the slice to **frame 1** in *deaf* and *plain*, 0 in *alter*; the check holds twice (M3) | the app's own events, frame 35, holds |
+| tap at three quarters | frame 41 in all three | not run |
+
+So every claim of §Results reruns, and the drag's failure reruns as a failure (1 frame of about 27), not as the
+check's verdict says.
 
 ## Verdict
 
-(below)
+Not ready to merge: **B1** turns the gate red, and its fix row is appended with its review (RUST-APP-TRIAL-FIX,
+RUST-APP-TRIAL-FIX-REVIEW), carrying M1 to M3 and the minors. The measurement itself holds: the protocol was pushed
+first (M2 aside), the rows are the run's, every number recomputes, the checks of the checks catch what they should and
+7 mutants of the verdict are caught; a second attempt on the same commit gives the same results. Its verdict — an
+all-Rust app is a route, 14 lines of our Java, the drag open on Android — stays inside its fixtures, once M1's crop
+and M3's weak drag check are said.
+
+## For the owner, in plain words
+
+The trial that built the viewer as an app in Rust alone did what it says: I reran it, recomputed its numbers from its
+own records and broke its checks on purpose, and it holds. Three things need fixing first. Adding the app pulled 280
+new libraries into the list every lab tool shares, and changed four that others use; the repository's own check
+forbids that, so the merge would fail. The screens show only the middle of each image, life-size, with no way to see
+the rest; "every image exact" is true of that middle only, and the shrunken whole image, tried first, was a little
+further from the reference than the rules allow. And the test of dragging the slider counts a one-step move as a
+success, so on a second run it reported the drag as working when it was not. A fix task is queued for all three.

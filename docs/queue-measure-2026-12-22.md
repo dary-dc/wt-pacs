@@ -1179,7 +1179,7 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | RUST-APP-TRIAL-REVIEW | 12-25 14:45 | RUST-APP-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
 | RUST-APP-DRAG (appended by RUST-APP-TRIAL, 12-25: the Rust app's slider does not follow a drag on Android) | 12-25 17:10 | RUST-APP-TRIAL done | `claude/rust-app-drag` from `claude/rust-app-trial`; the evidence page extended; a draft PR into `claude/rust-app-trial` | 12-28 20:00 |
 | RUST-APP-DRAG-REVIEW | 12-25 17:10 | RUST-APP-DRAG done | blind, §Reviews; merge rule as the newest Amendment allows | 12-29 20:00 |
-| RUST-APP-TRIAL-FIX (appended by RUST-APP-TRIAL-REVIEW, 12-25: B1 the lab lock, M1 the crop and the fitted paint, M2) | 12-25 20:15 | — | `claude/rust-app-trial`, commits on PR 901 | 12-28 20:00 |
+| RUST-APP-TRIAL-FIX (appended by RUST-APP-TRIAL-REVIEW, 12-25: B1 the lab lock, M1 the crop and the fitted paint, M2, M3 the drag check) | 12-25 20:15 | — | `claude/rust-app-trial`, commits on PR 901 | 12-28 20:00 |
 | RUST-APP-TRIAL-FIX-REVIEW | 12-25 20:15 | RUST-APP-TRIAL-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | UNDER-PAGE-WHOLE (the app-routes session, 12-25: the whole route where our page keeps only its controls) | 12-25 14:45 | — | `claude/under-page-whole` from `claude/paint-under-page-android`; a CI job on the emulator and the simulator, one evidence page; a draft PR into it | 12-28 20:00 |
 | UNDER-PAGE-WHOLE-REVIEW | 12-25 14:45 | UNDER-PAGE-WHOLE done | blind, §Reviews; not merged | 12-29 20:00 |
@@ -9130,14 +9130,16 @@ workflow, *fit* (reported, not a pass condition), paints the frame fitted and qu
 the 1-code bound `docs/native/README.md` holds it to; over the bound on SwiftShader, name whether the cause is the
 emulator's sampling or the painter's (one arm on lavapipe as M1 ran) and, if the painter's, append its fix row. **M2**:
 the page dates `53c8edd2c` after the counted run's start and says the counting rule moved from the first painting run.
-Minors m1, m2, m5 on the page; m3 by merging `claude/release-v0` into the branch (the conflicts as the findings say) and
+**M3**: `verdict.mjs`'s drag holds only when the slice lands within a few frames of where the swipe ends, from the
+layout as the tap's is (attempt 2 of run 51817083202 passed a swipe that moved one frame of about 27); the page's drag
+line from the rows of both attempts. Minors m1, m2, m5, m6 on the page; m3 by merging `claude/release-v0` into the branch (the conflicts as the findings say) and
 trimming `docs/lines/native.md` under 12 288 bytes. *Checked by:* `dep_audit.py`'s `lab_lock_follows_root()` empty on
 the branch (and failing on `24ee286bb`); the workflow's run on the fix commit, its verdicts read; gate as §Rules of this
 file say. RUST-APP-DRAG, if running, merges this branch's tip before its review.
 
 ### RUST-APP-TRIAL-FIX-REVIEW
 
-As §Reviews: B1's function rerun on both commits, the fit step's rows recomputed, nothing else in the trial changed.
+As §Reviews: B1's function rerun on both commits, the fit step's rows recomputed, M3's check mutated (attempt 2's rows of 51817083202 must fail it), nothing else in the trial changed.
 
 ### UNDER-PAGE-WHOLE (the app-routes session, 2026-12-25)
 
