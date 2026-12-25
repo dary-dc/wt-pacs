@@ -755,3 +755,37 @@ none is measured alone; the step is measured with more steps a visit.
   interval's upper end at or over its margin on either link.
 * **Leads to**: fine on both, the PR goes to its blind review with every reading of the final check a tie or better; not
   fine, the cause is read in the visits' rows, fixed by its design with its test, and the step measured again.
+
+### The step alone: the result (measured 2026-12-25 05:13 to 05:17 UTC, after its pre-registration `f70aa6d61`, 05:07:49)
+
+*Run* at `0b60460c0` (OD) and `2b7610d05` (REL), each with `log.patch`, the fixtures coded afresh in this container; one
+uncounted smoke visit pair on LTE before the count. Raw rows [`step-1225.jsonl`](../../../lab/one-downloader-check/rows/step-1225.jsonl),
+its log, the rule's lines [`step-1225-rule.txt`](../../../lab/one-downloader-check/rows/step-1225-rule.txt), the steps one
+by one [`step-1225-by-step.txt`](../../../lab/one-downloader-check/rows/step-1225-by-step.txt). 48 visits, none void, no error.
+
+| link | OD − REL, the visit's median step (ms, round-paired median, 95 %), n | REL's median | margin | the rule |
+| --- | --- | --- | --- | --- |
+| LTE | −3 [−13, +7], 12 | 128 | 17 | tie or better |
+| LOSS | −14 [−44, +7], 12 | 185 | 19 | tie or better |
+
+* **The predictions held**: a tie on both, OD's median under REL's on both. `rule.py` prints LOSS "not decided: rounds
+  owed" (its interval 51 ms wide against twice the margin, 38): that clause is the final check's extension, which this
+  protocol does not have; at 12 rounds the verdict stands.
+* **The first step alone** (derived, not ruled), OD − REL round-paired median: +1 ms on LTE, −8 on LOSS; each arm's median
+  182 and 183 ms on LTE, 183 and 180 on LOSS. The final check's +7 and −12 at n 11 and 5 were the same tie read with
+  fewer pairs.
+* **One step that moves** (derived, not pre-registered, not ruled): on LOSS the second step's paired median is +97 ms,
+  95 % [−66, +175], its pairs from −323 to +561; no other step of either link moves past ±13. Its interval spans 0, and
+  (theory) under the loss model a burst lands on whichever step is in flight; nothing here shows a cause, so no fix
+  is owed by it. A step taken on LOSS with more visits would read it, if a later change gives reason to.
+* **Rerun of the final check's rows** through the changed `rule.py`: its lines unchanged.
+
+**Verdict** (scope: one 4-vCPU container, headless Chromium, software decode, the link relay's LTE and LOSS, `dbts_b1` at
+`nearby`, steps to slices 1 to 5 from the first picture): **fine: one downloader does not slow a step.** With the final
+check's other readings, every reading is a tie or better on both links.
+
+*For the owner:* the last check left one question: does putting the lossless frames on the same downloader make moving
+to the next slice slower? Each visit now took five steps instead of one, which gives a steadier number. Moving a slice
+takes the same time with one downloader as with the release's two, on both the good and the lossy link (within 3 and
+14 ms, both in favour of one downloader, under the 17 to 19 ms a reader could see). The one odd step (the second on the
+lossy link) is within noise. Nothing in this run argues against the merge; the blind review comes next.

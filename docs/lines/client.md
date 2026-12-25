@@ -69,7 +69,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
 ## Owed runs
 
-* **One downloader** (PR 861, `claude/one-downloader`, 2026-12-25): the final check, [`exact-frames-as-further-indexes.md`](../client/evidence/exact-frames-as-further-indexes.md) §The final check.
+* **One downloader** (PR 861, `claude/one-downloader`, 2026-12-25): fine (every reading tied or better), [`exact-frames-as-further-indexes.md`](../client/evidence/exact-frames-as-further-indexes.md) §The step alone; its blind review.
 * **Shared against transferred frames on a phone** (C9): pre-registered, cell M of `lab/phone/viewer_cells.py`
   ([`exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md) §1 Q2;
   #606, gathered into #624); the phone sitting runs it.
