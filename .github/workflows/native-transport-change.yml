@@ -63,7 +63,7 @@ jobs:
             -gpu swiftshader_indirect -memory 4096 -camera-back none > emulator.log 2>&1 &
       - if: steps.plan.outputs.mode != 'off'
         id: series
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: lab/htj2k-transports/.series
           key: htj2k-series-${{ hashFiles('lab/htj2k-transports/fixture.sh', 'lab/htj2k-transports/series_bin.py', 'lab/av1/data.json', 'lab/av1/*.py', 'lab/av1/fetch_data.sh', 'lab/av1/tools/ingest_coded.py', 'ingest/requirements.txt', 'ingest/tools.sh', 'ingest/coded-frames/**', 'tools/pack-series/**', 'common/series-bundle/**') }}
@@ -85,6 +85,11 @@ jobs:
         run: |
           sudo apt-get install -y -q nasm meson > /dev/null
           lab/htj2k-transports/fixture.sh "$SERIES"
+      - if: steps.plan.outputs.mode != 'off' && steps.series.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lab/htj2k-transports/.series
+          key: htj2k-series-${{ hashFiles('lab/htj2k-transports/fixture.sh', 'lab/htj2k-transports/series_bin.py', 'lab/av1/data.json', 'lab/av1/*.py', 'lab/av1/fetch_data.sh', 'lab/av1/tools/ingest_coded.py', 'ingest/requirements.txt', 'ingest/tools.sh', 'ingest/coded-frames/**', 'tools/pack-series/**', 'common/series-bundle/**') }}
       - if: steps.plan.outputs.mode != 'off'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
