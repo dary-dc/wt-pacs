@@ -11,18 +11,19 @@ import zipfile
 
 PAGE = 0x4000
 PT_LOAD, PT_GNU_RELRO = 1, 0x6474E552
+PF_W = 2
 
 
 def segments(elf):
-    """(type, vaddr, memsz, align) of each program header, as `readelf -lW` lists them."""
+    """(type, flags, vaddr, memsz, align) of each program header, as `readelf -lW` lists them."""
     if elf[:5] != b"\x7fELF\x02":
         return None
     phoff, = struct.unpack_from("<Q", elf, 0x20)
     phentsize, phnum = struct.unpack_from("<HH", elf, 0x36)
     out = []
     for i in range(phnum):
-        p_type, _, _, vaddr, _, _, memsz, align = struct.unpack_from("<IIQQQQQQ", elf, phoff + i * phentsize)
-        out.append((p_type, vaddr, memsz, align))
+        p_type, flags, _, vaddr, _, _, memsz, align = struct.unpack_from("<IIQQQQQQ", elf, phoff + i * phentsize)
+        out.append((p_type, flags, vaddr, memsz, align))
     return out
 
 
@@ -31,12 +32,13 @@ def faults(elf):
     if segs is None:
         return ["not a 64-bit ELF"]
     loads = [s for s in segs if s[0] == PT_LOAD]
-    found = [f"LOAD align {hex(s[3])}" for s in loads if s[3] < PAGE]
-    for _, start, size, _ in (s for s in segs if s[0] == PT_GNU_RELRO):
+    found = [f"LOAD align {hex(s[4])}" for s in loads if s[4] < PAGE]
+    for _, _, start, size, _ in (s for s in segs if s[0] == PT_GNU_RELRO):
+        # The loader makes read-only the whole 16 KB page holding RELRO's end: no writable byte may share it.
         end = start + size
-        holder = [l for l in loads if l[1] <= start < l[1] + l[2]]
-        if end % PAGE and holder and end != holder[0][1] + holder[0][2]:
-            found.append(f"GNU_RELRO ends {hex(end)}, writable data after it on the same page")
+        page_end = -(-end // PAGE) * PAGE
+        if any(flags & PF_W and max(v, end) < min(v + m, page_end) for _, flags, v, m, _ in loads):
+            found.append(f"GNU_RELRO ends {hex(end)}, writable data after it on the same 16 KB page")
     return found
 
 
