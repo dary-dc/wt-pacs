@@ -32,6 +32,10 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   per way and sub-option on what it keeps, its copies and decode, its transport's server cost (on both CPU bounds), who
   maintains each dependency, the stores' rules, exposure and what breaks it; read, not run; on `claude/app-options`, PR
   707. Reviewed blind, three blockers, corrected in place 2026-12-24 (its §10); the fix's own blind review next. The app's own memory and processor per way, on one emulator: a runner row queued.
+* **Computers** (2026-12-24): [`../app/evidence/app-on-computers.md`](../app/evidence/app-on-computers.md), seven ways
+  (Electron, Tauri 2, the system web view held directly, a browser with a local program, the phone's app on the
+  computer, none in version 1, the browser kept); theory from official pages; `claude/app-on-computers`, draft PR 831 into
+  `claude/app-options`; reviewed blind 2026-12-24, no blocker.
 * **The native decision** (2026-12-24): [`../app/decision.md`](../app/decision.md), each step's pros and cons, theory
   first; `claude/native-transport-decision`, PR 823, a draft into `claude/app-options`; reviewed, corrected in place
   (iOS's page on one thread, noticing net of Android's `change`), then again (Android's gain under 0.8 s if the page's

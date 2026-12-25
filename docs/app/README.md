@@ -15,7 +15,8 @@ native, step by step with its pros and cons: [`decision.md`](decision.md) (open)
 The viewer goes on across a network change (Wi-Fi lost or found, mobile to Wi-Fi, the app away and back) on Android
 and on Apple devices; its frames are exact as today; it is no slower than the browser's viewer; it adds the least new
 code to keep; it fits the web platform as it is, and the browser stays a way back. What would show each met: *WA* §1.
-Not asked: a client faster than the browser's, a desktop app, a rewrite for its own sake.
+Not asked: a client faster than the browser's, a rewrite for its own sake. Computers, with no product for a browser
+alone (the owner, 2026-12-24): each way judged in [`evidence/app-on-computers.md`](evidence/app-on-computers.md).
 
 ## The ways, in two families
 
@@ -84,3 +85,7 @@ Nothing yet.
    about 2 × Compose's memory and 1.7 × its processor, as much as Chrome (*measured*, ratios only,
    [`evidence/client-cost-emulated.md`](evidence/client-cost-emulated.md)); a phone's check is owed. Where it goes, by part and route, and what of it the page could shed: [`evidence/resources-by-route.md`](evidence/resources-by-route.md) (*theory*; outside the frames, which both arms hold alike, the web engine is 4.1 × at peak; on iOS the frames' process has no readable limit). With no link inside the app, only no web view saves the engine's cost; the page's own transport saves the link's code and its share of memory and processor, not measured apart from the engine's; Android's web view HTTP/3 against its own WebTransport re-dial first (a cell to specify), iOS the page kept first on an iPhone, provisional ([`evidence/routes-without-a-link.md`](evidence/routes-without-a-link.md), *theory*). Inside a native app no frame crosses into Kotlin or Swift, no screen takes gray (a 16-bit sample is an `R16Uint` texture our shader turns to colour), and no phone's hardware decodes HTJ2K ([`evidence/channels-native-code.md`](evidence/channels-native-code.md), *read*). Joined, every route by every channel: with no web view no frame enters a script or a web engine, and on iOS no web view (Swift screens first) goes ahead of messages only, by the no-link rule ([`evidence/routes-by-channel.md`](evidence/routes-by-channel.md), *theory*, provisional).
 6. **Trials for .NET MAUI and full Rust** (*WA* §6 trials 6 and 7): each is named, none is planned.
+7. **How computers are served** ([`evidence/app-on-computers.md`](evidence/app-on-computers.md), theory): a computer needs
+   no native part for the network; Electron keeps the measured engine on all three systems; Tauri is small and Rust but
+   brings Safari's paint hold on a Mac and leaves the page off on Linux. Recommended: decided after the phone's network
+   part, before the web viewer is retired.
