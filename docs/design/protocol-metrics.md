@@ -13,6 +13,8 @@ repeat; the build it cites is [`../transport/evidence/want-on-the-wire.md`](../t
 (§3.1), metric 2 is now scored by a cell's slowest step (§1), and the cap is kept apart from the refill threshold (§3.3).
 *Corrected again after a second blind review:* the skip's rescue read from the code (§3.1) and the recommendation rescored by
 the slowest step (below).
+*Corrected a third time after a third blind review:* §6's page loop sends the want when a frame is owed again, and the
+re-send rule fires only for a frame skipped (§3.1, §6).
 §7 (2026-12-24, at the owner's ask) judges the list of indexes and the list of ranges apart.
 Every measured number here is from one 4-core cloud container, headless Chromium, `dbts_b1`'s sizes as padded
 codestreams, medians of 4 visits a cell, a userspace relay at r40 and r150: a function of that rig, not a phone's.
@@ -57,11 +59,11 @@ sends a new list only when what the server will send next changes, which theory 
 The deciding metrics are §1's 1–6; the table has rows for 2 to 6 (metric 1 ties: every candidate's opening rides the
 address). **The recommendation, scored by §1's metric 2 (a cell's slowest step), provisional until §6's trial:** no
 candidate meets every deciding metric on today's evidence. By the slowest step the measured best is A held (A+): on
-r150 2.3 and 2.5 × better than A unheld (1 178 · 1 230 against 2 734 · 3 114 ms), A unheld the only arm with steps over
-3 s; on r40 better on RETURN (992 against 1 160), worse on SCROLL (990 against 856); C+ ties it on r150's RETURN and
+r150 2.3 and 2.5 × better than A unheld (1 178 · 1 230 against 2 734 · 3 114 ms), of A, A+ and C+ A unheld the only one with steps over
+3 s (C, the list unheld, has 3 and 5); on r40 better on RETURN (992 against 1 160), worse on SCROLL (990 against 856); C+ ties it on r150's RETURN and
 loses its SCROLL (1 796). A+ is not recommended to run: it lengthens the sum on three cells of four (+14 % on r150's
 SCROLL, r150's RETURN within 1 %), and its window is a number per link found by calibration on the one rig (162 500 B
-on r40, 1 750 000 B on r150; the window derived from the link took 4.2 × A's scroll, §3.2), which no rule here gives for
+on r40, 1 750 000 B on r150; the window derived from the link took 4.2 × A's scroll, one visit a window, §3.2), which no rule here gives for
 a phone's link. So **neither is chosen on this evidence**: today's messages unheld keep running, though they score worst
 on r150's slowest step, only because a change needs A+'s window by a rule or I measured; today's at their best
 (`askDepth` by the ADR's D_min, `fill_ended`, PR 667) are the arm to beat. I, the list without the hold, on `stopped()`
@@ -146,8 +148,9 @@ whole frame (`server/src/transport/link.rs`, `Media::send`: `finish()`, then `st
   built the list: the browser's own read delay past the acknowledgement's, not a one-way delay;
 * no frame is lost for good, but one stalls the session without a rule: a frame the page held whole and let go (a
   decoder replaced, `again` in `downloader.js`, which asks the wire when neither its copy nor the cache has it) and names
-  again before its acknowledgement reaches the server is skipped as open. Nothing more lands if no later want comes: a
-  still reader whose last owed frame is that one sends none (§6's page loop sends on a gesture or on land; theory).
+  again before its acknowledgement reaches the server is skipped as open. Nothing more lands if no later want comes, so
+  §6's page loop sends the want on the event that makes a frame owed again, as today's `fail` and `again` ask at once
+  (`serveWant`, `bytesAgain` in `downloader.js`, read); the rule below then covers the skip that follows (theory).
   *Corrected (the second review), retracting "the page's 3 s silence re-dial (`stallMs`) does":* `watch()` calls
   `lost(true)` after `quietMs` (3 000 ms) with a frame owed and no byte; `lost`, the network unmoved and `cfg.fallback`
   set, moves the page to the WebSocket ("A silent session the network did not move is what Safari's stalled
@@ -158,9 +161,12 @@ whole frame (`server/src/transport/link.rs`, `Media::send`: `finish()`, then `st
   acknowledgements immediately upon receiving data. As such, relying on `stopped` to know when the peer has read a
   stream to completion may introduce more latency than using an application-level response of some sort." (source, the
   same file), and a lost acknowledgement waits for a later one. **The rule that removes it, the page's (theory):** a
-  frame named again after the page held or stopped reading it, that has not begun to land a round trip plus 25 ms after
-  the want that named it, sends the want again, at most once a round trip, until it lands, fails or the stall comes. By
-  then the acknowledgement has normally reached the server, `stopped()` has yielded and the re-sent want writes it. It
+  frame named again after the page held or stopped reading it, that has not begun to land while a frame after it in the
+  order has, or while no byte has landed for a round trip plus 25 ms since the want that named it, sends the want again, at most once a round trip, until it lands, fails or the stall comes. By
+  then the acknowledgement has normally reached the server, `stopped()` has yielded and the re-sent want writes it. Only a skip trips it: a frame merely queued behind
+  others sees nothing after it land, and the plain timer would have re-sent some 35 to 40 wants for the last of 8 frames
+  of 2.15 MB lost with a decoder at r150 (7 to 8 frames at 20 Mbit/s are 6.0 to 6.9 s, one want each 175 ms; derived); bytes already in the network, which are not re-ranked, can still land
+  past it and send one want too many (theory). It
   leaves that frame's wait (a round trip, a few if acknowledgements are lost, until the server's loss recovery draws a
   new one), a message up a retry, and a round-trip estimate, which K and D_min need as well (§3.3; the page
   keeps none today, read). Weighed and not chosen: naming a let-go frame only after a wait of its own (no fixed wait
@@ -178,7 +184,8 @@ read: today's asks pass buffered fill bytes by `fill_priority`). C wrote half ag
 measured); that a 10 MB send window let whole frames sit written and unsent while the next list named them again is a
 hypothesis (the evidence page: the cause "not separated by these rows", the two changes of C+ "ran together").
 C+ held the window to 162 500 B on r40 and 1 750 000 B on r150; derived for r150 was 437 500 B (rate × (RTT + 25 ms)),
-which took 4.2 × A's scroll; 875 000 B took 89.4 s against A's 26.9 s; 1 750 000 B 30.9 s (measured, the calibration).
+which took 4.2 × A's scroll (113.9 s against A's 27.1 s); 875 000 B took 89.4 s; 1 750 000 B 30.9 s (measured, the
+calibration, one visit each, n = 1; *corrected:* A's 26.9 s quoted here before was an r40 row).
 At the window run, A+ was 14 % slower than A on r150's scroll and within 6 % elsewhere, and C+ 20 % slower than A there
 (32 202 against 26 792 ms, measured): A itself needs no hold (x 1.000 at quinn's 10 MB in every cell).
 
@@ -353,13 +360,15 @@ on gesture:   build the order (wantOrder, as today); drop frames held, and frame
               nearest first; at most one an animation frame
 on land:      the frame is held; if what the last want names and has not landed is under T + the next frame's bytes,
               and owed frames lie past it, send the want again
-on fail, stop, timeout, decoder lost, cache let go:  the frame is no longer owed; the next want names it
-after a want:  a frame it names again that has not begun to land a round trip + 25 ms later: send the want again,
-              at most once a round trip (§3.1)
+on fail, stop, timeout, decoder lost, cache let go:  the frame is no longer owed; if still wanted, send the want
+              (at most one an animation frame), so the rule below covers it
+after a want:  a frame it names again that has not begun to land while one after it in the order has, or while
+              no byte has landed for a round trip + 25 ms: send the want again, at most once a round trip (§3.1)
 on re-dial:   send the want, whole, on the new session
 ```
 
-**The metrics it should meet** (predictions, *theory*): round trips to the first frame as today (the list rides the
+**The metrics it should meet** (predictions, *theory*, but for the slowest step, the bar the trial sets, which theory
+does not give, the recommendation above): round trips to the first frame as today (the list rides the
 address); a jump's wait no more than A's on the trial's cells, beyond the A/A spread; a cell's slowest step no more than
 A held's (A+) by 10 %, none over 3 s; the link never idle while the list has frames (the refill threshold of §3.3);
 x ≤ 1.05 on RETURN and SCROLL at r40 and r150 **without** the send-window lever, and the owner's form (bytes sent ÷
@@ -506,7 +515,7 @@ the trial should record what is needed to find it.
 cites, 2026-12-24. Nothing was run. Its corrections (1)–(7) are taken above, marked "corrected (the advocate)"; what
 stays is its case.*
 
-*Checked and right:* 162 500 and 437 500 B; 0.5 on both links; 4.2× (113.9 ÷ 26.9 s); A+ 1.145; within 6 %
+*Checked and right:* 162 500 and 437 500 B; 0.5 on both links; 4.2× (113.9 ÷ 27.1 s, one visit each; 26.9 s was an r40 row, *corrected*); A+ 1.145; within 6 %
 (0.99–1.057); C+ ÷ A+ 1.000–1.050; +50/−142 and +41/−117 lines; 27 against 20, 35, 1 against 6–8; every cell of §3.3's
 first draft and of §4 recomputed.
 
@@ -551,8 +560,8 @@ need not be sent again. So the list without the hold can now be built and tried;
 without the hold, but not that it keeps the longest step short: why today's messages unheld have long steps is not
 known, and the same cause may reach the list. One case needs a rule: an image the page threw away and asked for again
 before the server heard it had arrived is skipped; with nothing else coming, after 3 s of silence the page takes the
-connection for stuck and moves the rest of the session to the WebSocket. The rule: if such an image has not started
-arriving a round trip later, the page asks again. Today's messages have their own weakness, four images asked at a time, which would
+connection for stuck and moves the rest of the session to the WebSocket. So the page asks again at once for an image it threw away, and if such an image has not started
+arriving while later ones do, or nothing arrives for a round trip, it asks once more. Today's messages have their own weakness, four images asked at a time, which would
 leave a fast network idle on small images; its fix is already decided in principle (ask as many at once as the link
 needs). A list holds at most 1 024 entries; a reader standing still in a series of more than about a thousand images
 needs two or three lists, not one. Computing the list is cheap (under half a millisecond for 2 000 frames, measured on
