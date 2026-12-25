@@ -67,7 +67,7 @@ jobs:
     timeout-minutes: 340
     env:
       IMAGE: system-images;android-36;google_apis;x86_64
-      NDK_VERSION: 27.1.12297006
+      NDK_VERSION: 28.2.13676358
       GRADLE_DIST: gradle-8.14.3
       SNAPSHOT: https://storage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/1779747
     steps:
@@ -189,6 +189,7 @@ jobs:
           done
           (cd compose/lab/compose-app && $GRADLE assembleRelease)
           cp compose/lab/compose-app/app/build/outputs/apk/release/app-release.apk kit/compose.apk
+          python3 -I lab/devices/aligned_16k.py kit/*.apk
           unzip -l kit/compose.apk | grep -E 'lib/.*\.so' | tee kit/compose-libs.txt
           cp demo/*.sbnd demo/*.metadata.json kit/
           (cd kit && find . -type f ! -name SHA256SUMS | sort | xargs sha256sum | tee SHA256SUMS)

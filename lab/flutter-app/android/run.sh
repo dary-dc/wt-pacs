@@ -16,6 +16,7 @@ source "$HERE/../serve.sh"
 trap 'kill "$SERVED" 2>/dev/null || true; adb shell svc wifi enable || true' EXIT
 serve "$SBND" "$METADATA" "$OUT/host" 10.0.2.2
 (cd "$HERE/.." && flutter build apk --release --target-platform android-x64 >"$OUT/flutter-build.log" 2>&1) || { tail -60 "$OUT/flutter-build.log"; exit 1; }
+python3 -I "$ROOT/lab/devices/aligned_16k.py" "$HERE/../build/app/outputs/flutter-apk/app-release.apk"
 adb install -r "$HERE/../build/app/outputs/flutter-apk/app-release.apk" >/dev/null
 
 has() { [[ "$(adb shell "test -e $FILES/$1 && echo yes" 2>/dev/null | tr -d '\r')" == yes ]]; }

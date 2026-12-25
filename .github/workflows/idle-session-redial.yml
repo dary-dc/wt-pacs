@@ -59,7 +59,7 @@ jobs:
     timeout-minutes: 200
     env:
       IMAGE: system-images;android-36;google_apis;x86_64
-      NDK_VERSION: 27.1.12297006
+      NDK_VERSION: 28.2.13676358
       GRADLE_DIST: gradle-8.14.3
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -136,6 +136,7 @@ jobs:
               --language kotlin --no-format --out-dir compose-app/app/build/generated/uniffi)
             (cd lab/compose-app && $GRADLE assembleRelease)
             mkdir -p /tmp/apks && cp lab/compose-app/app/build/outputs/apk/release/app-release.apk "/tmp/apks/$1.apk"
+            python3 -I lab/devices/aligned_16k.py "/tmp/apks/$1.apk"
           }
           app a
           sed -i 's|^    transport.receive_window(quinn::VarInt::from_u64(windows.connection)?);|&\n    transport.keep_alive_interval(Some(std::time::Duration::from_secs(10)));|' client/native/src/transport.rs
