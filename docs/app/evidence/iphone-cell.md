@@ -13,10 +13,17 @@ iOS goes to no page, or waits for WebKit." Its §Owed 3 asks: "peak memory and a
 single-threaded decode time a frame against Safari's on the same phone, the WebGL2 paint at steps and jumps, a return
 after 30 s away." This page turns both into one sitting with one phone. It decides nothing until a phone runs it.
 
-**The way.** No let phone reads the web content process's memory (`iphone-by-the-minute.md` §5, *source*, on
-`claude/iphone-by-the-minute`), so the kit is built for **a borrowed iPhone (11 or newer, iOS 26 or 27) and a Mac with
-Xcode** signed by a free Personal Team, and for nothing else. A let phone could run every visit but the memory's; the
-kit does not try it.
+**The way** (*corrected 2026-12-25*, the owner's 16:35 word: "a borrowed iPhone and a Mac are not an option"; it read
+"built for a borrowed iPhone and a Mac … and for nothing else"). The kit runs on **GitHub's macOS runners, on the iOS
+simulator**, with nothing at hand. There it decides **rows 1–4, as behaviour** (a kill, a freeze, a stall, painted ≠
+decoded), shown by the faults made on purpose (§Dry run); **rows 5–8 need a phone** (a decode time and a web content
+peak are the runner's on a simulator, §Fixtures), and the reader does not read them on any row whose `device` is not
+`phone`. **A free cloud trial** is the only phone in reach. By `iphone-by-the-minute.md` §2 (*source*, on
+`claude/iphone-by-the-minute`): AWS Device Farm's one-time 1,000 device minutes (iOS 26 or 27 not found on its pages),
+BrowserStack's 30 + 100 min, Sauce Labs' 60 min. On one it could answer **at most rows 1, 2, 4 and 5** (row 3 decides
+nothing anywhere), **never 6–8**: no service reads the web content process's memory (N4). It needs what the kit does
+not have, a build the service re-signs and a driver it runs (XCTest), with the rows coming back through the service;
+it is built only on the owner's word, the account being theirs (§By hand).
 
 ## The table (written before any number is seen)
 
@@ -27,16 +34,22 @@ beside it. **A kill counts, never void**: a killed visit is the refuting outcome
 
 | # | outcome on the phone | bound (the reader, `cell.py`) | leads to |
 | --- | --- | --- | --- |
-| 1 | **a kill** of the page kept, on either series, in any visit | the shell's note that its web content process ended, the page opened twice in one visit, or a visit's row never sent (§Kills) | **refutes K** on iOS for this phone: U next (the decoded frames leave the web process), N after it. Safari killed too on the same series: the browser's way back fails there as well, said beside it |
-| 2 | **a freeze** at steps or at the return | a step's frame not painted within 20 s, or the view worker silent 10 s or more after a step, in any steps visit | **refutes K**: U next (a native paint does not wait on WebKit's). Safari frozen the same way: WebKit's on this phone, said beside it |
+| 1 | **a kill** of the page kept, on either series, in any visit | the shell's note that its web content process ended (read first, hello or not), the page opened twice in one visit, or a visit's row never sent (§Kills) | **refutes K** on iOS for this phone; then iOS goes to no page, or waits for WebKit (§4). Safari killed too on the same series: the browser's way back fails there as well, said beside it |
+| 2 | **a freeze** at steps or at the return | a step's frame not painted within 20 s, or the view worker silent 10 s or more after a step, in any steps visit | **refutes K**; then iOS goes to no page, or waits for WebKit (§4). Safari frozen the same way: WebKit's on this phone, said beside it |
 | 3 | **a stall** short of a freeze | the view worker's longest silence from the first step 2 s or more and under 10 s, or rounds that disagree | reported as it is, **nothing decided** (`features-by-route/probe.md` Protocol 4's *Neither*); a second sitting owed |
-| 4 | **painted ≠ decoded** | any frame not exact by digest, or a read-back's worst \|Δ\| above 0, in a visit not killed | **K does not stand on this phone until its cause is named**: a fix row; if Safari shows it too, WebKit's paint on this GPU, and U is weighed |
-| 5 | **too slow on one thread** | the page kept's median decode a frame (the overlay's) above **500 ms**, the steps' pace | **refutes K with one thread**: the page kept waits on an isolated page (WebKit) or U's native decoder |
-| 6 | **memory far above the emulator's** | the page kept's web content peak ÷ Safari's above **1.50 ×**, median of the rounds on `dbts_a1` | **refutes "as the emulator"** (decision.md §4's ratio); U is measured next for its memory |
+| 4 | **painted ≠ decoded** | any frame not exact by digest, or a read-back's worst \|Δ\| above 0, in a visit not killed | **K does not stand on this phone until its cause is named**: a fix row; if Safari shows it too, WebKit's paint on this GPU, said beside it |
+| 5 | **too slow on one thread** | the page kept's median decode a frame (the overlay's) above **500 ms**, the steps' pace | **refutes K with one thread**; then iOS goes to no page, or waits for WebKit (an isolated page, §4) |
+| 6 | **memory far above the emulator's** | the page kept's web content peak ÷ Safari's above **1.50 ×**, median of the rounds on `dbts_a1` | **refutes K** ("far above the emulator's", §4); then iOS goes to no page, or waits for WebKit |
 | 7 | **as the emulator** | that ratio **1.05 ×** or under, and none of 1–5 | **K stands on iOS for this phone** on every refutation §4 names; the choice between K, U and N goes back to cost and upkeep |
 | 8 | **between** | that ratio above 1.05 and at most 1.50, and none of 1–5 | the phone's number replaces the emulator's in §4; nothing else moves |
 
-The rows are read in order: the first that holds is the verdict, and every row that holds is printed.
+The rows are read in order: the first that holds is the verdict, and every row that holds is printed. The last column
+is `decision.md` §4's way, word for word where §4 has one (*corrected 2026-12-25*: it sent rows 1, 2, 5 and 6 to U, the
+app painting under the page, which §4 does not name; the review's B2).
+
+*Theory, the kit's, for the owner and not §4's:* after rows 1, 2 and 6, U may fit better than no page, since the
+decoded frames and the paint then leave the web content process and its memory; after row 5, U's native decoder needs
+no isolated page. §4 does not weigh U against N there; changing that is the owner's choice.
 
 **Where the bounds come from.** Rows 2 and 3: `features-by-route/probe.md` Protocol 4's bound, unchanged ("all 7 steps
 after the restore paint, and the view worker's longest silence from the first of them is under 2 s"; "a view-worker
@@ -115,8 +128,8 @@ visit (a key not taken, an away under 30 s, no hello) is reported and not counte
 
 `dbts_a1` (56 frames of 1142 × 1785, 12-bit, HTJ2K with digests) and `dbts_b_max` (53 × 3328 × 4096), both from
 `scripts/demo-series.sh`; one view of one study at a time; the page holds at most 256 MiB of decoded frames, so on
-`dbts_b_max` its peak is its window's (`client-cost-emulated.md` §On a phone). One phone is one memory limit (an
-iPhone 11 answers for the smallest on iOS 26, not the most common). The Mac's Wi-Fi is the network; no change of network.
+`dbts_b_max` its peak is its window's (`client-cost-emulated.md` §On a phone). One phone, if one ever runs it, is one
+memory limit. The Mac's Wi-Fi is the network; no change of network.
 A finger is not driven (keys, the slider and the wheel are). Instruments samples: its peak is a sample's, not the true
 one. A simulator's run is behaviour only: its WebKit, paint and memory are the Mac's, and no time or memory from it is a
 phone's.
@@ -127,73 +140,30 @@ phone's.
 
 | file | what |
 | --- | --- |
-| `cell.sh` | the sitting: serves, builds and installs the shell, runs every visit of every round on a phone (`DEVICE=`) or a simulator (`SIM=`), samples memory, writes `rows.jsonl` |
+| `cell.sh` | the sitting: serves, builds and installs the shell, runs every visit of every round on a simulator (`SIM=`; `DEVICE=`, a phone on a Mac's cable, is untried), samples memory, writes `rows.jsonl` |
 | `cell.js` | the page's half: runs a visit, posts its row |
 | `cell_report.py` | the Mac's end of the rows: https, one line a POST |
-| `cell.py` | the reader: rows to the table's verdict |
+| `cell.py` | the reader: rows to the table's verdict; rows 5–8 read only on rows whose `device` is `phone` |
 | `cell_test.py` | the reader against made rows: each outcome reached |
-| `sign.sh` | the shell signed for a phone with the owner's Personal Team, found on the Mac at run time |
+| `sign.sh` | the shell signed for a phone with a Personal Team: the removed way's, untried |
 
 No secret, no signing identity and no address is in the repository: the team, the phone and the Mac's address are
 given to the commands at run time.
 
 ## By hand: what the owner does, step by step
 
-*Theory until a phone has run it: the simulator's dry run (§Dry run) runs every step but 1–6 and the phone's own
-commands (`devicectl`, `xctrace` on a device, `sign.sh`).* Needs: an iPhone 11 or newer on iOS 26 or 27 and its cable;
-a Mac with Xcode 26 or newer and its iOS platform, Homebrew, an Apple Account; one Wi-Fi for both that lets its devices
-reach each other. About two hours with the phone unlocked (*derived* from the deadlines: 16 arm-rounds, each a fill of at
-most 10 min and steps of about 2 min; not timed on a phone).
+*Corrected 2026-12-25*: the nine steps for a borrowed iPhone and a Mac are removed (the owner's 16:35 word); they are in
+git at `388078c0f`. Nothing needs a phone or a Mac at hand.
 
-1. **The Mac's tools**, once:
-   ```bash
-   brew install coreutils gnu-sed openssl@3 rustup
-   export PATH="$(brew --prefix coreutils)/libexec/gnubin:$(brew --prefix gnu-sed)/libexec/gnubin:$PATH"
-   git clone https://github.com/dary-dc/wt-pacs.git && cd wt-pacs && git checkout <the kit's commit, §Dry run>
-   rustup toolchain install 1.97.0 --profile minimal && rustup default 1.97.0
-   python3 lab/safari-session/macos_build.py
-   # Linux's TCP_USER_TIMEOUT has no macOS call: the same swap as the macOS lab jobs (iphone-cell-kit.yml)
-   sed -i 's/SockRef::from(&listener).set_tcp_user_timeout(Some(USER_TIMEOUT)).context("TCP_USER_TIMEOUT")?;/let _ = USER_TIMEOUT;/' server/src/transport/websocket.rs
-   cargo build --release --no-default-features -p series-server
-   (cd lab && cargo build --release -p loopback-relay)
-   bash client/transport/ts/build.sh --product
-   ```
-2. **The series**: the `demo-series` artifact of the dry run's workflow run (its page on GitHub, *Artifacts*), unpacked
-   into `demo/`, then `(cd demo && sha256sum -c SHA256SUMS)`; or made again with `scripts/demo-series.sh demo dbts_a1 dbts_b_max`.
-3. **The phone for development**: cable it, tap *Trust*; in Xcode › Settings › Accounts add the Apple Account (a
-   *Personal Team* appears); on the phone Settings › Privacy & Security › Developer Mode on, restart. **The profile**: in
-   Xcode, File › New › Project › iOS › App, any name, a bundle identifier of your own (`BUNDLE` below, say
-   `net.wtpacs.viewershell.<initials>`), team the Personal Team; pick the phone and Run once; on the phone Settings ›
-   General › VPN & Device Management › trust the developer; delete that app from the phone. `sign.sh` finds the profile
-   by `BUNDLE`.
-4. **The phone's and the Mac's names**: `xcrun devicectl list devices` gives the phone's identifier (`DEVICE`);
-   `ipconfig getifaddr en0` the Mac's Wi-Fi address (`ADDR`). Neither is written anywhere in the repository.
-5. **The run's authority on the phone**, once: `OUT=$PWD/out/phone lab/viewer-shell/ios/cell.sh --authority` prints
-   `out/phone/cert/ca.pem`; AirDrop it to the phone, then Settings › General › VPN & Device Management › install it, and
-   Settings › General › About › Certificate Trust Settings › full trust on for *wt-pacs iPhone cell*. Its key stays in
-   `out/phone/cert/` on the Mac; delete the profile from the phone after the sitting.
-6. **The phone for the sitting**: charging; Auto-Lock *Never* (Settings › Display & Brightness); other apps closed;
-   Safari's tabs closed. The Mac: let `python3` and `series-server` take incoming connections when the firewall asks.
-7. **The sitting**:
-   ```bash
-   DEVICE=<id> ADDR=<address> BUNDLE=<bundle id> OPENSSL="$(brew --prefix openssl@3)/bin/openssl" OUT=$PWD/out/phone \
-     lab/viewer-shell/ios/cell.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json demo/dbts_b_max.sbnd demo/dbts_b_max.metadata.json
-   ```
-   At the shell's first launch the phone asks to find devices on the local network: *Allow*. If Safari does not open by
-   itself, the command prints the address to open and waits for Enter. Touch nothing else until it prints its verdict.
-8. **Kills the phone kept**: Settings › Privacy & Security › Analytics & Improvements › Analytics Data, each
-   `JetsamEvent-<date>` of the sitting's hours, shared to the Mac into `out/phone/jetsam/`.
-9. **The verdict and the rows**: `python3 -I lab/viewer-shell/ios/cell.py out/phone` prints the table's verdict. To
-   keep the rows, take the address out first, then commit only these:
-   ```bash
-   sed -i "s/$ADDR/ADDR/g" out/phone/reports.jsonl
-   mkdir -p docs/app/evidence/iphone-cell/phone-<date> && cp -R out/phone/visits.jsonl out/phone/reports.jsonl out/phone/mem \
-     out/phone/jetsam docs/app/evidence/iphone-cell/phone-<date>/
-   ```
-   The `.trace` files hold every process on the phone: they stay on the Mac. If `cell.py` cannot read one (its
-   reading of Instruments' export is not dry-run: a simulator has no Activity Monitor service, §Dry run), open it in
-   Instruments, Activity Monitor, and write the largest *Memory* of the visit's new `com.apple.WebKit.WebContent` processes
-   into `mem/<token>.tsv` as two lines, `0 0 0 none` then `1 1 <bytes> com.apple.WebKit.WebContent`.
+1. **On GitHub's simulators**: nothing. A push to `claude/iphone-cell-kit` outside `docs/` runs `iphone-cell-kit.yml`;
+   its page on GitHub, *Artifacts*, holds the rows, and `python3 -I lab/viewer-shell/ios/cell.py <a run's folder>`
+   prints the rows 1–4 that hold and "rows 5–8: not a phone's: not read". Free: a public repository's runners.
+2. **On a free cloud trial**, only on the owner's word: the owner opens the trial (the account is theirs) and says so;
+   a row then builds the re-signable build and the XCTest driver, and states before any run which of rows 1, 2, 4 and
+   5 the trial's minutes reach. Rows 6–8 stay open whatever the trial gives.
+
+`cell.sh`'s `DEVICE=` path, `sign.sh` and `cell.py --xctrace` are the removed way's and were never run on a phone;
+they are kept untried, and no step above uses them.
 
 ## Dry run on the simulator (2026-12-25, behaviour only)
 
@@ -210,8 +180,8 @@ runner's loopback.
 | run, commit | the sitting whole | altered digest | web process stopped 25 s | web process killed |
 | --- | --- | --- | --- | --- |
 | 51814722911, `5d2278984` | 8 of 8 visits; none reached: Safari's page opened twice by the kit's own retry (a kill, as the reader must count it) | **row 4** | **row 2** (silence 25.23 s) | **row 1** (the shell's note) |
-| 51823209339, `90b29d995` | 8 of 8; **row 7** (0.96 ×; a simulator's, not a phone's) | **row 4** | missed: the newest web process was a spare one, not the page's | **row 1** |
-| 51833092367, `a6b3328b8`, its rows read again by `cell.py` at the PR's tip | 8 of 8; **row 7** (1.02 ×) | **row 4** (the fill stopped at 25 of 56: the reader at the run's commit took it for the page's window, fixed after) | **row 2** in both arms | **row 1** in both arms |
+| 51823209339, `90b29d995` | 8 of 8; none of rows 1–4 (the ratio 0.96 ×, printed then as row 7, is a simulator's and no longer read) | **row 4** | missed: the newest web process was a spare one, not the page's; the faults step failed the job | **row 1** |
+| 51833092367, `a6b3328b8`, its rows read again by `cell.py` at `02cbe109b` | 8 of 8; none of rows 1–4 (1.02 ×, no longer read) | **row 4** read again; at the run its faults step printed "fault alter: row 4 NOT reached" and the job failed (the fill stopped at 25 of 56 and the reader at `a6b3328b8` took it for the page's window); the reader changed at `02cbe109b` and the rows were re-read | **row 2** in both arms | **row 1** in both arms |
 
 * Every fill that was not altered was exact: `dbts_a1` 56 of 56 with each read-back's worst |Δ| 0, and `dbts_b_max` the
   page's window of 9 of 53, each exact. Unstopped steps froze nothing (longest silence 0.14–1.49 s). The return's frame
@@ -219,22 +189,22 @@ runner's loopback.
   voided, so the Mac now waits 40 s.
 * **After the last run** the sampler and the fault read `ps -ww`: without it `ps` cut a long simulator path, and two
   visits of 51833092367 lost their memory reading. Its run on the tip is CI's, not read here.
-* **Not dry-run**, so *theory* until a phone runs it: `devicectl`, `sign.sh`, the local network prompt, the authority on
-  a phone, the Wi-Fi, and **the memory's reading**. Instruments' Activity Monitor refused the simulator ("Activity
-  monitoring service not available on this device", `xctrace.txt`), so `cell.py --xctrace` has never read a real
-  export; §By hand step 9 says how to read a trace by hand if it cannot.
+* **Not dry-run**: the removed way's `devicectl`, `sign.sh` and the memory's reading by Instruments, which refused the
+  simulator ("Activity monitoring service not available on this device", `xctrace.txt`).
 * **Seen on the way** (behaviour): the user agent says "iPhone OS 18_7" on iOS 26.5; Safari starts spare web content
-  processes; a key right after frame 1 is not taken (FIRST-KEY-AFTER-PICTURE-FIX, queued); with one frame's digest
+  processes; a key right after frame 1 is not taken (its fix is queued); with one frame's digest
   altered, the fill stopped at 25 of 56 in one run and reported the frame not exact in another.
 
 ## For the owner, in plain words
 
-The question is whether our page, kept inside an iPhone app, holds up on a real iPhone. Does the phone kill it for
-memory, freeze its paint, decode too slowly, or use far more memory than Safari does with the same page? Each of these
-answers now has a line in a table, written before any number, and each line says which way the app goes: keep the page,
-let the app paint under it, or drop the page. The kit that answers it is our existing test app plus Safari as the
-yardstick, run from a Mac with one command. On the simulator it ran from start to end, and three faults made on purpose
-(a wrong frame, a frozen page, a killed page) each landed on the right line. No phone has run it yet. What it needs is a
-borrowed iPhone, a Mac with Xcode and a free Apple sign-in, and about two hours. Nothing has to be paid for. §By hand
-lists every tap and command. One part could not be tried without a phone: reading the page's memory from Instruments.
-If that step fails, the page says how to read the number by hand.
+The question is whether our page, kept inside an iPhone app, holds up on a real iPhone: does the phone kill it for
+memory, freeze its paint, decode too slowly, or use far more memory than Safari does with the same page? Each answer
+has a line in a table, written before any number, and each line now says what the design decision says: if the page
+fails, iOS goes to no page, or waits for Apple's WebKit to improve. The kit runs by itself on GitHub's free iPhone
+simulators, with no phone and no Mac at hand. There it can show the first four lines (a kill, a freeze, a stall, a
+wrong picture), and three faults made on purpose each landed on the right line. It cannot say how fast a phone decodes
+or how much memory the phone uses: a simulator borrows the computer's, so the reader no longer prints those lines for a
+simulator's run. A free trial on a cloud phone service could add the decode time, never the memory, since no such
+service reads the web page's memory; that needs your account and your word, and nothing is built for it until then.
+One thought of ours, not the decision's: if the page fails, painting under the page may fit better than no page; that
+choice is yours.

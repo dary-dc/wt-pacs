@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-25 (each way judged on cost, upkeep and exposure; its cost to the device on an emulator). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-25 20:55 (each way judged on cost, upkeep and exposure; its cost to the device on an emulator). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -58,7 +58,9 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   phone as the control, both through the product's `ts` client to the Mac; for a borrowed iPhone and a Mac only (no let
   phone reads the web process's memory), free; dry run on the iOS 26.5 simulator (runs 51814722911, 51823209339,
   51833092367): every visit ran, and an altered frame, a stopped web process and a killed one each reached their row; the
-  phone's memory reading (Instruments) not dry-run; nothing on a phone; draft PR 896. Its blind review next.
+  phone's memory reading (Instruments) not dry-run; nothing on a phone; draft PR 896. Reviewed blind; fixed 12-25: no step needs
+  a phone or a Mac at hand, rows 5–8 read on a phone's rows only, each row leads where decision.md §4 says, every kill,
+  void and bound tested and mutated. Its review next; a free cloud trial only on the owner's word.
 
 ## Owed
 
