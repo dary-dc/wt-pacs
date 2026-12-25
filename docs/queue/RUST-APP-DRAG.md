@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 19:53 UTC
-heartbeat: 2026-12-25 21:31 UTC
+heartbeat: 2026-12-25 21:36 UTC
 by: vvSaF2Ky
 outputs: claude/rust-app-drag
 
 ## Resume
 
+2026-12-25 21:36 UTC: 6378f18d8: results written (back gesture is the cause, fixed by exclusion; fast flick short: paint on window thread + release ignored); confirm run on it in CI; next: gate.sh --brief, draft PR into claude/rust-app-trial, append fix row RUST-APP-FLICK + review, done
 2026-12-25 21:31 UTC: waiting on counted run 51847393685 android job (four drag visits)
 2026-12-25 21:21 UTC: waiting on counted run 51847393685 android job
 2026-12-25 21:11 UTC: waiting on counted run 51847393685 (f248efd57)
