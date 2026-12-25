@@ -112,6 +112,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | PHONE-SWITCH-FRAMES-OWED-FIX-REVIEW | 12-24 22:10 | PHONE-SWITCH-FRAMES-OWED-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
 | PHONE-SWITCH-FRAMES-OWED-FIX-2 (appended by PHONE-SWITCH-FRAMES-OWED-FIX-REVIEW, 12-24: B1 rule 5 voids by the outcome) | 12-24 23:50 | — | `claude/phone-switch-frames-owed`: cell O's void rule as a count bound; draft PR 827 updated | 12-27 20:00 |
 | PHONE-SWITCH-FRAMES-OWED-FIX-2-REVIEW (appended by PHONE-SWITCH-FRAMES-OWED-FIX-REVIEW, 12-24) | 12-24 23:50 | PHONE-SWITCH-FRAMES-OWED-FIX-2 done | blind, §Reviews; not merged | 12-28 12:00 |
+| PHONE-SWITCH-FRAMES-OWED-FIX-3 (appended by PHONE-SWITCH-FRAMES-OWED-FIX-2-REVIEW, 12-25: B1 a failed open leaves the verdict) | 12-25 00:30 | — | `claude/phone-switch-frames-owed`: failed opens counted, a stale view voided; draft PR 827 updated | 12-28 20:00 |
+| PHONE-SWITCH-FRAMES-OWED-FIX-3-REVIEW (appended by PHONE-SWITCH-FRAMES-OWED-FIX-2-REVIEW, 12-25) | 12-25 00:30 | PHONE-SWITCH-FRAMES-OWED-FIX-3 done | blind, §Reviews; not merged | 12-29 12:00 |
 | APP-NETWORK-CALLBACK-TIMES (appended by PHONE-PLAN-NATIVE, 12-24: `D_os` has no row and sets the native nearby depth) | 12-24 20:35 | — | `claude/app-network-callback-times` from `claude/release-v0`: an Android logger, its page, an emulator behaviour run; draft PR into it | 12-27 12:00 |
 | APP-NETWORK-CALLBACK-TIMES-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 20:35 | APP-NETWORK-CALLBACK-TIMES done | blind, §Reviews; not merged | 12-27 20:00 |
 | APP-NETWORK-CALLBACK-TIMES-FIX (appended by APP-NETWORK-CALLBACK-TIMES-REVIEW, 12-24: B1 a move to no network counted unheard; M1 the clock join unchecked) | 12-24 22:15 | APP-NETWORK-CALLBACK-TIMES-REVIEW done | `claude/app-network-callback-times-fix` from `claude/app-network-callback-times` 33bb68470, a draft PR into it | 12-27 20:00 |
@@ -7071,6 +7073,16 @@ Blind, §Reviews. Attack first whether a round the new rule calls valid can stil
 ### PHONE-SWITCH-FRAMES-OWED-FIX-2-REVIEW
 
 Blind, §Reviews. Attack first whether the count bound can call valid a round whose owed frames were all on the phone at the loss, and whether any void reason left still follows the outcome.
+
+### PHONE-SWITCH-FRAMES-OWED-FIX-3 (appended by PHONE-SWITCH-FRAMES-OWED-FIX-2-REVIEW, 2026-12-25)
+
+*Found:* `docs/queue/PHONE-SWITCH-FRAMES-OWED-FIX-2-REVIEW/findings.md` B1, M1, m1 to m3: at `0f89aa534` an open that fails after the loss (an `error:` status, an uncaught error, a step not painted, the loss's poll unanswered) leaves `owed_rule` and `owed_enough`, and its polls and switches are dropped, so the worst outcome never counts against *rides out*; a stale `after` view (`view.telemetry()` rejected, the last answer reused) inflates the bound. *Decides:* whether cell O can be run on the phone's sitting as pre-registered.
+*Plan, simplest first.* (1) B1: `run_open` keeps the loss's join in a failed row; a cell O open that failed after the `disable` was issued counts in its arm (*nearby*: not riding out; *on demand*: a step unpainted), listed by its failure; one that failed before it is a miss, listed by reason in the arm's line; `owed_enough` counts the former. What it removes: the one exclusion that follows the outcome. (2) M1: rule 5 voids a round whose `after` poll's `openMs − view.at` exceeds that poll's span. (3) m1 to m3 in the page in place. (4) The page's §3–4 amended in place, dated, before any counted run; runs 4 and 5 read again, not rerun.
+*Checked by:* each new rule tested and mutated; no time from the emulator quoted. Ends with the plain-prose explanation for the owner.
+
+### PHONE-SWITCH-FRAMES-OWED-FIX-3-REVIEW
+
+Blind, §Reviews. Attack first whether any open that saw the loss can still leave the verdict without counting, and whether the freshness check can void a round by its outcome.
 
 ### APP-NETWORK-CALLBACK-TIMES (appended by PHONE-PLAN-NATIVE, 2026-12-24)
 
