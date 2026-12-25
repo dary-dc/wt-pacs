@@ -975,6 +975,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | ZERO-RTT-AT-OPEN-REVIEW (appended by ZERO-RTT-ARM-REVIEW, 12-24) | 12-24 21:24 | ZERO-RTT-AT-OPEN done | blind, §Reviews; not merged | 12-28 20:00 |
 | PACE-IN-FOURS (appended by MESSAGES-LIST-OR-RANGES, 12-24: today's messages unheld land frames in fours on r150; the code read says one by one) | 12-24 22:30 | — | `claude/pace-in-fours` from `claude/messages-by-metrics` `dbcd9ef18`, a dated section of `docs/transport/evidence/want-on-the-wire.md`, a draft PR into `claude/messages-by-metrics`; its fix row and review if the cause is ours | 12-28 12:00 |
 | PACE-IN-FOURS-REVIEW (appended by MESSAGES-LIST-OR-RANGES, 12-24) | 12-24 22:30 | PACE-IN-FOURS done | blind, §Reviews; not merged | 12-28 20:00 |
+| PACE-IN-FOURS-CONTROLLER (appended by PACE-IN-FOURS, 12-25: the fours fell short of their bound; the reader's frame shares the link under `bbr`'s drops) | 12-25 00:53 | — | `claude/pace-in-fours-controller` from `claude/pace-in-fours` `f626ee558`, a dated section of `docs/transport/evidence/want-on-the-wire.md`, a draft PR into `claude/pace-in-fours` | 12-29 12:00 |
+| PACE-IN-FOURS-CONTROLLER-REVIEW (appended by PACE-IN-FOURS, 12-25) | 12-25 00:53 | PACE-IN-FOURS-CONTROLLER done | blind, §Reviews; not merged | 12-29 20:00 |
 | IOS-PAGE-THREADS-RUN (appended by IOS-PAGE-THREADS, 12-24: which iOS WebKit isolates the app's page, and whether a loopback page or socket keeps both) | 12-24 23:50 | IOS-PAGE-THREADS-REVIEW done | `claude/ios-page-threads-run` from `claude/ios-page-threads`, a dated section of `docs/native/evidence/ios-shell.md`, a draft PR into `claude/ios-page-threads` | 12-28 20:00 |
 | IOS-PAGE-THREADS-RUN-REVIEW (appended by IOS-PAGE-THREADS, 12-24) | 12-24 23:50 | IOS-PAGE-THREADS-RUN done | blind, §Reviews; not merged | 12-29 18:00 |
 | ASK-AHEAD-TEST-TIMING (appended by EXACT-OWN-FILE-DIAL-FIX, 12-24: a series-server test fails at its boundary on `5ada02cb4` too) | 12-24 23:20 | — | `claude/ask-ahead-test-timing` from `claude/exact-own-file`, draft PR into it | 12-29 12:00 |
@@ -7649,6 +7651,30 @@ Blind, §Reviews: B1 closed (each new quote refetched, the scope of every "none"
 ### PACE-IN-FOURS-REVIEW
 
 Blind, §Reviews: the protocol pushed before the first counted row, the fours reproduced, each candidate's refutation read against the rows.
+
+### PACE-IN-FOURS-CONTROLLER (appended by PACE-IN-FOURS, 2026-12-25)
+
+*Found:* `docs/transport/evidence/want-on-the-wire.md` §Why today's messages land in fours on `claude/pace-in-fours` (PR 850),
+measured: on r150, A's asks for frames 15–18 are written within 0.31 s and the reader's frame lands with the three after it,
+3.2–3.4 s after its ask (A+: alone, 1.2–1.6 s), while the relay drops about three in five of the server's datagrams (A+ about
+half as many); on r40, with no drop, four asks in quinn at once land in order. The fill is ruled out; the pre-registered bound
+on the fours was missed (651 against 600 ms), so no cause is named, and losses (L) and the browser's per-stream flow control (F)
+are not separated. *Decides:* whether `bbr`'s drops make the fours (then the server's controller is the cause, and
+`--congestion bbr-bound`, already built, is the simplest form that removes them with no new code) or the browser does (fours without drops).
+*Plan, simplest first.* (1) Add to `lab/want-message/run.mjs`, lab code only, an arm serving A from a server started with
+`--congestion bbr-bound`. (2) Pre-register in the evidence page before the first counted row: the fours reproduced on A under
+`bbr` by §Why's terms (at least 3 visits of 4 with a four on RETURN, the 600 ms bound reported, not gating); L predicts
+`bbr-bound`'s drops under a tenth of `bbr`'s and no four, the reader's frame landing first; F predicts fours under `bbr-bound`
+with its drops that low; what refutes each. (3) A, A on `bbr-bound` and A+ on r150 RETURN and SCROLL, 4 rounds interleaved by
+`lab/order.mjs`, the trial's rig as written. (4) The verdict with its scope. If L: what it adds to the owner's open `bbr` against
+`bbr-bound` question (`docs/transport/design.md` §Open), the line it moves, and no further row (the default is the owner's); if F:
+append a row reading Chromium's per-stream receive window and its fix row.
+*Checked by:* drops and the reader's frame's landing per arm read from the rows; the protocol's commit before the first counted
+row. Ends with the plain-prose explanation for the owner.
+
+### PACE-IN-FOURS-CONTROLLER-REVIEW
+
+Blind, §Reviews: the protocol pushed before the first counted row, the fours reproduced on `bbr`, each prediction read against the rows.
 
 ### ASK-AHEAD-TEST-TIMING (appended by EXACT-OWN-FILE-DIAL-FIX, 2026-12-24)
 
