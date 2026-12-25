@@ -1111,6 +1111,20 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | CHANNELS-DESKTOP-REVIEW | 12-25 13:45 | CHANNELS-DESKTOP done | blind, §Reviews; PR 875, not merged | 12-28 12:00 |
 | APP-ORDER-AGAIN (the app-routes session, 12-25: the order of the app routes with everything of the 25th in, one page for the owner) | 12-25 13:30 | APP-DOCS-GATHER-REVIEW done, ARM-DECODE-SIMD-REVIEW done, PLAN-PARITY-RUST-REVIEW done, VALDI-OUR-VIEW-REVIEW done, IPHONE-BY-THE-MINUTE-REVIEW done, SWIFT-SCREENS-TRIAL-REVIEW done, CHANNELS-DESKTOP-REVIEW done | `claude/app-order-again` from `claude/app-docs-gather`, the branches of those rows merged in; a draft PR into it | 12-29 20:00 |
 | APP-ORDER-AGAIN-REVIEW | 12-25 13:30 | APP-ORDER-AGAIN done | blind, §Reviews; not merged | 12-29 23:00 |
+| RELEASE-GATHER-7-ON-TIP (the coordinating session, 12-25: PR 854 brought onto the release that now holds PR 873; six files conflict) | 12-25 14:05 | RELEASE-GATHER-7-FIX done | `claude/release-gather-7`, PR 854 | 12-26 20:00 |
+| RELEASE-GATHER-7-ON-TIP-REVIEW | 12-25 14:05 | RELEASE-GATHER-7-ON-TIP done | blind, §Reviews; ends "ready to merge: branch, commit"; the coordinating session merges on the owner's standing yes | 12-27 12:00 |
+| ZERO-RTT-GATED (the coordinating session, 12-25: PR 857's full gate, which never ran, and what is left to make it correct) | 12-25 14:05 | — | `claude/zero-rtt-server-cost`, PR 857 | 12-26 20:00 |
+| ZERO-RTT-GATED-REVIEW | 12-25 14:05 | ZERO-RTT-GATED done | blind, §Reviews; not merged | 12-27 12:00 |
+| LIST-BOUNDED-THEORY (the coordinating session, 12-25: why the list lost its trial, what in that trial was the list's and what was not, and the fair one written down) | 12-25 14:05 | — | `claude/list-bounded` from `claude/list-unheld-trial` with `claude/pace-in-fours-controller` and `claude/ask-depth-by-link` merged in; a draft PR into `claude/messages-by-metrics` | 12-27 12:00 |
+| LIST-BOUNDED-THEORY-REVIEW | 12-25 14:05 | LIST-BOUNDED-THEORY done | blind, §Reviews; not merged | 12-28 12:00 |
+| LIST-BOUNDED-TRIAL (the coordinating session, 12-25: the list with a small bound on what the server has begun, against the messages we ship) | 12-25 14:05 | LIST-BOUNDED-THEORY-REVIEW done | `claude/list-bounded`, lab code and rows | 12-29 20:00 |
+| LIST-BOUNDED-TRIAL-REVIEW | 12-25 14:05 | LIST-BOUNDED-TRIAL done | blind, §Reviews; not merged | 12-30 12:00 |
+| RELEASE-GATHER-9 (the coordinating session, 12-25: the next batch: PRs 839, 858, 872) | 12-25 14:05 | RELEASE-GATHER-7-ON-TIP-REVIEW done | `claude/release-gather-9`, a draft PR into `claude/release-v0` | 12-28 12:00 |
+| RELEASE-GATHER-9-REVIEW | 12-25 14:05 | RELEASE-GATHER-9 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 12:00 |
+| BROWSER-NOTICE (the coordinating session, 12-25: the owner: say on the page that Chromium browsers are the recommended ones) | 12-25 14:05 | — | `claude/browser-notice` from `claude/release-v0`, a draft PR into it | 12-27 12:00 |
+| BROWSER-NOTICE-REVIEW | 12-25 14:05 | BROWSER-NOTICE done | blind, §Reviews; not merged | 12-28 12:00 |
+| ENGINE-FIXES-FOR-THE-APP (the coordinating session, 12-25: which Safari and WebKit fixes an app on iOS or macOS would need, and which only a browser reader would) | 12-25 14:05 | — | `docs/queue/ENGINE-FIXES-FOR-THE-APP/page.md` on this branch; the one run, if needed, on `claude/engine-fixes-for-the-app` | 12-27 20:00 |
+| ENGINE-FIXES-FOR-THE-APP-REVIEW | 12-25 14:05 | ENGINE-FIXES-FOR-THE-APP done | blind, §Reviews; not merged | 12-28 20:00 |
 
 ## The phone: one sitting
 
@@ -8574,3 +8588,67 @@ One page for the owner, `docs/app/README.md` rewritten in place, and the pages i
 ### APP-ORDER-AGAIN-REVIEW
 
 As §Reviews; also argue for the route the page ranks last on each phone, and say whether the page already answers that argument.
+
+### RELEASE-GATHER-7-ON-TIP (the coordinating session, 2026-12-25)
+
+`claude/release-v0` is `851d5130c` since PR 873 merged. `git merge-tree` with `claude/release-gather-7` conflicts in `client/transport/downloader.test.mjs`, `client/view/view-worker.js`, `docs/transport/design.md` and the line docs `client`, `release`, `transport`. *Plan.* Merge the release's tip into the branch, each conflict resolved as the union both sides meant and named in the merge commit; run the tests of both sides that touch those files, with 805's and 861's mutants redone; line docs within size; CI's gate read on the new tip. No other change. Ends with the plain-prose explanation for the owner: what the batch gives a reader, and what it does not change (it holds no change of the wire messages).
+
+### RELEASE-GATHER-7-ON-TIP-REVIEW
+
+As §Reviews; read the conflict resolutions against both parents, line by line.
+
+### ZERO-RTT-GATED (the coordinating session, 2026-12-25)
+
+*The owner, 12-25:* the implementation should be completely correct before anyone weighs whether to take it. *Plan, simplest first.* (1) Merge `claude/release-v0`'s tip and `claude/gate-on-release-prs` (`850e867ae`) into the branch: the second makes CI's gate run on this PR by itself, so no branch is copied; one conflict, `server/src/transport/server.rs`, resolved as the union and named. (2) Read the gate whole; fix what is red here. (3) The review's owed cell: a returning phone on a new address, the 262 kB frame, whose last byte rose to 4.95 round trips with early data and no token: find why (server and client logs, then the source), fix it if it is ours, or say on the page what bounds it. The protocol for any rerun is pushed first. (4) m1 to m3 of ZERO-RTT-SERVER-COST-FIX-REVIEW. *Checked by:* the gate green at the tip, the five tests' mutants redone after the merge. Not merged: taking 0-RTT is the owner's, later. The plain-prose end explains 0-RTT from nothing: what it saves, for whom, what it risks.
+
+### ZERO-RTT-GATED-REVIEW
+
+As §Reviews; also read what an early message can make the server do, from the code, as an attacker would.
+
+### LIST-BOUNDED-THEORY (the coordinating session, 2026-12-25)
+
+*The owner, 12-25:* "what we cannot explain might end up in some cases being a problem in methodology, test impl", and theory had pointed to the list being better. *Found by the coordinating session, reading `docs/design/evidence/list-without-a-hold.md` and its rows' table* (check each, keep or refute it):
+1. **The verdict compares against messages we do not ship.** The bar was A\* (`askDepth` 1 or 2). Against A, which ships, the list ties r150's JUMP (3 562 against 3 542 ms), halves r40's (900 against 1 728), ties SCROLL, and is mixed on RETURN (−2 %, +12 %) and BURST. A\*'s own gain on large frames did not settle later (ASK-DEPTH-BELOW-FOUR-FIX).
+2. **The jump's loss is the server's buffer, not the message.** §1 derived it before the run: up to quinn's 10 MB begun and unsent. The pre-registered outcome (2) named the next step, a bound on begun bytes, and it was never queued. A\* has such a bound by construction (one or two frames asked), the list had none: two things changed at once.
+3. **"Messages up" refuted two cells on 198 bytes a visit**, though `protocol-metrics.md` §1 says that metric never decides (T), and the page ran C+'s send rule, not §6's (send when the head changes).
+4. **An open defect of the test page:** it asked again for frames it already had (18 frames on BURST), cause not separated.
+5. **The link was overrun on r150** by the server's default controller (about three packets in five dropped at the relay's queue), since explained by PACE-IN-FOURS-CONTROLLER; `--congestion bbr-bound` removes it.
+6. **The cells where theory favours the list never ran:** small frames (void by design: all in hand before the first gesture) and groups of 8.
+*Plan, theory first.* (1) Correct that page's verdict in place, and `protocol-metrics.md` where it rests on it: what is refuted, what is a tie, what was not tested. (2) Explain defect 4 from the code and a debug visit; fix it with a test, mutated. (3) Theory for each cell, large and small frames, groups of 8: the wait at a jump, a step, a burst, the fill's idle time, the bytes sent for each needed, for A as shipped, A with PR 839's depth by the link, and L, the list with a bound on what is begun. Derive the bound: a new frame begins only while the bytes begun and not yet acknowledged are under about one round trip's bytes plus one frame, from what the server can read (`stopped()`, the session's path statistics), no number tuned to a link; a started frame always finishes (the owner's rule). Say where L should win, tie and lose **and why**, before any run, and whether the list then says anything PR 839 does not. An advocate for each side, given none of the text. (4) Pre-register the fair trial: arms A as shipped, A + 839, L; the server the same in every arm, under `bbr-bound` with one `bbr` leg to show the overrun's part; cells JUMP, RETURN, SCROLL, BURST, a small-frame series still arriving when the gestures start, a groups-of-8 series; enough rounds for the margins (ASK-DEPTH-BELOW-FOUR-FIX's interval, not a median of four); refuted only on `protocol-metrics.md`'s deciding metrics. (5) Count the lines each design adds and removes, product and native.
+Ends with the plain-prose explanation for the owner: the mechanism, step by step, with one jump drawn in time for each design.
+
+### LIST-BOUNDED-THEORY-REVIEW
+
+As §Reviews; attack the six points above as well as the page: any of them wrong is a blocker.
+
+### LIST-BOUNDED-TRIAL (the coordinating session, 2026-12-25)
+
+The protocol LIST-BOUNDED-THEORY pre-registered and its review passed, run as written, lab code only. Each prediction against its rows; a miss is explained from the logs or named as not explained, never passed over; each loser is checked once for losing to its build. *Decides:* whether the list is built in the product. Ends with the plain-prose explanation for the owner.
+
+### LIST-BOUNDED-TRIAL-REVIEW
+
+As §Reviews; also recompute the table from the raw rows, and read the test page's code for a cost it charges to one arm only.
+
+### RELEASE-GATHER-9 (the coordinating session, 2026-12-25)
+
+As RELEASE-GATHER-8, from `claude/release-v0`'s tip, or from `claude/release-gather-7`'s if PR 854 is not merged yet. PR 839 at `db6ba13f3` (the number of frames asked at once follows the link, 4 to 16), 858 at `62bb787a5` (what the product runs), 872 at `0bf3991cb` (a test's flake). Each one's own test fails without it on the starting tip; each merged `--no-ff` at its reviewed commit; the evidence of ASK-DEPTH-BELOW-FOUR (`72c082e7f`, docs only) goes in with 839. If a review's commit has moved, name it and leave it out. 839's cost is said in the PR body in plain words: what a jump finds asked ahead of it at 16 against 4, in bytes and in time, derived for small and large frames.
+
+### RELEASE-GATHER-9-REVIEW
+
+As RELEASE-GATHER-8-REVIEW.
+
+### BROWSER-NOTICE (the coordinating session, 2026-12-25)
+
+*The owner, 12-25:* a notice at the top of the page that recommends Chromium browsers and says that the viewer might not work properly in others. *Plan, simplest first.* On a browser whose engine is not Chromium (the test `client/viewer/telemetry.js` already has, `ENGINES`; one definition, shared), one short line at the top of the list page and of the viewer: "Made for Chrome, Edge and other Chromium browsers. In this browser it may be slow or not work properly." A button closes it and that browser does not show it again. It covers no control and no part of the picture a reader needs, on a phone's width too; it delays nothing before the first picture. Every browser on an iPhone or iPad is WebKit, whatever its name: do not tell that reader to install Chrome; say only that this device's browsers are not fully supported yet. *Checked by:* user agents of Chrome, Edge, Samsung Internet, Firefox, Safari, and Chrome on iOS, each a test, mutated; a screenshot of both pages at phone and desktop width in the row's folder.
+
+### BROWSER-NOTICE-REVIEW
+
+As §Reviews.
+
+### ENGINE-FIXES-FOR-THE-APP (the coordinating session, 2026-12-25)
+
+*The owner, 12-25:* work that helps only other browsers can wait, unless the app needs it too, "like for webkit on iOS and macOS". *Decides:* which of our WebKit and Firefox items stop now and which go on. *Plan.* List every open or merged item that is there for an engine other than Chromium (PR 796's hand-off; the restore after a lost context; the session's stall after some frames; the start-loss re-dial; `safari-*`, `where-safari-holds-the-asks.md`; the oldest WebView's limits). For each: who meets it (a Safari reader; our page in an app's web view on iOS, on macOS; an Android WebView; nobody if the app paints natively), by what evidence (`features-by-route/probe.md` already shows no 15 s hold in WKWebView on the iOS 26.5 simulator), and the verdict: go on, wait, or drop. One gap is known: WKWebView in a **macOS** app was never tried, where Safari on the same test Macs froze 13 to 17 s. If the list turns on it, run `paint-steps` there on GitHub's macOS runner, protocol pushed first. App routes themselves belong to another session: this page is given to it, not a route chosen here. Ends with the plain-prose explanation for the owner.
+
+### ENGINE-FIXES-FOR-THE-APP-REVIEW
+
+As §Reviews.
