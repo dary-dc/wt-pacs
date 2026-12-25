@@ -125,8 +125,7 @@ const CALLS = {
   connect,
   exactOnView: ({ exact }) => {
     downloader.postMessage({ kind: "exact", ...exact });
-    const { client } = controller;
-    controller.exactClient = { requestFrame: (i) => client.requestFrame(exact.from + i) };
+    controller.exactConnected = true;
   },
   repaint: () => controller.repaint(),
   valueAt: ({ x, y }) => controller.valueAt(x, y),
