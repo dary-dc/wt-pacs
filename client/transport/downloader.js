@@ -706,8 +706,8 @@ function startRecycle() {
   recycling ??= recycle().finally(() => { recycling = null; });
 }
 
-/** A new connection type, or `offline`, since the last session was dropped, its re-dial included: its silence is the switch's, not a stalled WebTransport's.
- *  A `change` keeping the type is a new estimate (desktop Chromium has no type): not counted. */
+/** A possible switch since the last session was dropped, its re-dial included: a new connection type, `offline`, `online`, or the page back
+ *  from away; its silence is the switch's, not a stalled WebTransport's. A `change` keeping the type is a new estimate: not counted. */
 let networkMoved = false;
 
 /** The connection's type at the last network event: a `change` that keeps it (a new rtt or downlink estimate) or reaches `none` has no new network to dial on. */
@@ -723,6 +723,12 @@ function networkChanged() {
   if (moved) networkArrived();
   if (moved && cfg.networkChange === "redial") lost(true, { idle: true });
   if (moved && cfg.networkChange === "recycle" && session) startRecycle();
+  watch();
+}
+
+/** Where the browser names no network (Safari, every iPhone), these events are the only sign of a switch. docs/transport/evidence/websocket-fallback.md §C */
+function mayHaveMoved() {
+  networkMoved = true;
   watch();
 }
 
@@ -1108,12 +1114,12 @@ class DialError extends Error {
   }
 }
 
-// The page's own triggers — visibility, pageshow, freeze/resume — are forwarded by consumer.js.
-addEventListener("online", networkChanged);
-addEventListener("offline", () => {
+// The page's own triggers — visibility, pageshow, freeze/resume — are forwarded by consumer.js as `check`.
+addEventListener("online", () => {
   networkMoved = true;
-  watch();
+  networkChanged();
 });
+addEventListener("offline", mayHaveMoved);
 navigator.connection?.addEventListener?.("change", networkChanged);
 
 onmessage = (e) => (e.data.kind === "link" ? ((consumer = e.data.port).onmessage = command) : command(e));
@@ -1143,7 +1149,7 @@ async function command(e) {
       await live();
       return void serveWant();
     }
-    if (m.kind === "check") return void watch();
+    if (m.kind === "check") return void mayHaveMoved();
     if (m.kind === "telemetry") return void toConsumer({ kind: "telemetry", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals, owed: [...records.values()].filter((r) => r.state === "wire").length }, mediaReads: session?.stats().mediaReads ?? null, boot: { ...boot }, resumedAt: [...resumedAt], recycledAt: [...recycledAt] });
     // A decoded frame is forgotten only once the page has it, unless decoded again as its group's reference. docs/ARCHITECTURE.md §The downloader
     if (m.kind === "ack") return void (isReference(m.index) || records.delete(m.index));
