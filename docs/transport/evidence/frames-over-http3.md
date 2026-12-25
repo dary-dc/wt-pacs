@@ -464,3 +464,46 @@ reach check and the rounds as §The phone cell, and `handover.py trial` after.
 
 **Limits.** §The phone cell's, and: the probe's web view is a plain one, not the shell the product would ship; the hint
 API is an alpha's, experimental, and may change; one origin hinted.
+
+**The dry runs** (*measured*, the tools' check, behaviour only, 2026-12-25). `.github/workflows/android-emulator-webview-fetch-fill.yml`:
+the `android-36` emulator on one `ubuntu-24.04` runner, the Chromium snapshot `1779747`'s `SystemWebView.apk`
+(162.0.8232.0) made the provider, the probe's `cleartextAllowed` debug build, the default order, 8 rounds. Rows under
+[`frames-over-http3/`](frames-over-http3/), one folder a run.
+
+* **1** (run 51720821265, `2026-12-25-webview-dry-1/`): the hint `added`; the WebTransport try of the reach check done; the
+  fill's page never ready, no `GET` at the server.
+* **2** (51721987022, `-dry-2/`, its net log's lines for the first `GET` kept): the hint worked, the request found the
+  QUIC alternative service and started a QUIC job, which failed at once with `ERR_INTERNET_DISCONNECTED`, the page's
+  `navigator.connection.type` `unknown`: the probe lacked `ACCESS_NETWORK_STATE` (above). Added to the probe.
+* **3** (51723177082, `-dry-3/`): the QUIC handshake reached the server and the web view closed it,
+  `CERTIFICATE_VERIFY_FAILED`, under `--ignore-certificate-errors-spki-list`: the server's own certificate chains to
+  no known root (above).
+* **4** (51724595430, `-dry-4/`): that certificate trusted as the app's own anchor and given to both wires, no hash: both
+  wires failed their handshakes, the known-root rule again.
+* **5** (51725834156 at `d22411f9e`, `-dry-5/`): on the emulator only, the web view's flags file holds Chrome's two
+  flags as the certificate's stand-in (`--origin-to-force-quic-on` for the `GET` path, the SPKI list; the transport
+  file's hash for WebTransport), the hint still asked and logged `added`. The reach check passed; 32 of 32 tries done, 60
+  frames each, no try waited for cellular, no drop void; the rounds took 40.7 min. The fill `moved` at 16 of 16
+  switches with a `GET` in flight at each; `built` and `redial` re-dialled at 16 of 16; `recycle` re-dialled at every
+  drop and swapped at every return. `trial`, rerun on the rows byte for byte: best arm `built`, the fill shorter in 8 of 8
+  paired rounds, median difference −1 123 ms, standard error 2 ms, `holds` — the emulator's switch, not a phone's.
+
+**What run 5 shows beyond the tools.** Every WebTransport arm added about 1.1 s at the drop on this runner (1 058–1 138
+ms; Chrome's fourth dry run added under 0.2 s, a different run, so not a comparison): the session closed 0.15–0.22 s
+after the drop's stamp, the client dialled at once while no network was up, that dial failed, the page saw cellular
+0.26–0.35 s after the stamp, and the next dial came 1.000–1.002 s after the failure (`events` in `handover.jsonl`, 24 of 24 tries).
+`client/transport/downloader.js` `resume()` sleeps `redialMs` after a failed dial, deaf to the network's return,
+`networkChanged()` included. It is the shipped client's, so (a) at its best is handicapped by it on a phone too, and
+the cell would then favour the fill for a reason that is not the transport's: the re-dial's fix comes before the
+sitting runs this cell (the work ledger's fix row). On a phone whose cellular takes longer than the five tries' 5 s to
+come up, the same loop fails the owed frames (*derived* from `deadlines`, not seen here).
+
+**For the owner, in plain words.** We now have the phone test for the page inside an app, with no link to native code:
+the app tells the phone's built-in browser engine (a setting Android's web view has had since version 143, no hidden
+flag needed) to talk to our server's HTTP/3 door directly. On the emulator that works end to end, the background
+download over HTTP/3 kept going through every Wi-Fi loss and return, 16 of 16, nothing lost. Two things the app needs
+were found on the way: a standard Android permission to see the network, and a server certificate from a public
+authority (the engine will not use HTTP/3 or our WebTransport otherwise, unless the certificate's fingerprint is given,
+as our client does today). The emulator also showed a flaw in our client, not the app: after the network drops, its
+first reconnect attempt fails and it then waits a full second even if the phone's mobile data is already up. That will
+be fixed before the phone test, so the test compares the two ways fairly. Nothing here is a phone's timing.
