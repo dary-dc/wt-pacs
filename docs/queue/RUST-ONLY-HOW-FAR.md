@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 14:49 UTC
-heartbeat: 2026-12-25 14:50 UTC
+heartbeat: 2026-12-25 14:52 UTC
 by: nHgWFTTz
 outputs: (none yet)
 
@@ -20,6 +20,7 @@ Ruled out: building or running anything (that is RUST-APP-TRIAL). Checked by the
 
 ## Resume
 
+2026-12-25 14:52 UTC: 15:15 platform sources read (NativeActivity, NetworkCallback class, netlink bind barred API30+, InMemoryDexClassLoader, multinetwork NDK, objc2 define_class, wry 0.58.2 source: iOS WKWebView bound in Rust, 1445 lines Kotlin on Android); toolkit survey running. Next: write docs/app/evidence/rust-only-how-far.md
 2026-12-25 14:50 UTC: 14:58 plan pushed (ledger 31a559df7); branch claude/rust-only-how-far from claude/channels-joined d7297b7b0, nothing pushed yet. Next: platform sources (NativeActivity, NetworkCallback, netlink, objc2), toolkit survey; page docs/app/evidence/rust-only-how-far.md
 2026-12-25 14:49 UTC: claimed. Next: the brief.
 
