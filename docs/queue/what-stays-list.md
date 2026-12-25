@@ -55,7 +55,7 @@ required it was removed (`ad333f40f`, 12-22); the headers stayed. *Used by:* not
 embedding the viewer in another site's page and opening it from some links (that page's cases). *Native:* the app's page
 needs none. *Options:* keep; drop (one block of the template, two checks in `deploy/`, a README paragraph). *Recommended:*
 drop, unless item 6 brings shared frames back. **Yours to decide** ("The owner's: whether the deploy keeps the three
-headers", isolation-need.md; put to you there, not on TO-DECIDE-12-24). *Added 12-25 (the coordinating session): without these headers Chrome refuses `measureUserAgentSpecificMemory`, so the visit report loses its tab-memory field (`client/viewer/telemetry.js:99` then gives null). The recommendation above did not count that; the owner is asked again.*
+headers", isolation-need.md; put to you there, not on TO-DECIDE-12-24). *Added 12-25 (the coordinating session): without these headers Chrome refuses `measureUserAgentSpecificMemory`, so the visit report loses its tab-memory field (`client/viewer/telemetry.js:99` then gives null). The recommendation above did not count that; **decided, the owner, 12-25 17:20: they stay for now**; if the report stops needing them they may be left for development.*
 
 **5. Two clocks for the cine: `timeout` and `posted`; `View.tick`, `View.cine`** (`client/view/clock.js:13,21`, `view.js`,
 `view-worker.js`). *For:* `timeout` is the product's cine clock; `posted` and `tick` let something outside drive the frames,
