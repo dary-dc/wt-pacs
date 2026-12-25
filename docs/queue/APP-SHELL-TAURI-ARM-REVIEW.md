@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 01:24 UTC
-heartbeat: 2026-12-25 01:24 UTC
+heartbeat: 2026-12-25 01:27 UTC
 by: TKUwYrAc
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Nothing is run on a device; the checks are reading and recomputation.
 
 ## Resume
 
+2026-12-25 01:27 UTC: 2026-12-25 01:27 UTC: findings pushed (docs/queue/APP-SHELL-TAURI-ARM-REVIEW/findings.md): no blocker, m1-m4; next: ledger.py done
 2026-12-25 01:24 UTC: claimed. Next: the brief.
 
 ## Result
