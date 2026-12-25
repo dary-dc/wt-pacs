@@ -6,6 +6,7 @@ outputs: claude/page-through-our-proxy
 
 ## Resume
 
+2026-12-25 16:59 UTC: waiting on run 51817904740 (android, dd41e7a42) and the [ios] run on 40331ea8b; relay cross-build green; next: artifacts into lab/page-through-our-proxy/rows/, Results
 2026-12-25 16:59 UTC: 40331ea8b pushed: iOS job (ios.sh, ios/ProxiedPage.swift), relay with several origins; Android run 51817904740 on dd41e7a42 in progress; next: read both runs' artifacts, commit rows to lab/page-through-our-proxy/rows/, results into the evidence page
 2026-12-25 16:55 UTC: dd41e7a42 pushed: relay lab/page-relay, Android app lab/page-through-our-proxy, workflow page-through-our-proxy.yml; next: read its run (gh api actions/runs?branch=claude/page-through-our-proxy), then iOS job
 2026-12-25 16:52 UTC: protocol pushed 950087f4f (docs/app/evidence/page-through-our-proxy.md); relay lab/page-relay built locally, not pushed; next: Android app lab/page-through-our-proxy, workflow page-through-our-proxy.yml
