@@ -26,7 +26,7 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 Branches outside `claude/release-v0` wait on the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 12-24: the report's `memory` (schema 5): `claude/view-memory-report`.
-12-25, in `claude/release-gather-7`: #805 (the lab's stamps in `telemetry`), #786 (checks on the preset's window),
+12-25, in `claude/release-gather-7`: #805 (the lab's stamps in `telemetry`),
 #828 (Apple devices counted), #798 (schema 6, [`breaks-by-cause.md`](../client/evidence/breaks-by-cause.md)).
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
