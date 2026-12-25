@@ -1,0 +1,54 @@
+# The gate's native part on this branch's pushes, every native step run: the window's downloader past the server's
+# idle timeout (view::tests) among them. docs/native/README.md §4.
+name: window-idle-session
+
+on:
+  push:
+    branches: [claude/window-idle-session]
+    paths-ignore: ['docs/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: window-idle-session-${{ github.sha }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  WASM_PACK_VERSION: 0.15.0
+  CARGO_TERM_COLOR: never
+
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: 3.11.17
+      - name: Rust, nasm, meson, lavapipe, Xvfb and xdotool
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal --target wasm32-unknown-unknown
+          rustup default "$RUST_VERSION"
+          sudo apt-get update -q && sudo apt-get install -y -q nasm meson mesa-vulkan-drivers xvfb xdotool libxkbcommon-x11-0
+          cargo install wasm-pack --version "$WASM_PACK_VERSION" --locked
+          pip install --require-hashes -r lab/av1/requirements.txt -r scripts/requirements.txt
+      - run: ingest/tools.sh
+      - name: Client builds
+        run: |
+          (cd client/transport/ts && npm ci --no-audit --no-fund)
+          bash client/transport/wasm/build.sh
+      - run: scripts/gate.sh --quick --parts native 2>&1 | tee "$RUNNER_TEMP/gate.log"
+      - name: No native step skipped
+        run: "! grep -n SKIPPED \"$RUNNER_TEMP/gate.log\""

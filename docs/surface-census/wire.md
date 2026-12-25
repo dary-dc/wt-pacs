@@ -86,7 +86,7 @@ Defined `common/frame-envelope/src/lib.rs:1-42`; written `server/src/transport/l
 | `/series/<id>/metadata`, `/wt/<id>/dev-transport.json` | `:89-104` | `:36,67-68,180` | `head.js:10`, `pair.js:17,50`, `viewer.js:363` | product |
 | `/series/<id>-level/…` (`--level-metadata/-transport`) | none | `:184` | `pair.js:49` (delivery `level`) | product switch, deploy serves none (owner's switch: the complexity summary "Level delivery") |
 | `/series/index.json` | `:106-108` | `:65-66` | `client/viewer/list.js:106` | product |
-| `/visit-report` GET 204 / POST | `visit-report.conf:2-20` | `:78-101` | `client/viewer/telemetry.js:4-8` | product |
+| `/visit-report` POST | none: the series server on TCP 4433 (`server/src/transport/websocket.rs:198-218`) | none | `client/viewer/telemetry.js:136` via `reports_url` | product |
 | `/id/…` WebSocket tunnel | `websocket.conf:2-15` | — | `ws-session.ts:27-29` via `ws_url` | product |
 | `/lab/…` | `:79` (dev image only) | `SERVED` | `head.js:12` (`/lab/viewer/levers.js`, lab params) | lab (1 line; keeps the dev image's levers) |
 | `/harness`, `/harness/…` -> `/lab/harness/…` | none | `:73-75` | `README.md:107,117,121`; `lab/harness/cellcheck.sh` (*not checked* which form) | **lab**, an alias of `/lab/harness/` which `SERVED` already serves |

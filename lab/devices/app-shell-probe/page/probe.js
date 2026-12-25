@@ -6,7 +6,7 @@ const BURST_BYTES = 32 << 20;
 const PORT_WAIT_MS = 3000;
 
 const app = globalThis.probeApp ? JSON.parse(globalThis.probeApp.facts()) : null;
-const echoUrl = app ? `ws://127.0.0.1:${app.echoPort}/` : new URLSearchParams(location.search).get("ws");
+const echoUrl = app ? app.echoUrl : new URLSearchParams(location.search).get("ws");
 
 function workerCheck() {
   const worker = new Worker("worker.js", { type: "module" });

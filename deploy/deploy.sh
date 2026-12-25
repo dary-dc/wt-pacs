@@ -15,6 +15,9 @@ on_branch() {
 }
 
 start() {
+  # The server keeps the visit reports; web's visits.log stays as it was, still nginx's: README §Visit reports.
+  "${compose[@]}" run -q --rm --no-deps --user 0 --entrypoint chown server 10001 /reports >/dev/null 2>&1 ||
+    { failed="start (the reports' folder to the server)"; return 1; }
   "${compose[@]}" up -d --wait --no-build >/dev/null 2>&1 || { failed="start (docker compose up --wait)"; return 1; }
   echo "started"
 }
@@ -57,6 +60,7 @@ main() {
   wt_url=$(env_value WT_URL)
   [[ -n $wt_url ]] || wt_url="https://$domain:4433/"
   [[ -n $domain && -n $series ]] || refuse "deploy/.env names no DOMAIN (nor WT_URL) or no SERIES" 2
+  [[ $(env_value WEB_HOST_NETWORK) != 1 ]] || compose+=(-f deploy/compose.web-host.yml)
   git fetch -q origin claude/release-v0 main
   on_branch "$commit" || refuse "$commit is in neither origin/claude/release-v0 nor origin/main" 2
   # A newer commit is judged by its own checks, an older one by these: README §From an empty host to the internet.

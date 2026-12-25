@@ -183,7 +183,7 @@ by name while the rest still run.
 | --- | --- |
 | `workerSafe` | every timestamp is a real reading, `lastChunkMs ≥ askMs` — asserted on the value, so silent zeros fail |
 | `cancellable` | `end_stream` goes out, the session is not closed, and a frame asked afterwards is served |
-| `endStreamIsAPromise` | `endStream()` returns a promise, so the downloader's `.catch` on it cannot throw |
+| `endStreamIsAPromise` | `endStream()` returns a promise, so a caller's `.catch` on it cannot throw. *Corrected 2026-12-22:* this said "the downloader's"; the downloader no longer calls `endStream()` |
 | `transferable` | transferring a frame's buffer detaches it, and does not detach a frame delivered beside it on the same stream |
 | `noticesClose` | §A closed session is noticed at once, driven by the stream ending and by `closed` alone |
 | `bothStreamModes` | every frame of a run arrives in the order asked, on one stream and on a stream per frame |
@@ -205,7 +205,9 @@ downloader's rig cannot reach: `onHeadRunsBeforeTheBody` (an asked frame's `onHe
 `anEmptyHashDialsUnpinned` (no `serverCertificateHashes` without a hash, one with) and
 `mediaReadsCountsTheMediaReads` (a read per media chunk), and
 `anUnreadableEnvelopeStopsItsStreamAlone` (an envelope of length 2 fails its frame with `invalid frame length 2`, its
-stream is cancelled, the next ask is served and the session stays open; WebSocket: not applicable). They were the TypeScript unit tests' until row 265;
+stream is cancelled, the next ask is served and the session stays open; WebSocket: not applicable), and
+`aCutIsTheSessionsLossOnlyAtItsEnd` (the session reads closed when a frame its end cut short is named, where one stream
+is the session; live, where the frame had a stream of its own). They were the TypeScript unit tests' until row 265;
 `onHead` under `readMin` stays there.
 
 `ring.ts` adds, per session implementation: a buffer handed back is read into again, one still
@@ -348,6 +350,15 @@ from the release 2026-12-11; what follows is that reading.* The report is **not
 narrowed** by mode: nothing on the wire says which mode is in force, and a stream that ends
 mid-frame looks the same under all of them, so narrowing would need a wire field and a server
 change.
+
+**A cut that is the session's end is the session's loss.** Where one stream is the session (a WebSocket, or any carrier
+whose one byte stream ends with it), the session marks itself closed before it reads the bytes already here, so the
+downloader, which judges a refusal by `stats().closed`, owes the cut frame to the re-dial and asks it once on the next
+session; on a live session the same cut fails the frame. A carrier that ends its stream before marking itself closed
+turns every frame in flight at a link's loss into a failure (found 2026-12-24 at a network change with a frame on the
+wire, `docs/app/evidence/change-with-frame-on-wire.md` §The port at `88b308072`
+on `claude/app-change-frame-owed`). Over WebTransport a lost connection errors its streams' reads rather than ending them,
+so what they owed is named by `closed` (*theory* from the code, not run on a lost link here).
 
 An envelope whose length no client reads (under 4 or over 64 MiB) is failed the same way, as
 `invalid frame length N` for the index behind it, and both clients then cancel the stream's reader, which a browser sends as
@@ -707,7 +718,8 @@ Done 2026-10-17 (row 264), as proposed: all three files moved.*
 `index.html`, `cell.html` and `shell.js` (428 lines) are the lab's, and the image never served them; a reader of
 `client/` met them among the product. They are now [`lab/harness/`](../lab/harness/), with `cellcheck.sh` and
 `cellcheck.mjs`, which drive them, beside them (from `scripts/`). The dev host's `/harness/` route points there, so
-every URL the pages, `cellcheck.mjs` and the lab's drivers open is unchanged. `deploy/check_equivalence.sh` dropped
+every URL the pages, `cellcheck.mjs` and the lab's drivers open is unchanged. *Corrected 2026-12-23: the `/harness/` route was
+removed 2026-12-22 (PR 687); the pages, `cellcheck.mjs` and the lab's drivers now open `/lab/harness/`.* `deploy/check_equivalence.sh` dropped
 `/client/harness/cell.html` from its hidden paths (18 → 17; `/harness/` and `/lab/` stay hidden). The self-check
 checks the product rather than measuring it; `lab/README.md` says so. Not taken: serving the pages at
 `/lab/harness/` with no route, which would have rewritten their links and every driver's URL; and keeping the

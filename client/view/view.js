@@ -32,7 +32,7 @@ export class View {
    * `lab`, none in the product: lab/viewer/levers.js names its fields. `booted`, from `View.boot()`.
    */
   constructor(booted, canvas, { meta, decode, keepMs, size, emit, lab = {} }) {
-    const { watch, settle, check } = lab;
+    const { watch, settle, check, logCine, held } = lab;
     this.#n = meta.frameCount;
     this.#worker = booted;
     this.#worker.onerror = (e) => this.#end(this.#started ? `the view worker failed: ${e.message}` : `the view worker did not start: ${e.message || "its script did not load"}`);
@@ -51,7 +51,7 @@ export class View {
       else r.resolve(data.value);
     };
     const offscreen = canvas.transferControlToOffscreen();
-    this.#worker.postMessage({ kind: "start", canvas: offscreen, meta, decode, keepMs, size, lab: { settle, check } }, [offscreen]);
+    this.#worker.postMessage({ kind: "start", canvas: offscreen, meta, decode, keepMs, size, lab: { settle, check, logCine, held } }, [offscreen]);
     this.#emit = emit;
     this.#watch = watch;
     if (booted.unloaded) this.#end(`the view worker did not start: ${booted.unloaded}`);
@@ -61,40 +61,46 @@ export class View {
    * The downloader is the page's worker, started and dialled here, `firstWant` riding the start; the view worker joins it
    * at `connect`. Before the view exists, so a dialling link dials before the metadata lands: viewer/dial-link.js.
    */
-  static dial(url, certHash, { worker, firstWant, ...opts }) {
+  static dial(url, certHash, { firstWant, ...opts }) {
     const config = configOf(opts);
-    const downloader = new Worker(worker ?? new URL("../transport/downloader.js", import.meta.url), { type: "module" });
+    const downloader = new Worker(new URL("../transport/downloader.js", import.meta.url), { type: "module" });
     const unstarted = Promise.withResolvers();
     downloader.onerror = (e) => unstarted.reject(new Error(`the downloader did not start: ${e.message || "its script did not load"}`));
     unstarted.promise.catch(() => {});
     const { port1, port2 } = new MessageChannel();
     downloader.postMessage({ kind: "link", port: port1 }, [port1]);
     startAndDial(downloader, url, certHash, { ...config, want: firstWant });
-    return { downloader, port: port2, url, certHash, config, sent: firstWant ?? [], unstarted: unstarted.promise };
+    return { downloader, port: port2, sent: firstWant ?? [], unstarted: unstarted.promise };
   }
 
-  /** The view worker joins a downloader `View.dial` started, dialling here unless given one; after this the page never talks to it, and a failed connect stops it. */
-  connect(url, certHash, opts, issuedAt, dialled = View.dial(url, certHash, opts)) {
+  /** `View.dial`, then `join`. */
+  connect(url, certHash, opts, issuedAt, dialled) {
+    if (dialled !== undefined) return Promise.reject(new Error("View.connect dials its own downloader: one already dialled is joined with view.join(dialled, issuedAt)"));
+    return this.join(View.dial(url, certHash, opts), issuedAt);
+  }
+
+  /** The view worker joins the downloader `View.dial` started; after this the page never talks to it, and a failed connect stops it. */
+  join(dialled, issuedAt) {
     watchPage(() => this.#worker.postMessage({ kind: "trigger" }), this.#triggers.signal);
-    return this.#join("connect", dialled, issuedAt);
+    return this.#link("connect", dialled, { issuedAt, sent: dialled.sent });
   }
 
   /** An optimal-quality series' exact series, on a second downloader linked the same way, which the view worker dials. */
-  connectExact(url, certHash, { worker, ...config }) {
-    const downloader = new Worker(worker ?? new URL("../transport/downloader.js", import.meta.url), { type: "module" });
+  connectExact(url, certHash, opts) {
+    const downloader = new Worker(new URL("../transport/downloader.js", import.meta.url), { type: "module" });
     const unstarted = Promise.withResolvers();
     downloader.onerror = (e) => unstarted.reject(new Error(`the downloader did not start: ${e.message || "its script did not load"}`));
     const { port1, port2 } = new MessageChannel();
     downloader.postMessage({ kind: "link", port: port1 }, [port1]);
-    return this.#join("connectExact", { downloader, port: port2, url, certHash, config, sent: [], unstarted: unstarted.promise });
+    return this.#link("connectExact", { downloader, port: port2, unstarted: unstarted.promise }, { url, certHash, opts });
   }
 
-  #join(kind, { downloader, port, url, certHash, config, sent, unstarted }, issuedAt) {
+  #link(kind, { downloader, port, unstarted }, args) {
     this.#downloaders.push(downloader);
     unstarted.catch((e) => this.#emit("failed", { scope: "series", reason: e.message }));
     if (this.#watch) downloader.onmessage = ({ data }) => this.#watch(data, "downloader");
     // The view worker's consumer hears nothing from a downloader that never ran, so the page ends the wait.
-    return Promise.race([this.#call(kind, { port, url, certHash, opts: config, issuedAt, sent }, [port]), unstarted]).catch((e) => {
+    return Promise.race([this.#call(kind, { port, ...args }, [port]), unstarted]).catch((e) => {
       downloader.terminate();
       throw e;
     });
@@ -180,7 +186,7 @@ export class View {
     return this.#playing;
   }
 
-  /** Each paint of the cine since `play`: client/view/clock.js. */
+  /** Each paint of the cine since `play`, for a view made with `lab.logCine`; else none: client/view/clock.js. */
   cine() {
     return this.#call("cine");
   }

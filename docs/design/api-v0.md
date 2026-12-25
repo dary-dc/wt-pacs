@@ -36,10 +36,14 @@ the view worker talks to them (read).
 
 ## 3 · D1, the downloader's messages
 
-**Today** (read): the downloader hears 12 kinds and says 12.
+**Today** (read, `downloader.js` 2026-12-23): the downloader hears 10 kinds and says 9.
 
-* in: `link`, `start`, `dial`, `want`, `ask`, `fill`, `cancel`, `ack`, `undelivered`, `check`, `telemetry`, `close`
-* out: `started`, `pixel-port`, `frame`, `failed`, `cancelled`, `kept`, `cached`, `uncached`, `telemetry`, `resumed`, `recycled`, `closed`
+* in: `link`, `start`, `dial`, `want`, `ask`, `ack`, `undelivered`, `check`, `telemetry`, `close`
+* out: `started`, `pixel-port`, `frame`, `failed`, `kept`, `cached`, `uncached`, `telemetry`, `closed`
+
+Corrected in place: this list read 12 in and 12 out, the state before 2026-12-09, when P1 took `fill`, `cancel` and
+`cancelled` out; PR 684 (2026-12-22) took `resumed` and `recycled` out; their stamps now ride the `telemetry` reply. The
+prose and options below read the state before P1.
 
 The product sends the view's downloader `want`, `ack`, `check`, `telemetry`, `close` (and `undelivered` when a port fails), the
 exact one `ask`; the page sends both `link`, `start`, `dial`. **No product path sends `fill` or `cancel`**: `view.js` and
@@ -56,7 +60,7 @@ exact one `ask`; the page sends both `link`, `start`, `dial`. **No product path 
   besides cancel, both kept and now tested by name: dropping the start's index −1 failure after the start, and the AV1
   decoders' chain check (now keyed on the index). Exposed: the transport's `endStream` has no product caller left, and
   `resume()`'s "nothing owed" return is untested (read): the next candidates.
-* **P2, P1 and `recycleAtBytes`** (`claude/delete-lab-hooks` `b8e35c57b`): also removes the `recycled` reply. It is the one
+* **P2, P1 and `recycleAtBytes`** (`claude/delete-lab-hooks` `b8e35c57b`): also removes the `recycled` reply (gone since PR 684 on its own). `recycleAtBytes` is the one
   workaround for WebKit's 16 MB stall (`ARCHITECTURE.md` §Recycling before the stall), an outside fact; Safari is unchecked.
 * **P3, one verb for both downloaders** (`want([i])` in place of `ask`). Considered, not recommended: a `want` replaces the
   wanted set and an `ask` adds one frame (read), and the exact path rests on one exact ask in flight; no probe.
@@ -73,11 +77,11 @@ the three probe branches start from `claude/release-2026-12-04` and share test f
 `ARCHITECTURE.md` §Messages lists whichever set is taken.
 
 **Taken 2026-12-09 (the owner): P1 and the own-Worker deletion**, merged together on `claude/api-v0-d1` with their reviews'
-minors; `ARCHITECTURE.md` §Messages lists the 10 in and 11 out.
+minors; `ARCHITECTURE.md` §Messages lists the 10 in and 11 out; 9 out since PR 684 (2026-12-22) took `resumed` and `recycled` out.
 
 ## 4 · D2, `View`'s surface
 
-**Today** (read): the page calls `View.boot`, `View.dial`, the constructor, `connect`, `connectExact`, `show`, `exact`,
+**Today** (read): the page calls `View.boot`, `View.dial`, the constructor, `connect`, `join`, `connectExact`, `show`, `exact`,
 `setDisplay`, `resize`, `play`, `pause`, `playing`, `telemetry`, `strip` and reads `current`. **Lab and tests only**:
 `ledger`, `check`, `cine`, `repaint`, `close`, `valueAt`, `tick`, and the constructor's `lab {watch, settle, check}`, which reach the view
 worker's `ledger`, `check` (it imports the module a URL names), `cine`, `settle`. `close`'s one caller is the lab's harness
@@ -137,7 +141,8 @@ type-checks the client's JS, and a test holds the lists equal to the `cfg.<key>`
 `refuseUnstartable` and refuses an unlisted key by name; `View.dial` and `connect` call it before anything starts, so every key
 the downloader copies into `cfg` is listed. The copy itself is unchanged: it skips an unset key, which direct starts rely on. The viewer's decoder levers (`refuseWebCodecs`, `copyBuffer`, `pack`) go to the
 decoder only. Keys a lab page sends are not refused by where they come from: the deployed host refuses `?opts`, and the lab's pages
-are not deployed.
+are not deployed. Since 2026-12-22 `perDecoder` and `askDepth` are lab keys: nothing in the product sets them, and a test
+holds every product key to one the page or the view names.
 
 ## 6 · D4, the exact path: A or C
 

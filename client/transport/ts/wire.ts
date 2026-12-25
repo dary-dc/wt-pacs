@@ -2,8 +2,9 @@
 
 export type FodMsg =
   | { op: "request_frame"; frame: number }
-  | { op: "stream_frames"; from?: number; to?: number }
+  | { op: "stream_frames"; from: number; to: number }
   | { op: "end_stream" }
+  | { op: "want"; order: [number, number][] }
   | { op: "frame_error"; frame_index: number; reason?: string };
 
 const utf8Encoder = new TextEncoder();
@@ -17,14 +18,7 @@ export function encodeFodMsg(msg: FodMsg): Uint8Array {
   return out;
 }
 
-/** Decode a framed message: `[4B LE len][JSON body]`. */
-export function decodeFodMsg(bytes: Uint8Array): FodMsg {
-  if (bytes.length < 4) throw new Error("FodMsg too short");
-  const len = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(0, true);
-  return decodeFodBody(bytes.subarray(4, 4 + len));
-}
-
-/** Decode the JSON body alone — for a reader that has already consumed the length prefix. */
+/** The JSON body alone, its length prefix already consumed. */
 export function decodeFodBody(body: Uint8Array): FodMsg {
   return JSON.parse(utf8Decoder.decode(body)) as FodMsg;
 }

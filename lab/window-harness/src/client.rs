@@ -229,8 +229,6 @@ pub async fn run_harness(
         }
     };
 
-    write_fod_msg(&mut control_send, &FodMsg::EndSession).await?;
-    tokio::time::sleep(Duration::from_millis(50)).await;
     connection.close(0u32.into(), b"harness done");
     let _ = tokio::time::timeout(Duration::from_secs(1), uni_task).await;
 

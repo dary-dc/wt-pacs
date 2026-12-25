@@ -5,6 +5,11 @@ globalThis.onmessage ??= null;
 globalThis.addEventListener ??= () => {};
 const posted = [];
 globalThis.postMessage = (m) => posted.push(m);
+/** The downloader's answer to `telemetry`, asked now. */
+async function telemetryReply() {
+  await onmessage({ data: { kind: "telemetry" } });
+  return posted.findLast((m) => m.kind === "telemetry");
+}
 let made = 0;
 globalThis.Worker = class {
   constructor() {
@@ -66,8 +71,50 @@ async function aTimedOutAskIsResumed() {
   for (let n = 0; n < 50 && !posted.some((m) => m.kind === "frame"); n++) await new Promise((r) => setTimeout(r, 10));
   check(!posted.some((m) => m.kind === "failed"), `a timed-out ask is not failed (${posted.find((m) => m.kind === "failed")?.reason})`);
   check(dials === 2 && posted.some((m) => m.kind === "frame" && m.index === 0), `it is asked again on a new session (${dials} dials)`);
+  const { resumedAt } = await telemetryReply();
+  check(resumedAt?.length === 1 && resumedAt[0] > performance.timeOrigin, `the telemetry reply stamps the resume, epoch ms (${resumedAt})`);
 }
 await aTimedOutAskIsResumed();
+
+/** An ask whose stream a session's end cut short is owed to the re-dial, asked once on the next session and delivered once;
+ *  the same cut on a session still live fails the frame. Mutants: the catch failing every cut; any rejection proving a loss. */
+async function aCutAtTheSessionsEndIsAskedAgain() {
+  for (const [name, closedAtCut] of [["cut-closed", true], ["cut-live", false]]) {
+    let dials = 0;
+    const asked = [];
+    globalThis.fakeTransport = {
+      connect: async () => {
+        const dial = ++dials;
+        let closed = null;
+        return {
+          requestFrame: (i) => {
+            asked.push(`${dial}:${i}`);
+            if (dial > 1) return Promise.resolve({ frameIndex: i, bytes: new Uint8Array(4), timing: {} });
+            if (closedAtCut) closed = "session closed (code 1006)";
+            return Promise.reject(new Error(`frame ${i} unavailable: truncated: 2 of 4 bytes`));
+          },
+          stats: () => ({ closed, lastByteAt: performance.now() }),
+          fillFrames() {},
+          endStream: async () => {},
+          close() {},
+        };
+      },
+    };
+    const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // ${name}`;
+    posted.length = 0;
+    await import(`./downloader.js?${name}`);
+    await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, survival: { stallMs: 60_000, redialMs: 1 } } } });
+    await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+    await onmessage({ data: { kind: "ask", index: 0 } });
+    for (let n = 0; n < 50 && !posted.some((m) => m.kind === "frame" || m.kind === "failed"); n++) await new Promise((r) => setTimeout(r, 10));
+    await new Promise((r) => setTimeout(r, 20));
+    const frames = posted.filter((m) => m.kind === "frame" && m.index === 0).length;
+    const failed = posted.filter((m) => m.kind === "failed" && m.index === 0);
+    if (closedAtCut) check(failed.length === 0 && frames === 1 && asked.join() === "1:0,2:0", `a cut at the session's end: asked ${asked}, delivered ${frames}, failed ${failed.length}`);
+    else check(failed.length === 1 && /truncated/.test(failed[0].reason) && frames === 0 && dials === 1, `a cut on a live session fails: asked ${asked}, failed ${failed.map((m) => m.reason)}`);
+  }
+}
+await aCutAtTheSessionsEndIsAskedAgain();
 
 /** An ask whose session is lost and whose re-dials all fail is failed as lost, so the view asks it again while it wants it. */
 async function aRedialThatFailsIsLost() {
@@ -2360,7 +2407,8 @@ async function aChangeRecyclesBeforeClosing() {
   w.change();
   for (let n = 0; n < 50 && w.closedAt.length === 0; n++) await new Promise((r) => setTimeout(r, 10));
   check(w.dials.length === 2 && w.closedAt[0]?.join() === "1,2", `the first session closed after the second was dialled (${JSON.stringify(w.closedAt)})`);
-  check(posted.some((m) => m.kind === "recycled"), "the consumer hears the recycle");
+  const { recycledAt } = await telemetryReply();
+  check(recycledAt?.length === 1, `the telemetry reply stamps the recycle (${recycledAt})`);
 }
 await aChangeRecyclesBeforeClosing();
 
@@ -2369,7 +2417,7 @@ async function onlineRecycles() {
   const w = await changeWorld("online-recycle", { networkChange: "recycle" }, async () => alive(true));
   w.fire("online");
   for (let n = 0; n < 50 && w.closedAt.length === 0; n++) await waitMs(10);
-  check(w.dials.length === 2 && w.closedAt[0]?.join() === "1,2" && posted.some((m) => m.kind === "recycled"), `online recycled the session (${JSON.stringify(w.closedAt)})`);
+  check(w.dials.length === 2 && w.closedAt[0]?.join() === "1,2" && (await telemetryReply()).recycledAt?.length === 1, `online recycled the session (${JSON.stringify(w.closedAt)})`);
 }
 await onlineRecycles();
 
@@ -2633,5 +2681,39 @@ async function anEstimateLeavesTheSilenceRule() {
 }
 await anEstimateLeavesTheSilenceRule();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, the transport file read after a failed dial and not waited on, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run: ok");
+/** Lab `wantOnWire`: the want goes as inclusive ranges of neighbours, each in one direction (a run, a gap, a turn
+ *  downward), and a frame whose head has arrived is left out of it. */
+async function aWantOnWireIsRangesLessWhatIsArriving() {
+  // The first, empty, goes when the session opens.
+  const wants = [];
+  const arriving = new Set();
+  globalThis.fakeTransport = {
+    connect: async () => ({
+      requestFrame: () => new Promise(() => {}),
+      stats: () => ({ closed: null, lastByteAt: performance.now() }),
+      want: (order) => wants.push(JSON.stringify(order)),
+      arriving,
+      fillFrames() {},
+      endStream: async () => {},
+      close() {},
+    }),
+  };
+  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // want-on-wire`;
+  await import("./downloader.js?want-on-wire");
+  await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, wantOnWire: "lessArriving" } } });
+  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  const sent = async (n) => {
+    for (let k = 0; k < 100 && wants.length < n; k++) await new Promise((r) => setTimeout(r, 10));
+  };
+  await onmessage({ data: { kind: "want", indices: [3, 4, 5, 9, 8, 7, 12] } });
+  await sent(2);
+  arriving.add(4);
+  await onmessage({ data: { kind: "want", indices: [3, 4, 5, 6] } });
+  await sent(3);
+  check(wants[1] === "[[3,5],[9,7],[12,12]]", `a want on the wire as ranges (${wants[1]})`);
+  check(wants[2] === "[[3,3],[5,6]]", `a frame arriving left out of the want (${wants[2]})`);
+}
+await aWantOnWireIsRangesLessWhatIsArriving();
+
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, the transport file read after a failed dial and not waited on, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run, a want on the wire as ranges less what is arriving: ok");
 process.exit(failed ? 1 : 0);

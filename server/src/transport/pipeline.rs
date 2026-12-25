@@ -50,6 +50,19 @@ pub(crate) struct ProductPipeline {
     fills: u64,
     #[cfg(feature = "lab-frame-cache")]
     lab_session: u64,
+    #[cfg(feature = "lab-levers")]
+    written: Written,
+}
+
+/// Lab only: what the session handed to the transport, and of it what it had handed before. docs/transport/evidence/want-on-the-wire.md
+#[cfg(feature = "lab-levers")]
+#[derive(Default)]
+struct Written {
+    seen: std::collections::HashSet<u32>,
+    frames: u64,
+    bytes: u64,
+    frames_twice: u64,
+    bytes_twice: u64,
 }
 
 impl ProductPipeline {
@@ -65,6 +78,8 @@ impl ProductPipeline {
             fills: 0,
             #[cfg(feature = "lab-frame-cache")]
             lab_session: crate::media::lab_frame_cache::session(),
+            #[cfg(feature = "lab-levers")]
+            written: Written::default(),
         }
     }
 
@@ -113,6 +128,15 @@ impl FramePipeline for ProductPipeline {
     }
 
     async fn write(&mut self, frame: u32, body: Bytes, ask: bool) -> Result<()> {
+        #[cfg(feature = "lab-levers")]
+        {
+            let w = &mut self.written;
+            let bytes = body.len() as u64;
+            (w.frames, w.bytes) = (w.frames + 1, w.bytes + bytes);
+            if !w.seen.insert(frame) {
+                (w.frames_twice, w.bytes_twice) = (w.frames_twice + 1, w.bytes_twice + bytes);
+            }
+        }
         self.link.send_frame(frame, body, ask).await
     }
 
@@ -157,6 +181,11 @@ impl Drop for ProductPipeline {
     /// In `Drop` because a session ends several ways, and a miss rate only some of them
     /// report is worse than none. `docs/adr/disk-access.md` §Reporting.
     fn drop(&mut self) {
+        #[cfg(feature = "lab-levers")]
+        {
+            let w = &self.written;
+            info!(frames = w.frames, bytes = w.bytes, frames_twice = w.frames_twice, bytes_twice = w.bytes_twice, "session written");
+        }
         let fill = self.fill.as_ref().map(FillReader::stats).unwrap_or_default();
         let tile = self
             .tile
@@ -342,7 +371,7 @@ mod tests {
         let mut recorded = RecordedPipeline::new(rec, Tap::new(1, Some(tx), &Live::default()));
         let (asks_tx, mut asks) = tokio::sync::mpsc::channel(ASKS_AHEAD);
         asks_tx.try_send(Command::Frame(1)).expect("queue ask");
-        asks_tx.try_send(Command::Fill { from: Some(6), to: Some(9) }).expect("queue fill");
+        asks_tx.try_send(Command::Fill { from: 6, to: 9 }).expect("queue fill");
         asks_tx.try_send(Command::Frame(99)).expect("queue ask");
         drop(asks_tx);
         let plan = crate::transport::planner::Planner::new(recorded.store().frame_count());

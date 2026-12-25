@@ -48,6 +48,9 @@ let epoch = 0;
 let resuming = null;
 /** Re-dials since a frame arrived or an idle re-dial opened: a session that dies before delivering spends them too. */
 let redials = 0;
+/** Epoch ms of each resume and each recycle, answered in `telemetry`. */
+const resumedAt = [];
+const recycledAt = [];
 let stall = null;
 /** Since when this session has owed work, 0 when it owes none; and the silence after it that condemns the session. */
 let owedSince = 0;
@@ -102,6 +105,12 @@ const regrouped = new Set();
 /** The latest run's coded bytes over its first frame to its last, in bytes per ms; and every frame arrived. */
 let goodput = 0;
 const arrivals = { bytes: 0, frames: 0 };
+/** Control messages sent and their bytes, each with its 4 B length. */
+const sent = { messages: 0, bytes: 0 };
+const tally = (msg) => {
+  sent.messages += 1;
+  sent.bytes += 4 + new TextEncoder().encode(JSON.stringify(msg)).length;
+};
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -323,7 +332,7 @@ function landed(index, frame, since) {
 function inHand(index, rec, bytes) {
   if (!cfg.decode) {
     records.delete(index);
-    toConsumer({ kind: "frame", index, pixels: bytes, wireBytes: bytes.length, stamps: rec.stamps, decoded: false }, [bytes.buffer]);
+    toConsumer({ kind: "frame", index, pixels: bytes, wireBytes: bytes.length, stamps: rec.stamps }, [bytes.buffer]);
     return void serveWant();
   }
   rec.bytes = bytes;
@@ -479,6 +488,7 @@ function serveWant() {
   for (const i of order) if (held(i)) order.delete(i);
   // Frames the cache holds are read as the decoders free, never asked.
   const wire = [...order].filter((i) => !cache?.has(i));
+  if (cfg.wantOnWire) return void sendWant(wire);
   const [head] = wire;
   if (head === undefined) return void serveKeep();
   const owed = owedAsks().length;
@@ -506,6 +516,34 @@ function serveWant() {
     record(i, "ask", now());
     ask(i, session);
   }
+}
+
+/** Lab key `wantOnWire`: the want's frames not held, in its order, as one `want` whenever they change but by landing. docs/transport/evidence/want-on-the-wire.md */
+let wantSent = { session: null, frames: [] };
+function sendWant(wire) {
+  if (!session || session.stats().closed) return;
+  const owed = wantSent.frames.filter((i) => wanted.has(i));
+  if (wantSent.session === session && owed.length === wire.length && owed.every((i, k) => i === wire[k])) return;
+  for (const i of wanted) if (!wire.includes(i)) (wanted.delete(i), records.delete(i));
+  for (const i of wire) if (!records.has(i)) record(i, "fill", now());
+  for (const i of wire) wanted.add(i);
+  const ep = epoch;
+  const order = ranges(cfg.wantOnWire === "lessArriving" ? wire.filter((i) => !session.arriving.has(i)) : wire);
+  session.want(order, (f) => ep === epoch && arrived(f.frameIndex, f), (i, reason) => ep === epoch && !lost() && wanted.has(i) && fail(i, reason));
+  tally({ op: "want", order });
+  wantSent = { session, frames: wire };
+  watch();
+}
+
+/** Distinct `frames` as inclusive ranges, each a run of neighbours, so in one direction. */
+function ranges(frames) {
+  const out = [];
+  for (const i of frames) {
+    const r = out.at(-1);
+    if (r && Math.abs(i - r[1]) === 1) r[1] = i;
+    else out.push([i, i]);
+  }
+  return out;
 }
 
 /** A later frame of its group in hand waits on it, and the server finishes every stream it wrote: docs/adr/stream-shape.md §Decode failures */
@@ -559,6 +597,7 @@ function requestOnce(s, index, onHead) {
   const held = onWire.get(index);
   if (held?.session === s) return held.promise;
   const promise = s.requestFrame(index, onHead);
+  tally({ op: "request_frame", frame: index });
   onWire.set(index, { session: s, promise });
   const forget = () => onWire.get(index)?.promise === promise && onWire.delete(index);
   promise.then(forget, forget);
@@ -622,11 +661,13 @@ function fillHandlers(from, to) {
 }
 
 function issueFill() {
+  if (cfg.wantOnWire) return void serveWant();
   if (asksInFlight > 0 || !session || session.stats().closed) return;
   const run = nextRun();
   if (!run) return;
   const { onFrame, onError } = fillHandlers(run.from, run.to);
   session.fillFrames(run.from, run.to, onFrame, onError);
+  tally({ op: "stream_frames", from: run.from, to: run.to });
   runs += 1;
   watch();
 }
@@ -680,7 +721,7 @@ async function recycle() {
   adopt(next);
   reaskOwed();
   issueFill();
-  toConsumer({ kind: "recycled" });
+  recycledAt.push(now());
 }
 
 function startRecycle() {
@@ -721,7 +762,7 @@ async function resume(idle) {
       await connect();
       if (idle) redials = 0;
       reaskOwed();
-      return void toConsumer({ kind: "resumed" });
+      return void resumedAt.push(now());
     } catch {
       // Tries start `redialMs` apart: a dial the browser held that long is tried again at once. docs/transport/evidence/redial-after-a-drop.md §4
       await sleep(deadlines.redialMs - (performance.now() - dialledAt));
@@ -1011,7 +1052,7 @@ async function connect() {
   dialling ??= (async () => {
     // The range is known here, so it rides the session URL and is served behind the accept
     // rather than a round trip later. docs/ARCHITECTURE.md
-    const run = nextRun();
+    const run = !cfg.wantOnWire && nextRun();
     const opening = run && { ...run, ...fillHandlers(run.from, run.to) };
     adopt(await openSession(opening));
     return opening;
@@ -1084,11 +1125,13 @@ async function command(e) {
       return;
     }
     if (m.kind === "want") {
+      // Set in its place among the acks, before any wait: set after a dial, it asks again what was acked meanwhile. docs/client/evidence/nearby-small-window.md
+      setWant(m.indices, m.decodeFirst);
       await live();
-      return void setWant(m.indices, m.decodeFirst);
+      return void serveWant();
     }
     if (m.kind === "check") return void watch();
-    if (m.kind === "telemetry") return void toConsumer({ kind: "telemetry", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals } });
+    if (m.kind === "telemetry") return void toConsumer({ kind: "telemetry", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals }, resumedAt: [...resumedAt], recycledAt: [...recycledAt], sent: { ...sent } });
     // A decoded frame is forgotten only once the page has it, unless decoded again as its group's reference. docs/ARCHITECTURE.md §The downloader
     if (m.kind === "ack") return void (isReference(m.index) || records.delete(m.index));
     if (m.kind === "undelivered") {
@@ -1100,7 +1143,7 @@ async function command(e) {
       clearTimeout(stall);
       session?.close();
       // The decoders end with this worker; ending them here first can strand it. docs/ARCHITECTURE.md §Closing a client
-      return void toConsumer({ kind: "closed", reason: "closed by the consumer" });
+      return void toConsumer({ kind: "closed" });
     }
   } catch (err) {
     const reason = String(err?.message ?? err);
