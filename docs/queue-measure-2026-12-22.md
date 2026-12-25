@@ -1235,6 +1235,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | RING-FEWER-NOTICES-REVIEW | 12-25 20:30 | RING-FEWER-NOTICES done | blind, §Reviews; not merged | 12-29 20:00 |
 | COMPUTER-NATIVE-REASONS (the app-routes session, 12-25: every reason for, and against, a native transport and an app on computers, each checked) | 12-25 20:30 | — | `claude/computer-native-reasons` from `claude/app-docs-gather`; one evidence page, reading only; a draft PR into it | 12-28 12:00 |
 | COMPUTER-NATIVE-REASONS-REVIEW | 12-25 20:30 | COMPUTER-NATIVE-REASONS done | blind, §Reviews; not merged | 12-29 12:00 |
+| COMPUTER-NATIVE-REASONS-FIX (appended by COMPUTER-NATIVE-REASONS-REVIEW, 12-25: B1) | 12-25 22:20 | — | `claude/computer-native-reasons`, PR 926; reading only | 12-29 12:00 |
+| COMPUTER-NATIVE-REASONS-FIX-REVIEW | 12-25 22:20 | COMPUTER-NATIVE-REASONS-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | NATIVE-LIBS-16K-PAGES (the app-routes session, 12-25: our Android libraries are not built for 16 KB memory pages) | 12-25 20:30 | — | `claude/native-libs-16k-pages` from `claude/app-docs-gather`; the build lines, a check in each job, a line in the app's document; a draft PR into it | 12-28 12:00 |
 | NATIVE-LIBS-16K-PAGES-REVIEW | 12-25 20:30 | NATIVE-LIBS-16K-PAGES done | blind, §Reviews; not merged | 12-29 12:00 |
 | NATIVE-CLIENT-LONG-READ (the app-routes session, 12-25: the native client's connection ends in a long read) | 12-25 21:20 | — | `claude/native-client-long-read` from `claude/release-v0`: the client's keep-alive, its test, the line in `docs/adr/transport-idle-sessions.md`; a draft PR into it | 12-28 20:00 |
@@ -9898,6 +9900,14 @@ As §Reviews.
 ### COMPUTER-NATIVE-REASONS-REVIEW
 
 *Added 12-25 21:25:* reason 1's answer counts the form that keeps the page whole. Check that the verdict says so, and that the forms with native screens, or a native decoder and painter, are counted beside it: there a browser on computers means a second viewer to keep. As §Reviews; also try to refute reason 1 by the file count and open every quoted page.
+
+### COMPUTER-NATIVE-REASONS-FIX (appended by COMPUTER-NATIVE-REASONS-REVIEW, 2026-12-25)
+
+*Found:* `docs/queue/COMPUTER-NATIVE-REASONS-REVIEW/findings.md` B1: the page's answer to reason 1 ("adds no new code") holds only where the phones keep the page whole, and it does not say so; the forms with native screens or a native decoder and painter (`docs/app/decision.md` §4) are not counted, nor `client/native`. *Plan, simplest first.* (1) In `docs/app/evidence/computer-native-reasons.md`, scope the answer, the table's row 1, §1's verdict and the owner's summary to the page-kept form. (2) Add to §1's table the columns "decoders native" and "no page", counted at the page's base as the findings do (the page about 20 500 lines, `client/native` 3 480, the trials' cores 480–600 each, the browser jobs), and say in one line that there a browser on computers is a second viewer to keep. (3) The verdict names the condition: the browser on computers is free only while the phones keep the page; with native screens it is a cost of the browser, and reason 1 then argues for one form everywhere. (4) Minors m1–m5 if cheap. Nothing else changes. *Checked by:* the review recounts with `git ls-files <dir> | xargs cat | wc -l` at `aa62b4f8d`.
+
+### COMPUTER-NATIVE-REASONS-FIX-REVIEW
+
+As §Reviews; recount §1's three columns.
 
 ### NATIVE-LIBS-16K-PAGES (the app-routes session, 2026-12-25)
 
