@@ -42,7 +42,17 @@ if (globalThis.nativeListener) {
   nativeListener.postMessage('hello');
 }
 
+let socket;
 worker.onmessage = (e) => {
+  if (e.data.socketPort !== undefined) {
+    socket = new WebSocket(`ws://127.0.0.1:${e.data.socketPort}/`);
+    socket.binaryType = 'arraybuffer';
+    socket.onopen = () => worker.postMessage({ socketState: 'open' });
+    socket.onclose = (c) => worker.postMessage({ socketState: `closed: code ${c.code}` });
+    socket.onmessage = (m) => worker.postMessage({ socketFrame: m.data }, [m.data]);
+    return;
+  }
+  if (e.data.socketSend) return socket.send(e.data.socketSend);
   if (e.data.ready) globalThis.__channelsReady = JSON.stringify(e.data);
   if (e.data.arrivals) globalThis.__channels = JSON.stringify(e.data);
   document.getElementById('status').textContent = e.data.ready ? 'ready' : 'collected';

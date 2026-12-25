@@ -1,0 +1,40 @@
+# Review mutant: the iOS socket arm's messages passed through the page's main thread, with a worker-timer control.
+# Behaviour only; not a result of the work. docs/app/evidence/port-to-worker.md
+name: port-to-worker-fix-review-mutant
+
+on:
+  push:
+    branches: [claude/channels-port-to-worker-fix-review]
+    paths-ignore: ['docs/**', 'lab/viewer-shell/channels/runs/**']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The newest iOS 18 and iOS 26 runtimes
+        run: |
+          mkdir -p out
+          { xcodebuild -version; xcrun --sdk iphonesimulator --show-sdk-version; xcrun simctl list runtimes; } | tee out/toolchain.txt
+          newest() { xcrun simctl list runtimes | grep -o "com.apple.CoreSimulator.SimRuntime.iOS-$1-[0-9-]*" | sed 's/.*SimRuntime\.//' | sort -V | tail -1; }
+          echo "RUNTIMES=$(newest 18) $(newest 26)" >> "$GITHUB_ENV"
+      - name: The visits
+        run: OUT=out lab/viewer-shell/channels/ios.sh $RUNTIMES
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: port-to-worker-fix-review-mutant-ios
+          path: |
+            out/*.json
+            out/toolchain.txt
+

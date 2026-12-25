@@ -20,7 +20,7 @@ function arrive(via, buffer, start = 0) {
 function frame(via, kind, buffer, start) {
   if (kind === 0) return arrive(via, buffer, start);
   const seq = new DataView(buffer, start, 4).getUint32(0, true);
-  if (via === 'socket-worker') socket.send(`pong ${seq} ${performance.now()}`);
+  if (via === 'socket-worker') postMessage({ socketSend: `pong ${seq} ${performance.now()}` });
   else fetch(`/channels/pong?seq=${seq}&tw=${performance.now()}`);
 }
 
@@ -62,25 +62,16 @@ async function openStream() {
   return response.status;
 }
 
-// Resolves with "open", or with what refused it: the thrown error, or the close's code and reason.
+// MUTANT (review): the socket lives on the page's main thread; each message is passed on to the worker.
+let socketOpened;
 function openSocket(port) {
-  return new Promise((resolve) => {
-    try {
-      socket = new WebSocket(`ws://127.0.0.1:${port}/`);
-    } catch (err) {
-      return resolve(String(err));
-    }
-    socket.binaryType = 'arraybuffer';
-    socket.onopen = () => resolve('open');
-    socket.onerror = () => errors.push('socket error event');
-    socket.onclose = (e) => {
-      const why = `closed: code ${e.code}, reason "${e.reason}", clean ${e.wasClean}`;
-      errors.push(why);
-      resolve(why);
-    };
-    socket.onmessage = (m) => frame('socket-worker', new Uint8Array(m.data, 4, 1)[0], m.data, 5);
-  });
+  return new Promise((resolve) => { socketOpened = resolve; postMessage({ socketPort: port }); });
 }
+
+// CONTROL (review): the worker's own 5 ms timer, each lateness of 2 ms or more as [worker ms, late ms].
+const late = [];
+let tickAt = performance.now();
+setInterval(() => { const t = performance.now(); if (t - tickAt - 5 >= 2) late.push([t, t - tickAt - 5]); tickAt = t; }, 5);
 
 onmessage = (e) => {
   if (e.data === 'ports') {
@@ -92,7 +83,12 @@ onmessage = (e) => {
     Promise.all([openStream(), openSocket(e.data.port)]).then(([status, socketState]) =>
       postMessage({ ready: true, status, socket: socketState, webTransportInWorker: typeof self.WebTransport, userAgent: navigator.userAgent }))
       .catch((err) => postMessage({ ready: true, error: String(err) }));
+  } else if (e.data.socketState) {
+    socketOpened(e.data.socketState);
+  } else if (e.data.socketFrame) {
+    const m = e.data.socketFrame;
+    frame('socket-worker', new Uint8Array(m, 4, 1)[0], m, 5);
   } else if (e.data === 'collect') {
-    postMessage({ arrivals, errors });
+    postMessage({ arrivals, errors, late });
   } else arrive(e.data.via, e.data.buffer);
 };
