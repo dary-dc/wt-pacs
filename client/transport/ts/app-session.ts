@@ -16,8 +16,65 @@ type Link = {
   release?(buffer: ArrayBufferLike, at: number): boolean;
 };
 
-/** Android's shared memory reaches only the page's window (androidx.webkit's postWebMessage), so it comes beside the port. */
-export type AppGift = { port: MessagePort; ring: SharedArrayBuffer | null };
+/**
+ * Android's shared memory reaches only the page's window (androidx.webkit's postWebMessage), so it comes beside the
+ * port; with a `journal` the app tells of its writes there and posts a `wake` only to a reader asleep.
+ */
+export type AppGift = { port: MessagePort; ring: SharedArrayBuffer | null; journal?: SharedArrayBuffer | null };
+
+/** The journal's words: its header's, then a record of four from `RECORDS` on. docs/native/evidence/ring-fewer-notices.md §The journal */
+const WRITTEN = 0, READ = 1, ASLEEP = 2, RECORDS = 4;
+
+/**
+ * The app's `at` notices as records in shared memory, read by one reader for every session of the gift: each record
+ * names its dial, so one an ended session left is given back rather than read by the next.
+ */
+export class Journal {
+  private readonly words: Int32Array;
+  private readonly slots: number;
+  private taken = 0;
+  private readonly dials = new Map<number, (at: number, n: number) => void>();
+  private lastDial = 0;
+
+  constructor(memory: SharedArrayBuffer, private readonly orphan: (at: number, n: number) => void) {
+    this.words = new Int32Array(memory);
+    this.slots = (this.words.length - RECORDS) / 4;
+    this.wake();
+  }
+
+  /** A new dial's number, its records handed to `placed` until `end`. */
+  open(placed: (at: number, n: number) => void): number {
+    this.dials.set(++this.lastDial, placed);
+    return this.lastDial;
+  }
+
+  end(dial: number) {
+    this.dials.delete(dial);
+  }
+
+  /** Reads all there is, then says it sleeps and looks once more: a record written between the two is not left unread. */
+  wake() {
+    for (;;) {
+      this.drain();
+      Atomics.store(this.words, ASLEEP, 1);
+      if (Atomics.load(this.words, WRITTEN) === this.taken) return;
+      Atomics.store(this.words, ASLEEP, 0);
+    }
+  }
+
+  private drain() {
+    const written = Atomics.load(this.words, WRITTEN);
+    while (this.taken !== written) {
+      const r = RECORDS + 4 * ((this.taken >>> 0) % this.slots);
+      const dial = this.words[r], at = this.words[r + 1], n = this.words[r + 2];
+      this.taken = (this.taken + 1) | 0;
+      Atomics.store(this.words, READ, this.taken);
+      (this.dials.get(dial) ?? this.orphan)(at, n);
+    }
+  }
+}
+
+const journals = new WeakMap<AppGift, Journal>();
 
 type Sink = {
   text(message: string): void;
@@ -168,11 +225,25 @@ function join(parts: Uint8Array[]): Uint8Array {
   return out;
 }
 
+const WAKE = '{"link":"wake"}';
+
+/** The gift's one journal reader; a record of no open dial is an ended session's, its whole envelope given back. */
+function journalOf(app: AppGift, shared: Uint8Array): Journal {
+  let journal = journals.get(app);
+  if (!journal) {
+    const whole = (at: number) => 4 + new DataView(shared.buffer, at, 4).getUint32(0, false);
+    const giveBack = (at: number) => app.port.postMessage(JSON.stringify({ link: "read", at }));
+    journal = new Journal(app.journal!, (at, n) => void (n === whole(at) && giveBack(at)));
+    journals.set(app, journal);
+  }
+  return journal;
+}
+
 /**
- * Text on a dial's port is a FoD message, or the link's own when it carries `link`: `open`, `close` and `at` (a frame's
- * whole envelope, `n` bytes at `at` in the shared memory, read in place until given back by `read`). An `ArrayBuffer`
- * message is media stream bytes: the messages link, or an envelope too large for the shared memory.
- * docs/native/evidence/shared-memory-one-copy.md
+ * Text on a dial's port is a FoD message, or the link's own when it carries `link`: `open`, `close`, `at` (a frame's
+ * whole envelope, `n` bytes at `at` in the shared memory, read in place until given back by `read`) and `wake` (the
+ * journal has records). An `ArrayBuffer` message is media stream bytes: the messages link, or an envelope too large for
+ * the shared memory. docs/native/evidence/shared-memory-one-copy.md
  */
 function portLink(app: AppGift, target: string, sink: Sink): Link {
   // Each dial gets its own channel, so a re-dial's session never reads the last one's messages.
@@ -180,10 +251,12 @@ function portLink(app: AppGift, target: string, sink: Sink): Link {
   let resolve!: () => void, reject!: (e: Error) => void;
   const opened = { promise: new Promise<void>((y, n) => ((resolve = y), (reject = n))), resolve: () => resolve(), reject: (e: Error) => reject(e) };
   const shared = app.ring && new Uint8Array(app.ring);
+  const journal = shared && app.journal ? journalOf(app, shared) : null;
   let ended = false;
   const end = (code: number, reason: string) => {
     if (ended) return;
     ended = true;
+    if (journal) journal.end(dial);
     opened.reject(new Error(`the app's link closed (${code} ${reason})`));
     sink.closed(code, reason);
     cutShort();
@@ -207,7 +280,9 @@ function portLink(app: AppGift, target: string, sink: Sink): Link {
     for (const index of landing.values()) sink.cut(index, `truncated: the link ended inside frame ${index}`);
     landing.clear();
   };
+  const dial = journal ? journal.open(placed) : 0;
   port.onmessage = ({ data }) => {
+    if (data === WAKE) return void journal?.wake();
     if (ended && !(typeof data === "string" && data.startsWith('{"link":"at"'))) return;
     if (typeof data !== "string") return void sink.bytes(new Uint8Array(data as ArrayBuffer));
     if (!data.startsWith('{"link"')) return void sink.text(data);
@@ -217,7 +292,7 @@ function portLink(app: AppGift, target: string, sink: Sink): Link {
     else if (m.link === "close") end(m.code ?? 1006, m.reason ?? "");
   };
   port.onmessageerror = () => end(1011, "the app's message could not be read here");
-  app.port.postMessage(JSON.stringify({ link: "dial", url: target }), [port2]);
+  app.port.postMessage(JSON.stringify({ link: "dial", url: target, ...(journal && { dial }) }), [port2]);
   opened.promise.catch(() => {});
   return {
     opened: opened.promise,

@@ -52,15 +52,37 @@ export class Places {
 }
 
 /** What the app gives the page: its port, each dial bringing its own channel's end (`ports[0]`), and the shared memory. */
-export type AppGift = { port: MessagePort; ring: SharedArrayBuffer | null };
+export type AppGift = { port: MessagePort; ring: SharedArrayBuffer | null; journal?: SharedArrayBuffer | null };
 
-export function appGift(shared: boolean): AppGift {
+/** Few, so a fill fills it and waits on the page's reading. */
+export const JOURNAL_SLOTS = 8;
+
+/**
+ * The app's side of the journal, as lab/viewer-shell/android/carrier's `Journal`: a record, then `wake` only if the
+ * reader said it sleeps. False while the journal is full.
+ */
+export class JournalWriter {
+  readonly memory = new SharedArrayBuffer(16 * (1 + JOURNAL_SLOTS));
+  private readonly words = new Int32Array(this.memory);
+
+  tell(dial: number, at: number, n: number, wake: () => void): boolean {
+    const written = Atomics.load(this.words, 0);
+    if (written - Atomics.load(this.words, 1) >= JOURNAL_SLOTS) return false;
+    this.words.set([dial, at, n], 4 + 4 * ((written >>> 0) % JOURNAL_SLOTS));
+    Atomics.store(this.words, 0, (written + 1) | 0);
+    if (Atomics.exchange(this.words, 2, 0) === 1) wake();
+    return true;
+  }
+}
+
+export function appGift(shared: boolean, journaled = false): AppGift {
   const { port1, port2 } = new MessageChannel();
   const ring = shared ? new SharedArrayBuffer(RING_BYTES) : null;
-  const memory = ring && { bytes: new Uint8Array(ring), places: new Places(RING_BYTES), flush: () => {} };
+  const journal = ring && journaled ? new JournalWriter() : null;
+  const memory = ring && { bytes: new Uint8Array(ring), places: new Places(RING_BYTES), flush: () => {}, journal };
   port2.onmessage = ({ data, ports }) => {
     const m = JSON.parse(data as string);
-    if (m.link === "dial") bridge(ports[0], m.url, memory);
+    if (m.link === "dial") bridge(ports[0], m.url, memory, m.dial);
     if (m.link === "read" && memory) {
       if (!memory.places.giveBack(m.at)) return void wrongGiveBacks.push(m.at);
       // Written over at once, so a page that read after giving back reads this instead.
@@ -68,18 +90,34 @@ export function appGift(shared: boolean): AppGift {
       memory.flush();
     }
   };
-  return { port: port1, ring };
+  return { port: port1, ring, journal: journal?.memory ?? null };
 }
 
 /** Places the page gave back that it did not hold: twice, or never told of. */
 const wrongGiveBacks: number[] = [];
 
-type Memory = { bytes: Uint8Array; places: Places; flush: () => void };
+type Memory = { bytes: Uint8Array; places: Places; flush: () => void; journal: JournalWriter | null };
 
 /** An envelope is placed whole at its head and told as its bytes land; one too large for the memory comes as messages. */
-function bridge(port: MessagePort, url: string, memory: Memory | null) {
+function bridge(port: MessagePort, url: string, memory: Memory | null, dial: number) {
   const ws = native.relay(url);
   const post = (o: object) => port.postMessage(JSON.stringify(o));
+  /** Records the journal had no room for yet, in order. */
+  const untold: [number, number][] = [];
+  let retrying = false;
+  const record = () => {
+    const journal = memory!.journal!;
+    while (untold.length && journal.tell(dial, ...untold[0], () => post({ link: "wake" }))) untold.shift();
+    if (untold.length && !retrying) {
+      retrying = true;
+      setTimeout(() => ((retrying = false), record()), 1);
+    }
+  };
+  const tell = (at: number, n: number) => {
+    if (!memory?.journal) return post({ link: "at", at, n });
+    untold.push([at, n]);
+    record();
+  };
   let unplaced = new Uint8Array(0);
   let current: { at: number | null; whole: number; have: number } | null = null;
   const flush = () => {
@@ -98,7 +136,7 @@ function bridge(port: MessagePort, url: string, memory: Memory | null) {
       else memory.bytes.set(part, current.at + current.have);
       current.have += n;
       unplaced = unplaced.slice(n);
-      if (current.at !== null && current.have >= 8) post({ link: "at", at: current.at, n: current.have });
+      if (current.at !== null && current.have >= 8) tell(current.at, current.have);
       if (current.have === current.whole) current = null;
     }
   };
@@ -178,12 +216,12 @@ function seeded(seed: number) {
   };
 }
 
-export type AppLinkKind = "port" | "shared" | "scheme";
+export type AppLinkKind = "port" | "shared" | "journal" | "scheme";
 
 /** The options a shell's page gives the `app` client for each link. */
 export function appOptions(kind: AppLinkKind, options: ConnectOptions = {}): ConnectOptions & { wsUrl: string; app?: ReturnType<typeof appGift> } {
   if (kind === "scheme") return { ...options, wsUrl: "viewer://app/carrier" };
-  const app = appGift(kind === "shared");
+  const app = appGift(kind === "shared" || kind === "journal", kind === "journal");
   const { fill: opening } = options;
   const fill = opening && { ...opening, onFrame: (f: Parameters<typeof opening.onFrame>[0]) => opening.onFrame(copiedOut(app.port, f)) };
   return { ...options, ...(fill && { fill }), wsUrl: "port:", app };
@@ -250,12 +288,20 @@ export type PlacedSession = {
 type Server = { pushFrame(i: number, c: Uint8Array): void };
 
 /** The shared memory's own claims, on sessions whose frames stay where the app wrote them. */
+/** app-session.ts's `Journal`, as the bundle exports it. */
+export type JournalReader = new (memory: SharedArrayBuffer, orphan: (at: number, n: number) => void) => {
+  open(placed: (at: number, n: number) => void): number;
+  wake(): void;
+};
+
 export async function runSharedMemoryClauses(
+  name: string,
+  reader: JournalReader | null,
   dial: (app: AppGift) => Promise<PlacedSession>,
   last: () => Server,
   check: (cond: boolean, what: string) => void,
 ) {
-  const name = "transport-app-shared";
+  const journaled = reader !== null;
   const body = (i: number, n: number) => Uint8Array.from({ length: n }, (_, k) => (k * 7 + i * 13) & 255);
   const same = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((x, j) => x === b[j]);
   const within = <T>(p: Promise<T>, ms: number) => Promise.race([p, new Promise<null>((r) => setTimeout(() => r(null), ms))]);
@@ -263,7 +309,7 @@ export async function runSharedMemoryClauses(
   const back = (s: PlacedSession, f: { bytes: Uint8Array }) => s.releaseWireBuffer(structuredClone(f.bytes.buffer), f.bytes.byteOffset);
 
   /** A frame is read where the app wrote it: a view of the shared memory, no copy in the page. */
-  const app = appGift(true);
+  const app = appGift(true, journaled);
   const s = await dial(app);
   const first = s.requestFrame(1);
   await new Promise((r) => setTimeout(r, 20));
@@ -331,17 +377,45 @@ export async function runSharedMemoryClauses(
   t.close();
 
   /** A frame the app tells whole after the page's session ended is not read, and its place goes back. */
-  const late = await lateWholeGivenBack(dial);
+  const late = await lateWholeGivenBack(dial, journaled);
   check(late, `${name}: a frame told whole after the session ended is given back (${late ? "given back" : "never"})`);
+
+  if (reader) {
+    const { looked, wakes } = journalWakes(reader);
+    /** A record written while the reader reads the last is read before it sleeps: one forgotten would hang the link. */
+    check(looked, `${name}: a record written as the reader reads is read before it sleeps (${looked ? "read" : "hung"})`);
+    /** Records written while the reader sleeps bring it one wake, not one each. */
+    check(wakes === 1, `${name}: five records to a sleeping reader bring one wake (${wakes})`);
+  }
 
   /** Every place the page gave back was one it held. */
   check(wrongGiveBacks.length === 0, `${name}: each place given back once (${wrongGiveBacks.length} wrong)`);
 }
 
+/** The journal driven by hand: the app writes a record while the reader reads the one before, as it may at any time. */
+function journalWakes(Reader: JournalReader): { looked: boolean; wakes: number } {
+  const writer = new JournalWriter();
+  const reader = new Reader(writer.memory, () => {});
+  const got: number[] = [];
+  let woken = 0;
+  const dial = reader.open((at) => {
+    got.push(at);
+    if (at === 1) writer.tell(dial, 2, 8, () => (woken += 1));
+  });
+  writer.tell(dial, 1, 8, () => (woken += 1));
+  for (let seen = 0; seen < woken; seen++) reader.wake();
+  const looked = got.join() === "1,2";
+  woken = 0;
+  for (let at = 3; at < 8; at++) writer.tell(dial, at, 8, () => (woken += 1));
+  return { looked, wakes: woken };
+}
+
 /** An app of its own: it opens the dial, the page closes it, then the app tells a whole frame at 0 and waits for `read`. */
-async function lateWholeGivenBack(dial: (app: AppGift) => Promise<PlacedSession>): Promise<boolean> {
+async function lateWholeGivenBack(dial: (app: AppGift) => Promise<PlacedSession>, journaled: boolean): Promise<boolean> {
   const { port1, port2 } = new MessageChannel();
   const ring = new SharedArrayBuffer(64);
+  const journal = journaled ? new JournalWriter() : null;
+  let dialled = 0;
   const head = new DataView(ring);
   head.setUint32(0, 4 + 16, false);
   head.setUint32(4, 7, false);
@@ -349,14 +423,15 @@ async function lateWholeGivenBack(dial: (app: AppGift) => Promise<PlacedSession>
   const read = new Promise<boolean>((resolve) => {
     port2.onmessage = ({ data, ports }) => {
       const m = JSON.parse(data as string);
-      if (m.link === "dial") (session = ports[0]).postMessage(JSON.stringify({ link: "open" }));
+      if (m.link === "dial") (session = ports[0]).postMessage(JSON.stringify({ link: "open" })), (dialled = m.dial);
       if (m.link === "read") resolve(m.at === 0);
     };
     setTimeout(() => resolve(false), 1000);
   });
-  const s = await dial({ port: port1, ring });
+  const s = await dial({ port: port1, ring, journal: journal?.memory ?? null });
   s.close();
-  session!.postMessage(JSON.stringify({ link: "at", at: 0, n: 24 }));
+  if (!journal) session!.postMessage(JSON.stringify({ link: "at", at: 0, n: 24 }));
+  else journal.tell(dialled, 0, 24, () => session!.postMessage(JSON.stringify({ link: "wake" })));
   const given = await read;
   port1.close();
   port2.close();

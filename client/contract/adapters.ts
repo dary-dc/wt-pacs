@@ -7,7 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import type { ConformantSession, ConnectOptions } from "./clauses.ts";
-import { type AppGift, type AppLinkKind, appOptions, doneWithEach, installAppScheme, type PlacedSession } from "./fake-app.ts";
+import { type AppGift, type AppLinkKind, appOptions, doneWithEach, installAppScheme, type JournalReader, type PlacedSession } from "./fake-app.ts";
 
 export type { ConformantFrame, ConformantSession } from "./clauses.ts";
 
@@ -55,6 +55,11 @@ export async function appImpl(kind: AppLinkKind): Promise<Implementation> {
       return o.app ? doneWithEach(s, o.app.port) : s;
     },
   };
+}
+
+/** The app client's journal reader, for the journal's own clauses. */
+export async function appJournal(): Promise<JournalReader> {
+  return (await load("client/transport/ts/dist/app-session.js")).Journal;
 }
 
 /** The `app` client with no wrapper, its frames left in shared memory for the shared memory's own clauses. */

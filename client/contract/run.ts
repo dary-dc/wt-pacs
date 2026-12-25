@@ -12,6 +12,7 @@ import { FakeTransport, installFakeTransport } from "./fake-transport.ts";
 import { FakeWebSocket, installFakeWebSocket } from "./fake-websocket.ts";
 import {
   appDial,
+  appJournal,
   appImpl,
   type Implementation,
   typescriptImpl,
@@ -99,7 +100,7 @@ function nodeRig(impl: Implementation, fake: Fake): SessionRig {
   };
 }
 
-const CLIENTS = ["transport-ts", "transport-wasm", "transport-ws", "transport-app-port", "transport-app-shared", "transport-app-scheme"];
+const CLIENTS = ["transport-ts", "transport-wasm", "transport-ws", "transport-app-port", "transport-app-shared", "transport-app-journal", "transport-app-scheme"];
 const only = process.argv[2];
 if (!only) {
   const runs = await Promise.all(CLIENTS.map((name) => new Promise<{ out: string; code: number }>((resolve) => {
@@ -160,6 +161,7 @@ const byName: Record<string, () => Promise<Implementation>> = {
   "transport-ws": websocketImpl,
   "transport-app-port": () => appImpl("port"),
   "transport-app-shared": () => appImpl("shared"),
+  "transport-app-journal": () => appImpl("journal"),
   "transport-app-scheme": () => appImpl("scheme"),
 };
 const impl = await byName[only]!();
@@ -167,14 +169,15 @@ const fake = impl.overWebSocket ? overWebSocket : overWebTransport;
 const rig = nodeRig(impl, fake);
 await runClauses(rig, check);
 await runSessionClauses(rig, check);
-if (only === "transport-app-shared") inapplicable.push("ring: the wire buffer ring — frames are read in place in the app's shared memory");
+const placed = only === "transport-app-shared" || only === "transport-app-journal";
+if (placed) inapplicable.push("ring: the wire buffer ring — frames are read in place in the app's shared memory");
 else await runRing(impl, fake, check);
 if (only.startsWith("transport-app-")) {
   await runAppLinkClauses(impl.name, () => rig.open(), () => FakeWebSocket.last, check);
 }
-if (only === "transport-app-shared") {
+if (placed) {
   overWebSocket.install();
-  await runSharedMemoryClauses(await appDial(), () => FakeWebSocket.last, check);
+  await runSharedMemoryClauses(only, only === "transport-app-journal" ? await appJournal() : null, await appDial(), () => FakeWebSocket.last, check);
 }
 console.log(`RESULT ${JSON.stringify({ ran, failed, inapplicable, strays: strays.length })}`);
 // A cancelled fill leaves its waiters armed until FRAME_TIMEOUT_MS; exit rather than wait them out.
