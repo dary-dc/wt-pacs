@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 16:43 UTC
-heartbeat: 2026-12-25 17:55 UTC
+heartbeat: 2026-12-25 18:06 UTC
 by: dKpJ7aNk
 outputs: claude/native-transport-arms, PR 900
 
 ## Resume
 
+2026-12-25 18:06 UTC: Pilot run 51825288622 in progress; CHANGE row appended on the ledger (6a32b5751). Next: native-timeouts.json from pilot artifacts; mode counted.
 2026-12-25 17:55 UTC: Mutants all fired (run 51823178945). Pilot pushed 840cc5c4f. Next: native-timeouts.json from the pilot's rows/*-pilot.timeouts.json artifacts; mode counted.
 2026-12-25 17:38 UTC: Amended protocol 2834f9e0b (re-ask moment per arm, after smoke run 51820548735). Mutants run in progress. Next: pilot (mode pilot), native-timeouts.json from pilot artifacts, set page=protocol commit, counted.
 2026-12-25 17:16 UTC: Smoke 1 found two harness faults (NWS socket read after exit; NQS late fill stream); fixed b1ba91a32, smoke again. Draft PR 900. Next: read smoke; mutants; pilot; counted.
