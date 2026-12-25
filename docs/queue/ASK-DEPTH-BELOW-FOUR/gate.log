@@ -1,0 +1,7 @@
+scripts/gate.sh --quick --brief: stopped at prerequisites: missing client/transport/wasm/pkg/transport_wasm_bg.wasm; its build needs wasm-pack, not in this container (not installed: the procedure forbids it). Run by hand at 1883b4de6:
+comment budget ok
+docs/lines/client.md 12288 bytes (limit 12288)
+checked 523 files, 5341 links, 6512 backticked paths (443 named beside their commit or removal); 7 unresolved
+(the same 7 unresolved on the base, in docs/av1/queue.md and docs/cloud-queue.md)
+downloader decoder count, timed-out ask,
+downloader.test.mjs exit 0
