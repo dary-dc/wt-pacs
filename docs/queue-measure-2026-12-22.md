@@ -82,6 +82,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | APP-FEATURES-PROBE-FIX-REVIEW | 12-25 02:10 | APP-FEATURES-PROBE-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | APP-ORIGIN-LISTED (appended by APP-FEATURES-PROBE-2, 12-25: the product refuses a page an app serves on its own scheme, `probe://app`, by its origin rule) | 12-25 02:20 | — | `claude/app-features-by-route`, `docs/WIRE.md` §Which pages may dial and the deployment's start line | 12-29 12:00 |
 | APP-ORIGIN-LISTED-REVIEW | 12-25 02:20 | APP-ORIGIN-LISTED done | blind, §Reviews; not merged | 12-29 20:00 |
+| APP-ORIGIN-LISTED-FIX (appended by APP-ORIGIN-LISTED-REVIEW, 12-25: the app row's "403" is false for `capacitor://localhost` dialling `localhost`) | 12-25 02:55 | APP-ORIGIN-LISTED-REVIEW done | `claude/app-features-by-route`, `docs/WIRE.md` §Which pages may dial | 12-29 20:00 |
+| APP-ORIGIN-LISTED-FIX-REVIEW | 12-25 02:55 | APP-ORIGIN-LISTED-FIX done | blind, §Reviews; not merged | 12-29 23:00 |
 | WKWEBVIEW-PAINT-STEPS (appended by APP-FEATURES-PROBE-2, 12-25: §6 item 11 needs its own harness) | 12-25 02:20 | APP-FEATURES-PROBE-2 done | `claude/app-features-by-route`, `lab/devices/features-probe/`, a dated section of `features-by-route/probe.md` | 12-29 12:00 |
 | WKWEBVIEW-PAINT-STEPS-REVIEW | 12-25 02:20 | WKWEBVIEW-PAINT-STEPS done | blind, §Reviews; not merged | 12-29 20:00 |
 | OLD-WEBVIEW-SLIDER (appended by APP-FEATURES-PROBE-2, 12-25: §6 item 13, no x86_64 WebView 120 to 123 in Chromium's snapshots) | 12-25 02:20 | APP-FEATURES-PROBE-2 done | `claude/app-features-by-route`, `lab/devices/features-probe/`, a dated section of `features-by-route/probe.md` | 12-29 12:00 |
@@ -7648,6 +7650,14 @@ Blind, §Reviews: each corrected sentence against the new log lines, the mutant 
 ### APP-ORIGIN-LISTED-REVIEW
 
 Blind, §Reviews: the row against `server/src/transport/origin.rs` and the run's `series-server` logs; nothing else in WIRE.md changed.
+
+### APP-ORIGIN-LISTED-FIX (appended by APP-ORIGIN-LISTED-REVIEW, 2026-12-25)
+
+*Found:* `docs/queue/APP-ORIGIN-LISTED-REVIEW/findings.md` B1: `Origins::SameHost` compares hosts and ignores the scheme, so `capacitor://localhost` dialling `localhost:4433` is admitted with no list (measured on `origin.rs` compiled as is), while the new row says 403 and the paragraph says "on no host it dials". *Decides:* nothing in code. *Plan, simplest first.* (1) The row's default cell reads "403 unless its host is the dialled one (then the row above: `capacitor://localhost` dialling `localhost`)", and the paragraph's "on no host it dials" becomes "usually on no host it dials". (2) m1: name Capacitor's Android default `https://localhost` beside the iOS one, quoted from capacitorjs.com/docs/config. No other line moves. *Checked by:* a test case in `origin.rs`'s `by_default_a_page_on_the_dialled_host_is_admitted` for `capacitor://localhost` dialling `localhost:4433` (true) and `probe://app` dialling another host (false), mutated, if the row adds it; else the review recompiles as the findings did.
+
+### APP-ORIGIN-LISTED-FIX-REVIEW
+
+Blind, §Reviews: B1 and m1 closed against `origin.rs`; nothing else in WIRE.md changed.
 
 ### WKWEBVIEW-PAINT-STEPS (appended by APP-FEATURES-PROBE-2, 2026-12-25)
 
