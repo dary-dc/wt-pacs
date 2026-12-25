@@ -204,7 +204,7 @@ Run 51848643402 at `433f3b12b` (§7 pushed at `dd85ef535` before it, its dry run
 `ROUNDS: 8`, read cycle only, seed `20261226`: 32 tries, **none void**, 64 cuts each exiting 0. The page's loss was
 placed 899–901 ms after its frame 7's ask, the clients' 909–911 ms (10 ms later, against the clients). Rows and the
 reading: [`native-gain-android/counted-rerun-51848643402/`](native-gain-android/counted-rerun-51848643402/)
-(`read.jsonl` is `native_gain.py read` of them; `cut.sha256` the cutter's build). Fixtures as §6.
+(`read.jsonl` is `native_gain.py read` of them; `cut.sha256` the cutter's build; in both runs' `emulator.log` the runner's home is written `~/`, the only edit, and the 15 MB logcat is left in the artifact). Fixtures as §6.
 
 | moment | page | native | reconnect | migrate | verdict (§1), native / reconnect / migrate |
 | --- | --- | --- | --- | --- | --- |
