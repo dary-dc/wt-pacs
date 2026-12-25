@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 15:45 UTC
-heartbeat: 2026-12-25 16:18 UTC
+heartbeat: 2026-12-25 16:38 UTC
 by: BeqaYp8u
 outputs: claude/engine-fixes-for-the-app c6e40c2bc; page docs/queue/ENGINE-FIXES-FOR-THE-APP/page.md
 
 ## Resume
 
+2026-12-25 16:38 UTC: 16:38 rerun 51813380560 in progress; next: rows, verdict, the iOS 27 row
 2026-12-25 16:18 UTC: Setup run 51809960758 not counted (amendment ab3bdeea4 on the ledger page); rerun 51813380560 at c6e40c2bc in progress; next: its rows, verdict, then append the iOS 27 simulator row (the hold follows Safari's WebKit 625, apps on macOS 26 carry 624)
 2026-12-25 16:17 UTC: 16:17 run 51809960758 still in its rounds; next: artifacts, rows, verdict
 2026-12-25 15:56 UTC: Run 51809960758 (mac-paint-steps, eb49102a6) in its rounds step on macos-15 and macos-26; next: download artifacts, commit rows, verdict into page.md; if it voids, fix the harness and rerun (setup, not counted)
