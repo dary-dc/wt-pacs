@@ -1,6 +1,6 @@
-state: running
+state: held
 started: 2026-12-25 16:37 UTC
-heartbeat: 2026-12-25 19:14 UTC
+heartbeat: 2026-12-25 20:30 UTC
 by: a local run session (the owner's phone)
 outputs: this file; docs/phone-rows/raw/2026-12-25/phone-sitting-a/
 
@@ -9,6 +9,8 @@ kit. Data only: nothing decided here, no other row's state changed. No host name
 
 ## Resume
 
+2026-12-25 20:30 UTC: A3 done with the rebuilt kit (§A3, the second visit): sitting A is finished but for W3, which goes with B1's visit. The phone
+is given back, its lab apps out and its settings restored; Chrome Beta stays on it.
 2026-12-25 19:14 UTC: A4's rerun done (§A4, the rerun); the phone given back, its lab apps out and its settings restored. Left of sitting A: A3, from round 1,
 when KEPT-RELAY-AT-LAUNCH's kit has passed its review (Chrome Beta stays on the phone for it); W3 at B1's visit.
 2026-12-25 18:46 UTC: A5 done (§A5). A4's rerun running since 18:46. Left after it: A3, held for KEPT-RELAY-AT-LAUNCH's review; W3, with B1; the end.
@@ -84,7 +86,7 @@ applied by `tools/links_read.py` (`links-read.txt`):
 "Refuted" is the study's predicted time for one paced frame, not the link. The five links also timed on 2026-12-22 give the same
 medians within 6 % but the shared buffer's fill (27.8 ms then); the WebSocket's are the first on a phone.
 
-## A3. The page's memory and processor inside an app: stopped, no result
+## A3. The page's memory and processor inside an app: a first try stopped, then the run
 
 Started 17:27 UTC on `dbts_a1`, stopped in round 2. **No ratio, nothing counted; no kill was seen.** The kit's two page-kept APKs dial
 `ws://10.0.2.2:47100/` (`lab/viewer-shell/android` `Carrier.kt` l. 131, compiled in), the emulator's alias for its host, so on a phone
@@ -97,6 +99,47 @@ rebuild is another row's; A3 then starts from round 1 with its three arms.
 holds the DevTools socket `chrome_devtools_remote`, the other's name ends in its pid, and `run.sh` and `bench.sh` forward the plain name,
 which was the owner's. This sitting puts a wrapper in front of `adb` (`tools/adb-guard.sh`): it refuses every command that names
 `com.android.chrome` and takes a DevTools socket only when it answers as `com.chrome.beta`. PHONE-CHROME-BY-PACKAGE is the lab's own fix.
+
+### A3, the second visit: the run with the rebuilt kit
+
+Kit: run 51823578306's `phone-kit`, every SHA-256 equal to the committed `SHA256SUMS`; lab scripts `claude/app-shell-phone-cell` `273c00677`;
+servers as before (`63d2333c8`, `91cd4ac4e`). 20:14 to 20:29 UTC, from round 1, three arms a round in the seeded order, Chrome Beta
+161.0.8219.7 as the browser behind the wrapper. *Measured*, `costs.py`, one phone. **30 of 30 visits exact, none void, no kill of any arm.**
+All 10 page-kept visits reached their relay (each checked: `relay-sessions.txt`, 114 sessions a visit on `dbts_a1`, 26 on `dbts_b_max`).
+
+`dbts_a1` (56 frames, every arm holds all 56), 7 rounds. PSS in MiB and processor in ticks of 10 ms, medians (range):
+
+| arm | PSS at peak | PSS after | processor |
+| --- | --- | --- | --- |
+| the page kept | 697 (678–720) | 633 (627–652) | 765 (755–805) |
+| Compose | 570 (563–580) | 563 (558–576) | 426 (409–441) |
+| Chrome Beta | 779 (758–829) | 723 (699–766) | 895 (845–908) |
+
+| ratio, by round | PSS at peak | PSS after | processor |
+| --- | --- | --- | --- |
+| the page kept ÷ Compose | **1.21** (1.19–1.27) | 1.12 (1.10–1.17) | 1.82 (1.75–1.87) |
+| Chrome Beta ÷ Compose | 1.37 (1.35–1.44) | 1.27 (1.25–1.37) | 2.10 (1.96–2.20) |
+
+The table's row this falls in (`client-cost-emulated.md` §On a phone): no kill, 2.05 or under. P4 held. P5: 1.21 is under the emulator's
+recomputed memory median (1.90); the processor's 1.82 is above the emulator's median (1.73) and under its worst round (3.56), P5's refuting bound.
+
+`dbts_b_max` (53 frames), 3 rounds: no kill, so by the table it decides nothing. **Not a cost compared**: the page and Chrome hold their
+window, 9 frames; Compose holds all 53. PSS at peak: the page kept 851 (850–872), Compose 1896 (1895–1901), Chrome Beta 1205 (1182–1255).
+
+Read these beside the numbers:
+
+* **Android's "App Compatibility" notice covered the Compose app** in all 10 of its visits (a debuggable app whose arm64 libraries are not
+  aligned to 16 KB pages); the other two arms had none. So its screenshot check differs in every visit (the emulator's did not); that check is
+  not part of the pass, and what the app painted is exact in 10 of 10. Whether the notice moves Compose's memory or processor was not measured.
+* **Graphics memory is in this phone's reading.** `GL mtrack` for the whole phone at each visit's end on `dbts_a1`: 346–349 MiB with Compose, 222–241
+  with the page kept (`graphics-memory-whole-phone.csv`). The emulator painted in software. That this is why the ratio is lower than the
+  emulator's is a reading, not measured: no per-process split was kept.
+* A sample every 2 s or so and visits of 3 to 9 s plus 15 s: a shorter peak between two samples is not seen.
+* The battery went from 32.5 to 39.6 °C over the run; the arms were interleaved.
+* The system's log over the 30 visits: 137 of Chrome Beta's spare renderers let go (`isolated not needed`, outside the kill rule), about 15 empty
+  background processes of other apps trimmed, no low-memory kill (`killinfo`) of anything. The raw lines name other apps and stay off the repo.
+
+Rows: `docs/phone-rows/raw/2026-12-25/phone-sitting-a/a3-client-cost/`; the settings of this visit in `second-visit/`.
 
 ## A4. The decoders' bench in Chrome and in the web view
 

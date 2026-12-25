@@ -1,0 +1,5 @@
+webview=com.google.android.webview
+clk_tck=100
+MemTotal:        7242452 kB
+    versionName=161.0.8219.7
+    versionName=159.0.8154.107

@@ -16,3 +16,9 @@
 2026-12-25T18:45:53Z a5-end  level: 100 temperature: 349 
 2026-12-25T18:46:07Z a4-rerun-start  level: 100 temperature: 348 
 2026-12-25T19:14:46Z end  level: 100 temperature: 379 
+2026-12-25T20:14:31Z start  level: 100 temperature: 323 
+2026-12-25T20:14:47Z a3-second-dbts_a1-start  level: 100 temperature: 325 
+2026-12-25T20:24:12Z a3-second-dbts_a1-end  level: 100 temperature: 391 
+2026-12-25T20:24:25Z a3-second-dbts_b_max-start  level: 100 temperature: 391 
+2026-12-25T20:29:14Z a3-second-dbts_b_max-end  level: 99 temperature: 396 
+2026-12-25T20:29:39Z end  level: 99 temperature: 390 
