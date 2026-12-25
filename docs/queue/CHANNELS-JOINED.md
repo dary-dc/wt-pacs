@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 06:16 UTC
-heartbeat: 2026-12-25 06:17 UTC
+heartbeat: 2026-12-25 06:18 UTC
 by: Pot8Rynj
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Checked by: every cell links its page; deciding cells carry a source re-fetched 
 
 ## Resume
 
+2026-12-25 06:18 UTC: 06:35 UTC: read the frame and the four pages at 698ed2c0f. Next: re-fetch the deciding cells' sources, then write docs/app/evidence/routes-by-channel.md.
 2026-12-25 06:17 UTC: 06:25 UTC: claude/channels-joined at 698ed2c0f, the four merged in (docs/lines/app.md conflicts only, both sides kept). Next: read routes-without-a-link.md and the four pages, write docs/app/evidence/routes-by-channel.md.
 2026-12-25 06:16 UTC: claimed. Next: the brief.
 
