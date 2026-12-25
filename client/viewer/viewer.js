@@ -7,7 +7,7 @@ import { View } from "/client/view/view.js";
 import { fullScreenOn } from "/client/viewer/fullscreen.js";
 import { cacheOf, checkDial, dialOf } from "/client/viewer/dial-link.js";
 import { checkPair, deliveryOf, levelOn, pairOf, withExact } from "/client/viewer/pair.js";
-import { cacheText, labelOf, losslessAskable, lastError, markOf, numberOf, overlayText, panelOn, telemetryText, unfoldOnTap, withExtras } from "/client/viewer/screen.js";
+import { cacheText, labelOf, losslessAskable, lastError, markOf, numberOf, overlayText, panelOn, telemetryText, noticeOn, unfoldOnTap, withExtras } from "/client/viewer/screen.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
 import { touchOn } from "/client/viewer/touch.js";
 import { byAddress, choice, choose, deviceOf, download, fromOf, reportOf, send, shownAt, softwareRenderer, stepsOf, tabBytes } from "/client/viewer/telemetry.js";
@@ -37,6 +37,8 @@ document.body.classList.toggle("tap", tapMode);
 // Seen whenever the strip is, not only with the panel: over the strip, out of the bar.
 const countsEl = document.getElementById("counts");
 if (tapMode) document.body.append(countsEl);
+// Its room is taken from the picture's top by watchRoom, before the view is sized.
+const noticeEl = noticeOn(document);
 // Only a host of several series opens one by `?series=`, and its `/` is their list.
 document.getElementById("list").hidden = !q.has("series");
 document.getElementById("list").href = withExtras("/", q);
@@ -463,8 +465,12 @@ function makeRoom(name, element) {
   document.body.style.setProperty(name, `${element.getBoundingClientRect().height}px`);
   if (canvas.clientHeight !== before) view?.resize(size());
 }
-/** The bar's or the counts' height followed, once `delivered` has measured the canvas. */
+/** The notice's, the bar's or the counts' height followed, once `delivered` has measured the canvas. */
 function watchRoom() {
+  if (noticeEl) {
+    makeRoom("--notice", noticeEl);
+    new ResizeObserver(() => makeRoom("--notice", noticeEl)).observe(noticeEl);
+  }
   // The folded bar's height, for index.html's phone layout; unfolded, the bar lies over the picture.
   if (!tapMode) new ResizeObserver(() => barEl.classList.contains("unfolded") || makeRoom("--bar", barEl)).observe(barEl);
   // On a touch screen the counts' row, however many lines it wraps to, lies between the strip's line and the panel.

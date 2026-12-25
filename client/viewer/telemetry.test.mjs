@@ -124,6 +124,7 @@ test("the device is told by kind, never by its strings", () => {
   assert.deepEqual([c.engine, c.major, c.system, c.mobile, c.memoryGB, c.link, c.renderer], ["chromium", 131, "linux", false, 8, "4g", "software"]);
   assert.deepEqual([deviceOf({ userAgent: SAFARI_MAC }, screen, null)].map((x) => [x.engine, x.major, x.system, x.renderer]), [["webkit", 18, "macos", null]]);
   assert.deepEqual([deviceOf({ userAgent: CHROME_IOS }, screen, "Apple GPU")].map((x) => [x.engine, x.major, x.system]), [["webkit", 17, "ios"]]);
+  assert.deepEqual([deviceOf({ userAgent: SAFARI_MAC, maxTouchPoints: 5 }, screen, null)].map((x) => [x.engine, x.major, x.system, x.mobile]), [["webkit", 18, "ios", true]]);
 });
 
 const page = {

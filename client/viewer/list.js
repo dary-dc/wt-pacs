@@ -2,7 +2,7 @@
 import { dialFields } from "./dial-link.js";
 import { checkPair, deliveryOf, pairOf } from "./pair.js";
 import { choosePreset, chosen, DEFAULT_PRESET, PRESETS } from "../view/presets.js";
-import { withExtras } from "./screen.js";
+import { noticeOn, withExtras } from "./screen.js";
 
 const json = (u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${u} answered ${r.status}`))));
 /** A series' link; an AV1 view's dials at once where its host's port is known: viewer/dial-link.js. */
@@ -101,6 +101,7 @@ const linkOr = ({ text, href }, q) => (href ? Object.assign(document.createEleme
 
 const body = globalThis.document?.getElementById("series");
 if (body) {
+  noticeOn(document);
   try {
     const [ids, transport] = await Promise.all([json("/series/index.json"), json("/wt/dev-transport.json").catch(() => ({}))]);
     const port = dialPort(transport);
