@@ -61,7 +61,7 @@ pub extern "system" fn Java_net_wtpacs_viewershell_Native_ringOpen<'a>(
         if base.is_null() || size == 0 {
             return Err(Failed("the shared memory is not a direct buffer".into()));
         }
-        // SAFETY: the mapping outlives the ring (Carrier.kt) and only places handed out by the ring are written.
+        // SAFETY: the mapping is held for the process (MainActivity.mappings), the ring never freed, and only its places written.
         Ok(Arc::into_raw(Arc::new(unsafe { Ring::new(base, size) })) as jlong)
     })
 }

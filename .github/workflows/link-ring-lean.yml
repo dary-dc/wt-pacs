@@ -23,6 +23,8 @@ env:
   # "[setup]" in the commit's message: one round, a setup run (docs/native/evidence/shared-memory-one-copy.md).
   ROUNDS: ${{ contains(github.event.head_commit.message, '[setup]') && '1' || '3' }}
   CARGO_TERM_COLOR: never
+  # The host as the emulator reaches it, written into the transport file the app's native part dials (serve.sh).
+  SERVER_HOST: 10.0.2.2
 
 jobs:
   series:

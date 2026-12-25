@@ -8,7 +8,7 @@ object Native {
         System.loadLibrary("viewer_shell_carrier")
     }
 
-    /** `memory` must stay referenced for as long as the ring is used: Rust writes the mapping it names. */
+    /** `memory` must stay referenced for the process's life: the ring is never freed, and Rust writes the mapping it names. */
     @JvmStatic external fun ringOpen(memory: ByteBuffer): Long
     @JvmStatic external fun giveBack(ring: Long, at: Int): Boolean
     /** `ring` 0 is the messages link. */

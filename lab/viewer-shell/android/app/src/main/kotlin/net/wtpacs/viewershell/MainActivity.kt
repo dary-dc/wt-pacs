@@ -33,7 +33,7 @@ class MainActivity : Activity() {
     private val ui = Handler(Looper.getMainLooper())
     private lateinit var webView: WebView
     private lateinit var visit: String
-    private var mapping: java.nio.ByteBuffer? = null
+    private var current: Carrier? = null
     private val native = JSONObject()
     private val events = JSONArray()
     private val console = JSONArray()
@@ -109,10 +109,10 @@ class MainActivity : Activity() {
         events.put("${System.currentTimeMillis()} $event")
     }
 
-    /** The server the native part dials, and its certificate's hash: the transport file serve.sh wrote. */
+    /** The server the native part dials, and its certificate's hash, as the transport file serve.sh wrote them. */
     private fun server(): Pair<String, String> {
         val t = JSONObject(assets.open("wt/dev-transport.json").bufferedReader().readText())
-        return "https://${Carrier.SERVER_HOST}:${Uri.parse(t.getString("wt_url")).port}/" to t.getString("cert_sha256")
+        return t.getString("wt_url") to t.getString("cert_sha256")
     }
 
     /**
@@ -127,11 +127,9 @@ class MainActivity : Activity() {
         val memory = if (shared) SharedArrayBuffer.allocate("carrier", Carrier.RING_BYTES).also {
             WebViewCompat.postWebMessage(webView, WebMessageCompat(it), Uri.parse(ORIGIN))
         } else null
-        // Held here for the page's life: Rust writes the mapping this buffer names (Native.ringOpen).
-        mapping = memory?.mapAndCreateByteBuffer()
-        val ring = mapping?.let(Native::ringOpen) ?: 0L
+        // Held for the process's life, as the ring is: Rust writes the mapping this buffer names (Native.ringOpen).
+        val ring = memory?.mapAndCreateByteBuffer()?.also { mappings += it }?.let(Native::ringOpen) ?: 0L
         val (address, cert) = server()
-        var current: Carrier? = null
         val (mine, theirs) = WebViewCompat.createWebMessageChannel(webView)
         mine.setWebMessageCallback(object : WebMessagePortCompat.WebMessageCallbackCompat() {
             override fun onMessage(port: WebMessagePortCompat, message: WebMessageCompat?) {
@@ -157,6 +155,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        current?.close()
         server.close()
         super.onDestroy()
     }
@@ -246,6 +245,8 @@ class MainActivity : Activity() {
 
     companion object {
         const val PORT = 47200
+        /** Every ring's mapping: a recreated activity's old session may still be writing the last one. */
+        private val mappings = mutableListOf<java.nio.ByteBuffer>()
         const val ORIGIN = "http://127.0.0.1:$PORT"
 
         /** Before the page's own scripts: the shared memory and the port the app posts once the page has loaded. */

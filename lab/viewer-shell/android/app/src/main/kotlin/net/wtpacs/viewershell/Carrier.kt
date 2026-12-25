@@ -45,8 +45,6 @@ class Carrier(private val port: WebMessagePortCompat, url: String, server: Strin
     fun close() = live { Native.close(session) }
 
     companion object {
-        /** The server on the host, through the emulator's network so a switch reaches it. */
-        const val SERVER_HOST = "10.0.2.2"
         const val RING_BYTES = 16 shl 20
     }
 }

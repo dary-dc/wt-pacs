@@ -80,8 +80,8 @@ pub struct Ring {
     freed: Notify,
 }
 
-// SAFETY: `base` is written only inside places `Places` hands out, each to one envelope's reader at a time, and the
-// Java side keeps the mapping alive for the Ring's life (Carrier.kt holds the ByteBuffer).
+// SAFETY: `base` is written only inside places `Places` hands out, each to one envelope's reader at a time; a Ring is
+// never freed, and the Java side holds its mapping for the process's life (MainActivity.mappings).
 unsafe impl Send for Ring {}
 unsafe impl Sync for Ring {}
 
@@ -550,6 +550,26 @@ mod tests {
         let _ = reader.await;
         assert_eq!(ring.places.lock().unwrap().used, 0);
         drop(server);
+    }
+
+    /// A reader stopped while the page cannot yet be told its envelope is whole gives the place back: the page
+    /// never learns of it, so the page could not.
+    #[tokio::test]
+    async fn a_reader_stopped_before_telling_the_envelope_whole_gives_its_place_back() {
+        let (_memory, ring) = ring(100);
+        let ring = Arc::new(ring);
+        let (tx, _rx) = mpsc::channel(1);
+        let wire = envelope(4, &[4u8; 50]);
+        let r = ring.clone();
+        let reader = tokio::spawn(async move { read_envelope(&mut &wire[..], Some(&r), &tx).await });
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        assert!(
+            !reader.is_finished(),
+            "the page's channel is full after the head: the reader waits to tell the envelope whole"
+        );
+        reader.abort();
+        let _ = reader.await;
+        assert_eq!(ring.places.lock().unwrap().used, 0);
     }
 
     /// The dial's opening ask becomes the FoD message raw QUIC sends behind its handshake.
