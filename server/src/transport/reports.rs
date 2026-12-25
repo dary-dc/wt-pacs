@@ -81,16 +81,8 @@ impl Reports {
             .name("visit-reports".into())
             .spawn(move || write_lines(&writer_dir, queue))
             .expect("spawn the reports' writer");
-        let day = Mutex::new(Day {
-            date: String::new(),
-            bytes: 0,
-        });
-        Self(Arc::new(Inner {
-            dir,
-            lines,
-            due: Mutex::default(),
-            day,
-        }))
+        let day = Mutex::new(Day { date: String::new(), bytes: 0 });
+        Self(Arc::new(Inner { dir, lines, due: Mutex::default(), day }))
     }
 
     /// Whether `peer` may send a report now; each call that answers yes spends one.
@@ -108,18 +100,13 @@ impl Reports {
     }
 
     pub(crate) fn take(&self, body: &[u8], now: SystemTime) -> Answer {
-        let Some(report) = wanted(body) else {
-            return Answer::NotKept;
-        };
+        let Some(report) = wanted(body) else { return Answer::NotKept };
         let (date, at) = utc(now);
         let text = serde_json::to_string(&Kept { at: &at, report }).expect("a line of two strings");
         let mut day = self.0.day.lock().expect("reports' day lock");
         if day.date != date {
             let bytes = std::fs::metadata(day_file(&self.0.dir, &date)).map_or(0, |m| m.len());
-            *day = Day {
-                date: date.clone(),
-                bytes,
-            };
+            *day = Day { date: date.clone(), bytes };
         }
         let bytes = text.len() as u64 + 1;
         if day.bytes + bytes > DAY_CAP {
@@ -140,9 +127,7 @@ fn wanted(body: &[u8]) -> Option<&str> {
     let text = std::str::from_utf8(body).ok()?;
     let value: serde_json::Value = serde_json::from_str(text).ok()?;
     let head = Head::deserialize(&value).ok()?;
-    let kept = value.is_object()
-        && (1..=5).contains(&head.schema)
-        && !matches!(head.from, Some(From::Automated));
+    let kept = value.is_object() && (1..=5).contains(&head.schema) && !matches!(head.from, Some(From::Automated));
     kept.then_some(text)
 }
 
@@ -154,10 +139,7 @@ fn write_lines(dir: &Path, queue: Receiver<Line>) {
     let mut open: Option<(String, File)> = None;
     for line in queue {
         if open.as_ref().is_none_or(|(date, _)| *date != line.date) {
-            let file = OpenOptions::new()
-                .create(true)
-                .append(true)
-                .open(day_file(dir, &line.date));
+            let file = OpenOptions::new().create(true).append(true).open(day_file(dir, &line.date));
             open = match file {
                 Ok(file) => Some((line.date.clone(), file)),
                 Err(err) => {
@@ -177,12 +159,7 @@ fn write_lines(dir: &Path, queue: Receiver<Line>) {
 fn utc(now: SystemTime) -> (String, String) {
     let t = time::OffsetDateTime::from(now);
     let date = format!("{:04}-{:02}-{:02}", t.year(), u8::from(t.month()), t.day());
-    let at = format!(
-        "{date}T{:02}:{:02}:{:02}Z",
-        t.hour(),
-        t.minute(),
-        t.second()
-    );
+    let at = format!("{date}T{:02}:{:02}:{:02}Z", t.hour(), t.minute(), t.second());
     (date, at)
 }
 
@@ -206,8 +183,7 @@ mod tests {
             pub(super) fn new() -> Self {
                 static N: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
                 let n = N.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-                let path =
-                    std::env::temp_dir().join(format!("visit-reports-{}-{n}", std::process::id()));
+                let path = std::env::temp_dir().join(format!("visit-reports-{}-{n}", std::process::id()));
                 std::fs::create_dir_all(&path).expect("temp dir");
                 Self(path)
             }
@@ -240,19 +216,10 @@ mod tests {
         let (reports, dir) = reports();
         let first = r#"{"schema":4,"from":"user","steps":[[1,2,null]],"note":"a\nb"}"#;
         let reordered = "{\"visit\":\"v\",\n \"schema\": 2}";
-        assert_eq!(
-            reports.take(first.as_bytes(), at(1_766_541_940)),
-            Answer::Kept
-        );
-        assert_eq!(
-            reports.take(reordered.as_bytes(), at(1_766_541_941)),
-            Answer::Kept
-        );
+        assert_eq!(reports.take(first.as_bytes(), at(1_766_541_940)), Answer::Kept);
+        assert_eq!(reports.take(reordered.as_bytes(), at(1_766_541_941)), Answer::Kept);
         let lines = lines_of(&dir.0, "2025-12-24", 2);
-        let read: Vec<serde_json::Value> = lines
-            .iter()
-            .map(|l| serde_json::from_str(l).expect("a JSON line"))
-            .collect();
+        let read: Vec<serde_json::Value> = lines.iter().map(|l| serde_json::from_str(l).expect("a JSON line")).collect();
         assert_eq!(read[0]["at"], "2025-12-24T02:05:40Z");
         assert_eq!(read[0]["report"], first);
         assert_eq!(read[1]["report"], reordered);
@@ -264,12 +231,7 @@ mod tests {
     #[test]
     fn only_an_object_of_schema_1_to_5_from_no_automated_visit_is_kept() {
         let (reports, _dir) = reports();
-        for body in [
-            r#"{"schema":1}"#,
-            r#"{"schema":4,"from":"team"}"#,
-            r#"{"from":"user","schema":3}"#,
-            r#"{"schema":5,"from":"user"}"#,
-        ] {
+        for body in [r#"{"schema":1}"#, r#"{"schema":4,"from":"team"}"#, r#"{"from":"user","schema":3}"#, r#"{"schema":5,"from":"user"}"#] {
             assert_eq!(reports.take(body.as_bytes(), at(0)), Answer::Kept, "{body}");
         }
         let refused: [&[u8]; 10] = [
@@ -285,12 +247,7 @@ mod tests {
             b"{\"schema\":4,\"x\":\"\xff\"}",
         ];
         for body in refused {
-            assert_eq!(
-                reports.take(body, at(0)),
-                Answer::NotKept,
-                "{}",
-                String::from_utf8_lossy(body)
-            );
+            assert_eq!(reports.take(body, at(0)), Answer::NotKept, "{}", String::from_utf8_lossy(body));
         }
     }
 
@@ -299,23 +256,12 @@ mod tests {
     fn a_new_utc_day_opens_a_new_file() {
         let (reports, dir) = reports();
         let midnight = 1_766_534_400;
-        assert_eq!(
-            reports.take(br#"{"schema":4}"#, at(midnight - 1)),
-            Answer::Kept
-        );
+        assert_eq!(reports.take(br#"{"schema":4}"#, at(midnight - 1)), Answer::Kept);
         assert_eq!(reports.take(br#"{"schema":3}"#, at(midnight)), Answer::Kept);
         assert_eq!(lines_of(&dir.0, "2025-12-23", 1).len(), 1);
         let next = lines_of(&dir.0, "2025-12-24", 1);
-        assert!(
-            next[0].starts_with(r#"{"at":"2025-12-24T00:00:00Z""#),
-            "{}",
-            next[0]
-        );
-        assert_eq!(
-            lines_of(&dir.0, "2025-12-23", 1).len(),
-            1,
-            "the closed day was written again"
-        );
+        assert!(next[0].starts_with(r#"{"at":"2025-12-24T00:00:00Z""#), "{}", next[0]);
+        assert_eq!(lines_of(&dir.0, "2025-12-23", 1).len(), 1, "the closed day was written again");
     }
 
     /// **Past `DAY_CAP` bytes in a day's file a report is answered `Full` and not kept**, counting what the file
@@ -340,28 +286,16 @@ mod tests {
         for n in 0..BURST {
             assert!(reports.in_rate(one, t), "report {n} of the burst refused");
         }
-        assert!(
-            !reports.in_rate(same_64, t),
-            "the burst's next, from the same /64, was taken"
-        );
-        assert!(
-            reports.in_rate("192.0.2.1".parse().expect("address"), t),
-            "another address was slowed"
-        );
-        assert!(
-            !reports.in_rate(one, t + EACH - Duration::from_millis(1)),
-            "taken before its period"
-        );
+        assert!(!reports.in_rate(same_64, t), "the burst's next, from the same /64, was taken");
+        assert!(reports.in_rate("192.0.2.1".parse().expect("address"), t), "another address was slowed");
+        assert!(!reports.in_rate(one, t + EACH - Duration::from_millis(1)), "taken before its period");
         assert!(reports.in_rate(one, t + EACH), "refused after its period");
     }
 
     /// The civil date of a day count, either side of a leap day and of a century.
     #[test]
     fn utc_names_the_civil_date_and_second() {
-        assert_eq!(
-            utc(at(0)),
-            ("1970-01-01".into(), "1970-01-01T00:00:00Z".into())
-        );
+        assert_eq!(utc(at(0)), ("1970-01-01".into(), "1970-01-01T00:00:00Z".into()));
         assert_eq!(utc(at(951_782_399)).1, "2000-02-28T23:59:59Z");
         assert_eq!(utc(at(951_782_400)).0, "2000-02-29");
         assert_eq!(utc(at(4_107_542_400)).0, "2100-03-01");
@@ -371,23 +305,11 @@ mod tests {
     #[test]
     fn a_report_past_the_writers_queue_is_full() {
         let (lines, _unwritten) = sync_channel(QUEUE);
-        let day = Mutex::new(Day {
-            date: String::new(),
-            bytes: 0,
-        });
+        let day = Mutex::new(Day { date: String::new(), bytes: 0 });
         let dir = tempdir::Dir::new();
-        let reports = Reports(Arc::new(Inner {
-            dir: dir.0.clone(),
-            lines,
-            due: Mutex::default(),
-            day,
-        }));
+        let reports = Reports(Arc::new(Inner { dir: dir.0.clone(), lines, due: Mutex::default(), day }));
         for n in 0..QUEUE {
-            assert_eq!(
-                reports.take(format!(r#"{{"schema":4,"n":{n}}}"#).as_bytes(), at(0)),
-                Answer::Kept,
-                "line {n}"
-            );
+            assert_eq!(reports.take(format!(r#"{{"schema":4,"n":{n}}}"#).as_bytes(), at(0)), Answer::Kept, "line {n}");
         }
         assert_eq!(reports.take(br#"{"schema":4}"#, at(0)), Answer::Full);
     }
@@ -405,14 +327,7 @@ mod tests {
         for n in 1..ADDRESSES as u32 {
             assert!(reports.in_rate(IpAddr::from((10 << 24 | n).to_be_bytes()), t));
         }
-        assert!(
-            !reports.in_rate(indebted, late),
-            "the address in debt was forgotten"
-        );
-        assert_eq!(
-            reports.0.due.lock().expect("rate lock").len(),
-            1,
-            "the idle were not forgotten"
-        );
+        assert!(!reports.in_rate(indebted, late), "the address in debt was forgotten");
+        assert_eq!(reports.0.due.lock().expect("rate lock").len(), 1, "the idle were not forgotten");
     }
 }

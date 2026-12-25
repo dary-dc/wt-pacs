@@ -109,11 +109,7 @@ impl SessionLevers {
     }
 
     pub(crate) fn link(&self, store: &FrameStore) -> LinkLevers {
-        LinkLevers {
-            stall_left: self.stall,
-            cwnd_ahead: self.cwnd_ahead(store),
-            open: self.skips_open.then(OpenFrames::default),
-        }
+        LinkLevers { stall_left: self.stall, cwnd_ahead: self.cwnd_ahead(store), open: self.skips_open.then(OpenFrames::default) }
     }
 }
 
@@ -147,12 +143,7 @@ impl OpenFrames {
 
 impl LinkLevers {
     /// The frame cut to the bytes left, when it crosses the stall; `None` sends it whole.
-    pub(crate) fn before_send(
-        &mut self,
-        quic: &quinn::Connection,
-        head: &Bytes,
-        body: &Bytes,
-    ) -> Option<(Bytes, Bytes, bool)> {
+    pub(crate) fn before_send(&mut self, quic: &quinn::Connection, head: &Bytes, body: &Bytes) -> Option<(Bytes, Bytes, bool)> {
         if let Some(ahead) = self.cwnd_ahead {
             quic.set_send_window(quic.stats().path.cwnd + ahead);
         }
@@ -183,10 +174,7 @@ pub(super) fn apply(mut config: ServeConfig) -> ServeConfig {
         warn!("--hold-sessions: no session is answered; this is a lab flag, not a deployment one");
     }
     if let Some(bytes) = lab.stall_after_bytes {
-        warn!(
-            bytes,
-            "--stall-after-bytes: every session stalls; this is a lab flag, not a deployment one"
-        );
+        warn!(bytes, "--stall-after-bytes: every session stalls; this is a lab flag, not a deployment one");
     }
     if lab.advise_tile_names {
         warn!("--advise-tile-names: tile names past the slots are advised; this is a lab flag, not a deployment one");
@@ -195,15 +183,10 @@ pub(super) fn apply(mut config: ServeConfig) -> ServeConfig {
         warn!("--fill-resumes-after-asks: an ask no longer ends a fill; a lab flag, not a deployment one");
     }
     if let Some(bytes) = lab.send_window_bytes {
-        warn!(
-            bytes,
-            "--send-window-bytes: a lab flag, not a deployment one"
-        );
+        warn!(bytes, "--send-window-bytes: a lab flag, not a deployment one");
     }
     if lab.want_skips_open {
-        warn!(
-            "--want-skips-open: a want skips frames still open; a lab flag, not a deployment one"
-        );
+        warn!("--want-skips-open: a want skips frames still open; a lab flag, not a deployment one");
     }
     if let Some(ms) = lab.initial_rtt_ms {
         warn!(ms, "--initial-rtt-ms: a lab flag, not a deployment one");

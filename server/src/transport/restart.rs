@@ -52,10 +52,7 @@ impl SlowStartRestart {
     /// measures. `RttEstimator` cannot be built outside quinn, so this is the seam the detector
     /// is exercised through.
     fn note_ack(&mut self, now: Instant, rtt: Duration) {
-        if self
-            .last_ack
-            .is_some_and(|l| now.duration_since(l) >= SILENCE_RTTS * self.rtt)
-        {
+        if self.last_ack.is_some_and(|l| now.duration_since(l) >= SILENCE_RTTS * self.rtt) {
             self.silence_end = Some(now);
         }
         self.last_ack = Some(now);
@@ -158,11 +155,7 @@ impl SlowStartRestartConfig {
 
 impl ControllerFactory for SlowStartRestartConfig {
     fn build(self: Arc<Self>, now: Instant, current_mtu: u16) -> Box<dyn Controller> {
-        Box::new(SlowStartRestart::new(
-            Arc::clone(&self.cubic),
-            now,
-            current_mtu,
-        ))
+        Box::new(SlowStartRestart::new(Arc::clone(&self.cubic), now, current_mtu))
     }
 }
 
@@ -300,17 +293,10 @@ mod tests {
         let mut r = restart();
         r.on_mtu_update(9000);
         acks_then_loss(&mut r, 4 * RTT);
-        assert!(
-            in_slow_start(&r),
-            "precondition: the silence restarted slow start"
-        );
+        assert!(in_slow_start(&r), "precondition: the silence restarted slow start");
         let now = Instant::now();
         r.on_congestion_event(now, now, true, 1200);
-        assert_eq!(
-            r.window(),
-            2 * 9000,
-            "the rebuilt controller forgot the MTU update"
-        );
+        assert_eq!(r.window(), 2 * 9000, "the rebuilt controller forgot the MTU update");
     }
 
     /// A halved window, then a last batch of acknowledgements at `now` leaving `in_flight`, then

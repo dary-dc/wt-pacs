@@ -20,10 +20,7 @@ struct Lab {
 fn lab() -> &'static Lab {
     static LAB: OnceLock<Lab> = OnceLock::new();
     LAB.get_or_init(|| {
-        let budget = std::env::var("LAB_FRAME_CACHE_BYTES")
-            .ok()
-            .and_then(|v| v.parse().ok())
-            .unwrap_or(0);
+        let budget = std::env::var("LAB_FRAME_CACHE_BYTES").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
         let admit = match std::env::var("LAB_FRAME_CACHE_ADMIT").as_deref() {
             Err(_) | Ok("ask") => Admit::SecondAsk,
             Ok("session") => Admit::SecondSession,
@@ -31,10 +28,7 @@ fn lab() -> &'static Lab {
         };
         let stale = std::env::var("LAB_FRAME_CACHE_MUTATE").is_ok_and(|v| v == "stale");
         tracing::info!(budget, ?admit, stale, "lab frame cache");
-        Lab {
-            cache: FrameCache::new(budget, admit),
-            stale,
-        }
+        Lab { cache: FrameCache::new(budget, admit), stale }
     })
 }
 
@@ -47,10 +41,7 @@ pub fn session() -> u64 {
 pub fn get(index: u32) -> Option<Bytes> {
     let lab = lab();
     match lab.stale {
-        true => lab
-            .cache
-            .get(index.wrapping_sub(1))
-            .or_else(|| lab.cache.get(index)),
+        true => lab.cache.get(index.wrapping_sub(1)).or_else(|| lab.cache.get(index)),
         false => lab.cache.get(index),
     }
 }

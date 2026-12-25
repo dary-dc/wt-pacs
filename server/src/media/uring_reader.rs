@@ -53,7 +53,8 @@ impl UringReader {
             .offset(offset)
             .build()
             .user_data(slot as u64);
-        unsafe { self.ring.submission().push(&entry) }.map_err(|_| anyhow!("io_uring SQ full"))?;
+        unsafe { self.ring.submission().push(&entry) }
+            .map_err(|_| anyhow!("io_uring SQ full"))?;
         // Counted once queued: a failed `submit` leaves the entry for the next one to send.
         self.in_flight += 1;
         self.submit_and_wait(0).context("io_uring submit")?;
@@ -232,19 +233,10 @@ mod tests {
         // SAFETY: `buf` is leaked, so it outlives the reader and anything the kernel does.
         unsafe { reader.submit(0, buf, 0) }.expect("submit");
         FAILED_WAITS.with(|f| f.borrow_mut().push(libc::EBADF));
-        assert!(
-            !reader.drain_in_flight(),
-            "a failed wait was reported as a drain"
-        );
-        assert_eq!(
-            reader.in_flight, 1,
-            "the read still in flight was forgotten"
-        );
+        assert!(!reader.drain_in_flight(), "a failed wait was reported as a drain");
+        assert_eq!(reader.in_flight, 1, "the read still in flight was forgotten");
         (&wr).write_all(&[0x5A; 64]).expect("write");
-        assert!(
-            reader.drain_in_flight(),
-            "the read that landed was not drained"
-        );
+        assert!(reader.drain_in_flight(), "the read that landed was not drained");
     }
 
     /// **The park path.** Every other test here reads a page-cached file, where the
@@ -317,12 +309,16 @@ mod tests {
                 for (slot, n) in reader.reap() {
                     filled[slot] += n.expect("read");
                     if slot == 0 && filled[0] < a.len() {
-                        unsafe { reader.submit(0, &mut a[filled[0]..], first + filled[0] as u64) }
-                            .expect("resubmit a");
+                        unsafe {
+                            reader.submit(0, &mut a[filled[0]..], first + filled[0] as u64)
+                        }
+                        .expect("resubmit a");
                     }
                     if slot == 1 && filled[1] < b.len() {
-                        unsafe { reader.submit(1, &mut b[filled[1]..], second + filled[1] as u64) }
-                            .expect("resubmit b");
+                        unsafe {
+                            reader.submit(1, &mut b[filled[1]..], second + filled[1] as u64)
+                        }
+                        .expect("resubmit b");
                     }
                 }
                 if filled[0] < a.len() || filled[1] < b.len() {
