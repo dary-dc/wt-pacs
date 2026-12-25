@@ -991,6 +991,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | LEFTOVERS-CENSUS-REVIEW | 12-25 00:45 | LEFTOVERS-CENSUS done | blind, §Reviews; not merged | 12-29 12:00 |
 | APP-ROUTES-WITHOUT-LINK (the coordinating session, 12-25: the app routes that need no link inside the app, first in priority) | 12-25 00:45 | — | `claude/app-routes-without-link` from `claude/app-options` with `claude/native-transport-decision`, `claude/app-resources-theory` and `claude/app-features-by-route` merged in; `docs/app/evidence/routes-without-a-link.md`, a draft PR into `claude/app-options` | 12-26 20:00 |
 | APP-ROUTES-WITHOUT-LINK-REVIEW | 12-25 00:45 | APP-ROUTES-WITHOUT-LINK done | blind, §Reviews; not merged | 12-29 12:00 |
+| APP-ROUTES-WITHOUT-LINK-FIX (APP-ROUTES-WITHOUT-LINK-REVIEW, 12-25: B1 to B4, m1 to m3) | 12-25 01:30 | — | `claude/app-routes-without-link`, PR 848 updated | 12-27 12:00 |
+| APP-ROUTES-WITHOUT-LINK-FIX-REVIEW | 12-25 01:30 | APP-ROUTES-WITHOUT-LINK-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | ZERO-RTT-SERVER-COST (the coordinating session, 12-25: the three server changes, built once on a branch, so the decision rests on their real size) | 12-25 00:45 | — | `claude/zero-rtt-server-cost` from `claude/release-v0`, never merged by itself; a draft PR into it | 12-27 12:00 |
 | ZERO-RTT-SERVER-COST-REVIEW | 12-25 00:45 | ZERO-RTT-SERVER-COST done | blind, §Reviews; not merged | 12-29 12:00 |
 | LIST-UNHELD-TRIAL (the coordinating session, 12-25: the ordered list with nothing held back, against today's messages at their best) | 12-25 00:45 | — | `claude/list-unheld-trial` from `claude/messages-by-metrics`, lab code and rows, a draft PR into it | 12-28 12:00 |
@@ -7744,6 +7746,21 @@ Blind, §Reviews. Attack each "nobody uses it" and each "keep".
 ### APP-ROUTES-WITHOUT-LINK-REVIEW
 
 Blind, §Reviews. Attack the preferred order from both sides: the strongest case for the page with its link, and for no web view.
+
+### APP-ROUTES-WITHOUT-LINK-FIX (APP-ROUTES-WITHOUT-LINK-REVIEW, 2026-12-25)
+
+*Found:* `docs/queue/APP-ROUTES-WITHOUT-LINK-REVIEW/findings.md` (on `claude/work-ledger`), against `61f8a94e4`. *Decides:* whether the page's order stands once its headline stays inside its sources.
+*Plan, simplest first.* Corrections in place on `docs/app/evidence/routes-without-a-link.md` (`docs/adr/disk-access.md` §2's model), nothing built or run:
+* **B1**: the link small *in time* (one S23, *LL* §6); its share of memory and processor not separated from the engine's (*RR*'s "not known by part": up to ~74 MiB at peak, ≤ 64.7 + ≤ 9.6, *derived*; an unknown part of the ~238 ticks); the engine's floor at rest (≥ ~79, the provider's 23.8) the part known to stay with every page-kept route. Answer 1 and 2, §3's processor cell, §5 and the plain words follow; each number says which link it is (the emulator's relay over OkHttp, the S23's port or scheme).
+* **B2**: cite `docs/transport/evidence/frames-over-http3.md` §Verdict with its scope (the fill 10 of 10 each way; frame by frame at every drop and half the returns; the product's server; *WA* §5.5's 20 of 20 a stand-in); name the door the sitting's cell must use; append the row that re-specifies that cell on it, or say why the cell as listed decides.
+* **B3**: §6 weighs *D* §1 (Android's whole gain under about 0.8 s and the choice of network; migration "a tie with a native re-dial at best"): what K-e's move must beat, what follows if it holds and if it is refuted, and why K-e is the first trial against K-f and against the page with its link, or reorders.
+* **B4**: iOS's order given as *D*'s (the page kept tried first on an iPhone, no web view if refuted), or the reversal of *D* said in place with its reason, and "reverses nothing" corrected.
+* **m1 to m3** as the findings word them; nothing else.
+*Checked by:* each changed number equal to its source's; the diff touches only those lines, the README's and line doc's matching lines, and any appended row. Ends with the plain-prose explanation for the owner.
+
+### APP-ROUTES-WITHOUT-LINK-FIX-REVIEW
+
+Blind, §Reviews: B1 to B4 and m1 to m3 closed as the findings ask, every changed number read at its source, nothing else changed; any appended row's plan read. Not merged.
 
 ### ZERO-RTT-SERVER-COST (the coordinating session, 2026-12-25)
 
