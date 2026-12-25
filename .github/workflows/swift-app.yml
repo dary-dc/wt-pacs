@@ -21,6 +21,8 @@ defaults:
 
 env:
   RUST_VERSION: 1.97.0
+  # The server the Compose trial's iOS visits were served by (compose-app.md, run 51312043180): this tree's lacks a macOS swap.
+  SERVED_AT: 0e00b66f4feaefc7eb8c4b440e93f1cbbf6c8f1d
   CARGO_TERM_COLOR: never
 
 jobs:
@@ -112,8 +114,9 @@ jobs:
         run: |
           rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
           rustup target add aarch64-apple-ios-sim
-          python3 lab/safari-session/macos_build.py
-          cargo build -q --release --no-default-features -p series-server
+          git fetch -q --depth 1 origin "$SERVED_AT" && git worktree add -q /tmp/served "$SERVED_AT"
+          (cd /tmp/served && python3 lab/safari-session/macos_build.py && cargo build -q --release --no-default-features -p series-server)
+          mkdir -p target/release && cp /tmp/served/target/release/series-server target/release/
           lab/compose-app/core/decoders.sh ios-sim /tmp/decoders
           (cd lab && INGEST_BUILD=/tmp/decoders cargo rustc -q --release -p swift-app-core --target aarch64-apple-ios-sim --crate-type staticlib)
           (cd lab && INGEST_BUILD=/tmp/decoders cargo rustc -q --release -p compose-app-core --target aarch64-apple-ios-sim --crate-type staticlib)
@@ -143,10 +146,12 @@ jobs:
         name: The verdict per runtime, then the check's own check (one byte of a kept sample, then of a kept paint, altered)
         run: |
           for r in $RUNTIMES; do
+            [[ -e out/$r/visit.json ]] || { echo "$r: no visits"; continue; }
             node lab/compose-app/verdict.mjs "out/$r" "ios-$r" | tee "out/$r/verdict.jsonl" || true
             sha256sum out/$r/*-*/*.rgba out/$r/*-*/*.samples > "out/$r/sums.txt" || true
           done
           r=${RUNTIMES%% *}
+          [[ -e out/$r/1-plain/first.rgba ]] || { echo "no kept paint on $r: no mutant" | tee out/mutants.txt; exit 0; }
           for f in first.samples first.rgba; do
             rm -rf /tmp/mutant && cp -R "out/$r" /tmp/mutant
             python3 -c 'import sys; b = bytearray(open(sys.argv[1], "rb").read()); b[4096] ^= 1; open(sys.argv[1], "wb").write(b)' "/tmp/mutant/1-plain/$f"
