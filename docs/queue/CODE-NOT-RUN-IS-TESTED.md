@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 13:19 UTC
-heartbeat: 2026-12-25 13:45 UTC
+heartbeat: 2026-12-25 13:46 UTC
 by: UYvYqZzq
 outputs: claude/code-not-run-is-tested, 8fc21da34, PR 876
 
@@ -23,6 +23,7 @@ second coverage run with the new tests.
 
 ## Resume
 
+2026-12-25 13:46 UTC: 13:46: (the times in the Resume lines before this one were mis-stated; the heartbeats are right) PR 876 at 8fc21da34; what-stays §G and fix row PAGE-FAILURES-SHOWN pushed. Next: done.
 2026-12-25 13:45 UTC: 16:15: PR 876 draft into claude/release-v0 at 8fc21da34. Next: what-stays §G, fix rows, gate log, done.
 2026-12-25 13:42 UTC: 15:55: page docs/what-the-tests-reach.md and raw rows written (uncommitted, pushing now). Next: what-stays §G, fix row PAGE-FAILURES-SHOWN(+REVIEW), line doc, gate, draft PR, done.
 2026-12-25 13:40 UTC: 15:35: 0ac3e8f5c pushed (a page test: decoders never up). Raw rows classed in docs/what-the-tests-reach/ (uncommitted). Next: the page docs/what-the-tests-reach.md, what-stays lines, a fix row for the page's failure displays, line doc, gate, draft PR.
