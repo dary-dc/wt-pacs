@@ -4,6 +4,15 @@ heartbeat: 2026-12-25 23:31 UTC
 by: YQ6KxZiL
 outputs: (none yet)
 
+## Plan
+Decides: is LINK-CARRIER-OFF-MAIN (claude/link-total-cost 1a4657c71..ef67a53ec, PR 908) right; ends "ready to merge" or fix rows (not merged).
+(1) Pre-registration 1a4657c71 before run 51845614987's first counted visit (commit time vs the run's start; rows at 4066f7253).
+(2) Sources: the quoted androidx.webkit @AnyThread and Chromium AppWebMessagePort lines checked at their tags.
+(3) Code aeadd76c2: Carrier.post only, Handler gone, nothing else changed; simpler form looked for; ordering of posts from one relay thread vs several.
+(4) Rows: recompute UI thread (tid = pid) and CrRendererMain apart from the raw samples, independent of apart.py/read.py; numbers against the page.
+(5) No message lost or reordered: the contract's app-link clauses, every decode-on visit 896/896 exact, sequence in the rows.
+(6) Claims inside the fixtures (one emulator, WebView 162); arms below their best; verdict and plain words.
+
 ## Resume
 
 2026-12-25 23:31 UTC: claimed. Next: the brief.
