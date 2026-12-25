@@ -1,0 +1,167 @@
+# The product's viewer page in the Android shell, its frames written by the shell's Rust QUIC client straight into the
+# page's shared memory; behaviour and copies only, no time from it is a phone's. docs/native/evidence/shared-memory-one-copy.md
+name: link-ring-lean
+
+on:
+  push:
+    branches: [claude/link-ring-lean]
+    paths-ignore: ['docs/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: link-ring-lean-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  # "[setup]" in the commit's message: one round, a setup run (docs/native/evidence/shared-memory-one-copy.md).
+  ROUNDS: ${{ contains(github.event.head_commit.message, '[setup]') && '1' || '3' }}
+  CARGO_TERM_COLOR: never
+
+jobs:
+  series:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - name: The demo's first set, dbts_a1, as scripts/demo-series.sh makes it
+        run: |
+          sudo apt-get install -y -q nasm ninja-build > /dev/null
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install -q meson
+          /tmp/venv/bin/pip install -q --require-hashes -r ingest/requirements.txt
+          /tmp/venv/bin/pip install -q --require-hashes -r lab/av1/requirements.txt
+          rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+          PATH="/tmp/venv/bin:$PATH" VENV=/tmp/venv scripts/demo-series.sh demo dbts_a1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: demo-series
+          path: |
+            demo/dbts_a1.sbnd
+            demo/dbts_a1.metadata.json
+
+  android:
+    needs: series
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      IMAGE: system-images;android-36;google_apis;x86_64
+      GRADLE_DIST: gradle-8.14.3
+      SNAPSHOT: https://storage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/1779747
+      NDK_VERSION: 27.1.12297006
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: demo-series
+          path: demo
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - name: KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: SDK, image and AVD
+        run: |
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
+          echo "ANDROID_AVD_HOME=$HOME/.android/avd" >> "$GITHUB_ENV"
+          export ANDROID_USER_HOME=$HOME/.android ANDROID_AVD_HOME=$HOME/.android/avd
+          sudo apt-get update -q && sudo apt-get install -y -q libpulse0 > /dev/null
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$SDK/sdkmanager" --licenses > /dev/null || true
+          "$SDK/sdkmanager" --install emulator platform-tools "platforms;android-37.0" "build-tools;35.0.0" "ndk;$NDK_VERSION" "$IMAGE" > /dev/null
+          echo "NDK=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$SDK/avdmanager" create avd -n shell -k "$IMAGE" -d pixel_6
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - name: Boot the emulator
+        run: |
+          nohup emulator -avd shell -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -partition-size 8192 -memory 4096 \
+            -camera-back none > emulator.log 2>&1 &
+      - name: The server and the relay
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+          cargo build -q --release -p series-server
+          (cd lab && cargo build -q --release -p loopback-relay)
+          rustup target add x86_64-linux-android
+          BIN="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          (cd lab && CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$BIN/x86_64-linux-android26-clang" \
+            cargo rustc -q --release -p viewer-shell-carrier --target x86_64-linux-android --crate-type cdylib)
+          LIBS=lab/viewer-shell/android/app/jniLibs/x86_64
+          mkdir -p "$LIBS" && cp target/x86_64-linux-android/release/libviewer_shell_carrier.so "$LIBS/"
+          bash client/transport/ts/build.sh --product
+      - name: Gradle
+        run: |
+          curl -sSLO "https://services.gradle.org/distributions/$GRADLE_DIST-bin.zip"
+          echo "$(curl -sSL "https://services.gradle.org/distributions/$GRADLE_DIST-bin.zip.sha256")  $GRADLE_DIST-bin.zip" | sha256sum -c
+          unzip -q "$GRADLE_DIST-bin.zip" -d /tmp
+          cat > /tmp/mirror.gradle <<'GRADLE'
+          def mirror = { it.maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" } }
+          beforeSettings { s ->
+              s.pluginManagement.repositories { mirror(delegate) }
+              s.dependencyResolutionManagement.repositories { mirror(delegate) }
+          }
+          GRADLE
+          echo "GRADLE=env JAVA_HOME=$JAVA_HOME_17_X64 /tmp/$GRADLE_DIST/bin/gradle -q --init-script /tmp/mirror.gradle" >> "$GITHUB_ENV"
+      - name: The Chromium snapshot's WebView
+        run: |
+          curl -sSL "$SNAPSHOT/chrome-android-desktop.zip" -o chromium.zip
+          unzip -q -j chromium.zip chrome-android-desktop/apks/SystemWebView.apk -d /tmp
+          rm chromium.zip && sha256sum /tmp/SystemWebView.apk | tee webview-apk.sha256
+      - name: Wait for boot
+        run: |
+          timeout 600 adb wait-for-device || { tail -40 emulator.log; exit 1; }
+          timeout 600 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'
+          timeout 300 bash -c 'until adb shell service check package | grep -q ": found" && adb shell pm path android | grep -q package:; do sleep 2; done'
+          sleep 20
+          mkdir -p out
+          { for p in ro.build.fingerprint ro.build.version.sdk; do echo "$p=$(adb shell getprop $p | tr -d '\r')"; done; } > out/device.txt
+      - name: The image's own WebView
+        run: |
+          adb shell dumpsys webviewupdate | grep -i "current webview package" | tee out/stock-webview.txt
+          LINK=shared OUT=out lab/viewer-shell/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json stock
+      - name: The Chromium snapshot's WebView, made the provider
+        if: always()
+        run: |
+          adb install -r /tmp/SystemWebView.apk
+          adb shell cmd webviewupdate set-webview-implementation com.android.webview
+          adb shell dumpsys webviewupdate | grep -i "current webview package" | tee out/snapshot-webview.txt
+          grep -q "(com.android.webview" out/snapshot-webview.txt || { echo "the snapshot is not the provider: arm not run"; exit 1; }
+          # The two links interleaved round by round, in an order seeded before the run.
+          for round in $(seq "$ROUNDS"); do
+            for link in $(python3 -I -c "import random, sys; r = random.Random(20261225 + int(sys.argv[1])); print(*r.sample(['messages', 'shared'], 2))" "$round"); do
+              ROUND=$round LINK=$link OUT=out lab/viewer-shell/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json snapshot
+            done
+          done
+      - if: always()
+        run: |
+          python3 lab/viewer-shell/verdict.py --android-delta 1 out/rows.jsonl || true
+          cp emulator.log webview-apk.sha256 out/ 2> /dev/null || true
+          timeout 60 adb logcat -d -b crash > out/logcat-crash.txt 2>&1 || true
+          timeout 60 adb logcat -d > out/logcat.txt 2>&1 || true
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: link-ring-lean-android
+          path: |
+            out/rows.jsonl
+            out/*.txt
+            out/host-*/*.log
+            out/emulator.log
+
+  # The HTTP/3 fetch link apart: frames-over-http3.md's fetch-fill rounds with the page in the shell's WebView.

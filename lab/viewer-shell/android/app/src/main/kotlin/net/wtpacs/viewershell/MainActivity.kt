@@ -33,6 +33,7 @@ class MainActivity : Activity() {
     private val ui = Handler(Looper.getMainLooper())
     private lateinit var webView: WebView
     private lateinit var visit: String
+    private var mapping: java.nio.ByteBuffer? = null
     private val native = JSONObject()
     private val events = JSONArray()
     private val console = JSONArray()
@@ -108,31 +109,41 @@ class MainActivity : Activity() {
         events.put("${System.currentTimeMillis()} $event")
     }
 
-    /** The page's port to the app: each dial on it brings its own session's port. */
+    /** The server the native part dials, and its certificate's hash: the transport file serve.sh wrote. */
+    private fun server(): Pair<String, String> {
+        val t = JSONObject(assets.open("wt/dev-transport.json").bufferedReader().readText())
+        return "https://${Carrier.SERVER_HOST}:${Uri.parse(t.getString("wt_url")).port}/" to t.getString("cert_sha256")
+    }
+
+    /**
+     * The page's port to the app: each dial on it brings its own session's port. The shared memory where the WebView
+     * offers it (its own feature flag), else the messages link; `link=messages` forces the second for a comparison.
+     */
     private fun givePort() {
-        val shared = intent.getStringExtra("link") == "shared"
+        val offered = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_SHARED_ARRAY_BUFFER)
+        val shared = offered && intent.getStringExtra("link") != "messages"
         native.put("link", if (shared) "shared" else "messages")
         // Posted to the window: a SharedArrayBuffer over a port is refused (measured, viewer-without-socket.md).
-        val ring = if (!shared) null else if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_SHARED_ARRAY_BUFFER)) {
-            note("shared memory not offered: WEB_MESSAGE_SHARED_ARRAY_BUFFER unsupported")
-            null
-        } else SharedArrayBuffer.allocate("carrier", Carrier.RING_BYTES).also {
+        val memory = if (shared) SharedArrayBuffer.allocate("carrier", Carrier.RING_BYTES).also {
             WebViewCompat.postWebMessage(webView, WebMessageCompat(it), Uri.parse(ORIGIN))
-        }
+        } else null
+        // Held here for the page's life: Rust writes the mapping this buffer names (Native.ringOpen).
+        mapping = memory?.mapAndCreateByteBuffer()
+        val ring = mapping?.let(Native::ringOpen) ?: 0L
+        val (address, cert) = server()
         var current: Carrier? = null
         val (mine, theirs) = WebViewCompat.createWebMessageChannel(webView)
         mine.setWebMessageCallback(object : WebMessagePortCompat.WebMessageCallbackCompat() {
             override fun onMessage(port: WebMessagePortCompat, message: WebMessageCompat?) {
                 val m = runCatching { JSONObject(message?.data ?: "") }.getOrNull() ?: return
-                val session = message?.ports?.firstOrNull() ?: return note("a dial brought no port")
-                if (m.optString("link") == "dial") {
-                    note("dial")
-                    if (shared && ring == null) {
-                        val m = JSONObject().put("link", "close").put("code", 1011).put("reason", "shared memory not offered by this WebView")
-                        return session.postMessage(WebMessageCompat(m.toString()))
+                when (m.optString("link")) {
+                    "read" -> if (!Native.giveBack(ring, m.getInt("at"))) note("a place given back that was not held: ${m.getInt("at")}")
+                    "dial" -> {
+                        val session = message?.ports?.firstOrNull() ?: return note("a dial brought no port")
+                        note("dial")
+                        current?.close()
+                        current = Carrier(session, m.getString("url"), address, cert, ring, ::note)
                     }
-                    current?.close()
-                    current = Carrier(session, m.getString("url"), ring, ::note)
                 }
             }
         })

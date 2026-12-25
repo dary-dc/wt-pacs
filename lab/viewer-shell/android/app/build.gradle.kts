@@ -16,6 +16,8 @@ android {
     // SITE: the tree lab/viewer-shell/serve.sh writes; DRIVE: a folder holding drive.js alone (android/run.sh).
     sourceSets["main"].assets.srcDirs(System.getenv("SITE") ?: "site", System.getenv("DRIVE") ?: "drive")
     androidResources { noCompress += listOf("wasm") }
+    // The native part, lab/viewer-shell/android/carrier, built for the ABI by the workflow.
+    sourceSets["main"].jniLibs.srcDirs("jniLibs")
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
