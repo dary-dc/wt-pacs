@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { byAddress, choice, choose, deviceOf, errorCode, fromOf, MOST_BYTES, MOST_STEPS, reportOf, send, shownAt, stepsOf, tabBytes } from "./telemetry.js";
+import { breaksOf, byAddress, choice, choose, deviceOf, errorCode, fromOf, linkTypeOf, MOST_BREAKS, MOST_BYTES, MOST_STEPS, reportOf, send, shownAt, stepsOf, tabBytes } from "./telemetry.js";
 
 const storage = () => {
   const m = new Map();
@@ -36,6 +36,23 @@ test("a yes kept from the words without the steps is asked again, a no stands", 
   const no = storage();
   no.setItem("wt-pacs.telemetry", "keep");
   assert.equal(choice(no), false);
+});
+
+/** A choice made under the words that did not name the breaks: its no stands and sends nothing, its yes and no answer are asked again. */
+test("a yes kept from the words without the breaks is asked again, a no stands", () => {
+  const yes = storage();
+  yes.setItem("wt-pacs.telemetry-steps", "send");
+  assert.equal(choice(yes), null);
+  choose(true, yes);
+  assert.equal(choice(yes), true);
+  const no = storage();
+  no.setItem("wt-pacs.telemetry-steps", "keep");
+  assert.equal(choice(no), false);
+  const changed = storage();
+  changed.setItem("wt-pacs.telemetry-steps", "keep");
+  choose(true, changed);
+  assert.equal(choice(changed), true, "a new answer outranks an earlier no");
+  assert.equal(choice(storage()), null);
 });
 
 /** Automated where WebDriver drives the browser, whatever the device says; the team on a device marked once by `?team=1` until `?team=0`; else a user. */
@@ -99,6 +116,30 @@ test("steps past MOST_STEPS are counted, not kept", () => {
   assert.deepEqual(steps.list.at(-1), [MOST_STEPS - 1, MOST_STEPS - 1, null]);
 });
 
+/**
+ * Each break its ms from the opening, cause and detail, whether the reader's frame was owed, and the wait until the next picture after it,
+ * kept for an owed one only; a paint from before the break ends no wait, and one paint ends every wait open before it.
+ */
+test("a break records when, why, whether a frame was owed and the wait for the next picture", () => {
+  const breaks = breaksOf(1000);
+  breaks.add(1500.4, "silent", null, true);
+  breaks.painted(1400);
+  assert.equal(breaks.list[0][4], null, "a paint from before the break");
+  breaks.add(1600, "type", "cellular", true);
+  breaks.add(1700, "back", 42_000, false);
+  breaks.painted(2100.6);
+  breaks.painted(2500);
+  breaks.add(3000, "closed", 7, true);
+  assert.deepEqual(breaks.list, [[500, "silent", null, true, 600], [600, "type", "cellular", true, 501], [700, "back", 42_000, false, null], [2000, "closed", 7, true, null]]);
+  for (let k = 0; k < MOST_BREAKS; k++) breaks.add(4000 + k, "online", null, false);
+  assert.deepEqual([breaks.list.length, breaks.past], [MOST_BREAKS, 4]);
+});
+
+/** A connection's type leaves as one of the API's own words; any other word is `other`, none is null: a network's name never. */
+test("a connection's type is one of the API's words", () => {
+  assert.deepEqual(["wifi", "cellular", "none", undefined, "Home-Net 5G", ""].map(linkTypeOf), ["wifi", "cellular", "none", null, "other", "other"]);
+});
+
 /** An error leaves as the words before its first colon: no URL, path, number or reason text. */
 test("errors leave as codes, never their text", () => {
   assert.equal(errorCode("connect: refused: https://host.example:4433/ answered 404"), "connect");
@@ -126,6 +167,27 @@ test("the device is told by kind, never by its strings", () => {
   assert.deepEqual([deviceOf({ userAgent: CHROME_IOS }, screen, "Apple GPU")].map((x) => [x.engine, x.major, x.system]), [["webkit", 17, "ios"]]);
 });
 
+// Each agent below is quoted with its source in docs/app/evidence/readers-devices.md §Our own readers (EDGE_WINDOWS excepted: built, not quoted).
+const SAFARI_IOS_26 = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1";
+const CHROME_IOS_26 = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/140.0.7339.122 Mobile/15E148 Safari/604.1";
+const SAFARI_IPAD_26 = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15";
+const EDGE_WINDOWS = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0";
+const kind = (navigator) => { const d = deviceOf(navigator, { width: 1, height: 1, dpr: 1 }, null); return [d.engine, d.major, d.system, d.mobile]; };
+
+/** iOS 26 is counted as 26 whichever browser: Safari's `OS` token is frozen at 18_6, its `Version` token is not; Chrome's `OS` token is not frozen. */
+test("iOS 26 is counted as 26, not as the frozen 18", () => {
+  assert.deepEqual(kind({ userAgent: SAFARI_IOS_26, maxTouchPoints: 5 }), ["webkit", 26, "ios", true]);
+  assert.deepEqual(kind({ userAgent: CHROME_IOS_26, maxTouchPoints: 5 }), ["webkit", 26, "ios", true]);
+});
+
+/** A Mac agent with a touch screen is an iPad, mobile; without one it stays a Mac computer; a touch screen on any other system changes nothing. */
+test("an iPad is told from a Mac by touch, and only a Mac agent is", () => {
+  assert.deepEqual(kind({ userAgent: SAFARI_IPAD_26, maxTouchPoints: 5 }), ["webkit", 26, "ios", true]);
+  assert.deepEqual(kind({ userAgent: SAFARI_IPAD_26, maxTouchPoints: 0 }), ["webkit", 26, "macos", false]);
+  assert.deepEqual(kind({ userAgent: EDGE_WINDOWS, maxTouchPoints: 10 }), ["chromium", 131, "windows", false]);
+  assert.deepEqual(kind({ userAgent: CHROME_LINUX, maxTouchPoints: 10 }), ["chromium", 131, "linux", false]);
+});
+
 const page = {
   memory: { windowFrames: 4096, frameBytes: 65_536, tabBytes: 512_000_000, discarded: false },
   frames: 515, codec: "av1", delivery: "view", client: "ts", preset: "nearby", fillFrames: 515, by: "address", firstPictureMs: 812.6, firstExactMs: 8040.2, losslessPresses: 2,
@@ -134,7 +196,7 @@ const page = {
 };
 const telemetry = {
   at: 1500, have: 300, total: 515, decodedAhead: 12, decodedBehind: 3, cached: { ahead: 40, decoded: 260, waitingPeak: 3 }, fromCache: 0,
-  wireMs: 21.5, decodeMs: { view: 3.2, level: null, exact: 41.7 }, paintMs: 1.1, allViewableMs: 2900.4, allExactMs: null, arrivals: { bytes: 12_345_678, frames: 300 }, link: { rttMs: 31, packetsLost: 2, packetsSent: 9000 },
+  wireMs: 21.5, decodeMs: { view: 3.2, level: null, exact: 41.7 }, paintMs: 1.1, allViewableMs: 2900.4, allExactMs: null, arrivals: { bytes: 12_345_678, frames: 300, owed: 7 }, link: { rttMs: 31, packetsLost: 2, packetsSent: 9000 },
 };
 
 /**
@@ -145,25 +207,30 @@ test("the report holds the ADR's fields and no other", () => {
   const steps = stepsOf(1000);
   steps.step(1200, 1);
   steps.painted(1230, 1);
-  const r = reportOf({ visit: "v", openedAt: 1000, at: 4000.4, sent: 1, page: { ...page, from: "team" }, telemetry, device: { engine: "chromium" }, steps });
+  const breaks = breaksOf(1000);
+  breaks.add(1300.2, "closed", 0, true);
+  breaks.painted(1480.6);
+  const r = reportOf({ visit: "v", openedAt: 1000, at: 4000.4, sent: 1, page: { ...page, from: "team" }, telemetry, device: { engine: "chromium" }, steps, breaks });
   assert.deepEqual(r, {
-    schema: 5, from: "team", visit: "v", sent: 1, by: "address", openMs: 3000,
+    schema: 6, from: "team", visit: "v", sent: 1, by: "address", openMs: 3000,
     series: { frames: 515, codec: "av1", delivery: "view", client: "ts", preset: "nearby", fillFrames: 515 },
     firstPictureMs: 813, firstExactMs: 8040, fillMs: null, allViewableMs: 2900, allExactMs: null,
     frames: { received: 300, exact: 280, inexact: 1, unchecked: 19, routes: { "av1-webcodecs": 300 } },
     losslessPresses: 2,
     errors: { frame: 2, connect: 1 },
     view: { at: 500, held: 300, window: 515, decodedAhead: 12, decodedBehind: 3, cached: 300, cachedAhead: 40, fromCache: 0, cacheQueuePeak: 3,
-      downloadMs: 21.5, decodeMs: { view: 3.2, level: null, exact: 41.7 }, paintMs: 1.1, bytes: 12_345_678, linkFrames: 300, rttMs: 31,
+      downloadMs: 21.5, decodeMs: { view: 3.2, level: null, exact: 41.7 }, paintMs: 1.1, bytes: 12_345_678, linkFrames: 300, linkOwed: 7, rttMs: 31,
       packetsLost: 2, packetsSent: 9000 },
     device: { engine: "chromium" },
+    breaks: [[300, "closed", 0, true, 180]],
+    breaksLeftOut: 0,
     memory: { windowFrames: 4096, windowMiB: 256, frameBytes: 65_536, tabBytes: 512_000_000, discarded: false },
     steps: [[200, 1, 30]],
     stepsLeftOut: 0,
   });
   assert.equal(Object.keys(r)[1], "from", "the receiver reads `from` right after the schema");
   const early = reportOf({ visit: "v", openedAt: 0, at: 1, sent: 0, page, telemetry: null, device: null });
-  assert.deepEqual([early.view, early.allViewableMs, early.allExactMs, early.steps, early.stepsLeftOut], [null, null, null, [], 0]);
+  assert.deepEqual([early.view, early.allViewableMs, early.allExactMs, early.steps, early.stepsLeftOut, early.breaks, early.breaksLeftOut], [null, null, null, [], 0, [], 0]);
   assert.doesNotMatch(JSON.stringify(r), /host\.example|https?:/);
 });
 
@@ -199,7 +266,7 @@ test("the first picture and the first exact picture are stamped apart", () => {
 /** A browser that keeps no link counters reports them null, not zero. */
 test("link counters a browser does not keep are null", () => {
   const r = reportOf({ visit: "v", openedAt: 0, at: 1, sent: 0, page, telemetry: { ...telemetry, link: null, arrivals: undefined }, device: null });
-  assert.deepEqual([r.view.rttMs, r.view.packetsLost, r.view.packetsSent, r.view.bytes, r.view.linkFrames], [null, null, null, null, null]);
+  assert.deepEqual([r.view.rttMs, r.view.packetsLost, r.view.packetsSent, r.view.bytes, r.view.linkFrames, r.view.linkOwed], [null, null, null, null, null, null]);
 });
 
 /** The longest visit stays within MOST_BYTES: steps are kept from the first until the next would not fit, and the rest counted as left out. */
@@ -210,11 +277,15 @@ test("a report holds at most MOST_BYTES, saying how many steps it left out", () 
     steps.painted(36_000_000 + k * 1000 + 99_999, 9000 + (k % 999));
   }
   assert.equal(steps.list.length + steps.past, 10_000);
-  const r = reportOf({ visit: crypto.randomUUID(), openedAt: 0, at: 99_000_000, sent: 99, page: { ...page, from: "user" }, telemetry, device: { engine: "chromium" }, steps });
+  const breaks = breaksOf(0);
+  for (let k = 0; k < MOST_BREAKS + 3; k++) breaks.add(36_000_000 + k, k % 2 ? "offline" : "back", k % 2 ? null : 86_400_000, false);
+  const r = reportOf({ visit: crypto.randomUUID(), openedAt: 0, at: 99_000_000, sent: 99, page: { ...page, from: "user" }, telemetry, device: { engine: "chromium" }, steps, breaks });
   const bytes = new TextEncoder().encode(JSON.stringify(r)).length;
   assert.ok(bytes <= MOST_BYTES && bytes > MOST_BYTES - 32, `${bytes} bytes`);
   assert.equal(r.steps.length + r.stepsLeftOut, 10_000);
   assert.deepEqual(r.steps[0], [36_000_000, 9000, 99_999]);
+  assert.deepEqual([r.breaks.length, r.breaksLeftOut], [MOST_BREAKS, 3]);
+  assert.ok(r.breaks.every((b) => JSON.stringify(b).length < 40), "each break under 40 bytes");
   const few = reportOf({ visit: "v", openedAt: 0, at: 1, sent: 0, page, telemetry, device: null, steps: { list: [[1, 2, 3]], past: 0 } });
   assert.deepEqual([few.steps, few.stepsLeftOut], [[[1, 2, 3]], 0]);
 });

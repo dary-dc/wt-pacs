@@ -86,6 +86,7 @@ pub struct Planner {
     /// The frames the walk passes over, as the link keeps them.
     #[cfg(feature = "lab-levers")]
     open: Option<OpenFrames>,
+    exact_from: Option<u32>,
 }
 
 impl Planner {
@@ -100,6 +101,7 @@ impl Planner {
             walk: VecDeque::new(),
             #[cfg(feature = "lab-levers")]
             open: None,
+            exact_from: None,
         }
     }
 
@@ -113,6 +115,21 @@ impl Planner {
     #[cfg(feature = "lab-levers")]
     pub fn skipping_open(self, open: Option<OpenFrames>) -> Self {
         Self { open, ..self }
+    }
+
+    /// Entries `n..` are the exact file's: an ask for one keeps the fill, and a fill covers entries under `n` only.
+    /// docs/client/evidence/exact-frames-as-further-indexes.md
+    pub fn exact_from(self, n: Option<u32>) -> Self {
+        Self { exact_from: n, ..self }
+    }
+
+    fn keeps_the_fill(&self, ask: &Command) -> bool {
+        let Command::Frame(f) = ask else { return false };
+        #[cfg(feature = "lab-levers")]
+        if self.fill_resumes {
+            return true;
+        }
+        self.exact_from.is_some_and(|n| *f >= n)
     }
 
     pub fn push(&mut self, ask: Command) {
@@ -141,11 +158,7 @@ impl Planner {
                 }
             }
             let Some(ask) = self.in_hand.pop_front() else { return Ok(Step::Wait) };
-            #[cfg(feature = "lab-levers")]
-            let ends_the_fill = !(self.fill_resumes && matches!(ask, Command::Frame(_)));
-            #[cfg(not(feature = "lab-levers"))]
-            let ends_the_fill = true;
-            if ends_the_fill {
+            if !self.keeps_the_fill(&ask) {
                 self.fill = None;
             }
             match ask {
@@ -157,7 +170,7 @@ impl Planner {
                     self.open.as_ref().inspect(|open| open.forget_delivered());
                     self.walk = order.into();
                 }
-                Command::Fill { from, to } => match fill_range(from, to, self.frames) {
+                Command::Fill { from, to } => match fill_range(from, to, self.exact_from.unwrap_or(self.frames)) {
                     Ok((frame, to)) => self.fill = Some(Fill::new(frame, to)),
                     Err(reason) => return Ok(Step::Refuse { frame: from, reason }),
                 },
@@ -584,22 +597,22 @@ mod tests {
         );
     }
 
+    /// Every frame served until the planner waits, with what each named next.
+    fn served(plan: &mut Planner) -> Vec<(u32, Next)> {
+        let mut out = Vec::new();
+        while let Step::Serve { frame, next } = plan.next(|| None).unwrap() {
+            out.push((frame, next));
+        }
+        out
+    }
+
+    fn frames_of(steps: &[(u32, Next)]) -> Vec<u32> {
+        steps.iter().map(|(f, _)| *f).collect()
+    }
+
     #[cfg(feature = "lab-levers")]
     mod resuming {
         use super::*;
-
-        /// Every frame served until the planner waits, with what each named next.
-        fn served(plan: &mut Planner) -> Vec<(u32, Next)> {
-            let mut out = Vec::new();
-            while let Step::Serve { frame, next } = plan.next(|| None).unwrap() {
-                out.push((frame, next));
-            }
-            out
-        }
-
-        fn frames_of(steps: &[(u32, Next)]) -> Vec<u32> {
-            steps.iter().map(|(f, _)| *f).collect()
-        }
 
         /// A fill of `from..=to` that has served its first frame, with `fill_resumes` on.
         fn resuming_fill(frames: u32, from: u32, to: u32) -> Planner {
@@ -663,6 +676,33 @@ mod tests {
                 assert!(served(&mut plan).is_empty(), "the fill outlived {:?}", end());
             }
         }
+    }
+
+    /// Under `exact_from`, a fill covers the view's entries only: one reaching an exact entry is refused.
+    #[test]
+    fn under_exact_from_a_fill_reaching_an_exact_entry_is_refused() {
+        let mut plan = Planner::new(8).exact_from(Some(4));
+        plan.push(Command::Fill { from: 0, to: 3 });
+        assert_eq!(frames_of(&served(&mut plan)), vec![0, 1, 2, 3]);
+        plan.push(Command::Fill { from: 2, to: 4 });
+        assert!(matches!(plan.next(|| None).unwrap(), Step::Refuse { frame: 2, .. }), "a fill reaching an exact entry was served");
+    }
+
+    /// Under `exact_from`, an ask for an exact frame mid-fill is served next and the fill resumes; a view ask still ends it.
+    #[test]
+    fn under_exact_from_an_exact_ask_keeps_the_fill_and_a_view_ask_ends_it() {
+        let mut plan = Planner::new(8).exact_from(Some(4));
+        plan.push(Command::Fill { from: 0, to: 3 });
+        assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, .. }));
+        let mut arrived = Some(Command::Frame(6));
+        assert!(matches!(plan.next(|| arrived.take()).unwrap(), Step::Serve { frame: 6, .. }));
+        assert_eq!(frames_of(&served(&mut plan)), vec![1, 2, 3]);
+
+        plan.push(Command::Fill { from: 0, to: 3 });
+        assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, .. }));
+        let mut arrived = Some(Command::Frame(2));
+        assert!(matches!(plan.next(|| arrived.take()).unwrap(), Step::Serve { frame: 2, .. }));
+        assert!(served(&mut plan).is_empty(), "a view ask no longer ended the fill");
     }
 
     /// An `Err` in hand makes `next` return it.

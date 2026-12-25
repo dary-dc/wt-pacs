@@ -1,0 +1,71 @@
+05:55:26 reached on mobile data: both wires, Wi-Fi off from the page's start
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 0 built: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 0 fetch-fill: network wifi, done
+05:57:11 rounds: built,built&change=redial,fetch-fill,built&change=recycle;built&change=redial,built&change=recycle,built,fetch-fill;built&change=recycle,fetch-fill,built&change=redial,built;fetch-fill,built,built&change=recycle,built&change=redial;built,built&change=redial,fetch-fill,built&change=recycle;built&change=redial,built&change=recycle,built,fetch-fill;built&change=recycle,fetch-fill,built&change=redial,built;fetch-fill,built,built&change=recycle,built&change=redial
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 0 built: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 0 built&change=redial: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 0 fetch-fill: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 0 built&change=recycle: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 1 built&change=redial: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 1 built&change=recycle: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 1 built: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 1 fetch-fill: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 2 built&change=recycle: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 2 fetch-fill: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 2 built&change=redial: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 2 built: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 3 fetch-fill: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 3 built: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 3 built&change=recycle: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 3 built&change=redial: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 4 built: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 4 built&change=redial: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 4 fetch-fill: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 4 built&change=recycle: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 5 built&change=redial: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 5 built&change=recycle: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 5 built: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 5 fetch-fill: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 6 built&change=recycle: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 6 fetch-fill: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 6 built&change=redial: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 6 built: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 7 fetch-fill: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 7 built: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 7 built&change=recycle: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 7 built&change=redial: network wifi, done
+06:38:11 put back: Wi-Fi on, no flags file, no debug app, mobile_data_always_on 0

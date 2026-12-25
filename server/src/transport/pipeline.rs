@@ -39,6 +39,7 @@ pub(crate) trait FramePipeline: Send {
 
 pub(crate) struct ProductPipeline {
     store: Arc<FrameStore>,
+    exact: Option<ExactFile>,
     link: Link,
     /// Built on the first frame of its kind, so a session pays for neither reader it
     /// does not use. `docs/adr/disk-access.md`.
@@ -67,10 +68,17 @@ struct Written {
     ahead: std::collections::HashMap<u32, u32>,
 }
 
+/// The exact series' own file, read through a reader of its own. `docs/client/evidence/exact-frames-as-further-indexes.md` §E from two files
+struct ExactFile {
+    store: Arc<FrameStore>,
+    reader: Option<TileReader>,
+}
+
 impl ProductPipeline {
     pub(crate) fn new(store: Arc<FrameStore>, link: Link, mode: ReadMode) -> Self {
         Self {
             store,
+            exact: None,
             link,
             fill: None,
             tile: None,
@@ -97,13 +105,24 @@ impl ProductPipeline {
         self.advise_past_slots = on;
         self
     }
+
+    pub(crate) fn with_exact(mut self, exact: Option<Arc<FrameStore>>) -> Self {
+        self.exact = exact.map(|store| ExactFile { store, reader: None });
+        self
+    }
+
+    /// The exact file's frame count `M`, asked as entries `N..N + M` after the view's `N`; `None` without one.
+    pub(crate) fn exact_frames(&self) -> Option<u32> {
+        self.exact.as_ref().map(|exact| exact.store.frame_count())
+    }
 }
 
-/// The spans the read path starts on: the planner's names, through the series' index.
-fn ahead(store: &FrameStore, next: &Next) -> Vec<FrameSpan> {
+/// The spans the read path starts on: the planner's names that are entries `from..` of `store`, through its index.
+fn ahead(store: &FrameStore, from: u32, next: &Next) -> Vec<FrameSpan> {
+    let span = |f: &u32| f.checked_sub(from).filter(|&i| i < store.frame_count()).map(|i| store.frame_span(i));
     match next {
-        Next::Fill { after, .. } => after.iter().map(|&f| store.frame_span(f)).collect(),
-        Next::Tiles(names) => names.iter().map(|&f| store.frame_span(f)).collect(),
+        Next::Fill { after, .. } => after.iter().filter_map(span).collect(),
+        Next::Tiles(names) => names.iter().filter_map(span).collect(),
     }
 }
 
@@ -115,6 +134,9 @@ impl FramePipeline for ProductPipeline {
     #[cfg(feature = "lab-frame-cache")]
     async fn read(&mut self, frame: u32, next: &Next) -> Result<Bytes> {
         use crate::media::lab_frame_cache as cache;
+        if frame >= self.store.frame_count() {
+            return self.read_store(frame, next).await;
+        }
         if let Some(bytes) = cache::get(frame) {
             return Ok(bytes);
         }
@@ -163,9 +185,15 @@ impl ProductPipeline {
         let advise_past_slots = self.advise_past_slots;
         #[cfg(feature = "lab-levers")]
         self.note_ahead(next);
-        let Self { store, fill, tile, mode: read_mode, fills, .. } = self;
+        let Self { store, exact, fill, tile, mode: read_mode, fills, .. } = self;
+        let n = store.frame_count();
+        if let Some(ExactFile { store, reader }) = exact.as_mut().filter(|_| frame >= n) {
+            let ahead = ahead(store, n, next);
+            let reader = reader.get_or_insert_with(|| TileReader::new(*read_mode, Arc::clone(store), TILE_SLOTS));
+            return reader.read(store.frame_span(frame - n), &ahead).await;
+        }
         let span = store.frame_span(frame);
-        let ahead = ahead(store, next);
+        let ahead = ahead(store, 0, next);
         match next {
             Next::Fill { first, .. } => {
                 *fills += u64::from(*first);
@@ -348,10 +376,10 @@ mod tests {
         let (path, rec) = recorder("seam", 4);
         let store = &rec.store;
         let want: Vec<FrameSpan> = [1u32, 2, 3].iter().map(|&f| store.frame_span(f)).collect();
-        assert_eq!(ahead(store, &Next::Tiles(vec![1, 2, 3])), want, "the planner's names did not reach the read path");
+        assert_eq!(ahead(store, 0, &Next::Tiles(vec![1, 2, 3])), want, "the planner's names did not reach the read path");
         let fill = Next::Fill { after: Some(3), first: true };
-        assert_eq!(ahead(store, &fill), vec![store.frame_span(3)], "a fill's next frame was lost");
-        assert_eq!(ahead(store, &Next::Fill { after: None, first: false }), vec![]);
+        assert_eq!(ahead(store, 0, &fill), vec![store.frame_span(3)], "a fill's next frame was lost");
+        assert_eq!(ahead(store, 0, &Next::Fill { after: None, first: false }), vec![]);
         let _ = std::fs::remove_file(&path);
     }
 

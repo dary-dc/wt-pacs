@@ -1,0 +1,421 @@
+{
+ "quinn": {
+  "ours": "0.11.11",
+  "all": [
+   {
+    "id": "GHSA-fhv4-fx3v-77w6",
+    "aliases": [
+     "CVE-2021-28036",
+     "RUSTSEC-2021-0035"
+    ],
+    "published": "2021-08-25"
+   },
+   {
+    "id": "RUSTSEC-2021-0035",
+    "aliases": [
+     "CVE-2021-28036",
+     "GHSA-fhv4-fx3v-77w6"
+    ],
+    "published": "2021-03-04"
+   }
+  ],
+  "open_at_ours": []
+ },
+ "quinn-proto": {
+  "ours": "0.11.19",
+  "all": [
+   {
+    "id": "GHSA-4w2j-m93h-cj5j",
+    "aliases": [
+     "CVE-2026-25800",
+     "RUSTSEC-2026-0185"
+    ],
+    "published": "2026-07-24"
+   },
+   {
+    "id": "GHSA-6xvm-j4wr-6v98",
+    "aliases": [
+     "CVE-2026-31812",
+     "RUSTSEC-2026-0037"
+    ],
+    "published": "2026-03-11"
+   },
+   {
+    "id": "GHSA-q8wc-j5m9-27w3",
+    "aliases": [
+     "CVE-2023-42805",
+     "RUSTSEC-2023-0063"
+    ],
+    "published": "2023-09-21"
+   },
+   {
+    "id": "GHSA-vr26-jcq5-fjj8",
+    "aliases": [
+     "CVE-2024-45311",
+     "RUSTSEC-2024-0373"
+    ],
+    "published": "2024-09-03"
+   },
+   {
+    "id": "RUSTSEC-2023-0063",
+    "aliases": [
+     "CVE-2023-42805",
+     "GHSA-q8wc-j5m9-27w3"
+    ],
+    "published": "2023-09-21"
+   },
+   {
+    "id": "RUSTSEC-2024-0373",
+    "aliases": [
+     "CVE-2024-45311",
+     "GHSA-vr26-jcq5-fjj8"
+    ],
+    "published": "2024-09-02"
+   },
+   {
+    "id": "RUSTSEC-2026-0037",
+    "aliases": [
+     "CVE-2026-31812",
+     "GHSA-6xvm-j4wr-6v98"
+    ],
+    "published": "2026-03-09"
+   },
+   {
+    "id": "RUSTSEC-2026-0185",
+    "aliases": [
+     "CVE-2026-25800",
+     "GHSA-4w2j-m93h-cj5j"
+    ],
+    "published": "2026-06-22"
+   },
+   {
+    "id": "RUSTSEC-2026-0338",
+    "aliases": [
+     "GHSA-465w-v9q3-7j98"
+    ],
+    "published": "2026-09-14"
+   },
+   {
+    "id": "RUSTSEC-2026-0339",
+    "aliases": [
+     "GHSA-hmxj-32vh-65vr"
+    ],
+    "published": "2026-08-17"
+   },
+   {
+    "id": "RUSTSEC-2026-0340",
+    "aliases": [
+     "CVE-2026-145176",
+     "GHSA-3g6h-r5qx-f6hq"
+    ],
+    "published": "2026-09-14"
+   },
+   {
+    "id": "RUSTSEC-2026-0341",
+    "aliases": [
+     "GHSA-qfwj-vfxf-92j2"
+    ],
+    "published": "2026-08-17"
+   },
+   {
+    "id": "RUSTSEC-2026-0342",
+    "aliases": [
+     "GHSA-2hv7-gw8g-gpq5"
+    ],
+    "published": "2026-08-17"
+   },
+   {
+    "id": "RUSTSEC-2026-0343",
+    "aliases": [
+     "GHSA-ppcp-v39w-8jq2"
+    ],
+    "published": "2026-09-14"
+   },
+   {
+    "id": "RUSTSEC-2026-0523",
+    "aliases": [
+     "GHSA-53rm-773f-4q8c"
+    ],
+    "published": "2026-09-30"
+   },
+   {
+    "id": "RUSTSEC-2026-0524",
+    "aliases": [
+     "GHSA-wppq-2f6r-wfvm"
+    ],
+    "published": "2026-09-30"
+   }
+  ],
+  "open_at_ours": []
+ },
+ "rustls": {
+  "ours": "0.23.46",
+  "all": [
+   {
+    "id": "GHSA-2mjx-qc3c-rqvc",
+    "aliases": [
+     "CVE-2026-123613",
+     "RUSTSEC-2026-0285"
+    ],
+    "published": "2026-10-05"
+   },
+   {
+    "id": "GHSA-6g7w-8wpp-frhj",
+    "aliases": [
+     "CVE-2024-32650",
+     "RUSTSEC-2024-0336"
+    ],
+    "published": "2024-04-19"
+   },
+   {
+    "id": "GHSA-c8m5-c952-6cm4",
+    "aliases": [
+     "CVE-2026-123609",
+     "RUSTSEC-2026-0346"
+    ],
+    "published": "2026-10-27"
+   },
+   {
+    "id": "GHSA-h2v8-394m-p7vv",
+    "aliases": [
+     "CVE-2026-123610",
+     "RUSTSEC-2026-0348"
+    ],
+    "published": "2026-10-27"
+   },
+   {
+    "id": "GHSA-qg5g-gv98-5ffh",
+    "aliases": [
+     "CVE-2024-11738",
+     "RUSTSEC-2024-0399"
+    ],
+    "published": "2024-11-25"
+   },
+   {
+    "id": "GHSA-vp88-798v-h67f",
+    "aliases": [
+     "CVE-2026-123612",
+     "RUSTSEC-2026-0347"
+    ],
+    "published": "2026-10-27"
+   },
+   {
+    "id": "GHSA-w44r-93j7-qv28",
+    "aliases": [
+     "CVE-2026-123611",
+     "RUSTSEC-2026-0349"
+    ],
+    "published": "2026-10-27"
+   },
+   {
+    "id": "RUSTSEC-2024-0336",
+    "aliases": [
+     "CVE-2024-32650",
+     "GHSA-6g7w-8wpp-frhj"
+    ],
+    "published": "2024-04-19"
+   },
+   {
+    "id": "RUSTSEC-2024-0399",
+    "aliases": [
+     "CVE-2024-11738",
+     "GHSA-qg5g-gv98-5ffh"
+    ],
+    "published": "2024-11-22"
+   },
+   {
+    "id": "RUSTSEC-2026-0285",
+    "aliases": [
+     "CVE-2026-123613",
+     "GHSA-2mjx-qc3c-rqvc"
+    ],
+    "published": "2026-09-14"
+   },
+   {
+    "id": "RUSTSEC-2026-0346",
+    "aliases": [
+     "CVE-2026-123609",
+     "GHSA-c8m5-c952-6cm4"
+    ],
+    "published": "2026-10-14"
+   },
+   {
+    "id": "RUSTSEC-2026-0347",
+    "aliases": [
+     "CVE-2026-123612",
+     "GHSA-vp88-798v-h67f"
+    ],
+    "published": "2026-10-14"
+   },
+   {
+    "id": "RUSTSEC-2026-0348",
+    "aliases": [
+     "CVE-2026-123610",
+     "GHSA-h2v8-394m-p7vv"
+    ],
+    "published": "2026-10-14"
+   },
+   {
+    "id": "RUSTSEC-2026-0349",
+    "aliases": [
+     "CVE-2026-123611",
+     "GHSA-w44r-93j7-qv28"
+    ],
+    "published": "2026-10-14"
+   }
+  ],
+  "open_at_ours": []
+ },
+ "ring": {
+  "ours": "0.17.14",
+  "all": [
+   {
+    "id": "GHSA-4p46-pwfr-66x6",
+    "aliases": [
+     "CVE-2025-4432",
+     "GHSA-c86p-w88r-qvqr",
+     "RUSTSEC-2025-0009"
+    ],
+    "published": "2025-03-07"
+   },
+   {
+    "id": "RUSTSEC-2025-0009",
+    "aliases": [
+     "CVE-2025-4432",
+     "GHSA-4p46-pwfr-66x6",
+     "GHSA-c86p-w88r-qvqr"
+    ],
+    "published": "2025-03-06"
+   },
+   {
+    "id": "RUSTSEC-2025-0010",
+    "aliases": [],
+    "published": "2025-03-05"
+   }
+  ],
+  "open_at_ours": []
+ },
+ "wtransport": {
+  "ours": "0.7.2",
+  "all": [],
+  "open_at_ours": []
+ },
+ "tokio": {
+  "ours": "1.53.3",
+  "all": [
+   {
+    "id": "GHSA-2grh-hm3w-w7hv",
+    "aliases": [
+     "CVE-2021-38191",
+     "RUSTSEC-2021-0072"
+    ],
+    "published": "2021-08-25"
+   },
+   {
+    "id": "GHSA-4q83-7cq4-p6wg",
+    "aliases": [
+     "RUSTSEC-2023-0005"
+    ],
+    "published": "2023-02-04"
+   },
+   {
+    "id": "GHSA-5wjr-9356-4wc8",
+    "aliases": [
+     "CVE-2026-115567",
+     "RUSTSEC-2026-0384"
+    ],
+    "published": "2026-10-23"
+   },
+   {
+    "id": "GHSA-7rrj-xr53-82p7",
+    "aliases": [
+     "CVE-2023-22466",
+     "RUSTSEC-2023-0001"
+    ],
+    "published": "2023-01-06"
+   },
+   {
+    "id": "GHSA-fg7r-2g4j-5cgr",
+    "aliases": [
+     "CVE-2021-45710",
+     "RUSTSEC-2021-0124"
+    ],
+    "published": "2022-01-06"
+   },
+   {
+    "id": "GHSA-rr8g-9fpq-6wmg",
+    "aliases": [
+     "RUSTSEC-2025-0023"
+    ],
+    "published": "2025-04-07"
+   },
+   {
+    "id": "RUSTSEC-2021-0072",
+    "aliases": [
+     "CVE-2021-38191",
+     "GHSA-2grh-hm3w-w7hv"
+    ],
+    "published": "2021-07-07"
+   },
+   {
+    "id": "RUSTSEC-2021-0124",
+    "aliases": [
+     "CVE-2021-45710",
+     "GHSA-fg7r-2g4j-5cgr"
+    ],
+    "published": "2021-11-16"
+   },
+   {
+    "id": "RUSTSEC-2023-0001",
+    "aliases": [
+     "CVE-2023-22466",
+     "GHSA-7rrj-xr53-82p7"
+    ],
+    "published": "2023-01-04"
+   },
+   {
+    "id": "RUSTSEC-2023-0005",
+    "aliases": [
+     "GHSA-4q83-7cq4-p6wg"
+    ],
+    "published": "2023-01-11"
+   },
+   {
+    "id": "RUSTSEC-2025-0023",
+    "aliases": [
+     "GHSA-rr8g-9fpq-6wmg"
+    ],
+    "published": "2025-04-07"
+   },
+   {
+    "id": "RUSTSEC-2026-0384",
+    "aliases": [
+     "CVE-2026-115567",
+     "GHSA-5wjr-9356-4wc8"
+    ],
+    "published": "2026-10-21"
+   },
+   {
+    "id": "RUSTSEC-2026-0386",
+    "aliases": [],
+    "published": "2026-10-13"
+   }
+  ],
+  "open_at_ours": []
+ },
+ "wgpu": {
+  "ours": "30.0.1",
+  "all": [],
+  "open_at_ours": []
+ },
+ "winit": {
+  "ours": "0.30.13",
+  "all": [],
+  "open_at_ours": []
+ },
+ "jni": {
+  "ours": "0.22.4",
+  "all": [],
+  "open_at_ours": []
+ }
+}

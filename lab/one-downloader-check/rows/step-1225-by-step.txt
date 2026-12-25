@@ -1,0 +1,5 @@
+form arm  median ms of step 1..5 over 12 visits; visits' median of medians
+LTE REL [182, 116, 114, 138, 129] 128 errors 0 void 0
+LTE OD [183, 107, 108, 119, 129] 125 errors 0 void 0
+LOSS REL [183, 293, 94, 174, 179] 185 errors 0 void 0
+LOSS OD [180, 417, 91, 165, 172] 179 errors 0 void 0

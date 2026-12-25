@@ -32,7 +32,9 @@ without a 6 MiB send window (RELEASE-ASKS-FIRST-FIX). The decision stands as thi
 
 **Decision.** The server sends every frame on a uni stream of its own; an ask's stream ranks above every fill
 stream, earlier asks above later ones, and fill streams rank by fill order (`server/src/transport/link.rs`). There
-is no other shape and no setting. The WebSocket path is unchanged. The lab's `--ask-stream-priority` (asks on a second stream beside the shared one, the QS arm of
+is no other shape and no setting. The WebSocket path is unchanged. *Corrected 2026-12-25:* until then an ask waited behind
+every fill stream's header still queued at quinn's default rank; a quinn-proto patch now moves a stream when it is ranked
+([`../transport/evidence/ask-behind-fill-headers.md`](../transport/evidence/ask-behind-fill-headers.md)). The lab's `--ask-stream-priority` (asks on a second stream beside the shared one, the QS arm of
 [`../client/evidence/ask-during-a-fill.md`](../client/evidence/ask-during-a-fill.md)) went with the shared stream.
 
 **Why.** It was #39's lever, `--stream-mode per-frame-asks-first`, a `lab-levers` arm. Measured against the shared

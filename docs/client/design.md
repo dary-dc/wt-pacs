@@ -16,7 +16,7 @@ page (UI only) ── show(i) · exact · setDisplay · play · pause · valueAt
 downloader worker ◄── want {ordered misses} · ack ──────────────── frame store
   session · a record per owed frame · the cache of coded frames (OPFS) · the wire
   └ decoders (nested workers) ── frame {ArrayBuffer, transferred; exact} ──► frame store
-exact series: a second downloader, one decoder, no fill ── the exact frame ──► the store, in its slice's place
+exact frames: entries N.. of the view's session, one decoder of their own ── the exact frame ──► the store, in its slice's place
 ```
 
 | module | owns | where it runs (one view since 2026-12-02, [`../lines/client.md`](../lines/client.md) §One view) |
@@ -45,7 +45,7 @@ on threads ([`../native/README.md`](../native/README.md) §Built). The page's co
 * One owner per frame: the downloader owns what is owed (asked, in flight, decoding, unacked), the store what is held; it changes owner at the ack.
 * No frame is lost silently: a crash, an unreadable delivery or a decode that never returns ends in a re-decode or a loud failure.
 * A group broken mid-way (G > 1: its decoder lost, a decode failed) is decoded again from its keyframe on a new decoder, once a group a visit: [`../reviews/hidden-page-decode.md`](../reviews/hidden-page-decode.md) §3.
-* The controller decides what is wanted; the store decides from where; only the store sends the view's downloader a want (the controller asks the exact series' downloader itself, `#fetchExact`, and reads the counters for `?telemetry=1`).
+* The controller decides what is wanted; the store decides from where; only the store sends the view's downloader a want (the controller asks the exact frame itself, `#fetchExact`, as entry `N + i` of the same downloader, and reads the counters for `?telemetry=1`).
 * The want stays ordered down to the wire; the server does not reorder ([`../adr/reject-server-ordering.md`](../adr/reject-server-ordering.md)).
 * A frame is (series, index, metadata version); the generation steps only when the series or its version changes.
 * A frame leaves memory only over the byte budget (256 MiB of decoded frames by default, [*M, the budget*](evidence/what-a-view-asks-for.md)), farthest from the current frame first; the fill stops at the window, so nothing it asks is let go on arrival, and a frame let go is read from the downloader's cache when wanted again.
@@ -58,6 +58,7 @@ on threads ([`../native/README.md`](../native/README.md) §Built). The page's co
 * A slice asked exact has one picture, the exact one: once checked, its exact frame takes the slice's place in the store, its view frame let go and never painted again (*changed 2026-12-03*, Amendment 13; it was held beside the store, never in it, until the reader left the slice); its exact series' downloader keeps its coded bytes like any other (Amendment 1, 2026-11-30: "I don't see a reason why not to cache the lossless frame too").
 * Every option still under investigation is a setting whose default is the tip's behaviour, until its rule decides it.
 * Lab settings never load in a product module, and the web image refuses them by name.
+* The reader's controls answer from the view's creation, before the dial and the pairing settle: a picture painted early, from the cache, steps at the first key ([`client/viewer/early-key-check.mjs`](../../client/viewer/early-key-check.mjs)).
 * A page left (`pagehide`) closes its sessions, the page to each downloader directly; one restored from the back-forward cache reloads ([`../transport/evidence/admission.md`](../transport/evidence/admission.md) §2026-12-22).
 
 ## Decided
@@ -99,7 +100,7 @@ they start with `../`.
 | `cubic-restart` the default congestion controller; `bbr` and `bbr-bound` stay options; real-world runs decide (*superseded 2026-12-11*: `bbr` is the build's default, `cubic-restart` an option, [`../transport/design.md`](../transport/design.md) §Decided) | 2026-11-11 | [`../transport/transport-conclusions.md`](../transport/transport-conclusions.md) §1 |
 | Mobile on lossy wireless; no TCP for the fill unless proven; fill and on-demand latency optimized separately; resilience parked (*superseded 2026-12-20*: keeping the session across a network change is an open question since 2026-12-20, theory from sources and code only, nothing run, [`network-change.md`](../transport/evidence/network-change.md)) | 2026-11-11 | `claude/work-ledger:docs/queue-2026-11-10.md` |
 | Telemetry off by default (rate 0); the frame clock kept | 2026-11-11 | the same |
-| Telemetry is essential and built now, sampled; one implementation per job, so the phone's beacon becomes a switch over the load report | 2026-11-11 | [`what-a-load-report-sends.md`](evidence/what-a-load-report-sends.md) |
+| Telemetry is essential and built now, sampled (*superseded 2026-12-18*: not sampled, one switch, the reader's yes, [`../adr/telemetry-in-production.md`](../adr/telemetry-in-production.md) §7); one implementation per job, so the phone's beacon becomes a switch over the load report | 2026-11-11 | [`what-a-load-report-sends.md`](evidence/what-a-load-report-sends.md) |
 | The core design reaches `main`; then two weeks with no merges but those the owner names, one question a branch and a draft PR | 2026-11-11 | [`../lines/release.md`](../lines/release.md) |
 | One home per subject, `docs/<subject>/` (this file, the page, `evidence/`), and the product statement's framing | 2026-11-14 | `CLAUDE.md` §Docs; [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The product |
 | Exactness failures are a safety report, not telemetry: always on, never sampled, no pixels or patient data, the load report's endpoint and format; on a mismatch the second decode first, then the frame blocked, the reader told in that frame's view and the report sent at once. The sampled load report alone follows the rate | 2026-11-14 | [`../adr/exactness-in-production.md`](../adr/exactness-in-production.md) §4, §5, §8; [`where-a-frame-can-be-corrupted.md`](evidence/where-a-frame-can-be-corrupted.md) |
@@ -121,7 +122,7 @@ they start with `../`.
 | Three deliveries, each selectable from the URL: the AV1 view first with the exact frame on request (the default), the exact series only, and the resolution preview; which one serves best depends on the link and on the series' size against it, and large series are a main use case | 2026-12-01 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendments 2, 3 |
 | The resolution preview: an HTJ2K resolution level of the exact frame, shown first where the frame is about two times the screen or more, at the smallest level still at least the screen's size, so paint only scales down; no upscaled level; the rule itself stays evaluated | 2026-12-01 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendments 3, 4 |
 | A small series fills whole, a large one uses the scroll window; whether any use needs an ask during a fill is open | 2026-12-01 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 3 |
-| The WebSocket transport selectable from the URL, off by default; the deploy uses the host network; quinn's 12 000 B initial window stays and `bbr` an option, both later link work | 2026-12-01 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 2 |
+| The WebSocket transport selectable from the URL, off by default; the deploy uses the host network; quinn's 12 000 B initial window stays and `bbr` an option, both later link work (*superseded*: `bbr` the default since 2026-12-11; the WebSocket a fallback after a dial that never reached the server or a silent session since 2026-12-22, [`../transport/design.md`](../transport/design.md) §Decided) | 2026-12-01 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 2 |
 | 256 MiB of decoded frames a tab stays the line above which a read counts a cost; every memory difference is reported in full beside it | 2026-12-01 | the same |
 | One scroll window mechanism, the fill its case where the whole series fits the link's budget, whole groups asked; built behind a URL setting and made the default only if its pre-registered rule finds it better and stable | 2026-12-02 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 4; `claude/window-v0:docs/client/evidence/ask-model.md` §12 (design, not built) |
 | A slice asked lossless once is shown lossless from then on, for the rest of the series' viewing: no second press, no button back to the view | 2026-12-03 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 13; [`../../client/README.md`](../../client/README.md) §Optimal quality, exact on request; [`a-slice-asked-exact.md`](evidence/a-slice-asked-exact.md) |
@@ -133,6 +134,7 @@ they start with `../`.
 | On Apple devices the two latest major versions are assumed: iOS and iPadOS 26 and 27 now; 26.0 to 26.3 lack WebTransport and get the WebSocket client unless the link names another (Chromium, not Safari); macOS's reading open | 2026-12-23 | [`../CLIENTS.md`](../CLIENTS.md) §Apple versions the product assumes |
 | A fill's next run is issued when the run's last owed frame lands, not its frame `to`: a run's frames land in any order, and a run from a frame in flight sends it twice (*built*, draft PR 774; *the rule*, the fix alone on the trial's downloader, measured on an LTE stand-in: a frame written twice in 0 of 12 visits against 10 of 12, the refill end −143 ms [−220, −100], bytes 1.002× sent for each byte needed against 1.050×) | 2026-12-23 | [`next-run-after-its-frames.md`](evidence/next-run-after-its-frames.md) |
 | A dial issues the run wanted during it once, not once for each command that waited on it (*built*, draft PR 822; measured, the downloader driven after an ask, 20 Mbit/s and 60 ms: a frame read twice in 0 of 4 tries against 4 of 4, bytes 1.06× read for each byte needed against 1.29×, the rest frames of a run the reader left) | 2026-12-24 | [`a-run-waiting-on-a-dial.md`](evidence/a-run-waiting-on-a-dial.md) |
+| One downloader a page: the exact frame of slice *i* is entry `N + i` of the view's session, read by the server from the exact series' own file that `?exact=` names, ranked under the view's asks and over the fill; the second downloader, its session and the exact transport file's fetch removed (the owner: merged if the final check is fine; *measured*: every reading a tie or better against the release on both emulated links, the step in five steps a visit, one DBT volume, headless Chromium, software decode) | 2026-12-25 | [`exact-frames-as-further-indexes.md`](evidence/exact-frames-as-further-indexes.md) §Brought to the release |
 
 ## Known limits
 
@@ -182,14 +184,6 @@ bought only near returns. *Recommended, provisional:* keep the constant, add the
 the phone check ([`memory-window-by-device.md`](evidence/memory-window-by-device.md) §6, §7).
 In an app shell, the page could take its window's bytes from its host, which reads the device: Android and the desktops, not
 iOS (*theory*, [`../native/evidence/memory-that-follows-the-device.md`](../native/evidence/memory-that-follows-the-device.md) §4).
-
-**One downloader or two** (the owner, 2026-12-22). Today an optimal-quality series and its exact series each have a
-downloader and a session, because the wire names one series a session. Options: one worker holding both sessions, one
-session naming the series, the second session opened on the first press. *So far, theory:* only one session changes what
-the press waits for (one controller, the exact stream ranked first), at a wire, server and client cost; one worker gives the
-reader nothing, and the late session spares an idle worker, session and decoder at a dial on the press, the decoder being the
-lazy decoder's to take without one (*corrected 2026-12-22:* "give the reader nothing" for both). *Decides:* the lab's one-connection C re-run under BBR against the pause's winner,
-after the pause measurement ([`one-downloader.md`](evidence/one-downloader.md) §5).
 
 **Which delivery, on which link and series.** *Decided 2026-12-01* (§Decided): three deliveries, each selectable
 from the URL, the AV1 view first the default. *Open:* where each wins. *Theory*, nothing run
@@ -287,7 +281,8 @@ next phone round. *So far:* #378 asks again only a lost ask (decided 2026-11-16,
 blocker (`claude/lossless-under-loss:docs/reviews/lossless-under-loss.md`), built in the release on 2026-12-02 for the
 exact ask (`Controller.showExact`; the view's frames since PR 452); whether one re-ask is enough, the owner's.
 
-**Exactness after a mismatch.** The 2026-11-14 decision is not built: the tip marks and paints, and the load report
+**Exactness after a mismatch.** (*Corrected 2026-12-23*: built 2026-12-05, the frame blocked, never painted, §Rules; the
+sentence after this predates it.) The 2026-11-14 decision is not built: the tip marks and paints, and the load report
 sends nothing at rate 0 ([`what-a-load-report-sends.md`](evidence/what-a-load-report-sends.md)). For the owner: a
 coded-bytes digest, to tell the bytes' fault from the decoder's
 ([`where-a-frame-can-be-corrupted.md`](evidence/where-a-frame-can-be-corrupted.md) Q1); a series without digests;
@@ -296,7 +291,8 @@ whether a blocked frame has a reveal; each worked from a fault model, 2026-11-22
 `fetch` with `keepalive` and the WebTransport session, and two receivers; run 2026-11-16 to 18 and judged
 (Chromium cell D only, provisional): BEACON and KEEPALIVE pass, the hybrid timing leading at-hide by 50 points; the
 carrier, the safety report's carrier and the receiver undecided ([`evidence/report-plan.md`](evidence/report-plan.md)
-§Verdict review; the rig #395). Telemetry stays off.
+§Verdict review; the rig #395). Telemetry stays off (*corrected 2026-12-23*: a visit report is sent on the reader's yes since
+2026-12-03, its one switch since 2026-12-18, [`../adr/telemetry-in-production.md`](../adr/telemetry-in-production.md) §7, §8).
 
 **The optimal-quality frame checked as coded** (#368): every frame, the shown one and the rest at a rate, or not
 taken. *Decides:* its six review findings fixed, a phone row, then the owner
@@ -337,7 +333,7 @@ fast scroll shows more of its path, at a paint each; (b) the frames passed let g
 frame and no scattered ones, and a step back decodes again; (c) the frames around the reader decoded from the device's
 kept copies, with no network use (the owner's idea, the first candidate), so a scroll near the reader waits on no
 decode, at the memory and decoder work *nearby* spends, without its link use. *Decides:* a timed scroll over kept
-frames at several speeds: each step's wait and the frames painted against the steps. *Evidence:* none yet.
+frames at several speeds: each step's wait and the frames painted against the steps. *Evidence:* (c) built and measured on the viewer 2026-12-22, PR 702, parked until *on demand* is a goal ([`../adr/on-demand-waits-for-a-goal.md`](../adr/on-demand-waits-for-a-goal.md); *corrected 2026-12-23*: this read "none yet").
 
 **Safari holds the view worker after a paint.** On two macOS runner images (virtual GPUs), Safari 27.2's view worker
 runs nothing for about 15 s after a context's first or second paint, inside no call, and Safari drops the WebGL2

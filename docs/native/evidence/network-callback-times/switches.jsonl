@@ -1,0 +1,24 @@
+{"at_ms": 1798146207531.0, "to": "102", "heard": false, "second_line_s": 0.166, "void": "app neither in front nor in its service"}
+{"at_ms": 1798146217904.0, "to": "103", "heard": false, "second_line_s": 0.221, "void": "app neither in front nor in its service"}
+{"at_ms": 1798146226651.0, "to": "102", "heard": true, "second_line_s": 0.285, "d_os_s": 0.367, "transports": "CELLULAR", "wifi_address_gone_s": 0.4385, "wifi_lost_s": -0.064, "void": null}
+{"at_ms": 1798146235713.0, "to": "104", "heard": true, "second_line_s": 0.05, "d_os_s": 0.056, "transports": "WIFI", "void": null}
+{"at_ms": 1798146243580.0, "to": "102", "heard": true, "second_line_s": 0.089, "d_os_s": 0.093, "transports": "CELLULAR", "wifi_address_gone_s": 0.0265, "wifi_lost_s": -0.034, "void": null}
+{"at_ms": 1798146251710.0, "to": "105", "heard": true, "second_line_s": 0.025, "d_os_s": 0.029, "transports": "WIFI", "void": null}
+{"at_ms": 1798146258500.0, "to": "102", "heard": true, "second_line_s": 0.038, "d_os_s": 0.067, "transports": "CELLULAR", "wifi_address_gone_s": 0.0155, "wifi_lost_s": -0.064, "void": null}
+{"at_ms": 1798146266441.0, "to": "106", "heard": true, "second_line_s": 0.021, "d_os_s": 0.024, "transports": "WIFI", "void": null}
+{"at_ms": 1798146273078.0, "to": "102", "heard": false, "second_line_s": 0.022, "void": "app neither in front nor in its service"}
+{"at_ms": 1798146280994.0, "to": "107", "heard": false, "second_line_s": 0.024, "void": "app neither in front nor in its service"}
+{"at_ms": 1798146288449.0, "to": "102", "heard": true, "second_line_s": 0.031, "d_os_s": 0.038, "transports": "CELLULAR", "wifi_address_gone_s": 0.0479, "wifi_lost_s": 0.004, "void": null}
+{"at_ms": 1798146295840.0, "to": "108", "heard": true, "second_line_s": 0.026, "d_os_s": 0.034, "transports": "WIFI", "void": null}
+{"at_ms": 1798146303040.0, "to": "102", "heard": false, "second_line_s": 0.019, "void": "app neither in front nor in its service"}
+{"at_ms": 1798146310562.0, "to": "109", "heard": false, "second_line_s": 0.028, "void": "app neither in front nor in its service"}
+{"at_ms": 1798146317999.0, "to": "102", "heard": true, "second_line_s": 0.027, "d_os_s": 0.029, "transports": "CELLULAR", "wifi_address_gone_s": 0.0242, "wifi_lost_s": -0.008, "void": null}
+{"at_ms": 1798146322438.0, "to": "110", "heard": true, "second_line_s": 0.012, "d_os_s": 0.027, "transports": "WIFI", "void": null}
+{"at_ms": 1798146329200.0, "to": "102", "heard": true, "second_line_s": 0.019, "d_os_s": 0.022, "transports": "CELLULAR", "wifi_address_gone_s": 0.036, "wifi_lost_s": -0.003, "void": null}
+{"at_ms": 1798146334190.0, "to": "111", "heard": true, "second_line_s": 0.016, "d_os_s": 0.02, "transports": "WIFI", "void": null}
+{"at_ms": 1798146340609.0, "to": "102", "heard": true, "second_line_s": 0.021, "d_os_s": 0.024, "transports": "CELLULAR", "wifi_address_gone_s": 0.0433, "wifi_lost_s": 0.002, "void": null}
+{"at_ms": 1798146345525.0, "to": "112", "heard": true, "second_line_s": 0.022, "d_os_s": 0.028, "transports": "WIFI", "void": null}
+{"at_ms": 1798146352480.0, "to": "102", "heard": true, "second_line_s": 0.023, "d_os_s": 0.027, "transports": "CELLULAR", "wifi_address_gone_s": 0.0011, "wifi_lost_s": -0.016, "void": null}
+{"at_ms": 1798146357430.0, "to": "113", "heard": true, "second_line_s": 0.02, "d_os_s": 0.022, "transports": "WIFI", "void": null}
+{"at_ms": 1798146364309.0, "to": "102", "heard": false, "second_line_s": 0.028, "void": "app neither in front nor in its service"}
+{"at_ms": 1798146368751.0, "to": "114", "heard": false, "second_line_s": 0.019, "void": "app neither in front nor in its service"}

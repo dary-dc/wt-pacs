@@ -260,9 +260,10 @@ are in flight that its end is observable. Nothing in the tree is touched.
 * `client/contract/ask-during-fill.html`: WIRE.md §An ask during a fill, seen from the client,
   raw and through the downloader, over both transports and both WebTransport clients. Raw: the ask is served mid-fill, the fill
   ends — 28 of 120 arrive, then nothing — and the rest arrive only once asked again. Downloader: the
-  fill completes without being asked again, no frame twice. Mutants: a planner that keeps the fill
+  fill completes without being asked again, within the downloader's 3 s stall deadline and with no re-dial, no frame
+  twice ([`fill-stops-after-ask.md`](client/evidence/fill-stops-after-ask.md)). Mutants: a planner that keeps the fill
   past an ask (the raw client reports 120 of 120; the downloader survives it) and a downloader that
-  never re-issues (28 of 120).
+  never re-issues (29 of 120).
 
 **In the gate** (`scripts/gate.sh`): `run.mjs`, the worker-safe static check
 (`client/scripts/check_worker_safe.sh`: no built artifact may contain a `window.` reference), the
