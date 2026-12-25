@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 17:38 UTC
-heartbeat: 2026-12-25 18:20 UTC
+heartbeat: 2026-12-25 18:39 UTC
 by: akLGaEyP
 outputs: claude/app-shell-phone-cell, 400bb0c6a, PR 844
 
@@ -21,6 +21,7 @@ The brief's own plan, made concrete (simplest first):
 
 ## Resume
 
+2026-12-25 18:39 UTC: 2026-12-25 18:39 UTC: run 51823578306: the dbts_a1 dry run passed through run.sh's relay check (the extra at 127.0.0.1); the mutant and later steps running. Next: as before.
 2026-12-25 18:20 UTC: 2026-12-25 18:20 UTC: CI gate run 51825044348 green on 400bb0c6a. Run 51823578306: kit built, emulator dry runs under way (A5 now; the cost dry runs and the mutant next). Next: as before.
 2026-12-25 18:02 UTC: 2026-12-25 18:02 UTC: 400bb0c6a pushed (docs items 1 and 3). Run 51823578306: series done, the patch step applied; android job building. Gate run 51825044348 on 400bb0c6a. Next: the run's dry run and mutant, the kit's sums into client-cost-emulated.md and viewer-in-app-shell.md's kit line; plan page A3; line doc.
 2026-12-25 17:53 UTC: 2026-12-25 17:53 UTC: waiting on run 51823578306 (faa0c1e09); docs item 1 and 3 drafted in the work tree, unpushed until the run's sums. Next: as before.
