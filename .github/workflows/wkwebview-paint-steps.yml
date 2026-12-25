@@ -5,7 +5,7 @@ name: wkwebview-paint-steps
 on:
   push:
     branches: [claude/app-features-by-route]
-    paths: [lab/devices/features-probe/paint-steps.js, lab/devices/features-probe/ios-paint-steps.sh, .github/workflows/wkwebview-paint-steps.yml]
+    paths: [lab/devices/features-probe/paint-steps.js, lab/devices/features-probe/ios-paint-steps.sh, lab/devices/features-probe/steps_table.py, .github/workflows/wkwebview-paint-steps.yml]
 
 permissions:
   contents: read
@@ -62,12 +62,13 @@ jobs:
           echo "RUNTIME=$R" | tee -a "$GITHUB_ENV"
       - name: The hosts entry
         run: echo "$(ifconfig | awk '/inet / && $2 != "127.0.0.1" {print $2; exit}') probe-host.test" | sudo tee -a /etc/hosts
-      - name: Three routes, two arms, three rounds
+      - name: Three routes, two arms, three rounds, each origin's storage cleared before each load
         run: PATH="$(brew --prefix openssl@3)/bin:$PATH" OUT="$PWD/out" lab/devices/features-probe/ios-paint-steps.sh "$RUNTIME"
       - if: always()
         run: |
           python3 lab/redial-after-drop/beat_summary.py out | tee out/beats.txt || true
           python3 lab/redial-after-drop/held_summary.py out | tee out/summary.txt || true
+          python3 lab/devices/features-probe/steps_table.py out/held.jsonl out/server.log | tee out/steps.txt || true
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
