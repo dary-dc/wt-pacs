@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 18:45 UTC
-heartbeat: 2026-12-25 21:03 UTC
+heartbeat: 2026-12-25 21:05 UTC
 by: Ag7UMMBv
-outputs: claude/list-bounded 3bbd4736b
+outputs: claude/list-bounded 7391cbb8e
 
 ## Plan
 
@@ -21,6 +21,7 @@ If step 4's fix has not landed when 1-3 are pushed, the row ends blocked on it, 
 
 ## Resume
 
+2026-12-25 21:05 UTC: 21:05 counted RETURN,SCROLL running, 87 of 120 visits pushed (7391cbb8e). Merge of claude/server-write-ahead (release tip, requeue patch, R/LR amendment) done locally in a scratch worktree at 18379b551 (one test hunk resolved), pushed after the run ends.
 2026-12-25 21:03 UTC: 21:03 counted RETURN,SCROLL running, 86 of 120 visits pushed (3bbd4736b).
 2026-12-25 20:38 UTC: 20:38 counted RETURN,SCROLL running, 65 of 120 visits pushed (361a5217d).
 2026-12-25 20:12 UTC: 20:12 counted RETURN,SCROLL running, 44 of 120 visits pushed (fd200193b).
