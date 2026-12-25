@@ -104,19 +104,20 @@ for (const visit of fs.readdirSync(out).filter((d) => ["plain", "alter", "deaf"]
   const step = (name) => (fs.existsSync(dir(name)) ? painted(dir(name)) : null);
   const [first, fill, drag, back, turned, network] = ["first", "fill", "drag", "return", "rotate", "network"].map(step);
   const n = meta.frameCount;
+  const tap = step("tap");
+  const before = tap ?? drag;
   const frames = (fill?.rows ?? []).filter((r) => r.frame !== undefined);
   const checks = {
     first: first && first.i === 0 && equal(first) ? true : first && short(first),
     fill: frames.length >= n && frames.every((r) => r.exact === true) ? true : { frames: frames.length, inexact: frames.filter((r) => r.exact !== true).length },
     drag: drag && drag.i > 0 && drag.rows.some((r) => r.moved !== undefined) && equal(drag) ? true : drag && short(drag),
     touch: drag ? (drag.rows.some((r) => r.ownDrag) ? "the app's own events" : "the system's touch") : null,
-    return: back && back.i === drag?.i && equal(back) && equal(screen(dir("return"), back)) ? true : back && { ...short(back), screen: screen(dir("return"), back) },
+    return: back && back.i === before?.i && equal(back) && equal(screen(dir("return"), back)) ? true : back && { ...short(back), screen: screen(dir("return"), back) },
   };
-  const tap = step("tap");
   if (tap) checks.tap = { i: tap.i, exact: equal(tap), of: n };
   if (turned) {
     const wide = turned.layout && turned.layout.width > turned.layout.height;
-    checks.rotate = wide && turned.i === drag?.i && turned.side !== drag?.side && equal(turned) && equal(screen(dir("rotate"), turned))
+    checks.rotate = wide && turned.i === before?.i && turned.side !== before?.side && equal(turned) && equal(screen(dir("rotate"), turned))
       ? true : { wide, ...short(turned), screen: screen(dir("rotate"), turned) };
   }
   if (network) {
