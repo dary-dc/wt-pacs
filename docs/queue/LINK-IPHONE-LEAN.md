@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 16:43 UTC
-heartbeat: 2026-12-25 17:06 UTC
+heartbeat: 2026-12-25 17:26 UTC
 by: ThrpEpmk
 outputs: claude/link-iphone-lean 17f9926fb
 
 ## Resume
 
+2026-12-25 17:26 UTC: Setup run 51817641620 still in its visits (two channels visits of ~10 min each, then https and load). Next: read its artifact, fix, push the counted run
 2026-12-25 17:06 UTC: Setup run 51817641620 at 17f9926fb in its visits step (builds passed on macos-26). Protocol at ff71f3559. Gate not runnable here (no wasm-pack); type-check and the lab tests pass. Next: read its artifact, fix, push the counted run
 2026-12-25 16:56 UTC: Protocol page pushed at ff71f3559 (docs/app/evidence/leanest-link-on-the-iphone.md). Setup run 51817641620 at 17f9926fb running; run 51817873194 (no [setup], before the page) cancelled. Next: read the setup run's artifact link-iphone-lean, fix, then push the counted run (a lab/ commit without [setup]) and cite its commit
 2026-12-25 16:53 UTC: Setup run pushed at 17f9926fb (workflow link-iphone-lean.yml on macos-26: lean channels arms, https visit, load visit). WebKit source read at d8e21fca1 (didReceive hops to the app's main run loop; every worker's load runs on a document's main thread). Next: protocol page docs/app/evidence/leanest-link-on-the-iphone.md pushed before the counted run; read the setup run: gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/link-iphone-lean
