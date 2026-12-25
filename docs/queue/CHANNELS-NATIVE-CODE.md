@@ -4,6 +4,19 @@ heartbeat: 2026-12-25 05:40 UTC
 by: gARCfKXW
 outputs: (none yet)
 
+## Plan
+
+Decides nothing alone: it fills the native routes' cells of the channel table CHANNELS-JOINED merges. Read, not run.
+1. Read `routes-without-a-link.md` and `features-by-route.md` (and *WA* §5.7–5.11, §9.3) to cite, not repeat.
+2. Read our side: `client/native` and the trials' bindings (`claude/app-trial-compose`, others) for what we write each side.
+3. Fetch the vendors' pages and source lines: (1) JNI arrays and `ByteBuffer`, `@CriticalNative`, attach from a native
+   thread, UniFFI, Swift's C interop, cinterop, C ABI callbacks; (2) Android and iOS surfaces, their gray formats;
+   (3) MediaCodec / VideoToolbox outputs; quote each cell, else "not found".
+4. Write `docs/app/evidence/channels-native-code.md`: one table a part, every cell labelled read/source/theory;
+   (4) by `client/` module, what each route writes again; fixtures and limits; plain words, 20 lines.
+5. Check against the rules (no names, labels), gate's doc steps on the merged tree, draft PR into
+   `claude/page-native-channels`, line doc, done.
+
 ## Resume
 
 2026-12-25 05:40 UTC: claimed. Next: the brief.
