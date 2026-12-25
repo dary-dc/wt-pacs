@@ -1223,6 +1223,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | WIRELESS-COMPUTER-QUIC-REVIEW | 12-25 16:40 | WIRELESS-COMPUTER-QUIC done | blind, §Reviews; not merged | 12-28 20:00 |
 | COMPUTER-RECEIVE-COST (WIRELESS-COMPUTER-QUIC's cell, 12-25) | 12-25 18:00 | — | `claude/computer-receive-cost` from `claude/release-v0`; CI runners, a new workflow; a draft PR into it | 12-29 20:00 |
 | COMPUTER-RECEIVE-COST-REVIEW | 12-25 18:00 | COMPUTER-RECEIVE-COST done | blind, §Reviews; not merged | 12-29 23:00 |
+| RECEIVER-OVERRUN-SENDS (COMPUTER-RECEIVE-COST's action, 12-25) | 12-25 23:30 | — | `claude/receiver-overrun-sends` from `claude/release-v0`; CI runners, its own workflow; a draft PR into it | 12-29 20:00 |
+| RECEIVER-OVERRUN-SENDS-REVIEW | 12-25 23:30 | RECEIVER-OVERRUN-SENDS done | blind, §Reviews; ends "ready to merge: branch, commit" or its fix rows | 12-29 23:00 |
 | WIRELESS-COMPUTER-QUIC-FIX (appended by WIRELESS-COMPUTER-QUIC-REVIEW, 12-25: B1 the 45.2 % is QUIC against HTTP/2) | 12-25 21:00 | — | `claude/wireless-computer-quic`, a commit on PR 898; reading only | 12-28 12:00 |
 | WIRELESS-COMPUTER-QUIC-FIX-REVIEW | 12-25 21:00 | WIRELESS-COMPUTER-QUIC-FIX done | blind, §Reviews; PR 898, not merged | 12-28 20:00 |
 | PAGE-KEPT-WHOLE (the app-routes session, 12-25: the page kept whole over a native transport: the smallest app that is complete) | 12-25 16:40 | LINK-SHARE-OR-PASS-REVIEW done, LINK-RING-LEAN done, LINK-IPHONE-LEAN done, PAGE-THROUGH-OUR-PROXY done | `claude/page-kept-whole` from `claude/app-docs-gather`, the branches of those rows merged in; one evidence page; a draft PR into it | 12-29 12:00 |
@@ -9741,6 +9743,22 @@ As §Reviews.
 ### COMPUTER-RECEIVE-COST-REVIEW
 
 As §Reviews; also check that the quinn arm is at its best (window, batching, ACK rate) and that Chrome's arm runs as a reader's would (its defaults, no flags).
+
+### RECEIVER-OVERRUN-SENDS (appended by COMPUTER-RECEIVE-COST, 2026-12-25)
+
+*Input:* `docs/native/evidence/computer-receive-cost.md` §5.1 on `claude/computer-receive-cost` (PR 922). On a Linux runner's loopback, Chrome 158
+reading 800 × 250 KB made the server send **2.0× for each byte needed** (280 375 packets for 141 000, 140 080 declared lost, 1 792 congestion events, 7 of 7
+fills) under the default `bbr`. To a quinn client it sent 1.00×, and 1.00× to Chrome at 32 KB and on Windows. *Plan.* *Decides:* | `bbr-bound` (in the
+server, BBRv3's loss bound) holds Chrome's fill to ≤ 1.05× sent per byte needed, with its fill time within 5 % of `bbr`'s | a fix row: make `bbr-bound` the
+default and remove nothing else, or name what it costs elsewhere (its other cells on file) | ; | it does not | say where the extra sends come from (the
+receiver's socket drops, read from `/proc/net/snmp` `RcvbufErrors` around each fill, or spurious loss), and the simplest server change that stops them |.
+Simplest first: rerun `lab/recv-cost/run.py` on `ubuntu-24.04`, cell `loop-250k`, arm `chrome`, with the server at `--congestion bbr`, `bbr-bound` and `cubic`,
+interleaved, 7 rounds, with `UdpSocket` drops read before and after each fill. Protocol pushed before the first counted run. Bytes quoted as sent per byte
+needed. A loopback receiver above 1 Gbit/s is the fixture: say what link and client would meet it, and claim nothing about Wi-Fi.
+
+### RECEIVER-OVERRUN-SENDS-REVIEW
+
+As §Reviews.
 
 ### WIRELESS-COMPUTER-QUIC-FIX (appended by WIRELESS-COMPUTER-QUIC-REVIEW, 2026-12-25)
 
