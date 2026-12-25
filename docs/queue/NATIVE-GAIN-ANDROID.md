@@ -4,6 +4,18 @@ heartbeat: 2026-12-25 14:49 UTC
 by: XnFJN1bM
 outputs: (none yet)
 
+## Plan
+
+Decides (the brief): what our own transport still gains on Android at a network change over the page as shipped since PR 873.
+Arms, one Android 36 emulator, one runner, one server (release tip's series-server, `--raw-quic` beside WebTransport, so `bbr-min-rtt-from-start` in no arm), one 60-frame series:
+P the shipped page (`built`, release tip `851d5130c`'s client) in the app shell probe's web view (the web view cell's tools at `claude/webview-fetch-fill-cell` `87936ec45`, checked out pinned, not copied);
+N `switch-client --mode native --trigger os` (client/native's plain reconnect on the system's word); M `--mode reconnect` (the new connection made before the old breaks); V `--mode migrate`: the switch client at `claude/native-keep-alive-late-route` `2448c66c7`, built for x86_64-linux-android, run over adb.
+Cycles: `read` (one frame a second, one ahead; Wi-Fi lost at 8 s; a jump 9->40 once frame 9 is whole, just after the loss; Wi-Fi back at 20 s) and `fill` (the series as one ask, Wi-Fi lost inside it, back 12 s later).
+Built here (the joining only): page.js `jump=F:J`; `lab/native-gain/` driver (seeded interleaved order, each try's rows) and reader (each moment's wait and late frames, both arms by one rule, tested and mutated); the workflow on this branch.
+Measures: per moment the wait it adds (handover.py's `extra`: longest arrival gap over the moment less the usual gap before), the jump's wait, frames late at the pace.
+Simplest first: if the dry run shows the switch client cannot run or bind from adb shell on the emulator, the Rust arms end there and the row says so (blocked only if nothing can be measured).
+Checked: page pushed before the first counted run; dry run first; counted run 8 rounds x 4 arms x 2 cycles; verdict with its scope; review recomputes.
+
 ## Resume
 
 2026-12-25 14:49 UTC: claimed. Next: the brief.
