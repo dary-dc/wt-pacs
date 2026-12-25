@@ -35,6 +35,7 @@ use crate::transport::pipeline::RecordedPipeline;
 
 #[derive(clap::Args)]
 pub struct ServeConfig {
+    /// UDP, and TCP under `--websocket`; 0 takes a free one, which the banner's `wt_url` names.
     #[arg(long = "port", value_name = "PORT", default_value = "4433")]
     pub wt_port: u16,
     /// One series for every session, the URL's path not read; or `--root`.
@@ -88,76 +89,109 @@ pub const NATIVE_ALPN: &[u8] = b"wt-pacs/1";
 /// `series-probe`'s ALPN: the handshake is the whole answer, so a healthcheck logs nothing. deploy/README.md §Health
 pub const PROBE_ALPN: &[u8] = b"wt-pacs-probe";
 
-/// Serves until `stop`, then closes every session with `STOPPING` and waits up to 250 ms for them. deploy/README.md
+/// Binds and serves until `stop`, then closes every session with `STOPPING` and waits up to 250 ms for them. deploy/README.md
 pub async fn run_server(config: ServeConfig, stop: impl Future<Output = ()>) -> Result<()> {
+    BoundServer::bind(config).await?.serve(stop).await
+}
+
+/// A server whose sockets are bound and banner printed, not yet accepting: its address can be read before any dial.
+pub struct BoundServer {
+    endpoint: quinn::Endpoint,
+    websocket: Option<(tokio::net::TcpListener, tokio_rustls::TlsAcceptor)>,
+    sessions: Sessions,
     #[cfg(feature = "lab-levers")]
-    let config = lab_levers::apply(config);
-    let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem)
-        .await
-        .with_context(|| format!("load TLS identity from {} and {}", config.cert_pem.display(), config.key_pem.display()))?;
-    let cert_sha256 = cert_sha256_hex(&identity)?;
+    hold: bool,
+}
 
-    let (endpoint, bound) = build_endpoint(&config, &identity)?;
-    let websocket = if config.websocket {
-        Some(websocket::bind(config.bind, config.wt_port, &identity)?)
-    } else {
-        None
-    };
+impl BoundServer {
+    /// `--port 0` takes a free UDP port; `--websocket` then binds TCP on that same port.
+    pub async fn bind(config: ServeConfig) -> Result<Self> {
+        #[cfg(feature = "lab-levers")]
+        let config = lab_levers::apply(config);
+        let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem)
+            .await
+            .with_context(|| format!("load TLS identity from {} and {}", config.cert_pem.display(), config.key_pem.display()))?;
+        let cert_sha256 = cert_sha256_hex(&identity)?;
 
-    let series = match (&config.series_path, &config.root) {
-        (Some(path), _) => {
-            let store = FrameStore::open(path).context("open series")?;
+        let (endpoint, bound) = build_endpoint(&config, &identity)?;
+        let port = endpoint.local_addr().context("the QUIC endpoint's address")?.port();
+        let websocket = if config.websocket {
+            Some(websocket::bind(config.bind, port, &identity)?)
+        } else {
+            None
+        };
+
+        let series = match (&config.series_path, &config.root) {
+            (Some(path), _) => {
+                let store = FrameStore::open(path).context("open series")?;
+                #[cfg(feature = "lab-levers")]
+                let store = config.lab.forcing_misses(store);
+                #[cfg(feature = "telemetry")]
+                crate::record::set_run_meta(crate::record::RunMeta {
+                    series: path.display().to_string(),
+                    series_frames: store.frame_count(),
+                });
+                Series::One(Arc::new(store))
+            }
+            (None, Some(root)) => Series::Tree(Arc::new(SeriesTree::new(root.clone()))),
+            (None, None) => anyhow::bail!("--series or --root"),
+        };
+
+        banner::print(&config, port, &series, &bound, &cert_sha256);
+        Ok(BoundServer {
+            endpoint,
+            websocket,
+            sessions: Sessions::new(&config, series),
             #[cfg(feature = "lab-levers")]
-            let store = config.lab.forcing_misses(store);
-            #[cfg(feature = "telemetry")]
-            crate::record::set_run_meta(crate::record::RunMeta {
-                series: path.display().to_string(),
-                series_frames: store.frame_count(),
+            hold: config.lab.hold_sessions,
+        })
+    }
+
+    /// The QUIC endpoint's bound address; with no `--bind`, the unspecified address and the bound port.
+    pub fn local_addr(&self) -> Result<SocketAddr> {
+        self.endpoint.local_addr().context("the QUIC endpoint's address")
+    }
+
+    /// Serves until `stop`, then closes every session with `STOPPING` and waits up to 250 ms for them.
+    pub async fn serve(self, stop: impl Future<Output = ()>) -> Result<()> {
+        #[cfg(feature = "lab-levers")]
+        let hold = self.hold;
+        let BoundServer { endpoint, websocket, sessions, .. } = self;
+        if let Some((listener, tls)) = websocket {
+            tokio::spawn(websocket::serve(listener, tls, sessions.clone()));
+        }
+        let mut stop = std::pin::pin!(stop);
+        loop {
+            let incoming = tokio::select! {
+                incoming = endpoint.accept() => incoming.context("the QUIC endpoint stopped")?,
+                () = &mut stop => break,
+            };
+            let peer = incoming.remote_address();
+            if !incoming.remote_address_validated() && sessions.admission.crowded(peer.ip()) {
+                incoming.retry().expect("an Incoming whose address is not validated may retry");
+                continue;
+            }
+            let Some(admitted) = sessions.admission.admit(peer.ip()) else {
+                info!(%peer, "session refused: the admission bound is reached");
+                incoming.refuse();
+                continue;
+            };
+            let sessions = sessions.clone();
+            tokio::spawn(async move {
+                let _admitted = admitted;
+                #[cfg(feature = "lab-levers")]
+                if hold {
+                    return lab_levers::hold_session(incoming).await;
+                }
+                if let Err(err) = handle_incoming(incoming, sessions).await {
+                    warn!(err = %format_args!("{err:#}"), "session ended");
+                }
             });
-            Series::One(Arc::new(store))
         }
-        (None, Some(root)) => Series::Tree(Arc::new(SeriesTree::new(root.clone()))),
-        (None, None) => anyhow::bail!("--series or --root"),
-    };
-
-    banner::print(&config, &series, &bound, &cert_sha256);
-    let sessions = Sessions::new(&config, series);
-    if let Some((listener, tls)) = websocket {
-        tokio::spawn(websocket::serve(listener, tls, sessions.clone()));
+        endpoint.close(STOPPING.into_inner().try_into()?, b"server stopping");
+        let _ = tokio::time::timeout(Duration::from_millis(250), endpoint.wait_idle()).await;
+        Ok(())
     }
-    #[cfg(feature = "lab-levers")]
-    let hold = config.lab.hold_sessions;
-    let mut stop = std::pin::pin!(stop);
-    loop {
-        let incoming = tokio::select! {
-            incoming = endpoint.accept() => incoming.context("the QUIC endpoint stopped")?,
-            () = &mut stop => break,
-        };
-        let peer = incoming.remote_address();
-        if !incoming.remote_address_validated() && sessions.admission.crowded(peer.ip()) {
-            incoming.retry().expect("an Incoming whose address is not validated may retry");
-            continue;
-        }
-        let Some(admitted) = sessions.admission.admit(peer.ip()) else {
-            info!(%peer, "session refused: the admission bound is reached");
-            incoming.refuse();
-            continue;
-        };
-        let sessions = sessions.clone();
-        tokio::spawn(async move {
-            let _admitted = admitted;
-            #[cfg(feature = "lab-levers")]
-            if hold {
-                return lab_levers::hold_session(incoming).await;
-            }
-            if let Err(err) = handle_incoming(incoming, sessions).await {
-                warn!(err = %format_args!("{err:#}"), "session ended");
-            }
-        });
-    }
-    endpoint.close(STOPPING.into_inner().try_into()?, b"server stopping");
-    let _ = tokio::time::timeout(Duration::from_millis(250), endpoint.wait_idle()).await;
-    Ok(())
 }
 
 #[cfg(feature = "lab-levers")]
@@ -1045,6 +1079,26 @@ mod tests {
                     if u64::from(close.error_code) == 0x178),
                 "the default server answered the native ALPN with {refused:?}"
             );
+        })
+        .await;
+    }
+
+    /// **`--port 0` is bound before it serves and its address read back**: the first dial of that address,
+    /// a WebTransport session, is answered with no probe or retry, and under `--websocket` the TCP listener
+    /// holds the same port.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_server_on_port_zero_is_dialled_at_the_address_it_reads_back() {
+        let fx = Fixture::new(1);
+        let bound = BoundServer::bind(ServeConfig { wt_port: 0, websocket: true, ..fx.config() }).await.expect("bound");
+        let addr = bound.local_addr().expect("address");
+        assert_ne!(addr.port(), 0, "the address read back is the asked one");
+        let server = tokio::spawn(bound.serve(std::future::pending()));
+        against(server, async {
+            let endpoint = client(pinned(fx.cert_hash));
+            let session = tokio::time::timeout(Duration::from_secs(5), endpoint.connect(format!("https://{addr}/")));
+            session.await.expect("never answered").expect("the first dial was refused");
+            let tcp = tokio::time::timeout(Duration::from_secs(5), tokio::net::TcpStream::connect(addr)).await;
+            tcp.expect("never answered").expect("no TCP listener on the bound port");
         })
         .await;
     }

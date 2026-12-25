@@ -26,6 +26,11 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 * **The phone harness** (#615, `claude/native-switch-harness` `8cf66ed85`): a `close` row when the old connection
   closes after the new one is up; the aarch64 client built in CI with its sha256 (`.github/workflows/switch-client-android.yml`).
 
+* **The server bound before it serves** (2026-12-24, `claude/server-bound-address`, draft PR into `claude/release-v0`):
+  `BoundServer::bind` then `serve`; `--port 0` read back, so the native client's and the switch-client's test servers no
+  longer probe a port; `series-probe`'s test reads the port from the banner. The server's own test fixture still probes:
+  its fix row is queued.
+
 * **A frame cut by the app link's loss** (2026-12-24, `claude/truncated-frame-owed`, draft PR into `claude/release-v0`):
   the contract's `aCutIsTheSessionsLossOnlyAtItsEnd` and a downloader test; the trial's app carrier fixed on
   `claude/truncated-frame-owed-port` (`6204ea562`); the port's change visit rerun on `claude/truncated-frame-owed-run`.
