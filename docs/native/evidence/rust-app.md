@@ -200,7 +200,7 @@ to be usable for scrolling through a series on Android. Nothing here says how fa
 
 ## Sources (fetched 2026-12-25 UTC)
 
-* S1: Slint, iOS platform guide, `docs/astro/src/content/docs/guide/platforms/mobile/ios.mdx` at tag `v1.19.1`
-  (raw.githubusercontent.com/slint-ui/slint).
+* S1: Slint, iOS platform guide, at tag `v1.19.1`:
+  raw.githubusercontent.com/slint-ui/slint/v1.19.1/docs/astro/src/content/docs/guide/platforms/mobile/ios.mdx.
 * S2: Slint's `slint::android` module, docs.rs/slint/latest/slint/android.
 * S3: `i-slint-backend-android-activity` 1.19.1 from crates.io: `build.rs` and `java/SlintAndroidJavaHelper.java`.
