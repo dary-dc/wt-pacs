@@ -151,3 +151,43 @@ pub unsafe extern "C" fn Java_net_wtpacs_viewershell_Painter_save(env: *mut JNIE
     let (a, path) = unsafe { (&*(app as *mut Android), text(env, path)) };
     std::fs::write(path, &a.app.last).is_ok() as jboolean
 }
+
+/// The page's message, JSON; what goes back to it, a JSON array (`whole.rs`).
+///
+/// # Safety
+/// `app` is from `open`, not yet closed.
+#[no_mangle]
+pub unsafe extern "C" fn Java_net_wtpacs_viewershell_Painter_message(env: *mut JNIEnv, _: jclass, app: jlong, message: jstring) -> jstring {
+    // SAFETY: the caller's contract.
+    let (a, m) = unsafe { (&mut *(app as *mut Android), text(env, message)) };
+    // SAFETY: `env` is this thread's.
+    unsafe { string(env, crate::whole::answer(&mut a.app, &m)) }
+}
+
+/// # Safety
+/// `app` is from `open`, not yet closed.
+#[no_mangle]
+pub unsafe extern "C" fn Java_net_wtpacs_viewershell_Painter_poll(env: *mut JNIEnv, _: jclass, app: jlong) -> jstring {
+    // SAFETY: the caller's contract.
+    let a = unsafe { &mut *(app as *mut Android) };
+    // SAFETY: `env` is this thread's.
+    unsafe { string(env, a.app.poll().into()) }
+}
+
+/// # Safety
+/// `app` is from `open`, not yet closed.
+#[no_mangle]
+pub unsafe extern "C" fn Java_net_wtpacs_viewershell_Painter_active(env: *mut JNIEnv, _: jclass, app: jlong, active: jboolean) -> jstring {
+    // SAFETY: the caller's contract.
+    let a = unsafe { &mut *(app as *mut Android) };
+    // SAFETY: `env` is this thread's.
+    unsafe { string(env, crate::whole::set_active(&mut a.app, active != 0)) }
+}
+
+/// # Safety
+/// `app` is from `open`, not yet closed.
+#[no_mangle]
+pub unsafe extern "C" fn Java_net_wtpacs_viewershell_Painter_wholeState(env: *mut JNIEnv, _: jclass, app: jlong) -> jstring {
+    // SAFETY: the caller's contract.
+    unsafe { string(env, (*(app as *mut Android)).app.whole_state()) }
+}

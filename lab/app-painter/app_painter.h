@@ -10,3 +10,7 @@ char *app_painter_show(App *app, uint32_t index);
 char *app_painter_state(App *app);
 bool app_painter_save(App *app, const char *path);
 void app_painter_free(char *s);
+char *app_painter_message(App *app, const char *message);
+char *app_painter_poll(App *app);
+char *app_painter_active(App *app, bool active);
+char *app_painter_whole_state(App *app);
