@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 05:34 UTC
-heartbeat: 2026-12-25 05:36 UTC
+heartbeat: 2026-12-25 05:39 UTC
 by: 53B8mSnf
-outputs: claude/ask-depth-below-four-metrics b07970606
+outputs: claude/ask-depth-below-four b2ea2007e; claude/ask-depth-below-four-metrics b07970606
 
 ## Resume
 
+2026-12-25 05:39 UTC: pre-registered b2ea2007e on claude/ask-depth-below-four; counted run started (rig b07970606): cd /home/user/rig; BASE=$PWD DIR=/tmp/claude-0/wm ARMS=F4,F2,F1 CELLS=JUMP,RETURN,SCROLL,SCROLL-JUMP LINKS=r40,r150 RUNS=4 OUT=lab/want-message/rows/ask-floor.jsonl node lab/want-message/run.mjs; rows pushed to the rig branch as they land; resume with FIRST=<next round>
 2026-12-25 05:36 UTC: rig claude/ask-depth-below-four-metrics b07970606 (askFloor lab key, arms F4,F2,F1); next: pre-register §The floor on claude/ask-depth-below-four's ask-depth-by-link.md, smoke one visit, then the counted run (BASE=/home/user/rig ARMS=F4,F2,F1 CELLS=JUMP,RETURN,SCROLL,SCROLL-JUMP LINKS=r40,r150 RUNS=4)
 2026-12-25 05:34 UTC: claimed. Next: the brief.
 
