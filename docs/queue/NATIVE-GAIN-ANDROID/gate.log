@@ -5,7 +5,7 @@ arms apply
 
 == lab: the variant order and its predecessor split
 order: all passed
-   (1 s)
+   (0 s)
 
 == lab: the downloader-cost row counts each resume, a result without them refused
 row: ok
@@ -19,7 +19,7 @@ perf_campaign: ok
 levers: a fill's time and reads, steps on demand, the refusals, the settle, the window held: ok
    (0 s)
 beacon: 8/8 passed
-   (0 s)
+   (1 s)
 ok: named containers alone are read
    (0 s)
 ok test_a_link_with_no_congestion_event_reports_no_minimum_and_no_queue_rather_than_zero
@@ -72,10 +72,10 @@ SKIPPED: the link profile's namespace test (root or sudo -n, and the kernel's ne
 
 == lab: the device kit's plan, bundle reader, collector and the phone's network log
 all tests passed
-   (0 s)
-all tests passed
    (1 s)
-ok: a hung adb: both clock checks are rows ([{'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmpn8efdtpf/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798211293852.4333, 'host_after_ms': 1798211294053.8774, 'host_ms': 1798211294053.892}, {'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmpn8efdtpf/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798211294055.1448, 'host_after_ms': 1798211294256.6057, 'host_ms': 1798211294256.6177}])
+all tests passed
+   (0 s)
+ok: a hung adb: both clock checks are rows ([{'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmpbn2wj5fd/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798215741029.1165, 'host_after_ms': 1798215741230.4678, 'host_ms': 1798215741230.484}, {'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmpbn2wj5fd/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798215741231.7583, 'host_after_ms': 1798215741434.2837, 'host_ms': 1798215741434.3003}])
    (1 s)
 
 == lab: the rigs' Firefox driver reads Marionette's framing; with FIREFOX_PATH, a worker starts 300 workers under it
@@ -97,22 +97,22 @@ ok test_an_effect_fewer_than_eight_rounds_in_ten_agree_on_is_a_tie
 
    (1 s)
 
-   (0 s)
+   (1 s)
 
 == lab: the Go and h3 clients compile
    (1 s)
-   (0 s)
+   (1 s)
 
 == lab: the server's lab features — the frame cache compiles, cubic-classify's wiring holds, the lab levers' tests pass
 
    (0 s)
 
-   (1 s)
-
-   (19 s)
-
    (0 s)
 
-GATE OK in 66 s, parts lab; skipped:
+   (20 s)
+
+   (1 s)
+
+GATE OK in 69 s, parts lab; skipped:
   SKIPPED: the fetch's rate test needs pydicom, numpy (PYTHON=... with lab/av1/requirements.txt) and FFmpeg
   SKIPPED: the link profile's namespace test (root or sudo -n, and the kernel's netem, prio and u32)
