@@ -628,3 +628,41 @@ from the view's metadata and §Every session of a paired view as **the only way*
   +62 −42, server +97 −27.
 * **Left as is, named**: `view.js` still keeps its downloaders in a list (one entry now); the raw QUIC session reads no
   `exact` (no native client asks an exact frame); `--series` serves no exact file (the deploy pairs only under `--root`).
+
+## The final check (2026-12-25, pre-registered before its first counted visit)
+
+*Decides:* the merge (the owner: "if everything is fine, they can be merged"). **Fine** is a tie or better against the
+release on each of the first picture, a step, Lossless on a press, a jump, and the bytes sent for each byte needed, on
+both links; anything else is **not fine**, with its reason.
+
+* **Arms**: **REL**, `claude/release-v0` `2b7610d05` as it serves a pair (the view and its exact series on two servers
+  under `--series`, two downloaders); **OD**, this branch (`claude/one-downloader`, the commit the result names): one
+  server under `--root`, the two series laid out as `scripts/series-root.sh` lays them (`/id/<hex>`), one downloader. Each
+  from its own tree, its own client and static host, `lab/one-downloader-check/log.patch` applied (two log lines, no
+  behaviour). Alternated each round by `lab/order.mjs`.
+* **Fixtures**: `dbts_b1` (50 frames, 2560×3328, 10-bit stored) coded here by `scripts/demo-series.sh` as its exact HTJ2K
+  series and its view `dbts_b1-q8-g8`; preset `nearby`; headless Chromium, software decode; one 4-vCPU cloud container,
+  servers and page on CPUs 0–2, the relay on CPU 3. This container's times between interleaved arms: a mechanism's numbers,
+  never a reader's wait.
+* **Links**: **LTE** (19 ms each way, 50 Mbit/s, 3 300 packets of queue, 0.1 % loss) and **LOSS** (20 ms, 20 Mbit/s, 200
+  packets, Gilbert-Elliott loss of mean 1 %), `28c873d82:lab/exact-pauses/run.mjs`'s forms on `lab/scripts/link_impair.py`.
+* **Cells**: **X**, the first picture, then a step to slice 1 as soon as the slider shows (the paint of slice 1), then
+  Lossless pressed on slice 1 one second after the first picture (the exact paint of slice 1), then the refill to quiet and
+  the bytes; **XJ**, Lossless pressed on slice 0 one second after the first picture and a jump to the last slice 100 ms
+  later (its paint).
+* **Readings**: `firstShown` (X and XJ pooled), `stepMs`, `xMs`, `jumpMs`, ms on the page's clock; `sentPerNeeded`, quinn's
+  `udp_tx_bytes` summed over every session of the visit against the bytes of each distinct frame the servers wrote (X, a fill
+  completed only).
+* **Rounds**: 6 of each form and cell. A form whose margined interval is wider than twice its margin on any reading gets 6
+  more rounds, once; at 12 each reading's verdict stands.
+* **The rule** (`lab/one-downloader-check/rule.py`): each reading OD − REL, paired by round, its median and 95 % bootstrap
+  interval; a timed reading is a tie or better when the interval's upper end is under its margin, 10 % of REL's median
+  and at least 17 ms (one paint at 60 Hz); `sentPerNeeded` when the interval's lower end is at or under 0. Errors and void
+  visits are reported and left out of the pairs.
+* **Predictions** (theory, from the trial above): the first picture ties (the dial is the view's alone in both); the step
+  ties (both fill the same way); Lossless on a press ties or is faster (§The recount's result: E faster than PR on LTE;
+  REL has no pause, so REL's exact frame shares the bottleneck with the fill on its own connection, as OD's does on one);
+  the jump ties on LTE and may lose on LOSS (§E's LOSS J1 tail traced: the controller's loss bursts on one connection);
+  `sentPerNeeded` ties (nothing sent twice in either). *Refuted by* any reading's interval upper end at or over its margin.
+* **Leads to**: fine on both links, the PR is ready for its blind review and the merge the owner allowed; not fine, the
+  reading that lost is named, the PR stays a draft, and a fix row is appended.
