@@ -1117,6 +1117,38 @@ mod tests {
         assert_reset(Listener::DualStack, paths_across_a_move(Listener::DualStack, LOOPBACK_V6, SECOND_V6).await);
     }
 
+    /// **A connection's unsent stream bytes are those written and not yet sent once**: a write counts whole until
+    /// the connection runs, and once the peer has read it all, nothing the stream holds counts, though the stream is
+    /// still open. On one thread, so the connection sends nothing between the write and the reading.
+    /// `docs/design/evidence/list-with-a-bound.md` §3.
+    #[tokio::test(flavor = "current_thread")]
+    async fn unsent_stream_bytes_are_those_written_and_not_yet_sent() {
+        const WRITTEN: usize = 100_000;
+        let fx = Fixture::new(1);
+        let config = ServeConfig { raw_quic: true, ..fx.config() };
+        let identity = fx.identity().await;
+        let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
+        let (read_all, all_read) = tokio::sync::oneshot::channel();
+        let server = tokio::spawn(async move {
+            let connection = endpoint.accept().await.expect("incoming").await.expect("handshake");
+            let mut uni = connection.accept_uni().await.expect("uni");
+            let mut got = vec![0u8; WRITTEN];
+            uni.read_exact(&mut got).await.expect("read");
+            read_all.send(()).expect("signal");
+            connection.closed().await;
+        });
+        let client = dial_raw(&fx).await.expect("dial");
+        let mut uni = client.open_uni().await.expect("open uni");
+        let before = client.unsent_stream_bytes();
+        uni.write_all(&[7u8; WRITTEN]).await.expect("write");
+        assert_eq!(client.unsent_stream_bytes() - before, WRITTEN as u64, "a write not yet sent was not counted whole");
+        all_read.await.expect("the server never read the write");
+        assert_eq!(client.unsent_stream_bytes(), 0, "bytes the peer has read still count as unsent");
+        client.close(0u32.into(), b"done");
+        drop(uni);
+        server.await.expect("server task");
+    }
+
     const LOOPBACK_V4: IpAddr = IpAddr::V4(Ipv4Addr::LOCALHOST);
     const SECOND_V4: IpAddr = IpAddr::V4(Ipv4Addr::new(127, 0, 0, 2));
     const LOOPBACK_V6: IpAddr = IpAddr::V6(Ipv6Addr::LOCALHOST);

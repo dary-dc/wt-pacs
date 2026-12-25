@@ -1,0 +1,42 @@
+--- a/src/connection/mod.rs
++++ b/src/connection/mod.rs
+@@ -1450,6 +1450,11 @@ impl Connection {
+         self.streams.max_concurrent(dir)
+     }
+ 
++    /// Stream bytes the application has written and the connection has not yet sent once
++    pub fn unsent_stream_bytes(&self) -> u64 {
++        self.streams.unsent_bytes()
++    }
++
+     /// See [`TransportConfig::send_window()`]
+     pub fn set_send_window(&mut self, send_window: u64) {
+         self.streams.set_send_window(send_window);
+--- a/src/connection/send_buffer.rs
++++ b/src/connection/send_buffer.rs
+@@ -185,6 +185,11 @@ impl SendBuffer {
+         self.offset
+     }
+ 
++    /// Bytes written by the application and not yet sent once; lost bytes queued again are not counted
++    pub(super) fn unsent_len(&self) -> u64 {
++        self.offset - self.unsent
++    }
++
+     /// Whether all sent data has been acknowledged
+     pub(super) fn is_fully_acked(&self) -> bool {
+         self.unacked_len == 0
+--- a/src/connection/streams/state.rs
++++ b/src/connection/streams/state.rs
+@@ -838,6 +838,11 @@ impl StreamsState {
+         Ok(())
+     }
+ 
++    /// Bytes written to every send stream and not yet sent once
++    pub(crate) fn unsent_bytes(&self) -> u64 {
++        self.send.values().flatten().map(|s| s.pending.unsent_len()).sum()
++    }
++
+     /// Returns the maximum amount of data this is allowed to be written on the connection
+     pub(crate) fn write_limit(&self) -> u64 {
+         (self.max_data - self.data_sent)

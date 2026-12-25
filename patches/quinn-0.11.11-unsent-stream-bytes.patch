@@ -1,0 +1,14 @@
+--- a/src/connection.rs
++++ b/src/connection.rs
+@@ -630,6 +630,11 @@ impl Connection {
+         conn.wake();
+     }
+ 
++    /// Stream bytes written and not yet sent once, across every stream of the connection
++    pub fn unsent_stream_bytes(&self) -> u64 {
++        self.0.state.lock("unsent_stream_bytes").inner.unsent_stream_bytes()
++    }
++
+     /// See [`proto::TransportConfig::send_window()`]
+     pub fn set_send_window(&self, send_window: u64) {
+         let mut conn = self.0.state.lock("set_send_window");
