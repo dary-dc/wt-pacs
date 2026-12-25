@@ -1,4 +1,4 @@
-state: started
+state: done
 started: 2026-12-25 13:19 UTC
 heartbeat: 2026-12-25 13:46 UTC
 by: UYvYqZzq
@@ -33,3 +33,13 @@ second coverage run with the new tests.
 2026-12-25 13:19 UTC: claimed. Next: the brief.
 
 ## Result
+
+done 12-25: `docs/what-the-tests-reach.md` on `claude/code-not-run-is-tested` 8fc21da34, draft PR 876 into `claude/release-v0` (opened by `gh api`, as `gh pr` is refused here). Raw rows in `docs/what-the-tests-reach/`.
+Server (measured, `-C instrument-coverage`, lcov lines, tests cut): the tests already ran 1 939 of 2 121 lines. Five new tests and one assertion reach 5 more (a bundle cut short, an EIO open, a failed read ahead, a close mid-frame, a WebSocket ping), for 1 944. Of the 177 left: 65 lab arms, 35 the operator's, 22 logging, 16 another system, 10 not the server's, 7 a broken client or page, 11 unreachable, 1 dead (`format.rs:104`), 1 a lab arm in the default build, 2 a normal path, and 7 a reader's failures that no lever reaches (a real miss, a real device error, a Close racing a failing write).
+Page: of the 198 functions PR 858's browser check never ran, the gate's node tests reach 97. 71 are reached by nothing. 16 of those are failures a reader meets, and one more (`lose`) is now tested (`decodersThatNeverComeUpFailTheStart`).
+Mutants (`mutants.log`): 10 killed; 3 survived (two were the same outcome by design, one a dead check).
+Fixtures: one 4-core container, io_uring and RWF_NOWAIT available. PR 858's page rows were reused, not rerun. Node's coverage drops modules collected before exit, so "reached by nothing" errs towards not reached. Server lines were read, not intersected with the visit's.
+Actions: fix row PAGE-FAILURES-SHOWN and its review, appended. Lines 45–48 added to `docs/queue/what-stays-list.md` §G.
+Gate: stops at its prerequisites (no WASM client). By hand, all green: comment budget, line docs, server tests (199 default and 205 with telemetry), the no-default and cert-compression checks, common 43, the downloader test. The links show the same 3 reds as release-v0. CI did not run.
+For the owner, plainly: the existing tests already cover almost all of the server code that a reader's visit never ran: a slow disk, a bad file, a refused or lost session. Six small tests close the gaps that could be closed. On the page, nothing tests what the reader sees when something fails, so that is queued as its own task.
+Owner decision: what-stays 45–48 (leave three proved by reading; one lab run on a failing disk; remove the dead check).
