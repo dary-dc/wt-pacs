@@ -1023,6 +1023,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | APP-ROUTES-WITHOUT-LINK-FIX-REVIEW | 12-25 01:20 | APP-ROUTES-WITHOUT-LINK-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | WEBVIEW-FETCH-FILL-CELL (appended by APP-ROUTES-WITHOUT-LINK-FIX, 12-25: B2, the sitting's HTTP/3 fetch cell re-specified on the product's lab HTTP/3 path in a WebView) | 12-25 02:45 | — | `claude/webview-fetch-fill-cell` from `claude/fetch-fill-phone-tools` with `claude/app-shell-probe` merged; the cell's section in `docs/transport/evidence/frames-over-http3.md`, one emulator dry run; a draft PR into `claude/fetch-fill-phone-tools` | 12-28 12:00 |
 | WEBVIEW-FETCH-FILL-CELL-REVIEW | 12-25 02:45 | WEBVIEW-FETCH-FILL-CELL done | blind, §Reviews; not merged | 12-29 12:00 |
+| REDIAL-ON-NETWORK-RETURN (appended by WEBVIEW-FETCH-FILL-CELL, 12-25: the re-dial's sleep deaf to a network's arrival) | 12-25 05:40 | — | `claude/redial-on-network-return` from `claude/release-v0`: the wake, its test, the web view cell's dry run rerun on it; a draft PR into `claude/release-v0` | 12-28 12:00 |
+| REDIAL-ON-NETWORK-RETURN-REVIEW | 12-25 05:40 | REDIAL-ON-NETWORK-RETURN done | blind, §Reviews; not merged | 12-29 12:00 |
 | ZERO-RTT-SERVER-COST (the coordinating session, 12-25: the three server changes, built once on a branch, so the decision rests on their real size) | 12-25 00:45 | — | `claude/zero-rtt-server-cost` from `claude/release-v0`, never merged by itself; a draft PR into it | 12-27 12:00 |
 | ZERO-RTT-SERVER-COST-REVIEW | 12-25 00:45 | ZERO-RTT-SERVER-COST done | blind, §Reviews; not merged | 12-29 12:00 |
 | LIST-UNHELD-TRIAL (the coordinating session, 12-25: the ordered list with nothing held back, against today's messages at their best) | 12-25 00:45 | — | `claude/list-unheld-trial` from `claude/messages-by-metrics`, lab code and rows, a draft PR into it | 12-28 12:00 |
@@ -8000,6 +8002,33 @@ Blind, §Reviews: B1 to B4 and m1 to m3 closed as the findings ask, every change
 ### WEBVIEW-FETCH-FILL-CELL-REVIEW
 
 Blind, §Reviews: the cell is §The phone cell with the WebView in Chrome's place and nothing else changed; the QUIC reach sourced; the dry run's rows read again. Not merged.
+
+### REDIAL-ON-NETWORK-RETURN (appended by WEBVIEW-FETCH-FILL-CELL, 2026-12-25)
+
+*Found:* `docs/transport/evidence/frames-over-http3.md` §The phone cell in the app's web view, its fifth dry run (on
+`claude/webview-fetch-fill-cell` `0b8ddfa6e`, rows `frames-over-http3/2026-12-25-webview-dry-5/`): in 24 of 24 WebTransport
+tries on the emulator the session closed 0.15–0.22 s after the drop, the re-dial at once failed with no network up, the
+page saw cellular 0.26–0.35 s after the drop, and the next dial came 1.000–1.002 s after the failure: every arm, `built`
+as shipped included, added about 1.1 s at the drop. `client/transport/downloader.js` `resume()` on `claude/release-v0`
+`2b7610d05` sleeps `redialMs` less the dial's age after a failed dial, and `networkChanged()` does not end that sleep.
+On a phone it handicaps (a) at its best against the fill in the web view cell, and a reader waits up to `redialMs` past
+the network's return (*derived*). *Decides:* whether the re-dial wakes at a network's arrival.
+*Plan, simplest first.* (1) The sleep after a failed dial also ends at a `change` or `online` that reaches a network
+(`networkChanged()`'s `moved`, whatever `cfg.networkChange`): the bare sleep becomes one wait that the event resolves;
+tries counted as now; no flag. Removes the gap between the network's arrival and the next dial. (2) Only if (1) breaks
+`redial-after-a-drop.md` §4's rule (tries start `redialMs` apart, for a dial the browser held): the wake only after a
+dial that failed sooner than the rule's held dial. Ruled out: a second dial while one is in flight (the browser's
+handshake throttle, REDIAL-CROSSING-DIAL's (2)).
+*Checked by:* a test with the fake transport and a stand-in `navigator.connection`: a dial refused, a `change` to
+`cellular` 100 ms later, the next dial within 50 ms of it, not at `redialMs` (fails without the fix, mutated); a `change`
+to `none` wakes nothing; then the web view cell's dry run (`.github/workflows/android-emulator-webview-fetch-fill.yml`)
+on a branch holding both, the WebTransport arms' wait added at the drop read by `handover.py trial` (behaviour, the
+emulator's). Ends with the plain-prose explanation for the owner.
+
+### REDIAL-ON-NETWORK-RETURN-REVIEW
+
+Blind, §Reviews: the wake as the plan's (1) or, if (2), why; the test seen to fail without it; the rerun's rows read
+again; nothing else changed. Not merged.
 
 ### ZERO-RTT-SERVER-COST (the coordinating session, 2026-12-25)
 
