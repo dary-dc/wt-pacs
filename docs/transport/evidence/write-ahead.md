@@ -27,14 +27,20 @@ rest, about half a frame time, at each jump.
 
 ## 1 · Where a byte can still be overtaken
 
-A frame's bytes wait in four places (**read**):
+A frame's bytes wait in five places (**read**; **corrected 2026-12-25**: the place between the read and QUIC, P0r, was
+missing, and the asks' channel and the page's queues were not named; `claude/order-claims-check`
+`docs/transport/evidence/ask-order.md`):
 
 | place | what holds it | overtaken by a later frame? | let go, and at what cost? |
 | --- | --- | --- | --- |
-| P0 not begun | the page's unsent asks (`downloader.js` `serveWant`), the server's `in_hand` (`planner.rs` `Planner::next`, FIFO) or the want's walk | in the page, yes; in `in_hand`, no: asks are served in arrival order | free: nothing read, nothing written |
+| P0 not begun | the page's unsent asks (`downloader.js` `serveWant`), the asks' channel and the server's `in_hand` (`server.rs` `mpsc::channel(ASKS_AHEAD)`, `planner.rs` `Planner::next`, FIFO; 8 names each, no bytes) or the want's walk | in the page, yes; in `in_hand`, no: asks are served in arrival order | free: nothing read, nothing written |
+| P0r read, not handed to QUIC | the read path's buffers (`read_path.rs`, by `pread` into pooled buffers, `frame_store.rs`; no mapping, `docs/adr/disk-access.md`): a fill's next frame, read while the one before is written (`FillReader`, 1 frame); an ask's next names, up to `TILE_SLOTS` − 1 = 3 frames (`TileReader`); and the frame being written, whose rest waits in the loop while `write_all_chunks` waits for send-window room (≤ 1 frame). At 2.15 MB a frame: ≤ 4.3 MB behind a fill, ≤ 8.6 MB behind asks | no: the loop writes in the planner's order, and reads a new ask only between frames (`steps`), so a new ask waits for the frame being written | an ask ends the fill, and the fill's read-ahead is abandoned (`FillReader::settle`), its buffer reused: a disk read lost, no network byte. Nothing else here is let go today |
 | P1 in quinn, unsent | the stream's send buffer, counted in quinn's 10 MB send window (`config/transport.rs`: `send_window: (8 * STREAM_RWND)`, `STREAM_RWND` = 12 500 × 100 = 1.25 MB) | **yes, at packet granularity**: `write_stream_frames` pops "the stream of the highest priority that currently has pending data" for every STREAM frame, and with `send_fairness` at its default `true` a stream still pending is pushed back by its priority, so a higher one goes first even mid-frame | a reset: `SendStream::reset` gives back `stream.pending.buffered()`, the unacknowledged bytes and the unsent alike, to the window and sends RESET_STREAM; a reset stream writes no STREAM frame again (`write_stream_frames`: "should not generate STREAM frames"). No image byte is lost if none had left |
-| P2 in flight | the network: the path's round trip and the bottleneck's queue (cwnd − BDP) | no | no; a lost range comes back to P1 at its stream's priority (`StreamsState::retransmit` → `push_pending(id, stream.priority)`) |
-| P3 in the page | the browser's stream buffer, then `pumpFramedStream` | — | the page can stop a stream it has seen; a stream with no byte arrived does not exist for it yet |
+| P2 in flight | the kernel's UDP send buffer (its bound not read here), then the network: the path's round trip and the bottleneck's queue (cwnd − BDP) | no | no; a lost range comes back to P1 at its stream's priority (`StreamsState::retransmit` → `push_pending(id, stream.priority)`) |
+| P3 in the page | the browser's stream buffer (as much as its flow control grants; not read), then `pumpFramedStream`, then the downloader's queues before a decoder (`queue.ask`, `queue.fill`) | in the queues, yes: `enqueue` and `serveKept` sort them by the want's place | the page can stop a stream it has seen; a stream with no byte arrived does not exist for it yet; a queued frame no longer near leaves for the cache (`unqueue`) |
+
+On the WebSocket a written frame is in one TCP stream, the writer's then the kernel's send buffer: nothing overtakes
+it past the write, and only closing lets it go.
 
 quinn's `set_priority`: "Locally buffered data from streams with higher priority will be transmitted before data from
 streams with lower priority" (**source**, docs.rs, quinn 0.11.11); its next sentence: "Changing the priority of a stream
