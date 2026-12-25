@@ -430,6 +430,16 @@ reading are §The phone cell's, unchanged. Changed:
    its supported features from branch 7499 (M143) on and not at 7444 (M142)
    (`support_lib_glue/SupportLibWebViewChromiumFactory.java` at each branch head).
 
+Two conditions the dry runs found (*measured* on the emulator, each then *read* in the source, below): the app must hold
+`ACCESS_NETWORK_STATE` ("use of this class requires that the app have the platform ACCESS_NETWORK_STATE permission",
+`net/android/java/src/org/chromium/net/NetworkChangeNotifierAutoDetect.java`; without it the QUIC attempt failed at once
+with `ERR_INTERNET_DISCONNECTED`), and the server's certificate must chain to a root in the phone's system store:
+`net/quic/crypto/proof_verifier_chromium.cc` turns a verified chain that is not `is_issued_by_known_root` into
+`ERR_QUIC_CERT_ROOT_NOT_KNOWN` unless the host is allowed, and `net/quic/quic_session_pool.cc` allows only the hosts of
+`origins_to_force_quic_on` ("an empty string allows local trust anchors for all hosts" is set only by
+`force_quic_everywhere` or `debug_allow_quic_for_local_trust_anchors`). An app's own trust anchor does not count: with
+one, both wires failed their handshakes. WebTransport by `serverCertificateHashes` is the one exception.
+
 So the web view's first `GET` goes over QUIC with no flag and no door (*theory* until the reach check passes); its
 migration is the stack's own: `kMigrateSessionsOnNetworkChangeV2` is enabled by default on Android
 (`net/base/features.cc`), and the web view registers Chromium's network-change notifier while a web view lives
@@ -441,7 +451,8 @@ this; it is not readable here.
 at most drops in the web view while it moved in Chrome on the emulator (§Results), the difference is the web view's
 configuration or its seed: a net log (WebView DevTools' `net-log` flag) would show which.
 
-**Fixtures.** §The phone cell's, with: the S23's web view provider, its package and version written to `browser.txt`
+**Fixtures.** §The phone cell's, with: the host's certificate chaining to a public root (above; the cell cannot run
+on a self-made one), the S23's web view provider, its package and version written to `browser.txt`
 with the app's facts (the hint's outcome among them); the probe built at the commit the review passes, where `adb`
 reaches the phone (`lab/devices/app-shell-probe/README.md` §Build). Chrome is not used.
 
