@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 16:43 UTC
-heartbeat: 2026-12-25 21:01 UTC
+heartbeat: 2026-12-25 21:03 UTC
 by: ThrpEpmk
-outputs: claude/link-iphone-lean 100f05378
+outputs: claude/link-iphone-lean 32e74ddc6, PR 923
 
 ## Resume
 
@@ -29,3 +29,11 @@ outputs: claude/link-iphone-lean 100f05378
 2026-12-25 16:43 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. Branch claude/link-iphone-lean at 32e74ddc6, draft PR 923 into claude/app-docs-gather; page docs/app/evidence/leanest-link-on-the-iphone.md.
+Source (WebKit d8e21fca1, theory): didReceive from any thread runs on the app's main run loop; every worker's load (dedicated, nested, shared, service), its WebSocket and its WebTransport reach the worker through the web process's main thread.
+Counted run 51834414809 at d16cf92cb (protocol ff71f3559, amended before it), iOS 26.2/26.4/26.5 simulators, behaviour only: six arms exact and in order (4 800 a runtime); every one held by the page's main thread, +18.6 to +40.2 ms p50; shared worker does not start on the app's scheme, no service worker API; an https page (isolated or not) cannot reach the scheme; our worker's own WebTransport held too (+72, +80 ms at the gesture, 26.4/26.5).
+Verdict L2: no way skips the page's main thread on iOS; the scheme leads, one didReceive a frame (64 KiB pieces stall on 26.4/26.5), one response a frame quickest at idle.
+Our viewer while scrolling held its main thread 0.71-0.99 of the time, up to 476 ms (mean wait 13-39 ms, derived): fix row VIEWER-SCROLL-HOLD-FIX and its review appended.
+Not done: iOS 27 (no runtime), the file read (the sharing reading's), WebTransport to an in-app listener. Gate not runnable in the container (no wasm-pack); CI's gate did not run (PR not into the release); type-check, comment budget, lab tests, line-doc size passed.
+Owner: none asked by this row.
