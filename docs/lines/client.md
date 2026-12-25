@@ -29,6 +29,7 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 12-25, in `claude/release-gather-7`: #805 (the lab's stamps in `telemetry`),
 #828 (Apple devices counted), #798 (schema 6, [`breaks-by-cause.md`](../client/evidence/breaks-by-cause.md)).
 12-25: early controls, slice kept (#862, in #873).
+12-25: the ask-during-fill red was its wait ([evidence](../client/evidence/fill-stops-after-ask.md)): `claude/fill-not-asked-again-flake`, PR 872.
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751) in `claude/release-gather-5`.
@@ -65,7 +66,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 | #359 | the next phone round's protocol, `claude/phone-protocol` |
 | #385 | the plan to choose the cache's store empirically |
 | #414 | the device model ([`device-model.md`](../decode/mobile/device-model.md)) |
-| #481, #483, #438, #393, #384, #387, #392 | window strip, visit report, refused frame withheld, hardware-decode probe, documentation round, hardware decode re-read, 10-bit hardware routes: each in the release by another merge |
+| #481, #483, #438, #393, #384, #387, #392 | each in the release by another merge |
 | #389, #394, #395, #397, #400 | `claude/depth8`, `cache-arms`, `report-arms`, `mobile-decode`, `phone-round`: the owner's 11-14 to 16 decisions ([design](../client/design.md) §Open); none in the release |
 
 ## Owed runs
