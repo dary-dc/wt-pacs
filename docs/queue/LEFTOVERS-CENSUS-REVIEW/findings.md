@@ -18,8 +18,9 @@ on several threads". The native client in `client/` does:
     ingest/coded-frames/decode.cpp:29:extern "C" void av1_threads(int n) { threads = n; }
     ingest/coded-frames/decode.cpp:36:  settings.n_threads = threads;
 
-(`git grep -n av1_threads 2b7610d05`.) dav1d's `n_threads = 0` is its automatic count, one per core (source: dav1d's
-`Dav1dSettings` documentation, "0 = auto"; not re-read here, *theory* until quoted). The crate is paused and off the
+(`git grep -n av1_threads 2b7610d05`.) dav1d's `n_threads = 0` is one thread per logical core (source, `include/dav1d/dav1d.h` at tag 1.5.1 on
+code.videolan.org, read 2026-12-25: "int n_threads; ///< number of threads (0 = number of logical cores in host system,
+default 0)"). The crate is paused and off the
 served path (`docs/lines/native.md`), but it is in the tree the brief names (`client/`), and it is what the no-link routes
 the owner put first on 12-25 (a native core with its own decoders, APP-ROUTES-WITHOUT-LINK (1b); `decision.md`'s "the
 decoders too" column on `claude/native-transport-decision`) would start from. The ×1.00 the page quotes for dav1d is
@@ -82,4 +83,4 @@ lost today" as quoted.
 ## Fixtures and limits
 
 No fixture, no run. Code at `2b7610d05`; branches as fetched 2026-12-25 01:20 UTC; a lever passed from a shell history
-or a branch older than 2026-12-10 is not found. dav1d's "0 = auto" is from memory of its API, not quoted.
+or a branch older than 2026-12-10 is not found.

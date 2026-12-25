@@ -989,6 +989,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | GATE-ON-RELEASE-PRS-REVIEW | 12-25 00:45 | GATE-ON-RELEASE-PRS done | blind, §Reviews; not merged | 12-29 12:00 |
 | LEFTOVERS-CENSUS (the coordinating session, 12-25: threads on one frame, and what else the product carries that only the lab ever used) | 12-25 00:45 | — | `claude/leftovers-census` from `claude/release-v0`, a page and a draft PR into it | 12-26 20:00 |
 | LEFTOVERS-CENSUS-REVIEW | 12-25 00:45 | LEFTOVERS-CENSUS done | blind, §Reviews; not merged | 12-29 12:00 |
+| LEFTOVERS-CENSUS-FIX (appended by LEFTOVERS-CENSUS-REVIEW, 12-25 01:45: B1, B2, M1; m1-m3) | 12-25 01:45 | — | `claude/leftovers-census`, PR 851 updated; SIMPLIFY-NOW steps 4–5 corrected in this file | 12-27 12:00 |
+| LEFTOVERS-CENSUS-FIX-REVIEW (appended by LEFTOVERS-CENSUS-REVIEW, 12-25) | 12-25 01:45 | LEFTOVERS-CENSUS-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | APP-ROUTES-WITHOUT-LINK (the coordinating session, 12-25: the app routes that need no link inside the app, first in priority) | 12-25 00:45 | — | `claude/app-routes-without-link` from `claude/app-options` with `claude/native-transport-decision`, `claude/app-resources-theory` and `claude/app-features-by-route` merged in; `docs/app/evidence/routes-without-a-link.md`, a draft PR into `claude/app-options` | 12-26 20:00 |
 | APP-ROUTES-WITHOUT-LINK-REVIEW | 12-25 00:45 | APP-ROUTES-WITHOUT-LINK done | blind, §Reviews; not merged | 12-29 12:00 |
 | APP-ROUTES-WITHOUT-LINK-FIX (APP-ROUTES-WITHOUT-LINK-REVIEW, 12-25: B1 to B4, m1 to m3) | 12-25 01:20 | — | `claude/app-routes-without-link`, PR 848 updated | 12-27 12:00 |
@@ -7736,6 +7738,22 @@ Blind, §Reviews: a red change cannot reach the release unseen by any path left;
 ### LEFTOVERS-CENSUS-REVIEW
 
 Blind, §Reviews. Attack each "nobody uses it" and each "keep".
+
+### LEFTOVERS-CENSUS-FIX (appended by LEFTOVERS-CENSUS-REVIEW, 12-25: B1, B2, M1; m1-m3)
+
+*Plan.* Decided: `docs/queue/LEFTOVERS-CENSUS-REVIEW/findings.md` holds each finding, its search and the fix it asks;
+documents only, on `claude/leftovers-census` (pulled first), and SIMPLIFY-NOW's steps 4–5 in this file; nothing removed,
+nothing run. In order: B1 (a §1 row for `av1_threads` in `client/native/src/decode.rs:44` and `ingest/coded-frames/decode.cpp`,
+what is measured of it (nothing native: say so), its verdict; §1's "nobody in the product", §3 and the plain words corrected
+in place, the correction dated), B2 (`--advise-tile-names` **keep** while PR 648's run is owed, the row named; step 4 drops it),
+M1 (step 5's `flip-glue.js` given a form that works, simplest first: two glue files over one body, or the mode in `d.dir`;
+§1's table likewise), then m1–m3 as written (step 4's file list from m1). The line doc `docs/lines/native.md` follows.
+*Checked by:* each new claim's search rerun and quoted; `scripts/check_links.py` clean; nothing else changes. A session that
+wrote neither the census (YbS8hxh8) nor its review (EjgYCXqV).
+
+### LEFTOVERS-CENSUS-FIX-REVIEW
+
+Blind, §Reviews: B1, B2, M1 and m1–m3 closed as the findings ask, the searches rerun, nothing else changed; not merged.
 
 ### APP-ROUTES-WITHOUT-LINK (the coordinating session, 2026-12-25)
 
