@@ -110,6 +110,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | APP-SHELL-PHONE-FIRST-FIX-REVIEW | 12-24 21:15 | APP-SHELL-PHONE-FIRST-FIX done | blind, §Reviews | 12-28 12:00 |
 | APP-SHELL-TAURI-ARM (appended by APP-SHELL-PHONE-FIRST, 12-24) | 12-24 21:10 | APP-SHELL-PHONE-FIRST-REVIEW done, APP-SHELL-PHONE-FIRST-FIX done | `claude/app-shell-tauri-arm`, a protocol, rows and a verdict; no product change | 12-29 12:00 |
 | APP-SHELL-TAURI-ARM-REVIEW | 12-24 21:10 | APP-SHELL-TAURI-ARM done | blind, §Reviews; not merged | 12-29 20:00 |
+| APP-SHELL-TAURI-LOCALHOST-STALL (appended by APP-SHELL-TAURI-ARM, 12-25) | 12-25 01:04 | APP-SHELL-TAURI-ARM done | `claude/app-shell-tauri-arm`, rows and a verdict; no product change | 12-29 12:00 |
+| APP-SHELL-TAURI-LOCALHOST-STALL-REVIEW | 12-25 01:04 | APP-SHELL-TAURI-LOCALHOST-STALL done | blind, §Reviews; not merged | 12-29 20:00 |
 | PHONE-SWITCH-FRAMES-OWED (appended by PHONE-PLAN-NATIVE, 12-24: cell S's *nearby* 10 of 10 is not valid for a fill in flight) | 12-24 20:35 | — | `claude/phone-switch-frames-owed` from `claude/release-v0`: the cell, its pre-registered page, an emulator behaviour run; draft PR into it | 12-27 12:00 |
 | PHONE-SWITCH-FRAMES-OWED-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 20:35 | PHONE-SWITCH-FRAMES-OWED done | blind, §Reviews; not merged | 12-27 20:00 |
 | PHONE-SWITCH-FRAMES-OWED-FIX (appended by PHONE-SWITCH-FRAMES-OWED-REVIEW, 12-24) | 12-24 22:10 | — | `claude/phone-switch-frames-owed`: cell O by the 20:55 and 21:30 amendments; draft PR 827 updated | 12-27 12:00 |
@@ -7055,6 +7057,16 @@ Blind, §Reviews: B1, m1, m2 closed as the findings state; nothing else changed;
 ### APP-SHELL-TAURI-ARM-REVIEW
 
 Blind, §Reviews: whether the Tauri arm is its best effort (a failure Tauri's docs or wry's source show a way round), and whether any emulator or simulator time is quoted as a phone's.
+
+### APP-SHELL-TAURI-LOCALHOST-STALL (appended by APP-SHELL-TAURI-ARM, 2026-12-25)
+
+*Found:* `docs/native/evidence/viewer-in-tauri.md` §Rerun (`claude/app-shell-tauri-arm` `7132991fe`): the localhost arm's page never loaded in 2 of 18 visits on stock WebView 133 (0 of 18 on 162); the trace shows `tauri-plugin-localhost` 2.4.0 serving 33 files and then nothing in that process. *Derived, not shown:* the plugin writes every response from its one `incoming_requests()` loop thread, so one write that does not finish stalls the app's every later request; the plain shell's `AssetServer.kt` answers each connection on its own thread. *Decides:* whether Tauri's best Android arm is level with the plain shell on behaviour (`viewer-in-tauri.md` §Which shell leads).
+*Plan, simplest first.* (1) In `lab/viewer-tauri`, the plugin's loop changed in the smallest way that answers each request on its own thread (a patched copy of the plugin's `build`, or `[patch.crates-io]` on 2.4.0 with one `std::thread::spawn` round `respond`); what it removes: the serial write; nothing else changes. (2) Pre-registered on the page before the run: Android only, stock 133 and the snapshot, the localhost arm alone, the protocol's visits until 36 on stock; predicts no stall; refuted by one stall, which then names the stalled write from a trace of each response's end (served and written). (3) If it holds, say whether the fix belongs upstream and append nothing else.
+*Checked by:* the page's commit before the run; the rows and `verdict.py` as written; a mutant (the serial loop restored) shown to stall or said not shown at this count. Ends with the plain-prose explanation for the owner.
+
+### APP-SHELL-TAURI-LOCALHOST-STALL-REVIEW
+
+Blind, §Reviews: the change is only the plugin's threading; no emulator time quoted as a phone's; the verdict's scope.
 
 ### PHONE-SWITCH-FRAMES-OWED (appended by PHONE-PLAN-NATIVE, 2026-12-24)
 
