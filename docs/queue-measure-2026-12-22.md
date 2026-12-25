@@ -1235,6 +1235,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | COMPUTER-NATIVE-REASONS-REVIEW | 12-25 20:30 | COMPUTER-NATIVE-REASONS done | blind, §Reviews; not merged | 12-29 12:00 |
 | NATIVE-LIBS-16K-PAGES (the app-routes session, 12-25: our Android libraries are not built for 16 KB memory pages) | 12-25 20:30 | — | `claude/native-libs-16k-pages` from `claude/app-docs-gather`; the build lines, a check in each job, a line in the app's document; a draft PR into it | 12-28 12:00 |
 | NATIVE-LIBS-16K-PAGES-REVIEW | 12-25 20:30 | NATIVE-LIBS-16K-PAGES done | blind, §Reviews; not merged | 12-29 12:00 |
+| NATIVE-CLIENT-LONG-READ (the app-routes session, 12-25: the native client's connection ends in a long read) | 12-25 21:20 | — | `claude/native-client-long-read` from `claude/release-v0`: the client's keep-alive, its test, the line in `docs/adr/transport-idle-sessions.md`; a draft PR into it | 12-28 20:00 |
+| NATIVE-CLIENT-LONG-READ-REVIEW | 12-25 21:20 | NATIVE-CLIENT-LONG-READ done | blind, §Reviews; not merged | 12-29 20:00 |
 | NATIVE-GAIN-ANDROID (the app-routes session, 12-25: what our own transport still gains on Android over today's page) | 12-25 14:45 | — | `claude/native-gain-android` from `claude/release-v0`; an emulator cell and one evidence page; a draft PR into it | 12-28 20:00 |
 | NATIVE-GAIN-ANDROID-REVIEW | 12-25 14:45 | NATIVE-GAIN-ANDROID done | blind, §Reviews; not merged | 12-29 20:00 |
 | PAGE-DIALS-AT-CHANGE (NATIVE-GAIN-ANDROID, 12-25: the page waited 1-3 s on a session the web view kept after Wi-Fi went, though it had seen cellular) | 12-25 16:40 | — | `claude/page-dials-at-change` from `claude/release-v0`; a draft PR into it | 12-28 20:00 |
@@ -9843,7 +9845,7 @@ As §Reviews.
 
 ### COMPUTER-NATIVE-REASONS-REVIEW
 
-As §Reviews; also try to refute reason 1 by the file count and open every quoted page.
+*Added 12-25 21:25:* reason 1's answer counts the form that keeps the page whole. Check that the verdict says so, and that the forms with native screens, or a native decoder and painter, are counted beside it: there a browser on computers means a second viewer to keep. As §Reviews; also try to refute reason 1 by the file count and open every quoted page.
 
 ### NATIVE-LIBS-16K-PAGES (the app-routes session, 2026-12-25)
 
@@ -9872,3 +9874,10 @@ and after | ; | the simulator's own (the empty page holds as much) | nothing to 
 
 As §Reviews; also rerun the empty-page control and check the before-and-after arms were interleaved.
 
+### NATIVE-CLIENT-LONG-READ (the app-routes session, 2026-12-25)
+
+*Found:* `docs/queue/CHOICES-OWED-A-MEASUREMENT-REVIEW/findings.md` B1: Chromium pings an idle connection on a 15 s timer (`docs/adr/transport-idle-sessions.md`), while `client/native/src/transport.rs` `connect` sets no keep-alive and the server's is off by default, so a reader who looks at one picture past the idle timeout loses the native connection and dials again. *Decides:* | the client holds a session through a read of several minutes with the server unchanged | it ships in the client | ; | it does not | the line that stops it |. *Plan, simplest first:* first a test that shows the loss (a server with a short idle timeout, no ask, then an ask on the same session), failing today; then `keep_alive_interval` in `connect`, one constant, its value chosen against the smaller of the two idle timeouts and Chromium's 15 s; the mutant is the line taken out. Quote quinn on when it arms the ping (NATIVE-KEEP-ALIVE-ARM-FIX read: only on a packet received). Say what it costs on a phone as *theory*: a ping wakes the radio, so when the app leaves the screen it should stop; name where each trial's code would stop it, do not build it. Not the 1.5 s keep-alive of the network-change arms, which is another question. KEEP-ALIVE-IDLE-CELL-FIX measures on a phone.
+
+### NATIVE-CLIENT-LONG-READ-REVIEW
+
+As §Reviews.
