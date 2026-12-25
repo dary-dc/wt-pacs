@@ -37,6 +37,8 @@ GAP_S = 5
 FAILED_IN_A_ROW = 4
 UNAVAILABLE = 2147483647
 CHROME = "com.android.chrome"
+# batterystats' radio and network lines, and the uid heading each app's block; no other line, so no app's name.
+RADIO_LINE = re.compile(r"(Time on battery|Screen on|Mobile radio active|Mobile network|Wi-?Fi network|Wifi (Rx|Tx|Idle)|Cellular (Rx|Tx|Idle))\b|(u\d+a\d+|\d+):$", re.I)
 HOT_C, COOL_C, COOL_POLL_S = 40, 38, 30
 # docs/client/evidence/exact-decode-and-frame-memory-on-a-phone.md: §3's frame sizes by the fixtures' names; §2's refutation bounds.
 MEGAPIXELS = {"dbts_a1": 1142 * 1785 / 1e6, "dbts_c1": 976 * 2513 / 1e6, "dbts_b1": 2560 * 3328 / 1e6}
@@ -75,7 +77,11 @@ CELLS = {
     "O": [arm("nearby", "f937", preset="nearby", loss=AT_THE_FIRST_PICTURE), arm("on-demand", "f937", preset="on-demand", loss=AT_FRAME_8S_ASK)],
     # Its origins are one server each, one controller each; slice 40 asked as the first picture shows, as sent-bytes.md's jump.
     "C": [arm("jump", "", delivery="exact", during="j40")],
+    # Its origins are a server each, keep-alive on or off: docs/transport/evidence/keep-alive-on-a-phone.md.
+    "K": [arm("read", "h120,p0")],
 }
+# The cells whose origins are servers, not hosts, each with its own warm-up.
+SERVER_CELLS = {"C": CELLS["C"], "K": [arm("read", "p0")]}
 # A cell whose arms run in their written order, each series' arms together: E's cached open reads its cold open's frames.
 IN_ORDER = {"E"}
 WARM_UPS = [arm("view", "j20"), arm("websocket", "j20", client="ws")]
@@ -220,6 +226,13 @@ def run_step(page, step):
     return phase
 
 
+def holding(browser, step):
+    """`hS`: the page left alone for S seconds, and what the phone's radios did meanwhile."""
+    t0 = phone_net.host_ms()
+    radio = browser.radio_over(int(step[1:]))
+    return {"step": step, "fromMs": t0, "toMs": phone_net.host_ms(), "radio": radio}
+
+
 def parse_origin(text):
     name, sep, url = text.partition("=")
     if not sep or not re.fullmatch(r"[a-z][a-z0-9-]*", name) or not re.fullmatch(r"https?://[^/?#]+", url):
@@ -232,8 +245,8 @@ def plan(cells, pairs, origins, seed, series=(None,)):
 
     Each block of as many pairs as arms puts each arm first once, in an order `seed` shuffles a block; the origins and
     series take turns leading each arm's opens. A cell of IN_ORDER keeps its arms' order, each series' arms together.
-    Cell C opens its places in each of their orders once a block, the block's orders shuffled by `seed`, and warms up with its own arm."""
-    warm_ups = CELLS["C"] if cells == ["C"] else WARM_UPS
+    Cells C and K open their places in each of their orders once a block, the block's orders shuffled by `seed`, and warm up with their own arm."""
+    warm_ups = SERVER_CELLS[cells[0]] if len(cells) == 1 and cells[0] in SERVER_CELLS else WARM_UPS
     out = [{"cell": "warm-up", "pair": 0, "origin": o, "series": series[0], **a} for a in warm_ups for o in origins]
     places = [(o, s) for s in series for o in origins]
     for c in cells:
@@ -245,7 +258,7 @@ def plan(cells, pairs, origins, seed, series=(None,)):
             random.Random(f"{seed}:{c}:{p // len(arms)}").shuffle(turns)
             k, r = turns[p % len(arms)], p % len(places)
             rotated = places[r:] + places[:r]
-            if c == "C":
+            if c in SERVER_CELLS:
                 orders = list(itertools.permutations(places))
                 random.Random(f"{seed}:{c}:{p // len(orders)}").shuffle(orders)
                 rotated = list(orders[p % len(orders)])
@@ -362,6 +375,17 @@ class Phone:
         m = re.search(r"versionName=([\d.]+)", self.shell("dumpsys", "package", CHROME))
         return m and m[1]
 
+    def radio_over(self, seconds):
+        """batterystats' radio lines over `seconds`, the phone taken as on battery meanwhile: on the charger it counts nothing."""
+        uid = number(r"userId=(\d+)", self.shell("dumpsys", "package", CHROME))
+        self.shell("dumpsys", "battery", "unplug")
+        try:
+            self.shell("dumpsys", "batterystats", "--reset")
+            time.sleep(seconds)
+            return {"chromeUid": uid, "lines": [s for s in map(str.strip, self.shell("dumpsys", "batterystats").splitlines()) if RADIO_LINE.match(s)]}
+        finally:
+            self.shell("dumpsys", "battery", "reset")
+
     def pss(self):
         return total_pss_kib(subprocess.run(self.adb + ["shell", RENDERERS_PSS_SH], capture_output=True, text=True, timeout=30).stdout)
 
@@ -397,6 +421,10 @@ class Desktop:
 
     def log_network(self, path):
         pass
+
+    def radio_over(self, seconds):
+        time.sleep(seconds)
+        return None
 
     def network_events(self):
         return []
@@ -563,7 +591,7 @@ def run_open(browser, base, arm, series):
         for step in filter(None, arm["steps"].split(",")):
             joined = switching(browser, arm["switch"]) if arm.get("switch") else None
             try:
-                phases.append(run_step(page, step))
+                phases.append(holding(browser, step) if step[0] == "h" else run_step(page, step))
             finally:
                 if joined:
                     row["switches"] = joined()
@@ -651,8 +679,9 @@ def drive(a):
             raise SystemExit(f"refused: cell {cell} switches the phone's Wi-Fi itself, starting each open on it: --cells {cell} --wifi, alone")
     if a.cells == "O":
         browser.log_network(os.path.splitext(a.out)[0] + "-phone-net.jsonl")
-    if "C" in a.cells.split(",") and a.cells != "C":
-        raise SystemExit("refused: cell C's origins are controllers, not hosts: --cells C, alone")
+    for cell in set(SERVER_CELLS) & set(a.cells.split(",")):
+        if a.cells != cell:
+            raise SystemExit(f"refused: cell {cell}'s origins are servers, not hosts: --cells {cell}, alone")
     if browser.state().get("wifi") and not a.wifi:
         raise SystemExit("refused: the phone's Wi-Fi is on and the cells are cellular; --wifi runs them on it")
     try:

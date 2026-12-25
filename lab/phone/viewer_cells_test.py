@@ -82,6 +82,18 @@ class Plan(unittest.TestCase):
             self.assertEqual(sorted(block), sorted(itertools.permutations(servers)))
         self.assertNotEqual(orders[:6], orders[6:], "each block's orders shuffled again")
 
+    def test_keep_alive_cell_opens_its_two_servers_in_both_orders_each_block_and_warms_up_without_the_hold(self):
+        """Cell K: each pair one open a server, each block of two pairs both orders once; its warm-up presses Lossless with no hold."""
+        servers = ["off", "on"]
+        p = v.plan(["K"], 6, servers, "s", ["dbts_a1"])
+        self.assertEqual([(o["origin"], o["steps"]) for o in p[:2]], [("off", "p0"), ("on", "p0")])
+        self.assertEqual({o["steps"] for o in p if o["cell"] == "K"}, {"h120,p0"})
+        orders = [tuple(o["origin"] for o in p if o["cell"] == "K" and o["pair"] == k) for k in range(6)]
+        for block in (orders[:2], orders[2:4], orders[4:]):
+            self.assertEqual(sorted(block), [("off", "on"), ("on", "off")])
+        firsts = {tuple(o["origin"] for o in v.plan(["K"], 20, servers, "s") if o["cell"] == "K" and o["pair"] == k) for k in range(0, 20, 2)}
+        self.assertEqual(len(firsts), 2, "the seed, not the pair's number, picks which server leads a block")
+
     def test_an_unknown_cell_is_refused(self):
         with self.assertRaises(SystemExit):
             v.plan(["Q"], 1, ["lab"], "s")
@@ -352,6 +364,10 @@ class FakeBrowser:
     def network_events(self):
         return []
 
+    def radio_over(self, seconds):
+        self.held = seconds
+        return {"chromeUid": 10245, "lines": []}
+
 
 def opened(page, arm=v.WARM_UPS[0], browser=None):
     browser = browser or FakeBrowser()
@@ -411,6 +427,49 @@ class Open(unittest.TestCase):
     def test_a_garbled_answer_fails_the_open_not_the_run(self):
         row = opened(FakePage(seen={"errors": [], "hidden": False}))
         self.assertFalse(row["ok"])
+
+
+class Hold(unittest.TestCase):
+    def test_a_hold_leaves_the_page_alone_and_the_press_follows_it(self):
+        """`h120,p0`: the hold drives the phone, not the page, for 120 s; then Lossless is pressed on the page; both phases kept in order."""
+        page, browser = FakePage(step={"step": "p0", "from": 1, "to": 2, "presses": [{"ms": 300.0, "filled": True}]}), FakeBrowser()
+        row = opened(page, arm=v.CELLS["K"][0], browser=browser)
+        self.assertTrue(row["ok"], row["failure"])
+        self.assertEqual(browser.held, 120)
+        self.assertEqual([ph["step"] for ph in row["phases"]], ["h120", "p0"])
+        self.assertEqual(row["phases"][0]["radio"]["chromeUid"], 10245)
+        self.assertLessEqual(row["phases"][0]["fromMs"], row["phases"][0]["toMs"])
+        steps = [p["expression"] for m, p in page.calls if m == "Runtime.evaluate" and '"h120"' in p["expression"]]
+        self.assertEqual(steps, [], "the hold sent nothing to the page")
+
+    def test_the_phone_counts_its_radios_on_battery_over_the_hold_and_keeps_only_their_lines(self):
+        """On the phone: the charger taken away before batterystats is reset, given back after it is read, even when the
+        read fails; of the dump only the radio and network lines and the uid headings are kept."""
+        dump = ("Statistics since last charge:\n  Time on battery: 2m 0s 3ms (100.0%) realtime\n  Screen on: 2m 0s 1ms (100.0%) 0x\n"
+                "  Mobile radio active: 41s 200ms (34.3%) 6x\n  Mobile network: 12.0KB received, 3.0KB sent (packets 20 received, 18 sent)\n"
+                "  Wake lock com.example.private:sync realtime\n  u0a245:\n    Wi-Fi network: 0B received, 0B sent (packets 0 received, 0 sent)\n")
+        calls, failing = [], []
+
+        def shell(*args):
+            calls.append(" ".join(args))
+            if args == ("dumpsys", "batterystats") and failing:
+                raise subprocess.TimeoutExpired("adb", 60)
+            return {"dumpsys package com.android.chrome": "    userId=10245\n", "dumpsys batterystats": dump}.get(" ".join(args), "")
+        phone = v.Phone.__new__(v.Phone)
+        phone.shell = shell
+        with mock.patch.object(v.time, "sleep") as slept:
+            got = phone.radio_over(120)
+        slept.assert_called_once_with(120)
+        self.assertEqual(calls[1:], ["dumpsys battery unplug", "dumpsys batterystats --reset", "dumpsys batterystats", "dumpsys battery reset"])
+        self.assertEqual(got["chromeUid"], 10245)
+        self.assertEqual(got["lines"], ["Time on battery: 2m 0s 3ms (100.0%) realtime", "Screen on: 2m 0s 1ms (100.0%) 0x",
+                                        "Mobile radio active: 41s 200ms (34.3%) 6x",
+                                        "Mobile network: 12.0KB received, 3.0KB sent (packets 20 received, 18 sent)", "u0a245:",
+                                        "Wi-Fi network: 0B received, 0B sent (packets 0 received, 0 sent)"])
+        failing.append(True)
+        with mock.patch.object(v.time, "sleep"), self.assertRaises(subprocess.TimeoutExpired):
+            phone.radio_over(120)
+        self.assertEqual(calls[-1], "dumpsys battery reset")
 
 
 class Switch(unittest.TestCase):
@@ -825,6 +884,13 @@ class Drive(unittest.TestCase):
              mock.patch.object(v.devtools, "tabs", tabs), mock.patch.object(v, "GAP_S", 0), contextlib.redirect_stdout(io.StringIO()):
             v.drive(a)
         return opens
+
+    def test_a_cell_of_servers_runs_alone(self):
+        """C and K name servers by their origins, so either beside another cell is refused before any open."""
+        for cells in ("C,J", "K,J", "C,K"):
+            with self.assertRaises(SystemExit) as e:
+                self.drive(lambda k: {"ok": True, "failure": None}, cells=cells)
+            self.assertIn("alone", str(e.exception))
 
     def test_a_rerun_opens_only_what_has_no_passing_row(self):
         """Rerun on the same rows, the failed opens are opened again and the passed ones are not."""
