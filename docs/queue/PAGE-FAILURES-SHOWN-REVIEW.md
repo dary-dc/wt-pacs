@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 14:25 UTC
-heartbeat: 2026-12-25 14:25 UTC
+heartbeat: 2026-12-25 14:29 UTC
 by: 3pkLYNNz
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Decided: whether `claude/page-failures-shown` 0a6d99cc0 (PR 883) stands as its b
 
 ## Resume
 
+2026-12-25 14:29 UTC: 14:40 UTC: claims rerun on 0a6d99cc0: failure-check.mjs 3 of 3 (vendor fetched, release build); cache.test ok; downloader.test 10 of 11 ok, one run failed under the cargo build's load (its FAIL line lost to tail). Next: three mutants, reader-read of each message, verdict
 2026-12-25 14:25 UTC: claimed. Next: the brief.
 
 ## Result
