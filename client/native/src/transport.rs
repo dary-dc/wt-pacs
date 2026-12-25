@@ -15,6 +15,9 @@ use wtransport::tls::{rustls::RootCertStore, Sha256Digest};
 
 pub const ALPN: &[u8] = b"wt-pacs/1";
 
+/// Half the 30 s idle timeout both ends default to, Chromium's interval. `docs/adr/transport-idle-sessions.md` §The native client.
+const KEEP_ALIVE: Duration = Duration::from_secs(15);
+
 /// The receive credit the client grants, in bytes; Chromium's by default. `docs/native/README.md` §8.6.
 pub struct Windows {
     pub stream: u64,
@@ -67,6 +70,7 @@ async fn connect(url: &str, cert_sha256: [u8; 32], windows: &Windows, alpn: &[u8
     let mut transport = quinn::TransportConfig::default();
     transport.stream_receive_window(quinn::VarInt::from_u64(windows.stream)?);
     transport.receive_window(quinn::VarInt::from_u64(windows.connection)?);
+    transport.keep_alive_interval(Some(KEEP_ALIVE));
     let mut config = quinn::ClientConfig::new(Arc::new(quinn::crypto::rustls::QuicClientConfig::try_from(tls)?));
     config.transport_config(Arc::new(transport));
 
