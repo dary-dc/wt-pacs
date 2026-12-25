@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 18:22 UTC
-heartbeat: 2026-12-25 18:39 UTC
+heartbeat: 2026-12-25 18:41 UTC
 by: kxzGjSnR
-outputs: (none yet)
+outputs: docs/queue/SIMPLIFY-NOW-REST-REVIEW/findings.md; PR 895 at 32f265844 ready to merge, not merged
 
 ## Plan
 
@@ -23,3 +23,13 @@ Blind review of `claude/simplify-now` `32f265844` (PR 895) against SIMPLIFY-NOW-
 2026-12-25 18:22 UTC: claimed. Next: the brief.
 
 ## Result
+
+No blocker. Ready to merge: `claude/simplify-now`, `32f265844` (PR 895, draft into `claude/release-v0`; not merged). Findings: `docs/queue/SIMPLIFY-NOW-REST-REVIEW/findings.md`.
+`--hold-sessions` is in the tree as it was before `e20ce657d`; its test runs under `lab-levers` (205 passed); three mutants each fail it. `--fill-resumes-after-asks` is gone everywhere.
+SIMPLIFY-NOW-REVIEW's B2, m1 and m2 are closed. Dropping `recycle()`'s `issueFill()` now fails the no-ask case. The defaults row names `server.rs:421`. Reading the last `ask=` fails the fod test.
+Items 5, 20, 21 and 23 and step (4) were checked again. Every author mutant was redone and seen to fail. `wanted.delete`'s test was run alone, because the full suite crashes earlier on that mutant.
+The merges' resolutions were read with `--remerge-diff`: nothing outside the brief. CI's gate on `32f265844` is green (run 51825446568).
+In this container: 118 of the 134 single-line gate steps are green. The rest fail on missing tools here (wasm32, wasm-pack, xxhash, pydicom, ip, cargo-audit, Vulkan). Browser rigs and lab scripts were not run.
+m1: five app-line trial branches (PRs 735, 754, 764, 776, plus `claude/link-iphone-lean`) pass `readMin: undefined` in `app-session.ts`. That becomes a type error once they meet 895. It is a one-line fix on their side.
+m2: a pre-existing port race in `quic_and_the_websocket_present_one_certificate`, seen once in three runs. It is test-only, so there is no fix row.
+For the owner: the removals you approved on 12-25 are correct and tested, the server switch you wanted kept is back, and the PR can go into the release batch (RELEASE-GATHER-10). No decision is owed.
