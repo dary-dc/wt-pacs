@@ -1106,8 +1106,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | PLAN-PARITY-RUST-REVIEW | 12-25 13:30 | PLAN-PARITY-RUST done | blind, §Reviews; not merged | 12-29 12:00 |
 | PLAN-PARITY-RUST-FIX (appended by PLAN-PARITY-RUST-REVIEW, 12-25: B1 a loss longer than one dial, T8 wrong; m1 to m4) | 12-25 14:15 | — | `claude/plan-parity-rust-review`, a commit on its draft PR into `claude/plan-parity-rust` | 12-28 20:00 |
 | PLAN-PARITY-RUST-FIX-REVIEW | 12-25 14:15 | PLAN-PARITY-RUST-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 12:00 |
-| VIEWER-CELLS-SWITCH-TEST (appended by PLAN-PARITY-RUST-FIX-REVIEW, 12-25: a lab test red 6 of 6 at PR 880's tip, 4 of 6 on the release, by its rounding) | 12-25 15:20 | — | `claude/viewer-cells-switch-test` from `claude/release-v0`; one test line; a draft PR into `claude/release-v0` | 12-28 20:00 |
-| VIEWER-CELLS-SWITCH-TEST-REVIEW | 12-25 15:20 | VIEWER-CELLS-SWITCH-TEST done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 12:00 |
+| VIEWER-CELLS-SWITCH-TEST (appended by PLAN-PARITY-RUST-FIX-REVIEW, 12-25: a lab test red 6 of 6 at PR 880's tip, 4 of 6 on the release, by its rounding) | 12-25 14:42 | — | `claude/viewer-cells-switch-test` from `claude/release-v0`; one test line; a draft PR into `claude/release-v0` | 12-28 20:00 |
+| VIEWER-CELLS-SWITCH-TEST-REVIEW | 12-25 14:42 | VIEWER-CELLS-SWITCH-TEST done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 12:00 |
 | VALDI-OUR-VIEW (the app-routes session, 12-25: can a view our GPU painter draws sit in a Valdi screen, and in a Skip one) | 12-25 13:30 | — | `claude/valdi-our-view` from `claude/channels-joined`; a section of `routes-wide-search.md`; a draft PR into it | 12-28 12:00 |
 | VALDI-OUR-VIEW-REVIEW | 12-25 13:30 | VALDI-OUR-VIEW done | blind, §Reviews; not merged | 12-28 20:00 |
 | VALDI-OUR-VIEW-FIX (appended by VALDI-OUR-VIEW-REVIEW, 12-25: B1, M1, M2) | 12-25 14:05 | — | `claude/valdi-our-view`; PR 878 updated | 12-28 12:00 |
