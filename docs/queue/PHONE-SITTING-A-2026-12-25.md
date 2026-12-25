@@ -1,6 +1,6 @@
 state: running
 started: 2026-12-25 16:37 UTC
-heartbeat: 2026-12-25 18:19 UTC
+heartbeat: 2026-12-25 18:21 UTC
 by: a local run session (the owner's phone)
 outputs: this file; docs/phone-rows/raw/2026-12-25/phone-sitting-a/
 
@@ -9,6 +9,7 @@ kit. Data only: nothing decided here, no other row's state changed. No host name
 
 ## Resume
 
+2026-12-25 18:21 UTC: A4's rerun at equal starting temperature written (§A4, the rerun), not started; A5 goes first if its kit arrives before.
 2026-12-25 18:19 UTC: A4's three loads done (§A4). Next: A5 with run 51802860263's kit (`4eab079c3`, `DROP=0` then `DROP=port`, no sudo), once
 the owner has downloaded it. A3 waits for KEPT-RELAY-AT-LAUNCH and its review.
 2026-12-25 17:31 UTC: A3 stopped with no result (§A3): it waits for a rebuilt kit and then starts again from round 1. A4's Chrome and web view
@@ -101,6 +102,9 @@ view, Chrome, `REPS=3`, the bench tree made at `c73669770` from the kit's `dbts_
 Beta 161.0.8219.7; the web view is 159.0.8154.107.** So a tie answers the cell; a gap is "Chrome Beta 161 against this web view 159", not
 "Chrome against the web view", and is not attributed to the shell. Chrome Beta is not cleared; it opened once before with no tab of the owner's.
 
+**Undecided** by the page's written rule, which holds (the coordinating session, 18:25 UTC): the reader's *gap* does not count. These three loads
+are not pooled with the rerun's.
+
 **Run**, 17:36 to 17:42 UTC, on the charger, all three loads valid: each page in front for its whole load (the phone's own events), isolated,
 34 rows, no failure, 1000 of 1000 HTJ2K frames exact (the view has no digest). *Measured*, effective ms a frame by decoder count:
 
@@ -130,3 +134,21 @@ tries no more than 4.
 **Load 3's result was read late.** The page ended at 17:42:27 UTC, but `bench.py` did not get the result over DevTools, and the phone left USB at 18:18.
 Read at 18:19 from the same tab, not reloaded (its nonce `load-3-1798220407`), so its battery at the end is missing. Cause not found; no one watched
 the 36 minutes in between.
+
+### A4, the rerun at equal starting temperature
+
+*Written 18:21 UTC, before its first load, as the coordinating session asked it.* **What is amended: the unit**, from the web view against the mean of the
+Chrome loads beside it to pairs of loads started at the same temperature. Everything else of the protocol, the bench tree, the page, `REPS=3`, the
+adb wrapper and Chrome Beta 161.0.8219.7 against the web view 159.0.8154.107 is as above, and so is what a gap can name.
+
+1. Six loads: Chrome, web view, web view, Chrome, Chrome, web view. Pairs, web view over Chrome: loads 2/1, 3/4, 6/5.
+2. A load starts with the battery at 35.0 °C or below, and a pair's second within 0.5 °C of its first. Past 20 minutes of waiting the run stops, and
+   one higher start temperature is taken for all six, said here. Screen on, on the charger, Wi-Fi on throughout; the phone waits on its home screen.
+3. Per codec, at each decoder count the median of the three paired ratios. **Tie**: within 10 % at every count. **Gap**: more than 10 % slower at the
+   count where Chrome saturates, or at 4 where it does not saturate ("no saturation up to 4"). **Undecided**: anything else. Each load's saturation
+   count is reported; if the three Chrome loads do not share one, that is said and no word is given for the codec.
+4. A result that does not come over DevTools within 4 minutes is read from its tab, not reloaded, and noted; if it cannot be read, its pair is void
+   and run once more.
+
+Tools: `tools/a4r.sh` (the runner), `tools/pairs_read.py` (the rule; checked on made loads: equal reads tie, 20 % slower everywhere reads gap, 20 % slower
+at one decoder only reads undecided).
