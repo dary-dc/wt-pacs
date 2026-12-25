@@ -106,7 +106,9 @@ jump's and the return's frame each painted within 20 s, and the silence; a step 
 is counted as *skipped*, deciding nothing (on `dbts_b_max` the simulator painted 10 of 14 steps a frame of 27 MB, the
 others overtaken). Row 4 on `dbts_b_max` reads the page's window: every frame received exact, and a read-back past the
 window ("never arrived") is not a fault there (`client-cost-emulated.md` §On a phone's own amendment). The steps begin
-2 s after frame 1: a key 58 ms after frame 1 was not taken, the next 500 ms later was (both arms; §Dry run). A void
+~~2 s after frame 1~~ once the page shows its slider (*corrected after run 51814722911*, where 2 s was not enough on one
+load): a key 58 ms after frame 1 was not taken, the next 500 ms later was (both arms); the page adds its keys in the task
+that shows the slider (`client/viewer/viewer.js`), and FIRST-KEY-AFTER-PICTURE-FIX is queued for it. A void
 visit (a key not taken, an away under 30 s, no hello) is reported and not counted; a kill is never void.
 
 ## Fixtures and limits (stated before any run)

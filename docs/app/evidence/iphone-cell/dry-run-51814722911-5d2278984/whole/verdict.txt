@@ -1,0 +1,20 @@
+dbts_a1 r1 app fill: ok
+dbts_a1 r1 app steps: ok
+dbts_a1 r1 safari fill: no
+dbts_a1 r1 safari steps: ok
+dbts_b_max r1 app fill: ok
+dbts_b_max r1 app steps: ok
+dbts_b_max r1 safari fill: ok
+dbts_b_max r1 safari steps: ok
+A simulator's run: behaviour only; no time or memory below is a phone's.
+| series | round | arm | visit | found | web content peak MB | arm's sum MB | decode ms (median) | longest silence s | void |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| dbts_a1 | 1 | app | fill | – | 673 | 1031 | – | – |  |
+| dbts_a1 | 1 | app | steps | – | 291 | 731 | 27.5 | 0.38 |  |
+| dbts_a1 | 1 | safari | fill | 1 | 434 | 1188 | – | – |  |
+| dbts_a1 | 1 | safari | steps | – | 339 | 1235 | 20.8 | 0.20 |  |
+| dbts_b_max | 1 | app | fill | – | 791 | 1141 | – | – |  |
+| dbts_b_max | 1 | app | steps | – | 652 | 1096 | 91.0 | 0.20 |  |
+| dbts_b_max | 1 | safari | fill | – | 873 | 1648 | – | – |  |
+| dbts_b_max | 1 | safari | steps | – | 710 | 1521 | 86.1 | 0.56 |  |
+verdict: none reached (no row of the table holds on the counted visits)
