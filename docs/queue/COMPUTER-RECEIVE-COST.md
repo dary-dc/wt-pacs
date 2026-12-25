@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 20:40 UTC
-heartbeat: 2026-12-25 22:33 UTC
+heartbeat: 2026-12-25 22:57 UTC
 by: oqXiSG5w
-outputs: claude/computer-receive-cost, 9072a2d51, PR 922
+outputs: claude/computer-receive-cost, d6013f775, PR 922
 
 ## Resume
 
+2026-12-25 22:57 UTC: Results, verdict, plain prose, design Open 7, line doc pushed (d6013f775); RECEIVER-OVERRUN-SENDS + review appended to the queue. Waiting on PR 922's CI gate at d6013f775, then ledger.py done.
 2026-12-25 22:33 UTC: Still waiting on Linux's counted job (run 51851351102). Next unchanged.
 2026-12-25 22:03 UTC: Waiting on Linux's counted job (run 51851351102, started 21:35, loss cells ~65 min). macOS and Windows rows in at 681cb6b1c. Next: Linux artifact into lab/recv-cost/rows/, §5, line doc (native.md at 12 280 of 12 288 bytes: trim), done.
 2026-12-25 21:47 UTC: Rows of macOS and Windows committed (lab/recv-cost/rows/). Linux still running in run 51851351102 (loss cells ~65 min). Next: Linux artifact, §5 results, line doc, done.
