@@ -1,0 +1,13 @@
+Not a phone's run: behaviour only; no time or memory below is a phone's.
+| series | round | arm | visit | found | web content peak MB | arm's sum MB | decode ms (median) | longest silence s | void |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| dbts_a1 | 1 | app | fill | – | 675 | 1080 | – | – |  |
+| dbts_a1 | 1 | app | steps | – | 270 | 717 | 22.0 | 0.18 |  |
+| dbts_a1 | 1 | safari | fill | – | 670 | 1494 | – | – |  |
+| dbts_a1 | 1 | safari | steps | – | 335 | 1234 | 29.8 | 0.16 |  |
+| dbts_b_max | 1 | app | fill | – | 855 | 1257 | – | – |  |
+| dbts_b_max | 1 | app | steps | – | 558 | 979 | 116.0 | 0.57 |  |
+| dbts_b_max | 1 | safari | fill | – | 894 | 1558 | – | – |  |
+| dbts_b_max | 1 | safari | steps | 1 | 723 | 1557 | – | – |  |
+rows 5–8: not a phone's: not read
+verdict: none of rows 1–4 reached

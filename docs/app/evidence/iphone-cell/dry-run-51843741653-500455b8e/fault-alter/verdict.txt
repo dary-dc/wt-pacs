@@ -1,0 +1,10 @@
+Not a phone's run: behaviour only; no time or memory below is a phone's.
+| series | round | arm | visit | found | web content peak MB | arm's sum MB | decode ms (median) | longest silence s | void |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| dbts_a1 | 1 | app | fill | 4 | 468 | 817 | – | – |  |
+| dbts_a1 | 1 | app | steps | – | 324 | 788 | 25.5 | 0.14 |  |
+| dbts_a1 | 1 | safari | fill | 4 | 685 | 1523 | – | – |  |
+| dbts_a1 | 1 | safari | steps | 1 | 366 | 1323 | – | – |  |
+row 4 holds: 1 visit(s) of the app; Safari 1
+rows 5–8: not a phone's: not read
+verdict: row 4, painted ≠ decoded: K does not stand on this phone until its cause is named; a fix row

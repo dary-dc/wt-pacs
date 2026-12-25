@@ -1,0 +1,10 @@
+Not a phone's run: behaviour only; no time or memory below is a phone's.
+| series | round | arm | visit | found | web content peak MB | arm's sum MB | decode ms (median) | longest silence s | void |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| dbts_a1 | 1 | app | fill | – | 772 | 1217 | – | – |  |
+| dbts_a1 | 1 | app | steps | 2 | 278 | 759 | 21.5 | 25.28 |  |
+| dbts_a1 | 1 | safari | fill | – | 705 | 1431 | – | – |  |
+| dbts_a1 | 1 | safari | steps | 2 | 306 | 1227 | 24.5 | 25.20 |  |
+row 2 holds: 1 visit(s) of the app; Safari 1
+rows 5–8: not a phone's: not read
+verdict: row 2, a freeze at steps or at the return: K refuted; iOS goes to no page, or waits for WebKit

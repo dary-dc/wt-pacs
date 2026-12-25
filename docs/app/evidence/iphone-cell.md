@@ -182,13 +182,14 @@ runner's loopback.
 | 51814722911, `5d2278984` | 8 of 8 visits; none reached: Safari's page opened twice by the kit's own retry (a kill, as the reader must count it) | **row 4** | **row 2** (silence 25.23 s) | **row 1** (the shell's note) |
 | 51823209339, `90b29d995` | 8 of 8; none of rows 1–4 (the ratio 0.96 ×, printed then as row 7, is a simulator's and no longer read) | **row 4** | missed: the newest web process was a spare one, not the page's; the faults step failed the job | **row 1** |
 | 51833092367, `a6b3328b8`, its rows read again by `cell.py` at `02cbe109b` | 8 of 8; none of rows 1–4 (1.02 ×, no longer read) | **row 4** read again; at the run its faults step printed "fault alter: row 4 NOT reached" and the job failed (the fill stopped at 25 of 56 and the reader at `a6b3328b8` took it for the page's window); the reader changed at `02cbe109b` and the rows were re-read | **row 2** in both arms | **row 1** in both arms |
+| 51843741653, `500455b8e` (the reader that reads rows 1–4 only on a simulator; the job green) | 8 of 8, every memory read; none of rows 1–4; Safari's `dbts_b_max` steps page reloaded during its away (a second hello, no return: a kill of Safari's tab, the yardstick's, not the page kept's) | **row 4** | **row 2** | **row 1** |
 
 * Every fill that was not altered was exact: `dbts_a1` 56 of 56 with each read-back's worst |Δ| 0, and `dbts_b_max` the
   page's window of 9 of 53, each exact. Unstopped steps froze nothing (longest silence 0.14–1.49 s). The return's frame
   was painted after the page was hidden for at least 30 s. Some of Safari's aways fell short (13.7–29.4 s hidden) and were
   voided, so the Mac now waits 40 s.
 * **After the last run** the sampler and the fault read `ps -ww`: without it `ps` cut a long simulator path, and two
-  visits of 51833092367 lost their memory reading. Its run on the tip is CI's, not read here.
+  visits of 51833092367 lost their memory reading; 51843741653 read all eight.
 * **Not dry-run**: the removed way's `devicectl`, `sign.sh` and the memory's reading by Instruments, which refused the
   simulator ("Activity monitoring service not available on this device", `xctrace.txt`).
 * **Seen on the way** (behaviour): the user agent says "iPhone OS 18_7" on iOS 26.5; Safari starts spare web content
