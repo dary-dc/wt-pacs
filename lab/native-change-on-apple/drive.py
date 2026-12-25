@@ -15,7 +15,9 @@ ARMS = ("reconnect", "migrate")
 
 def restore():
     subprocess.run(["sudo", "ifconfig", WIFI[0], "up"], check=True)
-    subprocess.run(["sudo", "ifconfig", WIFI[0], "inet", f"{WIFI[1]}/24", "alias"], check=True)
+    held = subprocess.run(["ifconfig", WIFI[0]], capture_output=True, text=True, check=True).stdout
+    if f"inet {WIFI[1]} " not in held:
+        subprocess.run(["sudo", "ifconfig", WIFI[0], "inet", f"{WIFI[1]}/24", "alias"], check=True)
 
 
 def rounds(per_cell, checks, seed):
