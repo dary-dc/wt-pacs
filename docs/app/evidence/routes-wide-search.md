@@ -309,9 +309,10 @@ from its screens to a Rust library (there is one, item 3).
 1. **Life of a `<custom-view>`.** A `ViewFactory` creates it from our block or constructor
    (`Valdi/docs/docs/native-customviews.md`, "a `viewFactory` … **or** platform class names"). Layout is the platform's:
    on iOS Valdi sets `center` and `bounds` (`valdi/src/valdi/ios/CPPBindings/SCValdiViewTransaction.mm:212–213`), on
-   Android `measure` then `layout` (`valdi/src/java/com/snap/valdi/ViewRef.kt:103–104`), so a size change reaches
+   Android `measure` then `layout` only "if (animating || view.parent == null)", else `view.requestLayout()` and the
+   parent `ViewGroup` lays it out (`valdi/src/java/com/snap/valdi/ViewRef.kt:98–109`), so a size change reaches
    `layoutSubviews` or `surfaceChanged` as anywhere (*theory*). **Reuse is opt-in on both phones**: iOS recycles only
-   a view that answers `willEnqueueIntoValdiPool` with yes (`SCValdiViewTransaction.mm:263`, "allowRecycling = NO"
+   a view that answers `willEnqueueIntoValdiPool` with yes (`SCValdiViewTransaction.mm:264`, "allowRecycling = NO"
    otherwise), Android only a `ValdiRecyclableView` (`ViewRef.kt:202`, `isRecyclable() … is ValdiRecyclableView`).
    Our painter's view, not opting in, is destroyed when its element leaves the tree, and its surface with it.
    **Scrolling:** `limitToViewport` is "set to `true` by default" and an element off screen is not inflated
@@ -323,18 +324,29 @@ from its screens to a Rust library (there is one, item 3).
    "on a background thread" (`snap_drawing/src/snap_drawing/cpp/Drawing/DrawLooper.hpp:32`). Its pool works around one
    `TextureView` defect: "Texture can fail to render properly if their size doesn't change when removing them from the
    view hierarchy and adding them back later" (`snapdrawing/SurfacePresenterFactory.kt:119–121`), which a view we do
-   not recycle never meets (*theory*). On iOS no Metal-backed view sits in Valdi's tree in its source; a `UIView`
-   whose layer is a `CAMetalLayer` is a `UIView` to it (*theory*). **`SurfaceView` against `TextureView`:** Valdi
+   not recycle never meets (*theory*). **On iOS too** a `CAMetalLayer` view sits in Valdi's own tree (*source*;
+   *corrected 2026-12-25*: this said none did, refuted by these lines): `SCValdiMetalSurfaceView`'s `+layerClass` returns
+   "[CAMetalLayer class]" (`valdi/src/valdi/ios/SnapDrawing/SCValdiSurfacePresenterView.m:12–24`), and `<animatedimage>`
+   holds an `SCSnapDrawingAnimatedImageView` (`valdi/src/valdi/ios/Views/SCValdiAnimatedContentView.mm:35`), an
+   `SCSnapDrawingUIView` (`SnapDrawing/AnimatedImage/SCSnapDrawingAnimatedImageView.h:11`) presenting through that
+   surface (`SnapDrawing/SCSnapDrawingUIView.mm:18–28, 59`). **`SurfaceView` against `TextureView`:** Valdi
    chooses neither for us; both are ordinary children of its `ViewGroup` (*read*: nothing in the Android backend
-   special-cases either); its own default is `TextureView`. *Refuted if* the trial's surface is lost on a re-layout or
+   special-cases either); its own default is `TextureView`. All of this is Valdi's default Android backend:
+   `shouldUseSnapDrawingRenderBackend` is false unless SnapDrawing is requested or set as default
+   (`ValdiViewLoaderManager.kt:463–477`), and with SnapDrawing touches go to `snapDrawingContainerView`
+   (`views/ValdiRootView.kt:362–371`). *Refuted if* the trial's surface is lost on a re-layout or
    draws black after a rotation.
 2. **Who draws, and the gestures.** Valdi's view work runs on the main thread; its TypeScript runs on one JavaScript
    thread ("All TypeScript function calls are dispatched to the JavaScript thread", `Valdi/docs/docs/native-bindings.md:539`).
    Valdi never draws into our view: our render thread presents to the surface as today (*theory*, the platforms'
-   rule). **iOS:** Valdi uses UIKit's own recognisers (`Valdi/docs/docs/core-touches.md:6`) and its tree overrides no
-   `hitTest:` but in two text views (*read*, `git grep`): a touch reaches our `UIView` by UIKit's hit test, no hop
-   into script. **Android:** Valdi's root takes every touch into its own dispatcher and does not call `super`
-   (`views/ValdiRootView.kt:356–389`); a native view gets the `MotionEvent` only if it implements `ValdiTouchTarget`,
+   rule). **iOS:** Valdi uses UIKit's own recognisers (`Valdi/docs/docs/core-touches.md:6`). *Corrected 2026-12-25*: this
+   said its tree overrides no `hitTest:` but in two text views; `git grep -ln "hitTest:(CGPoint)"` finds ten implementation
+   files, Valdi's base view among them. The default is still UIKit's: `SCValdiView` calls `[super hitTest:point
+   withEvent:event]` unless `self.valdiHitTest != nil` (`valdi_core/src/valdi_core/ios/valdi_core/SCValdiView.m:40–45`), so a touch
+   reaches our `UIView` by UIKit's hit test, no hop into script. An ancestor given a custom hit test is the exception:
+   it calls `SCValdiCallHitTestActionWithUIEventAndView(customHitTest, …)` (`UIView+ValdiBase.m:117–127`), a call into
+   script on every touch (*source*). **Android:** Valdi's root takes every touch into its own dispatcher and does not call `super`
+   (`views/ValdiRootView.kt:356–389`, the default backend); a native view gets the `MotionEvent` only if it implements `ValdiTouchTarget`,
    whose contract reads "This method should call "this.dispatchTouchEvent()" on the underlying view"
    (`views/ValdiTouchTarget.kt`; picked in `touches/TouchDispatcherImpl.kt:152–160`). So: our Kotlin view
    implements one method and receives the event on the main thread, then one hop to our render thread, none through
@@ -356,16 +368,23 @@ from its screens to a Rust library (there is one, item 3).
    default, and "JS source and bytecode gets interpreted by a JS engine at runtime" (`Valdi/docs/docs/faq.md:85`):
    interpreted on the iPhone (*source*, and no JIT for an App Store app, *EW* S16). A third mode, "TS code compiled to
    C, then compiled to native with clang" (`faq.md:83`, `compilation_mode = native`), "integrates within the QuickJS
-   engine": the planner native on the iPhone is plausible, not read for iOS. **Our planner does not load as it is:**
-   Valdi's mobile build sets `"allowJs": false` (`bzl/valdi/tsconfig.json:7`), and `controller.js`, `store.js`,
-   `clock.js` are JavaScript; they become TypeScript first, and the two dynamic `import()` of page modules
-   (`client/view/controller.js:518`, `:532`) go, as on every no-web-view route (*read*). `setTimeout` and
+   engine": the planner native on the iPhone is plausible, not read for iOS. **Our planner's `.js` files load as
+   JavaScript once their module syntax is CommonJS** (*corrected 2026-12-25*: this said they become TypeScript first,
+   from `"allowJs": false` at `bzl/valdi/tsconfig.json:7`, which governs only `tsc`). Valdi's rules take `.js` sources,
+   "allow_files = [".js", ".ts", ".tsx", ".json", ".bin"]" (`bzl/valdi/valdi_compiled.bzl:244`; `IdentifyItemsProcessor.swift:57–58`),
+   and its own `valdi_core` globs `"src/**/*.js"` (`valdi_core/BUILD.bazel:32`) and loads the CommonJS `Long.js` at start,
+   "instance.load('valdi_core/src/Long', true)" (`valdi_core/src/Init.js:44`). The loader wraps each module in
+   "(function(require, module, exports) { " (`valdi/src/valdi/runtime/JavaScript/JavaScriptUtils.cpp:808`), where
+   `controller.js`'s ES `import` and `export` are not valid (*theory*: ECMAScript's grammar); turning them into
+   `require` and `module.exports` is a mechanical transform. The two dynamic `import()` of page modules
+   (`client/view/controller.js:518`, `:532`) go, as on every no-web-view route (*read*). Whether a TypeScript screen
+   imports them without a `.d.ts` is not read. *Refuted if* the trial's converted module fails to load on either phone. `setTimeout` and
    `performance.now()` exist (`Valdi/docs/docs/stdlib-http.md:183`; `valdi_core/src/utils/Stopwatch.ts:62`).
 5. **Size and memory, where its pages say it.** Release `helloworld`: "8.3 MB `.ipa`, 23 MB main binary" on iOS,
    "11.4 MB `.apk` (arm64 only)" on Android, one JS engine (`Valdi/docs/docs/build-and-size.md:13`). A first build "about
-   6 GB" of disk on iOS and "about 15 GB" on Android (l.11). **Memory: not stated** on any page of `docs/docs`.
+   6 GB" of disk on iOS and "about 15 GB" on Android (l.10). **Memory: not stated** on any page of `docs/docs`.
 6. **Its state.** MIT (`LICENSE`, "Copyright (c) 2025 Snap Inc."). Public history from 2025-11-06; `1.0.0` on
-   2026-11-30 after five betas from 2026-02-17 (`git tag`). In the 90 days to 2026-12-25, 361 commits from 58 author
+   2026-11-30 after seven betas, the first `beta-0.0.1` on 2025-11-08, five of them from 2026-02-17 (`git tag`). In the 90 days to 2026-12-25, 361 commits from 58 author
    addresses, at least 309 of them from the company's domains (*read*, `git log`). **Open defects about custom views and surfaces: not
    read**: GitHub's API answered 403 to this session, and its issue tracker was not opened another way.
 7. **Skip's `ComposeView`.** It is a SwiftUI view that runs a `@Composable` block and nothing else
@@ -378,15 +397,15 @@ from its screens to a Rust library (there is one, item 3).
 
 **The trial, its smallest form** (*specified, not run*; behaviour only, no time quoted): Valdi `1.0.0`'s `helloworld`
 with one `<custom-view>` filling the screen, its iOS class a `UIView` with a `CAMetalLayer` and its Android class a
-`SurfaceView` (then a `TextureView`) implementing `ValdiTouchTarget`, each clearing to a colour from a thread of its
+`SurfaceView` (then a `TextureView`) implementing `ValdiTouchTarget` under the default Android backend, no custom hit test on any element above it, each clearing to a colour from a thread of its
 own and showing a 16-bit `R16Uint` ramp through our shader; a TypeScript button above it toggling the element out and
 in, and a rotation. Shown on an iPhone simulator and an Android emulator: the surface draws, survives re-layout and
 rotation, is destroyed on removal, a pinch reaches our view and not Valdi's recognisers, and a call from TypeScript
-reaches a Rust function (`valdi_rust_module`). CI runners as this file's rules allow.
+reaches a Rust function (`valdi_rust_module`), and one planner module converted to CommonJS loads on both. CI runners as this file's rules allow.
 
 **Fixtures and limits.** Two source trees at named commits, read with `git grep` and by eye; no build, no device,
-no simulator. "Works" anywhere above is the code's reading, not a run. Valdi's iOS path for a Metal layer and both
-phones' surface behaviour after reuse are *theory* until the trial. The issue tracker was not read.
+no simulator. "Works" anywhere above is the code's reading, not a run. Our own Metal layer in a `<custom-view>`, both
+phones' surface behaviour after reuse, and the converted planner's load are *theory* until the trial. The issue tracker was not read.
 
 ## For the owner, in plain words
 
@@ -407,8 +426,9 @@ phone, is our browser product with an icon: it changes nothing in the wait. Noth
 Then we read Valdi's own code, and Skip's, to see whether our painter can sit inside their screens. Valdi passes:
 it never reuses our view behind our back, it lets our view take its own touches on Android through one small hook
 (on the iPhone they come by themselves), it reaches Rust directly, and Snapchat's own code already puts a GPU
-drawing surface inside its screens on Android. Two costs are plain: Valdi builds with Bazel rather than our
-Rust tools, and our planner would be rewritten from JavaScript into TypeScript before it loads. On the iPhone its
+drawing surface inside its screens on both phones. Two costs are plain: Valdi builds with Bazel rather than our
+Rust tools, and our planner's files need their import and export lines turned into the older form Valdi loads, a
+mechanical change, not a rewrite (we first said a rewrite into TypeScript; Valdi's own code loads plain JavaScript). On the iPhone its
 script is interpreted, as every route's is. Skip adds nothing in the way: on Android its screen hands our view to
 Compose as a plain Android app would. Next is a small trial on a simulator and an emulator that only shows the
 behaviour; nothing was built for this reading.
