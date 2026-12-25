@@ -280,7 +280,7 @@ mod tests {
 
     /// The frames a planner serves until it waits, refusals as `None`.
     #[cfg(feature = "lab-levers")]
-    fn served(plan: &mut Planner) -> Vec<Option<u32>> {
+    fn walked(plan: &mut Planner) -> Vec<Option<u32>> {
         let mut out = Vec::new();
         loop {
             match plan.next(|| None).unwrap() {
@@ -298,7 +298,7 @@ mod tests {
         let mut plan = Planner::new(10);
         plan.push(Command::Want(vec![[4, 4], [6, 5], [7, 8]]));
         assert_eq!(plan.next(|| None).unwrap(), Step::Serve { frame: 4, next: tiles(&[6, 5, 7, 8]) });
-        assert_eq!(served(&mut plan), [6, 5, 7, 8].map(Some));
+        assert_eq!(walked(&mut plan), [6, 5, 7, 8].map(Some));
     }
 
     /// A want replaces the last walk, and a frame it names again is served again: the server skips nothing it sent.
@@ -310,7 +310,7 @@ mod tests {
         assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, .. }));
         assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 1, .. }));
         plan.push(Command::Want(vec![[1, 2]]));
-        assert_eq!(served(&mut plan), [1, 2].map(Some));
+        assert_eq!(walked(&mut plan), [1, 2].map(Some));
     }
 
     /// Skipping open frames, a want naming a frame still open passes over it, in its place and among the names after it,
@@ -324,10 +324,10 @@ mod tests {
         open.start(4);
         plan.push(Command::Want(vec![[0, 5]]));
         assert_eq!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, next: tiles(&[2, 3, 5]) });
-        assert_eq!(served(&mut plan), [2, 3, 5].map(Some));
+        assert_eq!(walked(&mut plan), [2, 3, 5].map(Some));
         open.deliver(1, Duration::ZERO);
         plan.push(Command::Want(vec![[4, 4], [1, 1]]));
-        assert_eq!(served(&mut plan), [Some(1)]);
+        assert_eq!(walked(&mut plan), [Some(1)]);
     }
 
     /// A frame acknowledged whole after the want came, before the walk reaches it, is not served again under that want,
@@ -345,13 +345,13 @@ mod tests {
         assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, .. }));
         open.deliver(2, Duration::from_secs(60));
         open.stop(3);
-        assert_eq!(served(&mut plan), [1, 3, 4].map(Some));
+        assert_eq!(walked(&mut plan), [1, 3, 4].map(Some));
         plan.push(Command::Want(vec![[2, 2]]));
-        assert_eq!(served(&mut plan), []);
+        assert_eq!(walked(&mut plan), []);
         open.start(5);
         open.deliver(5, Duration::ZERO);
         plan.push(Command::Want(vec![[5, 5]]));
-        assert_eq!(served(&mut plan), [Some(5)]);
+        assert_eq!(walked(&mut plan), [Some(5)]);
     }
 
     /// A frame a want named and the next want drops is never served, if the walk had not reached it.
@@ -362,7 +362,7 @@ mod tests {
         plan.push(Command::Want(vec![[0, 5]]));
         assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, .. }));
         plan.push(Command::Want(vec![[9, 8]]));
-        assert_eq!(served(&mut plan), [9, 8].map(Some));
+        assert_eq!(walked(&mut plan), [9, 8].map(Some));
     }
 
     /// An ask during a walk is served first and the walk goes on behind it.
@@ -373,7 +373,7 @@ mod tests {
         plan.push(Command::Want(vec![[0, 3]]));
         assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, .. }));
         plan.push(Command::Frame(9));
-        assert_eq!(served(&mut plan), [9, 1, 2, 3].map(Some));
+        assert_eq!(walked(&mut plan), [9, 1, 2, 3].map(Some));
     }
 
     /// A want ends a running fill.
@@ -384,7 +384,7 @@ mod tests {
         plan.push(Command::Fill { from: 0, to: 9 });
         assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, .. }));
         plan.push(Command::Want(vec![[5, 5]]));
-        assert_eq!(served(&mut plan), [Some(5)]);
+        assert_eq!(walked(&mut plan), [Some(5)]);
     }
 
     /// A range reaching past the series is refused whole, once, and the walk goes on.
@@ -393,7 +393,7 @@ mod tests {
     fn a_range_past_the_series_is_refused_whole_and_the_walk_goes_on() {
         let mut plan = Planner::new(10);
         plan.push(Command::Want(vec![[8, 4_000_000_000], [2, 3]]));
-        assert_eq!(served(&mut plan), [None, Some(2), Some(3)]);
+        assert_eq!(walked(&mut plan), [None, Some(2), Some(3)]);
     }
 
     /// Two `RequestFrame`s in hand: the first is served with the second as upcoming.

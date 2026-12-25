@@ -1218,6 +1218,7 @@ mod tests {
         let config = ServeConfig { raw_quic: true, ..fx.config() };
         let identity = fx.identity().await;
         let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
+        let port = endpoint.local_addr().expect("bound").port();
         let (read_all, all_read) = tokio::sync::oneshot::channel();
         let server = tokio::spawn(async move {
             let connection = endpoint.accept().await.expect("incoming").await.expect("handshake");
@@ -1227,7 +1228,7 @@ mod tests {
             read_all.send(()).expect("signal");
             connection.closed().await;
         });
-        let client = dial_raw(&fx).await.expect("dial");
+        let client = dial_raw(&fx, port).await.expect("dial");
         let mut uni = client.open_uni().await.expect("open uni");
         let before = client.unsent_stream_bytes();
         uni.write_all(&[7u8; WRITTEN]).await.expect("write");
@@ -3483,13 +3484,8 @@ mod tests {
             want_skips_open: true,
             ..LabLevers::default()
         };
-        let server = tokio::spawn(run_server(ServeConfig {
-            lab,
-            raw_quic: true,
-            ..fx.config()
-        }));
-        until_bound(fx.port, Duration::from_secs(5)).await;
-        let (relay, mut written, lit) = dimmable_relay(fx.port).await;
+        let (port, server) = serving(ServeConfig { lab, raw_quic: true, ..fx.config() }).await;
+        let (relay, mut written, lit) = dimmable_relay(port).await;
         let endpoint = quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client");
         let connection = dial_raw_from(&endpoint, &fx, relay)
             .await
@@ -3546,12 +3542,8 @@ mod tests {
             want_skips_open: true,
             ..LabLevers::default()
         };
-        let server = tokio::spawn(run_server(ServeConfig {
-            lab,
-            raw_quic: true,
-            ..fx.config()
-        }));
-        let connection = dial_raw(&fx).await.expect("raw QUIC");
+        let (port, server) = serving(ServeConfig { lab, raw_quic: true, ..fx.config() }).await;
+        let connection = dial_raw(&fx, port).await.expect("raw QUIC");
         let (mut control, _recv) = connection.open_bi().await.expect("control");
         let want = fod::encode_fod_msg(&FodMsg::Want {
             order: vec![[0, 3]],
@@ -3583,13 +3575,8 @@ mod tests {
             want_skips_open: true,
             ..LabLevers::default()
         };
-        let server = tokio::spawn(run_server(ServeConfig {
-            lab,
-            raw_quic: true,
-            ..fx.config()
-        }));
-        until_bound(fx.port, Duration::from_secs(5)).await;
-        let connection = dial_raw(&fx).await.expect("raw QUIC");
+        let (port, server) = serving(ServeConfig { lab, raw_quic: true, ..fx.config() }).await;
+        let connection = dial_raw(&fx, port).await.expect("raw QUIC");
         let (mut control, _recv) = connection.open_bi().await.expect("control");
         let want = fod::encode_fod_msg(&FodMsg::Want { order: vec![[0, 0]] }).unwrap();
         control.write_all(&want).await.expect("want");
