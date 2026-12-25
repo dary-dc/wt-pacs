@@ -1,0 +1,4 @@
+## base
+copy: mainScriptUrlOrBlob /lab/.openjph-build/wasm/copy.js reaches
+## fix
+copy: mainScriptUrlOrBlob null dropped

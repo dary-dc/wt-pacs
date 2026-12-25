@@ -1,0 +1,32 @@
+# reaches.mjs (the fix row's, unchanged) per tree, 2026-12-25; base 987df2b07, fix 15119753f; m1 memory page's loader branch made false, m2 downloader-cost back to raw glue, m3 loader drops mainScriptUrlOrBlob
+## base
+downloader-cost lab:cb2: mainScriptUrlOrBlob null FAIL, want /lab/.openjph-build/wasm/cb2.js
+memory openjph cb2: mainScriptUrlOrBlob null FAIL, want /lab/.openjph-build/wasm/cb2.js
+memory htj2k4 (unthreaded, own glue): mainScriptUrlOrBlob null ok
+exit 1
+## fix
+downloader-cost lab:cb2: mainScriptUrlOrBlob /lab/.openjph-build/wasm/cb2.js ok
+memory openjph cb2: mainScriptUrlOrBlob /lab/.openjph-build/wasm/cb2.js ok
+memory htj2k4 (unthreaded, own glue): mainScriptUrlOrBlob null ok
+exit 0
+## m1
+-    const glue = !OPENJPH[VARIANT] && openjph ? threadedGlue({ glue: own, name: "OpenJPHModule" }) : own;
++    const glue = false ? threadedGlue({ glue: own, name: "OpenJPHModule" }) : own;
+downloader-cost lab:cb2: mainScriptUrlOrBlob /lab/.openjph-build/wasm/cb2.js ok
+memory openjph cb2: mainScriptUrlOrBlob null FAIL, want /lab/.openjph-build/wasm/cb2.js
+memory htj2k4 (unthreaded, own glue): mainScriptUrlOrBlob null ok
+exit 1
+## m2
+-const labDecoder = (n) => ({ glue: threadedGlue({ glue: `/lab/.openjph-build/wasm/${n}.js`, name: "OpenJPHModule" }), wasm: `/lab/.openjph-build/wasm/${n}.wasm`, dir: "/lab/.openjph-build/wasm" });
++const labDecoder = (n) => ({ glue: `/lab/.openjph-build/wasm/${n}.js`, wasm: `/lab/.openjph-build/wasm/${n}.wasm`, dir: "/lab/.openjph-build/wasm" });
+downloader-cost lab:cb2: mainScriptUrlOrBlob null FAIL, want /lab/.openjph-build/wasm/cb2.js
+memory openjph cb2: mainScriptUrlOrBlob /lab/.openjph-build/wasm/cb2.js ok
+memory htj2k4 (unthreaded, own glue): mainScriptUrlOrBlob null ok
+exit 1
+## m3
+-  const M = await factory({ ...o, mainScriptUrlOrBlob: glue });
++  const M = await factory({ ...o });
+downloader-cost lab:cb2: mainScriptUrlOrBlob null FAIL, want /lab/.openjph-build/wasm/cb2.js
+memory openjph cb2: mainScriptUrlOrBlob null FAIL, want /lab/.openjph-build/wasm/cb2.js
+memory htj2k4 (unthreaded, own glue): mainScriptUrlOrBlob null ok
+exit 1
