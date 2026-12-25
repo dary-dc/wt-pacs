@@ -194,3 +194,43 @@ most 10 min and steps of about 2 min; not timed on a phone).
    reading of Instruments' export is not dry-run: a simulator has no Activity Monitor service, §Dry run), open it in
    Instruments, Activity Monitor, and write the largest *Memory* of the visit's new `com.apple.WebKit.WebContent` processes
    into `mem/<token>.tsv` as two lines, `0 0 0 none` then `1 1 <bytes> com.apple.WebKit.WebContent`.
+
+## Dry run on the simulator (2026-12-25, behaviour only)
+
+*Measured, behaviour only: no time or memory below is a phone's.* Workflow `iphone-cell-kit.yml`. The protocol was
+pushed at `f223a8aff` before any run. Setup runs, reported and not counted: 51802372683 (`ee9923c12`) and 51806365930
+(`2ba730fc0`); each moved the kit, never a bound (the two amendments above). The dry run is **51814722911 at `5d2278984`**,
+rows in [`iphone-cell/dry-run-51814722911-5d2278984/`](iphone-cell/dry-run-51814722911-5d2278984/).
+
+*Fixture:* a `macos-26` runner (macOS 26.7.3, arm64), Xcode 26.6, an iPhone 16 simulator on **iOS 26.5**. The newest
+runtime the runner has is iOS 26.5 itself (26.2 and 26.4 are there too), so the "newest" leg ran nothing more
+(`same.txt`). One round of each series, `dbts_a1` and `dbts_b_max`. The server, the pages and the reports are all on the
+runner's loopback.
+
+* **The sitting ran whole**: 8 of 8 visits gave their rows. Every fill was exact: `dbts_a1` 56 of 56 with each
+  read-back's worst |Δ| 0, and `dbts_b_max` the page's window of 9 of 53, each exact. The steps froze nothing: the view
+  worker's longest silence was 0.20–0.56 s, and the return's frame was painted after 30–34 s hidden. **Verdict: none
+  reached**, because the kit opened Safari's `dbts_a1` fill twice. `simctl openurl` answered a timeout, opened the
+  page anyway, and the kit's retry opened it again, so the page said hello twice and the reader counted a kill, as it must.
+  That round gave no ratio. The retry is gone at `90b29d995`.
+* **Each fault made on purpose reached its row**: a digest altered (frame 28) gave **row 4** in both arms; the web
+  content process stopped for 25 s during the steps gave **row 2** (a silence of 25.23 s); the web content process
+  killed in the fill gave **row 1**, by the shell's own note (`faults.txt`).
+* **Not dry-run**, so *theory* until a phone runs it: `devicectl`, `sign.sh`, the local network prompt, the authority on
+  a phone, the Wi-Fi, and **the memory's reading**. Instruments' Activity Monitor refused the simulator ("Activity
+  monitoring service not available on this device", `xctrace.txt`), so `cell.py --xctrace` has never read a real
+  export; §By hand step 9 says how to read a trace by hand if it cannot.
+* **Seen on the way** (behaviour): the user agent says "iPhone OS 18_7" on iOS 26.5; Safari starts spare web content
+  processes; a key right after frame 1 is not taken (FIRST-KEY-AFTER-PICTURE-FIX, queued).
+
+## For the owner, in plain words
+
+The question is whether our page, kept inside an iPhone app, holds up on a real iPhone. Does the phone kill it for
+memory, freeze its paint, decode too slowly, or use far more memory than Safari does with the same page? Each of these
+answers now has a line in a table, written before any number, and each line says which way the app goes: keep the page,
+let the app paint under it, or drop the page. The kit that answers it is our existing test app plus Safari as the
+yardstick, run from a Mac with one command. On the simulator it ran from start to end, and three faults made on purpose
+(a wrong frame, a frozen page, a killed page) each landed on the right line. No phone has run it yet. What it needs is a
+borrowed iPhone, a Mac with Xcode and a free Apple sign-in, and about two hours. Nothing has to be paid for. §By hand
+lists every tap and command. One part could not be tried without a phone: reading the page's memory from Instruments.
+If that step fails, the page says how to read the number by hand.
