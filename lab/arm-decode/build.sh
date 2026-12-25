@@ -44,7 +44,7 @@ bench() {
 openjph today ""
 bench today
 
-# OpenJPH's dispatch takes its *_wasm.cpp kernels when these two are defined; nothing else in the library reads them.
+# OpenJPH's dispatch takes its *_wasm.cpp kernels when these two are defined; OJPH_EMSCRIPTEN also sets byte_alignment 64 -> 16.
 SIMD="-DOJPH_ENABLE_WASM_SIMD -DOJPH_EMSCRIPTEN -I$HERE/simde-shim -I$SRC/simde${BREAK:+ -DARM_DECODE_BREAK_KERNEL}"
 openjph simde "$SIMD"
 core="$SRC/openjph/src/core"

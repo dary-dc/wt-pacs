@@ -1,0 +1,9 @@
+{
+ "machine": "aarch64",
+ "system": "Linux-7.0.0-1020-azure-aarch64-with-glibc2.39",
+ "seed": 20261225,
+ "rounds": 12,
+ "passes": 4,
+ "counted": "every pass but the first",
+ "node": "v22.22.0"
+}
