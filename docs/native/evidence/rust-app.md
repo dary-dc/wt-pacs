@@ -39,7 +39,9 @@ in our code; or a Java, Kotlin, Swift or Objective-C file this app must carry be
 * **The screen** (`ui/app.slint`): the frame as an `Image`, square, at whole device pixels below the safe area's top
   (`image-rendering: pixelated`); a label; a `Slider` whose value is the slice. Our painter paints offscreen at the
   square's size in device pixels, the frame 1:1 with its samples and centred (as the Compose trial; amended before
-  the counted run, see §Results), and the RGBA goes to Slint as an image: **one copy out of the GPU and one back
+  the counted run, see §Results), so the square shows a **crop**: of the 1142 × 1785 frame, 1080 × 1080 in portrait
+  (57 % of its area) and 586 × 586 turned (17 %), with no fit, zoom or pan to reach the rest (*derived*, from the
+  sizes). A visit with the word `fit` paints the frame fitted instead (§Fit, 2026-12-25). The RGBA goes to Slint as an image: **one copy out of the GPU and one back
   in per paint** (*theory*: a cost the Compose trial, painting into the platform's surface, does not pay; Slint's
   `unstable-wgpu-30` feature would share our wgpu device and remove it, not tried here).
 * **The network's word.** Android: `android/NetworkWord.java` extends `ConnectivityManager.NetworkCallback`, as the
@@ -63,8 +65,9 @@ was painted from) and a screenshot (`android/run.sh`, `ios/run.sh`); `verdict.mj
 | --- | --- | --- |
 | first | the app opened on the series | frame 0 painted; its samples' xxh3 is the series' digest and its RGBA is `client/paint/reference.js`'s on them, byte for byte |
 | fill | wait for every frame | every frame decoded and checked exact by the core (`verify.rs`) |
-| drag | Android: `input swipe` along the slider, from its left end to its middle; iOS: the simulator takes no touch from the command line, so the app sends Slint pointer events to its own slider 15 s after the first paint (3 s in the try before the counted run) (said so in the verdict as "the app's own events") | a `moved` row, a frame other than 0 painted, exact as above |
+| drag | Android: `input swipe` along the slider, from its left end to its middle; iOS: the simulator takes no touch from the command line, so the app sends Slint pointer events to its own slider 15 s after the first paint (3 s in the try before the counted run) (said so in the verdict as "the app's own events") | a `moved` row, and the frame painted within 3 of where the drag lets go, exact as above: frame 28 of 56 for the swipe, which ends at the slider's middle, and 33 for the app's own press, which ends at 60 %, from the slider's layout as the tap's frame is (*corrected 2026-12-25*: "a frame other than 0" until then, which a one-frame move passed) |
 | tap (Android, added before the counted run; reported, not a pass condition) | `input tap` at three quarters of the slider | the frame painted, and which |
+| fit (added 2026-12-25 after the counted run; reported, not a pass condition) | a fourth visit on Android (upright, then turned) and a third on iOS with `fit`: the frame fitted to the square | its paint against `reference.js`'s fitted paint, worst code off, against the 1-code bound `../README.md` holds the fitted paint to |
 | return | Android: Home, then the activity started again; iOS: Settings launched, then the app | the same frame shown, its paint exact, the screenshot's square equal to it byte for byte |
 | rotate (Android) | `user_rotation 1` | the window wider than tall, the same frame painted at the new side, exact, the screenshot's square equal |
 | network (Android; run right after the fill, amended before the counted run) | `svc wifi disable`, 20 s, `svc wifi enable`, 20 s | a word from `NetworkWord` passed to the core, then a session dialled with cause `network` after it |
@@ -84,7 +87,13 @@ build.
 
 ## Results
 
-Protocol pushed at `f1ed349a7`. Counted run: GitHub Actions run 51817083202 on `61b7d89f9`, 2026-12-25; raw rows in
+Protocol pushed at `f1ed349a7`, amended at `d6e225ea5` (16:26:39 UTC). Counted run: GitHub Actions run 51817083202 on
+`61b7d89f9`, created 2026-12-25 16:48:38 UTC. *Corrected 2026-12-25 (its blind review):* the page's commit naming the
+tap step and the network step's place, `53c8edd2c`, was pushed at 16:48:45, **7 s after** the counted run was created;
+the code and the verdict it describes were pushed before (`b992b88af` 16:48:25, `61b7d89f9`). And the counting rule
+moved: the row's Resume at 15:34 counted "the first run after f1ed349a7 that can paint"; runs 51810944632 and
+51814362598 painted after it and became tries. Their verdicts are committed (`rust-app/try-*`), and none shows more
+than the counted run (Android's drag reached frame 1 or 2 there, 0 here). Raw rows in
 [`rust-app/run-51817083202/`](rust-app/run-51817083202/) (each step's `rows.json`, the verdicts, the step logs; the
 screenshots and paints left the run as its artifact, their hashes in `sums.txt`). Behaviour only (*measured*, emulator
 and simulator).
@@ -93,7 +102,7 @@ and simulator).
 | --- | --- | --- |
 | first: frame 0 exact, byte for byte against `reference.js` | holds | holds |
 | fill: 56 of 56 frames checked exact by the core | holds | holds |
-| drag along the slider | **fails**: `input swipe` from the slider's left end to its middle leaves the slice at 0 in all three visits (one `moved` row, at the press, none after); in the two tries it reached frame 1 or 2 | holds, with **the app's own events** (no system touch on the simulator): frame 35 of 56, exact |
+| drag along the slider | **fails**: `input swipe` from the slider's left end to its middle, where the slice should be about 28, leaves it at 0 in all three visits (one `moved` row, at the press, none after); in the two tries it reached frame 1 or 2, and in a second attempt of this run on the same commit 1, 1 and 0, which the check as first written passed (§The checks, corrected) | holds, with **the app's own events** (no system touch on the simulator): frame 35 of 56 (33 expected), exact, in both attempts |
 | tap on the slider (reported) | the system's tap at three quarters moves the slice to frame 41 of 56, exact, in all three visits | not run |
 | return after leaving | holds: same frame, paint exact, the screenshot's square equal byte for byte | holds, the same |
 | rotation | holds: the window 2400 × 1080, the same frame painted at 586 px, exact, the screenshot equal | not run |
@@ -101,27 +110,37 @@ and simulator).
 | *alter* (a sample changed) | caught: "samples differ from the frame's digest" at every step | caught, the same |
 | *deaf* (the word not passed on) | caught: the two words present, no re-dial | not run |
 
-**Lines by language** (non-empty, the app's own files, `lab/rust-app/`): Rust 459 (`lib.rs` 237 the window and the
-visit's rows, `viewer.rs` 146 the core's holder, `android.rs` 37, `ios.rs` 29, `main.rs` 10); Slint 51; **Java 14**
-(`NetworkWord.java`); the Android manifest 17 and the iOS property list 33 lines of XML; build scripts 38 lines of shell
-and 27 of Cargo; the runner and verdict 285 (not the app). The core it holds is `client/native`'s, unchanged. **Written
+**Lines by language** (non-empty, the app's own files at the counted run, `lab/rust-app/`): Rust 462 (`lib.rs` 237 the
+window and the visit's rows, `viewer.rs` 146 the core's holder, `android.rs` 37, `ios.rs` 29, `main.rs` 10, `build.rs`
+3); Slint 51; **Java 14** (`NetworkWord.java`); the Android manifest 17 and the iOS property list 33 lines of XML; build
+scripts 38 lines of shell and 24 of Cargo (*corrected 2026-12-25*: Rust 459 and Cargo 27 counted `build.rs` as Cargo); the runner and verdict 285 (not the app). The core it holds is `client/native`'s, unchanged. **Written
 by the toolkit, not by us**: Slint's Android backend carries `SlintAndroidJavaHelper.java`, 679 non-empty lines, which
 its build compiles with `javac` and `d8` and loads at run time from memory (S3: `build.rs`, `javahelper.rs`'s
 `InMemoryDexClassLoader`); so the APK holds Java even where we write none. On iOS: no line outside Rust but the
 property list.
 
 **Sizes** (*measured*, release, LTO): Android, `librust_app.so` 24.3 MB unstripped, `libdecode.so` 3.9 MB, the APK 12.1
-MB (x86_64 only); iOS, the simulator binary 19.6 MB (arm64, decoders linked in). Both carry Skia: Slint's iOS guide names
+MB (x86_64 only); iOS, the simulator binary's disk use 19 556 KiB by `du -k`, 20.0 MB (arm64, decoders linked in; a
+disk use, not a file size as Android's are; *corrected 2026-12-25* from "19.6 MB"). Both carry Skia: Slint's iOS guide names
 the Skia renderer (S1), and its Android backend depends on `i-slint-renderer-skia` alone (S3, its `Cargo.toml`).
 
 **Found on the way** (the two tries before the counted run, verdicts in `rust-app/try-*`): Skia's prebuilt Android
 library needs a newer libc++ than NDK 27's (`__hash_memory` not found at load), so the build takes the newest NDK
-offered (30.0 here) and links libc++ statically; a paint fitted to the square differed from the reference by up to 4
-codes (1:1 paints are exact, as the Compose trial found); on iOS the app's own press, dispatched while our tick held its
+offered (30.0 here) and links libc++ statically; a paint fitted to the square differed from the reference by up to 2
+codes at 1080 px and 4 at 586 px on the Android emulator and 1 on iOS (try 51810944632's rows), where `../README.md`
+holds the fitted paint to 1 code, so the counted run paints 1:1 (exact, as the Compose trial found) and the fitted
+paint is its own step since (§Fit); on iOS the app's own press, dispatched while our tick held its
 state, re-entered it through Slint's callback and the app died (ours, fixed); the emulator's own "System UI isn't
 responding" dialog took a swipe and covered two screenshots (closed before each step since); an idle viewer lets its
 session go (`view.rs` `sessions`), so a network word after that dials nothing, by design: the network step runs while
 the session is up.
+
+**Seen in the review** (2026-12-25, *measured* on the counted run's screenshots and a second attempt's rows): the
+slider's track right of the handle is drawn black on the black window (every pixel `(0, 0, 0)` from the handle to the
+end, both systems), so where the series ends is read from the label alone; and on iOS the first step can be kept after
+the app's own press (the second attempt's *alter* visit: first paint at 3.96 s, kept after the press at 18.98 s, at
+frame 35), which there was caught anyway but on a plain visit would fail the first check for the runner's timing, not
+the app's.
 
 **Verdict, with its scope.** On one emulator and one simulator, behaviour only: a window in Rust alone paints the
 series exact on both, comes back exact after leaving, survives a rotation on Android, and re-dials on the system's word
