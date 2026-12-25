@@ -1213,6 +1213,10 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | LINK-IPHONE-LEAN-REVIEW | 12-25 16:40 | LINK-IPHONE-LEAN done | blind, §Reviews; not merged | 12-29 12:00 |
 | VIEWER-SCROLL-HOLD-FIX (appended by LINK-IPHONE-LEAN, 12-25: our viewer holds its main thread for most of a scroll on the iOS simulators, up to 476 ms) | 12-25 21:20 | — | `claude/viewer-scroll-hold-fix` from `claude/release-v0`; the cause found beside an empty page, then removed; a draft PR into `claude/release-v0` | 12-29 20:00 |
 | VIEWER-SCROLL-HOLD-FIX-REVIEW | 12-25 21:20 | VIEWER-SCROLL-HOLD-FIX done | blind, §Reviews; not merged | 12-29 23:00 |
+| LINK-IPHONE-LEAN-FIX (appended by VIEWER-SCROLL-HOLD-FIX, 12-26: §Results 3's hold was the probe's message channel; `product_test.sh` red on `app-session.js`) | 12-26 00:05 | — | `claude/link-iphone-lean`, commits on PR 923 | 12-29 12:00 |
+| LINK-IPHONE-LEAN-FIX-REVIEW | 12-26 00:05 | LINK-IPHONE-LEAN-FIX done | blind, §Reviews; PR 923, not merged | 12-29 20:00 |
+| WORKER-PORT-WAIT-IOS (appended by VIEWER-SCROLL-HOLD-FIX, 12-26: does each message between our two workers wait on WebKit's networking process on iOS) | 12-26 00:05 | — | `claude/worker-port-wait-ios` from `claude/viewer-scroll-hold-fix`; a CI job on the simulators, one evidence page; a draft PR into `claude/viewer-scroll-hold-fix` | 12-29 20:00 |
+| WORKER-PORT-WAIT-IOS-REVIEW | 12-26 00:05 | WORKER-PORT-WAIT-IOS done | blind, §Reviews; not merged | 12-29 23:00 |
 | PAGE-THROUGH-OUR-PROXY (the app-routes session, 12-25: the page untouched, its bytes carried by our own connection) | 12-25 16:40 | — | `claude/page-through-our-proxy` from `claude/app-docs-gather`; the smallest trial on both systems, one evidence page; a draft PR into it | 12-28 12:00 |
 | PAGE-THROUGH-OUR-PROXY-REVIEW | 12-25 16:40 | PAGE-THROUGH-OUR-PROXY done | blind, §Reviews; not merged | 12-29 12:00 |
 | PAGE-THROUGH-OUR-PROXY-FIX (appended by PAGE-THROUGH-OUR-PROXY-REVIEW, 12-25: B1 the server end's address and safety claims against the rows and the code) | 12-25 19:50 | — | `claude/page-through-our-proxy`, a commit on PR 909 | 12-29 12:00 |
@@ -10341,5 +10345,44 @@ As §Reviews.
 *Found:* `docs/transport/evidence/native-transport-arms.md` §12.6 on `claude/native-transport-arms-change` (e18b94876), run 51855914214: at Wi-Fi lost with mobile data up, `lab/switch-client`'s reconnect heard of the change from the route while Wi-Fi's address was still listed, so it took the loss for Wi-Fi's appearing, opened the new connection first and left frame 8 on the old one (`keep conn=0 frames=[8]`), which gave it up only at quinn's 30 s idle timeout, 10 of 10; added wait 23.85 s. The phone sitting's arm `D1` (`docs/queue/PHONE-PLAN-NATIVE/page.md` B3) is the same make-before-break: **B3 does not run before this row and its review are done.** *Decides:* | after a loss the reconnect ends the fill within the time of a dial and the frames owed | B3 runs on that commit | ; | it does not | the line that stops it, and B3 without `D1` |. *Plan, simplest first.* Read why the emulated trials did not show it (which event came first there). The rule: a frame owed on the old connection is asked again on the new one as soon as the new one is ready, whatever the change was called, or the old one is given a short bound; choose the one with less code and say what it costs in bytes sent twice when Wi-Fi merely appears. A test that gives the loss in the order the emulator gave it, failing today; the mutant is the rule taken out. Then the cell of §12 for the reconnect alone, five rounds on the emulator, beside the migration. Say whether the native sessions of the app trials (`compose`, `rn`, `flutter`, the lean ring's carrier) hold the same rule, by reading. Emulator only: behaviour, no phone time.
 
 ### RECONNECT-KEEPS-DEAD-WIFI-REVIEW
+
+As §Reviews.
+
+### LINK-IPHONE-LEAN-FIX (appended by VIEWER-SCROLL-HOLD-FIX, 2026-12-26)
+
+*Found:* `docs/app/evidence/viewer-scroll-hold.md` §Results and §Verdict (on `claude/viewer-scroll-hold-fix`, run
+51860602448): the load visit's `MessageChannel` loop waits 0.02–0.67 of its time on an empty page with no script, while
+a loop of the window's own messages sees the main thread free 0.98–1.00 there and 0.88–0.96 while our viewer scrolls;
+WebKit delivers each port message after a round trip to its networking process (*theory*, its §Theory). And CI's gate on
+PR 928 fails at `client/transport/ts/product_test.sh`: `build.sh --product` now writes `app-session.js`, which that test
+refuses. *Plan, simplest first.* (1) Correct `leanest-link-on-the-iphone.md` §Results 3 and every line resting on it
+(its §What it changes, §For the owner, the line doc) in place, as `docs/adr/disk-access.md` §2 does: what was claimed,
+what the empty-page control and the second probe showed, a link to `viewer-scroll-hold.md`; no number of §Results 3
+given as our viewer's hold. Check whether §Results 1's "held" arms used the same loop to hold or to time anything; say so
+either way. (2) `product_test.sh`: the product build names three bundles if `head.js`'s `app` client is the product's
+(say which, with the line that decides it); its claim and its check changed together; the mutant is the old list.
+*Decides:* | the correction and the gate | PR 923 ready again |.
+
+### LINK-IPHONE-LEAN-FIX-REVIEW
+
+As §Reviews; also run `product_test.sh` and read CI's gate on the tip.
+
+### WORKER-PORT-WAIT-IOS (appended by VIEWER-SCROLL-HOLD-FIX, 2026-12-26)
+
+*Found:* `docs/app/evidence/viewer-scroll-hold.md` §Verdict, *Open*: on the iOS simulators a `MessageChannel` loop on
+the page waits longer while our viewer scrolls (0.65–0.87) than on an empty page (0.14–0.40), the main thread being free
+0.88–0.96 of that time; our downloader and view worker talk over a `MessageChannel` (`client/view/view.js` `View.dial`),
+and WebKit's `WebMessagePortChannelProvider::takeAllMessagesForPort` asks the networking process before each delivery
+(*theory*, WebKit `e3a486c029c5`). *Plan, simplest first.* (1) Theory first: quote WebKit's source on a port between two
+dedicated workers of one page (does it take the same path; is a worker's `postMessage` to its parent in-process?), and
+say what the viewer sends on that port per frame. (2) The smallest measurement that decides: on the same job as
+`viewer-scroll-hold.yml`, a page with two workers sending the viewer's frame sizes (an ask, a 1.2 MB frame) over a
+`MessageChannel` against the same through the page by `Worker.postMessage`, interleaved, seeded, the page idle and
+scrolled; one clock (the receiving worker's, stamped by the sender through `performance.timeOrigin` as
+`leanest-link-on-the-iphone.md` §Protocol does). Pushed before the counted run. *Decides:* | the port adds a wait per
+message that the other way does not | a fix row: the simplest join of our two workers that skips it, what it removes |
+; | no difference beyond noise | nothing to change; said in the page |. Simulators: behaviour and order, no phone's time.
+
+### WORKER-PORT-WAIT-IOS-REVIEW
 
 As §Reviews.
