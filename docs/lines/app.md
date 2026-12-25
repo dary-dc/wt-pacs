@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-25 (WKWebView dials by `serverCertificateHashes` with no CA trusted; §13's steps in WKWebView pass on a simulator; the slider reversed on WebView 120, an emulator's preview image; WebTransport in WKWebView and Lockdown Mode run on a simulator; each way judged on cost, upkeep and exposure; the page's needs against every way, and run on emulators and simulators). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-25 (the product's features by route; WKWebView dials by `serverCertificateHashes` with no CA trusted; §13's steps in WKWebView pass on a simulator; the slider reversed on WebView 120, an emulator's preview image; WebTransport in WKWebView and Lockdown Mode run on a simulator; each way judged on cost, upkeep and exposure; the page's needs against every way, and run on emulators and simulators). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -50,6 +50,10 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   unlisted Android 15 previews `x86_64-VanillaIceCream_r01` to `_r03` ship 120 and 122 (found by the blind review,
   corrected in place in `probe.md` §Item 13). Run on `_r01` against API 36 (Verdict 6, 51723279595): the slider upright
   and draggable on 120 but bottom to top; the inset 0 below 135 (120, 133), read on 162. Reviewed blind 2026-12-25: no blocker, ready to merge at `a141bcea8`; three wording minors (`docs/queue/OLD-WEBVIEW-SLIDER-FIX-REVIEW/findings.md` on the work ledger). Owner: accept the reversed slider or floor 124.
+
+* **The product's features by route, our Rust holding the connection** (2026-12-25): [`../app/evidence/features-native-routes.md`](../app/evidence/features-native-routes.md),
+  19 features of today's viewer and 10 wanted against A, B and six no-page routes; read, not run; `claude/features-native-routes`,
+  a draft PR into `claude/app-features-by-route`; its blind review FEATURES-NATIVE-ROUTES-REVIEW next.
 
 ## Owed
 

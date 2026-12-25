@@ -4,7 +4,8 @@ A subproject started 2026-12-23 at the owner's word; documents and lab trials on
 Android and Apple devices, so that it goes on across a network change. It starts from zero and is not the October
 native client ([`../native/README.md`](../native/README.md)), whose goal was a faster client than the browser's. The
 evidence: [`evidence/ways-into-an-app.md`](evidence/ways-into-an-app.md) (*WA*); each way judged on what it keeps, costs,
-rests on and exposes: [`evidence/routes-compared.md`](evidence/routes-compared.md). The work in flight:
+rests on and exposes: [`evidence/routes-compared.md`](evidence/routes-compared.md). Which of the product's features each route with our own transport gives, and what
+each writes to equal today's viewer: [`evidence/features-native-routes.md`](evidence/features-native-routes.md) (read, 2026-12-25). The work in flight:
 [`../lines/app.md`](../lines/app.md).
 
 ## The goal
