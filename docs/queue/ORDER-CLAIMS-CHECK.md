@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 22:08 UTC
-heartbeat: 2026-12-25 22:08 UTC
+heartbeat: 2026-12-25 22:10 UTC
 by: 8zGrc7M9
 outputs: (none yet)
 
@@ -21,6 +21,7 @@ Decided: whether each of four claims holds in the code at `claude/release-v0` (f
 
 ## Resume
 
+2026-12-25 22:10 UTC: 22:25 code read (controller, store, downloader serveWant, planner, link, pipeline, read_path). Next: branch claude/order-claims-check from claude/release-v0, a node test driving controller+store+downloader with a fake transport.
 2026-12-25 22:08 UTC: claimed. Next: the brief.
 
 ## Result
