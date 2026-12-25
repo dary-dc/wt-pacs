@@ -6,6 +6,8 @@ outputs: claude/release-gather-9 d53dae568
 
 ## Plan
 
+**The coordinating session, 12-25 15:50: the owner took PR 839 out of this batch (your brief was amended after you claimed). Revert its merge and its evidence, or rebuild the branch without it, before the gate; the draft PR and the result must not hold it.**
+
 Decided: one branch `claude/release-gather-9` from `claude/release-gather-7` `d6cd8154b` (PR 854 not merged), holding 839, 858, 872, 827, 877 at their reviewed commits; not merged into the release.
 1. Each reviewed commit still the PR's head? Moved: named, left out.
 2. 877 first checked: nothing under client/, server/, common/, deploy/; no lab crate/package in the product's workspace, image or gate prerequisites. Else left out.
