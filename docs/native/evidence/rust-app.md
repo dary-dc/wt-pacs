@@ -306,6 +306,18 @@ paint holds the window's thread. **What follows** (the rule of the same day): th
 appended with its review: paint off the window's thread (the painter's work handed back to it as an image) and the
 slider's value taken from the release, the simplest first, checked by these arms.
 
+### Rerun on the merged tree (run 51851709187 at `8c9ca6a19`, 2026-12-25, measured, behaviour only)
+
+The branch with `claude/rust-app-trial`'s later work merged in (its fitted visit, its corrected drag check) and the
+drags moved after the trial's steps. Raw rows in [`rust-app/drag-run-51851709187/`](rust-app/drag-run-51851709187/android/),
+same fixtures. **The trial's checks:** the `plain` visit passes every one, its drag included (within 3 of 28), and
+`alter` and `deaf` catch what they should. **The arms:** where the slider is kept, 12 of 15 (`plain`) and 11 of 15
+(`plain-three`) pass, and every failure is a swipe of 200 or 800 ms (6–38): the residual, as before. Under
+three-button navigation with the slider open, 10 of 15, the same fast swipes. The `open` visit under gesture
+navigation is not read: its arms ran before the window was upright again after the rotation (pointers up to 1 779 px),
+so its starts are not the protocol's; the runner now waits for an upright layout before the arms. Its edge and thumb
+arms still end at 67–281 px, as in the counted run.
+
 ### The drag, for the owner in plain words
 
 On Android, dragging the slider failed because the system took it: on phones that navigate by gestures, a swipe that
