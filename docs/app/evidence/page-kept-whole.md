@@ -6,6 +6,10 @@ and `claude/page-through-our-proxy` merged in). Nothing built, run or timed here
 **theory**, **derived**, **measured** (emulators, simulators and runners: behaviour, or ratios between arms on one
 machine; never a phone's time).*
 
+*Corrected 2026-12-25, after its review:* §1's defence of the loopback did not hold on Android, where the page server is
+a loopback socket too, and the port 0 it named would have moved the page's origin at each launch; §4's Kotlin is now
+counted from named lines; the first usable version now includes noticing (§6). The answer holds.
+
 ## The decision
 
 The route wanted: **our web client kept whole, only the transport native**, so that the app falls away when browsers
@@ -17,8 +21,8 @@ carry a better WebTransport and nothing is ported back.
 | it does not | what makes it large, named |
 
 **Answer (derived, provisional on a phone): it fits.** The first version needs no line of the page's transport
-changed. Its native part is one Rust library shared by both systems, about 275 lines when finished, of which 220 exist
-today as `lab/loopback-relay`. Around it sit about 100 lines of Kotlin and about 70 of Swift, most of them the shell
+changed. Its native part is one Rust library shared by both systems, about 285 lines when finished, of which 220 exist
+today as `lab/loopback-relay`. Around it sit about 120 lines of Kotlin and about 70 of Swift, most of them the shell
 that serves the page. What would make it large is named in §7. None of it is the link.
 
 ## 1. The link on each system, and its fallback
@@ -28,7 +32,7 @@ emulator and one iOS 26.2 simulator, *measured* ratios):
 
 | | the link chosen | measured against the bar | its alternative, and why it waits |
 | --- | --- | --- | --- |
-| Android | **the loopback WebSocket**: the page's existing `ws` client to the native part on `127.0.0.1` | 0.96 and 1.02 × the page's own WebTransport in processor a GiB (decode on: 0.94, 1.00): within the 10 % bar, the leanest of three | the **port** (`app-session.ts`): 1.18 × after LINK-CARRIER-OFF-MAIN, ~1.1 s a GiB left on the UI thread by Chromium's own send (*source*: `AppWebMessagePort`, quoted there). **Shared memory**: fewest copies (1 + D, `link-share-or-pass.md`, *derived*), but 1.30 × in total and an alpha library (androidx.webkit 1.19.0-alpha04, `shared-memory-one-copy.md`) |
+| Android | **the loopback WebSocket**: the page's existing `ws` client to the native part on `127.0.0.1` | 0.96 and 1.02 × the page's own WebTransport in processor a GiB (decode on: 0.94, 1.00): within the 10 % bar, the leanest of three | the **port** (`app-session.ts`): 1.18 × after its carrier moved off the main thread, ~1.1 s a GiB left on the UI thread by Chromium's own send (*source*: `AppWebMessagePort`, quoted there). **Shared memory**: fewest copies (1 + D, `link-share-or-pass.md`, *derived*), but 1.30 × in total and an alpha library (androidx.webkit 1.19.0-alpha04, `shared-memory-one-copy.md`) |
 | iOS | **the loopback WebSocket** as well | the scheme 1.07 and 1.03 × the loopback (simulator): the two alike; the page's own WebTransport not testable there | the **scheme** (one `didReceive` a frame, `leanest-link-on-the-iphone.md`): no socket to reopen at a return, the page's main thread in its path as in every way |
 
 Why the loopback on both, though the scheme and the port carry no socket: it is the only link that **changes no line of
@@ -41,11 +45,40 @@ costs, from *WA* §5.13:
   The page re-dials the loopback as it re-dials any closed session (`downloader.js`, the survival deadlines). And
   "on iOS every way re-dials after a long absence" anyway (`docs/app/README.md`). So this costs one loopback
   round trip, and the native part's own re-dial only where iOS took that socket too (*theory*).
-* **A port other apps can dial.** A local app could read frames through it. It could reach the server as well: the
-  server authenticates no client (`page-through-our-proxy.md` §4, as corrected). The worse case is the other way
-  round: an app already holding a fixed port could serve the page false frames (*theory*). The first version binds
-  port 0, so the system assigns a port no one held before. It names that port only in the transport file it serves
-  itself, and it puts a secret made at each launch in the `ws_url` (*theory*, design only; §6 step 4).
+* **Ports other apps can dial** (*corrected 2026-12-25*). A local app could read frames through the relay, and reach
+  the server as well: the server authenticates no client (`page-through-our-proxy.md` §4, as corrected). On Android
+  the page server is a loopback socket too: `AssetServer.kt` on `127.0.0.1:47200` answers any `GET`, the series
+  metadata (`/series/`) and the transport file included. So a secret named only in that file protects nothing there,
+  and an app already holding 47200 would serve the whole page (*derived*, from the code). On iOS the page is served
+  in-process (`WKURLSchemeHandler`); only the relay is a socket. The first version (*theory*, design only; §6 step 4):
+  * **The page server keeps its fixed port, and the app ends with a message if the bind fails.** The page's origin
+    is `http://127.0.0.1:47200`; a port that moved would empty its origin's storage at each launch: the frame cache
+    (OPFS, `client/transport/cache.js`), IndexedDB (`downloader.js`) and `localStorage` (presets, usage choices).
+    Once bound, no other app can share the port. *Source*, socket(7), `SO_REUSEPORT`: "To prevent port hijacking, all
+    of the processes binding to the same address must have the same effective UID", and each Android app has its own.
+    A squat before launch shows the reader an error, never a false page.
+  * **One token made at each launch, required at both doors.** The relay binds port 0 and refuses an upgrade whose
+    query lacks the token; the transport file names that port and the token in its `ws_url`, on both systems alike.
+    On Android the app also gives the token to the web view as a cookie (`CookieManager.setCookie`, `HttpOnly`,
+    before `loadUrl`), and `AssetServer` refuses a request without it. The transport file and the metadata are then
+    the web view's alone, and a browser on the phone dialling 47200 is refused too: its cookies are not the app's.
+
+  Why the cookie reaches every request of the page (*source*, read 2026-12-25; *theory* for the WebView until step 4's
+  check). RFC 6265 §8.5: "Cookies do not provide isolation by port. If a cookie is readable by a service running on
+  one port, the cookie is also readable by a service running on another port of the same server." Fetch: a request's
+  credentials mode "Unless stated otherwise, it is "same-origin"", and then "Append a request `Cookie` header for
+  httpRequest". HTML's `WorkerOptions`: "RequestCredentials credentials = "same-origin"", so a module worker's graph
+  carries it, the nested decoder workers whose imports `shouldInterceptRequest` missed included
+  (`viewer-in-app-shell.md` setup run 5). `CookieManager.setCookie`: "The value parameter must follow the format of the
+  Set-Cookie HTTP response header", and "If specifying a value containing the "Secure" attribute, url must use the
+  "https://" scheme": the cookie is set without `Secure` on the `http` origin.
+
+  | form, simplest first | ruled out or kept |
+  | --- | --- |
+  | (1) the fixed page port, its bind checked; the cookie at the page server; the token in the relay's query | **kept**: one check at each door, the relay's the same on both systems |
+  | (1′) the cookie at the relay as well | works by the standard (the WebSocket request's "credentials mode is "include"", WHATWG WebSockets; RFC 6455 §4.1, "cookies [RFC6265]"), but iOS would then need the cookie in its own store too; the query needs nothing per system |
+  | (2) the transport file and metadata through `shouldInterceptRequest`, the page still over loopback | two ways of serving in one app, and the page server must then hold no secret by rule rather than by a check; interception stops at nested workers (setup run 5, *derived*). The fallback if step 4's check fails |
+  | (3) no page server: the whole page through `shouldInterceptRequest` | ruled out by setup run 5: the nested worker's imports bypass it, the reason `AssetServer` exists |
 
 The scheme and the port stay where they are (lab branches, PRs 899, 910, 923, reviewed). Each is the next link to try
 **only if** the phone's kit (`link-total-cost.md` §On a phone, the S23, under 25 minutes) puts the loopback over the
@@ -57,11 +90,16 @@ bar.
 and ended exact 5 of 5. Its first picture came at about 4.4 s, against 0.33 to 0.54 s otherwise: Chromium's 4 s
 handshake timeout behind a swallowed dial (`websocket-fallback.md` §B, once a day a host).
 
-**What the native part does today (derived, from code at `b9af2ae54`).** `carrier/src/lib.rs` `run` and
-`lab/loopback-relay` call quinn's `connect` with no deadline of their own. quinn-proto 0.11.19 arms the idle timer at
+**What the native part does today (derived, from code at `b9af2ae54`).** `lab/viewer-shell/android/carrier/src/lib.rs` `run`
+(the port's carrier, which the first version drops) and `lab/loopback-relay` call quinn's `connect` with no deadline of
+their own. quinn-proto 0.11.19 arms the idle timer at
 the first ack-eliciting packet sent: `cmp::max(timeout, 3 * self.pto(space))` (`connection/mod.rs:1991`, from
 `packet_builder.rs:243-245`). The default is 30 s: `max_idle_timeout: Some(VarInt(30_000))` (`config/transport.rs:376`).
-So a swallowed dial ends at 30 s, not 4 s. Nothing in the app falls back:
+So a swallowed dial ends at 30 s, not 4 s. The relay accepts the page's WebSocket (`lab/loopback-relay/src/main.rs:96`)
+before it dials QUIC (`:109-112`), so on such a network the page sees an open session that stays silent. Its stall
+watch (`stallMs: 3000`, `downloader.js:31` on `claude/release-v0`) condemns it and re-dials, up to `tries: 6`, each
+re-dial a new handshake left running to quinn's 30 s: the page ends on its own tries, not at one 30 s timeout
+(*derived*). Nothing in the app falls back:
 
 * `head.js` names a fallback only for `client === "ts"`: `fallback: client === "ts" ? CLIENTS.ws[0] : undefined`.
 * `app-session.ts` never marks a dial `unreached`, which `dialEither` needs before it tries the other carrier.
@@ -74,7 +112,7 @@ Its fix is step 3 of the first version (§6), not a row of its own.
 | | the native part tells the page, the page dials its own WebSocket | the native part carries TCP too |
 | --- | --- | --- |
 | page | `head.js` names a fallback for the link's client; the link's close says "unreached"; the app's CSP names the server's `wss` origin (`MainActivity.headers`: today only when the client is `ts`) | nothing |
-| native | its own dial deadline; a close with a reason | its own dial deadline; on a miss, a WebSocket to the server's existing endpoint. Both sides speak `docs/WIRE.md` §The WebSocket mapping, so the relay passes bytes through. About 30 lines of Rust; `tokio-tungstenite` is already the relay's (*theory*) |
+| native | its own dial deadline; a close with a reason | its own dial deadline; on a miss, a WebSocket to the server's existing endpoint. Both sides speak `docs/WIRE.md` §The WebSocket mapping, so the relay passes bytes through. About 30 lines of Rust and one dependency change: the relay's `tokio-tungstenite` is `default-features = false, features = ["handshake"]` (`lab/loopback-relay/Cargo.toml`), with no client and no TLS, so a `wss` upstream adds `connect` and a rustls feature (`rustls-tls-native-roots` or `rustls-tls-webpki-roots`, the crate's 0.28 features) and step 2's CA verification (*theory*, still small) |
 | keeps | the page's own noticing only | the native part's noticing and choice of network on the TCP path too |
 
 **With the loopback link, the native part carrying TCP is simpler.** The page stays as it is, and the fallback keeps
@@ -116,29 +154,33 @@ On iOS, steps 1 and 2 are also the noticing Safari does not give the page: the l
 
 ## 4. What is Rust and shared, what is Kotlin and Swift
 
-*Rule:* lines that are not blank and not comments, Rust cut at `mod tests {`, counted at `b9af2ae54` by
-`git show b9af2ae54:<path>` and a reader of that rule (the same rule as `viewer-in-tauri.md` §Count).
+*Rule:* lines that are not blank and not comments, Rust cut at the `#[cfg(test)]` above `mod tests {` (neither
+counted), counted at `b9af2ae54` by `git show b9af2ae54:<path>` and a reader of that rule (the same rule as
+`viewer-in-tauri.md` §Count). For Rust: `sed '/^#\[cfg(test)\]$/,$d' | grep -vcE '^\s*$|^\s*//'`; for Kotlin:
+`grep -vcE '^\s*$|^\s*(//|/\*|\*)'`.
 
 | part | today in the lab (counted) | in the first version |
 | --- | --- | --- |
-| Rust, shared by both systems | `lab/loopback-relay/src/main.rs` 220 (WebSocket on loopback ↔ raw QUIC). The Android carrier `carrier/src/lib.rs` 310 (the port's and shared memory's link, not needed) | the relay as a library: 220 + the TCP path ~30 + the deadline and the network memory ~15 + a start/stop entry ~10: **about 275** (*theory* for the additions) |
+| Rust, shared by both systems | `lab/loopback-relay/src/main.rs` 220 (WebSocket on loopback ↔ raw QUIC). The Android carrier `carrier/src/lib.rs` 310 (the port's and shared memory's link, not needed) | the relay as a library: 220 + the TCP path ~30 + the deadline and the network memory ~15 + a start/stop entry ~10 + the token's check in the upgrade's callback (`main.rs:97-100` already reads the query) ~8: **about 285** (*theory* for the additions) |
 | Rust, per system | `carrier/src/android.rs` 133 (JNI for the port and the ring, not needed) | a start/stop and a "network changed" call, JNI on Android and C on iOS: about 20 each (*theory*) |
-| Kotlin | `MainActivity.kt` 232, of which about 100 are the lab's visits (drive, poll, notes, console, progress) and about 25 the port's `givePort`; `AssetServer.kt` 36; `Carrier.kt` 39 and `Native.kt` 14 (the port's) | the page server 36 + the activity's shell (web view, allowlist, headers, file types) about 60 + the network callback and the JNI calls about 15: **about 110** |
+| Kotlin | `MainActivity.kt` 232: 128 the lab's visits (drive, poll, notes, console, progress, channels, the lab's certificate), 42 the port's (`givePort`, its script, its imports), 62 the shell (web view, allowlist, headers, file types); `AssetServer.kt` 36; `Carrier.kt` 39 and `Native.kt` 14 (the port's) | the page server 36 + its cookie check ~3 + the shell 62 + the token, its cookie and the checked bind ~5 + the network callback and the JNI calls about 15: **about 120** |
 | Swift | `Shell.swift` 239 and `Channels.swift` 188, mostly the lab's visits; the shell's own part about 50 (`viewer-in-tauri.md` §Count) | the scheme serving the page about 50 + the path monitor and the C calls about 20: **about 70** (*theory*) |
 | the page | `app-session.ts` 191, and 58 lines in `downloader.js` for the port and shared memory | **0** in the transport: the `ws` client as shipped. The transport file is the app's, naming the loopback `ws_url` and `"client": "ws"`, which `head.js` honours |
 
-*Checked by:* the trial's counts above recomputed at `b9af2ae54`. The lab share of `MainActivity.kt` comes from
-deleting its visit-only lines and counting the rest: 134, comment lines included. The ~100 is that remainder taken
-from 232, by hand.
+*Checked by:* the trial's counts above recomputed at `b9af2ae54`. `MainActivity.kt`'s split, by its line numbers there
+(*corrected 2026-12-25*, replacing a count by hand): the lab's are `4;6;8-14;19;24;33;35;37-41;43;47-49;54;56-58;60;65-75;77;79;82-88;101-110;151-155;163-175;177-244`,
+the port's `16-18;36;61-64;112-149;158;248-249;252-254`; the 62 left are counted by `sed` deleting both lists and the
+Kotlin rule above. Two of them change in the first version (55, the page's path alone; 59, the allowlist called
+alone) and none is added by the split.
 
-**If the system's own client ties, the native part shrinks.** The control arms of NATIVE-TRANSPORT-ARMS
-(`native-transport-arms.md`, PR 900, reviewed, the verdict holding; Linux runners, a 20 Mbit/s relay, no phone and no
+**If the system's own client ties, the native part shrinks.** The control arms of `native-transport-arms.md`
+(PR 900, reviewed, the verdict holding; Linux runners, a 20 Mbit/s relay, no phone and no
 change):
 
 * HTTP/3 (hyperium's on quinn) ties our QUIC on the fill and jumps in 0.31–0.60 of its time.
 * Our own QUIC without a browser is at least as good as the page's WebTransport.
 
-Neither arm was the system's own client (HttpEngine, URLSession). If NATIVE-TRANSPORT-ARMS-CHANGE (running) shows one
+Neither arm was the system's own client (HttpEngine, URLSession). If the comparison of those clients at a change (running) shows one
 moving or re-dialling as well as quinn at a change, the relay's upstream can be that client in Kotlin and Swift: no
 Rust in the app at all, two small native parts, and an HTTP/3 door at the server (*theory*). Until then the first
 version keeps the one Rust part.
@@ -156,8 +198,11 @@ version keeps the one Rust part.
 * **Building with no Mac.** Both trials build on GitHub's runners already (`ios/run.sh` on `macos-15`; Gradle on
   Linux). Signing needs the stores' accounts: Apple at 99 USD a year, Google Play at 25 USD once
   (`docs/native/README.md` §5, sourced there). It also needs their keys as CI secrets, which this repository's lab
-  workflows may not hold (the queue's §CI machines). So a release workflow is the owner's to allow (*theory*: Apple's
-  and GitHub's signing pages not read here).
+  workflows may not hold (the queue's §CI machines). So a release workflow is the owner's to allow. GitHub documents
+  signing on its macOS runners (*source*, "Sign Xcode applications", read 2026-12-25): "The signing process involves
+  storing certificates and provisioning profiles, transferring them to the runner, importing them to the runner's
+  keychain, and using them in your build." Its `.p12` is exported "from Xcode", so making the certificate itself with
+  no Mac is not sourced here (*theory*; Apple's pages not read).
 * **Updating.** The page is bundled and updates with the app. On iOS, App Review 2.5.2 and 4.7.2 make the bundled page
   the safe reading (`app-shell-options.md` §6, sourced). The page still updates in the browser on its next load.
 * **What the page changes:** nothing in its transport (§4). The app serves the transport file the page already reads,
@@ -185,11 +230,16 @@ Each step says what it depends on and how it is checked. The order gives a usabl
 3. **The UDP-dropped path**: a 1 s deadline, then the WebSocket upstream, remembered by network. Depends on 2.
    *Checked:* a runner with UDP dropped (`websocket-fallback.md`'s rig) gives a first picture by about 1 s plus the
    WebSocket's round trips; a mutant without the deadline fails at 30 s.
-4. **Android's shell**: the page server on port 0, the allowlist, the headers, the relay through JNI, and the per-launch
-   secret. Depends on 2. *Checked:* the `link-ring-lean` workflow's passes on the emulator, `ws` link, every frame exact.
-   **First usable version: steps 1–4**, the S23 and its kit next.
+4. **Android's shell**: the page server on its fixed port, the app ending if the bind fails; the allowlist, the headers;
+   the relay through JNI on port 0; the per-launch token in the relay's query and as the cookie the page server
+   requires (§1). Depends on 2. *Checked:* the `link-ring-lean` workflow's passes on the emulator, `ws` link, every
+   frame exact; while the page fills, a `curl` from `adb shell` to the page server and to the relay is refused; a run
+   with the cookie not set fails at the first load (the web view sends the cookie, or the check is not there).
 5. **Noticing and re-dial on Android** (§3, 1–2). Depends on 4. *Checked:* the emulator's Wi-Fi switches
    (`wifi-loss-on-android.yml`), then the phone's sitting.
+   **First usable version: steps 1–5** (*corrected 2026-12-25*: noticing cannot be left out, below; without it the
+   reader at a network change gets the browser's recovery, the page's 3 s stall watch and its re-dial), the S23 and its
+   kit next.
 6. **iOS's shell**: the scheme serving the page, the relay through C, the path monitor. Depends on 2 and 5's design.
    *Checked:* the `link-iphone-lean` workflow's visits on the simulators; an iPhone owed for any time.
 7. **The release workflow** that signs and uploads both, if the owner allows its secrets. Depends on 4 and 6.
@@ -199,8 +249,14 @@ Each step says what it depends on and how it is checked. The order gives a usabl
 **Can be left out of a first version:** shared memory, the port and the scheme carriers, migration, the ready
 connection, 0-RTT, the system HTTP/3 client, Tauri, iOS (until an iPhone is at hand, `decision.md` step 4).
 **Cannot:** step 1 (no raw QUIC means no series), the page served from the app's origin with isolation, noticing (it
-is the point of the app), the UDP-dropped path (today's route shows nothing there), and the per-launch secret (a medical
-image from a squatting app).
+is the point of the app), the UDP-dropped path (today's route shows nothing there), and the per-launch token at both doors with the page server's
+fixed port, its bind checked (§1: a medical image read by another app, or a false page).
+
+**What iOS costs the reader** (`viewer-in-app-shell.md`'s verdict, *measured* on two simulator runtimes): the
+app-scheme page is never cross-origin isolated (the product starts without it, `client/transport/consumer.test.mjs`
+`aPageNotIsolatedStarts`), and below iOS 26 the frame cache lasts only the visit (`createWritable`, Safari 26, MDN's
+data quoted there), so each series fills again from the wire. A first iOS version names iOS 26 as its floor or that
+loss.
 
 ## 7. What would make it large
 
@@ -209,7 +265,7 @@ Theory, each with what would show it:
 * **The loopback over the bar on a phone.** The port's carrier then comes back: `app-session.ts` 191 lines, Kotlin 53,
   and on Android Chromium's UI-thread send. The kit on the S23 decides it.
 * **iOS's page on a device.** Its memory, its decode on one thread for good, the WebKit paint stall: `decision.md`
-  step 4. This is not the transport's size, but it may end the route on iOS.
+  step 4. Below iOS 26, no cache between visits; and never cross-origin isolated (§6). This is not the transport's size, but it may end the route on iOS.
 * **Migration's server side**, if a move earns its place on the phone: `quic-part-levers.md`'s steering. This is server
   work, not the app's.
 
@@ -217,17 +273,26 @@ Theory, each with what would show it:
 
 Every count is at `b9af2ae54`, by the rule in §4. Every ratio quoted is a reviewed page's: one API 36 x86_64 emulator
 (WebView 162), one iOS 26.2 simulator, or Linux runners. The one phone input is sitting A's A5 (one S23, one series).
-No iPhone and no Mac were used. Tauri's network API and Apple's and GitHub's signing pages were not read. Every
+No iPhone and no Mac were used. Tauri's network API and Apple's signing pages were not read. §1's sources (RFC 6265,
+Fetch, HTML, WHATWG WebSockets, `CookieManager`, socket(7)) were read 2026-12-25; whether this WebView follows them is
+step 4's check, not read in Chromium's source. Every
 "about" in §4's last column is *theory* until the code exists.
 
 ## In plain words, for the owner
 
 Yes: the app that keeps our viewer page whole and makes only the network part native can be small.
 
-Its native part is one piece of Rust that both phones share, about 275 lines, of which 220 already run in the lab. It
+Its native part is one piece of Rust that both phones share, about 285 lines, of which 220 already run in the lab. It
 takes the server's frames over our QUIC connection and hands them to the page over a WebSocket inside the phone. The
 page already speaks that WebSocket, so not one line of the page's network code changes. Around it, Android needs
-about 110 lines of Kotlin and the iPhone about 70 of Swift, mostly to show the page.
+about 120 lines of Kotlin and the iPhone about 70 of Swift, mostly to show the page.
+
+The review caught one thing wrong on Android, now corrected: there the app serves the page from a small server inside
+the phone, which other apps can reach too. So the app makes a fresh secret at each start, gives it only to its own web
+view, and both inside servers refuse anyone without it. The page server keeps one fixed port, so the viewer
+keeps its cache and settings between starts; if another app already holds that port, the app stops with a message
+rather than show anything. The first usable version now includes noticing a network change, which the page calls the
+point of the app.
 
 Of the ways tried, that inside-the-phone socket is the only one that cost no more than the browser's own connection on
 the test machines. The leaner-looking ways, Android's shared memory and its message channel, cost more in total, and
