@@ -203,3 +203,51 @@ below, and its rows here are not the verdict's.
 | `scheme` | on | 28.53 (28.33–30.00) | **1.03** (0.93–1.11) | 4.24 | 18.23 | 6.01 | 769 (721–788) |
 
 No miss on iOS: 20 of 20 visits exact, every frame at decode on matching its digest.
+
+## Results, Android again with the ring fixed: run RUN_B at `3ab256512`
+
+PENDING_B
+
+## Predictions against the results
+
+* **P1 refuted** for `ws` (0.96 ×) and `port` (0.99 ×): within 10 % of `wt` at decode off. The relay's QUIC and its
+  loopback hop cost about what the web view's own QUIC costs in the app's process (`wt`'s app 8.94 s a GiB, mostly its
+  `NetworkService` thread; `ws`'s app 4.02 and the relay 2.79). SHARED_P1
+* **P2 holds**: at decode on every link within 1.10 × (`ws` 0.94, `port` 1.00, SHARED_P2); decoding is two thirds of
+  every arm's processor.
+* **P3 holds**: `port` puts 2.58 s a GiB on the app's UI thread at decode off against `wt`'s 0.49 (5 ×), SHARED_P3.
+  At `port`'s 82.9 MB/s that is a fifth of the UI thread's time while a fill runs (*derived*: 2.58 s a GiB × 0.077 GiB/s).
+* **P4 refuted** for `port`: its peak PSS is 38 MiB over `wt`'s at decode off and 143 MiB at decode on, over the 32
+  predicted; `ws` within (−14 and +68 MiB at decode on: refuted there too). SHARED_P4
+* **P5 holds**: iOS's `scheme` within 1.2 × `ws` (1.07 decode off, 1.03 on).
+
+## Verdict (scope: one emulator and one simulator, ratios between arms on one runner, never a phone's time)
+
+VERDICT
+
+## Defects found, and their action
+
+* **The `app` client's telemetry threw on every app link** (a field hid the downloader's method): fixed on this
+  branch, a contract clause added (§Setup runs).
+* **The `app` client did not mark its session closed before reading what had already arrived**, a clause the release
+  added after the trial branched: fixed on this branch, the clause passing on the three app links.
+* **The shared memory's ring could write over unread bytes** (the skipped tail credited at the write): fixed at
+  `3ab256512` in `Carrier.kt`, the page's reader and the fake app; checked by the run above (RING_CHECK). No contract
+  clause catches it: in one JavaScript thread the fake app's reader always runs before its writer sees a credit, so
+  the lap never happens there; the emulator's decode-on visits are its check.
+* **The app's UI thread carries every message of `port` and `shared`** (`Carrier.kt` posts each through the main
+  looper): a fifth of the UI thread during a fill on the emulator, which a phone's scroll would feel. Its fix row is
+  appended to the queue: whether `WebMessagePortCompat` may be posted to from the reader's thread, and if so the
+  same arms again.
+* **Android's scheme carrier is not built**: not a defect; named as not run (§The arms).
+
+## Owed
+
+* The kit on the S23 (§On a phone), from a run at or after `3ab256512` (the kit of run 51829363867 carries the ring's
+  defect). Nothing here ran on a phone.
+* Android's scheme carrier, if `port` and `shared` both fail the bar on the phone.
+* iOS's own WebTransport as an arm once a runner has iOS 26.4.
+
+## In plain words, for the owner
+
+PLAIN
