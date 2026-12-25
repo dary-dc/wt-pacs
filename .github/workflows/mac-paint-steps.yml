@@ -1,0 +1,76 @@
+# §13's steps of where-safari-holds-the-asks.md on the product's viewer in WKWebView in a macOS app and in Safari, two
+# runner images; behaviour only. docs/queue/ENGINE-FIXES-FOR-THE-APP/page.md on claude/work-ledger
+name: mac-paint-steps
+
+on:
+  push:
+    branches: [claude/engine-fixes-for-the-app]
+    paths: [lab/devices/features-probe/mac-paint-steps.sh, lab/devices/mac-shell-probe/Probe.swift, .github/workflows/mac-paint-steps.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-paint-steps-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  CARGO_TERM_COLOR: never
+
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [macos-26, macos-15]
+    runs-on: ${{ matrix.image }}
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - name: GNU sha256sum and sed first, as scripts/patch_crate.sh expects
+        run: |
+          brew install coreutils gnu-sed
+          echo "$(brew --prefix coreutils)/libexec/gnubin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix gnu-sed)/libexec/gnubin" >> "$GITHUB_PATH"
+      - name: The server and the packer, built for macOS
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+          python3 lab/safari-session/macos_build.py
+          W=server/src/transport/websocket.rs
+          [[ $(grep -c 'set_tcp_user_timeout(Some(USER_TIMEOUT))' $W) == 1 ]] || { echo "TCP_USER_TIMEOUT call not in $W once"; exit 1; }
+          sed -i 's/SockRef::from(&listener).set_tcp_user_timeout(Some(USER_TIMEOUT)).context("TCP_USER_TIMEOUT")?;/let _ = USER_TIMEOUT;/' $W
+          cargo build --release -p pack-series
+          cargo build --release --no-default-features -p series-server
+      - name: The page's transport
+        run: bash client/transport/ts/build.sh --product
+      - name: Each worker's beats, on this checkout only
+        run: lab/redial-after-drop/beats.sh
+      - name: The hosts entry
+        run: echo "127.0.0.1 probe-host.test" | sudo tee -a /etc/hosts
+      - name: Three routes, two arms, three rounds
+        run: PATH="$(brew --prefix openssl@3)/bin:$PATH" OUT="$PWD/out" lab/devices/features-probe/mac-paint-steps.sh
+      - if: always()
+        run: |
+          python3 lab/redial-after-drop/beat_summary.py out | tee out/beats.txt || true
+          python3 lab/redial-after-drop/held_summary.py out | tee out/summary.txt || true
+          python3 lab/devices/features-probe/steps_table.py out/held.jsonl out/server.log | tee out/steps.txt || true
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mac-paint-steps-${{ matrix.image }}
+          path: |
+            out/*.log
+            out/*.jsonl
+            out/*.txt
+            out/*.png
