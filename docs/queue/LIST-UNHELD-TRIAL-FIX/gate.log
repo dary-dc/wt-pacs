@@ -1,0 +1,12 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+
+--- LIST-UNHELD-TRIAL-FIX, 2026-12-25, at a209e6339 ---
+scripts/gate.sh stops at its prerequisites in this container: client/transport/wasm/pkg is not built and wasm-pack is
+not installed (installing a tool to run the gate is not allowed to a worker). Run by hand instead:
+  node client/transport/ts/test/run.mjs: all tests passed (the new test fails with deliver's 'if (fill && owed)' as 'if (fill)')
+  cargo test --features lab-levers (server/): 210 + 8 + 1 + 5 passed (the new test fails with link.rs's stopped-branch open.end removed)
+  scripts/comment_budget.sh: comment budget ok
+  line docs on a scratch merge onto claude/messages-by-metrics: none over 12 288 bytes
+CI did not run (no PR into claude/release-v0 from this branch).
