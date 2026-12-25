@@ -16,8 +16,8 @@ thread waits behind a paint, a layout or a long task.
 | **A1** the port reaches the worker, bytes exact, order kept, and a held main thread does not move its arrivals | §7.2's row is *seen* on the emulator: the page-kept route sends frames straight to the worker on Android; a phone run owes only the time |
 | **A2** the port cannot be transferred, or its messages do not arrive | the row is refuted on this WebView: frames pass the main thread on Android (the listener or a port kept there) |
 | **A3** it arrives, but a held main thread delays it as much as the port kept on the main thread | the transfer gives nothing over passing on: the main thread stays in the path |
-| **I1** on iOS our worker's fetch of a scheme-handler response kept open receives each frame as pushed, and a held main thread does not move it | a route to the worker with no main thread on iOS |
-| **I2** the response is held until it ends, or its chunks wait for the main thread | none of the ways tried reaches the worker past the main thread on iOS; WebKit offers no message port to a native part (§7.2) |
+| **I1** on iOS our worker's fetch of a scheme-handler response kept open, or its WebSocket to a native listener on loopback, receives each frame as sent, and a held main thread does not move it | a route to the worker with no main thread on iOS |
+| **I2** the response is held until it ends, its chunks wait for the main thread, and the socket's messages wait for it too or the socket is refused | none of the ways tried reaches the worker past the main thread on iOS; WebKit offers no message port to a native part (§7.2) |
 
 ## Predictions (*theory*)
 
@@ -30,6 +30,15 @@ thread waits behind a paint, a layout or a long task.
 * iOS: I2, the chunks of a dedicated worker's load reach it through the main thread (*theory*, not read at a WebKit
   commit). **Refuted** if `scheme-worker`'s held p50 is within 10 ms of its idle p50 with every frame exact.
 * `eval-main` (`callAsyncJavaScript`, base64: no binary type, §7.2): held p95 near 50 ms above idle.
+* iOS `socket-worker` (added 2026-12-25, pushed before its run): I2 as well. The socket opens from the app's scheme
+  with no ATS key (i3 of [`ios-shell.md`](../../native/evidence/ios-shell.md), from the page; a worker's socket not
+  run), but WebKit runs a worker's WebSocket through a bridge to the web process's main thread, where its messages from
+  the network process land before they are posted to the worker (*theory*, from WebKit's
+  `WorkerThreadableWebSocketChannel`, not read at a commit). **Refuted** if `socket-worker`'s held p50 is within 10 ms of
+  its idle p50 with every frame exact, on either runtime; then I1 holds for the socket. If the socket is refused, the
+  refusal quoted is the result and I2 stands with it.
+* `typeof WebTransport` in our worker (recorded, not run: the shell has no HTTP/3 listener): `"undefined"` on 18.6 and
+  26.2, as on the page (§7.2's K-f row: absent on 26.2, present on 26.4 and later; *theory* for a worker).
 
 ## Protocol
 
@@ -42,8 +51,11 @@ worker; `port-main`, a second port kept on the main thread, each message passed 
 transferred; `listener`, the control, an `addWebMessageListener` object (main thread only, §7.2) answered by its
 `JavaScriptReplyProxy`, passed on the same way. The page also reports whether the listener's object exists in the worker.
 iOS: `scheme-worker`, our worker's `fetch` of `/channels/stream`, a `WKURLSchemeHandler` response kept open, each frame
-pushed with `didReceive`, length-prefixed; `eval-main`, `callAsyncJavaScript` with the frame as base64, decoded on
-the main thread and passed on.
+pushed with `didReceive`, length-prefixed, read into one buffer of the frame's length once the length is read (from
+2026-12-25; before, every chunk was joined to all bytes pending); `socket-worker` (from 2026-12-25), our worker's
+`WebSocket` to `ws://127.0.0.1:<port>`, an `NWListener` (Network framework, `NWProtocolWebSocket`) the app opened on an
+ephemeral loopback port, each frame one binary message in the same framing; `eval-main`, `callAsyncJavaScript` with
+the frame as base64, decoded on the main thread and passed on. The worker also reports `typeof WebTransport`.
 
 **Sizes.** 11 B, a gesture (`{show: i}`, §7.4), and 1 210 937 B, the mean coded `dbts_a1` frame (67 812 443 B over 56
 frames, [`resources-by-route.md`](resources-by-route.md) §The fixtures). Each message: block and sequence as two
@@ -57,7 +69,8 @@ cell every arm once, in a seeded order. A block: 10 messages 70 ms apart, sent f
 
 **Read.** The worker stamps each arrival with `performance.now()` before it checks the bytes. The app's clock
 (`System.nanoTime`, `CACurrentMediaTime`) and the worker's are joined by 30 pings over the direct path before and 30
-after the blocks (the port to the worker; the stream and a `fetch` back): offset = worker time − the ping's
+after the blocks (the port to the worker; the stream and a `fetch` back; on iOS from 2026-12-25 also over the socket, a text pong
+back, whose offset `read.py` reports against the stream's as a check): offset = worker time − the ping's
 midpoint, at the ping with the least round trip. A latency is arrival − offset − send, in ms; its error is the
 same constant in every arm, at most half that round trip, so it orders the arms and its absolute value is *derived*.
 Per cell and arm: messages sent, arrived, exact, in order; p50 and p95 latency (nearest rank). `read.py` gives them.
