@@ -36,8 +36,9 @@ serve() {
   SITE="$out/site"
   rm -rf "$SITE" && mkdir -p "$SITE/series" "$SITE/wt"
   { git -C "$ROOT" ls-files client lab/viewer lab/frame-clock | grep -E '\.(js|html|css|wasm|sha256)$' \
-      | grep -vE '^client/(contract|native)/|\.test\.' && echo client/transport/ts/dist/ws-session.js \
-      && { [[ ! -f $ROOT/client/transport/ts/dist/app-session.js ]] || echo client/transport/ts/dist/app-session.js; }; } \
+      | grep -vE '^client/(contract|native)/|\.test\.'
+    # app-session.js only where the `app` client is built (viewer-without-socket.md); the release has none.
+    for f in ws-session app-session; do [[ ! -f $ROOT/client/transport/ts/dist/$f.js ]] || echo "client/transport/ts/dist/$f.js"; done; } \
     | tar -C "$ROOT" -cf - -T - | tar -C "$SITE" -xf -
   cp "$metadata" "$SITE/series/metadata"
   local client=ws url="ws://127.0.0.1:$RELAY_PORT/" wt_host=127.0.0.1
@@ -48,4 +49,11 @@ serve() {
   esac
   printf '{"wt_url": "https://%s:%s/", "cert_sha256": "%s", "client": "%s", "ws_url": "%s"}\n' \
     "$wt_host" "$SERVER_PORT" "$hash" "$client" "$url" >"$SITE/wt/dev-transport.json"
+}
+
+# The device's TCP sockets on the page's port 47200 (B860), as JSON: [local, remote, state, "tx_queue:rx_queue"] each.
+# Bytes waiting in a receive queue say which end has not read them: docs/native/evidence/viewer-in-tauri.md §Where the start stops.
+sockets() {
+  adb shell cat /proc/net/tcp /proc/net/tcp6 2>/dev/null \
+    | python3 -I -c 'import json, sys; print(json.dumps([l.split()[1:5] for l in sys.stdin if ":B860 " in l]))' || echo null
 }

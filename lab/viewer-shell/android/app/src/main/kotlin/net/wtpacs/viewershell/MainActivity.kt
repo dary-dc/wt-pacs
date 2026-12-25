@@ -80,7 +80,7 @@ class MainActivity : Activity() {
 
     /** What the page shows every 5 s, to files/progress.json: a visit that times out still says how far it got. */
     private fun progress() {
-        webView.evaluateJavascript("document.getElementById('status')?.textContent ?? null") { status ->
+        webView.evaluateJavascript(assets.open("progress.js").bufferedReader().readText()) { status ->
             File(filesDir, "progress.json").writeText(JSONObject().put("status", status).put("native", native).toString())
         }
         ui.postDelayed(::progress, 5000)

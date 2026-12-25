@@ -20,9 +20,10 @@ source "$HERE/../serve.sh"
 # Waited on, so the next arm's server finds its ports free.
 trap 'kill "${SERVED[@]}" 2>/dev/null || true; wait "${SERVED[@]}" 2>/dev/null || true; adb reverse --remove-all || true' EXIT
 LINK=$([[ $LINK == ws || $LINK == fallback ]] && echo "$LINK" || echo port) serve "$SBND" "$METADATA" "$OUT/host-$LABEL-$LINK"
-adb reverse "tcp:$RELAY_PORT" "tcp:$RELAY_PORT"
+# Refused now and then, "cannot bind listener: Address already in use", so asked again (lab/viewer-tauri/android/run.sh).
+for _ in 1 2 3 4 5 6 7 8 9 10; do adb reverse "tcp:$RELAY_PORT" "tcp:$RELAY_PORT" && break; sleep 3; done
 
-mkdir -p "$OUT/drive" && cp "$HERE/../drive.js" "$OUT/drive/"
+mkdir -p "$OUT/drive" && cp "$HERE/../drive.js" "$HERE/../progress.js" "$OUT/drive/"
 # APK: the shell built already, on a phone CI's (docs/native/evidence/viewer-in-app-shell.md §On a phone).
 if [[ -z ${APK:-} ]]; then
   (cd "$HERE" && SITE="$SITE" DRIVE="$OUT/drive" $GRADLE assembleDebug)
@@ -30,7 +31,7 @@ if [[ -z ${APK:-} ]]; then
 fi
 adb install -r "$APK" >/dev/null
 
-# Waits up to $2 seconds for the app's files/$1.json and prints it, or "timeout".
+# Waits up to $2 seconds for the app's files/$1.json and prints it, or its last progress and the sockets as a timeout.
 wait_for() {
   local got
   for _ in $(seq "$2"); do
@@ -40,7 +41,7 @@ wait_for() {
   done
   got=$(adb exec-out run-as "$PKG" cat files/progress.json 2>/dev/null || true)
   [[ $got == '{'* ]] || got=null
-  echo "{\"timeout\": $got}"
+  echo "{\"timeout\": $got, \"sockets\": $(sockets)}"
 }
 
 start() { adb shell "am start -W $1 -n $PKG/.MainActivity --es page '$2' --es visit $3 --es link $LINK" >/dev/null; }
@@ -101,7 +102,8 @@ visit() {
 }
 
 CHECK="/client/viewer/index.html?check=1&deadline=300"
-for round in $(seq "$ROUNDS"); do
+# ROUND=<n> runs round n alone, so a job can interleave the shells round by round (android/interleave.sh).
+for round in ${ROUND:-$(seq "$ROUNDS")}; do
   adb shell pm clear "$PKG" >/dev/null
   visit "$round" first check "$CHECK"
   # VISITS=first: the first visit only, every round (udp_dropped.sh).
