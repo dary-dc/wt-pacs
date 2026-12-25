@@ -103,7 +103,10 @@ resolved by hand, leave a tree no release commit has.
 On the ruleset `main`: drop `update` (Restrict updates); add **Require a pull request before merging** with 0 approvals
 (the PRs are opened under the owner's own account, and "Pull request authors cannot approve their own pull requests",
 so 1 approval would block every merge; the PR is still the review's record); add **Require status checks** naming the
-gate's jobs (`gate`, `deploy` in `gate.yml`) and, under (b), `image.yml`'s jobs (else a merge before the release's own
+gate's `gate-passed` and `deploy` (`gate.yml`), not its legs: `scripts/gate-parts.sh` makes `gate (lab)` and `gate (native)` only
+when the change touches their paths, and of a check not run GitHub's *Troubleshooting required status checks* (fetched
+2026-12-24) says "Associated checks stay in a "Pending" state and block merging"; `gate-passed` needs every leg made and fails
+unless each succeeded (§9), and, under (b), `image.yml`'s jobs (else a merge before the release's own
 image run ends leaves the copy nothing to copy; the alternative is a copy job that waits for that run); require the
 merge type **merge** ("Optionally, you can require a merge type of merge, squash, or rebase", §2), because a squash or
 rebase leaves `main` off the release's history and the next release's PR conflicts (§3); keep `deletion` and `non_fast_forward`. The admin bypass: from **Always allow** to **For pull requests only**, so a
@@ -221,3 +224,36 @@ still owed and is the owner's, since it changes a ruleset.
 few seconds of copying index entries, never a rebuild. If `main` holds anything the release does not, or an image is
 missing, it fails, says which, and names nothing, so `deploy.sh` refuses `main`'s commit as it does today. What is left is your
 click on the ruleset: the settings are in the PR's body.
+
+## 9 · One required check for the gate, 2026-12-24
+
+**Question.** Can the ruleset require the gate when its legs vary with the change? `gate (lab)` and `gate (native)` are
+made only when the diff touches their paths (`scripts/gate-parts.sh`). **Source** (*Troubleshooting required status
+checks*, `docs.github.com/api/article/body`, fetched 2026-12-24 by the release's review): "A workflow is skipped by path
+filtering, branch filtering, or a commit message | Associated checks stay in a "Pending" state and block merging | Avoid
+requiring workflows that can be skipped." **Theory**: a leg never made is that case, so requiring `gate (lab)` waits on a
+PR that touches no lab path, and an unlisted `gate (native)` can fail and the PR still merge.
+
+**Built.** `gate-passed` in `gate.yml`: `needs: [parts, gate]`, `if: always()`, exit 0 only when both results are
+`success` (a matrix job's result is `failure` when any leg failed). It is always made, so it is the one name the ruleset
+lists for the gate (§4).
+
+**Protocol** (written before the runs): two pushes of `claude/release-main-by-pr-checks`. (1) The job as built: every
+leg made (a new branch has no push before, so all three parts), expect each leg and `gate-passed` `success`. (2) The
+`native` leg failed on purpose by a first step `exit 1`, then reverted: expect `gate (native)` `failure`, the other legs
+`success`, `gate-passed` `failure`. Either expectation missed refutes the job.
+
+**Results, measured** (GitHub's `ubuntu-24.04` runners; the jobs' conclusions from `actions/runs/<id>/jobs`, the job's
+own log line quoted): run 51484885518 at `8b2e2e402`: `parts`, `gate (product)`, `gate (lab)`, `gate (native)`, `deploy`
+`success`; `gate-passed` "parts: success, gate: success", `success`. Run 51487864040 at `3c5473047` (`native` failed on
+purpose): `gate (native)` `failure`, `gate (product)`, `gate (lab)`, `parts`, `deploy` `success`; `gate-passed` "parts:
+success, gate: failure", exit 1, `failure`. Both as predicted. The failure was reverted at `2c51990a5`, whose tree is
+`8b2e2e402`'s.
+
+**Limits.** Only the all-legs case was run: a push that makes one or two legs was not, and that `needs.gate.result` is
+`success` when the matrix holds fewer legs is GitHub's rule, read, not shown. That a required check never made stays
+"Pending" is the source's, not tried here: it needs the ruleset, the owner's (§4).
+
+**In plain words.** The gate now ends in one small check, `gate-passed`, that passes only when every part of the gate
+that ran passed. Shown both ways on real runs: all parts green, it passed; one part broken on purpose, it failed. The
+ruleset should require it instead of the separate `gate (…)` parts, which come and go with the change.

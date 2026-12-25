@@ -104,7 +104,7 @@ tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no b
 * **SELinux's absent hunks**: other hunks of B2's merge's rule, listed in PR 433's body, unjudged.
 * **The pair's contract T3**: the Rust ingest is the pair's writer (`ingest-optimal-quality` 1), so T3 against
   `ingest.py` may never run; whether T3 moves to the Rust writer is open (RELEASE-FIX-CI, 2026-12-01).
-* **`main` by a PR**: built 12-24 (PR 578's design, (b)), [evidence §8](../deploy/evidence/main-by-pr.md). Owed: its review; the ruleset, the owner's.
+* **`main` by a PR**: built 12-24 ((b)), [evidence §8, §9](../deploy/evidence/main-by-pr.md); the gate's one required check, `gate-passed`. Owed: the ruleset, the owner's.
 
 ## PRs
 

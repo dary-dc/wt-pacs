@@ -167,6 +167,20 @@ jobs:
           unlisted=$(sed -n '/^GATE OK/,$p' "$RUNNER_TEMP/gate.log" | grep SKIPPED | grep -vF -f <(printf '%s\n' "${allowed[@]}") || true)
           [[ -z "$unlisted" ]] || { echo "::error::the gate skipped what this workflow does not allow:"; echo "$unlisted"; exit 1; }
 
+  # The one check a ruleset requires of the gate: its legs vary with the change, and a required check never made stays pending.
+  gate-passed:
+    needs: [parts, gate]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          PARTS: ${{ needs.parts.result }}
+          GATE: ${{ needs.gate.result }}
+        run: |
+          echo "parts: $PARTS, gate: $GATE"
+          [[ $PARTS == success && $GATE == success ]]
+
   deploy:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
