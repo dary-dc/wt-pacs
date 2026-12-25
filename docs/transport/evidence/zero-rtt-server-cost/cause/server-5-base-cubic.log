@@ -1,0 +1,18 @@
+[2m2026-12-25T14:40:20.872677Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m QUIC endpoint: [::] dual-stack bind failed; trying the next [3merr[0m[2m=[0mAddress family not supported by protocol (os error 97)
+wt_url=https://127.0.0.1:36807/
+cert_sha256=8b1e7a426260606337cea43f153644f8c25733a951ff34beee8053cd507b6c84
+series=/tmp/tmp.8cOQ28ltHR/series.sbnd
+frames=3
+read_fast_path=preadv2
+read_ring=available
+bind=0.0.0.0 (IPv4 fallback: no dual-stack)
+transport=default
+telemetry=absent
+[2m2026-12-25T14:40:20.873321Z[0m [32m INFO[0m [2mseries_server::transport::banner[0m[2m:[0m series-server ready (Media-complete) [3mwt_url[0m[2m=[0mhttps://127.0.0.1:36807/ [3mseries[0m[2m=[0m/tmp/tmp.8cOQ28ltHR/series.sbnd
+[2m2026-12-25T14:40:21.823763Z[0m [32m INFO[0m [2mseries_server::transport::pipeline[0m[2m:[0m session reads [3mhits[0m[2m=[0m1 [3mmisses[0m[2m=[0m0 [3mmiss_rate[0m[2m=[0m0.0 [3mfill_hits[0m[2m=[0m0 [3mfill_misses[0m[2m=[0m0 [3mtile_hits[0m[2m=[0m1 [3mtile_misses[0m[2m=[0m0 [3mnamed[0m[2m=[0m1 [3min_flight[0m[2m=[0m0 [3mring[0m[2m=[0mfalse [3mfills[0m[2m=[0m0
+[2m2026-12-25T14:40:21.823794Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session path [3mmtu[0m[2m=[0m1452 [3mrtt_us[0m[2m=[0m100942 [3mcwnd[0m[2m=[0m158509 [3msent[0m[2m=[0m200 [3mlost[0m[2m=[0m0 [3mcongestion_events[0m[2m=[0m0 [3mdatagrams_tx[0m[2m=[0m200 [3msendmsg[0m[2m=[0m31
+[2m2026-12-25T14:40:21.823802Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session closed by peer [3merr[0m[2m=[0mconnection lost: closed by peer: 0
+[2m2026-12-25T14:40:22.490133Z[0m [32m INFO[0m [2mseries_server::transport::pipeline[0m[2m:[0m session reads [3mhits[0m[2m=[0m1 [3mmisses[0m[2m=[0m0 [3mmiss_rate[0m[2m=[0m0.0 [3mfill_hits[0m[2m=[0m0 [3mfill_misses[0m[2m=[0m0 [3mtile_hits[0m[2m=[0m1 [3mtile_misses[0m[2m=[0m0 [3mnamed[0m[2m=[0m1 [3min_flight[0m[2m=[0m0 [3mring[0m[2m=[0mfalse [3mfills[0m[2m=[0m0
+[2m2026-12-25T14:40:22.490164Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session path [3mmtu[0m[2m=[0m1452 [3mrtt_us[0m[2m=[0m100897 [3mcwnd[0m[2m=[0m159929 [3msent[0m[2m=[0m200 [3mlost[0m[2m=[0m0 [3mcongestion_events[0m[2m=[0m0 [3mdatagrams_tx[0m[2m=[0m200 [3msendmsg[0m[2m=[0m31
+[2m2026-12-25T14:40:22.490172Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session closed by peer [3merr[0m[2m=[0mconnection lost: closed by peer: done (code 0)
+[2m2026-12-25T14:40:24.055826Z[0m [32m INFO[0m [2mseries_server[0m[2m:[0m shutdown signal received

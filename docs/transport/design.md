@@ -198,7 +198,13 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   0-RTT cannot shorten the cold re-dial (no session cache in Chromium's client; draft-17 keeps the CONNECT out of 0-RTT). For
   a native reconnect it saves one round trip when the answer fits the unvalidated `3×` budget or the client holds an
   address token for its new IP; past half an admission bound, one for any answer and two with that token (*theory, source*):
-  [`evidence/reconnect-0rtt.md`](evidence/reconnect-0rtt.md).
+  [`evidence/reconnect-0rtt.md`](evidence/reconnect-0rtt.md). The three server changes, built on `claude/zero-rtt-server-cost`
+  (about 30 lines, five crates), counted as predicted for frames up to 12 kB on a 100 ms relay: tickets alone earn nothing,
+  tokens alone a crowded server's round trip; a frame past the 240 kB start window ends 0.65 `R` later with early data
+  and no token, BBR's ProbeRtt at a connection's start capping its tail, gone on PR 785's clock patch (3.08 and
+  3.10 `R`; *measured* 2026-12-25, traced); a ticket lasts
+  about 128 dials of anyone's, the store's size the lever (*derived*):
+  [`evidence/zero-rtt-server-cost.md`](evidence/zero-rtt-server-cost.md).
 * **Continuing a half-received frame by offset** after a cut, instead of asking it whole again: would save a median
   of 0.10–0.55 s after the re-dial on 262 kB and 1 MB frames at 10 Mbit/s or 80 ms, under 0.1 s at 50 Mbit/s and
   40 ms, ~10 ms on 30 kB (*measured*, relay, one container, a derived counterfactual); over the 100 ms bar, so open

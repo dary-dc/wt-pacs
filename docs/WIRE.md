@@ -385,7 +385,7 @@ with a retry packet, requiring the client to retry with address validation" (qui
 retried Initial carries the token, is validated, and only then takes a place. quinn guarantees the retry is legal for
 such a dial: "If `self.remote_address_validated()` is false, `self.may_retry()` is guaranteed to be true." The token's
 key is random per server (`ServerConfig::with_crypto`, "Uses a randomized handshake token key"), so nothing is
-configured. An uncrowded server keeps one round trip to a session; a crowded one costs a new dial one more; Initials
+configured. An uncrowded server keeps one round trip to a session; a crowded one costs a new dial one more, but for a native client holding an address token for its IP (quinn's `bloom` feature: two sent a connection, each taken once, valid two weeks), whose Initial is validated without a Retry; Initials
 from unproved addresses hold at most half the places. A WebSocket needs none of this: its TCP handshake has proved the
 address before it is counted.
 
@@ -485,6 +485,7 @@ prints each frame's last-byte time and checks each frame against the bundle.
 | media streams | server uni, prefixed `0x54` + session id (`stream_header.rs:331`) | server uni, from byte 0 |
 | FoD, envelope, media streams, priorities | above | the same bytes, the same rules |
 | the opening ask | `?ask=` in the CONNECT's path | dropped: the client's first FoD message rides its first 1-RTT flight, the flight a WebTransport client's CONNECT rides, so it reaches the server when `?ask=` does: a cold fill's first frame ties (+0.6 and +1.1 ms at 20 and 50 Mbit, inside the A/A; [`client/evidence/native-client-wire-parity.md`](client/evidence/native-client-wire-parity.md), the lab check of [`native/README.md`](native/README.md) §8.5, run 2026-10-28 on `claude/native-step1-check`). *Corrected 2026-11-14:* this said read, not measured, the check not run |
+| 0-RTT | refused by wtransport: the CONNECT waits for the handshake | a resumed client's FoD messages may ride its 0-RTT flight and are read at once, answered under RFC 9000 §8.1's cap (`3×` what the server received, and one datagram more in quinn) until the client's address is proved, at once when it holds an address token for its IP; before the handshake completes, only `request_frame` and `stream_frames` are taken, any other message ends the session, for a replayer can resend that flight. Why and what it costs: [`transport/evidence/zero-rtt-server-cost.md`](transport/evidence/zero-rtt-server-cost.md) |
 | datagrams | negotiated, unused by the server | the same: both sides' quinn defaults offer them (read from quinn-proto 0.11.18, not observed). *Corrected 2026-10-27:* the design said not negotiated |
 | goodbye | `CLOSE_WEBTRANSPORT_SESSION` capsule, or the connection's close | the connection's application close; the server's stop is `STOPPING`, 0x100, defined by this ALPN |
 | certificate | pinned by SHA-256, ≤ 14 days (the browser's rule) | the same pin and rule, through wtransport's `ServerHashVerification` (`tls.rs:785–795`), so one certificate serves both |
@@ -493,4 +494,4 @@ Tests: `the_native_client_gets_webtransports_bytes` (in both stream modes until 
 exactly as they reach a WebTransport client of the same server, each frame the bundle's) and
 `an_unknown_alpn_is_refused_in_the_handshake`, both in `client/native`; `the_default_server_refuses_the_native_alpn`
 (`server.rs`), the same refusal without the flag; `a_raw_session_closed_before_its_control_stream_ends_cleanly`
-(`server.rs`), a goodbye on this path too.
+(`server.rs`), a goodbye on this path too; `a_second_native_dial_has_its_early_data_accepted`, `an_ask_in_early_data_is_answered_before_the_handshake_completes`, `only_a_read_is_taken_from_early_data` and `a_non_read_after_a_read_in_early_data_ends_the_session` (`server.rs`), 0-RTT; `an_address_token_lifts_the_cap_on_an_early_answer` and `an_address_token_spares_a_crowded_servers_retry` (`server.rs`), the address tokens.

@@ -61,8 +61,9 @@ futures-util = { version = "0.3", default-features = false, features = ["sink"] 
 # `all`: TCP_USER_TIMEOUT on the WebSocket's listener.
 socket2 = { version = "0.6", features = ["all"] }
 # `RttEstimator` reaches the congestion controller but quinn 0.11.11 does not re-export it;
-# the version is the one quinn itself resolves, so the types are the same.
-quinn-proto = { version = "0.11", default-features = false }
+# the version is the one quinn itself resolves, so the types are the same. `bloom`: address tokens, sent and
+# checked once each (docs/transport/evidence/zero-rtt-server-cost.md).
+quinn-proto = { version = "0.11", default-features = false, features = ["bloom"] }
 cc-classify = { path = "../lab/cc-classify", optional = true }
 server-telemetry = { path = "telemetry", optional = true }
 

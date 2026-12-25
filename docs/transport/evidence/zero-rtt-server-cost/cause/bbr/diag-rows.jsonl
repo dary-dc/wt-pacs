@@ -1,0 +1,4 @@
+{"cell": "used", "early_accepted": null, "early_sent": false, "first_ms": 203.00766000000002, "first_rt": 2.0300766, "frame": 2, "frame_bytes": 262148, "last_ms": 499.044213, "last_rt": 4.99044213, "rtt_ms": 100.0, "arm": "base", "round": 1}
+{"cell": "used", "early_accepted": true, "early_sent": true, "first_ms": 101.873143, "first_rt": 1.0187314299999999, "frame": 2, "frame_bytes": 262148, "last_ms": 777.695703, "last_rt": 7.77695703, "rtt_ms": 100.0, "arm": "early", "round": 1}
+{"cell": "used", "early_accepted": true, "early_sent": true, "first_ms": 102.127565, "first_rt": 1.02127565, "frame": 2, "frame_bytes": 262148, "last_ms": 428.597759, "last_rt": 4.28597759, "rtt_ms": 100.0, "arm": "early", "round": 2}
+{"cell": "used", "early_accepted": null, "early_sent": false, "first_ms": 203.601433, "first_rt": 2.03601433, "frame": 2, "frame_bytes": 262148, "last_ms": 341.33209, "last_rt": 3.4133209, "rtt_ms": 100.0, "arm": "base", "round": 2}
