@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 06:54 UTC
-heartbeat: 2026-12-25 07:07 UTC
+heartbeat: 2026-12-25 07:10 UTC
 by: E1JdVL5p
-outputs: (none yet)
+outputs: claude/work-ledger, docs/queue/OPEN-PRS-NOTHING-LOST-1/table.md; RELEASE-GATHER-8 appended
 
 ## Plan
 
@@ -24,3 +24,12 @@ Checked by: every "in release" verdict backed by a file-level comparison the tab
 2026-12-25 06:54 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 12-25. `docs/queue/OPEN-PRS-NOTHING-LOST-1/table.md` (this branch): the 150 open PRs numbered 600 to 870, one line each.
+Method: each PR's own diff compared file by file with `claude/release-v0` 2b7610d05 and PR 854's head 7a6c9b467 (same blob, or the share of its added lines found; `content-by-file.json`), then read against the status files and briefs. Limits: a text match (a moved or reworded line counts as missing); docs/queue and docs/lines left out.
+Counts: 35 in the release, 16 in 854, 14 replaced by a later PR (9 by #861), 8 not adopted, 39 wait on a named decision or row, 34 studies (24 with a page not in the release's docs, 10 kept on their branches), 4 forgotten.
+Forgotten (reviewed ready, on the release's tip, in no batch, CI not run): 861 one downloader, 862 the controls on an early picture, 869 the re-dial woken by a network's arrival, 858 the coverage census.
+Appended: RELEASE-GATHER-8 and its review, for 861, 862, 869. 858 has no reader gain: named, no row.
+Reader gain waiting on a decision: 658, 724, 785 (controller T1), 700, 704 (HTTP/3 for the page), 796 (the hand-off's form), 758 (D10), 646, 669, 839 (ASK-DEPTH-BELOW-FOUR running).
+Closed, deleted, merged nothing.
+For the owner: nothing finished is lost. Most open PRs are in the release, in 854, replaced, or wait on a choice already put to you. Four finished pieces from today were in no batch; the three a reader feels (one downloader, early controls, faster re-dial after Wi-Fi loss) are now queued as a second gather for one yes.
