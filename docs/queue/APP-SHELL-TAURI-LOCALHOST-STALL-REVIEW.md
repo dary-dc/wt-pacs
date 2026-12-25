@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows; not merged.
 
 ## Resume
 
+2026-12-25 03:09 UTC: 03:28 UTC: PR 847 read; counts, trace, protocol time, plugin diff vs crates.io 2.4.0 all checked; findings M1 run.sh stop rule, M2 retracted claims uncorrected, m1-m4; next: findings.md in ledger, note on VIEWER-START-STALL brief, done
 2026-12-25 03:09 UTC: 03:25 UTC: read PR 847 c01eedbe9..2dce165c0: page pushed 01:21:29 before run 01:23:39; plugin diff vs crates.io 2.4.0 = thread::spawn + written log only; counts and trace recomputed, all match; findings M1 (run.sh stop rule), M2 (retracted claims not corrected in place), m1-m3; next: findings file, result
 2026-12-25 03:06 UTC: claimed. Next: the brief.
 
