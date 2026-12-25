@@ -4,7 +4,7 @@ name: rust-app
 
 on:
   push:
-    branches: [claude/rust-app-trial, claude/rust-app-drag]
+    branches: [claude/rust-app-trial, claude/rust-app-drag, claude/rust-app-drag-fix]
     paths-ignore: ['docs/**']
 
 permissions:
@@ -173,7 +173,7 @@ jobs:
           sleep 20
           { for p in ro.build.fingerprint ro.build.version.sdk; do echo "$p=$(adb shell getprop $p | tr -d '\r')"; done; echo "ndk=$NDK"; } > out/device.txt
       - name: The visits
-        run: OUT=out lab/rust-app/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json /tmp/rust-app.apk
+        run: REVIEW_SEED=4729 OUT=out lab/rust-app/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json /tmp/rust-app.apk
       - if: always()
         run: |
           node lab/rust-app/verdict.mjs out android | tee out/verdict.jsonl || true

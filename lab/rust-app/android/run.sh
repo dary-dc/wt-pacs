@@ -63,6 +63,10 @@ import itertools, random
 a = [f'{f} {s} {p}' for f, (s, p) in itertools.product(('edge', 'thumb', 'track'),
      [('swipe', 200), ('swipe', 800), ('swipe', 3000), ('motion', 0), ('motion', 0.3)])]
 random.Random($seed).shuffle(a)
+if '${REVIEW_SEED:-}':
+    r = random.Random('${REVIEW_SEED:-}-$seed')
+    a = [f'{r.randint($x0 + 4, $x0 + ($x1 - $x0) // 2)} ' + r.choice(
+         [f'swipe {r.randint(150, 3500)}'] * 2 + [f'motion {round(r.uniform(0, 0.5), 2)}']) for _ in range(15)]
 print('\\n'.join(a))" >"$dir/order.txt"
   mapfile -t arms <"$dir/order.txt"
   adb shell dumpsys window </dev/null | grep -i -m4 "exclusion" >"$dir/window.txt" || true
@@ -71,7 +75,7 @@ print('\\n'.join(a))" >"$dir/order.txt"
     calm
     adb shell input tap $((x0 + 1)) "$y"
     sleep 3
-    local start=${at[$from]} n0 mode
+    local start=${at[$from]:-$from} n0 mode
     n0=$(rows_count)
     mode=$(adb shell settings get secure navigation_mode </dev/null | tr -d '\r')
     if [[ $source == swipe ]]; then
