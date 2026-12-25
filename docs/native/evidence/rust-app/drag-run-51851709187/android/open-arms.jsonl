@@ -1,0 +1,15 @@
+{"mode":"2","from":"edge","source":"swipe","pace":800,"x":[50,1779],"y":1365,"rows":[84,88]}
+{"mode":"2","from":"edge","source":"swipe","pace":200,"x":[50,1779],"y":1365,"rows":[91,103]}
+{"mode":"2","from":"thumb","source":"motion","pace":0.3,"x":[68,1779],"y":1365,"rows":[108,114]}
+{"mode":"2","from":"edge","source":"swipe","pace":3000,"x":[50,1779],"y":1365,"rows":[119,125]}
+{"mode":"2","from":"track","source":"swipe","pace":200,"x":[621,1779],"y":1365,"rows":[129,140]}
+{"mode":"2","from":"thumb","source":"swipe","pace":200,"x":[68,1779],"y":1365,"rows":[145,152]}
+{"mode":"2","from":"track","source":"motion","pace":0,"x":[621,1779],"y":1365,"rows":[157,176]}
+{"mode":"2","from":"track","source":"motion","pace":0.3,"x":[621,1779],"y":1365,"rows":[181,200]}
+{"mode":"2","from":"thumb","source":"motion","pace":0,"x":[68,1779],"y":1365,"rows":[205,211]}
+{"mode":"2","from":"thumb","source":"swipe","pace":800,"x":[68,1779],"y":1365,"rows":[216,220]}
+{"mode":"2","from":"track","source":"swipe","pace":800,"x":[621,1779],"y":1365,"rows":[223,239]}
+{"mode":"2","from":"edge","source":"motion","pace":0.3,"x":[50,1779],"y":1365,"rows":[244,250]}
+{"mode":"2","from":"edge","source":"motion","pace":0,"x":[50,1779],"y":1365,"rows":[255,261]}
+{"mode":"2","from":"track","source":"swipe","pace":3000,"x":[621,1779],"y":1365,"rows":[266,382]}
+{"mode":"2","from":"thumb","source":"swipe","pace":3000,"x":[68,1779],"y":1365,"rows":[387,393]}

@@ -1,0 +1,3 @@
+  mSystemGestureExclusion=SkRegion((42,1302,1038,1428))
+  system_gesture_exclusion_log_debounce_millis=1500
+  system_gesture_exclusion_limit_dp=200

@@ -4,7 +4,7 @@ name: rust-app
 
 on:
   push:
-    branches: [claude/rust-app-trial]
+    branches: [claude/rust-app-trial, claude/rust-app-drag]
     paths-ignore: ['docs/**']
 
 permissions:
@@ -187,6 +187,7 @@ jobs:
           name: rust-app-android
           path: |
             out/verdict.jsonl
+            out/*/drags/*
             out/*.txt
             out/emulator.log
             out/host/*.log

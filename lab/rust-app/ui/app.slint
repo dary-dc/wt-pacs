@@ -19,6 +19,7 @@ export component Viewer inherits Window {
     out property <length> bottom: self.safe-area-insets.bottom;
     out property <Span> slider-at: { x: slider.absolute-position.x, y: slider.absolute-position.y + slider.height / 2, width: slider.width };
     callback moved(float);
+    callback pointer(length, length, bool);
     background: black;
 
     Image {
@@ -31,25 +32,31 @@ export component Viewer inherits Window {
         image-rendering: pixelated;
     }
 
-    VerticalLayout {
-        x: 0;
-        y: root.frame-top + root.side;
-        width: root.width;
-        height: root.height - self.y - root.bottom;
-        padding: 16px;
-        spacing: 12px;
-        alignment: start;
-        Text {
-            text: root.label;
-            color: white;
-            font-size: 18px;
-        }
-        slider := Slider {
-            minimum: 0;
-            maximum: root.last;
-            step: 1;
-            value <=> root.slice;
-            changed(v) => { root.moved(v); }
+    // The slider's parent, so it sees each pointer position the slider is given (the rows only).
+    probe := TouchArea {
+        changed mouse-x => { root.pointer(self.mouse-x, self.mouse-y, self.has-hover); }
+        changed has-hover => { root.pointer(self.mouse-x, self.mouse-y, self.has-hover); }
+
+        VerticalLayout {
+            x: 0;
+            y: root.frame-top + root.side;
+            width: root.width;
+            height: root.height - self.y - root.bottom;
+            padding: 16px;
+            spacing: 12px;
+            alignment: start;
+            Text {
+                text: root.label;
+                color: white;
+                font-size: 18px;
+            }
+            slider := Slider {
+                minimum: 0;
+                maximum: root.last;
+                step: 1;
+                value <=> root.slice;
+                changed(v) => { root.moved(v); }
+            }
         }
     }
 }

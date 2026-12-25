@@ -41,6 +41,54 @@ keep() {
   echo "$(date -u +%T) $2: $(dumpsys_default)" >>"$1/steps.log"
 }
 dumpsys_default() { adb shell dumpsys connectivity | grep -m1 -oE 'Active default network: [0-9]+' || true; }
+rows_count() { rows | python3 -c "import json,sys; print(len(json.load(sys.stdin)['rows']))"; }
+scale() { rows | python3 -c "import json,sys; print(json.load(sys.stdin)['layout']['scale'])"; }
+
+# The drag's arms (docs/native/evidence/rust-app.md §The drag): each from 0, from the track's left end (the trial's
+# start), the thumb's centre or a quarter of the track, to three quarters; by `input swipe` over PACE ms or by `input
+# motionevent` (eight moves PACE s apart); in the order SEED gives. The navigation is the visit's: switching it
+# relaunches the activity (the try of 2026-12-25 21:00).
+navigation() { adb shell cmd overlay enable-exclusive --category "com.android.internal.systemui.navbar.$1" </dev/null; sleep 6; }
+drags() {
+  local dir=$1/drags seed=$2
+  mkdir -p "$dir"
+  until_rows "layout['width'] < layout['height']" 30 || echo "not upright within 30 s" >>"$dir/timeout.txt"
+  read -r x0 x1 y < <(slider)
+  local -A at=([edge]=$((x0 + 8)) [thumb]=$((x0 + $(python3 -c "print(round(10 * $(scale)))"))) [track]=$((x0 + (x1 - x0) / 4)))
+  local end=$((x0 + (x1 - x0) * 3 / 4))
+  python3 -c "
+import itertools, random
+a = [f'{f} {s} {p}' for f, (s, p) in itertools.product(('edge', 'thumb', 'track'),
+     [('swipe', 200), ('swipe', 800), ('swipe', 3000), ('motion', 0), ('motion', 0.3)])]
+random.Random($seed).shuffle(a)
+print('\\n'.join(a))" >"$dir/order.txt"
+  mapfile -t arms <"$dir/order.txt"
+  adb shell dumpsys window </dev/null | grep -i -m4 "exclusion" >"$dir/window.txt" || true
+  for arm in "${arms[@]}"; do
+    read -r from source pace <<<"$arm"
+    calm
+    adb shell input tap $((x0 + 1)) "$y"
+    sleep 3
+    local start=${at[$from]} n0 mode
+    n0=$(rows_count)
+    mode=$(adb shell settings get secure navigation_mode </dev/null | tr -d '\r')
+    if [[ $source == swipe ]]; then
+      adb shell input swipe "$start" "$y" "$end" "$y" "$pace"
+    else
+      adb shell input motionevent DOWN "$start" "$y"
+      for i in 1 2 3 4 5 6 7 8; do
+        sleep "$pace"
+        adb shell input motionevent MOVE $((start + (end - start) * i / 8)) "$y"
+      done
+      adb shell input motionevent UP "$end" "$y"
+    fi
+    sleep 4
+    printf '{"mode":"%s","from":"%s","source":"%s","pace":%s,"x":[%d,%d],"y":%d,"rows":[%d,%d]}\n' \
+      "$mode" "$from" "$source" "$pace" "$start" "$end" "$y" "$n0" "$(rows_count)" >>"$dir/arms.jsonl"
+  done
+  keep "$1" drags
+}
+
 slider() { rows | python3 -c "import json,sys; s=json.load(sys.stdin)['layout']['slider']; print(int(s['x0']), int(s['x1']), int(s['y']))"; }
 
 # The app started afresh with visit.json and EXTRA over it.
@@ -59,8 +107,9 @@ start() {
 }
 
 visit() {
-  local name=$1 dir="$OUT/$1"
+  local name=$1 seed=${3:-} dir="$OUT/$1"
   mkdir -p "$dir"
+  navigation "${4:-gestural}"
   start "$2"
 
   until_rows "any(r.get('paint') == 0 for r in rows)" 180 || echo "no first paint within 180 s" >>"$dir/timeout.txt"
@@ -98,6 +147,7 @@ visit() {
   keep "$dir" rotate
   adb shell settings put system user_rotation 0
   sleep 6
+  [[ -z $seed ]] || drags "$dir" "$seed"
 
   timeout 30 adb logcat -d -s AndroidRuntime:E RustStdoutStderr:V >"$dir/logcat.txt" 2>&1 || true
   echo "$name: $(head -c 200 "$dir/network/rows.json" 2>/dev/null || echo none)"
@@ -107,7 +157,11 @@ sleep 60
 calm
 visit alter '{"alter": true}'
 visit deaf '{"deaf": true}'
-visit plain '{}'
+visit open '{"open": true}' 1226
+visit plain-three '{}' 1227 threebutton
+visit plain '{}' 1225
+visit open-three '{"open": true}' 1228 threebutton
+navigation gestural
 
 # Reported, not a check: the frame fitted to the square, upright and turned.
 mkdir -p "$OUT/fit"

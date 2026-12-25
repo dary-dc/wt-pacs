@@ -1,0 +1,10 @@
+motion track 0.3
+swipe track 200
+swipe track 800
+swipe thumb 800
+motion track 0
+swipe thumb 200
+swipe thumb 3000
+motion thumb 0.3
+swipe track 3000
+motion thumb 0
