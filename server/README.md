@@ -145,15 +145,13 @@ task ever waits on the disk; queue row 258 (EXECGAP) is drafted to time both.
 ## Lab only
 
 Off in a deployment, and documented where they are measured: the `lab-frame-cache` feature
-(`LAB_FRAME_CACHE_BYTES`). Eight flags exist only in a build with the `lab-levers` feature
+(`LAB_FRAME_CACHE_BYTES`). Six flags exist only in a build with the `lab-levers` feature
 (`cargo build -p series-server --features lab-levers`, as every rig that passes one does), and a default build
-refuses them: `--force-pool-reads` (every read a miss), `--hold-sessions` (a dial that never settles),
-`--segmentation-offload false` (netem drops datagrams,
+refuses them: `--force-pool-reads` (every read a miss), `--segmentation-offload false` (netem drops datagrams,
 not GSO batches), `--send-window-follows-cwnd`,
-`--advise-tile-names` (row 259's arm T1, not adopted), `--fill-resumes-after-asks` (an
-ask during a fill, [`docs/client/evidence/ask-during-a-fill.md`](../docs/client/evidence/ask-during-a-fill.md)), and
+`--advise-tile-names` (an arm of `docs/adr/disk-access.md` §9, not adopted), and
 `--send-window-bytes` and `--initial-rtt-ms`, quinn's defaults in a deployment ([`docs/defaults.md`](../docs/defaults.md)). Their wiring is `transport/lab_levers.rs`;
-since 2026-12-22 the state they set in the product's types (the planner's `served` set, the link's window,
+since 2026-12-22 the state they set in the product's types (the link's window,
 the tile and fill readers' advice) is compiled only under `lab-levers` too. `--congestion cubic-classify` is not in a default build at all:
 its controller is the lab's crate [`lab/cc-classify`](../lab/cc-classify/README.md), which the `lab-classify` feature
 compiles in, and the server holds only the flag's wiring. The `telemetry` feature, off by default, compiles in the crate [`telemetry/`](telemetry/) (the Tap and its report, path sampling,

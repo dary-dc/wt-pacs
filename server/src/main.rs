@@ -124,9 +124,9 @@ mod tests {
     #[test]
     fn the_default_build_refuses_every_lab_lever() {
         let flags = [
-            &["--force-pool-reads"][..], &["--hold-sessions"], &["--segmentation-offload", "false"],
+            &["--force-pool-reads"][..], &["--segmentation-offload", "false"],
             &["--send-window-follows-cwnd"],
-            &["--advise-tile-names"], &["--fill-resumes-after-asks"],
+            &["--advise-tile-names"],
             &["--send-window-bytes", "1"], &["--initial-rtt-ms", "5"],
         ];
         for flag in flags {
@@ -151,18 +151,16 @@ mod tests {
         use series_server::LabLevers;
         assert_eq!(parse(&[]).lab, LabLevers::default());
         let flags = [
-            "--force-pool-reads", "--hold-sessions", "--segmentation-offload", "false",
+            "--force-pool-reads", "--segmentation-offload", "false",
             "--send-window-follows-cwnd",
-            "--advise-tile-names", "--fill-resumes-after-asks",
+            "--advise-tile-names",
             "--send-window-bytes", "1", "--initial-rtt-ms", "5",
         ];
         let lab = LabLevers {
             force_pool_reads: true,
-            hold_sessions: true,
             segmentation_offload: false,
             send_window_follows_cwnd: true,
             advise_tile_names: true,
-            fill_resumes_after_asks: true,
             send_window_bytes: Some(1),
             initial_rtt_ms: Some(5),
         };

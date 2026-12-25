@@ -8,7 +8,7 @@ index cedbee5..24d64ba 100644
  lab-frame-cache = []
 +# Lab only: `fit` takes a fresh zeroed buffer instead of growing one. docs/adr/disk-access.md §13.
 +lab-fit-zeroed = []
- # Lab only: `--force-pool-reads`, `--hold-sessions`, `--segmentation-offload`. server/README.md.
+ # Lab only: `--force-pool-reads`, `--segmentation-offload`. server/README.md.
  lab-levers = []
  # Lab only: `--congestion cubic-classify`, from lab/cc-classify. lab/cc-classify/README.md.
 diff --git a/server/src/media/read_path.rs b/server/src/media/read_path.rs

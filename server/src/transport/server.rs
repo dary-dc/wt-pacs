@@ -122,8 +122,6 @@ pub async fn run_server(config: ServeConfig, stop: impl Future<Output = ()>) -> 
     if let Some((listener, tls)) = websocket {
         tokio::spawn(websocket::serve(listener, tls, sessions.clone()));
     }
-    #[cfg(feature = "lab-levers")]
-    let hold = config.lab.hold_sessions;
     let mut stop = std::pin::pin!(stop);
     loop {
         let incoming = tokio::select! {
@@ -143,10 +141,6 @@ pub async fn run_server(config: ServeConfig, stop: impl Future<Output = ()>) -> 
         let sessions = sessions.clone();
         tokio::spawn(async move {
             let _admitted = admitted;
-            #[cfg(feature = "lab-levers")]
-            if hold {
-                return lab_levers::hold_session(incoming).await;
-            }
             if let Err(err) = handle_incoming(incoming, sessions).await {
                 warn!(err = %format_args!("{err:#}"), "session ended");
             }
@@ -220,10 +214,7 @@ impl Sessions {
     fn planner(&self, product: &ProductPipeline) -> Planner {
         let n = product.store().frame_count();
         let exact = product.exact_frames();
-        let plan = Planner::new(n + exact.unwrap_or(0)).exact_from(exact.map(|_| n));
-        #[cfg(feature = "lab-levers")]
-        let plan = plan.fill_resumes(self.lab.fill_resumes);
-        plan
+        Planner::new(n + exact.unwrap_or(0)).exact_from(exact.map(|_| n))
     }
 
     /// The store a session dialled at `url` (path and query) reads; under `--series` the path is not read.
@@ -2293,33 +2284,6 @@ mod tests {
         (text.lines().map(|l| serde_json::from_str(l).expect("a row is JSON")).collect(), connection.quic_connection().stats())
     }
 
-    /// With `hold_sessions` the client's dial neither completes nor fails: the handshake is done,
-    /// the CONNECT is taken, and nothing answers it — the dial a client needs its own deadline
-    /// for. `docs/ARCHITECTURE.md` §A dial that never settles.
-    #[cfg(feature = "lab-levers")]
-    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn a_held_dial_neither_connects_nor_fails() {
-        let fx = Fixture::new(1);
-        let lab = LabLevers { hold_sessions: true, ..LabLevers::default() };
-        let server = tokio::spawn(run_server(ServeConfig { lab, ..fx.config() }));
-        let endpoint = client(pinned(fx.cert_hash));
-        let url = format!("https://127.0.0.1:{}/", fx.port);
-        // A dial that errors is a server not listening yet; one that hangs is the hold.
-        let mut held = false;
-        for _ in 0..50 {
-            match tokio::time::timeout(Duration::from_secs(2), endpoint.connect(url.clone())).await {
-                Ok(Ok(_)) => panic!("a held session request was answered"),
-                Ok(Err(_)) => tokio::time::sleep(Duration::from_millis(100)).await,
-                Err(_) => {
-                    held = true;
-                    break;
-                }
-            }
-        }
-        assert!(held, "the server never took the dial");
-        server.abort();
-    }
-
     /// `--segmentation-offload` reaches the transport tuning the endpoint is built from, either way.
     #[cfg(feature = "lab-levers")]
     #[test]
@@ -3281,41 +3245,6 @@ mod tests {
             }
         })
         .await;
-    }
-
-    /// With `--fill-resumes-after-asks`, an ask during a fill goes before the fill's remainder, and the
-    /// fill then delivers every other frame once: none lost to the ask, none sent twice.
-    #[cfg(feature = "lab-levers")]
-    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn with_fill_resumes_an_ask_goes_first_and_the_fill_still_completes() {
-        let frames = 160u32;
-        let asked = frames - 1;
-        let fx = Fixture::new(frames);
-        let lab = LabLevers { fill_resumes_after_asks: true, ..LabLevers::default() };
-        let server = tokio::spawn(run_server(ServeConfig { lab, ..fx.config() }));
-        let connection = dial(fx.port, fx.cert_hash, "").await;
-        let (mut control, _control_recv) = open_control(&connection).await;
-        let mut media = Frames(connection.clone());
-        write_fod_msg(&mut control, &FodMsg::StreamFrames { from: 0, to: frames - 1 }).await.expect("fill");
-        // Unaccepted, the client's 100 concurrent streams hold the fill well short of the asked frame.
-        tokio::time::sleep(Duration::from_millis(200)).await;
-        write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: asked }).await.expect("ask");
-
-        let mut order = Vec::new();
-        while order.len() < frames as usize {
-            let (idx, codestream) = tokio::time::timeout(Duration::from_secs(10), media.next())
-                .await
-                .expect("the fill never completed");
-            assert_eq!(codestream, pattern(idx), "frame {idx} came back wrong");
-            order.push(idx);
-        }
-        let extra = tokio::time::timeout(Duration::from_millis(200), media.next()).await;
-        assert!(extra.is_err(), "a frame was sent twice: {order:?}");
-        let at = order.iter().position(|&f| f == asked).expect("the ask was never served");
-        assert!(at < asked as usize, "the ask waited for the whole fill: {order:?}");
-        order.sort_unstable();
-        assert_eq!(order, (0..frames).collect::<Vec<_>>(), "the fill lost a frame to the ask");
-        server.abort();
     }
 
     /// **The WebSocket path.** Binary messages, joined, are the shared uni stream's bytes — each

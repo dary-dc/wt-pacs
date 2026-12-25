@@ -41,8 +41,9 @@ The ultrasound fixtures are lossy-sourced (`docs/FIXTURES.md`), so no row below 
 | `--max-sessions-per-address` | 16 from one address, an IPv6 one by its /64 | `admission.rs:9` | the same; **guess**: the owner's quarter (2026-12-15) of 64, room for the pages of many readers behind one NAT; one page holds one session a series; not measured (*corrected 2026-12-16*: 64 until then) | none |
 
 `--series`/`--root` are required, one of the two. Lab-only (`lab-levers`), not shipped: `--force-pool-reads`,
-`--hold-sessions`, `--segmentation-offload`, `--send-window-follows-cwnd`,
-`--advise-tile-names`, `--fill-resumes-after-asks`, `--send-window-bytes`, `--initial-rtt-ms`;
+`--segmentation-offload`, `--send-window-follows-cwnd`,
+`--advise-tile-names`, `--send-window-bytes`, `--initial-rtt-ms` (`--hold-sessions`, `--stall-after-bytes` and
+`--fill-resumes-after-asks` removed 2026-12-25);
 `--congestion cubic-classify` (`lab-classify`); `LAB_FRAME_CACHE_*` (`lab-frame-cache`). A deployment runs quinn's send
 window, as `transport-conclusions.md` §3 *Flow-control windows* chose ("Windows stay at quinn's defaults.", measured),
 and quinn's 333 ms initial RTT, which §3 *The first timeout, at 1 % loss* left "**Not changed**: the right number is the
