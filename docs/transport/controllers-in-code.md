@@ -254,7 +254,7 @@ popularity.
 | Google QUICHE | the flag's doc only | BBRv1 is the internal default (`quiche_feature_flags_list.h:35`) | 44 (v1) + 106 simulator cases (v2, v3) | not read |
 | Cloudflare quiche | none specific to BBR | the README speaks of the library | 67 unit + 218 connection tests run under both controllers | not read |
 | picoquic | its extensions "Experimental … may or maynot be a good idea" | not stated | 56 test functions named for BBR, 13 files in `picoquictest/` | not read |
-| msquic | a preview feature: "unstable / not fully baked in / subject to change" (`docs/PreviewFeatures.md:7`) | not stated for BBR | 77 (`BbrTest.cpp`) | not read |
+| msquic | a preview feature: "unstable / not fully baked in / subject to change" (msquic's PreviewFeatures page, line 7) | not stated for BBR | 77 (`BbrTest.cpp`) | not read |
 | ngtcp2 | none | not stated | 6 (`ngtcp2_rtb_test.c`) | not read |
 | s2n-quic | none | its datacenter transport `s2n-quic-dc` runs BBR as its only controller | 86 under `recovery/bbr*` | RUSTSEC-2026-0676 (frames, not the controller) |
 | mvfst | none for BBR; "tested at scale on android, iOS apps, as well as servers" (`README.md:8`, the library) | the library at scale; the README names Cubic and Copa (`:28`) | 53 (v3) + 22 (its sampler) + v1, v2 | not read |
