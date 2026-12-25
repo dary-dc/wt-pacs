@@ -252,9 +252,9 @@ exact as today"), named here so it is not searched again.
 | Unity + our core | game engine | none | yes (*theory*) | `R16`, external Metal/Vulkan texture | stable; full-screen only as a library | the core; screens in C# |
 | SDL3 GPU + our core | GPU layer, no widgets | none | yes (*theory*) | `R16_UNORM` not universal | stable, SDL | the core; every screen |
 | Swift on Android | Swift beside Kotlin | Swift Java | yes, our Rust (*theory*) | as N-co | official since Swift 6.3 | the core; Kotlin screens |
-| Skip (Fuse) | SwiftUI on both | Swift's C interop | yes (*theory*) | our wgpu view in a `ComposeView` on Android (*source*); a wgpu surface in it not shown | open source, Skip | the core; SwiftUI screens; +60 MB on Android |
+| Skip (Fuse) | SwiftUI on both | Swift's C interop | yes (*theory*) | our wgpu view in a `ComposeView` on Android (*source*); there it is Compose's own `AndroidView` (§7) | open source, Skip | the core; SwiftUI screens; +60 MB on Android |
 | Lynx | JS screens, native views | native modules, `ArrayBuffer` → `byte[]` | yes, in a native module (*theory*) | our view as a custom element (*theory*) | production, ByteDance | the core; screens again in its JS |
-| Valdi | TypeScript compiled to native views | C++/Swift/Kotlin bindings | yes (*theory*) | our view as `<custom-view>`, a `UIView` or `View` (*source*); a GPU surface in it unread | 1.0 stable, Snap | the core; screens again in TypeScript |
+| Valdi | TypeScript compiled to native views | C++/Swift/Kotlin bindings | yes (*theory*) | our view as `<custom-view>`, a `UIView` or `View` (*source*); a GPU surface in it read, not run (§7) | 1.0 stable, Snap | the core; screens again in TypeScript |
 | server renders, streams | video to the phone | none | — | the server's 8-bit render | Kitware's trame | none of the client: **out by goal** |
 
 ## 6. What the owner should look at, and what falls
@@ -268,7 +268,7 @@ exact as today"), named here so it is not searched again.
    ran it eight years in production, and a native-view slot for our wgpu painter. It would let the screens be one code
    in our language without a web engine's memory; it does not run the page's DOM code. Its native-view handover is
    documented, a `UIView` or `View` in a `<custom-view>` (§3; *corrected 2026-12-25*, this said **not found**); whether
-   a Metal or Surface view in it works, and a 16-bit view, are unread: the first thing to read.
+   a Metal or Surface view in it works was unread; read at its source (§7), nothing stops it, a trial of behaviour is next.
 3. **Skip with Swift on Android.** One SwiftUI screen code, native on Android since Swift 6.3, C interop for our core,
    at +60 MB on Android. It matters if iOS is the first platform (*RL*, not confirmed): the iPhone app's screens would
    serve Android too.
@@ -292,9 +292,101 @@ refused), WPE (a prototype), Skia and SDL3 (below wgpu), Slint (8-bit images), G
 bindings), Kotlin/Native (N-co). TWA and the Home Screen web app are the browser product installed: they add nothing
 to the reader's wait and keep the browser's re-dial.
 
-**Not found, to read next:** GeckoView's size and process; a Home Screen web app's memory limit; a GPU surface (a
-Metal or Surface view) inside Valdi's `<custom-view>` and Skip's `ComposeView`, whose native-view handovers are
-documented (§3); Qt's current iOS licence.
+**Not found, to read next:** GeckoView's size and process; a Home Screen web app's memory limit; Qt's current iOS licence;
+Valdi's open issues on custom views (§7: its tracker not read).
+
+## 7. Valdi's `<custom-view>` and Skip's `ComposeView`, read at their source
+
+*Added 2026-12-25 by one session (the app-routes questions). Source read in a clone, not fetched: Snapchat/Valdi at
+`2b02652b8` (main, 2026-12-25; tag `1.0.0` is 2026-11-30) and skiptools/skip-ui at `ff3af4936` (main, 2026-12-24).
+Labels as above; **source** here means a file and line at those commits. Nothing was built or run.*
+
+**Decides:** whether Valdi goes to a trial or falls. **Verdict: it stands, to a trial of behaviour** (*derived*, below);
+no cell read makes it fall. What would have made it fall, each checked: a native view Valdi recycles with no hook (it
+does not, item 1), a tree that never hands a touch to a native view (it does, through one interface, item 2), no way
+from its screens to a Rust library (there is one, item 3).
+
+1. **Life of a `<custom-view>`.** A `ViewFactory` creates it from our block or constructor
+   (`docs/docs/native-customviews.md`, "a `viewFactory` … **or** platform class names"). Layout is the platform's:
+   on iOS Valdi sets `center` and `bounds` (`valdi/src/valdi/ios/CPPBindings/SCValdiViewTransaction.mm:212–213`), on
+   Android `measure` then `layout` (`valdi/src/java/com/snap/valdi/ViewRef.kt:103–104`), so a size change reaches
+   `layoutSubviews` or `surfaceChanged` as anywhere (*theory*). **Reuse is opt-in on both phones**: iOS recycles only
+   a view that answers `willEnqueueIntoValdiPool` with yes (`SCValdiViewTransaction.mm:263`, "allowRecycling = NO"
+   otherwise), Android only a `ValdiRecyclableView` (`ViewRef.kt:202`, `isRecyclable() … is ValdiRecyclableView`).
+   Our painter's view, not opting in, is destroyed when its element leaves the tree, and its surface with it.
+   **Scrolling:** `limitToViewport` is "set to `true` by default" and an element off screen is not inflated
+   (`docs/docs/performance-view-recycling.md:24–26`): a painter view scrolled out is destroyed and made again
+   (*derived*). The viewer's one full-screen view never scrolls; a list of GPU thumbnails would pay a surface per
+   entry (*theory*). **A GPU surface in the tree exists in Valdi's own code:** on Android, Valdi's `AnimatedImageView`
+   is a recyclable view holding a `TextureView` (default) or `SurfaceView` that Skia draws into
+   (`views/AnimatedImageView.kt:21–25`, `snapdrawing/SnapDrawingOptions.kt`, `renderMode … = TEXTURE_VIEW`), drawn
+   "on a background thread" (`snap_drawing/src/snap_drawing/cpp/Drawing/DrawLooper.hpp:32`). Its pool works around one
+   `TextureView` defect: "Texture can fail to render properly if their size doesn't change when removing them from the
+   view hierarchy and adding them back later" (`snapdrawing/SurfacePresenterFactory.kt:119–121`), which a view we do
+   not recycle never meets (*theory*). On iOS no Metal-backed view sits in Valdi's tree in its source; a `UIView`
+   whose layer is a `CAMetalLayer` is a `UIView` to it (*theory*). **`SurfaceView` against `TextureView`:** Valdi
+   chooses neither for us; both are ordinary children of its `ViewGroup` (*read*: nothing in the Android backend
+   special-cases either); its own default is `TextureView`. *Refuted if* the trial's surface is lost on a re-layout or
+   draws black after a rotation.
+2. **Who draws, and the gestures.** Valdi's view work runs on the main thread; its TypeScript runs on one JavaScript
+   thread ("All TypeScript function calls are dispatched to the JavaScript thread", `docs/docs/native-bindings.md:539`).
+   Valdi never draws into our view: our render thread presents to the surface as today (*theory*, the platforms'
+   rule). **iOS:** Valdi uses UIKit's own recognisers (`docs/docs/core-touches.md:6`) and its tree overrides no
+   `hitTest:` but in two text views (*read*, `git grep`): a touch reaches our `UIView` by UIKit's hit test, no hop
+   into script. **Android:** Valdi's root takes every touch into its own dispatcher and does not call `super`
+   (`views/ValdiRootView.kt:356–389`); a native view gets the `MotionEvent` only if it implements `ValdiTouchTarget`,
+   whose contract reads "This method should call "this.dispatchTouchEvent()" on the underlying view"
+   (`views/ValdiTouchTarget.kt`; picked in `touches/TouchDispatcherImpl.kt:152–160`). So: our Kotlin view
+   implements one method and receives the event on the main thread, then one hop to our render thread, none through
+   script (*derived*). Valdi's own `onDrag`/`onPinch` on the element would instead cost the JavaScript thread and a
+   call back to native: two thread hops a move (*derived*). *Refuted if* a pinch on the trial's view reaches Valdi's
+   recognisers or a parent scroll first.
+3. **Rust.** Valdi generates Rust bindings itself: "Declare the module with `valdi_rust_module` to generate a safe
+   Rust API" (`docs/docs/native-polyglot.md:267`); bytes cross with no copy: "`Uint8Array` uses `BytesView` …
+   retaining, cloning, and returning it do not copy the byte buffer" (same page, l.333); "Rust mode is supported on
+   Android, iOS, macOS, and Linux/desktop" (l.335); "Rust 1.87 with edition 2024". Calls from TypeScript run on the
+   JavaScript thread, or a worker with `@WorkerThread` (`docs/docs/native-annotations.md:262–276`). The binding is
+   **Bazel's** (`rules_rust`); our crate builds with Cargo. Two ways round it (*theory*): our Cargo library linked
+   into the app beside Valdi's exported framework (`docs/docs/workflow-external-build-system.md`, "build Valdi
+   modules into a shared iOS and Android framework"), the screens then reaching it through a Kotlin and a Swift
+   module; or the crate under `rules_rust`. Pixels never cross to the screens on either (*derived*, as every no-web-view
+   route, §1 of *routes-by-channel.md*).
+4. **The engine.** "QuickJS on Android/Desktop, JavaScriptCore on iOS" (`docs/docs/internals-runtime.md:7`), Hermes
+   selectable at build (`bzl/valdi/BUILD.bazel:251–286`, `js_engine`). TypeScript is compiled ahead to bytecode by
+   default, and "JS source and bytecode gets interpreted by a JS engine at runtime" (`docs/docs/faq.md:85`):
+   interpreted on the iPhone (*source*, and no JIT for an App Store app, *EW* S16). A third mode, "TS code compiled to
+   C, then compiled to native with clang" (`faq.md:83`, `compilation_mode = native`), "integrates within the QuickJS
+   engine": the planner native on the iPhone is plausible, not read for iOS. **Our planner does not load as it is:**
+   Valdi's mobile build sets `"allowJs": false` (`bzl/valdi/tsconfig.json:7`), and `controller.js`, `store.js`,
+   `clock.js` are JavaScript; they become TypeScript first, and the two dynamic `import()` of page modules
+   (`client/view/controller.js:518`, `:532`) go, as on every no-web-view route (*read*). `setTimeout` and
+   `performance.now()` exist (`docs/docs/stdlib-http.md:183`; `valdi_core/src/utils/Stopwatch.ts:62`).
+5. **Size and memory, where its pages say it.** Release `helloworld`: "8.3 MB `.ipa`, 23 MB main binary" on iOS,
+   "11.4 MB `.apk` (arm64 only)" on Android, one JS engine (`docs/docs/build-and-size.md:13`). A first build "about
+   6 GB" of disk on iOS and "about 15 GB" on Android (l.11). **Memory: not stated** on any page of `docs/docs`.
+6. **Its state.** MIT (`LICENSE`, "Copyright (c) 2025 Snap Inc."). Public history from 2025-11-06; `1.0.0` on
+   2026-11-30 after five betas from 2026-02-17 (`git tag`). In the 90 days to 2026-12-25, 361 commits from 58 author
+   addresses, at least 309 of them from the company's domains (*read*, `git log`). **Open defects about custom views and surfaces: not
+   read**: GitHub's API answered 403 to this session, and its issue tracker was not opened another way.
+7. **Skip's `ComposeView`.** It is a SwiftUI view that runs a `@Composable` block and nothing else
+   (`Sources/SkipUI/SkipUI/Compose/ComposeView.swift:12–33`): on Android our painter is then Compose's own
+   `AndroidView` around a `SurfaceView` or `TextureView`, and Skip uses `AndroidView` itself
+   (`Compose/AndroidCompositionBoundary.swift:89`), disposing it "when this boundary actually leaves the Compose tree"
+   (l.80). Its life, reuse and gestures are therefore Compose's, already *RC*'s N-pl Android half (*derived*); on iOS
+   Skip is SwiftUI, and our view sits in a `UIViewRepresentable` as in N-pl (*theory*). Licence Apache 2.0
+   (`LICENSE.txt`). Nothing Skip-specific stands between our surface and the screen; its cost stays the +60 MB (§3).
+
+**The trial, its smallest form** (*specified, not run*; behaviour only, no time quoted): Valdi `1.0.0`'s `helloworld`
+with one `<custom-view>` filling the screen, its iOS class a `UIView` with a `CAMetalLayer` and its Android class a
+`SurfaceView` (then a `TextureView`) implementing `ValdiTouchTarget`, each clearing to a colour from a thread of its
+own and showing a 16-bit `R16Uint` ramp through our shader; a TypeScript button above it toggling the element out and
+in, and a rotation. Shown on an iPhone simulator and an Android emulator: the surface draws, survives re-layout and
+rotation, is destroyed on removal, a pinch reaches our view and not Valdi's recognisers, and a call from TypeScript
+reaches a Rust function (`valdi_rust_module`). CI runners as this file's rules allow.
+
+**Fixtures and limits.** Two source trees at named commits, read with `git grep` and by eye; no build, no device,
+no simulator. "Works" anywhere above is the code's reading, not a run. Valdi's iOS path for a Metal layer and both
+phones' surface behaviour after reuse are *theory* until the trial. The issue tracker was not read.
 
 ## For the owner, in plain words
 
@@ -311,3 +403,12 @@ are closed by hard facts: on the iPhone no other web engine is allowed for an ap
 Chrome exists on Android; Unity can only fill the whole screen when placed inside an app; Servo has no WebTransport;
 and drawing on the server would send the reader approximate pictures, not exact ones. The installed web app, on either
 phone, is our browser product with an icon: it changes nothing in the wait. Nothing here was built or run.
+
+Then we read Valdi's own code, and Skip's, to see whether our painter can sit inside their screens. Valdi passes:
+it never reuses our view behind our back, it lets our view take its own touches on Android through one small hook
+(on the iPhone they come by themselves), it reaches Rust directly, and Snapchat's own code already puts a GPU
+drawing surface inside its screens on Android. Two costs are plain: Valdi builds with Bazel rather than our
+Rust tools, and our planner would be rewritten from JavaScript into TypeScript before it loads. On the iPhone its
+script is interpreted, as every route's is. Skip adds nothing in the way: on Android its screen hands our view to
+Compose as a plain Android app would. Next is a small trial on a simulator and an emulator that only shows the
+behaviour; nothing was built for this reading.
