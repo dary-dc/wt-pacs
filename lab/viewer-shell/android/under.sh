@@ -54,12 +54,25 @@ shoot() {
   adb exec-out run-as "$PKG" cat "files/$2.rgba" >"$OUT/shots/$1-$2.rgba" 2>/dev/null || rm -f "$OUT/shots/$1-$2.rgba"
 }
 
+# A dialog already up (the emulator's "System UI isn't responding", shown before error dialogs were hidden) answered "Wait".
+clear_dialogs() {
+  local x y
+  for _ in 1 2 3 4 5; do
+    adb shell dumpsys window | grep -m1 mCurrentFocus | grep -q 'Not Responding' || return 0
+    adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1 || true
+    read -r x y < <(adb exec-out cat /data/local/tmp/ui.xml | grep -o 'text="Wait"[^>]*bounds="\[[0-9]*,[0-9]*' | sed 's/.*\[//; s/,/ /') || true
+    [[ -n ${x:-} ]] && adb shell input tap $((x + 10)) $((y + 10))
+    sleep 3
+  done
+}
+
 # One visit: the page's gestures, a shot, the app sent away to Settings and brought back, its return gesture, a shot.
 visit() {
   local round=$1 name=$2 before back start=$(date +%s)
   shift 2
   local stem="$LABEL-$round-$name"
   adb shell am force-stop "$PKG"
+  clear_dialogs
   adb shell run-as "$PKG" sh -c "'rm -f files/*'" || true
   adb logcat -c || true
   adb shell "am start -W -n $PKG/.UnderActivity --es wt https://$WT_HOST:$SERVER_PORT/ $*" >/dev/null

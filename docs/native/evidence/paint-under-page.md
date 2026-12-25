@@ -96,6 +96,8 @@ Rust shared with iOS.
 *Amended 2026-12-25, after the first counted run and before its rerun* (that run's result below, unchanged): the
 emulator's error dialogs are hidden (`settings put global hide_error_dialogs 1`), and the window holding the focus is
 kept beside each screen; nothing else changes.
+*Amended again 2026-12-25, after the second counted run and before its rerun*: a dialog already up when the visits
+start, which hiding does not take down, is answered "Wait" before each visit while it holds the focus.
 
 ## Results
 
@@ -229,4 +231,11 @@ failed on every visit** (picture through 0.46–0.49, largest difference 200–2
 rounds, both mutants killed. The cause (*measured*, the kept screen): the emulator's "System UI isn't responding"
 dialog over the app on every shot of the run, its dim behind it over the whole picture. Not outcome B: the picture
 behind the dialog is the app's (the screen's quarter-size copy kept). The rerun hides error dialogs (the amendment above).
+
+**Second counted run** CI 51739368518 at `ddaa759e6` (rows, verdict and the focused windows in
+[`paint-under-page/android-run-51739368518-ddaa759e6/`](paint-under-page/android-run-51739368518-ddaa759e6/)): the same
+as the first, to the fifth digit (check 4 at 0.485 / 0.463 on every trial visit, all else passed, both mutants killed).
+The focus at every one of the 10 shots: `Application Not Responding: com.android.systemui` (*measured*). Hiding error
+dialogs keeps new ones away, not one already up: the dialog came before the visits (*derived*: identical screens across
+rounds, the setting applied after the build and boot). The rerun answers it first (the second amendment).
 
