@@ -24,7 +24,12 @@ Fixtures: the artifacts of GitHub Actions run 51817083202's second attempt (`rus
 | fit: the lavapipe arm | `client/native`'s `paint-check` (release build) on the committed `cells.json`, pointed at the artifacts' samples, Vulkan on lavapipe; then the committed `compare.mjs` | the three RGBA **byte-equal** to the committed `lavapipe/sums.txt`; `compare.txt` reproduced exactly: lavapipe worst 1 at all three sizes (393, 129, 318 bytes), app worst 2, 4, 1 |
 | the page's new numbers | from the sizes and the rows | crop 1080² / (1142 × 1785) = 57.2 %, 586² = 16.8 %; drag target round(0.5 × 55) = 28, iOS round(0.6 × 55) = 33, landed 35; Rust 462 with `build.rs` (3), Cargo 24 at `61b7d89f9`; iOS 19 556 KiB = 20.0 MB; M2's times as the previous review measured |
 | nothing else changed | every non-merge commit `24ee286bb..50b7ed665` and the merge's `--remerge-diff` | only `lab/rust-app/` (own workspace; the fit visit, a `fit` word in `lib.rs` that only the new visit sets), four lines of `.github/workflows/rust-app.yml` (the build's directory), `LAB_LOCKS`, `lab/Cargo.{toml,lock}` back to the release's, the page, its rows, `docs/lines/native.md`; the merge resolved `macos_build.py` to the release's and the line doc |
-| gate | `scripts/gate.sh --parts lab,native --brief` on `50b7ed665` | GATE_RESULT (log: `gate.log` here). CI did not run on PR 901 at `50b7ed665` (no check run: the PR conflicts, m1) |
+| gate | `scripts/gate.sh --parts lab,native --brief` on `50b7ed665` | run 1 failed in `cargo test -p series-server --features lab-levers` on one test's port (`Address already in use` on the WebSocket's TCP listener; the test passes 3 of 3 alone; not this change: SERVER-TEST-PORT-PAIR appended); run 2 **GATE OK** in 140 s, four steps skipped by name (logs: `gate.log`, `gate-2.log` here). The product part not run here. CI did not run on PR 901 at `50b7ed665` (no check run: the PR conflicts, m1) |
+
+## Seen outside the change
+
+The release's server test above fails when another socket holds the TCP port with the number QUIC was given (*theory*
+from the message). Its fix row and review, SERVER-TEST-PORT-PAIR, are appended to the queue file.
 
 ## Blockers
 
