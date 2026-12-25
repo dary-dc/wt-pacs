@@ -105,7 +105,8 @@ length (`frames.js`, ours). The page's own WebTransport also crosses from WebKit
 
 **The shell**, no new one: `lab/viewer-shell/ios` (`Shell.swift`, `Channels.swift`), driven by `lab/viewer-shell/ios/lean.sh`,
 the workflow `.github/workflows/link-iphone-lean.yml` on a push to `claude/link-iphone-lean`, on `macos-26` with its
-newest Xcode, on the oldest and the newest iOS 26 simulator runtime it has, and iOS 27 if it has one; iPhone 16.
+newest Xcode, on every iOS 26 simulator runtime it has (*amended after the second setup run*, where the product's
+viewer never painted on 26.2: the oldest and newest before), and iOS 27 if it has one; iPhone 16.
 
 **1. The lean channels visit**, once per runtime: `port-to-worker.md`'s protocol as written (sizes, message, loads,
 seeded order, read, `read.py`), with seven arms (`schedule.py ios-lean`, seed 20261225, 20 rounds, 560 blocks):
@@ -131,7 +132,9 @@ app trust. The page and our worker each `fetch('viewer://app/channels/probe')`; 
 
 **2b. The WebTransport visit** (*added 2026-12-25 after the first setup run, before the counted run*), once per
 runtime after the channels visit: the page `wt.html` served by the runner over https, no isolation; our worker opens
-a WebTransport session to `lab/devices/features-probe/wt_server.py` on the runner (the same certificate) and asks N bytes
+a WebTransport session to `lab/devices/features-probe/wt_server.py --max-sessions` on the runner (the same
+certificate; the flag *amended after the second setup run*, whose session closed after the client's settings, as
+`features-by-route/probe.md` found Network.framework waits for that setting) and asks N bytes
 on a new bidirectional stream (a big-endian u64), reading them back and checking byte *i* = *i* mod 251; 20 rounds, in
 each the four cells (load × size, the sizes of 1) in a seeded order (Park–Miller, seed 20261225), each cell 10 asks
 70 ms apart, the page's main thread idle or held as in 1. Read: the round trip on our worker's clock alone, p50 and p95
@@ -148,7 +151,8 @@ paint, three phases of 5 s, each after 4 s of rest (*amended after the first set
 the slider's showed its backlog; 3 s once before), in a seeded order (`random.Random(20261225 + round·10 + runtime index)`): `idle`;
 `wheel`, a wheel event on the view every 16 ms, a slice each, turning at the ends; `slider`, the slice slider moved one
 slice every 16 ms. A loop of `MessageChannel` posts on the page's main thread records every turn; a gap between two
-turns over 4 ms is kept whole. `lean_read.py` gives per phase: the share of time held, the **mean wait** of a task
+turns over 4 ms is kept whole; the viewer's status line is kept at each phase's start and end (*amended after the
+second setup run*). `lean_read.py` gives per phase: the share of time held, the **mean wait** of a task
 posted at a moment chosen at random (Σ g² / 2·span, *derived*), the gaps' p95 and maximum, how many over 16 and 50 ms,
 and `requestAnimationFrame`'s interval p50 and p95. The events are dispatched by script, not by a finger: the
 browser's own touch handling is not in them (a limit).
@@ -166,6 +170,12 @@ on the Mac's processor, so a phone's main thread may be held longer by the same 
   the six lean arms on the scheme delivered every message exact and in order on iOS 26.2 and 26.5; the shared worker
   never answered; `navigator.serviceWorker` undefined; the https probe refused from page and worker with no request
   reaching the app; the load visit painted on 26.5 only. Not counted.
+
+* `51822977135` at `919d16cbc`, no channels visit (rows: [`lab/viewer-shell/channels/runs/setup-919d16cbc/`](../../../lab/viewer-shell/channels/runs/setup-919d16cbc/)):
+  the https page refused the scheme with and without isolation, from the page, our worker and a shared worker, no
+  request reaching the app; `WebTransport` undefined in the worker on 26.2; on 26.5 the session failed
+  (`WebTransportError`, the server's log: the client's settings, then its stream reset); the load visit painted on
+  26.5 only, its idle phase held more than its scrolling ones. Not counted.
 
 ## Not done
 
