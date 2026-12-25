@@ -1,0 +1,214 @@
+t_us	event	frame	bytes	note
+4320	dial	-	-	conn=0 socket=0 src=10.78.0.2 bound=10.78.0.2
+5758	handshake	-	-	conn=0 1rtt
+5448	answered	-	-	socket=0
+7566	ask	0	-	conn=0
+8315	first_byte	0	-	-
+8465	last_byte	0	131080	-
+14228	monitor	-	-	default satisfied en0:wiredEthernet,en0:wiredEthernet
+14252	monitor	-	-	wiredEthernet satisfied en0:wiredEthernet,en0:wiredEthernet
+14252	monitor	-	-	other satisfied en0:wiredEthernet,en0:wiredEthernet
+109535	ask	1	-	conn=0
+111738	first_byte	1	-	-
+114380	last_byte	1	131080	-
+212258	ask	2	-	conn=0
+213554	first_byte	2	-	-
+218736	last_byte	2	131080	-
+313650	ask	3	-	conn=0
+314615	first_byte	3	-	-
+320569	last_byte	3	131080	-
+411537	ask	4	-	conn=0
+412371	first_byte	4	-	-
+416468	last_byte	4	131080	-
+513479	ask	5	-	conn=0
+514309	first_byte	5	-	-
+515615	last_byte	5	131080	-
+612202	ask	6	-	conn=0
+613456	first_byte	6	-	-
+616690	last_byte	6	131080	-
+710614	ask	7	-	conn=0
+711625	first_byte	7	-	-
+713684	last_byte	7	131080	-
+814744	ask	8	-	conn=0
+816070	first_byte	8	-	-
+819236	last_byte	8	131080	-
+910688	ask	9	-	conn=0
+911572	first_byte	9	-	-
+913141	last_byte	9	131080	-
+1001740	cpu	-	-	us=61143
+1010248	ask	10	-	conn=0
+1011399	first_byte	10	-	-
+1013905	last_byte	10	131080	-
+1109935	ask	11	-	conn=0
+1111085	first_byte	11	-	-
+1113824	last_byte	11	131080	-
+1211688	ask	12	-	conn=0
+1212711	first_byte	12	-	-
+1214562	last_byte	12	131080	-
+1309726	ask	13	-	conn=0
+1310911	first_byte	13	-	-
+1313874	last_byte	13	131080	-
+1411646	ask	14	-	conn=0
+1412942	first_byte	14	-	-
+1415645	last_byte	14	131080	-
+1513569	ask	15	-	conn=0
+1514754	first_byte	15	-	-
+1517805	last_byte	15	131080	-
+1611330	ask	16	-	conn=0
+1612441	first_byte	16	-	-
+1612959	switch	16	-	sudo ifconfig feth0 inet 10.78.0.2 delete && sudo ifconfig feth0 down
+1615811	last_byte	16	131080	-
+1663275	switch_exit	-	-	exit status: 0
+1713462	ask	17	-	conn=0
+1713621	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+1745950	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+1745979	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+1807559	ask	18	-	conn=0
+1807617	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+1807632	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+1807925	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+1913489	ask	19	-	conn=0
+1913922	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+2004259	cpu	-	-	us=41844
+2009867	ask	20	-	conn=0
+2010195	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+2110791	ask	21	-	conn=0
+2111221	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+2209108	ask	22	-	conn=0
+2209498	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+2308288	ask	23	-	conn=0
+2308601	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+2408211	ask	24	-	conn=0
+2408327	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+2508426	ask	25	-	conn=0
+2508578	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+2608447	ask	26	-	conn=0
+2608752	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+2709373	ask	27	-	conn=0
+2709632	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+2807706	ask	28	-	conn=0
+2807831	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+2909233	ask	29	-	conn=0
+2909351	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+3001911	cpu	-	-	us=9607
+3008263	ask	30	-	conn=0
+3008454	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+3109052	ask	31	-	conn=0
+3109246	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+3209543	ask	32	-	conn=0
+3209697	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+3309537	ask	33	-	conn=0
+3309855	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+3409742	ask	34	-	conn=0
+3409993	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+3512025	ask	35	-	conn=0
+3512301	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+3608909	ask	36	-	conn=0
+3609299	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+3708547	ask	37	-	conn=0
+3708910	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+3812916	ask	38	-	conn=0
+3813256	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+3908382	ask	39	-	conn=0
+3908786	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+4001868	cpu	-	-	us=10890
+4009033	ask	40	-	conn=0
+4009203	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+4109615	ask	41	-	conn=0
+4109844	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+4212962	ask	42	-	conn=0
+4213213	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+4310651	ask	43	-	conn=0
+4310887	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+4412705	ask	44	-	conn=0
+4413069	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+4510605	ask	45	-	conn=0
+4510837	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+4611512	ask	46	-	conn=0
+4611896	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+4711479	ask	47	-	conn=0
+4711834	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+4808937	ask	48	-	conn=0
+4809158	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+4909579	ask	49	-	conn=0
+4909959	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+5003960	cpu	-	-	us=10267
+5009581	ask	50	-	conn=0
+5009854	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+5110762	ask	51	-	conn=0
+5111089	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+5209671	ask	52	-	conn=0
+5210049	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+5311664	ask	53	-	conn=0
+5312044	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+5410696	ask	54	-	conn=0
+5411034	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+5507669	ask	55	-	conn=0
+5507987	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+5607991	ask	56	-	conn=0
+5608348	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+5712997	ask	57	-	conn=0
+5713234	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+5809592	ask	58	-	conn=0
+5809937	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+5913623	ask	59	-	conn=0
+5913991	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+6000763	cpu	-	-	us=12121
+6008953	ask	60	-	conn=0
+6009272	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+6111306	ask	61	-	conn=0
+6111695	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+6210339	ask	62	-	conn=0
+6210656	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+6310729	ask	63	-	conn=0
+6311070	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+6426323	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+6426367	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+6652992	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+6653034	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+7002795	cpu	-	-	us=10745
+7107957	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+7107966	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+8001568	cpu	-	-	us=8579
+8016832	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+8016872	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+9004503	cpu	-	-	us=8209
+9828559	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+9828579	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+10005214	cpu	-	-	us=8274
+11002142	cpu	-	-	us=7860
+12002160	cpu	-	-	us=7566
+13002520	cpu	-	-	us=7121
+13448424	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+13448437	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+14001402	cpu	-	-	us=5800
+15001570	cpu	-	-	us=8088
+16001127	cpu	-	-	us=8783
+17002173	cpu	-	-	us=7724
+18004780	cpu	-	-	us=7574
+19002204	cpu	-	-	us=8189
+20003954	cpu	-	-	us=7346
+20689941	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+20689983	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+21004160	cpu	-	-	us=8023
+22003882	cpu	-	-	us=8070
+23002046	cpu	-	-	us=8061
+24001235	cpu	-	-	us=7733
+25003532	cpu	-	-	us=5125
+26001504	cpu	-	-	us=8067
+27005042	cpu	-	-	us=8621
+28002243	cpu	-	-	us=7943
+29003631	cpu	-	-	us=7596
+30002410	cpu	-	-	us=7376
+31002044	cpu	-	-	us=7530
+31716853	closed	-	-	conn=0 timed out
+32001286	cpu	-	-	us=8010
+33002168	cpu	-	-	us=10357
+34004296	cpu	-	-	us=9590
+35001932	cpu	-	-	us=8402
+36002483	cpu	-	-	us=6008
+37003094	cpu	-	-	us=9272
+38001595	cpu	-	-	us=7557
+39000820	cpu	-	-	us=7848
+40001102	cpu	-	-	us=8008
+40012368	end	-	-	timeout twice=0 udp_rx=2286393 conns=1
