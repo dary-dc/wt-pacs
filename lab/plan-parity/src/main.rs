@@ -4,9 +4,12 @@
 //!
 //! In: `{"open":{"count":n,"frameBytes":b,"budgetFrames":k}}` first, then `{"step":by}` or `{"arrive":i}`.
 //! Out: `{"want":[...]|null,"shown":i|null,"current":i}`, `want` null when unchanged, as `send_if_modified` sends it.
+//!
+//! With `--asking DEPTH`, the downloader's records instead (`view::Asking`, nothing on disk): in `{"want":[...]}`,
+//! `{"next":true}` or `{"arrived":i}` (decoded and done at once); out `{"wire":["fill",a,b]|["ask",i]|null}`, `{}`.
 
 use anyhow::{Context, Result};
-use native_client::view::Store;
+use native_client::view::{Asking, Store, Wire};
 use serde_json::{json, Value};
 use std::io::{BufRead, Write};
 use std::sync::atomic::AtomicBool;
@@ -49,7 +52,39 @@ impl Viewer {
     }
 }
 
+fn asking(depth: usize) -> Result<()> {
+    let mut out = std::io::stdout().lock();
+    let mut asking = Asking::new(depth);
+    for line in std::io::stdin().lock().lines() {
+        let m: Value = serde_json::from_str(&line?)?;
+        let answer = if let Some(want) = m.get("want") {
+            asking.want(serde_json::from_value(want.clone())?);
+            json!({})
+        } else if let Some(i) = m.get("arrived").and_then(Value::as_u64) {
+            asking.arrived(i as u32);
+            asking.done(i as u32, false);
+            json!({})
+        } else {
+            let wire = match asking.next(|_| false) {
+                Some(Wire::Fill(from, to)) => json!(["fill", from, to]),
+                Some(Wire::Ask(i)) => json!(["ask", i]),
+                Some(Wire::Cached(i)) => json!(["cached", i]),
+                None => Value::Null,
+            };
+            json!({ "wire": wire })
+        };
+        writeln!(out, "{answer}")?;
+        out.flush()?;
+    }
+    Ok(())
+}
+
 fn main() -> Result<()> {
+    let args: Vec<String> = std::env::args().collect();
+    if let [_, flag, depth] = &args[..] {
+        anyhow::ensure!(flag == "--asking", "usage: plan-probe [--asking DEPTH]");
+        return asking(depth.parse()?);
+    }
     let stdin = std::io::stdin();
     let mut out = std::io::stdout().lock();
     let mut viewer: Option<Viewer> = None;
