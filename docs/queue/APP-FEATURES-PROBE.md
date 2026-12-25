@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 23:06 UTC
-heartbeat: 2026-12-25 00:31 UTC
+heartbeat: 2026-12-25 00:53 UTC
 by: PQaZvXFY
-outputs: claude/app-features-by-route 94cb5a495
+outputs: claude/app-features-by-route 8886a7380; PR 838 (draft, not merged); docs/app/evidence/features-by-route/probe.md
 
 ## Resume
 
@@ -20,3 +20,13 @@ outputs: claude/app-features-by-route 94cb5a495
 2026-12-24 23:06 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: the features probe (`lab/devices/features-probe/`, workflow `app-features-probe`) on `claude/app-features-by-route` 8886a7380, in draft PR 838 (into `claude/app-options`, not merged).
+Pre-registered at ef73e4623 before any run; setup runs 51685145620 and 51687240464's iOS job kept raw (three tool faults fixed, protocol amended before counting).
+Counted: Android 16 emulator, WebView 133 and 162, Chrome 133 and desktop 158 (run 51687240464, replicated in 51690580765); iOS 26.2 and 26.5 simulators, Safari (run 51690580765); 3 of 3 rounds agree in every cell.
+Answered (behaviour only): AV1 exact in WebView, absent on the iOS simulator's chip; WebTransport 32 MiB exact in WebView from the app's https origin; an iOS app scheme has a quota, keeps localStorage, IndexedDB and OPFS across a relaunch, never sets a cookie, reaches our server by sendBeacon, is never isolated (probe://, tauri://, capacitor://); isElementFullscreenEnabled gives WKWebView the element Fullscreen API.
+Moved cells: Android's WebView offers Fullscreen only with a WebChromeClient that shows the view; an Android shell must enable DOM storage.
+Open: WebTransport in WKWebView on 26.5 refused after the handshake by the aioquic stand-in (18 handshakes, no request), not tried against our server; iOS 27 (no runtime on macos-26); Android loopback origin; §6 items 11-13 added after the protocol. Row APP-FEATURES-PROBE-2 and its review appended for them.
+Gate: the full gate stops here at its prerequisites (client/transport/wasm/pkg missing); lab part (quick, no browser) OK; CI runs no gate on this branch.
+Evidence: docs/app/evidence/features-by-route/probe.md, §7 of features-by-route.md, the front page's line.
+For the owner: inside the apps' web views on Android and iPhone simulators, almost everything the viewer needs works, provided the Android app switches on saved settings and full screen. Whether an iPhone app's web view can use our fast connection is still unknown: it reached our test server and gave up, and the next row tries our real server. Nothing here says how fast a phone is.
