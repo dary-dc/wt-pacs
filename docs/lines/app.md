@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-25 (every way the page and a native part talk: the review's fixes). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-25 (every channel inside a native app). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -62,6 +62,10 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   what the web view does with no part, and messages only (K-h) placed in the order; read and theory;
   `claude/page-native-channels`, PR 853, a draft into `claude/app-routes-without-link`; its review's two blockers fixed (the iOS order, the missing channels), the fix's review next. Owed: K-h's
   Android trial (queued).
+* **Every channel inside a native app** (2026-12-25): [`../app/evidence/channels-native-code.md`](../app/evidence/channels-native-code.md),
+  read: app language to core (JNI, UniFFI, Swift's C, cinterop), core to screen (no gray surface; `R16Uint` the portable
+  texture), the hardware decoders (none for HTJ2K), what each route writes again; `claude/channels-native-code`, a draft
+  PR into `claude/page-native-channels`; its review next, then the joined page.
 
 ## Owed
 
