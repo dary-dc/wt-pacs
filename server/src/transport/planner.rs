@@ -86,9 +86,6 @@ pub struct Planner {
     /// The frames the walk passes over, as the link keeps them.
     #[cfg(feature = "lab-levers")]
     open: Option<OpenFrames>,
-    /// The frames open when the want came: their open copy serves it, though it closes before the walk reaches them.
-    #[cfg(feature = "lab-levers")]
-    open_at_want: std::collections::HashSet<u32>,
 }
 
 impl Planner {
@@ -103,8 +100,6 @@ impl Planner {
             walk: VecDeque::new(),
             #[cfg(feature = "lab-levers")]
             open: None,
-            #[cfg(feature = "lab-levers")]
-            open_at_want: Default::default(),
         }
     }
 
@@ -159,7 +154,7 @@ impl Planner {
                 Command::EndStream => continue,
                 #[cfg(feature = "lab-levers")]
                 Command::Want(order) => {
-                    self.open_at_want = self.open.as_ref().map(OpenFrames::snapshot).unwrap_or_default();
+                    self.open.as_ref().inspect(|open| open.forget_delivered());
                     self.walk = order.into();
                 }
                 Command::Fill { from, to } => match fill_range(from, to, self.frames) {
@@ -223,13 +218,17 @@ impl Planner {
                 tracing::info!(frame = from, "want skipped an open frame");
                 continue;
             }
+            if self.open.as_ref().is_some_and(|open| open.delivered(from)) {
+                tracing::info!(frame = from, "want skipped a frame delivered since it came");
+                continue;
+            }
             let next = self.walk.iter().flat_map(|&[a, b]| range(a, b)).filter(|&f| !self.is_open(f)).take(ASKS_AHEAD - 1).collect();
             return Some(Step::Serve { frame: from, next: Next::Tiles(next) });
         }
     }
 
     fn is_open(&self, frame: u32) -> bool {
-        self.open_at_want.contains(&frame) || self.open.as_ref().is_some_and(|open| open.contains(frame))
+        self.open.as_ref().is_some_and(|open| open.contains(frame))
     }
 }
 
@@ -312,23 +311,27 @@ mod tests {
         plan.push(Command::Want(vec![[0, 5]]));
         assert_eq!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, next: tiles(&[2, 3, 5]) });
         assert_eq!(served(&mut plan), [2, 3, 5].map(Some));
-        open.end(1);
+        open.end(1, true);
         plan.push(Command::Want(vec![[4, 4], [1, 1]]));
         assert_eq!(served(&mut plan), [Some(1)]);
     }
 
-    /// A frame open when the want came and closed before the walk reaches it is not served again: its open copy served
-    /// the want. Mutant: the open set read only as the walk reaches each frame (frame 2 served twice).
+    /// A frame acknowledged whole after the want came, before the walk reaches it, is not served again under that want;
+    /// one the page stopped is, and a later want serves again what it names. Mutant: delivery not kept (frame 2 served twice).
     #[cfg(feature = "lab-levers")]
     #[test]
-    fn a_frame_open_at_the_want_and_closed_before_its_turn_is_not_served_again() {
+    fn a_frame_delivered_before_its_turn_is_not_served_again_under_that_want() {
         let open = OpenFrames::default();
         let mut plan = Planner::new(10).skipping_open(Some(open.clone()));
         open.start(2);
-        plan.push(Command::Want(vec![[0, 3]]));
+        open.start(3);
+        plan.push(Command::Want(vec![[0, 4]]));
         assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, .. }));
-        open.end(2);
-        assert_eq!(served(&mut plan), [1, 3].map(Some));
+        open.end(2, true);
+        open.end(3, false);
+        assert_eq!(served(&mut plan), [1, 3, 4].map(Some));
+        plan.push(Command::Want(vec![[2, 2]]));
+        assert_eq!(served(&mut plan), [Some(2)]);
     }
 
     /// A frame a want named and the next want drops is never served, if the walk had not reached it.

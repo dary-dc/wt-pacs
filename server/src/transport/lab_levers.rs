@@ -123,25 +123,41 @@ pub(crate) struct LinkLevers {
     pub(crate) open: Option<OpenFrames>,
 }
 
-/// A session's frames from their first byte written until the peer has acknowledged all of the stream, or stopped it.
+/// A session's frames from their first byte written until the peer has acknowledged all of the stream, or stopped it;
+/// and those acknowledged whole since the last want.
 #[derive(Clone, Default)]
-pub(crate) struct OpenFrames(Arc<Mutex<HashSet<u32>>>);
+pub(crate) struct OpenFrames(Arc<Mutex<Frames>>);
+
+#[derive(Default)]
+struct Frames {
+    open: HashSet<u32>,
+    delivered: HashSet<u32>,
+}
 
 impl OpenFrames {
     pub(crate) fn start(&self, frame: u32) {
-        self.0.lock().unwrap().insert(frame);
+        self.0.lock().unwrap().open.insert(frame);
     }
 
-    pub(crate) fn end(&self, frame: u32) {
-        self.0.lock().unwrap().remove(&frame);
+    /// `delivered` when the peer acknowledged all of the stream, not when it stopped it.
+    pub(crate) fn end(&self, frame: u32, delivered: bool) {
+        let mut frames = self.0.lock().unwrap();
+        frames.open.remove(&frame);
+        if delivered {
+            frames.delivered.insert(frame);
+        }
     }
 
     pub(crate) fn contains(&self, frame: u32) -> bool {
-        self.0.lock().unwrap().contains(&frame)
+        self.0.lock().unwrap().open.contains(&frame)
     }
 
-    pub(crate) fn snapshot(&self) -> HashSet<u32> {
-        self.0.lock().unwrap().clone()
+    pub(crate) fn delivered(&self, frame: u32) -> bool {
+        self.0.lock().unwrap().delivered.contains(&frame)
+    }
+
+    pub(crate) fn forget_delivered(&self) {
+        self.0.lock().unwrap().delivered.clear();
     }
 }
 

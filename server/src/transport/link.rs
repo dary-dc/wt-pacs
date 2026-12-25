@@ -157,16 +157,17 @@ impl Media {
         if let Some(code) = write_frame(uni.quic(), head, body).await? {
             debug!(%code, "frame's stream stopped by the peer");
             #[cfg(feature = "lab-levers")]
-            open.inspect(|open| open.end(idx));
+            open.inspect(|open| open.end(idx, false));
             return Ok(());
         }
         // A dropped stream is finished, so a cut one is held open instead.
         self.acks.spawn(async move {
             if whole {
                 let _ = uni.quic().finish();
-                let _ = uni.quic().stopped().await;
+                #[cfg_attr(not(feature = "lab-levers"), allow(unused_variables))]
+                let stopped = uni.quic().stopped().await;
                 #[cfg(feature = "lab-levers")]
-                open.inspect(|open| open.end(idx));
+                open.inspect(|open| open.end(idx, matches!(stopped, Ok(None))));
             } else {
                 std::future::pending::<()>().await;
             }
