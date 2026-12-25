@@ -40,7 +40,7 @@ printf 'subjectAltName=DNS:%s\nextendedKeyUsage=serverAuth\nkeyUsage=critical,di
 python3 -I "$ROOT/lab/devices/ios-shell-probe/serve.py" "$CHANNELS" "$BUILD/host.pem" "$BUILD/host.key" "$HTTPS_PORT" \
   >"$OUT/host/https.log" 2>&1 &
 SERVED+=($!)
-"${PYTHON:-python3}" "$ROOT/lab/devices/features-probe/wt_server.py" "$BUILD/host.pem" "$BUILD/host.key" "$WT_PORT" >"$OUT/host/wt.log" 2>&1 &
+"${PYTHON:-python3}" "$ROOT/lab/devices/features-probe/wt_server.py" "$BUILD/host.pem" "$BUILD/host.key" "$WT_PORT" --max-sessions >"$OUT/host/wt.log" 2>&1 &
 SERVED+=($!)
 
 app="$BUILD/Shell.app"

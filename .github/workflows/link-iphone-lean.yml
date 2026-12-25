@@ -64,7 +64,7 @@ jobs:
         with:
           name: demo-series
           path: demo
-      - name: The newest Xcode; the oldest and newest iOS 26 runtimes, and iOS 27 if the runner has it
+      - name: The newest Xcode; every iOS 26 runtime, and iOS 27 if the runner has it
         run: |
           mkdir -p out
           sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
@@ -72,7 +72,7 @@ jobs:
           ios() { xcrun simctl list runtimes | grep -o "com.apple.CoreSimulator.SimRuntime.iOS-$1-[0-9-]*" | sed 's/.*SimRuntime\.//' | sort -V || true; }
           R27=$(ios 27 | tail -1)
           [[ -n $R27 ]] || echo "no iOS 27 runtime on this runner" | tee out/no-ios-27.txt
-          echo "RUNTIMES=$(echo $(ios 26 | head -1) $(ios 26 | tail -1) $R27 | tr ' ' '\n' | sort -uV | xargs)" | tee -a "$GITHUB_ENV" out/runtimes.txt
+          echo "RUNTIMES=$(echo $(ios 26) $R27 | tr ' ' '\n' | sort -uV | xargs)" | tee -a "$GITHUB_ENV" out/runtimes.txt
       - name: GNU sha256sum and sed first, as scripts/patch_crate.sh expects; the hosts entry
         run: |
           brew install coreutils gnu-sed

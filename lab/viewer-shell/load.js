@@ -2,6 +2,7 @@
 // turns of a loop of posted messages. docs/app/evidence/leanest-link-on-the-iphone.md §Protocol
 (() => {
   const number = () => document.getElementById("number").textContent;
+  const status = () => document.getElementById("status").textContent;
   const painted = () => /^\d+ \/ \d+$/.test(number());
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const wheel = (deltaY) => document.getElementById("view").dispatchEvent(new WheelEvent("wheel", { deltaY, cancelable: true, bubbles: true }));
@@ -40,17 +41,18 @@
   async function phase(name, act, ms) {
     const shown = new Set();
     let step = 0;
+    const before = status();
     const timer = act && setInterval(() => { act(step++); shown.add(number()); }, 16);
     const { turns, frames } = await watch(ms);
     if (timer) clearInterval(timer);
-    return { name, ms, acts: step, shown: shown.size, turns: turns.length, span: round(turns.at(-1) - turns[0]),
+    return { name, ms, before, after: status(), acts: step, shown: shown.size, turns: turns.length, span: round(turns.at(-1) - turns[0]),
       longGaps: gaps(turns).filter((g) => g > LONG_MS).map(round), frameGaps: gaps(frames).map(round) };
   }
 
   globalThis.shellLoad = async (order) => {
     const t0 = performance.now();
     while (!painted()) {
-      if (performance.now() - t0 > 120000) return { painted: false, number: number() };
+      if (performance.now() - t0 > 120000) return { painted: false, number: number(), status: status() };
       await sleep(50);
     }
     const firstMs = Math.round(performance.now() - t0);
@@ -65,6 +67,6 @@
       await sleep(SETTLE_MS);
       phases.push(await phase(name, acts[name], 5000));
     }
-    return { painted: true, n, firstMs, phases, status: document.getElementById("status").textContent };
+    return { painted: true, n, firstMs, phases, status: status() };
   };
 })();
