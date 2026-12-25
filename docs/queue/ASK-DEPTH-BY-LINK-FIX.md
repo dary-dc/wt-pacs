@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 23:42 UTC
-heartbeat: 2026-12-25 01:03 UTC
+heartbeat: 2026-12-25 01:15 UTC
 by: WwvXRR6Y
-outputs: (none yet)
+outputs: claude/ask-depth-by-link 8176300a3 PR 839; claude/ask-depth-by-link-metrics 50e771a93 PR 840
 
 ## Resume
 
@@ -20,3 +20,14 @@ outputs: (none yet)
 2026-12-24 23:42 UTC: claimed. Next: the brief.
 
 ## Result
+
+Estimator fixed on `claude/ask-depth-by-link` (575b09006 to 8176300a3, PR 839 body updated): RTT = the shortest ask-to-head wait, `Tf` = the mean of a run's last 4 gaps; the arrival gaps and the "idle" ask's trip removed. Cause (derived, then a debug build): that ask left with 3 more and shared the link, 0.15 + 4 × 0.84 = 3.5 s, as measured.
+Tests: `bigFramesSharingTheLinkKeepFour` (2 MB frames, a run ending two at a time) and `theAskDepthStopsAtTheServersSixteen`; mutants fail them (the replaced estimator, the second-shortest gap, the clamp at 64, ask-to-last-byte, a fixed 4).
+Rerun (pre-registered 20c294354, amended after calibration before counting): `Tf` as the second shortest gap; small DOWN 0.744 but big's depth read 6 and 7: ruled out by its rule (debug: a run's 2.1 MB frames also end together, gaps 3–2 308 ms).
+Rerun 2 (pre-registered 760796a03, no calibration), rig 2ac73cea5, A4 against L interleaved, 4 rounds, 32 visits, none failed: small r150 DOWN 679 → 509 ms, **0.750**, depth 8; big r150 depth 4 at every reading; DOWN 1.010, SCROLL 0.998, jump after a scroll 0.956 (about 4 s on both arms). Every prediction held.
+Bytes written for each byte taken: equal on both arms per cell (small 1.000; big DOWN 1.131, SCROLL 1.000, SCROLL-JUMP 1.170).
+Fixtures and limits: 16×16 HTJ2K stand-ins padded to 50 kB and to dbts_b1's 2.08–2.20 MB, link r150 at 20 Mbit/s (relay), headless Chromium in a 4-core container; times between arms only; small rows all VOID (relay p99 > 1 ms; effect 170 ms); depth read twice a visit, not its peak; r40, a real decode and a phone not measured.
+Rows and rig: `claude/ask-depth-by-link-metrics` 50e771a93 (PR 840 body updated). Evidence: `docs/client/evidence/ask-depth-by-link.md` §Rerun, §Rerun 2; ARCHITECTURE, the ADR and the line doc follow it (the branch name dropped from ARCHITECTURE: review m2).
+Nothing new to fix: the 4 s jump behind owed frames is the fixed 4's cost too (no per-ask withdrawal), the open server-queue candidate in ARCHITECTURE §The downloader.
+Gate: `--quick` stops at prerequisites (no WASM build here; log in docs/queue/ASK-DEPTH-BY-LINK-FIX/gate.log); downloader, consumer, cache, controller, window tests and comment budget pass; line docs within size on the merge with claude/release-v0.
+Plain words: the number of images asked at once now follows the connection without being fooled by big images arriving together. On small images over a slow-to-answer link a jump still refills a quarter faster; on large images it stays at the old four, so a reader who jumps waits no longer than before. ASK-DEPTH-BY-LINK-FIX-REVIEW is next.
