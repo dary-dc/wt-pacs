@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 23:52 UTC
-heartbeat: 2026-12-25 23:52 UTC
+heartbeat: 2026-12-25 23:54 UTC
 by: DPxuiAUi
-outputs: (none yet)
+outputs: claude/app-order-again 5e5f819ac
 
 ## Plan
 
@@ -15,6 +15,7 @@ Decided by the brief: one page, `docs/app/README.md` rewritten in place, form A 
 
 ## Resume
 
+2026-12-25 23:54 UTC: 2026-12-25 23:54 UTC: claude/app-order-again 5e5f819ac = app-docs-gather + 11 needs' branches merged (docs conflicts unioned); under-page-whole and ring-fewer-notices not merged (lab code conflicts), cited by branch. Next: read docs/app and the 12-25 results, rewrite README.md.
 2026-12-25 23:52 UTC: claimed. Next: the brief.
 
 ## Result
