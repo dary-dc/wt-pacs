@@ -116,7 +116,63 @@ seconds between gestures — app-limited most of the time.
 
 The release's default is `bbr` (`tuning.rs:16-17` `#[default] Bbr,`, the default since 2026-12-11), with no change of ours to it.
 
-<!-- §2.4 the BBRv3 implementations, §2.5 the other stacks: below -->
+### 2.4 The BBRv3 implementations within reach: quinn PR 2481, noq `main`, noq PR 936
+
+**Source**, read at the heads of §0 (`bbr3/mod.rs` in each; noq is quinn's code under another name, so the three are one
+code base at three ages: noq `main` an older snapshot of what PR 2481 carries, PR 936 that snapshot rewritten towards
+draft-07). Only the rules where they differ, or where the draft is not followed, are listed; every other rule of
+draft-07 §5 (Startup's gains, the full-bandwidth test, ProbeBW's four phases and gains, `inflight_hi` growth, the 2 %
+and 0.7 loss bounds, `bw_lo`, the initial window at 12 000 B) is **F** in all three.
+
+| rule (draft-07) | PR 2481 (`0ebaf7e2`) | noq `main` (`e8516f8c`) | noq PR 936 (`27f1334d`) |
+| --- | --- | --- | --- |
+| the pacer paces at the controller's rate | **F** `pacing.rs:104` `if let Some(pacing_rate) = controller_metrics.pacing_rate {` | **F** `pacing.rs:109-110` | **F** `pacing.rs:100-104` |
+| send quantum ("C.pacing_rate * 1ms", ≥ 2 SMSS, ≤ 64 kB, §5.6.3) | **F**, enforced (`pacing.rs:209-210`) | **M** in the pacer: bursts of max(10 datagrams, 2 ms of rate) | **C** used as a floor only (`pacing.rs:195`) |
+| the rate sample once per ACK, after its packets (§4.1.2.3) | **F** `:1766` | **C** the model runs per packet inside `on_ack`, on the previous ACK's rate (`:1694`) | **F** |
+| min RTT and ProbeRTT: "Up to once every BBR.MinRTTFilterLen = 10 seconds" (§5.3.4.1) | **C** draft-06's 5 s `ProbeRTTInterval` under the 10 s filter (`:2050`) | **C** as 2481 | **F** |
+| max-bandwidth filter, two cycles (§5.5.3) | **F** `:572` | **C** three cycles (`:656`) | **F** |
+| Startup's initial pacing rate from the first RTT (§5.6.2) | **F** (on min RTT, not srtt: minor) | **M** stays at 2.77 × 12 kB per 1 ms ≈ 266 Mbit/s until Startup ends (`:610`) | **F** |
+| precautionary re-probe (§5.3.3.9) | **F** `:942-947` | **M** | **F** |
+| Startup's exit on loss in recovery (§5.3.1.3) | **C** needs a full round in recovery (`:812`) | **C** as 2481 | **F** |
+| ECN: "MUST treat any CE marks as congestion" (§3.7) | **C** CE a zero-byte loss: never "too high" | **C** as 2481 | **C** beyond the draft, Linux-like: Startup ends after two rounds ≥ 50 % CE |
+| restart from idle (§5.4.1) | **F** | **F** | **F** |
+| controller tests | 63 + 20 of the pacer | 23 | 95 + 6 end-to-end |
+
+*Upstream state* (the PR pages, §0): PR 2481 is a draft since 2025-12-21; a maintainer wrote on 2026-12-09 "I'd be okay
+with merging this at -06 too"; open review findings on Startup's loss exit, the window restore and a per-ACK scan cost;
+a maintainer measured "about 7 Gbps against about 9 Gbps for Cubic" on loopback and a pacer that "sends at up to 2× the
+pacing rate below about 1.9 Mbps" (both on 12-09, **measured**, loopback). noq PR 936 is a draft whose author writes "It
+is not reviewed by me in detail, thus provided as draft here."; noq `main` has shipped its BBRv3 since its "Replace BBR
+with BBRv3" change (`CHANGELOG.md:558`).
+
+*What a reader pays* (**derived**, a 20 Mbit/s, 50 ms path, an image of 0.3–3 MB, then 2–5 s quiet): in all three, as
+the draft says, the first ACK after a silence finds the 2–3 s probe wait over and the image opens with a 1.25 × probe; a
+burst under about 8 BDP ends app-limited before Startup's three plateau rounds, so Startup can last across images
+(about 1 BDP of queue, 50 ms, at the head of each); ProbeRTT never runs (each restart from idle refreshes the min RTT).
+noq `main` alone: Startup effectively unpaced, so on a policer most of a 2 × BDP flight past the bucket per image; with
+no precautionary probe, one loss episode per image on a policer. PR 2481 alone: one more Startup round past a policer
+(row 8), once a connection.
+
+### 2.5 The other stacks, shortly
+
+**Source**, at the commits of §0; no line here is measured.
+
+| stack | default | its BBR, by its own words | per-packet rate sampler, app-limited | bandwidth filter | min RTT / ProbeRTT | loss response | pacer at the controller's rate | HyStart++ in its CUBIC |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Google QUICHE | CUBIC in the open build; BBRv1 inside Google (`quiche_feature_flags_list.h:35`, `quic_default_to_bbr, true, false`: internal, external) | v1 `BbrSender`; v2 "This has some changes from BBRv3 as well." (`quic_types.h:481`); `Bbr3Sender`, no option tag to select it | yes (`bandwidth_sampler.h:58`) | v1 10 rounds; v2/v3 two cycles | 10 s / 200 ms | v2/v3 2 % (`quiche_protocol_flags_list.h:147`) | yes (`pacing_sender.cc:187`) | no, classic HyStart |
+| Cloudflare quiche | CUBIC | BBRv2 ported from QUICHE | yes | two cycles | 10 s / 200 ms | **1.5 %** (`gcongestion/bbr2.rs:336` `loss_threshold: 0.015,`) | yes | yes |
+| picoquic | NewReno | BBR3 "aligned with draft-ietf-ccwg-bbr-07"; BBR1 | yes | two cycles | 10 s, on expiry | 2 % | yes | no, its own |
+| msquic | CUBIC | v1-shaped, behind `QUIC_API_ENABLE_PREVIEW_FEATURES` | yes | 10 rounds | 10 s / 200 ms | v1's recovery window | yes, an allowance from BBR's rate | present, off by default |
+| ngtcp2 | CUBIC | "BBR v2" in its header; the code uses draft-07's names | yes (`ngtcp2_rst`) | two cycles | 10 s, on expiry | 2 %, β 0.7 | yes | yes (RFC 9406) |
+| s2n-quic | CUBIC | "BBRv2 as specified in draft-cardwell" (-02) | yes | two cycles | 10 s; ProbeRTT every **5 s** (draft-02) | 2 % | yes, its own pacer | yes (draft-04) |
+| mvfst | CUBIC (`TransportSettings.h:253-254`) | v1, v2, and `Bbr3` "as specified in draft-ietf-ccwg-bbr" (`Bbr3.h:24`) | yes | v1 10 rounds; v3 two cycles | 10 s / 200 ms | 2 % | yes (`Bbr3.cpp:134`) | no, classic HyStart |
+
+**Every stack but quinn 0.11.19 has a per-packet rate sampler, a windowed filter, restart from idle, and a pacer that
+reads the controller's rate**; quinn 0.11.19 has none of the four (§1). Six of seven default to CUBIC.
+
+*A correction:* [`transport-conclusions.md`](transport-conclusions.md) §1 *quinn's BBR against BBRv3* gives v3's
+ProbeRTT as "every 5 s"; that was the draft of the day (draft-06 and before carried a 5 s `ProbeRTTInterval`). Draft-07 has none:
+"Up to once every BBR.MinRTTFilterLen = 10 seconds, the flow enters ProbeRTT" (§5.3.4.1). Corrected there in place.
 
 ## 3 · quinn's BBR as released, on four links
 
@@ -135,7 +191,7 @@ The release's default is `bbr` (`tuning.rs:16-17` `#[default] Bbr,`, the default
   falling. A jump is queued behind ≈ (2 *k* − 1) BDP; at *k* = 2 on a 20 Mbit/s, 50 ms path that is 375 kB ≈ 150 ms
   added to every ask (derived). Ours: on the viewer through the relay (20 Mbit/s, a 100 ms queue, no random loss), 56 of
   80 `bbr` sessions overflowed the queue from their first second and a far jump in them waited × 2; `cubic-restart`
-  none (`design.md` §Open, **measured**; the 240 kB first flight is quinn's, the queue the relay's).
+  none ([`../client/evidence/far-jump-two-modes.md`](../client/evidence/far-jump-two-modes.md), **measured**; the 240 kB first flight is quinn's, the queue the relay's).
 * **A policer.** Drops above the policed rate do not lower the estimate or, after a round, the window: the sender keeps
   sending at the old rate and the policer keeps dropping. *Beside it:* PR 2481's thread, a shaped lab, 5 runs, a 50
   Mbit/s policer: loss 50.6 % for quinn's current BBR, 17.0 % for the PR's BBRv3, 0.23 % for Cubic (**measured** by a
@@ -185,4 +241,76 @@ a maintainer on issue 3017). On 2026-12-25, 3101 and 3102 had no review after 17
 alone through `patches/` as we carry three quinn-proto patches today (64 lines together); that would multiply what we
 carry by about seven.
 
-<!-- §5 how each project says its BBR may be used: below -->
+## 5 · How each project says its BBR may be used, and who runs it
+
+**Source** only; maturity is read from releases, advisories, tests of the controller and open defects, never from
+popularity.
+
+| project | its own word on its BBR | production use, by its own word | the controller's tests | open BBR defects, their age |
+| --- | --- | --- | --- | --- |
+| quinn 0.11.19 | "Experimental! Use at your own risk." (`mod.rs:19`); "BBR isn't used by default so it's not a critical issue" (a maintainer, issue 1254, 2023-01-27); "The current BBR implementation is deprecated." (a maintainer, PR 3014, 2026-11-20) | none for BBR; the README speaks of the library | the filter's one | issue 1254 (update BBR) open since 2021-12-01; PRs 2968 (58 days), 3101 and 3102 (17 days) unreviewed; PR 2798 (both of 3102's fixes, "unreviewed and conflicted", per issue 3017) |
+| quinn PR 2481 (BBRv3) | a draft; "I'd be okay with merging this at -06 too" (a maintainer, 12-09) | none; three users' tables in the thread | 63 + 20 | review findings open (§2.4) |
+| noq | ships BBRv3 on `main`; PR 936 "not reviewed by me in detail" | not stated in the repository | 23 (95 in PR 936) | PR 936's list against `main` (§2.4) |
+| Google QUICHE | the flag's doc only | BBRv1 is the internal default (`quiche_feature_flags_list.h:35`) | 44 (v1) + 106 simulator cases (v2, v3) | not read |
+| Cloudflare quiche | none specific to BBR | the README speaks of the library | 67 unit + 218 connection tests run under both controllers | not read |
+| picoquic | its extensions "Experimental … may or maynot be a good idea" | not stated | 56 test functions named for BBR, 13 files in `picoquictest/` | not read |
+| msquic | a preview feature: "unstable / not fully baked in / subject to change" (`docs/PreviewFeatures.md:7`) | not stated for BBR | 77 (`BbrTest.cpp`) | not read |
+| ngtcp2 | none | not stated | 6 (`ngtcp2_rtb_test.c`) | not read |
+| s2n-quic | none | its datacenter transport `s2n-quic-dc` runs BBR as its only controller | 86 under `recovery/bbr*` | RUSTSEC-2026-0676 (frames, not the controller) |
+| mvfst | none for BBR; "tested at scale on android, iOS apps, as well as servers" (`README.md:8`, the library) | the library at scale; the README names Cubic and Copa (`:28`) | 53 (v3) + 22 (its sampler) + v1, v2 | not read |
+
+*quinn as a whole* (the server's stack): quinn-proto has twelve RustSec advisories, none about congestion control,
+the last two dated 2026-09-30 and patched in 0.11.19 (`advisory-db` at `bc59f0e1`). Its BBR's immaturity is one
+controller's, not the stack's: Cubic and NewReno follow their RFCs (§2.1), and the pacer is RFC 9002's. That question
+is SERVER-QUIC-STACK's.
+
+## 6 · Verdict, with its scope
+
+From source, at the commits of §0, for quinn-proto 0.11.19 as the server builds it, with no patch of ours to BBR:
+
+1. **Every defect the brief named is in the code** (§1), and four more: Startup never ends while app-limited, loss
+   moves nothing in Startup, no restart from idle, and the state kept across a same-address change of network.
+2. **quinn 0.11.19's BBR is not BBRv1 as specified**: of BBRv1's two estimators neither is windowed, its rate sample is
+   not the specification's, and its main control, the pacing rate, is never applied. It is a window-only controller
+   whose window rises with the largest inter-ACK burst it has ever seen. On a jittery or aggregating link (Wi-Fi, LTE)
+   that yields a standing queue that grows with the connection's age (derived; PR 3102's and issue 3017's tables, and
+   our own sent-bytes ratio of 2.1 at 150 ms, agree in direction).
+3. **Its strength under random loss is the same line as its weakness under a policer**: loss moves nothing (§3).
+4. **The smallest repair on 0.11.x** (PRs 3101 + 3102, about 400 lines with a hand merge) fixes the estimators and the
+   opening; it leaves the pacer, the loss response and idle restart. No upstream review is in sight for it.
+5. **Every other stack read paces at its controller's rate and samples per packet**; quinn 0.11.19 is alone in not
+   doing so. A BBRv3 that does both exists for quinn only on `main` (PR 2481, a draft) and in noq.
+
+*Not covered:* nothing here was run; the PR pages' figures are their authors' (§0); QUICHE, Cloudflare quiche, picoquic,
+msquic, ngtcp2, s2n-quic and mvfst were read shortly (their open defects not read); how these choices order for our
+traffic is CONTROLLER-DECISION's.
+
+## 7 · For the owner, in plain words
+
+A congestion controller decides how fast to send. BBR, the one our server uses by default, is meant to work from two
+measurements: how fast the path delivers (the bandwidth), and how long a round trip takes with no queue (the minimum
+round trip). It then sends at the bandwidth, through a pacer that spaces the packets out, and keeps about two round
+trips' worth of data in flight.
+
+quinn's BBR, the one we run, gets both measurements wrong and never uses the pacing. Its "bandwidth" is the bytes of one
+packet divided by the gap between two acknowledgements. When two acknowledgements arrive close together, as they do on
+Wi-Fi, which acknowledges in batches, that gap is tiny and the "bandwidth" looks huge. And it keeps the largest value it
+ever saw for the whole connection, never forgetting it. So the longer a connection lives, the more it overestimates the
+link, and the more data it keeps queued in the network. A reader's jump then waits behind that queue. One author
+measured this on a 1 MB/s simulated path: an estimate of 2.9 MB/s and half a second of queue. With the fix, 1.0 MB/s and
+0.11 s. Its minimum round trip is likewise the smallest ever seen, so after a move to a slower network it never learns
+the new one. And each new connection first holds its window still for about 200 ms, by mistake, before it starts to
+grow: in one author's run that made a 2 MB load take 0.59 s instead of 0.33 s.
+
+It also ignores loss. That is why it beat Cubic so clearly on our lab's links with random loss: random loss does not
+slow it down. But that is the same reason it keeps sending into a network that drops what exceeds a fixed rate (a
+"policer", common on mobile networks). There one user measured half of its packets lost, against a quarter of a percent
+for Cubic.
+
+The project itself labels this code "Experimental! Use at your own risk", and its maintainers call it deprecated in
+favour of a new BBRv3 that is still a draft, on the next major version only. Fixes for the old code on our version
+exist (about 400 lines) but nobody upstream has reviewed them, and they would not fix the missing pacing or the
+ignored loss. Every other QUIC stack we read (Google's, Cloudflare's, Microsoft's and four more) measures bandwidth per
+packet, forgets old values, and paces at the controller's rate; six of the seven default to Cubic. What this means for
+our default, and which tests would settle what theory cannot, is the controller decision's to say; this page only
+establishes what the code does.

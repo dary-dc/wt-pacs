@@ -122,6 +122,8 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   failures under `bbr`; on the viewer through the relay with no random loss (20 Mbit/s, a 100 ms queue), 56 of 80 `bbr`
   sessions overflowed the queue from their first second and a far jump in them waited ×2, `cubic-restart` none and no
   cell later (**measured**, 2026-12-22, [`../client/evidence/far-jump-two-modes.md`](../client/evidence/far-jump-two-modes.md)).
+  From source, quinn 0.11.19's `bbr` keeps the largest inter-ACK sample of the connection's life, never applies its
+  pacing rate and moves nothing on a loss (**source**, 2026-12-25, [`controllers-in-code.md`](controllers-in-code.md) §1, §6).
   *Decides:* the server's round-trip samples before each loss on real links; the owner, on the
   phone round's rule. *Evidence:* [`../client/evidence/congestion-controller.md`](../client/evidence/congestion-controller.md),
   [`transport-conclusions.md`](transport-conclusions.md) §1, §9 item 2; a real-link protocol on
