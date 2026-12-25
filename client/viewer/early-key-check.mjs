@@ -1,7 +1,9 @@
 /**
- * A key on a picture painted before the dial settles moves the view: an 8-slice series loaded once, so its frames are
- * in the downloader's cache, then reloaded with its server stopped; the first picture comes from the cache while the
- * dial is held, and the right arrow pressed then steps to slice 2 and shows it. docs/client/design.md §Rules
+ * A key on a picture painted before the dial settles moves the view, and the step is kept once it settles, in the
+ * default preset and in on-demand: an 8-slice series loaded once, so its frames are in the downloader's cache, then
+ * reloaded with its server stopped; the first picture comes from the cache while the dial is held, the right arrow
+ * pressed then moves the number to slice 2, and once the server is continued and the slider shows, slice 2 is shown.
+ * docs/client/design.md §Rules
  *
  *   NODE_PATH=$(npm root -g) node client/viewer/early-key-check.mjs
  */
@@ -54,33 +56,43 @@ children.push(http);
 const [, port] = await started(http, /port=(\d+)/);
 
 const browser = await createRequire(import.meta.url)("playwright").chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
-const tab = await (await browser.newContext({ viewport: { width: 800, height: 600 } })).newPage();
 const failures = [];
-tab.on("pageerror", (e) => failures.push(`page error: ${e.message}`));
-const text = (id) => tab.$eval(`#${id}`, (el) => el.textContent);
+// The default preset's first load waits for the fill; on-demand's, for the first picture only.
+for (const [query, loaded] of [["", /fill \d+ ms|error/], ["?preset=on-demand", /first picture \d+ ms|error/]]) {
+  const label = query || "default";
+  const tab = await (await browser.newContext({ viewport: { width: 800, height: 600 } })).newPage();
+  tab.on("pageerror", (e) => failures.push(`${label}: page error: ${e.message}`));
+  const text = (id) => tab.$eval(`#${id}`, (el) => el.textContent);
+  await tab.goto(`http://127.0.0.1:${port}/${query}`);
+  await tab.waitForFunction((re) => new RegExp(re).test(document.getElementById("status").textContent), loaded.source, { timeout: 60_000 });
+  if (/error/.test(await text("status"))) failures.push(`${label}: the first load: ${await text("status")}`);
 
-await tab.goto(`http://127.0.0.1:${port}/`);
-await tab.waitForFunction(() => /fill \d+ ms|error/.test(document.getElementById("status").textContent), null, { timeout: 60_000 });
-if (/error/.test(await text("status"))) failures.push(`the first load: ${await text("status")}`);
-
-// Stopped, the server takes the handshake's packets and answers none: the dial is held until it is continued.
-server.kill("SIGSTOP");
-try {
-  await tab.reload();
-  await tab.waitForFunction(() => /first picture \d+ ms/.test(document.getElementById("status").textContent), null, { timeout: 20_000 });
-  // The slider shows only once the dial and the pairing have settled: client/viewer/viewer.js.
-  if (!(await tab.$eval("#slice", (el) => el.hidden))) failures.push("the dial was not held when the first picture came: the check proves nothing");
-  const before = await text("number");
-  await tab.keyboard.press("ArrowRight");
-  await tab.waitForFunction(() => document.getElementById("number").textContent === "2 / 8", null, { timeout: 5_000 })
-    .catch(async () => failures.push(`the right arrow on the early picture "${before}" left the number at "${await text("number")}"`));
-} finally {
-  server.kill("SIGCONT");
+  // Stopped, the server takes the handshake's packets and answers none: the dial is held until it is continued.
+  server.kill("SIGSTOP");
+  try {
+    await tab.reload();
+    await tab.waitForFunction(() => /first picture \d+ ms/.test(document.getElementById("status").textContent), null, { timeout: 20_000 });
+    // The slider shows only once the dial and the pairing have settled: client/viewer/viewer.js.
+    if (!(await tab.$eval("#slice", (el) => el.hidden))) failures.push(`${label}: the dial was not held when the first picture came: the check proves nothing`);
+    const before = await text("number");
+    await tab.keyboard.press("ArrowRight");
+    await tab.waitForFunction(() => document.getElementById("number").textContent.startsWith("2 / 8"), null, { timeout: 5_000 })
+      .catch(async () => failures.push(`${label}: the right arrow on the early picture "${before}" left the number at "${await text("number")}"`));
+  } finally {
+    server.kill("SIGCONT");
+  }
+  await tab.waitForFunction(() => !document.getElementById("slice").hidden, null, { timeout: 30_000 })
+    .catch(() => failures.push(`${label}: the slider never showed after the server was continued`));
+  const settled = await text("number");
+  if (!settled.startsWith("2 / 8")) failures.push(`${label}: the early step was undone when the dial settled: "${settled}"`);
+  await tab.waitForFunction(() => document.getElementById("number").textContent === "2 / 8", null, { timeout: 10_000 })
+    .catch(async () => failures.push(`${label}: slice 2 was not shown after the dial settled: "${await text("number")}"`));
+  await tab.context().close();
 }
 await browser.close();
 if (failures.length) {
   console.error(`early-key-check: FAIL\n  ${failures.join("\n  ")}`);
   process.exit(1);
 }
-console.log("early-key-check: a key on a picture shown while the dial was held stepped and showed slice 2");
+console.log("early-key-check: in the default preset and on-demand, a key on a picture shown while the dial was held stepped, and slice 2 was shown once it settled");
 process.exit(0);
