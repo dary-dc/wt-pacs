@@ -74,6 +74,7 @@ const ARMS = {
   // docs/transport/evidence/native-transport-arms.md §5: a native client of each protocol, `lab/native-arms`, no browser.
   NQ: NQ,
   "NQ'": NQ,
+  NQS: { ...NQ, native: "quic-stop", aborts: true },
   NH3: { native: "h3", url: `https://${SERVER_IP}:${GET_PORT}/series.bin`, quic: ["transport", "lab_get"], proto: "h3", aborts: true },
   NH2: { native: "h2", url: `https://${SERVER_IP}:${H2_PORT}/series.bin`, tcp: true, proto: "h2", aborts: true, nginx: true },
   NWS: { native: "ws", url: `wss://${SERVER_IP}:${WT_PORT}/`, tcp: true, ws: true, proto: "websocket" },

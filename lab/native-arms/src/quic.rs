@@ -3,7 +3,8 @@
 use crate::{tls, Ask, Dial, Seen, CONNECTION_WINDOW, STREAM_WINDOW};
 use anyhow::{bail, Context, Result};
 use fod::{encode_fod_msg, FodMsg};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
+use tokio::task::JoinHandle;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender};
 use wtransport::quinn;
 
@@ -29,17 +30,22 @@ pub fn alpn_of(connection: &quinn::Connection) -> String {
     data.and_then(|d| d.protocol).map(|p| String::from_utf8_lossy(&p).into_owned()).unwrap_or_default()
 }
 
-pub async fn run(dial: Dial, mut asks: UnboundedReceiver<Ask>, seen: UnboundedSender<Seen>) -> Result<()> {
+/// `stop_fill`: an ask first stops every media stream then open, so what the fill had written is not sent (`quic-stop`).
+pub async fn run(dial: Dial, mut asks: UnboundedReceiver<Ask>, seen: UnboundedSender<Seen>, stop_fill: bool) -> Result<()> {
     let (_endpoint, connection) = connect(&dial, b"wt-pacs/1").await?;
+    let readers: Arc<Mutex<Vec<JoinHandle<()>>>> = Arc::default();
     seen.send(Seen::Spoke(alpn_of(&connection)))?;
     let (mut control, mut refusals) = connection.open_bi().await?;
     tokio::spawn({
         let seen = seen.clone();
         let connection = connection.clone();
+        let readers = readers.clone();
         async move {
             while let Ok(mut uni) = connection.accept_uni().await {
                 let seen = seen.clone();
-                tokio::spawn(async move {
+                let mut readers = readers.lock().unwrap();
+                readers.retain(|r| !r.is_finished());
+                readers.push(tokio::spawn(async move {
                     let mut head = [0u8; 8];
                     while uni.read_exact(&mut head).await.is_ok() {
                         let index = u32::from_be_bytes(head[4..].try_into().unwrap());
@@ -51,7 +57,7 @@ pub async fn run(dial: Dial, mut asks: UnboundedReceiver<Ask>, seen: UnboundedSe
                         }
                         let _ = seen.send(Seen::Whole(index, envelope));
                     }
-                });
+                }));
             }
         }
     });
@@ -64,7 +70,14 @@ pub async fn run(dial: Dial, mut asks: UnboundedReceiver<Ask>, seen: UnboundedSe
                     Ask::Fill { from, to } => FodMsg::StreamFrames { from, to },
                     Ask::Frame(frame) => FodMsg::RequestFrame { frame },
                 };
+                let stopped = if stop_fill && matches!(msg, FodMsg::RequestFrame { .. }) {
+                    std::mem::take(&mut *readers.lock().unwrap())
+                } else {
+                    Vec::new()
+                };
                 control.write_all(&encode_fod_msg(&msg)?).await?;
+                // A reader dropped mid-stream drops its quinn RecvStream, which sends STOP_SENDING.
+                stopped.iter().for_each(JoinHandle::abort);
             }
             n = refusals.read(&mut refused) => bail!("the server wrote on the control stream ({n:?}): a refusal"),
         }

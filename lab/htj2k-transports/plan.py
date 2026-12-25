@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """plan.json as the workflow's matrix: `mode=` and `matrix=` lines for $GITHUB_OUTPUT, one job per form (and per run
-label when counted; per mutant, on the first form, under mutants), each with the plan's `args` too; a plan's `mutants`
-(a name, or `{mutate, args}` whose args come first, so its `--arms` wins) and `minutes` replace the defaults. lab/htj2k-transports/README.md
+label when counted; per mutant, on the first form, under mutants), each with the plan's `args` too; a plan's `rounds` (counted),
+`mutants` (a name, or `{mutate, args}` whose args come first, so its `--arms` wins) and `minutes` replace the defaults. lab/htj2k-transports/README.md
 
     python3 lab/htj2k-transports/plan.py [PLAN]
 """
@@ -26,7 +26,8 @@ def jobs(plan):
                  "args": ["--form", forms[0], "--rounds", "1", *(["--mutate", m] if isinstance(m, str) else m["args"]), *page]}
                 for m in plan.get("mutants", MUTANTS)]
     if mode == "counted":
-        return [{"name": f"{f} run {r}", "args": ["--form", f, "--run", r, "--timeouts", plan["timeouts"], *page]}
+        return [{"name": f"{f} run {r}", "args": ["--form", f, "--run", r, "--timeouts", plan["timeouts"], *page,
+                                                       *(["--rounds", str(plan["rounds"])] if "rounds" in plan else [])]}
                 for f in forms for r in plan["runs"]]
     raise SystemExit(f"plan.json: mode {mode!r}: off, smoke, pilot, mutants or counted")
 

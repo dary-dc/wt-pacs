@@ -45,6 +45,7 @@ runs `native-plan.json`.
 | arm | client | server |
 | --- | --- | --- |
 | `NQ`, `NQ'` (reference, A/A) | `--arm quic`: raw QUIC on `wt-pacs/1`, the FoD control stream, a uni a frame (`docs/WIRE.md` §The raw QUIC mapping) | the series-server with `--raw-quic` |
+| `NQS` | `--arm quic-stop`: as `NQ`, and an ask first stops every media stream then open (`STOP_SENDING`), so what the fill had written is not sent; the remainder re-asked from its first frame not whole | as `NQ` |
 | `NH3` | `--arm h3`: hyperium `h3` on quinn, the fill shape of `fetch-session.ts` | the `lab-get` path |
 | `NH2` | `--arm h2`: the `h2` crate over tokio-rustls, `TCP_NODELAY`, the fill shape | nginx, as `H2` |
 | `NWS` | `--arm ws`: tungstenite over tokio-rustls, `TCP_NODELAY`; FoD as text, envelopes as binary | `--websocket`, as `WS` |

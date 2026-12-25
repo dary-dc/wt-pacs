@@ -2,7 +2,7 @@
 //! frames 0–15 asked as a fill and, on a jump, frame 40 asked when frame 4 lands. One JSON line on stdout, epoch ms.
 //! lab/htj2k-transports/README.md §Native arms
 //!
-//!   native-arms --arm quic|h3|h2|ws --url URL --cert-sha256 HEX --series DIR --kind plain|jump --limit-ms MS
+//!   native-arms --arm quic|quic-stop|h3|h2|ws --url URL --cert-sha256 HEX --series DIR --kind plain|jump --limit-ms MS
 //!     [--mutate digest|ask-after-fill]
 
 mod http;
@@ -109,11 +109,12 @@ async fn main() -> Result<()> {
     let (tell, mut seen) = mpsc::unbounded_channel();
     let finishes_begun = matches!(arm.as_str(), "quic" | "ws");
     let running = match arm.as_str() {
-        "quic" => tokio::spawn(quic::run(dial, asks, tell)),
+        "quic" => tokio::spawn(quic::run(dial, asks, tell, false)),
+        "quic-stop" => tokio::spawn(quic::run(dial, asks, tell, true)),
         "h3" => tokio::spawn(http::run_h3(dial, asks, tell)),
         "h2" => tokio::spawn(http::run_h2(dial, asks, tell)),
         "ws" => tokio::spawn(ws::run(dial, asks, tell)),
-        _ => bail!("--arm quic|h3|h2|ws"),
+        _ => bail!("--arm quic|quic-stop|h3|h2|ws"),
     };
     ask.send(Ask::Fill { from: 0, to: FILL_TO })?;
 
