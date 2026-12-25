@@ -164,3 +164,21 @@ gets the browser's behaviour for free. The reader-facing differences are small t
 estimate). The missing behaviours are larger (a few hundred lines). That is the price to set against putting a script
 engine in the app. Nothing here measures speed on a phone. Your decision is only whether that price is worth paying instead
 of an engine, when the app routes are ordered again.
+
+## 6. Review's three cases (2026-12-25, *measured* on the rig, at `2b7610d05`)
+
+Added by the blind review, cases 17 to 19 of [`gestures.json`](../../../lab/plan-parity/gestures.json), its predictions
+pushed before the run (the review's findings, in the work ledger).
+Same rig, fixtures and limits as §2; the first 16 rows reproduce unchanged.
+
+| case | asked, browser / Rust | first difference in asked | shown | covered by §4 |
+| --- | --- | --- | --- | --- |
+| a jump during a lost link (scroll to 8, lost at 700, jump to 45 at 800, back at 1300) | 35 / 32 | at 16: the scroll's window ahead (as the steady scroll), then the directional order at 45 | same; 45 painted at 1310 in both | yes: no reading direction |
+| fast scroll backward from the last frame (40 ms) | 64 / 60 | at 44 | **browser 23 frames painted on the way, Rust 19**, as forward; the Rust painted the landing frame 20 ms sooner | yes: no reading direction, no worse going down |
+| two slices compared (jumps 10, 50, 10, 50, then two steps; 8 frames of memory) | 41 / 41 | at 19: two jumps the same way set the browser's direction, kept through the jumps back | same | yes: no reading direction |
+
+Not run by the rig, *read*: a loss longer than one dial. The browser's downloader re-dials up to six times, a second
+apart, then tells the controller the frames are lost, and the controller asks them again a second later for as long as it
+wants them (`controller.js` `refused`). The Rust window dials once when a session ends; a failed dial ends its downloader
+with an error, which ends the process (`view.rs` `redialling`, `window.rs` `on_thread`). §1's T8 ("the planners do not
+see the link") does not hold for the browser's.
