@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 16:45 UTC
 heartbeat: 2026-12-25 16:59 UTC
 by: JjtjeL9d
-outputs: (none yet)
+outputs: findings docs/queue/LIST-BOUNDED-THEORY-FIX-REVIEW/findings.md; claude/list-bounded 65689270a (PR 891) not merged; no blocker
 
 ## Plan
 
@@ -23,3 +23,11 @@ patch_crate*.sh, run.mjs). Simpler form looked for. Server tests with/without la
 2026-12-25 16:45 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blind review of `claude/list-bounded` 754de0bfb..65689270a (PR 891), not merged (the brief): `docs/queue/LIST-BOUNDED-THEORY-FIX-REVIEW/findings.md`.
+B1 closed: r40 JUMP's drop split (A 2 418/901/1 038/2 512, I 2 814/899/901/900 ms) and r40 BURST at the fix (13 832, slowest 4 519) recomputed from the rows; every place corrected in place and dated.
+B2 closed: quinn-proto's source read (retransmissions and resets leave `offset − unsent` exact); the accessor's test passes and fails on 3 of this review's mutants.
+U's reading rerun on `unsent-check.jsonl` (n = 1 a link, not counted): 0 at both bursts' first begins, far over cwnd elsewhere: no drift.
+Nothing outside the brief changed; server tests 195 / 226 (lab-levers) passed, comment budget and patch checks ok, line docs within size on the target. Gate --quick stops at prerequisites (no WASM here); CI did not run.
+Minors, for the gathering row (no fix row: none moves a decision or costs a reader): m1 §3's check misquotes three figures (the zero was read after 508/1 775 drops and 32.1 MB, not 1 635/2 640 and 40 MB; later U 6.6–9.6 MB, not 7.0); m2 §1's table counts datagrams, labelled bytes; m3 the test has one stream and no loss (two mutants survive), the fix's mutants are unnamed.
+For the owner: both mistakes are fixed and the numbers check out; the server's limit now reads the network library's own count of bytes waiting to go out, which resent packets cannot fool. A few figures in its check are slightly off and one test could be stronger; none changes the plan, so the trial can go ahead.
