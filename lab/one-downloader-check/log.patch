@@ -1,0 +1,25 @@
+diff --git a/server/src/transport/link.rs b/server/src/transport/link.rs
+index a42ec6d26..34c3c1a81 100644
+--- a/server/src/transport/link.rs
++++ b/server/src/transport/link.rs
+@@ -88,6 +88,7 @@ impl Link {
+         let head = Bytes::copy_from_slice(&frame_head(idx, body.len() as u32));
+         match self {
+             Self::Quic { media, connection, #[cfg(feature = "lab-levers")] lab, .. } => {
++                debug!(frame = idx, bytes = body.len(), ask, "frame written");
+                 if ask && tracing::enabled!(Level::DEBUG) {
+                     let path = connection.quic().stats().path;
+                     debug!(frame = idx, cwnd = path.cwnd, rtt_us = path.rtt.as_micros() as u64, "ask written");
+diff --git a/server/src/transport/server.rs b/server/src/transport/server.rs
+index 1fda6bea1..f76278a7b 100644
+--- a/server/src/transport/server.rs
++++ b/server/src/transport/server.rs
+@@ -519,6 +519,8 @@ fn report_path(connection: &quinn::Connection) {
+         cwnd = s.path.cwnd,
+         sent = s.path.sent_packets,
+         lost = s.path.lost_packets,
++        lost_bytes = s.path.lost_bytes,
++        udp_tx_bytes = s.udp_tx.bytes,
+         congestion_events = s.path.congestion_events,
+         datagrams_tx = s.udp_tx.datagrams,
+         sendmsg = s.udp_tx.ios,
