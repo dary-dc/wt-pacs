@@ -1,0 +1,29 @@
+ok   cargo test -p series-server --features telemetry --quiet
+ok   cargo check -p series-server --no-default-features --all-targets --quiet
+ok   cargo test -p carrier --quiet
+ok   cargo test -p sender --quiet
+ok   cargo test -p fod -p frame-envelope -p from-disk -p series-bundle -p study-db -p pack-series -p check-fastpath -p pacs-verify --quiet
+ok   cargo test -p pacs-receiver --quiet
+ok   cargo test -p server-telemetry --quiet
+ok   bash -c cd lab && cargo test --locked -p window-harness -p disk-access-bench -p telemetry-bench -p container-bench -p metadata-store -p
+ok   cargo check --locked --quiet --manifest-path lab/other-clients/h3/Cargo.toml
+ok   cargo check -p series-server --features lab-frame-cache --all-targets --quiet
+ok   cargo test -p series-server --features lab-levers --quiet
+ok   cargo test -p series-server --features telemetry lab-levers lab-frame-cache --quiet -- lab_lever
+ok   cargo test -p native-client --quiet
+FAIL cargo build --locked --workspace --exclude transport-wasm --quiet
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+error: failed to run custom build command for `from-parser v0.1.0 (/home/user/wt-pacs/ingest/from-parser)`
+
+Caused by:
+  process didn't exit successfully: `/home/user/wt-pacs/target/debug/build/from-parser/72c21f4c63faa21b/out/build_script_build` (exit status: 101)
+  --- stderr
+
+  thread 'main' (22750) panicked at ingest/from-parser/build.rs:10:9:
+  no libopenjph.so in /home/user/wt-pacs/ingest/from-parser/../.build/openjph/lib — ingest/tools.sh
+  note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
