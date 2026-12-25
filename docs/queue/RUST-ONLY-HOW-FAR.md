@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 14:49 UTC
-heartbeat: 2026-12-25 15:03 UTC
+heartbeat: 2026-12-25 15:04 UTC
 by: nHgWFTTz
-outputs: claude/rust-only-how-far 9e0a7240b
+outputs: claude/rust-only-how-far cb3ade4a2, PR 889
 
 ## Plan
 
@@ -28,3 +28,12 @@ Ruled out: building or running anything (that is RUST-APP-TRIAL). Checked by the
 2026-12-25 14:49 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 12-25: `docs/app/evidence/rust-only-how-far.md` on `claude/rust-only-how-far` (from `claude/channels-joined`), draft PR 889 into it; read, not run.
+iPhone: no line must be Swift or Objective-C on A, B or C; objc2 defines Objective-C classes from Rust, wry binds iOS's WKWebView itself (625 lines of Rust; objc2-web-kit 0.3.2 binds it for macOS only); the rest is files a tool writes (plist, entitlements, project, signing).
+Android: every Java callback needs Java bytecode ("It's not possible to subclass an Activity from Rust / JNI code alone"); the NDK gives window, input, configuration, window flags and the socket's network, no network-change callback, and netlink bind is barred from API 30.
+Lines (estimates labelled): C 0 to 40 of Kotlin (the network's word: 9 in the trial, or a crate's prebuilt dex, or polling); A and B a web view's client classes, 100 to 300 of ours or 1 445 Tauri's wry writes; Rust kept 3 287 (wc).
+Toolkits: none calls itself finished on phones; Slint the furthest (keyboard, safe areas on both), on Android via 1 190 lines of its own Java in a loaded dex; AccessKit on Android only with GameActivity; no store app found for any.
+Tauri: form A fits; form B's layer under the page is not in its interface (plugins are Kotlin and Swift; re-parenting by its handles, theory).
+Nothing to fix: no defect or waste found (reading only). Gate: --quick stops at prerequisites (WASM client not built here); its docs steps run by hand green; CI did not run.
+"Two languages new to us" is a few dozen Android lines on C, a web view's Kotlin on A and B, nothing on the iPhone; the larger cost is the screens.
