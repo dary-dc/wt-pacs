@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 15:38 UTC
-heartbeat: 2026-12-25 15:54 UTC
+heartbeat: 2026-12-25 16:12 UTC
 by: TLoqQZXd
-outputs: claude/release-gather-9 73eb0c83f, draft PR 892
+outputs: claude/release-gather-9 73eb0c83f, draft PR 892 (into claude/release-v0, not merged)
 
 ## Plan
 
@@ -28,3 +28,17 @@ Checked by: each test red without its change, gate green at the tip.
 2026-12-25 15:38 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 12-25: `claude/release-gather-9` at `73eb0c83f`, draft PR 892 into `claude/release-v0`, not merged. It is built on `claude/release-gather-7` `d6cd8154b`, because #854 is not merged.
+Merged `--no-ff`, each at its reviewed commit: 872 `0bf3991cb`, 858 `62bb787a5`, 839 `db6ba13f3` with 874's evidence `72c082e7f`, 827 `ff29346e1`, 877 `aa62b4f8d`. No reviewed commit had moved and nothing was left out.
+877 checked: it changes no file under client/, server/ or deploy/. lab/viewer-tauri has its own Cargo workspace and lock. Its nine workflows run only on pushes to their own branches. One lab file in the dev image (`lab/viewer/check-view.js`) gains one field.
+Conflicts were resolved as the union of both sides and named in each merge. Among them: the downloader's telemetry message, where askDepth and owed sit beside #854's mediaReads and boot, and macos_build.py, where the tip's version already swaps the same three calls. The client, native and release line docs were shortened to fit under 12 288 bytes.
+One fix after the merges: four backticked paths in ask-depth-by-link.md that live on other branches now have their commit named beside them. Without that, the link check finds 4 unresolved on full history, and the gate would have gone red (*measured*).
+Each test fails without its change (*measured*, this container, behaviour only):
+- 839: 4 depth tests red.
+- 827: 23 of 75 lab tests red, plus 1 downloader test and 2 telemetry tests.
+- 858: the guard is red with no owners; the coverage test is red on the preload before the fix.
+- 872: with a 700 ms pause, the old page is red 3 of 3 and the new page green 3 of 3.
+scripts/gate.sh stops at its prerequisites here (no WASM client built). The steps run by hand are green. CI is green on 73eb0c83f (run 51810193997: product, native, lab, deploy, parts).
+839's cost, *derived*: a jump waits behind 16 owed frames against 4. That is 120 kB and about 48 ms more on 10 kB frames at 20 Mbit/s, and never more than about 0.8 of a trip. On 2.1 MB frames the depth stays 4.
+For the owner: this branch holds five more reviewed changes on top of gather 7. The gate test that failed by chance has been fixed. There is a check that the product's settings all have a use. The viewer now asks for more images at a time on links where that helps. The report counts the images still on their way. The app study pages are included. Each change was checked to fail its own test when removed, and the whole build passes in CI. Merging it into the release, after #854, needs one yes from you.
