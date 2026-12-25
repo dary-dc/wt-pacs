@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 16:43 UTC
-heartbeat: 2026-12-25 16:44 UTC
+heartbeat: 2026-12-25 16:58 UTC
 by: qhAm2DH2
-outputs: claude/link-total-cost 5c69e7678
+outputs: claude/link-total-cost 14717c5bd
 
 ## Plan
 
@@ -22,6 +22,7 @@ Decides: a link's processor seconds a gigabyte within 10 % of the page's own Web
 
 ## Resume
 
+2026-12-25 16:58 UTC: setup run pushed at 14717c5bd (workflow link-total-cost.yml, lab/link-total-cost/); next: read the setup run, write docs/app/evidence/link-total-cost.md (protocol) and push before the counted run
 2026-12-25 16:44 UTC: merged app-trial-no-socket into claude/link-total-cost 5c69e7678 (conflicts resolved, race left out); next: gate --quick, then protocol page pushed before any run, then CI workflow
 2026-12-25 16:43 UTC: claimed. Next: the brief.
 
