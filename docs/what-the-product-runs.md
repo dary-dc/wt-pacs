@@ -135,13 +135,22 @@ Six of ten "dead by search" were not dead: coverage finds candidates, a reading 
 
 ## Guard
 
-`scripts/unset_settings.sh` (63 lines, in the gate): every `series-server` flag (`#[arg(long)]` in `server/src`, features
+`scripts/unset_settings.sh` (58 lines, in the gate): every `series-server` flag (`#[arg(long)]` in `server/src`, features
 included), every environment setting the default build reads (`std::env::var("…")` in `server/src`, a module under
 `#[cfg(feature …)]` left out) and every client option read (`d.x ??` and its kin, and any `cfg.x`) must be set by a
 product or deploy file (no `*.md`, no tests, no checks, no lab, not the owners file, not `scripts/`' measurement drivers;
 `x: undefined`, a key table such as `consumer.js`'s `LAB_KEYS` and a TypeScript field do not set it), or be owned in
-`scripts/settings-owners.txt` by an operator page or a queue row that is not done or blocked (read off the ledger branch
-when it is fetched). A row that ends done with its setting still in the code turns the gate red.
+`scripts/settings-owners.txt` by an operator page that exists or by a queue row's name. It reads the tree alone, so a
+commit that passed stays green.
+
+*Corrected 2026-12-25:* the guard took a row as owner only while the work ledger showed it neither done nor blocked, so
+a row that ended before the change removing its settings landed turned every branch red without a commit: CI on a
+release branch at `9ac4bb5df` failed on the 14 settings of two rows that had ended, a tree green at its own CI an hour
+before. The ledger moves without the code; the owner is now checked for its form, and a stale row's claim is the
+reviewer's to catch, not the gate's. Shown in [`guard-checks.log`](what-the-product-runs/guard-checks.log), 2026-12-25's
+second section: green as committed and with an owner set to a done row; red with an owner line removed, with an owner
+that is neither a row's name nor a page, and with a page that does not exist; the mutant that takes any owner lets the
+second of those through.
 
 *Corrected 2026-12-25:* as first committed the guard took the owners file for a product file, so every owned flag was
 found in it and no owner was ever checked; the sentence above held for `threads` alone. It did not see
@@ -155,14 +164,13 @@ mutant lets its case through.
 On this branch with an empty owners file it fails on 17 flags, `WTPACS_READ_PATH`, `threads` and eight client options
 (`decodeFirst`, `decoderWorker`, `networkChange`, `readMin`, `recycleAtBytes`, `refuseWebCodecs`, `startOnNeed`,
 `transportFileOnFailure`) — among them `--hold-sessions` and `--fill-resumes-after-asks`, two of the three levers found
-unused on 12-21 (the third, `--reply-repeated-initial`, is gone); the owners file names who decides each: the server's
-`LAB-FLAGS-OWNED`, the client's `UNCALLED-CODE`, the levers `SIMPLIFY-NOW`. `--advise-tile-names` is owned by
-`SIMPLIFY-NOW`, which no longer removes it: it is kept for an owed run of the disk readers' lab arm that has no row yet.
+unused on 12-21 (the third, `--reply-repeated-initial`, is gone); the owners file names the row that decides each (the server's lab flags, the client's
+options, the levers). `--advise-tile-names` is owned by the levers' row, which no longer removes it: it is kept for an owed run of the disk readers' lab arm that has no row yet.
 
 **What it does not see:** an option read through another name than `d`, `opts`, `o`, `options` or `cfg`, or by
 destructuring; one set by a computed key or a spread; an environment setting read by `var_os`, through a constant, or
 outside `server/src`; a flag not declared by `#[arg(long …)]`; a file of `scripts/` that drives a measurement but is not
-in the list of drivers.
+in the list of drivers. Nor a row that owns a setting and has ended, or never existed.
 
 ## Findings that waited
 

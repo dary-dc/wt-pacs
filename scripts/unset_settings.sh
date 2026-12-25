@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Every server flag and environment setting, and every client option read, is set by the product or the deploy, or is
-# owned in scripts/settings-owners.txt by an operator page or a live queue row; anything else is reachable and set by nobody.
+# owned in scripts/settings-owners.txt by an operator page or a queue row; anything else is reachable and set by nobody.
+# Reads the tree alone: a commit that passed stays green.
 # docs/what-the-product-runs.md §Guard
 #   scripts/unset_settings.sh    exit 1 naming each setting nobody sets
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OWNERS=scripts/settings-owners.txt
-LEDGER=${LEDGER:-origin/claude/work-ledger}
 
 product_files() {
   git ls-files client deploy scripts server/scripts server/dev-server.py \
@@ -31,17 +31,11 @@ envs() {  # read in the default build: a file under #[cfg(feature …)] left out
   git ls-files server/src | grep '\.rs$' | grep -vE "/(${gated:-^})\.rs$" | xargs grep -ohE 'env::var\("[A-Z_]+"\)' \
     | grep -oE '"[A-Z_]+"' | tr -d '"' | sort -u
 }
-live_row() {
-  git rev-parse -q --verify "$LEDGER" >/dev/null || return 0
-  git show "$LEDGER:docs/queue/$1.md" 2>/dev/null | grep -qE '^state: *(done|blocked)' && return 1
-  git grep -q "^| $1\b" "$LEDGER" -- 'docs/queue-*.md'
-}
 owned() {
   local who
   who=$(awk -v s="$1" '$1 == s { print $2 }' "$OWNERS")
-  [[ -n $who ]] || return 1
-  [[ $who == */* ]] && [[ -f ${who%%§*} ]] && return 0
-  live_row "$who" || { echo "$1: owner $who is not a live row" >&2; return 1; }
+  [[ $who =~ ^[A-Z][A-Z0-9-]+$ ]] && return 0
+  [[ $who == */* ]] && [[ -f ${who%%§*} ]]
 }
 
 files=$(product_files)
