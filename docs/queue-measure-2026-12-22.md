@@ -1163,6 +1163,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | RUST-ONLY-HOW-FAR-REVIEW | 12-25 14:45 | RUST-ONLY-HOW-FAR done | blind, §Reviews; not merged | 12-29 20:00 |
 | RUST-APP-TRIAL (the app-routes session, 12-25: our Rust window on both phones, never run there) | 12-25 14:45 | — | `claude/rust-app-trial` from `claude/release-v0`; `lab/rust-app/`, a CI job on the emulator and the simulator, one evidence page; a draft PR into it | 12-28 12:00 |
 | RUST-APP-TRIAL-REVIEW | 12-25 14:45 | RUST-APP-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
+| RUST-APP-DRAG (appended by RUST-APP-TRIAL, 12-25: the Rust app's slider does not follow a drag on Android) | 12-25 17:50 | RUST-APP-TRIAL done | `claude/rust-app-drag` from `claude/rust-app-trial`; the evidence page extended; a draft PR into `claude/rust-app-trial` | 12-28 20:00 |
+| RUST-APP-DRAG-REVIEW | 12-25 17:50 | RUST-APP-DRAG done | blind, §Reviews; merge rule as the newest Amendment allows | 12-29 20:00 |
 | UNDER-PAGE-WHOLE (the app-routes session, 12-25: the whole route where our page keeps only its controls) | 12-25 14:45 | — | `claude/under-page-whole` from `claude/paint-under-page-android`; a CI job on the emulator and the simulator, one evidence page; a draft PR into it | 12-28 20:00 |
 | UNDER-PAGE-WHOLE-REVIEW | 12-25 14:45 | UNDER-PAGE-WHOLE done | blind, §Reviews; not merged | 12-29 20:00 |
 | UNDER-PAGE-PHONE-KIT (the app-routes session, 12-25: the paint under our page, made ready for the S23) | 12-26 02:00 | — | `claude/under-page-phone-kit` from `claude/paint-under-page-android`; a CI kit, the page's phone plan; a draft PR into it | 12-27 20:00 |
@@ -8980,6 +8982,24 @@ As §Reviews; also open the source of every "must be Kotlin" and "must be Swift"
 ### RUST-APP-TRIAL-REVIEW
 
 As §Reviews; also recount the lines by language, and say what a reader would miss first in the screens shown.
+
+### RUST-APP-DRAG (appended by RUST-APP-TRIAL, 2026-12-25)
+
+*Plan.* `docs/native/evidence/rust-app.md` (PR 901, run 51817083202): on the Android emulator `input swipe` from the
+slider's left end to its middle leaves the slice at 0 (one `moved` at the press, none after; 1 or 2 frames in the
+tries), while `input tap` at three quarters moves it to 41 of 56. *Decides:* whether an all-Rust app's screens are usable
+on Android | the cause is ours (the app's 30 ms tick, a 300 ms paint on the UI thread, where the press lands) | fix it
+in `lab/rust-app/`, the drag then checked as the trial's | ; | the toolkit's touch path (`i-slint-backend-android-activity`
+turning `MotionEvent`s into touch events, `SliderBase`'s `handle-has-hover`) | name the line, its version, and what a
+Slint app must do instead | ; | the emulator's input only | show it with a second input source (`input motionevent DOWN/MOVE/UP`, slower and faster) |.
+*Simplest first:* record in the rows every pointer event Slint delivers (a `TouchArea` over the slider in the `.slint`
+file, kept only in the rows); swipe from the handle's centre and from the track, at 200, 800 and 3 000 ms; the paint off
+the UI thread for one arm. *Checked by:* a drag that moves the slice on the emulator, exact at the read-back, in the
+trial's workflow; or the cause shown with the arm that removes it. Emulator: behaviour only.
+
+### RUST-APP-DRAG-REVIEW
+
+As §Reviews; also rerun the drag from the review's own seed of start points and durations.
 
 ### UNDER-PAGE-WHOLE (the app-routes session, 2026-12-25)
 
