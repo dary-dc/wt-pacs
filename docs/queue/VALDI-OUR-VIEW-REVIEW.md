@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 14:01 UTC
-heartbeat: 2026-12-25 14:01 UTC
+heartbeat: 2026-12-25 14:05 UTC
 by: pJTz5Don
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ and appends a fix row and its review; else minors. Ends "ready to merge: branch,
 
 ## Resume
 
+2026-12-25 14:05 UTC: 14:35 every cell of §7 reopened at Valdi 2b02652b8, skip-ui ff3af4936 (clones /tmp/src); B1 planner-load reason refuted (.js srcs accepted, CommonJS loader), M1 iOS hitTest claim, M2 iOS Metal view exists; next findings.md, fix rows, done
 2026-12-25 14:01 UTC: claimed. Next: the brief.
 
 ## Result
