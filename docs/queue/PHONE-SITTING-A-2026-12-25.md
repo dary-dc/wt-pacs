@@ -1,6 +1,6 @@
 state: running
 started: 2026-12-25 16:37 UTC
-heartbeat: 2026-12-25 16:45 UTC
+heartbeat: 2026-12-25 17:06 UTC
 by: a local run session (the owner's phone)
 outputs: this file; docs/phone-rows/raw/2026-12-25/phone-sitting-a/
 
@@ -9,6 +9,8 @@ kit. Data only: nothing decided here, no other row's state changed. No host name
 
 ## Resume
 
+2026-12-25 17:06 UTC: A1 and A2 done, both probe apps uninstalled. A3's two UDP ports reach the laptop from the phone over Wi-Fi (3 of 3
+datagrams each). Next: A3, which waits for a Chrome channel of its own on the phone.
 2026-12-25 16:45 UTC: A1 done; A2's four loads done, its timed links running since 16:43 (about 25 min). Next: A3, which waits for a
 Chrome channel of its own on the phone. The end must restore the phone's settings (`tools/end.sh`: stay-on, screen timeout, mobile
 data back on) and uninstall the lab apps.
@@ -57,4 +59,19 @@ carrier" cannot be read whole here, and the carrier stays open.
 | I3 | the same, empty allowlist | not isolated |
 
 The first try of W2's load tapped nothing (the other app was still in front) and wrote no row; run once more with both apps stopped.
-The timed links: running.
+
+**The timed links** (W1t, S1t, M1t), 16:43 to 17:02 UTC, one run as written: 5 rounds, 200 paced frames of 262 144 B and 5 fills of 34 078 720 B a
+link, the page isolated, no red line. *Measured*, this phone on the charger; bands and rule of `LOCAL-LINK-PROBE.md` §Protocol restated,
+applied by `tools/links_read.py` (`links-read.txt`):
+
+| link | frame, median (p90) ms | band | fill, median (p90) ms | band |
+| --- | --- | --- | --- | --- |
+| WebSocket | 9.56 (11.11) | refuted: over 6.54 | 95.5 (102.7) | inside 27.3–224.1 |
+| scheme | 10.98 (11.93) | refuted: over 2.78 | 299.5 (334.2) | inside 38.5–360.8 |
+| reply proxy, idle | 3.29 (3.59) | refuted: over 0.87 | 62.0 (69.0) | inside 10.3–113.7 |
+| reply proxy, busy | 13.83 (14.45) | refuted: over 10.87 | 1337.9 (1340.6) | none |
+| message port | 3.49 (3.89) | none | 57.5 (66.8) | none |
+| shared buffer | 1.29 (1.41) | none | 30.5 (34.0) | none |
+
+"Refuted" is the study's predicted time for one paced frame, not the link. The five links also timed on 2026-12-22 give the same
+medians within 6 % but the shared buffer's fill (27.8 ms then); the WebSocket's are the first on a phone.

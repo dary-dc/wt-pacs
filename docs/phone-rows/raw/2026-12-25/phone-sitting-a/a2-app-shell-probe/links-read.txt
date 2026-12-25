@@ -1,0 +1,6 @@
+webSocket       frame 9.56 (p90 11.11, b 0.25, n 200) refuted: over 6.54     | fill 95.5 (p90 102.7, n 5) inside 27.3-224.1
+scheme          frame 10.98 (p90 11.93, b 0.00, n 200) refuted: over 2.78     | fill 299.5 (p90 334.2, n 5) inside 38.5-360.8
+replyProxy      frame 3.29 (p90 3.59, b 0.12, n 200) refuted: over 0.87     | fill 62.0 (p90 69.0, n 5) inside 10.3-113.7
+replyProxyBusy  frame 13.83 (p90 14.45, b 0.12, n 200) refuted: over 10.87    | fill 1337.9 (p90 1340.6, n 5) no band
+messagePort     frame 3.49 (p90 3.89, b 0.14, n 200) no band                | fill 57.5 (p90 66.8, n 5) no band
+sharedBuffer    frame 1.29 (p90 1.41, b 0.10, n 200) no band                | fill 30.5 (p90 34.0, n 5) no band
