@@ -35,7 +35,10 @@ Rust core ahead of Compose Multiplatform for an iPhone with no web page. The Com
 ## The run (`.github/workflows/swift-app.yml`)
 
 On `dbts_a1` (56 HTJ2K frames, `scripts/demo-series.sh`), `series-server --raw-quic` on the runner, `127.0.0.1` from
-the simulator, two plain visits per runtime on a new iPhone 16:
+the simulator, two plain visits per runtime on a new iPhone 16. The server is built at `0e00b66f4`, the commit the
+Compose trial's last iOS run served from: this branch's `server/` does not build on macOS (`set_tcp_user_timeout` is
+Linux-only and `lab/safari-session/macos_build.py` here does not swap it; *measured*, run 51795683682), a defect
+already carried by the work ledger's macOS-build row, so no fix row is appended here.
 
 * **Leg 1**: `macos-15`, Xcode 16.4, the iOS 18.6 runtime: the Compose trial's machine.
 * **Leg 2**: `macos-26`, the newest Xcode, the first iOS 26 runtime and the newest iOS runtime installed.
