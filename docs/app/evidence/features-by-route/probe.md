@@ -96,5 +96,7 @@ Seen, not asked: `crossOriginIsolated` false in every WebView load at `/coop/` (
 allowlist call as for its other loads), true in both Chromes; not reconciled here with `viewer-in-app-shell.md`'s
 isolated 162 rows, whose load differs. The setup run (above) measured the two shell faults: no `domStorageEnabled`
 gives `localStorage` as `null`; a kill about 2 s after a write lost Chrome 133's `localStorage` and cookie.
-**Not run:** §6 item 3's loopback origin (the shell serves no page on the loopback); items 11 to 13, added to §6 after
+**Replicated** in run 51690580765 (`5b981bd10`, the same fixture; [`probe/51690580765/android/`](probe/51690580765/android/)): every
+cell the same but one, A-app on WebView 162, whose `keepalive` fetch failed once in 3 ("Failed to fetch", nothing
+arrived); `sendBeacon`, the product's (`telemetry.js`), arrived in 6 of 6 there. **Not run:** §6 item 3's loopback origin (the shell serves no page on the loopback); items 11 to 13, added to §6 after
 this protocol was fixed. Scope: behaviour on an x86_64 emulator; nothing about a phone's decoder, memory or speed.
