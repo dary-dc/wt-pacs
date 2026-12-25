@@ -59,8 +59,8 @@ summed (`loss.clocksApart`), for rule 3 below.
 
 **The check in the rows.** From just before the command until the `enable`, the driver reads the report's `view` about
 every 100 ms on its second connection (`polls`, each bracketed by this host's ms): `bytes` (the coded bytes of frames
-whose last byte has come), `linkFrames`, **`view.linkOwed`** (the frames asked of the link whose bytes have not come,
-added for this cell, `docs/adr/telemetry-in-production.md` §8), `window`, `decodedAhead` (the margin held ahead of the
+whose last byte has come), `linkFrames`, **`view.linkOwed`** (the frames wanted of the link whose bytes have not come,
+every record in state `wire`, a fill frame recorded before its run is sent included; added for this cell, `docs/adr/telemetry-in-production.md` §8), `window`, `decodedAhead` (the margin held ahead of the
 hand). The report had no count of frames on the way (`held` counts frames decoded into the store, and on demand's
 `window` is one frame), so `linkOwed` is the smallest client field that gives it. On the steps' clock the loss is the
 interval's middle less the page's clock from the poll read in the least time; its error is the interval's half width
@@ -78,6 +78,18 @@ verdict measures, leaving the valid rounds enriched in slow recoveries and, if t
 removal, *nearby* with none (*derived* there). It also let an inverted interval (earliest past latest) pass. The rule
 below replaces it: no rate, and bytes across the loss are no longer a reason.
 
+**A failed open is not void** (amended 2026-12-25 00:45, before any counted run, at the third blind review's B1; the
+form it read is `0f89aa534`). That form dropped every failed open before reading a rule, so an open the loss broke (an
+`error:` status such as "the session was lost and could not be re-dialled", an uncaught error, a step not painted in
+time, the loss's own poll unanswered) left the verdict and the driver ran on until ten others passed: the worst outcome
+could never count against *rides out*. Now an open whose failure was seen at or after the `disable` was issued (its
+`failedMs` against the disable's `issuedMs`, this host's clock) **counts in its arm** whatever the rules below say, its
+polls and switches kept in its row: in *nearby* as not riding out, in *on demand* as a step unpainted, listed by its
+failure. One whose failure came before it is a **miss**, listed by reason in its arm's line, and counted in neither.
+*What it does* (*derived*): a failure seen after the disable but caused before it counts against the arm, the safe side
+for *rides out*; the void rules no longer read a failed open, since its polls stop at the failure and a void reason
+would follow it.
+
 A round is **void**, and left out of every measure and of the verdict, when:
 
 1. the loss did not happen (no `disable`, or no poll);
@@ -88,7 +100,10 @@ A round is **void**, and left out of every measure and of the verdict, when:
    wall clock stepped, or drifted past what the checks resolve);
 4. no poll read the view surely before the loss (ending at or before its earliest) or surely **0.2 s** after it
    (starting at or after its latest + 0.2 s);
-5. either poll holds no `linkOwed` or `linkFrames`;
+5. either poll holds no `linkOwed` or `linkFrames`, or **the poll after the loss did not read the view in its own
+   span**: its report's `openMs − view.at` exceeds its `hostMs` span, or `view.at` is missing (the report reuses the
+   view's last answer when its `telemetry()` call fails, and a reused answer can be the first poll's own, which shrinks
+   the difference below and inflates the bound; amended 2026-12-25 00:45 at the third blind review's M1);
 6. **no frame was surely owed**: `linkOwed(before) − (linkFrames(after) − linkFrames(before))` is 0 or less.
 
 *Why rule 6 bounds* (*derived* from the fields' definitions): `linkOwed` at the first poll counts the frames asked of
@@ -113,22 +128,30 @@ widths (88–125 ms) and poll gaps (about 122 ms); the phone's are not measured.
   (the command's time on the phone not measured). A
   round is void only if the old path, or a new one, delivered all of them by the poll after; one whose link stopped at
   the loss stays valid however fast it recovers. A round whose window completed that soon had at most about 0.3 s
-  without frames to ride out: dropping it leans the valid set, slightly, toward *pays*; that lean is named, not removed.
+  without frames to ride out: dropping it leans the valid set toward *pays*; that lean is named, not removed. Its size
+(m1 of the third blind review): a round is void by rule 6 only when the new path delivered every owed frame by the
+second poll's start, 214–322 ms after the loss's latest in run 5 (*measured*, §7), against §5's predicted switch of
+0.32–0.74 s (*theory*): only a recovery faster than that floor is dropped.
 * *on demand*: frame 8's group of 8 (3.7 MB) needs 0.62–0.67 s, the loss falls 0.35–0.5 s after its ask, so about 2–4
   of its frames are owed; the same holds.
 
-If either arm gives fewer than 10 valid rounds in 14 pairs, the result says so by reason and gives the valid ones as
+If either arm gives fewer than 10 counted rounds (valid, or failed after the loss) in 14 pairs, the result says so by reason and gives the valid ones as
 they are, without a verdict. The earlier form is in git at `f84ca683c`.
 
 ## 4. The rule and the run
 
-* ***nearby* rides out the loss** if, in at least 9 of 10 valid opens, no step from Wi-Fi off to the walk's end waited
-  over 100 ms or went unpainted (cell S's rule, re-stated with the void rule). Under 9 of 10: **pays the loss**, and the
-  waits are the number.
-* ***on demand***: the longest wait across the loss and how many opens left a step unpainted, valid opens only.
-* Opens run in pairs, the arms' order shuffled by seed `20261224-owed`, until **10 valid opens an arm or 14 pairs**
-  (`--pairs 14`; the driver stops at a pair's start once each arm has 10 valid). Misses and voids are reported by reason.
-* Fewer than 10 valid opens in an arm after 14 pairs: the result gives the voids by reason and the valid ones as they
+*Amended 2026-12-25 00:45, before any counted run* (§3, *a failed open is not void*): an arm's opens **counted** are
+its valid ones and those failed after the loss.
+
+* ***nearby* rides out the loss** if, in at least 9 of 10 counted opens, no step from Wi-Fi off to the walk's end waited
+  over 100 ms or went unpainted (cell S's rule, re-stated with the void rule); an open failed after the loss rode out
+  nothing. Under 9 of 10: **pays the loss**, and the waits are the number.
+* ***on demand***: the longest wait across the loss (valid opens) and how many counted opens left a step unpainted, an
+  open failed after the loss among them.
+* Opens run in pairs, the arms' order shuffled by seed `20261224-owed`, until **10 counted opens an arm or 14 pairs**
+  (`--pairs 14`; the driver stops at a pair's start once each arm has 10 counted). Failures after the loss, voids and
+  misses are reported by reason in each arm's line.
+* Fewer than 10 counted opens in an arm after 14 pairs: the result gives the voids by reason and the valid ones as they
   are, without a verdict (§3, *what it does to the arms*).
 * Mobile data: at most 28 opens × 23.2 MB as if all on mobile, **0.65 GB** (*derived*; `--most-mb 650`).
 
@@ -227,7 +250,23 @@ No time here is a phone's.
 *Run 4 read again by §3 as amended 2026-12-24 23:55* (not rerun; its rows' losses recomputed from its phone's events by the
 new `loss_at`, which adds the clock checks; `raw/frames-owed-at-a-network-loss/emulator-4/read-by-the-count-bound.txt`):
 the same eight loss spans; every round's clock checks agree (offsets 0.1–15.9 ms apart against 13.9–32.2 ms of half
-spreads summed).
+spreads summed). The recomputation (m2 of the third blind review), from the repository's root:
+
+```bash
+R=docs/client/evidence/raw/frames-owed-at-a-network-loss/emulator-4
+python3 - "$R" <<'PY'
+import json, sys
+sys.path.insert(0, "lab/phone")
+import viewer_cells as v
+events = [json.loads(l) for l in open(f"{sys.argv[1]}/rows-o-phone-net.jsonl") if l.strip()]
+rows = [json.loads(l) for l in open(f"{sys.argv[1]}/rows-o.jsonl") if l.strip()]
+for r in rows:
+    if r.get("cell") == "O" and r.get("switches"):
+        r["loss"] = v.loss_at(events, next(s["issuedMs"] for s in r["switches"] if s["what"] == "disable"))
+open("/tmp/rows-4.jsonl", "w").writelines(json.dumps(r) + "\n" for r in rows)
+PY
+python3 lab/phone/viewer_cells.py --read /tmp/rows-4.jsonl
+```
 
 | arm, series | void by the rule | valid | in the rows |
 | --- | --- | --- | --- |
@@ -254,6 +293,14 @@ What it shows: the amended rule end to end, its clock check and its bound in the
 arriving across the loss and some still owed is not in it (the run-4 round read again above is). A valid *on demand*
 round is still not shown on the emulator. No time here is a phone's.
 
+*Runs 4 and 5 read again by §3–4 as amended 2026-12-25 00:45* (not rerun; run 4's losses recomputed as above;
+`raw/frames-owed-at-a-network-loss/emulator-4/read-failed-opens-counted.txt` and `emulator-5/` beside it): the same
+verdicts and counts, each arm's line now giving its failures after the loss, voids and misses (none failed, *measured*:
+the one failed open in each run is a warm-up's, outside cell O). Rule 5's new check voids none: in run 5's 776 polls and
+run 4's 780, `openMs − view.at` falls short of each poll's own span by at least 20 ms (*measured* from the rows). A failed open
+after the loss is not shown on the emulator; the tests make one (an open whose step raises once Wi-Fi is off, and one
+whose failure comes while the poll before the disable is in flight, a miss). No time here is a phone's.
+
 ## For the owner, in plain words
 
 The earlier phone test said the default reader does not notice losing Wi-Fi, but in nine of ten tries the whole series
@@ -265,6 +312,8 @@ page is asked ten times a second how many frames it is still waiting for, and a 
 was waiting for just before Wi-Fi went, some had still not come a fifth of a second after: those were truly still owed.
 An earlier form threw out every try in which anything arrived in that moment, which threw out exactly the quick
 recoveries the test looks for; it now counts what was still missing instead, and throws a try out if the phone's clock
-cannot be trusted around the moment Wi-Fi went. On the emulator this worked as meant: the phone's events were readable, each try found its moment, and tries with
+cannot be trusted around the moment Wi-Fi went. A try in which the viewer broke after Wi-Fi went (an error on screen,
+a step that never painted) now counts against "rides it out" instead of being replaced by another try, and a try whose
+page reused an old count instead of reading a fresh one is thrown out. On the emulator this worked as meant: the phone's events were readable, each try found its moment, and tries with
 nothing owed were thrown out. It times nothing. The phone sitting runs it: about 55 minutes and at most 0.65 GB of
 mobile data; if the phone refuses to show its network events, every try is thrown out and the result says so.
