@@ -1,0 +1,15 @@
+[0] scripts/comment_budget.sh :: comment budget ok
+[0] scripts/unset_settings.sh :: 
+[1] python3 scripts/check_links.py :: checked 576 files, 5639 links, 7089 backticked paths (455 named beside their commit or removal); 7 unresolved
+[0] python3 scripts/check_links_test.py :: OK
+[0] python3 lab/visit-report/pauses_test.py :: 
+[0] scripts/check_personal_paths.sh :: no personal path
+[0] bash scripts/gate-parts_test.sh :: gate parts as their paths say
+[0] bash client/transport/ts/build.sh :: wrote dist/session.js dist/ws-session.js ../../contract/run.mjs ../../contract/dist/{fake-session,downloader-r
+[0] node client/transport/ts/test/run.mjs :: all tests passed
+[0] node client/transport/consumer.test.mjs :: consumer refusals, the configuration's keys, acks, unreadable deliveries, a delivered frame not failed, bytes 
+[0] node client/transport/cache.test.mjs :: the downloader's cache: a reopen, two series of one host, the file's format without a copy, a flipped byte, a 
+[0] node client/view/controller.test.mjs :: controller: 83/83 passed
+[0] node client/viewer/telemetry.test.mjs :: # duration_ms 19.889053
+[0] python3 -m pytest -q lab/phone/viewer_cells_test.py lab/app-client-cost/costs_test.py lab/viewer-shell/android/bench_read_test.py lab/viewer-shell/channels/read_test.py :: 96 passed in 3.92s
+[0] node lab/coverage/browser-coverage.test.mjs :: ok: a page's and a worker's run and unrun functions each reported as such, a function defined after an await t
