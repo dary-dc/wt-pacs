@@ -1,0 +1,73 @@
+37 anc=- code=879/1411 docs=156/190 47d42-tr6zpv->av1-unified-mainbase | Proposal (experimental, do not merge): 38 400-byte initial w
+39 anc=- code=0/3 docs=0/0 project-thread-9jumbi->av1-unified-mainbase | Proposal (trade-off, do not merge): asks first under a 6 MiB
+40 anc=- code=0/3 docs=0/0 project-thread-9jumbi-212->av1-unified-mainbase | Proposal (trade-off, do not merge): cubic-classify as the de
+96 anc=- code=2/18 docs=0/7 wip-276-ONEQUEUEPRODUCT->av1-unified-mainbase | Row 276 ONEQUEUEPRODUCT: the one queue with the send window 
+193 anc=- code=0/0 docs=0/3 viewer-requirements->av1-unified-mainbase | docs/viewer: the viewer product's requirements, on their sou
+205 anc=- code=0/0 docs=0/0 day-summary-2026-10-27->av1-unified-mainbase | Day summary 2026-10-27 — not to merge
+214 anc=- code=0/19 docs=0/2 viewer-spike->viewer-architecture | Spike (throwaway, not for the product): the viewer architect
+215 anc=- code=0/4 docs=3/4 viewer-a-step1->viewer-requirement-fixes | viewer A, step 1: a 1:1 mode, so the painter's exactness rea
+217 anc=- code=0/0 docs=0/1 merge-order-2026-10-28->av1-unified-mainbase | Merge order 2026-10-28 — not to merge
+255 anc=- code=3/7 docs=14/18 line-viewer-> | Viewer (paused by the owner 2026-10-30)
+257 anc=- code=0/0 docs=0/1 merge-order-2026-10-29-> | Blockers 2026-10-29 — not to merge
+265 anc=- code=19/25 docs=6/8 core-exp2->core | Core: Experiment 2 run (waitAhead)
+297 anc=- code=0/6 docs=0/3 viewer-seam->line-viewer | viewer: a seam for our painter inside Cornerstone3D
+300 anc=- code=0/32 docs=0/5 viewer-seam2->line-viewer | viewer: the seam on our real core, option B's costs, what is
+303 anc=- code=1/4 docs=0/0 core-onepass->core | av1: onePass (single-pass merge, mono_chrome chroma skip) po
+309 anc=- code=29/39 docs=2/5 av1-paint-depth->av1-unified-mainbase | Paint depth: a reduced-depth preview painted at its own dept
+327 anc=- code=1/4 docs=0/1 oq-client-fixes->oq-client | viewer: optimal quality review fixes — pairing checks the so
+328 anc=- code=32/43 docs=3/6 oq-depth-cut->core | OQ-DEPTHCUT: the depth cut — a D > 10 series' optimal qualit
+330 anc=- code=0/0 docs=1/1 phone-setup->core | README: the viewer on an Android phone over USB
+332 anc=- code=1/1 docs=4/4 av1-noise-ratio->av1-noise-point | docs/av1: the noise ratio as a visually-lossless criterion, 
+336 anc=- code=1/1 docs=0/0 core-ci-deploy->core | deploy: the image's workspace stage copies client/native
+337 anc=- code=3/7 docs=0/1 core-int8->core | av1: a signed 8-bit payload off centre decodes as 9 bits (po
+343 anc=- code=0/0 docs=1/1 phone-pair->phone-setup | README: the phone section serves a pair (exact series on 443
+344 anc=- code=0/0 docs=1/1 phone-setup-fixes->phone-setup | README (phone): the Build number path per maker; no phone.en
+345 anc=- code=3/5 docs=1/1 core-int8-fixes->core-int8 | av1: a signed payload under 8 bits past offset 128 decodes a
+346 anc=- code=2/3 docs=2/3 demo-e2e->oq-depth-cut | DEMO-E2E: the optimal-quality demo end to end in headless Ch
+347 anc=- code=0/0 docs=0/1 demo-e2e-line->docs-lines-oq-webcodecs | docs/lines/optimal-quality: the demo run end to end (DEMO-E2
+348 anc=- code=3/4 docs=1/1 oq-depth-cut-fixes->oq-depth-cut | oq-depth-cut review: four tests the surviving mutants asked 
+349 anc=- code=1/2 docs=0/0 double-decode-check->core | downloader: a frame the page asks during a fill is decoded o
+351 anc=- code=100/174 docs=20/41 core-next->core | core-next: the demo's path into core, merge by merge
+352 anc=- code=15/15 docs=1/2 av1-groups-settings->av1-groups | Groups: settings amendment, pre-registered (theory and proto
+353 anc=- code=6/7 docs=2/3 core-next-fixes->core-next | core-next fixes: signed 8-bit painted, the web image's missi
+354 anc=- code=0/1 docs=1/4 demo-e2e-2->core-next-fixes | Demo end to end from a fresh clone: the certificate renewed 
+355 anc=- code=104/178 docs=20/41 demo-fixes-0->core | demo-fixes-0: the demo build finished on the demo tip (gate-
+356 anc=- code=0/0 docs=1/2 demo-essentials->demo-fixes-0 | client/README: optimal quality, for a presenter (proposed)
+359 anc=- code=0/0 docs=2/3 phone-protocol->demo-fixes-0 | docs/devices §7: the demo's phone run, pre-registered
+360 anc=- code=5/5 docs=1/2 phone-no-install->demo-fixes-0 | The phone demo from a laptop without installs
+361 anc=- code=0/1 docs=1/3 demo-view-worker->demo-fixes-0 | demo-check: --view page|worker; the view worker on all 20 de
+362 anc=- code=1/1 docs=1/2 demo-e2e-2-fixes->demo-fixes-0 | demo-check.mjs: Lossless checked against the paint that wrot
+363 anc=- code=107/182 docs=28/49 demo-fixes-1->core | Demo fixes, round 1: the red team's tests pass, the blind re
+364 anc=- code=6/9 docs=5/6 source-fingerprint->demo-fixes-1 | The pairing's source check: sourceFingerprint written by eve
+365 anc=- code=12/16 docs=3/6 demo-ux->demo-fixes-1 | DEMO-UX: the demo's label, status line, slice slider and sho
+367 anc=- code=162/202 docs=40/55 demo-fixes-2->core | Demo fixes, round 2: the web image serves a pair; the demo's
+368 anc=- code=2/36 docs=0/6 oq-integrity-build->demo-fixes-2 | Proposal, not for the demo: an optimal-quality frame's integ
+369 anc=- code=11/21 docs=1/4 phone-tools->demo-fixes-2 | PHONE-TOOLS: tooling for the phone run (image revision, tele
+370 anc=- code=10/27 docs=2/8 telemetry-client->demo-fixes-2 | Client telemetry in the product: the load report, sampled, o
+372 anc=- code=0/3 docs=0/3 demo-network->demo-fixes-2 | DEMO-NETWORK: the room's network check on arrival
+373 anc=- code=17/17 docs=2/3 audit-measure->av1-corrections | Audit protocols B0, B, A and C measured
+374 anc=- code=35/62 docs=9/16 names-1->demo-fixes-2 | NAMES-1: NAMES-FIND's renames on the demo tip (for after the
+375 anc=- code=9/19 docs=4/5 clean-2->demo-fixes-2 | CLEAN-2: what CLEAN-PRODUCT left (one pair starter, the prod
+376 anc=- code=2/2 docs=1/2 hidden-page-decode->demo-fixes-2 | client/transport: a decode deadline that fires late on a sto
+377 anc=- code=2/2 docs=1/1 hidden-page-decode-beacon->phone-tools | lab/phone/beacon: record the page's visibility, freezes and 
+378 anc=- code=2/10 docs=0/3 lossless-under-loss->demo-fixes-2 | client/view: a lost exact ask is asked again while the reade
+379 anc=- code=1/1 docs=3/11 unified-codecs->av1-unified-mainbase | UNIFY-CODECS: the codecs line's unified proposal branch (#35
+380 anc=- code=0/0 docs=1/1 unified-server->line-server | Unified server line: claude/line-server as it stands, the tw
+381 anc=- code=0/0 docs=4/5 unified-pacs->line-pacs | unified-pacs: line-pacs with the six commits its 10-30 assem
+382 anc=- code=185/241 docs=44/60 unified-client->core | UNIFY-CLIENT: the client line's unified branch (demo tip + C
+384 anc=- code=3/3 docs=80/91 docs-client->unified-client | docs/client: one home for the client's design, evidence and 
+385 anc=- code=0/0 docs=1/2 cache-plan->docs-client | The cache's plan: a sourced screen, a best effort per surviv
+386 anc=- code=0/0 docs=1/3 link-targets->docs-client | The reader's link profiles, and where each delivery arm bind
+387 anc=- code=0/0 docs=1/3 hw-decode->docs-client | Hardware decode re-read for the optimal-quality view (HW-DEC
+388 anc=- code=0/0 docs=1/3 report-plan->docs-client | report-plan: the client's reports, surveyed, screened and de
+389 anc=- code=12/16 docs=5/7 depth8->docs-client | An 8-bit depth cut for hardware decode: theory and a pre-reg
+390 anc=- code=6/6 docs=3/4 oq-ingest->unified-client | ingest/from-parser: the optimal-quality series behind --opti
+391 anc=- code=0/0 docs=2/3 transport-design->docs-client | transport: design.md, an inventory of what is decided and wh
+392 anc=- code=0/0 docs=2/3 hw10-routes->docs-client | docs/decode: every route for a checked 10-bit hardware AV1 f
+393 anc=- code=7/7 docs=1/2 hw-probe->docs-client | lab/devices: D0's hardware-decode probe
+394 anc=- code=0/200 docs=0/5 cache-arms->docs-client | lab/cache-arms: the cache arms' rig (ring, seam, rules above
+395 anc=- code=2/111 docs=0/3 report-arms->docs-client | lab/report-arms: the reports' rig (REPORT-BUILD-HARNESS), of
+396 anc=- code=0/0 docs=3/3 native-notes->docs-client | docs/native: paused 2026-11-15; a status screen and how to r
+397 anc=- code=0/40 docs=0/18 mobile-decode->docs-client | docs/decode/mobile: decode options on a phone's browser
+398 anc=- code=393/555 docs=77/97 merge-a-codecs->unified-codecs | MERGE-A-CODECS: the codecs line's frozen list merged into a 
+399 anc=- code=18/56 docs=6/18 merge-a-server->unified-server | MERGE-A-SERVER: the server line's frozen list merged into a 
