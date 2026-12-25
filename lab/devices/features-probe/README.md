@@ -13,6 +13,7 @@ protocol and what each cell is expected to show are in
 | `serve.py` | the page over https (`/iso/`, `/coop/` isolated), `POST /row`, `POST /beacon/<t>`, `GET /seen/<t>` |
 | `wt_server.py` | WebTransport (aioquic 1.2.0): a u64 N asked on a stream, N bytes of i mod 251 back; `--max-sessions` adds wtransport's SETTINGS_WEBTRANSPORT_MAX_SESSIONS |
 | `ios-webtransport.sh RUNTIME` | the page's WebTransport against both aioquic servers and `series-server` (the product's client), I-app, I-net, Safari (probe.md §Protocol 2) |
+| `ios-paint-steps.sh RUNTIME`, `paint-steps.js` | the product's viewer (beats applied) in WKWebView, I-app and I-net, and the simulator's Safari, the page running `held_asks.py`'s `500ms` and `after-restore` itself (probe.md §Protocol 4) |
 | `ios-common.sh` | sourced by the two iOS drivers: the app's build, a simulator, one load and its row |
 | `android.sh`, `ios.sh`, `desktop.sh` | each route's load and relaunch, three rounds, on an emulator, simulators, the runner's Chrome |
 | `verdict.py` | a line per route and cell, and whether the rounds agree |

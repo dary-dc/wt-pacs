@@ -382,3 +382,39 @@ address, which our server turns away unless we list it at start-up. We also chec
 extra-security setting: with it on, the app's built-in browser switches off everything the viewer is built on, so the
 viewer cannot work there at all; reaching those readers would take a fully native viewer. All of this is on Apple's
 simulator, not a phone, and says nothing about speed.
+
+## Protocol 4, §13's steps in WKWebView (§6 item 11): pre-registered 2026-12-25 02:40 UTC, by the session that runs it
+
+*Decision*: whether WKWebView's view worker on the iOS 26.5 simulator holds about 15 s after a paint, as Safari on
+GitHub's macOS runners does (`where-safari-holds-the-asks.md` §5, §13), from the app's own scheme (I-app) and from an
+https page (I-net). §6 item 11's bound, unchanged from §13: **"all 7 steps after the restore paint, and the view
+worker's longest silence from the first of them is under 2 s"**.
+
+* **Passes**: in every `after-restore` round of I-app and I-net, the 7 steps sent after the restore (or, where no loss
+  is shown within 45 s, after the first step's paint: there is then no restore) are painted, and the view worker's
+  longest silence from the first of them is under 2 s; and in every `500ms` round its longest silence from the first
+  step is under 2 s. Then item 11 passes on this simulator for that route; §11's bitmap hand-off is not owed for it here.
+* **Fails**: a view-worker silence of 10 s or more after a step in any round of a route. Then that route holds as
+  Safari on the runners do, and §13's rule (§11's hand-off owed on these runners) extends to it on this simulator.
+* **Neither**: silences between 2 and 10 s, or rounds of one route that disagree: reported as they are, nothing decided.
+* *Theory* prefers no outcome: §10 places the hold below the page on the runners, at a layer not identified; WKWebView
+  and Safari share WebKit's GPU process, and on the simulator both run on the same runner's GPU, which this run does not read.
+
+**The run**: workflow `wkwebview-paint-steps`, `lab/devices/features-probe/ios-paint-steps.sh`. The product's viewer
+(`client/`, with `lab/redial-after-drop/beats.sh` applied: each worker's beats, §8) copied into the iOS shell probe's
+page directory, one module added to its page, `paint-steps.js`, which runs `held_asks.py`'s arms `500ms` and
+`after-restore` itself from `?steps=` (the same constants: 500 ms apart, 45 s to see the loss and a draw after it,
+30 s watched, 60 s for the last frame) and posts the round's row, in `held_asks.py`'s shape, to `serve.py`. Routes:
+I-app (`probe://app/client/viewer/index.html`), I-net (`https://probe-host.test:8443/…`, `serve.py`), and the
+simulator's Safari as a control on the same page. 2 arms × 3 routes × 3 rounds, each round's six loads in an order
+seeded 1224 + round (§13's seed), a fresh process each load (the app relaunched, Safari terminated). Read by `beat_summary.py` and
+`held_summary.py`, as §13's run. The first run in which every load gives its row is counted; any before it is setup,
+reported, not counted.
+
+*Fixtures*: §13's series (80 copies of the contract's 16-bit grey frame), `series-server` built for macOS with
+`--allow-origin probe://app --allow-origin https://probe-host.test:8443`, the transport with the leaf's hash and the
+run's CA in the simulator's keychain; one iPhone 16 simulator, iOS 26.5, on a `macos-26` runner. *Differs from §13*:
+no Content-Security-Policy and no cross-origin isolation on either route (the shell probe and `serve.py` send neither;
+`server/dev-server.py` sends both); the dial by hash; a simulator, not Safari for macOS. *Limits*: behaviour only; the
+simulator's paint is not an iPhone's GPU's, so a pass says nothing of a device (item 11's device check stands); one
+runner, one device type, nothing on iOS 27.
