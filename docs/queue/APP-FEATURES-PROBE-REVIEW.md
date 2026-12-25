@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 01:15 UTC
-heartbeat: 2026-12-25 01:17 UTC
+heartbeat: 2026-12-25 01:21 UTC
 by: v1ufexeT
 outputs: (none yet)
 
@@ -12,6 +12,7 @@ Ends "ready to merge: branch, commit" or fix rows appended with their reviews; f
 
 ## Resume
 
+2026-12-25 01:21 UTC: 01:50 checks 1-3 pass (rows = artifacts, verdicts reproduce, protocol before counted runs); found: hashes arm not isolated (--ignore-certificate-errors on Android/desktop, CA trusted on iOS). Running the desktop control locally, base and a wt_server mutant (scratch, not committed). Next: findings.md, fix row
 2026-12-25 01:17 UTC: 01:35 rows of 51687240464 and 51690580765 equal to the runs' artifacts; verdict.py reproduces each verdict.md; protocol ef73e4623 pushed 23:18:52 before setup run 23:18:57, amendment before counted run 23:34:54. Next: 5b981bd10's change, Android isolation, --ignore-certificate-errors vs hashes, wt.log
 2026-12-25 01:15 UTC: claimed. Next: the brief.
 
