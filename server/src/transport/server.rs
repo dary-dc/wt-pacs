@@ -482,22 +482,12 @@ fn closed_by_peer(connection: &quinn::Connection, err: &anyhow::Error) -> bool {
     stopped || (gone && closed)
 }
 
-/// `?ask=fill:A-B`. `None` for absent, malformed, or out of range — the session then proceeds as
-/// without it.
+/// The address's opening ask (`fod::ask_in_address`) as the planner's fill. `None` for absent, malformed, or out of
+/// range — the session then proceeds as without it.
 pub(super) fn parse_opening_ask(path: &str, frames: u32) -> Option<Command> {
-    match query(path, "ask")?.split_once(':')? {
-        ("fill", range) => {
-            let (from, to) = range.split_once('-')?;
-            let (from, to) = (from.parse().ok()?, to.parse().ok()?);
-            fill_range(from, to, frames).ok()?;
-            Some(Command::Fill { from, to })
-        }
-        ("frame", _) => {
-            info!(url = path, "opening ask ignored: `frame:N` is retired, ask `fill:N-N`");
-            None
-        }
-        _ => None,
-    }
+    let FodMsg::StreamFrames { from, to } = fod::ask_in_address(path)? else { return None };
+    fill_range(from, to, frames).ok()?;
+    Some(Command::Fill { from, to })
 }
 
 /// The first `key=` of the URL's query, as sent: a value is never unescaped.

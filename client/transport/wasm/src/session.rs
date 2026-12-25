@@ -439,11 +439,6 @@ fn arm_fill(
     ask_ms
 }
 
-/// `:` and `-` are legal in a query, and the server's `parse_opening_ask` splits on them literally.
-fn opening_ask_url(url: &str, from: u32, to: u32) -> String {
-    let sep = if url.contains('?') { '&' } else { '?' };
-    format!("{url}{sep}ask=fill:{from}-{to}")
-}
 
 /// Open the transport; `dial_ms` closes a dial whose `ready` has not settled by then.
 async fn dial(url: &str, cert_sha256: &str, dial_ms: Option<u32>) -> Result<WebTransport, String> {
@@ -533,7 +528,7 @@ impl TransportSession {
     ) -> Result<Self, String> {
         let fill = options.as_ref().and_then(ConnectOptions::fill);
         let url = match &fill {
-            Some(f) => opening_ask_url(&wt_url, f.from(), f.to()),
+            Some(f) => fod::address_with_ask(&wt_url, f.from(), f.to()),
             None => wt_url,
         };
         let dial_ms = options.as_ref().and_then(ConnectOptions::dial_ms).filter(|&ms| ms > 0);

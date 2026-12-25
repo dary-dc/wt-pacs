@@ -11,6 +11,9 @@ function encodeFodMsg(msg) {
 function decodeFodBody(body) {
   return JSON.parse(utf8Decoder.decode(body));
 }
+function openingAskUrl(url, fill) {
+  return `${url}${url.includes("?") ? "&" : "?"}ask=fill:${fill.from}-${fill.to}`;
+}
 var MAX_FRAME_LEN = 64 * 1024 * 1024;
 function hexToBytes(hex) {
   if (hex.length % 2 !== 0) throw new Error("hex length must be even");
@@ -327,9 +330,6 @@ var ByteAccumulator = class {
     return out;
   }
 };
-function openingAskUrl(url, fill) {
-  return `${url}${url.includes("?") ? "&" : "?"}ask=fill:${fill.from}-${fill.to}`;
-}
 
 // session.ts
 var TransportSession = class _TransportSession extends FrameSession {

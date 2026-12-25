@@ -63,6 +63,21 @@ pub fn decode_fod_body(body: &[u8]) -> Result<FodMsg> {
     serde_json::from_slice(body).context("deserialize FodMsg")
 }
 
+/// The `StreamFrames` a session address carries in its query as `ask=fill:A-B`, where there is no control stream
+/// yet; anything else there, none. A value is never unescaped. `docs/WIRE.md` §The opening ask
+pub fn ask_in_address(address: &str) -> Option<FodMsg> {
+    let query = address.split_once('?')?.1;
+    let ask = query.split('&').find_map(|f| f.strip_prefix("ask="))?;
+    let (from, to) = ask.strip_prefix("fill:")?.split_once('-')?;
+    Some(FodMsg::StreamFrames { from: from.parse().ok()?, to: to.parse().ok()? })
+}
+
+/// `address` with the fill `from..=to` as its opening ask, the form `ask_in_address` reads.
+pub fn address_with_ask(address: &str, from: u32, to: u32) -> String {
+    let sep = if address.contains('?') { '&' } else { '?' };
+    format!("{address}{sep}ask=fill:{from}-{to}")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -139,6 +154,20 @@ mod tests {
             let via_body = decode_fod_body(&enc[4..4 + n]).unwrap();
             assert_eq!(via_full, via_body, "{msg:?}");
             assert_eq!(via_body, msg);
+        }
+    }
+
+    /// An opening ask written onto an address reads back as the same fill, with or without a query
+    /// before it; a retired `frame:N`, a malformed range or no ask reads as none.
+    #[test]
+    fn an_opening_ask_reads_back_as_written() {
+        for address in ["https://h:4433/s", "https://h:4433/s?exact=E", "/TOMG/TOMG"] {
+            let written = address_with_ask(address, 2, 9);
+            assert_eq!(ask_in_address(&written), Some(FodMsg::StreamFrames { from: 2, to: 9 }), "{written}");
+        }
+        assert_eq!(ask_in_address("/?x=1&ask=fill:0-55"), Some(FodMsg::StreamFrames { from: 0, to: 55 }));
+        for address in ["/?ask=frame:7", "/?ask=frame:2-3", "/?ask=fill:a-3", "/?ask=fill:3-", "/?ask=fill:-", "/?ask=whole", "/?other=1", "/s", "ask=fill:0-1"] {
+            assert_eq!(ask_in_address(address), None, "{address}");
         }
     }
 }

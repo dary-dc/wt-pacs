@@ -107,7 +107,7 @@ async fn webtransport(args: &Args, windows: &Windows, last: u32) -> Result<Arriv
     let endpoint = Endpoint::client(
         ClientConfig::builder().with_bind_address(v4).with_custom_tls_and_transport(tls, transport).build(),
     )?;
-    let connection = endpoint.connect(format!("{}?ask=fill:0-{last}", args.url)).await.context("connect")?;
+    let connection = endpoint.connect(fod::address_with_ask(&args.url, 0, last)).await.context("connect")?;
     let mut out = Vec::new();
     while out.len() <= last as usize {
         let mut uni = connection.accept_uni().await?;

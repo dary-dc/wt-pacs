@@ -4,8 +4,8 @@
  * text message is one FoD message's JSON. docs/WIRE.md §The WebSocket mapping
  */
 
-import type { FodMsg } from "./wire.ts";
-import { closedReasonOf, FrameSession, openingAskUrl, settleWithin, type ConnectOptions } from "./frame-session.ts";
+import { openingAskUrl, type FodMsg } from "./wire.ts";
+import { closedReasonOf, FrameSession, settleWithin, type ConnectOptions } from "./frame-session.ts";
 
 export type { ConnectOptions, FrameResult, OpeningFill } from "./frame-session.ts";
 

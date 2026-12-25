@@ -159,7 +159,7 @@ async fn one_round(args: &Args) -> Result<(f64, f64, usize, f64, Vec<f64>)> {
     };
     let endpoint = Endpoint::client(config).context("wtransport client")?;
     let url = match args.state {
-        State::OpenPush => format!("{}?ask=fill:0-{}", args.url, args.warm - 1),
+        State::OpenPush => fod::address_with_ask(&args.url, 0, args.warm - 1),
         _ => args.url.clone(),
     };
     let connection = endpoint.connect(&url).await.context("connect")?;

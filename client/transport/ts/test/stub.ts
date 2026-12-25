@@ -36,7 +36,7 @@ export class StubTransport {
     this.incomingUnidirectionalStreams = new ReadableStream({
       start: (c) => c.enqueue(mediaStream),
     });
-    // An opening fill, served behind the accept as the server serves `?ask=fill:a-b`.
+    // An opening fill, served behind the accept as the server serves what `fod::ask_in_address` reads.
     const fill = /[?&]ask=fill:(\d+)-(\d+)/.exec(url);
     if (fill) for (let i = Number(fill[1]); i <= Number(fill[2]); i++) this.send(envelope(i, this.link.bytes));
   }

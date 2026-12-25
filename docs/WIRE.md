@@ -250,7 +250,10 @@ value is ignored and the session proceeds as without it, so an opening ask is ne
 said until 2026-10-04 that a refusal of one waits for the control stream: that case cannot occur).
 *Corrected 2026-12-22:* `?ask=frame:N` was read too; no client built it, and it is now ignored, logged by
 name at INFO ("opening ask ignored: `frame:N` is retired, ask `fill:N-N`"); `fill:N-N` asks the one frame.
-The TypeScript client sends it for
+*Corrected 2026-12-25:* the INFO line is gone, and so is the loopback relay's `frame:N`, which still turned it into a
+`request_frame`. The form is defined once, `fod::ask_in_address` and `fod::address_with_ask` beside `StreamFrames`
+(`common/fod`), and read by the server and the relay, written by the WASM client and the lab's harnesses;
+`openingAskUrl` in `client/transport/ts/wire.ts` is its TypeScript copy. The TypeScript client sends it for
 `connect(url, hash, { fill })` and arms the fill without sending `stream_frames`. Why:
 [`ARCHITECTURE.md`](ARCHITECTURE.md), session open.
 
