@@ -14,7 +14,7 @@ theory answer it, and if not, who owns the run.
 | 8 deferred GL start | theory: its stated reason is gone | call `startPainter` directly, timed by the standing check of a product change | none; the owner's answer |
 | 9 controllers | owned: §Sitting C | run C on an image that holds PR 803 | SITTING-C-IMAGE-AFTER-BOUND-FIX |
 | 10 initial window | theory: the proposal predates `bbr` | (b), behind `lab-levers`; its words corrected | INITIAL-WINDOW-WORDS-UNDER-BBR |
-| 10 keep-alive | half: the wait by theory, the energy not | keep the flag; a phone cell | KEEP-ALIVE-IDLE-CELL |
+| 10 keep-alive | ~~half: the wait by theory, the energy not~~ *corrected 12-25:* for Chromium, theory (it pings); for the native client, a phone cell | keep the flag, unset in the deploy; the native client's own keep-alive in a phone cell | KEEP-ALIVE-IDLE-CELL, re-scoped by KEEP-ALIVE-IDLE-CELL-FIX |
 | 12, 13 readers, slots | owned: DISK-READERS-PLAN's protocol, unscheduled | run its forced regime on two runners now | DISK-READERS-FORCED-ON-RUNNERS |
 | 17 `end_stream` | theory: no reason left | remove it; retire the wake arm | none; the owner's answer |
 | 31 SELinux | no measurement decides it | follows 12; if the ring stays, the module | none |
@@ -79,8 +79,14 @@ No run row: the run is the sitting's.
   (*source*, `config/transport.rs:376` `max_idle_timeout: Some(VarInt(30_000))`; `:392` `keep_alive_interval: None`),
   and the deploy sets neither (`deploy/` searched); Chromium advertises 30 s too (`docs/adr/transport-idle-sessions.md`,
   *measured*). The page then dials only when something is owed: `downloader.js` `resume`,
-  `if (closed || (!idle && wanted.size === 0 && owedAsks().length === 0)) return;`. So after a read longer than about
-  30 s, the next network ask waits a whole dial. Since PR 861 that includes *Lossless* on the one session. *Theory:* a
+  `if (closed || (!idle && wanted.size === 0 && owedAsks().length === 0)) return;`. ~~So after a read longer than about
+  30 s, the next network ask waits a whole dial. Since PR 861 that includes *Lossless* on the one session.~~
+  *Corrected 2026-12-25 (KEEP-ALIVE-IDLE-CELL-FIX):* not for Chromium. It pings every 15 s while a stream is open
+  (*source*, QUICHE `quic_ping_manager.cc` "Clients send 15s PINGs to avoid NATs from timing out."; *measured*, the ADR
+  §What a real Chromium does, and at the deployed 30 s with no server flag, 45 s and 180 s alive, Chromium 159,
+  `docs/adr/transport-idle-sessions.md` on `claude/keep-alive-idle-cell`), and every packet quinn receives resets its
+  keep-alive, so the server's flag sends nothing for it. The claim holds for the native client, which does not ping
+  (`client/native/src/transport.rs`, quinn's default) and redials. *Theory:* a
   dial is the QUIC handshake and WebTransport's CONNECT, at least two round trips, before the first frame's bytes. With
   a server keep-alive every 20 s the session lives, at about 75 KB of server memory an idle session (*measured*, the
   ADR's table). On a phone, each keep-alive wakes the radio. *Not answered:* what that costs a phone's battery over a
@@ -88,7 +94,9 @@ No run row: the run is the sitting's.
   PHONE-SITTING-3-SHEET read). The keep-alive cells of sitting N are about migration, not idle reading. **Recommended:
   keep the flag in the default build**: it is the only lever a browser session has (the ADR: "the WebTransport API
   exposes no keep-alive knob"). Set it in the deploy, or not, by KEEP-ALIVE-IDLE-CELL (appended): a phone cell's
-  protocol, run in a sitting.
+  protocol, run in a sitting. *Corrected 2026-12-25:* for Chromium the flag is moot (above), so it stays unset in the
+  deploy; the cell is re-scoped onto the native client's own `keep_alive_interval` against its redial
+  (`docs/transport/evidence/keep-alive-on-a-phone.md` on `claude/keep-alive-idle-cell`).
 
 ## 12 and 13. Ring or pool; four reads or one
 
@@ -112,8 +120,10 @@ The one sender was the wake arm, `lab/proposals/r3_arm.sh`. Its patch targets `c
 since PR 861 there is no `exactClient` (no match in `client/`), so the arm can no longer apply: its `assert
 s.count(old) == 1` fails. *Derived:* the wake cannot move to the one session on `end_stream` either. `docs/WIRE.md` row
 `end_stream`: "ends a running fill at the next frame boundary". A press during a fill would stop the fill the reader is
-waiting on, where on the second session it ended nothing. After a read of more than about 30 s the one session is
-closed anyway (item 10), so a wake has nothing to wake. **Recommended:** remove `end_stream` from the wire
+waiting on, where on the second session it ended nothing. ~~After a read of more than about 30 s the one session is
+closed anyway (item 10), so a wake has nothing to wake.~~ *Corrected 2026-12-25:* a Chromium session is not closed by a
+read (item 10's correction); the verdict stands without it, since on the one session an `end_stream` would end the fill
+the reader waits on. **Recommended:** remove `end_stream` from the wire
 (`FodMsg::EndStream`, `Command::EndStream`, their tests, the contract clause, the parser's branch, the `WIRE.md` row),
 and retire `r3_arm.sh` and `wake-before-lossless.md`'s owed phone run with a dated line. Any wake question is now
 item 10's keep-alive. **The owner decides;** no run.
@@ -149,7 +159,12 @@ already starts at 240 000 bytes, so following the flag's own comment would make 
 reviewed but has never run. One row now runs its CPU-and-threads half on two GitHub machines. The disk half needs
 real storage, which you or the coordinator schedule.
 
-One is a trade only a phone can size: the server keep-alive. Without it, a reader who looks at one image for more than
+~~One is a trade only a phone can size: the server keep-alive. Without it, a reader who looks at one image for more than
 about 30 seconds finds the connection closed. The next network ask, *Lossless* included, then waits a fresh connection
 of at least two round trips. With it, the phone's radio wakes every 20 seconds. A phone cell is written to measure
-that cost before you decide.
+that cost before you decide.~~
+*Corrected 2026-12-25:* one is a trade only a phone can size, but not the server's. Chrome keeps a quiet connection
+alive by itself, every 15 seconds, and our server then sends nothing of its own, so the server keep-alive changes nothing
+for Chrome and stays off. Our native client is the one that lets a quiet connection go and pays a new connection on the
+next image; whether it should keep its own connection alive, at the price of waking the phone's radio, is the phone
+cell now written for it.
