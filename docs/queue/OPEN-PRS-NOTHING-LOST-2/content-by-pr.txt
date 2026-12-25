@@ -1,0 +1,49 @@
+400 anc=- code=1/19 docs=0/4 phone-round->hw-probe | lab/devices: the phone round's one-press runner (RUNNER-AUTO
+401 anc=- code=206/290 docs=124/162 merge-a-client->unified-client | Stage A, client line: 62 merges into claude/merge-a-client (
+403 anc=- code=1/68 docs=0/4 transport-arms->docs-client | lab/transport-arms: the transport comparison's build — a GET
+404 anc=- code=0/0 docs=0/5 agents-docs->unified | do not merge: review — docs/agents/: the rules every agent f
+405 anc=- code=0/0 docs=0/32 reviews-2026-11-28->unified | do not merge: decision pages
+406 anc=- code=4/165 docs=0/13 delivery->unified | lab/delivery: the delivery comparison's protocol and its clo
+408 anc=- code=0/7 docs=0/3 htj2k-a1->unified | htj2k-tiles stage 3: A1's arm D+T1 and its mutant
+409 anc=- code=3/32 docs=0/2824 phone-run->unified | do not merge: phone run 2026-11-21
+411 anc=- code=10/10 docs=2/4 remove-frame-clock->unified | Remove the frame clock's arms, page, driver and README (git 
+412 anc=R code=0/0 docs=3/4 remove-handoff->unified | Remove handoff/: the metadata hand-off of PR 113, folded int
+414 anc=- code=0/0 docs=1/2 device-theory->docs-client | docs/decode/mobile: a device model, and the 2026-11-21 phone
+420 anc=- code=0/2 docs=0/3 vl-criterion->unified | docs/av1: what the optimal-quality view may claim with no re
+424 anc=R code=37/38 docs=8/13 lab-workspace->unified | lab/Cargo.toml: the five lab crates no product feature names
+436 anc=- code=0/4 docs=0/2 beacon-loss->phone-run | BEACON-LOSS: the round's last batch under Chrome's 64 KiB ke
+438 anc=R code=10/13 docs=1/2 failed-frame-withheld->unified | client/view: a refused frame is withheld, the view cleared i
+473 anc=R code=36/40 docs=13/15 release-asks-first->eval-release | Asks first, the one media shape: every frame on its own stre
+480 anc=- code=0/8 docs=0/4 phone-build-m17-> | lab/devices: cell M17, lossy HTJ2K against lossless on the p
+481 anc=R code=20/24 docs=2/3 window-strip->eval-release | The window live: ?strip=1, a cell a frame (WINDOW-STRIP; not
+482 anc=- code=0/0 docs=0/2 pr450-review-> | docs/reviews/pr-450.md: PR 450 read at c5b811b9b for the mer
+483 anc=R code=15/29 docs=1/3 visit-report->eval-release | The visit report: sent by the user's choice, kept by nginx, 
+484 anc=R code=10/11 docs=4/5 lossless-stays->eval-release | LOSSLESS-STAYS: a slice asked lossless stays lossless
+489 anc=- code=0/10 docs=0/3 middle-phone-bench->phone-run-2 | lab/devices: cell 1 from static HTTPS, for the middle-band p
+490 anc=- code=0/22 docs=6/56 hardware-table-> | Hardware decode on one screen; the phone's probe; correction
+495 anc=- code=5/6 docs=4/5 exact-failed-blocked->release-2026-12-04 | A frame checked false is withheld, never painted
+496 anc=- code=4/4 docs=5/6 native-off->release-2026-12-04 | Native path off by default: wt-pacs/1 behind --raw-quic, cli
+497 anc=- code=0/9 docs=0/3 modes-one-> | docs/design/modes.md: one mode, stated and pre-registered (M
+498 anc=- code=3/4 docs=1/2 deploy-plain-http->release-2026-12-07 | deploy: no plain-HTTP page beside 443, and HSTS on 443
+499 anc=- code=9/10 docs=4/5 endpoint-origin->release-2026-12-07 | Both wires admit a page's Origin only from the dialled host 
+500 anc=- code=9/11 docs=1/2 cert-renewal->release-2026-12-07 | deploy: certificate renewal by a hook, one restart and a rel
+501 anc=- code=10/11 docs=4/7 endpoint-admission->release-2026-12-07 | The admission bound: sessions in all and per address, refuse
+502 anc=- code=0/12 docs=0/3 code-fresh->release-2026-12-07 | Code under a build key: a page reopened after a deploy runs 
+503 anc=- code=0/5 docs=0/3 pacs-sync-mr2-> | M-R2 measured: rsync's -z leaves the file list uncompressed
+505 anc=- code=0/0 docs=0/4 wt-status->eval-release | WebTransport status, layer by layer: sources verified; §3 co
+506 anc=- code=0/6 docs=0/17 paint-edge-row->eval-release | Paint: a picture edge on a pixel centre, decided by the scis
+507 anc=R code=13/14 docs=4/6 migration-official-> | Connection migration: what the vendors and standards say
+508 anc=- code=0/2 docs=0/11 snapped-quad->paint-edge-row | Paint: the quad on whole pixels in place of the scissor
+513 anc=- code=22/28 docs=6/11 api-v0-candidates->release-v0 | docs/design/api-v0: four candidates from the owner's reading
+519 anc=- code=0/8 docs=0/2 link-ceiling->release-v0 | LINK-CEILING: the floor of each timed metric per link, besid
+522 anc=- code=0/0 docs=0/3 tcp-idle-adopt->release-v0 | TCP-IDLE-ADOPT: the TCP restart after idle in the deploy, me
+524 anc=- code=0/0 docs=0/2 exact-behind-fill-> | docs/design/exact-behind-fill.md: why a press during the fil
+526 anc=- code=0/8 docs=0/3 us-element-bench->release-v0 | US-ELEMENT-BENCH: the element candidates against the worker 
+570 anc=- code=0/0 docs=0/2 report-storage-design->release-v0 | Telemetry ADR §9: keeping every report, a design (nothing bu
+576 anc=R code=0/0 docs=2/3 network-change-theory->migration-official | network-change.md: what a network change costs, a reconnect 
+577 anc=R code=0/0 docs=2/3 migration-by-platform->migration-official | Connection migration by platform at today's versions (docume
+578 anc=G code=0/0 docs=0/3 main-by-pr-design->release-v0 | docs/deploy: the release into main by a reviewed PR (design)
+579 anc=R code=0/0 docs=2/4 migration-mechanics->migration-official | migration-mechanics.md: what a migrated connection keeps, by
+581 anc=R code=0/0 docs=1/2 app-shell-probe-theory->app-shell-options | docs/native: the app shell's two unknowns, read in Chromium 
+586 anc=R code=245/271 docs=62/69 h3-phone-cell->migration-official | The phone's cells with S: the fetch arm, S's phone mode, the
+590 anc=R code=5/5 docs=1/2 phone-split-driver->network-change-split-tools | Phone driver for the split page: switches.py, the page's pac
