@@ -71,7 +71,9 @@ with §3.1's re-send rule, is buildable; theory gives it the unheld x, not the h
 explained (§3.2, §7.4) and may reach an unheld list too. §6's trial, with A at its best, A+ and I, decides.
 *§6's trial ran 2026-12-25* ([`evidence/list-without-a-hold.md`](evidence/list-without-a-hold.md)): I refuted in 6 of 8
 cells against A at its best, which does not ship. *Corrected the same day* ([`evidence/list-with-a-bound.md`](evidence/list-with-a-bound.md) §1):
-against A as shipped it ties JUMP on r150 and both SCROLLs, halves r40's JUMP, is mixed on RETURN and loses BURST; its
+against A as shipped it ties JUMP on both links and both SCROLLs, is mixed on RETURN and loses r150's BURST (*corrected
+2026-12-25, that page's §1 point 1:* this said it halves r40's JUMP, the relay's drops on two A visits, and loses BURST
+on both links, r40's the walk's second copies); its
 jump loss is the unbounded begun bytes A shares at depth 4, not the message; messages up are T here (§1), though §6
 listed them among its refutations, and §7.3 derives no saving on one-frame steps; the burst's x 1.084 was the server's
 walk, fixed; small frames and groups of 8 did not run. **Not tested:** the list with a bound on what the server has

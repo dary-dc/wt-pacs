@@ -160,8 +160,12 @@ frame after it landed. **Read and measured:** frame 18 was begun 16.5 s after th
 18.35 s, while it was still owed; it landed at 20.44 s; the server's walk reached it at 21.98 s, after its stream had
 closed, and wrote it again; no want after its landing named it. The walk read "open" when it reached a frame, not when
 the want came, and the want stays until the next (C+'s send rule sends none on a landing). **The cause is the server's
-walk**, not the page: fixed in `planner.rs` (a frame acknowledged whole since the want came is not written again under
-it; one the page stopped is), a test mutated, 0 frames twice on one visit each of r40 and r150 BURST. **Not the cause:** the two candidates named, a frame acknowledged before the page read its head
+walk**, not the page: fixed in `planner.rs` (`a2372eeb8`: a frame acknowledged whole is passed over by the want it
+came under and by any want arriving within a round trip of its acknowledgement; one the page stopped is not), a test
+mutated on two mutants, 0 frames twice in 8 visits (BURST and RETURN, r40 and r150, 2 rounds, I only; `list-with-a-bound.md`
+§2). *Corrected 2026-12-25 (LIST-BOUNDED-THEORY-REVIEW's m1):* this described the intermediate `6abf83126` ("since
+the want came", one visit each of r40 and r150 BURST) as the fix; that one still wrote a frame twice when a want crossed
+its acknowledgement. **Not the cause:** the two candidates named, a frame acknowledged before the page read its head
 (above) and `deliver` (`client/transport/ts/frame-session.ts`) throwing away a frame the server had started and a newer
 want left out (shown by a test in `client/transport/ts/test/run.ts`, which fails when such a frame is handed on), would
 each have the second copy handed on, named at the second want; the rows refute both for these frames. **Derived**
@@ -175,8 +179,12 @@ So x counts against no arm here, and r40 BURST is refuted on its sum alone.
 *Corrected 2026-12-25 on a re-reading ([`list-with-a-bound.md`](list-with-a-bound.md) §1), each point checked against
 the rows:* **(a)** the bar was A\*, which does not ship; against **A, which ships** (and is PR 839's depth-by-link on
 these frames, its floor of 4), I ties r150's JUMP (3 562 against 3 542 ms) and both SCROLLs (26 540 / 26 506; 26 684 /
-27 109), halves r40's JUMP (900 against 1 728), is mixed on RETURN (−2 % r40, +12 % r150 on the sum) and loses BURST
-(+9 % and +12 % on the sum, +15 % and +30 % on the slowest step). A\*'s own gain on large frames did not settle in its
+27 109), ties r40's JUMP, is mixed on RETURN (−2 % r40, +12 % r150 on the sum) and loses r150's BURST (+12 % on the
+sum, +30 % on the slowest step). *Corrected 2026-12-25 (LIST-BOUNDED-THEORY-REVIEW's B1):* this said it "halves r40's
+JUMP (900 against 1 728)" and "loses BURST" on both links; the 1 728 is a median over two A visits the relay dropped
+(2 418, 2 512 ms) and two it did not (901, 1 038), against I's three drop-free 899–901 and one dropped 2 814: a tie both
+ways (`list-with-a-bound.md` §1 point 1). r40 BURST's loss (+9 % sum, +15 % slowest) was the walk's second copies:
+about 13 500 ms without them (derived, §3) and 13 832 at the walk's fix against A's 13 966. A\*'s own gain on large frames did not settle in its
 later trial (depth 2 against 4, 12 rounds: 0.861, 95 % 0.742–0.936 against a 0.90 bar; `ask-depth-by-link.md`).
 **(b)** The jump's loss is the server's unbounded begun bytes, which A at depth 4 shares (A's r150 jump is the same wait):
 two things changed between A\* and I, the message and the bound; outcome (2) named a bound on begun bytes as the next
@@ -205,12 +213,15 @@ messages on the same test links. It did not win anywhere and lost in most places
 jumps, the image they want waits behind the images the server had already begun, about 3.6 s against 1.9 s for today's
 messages tuned to the link. It sends more messages up than today's, one each time the screen's set of images changes,
 and on quick bursts it was slower. (*Corrected 2026-12-25:* against today's messages as they ship, not as tuned, it
-tied or won everywhere but the bursts and one of the step-by-step tests; its loss on a jump is the server running ahead
+tied everywhere but the bursts on the slow link and one of the step-by-step tests (*corrected 2026-12-25:* this said
+"tied or won": its one win, the short link's jump, was the test link dropping packets, not the list); its loss on a jump is the server running ahead
 with nothing to bound it, which today's messages share; the extra messages are a few hundred bytes and our own rules
 say they decide nothing.) (*Corrected 2026-12-25:* this said the list sent some images twice on quick bursts.
 It did, because the test server sent again an image it had already delivered when it reached it in the list, not
 because our page asked again, as a first correction said. Fixed in the test server.) On the short-delay link (40 ms) it was as good as today's, not better.
 So today's messages stay. Two things this test showed beyond the question: setting today's ask depth from the link
-halves a jump's wait (0.9 s against 1.7 s at 40 ms, 1.9 against 3.5 at 150 ms), which the depth-by-link work
+halves a jump's wait (0.9 s against 1.7 s at 40 ms, 1.9 against 3.5 at 150 ms; *corrected 2026-12-25:* at 40 ms only on
+the runs where the test link dropped packets, where today's at depth 4 took 2.4–2.5 s and the tuned depth 0.9 s; on clean
+runs both took 0.9–1.0 s), which the depth-by-link work
 already under way builds; and the test link drops most of the server's packets under its default sending, which the
 controller test already queued looks into. The small-image test did not work as designed and is owed if you still want it.

@@ -12,7 +12,7 @@ here is proposed for the product.
 | `fours.py` | the fours on each link, cell and arm, against the relay's drops, the asks written and fills |
 | `summary.py` | each link and cell, each arm: step waits, messages and bytes up, bytes sent for each byte needed |
 | `twice.py` | the I arm's frames written twice on BURST: which copy the page handed on, and the steps without the second copies |
-| `rows/` | the rows, committed as they land; `walk-*.jsonl` the server walk's frames twice, before and at its fix (`docs/design/evidence/list-with-a-bound.md` §2) |
+| `rows/` | the rows, committed as they land; `walk-*.jsonl` the server walk's frames twice, before and at its fix (`docs/design/evidence/list-with-a-bound.md` §2); `unsent-check.jsonl` the bound's reading at each frame begun (§3) |
 
 ```bash
 cargo build --release -p series-server -p pack-series --features series-server/lab-levers

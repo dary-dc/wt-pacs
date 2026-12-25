@@ -68,7 +68,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **The messages** (12-24): a frame asked again is sent again; `end_session` out, `fill_ended` in (#763, #667); judged
   by our metrics ([`../design/protocol-metrics.md`](../design/protocol-metrics.md), #826); one form, ranges; r150's
   fours `bbr`'s drops (#850, #859). The unheld list (#856) lost to begun bytes, not as a message; the bounded one's
-  trial pre-registered, owed ([`evidence`](../design/evidence/list-with-a-bound.md)).
+  trial pre-registered, owed ([`evidence`](../design/evidence/list-with-a-bound.md)); its theory corrected 12-25 (PR 891):
+  r40's jump a tie, the bound read from the connection's unsent bytes (a quinn patch, checked on one visit a link).
 * **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
   at 10 Mbit/s or 80 ms, so open for a design ([`../transport/evidence/fill-cut-cost.md`](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered
