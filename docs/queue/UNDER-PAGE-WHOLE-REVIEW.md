@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 19:56 UTC
-heartbeat: 2026-12-25 19:56 UTC
+heartbeat: 2026-12-25 20:00 UTC
 by: dBGd7JGo
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends: findings (B blockers append a fix row + review), else "done, not merged" w
 
 ## Resume
 
+2026-12-25 20:00 UTC: 2026-12-25 20:25 UTC: read the page, rows (recomputed: table, totals, 30 s gap, iOS fail), CI 51821556002 jobs, whole.rs, view.js, drive.js, release viewer controls at 851d5130c; page-check.mjs reran green here; cargo of lab/app-painter cannot build here (needs ingest libdecode.so). Next: mutant redo (drop/opaque in verdict from rows), findings file docs/queue/UNDER-PAGE-WHOLE-REVIEW/findings.md, done.
 2026-12-25 19:56 UTC: claimed. Next: the brief.
 
 ## Result
