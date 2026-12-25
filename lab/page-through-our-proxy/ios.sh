@@ -104,7 +104,8 @@ while read -r -u 3 unit; do
   phone_end $([[ $mutant == alter ]] && echo "--alter-byte 100000")
   proxy=()
   [[ $arm == proxied* && $mutant != unused ]] && proxy=(--proxy 127.0.0.1:8118)
-  query=preset=nearby$([[ $arm == proxied-ws ]] && echo "&client=ws")
+  query=preset=nearby
+  [[ $arm == proxied-ws ]] && query+="&client=ws"
   before=$(counts)
   result="$(xcrun simctl get_app_container "$DEVICE" "$BUNDLE" data)/Documents/result.json"
   rm -f "$result"
