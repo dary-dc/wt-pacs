@@ -10,7 +10,7 @@ from aioquic.asyncio import QuicConnectionProtocol, serve
 from aioquic.h3.connection import H3_ALPN, H3Connection
 from aioquic.h3.events import HeadersReceived, WebTransportStreamDataReceived
 from aioquic.quic.configuration import QuicConfiguration
-from aioquic.quic.events import ConnectionTerminated, ProtocolNegotiated
+from aioquic.quic.events import ConnectionTerminated, HandshakeCompleted, ProtocolNegotiated
 
 PATTERN = bytes(range(251)) * 4096
 COUNT_BYTES = 8
@@ -41,9 +41,11 @@ class Handler(QuicConnectionProtocol):
 
     def quic_event_received(self, event):
         if isinstance(event, ProtocolNegotiated):
-            print(f"handshake done, alpn {event.alpn_protocol}", flush=True)
+            print(f"alpn chosen, {event.alpn_protocol}", flush=True)
             if event.alpn_protocol in H3_ALPN:
                 self.h3 = self.h3_class(self._quic, enable_webtransport=True)
+        if isinstance(event, HandshakeCompleted):
+            print("handshake completed, the client's Finished verified", flush=True)
         if isinstance(event, ConnectionTerminated):
             print(f"closed, code 0x{event.error_code:x}, frame {event.frame_type}, reason {event.reason_phrase!r}", flush=True)
         if self.h3 is None:

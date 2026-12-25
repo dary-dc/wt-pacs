@@ -263,3 +263,6 @@ inside the shell probe, a harness of its own; both go to the follow-up row named
 not build on macOS, `error[E0599]: no method named `set_tcp_user_timeout` found for struct `SockRef<'_>``
 (`server/src/transport/websocket.rs:100`, added after `safari-session.md`'s substitution was written). The job now also
 drops that one call, the WebSocket listener's TCP_USER_TIMEOUT, which no arm here uses; nothing else changes.
+Also before any counted run: `wt_server.py` names its ALPN line for what it is ("alpn chosen") and prints
+"handshake completed" when the client's Finished is verified, so a refused certificate (an ALPN line, no completion)
+is told from a refusal after TLS (a completion, then the client's SETTINGS or a close).
