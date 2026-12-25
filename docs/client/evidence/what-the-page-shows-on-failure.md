@@ -52,7 +52,8 @@ a remove never fails as a full store): the test holds either way, and nobody pay
 
 ## Found: what a reader reads wrong
 
-Measured on the check's series above, Chromium only.
+Measured on the check's series above, Chromium only. Each reading was of the status line's text, at no phone width;
+the review read the page at 412 px with touch and at 800 px and added 6 and 7. All seven are fixed (§Fixed).
 
 1. A frame the decoder refuses reads `error: frame 0: 163048`: openjph's exception reaches the page as a number.
 2. Errors name frames from 0 (`frame 0: …`) where the status line and the slice number count from 1
@@ -61,9 +62,37 @@ Measured on the check's series above, Chromium only.
 4. After the context is restored and the picture is back exact (all four read-backs off by 0), the status line still
    ends `error: worker: painter: the WebGL2 context was lost`.
 5. A dialling link to a series the host does not serve shows `loading…` while its dial is tried again, and its
-   metadata's 404 goes unhandled (a page error): the page waits on the dial before it reads the metadata. Scope: here
+   metadata's 404 goes unhandled (a page error). *Corrected by the fix (read from the code):* the page did not wait
+   on the dial, which starts at once; it awaited the metadata with nothing to take its refusal. Scope: here
    the dial never completes (above); with a host whose certificate the browser trusts, the server's refusal would end
    it as `connect: …` (theory, not run).
 
-Each is owed a fix with its review. Raw rows: the check's output and the mutants' log beside the work's status in
-`claude/work-ledger:docs/queue/`.
+6. A refused frame is not seen where a reader looks: at 412 px with touch the bar is hidden and the slice reads
+   `1 / 3 · …`, the mark of a picture still coming, for good; at 800 px the error is past the status line's cut.
+7. A failed check's mark reads `NOT EXACT — htj2k gave X, not Y; htj2k gave X, not shown`: the last digest and
+   `, not shown` read as "X, not shown".
+
+Raw rows: the check's output and the mutants' log beside the work's status in `claude/work-ledger:docs/queue/`.
+
+## Fixed (2026-12-25, measured)
+
+One change each where the text is made, no flag. Checked by `failure-check.mjs` at 412 px with touch and at 800 px,
+each failure's text read where it is drawn whole on screen, not only the status line's; on the product of the
+tests' branch (`claude/page-failures-shown`, `0a6d99cc0`) every one of its readings below fails (20 of 20 asserts).
+Same fixtures and limits as §Method.
+
+| # | now | where; what it removes |
+| --- | --- | --- |
+| 1 | `error: frame 1: undecodable: the decoder refused the codestream` | `htj2k.js`: a thrown non-Error (OpenJPH's exception pointer) becomes the refusal in words; the number |
+| 2 | errors name frames from 1, as the status line and the number do | `viewer.js`'s `failed`, the one place a frame is formatted; `screen.js` `lastError` reads it back from 1 |
+| 3 | the fill ends: `fill … ms, 1 failed` | `controller.js`: a frame held or withheld ends its part of the fill, progress counts the withheld; `filling` for good |
+| 4 | the loss leaves the status line once the context is restored | `view-worker.js`'s restore callback tells the page (`restored`); `lastError` drops a painter's loss from before it |
+| 5 | `error: refused: …/series/absent/metadata answered 404`, no page error | `viewer.js` reads the metadata while the dial is tried, its refusal stopping the dial; `head.js` catches each promise the page reads later. A refusal no longer throws: it shows its reason and the page waits on nothing, so no refusal is a page error, and the series and level checks drop their allowance for one |
+| 6 | the slice's mark over the picture, `NOT SHOWN — <reason>`, and its number final, `1 / 3` | `screen.js` `withheldMark`: a refused frame's failure where a failed check's already shows; the `…` of a picture never coming; the mark stops short of the slider |
+| 7 | `NOT EXACT, not shown — htj2k gave X, not Y; htj2k gave X` | `markOf` and the controller's reason say *not shown* before the digests |
+
+Mutants: one per change, each failing its test (`failure-check.mjs`, `screen.test.mjs`, `controller.test.mjs`); the
+log is `claude/work-ledger:docs/queue/PAGE-FAILURES-SHOWN-FIX/mutants.log`.
+
+Still not seen on a phone: a refusal before the first picture (5) and a missing pair are on the status line, which a
+touch screen shows only on a tap; the picture is black and nothing says why until then. Measured above at 412 px.

@@ -116,6 +116,8 @@ async function aFailedFirstSlice(label, served, named, marked, screen) {
   if (process.env.SHOTS) await tab.screenshot({ path: `${process.env.SHOTS}/${label.replace(/\W+/g, "-")}.png` });
   const mark = await seen(tab, "mark");
   say(label, marked.test(mark ?? ""), `slice 1's failure is not seen over the picture: "${mark ?? `unseen: ${await text(tab, "mark")}`}"`);
+  const [m, slider] = await Promise.all(["mark", "slice"].map((id) => tab.$eval(`#${id}`, (el) => el.getBoundingClientRect().toJSON())));
+  say(label, m.right <= slider.left || m.bottom <= slider.top || m.top >= slider.bottom, `the mark runs under the slider: ${JSON.stringify({ m, slider })}`);
   await tab.keyboard.press("ArrowRight");
   await tab.waitForFunction(() => document.getElementById("number").textContent === "2 / 3", null, { timeout: 10_000 })
     .catch(async () => say(label, false, `slice 2 was not shown after a step: "${await text(tab, "number")}"`));

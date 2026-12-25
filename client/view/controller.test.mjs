@@ -190,20 +190,21 @@ test("the fill of a series over the window ends with the window", () => {
   assert.deepEqual(events.filter(([t]) => t === "progress").at(-1)[1].total, 4);
 });
 
-/** A frame refused and a frame failing its check each end their part of the fill: it ends, and its progress says how many failed. */
+/** A frame refused and a frame failing its check each end their part of the fill, whichever comes last: it ends, and its progress says how many failed. */
 test("a fill with failed frames ends and counts them", () => {
-  const { c, events } = rig({ frames: 4 });
-  c.take(frame(0));
-  c.refused(1, "undecodable: the decoder refused the codestream");
-  c.take(frame(2));
-  assert.equal(c.fillMs, null);
-  const bad = frame(3);
-  bad.info.exact = false;
-  bad.info.reason = "htj2k gave 1, not 2";
-  c.take(bad);
-  assert.notEqual(c.fillMs, null);
-  const last = events.filter(([t]) => t === "progress").at(-1)[1];
-  assert.deepEqual([last.have, last.failed, last.total], [2, 2, 4]);
+  const bad = (i) => Object.assign(frame(i), { info: { ...frame(i).info, exact: false, reason: "htj2k gave 1, not 2" } });
+  const failures = [(c) => c.refused(1, "undecodable: the decoder refused the codestream"), (c) => c.take(bad(3))];
+  for (const order of [failures, [...failures].reverse()]) {
+    const { c, events } = rig({ frames: 4 });
+    c.take(frame(0));
+    c.take(frame(2));
+    order[0](c);
+    assert.equal(c.fillMs, null);
+    order[1](c);
+    assert.notEqual(c.fillMs, null);
+    const last = events.filter(([t]) => t === "progress").at(-1)[1];
+    assert.deepEqual([last.have, last.failed, last.total, last.fillMs], [2, 2, 4, c.fillMs]);
+  }
 });
 
 /**
