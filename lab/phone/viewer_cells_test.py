@@ -646,12 +646,47 @@ class FramesOwed(unittest.TestCase):
         self.assertEqual(lines[0], "O nearby: 9 valid; 1 failed after the loss: 1 error: the session was lost; 0 void; "
                                    "3 missed before it: 3 the first picture: timed out")
         self.assertTrue(lines[1].endswith("9 of 10: rides out the loss"), lines[1])
-        self.assertTrue(v.owed_rule([clean] * 9 + [broke] * 2)[1].endswith("9 of 11: pays the loss"))
+        self.assertTrue(v.owed_rule([clean] * 9 + [broke] * 2)[1].endswith("first 10 counted of 11: 9 of 10: rides out the loss"))
         demand = v.owed_rule([{**owed_row("on-demand"), "report": clean["report"]}] + [{**broke, "arm": "on-demand"}])
         self.assertIn("unpainted in 1 of 2", demand[1])
         rows = [{**clean, "kind": "open"}] * 9 + [{**owed_row("on-demand"), "kind": "open"}] * 10
         self.assertFalse(v.owed_enough(rows + [{**early, "kind": "open"}]))
         self.assertTrue(v.owed_enough(rows + [{**broke, "kind": "open"}]))
+
+    def test_nearbys_verdict_is_read_on_its_first_ten_counted_and_two_not_riding_out_decide_it_early(self):
+        """Run order fixes the ten: later opens do not move it either way; under ten counted, two that did not ride out
+        (failed after the loss or harmed) read pays the loss, one reads no verdict."""
+        clean = owed_row()
+        clean["report"]["steps"] = [[1000 + 937 * k, k + 1, 20] for k in range(4)]
+        broke = {**owed_row(), "ok": False, "failure": "error: the session was lost", "failedMs": 10_050, "polls": []}
+        verdict = lambda opens: v.owed_rule(opens)[1].split(": ", 1)[1]
+        self.assertEqual(verdict([clean] * 9 + [owed_row()] * 5), "9 of 10: rides out the loss")
+        self.assertEqual(verdict([owed_row()] * 2 + [clean] * 12), "8 of 10: pays the loss")
+        self.assertEqual(verdict([clean] * 8 + [broke] * 2 + [clean] * 4), "8 of 10: pays the loss")
+        unpainted = owed_row()
+        unpainted["report"]["steps"] = [[1000, 1, 20], [1937, 2, 30], [2874, 3, None], [3811, 4, 30]]
+        self.assertEqual(verdict([clean] * 3 + [unpainted] * 2), "3 of 5: pays the loss")
+        slow = owed_row()
+        slow["report"]["steps"] = [[1000, 1, 20], [1937, 2, 400], [2874, 3, 30], [3811, 4, 30]]
+        self.assertEqual(verdict([clean] * 3 + [slow] * 2), "3 of 5: pays the loss")
+        self.assertEqual(verdict([clean] * 3 + [broke] * 2), "3 of 5: pays the loss")
+        self.assertEqual(verdict([clean] * 3 + [broke, owed_row()]), "3 of 5: pays the loss")
+        self.assertEqual(verdict([clean] * 3 + [broke]), "3 of 4: fewer than 10 counted: no verdict")
+        self.assertEqual(verdict([clean] * 3 + [owed_row(linkOwed=0)] * 2 + [broke]), "3 of 4: fewer than 10 counted: no verdict")
+        self.assertIn("first 4 counted of 4", v.owed_rule([clean] * 3 + [broke])[1])
+
+    def test_a_failure_read_at_the_opens_end_after_the_loss_is_stamped_and_counted(self):
+        """A page found hidden once the walk is over, read with no exception, fails the open with its failure's time
+        after the disable, so it counts in its arm."""
+        b = FakeBrowser()
+        later = time.time() * 1000 + 60_000
+        b.network_events = lambda: [{**CLOCK, "host_before_ms": later, "host_after_ms": later + 20}, *ip_rows(later - 3000, later + 15)]
+        seen = {"firstPictureMs": 900.0, "fillMs": None, "errors": [], "hidden": True}
+        page = FakePage(seen=seen, at_loss=poll_at(0), step_s=0.3)
+        row = opened(page, {**v.CELLS["O"][0], "loss": "true", "cell": "O"}, b)
+        self.assertEqual(row["failure"], "the page was hidden")
+        self.assertTrue(v.failed_after_loss(row))
+        self.assertTrue(v.counted(row))
 
     def test_a_view_not_read_in_the_poll_after_the_loss_voids_the_round(self):
         """The report reuses the view's last answer when its call fails: an `after` poll whose view is older than the

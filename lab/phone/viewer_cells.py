@@ -852,14 +852,20 @@ def counted(row):
     return failed_after_loss(row) or (row["ok"] and void(row) is None)
 
 
+def rode_out(row):
+    """A counted nearby open with no step from Wi-Fi off to the walk's end over 100 ms or unpainted; a failed one rode out nothing."""
+    m = row["ok"] and across_loss(row)
+    return bool(m) and m["O: steps across it over 100 ms"] == 0 and m["O: steps across it passed by unpainted"] == 0
+
+
 def tally(reasons):
     return ": " + ", ".join(f"{reasons.count(why)} {why}" for why in sorted(set(reasons))) if reasons else ""
 
 
 def owed_rule(opens):
     """Cell O's rule: opens counted (valid, or failed after the loss, by failure), void and missed ones by reason; nearby
-    rides out the loss in at least 9 of 10 counted with no step from Wi-Fi off to the walk's end over 100 ms or
-    unpainted, a failed open riding out nothing; on demand's wait across the ask in flight, a failed open a step unpainted."""
+    rides out the loss in at least 9 of its first 10 counted in run order, and pays it once 2 counted did not;
+    on demand's wait across the ask in flight, a failed open a step unpainted."""
     lines = []
     for name in ("nearby", "on-demand"):
         rows = [r for r in opens if r["cell"] == "O" and r["arm"] == name]
@@ -873,9 +879,10 @@ def owed_rule(opens):
                      f"{len(voids)} void{tally(voids)}; {len(missed)} missed before it{tally(missed)}")
         n = len(valid) + len(broke)
         if name == "nearby" and n:
-            rode = sum(m["O: steps across it over 100 ms"] == 0 and m["O: steps across it passed by unpainted"] == 0 for m in valid)
-            verdict = "fewer than 10 counted: no verdict" if n < 10 else "rides out the loss" if rode >= 9 * n / 10 else "pays the loss"
-            lines.append(f"  no step over 100 ms or unpainted from Wi-Fi off: {rode} of {n}: {verdict}")
+            first = [rode_out(r) for r in rows if counted(r)][:10]
+            rode = sum(first)
+            verdict = "pays the loss" if len(first) - rode >= 2 else "rides out the loss" if len(first) == 10 else "fewer than 10 counted: no verdict"
+            lines.append(f"  no step over 100 ms or unpainted from Wi-Fi off, first {len(first)} counted of {n}: {rode} of {len(first)}: {verdict}")
         if name == "on-demand" and n:
             longest = [m["O: longest wait across it, ms"] for m in valid if m["O: longest wait across it, ms"] != []]
             unpainted = sum(m["O: steps across it passed by unpainted"] > 0 for m in valid) + len(broke)
