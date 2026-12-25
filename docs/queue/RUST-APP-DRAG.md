@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 19:53 UTC
-heartbeat: 2026-12-25 22:09 UTC
+heartbeat: 2026-12-25 22:15 UTC
 by: vvSaF2Ky
-outputs: claude/rust-app-drag, d18ce1d21, PR 929
+outputs: claude/rust-app-drag, 19b3904e8, PR 929
 
 ## Resume
 
@@ -28,3 +28,12 @@ outputs: claude/rust-app-drag, d18ce1d21, PR 929
 2026-12-25 19:53 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-25. Cause found (outcome a, where the press lands): Android's back gesture. Under gesture navigation a swipe starting within the edge's reach (the trial's press at 50 px, the thumb at 68 px) is taken by the system after its first moves; the slider hears the touch end at 67-160 px (measured, emulator, run 51847393685 at f248efd57, protocol pushed first).
+Fix in lab/rust-app/: the slider's rectangle kept from the gesture via View.setSystemGestureExclusionRects (android/Edges.java, 15 lines; keep_from_edges in lib.rs), as Android's own SeekBar does unasked (S6); Slint 1.19.1 does not. Kept or under three-button navigation, the same drags follow.
+Arms: 4 visits x 15 (start x input), navigation per visit. Open + gesture: 0 of 10 edge/thumb arms pass; kept: 13 of 15 (plain), 11 (plain-three).
+Residual, every visit: fast swipes (200 ms, some 800 ms) land short (6-38 of 42): each frame's paint holds the window's thread 109-292 ms (SwiftShader) and Slint's slider takes no value from the release. Fix row RUST-APP-FLICK and its review appended.
+Rerun on the tree merged with claude/rust-app-trial (51851709187 at 8c9ca6a19): plain passes every trial check, the corrected drag check included.
+Fixtures: dbts_a1 (56 frames), one API 36 x86_64 emulator on a GitHub runner, injected input; behaviour only, no time is a phone's.
+Gate: stopped at prerequisites (no wasm-pack here); comment budget, line-doc size, links (3 unresolved, same as target), personal paths run by hand; CI gate does not run on a PR into this branch.
+Outputs: claude/rust-app-drag 19b3904e8, draft PR 929 into claude/rust-app-trial; docs/native/evidence/rust-app.md §The drag on Android.
