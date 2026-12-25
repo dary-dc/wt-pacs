@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 16:43 UTC
-heartbeat: 2026-12-25 19:33 UTC
+heartbeat: 2026-12-25 19:49 UTC
 by: dKpJ7aNk
-outputs: claude/native-transport-arms, PR 900
+outputs: claude/native-transport-arms, 106bdd98c, PR 900 (draft)
 
 ## Resume
 
@@ -22,3 +22,14 @@ outputs: claude/native-transport-arms, PR 900
 2026-12-25 16:43 UTC: claimed. Next: the brief.
 
 ## Result
+
+`docs/transport/evidence/native-transport-arms.md` on `claude/native-transport-arms` (draft PR 900 into `claude/release-v0`): protocol pushed before any counted row (2834f9e0b, amended c373b0d79), the run in §11.
+Built: `lab/native-arms` (native clients of our raw QUIC, QUIC with the fill stopped at an ask, HTTP/3, HTTP/2, WebSocket), their arms in `lab/htj2k-transports`, a push-only workflow, the `lab-get` path ported; every mutant fired (run 51823178945).
+Measured (runner run 51828616413, 2 560 visits, 10 forms × 2 runs, 20 Mbit/s relay, Linux runners, Chrome 158; host not saturated): outcome C on every lossy form.
+HTTP/3 (hyperium on quinn) ties our QUIC on the fill; HTTP/3 and HTTP/2 jump in ×0.31–0.60 of its time; HTTP/2 and WebSocket fill ×1.02–1.13 slower; G not decided.
+Our wire with the fill's streams stopped at the ask jumps in ×0.50–0.73: that part of our slower jump is what the server had written, the subject of JUMP-WAIT (PR 632), so no new fix row.
+Without the browser our QUIC is at least as good as the page's WebTransport (F tie, JF better on 9 of 10 forms).
+Bytes at 150 ms: quinn's senders offer twice the TCP arms', sent-bytes.md's known excess, nothing new to do. CPU: nginx's not counted, read for the client only.
+Step (3), the platform's clients at a network change, appended as NATIVE-TRANSPORT-ARMS-CHANGE and its review.
+Gate: `scripts/gate.sh` stops at its prerequisites in this container (no wasm-pack); CI's gate did not run on PR 900.
+For the owner: no speed result says our transport earns its code, and none says a standard client replaces it; a standard HTTP/3 client (HttpEngine, URLSession) is a real candidate, decided by the network-change row.
