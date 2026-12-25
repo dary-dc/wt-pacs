@@ -173,7 +173,7 @@ gap and one long, and the mean keeps their sum; 4, not 8, so the opening run's l
 19.7–29.3 ms over its last 8) weigh as the link now is. Test: `bigFramesSharingTheLinkKeepFour`'s run now ends its frames
 two at a time; the second shortest gives 16 and fails it, the replaced estimator too. RTT is unchanged.
 
-**Decision, rig, arms, cells, readings, misses:** as in the rerun above, at the rig commit this section's push names
-next. **Predictions (derived).** small r150 DOWN: the last 4 opening-run gaps ≈ 21.5 ms, D = ⌈0.95 × (1 + 152/21.5)⌉ = 8;
+**Decision, rig, arms, cells, readings, misses:** as in the rerun above, at the rig `2ac73cea5`; no
+calibration. **Predictions (derived).** small r150 DOWN: the last 4 opening-run gaps ≈ 21.5 ms, D = ⌈0.95 × (1 + 152/21.5)⌉ = 8;
 L/A4 ≈ 0.75 (11 frames after the first 4 asks take 2 rounds at 6 or more), refuted over 0.80. big r150: mean of 4
 gaps 587–1 105 ms, D = 4 at every reading; every cell ties (0.90–1.10). `x taken` as in the rerun above.
