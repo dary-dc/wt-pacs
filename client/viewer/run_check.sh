@@ -37,6 +37,8 @@ node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --cine --ta
 node client/viewer/level-check.mjs
 # A finger on the picture at a phone's width: client/README.md §The viewer, *Touch on the picture*.
 node client/viewer/finger-check.mjs
+# A key on a picture painted from the cache while the dial is held: docs/client/design.md §Rules.
+node client/viewer/early-key-check.mjs
 # Several series of one host, ?series=<id>: client/README.md §The viewer, *Several series*.
 node client/viewer/series-check.mjs
 node client/viewer/fallback-check.mjs
