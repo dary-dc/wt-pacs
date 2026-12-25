@@ -160,7 +160,7 @@ the largest demo series by decoded samples (53 × 3328 × 4096, 1.44 GB at two b
 a study's peak is tried. *Limit:* one view of one study, not a study's views opened in turn.
 
 **The decision on the phone** is the native phone plan's A3 table, its bound kept: **above 2.5 ×** is "far above the
-emulator's" (`docs/app/decision.md` §4 on `claude/native-transport-decision`), 0.45 above the recomputed worst round
+emulator's" (`docs/app/decision.md` §4 on `claude/native-transport-decision` at `15ffc0496`), 0.45 above the recomputed worst round
 (2.05), so outside the emulator's spread (*derived*). The draft of 12-24 put it at 1.5 × the median, P1's margin for
 "heavy"; that margin judges an arm against Compose, not a phone against an emulator, so the plan's bound stands. One
 outcome per result, on `dbts_a1`, the page kept ÷ Compose PSS at peak, median of the counted rounds:
