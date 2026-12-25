@@ -93,13 +93,25 @@ runner, reached at `10.0.2.2`. Every cell below agrees in **3 of 3** rounds, eve
 | n27, 9 | 65 535 B arrive by `sendBeacon` and by `keepalive`, cross-origin from the app's origin too | the same | the same | holds |
 
 Seen, not asked: `crossOriginIsolated` false in every WebView load at `/coop/` (the client's three headers, the shell's
-allowlist call as for its other loads), true in both Chromes; not reconciled here with `viewer-in-app-shell.md`'s
-isolated 162 rows, whose load differs. The setup run (above) measured the two shell faults: no `domStorageEnabled`
+allowlist call as for its other loads), true in both Chromes; ~~not reconciled here with `viewer-in-app-shell.md`'s
+isolated 162 rows, whose load differs~~ (*corrected 2026-12-25*): as
+[`app-shell-emulator.md`](../../../native/evidence/app-shell-emulator.md) I4 measured, COOP and COEP without
+`Document-Isolation-Policy` leave both WebViews not isolated; `viewer-in-app-shell.md`'s isolated rows had that header.
+The setup run (above) measured the two shell faults: no `domStorageEnabled`
 gives `localStorage` as `null`; a kill about 2 s after a write lost Chrome 133's `localStorage` and cookie.
 **Replicated** in run 51690580765 (`5b981bd10`, the same fixture; [`probe/51690580765/android/`](probe/51690580765/android/)): every
 cell the same but one, A-app on WebView 162, whose `keepalive` fetch failed once in 3 ("Failed to fetch", nothing
 arrived); `sendBeacon`, the product's (`telemetry.js`), arrived in 6 of 6 there. **Not run:** §6 item 3's loopback origin (the shell serves no page on the loopback); items 11 to 13, added to §6 after
 this protocol was fixed. Scope: behaviour on an x86_64 emulator; nothing about a phone's decoder, memory or speed.
+
+## Protocol, amended between the Android and the iOS counted runs (written 2026-12-25, after the run)
+
+Written after run 51690580765, from its commits; reporting and retries only, no case or expectation changed. Run
+51687240464's iOS job ended in round 1 on a simulator timeout: its rows are kept raw as setup in
+[`probe/setup-51687240464-ios/`](probe/setup-51687240464-ios/) and count for nothing. Then `5b981bd10`, before run
+51690580765: a refused WebTransport's row carries the error's `source`, `streamErrorCode` and the milliseconds from the
+constructor; `wt_server.py`'s log is kept as an artifact; a simulator launch or `openurl` that fails is retried up to
+three times, 10 s apart.
 
 ## Results, iOS: run 51690580765 (`5b981bd10`), 2026-12-25
 
@@ -112,7 +124,7 @@ agrees in **3 of 3** rounds (the WebTransport refusals differ only in their mill
 | need, §6 item | I-app (`probe://`) | I-net (https) | Safari (control) | against the protocol |
 | --- | --- | --- | --- | --- |
 | n6, 1 | `g8`, `g10` **not supported** (either preference), the client's probe not exact | the same | the same | holds (the runner's chip; a phone's is *device*) |
-| n12, 3 | 26.2: no `WebTransport`. 26.5: the constructor exists; QUIC and TLS complete (ALPN `h3`, by hashes and by trust), then the session is refused **before its CONNECT** reaches the server | the same | the same | 26.2 holds; 26.5 **not answered**: refused by this server, which Chrome and WebView use |
+| n12, 3 | 26.2: no `WebTransport`. 26.5: the constructor exists; ~~QUIC and TLS complete (ALPN `h3`, by hashes and by trust), then~~ the session is refused **before its CONNECT** reaches the server (*corrected 2026-12-25*: this run's log shows only the ALPN chosen, which a client refusing the certificate also leaves; TLS completing is shown by run 51702958574, §Results 2 and 3) | the same | the same | 26.2 holds; 26.5 **not answered**: refused by this server, which Chrome and WebView use |
 | n14 | no session to read | the same | the same | not answered |
 | n9, 4 | `estimate` quota above 0; `persist` **false** | the same | the same | answered: a scheme origin has a quota |
 | n20, n31, n8, 6 | `localStorage`, IndexedDB and the file **kept** across a relaunch; the cookie **never set** | all four kept | all four kept | answered; the cookie as predicted (*theory*, weak) |
@@ -120,11 +132,15 @@ agrees in **3 of 3** rounds (the WebTransport refusals differ only in their mill
 | n27, 9 | 65 535 B arrive by `sendBeacon` and by `keepalive`, from `probe://` to our https server | the same | the same | answered: yes |
 | n5 on schemes, 10 | `probe://`, `tauri://`, `capacitor://` at `/iso/` with COOP and COEP: **not isolated** | https `/iso/`: isolated | — | answered for the scheme names (not the frameworks' own handlers) |
 
-The WebTransport refusal on 26.5: the server logged 18 completed handshakes (9 loads × 2 tries) and **no request**;
-the page saw `WebTransportError`, source `session`, an empty message, 39 ms to 12 s after the constructor. That WebKit
-wants from the server's SETTINGS something aioquic 1.2.0 (WebTransport draft 02) does not send is *theory*, not
-checked. **iOS 27: not run** (no runtime on the runner). Scope: behaviour on a simulator; nothing about an iPhone's
-decoder, memory, GPU or speed.
+The WebTransport refusal on 26.5: the server logged ~~18 completed handshakes~~ 18 ALPN choices (9 loads × 2 tries)
+and **no request** (*corrected 2026-12-25*: the line, printed on aioquic's `ProtocolNegotiated`, comes before the
+client checks the certificate, and a wrong hash on desktop Chrome leaves the same log; run 51702958574's server, which
+also logs the client's Finished and the close, shows TLS completed in 18 of 18, then the request cancelled and the
+connection closed with 0x100); the page saw `WebTransportError`, source `session`, an empty message, 39 ms to 12 s
+after the constructor. That WebKit wants from the server's SETTINGS something aioquic 1.2.0 (WebTransport draft 02)
+does not send is *theory*, not checked (*since measured*: the max-sessions setting, §Results 2 and 3). **iOS 27: not
+run** (no runtime on the runner). Scope: behaviour on a simulator; nothing about an iPhone's decoder, memory, GPU or
+speed.
 
 ## Verdict, with its scope
 
@@ -298,6 +314,10 @@ That is the drafts' "MUST NOT send a WebTransport request until it has received 
 missing is the only difference from `aioquic-sessions`, which was ready 9 of 9). The first run's "QUIC and TLS complete"
 now holds by the server's own completion line, for this run.
 
+**"By hashes" on iOS** (*added 2026-12-25*): the run's CA was in the simulator's keychain in every arm here and in
+run 51706396155, so a session ready on its hashes attempt may have been taken by trust; whether WKWebView takes
+`serverCertificateHashes`, the question §Protocol left **not known**, is still not answered.
+
 **Why `series-server` refuses I-app** (*measured*, its log, each of the 3 rounds): "session refused: origin not
 allowed origin="probe://app" authority="probe-host.test:4433"". The product admits, with no `--allow-origin`, only a
 page whose host is the host it dials (`server/src/transport/origin.rs`, `Origins::SameHost`); WebKit sends the app
@@ -334,8 +354,9 @@ framework versions, `versions.txt`). 36 of 36 and 15 of 15 loads gave their row;
 
 ## Verdict 2 and 3, with their scope
 
-* **n12 on iOS 26.5, answered**: WKWebView's own WebTransport carries a 32 MiB series exactly from our server, by
-  `serverCertificateHashes`, from an https page (I-net) and from the app's own scheme (I-app), as Safari does,
+* **n12 on iOS 26.5, answered**: WKWebView's own WebTransport carries a 32 MiB series exactly from our server, ~~by
+  `serverCertificateHashes`,~~ on its hashes attempt with the run's CA trusted (*corrected 2026-12-25*: whether the hash
+  was taken is not answered, §Results 2 and 3), from an https page (I-net) and from the app's own scheme (I-app), as Safari does,
   **provided the server lists the app scheme's origin** (`--allow-origin probe://app`): by default it refuses that
   origin, and the page sees only a `WebTransportError` with an empty message. The first run's refusal was the
   stand-in's: aioquic 1.2.0 sends no max-sessions setting, and Network.framework waits for one (it accepts -07's,
