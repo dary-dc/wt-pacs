@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 13:17 UTC
-heartbeat: 2026-12-25 13:20 UTC
+heartbeat: 2026-12-25 13:23 UTC
 by: oCCYoxER
 outputs: (none yet)
 
@@ -19,6 +19,7 @@ Checked by: every "in release" verdict backed by the file-level comparison the t
 
 ## Resume
 
+2026-12-25 13:23 UTC: content, check runs, release line docs read; release history re-rooted (no PR head an ancestor), so content only; findings so far: #397 (13 mobile-decode pages) and #388's REPORT-RUN-2 sections and #389 §10 cited by the release but only on their branches; product fixes 337/345/349/376/378 in release. Next: write table.md
 2026-12-25 13:20 UTC: 73 open PRs below 400 compared with release-v0 2b7610d05 and PR 854 7a6c9b467 (docs/queue/OPEN-PRS-NOTHING-LOST-3/sum.txt, anywhere.txt: added lines found anywhere in the tree); next: verdicts for the low-share PRs, then table.md
 2026-12-25 13:17 UTC: claimed. Next: the brief.
 
