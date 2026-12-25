@@ -1033,6 +1033,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | ASK-DEPTH-BY-LINK-FIX-2-REVIEW (appended by ASK-DEPTH-BY-LINK-FIX-REVIEW, 12-25) | 12-25 01:50 | ASK-DEPTH-BY-LINK-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 20:00 |
 | RELEASE-REQUIRES-GATE (**the owner's**: a repository setting no session can make; appended by GATE-ON-RELEASE-PRS-REVIEW, 12-25: `claude/release-v0` has no required check, so a PR into it merges with its gate red, pending, skipped by `[skip ci]` or absent) | 12-25 02:40 | PR 793 merged | the owner, in the repository's rules | 12-31 12:00 |
 | RELEASE-REQUIRES-GATE-REVIEW (appended by GATE-ON-RELEASE-PRS-REVIEW, 12-25) | 12-25 02:40 | RELEASE-REQUIRES-GATE done | blind, §Reviews; reads the rulesets; not merged | 12-31 20:00 |
+| ZERO-RTT-SERVER-COST-FIX (appended by ZERO-RTT-SERVER-COST-REVIEW, 12-25: the early-data gate fails open when the handshake ends uncompleted, and its test gates only the first message; the page's scope, the ticket store's reach, the owed cell) | 12-25 02:45 | — | `claude/zero-rtt-server-cost`, PR 857 updated; never merged by itself | 12-28 12:00 |
+| ZERO-RTT-SERVER-COST-FIX-REVIEW (appended by ZERO-RTT-SERVER-COST-REVIEW, 12-25) | 12-25 02:45 | ZERO-RTT-SERVER-COST-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 
 ## The phone: one sitting
 
@@ -8005,3 +8007,24 @@ existing depth tests' readings moved.
 ### RELEASE-REQUIRES-GATE-REVIEW
 
 Blind, §Reviews: `gh api repos/{owner}/{repo}/rulesets` names `claude/release-v0` with `gate-passed` required and enforcement active; an open draft PR into the release shows the check required. Ends with the plain-prose explanation for the owner.
+
+### ZERO-RTT-SERVER-COST-FIX (appended by ZERO-RTT-SERVER-COST-REVIEW, 2026-12-25)
+
+*Found:* `docs/queue/ZERO-RTT-SERVER-COST-REVIEW/findings.md` B1, M1–M3 (m1, n1, n2 wording, gathered later). *Decides:*
+whether PR 857's rule "only a read before the handshake" holds on every path, and whether its page claims what was built.
+*Plan, simplest first.* On `claude/zero-rtt-server-cost`: (1) B1: `serve_raw`'s reader lifts the gate on the handshake
+future's `true` only, keeps it on `false` (the connection ended uncompleted, `quinn/src/connection.rs:1224–1226`); no new
+flag, the same match. A test whose early flight is a read then a non-read (behind `unfinishable`) and that kills the
+review's mutant B (`docs/queue/ZERO-RTT-SERVER-COST-REVIEW/mutants.diff`); both mutants A and B shown killed. (2) M1: the
+page's line 4 and Verdict corrected in place, as `docs/adr/disk-access.md` §2 corrects: changes 1 and 3 reach every ALPN
+of the one endpoint, why that is safe for WebTransport, and the browser's possible gain from tokens as *not measured*.
+(3) M2: the ticket store's 256 places (about 128 dials, *derived*) named in the Gain, the Recommended's provisional inputs
+and the owner's paragraph, with its size as the lever. (4) M3: the `early` 262 144 B cell named in the Verdict as owed
+before adoption. Ruled out: a new counted run (the counts stand). *Checked by:* the server's tests, the mutants,
+`comment_budget.sh`, the gate as far as its container runs it (CI's run read or said not run). Ends with the plain-prose
+explanation for the owner. Not merged: the owner decides.
+
+### ZERO-RTT-SERVER-COST-FIX-REVIEW
+
+Blind, §Reviews: mutants A, B and C of `mutants.diff` redone against the new test; the corrected sentences against the
+sources quoted in the findings; nothing outside the four items changed.
