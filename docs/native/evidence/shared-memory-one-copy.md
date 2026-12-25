@@ -110,7 +110,9 @@ replaced (crashed, silent past `decodeMs`, or failing a delta frame) never gave 
 and since places come back in order the memory stopped at its next lap; it now gives them back, and the dispatch rig's
 `aCrashedDecodersPlacesComeBack` and `aHungDecodersPlacesComeBack` (a 64-byte memory lapped four times) fail without
 it. The activity's end now closes its session, and each ring's mapping is held for the process. The verdict below does
-not move: the counted run replaced no decoder and ran on the emulator.
+not move: the counted run replaced no decoder and ran on the emulator. Setup run 51846979990 at `84ca23c8b`
+([rows](shared-memory-one-copy/setup-51846979990-84ca23c8b/android-rows.jsonl), one round, the same emulator, behaviour
+only): every pass on every arm, 56 of 56 exact on each check, the shell dialling the transport file's `10.0.2.2`.
 
 ## Setup runs (before the counted run)
 
