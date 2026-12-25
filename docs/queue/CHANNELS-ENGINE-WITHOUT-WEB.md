@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 06:02 UTC
-heartbeat: 2026-12-25 06:07 UTC
+heartbeat: 2026-12-25 06:08 UTC
 by: TpgNUaMU
-outputs: claude/channels-engine-without-web 2bf981dfd
+outputs: claude/channels-engine-without-web, 46b3e9663, PR 866
 
 ## Plan
 
@@ -22,3 +22,13 @@ One page `docs/app/evidence/engine-without-web-view.md` on `claude/channels-engi
 2026-12-25 06:02 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-25: `docs/app/evidence/engine-without-web-view.md` on `claude/channels-engine-without-web` 46b3e9663, draft PR 866 into `claude/page-native-channels`; read, not run.
+"One logic, two apps, no web view" exists as a route (derived, provisional until a trial): JavaScriptCore, Hermes, V8 and QuickJS each run in the app's process on both phones, call our native functions directly and wrap native bytes with no copy; none compiles to machine code on iOS (Apple documents its JIT entitlement for macOS only; JavaScriptCore checks for it; V8's own page names iOS).
+Android's JavaScriptEngine is a link: an isolated process, every call a message, at least two copies for bytes.
+JavaScriptCore on Android is stale (jsc-android last published 2023-02-05); Hermes needs our code lowered by a bundler; QuickJS takes ES2025 as is, 367 KiB of x86 code for hello world.
+client/ by file (scan.py at 230602b40, mutated once): 1 118 code lines run unchanged, 207 over host globals, 831 clean but import a page-touching module, 3 866 touch the page (network, cache, decode glue, paint, screens: native in this route anyway). The planner needs setTimeout and performance only, but for one lab hook (controller.js ledger()).
+Corrected in place: ways-into-an-app.md §3 on clock.js (no shared memory, rAF or MessageChannel now).
+No defect the reader pays for found, so no fix row appended.
+Gate: --quick stops at its prerequisites here (WASM client needs wasm-pack and wasm32, not installed); comment budget, line-doc size and link check run by hand, the link check's 3 unresolved outside this change; CI did not run.
+For the owner: the planner can run in an engine inside the app on both phones with no browser; on an iPhone it is interpreted, its speed not known. The choice against writing the planner once in Rust is CHANNELS-JOINED's; the cheapest next step is the planner on QuickJS or Hermes on an emulator and a simulator, behaviour only.
