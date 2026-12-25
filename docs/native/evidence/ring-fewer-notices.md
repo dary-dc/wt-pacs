@@ -88,3 +88,73 @@ One GitHub ubuntu-24.04 runner, its android-36 x86_64 emulator (swiftshader, 4 G
 between arms interleaved on that one runner only: no time here is a phone's. Where the runner's processor saturates is
 read from `runner.txt` and the samples; nothing is claimed past it. The phone's kit is built by the same job and not
 run here.
+
+## Setup run (before the counted run; behaviour only)
+
+Run 51855478130 at `9d20306ad`: one round of 256 MiB a visit, every arm, no miss, every frame exact; the Kotlin and
+the native part built for both ABIs. Rows: [`run-51855478130-9d20306ad/`](ring-fewer-notices/run-51855478130-9d20306ad/).
+Not counted.
+
+## Results, 2026-12-25 (*measured*: ratios between arms interleaved on one runner)
+
+Run 51858124745 at `93d36e816`, this page pushed at `f3acf9fd5` before it. Fixtures as §Limits: one ubuntu-24.04
+runner (4 processors), android-36 x86_64 emulator, WebView 162.0.8232.0, `dbts_a1` (56 frames, 67.8 MB a fill), 1 GiB
+a visit, 5 rounds, 50 visits, **no miss**, every decode-on frame exact. Rows, verdicts and every visit's samples:
+[`run-51858124745-93d36e816/`](ring-fewer-notices/run-51858124745-93d36e816/) (`wakes.py` reads them). Medians over the
+rounds; ratios round by round, their range in brackets.
+
+| arm, decode off | s a GiB (× `ws`) | UI thread s a GiB | renderer main s a GiB | texts posted a GiB | asked frame, ms | peak MiB |
+| --- | --- | --- | --- | --- | --- | --- |
+| `wt` | 12.80 (1.05 [1.00–1.08]) | 0.06 | 0.44 | 0 | 19.9 | 234 |
+| `ws` | 12.05 (1) | 0.06 | 0.39 | 0 | 23.6 | 286 |
+| `port` | 7.27 (0.60 [0.60–0.91]) | 0.95 | 0.37 | 2 | 55.1 | 306 |
+| `shared` | 5.75 (0.47 [0.46–0.76]) | 0.66 | 0.37 | 7 747 | 71.2 | 260 |
+| `journal` | 5.11 (0.42 [0.42–0.43]) | 0.45 | 0.37 | 1 416 | 66.6 | 255 |
+
+| arm, decode on | s a GiB (× `ws`) | UI thread | renderer main | texts a GiB | asked frame, ms | peak MiB |
+| --- | --- | --- | --- | --- | --- | --- |
+| `wt` | 28.73 (1.05 [1.01–1.08]) | 0.07 | 0.74 | 0 | 38.7 | 306 |
+| `ws` | 27.98 (1) | 0.08 | 0.70 | 0 | 62.1 | 358 |
+| `port` | 24.35 (0.87 [0.85–0.90]) | 0.97 | 0.71 | 2 | 64.9 | 425 |
+| `shared` | 21.66 (0.78 [0.77–0.79]) | 0.57 | 0.72 | 3 518 | 57.6 | 320 |
+| `journal` | 21.46 (0.78 [0.76–0.79]) | 0.51 | 0.71 | 864 | 57.7 | 318 |
+
+`journal` against `shared`, round by round: processor 0.57–0.93 (decode off), 0.98–1.00 (on); texts 0.16–0.25 and
+0.23–0.31; the UI thread 0.41–0.73 and 0.86–1.00. The asked frames' waits are wide in every arm (decode off, p10–p90:
+`ws` 14.6–71.6 ms, `journal` 34.4–121.2, `port` 12.6–99.5, `wt` 15.3–31.2).
+
+*Where the host saturates:* the counted processes used 0.47–1.04 of the emulator's four processors during the fills,
+in every arm; the emulator's own load on the runner was not sampled, so the runner's saturation is not known and no
+ratio is claimed beyond this runner.
+
+Mutants (this branch): the page's reader without its second look (the clause fails as "hung"), the ended dial's whole
+envelope not given back, the wake ignored: caught; the dial left in the reader's table after its end: survives, as
+equivalent (the ended session's own reader gives the same envelope back). Rust: the asleep word read and not swapped,
+a wake always, a full journal off by one, a wake posted for every record: caught. `wakes.py`: the UI thread not told
+apart, the ratio not round by round, a short ask count not a miss: caught.
+
+Predictions: **P1 refuted** (`journal` posts 0.16–0.31 of `shared`'s texts, not under a tenth: the page's reader keeps
+up with the network, so most records find it asleep). **P2 refuted** (the UI thread 0.41–1.00 of `shared`'s, not under
+half). **P3 held** (0.42 and 0.78 × `ws`). **P4 refuted with decode off** (66.6 ms against the bound 25.9), held with it
+on (57.7 against 68.3); `port` and `shared` are as late, so the wait is the app's carrier's, not the notices'. **P5
+held.**
+
+## Verdict (one emulator, WebView 162; ratios on one runner, not a phone's)
+
+By the rule fixed above the outcome is the second: the journal costs far less than the local socket a GiB (0.42 and
+0.78 of it) but its asked frame comes later with decode off (67 ms against 24), so it does not lead yet. The lateness is
+shared by every arm through the app's Rust carrier (`port` 55 ms, `shared` 71 ms), and is the carrier's to remove, not
+the ring's: a fix row finds the hop. Against the ring notice by notice, the journal posts a fifth of the texts, takes a
+third less of the UI thread with decode off, and costs the same or less, with no frame later: it replaces it.
+**Provisional** until the carrier's asked frame is no later than the socket's: if the fix brings it there, the journal
+meets both halves of the rule on this runner, and the phone's kit carries it.
+
+## In plain words, for the owner
+
+On Android the app used to send the page a short message every time a piece of a frame landed in the memory both
+share. Now the app writes those notes into a second shared memory and sends a single "wake up" only when the page has
+said it is asleep. That cut the messages to about a fifth and lightened the app's main thread, and the shared memory
+now uses well under the local socket's processor time for the same gigabyte. One thing still fails our bar: a single
+frame asked on its own takes about three times as long through the app's native part as through the local socket,
+whichever of the app's links carries it. That is a delay in the app's part, not in this change, and the next row looks
+for it. Until it is fixed the recommendation stays provisional.
