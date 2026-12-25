@@ -254,7 +254,7 @@ now pulls CI's images (`image.yml`), so a deploy needs no local build. *Against:
 may use it (the page's limits). *Deletes:* the file (15 lines), its `deploy/README.md` section, `server_start_test.sh`'s
 stage check, its line in `check_lab_absent.sh`. *Undo:* a revert. *Would change it:* the owner naming that use.
 
-**D2, `deploy/build-arm64.sh`: remove.** It cross-built arm64 under emulation; CI builds arm64 on native runners ("one runner
+**D2, `deploy/build-arm64.sh`: remove** (removed 2026-12-25). It cross-built arm64 under emulation; CI builds arm64 on native runners ("one runner
 per platform, not emulation", `image.yml`). Nothing runs it. *Against:* a build without CI. *Deletes:* 41 lines. *Undo:* a
 revert. *Would change it:* CI's arm64 runners going away.
 
