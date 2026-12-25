@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 16:43 UTC
-heartbeat: 2026-12-25 21:00 UTC
+heartbeat: 2026-12-25 21:01 UTC
 by: ThrpEpmk
-outputs: claude/link-iphone-lean d16cf92cb
+outputs: claude/link-iphone-lean 100f05378
 
 ## Resume
 
+2026-12-25 21:01 UTC: Results and verdict pushed at 100f05378. Next: the fix row and its review on the queue file, the scratch merge onto claude/app-docs-gather for the line-doc size, the draft PR, ledger done
 2026-12-25 21:00 UTC: Counted run 51834414809 read, rows pushed in lab/viewer-shell/channels/runs/51834414809. Next: results and verdict (L2) in the page, the plain-prose part, a fix row for the viewer's main-thread holds while scrolling, PR
 2026-12-25 20:58 UTC: Counted run 51834414809 at d16cf92cb running. Then: rows, results, verdict, PR
 2026-12-25 20:39 UTC: Counted run 51834414809 at d16cf92cb running. Then: rows, results, verdict, PR
