@@ -17,6 +17,8 @@ const SESSIONS = {
   shared: "/client/transport/ts/dist/app-session.js",
   scheme: "/client/transport/ts/dist/app-session.js",
 };
+/** No frame for this long ends the visit by name, rather than at the harness's deadline. */
+const STALL_MS = 60_000;
 const at = () => performance.timeOrigin + performance.now();
 const status = (s) => (document.getElementById("status").textContent = s);
 
@@ -47,24 +49,38 @@ async function main() {
   const fills = [];
   const startedAt = Math.round(at());
   let bytes = 0;
-  while (bytes < TARGET && failures.length === 0) {
+  let stalled = null;
+  while (bytes < TARGET && failures.length === 0 && !stalled) {
     const t0 = at();
     let fillBytes = 0;
-    await Promise.all(
+    let got = 0;
+    let lastAt = t0;
+    const fill = Promise.all(
       Array.from({ length: n }, (_, i) =>
         client.requestFrame(i).then(
-          (f) => void (fillBytes += f.info.wireBytes),
+          (f) => void ((fillBytes += f.info.wireBytes), (got += 1), (lastAt = at())),
           (e) => void failures.push({ frameIndex: i, reason: String(e?.message ?? e) }),
         ),
       ),
     );
+    let watch;
+    const stall = new Promise((r) => {
+      watch = setInterval(() => {
+        if (at() - lastAt < STALL_MS) return;
+        stalled = { fill: fills.length + 1, got, of: n, sinceMs: Math.round(at() - lastAt) };
+        r();
+      }, 1000);
+    });
+    await Promise.race([fill, stall]);
+    clearInterval(watch);
     bytes += fillBytes;
-    fills.push({ ms: Math.round(at() - t0), bytes: fillBytes });
+    fills.push({ ms: Math.round(at() - t0), bytes: fillBytes, ...(stalled && { got }) });
     status(`${ARM} decode ${DECODE}: ${fills.length} fills, ${bytes} B`);
   }
+  if (stalled) return { arm: ARM, decode: DECODE, error: `stalled: ${JSON.stringify(stalled)}`, fills, bytes };
   const endedAt = Math.round(at());
   const stats = client.stats();
-  const telemetry = await client.telemetry();
+  const telemetry = await Promise.race([client.telemetry(), new Promise((r) => setTimeout(() => r({ link: "no answer in 5 s" }), 5000))]);
   client.close();
   return {
     arm: ARM, decode: DECODE, frames: n, bytes, startedAt, endedAt, fills, failures: failures.slice(0, 5), failed: failures.length,
