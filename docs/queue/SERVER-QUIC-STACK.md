@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 22:08 UTC
-heartbeat: 2026-12-25 22:08 UTC
+heartbeat: 2026-12-25 22:12 UTC
 by: VDCGPYBd
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Checked by: every claim sourced or labelled derived; the review row (advocates f
 
 ## Resume
 
+2026-12-25 22:12 UTC: 22:40 sources read (repo docs, crates quinn-proto 0.11.19, noq-proto 1.7.0, wtransport 0.7.2, web-transport-quinn/noq, quiche 0.30.2, RustSec); next: write docs/transport/server-quic-stack.md on claude/server-quic-stack
 2026-12-25 22:08 UTC: claimed. Next: the brief.
 
 ## Result
