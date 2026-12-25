@@ -14,6 +14,10 @@ const DRIVE: &str = include_str!("../../viewer-shell/drive.js");
 const CHECK: &str = "globalThis.__viewerResult ? JSON.stringify({result: __viewerResult, userAgent: navigator.userAgent, \
     isolated: crossOriginIsolated, createWritable: typeof globalThis.FileSystemFileHandle?.prototype.createWritable}) : null";
 
+/// The page's status line, its load state and its last resources, so a visit that never loads says where it stopped.
+const PROGRESS: &str = "JSON.stringify({status: document.getElementById('status')?.textContent ?? null, readyState: document.readyState, \
+    resources: performance.getEntriesByType('resource').map(e => e.name.replace(location.origin, '') + ' ' + Math.round(e.responseEnd)).slice(-8)})";
+
 #[cfg(target_os = "android")]
 const SCHEME_ORIGIN: &str = "http://tauri.localhost";
 #[cfg(not(target_os = "android"))]
@@ -133,7 +137,7 @@ fn progress(app: AppHandle) {
     loop {
         sleep(Duration::from_secs(5));
         let Some(window) = app.get_webview_window("main") else { continue };
-        let status = eval(&window, "document.getElementById('status')?.textContent ?? null");
+        let status = eval(&window, PROGRESS);
         window.state::<Visit>().write("progress", json!({"status": status}));
     }
 }

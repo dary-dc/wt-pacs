@@ -67,12 +67,12 @@ visit never reports stops there, its row kept.
 * *Refuted by:* Android passing on the scheme arm; the localhost arm failing a pass the plain shell holds; iOS differing
   from the plain shell in any cell.
 
-## Count
+## What is counted
 
 The app code each shell needs beside the shared relay and page, non-blank lines without comments, the lab's driver apart:
 Tauri's `src/lib.rs`, `tauri.conf.json`, `Info.ios.plist`, `android/MainActivity.kt` and its build edit, against
 `lab/viewer-shell`'s serving and isolation code (`AssetServer.kt`, `MainActivity.kt`'s headers and allowlist,
-`Shell.swift`'s scheme handler). Counted after the runs, by hand, each line named.
+`Shell.swift`'s scheme handler). Counted after the runs, by hand, each line named (§Count).
 
 ## Limits, stated before the runs
 
@@ -103,6 +103,70 @@ Setup runs fix the app and its build, never the passes or the rules above.
 **Counted runs, named 2026-12-24 before their rows are read:** iOS, run 51683813039 at `237c79112` (no iOS file changes
 after `790fbd891`); Android, the first run at or after `237c79112` whose Android job runs every visit of both ways of
 serving on both WebViews, its commit named here before its rows are read.
+
+## Results, 2026-12-24 (measured, behaviour only)
+
+The protocol was pushed at `05f506879`, before any run; the counted runs were named at `87c12fb83`, before their rows
+were read. **Counted run**: 51683813039 at `237c79112`, both systems, rows
+[`viewer-in-tauri/run-51683813039-237c79112/`](viewer-in-tauri/run-51683813039-237c79112/). Fixtures as §The fixture:
+Xcode 16.4, the iOS 18.5 SDK, `macos-15`; Android 16 `BE2A.250530.026.F3`, WebViews 133.0.6943.137 (*stock*) and
+162.0.8232.0 (*snapshot*). Every visit wrote its row; no content or render process lost. `python3
+lab/viewer-shell/verdict.py` on both files gives the table; *VS*'s plain shell beside it, from *VS* §Results.
+
+| pass | iOS 18.6 | iOS 26.2 | stock 133, localhost | snapshot 162, localhost | stock and snapshot, scheme | *VS* plain shell |
+| --- | --- | --- | --- | --- | --- | --- |
+| first frame | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | **0 of 3** each | 3 of 3 everywhere |
+| fill, painted = decoded | 3 of 3 | 3 of 3 | 0 of 3: 56 of 56 exact, worst \|Δ\| 1 | 0 of 3, the same | 0 of 3 | iOS 3 of 3; Android 0 of 3, \|Δ\| 1 |
+| jump | 3 of 3 | 3 of 3 | **2 of 3** | 3 of 3 | 0 of 3 | 3 of 3 |
+| scroll | 3 of 3 | 3 of 3 | **2 of 3** | 3 of 3 | 0 of 3 | 3 of 3 |
+| second visit from the cache | 0 of 3: none from the cache | 3 of 3 | 0 of 3 by the rule: 56 of 56 from the cache | 0 of 3, the same | 0 of 3 | 18.6 0 of 3; 26.2 3 of 3; Android 0 of 3 by the rule |
+| back from the background, a frame asked | 3 of 3 | 3 of 3 | **2 of 3** | 3 of 3 | 0 of 3 | 3 of 3 |
+
+Beside the passes (*measured*): no iOS page and no stock page was cross-origin isolated; the snapshot's localhost page
+was (the allowlist read back as `http://127.0.0.1:47200 http://tauri.localhost:80`); stock 133 offers no allowlist ("not
+supported"). On iOS every fill completed (2 to 40 s on the simulator; no time here is a phone's) with every read-back
+worst \|Δ\| 0; `createWritable` `"undefined"` on 18.6 and `"function"` on 26.2, as *VS*.
+
+* **Tauri's own protocol on Android does not start the decoders**, both WebViews, every visit: "the downloader failed to
+  start: decoder 1 crashed: undefined", the failure of *VS* setup run 5 through the plain shell's interception. As
+  predicted; the cause stays *VS*'s, derived, not traced.
+* **One localhost visit never loaded**: stock 133, round 1, *return*: the page's status stayed "loading…" for the 240 s
+  wait, no page-load event reached the driver, the background and the return came and went
+  (`android-rows.jsonl` line 6). The other 17 localhost visits on both WebViews loaded. No panic, no error in the
+  emulator's log around it; the plugin answers each request from one thread and ends that thread on a failed write
+  (`req.respond(resp).expect(...)`, `tauri-plugin-localhost` 2.4.0), which would hang every later request, but no
+  panic was logged, so that is not shown. **Cause not found**; the rerun below adds a trace of each file served.
+
+**Verdict, scope: two iOS simulator runtimes on one Mac runner, one x86_64 Android 16 emulator with two WebViews, CI, one
+HTJ2K series, one counted run.** On iOS, Tauri's scheme runs the product's viewer exactly as the plain WKWebView shell
+does, cell for cell. On Android, Tauri's default protocol fails as the plain shell's interception did, and the
+localhost plugin with `Document-Isolation-Policy` from its hook and the allowlist from the activity runs the viewer as
+the plain shell's loopback server does, isolated where the WebView offers the allowlist, but for one visit in 18 that
+never loaded, cause not found. Both refutations are unmet: Android did not pass on the default protocol, and the
+localhost arm failed no pass for a cause of its own that is shown. No time here is a phone's.
+
+## Rerun, Android, 2026-12-25: the visit that never loaded
+
+Named before it runs: the Android job of the first run at the commit that adds the trace (its message carries
+`[android]`), the protocol unchanged, its rows reported here whatever they show. The trace, lab only: each file the
+localhost plugin serves to logcat (`viewer-tauri served <path>`), and `progress.json` holding the page's
+`document.readyState` and its last eight resources with their end times. It decides nothing alone: a second visit that
+never loads would make the localhost arm's failure its own and name the request it stops at.
+
+## Count (derived, by hand, 2026-12-24)
+
+Non-blank lines that are not comments, beside the shared page, relay and driver.
+
+| | Tauri 2 (`lab/viewer-tauri`) | plain shells (`lab/viewer-shell`) |
+| --- | --- | --- |
+| both systems | `src/lib.rs` 27 (the plugin, its hook and the headers), `tauri.conf.json` 19 (CSP, headers), Rust and JSON | none shared: one app per system |
+| iOS | `Info.ios.plist` 11 (local networking) | `Shell.swift`: headers 8, file types 6, the scheme handler's file path 10, the web view and app delegate about 20; its `Info.plist` 6 (written by `ios/run.sh`): about 50, Swift |
+| Android | `MainActivity.kt` 10 of its 23 (the allowlist), one build edit (androidx.webkit 1.19.0-alpha04) | `AssetServer.kt` 36; `MainActivity.kt`: headers 9, file types 13, allowlist 9, the server's start and close 4, the web view 4; manifest and build 2: about 77, Kotlin |
+| total | about 68, in Rust, JSON, Kotlin and a plist | about 127, in Swift and Kotlin |
+
+Tauri's projects (`gen/android`, `gen/apple`) come from its templates at build time and are not counted; the plain
+shells have none to generate. So on this count Tauri needs about half the app code, one language more, and a build
+chain more (Rust's mobile targets, the Tauri command, Gradle 9 or xcodegen).
 
 ## Sources
 

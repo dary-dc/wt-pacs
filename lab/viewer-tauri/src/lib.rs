@@ -16,6 +16,8 @@ pub fn run() {
     let localhost = tauri_plugin_localhost::Builder::new(PORT)
         .host("127.0.0.1")
         .on_request(|request, response| {
+            // The lab's trace of each file served, to logcat: docs/native/evidence/viewer-in-tauri.md §Rerun.
+            eprintln!("viewer-tauri served {}", request.url());
             for (name, value) in HEADERS {
                 response.add_header(name, value);
             }
