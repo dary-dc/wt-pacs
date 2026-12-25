@@ -104,8 +104,12 @@ def mark_checks(row, mark, stem):
     return c
 
 
+# The longest wait between frames a network change may cost on the emulator: behaviour, not a phone's time.
+CHANGE_GAP_MS = 5000
+
+
 def change(row):
-    """Whether Wi-Fi went off inside the fill, and whether the fill ended whole after it."""
+    """Whether Wi-Fi went off inside the fill, and whether the fill ended whole after it without waiting on the idle timeout."""
     ch, rec = row.get("change"), row.get("before")
     if not isinstance(ch, dict) or not isinstance(rec, dict):
         return {"error": "no change or no before"}
@@ -119,7 +123,7 @@ def change(row):
     return {"framesAfterOff": len(after), "fillMs": state["fillMs"], "offAtMs": off - t0, "firstAfterOffMs": first_after,
             "longestGapMs": None if gap is None else round(gap), "sessions": state.get("sessions"),
             "failed": state["failed"], "ended": state["ended"], "network": [ch.get("before"), ch.get("after")], "inFill": bool(after),
-            "ok": bool(after) and state["fillMs"] is not None and not state["failed"]}
+            "ok": bool(after) and state["fillMs"] is not None and not state["failed"] and gap is not None and gap < CHANGE_GAP_MS}
 
 
 def passed(c):
@@ -135,16 +139,17 @@ def main():
     for row in rows:
         stem = str(out / "shots" / f"{row['runtime']}-{row['round']}-{row['visit']}")
         c = {m: mark_checks(row, m, stem) for m in ("before", "return")}
-        if row["visit"] == "change":
+        if row["visit"] in ("change", "unwired"):
             c["change"] = change(row)
         ok = {m: passed(v) for m, v in c.items()}
-        role = "mutant" if row["visit"] in ("opaque", "drop") else "trial"
+        role = "mutant" if row["visit"] in ("opaque", "drop", "unwired") else "trial"
         if role == "trial":
             state = "passed" if all(ok.values()) else "FAILED"
         elif any("error" in x for x in c.values()):
             state = "NOT RUN"
         else:
-            caught = {"opaque": lambda x: not x["pictureThrough"], "drop": lambda x: not x["everyShowPainted"]["ok"]}[row["visit"]]
+            caught = {"opaque": lambda x: not x["pictureThrough"], "drop": lambda x: not x["everyShowPainted"]["ok"],
+                      "unwired": lambda x: (x.get("longestGapMs") or 0) >= CHANGE_GAP_MS}[row["visit"]]
             state = "killed" if any(caught(x) for x in c.values()) else "SURVIVED"
         failures += state in ("FAILED", "NOT RUN", "SURVIVED")
         verdict.append({"runtime": row["runtime"], "round": row["round"], "visit": row["visit"], "role": role, "state": state, "checks": c})

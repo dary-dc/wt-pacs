@@ -2,6 +2,8 @@ package net.wtpacs.viewershell
 
 import android.app.Activity
 import android.graphics.Color
+import android.net.ConnectivityManager
+import android.net.Network
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -22,7 +24,7 @@ import java.io.File
 /**
  * The release's viewer in a transparent WebView, its view held by the native client below it in a SurfaceView at the
  * picture's rectangle: docs/native/evidence/under-page-whole.md. Extras `page` (the link's query), `wtExact` (the exact
- * series' server), `opaque` and `drop` (the check's mutants); writes files/<mark>.json and .rgba at each of the page's marks.
+ * series' server), `opaque`, `drop` and `unwired` (the check's mutants); writes files/<mark>.json and .rgba at each of the page's marks.
  */
 class WholeActivity : Activity(), SurfaceHolder.Callback {
     private lateinit var picture: SurfaceView
@@ -41,6 +43,12 @@ class WholeActivity : Activity(), SurfaceHolder.Callback {
     private var returning = false
     private var opaque = false
     private var drop = 0
+    private var network: Network? = null
+    private val networks = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(n: Network) {
+            main.post { networkAvailable(n) }
+        }
+    }
 
     private fun note(event: String) {
         events.put("${System.currentTimeMillis()} $event")
@@ -50,6 +58,7 @@ class WholeActivity : Activity(), SurfaceHolder.Callback {
         super.onCreate(savedInstanceState)
         opaque = intent.getBooleanExtra("opaque", false)
         drop = intent.getIntExtra("drop", 0)
+        if (!intent.getBooleanExtra("unwired", false)) getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(networks)
         filesDir.listFiles()?.forEach { it.delete() }
         WebView.setWebContentsDebuggingEnabled(true)
         server = AssetServer(assets, MainActivity.PORT, emptyMap()).also { it.start() }
@@ -78,6 +87,15 @@ class WholeActivity : Activity(), SurfaceHolder.Callback {
             hide(WindowInsets.Type.systemBars())
             systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
+    }
+
+    /** The first default network is the one the view dials on; each one after it, the view's sessions dial again. */
+    private fun networkAvailable(n: Network) {
+        val was = network
+        network = n
+        if (was == null || was == n) return
+        note("network $was to $n")
+        if (painter != 0L) send(Painter.message(painter, JSONObject().put("kind", "network").toString()))
     }
 
     override fun surfaceCreated(holder: SurfaceHolder) = note("surface created")
@@ -198,6 +216,7 @@ class WholeActivity : Activity(), SurfaceHolder.Callback {
 
     override fun onDestroy() {
         main.removeCallbacksAndMessages(null)
+        if (!intent.getBooleanExtra("unwired", false)) getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(networks)
         server.close()
         super.onDestroy()
     }
