@@ -53,8 +53,9 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   §Where the start stops, workflow `app-shell-tauri-arm`; PR 847.
 * **What each link costs over a session, beside the page's own WebTransport** (2026-12-25): [`../app/evidence/link-total-cost.md`](../app/evidence/link-total-cost.md),
   one emulator and one simulator, ratios only, the phone's kit (`link-total-cost-kit`) and its commands; workflow
-  `link-total-cost`; on `claude/link-total-cost`, a draft PR into `claude/app-docs-gather`. The `app` client's
-  telemetry and close fixed there. Owed: the kit run on a phone; Android's scheme carrier, not built.
+  `link-total-cost`; on `claude/link-total-cost`, draft PR 908 into `claude/app-docs-gather`. The `app` client's
+  telemetry and close and the shared ring's overwrite fixed there (`3ab256512`). Owed: the kit of run 51834925817 on
+  the S23; the carrier's messages off the app's UI thread (queued); Android's scheme carrier, not built.
 * **Not gathered:** `claude/paint-under-page-android` and `claude/webview-fetch-fill-cell` (their pages rest on client and
   server code of their own, on a base 980 commits behind the release).
 
