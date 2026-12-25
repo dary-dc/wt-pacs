@@ -28,6 +28,8 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 12-24: the report's `memory` (schema 5): `claude/view-memory-report`.
 12-25, in `claude/release-gather-7`: #805 (the lab's stamps in `telemetry`),
 #828 (Apple devices counted), #798 (schema 6, [`breaks-by-cause.md`](../client/evidence/breaks-by-cause.md)).
+12-25: each client change since 12-01 judged gain, bounded, trade or not shown, three pages corrected in place:
+`claude/adopted-gain-or-trade-client`; the table on `claude/work-ledger:docs/queue/ADOPTED-GAIN-OR-TRADE-CLIENT/page.md`.
 12-25: early controls, slice kept (#862, in #873); a test's timer leak (#893).
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
