@@ -1,0 +1,24 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+## by hand, 1e306505f, 2026-12-25 18:24 UTC
+$ scripts/comment_budget.sh
+comment budget ok
+exit 0
+$ scripts/unset_settings.sh
+exit 0
+$ bash -c 'for f in docs/lines/*.md; do n=$(wc -c <$f); (( n > 12288 )) && echo $f $n; done; echo line docs checked'
+line docs checked
+exit 0
+$ python3 scripts/check_links.py
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 576 files, 5637 links, 7073 backticked paths (449 named beside their commit or removal); 3 unresolved
+exit 1
+$ python3 scripts/check_links_test.py
+----------------------------------------------------------------------
+Ran 4 tests in 0.006s
+
+OK
+exit 0
