@@ -1047,6 +1047,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | DOWNLOADER-FINAL-CHECK-REVIEW | 12-25 01:20 | DOWNLOADER-FINAL-CHECK done | blind, §Reviews; not merged | 12-31 12:00 |
 | DOWNLOADER-STEP-TIE (appended by DOWNLOADER-FINAL-CHECK, 12-25: the step not shown a tie at 12 rounds) | 12-25 04:40 | — | `claude/one-downloader`, PR 861 updated: the step's verdict on its evidence page, rows | 12-28 12:00 |
 | DOWNLOADER-STEP-TIE-REVIEW (appended by DOWNLOADER-FINAL-CHECK, 12-25) | 12-25 04:40 | DOWNLOADER-STEP-TIE done | blind, §Reviews; ends "ready to merge: claude/one-downloader, commit" or fix rows | 12-29 12:00 |
+| DOWNLOADER-REMNANTS-FIX (appended by DOWNLOADER-FINAL-CHECK-REVIEW, 12-25: the old way's pieces left on `claude/one-downloader`) | 12-25 05:10 | DOWNLOADER-STEP-TIE done | `claude/one-downloader`, PR 861 updated | 12-29 12:00 |
+| DOWNLOADER-REMNANTS-FIX-REVIEW (appended by DOWNLOADER-FINAL-CHECK-REVIEW, 12-25) | 12-25 05:10 | DOWNLOADER-REMNANTS-FIX done | blind, §Reviews; ends "ready to merge: claude/one-downloader, commit" or fix rows | 12-30 12:00 |
 | WANTED-LIST-IN-PRODUCT (the coordinating session, 12-25: the ordered list as the product's message, if its trial holds) | 12-25 01:20 | LIST-UNHELD-TRIAL-REVIEW done | `claude/wanted-list` from `claude/release-v0`, a draft PR into it; the owner's word of 12-25: merged if the final check is fine | 12-30 12:00 |
 | WANTED-LIST-IN-PRODUCT-REVIEW | 12-25 01:20 | WANTED-LIST-IN-PRODUCT done | blind, §Reviews; not merged | 12-31 12:00 |
 | RELEASE-GATHER-7 (the coordinating session, 12-25: the reviewed changes that wait, on one branch with one gate, for one yes) | 12-25 01:20 | — | `claude/release-gather-7` from `claude/release-v0`, a draft PR into it | 12-26 20:00 |
@@ -8162,6 +8164,25 @@ and pushed before its first counted visit: five steps a visit (slices 1 to 5, ea
 
 Blind, §Reviews: the rule rerun from the rows; the protocol's commit before the first counted visit. Ends "ready to merge:
 claude/one-downloader, commit" or fix rows.
+
+### DOWNLOADER-REMNANTS-FIX (appended by DOWNLOADER-FINAL-CHECK-REVIEW, 2026-12-25)
+
+*Found:* `docs/queue/DOWNLOADER-FINAL-CHECK-REVIEW/findings.md` M1, M2, m1 to m3: pieces of the second downloader left on
+`claude/one-downloader` and not named. *Decides:* nothing measured; one way only, as DOWNLOADER-FINAL-CHECK (1) asked.
+*Plan, simplest first.* After DOWNLOADER-STEP-TIE, on its tip. (1) M1: the controller asks its own client for entry `n + i`;
+`controller.exactClient` and the view worker's shim go, with their null checks; the controller's tests read the same claims
+through the one client. (2) M2: `server/dev-server.py`'s `--exact-transport` made optional with the pair, kept for
+`?delivery=exact` and named with that reason, or removed with that delivery's demo if nothing else reads it; `demo-pair.sh`
+writes no transport file the page does not read. (3) m1: `client/README.md` §Optimal quality's first lines rewritten in place.
+(4) m2: say in `link.rs`'s design page why an ask's write error beside an exact file may be dropped, or propagate it as the
+release does. (5) m3: PR 861's text without the footer, its line count at its tip. Nothing timed changes: no rerun.
+*Checked by:* the gate (or the steps this container runs, named), every changed test mutated, `demo-check.mjs` and
+`pair-check.mjs` on QUIC and the WebSocket. Ends "fine" or "not fine: why", and the plain-prose explanation for the owner.
+
+### DOWNLOADER-REMNANTS-FIX-REVIEW
+
+Blind, §Reviews: M1, M2, m1 to m3 closed, the mutants redone, nothing timed changed. With DOWNLOADER-STEP-TIE-REVIEW's,
+its "ready to merge: claude/one-downloader, commit" is the merge's word.
 ### WANTED-LIST-IN-PRODUCT (the coordinating session, 2026-12-25)
 
 *The owner:* the wire messages are good; after the final check, if everything is fine, they can be merged. *Found:* `docs/design/protocol-metrics.md` §6–§7 (PR 826): one message, the ordered list of frames still wanted, each replacing the last; the trial that decides it is LIST-UNHELD-TRIAL. *Decides:* the merge. **If the trial's reviewed verdict is against the list, build nothing:** write what it says, name the smallest change to today's messages that it supports, and end.
