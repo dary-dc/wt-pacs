@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-25 (every way the page and a native part talk: the review's fixes). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-25 (every channel in each desktop shell). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -58,6 +58,9 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   engine's floor. Android's web view HTTP/3 against its own re-dial first (a queued row specifies the cell), iOS
   the page kept first on an iPhone, provisional; `claude/app-routes-without-link`, PR 848, a draft into `claude/app-options`;
   its review's four blockers fixed in place, the fix's review next.
+* **Every channel on computers** (2026-12-25): [`../app/evidence/channels-desktop.md`](../app/evidence/channels-desktop.md),
+  read: Electron, WebView2, WKWebView on macOS, CEF, Tauri, Qt, Compose for desktop; `claude/channels-desktop`, a draft
+  PR into `claude/page-native-channels`; its review next, then the joined page.
 * **Every way the page and a native part talk** (2026-12-25): the same page's §7, every channel on Android and iOS,
   what the web view does with no part, and messages only (K-h) placed in the order; read and theory;
   `claude/page-native-channels`, PR 853, a draft into `claude/app-routes-without-link`; its review's two blockers fixed (the iOS order, the missing channels), the fix's review next. Owed: K-h's
