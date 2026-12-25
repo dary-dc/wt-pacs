@@ -1041,6 +1041,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | PAINT-UNDER-PAGE-ANDROID-REVIEW | 12-25 01:24 | PAINT-UNDER-PAGE-ANDROID done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 23:00 |
 | DOWNLOADER-FINAL-CHECK (the coordinating session, 12-25: one downloader with the lossless frames in their own file, brought to the release as the only way) | 12-25 01:20 | ASK-AHEAD-TEST-TIMING-REVIEW done, EXACT-OWN-FILE-REDIAL-TEST-REVIEW done | `claude/one-downloader` from `claude/release-v0`, a draft PR into it; the owner's word of 12-25: merged if the final check is fine | 12-28 12:00 |
 | DOWNLOADER-FINAL-CHECK-REVIEW | 12-25 01:20 | DOWNLOADER-FINAL-CHECK done | blind, §Reviews; not merged | 12-31 12:00 |
+| DOWNLOADER-STEP-TIE (appended by DOWNLOADER-FINAL-CHECK, 12-25: the step not shown a tie at 12 rounds) | 12-25 04:40 | — | `claude/one-downloader`, PR 861 updated: the step's verdict on its evidence page, rows | 12-28 12:00 |
+| DOWNLOADER-STEP-TIE-REVIEW (appended by DOWNLOADER-FINAL-CHECK, 12-25) | 12-25 04:40 | DOWNLOADER-STEP-TIE done | blind, §Reviews; ends "ready to merge: claude/one-downloader, commit" or fix rows | 12-29 12:00 |
 | WANTED-LIST-IN-PRODUCT (the coordinating session, 12-25: the ordered list as the product's message, if its trial holds) | 12-25 01:20 | LIST-UNHELD-TRIAL-REVIEW done | `claude/wanted-list` from `claude/release-v0`, a draft PR into it; the owner's word of 12-25: merged if the final check is fine | 12-30 12:00 |
 | WANTED-LIST-IN-PRODUCT-REVIEW | 12-25 01:20 | WANTED-LIST-IN-PRODUCT done | blind, §Reviews; not merged | 12-31 12:00 |
 | RELEASE-GATHER-7 (the coordinating session, 12-25: the reviewed changes that wait, on one branch with one gate, for one yes) | 12-25 01:20 | — | `claude/release-gather-7` from `claude/release-v0`, a draft PR into it | 12-26 20:00 |
@@ -8114,6 +8116,24 @@ run; read the Android form against `SurfaceView`'s documented limits.
 
 Blind, §Reviews. Attack what was left behind of the old way, and the numbers of (4). Ends "ready to merge: branch, commit" or fix rows.
 
+
+### DOWNLOADER-STEP-TIE (appended by DOWNLOADER-FINAL-CHECK, 2026-12-25)
+
+*Found:* `docs/client/evidence/exact-frames-as-further-indexes.md` §The final check's result on `claude/one-downloader`: at the
+protocol's 12 rounds the step (slice 1 painted after a step taken at the first picture) is not shown a tie, OD − REL +7
+[−31, +49] ms on LTE (margin 19) and −12 [−43, +33] on LOSS (margin 20), 25 of 96 visits void (the relay's p99 over 1 ms);
+every other reading tie or better. *Decides:* whether one downloader slows a step; the merge waits on it.
+*Plan, simplest first.* (1) Read first what differs at the first step: the exact frames' decoder started at `exactOnView`
+beside the view's, against the release's second worker; a cause read is measured alone. (2) The step alone, pre-registered
+and pushed before its first counted visit: five steps a visit (slices 1 to 5, each as the last is shown), the visit's median,
+12 rounds on LTE and LOSS, REL (`2b7610d05`) against OD at the PR's tip, `lab/one-downloader-check/rule.py`'s rule (margin
+10 % of REL's median, at least 17 ms); voids reported. (3) Worse: the cause fixed by its design, with its test.
+*Checked by:* the rows and the rule. Ends "fine" or "not fine: why", and the plain-prose explanation for the owner.
+
+### DOWNLOADER-STEP-TIE-REVIEW
+
+Blind, §Reviews: the rule rerun from the rows; the protocol's commit before the first counted visit. Ends "ready to merge:
+claude/one-downloader, commit" or fix rows.
 ### WANTED-LIST-IN-PRODUCT (the coordinating session, 2026-12-25)
 
 *The owner:* the wire messages are good; after the final check, if everything is fine, they can be merged. *Found:* `docs/design/protocol-metrics.md` §6–§7 (PR 826): one message, the ordered list of frames still wanted, each replacing the last; the trial that decides it is LIST-UNHELD-TRIAL. *Decides:* the merge. **If the trial's reviewed verdict is against the list, build nothing:** write what it says, name the smallest change to today's messages that it supports, and end.
