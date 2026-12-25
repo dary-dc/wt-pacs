@@ -2,10 +2,11 @@ state: started
 started: 2026-12-24 21:35 UTC
 heartbeat: 2026-12-25 00:22 UTC
 by: qbALZiSJ
-outputs: claude/app-shell-tauri-arm d884fb3b7
+outputs: claude/app-shell-tauri-arm d884fb3b7, draft PR 847
 
 ## Resume
 
+2026-12-25 00:22 UTC: draft PR 847 into claude/release-v0; Android rerun 51691911916 at 0eca8986d running; next: its rows into viewer-in-tauri.md §Rerun, then ledger.py done
 2026-12-25 00:22 UTC: release-v0 merged in at d884fb3b7 (line doc conflict resolved; its run cancelled, the rerun at 0eca8986d continues); gate steps that can run here pass (comment budget, line docs, links, paths); the gate's prerequisite wasm-pack is not in this container; next: draft PR, rerun rows
 2026-12-25 00:11 UTC: counted run 51683813039 reported at 0eca8986d (viewer-in-tauri.md §Results); Android rerun with a trace running at 0eca8986d; next: design.md line, line doc, gate, draft PR, then the rerun's rows
 2026-12-24 23:49 UTC: run 51683813039 (237c79112): Android stock arm running past the build; iOS counted job running; next: read both
