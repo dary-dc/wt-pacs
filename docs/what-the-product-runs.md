@@ -88,13 +88,13 @@ lever's code is in the shipped server but its flag parsing's fields (`tuning.rs`
 | class | lines | what |
 | --- | ---: | --- |
 | a lab arm or a second way, reached by a flag nothing sets | 322 | `--congestion bbr-bound` (`loss_bound.rs`, 109) and `cubic-restart` (`restart.rs`, 100); `cubic` and the lab tuning (`--initial-rtt-ms`, `--send-window-*`, `--keep-alive-interval-ms`, `tuning.rs`, 33); `--raw-quic` for the paused native client (`common/fod` 17, `frame-envelope` 21, `wire.rs` 16, `serve_raw` and `Link::Raw`, about 25) |
-| the product's path on a cold read (a class the pre-registration lacked) | 165 | the cold read: a page-cache miss goes to the ring or the pool (`read_path.rs` about 90, `uring_reader.rs` 45, `frame_store.rs` about 25, `frame_pool.rs` 4); every read here was a hit |
-| error handling | about 255 (the rest, read) | refusals by name (a series the server lacks, `series_tree.rs` 28; admission and size limits; an origin not listed, `origin.rs` 22, `--allow-origin` the demo's setting), the WebSocket behind a proxy (`X-Real-IP`, the deploy's `--websocket-behind-proxy`, no proxy here), a dual-stack bind falling back, a peer's stop and reset |
+| the product's path, not visited (a class the pre-registration lacked) | about 185 | the cold read, 165: a page-cache miss goes to the ring or the pool (`read_path.rs` about 90, `uring_reader.rs` 45, `frame_store.rs` about 25, `frame_pool.rs` 4); every read here was a hit. The default deploy's WebSocket behind its proxy, about 20 (read, not recounted): `deploy/compose.yml` starts the server with `--websocket --websocket-behind-proxy`, so every WebSocket reader is named by `X-Real-IP` (`websocket.rs`'s `named_reader`) and admitted by it (`admit`); the visit started the server as `compose.host.yml` does, no proxy (*corrected 2026-12-25*: these lines were counted as error handling) |
+| error handling | about 235 (the rest, read) | refusals by name (a series the server lacks, `series_tree.rs` 28; admission and size limits; an origin not listed, `origin.rs` 22, `--allow-origin` the demo's setting), a dual-stack bind falling back, a peer's stop and reset (*corrected 2026-12-25*: this said about 255, the proxy's path included) |
 | not the server's | 84 | `series-bundle`'s writer, compiled into the crate, called by `pack-series` alone |
 | dead | 8 | `TransportTuning::default` and `AdmissionLimits::default`, used by tests alone |
 
 So **most of the server is one way of doing each thing**: of what the default build ships, 62 % ran on two visits, 19 %
-more is error handling and the cold read, and the rest is 15 % (322 lines) of second ways and lab arms that flags reach
+more is error handling and the product's paths no visit took (the cold read, the proxy's), and the rest is 15 % (322 lines) of second ways and lab arms that flags reach
 and nothing sets, under 1 % dead. The prediction (under half of `server/src` run) is refuted for the default build:
 the lab's bulk is already behind features.
 
@@ -115,13 +115,34 @@ Six of ten "dead by search" were not dead: coverage finds candidates, a reading 
 
 ## Guard
 
-`scripts/unset_settings.sh` (51 lines, in the gate): every `series-server` flag (`#[arg(long)]` in `server/src`, features
-included) and every client option read with a fallback (`d.x ??` and its kin) must be set by a product or deploy file
-(no `*.md`, no tests, no checks, no lab), or be owned in `scripts/settings-owners.txt` by an operator page or a queue row
-that is not done or blocked (read off the ledger branch when it is fetched). On this branch with an empty owners file it
-fails on 16 flags and `threads`, the decoder's thread count — among them `--hold-sessions` and
-`--fill-resumes-after-asks`, two of the three levers found unused on 12-21 (the third, `--reply-repeated-initial`, is
-gone); the owners file names who decides each. A row that ends done with its setting still in the code turns the gate red.
+`scripts/unset_settings.sh` (63 lines, in the gate): every `series-server` flag (`#[arg(long)]` in `server/src`, features
+included), every environment setting the default build reads (`std::env::var("…")` in `server/src`, a module under
+`#[cfg(feature …)]` left out) and every client option read (`d.x ??` and its kin, and any `cfg.x`) must be set by a
+product or deploy file (no `*.md`, no tests, no checks, no lab, not the owners file, not `scripts/`' measurement drivers;
+`x: undefined`, a key table such as `consumer.js`'s `LAB_KEYS` and a TypeScript field do not set it), or be owned in
+`scripts/settings-owners.txt` by an operator page or a queue row that is not done or blocked (read off the ledger branch
+when it is fetched). A row that ends done with its setting still in the code turns the gate red.
+
+*Corrected 2026-12-25:* as first committed the guard took the owners file for a product file, so every owned flag was
+found in it and no owner was ever checked; the sentence above held for `threads` alone. It did not see
+`WTPACS_READ_PATH=pool` (the tile reader's pool in place of the ring, an environment setting), `cfg.networkChange` (read
+without `??`, a lab arm), or `readMin` (the BYOB reader, "set" by `ws-session.ts`'s `readMin: undefined`), nor the
+options listed only in `LAB_KEYS`. Shown in [`guard-checks.log`](what-the-product-runs/guard-checks.log): green as
+committed; red with `--congestion` owned by a row that does not exist, green on that edit with the owners file counted
+again; red with each of the owners lines for `WTPACS_READ_PATH`, `networkChange`, `readMin` removed; and each new form's
+mutant lets its case through.
+
+On this branch with an empty owners file it fails on 17 flags, `WTPACS_READ_PATH`, `threads` and eight client options
+(`decodeFirst`, `decoderWorker`, `networkChange`, `readMin`, `recycleAtBytes`, `refuseWebCodecs`, `startOnNeed`,
+`transportFileOnFailure`) — among them `--hold-sessions` and `--fill-resumes-after-asks`, two of the three levers found
+unused on 12-21 (the third, `--reply-repeated-initial`, is gone); the owners file names who decides each: the server's
+`LAB-FLAGS-OWNED`, the client's `UNCALLED-CODE`, the levers `SIMPLIFY-NOW`. `--advise-tile-names` is owned by
+`SIMPLIFY-NOW`, which no longer removes it: it is kept for an owed run of the disk readers' lab arm that has no row yet.
+
+**What it does not see:** an option read through another name than `d`, `opts`, `o`, `options` or `cfg`, or by
+destructuring; one set by a computed key or a spread; an environment setting read by `var_os`, through a constant, or
+outside `server/src`; a flag not declared by `#[arg(long …)]`; a file of `scripts/` that drives a measurement but is not
+in the list of drivers.
 
 ## Findings that waited
 
