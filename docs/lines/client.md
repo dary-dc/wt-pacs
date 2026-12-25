@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-24 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
+Last verified 2026-12-25 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
 `LINE-DOCS-CLIENT/map.md`, `CLIENT-TRIM/map.md` or `CLIENT-TRIM-FIX/map.md`. The product:
 [`ARCHITECTURE.md`](../ARCHITECTURE.md) §The product; [the design](../client/design.md) and its open questions; the findings: [`evidence/`](../client/evidence/).
 
@@ -69,9 +69,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
 ## Owed runs
 
-* **One downloader or two** ([`one-downloader.md`](../client/evidence/one-downloader.md) §5, 2026-12-22, theory): the lab's
-  one-connection C (`claude/exact-race-run` `6941f78f6`) re-run under BBR (the relay's too) against A and A with the pause's adopted arm, on the
-  pause's tree, after the pause's verdict; nothing to build first.
+* **One downloader** (PR 861, `claude/one-downloader`, 2026-12-25): the final check, [`exact-frames-as-further-indexes.md`](../client/evidence/exact-frames-as-further-indexes.md) §The final check.
 * **Shared against transferred frames on a phone** (C9): pre-registered, cell M of `lab/phone/viewer_cells.py`
   ([`exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md) §1 Q2;
   #606, gathered into #624); the phone sitting runs it.

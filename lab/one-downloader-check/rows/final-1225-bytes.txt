@@ -1,0 +1,2 @@
+LOSS sentPerNeeded: n 5 REL median 1.5776 OD median 1.0308 OD−REL -0.5215 [-0.7656, 0.4260] tie or better
+LTE sentPerNeeded: n 11 REL median 1.0204 OD median 1.0198 OD−REL -0.0006 [-0.0008, -0.0004] tie or better

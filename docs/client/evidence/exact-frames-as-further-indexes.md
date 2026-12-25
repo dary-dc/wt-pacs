@@ -666,3 +666,53 @@ both links; anything else is **not fine**, with its reason.
   `sentPerNeeded` ties (nothing sent twice in either). *Refuted by* any reading's interval upper end at or over its margin.
 * **Leads to**: fine on both links, the PR is ready for its blind review and the merge the owner allowed; not fine, the
   reading that lost is named, the PR stays a draft, and a fix row is appended.
+
+### The final check's result (measured 2026-12-25 03:25 to 04:14 UTC, after its pre-registration `299731914`, 03:14:53)
+
+*Run* at `299731914` (OD) and `2b7610d05` (REL), each with `log.patch`; raw rows
+[`final-1225.jsonl`](../../../lab/one-downloader-check/rows/final-1225.jsonl), its log, the rule's lines
+[`final-1225-rule.txt`](../../../lab/one-downloader-check/rows/final-1225-rule.txt), the bytes' lines
+[`final-1225-bytes.txt`](../../../lab/one-downloader-check/rows/final-1225-bytes.txt). Six rounds left both forms not
+decided (the step's interval wide, 15 of 48 visits void), so the protocol's six more ran: 12 rounds, 96 visits, 25 void
+(the relay's own p99 lateness over 1 ms, this container's), no error.
+
+| reading | LTE: OD − REL (ms, round-paired median, 95 %), n; REL's median | LOSS | the rule |
+| --- | --- | --- | --- |
+| first picture | −4 [−11, +10], n 22; 1 175 | −14 [−26, +10], n 10; 1 294 | tie, both |
+| a step | +7 [−31, +49], n 11; 191 (margin 19) | −12 [−43, +33], n 5; 202 (margin 20) | **not shown a tie**, both |
+| Lossless on a press | −68 [−105, −30], n 11; 570 | **−1 446** [−1 484, −807], n 5; 2 651 | faster, both |
+| a jump after the press | −22 [−98, +3], n 11; 504 | −681 [−1 266, −299], n 5; 1 617 | tie or better, both |
+| bytes sent for each byte needed | 1.0198 against 1.0204: −0.0006 [−0.0008, −0.0004], n 11 | 1.031 against 1.578: −0.52 [−0.77, +0.43], n 5 | tie or better, both (read as below) |
+
+* **A deviation, the rig's** (read after the run): this repository's relay prints no `last_full`, so the refill reading was never
+  taken and every X visit ran to the 45 s cap; `rule.py`, which pairs bytes only for a refill under its cap, paired none.
+  Each of those visits' fill had completed (`fillDone`), so the bytes are read with that alone (`bytes.py`); the refill is
+  not reported.
+* **Bytes on LOSS**: REL sends 1.45 to 1.80 bytes a byte needed in all 12 visits, both its connections losing 2 to 3 MB each;
+  OD 1.028 to 1.041 in 10 of 12 and 1.94 and 2.00 in two (a loss burst of about 9 MB on its one connection, the controller's,
+  §E's LOSS J1 tail traced). Not explained here why REL's two connections lose more in every visit; one bundle's trial sent
+  nothing twice in either (§The recount's result).
+* **The predictions**: the first picture, the press and the bytes held; the jump beat its prediction on LOSS (OD faster by
+  0.68 s, where the trial's E lost a tail to PR: REL here has no pause, so its exact frame and its fill compete on two
+  connections); the step's tie is not shown.
+
+**A defect found by the page checks and fixed** (`lab/one-downloader-check/pair-check.mjs`, the pair from one `--root`
+server with the WebSocket on): over QUIC and over the WebSocket a press paints its slice exact, and an older server (the
+release's binary, which reads no `?exact=`) refuses the press by name, "lossless: frame 50 unavailable … out of range",
+the view still shown. **A lossless frame in flight when the session went** was failed as a refusal in 2 of 3 runs
+([before](../../../lab/one-downloader-check/rows/pair-check-1225-before-fix.txt)): the side path passed the closed
+session's reason where the consumer reads `lost` as `true`, so the controller never asked again, where the release's second
+downloader re-asked it as any owed ask. Fixed: an exact ask lost with its session is asked again on the next
+(`askExact`, the view's `lost` rule); test `aLostExactAskIsAskedAgain`, its mutant (the old line) failing; the page check
+then 6 of 6 ([after](../../../lab/one-downloader-check/rows/pair-check-1225-after-fix.txt)). The timed run predates the
+fix, which changes only a lost session's path (theory: no reading moved).
+
+**Older pieces** (read): a dialling link from an older list carries no `exact` and is refused by the page's check, "open the
+series from the list again" (`dial-link.test.mjs`); the page and the server are released together, so neither older case
+reaches a reader of one release.
+
+**Verdict, by the rule** (scope: one 4-vCPU container, headless Chromium, software decode, the link relay's LTE and LOSS,
+`dbts_b1` at `nearby`): **not fine: the step is not shown a tie.** At 12 rounds its interval reaches +49 ms on LTE and +33 on
+LOSS against margins of 19 and 20, its medians +7 and −12 ms; every other reading is a tie or better on both links, the
+press faster by 0.07 s on LTE and 1.4 s on LOSS. A measurement of the step alone, five steps a visit, is queued
+in the work ledger; the merge waits on it.
