@@ -2434,7 +2434,7 @@ content where it says so.
 | `copyTo` | none: it reads the WASM heap | 2–5 % *d*: three planes, ~9 MB a frame | WebCodecs §9.5, "If layout is not undefined and its length does not equal numPlanes, throw a TypeError" ([W3C WD](https://www.w3.org/TR/webcodecs/)); 9.8 MB copied in 5.6 ms (§Faster HTJ2K) |
 | chroma check + merge `(top << k) \| low` + range | 3–8 % *d* | 5–12 % *d*: `neutral()` over both streams' chroma, then two `place()` passes. *Refuted 2026-10-31*: 17–30 % | `av1-frame.js`; 1–3 % merge (row MIXDEC); interleave + range 6–12 % (§Decode time against HTJ2K); ~1.6 ns a sample a pass (§The range pass) |
 | XXH3 digest | 0.3–1.3 % *d* | 0.5–2 % *d* | rows CHECKCOST, HASHMEASURE (×0.65), [`exactness-in-production.md`](../adr/exactness-in-production.md) §9–10 |
-| threads, SIMD | 1 thread (`threads ?? 1`), auto-vectorised only, `-Denable_asm=false` | Chromium's dav1d with its hand-written msac, 2–4 threads that a one-tile frame cannot use | [`wasm/dav1d`](../../client/decode/wasm/dav1d/README.md) §The build; §WebCodecs without a flush; `ingest.py` sets no tiles |
+| threads, SIMD | 1 thread (`_av1_open(1)`; a lab page's threads: `lab/decode-threads`), auto-vectorised only, `-Denable_asm=false` | Chromium's dav1d with its hand-written msac, 2–4 threads that a one-tile frame cannot use | [`wasm/dav1d`](../../client/decode/wasm/dav1d/README.md) §The build; §WebCodecs without a flush; `ingest.py` sets no tiles |
 
 The HTJ2K side, by the same stamps: the HT block decoder is 61 %, the wavelet 7 %, the wrapper's pack 6 % and the
 copy out 14 % on the tomosynthesis (§Faster HTJ2K). On top of that, the range pass is 21–31 % of a frame (§The

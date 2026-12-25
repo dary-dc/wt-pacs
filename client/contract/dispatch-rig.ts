@@ -772,10 +772,10 @@ async function aFrameSaysWhetherItIsExact(DownloaderClient: DownloaderCtor, chec
 
   const vendor = decoders.find(([name]) => name === "the package")?.[1];
   if (!vendor) return;
-  const first = await run("/client/contract/flip-glue.js?first", [GREY16_XXH3], [grey], vendor);
+  const first = await run("/client/contract/flip-glue-first.js", [GREY16_XXH3], [grey], vendor);
   check(first.info(0)?.exact === true && first.info(0)?.mismatchOn === "htj2k",
     `exact: a sample flipped in the first decode alone is caught and the second decode is taken (${first.info(0)?.exact} ${first.info(0)?.mismatchOn})`);
-  const all = await run("/client/contract/flip-glue.js?all", [GREY16_XXH3], [grey], vendor);
+  const all = await run("/client/contract/flip-glue-all.js", [GREY16_XXH3], [grey], vendor);
   check(all.info(0)?.exact === false && /; htj2k gave [0-9a-f]{16}$/.test(all.info(0)?.reason ?? ""),
     `exact: a sample flipped in every decode is false after a second decode (${all.info(0)?.exact} ${all.info(0)?.reason})`);
 }
