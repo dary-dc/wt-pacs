@@ -29,7 +29,7 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 12-25, in `claude/release-gather-7`: #805 (the lab's stamps in `telemetry`),
 #828 (Apple devices counted), #798 (schema 6, [`breaks-by-cause.md`](../client/evidence/breaks-by-cause.md)).
 12-25: early controls, slice kept (#862, in #873); a test's timer leak (#893).
-12-25: `recycleAtBytes` and the opening ask's second forms removed (#895, draft).
+12-25: the owner's removals, `--hold-sessions` kept (#895, draft; #894 in).
 12-25: uncalled code out: #894.
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
