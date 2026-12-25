@@ -1,0 +1,566 @@
+== scripts/comment_budget.sh
+   0.22     13     58  common/fod/src/lib.rs
+
+1 file(s) over budget: 0.18 comment lines per code line, floor 10.
+Cut the comment, or move it to docs/ and leave a pointer. CLAUDE.md#comments
+== bash -c for f in docs/lines/*.md; do n=$(wc -c <"$f"); (( n > 12288 )) && echo "$f $n"; done; true
+== python3 scripts/check_links.py
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+PATH docs/surface-census/server.md:33: `lab/session-survival/recycle_cells.sh`
+checked 528 files, 5363 links, 6581 backticked paths (442 named beside their commit or removal); 4 unresolved
+== node client/transport/ts/test/run.mjs
+ok: 6 asks in flight, saw 6
+ok: all frames, in order
+ok: default reader: a read a piece, saw 195 for 3 frames
+ok: readMin whole: 2 reads a frame, saw 6 for 3 frames
+ok: readMin whole: every frame bit-exact
+ok: readMin 16 KB: a head and 4 body reads a frame, saw 15 for 3 frames
+ok: readMin 16 KB: every frame bit-exact
+ok: readMin, no BYOB reader: every frame delivered bit-exact
+ok: readMin, no BYOB reader: a read a piece, saw 195
+ok: readMin undefined: a cut frame is named, saw "frame 0 unavailable: truncated: 5000 of 10000 bytes"
+ok: readMin 1073741824: a cut frame is named, saw "frame 0 unavailable: truncated: 5000 of 10000 bytes"
+ok: readMin 4096: a cut frame is named, saw "frame 0 unavailable: truncated: 5000 of 10000 bytes"
+ok: readMin 4096: one head at read 1, of 14
+ok: failed ask write: the ask rejects with the write's error, saw "the control stream was reset"
+ok: failed ask write: asking again is a fresh ask, saw "the control stream was reset"
+ok: failed ask write: no waiter is left armed (0)
+ok: failed ask write: no rejection goes unobserved (none)
+ok: reset WebSocket: the whole frame before the cut is delivered (0)
+ok: reset WebSocket: the cut frame is named with the session closed (1 truncated: 10 of 100 bytes closed=true)
+all tests passed
+== bash client/transport/ts/product_test.sh
+
+  dist/session.js  14.2kb
+
+⚡ Done in 7ms
+
+  dist/ws-session.js  12.5kb
+
+⚡ Done in 5ms
+ok: build.sh --product writes dist/session.js and dist/ws-session.js alone
+== node client/transport/downloader.test.mjs
+(node:5388) MaxListenersExceededWarning: Possible EventTarget memory leak detected. 11 change listeners added to EventTarget. MaxListeners is 10. Use events.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, a run waiting on a dial issued once, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, asking only what is owed, or nothing unless asked, only on a new network, a network's arrival ending the wait after a refused dial, the transport file read after a failed dial and not waited on, the first dial's WebSocket URL and a re-dial keeping exact=, a lost exact ask asked again, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run, an exact entry asked beside the fill, an exact frame kept and read again: ok
+== node client/transport/consumer.test.mjs
+consumer refusals, the configuration's keys, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, telemetry answered, kept follows the cache, closed is the consumer's reason, a join posts nothing: ok
+== node client/decode/htj2k.test.mjs
+decoder range pass: ok
+== node client/decode/decoder.test.mjs
+decoder frame buffer: ok
+== node client/decode/wasm-glue.test.mjs
+decoder manifest check: ok
+== bash -c cd client/transport/ts && npx tsc -p tsconfig.check.json && npx tsc -p ../../contract/tsconfig.json && echo typed
+typed
+== cargo test -p fod --quiet
+
+running 7 tests
+.......
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== bash -c cd lab && cargo test --locked -p window-harness --quiet
+
+running 7 tests
+.......
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== cargo test --manifest-path lab/loopback-relay/Cargo.toml --quiet
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== cargo check -p series-server --features lab-frame-cache --all-targets --quiet
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+   --> server/src/media/frame_store.rs:143:35
+    |
+143 |             if self.failing_reads.fetch_update(Ordering::SeqCst, Ordering::SeqCst, fail).is_ok() {
+    |                                   ^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+    |
+143 -             if self.failing_reads.fetch_update(Ordering::SeqCst, Ordering::SeqCst, fail).is_ok() {
+143 +             if self.failing_reads.try_update(Ordering::SeqCst, Ordering::SeqCst, fail).is_ok() {
+    |
+
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+    --> server/src/transport/server.rs:3041:41
+     |
+3041 |         wire_test(frames, |mut control, mut media| async move {
+     |                                         ----^^^^^
+     |                                         |
+     |                                         help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+== cargo test -p series-server --features lab-classify --quiet -- classify
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+   --> server/src/media/frame_store.rs:143:35
+    |
+143 |             if self.failing_reads.fetch_update(Ordering::SeqCst, Ordering::SeqCst, fail).is_ok() {
+    |                                   ^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+    |
+143 -             if self.failing_reads.fetch_update(Ordering::SeqCst, Ordering::SeqCst, fail).is_ok() {
+143 +             if self.failing_reads.try_update(Ordering::SeqCst, Ordering::SeqCst, fail).is_ok() {
+    |
+
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+    --> server/src/transport/server.rs:3041:41
+     |
+3041 |         wire_test(frames, |mut control, mut media| async move {
+     |                                         ----^^^^^
+     |                                         |
+     |                                         help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 195 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== cargo test -p series-server --features telemetry lab-levers lab-classify lab-frame-cache --quiet -- lab_lever
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+   --> server/src/media/frame_store.rs:143:35
+    |
+143 |             if self.failing_reads.fetch_update(Ordering::SeqCst, Ordering::SeqCst, fail).is_ok() {
+    |                                   ^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+    |
+143 -             if self.failing_reads.fetch_update(Ordering::SeqCst, Ordering::SeqCst, fail).is_ok() {
+143 +             if self.failing_reads.try_update(Ordering::SeqCst, Ordering::SeqCst, fail).is_ok() {
+    |
+
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+    --> server/src/transport/server.rs:3041:41
+     |
+3041 |         wire_test(frames, |mut control, mut media| async move {
+     |                                         ----^^^^^
+     |                                         |
+     |                                         help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 218 filtered out; finished in 0.02s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== cargo test -p series-server --features telemetry --quiet
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+   --> server/src/media/frame_store.rs:143:35
+    |
+143 |             if self.failing_reads.fetch_update(Ordering::SeqCst, Ordering::SeqCst, fail).is_ok() {
+    |                                   ^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+    |
+143 -             if self.failing_reads.fetch_update(Ordering::SeqCst, Ordering::SeqCst, fail).is_ok() {
+143 +             if self.failing_reads.try_update(Ordering::SeqCst, Ordering::SeqCst, fail).is_ok() {
+    |
+
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+    --> server/src/transport/server.rs:3041:41
+     |
+3041 |         wire_test(frames, |mut control, mut media| async move {
+     |                                         ----^^^^^
+     |                                         |
+     |                                         help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+
+running 201 tests
+....................................................................................... 87/201
+.....................................................................ii.......ii....... 174/201
+...........................
+test result: ok. 197 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 16.36s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+......
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+
+running 5 tests
+.....
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.11s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== bash server/scripts/check_telemetry_absent.sh
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.24
+   Compiling quote v1.0.47
+   Compiling libc v0.2.189
+   Compiling cfg-if v1.0.4
+   Compiling smallvec v1.16.0
+   Compiling stable_deref_trait v1.2.1
+   Compiling typenum v1.20.1
+   Compiling find-msvc-tools v0.1.12
+   Compiling thiserror v2.0.20
+   Compiling shlex v2.0.1
+   Compiling syn v3.0.5
+   Compiling syn v2.0.119
+   Compiling pin-project-lite v0.2.17
+   Compiling cc v1.4.5
+   Compiling bytes v1.12.1
+   Compiling parking_lot_core v0.9.12
+   Compiling once_cell v1.21.4
+   Compiling autocfg v1.5.1
+   Compiling ring v0.17.14
+   Compiling num-traits v0.2.19
+   Compiling version_check v0.9.5
+   Compiling litemap v0.8.3
+   Compiling writeable v0.6.4
+   Compiling memchr v2.8.3
+   Compiling log v0.4.34
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling generic-array v0.14.7
+   Compiling synstructure v0.13.2
+   Compiling displaydoc v0.2.7
+   Compiling zerovec-derive v0.11.6
+   Compiling thiserror-impl v2.0.20
+   Compiling zerofrom-derive v0.1.7
+   Compiling yoke-derive v0.8.2
+   Compiling errno v0.3.14
+   Compiling socket2 v0.6.5
+   Compiling zerofrom v0.1.8
+   Compiling itoa v1.0.18
+   Compiling yoke v0.8.3
+   Compiling icu_properties_data v2.3.0
+   Compiling zerovec v0.11.8
+   Compiling zerotrie v0.2.5
+   Compiling icu_normalizer_data v2.3.0
+   Compiling utf8_iter v1.0.4
+   Compiling zeroize v1.9.0
+   Compiling signal-hook-registry v1.4.8
+   Compiling rustls-pki-types v1.15.1
+   Compiling tinystr v0.8.4
+   Compiling icu_locale_core v2.3.0
+   Compiling potential_utf v0.1.6
+   Compiling icu_collections v2.3.0
+   Compiling tokio-macros v2.7.2
+   Compiling icu_provider v2.3.1
+   Compiling parking_lot v0.12.5
+   Compiling tracing-core v0.1.36
+   Compiling mio v1.2.3
+   Compiling getrandom v0.2.17
+   Compiling num-conv v0.2.2
+   Compiling getrandom v0.3.4
+   Compiling untrusted v0.9.0
+   Compiling cfg_aliases v0.2.2
+   Compiling time-core v0.1.9
+   Compiling minimal-lexical v0.2.1
+   Compiling zerocopy v0.8.59
+   Compiling rand_core v0.10.1
+   Compiling nom v7.1.3
+   Compiling time-macros v0.2.32
+   Compiling tokio v1.53.3
+   Compiling tracing-attributes v0.1.31
+   Compiling getrandom v0.4.3
+   Compiling deranged v0.5.8
+   Compiling powerfmt v0.2.0
+   Compiling cpufeatures v0.3.1
+   Compiling httparse v1.10.1
+   Compiling rustls v0.23.46
+   Compiling tracing v0.1.44
+   Compiling icu_normalizer v2.3.0
+   Compiling time v0.3.55
+   Compiling icu_properties v2.3.0
+   Compiling rustls-webpki v0.103.16
+   Compiling rusticata-macros v4.1.0
+   Compiling http v1.5.0
+   Compiling asn1-rs-impl v0.2.0
+   Compiling asn1-rs-derive v0.6.0
+   Compiling hybrid-array v0.4.15
+   Compiling slab v0.4.12
+   Compiling subtle v2.6.1
+   Compiling serde_core v1.0.229
+   Compiling asn1-rs v0.7.2
+   Compiling ppv-lite86 v0.2.21
+   Compiling rand_core v0.9.5
+   Compiling idna_adapter v1.2.2
+   Compiling chacha20 v0.10.2
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling quinn-udp v0.5.16
+   Compiling num-integer v0.1.47
+   Compiling utf8parse v0.2.2
+   Compiling anyhow v1.0.104
+   Compiling zmij v1.0.23
+   Compiling data-encoding v2.11.1
+   Compiling lazy_static v1.5.0
+   Compiling futures-core v0.3.34
+   Compiling quinn-proto v0.11.19 (/home/user/wt-pacs/patched/quinn-proto)
+   Compiling oid-registry v0.8.1
+   Compiling tinyvec_macros v0.1.1
+   Compiling percent-encoding v2.3.2
+   Compiling tinyvec v1.13.2
+   Compiling form_urlencoded v1.2.3
+   Compiling num-bigint v0.4.8
+   Compiling anstyle-parse v1.0.0
+   Compiling rand v0.10.2
+   Compiling digest v0.10.7
+   Compiling idna v1.1.0
+   Compiling rand_chacha v0.9.0
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling rand_pcg v0.10.2
+   Compiling quinn v0.11.11 (/home/user/wt-pacs/patched/quinn)
+   Compiling anstyle-query v1.1.5
+   Compiling serde_json v1.0.157
+   Compiling cpufeatures v0.2.17
+   Compiling colorchoice v1.0.5
+   Compiling const-oid v0.10.2
+   Compiling serde v1.0.229
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling regex-syntax v0.8.11
+   Compiling anstyle v1.0.14
+   Compiling rustc-hash v2.1.3
+   Compiling lru-slab v0.1.2
+   Compiling anstream v1.0.0
+   Compiling digest v0.11.3
+   Compiling sha1 v0.10.7
+   Compiling rand v0.9.5
+   Compiling regex-automata v0.4.18
+   Compiling der-parser v10.0.0
+   Compiling url v2.5.9
+   Compiling http-body v1.1.0
+   Compiling serde_derive v1.0.229
+   Compiling futures-sink v0.3.34
+   Compiling atomic-waker v1.1.2
+   Compiling httlib-huffman v0.3.4
+   Compiling octets v0.3.7
+   Compiling wtransport v0.7.2 (/home/user/wt-pacs/patched/wtransport)
+   Compiling futures-task v0.3.34
+   Compiling clap_lex v1.1.0
+   Compiling utf-8 v0.7.6
+   Compiling openssl-probe v0.2.1
+   Compiling heck v0.5.0
+   Compiling httpdate v1.0.3
+   Compiling io-uring v0.7.15
+   Compiling strsim v0.11.1
+   Compiling base64 v0.22.1
+   Compiling clap_builder v4.6.6
+   Compiling pem v3.0.6
+   Compiling hyper v1.12.0
+   Compiling clap_derive v4.6.4
+   Compiling rustls-native-certs v0.8.4
+   Compiling tungstenite v0.28.0
+   Compiling futures-util v0.3.34
+   Compiling wtransport-proto v0.7.2
+   Compiling x509-parser v0.18.1
+   Compiling matchers v0.2.0
+   Compiling sha2 v0.11.0
+   Compiling sharded-slab v0.1.7
+   Compiling tracing-log v0.2.0
+   Compiling thread_local v1.1.10
+   Compiling nu-ansi-term v0.50.3
+   Compiling frame-envelope v0.1.0 (/home/user/wt-pacs/common/frame-envelope)
+   Compiling bitflags v2.13.1
+   Compiling series-bundle v0.1.0 (/home/user/wt-pacs/common/series-bundle)
+   Compiling tracing-subscriber v0.3.23
+   Compiling fod v0.1.0 (/home/user/wt-pacs/common/fod)
+   Compiling tokio-tungstenite v0.28.0
+   Compiling clap v4.6.6
+   Compiling hyper-util v0.1.21
+   Compiling tokio-rustls v0.26.5
+   Compiling series-server v0.1.0 (/home/user/wt-pacs/server)
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: `series-server` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 2m 23s
+OK: no telemetry symbols, no lab controller and no lab lever in default build
+== bash -c for p in lab/disk-access-bench/arms/*.patch lab/*/arms/*.patch; do [ -f "$p" ] && git apply --check "$p" || echo "no: $p"; done
