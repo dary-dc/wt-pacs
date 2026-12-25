@@ -15,6 +15,8 @@ GIB = 1 << 30
 WITHIN = 1.10
 NOT_COUNTED = {"series-server"}
 MAIN_THREADS = {"CrRendererMain"}
+# OkHttp names a WebSocket's reader thread after its URL, and the kernel keeps its last 15 characters: the relay's port.
+RELAY_READER = ":47100"
 
 
 def series_bytes(sbnd: Path) -> int:
@@ -93,7 +95,7 @@ def visit_row(d: Path, clk_tck: int, series_bytes: int, package: str) -> dict:
             "cpu_s_per_gib": round(s / gib, 3) if gib else None,
             "main_s": round(sum(main_ticks(pid, p, package) for pid, p in counted.items()) / clk_tck, 2),
             "by_process": {p["name"]: round(p["ticks"] / clk_tck, 2) for p in procs.values()},
-            "okhttp_s": round(sum(t for p in counted.values() for c, t in p["threads"].values() if c.startswith("OkHttp")) / clk_tck, 2),
+            "relay_reader_s": round(sum(t for p in counted.values() for c, t in p["threads"].values() if RELAY_READER in c) / clk_tck, 2),
         }
     peaks = [sum(p.get("pss_kb") or 0 for p in s["procs"] if p["name"] not in NOT_COUNTED) for s in samples]
     row["peak_pss_mib"] = round(max(peaks) / 1024, 1) if peaks else None

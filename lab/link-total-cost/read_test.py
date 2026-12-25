@@ -64,15 +64,16 @@ class Read(unittest.TestCase):
         self.assertEqual(r["peak_pss_mib"], 1.0)
 
     def test_main_threads_are_the_apps_ui_thread_and_the_renderers(self):
-        """The app's thread whose tid is its pid and each CrRendererMain; a worker thread is not a main thread."""
-        threads_app = {"10": [PKG[:15], 30], "11": ["OkHttp x", 20]}
+        """The app's thread whose tid is its pid and each CrRendererMain; a worker thread is not a main thread; the
+        relay's reader in the app is the thread named after the relay's address."""
+        threads_app = {"10": [PKG[:15], 30], "11": ["0.0.1:47100/...", 20]}
         threads_r = {"20": ["CrRendererMain", 40], "21": ["DedicatedWorker", 70]}
         samples = [{"t": 1, "device_ms": 1, "procs": [proc(PKG, 10, 50, threads=threads_app),
                                                       proc("com.google.android.webview:sandboxed_process0", 20, 110, threads=threads_r)]}]
         write_visit(self.root, "1-port-d0", samples, [], page(FILL, [FILL]))
         r = self.rows()[0]["visit"]
         self.assertEqual(r["main_s"], 0.7)
-        self.assertEqual(r["okhttp_s"], 0.2)
+        self.assertEqual(r["relay_reader_s"], 0.2)
 
     def test_the_fills_window_takes_the_samples_at_its_ends(self):
         """The fills' window: from the last sample not after the first ask to the first sample not before the last frame."""
