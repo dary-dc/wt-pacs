@@ -1013,6 +1013,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | WANTED-LIST-IN-PRODUCT-REVIEW | 12-25 01:20 | WANTED-LIST-IN-PRODUCT done | blind, §Reviews; not merged | 12-31 12:00 |
 | RELEASE-GATHER-7 (the coordinating session, 12-25: the reviewed changes that wait, on one branch with one gate, for one yes) | 12-25 01:20 | — | `claude/release-gather-7` from `claude/release-v0`, a draft PR into it | 12-26 20:00 |
 | RELEASE-GATHER-7-REVIEW | 12-25 01:20 | RELEASE-GATHER-7 done | blind, §Reviews; not merged | 12-31 12:00 |
+| FILL-NOT-ASKED-AGAIN-FLAKE (appended by GATE-ON-RELEASE-PRS, 12-25: `ask-during-fill` red once on the release's code, green on its rerun) | 12-25 01:30 | — | `claude/fill-not-asked-again-flake` from `claude/release-v0`, a draft PR into it | 12-29 12:00 |
+| FILL-NOT-ASKED-AGAIN-FLAKE-REVIEW (appended by GATE-ON-RELEASE-PRS, 12-25) | 12-25 01:30 | FILL-NOT-ASKED-AGAIN-FLAKE done | blind, §Reviews; not merged | 12-31 12:00 |
 
 ## The phone: one sitting
 
@@ -7889,3 +7891,12 @@ Blind, §Reviews. Attack a lost frame first (a list crossing a frame's end, a re
 ### RELEASE-GATHER-7-REVIEW
 
 Blind, §Reviews: each part equals its reviewed commit but for the conflicts named. Ends "ready to merge: branch, commit" or fix rows.
+
+### FILL-NOT-ASKED-AGAIN-FLAKE (appended by GATE-ON-RELEASE-PRS, 2026-12-25)
+
+*Found:* PR 849's gate run 51697083194, attempt 1, on `850e867ae`. That commit's code is `claude/release-v0` `2b7610d05`'s; only `gate.yml` and docs differ. `gate (product)` failed in `client/contract/run_wire.sh`: `FAIL: downloader: the fill completes without being asked again (63 of 120)`, `ask-during-fill (downloader): 2/3 checks passed` (`client/contract/ask-during-fill.html:99`). The other five clients passed 3/3. Attempt 2, on the same commit, was green. The release's own push run 51678818265 was also green. *Decides:* whether a reader's fill can stop after an ask made during it (a product defect), or only the test can (its timing).
+*Plan, simplest first.* (1) Run the page in a loop, 200 runs in CI on a workflow of the row's own branch (§CI machines), and count the red ones, with the server's and client's lines for each. (2) Red with the product's code: trace which side drops the rest of the fill, fix it by its design, and add a test that fails without the fix. (3) Red only from the test's wait: fix the wait to an event, never a longer timer. *Checked by:* 200 runs green after the fix, and the mutation red. Ends with the plain-prose explanation for the owner.
+
+### FILL-NOT-ASKED-AGAIN-FLAKE-REVIEW
+
+Blind, §Reviews.
