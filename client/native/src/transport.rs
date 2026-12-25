@@ -15,7 +15,7 @@ use wtransport::tls::{rustls::RootCertStore, Sha256Digest};
 
 pub const ALPN: &[u8] = b"wt-pacs/1";
 
-/// Half the 30 s idle timeout both ends default to, Chromium's interval. `docs/adr/transport-idle-sessions.md` §The native client.
+/// Half the 30 s idle timeout both ends default to. `docs/adr/transport-idle-sessions.md` §The native client.
 const KEEP_ALIVE: Duration = Duration::from_secs(15);
 
 /// The receive credit the client grants, in bytes; Chromium's by default. `docs/native/README.md` §8.6.
