@@ -4,6 +4,16 @@ heartbeat: 2026-12-25 20:21 UTC
 by: 5DPgLywE
 outputs: (none yet)
 
+## Plan
+
+Blind review of PR 896 (`claude/iphone-cell-kit` 388078c0f into `claude/app-shell-phone-cell`); decides whether it is ready or needs fix rows.
+1. Protocol: pushed before the first counted run (f223a8aff vs the CI runs' commits); the two amendments moved no bound.
+2. Rows: the committed dry-run rows are what the page says; the three faults recomputed from them with cell.py.
+3. Code: cell_test.py rerun here; mutants redone (alter, stall, kill each broken on purpose); nothing outside the brief changed; simpler form looked for.
+4. The owner's 12-25 16:35 rule: every step needing a phone or a Mac at hand is a defect; free ways only; name paid steps.
+5. The verdict's table applied to three made-up results, one a kill: does each lead where decision.md §4 says.
+6. CI on the tip read. Findings to docs/queue/IPHONE-CELL-KIT-REVIEW/findings.md; blockers append a fix row and its review.
+
 ## Resume
 
 2026-12-25 20:21 UTC: claimed. Next: the brief.
