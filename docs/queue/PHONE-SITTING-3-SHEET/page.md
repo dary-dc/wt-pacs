@@ -105,8 +105,8 @@ driver's README): 0.5 GB upper.
 Exactly the short-sitting page §Sitting C: its decision, predictions and rule (re-fixed 2026-12-22, δ = 0.05) as
 pre-registered there; Wi-Fi first (0 GB), then mobile (`--most-mb 3500`).
 *Ready when:* the tools at `claude/phone-controller-cell` `cd5b6c9e8` (PR 653, ready to merge by
-PHONE-CONTROLLER-CELL-FIX-REVIEW; also in `claude/release-gather-2`); the server image B5 (run 50968218403, the run
-sheet's checksums); **the lab host's TCP and UDP 4435 and 4436 reachable from the phone's networks** (B12, not known; the
+PHONE-CONTROLLER-CELL-FIX-REVIEW; also in `claude/release-gather-2`); the server image B13 (run 51819942493 on `claude/release-v0` `9c7399ff8`,
+with PR 803; the short-sitting page §Builds; *was* B5 to 2026-12-25); **the lab host's TCP and UDP 4435 and 4436 reachable from the phone's networks** (B12, not known; the
 owner's to open; the cell's checks read it and stop without it).
 *Steps:* §Sitting C's *On the host*, *Checks* and *Then*, in that order, then its read, one half at a time.
 

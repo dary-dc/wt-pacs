@@ -87,14 +87,23 @@ E-os − E-err; the verdict says so. G5 of the run sheet stands: I5–I8 have no
 | B2 | Cell S: `lab/phone/viewer_cells.py` on `claude/phone-short-sitting` (this row's draft PR), at the commit its review passes | built, tested, not reviewed | sitting 1's viewer cell waits |
 | B3 | The lab page's HTTPS origin (the run sheet's G1): `server/dev-server.py --cert --key` on `claude/phone-short-sitting` | built, tested here with a self-signed certificate, not reviewed, not tried on the host | sittings 2 and 4 run §7's own fallback: the reading cell in its three-arm form, measurement 2 not run; the fill, E and M not run |
 | B4 | The page's tree: `claude/phone-short-sitting` at its reviewed commit (it is over `claude/release-gather-studies`, which holds the page's build: GATHER-STUDIES) | GATHER-STUDIES-REVIEW running | sittings 2 and 4 wait |
-| B5 | The server image of sittings 2–4: the run sheet's §Builds, run 50968218403 (`0e3174c89`, dev features) | built, checksums in the run sheet | sittings 2–4 wait |
+| B5 | The server image of sittings 2–4: the run sheet's §Builds, run 50968218403 (`0e3174c89`, dev features). *Was* sitting C's too, to 2026-12-25: `0e3174c89` predates PR 803 (the loss bound's round fix), so sitting C uses B13. Sittings 2–4 keep B5: they run `--congestion bbr` only, and `loss_bound.rs` is built only for `bbr-bound` (`tuning.rs`'s `Congestion::BbrBound`) | built, checksums in the run sheet | sittings 2–4 wait |
 | B6 | The switch client with the close fix: `claude/native-switch-harness` `8cf66ed85` (NATIVE-HARNESS-CLOSE-FIX), CI run 51086969229, SHA-256 `e96136e54dfcdffeef325c09e7991f0885ac90e060b3001fa232a6d6e7a9a5e1` | built; its review NATIVE-HARNESS-CLOSE-FIX-REVIEW running. The run sheet's binary `79c3b84b…` closes before it dials and is **not** used. *Superseded 2026-12-24 (NATIVE-FIRST-VERSION-PHONE-ARM, review pending):* `8cf66ed85` pauses the reader for make-before-break's dial; sitting 3 uses `claude/native-first-version-phone-arm` `09deceb9c`, CI run 51666172183, SHA-256 `23bf891b90e4a115dfc351f4550039bc27f254facc19f6d887456474f383303a`. *Superseded 2026-12-24 (NATIVE-KEEP-ALIVE-ARM, review pending):* that build has no `--keep-alive-ms`; sitting 3 uses `claude/native-keep-alive-arm` `a8dd1c378` (D1 and E-os as `09deceb9c`'s, and E-os-ka), CI run 51673069305, SHA-256 `7a3616ad74da107d6079c2ddd3e538c69e41a665222fdfd48886b8dada027ea9` | sitting 3 waits |
 | B7 | `phone.py --conditions --arms` on `claude/phone-short-sitting` | built, tested, not reviewed | sitting 3 runs §5.3 whole (about 3 h, 4.8–6.5 GB) as two sittings of 24 rounds each, by seed |
 | B8 | The probe APKs (the run sheet's §Builds) | built | the probe and links do not run |
 | B9 | `claude/phone-decode-memory` `23048eb7b` (PR 606, ready to merge by its review) | ready | E and M wait |
 | B10 | HTTP3-SWITCH-EMULATED done, saying *yes* | running | sitting 6 does not run |
 | B11 | Cell C and `lab/phone/controllers.py` on `claude/phone-controller-cell` (PHONE-CONTROLLER-CELL's draft PR), at the commit its review passes | built, tested, not reviewed | sitting C waits |
+| B13 | The server image of sitting C (2026-12-25, SITTING-C-IMAGE-AFTER-BOUND-FIX): the release's own `image.yml`, run 51819942493 on `claude/release-v0` `9c7399ff8cb266d24881b6a4f29b3b06b59ee5c2` (holds PR 803's merge `3165cea92`), dev set (`SERVER_FEATURES="telemetry lab-levers lab-classify lab-frame-cache"`, as B5's); `ghcr.io/dary-dc/wt-pacs-server:9c7399ff8cb266d24881b6a4f29b3b06b59ee5c2-dev`, index `sha256:a1a907dd92e3a5d68e4974d3c73a7f2e6456a2f9bf7220246380c55dfadab6b2`; image id amd64 `sha256:788c1798a6a317b22b6ddc4cde3f8adfa08b9c76be5771acaa0bdf0242dee3de`, arm64 `sha256:21c0d359cdbcb0349e04501b79decfe33177e7f14b8c706ba2100a13c7d860f0` | built, all four jobs green; checked below | sitting C waits |
 | B12 | The lab host's TCP and UDP ports 4435 and 4436 reachable from the phone's networks, as 4434 is | not known; sitting C's checks read it | sitting C waits on the owner opening them |
+
+B13 checked (*measured*, 2026-12-25, from a cloud container, not the host): the run's build logs print `writing image` with
+B13's two image ids, and each platform manifest under the index names that id as its config; the registry served the index to an
+anonymous pull. The amd64 `series-server`, taken from its layer (SHA-256
+`83ac21f76e9fa38a9c20b412d00efa0a6f856cb5bd50f9c3610e46503d9e850a`), lists `bbr`, `cubic-restart` and `bbr-bound` under
+`--congestion` and carries both path-row and loss-trace variable names; the arm64 binary was not run; neither image was run under docker here.
+`deploy/seccomp-uring.json` is the same at `0e3174c89` and `9c7399ff8` (`git diff --stat`: empty); `deploy/server-start.sh`
+adds only `VISIT_REPORTS`, off unless set. On the host: `docker pull` B13's tag, then `docker image inspect -f '{{.Id}}'` equals its image id for the host's arch.
 
 Fetch, check, and install exactly as the run sheet §Builds says (`gh run download ... && sha256sum -c SHA256SUMS`), and for
 B6 `gh run download 51673069305 -R dary-dc/wt-pacs -D $OUT/builds` with `sha256sum` of the binary compared with B6's line (the run superseding it, corrected 2026-12-24).
@@ -228,7 +237,7 @@ relay's five forms, whose loss is random or a shallow tail-drop (STAND-IN-AUDIT 
 
 **The cell.** The product's viewer (`lab/phone/viewer_cells.py` cell C, README §Cell C, on `claude/phone-controller-cell`)
 on `dbts_a1`'s exact series (56 frames, ≈ 69 MB, 1.23 MB a frame: `docs/htj2k-tiles.md`), each open asking slice 40 the
-moment the first picture shows, then filling. Three servers on the lab host, one image (B5), one series, alone on the host,
+moment the first picture shows, then filling. Three servers on the lab host, one image (B13; *was* B5 to 2026-12-25, which predates PR 803's loss-bound fix), one series, alone on the host,
 each started with its own `--congestion`, each with its own page origin; one open of each a pair, 12 pairs, each block of six
 pairs every order of the three once, the block's orders drawn from the seed. **Wi-Fi first** (`--wifi`, seed 20261222, no
 mobile data), **then mobile** (Wi-Fi off by hand, seed 20261223). Three warm-ups a half, one a server, not counted.
@@ -282,9 +291,11 @@ are reported per controller. Fewer than 10 complete pairs on a link: that link's
 rule is applied to the other link alone, marked **provisional**.
 
 **On the host** (holds it; the deploy down as sitting 2's; the run sheet's §The lab host for `$img`, `$studies`,
-`$LAB_NAME` and the seccomp file; `$ADDR` the page server's bind address as §The page server writes it):
+`$LAB_NAME` and the seccomp file, but `$img` is B13; `$ADDR` the page server's bind address as §The page server writes it):
 
 ```bash
+img=ghcr.io/dary-dc/wt-pacs-server:9c7399ff8cb266d24881b6a4f29b3b06b59ee5c2-dev
+docker pull $img && docker image inspect -f '{{.Id}}' $img   # B13's image id for the host's arch, else stop
 upc() {  # upc <port> <controller>
   docker run -d --name srv-$1 --network host --security-opt seccomp=$HOME/sitting/seccomp-uring.json \
     --ulimit memlock=8388608:8388608 --ulimit nofile=65535:65535 -e SERIES=dbts_a1 -e WT_URL="https://$LAB_NAME:$1/" \
