@@ -4,6 +4,17 @@ heartbeat: 2026-12-25 15:38 UTC
 by: TLoqQZXd
 outputs: (none yet)
 
+## Plan
+
+Decided: one branch `claude/release-gather-9` from `claude/release-gather-7` `d6cd8154b` (PR 854 not merged), holding 839, 858, 872, 827, 877 at their reviewed commits; not merged into the release.
+1. Each reviewed commit still the PR's head? Moved: named, left out.
+2. 877 first checked: nothing under client/, server/, common/, deploy/; no lab crate/package in the product's workspace, image or gate prerequisites. Else left out.
+3. Each PR's own tests run on the starting tip without its change: they must fail (shown), else named.
+4. Merge `--no-ff` one by one (872, 858, 839 with ASK-DEPTH-BELOW-FOUR's evidence 72c082e7f, 827, 877), conflicts as the union, named in the merge commit.
+5. `scripts/gate.sh --brief` on the tip (CI did not run until the draft PR's run is read); line docs within size on the tree merged onto the release.
+6. Draft PR into `claude/release-v0`: a line each, 839's cost at 16 against 4 in bytes and time for small and large frames (derived).
+Checked by: each test red without its change, gate green at the tip.
+
 ## Resume
 
 2026-12-25 15:38 UTC: claimed. Next: the brief.
