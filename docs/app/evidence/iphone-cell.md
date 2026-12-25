@@ -117,3 +117,56 @@ phone's.
 
 No secret, no signing identity and no address is in the repository: the team, the phone and the Mac's address are
 given to the commands at run time.
+
+## By hand: what the owner does, step by step
+
+*Theory until a phone has run it: the simulator's dry run (§Dry run) runs every step but 1–6 and the phone's own
+commands (`devicectl`, `xctrace` on a device, `sign.sh`).* Needs: an iPhone 11 or newer on iOS 26 or 27 and its cable;
+a Mac with Xcode 26 or newer and its iOS platform, Homebrew, an Apple Account; one Wi-Fi for both that lets its devices
+reach each other. About two hours with the phone unlocked (*derived* from the deadlines: 16 arm-rounds, each a fill of at
+most 10 min and steps of about 2 min; not timed on a phone).
+
+1. **The Mac's tools**, once:
+   ```bash
+   brew install coreutils gnu-sed openssl@3 rustup
+   export PATH="$(brew --prefix coreutils)/libexec/gnubin:$(brew --prefix gnu-sed)/libexec/gnubin:$PATH"
+   git clone https://github.com/dary-dc/wt-pacs.git && cd wt-pacs && git checkout <the kit's commit, §Dry run>
+   rustup toolchain install 1.97.0 --profile minimal && rustup default 1.97.0
+   python3 lab/safari-session/macos_build.py
+   cargo build --release --no-default-features -p series-server
+   (cd lab && cargo build --release -p loopback-relay)
+   bash client/transport/ts/build.sh --product
+   ```
+2. **The series**: the `demo-series` artifact of the dry run's workflow run (its page on GitHub, *Artifacts*), unpacked
+   into `demo/`, then `(cd demo && sha256sum -c SHA256SUMS)`; or made again with `scripts/demo-series.sh demo dbts_a1 dbts_b_max`.
+3. **The phone for development**: cable it, tap *Trust*; in Xcode › Settings › Accounts add the Apple Account (a
+   *Personal Team* appears); on the phone Settings › Privacy & Security › Developer Mode on, restart. **The profile**: in
+   Xcode, File › New › Project › iOS › App, any name, a bundle identifier of your own (`BUNDLE` below, say
+   `net.wtpacs.viewershell.<initials>`), team the Personal Team; pick the phone and Run once; on the phone Settings ›
+   General › VPN & Device Management › trust the developer; delete that app from the phone. `sign.sh` finds the profile
+   by `BUNDLE`.
+4. **The phone's and the Mac's names**: `xcrun devicectl list devices` gives the phone's identifier (`DEVICE`);
+   `ipconfig getifaddr en0` the Mac's Wi-Fi address (`ADDR`). Neither is written anywhere in the repository.
+5. **The run's authority on the phone**, once: `OUT=$PWD/out/phone lab/viewer-shell/ios/cell.sh --authority` prints
+   `out/phone/cert/ca.pem`; AirDrop it to the phone, then Settings › General › VPN & Device Management › install it, and
+   Settings › General › About › Certificate Trust Settings › full trust on for *wt-pacs iPhone cell*. Its key stays in
+   `out/phone/cert/` on the Mac; delete the profile from the phone after the sitting.
+6. **The phone for the sitting**: charging; Auto-Lock *Never* (Settings › Display & Brightness); other apps closed;
+   Safari's tabs closed. The Mac: let `python3` and `series-server` take incoming connections when the firewall asks.
+7. **The sitting**:
+   ```bash
+   DEVICE=<id> ADDR=<address> BUNDLE=<bundle id> OPENSSL="$(brew --prefix openssl@3)/bin/openssl" OUT=$PWD/out/phone \
+     lab/viewer-shell/ios/cell.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json demo/dbts_b_max.sbnd demo/dbts_b_max.metadata.json
+   ```
+   At the shell's first launch the phone asks to find devices on the local network: *Allow*. If Safari does not open by
+   itself, the command prints the address to open and waits for Enter. Touch nothing else until it prints its verdict.
+8. **Kills the phone kept**: Settings › Privacy & Security › Analytics & Improvements › Analytics Data, each
+   `JetsamEvent-<date>` of the sitting's hours, shared to the Mac into `out/phone/jetsam/`.
+9. **The verdict and the rows**: `python3 -I lab/viewer-shell/ios/cell.py out/phone` prints the table's verdict. To
+   keep the rows, take the address out first, then commit only these:
+   ```bash
+   sed -i "s/$ADDR/ADDR/g" out/phone/reports.jsonl
+   mkdir -p docs/app/evidence/iphone-cell/phone-<date> && cp -R out/phone/visits.jsonl out/phone/reports.jsonl out/phone/mem/*.tsv \
+     out/phone/jetsam docs/app/evidence/iphone-cell/phone-<date>/
+   ```
+   The `.trace` files hold every process on the phone: they stay on the Mac.
