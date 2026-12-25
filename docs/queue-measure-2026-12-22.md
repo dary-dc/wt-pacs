@@ -1185,6 +1185,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | RUST-APP-FLICK-REVIEW | 12-25 22:40 | RUST-APP-FLICK done | blind, §Reviews; merge rule as the newest Amendment allows | 12-29 23:00 |
 | RUST-APP-TRIAL-FIX (appended by RUST-APP-TRIAL-REVIEW, 12-25: B1 the lab lock, M1 the crop and the fitted paint, M2, M3 the drag check) | 12-25 20:15 | — | `claude/rust-app-trial`, commits on PR 901 | 12-28 20:00 |
 | RUST-APP-TRIAL-FIX-REVIEW | 12-25 20:15 | RUST-APP-TRIAL-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
+| SERVER-TEST-PORT-PAIR (appended by RUST-APP-TRIAL-FIX-REVIEW, 12-25: a server test failed on a TCP port another socket held) | 12-25 23:45 | — | `claude/server-test-port-pair` from `claude/release-v0`; a draft PR into it | 12-29 20:00 |
+| SERVER-TEST-PORT-PAIR-REVIEW | 12-25 23:45 | SERVER-TEST-PORT-PAIR done | blind, §Reviews; not merged | 12-29 23:00 |
 | UNDER-PAGE-WHOLE (the app-routes session, 12-25: the whole route where our page keeps only its controls) | 12-25 14:45 | — | `claude/under-page-whole` from `claude/paint-under-page-android`; a CI job on the emulator and the simulator, one evidence page; a draft PR into it | 12-28 20:00 |
 | UNDER-PAGE-WHOLE-REVIEW | 12-25 14:45 | UNDER-PAGE-WHOLE done | blind, §Reviews; not merged | 12-29 20:00 |
 | UNDER-PAGE-WHOLE-FIX (appended by UNDER-PAGE-WHOLE, 12-25: Wi-Fi off in a fill held the app's view 30 s, until the native session's idle timeout ended it) | 12-25 17:40 | UNDER-PAGE-WHOLE done | `claude/under-page-whole-fix` from `claude/under-page-whole`; its CI job's `change` visit; a draft PR into it | 12-30 20:00 |
@@ -9249,6 +9251,24 @@ file say. RUST-APP-DRAG, if running, merges this branch's tip before its review.
 ### RUST-APP-TRIAL-FIX-REVIEW
 
 As §Reviews: B1's function rerun on both commits, the fit step's rows recomputed, M3's check mutated (attempt 2's rows of 51817083202 must fail it), nothing else in the trial changed.
+
+### SERVER-TEST-PORT-PAIR (appended by RUST-APP-TRIAL-FIX-REVIEW, 2026-12-25)
+
+*Plan.* Seen: `scripts/gate.sh --parts lab,native` on `claude/rust-app-trial` `50b7ed665` failed once in
+`cargo test -p series-server --features lab-levers` on `a_websocket_session_of_a_paired_view_reads_the_exact_file`:
+`bound: WebSocket listener (TCP) on 127.0.0.1, port 35111 ... Address already in use (os error 98)`; the same test
+passed 3 of 3 alone (log: `docs/queue/RUST-APP-TRIAL-FIX-REVIEW/gate.log`). Cause (*theory*): with `wt_port: 0`,
+`BoundServer::bind` takes a free UDP port for QUIC, then binds the WebSocket's TCP listener on the same number, which
+another test's TCP socket may already hold. *Decides:* whether the release's server tests can fail for a port they did
+not choose. *Options, simplest first:* (a) the tests' `serving` helper binds again on that error, a few times; (b) the
+server, given port 0, binds TCP first and QUIC on its number, retrying the pair; (c) leave it, if a count shows it under
+one in several hundred gate runs. A fixed port's behaviour in the product stays as it is; (b) only if it removes more
+than it adds. *Checked by:* the failure forced (a socket held on the next number, as the held-port test does), failing
+before and passing after; the server tests 200 times on a standard runner, as the downloader's were (PR 893); gate.
+
+### SERVER-TEST-PORT-PAIR-REVIEW
+
+As §Reviews: the forced failure rerun on both commits, the 200 runs read, nothing else changed.
 
 ### UNDER-PAGE-WHOLE (the app-routes session, 2026-12-25)
 
