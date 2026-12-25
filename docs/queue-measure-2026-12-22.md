@@ -88,6 +88,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | WKWEBVIEW-PAINT-STEPS-REVIEW | 12-25 02:20 | WKWEBVIEW-PAINT-STEPS done | blind, §Reviews; not merged | 12-29 20:00 |
 | OLD-WEBVIEW-SLIDER (appended by APP-FEATURES-PROBE-2, 12-25: §6 item 13, no x86_64 WebView 120 to 123 in Chromium's snapshots) | 12-25 02:20 | APP-FEATURES-PROBE-2 done | `claude/app-features-by-route`, `lab/devices/features-probe/`, a dated section of `features-by-route/probe.md` | 12-29 12:00 |
 | OLD-WEBVIEW-SLIDER-REVIEW | 12-25 02:20 | OLD-WEBVIEW-SLIDER done | blind, §Reviews; not merged | 12-29 20:00 |
+| OLD-WEBVIEW-SLIDER-FIX (appended by OLD-WEBVIEW-SLIDER-REVIEW, 12-25: B1, the Android 15 preview images ship WebView 120 and 122) | 12-25 03:50 | — | `claude/app-features-by-route`, commits on PR 838 | 12-29 12:00 |
+| OLD-WEBVIEW-SLIDER-FIX-REVIEW | 12-25 03:50 | OLD-WEBVIEW-SLIDER-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | WKWEBVIEW-HASHES-UNTRUSTED (appended by APP-FEATURES-PROBE-FIX, 12-25: every iOS WebTransport arm ran with the run's CA trusted, so whether WKWebView takes `serverCertificateHashes` is not answered) | 12-25 03:05 | — | `claude/app-features-by-route`, `lab/devices/features-probe/`, a dated section of `features-by-route/probe.md` | 12-29 12:00 |
 | WKWEBVIEW-HASHES-UNTRUSTED-REVIEW | 12-25 03:05 | WKWEBVIEW-HASHES-UNTRUSTED done | blind, §Reviews; not merged | 12-29 20:00 |
 | IOS-PAGE-THREADS (the coordinating session, 12-24: why a page inside an iPhone app cannot share memory between threads, and whether it can) | 12-24 22:30 | — | `claude/ios-page-threads` from `claude/release-v0`; a section of `docs/native/evidence/ios-shell.md`, a draft PR into it | 12-26 20:00 |
@@ -7751,6 +7753,15 @@ Blind, §Reviews: each round's beats and silences recomputed from the raw rows a
 ### OLD-WEBVIEW-SLIDER-REVIEW
 
 Blind, §Reviews: the listing re-read, each cell against its pre-registered line.
+
+### OLD-WEBVIEW-SLIDER-FIX (appended by OLD-WEBVIEW-SLIDER-REVIEW, 2026-12-25)
+
+*Found:* `docs/queue/OLD-WEBVIEW-SLIDER-REVIEW/findings.md` B1: `google_apis` `x86_64-VanillaIceCream_r01`/`_r02` ship WebView 120.0.6099.193 and `_r03` 122.0.6225.0 (*measured*, the row's `image-webview.sh`), unlisted but served; `probe.md` §Item 13's "no image ships 120 to 123" is refuted. *Decides:* as OLD-WEBVIEW-SLIDER's, whether C8 and C9 show on a real WebView 120 to 123.
+*Plan, simplest first.* (1) Correct in place (the model: `docs/adr/disk-access.md` §2): `probe.md` §Item 13's listing, table, verdict, limits (the tags read, m2) and plain words; `features-by-route.md` C8's line; the line doc; the review's rows into `probe/old-webview/`. (2) Brief part (2) of OLD-WEBVIEW-SLIDER on `x86_64-VanillaIceCream_r01` (120): pre-registered in `probe.md` and pushed before the first counted run; the image is not in the SDK's XML, so the job unpacks the zip under `$ANDROID_HOME/system-images/android-VanillaIceCream/google_apis/x86_64` itself (if the emulator refuses it, the row says so with the log and stops at (1)); the control a stock API 36 image's WebView (135 or later, version read first); three rounds interleaved; behaviour only (§Rules of this file, *CI machines*). A preview OS, not a released Android: every result says so. *Checked by:* the review re-reading each screenshot and slider value against its pre-registered line.
+
+### OLD-WEBVIEW-SLIDER-FIX-REVIEW
+
+Blind, §Reviews: the correction in place, the image's WebView in the run's log, each cell against its pre-registered line.
 
 ### WKWEBVIEW-HASHES-UNTRUSTED (appended by APP-FEATURES-PROBE-FIX, 2026-12-25)
 
