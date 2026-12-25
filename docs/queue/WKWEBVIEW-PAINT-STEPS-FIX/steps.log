@@ -1,0 +1,35 @@
+rc=1  python3 scripts/check_links.py
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 522 files, 5339 links, 6498 backticked paths (439 named beside their commit or removal); 3 unresolved
+rc=0  node client/viewer/screen.test.mjs
+rc=0  node client/viewer/slider.test.mjs
+rc=0  node client/viewer/touch.test.mjs
+rc=0  node client/viewer/viewer-names.test.mjs
+rc=0  node client/viewer/one-port.test.mjs
+rc=0  node client/viewer/check.mjs --series $T/grey.sbnd --decoder htj2k --client ts --cine
+rc=0  node client/viewer/check.mjs --series $T/grey.sbnd --decoder htj2k --client ts --preset on-demand
+rc=0  node client/viewer/check.mjs --series $T/grey.sbnd --decoder htj2k --phones
+rc=0  node client/viewer/check.mjs --series $T/grey.sbnd --decoder htj2k --leave
+rc=0  node client/viewer/check.mjs --series $T/grey.sbnd --decoder htj2k --cine --tabs
+rc=0  node client/viewer/level-check.mjs
+rc=0  node client/viewer/finger-check.mjs
+rc=0  node client/viewer/series-check.mjs
+rc=124  node client/viewer/fallback-check.mjs
+  FAIL once UDP passes, the page still opens over the WebSocket (WebTransport, first picture 153 ms, 40/40 frames exact, 0 re-dials)
+  ok  and its probe forgets the host: the next page dials WebTransport (WebTransport, first picture 148 ms, 40/40 frames exact, 0 re-dials)
+a session gone silent
+rc=0  node client/viewer/early-key-check.mjs
+rc=1  node client/viewer/crafted.mjs
+FAIL: a plain link, a transport file naming undefined, without WebTransport did not dial client ws
+FAIL: a dialling link, a transport file naming ts, without WebTransport did not dial client ws
+crafted links: 5 failing
+--- release-v0's viewer.js (2b7610d05) vs this branch's, interleaved
+base rc=1 crafted.mjs fails=10
+base rc=124 fallback-check.mjs fails=3
+fix rc=1 crafted.mjs fails=10
+fix rc=124 fallback-check.mjs fails=3
+base rc=1 crafted.mjs fails=10
+base rc=124 fallback-check.mjs fails=3
+fix rc=1 crafted.mjs fails=10
+fix rc=124 fallback-check.mjs fails=3
