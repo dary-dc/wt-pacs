@@ -408,7 +408,8 @@ becomes a rewrite. It is the right answer on iOS if the iPhone sitting refutes �
    a keep-alive, on Wi-Fi lost with a frame half received (*NM* §5.3, with the keep-alive arm added).
 3. The page kept in a WKWebView on one iPhone: peak memory and any kill at a study's fill, the single-threaded decode
    time a frame against Safari's on the same phone, the WebGL2 paint at steps and jumps, a return after 30 s away. No
-   iPhone is at hand: iOS waits on one.
+   iPhone is at hand: iOS waits on one. A borrowed iPhone and a Mac meet every need of it at $0 (memory sampled, one phone's answer); no let phone was found to read the web
+   process's memory or to return the app's own files; AWS Device Farm's free trial may give the rest, once its console lists an iPhone on iOS 26 or 27 and the kit logs to the device log (corrected 2026-12-25) ([`iphone-by-the-minute.md`](evidence/iphone-by-the-minute.md), *source*, nothing tried).
 4. The page's dial on `change` (`cfg.networkChange` `"redial"`) on the Android phone: when it fires against the OS's
    move, and the wait it gives on Wi-Fi lost. No build; it decides how much Android's native noticing is worth, and
    whether the Android part is built for its own gain (slow) or as where the shared part is tried (fast, §1).
