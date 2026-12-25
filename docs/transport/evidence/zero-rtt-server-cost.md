@@ -66,7 +66,7 @@ anywhere, or `tokens` from `base` outside the crowded column. A new reader is th
 | --- | --- | --- | --- | --- |
 | 1. tickets offer 0-RTT: `tls.max_early_data_size = u32::MAX` in `build_endpoint` | `1671b667d` | 1 and a comment | none | none new: resumption is stateful already, rustls's default store of 256 sessions, two a connection (*source*, `rustls/src/server/builder.rs:113`, `:123`) |
 | 2. `into_0rtt()` on `wt-pacs/1`; before the handshake completes only `request_frame` and `stream_frames` are taken, any other message ends the session | `f3f2ae70f`, and `769bfee3a` (below) | 27 added, 6 removed, 6 of them comments | none (`futures-util`, already one) | none a client beyond today's session; a replay's, below |
-| 3. address tokens: quinn-proto's `bloom` feature | `7fe0b3833`, `Cargo.lock` at `5d666e138` | one feature and a comment | `fastbloom` 0.17.0 and `siphasher` 1.0.6, both MIT or Apache-2.0; `fastbloom` has no `unsafe`, `siphasher` 12 `unsafe` lines (read, 2026-12-25) | 8 B a token used while the log is a hash set, bounded at 10 MiB for the whole server, then fixed (`bloom_token_log.rs:252`, *source*); two tokens of about 60 B sent a connection (*not measured*) |
+| 3. address tokens: quinn-proto's `bloom` feature | `7fe0b3833`, `Cargo.lock` at `5d666e138` | one feature and a comment | `fastbloom` 0.17.0 and `siphasher` 1.0.6, both MIT or Apache-2.0; `fastbloom` has no `unsafe`, `siphasher` 12 `unsafe` lines (read, 2026-12-25). *Corrected 2026-12-25:* five, not two: `fastbloom` brings `foldhash` 0.2.0 (Zlib), `libm` 0.2.16 (MIT) and `portable-atomic` 1.15.0 (MIT or Apache-2.0) into the shipped server (`cargo tree -i`), lines naming `unsafe` 13, 61 and 808 (grep, not read); `deploy/THIRD_PARTY_NOTICES` 169 crates to 174 | 8 B a token used while the log is a hash set, bounded at 10 MiB for the whole server, then fixed (`bloom_token_log.rs:252`, *source*); two tokens of about 60 B sent a connection (*not measured*) |
 
 **What fails if a change is wrong, found while building it:** with change 2 the server may close a raw session before its handshake completes, and such a close reaches the client as `APPLICATION_ERROR` with its code and reason dropped (RFC 9000 §10.2.3); the existing test `under_root_a_raw_session_is_refused_as_a_bad_series_name` failed on it, and the refusal now waits for the handshake (`769bfee3a`, after the counted run, on a path it did not take: the run served `--series`). A reader whose early data is rejected (its ticket gone with a restart, another server process, or the store's 256 places full) falls back to a full handshake and asks again: no gain, no loss.
 
@@ -329,7 +329,7 @@ first byte stays 1 `R` sooner.
 ## For the owner, in plain words
 
 You said whether we take 0-RTT depends on the three server changes. They are built, each on its own, and they are
-small: about thirty lines and two small libraries. Measured on a test link, with the native client keeping what the
+small: about thirty lines and five small libraries (two, I first wrote: three more come with one of them). Measured on a test link, with the native client keeping what the
 server gave it last time, the first byte of the first picture arrives one round trip sooner when the reader has used
 this server before, and on a busy server the tokens save a round trip by themselves. That gain lasts only while the
 server still remembers the reader: it keeps room for about 128 recent visits by anyone, so a reader coming back
