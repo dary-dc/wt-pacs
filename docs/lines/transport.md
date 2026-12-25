@@ -115,7 +115,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   `claude/work-ledger:docs/queue/PHONE-SHORT-SITTING/page.md`; their tools #627, reviewed.
 * T1 on the phone: `bbr` against `cubic-restart` and `bbr-bound`, sitting C of the short sittings' page, cell C and
   `lab/phone/controllers.py` (#653). Owed: the lab host's ports 4435–4436 open; not run.
-* Keep-alive on a phone, cell K (#917): the deploy's pair or not, [pre-registered](../transport/evidence/keep-alive-on-a-phone.md).
+* Keep-alive on a phone (#917): re-scoped 12-25 onto the native client's own keep-alive (Chromium pings, so the server's is moot), [pre-registered](../transport/evidence/keep-alive-on-a-phone.md); owes its three tools (§5) before it runs.
 * The sent-bytes ratio on a phone (#633: `bbr` sends about twice what a 150 ms path holds; [sent-bytes](../transport/evidence/sent-bytes.md) §9).
 
 ## Waits for the owner
