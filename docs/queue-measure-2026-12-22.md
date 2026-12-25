@@ -128,6 +128,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | NATIVE-KEEP-ALIVE-ARM-FIX-REVIEW (appended by NATIVE-KEEP-ALIVE-ARM-REVIEW, 12-24) | 12-24 22:25 | NATIVE-KEEP-ALIVE-ARM-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 | NATIVE-KEEP-ALIVE-LATE-ROUTE (appended by NATIVE-KEEP-ALIVE-ARM-FIX, 12-24: the keep-alive cell's control lived) | 12-24 23:50 | NATIVE-KEEP-ALIVE-ARM-FIX-REVIEW done | `claude/native-keep-alive-late-route` from `claude/native-keep-alive-arm`'s reviewed commit, a draft PR into it | 12-28 12:00 |
 | NATIVE-KEEP-ALIVE-LATE-ROUTE-REVIEW | 12-24 23:50 | NATIVE-KEEP-ALIVE-LATE-ROUTE done | blind, §Reviews; not merged | 12-28 20:00 |
+| NATIVE-C0-FILL-MOVES (appended by NATIVE-KEEP-ALIVE-LATE-ROUTE, 12-25: C0's fill no longer dies on the netem emulation) | 12-25 00:30 | — | `claude/native-c0-fill-moves` from `claude/native-keep-alive-late-route`'s tip, a draft PR into it | 12-28 20:00 |
+| NATIVE-C0-FILL-MOVES-REVIEW | 12-25 00:30 | NATIVE-C0-FILL-MOVES done | blind, §Reviews; not merged | 12-29 12:00 |
 | ZERO-RTT-ARM (appended by PHONE-PLAN-NATIVE, 12-24: 0-RTT cannot run, the server refuses it) | 12-24 20:35 | NATIVE-TRANSPORT-DECISION-REVIEW done | a verdict in its status file, and only if it builds, `claude/zero-rtt-arm` from `claude/native-shared-switch-parts`, draft PR into it | 12-29 12:00 |
 | ZERO-RTT-ARM-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 20:35 | ZERO-RTT-ARM done | blind, §Reviews; not merged | 12-29 20:00 |
 | RECONNECT-CASES-HOW-OFTEN (the coordinating session, 12-24: the owner asks how common the cases are that only a reconnect serves) | 12-24 15:30 | — | `claude/reconnect-cases` from `claude/release-v0`, a page and a draft PR into it | 12-27 12:00 |
@@ -7164,6 +7166,29 @@ time quoted as a phone's. Ends with the plain-prose explanation for the owner.
 ### NATIVE-KEEP-ALIVE-LATE-ROUTE-REVIEW
 
 Blind, §Reviews. Attack first whether the delay makes every C0 round the case §1.6 means, and whether the arm follows.
+*Noted by NATIVE-KEEP-ALIVE-LATE-ROUTE (12-25):* no delay was built; the row took the amendment's simpler form (`emulated.py`'s
+`lost-0` fill on a netem runner). Attack instead whether that choice followed the amendment, and whether the third row follows.
+
+### NATIVE-C0-FILL-MOVES (appended by NATIVE-KEEP-ALIVE-LATE-ROUTE, 2026-12-25)
+
+*Found* (`docs/native/evidence/client-keep-alive-netem.md` on `claude/native-keep-alive-late-route`): on `emulated.py`'s
+`lost-0` loss-0 fill, the cell where C0 died in 19 of 20 at `b76b09bcc` (12-22), C0 moved by itself in 20 of 20 at
+`b231eb140`, its first datagram from `cell` 109–134 ms after Wi-Fi lost (a probe, *theory*). *Decides:* whether the
+phone's sitting N runs C0 fill rounds again (`native-migration.md` §5.3 runs none, on `migration-arms-emulated.md`'s
+"C0 is a dead arm during a fill"), and that finding's scope.
+*Plan, simplest first.* (1) A page pre-registered and pushed before the first counted run: C0 alone on that cell, two
+builds interleaved on one runner in a seeded order, 20 rounds — the client and server at `b76b09bcc` against both at
+`b231eb140` (one workflow, two `--bin` directories). (2) If they differ, the server's quinn-proto patch (`ad291e2c1`)
+alone: the new client against the server with and without it; else the client's commits halved until one moves C0.
+(3) The verdict changes the one line of `migration-arms-emulated.md` and of *NM* §5.3 it moves; if C0's fill now moves by
+itself on the build N runs, C0 fill rounds return to N's schedule (`phone.py`, held by `phone_test.py`, mutated, and
+Sitting 3's GB and minutes corrected in place). *Checked by:* the old build reproduces 12-22's deaths first (else the
+runner is the cause, said so); a capture of who sent first; emulation behaviour only, no time quoted as a phone's.
+Ends with the plain-prose explanation for the owner.
+
+### NATIVE-C0-FILL-MOVES-REVIEW
+
+Blind, §Reviews. Attack first whether the old build reproduced the deaths on the same runner, and whether the change named is the cause and not the machine.
 
 ### ZERO-RTT-ARM (appended by PHONE-PLAN-NATIVE, 2026-12-24)
 

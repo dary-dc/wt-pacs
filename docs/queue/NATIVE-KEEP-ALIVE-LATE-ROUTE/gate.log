@@ -1,0 +1,34 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+== the container lacks the WASM build tools (wasm-pack, wasm32 target): scripts/gate.sh --quick stopped at prerequisites (above); the steps this change touches, run by hand:
+== scripts/comment_budget.sh
+comment budget ok
+exit 0
+== python3 scripts/check_links.py
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 506 files, 5277 links, 6303 backticked paths (422 named beside their commit or removal); 3 unresolved
+exit 1
+== scripts/check_personal_paths.sh
+lab/switch-client/rows/2026-12-24-keep-alive/9-E-err/server.log:3:series=/home/user/wt-pacs/lab/switch-client/rows/2026-12-24-keep-alive/9-E-err/series/s.sbnd
+lab/switch-client/rows/2026-12-24-keep-alive/9-E-err/server.log:10:[2m2026-12-24T22:36:37.638788Z[0m [32m INFO[0m [2mseries_server::transport::banner[0m[2m:[0m series-server ready (Media-complete) [3mwt_url[0m[2m=[0mhttps://10.9.0.1:4433/ [3mseries[0m[2m=[0m/home/user/wt-pacs/lab/switch-client/rows/2026-12-24-keep-alive/9-E-err/series/s.sbnd
+a personal path above: take it from the environment, or make it relative to the repository
+exit 1
+== python3 lab/switch-client/keep_alive_rows_test.py
+ok   emulated.py's layout, two runs in order: [['0', 'C0-ka', 'done', '5', '0.0', '1500'], ['0', 'C0', 'timeout', '5', '0.0', '-']]
+ok   keep_alive_cell.sh's layout: [['3', 'E-err', 'done'], ['3', 'C0', 'done']]
+exit 0
+== python3 lab/switch-client/emulated_rows_test.py
+ok   it lands 690 ms after the switch (690)
+ok   the wait runs from its first ask, 100 ms (100)
+ok   it lands 300 ms after the switch (300)
+exit 0
+== python3 lab/switch-client/phone_test.py
+ok: Wi-Fi was off when the signal came
+ok: Wi-Fi on and the setting as it was ({'wifi_on': '1', 'mobile_data_always_on': '1', 'client_s': 30, 'always_on_shown': '1', 'lag_left': 0, 'dumpsys': 2})
+ok: the exit says the signal (143)
+exit 0
+== line docs
+line docs checked
+== the three unresolved links (docs/av1/queue.md, docs/cloud-queue.md) and the personal paths (rows/2026-12-24-keep-alive server.log) are in files this branch does not touch: at the base 311508523 as they are here
