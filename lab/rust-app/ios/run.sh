@@ -50,7 +50,7 @@ visit() {
   keep "$dir" first
   until_rows "sum(1 for r in rows if 'frame' in r) >= $COUNT" 300 || echo "not every frame within 300 s" >>"$dir/timeout.txt"
   keep "$dir" fill
-  until_rows "any('ownDrag' in r for r in rows)" 60 || echo "no own drag within 60 s" >>"$dir/timeout.txt"
+  until_rows "any('ownDrag' in r for r in rows)" 90 || echo "no own drag within 60 s" >>"$dir/timeout.txt"
   sleep 4
   keep "$dir" drag
 
@@ -64,5 +64,5 @@ visit() {
   echo "$name: $(head -c 200 "$dir/return/rows.json" 2>/dev/null || echo none)"
 }
 
-visit plain '{"ownDragAfter": 3}'
-visit alter '{"ownDragAfter": 3, "alter": true}'
+visit alter '{"ownDragAfter": 15, "alter": true}'
+visit plain '{"ownDragAfter": 15}'

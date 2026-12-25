@@ -14,7 +14,7 @@ use slint::{ComponentHandle, Image, Rgba8Pixel, SharedPixelBuffer, Timer, TimerM
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
-use std::sync::{mpsc, Mutex};
+use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 slint::include_modules!();
@@ -22,14 +22,12 @@ slint::include_modules!();
 /// Logical px the label and the slider take under the frame.
 const CONTROLS: f32 = 140.0;
 
-/// The platform's word that the default network changed, from whichever thread it calls on.
-static HEARD: Mutex<Option<mpsc::Sender<(&'static str, bool)>>> = Mutex::new(None);
+/// The platform's words on the network, from whichever thread they come, until the window takes them.
+static HEARD: Mutex<Vec<(&str, bool)>> = Mutex::new(Vec::new());
 
 /// `changed`: the session is dialled again on it; otherwise the word is only kept in the rows.
 pub fn heard(what: &'static str, changed: bool) {
-    if let Some(tx) = HEARD.lock().unwrap().as_ref() {
-        let _ = tx.send((what, changed));
-    }
+    HEARD.lock().unwrap().push((what, changed));
 }
 
 struct Visit {
@@ -88,8 +86,6 @@ impl State {
 pub fn run(files: PathBuf) -> Result<()> {
     let visit = visit(&files)?;
     let core = Rc::new(viewer::Viewer::open(&visit.url, &visit.cert, &visit.metadata)?);
-    let (tx, words) = mpsc::channel();
-    *HEARD.lock().unwrap() = Some(tx);
     let painter = Painter::new()?;
     let ui = Viewer::new()?;
     ui.set_last(core.shape.count.saturating_sub(1) as f32);
@@ -114,7 +110,8 @@ pub fn run(files: PathBuf) -> Result<()> {
         for e in core.events.try_iter() {
             s.row(e, core.ms());
         }
-        for (what, changed) in words.try_iter() {
+        let words = std::mem::take(&mut *HEARD.lock().unwrap());
+        for (what, changed) in words {
             let passed = changed && !s.visit.deaf;
             s.row(json!({ "word": what, "changed": changed, "passed": passed }), core.ms());
             if passed {

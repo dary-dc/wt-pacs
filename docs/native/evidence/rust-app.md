@@ -63,7 +63,7 @@ was painted from) and a screenshot (`android/run.sh`, `ios/run.sh`); `verdict.mj
 | --- | --- | --- |
 | first | the app opened on the series | frame 0 painted; its samples' xxh3 is the series' digest and its RGBA is `client/paint/reference.js`'s on them, byte for byte |
 | fill | wait for every frame | every frame decoded and checked exact by the core (`verify.rs`) |
-| drag | Android: `input swipe` along the slider, from its left end to its middle; iOS: the simulator takes no touch from the command line, so the app sends Slint pointer events to its own slider 3 s after the first paint (said so in the verdict as "the app's own events") | a `moved` row, a frame other than 0 painted, exact as above |
+| drag | Android: `input swipe` along the slider, from its left end to its middle; iOS: the simulator takes no touch from the command line, so the app sends Slint pointer events to its own slider 15 s after the first paint (3 s in the try before the counted run) (said so in the verdict as "the app's own events") | a `moved` row, a frame other than 0 painted, exact as above |
 | return | Android: Home, then the activity started again; iOS: Settings launched, then the app | the same frame shown, its paint exact, the screenshot's square equal to it byte for byte |
 | rotate (Android) | `user_rotation 1` | the window wider than tall, the same frame painted at the new side, exact, the screenshot's square equal |
 | network (Android) | `svc wifi disable`, 20 s, `svc wifi enable`, 20 s | a word from `NetworkWord` passed to the core, then a session dialled with cause `network` after it |
