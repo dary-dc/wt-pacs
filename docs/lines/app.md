@@ -53,6 +53,9 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   The server told at launch (12-25): the kit's fallback APK takes its server's transport file as a launch extra, so A5
   runs from the kit with no Gradle or SDK, UDP met by a silent port with no sudo (run 51802860263: as predicted, the
   rule and the port agree); the gate owed (no WASM toolchain here); its blind review next.
+  The page kept told its relay at launch (12-25): the kit's page kept dialled the emulator's `10.0.2.2`; now `run.sh`
+  tells it `127.0.0.1` (`kept-relay.patch`, run 51823578306: 6 of 6 through `adb reverse`, the mutant stops at its first
+  visit); the kit for A3 is that run's; CI's gate green; its blind review next.
 
 ## Owed
 

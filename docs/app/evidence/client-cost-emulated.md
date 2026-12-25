@@ -259,6 +259,16 @@ exact, no kill. The page kept's processes are now its own and one renderer only 
 launch, out). On `dbts_a1` the page kept ÷ Compose 2.03 × at peak, 1.53 × after, 2.39 × processor; on `dbts_b_max`
 0.45 × at peak. One round each, behaviour: no ratio here is counted.
 
+*The relay told at launch, 2026-12-25* (run 51823578306 at `faa0c1e09`, the same emulator image, the kit rebuilt with
+`kept-relay.patch` and its page kept's own relay address `ws://192.0.2.1:47100/`, which serves nobody; rows, the relay's
+logs and the kit's sums in [`client-cost-emulated/relay-at-launch-51823578306-faa0c1e09/`](client-cost-emulated/relay-at-launch-51823578306-faa0c1e09/)).
+*Measured, behaviour only:* each page-kept visit recorded `relay` `ws://127.0.0.1:47100/` and its relay a session (the
+frames through `adb reverse`, as on a phone), 6 of 6 visits exact, no kill. *The mutant* (`KEPT_RELAY=`, the extra
+dropped): the relay saw no session and `run.sh` stopped at round 1's page-kept visit, "the page kept never reached its
+relay at its built-in address; nothing counted", no row written, about 90 s into the step. The kit's SHA-256:
+`kept-dbts_a1.apk` `e4794641…`, `kept-dbts_b_max.apk` `8acfb16a…`, `compose.apk` `e34126cf…`. Its one round's ratios
+(on `dbts_a1` 2.11 × at peak, 2.01 × after, 1.22 × processor) are behaviour, not counted.
+
 ## For the owner, in plain words
 
 On one emulator, keeping our web page inside an app made the app use about twice the memory of the Compose app with no
