@@ -96,6 +96,7 @@ impl App {
                 self.set_display(&m["display"]);
                 self.paint_current()
             }
+            "size" => vec![],
             "telemetry" => vec![reply(Err(anyhow::anyhow!("the app's view keeps no telemetry")))],
             "close" => {
                 self.whole.asks = None;
