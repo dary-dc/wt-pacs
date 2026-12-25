@@ -56,7 +56,9 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   `claude/app-shell-phone-cell`, job `iphone-cell-kit.yml`: decision.md §4's refutations as eight outcomes with a bound
   each, pushed before any run; the kit is the existing iOS shell (`lab/viewer-shell/ios/cell.sh`), Safari on the same
   phone as the control, both through the product's `ts` client to the Mac; for a borrowed iPhone and a Mac only (no let
-  phone reads the web process's memory); dry run on simulators; nothing on a phone. Its blind review next.
+  phone reads the web process's memory), free; dry run on the iOS 26.5 simulator (runs 51814722911, 51823209339,
+  51833092367): every visit ran, and an altered frame, a stopped web process and a killed one each reached their row; the
+  phone's memory reading (Instruments) not dry-run; nothing on a phone; draft PR 896. Its blind review next.
 
 ## Owed
 
