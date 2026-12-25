@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 20:46 UTC
-heartbeat: 2026-12-25 20:46 UTC
+heartbeat: 2026-12-25 20:48 UTC
 by: 2KBbVkpZ
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Output: findings in docs/queue/NATIVE-CHANGE-ON-APPLE-REVIEW/findings.md; blocke
 
 ## Resume
 
+2026-12-25 20:48 UTC: rows checked: committed rows byte-identical to run 51825213115's artifacts; waits recomputed (first failed send 0.1-0.8 ms after the next ask, 92.6-113.2 ms after the cut: the pace). Next: switch-client tests and a mutant (cargo test -p switch-client in /tmp/wt-nca), then findings.md
 2026-12-25 20:46 UTC: claimed. Next: the brief.
 
 ## Result
