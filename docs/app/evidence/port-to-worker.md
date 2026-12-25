@@ -64,3 +64,58 @@ Per cell and arm: messages sent, arrived, exact, in order; p50 and p95 latency (
 
 **Limits.** Emulator `system-images;android-36;google_apis;x86_64` with the WebView it ships (the run records its
 version), on `ubuntu-24.04`; the simulators on `macos-15`; one run each. No phone, no time quoted as a phone's.
+
+## Results (*measured*, 2026-12-25, behaviour only)
+
+Protocol pushed at `2e6d5cb9e`, before the first run. Code at `2c0394e66` (Android, run 51739045098) and `5d43fe0f8`
+(iOS, run 51738658861; the Android code there differs only by a compile fix). Raw rows:
+[`lab/viewer-shell/channels/runs/`](../../../lab/viewer-shell/channels/runs/), read by `read.py`. Every message of every
+arm arrived, exact, in order: 200 a cell (20 rounds × 10), 2 400 on Android, 1 600 on each iOS runtime. Latency in ms,
+p50 / p95; the offset's error is one constant per run, under half the least round trip (0.61 ms Android, 0.84 and 0.74
+ms iOS), drift between the two ping series 0.03, 0.21 and 1.16 ms.
+
+**Android** emulator `sdk_gphone64_x86_64`, Android 16 (API 36), WebView 133.0.6943.137, every androidx feature asked
+offered (`WEB_MESSAGE_LISTENER`, `WEB_MESSAGE_ARRAY_BUFFER`, `CREATE_WEB_MESSAGE_CHANNEL`, `POST_WEB_MESSAGE`). The
+listener's object in our worker: `typeof nativeListener` = `"undefined"`.
+
+| size | arm | idle | held | held − idle, p50 |
+| --- | --- | --- | --- | --- |
+| 11 B | `port-worker` | 0.53 / 0.67 | 0.49 / 1.01 | −0.04 |
+| 11 B | `port-main` | 0.63 / 0.77 | 25.85 / 48.66 | +25.2 |
+| 11 B | `listener` | 0.66 / 0.79 | 25.47 / 48.79 | +24.8 |
+| 1 210 937 B | `port-worker` | 1.93 / 3.04 | 2.03 / 6.09 | +0.10 |
+| 1 210 937 B | `port-main` | 2.03 / 5.33 | 24.56 / 48.09 | +22.5 |
+| 1 210 937 B | `listener` | 1.99 / 4.02 | 26.79 / 48.94 | +24.8 |
+
+**iOS** simulators iOS 18.6 and iOS 26.2, iPhone 16, on `macos-15`.
+
+| size | arm | 18.6 idle | 18.6 held | 26.2 idle | 26.2 held |
+| --- | --- | --- | --- | --- | --- |
+| 11 B | `scheme-worker` | 0.15 / 2.12 | 19.99 / 49.59 | 0.23 / 2.89 | 19.94 / 49.50 |
+| 11 B | `eval-main` | 0.42 / 5.44 | 24.14 / 50.10 | 0.63 / 5.25 | 21.21 / 50.01 |
+| 1 210 937 B | `scheme-worker` | 6.67 / 13.74 | 29.10 / 53.08 | 7.35 / 13.73 | 31.50 / 55.57 |
+| 1 210 937 B | `eval-main` | 11.11 / 25.75 | 35.86 / 60.48 | 4.78 / 12.25 | 32.67 / 57.88 |
+
+**Verdict.** Android: **A1**, on this emulator and WebView. A port the page hands to our worker carries every frame
+exact and in order, and a main thread held 50 ms at a time does not move its arrivals (p50 within 0.1 ms, p95 within
+3.1 ms), while the port kept on the main thread and the listener wait for it (+22 to +25 ms p50, p95 near 48 ms). The
+prediction stands; the refutation (held p50 more than 10 ms above idle) did not occur. iOS: **I2**, on both
+simulators. Our worker's open scheme response receives every frame exact and in order, but a held main thread delays it
+about as much as `evaluateJavaScript` (+20 to +24 ms p50 against +21 to +28, p95 near 50 ms): none of the ways tried reaches our
+worker past the page's main thread on iOS. The prediction stands; why (the worker's load passing the main thread) is
+*theory*, not read at a WebKit commit. The hold held in every run (the main-thread arms' p95 rose 35–48 ms).
+
+**Scope.** One run per system; an emulator and simulators on shared runners, so these order the arms and give no phone
+figure; one WebView (133) and two iOS runtimes. Not tried on iOS: a loopback WebSocket or WebTransport from our worker
+to a native listener (§7.2's row), the one way left that might pass the main thread there.
+
+## For the owner, in plain words
+
+On Android the network part of the app can hand our page a private pipe, and the page can pass that pipe straight to
+the background worker that handles frames. We tried it on an Android emulator: every frame and every tap-sized message
+arrived intact and in order, and when we kept the page's main thread busy for 50 ms at a time the pipe to the worker
+did not slow at all, while the two ways that go through the main thread were held up by about 25 ms on average. So on
+Android the frames can skip the busy part of the page. On iPhone there is no such pipe; the closest thing, a download
+the worker keeps open from the app, worked and was exact, but it was held up by a busy main thread just as much as the
+plain way. On iPhone, then, frames still wait for the page's main thread, unless a local network socket, which we have
+not tried, does better. These are emulator and simulator results: they say which way is better, not how fast a phone is.
