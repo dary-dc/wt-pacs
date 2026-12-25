@@ -94,3 +94,10 @@ gives the red's exact words, and the runners' pauses decide it here instead, mar
 ## Fourth run, protocol (2026-12-25, before it)
 
 The fixed page, `downloader downloader-ws`, 200 runs a leg, idle and busy. *Checked by:* 0 red of 800.
+
+## Fourth run (2026-12-25, run 51742420381 at `dc8b8353f`)
+
+*Measured.* **0 red of 800.** Longest pause after the ask, ms (n = 200 a cell): idle WebTransport median 10, p99 52,
+max 285; idle WebSocket 6, 9, 16; busy WebTransport 21, 419, **470**; busy WebSocket 15, 46, **427**. Two busy pauses
+came within 73 ms of the old page's 500 ms wait, one of them over the WebSocket: the old wait's margin on a runner is
+that thin on either carrier. Rows: [`raw/fill-stops-after-ask-4.jsonl`](raw/fill-stops-after-ask-4.jsonl).
