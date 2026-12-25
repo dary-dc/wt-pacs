@@ -12,6 +12,7 @@ import hashlib
 import http.server
 import json
 import os
+import re
 import shutil
 import socket
 import statistics
@@ -48,6 +49,7 @@ RELAY_COMMON = ["--delay-ms", "20", "--queue-pkts", "200"]
 ARMS = ["chrome", "quinn", "quinn-ack2"] if LINUX else ["chrome", "quinn", "quinn-apple"] if MAC else ["chrome", "quinn"]
 PIN = {"server": "0", "client": "1-2", "relay": "3"} if LINUX and shutil.which("taskset") else None
 PEER_ACK_EVERY = "10"
+ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
 PAGE = """<!doctype html><meta charset="utf-8"><script>
 const worker = new Worker("/worker.js", { type: "module" });
@@ -301,7 +303,9 @@ def visit(arm, cell, rnd, series_dir, tmp, cert_hash, page):
             break
     if server.poll() is not None:
         sys.exit(f"series-server exited {server.returncode}: {' '.join(flags)}")
-    threading.Thread(target=lambda: [None for _ in server.stdout], daemon=True).start()
+    paths = []
+    threading.Thread(target=lambda: [paths.append(ANSI.sub("", ln).strip()) for ln in server.stdout
+                                     if "session path" in ln], daemon=True).start()
     relay, target = None, port
     if relay_args is not None:
         target = free_udp()
@@ -319,9 +323,11 @@ def visit(arm, cell, rnd, series_dir, tmp, cert_hash, page):
             row["exact"] = sum(a == b for a, b in zip(got, digests))
     else:
         native_fill(row, arm, url, digests_path, server)
+    time.sleep(0.2)
     for p in (relay, server):
         if p is not None:
             kill_tree(p)
+    row["server_path"] = paths[-1].split("session path", 1)[1].strip() if paths else None
     row["mb"] = round(SERIES[series_name][0] * SERIES[series_name][1] / 1e6, 3)
     if "client_cpu_ms" in row and "fill_ms" in row:
         row["client_ms_per_mb"] = round(row["client_cpu_ms"] / row["mb"], 3)
