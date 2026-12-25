@@ -72,6 +72,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | DECODER-THREADS-OUT-REVIEW | 12-25 17:30 | DECODER-THREADS-OUT done | blind, §Reviews; not merged | 12-31 20:00 |
 | DECODER-THREADS-OUT-FIX (appended by DECODER-THREADS-OUT-REVIEW, 12-25: B1 two threaded lab users left without the loader; m1, m2) | 12-25 19:40 | DECODER-THREADS-OUT-REVIEW done | `claude/decoder-threads-out`, PR 911 updated | 12-31 12:00 |
 | DECODER-THREADS-OUT-FIX-REVIEW | 12-25 19:40 | DECODER-THREADS-OUT-FIX done | blind, §Reviews; not merged | 12-31 20:00 |
+| DECODER-THREADS-OUT-FIX-2 (appended by DECODER-THREADS-OUT-FIX-REVIEW, 12-25: B1 `htj2k-copy.js` still passes the option m1 dropped) | 12-25 20:15 | DECODER-THREADS-OUT-FIX-REVIEW done | `claude/decoder-threads-out`, PR 911 updated | 12-31 12:00 |
+| DECODER-THREADS-OUT-FIX-2-REVIEW | 12-25 20:15 | DECODER-THREADS-OUT-FIX-2 done | blind, §Reviews; not merged | 12-31 20:00 |
 | APP-FEATURES-BY-ROUTE (the coordinating session, 12-24: the owner: everything our web app needs, against every app route; it decides the route) | 12-24 22:30 | — | `claude/app-features-by-route` from `claude/release-v0` with `claude/app-options` merged in; `docs/app/evidence/features-by-route.md`, a draft PR into `claude/app-options` | 12-26 20:00 |
 | APP-FEATURES-BY-ROUTE-REVIEW | 12-24 22:30 | APP-FEATURES-BY-ROUTE done | blind, §Reviews; not merged | 12-27 12:00 |
 | APP-FEATURES-BY-ROUTE-FIX (appended by APP-FEATURES-BY-ROUTE-REVIEW, 12-24: B1 the oldest WebView is 119, not 109; B2 the paint on WebKit, a measured fault not weighed) | 12-24 23:00 | APP-FEATURES-BY-ROUTE-REVIEW done | `claude/app-features-by-route`, the page corrected in place, PR 838 updated | 12-26 20:00 |
@@ -7865,6 +7867,16 @@ Blind, §Reviews: no threaded lab variant left without its threads; the product'
 ### DECODER-THREADS-OUT-FIX-REVIEW (appended by DECODER-THREADS-OUT-REVIEW, 2026-12-25)
 
 Blind, §Reviews: B1 closed on both pages (and no other threaded lab user found), m1 and m2 as the fix gives them, nothing else changed.
+
+### DECODER-THREADS-OUT-FIX-2 (appended by DECODER-THREADS-OUT-FIX-REVIEW, 2026-12-25)
+
+*Found* (`docs/queue/DECODER-THREADS-OUT-FIX-REVIEW/findings.md`): B1, `instantiate` no longer takes `options`, but `lab/decode-bench/copy/htj2k-copy.js:9` still passes `{ mainScriptUrlOrBlob: d.glue }`, now dropped (shown by `copy.mjs` there); *theory*, harmless at run time (`pt`, `copy` link `-sPTHREAD_POOL_SIZE=0`, no helper started).
+*Plan, simplest first.* On `claude/decoder-threads-out`: (a) `htj2k-copy.js` calls `instantiate(d, name)` with no third argument; nothing else. (b) Only if reading the emscripten glue the `copy` build uses shows a `-pthread` build with no pool reading `mainScriptUrlOrBlob` before a thread starts: `copy`'s descriptor `glue` through `threadedGlue({ glue, name: "OpenJPHModule" })`, as `downloader-cost/page.js` does. (a) is ruled out only by that reading. `docs/lines/client.md` as one clause.
+*Checked by:* `copy.mjs` (the review's folder) shows no option passed and the call's text has none; a grep for `instantiate(` with three arguments over `lab/`, `client/` finds none; `client/decode/*.test.mjs`, the comment budget; `scripts/gate.sh` as far as the container goes, the rest named.
+
+### DECODER-THREADS-OUT-FIX-2-REVIEW (appended by DECODER-THREADS-OUT-FIX-REVIEW, 2026-12-25)
+
+Blind, §Reviews: no `instantiate` caller passes an option, nothing else changed; ends "ready to merge: branch, commit" (not merged).
 
 
 ### ZERO-RTT-AT-OPEN (appended by ZERO-RTT-ARM-REVIEW, 2026-12-24)
