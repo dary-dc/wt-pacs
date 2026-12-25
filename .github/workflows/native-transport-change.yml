@@ -1,5 +1,5 @@
 # The platform's clients and our raw QUIC at a Wi-Fi loss on an Android emulator: docs/transport/evidence/native-transport-arms.md §12.
-# What runs is lab/native-transport-change/plan.json's mode: off, pilot, mutant or counted. No time from it is a phone's.
+# What runs is lab/native-transport-change/plan.json's mode: off, pilot, mutant, counted or mutant-counted (the mutant first). No time from it is a phone's.
 name: native-transport-change
 
 on:
@@ -175,10 +175,10 @@ jobs:
           run() { python3 "$D/run.py" --out "out/visits-$MODE.jsonl" --end "$END" --cert-sha256 "$H" --pcaps out/pcaps "$@"; }
           case "$MODE" in
             pilot) run --label pilot --rounds 1 ;;
-            mutant)
+            mutant|mutant-counted)
               run --label mutant --arms HE3 --kinds switch --rounds 3 --mutate migration-off
-              run --label mutant-control --arms HE3 --kinds switch --rounds 3 ;;
-            counted) run --label counted --rounds 10 ;;
+              run --label mutant-control --arms HE3 --kinds switch --rounds 3 ;;&
+            counted|mutant-counted) run --label counted --rounds 10 ;;
           esac
           sudo bash "$D/shape.sh" off
           python3 "$D/summary.py" "$SERIES" "out/visits-$MODE.jsonl" --visits "out/read-$MODE.jsonl" | tee out/summary.md >> "$GITHUB_STEP_SUMMARY"

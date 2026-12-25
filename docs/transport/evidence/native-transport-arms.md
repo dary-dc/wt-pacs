@@ -312,7 +312,10 @@ TCP's.
 
 *Pre-registered 2026-12-25 by the session that builds and runs it (its queue row's brief, §10's owed row), pushed
 before any run; its review is blind. Behaviour and the reader's added wait only: **no time here is a phone's**. An
-amendment goes in before a counted row or not at all. Labels as above: **theory**, **derived**, **measured**.*
+amendment goes in before a counted row or not at all. Labels as above: **theory**, **derived**, **measured**. Amended
+2026-12-25, before any counted row, after the pilots (runs 51849905653, 51852236329, 51854238416, not counted): the
+switch-client logs no digest, so check 2 reads its frames by length; the mutant runs in the counted job, before the
+counted rounds, under its own label.*
 
 ### 12.1 The decision
 

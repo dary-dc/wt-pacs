@@ -17,5 +17,5 @@ Behaviour only: no time from it is a phone's.
 ```bash
 python3 lab/native-transport-change/run.py --out visits.jsonl --end BYTES --cert-sha256 HEX --label pilot --rounds 1
 python3 lab/native-transport-change/summary.py SERIES_DIR visits.jsonl
-python3 lab/native-transport-change/wire_test.py && python3 lab/native-transport-change/summary_test.py
+python3 lab/native-transport-change/wire_test.py && python3 lab/native-transport-change/summary_test.py && python3 lab/native-transport-change/run_test.py
 ```
