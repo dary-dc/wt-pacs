@@ -147,6 +147,14 @@ def xctrace(trace):
             print(int(cells[t_at].text) / 1e9, m[2], cells[m_at].text.strip(), m[1])
 
 
+def jetsam(folder):
+    """Each JetsamEvent report the phone kept (a header line, then the body): the arms' processes it names with a reason."""
+    for path in sorted(Path(folder).glob("JetsamEvent*")) if Path(folder).is_dir() else []:
+        body = json.loads(path.read_text().split("\n", 1)[1])
+        named = [p for p in body.get("processes", []) if p.get("reason") and re.search(r"WebContent|Shell|MobileSafari", p.get("name", ""))]
+        yield path.name, [f"{p['name']} ({p['reason']})" for p in named]
+
+
 def report(out):
     visits = [judged(v, lines(out / "reports.jsonl"), out) for v in lines(out / "visits.jsonl")]
     sim = any(v["device"] != "phone" for v in visits)
@@ -161,6 +169,8 @@ def report(out):
         sil = f"{v['silenceMs'] / 1000:.2f}" if "silenceMs" in v else "–"
         print(f"| {v['series']} | {v['round']} | {v['arm']} | {v['visit']} | {','.join(map(str, sorted(v['found']))) or '–'} "
               f"| {mb(m.get('web'))} | {mb(m.get('sum'))} | {dec} | {sil} | {v.get('void', '')} |")
+    for name, killed in jetsam(out / "jetsam"):
+        print(f"jetsam report {name}: {', '.join(killed) or 'none of the arms named'}")
     holds, first, ratio, _ = verdict([v for v in visits if "void" not in v or v["found"]])
     for k in sorted(holds):
         print(f"row {k} holds: {holds[k]}")

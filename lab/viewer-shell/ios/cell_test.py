@@ -118,5 +118,13 @@ class Reader(unittest.TestCase):
         self.assertEqual(m, {"web": 500 * 10**6, "sum": 500 * 10**6})
 
 
+    def test_jetsam_names_the_arms(self):
+        """A jetsam report is listed with the arms' processes it killed, and another app's kill is not one of them."""
+        s = Sitting()
+        (s.dir / "jetsam").mkdir()
+        body = {"processes": [{"name": "com.apple.WebKit.WebContent", "reason": "per-process-limit"}, {"name": "Mail", "reason": "vm-pageshortage"}, {"name": "Shell"}]}
+        (s.dir / "jetsam" / "JetsamEvent-2026-12-26.ips").write_text('{"bug_type":"298"}\n' + json.dumps(body))
+        self.assertEqual(list(cell.jetsam(s.dir / "jetsam")), [("JetsamEvent-2026-12-26.ips", ["com.apple.WebKit.WebContent (per-process-limit)"])])
+
 if __name__ == "__main__":
     unittest.main()
