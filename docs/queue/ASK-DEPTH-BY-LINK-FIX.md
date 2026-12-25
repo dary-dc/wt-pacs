@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 23:42 UTC
-heartbeat: 2026-12-25 00:31 UTC
+heartbeat: 2026-12-25 00:39 UTC
 by: WwvXRR6Y
 outputs: (none yet)
 
 ## Resume
 
+2026-12-25 00:39 UTC: 00:39 UTC: rerun 1 ruled out (big depth 6,7) in evidence 0c98c4d7e; Tf = mean of a run's last 4 gaps; rerun 2 pre-registered 760796a03, rig 2ac73cea5 (/home/user/wm). Running: same commands as rerun 1, OUT rows/ask-depth-fix2-{small,big}.jsonl.
 2026-12-25 00:31 UTC: 00:31 UTC: big rows 25135d1da: waits tie (DOWN 0.978, SCROLL 0.996, SCROLL-JUMP 0.934) but L's depth read 5, 6, 7 at visit ends: over 5, option 1 ruled out by the pre-registered rule. Next: a debug visit (runGaps, headMs) to see why, then option 2 (damping) or a cleaner estimate, a new dated pre-registration, rerun big.
 2026-12-25 00:22 UTC: 00:22 UTC: big rows in part pushed on claude/ask-depth-by-link-metrics; run continues. Next: last rows, results.
 2026-12-25 00:02 UTC: 00:02 UTC: small rows 8cf590138 on claude/ask-depth-by-link-metrics: DOWN L/A4 0.744 (681 vs 507 ms), depth 8-9, all VOID. Big run in progress (OUT rows/ask-depth-fix-big.jsonl; resume missing rounds with FIRST=). Next: big rows, results section, ARCHITECTURE/ADR lines, tests run, PR 839 body.
