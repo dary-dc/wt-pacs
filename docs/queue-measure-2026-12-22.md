@@ -1133,7 +1133,7 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | LIST-BOUNDED-THEORY-REVIEW | 12-25 14:05 | LIST-BOUNDED-THEORY done | blind, §Reviews; not merged | 12-28 12:00 |
 | LIST-BOUNDED-TRIAL (the coordinating session, 12-25: the list with a small bound on what the server has begun, against the messages we ship) | 12-25 14:05 | LIST-BOUNDED-THEORY-REVIEW done | `claude/list-bounded`, lab code and rows | 12-29 20:00 |
 | LIST-BOUNDED-TRIAL-REVIEW | 12-25 14:05 | LIST-BOUNDED-TRIAL done | blind, §Reviews; not merged | 12-30 12:00 |
-| RELEASE-GATHER-9 (the coordinating session, 12-25: the next batch: PRs 839, 858, 872) | 12-25 14:05 | RELEASE-GATHER-7-ON-TIP-REVIEW done | `claude/release-gather-9`, a draft PR into `claude/release-v0` | 12-28 12:00 |
+| RELEASE-GATHER-9 (the coordinating session, 12-25: the next batch: PRs 839, 858, 872, 827, 877) | 12-25 14:05 | RELEASE-GATHER-7-ON-TIP-REVIEW done | `claude/release-gather-9`, a draft PR into `claude/release-v0` | 12-28 12:00 |
 | RELEASE-GATHER-9-REVIEW | 12-25 14:05 | RELEASE-GATHER-9 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 12:00 |
 | BROWSER-NOTICE (the coordinating session, 12-25: the owner: say on the page that Chromium browsers are the recommended ones) | 12-25 14:05 | — | `claude/browser-notice` from `claude/release-v0`, a draft PR into it | 12-27 12:00 |
 | BROWSER-NOTICE-REVIEW | 12-25 14:05 | BROWSER-NOTICE done | blind, §Reviews; not merged | 12-28 12:00 |
@@ -8754,6 +8754,8 @@ As §Reviews; also recompute the table from the raw rows, and read the test page
 ### RELEASE-GATHER-9 (the coordinating session, 2026-12-25)
 
 As RELEASE-GATHER-8, from `claude/release-v0`'s tip, or from `claude/release-gather-7`'s if PR 854 is not merged yet. PR 839 at `db6ba13f3` (the number of frames asked at once follows the link, 4 to 16), 858 at `62bb787a5` (what the product runs), 872 at `0bf3991cb` (a test's flake). Each one's own test fails without it on the starting tip; each merged `--no-ff` at its reviewed commit; the evidence of ASK-DEPTH-BELOW-FOUR (`72c082e7f`, docs only) goes in with 839. If a review's commit has moved, name it and leave it out. 839's cost is said in the PR body in plain words: what a jump finds asked ahead of it at 16 against 4, in bytes and in time, derived for small and large frames.
+
+*Added by the coordinating session, 12-25 14:55:* two more, each at its reviewed commit: PR 827 at `ff29346e1` (`linkOwed` in the page's report, and the phone's network-change cell, which waits for a build that holds it and PR 869) and PR 877 at `aa62b4f8d` (the app studies' pages and their lab code). Neither has had CI. For 877, first check that nothing under `client/`, `server/`, `common/` or `deploy/` changes, and that no lab crate or package of it enters the product's workspace, image or gate prerequisites; if one does, leave 877 out and say which. If 877 alone turns the gate red and the fix is not a line or two, leave it out too, so that it does not hold 827.
 
 ### RELEASE-GATHER-9-REVIEW
 
