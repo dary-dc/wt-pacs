@@ -24,7 +24,9 @@ const FORMS = {
 };
 // X: the first picture, a step to slice 1 once it is shown, Lossless pressed on slice 1 1 s after the first picture, then the
 // refill and the bytes. XJ: Lossless pressed on slice 0 1 s after the first picture, a jump to the last slice 100 ms later.
-const CELLS = ["X", "XJ"];
+// S: the first picture, then five steps, slices 1 to 5, each as the last is shown; no press, no bytes.
+const CELLS = (env.CELLS || "X,XJ").split(",");
+const STEPS = 5;
 const PRESS_AFTER_MS = 1000, JUMP_AFTER_MS = 100, QUIET_MS = 2500, REFILL_CAP_MS = 45000;
 const { order } = await import(path.join(TREES.OD, "lab/order.mjs"));
 const { readSession } = await import(path.join(TREES.OD, "lab/ranked-deep-cause/session.mjs"));
@@ -143,7 +145,7 @@ async function visit(label, form, cell) {
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
     await page.addInitScript(watch);
     await page.goto("http://127.0.0.1:9700/?preset=nearby", { waitUntil: "commit" });
-    const r = await page.evaluate(async ({ cell, pressAfter, jumpAfter, last }) => {
+    const r = await page.evaluate(async ({ cell, pressAfter, jumpAfter, last, steps }) => {
       const events = () => globalThis.__events ?? [];
       const until = async (pick, ms, what) => {
         for (const t0 = performance.now(); ; await new Promise((ok) => setTimeout(ok, 2))) {
@@ -158,6 +160,17 @@ async function visit(label, form, cell) {
       try {
         const first = await until((e) => e.find((v) => v.type === "shown" && v.i === 0), 180000, "first picture");
         const out = { firstShown: Math.round(first.t), origin: performance.timeOrigin };
+        if (cell === "S") {
+          await until(() => !document.getElementById("slice").hidden, 30000, "slider");
+          out.steps = [];
+          for (let i = 1; i <= steps; i++) {
+            const stepAt = performance.now();
+            slide(i);
+            out.steps.push((await until((e) => e.find((v) => v.type === "shown" && v.i === i && v.t >= stepAt), 60000, `step ${i} paint`)).t - stepAt);
+          }
+          out.stepMs = out.steps.toSorted((a, b) => a - b)[Math.floor(steps / 2)];
+          return out;
+        }
         const el = document.getElementById("lossless");
         const slice = cell === "X" ? 1 : 0;
         if (cell === "X") {
@@ -183,7 +196,7 @@ async function visit(label, form, cell) {
       } catch (e) {
         return { error: e.message };
       }
-    }, { cell, pressAfter: PRESS_AFTER_MS, jumpAfter: JUMP_AFTER_MS, last: N - 1 });
+    }, { cell, pressAfter: PRESS_AFTER_MS, jumpAfter: JUMP_AFTER_MS, last: N - 1, steps: STEPS });
     if (r.error) throw new Error(r.error);
     const { press, origin, ...readings } = r;
     Object.assign(row, readings);
@@ -206,6 +219,7 @@ async function visit(label, form, cell) {
   }
   await new Promise((done) => (relay.exitCode != null ? done() : (relay.once("exit", done), process.kill(-relay.pid, "SIGTERM"))));
   row.void = /VOID/.test(tally);
+  if (cell === "S") return row;
   // Bytes sent for each byte needed: quinn's udp_tx_bytes over every session of the visit, against each distinct frame's bytes.
   row.sessions = [];
   for (const [name, p] of Object.entries(a.procs)) for (const s of await sessionsOf(p.log, from[name])) {

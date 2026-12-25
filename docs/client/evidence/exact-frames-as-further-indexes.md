@@ -719,3 +719,39 @@ reaches a reader of one release.
 LOSS against margins of 19 and 20, its medians +7 and −12 ms; every other reading is a tie or better on both links, the
 press faster by 0.07 s on LTE and 1.4 s on LOSS. A measurement of the step alone, five steps a visit, is queued
 in the work ledger; the merge waits on it.
+
+## The step alone (2026-12-25, pre-registered before its first counted visit)
+
+*Decides:* whether one downloader slows a step, which §The final check's result left not shown a tie; the merge waits on
+it. **Fine** is a tie or better on both links; **not fine** names the link and the reading.
+
+*What differs at the first step* (read in `2b7610d05..0b60460c0`, theory, not measured): the slider shows and the exact
+side starts in the same task in both arms. **REL**'s `connectExact` makes a second downloader worker, its OpenJPH decoder
+and a second WebTransport session to a second server; **OD**'s `exactOnView` posts one message to the view's downloader,
+which spawns one OpenJPH decoder worker (`exactOn`, outside the fill's pool) and dials nothing. On the server, beside an
+exact file, OD ranks the fill under the exact band (`Media::rank`: the fill's order among itself kept, a view ask still
+above it) and writes an ask's frame off the session's loop. No step of OD's waits on anything REL's does not: OD does a
+subset of REL's work at that moment, on fewer threads and one connection. No cause is read that predicts OD slower, so
+none is measured alone; the step is measured with more steps a visit.
+
+* **Arms**: **REL**, `claude/release-v0` `2b7610d05`; **OD**, `claude/one-downloader` at `0b60460c0` (the product as the
+  final check's result left it; later commits on the branch change only `lab/` and `docs/`). Each served and built as §The
+  final check names, `log.patch` applied; alternated each round by `lab/order.mjs`.
+* **Fixtures**: as §The final check: `dbts_b1` as its exact series and its view `dbts_b1-q8-g8`, coded afresh in this
+  container by `scripts/demo-series.sh`; preset `nearby`; headless Chromium, software decode; one 4-vCPU cloud container,
+  servers and page on CPUs 0–2, the relay on CPU 3. Times between interleaved arms on this container: a mechanism's
+  numbers, never a reader's wait.
+* **Links**: LTE and LOSS, as §The final check.
+* **Cell S**: the first picture, then as soon as the slider shows a step to slice 1, and each next step (slices 2 to 5) as
+  soon as the last step's slice is shown (`lab/one-downloader-check/run.mjs`, `CELLS=S`). No press, no bytes.
+* **Reading**: `stepMs`, the median of the visit's five steps, each from the slider's input to its slice's `shown`, ms on
+  the page's clock; the five kept in the row.
+* **Rounds**: 12 on each link, 48 visits, no extension.
+* **The rule** (`lab/one-downloader-check/rule.py`, unchanged but for cell S pooled into `stepMs`): OD − REL paired by
+  round, its median and 95 % bootstrap interval; a tie or better when the upper end is under the margin, 10 % of REL's
+  median and at least 17 ms. Void visits (the relay's p99 lateness over 1 ms) and errors are reported and left out of the
+  pairs; at 12 rounds the verdict stands whatever the interval's width.
+* **Predictions** (theory, from the read above): a tie on both links; OD's median at or under REL's. *Refuted by* the
+  interval's upper end at or over its margin on either link.
+* **Leads to**: fine on both, the PR goes to its blind review with every reading of the final check a tie or better; not
+  fine, the cause is read in the visits' rows, fixed by its design with its test, and the step measured again.

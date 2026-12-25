@@ -12,7 +12,7 @@ import sys
 BOOT = 10000
 FRAME_MS = 17  # one paint at 60 Hz: a margin under it is below what a reader can see
 # (reading, cells pooled, margined); sent per needed: a tie or better is OD not above REL beyond its interval.
-RULED = [("firstShown", ("X", "XJ"), True), ("stepMs", ("X",), True), ("xMs", ("X",), True), ("jumpMs", ("XJ",), True),
+RULED = [("firstShown", ("X", "XJ"), True), ("stepMs", ("X", "S"), True), ("xMs", ("X",), True), ("jumpMs", ("XJ",), True),
          ("sentPerNeeded", ("X",), False)]
 
 
@@ -34,6 +34,8 @@ def main(paths):
     for form in sorted({r["form"] for r in rows}):
         verdicts, wide = [], False
         for key, cells, margined in RULED:
+            if not any(r["form"] == form and r["cell"] in cells for r in rows):
+                continue
             here = [r for r in good if r["form"] == form and r["cell"] in cells]
             base = {(r["cell"], r["round"]): r for r in here if r["label"] == "REL"}
             pairs = [(value(r, key), value(base[(r["cell"], r["round"])], key)) for r in here
