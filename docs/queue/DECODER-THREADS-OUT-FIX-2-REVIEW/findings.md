@@ -61,7 +61,7 @@ tests, the six `client/decode/*.test.mjs`, downloader and consumer tests, both t
 base's same 3 unresolved, none from this change. `scripts/gate.sh --brief` (`gate.log`) stops at its prerequisites
 (no `client/transport/wasm/pkg/transport_wasm_bg.wasm`), so the worker-safe check, the contract suite, the browser steps
 and the decoders' rebuild did not run here.
-CI on PR 911 at `849cca0fb`, read 20:40 UTC: `parts` success; `gate (product)`, `gate (native)`, `gate (lab)`, `deploy` still running.
+CI on PR 911 at `849cca0fb`, read 20:37 UTC: `parts`, `gate (native)`, `gate (lab)`, `deploy` success; `gate (product)` still running (not waited for).
 
 Fixtures: cloud container, Linux x86-64, Node 22.24.0; no emsdk (no `copy` build), no browser run, no time measured.
 
