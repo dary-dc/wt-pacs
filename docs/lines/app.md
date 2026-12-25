@@ -46,7 +46,8 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   page kept's cost and kills (the emulator's peak ratio 1.90 ×, recomputed), A3's table the plan's, the laptop serves A,
   A5's commands; the shell has no WebSocket fallback, so A5 waits on the queued fallback form. Its blind review next.
   The fallback form (12-25): `LINK=fallback`, the product's `ts` client to the server with its WebSocket served, A5 run in
-  it with UDP passing and dropped on the emulator (run 51725595071: WebTransport 5 of 5, dropped the WebSocket 5 of 5, all exact); its blind review next.
+  it with UDP passing and dropped on the emulator (run 51725595071: WebTransport 5 of 5, dropped the WebSocket 5 of 5, all exact).
+  Its review's fix (12-25): the plan's A5 and the page's A5 commands now both the fallback form's; its review next.
   The fix review's fix (12-25): the plan's A3 at the recomputed 1.90 × (bound 2.05), an `am_kill` of a sampled web view
   pid tested, a web view process started mid-visit named as a limit; the gate owed (no WASM toolchain here); its review next.
 
