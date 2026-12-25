@@ -428,7 +428,7 @@ class Switch(unittest.TestCase):
         done = v.switching(b, ((0.0, "disable"),))
         time.sleep(0.3)
         first = done()[0]
-        self.assertGreaterEqual(first["s"] - first["issued"], 0.05)
+        self.assertGreaterEqual(first["s"] - first["issued"], 0.05 - 0.001)  # less its two roundings to the millisecond
 
     def test_on_demand_opens_without_a_fill_and_carries_its_preset(self):
         """S's on-demand arm waits for the first picture alone, names its preset in the URL, and keeps its switches."""
