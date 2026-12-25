@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 14:49 UTC
-heartbeat: 2026-12-25 15:01 UTC
+heartbeat: 2026-12-25 15:08 UTC
 by: XnFJN1bM
-outputs: claude/native-gain-android 0af154c22
+outputs: claude/native-gain-android e5654c18b, draft PR 890
 
 ## Plan
 
@@ -18,6 +18,7 @@ Checked: page pushed before the first counted run; dry run first; counted run 8 
 
 ## Resume
 
+2026-12-25 15:08 UTC: 16:00 UTC: draft PR 890 into claude/release-v0; dry run 51803807421 (ROUNDS 1) running at 0af154c22 (its gate-only rerun cancelled). Next: when it ends, gh api runs/51803807421/artifacts, read out/tries.jsonl and read.jsonl, fix, set ROUNDS 8.
 2026-12-25 15:01 UTC: 15:40 UTC: page pre-registered and the joining pushed at 0af154c22 (claude/native-gain-android); dry run (ROUNDS 1) on native-gain-android.yml running. Next: read the dry run's artifact, fix, then ROUNDS 8 for the counted run.
 2026-12-25 14:49 UTC: claimed. Next: the brief.
 
