@@ -52,7 +52,7 @@ its AV1 variant (the lever is the server's; the codec only moves decode time). A
 
 ## Checks
 
-* The crate's seven tests (`cargo test -p cc-classify`), each failing under a mutation of the clause it states (never
+* The crate's seven tests (`cd lab && cargo test -p cc-classify`), each failing under a mutation of the clause it states (never
   skip, persistent or CE allowed to skip, a fixed 10 ms q*, a skip before any sample, `≤` at the bar), and the
   server's under its feature (`cargo test -p series-server --features lab-classify -- classify`): the flag parses and
   builds this wrapper around `cubic-restart`. A default build refuses the flag, and its binary carries neither

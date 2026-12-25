@@ -40,7 +40,7 @@ PIDS+=("$!")
 FLAGS='_ --disable-fre --no-default-browser-check --no-first-run'
 H3_URL=
 if [[ -n "${H3:-}" ]]; then  # one slow HTTP/3 body fetched beside each fill: docs/transport/evidence/http3-switch.md
-  cargo build -q --release -p http3-get
+  (cd lab && cargo build -q --release -p http3-get)
   target/release/http3-get --port 4443 --bind 127.0.0.1 --cert-pem "$T/cert.pem" --key-pem "$T/key.pem" \
     > "$OUT/h3-path.jsonl" 2> "$OUT/h3-server.log" &
   PIDS+=("$!")

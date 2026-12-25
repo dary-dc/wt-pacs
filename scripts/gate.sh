@@ -426,9 +426,9 @@ if part lab; then
   step "lab: row 258's verdict rule"
   run 1 python3 lab/scripts/exec_gap_summary_test.py
 
-  step "lab: the lab crates' tests, the root's two and lab/'s workspace (their variants are part of the API)"
-  run 1 cargo test -p cc-classify -p server-telemetry --quiet
-  run 1 bash -c 'cd lab && cargo test --locked -p window-harness -p disk-access-bench -p telemetry-bench -p container-bench -p metadata-store --quiet'
+  step "lab: the lab crates' tests, the server's telemetry crate and lab/'s workspace (their variants are part of the API)"
+  run 1 cargo test -p server-telemetry --quiet
+  run 1 bash -c 'cd lab && cargo test --locked -p window-harness -p disk-access-bench -p telemetry-bench -p container-bench -p metadata-store -p cc-classify -p noise-ingest -p http3-get --quiet'
   step "lab: the Go and h3 clients compile"
   if command -v go >/dev/null; then
     run 1 bash -c "(cd lab/other-clients/go && go build -o /dev/null .) && (cd lab/page-open/h3-host && go build -o /dev/null .)"

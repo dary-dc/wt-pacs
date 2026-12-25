@@ -7,10 +7,9 @@ cells `sudo` for netem or a TUN device. Each directory reproduces a claim a doc
 cites; the doc holds the number, the directory holds how to get it. Variants are interleaved with
 `order.mjs` (`scripts/order.py` for shell), which the gate tests.
 
-The Rust crates no product feature names (`disk-access-bench/`, `container-bench/`, `window-harness/`,
-`telemetry-bench/`, `metadata-store/`) are this directory's own workspace, `Cargo.toml` with its own lock: build them
-from here (`cd lab && cargo build -p window-harness`), and the binaries land in the root's `target/` as before. Those a
-server feature names stay in the root's.
+The lab's Rust crates are this directory's own workspace, `Cargo.toml` with its own lock (its members list them):
+build them from here (`cd lab && cargo build -p window-harness`), and the binaries land in the root's `target/` as
+before. None is in the product's workspace or its image's build.
 
 | where | what |
 | --- | --- |
