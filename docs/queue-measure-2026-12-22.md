@@ -80,6 +80,12 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | APP-FEATURES-PROBE-2-REVIEW | 12-25 00:50 | APP-FEATURES-PROBE-2 done | blind, §Reviews; not merged | 12-29 20:00 |
 | APP-FEATURES-PROBE-FIX (appended by APP-FEATURES-PROBE-REVIEW, 12-25: the stand-in's log cannot tell a refused certificate from a later refusal) | 12-25 02:10 | APP-FEATURES-PROBE-2 done | `claude/app-features-by-route`, `lab/devices/features-probe/wt_server.py`, `features-by-route/probe.md` and §7 corrected in place | 12-29 12:00 |
 | APP-FEATURES-PROBE-FIX-REVIEW | 12-25 02:10 | APP-FEATURES-PROBE-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
+| APP-ORIGIN-LISTED (appended by APP-FEATURES-PROBE-2, 12-25: the product refuses a page an app serves on its own scheme, `probe://app`, by its origin rule) | 12-25 02:20 | — | `claude/app-features-by-route`, `docs/WIRE.md` §Which pages may dial and the deployment's start line | 12-29 12:00 |
+| APP-ORIGIN-LISTED-REVIEW | 12-25 02:20 | APP-ORIGIN-LISTED done | blind, §Reviews; not merged | 12-29 20:00 |
+| WKWEBVIEW-PAINT-STEPS (appended by APP-FEATURES-PROBE-2, 12-25: §6 item 11 needs its own harness) | 12-25 02:20 | APP-FEATURES-PROBE-2 done | `claude/app-features-by-route`, `lab/devices/features-probe/`, a dated section of `features-by-route/probe.md` | 12-29 12:00 |
+| WKWEBVIEW-PAINT-STEPS-REVIEW | 12-25 02:20 | WKWEBVIEW-PAINT-STEPS done | blind, §Reviews; not merged | 12-29 20:00 |
+| OLD-WEBVIEW-SLIDER (appended by APP-FEATURES-PROBE-2, 12-25: §6 item 13, no x86_64 WebView 120 to 123 in Chromium's snapshots) | 12-25 02:20 | APP-FEATURES-PROBE-2 done | `claude/app-features-by-route`, `lab/devices/features-probe/`, a dated section of `features-by-route/probe.md` | 12-29 12:00 |
+| OLD-WEBVIEW-SLIDER-REVIEW | 12-25 02:20 | OLD-WEBVIEW-SLIDER done | blind, §Reviews; not merged | 12-29 20:00 |
 | IOS-PAGE-THREADS (the coordinating session, 12-24: why a page inside an iPhone app cannot share memory between threads, and whether it can) | 12-24 22:30 | — | `claude/ios-page-threads` from `claude/release-v0`; a section of `docs/native/evidence/ios-shell.md`, a draft PR into it | 12-26 20:00 |
 | IOS-PAGE-THREADS-REVIEW | 12-24 22:30 | IOS-PAGE-THREADS done | blind, §Reviews; not merged | 12-27 12:00 |
 | MIGRATION-WHOLE-ACCOUNT (the coordinating session, 12-24: the owner: a reconnect loses the state on the server and on the wire, and the decision page undersells it) | 12-24 22:30 | — | `claude/native-transport-decision`, `docs/app/decision.md` §1 corrected in place, PR 823 updated | 12-26 12:00 |
@@ -7628,6 +7634,30 @@ Blind, §Reviews: the quotes at their pins, each cell against its pre-registered
 ### APP-FEATURES-PROBE-FIX-REVIEW
 
 Blind, §Reviews: each corrected sentence against the new log lines, the mutant redone, nothing else in `wt_server.py` changed.
+
+### APP-ORIGIN-LISTED (appended by APP-FEATURES-PROBE-2, 2026-12-25)
+
+*Found:* `features-by-route/probe.md` §Results 2 and 3: WKWebView on iOS 26.5 sends a page's app-scheme origin, `probe://app`, with its CONNECT, and `series-server` with no `--allow-origin` refuses it, "session refused: origin not allowed" (3 of 3), while I-net and Safari carry 32 frames exactly; with `--allow-origin probe://app` I-app carries them too (run 51706396155, 3 of 3). *Decides:* nothing new in code; the server's rule (`docs/WIRE.md` §Which pages may dial) already has the list. *Plan, simplest first.* (1) Add one row to that table and one sentence: a page an app serves on its own scheme (WKWebView's `probe://app`, Tauri's `tauri://localhost`, Capacitor's `capacitor://localhost`, Android's `https://appassets.androidplatform.net`) is on no host the session dials, so the app's origin is listed; and that an app-scheme origin is any app's to send, so the list admits it and guards nothing (*derived*). (2) The deployment's start line (`deploy/README.md`) names the flag for an app build, no default added. No code change; if the owner wants the default changed, that is a decision row, not this one. *Checked by:* the review reading the new row against `origin.rs` and the run's log.
+
+### APP-ORIGIN-LISTED-REVIEW
+
+Blind, §Reviews: the row against `server/src/transport/origin.rs` and the run's `series-server` logs; nothing else in WIRE.md changed.
+
+### WKWEBVIEW-PAINT-STEPS (appended by APP-FEATURES-PROBE-2, 2026-12-25)
+
+*Found:* §6 item 11 of `features-by-route.md` (n2, n34: `where-safari-holds-the-asks.md` §13's steps in WKWebView) was not run by APP-FEATURES-PROBE-2: its driver is `safaridriver`, and WKWebView has no WebDriver. *Decides:* whether I-app's view worker holds about 15 s after a paint, as Safari on macOS runners does, on the iOS 26.5 simulator. *Plan, simplest first.* (1) The product's viewer copied into the iOS shell probe's page directory as `page.sh` copies the probe, with §13's step sequence run by the page itself from a query (`?steps=after-restore`), its beats and the draw counts posted as rows to `serve.py`; the fixture of §3 served by `series-server` with the app's origin listed (APP-ORIGIN-LISTED). (2) Pre-register §13's bound unchanged ("all 7 steps after the restore paint, and the view worker's longest silence from the first of them is under 2 s"), I-app and I-net, three rounds, seeded. Behaviour only: a simulator paints in software, so a pass does not say what an iPhone's GPU does. *Checked by:* the review reading each round's beats against the bound. Ends with the plain-prose explanation for the owner.
+
+### WKWEBVIEW-PAINT-STEPS-REVIEW
+
+Blind, §Reviews: each round's beats and silences recomputed from the raw rows against §13's bound.
+
+### OLD-WEBVIEW-SLIDER (appended by APP-FEATURES-PROBE-2, 2026-12-25)
+
+*Found:* §6 item 13 (n36: the slice slider horizontal and not draggable on WebView 120 to 123; the bar under the system bars below 135) needs such a WebView on an x86_64 emulator; Chromium's public snapshots for it (`AndroidDesktop_x64/`) start at 1333730, inside Chromium 129, and `Android_x64/` holds none (*measured*, the bucket's listing 2026-12-25). *Decides:* whether the floor's cost named in `features-by-route.md` (C8, C9) shows on a real 120 to 123. *Plan, simplest first.* (1) Find an emulator image whose own WebView is 120 to 123: list the Android SDK repository's `system-images` for API 33 to 35 (`google_apis`, `default`, x86_64) and their revisions still downloadable, read each candidate's WebView version from its `webview.apk` without booting (`aapt dump badging`); if none, the row ends saying so with the listing, and the cell stays *theory* until a device. (2) With one: the viewer at the floor in the app shell probe, `adb shell input swipe` along the slider and on the picture, a screenshot and the slider's value before and after, and `env(safe-area-inset-bottom)` read in an edge-to-edge shell; pre-registered, three rounds, against 135 or later as the control. Behaviour only. *Checked by:* the review re-reading the image listing and each screenshot against its protocol line.
+
+### OLD-WEBVIEW-SLIDER-REVIEW
+
+Blind, §Reviews: the listing re-read, each cell against its pre-registered line.
 ### IOS-PAGE-THREADS (the coordinating session, 2026-12-24)
 
 *The owner:* find out why, and whether it is possible at all. *Found* (measured, iOS 18.6 and 26.2 simulators, `ios-shell.md`): a page the app serves on its own scheme is never cross-origin isolated, and a shared WebAssembly memory cannot be posted to a worker; a page from an https server is isolated, but cannot open the loopback WebSocket. The cause was "not traced". *State the scope first:* the product today decodes with up to three workers of one thread each, which needs none of this; what is lost is one frame decoded by several threads. *Decides:* whether that is lost for good on iPhones, and which way of serving the page keeps both.
