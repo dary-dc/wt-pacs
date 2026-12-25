@@ -4,6 +4,7 @@ Last verified 2026-12-25 (the gathers; the native gain's read rerun; threads on 
 Last verified 2026-12-25 (Arm decoding without a web page), 2026-12-24 (the reconnect-only cases, the memory rule's design, phones first), 2026-12-23 (the probe's loopback fix onto the release), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624; the phone harness's make-before-break, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 Last verified 2026-12-25 (the plan's parity with the browser's, and its review), 2026-12-24 (the reconnect-only cases, the memory rule's design, phones first), 2026-12-23 (the probe's loopback fix onto the release), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624; the phone harness's make-before-break, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 Last verified 2026-12-25 (the Swift screens' trial), 2026-12-24 (the reconnect-only cases, the memory rule's design, phones first), 2026-12-23 (the probe's loopback fix onto the release), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624; the phone harness's make-before-break, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-25 (Android's shared memory read in place, its review's fixes; the Tauri stall is tiny_http's), 2026-12-24 (Tauri built; the reconnect-only cases, the memory rule's design, phones first), 2026-12-23, 2026-12-22 (the studies gathered, draft PR #624; #615), earlier in git. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -53,12 +54,17 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 * **Swift screens, tried** (2026-12-25, `claude/swift-screens-trial`, `lab/swift-app/`): the Compose trial's core
   under SwiftUI by a C header, 6 of 6 visits pass on iOS 18.6, 26.2, 26.5 simulators
   ([`../native/evidence/swift-app.md`](../native/evidence/swift-app.md)); draft PR 885, its review owed.
+  the contract's `aCutIsTheSessionsLossOnlyAtItsEnd` and a downloader test; the trial's app carrier fixed on
+  `claude/truncated-frame-owed-port` (`6204ea562`); the port's change visit rerun on `claude/truncated-frame-owed-run`.
 
-* **A Compose Multiplatform app, tried** (2026-12-23, `claude/app-trial-compose`, `lab/compose-app/`): the core over
-  UniFFI painting into the platform's view, on an Android emulator and the iOS simulator
-  ([`../native/evidence/compose-app.md`](../native/evidence/compose-app.md)), PR 734, reviewed; with PRs 720 and 738
-  in `claude/release-gather-2` (2026-12-23), the lab lock resolved again and `lab_lock_follows_root` empty. Owed: one copy
-  of `display.rs` and `decoders.sh`, now in both `lab/rn-app/core/` and `lab/compose-app/core/`.
+* **Android's shared memory read in place** (2026-12-25, `claude/link-ring-lean`, draft #910 into `claude/app-docs-gather`): the
+  shell's Rust QUIC client writes each frame where the page reads it, one copy (the decoder's) after QUIC
+  ([`../native/evidence/shared-memory-one-copy.md`](../native/evidence/shared-memory-one-copy.md)). Its review's fixes
+  on the branch (the address from the transport file; a replaced decoder's places back); their review owed.
+
+* **A Compose Multiplatform app, tried** (2026-12-23, `lab/compose-app/`,
+  [`../native/evidence/compose-app.md`](../native/evidence/compose-app.md)): PR 734, reviewed, in `claude/release-gather-2`
+  with PRs 720 and 738. Owed: one copy of `display.rs` and `decoders.sh`, now in `lab/rn-app/core/` and `lab/compose-app/core/`.
 
 * **Where the page's boundary with a native part sits** (12-22, survey, nothing run): the wire (a), one Rust source (d)
   and, on Android only, shared memory (b) worth a trial; a shipped engine and a helper app ruled out on iOS
@@ -88,7 +94,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   (PR 587); one minor and four nits owed at the next edit; a `design.html` owed. The survey beyond A–D
   ([`candidate-discovery.md`](../native/evidence/candidate-discovery.md), #597). Code claims re-read at the release (#600).
 * **`client/native/`** rides `claude/unified-client` to `main` through #367 then #250 (the owner's word). It is not
-  served by the image nor used by the page. Fresh cloud sessions skip the gate's lavapipe and Xvfb steps by name.
+  served by the image nor used by the page. Cloud sessions skip the gate's lavapipe and Xvfb steps by name.
 * **Lab settings inside the product window**: `window.rs` carries `--cine-hz`, `--busy-ui-ms`, `--steps`,
   `--steps-via`, `--stamp-painted` (off by default), and `count.rs` stamps every hop always. Owed: an inventory of each
   setting and its move as a draft PR; the owner's yes before any removal.
@@ -97,7 +103,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 * **Off the default paths** (`claude/native-off`, draft #496, unreviewed): `wt-pacs/1` only under `--raw-quic`; the crate
   out of `default-members`.
 * **Seen, not traced**: in a `view` cine run with `--check` each frame was decoded twice; a failed cache write still
-  marks the frame written. Theory first, then a failing test.
+  marks the frame written. Theory, then a failing test.
 
 ## PRs
 

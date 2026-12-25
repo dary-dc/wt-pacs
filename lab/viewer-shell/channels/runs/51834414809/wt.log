@@ -1,0 +1,16 @@
+webtransport on udp 8444, settings SessionsH3
+quic [458a5295e75af861] Negotiated protocol version 0x00000001 (VERSION_1)
+alpn chosen, h3
+quic [458a5295e75af861] ALPN negotiated protocol h3
+handshake completed, the client's Finished verified
+client settings {'0x1': 16383, '0x7': 100, '0x33': 1, '0x13789e596d': 931260997, '0xc671706a': 1, '0x14e9cd29': 1, '0x2b61': 8388608, '0x2b64': 100, '0x2b65': 100}
+request {':method': 'CONNECT', ':scheme': 'https', ':authority': 'probe-host.test:8444', ':path': '/wt', ':protocol': 'webtransport', 'origin': 'https://probe-host.test:8443', 'wt-available-protocols': ''}
+closed, code 0x1, frame 0, reason 'Idle timeout'
+quic [8fc4253b703a4904] Negotiated protocol version 0x00000001 (VERSION_1)
+alpn chosen, h3
+quic [8fc4253b703a4904] Duplicate CRYPTO data received for epoch Epoch.INITIAL
+quic [8fc4253b703a4904] ALPN negotiated protocol h3
+handshake completed, the client's Finished verified
+client settings {'0x1': 16383, '0x7': 100, '0x33': 1, '0x107a6c09d1': 1074426474, '0xc671706a': 1, '0x14e9cd29': 1, '0x2b61': 8388608, '0x2b64': 100, '0x2b65': 100}
+request {':method': 'CONNECT', ':scheme': 'https', ':authority': 'probe-host.test:8444', ':path': '/wt', ':protocol': 'webtransport', 'origin': 'https://probe-host.test:8443', 'wt-available-protocols': ''}
+closed, code 0x1, frame 0, reason 'Idle timeout'
