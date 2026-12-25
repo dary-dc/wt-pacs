@@ -128,7 +128,6 @@ visit() {
   adb shell input tap $((x0 + (x1 - x0) * 3 / 4)) "$y"
   sleep 4
   keep "$dir" tap
-  [[ -z $seed ]] || drags "$dir" "$seed"
 
   adb shell input keyevent KEYCODE_HOME
   sleep 4
@@ -141,6 +140,7 @@ visit() {
   keep "$dir" rotate
   adb shell settings put system user_rotation 0
   sleep 6
+  [[ -z $seed ]] || drags "$dir" "$seed"
 
   timeout 30 adb logcat -d -s AndroidRuntime:E RustStdoutStderr:V >"$dir/logcat.txt" 2>&1 || true
   echo "$name: $(head -c 200 "$dir/network/rows.json" 2>/dev/null || echo none)"

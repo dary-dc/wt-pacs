@@ -127,7 +127,9 @@ the session is up.
 series exact on both, comes back exact after leaving, survives a rotation on Android, and re-dials on the system's word
 on Android with 14 lines of Java of ours. It takes a tap but **not a drag on Android**: the slider does not follow an
 `input swipe`, cause not found (between Android's motion events and Slint's touch handling: the backend turns each
-`MotionEvent` into its own touch events, S3 `androidwindowadapter.rs`); on iOS a drag through Slint's own events works,
+`MotionEvent` into its own touch events, S3 `androidwindowadapter.rs`). *Corrected 2026-12-25 by §The drag's results:
+the cause is Android's back gesture, which takes a swipe that starts near the left edge; kept from it, the slider
+follows (15 more lines of Java, 29 in all), and a fast flick still lands short.* On iOS a drag through Slint's own events works,
 a system drag was not tried. So the first outcome stands, with that count, **except the drag**, which is open: until it
 is settled, "usable" is not shown on Android. Not shown anywhere: a phone's time, a screen reader, text entry, the
 store's packaging and signing.
@@ -145,13 +147,13 @@ own Rust for the connection, the decoding, the check and the painting, and no we
 and an iPhone simulator. On both it showed every image of the test series exactly, pixel for pixel, and came back
 correctly after the app was left and reopened. On Android it also survived turning the phone sideways, and when Wi-Fi
 went off and on it heard the system and reconnected at once. The only code we had to write outside Rust is 14 lines of
-Java on Android (the system's network notice is only offered to Java); on the iPhone, none. The toolkit itself brings
-about 680 lines of Java on Android, written and maintained by its makers. One thing did not work: dragging the slider
-with a finger on the Android emulator did not move it, though tapping it did. We do not yet know whose fault that is,
-so a follow-up task will find out. Until it is settled, an all-Rust app is a real route, not a wish, but not yet shown
-to be usable for scrolling through a series on Android. Nothing here says how fast it is on a real phone.
+Java on Android (29 with the drag's fix) (the system's network notice is only offered to Java); on the iPhone, none. The toolkit itself brings
+about 680 lines of Java on Android, written and maintained by its makers. One thing did not work at first: dragging the slider
+with a finger on the Android emulator did not move it, though tapping it did. The follow-up found why (Android's
+"back" swipe from the screen's edge took the finger) and fixed it: see §The drag, for the owner in plain words. An
+all-Rust app is a real route, not a wish, and the drag now works on the emulator, except a very fast flick. Nothing here says how fast it is on a real phone.
 
-## The drag on Android (protocol pushed 2026-12-25 20:01 UTC, revised after the try at 20:25, before the counted run)
+## The drag on Android (protocol pushed 2026-12-25 20:01 UTC, revised after each try, last at 21:01, before the counted run)
 
 **Decides** whether an all-Rust app's screens are usable on Android. Outcomes: (a) the cause is ours (the window's
 30 ms tick, a paint on the UI thread, where the press lands): fixed in `lab/rust-app/`, the drag then checked as the
@@ -211,6 +213,62 @@ tap at the track's left end, to three quarters of the track, in the order `rando
 gives the slider's parent (a `TouchArea` over the controls, rows only, `pointer`), the `moved` rows, the navigation mode
 the system reports. **Pass:** the last `moved` index 42 ± 3. **Fixtures:** the trial's (`dbts_a1`, 56 frames; one API 36
 x86_64 emulator, SwiftShader, on a GitHub Linux runner). Behaviour only; no time here is a phone's.
+
+### The drag's results (run 51847393685 at `f248efd57`, 2026-12-25, measured, behaviour only)
+
+Raw rows, each arm's order and the system's exclusion region per visit in
+[`rust-app/drag-run-51847393685/`](rust-app/drag-run-51847393685/android/) (`table.txt` is the table below by arm).
+Fixtures: `dbts_a1`, 56 frames; one API 36 x86_64 emulator (Android 16, SwiftShader) on a GitHub Linux runner; the
+pointer positions are the system's injected ones (`input`), not a finger's. Passes are arms ending at index 42 ± 3:
+
+| visit (navigation, slider) | from the left end | from the thumb | from a quarter of the track |
+|---|---|---|---|
+| `open` (gesture, left to the back gesture) | **0 of 5**: the touch ends at 67–160 px | **0 of 5**: ends at 87–158 px | 5 of 5 |
+| `plain` (gesture, kept) | 5 of 5 | 3 of 5 | 5 of 5 |
+| `plain-three` (three-button, kept) | 4 of 5 | 3 of 5 | 5 of 5 |
+| `open-three` (three-button, left) | 4 of 5 | 3 of 5 | 5 of 5 |
+
+The system reports the region kept in the two kept visits and none in the others (`dumpsys window`:
+"mSystemGestureExclusion=SkRegion((42,1302,1038,1428))"; "SkRegion()").
+
+**1. The trial's failure is Android's back gesture (outcome a: where the press lands; fixed).** Under gesture
+navigation a drag that starts within the edge's reach (the left end at 50 px, the thumb at 68 px) is taken by the
+system after its first moves: the slider hears the touch end at 67–160 px, every time; from 291 px it follows. Keeping
+the slider's rectangle from the gesture (`android/Edges.java`, 15 lines of Java, and `keep_from_edges` in `lib.rs`),
+or removing the gesture (three-button navigation), makes the same drags follow to the end. Android's own `SeekBar`
+does this unasked (S6); Slint 1.19.1's slider on Android does not (no exclusion call in S4), so **a Slint app on Android
+must keep its sliders (and any horizontal drag near an edge) from the back gesture itself**, through
+`View.setSystemGestureExclusionRects`, which only Java or JNI reaches. The trial's own drag check now passes in the
+`plain` and `deaf` visits (`verdict.jsonl`: `"drag": true`).
+
+**2. A residual, in every visit: a fast drag stops short.** Five failures outside `open` are the swipes of 200 ms (to 6–15)
+and from the thumb over 800 ms (33–38); every slow swipe and every `motionevent` arm passes there. The rows show why
+(for example `plain`, from the thumb over 200 ms): moves to 120 and 180 px each paint a frame on the window's thread
+(140–143 ms on SwiftShader; 474 paints in the four visits, 109–292 ms, median 138), and the next thing the slider
+hears is the release at 789 px; the moves between were not delivered to it, and Slint's slider takes no value from a
+release ("if (event.kind == PointerEventKind.up) { ... return; }", S5). So it is ours (the paint holds the window's
+thread for longer than a fast drag lasts) and the toolkit's (the release's position is dropped, where Android's
+`SeekBar` sets its value on the release too: not read here, *not sourced*). Whether Android coalesced the moves away
+or the backend dropped them is not shown. Emulator: whether a phone's paint is short enough not to show it is not
+measured.
+
+**Verdict, with its scope.** On one emulator, behaviour only: the drag on Android is usable in an all-Rust app once
+the app keeps the slider from the system's back gesture (15 lines of Java); a fast flick lands short while each frame's
+paint holds the window's thread. **What follows** (the rule of the same day): the fast drag's fix is a row of its own,
+appended with its review: paint off the window's thread (the painter's work handed back to it as an image) and the
+slider's value taken from the release, the simplest first, checked by these arms.
+
+### The drag, for the owner in plain words
+
+On Android, dragging the slider failed because the system took it: on phones that navigate by gestures, a swipe that
+starts near the screen's left edge means "go back", so Android took the finger away from our app after a few
+millimetres. Android's own slider protects itself from this automatically; the Rust toolkit's slider does not, so our
+app now tells Android "this strip is a slider, leave it alone", in 15 lines of Java. With that, a drag from anywhere on
+the slider follows the finger to the end on the emulator, with gesture navigation and with the older three buttons. One
+smaller problem is left and named: a very fast flick stops short, because the app spends about a seventh of a second
+drawing each new image on the same thread that listens to the finger, and the toolkit's slider ignores where the finger
+was lifted. That is a fix of our own, the next task. Nothing here was measured on a real phone, and no time from the
+emulator is a phone's.
 
 ## Sources (fetched 2026-12-25 UTC)
 
