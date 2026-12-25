@@ -1,0 +1,26 @@
+killed   kill (a) note
+killed   kill (b) second hello
+killed   kill (c) row never sent
+killed   hello before the kill
+killed   void: key not taken
+killed   void: away under 30 s
+killed   void: return error
+killed   void visits counted
+killed   return's frame owed removed
+killed   paint bound x10
+killed   paint > as >=
+killed   newest web process
+killed   ratio on every series
+killed   freeze >= as >
+killed   stall >= as >
+killed   1.50 > as >=
+killed   1.05 <= as <
+killed   rows 5-8 on a simulator
+killed   device ignored
+killed   decode bound
+killed   altered frame
+killed   read-back off
+killed   overtaken step frozen
+killed   old processes counted
+killed   restored tab hello
+25 of 25 killed
