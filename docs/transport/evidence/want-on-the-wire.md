@@ -327,7 +327,7 @@ r150 and r40 in each round (A on r40 the control; A+ on r40 rides along and deci
 records and are not counted. *What it lacks*, as the trial's: a trivial decode, one-frame groups, and a cloud
 container's times, quoted only between interleaved arms.
 
-### Results (2026-12-25, the rows at `RESULTS_COMMIT`)
+### Results (2026-12-25, the rows at `2e77798b4`)
 
 16 visits, 4 rounds, at `6fb61c4c1` (the protocol above pushed before them), interleaved; none failed, none VOID.
 [`fours.jsonl`](../../../lab/want-message/rows/fours.jsonl), `python3 lab/want-message/fours.py
