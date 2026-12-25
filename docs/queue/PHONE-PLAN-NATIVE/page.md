@@ -152,11 +152,19 @@ Chromium, so a tie with Chrome is expected (APP-CLIENT-COST's 1.01–1.05 × is 
 *Decides* (the decision page §5, *stated*): "inside the app that path still runs from the web view to the server over TCP
 (*theory*: not run in an app), so those readers are served with no native code". *Outcomes:* every visit opens the page's
 WebSocket and ends exact → the claim holds on Android, no native TCP path is built; a visit that does not → the native part
-needs its own TCP path, or those readers keep the browser: the decision page's. *Form:* the shell as in A1, the server's
-UDP port dropped at the laptop for the cell (*corrected 12-25*, was "at the lab host"; a host firewall rule added and removed by the cell's commands, nothing
-else changed), 5 visits (behaviour, not time). *Void:* a visit whose server's session lines show a QUIC session (UDP not
-dropped). *Not checked:* whether the shell lets the page fall back at all, with its native part failing first; the build
-row says. *Ready when:* the line added to APP-SHELL-PHONE-CELL's brief (12-24) and its review. About 15 min (*theory*).
+needs its own TCP path, or those readers keep the browser: the decision page's. *Form* (*corrected 12-25 by
+APP-SHELL-WEBSOCKET-FALLBACK-FIX*; was "the shell as in A1", whose page reaches only the relay and fails by construction):
+the shell's fallback form (`docs/native/evidence/viewer-in-app-shell.md` §The fallback form, on `claude/app-shell-phone-cell`):
+the page's own `ts` client with its WebSocket fallback, dialling the server on the laptop, its APK built at the sitting
+with `SERVER_HOST` the laptop's address on the Wi-Fi the phone is on (`adb reverse` carries no UDP); the no-rule arm
+(`DROP=0`) first, then the server's UDP port dropped at the laptop (*corrected 12-25*, was "at the lab host"; a host
+firewall rule added and removed by the cell's commands, nothing else changed), 5 visits each (behaviour, not time).
+*Commands:* that section's two, as written there. *Void:* a dropped visit whose server's session lines show a QUIC
+session (UDP not dropped); the no-rule arm is its positive control. *Checked on the emulator* (was *Not checked*: whether
+the shell lets the page fall back at all): run 51725595071, no rule 5 of 5 exact over WebTransport, UDP 4433 dropped 5
+of 5 exact over the WebSocket, 0 QUIC sessions (*measured*, behaviour only; one emulator image, WebView 133, `dbts_a1`,
+first visits, a host firewall drop, no phone's time or web view). *Ready when:* APP-SHELL-WEBSOCKET-FALLBACK-FIX-REVIEW. About 15 min
+for the visits (*theory*), with two Gradle builds at the sitting, one per command (*not measured* on the laptop).
 
 **For iPhones, unknown after A** (no Apple device at hand): whether a `WKWebView` holds the page's memory at the series'
 sizes before the system ends it; whether it gives `crossOriginIsolated`, shared WebAssembly memory and workers to a page on
