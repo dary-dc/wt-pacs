@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 01:18 UTC
-heartbeat: 2026-12-25 01:19 UTC
+heartbeat: 2026-12-25 01:21 UTC
 by: gyfBGvc2
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows appended.
 
 ## Resume
 
+2026-12-25 01:21 UTC: alone x5: 1-2 of 48 begun (claim holds); docs read: m1 patched/quinn-proto/Cargo.toml header omits the new patch; 12 full-suite runs in progress (scratch eprintln BEGUN in server.rs, not committed); next: mutants (patch removed; reinsert dropped), findings
 2026-12-25 01:19 UTC: diff read (patch, plumbing, test, evidence); patch checked against quinn-proto 0.11.19 source; next: build, rerun the new test alone x5 and full suite x10, mutants (patch removed; reinsert dropped)
 2026-12-25 01:18 UTC: claimed. Next: the brief.
 
