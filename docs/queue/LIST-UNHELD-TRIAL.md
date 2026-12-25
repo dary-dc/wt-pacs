@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 00:40 UTC
-heartbeat: 2026-12-25 01:42 UTC
+heartbeat: 2026-12-25 01:43 UTC
 by: SrYfrwyh
-outputs: claude/list-unheld-trial
+outputs: claude/list-unheld-trial, PR 856
 
 ## Resume
 
+2026-12-25 01:43 UTC: 01:43 draft PR 856 into claude/messages-by-metrics; counted run in progress. Resume: rerun the page's §2 command with FIRST=<next round> RUNS=<rest>, then the small-frame command; then summary, verdict.
 2026-12-25 01:42 UTC: 01:42 counted run in progress, rows pushed as they land (lab/want-message/rows/unheld.jsonl). Resume: rerun the page's §2 command with FIRST=<next round> RUNS=<rest>, then the small-frame command; then summary, verdict.
 2026-12-25 01:27 UTC: 01:27 protocol pushed at d2094590d (docs/design/evidence/list-without-a-hold.md); counted run started into lab/want-message/rows/unheld.jsonl (~90 min), then unheld-small.jsonl. Resume: if rows incomplete, rerun the page's §2 command with FIRST=<next round> RUNS=<rest>; then summary, verdict.
 2026-12-25 01:11 UTC: 01:11 server lever --want-skips-open pushed (6a4228c4c + 1 restoring commit), 4 tests, 6 mutants caught. Next: run.mjs arms A,A*,A+,I, cells JUMP RETURN SCROLL BURST G8 + small fixture; pilot; pre-register docs/design/evidence/list-without-a-hold.md; counted run.
