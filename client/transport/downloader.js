@@ -35,6 +35,8 @@ const ATTEMPTS = 2;
 /** Past the longest hold a browser puts on a dial, 60 s at up to 1.5 times. docs/ARCHITECTURE.md §Re-dial and re-issue */
 const MAX_DIAL_MS = 120_000;
 let dial = null;
+/** The app shell's port and shared memory, for the `app` client's `port:` link: docs/native/evidence/viewer-without-socket.md. */
+let app = null;
 let dialling = null;
 /** Set once the page's own pair has been dialled: every later dial reads `cfg.transportFile` first. */
 let dialled = false;
@@ -926,6 +928,7 @@ async function openSession(opening) {
   if (cfg.readMin) options.readMin = cfg.readMin;
   if (opening) options.fill = opening;
   if (dial.wsUrl) options.wsUrl = dial.wsUrl;
+  if (app) options.app = app;
   boot.dial ??= now();
   const next = await dialEither(options, first).catch((e) => {
     if (e?.name === "DialTimeoutError") dialMs = Math.min(2 * dialMs, MAX_DIAL_MS);
@@ -1065,7 +1068,11 @@ addEventListener("offline", () => {
 });
 navigator.connection?.addEventListener?.("change", networkChanged);
 
-onmessage = (e) => (e.data.kind === "link" ? ((consumer = e.data.port).onmessage = command) : command(e));
+onmessage = (e) => {
+  if (e.data.kind === "link") (consumer = e.data.port).onmessage = command;
+  else if (e.data.kind === "app") app = e.data.app;
+  else command(e);
+};
 
 async function command(e) {
   const m = e.data;
