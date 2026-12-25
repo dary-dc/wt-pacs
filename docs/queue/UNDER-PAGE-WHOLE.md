@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 14:49 UTC
-heartbeat: 2026-12-25 15:13 UTC
+heartbeat: 2026-12-25 15:15 UTC
 by: PmZMdCUb
 outputs: (none yet)
 
 ## Resume
 
+2026-12-25 15:15 UTC: Protocol pushed at 6a2a73422 (docs/native/evidence/under-page-whole.md). Setup runs: CI 51805202748 (Android, 667315e0b), 51805459425 (iOS+Android, 3487c1e84). Next: read their jobs' logs/artifacts (gh api runs/<id>/jobs, artifacts), fix, then a counted run (commit without [setup]); then Results, the native design's line, the line doc, a draft PR into claude/paint-under-page-android.
 2026-12-25 15:13 UTC: Android setup run CI 51805202748 at 667315e0b (WholeActivity, whole.sh, whole/verdict.py, workflow under-page-whole.yml). Next: read its result (gh api runs/51805202748), write ios/Whole.swift + ios/whole.sh + the workflow's ios job, then the protocol in docs/native/evidence/under-page-whole.md before the counted run.
 2026-12-25 15:09 UTC: Pushed Rust whole.rs and the page half (lab/viewer-shell/whole: view.js, wasm-glue.js, drive.js, site.sh; page-check.mjs passes locally against a stand-in). Next: WholeActivity.kt, Whole.swift, whole.sh per runtime, the workflow under-page-whole.yml, setup runs, then the protocol in docs/native/evidence/under-page-whole.md before the counted run.
 2026-12-25 15:09 UTC: Pushed 5696a0530 (Rust whole.rs) and the page half (lab/viewer-shell/whole: view.js, wasm-glue.js, drive.js, site.sh, page-check.mjs passes locally against a stand-in). Next: WholeActivity.kt, Whole.swift, whole.sh per runtime, the workflow under-page-whole.yml, setup runs, then the protocol in docs/native/evidence/under-page-whole.md before the counted run.
