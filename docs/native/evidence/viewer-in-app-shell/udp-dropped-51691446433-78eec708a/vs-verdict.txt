@@ -1,0 +1,9 @@
+| pass | android stock ws |
+| --- | --- |
+| first frame | 1 of 1 |
+| fill, painted = decoded | 0 of 1 |
+| jump | 1 of 1 |
+| scroll | 1 of 1 |
+| second visit from the cache | 0 of 1 |
+| back from the background, a frame asked | 1 of 1 |
+| across a network change | 0 of 0 |

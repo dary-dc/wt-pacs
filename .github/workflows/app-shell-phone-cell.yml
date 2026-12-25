@@ -262,6 +262,10 @@ jobs:
             out/vs/verdict.txt
             out/vs/host-*/*.log
             out/cost-*/rows.jsonl
+            out/cost-*/*/before.jsonl
+            out/udp-dropped/*.txt
+            out/udp-dropped/rows.jsonl
+            out/udp-dropped/host-*/*.log
             out/cost-*/verdict.json
             out/cost-*/compose-verdict.jsonl
             out/cost-*/device-arms.txt
