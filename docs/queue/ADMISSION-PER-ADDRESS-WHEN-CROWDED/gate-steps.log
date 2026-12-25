@@ -1,0 +1,25 @@
+== comment budget
+comment budget ok
+== unset settings
+== line docs
+docs/lines/transport.md 12431 over
+line docs checked
+  step "repo: every doc link, anchor, backticked path and cited archive tag resolves, the docs/ pages' links included"
+  run 1 python3 scripts/check_links.py
+== check_links (3 unresolved, in docs/av1/queue.md and docs/cloud-queue.md, untouched here)
+== server tests default
+test result: ok. 195 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 14.33s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.07s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== telemetry
+test result: ok. 201 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 14.87s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.09s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== no io_uring
+check exit 0
