@@ -213,8 +213,8 @@ server's congestion controller, not the 0-RTT changes: its ProbeRtt at the conne
 past the 240 kB start window at `0.75 ×` a crude bandwidth estimate, in both arms, and early data makes the low
 estimate likelier. **The bound:** frames that fit the start window are untouched (the 2 000 and 12 000 B frames above);
 past it the tail costs up to about 1 `R` (4.96 against 4.05), 2 rows of 10 up to about 4 `R`; the first byte comes
-1 `R` sooner. The fix is the controller's, for every connection, `base` included (3 of its 10 rows lose 0.2–0.3 `R`, likely the
-same way, not traced): proposed in its own row, not made here, as it changes every connection's start.
+1 `R` sooner. The fix is the controller's, for every connection, `base` included: PR 785's `bbr-clock-at-start`, the owner's to
+take. On it this cell reads 3.08 `R` with early data and 3.10 without, against 4.04 unpatched (§On the clock patch).
 
 ### On the clock patch, protocol 2026-12-25 (pushed before its run)
 
@@ -226,6 +226,25 @@ cell's cost, so the 0-RTT verdict can say so. **Arms:** `base`, `early` as above
 **Predicted (*theory*, from the reading above):** both clock arms at about 4.0 `R` with no row over 4.5; `early-clock`
 not later than `base-clock`, its first byte at 1 `R`. **Refuted if** `early-clock`'s median is 0.5 `R` or more above
 `base-clock`'s, or either clock arm's above its unpatched arm's.
+
+### On the clock patch, results 2026-12-25 (*measured*: counts of round trips)
+
+Run after that protocol's push (`3e57a167f`); the clock arms are scratch merges of `6cf1d9535` onto each arm's commit
+(`scripts/patch_crate.sh`'s patch list the union of both sides; nothing else conflicting builds). 40 rows, none failed:
+[`zero-rtt-server-cost/clock/`](zero-rtt-server-cost/clock/rows.jsonl), `lab/scripts/zero_rtt_summary.py` on them:
+
+| arm | first / last |
+| --- | --- |
+| `base` | 2.03 (2.02–2.03) / 4.04 (4.01–4.95) |
+| `early` | 1.02 (1.01–1.02) / 4.38 (4.34–4.94) |
+| `base-clock` | 2.03 (2.02–2.03) / **3.10 (3.07–3.14)** |
+| `early-clock` | 1.02 (1.01–1.02) / **3.08 (3.08–3.09)** |
+
+**Against the predictions.** Not refuted: `early-clock` is not later than `base-clock`, neither clock arm above its
+unpatched arm, no row over 4.5. The value was missed, the good way: 3.1, not 4.0. That is §Predictions' first
+figure for `base` (3), which §Results had missed at 4.0–4.4: the cap read above is that miss's cause too. Early
+data's last-byte gain over the patched `base` is nothing here (the frame is past the start window either way); its
+first byte stays 1 `R` sooner.
 
 ## Replay: what a replayed first flight costs the server
 
@@ -284,7 +303,7 @@ not later than `base-clock`, its first byte at 1 `R`. **Refuted if** `early-cloc
   becomes for a reader whose address changed since its last visit), owed here until 2026-12-25 and read since
   (§Why the early 262 144 B cell is slower): over 10 rows its last byte is 0.65 `R` later than `base`'s under BBR and
   not later under Cubic, the cause the controller's ProbeRtt at the connection's start, not the 0-RTT changes; the
-  first byte comes 1 `R` sooner. The controller's fix is its own row.
+  first byte comes 1 `R` sooner. On PR 785's clock patch the cost is gone: 3.08 against 3.10.
 * **What must be done now:** nothing. None of the three is costly to add later: no wire format, no stored state.
   What reaches WebTransport is above. What would be costly later sits in the client: keeping the ticket and tokens across
   the app's restarts (`ClientConfig::token_store` and rustls's `ClientSessionStore`, *theory*, not built), without
@@ -293,7 +312,7 @@ not later than `base-clock`, its first byte at 1 `R`. **Refuted if** `early-cloc
   sooner, since they earn their round trip alone and need no replay rule. *Provisional* on the two unmeasured
   inputs of `docs/app/decision.md` §3 on `claude/native-transport-decision` (`15ffc0496`), how often a reader opens on an address it
   used before and what one round trip is of a phone's open; on how many dials come between a reader's visits, against
-  the ticket store's 128 or so (its size the lever); and on the controller's fix for a frame past the start window.
+  the ticket store's 128 or so (its size the lever).
 
 ## Fixtures and limits
 
@@ -320,7 +339,8 @@ gain the busy-server round trip too, which nobody has measured. The case that wa
 picture for a phone whose address changed since its last visit, is now read: its first byte comes a round trip sooner
 but its last about two thirds of a round trip later. That is not the 0-RTT changes: the server's way of pacing a new
 connection sometimes holds back the end of a picture bigger than its first burst, without early data too, and early
-data makes that likelier. Fixing it is a change to every connection's start, so it has its own row.
+data makes that likelier. The fix already waits for your word in PR 785 (the pause at every connection's start);
+with it, that picture arrives a round trip sooner than today with or without early data.
 The safety rule, that only a request to read a frame may ride the early, replayable data, is built and tested on
 every message, including when the connection dies before it is finished, and a replay costs the server at most a few kilobytes on the wire, or
 one window of data to the reader's own address. Nothing here needs doing now: each change is as easy to add later.

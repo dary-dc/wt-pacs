@@ -22,7 +22,7 @@ measurement.
 Finished entries leave this file; the longer 12-22 text: `git show f09556301:docs/lines/native.md`.
 * **0-RTT's three server changes** (2026-12-25, `claude/zero-rtt-server-cost`, draft PR into `claude/release-v0`, not to be
   merged by itself): built, tested, counted ([`../transport/evidence/zero-rtt-server-cost.md`](../transport/evidence/zero-rtt-server-cost.md)).
-  Reviewed blind, fixes reviewed (12-25); the large-frame cell read: BBR's start, not 0-RTT, its fix a row.
+  Reviewed blind, fixes reviewed (12-25); the large-frame cell read: BBR's start, not 0-RTT; gone on PR 785.
   Owed: that row; the owner's decision.
 * **Merged 2026-12-24:** the cases only a reconnect serves (#821, [`../native/evidence/reconnect-only-cases.md`](../native/evidence/reconnect-only-cases.md);
   owed: the owner's run of `lab/visit-report/pauses.py` on the deployment's reports); the memory rule that follows the device, a
