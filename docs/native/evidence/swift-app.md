@@ -94,6 +94,13 @@ line, those of the Compose trial's run 51312043180 (same series, same core, same
 
 **P1 holds; P5 holds.** No time is quoted: the fill's wall time is in the rows, a simulator's, and not a phone's.
 
+### Rerun with the sizes in bytes (2026-12-25)
+
+Run 51797110249's size step read `stat -f %z` under GNU's `stat`, which printed the file system, so its bytes were
+lost (its `du` figures stand). Fixed to `wc -c` at `c0bb1464c`, nothing else changed; CI run 51801297363, three jobs
+green, rows in [`swift-app/run-51801297363-c0bb1464c/`](swift-app/run-51801297363-c0bb1464c/): again 6 of 6 visits
+pass, the same twelve hashes on each runtime, both mutants red, the Compose app built on both legs.
+
 ### Side by side
 
 **Bindings (P2 holds, *measured*).** Swift: one, `wtpacs.h` (13 lines) over eight `extern "C"` functions (79 lines of
@@ -129,10 +136,11 @@ not a second renderer. Compose: the same `CAMetalLayer` in its `UIView`, in Comp
 Compose's own Metal canvas, on which Skia draws the rest of the screen (*theory*: the second compositor
 `routes-by-channel.md` names, not inspected in either run). Neither trial measures what that costs: both screens equal the paint to the byte.
 
-**The app's size** (*measured*, Xcode 16.4 / 26.6, simulator builds, the same core and decoders): the Swift app
-8 260 / 8 220 KiB, the Compose app 37 076 / 36 860 KiB; each bundle holds its executable, `Info.plist` and its
-signature only, so the difference, about 28 MiB, is in the executable: the Kotlin/Native runtime, Compose and Skia
-(*theory* for that split; stripped sizes in §Rerun). A simulator build is not a store build: neither is thinned or
+**The app's size (P4 holds)** (*measured*, Xcode 16.4 / 26.6, simulator builds, the same core and decoders): the
+Swift app's bundle 8 260 / 8 220 KiB, its executable 8 449 488 / 8 405 728 bytes, stripped of local symbols 6 787 040 /
+6 737 712; the Compose app's 37 076 / 36 860 KiB, 37 954 176 / 37 735 232, stripped 30 033 696 / 29 813 040. Each
+bundle holds its executable, `Info.plist` and signature only, so the difference, about 23 MB stripped, is in the
+executable: the Kotlin/Native runtime, Compose and Skia (*theory* for that split). A simulator build is not a store build: neither is thinned or
 bitcode-free here.
 
 **What a toolkit's upgrade can break** (*measured* for one upgrade, *derived* for the rest): the Compose app, its pins
@@ -181,7 +189,7 @@ half of the Swift route, a gesture, the change and idle visits on iOS.
 The iPhone app was built a second way: the screen written in Swift, Apple's own language, over the same Rust core that
 fetches, decodes and paints the images. It passed every check the Compose version passed, on iOS 18.6, 26.2 and 26.5
 simulators, and put exactly the same pixels on the screen. It needs one small hand-written bridge where Compose needs
-two generated ones, and it is about 8 MB where the Compose app is about 37 MB. The price is that every screen is
+two generated ones, and it is about 8 MB where the Compose app is about 38 MB. The price is that every screen is
 written twice, once for Android and once for the iPhone; with one screen that is little, and today's viewer has about
 thirteen controls to write again. Whether one shared screen code is worth a heavier app and two generated bridges is
 your call; nothing here measured a real phone.
