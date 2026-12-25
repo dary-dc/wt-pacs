@@ -4,6 +4,17 @@ heartbeat: 2026-12-25 15:18 UTC
 by: VetqkXs8
 outputs: (none yet)
 
+## Plan
+
+Decided: a blind review of `claude/release-gather-7` at `d6cd8154b` (merge `661fb8bd0`, fix `271730d14`, line doc); no code change here.
+1. Each conflicted file: `git diff` of the merge against each parent, line by line; the resolution is the union both meant, nothing dropped, nothing new.
+2. Files merged clean but broken by the union (view-worker.test.mjs, the server tests): read the change against both parents.
+3. Rerun the client tests that touch them and the server tests; redo 805's, 861's and 798's mutants named in the merge.
+4. CI on the tip: read each check run; the red `gate (product)` on `d6cd8154b` is BOTH-DOWN-FLAKE's, already queued: judged, not refixed.
+5. Nothing outside the brief changed: the merge's diff against a plain `git merge-tree` of the parents is only the named resolutions.
+6. Line docs within the gate's size on the tree merged onto the release.
+Ends "ready to merge: claude/release-gather-7, <commit>" or fix rows with their reviews.
+
 ## Resume
 
 2026-12-25 15:18 UTC: claimed. Next: the brief.
