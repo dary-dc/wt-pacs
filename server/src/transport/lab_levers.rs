@@ -193,12 +193,10 @@ impl LinkLevers {
     }
 }
 
-/// `None` begins the next frame now; else the time the link takes to send the unsent bytes over `cwnd`, at least 1 ms.
-pub(crate) fn begin_after(unsent: u64, cwnd: u64, rtt: Duration) -> Option<Duration> {
-    if unsent < cwnd {
-        return None;
-    }
-    Some(rtt.mul_f64((unsent - cwnd) as f64 / cwnd.max(1) as f64).max(Duration::from_millis(1)))
+/// `None` begins the next frame now; else 1 ms, after which the bound is read again: a wait timed from a cwnd read once
+/// overslept when cwnd grew back after a loss. docs/design/evidence/list-with-a-bound.md §3
+pub(crate) fn begin_after(unsent: u64, cwnd: u64) -> Option<Duration> {
+    (unsent >= cwnd).then_some(Duration::from_millis(1))
 }
 
 /// The envelope's first `budget` bytes as head and body, and whether that is all of it.
@@ -269,14 +267,14 @@ mod tests {
         assert_eq!(cut(5), (5, 0, false));
     }
 
-    /// Under `--begin-under-cwnd` a frame is begun only while the unsent bytes are under cwnd; at or over it, it waits
-    /// the time the excess takes at cwnd a round trip, at least 1 ms.
+    /// Under `--begin-under-cwnd` a frame is begun only while the unsent bytes are under cwnd; at or over it the bound
+    /// is read again within 1 ms, however far over: a wait timed once oversleeps when cwnd grows meanwhile.
     #[test]
     fn a_frame_waits_while_the_unsent_bytes_reach_the_congestion_window() {
-        let rtt = Duration::from_millis(150);
-        assert_eq!(begin_after(0, 100_000, rtt), None);
-        assert_eq!(begin_after(99_999, 100_000, rtt), None);
-        assert_eq!(begin_after(100_000, 100_000, rtt), Some(Duration::from_millis(1)));
-        assert_eq!(begin_after(300_000, 100_000, rtt), Some(Duration::from_millis(300)));
+        let ms = Duration::from_millis(1);
+        assert_eq!(begin_after(0, 100_000), None);
+        assert_eq!(begin_after(99_999, 100_000), None);
+        assert_eq!(begin_after(100_000, 100_000), Some(ms));
+        assert_eq!(begin_after(2_150_000, 42_000), Some(ms));
     }
 }

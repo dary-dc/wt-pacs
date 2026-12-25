@@ -101,7 +101,7 @@ impl Link {
             // A closed connection never sends its unsent bytes: the loop goes on to read its end.
             Self::Quic { connection, lab, .. } if lab.under_cwnd && connection.quic().close_reason().is_none() => {
                 let quic = connection.quic();
-                crate::transport::lab_levers::begin_after(quic.unsent_stream_bytes(), quic.stats().path.cwnd, quic.rtt())
+                crate::transport::lab_levers::begin_after(quic.unsent_stream_bytes(), quic.stats().path.cwnd)
             }
             _ => None,
         }

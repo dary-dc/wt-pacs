@@ -118,6 +118,13 @@ sits near the BDP (r40: 280 kB − 180 kB; r150: 520 kB − 135 kB against 375 k
 is the controller's and the queue its excess. Under the bound, every one of those later begins would have waited.
 Scope: one visit a link, one 4-core container; a check of the reading, not of the bound.
 
+*Corrected 2026-12-25, after the first counted rows (`lab/want-message/rows/bounded-steps.jsonl`) and before any
+counted after the release merge:* the loop's timer `(U − cwnd) ÷ (cwnd ÷ rtt)`, read once at the wait's start, overslept
+when cwnd grew back after a loss: in two of ten r40 SCROLL visits of L (rounds 0 and 7) frame 41 was begun 3.4 s after
+frame 40 with `U` 0 at its begin, the page heard nothing for 3 s and re-dialled (**measured**, the rows' `begins` and the
+server log: the first session closed by the peer after 42 frames, cwnd 42–65 kB at the begins before it, 8 % of its
+datagrams lost). The bound is now read again every 1 ms while it holds (`lab_levers::begin_after`); nothing else moved.
+
 **What the server can read and the bound does not use:** `stopped()` (it marks open and delivered frames, §2), `rtt`
 beside `cwnd` (only in the timer). The WebSocket has no cwnd: there the bound is the socket's own send buffer, not
 derived here.

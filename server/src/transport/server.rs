@@ -3624,9 +3624,8 @@ mod tests {
         let fx = Fixture::new(40);
         let lab = LabLevers { begin_under_cwnd: true, ..LabLevers::default() };
         let one = AdmissionLimits { max_sessions: 1, max_sessions_per_address: 1 };
-        let server = tokio::spawn(run_server(ServeConfig { lab, admission: one, raw_quic: true, ..fx.config() }));
-        until_bound(fx.port, Duration::from_secs(5)).await;
-        let (relay, mut written, lit) = dimmable_relay(fx.port).await;
+        let (port, server) = serving(ServeConfig { lab, admission: one, raw_quic: true, ..fx.config() }).await;
+        let (relay, mut written, lit) = dimmable_relay(port).await;
         let endpoint = quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client");
         let connection = dial_raw_from(&endpoint, &fx, relay).await.expect("raw QUIC");
         let (mut control, _recv) = connection.open_bi().await.expect("control");
@@ -3641,7 +3640,7 @@ mod tests {
         assert!(begun < 20, "{begun} of 40 frames (64 KiB and up) begun on a dark link: no bound under quinn's window");
         connection.close(quinn::VarInt::from_u32(0), b"");
         tokio::time::sleep(Duration::from_millis(300)).await;
-        let again = tokio::time::timeout(Duration::from_secs(5), dial_raw_from(&endpoint, &fx, ([127, 0, 0, 1], fx.port).into())).await;
+        let again = tokio::time::timeout(Duration::from_secs(5), dial_raw_from(&endpoint, &fx, ([127, 0, 0, 1], port).into())).await;
         assert!(matches!(again, Ok(Ok(_))), "the closed session kept its place: {again:?}");
         server.abort();
     }
