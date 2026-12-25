@@ -79,3 +79,18 @@ on a different WebKit (8624.2.5.10.4 against Safari 27.2's 7625.2.8.18). The run
 `--allow-origin probe://app --allow-origin https://probe-host.test:8443`, the transport file with the leaf's hash, the
 run's CA trusted by the System keychain and by the app. *Limits*: GitHub's macOS runners are virtual machines with
 virtual GPUs; behaviour only, no time quoted as a reader's; one Safari and one WebKit per image; nothing of a real Mac.
+
+## Protocol amended 2026-12-25 16:25 UTC, after setup run 51809960758 and before the next
+
+Run 51809960758 (`eb49102a6`) is **setup, not counted**: not every load gave its row. (1) The first Safari load
+(order 0) never started on either image: `safaridriver` was not yet listening (`safari.log`, connection refused).
+(2) On `macos-15` every M-app and M-net load voided at "frame 1 not painted in 60 s": the app's WebKit there is the
+system's `20621.3.11.11.3`, not Safari 27.2's `20625.2.8.18.4`, the page fell back to its WebSocket client (`client
+ws`), and the run served no WebSocket ("the WebSocket dial failed (code 1006)"). *Seen, not counted*: on `macos-26`
+the app's WebKit is `21624.5.1.11.3` against Safari's `21625.2.8.18.4`; every M-app and M-net row stayed under 0.6 s
+(12 of 12) and every Safari row held 15.0–15.5 s (5 of 5).
+
+Changed before the next run, nothing else: the driver waits for `safaridriver`'s `/status` before the first load; the
+server also serves the WebSocket (`--websocket`) and the transport file names `ws_url` on the same host and port, so a
+route with no WebTransport runs over the page's WebSocket client (where WebTransport is defined the page dials it, as
+before). Bound, arms, order, routes and images unchanged. A route that runs over the WebSocket is named so in its result.
