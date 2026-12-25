@@ -1217,6 +1217,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | PAGE-THROUGH-OUR-PROXY-REVIEW | 12-25 16:40 | PAGE-THROUGH-OUR-PROXY done | blind, §Reviews; not merged | 12-29 12:00 |
 | PAGE-THROUGH-OUR-PROXY-FIX (appended by PAGE-THROUGH-OUR-PROXY-REVIEW, 12-25: B1 the server end's address and safety claims against the rows and the code) | 12-25 19:50 | — | `claude/page-through-our-proxy`, a commit on PR 909 | 12-29 12:00 |
 | PAGE-THROUGH-OUR-PROXY-FIX-REVIEW | 12-25 19:50 | PAGE-THROUGH-OUR-PROXY-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
+| PAGE-THROUGH-OUR-PROXY-GATE-FIX (appended by PAGE-THROUGH-OUR-PROXY-FIX-REVIEW, 12-25: B1 two gate steps red on the merged tree) | 12-25 23:42 | — | `claude/page-through-our-proxy`, a commit on PR 909 | 12-29 12:00 |
+| PAGE-THROUGH-OUR-PROXY-GATE-FIX-REVIEW | 12-25 23:42 | PAGE-THROUGH-OUR-PROXY-GATE-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | NATIVE-TRANSPORT-ARMS (the app-routes session, 12-25: the control arms: native HTTP/2, HTTP/3 and WebSocket beside our QUIC and the page's WebTransport) | 12-25 16:40 | — | `claude/native-transport-arms` from `claude/release-v0`; one evidence page, the protocol first, then the runs; a draft PR into it | 12-28 20:00 |
 | NATIVE-TRANSPORT-ARMS-REVIEW | 12-25 16:40 | NATIVE-TRANSPORT-ARMS done | blind, §Reviews; not merged | 12-29 20:00 |
 | NATIVE-TRANSPORT-ARMS-CHANGE (NATIVE-TRANSPORT-ARMS, 12-25: its step 3, appended as its brief allows) | 12-25 19:30 | — | `claude/native-transport-arms-change` from `claude/release-v0`; a section of `docs/transport/evidence/native-transport-arms.md` (on `claude/native-transport-arms`, PR 900), the protocol first; a draft PR | 12-29 20:00 |
@@ -9744,6 +9746,22 @@ branch merged onto `claude/app-docs-gather` in a scratch tree.
 Blind, §Reviews: B1 and m1 to m4 closed as the findings ask, every changed figure recomputed from the rows, nothing else
 changed; ends "ready to merge: branch, commit" or fix rows.
 
+
+### PAGE-THROUGH-OUR-PROXY-GATE-FIX (appended by PAGE-THROUGH-OUR-PROXY-FIX-REVIEW, 2026-12-25)
+
+*Plan, simplest first.* On `claude/page-through-our-proxy` (PR 909), no rerun, no code change. From
+`docs/queue/PAGE-THROUGH-OUR-PROXY-FIX-REVIEW/findings.md` B1: in `lab/page-through-our-proxy/rows/ios-51828565565/series-server.log`
+write the macOS runner's home as `~/`, as `aa62b4f8d` did for the probe's logs (a raw row's path, not its content); in
+`docs/app/evidence/page-through-our-proxy.md:130` name the frame file as written at run time by `ios.sh` rather than as a
+backticked path. Fold in n1 and n2 as worded. Ruled out: changing `ios.sh` or the checks (the rows are already taken;
+CLAUDE.md §Code). Checked by: on the branch merged onto `claude/app-docs-gather` in a scratch tree,
+`scripts/check_personal_paths.sh`, `scripts/check_links.py` (no more unresolved than the base), the comment budget and the
+line-doc size step.
+
+### PAGE-THROUGH-OUR-PROXY-GATE-FIX-REVIEW
+
+Blind, §Reviews: B1, n1 and n2 closed as the findings ask, the two gate steps green on the merged tree, nothing else
+changed; ends "ready to merge: branch, commit" or fix rows.
 ### NATIVE-TRANSPORT-ARMS (the app-routes session, 2026-12-25)
 
 *The common paragraph is LINK-SHARE-OR-PASS's.* The owner: native HTTP/2, HTTP/3 and WebSocket are control arms too. *Decides:* | our own QUIC beats the best native standard client by more than the project's bar (`aa_rule.py`, 5 %) on a metric a reader meets, or does at a network change what none of them does | our own transport earns its code | ; | a standard client ties | the app can use the system's or a common library's client, with less of ours to keep: say which, on which phone |. *Arms:* the page's own WebTransport (the baseline to be at least as good as); our raw QUIC (quinn); native HTTP/3; native HTTP/2; native WebSocket; each at its best and on the server's own controller where it can be. On Android the platform's `HttpEngine` or Cronet and OkHttp, on iOS `URLSession`, with what each promises at a network change (HttpEngine's migration options, Multipath TCP), quoted. *Metrics:* first exact frame, fill, a jump during a fill, bytes sent, processor time; at a change of network, the reader's added wait. *Links:* the forms of `exact-frames-under-loss.md` (its rows for the browser's arms are the comparison, not redone) and one clean one. *Plan:* (1) theory and what is on file, with a prediction a cell; (2) Rust clients of each protocol on Linux runners against the release's server, HTTP/3 and HTTP/2 through the arms that page used; (3) the platform's own clients on the Android emulator for the network change only. If all is over a day, do (1) and (2), and append (3) as a row. Protocol, counts and rule pushed before the first counted run.
