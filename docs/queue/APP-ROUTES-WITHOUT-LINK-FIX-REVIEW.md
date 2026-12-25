@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 03:13 UTC
-heartbeat: 2026-12-25 03:13 UTC
+heartbeat: 2026-12-25 03:17 UTC
 by: qdgTiFcb
-outputs: (none yet)
+outputs: docs/queue/APP-ROUTES-WITHOUT-LINK-FIX-REVIEW/findings.md c3360b33a; reviewed claude/app-routes-without-link 721af2dd9, PR 848; not merged
 
 ## Plan
 
@@ -14,6 +14,7 @@ Ends with blockers' fix rows appended, or "ready to merge: branch, commit".
 
 ## Resume
 
+2026-12-25 03:17 UTC: Findings pushed at c3360b33a (no blocker, n1 n2 minors, ready to merge claude/app-routes-without-link 721af2dd9); next: ledger.py done
 2026-12-25 03:13 UTC: claimed. Next: the brief.
 
 ## Result
