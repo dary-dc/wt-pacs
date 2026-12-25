@@ -6,6 +6,7 @@ outputs: claude/paint-under-page-android
 
 ## Resume
 
+2026-12-25 05:10 UTC: protocol pushed at f91db8335; setup run 51729684258 (at e7efcd8a8) running; next: read its artifact (gh api runs/51729684258), fix, then the counted run (a push without [setup])
 2026-12-25 05:10 UTC: setup run pushed at e7efcd8a8 (workflow paint-under-page-android); next: read its artifact, fix, write the protocol into docs/native/evidence/paint-under-page.md, then the counted run
 2026-12-25 05:03 UTC: Rust and decoders build for x86_64-linux-android (3d658d63b); next: UnderActivity.kt + Painter.kt, under.js Android handler, android/under.sh, workflow paint-under-page-android.yml, then [setup] runs
 2026-12-25 04:55 UTC: claimed. Next: the brief.
