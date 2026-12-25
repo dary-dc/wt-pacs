@@ -1209,6 +1209,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | NATIVE-GAIN-ANDROID-FIX-REVIEW | 12-25 17:40 | NATIVE-GAIN-ANDROID-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | NATIVE-CHANGE-ON-APPLE (the app-routes session, 12-25: our own transport across a network change on Apple's system, never run) | 12-25 14:45 | — | `claude/native-change-on-apple` from `claude/release-v0`; a CI job on the macOS runners and one evidence page; a draft PR into it | 12-28 20:00 |
 | NATIVE-CHANGE-ON-APPLE-REVIEW | 12-25 14:45 | NATIVE-CHANGE-ON-APPLE done | blind, §Reviews; not merged | 12-29 20:00 |
+| NATIVE-CHANGE-ON-APPLE-SEND-ERROR (NATIVE-CHANGE-ON-APPLE's result, 12-25: the path monitor silent on the runner, the loss heard at a send) | 12-25 19:00 | NATIVE-CHANGE-ON-APPLE-REVIEW done | `claude/native-change-on-apple-send-error` from `claude/native-change-on-apple`; a section of its evidence page, the same job; a draft PR into `claude/native-change-on-apple` | 12-29 20:00 |
+| NATIVE-CHANGE-ON-APPLE-SEND-ERROR-REVIEW | 12-25 19:00 | NATIVE-CHANGE-ON-APPLE-SEND-ERROR done | blind, §Reviews; not merged | 12-29 23:00 |
 | FEATURES-NATIVE-ROUTES (the app-routes session, 12-25: every feature we have or want, in every route with our own transport) | 12-25 14:45 | — | `claude/features-native-routes` from `claude/app-features-by-route`; one evidence page; a draft PR into it | 12-28 12:00 |
 | FEATURES-NATIVE-ROUTES-REVIEW | 12-25 14:45 | FEATURES-NATIVE-ROUTES done | blind, §Reviews; not merged | 12-29 20:00 |
 | FEATURES-NATIVE-ROUTES-FIX (appended by FEATURES-NATIVE-ROUTES-REVIEW, 12-25: B1 the loss longer than one dial is owed only where the core dials once) | 12-25 18:00 | — | `claude/features-native-routes`, a commit on PR 888 | 12-28 20:00 |
@@ -9130,6 +9132,23 @@ As §Reviews; also check the cut is the same act on one clock in every arm, and 
 ### NATIVE-CHANGE-ON-APPLE-REVIEW
 
 As §Reviews; also read the monitor's times against the interface's own, and argue what an iPhone could do that the runner cannot show.
+
+### NATIVE-CHANGE-ON-APPLE-SEND-ERROR (NATIVE-CHANGE-ON-APPLE, 2026-12-25)
+
+*Plan.* Decides what the page's third outcome left: on Apple's system, with the loss heard only at a failed send
+(`EADDRNOTAVAIL`), does our client keep the reader's frames by **migrate** (rebind on that send) or **reconnect** (a new
+connection on it). Simplest first: the switch client's existing `--trigger stall` already acts on a failed send on the
+current socket, so no code; the same fixture and job (`lab/native-change-on-apple/`), both arms with `--trigger stall`
+in place of the monitor, the control and the `loss` cell as before, seed and counts as there. A new section of
+`docs/transport/evidence/native-change-on-apple.md` with its outcomes and predictions pushed before the first counted
+run. Read: whether each lives, frames whole of 64, `sent_per_needed`, connections, the time from the cut to the
+act and to the next frame whole between arms (the runner's, interleaved, never a phone's). *Checked by:* the trigger
+set back to `os` (the monitor's), which must act on nothing, as the first run showed. Should the review of
+NATIVE-CHANGE-ON-APPLE find the first run's fixture wrong, that review's fix comes first.
+
+### NATIVE-CHANGE-ON-APPLE-SEND-ERROR-REVIEW
+
+As §Reviews; also recompute the waits from the rows, and say whether a failed send is the word an iPhone gives on a real Wi-Fi loss or only this fixture's (theory, labelled).
 
 ### FEATURES-NATIVE-ROUTES (the app-routes session, 2026-12-25)
 
