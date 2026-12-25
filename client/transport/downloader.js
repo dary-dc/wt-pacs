@@ -108,7 +108,14 @@ let exact = null;
 let goodput = 0;
 const arrivals = { bytes: 0, frames: 0 };
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Ends the wait after a failed dial: a network to dial on has arrived. */
+let networkArrived = () => {};
+
+/** `ms`, or until a network arrives if sooner: docs/transport/evidence/redial-after-a-drop.md §5 */
+const sleepUnlessNetwork = (ms) => new Promise((r) => {
+  networkArrived = r;
+  setTimeout(r, ms);
+});
 
 /** `lost`: the session went and its re-dials failed, so the view asks it again while it wants it (docs/client/design.md §Decided). */
 function fail(index, reason, lost = false) {
@@ -706,6 +713,7 @@ function networkChanged() {
   // Unknown types (desktop Chromium) act on every event. docs/queue/SWITCH-ARMS-ADVOCATES/page.md on claude/work-ledger
   const moved = type === undefined || (type !== linkType && type !== "none");
   linkType = type;
+  if (moved) networkArrived();
   if (moved && cfg.networkChange === "redial") lost(true, { idle: true });
   if (moved && cfg.networkChange === "recycle" && session) startRecycle();
   watch();
@@ -729,7 +737,7 @@ async function resume(idle) {
       return void resumedAt.push(now());
     } catch {
       // Tries start `redialMs` apart: a dial the browser held that long is tried again at once. docs/transport/evidence/redial-after-a-drop.md §4
-      await sleep(deadlines.redialMs - (performance.now() - dialledAt));
+      await sleepUnlessNetwork(deadlines.redialMs - (performance.now() - dialledAt));
     }
   }
   redials = 0;
@@ -1068,7 +1076,7 @@ async function firstDial() {
       return await connect();
     } catch (e) {
       if (!cfg.survival || closed || n >= deadlines.tries) throw e;
-      await sleep(deadlines.redialMs);
+      await sleepUnlessNetwork(deadlines.redialMs);
       if (closed) throw e;
     }
   }
