@@ -136,12 +136,18 @@ function serverSide(log, from) {
   return { asks, path, skipped };
 }
 
-/** The relay's server->client drops, `CLOCK_MONOTONIC` ns made epoch ms by an anchor taken beside it. */
+/** The relay's server->client drops as bursts `[first, last, count, bytes]` (epoch ms, from `CLOCK_MONOTONIC` ns by an
+ *  anchor taken beside it), a burst ending at a gap over 5 ms; a visit drops tens of thousands. */
 function drops(file, anchor) {
-  return readFileSync(file, "utf8").split("\n").filter(Boolean).map((l) => {
-    const [ns, cause, size] = l.split(" ");
-    return { t: Math.round(anchor.epoch + Number(BigInt(ns) - anchor.mono) / 1e6), cause, size: Number(size) };
-  });
+  const bursts = [];
+  for (const l of readFileSync(file, "utf8").split("\n").filter(Boolean)) {
+    const [ns, , size] = l.split(" ");
+    const t = Math.round(anchor.epoch + Number(BigInt(ns) - anchor.mono) / 1e6);
+    const b = bursts.at(-1);
+    if (b && t - b[1] <= 5) (b[1] = t, b[2]++, (b[3] += Number(size)));
+    else bursts.push([t, t, 1, Number(size)]);
+  }
+  return bursts;
 }
 
 /** The downloader's frames taken and messages sent so far. */
