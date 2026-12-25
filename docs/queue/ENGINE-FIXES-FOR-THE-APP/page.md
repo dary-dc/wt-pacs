@@ -127,8 +127,9 @@ alone. Safari painted 2 of 7 steps in every round, its last frame 12.35–16.56 
   route that did not runs 621 or 624, the iOS 26.5 simulator's `8624.2.5.10.4` included. That fits a hold that came
   with WebKit 625, not one of macOS; it does not separate WebKit 625 from the rest of Safari 27.2. An app gets 625 with the next OS (iOS 27 carries `8625.2.8.10.7`,
   `docs/native/evidence/ios-shell.md`), so the app may meet the hold there (*theory*). Appended: **IOS-27-PAINT-STEPS**
-  (Protocol 4 on the iOS 27.2 simulator) and its review; until it runs, item 1's "waits" holds only for iOS 26 and macOS
-  15 and 26.
+  (Protocol 4 on the iOS 27.2 simulator) and its review. *Corrected in place 2026-12-25*: it ran (run 51822029491, below):
+  no route held on iOS 27.2, WebKit 625's own Safari included, so the hold is not WebKit 625's on iOS; item 1 waits on
+  iOS 26 and 27.2 and on macOS 15 and 26. Not measured: an app's web view on macOS 27, whose system WebKit is 625.
 * **Found**: on macOS 15 an app's web view has no WebTransport at all and the page ran on its WebSocket fallback, exact
   in 12 of 12. A Mac app on macOS 15 that keeps our network in the page rides the WebSocket. That is what the page is
   built to do, so nothing is to fix. It removes item 4's macOS 15 case from the app.
@@ -194,3 +195,55 @@ hash and the run's CA in the simulator's keychain and in the app; one iPhone 16 
 built with its runner's newest Xcode and SDK. *Limits*: a simulator, not an iPhone: behaviour only, its paint is not an
 iPhone's GPU's, no time quoted as a reader's; one runner, one device type per runtime; the two runtimes on different
 runners (macOS 26 against macOS 27), so a difference between them is the runtime's or the host's, not told apart here.
+
+## Results: run 51822029491 (`5a19bff71`), 2026-12-25 17:37–18:09 UTC, counted
+
+The protocol above was pushed at work-ledger `a73d68f2e` before the run's code. Every one of the 36 loads gave its row
+(18 a job), none void; every frame received was exact on every route (8 or 9 of 8 or 9); every round asked the server
+for each of its frames (7 or 8 asks written), with storage cleared before each load (`cleared.log`, 18 lines a job).
+Every route ran over **WebTransport**: the server logged a QUIC session for each load (19 on 27.2: one load had two) and
+no WebSocket session carried a frame; it did log 4 (27.2) and 9 (26.5) TCP connections to its port that ended at the
+TLS handshake ("peer doesn't support any known protocol"), not read further: none was a load's transport. Rows:
+`lab/devices/features-probe/rows/ios-51822029491/` on `claude/engine-fixes-for-the-app`; the line a round is each
+runtime's `steps.txt`; the screenshots stay in the run's artifact. *Measured*:
+
+| runtime (runner, Xcode) | WebKit / MobileSafari build | route | rounds | view worker's longest silence | loss shown | steps painted | outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| iOS 27.2, 24B8117 (`xcode-27`, macOS 27.0.1, Xcode 27.3) | `8625.2.8.10.7` / `8625.2.8.10.7` | I-app | 6 | 0.13–0.65 s | 0 of 6 | 7/7 in 4, 6/7 in 2 (`500ms`) | **Passes** |
+| | | I-net | 6 | 0.11–0.15 s | 0 of 6 | 7/7 in 6 | **Passes** |
+| | | Safari | 6 | 0.12–0.14 s | 0 of 6 | 7/7 in 6 | **Passes** |
+| iOS 26.5, 23F77 (`macos-26`, macOS 26.7.3, Xcode 26.6) | `8624.2.5.10.4` / `8624.2.5.10.4` | I-app | 6 | 0.12–1.20 s | 0 of 6 | 7/7 in 4, 6/7 in 2 (`500ms`) | **Passes** |
+| | | I-net | 6 | 0.11–0.14 s | 0 of 6 | 7/7 in 6 | **Passes** |
+| | | Safari | 6 | 0.11–0.30 s | 0 of 6 | 7/7 in 6 | **Passes** |
+
+The last step's frame was shown 0.01–0.17 s after the last step on every route. The four 6-of-7 rounds are I-app's
+`500ms` arm: one step's frame not shown, a later one shown in its place, as in probe.md's Results 4 and Verdict 4;
+the `500ms` bound is the silence alone. The 26.5 job repeats probe.md's Results 5 (every route Passes there too).
+
+## Verdict on iOS 27.2, with its scope
+
+* **WKWebView on iOS 27.2 does not hold, from the app's scheme or from the network: item 1 waits for the app on iOS 27.**
+  0 of 12 WKWebView rounds and 0 of 6 of the simulator's Safari reached 2 s of silence; the longest was 0.65 s.
+  PR 796 is not owed to an iPhone app on this evidence; it stays as built, unmerged, for a Safari for macOS reader.
+* **The hold is not WebKit 625's on iOS.** *Measured*: iOS 27.2's own Safari, on WebKit `8625.2.8.10.7`, Passes. Theory
+  (a) of the protocol is refuted, (b) stands: every route that held so far is Safari for macOS (its staged WebKit 625);
+  no iOS route has held, on 624 or 625 (*derived*, from this run and the Mac run above).
+* **Left open**: a Mac app's web view on macOS 27, where the system's WebKit is 625 and the hold may follow it there;
+  the `xcode-27` runner is macOS 27.0.1 and could run this page's Mac protocol (`mac-paint-steps`) as written. Until
+  then item 1's "waits" does not cover a Mac app on macOS 27. Nothing is to fix from this run: no route showed a
+  defect or a waste.
+* **Scope**: one iPhone 16 simulator per runtime on GitHub's arm64 macOS runners (virtual GPUs); the two runtimes on
+  different runners and Xcodes; §13's 80-frame grey series from the runner's own address; WebTransport by hash with the
+  run's CA trusted; no Content-Security-Policy and no cross-origin isolation on either route. Behaviour only: no time
+  is a reader's and nothing here is an iPhone's GPU (item 11's device check stands).
+
+## For the owner, in plain words (iOS 27)
+
+We feared that the 15-second freeze Safari shows on GitHub's test Macs would reach an iPhone app with iOS 27, because
+iOS 27 gives apps the newer WebKit that this Safari carries. We ran the same viewer test on the iOS 27.2 simulator, in
+our app's web view (both loading the viewer from inside the app and from the network) and in that simulator's Safari,
+beside an iOS 26.5 run as a check. Nothing froze: every step showed its picture, the longest pause was under a second,
+on both systems and every route, and every picture arrived exact over WebTransport. So the freeze belongs to Safari on
+the Mac, not to the newer WebKit on the iPhone, and the Safari-only fix (PR 796) is still not needed for the iPhone
+app. One case is still untested: a Mac app on the coming macOS 27, which gets that newer WebKit; it can be run the same
+way on GitHub's macOS 27 machines. A simulator is not an iPhone, so the check on a real phone still stands.
