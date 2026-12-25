@@ -1,0 +1,28 @@
+{"order": 0, "arm": "migrate", "cut": "loss", "monitor": false, "exit": 1, "rows": "00-migrate-loss-dropped.tsv", "stderr": "Error: timed out after 40 s\n"}
+{"order": 1, "arm": "reconnect", "cut": "loss", "monitor": true, "exit": 1, "rows": "01-reconnect-loss.tsv", "stderr": "Error: timed out after 40 s\n"}
+{"order": 2, "arm": "reconnect", "cut": "none", "monitor": true, "exit": 0, "rows": "02-reconnect-none.tsv", "stderr": ""}
+{"order": 3, "arm": "migrate", "cut": "loss", "monitor": true, "exit": 1, "rows": "03-migrate-loss.tsv", "stderr": "Error: timed out after 40 s\n"}
+{"order": 4, "arm": "migrate", "cut": "none", "monitor": true, "exit": 0, "rows": "04-migrate-none.tsv", "stderr": ""}
+{"order": 5, "arm": "migrate", "cut": "loss", "monitor": true, "exit": 1, "rows": "05-migrate-loss.tsv", "stderr": "Error: timed out after 40 s\n"}
+{"order": 6, "arm": "migrate", "cut": "none", "monitor": true, "exit": 0, "rows": "06-migrate-none.tsv", "stderr": ""}
+{"order": 7, "arm": "migrate", "cut": "none", "monitor": true, "exit": 0, "rows": "07-migrate-none.tsv", "stderr": ""}
+{"order": 8, "arm": "reconnect", "cut": "loss", "monitor": true, "exit": 1, "rows": "08-reconnect-loss.tsv", "stderr": "Error: timed out after 40 s\n"}
+{"order": 9, "arm": "reconnect", "cut": "loss", "monitor": true, "exit": 1, "rows": "09-reconnect-loss.tsv", "stderr": "Error: timed out after 40 s\n"}
+{"order": 10, "arm": "reconnect", "cut": "loss", "monitor": true, "exit": 1, "rows": "10-reconnect-loss.tsv", "stderr": "Error: timed out after 40 s\n"}
+{"order": 11, "arm": "reconnect", "cut": "none", "monitor": true, "exit": 0, "rows": "11-reconnect-none.tsv", "stderr": ""}
+{"order": 12, "arm": "migrate", "cut": "loss", "monitor": true, "exit": 1, "rows": "12-migrate-loss.tsv", "stderr": "Error: timed out after 40 s\n"}
+{"order": 13, "arm": "migrate", "cut": "none", "monitor": true, "exit": 0, "rows": "13-migrate-none.tsv", "stderr": ""}
+{"order": 14, "arm": "migrate", "cut": "loss", "monitor": true, "exit": 1, "rows": "14-migrate-loss.tsv", "stderr": "Error: timed out after 40 s\n"}
+{"order": 15, "arm": "reconnect", "cut": "loss", "monitor": false, "exit": 1, "rows": "15-reconnect-loss-dropped.tsv", "stderr": "Error: timed out after 40 s\n"}
+{"order": 16, "arm": "reconnect", "cut": "loss", "monitor": false, "exit": 1, "rows": "16-reconnect-loss-dropped.tsv", "stderr": "Error: timed out after 40 s\n"}
+{"order": 17, "arm": "reconnect", "cut": "none", "monitor": true, "exit": 0, "rows": "17-reconnect-none.tsv", "stderr": ""}
+{"order": 18, "arm": "reconnect", "cut": "none", "monitor": true, "exit": 0, "rows": "18-reconnect-none.tsv", "stderr": ""}
+{"order": 19, "arm": "reconnect", "cut": "loss", "monitor": true, "exit": 1, "rows": "19-reconnect-loss.tsv", "stderr": "Error: timed out after 40 s\n"}
+{"order": 20, "arm": "migrate", "cut": "loss", "monitor": false, "exit": 1, "rows": "20-migrate-loss-dropped.tsv", "stderr": "Error: timed out after 40 s\n"}
+{"order": 21, "arm": "migrate", "cut": "loss", "monitor": true, "exit": 1, "rows": "21-migrate-loss.tsv", "stderr": "Error: timed out after 40 s\n"}
+{"order": 22, "arm": "reconnect", "cut": "loss", "monitor": true, "exit": 1, "rows": "22-reconnect-loss.tsv", "stderr": "Error: timed out after 40 s\n"}
+{"order": 23, "arm": "migrate", "cut": "none", "monitor": true, "exit": 0, "rows": "23-migrate-none.tsv", "stderr": ""}
+{"order": 24, "arm": "migrate", "cut": "loss", "monitor": true, "exit": 1, "rows": "24-migrate-loss.tsv", "stderr": "Error: timed out after 40 s\n"}
+{"order": 25, "arm": "migrate", "cut": "none", "monitor": true, "exit": 0, "rows": "25-migrate-none.tsv", "stderr": ""}
+{"order": 26, "arm": "reconnect", "cut": "none", "monitor": true, "exit": 0, "rows": "26-reconnect-none.tsv", "stderr": ""}
+{"order": 27, "arm": "reconnect", "cut": "none", "monitor": true, "exit": 0, "rows": "27-reconnect-none.tsv", "stderr": ""}

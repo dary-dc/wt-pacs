@@ -1,6 +1,6 @@
 //! The run: one endpoint, a session on it, and on each change a move of the session, a new one, or nothing.
 
-use crate::path::{bind, route, still_assigned, unspecified, NetId, Path, SocketEvent};
+use crate::path::{bind, first_held, route, still_assigned, unspecified, NetId, Path, SocketEvent};
 use crate::rows::{Cpu, Frames, Rows};
 use crate::wire::{self, Net, Session};
 use crate::{Args, Ask, Mode, Switch, Trigger, When};
@@ -15,6 +15,8 @@ use wtransport::quinn;
 
 pub enum Signal {
     Netlink(Instant, &'static str),
+    /// One line of `--monitor`'s output: Apple's path monitor reporting an update.
+    Monitor(Instant, String),
     /// A change whatever the routes say, so a test can move a session on loopback.
     #[cfg(test)]
     Force(Instant),
@@ -62,7 +64,7 @@ pub async fn run(args: &Args, mut rows: Rows, mut signals: UnboundedReceiver<Sig
     let server = tokio::net::lookup_host(authority).await?.next().context("no address for the URL")?;
     let host = authority.rsplit_once(':').map_or(authority, |(h, _)| h).trim_matches(['[', ']']).to_string();
     let config = wire::client_config(cert_hash(&args.cert_sha256)?, args.zero_rtt)?;
-    let path = route(server, args.network).context("no route to the server")?;
+    let path = route_now(args, server, args.network).context("no route to the server")?;
     let (cpu_rows, mut cpu) = unbounded_channel();
     tokio::spawn(cpu_each_second(rows.start, cpu_rows));
     let bound = if args.mode == Mode::None { Path { source: unspecified(server), network: None } } else { path };
@@ -244,9 +246,11 @@ impl Run<'_> {
         match signal {
             Signal::Netlink(at, kind) => {
                 self.rows.row(at, "netlink", None, None, kind);
-                if self.args.trigger == Trigger::Os && self.next().is_ok_and(|p| p.source != self.path.source) {
-                    self.change(at, "os", still_assigned(self.path.source)).await;
-                }
+                self.on_os_word(at).await;
+            }
+            Signal::Monitor(at, line) => {
+                self.rows.row(at, "monitor", None, None, &line);
+                self.on_os_word(at).await;
             }
             #[cfg(test)]
             Signal::Force(at) => self.change(at, "forced", false).await,
@@ -257,8 +261,14 @@ impl Run<'_> {
         }
     }
 
+    async fn on_os_word(&mut self, at: Instant) {
+        if self.args.trigger == Trigger::Os && self.next().is_ok_and(|p| p.source != self.path.source) {
+            self.change(at, "os", still_assigned(self.path.source)).await;
+        }
+    }
+
     fn next(&self) -> std::io::Result<Path> {
-        destination(|n| route(self.server, n), self.args.standby)
+        destination(|n| route_now(self.args, self.server, n), self.args.standby)
     }
 
     async fn change(&mut self, at: Instant, why: &str, old_stays: bool) {
@@ -414,6 +424,10 @@ async fn cpu_each_second(start: Instant, out: UnboundedSender<(Instant, Duration
 }
 
 /// Where a change moves to: the default path, or while that has no route, the standby network's.
+fn route_now(args: &Args, server: SocketAddr, network: Option<NetId>) -> std::io::Result<Path> {
+    if args.sources.is_empty() { route(server, network) } else { first_held(&args.sources) }
+}
+
 fn destination(route: impl Fn(Option<NetId>) -> std::io::Result<Path>, standby: Option<NetId>) -> std::io::Result<Path> {
     match (route(None), standby) {
         (Err(_), Some(standby)) => route(Some(standby)),
@@ -510,6 +524,7 @@ mod tests {
         Force,
         Appears,
         Netlink,
+        Monitor,
         Dark(Duration),
         Slow,
         Socket(Vec<SocketEvent>),
@@ -553,6 +568,7 @@ mod tests {
                 Then::Force => signals.send(Signal::Force(Instant::now())).unwrap(),
                 Then::Appears => signals.send(Signal::Appears(Instant::now())).unwrap(),
                 Then::Netlink => signals.send(Signal::Netlink(Instant::now(), "addr")).unwrap(),
+                Then::Monitor => signals.send(Signal::Monitor(Instant::now(), "satisfied lo0".into())).unwrap(),
                 Then::Dark(d) => {
                     dark.store(true, Ordering::Relaxed);
                     tokio::time::sleep(d).await;
@@ -699,6 +715,18 @@ mod tests {
     async fn a_netlink_message_that_keeps_the_source_moves_nothing() {
         let rows = rows_of(40, 1 << 20, &[&FILL[..], &["--mode", "migrate"]].concat(), Then::Netlink).await;
         assert_eq!(count(&rows, "netlink", "addr"), 1);
+        assert_eq!(count(&rows, "change", ""), 0);
+        assert_eq!(count(&rows, "end", "conns=1"), 1);
+    }
+
+    /// A path monitor's update is the OS's word as an rtnetlink message is: logged, and while the first held source
+    /// stays the same, nothing moves.
+    #[tokio::test]
+    async fn a_monitor_update_that_keeps_the_source_moves_nothing() {
+        let flags = [&FILL[..], &["--mode", "migrate", "--sources", "10.255.255.254,127.0.0.3"]].concat();
+        let rows = rows_of(40, 1 << 20, &flags, Then::Monitor).await;
+        assert_eq!(count(&rows, "monitor", "satisfied lo0"), 1);
+        assert_eq!(count(&rows, "dial", "src=127.0.0.3 bound=127.0.0.3"), 1);
         assert_eq!(count(&rows, "change", ""), 0);
         assert_eq!(count(&rows, "end", "conns=1"), 1);
     }

@@ -49,6 +49,13 @@ pub fn route(server: SocketAddr, network: Option<NetId>) -> io::Result<Path> {
     Ok(Path { source: probe.local_addr()?.ip(), network: network.or(marked(&probe)?) })
 }
 
+/// The first of `sources` this host still holds: the route lookup's stand-in where one host cannot route to itself
+/// off loopback (`docs/transport/evidence/native-change-on-apple.md` §2).
+pub fn first_held(sources: &[IpAddr]) -> io::Result<Path> {
+    let source = sources.iter().copied().find(|&s| still_assigned(s));
+    source.map(|source| Path { source, network: None }).ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "no source held"))
+}
+
 /// Whether `source` is still one of this host's addresses: false once its network is gone.
 pub fn still_assigned(source: IpAddr) -> bool {
     UdpSocket::bind((source, 0)).is_ok()
@@ -72,6 +79,12 @@ pub fn bind(path: Path, tag: u32, events: UnboundedSender<SocketEvent>) -> io::R
     Ok(Arc::new(Watched { inner, sender, state, tag, events, heard: AtomicBool::new(false) }))
 }
 
+#[cfg(not(any(target_os = "linux", target_os = "android")))]
+fn marked(_: &UdpSocket) -> io::Result<Option<NetId>> {
+    Ok(None)
+}
+
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn marked(socket: &UdpSocket) -> io::Result<Option<NetId>> {
     let mut mark: u32 = 0;
     let mut len = std::mem::size_of::<u32>() as libc::socklen_t;
@@ -208,6 +221,14 @@ mod tests {
     }
 
     /// An address stays while the host still has it: loopback does, a documentation address never does.
+    /// The first source the host holds is the path, skipping one it does not; with none held there is no path.
+    #[test]
+    fn the_first_held_source_is_the_path() {
+        let gone: IpAddr = [10, 255, 255, 254].into();
+        assert_eq!(first_held(&[gone, [127, 0, 0, 3].into()]).unwrap().source, IpAddr::from([127, 0, 0, 3]));
+        assert!(first_held(&[gone]).is_err());
+    }
+
     #[test]
     fn an_address_stays_while_the_host_has_it() {
         assert!(still_assigned([127, 0, 0, 1].into()));
