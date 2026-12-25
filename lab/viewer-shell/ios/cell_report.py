@@ -20,7 +20,7 @@ class Handler(BaseHTTPRequestHandler):
             row = json.loads(body)
         except ValueError:
             row = {"unread": body.decode(errors="replace")[:2000]}
-        row = {"got": int(time.time() * 1000), "from": self.headers.get("Origin"), **row}
+        row = {"got": int(time.time() * 1000), **row}
         with lock, open(rows, "a") as f:
             f.write(json.dumps(row) + "\n")
         self.send_response(204)

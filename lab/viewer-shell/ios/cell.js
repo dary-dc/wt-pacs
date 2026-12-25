@@ -88,6 +88,6 @@ async function fill() {
   post("row", { page: result ?? { error: `no result in ${FILL_WAIT / 1000} s` } });
 }
 
-post("hello", { userAgent: navigator.userAgent, isolated: globalThis.crossOriginIsolated, href: location.href });
+post("hello", { userAgent: navigator.userAgent, isolated: globalThis.crossOriginIsolated, path: location.pathname });
 if (visit === "steps") steps();
 else if (visit === "fill") fill();

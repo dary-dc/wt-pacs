@@ -4,6 +4,7 @@
 #   DEVICE=<udid> ADDR=<the Mac's Wi-Fi address> BUNDLE=<the Personal Team's id>   a phone on the cable
 #   SIM=<runtime, e.g. iOS-26-2>                                                   a simulator (dry run: behaviour only)
 #   ROUNDS="5 3" rounds per series; OUT=; OPENSSL= an OpenSSL 3; FAULT=alter|stall|kill, the made faults (simulator only)
+#   lab/viewer-shell/ios/cell.sh --authority    only the run's authority, OUT/cert/ca.pem, for the phone to trust first
 # Needs series-server and loopback-relay built (target/release) and client/transport/ts/dist built.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -17,7 +18,9 @@ REPORT_PORT=8444
 # Safari's page is served on 8440 + round, so each round's Safari starts with its origin's storage empty.
 SAFARI_BASE=8440
 SERIES=("$@")
-if [[ -n ${DEVICE:-} ]]; then
+if [[ ${1:-} == --authority ]]; then
+  ADDR=127.0.0.1
+elif [[ -n ${DEVICE:-} ]]; then
   : "${ADDR:?the Mac's address on the phone's Wi-Fi}"
   [[ -z $FAULT ]] || { echo "FAULT is the simulator's only" >&2; exit 2; }
 else
@@ -49,6 +52,7 @@ fi
   -keyout "$CERT/key.pem" -out "$CERT/cert.pem" -days 13 -nodes -subj '/CN=wt-pacs cell' \
   -addext 'basicConstraints=critical,CA:FALSE' -addext 'keyUsage=critical,digitalSignature' -addext 'extendedKeyUsage=serverAuth' \
   -addext "subjectAltName=DNS:localhost,IP:127.0.0.1,IP:$ADDR" 2>/dev/null
+[[ ${1:-} != --authority ]] || { echo "$CERT/ca.pem"; exit 0; }
 
 ORIGINS="viewer://app"
 for r in $(seq 1 9); do ORIGINS+=" https://$ADDR:$((SAFARI_BASE + r))"; done
