@@ -172,7 +172,7 @@ queue number.
 | decode paced to the wire; decoders started on need | 112, 142: fill holds, decoder CPU ×0.85–0.98, wake-ups ×0.18–0.47; rules missed on one cell each | path, row AUDITPATH | [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §How many |
 | the bit split for HTJ2K | 36: 0.9–1.6 % fewer bytes only with the low bits deflated, at 1.02–1.69× its decode | evidence (a trade-off) | [`lab/av1/bytes/low-stream`](../../lab/av1/bytes/low-stream/README.md) |
 | histogram packing (a value map) for sparse series | 64: at L = 0 the 16-bit film is 0.576 of HTJ2K's bytes as for AV1; built for neither | **never** for HTJ2K | [`../av1/payload-format.md`](../av1/payload-format.md) §Proposed: a remapped plane |
-| OpenJPH SIMD on native ARM | 125: the ARM dispatch is empty; P-ARM argued, not run | never (native only) | [`decode`](../decode/README.md) §Not yet tried, P-ARM |
+| OpenJPH SIMD on native ARM | 125: the ARM dispatch is empty; P-ARM run on two Arm runners 2026-12-25: no gain on Neoverse-N2, 1.24–1.37 on two of three sets on M1, native already level with or faster than WebAssembly | never (native only); optional on Apple's cores | [`decode`](../decode/README.md) §Not yet tried, P-ARM |
 
 ### AV1
 
@@ -237,7 +237,7 @@ By expected net gain on the target, each a proposed theory row (a name and one q
 | 4 | **JPEGLS** | CharLS in WASM (`@cornerstonejs/codec-charls` 1.2.7, MIT) on the target series: bytes and decode against OpenJPH, exact? | a DICOM syntax; 0.91–0.94 of HTJ2K by one third-party table; net only if its decode is within HTJ2K's spread, which no source here shows — a trade-off is likelier | rows 58, 125 |
 | 5 | **JXLRS** | jxl-rs, the decoder both engines adopted, built to WASM with a sample API: at e1 and e7 `--faster_decoding`, is any setting as fast as OpenJPH and smaller? | row 63's e7 f3 is 0.91–0.98 of HTJ2K's bytes at 1.56–2.45× its decode through libjxl; a faster decoder could close that, and jxl-rs 0.7.0 rewrote exactly the 16-bit lossless path | rows 58, 63; jxl-rs 0.7.4 |
 | 6 | **TOMOZ** | `@zeroxshot/tomoz` 0.2.0 on the lab's volumes: exact across engines, bytes, decode? | self-reported 0.73–0.85 of HTJ2K on CT/MR/PET; ≈ JPEG XL on mammograms, slower than JPEG XL by its own figure — a trade-off at best on the breast family | row 58 |
-| 7 | **ARMSIMD** | P-ARM as written ([`../decode/README.md`](../decode/README.md) §Not yet tried) | only for a native client, which does not exist yet | row 125, row 127 |
+| 7 | **ARMSIMD** | P-ARM as written ([`../decode/README.md`](../decode/README.md) §Not yet tried) | run on Arm 2026-12-25: [`../decode/evidence/arm-native-simd.md`](../decode/evidence/arm-native-simd.md) | row 125, row 127 |
 
 Not ranked, because none can be net while no series is served as AV1 (by row TOTAL4's rule and, since row LINKREAL,
 less likely on the faster links): dav1d's entropy decoder in WASM SIMD, REMAP built, the mixed decoder adopted.

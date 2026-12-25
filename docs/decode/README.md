@@ -3066,6 +3066,11 @@ interleaved, n ≥ 10, `g512` and the five sound breast series):
   WASM build in Node. Predictions: scalar 1.3–2.0× the SSSE3 arm; SIMDe within ×0.95–1.10 of SSSE3; WASM in Node
   ×1.1–1.5 of SSSE3. *Rule:* if scalar is over ×1.2 of the SIMDe arm, native ARM needs the port before any native
   timing is compared with the browser; then the same three arms on an ARM host (a phone or Apple Silicon, the owner's).
+
+  **P-ARM, run on Arm 2026-12-25** (two GitHub Arm runners, not the x86 first step; not a phone):
+  [`evidence/arm-native-simd.md`](evidence/arm-native-simd.md). The app's build without Arm kernels is 1.38–1.79 × faster
+  than the WebAssembly in Node on Neoverse-N2, where the kernels through SIMDe gain nothing, and level with it on Apple M1
+  (0.91–1.09), where they gain 1.24–1.37 on two of three sets: no gap to close, an optional gain on Apple's cores.
 * **P-COPY.** The wrapper writing samples into a buffer the page keeps (a `SharedArrayBuffer` view) and a shuffle
   interleave for RGB, against the delivered build, a frame at 1× and 4×. Predictions as row 4 of the table. *Rule:*
   adopt when ≤ ×0.95 on every set in ≥ 8 of 10 rounds and the page's peak memory is no higher.
