@@ -12,10 +12,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: native-libs-16k-${{ github.ref }}
-  cancel-in-progress: true
-
 defaults:
   run:
     shell: bash
