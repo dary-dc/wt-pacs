@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-25 14:00 UTC
-heartbeat: 2026-12-25 14:10 UTC
+heartbeat: 2026-12-25 14:23 UTC
 by: q3q2wrNe
 outputs: claude/plan-parity-rust-review, a4bc1cbdb, PR 882
 
@@ -13,3 +13,12 @@ outputs: claude/plan-parity-rust-review, a4bc1cbdb, PR 882
 2026-12-25 14:00 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, fix rows appended: blind review of PR 880 (`claude/plan-parity-rust` da79093cf); not merged. Findings: `docs/queue/PLAN-PARITY-RUST-REVIEW/findings.md`.
+Reran, measured: the 16 rig rows and 8 wire rows reproduce byte for byte (probe built here); the six claimed mutants redone, each the count the page states; two more (browser eviction ignoring the want: 5 red; turn rule off: 2 red).
+Page before run: theory 3aaefc605 precedes the rows 874caae98.
+Three gesture lists added (theory pushed first, 88768fb73; rows c4a6e888a; page §6 on `claude/plan-parity-rust-review` a4bc1cbdb, draft PR 882 into `claude/plan-parity-rust`): a jump during a lost link, a fast scroll backward from the last frame, two slices compared in 8 frames. Every difference in them is the reading direction already listed: covered. Backward, 23 frames painted by the browser against 19, the same gap as forward. Two of six predictions missed: a jump counts as a step, so two jumps one way set a direction.
+B1 (read): a loss longer than one dial. The browser re-dials six times, then asks again while it wants; the Rust window's failed dial ends the process. T8 and the lost-link verdict are wrong, and the price list lacks it. Fix row PLAN-PARITY-RUST-FIX and its review appended. m1 to m4 are wording (no preset change mid-session, "4 of 24", eviction, jumps as steps).
+Limits: the rig's synthetic 60-frame series and virtual clock, as the page states; B1 is read, not run.
+Gate: --quick --parts lab,native green at a4bc1cbdb (product part needs wasm-pack, absent; the rig is not in the gate, run by hand); CI did not run.
+For the owner: the comparison holds up, and the three new cases change nothing. One thing was missed. When the network stays away longer than one reconnect, the browser keeps trying and the Rust app quits. That adds one more item to the Rust price list.
