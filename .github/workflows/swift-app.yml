@@ -1,5 +1,5 @@
 # The Swift app on iOS simulators: the Compose trial's screen in SwiftUI over the same Rust core through a plain C header,
-# painting into a CAMetalLayer; both apps built with Xcode 16.4 for their sizes. Behaviour only, no time from it is a
+# painting into a CAMetalLayer; both apps built on each leg for their sizes. Behaviour only, no time from it is a
 # phone's. docs/native/evidence/swift-app.md
 name: swift-app
 
@@ -95,8 +95,7 @@ jobs:
           echo "$(brew --prefix coreutils)/libexec/gnubin" >> "$GITHUB_PATH"
           echo "$(brew --prefix gnu-sed)/libexec/gnubin" >> "$GITHUB_PATH"
           echo "JDK=$JAVA_HOME_17_arm64" >> "$GITHUB_ENV"
-      - name: Gradle, for the Compose app's size
-        if: matrix.leg == 'xcode-16-4'
+      - name: Gradle, for the Compose app
         run: |
           curl -sSLO "https://services.gradle.org/distributions/$GRADLE_DIST-bin.zip"
           echo "$(curl -sSL "https://services.gradle.org/distributions/$GRADLE_DIST-bin.zip.sha256")  $GRADLE_DIST-bin.zip" | sha256sum -c
@@ -117,15 +116,13 @@ jobs:
           cargo build -q --release --no-default-features -p series-server
           lab/compose-app/core/decoders.sh ios-sim /tmp/decoders
           (cd lab && INGEST_BUILD=/tmp/decoders cargo rustc -q --release -p swift-app-core --target aarch64-apple-ios-sim --crate-type staticlib)
-          if [[ ${{ matrix.leg }} == xcode-16-4 ]]; then
-            (cd lab && INGEST_BUILD=/tmp/decoders cargo rustc -q --release -p compose-app-core --target aarch64-apple-ios-sim --crate-type staticlib)
-          fi
-      - name: The apps
+          (cd lab && INGEST_BUILD=/tmp/decoders cargo rustc -q --release -p compose-app-core --target aarch64-apple-ios-sim --crate-type staticlib)
+      - name: The apps; the Compose app's build only recorded, its pins unchanged, and its generated bindings counted
         run: |
           lab/swift-app/build.sh target/aarch64-apple-ios-sim/release/libswift_app_core.a /tmp/decoders/payload/libdecode.a /tmp/swift > out/build.log 2>&1 || { tail -80 out/build.log; exit 1; }
-          if [[ ${{ matrix.leg }} == xcode-16-4 ]]; then
-            lab/compose-app/ios/build.sh target/aarch64-apple-ios-sim/release/libcompose_app_core.a /tmp/decoders/payload/libdecode.a /tmp/compose > out/build-compose.log 2>&1 || { tail -80 out/build-compose.log; exit 1; }
-          fi
+          lab/compose-app/ios/build.sh target/aarch64-apple-ios-sim/release/libcompose_app_core.a /tmp/decoders/payload/libdecode.a /tmp/compose > out/build-compose.log 2>&1 \
+            && echo "compose build: built" > out/compose-build.txt || { echo "compose build: failed" > out/compose-build.txt; tail -40 out/build-compose.log | tee -a out/compose-build.txt; }
+          wc -l /tmp/compose/uniffi/* lab/compose-app/app/build/bin/iosSimulatorArm64/releaseFramework/ComposeApp.framework/Headers/* 2>&1 | tee out/generated.txt || true
       - name: Each app's size, as built and with its executable stripped
         run: |
           for app in /tmp/swift/SwiftApp.app /tmp/compose/ComposeApp.app; do
