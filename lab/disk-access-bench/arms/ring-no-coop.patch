@@ -8,7 +8,7 @@ index cedbee5..5230eaf 100644
  lab-frame-cache = []
 +# Lab only: the tile ring set up without COOP_TASKRUN, arm C1 of row 261 -- docs/adr/disk-access.md §9.
 +lab-ring-no-coop = ["uring"]
- # Lab only: `--force-pool-reads`, `--segmentation-offload`. server/README.md.
+ # Lab only: `--force-pool-reads`, `--hold-sessions`, `--segmentation-offload`. server/README.md.
  lab-levers = []
  # Lab only: `--congestion cubic-classify`, from lab/cc-classify. lab/cc-classify/README.md.
 diff --git a/server/src/media/uring_reader.rs b/server/src/media/uring_reader.rs

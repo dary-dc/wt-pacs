@@ -1827,8 +1827,8 @@ triggers are covered by clauses, not by this campaign.
 ### A dial that never settles
 
 WebKit bug 319879 (Safari 26 on macOS): the server answers the CONNECT with 200 and `ready` never
-settles. **Not WebKit's alone**: `series-server --hold-sessions`, a lab flag (removed 2026-12-25, no runner left), took each CONNECT and never
-answered, and a bare `new WebTransport`, the TS and WASM clients and the downloader all stayed pending
+settles. **Not WebKit's alone**: `series-server --hold-sessions`, a lab flag, takes each CONNECT and never
+answers, and a bare `new WebTransport`, the TS and WASM clients and the downloader all stayed pending
 past 180 s in Chromium 141 ([`../lab/dial-deadline/`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/dial-deadline/README.md)) — neither
 Chromium nor QUIC's idle timeout ends it. An overloaded server that stalls a CONNECT does the same.
 
