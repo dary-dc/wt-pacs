@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 06:11 UTC
-heartbeat: 2026-12-25 06:23 UTC
+heartbeat: 2026-12-25 06:42 UTC
 by: guANViUM
-outputs: claude/channels-port-to-worker, b819516cc
+outputs: claude/channels-port-to-worker, 62e5d3703
 
 ## Plan
 
@@ -22,6 +22,7 @@ Decided by the brief: a run in the existing shells (`lab/viewer-shell/android`, 
 
 ## Resume
 
+2026-12-25 06:42 UTC: 07:45 UTC: iOS rows committed (run 51738658861): scheme-worker delayed by the held main thread as eval-main is (I2). Gate --parts lab green; full gate needs the WASM build this container lacks. Next: Android run 51739045098, its artifact to runs/, read.py, §Results, PR.
 2026-12-25 06:23 UTC: 07:00 UTC: runs 51738658861 (iOS fix) and 51739045098 (Android fix, 2c0394e66) in CI. Next: wait for them, download artifacts port-to-worker-ios / -android, commit under lab/viewer-shell/channels/runs/, read.py, §Results.
 2026-12-25 06:19 UTC: 06:50 UTC: protocol 2e6d5cb9e pushed before any run; code b819516cc (channels visit in both shells, workflow port-to-worker.yml). Next: read the run (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/channels-port-to-worker), commit its artifacts to lab/viewer-shell/channels/runs/, python3 read.py, write §Results.
 2026-12-25 06:11 UTC: claimed. Next: the brief.
