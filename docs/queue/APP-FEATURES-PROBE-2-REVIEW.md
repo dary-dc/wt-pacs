@@ -4,6 +4,16 @@ heartbeat: 2026-12-25 02:27 UTC
 by: XzX3ATzJ
 outputs: (none yet)
 
+## Plan
+
+Blind review (§Reviews) of APP-FEATURES-PROBE-2 at claude/app-features-by-route 80ced4531 (PR 838), reading only; no rerun on CI unless a cell cannot be checked from its committed rows.
+1. Pins: each WebKit, aioquic, wtransport and IETF-draft quote in probe.md §Protocol 2 / §Results re-fetched at its named tag or commit and compared verbatim.
+2. Pre-registration: protocol commits (ebe144246, df867b9a9 and amendments) precede the counted runs' commits (1ac5d469f, 7c4304892) and the runs' start times; each amendment dated before its run.
+3. Cells: each result cell against its protocol line and the raw rows committed under probe/<run>/ (counts 3 of 3, 32 frames, errors), recomputed by script.
+4. Server named in every iOS row (aioquic stand-in vs series-server, its flags).
+5. Code: the probe's changes (wt_server.py, features.js, ios-webtransport.sh, workflow) inside the brief; workflow rules (permissions, pins, trigger); comment budget.
+6. Findings to docs/queue/APP-FEATURES-PROBE-2-REVIEW/findings.md; blockers append a fix row and its review; ends "ready to merge" or the fix rows.
+
 ## Resume
 
 2026-12-25 02:27 UTC: claimed. Next: the brief.
