@@ -89,6 +89,25 @@ which network a packet came by. The page paints nothing (`decode: false`) and ne
 `.github/workflows/native-gain-android.yml`; `ROUNDS: 1` is the dry run (the tools' check, not counted), 8 the counted
 run.
 
+## The dry run (2026-12-25, the tools' check, not counted)
+
+Run 51803807421 at `0af154c22` (this page and §5 as pushed there), `ROUNDS: 1`: eight tries, none void; rows in
+[`native-gain-android/dry-1/`](native-gain-android/dry-1/). What it showed of the tools:
+
+* the switch client runs from `adb shell` on the emulator, binds to the default network by its probe's mark
+  (`src=10.0.2.16@net107`), hears rtnetlink and reconnects or moves on it; the page's tries ran as the web view cell's;
+* a Rust fill ends within about a second, before Wi-Fi's return, so its rows hold one switch: the reading now takes a
+  fill with one switch (`moments`), tested and mutated;
+* added to the reading, for the mechanism: `seen`, when each arm first had a network after the loss (the page's `change`
+  to a type not `none`; the client's `change` row), and `ready`, when its new connection or path was up (the page's
+  `dial-ready`; the client's `handshake` or `answered`).
+
+One round, so no verdict; §1, §4 and §5 unchanged. Raw times of that round (*measured*, behaviour): at the loss in a
+read the page added 320 ms and the Rust arms 148–156 ms; the page saw cellular 319 ms after the loss, the clients'
+route changed 258–274 ms after it. At Wi-Fi's return the page kept its session on cellular (the emulator's cellular
+stays up: the emulator pilot of 2026-12-22 found its cellular network never torn down) while every Rust arm went to Wi-Fi when the route did, about 4 s after
+the return.
+
 ## Results
 
 Not yet run.
