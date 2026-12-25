@@ -1,0 +1,28 @@
+{
+ "input": 70,
+ "read": 2386144,
+ "w5m": 0,
+ "w1h": 52767,
+ "out": 9680,
+ "requests": 36,
+ "side_requests": 0,
+ "start_load": 44254,
+ "peak_context": 82180,
+ "idle_over_5m": 1,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 1.0932,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-25T00:39:31.452Z",
+ "through": "2026-12-25T00:49:30.826Z",
+ "session_id": "51b6727f-58e2-561a-a40d-2b42e1c01564",
+ "line": "usage: 36 requests (0 subagent), read 2386k, write 0 5m + 53k 1h, input 70, output 10k, start load 44k, peak context 82k, 0 misses (0 rewritten), 1 waits over 5 min, 0 compactions, ~$1.09 at list price, claude-opus-5-5, through 2026-12-25 00:49 UTC",
+ "branch": "claude/exact-own-file-redial",
+ "remote_session": "cse_01BSzJmyVf1BLxQQYjKoAX2q",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
