@@ -130,6 +130,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | NATIVE-KEEP-ALIVE-ARM-FIX-REVIEW (appended by NATIVE-KEEP-ALIVE-ARM-REVIEW, 12-24) | 12-24 22:25 | NATIVE-KEEP-ALIVE-ARM-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 | NATIVE-KEEP-ALIVE-LATE-ROUTE (appended by NATIVE-KEEP-ALIVE-ARM-FIX, 12-24: the keep-alive cell's control lived) | 12-24 23:50 | NATIVE-KEEP-ALIVE-ARM-FIX-REVIEW done | `claude/native-keep-alive-late-route` from `claude/native-keep-alive-arm`'s reviewed commit, a draft PR into it | 12-28 12:00 |
 | NATIVE-KEEP-ALIVE-LATE-ROUTE-REVIEW | 12-24 23:50 | NATIVE-KEEP-ALIVE-LATE-ROUTE done | blind, §Reviews; not merged | 12-28 20:00 |
+| NATIVE-KEEP-ALIVE-LATE-ROUTE-FIX (appended by NATIVE-KEEP-ALIVE-LATE-ROUTE-REVIEW, 12-25: the resumes on one origin) | 12-25 00:15 | — | `claude/native-keep-alive-late-route` (PR 845): B1 of `docs/queue/NATIVE-KEEP-ALIVE-LATE-ROUTE-REVIEW/findings.md` | 12-28 12:00 |
+| NATIVE-KEEP-ALIVE-LATE-ROUTE-FIX-REVIEW (appended by NATIVE-KEEP-ALIVE-LATE-ROUTE-REVIEW, 12-25) | 12-25 00:15 | NATIVE-KEEP-ALIVE-LATE-ROUTE-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 | NATIVE-C0-FILL-MOVES (appended by NATIVE-KEEP-ALIVE-LATE-ROUTE, 12-25: C0's fill no longer dies on the netem emulation) | 12-25 00:30 | — | `claude/native-c0-fill-moves` from `claude/native-keep-alive-late-route`'s tip, a draft PR into it | 12-28 20:00 |
 | NATIVE-C0-FILL-MOVES-REVIEW | 12-25 00:30 | NATIVE-C0-FILL-MOVES done | blind, §Reviews; not merged | 12-29 12:00 |
 | ZERO-RTT-ARM (appended by PHONE-PLAN-NATIVE, 12-24: 0-RTT cannot run, the server refuses it) | 12-24 20:35 | NATIVE-TRANSPORT-DECISION-REVIEW done | a verdict in its status file, and only if it builds, `claude/zero-rtt-arm` from `claude/native-shared-switch-parts`, draft PR into it | 12-29 12:00 |
@@ -7191,6 +7193,26 @@ Blind, §Reviews. Attack first whether the delay makes every C0 round the case �
 *Noted by NATIVE-KEEP-ALIVE-LATE-ROUTE (12-25):* no delay was built; the row took the amendment's simpler form (`emulated.py`'s
 `lost-0` fill on a netem runner). Attack instead whether that choice followed the amendment, and whether the third row follows.
 
+### NATIVE-KEEP-ALIVE-LATE-ROUTE-FIX (appended by NATIVE-KEEP-ALIVE-LATE-ROUTE-REVIEW, 2026-12-25)
+
+*Found* (B1, `docs/queue/NATIVE-KEEP-ALIVE-LATE-ROUTE-REVIEW/findings.md`): `client-keep-alive-netem.md` compares resumes
+timed from each arm's own `change` row (C0's the new route at 1.4–1.7 ms, E-err's its send error at 67–96 ms after Wi-Fi
+lost); from the first `del_route` row the three arms tie at 241–279 ms. Its "first datagram from `cell` left 109–134 ms"
+is when it reached the router (`tcpdump -i r-srv`, after `cell`'s 40 ms), so it left about 69–97 ms (*derived*).
+*Plan, simplest first.* (1) `keep_alive_rows.py`: one column, the resume in ms from the first `netlink` row after the
+warm-up (the client sees Wi-Fi go); `keep_alive_rows_test.py` extended, mutated. (2) `runs.tsv` regenerated for both
+cells' rows. (3) In place, each with its *was*: the page's resume column and E-err's prediction line on the one origin;
+the capture paragraph's times as reaching the router, the client's send derived, the bytes named as IP length.
+(4) `client-keep-alive.md`'s "E-err … below C0-ka's in 14 of 20" read on the same origin from its rows, corrected only if
+it moves. Minors m1 and m2 may be taken; nothing else. *Checked by:* the new column recomputed by hand for one run of
+each arm; the verdict line unchanged; the line doc within 12 288 B on the merged tree. Ends with the plain-prose
+explanation for the owner.
+
+### NATIVE-KEEP-ALIVE-LATE-ROUTE-FIX-REVIEW
+
+Blind, §Reviews: B1 closed (the column's origin is the client's view of Wi-Fi lost for every arm, the numbers recomputed
+from the rows), nothing else changed. Ends "ready to merge: branch, commit" (not merged) or fix rows.
+
 ### NATIVE-C0-FILL-MOVES (appended by NATIVE-KEEP-ALIVE-LATE-ROUTE, 2026-12-25)
 
 *Found* (`docs/native/evidence/client-keep-alive-netem.md` on `claude/native-keep-alive-late-route`): on `emulated.py`'s
@@ -7207,6 +7229,8 @@ itself on the build N runs, C0 fill rounds return to N's schedule (`phone.py`, h
 Sitting 3's GB and minutes corrected in place). *Checked by:* the old build reproduces 12-22's deaths first (else the
 runner is the cause, said so); a capture of who sent first; emulation behaviour only, no time quoted as a phone's.
 Ends with the plain-prose explanation for the owner.
+*Amended by NATIVE-KEEP-ALIVE-LATE-ROUTE-REVIEW (12-25, B1):* the 109–134 ms is when the datagram reached the router (`tcpdump -i r-srv`, after
+`cell`'s 40 ms); it left the client about 69–97 ms after Wi-Fi lost, with E-err's first send error (*derived*). Time a send from the client's side.
 
 ### NATIVE-C0-FILL-MOVES-REVIEW
 
