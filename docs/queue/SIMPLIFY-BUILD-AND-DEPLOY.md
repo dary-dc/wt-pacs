@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 17:26 UTC
-heartbeat: 2026-12-25 17:41 UTC
+heartbeat: 2026-12-25 17:48 UTC
 by: SoaVodY6
-outputs: claude/simplify-build-and-deploy 1e9c55869, PR 905
+outputs: claude/simplify-build-and-deploy bbb16a357, PR 905
 
 ## Plan
 
@@ -17,6 +17,7 @@ draft PR into `claude/release-v0`; CI's gate and the image workflow on the branc
 
 ## Resume
 
+2026-12-25 17:48 UTC: 17:52 UTC (earlier Resume times were wrong by about an hour; the heartbeats are the clock's): CI on 1e9c55869: image workflow (dispatch 51823539273) green, both platforms and manifest; gate red on check_links only (paths-inventory D2), fixed at bbb16a357. Next: read CI's gate on PR 905 at that commit, then done.
 2026-12-25 17:41 UTC: 19:05: eight items + line doc at 1e9c55869, draft PR 905 into claude/release-v0. Local gate stops at prerequisites (no wasm-pack); its cargo/deploy steps run by hand, green. Next: image workflow dispatch on the branch, read CI's gate and image runs on PR 905.
 2026-12-25 17:35 UTC: 18:45: all eight items pushed on claude/simplify-build-and-deploy. Next: scripts/gate.sh --brief, line doc, draft PR, CI's gate and image runs read.
 2026-12-25 17:34 UTC: 18:25: items 30, 35, 32, 33, 39, 36, 37 pushed on claude/simplify-build-and-deploy. Next: 38 the workspace split; gate; draft PR.
