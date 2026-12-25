@@ -221,9 +221,9 @@ digest its metadata carries, so *exact* is a byte check, not a look.
   under another name than `WT_URL`'s host (an address for the name, or the reverse). Open it under `WT_URL`'s host;
   the rule is [`../docs/WIRE.md`](../docs/WIRE.md) §Which pages may dial.
 * **A page refused while others read**, `$D logs server` showing `session refused: the admission bound is reached`:
-  the server admits 16 sessions from one client address and 256 in all (`--max-sessions-per-address`, `--max-sessions`;
-  [`../docs/WIRE.md`](../docs/WIRE.md) §How many sessions a server admits), a session a series open. The 16 is shared
-  by everyone behind one public address (a household's or an office's NAT, a carrier's), and a tab closed abruptly (a
+  the server admits 256 sessions in all and, once 128 are open, 16 from one client address (`--max-sessions`,
+  `--max-sessions-per-address`; [`../docs/WIRE.md`](../docs/WIRE.md) §How many sessions a server admits), a session a
+  series open. The 16 is shared by everyone behind one public address (a household's or an office's NAT, a carrier's), and a tab closed abruptly (a
   killed tab, a phone off the network) keeps its place until the server sees the session idle: over WebTransport the
   QUIC idle timeout (`--max-idle-timeout-ms`, [`../docs/defaults.md`](../docs/defaults.md)); over the WebSocket through
   nginx, not measured.
@@ -310,7 +310,7 @@ series, which answers on any path), from `WS_URL`. The page's `ws` client dials 
   It reaches every connection on 443, the page's too: one probe and its acknowledgement after each 20 s idle until
   nginx's `keepalive_timeout` (75 s) closes them, *theory*, not measured.
 * **Each reader counted by its own address.** The tunnel dials the server itself, so the server would count every
-  WebSocket by nginx's one address and the per-address bound (16, [`../docs/WIRE.md`](../docs/WIRE.md) §How many sessions
+  WebSocket by nginx's one address and the per-address bound (16 once half of the places are taken, [`../docs/WIRE.md`](../docs/WIRE.md) §How many sessions
   a server admits) would be every reader's together ([`../docs/transport/evidence/admission.md`](../docs/transport/evidence/admission.md)
   §2026-12-24). So nginx sends the reader's address, `X-Real-IP $remote_addr`, and `server` starts with
   `--websocket-behind-proxy`: it takes a WebSocket's place at the upgrade request by that address, answering 400 to a
@@ -448,8 +448,8 @@ cd deploy && MEMLOCK=8388608 TLS_PORT=8443 STUDIES=/path/to/studies SERIES=ct po
   `podman-compose --verbose` shows the error.
 * **A user's limits.** `MEMLOCK` cannot pass the user's hard limit (`ulimit -Hl`; 8 MiB on Fedora, ~1 000 rings,
   §Container settings), and ports below 1024 need root, so `TLS_PORT` moves.
-* **Every reader is one address.** rootlessport rewrites a UDP client's source, so the per-address bound (16) becomes the
-  server's: add `-f compose.host.yml`, or give the server `--max-sessions-per-address` equal to `--max-sessions`
+* **Every reader is one address.** rootlessport rewrites a UDP client's source, so the per-address bound (16, once half of the places are taken)
+  becomes the server's: add `-f compose.host.yml`, or give the server `--max-sessions-per-address` equal to `--max-sessions`
   ([`../docs/transport/evidence/admission.md`](../docs/transport/evidence/admission.md) §2026-12-08; not run).
 
 Checked 2026-11-09 on Fedora 45 (SELinux enforcing), podman 6.1.3, podman-compose 1.6.0: the decoder build matched
