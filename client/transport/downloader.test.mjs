@@ -1730,6 +1730,26 @@ async function theConsumerHearsWhatIsKept() {
 }
 if (built) await theConsumerHearsWhatIsKept();
 
+/**
+ * A cache that cannot open (its hasher's fetch refused) leaves the series to the wire: nothing kept, the wanted frame
+ * decoded, nothing failed. Mutant: the open's `.catch` removed from `start`.
+ */
+async function aCacheThatCannotOpenLeavesTheWire() {
+  const served = globalThis.fetch;
+  globalThis.fetch = async () => { throw new TypeError("the stand-in refused the fetch"); };
+  const { w, made, ack, dispatched, atOpen, failed } = await cacheWorld("unopened", standInRoot()).finally(() => (globalThis.fetch = served));
+  await onmessage({ data: { kind: "want", indices: [0] } });
+  check(w.asks.join() === "0" && atOpen.length === 0, `frame 0 asked of the wire, nothing kept (asks ${w.asks}, kept ${atOpen.length})`);
+  if (!w.owed.length) return;
+  await w.serveOne();
+  await tick();
+  check(dispatched().join() === "0", `frame 0 decoded (${dispatched()})`);
+  ack(made[0].finish());
+  await tick();
+  check(failed().length === 0 && !posted.some((m) => m.kind === "cached"), `nothing failed, nothing cached (${JSON.stringify(posted.map((m) => m.kind))})`);
+}
+if (built) await aCacheThatCannotOpenLeavesTheWire();
+
 // Keep-ahead, `?preset=wider`: docs/client/evidence/ask-model.md §12.1. The clock is the test's, so a run's goodput is known.
 const realNow = performance.now.bind(performance);
 let clock = 0;
@@ -2700,6 +2720,25 @@ async function aBlipAtOpenIsNotRemembered() {
 }
 await aBlipAtOpenIsNotRemembered();
 
+/**
+ * IndexedDB refused, as a private window may: no host is remembered, so the page dials WebTransport first, and an
+ * unreached dial still reaches the WebSocket, which serves. Mutant: `requested`'s `onerror` removed.
+ */
+async function aRefusedIndexedDbDialsWebTransportFirst() {
+  const kept = globalThis.indexedDB;
+  const refused = () => {
+    const r = {};
+    setTimeout(() => ((r.error = new DOMException("the stand-in refused", "InvalidStateError")), r.onerror?.()));
+    return r;
+  };
+  globalThis.indexedDB = { open: refused };
+  const hung = new Promise((r) => setTimeout(() => r({ dials: ["none: the dial waits on the refused read"] }), 3000).unref());
+  const w = await Promise.race([carriersWorld("idb-refused", unreached, async () => true), hung]);
+  globalThis.indexedDB = kept;
+  check(w.dials[0] === "quic" && w.dials[1] === "tcp" && posted.some((m) => m.kind === "frame" && m.index === 0), `WebTransport first, then the WebSocket, which serves (${w.dials})`);
+}
+await aRefusedIndexedDbDialsWebTransportFirst();
+
 /** A series refused behind WebTransport's `ready` is not a failed dial: no WebSocket, nothing remembered. Mutant: any WebTransport error falls back. */
 async function aRefusalIsNoFailedDial() {
   idb.clear();
@@ -2839,5 +2878,5 @@ async function aLostExactAskIsAskedAgain() {
 }
 await aLostExactAskIsAskedAgain();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, a run waiting on a dial issued once, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, a network's arrival ending the wait after a refused dial, the transport file read after a failed dial and not waited on, the first dial's WebSocket URL and a re-dial keeping exact=, a lost exact ask asked again, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run, an exact entry asked beside the fill, an exact frame kept and read again: ok");
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, a run waiting on a dial issued once, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, a cache that cannot open, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, a network's arrival ending the wait after a refused dial, the transport file read after a failed dial and not waited on, the first dial's WebSocket URL and a re-dial keeping exact=, a lost exact ask asked again, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, a refused IndexedDB, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run, an exact entry asked beside the fill, an exact frame kept and read again: ok");
 process.exit(failed ? 1 : 0);
