@@ -121,6 +121,7 @@ jobs:
           sleep 20
           { for p in ro.build.fingerprint ro.build.version.sdk ro.hardware.vulkan ro.hardware.egl; do echo "$p=$(adb shell getprop $p | tr -d '\r')"; done; } > out/device.txt
           adb shell dumpsys webviewupdate | grep -i "current webview package" >> out/device.txt
+          { adb shell wm size; adb shell wm density; } | tr -d '\r' >> out/device.txt
           cat out/device.txt
       - name: The visits
         run: BUILD="$PWD/android-build" NDK="$ANDROID_NDK_HOME" OUT=out lab/viewer-shell/android/under.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json android-36
