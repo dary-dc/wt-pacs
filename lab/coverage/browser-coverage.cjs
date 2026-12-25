@@ -6,7 +6,7 @@ const path = require("node:path");
 
 const OUT = process.env.JS_COVERAGE_DIR;
 const POLL_MS = 200;
-// pathname → { run: [start, end][] where the innermost range counted in some take, fns: "start:end" → [name, ran] }.
+// pathname@length (one check serves a file changed) → { run: [start, end][] where the innermost range counted in some take, fns: "start:end" → [name, ran] }.
 const scripts = new Map();
 const sessions = new Set();
 
@@ -39,7 +39,7 @@ function innermostRun(ranges) {
 function add(result) {
   for (const s of result) {
     if (!s.url.startsWith("http")) continue;
-    const key = new URL(s.url).pathname;
+    const key = `${new URL(s.url).pathname}@${Math.max(...s.functions.map((f) => f.ranges[0].endOffset))}`;
     const seen = scripts.get(key) ?? { run: [], fns: new Map() };
     scripts.set(key, seen);
     for (const f of s.functions) {

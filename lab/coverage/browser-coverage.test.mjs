@@ -50,12 +50,13 @@ execFileSync("node", [path.join(T, "drive.mjs")], { env: { ...process.env, NODE_
 const [file] = readdirSync(out);
 const rows = JSON.parse(readFileSync(path.join(out, file)));
 const ran = (url, name) => {
-  const src = readFileSync(path.join(T, url));
+  const src = readFileSync(path.join(T, url), "utf8");
+  const row = rows[`/${url}@${src.length}`];
   const at = src.indexOf(`function ${name}`);
-  const fn = rows[`/${url}`].fns.find(([k]) => Number(k.split(":")[0]) === at);
+  const fn = row.fns.find(([k]) => Number(k.split(":")[0]) === at);
   assert.ok(fn, `${name} reported`);
   const body = src.indexOf("return", at);
-  const lineRun = rows[`/${url}`].run.some(([a, b]) => a <= body && body < b);
+  const lineRun = row.run.some(([a, b]) => a <= body && body < b);
   assert.equal(fn[1][1], lineRun, `${name}: the function and its body agree`);
   return fn[1][1];
 };
