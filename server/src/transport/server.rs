@@ -433,13 +433,16 @@ async fn serve_raw(connection: &quinn::Connection, handshake: quinn::ZeroRttAcce
     let session = QuicSession::Raw(connection.clone());
     let control = ControlStream::Open(QuicSend::Raw(send));
     let link = Link::quic(session, control);
+    let connection = connection.clone();
     let read = |tx| async move {
-        let mut handshake = Some(handshake);
+        // Its `bool` is whether 0-RTT was accepted, also `false` when the connection ended uncompleted: hence the
+        // close reason. Fused, so a gate kept shut never polls it again.
+        let mut handshake = Some(handshake.fuse());
         loop {
             let mut msg = read_fod_msg(&mut recv).await;
             match handshake.as_mut().map(FutureExt::now_or_never) {
-                Some(None) => msg = msg.and_then(only_a_read),
-                Some(Some(_)) => handshake = None,
+                Some(Some(_)) if connection.close_reason().is_none() => handshake = None,
+                Some(_) => msg = msg.and_then(only_a_read),
                 None => {}
             }
             if forward(msg, &tx).await.is_break() {
@@ -1155,6 +1158,34 @@ mod tests {
             let _control = ask_raw(&connection, &asks).await;
             let answered = tokio::time::timeout(Duration::from_secs(2), connection.accept_uni()).await;
             assert!(!matches!(answered, Ok(Ok(_))), "a frame came after an end_stream in early data");
+        })
+        .await;
+    }
+
+    /// **Every message read before the handshake is gated, not only the first**: behind a relay that lets no handshake
+    /// finish, with a token so the cap holds nothing back, an ask, then `end_stream`, then a second ask get one frame
+    /// at most; the second ask is never served.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_non_read_after_a_read_in_early_data_ends_the_session() {
+        let fx = Fixture::new(2);
+        let server = tokio::spawn(run_server(ServeConfig { raw_quic: true, ..fx.config() }));
+        until_bound(fx.port, Duration::from_secs(5)).await;
+        against(server, async {
+            let (endpoint, config) = early_client(&fx, true);
+            prime(&endpoint, &config, SocketAddr::from(([127, 0, 0, 1], fx.port))).await.0.close(0u32.into(), b"");
+            let (relay, _) = unfinishable(fx.port).await;
+            let dialling = endpoint.connect_with(config, relay, "localhost").expect("dial");
+            let Ok((connection, _)) = dialling.into_0rtt() else { panic!("the ticket allowed no early data") };
+            let asks = [FodMsg::RequestFrame { frame: 0 }, FodMsg::EndStream, FodMsg::RequestFrame { frame: 1 }];
+            let _control = ask_raw(&connection, &asks).await;
+            let mut frames = 0;
+            let _ = tokio::time::timeout(Duration::from_secs(3), async {
+                while connection.accept_uni().await.is_ok() {
+                    frames += 1;
+                }
+            })
+            .await;
+            assert!(frames <= 1, "{frames} frames came: an end_stream after a read in early data was taken");
         })
         .await;
     }
