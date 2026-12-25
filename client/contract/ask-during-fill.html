@@ -63,7 +63,8 @@
       const tail = got.slice(-12).map((i, k) => `${i}@${(at[at.length - 12 + k] - at[0]).toFixed(0)}`).join(" ");
       log(`  stopped at ${short}; ${got.length - short} more within 4 s of quiet; resumedAt ${t.resumedAt} recycledAt ${t.recycledAt}; last: ${tail}`);
     }
-    const longestPause = (t) => t.slice(1).reduce((m, x, k) => Math.max(m, x - t[k]), 0);
+    /** The longest gap in `t` (arrival times from the ask on) and the arrival it ended: [ms, k]. */
+    const longestPause = (t) => t.slice(1).reduce((m, x, k) => (x - t[k] > m[0] ? [x - t[k], k + 1] : m), [0, 0]);
     const served = (p, ms = 3000) => Promise.race([p.then((r) => r, () => null), sleep(ms).then(() => null)]);
 
     try {
@@ -104,11 +105,13 @@
         c.want(Array.from({ length: FILL }, (_, i) => i));
         await until(() => askP, `${client}: ${AT} frames of the fill arrive`);
         const asked = await served(askP);
+        const servedAfter = got.length - AT;
         check(asked?.frameIndex === ASK, `${client}: the ask is served during the fill`);
         await quiet(() => got.length, 500);
         check(got.length === FILL, `${client}: the fill completes without being asked again (${got.length} of ${FILL})`);
         if (got.length < FILL) await saidWhy(c, got, at);
-        log(`  longest pause between frames after the ask: ${longestPause(at.slice(AT - 1)).toFixed(0)} ms`);
+        const [pause, k] = longestPause(at.slice(AT - 1));
+        log(`  longest pause between frames after the ask: ${pause.toFixed(0)} ms, before frame ${got[AT - 1 + k]}, the ${k}th arrival after the ask (served after ${servedAfter})`);
         check(new Set(got).size === got.length, `${client}: no frame arrives twice`);
         c.close();
       }

@@ -38,3 +38,28 @@ The gate's order on one server, `ts downloader ws downloader-ws` each run (the W
 loop does not make), 200 runs a leg, idle and busy. Every downloader page now logs its longest pause between frames
 after the ask, so a green run shows its margin to the 500 ms wait. *Prediction, timing:* some pause near 500 ms on a
 runner; *defect:* a red whose rest never comes in the 4 s more, or comes by a re-dial.
+
+## Second run (2026-12-25, run 51734628239 at `f1c93ea4d`)
+
+*Measured.* **0 red of 1 600 pages** (800 a leg: 200 runs × `ts downloader ws downloader-ws`). The downloader's longest
+pause between frames after the ask, in ms (n = 200 a cell):
+
+| leg | carrier | median | p99 | max |
+|---|---|---|---|---|
+| idle | WebTransport | 16 | 102 | 145 |
+| idle | WebSocket | 8 | 12 | 12 |
+| busy | WebTransport | 27 | 46 | 295 |
+| busy | WebSocket | 14 | 23 | 25 |
+
+The 295 ms pause came in a session that lost no packet. Busy, 91 of 800 sessions lost packets on loopback; none was red.
+Rows: [`raw/fill-stops-after-ask-2.jsonl`](raw/fill-stops-after-ask-2.jsonl). *Also measured*, by `gh api` over the gate's
+100 runs from 2026-12-23 15:45 to 2026-12-25 05:00: of the 63 product jobs that reached the page, one was red, the one
+above. Scope as the first run.
+
+## Third run, protocol (2026-12-25, before it)
+
+The WebTransport tail is the only margin under 4× the page's 500 ms wait. Where does it fall? The page now names the
+frame the longest pause ended and its place after the ask. *Theory:* the downloader's re-ask on the asked frame's head
+costs one round trip, so on loopback the pause at the rest's first frame is the round trip and the server's turn.
+*Decides:* a long pause at the rest's start is the re-ask path (the product's, traced); one anywhere in the run is the
+host's scheduling (timing). `downloader` alone, 300 runs a leg, idle and busy.

@@ -47,7 +47,7 @@ jobs:
           export NODE_PATH="$(npm root -g)"
           if [[ "${{ matrix.load }}" == busy ]]; then for _ in $(seq "$(nproc)"); do (yes > /dev/null &); done; fi
           mkdir -p lab/ask-during-fill-loop/run
-          lab/ask-during-fill-loop/run.sh 200 ts downloader ws downloader-ws | tee lab/ask-during-fill-loop/run/summary.txt
+          lab/ask-during-fill-loop/run.sh 300 downloader | tee lab/ask-during-fill-loop/run/summary.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
