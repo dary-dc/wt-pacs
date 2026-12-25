@@ -103,6 +103,48 @@ caught by the check that the relay carried the page's bytes.
   port; its exposure is the port's own, but the server sees every reader at the end's address, so admission by the
   reader's address needs the end to pass it on, as nginx does with `X-Real-IP`.
 
+## Protocol amendment, 2026-12-25 18:40 (pushed before its run)
+
+The first iOS run (§Results, iOS) showed WebTransport going round the proxy. An arm is added on iOS alone:
+**proxied-ws**, the same proxy with the page told to take its WebSocket (`?client=ws`, a parameter the product page
+honours). Three rounds of direct, proxied and proxied-ws interleaved by `SEED`, then both mutants on proxied-ws.
+*Prediction:* proxied-ws exact, every WebSocket tunnel through the relay, 0 WebTransport sessions. **Refuted** if the
+socket reaches the server with no tunnel. The simulator's WebKit build is recorded.
+
 ## Results
 
-*Not yet run.*
+Protocol at `950087f4f`, pushed before every counted run. Fixtures: the release's page (this branch, from
+`claude/app-docs-gather` `aa62b4f8d`) and its images; Android: a series of 160 distinct 1024² frames coded HTJ2K
+lossless with their digests, preset `nearby`, the emulator `android-36` `google_apis` x86_64 on `ubuntu-24.04`, WebView
+133.0.6943.137 (the image's own, older than the Chromium tag read in §1), the relay's phone end a process on the emulator;
+iOS: 80 copies of `client/contract/frames/grey-16`, `series-server` and `dev-server.py` on the Mac, the iOS 26.5
+simulator, Xcode 26.6, `macos-26`, the phone end a process on the Mac. Behaviour only; nothing is timed.
+
+**Android** (run 51819730736 at `ac01d9dc7`; rows: [`lab/page-through-our-proxy/rows/android-51819730736`](../../../lab/page-through-our-proxy/rows/android-51819730736/rows.jsonl)), **measured**:
+
+| arm, visit | first picture, 160 of 160 exact, fill ended | server: WebSocket upgrades, WebTransport sessions | relay: tunnels, moves of its connection |
+| --- | --- | --- | --- |
+| direct, open | 3 of 3 | 0, 1 each | 0, 0 |
+| direct, wifi | 3 of 3 | 0, 2 each | 0, 0 |
+| proxied, open | 3 of 3 | 1, 0 each | 2, 0 each |
+| proxied, wifi | 3 of 3 | **1**, 0 each | 2, **4** each |
+
+* Through the proxy the page's WebTransport never reached the server and the page took its WebSocket, through the relay,
+  as §1 reads. Two tunnels a visit: the page's loads (≈205 kB down) and the WebSocket (103 038 580–103 038 624 B down).
+* Across four Wi-Fi switches the page kept **one** WebSocket and every frame exact; the relay's QUIC connection moved
+  at each switch (the server end saw the peer's address change 4 times) and kept its streams. **P1 on the emulator.**
+  The direct page's WebTransport ended once in the same schedule and was dialled again (2 sessions a visit).
+* Mutants: **alter** (one byte flipped a tunnel) — the page showed no frame, received 0, its TLS refused the tunnel;
+  never a frame shown as exact. **unused** (no override) — exact over its own WebTransport, and caught by the relay's
+  tunnel count (0). The server end opens only its one target: a `CONNECT` to another `host:port` is answered `403` by
+  the phone end (checked on the container with `curl`, not in a counted run).
+
+**iOS, first run** (run 51820499212 at `bc1af8d55`; rows: [`lab/page-through-our-proxy/rows/ios-51820499212`](../../../lab/page-through-our-proxy/rows/ios-51820499212/rows.jsonl)), **measured**:
+WKWebView sent every load through the proxy (71 tunnels a visit to the page's origin; `dev-server.py` is HTTP/1.1), but
+**its WebTransport went round it**: one session a visit reached the server straight, no tunnel to the socket's port,
+80 of 80 exact, 3 of 3. So on the iOS 26.5 simulator the frames do not cross our connection unless the page takes its
+WebSocket. This contradicts §1's reading of WebKit `main`, whose `NetworkTransportSession::create` refuses WebTransport
+under a TCP proxy: the shipping WebKit predates that line (*derived*; its build is recorded from the amended run). Mutants:
+alter caught (0 received); unused caught by the check.
+
+*The amended iOS run is not yet in.*
