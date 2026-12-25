@@ -41,6 +41,42 @@ keep() {
   echo "$(date -u +%T) $2: $(dumpsys_default)" >>"$1/steps.log"
 }
 dumpsys_default() { adb shell dumpsys connectivity | grep -m1 -oE 'Active default network: [0-9]+' || true; }
+rows_count() { rows | python3 -c "import json,sys; print(len(json.load(sys.stdin)['rows']))"; }
+scale() { rows | python3 -c "import json,sys; print(json.load(sys.stdin)['layout']['scale'])"; }
+
+# The drag's arms (docs/native/evidence/rust-app.md §Drag): each from 0, from the thumb's centre or from a quarter of the
+# track to three quarters, by `input swipe` over MS or by `input motionevent` (eight moves, PACE s apart); seeded order.
+drags() {
+  local dir=$1/drags
+  mkdir -p "$dir"
+  read -r x0 x1 y < <(slider)
+  local thumb=$((x0 + $(python3 -c "print(round(10 * $(scale)))")))
+  local quarter=$((x0 + (x1 - x0) / 4)) end=$((x0 + (x1 - x0) * 3 / 4))
+  python3 -c "import random; a=[f'{s} {f} {m}' for s in ('swipe',) for f in ('thumb','track') for m in (200,800,3000)]+[f'motion {f} {p}' for f in ('thumb','track') for p in (0,0.3)]; random.Random(1225).shuffle(a); print('\n'.join(a))" >"$dir/order.txt"
+  while read -r source from pace; do
+    calm
+    adb shell input tap $((x0 + 1)) "$y"
+    sleep 3
+    local start=$thumb n0
+    [[ $from == track ]] && start=$quarter
+    n0=$(rows_count)
+    if [[ $source == swipe ]]; then
+      adb shell input swipe "$start" "$y" "$end" "$y" "$pace"
+    else
+      adb shell input motionevent DOWN "$start" "$y"
+      for i in 1 2 3 4 5 6 7 8; do
+        sleep "$pace"
+        adb shell input motionevent MOVE $((start + (end - start) * i / 8)) "$y"
+      done
+      adb shell input motionevent UP "$end" "$y"
+    fi
+    sleep 4
+    printf '{"source":"%s","from":"%s","pace":%s,"x":[%d,%d],"y":%d,"rows":[%d,%d]}\n' \
+      "$source" "$from" "$pace" "$start" "$end" "$y" "$n0" "$(rows_count)" >>"$dir/arms.jsonl"
+  done <"$dir/order.txt"
+  keep "$1" drags
+}
+
 slider() { rows | python3 -c "import json,sys; s=json.load(sys.stdin)['layout']['slider']; print(int(s['x0']), int(s['x1']), int(s['y']))"; }
 
 visit() {
@@ -80,6 +116,7 @@ visit() {
   adb shell input tap $((x0 + (x1 - x0) * 3 / 4)) "$y"
   sleep 4
   keep "$dir" tap
+  [[ $name == plain ]] && drags "$dir"
 
   adb shell input keyevent KEYCODE_HOME
   sleep 4

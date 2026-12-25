@@ -102,6 +102,9 @@ pub fn run(files: PathBuf) -> Result<()> {
         s.row(json!({ "moved": index }), c.ms());
     });
 
+    let (c, s) = (core.clone(), state.clone());
+    ui.on_pointer(move |x, y, hover| s.borrow_mut().row(json!({ "pointer": [x, y], "hover": hover }), c.ms()));
+
     let weak = ui.as_weak();
     let tick = Timer::default();
     tick.start(TimerMode::Repeated, Duration::from_millis(30), move || {
