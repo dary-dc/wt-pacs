@@ -4,6 +4,18 @@ heartbeat: 2026-12-25 03:27 UTC
 by: cRuw7sFa
 outputs: (none yet)
 
+## Plan
+
+Reviewing PR 858 at `claude/code-the-product-runs` b1caadc78, against its brief's plan (1)-(5) and §Reviews.
+1. Pre-registration: 248a88af1 before every raw row's commit; the page's visits match what `visit.mjs` does.
+2. Recompute: the server and page totals and the class lines from `docs/what-the-product-runs/*.tsv|json`.
+3. Attack each "never run": the unrun page functions and server regions read against a reader's real path (the list page, a cold read, a resume), each a missed path or not.
+4. Attack each "error handling": is any a second way under a polite name (the dual-stack fallback, the WebSocket behind a proxy, the store's pool).
+5. Tools rerun: `browser-coverage.test.mjs` and its two mutants; the guard `scripts/unset_settings.sh` green, red on an unowned flag put back.
+6. `scripts/settings-owners.txt:8`: `--advise-tile-names`'s owner (LEFTOVERS-CENSUS-FIX-REVIEW m4).
+7. Nothing outside the brief changed; the simpler form looked for; gate on the branch.
+Ends "ready to merge: branch, commit" or fix rows; findings in `docs/queue/CODE-THE-PRODUCT-RUNS-REVIEW/findings.md`.
+
 ## Resume
 
 2026-12-25 03:27 UTC: claimed. Next: the brief.
