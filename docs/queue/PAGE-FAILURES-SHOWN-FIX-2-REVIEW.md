@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 21:32 UTC
-heartbeat: 2026-12-25 21:32 UTC
+heartbeat: 2026-12-25 21:34 UTC
 by: RpUu8Ujw
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" or fix rows.
 
 ## Resume
 
+2026-12-25 21:34 UTC: B1 checked (both commits hold their files; CI run 51846252558 green on 24f4441d7, check_links 0 unresolved, no cache-tests skip); diff 44df77d45..24f4441d7 read; next: 20 interleaved head/reverted downloader runs under 8 busy loops (scratchpad runs.sh), then m1 mutant
 2026-12-25 21:32 UTC: claimed. Next: the brief.
 
 ## Result
