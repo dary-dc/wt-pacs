@@ -1268,6 +1268,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | KEEP-ALIVE-IDLE-CELL-REVIEW | 12-25 17:50 | KEEP-ALIVE-IDLE-CELL done | blind, §Reviews; not merged | 12-29 20:00 |
 | DISK-READERS-FORCED-ON-RUNNERS (appended by CHOICES-OWED-A-MEASUREMENT, 12-25: items 12 and 13, the mechanism half) | 12-25 17:50 | — | `claude/disk-readers-runners` from `claude/disk-readers` `461b927e0`: a workflow, the rows, a dated Results section; a draft PR into `claude/disk-readers` | 12-29 12:00 |
 | DISK-READERS-FORCED-ON-RUNNERS-REVIEW | 12-25 17:50 | DISK-READERS-FORCED-ON-RUNNERS done | blind, §Reviews; not merged | 12-29 20:00 |
+| KEEP-ALIVE-IDLE-CELL-FIX (appended by CHOICES-OWED-A-MEASUREMENT-REVIEW, 12-25: Chromium pings every 15 s, so the cell's off arm is predicted not to redial) | 12-25 20:50 | KEEP-ALIVE-IDLE-CELL done | the cell's page on `claude/keep-alive-idle-cell`, a draft PR into `claude/release-v0`; `docs/queue/CHOICES-OWED-A-MEASUREMENT/page.md` §10, §17 and its plain words corrected in place on this branch | 12-29 12:00 |
+| KEEP-ALIVE-IDLE-CELL-FIX-REVIEW | 12-25 20:50 | KEEP-ALIVE-IDLE-CELL-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | PAGE-REFUSAL-SEEN (appended by PAGE-FAILURES-SHOWN-FIX, 12-25: a refusal before the picture and a missing exact series are not seen on a phone) | 12-25 18:30 | PAGE-FAILURES-SHOWN-FIX done | `claude/page-refusal-seen` from `claude/page-failures-shown-fix`, a draft PR into `claude/release-v0` | 12-31 12:00 |
 | PAGE-REFUSAL-SEEN-REVIEW | 12-25 18:30 | PAGE-REFUSAL-SEEN done | blind, §Reviews; not merged | 12-31 12:00 |
 
@@ -9438,6 +9440,29 @@ protocol's named hosts. If the workflow's push is refused, `blocked` with the re
 ### DISK-READERS-FORCED-ON-RUNNERS-REVIEW
 
 As §Reviews: recompute the summary from `rows.tsv` on both hosts; the A/As' spread against every contrast judged.
+
+### KEEP-ALIVE-IDLE-CELL-FIX (appended by CHOICES-OWED-A-MEASUREMENT-REVIEW, 2026-12-25)
+
+*Plan.* `docs/queue/CHOICES-OWED-A-MEASUREMENT-REVIEW/findings.md` B1. KEEP-ALIVE-IDLE-CELL's page assumes that a
+read past 30 s closes the session. `docs/adr/transport-idle-sessions.md` §What a real Chromium does measured
+otherwise: Chromium pings on a 15 s timer, and with server keep-alive off a session lived 180 s (a 60 s server
+timeout, loopback, Chromium 141). *Decided:* the cell measures only a client that does not keep its own session
+alive. Simplest first: (1) by theory and source, name which product clients ping and which do not: Chromium by the
+ADR; the native client by `client/native/src/transport.rs` (quinn's default, no keep-alive); Safari unmeasured, said
+so. (2) For Chromium at the deployed 30 s, one behaviour check if a runner can give it: the ADR's hold, re-run headless
+by §CI machines, holding 45 s and 180 s with no server flags, alive or not. It is behaviour only and no time is quoted.
+The ADR's tool is at `e0dd6d4fb`, so reuse it. (3) The native client's lever: its own `keep_alive_interval`. That is a
+one-line client choice against the server flag. Name it as an option with what it costs. (4) Re-scope the cell's page
+in place, before any run: its arms on the client that redials, or the cell retired with the reason if none of the
+phone's clients does. Its decision, outcomes and predictions are rewritten to match, and the battery question is kept
+only where a keep-alive would be new traffic. Correct the reviewed page's §10, §17 (the line "closed anyway") and its
+plain words in place, dated. Ruled out: deploying the server's keep-alive on the strength of a redial that Chromium
+does not show. Nothing runs on a phone or the lab host.
+
+### KEEP-ALIVE-IDLE-CELL-FIX-REVIEW
+
+As §Reviews: each client's ping claim traced to its source or measurement, and the cell's arms reach a client that
+redials.
 
 ### LINK-SHARE-OR-PASS (the app-routes session, 2026-12-25)
 
