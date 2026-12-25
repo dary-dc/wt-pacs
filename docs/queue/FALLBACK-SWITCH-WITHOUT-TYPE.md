@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 20:31 UTC
 heartbeat: 2026-12-25 21:08 UTC
 by: AoSsmuqK
-outputs: claude/fallback-switch-without-type 045312774
+outputs: claude/fallback-switch-without-type 6ed4935fe, PR 924 (draft into claude/release-v0)
 
 ## Resume
 
@@ -15,3 +15,13 @@ outputs: claude/fallback-switch-without-type 045312774
 2026-12-25 20:31 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-25. Chose option (b): where no `navigator.connection` exists, `online` and the page's return (`check`) count as a switch alongside `offline` (`mayHaveMoved` in `downloader.js`, +13 −7, no flag). (c) is ruled out (*derived*): on macOS 15 the probe reaches and the page would stall again. (a) is kept only for a shown-page handover that fires nothing.
+Test: `downloader.test.mjs` *a switch without a type* fails 2 checks on release `f238db911`; 4 mutants each fail.
+WebKit (*measured*, behaviour only): Safari 27.2 on GitHub macos-15 and macos-26, loopback, a relay's silence or Safari's own stall, a minimized window as the return. `return` gave 2 WebTransport sessions and then the WebSocket in 6/6 rounds; `return-release` gave 1 in 6/6; `quiet` gave 1 in 6/6. `navigator.connection` was undefined in all 18 rows.
+Misses: run 1 is void (harness: the return came after the move). In run 2, two macos-26 rows show a stray second UDP port (42 and 73 B, no session). The worker realm was not read.
+Protocol `6ab0d7884`, run `51846967823`. Evidence: `websocket-fallback.md` §Where the browser names no network. Rows: `lab/fallback-switch-without-type/rows/`.
+Gate: stops at its prerequisites here (no WASM pkg, wasm-pack not installed by rule); touched steps green; 3 unresolved links are release-v0's own. CI's gate did not run.
+Nothing more is done here for the shown-page handover: it needs an iPhone, and no row of this queue may run on one.
+In plain words: Safari and iPhones never tell the page which network they are on. A handover from Wi-Fi to cellular therefore looked like Safari's own stall, and it moved the reader to the slower backup connection for the rest of the study. Now a network coming back online, or the reader returning to the page, counts as a possible network change: the viewer reconnects on the fast connection first. On Safari for macOS 15 this costs at most one extra 3-second pause. A handover while the reader is looking at the page, with nothing reported, still moves them. Only a real iPhone can say whether that happens.
+Owner: nothing to decide; review FALLBACK-SWITCH-WITHOUT-TYPE-REVIEW next.
