@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 16:35 UTC
-heartbeat: 2026-12-25 17:31 UTC
+heartbeat: 2026-12-25 17:35 UTC
 by: 5X19EcQC
-outputs: claude/page-failures-shown-fix 44df77d45
+outputs: claude/page-failures-shown-fix 44df77d45, PR 903
 
 ## Resume
 
+2026-12-25 17:35 UTC: 20:05 UTC: draft PR 903 into claude/release-v0 at 44df77d45. Next: fallback-check result, ledger.py done
 2026-12-25 17:31 UTC: 19:50 UTC: claude/release-v0 merged into the branch (44df77d45, conflicts resolved; failure/series/level checks green on it). Gate cannot run here (no transport WASM). Next: run_check.sh's ts arms, draft PR into claude/release-v0, done
 2026-12-25 17:23 UTC: 19:15 UTC: eb4a213ea pushed (downloader test 20/20 loaded). Running scripts/gate.sh --quick --brief --log /tmp/wt-ledger/docs/queue/PAGE-FAILURES-SHOWN-FIX/gate.log; then draft PR into claude/release-v0, line-doc size on the merged tree, done
 2026-12-25 17:17 UTC: 18:55 UTC: 72a8c684a pushed (docs, line doc); PAGE-REFUSAL-SEEN + review appended on the ledger. In progress (unpushed): carriersWorld's poll cap 50->500 for a load-sensitive 'silent session'; 20 loaded runs going. Next: commit it if green, gate --brief, draft PR, done
