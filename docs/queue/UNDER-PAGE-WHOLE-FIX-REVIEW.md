@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 23:24 UTC
-heartbeat: 2026-12-25 23:27 UTC
+heartbeat: 2026-12-25 23:38 UTC
 by: VgsE8rtU
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ Decided by the brief: blind review of PR 920 (`claude/under-page-whole-fix` ba2b
 
 ## Resume
 
+2026-12-25 23:38 UTC: Waiting on CI 51840469224 attempt 2 (android job rerun for the unwired mutant). Findings so far: M1(a) closed; M1(b) not closed (blocker); on-demand r3 step a drive.js start race (show 1 sent twice before show 0); next: copy attempt 2's rows, write docs/queue/UNDER-PAGE-WHOLE-FIX-REVIEW/findings.md, append fix row and review
 2026-12-25 23:27 UTC: Read PR 920 diff (whole.rs, Kotlin, Swift, verdict.py); recomputed check 8 from the committed rows (224/178/459 ms; unwired 30 005 ms; base 29 998-30 033 ms); M1(a) closed by reading, M1(b) NOT closed (six '?' on ask/fill remain in serve); android job reran as attempt 2 of CI 51840469224 for the mutant. Next: wait for attempt 2 (gh api repos/dary-dc/wt-pacs/actions/runs/51840469224/jobs?filter=latest), copy its rows to docs/queue/UNDER-PAGE-WHOLE-FIX-REVIEW/, write findings.md, append fix rows
 2026-12-25 23:24 UTC: claimed. Next: the brief.
 
