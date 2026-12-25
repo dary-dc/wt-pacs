@@ -81,6 +81,11 @@ fills part of it, so the page's share is an upper bound. Microtasks a callback s
   phase (its status line's count unchanged). Hence the `window` probe and the JS share above. Rows:
   [`lab/viewer-shell/runs/setup-51851448809/`](../../../lab/viewer-shell/runs/setup-51851448809/).
 
+* **51855938851** at `351fe722f`, one round, both probes, the same runtimes: every visit painted. Under `window`
+  the empty page held 0.01–0.02 in every phase; under `channel` 0.10–0.81. The viewer under `window`: 0.01–0.02 at
+  rest, 0.04–0.10 while scrolling. No protocol change; `load.js` makes its channel only under `channel` before the
+  counted run. Rows: [`lab/viewer-shell/runs/setup-51855938851/`](../../../lab/viewer-shell/runs/setup-51855938851/).
+
 ## Results
 
 ## For the owner, in plain words

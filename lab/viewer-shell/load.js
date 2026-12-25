@@ -22,8 +22,8 @@
       const end = performance.now() + ms;
       const onFrame = (t) => { frames.push(t); if (t < end) requestAnimationFrame(onFrame); };
       requestAnimationFrame(onFrame);
-      const { port1, port2 } = new MessageChannel();
       const key = `load-${Math.random()}`;
+      const { port1, port2 } = probe === "window" ? {} : new MessageChannel();
       const post = probe === "window" ? () => postMessage(key, "*") : () => port2.postMessage(0);
       const turn = (e) => {
         if (probe === "window" && e.data !== key) return;
