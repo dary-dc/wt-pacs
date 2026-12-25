@@ -1,0 +1,28 @@
+{
+ "input": 174,
+ "read": 10675456,
+ "w5m": 0,
+ "w1h": 144359,
+ "out": 51404,
+ "requests": 90,
+ "side_requests": 0,
+ "start_load": 44246,
+ "peak_context": 173769,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 4.3187,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-25T19:12:55.611Z",
+ "through": "2026-12-25T19:29:59.566Z",
+ "session_id": "3d61ec64-5ab8-5a09-ad96-47fae2c304c0",
+ "line": "usage: 90 requests (0 subagent), read 10675k, write 0 5m + 144k 1h, input 174, output 51k, start load 44k, peak context 174k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$4.32 at list price, claude-opus-5-5, through 2026-12-25 19:29 UTC",
+ "branch": "claude/phone-chrome-by-package",
+ "remote_session": "cse_01BSzJmxfmfvG1Kbm7UbWyLK",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
