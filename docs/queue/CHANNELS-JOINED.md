@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 06:16 UTC
-heartbeat: 2026-12-25 06:22 UTC
+heartbeat: 2026-12-25 06:23 UTC
 by: Pot8Rynj
-outputs: claude/channels-joined 2e52f9087
+outputs: claude/channels-joined eaa5ac374, PR 868
 
 ## Plan
 
@@ -24,3 +24,15 @@ Checked by: every cell links its page; deciding cells carry a source re-fetched 
 2026-12-25 06:16 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 12-25: `docs/app/evidence/routes-by-channel.md` on `claude/channels-joined` (eaa5ac374; PRs 864–867 merged in `--no-ff`, `docs/lines/app.md` the only conflict, both sides kept), draft PR 868 into `claude/page-native-channels`. Read and theory, nothing run.
+* One table, 19 route rows by three crossings (language ↔ core, page ↔ native, core → screen), each cell pointing at its page; the falls listed by their quoted facts. 15 deciding sources fetched again 12-25 and quoted (§4); Servo #43779 not (GitHub scope refused it).
+* No frame through a script or a web engine: every no-web-view route (N-pl, N-co, N-fl, N-rn, N-ma, NativeScript, N-ru, N-js, Valdi, Skip, Lynx, Qt, Godot) and K-h. The screen never takes gray, so Flutter's 8-bit iOS texture loses nothing: our painter already outputs Rgba8/Bgra8 (read).
+* Gestures only across a link: K-h and Android's JavaScriptEngine; across a call in one process: every no-web-view route.
+* Order (theory, provisional): the front unchanged (K-e vs K-f on Android, the page with no link on iOS); on iOS no web view now ahead of K-h by the no-link rule; "no web view" on iOS reads Swift over the core before Compose Multiplatform (cinterop Beta, a second compositor); web shells and Android's JavaScriptEngine out of the front. Each with what would turn it. The planner (QuickJS/Hermes or Rust) is a choice inside the no-web-view routes, not a route.
+* New route for the owner's look: Valdi (screens once in TypeScript, no web view, no link); its custom view for a GPU surface is not read yet.
+* Owed: CHANNELS-DESKTOP (not started), CHANNELS-PORT-TO-WORKER (running; it touches only K-a–K-d).
+* decision.md: one pointer; app README and line doc one line each.
+* No defect or waste the reader pays found, so no fix row: the page joins read evidence; the owed readings are named.
+* Gate: --quick stops at prerequisites (WASM client unbuilt; not installed here); links (3 unresolved, as on base), personal paths, comment budget, line-doc sizes pass by hand. CI did not run.
+Owner: whether no web view goes ahead of K-h on the iPhone; whether the iPhone's no-web-view form is Swift screens (two screen languages) or a shared toolkit; whether Valdi is read next.
