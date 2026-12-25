@@ -25,6 +25,7 @@ cp -R "$HERE/page" "$APP/page"
 python3 -I "$HERE/strings_wasm.py" "$APP/page/strings.wasm"
 codesign --force --sign - "$APP"
 
+limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
 DEVICES=()
 trap 'for d in "${DEVICES[@]:-}"; do xcrun simctl delete "$d" || true; done' EXIT
 
@@ -32,7 +33,8 @@ visit() {
   local device=$1 runtime=$2 mutant=$3 rounds=$4 data
   data="$(xcrun simctl get_app_container "$device" "$BUNDLE" data)/Documents"
   rm -f "$data/done" "$data/rows.jsonl"
-  xcrun simctl launch --terminate-running-process "$device" "$BUNDLE" \
+  echo "$(date -u +%T) $runtime ${mutant:-counted}: launch"
+  limit 120 xcrun simctl launch --terminate-running-process "$device" "$BUNDLE" \
     --runtime "$runtime" --rounds "$rounds" --seed "$SEED" --mutant "$mutant" >/dev/null
   for _ in $(seq "${WAIT_S:-300}"); do [[ -e $data/done ]] && break; sleep 1; done
   [[ -e $data/done ]] || {
@@ -44,9 +46,10 @@ visit() {
 }
 
 for runtime in "$@"; do
+  echo "$(date -u +%T) $runtime: create, boot, install"
   d=$(xcrun simctl create "doors-$runtime" "iPhone 17" "com.apple.CoreSimulator.SimRuntime.$runtime")
   DEVICES+=("$d")
-  { xcrun simctl boot "$d"; xcrun simctl bootstatus "$d" -b >/dev/null; xcrun simctl install "$d" "$APP"; } >&2
+  { limit 600 xcrun simctl boot "$d"; limit 600 xcrun simctl bootstatus "$d" -b >/dev/null; limit 120 xcrun simctl install "$d" "$APP"; } >&2
   visit "$d" "$runtime" "" "$ROUNDS"
 done
 for mutant in native page; do visit "${DEVICES[0]}" "$1" "$mutant" 1; done

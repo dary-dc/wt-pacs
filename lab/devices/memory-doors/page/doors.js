@@ -74,18 +74,20 @@ for (const [source, get] of Object.entries(sources)) {
     if (typeof converters[converter] === "function") arms.push({ source, converter });
 }
 
+/** One arm over REPS MiB, since the page's clock steps by a millisecond: the times are for REPS MiB, the check the last. */
+const REPS = 16;
 function runArm({ source, converter }) {
-  if (source === "copy") {
+  let getMs = 0, convertMs = 0, out;
+  for (let k = 0; k < REPS; k++) {
     const t0 = performance.now();
-    const out = new Uint8Array(a);
-    return { getMs: 0, convertMs: performance.now() - t0, which: which(out, MIB) };
+    const s = source === "copy" ? null : sources[source]();
+    const t1 = performance.now();
+    out = source === "copy" ? new Uint8Array(a) : converters[converter](s);
+    const t2 = performance.now();
+    getMs += t1 - t0;
+    convertMs += t2 - t1;
   }
-  const t0 = performance.now();
-  const s = sources[source]();
-  const t1 = performance.now();
-  const out = converters[converter](s);
-  const t2 = performance.now();
-  return { getMs: t1 - t0, convertMs: t2 - t1, which: which(out, MIB) };
+  return { mib: REPS, getMs, convertMs, which: which(out, MIB) };
 }
 
 for (const arm of arms) runArm(arm);
@@ -141,9 +143,35 @@ if (file) {
   const t0 = performance.now();
   post({ door: "file", step: "main-read", which: await readAll(file), ms: performance.now() - t0 });
   post({ door: "file", step: "worker-read", ...(await fromWorker({ cmd: "read-file", file })) });
-  for (let round = 1; round <= rounds; round++)
-    for (const cmd of shuffled(["ping", "read-file", "fetch"], seed + round))
-      post({ door: "off-main", round, cmd, ...(await underHeldMain({ cmd, file })) });
+}
+
+/** Two peers in this page, each channel's end handed to our worker; the page keeps only the signalling. */
+async function dataChannelDoor() {
+  if (typeof RTCPeerConnection !== "function") return post({ door: "rtc", step: "offered", got: typeof RTCPeerConnection });
+  const one = new RTCPeerConnection(), two = new RTCPeerConnection();
+  for (const [from, to] of [[one, two], [two, one]]) from.onicecandidate = (e) => e.candidate && to.addIceCandidate(e.candidate);
+  const send = one.createDataChannel("frames", { negotiated: true, id: 0 });
+  const receive = two.createDataChannel("frames", { negotiated: true, id: 0 });
+  try {
+    worker.postMessage({ cmd: "rtc-take", send, receive }, [send, receive]);
+  } catch (e) {
+    return post({ door: "rtc", step: "transfer", got: `${e.name}: ${e.message}` });
+  }
+  await one.setLocalDescription();
+  await two.setRemoteDescription(one.localDescription);
+  await two.setLocalDescription();
+  await one.setRemoteDescription(two.localDescription);
+  const ready = await fromWorker({ cmd: "rtc-ready" });
+  post({ door: "rtc", step: "ready", ...ready, ice: one.iceConnectionState });
+  return ready.send === true && ready.receive === true;
+}
+
+const commands = ["ping", "fetch", ...(file ? ["read-file"] : []), ...((await dataChannelDoor()) ? ["rtc-send"] : [])];
+for (let round = 1; round <= rounds; round++)
+  for (const cmd of shuffled(commands, seed + round))
+    post({ door: "off-main", round, cmd, ...(await underHeldMain({ cmd, file })) });
+
+if (file) {
   await ask("rewrite-file");
   post({ door: "file", step: "after-rewrite", which: await readAll(file),
     worker: (await fromWorker({ cmd: "read-file", file })).which });
