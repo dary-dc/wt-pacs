@@ -1,0 +1,14 @@
+[package]
+name = "plan-parity"
+version = "0.1.0"
+edition = "2021"
+description = "The Rust client's plan driven by one gesture or arrival a line, for lab/plan-parity/rig.mjs: docs/native/evidence/plan-parity.md"
+
+[[bin]]
+name = "plan-probe"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = { workspace = true }
+native-client = { path = "../../client/native", features = ["decode"] }
+serde_json = { workspace = true }

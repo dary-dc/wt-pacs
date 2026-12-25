@@ -13,6 +13,7 @@ members = [
     "compose-app/core",
     "compose-app/bindgen",
     "flutter-app/core",
+    "plan-parity",
 ]
 # Members of the root workspace (series-server's lab features name the first two), not of this one.
 exclude = ["cc-classify", "noise-ingest"]

@@ -1,0 +1,22 @@
+{
+  "about": "One list of gestures and arrivals a case, the same for both plans: docs/native/evidence/plan-parity.md §2. Times in ms of a virtual clock; `scroll` is `times` steps of `by`, `every` ms apart.",
+  "defaults": { "frames": 60, "budget": 16, "depth": 4, "latencyMs": 10, "preset": "nearby" },
+  "cases": [
+    { "name": "open", "events": [] },
+    { "name": "step at rest", "events": [{ "at": 400, "step": 1 }, { "at": 800, "step": 1 }, { "at": 1200, "step": -1 }] },
+    { "name": "steady scroll", "events": [{ "at": 400, "scroll": { "by": 1, "times": 30, "every": 50 } }] },
+    { "name": "fast scroll", "latencyMs": 40, "events": [{ "at": 400, "scroll": { "by": 1, "times": 40, "every": 5 } }] },
+    { "name": "reverse", "events": [{ "at": 400, "scroll": { "by": 1, "times": 12, "every": 50 } }, { "at": 1200, "scroll": { "by": -1, "times": 12, "every": 50 } }] },
+    { "name": "rock", "events": [{ "at": 400, "scroll": { "by": 1, "times": 6, "every": 50 } }, { "at": 800, "step": -1 }, { "at": 850, "step": 1 }, { "at": 900, "step": -1 }, { "at": 950, "step": 1 }] },
+    { "name": "jump from rest", "events": [{ "at": 400, "jump": 45 }] },
+    { "name": "jump mid-scroll", "events": [{ "at": 400, "scroll": { "by": 1, "times": 5, "every": 50 } }, { "at": 700, "jump": 40 }] },
+    { "name": "past the last frame", "events": [{ "at": 400, "jump": 57 }, { "at": 800, "scroll": { "by": 1, "times": 4, "every": 100 } }] },
+    { "name": "before the first frame", "events": [{ "at": 400, "step": -1 }] },
+    { "name": "lost link and return", "events": [{ "at": 400, "scroll": { "by": 1, "times": 20, "every": 50 } }, { "at": 600, "lose": true }, { "at": 1100, "back": true }] },
+    { "name": "little memory", "budget": 3, "events": [{ "at": 400, "scroll": { "by": 1, "times": 10, "every": 50 } }, { "at": 1000, "scroll": { "by": -1, "times": 10, "every": 50 } }] },
+    { "name": "eight frames of memory", "budget": 8, "events": [{ "at": 400, "scroll": { "by": 1, "times": 10, "every": 50 } }, { "at": 1000, "scroll": { "by": -1, "times": 10, "every": 50 } }] },
+    { "name": "the series fits, scrolled during its fill", "frames": 20, "budget": 32, "latencyMs": 40, "events": [{ "at": 0, "scroll": { "by": 1, "times": 10, "every": 20 } }] },
+    { "name": "preset on demand", "preset": "on-demand", "events": [{ "at": 400, "scroll": { "by": 1, "times": 5, "every": 50 } }] },
+    { "name": "preset wider", "preset": "wider", "events": [{ "at": 400, "scroll": { "by": 1, "times": 5, "every": 50 } }] }
+  ]
+}
