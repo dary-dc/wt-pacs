@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 20:45 UTC
-heartbeat: 2026-12-25 20:45 UTC
+heartbeat: 2026-12-25 20:48 UTC
 by: 6YKp47rr
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Checked by: findings in `docs/queue/NATIVE-TRANSPORT-ARMS-REVIEW/findings.md`; b
 
 ## Resume
 
+2026-12-25 20:48 UTC: Protocol commits precede counted run (c373b0d79 18:22:59 < run 18:23:03); recomputing summary.py into scratch; next: arm code in lab/native-arms, findings
 2026-12-25 20:45 UTC: claimed. Next: the brief.
 
 ## Result
