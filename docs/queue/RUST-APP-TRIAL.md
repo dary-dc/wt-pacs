@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 14:49 UTC
-heartbeat: 2026-12-25 16:48 UTC
+heartbeat: 2026-12-25 17:11 UTC
 by: vdcPSJe9
-outputs: claude/rust-app-trial 61b7d89f9
+outputs: claude/rust-app-trial 24ee286bb, PR 901
 
 ## Resume
 
@@ -18,3 +18,10 @@ outputs: claude/rust-app-trial 61b7d89f9
 2026-12-25 14:49 UTC: claimed. Next: the brief.
 
 ## Result
+
+The viewer as an app in Rust alone (client/native's core under one Slint 1.19.1 window, no web page) built and ran in CI on an Android 16 emulator and an iOS 18.6 simulator; behaviour only. Counted run 51817083202 on 61b7d89f9, protocol pushed first at f1ed349a7; evidence docs/native/evidence/rust-app.md with raw rows.
+Both: every paint exact against client/paint/reference.js, 56 of 56 frames checked exact, return after leaving exact and the screenshot equal byte for byte. Android: rotation exact; Wi-Fi off and on each heard through NetworkCallback and followed by a re-dial; both checks of the checks (a sample altered, the word dropped) caught. iOS: the app's own press moved the slice (no system touch on the simulator); rotation and network not run there.
+Lines: Rust 459, Slint 51, Java 14 (NetworkCallback only), manifest 17 and plist 33; Slint's Android backend brings 679 lines of its own Java. APK 12.1 MB (x86_64), iOS binary 19.6 MB; Skia in both.
+Open: on Android the slider does not follow a drag (a tap works). Appended RUST-APP-DRAG and its review.
+Gate: --quick --no-browser --parts lab OK locally (the full gate needs the WASM build, absent here); CI's gate did not run. Draft PR 901 into claude/release-v0.
+For the owner: an all-Rust app is a real route on both systems, with almost nothing outside Rust, but dragging its slider on Android does not work yet and its cause is not known; nothing here is a phone's speed.
