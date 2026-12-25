@@ -7,6 +7,7 @@ outputs: claude/list-unheld-trial, PR 856
 ## Resume
 
 2026-12-25 03:20 UTC: 03:20 counted rows 95 of 128 + small 0 of 32 pushed; run continuing. Resume: rerun §2's command with FIRST=<next round> RUNS=<rest> (a partial cell dropped and rerun), then the small one; then summary, verdict.
+2026-12-25 03:20 UTC: 03:20 counted rows 95 of 128 + small 0 of 32 pushed; run continuing. Resume: rerun §2's command with FIRST=<next round> RUNS=<rest> (a partial cell dropped and rerun), then the small one; then summary, verdict.
 2026-12-25 02:56 UTC: 02:56 counted rows 75 of 128 + small 0 of 32 pushed; run continuing. Resume: rerun §2's command with FIRST=<next round> RUNS=<rest> (a partial cell dropped and rerun), then the small one; then summary, verdict.
 2026-12-25 02:34 UTC: 02:34 counted rows 56 of 128 + small 0 of 32 pushed; run continuing. Resume: rerun §2's command with FIRST=<next round> RUNS=<rest> (a partial cell dropped and rerun), then the small one; then summary, verdict.
 2026-12-25 02:04 UTC: 02:04 28 counted rows (round 0 but r150 BURST) pushed; resumed: round 0 r150 BURST, then rounds 1-3, then small. Resume: if stopped, rerun §2's command with FIRST=<next round> RUNS=<rest> (a partial cell is dropped and rerun).
