@@ -6,7 +6,8 @@ native client ([`../native/README.md`](../native/README.md)), whose goal was a f
 evidence: [`evidence/ways-into-an-app.md`](evidence/ways-into-an-app.md) (*WA*); each way judged on what it keeps, costs,
 rests on and exposes: [`evidence/routes-compared.md`](evidence/routes-compared.md); whether to build the network part
 native, step by step with its pros and cons: [`decision.md`](decision.md) (open). The routes with no link inside the app, against the page kept with its link:
-[`evidence/routes-without-a-link.md`](evidence/routes-without-a-link.md). The work in flight:
+[`evidence/routes-without-a-link.md`](evidence/routes-without-a-link.md). The routes no page had listed, searched wide:
+[`evidence/routes-wide-search.md`](evidence/routes-wide-search.md). The work in flight:
 [`../lines/app.md`](../lines/app.md).
 
 ## The goal

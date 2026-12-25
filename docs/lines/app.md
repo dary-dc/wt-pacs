@@ -75,6 +75,11 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   answers (a frame with no copy, our core from its own thread, a forced link); read and theory; `claude/channels-cross-platform`, PR 865,
   a draft PR into `claude/page-native-channels`; its input to the joined table (queued).
 
+* **App routes nobody had listed, searched wide** (2026-12-25): [`../app/evidence/routes-wide-search.md`](../app/evidence/routes-wide-search.md),
+  read only: other engines, installed web apps, drawing layers and languages, and what medical viewers took; three for
+  the owner's look (native screens over the core, Valdi, Skip), five fall by a quoted fact; `claude/app-routes-wide-search`,
+  a draft PR into `claude/page-native-channels`; its review next.
+
 ## Owed
 
 * The page's own WebTransport in each web view (queued); a change with a frame on the wire; any change on iOS, `.handover` on a `Network.framework` part among them; the
