@@ -126,7 +126,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/out" && cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/out/"
       - if: steps.plan.outputs.mode != 'off'
         name: The readers' tests
-        run: cd "$D" && python3 wire_test.py && python3 summary_test.py
+        run: cd "$D" && python3 wire_test.py && python3 summary_test.py && python3 run_test.py
       - if: steps.plan.outputs.mode != 'off'
         name: A test CA, the servers on the runner's loopback
         run: |

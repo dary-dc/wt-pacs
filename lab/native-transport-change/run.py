@@ -52,7 +52,8 @@ def row_of(line):
     if len(cols) != 5 or not cols[0].isdigit():
         return None
     t, event, frame, size, note = cols
-    return [int(t), event, int(frame) if frame else None, int(size) if size else None, note]
+    number = (lambda v: int(v) if v not in ("", "-") else None)
+    return [int(t), event, number(frame), number(size), "" if note == "-" else note]
 
 
 def networks():
