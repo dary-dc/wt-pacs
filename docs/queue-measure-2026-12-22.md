@@ -1193,6 +1193,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | LINK-IPHONE-LEAN-REVIEW | 12-25 16:40 | LINK-IPHONE-LEAN done | blind, §Reviews; not merged | 12-29 12:00 |
 | PAGE-THROUGH-OUR-PROXY (the app-routes session, 12-25: the page untouched, its bytes carried by our own connection) | 12-25 16:40 | — | `claude/page-through-our-proxy` from `claude/app-docs-gather`; the smallest trial on both systems, one evidence page; a draft PR into it | 12-28 12:00 |
 | PAGE-THROUGH-OUR-PROXY-REVIEW | 12-25 16:40 | PAGE-THROUGH-OUR-PROXY done | blind, §Reviews; not merged | 12-29 12:00 |
+| PAGE-THROUGH-OUR-PROXY-FIX (appended by PAGE-THROUGH-OUR-PROXY-REVIEW, 12-25: B1 the server end's address and safety claims against the rows and the code) | 12-25 19:50 | — | `claude/page-through-our-proxy`, a commit on PR 909 | 12-29 12:00 |
+| PAGE-THROUGH-OUR-PROXY-FIX-REVIEW | 12-25 19:50 | PAGE-THROUGH-OUR-PROXY-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | NATIVE-TRANSPORT-ARMS (the app-routes session, 12-25: the control arms: native HTTP/2, HTTP/3 and WebSocket beside our QUIC and the page's WebTransport) | 12-25 16:40 | — | `claude/native-transport-arms` from `claude/release-v0`; one evidence page, the protocol first, then the runs; a draft PR into it | 12-28 20:00 |
 | NATIVE-TRANSPORT-ARMS-REVIEW | 12-25 16:40 | NATIVE-TRANSPORT-ARMS done | blind, §Reviews; not merged | 12-29 20:00 |
 | NATIVE-TRANSPORT-ARMS-CHANGE (NATIVE-TRANSPORT-ARMS, 12-25: its step 3, appended as its brief allows) | 12-25 19:30 | — | `claude/native-transport-arms-change` from `claude/release-v0`; a section of `docs/transport/evidence/native-transport-arms.md` (on `claude/native-transport-arms`, PR 900), the protocol first; a draft PR | 12-29 20:00 |
@@ -9398,6 +9400,24 @@ As §Reviews.
 ### PAGE-THROUGH-OUR-PROXY-REVIEW
 
 As §Reviews; also prove from the server's side which address the frames came from, and try to reach another host through the relay's server end.
+
+### PAGE-THROUGH-OUR-PROXY-FIX (appended by PAGE-THROUGH-OUR-PROXY-REVIEW, 2026-12-25)
+
+*Plan, simplest first.* Documents only, on `claude/page-through-our-proxy` (PR 909): no rerun, no code change. From
+`docs/queue/PAGE-THROUGH-OUR-PROXY-REVIEW/findings.md` B1, correct in place (CLAUDE.md §Docs, a retracted claim corrected,
+not dropped) three lines of `docs/app/evidence/page-through-our-proxy.md`: §4 as measured's server-address line (nginx saw
+`172.18.0.1` for both arms; the proof is the review's time-and-bytes match, cited; that admission would count the relay stays
+*theory*); §2's "no address crosses the wire" (one index byte picks a listed target); §4's "exposure is the port's own" (no
+client is authenticated; a loopback target is widened to the end's UDP port; what would keep it safe, as *theory*: a token or a
+client certificate, public targets only). Fold in m1 to m4 as worded. "For the owner" changes only if a corrected line is
+in it. Ruled out: building client authentication into the lab relay (the route is not built; CLAUDE.md §Code). Checked by:
+each changed line against the findings' numbers and the rows; `scripts/comment_budget.sh` and the line-doc size step on the
+branch merged onto `claude/app-docs-gather` in a scratch tree.
+
+### PAGE-THROUGH-OUR-PROXY-FIX-REVIEW
+
+Blind, §Reviews: B1 and m1 to m4 closed as the findings ask, every changed figure recomputed from the rows, nothing else
+changed; ends "ready to merge: branch, commit" or fix rows.
 
 ### NATIVE-TRANSPORT-ARMS (the app-routes session, 2026-12-25)
 
