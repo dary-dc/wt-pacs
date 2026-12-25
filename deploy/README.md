@@ -407,6 +407,11 @@ series are served by the same server:
 STUDIES=... SERIES=dbts_b1-q8-g8 EVERY_SERIES=1 docker compose -f deploy/compose.yml up -d   # http://127.0.0.1:8765/
 ```
 
+**An app's page.** A page an app serves on its own scheme (an iOS app's `probe://app`) is refused by default; list it,
+with the deployment's own page, since a list replaces the default: in `compose.host.yml`'s server `command`, add
+`"--allow-origin", "https://DOMAIN", "--allow-origin", "<the app's origin>"`. No default lists one
+([`../docs/WIRE.md`](../docs/WIRE.md) §Which pages may dial).
+
 Not run here through a container (no runtime with a daemon in the session that built it): `deploy/server_start_test.sh`
 checks the start's files and the server's arguments, and `check_equivalence.sh --local` the nginx template's paths.
 
