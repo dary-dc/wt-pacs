@@ -12,7 +12,7 @@ const hash = execFileSync("openssl", ["dgst", "-sha256", "-r"], { input: der }).
 const spki = execFileSync("sh", ["-c", `openssl x509 -in ${cert} -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | base64`]).toString().trim();
 let log = "";
 const server = spawn(`${repo}/target/debug/series-server`, ["--port", port, "--series", `${repo}/fixtures/us_cine_smoke/us_cine_smoke.sbnd`,
-  "--cert-pem", cert, "--key-pem", key, "--websocket", "--max-sessions-per-address", "1"], { stdio: ["ignore", "pipe", "pipe"] });
+  "--cert-pem", cert, "--key-pem", key, "--websocket", "--max-sessions", "2", "--max-sessions-per-address", "1"], { stdio: ["ignore", "pipe", "pipe"] });
 server.stdout.on("data", (d) => (log += d));
 server.stderr.on("data", (d) => (log += d));
 const page = http.createServer((_, res) => res.end("<!doctype html><title>probe</title>")).listen(8798, "127.0.0.1");
