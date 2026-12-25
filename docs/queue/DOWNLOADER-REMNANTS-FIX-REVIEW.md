@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 06:27 UTC
-heartbeat: 2026-12-25 06:36 UTC
+heartbeat: 2026-12-25 06:39 UTC
 by: E6vi45UQ
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: claude/one-downloader, commit" or fix rows.
 
 ## Resume
 
+2026-12-25 06:39 UTC: 07:05 M1 M2 m1 m2 closed by reading; m3 footer still on PR 861; line count recomputed +140 -70 (rough); merge onto release clean; building dbts_b1 in scratchpad for pair-check/demo-check
 2026-12-25 06:36 UTC: 06:55 unit tests green, 5 of 6 mutants red (default of exactConnected unpinned, as at base); next: build dbts_b1 in scratchpad for pair-check/demo-check
 2026-12-25 06:28 UTC: 06:40 diff read at 4cb014328 (M1, M2, m1, m2 look closed); next: rerun controller/dev-server/demo-pair tests, mutants
 2026-12-25 06:27 UTC: claimed. Next: the brief.
