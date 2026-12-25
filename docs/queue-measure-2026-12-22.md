@@ -144,6 +144,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | APP-SHELL-PHONE-CELL-FIX-REVIEW (appended by APP-SHELL-PHONE-CELL-REVIEW, 12-24) | 12-24 23:55 | APP-SHELL-PHONE-CELL-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | APP-SHELL-WEBSOCKET-FALLBACK (appended by APP-SHELL-PHONE-CELL-FIX, 12-25: the shell's page has no WebSocket to the server, so A5 cannot test §5's claim) | 12-25 01:30 | APP-SHELL-PHONE-CELL-FIX done | `claude/app-shell-phone-cell`, PR 844 updated | 12-28 12:00 |
 | APP-SHELL-WEBSOCKET-FALLBACK-REVIEW (appended by APP-SHELL-PHONE-CELL-FIX, 12-25) | 12-25 01:30 | APP-SHELL-WEBSOCKET-FALLBACK done; APP-SHELL-PHONE-CELL-FIX-REVIEW done | blind, §Reviews; not merged | 12-29 12:00 |
+| APP-SHELL-PHONE-CELL-FIX-2 (appended by APP-SHELL-PHONE-CELL-FIX-REVIEW, 12-25: B1 the plan's A3 lower bound 2.12 × against the page's 2.05 ×, M1 the `am_kill` by pid untested) | 12-25 03:20 | — | `claude/app-shell-phone-cell`, PR 844 updated; the plan on `claude/work-ledger` | 12-28 12:00 |
+| APP-SHELL-PHONE-CELL-FIX-2-REVIEW (appended by APP-SHELL-PHONE-CELL-FIX-REVIEW, 12-25) | 12-25 03:20 | APP-SHELL-PHONE-CELL-FIX-2 done | blind, §Reviews; not merged | 12-29 12:00 |
 | NATIVE-FIRST-VERSION-PHONE-ARM (appended by PHONE-PLAN-NATIVE, 12-24: sitting N's reconnect arm is not the version that would ship) | 12-24 20:35 | — | `claude/native-first-version-phone-arm` from `claude/native-shared-switch-parts`: arm `F` in `phone.py`, the client for the phone from CI; draft PR into `claude/native-shared-switch-parts` | 12-28 12:00 |
 | NATIVE-FIRST-VERSION-PHONE-ARM-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 20:35 | NATIVE-FIRST-VERSION-PHONE-ARM done | blind, §Reviews; not merged | 12-28 20:00 |
 | NATIVE-KEEP-ALIVE-ARM (appended by NATIVE-FIRST-VERSION-PHONE-ARM-REVIEW, 12-24: sitting N's keep-alive arm, and `F` is `D1`) | 12-24 21:20 | — | `claude/native-keep-alive-arm` from `claude/native-first-version-phone-arm`: arm `E-os-ka` in `phone.py`, the client for the phone from CI; draft PR into `claude/native-first-version-phone-arm` | 12-28 12:00 |
@@ -7256,6 +7258,27 @@ WebSocket (`overWebSocket` in the result), each exact. (4) The plan's A5 names t
 
 Blind, §Reviews: the form gives the claim's path and no other change; the emulator's two runs read from their rows; ends
 "ready to merge: branch, commit" or fix rows.
+
+### APP-SHELL-PHONE-CELL-FIX-2 (appended by APP-SHELL-PHONE-CELL-FIX-REVIEW, 2026-12-25)
+
+*Found* (`docs/queue/APP-SHELL-PHONE-CELL-FIX-REVIEW/findings.md`): B1, the plan's A3 table (`docs/queue/PHONE-PLAN-NATIVE/page.md`)
+keeps "2.12 × or under | the emulator's figure stands" and quotes 1.98 × (1.78–2.12), 1.56 × after, where the page that says
+it is that table gives 2.05 × from the recomputed rows: a phone median in (2.05, 2.12] has two outcomes; M1, the mutant
+`int(f[1]) in pids or …` → the package clause alone survives `costs_test.py`, so an `am_kill` of the shell's sampled web
+view renderer is unguarded; m1, `kills`' `":" not in` clause is dead; m2, a web view process of another app started during
+the visit is still counted.
+*Plan, simplest first.* (1) B1: the plan's A3 table and its emulator quote corrected in place, dated, to the recomputed
+1.90 × (1.71–2.05) at peak and 1.49 × after (`docs/app/evidence/client-cost-emulated.md` §Recomputed), its derived bound's
+margin restated against 2.05; the page's table and the plan's then read the same; nothing else in the plan moves. (2) M1:
+one test, an `am_kill` of a sampled `…webview:sandboxed_process0…` pid with reason `cached` counts; the mutant above
+redone and killed. (3) m1: the dead clause removed, the docstring's one line kept. (4) m2: one line in the page's §What is
+the arm's naming the limit (*theory*). *Checked by:* `costs_test.py`, the mutant, the gate read on PR 844 (or said owed).
+Ends with the plain-prose explanation.
+
+### APP-SHELL-PHONE-CELL-FIX-2-REVIEW
+
+Blind, §Reviews: B1 and M1 closed against the findings; the plan's A3 and the page give one outcome for every result; the
+new test mutated; nothing else changed; ends "ready to merge: branch, commit" or fix rows.
 
 ### NATIVE-FIRST-VERSION-PHONE-ARM (appended by PHONE-PLAN-NATIVE, 2026-12-24)
 
