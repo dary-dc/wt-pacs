@@ -1,0 +1,150 @@
+602 anc=- code=2/2 docs=0/1 switch-arms-fixes->lab-tools | Network-change options: act only on a new network; follow=fa
+603 anc=- code=133/173 docs=3/6 htj2k-transports->release-v0 | transport: pre-register the exact frames under loss at mobil
+605 anc=- code=5/7 docs=0/1 defect-hunt->release-v0 | DEFECT-HUNT: eleven defects, each held by a failing test
+606 anc=R code=2/2 docs=4/6 phone-decode-memory->phone-viewer-driver | Phone cell: HTJ2K decode by size and C9's shared against tra
+609 anc=R code=2/3 docs=2/3 port-change-ipv6->server-port-change-window-review | The port-only change on a real [::] socket: IPv4-mapped and 
+614 anc=R code=3/3 docs=2/3 switch-driver-from-ready->lab-tools | Phone driver: switches timed from the page's ready, a seeded
+615 anc=R code=8/8 docs=1/2 native-switch-harness->lab-tools | switch-client: the phone harness for native reconnect agains
+617 anc=R code=7/8 docs=31/32 emulator-pilot->lab-tools | Emulator network-switch pilot: fails at Wi-Fi's return
+618 anc=R code=2/4 docs=51/53 local-link-emulator->app-shell-probe | app-shell-probe on an Android emulator: functional checks, b
+624 anc=R code=523/532 docs=140/143 release-gather-studies->release-gather-product | Lab tools and studies of 12-22, gathered over the product's 
+626 anc=R code=4/6 docs=40/41 emulator-data-off->emulator-pilot | Emulator: switch cell with mobile data's always-on off; swit
+627 anc=R code=6/6 docs=3/4 phone-short-sitting->release-gather-studies | Phone short sittings: the lab page over https, the viewer ac
+628 anc=R code=9/11 docs=47/48 http3-switch-emulated->emulator-data-off | HTTP/3 fetch across a Wi-Fi switch on the Android emulator
+630 anc=R code=0/0 docs=3/3 native-parts-survey->release-gather-studies | Native parts without a bridge: where the boundary can sit (s
+632 anc=- code=3/53 docs=0/9 jump-wait->htj2k-transports | A jump during a fill: the client stops the fill frames the w
+633 anc=- code=140/234 docs=7/11 sent-bytes->release-v0 | transport: the sent-bytes ratio, and whose the QUIC overflow
+646 anc=- code=1/15 docs=0/4 idle-decoders->release-v0 | Decoders with nothing owed: idleDecoderMs and decodersAtStar
+648 anc=- code=2/9 docs=0/4 disk-readers->release-v0 | The readers of asked frames: theory, protocol and arms behin
+654 anc=- code=0/23 docs=0/3 jump-wait-scroll-cost->jump-wait | The jump-wait scroll cost: WT1's 0.28 s traced to a frame se
+657 anc=- code=25/33 docs=2/4 decoder-repin->release-v0 | Decoders: emscripten 6.0.11 pin with wasmBinary restored, an
+658 anc=- code=2/150 docs=0/13 sent-bytes-fix->sent-bytes | transport: bbr-delivered, quinn's BBR window from the delive
+662 anc=R code=2/2 docs=0/1 exact-connect-worker->list-connect-worker | View: a failed exact connect stops its downloader
+664 anc=- code=2/31 docs=0/6 stop-keep-reach->jump-wait | The stop on a jump: capped at the keep reach, and checked on
+667 anc=- code=4/73 docs=0/10 fill-written-once->sent-bytes-fix | transport: the server names what an ended fill did not write
+669 anc=- code=2/23 docs=0/4 openjph-c-abi->release-v0 | The HTJ2K decoder on a C ABI (not adopted as is: two cells s
+678 anc=- code=0/2 docs=0/3 disk-fills-first->disk-readers | Disk at scale: what binds first, and what the hosts' runs ad
+683 anc=- code=164/209 docs=7/9 fast-link-run->fast-link-design | transport: the fast link's stage A run, four kernel-shaped c
+694 anc=- code=2/19 docs=0/4 exact-pauses-fill->release-v0 | EXACT-PAUSES-FILL: the view's fill paused while an exact fra
+695 anc=- code=0/0 docs=0/3 exact-pauses-fill-review->exact-pauses-fill | exact-frame-behind-the-fill: the review's wording correction
+697 anc=- code=0/0 docs=1/3 transport-by-link->fast-link-run | transport: the transport chosen by the link (theory, no run)
+699 anc=R code=3/3 docs=0/1 flaky-checks-fix->release-gather-fixes | Flaky checks: two server tests read through raw QUIC, the te
+700 anc=- code=0/2 docs=0/7 first-visit-h3-fair->first-visit-round-trips | First visit round trips: the HTTP/3 page re-run where TCP pa
+701 anc=- code=6/15 docs=24/27 frames-over-http3-design->release-v0 | Frames over HTTP/3: the options, and an emulator cell on the
+702 anc=- code=0/15 docs=0/3 on-demand-from-kept->release-v0 | On demand past the decoder's rate: three options measured on
+703 anc=- code=0/133 docs=0/6 wt-start-mode->fast-link-run | late-quic-start: the late QUIC start is bbr's ProbeRtt at th
+704 anc=- code=0/4 docs=0/7 first-visit-h3-viewer->first-visit-h3-fair | First visit round trips on the product viewer (HTTP/3 with t
+705 anc=- code=1/6 docs=0/4 fill-one-buffer->disk-fills-first | Server: --fill-one-buffer lab lever and the fill stage's F1 
+707 anc=- code=0/0 docs=0/16 app-options->app-frameworks | App: the viewer in a phone app, its ways from zero
+710 anc=R code=0/0 docs=1/1 probe-loopback-design->app-options | docs/native/design.md: a loopback relay listens on the addre
+715 anc=R code=34/34 docs=2/3 short-drops->apple-network-change | Short drops: what each browser does with one, measured on ma
+716 anc=- code=15/18 docs=20/22 viewer-in-app-shell->release-v0 | Viewer in an app shell: the shipped page in WKWebView and an
+717 anc=R code=10/10 docs=1/2 probe-loopback-fix->app-shell-probe | app-shell-probe: the echo on 127.0.0.1, buttons clear of the
+718 anc=- code=0/56 docs=0/2 policer-bundles->policer-cause | POLICER-BUNDLES: the host's policer drops bundles; no loss t
+719 anc=- code=0/0 docs=0/1 policer-bundles-doc->policer-cause-doc | h3-fetch.md: bundles behind the host's policer (POLICER-BUND
+721 anc=R code=11/11 docs=1/3 viewer-across-drops->short-drops | The viewer after a short drop: Chrome and Safari, the re-dia
+722 anc=- code=0/6 docs=0/2 policer-profile-fix->h2-arm-build | lab/host/egress-profile: policer-10 judges each datagram on 
+723 anc=- code=164/391 docs=34/50 tcp-controllers->fast-link-run | transport: each transport under each controller, measured (t
+724 anc=- code=2/7 docs=0/4 ws-controller->release-v0 | server: the WebSocket's sockets on bbr (--ws-congestion), re
+725 anc=R code=51/51 docs=4/5 redial-after-drop-fix->viewer-across-drops | Re-dial after a short drop: tries start redialMs apart (Chro
+726 anc=R code=21/21 docs=2/4 safari-stepping-stall->viewer-across-drops | Safari's viewer stepped on demand: the page's workers are he
+729 anc=- code=0/30 docs=0/3 redial-crossing-dial->redial-after-drop-fix | The dial crossing the restore over 1–5 s losses: measured, C
+730 anc=- code=0/5 docs=0/113 fetch-fill-phone-tools->frames-over-http3-design | fetch-fill phone cell: protocol, driver, emulator dry run
+731 anc=R code=81/81 docs=2/3 safari-paint-hold->safari-stepping-stall | Safari's view worker: the hand-off holds it; repaint after a
+732 anc=- code=25/43 docs=3/8 ws-controller-run->tcp-controllers | lab: the server's own WebSocket controller on a cubic host, 
+733 anc=- code=0/2 docs=0/6 first-visit-port-hint->first-visit-h3-viewer | First visit, the port's lookup: a dns-prefetch to 4433 ties 
+735 anc=- code=14/24 docs=36/38 app-trial-no-socket->viewer-in-app-shell | Viewer without a socket between page and app: scheme, messag
+736 anc=- code=0/3 docs=0/5 start-loss-redial->release-v0 | Start loss: a first dial lost before its open is re-dialled
+737 anc=G code=0/3 docs=0/4 first-visit-port-hint-build->release-v0 | The viewer's page names the transport's origin in a dns-pref
+739 anc=- code=0/95 docs=0/5 wt-start-probe-rtt->wt-start-mode | late-quic-start: BBR's ProbeRtt clock at the connection's st
+742 anc=- code=0/70 docs=0/3 safari-hold-source->safari-paint-hold | Safari's hold read in WebKit's source and Safari's stacks: a
+744 anc=- code=0/251 docs=0/6 wt-start-window-read->wt-start-probe-rtt | late-quic-start §13: why BBR's window stays small with the P
+745 anc=- code=0/4 docs=0/2 phone-rows-reader->switch-wait-first-ask | Switch client: read phone.py's rows by the first-ask rule
+747 anc=- code=1/17 docs=0/4 one-connection-trial->exact-pauses-fill | One connection for both series: the trial (lab stand-in), re
+750 anc=R code=30/30 docs=8/9 release-wire-asks-trim->release-gather-2 | Wire asks trimmed (#687) onto the 12-23 gather, the goodbye 
+751 anc=R code=26/26 docs=6/7 release-page-messages-trim->release-gather-2 | The page messages trim (PR 684) onto the 12-23 gather
+752 anc=R code=10/10 docs=42/42 release-probe-loopback->release-gather-2 | app-shell-probe: the loopback and title-bar fix (#717) onto 
+753 anc=- code=0/0 docs=0/3 native-first-version->release-v0 | native: the first version across a network change (theory, a
+754 anc=- code=1/11 docs=0/30 web-view-own-transport->app-trial-no-socket | Viewer over its own WebTransport in a phone's web view: ever
+755 anc=- code=0/0 docs=0/2 native-load-baseline->release-v0 | docs/server: the server's load by transport, the WebSocket o
+756 anc=G code=0/0 docs=0/18 decisions-with-a-home->release-v0 | Decisions given a home: two programs, and three ADRs for dec
+757 anc=- code=0/1 docs=0/2 relay-opening-ask-fill-only->release-wire-asks-trim | Lab relay: the opening ask is fill:A-B only, as the server r
+758 anc=- code=1/1 docs=4/5 host-by-hand->deploy-from-zero | By hand: the server's image beside a host's own nginx, each 
+760 anc=R code=5/5 docs=2/2 strip-on-demand-counts->release-gather-2 | Viewer check: read the strip once it shows the asked frames 
+761 anc=- code=0/0 docs=0/3 one-downloader-design->one-connection-trial | One downloader: why it counted more lines, and one bundle as
+762 anc=- code=0/0 docs=0/5 switch-cases->native-first-version | native: reconnect first or move first, the switch cases weig
+763 anc=- code=0/0 docs=0/2 ideal-protocol->release-v0 | The client-server messages: a proposal (docs only)
+764 anc=- code=0/1 docs=0/6 app-trial-named-buffer->app-trial-no-socket | Viewer on iOS 27's named buffers: not run, no iOS 27 simulat
+765 anc=G code=0/6 docs=0/1 native-fill-close->release-v0 | native-fill closes its session on every exit and waits for t
+767 anc=- code=0/3 docs=0/6 shaper-drop-count->wt-start-window-read | late-quic-start §18: the shaper's drop count is of GSO sends
+768 anc=- code=1/886 docs=0/3 native-first-version-trial->native-first-version | native: the first version's trial, emulated (P3-P5 hold; P1 
+771 anc=- code=3/52 docs=0/4 one-downloader-trial->one-connection-trial | E, the exact frames as further indexes: its trial (fails J1 
+775 anc=- code=0/1113 docs=0/3 native-new-connection-transfer->native-first-version-trial | native: a new connection's BBR no longer enters ProbeRtt at 
+776 anc=- code=1/13 docs=0/13 app-trial-paint-under-page->app-trial-no-socket | Paint under the page: the viewer's controls over the native 
+777 anc=- code=2/54 docs=0/6 native-load-run->native-load-baseline | Load by transport: the run (driver, workflow, rows, §7 resul
+778 anc=- code=0/1707 docs=0/5 native-nearby-depth->native-first-version-trial | native: nearby's depth, the floor from theory and an interle
+780 anc=- code=2/20 docs=0/4 pr-stop-on-leave->one-downloader-trial | The exact stream stopped on leaving its slice (PRS): built u
+784 anc=G code=0/4 docs=0/5 main-by-pr->release-v0 | main by a pull request: main's commit takes the release's im
+785 anc=- code=0/7 docs=0/4 bbr-start-for-release->release-v0 | quinn-proto: BBR's min-RTT clock from the connection's start
+786 anc=G code=0/1 docs=0/2 check-windowed-series-fix->release-v0 | The stacks check reads the windowed summary (on #773)
+788 anc=- code=3/702 docs=0/5 native-shared-switch-parts->native-nearby-depth | native: the seven shared switch parts in client/native, chec
+793 anc=G code=0/1 docs=0/2 main-by-pr-checks->main-by-pr | gate: one always-made check, gate-passed, for the ruleset to
+794 anc=- code=0/0 docs=0/2 simplify-search-1224->release-gather-5 | Proposal: the next simplifications, read from the code (one 
+796 anc=- code=38/138 docs=120/126 safari-bitmap-handoff->release-v0 | paint: the bitmap hand-off, measured on the release in Safar
+798 anc=G code=2/39 docs=0/6 visit-records-switches->release-v0 | Visit report schema 6: the breaks, and everyone asked again 
+799 anc=- code=1/7 docs=0/6 nearby-strip-design->release-v0 | Nearby: the memory window in frames at every group length
+803 anc=G code=0/1 docs=0/2 bbr-bound-first-round->release-v0 | server/transport: the loss bound judges a round at the end o
+805 anc=G code=1/9 docs=0/2 lab-stamps-out->release-v0 | The lab's per-frame stamps out of the downloader: mediaReads
+806 anc=- code=0/6 docs=0/59 app-change-frame-owed->app-options | A network change with a frame on the wire: the port, the Web
+809 anc=- code=0/8 docs=0/8 nearby-play-time->nearby-strip-design | A play under nearby against its decode rate: decode-bound, m
+812 anc=- code=3/22 docs=0/3 want-message-trial->release-v0 | The want on the wire: built under a lab key, counted and mea
+817 anc=G code=1/7 docs=0/1 server-bound-address->release-v0 | server: bind before serving; --port 0 read back, test probes
+818 anc=- code=0/0 docs=0/1 by-hand-reports->reports-in-server-build | deploy/BY-HAND.md: the server keeps the visit reports, as co
+819 anc=G code=0/1 docs=0/1 server-test-ports->server-bound-address | server tests: bind port 0 and dial the port read back
+823 anc=- code=1568/1568 docs=680/686 native-transport-decision->app-options | App: the native decision, step by step
+825 anc=G code=0/3 docs=0/3 readers-devices->release-v0 | Which phones readers use: public sources, and a count of a d
+826 anc=- code=187/202 docs=162/166 messages-by-metrics->ideal-protocol | The messages judged by our own metrics, the list written out
+827 anc=- code=0/7 docs=0/37 phone-switch-frames-owed->release-v0 | Cell O: the phone's switch with frames still owed at the los
+828 anc=G code=0/5 docs=0/3 report-apple-devices->release-v0 | client: count an iPad as iOS and Safari on iOS 26 as 26 in a
+829 anc=- code=0/2 docs=0/2 native-first-version-phone-arm->native-shared-switch-parts | native: the phone's D1 is the first version's make-before-br
+830 anc=G code=0/16 docs=0/10 app-network-callback-times->release-v0 | When an app hears a network change: a callback logger, D_os'
+831 anc=- code=1568/1568 docs=682/685 app-on-computers->app-options | App: how computers are served (theory)
+832 anc=- code=1568/1575 docs=682/734 app-resources-theory->app-options | App: where memory, processor and battery go by route, in the
+833 anc=- code=3/14 docs=0/4 exact-own-file->one-downloader-trial | E from two files: the exact series in its own file, named by
+834 anc=- code=0/250 docs=0/4 native-keep-alive-arm->native-first-version-phone-arm | switch-client: the phone's keep-alive arm E-os-ka and its bu
+835 anc=G code=0/2 docs=0/3 app-network-callback-times-fix->app-network-callback-times | callback_times.py: the review fix (a loss heard before the l
+836 anc=- code=0/1 docs=0/0 app-cost-parity-store->app-trial-compose | Compose trial: the store bounded at the page's 256 MiB
+837 anc=- code=0/3 docs=0/4 app-cost-parity-fix->app-client-cost | App's cost: launch ticks counted, ratios re-derived, K's lin
+838 anc=- code=1579/1611 docs=687/832 app-features-by-route->app-options | docs/app: every need of the page against every app route
+839 anc=- code=0/4 docs=0/4 ask-depth-by-link->release-v0 | client: askDepth by the link (the ADR's D_min)
+840 anc=- code=0/13 docs=0/1 ask-depth-by-link-metrics->messages-by-metrics | protocol-metrics §4: the ask depth by the link, measured
+841 anc=- code=0/0 docs=0/3 ios-page-threads->release-v0 | docs/native: why the iOS app's page shares no memory, and th
+842 anc=- code=1/11 docs=0/3 exact-own-file-dial->exact-own-file | One downloader's dial: ?exact= from the view's metadata, no 
+843 anc=G code=0/0 docs=0/3 safari-migration-official->release-v0 | Apple and a network change: the vendors' own words, searched
+844 anc=- code=0/19 docs=0/163 app-shell-phone-cell->release-v0 | The page inside an app on a phone: the kit, the commands, th
+845 anc=- code=0/191 docs=0/5 native-keep-alive-late-route->native-keep-alive-arm | Keep-alive cell on the netem emulation: C0 moved by itself, 
+846 anc=- code=1/4 docs=0/3 exact-own-file-redial->exact-own-file-dial | A paired view's re-dials and WebSocket sessions read the exa
+847 anc=- code=0/25 docs=0/31 app-shell-tauri-arm->release-v0 | Viewer in a Tauri 2 app: the Tauri arm of the viewer-in-app-
+848 anc=- code=1580/1601 docs=685/780 app-routes-without-link->app-options | App routes with no link inside the app, against the page kep
+849 anc=G code=0/1 docs=0/2 gate-on-release-prs->release-v0 | gate: run on every pull request into claude/release-v0
+850 anc=- code=0/3 docs=0/4 pace-in-fours->messages-by-metrics | want-on-the-wire: why today's messages land in fours on r150
+851 anc=- code=0/0 docs=0/3 leftovers-census->release-v0 | What the product carries that only the lab uses (a census)
+852 anc=- code=0/5 docs=0/5 ask-ahead-test-timing->exact-own-file | An ask no longer waits behind the fill's stream headers (qui
+853 anc=- code=0/0 docs=0/3 page-native-channels->app-routes-without-link | App routes §7: every way the page and a native part talk, an
+854 anc=G code=4/83 docs=0/42 release-gather-7->release-v0 | Release gather 7: the reviewed changes on one branch, for on
+855 anc=- code=0/5 docs=0/10 ios-page-threads-run->ios-page-threads | iOS page threads: the run on iOS 26.5 and 27.2 (W1, W2, W4)
+856 anc=- code=2/13 docs=0/4 list-unheld-trial->messages-by-metrics | The list unheld against today's messages at their best (lab)
+857 anc=- code=2/7 docs=0/5 zero-rtt-server-cost->release-v0 | 0-RTT's three server changes, built and counted (not to be m
+858 anc=- code=0/7 docs=0/21 code-the-product-runs->release-v0 | What the product's code runs: coverage of two visits, and a 
+859 anc=- code=0/3 docs=0/4 pace-in-fours-controller->pace-in-fours | want-on-the-wire: r150's fours under bbr-bound
+860 anc=- code=0/23 docs=0/4 native-c0-fill-moves->native-keep-alive-late-route | C0 fill on Wi-Fi lost: the server BBR patch moves it (do not
+861 anc=- code=3/45 docs=0/15 one-downloader->release-v0 | One downloader: the lossless frames on the view's session, f
+862 anc=- code=1/3 docs=0/2 viewer-controls-early->release-v0 | viewer: the reader's controls answer a picture painted befor
+863 anc=- code=1/8 docs=0/64 webview-fetch-fill-cell->fetch-fill-phone-tools | The phone cell in the app's web view: protocol, tools, emula
+864 anc=- code=0/0 docs=0/3 channels-native-code->page-native-channels | Every channel inside a native app: app language, core, scree
+865 anc=- code=0/0 docs=0/2 channels-cross-platform->page-native-channels | Every channel in the cross-platform frameworks
+866 anc=- code=0/0 docs=0/6 channels-engine-without-web->page-native-channels | Our logic in a script engine with no web view: every engine,
+867 anc=- code=0/0 docs=0/3 app-routes-wide-search->page-native-channels | App routes searched wide: other engines, installed web apps,
+868 anc=- code=0/0 docs=0/11 channels-joined->page-native-channels | Every app route by every channel, joined, and what it change
+869 anc=- code=0/2 docs=0/34 redial-on-network-return->release-v0 | The re-dial's wait ends when a network arrives
+870 anc=- code=0/19 docs=0/4 channels-port-to-worker->page-native-channels | Port to worker: a native part's messages to our worker, emul
