@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 16:43 UTC
-heartbeat: 2026-12-25 17:16 UTC
+heartbeat: 2026-12-25 17:36 UTC
 by: Exf5JCED
 outputs: claude/page-through-our-proxy
 
 ## Resume
 
+2026-12-25 17:36 UTC: waiting: android run 51819730736 (visits), then ios run 51820499212 queued behind it
 2026-12-25 17:16 UTC: bc1af8d55 [ios] fix (page bound to the Mac's address); android run 51819730736 on ac01d9dc7 in progress; first iOS run showed WKWebView sends its loads to the CONNECT proxy (tunnels opened) but the page server was not up
 2026-12-25 17:10 UTC: ac01d9dc7: counts as a script (run 51817904740 failed: dash dropped the exported function); waiting on its [android] run and [ios] run 51818354763
 2026-12-25 16:59 UTC: waiting on run 51817904740 (android, dd41e7a42) and the [ios] run on 40331ea8b; relay cross-build green; next: artifacts into lab/page-through-our-proxy/rows/, Results
