@@ -15,3 +15,4 @@
 2026-12-25T18:42:07Z a5-start  level: 100 temperature: 331 
 2026-12-25T18:45:53Z a5-end  level: 100 temperature: 349 
 2026-12-25T18:46:07Z a4-rerun-start  level: 100 temperature: 348 
+2026-12-25T19:14:46Z end  level: 100 temperature: 379 

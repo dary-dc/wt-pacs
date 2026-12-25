@@ -1,0 +1,14 @@
+load 1 chrome starts at 347, waited 0 s
+load 1 chrome VALID exit=0 112 s, ends at 375
+load 2 webview starts at 350, waited 160 s
+load 2 webview VALID exit=0 107 s, ends at 381
+load 3 webview starts at 349, waited 261 s
+load 3 webview VALID exit=0 107 s, ends at 380
+load 4 chrome starts at 349, waited 201 s
+load 4 chrome VALID exit=0 108 s, ends at 376
+load 5 chrome starts at 349, waited 221 s
+load 5 chrome VALID exit=0 109 s, ends at 375
+load 6 webview starts at 350, waited 191 s
+load 6 webview VALID exit=0 112 s, ends at 380
+ALL SIX DONE
+runner exit=0

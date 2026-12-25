@@ -1,0 +1,6 @@
+before status: 5
+before level: 100
+before temperature: 349
+after status: 5
+after level: 100
+after temperature: 380

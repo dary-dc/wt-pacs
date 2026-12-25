@@ -1,0 +1,7 @@
+global mobile_data_always_on was=0 now=0
+global stay_on_while_plugged_in was=0 now=0
+global wifi_on was=1 now=1
+global mobile_data was=1 now=1
+global low_power was=0 now=0
+global hide_error_dialogs was=null now=null
+system screen_off_timeout was=30000 now=30000

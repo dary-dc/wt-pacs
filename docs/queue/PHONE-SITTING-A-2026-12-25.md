@@ -1,6 +1,6 @@
 state: running
 started: 2026-12-25 16:37 UTC
-heartbeat: 2026-12-25 18:46 UTC
+heartbeat: 2026-12-25 19:14 UTC
 by: a local run session (the owner's phone)
 outputs: this file; docs/phone-rows/raw/2026-12-25/phone-sitting-a/
 
@@ -9,6 +9,8 @@ kit. Data only: nothing decided here, no other row's state changed. No host name
 
 ## Resume
 
+2026-12-25 19:14 UTC: A4's rerun done (§A4, the rerun); the phone given back, its lab apps out and its settings restored. Left of sitting A: A3, from round 1,
+when KEPT-RELAY-AT-LAUNCH's kit has passed its review (Chrome Beta stays on the phone for it); W3 at B1's visit.
 2026-12-25 18:46 UTC: A5 done (§A5). A4's rerun running since 18:46. Left after it: A3, held for KEPT-RELAY-AT-LAUNCH's review; W3, with B1; the end.
 2026-12-25 18:21 UTC: A4's rerun at equal starting temperature written (§A4, the rerun), not started; A5 goes first if its kit arrives before.
 2026-12-25 18:19 UTC: A4's three loads done (§A4). Next: A5 with run 51802860263's kit (`4eab079c3`, `DROP=0` then `DROP=port`, no sudo), once
@@ -153,6 +155,20 @@ adb wrapper and Chrome Beta 161.0.8219.7 against the web view 159.0.8154.107 is 
 
 Tools: `tools/a4r.sh` (the runner), `tools/pairs_read.py` (the rule; checked on made loads: equal reads tie, 20 % slower everywhere reads gap, 20 % slower
 at one decoder only reads undecided).
+
+**Results**, 18:46 to 19:14 UTC, six loads, all valid at the first try: starts at 34.7, 35.0, 34.9, 34.9, 34.9 and 35.0 °C (each pair within 0.3 °C),
+ends at 37.5 to 38.1 °C, isolated, 1000 of 1000 HTJ2K frames exact in each, nothing else in front. *Measured*, `a4-rerun/pairs-read.txt`, web view 159 over
+Chrome Beta 161, the three pairs and their median:
+
+| codec | 1 decoder | 2 | 3 | 4 | Chrome saturates at |
+| --- | --- | --- | --- | --- | --- |
+| HTJ2K | 0.74, 0.79, 0.71: **0.74** | 0.93, 0.93, 0.94: **0.93** | 0.93, 0.96, 1.02: **0.96** | 0.94, 1.00, 0.96: **0.96** | no saturation up to 4 |
+| view | 1.26, 1.21, 1.14: **1.21** | 1.03, 0.98, 1.14: **1.03** | 0.91, 1.01, 1.02: **1.01** | 1.07, 1.06, 1.08: **1.07** | 3, in all three; the web view too |
+
+**By the rule: undecided, both codecs.** Neither ties, because one decoder is outside 10 % (HTJ2K faster in the web view, the view slower); neither is a
+gap, being 0.96 at 4 and 1.01 at 3 where the gap is read. At 2, 3 and 4 decoders every median is within 10 %. The one-decoder difference has the same
+sign in all three pairs of each codec; this run does not say whether the version (161 against 159) or the web view makes it.
+For R135, HTJ2K's effective time falls from 3 to 4 decoders in all six loads, by 10 to 18 %; the bench tries no more than 4.
 
 ## A5. The page's WebSocket inside the app when UDP gets no answer
 
