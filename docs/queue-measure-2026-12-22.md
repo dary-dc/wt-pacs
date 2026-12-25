@@ -1287,6 +1287,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 
 | FALLBACK-SWITCH-WITHOUT-TYPE (appended by ADOPTED-GAIN-OR-TRADE-CLIENT, 12-25: on Safari no connection type exists, so a handover's silence moves the page to the WebSocket for the rest of the page) | 12-25 19:00 | — | `claude/fallback-switch-without-type` from `claude/release-v0`; draft PR into it | 12-30 12:00 |
 | FALLBACK-SWITCH-WITHOUT-TYPE-REVIEW | 12-25 19:00 | FALLBACK-SWITCH-WITHOUT-TYPE done | blind, §Reviews; not merged | 12-31 12:00 |
+| FALLBACK-SWITCH-WITHOUT-TYPE-FIX (appended by FALLBACK-SWITCH-WITHOUT-TYPE-REVIEW, 12-25: B1 the downloader suite's leaked decode deadlines) | 12-25 21:50 | — | `claude/fallback-switch-without-type`, a commit on PR 924 | 12-31 12:00 |
+| FALLBACK-SWITCH-WITHOUT-TYPE-FIX-REVIEW | 12-25 21:50 | FALLBACK-SWITCH-WITHOUT-TYPE-FIX done | blind, §Reviews; not merged | 12-31 20:00 |
 | FINGER-SCROLL-CELL (appended by ADOPTED-GAIN-OR-TRADE-CLIENT, 12-25: one finger's 8 CSS px a slice, built, never tried on a phone) | 12-25 19:00 | — | a cell in §The phone: one sitting and its protocol on `claude/finger-scroll-cell`; nothing run | 12-30 12:00 |
 | FINGER-SCROLL-CELL-REVIEW | 12-25 19:00 | FINGER-SCROLL-CELL done | blind, §Reviews; not merged | 12-31 12:00 |
 | FINGER-SCROLL-CELL-FIX (appended by FINGER-SCROLL-CELL-REVIEW, 12-25) | 12-25 21:30 | FINGER-SCROLL-CELL-REVIEW done | `claude/finger-scroll-cell-fix` from `claude/finger-scroll-cell` `0831b5ab8`, a draft PR into `claude/release-v0`; §6 only; nothing run | 12-30 12:00 |
@@ -9777,6 +9779,14 @@ As §Reviews; redo the five mutants that survived in PHONE-CHROME-BY-PACKAGE-REV
 ### FALLBACK-SWITCH-WITHOUT-TYPE-REVIEW
 
 As §Reviews; run the new test on `claude/release-v0` and see it fail.
+
+### FALLBACK-SWITCH-WITHOUT-TYPE-FIX (appended by FALLBACK-SWITCH-WITHOUT-TYPE-REVIEW, 2026-12-25)
+
+*Found:* `docs/queue/FALLBACK-SWITCH-WITHOUT-TYPE-REVIEW/findings.md` B1. The release's `downloader.test.mjs` leaves 19 decode deadlines (10 s) armed, from worlds of `aLateAckKeepsTheGroupsReference`, `aGroupBrokenMidwayIsDecodedAgainOnce`, `anEndedFrameNothingWaitsOnIsAskedAgain` and later ones; the suite passes only by exiting first, and PR 924's new test moved the exit past the first deadline on a 4-core host (5 of 6 runs red). *Plan, simplest first.* (1) Each leaking test ends what it started: its world answers or forgets the frame it asked before the test returns, as the suite's guard (line 8) already requires; nothing in `downloader.js` changes. (2) If a world cannot end it, its start sets a short `decodeMs` the test waits out. Ruled out: raising the deadline or waiting it out at the suite's end (one more number, 10 s more). Checked by: the release suite with an 11 s wait before its exit fails 19 checks before and 0 after; the branch's suite run 10 times on one host, 0 red; each repaired test mutated once. Nothing outside the test file changes; m1 to m4 stay for the minors' row.
+
+### FALLBACK-SWITCH-WITHOUT-TYPE-FIX-REVIEW
+
+As §Reviews: the 11 s-wait check rerun before and after, the 10 runs redone, nothing outside the test file changed.
 
 ### FINGER-SCROLL-CELL (appended by ADOPTED-GAIN-OR-TRADE-CLIENT, 2026-12-25)
 
