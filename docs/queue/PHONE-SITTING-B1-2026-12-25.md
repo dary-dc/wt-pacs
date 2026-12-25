@@ -1,6 +1,6 @@
 state: running
 started: 2026-12-25 20:35 UTC
-heartbeat: 2026-12-25 21:28 UTC
+heartbeat: 2026-12-25 21:34 UTC
 by: a local run session (the owner's phone)
 outputs: this file
 
@@ -8,6 +8,9 @@ B1 with B2 beside it, and A2's W3 in the same visit (`docs/queue/PHONE-PLAN-NATI
 
 ## Resume
 
+2026-12-25 21:34 UTC: `f238db911` deployed (job `20261225-2128-phone-deploy`); the uncounted pair read GO (at least 6 frames owed at *nearby*'s loss); the counted
+run going since 21:33. The phone holds two things to take away: `/data/local/tmp/chrome-command-line` and the debug app (Beta), and B2's app
+`net.wtpacs.networkcallbacks`; settings as in `out/settings-before.txt`. W3 not run: it needs a shell on the host (`PHONE-SITTING-PLAN/page.md` l. 192).
 2026-12-25 21:28 UTC: started; the host lock taken; next: the image, the settings, the uncounted pair.
 Prepared on the laptop, nothing run on the phone or the host. The images of `f238db911` are ready (the coordinator, 20:49 UTC). Waits only for the owner's time
 (asked by the coordinator). At the start: take `docs/queue/HOST-LOCK.md`; get Chrome Beta past its welcome screens; read the three log properties B2 asks for.
