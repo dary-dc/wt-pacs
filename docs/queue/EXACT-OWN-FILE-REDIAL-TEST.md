@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 00:40 UTC
-heartbeat: 2026-12-25 00:40 UTC
+heartbeat: 2026-12-25 00:41 UTC
 by: YjKoAX2q
-outputs: (none yet)
+outputs: claude/exact-own-file-redial 9d328fd10, PR 846
 
 ## Resume
 
+2026-12-25 00:41 UTC: 9d328fd10 pushed (test + evidence + line doc, both mutants fail); next: gate --brief to the ledger log, then done
 2026-12-25 00:40 UTC: claimed. Next: the brief.
 
 ## Result
