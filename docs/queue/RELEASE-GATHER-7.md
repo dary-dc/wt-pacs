@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 01:19 UTC
-heartbeat: 2026-12-25 02:03 UTC
+heartbeat: 2026-12-25 02:15 UTC
 by: Yxgxz2g2
-outputs: claude/release-gather-7, 9da6e2255, PR 854
+outputs: claude/release-gather-7, 7a6c9b467, PR 854
 
 ## Resume
 
@@ -18,3 +18,12 @@ outputs: claude/release-gather-7, 9da6e2255, PR 854
 2026-12-25 01:19 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. `claude/release-gather-7` at `7a6c9b467`, draft PR 854 into `claude/release-v0`; CI's gate run 51704977780 green on the tip (parts, product, lab, native, deploy, gate-passed). Nothing merged into the release.
+In, each `--no-ff` at its reviewed commit: 849 (`850e867ae`, head: its own review row not done; its one red was a flake, the rerun green), 825, 805, 817, 819, 803, 765, 737, 756, 784, 793, 828, 830, 835, 843, 798 (`59ecae3d8`).
+Out: 736, its fix already in the release (`firstDial` re-dials every failed first dial, tested by `aFailedFirstDialIsTriedAsARedialIs`); 786, merged then reverted (`5ae424629`): it reads the windowed summary only #773 prints, and #773 is out of the release (`48a0da6f0`), so the stacks check failed on it (run 51703365772).
+737 ported (979 commits behind): the release has one transport now, so one `dns-prefetch` from `WT_URL`; its test merged with the release's; mutants caught (4 and 2 failures).
+Two conflicts CI found between parts that pass alone, fixed on the branch: #765's async `close(self)` against #814's `Drop` (Drop closes the connection itself, `045ed37c2`); #798's report tests against #819's fixture without a port (`50e3ee42d`). Every line-doc conflict is named in its merge commit and the PR body; line docs within 12 288 bytes.
+Container gate stops at the WASM prerequisite (gate.log); ran here: comment budget, links (the release's 3), downloader test (+805 mutant caught), entrypoint test, native-client and series-server tests (193 passed).
+For the owner, in plain words: sixteen reviewed changes now sit on one branch that passes the full gate, so one yes merges them all. Two changes were not taken: one was already fixed in the release, and the other only makes sense alongside an earlier change you left out. Two small clashes only showed up once all the changes were combined, and they are fixed on the branch. The blind review, RELEASE-GATHER-7-REVIEW, comes next.
+Owner decision: whether the viewer check proves the window or every frame (#773, and #786 after it).
