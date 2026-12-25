@@ -164,6 +164,42 @@ One round of 256 MiB a visit (`[setup]`), not counted:
   session's loss, `ws-session.ts`'s `markClosed`): fixed the same way, the clause passing on all three. The page reads no
   telemetry.
 
-## Results
+## Results, run 51829363867 at `46a70137a`, 2026-12-25 (*measured*, ratios on one runner only)
 
-Not run.
+The protocol as it stood at this commit; 5 rounds, 1 GiB a visit (16 fills of 67 812 443 B, 1 084 999 088 B, every
+fill exact by the bundle's index, but for the two misses below, which stopped at their failed frame). Rows and every visit's samples:
+[`link-total-cost/run-51829363867-46a70137a/`](link-total-cost/run-51829363867-46a70137a/). Processor seconds a GiB in
+the fills' window, median of 5 (range); the ratio is the median of the per-round ratios to the same round's base.
+
+**Android**, the emulator (§Fixtures), base `wt`:
+
+| arm | decode | s a GiB | ratio to `wt` | the app's process | the web view's renderer | the relay | the relay's reader in the app | the main threads | peak PSS, MiB |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `wt` | off | 12.95 (12.69–13.19) | 1 | 8.94 | 4.02 | — | — | 0.49 | 300 (232–327) |
+| `ws` | off | 12.29 (12.23–12.56) | **0.96** (0.93–0.98) | 4.02 | 5.48 | 2.79 | — | 0.48 | 286 (281–290) |
+| `port` | off | 12.79 (12.65–13.01) | **0.99** (0.97–1.00) | 6.83 | 3.27 | 2.74 | 2.38 | 2.58 | 338 (316–379) |
+| `shared` | off | 15.03 (14.79–19.78) | **1.17** (1.14–1.54) | 8.30 | 3.88 | 2.81 | 2.96 | 3.06 | 369 (305–428) |
+| `wt` | on | 29.61 (29.04–30.89) | 1 | 9.06 | 20.54 | — | — | 0.83 | 314 (289–353) |
+| `ws` | on | 27.74 (27.52–28.50) | **0.94** (0.90–0.96) | 3.38 | 21.40 | 2.96 | — | 0.78 | 382 (364–384) |
+| `port` | on | 29.87 (29.66–30.65) | **1.00** (0.97–1.02) | 6.84 | 20.15 | 2.94 | 2.33 | 2.90 | 457 (417–488) |
+| `shared` | on | 31.49 (30.84–32.26), 3 visits | 1.02 (1.01–1.09) | 7.82 | 20.66 | 3.01 | 2.83 | 3.11 | 429 (428–466) |
+
+The columns after the ratio are processor seconds a GiB (median); the series' server, on the device for every arm,
+spent 3.3–4.6 s a GiB and is not in the sum. **Two `shared` visits at decode on were misses**: 3 frames failed their
+decode (round 2: frames 12 and 16; round 3: frame 31), every other frame of those visits matching its digest. Cause,
+read in the code: the app's ring writer (`Carrier.kt`, and `client/contract/fake-app.ts`, which models it) counted the
+tail it skips at the ring's end as read when it wrote, so a writer a lap ahead of a page that had not yet read the
+bytes before that tail could write over up to that many of them; decode off checks bytes by count only, so it could
+not see this. Fixed at `3ab256512` (the tail is credited with the write after it); `shared` is read again in the run
+below, and its rows here are not the verdict's.
+
+**iOS**, the simulator (§Fixtures), base `ws`; processor seconds a GiB, memory RSS:
+
+| arm | decode | s a GiB | ratio to `ws` | the app | WebKit's processes | the relay | peak RSS, MiB |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `ws` | off | 13.34 (12.67–15.67) | 1 | 0.08 | 6.78 | 6.50 | 781 (672–982) |
+| `scheme` | off | 14.58 (13.81–14.73) | **1.07** (0.93–1.15) | 4.22 | 3.63 | 6.46 | 701 (660–745) |
+| `ws` | on | 28.47 (27.07–30.56) | 1 | 0.09 | 22.00 | 6.39 | 754 (712–802) |
+| `scheme` | on | 28.53 (28.33–30.00) | **1.03** (0.93–1.11) | 4.24 | 18.23 | 6.01 | 769 (721–788) |
+
+No miss on iOS: 20 of 20 visits exact, every frame at decode on matching its digest.
