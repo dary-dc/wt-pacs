@@ -295,10 +295,11 @@ if part product; then
   run 1 python3 lab/host/runner_test.py
   run 1 python3 deploy/agent_test.py
 
-  step "deploy: the server's start, the renewal hook, the deploy command and the host's setup; the prebuilt recipe's server stage is the Containerfile's"
+  step "deploy: the server's start, the renewal hook, the deploy command, main's images named and the host's setup; the prebuilt recipe's server stage is the Containerfile's"
   run 1 sh deploy/server_start_test.sh
   run 1 sh deploy/renew_test.sh
   run 1 sh deploy/push-image_test.sh
+  run 1 sh deploy/name-main-images_test.sh
   run 1 sh deploy/deploy_test.sh
   run 1 sh deploy/host-setup_test.sh
 

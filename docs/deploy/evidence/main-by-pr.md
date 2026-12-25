@@ -1,0 +1,223 @@
+# How the release reaches `main` by a reviewed PR, and the deploy runs `main`'s commit
+
+*The question (the owner, 2026-12-20):* the release reaches `main` by an ordinary reviewed PR merge, waits for CI, and
+the deploy runs the commit that is on `main`, with no push to `main` from a laptop and no rule bypassed. A design
+written 2026-12-21; option (b) built 2026-12-24 (§8), the ruleset still unchanged. Labels: **source** (quoted verbatim), **read** (the
+repository's files or GitHub's API, at the date given), **measured**, **shown** (run once on a throwaway repository),
+**theory**.
+
+## 1 · Today
+
+* **read** (`.github/workflows/image.yml`, `claude/release-v0` at `0318beb2d`): `on: push: branches: [claude/release-v0]`
+  and `workflow_dispatch`. It pushes `ghcr.io/dary-dc/wt-pacs-server` and `wt-pacs-web` tagged `<commit>` and
+  `<commit>-dev`, and the server alone also `<commit>-stats` (the `manifest` job), after the `image` and
+  `server-tests-arm64` jobs. `server-tests-arm64` runs `cargo test --locked -p series-server` on a fresh checkout, not
+  in the image; the pushed images' only check is that the prod web image carries no lab module. The gate's `deploy` job
+  (`gate.yml`) builds and checks its own images, which are never pushed.
+* **read** (`deploy/deploy.sh`): accepts a commit in `origin/claude/release-v0` or `origin/main` (`on_branch`), then
+  `docker pull "$registry/$image:$commit"`, else `refuse "no $image:$commit: .github/workflows/image.yml has not built it" 3`.
+  So a merge or squash commit on `main` has no images and is refused.
+* **read** (`GET repos/dary-dc/wt-pacs/rulesets/29030190`, 2026-12-21): the active ruleset `main`, on `~DEFAULT_BRANCH`,
+  holds three rules, `deletion`, `non_fast_forward` and `update`, and one bypass actor, `RepositoryRole` 5 (admin),
+  `bypass_mode: always`. A second ruleset, `protect main`, is `disabled`. The repository's owner is a `User`
+  (`GET repos/dary-dc/wt-pacs`, `.owner.type`); all three merge methods are allowed.
+* **read** (`docs/lines/release.md` §Merged): on 2026-12-17 `main` was merged into the release, then `main`
+  "fast-forwarded to it (a merge commit would have no images, `deploy.sh` pulls by commit)". On 2026-12-21 `main` and
+  `claude/release-v0` were both at `0318beb2d` (tree `efa504dae`).
+* **read** (`.github/workflows/gate.yml`): the gate runs on `pull_request` into `main` and on `push` to `main` and
+  `claude/release-*`.
+
+**What the `update` rule does** (**source**, *Available rules for rulesets*, fetched 2026-12-21): "Restrict updates: If
+selected, only users with bypass permissions can push to branches or tags whose name matches the pattern you specify."
+So under today's ruleset every move of `main` is a bypass, a PR merge included (**theory**: the docs do not name PR
+merges here; the rule's words cover any push). **Every option below therefore changes the ruleset** (§4).
+
+## 2 · Sources (GitHub's documentation, each page fetched 2026-12-21 as its article body from `docs.github.com/api/article/body`)
+
+*Pull request merges* (`/en/pull-requests/reference/pull-request-merges`):
+
+* "When you click the default **Merge pull request** option on a pull request, all commits from the feature branch are
+  added to the base branch in a merge commit. The pull request is merged using the `--no-ff` option."
+* "When you select the **Squash and merge** option on a pull request, the pull request's commits are squashed into a
+  single commit."
+* Rebase and merge "Always updates the committer information and creates new commit SHAs, whereas `git rebase` does not
+  change the committer information when the rebase happens on top of an ancestor commit."
+
+*Merging a pull request* (`/en/pull-requests/how-tos/merge-and-close-pull-requests/merging-a-pull-request`): "Pull
+requests use the `--no-ff` option, except squashed or rebased pull requests, which use fast-forward merging."
+
+**So no merge method keeps the release commit's id on `main`**: a merge commit is new; a squash is a new commit; a
+rebase makes new SHAs always, even when the branch is already ahead of its base (the quote's contrast with `git rebase`
+"on top of an ancestor commit" is exactly that case). The "fast-forward" of squash and rebase moves `main` to those new
+commits, not to the PR's own.
+
+*Available rules for rulesets* (`/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets`):
+
+* "You can require that all changes to the target branch be associated with a pull request. The pull request doesn't
+  necessarily have to be approved, but it must be opened."
+* "If you select **Dismiss stale pull request approvals when new commits are pushed** and/or **Require approval of the
+  most recent reviewable push**, manually creating the merge commit for a pull request and pushing it directly to a
+  protected branch will fail, unless the contents of the merge exactly match the merge generated by GitHub for the pull
+  request."
+* "Optionally, you can require a merge type of merge, squash, or rebase."
+* "After enabling required status checks, all required status checks must pass before collaborators can merge changes
+  into the branch or tag."
+
+*Creating rulesets for a repository* (`.../managing-rulesets/creating-rulesets-for-a-repository`): "Optionally, to grant
+bypass to an actor without allowing them to push directly to a repository, to the right of "Always allow," click …, then
+click **For pull requests only**." … "The selected actor is now required to open a pull request to make changes to a
+repository, creating a clear trail of their changes in the pull request and audit log. The actor can then choose to
+bypass any branch protections and merge that pull request."
+
+*Approving a pull request with required reviews* (`/en/pull-requests/how-tos/review-pull-requests/approving-a-pull-request-with-required-reviews`):
+"Pull request authors cannot approve their own pull requests."
+
+*Managing a merge queue* (`.../configuring-pull-request-merges/managing-a-merge-queue`, the rendered page): "Pull
+request merge queues are available in any public repository owned by an organization, or in private repositories owned
+by organizations using GitHub Enterprise Cloud."
+
+**Not found in the docs:** whether a `git push` that fast-forwards a branch to an open PR's head satisfies "Require a
+pull request before merging". The note on manually created merge commits is the closest, and it does not say so.
+
+## 3 · What a merge leaves as `main`'s tree
+
+**Shown** (a throwaway repository, git 2.43, 2026-12-21): with `main` an ancestor of the release branch, `git merge
+--no-ff` and `git merge --squash` each leave `main`'s tree equal to the release tip's tree (`13c0f4b7e…` both), at a
+new commit. **Theory**: a rebase of commits onto their own base replays the same changes, so its last tree is the tip's
+too. So when `main` has not moved past the release, `main`'s new commit has **the same files** as the release commit whose
+images CI built, under every method, **the first time**. When `main` has moved (a PR straight into `main`), the trees
+differ.
+
+**From the second release on, only the merge commit holds.** **Shown** (a throwaway repository, git 2.43, 2026-12-21;
+first shown by this design's review): base `v1`; the release changes a line to `v2` and is squash-merged into `main`;
+the release then changes the same line to `v3`; the second `git merge --squash` stops on a conflict (`UU a`). With
+`--no-ff` the same sequence merges cleanly and `main`'s tree equals the release tip's. A squash leaves the release's
+commits off `main`, so each later PR merges from the old base and re-applies what `main` already holds in another
+commit. **Theory**: rebase and merge, which "creates new commit SHAs" always, leaves `main` off the release's history the
+same way; whether GitHub's rebase skips already-applied commits was not tried. `claude/release-v0` is long-lived, merged
+into `main` release after release, so a squash or rebase would make every release PR after the first conflict, or,
+resolved by hand, leave a tree no release commit has.
+
+## 4 · The ruleset change every option needs
+
+On the ruleset `main`: drop `update` (Restrict updates); add **Require a pull request before merging** with 0 approvals
+(the PRs are opened under the owner's own account, and "Pull request authors cannot approve their own pull requests",
+so 1 approval would block every merge; the PR is still the review's record); add **Require status checks** naming the
+gate's jobs (`gate`, `deploy` in `gate.yml`) and, under (b), `image.yml`'s jobs (else a merge before the release's own
+image run ends leaves the copy nothing to copy; the alternative is a copy job that waits for that run); require the
+merge type **merge** ("Optionally, you can require a merge type of merge, squash, or rebase", §2), because a squash or
+rebase leaves `main` off the release's history and the next release's PR conflicts (§3); keep `deletion` and `non_fast_forward`. The admin bypass: from **Always allow** to **For pull requests only**, so a
+push from a laptop is refused and only a PR can be merged past a failing check, on the record. Whether the image checks
+on the PR's head (they run on the push to `claude/release-v0`, the same commit) count as the PR's required checks is
+**theory**, not tried here.
+
+## 5 · The options
+
+CI times are **measured** from GitHub's run timestamps (`updated_at − run_started_at`), the last 30 successful runs of
+each workflow on 2026-12-21: `image.yml` 4.8 / 5.7 / 6.7 min (min / median / max), `gate.yml` 16.2 / 18.3 / 41.0 min.
+
+| | (a) build on `main` too | (b) copy the release's images to `main`'s commit | (c) `deploy.sh` finds the release commit | (d) keep the fast-forward | (e) merge queue |
+| --- | --- | --- | --- | --- | --- |
+| `image.yml` | `branches: [claude/release-v0, main]` | a job on push to `main`: find the `claude/release-v0` commit with `main`'s tree; `docker buildx imagetools create -t …:<main> …:<release>` for `<sha>` and `<sha>-dev` of both images and `<sha>-stats` of the server; no match: fail, saying so | none | none | — |
+| `deploy.sh` | none (it accepts `main` commits) | none | no images at `<commit>`: look up a `claude/release-v0` commit with the same tree, pull its images; plus `deploy_test.sh` cases | none | — |
+| `deploy/README.md` | §Dev and prod images: built on `main` too | the same section: copied, not built | §From an empty host: the lookup | none | — |
+| ruleset | §4 | §4 | §4 | `update` kept, or a fast-forward push by hand | — |
+| CI after the merge | one more image run, ~5.7 min, before the deploy | a copy, seconds (**theory**, not timed) | none | none | — |
+| owner per release | merge; wait for the image run; deploy `main`'s commit | merge; wait for the copy; deploy `main`'s commit | merge; deploy `main`'s commit | push the fast-forward | — |
+| `main` ahead of the release | builds and deploys the merged tree, which no release deploy ran | no tree matches: no images, `deploy.sh` exits 3; merge `main` into the release first (12-17's practice) | the same, exit 3 | the push is not a fast-forward and fails | — |
+| ruled out by | — | — | — | the goal: it is a push from a laptop, and today a bypass | **source**: merge queues need an organization; this repository's owner is a `User` |
+
+**(a)'s rebuild is not the image the release ran.** **Read**: `deploy/Containerfile` pins every base image by digest and builds
+with `cargo --locked` and `npm ci`, but its server stage runs `apt-get update && apt-get install -y
+--no-install-recommends openssl` unpinned (line 51), so a rebuild days later may carry another `openssl` build.
+**Theory**: layer timestamps alone make the image digests differ, so a deployed digest can never be matched to the one
+the release ran. Neither image is tested as an image by CI (§1): what (a) loses is sameness, not a test. Whether that matters: the gate also runs on the push to `main` (~18 min) but `deploy.sh` does not wait for it.
+
+**(b) keeps the bytes the release already ran.** **Theory**: the copy references the release's per-platform manifests by
+digest, so the layers and config `main`'s tag names are the ones the release's deploy ran (and any check made there);
+CI tested the source and its own build, not these images (§1). The copied index's own digest equals the source's:
+**shown** 2026-12-24 (§8), for a copy of one index, where 2026-12-21 had it unchecked. It needs the checkout's history (`fetch-depth: 0`, or the
+release branch fetched) to find the tree.
+
+**(c)** costs nothing in CI but puts the lookup on the host. **Read** (`deploy/deploy.sh` lines 55-59, `deploy/README.md`
+§From an empty host to the internet): a commit not behind the clone's `HEAD` is handed to its own `deploy.sh` before any
+pull, so a `main` commit whose script holds the lookup runs it on its first deploy; a rollback to a commit whose script
+lacks it does not. The registry never names `main`'s commit, so what runs is found only by
+asking the host.
+
+**Others looked for.** Deploying only from `claude/release-v0` and keeping `main` as a record fails the goal (the deploy
+runs `main`'s commit). Tagging each release and deploying tags moves the question, not answers it.
+
+## 6 · Recommendation
+
+**(b), with §4's ruleset**: the PR merges with the merge-commit method (§3), and `main`'s commit gets, in seconds, the
+images the release commit already ran. **What decides it**: how often `main` takes a change that did not come through
+the release. **Read** (`GET pulls?state=closed&base=main`, 2026-12-21): in the release's last week, four: PRs 528, 532,
+534 (12-16) and 566 (12-17), all the worker's own tooling. So today the answer is *often*, and (b) as is would refuse
+most releases. Three ways out, the owner's call: (i) those changes go through the release branch instead (a rule for the
+queue's tooling); (ii) "merge `main` into the release first" becomes a step of every release, as on 12-17, so the merged
+tree is a release commit whose images CI built and the deploy ran; (iii) (a) as (b)'s fallback in the same job (copy
+when the tree matches, else build), accepting a rebuild no release ran. Recommended: (ii), which keeps the rule that
+what runs is what the release ran at the cost of one merge per release; (i) if the owner wants `main` to move only by
+release.
+Before building, one probe on a throwaway branch with the same rules settles §4's theory: a PR merges with 0 approvals,
+the image checks on its head count, only the merge commit is offered, and a laptop push is refused.
+
+**Fixtures and limits.** GitHub's docs as served 2026-12-21 (they change; each quote names its page); the ruleset and
+workflow runs as read that day through this session's token; the tree claims shown on small throwaway repositories with local merges, not GitHub's button; CI
+times from 30 runs each, no queue or cache effects separated. Nothing here was built or run against `main`.
+
+## 7 · In plain words, for the owner
+
+GitHub's merge button always makes a new commit on `main`: a merge commit, a squash, or (rebase) copies with new ids,
+even when the release is already ahead of `main`. The images are named by commit, so that new commit has none and
+`deploy.sh` refuses it; that is why `main` has been fast-forwarded by a push, which today's ruleset only allows as a
+bypass (its *Restrict updates* rule blocks even PR merges for everyone else). The new commit does, though, hold exactly
+the release's files whenever `main` had nothing of its own. So the simplest honest path is: change the ruleset to
+"require a PR" (0 approvals, since you cannot approve your own PRs; the gate and the image build as required checks;
+only "Create a merge commit" allowed; your bypass only for PRs), merge the release PR with the button, and let a small
+job on the push to `main` give the images the release already ran `main`'s commit as a second name, in seconds, without
+rebuilding. Only the merge-commit button works more than once: a squash (and probably a rebase) leaves `main` off the
+release's history, so the next release's PR conflicts. Rebuilding on `main` (your suggestion) also works but costs ~6
+minutes and deploys images no release ran (one package is fetched unpinned); note CI tests the source, not the images,
+either way. `main` took four changes of its own last week (the queue's tooling), so the copy would often find no match;
+merge `main` into the release before each release PR, as on 12-17, or send those changes through the release branch. A merge queue would be neater but needs an organization-owned repository.
+
+## 8 · Built, 2026-12-24 (option (b), as §5 and §6 write it)
+
+*The owner, 2026-12-24:* "`main` should move by a pull request, not by a push." Built on `claude/main-by-pr`; the
+ruleset is not changed (§4 is the owner's), and nothing ran against `main` or a released tag.
+
+**What was built.** `deploy/name-main-images.sh <main commit> <release ref>` walks the release ref's history for
+commits whose tree is `main`'s, takes the newest whose five images (`wt-pacs-server` at `<sha>`, `<sha>-dev`,
+`<sha>-stats`; `wt-pacs-web` at `<sha>`, `<sha>-dev`) all answer `docker buildx imagetools inspect`, and only then runs
+`docker buildx imagetools create -t <image>:<main><suffix> <image>:<release><suffix>` for each. No commit so: exit 1,
+naming each candidate's missing images, nothing named. `.github/workflows/main-images.yml` runs it on every push to
+`main` (`fetch-depth: 0`, so `origin/claude/release-v0` is there; `packages: write`). No image is rebuilt.
+
+**Checked, stub** (`deploy/name-main-images_test.sh`, in the gate's deploy step; a scratch repository, a stub `docker`
+whose registry is a file of refs): equal trees, five names made, each to the same kind; `main` with a change of its own,
+refused, nothing named; a release commit lacking `wt-pacs-web:<sha>-dev`, refused, that image named, nothing named; two
+release commits with the tree, the newer without images, the older lends them. **Mutated**, each killed (failing checks
+in brackets): tree match dropped (2), image check dropped (3), `-stats` dropped (2), source and target swapped (2), stop
+at the first tree match (2).
+
+**Shown, a real registry on throwaway names** (run 51473050680, `aabf74df3`'s `main-images-show.yml`, removed after:
+GitHub's `ubuntu-24.04`, buildx v0.39.1, the `registry:2` service at `localhost:5000/show`, each source image a copy of
+`busybox:1.37`'s multi-platform index, 8 platforms with attestations; a scratch repository as §3's):
+equal trees, exit 0, all five of `main`'s names point at an index whose digest equals the release name's
+(`sha256:5b0da975…` both), and `docker pull` of `main`'s web name succeeds; `main` with its own change, exit 1, "no
+commit of claude/release-v0 with …'s tree has its images: nothing named"; one `-dev` image missing, exit 1, the missing
+name given, and none of `main`'s five names exists afterwards. Raw rows: [`main-by-pr/show-2026-12-24.txt`](main-by-pr/show-2026-12-24.txt).
+
+**Limits.** The stand-in images are busybox's, not the release's two-platform indexes (same kind of object: an index
+copied whole); ghcr.io's own behaviour under `imagetools create` (its auth, its cross-tag mount) is **not shown**, only
+the release's own `manifest` job, which uses the same command there, is evidence for it. Not timed. §4's probe (a PR
+merges with 0 approvals, the image checks on its head count, only the merge commit offered, a laptop push refused) is
+still owed and is the owner's, since it changes a ruleset.
+
+**In plain words.** The job is built and tested: when `main` moves, it finds the release commit with exactly
+`main`'s files and gives its images `main`'s commit as a second name, the very same image (the same digest), in a
+few seconds of copying index entries, never a rebuild. If `main` holds anything the release does not, or an image is
+missing, it fails, says which, and names nothing, so `deploy.sh` refuses `main`'s commit as it does today. What is left is your
+click on the ruleset: the settings are in the PR's body.

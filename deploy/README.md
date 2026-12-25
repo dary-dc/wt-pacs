@@ -482,7 +482,11 @@ A dev server compiled this way is the same command with `--features "telemetry l
 
 One `Containerfile`, three build arguments, two pairs of images. `.github/workflows/image.yml` builds both on every push
 to `claude/release-v0` and pushes prod at `<commit>` and dev at `<commit>-dev`; `lab/host/deploy.sh <commit> … stats`
-runs the dev pair.
+runs the dev pair. They are built once, for the release commit: when `main` moves, `.github/workflows/main-images.yml`
+runs `deploy/name-main-images.sh`, which finds the `claude/release-v0` commit with `main`'s tree whose five images
+exist and names them again under `main`'s commit, rebuilding nothing; no such commit, it fails, names what is missing,
+and names nothing (merge `main` into the release first). A merge into `main` before the release commit's own image run
+has ended fails so too; run the job again once it has.
 
 | argument | prod (the default) | dev |
 | --- | --- | --- |
