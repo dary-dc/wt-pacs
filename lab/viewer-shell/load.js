@@ -42,11 +42,15 @@
     const shown = new Set();
     let step = 0;
     const before = status();
+    globalThis.pageCallbacks?.splice(0);
     const timer = act && setInterval(() => { act(step++); shown.add(number()); }, 16);
     const { turns, frames } = await watch(ms);
     if (timer) clearInterval(timer);
+    const long = gaps(turns).flatMap((g, i) => (g > LONG_MS ? [i] : []));
+    // callbacks.js's, when the page loads it: [start, length, kind] on the turns' clock, as longStarts.
+    const callbacks = globalThis.pageCallbacks?.splice(0).map(([t, length, kind]) => [round(t), round(length), kind]) ?? null;
     return { name, ms, before, after: status(), acts: step, shown: shown.size, turns: turns.length, span: round(turns.at(-1) - turns[0]),
-      longGaps: gaps(turns).filter((g) => g > LONG_MS).map(round), frameGaps: gaps(frames).map(round) };
+      longGaps: long.map((i) => round(turns[i + 1] - turns[i])), longStarts: long.map((i) => round(turns[i])), frameGaps: gaps(frames).map(round), callbacks };
   }
 
   globalThis.shellLoad = async (order) => {
