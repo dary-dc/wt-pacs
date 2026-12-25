@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-25 (every way the page and a native part talk: the review's fixes). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-25 (our logic in an engine with no web view). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -10,6 +10,9 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
 
 ## In flight
 
+* **Our logic in an engine with no web view** (2026-12-25): [`../app/evidence/engine-without-web-view.md`](../app/evidence/engine-without-web-view.md),
+  every engine (JavaScriptCore, Android's JavaScriptEngine, Hermes, V8, QuickJS) and `client/` by file; read, not run;
+  `claude/channels-engine-without-web` from `claude/page-native-channels`, a draft PR into it. Owed: the planner on one engine, emulator and simulator.
 * **The ways, from zero** (2026-12-23): [`../app/evidence/ways-into-an-app.md`](../app/evidence/ways-into-an-app.md),
   `claude/app-options` from `claude/app-frameworks`, draft PR 707; reviewed blind, four blockers, corrected in place
   2026-12-23 (its §7); the fix's own blind review next.
