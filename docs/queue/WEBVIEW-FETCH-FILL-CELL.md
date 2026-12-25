@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 03:19 UTC
-heartbeat: 2026-12-25 05:26 UTC
+heartbeat: 2026-12-25 05:29 UTC
 by: BcBfMxG5
-outputs: claude/webview-fetch-fill-cell 0e705ab51
+outputs: claude/webview-fetch-fill-cell 146f4ae8c
 
 ## Resume
 
+2026-12-25 05:29 UTC: Run 5 (51725834156) done: 32/32 tries, fill moved 16/16, trial holds (emulator's; WT arms +1.12 s at the drop: a failed dial at no network then a 1 s sleep deaf to cellular's arrival, client/transport/downloader.js resume()). Rows pushed 146f4ae8c. Next: §The dry run text, append fix row + review for the re-dial sleep, PR into claude/fetch-fill-phone-tools, ledger done.
 2026-12-25 05:26 UTC: Run 5 (51725834156) rounds still running at 05:26. Next as before.
 2026-12-25 05:08 UTC: Run 5 (51725834156) rounds still running at 05:08 (started ~04:46). Next as before.
 2026-12-25 04:49 UTC: Run 5 (51725834156) past the reach check, its rounds running since about 04:46 (~45 min). Pushed 0e705ab51 (the two conditions in the cell's section). Next: artifact webview-fetch-fill → docs/transport/evidence/frames-over-http3/2026-12-25-webview-dry-5/, handover.py trial, §The dry run, PR.
