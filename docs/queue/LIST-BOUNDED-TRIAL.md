@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 18:45 UTC
-heartbeat: 2026-12-25 19:45 UTC
+heartbeat: 2026-12-25 19:47 UTC
 by: Ag7UMMBv
-outputs: claude/list-bounded cb02885d6
+outputs: claude/list-bounded a0c4c7d98
 
 ## Plan
 
@@ -21,6 +21,7 @@ If step 4's fix has not landed when 1-3 are pushed, the row ends blocked on it, 
 
 ## Resume
 
+2026-12-25 19:47 UTC: 21:00 counted RETURN,SCROLL running, 23 of 120 visits pushed (a0c4c7d98).
 2026-12-25 19:45 UTC: 20:40 counted RETURN,SCROLL running, 21 of 120 visits pushed (cb02885d6); resume with FIRST=<next round> on the same command if the session died.
 2026-12-25 19:19 UTC: 20:05 rig counted at 01b129268; check visits in rows/bounded-check.jsonl (bound holds U<cwnd at each begin; r150 JUMP ties ~1.0 s every arm, BURST L 2.2 s vs A 4.2 s, n=1). Running counted RETURN,SCROLL x A4,A839,L x r40,r150, 10 rounds -> lab/want-message/rows/bounded-steps.jsonl (push as it lands). If the session died: resume with FIRST=<next round> RUNS=<rest>, same command. Next: the bbr leg (ARMS=A839-bbr,L-bbr CELLS=JUMP,SCROLL LINKS=r150 RUNS=4 OUT=rows/bounded-bbr.jsonl); R and LR wait for SERVER-WRITE-AHEAD-MODEL-FIX.
 2026-12-25 18:58 UTC: 19:40 ?want= at 3319dbc90 (server + client tests, mutated); rig arms and SMALL at bbeb64023. Next: one uncounted visit an arm (JUMP r150, SMALL), then counted RETURN,SCROLL: BASE=$PWD DIR=/tmp/wm RUNS=10 ARMS=A4,A839,L CELLS=RETURN,SCROLL LINKS=r40,r150 OUT=lab/want-message/rows/bounded-steps.jsonl node lab/want-message/run.mjs
