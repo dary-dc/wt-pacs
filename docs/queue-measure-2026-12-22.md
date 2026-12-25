@@ -88,8 +88,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | WKWEBVIEW-PAINT-STEPS-REVIEW | 12-25 02:20 | WKWEBVIEW-PAINT-STEPS done | blind, §Reviews; not merged | 12-29 20:00 |
 | WKWEBVIEW-PAINT-STEPS-FIX (appended by WKWEBVIEW-PAINT-STEPS-REVIEW, 12-25: B1, the reader's controls wait on the dial) | 12-25 03:55 | — | `claude/app-features-by-route` (the correction); a new branch from `claude/release-v0` (the viewer) | 12-29 12:00 |
 | WKWEBVIEW-PAINT-STEPS-FIX-REVIEW | 12-25 03:55 | WKWEBVIEW-PAINT-STEPS-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
-| WKWEBVIEW-PAINT-STEPS-FIX-2 (appended by WKWEBVIEW-PAINT-STEPS-FIX-REVIEW, 12-25: B1, an early step undone in the on-demand preset) | 12-25 05:05 | — | `claude/viewer-controls-early` (pulled first); `claude/app-features-by-route` (the wording) | 12-29 12:00 |
-| WKWEBVIEW-PAINT-STEPS-FIX-2-REVIEW | 12-25 05:05 | WKWEBVIEW-PAINT-STEPS-FIX-2 done | blind, §Reviews; not merged | 12-29 20:00 |
+| WKWEBVIEW-PAINT-STEPS-FIX-2 (appended by WKWEBVIEW-PAINT-STEPS-FIX-REVIEW, 12-25: B1, an early step undone in the on-demand preset) | 12-25 04:44 | — | `claude/viewer-controls-early` (pulled first); `claude/app-features-by-route` (the wording) | 12-29 12:00 |
+| WKWEBVIEW-PAINT-STEPS-FIX-2-REVIEW | 12-25 04:44 | WKWEBVIEW-PAINT-STEPS-FIX-2 done | blind, §Reviews; not merged | 12-29 20:00 |
 | OLD-WEBVIEW-SLIDER (appended by APP-FEATURES-PROBE-2, 12-25: §6 item 13, no x86_64 WebView 120 to 123 in Chromium's snapshots) | 12-25 02:20 | APP-FEATURES-PROBE-2 done | `claude/app-features-by-route`, `lab/devices/features-probe/`, a dated section of `features-by-route/probe.md` | 12-29 12:00 |
 | OLD-WEBVIEW-SLIDER-REVIEW | 12-25 02:20 | OLD-WEBVIEW-SLIDER done | blind, §Reviews; not merged | 12-29 20:00 |
 | OLD-WEBVIEW-SLIDER-FIX (appended by OLD-WEBVIEW-SLIDER-REVIEW, 12-25: B1, the Android 15 preview images ship WebView 120 and 122) | 12-25 03:50 | — | `claude/app-features-by-route`, commits on PR 838 | 12-29 12:00 |
