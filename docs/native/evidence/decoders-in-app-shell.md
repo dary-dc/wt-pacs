@@ -17,6 +17,10 @@ one phone, so those two readings are known where the page would run.
 | **gap**: any codec more than 10 % slower at its saturation count, or saturating at another count | the app's decoder count and the view's path are set from the web view's reading, and the gap is named as a cost of keeping the page on Android |
 | **not isolated**: the bench stops at `crossOriginIsolated` false | a result, not a void: the shell's web view at that version gives the page no shared memory, so its threaded decoders do not run there; the version is reported |
 
+A reading that is neither tie nor gap is **undecided**, and `bench_read.py` prints that word. *Corrected 2026-12-25:* until then
+it called a gap at any count past the band, faster or slower, so it printed *gap* for readings this table does not call one.
+"Its saturation count" is Chrome's; a codec with none up to the bench's four decoders can be a gap only by saturating.
+
 The 10 % band and the saturation rule are cell 1's own (`lab/devices/README.md` §Cell 1 from static HTTPS, on
 `claude/middle-phone-bench` `c73669770`: "the smallest count within 10 % of the next").
 
