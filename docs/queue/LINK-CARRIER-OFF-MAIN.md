@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 20:42 UTC
-heartbeat: 2026-12-25 20:56 UTC
+heartbeat: 2026-12-25 21:06 UTC
 by: Wy6z57Fw
 outputs: claude/link-total-cost aeadd76c2, PR 908 (commit on it), run 51845614987
 
 ## Resume
 
+2026-12-25 21:06 UTC: still waiting run 51845614987 (android job running); next as before
 2026-12-25 20:56 UTC: waiting run 51845614987; then: gh api artifacts, extract, python3 -I apart.py (scratch reader of UI thread apart, same as read.py's windows), results into link-total-cost.md §Posting from the relay's thread
 2026-12-25 20:46 UTC: code aeadd76c2 pushed; run 51845614987 (link-total-cost [android]) started; gate --quick stops at prerequisites (no WASM build here, nothing installed); next: wait the run, download artifact, read UI thread apart, results into link-total-cost.md
 2026-12-25 20:45 UTC: pre-registration pushed 1a4657c71 (link-total-cost.md §Posting from the relay's thread); Carrier.post change in work tree, gate then push with [android] to start the run
