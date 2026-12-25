@@ -1,0 +1,35 @@
+SwiftApp.app bundle_kib=8260 executable_bytes=  File: /tmp/swift/SwiftApp.app/SwiftApp
+    ID: 100000b0000001a Namelen: ?       Type: apfs
+Block size: 4096       Fundamental block size: 4096
+Blocks: Total: 83758080   Free: 9415500    Available: 9415500
+Inodes: Total: 379028282  Free: 376620000 stripped_bytes=  File: /tmp/stripped
+    ID: 100000b0000001a Namelen: ?       Type: apfs
+Block size: 4096       Fundamental block size: 4096
+Blocks: Total: 83758080   Free: 9415500    Available: 9415500
+Inodes: Total: 379028282  Free: 376620000 minos=15.1 sdk=18.5 
+_CodeSignature/CodeResources Info.plist SwiftApp 
+ComposeApp.app bundle_kib=37076 executable_bytes=  File: /tmp/compose/ComposeApp.app/ComposeAppIos
+    ID: 100000b0000001a Namelen: ?       Type: apfs
+Block size: 4096       Fundamental block size: 4096
+Blocks: Total: 83758080   Free: 9409823    Available: 9409823
+Inodes: Total: 378801202  Free: 376392920 stripped_bytes=  File: /tmp/stripped
+    ID: 100000b0000001a Namelen: ?       Type: apfs
+Block size: 4096       Fundamental block size: 4096
+Blocks: Total: 83758080   Free: 9409823    Available: 9409823
+Inodes: Total: 378801202  Free: 376392920 minos=15.1 sdk=18.5 
+_CodeSignature/CodeResources ComposeAppIos Info.plist 
+target/aarch64-apple-ios-sim/release/libcompose_app_core.a   File: target/aarch64-apple-ios-sim/release/libcompose_app_core.a
+    ID: 100000b0000001a Namelen: ?       Type: apfs
+Block size: 4096       Fundamental block size: 4096
+Blocks: Total: 83758080   Free: 9409823    Available: 9409823
+Inodes: Total: 378801202  Free: 376392920
+target/aarch64-apple-ios-sim/release/libswift_app_core.a   File: target/aarch64-apple-ios-sim/release/libswift_app_core.a
+    ID: 100000b0000001a Namelen: ?       Type: apfs
+Block size: 4096       Fundamental block size: 4096
+Blocks: Total: 83758080   Free: 9409823    Available: 9409823
+Inodes: Total: 378801202  Free: 376392920
+/tmp/decoders/payload/libdecode.a   File: /tmp/decoders/payload/libdecode.a
+    ID: 100000b0000001a Namelen: ?       Type: apfs
+Block size: 4096       Fundamental block size: 4096
+Blocks: Total: 83758080   Free: 9409823    Available: 9409823
+Inodes: Total: 378801202  Free: 376392920

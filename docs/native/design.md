@@ -64,7 +64,7 @@ Options, each at its best and none eliminated on a phone ([`evidence/migrating-c
 stack (Android: the page's HTTP/3 `fetch` with a request held open, which Chromium then moves on every switch, and a
 frame door on HTTP/3; iOS: a
 Swift part on Network.framework raw QUIC with `.handover`, moving after the loss); **C** the native core under a shape of [`README.md`](README.md) §4
-(keeps the core, not the page; every screen again, once in Slint, Compose Multiplatform, Flutter or React Native, each of which keeps our Rust and none the page, [`evidence/app-frameworks.md`](evidence/app-frameworks.md)); **D** the browser re-dialling on `change`, before the transport file, and
+(keeps the core, not the page; every screen again, once in Slint, Compose Multiplatform, Flutter or React Native, each of which keeps our Rust and none the page, [`evidence/app-frameworks.md`](evidence/app-frameworks.md); on iOS Swift screens over the core pass the Compose trial's checks with one hand-written binding, under a quarter of its app's size, the screens then written twice, simulators only, [`evidence/swift-app.md`](evidence/swift-app.md)); **D** the browser re-dialling on `change`, before the transport file, and
 make-before-break, with a liveness check where `change` does not fire (*theory*). *Theory* (§3 there): on Wi-Fi lost the browser waited 1.6–2.7 s (*measured*, one S23), almost all the
 phone's switch and the browser's noticing; A and C wait `S_b + D_os` + 0.24–0.51 s (*derived*), so they lead D only by
 how much sooner a native part hears the OS and sends on mobile, a term no row has; B on Android with a request held

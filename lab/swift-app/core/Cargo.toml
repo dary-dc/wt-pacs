@@ -1,0 +1,12 @@
+[package]
+name = "swift-app-core"
+version = "0.1.0"
+edition = "2021"
+description = "The Compose app's Rust core, unchanged, behind a plain C ABI for Swift. docs/native/evidence/swift-app.md"
+
+# Built for the app as `cargo rustc --crate-type staticlib`: the workflow.
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
+compose-app-core = { path = "../../compose-app/core" }

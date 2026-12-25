@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # The plain visits of docs/native/evidence/compose-app.md on one simulator, each visit's files in OUT/<round>-plain/.
-#   lab/compose-app/ios/run.sh SERIES.sbnd METADATA.json RUNTIME APP    series-server built; OPENSSL= an OpenSSL 3
+#   lab/compose-app/ios/run.sh SERIES.sbnd METADATA.json RUNTIME APP    series-server built; OPENSSL= an OpenSSL 3;
+#     BUNDLE= and PROCESS= for another app (lab/swift-app)
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
 SBND=$1 METADATA=$2 RUNTIME=$3 APP=$4
 OUT="$(mkdir -p "${OUT:-$HERE/out}" && cd "${OUT:-$HERE/out}" && pwd)"
 ROUNDS="${ROUNDS:-2}"
-BUNDLE=net.wtpacs.composeapp
+BUNDLE="${BUNDLE:-net.wtpacs.composeapp}" PROCESS="${PROCESS:-ComposeAppIos}"
 DEVICE=
 
 source "$HERE/../serve.sh"
@@ -32,7 +33,7 @@ visit() {
   for f in "$kind.json" first.rgba first.samples jump.rgba jump.samples scroll.rgba scroll.samples; do
     [[ -e "$docs/$f" ]] && cp "$docs/$f" "$dir/"
   done
-  xcrun simctl spawn "$DEVICE" log show --last 15m --style compact --predicate 'process == "ComposeAppIos"' >"$dir/log.txt" 2>&1 || true
+  xcrun simctl spawn "$DEVICE" log show --last 15m --style compact --predicate "process == \"$PROCESS\"" >"$dir/log.txt" 2>&1 || true
   xcrun simctl terminate "$DEVICE" "$BUNDLE" || true
   echo "round $round $kind: $(head -c 300 "$dir/$kind.json" 2>/dev/null || echo none)"
 }
