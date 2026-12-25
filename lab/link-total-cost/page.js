@@ -19,6 +19,9 @@ const SESSIONS = {
 };
 /** No frame for this long ends the visit by name, rather than at the harness's deadline. */
 const STALL_MS = 60_000;
+/** Idle before the first ask and after the last frame, over two of the sampler's periods: the fills' window is bracketed. */
+const IDLE_MS = 6000;
+const idle = () => new Promise((r) => setTimeout(r, IDLE_MS));
 const at = () => performance.timeOrigin + performance.now();
 const status = (s) => (document.getElementById("status").textContent = s);
 
@@ -47,6 +50,7 @@ async function main() {
   });
   const dialMs = Math.round(at() - dialAt);
   const fills = [];
+  await idle();
   const startedAt = Math.round(at());
   let bytes = 0;
   let stalled = null;
@@ -80,12 +84,12 @@ async function main() {
   if (stalled) return { arm: ARM, decode: DECODE, error: `stalled: ${JSON.stringify(stalled)}`, fills, bytes };
   const endedAt = Math.round(at());
   const stats = client.stats();
-  const telemetry = await Promise.race([client.telemetry(), new Promise((r) => setTimeout(() => r({ link: "no answer in 5 s" }), 5000))]);
+  await idle();
   client.close();
   return {
     arm: ARM, decode: DECODE, frames: n, bytes, startedAt, endedAt, fills, failures: failures.slice(0, 5), failed: failures.length,
     exact: stats.exact, overWebSocket: stats.overWebSocket, dialMs,
-    link: telemetry.link, isolated: globalThis.crossOriginIsolated, userAgent: navigator.userAgent,
+    isolated: globalThis.crossOriginIsolated, userAgent: navigator.userAgent,
   };
 }
 

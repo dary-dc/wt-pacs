@@ -75,12 +75,12 @@ class Read(unittest.TestCase):
         self.assertEqual(r["okhttp_s"], 0.2)
 
     def test_the_fills_window_takes_the_samples_at_its_ends(self):
-        """`fills`: ticks at the last sample not after the first fill's start, to the last not after its end."""
+        """The fills' window: from the last sample not after the first ask to the first sample not before the last frame."""
         samples = [{"t": t, "device_ms": t, "procs": [proc(PKG, 10, k)]} for t, k in [(1000, 10), (2500, 30), (3900, 90), (5000, 99)]]
         write_visit(self.root, "1-ws-d1", samples, [], page(FILL, [FILL]))
         r = self.rows()[0]
         self.assertEqual(r["visit"]["cpu_s"], 0.99)
-        self.assertEqual(r["window_fills"]["cpu_s"], 0.8)
+        self.assertEqual(r["fills_window"]["cpu_s"], 0.89)
 
     def test_a_fill_short_of_the_series_is_a_miss(self):
         """Bytes exact: every fill brings the bundle's frames' bytes, else the visit is a miss and not counted."""
@@ -95,16 +95,25 @@ class Read(unittest.TestCase):
 
     def test_the_ratio_is_to_the_same_rounds_page_transport(self):
         """Per GiB, each round's link over that round's `wt`, the median of the ratios; within 10 % is within."""
-        gib = read.GIB
         rows = []
         for rnd, (wt, port) in enumerate([(100, 120), (100, 105), (200, 210)], 1):
             for arm, ticks in (("wt", wt), ("port", port)):
-                rows.append({"round": rnd, "arm": arm, "decode": False, "miss": False, "bytes": gib, "peak_pss_mib": 1,
-                             "visit": {"cpu_s_per_gib": ticks / 100, "main_s": 0}})
+                w = {"cpu_s_per_gib": ticks / 100, "main_s": 0}
+                rows.append({"round": rnd, "arm": arm, "decode": False, "miss": False, "bytes": read.GIB, "peak_pss_mib": 1,
+                             "visit": w, "fills_window": w})
         v = read.verdict(rows)["port decode off"]
-        self.assertEqual(v["ratio_to_wt"], 1.05)
-        self.assertEqual(v["ratio_range"], [1.05, 1.2])
+        self.assertEqual(v["fills_window"]["ratio"], 1.05)
+        self.assertEqual(v["fills_window"]["ratio_range"], [1.05, 1.2])
         self.assertTrue(v["within"])
+
+    def test_without_wt_the_base_is_the_loopback_socket(self):
+        """iOS has no `wt` arm: its ratios are to `ws`."""
+        w = {"cpu_s_per_gib": 1.0, "main_s": 0}
+        rows = [{"round": 1, "arm": a, "decode": True, "miss": False, "bytes": read.GIB, "peak_pss_mib": 1,
+                 "visit": w, "fills_window": {**w, "cpu_s_per_gib": c}} for a, c in (("ws", 2.0), ("scheme", 3.0))]
+        v = read.verdict(rows)
+        self.assertEqual(v["base"], "ws")
+        self.assertEqual(v["scheme decode on"]["fills_window"]["ratio"], 1.5)
 
 
 if __name__ == "__main__":

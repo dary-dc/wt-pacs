@@ -68,15 +68,17 @@ A sampler on the host (`sample_android.py`, `sample_ios.py`), every 2 s from the
   `/proc/<pid>/task/<tid>/stat`; on iOS `ps`'s `time` of the app, the simulator's WebKit processes (WebContent,
   Networking, GPU), the relay and the server. A process alive before the launch (the relay, the server) counts from
   its ticks then. **The server's time is shown and not counted**: it is the same for every arm and not the app's.
-* **Processor seconds a GiB**: the counted time over the visit (launch to result) ÷ the bytes the page received in GiB;
-  the window of the fills alone (first ask to last frame) is read as well, from the device's clock.
+* **Processor seconds a GiB**: the counted time over **the fills' window** ÷ the bytes the page received in GiB. The
+  page waits 6 s, idle, before its first ask and after its last frame, so the window runs from the last sample before
+  the first ask to the first sample after the last frame (the device's clock) and the app's start-up is outside it.
+  The whole visit (launch to result) is read as well and shown beside it.
 * **Main threads** (Android only): the app's UI thread (its tid is its pid) and the web view renderer's `CrRendererMain`.
 * **Memory**: PSS (`dumpsys meminfo -c`, the native processes by `smaps_rollup`) on Android, RSS on iOS; the peak of
   the counted processes' sum over the samples.
 * **Bytes exact**: every fill brings the series' frames' bytes as the bundle's index lists them (1.00 × of the bytes
   needed, each frame once a fill); decode on, every frame matched its digest.
 
-A visit is a **miss** when its page reports an error, a frame failed, a fill's bytes differ from the series', or a
+A visit is a **miss** when its page reports an error (a fill with no frame for 60 s ends the visit by name), a frame failed, a fill's bytes differ from the series', or a
 digest did not match; a miss is reported and not counted. Each visit's rows in `link-total-cost/<run>/`.
 
 ## Order and counting
@@ -139,7 +141,20 @@ a second void ends the sitting with what was counted. The phone's own WebView mu
 
 ## Setup runs (before the counted run)
 
-None yet.
+One round of 256 MiB a visit (`[setup]`), not counted:
+
+* run 51818218967 (`14717c5bd`): the kit built (the server and the relay cross-built for both Android ABIs at API 33).
+  Android stopped before any visit: `pkill -f` on the device's folder killed its own shell (exit 143); stopped by name
+  since. iOS: `ws` exact both ways (4 fills of 67 812 443 B; decode on, 224 of 224 frames matched), `scheme` held to the
+  harness's 15-minute deadline although the relay had passed all 224 frames to the app within 6 s; the page now ends a
+  fill with no frame for 60 s by name, saying how far it got.
+* run 51820007778 (`aa52b4062`): Android hung at the server's start: a process left in the background held its
+  `adb shell` open. Each is held by a shell of the host's since.
+* run 51825997931 (`26c3b63b9`): Android, all eight visits exact, 4 fills each. The visit window held the app's
+  start-up (4.2–4.5 s of the app's process in every arm against 0.6–1.1 s of the renderer's at decode off), larger than
+  the fills' own share at 256 MiB, and the sampler's 2 s period was half a fill; hence the fills' window bracketed by
+  idle (§What is read), made the decision's window before any counted run. The session's telemetry, asked after the
+  fills, did not answer on the app's link in 5 s; it is not read.
 
 ## Results
 

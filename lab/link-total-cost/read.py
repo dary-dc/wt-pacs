@@ -30,12 +30,18 @@ def lines(path: Path) -> list:
     return [json.loads(l) for l in path.read_text().splitlines() if l.strip()] if path.exists() else []
 
 
-def ticks_at(samples: list, device_ms: int | None) -> dict:
-    """Each pid's process and thread ticks at the last sample not after `device_ms` (None: the last sample)."""
+def ticks_at(samples: list, device_ms: int | None = None, after: bool = False) -> dict:
+    """Each pid's process and thread ticks at the last sample not after `device_ms`, or with `after` the first sample
+    not before it (None: the last sample)."""
+    if device_ms is not None:
+        timed = [s for s in samples if s.get("device_ms") is not None]
+        if after:
+            later = [s for s in timed if s["device_ms"] >= device_ms]
+            samples = [s for s in timed if s["device_ms"] <= later[0]["device_ms"]] if later else timed
+        else:
+            samples = [s for s in timed if s["device_ms"] <= device_ms]
     seen = {}
     for s in samples:
-        if device_ms is not None and s.get("device_ms") is not None and s["device_ms"] > device_ms:
-            break
         for p in s["procs"]:
             if "ticks" not in p:
                 continue
@@ -67,10 +73,9 @@ def visit_row(d: Path, clk_tck: int, series_bytes: int, package: str) -> dict:
     visit = json.loads((d / "visit.json").read_text())
     page = ((visit.get("result") or {}).get("page")) or {}
     before, samples = lines(d / "before.jsonl"), lines(d / "samples.jsonl")
-    start = ticks_at(before, None)
-    window = {"visit": spent(start, ticks_at(samples, None))}
+    window = {"visit": spent(ticks_at(before), ticks_at(samples))}
     if page.get("startedAt") and page.get("endedAt"):
-        window["window_fills"] = spent(ticks_at(samples, page["startedAt"]), ticks_at(samples, page["endedAt"]))
+        window["fills_window"] = spent(ticks_at(samples, page["startedAt"]), ticks_at(samples, page["endedAt"], after=True))
     fills = page.get("fills") or []
     exact = page.get("exact") or {}
     miss = (page.get("error") or (page.get("failed") or 0) > 0 or not fills
@@ -97,24 +102,27 @@ def visit_row(d: Path, clk_tck: int, series_bytes: int, package: str) -> dict:
 
 
 def verdict(rows: list) -> dict:
-    """Per decode and arm: the median over rounds of processor s a GiB, and of its ratio to the same round's `wt`."""
-    out = {}
+    """Per decode and arm, in each window: the median over rounds of processor s a GiB, and of its ratio to the same
+    round's base arm (`wt`, the page's own WebTransport; on iOS, which has none, `ws`)."""
+    base = "wt" if any(r["arm"] == "wt" for r in rows) else "ws"
+    out = {"base": base}
     for decode in (False, True):
-        here = [r for r in rows if r["decode"] == decode and not r["miss"]]
-        wt = {r["round"]: r for r in here if r["arm"] == "wt"}
-        for arm in sorted({r["arm"] for r in here}):
+        here = [r for r in rows if r["decode"] == decode and not r["miss"] and "fills_window" in r]
+        for arm in sorted({r["arm"] for r in rows if r["decode"] == decode}):
             mine = [r for r in here if r["arm"] == arm]
-            per = [r["visit"]["cpu_s_per_gib"] for r in mine]
-            ratios = [r["visit"]["cpu_s_per_gib"] / wt[r["round"]]["visit"]["cpu_s_per_gib"] for r in mine if r["round"] in wt]
-            out[f"{arm} decode {'on' if decode else 'off'}"] = {
-                "visits": len(mine), "misses": sum(1 for r in rows if r["decode"] == decode and r["arm"] == arm and r["miss"]),
-                "cpu_s_per_gib": statistics.median(per) if per else None,
-                "ratio_to_wt": round(statistics.median(ratios), 3) if ratios else None,
-                "ratio_range": [round(min(ratios), 3), round(max(ratios), 3)] if ratios else None,
-                "within": (statistics.median(ratios) <= WITHIN) if ratios else None,
-                "peak_pss_mib": statistics.median([r["peak_pss_mib"] for r in mine if r["peak_pss_mib"] is not None] or [0]),
-                "main_s_per_gib": statistics.median([r["visit"]["main_s"] / (r["bytes"] / GIB) for r in mine]) if mine else None,
-            }
+            k = f"{arm} decode {'on' if decode else 'off'}"
+            out[k] = {"visits": len(mine), "misses": sum(1 for r in rows if r["decode"] == decode and r["arm"] == arm and r["miss"])}
+            for window in ("fills_window", "visit"):
+                of = {r["round"]: r[window]["cpu_s_per_gib"] for r in here if r["arm"] == base}
+                ratios = [r[window]["cpu_s_per_gib"] / of[r["round"]] for r in mine if of.get(r["round"])]
+                out[k][window] = {
+                    "cpu_s_per_gib": round(statistics.median([r[window]["cpu_s_per_gib"] for r in mine]), 3) if mine else None,
+                    "ratio": round(statistics.median(ratios), 3) if ratios else None,
+                    "ratio_range": [round(min(ratios), 3), round(max(ratios), 3)] if ratios else None,
+                    "main_s_per_gib": round(statistics.median([r[window]["main_s"] / (r["bytes"] / GIB) for r in mine]), 3) if mine else None,
+                }
+            out[k]["within"] = out[k]["fills_window"]["ratio"] <= WITHIN if out[k]["fills_window"]["ratio"] else None
+            out[k]["peak_pss_mib"] = statistics.median([r["peak_pss_mib"] for r in mine if r["peak_pss_mib"] is not None] or [0])
     return out
 
 
