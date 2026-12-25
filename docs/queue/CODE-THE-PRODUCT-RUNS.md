@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 01:18 UTC
-heartbeat: 2026-12-25 01:18 UTC
+heartbeat: 2026-12-25 01:25 UTC
 by: jxp6oqSr
 outputs: (none yet)
 
 ## Resume
 
+2026-12-25 01:25 UTC: branch claude/code-the-product-runs at 887542341 (release-v0 + leftovers-census merged, pushed); clients, ingest tools and an instrumented server (CARGO_TARGET_DIR=target-cov, -C instrument-coverage -C llvm-args=-runtime-counter-relocation, LLVM_PROFILE_FILE=%c) built locally; next: lab/coverage/ browser coverage preload, pre-register the visits page, push, then run
 2026-12-25 01:18 UTC: claimed. Next: the brief.
 
 ## Result
