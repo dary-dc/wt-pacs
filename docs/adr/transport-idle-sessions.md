@@ -143,7 +143,7 @@ A client that only sends while its peer is silent (a route that died) gets one P
 *Measured*, behaviour only (a cloud container, loopback, the server's defaults, debug build):
 `transport::tests::a_quiet_session_outlives_the_idle_timeout` dials, asks nothing for 35 s, then asks frame 1. Without
 the line it fails with the connection `TimedOut` and the ask's write lost; with it the frame comes on the same
-session. One run held the same session through 180 s (RESULT_180). Loopback shows nothing of NAT rebinding or a radio.
+session. One run with the quiet set to 180 s (not committed) passed too: the same session through three minutes. Loopback shows nothing of NAT rebinding or a radio.
 
 *Theory, not built.* On a phone each PING wakes the radio, and the server's ACK keeps it awake for its tail, every 15 s
 while the app is open. A read of several minutes is worth it (no dial on the next ask); a viewer off the screen is
