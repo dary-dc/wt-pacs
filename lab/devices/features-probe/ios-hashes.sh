@@ -54,22 +54,25 @@ PIDS+=($!)
 BARE= CA=
 trap 'kill "${PIDS[@]}"; for d in $BARE $CA; do xcrun simctl delete "$d" || true; done' EXIT
 
-# Every TrustStore.sqlite3 in the device's data, its rows' SHA-1, and whether the run's CA is among them.
+# Every TrustStore.sqlite3 in the device's data: each table's rows, and how many hold the run's CA (DER, SHA-1 or SHA-256).
 trust_store() {
   local label=$1 device=$2
   python3 -I - "$label" "$HOME/Library/Developer/CoreSimulator/Devices/$device/data" "$BUILD/certs/ca.der" <<'PY'
 import hashlib, sqlite3, sys
 from pathlib import Path
-label, data, ca = sys.argv[1], Path(sys.argv[2]), hashlib.sha1(Path(sys.argv[3]).read_bytes()).hexdigest().upper()
+label, data, der = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3]).read_bytes()
+forms = {der, hashlib.sha1(der).digest(), hashlib.sha256(der).digest()}
+forms |= {f.hex().encode() for f in list(forms)} | {f.hex().upper().encode() for f in list(forms)}
 stores = sorted(data.rglob("TrustStore.sqlite3"))
-rows = []
+found = 0
 for store in stores:
-    try:
-        rows += [sha1 for (sha1,) in sqlite3.connect(f"file:{store}?mode=ro", uri=True).execute("select hex(sha1) from tsettings")]
-        print(f"{label} {store.relative_to(data)}")
-    except sqlite3.Error as e:
-        print(f"{label} {store.relative_to(data)} unreadable: {e}")
-print(f"{label} stores {len(stores)}, rows {len(rows)} {rows}, the run's CA {ca} {'present' if ca in rows else 'absent'}")
+    db = sqlite3.connect(f"file:{store}?mode=ro", uri=True)
+    for table, sql in db.execute("select name, sql from sqlite_master where type = 'table'"):
+        rows = db.execute(f'select * from "{table}"').fetchall()
+        hits = sum(any((v.encode() if isinstance(v, str) else v) in forms for v in r if isinstance(v, (bytes, str))) for r in rows)
+        found += hits
+        print(f"{label} {store.relative_to(data)} {sql}: rows {len(rows)}, the run's CA in {hits}")
+print(f"{label} stores {len(stores)}, the run's CA (SHA-1 {hashlib.sha1(der).hexdigest()}) {'present' if found else 'absent'}")
 PY
 }
 
