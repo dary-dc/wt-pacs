@@ -21,10 +21,13 @@ lets one core serve phones and computers.
    something.** CEF: our C code in the renderer process writes a `CefV8BackingStore` "from any thread", then
    `CreateArrayBufferFromBackingStore` is "a zero-copy operation" (D20); new (API 14600), and our network in a renderer
    wants that process's sandbox off (*theory*). Electron: a native addon in the renderer can allocate with
-   `napi_create_buffer` and fill it in place (D6), but only with the sandbox disabled (D7); memory outside V8 "will crash
-   at runtime" (D6). WebView2: `PostSharedBufferToScript` hands the main frame "an `ArrayBuffer` object with the backing
-   content from the shared buffer" (D10), stable since SDK 1.0.1661.34, main frame and iframes only, not a worker
-   (*not found*). Each is 0–1 copies against *LL*'s 3–6 for a message or a scheme (*theory*).
+   `napi_create_buffer` and fill it in place (D6), but only with the sandbox disabled (D7), and the page's script holds
+   that buffer only with context isolation off as well: with it on, the default, the addon runs where "both your
+   `preload` scripts and Electron's internal logic run in a separate context to the website you load" (D37), and the
+   page reaches it through `contextBridge`, 1 copy (D9); memory outside V8 "will crash at runtime" (D6). WebView2:
+   `PostSharedBufferToScript` hands the main frame "an `ArrayBuffer` object with the backing content from the shared
+   buffer" (D10), stable since SDK 1.0.1661.34, main frame and iframes only, not a worker (*not found*). Each is 0–1
+   copies against *LL*'s 3–6 for a message or a scheme (*theory*).
 2. **Every other desktop channel is a message or a request, at 2 or more copies.** Electron's IPC and its `MessagePort`s
    use the structured clone (D1), and `postMessage` transfers only ports (D2); WebView2's web messages and its worker
    messages are JSON or string (D11, D12); Qt's web channel "takes a stringified JSON message" (D30); CEF's message
@@ -48,8 +51,9 @@ lets one core serve phones and computers.
      Multiplatform on phones (*CP* §8), the core behind JNI, JNA or Java's FFM (D35); Qt Quick runs on Android 9 to 17
      (D33) and iOS, its texture item can wrap "an existing native texture" (D31). `client/native` already builds a
      desktop window on winit and wgpu (*read*, `client/native/Cargo.toml`: `winit` with `x11`, `wayland`).
-   * The one shell that shares the page **and** the Rust core with the phones, with no second language, is Tauri; its
-     cost is *CP* §6's: no no-copy frame into the page on any platform (*read* there; on desktop D24–D26 below).
+   * The one shell read that shares the page **and** the Rust core with the phones with no second language and one
+     bridge is Tauri: tao "as a window handling library on macOS, Windows, Linux, Android and iOS" (D38 l. 16), and
+     its §Platforms lists Windows, macOS, Linux, iOS/iPadOS and Android (D38); its cost is *CP* §6's: no no-copy frame into the page on any platform (*read* there; on desktop D24–D26 below).
 
 ## 1. Electron (main `54b8578b4`)
 
@@ -63,7 +67,7 @@ frame from the core's buffer to an `ArrayBuffer` the page's script reads, *theor
 | `ipcRenderer.send`/`invoke`, `webContents.send` | either, ↓↑ | binary in cloneables: "uses the HTML standard Structured Clone Algorithm to serialize objects passed between processes" (D1) | event; `invoke` a promise; `sendSync`: "will block the whole renderer process until the reply is received" (D1) | renderer's main thread ↔ main process | ≥ 2: serialised, then rebuilt | yes, at ≥ 2 | not read | stable | an addon in main, a preload and `contextBridge` in the page |
 | `MessagePortMain` to the page, or to its worker | main or utility process starts, ↓↑ | as above; "`transfer` MessagePortMain[]" only (D2): an `ArrayBuffer` is cloned | event | "possible to send MessagePorts to other frames, or to Web Workers" (D2): **our worker, the main thread out of the path** | ≥ 2 | yes | not read | stable | a port to `transport/downloader.js`'s worker |
 | `utilityProcess` with our core as an addon | main forks, ↓↑ by port | as above | event | "a child process with Node.js and Message ports enabled", launched by "Services API from Chromium" (D8) | ≥ 2 | yes | PR 34980 (D8), version not read | stable | the addon; a port to the page |
-| native addon **in the renderer** | the page calls it, ↓↑ | binary | a call | the renderer process; needs "to disable the sandbox for specific processes" (D7) | **0**: "use V8's memory allocator … will allow you to avoid the copy" (D6); 1 with `napi_create_buffer_copy` | yes | sandbox on by default "from Electron 20" (D7) | stable; external memory "will crash at runtime in Electron 20+" (D6) | an N-API addon; the frame written into a V8 buffer |
+| native addon **in the renderer** | the page calls it, ↓↑ | binary | a call | the renderer process; needs "to disable the sandbox for specific processes" (D7), and context isolation off for the page's script to hold the buffer (D37) | **0** with context isolation off: "use V8's memory allocator … will allow you to avoid the copy" (D6); 1 through `contextBridge` with it on (D9, D37); 1 with `napi_create_buffer_copy` | yes | sandbox on by default "from Electron 20" (D7); context isolation "enabled by default since Electron 12" (D37) | stable; external memory "will crash at runtime in Electron 20+" (D6) | an N-API addon; the frame written into a V8 buffer |
 | `contextBridge` (preload world ↔ page world) | the page calls, ↓↑ | cloneable types, "Simple" (D9) | a call | the renderer's main thread | +1: "Sending custom classes will copy values" (D9; *theory* for an `ArrayBuffer`) | yes, at +1 | not read | stable | a preload |
 | `sharedTexture` | main imports a GPU handle, ↓ | `VideoFrame`; `bgra`, `rgba`, `rgbaf16`, `nv12`, `nv16`, `p010le` (D5) | event: "register a receiver at renderer process … a 1000ms timeout" (D4) | main → renderer, GPU process holds it (D4 README) | 0 on the CPU (*theory*) | **colour only**, painted by us first | **40.0.0-alpha.5** (D3) | *Experimental*: "could be removed in the future" (D4) | our core's colour texture as an NT handle, `IOSurface` or dmabuf |
 | `protocol.handle` (our scheme) | the page asks, ↓ | a `Response`, "streaming" with `stream: true` (D29) | a request | main process | ≥ 2 | yes | not read | stable | a handler in main |
@@ -104,7 +108,7 @@ through `CefRenderProcessHandler`, in each renderer.
 
 | channel | who, dir | as | wait | threads, processes | copies | frame | from | state | ours |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| our code in the renderer, `CefV8BackingStore` then `CreateArrayBufferFromBackingStore` | core ↓ | binary | a call on the V8 thread; "the Data() pointer can be safely read/written from any thread" (D20) | "renderer main thread or WebWorker thread" (D20) | **0**: "This is a zero-copy operation" (D20) | **yes** | API 14600 (D20) | stable header; new | C++ handler in the renderer; our core linked in |
+| our code in the renderer, `CefV8BackingStore` then `CreateArrayBufferFromBackingStore` | core ↓ | binary | a call on the V8 thread; "the Data() pointer can be safely read/written from any thread" (D20) | "renderer main thread or WebWorker thread" (D20) | **0** if our core writes into the store, else 1: "This is a zero-copy operation" (D20); the store "must be created on a thread with a valid V8 isolate" (D20) | **yes** | API 14600 (D20) | stable header; new | C++ handler in the renderer; our core linked in |
 | `CreateArrayBuffer` over our own memory | core ↓ | binary | a call | as above | 0 | — | old | "Always returns nullptr when V8 sandbox is enabled" (D20) | — |
 | `CreateArrayBufferWithCopy` | core ↓ | binary | a call | as above | 1 | yes | API 14600 (D20) | stable | as above |
 | `CefProcessMessage` with `CefSharedProcessMessageBuilder` | either, ↓↑ | "a CefProcessMessage containing a shared memory region" (D21) | event | browser ↔ renderer; the builder "may be used exclusively on a different thread" (D21) | 1 into the region (or 0), +1 into an `ArrayBuffer` (*theory*) | yes, at 1–2 | not read | stable | handlers both sides |
@@ -120,7 +124,7 @@ Tauri's `invoke`, `Channel`, events and our scheme are *CP* §6's; on computers 
 | --- | --- | --- | --- | --- |
 | Windows (WebView2) | `ipc` as a string: `args.TryGetWebMessageAsString(&mut js)` (D25) | our scheme over `WebResourceRequested`, the body read into `body_sent`, the response into `SHCreateMemStream` (D25) | ≥ 2 (*theory*); `PostSharedBufferToScript` **not used** (grep of D25) | D25 |
 | macOS (WKWebView) | as iOS in *CP* §6 | as iOS in *CP* §6 | 3–4 (*LL* §2.2) | *CP* §6 |
-| Linux (WebKitGTK) | the request body only with the `linux-body` feature, read 1024 B at a time (D26) | `MemoryInputStream::from_bytes` (D26) | ≥ 2 (*theory*); the page's WebTransport on WebKitGTK **not found** | D26 |
+| Linux (WebKitGTK) | the request body only with the `linux-body` feature, read 1024 B at a time (D26) | `MemoryInputStream::from_bytes` (D26) | ≥ 2 (*theory*); the page's WebTransport on WebKitGTK **absent**: `NetworkTransportSession::create` returns `nullptr` under `#if !HAVE(WEBTRANSPORT)` (D39 l. 231–234), and `HAVE_WEBTRANSPORT` is defined only for Apple platforms (D18) | D26, D39 |
 
 ## 6. Qt (6.12, WebEngine 6.14)
 
@@ -128,7 +132,7 @@ Tauri's `invoke`, `Channel`, events and our scheme are *CP* §6's; on computers 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `QWebChannel` over `qt.webChannelTransport` (WebEngine) | either, ↓↑ | "a stringified JSON message" (D30) | event | renderer ↔ the app's thread | base64, ≥ 2 | poorly | not read | stable | a `QObject` in C++ |
 | `QWebEngineUrlSchemeHandler` | the page asks, ↓ | a `QIODevice` reply | a request | the app | ≥ 2 (*theory*) | yes | not read | stable | a handler |
-| WebEngine on phones | — | — | — | — | — | — | **not found**; Qt WebView on phones: "all web content is displayed using the operating system's web view" (D32) | — | — |
+| WebEngine on phones | — | — | — | — | — | — | **not found**; Qt WebView "uses native APIs where appropriate", and "On iOS, policies dictate that all web content is displayed using the operating system's web view" (D32) | — | — |
 | **Qt Quick, no web view**: `QQuickRhiItem`, `QRhiTexture::createFrom` | core ↓ | a GPU texture | a call per frame | Qt's render thread | 0 if our device is Qt's (*theory*) | yes | "Since: Qt 6.7" (D31) | stable | the screens in QML or C++; our core in C ABI |
 | Qt on phones | — | — | — | — | — | — | "Android 9 (API 28) to 17 (API 37)" (D33); "iOS 18 or higher (including iOS 26)" (D33) | stable | — |
 
@@ -146,11 +150,11 @@ Tauri's `invoke`, `Channel`, events and our scheme are *CP* §6's; on computers 
 
 | shell | the core and phones | the frame to the screen | pros | cons | needs |
 | --- | --- | --- | --- | --- | --- |
-| Electron | the page shared; the core a Node addon, desktop only | 0 copies with the renderer unsandboxed; else ≥ 2 by port to our worker | Chromium's WebTransport as in the browser; ports to a worker | a second runtime (Node); the 0-copy form gives up the sandbox | an N-API addon per OS |
+| Electron | the page shared; the core a Node addon, desktop only | 0 copies with the renderer unsandboxed and context isolation off; 1 by `contextBridge` with it on; else ≥ 2 by port to our worker | Chromium's WebTransport as in the browser; ports to a worker | a second runtime (Node); the 0-copy form gives up the sandbox and context isolation | an N-API addon per OS |
 | WebView2 | the page shared; Windows only | 0–1 by shared buffer, main frame only | shared memory stable since 1.0.1661.34 | not to a worker; text to the worker | a C ABI or COM host |
 | WKWebView (macOS) | iOS's route itself | as iOS (*RL* §7.2): no shared memory before named buffers (27) | one code with the iPhone | same limits as iOS | Swift host |
-| CEF | the page shared; desktop only | 0 by backing store in the renderer | a backing store can be made on "WebWorker thread" too (D20); whether our handler reaches a worker's context: not read | API 14600 is new; our network in a sandboxed renderer (*theory*) | C++ host, one per OS |
-| Tauri | the page **and** the Rust core shared with phones | ≥ 2 everywhere (*CP* §6, D25, D26) | one language, one bridge on five systems | no no-copy frame; three engines' differences on computers | Rust only |
+| CEF | the page shared; desktop only | 0 by backing store in the renderer if our core writes into it, else 1 | a backing store can be made on "WebWorker thread" too (D20); whether our handler reaches a worker's context: not read | API 14600 is new; our network in a sandboxed renderer (*theory*) | C++ host, one per OS |
+| Tauri | the page **and** the Rust core shared with phones | ≥ 2 everywhere (*CP* §6, D25, D26) | one language, one bridge on five systems (D38) | no no-copy frame; three engines' differences on computers | Rust only |
 | Qt Quick | the core shared (C ABI); screens in QML on phones and computers | 0 by native texture (*theory*) | a native screen with GPU import | screens written again; Qt's licence (not read) | C++ or QML |
 | Compose desktop | the core shared; screens shared with Compose Multiplatform | 0 by FFM and our own window, or ≥ 1 into Skia | the screens' code once for all | the JVM on computers; our window above Compose | FFM or JNI bindings |
 
@@ -159,8 +163,7 @@ Tauri's `invoke`, `Channel`, events and our scheme are *CP* §6's; on computers 
 Read only. Vendors' pages and project sources fetched 2026-12-25 UTC at the heads named; nothing run, timed or built.
 Copy counts are *theory* from the APIs named; none traced. Versions marked "first stable listed" are the lowest
 non-prerelease package on Microsoft's API page, not a changelog. Not read: Electron's versions for `MessagePortMain`
-and `utilityProcess`, Qt's licence terms, whether CEF's renderer reaches the network with its sandbox on, WebKitGTK's
-WebTransport. Our code read at `claude/page-native-channels` `230602b40`: `client/native/Cargo.toml`, `client/view/view.js`
+and `utilityProcess`, Qt's licence terms, whether CEF's renderer reaches the network with its sandbox on. Our code read at `claude/page-native-channels` `230602b40`: `client/native/Cargo.toml`, `client/view/view.js`
 (*RL* §7.3). No computer ran any shell.
 
 ## Sources (fetched 2026-12-25 UTC)
@@ -168,7 +171,7 @@ WebTransport. Our code read at `claude/page-native-channels` `230602b40`: `clien
 * D0 electron/electron@54b8578b4 `README.md` · D1 `docs/tutorial/ipc.md` §Object serialization, `docs/api/ipc-renderer.md`
 * D2 `docs/tutorial/message-ports.md`, `docs/api/message-port-main.md` · D3 https://releases.electronjs.org/pr/47317 (backport 48831, "Released In v 40.0.0-alpha.5")
 * D4 `docs/api/shared-texture.md`, `shell/common/api/shared_texture/README.md` · D5 `docs/api/structures/shared-texture-import-texture-info.md`, `shared-texture-handle.md`
-* D6 electron/website `blog/v8-memory-cage.md` · D7 `docs/tutorial/sandbox.md` · D8 `docs/api/utility-process.md` · D9 `docs/api/context-bridge.md` · D29 `docs/api/protocol.md`
+* D6 electron/website `blog/v8-memory-cage.md` · electron/electron@54b8578b4: D7 `docs/tutorial/sandbox.md` · D8 `docs/api/utility-process.md` · D9 `docs/api/context-bridge.md` · D29 `docs/api/protocol.md` · D37 `docs/tutorial/context-isolation.md`
 * D10 https://learn.microsoft.com/en-us/dotnet/api/microsoft.web.webview2.core.corewebview2.postsharedbuffertoscript
 * D11 https://learn.microsoft.com/en-us/microsoft-edge/webview2/how-to/communicate-btwn-web-native
 * D12 https://learn.microsoft.com/en-us/dotnet/api/microsoft.web.webview2.core.corewebview2dedicatedworker; `concepts/overview-features-apis` §WebView2 Worker APIs
@@ -176,7 +179,8 @@ WebTransport. Our code read at `claude/page-native-channels` `230602b40`: `clien
 * D15 WebKit@d8e21fca1 `Source/WebKit/UIProcess/API/Cocoa/WKUserContentController.h` · D16 `WKWebViewConfiguration.h`, `WKURLSchemeHandler.h` · D17 `WKWebsiteDataStore.h` · D18 `Source/WTF/wtf/PlatformHave.h`
 * D19 https://chromiumembedded.github.io/cef/branches_and_building · D20 chromiumembedded/cef@0b90c4d83 `include/cef_v8.h`
 * D21 `include/cef_shared_process_message_builder.h`, `cef_process_message.h` · D22 `include/wrapper/cef_message_router.h` · D23 `include/cef_render_handler.h`, `internal/cef_types_color.h`
-* D25 tauri-apps/wry@135609ef `src/webview2/mod.rs` · D26 `src/webkitgtk/web_context.rs`
+* D25 tauri-apps/wry@135609ef `src/webview2/mod.rs` · D26 `src/webkitgtk/web_context.rs` · D38 tauri-apps/tauri@3da58562f `README.md` (branch `dev`)
+* D39 WebKit@d8e21fca1 `Source/WebKit/NetworkProcess/webtransport/NetworkTransportSession.cpp`
 * D30 https://doc.qt.io/qt-6/qtwebchannel-javascript.html · D31 `qquickrhiitem.html` · D32 `qtwebview-index.html` · D33 `supported-platforms.html`
 * D34 https://kotlinlang.org/docs/multiplatform/compose-desktop-swing-interoperability.html · D35 https://openjdk.org/jeps/454
 * D36 JetBrains/skiko@070702e0 `skiko/src/commonMain/kotlin/org/jetbrains/skia/{Bitmap,ColorType}.kt`
@@ -186,12 +190,14 @@ WebTransport. Our code read at `claude/page-native-channels` `230602b40`: `clien
 You asked the same question for computers: in each way of making a desktop app, how do our pictures and the reader's
 gestures pass between our own code and the page, and which way lets one core serve phones and computers. Most ways pass
 messages or answer requests, and each of those copies a picture at least twice. Three ways can hand a picture to the
-page with no copy at all, and each asks something in return: CEF, by running our code inside the page's own process
-(a new interface); Electron, the same but with that process's protection switched off; Windows' WebView2, by a block of
-shared memory, but only to the page's main thread, not to the worker where our downloader runs. On a Mac the web view is
-the iPhone's, with the same limits and later versions of each piece, so an iPhone app built for the Mac is the same
-route. For one core across phones and computers there are two families. Keep the page everywhere: the web view on each
-system, with Tauri the one tool that also keeps our Rust core the same on all five systems, at the price of copies.
-Or keep our Rust core and write the screens natively: Compose (one Kotlin screen code for phones and computers) or Qt,
-where our core draws straight to the screen as our desktop window already does. Nothing here was run; which of these
-deserves a trial follows the phone's choice, since computers come second.
+page with no copy when our code writes it straight into the memory the page reads, and each asks something in return:
+CEF, by running our code inside the page's own process (a new interface); Electron, the same but with two of that
+process's protections switched off (its sandbox, and the wall between the page's script and ours); Windows' WebView2, by
+a block of shared memory, but only to the page's main thread, not to the worker where our downloader runs. On a Mac the
+web view is the iPhone's, with the same limits and later versions of each piece, so an iPhone app built for the Mac is
+the same route. For one core across phones and computers there are two families. Keep the page everywhere: the web view
+on each system, with our Rust core behind each system's channel; Tauri, of the tools read, is the one that does it with
+no second language and one bridge on all five systems, at the price of copies. Or keep our Rust core and write the
+screens natively: Compose (one Kotlin screen code for phones and computers) or Qt, where our core draws straight to the
+screen as our desktop window already does. Nothing here was run; which of these deserves a trial follows the phone's
+choice, since computers come second.
