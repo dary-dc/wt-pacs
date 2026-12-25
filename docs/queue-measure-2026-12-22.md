@@ -1179,6 +1179,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | UNDER-PAGE-PHONE-KIT-REVIEW | 12-25 14:45 | UNDER-PAGE-PHONE-KIT done | blind, §Reviews; not merged | 12-28 12:00 |
 | LINK-SHARE-OR-PASS (the app-routes session, 12-25: every way to share or pass a frame between a native transport and our page) | 12-25 16:40 | — | `claude/link-share-or-pass` from `claude/app-docs-gather`; one evidence page, reading only; a draft PR into it | 12-27 12:00 |
 | LINK-SHARE-OR-PASS-REVIEW | 12-25 16:40 | LINK-SHARE-OR-PASS done | blind, §Reviews; not merged | 12-28 12:00 |
+| LINK-SHARE-OR-PASS-FIX (appended by LINK-SHARE-OR-PASS-REVIEW, 12-25: B1 the port is 4 + D at or below 64 KiB) | 12-25 18:20 | — | `claude/link-share-or-pass`, a commit on PR 899; reading only | 12-27 20:00 |
+| LINK-SHARE-OR-PASS-FIX-REVIEW | 12-25 18:20 | LINK-SHARE-OR-PASS-FIX done | blind, §Reviews; PR 899, not merged | 12-28 20:00 |
 | LINK-TOTAL-COST (the app-routes session, 12-25: what each link costs in all, beside the page's own transport) | 12-25 16:40 | — | `claude/link-total-cost` from `claude/app-docs-gather`, `claude/app-trial-no-socket` merged in; a CI job, one evidence page, a phone part; a draft PR into it | 12-28 12:00 |
 | LINK-TOTAL-COST-REVIEW | 12-25 16:40 | LINK-TOTAL-COST done | blind, §Reviews; not merged | 12-29 12:00 |
 | LINK-RING-LEAN (the app-routes session, 12-25: Android's shared memory with as few copies as can be) | 12-25 16:40 | — | `claude/link-ring-lean` from `claude/app-docs-gather`, `claude/app-trial-no-socket` merged in; a CI job on the emulator, one evidence page; a draft PR into it | 12-28 12:00 |
@@ -9267,6 +9269,25 @@ As §Reviews: recompute the summary from `rows.tsv` on both hosts; the A/As' spr
 ### LINK-SHARE-OR-PASS-REVIEW
 
 As §Reviews; also count the page's own transport's copies again from the engine's source without reading the page's count, and look for one way to share or pass it does not name.
+
+### LINK-SHARE-OR-PASS-FIX (appended by LINK-SHARE-OR-PASS-REVIEW, 2026-12-25)
+
+*Found:* `docs/queue/LINK-SHARE-OR-PASS-REVIEW/findings.md` B1, with m1 to m3 taken here since they touch the same
+paragraphs. *Decides:* only the page's counts and labels; the decision's outcome does not move. *Plan,* on
+`claude/link-share-or-pass`, one commit on PR 899, simplest first: (1) the port's row in §2.1, §The answer 1, §5 and the
+owner's paragraph give the port as **3 + D above 64 KiB and 4 + D at or below** (inline `BigBuffer` serialised into the
+message, `array_serialization.h:144`; the renderer's `BigBufferView` then `copy_from`), the inline message's crossing
+(ipcz) named as not read, so 4 a floor; "only the message's size limit goes" corrected in place; (2) m1: WebView's
+in-process network service derived at `aw_main_delegate.cc:255-257`; (3) m2: iOS's BYOB read +1
+(`ReadableByteStreamController.cpp:324`), and that the client's `readMin` mode takes it; (4) m3: one row in §3 for
+*WA* a15 (`loadFileURL:allowingReadAccessToURL:`), out for the origin, its counts theory. Each line checked at the tag
+the findings cite; nothing else changed. Ruled out: rewriting other sections. Checked by: `check_links.py` and the
+line-doc size step no worse than the base; the review below.
+
+### LINK-SHARE-OR-PASS-FIX-REVIEW
+
+Blind, §Reviews: B1 and m1 to m3 closed at their source lines, nothing else changed; ends "ready to merge: branch,
+commit" or fix rows; not merged.
 
 ### LINK-TOTAL-COST (the app-routes session, 2026-12-25)
 
