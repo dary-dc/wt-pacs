@@ -458,3 +458,11 @@ of the decision page's §5 claim, in this form, with the phone's APK built at th
 *Scope:* one emulator image, WebView 133, one series (`dbts_a1`, 56 frames), first visits only, a firewall drop on the
 host (not a network that drops UDP on its way); nothing here is a phone's time or a phone's web view.
 
+
+**In plain words, for the owner.** The lab app could not show whether the viewer falls back to a WebSocket inside an
+app, because its page only ever talked to a local stand-in that itself needed UDP. The new form lets the page talk to
+the server directly, as the product's own page does. On the emulator, with UDP open the page used WebTransport every
+time; with UDP blocked it switched to the WebSocket every time, and all 56 images arrived intact in every visit. Two
+lab faults came out on the way and are fixed: the check that should void a run read an empty log, and the prebuilt
+app named a different certificate from the one its server used. The phone test (A5) can now be run in this form; on
+a phone the app has to be built at the sitting with the laptop's Wi-Fi address.
