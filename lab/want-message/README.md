@@ -9,6 +9,7 @@ here is proposed for the product.
 | `series.mjs` | the fixture: `dbts_b1`'s 50 exact frame sizes as padded 16×16 HTJ2K codestreams, its metadata `dbts_b1`'s size |
 | `run.mjs` | the visits, arms interleaved by `lab/order.mjs`; one row a visit; an arm ending in `+` reaches a server with the addendum's send window |
 | `summary.py` | each link and cell, each arm: step waits, messages and bytes up, bytes sent for each byte needed |
+| `interval.py` | the floor's rerun: r150's F2 over F4, each round's, and a resampled 95 % interval against each bar |
 | `rows/` | the rows, committed as they land |
 
 ```bash
