@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 01:18 UTC
-heartbeat: 2026-12-25 01:59 UTC
+heartbeat: 2026-12-25 02:01 UTC
 by: DK7HEjTu
-outputs: claude/pace-in-fours-controller e2168fd3f, PR 859
+outputs: claude/pace-in-fours-controller 1e267fd75, PR 859
 
 ## Resume
 
@@ -15,3 +15,13 @@ outputs: claude/pace-in-fours-controller e2168fd3f, PR 859
 2026-12-25 01:18 UTC: claimed. Next: the brief.
 
 ## Result
+
+done: r150's fours are bbr's drops (L), not the browser's flow control (F refuted).
+Protocol pushed at 867effb23 before the counted rows; 24 visits (A, A-bound, A+; RETURN, SCROLL; r150; 4 rounds by lab/order.mjs), rows at 85ccf93a7.
+Gate: A has a four on RETURN in 4 of 4 visits (longest step after, median 973 ms, over the 600 ms reported bound).
+A-bound (today's messages, server under --congestion bbr-bound): drops 0.031 of A's, no four in any visit, the reader's frame first in 4 of 4 RETURN visits (frame 15's flight 966-1246 ms against A's 2848-3187); steps 15-30 summed 12.0 s against 13.9 s. SCROLL agrees.
+Two VOID visits (relay self-timing) named, neither in the deciding comparison.
+Scope: one 4-vCPU cloud container, the trial's relay rig, r150 only, 20 Mbit/s 170-packet tail drop, padded 50-frame fixture, headless Chromium.
+Moves docs/transport/design.md §Open (bbr against bbr-bound); docs/lines/transport.md updated; no further row (the default is the owner's; the fix, bbr-bound, already exists).
+Gate: scripts/gate.sh stopped at prerequisites (no wasm-pack in this container; not installed by rule); comment budget, line-doc size and node --check run green; CI did not run on PR 859.
+Owner: the choice between bbr and bbr-bound stays yours; this adds that bbr makes the reader's asked frame 2-3 s late on r150 and bbr-bound does not.
