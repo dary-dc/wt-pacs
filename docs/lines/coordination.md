@@ -103,7 +103,8 @@ enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/qu
   PAGE-FAILURES-SHOWN-FIX-2 (PR 903), INITIAL-WINDOW-WORDS-UNDER-BBR (PR 915). Started 21:22 too: PAGE-REFUSAL-SEEN,
   VIEWER-SCROLL-HOLD-FIX.
 * **Phone:** sitting A done but for W3; `docs/queue/PHONE-SITTING-B1-2026-12-25.md` is ready on image `f238db911` with the
-  driver of `0863c6284`; it waits for a time. Sitting C (`9c7399ff8`'s dev image) waits for a time and two ports.
+  driver of `0863c6284`; done 12-25, read by SITTING-B1-READING (12-25: recovery 1.55 s, the 56 ms the old path's last frame;
+  `D_os` 0.018 s; `docs/queue/SITTING-B1-READING/page.md`), SILENT-SESSION-AT-A-MOVE appended. Sitting C (`9c7399ff8`'s dev image) waits for a time and two ports.
 * **Waits for the owner:** PR 912; the phone times; the four clean-ups of CHOICES-OWED-A-MEASUREMENT (its review: `end_stream`'s
   removal is wider than the page lists, m2); BBR as default only after sitting C.
 * **Dispatch:** past eight running rows the starter starts nothing; ready rows are then fired by hand, once each.
