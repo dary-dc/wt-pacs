@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 14:09 UTC
-heartbeat: 2026-12-25 14:09 UTC
+heartbeat: 2026-12-25 14:10 UTC
 by: zLuMB2Qn
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Decides: whether PR 875 (`claude/channels-desktop` 627525365, `docs/app/evidence
 
 ## Resume
 
+2026-12-25 14:10 UTC: Plan pushed; re-opened D20 (CEF zero-copy holds), D6/D7/D9 (Electron 0-copy omits contextIsolation: candidate finding), D10/D12 (WebView2 holds, no worker shared buffer). Next: absences (D0, D19, D33, D25 grep, WebKitGTK WebTransport), Tauri five systems.
 2026-12-25 14:09 UTC: claimed. Next: the brief.
 
 ## Result
