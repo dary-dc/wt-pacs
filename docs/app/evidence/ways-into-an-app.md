@@ -190,6 +190,8 @@ it is: the page is the web view's.
 | interface | `client/viewer/` (12 files) | 1 303 | the DOM, `fetch`, `history`, `location`, `localStorage`, `visibilitychange`, a 2D canvas | **no**: every screen again |
 | telemetry | `client/telemetry/`; `client/viewer/telemetry.js` | 1 595; 150 | `performance`, `crossOriginIsolated`, `WebTransport` wrapped, `ReadableStream` | **a stand-in** for its records; its taps wrap the browser's transport and move with it |
 
+*Corrected 2026-12-25*: `clock.js` now holds `performance` and `setTimeout` only, not shared memory, `requestAnimationFrame` or `MessageChannel`; the scan by file at `230602b40`, and every other engine: [`engine-without-web-view.md`](engine-without-web-view.md) §3.
+
 So (derived), in a JavaScript engine without a browser and after Metro's transpile, of the 2 484 lines of planning,
 downloading and view logic, 661 run as they are, 1 424 run over stand-ins at the seams named, and 399 are replaced.
 The transport, the decoders' glue, the painter and the screens, about 3 400 lines, are replaced too. The Rust that
