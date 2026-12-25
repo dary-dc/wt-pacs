@@ -995,6 +995,16 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | ZERO-RTT-SERVER-COST-REVIEW | 12-25 00:45 | ZERO-RTT-SERVER-COST done | blind, §Reviews; not merged | 12-29 12:00 |
 | LIST-UNHELD-TRIAL (the coordinating session, 12-25: the ordered list with nothing held back, against today's messages at their best) | 12-25 00:45 | — | `claude/list-unheld-trial` from `claude/messages-by-metrics`, lab code and rows, a draft PR into it | 12-28 12:00 |
 | LIST-UNHELD-TRIAL-REVIEW | 12-25 00:45 | LIST-UNHELD-TRIAL done | blind, §Reviews; not merged | 12-29 12:00 |
+| CODE-THE-PRODUCT-RUNS (the coordinating session, 12-25: what the product's code really runs, by coverage and not by search; and every removal already found and never done) | 12-25 01:20 | — | `claude/code-the-product-runs` from `claude/release-v0` with `claude/leftovers-census` merged in; a page, a draft PR into `claude/release-v0` | 12-27 12:00 |
+| CODE-THE-PRODUCT-RUNS-REVIEW | 12-25 01:20 | CODE-THE-PRODUCT-RUNS done | blind, §Reviews; not merged | 12-31 12:00 |
+| PAGE-NATIVE-CHANNELS (the coordinating session, 12-25: every way our page and a native part can talk, and the form where no picture crosses) | 12-25 01:20 | — | `claude/page-native-channels` from `claude/app-routes-without-link`; a section of its page, a draft PR into it | 12-26 20:00 |
+| PAGE-NATIVE-CHANNELS-REVIEW | 12-25 01:20 | PAGE-NATIVE-CHANNELS done | blind, §Reviews; not merged | 12-31 12:00 |
+| DOWNLOADER-FINAL-CHECK (the coordinating session, 12-25: one downloader with the lossless frames in their own file, brought to the release as the only way) | 12-25 01:20 | ASK-AHEAD-TEST-TIMING-REVIEW done, EXACT-OWN-FILE-REDIAL-TEST-REVIEW done | `claude/one-downloader` from `claude/release-v0`, a draft PR into it; the owner's word of 12-25: merged if the final check is fine | 12-28 12:00 |
+| DOWNLOADER-FINAL-CHECK-REVIEW | 12-25 01:20 | DOWNLOADER-FINAL-CHECK done | blind, §Reviews; not merged | 12-31 12:00 |
+| WANTED-LIST-IN-PRODUCT (the coordinating session, 12-25: the ordered list as the product's message, if its trial holds) | 12-25 01:20 | LIST-UNHELD-TRIAL-REVIEW done | `claude/wanted-list` from `claude/release-v0`, a draft PR into it; the owner's word of 12-25: merged if the final check is fine | 12-30 12:00 |
+| WANTED-LIST-IN-PRODUCT-REVIEW | 12-25 01:20 | WANTED-LIST-IN-PRODUCT done | blind, §Reviews; not merged | 12-31 12:00 |
+| RELEASE-GATHER-7 (the coordinating session, 12-25: the reviewed changes that wait, on one branch with one gate, for one yes) | 12-25 01:20 | — | `claude/release-gather-7` from `claude/release-v0`, a draft PR into it | 12-26 20:00 |
+| RELEASE-GATHER-7-REVIEW | 12-25 01:20 | RELEASE-GATHER-7 done | blind, §Reviews; not merged | 12-31 12:00 |
 
 ## The phone: one sitting
 
@@ -7754,3 +7764,53 @@ Blind, §Reviews. Attack replay first, then "tokens alone give it".
 ### LIST-UNHELD-TRIAL-REVIEW
 
 Blind, §Reviews: the protocol pushed before the rows; the arms equal but for the message; each refutation read against the rows.
+
+### CODE-THE-PRODUCT-RUNS (the coordinating session, 2026-12-25)
+
+*The owner:* unused mechanisms keep turning up after several simplification studies; are those studies doing their job, and how entangled is the code? *Found:* the threads and the three unused server levers were listed in `docs/paths-inventory.md` (C4, C9, S6) on 2026-12-21, the levers with the verdict "remove"; none was removed, since each waited for a yes that was not asked for plainly. Every study so far searched the text; none ran the product and looked at what executes. *Decides:* what share of what we ship the product really runs, and what stops a finding from waiting again.
+*Plan, simplest first.* (1) **Run it.** The product's own paths, as a reader and an operator use them (the viewer's page check and a reader's visit: open, steps, a jump, play, lossless, a lost connection, the WebSocket, a return from another tab, each codec the product serves, a refused series; the server as the deploy starts it), under V8's coverage in Chromium and `-C instrument-coverage` for the server, on committed fixtures; lab flags off, tests excluded. Pre-register the visits. (2) For each file of `client/` (its native part apart), `server/src`, `common/` and `deploy/`: lines, lines run, and every function or branch never run, put in one of: error handling (say what triggers it), another browser or system (named), a lab arm, a second way of doing something the product does, dead. Give the totals and the share of each, plainly: is most of the code one way of doing each thing, or not? (3) **The findings never done:** every earlier page and report that named something to remove or move to `lab/` (`paths-inventory`, `surface-census`, the COMPLEXITY, SIMPLIFY, CLEAN and UNUSED rows, PR 794, decision.md §7, `lab-only-in-the-product.md`): item, date, verdict, now removed / waiting for whom / refused by the owner, with the days waited. (4) The smallest standing guard: a gate step that fails when an option, flag or message is reachable and neither the product, the deploy's documented settings nor a named live row sets it; shown to catch the threads and the three levers; built only if it is under about 60 lines, else described. (5) The fix rows, small and few, merged into SIMPLIFY-NOW where the files are the same, **held** for the owner's yes.
+*Checked by:* a function known to run and one known not to, each shown right by the tool; ten "dead" verdicts attacked by hand. Ends with one table and the plain-prose explanation for the owner.
+
+### CODE-THE-PRODUCT-RUNS-REVIEW
+
+Blind, §Reviews. Attack each "never run" (a path the visits missed) and each "error handling" (a second way under a polite name).
+
+### PAGE-NATIVE-CHANNELS (the coordinating session, 2026-12-25)
+
+*The owner:* can our code in a web view really talk to a native network part, by an event channel in Kotlin perhaps, with a foreign-function call behind it? How is the talk avoided? *Found:* the channel exists and is our "message port": Android's guide recommends `addWebMessageListener`, two-way and asynchronous, with `byte[]` (https://developer.android.com/develop/ui/views/layout/webapps/native-api-access-jsbridge: "Even with byte arrays, the system copies data across the inter-process communication (IPC) boundary between the app and the isolated process that WebView uses to render the web content."). And with network, decode and paint native and the page kept for its controls, no picture crosses: `docs/native/evidence/paint-under-page.md` (PR 776; iOS simulators only, slider and finger scroll only). "Link" has named both in our pages, which confused the owner. *Decides:* whether that form (network, decode and paint native, the page for the screens) goes ahead of the two compared so far.
+*Plan, simplest first.* (1) One table of **every** channel, Android and iOS, from the vendors' reference and the engine's source, today's versions: `addWebMessageListener` and its reply proxy, `postWebMessage` ports (can a port be handed to a worker, so the page's main thread is not in the way?), `addJavascriptInterface`, `evaluateJavascript`, `shouldInterceptRequest`, the shared-memory message (state, version), WebKit's script messages with replies, `WKURLSchemeHandler`, named buffers, a loopback socket, the web view pointed at a proxy the app runs; and what does not exist (a native function called inside the page's process; an extension of the engine), each with its source. Each: direction, binary or text, events or calls, threads, copies, versions, what our code calls behind it (JNI, C). (2) The same count for what the page does **with no native part**: how a byte goes from the web view's own network code to our worker, which process each is in, and the copies. So: how much does a native part add over what the web view already does inside? Labelled read or theory. (3) The form where only gestures and states cross: messages a gesture and their bytes, what is native (network, decode, paint, window and level, zoom, the cache), what stays the page's, what is written twice beside the browser's client, and which needs of `features-by-route.md` it breaks or eases (the paint stall on test Macs, the engine's memory, threads, the page's 256 MiB); on Android, the same layering with a transparent web view over a native surface: is it documented, and its known faults. (4) Put it as a row in `routes-without-a-link.md`'s tables and order, beside no web view and the page with its link; its smallest trial on Android (the emulator, then the S23), as a brief appended with its review. (5) Use one word each from here: "messages" for gestures and states, "frames through the page" for pictures crossing; correct the pages it touches in place.
+*Checked by:* every "does not exist" has a vendor's or an engine's line behind it, else it reads "not found". Ends with the plain-prose explanation for the owner.
+
+### PAGE-NATIVE-CHANNELS-REVIEW
+
+Blind, §Reviews. Refetch every quote; look for a channel the table lacks before reading its conclusion.
+
+### DOWNLOADER-FINAL-CHECK (the coordinating session, 2026-12-25)
+
+*The owner:* the downloaders are good; after the final check, if everything is fine, they can be merged. *Found:* the design is one downloader, the lossless frames in their own file named by `?exact=` (PRs 771, 761, 833, 842, 846); its branch is a stack of trials about 980 commits behind the release with 98 files, most of them rows. The ask that waits behind the fill's stream headers (PR 852) is in the release too. *Decides:* the merge.
+*Plan, simplest first.* (1) On a new branch from the release's tip bring the design only, not its trials: the evidence pages it cites, no lab arms, no switch. **One way remains:** the second downloader, its worker, its connection and what paused one for the other are removed in the same change; the lines removed and added are counted, and any old piece that must stay is named with its reason. (2) PR 852's patch as its own commit, with its server test. (3) The whole gate and the viewer's page check, over QUIC and the WebSocket; a pair, a single series, a series list; a reconnect with a lossless frame owed; an older server or an older link (say which breaks and whether that matters: both are released together). (4) First picture, a step, a jump, lossless on a press, and bytes sent for each byte needed, against the release, interleaved, 6 rounds on two links, pre-registered: a tie or better on each, or it is not fine. (5) The PR's text: what a reader gains, what the code loses, in ten lines.
+*Checked by:* the gate green in CI; every new test mutated. Ends with "fine" or "not fine: why", and the plain-prose explanation for the owner.
+
+### DOWNLOADER-FINAL-CHECK-REVIEW
+
+Blind, §Reviews. Attack what was left behind of the old way, and the numbers of (4). Ends "ready to merge: branch, commit" or fix rows.
+
+### WANTED-LIST-IN-PRODUCT (the coordinating session, 2026-12-25)
+
+*The owner:* the wire messages are good; after the final check, if everything is fine, they can be merged. *Found:* `docs/design/protocol-metrics.md` §6–§7 (PR 826): one message, the ordered list of frames still wanted, each replacing the last; the trial that decides it is LIST-UNHELD-TRIAL. *Decides:* the merge. **If the trial's reviewed verdict is against the list, build nothing:** write what it says, name the smallest change to today's messages that it supports, and end.
+*Plan, simplest first.* (1) The list exactly as the trial ran it, on both carriers; a frame not started is dropped by a new list, a started one finishes; the messages it replaces are removed in the same change (`request_frame`, `stream_frames`, the depth of asks), not kept beside it; `docs/WIRE.md` rewritten to what remains. If DOWNLOADER-FINAL-CHECK's branch is not merged yet, start from it and say so. (2) Refusals: a list too long, a frame out of range, a list for frames of the lossless file; each with a test. (3) The gate, the page check on both carriers, the counts of `perf_counts` changed with their reason. (4) Against the release, interleaved and pre-registered as DOWNLOADER-FINAL-CHECK (4). (5) Lines added and removed.
+*Checked by:* every new test mutated; no old message left in the product's code. Ends with "fine" or "not fine: why", and the plain-prose explanation for the owner.
+
+### WANTED-LIST-IN-PRODUCT-REVIEW
+
+Blind, §Reviews. Attack a lost frame first (a list crossing a frame's end, a reconnect), then what is left of the old messages. Ends "ready to merge: branch, commit" or fix rows.
+
+### RELEASE-GATHER-7 (the coordinating session, 2026-12-25)
+
+*Decides:* one merge at one yes, in place of about fifteen. Reviewed ready, each to be taken at its reviewed commit: 849 (its gate red once on a check that passed before: read it first; left out if it is the change's), 825, 805, 817 with 819, 786, 803, 765, 736, 737, 756, 784 with 793, 828, 830 with 835, 843, and 798 (`59ecae3d8`; only CI's gate was owed; this branch's gate gives it). *Left out, not to be added:* 799 and 667 (not adopted), 796 (a form to choose), 785 (waits for the controller's choice), 724 (another switch, waits for the same), 851 and every app branch.
+*Plan.* (1) For each: a word of the owner's or a later page that holds it back? Then it is left out and named. Still true on today's tip? 736 and 737 are 979 commits behind: what they fix must still fail on the release, shown, else left out. (2) Merge `--no-ff`, one by one, conflicts resolved as the union each side meant, line docs within their size. (3) The whole gate and the image build on the branch, in CI. (4) The PR's body: one line each, what a reader or an operator gets, what it adds in lines and settings. Nothing merged into the release.
+*Checked by:* CI green at the tip; each PR's own test still fails without its change where it has one. Ends with the plain-prose explanation for the owner.
+
+### RELEASE-GATHER-7-REVIEW
+
+Blind, §Reviews: each part equals its reviewed commit but for the conflicts named. Ends "ready to merge: branch, commit" or fix rows.
