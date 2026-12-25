@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 02:36 UTC
-heartbeat: 2026-12-25 03:06 UTC
+heartbeat: 2026-12-25 03:07 UTC
 by: DH7Bq11h
-outputs: (none yet)
+outputs: claude/app-features-by-route, dc105da10, PR 838
 
 ## Resume
 
@@ -14,3 +14,19 @@ outputs: (none yet)
 2026-12-25 02:36 UTC: claimed. Next: the brief.
 
 ## Result
+
+No Android emulator image ships WebView 120 to 123 (*measured*). All 57 x86_64 system images the SDK repository still serves
+for API 33 to 35 (`default`, `google_apis`, `google_apis_playstore`, the -ext and ps16k ones included) were downloaded and each
+image's WebView APK was read from its `product` partition without booting (`aapt dump badging`). API 33 has 101 to 109, API 34
+has 113 in every revision up to 2024-07, and API 35 has 124. Brief part (2) was not built. C8 (the slider) stays *theory* until
+someone tries it on a device.
+Fixtures and limits: only x86_64 images and only API 33 to 35. Only the image's own WebView was read, not one updated later
+through the Play Store. The version comes from the APK's manifest, not from a page's user agent.
+Outputs on `claude/app-features-by-route` (draft PR 838, into `claude/app-options`): `probe.md` has a new §Item 13 (listing, table,
+verdict, plain words); the raw data is in `probe/old-webview/` (listing.txt, versions.txt); the tool is
+`lab/devices/features-probe/image-webview.sh` with `super_partitions.py`; features-by-route.md's C8 line and the line doc were updated.
+Gate: the full run stopped at its prerequisites (`wasm-pack` is not in this container). Comment budget and line-doc size passed.
+The link and personal-path checks fail only in files this row did not touch. CI did not run on the PR.
+Theory, not run: API 35's 124 is below 135, so a stock API 35 image could test C9 (the insets) but not C8.
+For the owner: no emulator image has your oldest supported Android web engine (120 to 123). So the claim that the
+slider lies flat there can only be checked on a real phone with such a version. Nothing in the product changes.
