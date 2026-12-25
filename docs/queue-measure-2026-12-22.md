@@ -1129,8 +1129,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | RELEASE-GATHER-7-ON-TIP-REVIEW | 12-25 14:05 | RELEASE-GATHER-7-ON-TIP done | blind, §Reviews; ends "ready to merge: branch, commit"; the coordinating session merges on the owner's standing yes | 12-27 12:00 |
 | ZERO-RTT-GATED (the coordinating session, 12-25: PR 857's full gate, which never ran, and what is left to make it correct) | 12-25 14:05 | — | `claude/zero-rtt-server-cost`, PR 857 | 12-26 20:00 |
 | ZERO-RTT-GATED-REVIEW | 12-25 14:05 | ZERO-RTT-GATED done | blind, §Reviews; not merged | 12-27 12:00 |
-| BBR-START-PROBE-RTT (ZERO-RTT-GATED, 12-25: BBR's ProbeRtt at a connection's start caps a large frame's tail) | 12-25 15:40 | — | `claude/bbr-start-probe-rtt`, a design and its counted protocol, draft PR into `claude/release-v0`; not merged | 12-29 12:00 |
-| BBR-START-PROBE-RTT-REVIEW | 12-25 15:40 | BBR-START-PROBE-RTT done | blind, §Reviews; not merged | 12-29 20:00 |
+| BBR-START-PROBE-RTT (ZERO-RTT-GATED, 12-25: BBR's ProbeRtt at a connection's start caps a large frame's tail) | 12-25 15:00 | — | `claude/bbr-start-probe-rtt`, a design and its counted protocol, draft PR into `claude/release-v0`; not merged | 12-29 12:00 |
+| BBR-START-PROBE-RTT-REVIEW | 12-25 15:00 | BBR-START-PROBE-RTT done | blind, §Reviews; not merged | 12-29 20:00 |
 | LIST-BOUNDED-THEORY (the coordinating session, 12-25: why the list lost its trial, what in that trial was the list's and what was not, and the fair one written down) | 12-25 14:05 | — | `claude/list-bounded` from `claude/list-unheld-trial` with `claude/pace-in-fours-controller` and `claude/ask-depth-by-link` merged in; a draft PR into `claude/messages-by-metrics` | 12-27 12:00 |
 | LIST-BOUNDED-THEORY-REVIEW | 12-25 14:05 | LIST-BOUNDED-THEORY done | blind, §Reviews; not merged | 12-28 12:00 |
 | LIST-BOUNDED-TRIAL (the coordinating session, 12-25: the list with a small bound on what the server has begun, against the messages we ship) | 12-25 14:05 | LIST-BOUNDED-THEORY-REVIEW done | `claude/list-bounded`, lab code and rows | 12-29 20:00 |
