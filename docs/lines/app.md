@@ -76,6 +76,10 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   mapping, Capacitor's `@UiThread` reply), no reordering; the fix's review next.
   Owed: the same for computers (queued), the port to our worker (running), Valdi's custom view read.
 
+* **One real iPhone without owning one** (2026-12-25): [`../app/evidence/iphone-by-the-minute.md`](../app/evidence/iphone-by-the-minute.md),
+  twelve needs against five services and a phone of one's own; read, nothing opened; a borrowed iPhone and a Mac meet every need at $0,
+  no let phone reads the web process's memory; `claude/iphone-by-the-minute`, a draft PR into `claude/channels-joined`; its blind review next.
+
 ## Owed
 
 * The page's own WebTransport in each web view (queued); a change with a frame on the wire; any change on iOS, `.handover` on a `Network.framework` part among them; the
