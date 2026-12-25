@@ -10,11 +10,17 @@ fn main() {
         .map(PathBuf::from)
         .unwrap_or_else(|_| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../ingest/.build"));
     let path = build.join("payload");
-    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("ios") {
-        // lab/viewer-shell/ios/decode.sh's libdecode.a, dav1d and OpenJPH inside it.
+    let os = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
+    if os == "ios" || os == "android" {
+        // lab/viewer-shell/{ios,android}/decode.sh's libdecode.a, dav1d and OpenJPH inside it.
         println!("cargo:rustc-link-search=native={}", path.display());
         println!("cargo:rustc-link-lib=static=decode");
-        println!("cargo:rustc-link-lib=c++");
+        if os == "ios" {
+            println!("cargo:rustc-link-lib=c++");
+        } else {
+            println!("cargo:rustc-link-lib=c++_static");
+            println!("cargo:rustc-link-lib=c++abi");
+        }
         return;
     }
     assert!(path.join("libdecode.so").exists(), "no libdecode.so in {} — ingest/tools.sh", path.display());

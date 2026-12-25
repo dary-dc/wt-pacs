@@ -2,7 +2,7 @@
 name = "app-painter"
 version = "0.1.0"
 edition = "2021"
-description = "The native client's downloader, decode and painter behind C calls, for an app that paints under its page"
+description = "The native client's downloader, decode and painter behind C and JNI calls, for an app that paints under its page"
 
 [lib]
 crate-type = ["staticlib"]
@@ -14,3 +14,7 @@ serde_json = { workspace = true }
 tokio = { workspace = true }
 wgpu = "30.0.1"
 pollster = "0.4"
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni-sys = "0.3.1"
+ndk-sys = "0.6.0"
