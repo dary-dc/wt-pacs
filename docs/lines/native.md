@@ -19,10 +19,10 @@ measurement.
 
 ## In flight
 
-Finished entries leave this file; the longer 12-22 text: `git show f09556301:docs/lines/native.md`.
-* **The app in Rust alone** (2026-12-25, `claude/rust-app-trial`, PR 901): `lab/rust-app/`, one Slint window over the
-  core, its own lock; on CI's emulator and simulator the 1:1 crop exact, the fitted paint reported, the drag not followed
-  on Android ([`../native/evidence/rust-app.md`](../native/evidence/rust-app.md)). Owed: the drag's cause; the fix's review.
+Finished entries leave; the longer 12-22 text: `git show f09556301:docs/lines/native.md`.
+* **The app in Rust alone** (2026-12-25, `claude/rust-app-trial`, PR 901): `lab/rust-app/`, one Slint window, its own
+  lock; on CI's emulator and simulator the 1:1 crop exact, the fitted paint reported, the drag not followed
+  on Android ([`../native/evidence/rust-app.md`](../native/evidence/rust-app.md)). Owed: the drag's cause, the fix's review.
 * **Merged 2026-12-24:** the cases only a reconnect serves (#821, [`../native/evidence/reconnect-only-cases.md`](../native/evidence/reconnect-only-cases.md);
   owed: the owner's run of `lab/visit-report/pauses.py` on the deployment's reports); the memory rule that follows the device, a
   design (#820, [`../native/evidence/memory-that-follows-the-device.md`](../native/evidence/memory-that-follows-the-device.md); owed: peak resident memory by part, the phone test of its §5); phones first in the pages (#824).
@@ -32,7 +32,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   change ([`../native/evidence/network-callback-times.md`](../native/evidence/network-callback-times.md); owed: the phone's run);
   #765, `native-fill` closes on every exit (`client/native/tests/exit.rs`); #817 with #819, the server bound before it serves.
 
-* **A frame cut by the app link's loss** (2026-12-24, `claude/truncated-frame-owed`, draft PR into `claude/release-v0`):
+* **A frame cut by the app link's loss** (2026-12-24, `claude/truncated-frame-owed`, draft PR):
   the contract's `aCutIsTheSessionsLossOnlyAtItsEnd` and a downloader test; the trial's app carrier fixed on
   `claude/truncated-frame-owed-port` (`6204ea562`); the port's change visit rerun on `claude/truncated-frame-owed-run`.
 
