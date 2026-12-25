@@ -51,7 +51,8 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   emulator and two simulators, behaviour only, workflow `port-to-worker`; PR 870.
 * **The page untouched, its bytes on our own connection** (2026-12-25): [`../app/evidence/page-through-our-proxy.md`](../app/evidence/page-through-our-proxy.md),
   the web view's proxy to `lab/page-relay`, the emulator and the iOS 26.5 simulator, behaviour only, workflow
-  `page-through-our-proxy`; branch `claude/page-through-our-proxy`, a draft PR into `claude/app-docs-gather`.
+  `page-through-our-proxy`; PR 909. Reviewed: the server end's address and safety lines corrected in place
+  (no client authenticated; which address the server saw); its fix's review owed.
 * **The viewer in a Tauri app** (2026-12-25): [`../native/evidence/viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md)
   §Where the start stops, workflow `app-shell-tauri-arm`; PR 847.
 * **Not gathered:** `claude/paint-under-page-android` and `claude/webview-fetch-fill-cell` (their pages rest on client and
