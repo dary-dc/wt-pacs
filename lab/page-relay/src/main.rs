@@ -1,5 +1,5 @@
-//! The web view's proxy inside the phone: each `CONNECT` to the one origin it serves becomes one QUIC stream to the
-//! relay's end at the server, which opens the server's port and nothing else. docs/app/evidence/page-through-our-proxy.md
+//! The web view's proxy inside the phone: each `CONNECT` to an origin it serves becomes one QUIC stream to the relay's
+//! end at the server, which opens the matching one of its own ports and nothing else. docs/app/evidence/page-through-our-proxy.md
 
 use anyhow::{bail, Context, Result};
 use clap::{Parser, Subcommand};
@@ -35,19 +35,19 @@ enum End {
         /// SHA-256 of the server end's certificate, hex.
         #[arg(long)]
         cert_sha256: String,
-        /// The one `host:port` a CONNECT may name; any other is refused.
-        #[arg(long)]
-        origin: String,
+        /// A `host:port` a CONNECT may name, once each; any other is refused. The n-th is the server end's n-th target.
+        #[arg(long, required = true)]
+        origin: Vec<String>,
         /// A mutant: flip the byte at this offset of each tunnel's server-to-page bytes.
         #[arg(long)]
         alter_byte: Option<u64>,
     },
-    /// The server's end: each QUIC stream opens `target`, and only `target`.
+    /// The server's end: each QUIC stream opens the `target` its first byte numbers, and no other address.
     Server {
         #[arg(long, default_value = "0.0.0.0:4434")]
         listen: SocketAddr,
-        #[arg(long)]
-        target: SocketAddr,
+        #[arg(long, required = true)]
+        target: Vec<SocketAddr>,
     },
 }
 
@@ -62,7 +62,7 @@ async fn main() -> Result<()> {
             origin,
             alter_byte,
         } => phone(&listen, &server, &cert_sha256, &origin, alter_byte).await,
-        End::Server { listen, target } => server(listen, target).await,
+        End::Server { listen, target } => server(listen, Arc::new(target)).await,
     }
 }
 
@@ -84,7 +84,7 @@ async fn phone(
     listen: &str,
     server: &str,
     pin: &str,
-    origin: &str,
+    origins: &[String],
     alter_byte: Option<u64>,
 ) -> Result<()> {
     let server: SocketAddr = tokio::net::lookup_host(server)
@@ -110,14 +110,14 @@ async fn phone(
     });
     let listener = TcpListener::bind(listen).await?;
     note(format_args!(
-        "phone end on {}, origin {origin}, server end {server}",
+        "phone end on {}, origins {origins:?}, server end {server}",
         listener.local_addr()?
     ));
     for tunnel in 1u64.. {
         let (tcp, _) = listener.accept().await?;
-        let (dialer, origin) = (dialer.clone(), origin.to_owned());
+        let (dialer, origins) = (dialer.clone(), origins.to_vec());
         tokio::spawn(async move {
-            match carry(tunnel, tcp, &dialer, &origin, alter_byte).await {
+            match carry(tunnel, tcp, &dialer, &origins, alter_byte).await {
                 Ok((up, down)) => note(format_args!(
                     "tunnel {tunnel} closed, {up} B up, {down} B down"
                 )),
@@ -157,17 +157,18 @@ async fn carry(
     tunnel: u64,
     mut tcp: TcpStream,
     dialer: &Dialer,
-    origin: &str,
+    origins: &[String],
     alter: Option<u64>,
 ) -> Result<(u64, u64)> {
     tcp.set_nodelay(true)?;
     let target = connect_target(&mut tcp).await?;
-    if target != origin {
+    let Some(index) = origins.iter().position(|o| *o == target) else {
         tcp.write_all(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n")
             .await?;
         bail!("refused CONNECT {target}");
-    }
-    let (send, recv) = dialer.connection().await?.open_bi().await?;
+    };
+    let (mut send, recv) = dialer.connection().await?.open_bi().await?;
+    send.write_all(&[index as u8]).await?;
     tcp.write_all(ESTABLISHED).await?;
     note(format_args!("tunnel {tunnel} to {target} open"));
     let (from_page, to_page) = tcp.into_split();
@@ -221,7 +222,7 @@ async fn pipe(
     Ok(total)
 }
 
-async fn server(listen: SocketAddr, target: SocketAddr) -> Result<()> {
+async fn server(listen: SocketAddr, targets: Arc<Vec<SocketAddr>>) -> Result<()> {
     let cert = rcgen::generate_simple_self_signed(vec!["page-relay".into()])?;
     let der = CertificateDer::from(cert.cert.der().to_vec());
     let key = PrivateKeyDer::try_from(cert.key_pair.serialize_der()).map_err(anyhow::Error::msg)?;
@@ -238,11 +239,12 @@ async fn server(listen: SocketAddr, target: SocketAddr) -> Result<()> {
     ));
     config.transport_config(transport());
     let endpoint = quinn::Endpoint::server(config, listen)?;
-    note(format_args!("server end on {listen}, target {target}"));
+    note(format_args!("server end on {listen}, targets {targets:?}"));
     while let Some(incoming) = endpoint.accept().await {
+        let targets = targets.clone();
         tokio::spawn(async move {
             match incoming.await {
-                Ok(c) => serve(c, target).await,
+                Ok(c) => serve(c, targets).await,
                 Err(e) => note(format_args!("handshake failed: {e}")),
             }
         });
@@ -250,18 +252,22 @@ async fn server(listen: SocketAddr, target: SocketAddr) -> Result<()> {
     Ok(())
 }
 
-async fn serve(c: quinn::Connection, target: SocketAddr) {
+async fn serve(c: quinn::Connection, targets: Arc<Vec<SocketAddr>>) {
     note(format_args!(
         "connection {} from {}",
         c.stable_id(),
         c.remote_address()
     ));
     tokio::spawn(watch(c.clone()));
-    while let Ok((send, recv)) = c.accept_bi().await {
-        let id = c.stable_id();
+    while let Ok((send, mut recv)) = c.accept_bi().await {
+        let (id, targets) = (c.stable_id(), targets.clone());
         tokio::spawn(async move {
             let out = async {
+                let mut index = [0u8; 1];
+                recv.read_exact(&mut index).await?;
+                let target = *targets.get(index[0] as usize).context("no such target")?;
                 let tcp = TcpStream::connect(target).await?;
+                note(format_args!("connection {id} stream to {target} open"));
                 tcp.set_nodelay(true)?;
                 let (from_server, to_server) = tcp.into_split();
                 let (up, down) =

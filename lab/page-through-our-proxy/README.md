@@ -10,5 +10,6 @@ lab/page-through-our-proxy/run.sh OUT        # a booted emulator; the variables 
 python3 lab/page-through-our-proxy/visit.py read OUT/rows.jsonl
 ```
 
-`.github/workflows/page-through-our-proxy.yml` does it all on a push to `claude/page-through-our-proxy`. Behaviour only:
+`ios.sh OUT` is the same on a macOS runner (RUNTIME=, SEED=): a `WKWebView` whose data store names the proxy, open visits only.
+`.github/workflows/page-through-our-proxy.yml` does both on a push to `claude/page-through-our-proxy`. Behaviour only:
 no time from an emulator is a phone's.
