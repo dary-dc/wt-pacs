@@ -1,6 +1,6 @@
 # Release
 
-Last verified 2026-12-25 (§In flight, the gather; #873; longer: `7d564d6a4`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
+Last verified 2026-12-25 (§In flight, the gather; #873; the emulator's entry, done, at `9c7399ff8`; longer: `7d564d6a4`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
 and the demo deploy's state 2026-12-18 18:10 UTC. Finished entries
 go to git: to `71550b59b` by LINE-DOCS-RELEASE, each a line of
 `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`; since by LINE-DOCS-RELEASE-FIX-2 (its `map.md`);
@@ -84,9 +84,8 @@ tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no b
   12-24 (behind nginx a report counts the reader it names; schema 5 kept); review and host run owed; `BY-HAND.md` keeps
   them in the server: draft PR 818, run 51592451849 green.
 
-* **The release on an Android emulator** (2026-12-23, [evidence](../client/evidence/release-on-an-android-emulator.md)):
-  one fault, Wi-Fi's loss moving the page to the WebSocket; its fixes 759, 766 and 746 (`claude/release-gather-3`), then gathers 4 to 6
-  (PRs 782, 789, 816), in the release; 773 out (its check's read in `stacks_end_to_end.sh`).
+* **The build and deploy simplified** (12-25, the owner's yes to items 30, 32, 33, 35–39 of the what-stays list):
+  `claude/simplify-build-and-deploy`, draft PR into the release; its blind review owed.
 * **The reviewed changes gathered** (12-25, `claude/release-gather-7`, draft PR 854): 849 (the gate
   on PRs into the release), 825, 805, 817+819, 803, 765, 737, 756 (four ADRs), 784+793 (`main` by a PR, [evidence](../deploy/evidence/main-by-pr.md);
   owed: the ruleset, the owner's), 828, 830+835, 843, 798 (at its reviewed `59ecae3d8`); out: 736, its fix already in the release; 786, which needs #773. On the release's `851d5130c` (#873) 12-25, CI green.

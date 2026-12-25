@@ -309,8 +309,6 @@ if part product; then
   run 1 cargo test -p series-server --features telemetry --quiet -- --nocapture
   step "server: compiles without io_uring (the pool path alone)"
   run 1 cargo check -p series-server --no-default-features --all-targets --quiet
-  step "server: compiles with cert-compression"
-  run 1 cargo check -p series-server --features cert-compression --all-targets --quiet
   step "carrier: the resumable upload, mutual TLS, refusals, and the PCS's script through a proxy that cuts and stalls"
   run 1 cargo test -p carrier --quiet
   step "sender: the package build from an exam tree, and the sender through the carrier and the PCS's script"
@@ -352,7 +350,7 @@ if part product; then
     fi
     step "client: absence check (default bundle carries no telemetry)"
     run 1 bash client/scripts/check_telemetry_absent.sh
-    step "server: absence check (default release binary carries no Tap and no lab controller)"
+    step "server: absence check (default release binary carries no Tap and no lab lever)"
     run 1 bash server/scripts/check_telemetry_absent.sh
     step "absence check (the images and the default build carry no lab code)"
     run 1 bash scripts/check_lab_absent.sh
@@ -363,9 +361,6 @@ if part product; then
 fi
 
 if part lab; then
-  step "lab: each closed arm's patch still applies to server/"
-  run 1 bash -c 'for p in lab/disk-access-bench/arms/*.patch; do git apply --check "$p" || exit 1; done; echo "arms apply"'
-
   step "lab: the variant order and its predecessor split"
   run 1 node lab/order.test.mjs
   step "lab: the downloader-cost row counts each resume, a result without them refused"
@@ -431,9 +426,9 @@ if part lab; then
   step "lab: row 258's verdict rule"
   run 1 python3 lab/scripts/exec_gap_summary_test.py
 
-  step "lab: the lab crates' tests, the root's two and lab/'s workspace (their variants are part of the API)"
-  run 1 cargo test -p cc-classify -p server-telemetry --quiet
-  run 1 bash -c 'cd lab && cargo test --locked -p window-harness -p disk-access-bench -p telemetry-bench -p container-bench -p metadata-store --quiet'
+  step "lab: the lab crates' tests, the server's telemetry crate and lab/'s workspace (their variants are part of the API)"
+  run 1 cargo test -p server-telemetry --quiet
+  run 1 bash -c 'cd lab && cargo test --locked -p window-harness -p disk-access-bench -p telemetry-bench -p container-bench -p metadata-store -p cc-classify -p noise-ingest -p http3-get --quiet'
   step "lab: the Go and h3 clients compile"
   if command -v go >/dev/null; then
     run 1 bash -c "(cd lab/other-clients/go && go build -o /dev/null .) && (cd lab/page-open/h3-host && go build -o /dev/null .)"
@@ -441,9 +436,8 @@ if part lab; then
     skip "the lab's Go clients (lab/other-clients/go, lab/page-open/h3-host) — no go"
   fi
   run 1 cargo check --locked --quiet --manifest-path lab/other-clients/h3/Cargo.toml
-  step "lab: the server's lab features — the frame cache compiles, cubic-classify's wiring holds, the lab levers' tests pass"
+  step "lab: the server's lab features — the frame cache compiles, the lab levers' tests pass"
   run 1 cargo check -p series-server --features lab-frame-cache --all-targets --quiet
-  run 1 cargo test -p series-server --features lab-classify --quiet -- classify
   run 1 cargo test -p series-server --features lab-levers --quiet
   # The image workflow's lab tag, its features read from image.yml: lab/host/arms.sh's flags parse on that server.
   run 1 cargo test -p series-server --features "$(sed -n 's/.*SERVER_FEATURES="\([^"]*\)".*/\1/p' .github/workflows/image.yml)" --quiet -- lab_lever

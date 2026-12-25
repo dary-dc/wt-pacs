@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The default (non-telemetry) release binary carries no Tap, path sampler or controller trace, by symbol or literal,
-# no lab feature's controller (`lab-classify`) and none of `lab-levers`' flags.
+# and none of `lab-levers`' flags.
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
@@ -33,11 +33,6 @@ if grep -a -qE 'percentile_method|server_session|histogram-loglinear|rows_in_fil
   exit 1
 fi
 
-if grep -q 'cc_classify' <(nm -C "$BIN") || grep -a -q 'cubic-classify' "$BIN"; then
-  echo "FAIL: lab-classify's controller or flag found in default build" >&2
-  exit 1
-fi
-
 if grep -q 'transport::lab_levers' <(nm -C "$BIN") \
   || grep -a -qE 'force-pool-reads|hold-sessions|stall-after-bytes|segmentation-offload|send-window-follows-cwnd|send-window-bytes|initial-rtt-ms' "$BIN"; then
   echo "FAIL: a lab-levers flag found in default build" >&2
@@ -45,4 +40,4 @@ if grep -q 'transport::lab_levers' <(nm -C "$BIN") \
   exit 1
 fi
 
-echo "OK: no telemetry symbols, no lab controller and no lab lever in default build"
+echo "OK: no telemetry symbols and no lab lever in default build"

@@ -1,16 +1,15 @@
 # lab
 
 Measurement only, and the downloader's self-check (`harness/index.html`): no product crate depends on anything
-here, but behind a server feature that a default build leaves out (`cc-classify/` by `lab-classify`; the frame cache's `disk-access-bench/src/frame_cache.rs`). Each directory's README names what it needs past
+here, but behind a server feature that a default build leaves out (the frame cache's `disk-access-bench/src/frame_cache.rs`). Each directory's README names what it needs past
 `README.md` §Prerequisites: most AV1 cells the venv of `av1/requirements.txt` and the AV1 build, the shaped-link
 cells `sudo` for netem or a TUN device. Each directory reproduces a claim a doc
 cites; the doc holds the number, the directory holds how to get it. Variants are interleaved with
 `order.mjs` (`scripts/order.py` for shell), which the gate tests.
 
-The Rust crates no product feature names (`disk-access-bench/`, `container-bench/`, `window-harness/`,
-`telemetry-bench/`, `metadata-store/`) are this directory's own workspace, `Cargo.toml` with its own lock: build them
-from here (`cd lab && cargo build -p window-harness`), and the binaries land in the root's `target/` as before. Those a
-server feature names stay in the root's.
+The lab's Rust crates are this directory's own workspace, `Cargo.toml` with its own lock (its members list them):
+build them from here (`cd lab && cargo build -p window-harness`), and the binaries land in the root's `target/` as
+before. None is in the product's workspace or its image's build.
 
 | where | what |
 | --- | --- |
@@ -23,7 +22,7 @@ server feature names stay in the root's.
 | `decode-bench/`, `paint-floor/` | the decoder and the paint — `docs/decode/README.md` |
 | `stream-shape/` | the stream shape under loss — `docs/adr/stream-shape.md`, `docs/transport/transport-conclusions.md` |
 | `disk-access-bench/` | the server's read path — `docs/adr/disk-access.md` |
-| `cc-classify/` | `--congestion cubic-classify`'s controller (series-server `--features lab-classify`) and its rig — `docs/transport/transport-conclusions.md` §1, *Measured: CLASSIFY* |
+| `cc-classify/` | `--congestion cubic-classify`'s controller and its rig, run at `9c7399ff8` (its README) — `docs/transport/transport-conclusions.md` §1, *Measured: CLASSIFY* |
 | `telemetry-bench/` | what telemetry costs — `docs/adr/telemetry-*.md` |
 | `av1/` | AV1, the second codec: tools, exactness, bytes, decode and delivery — `av1/README.md` §The folders, by what they measure, `docs/av1/README.md` |
 | `network-mode/` | host networking against rootless publish through pasta, on a CI runner — `docs/transport/evidence/rootless-publish.md` |

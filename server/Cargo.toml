@@ -24,14 +24,9 @@ telemetry = ["dep:server-telemetry"]
 lab-frame-cache = []
 # Lab only: `--force-pool-reads`, `--hold-sessions`, `--stall-after-bytes`, `--segmentation-offload`. server/README.md.
 lab-levers = []
-# Lab only: `--congestion cubic-classify`, from lab/cc-classify. lab/cc-classify/README.md.
-lab-classify = ["dep:cc-classify"]
 # io_uring for a tile miss. Optional so a build without it still compiles, to the
 # pool path -- see docs/adr/disk-access.md.
 uring = ["dep:io-uring"]
-# RFC 8879 certificate compression. Off: it pulls brotli and zlib-rs into the tree and does
-# nothing until a peer offers the extension -- docs/ARCHITECTURE.md §What production adds.
-cert-compression = ["rustls/brotli", "rustls/zlib"]
 
 [dependencies]
 anyhow = { workspace = true }
@@ -63,7 +58,6 @@ socket2 = { version = "0.6", features = ["all"] }
 # `RttEstimator` reaches the congestion controller but quinn 0.11.11 does not re-export it;
 # the version is the one quinn itself resolves, so the types are the same.
 quinn-proto = { version = "0.11", default-features = false }
-cc-classify = { path = "../lab/cc-classify", optional = true }
 server-telemetry = { path = "telemetry", optional = true }
 
 [dev-dependencies]
