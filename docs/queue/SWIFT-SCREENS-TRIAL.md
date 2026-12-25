@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 13:47 UTC
-heartbeat: 2026-12-25 14:55 UTC
+heartbeat: 2026-12-25 15:16 UTC
 by: FCQtZ5Dg
-outputs: claude/swift-screens-trial, PR 885
+outputs: claude/swift-screens-trial f3654b362, PR 885
 
 ## Resume
 
@@ -19,3 +19,13 @@ outputs: claude/swift-screens-trial, PR 885
 2026-12-25 13:47 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. The recommendation stands on what it was read for; its cost is the screens written twice.
+`lab/swift-app/`: the Compose trial's Rust core unchanged (one `pub use` line) behind eight `extern "C"` calls and a hand-written `wtpacs.h`; a SwiftUI screen with the `CAMetalLayer` view; the plain visit ported from `Visit.kt`; `verdict.mjs` unchanged. Protocol pushed at `c7e4e3d60` before the counted run.
+Measured, CI runs 51797110249 at `734607e0e` and 51801297363 at `c0bb1464c` (bytes) (behaviour only, simulators): 6 of 6 plain visits pass (iOS 18.6 with Xcode 16.4; iOS 26.2 and 26.5 with Xcode 26.6). First, jump and scroll are exact to the byte, the fill is 56 of 56 exact, and the screen equals the paint. The paints' hashes equal the Compose trial's run 51312043180 line for line. Flipping one byte of a kept sample, or of a kept paint, turns the verdict red.
+Side by side: Swift has one hand-written binding and nothing generated; Compose on iOS has two generated (UniFFI's Swift 812 lines plus a 615-line header; Kotlin's 331-line export header). The app is 8.3 MB against 37.9 MB (simulator builds, 6.8 MB against 30.0 MB stripped). For the iPhone alone that is 395 lines of its own against Compose's 195 of its own plus 328 shared. The screen code is about the same size in each language (Swift 243, Kotlin 231). No thread is crossed in either; there are one and two language boundaries. Compose built unchanged with Xcode 26.6 too.
+Today's viewer has 13 controls neither trial has, about 860 lines in `client/viewer/` (listed with files and ranges). That list is the price of "every screen again".
+Found: `server/` on `claude/release-v0` does not build on macOS (`set_tcp_user_timeout`). PR 798 carries the fix, so no fix row; the trial serves from `0e00b66f4`, as the Compose trial did.
+Gate: `--quick --no-browser --parts lab` green here. The full gate needs wasm-pack, which this container lacks. CI's gate did not run.
+Outputs: `claude/swift-screens-trial`, draft PR 885 into `claude/release-v0`; `docs/native/evidence/swift-app.md`, its rows, one line of `docs/native/design.md`, the native line doc.
+Owner: whether one shared screen code is worth a heavier app and two generated bindings. Nothing here measured a phone.
