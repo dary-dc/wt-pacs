@@ -56,7 +56,12 @@ BOTH = [
      """    let _ = USER_TIMEOUT;"""),
 ]
 
+# Rust's Command finds System32's WSL `bash` before PATH's; Git's takes a drive letter only as a POSIX path.
+GIT_BASH = r'std::process::Command::new(r"C:\Program Files\Git\bin\bash.exe")'
 WINDOWS = [
+    *[(f"patched/{crate}/build.rs", 'std::process::Command::new("bash")', GIT_BASH)
+      for crate in ("quinn-proto", "quinn", "wtransport")],
+    ("scripts/patch_crate.sh", '  *) OUT="$2"', '  *) OUT="$(cygpath -u "$2")"'),
     ("server/src/media/frame_store.rs", """use std::os::unix::fs::FileExt;
 use std::os::unix::io::AsRawFd;""", WINDOWS_FILE_EXT),
     ("server/src/media/frame_store.rs", """    let wrote = file.write_at(&[0u8; 4096], 0);""",

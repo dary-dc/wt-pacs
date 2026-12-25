@@ -53,14 +53,6 @@ jobs:
           brew install coreutils gnu-sed
           echo "$(brew --prefix coreutils)/libexec/gnubin" >> "$GITHUB_PATH"
           echo "$(brew --prefix gnu-sed)/libexec/gnubin" >> "$GITHUB_PATH"
-      - name: tar that reads a drive letter as a path, as scripts/patch_crate.sh's OUT_DIR is (Windows)
-        if: matrix.system == 'win32'
-        run: |
-          mkdir -p "$RUNNER_TEMP/bin"
-          printf '#!/usr/bin/bash\nexec /usr/bin/tar --force-local "$@"\n' > "$RUNNER_TEMP/bin/tar"
-          chmod +x "$RUNNER_TEMP/bin/tar"
-          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-          which -a bash; ls -l /c/Windows/System32/bash.exe 2>&1 || true
       - name: xvfb (Linux)
         if: matrix.system == 'linux'
         run: sudo apt-get update -q && sudo apt-get install -y -q xvfb

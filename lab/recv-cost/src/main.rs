@@ -90,6 +90,7 @@ async fn read_frames(mut uni: web_transport_quinn::RecvStream, tx: tokio::sync::
 struct Fill {
     frames: Vec<(u32, Vec<u8>)>,
     ms: f64,
+    stats: quinn::ConnectionStats,
 }
 
 async fn fill(args: &Args, count: usize, endpoint: quinn::Endpoint) -> Result<Fill> {
@@ -121,8 +122,9 @@ async fn fill(args: &Args, count: usize, endpoint: quinn::Endpoint) -> Result<Fi
         frames.push(rx.recv().await.context("session ended")?.with_context(|| format!("after {} frames", frames.len()))?);
     }
     let ms = t0.elapsed().as_secs_f64() * 1e3;
+    let stats = quinn::Connection::stats(&session);
     session.close(0, b"done");
-    Ok(Fill { frames, ms })
+    Ok(Fill { frames, ms, stats })
 }
 
 #[tokio::main]
@@ -150,9 +152,12 @@ async fn main() -> Result<()> {
         let hex: String = ring::digest::digest(&ring::digest::SHA256, body).as_ref().iter().map(|b| format!("{b:02x}")).collect();
         exact += (hex == digests[i]) as usize;
     }
+    let s = &fill.stats;
     println!(
-        "{{\"frames\":{},\"exact\":{},\"bytes\":{},\"fill_ms\":{:.1},\"gro_segments\":{},\"socket_buffer\":{},\"apple_fast\":{}}}",
+        "{{\"frames\":{},\"exact\":{},\"bytes\":{},\"fill_ms\":{:.1},\"gro_segments\":{},\"socket_buffer\":{},\"apple_fast\":{},\
+         \"rx_datagrams\":{},\"acks_sent\":{},\"rtt_us\":{}}}",
         fill.frames.len(), exact, bytes, fill.ms, gro_segments, socket_buffer, cfg!(feature = "apple-fast"),
+        s.udp_rx.datagrams, s.frame_tx.acks, s.path.rtt.as_micros(),
     );
     Ok(())
 }
