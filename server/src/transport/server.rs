@@ -448,8 +448,7 @@ async fn serve_raw(connection: &quinn::Connection, handshake: quinn::ZeroRttAcce
     let link = Link::quic(session, control, None);
     let connection = connection.clone();
     let read = |tx| async move {
-        // Its `bool` is whether 0-RTT was accepted, also `false` when the connection ended uncompleted: hence the
-        // close reason. Fused, so a gate kept shut never polls it again.
+        // `false` also when the connection ended uncompleted, hence the close reason; fused: a shut gate stays shut.
         let mut handshake = Some(handshake.fuse());
         loop {
             let mut msg = read_fod_msg(&mut recv).await;

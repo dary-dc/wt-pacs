@@ -1,10 +1,10 @@
 # Release
 
-Last verified 2026-12-25 (#873); 12-24 (the second gather; longer: `7d564d6a4`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
-and the demo deploy's state 2026-12-18 18:10 UTC. Finished entries
+Last verified 2026-12-25 (#873); 12-24 (the second gather; longer: `7d564d6a4`); 12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
+and the demo deploy's state 12-18 18:10 UTC. Finished entries
 go to git: to `71550b59b` by LINE-DOCS-RELEASE (`git show 71550b59b:docs/lines/release.md`), each a line of
 `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`; since by LINE-DOCS-RELEASE-FIX-2 (its `map.md`);
-the demo's fixes (PRs 567 to 580) at `2e57ee97a` (2026-12-23). §V0 and PR 509's
+the demo's fixes (PRs 567 to 580) at `2e57ee97a` (12-23). §V0 and PR 509's
 body by RELEASE-SUMMARY (its status file on `claude/work-ledger`).
 
 ## Plan
@@ -26,7 +26,7 @@ small enough that every open item has an owner and a next step.
   stays out of product functions.
 * 2026-10-28: wt-pacs's choices are the owner's; the PCS's are its team's, so the two may differ by design (XXH3
   here, BLAKE3 at the PCS).
-* 2026-11-04, corrected 2026-11-11: nothing reaches `main` uncleaned. An experiment still in use stays on its line's
+* 2026-11-04, corrected 11-11: nothing reaches `main` uncleaned. An experiment still in use stays on its line's
   unified branch, which reaches `main` only once clean; one no longer in use is removed with a commit and recovered
   from history if needed again (`git log --diff-filter=D -- <path>`), not from a kept branch or tag (the 11-04 text
   said an `archive/<name>` tag and an index line). `lab/` on `main` is the measurement harness only: product code
