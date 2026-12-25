@@ -457,3 +457,55 @@ and 15, 57 of them, and read which web engine each one carries. Android 14's ima
 15's carry 124; none carries 120 to 123, and Google's archive of test builds does not reach back that far either. So
 this cannot be seen on an emulator: the claim that the slider lies flat on those versions stays a reading of the
 documentation until someone checks it on a real phone with such a version. Nothing in the product changes.
+
+## Protocol 5, `serverCertificateHashes` without trust (n12 by hashes): pre-registered 2026-12-25 03:25 UTC
+
+*By the session that builds and runs it, before any counted run; its commit is cited in the result. Behaviour only.*
+
+**Decides** whether a page on iOS 26.5 dials our server by `serverCertificateHashes` alone, the way the product dials a
+pinned host (`client/transport/ts/session.ts`), which §Results 2 and 3 left unanswered (the run's CA was trusted in
+every arm). Each outcome and what it leads to:
+
+* **ready without the CA**, a wrong hash refused: the hash alone admits the session; an app on iOS can dial a host with
+  a short-lived certificate of its own, no system-trusted certificate needed;
+* **refused without the CA**, ready with it: WebKit or Network.framework asks for trust as well; an app on iOS needs a
+  certificate the system trusts (or the app's own trust), and the product's pinned dial does not serve iOS;
+* **a wrong hash ready** with the CA: the hash is not what decides; the session was taken by trust.
+
+**Source** (read 2026-12-25, quoted verbatim): WebKit `Source/WebKit/NetworkProcess/webtransport/cocoa/
+NetworkTransportSessionCocoa.mm` at `WebKit-7624.2.5.10.5` (`7ec8e37dc577`), the tag nearest the 26.5 runtime's
+`WebKit.framework` 8624.2.5.10.4 (§Results 2 and 3; the run records it again). The TLS options set
+"sec_protocol_options_set_verify_block(securityOptions.get(), makeBlockPtr([" (229), whose block calls
+"didReceiveServerTrustChallenge(*connectionToWebProcess, url, hashes, pageID, clientOrigin, trust, completion);" (245);
+there, "if (!hashes.isEmpty())" (127) "return completion(leafCertificateMatchesWebTransportHash(trust, hashes));" (128),
+which hashes the leaf, "if (!hashMatches)" (101) returns false, and else checks only the validity, "if (validityPeriod <= 0
+|| validityPeriod > twoWeeks)" (119). With no hash, the challenge goes to the app:
+"protectedAuthenticationManager()->didReceiveAuthenticationChallenge(" (185), the web view's delegate. **Theory**: with a
+hash, neither the keychain nor the app's delegate is asked; the hash and a validity of at most 14 days decide.
+
+**Fixture.** The job of §Protocol 2 (a `macos-26` runner, the newest Xcode, the iOS 26.5 runtime, iPhone 16), one
+server, `series-server-listed` (the product, udp 4434, 32 frames of 1 MiB, `--allow-origin` for `probe://app`,
+`https://probe-host.test:8443` and `http://localhost:8080`), the leaf of `certs.sh` (P-256, 10 days). Two simulators
+booted side by side from one runtime: **`bare`**, the CA never added; **`ca`**, the CA added as before (the control).
+`trust-store.txt` lists each simulator's `TrustStore.sqlite3` rows (SHA-1) after boot and after the loads: `bare` must
+show the CA absent, `ca` present (the check's own control); a `bare` showing it present voids the run.
+
+**Routes**, each on both simulators: **I-app** (the app's own `probe://` page; its row reaches the Mac by the app's native
+report if its POST fails); **I-net** (the https page, loaded on `bare` through the app's own trust of the bundled CA,
+which the source above says a hashed dial does not consult); **Safari** from `http://localhost:8080`, a page that needs
+no trust (*theory*: WebKit counts `localhost` as a secure context; the row records `isSecureContext`, and if it is false
+the Safari cell is named not run). **Hashes**: the leaf's (`right`) and a SHA-256 of other bytes (`wrong`). **The
+case** `series` with `fallback=0`: `TransportSession.connect` with the hash only, no attempt by trust; frames 0 to 31,
+each SHA-256 compared. **Rounds** three; in each, the twelve simulator × route × hash loads in a seeded order (seed
+20261227 + round).
+
+**Predictions** (*theory*, the source above; each says what refutes it):
+
+| | prediction | refuted by |
+| --- | --- | --- |
+| H1 | `bare`, `right`: ready and 32 frames exact, I-app, I-net and Safari | a refusal on any route |
+| H2 | `ca`, `right`: the same (the control; §Results 2 and 3's cells) | a refusal |
+| H3 | `wrong`, both simulators: refused, `WebTransportError`, no frame | a `ready` |
+
+A load the tools fail (no row, a build fault, the trust store unreadable) is a setup fault, fixed and rerun, its rows
+kept raw and counted for nothing.
