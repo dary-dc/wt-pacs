@@ -1,0 +1,193 @@
+# Our own QUIC against the standard clients of HTTP/3, HTTP/2 and WebSocket, beside the page's WebTransport
+
+*Pre-registered 2026-12-25 by the session that builds and runs it (the brief's, no other session at hand); its review
+is blind (§8). **The protocol; what is measured is in §11 alone.** Every prediction is **theory** (arithmetic marked
+**derived**); a number from a run cites its file. This page is pushed before the first counted row, and the run cites
+the commit that holds it. An amendment goes in before a counted row or not at all.*
+
+## 1 · The decision
+
+**Does our own transport earn its code in an app, or would a standard client of a standard protocol do as well?** The
+direction under study keeps the page whole and makes the transport native (the owner, 2026-12-25); the native part is
+smaller if the system's or a common library's client can carry the frames.
+
+| outcome, per lossy link form (§4) | what it leads to |
+| --- | --- |
+| **A.** On at least one of F, J, G, **every** standard arm (NH3, NH2, NWS) is `worse` than NQ in both runs | our own QUIC earns its code on that form: it beats the best standard client by more than the bar (`aa_rule.py`, 5 %) on a metric a reader meets |
+| **B-X.** A standard arm X is `tie` or `better` than NQ on F, J **and** G, in both runs | a standard client of X's protocol does as well on that form: the app could carry the frames on the system's or a common library's X client (§3 names which, on which phone), with less of ours to keep |
+| **C.** Anything else | not decided on that form; the cells are named |
+
+Across forms: A on any lossy form keeps our QUIC for that form, scoped to it; B-X on every lossy form says X's standard
+client ties ours on this rig. **NQS** (§5) is not a standard arm: it is our wire with the HTTP arms' abort, and is read
+beside A and B as what our QUIC could do at an ask with a client change. Its verdicts never make an outcome.
+
+**The network change is not decided here.** "Or does at a network change what none of them does" (the brief) needs a
+change of network; on a Linux runner this page has none. §3 says from sources what each platform's client promises at
+a change, and a row on the Android emulator measures it (§10).
+
+**The page's WebTransport** (WT, the browser's) runs in the same rounds on the same runner: the bar to be at least as
+good as. Its comparison is reported (§8, the second reading), and makes no outcome.
+
+## 2 · What is on file, and is not repeated
+
+* [`exact-frames-under-loss.md`](exact-frames-under-loss.md) §11 (2026-12-22, Chrome 158, the same forms, relay and
+  series): the browser's arms. On every lossy form WT ties H3 on F and beats H2 and WS at 150 ms; **every `fetch` arm
+  beats WT on J, ×0.30–0.55**, because an ask on WebTransport waits behind what the fill had already written, which an
+  HTTP abort throws away (*theory* there); G mixed. Its rows are this page's comparison for the browser's H2, H3 and WS
+  arms and are not redone: a row from another machine is never set beside one of this run (§9).
+* The same page: **quinn's `bbr` overflows the relay's 100 ms queue at 150 ms on every visit** (about half its packets
+  dropped at the queue), the kernel's `bbr` about 3 %. Every QUIC arm here is served by quinn's `bbr`, every TCP arm by
+  the kernel's, so the same confound holds and is named in every TCP cell.
+* [`../../WIRE.md`](../../WIRE.md) §The raw QUIC mapping and §An ask during a fill: the raw QUIC session is served by
+  the WebTransport path's code; an ask ends the running fill, and the client re-asks the rest.
+* [`../../client/evidence/native-client-wire-parity.md`](../../client/evidence/native-client-wire-parity.md): a cold
+  fill's first frame over raw QUIC ties WebTransport's (+0.6 and +1.1 ms at 20 and 50 Mbit/s, inside the A/A).
+* [`connection-migration.md`](connection-migration.md), [`migration-mechanics.md`](migration-mechanics.md),
+  [`apple-network-change.md`](apple-network-change.md): what each stack does at a change of network (§3 quotes them).
+
+## 3 · The standard clients on the phones, from sources (theory)
+
+| phone | client | HTTP/3 | HTTP/2 | WebSocket | at a change of network, as documented |
+| --- | --- | --- | --- | --- | --- |
+| Android 14+ | **HttpEngine** (`android.net.http`, API 34) | yes | yes | no class for it (`connection-migration.md`: "The package's classes (`HttpEngine`, `UrlRequest`, `BidirectionalStream`, …) include no WebTransport") | `setDefaultNetworkMigration`: "If enabled, active QUIC connections will be migrated onto the new network when the platform indicates that the default network is changing."; the default is "platform default value", not stated (*document*, quoted in `connection-migration.md`) |
+| Android | **Cronet** (the same stack as a library) | yes | yes | no | the same options; "// Explicitly disable network-change migration on Cronet." (`url_request_context_config.cc`, tag `160.0.8195.60`, *source code*, quoted there) |
+| Android | **OkHttp** (`square/okhttp` README, master, read 2026-12-25) | **no**: its list of specifications names "HTTP/1.1 - RFC 9112", "HTTP/2 - RFC 9113", "Websockets - RFC 6455", and no HTTP/3 | yes | yes | "OkHttp perseveres when the network is troublesome: it will silently recover from common connection problems." A recovery is a new connection (*theory*: no migration over TCP) |
+| iOS | **URLSession** | yes (WWDC22 10078's code, "Enable connection migration on URLSessionConfiguration for HTTP/3") | yes | `URLSessionWebSocketTask`, "A URL session task that communicates over the WebSockets protocol standard.", iOS 13.0 (Apple's reference, read 2026-12-25) | `multipathServiceType = .handover`: "Using connection migration eliminates those stalls." (WWDC22, quoted in `connection-migration.md`); for TCP, Multipath TCP, which "requires the destination server to have Multipath TCP enabled" (`candidate-discovery.md`); whether `URLSessionWebSocketTask` honours it is *not found* there |
+| iOS | **Network.framework** | QUIC (`NWProtocolQUIC`) | — | yes | `NWParameters.MultipathServiceType.handover`: "Enable multipath, but only use other interfaces when the primary interface is lost." |
+
+**What the Linux arms stand for (theory).** HttpEngine and Cronet are Chromium's network stack, the one that carried the
+browser's H2 and H3 arms on file; without the renderer, the worker and their copies, a native app on them would be
+nearer this page's NH3 and NH2 at the wire than the browser's arms are, if the stack and not the page made the
+difference. No Rust client here is Cronet's, OkHttp's or URLSession's: NH3, NH2 and NWS are **common libraries of the
+protocol** (hyperium `h3`, `h2`, tungstenite), each set as §5 says, against the same servers. A tie here says the
+protocol and a standard library do as well on this rig; which platform client does as well on a phone is the row of
+§10's question.
+
+## 4 · Link forms
+
+[`exact-frames-under-loss.md`](exact-frames-under-loss.md) §4, unchanged: the relay `lab/scripts/link_impair.py --tun`,
+20 Mbit/s each way, a 100 ms tail-drop queue, loss each way; `c40`, `c150` (clean: the brief's clean form, the run's
+control), `r1-*`, `r3-*` (iid 1 and 3 %), `b1-*`, `b3-*` (bursty, mean run 4), at 40 and 150 ms RTT. One relay
+process a visit.
+
+## 5 · Arms, each at its best
+
+One runner a form, one series, the same envelopes. The servers are those of the page on file: the release's
+series-server with this branch's `lab-get` path (`8b550fc82`, ported), and the web image's nginx 1.29.8. Every native
+client is `lab/native-arms` (`lab/htj2k-transports/README.md` §Native arms), grants **6 MB a stream and 15 MB a
+connection** (Chromium's QUIC defaults, which `client/native` grants), pins the certificate by its SHA-256, and runs on
+the driver's two cores.
+
+| arm | client | server | why this is its best |
+| --- | --- | --- | --- |
+| **NQ** (reference) | raw QUIC on `wt-pacs/1`: `stream_frames 0..15` on the control stream, a server uni a frame; at a jump `request_frame 40`, and the fill's remainder re-asked on frame 40's head, from its first frame with no byte yet | `--raw-quic`, defaults (`bbr`, one uni a frame, asks ranked above the fill) | the product's wire and server as they ship, without the browser |
+| **NQ′** | NQ again | the same | the A/A arm |
+| **NQS** | NQ, and an ask first stops (`STOP_SENDING`) every media stream open before it; the remainder re-asked from its first frame not whole | the same | our wire with the HTTP arms' abort: what the server had written for the fill is not sent. Not a standard arm (§1) |
+| **NH3** | hyperium `h3` 0.0.8 on quinn, the fill shape of `fetch-session.ts`: one ranged `GET` of the fill; a jump aborts it (the request stream dropped, so `STOP_SENDING`), `GET`s frame 40, and on 40's head `GET`s the rest from the first byte not received | the `lab-get` path: HTTP/3 on its own quinn endpoint from the same `TransportTuning`, so `bbr` | the fill shape measured fastest for an ask during a fill (§2); the server's own controller |
+| **NH2** | the `h2` crate 0.4 over tokio-rustls, TLS 1.3, `TCP_NODELAY`, the stream window 6 MB and the connection window 15 MB; the fill shape | nginx, HTTP/2, TLS 1.3, `tcp_nodelay on`, kernel `bbr`, `tcp_notsent_lowat` 16384 (as §5 on file) | a stock server tuned for priorities; the client's windows the browser's QUIC ones (*not read*: Chromium's HTTP/2 windows) |
+| **NWS** | tungstenite 0.28 over tokio-rustls, `TCP_NODELAY`; FoD as text messages, envelopes as binary messages; the remainder re-asked on 40's head from its first frame with no byte yet | `--websocket`, kernel `bbr` and `tcp_notsent_lowat` as NH2 | the product's own fallback without the browser |
+| **WT**, **WT′** | the page, the release's downloader in headless Chrome, as on file | as NQ but for `--raw-quic`, not given | the bar; its own A/A |
+
+**Not an arm, and why.** OkHttp, HttpEngine, Cronet and URLSession do not run on Linux runners in this build (§3, §10);
+stock nginx over HTTP/3 (its sender cannot be set, `exact-frames-under-loss.md` §5); a second QUIC controller.
+
+## 6 · Cells and metrics
+
+[`exact-frames-under-loss.md`](exact-frames-under-loss.md) §6's visits and metrics, unchanged: **plain** (frames 0–15,
+34.3 MB) and **jump** (frame 40 asked when frame 4 lands). *t₀* is the client's start, the dial included; a time ends at
+a frame's last byte. **F** (the fill), **J** (the jump), **G** (the largest wait between in-order completions) decide;
+F0, JF, G99 inform. Added here, informing only:
+
+* **B** and **BJ**, bytes sent per byte needed (the relay's `server->client` offered over the frames' envelopes), as
+  [`sent-bytes.md`](sent-bytes.md) defines them for the harness.
+* **CPU**, plain visits: the client process's user and system time over the visit plus the server process's
+  (`clientCpuMs + server.cpuMs`, ms). A native arm only: a browser's processes are not counted. *Theory*: this is a
+  Linux x86 runner's, never a phone's.
+
+## 7 · Predictions (theory), and what refutes each
+
+Ratios are the arm's to NQ in the same round; < 1 is faster. A prediction **holds** when the median ratio lies in its
+band, else it is a **miss**. NQ′ ties NQ everywhere.
+
+**NQ's own times (derived).** NQ is WT's server path with another client: F ≈ 14.5 s at 40 ms and ≈ 15 s at 150 ms; J
+as WT's on file, 1.8–2.2 s at 40 ms and 3.1–3.9 s at 150 ms, since what J waits behind is the server's written fill
+(§2), not the browser.
+
+| arm | F | G | J | why (theory) |
+| --- | --- | --- | --- | --- |
+| WT | ×0.97–1.05 | ×0.9–1.2 | ×0.9–1.15 | the same server and sender; the browser adds its hops and a worker, milliseconds against seconds |
+| NQS | ×0.97–1.03 | ×0.95–1.10 | ×0.3–0.6 | the stop throws away what was written, as an HTTP abort does; the remainder then waits for 40 |
+| NH3 | ×0.97–1.03 | ×0.95–1.5 at 150 ms, ×0.9–1.1 at 40 ms | ×0.3–0.6 | as the browser's H3 to WT on file: the same quinn sender; one fill stream waited longer at 150 ms there |
+| NH2 | ×1.0–1.06 at 40 ms, ×1.04–1.25 at 150 ms | ×0.65–1.0 at 150 ms, ×0.9–1.2 at 40 ms | ×0.3–0.6 | as the browser's H2 to WT: the kernel's sender meets the queue unlike quinn's (§2) |
+| NWS | as NH2 | as NH2 | ×0.45–1.0 | as the browser's WS to WT: the server reads an ask between frames |
+
+**So the lean (theory): outcome C on every lossy form.** No A, since NH3 and NH2 beat NQ on J; no B-NH3, if NH3's G is
+`worse` at 150 ms as the browser's H3 was; at 40 ms **B-NH3 is possible**, if its G ties there. **What refutes the
+lean**: any standard arm `tie` or `better` on F, J and G on a 150 ms lossy form (a B there), or NQ `better` than every
+standard arm on a decision metric (an A); NQS's J outside ×0.3–0.6 (the ask's wait is then not what the fill had
+written); WT's J outside ×0.9–1.15 (the browser, not the server, would then make the page's J).
+
+**CPU (theory, a runner's).** The TCP arms leave acknowledgement, segmentation and retransmission to the kernel, which
+the process times do not count, so NH2 and NWS below NQ, ×0.5–0.9; NH3 against NQ ×0.9–1.2 (the same quinn on both
+ends, HTTP/3's framing). Reported, not decided.
+
+## 8 · The rule, fixed before any row
+
+**Checks**, as [`exact-frames-under-loss.md`](exact-frames-under-loss.md) §8, each with a mutant that must fire on a
+runner before any counted row (plan mode `mutants`, the form `b3-150`, one round):
+
+1. **The controller**: `congestion=bbr` on the banner's `transport=` (and `lab_get=` for NH3); `ss -tin` reads `bbr`
+   on the server's sockets every NH2 and NWS visit. Mutant `cubic` on NH2 and NWS.
+2. **The loss, each way**: as on file. Mutants `ge-r-100` and `one-direction-log` on NQ.
+3. **The protocol**: every native visit records the ALPN its client negotiated (`wt-pacs/1`, `h3`, `h2`) or
+   `websocket`, and NWS's server socket the upgrade; otherwise `VOID`. A native client cannot fall back, so this check
+   has no mutant here; on file it had `no-force-quic`.
+4. **The jump took effect**, for every arm whose jump aborts or stops the fill (NQS, NH3, NH2): frame 40 lands before
+   every fill frame owed at the ask but the one then in flight. Mutant `ask-after-fill`: the client holds its ask until
+   the fill is whole.
+5. **The bytes**: every frame of a native visit equal, byte for byte, to its envelope in `series.bin`; a browser
+   visit's decoded samples against the series' XXH3-64 as on file. Mutant `digest`: one byte of frame 0's expected
+   envelope flipped, on every native arm.
+
+**Order.** Per form, a Williams square over the eight arms (`lab/order.mjs`), **eight rounds a run, one period**; in
+each round the arms' plain visits, then their jump visits, in the square's order; 10 s idle between visits; a relay a
+visit with its seed from form, run, round, arm and kind. **Two runs** a form, each one job on its own runner.
+
+**Pilot.** Two rounds a form, not counted: the visit timeouts, three times the slowest arm's pilot median per kind,
+written to `lab/htj2k-transports/native-timeouts.json`; check 2 pooled. A visit at the limit is a `TIMEOUT` at the
+limit; a link failure is `failed`, counted as a `TIMEOUT` (on file, the build's reading).
+
+**The verdicts.** `lab/htj2k-transports/summary.py --ref NQ` over both runs' rows: `aa_rule.py` at `--bar 0.05`, run 2
+as `--confirm`, NQ′ the A/A, per form and metric (F, J, G; F0, JF, B, BJ and CPU inform). The outcome of §1 from F, J
+and G. **The second reading**, the bar: `summary.py` with WT and WT′ as reference over the same rows, each native
+arm's verdict against the page's WebTransport.
+
+**Where the host saturates.** As on file: a visit whose busiest core passes 95 % over the visit is `VOID`; a form over
+25 % `VOID` is read strict and round-paired. Nothing is claimed past 20 Mbit/s or the runner's four cores.
+
+## 9 · Fixtures and limits, set now
+
+* **Series**: `dbts_b1`, HTJ2K lossless through the ingest, frames 0–15 (34 277 351 B of codestream) and 40 (2 123 432 B),
+  as on file (`lab/htj2k-transports/fixture.sh`); the run takes the cached series and refuses other sizes.
+* **Runner**: GitHub-hosted `ubuntu-24.04`, 4 vCPU; a form is one machine and **nothing is compared across machines**,
+  so no ratio here is set beside one on file, and no time here is a phone's.
+* **Link**: the relay's model only, 20 Mbit/s, a 100 ms tail-drop queue; quinn's `bbr` overflows it at 150 ms (§2).
+* **Clients**: Rust libraries on Linux, none of them a phone's platform client (§3); the browser is Chrome as the runner
+  ships it (158 on file), headless.
+* **Not covered**: a change of network (§10), a phone's radio, other series, many viewers on one server, a CDN.
+
+## 10 · For the owner, in plain words (before the run)
+
+An app that keeps our page and makes only the transport native has to choose what that transport is: our own QUIC,
+which we wrote and must keep, or a standard protocol whose client the phone already has. This run puts our QUIC client,
+and clients of HTTP/3, HTTP/2 and WebSocket from common libraries, side by side on the same lossy links, with the
+page's own WebTransport in the same rounds as the bar. If a standard client is as fast on the fill, the jump and the
+longest wait, the app can lean on it and keep less of ours. Theory expects no clean answer: the HTTP clients should win
+the jump because they can throw away what the server had queued, and lose the fill at long round trips. A variant of
+our own client that does the same throwing away is in the run, to tell the transport from the shape of the ask. What
+happens when the phone changes network is not measured here: the platform's clients make different promises (above),
+and a row on the Android emulator is owed for that.
+
+## 11 · Results
+
+None yet.
