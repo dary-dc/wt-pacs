@@ -87,7 +87,6 @@ COPY lab/frame-clock ./lab/frame-clock
 COPY lab/paint-settle ./lab/paint-settle
 COPY deploy/web-files.sh ./deploy/
 ARG WEB_SET=product
-ARG VIEWS=view
 RUN client/transport/ts/build.sh --product && deploy/web-files.sh /web
 
 # ---------------------------------------------------------------- web

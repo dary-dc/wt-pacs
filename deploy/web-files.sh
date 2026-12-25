@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 # Copies what the viewer loads, and nothing else, into DEST/client (and, for dev, DEST/lab): the web image's root and --local's.
 # The clients' builds are not among them: the image builds its own (TS's build.sh --product, the wasm stage's pkg/).
-# WEB_SET=product|dev and VIEWS, the view candidates carried, as the Containerfile's build arguments: deploy/README.md §Dev and prod images.
+# WEB_SET=product|dev, as the Containerfile's build argument: deploy/README.md §Dev and prod images.
 # usage: deploy/web-files.sh DEST
 set -euo pipefail
 WEB_SET="${WEB_SET:-product}"
-VIEWS="${VIEWS-view}"
 DEST="$(mkdir -p "$1" && cd "$1" && pwd)"
 cd "$(dirname "$0")/.."
 # paint/reference.js loads on a view's `valueAt`; the viewer check's modules are lab/'s, which only a dev image serves.
@@ -14,14 +13,8 @@ FILES=(
   client/transport/cache.js client/transport/consumer.js client/transport/downloader.js client/transport/wasm/session-adapter.js
   client/decode/*.js client/decode/wasm/build/manifest.sha256 client/decode/wasm/built
   client/paint/paint-worker.js client/paint/voi.js client/paint/reference.js
+  client/view/clock.js client/view/controller.js client/view/presets.js client/view/store.js client/view/view.js client/view/view-worker.js
 )
-[[ -n "${VIEWS// }" ]] || { echo "web-files.sh: VIEWS names no view candidate" >&2; exit 2; }
-for view in $VIEWS; do
-  case "$view" in
-    view) FILES+=(client/view/clock.js client/view/controller.js client/view/presets.js client/view/store.js client/view/view.js client/view/view-worker.js) ;;
-    *) echo "web-files.sh: no view candidate \"$view\"; one of: view" >&2; exit 2 ;;
-  esac
-done
 # What head.js's lab gate imports, and the rig's paint settles; each is also let through both ignore files (.containerignore).
 case "$WEB_SET" in
   product) ;;

@@ -423,7 +423,7 @@ checks the start's files and the server's arguments, and `check_equivalence.sh -
 | `TLS_PORT` | `443` | the host port published for web's 443 |
 | `RESTART_AFTER` | `9d` | with no `TLS_DIR`, the server exits after this and is restarted with a new certificate; a supplied certificate runs with no timer |
 | `CLIENT` | `ts` | the client the page loads, `ts` or `wasm`, named in the transport file; a restart switches it ([`../docs/CLIENTS.md`](../docs/CLIENTS.md) §Choosing the client) |
-| `SERVER_FEATURES`, `WEB_SET`, `VIEWS` | prod's | build arguments: §Dev and prod images |
+| `SERVER_FEATURES`, `WEB_SET` | prod's | build arguments: §Dev and prod images |
 | `REGISTRY` | `docker.io/library` | where the pinned base images are pulled from: a mirror serves the same digests |
 | `MEMLOCK` | `67108864` (64 MiB) | the server's locked-memory limit, soft and hard, which its rings are charged to (§Container settings) |
 | `NOFILE` | `65535` | the server's open-file limit, soft and hard; a ring holds one (two until row 250) |
@@ -479,7 +479,7 @@ A dev server compiled this way is the same command with `--features "telemetry l
 
 ## Dev and prod images
 
-One `Containerfile`, three build arguments, two pairs of images. `.github/workflows/image.yml` builds both on every push
+One `Containerfile`, two build arguments, two pairs of images. `.github/workflows/image.yml` builds both on every push
 to `claude/release-v0` and pushes prod at `<commit>` and dev at `<commit>-dev`; `lab/host/deploy.sh <commit> … stats`
 runs the dev pair. They are built once, for the release commit: when `main` moves, `.github/workflows/main-images.yml`
 runs `deploy/name-main-images.sh`, which finds the `claude/release-v0` commit with `main`'s tree whose four images
@@ -491,10 +491,8 @@ has ended fails so too; run the job again once it has.
 | --- | --- | --- |
 | `SERVER_FEATURES` | empty: `uring` alone | `telemetry lab-levers lab-classify lab-frame-cache`, each off at run time until its variable or flag |
 | `WEB_SET` | `product`: `deploy/web-files.sh`'s page files | `dev`: the same files, plus the seven `lab/` modules `client/viewer/head.js`'s lab gate imports, served at `/lab/` |
-| `VIEWS` | `view` | `view` |
 
-`VIEWS` names the view candidates an image carries, by their directory under `client/` (today one, `client/view/`, the
-worker decoders); `web-files.sh` refuses a name it has no file list for. Both images carry every transport client
+Both images carry the one view, `client/view/` (the worker decoders), and every transport client
 (`ts`, `ws`, `wasm`): the WASM client is a product path, switched to by `CLIENT=wasm` and a restart, no new image
 ([`../docs/CLIENTS.md`](../docs/CLIENTS.md)).
 
