@@ -81,6 +81,9 @@ Tests, each mutated (the change taken out, the test seen to fail, 2026-12-25), a
 | `an_address_token_lifts_the_cap_on_an_early_answer` | a reader holding a token gets the whole 64 kB frame before the handshake completes | change 3 removed | yes: no whole frame |
 | `an_address_token_spares_a_crowded_servers_retry` | past half the per-address bound, a dial with a token meets no Retry, one without does | change 3 removed | yes: a Retry |
 
+Redone 2026-12-25 after `claude/release-v0`'s merge (`303c645f0`), on `9694bb2db`: each mutation fails the tests named
+for it, change 1's four more, change 2's also the token test; unmutated, the six pass.
+
 ## Results, 2026-12-25 (*measured*: counts of round trips)
 
 Run by the building session, `lab/scripts/zero_rtt_cells.sh <arms> <out> 5 100`, after the protocol's push
