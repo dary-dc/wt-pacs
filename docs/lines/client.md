@@ -30,7 +30,7 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 #828 (Apple devices counted), #798 (schema 6, [`breaks-by-cause.md`](../client/evidence/breaks-by-cause.md)).
 12-25: early controls, slice kept (#862, in #873).
 12-25: the ask-during-fill red was its wait ([evidence](../client/evidence/fill-stops-after-ask.md)): `claude/fill-not-asked-again-flake`, PR 872.
-12-25: `askDepth` by the link, no NaN: PR 839.
+12-25: `askDepth` by the link, no NaN: PR 839; floor 2 unsettled, PR 874 closed.
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751) in `claude/release-gather-5`.

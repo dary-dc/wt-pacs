@@ -928,7 +928,7 @@ and since 2026-10-03 sends every ask at once (the client window removed, [`adr/c
 A FIFO server serves an order sent whole as it was sent, and nothing takes it back. The downloader would keep the
 want and send only `D_min` of it ahead, re-reading it at each new want: what is not yet sent reorders for nothing. Reader speed sets how far the want
 reaches and its split (draft 5), never `D_min`, which stays the link's (that ADR's correction of 2026-08-26).
-`D_min` saturated the link six of six on the native harness (that ADR, E1); in the browser it cut a jump's window refill to 0.75 at 50 kB, r150, and stays at 4 on 2 MB frames ([`client/evidence/ask-depth-by-link.md`](client/evidence/ask-depth-by-link.md)).
+`D_min` saturated the link six of six on the native harness (that ADR, E1); in the browser it cut a jump's window refill to 0.75 at 50 kB, r150, and stays at 4 on 2 MB frames, a floor of 2 not settled in twelve rounds ([`client/evidence/ask-depth-by-link.md`](client/evidence/ask-depth-by-link.md)).
 **The deciding measurement, and the cheapest here:** the same frames as `request_frame`s held at `D_min` against one
 `stream_frames` run, last frame and bytes, on the five total-time links, interleaved — a lab page and no server change.
 A tie means patterns 1–4 and 7 need nothing from the wire; a loss means ascending stretches go as runs, which an ask
