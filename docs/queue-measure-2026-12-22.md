@@ -66,6 +66,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | SIMPLIFY-AT-NATIVE-FIX-REVIEW | 12-24 22:35 | SIMPLIFY-AT-NATIVE-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | SIMPLIFY-NOW (the owner's yes, 12-25; appended by SIMPLIFY-AT-NATIVE, 12-24, step 4 by LEFTOVERS-CENSUS, 12-25: what no client uses, removed before native) | 12-24 22:30 | SIMPLIFY-AT-NATIVE-FIX-REVIEW done | a new branch from `claude/release-v0`, a draft PR into it | 12-31 12:00 |
 | SIMPLIFY-NOW-REVIEW | 12-24 22:30 | SIMPLIFY-NOW done | blind, §Reviews; not merged | 12-31 20:00 |
+| DECODER-THREADS-OUT (appended by SIMPLIFY-NOW, 12-25: its step 5, whose loader missed two lab pages) | 12-25 17:30 | SIMPLIFY-NOW-REVIEW done | `claude/decoder-threads-out` from `claude/release-v0`, a draft PR into it | 12-31 12:00 |
+| DECODER-THREADS-OUT-REVIEW | 12-25 17:30 | DECODER-THREADS-OUT done | blind, §Reviews; not merged | 12-31 20:00 |
 | APP-FEATURES-BY-ROUTE (the coordinating session, 12-24: the owner: everything our web app needs, against every app route; it decides the route) | 12-24 22:30 | — | `claude/app-features-by-route` from `claude/release-v0` with `claude/app-options` merged in; `docs/app/evidence/features-by-route.md`, a draft PR into `claude/app-options` | 12-26 20:00 |
 | APP-FEATURES-BY-ROUTE-REVIEW | 12-24 22:30 | APP-FEATURES-BY-ROUTE done | blind, §Reviews; not merged | 12-27 12:00 |
 | APP-FEATURES-BY-ROUTE-FIX (appended by APP-FEATURES-BY-ROUTE-REVIEW, 12-24: B1 the oldest WebView is 119, not 109; B2 the paint on WebKit, a measured fault not weighed) | 12-24 23:00 | APP-FEATURES-BY-ROUTE-REVIEW done | `claude/app-features-by-route`, the page corrected in place, PR 838 updated | 12-26 20:00 |
@@ -7763,6 +7765,16 @@ Blind, §Reviews: B1, M1–M3 and m1 closed against the code; nothing else in §
 ### SIMPLIFY-NOW-REVIEW
 
 Blind, §Reviews: nothing a client still sends removed; each mutation's failure seen.
+
+### DECODER-THREADS-OUT (appended by SIMPLIFY-NOW, 2026-12-25)
+
+*Found* (`docs/queue/SIMPLIFY-NOW.md`): SIMPLIFY-NOW's step 5 gives a lab loader to the threaded OpenJPH variants (`lab/av1/delivery/total-time/run.mjs`'s and `top-first/run.mjs`'s `built(n)`) but not to the two lab pages that hand the product's dav1d decoder a thread count, `lab/av1/delivery/fill/page.js:21–27` and `lab/av1/decode/settings/index.html:8–14` (`EXT@T`, the `simd-mt` build, `threads: T`). Opening dav1d with 1 and dropping `mainScriptUrlOrBlob` would break both, and the owner's word keeps the dav1d tooling (2026-10-16); a glue evaluated as a function body cannot read its own URL, and the factory's options carry no thread count. Not built there, nothing in it run.
+*Plan, simplest first.* (a) One lab module `lab/decode-threads/loader.js`: in the page, `threadedGlue({ glue, name, threads })` returns a Blob URL holding one line, `var <name> = async (o) => (await import("<origin>/lab/decode-threads/loader.js")).threaded(o, <the same object>)`; in the decoder's worker `threaded` fetches the real glue, makes its factory as `wasm-glue.js` does, calls it with `{ ...o, mainScriptUrlOrBlob: glue }`, and for dav1d wraps `_av1_open` to open with `threads`. The four lab users build their descriptor's `glue` with it; the product's `av1-dav1d.js` opens with `1`, and `mainScriptUrlOrBlob` leaves it and `htj2k.js` (the comment too). (b) If a worker refuses the Blob URL or the import, one static glue file per build and thread count the runs use, each naming its real glue. Rules out (a) if Chromium refuses a page's Blob URL in a nested decoder worker: try it first on the plain build. Then SIMPLIFY-NOW's flip check as it gives it: `flip-glue-first.js` and `flip-glue-all.js` over one `flip.js`, the rig's two runs pointed at them and run. `dav1d_wrap.c`'s `threads` and the `simd-mt` build kept; `pixels: "shared"` not here.
+*Checked by:* `scripts/gate.sh` green; the flip check's two runs fail when `flip.js`'s flip is mutated out; each lab page's threaded variant run once in Chromium on its build if the row's container can build it (`client/decode/wasm/dav1d/build.sh`, `lab/decode-bench/wasm/build.sh`), otherwise named as unrun.
+
+### DECODER-THREADS-OUT-REVIEW
+
+Blind, §Reviews: no threaded lab variant left without its threads; the product's decoders carry no lab option.
 
 
 ### ZERO-RTT-AT-OPEN (appended by ZERO-RTT-ARM-REVIEW, 2026-12-24)
