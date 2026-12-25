@@ -4,6 +4,20 @@ heartbeat: 2026-12-25 14:49 UTC
 by: nHgWFTTz
 outputs: (none yet)
 
+## Plan
+
+Reading only; one evidence page on `claude/rust-only-how-far` (from `claude/channels-joined`), a draft PR into it.
+1. Read `ways-into-an-app.md` (§5.11, §5.15) and `client/native` as they stand: what Rust already holds and what the
+   trial apps put in Kotlin/Swift, with their line counts (measured with wc, generated apart).
+2. For each need in the brief's list (start/lifecycle ... packaging/signing), per platform, sort into: must be
+   Java/Kotlin/Swift/ObjC (the platform offers it only as a class to extend or an ObjC/Swift-only API), a tool writes it
+   (cargo-apk/xbuild/android-activity, Tauri's generated shell, Xcode templates), Rust reaches it (NDK C, JNI via `jni`,
+   `objc2` bindings, `nw_` C). Each from the platform's own docs or the binding's source, quoted.
+3. Toolkits (Slint, egui, Dioxus, Makepad, Xilem, others): their own page and source; phones today, coverage of the
+   list, licence, size, maintainer, a store app. Tauri 2 mobile: what its plugin interface allows for form B.
+4. One table A/B/C x Android/iPhone and a line count by language, estimated ones labelled.
+Ruled out: building or running anything (that is RUST-APP-TRIAL). Checked by the blind review opening every "must".
+
 ## Resume
 
 2026-12-25 14:49 UTC: claimed. Next: the brief.
