@@ -4,6 +4,15 @@ heartbeat: 2026-12-25 19:16 UTC
 by: ok7tQLhB
 outputs: (none yet)
 
+## Plan
+Blind review of claude/link-ring-lean 4accf0e18 (PR 910, by DqGcXBHw; this session wrote none of it), §Reviews.
+1. Protocol: shared-memory-one-copy.md pushed (53d75e059) before the counted run (a23144f35)? Rows say what the page says; recompute from android-rows.jsonl.
+2. Copies counted line by line: Rust carrier (lib.rs, android.rs) -> Kotlin -> page -> downloader worker -> decoder; one copy after QUIC or not.
+3. Race writer/reader of a slot: Rust Places write/give-back vs JS reader; memory ordering (Atomics, Release/Acquire), notice after write.
+4. Carrier address: taken at launch, not ws://10.0.2.2 compiled in.
+5. Mutants redone locally (cargo test in carrier; client tests), claims rerun where the container can; fallback flag test.
+6. Nothing outside the brief changed; simpler form looked for. Gate on the branch.
+Ends: findings in docs/queue/LINK-RING-LEAN-REVIEW/findings.md; blockers append FIX row + its review; not merged.
 ## Resume
 
 2026-12-25 19:16 UTC: claimed. Next: the brief.
