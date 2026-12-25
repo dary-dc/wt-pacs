@@ -41,7 +41,7 @@ Read only: every source below fetched again 2026-12-25 UTC at the commit or page
 
 * **B1. Electron's no-copy cell does not reach the page's script as its sources stand.** D6 gives zero copies into a V8
   buffer *in the world that loaded the addon*; D7 only says the sandbox must be off. With `contextIsolation` on
-  (the default with the sandbox, `sandbox.md` l. 20), the addon loads in the preload's world, and
+  (on by default: "Context isolation has been enabled by default since Electron 12", `context-isolation.md` l. 9), the addon loads in the preload's world, and
   `docs/tutorial/context-isolation.md` l. 5: "both your `preload` scripts and Electron's internal logic run in a separate
   context to the website you load"; the page reaches it through `contextBridge`, which the page's own row counts +1
   (D9, *theory*). So the cell's **0** needs context isolation off as well as the sandbox (or `nodeIntegration` in the
@@ -61,7 +61,7 @@ Read only: every source below fetched again 2026-12-25 UTC at the commit or page
 
 * **m1.** CEF's **0** holds only if our network or decoder writes into `Data()` itself; the source frames the store as
   where "expensive operations like memcpy" go (l. 437–439), and it "must be created on a thread with a valid V8 isolate"
-  (l. 451), a hop to the V8 thread per buffer or a pool. Say "0 if our core writes into the store, else 1", as the
+  (l. 450), a hop to the V8 thread per buffer or a pool. Say "0 if our core writes into the store, else 1", as the
   WebView2 cell already does.
 * **m2.** §6's D32 quote, "all web content is displayed using the operating system's web view", is said of iOS only
   ("On iOS, policies dictate that …"); for Android the page says "uses native APIs where appropriate".
