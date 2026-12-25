@@ -75,3 +75,117 @@ Tests, each mutated (the change taken out, the test seen to fail, 2026-12-25), a
 | `only_a_read_is_taken_from_early_data` | `end_stream` then an ask: a frame after the handshake, none in 0-RTT | the refusal removed | yes: a frame came |
 | `an_address_token_lifts_the_cap_on_an_early_answer` | a reader holding a token gets the whole 64 kB frame before the handshake completes | change 3 removed | yes: no whole frame |
 | `an_address_token_spares_a_crowded_servers_retry` | past half the per-address bound, a dial with a token meets no Retry, one without does | change 3 removed | yes: a Retry |
+
+## Results, 2026-12-25 (*measured*: counts of round trips)
+
+Run by the building session, `lab/scripts/zero_rtt_cells.sh <arms> <out> 5 100`, after the protocol's push
+(`d75905378`); before it, one uncounted pilot of `all` alone, to see the harness work. 225 rows, none failed:
+[`zero-rtt-server-cost/rows.jsonl`](zero-rtt-server-cost/rows.jsonl); the table is
+`lab/scripts/zero_rtt_summary.py` on them. Round trips to the frame's first / last byte, median of 5 (min–max); the
+envelope is the frame and 4 B:
+
+| arm | cell | 2004 B: first / last | 12004 B: first / last | 262148 B: first / last | early data sent, accepted |
+| --- | --- | --- | --- | --- | --- |
+| `base` | new | 2.04 (2.04–2.04) / 2.04 (2.04–2.04) | 2.04 (2.04–2.05) / 2.04 (2.04–2.05) | 2.04 (2.04–2.04) / 4.27 (4.05–4.38) | 0, 0 of 15 |
+| `base` | used | 2.03 (2.03–2.04) / 2.03 (2.03–2.04) | 2.03 (2.03–2.04) / 2.03 (2.03–2.04) | 2.03 (2.03–2.04) / 4.27 (4.01–4.97) | 0, 0 of 15 |
+| `base` | crowded | 3.03 (3.03–3.04) / 3.03 (3.03–3.04) | 3.04 (3.03–3.05) / 3.04 (3.03–3.05) | 3.04 (3.04–3.04) / 5.05 (5.02–5.97) | 0, 0 of 15 |
+| `tickets` | new | 2.04 (2.04–2.05) / 2.04 (2.04–2.05) | 2.04 (2.03–2.04) / 2.04 (2.03–2.04) | 2.04 (2.04–2.04) / 4.26 (4.02–4.92) | 0, 0 of 15 |
+| `tickets` | used | 2.03 (2.03–2.05) / 2.03 (2.03–2.05) | 2.03 (2.03–2.04) / 2.03 (2.03–2.04) | 2.04 (2.03–2.04) / 4.03 (3.99–4.41) | 15, 15 of 15 |
+| `tickets` | crowded | 3.04 (3.03–3.04) / 3.04 (3.03–3.04) | 3.04 (3.03–3.04) / 3.04 (3.03–3.04) | 3.04 (3.04–3.04) / 5.04 (5.02–5.36) | 15, 15 of 15 |
+| `early` | new | 2.04 (2.04–2.04) / 2.04 (2.04–2.04) | 2.04 (2.04–2.04) / 2.04 (2.04–2.04) | 2.04 (2.04–2.05) / 4.04 (3.98–4.28) | 0, 0 of 15 |
+| `early` | used | 1.02 (1.02–1.03) / 1.02 (1.02–1.03) | 1.02 (1.02–1.02) / 2.03 (2.03–2.03) | 1.02 (1.02–1.02) / 4.95 (4.28–7.78) | 15, 15 of 15 |
+| `early` | crowded | 2.03 (2.03–2.03) / 2.03 (2.03–2.03) | 2.03 (2.02–2.03) / 2.17 (2.17–2.17) | 2.03 (2.02–2.03) / 5.26 (4.80–5.57) | 15, 15 of 15 |
+| `all` | new | 2.04 (2.04–2.04) / 2.04 (2.04–2.04) | 2.04 (2.04–2.04) / 2.04 (2.04–2.04) | 2.04 (2.04–2.05) / 4.40 (4.04–4.97) | 0, 0 of 15 |
+| `all` | used | 1.02 (1.02–1.02) / 1.02 (1.02–1.02) | 1.02 (1.02–1.02) / 1.15 (1.15–1.16) | 1.02 (1.02–1.02) / 3.82 (2.85–4.21) | 15, 15 of 15 |
+| `all` | crowded | 1.02 (1.02–1.02) / 1.02 (1.02–1.02) | 1.02 (1.02–1.02) / 1.16 (1.15–1.16) | 1.02 (1.02–1.02) / 4.42 (3.80–4.53) | 15, 15 of 15 |
+| `tokens` | new | 2.04 (2.04–2.05) / 2.04 (2.04–2.05) | 2.04 (2.04–2.04) / 2.04 (2.04–2.04) | 2.04 (2.04–2.05) / 4.05 (4.03–4.05) | 0, 0 of 15 |
+| `tokens` | used | 2.03 (2.03–2.04) / 2.03 (2.03–2.04) | 2.03 (2.03–2.03) / 2.03 (2.03–2.03) | 2.03 (2.03–2.04) / 4.34 (4.00–4.92) | 0, 0 of 15 |
+| `tokens` | crowded | 2.03 (2.03–2.03) / 2.03 (2.03–2.03) | 2.03 (2.03–2.03) / 2.03 (2.03–2.03) | 2.03 (2.03–2.03) / 4.04 (3.96–4.22) | 0, 0 of 15 |
+
+
+**Against the predictions.** Every first byte, and every last byte of the 2 000 B and 12 000 B frames, sits within
+0.17 `R` of its prediction: the control (*new*) reads 2 in every arm, `tickets` reads as `base` everywhere, `tokens`
+as `base` but for the crowded column, and the crowded `early` arm gets its frame uncapped after the Retry, as
+predicted. **Missed:** the 262 144 B frame's last byte. Predicted 3 (`base`) and 2 (`all`), it read 4.0–4.4 for a new
+reader in every arm and 3.8 for `all` used before; the start window is not what binds it here, and what does was not
+read (pacing and the relay's timing are the candidates, neither checked). With early data but no token (`early`) its
+median rose to 4.95 used before and 5.26 crowded, against `base`'s 4.27 and 5.05, with a spread to 7.78: a frame
+larger than the unvalidated budget may lose more than it gains from 0.5-RTT data. Cause not read; the cell is 5 rows.
+
+**What each change earns alone** (*measured* above, on this relay):
+
+* **Tickets offering early data (1):** nothing. The ask rides 0-RTT (15 of 15 accepted) and is read when the
+  handshake ends, so the answer leaves when it would have.
+* **Reading early data at once (2, needs 1):** one `R` to the first byte for a reader who dialled before, crowded or
+  not; the whole frame one `R` sooner only when it fits the unvalidated budget (2 000 B: 2.03 → 1.02; 12 000 B: no
+  gain uncrowded, 2.03 for both).
+* **Address tokens alone (3):** one `R` on a crowded server, to every byte of every frame (3.04 → 2.03); nothing
+  uncrowded.
+* **All three:** first byte at 1.02 for a reader who dialled before, crowded or not; the 12 000 B frame whole at
+  1.15 against 2.03 (uncrowded) and 3.04 (crowded); the 262 144 B frame about half an `R` sooner (3.82 against 4.27;
+  4.42 against 5.05).
+
+## Replay: what a replayed first flight costs the server
+
+* **What may arrive in early data:** `request_frame` and `stream_frames`, both reads. Any other message read before
+  the handshake completes ends the session (`only_a_read`, test `only_a_read_is_taken_from_early_data`); the
+  stream's end is a goodbye, as after the handshake. A WebTransport session cannot start in 0-RTT: wtransport awaits
+  the handshake before it reads the CONNECT ([`reconnect-0rtt.md`](reconnect-0rtt.md) §(c), *source*); its tickets
+  now allow early data too, which it reads only then (*theory*, not tested here).
+* **How often:** once per captured flight per server process. rustls takes a stateful ticket out of its store when it
+  resumes it (`session_storage.take(ticket)`, `rustls/src/server/tls13.rs:131–133`, *source*), and quinn's token log
+  refuses a token seen before (`check_and_insert`, `quinn-proto/src/token.rs:173–180`, *source*).
+* **On the wire, without a token valid for the sender's IP:** at most `3×` what the replayer sent and one datagram
+  more: 3 × 1 200 + 1 500 = 5 100 B for a one-datagram flight, the test's bound, then nothing more, for a replayer
+  cannot finish the handshake (*measured* in `an_ask_in_early_data_is_answered_before_the_handshake_completes`: an
+  earlier form of the test read 3 738 B for 1 200 B received).
+* **With a token valid for the sender's IP:** no cap. The replay must come from that IP for the token to count, so
+  the answer goes to the token's owner: up to the asked frames, the first window 240 000 B before an acknowledgement is
+  needed, and loss probes until the idle timeout, 30 s by quinn's default (*derived* from the sources above; the test
+  `an_address_token_lifts_the_cap_on_an_early_answer` reads a 64 kB frame whole; the probes' bytes not measured).
+* **In memory and on disk:** a replayed `stream_frames` over the whole series is read ahead of its sends as far as
+  the send window, quinn's 10 MB by default (`8 * STREAM_RWND`, `config/transport.rs:379`, *source*), held until the
+  idle timeout: at most 10 MB for 30 s per replay, and the disk reads behind it (*derived*, not measured).
+
+## Verdict (scope: one host, loopback under a userspace relay at 100 ms, no loss, three synthetic frames)
+
+* **Size:** about 30 product lines in two places of `server.rs` and one feature in `server/Cargo.toml`; two new
+  crates. **Risk:** bounded as above; the one rule that matters later, only a read taken from early data, is built
+  and tested now, so a message that changes state, or a credential, cannot ride 0-RTT unnoticed.
+* **Gain:** one round trip to the first byte of a reader's first frame when the reader dialled this server before
+  and kept its ticket; the whole frame one round trip sooner up to 12 kB only with the tokens too; two round trips on
+  a crowded server with the tokens, one with the tokens alone. No gain for a reader new to the server, and none for
+  a browser.
+* **What must be done now:** nothing. None of the three is costly to add later: no wire format, no stored state, no
+  change to the WebTransport path. What would be costly later sits in the client: keeping the ticket and tokens across
+  the app's restarts (`ClientConfig::token_store` and rustls's `ClientSessionStore`, *theory*, not built), without
+  which the gain exists only within one run of the app.
+* **Recommended:** later, with the native client's half; the tokens may come first if crowded servers matter
+  sooner, since they earn their round trip alone and need no replay rule. *Provisional* on the two unmeasured
+  inputs of `docs/app/decision.md` §3 on `claude/native-transport-decision`: how often a reader opens on an address it
+  used before, and what one round trip is of a phone's open.
+
+## Fixtures and limits
+
+* Three synthetic frames of random bytes (2 000, 12 000, 262 144 B), one series; no clinical fixture enters a count.
+* One cloud host, loopback under `link_impair.py` (a userspace relay): no loss, no rate limit, a 100 ms round trip;
+  a count of round trips is what is read, never a time a phone's reader waits. Where the host saturates was not
+  reached: one session at a time, a few hundred kB.
+* The relay's one source address stands for the reader's IP; a real reader's IP changes across networks, and a
+  token counts only on the IP it was issued to (`reconnect-0rtt.md` §(a)).
+* Built, run and read by one session: no pre-registering session and no advocate per arm, as the row's brief set
+  it; ZERO-RTT-SERVER-COST-REVIEW is the blind check.
+* The large frame's last byte missed its prediction, its cause not read (§Results).
+
+## For the owner, in plain words
+
+You said whether we take 0-RTT depends on the three server changes. They are built, each on its own, and they are
+small: about thirty lines and two small libraries. Measured on a test link, with the native client keeping what the
+server gave it last time, the first byte of the first picture arrives one round trip sooner when the reader has used
+this server before, and on a busy server the tokens save a round trip by themselves. Nothing changes for a reader
+who is new to the server, or for the browser. The safety rule, that only a request to read a frame may ride the
+early, replayable data, is built and tested, and a replay costs the server at most a few kilobytes on the wire, or
+one window of data to the reader's own address. Nothing here needs doing now: each change is as easy to add later.
+The real work is in the app, which would have to keep its tickets and tokens between launches. My recommendation is
+to take it later, together with that app work, and the tokens first if busy servers become a problem; this branch
+is not merged, as the decision is yours.
