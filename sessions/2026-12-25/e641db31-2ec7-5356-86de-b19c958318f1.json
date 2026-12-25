@@ -1,0 +1,28 @@
+{
+ "input": 178,
+ "read": 11736151,
+ "w5m": 0,
+ "w1h": 167459,
+ "out": 49628,
+ "requests": 93,
+ "side_requests": 0,
+ "start_load": 44245,
+ "peak_context": 196870,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 4.6802,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-25T16:42:32.801Z",
+ "through": "2026-12-25T16:53:56.247Z",
+ "session_id": "e641db31-2ec7-5356-86de-b19c958318f1",
+ "line": "usage: 93 requests (0 subagent), read 11736k, write 0 5m + 167k 1h, input 178, output 50k, start load 44k, peak context 197k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$4.68 at list price, claude-opus-5-5, through 2026-12-25 16:53 UTC",
+ "branch": "claude/wireless-computer-quic",
+ "remote_session": "cse_01BSzJmy568RL9y7nL4jBaYW",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
