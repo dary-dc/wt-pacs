@@ -1027,6 +1027,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | ZERO-RTT-SERVER-COST-REVIEW | 12-25 00:45 | ZERO-RTT-SERVER-COST done | blind, §Reviews; not merged | 12-29 12:00 |
 | LIST-UNHELD-TRIAL (the coordinating session, 12-25: the ordered list with nothing held back, against today's messages at their best) | 12-25 00:45 | — | `claude/list-unheld-trial` from `claude/messages-by-metrics`, lab code and rows, a draft PR into it | 12-28 12:00 |
 | LIST-UNHELD-TRIAL-REVIEW | 12-25 00:45 | LIST-UNHELD-TRIAL done | blind, §Reviews; not merged | 12-29 12:00 |
+| LIST-UNHELD-TRIAL-FIX (appended by LIST-UNHELD-TRIAL-REVIEW, 12-25: B1, m1) | 12-25 05:20 | — | `claude/list-unheld-trial`, PR 856 updated | 12-28 12:00 |
+| LIST-UNHELD-TRIAL-FIX-REVIEW | 12-25 05:20 | LIST-UNHELD-TRIAL-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | CODE-THE-PRODUCT-RUNS (the coordinating session, 12-25: what the product's code really runs, by coverage and not by search; and every removal already found and never done) | 12-25 01:20 | — | `claude/code-the-product-runs` from `claude/release-v0` with `claude/leftovers-census` merged in; a page, a draft PR into `claude/release-v0` | 12-27 12:00 |
 | CODE-THE-PRODUCT-RUNS-REVIEW | 12-25 01:20 | CODE-THE-PRODUCT-RUNS done | blind, §Reviews; not merged | 12-31 12:00 |
 | CODE-THE-PRODUCT-RUNS-FIX (appended by CODE-THE-PRODUCT-RUNS-REVIEW, 12-25: B1, B2, M1–M3; m1–m3) | 12-25 03:43 | — | `claude/code-the-product-runs`, PR 858 updated | 12-28 12:00 |
@@ -8014,6 +8016,22 @@ Blind, §Reviews. Attack replay first, then "tokens alone give it".
 ### LIST-UNHELD-TRIAL-REVIEW
 
 Blind, §Reviews: the protocol pushed before the rows; the arms equal but for the message; each refutation read against the rows.
+
+### LIST-UNHELD-TRIAL-FIX (appended by LIST-UNHELD-TRIAL-REVIEW, 2026-12-25)
+
+*Plan, simplest first* (`docs/queue/LIST-UNHELD-TRIAL-REVIEW/findings.md`). On `claude/list-unheld-trial`, PR 856. The verdict stands; this corrects what it is charged to.
+(1) **B1, the cause shown:** a test in the page's transport tests: a frame wanted, then dropped by a newer want after its first byte, lands whole; today `deliver`
+(`client/transport/ts/frame-session.ts`) throws it away. The test states what happens; no page change unless (3) needs one. Match the rows' frames written twice
+(r40 and r150 BURST, I) to it from the server's asks and the skips, or say what else they are. (2) **The page corrected in place** (`list-without-a-hold.md` §3, §4,
+the owner's paragraph; `docs/adr/disk-access.md` §2 is the model): BURST's x, and r40 BURST's sum if (1) holds, charged to the I arm's page, not to the list; the
+count of refuted cells restated; the verdict's grounds named (RETURN's messages, r150's jump). (3) No rerun unless the corrected page cannot state the verdict
+without one. (4) **m1:** a test that a frame whose stream the page stops leaves `OpenFrames` (`link.rs`, the stopped branch), mutated.
+*Checked by:* each new test fails on its mutant; nothing else changes.
+
+### LIST-UNHELD-TRIAL-FIX-REVIEW
+
+Blind, §Reviews: the test shows the drop or the page says what it found instead; the page's corrections true to the rows; m1's mutant caught; nothing outside
+the findings changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### CODE-THE-PRODUCT-RUNS (the coordinating session, 2026-12-25)
 
