@@ -114,3 +114,9 @@ frames waiting for credits outweigh the store on the largest series, *derived*),
 shed decoders and credits before going under eight frames, and refuse to open rather than be killed (*theory*). *Decides it*:
 a phone filled by other apps ([`evidence/memory-that-follows-the-device.md`](evidence/memory-that-follows-the-device.md) §5).
 *Evidence so far*: the systems' signals, sourced; nothing run.
+
+**7. A native part on a computer.** *Options*: the browser's QUIC (today), or a native receive path where Chrome reads one
+datagram a call. *Theory*: a native client gains only where Chrome's receive path is under the link
+([`evidence/computer-receive-cost.md`](evidence/computer-receive-cost.md) §1). *Decides it*: that page's rule, then the app's
+link. *Evidence so far* (12-25, loopback on cloud runners): none on Windows or Linux (Chrome above 1 Gbit/s). On macOS the rule
+holds weakly (Chrome 0.85 Gbit/s, quinn 1.17×, 4 of 7 rounds), so it is owed a rerun.

@@ -76,6 +76,101 @@ ACK rate (the server asking the quinn client for one ACK in 10, as Chromium does
   of each round's Chrome fill time to the arm's.
 * Misses are reported (a fill that times out or is not exact is a row with its error, never dropped).
 
-## 5 · Results
+## 5 · Results (measured 2026-12-25)
 
-Not run yet.
+**Runs.** The protocol's commit is `19cc754d8`; the pilots before the counted runs are not counted. Linux and macOS: run
+51851351102 at `1ea78a882`. Windows: run 51852143824 at `9072a2d51`, alone. The Windows job of the first run stopped at
+the packer, and the commits between change only `portable_build.py`'s Windows swaps and the workflow's matrix. Rows:
+[`lab/recv-cost/rows/`](../../../lab/recv-cost/rows/), one file per system; the tables below are `run.py summary`'s.
+**7 of 7 fills in every (system, cell, arm): 154 fills, 123 200 of 123 200 frames exact, no miss.** On Windows the job's summary
+step failed after the rounds, printing `⁶` to a cp1252 console; the rows were whole, and the summary was run on them
+with `PYTHONIOENCODING=utf-8`.
+
+**Fixtures as found.** Chrome 158 on `ubuntu-24.04` and 159 on `macos-latest` (arm64, 3 cores) and `windows-latest`
+(read from the page's user agent). The quinn client's socket buffer was 2 MiB on Linux, 6 MiB on macOS and 8 MiB on
+Windows. quinn-udp's GRO on Linux and URO on Windows: 64 segments a call. On macOS: 1, with `fast-apple-datapath` on and
+off. The server sends one datagram a `sendmsg` on macOS, so every arm there shares a per-datagram send path.
+
+### 5.1 Loopback, client CPU per 10⁶ B and ceiling (`loop-250k`; median [min–max] of 7)
+
+| system | arm | client ms per 10⁶ B | ceiling, 10⁶ B/s | client cores | server cores | Chrome's network service, ms per 10⁶ B |
+| --- | --- | --: | --: | --: | --: | --: |
+| Linux | chrome | 8.00 [7.70–8.65] | 162 [152–181] | 1.37 | 0.66 | 5.05 [3.95–5.25] |
+| Linux | quinn (one ACK in 10) | 1.75 [1.70–1.80] | 395 [100–418] | 0.71 | 0.54 | — |
+| Linux | quinn-ack2 (one in 2) | 2.10 [2.05–2.15] | 443 [437–458] | 0.94 | 0.79 | — |
+| macOS | chrome | 11.70 [9.09–17.70] | **106** [80–162] | 1.39 | 0.84 | 6.27 [4.77–8.27] |
+| macOS | quinn | 5.80 [4.45–9.27] | **124** [5–146] | 0.72 | 0.78 | — |
+| macOS | quinn-apple | 4.96 [3.54–7.00] | 120 [42–187] | 0.66 | 0.84 | — |
+| Windows | chrome | 7.50 [6.80–8.59] | **168** [145–179] | 1.26 | 0.73 | 4.84 [4.61–5.16] |
+| Windows | quinn | 4.45 [3.28–5.16] | 234 [146–310] | 1.00 | **0.95** | — |
+
+On 32 KB frames (`loop-32k`, 25.6 × 10⁶ B, the dial a larger share of the clock), Chrome spends 20.70 (Linux), 26.47
+(macOS) and 17.09 (Windows) ms per 10⁶ B, and the quinn arm 1.95, 7.82 and 6.71. Rows' `summary` has the rest.
+
+**Also seen, not asked: Chrome on Linux makes the server send every byte twice.** On `loop-250k` the server sent a median
+280 375 packets for Chrome's 141 000, 140 080 of them declared lost, with 1 792 congestion events: **2.0× sent for each
+byte needed**. To the quinn arms it sent 1.00×, with none lost. It was 1.00× for Chrome on Linux at 32 KB, and on Windows.
+On macOS Chrome lost 966 and 11 packets in two of 7 fills (≤ 1.01×). The cause is not separated. *Theory*: Chrome's
+socket overflows while its IO thread is busy, and `bbr`, a BBRv1 port, does not slow for loss.
+
+### 5.2 The loss cells, Linux (N1's relay, `cubic-restart`; fill time median of 7)
+
+| cell | chrome | quinn, one ACK in 10 | quinn-ack2, one in 2 | Chrome ÷ quinn | Chrome ÷ quinn-ack2 |
+| --- | --: | --: | --: | --: | --: |
+| 20 Mbit/s, 2 % | 92.1 s | 102.8 s | 87.1 s | 0.917 [0.875–0.958], 0/7 slower | **1.090** [1.022–1.103], 7/7 |
+| 50 Mbit/s, 2 % | 89.7 s | 99.6 s | 86.1 s | 0.912 [0.888–0.951], 0/7 | **1.055** [1.013–1.093], 7/7 |
+
+Every arm lost the same ~377 packets a fill. The quinn client sent 9 350 ACKs a fill at one in 2 and 3 100 at one in
+10. Both cells are loss-bound at about 2.3 Mbit/s whatever the link's rate, so the 20 and 50 Mbit/s rows are one
+condition, twice. Under 2 % loss, CPU per byte here is time, not bytes (25 to 160 ms per 10⁶ B at ≤ 0.05 cores).
+
+### 5.3 Predictions
+
+* **P1 refuted for Windows, holds for macOS.** Chrome's CPU per 10⁶ B is 7.50 on Windows, against 8.00 on Linux,
+  and 11.70 on macOS; quinn is below Chrome on every system (1.7–4.6× less).
+* **P2 refuted on macOS.** Chrome's ceiling there is 106 × 10⁶ B/s (0.85 Gbit/s), with the server at 0.84 of a core.
+  On Linux and Windows it is above 125.
+* **P3 refuted.** `fast-apple-datapath` lowers quinn's CPU per 10⁶ B by 14 % (5.80 → 4.96) and 12 % at 32 KB, not by a
+  third, and its ceiling is 120 against 124.
+* **P4 refuted in size, its cause confirmed.** N1's gap is the ACK rate. At quinn's default of one ACK in 2, Chrome is
+  1.055–1.090× slower (N1: 1.054–1.089). Asked for one in 10, quinn becomes the slower: Chrome's time is 0.91–0.92 of
+  its own. The prediction was within 3 %.
+
+## 6 · Verdict, with its scope
+
+By §4's rule, system by system:
+
+* **Windows: none.** Chrome's ceiling is 168 × 10⁶ B/s, above 1 Gbit/s. The quinn arm's 234 is server-bound (0.95 of a
+  core), so it is a lower bound.
+* **macOS: the rule's first row holds, weakly.** Chrome is at 106, under 125 × 10⁶ B/s. The quinn arm is at 124 (1.17×)
+  and `quinn-apple` at 120 (1.13×). The server is at 0.78 and 0.84 of a core, under 0.9. By the pre-registered rule that
+  is a computer case on macOS, sized next by the app's link. **But the cell is noisy.** Paired by round, quinn beat
+  Chrome in 4 of 7 (median ratio 1.01) and `quinn-apple` in 4 of 7 (1.14). The quinn arm stalled in 2 of 7 fills (5 and
+  27 × 10⁶ B/s, neither side busy, nothing lost; cause not found). A rerun, or the owner's Mac, would settle it.
+* **Linux (control):** Chrome at 162 clears a gigabit. The quinn arms are 2.4–2.7× faster; the server is not bound.
+* **Loss:** the receivers' ACK rate decides N1's 5–9 %. A native client gains it only at a high ACK rate, which costs
+  ACKs on Wi-Fi's shared air (`native-quic-on-wifi.md` §3.2 b): the server should not ask a quinn client for one in 10.
+
+**Scope.** Loopback on three cloud runners, one job each. The numbers are the runners' cores, not a laptop's, and no
+time is compared across runners. Random series of 800 × 250 KB and 800 × 32 KB. The release's server with its ranked
+streams, `bbr` on loopback and `cubic-restart` under loss. Chrome as installed, headed, with no flag but a fresh
+profile; the product's `session.js` in a worker, without the viewer's decode or paint. A browser's real load (decode and
+paint on the same machine) would lower its ceiling further (*theory*). The app's own link into the page is not counted:
+on the route the owner wants, that hop takes back part of any gain (`native-quic-on-wifi.md` §3.2 f). Nothing here is
+Wi-Fi, a real link above 50 Mbit/s, or a phone.
+
+**Actions (a problem found gets its action the same day).** (1) The server's 2.0× sends to Chrome on a fast Linux
+receiver: the bytes the network pays for. A fix row and its review are appended to the queue to measure whether
+`bbr-bound` (BBRv3's loss bound, already in the server) holds it to ~1.0× at the same fill. (2) Asking a quinn client for
+one ACK in 10 costs 9 % under loss: nothing in the product sends ACK_FREQUENCY (`--peer-ack-every` is a `lab-levers`
+flag), so nothing is to be done.
+
+## 7 · For the owner, in plain words
+
+We measured how fast Chrome can take in our series on a computer, against a small native program of ours, on Linux,
+Mac and Windows machines in the cloud. On Windows and Linux, Chrome already takes in more than a gigabit a second, so a
+native part buys a computer nothing there. On the Mac, Chrome topped out a little below a gigabit and our program a
+little above. That passes the bar we set in advance, but only just, and the Mac machine was erratic. Before building
+anything for Macs, run it again or on a real Mac. Two side findings. First, the earlier "Chrome is 5–9 % slower under
+loss" came from how often each side sends acknowledgements, not from Chrome itself. Second, when Chrome on Linux could
+not keep up, our server sent every byte twice; a follow-up row checks the fix we already have.
