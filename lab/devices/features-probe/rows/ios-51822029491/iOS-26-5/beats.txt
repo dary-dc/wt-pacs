@@ -1,0 +1,202 @@
+500ms order 0 safari Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1
+  decoder.js:0agj: longest silence 0.12 s from 28.42
+  decoder.js:oax2: longest silence 0.12 s from 28.42
+  decoder.js:yo0c: longest silence 0.12 s from 28.42
+  downloader.js:ozdq: longest silence 0.12 s from 28.42
+  view-worker.js:ame4: longest silence 0.12 s from 28.42
+    after postMessage 45 ms from 0.10
+500ms order 1 I-app Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148
+  decoder.js:hvsy: longest silence 0.12 s from 0.20
+  decoder.js:i92n: longest silence 0.12 s from 0.20
+  decoder.js:k9zf: longest silence 0.12 s from 0.20
+  downloader.js:2efv: longest silence 0.12 s from 0.20
+  view-worker.js:mbnm: longest silence 1.20 s from 1.71
+    after postMessage 63 ms from 0.29
+    after postMessage 21 ms from 1.04
+500ms order 4 I-net Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148
+  decoder.js:i0wg: longest silence 0.11 s from 11.54
+  decoder.js:y3js: longest silence 0.11 s from 11.54
+  decoder.js:ycg8: longest silence 0.11 s from 11.54
+  downloader.js:avcp: longest silence 0.11 s from 11.54
+  view-worker.js:exyx: longest silence 0.14 s from 0.43
+    after postMessage 39 ms from 2.54
+    after postMessage 29 ms from 0.06
+    after postMessage 28 ms from 0.53
+    after postMessage 20 ms from 1.56
+500ms order 6 I-app Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148
+  decoder.js:0vkn: longest silence 0.12 s from 26.13
+  decoder.js:7sj6: longest silence 0.12 s from 26.13
+  decoder.js:e0ru: longest silence 0.11 s from 2.19
+  downloader.js:wk68: longest silence 0.11 s from 26.13
+  view-worker.js:jdja: longest silence 0.12 s from 26.13
+500ms order 8 safari Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1
+  decoder.js:1e89: longest silence 0.12 s from 9.13
+  decoder.js:8zqw: longest silence 0.12 s from 9.13
+  decoder.js:a105: longest silence 0.12 s from 22.86
+  downloader.js:svxz: longest silence 0.12 s from 9.13
+  view-worker.js:cy5g: longest silence 0.13 s from 2.49
+    after postMessage 33 ms from 0.64
+    after postMessage 30 ms from 1.55
+    after postMessage 24 ms from 0.15
+    after postMessage 24 ms from 1.07
+    after postMessage 23 ms from 2.09
+500ms order 9 I-net Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148
+  decoder.js:e2eg: longest silence 0.12 s from 18.62
+  decoder.js:q448: longest silence 0.12 s from 18.62
+  decoder.js:y13h: longest silence 0.12 s from 18.62
+  downloader.js:0c0o: longest silence 0.12 s from 18.62
+  view-worker.js:asll: longest silence 0.12 s from 18.62
+500ms order 14 I-net Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148
+  decoder.js:0is4: longest silence 0.12 s from 29.55
+  decoder.js:6h5j: longest silence 0.12 s from 9.17
+  decoder.js:uz1e: longest silence 0.12 s from 29.55
+  downloader.js:y3ji: longest silence 0.12 s from 29.55
+  view-worker.js:1kjd: longest silence 0.12 s from 29.55
+    after postMessage 38 ms from 0.14
+500ms order 16 I-app Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148
+  decoder.js:85uk: longest silence 0.50 s from 0.00
+  decoder.js:dosk: longest silence 0.50 s from 0.00
+  decoder.js:h36p: longest silence 0.50 s from 0.00
+  downloader.js:5g94: longest silence 0.50 s from 0.00
+  view-worker.js:fxxl: longest silence 0.54 s from 0.00
+    after postMessage 38 ms from 1.09
+    after postMessage 35 ms from 0.59
+500ms order 17 safari Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1
+  decoder.js:6f3z: longest silence 0.12 s from 12.31
+  decoder.js:8bcc: longest silence 0.12 s from 8.80
+  decoder.js:winb: longest silence 0.12 s from 1.02
+  downloader.js:esig: longest silence 0.12 s from 1.02
+  view-worker.js:95wt: longest silence 0.13 s from 0.04
+    after postMessage 62 ms from 0.11
+    after postMessage 30 ms from 3.03
+    after postMessage 29 ms from 2.04
+    after postMessage 21 ms from 1.55
+    after postMessage 21 ms from 2.54
+after-restore order 2 I-app Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148
+  decoder.js:4omr: longest silence 0.12 s from 25.21
+    after the restore: steps again from 45.13, longest silence 0.12 s from 49.09
+  decoder.js:rrt4: longest silence 0.12 s from 25.21
+    after the restore: steps again from 45.13, longest silence 0.12 s from 49.10
+  decoder.js:u2wj: longest silence 0.12 s from 25.21
+    after the restore: steps again from 45.13, longest silence 0.12 s from 49.10
+  downloader.js:5do3: longest silence 0.12 s from 25.21
+    after the restore: steps again from 45.13, longest silence 0.12 s from 49.09
+  view-worker.js:cgx2: longest silence 0.29 s from 0.00
+    after the restore: steps again from 45.13, longest silence 0.12 s from 49.09
+    after postMessage 46 ms from 0.42
+    after postMessage 43 ms from 45.26
+    after postMessage 24 ms from 48.18
+    after postMessage 22 ms from 46.16
+after-restore order 3 safari Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1
+  decoder.js:2kne: longest silence 0.14 s from 46.56
+    after the restore: steps again from 45.11, longest silence 0.14 s from 46.56
+  decoder.js:5xa2: longest silence 0.14 s from 46.56
+    after the restore: steps again from 45.11, longest silence 0.14 s from 46.56
+  decoder.js:fuv8: longest silence 0.14 s from 46.56
+    after the restore: steps again from 45.11, longest silence 0.14 s from 46.56
+  downloader.js:5dns: longest silence 0.14 s from 46.56
+    after the restore: steps again from 45.11, longest silence 0.14 s from 46.56
+  view-worker.js:usem: longest silence 0.30 s from 46.06
+    after the restore: steps again from 45.11, longest silence 0.30 s from 46.06
+    after postMessage 208 ms from 46.15
+    after postMessage 165 ms from 48.16
+    after postMessage 63 ms from 0.08
+    after postMessage 40 ms from 45.23
+    after postMessage 24 ms from 46.65
+after-restore order 5 I-net Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148
+  decoder.js:0y36: longest silence 0.16 s from 30.51
+    after the restore: steps again from 45.10, longest silence 0.11 s from 67.90
+  decoder.js:ovic: longest silence 0.20 s from 30.78
+    after the restore: steps again from 45.10, longest silence 0.11 s from 59.19
+  decoder.js:t9wg: longest silence 0.22 s from 30.76
+    after the restore: steps again from 45.10, longest silence 0.11 s from 73.20
+  downloader.js:zuku: longest silence 0.20 s from 30.78
+    after the restore: steps again from 45.10, longest silence 0.11 s from 67.90
+  view-worker.js:dp92: longest silence 0.18 s from 30.78
+    after the restore: steps again from 45.10, longest silence 0.11 s from 59.19
+    after postMessage 45 ms from 45.33
+    port.postMessage 32 ms from 30.63
+    after postMessage 28 ms from 0.19
+after-restore order 7 safari Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1
+  decoder.js:9fsy: longest silence 0.11 s from 25.61
+    after the restore: steps again from 45.12, longest silence 0.11 s from 78.05
+  decoder.js:h8cs: longest silence 0.11 s from 10.86
+    after the restore: steps again from 45.12, longest silence 0.11 s from 46.63
+  decoder.js:nmgp: longest silence 0.11 s from 10.86
+    after the restore: steps again from 45.12, longest silence 0.11 s from 73.50
+  downloader.js:jnas: longest silence 0.12 s from 77.74
+    after the restore: steps again from 45.12, longest silence 0.12 s from 77.74
+  view-worker.js:vpkg: longest silence 0.12 s from 0.01
+    after the restore: steps again from 45.12, longest silence 0.11 s from 78.05
+    after postMessage 55 ms from 0.07
+    after postMessage 28 ms from 45.20
+after-restore order 10 I-app Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148
+  decoder.js:02ox: longest silence 0.12 s from 60.88
+    after the restore: steps again from 45.09, longest silence 0.12 s from 60.88
+  decoder.js:42x9: longest silence 0.12 s from 60.88
+    after the restore: steps again from 45.09, longest silence 0.12 s from 60.88
+  decoder.js:j5ht: longest silence 0.12 s from 60.88
+    after the restore: steps again from 45.09, longest silence 0.12 s from 60.88
+  downloader.js:s4ds: longest silence 0.12 s from 60.88
+    after the restore: steps again from 45.09, longest silence 0.12 s from 60.88
+  view-worker.js:kyh7: longest silence 0.12 s from 60.88
+    after the restore: steps again from 45.09, longest silence 0.12 s from 60.88
+    after postMessage 39 ms from 45.15
+    after postMessage 36 ms from 0.09
+    after postMessage 26 ms from 45.62
+after-restore order 11 I-net Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148
+  decoder.js:5n92: longest silence 0.12 s from 32.95
+    after the restore: steps again from 45.18, longest silence 0.12 s from 60.23
+  decoder.js:gtvc: longest silence 0.12 s from 32.95
+    after the restore: steps again from 45.18, longest silence 0.12 s from 60.23
+  decoder.js:h232: longest silence 0.12 s from 32.95
+    after the restore: steps again from 45.18, longest silence 0.12 s from 60.23
+  downloader.js:u58r: longest silence 0.12 s from 32.95
+    after the restore: steps again from 45.18, longest silence 0.12 s from 60.23
+  view-worker.js:kpwa: longest silence 0.13 s from 45.15
+    after the restore: steps again from 45.18, longest silence 0.12 s from 60.23
+    after postMessage 25 ms from 45.25
+after-restore order 12 I-net Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148
+  decoder.js:4if7: longest silence 0.12 s from 56.89
+    after the restore: steps again from 45.11, longest silence 0.12 s from 56.89
+  decoder.js:9lrp: longest silence 0.12 s from 1.24
+    after the restore: steps again from 45.11, longest silence 0.12 s from 61.33
+  decoder.js:jj0p: longest silence 0.12 s from 61.33
+    after the restore: steps again from 45.11, longest silence 0.12 s from 61.33
+  downloader.js:9adn: longest silence 0.12 s from 56.89
+    after the restore: steps again from 45.11, longest silence 0.12 s from 56.89
+  view-worker.js:ec24: longest silence 0.14 s from 46.06
+    after the restore: steps again from 45.11, longest silence 0.14 s from 46.06
+    after postMessage 36 ms from 0.08
+    after postMessage 24 ms from 45.19
+after-restore order 13 safari Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1
+  decoder.js:k86m: longest silence 0.12 s from 58.69
+    after the restore: steps again from 45.16, longest silence 0.12 s from 58.69
+  decoder.js:np81: longest silence 0.12 s from 75.61
+    after the restore: steps again from 45.16, longest silence 0.12 s from 75.61
+  decoder.js:vn9w: longest silence 0.12 s from 75.61
+    after the restore: steps again from 45.16, longest silence 0.12 s from 75.61
+  downloader.js:d0as: longest silence 0.12 s from 75.61
+    after the restore: steps again from 45.16, longest silence 0.12 s from 75.61
+  view-worker.js:ahu5: longest silence 0.12 s from 75.61
+    after the restore: steps again from 45.16, longest silence 0.12 s from 75.61
+    after postMessage 47 ms from 0.06
+    after postMessage 37 ms from 45.74
+    after postMessage 33 ms from 45.33
+    after postMessage 33 ms from 46.24
+after-restore order 15 I-app Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148
+  decoder.js:01yp: longest silence 0.12 s from 73.68
+    after the restore: steps again from 45.18, longest silence 0.12 s from 73.68
+  decoder.js:dz67: longest silence 0.12 s from 73.68
+    after the restore: steps again from 45.18, longest silence 0.12 s from 73.68
+  decoder.js:s0x8: longest silence 0.12 s from 73.68
+    after the restore: steps again from 45.18, longest silence 0.12 s from 73.68
+  downloader.js:w0hk: longest silence 0.12 s from 73.68
+    after the restore: steps again from 45.18, longest silence 0.12 s from 73.68
+  view-worker.js:wpf0: longest silence 0.12 s from 48.13
+    after the restore: steps again from 45.18, longest silence 0.12 s from 48.13
+    after postMessage 67 ms from 0.14
+    after postMessage 45 ms from 46.71
+    after postMessage 34 ms from 47.73
+    after postMessage 30 ms from 45.25
+    after postMessage 28 ms from 48.23
