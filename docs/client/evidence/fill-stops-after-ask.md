@@ -63,3 +63,34 @@ frame the longest pause ended and its place after the ask. *Theory:* the downloa
 costs one round trip, so on loopback the pause at the rest's first frame is the round trip and the server's turn.
 *Decides:* a long pause at the rest's start is the re-ask path (the product's, traced); one anywhere in the run is the
 host's scheduling (timing). `downloader` alone, 300 runs a leg, idle and busy.
+
+## Third run (2026-12-25, run 51739665805 at `250020a65`)
+
+*Measured.* **0 red of 600.** Idle, the longest pause fell at the rest's start (within 12 arrivals of the ask) in 298
+of 300 runs, median 25 ms, max 74 ms: the re-ask's round trip and the server's turn. Busy, 61 of 300 fell later in the
+run (median 27 ms, max 80 ms), where nothing of the product's waits: the host's scheduling. Rows:
+[`raw/fill-stops-after-ask-3.jsonl`](raw/fill-stops-after-ask-3.jsonl).
+
+## The pause, made (2026-12-25, this container)
+
+*Measured, behaviour only.* A mutant downloader that stops its worker for 700 ms on frame 63 of the run (a busy-wait in
+its fill callback, the session untouched): the page as it was is red 3 of 3 with the gate's own words, `the fill
+completes without being asked again (63 of 120)`; the rest then arrives on the same session. The gate's red is this
+shape: the rest was asked (63 is 40-odd frames into it) and a pause of 500 ms or more came mid-run.
+
+## Verdict (2026-12-25)
+
+**The test's timing, not the product** — *provisional*: the one red was not reproduced in 2 600 pages on runners, and its
+rest was not seen to come. The page waited for 500 ms of quiet and counted; on a runner a mid-run pause reaches 295 ms
+with no packet lost. **Fix:** the page waits for the event, the fill's last frame, up to the downloader's own stall
+deadline (3 s, after which it re-dials), and the check now also fails on any re-dial or recycle, so a rest that needs
+a new session is red where before it could be missed. On a red, the page waits 4 s more and logs whether the rest
+came and its last twelve arrivals. *Mutants:* a downloader that never asks for the rest is red (29 of 120 within
+3 000 ms, over WebTransport; 36 over the WebSocket); the 700 ms pause above is green. Scope: Chromium on
+`ubuntu-24.04` runners and this container, the synthetic series, the debug server, loopback.
+*Deviation from the protocol:* it said no reproduction leaves the decision to the gate's next red; the made pause, which
+gives the red's exact words, and the runners' pauses decide it here instead, marked provisional.
+
+## Fourth run, protocol (2026-12-25, before it)
+
+The fixed page, `downloader downloader-ws`, 200 runs a leg, idle and busy. *Checked by:* 0 red of 800.
