@@ -17,6 +17,7 @@ Ends "ready to merge: claude/release-gather-7, <commit>" or fix rows with their 
 
 ## Resume
 
+2026-12-25 15:18 UTC: plan pushed. Next: conflicts against both parents (git diff 661fb8bd0^1/^2), tests and mutants, CI on d6cd8154b.
 2026-12-25 15:18 UTC: claimed. Next: the brief.
 
 ## Result
