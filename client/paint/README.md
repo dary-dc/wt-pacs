@@ -1,27 +1,14 @@
 # paint
 
 The product's paint sink: a decoded frame drawn into a canvas from a worker, through the DICOM
-grayscale pipeline, with fit, zoom, pan, quarter turns and flips. One module, two halves:
+grayscale pipeline, with fit, zoom, pan, quarter turns and flips:
 
 | file | runs in | does |
 | --- | --- | --- |
-| `painter.js` | the paint check's page (`check.html`); the product's page paints through the view worker | places nothing itself: transfers the canvas (`transferControlToOffscreen`) to the worker and answers each `paint()` with one promise |
-| `painter-worker.js` | the check's paint worker, started by `painter.js`; not in the product's web image | runs `paint-worker.js` on its own thread: `start`, then one `painted` a paint |
-| `paint-worker.js` | a module (`start`, `paint`), in the view worker or in `painter-worker.js`; it installs no handler | WebGL2: uploads the frame, windows it, places it |
+| `paint-worker.js` | a module (`start`, `paint`), in the view worker, or on a thread of its own in the bench's painter ([`lab/painter/`](../../lab/painter/README.md)); it installs no handler | WebGL2: uploads the frame, windows it, places it |
 | `voi.js` | both | the window table, from PS3.3 |
 | `reference.js` | the check | the same contract a second time on the CPU |
 | `cells.mjs` | the check | the frames and cells, shared with the native painter's check (`native.mjs`) |
-
-```js
-import { Painter } from "./client/paint/painter.js";
-const painter = new Painter(canvas, { onLost: (why) => status(why) });
-await painter.renderer;                                  // rejects when nothing can be painted
-await painter.paint(
-  { pixels, width, height, bits, components, signed },  // pixels: the consumer's SharedArrayBuffer
-  { photometric: "MONOCHROME2", rescale: { slope, intercept },
-    voi: { center, width, function: "LINEAR" }, invert: false,
-    view: { fit: true, zoom: 1, panX: 0, panY: 0, rotate: 0, flipH: false, flipV: false } });
-```
 
 ## The contract
 
@@ -68,8 +55,8 @@ Such a frame is refused by name ("a 8193 × 1 frame is over this GPU's largest t
 paint rejects, the canvas is cleared to black so the frame before does not stand in for it, and the viewer's status
 line shows the reason. Before 2026-12-01 the upload failed silently and the canvas showed nothing, unexplained.
 
-**No WebGL2, or a lost context.** The painter reports `lost` with the reason (`onLost`, a rejected
-`renderer`) and draws nothing; a context already lost when the painter starts is named so, before any of its limits is read. There is no fallback renderer.
+**No WebGL2, or a lost context.** The painter reports `lost` with the reason (`start`'s `onLost`)
+and draws nothing; a context already lost when the painter starts is named so, before any of its limits is read. There is no fallback renderer.
 
 ## What is proved, on which renderer
 
@@ -163,7 +150,7 @@ synchronous cost of `paint()` on the main thread.
 `paint()` returns once its commands are issued. The product stops there: nothing it does waits for the draw, so its
 `drawn` stamp (the controller's `painted`, `firstShownMs` and `shown`) is when the draw was **issued**, before it
 executed and before it is presented. A lab that times a paint names a **settle**, a module in
-[`lab/paint-settle/`](../../lab/paint-settle) whose `settle(gl)` the paint awaits (`lab.settle` of the `Painter` and of
+[`lab/paint-settle/`](../../lab/paint-settle) whose `settle(gl)` the paint awaits (`lab.settle` of [`lab/painter/`](../../lab/painter/README.md) and of
 the view worker's start, the rig's `?settle=`; none is loaded in the product since 2026-12-22), and the paint returns,
 and stamps `drawn`, only once the draw has executed:
 

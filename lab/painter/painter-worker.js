@@ -1,5 +1,5 @@
-// The Painter's worker (client/paint/painter.js): the paint module on a thread of its own, as the paint check runs it.
-import { paint, start } from "./paint-worker.js";
+// The Painter's worker (lab/painter/painter.js): the paint module on a thread of its own, as the paint bench runs it.
+import { paint, start } from "../../client/paint/paint-worker.js";
 
 self.onmessage = async ({ data }) => {
   if (data.kind === "start") {
