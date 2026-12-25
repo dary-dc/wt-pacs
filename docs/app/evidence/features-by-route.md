@@ -312,6 +312,24 @@ device whatever the probe shows:
     horizontal and cannot be dragged along the series, and whether one finger on the picture steps the slices; in an
     edge-to-edge shell on a WebView below 135, where the bar sits and what `env(safe-area-inset-bottom)` reads.
 
+## 7. The probe's answers (*measured* 2026-12-25)
+
+The page of §6 run three rounds in the two shell probes on an Android 16 emulator (WebView 133 and 162) and on iOS
+26.2 and 26.5 simulators, Chrome and Safari as controls; protocol, rows and scope in
+[`features-by-route/probe.md`](features-by-route/probe.md). The cells it moves, each for the versions named:
+
+* n6 (item 1): A-net and A-app **exact**, both layouts, both WebViews; I-net, I-app: not supported on the runner's chip.
+* n12 (item 3): A-app from `appassets.androidplatform.net` carries 32 MiB exactly with `serverCertificateHashes`; iOS
+  26.2 has no `WebTransport`; on 26.5 the session is refused after the handshake by the stand-in server in every
+  WKWebView route and Safari: **still not known** against ours. The loopback origin not run.
+* n9, n20, n31 (items 4, 6): an iOS app scheme has a quota and keeps `localStorage`, IndexedDB and the private file
+  system across a relaunch; its cookie is never set. Android keeps all four, **once the shell enables DOM storage**
+  (without it `localStorage` is `null`).
+* n25 (item 8): `isElementFullscreenEnabled` gives WKWebView's page the element API on an iPhone; Android's WebView
+  offers it **only with a `WebChromeClient` that shows the view** (A-net and A-app without one: no).
+* n27 (item 9): `sendBeacon` from `probe://` reaches our https server whole.
+* n5 (item 10): `probe://`, `tauri://` and `capacitor://` are not isolated with COOP and COEP sent.
+
 ## Fixtures and limits
 
 Reading only: MDN's compatibility data is a third party's summary of the engines, mostly from their releases, and its
