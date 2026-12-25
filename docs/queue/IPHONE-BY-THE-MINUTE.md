@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 13:46 UTC
-heartbeat: 2026-12-25 13:57 UTC
+heartbeat: 2026-12-25 13:58 UTC
 by: TE9NWGEu
-outputs: claude/iphone-by-the-minute 44fec3bc3
+outputs: claude/iphone-by-the-minute, 44fec3bc3, PR 881
 
 ## Plan
 
@@ -23,3 +23,15 @@ Checked by: every met and price has its quote and link; the blind review reopens
 2026-12-25 13:46 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-25: `docs/app/evidence/iphone-by-the-minute.md` on `claude/iphone-by-the-minute` 44fec3bc3, draft PR 881 into `claude/channels-joined`.
+Sources only, nothing opened, started or sent. Twelve needs of decision.md §Owed 3 against AWS Device Farm, BrowserStack, Sauce Labs,
+Firebase Test Lab, TestingBot, TestMu AI, Kobiton, and a borrowed or used iPhone with a Mac; each met cell quoted from the service's own page.
+No let phone was found to read the web content process's memory (N4): Instruments only at Sauce Labs, private phones, to iOS 16; no service
+says anything of UDP (the cell as built needs only TCP). Firebase Test Lab shuts down 2027-09-30 and caps a test at 45 min.
+Cheapest way meeting every need: a borrowed iPhone 11 or newer on iOS 26/27 and a Mac with Xcode, free Personal Team: $0 (N4 by Instruments: theory).
+Next cheapest: AWS Device Farm's one-time 1,000-minute trial, $0 for 3 h ($30.60 after, derived), everything but the memory and UDP.
+Used iPhone 11 from $173 (snapshot), one model's memory limit only. No fix row: the shell's missing web-process-ended log is the cell kit's, already queued.
+Gate: --quick --no-browser stopped at prerequisites (no wasm-pack in the container); docs steps run by hand green but 3 unresolved links in untouched files; CI did not run.
+Plain words: an afternoon with a lent iPhone and a Mac answers the whole question for free; rental services answer all but the page's memory.
+Owner's: whether to borrow a phone (and which Mac), or open an AWS account for the trial.
