@@ -1,0 +1,28 @@
+{
+ "input": 173,
+ "read": 13179360,
+ "w5m": 0,
+ "w1h": 175841,
+ "out": 63478,
+ "requests": 91,
+ "side_requests": 0,
+ "start_load": 44235,
+ "peak_context": 205251,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 5.3129,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-25T13:41:53.944Z",
+ "through": "2026-12-25T13:58:03.936Z",
+ "session_id": "ec6edde6-26ab-5077-ba22-d8803c0f50d8",
+ "line": "usage: 91 requests (0 subagent), read 13179k, write 0 5m + 176k 1h, input 173, output 63k, start load 44k, peak context 205k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$5.31 at list price, claude-opus-5-5, through 2026-12-25 13:58 UTC",
+ "branch": "claude/plan-parity-rust",
+ "remote_session": "cse_01BSzJmyfkxZDeMkn3T79z5c",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
