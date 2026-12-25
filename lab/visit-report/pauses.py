@@ -35,7 +35,7 @@ def pauses(reports, over_ms):
     hidden_at = hides(reports)
     steps = last["steps"]
     found = []
-    for (at, _, _), (next_at, _, wait) in zip(steps, steps[1:]):
+    for (at, *_), (next_at, _, wait, *_) in zip(steps, steps[1:]):
         if next_at - at > over_ms:
             hidden = any(at <= h < next_at for h in hidden_at)
             found.append((at, next_at - at, hidden, wait))
