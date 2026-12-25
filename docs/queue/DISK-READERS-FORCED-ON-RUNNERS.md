@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 20:31 UTC
-heartbeat: 2026-12-25 20:32 UTC
+heartbeat: 2026-12-25 21:08 UTC
 by: 6LNP5N2E
 outputs: claude/disk-readers-runners 11d8766b9
 
 ## Resume
 
+2026-12-25 21:08 UTC: 11d8766b9 pushed; run 51844029745 both jobs in forced misses at 21:08; next: wait, then gh api .../actions/runs/51844029745/artifacts, commit under lab/disk-readers/rows/2026-12-25-runners/<runner>/, dated Results, draft PR into claude/disk-readers
 2026-12-25 20:32 UTC: 11d8766b9 pushed the workflow (claude/disk-readers-runners); next: wait on its run (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/disk-readers-runners), commit the artifacts under docs/disk-access/evidence/asked-frame-readers/, write the dated Results, draft PR into claude/disk-readers
 2026-12-25 20:31 UTC: claimed. Next: the brief.
 
