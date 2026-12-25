@@ -398,6 +398,14 @@ function handDecoders() {
 }
 
 const settle = () => new Promise((r) => setTimeout(r, 0));
+
+/** Every frame decoder `d` holds answered, so no world ends with a decoder owing one: its deadline would fire in a later world. */
+async function answerAll(d) {
+  while (d?.decoding.length) {
+    while (d.decoding.length) d.finish();
+    await settle();
+  }
+}
 const frame = (i) => ({ frameIndex: i, bytes: new Uint8Array(4), timing: {} });
 
 /**
@@ -582,6 +590,7 @@ async function aGroupLostWithItsDecoderIsDecodedAgain() {
   await settle();
   check(indicesOf(made[1]) === "0,1", `the new decoder takes the group from its keyframe (${indicesOf(made[1])})`);
   check(failed().length === 0, `frame 1 is not withheld (${failed().map((m) => `${m.index}: ${m.reason}`)})`);
+  await answerAll(made[1]);
 }
 await aGroupLostWithItsDecoderIsDecodedAgain();
 
@@ -603,6 +612,7 @@ async function aLateAckKeepsTheGroupsReference() {
   await settle();
   check(made[1]?.decoding.map((m) => m.index).join() === "2", `frame 2 reaches the new decoder after 0 and 1 (${made[1]?.decoding.map((m) => m.index)})`);
   check(failed().length === 0, `nothing is withheld (${failed().map((m) => `${m.index}: ${m.reason}`)})`);
+  await answerAll(made[1]);
 }
 await aLateAckKeepsTheGroupsReference();
 
@@ -1615,6 +1625,7 @@ async function aLostDecoderRedispatchesItsCopy() {
   one.made[0].crash();
   await tick();
   check(one.w.asks.length === 0 && one.made[1]?.decoding.map((m) => m.index).join() === "0,1", `both frames re-dispatched from their copies (asks ${one.w.asks}, ${one.made[1]?.decoding.map((m) => m.index)})`);
+  await answerAll(one.made[1]);
   const both = await cacheWorld("lost-group", standInRoot(), { perDecoder: 2, groupLength: 8, frameCount: 8, askDepth: 1 });
   await onmessage({ data: { kind: "want", indices: [0, 1] } });
   both.w.onFill(frame(0));
@@ -1623,6 +1634,7 @@ async function aLostDecoderRedispatchesItsCopy() {
   both.made[0].crash();
   await tick();
   check(both.w.asks.length === 0 && both.made[1]?.decoding.map((m) => m.index).join() === "0,1", `G = 8: a keyframe lost with its group is taken from its copy once (asks ${both.w.asks}, ${both.made[1]?.decoding.map((m) => m.index)})`);
+  await answerAll(both.made[1]);
   const g = await cacheWorld("lost-mid", standInRoot(), { perDecoder: 2, groupLength: 8, frameCount: 8, askDepth: 1 });
   await onmessage({ data: { kind: "want", indices: [0] } });
   g.w.onFill(frame(0));
@@ -1632,6 +1644,7 @@ async function aLostDecoderRedispatchesItsCopy() {
   g.made[0].crash();
   await tick();
   check(g.failed().length === 0 && g.w.asks.length === 0 && g.made[1]?.decoding.map((m) => m.index).join() === "0,1", `G = 8: frame 1 re-dispatched after its keyframe, not asked (asks ${g.w.asks}, ${g.made[1]?.decoding.map((m) => m.index)}, ${g.failed().map((m) => `${m.index}: ${m.reason}`)})`);
+  await answerAll(g.made[1]);
 }
 if (built) await aLostDecoderRedispatchesItsCopy();
 
@@ -2006,6 +2019,7 @@ async function aKeptFrameInAGroupThatFailsItsDecodeFails() {
   await tick();
   const nine = failed().find((m) => m.index === 9);
   check(!w.asks.includes(9) && nine?.reason === "the stand-in's decode failed", `9 not asked, failed by its decode (asks ${w.asks}, ${nine?.reason})`);
+  await answerAll(made[1]);
   performance.now = realNow;
 }
 if (built) await aKeptFrameInAGroupThatFailsItsDecodeFails();
