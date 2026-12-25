@@ -608,9 +608,10 @@ with the frames from the network.
   nor on I-net or Safari. Three of the four are a later step's frame shown instead: a simulator's times are not a
   phone's (the file's rules), so they are not chased here; item 11's device check (the owner's, §6) is where a pause a
   reader would notice would show. The fourth, order 6's first key, is the viewer ignoring a reader on a picture painted
-  before its dial and pairing settle, on any browser: fixed in the viewer by registering its controls before those
-  waits, a change of its own into the release branch. (*Corrected in place 2026-12-25*: this bullet said nothing was to
-  be done for all four.)
+  before its dial and pairing settle, on any browser: its fix registers the controls before those waits and keeps the
+  reader's slice once they settle, in every preset, a change waiting for review (PR 862, into the release branch).
+  (*Corrected in place 2026-12-25*: this bullet said nothing was to be done for all four, then that it was fixed in the
+  viewer, before that change was reviewed or merged.)
 * **Scope**: behaviour on one iPhone 16 simulator, iOS 26.5 (WebKit 8624.2.5.10.4), on `macos-26` runners; §13's
   80-frame grey series on the runner's own network; no Content-Security-Policy and no cross-origin isolation on either
   route; the dial by hash with the CA trusted. Nothing about an iPhone's GPU or its times: item 11's device cell stays
@@ -623,7 +624,7 @@ whether an iPhone app's built-in browser does the same. On Apple's iPhone simula
 series 24 times in the app's built-in browser, from the app itself and from our website, and 12 times in the
 simulator's own Safari for comparison, and every step showed its picture within a fraction of a second; the longest pause was under
 two seconds, once. One press was ignored: the viewer did not yet listen to the keys when the picture came early from
-its own store, a fault of ours on every browser, now fixed in the viewer. The simulator's Safari did not freeze either, so the 15-second freeze looks like something about
+its own store, a fault of ours on every browser, with a fix now waiting for review. The simulator's Safari did not freeze either, so the 15-second freeze looks like something about
 Safari on those cloud Macs, not about iPhones. This says how the app behaves, not how fast a real iPhone is: the check
 on a real phone that you already have planned (open the viewer, press the right arrow a few times) still decides it.
 
