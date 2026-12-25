@@ -1,0 +1,16 @@
+# Mutants of server/src/transport/server.rs at 3fc01819f, run 2026-12-25 by ZERO-RTT-SERVER-COST-REVIEW with
+# `cargo test --locked -q --lib only_a_read_is_taken_from_early_data` in server/.
+#
+# A (the refusal removed): KILLED, the test panicked at server.rs:1157 (a frame came).
+-                Some(None) => msg = msg.and_then(only_a_read),
++                Some(None) => {}
+#
+# B (only the first message read before the handshake is gated): SURVIVED, the test passed (0.14 s).
+-                Some(None) => msg = msg.and_then(only_a_read),
++                Some(None) => { msg = msg.and_then(only_a_read); handshake = None; }
+#
+# C (not run: no test reaches it): the gate is lifted when the handshake future resolves `false`, which quinn sends
+# when the connection ends before its handshake completes (connection.rs:1224-1226). The branch's own code is C.
+-                Some(Some(_)) => handshake = None,
++                Some(Some(true)) => handshake = None,
++                Some(Some(false)) => msg = msg.and_then(only_a_read),
