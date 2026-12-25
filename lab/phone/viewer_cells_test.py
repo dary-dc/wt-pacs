@@ -485,7 +485,7 @@ class Switch(unittest.TestCase):
 def poll_at(t, **view):
     bytes_, frames = (1.0e6, 3) if t <= 10_100 else (1.4e6, 4) if t <= 10_600 else (2.0e6, 6)
     slow = 60 if t == 10_900 else 0
-    return {"view": {"at": t, "window": 16, "linkFrames": frames, "linkOwed": 13, "decodedAhead": 2, "bytes": bytes_, **view},
+    return {"view": {"at": t + 8 + slow - 8710, "window": 16, "linkFrames": frames, "linkOwed": 13, "decodedAhead": 2, "bytes": bytes_, **view},
             "openMs": t + 10 + slow - 8710, "nowMs": t + 15 + slow - 8710, "slice": 1, "hostMs": [t, t + 20 + slow]}
 
 
@@ -627,12 +627,44 @@ class FramesOwed(unittest.TestCase):
         clean["report"]["steps"] = [[1000 + 937 * k, k + 1, 20] for k in range(4)]
         opens = [clean] * 9 + [owed_row()] + [owed_row(linkOwed=0)] * 2 + [owed_row("on-demand")]
         lines = v.owed_rule(opens)
-        self.assertEqual(lines[0], "O nearby: 10 valid, 2 void: 2 no frame surely owed")
+        self.assertEqual(lines[0], "O nearby: 10 valid; 0 failed after the loss; 2 void: 2 no frame surely owed; 0 missed before it")
         self.assertTrue(lines[1].endswith("9 of 10: rides out the loss"), lines[1])
         self.assertTrue(v.owed_rule([clean] * 8 + [owed_row()] * 2)[1].endswith("8 of 10: pays the loss"))
         self.assertTrue(v.owed_rule([clean] * 9)[1].endswith("no verdict"))
-        self.assertEqual(lines[2], "O on-demand: 1 valid, 0 void")
+        self.assertEqual(lines[2], "O on-demand: 1 valid; 0 failed after the loss; 0 void; 0 missed before it")
         self.assertIn("unpainted in 1 of 1", lines[3])
+
+    def test_an_open_failed_after_the_disable_counts_against_its_arm_and_one_failed_before_it_is_a_miss(self):
+        """A failure seen at or after the disable was issued enters the verdict, whatever its void reason: nearby's as not
+        riding out, on demand's as a step unpainted, listed by failure; one seen before it is a miss, listed by reason."""
+        clean = owed_row()
+        clean["report"]["steps"] = [[1000 + 937 * k, k + 1, 20] for k in range(4)]
+        broke = {**owed_row(), "ok": False, "failure": "error: the session was lost", "failedMs": 10_050, "polls": []}
+        early = {**owed_row(), "ok": False, "failure": "the first picture: timed out", "failedMs": 10_049}
+        self.assertEqual([v.failed_after_loss(r) for r in (broke, early, {**early, "switches": []}, clean)], [True, False, False, False])
+        lines = v.owed_rule([clean] * 9 + [broke] + [early] * 3)
+        self.assertEqual(lines[0], "O nearby: 9 valid; 1 failed after the loss: 1 error: the session was lost; 0 void; "
+                                   "3 missed before it: 3 the first picture: timed out")
+        self.assertTrue(lines[1].endswith("9 of 10: rides out the loss"), lines[1])
+        self.assertTrue(v.owed_rule([clean] * 9 + [broke] * 2)[1].endswith("9 of 11: pays the loss"))
+        demand = v.owed_rule([{**owed_row("on-demand"), "report": clean["report"]}] + [{**broke, "arm": "on-demand"}])
+        self.assertIn("unpainted in 1 of 2", demand[1])
+        rows = [{**clean, "kind": "open"}] * 9 + [{**owed_row("on-demand"), "kind": "open"}] * 10
+        self.assertFalse(v.owed_enough(rows + [{**early, "kind": "open"}]))
+        self.assertTrue(v.owed_enough(rows + [{**broke, "kind": "open"}]))
+
+    def test_a_view_not_read_in_the_poll_after_the_loss_voids_the_round(self):
+        """The report reuses the view's last answer when its call fails: an `after` poll whose view is older than the
+        poll's own span is void; one read inside it is kept."""
+        row = owed_row()
+        _, after = v.around_loss(row)
+        span = after["hostMs"][1] - after["hostMs"][0]
+        after["view"] = {**after["view"], "at": after["openMs"] - span}
+        self.assertIsNone(v.void(row))
+        after["view"] = {**after["view"], "at": after["openMs"] - span - 1}
+        self.assertEqual(v.void(row), "the view after the loss was not read in its poll")
+        after["view"] = {**after["view"], "at": None}
+        self.assertEqual(v.void(row), "the view after the loss was not read in its poll")
 
     def test_the_run_stops_once_each_arm_has_ten_valid_opens(self):
         rows = [{**owed_row(), "kind": "open"}] * 10 + [{**owed_row("on-demand"), "kind": "open"}] * 9
@@ -678,6 +710,49 @@ class FramesOwed(unittest.TestCase):
         self.assertEqual(got["polls"], [])
         self.assertEqual(b.switched, ["enable"])
         self.assertEqual(v.void({**owed_row(), **got}), "no loss")
+
+    def test_an_owed_open_that_fails_after_the_loss_keeps_its_polls_switches_and_loss(self):
+        """A step that raises once Wi-Fi is off fails the open with its polls, both switches, the loss and the failure's
+        time after the disable in the row."""
+        b = FakeBrowser()
+        later = time.time() * 1000 + 60_000
+        b.network_events = lambda: [{**CLOCK, "host_before_ms": later, "host_after_ms": later + 20}, *ip_rows(later - 3000, later + 15)]
+        page = FakePage(seen={"firstPictureMs": 900.0, "fillMs": None, "errors": [], "hidden": False}, at_loss=poll_at(0), step_s=0.3, step={"schema": 3})
+        row = opened(page, {**v.CELLS["O"][0], "loss": "true", "cell": "O"}, b)
+        self.assertTrue(row["failure"].startswith(v.NO_STEPS))
+        self.assertTrue(row["polls"])
+        self.assertEqual([s["what"] for s in row["switches"]], ["disable", "enable"])
+        self.assertEqual(row["loss"]["lines"][0].split()[2], "wlan0")
+        self.assertTrue(v.failed_after_loss(row))
+
+    def test_the_opens_own_failure_is_kept_over_the_losss(self):
+        """The loss's join gives its failure to a row that has none, and leaves one the open already had."""
+        got = {"polls": [], "switches": [], "failure": "the loss: timed out"}
+        row = {"failure": "error: the session was lost"}
+        v.keep_loss(row, got, list)
+        self.assertEqual(row["failure"], "error: the session was lost")
+        row = {}
+        v.keep_loss(row, got, list)
+        self.assertEqual((row["failure"], row["loss"]), ("the loss: timed out", None))
+
+    def test_an_open_that_fails_while_the_last_poll_before_the_loss_is_read_is_a_miss(self):
+        """The failure's time is taken when it is seen: a disable the loss's thread issues after it, its poll in flight,
+        leaves the open a miss before the loss."""
+        page = FakePage(seen={"firstPictureMs": 900.0, "fillMs": None, "errors": [], "hidden": False}, step={"schema": 3})
+
+        class SlowPoll:
+            def call(self, method, **params):
+                if "__cells.lossWanted = true" in params["expression"]:
+                    time.sleep(0.5)
+                    return {"result": {"value": poll_at(0)}}
+                return {"result": {"value": True}}
+
+        b, pages = FakeBrowser(), iter([page, SlowPoll()])
+        tabs = lambda port: [{"id": "mine", "url": u, "webSocketDebuggerUrl": "ws://mine"} for u in b.urls]
+        with mock.patch.object(v.devtools, "tabs", tabs), mock.patch.object(v.devtools, "Page", lambda url, timeout: next(pages)):
+            row = v.run_open(b, "https://h", {**v.CELLS["O"][0], "loss": "true", "cell": "O"}, None)
+        self.assertEqual(b.switched, ["disable", "enable"])
+        self.assertFalse(v.failed_after_loss(row))
 
     def test_an_owed_open_waits_for_no_fill_and_keeps_its_polls_switches_and_loss(self):
         """Cell O's nearby starts its walk at the first picture, not the fill; the polls, both switches and the loss read
