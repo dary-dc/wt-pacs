@@ -1,4 +1,4 @@
-# The page's controls over the app's paint (iOS simulator)
+# The page's controls over the app's paint (iOS simulator, Android emulator)
 
 The trial T2 of `docs/app/evidence/ways-into-an-app.md` §9.4 (way c1, on `claude/app-options`): the app paints the frames
 with the native client's painter in a Metal view, and a transparent web view above it keeps the viewer's controls.
@@ -30,6 +30,18 @@ Behaviour only: no time from a simulator is a phone's.
   with the same frame painted off screen by the same painter.
 * **The page** (`lab/viewer-shell/under/`): the product viewer's own `slider.js` and `touch.js`, unchanged, over a
   transparent element the size of the window; `show(i)` is one message. Frames, decode and paint never load in it.
+
+* **On Android** (added 2026-12-25; `lab/viewer-shell/android/app/src/main/kotlin/net/wtpacs/viewershell/UnderActivity.kt`):
+  a `SurfaceView` filling the window, and above it a `WebView` whose background is `Color.TRANSPARENT`, the system
+  bars hidden. The page's messages reach the app by `WebViewCompat.addWebMessageListener` (androidx.webkit), whose
+  `onPostMessage` is `@UiThread`, and are answered through its `JavaScriptReplyProxy` in the order asked (`under.js`'s
+  `replying`: the listener has no reply of its own). The same Rust (`lab/app-painter`), its surface made from the
+  `Surface`'s `ANativeWindow` (`src/android.rs`), the decoders built for the x86_64 emulator by
+  `lab/viewer-shell/android/decode.sh`. Android's life-cycle differs from iOS's: the surface goes when the app is sent
+  away, and "After returning from this call, you should no longer try to access this surface." (`SurfaceHolder.Callback
+  .surfaceDestroyed`, Android API reference, read 2026-12-25), so the painter gives its wgpu surface up there and makes
+  one on the new `Surface` in `surfaceChanged`; it paints nothing while the activity is paused, and paints the shown
+  frame again once resumed and on a surface.
 
 ## Protocol
 
@@ -66,6 +78,21 @@ fails 4) and `--drop 3` (every third show answered "painted" with no paint: fail
 
 **Counted for the result**: the messages a gesture costs (2, 3), the page's paint left unused (lines of the viewer's
 view, paint and decode modules the page no longer loads) and the Swift and Rust added.
+
+**On Android** (pre-registered 2026-12-25 by the session that built it, before its first counted run; setup runs carry
+`[setup]`). *Fixtures*: `dbts_a1` as above; `series-server --raw-quic` on GitHub's `ubuntu-24.04` runner, reached from
+the emulator at `10.0.2.2` (its alias for the host's loopback); one x86_64 emulator, the `android-36;google_apis` image,
+`pixel_6` profile, `-gpu swiftshader_indirect` (the painter's GPU is the host's software renderer), the image's own
+WebView; 3 rounds. *Each visit* (`lab/viewer-shell/android/under.sh`) as above, the app sent away to Settings
+(`am start -a android.settings.SETTINGS`) for 10 s and brought back by `am start` of its activity; the screen by `adb
+exec-out screencap`, the read-back as on iOS. *Checks 1–7 and both mutants as written*, with two readings: check 4's
+band is the screen less what the system bars still cover, in pixels, as the app reports at each mark (0 expected, the
+bars hidden); check 7's return is the activity resumed on a new surface. `opaque` leaves the WebView's own background
+(white). *Predictions* (*theory*): the same as iOS's, 24 / 24 / 0 a scroll and 1 / 1 / 0 a jump, picture through
+≥ 99 %, controls over ≥ 5 %, one exact repaint on return. *What else ends it*: a surface whose textures cannot be
+copied from (no `COPY_SRC`) leaves no read-back, a reported miss, not outcome B. Outcome B leads to
+`setZOrderMediaOverlay(true)` once, then the second form, as above. *Counted*: as above, and the Kotlin added and the
+Rust shared with iOS.
 
 ## Results
 
