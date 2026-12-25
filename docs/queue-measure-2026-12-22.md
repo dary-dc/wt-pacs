@@ -1262,6 +1262,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | ADOPTED-GAIN-OR-TRADE-REVIEW | 12-25 16:15 | ADOPTED-GAIN-OR-TRADE-CLIENT done, ADOPTED-GAIN-OR-TRADE-SERVER done | blind, §Reviews, both pages | 12-29 12:00 |
 | ADMISSION-PER-ADDRESS-WHEN-CROWDED (appended by ADOPTED-GAIN-OR-TRADE-SERVER, 12-25: 16 sessions an address refuses the 17th reader behind one NAT, a guess) | 12-25 18:00 | — | `claude/admission-when-crowded` from `claude/release-v0`, a draft PR into it | 12-29 12:00 |
 | ADMISSION-PER-ADDRESS-WHEN-CROWDED-REVIEW | 12-25 18:00 | ADMISSION-PER-ADDRESS-WHEN-CROWDED done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 20:00 |
+| ADMISSION-PER-ADDRESS-WHEN-CROWDED-FIX (appended by ADMISSION-PER-ADDRESS-WHEN-CROWDED-REVIEW, 12-25: blocker B1; m1, m2) | 12-25 21:15 | — | `claude/admission-when-crowded`, PR 918 | 12-29 12:00 |
+| ADMISSION-PER-ADDRESS-WHEN-CROWDED-FIX-REVIEW | 12-25 21:15 | ADMISSION-PER-ADDRESS-WHEN-CROWDED-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 20:00 |
 | SIMPLIFY-BUILD-AND-DEPLOY (the owner's yes, 12-25, to these items of `what-stays-list.md`) | 12-25 16:15 | SIMPLIFY-NOW-REVIEW done | `claude/simplify-build-and-deploy` from `claude/release-v0`, a draft PR into it | 12-31 12:00 |
 | SIMPLIFY-BUILD-AND-DEPLOY-REVIEW | 12-25 16:15 | SIMPLIFY-BUILD-AND-DEPLOY done | blind, §Reviews; not merged | 12-31 20:00 |
 | CHOICES-OWED-A-MEASUREMENT (the coordinating session, 12-25: the owner: what waits for a measurement gets its row) | 12-25 16:15 | — | `docs/queue/CHOICES-OWED-A-MEASUREMENT/page.md` on this branch, and the rows it appends | 12-28 12:00 |
@@ -9378,6 +9380,24 @@ retry's tests unchanged and passing; `scripts/gate.sh`, and say CI did not run. 
 
 As §Reviews; also open 17 pages from one address against the branch's server in a browser (loopback), and check that a crowded
 server still refuses one address past 16.
+
+### ADMISSION-PER-ADDRESS-WHEN-CROWDED-FIX (appended by ADMISSION-PER-ADDRESS-WHEN-CROWDED-REVIEW, 2026-12-25)
+
+*Found* (`docs/queue/ADMISSION-PER-ADDRESS-WHEN-CROWDED-REVIEW/findings.md` B1): CI's `deploy` job is red on PR 918 at
+`d19eb0d86`: `.github/workflows/gate.yml`'s step "Through nginx, one reader's 17th WebSocket refused and another reader's
+first admitted" read `the first reader's 17th: opened=1 refused=0`, the change's own behaviour on an uncrowded server.
+*Decides:* how that step keeps checking, through nginx, that each named reader is bounded by its own address. *Plan, simplest
+first.* (1) The step crowds the server it checks: the server started for it with `--max-sessions 32` (16 from one reader is
+then half), by the smallest means the compose files allow (say which), its name and expectations kept. (2) If the server
+cannot be given a flag there without a new compose knob, the step expects the 17th admitted (renamed so), and the crowded
+refusal through nginx is left to the server test `behind_a_proxy_each_named_reader_is_bounded_by_its_own_address`: say
+what the step then no longer covers. On the same branch, m1 (the row's "CI did not run" corrected where the branch says it)
+and m2 (`deploy/README.md:225`, the 16 shared behind one address only once 128 are open). *Checked by:* CI's `deploy` job
+green on the PR's new head, the telemetry step after it included; the gate's jobs green; nothing else changes.
+
+### ADMISSION-PER-ADDRESS-WHEN-CROWDED-FIX-REVIEW
+
+As §Reviews; read CI's `deploy` job on the PR's head, and that the step still refuses a reader's address past its bound through nginx or says what it no longer covers.
 
 ### SIMPLIFY-BUILD-AND-DEPLOY (the coordinating session, 2026-12-25)
 
