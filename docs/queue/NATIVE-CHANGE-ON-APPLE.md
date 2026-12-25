@@ -4,6 +4,22 @@ heartbeat: 2026-12-25 16:43 UTC
 by: isgkrxu6
 outputs: (none yet)
 
+## Plan
+
+Decides which way our own transport takes a network change on Apple's system: (1) quinn reconnecting on the path
+monitor's word, (2) quinn moving by a rebind on that word, (3) Network.framework QUIC with `.handover`.
+1. Sources first: Apple's documents and the runner's own SDK headers (macOS and iOS) on `.handover` /
+   `nw_parameters_set_multipath_service`: entitlement, server support, interface kinds, platform availability. Where
+   a runner cannot show (3), say so and do not run it.
+2. Fixture: the existing page's runner, a live connection's address taken away; one host cannot route to itself off
+   `lo0`, so the client's source lives on a `feth` interface (a second as the standby), the cut deletes the address
+   and downs the interface; the server's address stays. `switch-client` gains macOS: a Swift `NWPathMonitor` helper
+   whose each update is the OS's word, and a `--sources` list standing in for the route lookup one host cannot make.
+3. Page with outcomes and predictions pushed before the first counted run; arms interleaved by seed; Safari's page
+   (unchanged) as the control. Check: the monitor's word dropped on purpose (the arms must not act on it).
+4. Read: monitor's time against the cut, connection lives, frames exact, sent bytes per byte needed. Name what carries
+   to iOS by the shared framework and what does not.
+
 ## Resume
 
 2026-12-25 16:43 UTC: claimed. Next: the brief.
