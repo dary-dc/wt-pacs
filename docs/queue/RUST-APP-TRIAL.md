@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 14:49 UTC
-heartbeat: 2026-12-25 15:59 UTC
+heartbeat: 2026-12-25 16:19 UTC
 by: vdcPSJe9
 outputs: claude/rust-app-trial 74c76601e
 
 ## Resume
 
+2026-12-25 16:19 UTC: Run 51810944632 (74c76601e): both apps built, both jobs in The visits. Next: read verdicts (artifacts rust-app-android, rust-app-ios).
 2026-12-25 15:59 UTC: 74c76601e: run 51807912300: Android library fails to load (Skia's prebuilt wants newer libc++ than NDK 27: __hash_memory) -> newest NDK; iOS link took the empty libdecode.so -> archive copied as .so. Next: read the run on this commit.
 2026-12-25 15:34 UTC: 47bd3d414: fixes after build try 51803822531 (Android: librust_app.so needed libc++, now static; iOS: series-server on macOS). New run on 47bd3d414 is the first after the protocol (f1ed349a7) that can paint; read it: gh api 'repos/dary-dc/wt-pacs/actions/runs?branch=claude/rust-app-trial&per_page=3'.
 2026-12-25 15:13 UTC: Build try 51803822531: iOS failed building series-server on macOS (TCP_USER_TIMEOUT); fix committed locally (macos_build.py), held until the Android job of that run ends so the push does not cancel it. Next: read android job, push fixes together.
