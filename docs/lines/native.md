@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-23 (the viewer in an app shell, with no socket, and the paint under the page), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-25 (the paint under the page on Android), 2026-12-23 (the viewer in an app shell, with no socket, and the paint under the page), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -40,13 +40,12 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   (2026-12-23: no runner path, the switch gaps recomputed, the move read in the net log, the scheme's close its abort,
   a split header tested, seven mutants killed); the fixes' review next.
   Owed: START-LOSS-REDIAL (a session lost before `started` ends the page); the owner's choice of link.
-* **The paint under the page** (2026-12-23): `claude/app-trial-paint-under-page` (draft PR into
-  `claude/app-trial-no-socket`), `lab/app-painter` and `lab/viewer-shell/{ios/Under.swift,under/}`: the viewer's slice
-  controls in a transparent WKWebView over `client/native`'s painter, iOS 18.6 and 26.2 simulators; every check passed,
-  both mutants killed ([`paint-under-page.md`](../native/evidence/paint-under-page.md)); reviewed, its fixes in and rerun
-  (2026-12-23: the lab lock on the client's wgpu, the verdict's counts held, the read-backs kept, CI 51441785520: outcome
-  A again); its fix review next. Owed: a
-  phone's feel; the product viewer carrying the mode; `Painter::paint` on a BGRA painter (found, not fixed: paused path).
+* **The paint under the page** (2026-12-23, Android 2026-12-25): `claude/app-trial-paint-under-page` (iOS, draft PR
+  into `claude/app-trial-no-socket`) and `claude/paint-under-page-android` (draft PR into it): `lab/app-painter` under a
+  transparent page, iOS 18.6 and 26.2 simulators and an Android 36 emulator (`UnderActivity.kt`, CI 51741637147):
+  outcome A on both ([`paint-under-page.md`](../native/evidence/paint-under-page.md)). Owed: the Android row's blind
+  review; a phone's feel (an S23 cell proposed); the product viewer carrying the mode; `Painter::paint` on a BGRA
+  painter (found, not fixed: paused path).
 * **The app shell probe** (`lab/devices/app-shell-probe/`, #584 in #601): isolation, a streamed app response and every
   local link timed against the local link study's §5 checks. On an Android 16 emulator in CI, behaviour only (#618,
   [`app-shell-emulator.md`](../native/evidence/app-shell-emulator.md)): the echo now binds `127.0.0.1`; the first two

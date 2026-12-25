@@ -239,3 +239,55 @@ The focus at every one of the 10 shots: `Application Not Responding: com.android
 dialogs keeps new ones away, not one already up: the dialog came before the visits (*derived*: identical screens across
 rounds, the setting applied after the build and boot). The rerun answers it first (the second amendment).
 
+**Third counted run** CI 51741637147 at `8ed23325d` (push, success; protocol at `f91db8335` with its two amendments);
+rows, verdict, the device and two screens in [`paint-under-page/android-run-51741637147-8ed23325d/`](paint-under-page/android-run-51741637147-8ed23325d/);
+every screen and read-back as lossless PNG in the run's artifact `paint-under-page-android` (id 17831128920), so checks
+4 and 5 can be recomputed. The focus at all 10 shots: the app's activity (*measured*).
+
+| check (measured) | iOS 18.6 and 26.2, 3 rounds each (CI 51441785520) | Android 36 emulator, 3 rounds (CI 51741637147) |
+| --- | --- | --- |
+| 1. loaded, exact by digest | 56 of 56 each | 56 of 56 each |
+| 2. scroll: messages, frames painted, bytes differing | 24, 24, 0 each | 24, 24, 0 each |
+| 3. jump before and after the return | 1, 1, 0 each (to 37, then 1) | 1, 1, 0 each (to 37, then 1) |
+| 4. picture through: share within ±2 (largest difference) | 1.0 (0) each | 1.0 (0) each; the bars cover 0 px |
+| 5. controls over: share differing > 16, slider / button / number | see the rerun above | 0.113–0.117 / 0.087 / 0.057–0.069 |
+| 6. painter's paints = shows − unpainted + repaints | equal each (25–28) | equal each (26, 28) |
+| 7. one repaint on return, exact; no show answered "away" | yes each | yes each, on a new surface (paused, surface destroyed, resumed, surface created and changed) |
+
+Mutants, round 1: `opaque` **killed** (picture through 0.0, largest difference 255: the WebView's own white covers the
+picture); `drop 3` **killed** (the painter's paints 18 and 19 against 26 and 28 expected).
+
+**Counted** (`wc -l`, at `8ed23325d`). A finger scroll costs **one message a slice stepped** (24 for 24), a jump **one**,
+each answered after its paint: the iOS counts exactly. Added for Android: **206 lines of Kotlin** (`UnderActivity.kt`
+187, `Painter.kt` 19) against iOS's 166 of Swift; **153 lines of Rust** in `lab/app-painter/src/android.rs` (the JNI
+calls and the window's reference), 7 in `under.js` (the reply in the order asked), 2 in the manifest's activity
+(its theme), 2 in the Gradle file. **Shared with iOS**: all of `lab/app-painter/src/lib.rs` (283 lines, 35 more than iOS's
+248: the surface given up and made again, which iOS's layer never needs) and `client/native` unchanged but
+`build.rs`'s static link (6 lines more). The page and its checks are one for both: `under_verdict.py` reads either
+screen (22 lines added, 8 changed).
+
+**Verdict** (scope: one Android 36 x86_64 emulator image on a software Vulkan, one series, driven gestures; the
+first two counted runs lost check 4 to an emulator dialog, not to the app): **outcome A on Android as on iOS**. A
+`SurfaceView` under a `WebView` with a transparent background shows the painter's frames pixel for pixel, the page's
+controls drawn over them; `addWebMessageListener` with its reply proxy carries a scroll and a jump at one message a
+slice, every frame painted and equal to the painter's off-screen paint; on return the painter, its surface gone while
+away, paints the shown frame exactly on the new one. Documented limits not exercised: a post-layout transform on a
+sibling over the `SurfaceView` (its reference, quoted in `docs/app/evidence/routes-without-a-link.md` §7.4 on `claude/page-native-channels`), a real GPU's compositor, Android's own touch path. `setZOrderMediaOverlay` and the
+second form were not needed (step 3 of the plan not taken).
+
+**Proposed for the phone sitting** (not run; this row runs nothing on a phone): on the S23, the same app and page over
+the phone's own Wi-Fi to the lab server, a step's time from the page's pointer event to the painter's present, per
+slice of a 24-slice scroll and per jump, 3 rounds, beside the page's own paint of the same steps (the product viewer):
+it decides whether one message a slice lands within a refresh (16.7 ms at 60 Hz, *theory*) on a phone.
+
+**For the owner, in plain words.** We tried the same idea on Android: the app draws the images itself, underneath, and
+the web page on top only holds the slider and the finger-scroll and is see-through everywhere else. On an Android
+emulator it works exactly as it did on the iPhone simulators: the image shows through untouched, the controls sit on
+top, a swipe costs one small message per slice and each one is drawn, and when you leave the app and come back the
+image is redrawn correctly. Android throws the drawing surface away while the app is in the background, so the app
+has to take a new one when it returns, which is the one real difference from iOS (35 more lines in the shared Rust).
+Two of the three counted runs were spoiled by the emulator's own "System UI isn't responding" pop-up sitting over the
+screen; we recorded both, made the script dismiss it, and the third run passed every check with both broken versions
+caught. This is behaviour only: how fast it feels needs the real phone, and that measurement is proposed for your
+phone sitting, not run.
+
