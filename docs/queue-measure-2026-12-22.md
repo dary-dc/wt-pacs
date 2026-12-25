@@ -7953,7 +7953,7 @@ Blind, §Reviews: the protocol pushed before the rows; the arms equal but for th
 
 ### CODE-THE-PRODUCT-RUNS-REVIEW
 
-Blind, §Reviews. Attack each "never run" (a path the visits missed) and each "error handling" (a second way under a polite name).
+Blind, §Reviews. Attack each "never run" (a path the visits missed) and each "error handling" (a second way under a polite name). Also (LEFTOVERS-CENSUS-FIX-REVIEW m4, 12-25): `scripts/settings-owners.txt:8` names SIMPLIFY-NOW as `--advise-tile-names`'s owner, which LEFTOVERS-CENSUS-FIX moved out of SIMPLIFY-NOW (kept for PR 648's owed run): name that run's owner or a fix row.
 
 ### LAB-FLAGS-OWNED (appended by CODE-THE-PRODUCT-RUNS, 2026-12-25; held for the owner's yes)
 
