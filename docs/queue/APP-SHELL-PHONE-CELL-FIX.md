@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 00:02 UTC
-heartbeat: 2026-12-25 00:37 UTC
+heartbeat: 2026-12-25 00:38 UTC
 by: PA7m4rfu
 outputs: (none yet)
 
 ## Resume
 
+2026-12-25 00:38 UTC: gate 51691853896 red on two backticked paths of another branch (one predates this row), fixed; merged tree 1c9d52fc2 pushed to claude/release-app-shell-phone-cell; waiting on its gate and run 51691446433's android job
 2026-12-25 00:37 UTC: waiting on run 51691446433 and gate 51691853896
 2026-12-25 00:12 UTC: waiting on run 51691446433 (series job) and gate 51691853896; nothing new pushed
 2026-12-25 00:11 UTC: 9ae5ad959 line doc; a63cd5f80 (this branch merged onto release-v0) pushed to claude/release-app-shell-phone-cell for CI's gate; APP-SHELL-WEBSOCKET-FALLBACK + review appended (ledger ce9d8b665). Waiting on run 51691446433 and the gate; then fill dry-run sections, result, done
