@@ -38,7 +38,8 @@ in our code; or a Java, Kotlin, Swift or Objective-C file this app must carry be
   bindings (copied from `lab/compose-app/core/src/lib.rs`, so the two trials run the same core).
 * **The screen** (`ui/app.slint`): the frame as an `Image`, square, at whole device pixels below the safe area's top
   (`image-rendering: pixelated`); a label; a `Slider` whose value is the slice. Our painter paints offscreen at the
-  square's size in device pixels, fitted, and the RGBA goes to Slint as an image: **one copy out of the GPU and one back
+  square's size in device pixels, the frame 1:1 with its samples and centred (as the Compose trial; amended before
+  the counted run, see §Results), and the RGBA goes to Slint as an image: **one copy out of the GPU and one back
   in per paint** (*theory*: a cost the Compose trial, painting into the platform's surface, does not pay; Slint's
   `unstable-wgpu-30` feature would share our wgpu device and remove it, not tried here).
 * **The network's word.** Android: `android/NetworkWord.java` extends `ConnectivityManager.NetworkCallback`, as the
@@ -55,7 +56,8 @@ in our code; or a Java, Kotlin, Swift or Objective-C file this app must carry be
 
 The runner drives the app from outside and keeps, at each step, the app's rows, its last paint (RGBA and the samples it
 was painted from) and a screenshot (`android/run.sh`, `ios/run.sh`); `verdict.mjs` judges. Three visits on Android
-(plain, and the two checks of the checks), two on iOS.
+(the two checks of the checks, then plain), two on iOS. Before each step on Android the system's dialogs are closed
+(`CLOSE_SYSTEM_DIALOGS`; added before the counted run, see §Results).
 
 | step | what is done | holds when |
 | --- | --- | --- |
