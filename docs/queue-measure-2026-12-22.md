@@ -1163,8 +1163,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | RUST-ONLY-HOW-FAR-REVIEW | 12-25 14:45 | RUST-ONLY-HOW-FAR done | blind, §Reviews; not merged | 12-29 20:00 |
 | RUST-APP-TRIAL (the app-routes session, 12-25: our Rust window on both phones, never run there) | 12-25 14:45 | — | `claude/rust-app-trial` from `claude/release-v0`; `lab/rust-app/`, a CI job on the emulator and the simulator, one evidence page; a draft PR into it | 12-28 12:00 |
 | RUST-APP-TRIAL-REVIEW | 12-25 14:45 | RUST-APP-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
-| RUST-APP-DRAG (appended by RUST-APP-TRIAL, 12-25: the Rust app's slider does not follow a drag on Android) | 12-25 17:50 | RUST-APP-TRIAL done | `claude/rust-app-drag` from `claude/rust-app-trial`; the evidence page extended; a draft PR into `claude/rust-app-trial` | 12-28 20:00 |
-| RUST-APP-DRAG-REVIEW | 12-25 17:50 | RUST-APP-DRAG done | blind, §Reviews; merge rule as the newest Amendment allows | 12-29 20:00 |
+| RUST-APP-DRAG (appended by RUST-APP-TRIAL, 12-25: the Rust app's slider does not follow a drag on Android) | 12-25 17:10 | RUST-APP-TRIAL done | `claude/rust-app-drag` from `claude/rust-app-trial`; the evidence page extended; a draft PR into `claude/rust-app-trial` | 12-28 20:00 |
+| RUST-APP-DRAG-REVIEW | 12-25 17:10 | RUST-APP-DRAG done | blind, §Reviews; merge rule as the newest Amendment allows | 12-29 20:00 |
 | UNDER-PAGE-WHOLE (the app-routes session, 12-25: the whole route where our page keeps only its controls) | 12-25 14:45 | — | `claude/under-page-whole` from `claude/paint-under-page-android`; a CI job on the emulator and the simulator, one evidence page; a draft PR into it | 12-28 20:00 |
 | UNDER-PAGE-WHOLE-REVIEW | 12-25 14:45 | UNDER-PAGE-WHOLE done | blind, §Reviews; not merged | 12-29 20:00 |
 | UNDER-PAGE-PHONE-KIT (the app-routes session, 12-25: the paint under our page, made ready for the S23) | 12-26 02:00 | — | `claude/under-page-phone-kit` from `claude/paint-under-page-android`; a CI kit, the page's phone plan; a draft PR into it | 12-27 20:00 |
