@@ -281,7 +281,7 @@ session before it reads the series:
 | --- | --- | --- |
 | absent: not a browser (the native client, the lab's clients, `curl`) | admitted | admitted |
 | a page on the host the session dialled, any port or scheme (`https://h` dialling `h:4433`) | admitted | admitted only if listed |
-| a page an app serves on its own scheme or reserved host (`probe://app`, `capacitor://localhost`, `https://appassets.androidplatform.net`) | 403 | admitted only if listed |
+| a page an app serves on its own scheme or reserved host (`probe://app`, `capacitor://localhost`, `https://localhost`, `https://appassets.androidplatform.net`) | 403 unless its host is the dialled one (then the row above: `capacitor://localhost` dialling `localhost`) | admitted only if listed |
 | a listed origin, compared whole and ignoring case | — | admitted |
 | anything else, `null` included | 403 | 403 |
 
@@ -292,14 +292,15 @@ refused at start). A refusal is logged at WARN as `session refused: origin not a
 authority. A page served on one host that dials another is the one case that needs a list: README §Demo's phone
 over `adb reverse` loads `http://127.0.0.1:8765` and dials the laptop's address, so `scripts/demo-pair.sh` lists
 `http://${BIND}:8765`, `http://127.0.0.1:8765` and `http://localhost:8765` whenever `DIAL` differs from `BIND`.
-An app's page is the other: on no host it dials, it is refused by default and its origin is listed, with the
+An app's page is the other: usually on no host it dials, it is refused by default and its origin is listed, with the
 deployment's own page beside it, since a list replaces the default (`deploy/README.md` §Run it, *An app's page*).
 Such an origin is any app's to send, so listing it admits that app and guards nothing (*derived*). WKWebView on
 iOS 26.5 sends `probe://app` from a page on the app's scheme, refused 3 of 3 by default and carrying a series with it
 listed, 3 of 3 (*measured*: [`app/evidence/features-by-route/probe.md`](app/evidence/features-by-route/probe.md)
 §Results 2 and 3, and the listed origin). The other two are *theory*, not run against the server: Capacitor's
-documented defaults, `server.iosScheme` "Configure the local scheme on iOS." `capacitor` and `server.hostname`
-`localhost` (capacitorjs.com/docs/config, read 2026-12-25); and androidx's `WebViewAssetLoader.DEFAULT_DOMAIN`, "An
+documented defaults, `server.iosScheme` "Configure the local scheme on iOS." `capacitor`, `server.androidScheme`
+"Configure the local scheme on Android." `https` and `server.hostname` `localhost` (capacitorjs.com/docs/config, read
+2026-12-25); and androidx's `WebViewAssetLoader.DEFAULT_DOMAIN`, "An
 unused domain reserved for Android applications to intercept requests for app assets." (developer.android.com,
 read 2026-12-25), the host of the Android probe's app pages.
 
