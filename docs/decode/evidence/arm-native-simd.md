@@ -122,6 +122,20 @@ code, nothing of the protocol changed): 7 536 of 7 536 exact on each runner, the
 0.96 (MR, ultrasound, tomosynthesis). Every verdict below stands; M1's ranges are wider this time (its A/A 0.81–1.27).
 Rows: `lab/arm-decode/raw/rerun-525e58547/`.
 
+**Rerun by the review, 2026-12-25, run `51797992700` attempt 2 at `9e9f221c0`** (the same bench code as `a0162c351`;
+the ratios recomputed from the rows by a script of the review's, not `summary.py`; both agree): 7 536 of 7 536 exact on
+each runner, the broken kernel 0 of 157. Median [range] over 12 rounds, MR, ultrasound, tomosynthesis:
+
+| machine | a1 ÷ b | c ÷ a1 | a2 ÷ a1 |
+| --- | --- | --- | --- |
+| Neoverse-N2 | 0.79 [0.79–0.79], 1.02 [1.00–1.02], 1.03 [1.03–1.03] | 1.79, 1.43, 1.38 | 1.00, 1.00, 1.00 |
+| Apple M1 | 1.15 [1.06–1.42], 1.23 [1.03–1.28], 1.38 [1.18–1.56] | 1.19 [0.86–1.38], 1.13 [0.91–1.28], 1.00 [0.74–1.15] | 1.01 [0.95–1.16], 1.09 [0.91–1.22], 1.03 [0.82–1.13] |
+
+N2 repeats to the hundredth. On M1, tomosynthesis's a ÷ b (1.37, 1.39, 1.38 over the three runs) holds; ultrasound's
+falls inside this run's A/A spread; and tomosynthesis's c ÷ a1 (0.91, 0.96, 1.00) crosses 1 in every run, so the
+"about 10 % slower" is not distinguished from level. Rows: `lab/arm-decode/raw/rerun-review-9e9f221c0/`. What these
+change in the verdict is the review's, in the work ledger.
+
 ## Verdict, with its scope
 
 * **Neoverse-N2: no port.** a ÷ b is within 1.2 on every set, and b is slower on MR. The app's build today is
