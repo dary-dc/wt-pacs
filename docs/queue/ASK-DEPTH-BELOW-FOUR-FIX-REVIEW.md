@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 08:49 UTC
-heartbeat: 2026-12-25 08:49 UTC
+heartbeat: 2026-12-25 08:50 UTC
 by: umZaL3jV
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" or fix rows.
 
 ## Resume
 
+2026-12-25 08:50 UTC: 08:50 UTC: page before first row held (08:04:25Z push, row 08:05:09Z); pooled interval recomputed, matches (0.742-0.936, 1.075-1.102). Next: mutants at 65d60f13e, closing diff 72c082e7f vs claude/ask-depth-by-link
 2026-12-25 08:49 UTC: claimed. Next: the brief.
 
 ## Result
