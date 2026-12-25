@@ -121,7 +121,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   decode by size and C9's shared frames, cells E and M ([`exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md), #606);
   the phone's migration and H1–H3 cells with S (#586). In six short sittings, about 10 GB of mobile:
   `claude/work-ledger:docs/queue/PHONE-SHORT-SITTING/page.md`; their tools #627, review next.
-* The fill by `GET` against the session at the phone's switches, in Chrome, a web view
+* The fill by `GET` against the session at the phone's switches, Chrome, a web view
   ([`frames-over-http3.md`](../transport/evidence/frames-over-http3.md) §The phone cell, #730; web view #863, re-dial fix first).
 
 ## Waits for the owner
