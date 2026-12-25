@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 17:25 UTC
-heartbeat: 2026-12-25 17:38 UTC
+heartbeat: 2026-12-25 17:39 UTC
 by: j6S56jGx
-outputs: claude/server-write-ahead e8c5036e5
+outputs: claude/server-write-ahead e8c5036e5, PR 904
 
 ## Plan
 
@@ -24,3 +24,16 @@ amended in `docs/design/evidence/list-with-a-bound.md`, the transport line doc; 
 2026-12-25 17:25 UTC: claimed. Next: the brief.
 
 ## Result
+
+Theory only (nothing built or timed): docs/transport/evidence/write-ahead.md on claude/server-write-ahead e8c5036e5, draft PR 904 into claude/list-bounded.
+Read in quinn as patched: quinn sends the highest-ranked stream first, packet by packet. A reset gives back a stream's unsent bytes. set_priority does not move a stream already queued (a raise only takes effect once the stream is next sent).
+Today's 3.5 s jump at r150 is our own rank (earlier asks first) behind three owed frames. The page holds back its new ask, but that wait is hidden behind the rank. Neither the buffer nor the loop adds anything at depth 4.
+A bound alone (or under today's asks) changes nothing at a jump: list-with-a-bound.md §4 is corrected in place.
+Design (c) (rank by want, newest first; begin while the newest want's unsent bytes < cwnd; let go frames with no byte sent; reset the oldest paused frame only when memory runs short) is nowhere worse than what ships on 8 links × 3 sizes. With four asks owed it is 1.5–4.3 × faster on 2.15 MB frames (derived). It needs two page changes: send the new head at once, and treat a reset as not landed.
+The bounded list without pausing loses to what ships in 5 cells (large frames, deep queues).
+WebSocket: no rank is possible, so only TCP_NOTSENT_LOWAT near cwnd works, and not behind a proxy's buffer. Under nearby all of this acts only during the opening fill. How often readers jump then is not known.
+The bounded list's trial is amended before its first counted run: arms R and LR, with predictions and refutations. The advocate against any change has its text kept in §8.
+Fixtures: arithmetic on others' link medians, one jump with the frame ahead half sent, no loss.
+Gate: it stops at its prerequisites here (the WASM build is missing). The comment budget and the line-doc size pass. check_links shows 4 unresolved links, all in files this branch does not touch. CI did not run.
+No fix row was added: the bounded list's trial is this finding's action, amended.
+Owner decision: may a begun frame pause (design (c))? If not, the bounded list is the design.
