@@ -194,12 +194,20 @@ or with three-button navigation (no back gesture), every arm ends near index 42 
 with the slider kept, or under three-button navigation (then the cause is elsewhere, and (b) or (c) is next); an
 open edge arm that passes under gesture navigation (then the gesture is not the cause).
 
-**Arms** (`lab/rust-app/android/run.sh` `drags`, after the trial's steps): two visits, `open` (the slider left to the
-back gesture, `{"open": true}`) and `plain` (kept); in each, every combination of start (the track's left end, 8 px in,
-as the trial pressed; the thumb's centre; a quarter of the track), input (`input swipe` over 200, 800 or 3 000 ms;
-`input motionevent` DOWN, eight MOVEs 0 or 0.3 s apart, UP) and navigation (gesture, three-button, switched by the
-system's overlay), 30 arms, from a reset tap at the track's left end, to three quarters of the track, in the order
-`random.Random(1226)` (open) and `random.Random(1225)` (plain) give. **Measured in each:** the pointer positions Slint
+**The second try (run 51843265970, 2026-12-25, measured, behaviour only; raw rows in
+[`rust-app/drag-try-51843265970/`](rust-app/drag-try-51843265970/android/)), not counted.** The 30 arms of each visit
+switched the navigation between arms, and each switch relaunched the activity: the rows began again (the last arms'
+`at` is about 10 s from a start), so an arm's rows and its window no longer matched, and arms ran while the new window
+filled. Its table is not read. What it does show: the exclusion took (`dumpsys window`: "mSystemGestureExclusion=SkRegion((42,1302,1038,1428))"),
+and the last arm read whole (a swipe from the left end over 3 000 ms, in one window's life) followed every move to 42,
+the paints 212–222 ms each on the window's thread between the moves.
+
+**Arms** (`lab/rust-app/android/run.sh` `drags`, after the trial's steps): four visits, the navigation set before each
+starts: `open` (gesture navigation, the slider left to the back gesture, `{"open": true}`), `plain-three`
+(three-button, kept), `plain` (gesture, kept), `open-three` (three-button, open); in each, every combination of start
+(the track's left end, 8 px in, as the trial pressed; the thumb's centre; a quarter of the track) and input (`input
+swipe` over 200, 800 or 3 000 ms; `input motionevent` DOWN, eight MOVEs 0 or 0.3 s apart, UP), 15 arms, from a reset
+tap at the track's left end, to three quarters of the track, in the order `random.Random(1225…1228)` gives. **Measured in each:** the pointer positions Slint
 gives the slider's parent (a `TouchArea` over the controls, rows only, `pointer`), the `moved` rows, the navigation mode
 the system reports. **Pass:** the last `moved` index 42 ± 3. **Fixtures:** the trial's (`dbts_a1`, 56 frames; one API 36
 x86_64 emulator, SwiftShader, on a GitHub Linux runner). Behaviour only; no time here is a phone's.

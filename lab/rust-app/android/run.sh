@@ -46,25 +46,25 @@ scale() { rows | python3 -c "import json,sys; print(json.load(sys.stdin)['layout
 
 # The drag's arms (docs/native/evidence/rust-app.md §The drag): each from 0, from the track's left end (the trial's
 # start), the thumb's centre or a quarter of the track, to three quarters; by `input swipe` over PACE ms or by `input
-# motionevent` (eight moves PACE s apart); under gesture or three-button navigation; in the order SEED gives.
-navigation() { adb shell cmd overlay enable-exclusive --category "com.android.internal.systemui.navbar.$1" </dev/null; sleep 4; }
+# motionevent` (eight moves PACE s apart); in the order SEED gives. The navigation is the visit's: switching it
+# relaunches the activity (the try of 2026-12-25 21:00).
+navigation() { adb shell cmd overlay enable-exclusive --category "com.android.internal.systemui.navbar.$1" </dev/null; sleep 6; }
 drags() {
   local dir=$1/drags seed=$2
   mkdir -p "$dir"
   read -r x0 x1 y < <(slider)
   local -A at=([edge]=$((x0 + 8)) [thumb]=$((x0 + $(python3 -c "print(round(10 * $(scale)))"))) [track]=$((x0 + (x1 - x0) / 4)))
-  local end=$((x0 + (x1 - x0) * 3 / 4)) now=""
+  local end=$((x0 + (x1 - x0) * 3 / 4))
   python3 -c "
 import itertools, random
-a = [f'{n} {f} {s} {p}' for n, f, (s, p) in itertools.product(('gestural', 'threebutton'), ('edge', 'thumb', 'track'),
+a = [f'{f} {s} {p}' for f, (s, p) in itertools.product(('edge', 'thumb', 'track'),
      [('swipe', 200), ('swipe', 800), ('swipe', 3000), ('motion', 0), ('motion', 0.3)])]
 random.Random($seed).shuffle(a)
 print('\\n'.join(a))" >"$dir/order.txt"
   mapfile -t arms <"$dir/order.txt"
   adb shell dumpsys window </dev/null | grep -i -m4 "exclusion" >"$dir/window.txt" || true
   for arm in "${arms[@]}"; do
-    read -r nav from source pace <<<"$arm"
-    [[ $nav == "$now" ]] || { navigation "$nav"; now=$nav; }
+    read -r from source pace <<<"$arm"
     calm
     adb shell input tap $((x0 + 1)) "$y"
     sleep 3
@@ -82,10 +82,9 @@ print('\\n'.join(a))" >"$dir/order.txt"
       adb shell input motionevent UP "$end" "$y"
     fi
     sleep 4
-    printf '{"navigation":"%s","mode":"%s","from":"%s","source":"%s","pace":%s,"x":[%d,%d],"y":%d,"rows":[%d,%d]}\n' \
-      "$nav" "$mode" "$from" "$source" "$pace" "$start" "$end" "$y" "$n0" "$(rows_count)" >>"$dir/arms.jsonl"
+    printf '{"mode":"%s","from":"%s","source":"%s","pace":%s,"x":[%d,%d],"y":%d,"rows":[%d,%d]}\n' \
+      "$mode" "$from" "$source" "$pace" "$start" "$end" "$y" "$n0" "$(rows_count)" >>"$dir/arms.jsonl"
   done
-  navigation gestural
   keep "$1" drags
 }
 
@@ -94,6 +93,7 @@ slider() { rows | python3 -c "import json,sys; s=json.load(sys.stdin)['layout'][
 visit() {
   local name=$1 extra=$2 seed=${3:-} dir="$OUT/$1"
   mkdir -p "$dir"
+  navigation "${4:-gestural}"
   adb shell am force-stop "$PKG"
   adb shell pm clear "$PKG" >/dev/null
   adb shell svc wifi enable
@@ -151,4 +151,7 @@ calm
 visit alter '{"alter": true}'
 visit deaf '{"deaf": true}'
 visit open '{"open": true}' 1226
+visit plain-three '{}' 1227 threebutton
 visit plain '{}' 1225
+visit open-three '{"open": true}' 1228 threebutton
+navigation gestural
