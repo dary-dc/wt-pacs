@@ -4,6 +4,16 @@ heartbeat: 2026-12-25 18:22 UTC
 by: kxzGjSnR
 outputs: (none yet)
 
+## Plan
+
+Blind review of `claude/simplify-now` `32f265844` (PR 895) against SIMPLIFY-NOW-REST's brief, from `41a9c39d9` (SIMPLIFY-NOW-REVIEW's commit).
+1. `--hold-sessions` in the tree as before `e20ce657d`; its test run, its mutant seen.
+2. B2 (no-ask recycle case), m1 (`docs/defaults.md` pointer), m2 (two `ask=`): each test rerun and its mutant redone.
+3. Steps 6–8 (posted/tick, readMin/startOnNeed, inFlight, decodeFirst) and (4) `wanted.delete`: mutants redone, search for senders the list does not name.
+4. Nothing outside the brief changed in the first-parent commits; the two merges' resolutions read.
+5. Rerun what this container can (server tests, node/TS tests, tsc, comment budget); CI's gate on the tip read.
+6. Scratch merge onto `claude/release-v0`, line-doc size step. End "ready to merge: branch, commit" or fix rows.
+
 ## Resume
 
 2026-12-25 18:22 UTC: claimed. Next: the brief.
