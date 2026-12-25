@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 02:43 UTC
-heartbeat: 2026-12-25 03:49 UTC
+heartbeat: 2026-12-25 04:03 UTC
 by: h7xBEcXJ
 outputs: claude/one-downloader 299731914, draft PR 861
 
 ## Resume
 
+2026-12-25 04:03 UTC: Extra rounds 6-11 running (run2.log, at round 9). Next: rule.py, rows committed, pair-check.mjs, gate.
 2026-12-25 03:49 UTC: 6 counted rounds done 03:48 (/home/user/runs/rows.jsonl): not decided on both forms (15 of 48 visits VOID, LTE step wide), so the protocol's 6 more rounds run (FIRST=6, run2.log), until ~04:15. Rig deviation found: this relay has no last_full, so every X visit waited the 45 s cap; bytes read with fillDone alone.
 2026-12-25 03:32 UTC: Counted run in progress (/home/user/runs/rows.jsonl, 14 visits of 48). Next: rule.py, rows to lab/one-downloader-check/rows/, pair-check.mjs (QUIC, WS, reconnect, older server), gate.
 2026-12-25 03:25 UTC: Smoke (1 round LTE, not counted) passed 03:25. Counted run started 03:25 after the protocol 299731914: REL=/home/user/rel OD=/home/user/odrun DIR=/home/user/demo RUNS=6 OUT=/home/user/runs/rows.jsonl node lab/one-downloader-check/run.mjs; then rule.py, raw rows to the branch, gate (wasm pkg built), page checks.
