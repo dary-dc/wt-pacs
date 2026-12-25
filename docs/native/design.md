@@ -80,7 +80,9 @@ itself ([`evidence/quic-part-levers.md`](evidence/quic-part-levers.md) §1.6, *t
 re-dial at best and costs up to one `R` for a frame over one datagram; it gains only a half-received frame's resend;
 on Wi-Fi appearing a make-before-break re-dial is no worse (*NM* §4).
 *Decides it*: *NM* §5.3's fill rule (median D1 − E-os above 0.15 s in 9 of 12 rounds: build the move). *Evidence so far*:
-none run; the switch client is built (PR 585).
+none run; the switch client is built (PR 585). The cases only a dial serves, with their rates (*derived*, a reading room's interruptions, 2024): a
+pause past the idle timeout 2.1–5.2 an hour, 0–1.6 s an hour lost; a network blocking UDP, 3–5 %, served by no reconnect,
+only a TCP route, which the native client lacks ([`evidence/reconnect-only-cases.md`](evidence/reconnect-only-cases.md)).
 
 **3. Bind to mobile before the phone switches.** *Theory*: with mobile kept up, a socket bound to it skips most of `S`
 (*NM* §1, §4). *Decides it*: *NM* I6 and its rule (D1 with mobile up at the switch below D1 without by more than 0.5 s).
@@ -104,3 +106,11 @@ before quinn sees it (*theory*, not read further). *Decides it*: *NM* I2 (the wi
 port-only move keeps the window and RTT on the dual-stack socket, measured on loopback and on a real `[::]` socket
 2026-12-22 ([`port-only-change.md`](../transport/evidence/port-only-change.md); [`../transport/design.md`](../transport/design.md)
 §Decided); an IPv6 client's port-only move still resets them.
+
+**6. How much memory the client may hold** (the owner, 2026-12-24: it follows what the device has free). *Options*: the fixed
+64 MiB of today (*theory*: wastes a free device, is killed on a full one), a fixed larger one (more frames kept, killed sooner),
+or the rule. *Proposed*, the rule: count every part of our own use (the decoders' scratch, on AV1 their second copy, and the
+frames waiting for credits outweigh the store on the largest series, *derived*), take half the room the system reports, halve on its warning, grow back one floor a minute after a minute's quiet,
+shed decoders and credits before going under eight frames, and refuse to open rather than be killed (*theory*). *Decides it*:
+a phone filled by other apps ([`evidence/memory-that-follows-the-device.md`](evidence/memory-that-follows-the-device.md) §5).
+*Evidence so far*: the systems' signals, sourced; nothing run.
