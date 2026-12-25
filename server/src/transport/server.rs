@@ -292,6 +292,8 @@ fn cert_sha256_hex(identity: &Identity) -> Result<String> {
 fn build_endpoint(config: &ServeConfig, identity: &Identity) -> Result<(quinn::Endpoint, String)> {
     let mut tls = wtransport::tls::server::build_default_tls_config(identity.clone_identity());
     tls.alpn_protocols.push(PROBE_ALPN.to_vec());
+    // QUIC's sentinel for "0-RTT accepted"; quinn refuses any other value but 0.
+    tls.max_early_data_size = u32::MAX;
     if config.raw_quic {
         tls.alpn_protocols.push(NATIVE_ALPN.to_vec());
     }
@@ -1047,6 +1049,70 @@ mod tests {
             );
         })
         .await;
+    }
+
+    /// **A client that dialled `wt-pacs/1` once sends its next dial's ask in 0-RTT, and the server accepts it.**
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_second_native_dial_has_its_early_data_accepted() {
+        let fx = Fixture::new(1);
+        let server = tokio::spawn(run_server(ServeConfig { raw_quic: true, ..fx.config() }));
+        until_bound(fx.port, Duration::from_secs(5)).await;
+        against(server, async {
+            let at = SocketAddr::from(([127, 0, 0, 1], fx.port));
+            let (endpoint, config) = early_client(&fx, true);
+            prime(&endpoint, &config, at).await.close(0u32.into(), b"");
+            let dialling = endpoint.connect_with(config, at, "localhost").expect("dial");
+            let Ok((connection, accepted)) = dialling.into_0rtt() else { panic!("the ticket allowed no early data") };
+            let _control = ask_raw(&connection, &[FodMsg::RequestFrame { frame: 0 }]).await;
+            assert!(accepted.await, "the server rejected the early data");
+            assert_eq!(read_raw_frame(&connection).await, (0, pattern(0)));
+        })
+        .await;
+    }
+
+    /// A client of `wt-pacs/1` whose one config keeps its tickets across dials and sends early data on a resumed
+    /// one; with `tokens` false it keeps no address token.
+    fn early_client(fx: &Fixture, tokens: bool) -> (quinn::Endpoint, quinn::ClientConfig) {
+        use wtransport::tls::client::{build_default_tls_config, ServerHashVerification};
+        let pin = ServerHashVerification::new([wtransport::tls::Sha256Digest::new(fx.cert_hash)]);
+        let mut tls = build_default_tls_config(Arc::new(rustls::RootCertStore::empty()), Some(Arc::new(pin)));
+        tls.alpn_protocols = vec![NATIVE_ALPN.to_vec()];
+        tls.enable_early_data = true;
+        let mut quic = quinn::ClientConfig::new(Arc::new(quinn::crypto::rustls::QuicClientConfig::try_from(tls).expect("tls")));
+        if !tokens {
+            quic.token_store(Arc::new(quinn::NoneTokenStore));
+        }
+        (quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client"), quic)
+    }
+
+    /// A completed dial with one frame read whole, by when the server's tickets and tokens have arrived.
+    async fn prime(endpoint: &quinn::Endpoint, config: &quinn::ClientConfig, at: SocketAddr) -> quinn::Connection {
+        let connection = endpoint.connect_with(config.clone(), at, "localhost").expect("dial").await.expect("handshake");
+        let _control = ask_raw(&connection, &[FodMsg::RequestFrame { frame: 0 }]).await;
+        read_raw_frame(&connection).await;
+        connection
+    }
+
+    /// The control stream is returned, for a dropped one ends the session.
+    async fn ask_raw(connection: &quinn::Connection, msgs: &[FodMsg]) -> (quinn::SendStream, quinn::RecvStream) {
+        let (mut control, recv) = connection.open_bi().await.expect("control bidi");
+        for msg in msgs {
+            control.write_all(&fod::encode_fod_msg(msg).expect("encode")).await.expect("write FoD");
+        }
+        (control, recv)
+    }
+
+    async fn read_raw_frame(connection: &quinn::Connection) -> (u32, Vec<u8>) {
+        let mut uni = tokio::time::timeout(Duration::from_secs(5), connection.accept_uni())
+            .await
+            .expect("no frame within 5 s")
+            .expect("accept uni");
+        let mut head = [0u8; 4];
+        uni.read_exact(&mut head).await.expect("envelope head");
+        let mut body = vec![0u8; u32::from_be_bytes(head) as usize];
+        uni.read_exact(&mut body).await.expect("envelope body");
+        let (idx, codestream) = unwrap(&body).expect("envelope");
+        (idx, codestream.to_vec())
     }
 
     /// A raw QUIC dial of the fixture's server, offering `wt-pacs/1` alone.
