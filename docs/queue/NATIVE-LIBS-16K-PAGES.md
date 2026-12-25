@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 21:12 UTC
-heartbeat: 2026-12-25 22:22 UTC
+heartbeat: 2026-12-25 22:32 UTC
 by: mEkZR2Ve
-outputs: claude/native-libs-16k-pages 9eb0fc34b, PR 938
+outputs: claude/native-libs-16k-pages f09fd54b0, PR 938
 
 ## Resume
 
@@ -16,3 +16,15 @@ outputs: claude/native-libs-16k-pages 9eb0fc34b, PR 938
 2026-12-25 21:12 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. Cause: every Android job that built our libraries (Compose, React Native, the phone's kit) used NDK 27.1, which defaults to 4 KB pages. Measured: the r27 control's LOADs are all at 0x1000.
+Fix: NDK 28.2.13676358 (Flutter's already) in six workflows and in the React Native project; no flag added. `lab/devices/aligned_16k.py` runs before each install in every trial and fails by the library's name; its test is in the gate, and four mutants failed it.
+Run `native-libs-16k.yml` on android-36 google_apis_ps16k x86_64 (PAGE_SIZE 16384), behaviour only:
+- Compose r28: 8/8 libraries aligned (ours, JNA 5.17.0, graphics-path, x86_64 and arm64), no PageSizeMismatchDialog, pageSizeCompat=0, 4/4 visits exact.
+- Compose r27 control: refused by name, the notice on screen, pageSizeCompat=4.
+- React Native 12/12 aligned, Flutter 4/4, Tauri aligned (NDK 30); their visits pass as on the 4 KB image.
+- A too-literal RELRO rule first refused graphics-path 1.0.1. Corrected to the loader's rule and tested.
+Page: docs/app/evidence/native-libs-16k-pages.md, plus a line in docs/app/README.md; draft PR 938 into claude/app-docs-gather.
+Gate --quick --no-browser stops at check_links on three links that fail the same way on the base aa62b4f8d; CI's gate did not run.
+Appended: NATIVE-LIBS-16K-BRANCHES and its review (the lean ring's NDK 27.1, the all-Rust app's unchecked Skia).
+The phone's A3 costs could move, since Compose ran in compat mode there (theory, not measured).
