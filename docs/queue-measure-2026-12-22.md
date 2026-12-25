@@ -1210,6 +1210,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | ADOPTED-GAIN-OR-TRADE-CLIENT (the coordinating session, 12-25: the owner: did we merge trade-offs as if they were gains, and does their evidence still hold) | 12-25 16:15 | — | `docs/queue/ADOPTED-GAIN-OR-TRADE-CLIENT/page.md` on this branch | 12-28 12:00 |
 | ADOPTED-GAIN-OR-TRADE-SERVER (the coordinating session, 12-25: the same, server, transport, deploy) | 12-25 16:15 | — | `docs/queue/ADOPTED-GAIN-OR-TRADE-SERVER/page.md` on this branch | 12-28 12:00 |
 | ADOPTED-GAIN-OR-TRADE-REVIEW | 12-25 16:15 | ADOPTED-GAIN-OR-TRADE-CLIENT done, ADOPTED-GAIN-OR-TRADE-SERVER done | blind, §Reviews, both pages | 12-29 12:00 |
+| ADMISSION-PER-ADDRESS-WHEN-CROWDED (appended by ADOPTED-GAIN-OR-TRADE-SERVER, 12-25: 16 sessions an address refuses the 17th reader behind one NAT, a guess) | 12-25 18:00 | — | `claude/admission-when-crowded` from `claude/release-v0`, a draft PR into it | 12-29 12:00 |
+| ADMISSION-PER-ADDRESS-WHEN-CROWDED-REVIEW | 12-25 18:00 | ADMISSION-PER-ADDRESS-WHEN-CROWDED done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 20:00 |
 | SIMPLIFY-BUILD-AND-DEPLOY (the owner's yes, 12-25, to these items of `what-stays-list.md`) | 12-25 16:15 | SIMPLIFY-NOW-REVIEW done | `claude/simplify-build-and-deploy` from `claude/release-v0`, a draft PR into it | 12-31 12:00 |
 | SIMPLIFY-BUILD-AND-DEPLOY-REVIEW | 12-25 16:15 | SIMPLIFY-BUILD-AND-DEPLOY done | blind, §Reviews; not merged | 12-31 20:00 |
 | CHOICES-OWED-A-MEASUREMENT (the coordinating session, 12-25: the owner: what waits for a measurement gets its row) | 12-25 16:15 | — | `docs/queue/CHOICES-OWED-A-MEASUREMENT/page.md` on this branch, and the rows it appends | 12-28 12:00 |
@@ -9118,6 +9120,25 @@ As ADOPTED-GAIN-OR-TRADE-CLIENT, for the server, the transport, the wire and the
 ### ADOPTED-GAIN-OR-TRADE-REVIEW
 
 As §Reviews; recompute five verdicts from their raw rows, the two most in favour of a change among them.
+
+### ADMISSION-PER-ADDRESS-WHEN-CROWDED (appended by ADOPTED-GAIN-OR-TRADE-SERVER, 2026-12-25)
+
+*Found* (`docs/queue/ADOPTED-GAIN-OR-TRADE-SERVER/page.md` T2): `--max-sessions-per-address` 16 is a guess (WIRE.md §How many
+sessions a server admits); one page holds one session, so readers who share a public address (a hospital's, an office's)
+are refused at the 17th open page, uncrowded server or not; `docs/transport/evidence/admission.md` §2026-12-16 met it in CI.
+Spoofed Initials are already held by the retry once half of either bound is taken. *Decides:* whether an uncrowded server
+admits any number of pages from one address. *Plan, simplest first.* (1) The per-address bound applies only once half of
+the in-all bound is taken, the threshold the retry already uses: no new flag or number; it removes the refusal of an
+uncrowded server's 17th page. (2) Remove the per-address bound and its flag outright, if (1) leaves it guarding nothing the
+retry and the bound in all do not (say which, with the source). Pick by that reasoning, written in WIRE.md's section and
+`docs/defaults.md`'s two rows, corrected in place. *Checked by:* a server test that opens 17 sessions from one address under
+half of the bound in all (admitted) and past it (the 17th refused), on both carriers, failing on the parent and mutated; the
+retry's tests unchanged and passing; `scripts/gate.sh`, and say CI did not run. Changes nothing else; no measurement.
+
+### ADMISSION-PER-ADDRESS-WHEN-CROWDED-REVIEW
+
+As §Reviews; also open 17 pages from one address against the branch's server in a browser (loopback), and check that a crowded
+server still refuses one address past 16.
 
 ### SIMPLIFY-BUILD-AND-DEPLOY (the coordinating session, 2026-12-25)
 
