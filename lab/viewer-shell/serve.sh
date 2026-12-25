@@ -2,9 +2,8 @@
 # loopback relay before it on RELAY_PORT, and SITE, the tree the shell serves on its own scheme.
 #   serve SERIES.sbnd METADATA.json OUT     sets SITE and SERVED (pids); needs series-server and loopback-relay built
 # LINK names the page's link to the frames: ws (the loopback WebSocket), scheme or port (the `app` client, no socket:
-# docs/native/evidence/viewer-without-socket.md), or fallback (the product's `ts` client to the server itself, its
-# WebSocket fallback served; SERVER_HOST the server as the page dials it: docs/native/evidence/viewer-in-app-shell.md
-# §The fallback form).
+# docs/native/evidence/viewer-without-socket.md), or fallback (the product's `ts` client to the server, SERVER_HOST:
+# docs/native/evidence/viewer-in-app-shell.md §The fallback form).
 RELAY_PORT=47100
 SERVER_PORT=4433
 
@@ -37,7 +36,6 @@ serve() {
   rm -rf "$SITE" && mkdir -p "$SITE/series" "$SITE/wt"
   { git -C "$ROOT" ls-files client lab/viewer lab/frame-clock | grep -E '\.(js|html|css|wasm|sha256)$' \
       | grep -vE '^client/(contract|native)/|\.test\.'
-    # app-session.js only where the `app` client is built (viewer-without-socket.md); the release has none.
     for f in ws-session app-session; do [[ ! -f $ROOT/client/transport/ts/dist/$f.js ]] || echo "client/transport/ts/dist/$f.js"; done; } \
     | tar -C "$ROOT" -cf - -T - | tar -C "$SITE" -xf -
   cp "$metadata" "$SITE/series/metadata"
@@ -51,8 +49,7 @@ serve() {
     "$wt_host" "$SERVER_PORT" "$hash" "$client" "$url" >"$SITE/wt/dev-transport.json"
 }
 
-# The device's TCP sockets on the page's port 47200 (B860), as JSON: [local, remote, state, "tx_queue:rx_queue"] each.
-# Bytes waiting in a receive queue say which end has not read them: docs/native/evidence/viewer-in-tauri.md §Where the start stops.
+# The device's TCP sockets on the page's port 47200 (B860) as JSON: docs/native/evidence/viewer-in-tauri.md §Where the start stops.
 sockets() {
   adb shell cat /proc/net/tcp /proc/net/tcp6 2>/dev/null \
     | python3 -I -c 'import json, sys; print(json.dumps([l.split()[1:5] for l in sys.stdin if ":B860 " in l]))' || echo null

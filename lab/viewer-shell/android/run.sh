@@ -20,7 +20,6 @@ source "$HERE/../serve.sh"
 # Waited on, so the next arm's server finds its ports free.
 trap 'kill "${SERVED[@]}" 2>/dev/null || true; wait "${SERVED[@]}" 2>/dev/null || true; adb reverse --remove-all || true' EXIT
 LINK=$([[ $LINK == ws || $LINK == fallback ]] && echo "$LINK" || echo port) serve "$SBND" "$METADATA" "$OUT/host-$LABEL-$LINK"
-# Refused now and then, "cannot bind listener: Address already in use", so asked again (lab/viewer-tauri/android/run.sh).
 for _ in 1 2 3 4 5 6 7 8 9 10; do adb reverse "tcp:$RELAY_PORT" "tcp:$RELAY_PORT" && break; sleep 3; done
 
 mkdir -p "$OUT/drive" && cp "$HERE/../drive.js" "$HERE/../progress.js" "$OUT/drive/"
@@ -106,9 +105,8 @@ CHECK="/client/viewer/index.html?check=1&deadline=300"
 for round in ${ROUND:-$(seq "$ROUNDS")}; do
   adb shell pm clear "$PKG" >/dev/null
   visit "$round" first check "$CHECK"
-  # VISITS=first: the first visit only, every round (udp_dropped.sh).
+  # VISITS=first (udp_dropped.sh) stops each round there; a first visit that never reports stops the arm.
   [[ ${VISITS:-all} == first ]] && continue
-  # A first visit that never reports will not report on a repeat: the arm stops, its row kept.
   tail -1 "$OUT/rows.jsonl" | grep -q '"result": {"timeout"' && break
   visit "$round" again check "$CHECK"
   adb shell pm clear "$PKG" >/dev/null
