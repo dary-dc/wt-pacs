@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 00:32 UTC
-heartbeat: 2026-12-25 01:29 UTC
+heartbeat: 2026-12-25 01:58 UTC
 by: bqkTLNuJ
 outputs: claude/native-c0-fill-moves, ef3865af5
 
 ## Resume
 
+2026-12-25 01:58 UTC: Attempt 2 (CI run 51696963328 at ef3865af5) still in its 20 rounds at 02:00 (deaths at 120 s make it long); same next steps.
 2026-12-25 01:29 UTC: Attempt 2 (CI run 51696963328 at ef3865af5) still in its 20 rounds at 01:30; same next steps.
 2026-12-25 01:10 UTC: Attempt 2 (CI run 51696963328 at ef3865af5) in its 20 rounds; same next steps: download artifact c0-fill-moves, commit rows, results + verdict, line doc, draft PR.
 2026-12-25 00:50 UTC: Attempt 1 (CI 51695380216) stopped at run 2 (server port still held; nflog batched): fixed in ef3865af5, page amended before the counted run, attempt-1 rows in lab/switch-client/rows/2026-12-25-c0-fill-moves/attempt-1. Attempt 2: CI run 51696963328 at ef3865af5. Next: download artifact c0-fill-moves, commit rows (tar run dirs), results + verdict per the page's tables, line doc, draft PR into claude/native-keep-alive-late-route.
