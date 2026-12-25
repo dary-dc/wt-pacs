@@ -1,8 +1,8 @@
-"""Lets server/ build on macOS for this job alone: the three Linux-only calls replaced. docs/transport/evidence/safari-session.md §The server on macOS."""
+"""Lets server/ build on macOS for this job alone: the Linux-only calls replaced. docs/transport/evidence/safari-session.md §The server on macOS."""
 import sys
 from pathlib import Path
 
-SERVER = Path(__file__).resolve().parents[2] / "server/src"
+SRC = Path(__file__).resolve().parents[2] / "server/src"
 SWAPS = [
     ("media/frame_store.rs", """    let n = unsafe {
         libc::preadv2(file.as_raw_fd(), &iov, 1, offset as libc::off_t, libc::RWF_NOWAIT)
@@ -21,13 +21,12 @@ SWAPS = [
             );
         }""",
      """        let _ = (offset, len);"""),
-    ("transport/websocket.rs",
-     """    SockRef::from(&listener).set_tcp_user_timeout(Some(USER_TIMEOUT)).context("TCP_USER_TIMEOUT")?;""",
-     """    let _ = (USER_TIMEOUT, SockRef::from(&listener));"""),
+    ("transport/websocket.rs", """    SockRef::from(&listener).set_tcp_user_timeout(Some(USER_TIMEOUT)).context("TCP_USER_TIMEOUT")?;""",
+     """    let _ = USER_TIMEOUT;"""),
 ]
 
 for name, old, new in SWAPS:
-    path = SERVER / name
+    path = SRC / name
     text = path.read_text()
     if text.count(old) != 1:
         sys.exit(f"macos_build: the code to replace is not in {path} once: {old.strip().splitlines()[0]}")

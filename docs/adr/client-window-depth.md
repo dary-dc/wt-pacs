@@ -1,6 +1,7 @@
 # ADR: size the client ask window from the link, at the minimum depth that saturates
 
-**Status:** accepted · **Date:** 2026-08-26 · **Tags:** delivery, client, transport
+**Status:** accepted (*corrected 2026-12-23*: the browser client's window this sized was removed 2026-10-03; the ask depth today:
+[`../client/design.md`](../client/design.md) *Decided*, asked again in [`../client/evidence/keep-ahead-depth.md`](../client/evidence/keep-ahead-depth.md)) · **Date:** 2026-08-26 · **Tags:** delivery, client, transport
 
 *2026-10-03: the browser client's window (`ask-window.ts`, the harness's `w=`) is removed — the downloader asks
 every frame at once and its win there was never measured; the code is in history at `7bda871`.
