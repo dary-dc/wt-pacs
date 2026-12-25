@@ -1,7 +1,5 @@
 package net.wtpacs.viewershell
 
-import android.os.Handler
-import android.os.Looper
 import androidx.webkit.SharedArrayBuffer
 import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebMessagePortCompat
@@ -22,7 +20,6 @@ import java.util.concurrent.TimeUnit
  * writes it at a time (the shell ends the last before the next).
  */
 class Carrier(private val port: WebMessagePortCompat, url: String, ring: SharedArrayBuffer?, relay: String, private val note: (String) -> Unit) {
-    private val ui = Handler(Looper.getMainLooper())
     private val lock = Object()
     private val shared = ring != null
     private val view: ByteBuffer? = ring?.mapAndCreateByteBuffer()
@@ -50,8 +47,9 @@ class Carrier(private val port: WebMessagePortCompat, url: String, ring: SharedA
         socket = client.newWebSocket(Request.Builder().url(relay + query).build(), Listener())
     }
 
+    // From the relay's thread: the port takes any thread, docs/app/evidence/link-total-cost.md §Posting from the relay's thread.
     private fun post(message: WebMessageCompat) {
-        ui.post { if (!ended || message.type == WebMessageCompat.TYPE_STRING) port.postMessage(message) }
+        if (!ended || message.type == WebMessageCompat.TYPE_STRING) port.postMessage(message)
     }
 
     private fun link(o: JSONObject) {
