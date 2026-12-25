@@ -37,20 +37,28 @@ reference to the code in [rn], [fl], [co], [sw] and [pu]. No AV1 series ran in a
 
 ## What every route shares
 
-Wherever our Rust holds the connection, three pieces are owed before any column can serve the deployment. They are
-counted once here and not repeated in the table.
+Wherever our Rust holds the connection, two pieces are owed before any column can serve the deployment. They are
+counted once here and not repeated in the table. A third is owed only where the core dials once.
 
 * **The series named on the raw connection.** "A raw connection does not yet say which series it wants, so it cannot
   serve the deployment" (*source*, [`decision.md`][dec] §For the owner). The fix is named there (§The table, step 7):
   "the ask's address text defined once in `common/fod` and carried on raw QUIC as the first message". About 30 lines,
   client and server together (*theory*).
-* **A loss longer than one dial.** "The Rust window dials once; a failed dial ends its downloader with an error, and
-  that ends the process" (*read*, [`plan-parity.md`][pp] §4). It needs about 8 lines in `redialling` (*estimate* there).
-  A fix row is already queued: PLAN-PARITY-RUST-FIX.
 * **Noticing a change.** The system tells the app: Android `NetworkCallback`, iOS `NWPathMonitor` (*source*,
   [`decision.md`][dec] §1). That is tens of lines for each system (*theory*); the lab's Linux equivalent is 102 lines.
   The Rust already acts on the news: `client/native/src/view.rs` `sessions` dials the new session first and drops the
   old one afterwards, "make-before-break" (*read*).
+
+**Owed only where the core dials once: a loss longer than one dial.** "The Rust window dials once; a failed dial ends its
+downloader with an error, and that ends the process" (*read*, [`plan-parity.md`][pp] §4): `client/native/src/view.rs`
+`redialling`, called by `window.rs`, opens each session with `dial_bounded(url, hash, &Windows::default(), held).await?`.
+B's painter dials once too: `dial(url, cert, &Windows::default()).await?` (`lab/app-painter/src/lib.rs` at `3b24e66a2`).
+So it is owed in Cu and B, about 8 lines (*estimate*, [`plan-parity.md`][pp] §4); a fix row is already queued:
+PLAN-PARITY-RUST-FIX. It is not owed in Cn, Cc, Cr or Cf: their trials' cores (`lab/compose-app/core`, `lab/rn-app/core`,
+`lab/flutter-app/core`; the Swift trial's core is the Compose core, `use compose_app_core as core` at `1c84df7b6`) run
+`view.rs` `sessions`, which dials until it succeeds, `Ok(s) => break s` or else `tokio::time::sleep(RETRY).await`, with
+`RETRY` 500 ms and no limit, and dials again once a session ends and frames are still wanted (*read*). In A and Cv it
+depends on which of the two functions their native part calls; neither part is written (*theory*).
 
 The plan, meaning the order of the asks, the memory store and the exact frame, is the browser's own JavaScript in A
 and in Cr (and, by *theory*, in Cv). In B, Cn, Cc, Cf and Cu it is `client/native`'s plan, which lacks whole behaviours
@@ -98,19 +106,19 @@ meets, plus each behaviour that is missing, given in its row below.
 ## What each route has to write to equal today's viewer
 
 All of this is an **estimate** (*theory*), sized from the code that does the same today, and a port is not line for line.
-It leaves out the three shared pieces above (about 40 lines and the noticing on each system) and the lines each trial
+It leaves out the two shared pieces above (about 30 lines and the noticing on each system) and the lines each trial
 has already written (*measured* there: about 1 000 for Cr, 1 100 for Cf, 1 200 for Cc, 395 for Cn's iPhone half over a
 448-line Rust core; B 166 Swift and 248 Rust on iOS, 206 Kotlin and 153 Rust on Android).
 
 | route | the plan and the core (Rust) | the screens | the link | about, in all |
 | --- | --- | --- | --- | --- |
 | A | none: the page's | none: the page's | the product part in place of the relay: our session plus a carrier, 195 lines shared and 87 of Swift for the scheme, 135 of Kotlin for the port (*measured* as built, [`../README.md`](../README.md) §The ways); on iOS the page's start-up guard, the owner's choice 4 there | **~500 to 700**; nothing of the viewer rewritten |
-| B | ~60 (differences) + 34 (presets) + 130 (*Lossless*) + 17 (level pictures, `controller.js`) + ~100 (WebSocket) ≈ **340** | none: the page's | every control's intent as a message, and the store's and the report's state back (*theory*, tens of lines a control on each side) | **~600 to 900** |
-| Cn | ≈ 340, as B, + 40 (metadata) + 150 (the report) ≈ **530** | the ~860 lines of controls and pages ([sw] §Side by side), **twice**: Kotlin and Swift | none | **~530 + 2 × 860** |
+| B | ~60 (differences) + 34 (presets) + 130 (*Lossless*) + 17 (level pictures, `controller.js`) + ~100 (WebSocket) ≈ **340**, + 8 (a loss longer than one dial, above) ≈ **350** | none: the page's | every control's intent as a message, and the store's and the report's state back (*theory*, tens of lines a control on each side) | **~600 to 900** |
+| Cn | ≈ 340, as B's plan, + 40 (metadata) + 150 (the report) ≈ **530** | the ~860 lines of controls and pages ([sw] §Side by side), **twice**: Kotlin and Swift | none | **~530 + 2 × 860** |
 | Cc | ≈ 530 | ~860 once, in Kotlin | none | **~530 + 860** |
 | Cr | ~29 (keep part) + 60 (second series) + 100 (WebSocket) + 40 (metadata) + 150 (the report) ≈ **380**; the plan runs as JavaScript | ~860 once, in React Native | none | **~380 + 860**; its generated binding says it is not for production (*source*, [`../README.md`](../README.md) §Open 3) |
 | Cf | ≈ 530 | ~860 once, in Dart | none | **~530 + 860** |
-| Cu | ≈ 530 | ~860 once, in a Rust toolkit; its window on a phone not run | none | **~530 + 860** |
+| Cu | ≈ 530, as Cn, + 8 (a loss longer than one dial, above) ≈ **540** | ~860 once, in a Rust toolkit; its window on a phone not run | none | **~540 + 860** |
 | Cv | ≈ 380, as Cr (*theory*: our planner loads as CommonJS, [ws] §7) | ~860 once, in TypeScript | none | **~380 + 860**; no build run |
 
 **The wants only some routes can give** (*derived*, from the table):
@@ -136,17 +144,19 @@ behaviour only: no phone, no time, no AV1 series, no gesture on a native screen.
 and not run. Cu and Cv were not run anywhere on a phone. The rows RUST-ONLY-HOW-FAR, RUST-APP-TRIAL, UNDER-PAGE-WHOLE
 and VALDI-TRIAL are running or queued and may move their columns.
 
-**Nothing to fix from this page.** Two defects it rests on already have their actions: the loss longer than one dial
-(PLAN-PARITY-RUST-FIX, queued) and the series not named on the raw connection, which `decision.md` §7 names as the
+**Nothing to fix from this page.** Two defects it rests on already have their actions: the loss longer than one dial,
+owed only in Cu and B (PLAN-PARITY-RUST-FIX, queued) and the series not named on the raw connection, which `decision.md` §7 names as the
 native part's first need.
 
 ## For the owner, in plain words
 
 In every route compared here our Rust makes the connection, so the features of the network side cost the same
 everywhere. That covers carrying on after a network change, keeping a spare connection ready, moving the connection,
-0-RTT and choosing the network. Each is written once, in Rust or on the server, whichever route is chosen. Three small
-things are owed before any app can serve the real site: the connection must say which series it wants, the app must
-keep retrying when the network stays away, and it must hear from the phone that the network changed.
+0-RTT and choosing the network. Each is written once, in Rust or on the server, whichever route is chosen. Two small
+things are owed before any app can serve the real site: the connection must say which series it wants, and the app
+must hear from the phone that the network changed. Only where the core is the desktop window's Rust or the painter
+under the page (B), which dial once, must the app also learn to keep retrying when the network stays away; the cores
+the app trials run already retry.
 
 The routes differ in everything a reader sees and touches. If the page draws (A), today's viewer is kept whole, and
 the work is the app's network part and its link to the page, about 500 to 700 lines. The price on the iPhone is that
