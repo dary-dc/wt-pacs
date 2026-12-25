@@ -1,0 +1,13 @@
+w-new/scripts/patch_crate.sh:18:  quinn-proto) VERSION=0.11.19 WHAT="probe-every-space port-only-mapped bbr-min-rtt-from-start"
+w-nopatch/scripts/patch_crate.sh:18:  quinn-proto) VERSION=0.11.19 WHAT="probe-every-space port-only-mapped"
+w-old/scripts/patch_crate.sh:17:  quinn-proto) VERSION=0.11.19 WHAT="probe-every-space reply-repeated-initial"
+70bc6f97ec3afeee1412ed7d09b16415becf86284343642829d472f044052f14  bin-new-nopatch/series-server
+1b37169500ca44934e9772558b12a7f02980b817373bd2b3388edd52a9df4a8a  bin-new-nopatch/switch-client
+0fbf3081947c793be94042b7c2282c0ac3c8a0735917d91caa313e95439b7b4f  bin-new/series-server
+1b37169500ca44934e9772558b12a7f02980b817373bd2b3388edd52a9df4a8a  bin-new/switch-client
+0fbf3081947c793be94042b7c2282c0ac3c8a0735917d91caa313e95439b7b4f  bin-old-client/series-server
+89659a7b989e708228045d2f827d0dae0c1354f7918ae21ddc26207a5e84cf95  bin-old-client/switch-client
+4c03c44d2a28b30e7b07482eab7d7b23526a3e9cbc1c37482bc1eac6c0c68444  bin-old-server/series-server
+1b37169500ca44934e9772558b12a7f02980b817373bd2b3388edd52a9df4a8a  bin-old-server/switch-client
+4c03c44d2a28b30e7b07482eab7d7b23526a3e9cbc1c37482bc1eac6c0c68444  bin-old/series-server
+89659a7b989e708228045d2f827d0dae0c1354f7918ae21ddc26207a5e84cf95  bin-old/switch-client

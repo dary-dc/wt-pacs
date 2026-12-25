@@ -245,9 +245,11 @@ runner type, frames of `dbts_a1-q8-g8-cut`'s sizes):
   (78 of 80). At the reading pace C0 survives (I1) and stays an arm; I7 decides it on the phone. *Theory*, not run: a
   keep-alive under the idle timeout would move C0 at its first PING. (*Corrected*; *was*: "I7 on the phone decides it
   there", which left §5.3's C0 fill rounds in and did not scope the finding to a client with no keep-alive.)
-  *Not reproduced 2026-12-25* at `b231eb140`, the same driver and cell: C0's fill moved by itself in 20 of 20
-  ([`client-keep-alive-netem.md`](client-keep-alive-netem.md)); the finding holds at `b76b09bcc`, and which change
-  between the two moved C0 is not tested, so §5.3's choice to run no C0 fill round rests on it until that is read.
+  *Scoped 2026-12-25* ([`c0-fill-moves.md`](c0-fill-moves.md), both builds and their crosses on one runner): the
+  deaths reproduce at `b76b09bcc` (18 of 20) and follow the server without quinn-proto's `bbr-min-rtt-from-start`
+  (`ad291e2c1`), not the client; with that patch C0's fill moved by itself in 40 of 40, so the finding holds for a
+  server without it and §5.3 runs C0 fill rounds again (*was* "not reproduced at `b231eb140` … which change … is not
+  tested").
 * *NM* §4's Wi-Fi-appears rows overstate E-os's and C0's cost for a frame already in flight: the old path still delivers
   it. Make-before-break D1 pays nothing extra for it either (the fill's frame in flight: a median 17–25 ms where the
   first run's D1 took 100 ms). (*Corrected*; *was*: "The tool's D1 is not make-before-break; that row's D1 is not what
@@ -255,7 +257,7 @@ runner type, frames of `dbts_a1-q8-g8-cut`'s sizes):
 * The pace waits fall inside §4's bands in 462 of 480 runs of the first run and in 153 of 160 of the rerun; the
   emulation gives no reason to change them before the phone run. (*Checked* 2026-12-23 with each wait from the
   frame's first ask: the same counts.)
-* What goes to the phone run: D1 as fixed here (make-before-break while the old network stays), no C0 fill round, the
+* What goes to the phone run: D1 as fixed here (make-before-break while the old network stays), C0 fill rounds on a server with `ad291e2c1` (*was* "no C0 fill round", corrected 12-25 by `c0-fill-moves.md`), the
   rest as pre-registered. The phone harness carries the switch client's earlier D1 and needs the same fix.
 
 ## For the owner, in plain words
