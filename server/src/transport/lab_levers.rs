@@ -139,6 +139,10 @@ impl OpenFrames {
     pub(crate) fn contains(&self, frame: u32) -> bool {
         self.0.lock().unwrap().contains(&frame)
     }
+
+    pub(crate) fn snapshot(&self) -> HashSet<u32> {
+        self.0.lock().unwrap().clone()
+    }
 }
 
 impl LinkLevers {

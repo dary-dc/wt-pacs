@@ -86,6 +86,9 @@ pub struct Planner {
     /// The frames the walk passes over, as the link keeps them.
     #[cfg(feature = "lab-levers")]
     open: Option<OpenFrames>,
+    /// The frames open when the want came: their open copy serves it, though it closes before the walk reaches them.
+    #[cfg(feature = "lab-levers")]
+    open_at_want: std::collections::HashSet<u32>,
 }
 
 impl Planner {
@@ -100,6 +103,8 @@ impl Planner {
             walk: VecDeque::new(),
             #[cfg(feature = "lab-levers")]
             open: None,
+            #[cfg(feature = "lab-levers")]
+            open_at_want: Default::default(),
         }
     }
 
@@ -153,7 +158,10 @@ impl Planner {
                 Command::Failed(err) => return Err(err),
                 Command::EndStream => continue,
                 #[cfg(feature = "lab-levers")]
-                Command::Want(order) => self.walk = order.into(),
+                Command::Want(order) => {
+                    self.open_at_want = self.open.as_ref().map(OpenFrames::snapshot).unwrap_or_default();
+                    self.walk = order.into();
+                }
                 Command::Fill { from, to } => match fill_range(from, to, self.frames) {
                     Ok((frame, to)) => self.fill = Some(Fill::new(frame, to)),
                     Err(reason) => return Ok(Step::Refuse { frame: from, reason }),
@@ -221,7 +229,7 @@ impl Planner {
     }
 
     fn is_open(&self, frame: u32) -> bool {
-        self.open.as_ref().is_some_and(|open| open.contains(frame))
+        self.open_at_want.contains(&frame) || self.open.as_ref().is_some_and(|open| open.contains(frame))
     }
 }
 
@@ -307,6 +315,20 @@ mod tests {
         open.end(1);
         plan.push(Command::Want(vec![[4, 4], [1, 1]]));
         assert_eq!(served(&mut plan), [Some(1)]);
+    }
+
+    /// A frame open when the want came and closed before the walk reaches it is not served again: its open copy served
+    /// the want. Mutant: the open set read only as the walk reaches each frame (frame 2 served twice).
+    #[cfg(feature = "lab-levers")]
+    #[test]
+    fn a_frame_open_at_the_want_and_closed_before_its_turn_is_not_served_again() {
+        let open = OpenFrames::default();
+        let mut plan = Planner::new(10).skipping_open(Some(open.clone()));
+        open.start(2);
+        plan.push(Command::Want(vec![[0, 3]]));
+        assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, .. }));
+        open.end(2);
+        assert_eq!(served(&mut plan), [1, 3].map(Some));
     }
 
     /// A frame a want named and the next want drops is never served, if the walk had not reached it.
