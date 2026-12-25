@@ -25,8 +25,9 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   design (#820, [`../native/evidence/memory-that-follows-the-device.md`](../native/evidence/memory-that-follows-the-device.md); owed: peak resident memory by part, the phone test of its §5); phones first in the pages (#824).
 * **When an app hears a network change** (2026-12-24, `claude/app-network-callback-times`, draft PR into
   `claude/release-v0`): a logging app, `D_os`'s reader and the page, pre-registered before the emulator's behaviour
-  run: [`../native/evidence/network-callback-times.md`](../native/evidence/network-callback-times.md). Owed: the phone's
-  run, beside the planned network-change sitting's switches.
+  run: [`../native/evidence/network-callback-times.md`](../native/evidence/network-callback-times.md). The review's fix
+  (`claude/app-network-callback-times-fix`, draft PR into it, 12-24): a move to no network heard by an `onLost` before
+  the line, the log's clock checked. Owed: its review; the phone's run, beside the planned network-change sitting's switches.
 * **The phone harness** (#615, `claude/native-switch-harness` `8cf66ed85`): a `close` row when the old connection
   closes after the new one is up; the aarch64 client built in CI with its sha256 (`.github/workflows/switch-client-android.yml`).
 * **`native-fill` closes on every exit** (2026-12-23, `claude/native-fill-close`, draft PR into `claude/release-v0`): it
