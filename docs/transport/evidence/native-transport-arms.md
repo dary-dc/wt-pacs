@@ -307,3 +307,114 @@ on Android, URLSession on the iPhone) a real candidate, but what decides it is t
 not measure and the next row does. Two things are worth doing either way: let a jump cancel what the fill had queued
 on our wire, and keep in mind that the TCP clients' numbers at long round trips are partly our sender's overflow, not
 TCP's.
+
+## 12 · At a change of network: the platform's own clients on the Android emulator
+
+*Pre-registered 2026-12-25 by the session that builds and runs it (its queue row's brief, §10's owed row), pushed
+before any run; its review is blind. Behaviour and the reader's added wait only: **no time here is a phone's**. An
+amendment goes in before a counted row or not at all. Labels as above: **theory**, **derived**, **measured**.*
+
+### 12.1 The decision
+
+| outcome | what it leads to |
+| --- | --- |
+| **L-X.** A platform client X carries the fill across Wi-Fi lost with mobile kept (§12.5) with no more added wait than our raw QUIC | the app can lean on X at a change too, on Android: our own transport's code at a change is not what keeps it |
+| **O.** No platform arm does | our own transport's code at a change is earned, on Android, on this rig |
+
+"Our raw QUIC" is the better of `lab/switch-client`'s **reconnect** and **migrate** (§12.3), the product's wire. Not
+decided here: the iPhone, a phone's radio, a change with no other network up (`http3-switch.md` §No cellular network
+up at the drop), Wi-Fi coming back.
+
+### 12.2 What is on file, and is not redone
+
+* [`emulator-network-switch.md`](emulator-network-switch.md): the image's two networks (Wi-Fi and cellular, two
+  addresses), `svc wifi disable` moving the default to cellular and back, and what the emulator's NAT hides: every
+  packet reaches the runner from its loopback, each socket from its own port. Its tools are reused
+  (`lab/session-survival/emulator_networks.py`) and its checks are not rerun.
+* [`http3-switch.md`](http3-switch.md): Chromium's own HTTP/3 `fetch` carried 20 of 20 Wi-Fi drops, its connection
+  moved at the server each time, with cellular up; Chromium's source on when it migrates (quoted there). HttpEngine is
+  that stack as a platform API (§3); whether the platform's build does what the browser's did is the question here.
+* [`redial-after-a-drop.md`](redial-after-a-drop.md): the page's re-dial after a drop; not an arm here.
+* §3 of this page: what each client's documentation promises at a change, quoted.
+
+### 12.3 Arms
+
+One emulator, one app, one server process and nginx on the runner, the emulator reaching them at `10.0.2.2`.
+
+| arm | client, and how it is set | server | at a change, as documented |
+| --- | --- | --- | --- |
+| **HE3** | HttpEngine, `setEnableQuic(true)`, `addQuicHint` for the server's GET port, `ConnectionMigrationOptions` with `setDefaultNetworkMigration(MIGRATION_OPTION_ENABLED)`, the rest unspecified | the `lab-get` path (HTTP/3, quinn, migration on) | "If enabled, active QUIC connections will be migrated onto the new network when the platform indicates that the default network is changing." (`ConnectionMigrationOptions.Builder`, developer.android.com, read 2026-12-25) |
+| **HE3-off** | HE3 with `MIGRATION_OPTION_DISABLED`: the control | the same | — |
+| **HE2** | HttpEngine, `setEnableQuic(false)`, HTTP/2 over TLS | nginx, as §5's NH2 | none for TCP |
+| **OK2** | OkHttp 5.5.1, its defaults (`retryOnConnectionFailure` true), HTTP/2 over TLS | nginx | "Set this to false to avoid retrying requests when doing so is destructive. In this case the calling application should do its own recovery of connectivity failures." (`OkHttpClient.kt`, master, read 2026-12-25): what it retries is a connect, not a body under way |
+| **OKWS** | OkHttp 5.5.1's `WebSocket`; FoD as text, envelopes as binary, as §5's NWS | `--websocket` | as OK2 |
+| **NQR** | `switch-client --mode reconnect --trigger os --ask fill`, bound to the default network's `netId`, cellular as `--standby` (its README §The phone) | `--raw-quic` | ours: a new connection from a new socket on the new network |
+| **NQM** | the same with `--mode migrate` | the same | ours: the connection moved to a new socket (quinn's `rebind_abstract`) |
+
+**The app's recovery, every app arm alike.** A platform client that surfaces an error mid-fill leaves the fill to the
+app (OkHttp's own words above). Each app arm then re-asks what it is still owed **at once**, and after each failed ask
+again 500 ms later, until the visit's limit (120 s): the HTTP arms a `Range` from the first byte not yet received, OKWS
+a new socket and `stream_frames` from its first frame not yet whole. This is what the switch-client's reconnect does
+for our wire. The app watches no network callback to time its re-ask (logged only, `network` rows); HE3's migration is
+the engine's own.
+
+**The fill.** `dbts_b1` frames 0–15 (34 277 351 B), the fixture of §9: one `GET` of their bytes for the HTTP arms
+(the page's `fetch-session.ts` shape), one `stream_frames 0..15` for OKWS, NQR and NQM. The client finds each frame's
+end from its envelope's head.
+
+### 12.4 Visits and the switch
+
+* **Kinds.** `plain`: the fill, no change. `switch`: Wi-Fi off (`svc wifi disable`) when the client's row for frame
+  8's first byte reaches the driver; Wi-Fi back after the visit, and the next visit only once `dumpsys connectivity`
+  shows Wi-Fi the default and a cellular network up (at most 60 s, then 5 s more), else that visit is `void`.
+* **Mobile kept.** `mobile_data_always_on` 1, read back before the first visit; a `switch` visit with no cellular
+  network up at its start is `void`.
+* **The link.** The runner's loopback, the server's ports only (UDP and TCP 4433, UDP 4434, TCP 8443), shaped to
+  20 Mbit/s by `tc` (`htb`, a 250 000 B `bfifo`, 100 ms at that rate), so that a fill lasts about 14 s and the switch
+  lands inside it (*derived*: 34.3 MB × 8 / 20 Mbit/s = 13.7 s). The emulator's own NAT is the rest of the path.
+* **Order.** A round runs every arm's `plain` and `switch` once, the 14 visits in a fresh order from the seed; **10
+  counted rounds**, so 10 switches an arm. Each visit starts a fresh process (the app force-stopped; a new
+  `switch-client`).
+* **The wire, read apart from the client.** `tcpdump` on the runner's loopback for each visit, the server's ports:
+  per visit, the client's ports and the QUIC Initial packets (a long header of type Initial, client to server) or TCP
+  `SYN`s from each. A QUIC visit **moved** when one port sent Initials and more than one port carried its packets;
+  **re-dialled** when two or more ports sent Initials. A TCP visit's connections are its `SYN`s' ports.
+
+### 12.5 Metrics and the rule, fixed before any row
+
+Per visit, on the client's own clock from its start: **F**, the fill's last byte; per `switch` visit, its **end**
+(`carried`: whole with no error surfaced to the client; `recovered`: whole after at least one re-ask or new
+connection; `failed`: not whole at 120 s) and **A**, the added wait: F minus the median F of the same arm's `plain`
+visits in the run. **G** (the largest wait between two frames' last bytes) informs.
+
+**Checks, each read from the arm's own log.** (1) The protocol: HE3's responses `h3` (HttpEngine's
+`getNegotiatedProtocol`), HE2's and OK2's `h2`, OKWS's upgrade `101`, the switch-client's handshake on `wt-pacs/1`; a
+visit that spoke another is `void`. (2) Every frame's bytes equal `series.bin`'s (a digest each). (3) Migration: HE3's
+`switch` visits must show **moved** on the wire in at least 9 of 10, and NQM's its `move` row; HE3-off's and the TCP
+arms' cannot move. (4) **The mutant**: `--mutate migration-off` builds HE3 with `MIGRATION_OPTION_DISABLED` while its
+rows still name it HE3; check 3 must fail on it in a run of its own. If the mutant's visits also show `moved`, the page
+says this switch cannot tell migration on from off, and HE3's migration is not claimed.
+
+**The rule.** Arm X **does as well** when (a) at least 9 of its 10 counted `switch` visits end `carried` or
+`recovered`, none `void` beyond 2, and (b) its median A is at most the better of NQR's and NQM's median A plus
+**0.5 s** (a bar set now, not derived: a tenth of the 5 s the downloader's first dial allows). An arm that meets
+(a) only is reported with its A, and makes no L. **L-X** when a platform arm (HE3, HE2, OK2, OKWS) does as well;
+**O** when none does. HE3-off makes no outcome: it is the control for check 3 and the size of what migration saves.
+
+**Predictions (theory).** HE3 `carried` and moved in every switch, A near 0 (the stack that moved in `http3-switch.md`,
+cellular up); HE3-off `recovered` by the app's re-ask on a new connection, A of the order of a dial and a request
+(milliseconds on the emulator) unless Chromium waits on the dead path: then up to its 10 s wait for a network
+(`http3-switch.md`'s source); HE2, OK2 and OKWS `recovered`, their sockets on Wi-Fi ended when the address goes
+(*theory*: Android ends a lost network's sockets; not read here), A of a TCP and TLS dial and the re-ask; NQM `carried`
+with one `move`, NQR `recovered` with one new connection. A refutes: HE3 needing the app's re-ask or showing a new
+connection, or a TCP arm carrying with no error.
+
+**Fixtures and limits, set now.** GitHub's `ubuntu-24.04` runner with KVM, 4 vCPU; the Android 16 image
+(`system-images;android-36;google_apis;x86_64`), HttpEngine as that image's Tethering module ships it (its version
+recorded); OkHttp 5.5.1; the release's series-server with the `lab-get` path; nginx 1.29.8 (§5). The emulator's radio
+has no latency of its own and both networks reach the same loopback, so A here is the clients' own logic and the dial
+on a ~1 ms path, never a phone's wait. The switch-client runs as the shell user, not as an app. The test CA is put in
+the image's system store (an app's own store would leave HttpEngine's QUIC refusing an unknown root: *theory*,
+Chromium's `ProofVerifierChromium`, as `http3-switch.md` quotes the force-QUIC exemption). The switch is the driver's,
+reading the client's rows: it lands a few tens of ms after frame 8's first byte, the same way for every arm. One
+emulator, one series, one direction (Wi-Fi lost, cellular up).
