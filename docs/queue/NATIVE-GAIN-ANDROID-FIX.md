@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 20:53 UTC
-heartbeat: 2026-12-25 20:56 UTC
+heartbeat: 2026-12-25 20:59 UTC
 by: axoaWNuD
-outputs: (none yet)
+outputs: claude/native-gain-android, dd85ef535, PR 890
 
 ## Resume
 
+2026-12-25 20:59 UTC: dd85ef535 pushed: cutter, reading, tests (15, 9 mutants), §7 pre-registered, dry run ROUNDS 1 on push. Next: read the dry run (gh api actions/runs?branch=claude/native-gain-android), then ROUNDS 8 commit for the counted run, then results into the page.
 2026-12-25 20:56 UTC: Taken 20:55. Plan: device-side cutter lab/native-gain/cut.c (both clocks before/after cmd wifi, optional realtime target), used by every arm; page cut at its frame-7 ask+900 via __wtpacsAsks; reader puts stamps on each arm's clock; tests; protocol section; dry run (1 round) then counted (8 rounds, read only) on claude/native-gain-android.
 2026-12-25 20:53 UTC: claimed. Next: the brief.
 
