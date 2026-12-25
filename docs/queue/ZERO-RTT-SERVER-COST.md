@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 00:45 UTC
-heartbeat: 2026-12-25 01:51 UTC
+heartbeat: 2026-12-25 01:55 UTC
 by: p8FbN5MC
-outputs: (none yet)
+outputs: claude/zero-rtt-server-cost, 3fc01819f, PR 857
 
 ## Resume
 
@@ -17,3 +17,12 @@ outputs: (none yet)
 2026-12-25 00:45 UTC: claimed. Next: the brief.
 
 ## Result
+
+Built on `claude/zero-rtt-server-cost` (draft PR 857 into `claude/release-v0`, head `3fc01819f`, not to be merged by itself), native ALPN only: (1) tickets offer 0-RTT, 1 line; (2) `into_0rtt()` with only a read taken before the handshake, ~21 lines; (3) address tokens, quinn-proto `bloom` (+fastbloom, siphasher). Five tests, each mutated and caught.
+Counted (protocol pushed first at `d75905378`; 5 server builds interleaved, 5 rounds, 225 rows, 0 failed; 100 ms userspace relay, three synthetic frames, one cloud host; counts, not a phone's times): tickets alone earn nothing; (1+2) one round trip to the first byte for a returning reader (2.03 to 1.02), the whole frame sooner only under the ~3.6 kB unvalidated budget; tokens alone one round trip on a crowded server (3.04 to 2.03); all three: 12 kB frame whole at 1.15 against 2.03, crowded 1.16 against 3.04.
+Missed: the 262 kB frame's last byte (predicted 3/2, read ~4.3/3.8), and with early data but no token it rose to 4.95 median; cause not read. No served path carries it (unmerged), so nothing to fix now.
+Replay (theory, source, one test): once per captured flight per process; without a token at most 3x received + one datagram (5 100 B bound); with a token, up to the first window (240 kB) to the token's own IP; memory up to the 10 MB send window for 30 s.
+Found and fixed: a raw refusal closed before the handshake lost its code and reason (existing test caught it; `769bfee3a`).
+Gate: stopped at its prerequisites (no WASM pkg; no wasm32 target or wasm-pack, not installed by rule); its cargo steps for this change run directly and green (logs in docs/queue/ZERO-RTT-SERVER-COST/); CI did not run.
+Page: docs/transport/evidence/zero-rtt-server-cost.md (verdict, limits, the owner's plain-prose explanation).
+Owner decision: take 0-RTT with the first native version, later, or never. Recommended: later, with the app keeping its ticket and tokens across launches; tokens first if crowded servers matter sooner. Provisional on how often readers return to an address and one round trip's share of a phone's open.
