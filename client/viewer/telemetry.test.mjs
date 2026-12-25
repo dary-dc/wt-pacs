@@ -196,7 +196,7 @@ const page = {
 };
 const telemetry = {
   at: 1500, have: 300, total: 515, decodedAhead: 12, decodedBehind: 3, cached: { ahead: 40, decoded: 260, waitingPeak: 3 }, fromCache: 0,
-  wireMs: 21.5, decodeMs: { view: 3.2, level: null, exact: 41.7 }, paintMs: 1.1, allViewableMs: 2900.4, allExactMs: null, arrivals: { bytes: 12_345_678, frames: 300 }, link: { rttMs: 31, packetsLost: 2, packetsSent: 9000 },
+  wireMs: 21.5, decodeMs: { view: 3.2, level: null, exact: 41.7 }, paintMs: 1.1, allViewableMs: 2900.4, allExactMs: null, arrivals: { bytes: 12_345_678, frames: 300, owed: 7 }, link: { rttMs: 31, packetsLost: 2, packetsSent: 9000 },
 };
 
 /**
@@ -219,7 +219,7 @@ test("the report holds the ADR's fields and no other", () => {
     losslessPresses: 2,
     errors: { frame: 2, connect: 1 },
     view: { at: 500, held: 300, window: 515, decodedAhead: 12, decodedBehind: 3, cached: 300, cachedAhead: 40, fromCache: 0, cacheQueuePeak: 3,
-      downloadMs: 21.5, decodeMs: { view: 3.2, level: null, exact: 41.7 }, paintMs: 1.1, bytes: 12_345_678, linkFrames: 300, rttMs: 31,
+      downloadMs: 21.5, decodeMs: { view: 3.2, level: null, exact: 41.7 }, paintMs: 1.1, bytes: 12_345_678, linkFrames: 300, linkOwed: 7, rttMs: 31,
       packetsLost: 2, packetsSent: 9000 },
     device: { engine: "chromium" },
     breaks: [[300, "closed", 0, true, 180]],
@@ -266,7 +266,7 @@ test("the first picture and the first exact picture are stamped apart", () => {
 /** A browser that keeps no link counters reports them null, not zero. */
 test("link counters a browser does not keep are null", () => {
   const r = reportOf({ visit: "v", openedAt: 0, at: 1, sent: 0, page, telemetry: { ...telemetry, link: null, arrivals: undefined }, device: null });
-  assert.deepEqual([r.view.rttMs, r.view.packetsLost, r.view.packetsSent, r.view.bytes, r.view.linkFrames], [null, null, null, null, null]);
+  assert.deepEqual([r.view.rttMs, r.view.packetsLost, r.view.packetsSent, r.view.bytes, r.view.linkFrames, r.view.linkOwed], [null, null, null, null, null, null]);
 });
 
 /** The longest visit stays within MOST_BYTES: steps are kept from the first until the next would not fit, and the rest counted as left out. */

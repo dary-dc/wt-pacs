@@ -1987,7 +1987,8 @@ if (built) await aKeptFrameInAGroupThatFailsItsDecodeFails();
 /**
  * The telemetry: two frames asked together, each served 40 ms after the last, take about 40 ms of wire each, the second
  * timed from the first's last byte, not its own ask; `telemetry` answers the session's counters and the coded bytes in.
- * Mutants: the wire time from the ask alone; `telemetry` without the session's counters; bytes in not counted.
+ * The frames still owed count down as each lands.
+ * Mutants: the wire time from the ask alone; `telemetry` without the session's counters; bytes in not counted; owed answered as 0.
  */
 async function theLinkIsAnswered() {
   const w = servedInOrder();
@@ -1999,14 +2000,17 @@ async function theLinkIsAnswered() {
   await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
   posted.length = 0;
   await onmessage({ data: { kind: "want", indices: [0, 1] } });
+  const owed = [];
   for (let k = 0; k < 2; k++) {
     await new Promise((r) => setTimeout(r, 40));
+    owed.push((await telemetryReply()).arrivals.owed);
     await w.serveOne();
   }
+  owed.push((await telemetryReply()).arrivals.owed);
+  check(owed.join() === "2,1,0", `telemetry counts the frames asked whose bytes have not come (${owed})`);
   const wire = posted.filter((m) => m.kind === "frame").map((m) => m.stamps.wireMs);
   check(wire.length === 2 && wire.every((ms) => ms >= 35 && ms < 70), `each frame's wire time is about 40 ms (${wire.map(Math.round)})`);
-  await onmessage({ data: { kind: "telemetry" } });
-  const link = posted.find((m) => m.kind === "telemetry");
+  const link = await telemetryReply();
   check(link?.link?.rttMs === 12 && link.arrivals?.bytes === posted.filter((m) => m.kind === "frame").reduce((s, m) => s + m.wireBytes, 0),
     `telemetry answers the session's counters and the coded bytes in (${JSON.stringify(link)})`);
 }
