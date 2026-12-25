@@ -13,7 +13,7 @@ def read(rows):
     change = next(int(e[0]) for e in events if e[1] == "change")
     route = next(int(e[0]) for e in events if e[1] == "netlink" and e[4] == "new_route")
     end = next(e[4] for e in events if e[1] == "end")
-    pings = end.split("pings=")[1].split()[0]
+    pings = end.split("pings=")[1].split()[0] if "pings=" in end else "-"  # a client before its keep-alive
     after = [int(e[0]) for e in events if e[1] == "last_byte" and int(e[0]) > change]
     resume = f"{(after[0] - change) / 1000:.0f}" if after else "-"
     resume_from_lost = f"{(after[0] - lost) / 1000:.0f}" if after else "-"

@@ -176,6 +176,17 @@ def a_cut_schedule():
             pass
 
 
+def fill_rounds_arms():
+    """--fill-arms gives the fill rounds their own arms and leaves the pace rounds' as --arms names them, so C0 runs on the
+    fill only (docs/native/evidence/c0-fill-moves.md); without it a fill round runs --arms, the schedule unchanged."""
+    cut = phone.conditions("pace-1,fill-1,pace-0"), phone.arms("D1,E-os")
+    plan = phone.schedule(7, 6, *cut, phone.arms("D1,E-os,C0"))
+    check(all(sorted(e["arms"]) == (["C0", "D1", "E-os"] if e["ask"] == "fill" else ["D1", "E-os"]) for e in plan),
+          "fill rounds run C0, D1 and E-os; pace rounds D1 and E-os")
+    check(sum(len(e["arms"]) for e in plan) == 6 * 7, "6 blocks of 2 + 3 + 2 cycles")
+    check(phone.schedule(7, 6, *cut) == phone.schedule(7, 6, *cut, None), "no --fill-arms: the schedule as before")
+
+
 def the_networks():
     """The default network and the cellular one are read from AOSP's `NetworkAgentInfo` lines; `none` is no default."""
     text = ("Active default network: 100\n\nCurrent Networks:\n"
@@ -223,12 +234,18 @@ def a_whole_run():
 
 
 def a_cut_run():
-    """The command line's --conditions and --arms reach the run: one block of pace-1 and D1 runs that one cycle alone."""
+    """The command line's --conditions and --arms reach the run: one block of pace-1 and D1 runs that one cycle alone;
+    --fill-arms too: a block of pace-1 and fill-1 runs D1 at pace and C0 on the fill."""
     with tempfile.TemporaryDirectory() as t:
         tmp = Path(t)
         code = phone.main(args(tmp, fake(tmp)) + ["--conditions", "pace-1", "--arms", "D1"])
         cycles = [r for r in rows(tmp) if r["event"] == "cycle"]
     check(code == 0 and [(r["arm"], r["ask"], r["always_on"]) for r in cycles] == [("D1", "pace", 1)], f"one cycle, D1 at pace-1 ({len(cycles)})")
+    with tempfile.TemporaryDirectory() as t:
+        tmp = Path(t)
+        code = phone.main(args(tmp, fake(tmp)) + ["--conditions", "pace-1,fill-1", "--arms", "D1", "--fill-arms", "C0"])
+        cycles = sorted((r["arm"], r["ask"]) for r in rows(tmp) if r["event"] == "cycle")
+    check(code == 0 and cycles == [("C0", "fill"), ("D1", "pace")], f"--fill-arms reaches the run: C0 on the fill, D1 at pace ({cycles})")
 
 
 def a_settle_that_waits_for_cellular():
@@ -311,6 +328,7 @@ def main():
     fast()
     the_schedule()
     a_cut_schedule()
+    fill_rounds_arms()
     the_first_version_arms()
     the_networks()
     a_whole_run()

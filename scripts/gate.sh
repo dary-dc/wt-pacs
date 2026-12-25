@@ -376,6 +376,7 @@ if part lab; then
   run 1 "$PYTHON" lab/phone/controllers_test.py
   run 1 python3 lab/switch-client/emulated_rows_test.py
   run 1 python3 lab/switch-client/keep_alive_rows_test.py
+  run 1 python3 lab/switch-client/fill_moves_rows_test.py
   run 1 python3 lab/switch-client/first_version_rows_test.py
   run 1 python3 lab/switch-client/nearby_depth_rows_test.py
   run 1 node lab/viewer/trace.test.mjs
