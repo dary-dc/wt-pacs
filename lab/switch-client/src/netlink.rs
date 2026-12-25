@@ -12,11 +12,7 @@ const GROUPS: u32 = 0x1 | 0x10 | 0x40 | 0x80 | 0x100 | 0x400 | 1 << (19 - 1);
 pub fn watch(seen: UnboundedSender<(Instant, &'static str)>) -> io::Result<()> {
     // SAFETY: plain socket(2) and bind(2) on a zeroed `sockaddr_nl` of the size passed; the descriptor is checked.
     let fd = unsafe {
-        let fd = libc::socket(
-            libc::AF_NETLINK,
-            libc::SOCK_RAW | libc::SOCK_CLOEXEC,
-            libc::NETLINK_ROUTE,
-        );
+        let fd = libc::socket(libc::AF_NETLINK, libc::SOCK_RAW | libc::SOCK_CLOEXEC, libc::NETLINK_ROUTE);
         if fd < 0 {
             return Err(io::Error::last_os_error());
         }
@@ -97,16 +93,8 @@ mod tests {
     /// to be one ends the walk.
     #[test]
     fn each_message_in_a_datagram_is_named() {
-        let datagram = [
-            message(libc::RTM_DELADDR, 5),
-            message(libc::RTM_NEWROUTE, 8),
-            message(libc::RTM_DELRULE, 12),
-            message(3, 0),
-        ];
-        assert_eq!(
-            kinds(&datagram.concat()).collect::<Vec<_>>(),
-            ["del_addr", "new_route", "del_rule", "other"]
-        );
+        let datagram = [message(libc::RTM_DELADDR, 5), message(libc::RTM_NEWROUTE, 8), message(libc::RTM_DELRULE, 12), message(3, 0)];
+        assert_eq!(kinds(&datagram.concat()).collect::<Vec<_>>(), ["del_addr", "new_route", "del_rule", "other"]);
         let mut short = message(libc::RTM_NEWLINK, 0);
         short[..4].copy_from_slice(&8u32.to_ne_bytes());
         assert_eq!(kinds(&short).count(), 0);

@@ -17,15 +17,8 @@ use wtransport::quinn::{self, AsyncUdpSocket, UdpPoller};
 pub type NetId = u32;
 
 pub enum SocketEvent {
-    Answered {
-        socket: u32,
-        at: Instant,
-    },
-    SendFailed {
-        socket: u32,
-        at: Instant,
-        err: io::Error,
-    },
+    Answered { socket: u32, at: Instant },
+    SendFailed { socket: u32, at: Instant, err: io::Error },
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -53,22 +46,14 @@ pub fn route(server: SocketAddr, network: Option<NetId>) -> io::Result<Path> {
         set_network(&probe, n)?;
     }
     probe.connect(server)?;
-    Ok(Path {
-        source: probe.local_addr()?.ip(),
-        network: network.or(marked(&probe)?),
-    })
+    Ok(Path { source: probe.local_addr()?.ip(), network: network.or(marked(&probe)?) })
 }
 
 /// The first of `sources` this host still holds: the route lookup's stand-in where one host cannot route to itself
 /// off loopback (`docs/transport/evidence/native-change-on-apple.md` §2).
 pub fn first_held(sources: &[IpAddr]) -> io::Result<Path> {
     let source = sources.iter().copied().find(|&s| still_assigned(s));
-    source
-        .map(|source| Path {
-            source,
-            network: None,
-        })
-        .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "no source held"))
+    source.map(|source| Path { source, network: None }).ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "no source held"))
 }
 
 /// Whether `source` is still one of this host's addresses: false once its network is gone.
@@ -78,19 +63,11 @@ pub fn still_assigned(source: IpAddr) -> bool {
 
 /// The address that binds a socket to no network, so the OS picks its source per datagram.
 pub fn unspecified(server: SocketAddr) -> IpAddr {
-    if server.is_ipv6() {
-        [0u16; 8].into()
-    } else {
-        [0u8; 4].into()
-    }
+    if server.is_ipv6() { [0u16; 8].into() } else { [0u8; 4].into() }
 }
 
 /// A socket bound to `path`'s address and network, so its datagrams leave from there whatever the routes do later.
-pub fn bind(
-    path: Path,
-    tag: u32,
-    events: UnboundedSender<SocketEvent>,
-) -> io::Result<Arc<dyn AsyncUdpSocket>> {
+pub fn bind(path: Path, tag: u32, events: UnboundedSender<SocketEvent>) -> io::Result<Arc<dyn AsyncUdpSocket>> {
     let socket = UdpSocket::bind((path.source, 0))?;
     if let Some(n) = path.network {
         set_network(&socket, n)?;
@@ -99,14 +76,7 @@ pub fn bind(
     let state = UdpSocketState::new((&sender).into())?;
     let runtime = quinn::default_runtime().ok_or_else(|| io::Error::other("no async runtime"))?;
     let inner = runtime.wrap_udp_socket(socket)?;
-    Ok(Arc::new(Watched {
-        inner,
-        sender,
-        state,
-        tag,
-        events,
-        heard: AtomicBool::new(false),
-    }))
+    Ok(Arc::new(Watched { inner, sender, state, tag, events, heard: AtomicBool::new(false) }))
 }
 
 #[cfg(not(any(target_os = "linux", target_os = "android")))]
@@ -120,13 +90,7 @@ fn marked(socket: &UdpSocket) -> io::Result<Option<NetId>> {
     let mut len = std::mem::size_of::<u32>() as libc::socklen_t;
     // SAFETY: `mark` and `len` outlive the call and `len` is `mark`'s size.
     let read = unsafe {
-        libc::getsockopt(
-            socket.as_raw_fd(),
-            libc::SOL_SOCKET,
-            libc::SO_MARK,
-            (&mut mark as *mut u32).cast(),
-            &mut len,
-        )
+        libc::getsockopt(socket.as_raw_fd(), libc::SOL_SOCKET, libc::SO_MARK, (&mut mark as *mut u32).cast(), &mut len)
     };
     if read != 0 {
         return Err(io::Error::last_os_error());
@@ -156,10 +120,7 @@ fn set_network(socket: &UdpSocket, network: NetId) -> io::Result<()> {
 
 #[cfg(not(target_os = "android"))]
 fn set_network(_: &UdpSocket, _: NetId) -> io::Result<()> {
-    Err(io::Error::new(
-        io::ErrorKind::Unsupported,
-        "a network number is Android's",
-    ))
+    Err(io::Error::new(io::ErrorKind::Unsupported, "a network number is Android's"))
 }
 
 /// quinn's own socket logs and drops every send error but `WouldBlock` (quinn-udp 0.5.16 `UdpSocketState::send`), so
@@ -184,31 +145,17 @@ impl AsyncUdpSocket for Watched {
             Err(err) if err.kind() == io::ErrorKind::WouldBlock => self.inner.try_send(transmit),
             Err(err) if err.raw_os_error() == Some(libc::EMSGSIZE) => Ok(()),
             Err(err) => {
-                let _ = self.events.send(SocketEvent::SendFailed {
-                    socket: self.tag,
-                    at: Instant::now(),
-                    err,
-                });
+                let _ = self.events.send(SocketEvent::SendFailed { socket: self.tag, at: Instant::now(), err });
                 Ok(())
             }
             Ok(()) => Ok(()),
         }
     }
 
-    fn poll_recv(
-        &self,
-        cx: &mut Context,
-        bufs: &mut [IoSliceMut<'_>],
-        meta: &mut [RecvMeta],
-    ) -> Poll<io::Result<usize>> {
+    fn poll_recv(&self, cx: &mut Context, bufs: &mut [IoSliceMut<'_>], meta: &mut [RecvMeta]) -> Poll<io::Result<usize>> {
         let polled = self.inner.poll_recv(cx, bufs, meta);
-        if matches!(polled, Poll::Ready(Ok(n)) if n > 0)
-            && !self.heard.swap(true, Ordering::Relaxed)
-        {
-            let _ = self.events.send(SocketEvent::Answered {
-                socket: self.tag,
-                at: Instant::now(),
-            });
+        if matches!(polled, Poll::Ready(Ok(n)) if n > 0) && !self.heard.swap(true, Ordering::Relaxed) {
+            let _ = self.events.send(SocketEvent::Answered { socket: self.tag, at: Instant::now() });
         }
         polled
     }
@@ -239,15 +186,7 @@ mod tests {
     #[tokio::test]
     async fn each_refused_send_is_reported() {
         let (events, mut seen) = tokio::sync::mpsc::unbounded_channel();
-        let socket = bind(
-            Path {
-                source: [127, 0, 0, 1].into(),
-                network: None,
-            },
-            7,
-            events,
-        )
-        .unwrap();
+        let socket = bind(Path { source: [127, 0, 0, 1].into(), network: None }, 7, events).unwrap();
         let transmit = Transmit {
             destination: "192.0.2.1:9".parse().unwrap(),
             ecn: None,
@@ -258,10 +197,7 @@ mod tests {
         assert!(socket.try_send(&transmit).is_ok());
         assert!(socket.try_send(&transmit).is_ok());
         for _ in 0..2 {
-            assert!(matches!(
-                seen.try_recv(),
-                Ok(SocketEvent::SendFailed { socket: 7, .. })
-            ));
+            assert!(matches!(seen.try_recv(), Ok(SocketEvent::SendFailed { socket: 7, .. })));
         }
         assert!(seen.try_recv().is_err());
     }
@@ -279,25 +215,9 @@ mod tests {
     #[test]
     fn a_network_number_is_androids_alone() {
         let server: SocketAddr = "127.0.0.1:9".parse().unwrap();
-        assert_eq!(
-            route(server, None).unwrap(),
-            Path {
-                source: [127, 0, 0, 1].into(),
-                network: None
-            }
-        );
-        assert_eq!(
-            route(server, Some(100)).unwrap_err().kind(),
-            io::ErrorKind::Unsupported
-        );
-        assert_eq!(
-            Path {
-                source: [10, 0, 0, 2].into(),
-                network: Some(100)
-            }
-            .to_string(),
-            "10.0.0.2@net100"
-        );
+        assert_eq!(route(server, None).unwrap(), Path { source: [127, 0, 0, 1].into(), network: None });
+        assert_eq!(route(server, Some(100)).unwrap_err().kind(), io::ErrorKind::Unsupported);
+        assert_eq!(Path { source: [10, 0, 0, 2].into(), network: Some(100) }.to_string(), "10.0.0.2@net100");
     }
 
     /// An address stays while the host still has it: loopback does, a documentation address never does.
@@ -305,10 +225,7 @@ mod tests {
     #[test]
     fn the_first_held_source_is_the_path() {
         let gone: IpAddr = [10, 255, 255, 254].into();
-        assert_eq!(
-            first_held(&[gone, [127, 0, 0, 3].into()]).unwrap().source,
-            IpAddr::from([127, 0, 0, 3])
-        );
+        assert_eq!(first_held(&[gone, [127, 0, 0, 3].into()]).unwrap().source, IpAddr::from([127, 0, 0, 3]));
         assert!(first_held(&[gone]).is_err());
     }
 

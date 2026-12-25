@@ -105,10 +105,7 @@ fn switch(s: &str) -> Result<Switch> {
         Some(frame) => When::FirstByte(frame.parse()?),
         None => When::At(std::time::Duration::from_millis(when.parse()?)),
     };
-    Ok(Switch {
-        when,
-        command: command.to_string(),
-    })
+    Ok(Switch { when, command: command.to_string() })
 }
 
 fn frames(s: &str) -> Result<(u32, u32)> {
@@ -159,10 +156,7 @@ fn watch_netlink(signals: tokio::sync::mpsc::UnboundedSender<run::Signal>) {
 }
 
 /// Each line `command` writes is sent as `Signal::Monitor`, stamped on arrival; the child dies with the handle.
-fn monitor(
-    command: &str,
-    signals: tokio::sync::mpsc::UnboundedSender<run::Signal>,
-) -> Result<tokio::process::Child> {
+fn monitor(command: &str, signals: tokio::sync::mpsc::UnboundedSender<run::Signal>) -> Result<tokio::process::Child> {
     use tokio::io::AsyncBufReadExt;
     let mut child = tokio::process::Command::new("sh")
         .arg("-c")
@@ -175,10 +169,7 @@ fn monitor(
     let mut lines = tokio::io::BufReader::new(child.stdout.take().context("no stdout")?).lines();
     tokio::spawn(async move {
         while let Ok(Some(line)) = lines.next_line().await {
-            if signals
-                .send(run::Signal::Monitor(Instant::now(), line))
-                .is_err()
-            {
+            if signals.send(run::Signal::Monitor(Instant::now(), line)).is_err() {
                 break;
             }
         }
@@ -207,21 +198,9 @@ mod tests {
     #[test]
     fn a_switch_names_its_moment_then_its_command() {
         let at = switch("8000=svc wifi disable").unwrap();
-        assert_eq!(
-            at,
-            Switch {
-                when: When::At(std::time::Duration::from_secs(8)),
-                command: "svc wifi disable".into()
-            }
-        );
+        assert_eq!(at, Switch { when: When::At(std::time::Duration::from_secs(8)), command: "svc wifi disable".into() });
         let on = switch("first_byte:16=settings put global k=1").unwrap();
-        assert_eq!(
-            on,
-            Switch {
-                when: When::FirstByte(16),
-                command: "settings put global k=1".into()
-            }
-        );
+        assert_eq!(on, Switch { when: When::FirstByte(16), command: "settings put global k=1".into() });
         assert!(switch("soon=x").is_err() && switch("8000").is_err());
     }
 }
