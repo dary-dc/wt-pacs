@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 23:09 UTC
-heartbeat: 2026-12-25 23:20 UTC
+heartbeat: 2026-12-25 23:22 UTC
 by: Z6nd3Axr
-outputs: (none yet)
+outputs: docs/queue/RUST-APP-TRIAL-FIX-REVIEW/findings.md; reviewed claude/rust-app-trial 50b7ed665, PR 901
 
 ## Resume
 
@@ -14,3 +14,11 @@ outputs: (none yet)
 2026-12-25 23:09 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blind review of `claude/rust-app-trial` at `50b7ed665` (draft PR 901). No blockers. Findings: `docs/queue/RUST-APP-TRIAL-FIX-REVIEW/findings.md`.
+B1 rerun: `lab_lock_follows_root()` gives 0 on `50b7ed665` and 47 on `24ee286bb`. `lab/Cargo.{toml,lock}` are the release's again. The new lock adds no crate version the trial did not already build.
+M3: on attempt 2 of run 51817083202, Android's plain drag (slice 1, target 28) fails the new check and passed the old one. Four mutants of the check are each caught by those rows.
+Fit: both verdict.jsonl files are reproduced from run 51843867629's artifacts (worst 2, 4, 1). I reran the lavapipe arm with `paint-check`: the RGBA are byte-equal to the committed sums, and compare.txt is identical.
+Nothing else in the trial changed. Gate `--parts lab,native`: run 2 is OK. Run 1 failed on a release server test whose TCP port was taken, which is not this change; SERVER-TEST-PORT-PAIR and its review are appended. CI did not run on PR 901.
+Minors: m1, PR 901 conflicts again with the release at `f238db911` (only `docs/lines/native.md` and one line of `docs/native/design.md`); m2, the drag target is copied from the gestures rather than read from the layout; m3, the lavapipe command is not on the page.
+ready to merge: claude/rust-app-trial, 50b7ed665, after m1's re-merge and a green gate on the merged tree. Not merged.
