@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 14:29 UTC
-heartbeat: 2026-12-25 15:08 UTC
+heartbeat: 2026-12-25 15:14 UTC
 by: 6DmD3eJ3
-outputs: claude/zero-rtt-server-cost, aa4da1049, PR 857
+outputs: claude/zero-rtt-server-cost, e94c4dd4e, PR 857
 
 ## Resume
 
+2026-12-25 15:14 UTC: 12-25 15:20: CI red at aa4da1049 on dep_audit drift (lab/Cargo.lock siphasher 1.0.5); bumped to 1.0.6 at e94c4dd4e. Waiting on CI for e94c4dd4e, then the result.
 2026-12-25 15:08 UTC: 12-25 15:30: CI found THIRD_PARTY_NOTICES stale (bloom brings 5 crates, page said 2): regenerated + page corrected at aa4da1049. Waiting on CI's gate for aa4da1049; then the result. Commands: gh api repos/dary-dc/wt-pacs/commits/aa4da1049/check-runs
 2026-12-25 15:07 UTC: 12-25 15:20: clock-patch run done (rows in docs/transport/evidence/zero-rtt-server-cost/clock/, not yet committed): base-clock 3.10, early-clock 3.08, base 4.04, early 4.38. Next: page results+verdict, commit, CI, result.
 2026-12-25 15:02 UTC: 12-25 15:10: the fix exists as PR 785 (bbr-clock-at-start, owner's); my appended rows withdrawn. Protocol for early on PR 785's patch pushed 3e57a167f. Next: build base-clock, early-clock in scratch, run CELLS=used:2 10 rounds, then page + verdict, result.
