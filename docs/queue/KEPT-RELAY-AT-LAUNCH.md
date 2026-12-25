@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 17:38 UTC
-heartbeat: 2026-12-25 17:38 UTC
+heartbeat: 2026-12-25 17:41 UTC
 by: akLGaEyP
-outputs: (none yet)
+outputs: claude/app-shell-phone-cell, faa0c1e09, PR 844
 
 ## Plan
 
@@ -21,6 +21,7 @@ The brief's own plan, made concrete (simplest first):
 
 ## Resume
 
+2026-12-25 17:41 UTC: 2026-12-25 18:05 UTC: faa0c1e09 on claude/app-shell-phone-cell: kept-relay.patch, run.sh's extra and loud stop, workflow's patch step and mutant. Next: read the app-shell-phone-cell workflow run on faa0c1e09 (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/app-shell-phone-cell), then the docs (client-cost-emulated.md §On a phone item 3, commands, SHA-256; plan page A3), gate.
 2026-12-25 17:38 UTC: claimed. Next: the brief.
 
 ## Result
