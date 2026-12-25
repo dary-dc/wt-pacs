@@ -155,7 +155,7 @@ mod tests {
     }
 
     /// An opening ask written onto an address reads back as the same fill, with or without a query
-    /// before it; a retired `frame:N`, a malformed range or no ask reads as none.
+    /// before it; of two asks the first is read; a retired `frame:N`, a malformed range or no ask reads as none.
     #[test]
     fn an_opening_ask_reads_back_as_written() {
         for address in ["https://h:4433/s", "https://h:4433/s?exact=E", "/TOMG/TOMG"] {
@@ -163,6 +163,7 @@ mod tests {
             assert_eq!(ask_in_address(&written), Some(FodMsg::StreamFrames { from: 2, to: 9 }), "{written}");
         }
         assert_eq!(ask_in_address("/?x=1&ask=fill:0-55"), Some(FodMsg::StreamFrames { from: 0, to: 55 }));
+        assert_eq!(ask_in_address("/?ask=fill:1-2&ask=fill:5-6"), Some(FodMsg::StreamFrames { from: 1, to: 2 }));
         for address in ["/?ask=frame:7", "/?ask=frame:2-3", "/?ask=fill:a-3", "/?ask=fill:3-", "/?ask=fill:-", "/?ask=whole", "/?other=1", "/s", "ask=fill:0-1"] {
             assert_eq!(ask_in_address(address), None, "{address}");
         }
