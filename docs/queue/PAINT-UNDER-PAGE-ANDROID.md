@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 04:55 UTC
-heartbeat: 2026-12-25 07:01 UTC
+heartbeat: 2026-12-25 07:03 UTC
 by: rhjjzcG6
-outputs: claude/paint-under-page-android
+outputs: claude/paint-under-page-android, 3b24e66a2, PR 871
 
 ## Resume
 
@@ -19,3 +19,12 @@ outputs: claude/paint-under-page-android
 2026-12-25 04:55 UTC: claimed. Next: the brief.
 
 ## Result
+
+Outcome A on Android, behaviour only. The trial runs on an Android 36 x86_64 emulator (software Vulkan) in CI 51741637147 at 8ed23325d. Its protocol, f91db8335, was pushed before the first counted run and amended twice in place. Every check passed in 3 rounds and both mutants were killed: a 24-slice scroll is 24 messages and 24 exact paints, a jump is 1 and 1, the picture shows through 1.0, and one exact repaint follows each return.
+The first two counted runs (51736499946, 51739368518) lost check 4 to the emulator's "System UI isn't responding" dialog over every screen. Both are recorded; the rerun answers the dialog with "Wait" first.
+Form: a SurfaceView under a WebView with a transparent background, messages by addWebMessageListener and its reply proxy. setZOrderMediaOverlay and the second form were not needed.
+Code: 206 lines of Kotlin against iOS's 166 of Swift, and 153 lines of Rust for JNI. lib.rs (283 lines) is shared with iOS: +35 because Android destroys the surface while away.
+Gate: scripts/gate.sh stopped at its prerequisites (no WASM build here). native-client tests, the comment budget, the line-doc size and the verdict recomputation all passed. CI's gate did not run.
+Evidence: docs/native/evidence/paint-under-page.md §Android 2026-12-25. Line doc and native design Open 4 updated.
+For the coordinator: an S23 cell is proposed for the sitting's list (the time from a step's gesture to its paint, beside the page's own paint). It is written on the evidence page and was not run.
+For the owner: the app drawing the images under a see-through page works on Android as on iPhone. How fast it feels needs the phone.
