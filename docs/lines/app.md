@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-25 (every way the page and a native part talk: the review's fixes). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-25 (the routes searched wide). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -62,6 +62,10 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   what the web view does with no part, and messages only (K-h) placed in the order; read and theory;
   `claude/page-native-channels`, PR 853, a draft into `claude/app-routes-without-link`; its review's two blockers fixed (the iOS order, the missing channels), the fix's review next. Owed: K-h's
   Android trial (queued).
+* **App routes nobody had listed, searched wide** (2026-12-25): [`../app/evidence/routes-wide-search.md`](../app/evidence/routes-wide-search.md),
+  read only: other engines, installed web apps, drawing layers and languages, and what medical viewers took; three for
+  the owner's look (native screens over the core, Valdi, Skip), five fall by a quoted fact; `claude/app-routes-wide-search`,
+  a draft PR into `claude/page-native-channels`; its review next.
 
 ## Owed
 
