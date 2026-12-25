@@ -2,7 +2,7 @@
 
 use anyhow::Result;
 #[cfg(feature = "lab-levers")]
-use crate::transport::lab_levers::OpenFrames;
+use crate::transport::lab_levers::{OpenFrames, WantRanks};
 #[cfg(feature = "lab-levers")]
 use std::collections::BTreeSet;
 use std::collections::VecDeque;
@@ -86,6 +86,8 @@ pub struct Planner {
     /// The frames the walk passes over, as the link keeps them.
     #[cfg(feature = "lab-levers")]
     open: Option<OpenFrames>,
+    #[cfg(feature = "lab-levers")]
+    ranks: Option<WantRanks>,
     exact_from: Option<u32>,
 }
 
@@ -101,6 +103,8 @@ impl Planner {
             walk: VecDeque::new(),
             #[cfg(feature = "lab-levers")]
             open: None,
+            #[cfg(feature = "lab-levers")]
+            ranks: None,
             exact_from: None,
         }
     }
@@ -115,6 +119,12 @@ impl Planner {
     #[cfg(feature = "lab-levers")]
     pub fn skipping_open(self, open: Option<OpenFrames>) -> Self {
         Self { open, ..self }
+    }
+
+    /// Lab only: each new want ranked above the last. docs/design/evidence/list-with-a-bound.md §5
+    #[cfg(feature = "lab-levers")]
+    pub fn ranking(self, ranks: Option<WantRanks>) -> Self {
+        Self { ranks, ..self }
     }
 
     /// Entries `n..` are the exact file's: an ask for one keeps the fill, and a fill covers entries under `n` only.
@@ -161,6 +171,10 @@ impl Planner {
             if !self.keeps_the_fill(&ask) {
                 self.fill = None;
             }
+            #[cfg(feature = "lab-levers")]
+            if let (Some(ranks), Command::Frame(f) | Command::Fill { from: f, .. }) = (&self.ranks, &ask) {
+                ranks.ask(*f);
+            }
             match ask {
                 Command::EndSession => return Ok(Step::End),
                 Command::Failed(err) => return Err(err),
@@ -168,6 +182,12 @@ impl Planner {
                 #[cfg(feature = "lab-levers")]
                 Command::Want(order) => {
                     self.open.as_ref().inspect(|open| open.forget_delivered());
+                    if let Some(ranks) = &self.ranks {
+                        let head = order.first().map(|&[a, _]| a);
+                        if head.is_some_and(|h| starts_a_want(h, self.walk.front().map(|&[a, _]| a), self.is_open(h))) {
+                            ranks.new_want(&order.iter().flat_map(|&[a, b]| range(a, b)).collect::<Vec<_>>());
+                        }
+                    }
                     self.walk = order.into();
                 }
                 Command::Fill { from, to } => match fill_range(from, to, self.exact_from.unwrap_or(self.frames)) {
@@ -243,6 +263,13 @@ impl Planner {
     fn is_open(&self, frame: u32) -> bool {
         self.open.as_ref().is_some_and(|open| open.contains(frame))
     }
+}
+
+/// A want whose head is neither begun and open nor the walk's next frame is a new want; any other is a step.
+/// docs/transport/evidence/write-ahead.md §7 item 9
+#[cfg(feature = "lab-levers")]
+fn starts_a_want(head: u32, walk_next: Option<u32>, head_open: bool) -> bool {
+    !head_open && walk_next != Some(head)
 }
 
 #[cfg(feature = "lab-levers")]
@@ -352,6 +379,16 @@ mod tests {
         open.deliver(5, Duration::ZERO);
         plan.push(Command::Want(vec![[5, 5]]));
         assert_eq!(walked(&mut plan), [Some(5)]);
+    }
+
+    /// A want starts a new rank unless its head is the walk's next frame or a frame still open: a step keeps the rank.
+    /// Mutant: `&&` as `||` (a step from the walk's next frame ranked as a jump).
+    #[test]
+    fn a_want_whose_head_is_the_next_or_open_frame_is_a_step() {
+        assert!(starts_a_want(49, Some(4), false));
+        assert!(starts_a_want(4, None, false));
+        assert!(!starts_a_want(4, Some(4), false));
+        assert!(!starts_a_want(4, Some(9), true));
     }
 
     /// A frame a want named and the next want drops is never served, if the walk had not reached it.

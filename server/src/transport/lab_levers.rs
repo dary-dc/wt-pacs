@@ -47,6 +47,14 @@ pub struct LabLevers {
     /// docs/design/evidence/list-with-a-bound.md §3
     #[arg(long, default_value_t = false)]
     pub begin_under_cwnd: bool,
+    /// Lab only: each want ranks its streams above every earlier want's, a begun frame it names raised to it; under
+    /// `--begin-under-cwnd` the bound counts the newest want's unsent bytes only. docs/design/evidence/list-with-a-bound.md §5
+    #[arg(long, default_value_t = false)]
+    pub rank_by_want: bool,
+    /// Lab only: with `--rank-by-want`, a new want resets the streams it does not name that have sent no frame byte, and
+    /// a write that would wait for the send window resets the lowest-ranked paused first. docs/transport/evidence/write-ahead.md §7 item 11
+    #[arg(long, default_value_t = false, requires = "rank_by_want")]
+    pub reset_unwanted: bool,
     /// Lab only: the RTT assumed before the first sample, which sets the first probe timeout; quinn's own is 333 ms.
     #[arg(long, value_name = "MS")]
     pub initial_rtt_ms: Option<u64>,
@@ -65,6 +73,8 @@ impl Default for LabLevers {
             send_window_bytes: None,
             want_skips_open: false,
             begin_under_cwnd: false,
+            rank_by_want: false,
+            reset_unwanted: false,
             initial_rtt_ms: None,
         }
     }
@@ -88,6 +98,8 @@ impl LabLevers {
         sessions.lab.fill_resumes = self.fill_resumes_after_asks;
         sessions.lab.skips_open = self.want_skips_open;
         sessions.lab.under_cwnd = self.begin_under_cwnd;
+        sessions.lab.rank_by_want = self.rank_by_want;
+        sessions.lab.reset_unwanted = self.reset_unwanted;
         sessions
     }
 
@@ -108,6 +120,8 @@ pub(crate) struct SessionLevers {
     pub(crate) fill_resumes: bool,
     pub(crate) skips_open: bool,
     pub(crate) under_cwnd: bool,
+    pub(crate) rank_by_want: bool,
+    pub(crate) reset_unwanted: bool,
 }
 
 impl SessionLevers {
@@ -117,10 +131,12 @@ impl SessionLevers {
     }
 
     pub(crate) fn link(&self, store: &FrameStore) -> LinkLevers {
+        let open = self.skips_open.then(OpenFrames::default);
         LinkLevers {
             stall_left: self.stall,
             cwnd_ahead: self.cwnd_ahead(store),
-            open: self.skips_open.then(OpenFrames::default),
+            ranks: self.rank_by_want.then(|| WantRanks::new(open.clone(), self.reset_unwanted)),
+            open,
             under_cwnd: self.under_cwnd,
         }
     }
@@ -135,6 +151,7 @@ pub(crate) struct LinkLevers {
     cwnd_ahead: Option<u64>,
     pub(crate) open: Option<OpenFrames>,
     pub(crate) under_cwnd: bool,
+    pub(crate) ranks: Option<WantRanks>,
 }
 
 /// A session's frames from their first byte written until the peer has acknowledged all of the stream, or stopped it;
@@ -190,6 +207,151 @@ impl LinkLevers {
         }
         *left -= whole;
         None
+    }
+}
+
+/// What `WantRanks` does to a begun frame's stream.
+pub(crate) trait RankedStream: Send + 'static {
+    fn set_priority(&mut self, priority: i32);
+    /// Bytes written and not yet sent once.
+    fn unsent(&mut self) -> u64;
+    fn reset(&mut self);
+}
+
+impl RankedStream for crate::transport::link::QuicSend {
+    fn set_priority(&mut self, priority: i32) {
+        let _ = crate::transport::wire::QuicStream::quic(self).set_priority(priority);
+    }
+    fn unsent(&mut self) -> u64 {
+        crate::transport::wire::QuicStream::quic(self).unsent().unwrap_or(0)
+    }
+    fn reset(&mut self) {
+        let _ = crate::transport::wire::QuicStream::quic(self).reset(quinn::VarInt::from_u32(0));
+    }
+}
+
+/// A want's priorities: `RANKS_PER_WANT` a want, its frames in the order begun; every stream of a newer want above.
+const RANKS_PER_WANT: i32 = 1024;
+
+/// Lab only, `--rank-by-want`: the newest want's rank, and the begun frames' streams until acknowledged whole or reset.
+/// docs/design/evidence/list-with-a-bound.md §5, docs/transport/evidence/write-ahead.md §7 items 9–11
+pub(crate) struct WantRanks<S = crate::transport::link::QuicSend>(Arc<Mutex<Ranks<S>>>);
+
+impl<S> Clone for WantRanks<S> {
+    fn clone(&self) -> Self {
+        Self(self.0.clone())
+    }
+}
+
+struct Ranks<S> {
+    wants: i32,
+    begun_in_want: i32,
+    last_begun: Option<u32>,
+    begun: HashMap<u32, Begun<S>>,
+    open: Option<OpenFrames>,
+    reset_unwanted: bool,
+}
+
+struct Begun<S> {
+    stream: S,
+    envelope: u64,
+    priority: i32,
+}
+
+impl<S: RankedStream> WantRanks<S> {
+    pub(crate) fn new(open: Option<OpenFrames>, reset_unwanted: bool) -> Self {
+        let ranks = Ranks { wants: 0, begun_in_want: 0, last_begun: None, begun: HashMap::new(), open, reset_unwanted };
+        Self(Arc::new(Mutex::new(ranks)))
+    }
+
+    /// A want begins whose frames are `names`, in its order: the begun ones are raised to it in that order; under
+    /// `--reset-unwanted` the others that have sent no frame byte are reset.
+    pub(crate) fn new_want(&self, names: &[u32]) {
+        let mut r = self.0.lock().unwrap();
+        r.wants += 1;
+        r.begun_in_want = 0;
+        for &frame in names {
+            if r.begun.contains_key(&frame) {
+                let priority = r.take();
+                let begun = r.begun.get_mut(&frame).unwrap();
+                begun.priority = priority;
+                begun.stream.set_priority(priority);
+            }
+        }
+        if r.reset_unwanted {
+            let floor = r.floor();
+            let idle: Vec<u32> = r.begun.iter_mut().filter_map(|(f, b)| (b.priority < floor && b.stream.unsent() >= b.envelope).then_some(*f)).collect();
+            for frame in idle {
+                r.reset(frame);
+            }
+        }
+    }
+
+    /// An ask, or a fill's first frame: a new want unless it is a step from the frame last begun.
+    pub(crate) fn ask(&self, frame: u32) {
+        let step = self.0.lock().unwrap().last_begun.is_some_and(|last| last.abs_diff(frame) == 1);
+        if !step {
+            self.new_want(&[frame]);
+        }
+    }
+
+    /// The priority of `frame`'s stream, begun now.
+    pub(crate) fn begin(&self, frame: u32) -> i32 {
+        let mut r = self.0.lock().unwrap();
+        r.last_begun = Some(frame);
+        r.take()
+    }
+
+    /// The lowest priority of the newest want.
+    pub(crate) fn newest(&self) -> i32 {
+        self.0.lock().unwrap().floor()
+    }
+
+    /// `frame`'s stream, written whole, held until `release`.
+    pub(crate) fn hold(&self, frame: u32, stream: S, envelope: u64, priority: i32) {
+        self.0.lock().unwrap().begun.insert(frame, Begun { stream, envelope, priority });
+    }
+
+    /// Whether `frame` was still held: a reset one is not.
+    pub(crate) fn release(&self, frame: u32) -> bool {
+        self.0.lock().unwrap().begun.remove(&frame).is_some()
+    }
+
+    /// Under `--reset-unwanted`, paused streams reset lowest rank first until `needed` bytes fit in `room()`.
+    pub(crate) fn make_room(&self, needed: u64, room: impl Fn() -> u64) {
+        let mut r = self.0.lock().unwrap();
+        if !r.reset_unwanted {
+            return;
+        }
+        let floor = r.floor();
+        let mut paused: Vec<(i32, u32)> = r.begun.iter().filter(|(_, b)| b.priority < floor).map(|(f, b)| (b.priority, *f)).collect();
+        paused.sort_unstable();
+        for (_, frame) in paused {
+            if room() >= needed {
+                return;
+            }
+            r.reset(frame);
+        }
+    }
+}
+
+impl<S: RankedStream> Ranks<S> {
+    fn floor(&self) -> i32 {
+        self.wants.saturating_mul(RANKS_PER_WANT) - (RANKS_PER_WANT - 1)
+    }
+
+    fn take(&mut self) -> i32 {
+        let k = self.begun_in_want.min(RANKS_PER_WANT - 1);
+        self.begun_in_want += 1;
+        self.wants.saturating_mul(RANKS_PER_WANT) - k
+    }
+
+    fn reset(&mut self, frame: u32) {
+        if let Some(mut begun) = self.begun.remove(&frame) {
+            tracing::info!(frame, "frame's stream reset, no longer wanted");
+            begun.stream.reset();
+            self.open.as_ref().inspect(|open| open.stop(frame));
+        }
     }
 }
 
@@ -276,5 +438,92 @@ mod tests {
         assert_eq!(begin_after(99_999, 100_000), None);
         assert_eq!(begin_after(100_000, 100_000), Some(ms));
         assert_eq!(begin_after(2_150_000, 42_000), Some(ms));
+    }
+
+    /// A stream as `WantRanks` sees it: its priority, its unsent bytes, whether it was reset.
+    #[derive(Clone, Default)]
+    struct Fake(Arc<Mutex<(i32, u64, bool)>>);
+
+    impl RankedStream for Fake {
+        fn set_priority(&mut self, priority: i32) {
+            self.0.lock().unwrap().0 = priority;
+        }
+        fn unsent(&mut self) -> u64 {
+            self.0.lock().unwrap().1
+        }
+        fn reset(&mut self) {
+            self.0.lock().unwrap().2 = true;
+        }
+    }
+
+    fn begun(ranks: &WantRanks<Fake>, frame: u32, unsent: u64) -> Fake {
+        let stream = Fake(Arc::new(Mutex::new((0, unsent, false))));
+        let priority = ranks.begin(frame);
+        ranks.hold(frame, stream.clone(), 100, priority);
+        stream
+    }
+
+    /// Every frame of a newer want ranks above every frame of an older one, and inside a want the frames begun earlier
+    /// rank above those begun later. Mutant: the want not counted (the jump's frame under the old want's).
+    #[test]
+    fn a_newer_want_ranks_above_every_older_frame() {
+        let ranks = WantRanks::<Fake>::new(None, false);
+        ranks.new_want(&[0, 1]);
+        let (a, b) = (ranks.begin(0), ranks.begin(1));
+        ranks.new_want(&[9]);
+        let c = ranks.begin(9);
+        assert!(a > b && c > a, "{a} {b} {c}");
+        assert_eq!(ranks.newest(), c - (RANKS_PER_WANT - 1));
+    }
+
+    /// A new want raises a begun frame it names, in the want's order, above the frames it begins after; a begun frame
+    /// it does not name keeps its rank, paused. Mutant: no raise (frame 1 stays under the new want).
+    #[test]
+    fn a_begun_frame_the_new_want_names_is_raised_and_the_rest_paused() {
+        let ranks = WantRanks::<Fake>::new(None, false);
+        ranks.new_want(&[0, 1]);
+        let (zero, one) = (begun(&ranks, 0, 50), begun(&ranks, 1, 50));
+        let paused = zero.0.lock().unwrap().0;
+        ranks.new_want(&[5, 1]);
+        let five = ranks.begin(5);
+        let raised = one.0.lock().unwrap().0;
+        assert!(raised >= ranks.newest() && raised > five, "raised {raised}, new {five}");
+        assert_eq!(zero.0.lock().unwrap().0, 0, "a paused frame's priority is not set again");
+        assert!(paused < ranks.newest());
+        assert!(!zero.0.lock().unwrap().2 && !one.0.lock().unwrap().2, "nothing is reset without --reset-unwanted");
+    }
+
+    /// Under `--reset-unwanted` a new want resets the begun frames it does not name that have sent no frame byte, and
+    /// stops them among the open frames so a later want serves them again; one partly sent is paused. Mutant: `>=` as
+    /// `>` (the frame with nothing sent kept).
+    #[test]
+    fn a_new_want_resets_the_unnamed_frames_with_nothing_sent() {
+        let open = OpenFrames::default();
+        let ranks = WantRanks::<Fake>::new(Some(open.clone()), true);
+        ranks.new_want(&[0, 1, 2]);
+        let (idle, half, named) = (begun(&ranks, 0, 100), begun(&ranks, 1, 40), begun(&ranks, 2, 100));
+        (0..3).for_each(|f| open.start(f));
+        ranks.new_want(&[2, 7]);
+        assert!(idle.0.lock().unwrap().2, "nothing sent, not named: reset");
+        assert!(!half.0.lock().unwrap().2, "partly sent: paused");
+        assert!(!named.0.lock().unwrap().2, "named: raised");
+        assert!(!open.contains(0) && open.contains(1));
+        assert!(!ranks.release(0) && ranks.release(1), "a reset stream is no longer held");
+    }
+
+    /// When a write would wait for the send window, paused frames are reset lowest rank first (an older want's, and in a
+    /// want the later in its order) until it fits; the newest want's never. Mutant: highest first (frame 0 reset first).
+    #[test]
+    fn a_write_that_would_wait_resets_the_lowest_ranked_paused_first() {
+        let ranks = WantRanks::<Fake>::new(None, true);
+        ranks.new_want(&[0, 1]);
+        let (zero, one) = (begun(&ranks, 0, 40), begun(&ranks, 1, 40));
+        ranks.new_want(&[9]);
+        let nine = begun(&ranks, 9, 40);
+        let room = || if one.0.lock().unwrap().2 { 1000 } else { 0 };
+        ranks.make_room(500, room);
+        assert!(one.0.lock().unwrap().2 && !zero.0.lock().unwrap().2);
+        ranks.make_room(5000, || 0);
+        assert!(zero.0.lock().unwrap().2 && !nine.0.lock().unwrap().2, "the newest want's frame is kept");
     }
 }

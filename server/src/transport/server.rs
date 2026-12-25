@@ -305,7 +305,7 @@ impl Sessions {
         let reader = tokio::spawn(read(tx));
         let plan = self.planner(&product);
         #[cfg(feature = "lab-levers")]
-        let plan = plan.skipping_open(product.open_frames());
+        let plan = plan.skipping_open(product.open_frames()).ranking(product.want_ranks());
         #[cfg(feature = "telemetry")]
         let result = match (self.taps)() {
             Some(tap) => drive(&mut RecordedPipeline::new(product, tap), &mut asks, plan).await,

@@ -4,7 +4,7 @@
 use crate::transport::websocket::WsWriter;
 use crate::transport::wire::{write_fod_msg, QuicStream};
 #[cfg(feature = "lab-levers")]
-use crate::transport::lab_levers::{LinkLevers, OpenFrames};
+use crate::transport::lab_levers::{LinkLevers, OpenFrames, WantRanks};
 #[cfg(feature = "lab-levers")]
 use anyhow::anyhow;
 use anyhow::{Context, Result};
@@ -53,6 +53,8 @@ pub(crate) struct Media {
     asks: u32,
     #[cfg(feature = "lab-levers")]
     open: Option<OpenFrames>,
+    #[cfg(feature = "lab-levers")]
+    ranks: Option<WantRanks>,
     /// Entries from here are the exact file's, asked in a band of their own. `docs/client/evidence/exact-frames-as-further-indexes.md`
     exact_from: Option<u32>,
     exacts: u32,
@@ -80,6 +82,7 @@ impl Link {
     pub(crate) fn with_levers(mut self, levers: LinkLevers) -> Self {
         if let Self::Quic { lab, media, .. } = &mut self {
             media.open = levers.open.clone();
+            media.ranks = levers.ranks.clone();
             *lab = levers;
         }
         self
@@ -94,6 +97,15 @@ impl Link {
         }
     }
 
+    /// Lab only: the wants' ranks, when `--rank-by-want` is on.
+    #[cfg(feature = "lab-levers")]
+    pub(crate) fn want_ranks(&self) -> Option<WantRanks> {
+        match self {
+            Self::Quic { media, .. } => media.ranks.clone(),
+            _ => None,
+        }
+    }
+
     /// Lab only: how long the next frame waits under `--begin-under-cwnd`; `None` begins it now.
     #[cfg(feature = "lab-levers")]
     pub(crate) fn begin_after(&self) -> Option<std::time::Duration> {
@@ -101,7 +113,11 @@ impl Link {
             // A closed connection never sends its unsent bytes: the loop goes on to read its end.
             Self::Quic { connection, lab, .. } if lab.under_cwnd && connection.quic().close_reason().is_none() => {
                 let quic = connection.quic();
-                crate::transport::lab_levers::begin_after(quic.unsent_stream_bytes(), quic.stats().path.cwnd)
+                let unsent = match &lab.ranks {
+                    Some(ranks) => quic.unsent_stream_bytes_from(ranks.newest()),
+                    None => quic.unsent_stream_bytes(),
+                };
+                crate::transport::lab_levers::begin_after(unsent, quic.stats().path.cwnd)
             }
             _ => None,
         }
@@ -170,6 +186,10 @@ impl Media {
     /// The stream's priority; quinn moves its header, already queued at 0, to it.
     /// `docs/transport/evidence/ask-behind-fill-headers.md`.
     fn rank(&mut self, idx: u32, ask: bool) -> i32 {
+        #[cfg(feature = "lab-levers")]
+        if let Some(ranks) = &self.ranks {
+            return ranks.begin(idx);
+        }
         match (ask, self.exact_from) {
             (true, Some(n)) if idx >= n => take_exact_priority(&mut self.exacts),
             (true, _) => take_ask_priority(&mut self.asks),
@@ -180,6 +200,10 @@ impl Media {
 
     /// `whole` false is the lab stall's cut frame, whose stream must never finish.
     async fn send(&mut self, connection: &QuicSession, idx: u32, head: Bytes, body: Bytes, whole: bool, ask: bool) -> Result<()> {
+        #[cfg(feature = "lab-levers")]
+        if let Some(ranks) = self.ranks.clone().filter(|_| whole) {
+            return self.send_ranked(connection, &ranks, idx, head, body).await;
+        }
         let mut uni = connection.open_uni().await?;
         let priority = self.rank(idx, ask);
         let _ = uni.quic().set_priority(priority);
@@ -220,6 +244,44 @@ impl Media {
             } else {
                 std::future::pending::<()>().await;
             }
+        });
+        while self.acks.try_join_next().is_some() {}
+        Ok(())
+    }
+}
+
+#[cfg(feature = "lab-levers")]
+impl Media {
+    /// Under `--rank-by-want`: the stream held by `ranks` from its write until acknowledged whole, so a later want can
+    /// raise or reset it.
+    async fn send_ranked(&mut self, connection: &QuicSession, ranks: &WantRanks, idx: u32, head: Bytes, body: Bytes) -> Result<()> {
+        let envelope = (head.len() + body.len()) as u64;
+        let quic = connection.quic();
+        ranks.make_room(envelope, || quic.send_window_room());
+        let mut uni = connection.open_uni().await?;
+        let priority = ranks.begin(idx);
+        let _ = uni.quic().set_priority(priority);
+        let open = self.open.clone().inspect(|open| open.start(idx));
+        let rtt = quic.rtt();
+        if let Some(code) = write_frame(uni.quic(), head, body).await? {
+            debug!(%code, "frame's stream stopped by the peer");
+            open.inspect(|open| open.stop(idx));
+            return Ok(());
+        }
+        let _ = uni.quic().finish();
+        let stopped = uni.quic().stopped();
+        ranks.hold(idx, uni, envelope, priority);
+        let ranks = ranks.clone();
+        self.acks.spawn(async move {
+            let stopped = stopped.await;
+            // A reset stream was let go by `ranks`, which stopped it among the open frames.
+            if !ranks.release(idx) {
+                return;
+            }
+            open.inspect(|open| match stopped {
+                Ok(None) => open.deliver(idx, rtt),
+                _ => open.stop(idx),
+            });
         });
         while self.acks.try_join_next().is_some() {}
         Ok(())

@@ -105,6 +105,11 @@ impl ProductPipeline {
         self.link.open_frames()
     }
 
+    #[cfg(feature = "lab-levers")]
+    pub(crate) fn want_ranks(&self) -> Option<crate::transport::lab_levers::WantRanks> {
+        self.link.want_ranks()
+    }
+
     /// Lab arm T1, `--advise-tile-names`. docs/adr/disk-access.md §9
     #[cfg(feature = "lab-levers")]
     pub(crate) fn advising_past_slots(mut self, on: bool) -> Self {

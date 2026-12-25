@@ -1,0 +1,58 @@
+--- a/src/connection/mod.rs
++++ b/src/connection/mod.rs
+@@ -1455,6 +1455,16 @@ impl Connection {
+         self.streams.unsent_bytes()
+     }
+ 
++    /// Stream bytes written to the streams of `priority` or higher and not yet sent once
++    pub fn unsent_stream_bytes_from(&self, priority: i32) -> u64 {
++        self.streams.unsent_bytes_from(priority)
++    }
++
++    /// Stream bytes the application may still write before the send window is full
++    pub fn send_window_room(&self) -> u64 {
++        self.streams.send_window_room()
++    }
++
+     /// See [`TransportConfig::send_window()`]
+     pub fn set_send_window(&mut self, send_window: u64) {
+         self.streams.set_send_window(send_window);
+--- a/src/connection/streams/mod.rs
++++ b/src/connection/streams/mod.rs
+@@ -373,6 +373,17 @@ impl<'a> SendStream<'a> {
+         Ok(())
+     }
+ 
++    /// Bytes written to the stream and not yet sent once
++    pub fn unsent(&self) -> Result<u64, ClosedStream> {
++        let stream = self
++            .state
++            .send
++            .get(&self.id)
++            .ok_or(ClosedStream { _private: () })?;
++
++        Ok(stream.as_ref().map(|s| s.pending.unsent_len()).unwrap_or_default())
++    }
++
+     /// Get the priority of a stream
+     ///
+     /// # Panics
+--- a/src/connection/streams/state.rs
++++ b/src/connection/streams/state.rs
+@@ -843,6 +843,16 @@ impl StreamsState {
+         self.send.values().flatten().map(|s| s.pending.unsent_len()).sum()
+     }
+ 
++    /// Bytes written to the send streams of `priority` or higher and not yet sent once
++    pub(crate) fn unsent_bytes_from(&self, priority: i32) -> u64 {
++        self.send.values().flatten().filter(|s| s.priority >= priority).map(|s| s.pending.unsent_len()).sum()
++    }
++
++    /// Bytes the application may still write before the send window is full
++    pub(crate) fn send_window_room(&self) -> u64 {
++        self.send_window.saturating_sub(self.buffered_data)
++    }
++
+     /// Returns the maximum amount of data this is allowed to be written on the connection
+     pub(crate) fn write_limit(&self) -> u64 {
+         (self.max_data - self.data_sent)
