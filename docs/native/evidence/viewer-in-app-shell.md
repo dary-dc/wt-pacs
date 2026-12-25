@@ -509,3 +509,34 @@ the WebSocket, with no QUIC session at the server in either (to the page both ar
 the port is the sitting's form and the rule stays for CI; if they differ, the rule stays and the difference is said.
 *Dry run*, the existing job: 5 visits each for `DROP=0`, `rule`, `port`, then one with no extra and one with a hash of
 zeros; the step fails unless the counts are 5, 5, 5, 0 and 1.
+
+*Measured, behaviour only*: run 51802860263 at `1e233139e`, the emulator and WebView 133.0.6943.137 of §Dry run on the
+emulator, the kit's `viewer-shell-fallback-dbts_a1.apk` (`8a37588a…`, its bundled file naming `192.0.2.1`, read from
+the APK) started by `udp_dropped.sh` with `SERVER_HOST=10.0.2.2`, a new certificate at every arm. Rows, the kit's
+`SHA256SUMS` and the step's counts: [`viewer-in-app-shell/launch-51802860263-1e233139e/`](viewer-in-app-shell/launch-51802860263-1e233139e/).
+
+| arm | visits exact | over | QUIC sessions at the server | `wss:` handshakes refused |
+|---|---|---|---|---|
+| `DROP=0`, the extra | 5 of 5, 56 of 56 frames each | WebTransport, 5 of 5 | 5 | 0 |
+| `DROP=rule` (UDP 4433 dropped) | 5 of 5, 56 of 56 each | the WebSocket, 5 of 5 | 0 (not void) | 5, one a visit |
+| `DROP=port` (UDP 4434 silent) | 5 of 5, 56 of 56 each | the WebSocket, 5 of 5 | 0 (not void) | 5, one a visit |
+| no extra (`TRANSPORT=none`) | 0 of 1 | none: "the downloader failed to start: Opening handshake failed." | 0 | 0 |
+| a hash of zeros | 1 of 1, 56 of 56 | the WebSocket | 0; 2 handshakes "certificate unknown" | 1 |
+
+With no rule, 26 656 datagrams reached UDP 4433 (`datagrams.txt`); the rule was in place for its arm and gone after.
+**So the extra carries the server** (the baked address serves nobody, and every visit given the extra was exact on a
+certificate made at that arm) **and its hash** (a wrong one turns WebTransport to the WebSocket), through `adb shell`'s
+two shells intact. **The silent port and the rule agree** in every cell, so `DROP=port` is the sitting's form (no sudo)
+and the rule stays for CI. No time is quoted: the arms ran one after another on a runner, not interleaved. *Scope:* one
+emulator image, one web view, `dbts_a1` (56 frames), first visits; the silent port is silence at the laptop, not a
+network that drops UDP on its way; nothing here is a phone's. *Not checked:* the laptop's own firewall on 4434 (it would
+only make the silence a drop); a kit older than two days (*theory*: the certificate is the visit's, so its age is not
+the kit's); the commands on a laptop with no SDK (the review row follows them).
+
+**In plain words, for the owner.** The phone test A5 needed the test app built on the laptop at the sitting, because the
+app had the server's address and its certificate baked in, and the laptop cannot build Android apps. Now the app is
+told its server each time it starts, so the app from CI works with any laptop and any fresh certificate. On the
+emulator it behaved exactly as before: WebTransport when UDP is open, the WebSocket with every image intact when UDP is
+blocked, whether blocked by a firewall rule or by a port that never answers; without being told its server the app
+reaches nothing, and told a wrong certificate it falls back to the WebSocket. The sitting needs no sudo and no Android
+build tools: the kit, `adb`, and the server built on the laptop.
