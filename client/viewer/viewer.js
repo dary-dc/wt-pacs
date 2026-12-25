@@ -429,6 +429,7 @@ function viewEvents() {
     },
     withheld: (w) => unshown(null, w.exact === false ? markOf(w) : undefined),
     waiting: () => unshown("waiting"),
+    step: (w) => visit.steps.told(w),
     ended: ({ cause, code }) => broke(cause, code),
     failed: ({ scope, i, reason }) => fail(scope === "frame" ? `frame ${i}: ${reason}` : `${scope}: ${reason}`),
   };

@@ -1,6 +1,6 @@
 /** Telemetry: what the page already computed of this visit, sent to the host by the user's choice or the address's, and theirs to download. docs/adr/telemetry-in-production.md §8 */
 
-export const SCHEMA = 6;
+export const SCHEMA = 7;
 /** The most bytes a report's body holds, its steps cut to fit: the receiver's limit, server/src/transport/reports.rs. */
 export const MOST_BYTES = 16 * 1024;
 /** Steps kept in memory; more could never fit in MOST_BYTES, each being at least 8 bytes. */
@@ -40,11 +40,17 @@ export function fromOf(q, nav = globalThis.navigator, storage = globalThis.local
   }
 }
 
-/** The reader's steps, `[atMs, frame, waitMs]`, waitMs null until a picture of the frame is painted: §8, `steps`. */
+/** Where a step's frame was: painted from what the page held, or not yet held while the opening fill ran, or after it. */
+export const HELD = 0;
+export const UNHELD_IN_FILL = 1;
+export const UNHELD_AFTER_FILL = 2;
+
+/** The reader's steps, `[atMs, frame, waitMs, where]`, waitMs null until a picture of the frame is painted, where null until the view tells it: §8, `steps`. */
 export function stepsOf(openedAt) {
   const list = [];
   let last = null;
   let past = 0;
+  let untold = 0;
   return {
     list,
     get past() {
@@ -52,8 +58,14 @@ export function stepsOf(openedAt) {
     },
     step(at, frame) {
       if (list.length === MOST_STEPS) return void (past += 1, (last = null));
-      last = { at, record: [Math.round(at - openedAt), frame, null] };
+      last = { at, record: [Math.round(at - openedAt), frame, null, null] };
       list.push(last.record);
+    },
+    /** Where the view found a step's frame, told for every show in order: one not the oldest untold step's, the opening's, is not a step. */
+    told({ i, held, filling }) {
+      if (list[untold]?.[1] !== i) return;
+      list[untold][3] = held ? HELD : filling ? UNHELD_IN_FILL : UNHELD_AFTER_FILL;
+      untold += 1;
     },
     /** The reader leaves the step for cine: no later paint is its picture. */
     leave() {

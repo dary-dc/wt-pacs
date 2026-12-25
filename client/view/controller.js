@@ -298,6 +298,11 @@ export class Controller {
     return this.#level ? Promise.race([this.store.arrival(c), this.store.arrival(this.#whole(c))]) : this.store.arrival(c);
   }
 
+  /** Whether slice `i` has a picture now, and whether the opening fill is still running: the reader's step, as telemetry records it. */
+  whereOf(i) {
+    return { i, held: this.#paintable(i), filling: !this.#oneFrame && this.fillMs === null };
+  }
+
   /** The want stops at the window: a frame let go is asked again, and the downloader reads it from its cache. */
   want() {
     const { order, decode } = this.#parts();

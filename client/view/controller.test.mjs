@@ -180,6 +180,15 @@ test("the fill's progress counts the window's frames, not arrivals", async () =>
   assert.equal(events.filter(([t]) => t === "progress").at(-1)[1].have, 1);
 });
 
+/** A step's frame is held once it has a picture, and the opening fill runs until the window's frames are here, after which a frame past them is not held. */
+test("whereOf tells a step's frame held or not, and the opening fill running or not", () => {
+  const { c } = rig({ frames: 10, budget: 4 });
+  c.take(frame(0));
+  assert.deepEqual([c.whereOf(0), c.whereOf(1)], [{ i: 0, held: true, filling: true }, { i: 1, held: false, filling: true }]);
+  for (const i of [1, 2, 3]) c.take(frame(i));
+  assert.deepEqual(c.whereOf(8), { i: 8, held: false, filling: false });
+});
+
 /** Over the window, the fill is the window's: its time is taken, and progress reports it whole, once the window's frames are here. */
 test("the fill of a series over the window ends with the window", () => {
   const { c, events } = rig({ frames: 10, budget: 4 });
