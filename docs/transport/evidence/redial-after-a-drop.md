@@ -316,6 +316,14 @@ too (a `change` to Wi-Fi): two re-dials a read try instead of one, and `back` ma
 rerun: `change=redial` 6–407 ms at the return); recorded as this change's cost, not a refutation. The comparison with the
 counted rows is of behaviour (P1, re-dials); their times are another runner's and are quoted beside, never subtracted.
 
+P1 is read by [`on_dial.py`](redial-after-a-drop/on_dial.py) from `tries.jsonl`; on the counted run's rows it gives 3
+*kept* of 16 (rounds 0 and 1 of the fill, round 3 of the read), as that page found.
+
+*The dry run* (run 51846442734 at `969e91bcf`, `ROUNDS: 1`, the tools' check, not counted; rows in
+[`redial-after-a-drop/2026-12-25-page-dials-dry-1/`](redial-after-a-drop/2026-12-25-page-dials-dry-1/), the 16 MB
+logcat left in the artifact): two tries, none void, both *on the dial*; the read re-dialled twice, once at the return.
+§6 unchanged.
+
 ## For the owner, in plain words
 
 We cut the network under the real viewer for 3 s and for 20 s while a reader kept stepping, and timed how long after the

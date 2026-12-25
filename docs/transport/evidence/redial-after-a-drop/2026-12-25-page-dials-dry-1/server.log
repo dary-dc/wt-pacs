@@ -1,0 +1,26 @@
+wt_url=https://127.0.0.1:4434/
+cert_sha256=9403e9b76c93e6db32e0b05615b5c1cf3cb3e6ffc2d445162b4a0e677105537f
+series=srv/cell.sbnd
+frames=60
+read_fast_path=preadv2
+read_ring=available
+bind=127.0.0.1
+transport=congestion=bbr
+telemetry=absent
+[2m2026-12-25T20:58:45.993554Z[0m [32m INFO[0m [2mseries_server::transport::banner[0m[2m:[0m series-server ready (Media-complete) [3mwt_url[0m[2m=[0mhttps://127.0.0.1:4434/ [3mseries[0m[2m=[0msrv/cell.sbnd
+[2m2026-12-25T20:59:42.503705Z[0m [32m INFO[0m [2mseries_server::transport::pipeline[0m[2m:[0m session reads [3mhits[0m[2m=[0m54 [3mmisses[0m[2m=[0m0 [3mmiss_rate[0m[2m=[0m0.0 [3mfill_hits[0m[2m=[0m54 [3mfill_misses[0m[2m=[0m0 [3mtile_hits[0m[2m=[0m0 [3mtile_misses[0m[2m=[0m0 [3mnamed[0m[2m=[0m2 [3min_flight[0m[2m=[0m0 [3mring[0m[2m=[0mfalse [3mfills[0m[2m=[0m1
+[2m2026-12-25T20:59:42.503751Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session path [3mmtu[0m[2m=[0m1452 [3mrtt_us[0m[2m=[0m541 [3mcwnd[0m[2m=[0m75727 [3msent[0m[2m=[0m28077 [3mlost[0m[2m=[0m5076 [3mcongestion_events[0m[2m=[0m425 [3mdatagrams_tx[0m[2m=[0m28077 [3msendmsg[0m[2m=[0m2707
+[2m2026-12-25T20:59:42.503757Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session closed by peer [3merr[0m[2m=[0mconnection lost: closed
+[2m2026-12-25T21:00:11.727746Z[0m [32m INFO[0m [2mseries_server::transport::pipeline[0m[2m:[0m session reads [3mhits[0m[2m=[0m23 [3mmisses[0m[2m=[0m0 [3mmiss_rate[0m[2m=[0m0.0 [3mfill_hits[0m[2m=[0m23 [3mfill_misses[0m[2m=[0m0 [3mtile_hits[0m[2m=[0m0 [3mtile_misses[0m[2m=[0m0 [3mnamed[0m[2m=[0m2 [3min_flight[0m[2m=[0m0 [3mring[0m[2m=[0mfalse [3mfills[0m[2m=[0m1
+[2m2026-12-25T21:00:11.727864Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session path [3mmtu[0m[2m=[0m1452 [3mrtt_us[0m[2m=[0m12221 [3mcwnd[0m[2m=[0m158262 [3msent[0m[2m=[0m3017 [3mlost[0m[2m=[0m215 [3mcongestion_events[0m[2m=[0m36 [3mdatagrams_tx[0m[2m=[0m3016 [3msendmsg[0m[2m=[0m309
+[2m2026-12-25T21:00:11.727911Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mwrite frame: connection lost: timed out
+[2m2026-12-25T21:00:53.799689Z[0m [32m INFO[0m [2mseries_server::transport::pipeline[0m[2m:[0m session reads [3mhits[0m[2m=[0m18 [3mmisses[0m[2m=[0m0 [3mmiss_rate[0m[2m=[0m0.0 [3mfill_hits[0m[2m=[0m0 [3mfill_misses[0m[2m=[0m0 [3mtile_hits[0m[2m=[0m18 [3mtile_misses[0m[2m=[0m0 [3mnamed[0m[2m=[0m1 [3min_flight[0m[2m=[0m0 [3mring[0m[2m=[0mfalse [3mfills[0m[2m=[0m0
+[2m2026-12-25T21:00:53.799739Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session path [3mmtu[0m[2m=[0m1452 [3mrtt_us[0m[2m=[0m488 [3mcwnd[0m[2m=[0m51871 [3msent[0m[2m=[0m7775 [3mlost[0m[2m=[0m82 [3mcongestion_events[0m[2m=[0m1 [3mdatagrams_tx[0m[2m=[0m7775 [3msendmsg[0m[2m=[0m788
+[2m2026-12-25T21:00:53.799746Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session closed by peer [3merr[0m[2m=[0mconnection lost: closed
+[2m2026-12-25T21:00:57.671756Z[0m [32m INFO[0m [2mseries_server::transport::pipeline[0m[2m:[0m session reads [3mhits[0m[2m=[0m3 [3mmisses[0m[2m=[0m0 [3mmiss_rate[0m[2m=[0m0.0 [3mfill_hits[0m[2m=[0m0 [3mfill_misses[0m[2m=[0m0 [3mtile_hits[0m[2m=[0m3 [3mtile_misses[0m[2m=[0m0 [3mnamed[0m[2m=[0m1 [3min_flight[0m[2m=[0m0 [3mring[0m[2m=[0mfalse [3mfills[0m[2m=[0m0
+[2m2026-12-25T21:00:57.671799Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session path [3mmtu[0m[2m=[0m1452 [3mrtt_us[0m[2m=[0m6478 [3mcwnd[0m[2m=[0m308235 [3msent[0m[2m=[0m1547 [3mlost[0m[2m=[0m254 [3mcongestion_events[0m[2m=[0m13 [3mdatagrams_tx[0m[2m=[0m1547 [3msendmsg[0m[2m=[0m206
+[2m2026-12-25T21:00:57.671806Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session closed by peer [3merr[0m[2m=[0mconnection lost: closed
+[2m2026-12-25T21:01:06.360764Z[0m [32m INFO[0m [2mseries_server::transport::pipeline[0m[2m:[0m session reads [3mhits[0m[2m=[0m8 [3mmisses[0m[2m=[0m0 [3mmiss_rate[0m[2m=[0m0.0 [3mfill_hits[0m[2m=[0m0 [3mfill_misses[0m[2m=[0m0 [3mtile_hits[0m[2m=[0m8 [3mtile_misses[0m[2m=[0m0 [3mnamed[0m[2m=[0m1 [3min_flight[0m[2m=[0m0 [3mring[0m[2m=[0mfalse [3mfills[0m[2m=[0m0
+[2m2026-12-25T21:01:06.360811Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session path [3mmtu[0m[2m=[0m1452 [3mrtt_us[0m[2m=[0m4791 [3mcwnd[0m[2m=[0m566140 [3msent[0m[2m=[0m5869 [3mlost[0m[2m=[0m2424 [3mcongestion_events[0m[2m=[0m93 [3mdatagrams_tx[0m[2m=[0m5868 [3msendmsg[0m[2m=[0m392
+[2m2026-12-25T21:01:06.360844Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mconnection lost: timed out
+[2m2026-12-25T21:01:07.877653Z[0m [32m INFO[0m [2mseries_server[0m[2m:[0m shutdown signal received
