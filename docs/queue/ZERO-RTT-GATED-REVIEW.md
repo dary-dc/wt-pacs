@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 15:33 UTC
-heartbeat: 2026-12-25 15:36 UTC
+heartbeat: 2026-12-25 15:42 UTC
 by: ZqEWeP7R
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or the fix rows appended to queue-measure-
 
 ## Resume
 
+2026-12-25 15:42 UTC: 16:05: findings + mutants pushed (docs/queue/ZERO-RTT-GATED-REVIEW/); verdict ready to merge e94c4dd4e, m1-m3 minor. Next: done.
 2026-12-25 15:36 UTC: 15:50: plan pushed; reading PR 857 at e94c4dd4e (code, page §Replay); server tests building. Next: tests, mutants, sources, attacker read.
 2026-12-25 15:33 UTC: claimed. Next: the brief.
 
