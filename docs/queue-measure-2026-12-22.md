@@ -1159,6 +1159,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | BOTH-DOWN-FLAKE (appended by RELEASE-GATHER-7-ON-TIP, 12-25: the downloader's `both down` red once in CI on PR 854's code, green on the same code before) | 12-25 15:00 | — | `claude/both-down-flake` from `claude/release-v0`, a draft PR into it | 12-29 12:00 |
 | BOTH-DOWN-FLAKE-REVIEW (appended by RELEASE-GATHER-7-ON-TIP, 12-25) | 12-25 15:00 | BOTH-DOWN-FLAKE done | blind, §Reviews; not merged | 12-31 12:00 |
 | SHELL-SERVER-AT-LAUNCH-REVIEW | 12-25 14:00 | SHELL-SERVER-AT-LAUNCH done | blind, §Reviews; not merged | 12-28 20:00 |
+| KEPT-RELAY-AT-LAUNCH (the app-routes session, 12-25: sitting A's A3 cannot run, the page-kept app's relay is the emulator's address) | 12-25 17:30 | — | `claude/app-shell-phone-cell`, PR 844: the kept APKs told their relay at launch; the kit rebuilt in CI, its dry run on the emulator | 12-26 20:00 |
+| KEPT-RELAY-AT-LAUNCH-REVIEW | 12-25 17:30 | KEPT-RELAY-AT-LAUNCH done | blind, §Reviews; not merged | 12-27 12:00 |
 | PAGE-FAILURES-SHOWN-FIX (appended by PAGE-FAILURES-SHOWN, 12-25: five things a reader reads wrong when something fails) | 12-25 15:30 | PAGE-FAILURES-SHOWN done | `claude/page-failures-shown-fix` from `claude/page-failures-shown`, a draft PR into `claude/release-v0` carrying both | 12-31 12:00 |
 | PAGE-FAILURES-SHOWN-FIX-REVIEW | 12-25 15:30 | PAGE-FAILURES-SHOWN-FIX done | blind, §Reviews; not merged | 12-31 12:00 |
 | RUST-ONLY-HOW-FAR (the app-routes session, 12-25, the owner's question: can the app be Rust completely) | 12-25 14:45 | — | `claude/rust-only-how-far` from `claude/channels-joined`; one evidence page; a draft PR into it | 12-27 20:00 |
@@ -9145,6 +9147,8 @@ As §Reviews; also count the page's own transport's copies again from the engine
 
 ### LINK-TOTAL-COST-REVIEW
 
+*Found on a phone, 12-25 (sitting A, A3):* `lab/viewer-shell/android` `Carrier.kt` line 131 compiles in `ws://10.0.2.2:47100/`, the emulator's name for its host, so the app reaches no relay on a phone. Check that this row's phone kit does not carry it, and that its dry run would have failed if it did.
+
 As §Reviews; also recompute each arm's processor time from the raw rows, and check that no process of an arm was left out of its sum.
 
 ### LINK-RING-LEAN (the app-routes session, 2026-12-25)
@@ -9152,6 +9156,8 @@ As §Reviews; also recompute each arm's processor time from the raw rows, and ch
 *The common paragraph is LINK-SHARE-OR-PASS's.* `viewer-without-socket.md` ran the whole viewer over Android's shared memory on WebView 162, exact, with three copies: into the ring, `ring.slice`, and the decoder's input. *Decides:* | the viewer runs exact with one copy after our QUIC (from the ring into the decoder's memory), the ring taken by our worker and the page's main thread out of the path | Android's link is as lean as one can be: the route's first choice there, the port its fallback where the memory is not offered | ; | it does not | the step that forces a copy or the main thread, named at its source |. *Plan, simplest first:* Rust writes each arriving chunk straight into the shared memory's address (no Java array); the ring goes once from the page's window to the worker (a `SharedArrayBuffer` can be posted to one); arrival is learned by `Atomics.waitAsync` or by a short text on the port the worker holds, whichever is simpler and as quick, and both tried; the frame check and the decoder read the ring in place; a slot returns when its frame is decoded. Name what backpressure does when the ring is full. Fallback to the port chosen by the feature's own flag, with a test. Two mutants at least (a slot reused early; a length read wrong) must be caught. *Say plainly* what the library being alpha means: its version, its changes this year, what breaks if it goes. Behaviour and copies counted from code; no phone's time.
 
 ### LINK-RING-LEAN-REVIEW
+
+*Found on a phone, 12-25 (sitting A, A3):* `lab/viewer-shell/android` `Carrier.kt` line 131 compiles in `ws://10.0.2.2:47100/`, the emulator's name for its host, so the app reaches no relay on a phone. Check that what this row builds takes its address at launch.
 
 As §Reviews; also count the copies in the code line by line, and look for a race between the writer and the reader of a slot.
 
@@ -9245,3 +9251,11 @@ As §Reviews; also read both on the page at 412 px with touch (a screenshot each
 ### FEATURES-NATIVE-ROUTES-FIX-REVIEW
 
 Blind, §Reviews: B1 closed at its source, nothing else changed, `check_links.py` no worse than the base.
+
+### KEPT-RELAY-AT-LAUNCH (the app-routes session, 2026-12-25)
+
+*Found:* sitting A (`docs/queue/PHONE-SITTING-A-2026-12-25.md`, A3, no result). The page-kept APKs (`kept-dbts_a1.apk`, `kept-dbts_b_max.apk`) hold `RELAY = "ws://10.0.2.2:47100/"` (`lab/viewer-shell/android/.../Carrier.kt` line 131 at `63d2333c8`, and still at `1a046b39a`): the emulator's name for its host, which a phone does not have. The laptop's `adb reverse` to 47100 is already set. *Decides:* only whether A3 can run; its table and bounds do not change. *Plan, simplest first:* the relay's address as an optional launch extra, as SHELL-SERVER-AT-LAUNCH did for the server (`4eab079c3`), the emulator's address staying the default; `lab/app-client-cost/run.sh` passes `ws://127.0.0.1:47100/` when it drives a phone; nothing else in the measured code moves, and the diff against `63d2333c8` is shown so the phone's rows still stand beside the emulator's. Cleartext to `127.0.0.1` was permitted on the phone (sitting A, W2); check these APKs' own configuration. `client-cost-emulated.md` §On a phone corrected in place (item 3 and the commands), with new SHA-256 sums; plan page A3 too. **Look for the same kind in every APK of the kit:** any `10.0.2.2`, or a path that only exists on an emulator or a runner, named with its line. *Checked by:* a dry run on the emulator that would have caught this: the app reaches its relay through `adb reverse` at `127.0.0.1`, with the default address made unreachable; and a mutant, the extra dropped, which must fail loudly at the first visit and not end as an empty row. Runs nothing on a phone.
+
+### KEPT-RELAY-AT-LAUNCH-REVIEW
+
+As §Reviews; also follow the phone commands word by word from an empty folder with the rebuilt kit, up to the point where the phone is needed.
