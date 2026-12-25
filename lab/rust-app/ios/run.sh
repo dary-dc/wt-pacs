@@ -36,15 +36,21 @@ keep() {
   echo "$(date -u +%T) $2" >>"$1/steps.log"
 }
 
-visit() {
-  local name=$1 extra=$2 dir="$OUT/$1"
-  mkdir -p "$dir"
+# The app installed afresh with visit.json and EXTRA over it.
+start() {
+  local extra=$1
   xcrun simctl uninstall "$DEVICE" "$BUNDLE" || true
   xcrun simctl install "$DEVICE" "$APP"
   DOCS="$(xcrun simctl get_app_container "$DEVICE" "$BUNDLE" data)/Documents"
   mkdir -p "$DOCS"
   python3 -c "import json,sys; v=json.load(open(sys.argv[1])); v.update(json.loads(sys.argv[2])); print(json.dumps(v))" "$OUT/visit.json" "$extra" >"$DOCS/visit.json"
   xcrun simctl launch "$DEVICE" "$BUNDLE" >/dev/null
+}
+
+visit() {
+  local name=$1 dir="$OUT/$1"
+  mkdir -p "$dir"
+  start "$2"
 
   until_rows "any(r.get('paint') == 0 for r in rows)" 180 || echo "no first paint within 180 s" >>"$dir/timeout.txt"
   keep "$dir" first
@@ -66,3 +72,10 @@ visit() {
 
 visit alter '{"ownDragAfter": 15, "alter": true}'
 visit plain '{"ownDragAfter": 15}'
+
+# Reported, not a check: the frame fitted to the square.
+mkdir -p "$OUT/fit"
+start '{"fit": true}'
+until_rows "any(r.get('paint') == 0 for r in rows)" 180 || echo "no first paint within 180 s" >>"$OUT/fit/timeout.txt"
+keep "$OUT/fit" first
+xcrun simctl terminate "$DEVICE" "$BUNDLE" || true

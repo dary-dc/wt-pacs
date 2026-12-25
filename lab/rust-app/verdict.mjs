@@ -142,4 +142,11 @@ for (const visit of fs.readdirSync(out).filter((d) => ["plain", "alter", "deaf"]
   const errors = (network ?? back ?? first)?.rows?.filter((r) => r.error) ?? [];
   console.log(JSON.stringify({ system, visit, pass, caught, checks, screens, renderer, errors }));
 }
+// Reported, not a check: docs/native/README.md holds the fitted paint to this many codes off the reference.
+const fitBound = 1;
+for (const step of ["first", "rotate"].filter((s) => fs.existsSync(path.join(out, "fit", s)))) {
+  const p = painted(path.join(out, "fit", step));
+  const shown = screen(path.join(out, "fit", step), p);
+  console.log(JSON.stringify({ system, visit: "fit", step, ...short(p), bound: fitBound, within: !p.error && p.worst <= fitBound, screen: shown }));
+}
 process.exit(failed ? 1 : 0);

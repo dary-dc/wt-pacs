@@ -37,6 +37,8 @@ struct Visit {
     /// Checks of the checks: one sample changed before the paint; the network's word not passed on.
     alter: bool,
     deaf: bool,
+    /// The frame fitted to the square rather than 1:1 and centred.
+    fit: bool,
     /// Seconds after the first paint before the app moves its own slider, when no touch came; absent, never.
     own_drag_after: Option<f64>,
 }
@@ -49,6 +51,7 @@ fn visit(files: &Path) -> Result<Visit> {
         metadata: v["metadata"].to_string(),
         alter: v["alter"].as_bool() == Some(true),
         deaf: v["deaf"].as_bool() == Some(true),
+        fit: v["fit"].as_bool() == Some(true),
         own_drag_after: v["ownDragAfter"].as_f64(),
     })
 }
@@ -167,7 +170,7 @@ fn repaint(ui: &Viewer, core: &viewer::Viewer, painter: &Painter, s: &mut State,
     if s.visit.alter {
         pixels[0] ^= 1;
     }
-    let (display_json, display) = display_of(&core.meta, &core.shape, plan.ranges.get(&index).copied())?;
+    let (display_json, display) = display_of(&core.meta, &core.shape, plan.ranges.get(&index).copied(), s.visit.fit)?;
     let (exact, count) = (plan.exact, core.shape.count);
     drop(plan);
     let sh = &core.shape;
@@ -209,8 +212,8 @@ fn own_drag(s: &mut State, layout: &Value, at: f64) -> Vec<slint::platform::Wind
 }
 
 /// `client/view/controller.js`'s `display` at full depth: the metadata's window, else the frame's decoded range;
-/// 1:1 with the samples, centred in the square. As JSON for `client/paint/reference.js`, and as the painter takes it.
-fn display_of(meta: &Value, shape: &viewer::Shape, range: Option<(i64, i64)>) -> Result<(Value, Display)> {
+/// 1:1 with the samples and centred in the square, or fitted to it. As JSON for `client/paint/reference.js`, and as the painter takes it.
+fn display_of(meta: &Value, shape: &viewer::Shape, range: Option<(i64, i64)>, fit: bool) -> Result<(Value, Display)> {
     let rescale = meta.get("rescale").cloned().unwrap_or(json!({ "slope": 1, "intercept": 0 }));
     let (slope, intercept) = (rescale["slope"].as_f64().unwrap_or(1.0), rescale["intercept"].as_f64().unwrap_or(0.0));
     let (center, width, function) = match meta.get("window") {
@@ -229,7 +232,7 @@ fn display_of(meta: &Value, shape: &viewer::Shape, range: Option<(i64, i64)>) ->
     let json = json!({
         "photometric": photometric, "rescale": rescale, "invert": false,
         "voi": { "center": center, "width": width, "function": function },
-        "view": { "fit": false, "zoom": 1, "panX": 0, "panY": 0, "rotate": 0, "flipH": false, "flipV": false },
+        "view": { "fit": fit, "zoom": 1, "panX": 0, "panY": 0, "rotate": 0, "flipH": false, "flipV": false },
     });
     let display = Display {
         photometric: match photometric.as_str() {
@@ -249,7 +252,7 @@ fn display_of(meta: &Value, shape: &viewer::Shape, range: Option<(i64, i64)>) ->
                 _ => Function::Linear,
             },
         }),
-        view: View { fit: false, zoom: 1.0, pan_x: 0.0, pan_y: 0.0, rotate: 0, flip_h: false, flip_v: false },
+        view: View { fit, zoom: 1.0, pan_x: 0.0, pan_y: 0.0, rotate: 0, flip_h: false, flip_v: false },
     };
     Ok((json, display))
 }
