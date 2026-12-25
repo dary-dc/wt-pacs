@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 14:49 UTC
-heartbeat: 2026-12-25 15:19 UTC
+heartbeat: 2026-12-25 15:32 UTC
 by: XnFJN1bM
 outputs: claude/native-gain-android bc98044c4, draft PR 890
 
@@ -18,6 +18,7 @@ Checked: page pushed before the first counted run; dry run first; counted run 8 
 
 ## Resume
 
+2026-12-25 15:32 UTC: 17:00 UTC: counted run 51806019245 (bc98044c4, 8 rounds) in its cell step. Next: on completion, artifact to docs/app/evidence/native-gain-android/counted-51806019245/ (logcat left out, runner home as ~/), native_gain.py read, results, mechanism, verdict, line doc, done.
 2026-12-25 15:19 UTC: 16:35 UTC: dry run 51803807421 read (rows dry-1/, 702b8c90f); tools fixed at bc98044c4; counted run (ROUNDS 8, page and predictions at 0af154c22) started on native-gain-android.yml. Next: when it ends, download its artifact into docs/app/evidence/native-gain-android/counted-<run>/, native_gain.py read, results, mechanism, verdict.
 2026-12-25 15:08 UTC: 16:00 UTC: draft PR 890 into claude/release-v0; dry run 51803807421 (ROUNDS 1) running at 0af154c22 (its gate-only rerun cancelled). Next: when it ends, gh api runs/51803807421/artifacts, read out/tries.jsonl and read.jsonl, fix, set ROUNDS 8.
 2026-12-25 15:01 UTC: 15:40 UTC: page pre-registered and the joining pushed at 0af154c22 (claude/native-gain-android); dry run (ROUNDS 1) on native-gain-android.yml running. Next: read the dry run's artifact, fix, then ROUNDS 8 for the counted run.
