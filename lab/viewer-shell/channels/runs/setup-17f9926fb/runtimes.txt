@@ -1,0 +1,1 @@
+RUNTIMES=iOS-26-2 iOS-26-5
