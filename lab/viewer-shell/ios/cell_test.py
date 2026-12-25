@@ -25,26 +25,30 @@ def steps_row(painted=300, silence=400, decode=40.0):
 
 
 class Sitting:
-    """A made sitting: a round of each arm on dbts_a1, every visit as given."""
+    """A made sitting: a round of each arm on each series, every visit as given."""
 
-    def __init__(self, web_mb={"app": 500, "safari": 500}, fill=None, steps=None, extra=()):
+    def __init__(self, web_mb={"app": 500, "safari": 500}, fill=None, steps=None, extra=(), drop=(), back=None,
+                 device="phone", series=("dbts_a1",), web_mb_b_max=None):
         self.dir = Path(tempfile.mkdtemp())
         (self.dir / "mem").mkdir()
         visits, reports = [], []
-        for arm in ("app", "safari"):
-            for kind in ("fill", "steps"):
-                t = f"dbts_a1-r1-{arm}-{kind}"
-                visits.append({"token": t, "series": "dbts_a1", "round": 1, "order": 1, "arm": arm, "visit": kind,
-                               "device": "phone", "memory": f"mem/{t}.tsv"})
-                reports.append({"token": t, "kind": "hello"})
-                if kind == "fill":
-                    reports.append({"token": t, "kind": "row", "page": (fill or {}).get(arm, fill_page())})
-                else:
-                    reports.append({"token": t, "kind": "row", **(steps or {}).get(arm, steps_row())})
-                    reports.append({"token": t, "kind": "return", "awayMs": 30500, "asked": {"frame": 28, "paintedMs": 200, "decodeMs": 40.0}})
-                (self.dir / "mem" / f"{t}.tsv").write_text(
-                    f"0 10 1000 {WEB}\n1 10 1000 {WEB}\n1 20 {web_mb[arm] * 10**6} {WEB}\n2 20 {web_mb[arm] * 10**6 // 2} {WEB}\n")
-        reports += [dict(r) for r in extra]
+        for name in series:
+            mb = web_mb_b_max if name == "dbts_b_max" and web_mb_b_max else web_mb
+            for arm in ("app", "safari"):
+                for kind in ("fill", "steps"):
+                    t = f"{name}-r1-{arm}-{kind}"
+                    visits.append({"token": t, "series": name, "round": 1, "order": 1, "arm": arm, "visit": kind,
+                                   "device": device, "memory": f"mem/{t}.tsv"})
+                    reports.append({"token": t, "kind": "hello"})
+                    if kind == "fill":
+                        reports.append({"token": t, "kind": "row", "page": (fill or {}).get(arm, fill_page())})
+                    else:
+                        reports.append({"token": t, "kind": "row", **(steps or {}).get(arm, steps_row())})
+                        ret = {"awayMs": 30500, "asked": {"frame": 28, "paintedMs": 200, "decodeMs": 40.0}}
+                        reports.append({"token": t, "kind": "return", **(back or {}).get(arm, ret)})
+                    (self.dir / "mem" / f"{t}.tsv").write_text(
+                        f"0 10 1000 {WEB}\n1 10 1000 {WEB}\n1 20 {mb[arm] * 10**6} {WEB}\n2 20 {mb[arm] * 10**6 // 2} {WEB}\n")
+        reports = [r for r in reports if (r["token"], r["kind"]) not in drop] + [dict(r) for r in extra]
         (self.dir / "visits.jsonl").write_text("".join(json.dumps(v) + "\n" for v in visits))
         (self.dir / "reports.jsonl").write_text("".join(json.dumps(r) + "\n" for r in reports))
 
@@ -157,6 +161,75 @@ class Reader(unittest.TestCase):
             v.update(start=100, end=200)
         (s.dir / "visits.jsonl").write_text("".join(json.dumps(v) + "\n" for v in visits))
         self.assertTrue(s.verdict().startswith("verdict: row 7,"))
+
+
+    def test_kill_by_a_row_never_sent(self):
+        """A visit that said hello and never sent its row was killed: the only sign of a Safari kill with no reopen."""
+        s = Sitting(drop={("dbts_a1-r1-app-steps", "row")})
+        self.assertTrue(s.verdict().startswith("verdict: row 1,"))
+
+    def test_kill_before_the_hello_counts(self):
+        """The shell's note with no hello before it is a kill, never a void: a kill counts."""
+        s = Sitting(drop={("dbts_a1-r1-app-fill", "hello")}, extra=[{"token": "dbts_a1-r1-app-fill", "kind": "terminated"}])
+        self.assertTrue(s.verdict().startswith("verdict: row 1,"))
+
+    def test_a_step_not_taken_voids_the_visit(self):
+        """A step the page did not take voids its visit, and a void visit's stall is not counted."""
+        row = steps_row(silence=4_000)
+        row["steps"][0]["taken"] = False
+        self.assertTrue(Sitting(steps={"app": row}).verdict().startswith("verdict: row 7,"))
+
+    def test_an_away_under_30_s_voids_the_visit(self):
+        """A return after under 30 s away voids its visit, and a void visit's stall is not counted."""
+        s = Sitting(steps={"app": steps_row(silence=4_000)},
+                    back={"app": {"awayMs": 29_000, "asked": {"frame": 28, "paintedMs": 200, "decodeMs": 40.0}}})
+        self.assertTrue(s.verdict().startswith("verdict: row 7,"))
+
+    def test_a_return_that_failed_voids_the_visit(self):
+        """A return that reports an error voids its visit, and a void visit's stall is not counted."""
+        s = Sitting(steps={"app": steps_row(silence=4_000)}, back={"app": {"error": "not hidden", "awayMs": 31_000}})
+        self.assertTrue(s.verdict().startswith("verdict: row 7,"))
+
+    def test_the_returns_frame_never_painted_is_a_freeze(self):
+        """The frame asked at the return, never painted, is a freeze."""
+        s = Sitting(back={"app": {"awayMs": 30_500, "asked": {"frame": 28, "paintedMs": None, "decodeMs": None}}})
+        self.assertTrue(s.verdict().startswith("verdict: row 2,"))
+
+    def test_a_paint_over_20_s_is_a_freeze(self):
+        """A step painted after more than 20 s is a freeze; at 20 s it is not."""
+        self.assertTrue(Sitting(steps={"app": steps_row(painted=20_001)}).verdict().startswith("verdict: row 2,"))
+        self.assertTrue(Sitting(steps={"app": steps_row(painted=20_000)}).verdict().startswith("verdict: row 7,"))
+
+    def test_silence_bounds(self):
+        """2 s of silence is a stall and 10 s a freeze; just under each is the row before."""
+        for ms, row in ((1_999, 7), (2_000, 3), (9_999, 3), (10_000, 2)):
+            self.assertTrue(Sitting(steps={"app": steps_row(silence=ms)}).verdict().startswith(f"verdict: row {row},"), ms)
+
+    def test_ratio_bounds(self):
+        """1.05 × is as the emulator and 1.50 × between; just above each is the row after."""
+        for mb, row in ((525, 7), (526, 8), (750, 8), (751, 6)):
+            self.assertTrue(Sitting(web_mb={"app": mb, "safari": 500}).verdict().startswith(f"verdict: row {row},"), mb)
+
+    def test_the_ratio_is_read_on_dbts_a1_only(self):
+        """dbts_b_max's peak is its window's: a far ratio there moves nothing."""
+        s = Sitting(series=("dbts_a1", "dbts_b_max"), web_mb_b_max={"app": 900, "safari": 500})
+        self.assertTrue(s.verdict().startswith("verdict: row 7,"))
+
+    def test_the_pages_process_is_the_largest_new_one(self):
+        """Of the web processes started in the visit, the page's is the one with the largest peak, not the newest."""
+        path = Path(tempfile.mkdtemp()) / "m.tsv"
+        path.write_text(f"0 10 1000 {WEB}\n1 20 700000000 {WEB}\n2 30 80000000 {WEB}\n3 20 600000000 {WEB}\n3 30 90000000 {WEB}\n")
+        self.assertEqual(cell.memory(path)["web"], 700_000_000)
+
+    def test_not_a_phone_reads_rows_1_to_4_only(self):
+        """On a simulator's rows a slow decode and a far ratio are not read, and no verdict past row 4 is printed."""
+        s = Sitting(device="simulator", web_mb={"app": 800, "safari": 500}, steps={"app": steps_row(decode=650.0)})
+        self.assertEqual(s.verdict(), "verdict: none of rows 1–4 reached")
+
+    def test_not_a_phone_still_reaches_a_kill(self):
+        """On a simulator's rows a kill is still row 1."""
+        s = Sitting(device="simulator", extra=[{"token": "dbts_a1-r1-app-fill", "kind": "terminated"}])
+        self.assertTrue(s.verdict().startswith("verdict: row 1,"))
 
 
 if __name__ == "__main__":

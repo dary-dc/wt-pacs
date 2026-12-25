@@ -19,13 +19,14 @@ AWAY_MS = 30_000
 RATIO_SERIES = "dbts_a1"
 WEB = "com.apple.WebKit.WebContent"
 
+# The way each row leads is decision.md §4's: a refutation sends iOS to no page, or to wait for WebKit.
 OUTCOMES = {
-    1: "a kill of the page kept: K refuted on iOS for this phone; U next, N after it",
-    2: "a freeze at steps or at the return: K refuted; U next",
+    1: "a kill of the page kept: K refuted on iOS for this phone; iOS goes to no page, or waits for WebKit",
+    2: "a freeze at steps or at the return: K refuted; iOS goes to no page, or waits for WebKit",
     3: "a stall short of a freeze: nothing decided; a second sitting owed",
     4: "painted ≠ decoded: K does not stand on this phone until its cause is named; a fix row",
-    5: "too slow on one thread: K refuted with one thread; an isolated page or U's native decoder",
-    6: "memory far above the emulator's: refutes 'as the emulator'; U measured next for its memory",
+    5: "too slow on one thread: K refuted; iOS goes to no page, or waits for WebKit (an isolated page)",
+    6: "memory far above the emulator's: K refuted; iOS goes to no page, or waits for WebKit",
     7: "as the emulator: K stands on iOS for this phone on every refutation decision.md §4 names",
     8: "between: the phone's ratio replaces the emulator's in decision.md §4; nothing else moves",
 }
@@ -63,11 +64,15 @@ def judged(visit, reports, out):
     for r in mine:
         kinds[r["kind"]].append(r)
     out = {**visit, "found": set(), "decode": [], "mem": memory(out / visit["memory"])}
+    # A kill counts, never void: the shell's note is read before the page's hello.
+    if kinds["terminated"]:
+        out["found"].add(1)
+        return out
     if not kinds["hello"]:
         out["void"] = "the page never said hello"
         return out
     row = (kinds["row"] or [None])[0]
-    if kinds["terminated"] or len(kinds["hello"]) > 1 or row is None:
+    if len(kinds["hello"]) > 1 or row is None:
         out["found"].add(1)
         return out
     if visit["visit"] == "fill":
@@ -107,8 +112,8 @@ def judged(visit, reports, out):
     return out
 
 
-def verdict(visits):
-    """The table's rows that hold, read on the app arm, and the first of them; Safari's beside it."""
+def verdict(visits, phone=True):
+    """The table's rows that hold, read on the app arm, and the first of them; Safari's beside it. Rows 5–8 only on a phone."""
     holds = {}
     by_arm = defaultdict(list)
     for v in visits:
@@ -118,6 +123,8 @@ def verdict(visits):
         if app:
             holds[k] = f"{len(app)} visit(s) of the app; Safari {sum(k in v['found'] for v in by_arm['safari'])}"
     app_decode = [d for v in by_arm["app"] for d in v["decode"]]
+    if not phone:
+        return holds, min(holds) if holds else None, None, app_decode
     if app_decode and statistics.median(app_decode) > DECODE_MS:
         holds[5] = f"median {statistics.median(app_decode):.1f} ms a frame"
     ratios = []
@@ -171,9 +178,9 @@ def jetsam(folder):
 
 def report(out):
     visits = [judged(v, lines(out / "reports.jsonl"), out) for v in lines(out / "visits.jsonl")]
-    sim = any(v["device"] != "phone" for v in visits)
-    if sim:
-        print("A simulator's run: behaviour only; no time or memory below is a phone's.")
+    phone = all(v["device"] == "phone" for v in visits)
+    if not phone:
+        print("Not a phone's run: behaviour only; no time or memory below is a phone's.")
     print("| series | round | arm | visit | found | web content peak MB | arm's sum MB | decode ms (median) | longest silence s | void |")
     print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     mb = lambda b: f"{b / 1e6:.0f}" if b else "–"
@@ -185,10 +192,15 @@ def report(out):
               f"| {mb(m.get('web'))} | {mb(m.get('sum'))} | {dec} | {sil} | {v.get('void', '')} |")
     for name, killed in jetsam(out / "jetsam"):
         print(f"jetsam report {name}: {', '.join(killed) or 'none of the arms named'}")
-    holds, first, ratio, _ = verdict([v for v in visits if "void" not in v or 1 in v["found"]])
+    holds, first, ratio, _ = verdict([v for v in visits if "void" not in v or 1 in v["found"]], phone)
     for k in sorted(holds):
         print(f"row {k} holds: {holds[k]}")
-    print(f"verdict: row {first}, {OUTCOMES[first]}" if first else "verdict: none reached (no row of the table holds on the counted visits)")
+    if not phone:
+        print("rows 5–8: not a phone's: not read")
+    if first:
+        print(f"verdict: row {first}, {OUTCOMES[first]}")
+    else:
+        print("verdict: none reached (no row of the table holds on the counted visits)" if phone else "verdict: none of rows 1–4 reached")
 
 
 if __name__ == "__main__":
