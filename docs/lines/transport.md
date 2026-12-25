@@ -68,7 +68,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **The messages** (12-24): a frame asked again is sent again; `end_session` out, `fill_ended` in (#763, #667); judged
   by our metrics, neither chosen (A held best, its hold tuned); the ideal, ranges unheld on
   `stopped()`, a want when owed again, a skip re-sent; trial owed ([`../design/protocol-metrics.md`](../design/protocol-metrics.md); #826).
-  §7: one form, ranges; today's frames land in fours on r150: `bbr`'s drops, gone under `bbr-bound` (#850, #859).
+  §7: one form, ranges; r150's fours are `bbr`'s drops, gone under `bbr-bound` (#850, #859).
 * **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
   at 10 Mbit/s or 80 ms, so open for a design ([`../transport/evidence/fill-cut-cost.md`](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered
