@@ -1125,6 +1125,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | BROWSER-NOTICE-REVIEW | 12-25 14:05 | BROWSER-NOTICE done | blind, §Reviews; not merged | 12-28 12:00 |
 | ENGINE-FIXES-FOR-THE-APP (the coordinating session, 12-25: which Safari and WebKit fixes an app on iOS or macOS would need, and which only a browser reader would) | 12-25 14:05 | — | `docs/queue/ENGINE-FIXES-FOR-THE-APP/page.md` on this branch; the one run, if needed, on `claude/engine-fixes-for-the-app` | 12-27 20:00 |
 | ENGINE-FIXES-FOR-THE-APP-REVIEW | 12-25 14:05 | ENGINE-FIXES-FOR-THE-APP done | blind, §Reviews; not merged | 12-28 20:00 |
+| SHELL-SERVER-AT-LAUNCH (the app-routes session, 12-25: evening A's A5 cannot be built on the laptop) | 12-25 14:00 | — | `claude/app-shell-phone-cell`, PR 844: the fallback form's APK told its server when it starts; the kit rebuilt in CI, its dry run on the emulator | 12-28 12:00 |
+| SHELL-SERVER-AT-LAUNCH-REVIEW | 12-25 14:00 | SHELL-SERVER-AT-LAUNCH done | blind, §Reviews; not merged | 12-28 20:00 |
 
 ## The phone: one sitting
 
@@ -8652,3 +8654,11 @@ As §Reviews.
 ### ENGINE-FIXES-FOR-THE-APP-REVIEW
 
 As §Reviews.
+
+### SHELL-SERVER-AT-LAUNCH (the app-routes session, 2026-12-25)
+
+*Found* by the coordinating session: A5 (`docs/queue/PHONE-PLAN-NATIVE/page.md`, the page's WebSocket inside the app on a network that drops UDP) builds its APK at the sitting, and the laptop has no Gradle and no Android SDK. Its address on the Wi-Fi may not enter the repository. *Read here* (`1a046b39a`): the APK carries **two** things of the server, both in the transport file `lab/viewer-shell/serve.sh` writes into the app's assets: `SERVER_HOST`, and the hash of a certificate made with `-days 2`. An APK told only the address would still refuse a server started two days after the kit. *Decides:* whether A5 runs from the kit alone. *Plan, simplest first.* (1) One optional launch extra holding the **whole transport file**, served by `AssetServer` in place of the asset of that path when it is given; no address field, no parsing, nothing changed when it is absent. `serve.sh` makes the certificate and the file at the sitting as it does today, and `run.sh` passes the file with `adb shell am start` (mind the quoting through two shells; if it does not survive, push the file into the app's own folder instead and say why). (2) `udp_dropped.sh` with `APK=` given needs no Gradle, no SDK beyond `adb`, and says so at its first line when a tool is missing. (3) It drops UDP by a firewall rule through `sudo` on the laptop. Try the way with none: the transport file's `wt_url` names a UDP port on the laptop where a socket is bound and never answers, `ws_url` the server; to the page both are silence (*theory*). If the emulator shows the same outcome in both forms, that becomes the sitting's form and the rule stays for CI; else keep the rule and say what differed. The server must log no QUIC session in either. (4) The server's binary for the laptop (x86_64 Linux) goes into the kit too, unless the laptop's own build is what the sitting uses: name which. *Dry run*, on the emulator, in the existing job: the kit's APK built with an address that serves nobody, started with the transport file of a server with a new certificate: 5 visits with nothing dropped, 5 with the UDP silent, all exact, the carrier read each time. *Checked by:* the extra left out turns the run red (the baked address serves nobody); a wrong hash in the file turns the WebTransport arm to the WebSocket. Correct in place `viewer-in-app-shell.md` §A network that drops UDP and its two commands, and A5 on the plan page. Lab code only; nothing of the product changes. No address of any real machine in the repository, a log or the page: `ADDR` stands for it. The artifact's run number, its SHA-256 and its expiry date go in the Result.
+
+### SHELL-SERVER-AT-LAUNCH-REVIEW
+
+As §Reviews; also follow the sitting's commands as written on a machine with no Gradle and no Android SDK but `adb`, up to the point where a phone is needed, and say where they stop.
