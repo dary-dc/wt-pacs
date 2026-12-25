@@ -1,10 +1,9 @@
 # Transport
 
-Last verified 2026-12-25 (#850); 2026-12-24 (#750, #763, #812, #826); 2026-12-23 (#779, #781); 2026-12-22 (#668, #624, #627, #673, #681, WebSocket fallback); the rest
-2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
-71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`, then `7d564d6a4`; T7, decided: `9b067f95b`). The design is
-[`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
-T1–T11 rests on) and [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md). Labels:
+Last verified 2026-12-25 (#826, #850); 12-24 (#750, #763, #812); 12-23 (#779, #781); 12-22 (#668; #624 over #623; #627; the WebSocket fallback; #673, #681); the rest
+2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file; git keeps them (`71550b59b`, `f09556301`, `7d564d6a4`; T7, decided: `9b067f95b`). The design is
+[`../transport/design.md`](../transport/design.md) (§Decided, §Open, §The questions by number, which
+T1–T11 rest on) and [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md). Labels:
 **measured**, **derived**, **theory**.
 
 ## Plan
@@ -63,11 +62,13 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   (the cellular sitting's cell T).
 * **A vanished WebSocket reader** (#779, #781): back in 31 s with `TCP_USER_TIMEOUT` 30 s (**measured**,
   `claude/ws-dead-reader-run` §7.1); 12 s behind nginx.
-* **T7** host networking in the deploy: decided 12-22 by a CI runner's check (#608, gathered in #624;
-  [`../transport/evidence/rootless-publish.md`](../transport/evidence/rootless-publish.md)). Owed if wanted: where tap
-  drops begin, 218 Mbit/s–0.8 Gbit/s.
+* **T7** host networking in the deploy: decided 2026-12-22 by a CI runner's check (#608, gathered in #624;
+  [`../transport/evidence/rootless-publish.md`](../transport/evidence/rootless-publish.md)). Owed if ever wanted: the
+  rate between 218 Mbit/s and 0.8 Gbit/s where tap drops begin.
 * **The messages** (12-24): a frame asked again is sent again; `end_session` out, `fill_ended` in (#763, #667); judged
-  by our metrics, the ideal a list as ranges, unheld on `stopped()`; its trial owed ([`../design/protocol-metrics.md`](../design/protocol-metrics.md); #826).
+  by our metrics, neither chosen (A held best, its hold tuned); the ideal, ranges unheld on
+  `stopped()`, a want when owed again, a skip re-sent; trial owed ([`../design/protocol-metrics.md`](../design/protocol-metrics.md); #826).
+  §7: one form, ranges; today's frames land in fours on r150: not the fill, cause open (#850).
 * **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
   at 10 Mbit/s or 80 ms, so open for a design ([`../transport/evidence/fill-cut-cost.md`](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered
@@ -87,11 +88,11 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **The exact frame pauses the background download** (the owner, 2026-12-03): an off switch on `claude/exact-levers` only.
 * **The transport stacks compared** (PR 403): H3 and H2 `fetch` answer an ask during a fill faster than WebTransport's
   TS client (**measured**, `claude/transport-design:docs/transport/evidence/stacks.md` §6). Next: a decision page.
-* **Short transfers against nginx's HTTP/3** (#610): W 5.4 % behind a cold nginx, all pacing
+* **Short transfers against nginx's HTTP/3** (#610, a namespace rig): W 5.4 % behind a cold nginx, all pacing
   ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
-* **The want on the wire** (#812, lab key): +50/−142 client, +41/−117 server; at its best 1.00–1.01 × bytes in A+'s time;
-  r150's fours (#850): cause open, not the fill (**measured**, [`want-on-the-wire.md`](../transport/evidence/want-on-the-wire.md)).
-* **Not read**: the lab host's `-stats` path rows; `lab/host/arms.sh` (none run).
+* **The want on the wire** (#812, lab key): +50/−142 client, +41/−117 server; at its best 1.00–1.01 × bytes in A+'s time
+  (**measured**, [`want-on-the-wire.md`](../transport/evidence/want-on-the-wire.md)).
+* **Not read**: the lab host's `-stats` path rows; `lab/host/arms.sh` (nothing run on it).
 
 * **The stall at a reading pace** (#668, reviewed, gathered in #679): [`../transport/evidence/stall-at-a-reading-pace.md`](../transport/evidence/stall-at-a-reading-pace.md).
   Owed separately: why a viewer started under blackouts hangs silently (5 of 13 `release` starts).
@@ -140,5 +141,5 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 [`../adr/transport-idle-sessions.md`](../adr/transport-idle-sessions.md), [`../rig-limits.md`](../rig-limits.md),
 [`../design/lab-host.md`](../design/lab-host.md), `lab/host/`, `lab/scripts/link_impair.py`, `lab/session-survival/`,
 `claude/demo-network:scripts/demo-network.py`; the lab host's rows and reviews:
-`claude/work-ledger:docs/queue/HOST-*.md`, `LAB-HOST-*.md`, `EGRESS-*.md`. The cellular sitting ran 2026-12-10 (its card `claude/work-ledger:docs/phone-rows/run-card-2026-12.md` §The cellular sitting): its rows
-`claude/work-ledger:docs/phone-rows/raw/2026-12-10/sitting-cellular/`, its record `claude/work-ledger:docs/queue/PHONE-ROUND-SITTING-CELLULAR.md`.
+`claude/work-ledger:docs/queue/HOST-*.md`, `LAB-HOST-*.md`, `EGRESS-*.md`. The cellular sitting ran 2026-12-10 (card `claude/work-ledger:docs/phone-rows/run-card-2026-12.md` §The cellular sitting): rows
+`…/phone-rows/raw/2026-12-10/sitting-cellular/`, record `claude/work-ledger:docs/queue/PHONE-ROUND-SITTING-CELLULAR.md`.
