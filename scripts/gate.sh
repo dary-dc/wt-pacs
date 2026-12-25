@@ -409,10 +409,11 @@ if part lab; then
     skip "the link profile's namespace test (root or sudo -n, and the kernel's netem, prio and u32)"
   fi
 
-  step "lab: the device kit's plan, bundle reader, collector and the phone's network log"
+  step "lab: the device kit's plan, bundle reader, collector, the phone's network log and its callback times"
   run 1 node lab/devices/plan.test.mjs
   run 1 python3 lab/devices/collector_test.py
   run 1 python3 lab/devices/phone_net_test.py
+  run 1 python3 lab/devices/callback_times_test.py
 
   step "lab: the rigs' Firefox driver reads Marionette's framing; with FIREFOX_PATH, a worker starts 300 workers under it"
   run 1 env NODE_PATH="$(npm root -g)" node lab/opfs-cache/browser.test.mjs

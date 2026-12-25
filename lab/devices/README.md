@@ -59,8 +59,8 @@ list, WebKit, Firefox.
 ## The phone's network log
 
 `phone_net.py --out FILE [--adb "adb -s SERIAL"]` appends one JSON row a line, each with `host_ms`, this host's receipt
-time: `logcat -v epoch -s ConnectivityService` (`--tag` for others), `phone_ms` the phone's wall clock;
-`ip -timestamp monitor link address route`, its own timestamps left in the line; and a `clock` row at start, every
+time: `logcat -v epoch -s ConnectivityService NetworkCallbacks` (`--tag` for others), `phone_ms` the phone's wall clock;
+`TZ=UTC ip -timestamp monitor link address route rule`, its own timestamps (UTC) left in the line; and a `clock` row at start, every
 `--every` s and at the end, the phone's `date +%s.%N` between two host reads, so the phone-to-host offset is known to
 half their spread. The page's rows are on the phone's shared monotonic clock; its `clock` pairs (`at`, `wall`) put them
 on the phone's wall clock, which logcat's epoch is ([`../session-survival/README.md`](../session-survival/README.md)
@@ -71,6 +71,10 @@ clock check past 10 s, leaves its row too and stops nothing.
 `ConnectivityService.makeDefault`, logged at debug under the tag `ConnectivityService` (AOSP
 `packages/modules/Connectivity` at `2519a7873`, `service/src/com/android/server/ConnectivityService.java`; a phone's
 module may be older). Whether `ip monitor` is allowed to `adb shell` is the phone's policy: the log says.
+
+**When an app hears the switch**: `network-callbacks/` is an app that logs its network callbacks under the tag
+`NetworkCallbacks`; `callback_times.py` reads this log into `D_os` per switch
+([`../../docs/native/evidence/network-callback-times.md`](../../docs/native/evidence/network-callback-times.md)).
 
 ## The hardware-decode probe
 
