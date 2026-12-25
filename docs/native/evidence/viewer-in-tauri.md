@@ -169,8 +169,8 @@ later request of the app; the plain shell's `AssetServer.kt` answers each connec
 write stalled, and why only on stock 133.
 
 **Across both runs:** the localhost arm loaded 34 of 36 visits; the two that did not are both on stock 133 (2 of 18
-there, 0 of 18 on the snapshot), each a stall of the plugin's serving after its first files. *VS*'s plain shell: 0 of
-18 on each WebView. Appended: APP-SHELL-TAURI-LOCALHOST-STALL (the plugin's loop answering each request on its own
+there, 0 of 18 on the snapshot), each a stall of the plugin's serving after its first files. *VS*'s plain shell: none of
+its 9 on each WebView (one counted run). Appended: APP-SHELL-TAURI-LOCALHOST-STALL (the plugin's loop answering each request on its own
 thread, rerun until 36 stock visits), with its review.
 
 ## Count (derived, by hand, 2026-12-24)
@@ -193,7 +193,7 @@ chain more (Rust's mobile targets, the Tauri command, Gradle 9 or xcodegen).
 **iOS: level.** Tauri's scheme and the plain WKWebView shell give the same cells; Tauri's app code there is its shared
 Rust and configuration, the plain shell's about 50 lines of Swift. **Android: the plain shell, narrowly, on behaviour.**
 Tauri needs its localhost plugin (its own protocol does not start the decoders, as predicted), and that plugin stalled 2
-of 18 visits on stock 133 where the plain shell's server stalled none; on the snapshot the two are level. On app code
+of 18 visits on stock 133 where the plain shell's server stalled none of its 9; on the snapshot the two are level. On app code
 Tauri needs about half. The order is not final: if APP-SHELL-TAURI-LOCALHOST-STALL removes the stall with a plugin
 answering each request on its own thread, the two are level on Android too, and what separates them is the QUIC part's
 language, `quic.md` §5 item 1, the owner's open decision: the Rust core on both phones would sit in Tauri's own process
