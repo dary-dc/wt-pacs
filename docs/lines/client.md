@@ -109,11 +109,11 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
 ## Waits for the owner
 
-* Any merge, close or removal (the frame clock's: `git revert 24b80bcd`, [`release.md`](release.md) §Open 7); which
-  view is the target; the fold's open contradictions ([the design](../client/design.md) §Open: the stride ADR
+* Any merge, close or removal (the frame clock's lab arms, PR 411: in the release 12-01, the clock kept); which
+  view is the target (answered 12-02, §One view); the fold's open contradictions ([the design](../client/design.md) §Open: the stride ADR
   against never skipping, the cache file's questions 3 and 4) and its settings awaiting a default; the coded-bytes
   digest; turning the cache or telemetry on, and telemetry's rate, sink and retention; a series without digests;
-  whether one re-ask of a lost ask is enough (#378); cell 3's guard form before the next phone round (#359); whether an
+  whether one re-ask of a lost ask is enough (#378); cell 3's guard form (#359; moot: one view since 12-02); whether an
   8-bit view at 1.14–1.86× the bytes is worth a checked hardware path (#389); anything structural.
 * **The two APIs**: `claude/api-v0-candidates` `3cd50677e` (its second review's B2, the name `first`); the probes
   `claude/api-v0-d2` `deb80c254` (D2's lab door) and `claude/single-series-probe` `30acb17c0` (the one-series host);
@@ -127,7 +127,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
   the old offsets never reaches the keep part; `MODES-ONE-WINDOW-FIX-REVIEW.md` in the ledger).
 * **The device round** (rounds to 2026-12-11: [`devices.md`](../devices.md), the ledger's PHONE-ROUND-* files; not
   re-read here): PHONE-LEVERS after RUNNER-AUTO-FIX-REVIEW's open blocker (amendment 17 of
-  `claude/work-ledger:docs/queue-client-2026-11-14.md`). Cell 3's guard, before the
+  `claude/work-ledger:docs/queue-client-2026-11-14.md`). Cell 3's guard (moot, one view), before the
   round: the worker view worse only past a stated first-picture cost, or the first picture alone may reject it. The run
   commit's merges: PRs 376 and 378 (the 11-11 phone failures; without them their failure modes are excluded by name,
   `next-round.md` §1) and `claude/phone-round` into the unified client. `lab/phone/`: merge `claude/phone-rows` into the

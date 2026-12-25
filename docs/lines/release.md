@@ -2,7 +2,7 @@
 
 Last verified 2026-12-24 (§In flight, the 12-24 second gather; the longer text `git show 7d564d6a4:docs/lines/release.md`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
 and the demo deploy's state 2026-12-18 18:10 UTC. Finished entries
-go to git: to `71550b59b` by LINE-DOCS-RELEASE (`git show 71550b59b:docs/lines/release.md`), each a line of
+go to git: to `71550b59b` by LINE-DOCS-RELEASE, each a line of
 `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`; since by LINE-DOCS-RELEASE-FIX-2 (its `map.md`);
 the demo's fixes (PRs 567 to 580) at `2e57ee97a` (2026-12-23). §V0 and PR 509's
 body by RELEASE-SUMMARY (its status file on `claude/work-ledger`).
@@ -32,7 +32,7 @@ small enough that every open item has an owner and a next step.
   said an `archive/<name>` tag and an index line). `lab/` on `main` is the measurement harness only: product code
   never imports `lab/`, no lab code sits inside product modules, nothing from `lab/` enters the deploy image or the
   default build; `scripts/check_lab_absent.sh` enforces it in the gate. `lab/` off `main` entirely is a proposal
-  (row LAB-OFF-MAIN, `docs/reviews/lab-off-main.md`: options A–E, E recommended first).
+  (§Waits for the owner).
 * 2026-11-09: nothing reaches `main` without review; the demo is built on `claude/core`.
 * 2026-11-11: wt-pacs stays self-contained: line state lives in `docs/lines/`, the private notes keep only rules such
   as forbidden topics and strings. The work queue's rows run in parallel while the usage window is free.
@@ -93,6 +93,8 @@ tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no b
   over it, `claude/release-gather-6` (12-24): 790, 791, 810, 800 (797), 807, 804, 792, 808, 811, 813, 787, 801, 814, 815, 802;
   out, each a conflict to rebase: 805, 798, 795, 799 (`claude/work-ledger:docs/queue/RELEASE-GATHER-6.md`).
 
+* **Four decisions given an ADR**, the lines against a home corrected (12-23, draft PR 756); the sweep: the ledger's `DECISIONS-WITH-A-HOME/page.md`.
+
 * **The demo deploy** of `main` `52b4bf95c`: live since 12-18 17:56 UTC, outside checks passed; owed: a phone over
   cellular, the deploy agent.
 * **The deployment from zero** (12-23): [`deploy-from-zero.md`](../design/deploy-from-zero.md), draft PR 740, the owner's two
@@ -112,10 +114,10 @@ tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no b
 | #679, #699 | the 12-22 reviewed fixes; two flaky server tests, the deploy check's list-page read | in this branch (2026-12-23) |
 | #750, #751, #752, #760, #758, #769 | trims, probe, strip check, deploy pages | in `claude/release-gather-5` (draft) |
 | #816: 15 PRs, 790 to 815 | the 12-24 reviewed fixes and pages | `claude/release-gather-6`, draft; its review next |
-| #473 | asks first, a stream a frame (`claude/release-asks-first`, its branch in the release) | draft into `claude/eval-release`; held by its rule |
+| #473 | asks first, a stream a frame (`claude/release-asks-first`, its branch in the release) | draft into `claude/eval-release`; held by its rule; the shape adopted 12-11 |
 | #420 | the VL criterion (`claude/vl-criterion`, outside the release; VL-READS' commits after its last review) | draft into `claude/unified` |
-| #411, #412, #424 | the frame clock removed, `handoff/` removed, the lab workspace: their branches merged into the release by RELEASE-REMOVALS (2026-12-01) | still open, drafts into `claude/unified`; closing is the owner's |
-| #351, #355, #363, #498, #499, #500, #501 | the demo's chain into `claude/core` (`core-next`, `demo-fixes-0`, `-1`; #367 in [`client.md`](client.md) §PRs); the 12-07 deploy fixes into `claude/release-2026-12-07`; every branch in the release | still open, drafts; closing is the owner's |
+| #411, #412, #424 | the frame clock's lab arms removed (the clock kept), `handoff/` removed, the lab workspace: their branches merged into the release by RELEASE-REMOVALS (2026-12-01) | still open, drafts into `claude/unified`; closing is the owner's |
+| #351, #355, #363, #498, #499, #500, #501 | the demo's chain into `claude/core` (`core-next`, `demo-fixes-0`, `-1`; #367 in [`client.md`](client.md) §PRs); the 12-07 plain-HTTP deploy, endpoint origin, certificate renewal and endpoint admission into `claude/release-2026-12-07`; every branch in the release | still open, drafts; closing is the owner's |
 | #404, #406, #409 | `claude/agents-docs`, `claude/delivery` (rigs), `claude/phone-run` (the device round, [`client.md`](client.md) §In flight): outside the release, skipped by UNIFIED-SYNC-1124 | still open, drafts into `claude/unified`; the owner's |
 | #524, #507, #503, #497, #490, #482, #480, #257, #255 | the other open PRs into `main`: work the release does not carry | drafts; each the owner's |
 

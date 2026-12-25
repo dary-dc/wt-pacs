@@ -24,26 +24,25 @@ WebTransport wire whose open choices are each decided by evidence on a real link
           ├─ view session ══ WebTransport, QUIC on UDP ══► view server (:4433)  ─ the AV1 view
           │    control stream (bidi) ──► asks: request_frame per ask · stream_frames for a fill · end_stream
           │                              (the opening ask rides the session URL, ?ask=)
-          │    media stream (one uni, shared) ◄── [len][index][coded frame] · [len][index][coded frame] · …
+          │    media streams (one uni a frame) ◄── [len][index][coded frame] · [len][index][coded frame] · …
           │
           └─ exact session ═ WebTransport, QUIC on UDP ══► exact server (:4434) ─ the exact (lossless) series
                the same two streams; asked only for a frame the reader presses Lossless on
 
  Who orders: the client. The server serves asks in arrival order and never reorders; an ask ends the running fill,
  the asked frame goes next, and the client asks again for the rest. A frame is complete at its envelope's last byte.
- Each session: cubic-restart, initial window 12 000 B, quinn's flow windows, GSO 24 a send. A WebSocket carrying the
+ Each session: bbr, initial window 12 000 B, quinn's flow windows, GSO 24 a send. A WebSocket carrying the
  same envelopes over TCP takes over after a failed dial (a day a host) or a silent session (the page). A session silent for 3 s while owed frames is re-dialled.
 ```
 
-Sources: [`../transport/design.md`](../transport/design.md) §What it is, §Rules; [`../design/wire.md`](../design/wire.md)
+*Corrected 12-23* (was "one uni, shared", "cubic-restart"). Sources: [`../transport/design.md`](../transport/design.md) §What it is, §Rules; [`../design/wire.md`](../design/wire.md)
 §1, §2; `deploy/compose.yml`; `client/transport/downloader.js` (the deadlines). Decided, one line each with its evidence:
 [`../transport/design.md`](../transport/design.md) §Decided. Since 2026-12-12 a stop on a media stream ends that stream
 only (the owner; `claude/stream-stop`, PR 527, in the release). A dial deadline that doubles up to 120 s
 (`claude/release-2026-12-07`, in the release): [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Re-dial and re-issue.
 
-**The lab host** (since 2026-12-08, [`../design/lab-host.md`](../design/lab-host.md)): one small VM, rootful Docker, about
-53 Mbit/s each way over UDP and 45–47 over TCP from GitHub-hosted runners at RTT 114–161 ms, capped outside both kernels
-(**measured**, [`../transport/evidence/host-ceiling.md`](../transport/evidence/host-ceiling.md)); a pull runner, a
+**The lab host** (since 2026-12-08, [`../design/lab-host.md`](../design/lab-host.md)): one small VM, rootful Docker, its ceiling
+[`../transport/evidence/host-ceiling.md`](../transport/evidence/host-ceiling.md); a pull runner, a
 `-stats` server image, server arms switched ABBA (`lab/host/arms.sh`), a link profile or an outage on its egress. It
 answers reachability, exactness and deploy modes from off the host up to its uplink; not loss, radio, jitter, a
 UDP-blocked network, a device's paint, rootless publish or a field rate.
@@ -98,8 +97,9 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | --- | --- | --- |
 | #391 | the transport's design, an inventory (`claude/transport-design`, outside the release) | draft |
 | #403 | the transport arms, the stacks compared (`claude/transport-arms`, outside the release) | draft |
-| #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3) |
+| #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3); the shape adopted 12-11 |
 | #779, #781 | a vanished WebSocket reader's place back in 30 s; behind nginx, 12 s | drafts; in `claude/release-gather-4` |
+| #589, #609, #604, #619, #601 | the port-only change, telemetry, the test gaps, the lab's tools and studies | in the release (#623, #624) |
 | #622, #650, #629, #641, #668, #631, #651, #655, #603, #633, #626, #628, #625, #673, #681 | the 12-22 fixes and studies | gathered into draft #679 (`claude/release-gather-fixes`) |
 | #687, #750 | wire asks trimmed | in `claude/release-gather-5` |
 | #737 | the page's `dns-prefetch` (`claude/first-visit-port-hint-build`; measured: #733) | in `claude/release-gather-7` |

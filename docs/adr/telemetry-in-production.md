@@ -258,7 +258,7 @@ the reverse would need a migration of every deployment.
 
 | question | default if not answered |
 | --- | --- |
-| p for a deployment that turns it on | 0.01, set per deployment |
+| p for a deployment that turns it on | 0.01, set per deployment (*answered 2026-12-18*: no sampling, the reader's yes is the one switch, §7) |
 | are failures sent from unsampled sessions | yes, when the rate field is present at all |
 | retention of `visits.log` | the operator's; no rotation built (*corrected 2026-12-03*: was "30 days, rotated daily") |
 | honour Global Privacy Control | yes, nothing sent |
