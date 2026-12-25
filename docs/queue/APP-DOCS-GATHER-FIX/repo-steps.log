@@ -1,0 +1,30 @@
+scratch merge de6466bb3 = origin/claude/release-v0 851d5130c + claude/app-docs-gather aa62b4f8d
+== scripts/comment_budget.sh
+exit 0
+comment budget ok
+== bash -c 'for f in docs/lines/*.md; do n=$(wc -c <$f); ((n>12288)) && echo $f $n; done; true'
+exit 0
+== python3 scripts/check_links.py
+exit 1
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 562 files, 5556 links, 6911 backticked paths (447 named beside their commit or removal); 3 unresolved
+== python3 scripts/check_links_test.py
+exit 0
+
+OK
+== python3 lab/visit-report/pauses_test.py
+exit 0
+== scripts/check_personal_paths.sh
+exit 0
+no personal path
+== bash deploy/web-files_test.sh
+exit 0
+every module the prod and dev web images' files name is in them; prod carries no lab/, dev exactly the nine
+== sh deploy/entrypoint_test.sh
+exit 0
+ok: a WS_URL that is not wss://host[:port]/: the container refuses to start
+ok: and says why
+== bash scripts/gate-parts_test.sh
+exit 0
+gate parts as their paths say
+release alone 851d5130c: check_links.py exit 1, the same 3 unresolved (pre-existing)
