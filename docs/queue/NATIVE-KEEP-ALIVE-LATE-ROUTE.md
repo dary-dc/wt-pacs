@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-24 23:53 UTC
-heartbeat: 2026-12-25 00:03 UTC
+heartbeat: 2026-12-25 00:04 UTC
 by: PFqqrbJx
-outputs: claude/native-keep-alive-late-route 9de80a20a
+outputs: claude/native-keep-alive-late-route 19ad38453
 
 ## Plan
 
@@ -15,6 +15,7 @@ Decided first (the brief's amendment): the knob or the simpler form. No source s
 
 ## Resume
 
+2026-12-25 00:04 UTC: 00:04 UTC: results pushed 19ad38453 (third row). Next: gate --quick, append the follow-up row (why C0 now moves) to the queue file, PR into claude/native-keep-alive-arm, done
 2026-12-25 00:03 UTC: 00:03 UTC: run 51690059903 done; rows committed 9de80a20a. C0 done 20/20 (third row: nothing joins N). Next: §Results, migration-arms-emulated.md scoped, a row appended for why C0 now lives, line doc, gate, PR
 2026-12-24 23:57 UTC: 23:57 UTC: workflow pushed b231eb140, CI run 51690059903 in progress (the counted run). Next: wait for it (gh api repos/dary-dc/wt-pacs/actions/runs/51690059903), download artifact client-keep-alive-netem into lab/switch-client/rows/2026-12-25-keep-alive-netem/ (drop pcaps), results, verdict
 2026-12-24 23:56 UTC: 23:56 UTC: page pre-registered and pushed (1da9f5afc, 23:56); emulated.py C0-ka + round --arms; keep_alive_rows.py both layouts, test mutated. Next: .github/workflows/client-keep-alive-netem.yml push (the run), then rows from its artifact
