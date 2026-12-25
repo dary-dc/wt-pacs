@@ -1,0 +1,27 @@
+== comment budget
+comment budget ok
+== unset_settings
+ok
+== client/viewer/screen.test.mjs
+screen: ok
+exit=0
+== client/viewer/telemetry.test.mjs
+# todo 0
+# duration_ms 29.220952
+exit=0
+== client/viewer/list.test.mjs
+list: ok
+exit=0
+== client/view/controller.test.mjs
+controller: 82/82 passed
+exit=0
+== client/view/view.test.mjs
+view: 18/18 passed
+exit=0
+== client/transport/downloader.test.mjs
+(Use `node --trace-warnings ...` to show where the warning was created)
+downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, a run waiting on a dial issued once, the decoder pool, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, a landed frame not asked again, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the lab's stamps on the telemetry, none on a frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, asking only what is owed, or nothing unless asked, only on a new network, a network's arrival ending the wait after a refused dial, the transport file read after a failed dial and not waited on, the first dial's WebSocket URL and a re-dial keeping exact=, a lost exact ask asked again, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run, an exact entry asked beside the fill, an exact frame kept and read again, a session's end heard once: ok
+exit=0
+== client/transport/consumer.test.mjs
+consumer refusals, the configuration's keys, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, telemetry answered, kept follows the cache, closed is the consumer's reason, a join posts nothing: ok
+exit=0

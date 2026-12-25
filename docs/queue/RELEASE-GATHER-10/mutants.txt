@@ -1,0 +1,4 @@
+887 m1 (no notice in an app's own web view), client/viewer/screen.js noticeOf, test client/viewer/screen.test.mjs; each mutant applied by sed, the test run, the file restored.
+killed: the app clause removed (the tree before this change)
+killed: the clause's system "ios" made "android"
+killed: the Safari/ token test made Mobile/
