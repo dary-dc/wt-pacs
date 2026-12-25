@@ -4,6 +4,22 @@ heartbeat: 2026-12-25 13:14 UTC
 by: foryrwQc
 outputs: (none yet)
 
+## Plan
+
+Decides: which desktop shell lets one core serve phones and computers, and what each channel costs a frame (the brief).
+1. Read `routes-without-a-link.md` (§7 the model) and `features-by-route.md` on `claude/page-native-channels`, and the
+   three sibling channel pages, so nothing they hold is repeated and the frame (columns, labels) is theirs.
+2. One section a shell, simplest first by what our code writes: Electron, WebView2, WKWebView on macOS, CEF, Tauri,
+   Qt (WebEngine, and Qt Quick with no web view), Compose for desktop. Each channel: who starts it, direction, binary or
+   text, event or waiting call, threads and processes, copies counted from the source, frame or gestures only,
+   oldest version, state, what our code writes on each side. Every cell from a vendor page or source line, quoted;
+   "not found" where no line says it does not exist.
+3. A table of shells by channel, then: which carry a decoded frame with no copy through a script; which share a core
+   with the phone routes (the same Rust or C core, a web view the phone routes also use); pros, cons and needs.
+4. Labels: read, theory; nothing measured on this row (no desktop run is in the brief). Nothing ruled out.
+5. Pointer in `docs/app/README.md`, line doc `docs/lines/app.md`; draft PR into `claude/page-native-channels`;
+   scratch merge and the gate's line-doc size step; owner's paragraph, 20 lines at most.
+
 ## Resume
 
 2026-12-25 13:14 UTC: claimed. Next: the brief.
