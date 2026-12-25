@@ -396,6 +396,31 @@ mod tests {
         assert_eq!(t.tree.find(&n, None).err(), Some(SeriesRefusal::Unreadable));
     }
 
+    /// A bundle cut short of its own header (a copy that stopped early) is refused "unreadable".
+    #[test]
+    fn a_bundle_shorter_than_its_header_is_unreadable() {
+        let t = Tree::new();
+        let n = name("1.2", "1.2.3");
+        let path = series_path(t.tree.root(), &n);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, [0u8; 8]).unwrap();
+        assert_eq!(t.tree.find(&n, None).err(), Some(SeriesRefusal::Unreadable));
+    }
+
+    /// **A disk that fails the open is the operator's, not the reader's**: `EIO` refuses the
+    /// series "series unreadable", marked the server's, and the series serves once the disk answers.
+    #[test]
+    fn an_open_failing_on_the_disk_is_unreadable_and_the_servers() {
+        let t = Tree::new();
+        let n = name("1.2", "1.2.3");
+        t.publish(&n, b"back");
+        t.tree.fail_opens(Some(libc::EIO));
+        let refused = t.tree.find(&n, None).err().expect("an EIO open served");
+        assert_eq!((refused, refused.reason(), refused.is_the_servers()), (SeriesRefusal::Unreadable, "series unreadable", true));
+        t.tree.fail_opens(None);
+        assert_eq!(frame(&t.tree.find(&n, None).unwrap()), b"back", "unreadable stuck after the disk came back");
+    }
+
     /// **Running out of descriptors refuses, never stops.** An open failing `EMFILE` or `ENFILE`
     /// is "server busy"; a series already open still serves.
     #[test]
@@ -409,6 +434,7 @@ mod tests {
             t.tree.fail_opens(Some(errno));
             assert_eq!(t.tree.find(&cold, None).err(), Some(SeriesRefusal::Busy), "errno {errno}");
         }
+        assert_eq!(SeriesRefusal::Busy.reason(), "server busy");
         assert!(Arc::ptr_eq(&open, &t.tree.find(&held, None).unwrap()));
         t.tree.fail_opens(None);
         assert_eq!(frame(&t.tree.find(&cold, None).unwrap()), b"cold", "busy stuck after the descriptors came back");

@@ -930,6 +930,28 @@ mod tests {
         assert!(ended.is_ok(), "a stop mid-write ended the session as {ended:?}");
     }
 
+    /// **A reader who leaves mid-frame has said goodbye.** Frame 0 outgrows the client's stream
+    /// window, so the server is still writing it when the connection closes: the write fails, and
+    /// the session ends cleanly. `docs/WIRE.md` §FoD messages.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_close_mid_write_ends_the_session_cleanly() {
+        let mut fx = Fixture::new(1);
+        let big = vec![7u8; 8 << 20];
+        fx.series = fx.dir.join("big.sbnd");
+        series_bundle::write_bundle(&fx.series, br#"{"frameCount":1}"#, &[&big[..]]).expect("write series");
+        let ended = one_session_of(fx, TransportTuning::default(), |connection| async move {
+            let (mut control, _recv) = open_control(&connection).await;
+            let ask = FodMsg::RequestFrame { frame: 0 };
+            control.write_all(&fod::encode_fod_msg(&ask).unwrap()).await.expect("ask");
+            let mut media = connection.accept_uni().await.expect("accept frame 0's uni");
+            let mut head = [0u8; 8];
+            read_exact(&mut media, &mut head).await;
+            connection.close(0u32.into(), b"gone");
+        })
+        .await;
+        assert!(ended.is_ok(), "a close mid-write ended the session as {ended:?}");
+    }
+
     /// **A stop on the control stream is still a goodbye.** The refusal the server writes there
     /// fails as stopped and ends the session at INFO, with no close from the client.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -1276,6 +1298,33 @@ mod tests {
         })
         .await;
         assert!(ended.is_ok(), "a WebSocket Close ended its session as {ended:?}");
+    }
+
+    /// A ping on the way (a proxy keeping the socket alive) is not an ask: the ask behind it is served.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_websocket_ping_is_passed_over() {
+        use futures_util::{SinkExt, StreamExt};
+        use tokio_tungstenite::tungstenite::Message;
+
+        let ended = ws_session(|mut ws| async move {
+            ws.send(Message::Ping(b"alive".to_vec().into())).await.expect("ping");
+            let ask = serde_json::to_string(&FodMsg::RequestFrame { frame: 1 }).unwrap();
+            ws.send(Message::text(ask)).await.expect("ask");
+            let (want, mut got) = (8 + pattern(1).len(), 0);
+            while got < want {
+                let msg = tokio::time::timeout(Duration::from_secs(10), ws.next())
+                    .await
+                    .expect("the frame behind a ping stalled")
+                    .expect("socket ended")
+                    .expect("read");
+                if msg.is_binary() {
+                    got += msg.into_data().len();
+                }
+            }
+            ws.close(None).await.expect("close");
+        })
+        .await;
+        assert!(ended.is_ok(), "a ping ended its session as {ended:?}");
     }
 
     /// A Close that lands mid-fill is read between two frames, not once the writer's budget of

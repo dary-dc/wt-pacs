@@ -1032,6 +1032,32 @@ mod tests {
         std::fs::remove_dir_all(&dir).ok();
     }
 
+    /// **A read ahead that fails fails the frame it was for, once**: the fill asks for the frame
+    /// it named, the device failed that read, the ask fails rather than serving an empty buffer,
+    /// and the next ask of it serves it whole.
+    #[test]
+    fn a_failed_read_ahead_fails_its_frame_once() {
+        let dir = scratch("fillahead");
+        let path = write_bundle(&dir, 3, LEN);
+        let mut store = FrameStore::open(&path).expect("open store");
+        store.force_pool_reads();
+        let store = Arc::new(store);
+        let rt = rt();
+        let [f0, f1, f2] = spans(&store, &[0, 1, 2])[..] else { unreachable!("three frames") };
+
+        let mut fill = FillReader::new(Arc::clone(&store));
+        rt.block_on(fill.read(f0, Some(f1))).expect("frame 0");
+        while matches!(&fill.ahead, Ahead::Named(_, Fetch::Pooled(read)) if !read.is_finished()) {
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+        store.fail_blocking_reads(1);
+        rt.block_on(fill.read(f1, Some(f2))).expect("frame 1, read ahead");
+        assert!(rt.block_on(fill.read(f2, None)).is_err(), "frame 2 served though its read ahead failed");
+        let out = rt.block_on(fill.read(f2, None)).expect("frame 2 again");
+        assert_eq!(&out[..], &frame_pattern(2, LEN)[..], "frame 2 came back wrong");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
     /// **A tile read is not failed by a read it abandoned**: a frame named ahead and then not
     /// asked for fails on the device, and the next frames asked for, which recycle its slot,
     /// still arrive whole.
