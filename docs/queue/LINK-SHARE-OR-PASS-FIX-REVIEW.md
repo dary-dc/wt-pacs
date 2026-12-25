@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 20:09 UTC
-heartbeat: 2026-12-25 20:09 UTC
+heartbeat: 2026-12-25 20:10 UTC
 by: njGt69m3
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Ends "ready to merge: claude/link-share-or-pass, <commit>" or fix rows with thei
 
 ## Resume
 
+2026-12-25 20:10 UTC: B1 and m1-m3 checked at Chromium 162.0.8239.0 and WebKit-7626.1.17.10.8 (all hold at their lines); check_links 3 before and after; next: findings.md in docs/queue/LINK-SHARE-OR-PASS-FIX-REVIEW/, then ledger.py done
 2026-12-25 20:09 UTC: claimed. Next: the brief.
 
 ## Result
