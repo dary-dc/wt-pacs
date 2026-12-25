@@ -65,7 +65,8 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
 * **A port to our worker** (2026-12-25): [`../app/evidence/port-to-worker.md`](../app/evidence/port-to-worker.md), run on
   the emulator and two simulators, behaviour only: on Android the port skips the page's main thread; on iOS neither the open
   scheme response nor a loopback WebSocket from our worker does (the review's fix, run 51745743651);
-  `claude/channels-port-to-worker`, PR 870, a draft into `claude/page-native-channels`; the fix's blind review next.
+  `claude/channels-port-to-worker`, PR 870, a draft into `claude/page-native-channels`; the fix reviewed 12-25, no blocker
+  (a mutant passing the socket's messages through the main thread was caught): ready to merge at `3c600f750`.
 
 ## Owed
 
