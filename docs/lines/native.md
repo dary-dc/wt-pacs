@@ -31,7 +31,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   `claude/truncated-frame-owed-port` (`6204ea562`); the port's change visit rerun on `claude/truncated-frame-owed-run`.
   The link check's fail on `docs/CLIENTS.md` closed by the page's commit beside its path (2026-12-24).
 
-* **Android's shared memory read in place** (2026-12-25, `claude/link-ring-lean`, draft PR into `claude/app-docs-gather`): the
+* **Android's shared memory read in place** (2026-12-25, `claude/link-ring-lean`, draft #910 into `claude/app-docs-gather`): the
   shell's Rust QUIC client writes each frame where the page reads it, one copy (the decoder's) after QUIC
   ([`../native/evidence/shared-memory-one-copy.md`](../native/evidence/shared-memory-one-copy.md)); its review is owed.
 
