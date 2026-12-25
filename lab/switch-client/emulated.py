@@ -4,6 +4,9 @@ seeded order, one directory of rows per run.
 
   emulated.py OUT --sizes sizes.tsv round --cell lost-0|lost-500|appears --loss 0|1 --ask pace|fill --rounds 20 --seed N
               [--arms C0,C0-ka,E-err]   the arms each round shuffles (C0-ka: docs/native/evidence/client-keep-alive-netem.md)
+              [--builds old=DIR,new=DIR]   each arm on each build's switch-client and series-server, the server
+              started for each run; [--client-capture] the client's sends and receipts as its namespace's
+              netfilter sees them, before netem (docs/native/evidence/c0-fill-moves.md)
   emulated.py OUT --sizes sizes.tsv once --cell lost-0 --arm C0 [--bind 10.9.0.1] [--zero-rtt] [--port-change]
   --no-netem   the links unshaped, for a kernel without sch_netem (a dry run: no wait from it is read)
 
@@ -148,6 +151,19 @@ def port_change(log):
     subprocess.run(["ip", "netns", "exec", "sw-rt", "nft", "-f", "-"], input=rules, check=True, text=True)
 
 
+def client_sends(pcap):
+    """The client's datagrams to and from the server logged by netfilter, so a send is timed before the client's netem
+    delays it (a tap on `cell` sees it after); NFLOG pcap, the payload truncated to 64 bytes."""
+    rules = f"""table ip sent {{
+  chain out {{ type filter hook output priority 0; ip daddr {SERVER} udp dport 4433 log group 7 snaplen 64; }}
+  chain in {{ type filter hook input priority 0; ip saddr {SERVER} udp sport 4433 log group 7 snaplen 64; }}
+}}"""
+    subprocess.run(["ip", "netns", "exec", "sw-cli", "nft", "delete", "table", "ip", "sent"], capture_output=True)
+    subprocess.run(["ip", "netns", "exec", "sw-cli", "nft", "-f", "-"], input=rules, check=True, text=True)
+    return subprocess.Popen(["ip", "netns", "exec", "sw-cli", "tcpdump", "-Z", "root", "-i", "nflog:7", "-n", "-w",
+                             str(pcap)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
 def cpu_sampler(out, stop):
     """Each core's busy share per second, from /proc/stat, until `stop` is set."""
     def read():
@@ -213,10 +229,14 @@ class Bench:
             self.server.wait()
             self.server = None
 
-    def run(self, run_dir, cell, arm, ask, settle_s=0.0, extra=(), port_change_only=False, both_ways=False):
+    def run(self, run_dir, cell, arm, ask, settle_s=0.0, extra=(), port_change_only=False, both_ways=False,
+            bin_dir=None, client_capture=False):
         """One arm across one switch: a fresh connection, warmed by WARM_FRAMES frames, `settle_s` later the switch."""
         run_dir.mkdir(parents=True, exist_ok=True)
         before(cell)
+        if bin_dir:
+            self.start_server(run_dir / "server.log", server_bin=bin_dir)
+        sent = client_sends(run_dir / "client.pcap") if client_capture else None
         rows = run_dir / "rows.tsv"
         snap = "400" if both_ways else "96"
         capture = subprocess.Popen(["ip", "netns", "exec", "sw-rt", "tcpdump", "-Z", "root", "-i", "r-srv", "-s", snap,
@@ -226,7 +246,7 @@ class Bench:
         time.sleep(0.3)
         ask_args = ["--ask", "pace", "--pace-ms", str(PACE_MS)] if ask == "pace" else ["--ask", "fill"]
         client = subprocess.Popen(
-            ["ip", "netns", "exec", "sw-cli", str(self.bin / "switch-client"), "--url", f"https://{SERVER}:4433/",
+            ["ip", "netns", "exec", "sw-cli", str((bin_dir or self.bin) / "switch-client"), "--url", f"https://{SERVER}:4433/",
              "--cert-sha256", self.cert_hash(), "--rows", str(rows), "--frames", FRAMES, "--timeout-s", "120",
              *ARMS[arm], *ask_args, *extra],
             stdout=subprocess.DEVNULL, stderr=open(run_dir / "client.log", "w"))
@@ -235,8 +255,9 @@ class Bench:
         finally:
             client.kill() if client.poll() is None else None
             time.sleep(0.3)
-            capture.terminate()
-            capture.wait()
+            for c in filter(None, (capture, sent)):
+                c.terminate()
+                c.wait()
             subprocess.run(["ip", "netns", "exec", "sw-rt", "nft", "delete", "table", "ip", "rebind"],
                            capture_output=True)
         return client.wait()
@@ -263,6 +284,11 @@ def arm_list(value):
     return arms
 
 
+def build_list(value):
+    """`name=DIR,...`: each DIR holds a switch-client and a series-server."""
+    return dict((name, Path(d).resolve()) for name, d in (b.split("=", 1) for b in value.split(",")))
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("out", type=Path)
@@ -277,6 +303,8 @@ def main():
     r.add_argument("--rounds", type=int, default=20)
     r.add_argument("--seed", type=int, required=True)
     r.add_argument("--arms", type=arm_list, default=["C0", "D1", "E-os", "E-err"])
+    r.add_argument("--builds", type=build_list, default={})
+    r.add_argument("--client-capture", action="store_true")
     o = sub.add_parser("once")
     o.add_argument("--cell", default="lost-0", choices=["lost-0", "lost-500", "appears"])
     o.add_argument("--arm", required=True, choices=list(ARMS))
@@ -305,17 +333,20 @@ def main():
             cell = f"{a.cell}-loss{a.loss}-{a.ask}"
             d = a.out / cell
             d.mkdir(parents=True, exist_ok=True)
-            bench.start_server(d / "server.log")
+            if not a.builds:
+                bench.start_server(d / "server.log")
             rng = random.Random(a.seed)
             with open(d / "order.tsv", "a") as order:
                 order.write(f"# seed {a.seed}\n")
                 for n in range(a.rounds):
-                    arms = list(a.arms)
-                    rng.shuffle(arms)
-                    for arm in arms:
+                    runs = [(arm, b) for arm in a.arms for b in a.builds] if a.builds else [(arm, None) for arm in a.arms]
+                    rng.shuffle(runs)
+                    for arm, b in runs:
                         settle_s = rng.uniform(0, PACE_MS / 1000) if a.ask == "pace" else 0.0
-                        code = bench.run(d / f"{n:02d}-{arm}", a.cell, arm, a.ask, settle_s)
-                        order.write(f"{n}\t{arm}\t{settle_s * 1000:.0f}\t{code}\n")
+                        name = f"{arm}@{b}" if b else arm
+                        code = bench.run(d / f"{n:02d}-{name}", a.cell, arm, a.ask, settle_s,
+                                         bin_dir=a.builds.get(b), client_capture=a.client_capture)
+                        order.write(f"{n}\t{name}\t{settle_s * 1000:.0f}\t{code}\n")
                         order.flush()
                         failed += code != 0
     finally:
