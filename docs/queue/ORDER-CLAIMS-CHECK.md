@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 22:08 UTC
-heartbeat: 2026-12-25 22:14 UTC
+heartbeat: 2026-12-25 22:17 UTC
 by: 8zGrc7M9
-outputs: claude/order-claims-check bbecaeb9e
+outputs: claude/order-claims-check 805e20c4c
 
 ## Plan
 
@@ -21,6 +21,7 @@ Decided: whether each of four claims holds in the code at `claude/release-v0` (f
 
 ## Resume
 
+2026-12-25 22:17 UTC: 23:25 805e20c4c: ask-order.test.mjs (3 tests, 4 mutants killed), docs/transport/evidence/ask-order.md, rows. Next: gate --quick in background; write-ahead.md §1 correction on claude/order-claims-write-ahead from claude/list-bounded; the ledger page.
 2026-12-25 22:14 UTC: 23:05 lab/ask-order/trace.mjs pushed on claude/order-claims-check (bbecaeb9e): ships/newest/named/list x written 4,2,1. Next: client/transport/ask-order.test.mjs (real page claims, mutated), then the page.
 2026-12-25 22:12 UTC: 22:50 first trace on claude/order-claims-check (local, lab/ask-order/trace.mjs): steady asks only the far edge; fast scroll asks nearest-unsent once 4 owed; jump waits for 4 stale asks. Next: server models with a write-ahead W (ships, newest, named, list), waits per stop.
 2026-12-25 22:10 UTC: 22:25 code read (controller, store, downloader serveWant, planner, link, pipeline, read_path). Next: branch claude/order-claims-check from claude/release-v0, a node test driving controller+store+downloader with a fake transport.
