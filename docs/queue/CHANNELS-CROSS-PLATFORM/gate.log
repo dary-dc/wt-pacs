@@ -1,0 +1,16 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+# gate.sh stopped at prerequisites: client/transport/wasm/pkg missing (its build needs the wasm32 target and binaryen, not installed here; a worker installs nothing). The docs steps run alone, 2026-12-25 05:59 UTC, at 49f164c33:
+== scripts/comment_budget.sh
+comment budget ok
+exit 0
+== python3 scripts/check_links.py
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 538 files, 5440 links, 6692 backticked paths (442 named beside their commit or removal); 3 unresolved
+exit 0
+== scripts/check_personal_paths.sh
+no personal path
+exit 0
+# check_links exits 1 on 3 links in docs/av1/queue.md and docs/cloud-queue.md, the same 3 at the base 230602b40: none in this change. CI did not run (the PR targets claude/page-native-channels).
