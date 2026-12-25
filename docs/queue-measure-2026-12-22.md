@@ -1003,6 +1003,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | CODE-THE-PRODUCT-RUNS-REVIEW | 12-25 01:20 | CODE-THE-PRODUCT-RUNS done | blind, §Reviews; not merged | 12-31 12:00 |
 | PAGE-NATIVE-CHANNELS (the coordinating session, 12-25: every way our page and a native part can talk, and the form where no picture crosses) | 12-25 01:20 | — | `claude/page-native-channels` from `claude/app-routes-without-link`; a section of its page, a draft PR into it | 12-26 20:00 |
 | PAGE-NATIVE-CHANNELS-REVIEW | 12-25 01:20 | PAGE-NATIVE-CHANNELS done | blind, §Reviews; not merged | 12-31 12:00 |
+| PAINT-UNDER-PAGE-ANDROID (PAGE-NATIVE-CHANNELS, 12-25: the page's controls over the app's paint on Android, behaviour) | 12-25 01:24 | PAGE-NATIVE-CHANNELS done | `claude/paint-under-page-android` from `claude/app-trial-paint-under-page`; a CI job on the emulator; a draft PR into it | 12-29 20:00 |
+| PAINT-UNDER-PAGE-ANDROID-REVIEW | 12-25 01:24 | PAINT-UNDER-PAGE-ANDROID done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 23:00 |
 | DOWNLOADER-FINAL-CHECK (the coordinating session, 12-25: one downloader with the lossless frames in their own file, brought to the release as the only way) | 12-25 01:20 | ASK-AHEAD-TEST-TIMING-REVIEW done, EXACT-OWN-FILE-REDIAL-TEST-REVIEW done | `claude/one-downloader` from `claude/release-v0`, a draft PR into it; the owner's word of 12-25: merged if the final check is fine | 12-28 12:00 |
 | DOWNLOADER-FINAL-CHECK-REVIEW | 12-25 01:20 | DOWNLOADER-FINAL-CHECK done | blind, §Reviews; not merged | 12-31 12:00 |
 | WANTED-LIST-IN-PRODUCT (the coordinating session, 12-25: the ordered list as the product's message, if its trial holds) | 12-25 01:20 | LIST-UNHELD-TRIAL-REVIEW done | `claude/wanted-list` from `claude/release-v0`, a draft PR into it; the owner's word of 12-25: merged if the final check is fine | 12-30 12:00 |
@@ -7819,6 +7821,31 @@ Blind, §Reviews. Attack each "never run" (a path the visits missed) and each "e
 ### PAGE-NATIVE-CHANNELS-REVIEW
 
 Blind, §Reviews. Refetch every quote; look for a channel the table lacks before reading its conclusion.
+
+
+### PAINT-UNDER-PAGE-ANDROID (PAGE-NATIVE-CHANNELS, 2026-12-25)
+
+*Found:* with network, decode and paint native and the page kept for the controls, only messages cross (K-h);
+`docs/native/evidence/paint-under-page.md` shows it on two iOS simulators only; Android's form, a `SurfaceView` under a
+transparent `WebView`, is documented in pieces and never tried (`docs/app/evidence/routes-without-a-link.md` §7.4, on
+`claude/page-native-channels`). *Decides:* whether K-h works on Android as behaviour, so its phone cell (a step's time
+from gesture to paint) is worth a place in the owner's sitting.
+*Plan, simplest first.* (1) Port the trial as written: the same page (`lab/viewer-shell/under/`), the same checks 1–7
+and mutants (`--opaque`, `--drop 3`), the app a `SurfaceView` with `client/native`'s painter under a `WebView` with a
+transparent background, the page's `{show: i}` by `addWebMessageListener` and its reply proxy; the protocol page
+pushed before the first counted run, the iOS page's sections extended with an Android column rather than a new file.
+(2) An Android emulator on GitHub's Linux runner (§CI machines), 3 rounds; screens by `adb exec-out screencap`, the
+painter's read-back as on iOS. (3) If the picture does not show through (outcome B), try `setZOrderMediaOverlay` once,
+then the second form (the native view above the page at the rectangle it reports) as the iOS page names it. (4) Count
+the Kotlin added and what of the Rust is shared with iOS's. The S23 cell is written into the sitting's list as a
+proposal, not run (this file runs nothing on a phone).
+*Checked by:* each mutant killed; the counts set against the iOS run's (24 messages a 24-slice scroll, one a jump).
+Ends with the plain-prose explanation for the owner.
+
+### PAINT-UNDER-PAGE-ANDROID-REVIEW
+
+Blind, §Reviews. Rerun the verdict from the kept rows and screens; check the protocol commit precedes the first counted
+run; read the Android form against `SurfaceView`'s documented limits.
 
 ### DOWNLOADER-FINAL-CHECK (the coordinating session, 2026-12-25)
 
