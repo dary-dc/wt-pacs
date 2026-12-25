@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 14:15 UTC
-heartbeat: 2026-12-25 14:50 UTC
+heartbeat: 2026-12-25 15:04 UTC
 by: KHPpXCRq
 outputs: claude/iphone-cell-kit ee9923c12
 
@@ -22,6 +22,7 @@ that reads the web process's memory, so the kit is for a borrowed iPhone and a M
 
 ## Resume
 
+2026-12-25 15:04 UTC: waiting on run 51802372683 (series job); local commit not pushed: cell.py visit window (push after the run)
 2026-12-25 14:50 UTC: pushed ee9923c12 (the macOS build's TCP_USER_TIMEOUT swap; jetsam listing). First run 51799842517 failed at the macOS build. Waiting on the new iphone-cell-kit run; then commit rows, §Dry run, PR
 2026-12-25 14:37 UTC: waiting on CI run 51799842517 (series job ~21 min, then macOS legs); unpushed local: cell.py jetsam listing + test (push after the run, a push cancels it). Gate --quick --no-browser stops at prerequisites (no WASM pkg); links: 3 unresolved in untouched files
 2026-12-25 14:30 UTC: kit at cf09e7105, page §By hand a87f547cb; CI run 51799842517 (iphone-cell-kit) running: read it, fix, commit its rows under docs/app/evidence/iphone-cell/dry-run-<run>-<sha>/, write §Dry run; jetsam listing in cell.py owed
