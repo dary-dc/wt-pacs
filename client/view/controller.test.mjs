@@ -455,20 +455,21 @@ test("a frame checked true is stored and painted", async () => {
   assert.equal(events.filter(([t]) => t === "withheld").length, 0);
 });
 
-/** The ledger hands a lab harness the fill's time once every frame is here and none before, each frame's reads and decode end, and the downloader's resumes. */
-test("the ledger carries the fill's time and each frame's media reads", async () => {
+/** The ledger hands a lab harness the fill's time once every frame is here and none before, each frame's decode end, and the downloader's reads, start stamps and resumes from its telemetry reply. */
+test("the ledger carries the fill's time and the downloader's media reads, start and resumes", async () => {
   const { c } = rig({ frames: 2 });
   c.client.stats = () => ({});
-  c.client.telemetry = async () => ({ resumedAt: [5] });
+  c.client.telemetry = async () => ({ mediaReads: 21, boot: { dial: 3 }, resumedAt: [5] });
   c.issuedAt = performance.timeOrigin + performance.now() - 40;
-  const take = (i) => c.take({ ...frame(i), info: { ...frame(i).info, stamps: { lastByte: 1, mediaReads: 7 + i, decodeEnd: 50 + i } } });
+  const take = (i) => c.take({ ...frame(i), info: { ...frame(i).info, stamps: { lastByte: 1, decodeEnd: 50 + i } } });
   take(0);
   assert.equal((await c.ledger()).fillMs, null);
   take(1);
-  const { fillMs, frames, stats } = await c.ledger();
+  const { fillMs, frames, stats, mediaReads, boot } = await c.ledger();
   assert.deepEqual(stats.resumedAt, [5]);
   assert.ok(fillMs >= 40 && fillMs < 1000, `fill ${fillMs} ms`);
-  assert.deepEqual(frames.map((f) => f.mediaReads), [7, 8]);
+  assert.equal(mediaReads, 21);
+  assert.deepEqual(boot, { dial: 3 });
   assert.deepEqual(frames.map((f) => f.decoded), [50, 51]);
 });
 
