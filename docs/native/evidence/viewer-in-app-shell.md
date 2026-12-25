@@ -349,7 +349,8 @@ put to its own row before A5 is sat: §The fallback form.
 *Measured, behaviour only*: run 51691446433 at `78eec708a`, the emulator and kit of §On a phone's dry run rebuilt at that
 commit (WebView 133), `udp_dropped.sh` as above, `iptables` on the runner. The rule was in place before the first visit
 (`-A INPUT -p udp -m udp --dport 4433 -j DROP`) and gone after the last (`-P INPUT ACCEPT` alone); the server's log held
-no QUIC session, so the cell is not void. **5 of 5 visits not exact, 0 frames received**: each page stayed on `client ws`,
+no QUIC session, so the cell is not void (**corrected 2026-12-25:** that file was empty whatever passed: the server logs
+to stdout, `server.out`, which the void rule did not read and the artifact did not carry; §The fallback form). **5 of 5 visits not exact, 0 frames received**: each page stayed on `client ws`,
 re-dialled the relay 14 times a visit on average (70 relay sessions), and every relay session ended "30 s, QUIC
 handshake: timed out" with nothing from the server. As read in the code: the page's WebSocket to the relay opens, its
 leg to the server is the one dropped, and nothing falls back. The runner's step output, the rule's lines and
@@ -405,5 +406,26 @@ SERVER_HOST=ADDR DROP=0 OUT=phone/udp-passing lab/viewer-shell/android/udp_dropp
 SERVER_HOST=ADDR OUT=phone/udp lab/viewer-shell/android/udp_dropped.sh kit/dbts_a1.sbnd kit/dbts_a1.metadata.json phone
 ```
 
-*On the emulator:* owed, the run of `app-shell-phone-cell.yml` at `54d92e3af`.
+### The fallback form on the emulator (2026-12-25)
+
+*Measured, behaviour only*: run 51713146988 at `bcfcb8866` (the form's `54d92e3af` with another row's cost fix), the
+kit's `viewer-shell-fallback-dbts_a1.apk` built with `SERVER_HOST=10.0.2.2`, the emulator and WebView 133.0.6943.137 of
+§Dry run on the emulator, 5 first visits with no rule then 5 with it. Rows:
+[`viewer-in-app-shell/fallback-51713146988-bcfcb8866/`](viewer-in-app-shell/fallback-51713146988-bcfcb8866/).
+
+| | visits exact | over | first picture |
+|---|---|---|---|
+| no rule | 5 of 5, 56 of 56 frames each | the WebSocket, 5 of 5 | 2.1–2.6 s |
+| UDP 4433 dropped | 5 of 5, 56 of 56 frames each | the WebSocket, 5 of 5 | 6.0–6.4 s |
+
+The rule was in place before the dropped visits and gone after (`rule.txt`, `rule-after.txt`). Each visit's shell
+event reads "certificate refused by the WebView: 3, accepted (the lab's own)" (3, `SSL_UNTRUSTED`) and the web view's
+log "net_error -202" (`ERR_CERT_AUTHORITY_INVALID`) once a visit (`logcat-tls.txt`): the `wss:` path read above holds on
+this emulator. **So the page's own WebSocket reached the server over TCP and every visit was exact with UDP dropped.**
+**Not shown: that the form uses WebTransport when it can.** With no rule every visit also went over the WebSocket, and
+its first picture came about 4 s sooner than with the rule, so WebTransport failed at once rather than waiting out a
+drop; its error is not in the rows. Nor is the void rule read: `udp_dropped.sh` counted `session path` in `server.log`,
+empty here as in every earlier cell, the server's lines being on stdout. Both are fixed at the next commit (the rule
+reads `server.out`, which the artifact now carries, and a counting rule says how many datagrams reached the host with no
+drop), and the cell is run again. *Scope:* one emulator, one web view; no time here is a phone's.
 

@@ -18,7 +18,8 @@ if [[ $DROP == 1 ]]; then
 fi
 sudo iptables -S INPUT | grep -- "--dport $SERVER_PORT" | tee "$OUT/rule.txt" || echo "no rule" | tee "$OUT/rule.txt"
 ROUNDS=5 VISITS=first "$HERE/run.sh" "$@"
-quic=$(cat "$OUT"/host-*/server.log | grep -c 'session path' || true)
+# The server logs to stdout (server/src/main.rs, tracing's default writer): server.log holds only its errors.
+quic=$(cat "$OUT"/host-*/server.out | grep -c 'session path' || true)
 echo "drop=$DROP quic_sessions_at_the_server=$quic$([[ $DROP == 0 || $quic == 0 ]] || echo ' VOID: UDP reached the server')" | tee "$OUT/udp-dropped.txt"
 python3 -I -c 'import json, sys
 for line in open(sys.argv[1]):

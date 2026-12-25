@@ -213,7 +213,11 @@ jobs:
         if: always()
         run: |
           sleep 5
+          # A counting rule, no verdict of its own: how many datagrams to the server's port reached this host with no drop.
+          sudo iptables -I INPUT -p udp --dport 4433 -j ACCEPT
           APK=kit/viewer-shell-fallback-dbts_a1.apk DROP=0 OUT=out/udp-passing lab/viewer-shell/android/udp_dropped.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json stock || true
+          sudo iptables -L INPUT -v -n -x | grep 4433 | tee out/udp-passing/datagrams.txt
+          sudo iptables -D INPUT -p udp --dport 4433 -j ACCEPT
           sleep 5
           APK=kit/viewer-shell-fallback-dbts_a1.apk OUT=out/udp-dropped lab/viewer-shell/android/udp_dropped.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json stock
           sudo iptables -S INPUT | tee out/udp-dropped/rule-after.txt
@@ -270,6 +274,7 @@ jobs:
             out/udp-*/*.txt
             out/udp-*/rows.jsonl
             out/udp-*/host-*/*.log
+            out/udp-*/host-*/server.out
             out/cost-*/verdict.json
             out/cost-*/compose-verdict.jsonl
             out/cost-*/device-arms.txt
