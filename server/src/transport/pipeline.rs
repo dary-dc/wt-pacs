@@ -222,7 +222,8 @@ impl ProductPipeline {
             Next::Fill { after, .. } => after.as_slice(),
             Next::Tiles(names) => &names[..names.len().min(TILE_SLOTS - 1)],
         };
-        for &f in names {
+        let n = self.store.frame_count();
+        for &f in names.iter().filter(|&&f| f < n) {
             self.written.ahead.insert(f, self.store.frame_span(f).len);
         }
     }
