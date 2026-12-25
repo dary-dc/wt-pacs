@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 00:02 UTC
-heartbeat: 2026-12-25 02:18 UTC
+heartbeat: 2026-12-25 02:34 UTC
 by: PA7m4rfu
-outputs: (none yet)
+outputs: claude/app-shell-phone-cell f76be0311, PR 844
 
 ## Resume
 
@@ -21,3 +21,11 @@ outputs: (none yet)
 2026-12-25 00:02 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-25: `claude/app-shell-phone-cell` f76be0311, PR 844 updated. Nothing run on a phone or the lab host.
+B2: `costs.py` drops every pid alive in a new before-launch sample (`before.jsonl`, taken by `run.sh` after the force-stops); an `am_kill` counts by package only in the arm's own (its main process), the web view's processes by pid. 4 tests added, 7 mutants killed (m1's `inexact` mutant among them). Emulator's counted run recomputed (*derived*, each K visit's first sample standing in for `before.jsonl`): page kept ÷ Compose 1.90 × at peak (1.71–2.05), was 1.98 (1.78–2.12); after 1.49 ×; processor unchanged; Chrome ÷ page kept 1.10 ×. P1 still holds.
+M2: A3's phone table is now the plan's: kill or above 2.5 × refutes; 2.05 × or under the emulator stands; between replaces it. One outcome per result; processor, after-visit PSS and Chrome reported with no bound.
+M1: the plan's §A corrected to the laptop, with reasons (ledger 638cc5323): the relay must sit where `adb reverse` ends, and the server's host enters no pass or ratio.
+B1: A5's commands built (`lab/viewer-shell/android/udp_dropped.sh`: the firewall rule added and removed, 5 first visits, void if the server logs a QUIC session). Read in the code: the shell cannot fall back. Its page is `client ws` to the loopback relay (no fallback for `ws`), the relay's leg to the server is QUIC, and its CSP admits only `ws://127.0.0.1:*`. Emulator (run 51691446433, behaviour only): the rule held, no QUIC session reached the server, 5 of 5 visits not exact with 0 frames, 70 relay sessions each "QUIC handshake: timed out". Action: APP-SHELL-WEBSOCKET-FALLBACK and its review appended (a shell form whose page has the product's fallback), before A5 is sat.
+Dry run rerun at 78eec708a: 6 of 6 cost visits exact, no kill; the page kept's processes are its own. Gate: CI green on this branch merged onto release-v0 (1c9d52fc2, run 51695383631; 31298a997 at f76be0311, run 51708207319; on `claude/release-app-shell-phone-cell`). It was red once on two backticked paths to another branch, one of them older than this row; both fixed.
+In plain words: the memory test was counting other apps' shared web-browser pieces as ours. With them taken out, our page in an app costs about 1.9 times the all-native app, not 2.0. The phone test now has one clear rule for "too much". The phone's tests run from the laptop, as the commands already did. The "network that blocks UDP" test is built, but our test app has no way to switch to its backup connection, so as built it fails by design. A new row will give it that backup before the phone evening runs it.
