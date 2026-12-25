@@ -8791,9 +8791,11 @@ As RELEASE-GATHER-8, from `claude/release-v0`'s tip, or from `claude/release-gat
 
 *Added by the coordinating session, 12-25 14:55:* two more, each at its reviewed commit: PR 827 at `ff29346e1` (`linkOwed` in the page's report, and the phone's network-change cell, which waits for a build that holds it and PR 869) and PR 877 at `aa62b4f8d` (the app studies' pages and their lab code). Neither has had CI. For 877, first check that nothing under `client/`, `server/`, `common/` or `deploy/` changes, and that no lab crate or package of it enters the product's workspace, image or gate prerequisites; if one does, leave 877 out and say which. If 877 alone turns the gate red and the fix is not a line or two, leave it out too, so that it does not hold 827.
 
+***Changed by the owner, 12-25 15:45: PR 839 is OUT of this batch*** (and `72c082e7f` with it): what it asks for cannot be taken back, so it is a trade-off, and the owner adopts none while LIST-BOUNDED may remove it. If it is merged already, revert that merge before the gate is read and say so in the PR body. PR 839 stays open, not adopted.
+
 ### RELEASE-GATHER-9-REVIEW
 
-As RELEASE-GATHER-8-REVIEW.
+As RELEASE-GATHER-8-REVIEW; PR 839 must not be in the tree.
 
 ### BROWSER-NOTICE (the coordinating session, 2026-12-25)
 
