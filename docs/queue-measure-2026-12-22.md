@@ -1219,6 +1219,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | VALDI-TRIAL-REVIEW | 12-25 14:45 | VALDI-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
 | SERVER-WRITE-AHEAD-MODEL (the coordinating session, 12-25: the owner: how much the server should have written ahead, on any link, so that the link is full and a new ask waits for as little as possible; theory only) | 12-25 16:15 | LIST-BOUNDED-THEORY-FIX-REVIEW done | `claude/server-write-ahead` from `claude/list-bounded`, a draft PR into it | 12-28 12:00 |
 | SERVER-WRITE-AHEAD-MODEL-REVIEW | 12-25 16:15 | SERVER-WRITE-AHEAD-MODEL done | blind, §Reviews; not merged | 12-29 12:00 |
+| SERVER-WRITE-AHEAD-MODEL-FIX (appended by SERVER-WRITE-AHEAD-MODEL-REVIEW, 12-25: B1 a new stream's rank does not reach quinn's queue, since the stream header is written before `set_priority`) | 12-25 18:30 | — | `claude/server-write-ahead`, a commit on PR 904 | 12-29 12:00 |
+| SERVER-WRITE-AHEAD-MODEL-FIX-REVIEW | 12-25 18:30 | SERVER-WRITE-AHEAD-MODEL-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | JUMPS-THAT-WAIT (the coordinating session, 12-25: how often does a reader jump to an image not yet held; write-ahead.md §9 owes it) | 12-25 18:30 | — | `docs/queue/JUMPS-THAT-WAIT/page.md` on this branch; code only if the report lacks it, `claude/jumps-that-wait` from `claude/release-v0`, a draft PR into it | 12-29 12:00 |
 | JUMPS-THAT-WAIT-REVIEW | 12-25 18:30 | JUMPS-THAT-WAIT done | blind, §Reviews; not merged | 12-30 12:00 |
 | ADOPTED-GAIN-OR-TRADE-CLIENT (the coordinating session, 12-25: the owner: did we merge trade-offs as if they were gains, and does their evidence still hold) | 12-25 16:15 | — | `docs/queue/ADOPTED-GAIN-OR-TRADE-CLIENT/page.md` on this branch | 12-28 12:00 |
@@ -9199,6 +9201,22 @@ An advocate against the whole idea ("nearby already hides it; do nothing"), give
 ### SERVER-WRITE-AHEAD-MODEL-REVIEW
 
 As §Reviews; also check each statement on quinn in its source at our patched version, and try three links the page did not choose.
+
+### SERVER-WRITE-AHEAD-MODEL-FIX (appended by SERVER-WRITE-AHEAD-MODEL-REVIEW, 2026-12-25)
+
+*Plan.* From `docs/queue/SERVER-WRITE-AHEAD-MODEL-REVIEW/findings.md` B1. Theory only, on `claude/server-write-ahead` (PR 904). Decided: the order the
+page proposes stands or falls by whether the newest want's rank is in quinn's pending heap before its stream's first byte; today wtransport's header
+write pushes every new stream at priority 0. Options, simplest first: (1) every begun frame ranks ≤ 0, newest want highest (the header's 0-entry is
+popped once, then re-pushed at its own rank); (2) a patch to wtransport's open that sets the priority before the header. For each: what it removes or
+adds, the packets a new stream's 0-entry sends ahead of the head (≤ cwnd ÷ F + 2), and what happens to a frame the new want still wants that was begun
+under the old rank. Ruled out: any form that needs a raise to take effect. Checked by: the review's unit test (`header_before_priority.rs`) rerun on the
+chosen form, and mutated (the order put back the other way, the test must show the old stream first). Correct in place §§ answer, 1, 2, 3, 9, 10, the
+drawing, §9's verdict if it moves, `docs/transport/design.md`'s Open line, and `list-with-a-bound.md` §5's *Build needed* and the arms R and LR. Gather
+the review's minors m1 to m5 there in the same commit. Ends with the plain-prose explanation for the owner, amended.
+
+### SERVER-WRITE-AHEAD-MODEL-FIX-REVIEW
+
+Blind, §Reviews: B1 closed in the page and in the trial's amendment, the unit test rerun and its mutant redone, m1 to m5 handled, nothing else changed.
 
 ### ADOPTED-GAIN-OR-TRADE-CLIENT (the coordinating session, 2026-12-25)
 
