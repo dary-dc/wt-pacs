@@ -221,13 +221,17 @@ var FrameSession = class {
   /** Lab only: the frames of `order`'s inclusive ranges, pushed as a fill is; replaces the last. docs/transport/evidence/want-on-the-wire.md */
   want(order, onFrame, onError = () => {
   }) {
+    this.armWant(order, onFrame, onError);
+    this.sendFod({ op: "want", order }).catch(() => {
+    });
+  }
+  /** Lab only: `want`'s waiters without its message, for a want the session URL carries. */
+  armWant(order, onFrame, onError) {
     if (this.closedReason) throw new Error(`session unavailable: ${this.closedReason}`);
     const pending = /* @__PURE__ */ new Set();
     for (const [a, b] of order) for (let i = a; a <= b ? i <= b : i >= b; i += a <= b ? 1 : -1) pending.add(i);
     for (const i of this.arriving) if (this.fill?.pending.has(i)) pending.add(i);
     this.arm(pending, onFrame, onError);
-    this.sendFod({ op: "want", order }).catch(() => {
-    });
   }
   async endStream() {
     this.fill = null;
@@ -345,6 +349,9 @@ var ByteAccumulator = class {
     return out;
   }
 };
+function openingWantUrl(url, order) {
+  return `${url}${url.includes("?") ? "&" : "?"}want=${order.map(([a, b]) => `${a}-${b}`).join(",")}`;
+}
 function openingAskUrl(url, fill) {
   return `${url}${url.includes("?") ? "&" : "?"}ask=fill:${fill.from}-${fill.to}`;
 }
@@ -361,7 +368,9 @@ var TransportSession = class _TransportSession extends FrameSession {
     const pinned = certSha256 ? { serverCertificateHashes: [{ algorithm: "sha-256", value: hexToBytes(certSha256) }] } : {};
     let transport;
     try {
-      transport = new WebTransport(fill ? openingAskUrl(wtUrl, fill) : wtUrl, pinned);
+      const want = options.want;
+      const url = want ? openingWantUrl(wtUrl, want.order) : fill ? openingAskUrl(wtUrl, fill) : wtUrl;
+      transport = new WebTransport(url, pinned);
       await settleWithin(transport.ready, () => transport.close(), options.dialMs);
     } catch (e) {
       throw Object.assign(e, { unreached: true });
@@ -372,6 +381,7 @@ var TransportSession = class _TransportSession extends FrameSession {
     const controlWriter = bi.writable.getWriter();
     const session = new _TransportSession(transport, controlWriter, options);
     if (fill) session.armFill(fill.from, fill.to, fill.onFrame, fill.onError);
+    if (options.want) session.armWant(options.want.order, options.want.onFrame, options.want.onError);
     session.watchClosed();
     session.pumpUni(transport.incomingUnidirectionalStreams);
     session.pumpControl(bi.readable);

@@ -2763,6 +2763,31 @@ async function aWantOnWireIsRangesLessWhatIsArriving() {
 }
 await aWantOnWireIsRangesLessWhatIsArriving();
 
+/** Lab `wantOnWire`: a want made before the dial rides it as the session's opening want, and is not sent again. */
+async function aWantBeforeTheDialRidesIt() {
+  const wants = [];
+  let opening = null;
+  globalThis.fakeTransport = {
+    connect: async (_url, _hash, options) => ((opening = options.want ? JSON.stringify(options.want.order) : null), {
+      requestFrame: () => new Promise(() => {}),
+      stats: () => ({ closed: null, lastByteAt: performance.now() }),
+      want: (order) => wants.push(JSON.stringify(order)),
+      arriving: new Set(),
+      fillFrames() {},
+      endStream: async () => {},
+      close() {},
+    }),
+  };
+  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // want-before-dial`;
+  await import("./downloader.js?want-before-dial");
+  await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, wantOnWire: "lessArriving", want: [3, 4, 5, 9] } } });
+  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  await new Promise((r) => setTimeout(r, 50));
+  check(opening === "[[3,5],[9,9]]", `the want before the dial did not ride it (${opening})`);
+  check(wants.length === 0, `the want that rode the dial was sent again (${wants})`);
+}
+await aWantBeforeTheDialRidesIt();
+
 /** A served link, half of `rttMs` each way, `frameMs` a frame: a run's frames and asks one at a time; with `shared`, as several streams do, a run's frames ending two at a time and the asks of one turn on the link together, each head at once and every frame ending with the last. */
 function servedLink({ rttMs = 150, frameMs = 20, bytes = 50_000, shared = false } = {}) {
   const halfMs = rttMs / 2;

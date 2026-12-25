@@ -11,6 +11,8 @@ const FRAME_TIMEOUT_MS = 15_000;
 export type ConnectOptions = {
   /** A fill the session URL carries, served behind the accept. docs/ARCHITECTURE.md */
   fill?: OpeningFill;
+  /** Lab only: a want the session URL carries. docs/design/evidence/list-with-a-bound.md §5 */
+  want?: OpeningWant;
   /** Wire buffers to keep for reuse; 0 allocates one per frame. docs/decode/README.md §The wire buffer ring */
   wireBuffers?: number;
   /** ms: a dial whose `ready` has not settled by then is closed and rejected with a `DialTimeoutError`.
@@ -26,6 +28,12 @@ export type ConnectOptions = {
 export type OpeningFill = {
   from: number;
   to: number;
+  onFrame: (f: FrameResult) => void;
+  onError: (frameIndex: number, reason: string) => void;
+};
+
+export type OpeningWant = {
+  order: [number, number][];
   onFrame: (f: FrameResult) => void;
   onError: (frameIndex: number, reason: string) => void;
 };
@@ -293,12 +301,17 @@ export abstract class FrameSession {
     onFrame: (f: FrameResult) => void,
     onError: (frameIndex: number, reason: string) => void = () => {},
   ) {
+    this.armWant(order, onFrame, onError);
+    this.sendFod({ op: "want", order }).catch(() => {});
+  }
+
+  /** Lab only: `want`'s waiters without its message, for a want the session URL carries. */
+  protected armWant(order: [number, number][], onFrame: (f: FrameResult) => void, onError: (frameIndex: number, reason: string) => void) {
     if (this.closedReason) throw new Error(`session unavailable: ${this.closedReason}`);
     const pending = new Set<number>();
     for (const [a, b] of order) for (let i = a; a <= b ? i <= b : i >= b; i += a <= b ? 1 : -1) pending.add(i);
     for (const i of this.arriving) if (this.fill?.pending.has(i)) pending.add(i);
     this.arm(pending, onFrame, onError);
-    this.sendFod({ op: "want", order }).catch(() => {});
   }
 
   async endStream() {
@@ -460,6 +473,11 @@ export class ByteAccumulator {
     this.len -= n;
     return out;
   }
+}
+
+/** Lab only: a want's ranges as `?want=a-b,c-d`, which the server's lab build reads as its first `want`. */
+export function openingWantUrl(url: string, order: [number, number][]): string {
+  return `${url}${url.includes("?") ? "&" : "?"}want=${order.map(([a, b]) => `${a}-${b}`).join(",")}`;
 }
 
 /** `:` and `-` are legal in a query, and `parse_opening_ask` splits on them literally. */

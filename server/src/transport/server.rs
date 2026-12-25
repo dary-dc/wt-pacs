@@ -479,6 +479,10 @@ fn closed_by_peer(connection: &quinn::Connection, err: &anyhow::Error) -> bool {
 /// `?ask=fill:A-B`. `None` for absent, malformed, or out of range — the session then proceeds as
 /// without it.
 pub(super) fn parse_opening_ask(path: &str, frames: u32) -> Option<Command> {
+    #[cfg(feature = "lab-levers")]
+    if let Some(want) = query(path, "want") {
+        return opening_want(want);
+    }
     match query(path, "ask")?.split_once(':')? {
         ("fill", range) => {
             let (from, to) = range.split_once('-')?;
@@ -492,6 +496,16 @@ pub(super) fn parse_opening_ask(path: &str, frames: u32) -> Option<Command> {
         }
         _ => None,
     }
+}
+
+/// Lab only: `?want=a-b,c-d`, the first `want` riding the dial; the walk refuses a range outside the series.
+#[cfg(feature = "lab-levers")]
+fn opening_want(want: &str) -> Option<Command> {
+    let range = |r: &str| {
+        let (a, b) = r.split_once('-')?;
+        Some([a.parse().ok()?, b.parse().ok()?])
+    };
+    Some(Command::Want(want.split(',').map(range).collect::<Option<Vec<_>>>()?))
 }
 
 /// The first `key=` of the URL's query, as sent: a value is never unescaped.
@@ -1494,6 +1508,22 @@ mod tests {
             ("/?ask=frame:6", None),
             ("/?ask=frame:x", None),
             ("/", None),
+        ] {
+            let got = parse_opening_ask(path, 6).map(|ask| format!("{ask:?}"));
+            assert_eq!(got.as_deref(), want, "{path}");
+        }
+    }
+
+    /// Lab only: `?want=` rides the dial as the first want, its ranges in order and either way; a malformed one is
+    /// ignored whole.
+    #[cfg(feature = "lab-levers")]
+    #[test]
+    fn an_opening_want_is_taken_whole_or_not_at_all() {
+        for (path, want) in [
+            ("/?want=5-5,0-3", Some("Want([[5, 5], [0, 3]])")),
+            ("/?x=1&want=4-1", Some("Want([[4, 1]])")),
+            ("/?want=5-5,x", None),
+            ("/?want=", None),
         ] {
             let got = parse_opening_ask(path, 6).map(|ask| format!("{ask:?}"));
             assert_eq!(got.as_deref(), want, "{path}");

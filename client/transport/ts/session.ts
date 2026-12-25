@@ -11,6 +11,7 @@ import {
   FrameSession,
   le32,
   openingAskUrl,
+  openingWantUrl,
   settleWithin,
   type ConnectOptions,
 } from "./frame-session.ts";
@@ -36,7 +37,9 @@ export class TransportSession extends FrameSession {
     const pinned = certSha256 ? { serverCertificateHashes: [{ algorithm: "sha-256", value: hexToBytes(certSha256) }] } : {};
     let transport: WebTransport;
     try {
-      transport = new WebTransport(fill ? openingAskUrl(wtUrl, fill) : wtUrl, pinned);
+      const want = options.want;
+      const url = want ? openingWantUrl(wtUrl, want.order) : fill ? openingAskUrl(wtUrl, fill) : wtUrl;
+      transport = new WebTransport(url, pinned);
       await settleWithin(transport.ready, () => transport.close(), options.dialMs);
     } catch (e) {
       // The server never reached, as against a series refused behind `ready`: the downloader may dial the WebSocket.
@@ -51,6 +54,7 @@ export class TransportSession extends FrameSession {
     const session = new TransportSession(transport, controlWriter, options);
     // The server is already pushing it, so the run is armed and never asked for.
     if (fill) session.armFill(fill.from, fill.to, fill.onFrame, fill.onError);
+    if (options.want) session.armWant(options.want.order, options.want.onFrame, options.want.onError);
 
     session.watchClosed();
     session.pumpUni(transport.incomingUnidirectionalStreams);

@@ -534,15 +534,27 @@ function sendWant(wire) {
   if (!session || session.stats().closed) return;
   const owed = wantSent.frames.filter((i) => wanted.has(i));
   if (wantSent.session === session && owed.length === wire.length && owed.every((i, k) => i === wire[k])) return;
+  const { order, onFrame, onError } = bookWant(wire, cfg.wantOnWire === "lessArriving" ? wire.filter((i) => !session.arriving.has(i)) : wire);
+  session.want(order, onFrame, onError);
+  watch();
+}
+
+/** The want before the session opens, to ride the dial as `?want=`; `null` when nothing is owed. */
+function openingWant() {
+  const wire = [...order].filter((i) => !cache?.has(i) && !held(i));
+  return wire.length ? bookWant(wire, wire) : null;
+}
+
+/** `wire` recorded as wanted; `sent`, the frames of it named on the wire, as ranges with their handlers. */
+function bookWant(wire, sent) {
   for (const i of wanted) if (!wire.includes(i)) (wanted.delete(i), records.delete(i));
   for (const i of wire) if (!records.has(i)) record(i, "fill", now());
   for (const i of wire) wanted.add(i);
   const ep = epoch;
-  const order = ranges(cfg.wantOnWire === "lessArriving" ? wire.filter((i) => !session.arriving.has(i)) : wire);
-  session.want(order, (f) => ep === epoch && arrived(f.frameIndex, f), (i, reason) => ep === epoch && !lost() && wanted.has(i) && fail(i, reason));
+  const order = ranges(sent);
   tally({ op: "want", order });
   wantSent = { session, frames: wire };
-  watch();
+  return { order, onFrame: (f) => ep === epoch && arrived(f.frameIndex, f), onError: (i, reason) => ep === epoch && !lost() && wanted.has(i) && fail(i, reason) };
 }
 
 /** Distinct `frames` as inclusive ranges, each a run of neighbours, so in one direction. */
@@ -977,7 +989,7 @@ async function openSession(opening) {
   const options = { wireBuffers: cfg.decoders * cfg.perDecoder + 2 };
   if (cfg.survival) options.dialMs = dialMs;
   if (cfg.readMin) options.readMin = cfg.readMin;
-  if (opening) options.fill = opening;
+  if (opening) options[opening.order ? "want" : "fill"] = opening;
   if (dial.wsUrl) options.wsUrl = dial.wsUrl;
   boot.dial ??= now();
   const next = await dialEither(options, first).catch((e) => {
@@ -1068,8 +1080,9 @@ async function connect() {
     // The range is known here, so it rides the session URL and is served behind the accept
     // rather than a round trip later. docs/ARCHITECTURE.md
     const run = !cfg.wantOnWire && nextRun();
-    const opening = run && { ...run, ...fillHandlers(run.from, run.to) };
+    const opening = cfg.wantOnWire ? openingWant() : run && { ...run, ...fillHandlers(run.from, run.to) };
     adopt(await openSession(opening));
+    if (opening?.order) wantSent.session = session;
     if (!opening) issueFill();
   })();
   try {
