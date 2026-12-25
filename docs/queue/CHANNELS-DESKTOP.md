@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 13:14 UTC
-heartbeat: 2026-12-25 13:22 UTC
+heartbeat: 2026-12-25 13:23 UTC
 by: foryrwQc
-outputs: claude/channels-desktop f4b72f186
+outputs: claude/channels-desktop 627525365, PR 875
 
 ## Plan
 
@@ -27,3 +27,11 @@ Decides: which desktop shell lets one core serve phones and computers, and what 
 2026-12-25 13:14 UTC: claimed. Next: the brief.
 
 ## Result
+
+done 2026-12-25: `docs/app/evidence/channels-desktop.md` on `claude/channels-desktop` 627525365, draft PR 875 into `claude/page-native-channels`; read and theory, nothing run.
+Shells: Electron, WebView2, WKWebView (macOS), CEF, Tauri desktop, Qt (WebEngine, Quick), Compose for desktop; every cell quoted from vendor pages or sources pinned to a commit (D0–D36).
+Three ways give a frame to the page's script with no copy, each at a price: CEF's V8 backing store in the renderer (API 14600), Electron's addon in an unsandboxed renderer, WebView2's shared buffer (main frame only, not a worker). Every other channel: ≥ 2 copies (theory).
+WKWebView on macOS has iOS's channels, with macOS version numbers. GPU handles across the page boundary (Electron `sharedTexture`, Experimental; CEF off-screen paint) carry colour only.
+One core for phones and computers: Tauri alone shares both the page and the Rust core on five systems, at ≥ 2 copies a frame; Compose and Qt Quick share the Rust core under native screens.
+No defect or waste in the product found: nothing to fix.
+The gate did not run here (the WASM client build `client/transport/wasm/pkg` is missing; log in `docs/queue/CHANNELS-DESKTOP/gate.log`). The line-doc size step and the comment budget were run by hand: both pass. The branch merges cleanly onto its target. CI did not run.
