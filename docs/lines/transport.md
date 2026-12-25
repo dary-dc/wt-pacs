@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-25 (#826, #850, #856, #859, `claude/list-bounded`); 12-24 (#750, #763, #812); 12-23 (#779, #781); 12-22 (#668; #624 over #623; #627; the WebSocket fallback; #673, #681); the rest
+Last verified 2026-12-25 (#826, #850, #856, #859); 12-24 (#750, #763, #812); 12-23 (#779, #781); 12-22 (#668; #624 over #623; #627; the WebSocket fallback; #673, #681); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file; git keeps them (`71550b59b`, `f09556301`, `7d564d6a4`; T7, decided: `9b067f95b`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, §The questions by number, which
 T1–T11 rest on) and [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md). Labels:
@@ -66,11 +66,9 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   [`../transport/evidence/rootless-publish.md`](../transport/evidence/rootless-publish.md)). Owed if wanted: where tap
   drops begin, 218 Mbit/s–0.8 Gbit/s.
 * **The messages** (12-24): a frame asked again is sent again; `end_session` out, `fill_ended` in (#763, #667); judged
-  by our metrics ([`../design/protocol-metrics.md`](../design/protocol-metrics.md), #826). The list unheld, tried
-  12-25 (#856): refuted against A at its best, not against A as shipped; its loss the unbounded begun bytes; its frames
-  twice the server's walk, fixed. The bounded list's theory and trial pre-registered on `claude/list-bounded`
-  ([`evidence`](../design/evidence/list-with-a-bound.md)); its run owed.
-  §7: one form, ranges; r150's fours are `bbr`'s drops, gone under `bbr-bound` (#850, #859).
+  by our metrics ([`../design/protocol-metrics.md`](../design/protocol-metrics.md), #826); one form, ranges; r150's
+  fours `bbr`'s drops (#850, #859). The unheld list (#856) lost to begun bytes, not as a message; the bounded one's
+  trial pre-registered, owed ([`evidence`](../design/evidence/list-with-a-bound.md)).
 * **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
   at 10 Mbit/s or 80 ms, so open for a design ([`../transport/evidence/fill-cut-cost.md`](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered
