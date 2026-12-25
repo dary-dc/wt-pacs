@@ -51,8 +51,9 @@ not the machine. Otherwise N keeps no C0 fill round. Either way the one line of 
 * **Machine**: GitHub's standard Linux runner (`ubuntu-24.04`, `sch_netem` and `nfnetlink_log` loaded), all 100 runs on
   one machine, by `.github/workflows/c0-fill-moves.yml` on this branch, pushed after this page.
 * **Who sent first, timed from the client's side**: besides the router's `r-srv` capture, each run's client namespace
-  logs every datagram to and from the server through netfilter (`--client-capture`: an `nft` rule in the output and
-  input hooks, `log group 7`, read by `tcpdump -i nflog:7`). The output hook sees a send before the client's netem
+  logs the datagrams to and from the server on `cell` through netfilter (`--client-capture`: an `nft` rule in the
+  output and input hooks, `log group 7 queue-threshold 1`, the first 100 each way then 200 a second, read by
+  `tcpdump -i nflog:7`). The output hook sees a send before the client's netem
   delays it, where a tap on `cell` would see it 40 ms later (*source*: Linux runs the qdisc before the device's taps).
   Its timestamp is libpcap's on reading the log, so it trails the send by the log's delivery (*theory*: well under 1 ms
   on an idle host; not measured).
@@ -60,6 +61,15 @@ not the machine. Otherwise N keeps no C0 fill round. Either way the one line of 
   `keep_alive_rows.py`'s end, resume after the change and after the client's netlink `del_addr`; from the client's
   capture, the first datagram sent from `cell` and the first received on it, in ms after `emulated.py`'s `wifi_lost`
   step (CLOCK_REALTIME), and the sends from `cell` before that receipt; the server's `migration initiated` lines.
+
+* *Amended 2026-12-25, before the counted run.* The first attempt (CI run 51695380216, `75611048d`) stopped after 2
+  of 100 runs: the second run's server (`old-server`) found port 4433 still held by the first run's, which was still
+  closing after the driver had killed its shell, logged "dual-stack bind failed" and never started, and the driver
+  exited 1. `emulated.py`'s `stop_server` now waits until the server's port is closed (at most 10 s), and the cell runs
+  again whole on a new runner (`ATTEMPT: 2` in the workflow); the attempt's one finished run is kept with the rows and
+  not counted. Its client capture showed the log as first written unfit to time a send: 762 datagrams of a fill of
+  about 4,000, up to 22 on one timestamp (the kernel batches the log's messages, and libpcap times a message when it reads
+  it), so the rule now logs `cell` only, flushes each message at once, and is rate-limited past its first 100.
 
 ## Predictions
 

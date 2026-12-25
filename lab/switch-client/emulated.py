@@ -152,11 +152,13 @@ def port_change(log):
 
 
 def client_sends(pcap):
-    """The client's datagrams to and from the server logged by netfilter, so a send is timed before the client's netem
-    delays it (a tap on `cell` sees it after); NFLOG pcap, the payload truncated to 64 bytes."""
+    """The client's datagrams to and from the server on `cell` logged by netfilter, so a send is timed before the client's
+    netem delays it (a tap on `cell` sees it after); NFLOG pcap, each message flushed at once and so timed as it leaves,
+    the first 100 each way then 200 a second, so the log keeps up with a fill (c0-fill-moves.md, attempt 1)."""
+    log = "limit rate 200/second burst 100 packets log group 7 snaplen 64 queue-threshold 1"
     rules = f"""table ip sent {{
-  chain out {{ type filter hook output priority 0; ip daddr {SERVER} udp dport 4433 log group 7 snaplen 64; }}
-  chain in {{ type filter hook input priority 0; ip saddr {SERVER} udp sport 4433 log group 7 snaplen 64; }}
+  chain out {{ type filter hook output priority 0; ip saddr {CELL} ip daddr {SERVER} udp dport 4433 {log}; }}
+  chain in {{ type filter hook input priority 0; ip saddr {SERVER} ip daddr {CELL} udp sport 4433 {log}; }}
 }}"""
     subprocess.run(["ip", "netns", "exec", "sw-cli", "nft", "delete", "table", "ip", "sent"], capture_output=True)
     subprocess.run(["ip", "netns", "exec", "sw-cli", "nft", "-f", "-"], input=rules, check=True, text=True)
@@ -228,6 +230,9 @@ class Bench:
             os.killpg(self.server.pid, 15)
             self.server.wait()
             self.server = None
+            deadline = time.monotonic() + 10
+            while sh("ip", "netns", "exec", "sw-srv", "ss", "-uanH", "sport = :4433") and time.monotonic() < deadline:
+                time.sleep(0.05)  # the shell is gone before the server has closed its port
 
     def run(self, run_dir, cell, arm, ask, settle_s=0.0, extra=(), port_change_only=False, both_ways=False,
             bin_dir=None, client_capture=False):
