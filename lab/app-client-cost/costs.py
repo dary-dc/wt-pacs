@@ -13,6 +13,11 @@ MEASURES = ("peak_kb", "after_kb", "cpu_ticks")
 KILL = re.compile(r"\b(am_kill|killinfo)\s*: \[(.*)\]")
 
 
+def arms_own(samples: list, before: set) -> list:
+    """The samples less the processes alive before the launch (`before.jsonl`'s pids): other apps' web view processes."""
+    return [{**s, "procs": [p for p in s["procs"] if p["pid"] not in before]} for s in samples]
+
+
 def cost(samples: list) -> dict:
     """Peak and last summed PSS; processor ticks summed per pid, less what a pid already had in the first sample."""
     sums = [sum(p["pss_kb"] for p in s["procs"]) for s in samples]
@@ -32,9 +37,12 @@ def cost(samples: list) -> dict:
 
 
 def kills(events: str, samples: list, result) -> list:
-    """The system's kills of the arm's processes, by pid or package, and the shell's lost renderer: §On a phone's kill rule."""
+    """The system's kills of the arm's processes, by pid or its main process's package, and the shell's lost renderer.
+
+    A web view's processes are shared by every app, so they count by pid only: §On a phone's kill rule.
+    """
     pids = {p["pid"] for s in samples for p in s["procs"]}
-    packages = {p["name"].partition(":")[0] for s in samples for p in s["procs"]}
+    packages = {p["name"] for s in samples for p in s["procs"] if ":" not in p["name"]}
     found = []
     for line in events.splitlines():
         m = KILL.search(line)
@@ -59,6 +67,10 @@ def exact_page(result: dict) -> bool:
     return bool(n) and whole and not p.get("error") and not p.get("errors") and p.get("exact") == got and p.get("inexact") == 0
 
 
+def read_samples(path: Path) -> list:
+    return [json.loads(line) for line in path.read_text().splitlines() if line.startswith("{")] if path.exists() else []
+
+
 def rows(out: Path):
     verdicts = {}
     verdict_file = out / "compose-verdict.jsonl"
@@ -70,7 +82,7 @@ def rows(out: Path):
     visits = [d for d in out.glob("*-*") if d.name.partition("-")[0].isdigit() and d.name.partition("-")[2] in ARMS]
     for d in sorted(visits, key=lambda d: (int(d.name.partition("-")[0]), d.name)):
         rnd, _, arm = d.name.partition("-")
-        samples = [json.loads(line) for line in (d / "samples.jsonl").read_text().splitlines() if line.startswith("{")]
+        samples = arms_own(read_samples(d / "samples.jsonl"), {p["pid"] for s in read_samples(d / "before.jsonl") for p in s["procs"]})
         visit = json.loads((d / "visit.json").read_text())
         exact = verdicts.get(rnd, False) if arm == "compose" else exact_page(visit.get("result"))
         events = (d / "events.txt").read_text(errors="replace") if (d / "events.txt").exists() else ""

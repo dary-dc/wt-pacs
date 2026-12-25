@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from costs import cost, exact_page, kills, ratios, rows
+from costs import arms_own, cost, exact_page, kills, ratios, rows
 from sample import processes, ticks
 
 
@@ -32,10 +32,18 @@ class Cost(unittest.TestCase):
         got = cost(samples)
         self.assertEqual((got["peak_kb"], got["after_kb"], got["cpu_ticks"]), (500, 150, 60))
 
+    def test_processes_alive_before_the_launch_are_not_the_arms(self):
+        """A pid in the sample before the launch is another app's: its PSS and ticks leave every sample."""
+        samples = [{"procs": [{"name": "w:apk", "pid": 4, "pss_kb": 900, "ticks": 5}]},
+                   {"procs": [{"name": "w:apk", "pid": 4, "pss_kb": 900, "ticks": 9}, {"name": "a", "pid": 7, "pss_kb": 100, "ticks": 3}]}]
+        got = cost(arms_own(samples, {4}))
+        self.assertEqual((got["peak_kb"], got["cpu_ticks"], got["names"]), (100, 3, ["a"]))
+
     def test_exact_page_needs_every_frame_exact(self):
         """A page result is exact only when every frame arrived and matched, with no error."""
         self.assertTrue(exact_page({"page": {"n": 56, "received": 56, "exact": 56, "inexact": 0}}))
         self.assertFalse(exact_page({"page": {"n": 56, "received": 56, "exact": 55, "inexact": 1}}))
+        self.assertFalse(exact_page({"page": {"n": 56, "received": 56, "exact": 56, "inexact": 1}}))
         self.assertFalse(exact_page({"timeout": None}))
 
     def test_a_fill_ended_at_the_pages_window_is_exact(self):
@@ -61,9 +69,9 @@ class Kills(unittest.TestCase):
     SAMPLES = [{"procs": [{"name": "net.app", "pid": 10, "pss_kb": 1}, {"name": "com.web.view:sandboxed_process0:x", "pid": 11, "pss_kb": 1}]}]
 
     def test_a_low_memory_kill_of_an_arms_process_counts(self):
-        """lmkd's killinfo of a sampled pid, and the system's am_kill of an arm's package by any reason but a spare renderer, are kills."""
+        """lmkd's killinfo of a sampled pid, and the system's am_kill in the arm's own package by any reason but a spare renderer, are kills."""
         events = ("1766610000.100  1000   600 I killinfo: [11,99001,900,800,512000,3]\n"
-                  "1766610001.200  1000   700 I am_kill : [0,12,com.web.view:sandboxed_process1:y,906,empty #17]\n")
+                  "1766610001.200  1000   700 I am_kill : [0,12,net.app:service,906,empty #17]\n")
         self.assertEqual(len(kills(events, self.SAMPLES, None)), 2)
 
     def test_other_processes_and_spare_renderers_are_not_kills(self):
@@ -74,11 +82,27 @@ class Kills(unittest.TestCase):
                   "1766610003.400  1000   700 I am_kill : [0,10,net.app,905,stop net.app due to from pid 9094,118552]\n")
         self.assertEqual(kills(events, self.SAMPLES, None), [])
 
+    def test_another_apps_web_view_process_is_no_kill(self):
+        """An am_kill of a web view process that was never sampled is another app's, though it bears the sampled one's package."""
+        events = "1766610001.200  1000   700 I am_kill : [0,57,com.web.view:sandboxed_process1:y,906,cached #9]\n"
+        self.assertEqual(kills(events, self.SAMPLES, None), [])
+
     def test_the_shells_lost_renderer_counts(self):
         """The shell's own note that its renderer went is a kill, whatever the events log holds."""
         result = {"page": None, "native": {"events": ["1 load", "2 render process gone, crashed false"]}}
         self.assertEqual(kills("", self.SAMPLES, result), ["2 render process gone, crashed false"])
 
+    def test_a_visit_reads_its_before_sample(self):
+        """rows() takes the pids of a visit's before.jsonl out of its cost and its kills."""
+        with tempfile.TemporaryDirectory() as out:
+            d = Path(out) / "1-kept"
+            d.mkdir()
+            (d / "before.jsonl").write_text(json.dumps({"procs": [self.SAMPLES[0]["procs"][1]]}) + "\n")
+            (d / "samples.jsonl").write_text(json.dumps(self.SAMPLES[0]) + "\n")
+            (d / "visit.json").write_text(json.dumps({"order": "kept", "visit_s": 1, "result": {"page": {"n": 1, "received": 1, "exact": 1, "inexact": 0}}}))
+            (d / "events.txt").write_text("1766610000.100  1000   600 I killinfo: [11,99001,900,800,512000,3]\n")
+            [row] = rows(Path(out))
+        self.assertEqual((row["exact"], row["killed"], row["names"]), (True, [], ["net.app"]))
 
     def test_a_killed_visit_is_reported_and_never_counted(self):
         """An exact visit with a kill in its events is not counted in the ratios and is named as killed."""

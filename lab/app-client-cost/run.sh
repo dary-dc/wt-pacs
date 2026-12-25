@@ -124,6 +124,9 @@ visit() {
     adb shell "run-as $COMPOSE mkdir -p files"
     adb shell "run-as $COMPOSE sh -c 'cat > files/visit.json'" <"$OUT/compose/visit.json"
   fi
+  # One sample with the stop already there: what is alive before the launch is not the arm's (costs.py `arms_own`).
+  # shellcheck disable=SC2086
+  touch "$dir/stop" && python3 -I "$HERE/sample.py" "$dir/before.jsonl" "$dir/stop" $prefixes
   rm -f "$dir/stop"
   since=$(adb shell date +%s | tr -d '\r')
   # shellcheck disable=SC2086
