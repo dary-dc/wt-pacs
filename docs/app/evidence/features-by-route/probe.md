@@ -73,3 +73,28 @@ expected: `fullscreenEnabled` true (*theory*, from the platform's `onShowCustomV
 runtimes, no iOS 27 (*measured*, its `simctl list runtimes`); the counted run takes iOS **26.2** (below WebTransport's
 26.4 in MDN) and **26.5**. iOS 27's cells stay owed. The image's Chrome for Android is 133; no newer Chrome is
 installed, so the Android control is Chrome 133 and the runner's own desktop Chrome (named in each row).
+
+## Results, Android: run 51687240464 (`4e80c0aac`), 2026-12-24
+
+*Measured*, raw rows and the verdict lines in [`probe/51687240464/android/`](probe/51687240464/android/). Fixture: the
+Android 16 emulator (`BE2A.250530.026.F3`, x86_64, `swiftshader_indirect`, 4 GiB) on a GitHub `ubuntu-24.04` runner;
+WebView **133.0.6943.137** (the image's) and **162.0.8232.0** (the snapshot); the image's Chrome **133** and the
+runner's desktop Chrome **158.0.8127.88** (headless) as controls; `serve.py` and `wt_server.py` (aioquic 1.2.0) on the
+runner, reached at `10.0.2.2`. Every cell below agrees in **3 of 3** rounds, every route.
+
+| need, §6 item | A-app and A-net, WebView 133 | the same, WebView 162 | Chrome 133 (Android), 158 (desktop) | against the protocol |
+| --- | --- | --- | --- | --- |
+| n6, 1 | `g8` and `g10` supported (`prefer-software` and `no-preference`) and **exact** by the client's probe | the same | the same | holds |
+| n12, 3 | ready with hashes, **32 MiB exact**, from `appassets.androidplatform.net` as from the runner's https | the same | the same | holds |
+| n14 | `getStats` absent | present (5 keys) | absent at 133 and 158 | holds (MDN 160) |
+| n9, 4 | `estimate` quota above 0; `persist` **false** | the same | the same | holds (a boolean) |
+| n20, n31, n8, 6 | `localStorage`, IndexedDB, the cookie and the file all **kept** across a relaunch 30 s after the write | the same | the same | holds |
+| n25 | `fullscreenEnabled` **false**, a request refused "Fullscreen is not supported"; with the shell's `WebChromeClient` (A-app-fullscreen) true, a request without a gesture refused "Permissions check failed" | the same | true; the same refusal | **refuted** as written: WebView offers the element API only to an app that shows the view it hands over |
+| n27, 9 | 65 535 B arrive by `sendBeacon` and by `keepalive`, cross-origin from the app's origin too | the same | the same | holds |
+
+Seen, not asked: `crossOriginIsolated` false in every WebView load at `/coop/` (the client's three headers, the shell's
+allowlist call as for its other loads), true in both Chromes; not reconciled here with `viewer-in-app-shell.md`'s
+isolated 162 rows, whose load differs. The setup run (above) measured the two shell faults: no `domStorageEnabled`
+gives `localStorage` as `null`; a kill about 2 s after a write lost Chrome 133's `localStorage` and cookie.
+**Not run:** §6 item 3's loopback origin (the shell serves no page on the loopback); items 11 to 13, added to §6 after
+this protocol was fixed. Scope: behaviour on an x86_64 emulator; nothing about a phone's decoder, memory or speed.
