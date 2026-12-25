@@ -9,6 +9,7 @@
 // The bounded list's trial (docs/design/evidence/list-with-a-bound.md §5), each under `bbr-bound`: A4 today's asks at
 // depth 4, A839 at the depth by the link, L the list on a server skipping open frames that begins a frame only under cwnd,
 // B A839 on a server with that bound (on a tree without PR 839, A*-bound stands for A839 and B is A at depth 4 bounded); A839-bbr and L-bbr the same under `bbr`. SMALL wants FRAMES=600 FRAME_BYTES=50000 SIDE=400.
+// R is A* with past asks uncounted on `--rank-by-want`, LR is L with `--rank-by-want --reset-unwanted` (§5's amendment).
 import { spawn } from "node:child_process";
 import { appendFileSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -59,6 +60,8 @@ const ARMS = {
   B: () => [{}, "bound-cwnd"],
   "A839-bbr": () => [{}, ""],
   "L-bbr": () => [{ wantOnWire: "lessArriving" }, "open-cwnd"],
+  R: (link) => [{ askDepth: dMin(link), uncountPastAsks: true }, "rank"],
+  LR: () => [{ wantOnWire: "lessArriving" }, "open-bound-cwnd-rank"],
 };
 const up = (from, to) => Array.from({ length: to - from }, (_, k) => from + 1 + k);
 // `afterMs` after the decode part is held; one step each `dwell` ms after its frame is shown. A step that is a list is a
@@ -95,11 +98,13 @@ const ready = (c, re) => new Promise((ok, no) => {
 const cert = JSON.parse(readFileSync(path.join(BASE, "client/dev-transport.json"))).cert_sha256;
 writeFileSync(path.join(RUN, "transport.json"), JSON.stringify({ wt_url: "https://127.0.0.1:5433/", cert_sha256: cert }));
 // One server for today's window, one a link for the arms with `+`, one that skips open frames, one under `bbr-bound`: the same binary.
-const SERVERS = { "": 4433, open: 4439, bound: 4440, "open-bound": 4441, "bound-cwnd": 4442, "open-bound-cwnd": 4443, "open-cwnd": 4444, ...Object.fromEntries(LINKS_ASKED.map((l, k) => [l, 4434 + k])) };
+const SERVERS = { "": 4433, open: 4439, bound: 4440, "open-bound": 4441, "bound-cwnd": 4442, "open-bound-cwnd": 4443, "open-cwnd": 4444, rank: 4445, "open-bound-cwnd-rank": 4446, ...Object.fromEntries(LINKS_ASKED.map((l, k) => [l, 4434 + k])) };
 const LEVERS = {
   open: ["--want-skips-open"], bound: ["--congestion", "bbr-bound"], "open-bound": ["--want-skips-open", "--congestion", "bbr-bound"],
   "bound-cwnd": ["--congestion", "bbr-bound", "--begin-under-cwnd"], "open-bound-cwnd": ["--want-skips-open", "--congestion", "bbr-bound", "--begin-under-cwnd"],
   "open-cwnd": ["--want-skips-open", "--begin-under-cwnd"],
+  rank: ["--congestion", "bbr-bound", "--rank-by-want"],
+  "open-bound-cwnd-rank": ["--want-skips-open", "--congestion", "bbr-bound", "--begin-under-cwnd", "--rank-by-want", "--reset-unwanted"],
 };
 const KEYS = new Set(UNITS.map((a) => ARMS[a](LINKS_ASKED[0])[1]).concat(UNITS.flatMap((a) => LINKS_ASKED.map((l) => ARMS[a](l)[1]))));
 const serverLog = (key) => path.join(RUN, `server${key && "-" + key}.log`);
