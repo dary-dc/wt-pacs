@@ -281,10 +281,10 @@ is quoted as a phone's.
   `3ab256512` in `Carrier.kt`, the page's reader and the fake app; checked by the second run (5 of 5 `shared` visits at decode on exact, against 2 misses in 5 before). No contract
   clause catches it: in one JavaScript thread the fake app's reader always runs before its writer sees a credit, so
   the lap never happens there; the emulator's decode-on visits are its check.
-* **The app's UI thread carries every message of `port` and `shared`** (`Carrier.kt` posts each through the main
-  looper): a fifth of the UI thread during a fill on the emulator, which a phone's scroll would feel. Its fix row is
-  appended to the queue: whether `WebMessagePortCompat` may be posted to from the reader's thread, and if so the
-  same arms again.
+* **The app's UI thread carries every message of `port` and `shared`** (`Carrier.kt` posted each through the main
+  looper): a fifth of the UI thread during a fill on the emulator, which a phone's scroll would feel. Fixed in part at
+  `aeadd76c2`: the carrier posts from the relay's thread; the port still sends on the UI thread, about 1.1 s a GiB
+  (§Posting from the relay's thread).
 * **Android's scheme carrier is not built**: not a defect; named as not run (§The arms).
 
 ## Posting from the relay's thread (pre-registered 2026-12-25, before its counted run)
@@ -324,9 +324,34 @@ five rounds in its seeded order, 1 GiB a visit; the main threads a GiB decide, p
 Fixtures: one GitHub `ubuntu-24.04` runner's `android-36` emulator, as §Fixtures and limits; ratios between arms of
 one run, and between runs only as ratios, never a phone's time.
 
+### Results, run 51845614987 at `aeadd76c2`, 2026-12-25 (*measured*, one runner, ratios only)
+
+WebView `162.0.8232.0`; five rounds, 40 visits, no miss; every decode-on visit 896 of 896 frames exact. The main threads
+read apart in the fills' window (the UI thread is the app's thread whose tid is its pid), s a GiB, min–max over rounds
+(`main-threads-apart.txt`; before: the review's reading of run 51834925817, the same reading):
+
+| arm | decode | UI thread, before | UI thread, now | renderer's main, now | processor ratio to `wt`, before → now | peak PSS MiB, now |
+|---|---|---|---|---|---|---|
+| `port` | off | 1.90–2.00 | 1.08–1.14 | 0.36–0.38 | 1.22 → 1.18 | 374 |
+| `port` | on | 1.84–1.89 | 1.09–1.15 | 0.64–0.68 | 1.11 → 1.11 | 446 |
+| `shared` | off | 2.43–2.85 | 1.73–2.40 | 0.36–0.48 | 1.43 → 1.30 | 417 |
+| `shared` | on | 2.05–2.20 | 1.54–1.64 | 0.64–0.72 | 1.17 → 1.11 | 458 |
+| `wt`, `ws` | both | 0.05–0.08 | 0.05–0.08 | 0.34–0.71 | 1, 0.99–1.02 → 1, 0.99 | 272–366 |
+
+*Predictions.* P-off-1 fails as written for `port` (1.11, under the 1.5 it named) and holds for `shared` (1.82); the
+refutation it named (under 1.0) does not happen. So the hop was not free: the main looper's dispatch and the Java side
+of the port were about two fifths of `port`'s UI thread and a quarter of `shared`'s; the rest is the send that
+`AppWebMessagePort` puts on the UI thread itself. P-off-2 holds (no miss, every checked frame exact). P-off-3 holds.
+
+*Verdict (scope: one emulator, WebView 162, between runs as ratios).* The carrier posts from the relay's thread, which
+the port's source allows; the app's UI thread does not leave the path: about 1.1 s a GiB stays on it for `port` and
+1.6–1.8 for `shared`, the price of Android's port, against 0.06 for the page's own WebTransport, about a tenth of
+that thread during a fill at `port`'s 95–100 MB/s. No further fix is open to the app on this API: the send's thread is
+Chromium's. The ring's remaining share is its one notice a write, which RING-FEWER-NOTICES measures.
+
 ## Owed
 
-* The kit on the S23 (§On a phone), from a run at or after `3ab256512` (the kit of run 51829363867 carries the ring's
+* The kit on the S23 (§On a phone), from a run at or after `aeadd76c2` (the carrier off the main looper; `3ab256512` the ring fixed) (the kit of run 51829363867 carries the ring's
   defect). Nothing here ran on a phone.
 * Android's scheme carrier, if `port` and `shared` both fail the bar on the phone.
 * iOS's own WebTransport as an arm once a runner has iOS 26.4.
@@ -340,8 +365,10 @@ web view used, on an Android emulator and an iPhone simulator.
 
 On Android, the simplest link, a WebSocket on the phone's own loopback, cost the same as the page's own WebTransport:
 within a few percent, in both runs. Handing the frames to the page through Android's message port cost about the same
-in one run and a fifth more in the other, so it sits right at the 10 % line we set; it also keeps the app's main
-thread busy a sixth to a fifth of the time while frames flow, which a phone could feel as a less smooth scroll. Shared
+in one run and a fifth more in the other, so it sits right at the 10 % line we set; it also kept the app's main
+thread busy a sixth to a fifth of the time while frames flow, which a phone could feel as a less smooth scroll. Handing
+the frames over from the network thread instead cut that by about two fifths, to a tenth; the rest is Android's own
+work and cannot be moved by the app. Shared
 memory, which on paper copies least, cost the most: about 40 % more work at full speed, 17 % more with decoding.
 
 On the iPhone simulator, the app's own scheme cost the same as the loopback WebSocket. We could not compare it with the
