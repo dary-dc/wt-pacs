@@ -1,0 +1,308 @@
+t_us	event	frame	bytes	note
+4810	dial	-	-	conn=0 socket=0 src=10.78.0.2 bound=10.78.0.2
+6921	handshake	-	-	conn=0 1rtt
+6048	answered	-	-	socket=0
+7544	ask	0	-	conn=0
+10958	first_byte	0	-	-
+11534	last_byte	0	131080	-
+18000	monitor	-	-	default satisfied en0:wiredEthernet,en0:wiredEthernet
+18001	monitor	-	-	wiredEthernet satisfied en0:wiredEthernet,en0:wiredEthernet
+18002	monitor	-	-	other satisfied en0:wiredEthernet,en0:wiredEthernet
+114160	ask	1	-	conn=0
+115094	first_byte	1	-	-
+116863	last_byte	1	131080	-
+215448	ask	2	-	conn=0
+216228	first_byte	2	-	-
+219604	last_byte	2	131080	-
+238187	watch	-	-	-
+238188	watch	-	-	got message of size 108 on Fri Dec 25 21:49:24 2026
+238189	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+238189	watch	-	-	locks:  inits: 
+238190	watch	-	-	sockaddrs: <DST>
+238190	watch	-	-	 224.0.0.251
+238190	watch	-	-	-
+238191	watch	-	-	got message of size 108 on Fri Dec 25 21:49:24 2026
+238191	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+238191	watch	-	-	locks:  inits: 
+238191	watch	-	-	sockaddrs: <DST>
+238192	watch	-	-	 224.0.0.251
+238192	watch	-	-	-
+238192	watch	-	-	got message of size 108 on Fri Dec 25 21:49:24 2026
+238193	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+238193	watch	-	-	locks:  inits: 
+238193	watch	-	-	sockaddrs: <DST>
+238193	watch	-	-	 224.0.0.251
+238194	watch	-	-	-
+238194	watch	-	-	got message of size 108 on Fri Dec 25 21:49:24 2026
+238194	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+238194	watch	-	-	locks:  inits: 
+238194	watch	-	-	sockaddrs: <DST>
+238195	watch	-	-	 224.0.0.251
+310170	ask	3	-	conn=0
+310913	first_byte	3	-	-
+314964	last_byte	3	131080	-
+410374	ask	4	-	conn=0
+411092	first_byte	4	-	-
+412596	last_byte	4	131080	-
+513376	ask	5	-	conn=0
+514157	first_byte	5	-	-
+515864	last_byte	5	131080	-
+613332	ask	6	-	conn=0
+614180	first_byte	6	-	-
+615478	last_byte	6	131080	-
+708857	ask	7	-	conn=0
+709621	first_byte	7	-	-
+710926	last_byte	7	131080	-
+810084	ask	8	-	conn=0
+810840	first_byte	8	-	-
+812161	last_byte	8	131080	-
+914093	ask	9	-	conn=0
+914946	first_byte	9	-	-
+916188	last_byte	9	131080	-
+973020	watch	-	-	-
+973030	watch	-	-	got message of size 108 on Fri Dec 25 21:49:24 2026
+973031	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+973032	watch	-	-	locks:  inits: 
+973032	watch	-	-	sockaddrs: <DST>
+973033	watch	-	-	 224.0.0.251
+1001201	cpu	-	-	us=47823
+1009398	ask	10	-	conn=0
+1010880	first_byte	10	-	-
+1011361	last_byte	10	131080	-
+1109692	ask	11	-	conn=0
+1110468	first_byte	11	-	-
+1111707	last_byte	11	131080	-
+1210125	ask	12	-	conn=0
+1210893	first_byte	12	-	-
+1212244	last_byte	12	131080	-
+1311795	ask	13	-	conn=0
+1312577	first_byte	13	-	-
+1313891	last_byte	13	131080	-
+1411308	ask	14	-	conn=0
+1412165	first_byte	14	-	-
+1413415	last_byte	14	131080	-
+1512651	ask	15	-	conn=0
+1513427	first_byte	15	-	-
+1514686	last_byte	15	131080	-
+1612399	ask	16	-	conn=0
+1613140	first_byte	16	-	-
+1614506	last_byte	16	131080	-
+1709801	ask	17	-	conn=0
+1711107	first_byte	17	-	-
+1712249	last_byte	17	131080	-
+1811960	ask	18	-	conn=0
+1812840	first_byte	18	-	-
+1814115	last_byte	18	131080	-
+1912447	ask	19	-	conn=0
+1913210	first_byte	19	-	-
+1914629	last_byte	19	131080	-
+2003728	cpu	-	-	us=29321
+2011008	ask	20	-	conn=0
+2011969	first_byte	20	-	-
+2013185	last_byte	20	131080	-
+2114181	ask	21	-	conn=0
+2115054	first_byte	21	-	-
+2116533	last_byte	21	131080	-
+2213562	ask	22	-	conn=0
+2214453	first_byte	22	-	-
+2215799	last_byte	22	131080	-
+2244351	watch	-	-	-
+2244356	watch	-	-	got message of size 108 on Fri Dec 25 21:49:26 2026
+2244358	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+2244358	watch	-	-	locks:  inits: 
+2244359	watch	-	-	sockaddrs: <DST>
+2244359	watch	-	-	 224.0.0.251
+2244907	watch	-	-	-
+2244908	watch	-	-	got message of size 108 on Fri Dec 25 21:49:26 2026
+2244909	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+2244909	watch	-	-	locks:  inits: 
+2244910	watch	-	-	sockaddrs: <DST>
+2244910	watch	-	-	 224.0.0.251
+2245052	watch	-	-	-
+2245053	watch	-	-	got message of size 108 on Fri Dec 25 21:49:26 2026
+2245053	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+2245053	watch	-	-	locks:  inits: 
+2245054	watch	-	-	sockaddrs: <DST>
+2245054	watch	-	-	 224.0.0.251
+2245190	watch	-	-	-
+2245191	watch	-	-	got message of size 108 on Fri Dec 25 21:49:26 2026
+2245191	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+2245192	watch	-	-	locks:  inits: 
+2245192	watch	-	-	sockaddrs: <DST>
+2245193	watch	-	-	 224.0.0.251
+2277092	watch	-	-	-
+2277111	watch	-	-	got message of size 108 on Fri Dec 25 21:49:26 2026
+2277113	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+2277113	watch	-	-	locks:  inits: 
+2277114	watch	-	-	sockaddrs: <DST>
+2277114	watch	-	-	 224.0.0.251
+2277404	watch	-	-	-
+2277405	watch	-	-	got message of size 108 on Fri Dec 25 21:49:26 2026
+2277405	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+2277406	watch	-	-	locks:  inits: 
+2277406	watch	-	-	sockaddrs: <DST>
+2277406	watch	-	-	 224.0.0.251
+2277693	watch	-	-	-
+2277694	watch	-	-	got message of size 108 on Fri Dec 25 21:49:26 2026
+2277694	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+2277695	watch	-	-	locks:  inits: 
+2277695	watch	-	-	sockaddrs: <DST>
+2277695	watch	-	-	 224.0.0.251
+2277695	watch	-	-	-
+2277695	watch	-	-	got message of size 108 on Fri Dec 25 21:49:26 2026
+2277696	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+2277696	watch	-	-	locks:  inits: 
+2277696	watch	-	-	sockaddrs: <DST>
+2277696	watch	-	-	 224.0.0.251
+2308971	ask	23	-	conn=0
+2309633	first_byte	23	-	-
+2311014	last_byte	23	131080	-
+2412675	ask	24	-	conn=0
+2413525	first_byte	24	-	-
+2414863	last_byte	24	131080	-
+2514154	ask	25	-	conn=0
+2515001	first_byte	25	-	-
+2516283	last_byte	25	131080	-
+2615306	ask	26	-	conn=0
+2616046	first_byte	26	-	-
+2617500	last_byte	26	131080	-
+2714064	ask	27	-	conn=0
+2714773	first_byte	27	-	-
+2716234	last_byte	27	131080	-
+2808659	ask	28	-	conn=0
+2809510	first_byte	28	-	-
+2811001	last_byte	28	131080	-
+2914410	ask	29	-	conn=0
+2915139	first_byte	29	-	-
+2916564	last_byte	29	131080	-
+3002554	cpu	-	-	us=34053
+3012003	ask	30	-	conn=0
+3012712	first_byte	30	-	-
+3014261	last_byte	30	131080	-
+3113779	ask	31	-	conn=0
+3114512	first_byte	31	-	-
+3116203	last_byte	31	131080	-
+3211704	ask	32	-	conn=0
+3212725	first_byte	32	-	-
+3214259	last_byte	32	131080	-
+3310738	ask	33	-	conn=0
+3311463	first_byte	33	-	-
+3312819	last_byte	33	131080	-
+3409385	ask	34	-	conn=0
+3410716	first_byte	34	-	-
+3412593	last_byte	34	131080	-
+3515984	ask	35	-	conn=0
+3516754	first_byte	35	-	-
+3518253	last_byte	35	131080	-
+3614113	ask	36	-	conn=0
+3614828	first_byte	36	-	-
+3616472	last_byte	36	131080	-
+3709266	ask	37	-	conn=0
+3710072	first_byte	37	-	-
+3711522	last_byte	37	131080	-
+3813383	ask	38	-	conn=0
+3814184	first_byte	38	-	-
+3815823	last_byte	38	131080	-
+3908702	ask	39	-	conn=0
+3909463	first_byte	39	-	-
+3910995	last_byte	39	131080	-
+4004496	cpu	-	-	us=32862
+4010183	ask	40	-	conn=0
+4010856	first_byte	40	-	-
+4012442	last_byte	40	131080	-
+4111282	ask	41	-	conn=0
+4112116	first_byte	41	-	-
+4113775	last_byte	41	131080	-
+4210782	ask	42	-	conn=0
+4211521	first_byte	42	-	-
+4212976	last_byte	42	131080	-
+4309325	ask	43	-	conn=0
+4310073	first_byte	43	-	-
+4311598	last_byte	43	131080	-
+4411995	ask	44	-	conn=0
+4412731	first_byte	44	-	-
+4414301	last_byte	44	131080	-
+4509671	ask	45	-	conn=0
+4511116	first_byte	45	-	-
+4513434	last_byte	45	131080	-
+4613770	ask	46	-	conn=0
+4614662	first_byte	46	-	-
+4616235	last_byte	46	131080	-
+4708503	ask	47	-	conn=0
+4709276	first_byte	47	-	-
+4710733	last_byte	47	131080	-
+4810091	ask	48	-	conn=0
+4810918	first_byte	48	-	-
+4812580	last_byte	48	131080	-
+4913500	ask	49	-	conn=0
+4914271	first_byte	49	-	-
+4915941	last_byte	49	131080	-
+4977526	watch	-	-	-
+4977528	watch	-	-	got message of size 108 on Fri Dec 25 21:49:28 2026
+4977529	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+4977529	watch	-	-	locks:  inits: 
+4977529	watch	-	-	sockaddrs: <DST>
+4977529	watch	-	-	 224.0.0.251
+4977850	watch	-	-	-
+4977850	watch	-	-	got message of size 108 on Fri Dec 25 21:49:28 2026
+4977851	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+4977851	watch	-	-	locks:  inits: 
+4977851	watch	-	-	sockaddrs: <DST>
+4977851	watch	-	-	 224.0.0.251
+4978111	watch	-	-	-
+4978130	watch	-	-	got message of size 108 on Fri Dec 25 21:49:28 2026
+4978131	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+4978131	watch	-	-	locks:  inits: 
+4978131	watch	-	-	sockaddrs: <DST>
+4978131	watch	-	-	 224.0.0.251
+4978132	watch	-	-	-
+4978132	watch	-	-	got message of size 108 on Fri Dec 25 21:49:28 2026
+4978132	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+4978132	watch	-	-	locks:  inits: 
+4978133	watch	-	-	sockaddrs: <DST>
+4978133	watch	-	-	 224.0.0.251
+5001287	cpu	-	-	us=35271
+5014139	ask	50	-	conn=0
+5014949	first_byte	50	-	-
+5016347	last_byte	50	131080	-
+5114144	ask	51	-	conn=0
+5115003	first_byte	51	-	-
+5116733	last_byte	51	131080	-
+5212300	ask	52	-	conn=0
+5213123	first_byte	52	-	-
+5214993	last_byte	52	131080	-
+5311603	ask	53	-	conn=0
+5312368	first_byte	53	-	-
+5313822	last_byte	53	131080	-
+5411926	ask	54	-	conn=0
+5412668	first_byte	54	-	-
+5414249	last_byte	54	131080	-
+5509396	ask	55	-	conn=0
+5510222	first_byte	55	-	-
+5511705	last_byte	55	131080	-
+5613425	ask	56	-	conn=0
+5614644	first_byte	56	-	-
+5617835	last_byte	56	131080	-
+5714991	ask	57	-	conn=0
+5715695	first_byte	57	-	-
+5717241	last_byte	57	131080	-
+5813249	ask	58	-	conn=0
+5814001	first_byte	58	-	-
+5816357	last_byte	58	131080	-
+5911879	ask	59	-	conn=0
+5912616	first_byte	59	-	-
+5914287	last_byte	59	131080	-
+6000957	cpu	-	-	us=38431
+6011014	ask	60	-	conn=0
+6011906	first_byte	60	-	-
+6013500	last_byte	60	131080	-
+6114740	ask	61	-	conn=0
+6115465	first_byte	61	-	-
+6116951	last_byte	61	131080	-
+6211688	ask	62	-	conn=0
+6212632	first_byte	62	-	-
+6214232	last_byte	62	131080	-
+6311461	ask	63	-	conn=0
+6312249	first_byte	63	-	-
+6314048	last_byte	63	131080	-
+6314152	end	-	-	done twice=0 udp_rx=8592496 conns=1

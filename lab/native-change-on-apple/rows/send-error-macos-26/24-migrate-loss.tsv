@@ -1,0 +1,249 @@
+t_us	event	frame	bytes	note
+5682	dial	-	-	conn=0 socket=0 src=10.78.0.2 bound=10.78.0.2
+7884	handshake	-	-	conn=0 1rtt
+7035	answered	-	-	socket=0
+8703	ask	0	-	conn=0
+11754	first_byte	0	-	-
+12703	last_byte	0	131080	-
+19351	monitor	-	-	default satisfied en0:wiredEthernet,en0:wiredEthernet
+19352	monitor	-	-	wiredEthernet satisfied en0:wiredEthernet,en0:wiredEthernet
+19352	monitor	-	-	other satisfied en0:wiredEthernet,en0:wiredEthernet
+115223	ask	1	-	conn=0
+116058	first_byte	1	-	-
+118381	last_byte	1	131080	-
+216467	ask	2	-	conn=0
+217484	first_byte	2	-	-
+223027	last_byte	2	131080	-
+314087	ask	3	-	conn=0
+314876	first_byte	3	-	-
+318989	last_byte	3	131080	-
+415913	ask	4	-	conn=0
+418372	first_byte	4	-	-
+419116	last_byte	4	131080	-
+513180	ask	5	-	conn=0
+515686	first_byte	5	-	-
+518648	last_byte	5	131080	-
+613130	ask	6	-	conn=0
+614101	first_byte	6	-	-
+615309	last_byte	6	131080	-
+709419	ask	7	-	conn=0
+710295	first_byte	7	-	-
+711588	last_byte	7	131080	-
+814484	ask	8	-	conn=0
+815337	first_byte	8	-	-
+816664	last_byte	8	131080	-
+912040	ask	9	-	conn=0
+913087	first_byte	9	-	-
+914118	last_byte	9	131080	-
+1001791	cpu	-	-	us=58114
+1014578	ask	10	-	conn=0
+1015608	first_byte	10	-	-
+1016977	last_byte	10	131080	-
+1113281	ask	11	-	conn=0
+1114134	first_byte	11	-	-
+1115481	last_byte	11	131080	-
+1211677	ask	12	-	conn=0
+1213252	first_byte	12	-	-
+1216240	last_byte	12	131080	-
+1311059	ask	13	-	conn=0
+1311947	first_byte	13	-	-
+1313474	last_byte	13	131080	-
+1413359	ask	14	-	conn=0
+1414180	first_byte	14	-	-
+1415557	last_byte	14	131080	-
+1512088	ask	15	-	conn=0
+1512882	first_byte	15	-	-
+1514167	last_byte	15	131080	-
+1614057	ask	16	-	conn=0
+1614907	first_byte	16	-	-
+1615173	switch	16	-	sudo ifconfig feth0 inet 10.78.0.2 delete && sudo ifconfig feth0 down
+1616489	last_byte	16	131080	-
+1660340	watch	-	-	-
+1660344	watch	-	-	got message of size 135 on Fri Dec 25 21:52:56 2026
+1660345	watch	-	-	RTM_DELETE: Delete Route: len 135, pid: 0, seq 0, errno 0, flags:<CLONING,CONDEMNED>
+1660345	watch	-	-	locks:  inits: 
+1660346	watch	-	-	sockaddrs: <DST,GATEWAY,NETMASK>
+1660346	watch	-	-	 10.78.0.0 index: 12  (255) ffff ffff 37ff
+1660346	watch	-	-	-
+1660347	watch	-	-	got message of size 80 on Fri Dec 25 21:52:56 2026
+1660347	watch	-	-	RTM_DELADDR: address being removed from iface: len 80, metric 0, flags:<UP,CLONING>
+1660347	watch	-	-	sockaddrs: <NETMASK,IFP,IFA,BRD>
+1660348	watch	-	-	 255.255.255.0 index: 12 feth0:66.65.74.68.0.0 10.78.0.2 10.78.0.255
+1660348	watch	-	-	-
+1660348	watch	-	-	got message of size 72 on Fri Dec 25 21:52:56 2026
+1660349	watch	-	-	RTM_DELMADDR: multicast group membership removed from iface: len 72, 
+1660350	watch	-	-	sockaddrs: <GATEWAY,IFP,IFA>
+1660350	watch	-	-	 index: 0 1.0.5e.0.0.1 index: 12 feth0:66.65.74.68.0.0 224.0.0.1
+1683310	switch_exit	-	-	exit status: 0
+1711051	ask	17	-	conn=0
+1711203	send_error	-	-	socket=0 Can't assign requested address (os error 49)
+1711203	change	-	-	send_error src=10.78.0.2->10.78.1.2
+1711576	move	-	-	socket=1
+1711936	answered	-	-	socket=1
+1712406	first_byte	17	-	-
+1713600	last_byte	17	131080	-
+1815489	ask	18	-	conn=0
+1816323	first_byte	18	-	-
+1821153	last_byte	18	131080	-
+1911149	ask	19	-	conn=0
+1912021	first_byte	19	-	-
+1914290	last_byte	19	131080	-
+2001754	cpu	-	-	us=44154
+2010400	ask	20	-	conn=0
+2010842	first_byte	20	-	-
+2012490	last_byte	20	131080	-
+2111789	ask	21	-	conn=0
+2112366	first_byte	21	-	-
+2113269	last_byte	21	131080	-
+2211098	ask	22	-	conn=0
+2212106	first_byte	22	-	-
+2213275	last_byte	22	131080	-
+2310354	ask	23	-	conn=0
+2310929	first_byte	23	-	-
+2312469	last_byte	23	131080	-
+2410264	ask	24	-	conn=0
+2410832	first_byte	24	-	-
+2412644	last_byte	24	131080	-
+2509784	ask	25	-	conn=0
+2510503	first_byte	25	-	-
+2511672	last_byte	25	131080	-
+2605893	watch	-	-	-
+2605901	watch	-	-	got message of size 112 on Fri Dec 25 21:52:56 2026
+2605902	watch	-	-	RTM_IFINFO: iface status change: len 112, if# 12, flags:<BROADCAST,RUNNING,SIMPLEX,MULTICAST>
+2605902	watch	-	-	-
+2605903	watch	-	-	got message of size 108 on Fri Dec 25 21:52:57 2026
+2605903	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+2605903	watch	-	-	locks:  inits: 
+2605909	watch	-	-	sockaddrs: <DST>
+2605909	watch	-	-	 224.0.0.251
+2605950	watch	-	-	-
+2605951	watch	-	-	got message of size 108 on Fri Dec 25 21:52:57 2026
+2605951	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+2605951	watch	-	-	locks:  inits: 
+2605952	watch	-	-	sockaddrs: <DST>
+2605952	watch	-	-	 224.0.0.251
+2605952	watch	-	-	-
+2605953	watch	-	-	got message of size 108 on Fri Dec 25 21:52:57 2026
+2605985	watch	-	-	RTM_MISS: Lookup failed on this address: len 108, pid: 0, seq 0, errno 0, flags:<DONE>
+2605986	watch	-	-	locks:  inits: 
+2605986	watch	-	-	sockaddrs: <DST>
+2605986	watch	-	-	 224.0.0.251
+2610239	ask	26	-	conn=0
+2611191	first_byte	26	-	-
+2611874	last_byte	26	131080	-
+2708943	ask	27	-	conn=0
+2709978	first_byte	27	-	-
+2710927	last_byte	27	131080	-
+2811713	ask	28	-	conn=0
+2812371	first_byte	28	-	-
+2813086	last_byte	28	131080	-
+2910438	ask	29	-	conn=0
+2910827	first_byte	29	-	-
+2912470	last_byte	29	131080	-
+3001741	cpu	-	-	us=23174
+3015040	ask	30	-	conn=0
+3015961	first_byte	30	-	-
+3016276	last_byte	30	131080	-
+3116570	ask	31	-	conn=0
+3117489	first_byte	31	-	-
+3118683	last_byte	31	131080	-
+3210904	ask	32	-	conn=0
+3211722	first_byte	32	-	-
+3212994	last_byte	32	131080	-
+3309812	ask	33	-	conn=0
+3311051	first_byte	33	-	-
+3312424	last_byte	33	131080	-
+3411142	ask	34	-	conn=0
+3411900	first_byte	34	-	-
+3413229	last_byte	34	131080	-
+3512620	ask	35	-	conn=0
+3513345	first_byte	35	-	-
+3514642	last_byte	35	131080	-
+3613647	ask	36	-	conn=0
+3614400	first_byte	36	-	-
+3616454	last_byte	36	131080	-
+3709595	ask	37	-	conn=0
+3710487	first_byte	37	-	-
+3712020	last_byte	37	131080	-
+3812802	ask	38	-	conn=0
+3813568	first_byte	38	-	-
+3814746	last_byte	38	131080	-
+3909730	ask	39	-	conn=0
+3910503	first_byte	39	-	-
+3911973	last_byte	39	131080	-
+4001938	cpu	-	-	us=28579
+4015059	ask	40	-	conn=0
+4015771	first_byte	40	-	-
+4017059	last_byte	40	131080	-
+4112863	ask	41	-	conn=0
+4113754	first_byte	41	-	-
+4116170	last_byte	41	131080	-
+4210215	ask	42	-	conn=0
+4210956	first_byte	42	-	-
+4212219	last_byte	42	131080	-
+4311573	ask	43	-	conn=0
+4312367	first_byte	43	-	-
+4313711	last_byte	43	131080	-
+4413671	ask	44	-	conn=0
+4414452	first_byte	44	-	-
+4415961	last_byte	44	131080	-
+4515452	ask	45	-	conn=0
+4516215	first_byte	45	-	-
+4517549	last_byte	45	131080	-
+4611240	ask	46	-	conn=0
+4611992	first_byte	46	-	-
+4613655	last_byte	46	131080	-
+4712004	ask	47	-	conn=0
+4712804	first_byte	47	-	-
+4714303	last_byte	47	131080	-
+4812759	ask	48	-	conn=0
+4813600	first_byte	48	-	-
+4815042	last_byte	48	131080	-
+4911598	ask	49	-	conn=0
+4912436	first_byte	49	-	-
+4913742	last_byte	49	131080	-
+5003446	cpu	-	-	us=29944
+5012615	ask	50	-	conn=0
+5013339	first_byte	50	-	-
+5014860	last_byte	50	131080	-
+5111097	ask	51	-	conn=0
+5113275	first_byte	51	-	-
+5119596	last_byte	51	131080	-
+5214162	ask	52	-	conn=0
+5214911	first_byte	52	-	-
+5216335	last_byte	52	131080	-
+5312975	ask	53	-	conn=0
+5313763	first_byte	53	-	-
+5315198	last_byte	53	131080	-
+5414417	ask	54	-	conn=0
+5415189	first_byte	54	-	-
+5416572	last_byte	54	131080	-
+5509079	ask	55	-	conn=0
+5510069	first_byte	55	-	-
+5513191	last_byte	55	131080	-
+5613040	ask	56	-	conn=0
+5614401	first_byte	56	-	-
+5616809	last_byte	56	131080	-
+5714983	ask	57	-	conn=0
+5715744	first_byte	57	-	-
+5717046	last_byte	57	131080	-
+5810633	ask	58	-	conn=0
+5811402	first_byte	58	-	-
+5812748	last_byte	58	131080	-
+5913808	ask	59	-	conn=0
+5914640	first_byte	59	-	-
+5916071	last_byte	59	131080	-
+6000846	cpu	-	-	us=35075
+6014565	ask	60	-	conn=0
+6015298	first_byte	60	-	-
+6016713	last_byte	60	131080	-
+6113673	ask	61	-	conn=0
+6114439	first_byte	61	-	-
+6116030	last_byte	61	131080	-
+6210093	ask	62	-	conn=0
+6211127	first_byte	62	-	-
+6213537	last_byte	62	131080	-
+6311978	ask	63	-	conn=0
+6312734	first_byte	63	-	-
+6314354	last_byte	63	131080	-
+6314427	end	-	-	done twice=0 udp_rx=8598897 conns=1

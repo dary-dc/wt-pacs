@@ -35,7 +35,7 @@ def summary(round_, rows):
     whole = {r[2]: r[3] for r in rows if r[1] == "last_byte"}
     deladdr = next((r for r in rows if r[1] == "watch" and r[4].startswith("RTM_DELADDR") and r[0] >= (at or 0)), None)
     zero = deladdr and deladdr[0]
-    send_error = first(rows, "send_error", zero) if zero else None
+    send_error = first(rows, "send_error", at) if at is not None else None
     next_whole = first(rows, "last_byte", change[0]) if change else None
     end = next((r[4] for r in rows if r[1] == "end"), "none")
     fields = dict(f.split("=", 1) for f in end.split()[1:] if "=" in f)
