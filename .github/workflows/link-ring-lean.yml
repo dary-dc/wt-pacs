@@ -152,6 +152,9 @@ jobs:
       - if: always()
         run: |
           python3 lab/viewer-shell/verdict.py --android-delta 1 out/rows.jsonl || true
+          # The link each visit ran, as the shell chose it by the WebView's flag: the row's label is the one asked.
+          python3 -I -c "import json, re, sys
+          for l in open(sys.argv[1]): print(*[json.loads(l)[k] for k in ('runtime', 'link', 'round', 'visit')], *sorted(set(re.findall(r'\"link\": ?\"(\w+)\"', l))))" out/rows.jsonl || true
           cp emulator.log webview-apk.sha256 out/ 2> /dev/null || true
           timeout 60 adb logcat -d -b crash > out/logcat-crash.txt 2>&1 || true
           timeout 60 adb logcat -d > out/logcat.txt 2>&1 || true
