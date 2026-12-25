@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 05:13 UTC
-heartbeat: 2026-12-25 06:38 UTC
+heartbeat: 2026-12-25 06:49 UTC
 by: Q24uj363
-outputs: claude/fill-not-asked-again-flake 250020a65
+outputs: claude/fill-not-asked-again-flake dc8b8353f
 
 ## Resume
 
+2026-12-25 06:49 UTC: fix pushed (page waits for the last frame within 3 s, red on re-dial; mutants local); fourth run (fixed page, 800 pages) on this branch; next: read it, line doc, gate, draft PR into claude/release-v0
 2026-12-25 06:38 UTC: waiting on run 51739665805 (third: pause position, 300 a leg); next: artifacts to raw/fill-stops-after-ask-3.jsonl, decide, PR
 2026-12-25 06:28 UTC: run 2 (51734628239): 0 red of 1600, WT pause max 295 ms; third protocol pushed (pause position); next: read the third ask-during-fill-loop run, then decide and finish
 2026-12-25 06:01 UTC: waiting on run 51734628239 (gate order, 800 pages a leg); gate history scan: 1 red of 63 gate runs that reached the page since 12-23; next: artifacts, pauses, decide
