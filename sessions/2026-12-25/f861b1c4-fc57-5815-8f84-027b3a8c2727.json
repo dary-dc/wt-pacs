@@ -1,0 +1,28 @@
+{
+ "input": 341,
+ "read": 25606580,
+ "w5m": 0,
+ "w1h": 207101,
+ "out": 90039,
+ "requests": 179,
+ "side_requests": 0,
+ "start_load": 44235,
+ "peak_context": 236512,
+ "idle_over_5m": 3,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 8.5803,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-25T14:28:08.288Z",
+ "through": "2026-12-25T15:32:10.407Z",
+ "session_id": "f861b1c4-fc57-5815-8f84-027b3a8c2727",
+ "line": "usage: 179 requests (0 subagent), read 25607k, write 0 5m + 207k 1h, input 341, output 90k, start load 44k, peak context 237k, 0 misses (0 rewritten), 3 waits over 5 min, 0 compactions, ~$8.58 at list price, claude-opus-5-5, through 2026-12-25 15:32 UTC",
+ "branch": "claude/zero-rtt-server-cost",
+ "remote_session": "cse_01BSzJmzW7obSKNj6DmD3eJ3",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
