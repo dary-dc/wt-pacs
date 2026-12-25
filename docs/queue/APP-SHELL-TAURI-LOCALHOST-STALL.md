@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 01:18 UTC
-heartbeat: 2026-12-25 02:04 UTC
+heartbeat: 2026-12-25 02:24 UTC
 by: eW3PtHvc
 outputs: claude/app-shell-tauri-arm 231dfd91b, draft PR 847
 
 ## Resume
 
+2026-12-25 02:24 UTC: counted run 51701275023: stock step running since 01:34 (02:30 now), longer than predicted; next: rows into docs/native/evidence/viewer-in-tauri/stall-51701275023-231dfd91b/
 2026-12-25 02:04 UTC: counted run 51701275023 still in stock visits (02:05); next: rows into docs/native/evidence/viewer-in-tauri/stall-51701275023-231dfd91b/
 2026-12-25 01:54 UTC: counted run 51701275023 still in stock visits; local gate stops at check_links on 3 links that fail the same on claude/release-v0 2b7610d05 (pre-existing); next: rows into docs/native/evidence/viewer-in-tauri/stall-51701275023-231dfd91b/
 2026-12-25 01:44 UTC: counted run 51701275023 in its stock visits; gate running locally at 231dfd91b; next: rows into docs/native/evidence/viewer-in-tauri/stall-51701275023-231dfd91b/, verdict.py, served/written pairing
