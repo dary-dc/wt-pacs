@@ -88,6 +88,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | WKWEBVIEW-PAINT-STEPS-REVIEW | 12-25 02:20 | WKWEBVIEW-PAINT-STEPS done | blind, §Reviews; not merged | 12-29 20:00 |
 | WKWEBVIEW-PAINT-STEPS-FIX (appended by WKWEBVIEW-PAINT-STEPS-REVIEW, 12-25: B1, the reader's controls wait on the dial) | 12-25 03:55 | — | `claude/app-features-by-route` (the correction); a new branch from `claude/release-v0` (the viewer) | 12-29 12:00 |
 | WKWEBVIEW-PAINT-STEPS-FIX-REVIEW | 12-25 03:55 | WKWEBVIEW-PAINT-STEPS-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
+| WKWEBVIEW-PAINT-STEPS-FIX-2 (appended by WKWEBVIEW-PAINT-STEPS-FIX-REVIEW, 12-25: B1, an early step undone in the on-demand preset) | 12-25 05:05 | — | `claude/viewer-controls-early` (pulled first); `claude/app-features-by-route` (the wording) | 12-29 12:00 |
+| WKWEBVIEW-PAINT-STEPS-FIX-2-REVIEW | 12-25 05:05 | WKWEBVIEW-PAINT-STEPS-FIX-2 done | blind, §Reviews; not merged | 12-29 20:00 |
 | OLD-WEBVIEW-SLIDER (appended by APP-FEATURES-PROBE-2, 12-25: §6 item 13, no x86_64 WebView 120 to 123 in Chromium's snapshots) | 12-25 02:20 | APP-FEATURES-PROBE-2 done | `claude/app-features-by-route`, `lab/devices/features-probe/`, a dated section of `features-by-route/probe.md` | 12-29 12:00 |
 | OLD-WEBVIEW-SLIDER-REVIEW | 12-25 02:20 | OLD-WEBVIEW-SLIDER done | blind, §Reviews; not merged | 12-29 20:00 |
 | OLD-WEBVIEW-SLIDER-FIX (appended by OLD-WEBVIEW-SLIDER-REVIEW, 12-25: B1, the Android 15 preview images ship WebView 120 and 122) | 12-25 03:50 | — | `claude/app-features-by-route`, commits on PR 838 | 12-29 12:00 |
@@ -7759,6 +7761,14 @@ Blind, §Reviews: each round's beats and silences recomputed from the raw rows a
 ### WKWEBVIEW-PAINT-STEPS-FIX-REVIEW
 
 Blind, §Reviews: the correction in place against the rows, the test and its mutant rerun, the moved block read handler by handler. Ends "ready to merge: branch, commit" (each branch) or fix rows.
+
+### WKWEBVIEW-PAINT-STEPS-FIX-2 (appended by WKWEBVIEW-PAINT-STEPS-FIX-REVIEW, 2026-12-25)
+
+*Found:* `docs/queue/WKWEBVIEW-PAINT-STEPS-FIX-REVIEW/findings.md` B1: in the on-demand preset (order 6's, its status line `on demand`) the view paints frame 0 from the store by itself, and after the awaits `client/viewer/viewer.js:211` (`claude/viewer-controls-early` `aedcfc11b`) runs `showFrame(0)`; a key pressed while the dial is held now moves the view, and the page then moves it back to slice 1 (*measured*, the review's `ondemand-probe-1.mjs`, 2 of 2: `"2 / 8 · …"` then `"1 / 8"`). The fix's test runs the default preset and cannot see it. *Decides:* as WKWEBVIEW-PAINT-STEPS-FIX's, whether a first picture shown early can be stepped at once, now in every preset. *Plan, simplest first.* (1) On `claude/viewer-controls-early` (pulled first): `showFrame(0)` becomes `showFrame(view.current)`, nothing else (the review's probe: `"2 / 8"` kept, 2 of 2); what it removes is the page overriding the reader's slice. Ruled out if a reader's slice before the dial must not be asked on the wire (then name why). (2) `early-key-check.mjs` run in both presets (the default and `?preset=on-demand`, which waits for the first picture, not the fill, on the first load), the on-demand case checking the number still `2 / 8` once the slider shows; mutated (`showFrame(0)` back: the on-demand case fails; the block after the awaits: both fail). (3) On `claude/app-features-by-route`: "now fixed in the viewer" (Verdict 4, the owner's paragraph) worded as a change waiting for review, PR 862 (m1). `scripts/gate.sh` as far as the container runs it, named; CI's run read on PR 862. *Checked by:* the review rerunning both cases and both mutants.
+
+### WKWEBVIEW-PAINT-STEPS-FIX-2-REVIEW
+
+Blind, §Reviews: B1 and m1 closed, both presets' cases and their mutants rerun, nothing else changed. Ends "ready to merge: branch, commit" (each branch) or fix rows.
 
 ### OLD-WEBVIEW-SLIDER (appended by APP-FEATURES-PROBE-2, 2026-12-25)
 
