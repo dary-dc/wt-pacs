@@ -1,9 +1,11 @@
 /**
- * What the page shows when something fails, on series the check makes: a frame the decoder refuses and a frame whose
- * check fails are each named on the status line, their slice shown with no picture (the failed check marked NOT EXACT),
- * and the next slice shown; the painter's context lost names the loss, and the picture comes back exact once it is
- * restored; an AV1 view whose exact series is not found names it and shows no lossless button; a dialling link whose
- * transport file is not found leaves no unhandled rejection. docs/client/evidence/what-the-page-shows-on-failure.md
+ * What the page shows when something fails, on series the check makes, on a phone (412 px, touch) and at 800 px: a frame
+ * the decoder refuses and a frame whose check fails are each named in words on the status line, counting frames from 1,
+ * the fill ends saying one failed, their slice shows no picture under a mark over it that says why (NOT SHOWN, NOT EXACT)
+ * and a number that is final, and the next slice is shown; the painter's context lost names the loss, which leaves once
+ * the picture is back exact; an AV1 view whose exact series is not found names it and shows no lossless button; a
+ * dialling link to a series the host does not serve names the metadata's refusal, with no page error.
+ * docs/client/evidence/what-the-page-shows-on-failure.md
  *
  *   NODE_PATH=$(npm root -g) node client/viewer/failure-check.mjs
  */
@@ -78,9 +80,13 @@ const browser = await createRequire(import.meta.url)("playwright").chromium.laun
 const failures = [];
 const say = (label, ok, why) => ok || failures.push(`${label}: ${why}`);
 
-/** A fresh tab on `url`; `before(tab)` runs ahead of the visit. */
-async function tabOn(url, before = () => {}) {
-  const tab = await (await browser.newContext({ viewport: { width: 800, height: 600 } })).newPage();
+/** A phone's screen, its controls on a tap, and a narrow desktop's, whose status line is cut. */
+const SCREENS = [{ name: "412 px, touch", viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true }, { name: "800 px", viewport: { width: 800, height: 600 } }];
+
+/** A fresh tab on `url` on `screen`; `before(tab)` runs ahead of the visit. */
+async function tabOn(url, screen, before = () => {}) {
+  const { name, ...shape } = screen;
+  const tab = await (await browser.newContext(shape)).newPage();
   tab.errors = [];
   tab.on("pageerror", (e) => tab.errors.push(e.message));
   const ahead = before(tab);
@@ -88,64 +94,80 @@ async function tabOn(url, before = () => {}) {
   return Object.assign(tab, { ahead });
 }
 const text = (tab, id) => tab.$eval(`#${id}`, (el) => el.textContent);
+/** Element `id`'s text when it is drawn whole inside the window, else null. */
+const seen = (tab, id) => tab.$eval(`#${id}`, (el) => {
+  const r = el.getBoundingClientRect();
+  const whole = el.checkVisibility() && r.width > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && el.scrollWidth <= el.clientWidth + 1;
+  return whole ? el.textContent : null;
+});
 /** Until the status line matches `re`, or 20 s: its text then. */
 const statusOnce = (tab, re) => tab.waitForFunction((s) => new RegExp(s).test(document.getElementById("status").textContent), re.source, { timeout: 20_000 })
   .catch(() => {}).then(() => text(tab, "status"));
 
-/** Frame 0, the first slice, fails as `kind`: named on the status line, no picture under it, slice 2 shown after a step. */
-async function aFailedFirstSlice(label, served, named) {
-  const tab = await tabOn(served.url);
+/** Frame 0, the first slice, fails: named on the status line by `named`, its mark over the picture seen whole reading `marked`, its number final, slice 2 shown after a step. */
+async function aFailedFirstSlice(label, served, named, marked, screen) {
+  const tab = await tabOn(served.url, screen);
   const status = await statusOnce(tab, named);
-  say(label, named.test(status), `the status line does not name frame 0's failure: ${status}`);
-  say(label, (await text(tab, "number")).endsWith("…"), `slice 1 claims a picture: "${await text(tab, "number")}"`);
-  const mark = await tab.$eval("#mark", (el) => ({ className: el.className, text: el.textContent }));
+  say(label, named.test(status), `the status line does not name frame 1's failure: ${status}`);
+  say(label, /· fill \d+ ms, 1 failed/.test(status), `the fill does not end saying one failed: ${status}`);
+  // A desktop has no number over the picture: its status line's `frame 1 of 3` and its slider say where the hand is.
+  const number = screen.hasTouch ? await seen(tab, "number") : "1 / 3";
+  say(label, number === "1 / 3", `slice 1's number is not seen final: "${number ?? `unseen: ${await text(tab, "number")}`}"`);
+  if (process.env.SHOTS) await tab.screenshot({ path: `${process.env.SHOTS}/${label.replace(/\W+/g, "-")}.png` });
+  const mark = await seen(tab, "mark");
+  say(label, marked.test(mark ?? ""), `slice 1's failure is not seen over the picture: "${mark ?? `unseen: ${await text(tab, "mark")}`}"`);
   await tab.keyboard.press("ArrowRight");
   await tab.waitForFunction(() => document.getElementById("number").textContent === "2 / 3", null, { timeout: 10_000 })
     .catch(async () => say(label, false, `slice 2 was not shown after a step: "${await text(tab, "number")}"`));
+  say(label, (await text(tab, "mark")) === "", `slice 2 keeps slice 1's mark: "${await text(tab, "mark")}"`);
   say(label, !tab.errors.length, `page errors: ${tab.errors.join("; ")}`);
   await tab.context().close();
-  return mark;
 }
 
-const refused = await aFailedFirstSlice("a frame the decoder refuses", await host("refused", grey({ refused: true })), /received 2, .* · error: frame 0: \S/);
-say("a frame the decoder refuses", refused.text === "", `a mark on a frame never decoded: ${refused.text}`);
-const unchecked = await aFailedFirstSlice("a frame whose check fails", await host("unchecked", grey({ unchecked: true })), /not exact 1, .* · error: frame 0: not exact: /);
-say("a frame whose check fails", unchecked.className === "inexact" && unchecked.text.startsWith("NOT EXACT"), `the slice is not marked NOT EXACT: ${JSON.stringify(unchecked)}`);
-
+const refused = await host("refused", grey({ refused: true }));
+const unchecked = await host("unchecked", grey({ unchecked: true }));
 const ok = await host("ok", grey());
-{
-  const label = "the painter's context lost";
-  const tab = await tabOn(`${ok.url}?check=lost`);
-  const r = await (await tab.waitForFunction(() => globalThis.__viewerResult, null, { timeout: 60_000 })).jsonValue().catch((e) => ({ error: e.message }));
-  say(label, r.lost === "lost and restored", `the check could not lose it: ${r.lost ?? r.error}`);
-  say(label, /error: worker: painter: the WebGL2 context was lost/.test(r.status ?? ""), `the status line does not name the loss: ${r.status}`);
-  say(label, r.readbacks?.length === 4 && r.readbacks.every((b) => b.worst === 0), `the picture is not back exact once restored: ${JSON.stringify(r.readbacks ?? r)}`);
-  say(label, !tab.errors.length, `page errors: ${tab.errors.join("; ")}`);
-  await tab.context().close();
-}
-{
-  // The dial itself is not reached: a dialling link trusts the host's own certificate, which no CA here signs.
-  const label = "a dialling link whose transport file is not found";
-  const link = new URLSearchParams({ series: "absent", port: String(ok.udp), n: "3", size: "64x64", bits: "16", lossy: "8.8.10", fp: "0123456789abcdef" });
-  const tab = await tabOn(`${ok.url}?${link}`, (t) => t.waitForResponse((r) => r.url().endsWith("/wt/absent/dev-transport.json"), { timeout: 10_000 }).catch(() => null));
-  say(label, (await tab.ahead)?.status() === 404, "the transport file was not asked, or not refused");
-  await new Promise((r) => setTimeout(r, 1000));
-  // The metadata's refusal is unread until the dial settles: docs/client/evidence/what-the-page-shows-on-failure.md §Found.
-  const own = tab.errors.filter((e) => e.includes("dev-transport.json"));
-  say(label, !own.length, `the transport file's refusal went unhandled: ${own.join("; ")}`);
-  await tab.context().close();
-}
+const cut = JSON.parse(readFileSync(path.join(CUT, "metadata.json")));
+const view = await host("view", { meta: cut, frames: Array.from({ length: cut.frameCount }, (_, k) => path.join(CUT, `${String(k).padStart(3, "0")}.av1`)) });
 
-{
-  const label = "an AV1 view whose exact series is not found";
-  const meta = JSON.parse(readFileSync(path.join(CUT, "metadata.json")));
-  const frames = Array.from({ length: meta.frameCount }, (_, k) => path.join(CUT, `${String(k).padStart(3, "0")}.av1`));
-  const tab = await tabOn((await host("view", { meta, frames })).url);
-  const status = await statusOnce(tab, /error: refused: \/series\/cut\/metadata answered 404/);
-  say(label, /error: refused: \/series\/cut\/metadata answered 404/.test(status), `the status line does not name the missing pair: ${status}`);
-  say(label, await tab.$eval("#lossless", (el) => el.hidden), "the lossless button shows with no pair");
-  say(label, !tab.errors.length, `page errors: ${tab.errors.join("; ")}`);
-  await tab.context().close();
+for (const screen of SCREENS) {
+  const on = (what) => `${what}, ${screen.name}`;
+  await aFailedFirstSlice(on("a frame the decoder refuses"), refused, /received 2, .* · error: frame 1: undecodable: the decoder refused the codestream$/,
+    /^NOT SHOWN — undecodable: the decoder refused the codestream$/, screen);
+  await aFailedFirstSlice(on("a frame whose check fails"), unchecked, /not exact 1, .* · error: frame 1: not exact, not shown: htj2k gave \w+, not 0123456789abcdef; htj2k gave \w+$/,
+    /^NOT EXACT, not shown — htj2k gave \w+, not 0123456789abcdef; htj2k gave \w+$/, screen);
+  {
+    const label = on("the painter's context lost");
+    const tab = await tabOn(`${ok.url}?check=lost`, screen);
+    const r = await (await tab.waitForFunction(() => globalThis.__viewerResult, null, { timeout: 60_000 })).jsonValue().catch((e) => ({ error: e.message }));
+    say(label, r.lost === "lost and restored", `the check could not lose it: ${r.lost ?? r.error}`);
+    say(label, /error: worker: painter: the WebGL2 context was lost/.test(r.status ?? ""), `the status line does not name the loss: ${r.status}`);
+    say(label, r.readbacks?.length === 4 && r.readbacks.every((b) => b.worst === 0), `the picture is not back exact once restored: ${JSON.stringify(r.readbacks ?? r)}`);
+    say(label, !/error:/.test(r.restored ?? "error:"), `the loss stays on the status line once the picture is back: ${r.restored}`);
+    say(label, !tab.errors.length, `page errors: ${tab.errors.join("; ")}`);
+    await tab.context().close();
+  }
+  {
+    // The dial itself is not reached: a dialling link trusts the host's own certificate, which no CA here signs.
+    const label = on("a dialling link to a series the host does not serve");
+    const link = new URLSearchParams({ series: "absent", port: String(ok.udp), n: "3", size: "64x64", bits: "16", lossy: "8.8.10", fp: "0123456789abcdef" });
+    const tab = await tabOn(`${ok.url}?${link}`, screen, (t) => t.waitForResponse((r) => r.url().endsWith("/wt/absent/dev-transport.json"), { timeout: 10_000 }).catch(() => null));
+    say(label, (await tab.ahead)?.status() === 404, "the transport file was not asked, or not refused");
+    const status = await statusOnce(tab, /^error: refused: .*\/series\/absent\/metadata answered 404$/);
+    say(label, /^error: refused: .*\/series\/absent\/metadata answered 404$/.test(status), `the status line does not name the metadata's refusal: ${status}`);
+    await new Promise((r) => setTimeout(r, 1000));
+    say(label, !tab.errors.length, `page errors: ${tab.errors.join("; ")}`);
+    await tab.context().close();
+  }
+  {
+    const label = on("an AV1 view whose exact series is not found");
+    const tab = await tabOn(view.url, screen);
+    const status = await statusOnce(tab, /error: refused: \/series\/cut\/metadata answered 404/);
+    say(label, /error: refused: \/series\/cut\/metadata answered 404/.test(status), `the status line does not name the missing pair: ${status}`);
+    say(label, await tab.$eval("#lossless", (el) => el.hidden), "the lossless button shows with no pair");
+    say(label, !tab.errors.length, `page errors: ${tab.errors.join("; ")}`);
+    await tab.context().close();
+  }
 }
 
 await browser.close();
@@ -153,5 +175,5 @@ if (failures.length) {
   console.error(`failure-check: FAIL\n  ${failures.join("\n  ")}`);
   process.exit(1);
 }
-console.log("failure-check: a refused frame and a failed check named, their slice unpainted and the next one shown; a lost painter named and its picture back exact; a missing pair named; a dialling link's missing transport file left no unhandled rejection");
+console.log("failure-check, at 412 px with touch and at 800 px: a refused frame and a failed check named in words from frame 1, the fill ended counting them, their slice marked over the picture with a final number and the next one shown; a lost painter named and its error gone once its picture is back exact; a missing pair named; a dialling link to an unserved series refused by name, with no page error");
 process.exit(0);

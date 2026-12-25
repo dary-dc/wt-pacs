@@ -24,8 +24,9 @@ export async function run({ q, n, check, errors, report, rendererName, toggleCin
     for (let t0 = performance.now(); performance.now() - t0 < 2000 && !errors.some((e) => e.includes("painter"));) await new Promise((r) => setTimeout(r, 20));
     const status = document.getElementById("status").textContent;
     const after = await check("readbacks", { n });
+    const restored = document.getElementById("status").textContent;
     close();
-    return report({ lost, errors: [...errors], status, ...after });
+    return report({ lost, errors: [...errors], status, restored, ...after });
   }
   // Before the protocol asks anything of the downloader.
   const cache = await check("cache");

@@ -190,6 +190,22 @@ test("the fill of a series over the window ends with the window", () => {
   assert.deepEqual(events.filter(([t]) => t === "progress").at(-1)[1].total, 4);
 });
 
+/** A frame refused and a frame failing its check each end their part of the fill: it ends, and its progress says how many failed. */
+test("a fill with failed frames ends and counts them", () => {
+  const { c, events } = rig({ frames: 4 });
+  c.take(frame(0));
+  c.refused(1, "undecodable: the decoder refused the codestream");
+  c.take(frame(2));
+  assert.equal(c.fillMs, null);
+  const bad = frame(3);
+  bad.info.exact = false;
+  bad.info.reason = "htj2k gave 1, not 2";
+  c.take(bad);
+  assert.notEqual(c.fillMs, null);
+  const last = events.filter(([t]) => t === "progress").at(-1)[1];
+  assert.deepEqual([last.have, last.failed, last.total], [2, 2, 4]);
+});
+
 /**
  * The one order: the current frame, its group, then nearest first on each side; still, the two sides in turn, the later
  * first, a held group a frame nearer; moving, three ahead for each one behind, one behind from a window of three, a side
@@ -440,7 +456,7 @@ test("a frame checked false is withheld, never painted", async () => {
   assert.equal(c.store.has(1), false, "not stored");
   assert.ok(painted.every(({ f }) => f?.info !== bad.info), "never reaches the painter");
   assert.deepEqual(events.filter(([t]) => t === "withheld").at(-1)[1], { i: 1, reason: "htj2k gave 1, not 2", exact: false });
-  assert.deepEqual(events.filter(([t]) => t === "failed").at(-1)[1], { scope: "frame", i: 1, reason: "not exact: htj2k gave 1, not 2, not shown" });
+  assert.deepEqual(events.filter(([t]) => t === "failed").at(-1)[1], { scope: "frame", i: 1, reason: "not exact, not shown: htj2k gave 1, not 2" });
   assert.equal(c.seen.inexact, 1, "counted as not exact");
   c.show(2);
   c.show(1);

@@ -7,7 +7,7 @@ import { View } from "/client/view/view.js";
 import { fullScreenOn } from "/client/viewer/fullscreen.js";
 import { cacheOf, checkDial, dialOf } from "/client/viewer/dial-link.js";
 import { checkPair, deliveryOf, levelOn, pairOf, withExact } from "/client/viewer/pair.js";
-import { cacheText, labelOf, losslessAskable, lastError, markOf, numberOf, overlayText, panelOn, telemetryText, unfoldOnTap, withExtras } from "/client/viewer/screen.js";
+import { cacheText, labelOf, losslessAskable, lastError, markOf, numberOf, overlayText, panelOn, telemetryText, unfoldOnTap, withExtras, withheldMark } from "/client/viewer/screen.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
 import { touchOn } from "/client/viewer/touch.js";
 import { byAddress, choice, choose, deviceOf, download, fromOf, reportOf, send, shownAt, softwareRenderer, stepsOf, tabBytes } from "/client/viewer/telemetry.js";
@@ -54,19 +54,24 @@ let dial, preset;
 try {
   ({ preset, dial } = dialChecked(headTransport));
 } catch (e) {
-  refuse(e.message, hooks);
+  await refuse(e.message, hooks);
 }
 const booted = View.boot();
 /** Epoch ms of the page's start, for the lab's ledger: docs/client/evidence/view-worker-start.md §The view worker's start, timed. */
 const boot = {};
 let issuedAt = 0;
-const dialled = dial && await dialEarly(dial).catch((e) => ({ refused: `connect: ${e.message}` }));
-const served = await globalThis.viewerMetadata;
+const dialling = dial && dialEarly(dial).catch((e) => ({ refused: `connect: ${e.message}` }));
+// Read while the dial is tried, which a series the host does not serve may never end.
+const served = await globalThis.viewerMetadata.catch((e) => {
+  if (dialling) dialling.then((d) => d.downloader?.terminate());
+  return refuse(e.message, hooks);
+});
 boot.metadata = now();
+const dialled = await dialling;
 const delivery = dialled?.refused ? dialled : await delivered(q.get("delivery") ?? "view").catch((e) => ({ refused: e.message }));
 if (delivery.refused) {
   dialled?.downloader?.terminate();
-  refuse(delivery.refused, hooks);
+  await refuse(delivery.refused, hooks);
 }
 const meta = delivery.meta;
 const n = meta.frameCount;
@@ -83,8 +88,12 @@ document.body.classList.toggle("paired", meta.lossy !== undefined);
 // What the view's events write: declared before the view, which emits while it connects.
 let progress = { have: 0, total: n, seen: { exact: 0, inexact: 0, unchecked: 0, routes: {} }, fillMs: null };
 let shown = null;
+/** The slice withheld for good under the hand, when nothing is shown: its number is final. */
+let withheldAt = null;
 const errors = [];
 const errorsWhenShown = new Map();
+/** `errors.length` when the painter's context last came back. */
+let restoredAt = 0;
 let rendererName = "starting";
 let userVoi = null;
 let pose = FIT;
@@ -268,11 +277,11 @@ await hooks?.run({ n, decode: preset.decode, view, progress: () => progress, err
 
 // The opening's steps, in call order.
 
-/** Shows why the page does not open, tells a lab harness, and stops the page. */
+/** Shows why the page does not open, tells a lab harness, and stops the page: awaited, it never settles. */
 function refuse(why, hooks) {
   statusEl.textContent = `error: ${why}`;
   hooks?.report({ error: why });
-  throw new Error(why);
+  return new Promise(() => {});
 }
 /** The link's preset, and its dial, null for a link that does not dial or where the lab pins the transport; throws the first of the page's own refusals. */
 function dialChecked(transport) {
@@ -409,9 +418,10 @@ function viewEvents() {
       askOnce();
       status();
     },
-    withheld: (w) => unshown(null, w.exact === false ? markOf(w) : undefined),
+    withheld: (w) => unshown(null, withheldMark(w), w.i),
     waiting: () => unshown("waiting"),
-    failed: ({ scope, i, reason }) => fail(scope === "frame" ? `frame ${i}: ${reason}` : `${scope}: ${reason}`),
+    restored: () => ((restoredAt = errors.length), status()),
+    failed: ({ scope, i, reason }) => fail(scope === "frame" ? `frame ${i + 1}: ${reason}` : `${scope}: ${reason}`),
   };
 }
 function fail(why) {
@@ -419,9 +429,10 @@ function fail(why) {
   askOnce();
   status();
 }
-/** The slice under the hand has no picture: the label says why, and `mark` a check that failed. */
-function unshown(quality, mark = { className: "", text: "" }) {
+/** The slice under the hand has no picture: the label says why, `mark` the failure that withheld slice `at`. */
+function unshown(quality, mark = { className: "", text: "" }, at = null) {
   shown = null;
+  withheldAt = at;
   markEl.className = mark.className;
   markEl.textContent = mark.text;
   showQuality({ quality });
@@ -438,7 +449,7 @@ function showQuality({ quality, about }) {
   if (!overlayEl.hidden) overlayEl.textContent = about ? overlayText(about, quality, meta.lossy) : "";
 }
 function status() {
-  numberEl.textContent = numberOf(view?.current ?? 0, n, shown);
+  numberEl.textContent = numberOf(view?.current ?? 0, n, shown?.i ?? withheldAt);
   const soft = softwareRenderer(rendererName) ? " (software)" : "";
   const routes = Object.entries(progress.seen.routes).map(([p, k]) => `${p} ${k}`).join(", ") || "none yet";
   statusEl.textContent = [
@@ -450,8 +461,8 @@ function status() {
     `codec ${meta.codec ?? "htj2k"}`,
     `renderer ${rendererName}${soft}`,
     ...(shown?.firstShownMs != null ? [`first picture ${Math.round(shown.firstShownMs)} ms`] : []),
-    progress.fillMs !== null ? `fill ${Math.round(progress.fillMs)} ms` : preset.decode === 1 ? "on demand" : "filling",
-    ...[lastError(errors, shown, errorsWhenShown)].filter(Boolean).map((e) => `error: ${e}`),
+    progress.fillMs !== null ? `fill ${Math.round(progress.fillMs)} ms${progress.failed ? `, ${progress.failed} failed` : ""}` : preset.decode === 1 ? "on demand" : "filling",
+    ...[lastError(errors, shown, errorsWhenShown, restoredAt)].filter(Boolean).map((e) => `error: ${e}`),
   ].join(" · ");
 }
 function size() {
