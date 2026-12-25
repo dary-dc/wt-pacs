@@ -1,0 +1,28 @@
+{
+ "input": 209,
+ "read": 12601193,
+ "w5m": 0,
+ "w1h": 148913,
+ "out": 63345,
+ "requests": 109,
+ "side_requests": 0,
+ "start_load": 44234,
+ "peak_context": 178324,
+ "idle_over_5m": 2,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 4.9793,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-25T00:14:11.796Z",
+ "through": "2026-12-25T00:54:50.306Z",
+ "session_id": "180c9ced-4d50-53fe-ac0c-93a28c30dda6",
+ "line": "usage: 109 requests (0 subagent), read 12601k, write 0 5m + 149k 1h, input 209, output 63k, start load 44k, peak context 178k, 0 misses (0 rewritten), 2 waits over 5 min, 0 compactions, ~$4.98 at list price, claude-opus-5-5, through 2026-12-25 00:54 UTC",
+ "branch": "claude/pace-in-fours",
+ "remote_session": "cse_01BSzJmzSAS1HS9aTqR4WKJp",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
