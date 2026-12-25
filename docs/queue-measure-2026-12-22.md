@@ -1219,14 +1219,16 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | COMPUTER-RECEIVE-COST-REVIEW | 12-25 18:00 | COMPUTER-RECEIVE-COST done | blind, §Reviews; not merged | 12-29 23:00 |
 | PAGE-KEPT-WHOLE (the app-routes session, 12-25: the page kept whole over a native transport: the smallest app that is complete) | 12-25 16:40 | LINK-SHARE-OR-PASS-REVIEW done, LINK-RING-LEAN done, LINK-IPHONE-LEAN done, PAGE-THROUGH-OUR-PROXY done | `claude/page-kept-whole` from `claude/app-docs-gather`, the branches of those rows merged in; one evidence page; a draft PR into it | 12-29 12:00 |
 | PAGE-KEPT-WHOLE-REVIEW | 12-25 16:40 | PAGE-KEPT-WHOLE done | blind, §Reviews; not merged | 12-29 20:00 |
-| COPIES-SOCKET-TO-SCREEN (the app-routes session, 12-25: every copy of a frame from the socket to the screen, what each costs, which can go) | 12-25 20:40 | — | `claude/copies-socket-to-screen` from `claude/app-docs-gather`; one evidence page and a CI job; a draft PR into it | 12-28 12:00 |
-| COPIES-SOCKET-TO-SCREEN-REVIEW | 12-25 20:40 | COPIES-SOCKET-TO-SCREEN done | blind, §Reviews; not merged | 12-29 12:00 |
-| IPHONE-MEMORY-DOORS (the app-routes session, 12-25: every door by which an app's memory reaches our page's code on iOS, tried) | 12-25 20:40 | — | `claude/iphone-memory-doors` from `claude/app-docs-gather`; one evidence page, a CI job on the simulators; a draft PR into it | 12-28 12:00 |
-| IPHONE-MEMORY-DOORS-REVIEW | 12-25 20:40 | IPHONE-MEMORY-DOORS done | blind, §Reviews; not merged | 12-29 12:00 |
-| RING-FEWER-NOTICES (the app-routes session, 12-25: Android's shared memory without a message a write: does its total then beat the local socket's?) | 12-25 20:40 | LINK-RING-LEAN-FIX done, LINK-CARRIER-OFF-MAIN done | `claude/ring-fewer-notices` from `claude/app-docs-gather`, `claude/link-ring-lean` and `claude/link-total-cost` merged in; a CI job, one evidence page; a draft PR into it | 12-29 12:00 |
-| RING-FEWER-NOTICES-REVIEW | 12-25 20:40 | RING-FEWER-NOTICES done | blind, §Reviews; not merged | 12-29 20:00 |
-| COMPUTER-NATIVE-REASONS (the app-routes session, 12-25: every reason for, and against, a native transport and an app on computers, each checked) | 12-25 20:40 | — | `claude/computer-native-reasons` from `claude/app-docs-gather`; one evidence page, reading only; a draft PR into it | 12-28 12:00 |
-| COMPUTER-NATIVE-REASONS-REVIEW | 12-25 20:40 | COMPUTER-NATIVE-REASONS done | blind, §Reviews; not merged | 12-29 12:00 |
+| COPIES-SOCKET-TO-SCREEN (the app-routes session, 12-25: every copy of a frame from the socket to the screen, what each costs, which can go) | 12-25 20:30 | — | `claude/copies-socket-to-screen` from `claude/app-docs-gather`; one evidence page and a CI job; a draft PR into it | 12-28 12:00 |
+| COPIES-SOCKET-TO-SCREEN-REVIEW | 12-25 20:30 | COPIES-SOCKET-TO-SCREEN done | blind, §Reviews; not merged | 12-29 12:00 |
+| IPHONE-MEMORY-DOORS (the app-routes session, 12-25: every door by which an app's memory reaches our page's code on iOS, tried) | 12-25 20:30 | — | `claude/iphone-memory-doors` from `claude/app-docs-gather`; one evidence page, a CI job on the simulators; a draft PR into it | 12-28 12:00 |
+| IPHONE-MEMORY-DOORS-REVIEW | 12-25 20:30 | IPHONE-MEMORY-DOORS done | blind, §Reviews; not merged | 12-29 12:00 |
+| RING-FEWER-NOTICES (the app-routes session, 12-25: Android's shared memory without a message a write: does its total then beat the local socket's?) | 12-25 20:30 | LINK-RING-LEAN-FIX done, LINK-CARRIER-OFF-MAIN done | `claude/ring-fewer-notices` from `claude/app-docs-gather`, `claude/link-ring-lean` and `claude/link-total-cost` merged in; a CI job, one evidence page; a draft PR into it | 12-29 12:00 |
+| RING-FEWER-NOTICES-REVIEW | 12-25 20:30 | RING-FEWER-NOTICES done | blind, §Reviews; not merged | 12-29 20:00 |
+| COMPUTER-NATIVE-REASONS (the app-routes session, 12-25: every reason for, and against, a native transport and an app on computers, each checked) | 12-25 20:30 | — | `claude/computer-native-reasons` from `claude/app-docs-gather`; one evidence page, reading only; a draft PR into it | 12-28 12:00 |
+| COMPUTER-NATIVE-REASONS-REVIEW | 12-25 20:30 | COMPUTER-NATIVE-REASONS done | blind, §Reviews; not merged | 12-29 12:00 |
+| NATIVE-LIBS-16K-PAGES (the app-routes session, 12-25: our Android libraries are not built for 16 KB memory pages) | 12-25 20:30 | — | `claude/native-libs-16k-pages` from `claude/app-docs-gather`; the build lines, a check in each job, a line in the app's document; a draft PR into it | 12-28 12:00 |
+| NATIVE-LIBS-16K-PAGES-REVIEW | 12-25 20:30 | NATIVE-LIBS-16K-PAGES done | blind, §Reviews; not merged | 12-29 12:00 |
 | NATIVE-GAIN-ANDROID (the app-routes session, 12-25: what our own transport still gains on Android over today's page) | 12-25 14:45 | — | `claude/native-gain-android` from `claude/release-v0`; an emulator cell and one evidence page; a draft PR into it | 12-28 20:00 |
 | NATIVE-GAIN-ANDROID-REVIEW | 12-25 14:45 | NATIVE-GAIN-ANDROID done | blind, §Reviews; not merged | 12-29 20:00 |
 | PAGE-DIALS-AT-CHANGE (NATIVE-GAIN-ANDROID, 12-25: the page waited 1-3 s on a session the web view kept after Wi-Fi went, though it had seen cellular) | 12-25 16:40 | — | `claude/page-dials-at-change` from `claude/release-v0`; a draft PR into it | 12-28 20:00 |
@@ -9728,3 +9730,11 @@ As §Reviews.
 ### COMPUTER-NATIVE-REASONS-REVIEW
 
 As §Reviews; also try to refute reason 1 by the file count and open every quoted page.
+
+### NATIVE-LIBS-16K-PAGES (the app-routes session, 2026-12-25)
+
+*Found:* `docs/queue/PHONE-SITTING-A-2026-12-25.md` §A3, the second visit: Android 16 on the phone shows an "App Compatibility" notice over the Compose trial at every launch, because `libcompose_app_core.so` and `libdecode.so` have LOAD segments not aligned to 16 KB (it also names `libandroidx.graphics.path.so` and `libjnidispatch.so`, "Unknown error"). The notice covers the picture, and an app store may refuse such a library. *Decides:* only that no native library of ours, in any Android trial, is built so. *Plan, simplest first:* quote the official page on 16 KB pages (which systems and NDK versions, the linker's flag, the stores' rule with its date); find why ours are not aligned (the NDK version, `cargo`'s linker arguments, the decoder's CMake); the one flag in the one place each build shares, for the page-kept shell, the lean ring, Compose, React Native, Flutter, Tauri and the all-Rust app; libraries of others: a version that is aligned, or named as owed. A check in each job reads every `.so` of the APK with `readelf -l` and fails by the library's name; its mutant is the flag taken out. Then one emulator run with a 16 KB system image, the picture exact and no notice. Say in one line whether the phone's costs of §A3 could move by it; do not measure that here.
+
+### NATIVE-LIBS-16K-PAGES-REVIEW
+
+As §Reviews.
