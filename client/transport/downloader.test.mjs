@@ -2697,7 +2697,7 @@ async function carriersWorld(name, quic, tcp, survival = { stallMs: 60_000, redi
   await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport: of("fakeQuic"), fallback: of("fakeTcp"), survival } } });
   await onmessage({ data: { kind: "dial", url: "https://pacs.invalid:4433/", certHash: "ab" } });
   await onmessage({ data: { kind: "ask", index: 0 } });
-  for (let n = 0; n < 50 && !posted.some((m) => m.kind === "frame" || m.kind === "failed"); n++) await new Promise((r) => setTimeout(r, 10));
+  for (let n = 0; n < 500 && !posted.some((m) => m.kind === "frame" || m.kind === "failed"); n++) await new Promise((r) => setTimeout(r, 10));
   await new Promise((r) => setTimeout(r, 20));
   return w;
 }

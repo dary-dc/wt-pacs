@@ -100,9 +100,13 @@ reason on the status line, hidden there and past the cut at 800 px. Each is owed
 reason where a withheld slice's shows, the missing pair's in the quality label.
 
 **The downloader test's one failure in 24 (measured).** `downloader.test.mjs` failed once beside a release build, its
-line lost. Under 8 busy loops on the 4 cores it failed 1 run in 18: `both down` read the failure of an earlier test's
+line lost. Under 8 busy loops on the 4 cores it failed 2 runs in 20, each time `both down` reading the failure of an earlier test's
 world, `decoder 1 answered nothing in 10000 ms`. Two worlds (*start on need*, *a crash is recovered*) left hand-fed
 decoders owing frames; 10 s later their deadline posted into the shared message list about 0.4 s before `both down`
 read it, so load decides the order. The IndexedDB test's 3 s stand-in is not the cause: that test took 23–40 ms, loaded
 or not. Fixed in the test: both worlds answer what they owe before they end; no late deadline fires after it (read by a
-line printed at each, three runs). Loaded reruns: see the work's status.
+line printed at each, three runs). Loaded again, one run in 11 failed a second way: *a silent session* found its world
+still on its first dial, the world's wait for a frame capped at 500 ms; the cap is now 5 s, which only a world that
+posts nothing waits out (none does: the longest waited 150 ms). With both, 20 of 20 loaded runs passed. Raising the
+same cap in the other world's helper made *all 11 frames decoded* fail 3 runs in 5 and was undone. Fixtures: the
+container of §Method, node 22.24.0; the load a stand-in for a build, not the reviewer's build itself.
