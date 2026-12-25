@@ -106,12 +106,12 @@ jobs:
           # The same script for arm64-v8a, as app-shell-phone-cell.yml makes it.
           sed -e 's/x86_64-linux-android24/aarch64-linux-android24/g' -e 's/ANDROID_ABI=x86_64/ANDROID_ABI=arm64-v8a/' \
             -e "s/^cpu_family = 'x86_64'/cpu_family = 'aarch64'/" -e "s/^cpu = 'x86_64'/cpu = 'aarch64'/" \
-            lab/compose-app/core/decoders.sh > /tmp/decoders-arm64.sh
+            lab/compose-app/core/decoders.sh > lab/compose-app/core/decoders-arm64.sh
           # ndk, abi, arch: each set of libraries in /tmp/libs/<ndk>/<abi>, its own target directory per NDK.
           for set in "$NDK_VERSION:x86_64:x86_64" "$NDK_VERSION:arm64-v8a:aarch64" "$CONTROL_NDK_VERSION:x86_64:x86_64"; do
             IFS=: read -r ndk abi arch <<<"$set"
             NDK="$ANDROID_HOME/ndk/$ndk" BIN="$ANDROID_HOME/ndk/$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin"
-            script=lab/compose-app/core/decoders.sh && [[ $arch == aarch64 ]] && script=/tmp/decoders-arm64.sh
+            script=lab/compose-app/core/decoders.sh && [[ $arch == aarch64 ]] && script=lab/compose-app/core/decoders-arm64.sh
             NDK="$NDK" PATH="/tmp/venv/bin:$PATH" bash "$script" android "/tmp/decoders-$ndk-$abi"
             triple=$arch-linux-android env_triple=${arch}_linux_android
             (cd lab && env "CC_$env_triple=$BIN/${triple}24-clang" "AR_$env_triple=$BIN/llvm-ar" \
