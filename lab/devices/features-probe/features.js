@@ -62,6 +62,44 @@ async function webTransport() {
   return out;
 }
 
+/** The product's client against the product's server: frames 0.. of series-hashes.json, each SHA-256 compared. */
+async function seriesFrames(url, certHex) {
+  const { TransportSession } = await import("./session.js");
+  const hashes = await fetch("series-hashes.json").then((r) => r.json());
+  const opened = performance.now();
+  let session;
+  try {
+    session = await TransportSession.connect(url, certHex, { dialMs: 30_000 });
+  } catch (e) {
+    return { ready: false, ...error(e), afterMs: Math.round(performance.now() - opened) };
+  }
+  const out = { ready: true, dialMs: Math.round(performance.now() - opened), exactFrames: 0, bytes: 0 };
+  try {
+    for (const [i, hash] of hashes.entries()) {
+      const { bytes } = await session.requestFrame(i);
+      const hex = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map((b) => b.toString(16).padStart(2, "0")).join("");
+      if (hex !== hash) return { ...out, inexactFrame: i };
+      out.exactFrames++;
+      out.bytes += bytes.length;
+    }
+    return { ...out, exact: true };
+  } catch (e) {
+    return { ...out, failedFrame: out.exactFrames, ...error(e) };
+  } finally {
+    session.close();
+  }
+}
+
+async function series() {
+  const url = q.get("series");
+  if (!url) return { asked: false };
+  if (typeof WebTransport !== "function") return { constructor: "absent" };
+  const hex = [...atob(q.get("hash") ?? "")].map((c) => c.charCodeAt(0).toString(16).padStart(2, "0")).join("");
+  const out = { withHashes: await timeout(600_000, settle(seriesFrames(url, hex))) };
+  if (!out.withHashes?.ready) out.byTrust = await timeout(600_000, settle(seriesFrames(url, "")));
+  return out;
+}
+
 async function storage() {
   const s = navigator.storage;
   if (!s) return { storageManager: "absent" };
@@ -142,7 +180,7 @@ async function beacon() {
   return { sendBeacon, sendBeaconArrived, keepalive, keepaliveArrived: await settle(seen(`${token}-k`)) };
 }
 
-const CASES = { av1, webTransport, storage, fullscreen, beacon, kept: () => kept(true) };
+const CASES = { av1, webTransport, series, storage, fullscreen, beacon, kept: () => kept(true) };
 
 async function run() {
   const row = {

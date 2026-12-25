@@ -152,7 +152,7 @@ test server but then gave up, while Android and Chrome used the same server fine
 our real server), and anything on iOS 27, which GitHub's machines do not have yet. Nothing here says how fast a phone
 is; that needs a real phone.
 
-## Protocol 2, WebTransport in WKWebView against the product's server: pre-registered 2026-12-25 02:00 UTC
+## Protocol 2, WebTransport in WKWebView against the product's server: pre-registered 2026-12-25 01:23 UTC
 
 *By the session that builds and runs it, before any counted run; its commit is cited in the result. Behaviour only, as
 the first protocol: nothing from it is an iPhone's time.*
