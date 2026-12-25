@@ -26,6 +26,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { order } from "../../../order.mjs";
 import { throttleTree } from "../../../scripts/cpu_throttle.mjs";
+import { threadedGlue } from "../../../decode-threads/loader.js";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
@@ -102,7 +103,7 @@ const DAV1D = { codec: "av1", glue: "/lab/.av1-build/out/simd.js", wasm: "/lab/.
 const DELIVERED = { glue: "/client/decode/wasm/built/openjph/openjph.js", wasm: "/client/decode/wasm/built/openjph/openjph.wasm", dir: "/client/decode/wasm/built/openjph" };
 const OPENJPH = { glue: "/client/decode/wasm/vendor/openjph/openjphjs.js", wasm: "/client/decode/wasm/vendor/openjph/openjphjs.wasm", dir: "/client/decode/wasm/vendor/openjph" };
 /** One of lab/decode-bench/wasm/build.sh's variants by name (lab/av1/decode/htj2k-threads). */
-const built = (n) => ({ glue: `/lab/.openjph-build/wasm/${n}.js`, wasm: `/lab/.openjph-build/wasm/${n}.wasm`, dir: "/lab/.openjph-build/wasm" });
+const built = (n) => ({ glue: threadedGlue({ glue: `/lab/.openjph-build/wasm/${n}.js`, name: "OpenJPHModule" }), wasm: `/lab/.openjph-build/wasm/${n}.wasm`, dir: "/lab/.openjph-build/wasm" });
 /** What the store holds for a variant, and what connect is told: the product's own decoder choice. */
 function variantOf(set, name) {
   const a = set.variants[name];
