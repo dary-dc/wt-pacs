@@ -9149,7 +9149,8 @@ As §Reviews; also name what a reader would miss first in the version proposed.
 ### SIMPLIFY-NOW-REST (the coordinating session, 2026-12-25)
 
 SIMPLIFY-NOW's result follows the brief as it was before the owner's answers. *Plan, simplest first.* (1) `--hold-sessions` comes back as it was: the owner's yes was to `--fill-resumes-after-asks` alone, and the browser's phone arm still needs a dial that never settles. (2) Steps 6, 7 and 8 of the paragraph under SIMPLIFY-NOW that begins "*The owner, 12-25, to SIMPLIFY-NOW*". (3) `claude/uncalled-code` (PR 894, reviewed) touches `controller.js` and `view.js` too: merge it in first if the two conflict. (4) SIMPLIFY-NOW's own survivor: a test that claims `arrived`'s `wanted.delete`, or the line gone if the want's `clear` always covers it. Each step its own commit, each test mutated; before each removal, search for a user the list does not name. CI's gate on the PR's tip read, or named as not run.
+*Added 2026-12-25 by SIMPLIFY-NOW-REVIEW* (`docs/queue/SIMPLIFY-NOW-REVIEW/findings.md`; its B1 is step (1) here): (5) B2, `recycle()`'s `issueFill()` dropped survives the suite: a no-ask case in `aRecycleAsksOnlyWhatIsOwed` (the removed rig clause's "the remainder and nothing that arrived"), that mutant seen to fail, and `docs/ARCHITECTURE.md` §Recycling before the stall's "holds the two claims" kept true. (6) m1 `docs/defaults.md:32`'s `server.rs:390` to the line it names; m2 an address with two `ask=` in the fod test, first read, its mutant seen.
 
 ### SIMPLIFY-NOW-REST-REVIEW
 
-As §Reviews; `--hold-sessions` must be in the tree and its test must run.
+As §Reviews; `--hold-sessions` must be in the tree and its test must run; SIMPLIFY-NOW-REVIEW's B2, m1 and m2 closed, each mutant's failure seen.
