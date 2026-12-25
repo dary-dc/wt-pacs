@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 06:54 UTC
-heartbeat: 2026-12-25 07:00 UTC
+heartbeat: 2026-12-25 07:07 UTC
 by: E1JdVL5p
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Checked by: every "in release" verdict backed by a file-level comparison the tab
 
 ## Resume
 
+2026-12-25 07:07 UTC: 08:05 UTC: verdicts for 602-726 and 817-870 written (scratch); 729-812 in progress; next: table.md, then append the gather row for the forgotten ones
 2026-12-25 07:00 UTC: 07:35 UTC: comparison pushed (docs/queue/OPEN-PRS-NOTHING-LOST-1/content-by-*.{txt,json}, release 2b7610d05, PR 854 7a6c9b467); verdicts per PR being read from status files; next: table.md
 2026-12-25 06:59 UTC: 07:20 UTC: 150 open PRs >=600 listed; content compared file by file against claude/release-v0 (2b7610d05) and PR 854 head (7a6c9b467) in a scratch tool; next: per-PR verdicts from the status files, then table.md
 2026-12-25 06:54 UTC: claimed. Next: the brief.
