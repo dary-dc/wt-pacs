@@ -45,13 +45,14 @@ runs `native-plan.json`.
 | arm | client | server |
 | --- | --- | --- |
 | `NQ`, `NQ'` (reference, A/A) | `--arm quic`: raw QUIC on `wt-pacs/1`, the FoD control stream, a uni a frame (`docs/WIRE.md` §The raw QUIC mapping) | the series-server with `--raw-quic` |
-| `NQS` | `--arm quic-stop`: as `NQ`, and an ask first stops every media stream then open (`STOP_SENDING`), so what the fill had written is not sent; the remainder re-asked from its first frame not whole | as `NQ` |
+| `NQS` | `--arm quic-stop`: as `NQ`, and an ask first stops every media stream then open (`STOP_SENDING`), so what the fill had written is not sent; and any opened after it but the asked frame's, until the next fill; the remainder re-asked from its first frame not whole | as `NQ` |
 | `NH3` | `--arm h3`: hyperium `h3` on quinn, the fill shape of `fetch-session.ts` | the `lab-get` path |
 | `NH2` | `--arm h2`: the `h2` crate over tokio-rustls, `TCP_NODELAY`, the fill shape | nginx, as `H2` |
 | `NWS` | `--arm ws`: tungstenite over tokio-rustls, `TCP_NODELAY`; FoD as text, envelopes as binary | `--websocket`, as `WS` |
 
 Every native arm grants 6 MB a stream and 15 MB a connection (the HTTP/2 arm as its stream and connection windows),
-pins the certificate by SHA-256, and re-asks the fill's remainder on frame 40's head, as the downloader does. A frame is
+pins the certificate by SHA-256, and re-asks the fill's remainder as its browser counterpart does: `NQ` and `NWS` on
+frame 40's head, `NQS`, `NH3` and `NH2` on its last byte (the HTTP carrier hands a frame over only whole). A frame is
 checked byte for byte against `series.bin` (the browser arms decode it and check its samples). The row adds `client`,
 `clientCpuMs` (the client process's user and system time over the visit) and, on a plain visit, `CPU` (the client's
 and the server's). `--mutate ask-after-fill` holds a native jump's ask until the fill is whole (check 4); `digest`

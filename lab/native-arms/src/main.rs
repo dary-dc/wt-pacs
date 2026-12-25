@@ -107,7 +107,9 @@ async fn main() -> Result<()> {
     let at = |t: Instant| epoch0 + (t - t0).as_secs_f64() * 1e3;
     let (ask, asks) = mpsc::unbounded_channel();
     let (tell, mut seen) = mpsc::unbounded_channel();
-    let finishes_begun = matches!(arm.as_str(), "quic" | "ws");
+    // Our wire's server finishes every frame it began, and its head reaches the downloader before the frame does; an HTTP
+    // carrier hands a frame over only whole, so the downloader re-asks there on the asked frame's last byte.
+    let on_head = matches!(arm.as_str(), "quic" | "ws");
     let running = match arm.as_str() {
         "quic" => tokio::spawn(quic::run(dial, asks, tell, false)),
         "quic-stop" => tokio::spawn(quic::run(dial, asks, tell, true)),
@@ -141,10 +143,9 @@ async fn main() -> Result<()> {
             Seen::Head(i) => {
                 heads.insert(i);
                 // The downloader re-asks the fill's remainder on the asked frame's head: docs/WIRE.md §An ask during a fill.
-                if i == JUMP_TO && asked && !refilled {
+                if i == JUMP_TO && asked && on_head && !refilled {
                     refilled = true;
-                    let begun = |f: &u32| if finishes_begun { heads.contains(f) } else { last_byte.contains_key(f) };
-                    if let Some(from) = (0..=FILL_TO).find(|f| !begun(f)) {
+                    if let Some(from) = (0..=FILL_TO).find(|f| !heads.contains(f)) {
                         ask.send(Ask::Fill { from, to: FILL_TO })?;
                     }
                 }
@@ -154,6 +155,12 @@ async fn main() -> Result<()> {
                 let (offset, length) = ranges[i as usize];
                 exact.insert(i, bytes == expected[offset as usize..(offset + length) as usize]);
                 last_byte.entry(i).or_insert(at(now));
+                if i == JUMP_TO && asked && !on_head && !refilled {
+                    refilled = true;
+                    if let Some(from) = (0..=FILL_TO).find(|f| !last_byte.contains_key(f)) {
+                        ask.send(Ask::Fill { from, to: FILL_TO })?;
+                    }
+                }
                 if jump && ask_at.is_none() && i == JUMP_AT {
                     ask_at = Some(at(now));
                 }

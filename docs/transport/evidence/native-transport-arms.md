@@ -3,7 +3,9 @@
 *Pre-registered 2026-12-25 by the session that builds and runs it (the brief's, no other session at hand); its review
 is blind (§8). **The protocol; what is measured is in §11 alone.** Every prediction is **theory** (arithmetic marked
 **derived**); a number from a run cites its file. This page is pushed before the first counted row, and the run cites
-the commit that holds it. An amendment goes in before a counted row or not at all.*
+the commit that holds it. An amendment goes in before a counted row or not at all. Amended 2026-12-25, before any
+counted row, after the smoke (runs 51818801866 and 51820548735, not counted): when each arm re-asks the fill's remainder
+(§5), and a native client holds its connection until the driver has read the server's sockets.*
 
 ## 1 · The decision
 
@@ -82,11 +84,17 @@ the driver's two cores.
 | --- | --- | --- | --- |
 | **NQ** (reference) | raw QUIC on `wt-pacs/1`: `stream_frames 0..15` on the control stream, a server uni a frame; at a jump `request_frame 40`, and the fill's remainder re-asked on frame 40's head, from its first frame with no byte yet | `--raw-quic`, defaults (`bbr`, one uni a frame, asks ranked above the fill) | the product's wire and server as they ship, without the browser |
 | **NQ′** | NQ again | the same | the A/A arm |
-| **NQS** | NQ, and an ask first stops (`STOP_SENDING`) every media stream open before it; the remainder re-asked from its first frame not whole | the same | our wire with the HTTP arms' abort: what the server had written for the fill is not sent. Not a standard arm (§1) |
-| **NH3** | hyperium `h3` 0.0.8 on quinn, the fill shape of `fetch-session.ts`: one ranged `GET` of the fill; a jump aborts it (the request stream dropped, so `STOP_SENDING`), `GET`s frame 40, and on 40's head `GET`s the rest from the first byte not received | the `lab-get` path: HTTP/3 on its own quinn endpoint from the same `TransportTuning`, so `bbr` | the fill shape measured fastest for an ask during a fill (§2); the server's own controller |
+| **NQS** | NQ, and an ask stops (`STOP_SENDING`) every media stream open before it and any opened after it but the asked frame's, until the next fill; the remainder re-asked on frame 40's last byte from its first frame not whole | the same | our wire with the HTTP arms' abort: what the server had written for the fill is not sent. Not a standard arm (§1) |
+| **NH3** | hyperium `h3` 0.0.8 on quinn, the fill shape of `fetch-session.ts`: one ranged `GET` of the fill; a jump aborts it (the request stream dropped, so `STOP_SENDING`), `GET`s frame 40, and on 40's last byte `GET`s the rest from the first byte not received | the `lab-get` path: HTTP/3 on its own quinn endpoint from the same `TransportTuning`, so `bbr` | the fill shape measured fastest for an ask during a fill (§2); the server's own controller |
 | **NH2** | the `h2` crate 0.4 over tokio-rustls, TLS 1.3, `TCP_NODELAY`, the stream window 6 MB and the connection window 15 MB; the fill shape | nginx, HTTP/2, TLS 1.3, `tcp_nodelay on`, kernel `bbr`, `tcp_notsent_lowat` 16384 (as §5 on file) | a stock server tuned for priorities; the client's windows the browser's QUIC ones (*not read*: Chromium's HTTP/2 windows) |
 | **NWS** | tungstenite 0.28 over tokio-rustls, `TCP_NODELAY`; FoD as text messages, envelopes as binary messages; the remainder re-asked on 40's head from its first frame with no byte yet | `--websocket`, kernel `bbr` and `tcp_notsent_lowat` as NH2 | the product's own fallback without the browser |
 | **WT**, **WT′** | the page, the release's downloader in headless Chrome, as on file | as NQ but for `--raw-quic`, not given | the bar; its own A/A |
+
+**When the remainder is re-asked.** The downloader re-asks the fill on the asked frame's head; the page's HTTP carrier
+(`fetch-session.ts`) hands a frame over only whole, so on file the browser's H2 and H3 re-asked on frame 40's last byte,
+and WT and WS on its head. Each native arm does as its browser counterpart: NQ and NWS on the head; NH3, NH2 and NQS on
+the last byte. *Measured in the smoke, not counted*: re-asked on the head, the HTTP arms' rest shared the link with
+frame 40, and their J at `c40` was ≈ 1.77 s against the browser's 0.95–1.00 s on file.
 
 **Not an arm, and why.** OkHttp, HttpEngine, Cronet and URLSession do not run on Linux runners in this build (§3, §10);
 stock nginx over HTTP/3 (its sender cannot be set, `exact-frames-under-loss.md` §5); a second QUIC controller.
