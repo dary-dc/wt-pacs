@@ -163,6 +163,56 @@ same relay at 100 ms. **Read:** the median and range of the last byte in `R` per
 `RUST_LOG=quinn_proto=trace` on the server, to read the send timeline the counted rows point to.
 **Limits:** the cloud container and the userspace relay of §Protocol; a count of round trips, not a phone's time.
 
+### Results, 2026-12-25 (*measured*: counts of round trips; the reading of the traces *source* and *uncounted*)
+
+Run by the same session after the protocol's push (`2f25a87b7`), `CELLS=used:2 LOGS=1 lab/scripts/zero_rtt_cells.sh
+<arms> <out> 10 100`, the Cubic arms a wrapper adding `--congestion cubic`. 40 rows, none failed:
+[`zero-rtt-server-cost/cause/`](zero-rtt-server-cost/cause/rows.jsonl) (rows and each round's server log); the table is
+`lab/scripts/zero_rtt_summary.py` on them. Round trips to the 262 148 B envelope's first / last byte, median of 10:
+
+| arm | first / last | early data sent, accepted | server's counted dial: lost, congestion events |
+| --- | --- | --- | --- |
+| `base` | 2.03 (2.03–2.04) / 4.05 (3.96–4.37) | 0, 0 of 10 | 0, 0 |
+| `early` | 1.02 (1.02–1.03) / **4.70 (4.26–7.92)** | 10, 10 of 10 | 0, 0 |
+| `base-cubic` | 2.03 (2.03–2.04) / 6.67 (6.66–6.69) | 0, 0 of 10 | 0, 0 |
+| `early-cubic` | 1.02 (1.02–1.02) / 6.60 (6.42–6.62) | 10, 10 of 10 | 0, 0 |
+
+**Against the candidates.** Reproduced: under BBR `early`'s last byte is 0.65 `R` later than `base`'s, with no loss
+(C2 refuted, C3 refuted); under Cubic no later (−0.07 `R`). C1's predictions hold; its mechanism, as written, does not
+(below). `base`: 7 of 10 rows at 3.96–4.05, 3 at 4.26–4.37. `early`: none at or under 4.05, 5 at 4.26–4.45, 3 at
+4.96–4.97, 2 at 7.78–7.92 (those two sent 198 packets at a 1 452 B MTU where the others sent 230 at 1 420 B).
+
+**What the traces show** (uncounted: one round of each BBR arm with `RUST_LOG=quinn_proto=trace`, then rounds with a
+scratch build that logs BBR's state at each ACK, [`cause/bbr/instrumentation.diff`](zero-rtt-server-cost/cause/bbr/instrumentation.diff),
+its lines in [`cause/bbr/`](zero-rtt-server-cost/cause/bbr/diag-server-1-early.txt); neither build is the product):
+
+* In both arms the frame's bulk leaves when the handshake completes (1 `R`), about 236 kB under the 240 000 B start
+  window; the early flight before it is the amplification budget's 2 342 B. What differs is the tail past the window.
+* quinn 0.11.19's BBR enters ProbeRtt at its first ACK not marked application-limited, because its min-RTT clock
+  has never started (`is_min_rtt_expired`, `congestion/bbr/mod.rs:213–219`, `.unwrap_or(true)`), and there its window
+  is `0.75 ×` bandwidth estimate `×` min RTT (`get_probe_rtt_cwnd`, `:276–282`, `PROBE_RTT_BASED_ON_BDP = true`,
+  `:650`). Its bandwidth estimate is the lower of the last two sends' and the last two ACKs' rates
+  (`bw_estimation.rs:64`). Every instrumented row of both arms (20) showed `mode=ProbeRtt` from the first such ACK on.
+* So whether the tail leaves in the first ACKs' round depends on that estimate at that moment: 2.29 MB/s in a `base`
+  row (a window of 172 kB, the tail gone at once), 0.29 MB/s in an `early` row (22 kB: the last 26 kB over two more
+  round trips, 4.97). A `base` row of the instrumented build read 4.99 the same way: the cap is not early data's, but
+  it binds `early` more often. Why the early arm's estimate runs lower in that round (its bulk's first ACK starts BBR's
+  second round, `base`'s its first) was not read.
+* The 7.8 rows: the early flight's own ACK, at 1 `R`, was the first not marked application-limited (the server's last
+  send had stopped at the amplification limit with data left, which quinn does not count as application-limited:
+  `self.app_limited = buf.is_empty() && !congestion_blocked`, `connection/mod.rs:947`), so ProbeRtt's window was set
+  from that 2.3 kB flight's rate (178 kB/s, 13 kB): the bulk itself left at 13 to 19 kB a round trip.
+* A pilot (5 rounds, uncounted) of a scratch patch counting the amplification limit as application-limited left the
+  4.96 rows as they were (3 of 5 against 1 of 5 unpatched), as the reading predicts: it reaches only the 7.8 rows.
+
+**Verdict** (scope: this relay, no loss, one 262 144 B frame, quinn 0.11.19's BBR): the slower large frame is the
+server's congestion controller, not the 0-RTT changes: its ProbeRtt at the connection's start caps a frame's tail
+past the 240 kB start window at `0.75 ×` a crude bandwidth estimate, in both arms, and early data makes the low
+estimate likelier. **The bound:** frames that fit the start window are untouched (the 2 000 and 12 000 B frames above);
+past it the tail costs up to about 1 `R` (4.96 against 4.05), 2 rows of 10 up to about 4 `R`; the first byte comes
+1 `R` sooner. The fix is the controller's, for every connection, `base` included (3 of its 10 rows lose 0.2–0.3 `R`, likely the
+same way, not traced): proposed in its own row, not made here, as it changes every connection's start.
+
 ## Replay: what a replayed first flight costs the server
 
 * **What may arrive in early data:** `request_frame` and `stream_frames`, both reads. Any other message read before
@@ -216,19 +266,20 @@ same relay at 100 ms. **Read:** the median and range of the last byte in `R` per
   128 other dials have come since its last (*derived* from the sources in §The three changes; *not measured*). A
   reader returning after a busy hour gains nothing. The store's size is the lever: one line, some hundreds of bytes a
   place (*not measured*).
-* **Owed before adoption:** the `early` arm's 262 144 B cell, the common phone case (tickets and early data with no
-  valid token is what `all` becomes for a reader whose address changed since its last visit). Its last byte read 4.95
-  used and 5.26 crowded against `base`'s 4.27 and 5.05, ranges overlapping, 5 rows each (§Results): not shown to be a
-  regression, not shown not to be.
+* **The `early` arm's 262 144 B cell** (the common phone case: tickets and early data with no valid token is what `all`
+  becomes for a reader whose address changed since its last visit), owed here until 2026-12-25 and read since
+  (§Why the early 262 144 B cell is slower): over 10 rows its last byte is 0.65 `R` later than `base`'s under BBR and
+  not later under Cubic, the cause the controller's ProbeRtt at the connection's start, not the 0-RTT changes; the
+  first byte comes 1 `R` sooner. The controller's fix is its own row.
 * **What must be done now:** nothing. None of the three is costly to add later: no wire format, no stored state.
   What reaches WebTransport is above. What would be costly later sits in the client: keeping the ticket and tokens across
   the app's restarts (`ClientConfig::token_store` and rustls's `ClientSessionStore`, *theory*, not built), without
   which the gain exists only within one run of the app.
 * **Recommended:** later, with the native client's half; the tokens may come first if crowded servers matter
   sooner, since they earn their round trip alone and need no replay rule. *Provisional* on the two unmeasured
-  inputs of `docs/app/decision.md` §3 on `claude/native-transport-decision`, how often a reader opens on an address it
+  inputs of `docs/app/decision.md` §3 on `claude/native-transport-decision` (`15ffc0496`), how often a reader opens on an address it
   used before and what one round trip is of a phone's open; on how many dials come between a reader's visits, against
-  the ticket store's 128 or so (its size the lever); and on the owed `early` 262 144 B cell.
+  the ticket store's 128 or so (its size the lever); and on the controller's fix for a frame past the start window.
 
 ## Fixtures and limits
 
@@ -251,8 +302,11 @@ this server before, and on a busy server the tokens save a round trip by themsel
 server still remembers the reader: it keeps room for about 128 recent visits by anyone, so a reader coming back
 after a busy hour gains nothing unless that room is made larger, which is one line. Nothing changes for a reader
 who is new to the server. Two of the changes also reach the browser's connection: it is safe, and a browser might
-gain the busy-server round trip too, which nobody has measured. One case is still owed before we adopt it: a large
-picture for a phone whose address changed since its last visit read a little slower, within the noise of five runs.
+gain the busy-server round trip too, which nobody has measured. The case that was owed, a large
+picture for a phone whose address changed since its last visit, is now read: its first byte comes a round trip sooner
+but its last about two thirds of a round trip later. That is not the 0-RTT changes: the server's way of pacing a new
+connection sometimes holds back the end of a picture bigger than its first burst, without early data too, and early
+data makes that likelier. Fixing it is a change to every connection's start, so it has its own row.
 The safety rule, that only a request to read a frame may ride the early, replayable data, is built and tested on
 every message, including when the connection dies before it is finished, and a replay costs the server at most a few kilobytes on the wire, or
 one window of data to the reader's own address. Nothing here needs doing now: each change is as easy to add later.

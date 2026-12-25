@@ -25,7 +25,7 @@ def spread(values):
 
 print("| arm | cell | " + " | ".join(f"{s} B: first / last" for s in sizes) + " | early data sent, accepted |")
 print("| --- | --- | " + " | ".join("---" for _ in sizes) + " | --- |")
-for arm in ARMS:
+for arm in ARMS + sorted({r["arm"] for r in rows} - set(ARMS)):
     for cell in CELLS:
         got = [cells.get((arm, cell, s), []) for s in sizes]
         if not any(got):

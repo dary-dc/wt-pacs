@@ -200,7 +200,8 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   address token for its new IP; past half an admission bound, one for any answer and two with that token (*theory, source*):
   [`evidence/reconnect-0rtt.md`](evidence/reconnect-0rtt.md). The three server changes, built on `claude/zero-rtt-server-cost`
   (about 30 lines, two crates), counted as predicted for frames up to 12 kB on a 100 ms relay: tickets alone earn nothing,
-  tokens alone a crowded server's round trip; a large frame's last byte missed (*measured* 2026-12-25); a ticket lasts
+  tokens alone a crowded server's round trip; a frame past the 240 kB start window ends 0.65 `R` later with early data
+  and no token, BBR's ProbeRtt at a connection's start capping its tail (*measured* 2026-12-25, traced); a ticket lasts
   about 128 dials of anyone's, the store's size the lever (*derived*):
   [`evidence/zero-rtt-server-cost.md`](evidence/zero-rtt-server-cost.md).
 * **Continuing a half-received frame by offset** after a cut, instead of asking it whole again: would save a median

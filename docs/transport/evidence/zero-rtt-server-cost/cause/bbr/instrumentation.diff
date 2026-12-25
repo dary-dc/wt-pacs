@@ -1,0 +1,37 @@
+--- a/src/congestion/bbr/mod.rs
++++ b/src/congestion/bbr/mod.rs
+@@ -460,6 +460,7 @@
+         self.calculate_pacing_rate();
+         self.calculate_cwnd(bytes_acked, excess_acked);
+         self.calculate_recovery_window(bytes_acked, self.loss_state.lost_bytes, in_flight);
++        tracing::info!(target: "bbrdiag", round = self.round_count, round_start = is_round_start, full = self.is_at_full_bandwidth, wo_gain = self.round_wo_bw_gain, bw = self.max_bandwidth.get_estimate(), bw_last = self.bw_at_last_round, cwnd = self.cwnd, min_rtt_us = self.min_rtt.as_micros() as u64, mode = ?self.mode, acked = bytes_acked, in_flight, app_limited, "bbr");
+ 
+         self.prev_in_flight_count = in_flight;
+         self.loss_state.reset();
+--- a/src/connection/mod.rs
++++ b/src/connection/mod.rs
+@@ -526,6 +526,7 @@
+         let mut pad_datagram = false;
+         let mut pad_datagram_to_mtu = false;
+         let mut congestion_blocked = false;
++        let mut amplification_blocked = false;
+ 
+         // Iterate over all spaces and find data to send
+         let mut space_idx = 0;
+@@ -598,6 +599,7 @@
+                     .anti_amplification_blocked(segment_size as u64 * (num_datagrams as u64) + 1)
+                 {
+                     trace!("blocked by anti-amplification");
++                    amplification_blocked = true;
+                     break;
+                 }
+ 
+@@ -944,7 +946,7 @@
+             );
+         }
+ 
+-        self.app_limited = buf.is_empty() && !congestion_blocked;
++        self.app_limited = (buf.is_empty() || amplification_blocked) && !congestion_blocked;
+ 
+         // Send MTU probe if necessary
+         if buf.is_empty() && self.state.is_established() {
