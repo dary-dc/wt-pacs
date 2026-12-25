@@ -9,7 +9,7 @@ order: all passed
 
 == lab: the downloader-cost row counts each resume, a result without them refused
 row: ok
-   (1 s)
+   (0 s)
 
 == perf: each arm of the nightly's campaign, and the value a round it judges
 perf_campaign: ok
@@ -21,7 +21,7 @@ levers: a fill's time and reads, steps on demand, the refusals, the settle, the 
 beacon: 8/8 passed
    (0 s)
 ok: named containers alone are read
-   (0 s)
+   (1 s)
 ok test_a_link_with_no_congestion_event_reports_no_minimum_and_no_queue_rather_than_zero
    (0 s)
 ok test_a_load_without_a_fill_has_no_share_and_no_rest_and_is_left_out_of_the_medians
@@ -43,7 +43,7 @@ h3 cells and net log: every claim holds
 h3 ask during a fill and the fill's levers: every claim holds
    (0 s)
 ok test_levers_floor_from_c3
-   (4 s)
+   (5 s)
 
 == lab: the handover cell's outcome a switch, W's from path rows and S's from nginx's logs; the fetch arm's ranged retry
 OK
@@ -53,9 +53,9 @@ fetch-range: ok
 
 == lab: the lab host's arms, its ceiling test and its HTTP/3 job
 ok test_the_runner_s_timeout_still_puts_the_deploy_back
-   (8 s)
+   (7 s)
 ok test_delta_counts_what_rose
-   (27 s)
+   (28 s)
 ok test_phone_logs_written_labelled
    (0 s)
 
@@ -71,8 +71,8 @@ all tests passed
    (0 s)
 all tests passed
    (0 s)
-ok: a hung adb: both clock checks are rows ([{'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmp2ikgnr80/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798170096665.2124, 'host_after_ms': 1798170096866.2856, 'host_ms': 1798170096866.2996}, {'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmp2ikgnr80/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798170096867.275, 'host_after_ms': 1798170097068.4185, 'host_ms': 1798170097068.4287}])
-   (2 s)
+ok: a hung adb: both clock checks are rows ([{'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmpb_n31ckz/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798180324547.1807, 'host_after_ms': 1798180324748.2996, 'host_ms': 1798180324748.3088}, {'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmpb_n31ckz/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798180324749.2043, 'host_after_ms': 1798180324950.466, 'host_ms': 1798180324950.4753}])
+   (1 s)
 
 == lab: the rigs' Firefox driver reads Marionette's framing; with FIREFOX_PATH, a worker starts 300 workers under it
 skipped: nested workers under the driver — no FIREFOX_PATH
@@ -91,25 +91,24 @@ ok test_an_effect_fewer_than_eight_rounds_in_ten_agree_on_is_a_tie
 
 == lab: the lab crates' tests, the root's two and lab/'s workspace (their variants are part of the API)
 
-   (22 s)
+   (1 s)
 
-   (22 s)
+   (1 s)
 
 == lab: the Go and h3 clients compile
-go: downloading golang.org/x/text v0.17.0
-   (15 s)
-   (7 s)
+   (1 s)
+   (0 s)
 
 == lab: the server's lab features — the frame cache compiles, cubic-classify's wiring holds, the lab levers' tests pass
 
-   (12 s)
+   (1 s)
 
-   (13 s)
+   (0 s)
 
-   (30 s)
+   (20 s)
 
-   (11 s)
+   (1 s)
 
-GATE OK in 176 s, parts lab; skipped:
+GATE OK in 70 s, parts lab; skipped:
   SKIPPED: the fetch's rate test needs pydicom, numpy (PYTHON=... with lab/av1/requirements.txt) and FFmpeg
   SKIPPED: the link profile's namespace test (root or sudo -n, and the kernel's netem, prio and u32)
