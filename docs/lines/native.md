@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-25 (the gather, §In flight; threads on one frame: not carried; the Tauri stall is tiny_http's); 2026-12-24 (Tauri built; reconnect-only cases, the memory rule, phones first, which phone first, Apple devices counted, an app's callbacks), 12-23 (the probe's loopback fix), 12-22 (#615's make-before-break), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-25 (the gathers; threads on one frame; the Tauri stall); 12-24 (Tauri built; reconnect-only cases, the memory rule, phones first, Apple devices counted, an app's callbacks), 12-23 (the probe's loopback fix), 12-22 (#615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -34,24 +34,17 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 * **A frame cut by the app link's loss** (2026-12-24, `claude/truncated-frame-owed`, draft PR into `claude/release-v0`):
   the contract's `aCutIsTheSessionsLossOnlyAtItsEnd` and a downloader test; the trial's app carrier fixed on
   `claude/truncated-frame-owed-port` (`6204ea562`); the port's change visit rerun on `claude/truncated-frame-owed-run`.
-  The link check's fail on `docs/CLIENTS.md` closed by the page's commit beside its path (2026-12-24).
 
-* **A Compose Multiplatform app, tried** (2026-12-23, `claude/app-trial-compose`, `lab/compose-app/`): the core over
-  UniFFI painting into the platform's view, on an Android emulator and the iOS simulator
-  ([`../native/evidence/compose-app.md`](../native/evidence/compose-app.md)), PR 734, reviewed; gathered with PRs 720 and 738
-  (`claude/release-gather-2`, 12-23). Owed: one copy
-  of `display.rs` and `decoders.sh`, now in both `lab/rn-app/core/` and `lab/compose-app/core/`.
+* **A Compose Multiplatform app, tried** (12-23, `lab/compose-app/`, [evidence](../native/evidence/compose-app.md), PR 734 in
+  `claude/release-gather-2`). Owed: one copy of `display.rs` and `decoders.sh`, in `lab/rn-app/core/` and `lab/compose-app/core/`.
 
-* **Where the page's boundary with a native part sits** (2026-12-22, survey, nothing run): six options by boundary;
-  the wire (a), one Rust source (d) and, on Android only, shared memory (b) worth a trial, each named on an emulator;
-  a shipped engine and a helper app ruled out on iOS by sourced constraints
-  ([`../native/evidence/native-parts.md`](../native/evidence/native-parts.md), `claude/native-parts-survey`, draft PR 630);
-  corrected 12-22 after its blind review (iOS's binary route by the app's scheme restored), its fix review next.
+* **Where the page's boundary with a native part sits** (12-22, survey, nothing run): the wire (a), one Rust source (d)
+  and, on Android only, shared memory (b) worth a trial; a shipped engine and a helper app ruled out on iOS
+  ([`native-parts.md`](../native/evidence/native-parts.md), draft PR 630); corrected after its blind review, its fix review next.
 * **An app shell around the page**: Tauri 2 with a loopback relay recommended provisionally
   ([`../native/evidence/app-shell-options.md`](../native/evidence/app-shell-options.md), PRs 575 and 581, the last review
-  owed). Tauri 2 built (2026-12-24, `claude/app-shell-tauri-arm`, `lab/viewer-tauri/`): the viewer as the plain
-  shells on iOS and, with the localhost plugin, on Android ([`viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md));
-  draft PR 847; the 1-in-8 stall is tiny_http's pool in the plugin, not the page: a thread per connection, 0 of 60 (§Where the start stops; review owed). The local link's cost, theory only ([`local-link-cost.md`](../native/evidence/local-link-cost.md), #597); the page
+  owed). Tauri 2 built (12-24, `lab/viewer-tauri/`, [`viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md), PR 847, in #877):
+  iOS, and Android with the localhost plugin; the 1-in-8 stall is the plugin's tiny_http pool (a thread per connection: 0 of 60; review owed). The local link's cost, theory only ([`local-link-cost.md`](../native/evidence/local-link-cost.md), #597); the page
   over `lab/loopback-relay` against its own session, timed in headless Chromium
   ([`relayed-page-cost.md`](../native/evidence/relayed-page-cost.md), #611; owed: its line in the native design's §Open 4).
 * **The app shell probe** (`lab/devices/app-shell-probe/`, #584 in #601): isolation, a streamed app response and every

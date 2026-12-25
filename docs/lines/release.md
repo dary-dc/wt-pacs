@@ -1,6 +1,6 @@
 # Release
 
-Last verified 2026-12-25 (§In flight, the gather; #873; longer: `7d564d6a4`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
+Last verified 2026-12-25 (§In flight, gathers 7 and 9; longer: `7d564d6a4`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17; PR 509's merge
 and the demo deploy's state 2026-12-18 18:10 UTC. Finished entries
 go to git: to `71550b59b` by LINE-DOCS-RELEASE, each a line of
 `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`; since by LINE-DOCS-RELEASE-FIX-2 (its `map.md`);
@@ -80,23 +80,22 @@ tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no b
 
 ## In flight
 
-* **What the product runs** (12-25): `docs/what-the-product-runs.md`, PR 858, review owed; fixes held.
+* **The next batch gathered** (12-25, `claude/release-gather-9` on #854, draft PR #NNN): 872, 858 ([`what-the-product-runs.md`](../what-the-product-runs.md)),
+  839 with #874's evidence, 827, 877 (the app's pages); each test red without its change.
 * **Visit reports kept by the server** (ADR telemetry §10.7): draft PR 795; `claude/release-gather-6` merged in
-  12-24 (behind nginx a report counts the reader it names; schema 5 kept); review and host run owed; `BY-HAND.md` keeps
-  them in the server: draft PR 818, run 51592451849 green.
+  12-24 (behind nginx a report counts the reader it names); review and host run owed; `BY-HAND.md` keeps them in the
+  server: draft PR 818, CI green.
 
-* **The release on an Android emulator** (2026-12-23, [evidence](../client/evidence/release-on-an-android-emulator.md)):
-  one fault, Wi-Fi's loss moving the page to the WebSocket; its fixes 759, 766 and 746 (`claude/release-gather-3`), then gathers 4 to 6
-  (PRs 782, 789, 816), in the release; 773 out (its check's read in `stacks_end_to_end.sh`).
+* **The release on an Android emulator** (12-23, [evidence](../client/evidence/release-on-an-android-emulator.md)): one fault,
+  Wi-Fi's loss moving the page to the WebSocket; fixed by 759, 766, 746, in the release; 773 out (its read in `stacks_end_to_end.sh`).
 * **The reviewed changes gathered** (12-25, `claude/release-gather-7`, draft PR 854): 849 (the gate
   on PRs into the release), 825, 805, 817+819, 803, 765, 737, 756 (four ADRs), 784+793 (`main` by a PR, [evidence](../deploy/evidence/main-by-pr.md);
   owed: the ruleset, the owner's), 828, 830+835, 843, 798 (at its reviewed `59ecae3d8`); out: 736, its fix already in the release; 786, which needs #773. On the release's `851d5130c` (#873) 12-25, CI green.
 
-* **The demo deploy** of `main` `52b4bf95c`: live since 12-18 17:56 UTC, outside checks passed; owed: a phone over
-  cellular, the deploy agent.
+* **The demo deploy** of `main` `52b4bf95c`: live since 12-18, outside checks passed; owed: a phone over cellular, the deploy agent.
 * **The deployment from zero** (12-23): [`deploy-from-zero.md`](../design/deploy-from-zero.md), draft PR 740, the owner's two
-  programs; its fix's review owed. Its pages `deploy/BY-HAND.md` (PR 758 into 740) and `deploy/NEW-MACHINE.md` (PR 769),
-  each run on x86-64 and ARM64; both fetch `NEW`'s io_uring profile (12-23), its review owed.
+  programs; its fix's review owed. Its pages `deploy/BY-HAND.md` and `deploy/NEW-MACHINE.md` (758, 769, in the release),
+  each run on x86-64 and ARM64; both fetch `NEW`'s io_uring profile, its review owed.
 
 * **SELinux's absent hunks**: other hunks of B2's merge's rule, listed in PR 433's body, unjudged.
 * **The pair's contract T3**: the Rust ingest is the pair's writer (`ingest-optimal-quality` 1), so T3 against
@@ -109,8 +108,7 @@ tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no b
 | #509 | `claude/release-v0` into `main` | merged 2026-12-17 at `91c73b8b4`; `main` forwarded to `52b4bf95c` 12-18 |
 | #623, #624 | the 12-22 product changes, then lab tools and studies, gathered | in the release (`524e57ed0`) |
 | #679, #699 | the 12-22 reviewed fixes; two flaky server tests, the deploy check's list-page read | in this branch (2026-12-23) |
-| #750, #751, #752, #760, #758, #769 | trims, probe, strip check, deploy pages | in `claude/release-gather-5` (draft) |
-| #816: 15 PRs, 790 to 815 | the 12-24 reviewed fixes and pages | `claude/release-gather-6`, draft; its review next |
+| #750, #751, #752, #760, #758, #769; #816 (790 to 815) | trims, probe, strip check, deploy pages; the 12-24 fixes | in the release (gathers 5, 6) |
 | #873: 861, 862, 869 | reviewed | in this branch (`851d5130c`, 12-25); #854 merges it |
 | #473 | asks first, a stream a frame (`claude/release-asks-first`, its branch in the release) | draft into `claude/eval-release`; held by its rule; the shape adopted 12-11 |
 | #420 | the VL criterion (`claude/vl-criterion`, outside the release; VL-READS' commits after its last review) | draft into `claude/unified` |
@@ -139,5 +137,4 @@ tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no b
 
 `CLAUDE.md`, `README.md`, `scripts/gate.sh`; [`../design/README.md`](../design/README.md) (the release's decisions);
 [`../defaults.md`](../defaults.md); `docs/reviews/` (`eval-release.md`, `pr-450.md`, `merge-plan.md`, `clean-product.md`,
-`lines-ready.md`, `pre-main.md`); `docs/merge-readiness.md`; the reviews of every gather:
-`claude/work-ledger:docs/queue/<ROW>.md`.
+`lines-ready.md`, `pre-main.md`); `docs/merge-readiness.md`; every gather's review: `claude/work-ledger:docs/queue/`.
