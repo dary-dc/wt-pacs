@@ -2,7 +2,7 @@
 import sys
 from pathlib import Path
 
-SERVER = Path(__file__).resolve().parents[2] / "server/src"
+SRC = Path(__file__).resolve().parents[2] / "server/src"
 SWAPS = [
     ("media/frame_store.rs", """    let n = unsafe {
         libc::preadv2(file.as_raw_fd(), &iov, 1, offset as libc::off_t, libc::RWF_NOWAIT)
@@ -26,9 +26,9 @@ SWAPS = [
 ]
 
 for name, old, new in SWAPS:
-    path = SERVER / name
+    path = SRC / name
     text = path.read_text()
     if text.count(old) != 1:
-        sys.exit(f"macos_build: the code to replace is not in {path} once: {old.splitlines()[0].strip()}")
+        sys.exit(f"macos_build: the code to replace is not in {path} once: {old.strip().splitlines()[0]}")
     path.write_text(text.replace(old, new))
 print(f"macos_build: {len(SWAPS)} Linux-only calls replaced")

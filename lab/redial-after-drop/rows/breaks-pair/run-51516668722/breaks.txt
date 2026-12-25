@@ -1,0 +1,2 @@
+order 0: chrome removed-3s: right | +0.11s closed None owed=True wait=4182 | painted 4.292s
+0 rounds against the rules

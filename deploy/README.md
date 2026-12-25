@@ -482,7 +482,11 @@ A dev server compiled this way is the same command with `--features "telemetry l
 
 One `Containerfile`, three build arguments, two pairs of images. `.github/workflows/image.yml` builds both on every push
 to `claude/release-v0` and pushes prod at `<commit>` and dev at `<commit>-dev`; `lab/host/deploy.sh <commit> … stats`
-runs the dev pair.
+runs the dev pair. They are built once, for the release commit: when `main` moves, `.github/workflows/main-images.yml`
+runs `deploy/name-main-images.sh`, which finds the `claude/release-v0` commit with `main`'s tree whose five images
+exist and names them again under `main`'s commit, rebuilding nothing; no such commit, it fails, names what is missing,
+and names nothing (merge `main` into the release first). A merge into `main` before the release commit's own image run
+has ended fails so too; run the job again once it has.
 
 | argument | prod (the default) | dev |
 | --- | --- | --- |
@@ -632,6 +636,16 @@ the viewer's workers and run inline scripts, carry none. The page's lab paramete
 
 `frame-ancestors 'none'` lets no page embed this one, so another site reaches the deployment by a plain link to it,
 never a frame; nothing in the deployment changes for that (the owner, 2026-12-15).
+
+**The transport's hint.** At each start the entrypoint writes `<link rel="dns-prefetch" href="https://…">` after the viewer's
+`<title>`, naming `WT_URL`'s origin, port included; a restart replaces
+it, and a `WT_URL` with no `https://` host and port stops the container. A cold dial then finds the transport's
+`_4433._https` lookup already asked ([`../docs/transport/design.md`](../docs/transport/design.md) §Decided). The policy above does not govern it: the hint
+resolves an origin and makes no request (HTML's `dns-prefetch` steps: "The user agent should resolve an origin given
+partitionKey and url's origin."), and CSP decides on requests ("This specification provides algorithms which allow Fetch to
+make decisions about whether or not a particular request should be blocked or allowed", CSP Level 3, W3C Working Draft of
+2026-12-08, §4.1); **derived**, not measured. The image's page thus differs from `dev-server.py`'s by those lines alone,
+which `check_equivalence.sh` strips before comparing and then asserts.
 
 ## The checks
 
@@ -919,7 +933,7 @@ allows TCP 443. Not run on a host (*derived*: nginx dials an address with no res
 What the server takes (`server/src/transport/reports.rs`): a `POST` on any path of the WebSocket's listener, its body at most 16 KiB
 (a report without the reader's steps is about 1 KiB, a step about 15 bytes, and the page cuts its steps to fit), with no `Origin` or
 one of the page's own host (`--allow-origin` when listed), at most one each 30 s from one address after a burst of 5 (an IPv6 one by
-its /64), every request counted. It keeps a body only if it parses as a JSON object of `schema` 1 to 5 whose `from`, if any, is `user`
+its /64), every request counted. It keeps a body only if it parses as a JSON object of `schema` 1 to 6 whose `from`, if any, is `user`
 or `team`, and answers 204 either way (413 too large, 403 another site, 429 too fast, 503 past the day's cap or a full queue).
 **The worst case a day is the cap, 64 MiB a file**, past which a report is answered 503 and not kept: about 2 000 lines at the widest,
 32.8 kB (measured, `lab/visit-report/rows/check-1224-in-server.txt`). A flood spends the day's cap, and the reports after it are lost
@@ -930,7 +944,10 @@ report and WebSocket count as nginx's one address: the per-address rate and boun
 
 ```bash
 docker compose exec server sh -c 'cat /reports/visits-*.log' | jq -r .report | jq .   # read
+docker compose exec server sh -c 'cat /reports/visits*.log' | python3 -I deploy/visit_devices.py   # readers' visits by system and engine
 ```
+
+The second counts visits, not readers (a report carries no reader's id): [`../docs/app/evidence/readers-devices.md`](../docs/app/evidence/readers-devices.md) §Our own readers says what it can and cannot tell.
 
 A day's file is closed at midnight UTC and never written again; nothing removes one. **`visits.log`**, nginx's before the change
 (lines of the same shape, `at` written `+00:00`), stays where it was, never opened by the server: read it with the day files.
@@ -950,7 +967,7 @@ sends its next report to nginx, which answers 404, and that report is lost (*der
 | ~~a stale server binary~~ *closed by row BUILDCACHE, 2026-10-15* | the build stage's `target` cache mount is shared by every build on the daemon; cargo trusts mtimes, so a tree whose sources are older than the cache's last build ships the old binary, silently (row 231: its `read_ring=` line was missing until the sources were touched and the build ran with `--no-cache-filter build,server`) | closed: the build touches every source it copied before `cargo build` (§5), proved in §Verified *Row BUILDCACHE* |
 | the deploy agent on a real host | `deploy/agent.py` is shown against a local origin alone (§Deploying from a session) | a local session installs it on the demo host and answers one request |
 | studies by name | one server serves one series (`SERIES`) | a study manifest, proposed in `docs/FIXTURES.md` §From DICOM |
-| HTTP/3 for the page, and a `dns-prefetch` to the transport's origin | each takes a round trip off a cold open ([`../docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) §What production adds) | nginx's QUIC listener; one `<link>` in the viewer |
+| HTTP/3 for the page (the `dns-prefetch` to the transport's origin: done, §Container settings *The transport's hint*) | it takes a round trip off a cold open ([`../docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) §What production adds) | nginx's QUIC listener |
 | the image builds its own `session.js` | the committed one is pinned and the gate's rebuild reproduces it, yet the `bundles` stage still runs `npm ci` and builds it | the web stage copying the committed file, so the stage needs no npm: proposed, not done |
 | ~~the decoders are built on the host~~ *closed by decision D2, 2026-10-21* | the image checks them against the manifest but does not make them | closed: they are committed, and the gate rebuilds them and compares (§Run it) |
 
