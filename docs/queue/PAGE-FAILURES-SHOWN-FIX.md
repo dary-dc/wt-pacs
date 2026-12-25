@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-25 16:35 UTC
-heartbeat: 2026-12-25 17:35 UTC
+heartbeat: 2026-12-25 17:44 UTC
 by: 5X19EcQC
 outputs: claude/page-failures-shown-fix 44df77d45, PR 903
 
@@ -17,3 +17,11 @@ outputs: claude/page-failures-shown-fix 44df77d45, PR 903
 2026-12-25 16:35 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: the seven readings fixed, one change each where the text is made, no flag. `claude/page-failures-shown-fix` 44df77d45 (carries PR 883, `claude/release-v0` merged in), draft PR 903 into `claude/release-v0`.
+Fixed (measured, headless Chromium 159, SwiftShader, one 4-core container, the check's own series, at 412 px with touch and at 800 px): (1) a refused codestream is named in words, not a number; (2) errors count frames from 1; (3) the fill ends and says `1 failed`; (4) the painter's loss clears once its context is restored; (5) an unserved series in a dialling link is refused by name with no page error, because a refusal no longer throws, so the series and level checks drop their allowance; (6) a refused slice is marked over the picture, `NOT SHOWN — <reason>`, and its number is final; (7) `NOT EXACT, not shown — <digests>`.
+Checked: `failure-check.mjs` asserts the visible text at both widths, and all 20 of its asserts fail on PR 883's tip. 19 mutants, each failing its test (`mutants.log`). One survived at first (a refusal's progress event), and a controller test now covers it.
+(8) Measured: under 8 busy loops, 2 of 20 runs of `downloader.test.mjs` failed. An earlier world's 10 s decoder deadline posted into `both down`'s messages. It was not the 3 s IndexedDB stand-in: that test takes 23–40 ms. The same leak was fixed in the release branch meanwhile (PR 893), and its form is kept. One more load-sensitive wait (500 ms, now 5 s) was found and fixed. Afterwards 20 of 20 loaded runs passed.
+Gate did not run here: there is no transport WASM build and nothing may be installed. CI did not run either. What ran green on the merged tree: the failure, series, level, early-key and finger checks, `check.mjs`'s ts arms, 43 of the gate's node test files, the comment budget, and the line-doc size (12 288 bytes, one merged entry dropped, logged in `CLIENT-TRIM-FIX/map.md`). `crafted.mjs` and `fallback-check.mjs` fail their WebSocket arms here, `crafted.mjs` the same way on PR 883's tip and `fallback-check.mjs` on `claude/release-v0`'s, because the WebSocket client's module does not load here.
+Found and queued: on a phone, a refusal before the first picture leaves a black screen, and a missing exact series reads only `AV1 view`. In both cases the reason is on the status line, hidden until a tap. PAGE-REFUSAL-SEEN and its review are appended.
+For the owner: when a picture cannot be shown, the page now says so over the picture itself, in words, on a phone too. Before, a phone showed a black slice marked as still loading. Frame numbers in error messages now match the number on screen. "filling" no longer runs forever after a failure. A graphics error clears once the picture is back. A link to a series that does not exist says so instead of "loading…". Two cases are still only on the hidden status bar on a phone, and their fix is queued.
