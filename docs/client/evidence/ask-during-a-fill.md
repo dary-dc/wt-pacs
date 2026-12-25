@@ -28,6 +28,9 @@ T′ (or Tp) is T again under another name, the A/A variant. Every server flag a
 (`d41511bb`) and proposed as the product on `claude/wip-276-ONEQUEUEPRODUCT` (`f62ea209`, `b785f67c`), which says itself
 "a candidate in a pull request, not adopted" ([`../../merge-readiness.md`](../../merge-readiness.md) C1).
 
+*2026-12-25:* the one queue's lab lever, `--fill-resumes-after-asks`, is removed (no runner left); the results below
+stand as measured, and the code as it was is `git show 851d5130c:server/src/transport/planner.rs`.
+
 ## What sets the wait (theory, 2026-10-20)
 
 *From `claude/scroll-policies:docs/WIRE.md` §Why it was parked, and what decides it.*

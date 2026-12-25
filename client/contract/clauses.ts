@@ -25,7 +25,7 @@ export type ConformantSession = {
   endStream?(): Promise<void>;
   /** Only the sessions own a ring; the downloader's rig leaves it out. client/contract/ring.ts */
   releaseWireBuffer?(buffer: ArrayBuffer): void;
-  stats(): { inFlight: number; mediaReads?: number; closed?: string | null };
+  stats(): { mediaReads?: number; closed?: string | null };
   close(): void;
 };
 
@@ -296,24 +296,6 @@ async function bothStreamModes(rig: Rig, check: Check) {
   }
 }
 
-/** `stats` counts what is outstanding, and lets it go when the frame lands. */
-async function reportsStats(rig: Rig, check: Check) {
-  const s = await rig.open();
-  const t = rig.fake();
-  check(s.stats().inFlight === 0, `${rig.name}: a fresh session has nothing in flight`);
-  const a = s.requestFrame(1);
-  const b = s.requestFrame(2);
-  await settle();
-  check(s.stats().inFlight === 2, `${rig.name}: stats counts both outstanding asks`);
-  await t.pushFrame(1, enc.encode("one"));
-  await within(a);
-  check(s.stats().inFlight === 1, `${rig.name}: a delivered frame leaves the count`);
-  await t.pushFrame(2, enc.encode("two"));
-  await within(b);
-  check(s.stats().inFlight === 0, `${rig.name}: the count returns to zero`);
-  s.close();
-}
-
 /** A session opened at load serves an ask made later without dialling a second time. */
 async function oneDialServesLaterAsks(rig: Rig, check: Check) {
   const s = await rig.open();
@@ -330,8 +312,7 @@ async function oneDialServesLaterAsks(rig: Rig, check: Check) {
 }
 
 /**
- * A fill pushed as it lands: every frame reaches the callback once and in order, none variants a
- * waiter, in both stream modes; an ask during it keeps its own promise; endStream() drops the rest.
+ * A fill pushed as it lands: every frame reaches the callback once and in order, in both stream modes; an ask during it keeps its own promise; endStream() drops the rest.
  */
 async function pushedFill(rig: Rig, check: Check) {
   for (const mode of streamModes(rig, "a pushed fill lands once, in order")) {
@@ -340,7 +321,6 @@ async function pushedFill(rig: Rig, check: Check) {
     const got: ConformantFrame[] = [];
     s.fillFrames(0, 2, (f) => got.push(f));
     await settle();
-    check(s.stats().inFlight === 0, `${rig.name}: a pushed ${mode} fill variants no waiter`);
     // Frame 9 is outside the fill: it must be dropped, not pushed.
     const frames = [0, 1, 2, 9].map((i) => [i, enc.encode(`frame-${i}`)] as [number, Uint8Array]);
     if (mode === "shared") await t.pushOnOneStream(frames);
@@ -724,7 +704,6 @@ export async function runClauses(rig: Rig, check: Check): Promise<void> {
     transferable,
     noticesClose,
     bothStreamModes,
-    reportsStats,
     oneDialServesLaterAsks,
     redialsAfterClosure,
     pushedFill,

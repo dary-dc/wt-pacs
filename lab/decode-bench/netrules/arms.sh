@@ -30,7 +30,7 @@ p, worker = sys.argv[1:]
 s = json.load(open(p))
 b = {"ext": "htj2k", "codec": "htj2k", "openjph": "delivered"}
 s["variants"] = {"del": b, "delname": b, "delcopy": {**b, "openjph": "delcopy"}, "em6": {**b, "openjph": "em6"},
-                 "copy": {**b, "openjph": "copy", "worker": worker}, "need": {**b, "startOnNeed": True}}
+                 "copy": {**b, "openjph": "copy", "worker": worker}}
 json.dump(s, open(p, "w"), indent=1)
 PY
 done

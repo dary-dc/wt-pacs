@@ -86,17 +86,12 @@ test("a downloader that does not load fails connect", async () => {
   await assert.rejects(Promise.race([connecting, hung]).then((v) => assert.fail(v)), /the downloader did not start: its script did not load/);
 });
 
-/** A lab's cine reaches the view worker as intents: its clock and schedule, the page's ticks, the pause. */
-test("a lab's play, tick and pause are the view worker's intents", () => {
+/** A lab's cine reaches the view worker as intents: its rate and frame 0's time, then the pause. */
+test("a lab's play and pause are the view worker's intents", () => {
   const { view, worker } = rig();
-  view.play(30, 1234.5, "posted");
-  view.tick(1240, 1239);
+  view.play(30, 1234.5);
   view.pause();
-  assert.deepEqual(worker.sent.slice(-3), [
-    { kind: "play", fps: 30, t0: 1234.5, source: "posted" },
-    { kind: "tick", t: 1240, vsync: 1239 },
-    { kind: "pause" },
-  ]);
+  assert.deepEqual(worker.sent.slice(-2), [{ kind: "play", fps: 30, t0: 1234.5 }, { kind: "pause" }]);
 });
 
 const downloader = () => made.find((w) => /downloader/.test(w.url));
@@ -212,7 +207,6 @@ test("the cine is the view worker's, and the page follows what it paints", () =>
   view.play(10);
   const play = worker.sent.at(-1);
   assert.equal(play.kind, "play");
-  assert.equal(play.source, "timeout");
   assert.ok(Math.abs(play.t0 - (before - 100)) < 50, `frame 0 due a frame before the current one's: ${play.t0 - before} ms`);
   assert.equal(view.playing, true);
   worker.onmessage({ data: { kind: "event", type: "shown", i: 2 } });

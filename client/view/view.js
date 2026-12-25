@@ -154,17 +154,10 @@ export class View {
     return this.#call("strip");
   }
 
-  /**
-   * Cine on the view worker's own timer, the next frame due one period from now; a lab names its frame 0's time `t0`
-   * and `posted` for the ticks it sends: client/view/clock.js.
-   */
-  play(fps, t0 = now() - this.current * (1000 / fps), source = "timeout") {
+  /** Cine on the view worker's own timer, the next frame due one period from now; a lab names its frame 0's time `t0`. */
+  play(fps, t0 = now() - this.current * (1000 / fps)) {
     this.#playing = true;
-    this.#worker.postMessage({ kind: "play", fps, t0, source });
-  }
-
-  tick(t, vsync) {
-    this.#worker.postMessage({ kind: "tick", t, vsync });
+    this.#worker.postMessage({ kind: "play", fps, t0 });
   }
 
   pause() {

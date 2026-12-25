@@ -98,11 +98,11 @@ async function connect({ port, issuedAt, sent }) {
   store.link(controller.client, sent);
 }
 
-/** The cine, on the clock `source` names: the product's on this worker's timer, a lab's on another. */
-async function play({ fps, t0, source }) {
+/** The cine, on this worker's timer. */
+async function play({ fps, t0 }) {
   const cue = pause();
   const { Cine } = await import("./clock.js");
-  if (cue === cues) cine = new Cine({ fps, t0, source, show: (i) => controller.show(i), log: logCine ? [] : null });
+  if (cue === cues) cine = new Cine({ fps, t0, show: (i) => controller.show(i), log: logCine ? [] : null }).run();
 }
 
 function pause() {
@@ -113,7 +113,6 @@ function pause() {
 const INTENTS = {
   start,
   play,
-  tick: ({ t, vsync }) => cine?.tick(t, vsync),
   pause,
   show: ({ i }) => controller.show(i),
   exact: () => controller.showExact(),

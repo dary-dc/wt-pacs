@@ -24,15 +24,11 @@ export const PRODUCT_KEYS = {
   cache: "the series' cache key and identity, or false",
   keepMs: "ms of the link's goodput kept coded past the decoded frames; Infinity to the series' end",
   want: "frame indices, the first want",
-  decodeFirst: "frames of `want` decoded, the rest kept coded",
 };
 /** The lab's, from its pages and the viewer's `?opts` (lab/viewer/levers.js), which the deployed host refuses. */
 export const LAB_KEYS = {
   decode: "false: frames delivered coded",
   survival: "false, or deadlines in ms and a re-dial count",
-  readMin: "bytes",
-  startOnNeed: "boolean",
-  recycleAtBytes: "bytes",
   networkChange: '"redial" or "recycle": a session dialled at a network change',
   transportFileOnFailure: "boolean: the transport file read after a failed dial, not before each re-dial",
   decoderWorker: "URL of a worker in place of decode/decoder.js",

@@ -96,7 +96,7 @@ them fails the gate's behaviour check (`view.check is not a function`) (measured
 
 **Options.**
 
-* **V1, keep**, minus `tick`. Seven names a reader of `view.js` must learn are not the product.
+* **V1, keep**, minus `tick` (*removed 2026-12-25*, with the cine's posted ticks, at the owner's yes). Seven names a reader of `view.js` must learn are not the product.
 * **V2, one lab door** (theory): the constructor's `lab` and a single `View.lab(kind, args)` call carry `ledger`, `check`,
   `cine`, `repaint`, `close`; `valueAt`, which nothing but its own test calls, goes like `tick`; the worker's lab half is
   imported only when `lab` was given. The product's surface is then the 14 names above (*corrected*, B1; was 15, with
@@ -203,6 +203,7 @@ about twice as fast on clean simulated links but slower on a lossy one, and loss
 protocol should be off unless asked for. None of this was timed, because none of it changes what a reader's page does; each
 claim stands on the code read and the gate run on a cloud machine with headless Chromium.
 
-**Your decisions**, one line each: (1) take D1's two deletions; (2) keep `recycleAtBytes` until an Apple device is checked;
+**Your decisions**, one line each: (1) take D1's two deletions; (2) keep `recycleAtBytes` until an Apple device is checked (*closed 2026-12-25*: Safari on macOS stalls by frames, not
+bytes, `docs/transport/evidence/safari-session.md`; removed at the owner's yes);
 (3) a probe of D2's lab door; (4) the typed config of D3; (5) A for V0, C's trade-off after its mechanism is measured; (6) N2
 for the native protocol, or N3.

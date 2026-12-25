@@ -3,14 +3,13 @@
  * Same wire as transport-wasm: FoD on bidi control, envelope on server uni streams.
  */
 
-import { decodeFodBody, encodeFodMsg, hexToBytes, type FodMsg } from "./wire.ts";
+import { decodeFodBody, encodeFodMsg, hexToBytes, openingAskUrl, type FodMsg } from "./wire.ts";
 import {
   ByteAccumulator,
   closedReasonOf,
   fillTo,
   FrameSession,
   le32,
-  openingAskUrl,
   settleWithin,
   type ConnectOptions,
 } from "./frame-session.ts";

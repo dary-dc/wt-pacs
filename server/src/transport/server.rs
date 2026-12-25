@@ -56,9 +56,6 @@ pub struct ServeConfig {
     pub tuning: TransportTuning,
     #[command(flatten)]
     pub admission: AdmissionLimits,
-    /// Honour `?ask=fill:A-B` in the session URL; `--opening-ask false` turns it off. docs/ARCHITECTURE.md
-    #[arg(long, default_value_t = true, num_args = 0..=1, default_missing_value = "true", action = clap::ArgAction::Set)]
-    pub opening_ask: bool,
     /// Also serve the same envelopes over a WebSocket, TCP on `--port`. docs/WIRE.md §The WebSocket mapping
     #[arg(long, default_value_t = false)]
     pub websocket: bool,
@@ -212,7 +209,6 @@ pub(super) struct Sessions {
     pub(super) series: Series,
     pub(super) admission: Admission,
     read_mode: ReadMode,
-    pub(super) opening_ask: bool,
     pub(super) origins: Origins,
     pub(super) reports: Option<Reports>,
     pub(super) websocket_behind_proxy: bool,
@@ -233,7 +229,6 @@ impl Sessions {
             series,
             admission: Admission::new(config.admission),
             read_mode,
-            opening_ask: config.opening_ask,
             origins: Origins::new(&config.allow_origins),
             reports: config.reports.clone().map(Reports::new),
             websocket_behind_proxy: config.websocket_behind_proxy,
@@ -259,10 +254,7 @@ impl Sessions {
     fn planner(&self, product: &ProductPipeline) -> Planner {
         let n = product.store().frame_count();
         let exact = product.exact_frames();
-        let plan = Planner::new(n + exact.unwrap_or(0)).exact_from(exact.map(|_| n));
-        #[cfg(feature = "lab-levers")]
-        let plan = plan.fill_resumes(self.lab.fill_resumes);
-        plan
+        Planner::new(n + exact.unwrap_or(0)).exact_from(exact.map(|_| n))
     }
 
     /// The store a session dialled at `url` (path and query) reads; under `--series` the path is not read.
@@ -426,7 +418,7 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions) -> Resul
     };
     // Read before the first frame: the whole point of an opening ask is to serve behind the accept
     // rather than behind the client's control stream. `docs/ARCHITECTURE.md`.
-    let opening = sessions.opening_ask.then(|| parse_opening_ask(&url, store.frame_count())).flatten();
+    let opening = parse_opening_ask(&url, store.frame_count());
 
     #[cfg(feature = "telemetry")]
     tokio::spawn(crate::record::path::run(connection.quic_connection().clone()));
@@ -521,22 +513,12 @@ fn closed_by_peer(connection: &quinn::Connection, err: &anyhow::Error) -> bool {
     stopped || (gone && closed)
 }
 
-/// `?ask=fill:A-B`. `None` for absent, malformed, or out of range — the session then proceeds as
-/// without it.
+/// The address's opening ask (`fod::ask_in_address`) as the planner's fill. `None` for absent, malformed, or out of
+/// range — the session then proceeds as without it.
 pub(super) fn parse_opening_ask(path: &str, frames: u32) -> Option<Command> {
-    match query(path, "ask")?.split_once(':')? {
-        ("fill", range) => {
-            let (from, to) = range.split_once('-')?;
-            let (from, to) = (from.parse().ok()?, to.parse().ok()?);
-            fill_range(from, to, frames).ok()?;
-            Some(Command::Fill { from, to })
-        }
-        ("frame", _) => {
-            info!(url = path, "opening ask ignored: `frame:N` is retired, ask `fill:N-N`");
-            None
-        }
-        _ => None,
-    }
+    let FodMsg::StreamFrames { from, to } = fod::ask_in_address(path)? else { return None };
+    fill_range(from, to, frames).ok()?;
+    Some(Command::Fill { from, to })
 }
 
 /// The first `key=` of the URL's query, as sent: a value is never unescaped.
@@ -665,7 +647,7 @@ mod tests {
             Self { dir, series, cert_pem, key_pem, cert_hash }
         }
 
-        /// A server on a free loopback port: shared streams, every lab flag off, no opening ask.
+        /// A server on a free loopback port: shared streams, every lab flag off.
         fn config(&self) -> ServeConfig {
             ServeConfig {
                 wt_port: 0,
@@ -676,7 +658,6 @@ mod tests {
                 bind: Some(IpAddr::V4(std::net::Ipv4Addr::LOCALHOST)),
                 tuning: TransportTuning::default(),
                 admission: AdmissionLimits::default(),
-                opening_ask: false,
                 websocket: false,
                 reports: None,
                 websocket_behind_proxy: false,
@@ -699,7 +680,7 @@ mod tests {
         }
 
         fn rooted(&self) -> ServeConfig {
-            ServeConfig { series_path: None, root: Some(self.root()), opening_ask: true, ..self.config() }
+            ServeConfig { series_path: None, root: Some(self.root()), ..self.config() }
         }
 
         /// Under `--root`, `TOMG/TOMG` this fixture's `n` view frames and `TOMG/EXAC` `m` exact ones, its entry `i`
@@ -904,13 +885,12 @@ mod tests {
         connection.open_bi().await.expect("open bi").await.expect("bi ready")
     }
 
-    /// Shared streams, no opening ask, nothing recorded.
+    /// Shared streams, nothing recorded.
     fn plain_sessions(series: &Path) -> Sessions {
         Sessions {
             series: Series::One(Arc::new(FrameStore::open(series).expect("open store"))),
             admission: Admission::new(AdmissionLimits::default()),
             read_mode: ReadMode::Auto,
-            opening_ask: false,
             origins: Origins::SameHost,
             reports: None,
             websocket_behind_proxy: false,
@@ -1999,7 +1979,7 @@ mod tests {
     async fn an_opening_ask_is_served_behind_the_accept() {
         for (query, want) in [("?ask=fill:3-3", Some(3u32)), ("?ask=fill:99-99", None)] {
             let fx = Fixture::new(6);
-            let (port, server) = serving(ServeConfig { opening_ask: true, ..fx.config() }).await;
+            let (port, server) = serving(fx.config()).await;
             let connection = dial(port, fx.cert_hash, query).await;
 
             // No control stream is opened: the frame must arrive on the URL ask alone.
@@ -2051,7 +2031,6 @@ mod tests {
         for (query, want) in [("?ask=fill:3-3", Some(3u32)), ("?ask=fill:99-99", None)] {
             let fx = Fixture::new(6);
             let (port, server) = serving(ServeConfig {
-                opening_ask: true,
                 websocket: true,
                 ..fx.config()
             }).await;
@@ -2168,7 +2147,6 @@ mod tests {
             series: Series::One(Arc::new(FrameStore::open(&fx.series).expect("open store"))),
             admission: Admission::new(AdmissionLimits::default()),
             read_mode: ReadMode::Auto,
-            opening_ask: true,
             origins: Origins::SameHost,
             reports: None,
             websocket_behind_proxy: false,
@@ -2300,7 +2278,6 @@ mod tests {
             series: Series::One(Arc::new(FrameStore::open(&fx.series).expect("open store"))),
             admission: Admission::new(AdmissionLimits::default()),
             read_mode: ReadMode::Auto,
-            opening_ask: true,
             origins: Origins::SameHost,
             reports: None,
             websocket_behind_proxy: false,
@@ -2341,48 +2318,6 @@ mod tests {
         let endpoint = client(pinned(fx.cert_hash));
         let dialled = tokio::time::timeout(Duration::from_secs(2), endpoint.connect(format!("https://127.0.0.1:{port}/"))).await;
         assert!(dialled.is_err(), "a held session request was answered: {:?}", dialled.map(|d| d.map(|_| ())));
-        server.abort();
-    }
-
-    /// With `stall_after_bytes` a session's frames carry exactly that many bytes — the last frame
-    /// cut inside its envelope, its stream left open with no FIN — and then nothing: WebKit bug
-    /// 319818's stall. `docs/ARCHITECTURE.md` §Recycling before the stall.
-    #[cfg(feature = "lab-levers")]
-    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn a_stalled_session_sends_its_budget_and_then_nothing() {
-        let frames = 4u32;
-        let fx = Fixture::new(frames);
-        let whole = (8 + pattern(0).len()) as u64;
-        let budget = whole + (8 + pattern(1).len() / 2) as u64;
-        let lab = LabLevers { stall_after_bytes: Some(budget), ..LabLevers::default() };
-        let (port, server) = serving(ServeConfig { lab, ..fx.config() }).await;
-        let connection = dial(port, fx.cert_hash, "").await;
-        let (mut send, _recv) =
-            connection.open_bi().await.expect("open control").await.expect("control");
-        write_fod_msg(&mut send, &FodMsg::StreamFrames { from: 0, to: frames - 1 })
-            .await
-            .expect("ask the fill");
-        let mut streams = Vec::new();
-        for _ in 0..2 {
-            let mut uni = tokio::time::timeout(Duration::from_secs(5), connection.accept_uni())
-                .await
-                .expect("no frame's uni")
-                .expect("accept a frame's uni");
-            let mut got = 0u64;
-            let mut buf = vec![0u8; 64 * 1024];
-            let ended = loop {
-                match tokio::time::timeout(Duration::from_millis(1500), uni.read(&mut buf)).await {
-                    Ok(Ok(Some(n))) => got += n as u64,
-                    Ok(_) => break true,
-                    Err(_) => break false,
-                }
-            };
-            streams.push((got, ended));
-        }
-        streams.sort_unstable_by_key(|&(_, ended)| !ended);
-        assert_eq!(streams, [(whole, true), (budget - whole, false)], "not one whole frame and one cut, left open");
-        let more = tokio::time::timeout(Duration::from_millis(500), connection.accept_uni()).await;
-        assert!(more.is_err(), "a frame came past the budget");
         server.abort();
     }
 
@@ -3336,41 +3271,6 @@ mod tests {
             }
         })
         .await;
-    }
-
-    /// With `--fill-resumes-after-asks`, an ask during a fill goes before the fill's remainder, and the
-    /// fill then delivers every other frame once: none lost to the ask, none sent twice.
-    #[cfg(feature = "lab-levers")]
-    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn with_fill_resumes_an_ask_goes_first_and_the_fill_still_completes() {
-        let frames = 160u32;
-        let asked = frames - 1;
-        let fx = Fixture::new(frames);
-        let lab = LabLevers { fill_resumes_after_asks: true, ..LabLevers::default() };
-        let (port, server) = serving(ServeConfig { lab, ..fx.config() }).await;
-        let connection = dial(port, fx.cert_hash, "").await;
-        let (mut control, _control_recv) = open_control(&connection).await;
-        let mut media = Frames(connection.clone());
-        write_fod_msg(&mut control, &FodMsg::StreamFrames { from: 0, to: frames - 1 }).await.expect("fill");
-        // Unaccepted, the client's 100 concurrent streams hold the fill well short of the asked frame.
-        tokio::time::sleep(Duration::from_millis(200)).await;
-        write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: asked }).await.expect("ask");
-
-        let mut order = Vec::new();
-        while order.len() < frames as usize {
-            let (idx, codestream) = tokio::time::timeout(Duration::from_secs(10), media.next())
-                .await
-                .expect("the fill never completed");
-            assert_eq!(codestream, pattern(idx), "frame {idx} came back wrong");
-            order.push(idx);
-        }
-        let extra = tokio::time::timeout(Duration::from_millis(200), media.next()).await;
-        assert!(extra.is_err(), "a frame was sent twice: {order:?}");
-        let at = order.iter().position(|&f| f == asked).expect("the ask was never served");
-        assert!(at < asked as usize, "the ask waited for the whole fill: {order:?}");
-        order.sort_unstable();
-        assert_eq!(order, (0..frames).collect::<Vec<_>>(), "the fill lost a frame to the ask");
-        server.abort();
     }
 
     /// **The WebSocket path.** Binary messages, joined, are the shared uni stream's bytes — each

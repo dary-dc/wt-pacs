@@ -241,6 +241,8 @@ started without the window flag stopped the run at the first `bbr12k` visit. Thr
 wrong field read as the mode, a doubled window, a window off by one byte) each failed its test. The reading is in
 `transport-conclusions.md` §1, R1.
 
+*Retired 2026-12-25:* the downloader's `startOnNeed` is removed, so the `need` arm below no longer runs.
+
 **Row STARTMEASURE** runs P-START of [`docs/decode/README.md`](../../../../docs/decode/README.md) §Not yet tried:
 `startOnNeed` on the downloader (one decoder at the start, another when frames stay queued after a dispatch, none
 retired) against today's, on row DECODEPACE's frames and cells, and a cold ask (`--fill 0 --asks-after 1`: frame 0

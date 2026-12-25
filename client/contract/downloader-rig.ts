@@ -11,7 +11,7 @@ import { workerFake } from "./worker-fake.ts";
 type Downloader = {
   requestFrame(index: number): Promise<{ frameIndex: number; bytes: Uint8Array; timing: { askMs: number; lastChunkMs: number } }>;
   want(indices: number[]): void;
-  stats(): { inFlight: number };
+  stats(): { closed: string | null };
   close(): void;
 };
 

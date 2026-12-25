@@ -490,7 +490,7 @@ leaving 10 in and 11 out; the 2026-12-06 table listed 12 + 12.
 | to the downloader | fields | who sends it in the product |
 | --- | --- | --- |
 | `link` | a `MessagePort`: the consumer's messages come on it from now on, and its replies go back on it | the page (`View.dial`), port 1 to the downloader, port 2 to the view worker |
-| `start` | config, and optionally `want` and `decodeFirst`: the first want's | the page (`View.dial`, the first want riding it) |
+| `start` | config, and optionally `want`: the first want, all of it decoded (the start option `decodeFirst` removed 2026-12-25) | the page (`View.dial`, the first want riding it) |
 | `dial` | url, cert hash | the same |
 | `want` | frame indices in the order wanted, `decodeFirst`; replaces the last want | the view's store (`FrameStore.want`, `link`) |
 | `ask` | one frame index, `N + i` for slice i's exact frame | the controller (`#fetchExact`) |
@@ -1010,7 +1010,8 @@ adopted; it is at `ba408823`.*
 `claude/av1`). `followQueue` on the downloader, off by default: one decoder at the start, one more when frames
 stay queued after a dispatch, up to `decoders`; a decoder that finishes with nothing queued leaves the pool
 alive and is taken back before another is made. `downloader.test.mjs` held both clauses through the resizing; since
-the flag's removal (row 224) its `startOnNeed` test does.
+the flag's removal (row 224) its `startOnNeed` test did, and since `startOnNeed`'s (2026-12-25, the owner's yes) its decoder
+pool test holds them on a fixed pool.
 The total-time measurement's harness (queue row TOTAL), the delivered OpenJPH build in both arms, whole sound series — tomosynthesis 29 × 614×1359
 and full-field 4 × 3328×4096 — on 20 and 50 Mbit and `lte-good`, 1× and 4×, headless Chromium 141 on 3 of 4
 cores, 16 rounds with the arms Williams-ordered, 6 336/6 336 frames exact, 41 of 384 visits `VOID`. Each
@@ -1071,10 +1072,11 @@ routes on it; which AV1 decoder takes a payload is `av1.js`'s alone. **Kept, and
 * *A truncated envelope (transport) and an undecodable frame (decoder)* are different failures, not
   one check twice.
 * *Built and not adopted:* groups (`wholeGroups`, `orphaned`, `decoderFor`'s group rule, ~25 lines of
-  `downloader.js`, each decoder's continuity), `recycleAtBytes` (WebKit's 16 MB stall), and
+  `downloader.js`, each decoder's continuity) and
   `decode: false` (lab and tests). Each is reached by a clause; none costs a frame that does not use it. *Corrected
   2026-12-01:* the preview port (`onPreview`), `mixed` in `av1.js` and `openingAsk: false`, listed here until then,
-  were removed (last at `014822c5e`; [`client/design.md`](client/design.md), *Settings removed 2026-12-01*).
+  were removed (last at `014822c5e`; [`client/design.md`](client/design.md), *Settings removed 2026-12-01*);
+  `recycleAtBytes` (WebKit's 16 MB stall) on 2026-12-25 (§Recycling before the stall).
 
 *The fill's time is unchanged*: the HTJ2K frames through `client/downloader/` as it was before the
 row (`downloader_variant.sh bbdf08b`, decoders included) against the tree, the client state-machine review's harness and cells,
@@ -1137,7 +1139,7 @@ the downloader against a stalling fake decoder so contention is forced; both are
 | refusals delivered, none lost | `refusals.html` headless against a real server (`run_wire.sh`), both clients | a refused ask arrives with the server's reason; a refused fill through `onError` — dispatch `aRefusedFillReachesTheConsumer` |
 | worker-safe clocks; transferable results | `workerSafe`, `transferable`; `client/scripts/check_worker_safe.sh` | the same: stamps across two worker boundaries non-zero and ordered, a delivered buffer movable. **Move-not-copy across the boundary is not page-observable** — a dropped transfer list arrives as a clone that still detaches, found by a mutant that passed |
 | an ask during a fill, served before the fill's queue | `ask-during-fill.html` against a real server: the ask is served, the fill ends — 28 of 120 arrive, then nothing | the same page: the ask is served and the fill completes without being asked again, no frame twice; dispatch `askBeatsQueuedFill`, `promoteBeatsQueuedFill`, `asksTheWireForAnOwedFrame`, `reissuesAfterAsk` |
-| `stats`; one dial serves later asks; re-dial after closure | `reportsStats`, `oneDialServesLaterAsks`, `redialsAfterClosure` | the same; `stats` answered on the page |
+| `stats`; one dial serves later asks; re-dial after closure | `reportsStats` (removed 2026-12-25 with `inFlight`), `oneDialServesLaterAsks`, `redialsAfterClosure` | the same; `stats` answered on the page |
 | 8-bit multi-component, 16-bit unsigned, 16-bit signed | `parity.mjs`, signed against ground truth an independent decoder confirmed ([`decode/README.md`](decode/README.md) §Signed) | 8-bit 3-component byte-identical in `lab/harness/index.html`; the others rest on the package, which sign-extends itself. **Not yet run behind the downloader on a signed series** |
 | every decoded frame byte-identical to `.sha256` | `parity.mjs`, `lab/decode-bench/` | `lab/harness/index.html`, mutation-checked both ways: one perturbed sample turns every line to `MISMATCH`, every fifth frame dropped reports 9/12 |
 | TS, WASM and WebSocket transports behind the same downloader | every clause against every transport; the gate requires the WASM package | `lab/scripts/downloader_both_clients.sh`: single ask byte-exact on TS and WASM, fill a tie (120 / 125 ms); WebSocket and the race in §What was built |
@@ -1506,8 +1508,8 @@ refuse on and dropped it (`an_opening_ask_is_served_behind_the_accept`).
 rounds a variant at 40, 80 and 160 ms, interleaved, against a ±0.2 spread on milestones it does not touch:
 41 ms at 40, 178 at 160. Re-run 2026-10-02 (PUSH), 14 rounds Williams-ordered: −1.06 at 1×, **−1.52 at
 4×**, and −1.9 / −1.8 with the URL inlined ([`../lab/page-open/README.md`](../lab/page-open/README.md) §The push in a browser, at 4×). **On by default** since 2026-10-02 (a measured win with no cell against it):
-`--opening-ask false` on the server turns it off; the client always sends it (its `openingAsk: false` was removed
-2026-12-01), so a client gets no opening fill from a server run with the flag off. A dial that carries a fill
+the client always sends it (its `openingAsk: false` was removed 2026-12-01) and the server always reads it (*corrected
+2026-12-25*: `--opening-ask false`, which turned it off and which nothing passed, was removed). A dial that carries a fill
 arms the silence watch as it opens (fixed 2026-12-01: a re-dial carrying the remainder was never judged silent). The URL carries one contiguous run, and no
 host but this box's relay has served it. Both clients carry it, the WASM one since row 265
 (2026-10-16; until then its downloader adapter asked the opening fill on the control stream). Two clauses hold it (honoured and optional; a
@@ -1748,16 +1750,22 @@ throttle's longest hold, 90 s. `aDialHeldBackPastItsDeadlineIsWaitedOut` holds i
 ### Recycling before the stall
 
 WebKit bug 319818: QUIC flow control never refills, so a session stalls after 16 MB of `MAX_DATA` —
-on every iPhone browser, by report (not reproduced: no WebKit runs here). Today's client survives it
-as a death: `stallMs` of silence, a re-dial, the remainder re-issued. **`recycleAtBytes: N`** (off
-by default) does it on purpose instead: past three quarters of N delivered on one session the next
-is dialled in the background, and once it is ready the old one is closed and the records' remainder
-issued on the new one, as a resume issues it. A lab server flag, `--stall-after-bytes N`, makes the
-bug's shape: each session sends N media bytes, the last frame cut inside its envelope, then nothing
-and no FIN (`a_stalled_session_sends_its_budget_and_then_nothing`, three mutants caught). The
-clause `aSessionNearItsBudgetIsReplaced` holds the client (three mutants caught).
+on every iPhone browser, by report. *Corrected 2026-12-25:* this said "not reproduced: no WebKit runs here"; Safari
+on macOS 15 stalls after **7 frames** a session whatever their size, and on macOS 26 once in three after 23 MiB
+([`transport/evidence/safari-session.md`](transport/evidence/safari-session.md), *measured* on two CI runners, loopback;
+no iPhone). Today's client survives it as a death: `stallMs` of silence, a re-dial, the remainder re-issued.
 
-**What it costs** ([`../lab/session-survival/recycle_cells.sh`](../lab/session-survival/recycle_cells.sh),
+**Retired 2026-12-25: the byte trigger.** `recycleAtBytes: N` dialled the next session past three quarters of N
+delivered on one, closed the old one once the new was ready and issued the records' remainder on it, as a resume
+does; the lab server's `--stall-after-bytes N` made the bug's shape (N media bytes a session, then nothing and no
+FIN). No page set the trigger, and safari-session.md shows a byte budget would not have prevented the stall it saw
+(a bound by frames). Both are gone, with their clauses and `recycle_cells.sh`; the swap itself, `recycle()`, stays
+for the lab's network-change arm `networkChange: "recycle"`, whose test `aRecycleAsksOnlyWhatIsOwed` (`downloader.test.mjs`)
+holds the two claims the removed clause made (the owed ask re-asked on the new session; with no ask owed, the new session
+asked for the remainder and nothing that arrived) (*corrected 2026-12-25*: its no-ask case added; before it, the test held
+the asks' half alone, and `recycle()`'s own fill dropped passed the suite). The code as it was: `git show 851d5130c:client/transport/downloader.js`. The readings below stand as measured.
+
+**What it cost** (`lab/session-survival/recycle_cells.sh` at `851d5130c`,
 2026-10-02): headless Chromium, the downloader (`decode: false`) through the relay at 20 Mbit with a
 200-packet queue, a 61 MB fill (87 frames of 701 KB), N = 16 MiB, 7 rounds Williams-ordered, each
 run its own server and relay, `--self-timing` (two runs `VOID`, dropped), 609 of 609 frames
@@ -1923,7 +1931,7 @@ The frame path, the store and the planner are untouched; the wire mapping is [`W
   (headless Chromium, debug and release server, 200 ms apart): with the round trip near zero the
   handshakes' work decides. On a link TCP + TLS + upgrade is three round trips against QUIC's 2.1, so
   QUIC should win by one — not measured.
-* **WSA, the opening ask on the upgrade** (2026-10-02): with `--opening-ask` the server reads `?ask=` from
+* **WSA, the opening ask on the upgrade** (2026-10-02): the server reads `?ask=` from
   the upgrade's URL and serves it right behind the 101; `ws-session.ts` puts an opening fill there.
   **−1.03 to −1.09 round trips to the first frame**, every paired round: −43.6 ms at 40 (7/7), −83.8
   at 80 (10/10), −164.3 at 160 (7/7), the fill's end the same. The opening ask taken from the upgrade, for
@@ -1944,7 +1952,7 @@ Each item below is the owner's to decide, and is tracked here.
 
 * **The decoder count**: `min(3, hardwareConcurrency)` is the default; a pool that follows the queue
   was built as two lab flags, off by default — `followQueue` (row 112; removed by row 224, at `ba408823`) and
-  `startOnNeed` (row 142, kept), measured in
+  `startOnNeed` (row 142; removed 2026-12-25 at the owner's yes, unrun since), measured in
   [`decode/README.md`](decode/README.md) §Not yet tried (P-START), neither adopted (*corrected, queue row DOCFIX,
   2026-10-13*: this line said "not built"); a phone's scheduler (efficiency cores) and decode speed.
 * **The reader pause** that bounds the compressed queue (§The downloader) — not built.

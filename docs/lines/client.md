@@ -31,7 +31,7 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 12-25: early controls, slice kept (#862, in #873); a test's timer leak (#893).
 12-25, in gather 9: #872 (the ask-during-fill red was its wait,
 [evidence](../client/evidence/fill-stops-after-ask.md)), #827 (`linkOwed`); #839 reverted, open.
-12-25, in gather 10: #894 (uncalled code out).
+12-25, in gather 10: #894 (uncalled code out), #895 (the owner's removals, `--hold-sessions` kept).
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751), gather 5.
@@ -82,8 +82,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
   memory churn's M2 and the phone's ~1.5 GiB growth ([`navigation-memory.md`](../client/evidence/navigation-memory.md) §7).
 * **A hand on a device**: the screen on an iPhone, a tablet, Firefox on a phone; full screen on a phone and an iPad ([`full-screen.md`](../client/evidence/full-screen.md)); a finger's scroll
   ([`finger-scroll.md`](../client/evidence/finger-scroll.md)); the window strip; the three deliveries on a phone and a
-  real link; the visit report on a phone; `recycleAtBytes` (until an Apple device is checked,
-  [`api-v0.md`](../design/api-v0.md)); the texture refusal on a GPU and a phone.
+  real link; the visit report on a phone; the texture refusal on a GPU and a phone.
 * **Cloud cells**: the opening's timed open ([`opening-order.md`](../client/evidence/opening-order.md)); the
   lossless-back-together probe on `dbts_b1`; a lossless slice in a browser with the exact server stopped; in a browser, a lost exact ask
   re-asked and a group probed once; memory churn's Firefox cell; the cache's cells on the three
