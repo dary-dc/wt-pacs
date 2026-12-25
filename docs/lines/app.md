@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-25 (the app's pages gathered onto the release; every route by every channel, joined; a port to our worker, run). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-25 (the app's pages gathered onto the release; every route by every channel, joined; a port to our worker, run; WKWebView dials by `serverCertificateHashes` with no CA trusted; §13's steps in WKWebView pass on a simulator; the slider reversed on WebView 120; the page's needs against every way, run on emulators and simulators). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -79,9 +79,27 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   the emulator and two simulators, behaviour only: on Android the port skips the page's main thread; on iOS neither the open
   scheme response nor a loopback WebSocket from our worker does (the review's fix, run 51745743651);
   `claude/channels-port-to-worker`, PR 870, a draft into `claude/page-native-channels`; the fix's blind review found no blocker, ready at `3c600f750`.
+* **The needs, used on emulators and simulators** (2026-12-25): [`../app/evidence/features-by-route/probe.md`](../app/evidence/features-by-route/probe.md),
+  the probe `lab/devices/features-probe/` and its workflow `app-features-probe`, on `claude/app-features-by-route`;
+  pre-registered, setup runs, counted runs 51687240464 (Android) and 51690580765 (iOS, Android replicated). Reviewed
+  2026-12-25: rows and verdicts recompute; one blocker, the iOS "handshake complete" not shown by the server's log
+  (`docs/queue/APP-FEATURES-PROBE-REVIEW/findings.md` on the work ledger), corrected in place 2026-12-25: TLS's end is shown by the later runs' log, "by hashes" on iOS is not answered (the run's CA trusted), the review's three minors closed; the correction reviewed blind 2026-12-25, no blocker (`docs/queue/APP-FEATURES-PROBE-FIX-REVIEW/findings.md`). WebTransport in WKWebView and Lockdown Mode run 2026-12-25 (workflow `wkwebview-webtransport`, runs 51702958574 and 51706396155, `probe.md` §Results 2 and 3), reviewed blind 2026-12-25: rows, pins and pre-registration hold, no blocker, five minors for the gathering row (`docs/queue/APP-FEATURES-PROBE-2-REVIEW/findings.md`); §6 items 11 and 13 queued. The app's origin listed: `docs/WIRE.md` §Which pages may dial and `deploy/README.md` §Run it (2026-12-25, PR 838); reviewed blind 2026-12-25, one blocker (an app page on `localhost` dialling `localhost` is admitted by default), corrected in place 2026-12-25 with two `origin.rs` test cases, its blind review next.
+* **§13's steps in WKWebView** (2026-12-25): `probe.md` Protocol 4, Results 4 and 5, Verdict 4; workflow
+  `wkwebview-paint-steps`, runs 51711966549 and 51716190582 (the second with each origin's storage cleared), on
+  `claude/app-features-by-route`, PR 838: passes for I-app and I-net on the iOS 26.5 simulator, no 15 s hold, the
+  simulator's Safari the same. Reviewed blind 2026-12-25: pre-registered, every round recomputes, the pass stands; one
+  blocker, a key not taken on a picture shown from the store (the viewer's controls registered after the dial and the
+  pairing, `client/viewer/viewer.js`); its correction here (`f28624dd2`) and the viewer's fix, `claude/viewer-controls-early`, draft PR 862, reviewed blind 2026-12-25: the move holds (its test 5/5, the mutant fails 5/5), but in the on-demand preset an early step is undone when the dial settles (`showFrame(0)` after the awaits); fixed 2026-12-25 (`showFrame(view.current)`, the test in both presets, each mutant fails), PR 862 at `e5fff3c49` and the wording here ("waiting for review"), reviewed blind 2026-12-25: no blocker, both presets 3/3 and each mutant fails 3/3, ready to merge. The device check stays the owner's.
+* **WKWebView by `serverCertificateHashes` with no CA trusted** (2026-12-25): yes on the iOS 26.5 simulator, I-app and
+  Safari, 32 frames exact, a wrong hash refused (`probe.md` §Verdict 5, run 51720677422, workflow `wkwebview-hashes`);
+  I-net not run (its https page does not load untrusted in the shell). Reviewed blind 2026-12-25: no blocker, ready to merge at `fe9e12eaa`; four wording minors, I-net named in the n12 line among them (`docs/queue/WKWEBVIEW-HASHES-UNTRUSTED-REVIEW/findings.md` on the work ledger).
+* **An emulator with WebView 120 to 123** (2026-12-25): the released images for API 33 to 35 ship 101 to 113 or 124; the
+  unlisted Android 15 previews `x86_64-VanillaIceCream_r01` to `_r03` ship 120 and 122 (found by the blind review,
+  corrected in place in `probe.md` §Item 13). Run on `_r01` against API 36 (Verdict 6, 51723279595): the slider upright
+  and draggable on 120 but bottom to top; the inset 0 below 135 (120, 133), read on 162. Reviewed blind 2026-12-25: no blocker, ready to merge at `a141bcea8`; three wording minors (`docs/queue/OLD-WEBVIEW-SLIDER-FIX-REVIEW/findings.md` on the work ledger). Owner: accept the reversed slider or floor 124.
 
 ## Owed
 
-* The page's own WebTransport in each web view (queued); a change with a frame on the wire; any change on iOS, `.handover` on a `Network.framework` part among them; the
+* The page's own WebTransport in each web view, from Android's loopback origin and on iOS 27 (queued); a change with a frame on the wire; any change on iOS, `.handover` on a `Network.framework` part among them; the
   browser's viewer with frames held ahead; .NET MAUI and full Rust named, not planned; every way on a phone, timed, and its memory and processor (the emulator's ratios to check); §5.2's iOS copies, version and stop cells from §9.5's scheme advocate.
 * The owner's choices: [`../app/README.md`](../app/README.md) §Open.

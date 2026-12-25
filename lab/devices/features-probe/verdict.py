@@ -19,6 +19,16 @@ def wt(attempt):
     return f"exact {attempt['bytes']} B" if attempt.get("exact") else f"inexact {attempt.get('bytes')} B"
 
 
+def frames(attempt):
+    if not attempt:
+        return None
+    if not attempt.get("ready"):
+        return short(attempt)
+    if attempt.get("exact"):
+        return f"exact {attempt['exactFrames']} frames, {attempt['bytes']} B"
+    return f"{attempt['exactFrames']} exact frames, then " + short({k: v for k, v in attempt.items() if k in ("error", "inexactFrame")})
+
+
 def cells(row):
     if row.get("phase") == "read":
         k = row.get("kept") or {}
@@ -34,6 +44,12 @@ def cells(row):
         out["n12 hashes"] = wt(w.get("withHashes")) or short(w)
         out["n12 trust"] = wt(w.get("byTrust"))
         out["n14 getStats"] = next((a.get("getStatsKeys") for a in w.values() if isinstance(a, dict) and "getStatsKeys" in a), None)
+    if "series" in row:
+        s = row["series"]
+        out["n12 series hashes"] = frames(s.get("withHashes")) or short(s)
+        out["n12 series trust"] = frames(s.get("byTrust"))
+    if "engine" in row:
+        out["Lockdown engine"] = row["engine"]
     if "storage" in row:
         s = row["storage"]
         e = s.get("estimate", s)

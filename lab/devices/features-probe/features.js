@@ -62,6 +62,57 @@ async function webTransport() {
   return out;
 }
 
+/** The product's client against the product's server: frames 0.. of series-hashes.json, each SHA-256 compared. */
+async function seriesFrames(url, certHex) {
+  const { TransportSession } = await import("./session.js");
+  const hashes = await fetch("series-hashes.json").then((r) => r.json());
+  const opened = performance.now();
+  let session;
+  try {
+    session = await TransportSession.connect(url, certHex, { dialMs: 30_000 });
+  } catch (e) {
+    return { ready: false, ...error(e), afterMs: Math.round(performance.now() - opened) };
+  }
+  const out = { ready: true, dialMs: Math.round(performance.now() - opened), exactFrames: 0, bytes: 0 };
+  try {
+    for (const [i, hash] of hashes.entries()) {
+      const { bytes } = await session.requestFrame(i);
+      const hex = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map((b) => b.toString(16).padStart(2, "0")).join("");
+      if (hex !== hash) return { ...out, inexactFrame: i };
+      out.exactFrames++;
+      out.bytes += bytes.length;
+    }
+    return { ...out, exact: true };
+  } catch (e) {
+    return { ...out, failedFrame: out.exactFrames, ...error(e) };
+  } finally {
+    session.close();
+  }
+}
+
+async function series() {
+  const url = q.get("series");
+  if (!url) return { asked: false };
+  if (typeof WebTransport !== "function") return { constructor: "absent" };
+  const hex = [...atob(q.get("hash") ?? "")].map((c) => c.charCodeAt(0).toString(16).padStart(2, "0")).join("");
+  const out = { withHashes: await timeout(600_000, settle(seriesFrames(url, hex))) };
+  if (!out.withHashes?.ready && q.get("fallback") !== "0") out.byTrust = await timeout(600_000, settle(seriesFrames(url, "")));
+  return out;
+}
+
+/** What Lockdown Mode turns off, as the product uses it: WebAssembly compiled and run, WebGL2 on a canvas and offscreen. */
+async function engine() {
+  const wasm = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 127, 3, 2, 1, 0, 7, 5, 1, 1, 102, 0, 0, 10, 6, 1, 4, 0, 65, 42, 11]);
+  const gl2 = (canvas) => settle(Promise.resolve().then(() => canvas.getContext("webgl2") !== null));
+  return {
+    webAssembly: typeof WebAssembly,
+    wasmRun: typeof WebAssembly === "object" ? await settle(WebAssembly.instantiate(wasm).then(({ instance }) => instance.exports.f())) : null,
+    webgl2Canvas: await gl2(document.createElement("canvas")),
+    webgl2Offscreen: typeof OffscreenCanvas === "function" ? await gl2(new OffscreenCanvas(1, 1)) : "absent",
+    webTransport: typeof WebTransport, videoDecoder: typeof VideoDecoder, indexedDB: typeof indexedDB,
+  };
+}
+
 async function storage() {
   const s = navigator.storage;
   if (!s) return { storageManager: "absent" };
@@ -142,7 +193,7 @@ async function beacon() {
   return { sendBeacon, sendBeaconArrived, keepalive, keepaliveArrived: await settle(seen(`${token}-k`)) };
 }
 
-const CASES = { av1, webTransport, storage, fullscreen, beacon, kept: () => kept(true) };
+const CASES = { av1, webTransport, series, engine, storage, fullscreen, beacon, kept: () => kept(true) };
 
 async function run() {
   const row = {

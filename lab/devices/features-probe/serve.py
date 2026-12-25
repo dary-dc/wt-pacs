@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The features probe's page over https, isolated under /iso/ and /coop/; POST /row appends a row to ROWS, POST
-/beacon/<token> keeps the body's length, GET /seen/<token> gives it back to any origin. serve.py DIR CERT KEY PORT ROWS"""
+/beacon/<token> keeps the body's length, GET /seen/<token> gives it back to any origin. serve.py DIR CERT KEY PORT ROWS
+(CERT - serves plain http)"""
 import http.server
 import json
 import ssl
@@ -52,8 +53,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 
 root, cert, key, port, ROWS = sys.argv[1:]
-tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-tls.load_cert_chain(cert, key)
 server = http.server.ThreadingHTTPServer(("0.0.0.0", int(port)), partial(Handler, directory=root))
-server.socket = tls.wrap_socket(server.socket, server_side=True)
+if cert != "-":
+    tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    tls.load_cert_chain(cert, key)
+    server.socket = tls.wrap_socket(server.socket, server_side=True)
 server.serve_forever()

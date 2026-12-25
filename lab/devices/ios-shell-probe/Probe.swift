@@ -140,6 +140,7 @@ final class Probe: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     let config = WKWebViewConfiguration()
     for name in ["probe", "tauri", "capacitor"] { config.setURLSchemeHandler(scheme, forURLScheme: name) }
     config.preferences.isElementFullscreenEnabled = launchArgument("fullscreen") == "1"
+    if launchArgument("lockdown") == "1" { config.defaultWebpagePreferences.isLockdownModeEnabled = true }
     config.userContentController.add(self, name: "result")
     config.userContentController.add(self, name: "read")
     webView = WKWebView(frame: window.bounds, configuration: config)
