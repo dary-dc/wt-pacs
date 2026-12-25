@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 17:26 UTC
-heartbeat: 2026-12-25 17:37 UTC
+heartbeat: 2026-12-25 17:42 UTC
 by: F7BuaTSE
 outputs: (none yet)
 
 ## Resume
 
+2026-12-25 17:42 UTC: items 5 535a439a8 and 20 7582f6d94 done; next item 21 stats().inFlight then 23 decodeFirst start option
 2026-12-25 17:37 UTC: item 5 done 535a439a8 (posted/tick gone, tests mutated); next item 20 readMin+startOnNeed
 2026-12-25 17:35 UTC: merged release-v0 992d0d661 and uncalled-code 4e819fb38; next: item 5 posted/tick in clock.js+view
 2026-12-25 17:33 UTC: step 1 2a25338d8+fix; release-v0 merged 992d0d661 (server tests 3 feature sets green, downloader.test ok); next merge claude/uncalled-code, then items 5,20,21,23
