@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 14:01 UTC
-heartbeat: 2026-12-25 14:05 UTC
+heartbeat: 2026-12-25 14:07 UTC
 by: pJTz5Don
-outputs: (none yet)
+outputs: docs/queue/VALDI-OUR-VIEW-REVIEW/findings.md on claude/work-ledger; fix rows appended; PR 878 not merged
 
 ## Plan
 
@@ -19,3 +19,13 @@ and appends a fix row and its review; else minors. Ends "ready to merge: branch,
 2026-12-25 14:01 UTC: claimed. Next: the brief.
 
 ## Result
+
+Not ready to merge: one blocker; the verdict holds (Valdi stands, to a trial of behaviour). Every cell of §7 (`claude/valdi-our-view` 9fbdf695a, PR 878) reopened at Valdi `2b02652b8` and skip-ui `ff3af4936`: `docs/queue/VALDI-OUR-VIEW-REVIEW/findings.md`.
+B1: item 4's reason the planner "does not load as it is" (`allowJs: false`) is refuted. Valdi's rules take `.js` sources (`valdi_compiled.bzl:244`), and its own runtime loads `Long.js` on both phones (`Init.js:44`). What stops our planner is its ES module syntax inside Valdi's CommonJS wrapper (`JavaScriptUtils.cpp:808`; that point is *theory*). So the owner's cost "rewritten into TypeScript" is overstated: a mechanical conversion to CommonJS is enough.
+M1: "no `hitTest:` override but in two text views" is false. There are 10 files, including the base `SCValdiView`. Its default calls `super`, so the conclusion holds, but a custom hit test above our view goes through script.
+M2: a `CAMetalLayer` view already sits in Valdi's iOS tree (`<animatedimage>` → `SCValdiMetalSurfaceView`), which strengthens the verdict.
+m1 to m4: Android layout path, two line numbers, the Android render backend unnamed, the beta count.
+Confirmed as written: reuse opt-in on both phones, `limitToViewport`, Android's TextureView in the tree, `ValdiTouchTarget`, the Rust bindings, the engines, the sizes, the licence, Skip's `ComposeView` → `AndroidView`.
+Fix rows appended: VALDI-OUR-VIEW-FIX and VALDI-OUR-VIEW-FIX-REVIEW. APP-ORDER-AGAIN now also needs the fix review. The fix row updates `docs/lines/app.md` on the author's branch; this review pushed no branch.
+Fixtures and limits: two source trees read with `git grep`; nothing built or run; the issue tracker was unreachable (403).
+For the owner: the check agrees that Valdi can hold our GPU view on both phones. One cost was wrong: our planner's code would not need rewriting in TypeScript, only a mechanical change of its import lines.
