@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-25 17:26 UTC
-heartbeat: 2026-12-25 17:48 UTC
+heartbeat: 2026-12-25 18:06 UTC
 by: SoaVodY6
 outputs: claude/simplify-build-and-deploy bbb16a357, PR 905
 
@@ -27,3 +27,10 @@ draft PR into `claude/release-v0`; CI's gate and the image workflow on the branc
 2026-12-25 17:26 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-25: the owner's eight yeses (items 30, 32, 33, 35-39 of `what-stays-list.md`) on `claude/simplify-build-and-deploy` at `bbb16a357`, draft PR 905 into `claude/release-v0`, one commit each, the workspace split last.
+Removed: `deploy/build-arm64.sh`; the `-stats` tag (image.yml and name-main-images.sh); `VIEWS`; `check_equivalence.sh --cert`; the `cert-compression` feature (five crates out of both locks); `lab-classify` and `Congestion::CubicClassify`; the gate's arm-patch check. `lab/cc-classify`, `lab/noise-ingest`, `lab/http3-get` moved from the product's workspace and image stage into `lab/`'s workspace (no lock drift).
+Users searched first, the tree and every app/native line branch's changed files and the by-hand deploy pages: none beyond the list's. One merge conflict to expect: `claude/app-trial-paint-under-page` edits the `exclude` line of `lab/Cargo.toml` that this removes.
+Lost, as the list said: the lab scripts' compressed-certificate arms and the cubic-classify run now run at `9c7399ff8` only (said in their READMEs and `ARCHITECTURE.md`).
+Checks: CI's gate on PR 905 green at `bbb16a357` (run 51824459764); the image workflow, dispatched on the branch (run 51823539273), built both images on amd64 and arm64: green. Mutated tests: name-main-images (`-stats` back: 4 fail), web-files (a view file dropped: fails). The local `scripts/gate.sh` stops at its prerequisites in this container (no wasm-pack); its cargo, deploy and absence steps ran by hand, green (`docs/queue/SIMPLIFY-BUILD-AND-DEPLOY/`). Fixtures: CI's standard runners and one cloud container; nothing timed.
+For the owner: the eight things you said yes to are gone from the build and the deploy, and nothing that runs today used them. The product's Rust workspace now holds only product crates, and an image no longer copies lab sources, apart from the one file the dev frame cache compiles in. Two lab studies that needed those switches can still be rerun at the last commit that had them. The work waits for its blind review (SIMPLIFY-BUILD-AND-DEPLOY-REVIEW) before anything is merged.
