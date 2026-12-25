@@ -24,3 +24,9 @@ no time from a simulator or an emulator is a phone's.
 `android/.../Carrier.kt`); Android adds the change visit. `android/h3_switch.sh` runs frames-over-http3's fetch-fill rounds
 with the page in this shell's WebView. The workflow `.github/workflows/app-trial-no-socket.yml` runs them all on a push to
 `claude/app-trial-no-socket`.
+
+`channels/` is the shells' `channels` visit: a native part's messages to our worker, a port handed on against the main
+thread passed through, and on iOS a scheme response our worker keeps open
+([`docs/app/evidence/port-to-worker.md`](../../docs/app/evidence/port-to-worker.md)): `channels/android.sh` on a booted
+emulator, `channels/ios.sh RUNTIME...`, then `python3 channels/read.py OUT/*.json`. The workflow
+`.github/workflows/port-to-worker.yml` runs both on a push to `claude/channels-port-to-worker`.
