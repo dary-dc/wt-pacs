@@ -113,12 +113,12 @@ assert.deepEqual(dav1d.filter((f) => !codeOf([view(8)]).includes(f)), []);
 /** The view preloads no dav1d file, for any series: its decoder worker fetches dav1d at start or on WebCodecs' refusal (docs/client/evidence/dav1d-fetched-on-need.md). */
 for (const meta of [view(8), exact]) assert.deepEqual((await headLinks(meta)).filter((f) => dav1d.includes(f)), []);
 
-/** Where the host's transport is trusted, each AV1 view's link dials at once (viewer/dial-link.js); the exact series' and the preview's never do. */
+/** Where the host's transport is trusted, each AV1 view's link dials at once, its exact series named (viewer/dial-link.js); the exact series' and the preview's never do. */
 const dialling = "port=4433&n=50&size=2560x3328&bits=10&lossy=8.8.10&fp=0123456789abcdef";
 assert.deepEqual(rowsOf(["b1", "b1-level", "b1-q8-g8"], [exact, level, view(8)], 4433)[0].ways.map((w) => w.href), [
-  `/?series=b1-q8-g8&${dialling}`, "/?series=b1-q8-g8&delivery=exact", "/?series=b1-q8-g8&delivery=level",
+  `/?series=b1-q8-g8&${dialling}&exact=b1`, "/?series=b1-q8-g8&delivery=exact", "/?series=b1-q8-g8&delivery=level",
 ]);
-assert.deepEqual(rowsOf(["b1-q8-g8", "s"], [view(8, 8, "gone"), exact], 4433).map((r) => r.href), [`/?series=b1-q8-g8&${dialling}`, "/?series=s"]);
+assert.deepEqual(rowsOf(["b1-q8-g8", "s"], [view(8, 8, "gone"), exact], 4433).map((r) => r.href), [`/?series=b1-q8-g8&${dialling}&exact=gone`, "/?series=s"]);
 
 /** The port is the transport's only where it is the page's own host and no certificate is pinned: the development host's, pinned, gives none. */
 assert.equal(dialPort({ wt_url: "https://h.example:4433/id/6231", cert_sha256: "" }, "h.example"), 4433);

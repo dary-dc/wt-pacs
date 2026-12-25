@@ -1,0 +1,12 @@
+LOSS firstShown: n 10 REL median 1294 OD−REL -14 [-26, 10] margin 129 width 36 tie or better
+LOSS stepMs: n 5 REL median 202 OD−REL -12 [-43, 33] margin 20 width 76 WORSE
+LOSS xMs: n 5 REL median 2651 OD−REL -1446 [-1484, -807] margin 265 width 677 tie or better
+LOSS jumpMs: n 5 REL median 1617 OD−REL -681 [-1266, -299] margin 162 width 968 tie or better
+LOSS sentPerNeeded: n 0, not decided
+LOSS: not decided: rounds owed
+LTE firstShown: n 22 REL median 1175 OD−REL -4 [-11, 10] margin 118 width 21 tie or better
+LTE stepMs: n 11 REL median 191 OD−REL 7 [-31, 49] margin 19 width 80 WORSE
+LTE xMs: n 11 REL median 570 OD−REL -68 [-105, -30] margin 57 width 74 tie or better
+LTE jumpMs: n 11 REL median 504 OD−REL -22 [-98, 3] margin 50 width 100 tie or better
+LTE sentPerNeeded: n 0, not decided
+LTE: not decided: rounds owed

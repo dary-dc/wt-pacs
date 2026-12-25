@@ -69,13 +69,13 @@ flowchart LR
     wcons["DownloaderClient (consumer.js)<br/>one for the view, one for the exact series"]
     wpaint["paint module (WebGL2)"]
   end
-  subgraph dl["downloader worker (one per series)"]
+  subgraph dl["downloader worker (one a page)"]
     rec["records, queue, want, runs, asks, survival"]
     cache["cache: coded bytes + their XXH3-64<br/>OPFS, a file a frame (memory where refused)"]
     sess["TransportSession (TS or WASM)<br/>control bidi + media uni"]
   end
   dec["decoder workers, nested, up to 3<br/>HTJ2K: OpenJPH WASM, AV1: WebCodecs, dav1d WASM after a refusal<br/>XXH3-64 check against the frame digest"]
-  dlx["exact series' downloader<br/>no fill, 1 decoder, its own cache"]
+  dlx["the exact frames' decoder<br/>entries N.., 1 decoder, the same cache"]
   viewer --> viewobj
   viewobj -. "intents and calls (postMessage)" .-> wctl
   wctl -. "events: renderer, progress, shown, withheld, waiting, failed" .-> viewobj
@@ -87,15 +87,15 @@ flowchart LR
   rec --> sess
   rec -- "decode {coded bytes, transferred}" --> dec
   dec -- "frame {ArrayBuffer, transferred; exact} on the pixel port" --> wcons
-  wcons -- "ask i (on Lossless; a pressed slice again when near)" --> dlx
-  sess == "WebTransport (QUIC, UDP)" ==> server(("series-server"))
-  dlx == "a second session" ==> server2(("series-server of the exact series"))
+  wcons -- "ask N + i (on Lossless; a pressed slice again when near)" --> rec
+  rec -- "decode an exact frame" --> dlx
+  sess == "WebTransport (QUIC, UDP); ?exact= names the exact file" ==> server(("series-server"))
 ```
 
-**One view.** The controller, the frame store, both downloaders' clients and the painter run in one view worker; the
+**One view.** The controller, the frame store, the downloader's client and the painter run in one view worker; the
 page sends intents and hears events, never a frame (`client/view/view.js`, `view-worker.js`). A `?view=` link opens
-it (*corrected 2026-12-22*: refused by name until then). The page starts each downloader worker and links it to the view worker by a `MessageChannel`; for the view's
-series it also posts `start` and `dial` itself, the first want riding the start, so the dial does not wait for the view
+it (*corrected 2026-12-22*: refused by name until then). The page starts the downloader worker and links it to the view worker by a `MessageChannel`; it
+also posts `start` and `dial` itself, the first want riding the start, so the dial does not wait for the view
 worker (`view.js` `#link`; [`adr/frame-path.md`](adr/frame-path.md) §3, *Proposed: the page dials*). The cine runs on
 the view worker's own timer (`clock.js` `Cine`, source `timeout`); the other tick sources (`raf`, `channel`,
 `wait`) were deleted 2026-12-22, never run since 2026-11-19; the last commit holding them is `b1c7a996f`.
@@ -140,7 +140,7 @@ sequenceDiagram
   W->>W: take, store.put, paint frame 0 (gl: upload, pass 1 windows it through the table into a texture, pass 2 places it)
   W-->>D: ack {index, gen}
   W-->>P: shown {i, quality}, the label
-  P->>P: the pair's check passed: connectExact, the lossless button shown
+  P->>P: the pair's check passed: exactOnView, the lossless button shown
 ```
 
 Costs. A cold open is ~2.1 round trips to the session and ~3.1 to the first byte with early SETTINGS (**measured**,
@@ -284,17 +284,17 @@ sequenceDiagram
   autonumber
   participant P as page
   participant C as controller (view worker)
-  participant X as exact downloader (HTJ2K)
-  participant V2 as series-server (exact series)
-  participant K as its decoder
+  participant X as downloader (the view's)
+  participant V2 as series-server (the view's session, the exact file beside it)
+  participant K as the exact frames' decoder (HTJ2K)
   P->>C: Lossless pressed: exact
   C-->>P: shown {quality "asking"}
-  C->>X: ask i (requestFrame)
+  C->>X: ask N + i (requestFrame)
   alt kept in its cache
     X->>X: read, the coded bytes' XXH3-64 checked
   else
-    X->>V2: request_frame i
-    V2-->>X: [len][i][HTJ2K codestream]
+    X->>V2: request_frame N + i
+    V2-->>X: [len][N + i][the exact file's entry i]
   end
   X->>K: decode
   K->>K: XXH3-64 of the samples against digests[i], on a mismatch one more decode on another route
@@ -311,8 +311,11 @@ sequenceDiagram
   end
 ```
 
-The exact series is a second session with its own downloader, one decoder and its own cache, opened once the pair's
-check passes (`viewer.js` `connectExact`), and asked only for slices the reader pressed. **A slice asked exact has one
+The exact frames are entries `N..2N−1` of the view's own session, N its frame count (*changed 2026-12-25*: a second
+session with its own downloader before, [`client/evidence/exact-frames-as-further-indexes.md`](client/evidence/exact-frames-as-further-indexes.md)
+§Brought to the release): the dial's `?exact=` names the exact series' file, which the server reads entry `N + i` from;
+the downloader asks them beside the fill, never into the want, on one decoder of their own, set up once the pair's
+check passes (`viewer.js` `exactOnView`), and asked only for slices the reader pressed. **A slice asked exact has one
 picture from then on** (the owner's rule of 2026-12-03): once checked, its exact frame takes the slice's place in the
 store (`controller.js` `#hold`, `store.js` `hold`), and the slice is never wanted from the view again
 (`store.exactSlices`). While the reader moves, a pressed slice whose exact frame is no longer held is asked again,
@@ -371,11 +374,11 @@ flowchart LR
   d2 -- "a frame kept and no record: a 'reading' record, read, never asked" --> c2["cache: OPFS, a file a frame<br/>coded bytes + their XXH3-64<br/>(memory, up to 256 MiB, where OPFS refuses)"]
   d2 -- "decode did not fail (exact true, or unchecked as a view frame): written once nothing is owed" --> c2
   d2 -- "only what the cache lacks, or a kept copy refused on read" --> w2["the wire"]
-  x2["exact series' downloader"] -- "the same, its own series" --> c3["its cache"]
+  d2 -- "an exact frame, entry N + i: the same, in the same cache" --> c2
 ```
 
 **Built and merged** (PR 458, `claude/eval-release` `f4d17359f`; `client/transport/cache.js`,
-[`client/evidence/cache-plan.md`](client/evidence/cache-plan.md) §11.5–§11.6): the cache is the downloader's, for both series of a pair, on by default
+[`client/evidence/cache-plan.md`](client/evidence/cache-plan.md) §11.5–§11.6): the cache is the downloader's, the exact frames' entries `N..` included, on by default
 (`viewer.js` `cacheOf`, keyed by the session URL and the series' identity, so a re-ingested series keeps nothing).
 Every way to the wire (`serveWant`, `addToFill`, `askFor`, `again()`) asks the cache first; a read whose XXH3 is wrong,
 or a file gone, is a miss and goes to the wire once. Writes wait until nothing is owed, queued or decoding, so they
@@ -398,7 +401,7 @@ At `1fdb51eb`, checked again at `9be698166` and at `abc59e2c7` (2026-12-06, rows
 | 4 | *(closed 2026-12-06: `design.md` marks the rule decided and not built)* `design.md` §Rules: "at most K frames dispatched and unacked (credits)" | no credit count in the code: two outstanding a decoder (`perDecoder`), the slot freed at the decoder's `done`; the store's ack only ends the downloader's record |
 | 5 | `server.rs` line 1: "No server-side ask queue" | the planner keeps up to `ASKS_AHEAD` = 8 asks in hand (`planner.rs`); the line means no reordering queue (`reject-server-ordering.md`) and should say so |
 | 6 | *(closed 2026-12-22: `end_session` retired, refused by name)* WIRE §FoD messages lists `end_session` as a client message | WIRE's own text says no client sends it; the server still handles it |
-| 7 | §The product: "a frame comes whole from its exact HTJ2K series" reads as one service | two sessions, one per series (one server since the deploy's pair is served under `--root`); the pair exists only in the metadata and the page's check |
+| 7 | *(closed 2026-12-25: one session, the exact frames entries `N..` from the exact file `?exact=` names)* §The product: "a frame comes whole from its exact HTJ2K series" reads as one service | two sessions, one per series, until then |
 | 8 | *(corrected 2026-12-06)* §The viewer: "frames stay in memory on the page by default" | and the want stops at the 256 MiB window (`controller.js` `want`), so a larger series is never whole in the tab's memory; since PR 458 a frame let go is read from the cache |
 
 ## The product
@@ -486,11 +489,12 @@ leaving 10 in and 11 out; the 2026-12-06 table listed 12 + 12.
 
 | to the downloader | fields | who sends it in the product |
 | --- | --- | --- |
-| `link` | a `MessagePort`: the consumer's messages come on it from now on, and its replies go back on it | the page (`View.dial`, `View.connectExact`), port 1 to the downloader, port 2 to the view worker |
-| `start` | config, and optionally `want` and `decodeFirst`: the first want's | the page for the view's series (`View.dial`, the first want riding it); the view worker's client for the exact series |
+| `link` | a `MessagePort`: the consumer's messages come on it from now on, and its replies go back on it | the page (`View.dial`), port 1 to the downloader, port 2 to the view worker |
+| `start` | config, and optionally `want` and `decodeFirst`: the first want's | the page (`View.dial`, the first want riding it) |
 | `dial` | url, cert hash | the same |
 | `want` | frame indices in the order wanted, `decodeFirst`; replaces the last want | the view's store (`FrameStore.want`, `link`) |
-| `ask` | one frame index | the controller, to the exact series' downloader only (`#fetchExact`) |
+| `ask` | one frame index, `N + i` for slice i's exact frame | the controller (`#fetchExact`) |
+| `exact` | `from` (N), the exact decoder, the exact series' digests | the view worker (`exactOnView`), once the pair's check passed |
 | `ack` | index: the record is forgotten | the view worker's client, once the store holds the frame (`heldAcks`), or at once |
 | `check` | — : look at the session now | the view worker's client, on the page's `pageshow`, `freeze`, `resume` and visible `visibilitychange` |
 | `telemetry` | — | the view worker's client, for `?telemetry=1` and the visit report |
@@ -512,8 +516,8 @@ leaving 10 in and 11 out; the 2026-12-06 table listed 12 + 12.
 
 Between the page and the view worker (`view.js`, `view-worker.js` `INTENTS` and `CALLS`): **intents**, posted and
 not answered, `start {canvas, meta, decode, keepMs, size}` (a data usage preset's two numbers, `client/view/presets.js`), `show {i}`, `exact`, `display`, `size`, `play {fps,
-t0, source}`, `pause`, `trigger` (forwarded to both downloaders as `check`), and a lab's `tick`; **calls**, answered
-by id, `connect`, `connectExact`, `repaint`, `valueAt`, `telemetry`, `strip`, `close`, and a lab's `ledger`, `cine`,
+t0, source}`, `pause`, `trigger` (forwarded to the downloader as `check`), and a lab's `tick`; **calls**, answered
+by id, `connect`, `exactOnView`, `repaint`, `valueAt`, `telemetry`, `strip`, `close`, and a lab's `ledger`, `cine`,
 `check`; **events**, `renderer`, `progress`, `shown`, `withheld`, `waiting`, `failed {scope}`.
 
 Stamps are epoch milliseconds (`timeOrigin + now`; each context has its own `timeOrigin`), converted

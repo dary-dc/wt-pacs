@@ -4,7 +4,7 @@
 //   node client/viewer/demo-check.mjs DIR LOSSY_ID [--route av1-webcodecs|av1-dav1d] [--refuse-webcodecs] [--link "OPTIONS"] [--json]
 //     DIR as demo-series.sh wrote it: ID.sbnd and ID.metadata.json for LOSSY_ID and its exactSeries
 //     --refuse-webcodecs: the lab's refuseWebCodecs lever, so every frame must reach dav1d with that refusal named
-//     --link: both series' sessions through one lab/scripts/link_impair.py with OPTIONS, a phone on lossy wireless
+//     --link: the session through one lab/scripts/link_impair.py with OPTIONS, a phone on lossy wireless
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -60,8 +60,8 @@ const run = (cmd, args, env = {}) => {
 /** README §Demo's pair through its own starter, scripts/demo-pair.sh, from `from`: a folder holding the pair's four files. */
 async function serve(from) {
   // Under --link the page dials the relay, 1000 above each server's port.
-  const pair = run("scripts/demo-pair.sh", [from, id], { ...(LINK && { DIAL_PORTS: "5433 5434" }) });
-  const link = LINK && run("python3", ["lab/scripts/link_impair.py", "--udp", "5433:4433", "--udp", "5434:4434", ...LINK.split(/\s+/)]);
+  const pair = run("scripts/demo-pair.sh", [from, id], { ...(LINK && { DIAL_PORTS: "5433" }) });
+  const link = LINK && run("python3", ["lab/scripts/link_impair.py", "--udp", "5433:4433", ...LINK.split(/\s+/)]);
   await Promise.all([started(pair, /demo pair ready/), link && started(link, /READY/)]);
 }
 
