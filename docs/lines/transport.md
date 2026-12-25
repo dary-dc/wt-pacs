@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-25 (E's first WebSocket dial tested), 2026-12-24 (E from two files, its dials), 2026-12-23 (#624 over #623; the short sittings, #627); the rest
+Last verified 2026-12-25 (E from two files, its dials), 2026-12-23 (#624 over #623; the short sittings, #627); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
 71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
