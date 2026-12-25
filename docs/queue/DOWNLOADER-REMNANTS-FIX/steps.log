@@ -1,0 +1,77 @@
+0 | scripts/comment_budget.sh
+0 | bash -c 'over=0; for f in docs/lines/*.md; do n=$(wc -c <"$f"); if (( n > 12288 )); then echo "$f is $n bytes, over 12 288"; over=1; fi; done; (( over == 0 )) && echo "line docs within 12 288 bytes"'
+1 | python3 scripts/check_links.py
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 528 files, 5364 links, 6574 backticked paths (439 named beside their commit or removal); 3 unresolved
+0 | python3 scripts/check_links_test.py
+0 | python3 lab/visit-report/pauses_test.py
+0 | scripts/check_personal_paths.sh
+0 | scripts/patch_crate.sh quinn --check
+0 | bash scripts/patch_crate_test.sh
+0 | bash deploy/seccomp-uring.sh --check
+0 | "$PYTHON" deploy/server_notices.py --check
+0 | sh deploy/web-files_test.sh
+0 | sh deploy/entrypoint_test.sh
+0 | bash scripts/demo-pair_test.sh
+0 | bash scripts/start-worker_test.sh
+0 | "$PYTHON" scripts/start-worker-ready_test.py
+0 | "$PYTHON" scripts/start-worker_guard_test.py
+0 | bash scripts/gate-parts_test.sh
+1 | env PYTHON="$PYTHON" bash scripts/demo-series_test.sh
+
+--- expected
+ustrus_1 ustrus_1-level ustrus_1-q8-g8 usb_cine_long usb_cine_long-level usb_cine_long-q8-g8 
+0 | bash client/transport/ts/build.sh
+2 | bash -c 'cd client/transport/ts && sha256sum -c --quiet manifest.sha256 && echo "session.js rebuilt to its pin" \
+bash: -c: line 1: unexpected EOF while looking for matching `''
+0 | node client/transport/ts/test/run.mjs
+0 | bash client/transport/ts/product_test.sh
+0 | bash client/telemetry/build.sh
+0 | node client/telemetry/test/run.mjs
+0 | node client/telemetry/test/session.mjs
+0 | node client/decode/htj2k.test.mjs
+0 | node client/decode/decoder.test.mjs
+0 | node client/decode/wasm-glue.test.mjs
+0 | node client/decode/xxh3.test.mjs
+0 | node client/transport/downloader.test.mjs
+0 | node client/transport/consumer.test.mjs
+0 | node client/transport/cache.test.mjs
+0 | node client/decode/av1.test.mjs
+0 | python3 server/dev-server.test.py
+0 | bash server/scripts/gen_dev_cert_test.sh
+0 | node client/paint/voi.test.mjs
+0 | node client/paint/paint-worker.test.mjs
+0 | node client/view/controller.test.mjs
+0 | node client/view/window.test.mjs
+0 | node client/viewer/list.test.mjs
+0 | node client/viewer/dial-link.test.mjs
+0 | node client/viewer/pair.test.mjs
+0 | node client/viewer/pair-source.test.mjs
+0 | node client/viewer/fullscreen.test.mjs
+0 | node scripts/pair-check.test.mjs
+0 | node client/viewer/screen.test.mjs
+0 | node client/viewer/strip.test.mjs
+0 | node client/viewer/slider.test.mjs
+0 | node client/viewer/touch.test.mjs
+0 | node client/viewer/telemetry.test.mjs
+0 | node client/viewer/viewer-names.test.mjs
+0 | node client/viewer/one-port.test.mjs
+0 | node client/view/depth-cut.test.mjs
+0 | node client/view/view.test.mjs
+0 | node client/view/view-worker.test.mjs
+0 | node client/view/presets.test.mjs
+0 | node client/view/clock.test.mjs
+0 | node lab/frame-clock/measure.test.mjs
+0 | node lab/viewer/start-summary.test.mjs
+2 | bash client/scripts/check_worker_safe.sh
+missing client/transport/wasm/pkg/transport_wasm.js — build both clients first: client/transport/ts/build.sh and client/transport/wasm/build.sh (README.md §Prerequisites)
+0 | grep -F '<link rel="preload" href="/client/transport/ts/dist/session.js" as="script" crossorigin>' client/viewer/index.html
+1 | node client/contract/run.mjs
+  FAIL: an implementation's process ended (code 2) without a result
+
+contract: -3/0 checks passed across 3 implementations; 0 not applicable
+1 | "$PYTHON" lab/av1/tools/merge_test.py
+  File "/home/user/wt-pacs/lab/av1/tools/merge_test.py", line 14, in <module>
+    import xxhash
+ModuleNotFoundError: No module named 'xxhash'
