@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-24 (#750, #763, #812, #826); 2026-12-23 (#779, #781); 2026-12-22 (#668; #624 over #623; #627; the WebSocket fallback; #673, #681); the rest
+Last verified 2026-12-25 (#850); 2026-12-24 (#750, #763, #812, #826); 2026-12-23 (#779, #781); 2026-12-22 (#668, #624, #627, #673, #681, WebSocket fallback); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
 71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`, then `7d564d6a4`; T7, decided: `9b067f95b`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -63,9 +63,9 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   (the cellular sitting's cell T).
 * **A vanished WebSocket reader** (#779, #781): back in 31 s with `TCP_USER_TIMEOUT` 30 s (**measured**,
   `claude/ws-dead-reader-run` §7.1); 12 s behind nginx.
-* **T7** host networking in the deploy: decided 2026-12-22 by a CI runner's check (#608, gathered in #624;
-  [`../transport/evidence/rootless-publish.md`](../transport/evidence/rootless-publish.md)). Owed if ever wanted: the
-  rate between 218 Mbit/s and 0.8 Gbit/s where tap drops begin.
+* **T7** host networking in the deploy: decided 12-22 by a CI runner's check (#608, gathered in #624;
+  [`../transport/evidence/rootless-publish.md`](../transport/evidence/rootless-publish.md)). Owed if wanted: where tap
+  drops begin, 218 Mbit/s–0.8 Gbit/s.
 * **The messages** (12-24): a frame asked again is sent again; `end_session` out, `fill_ended` in (#763, #667); judged
   by our metrics, the ideal a list as ranges, unheld on `stopped()`; its trial owed ([`../design/protocol-metrics.md`](../design/protocol-metrics.md); #826).
 * **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
@@ -87,11 +87,11 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **The exact frame pauses the background download** (the owner, 2026-12-03): an off switch on `claude/exact-levers` only.
 * **The transport stacks compared** (PR 403): H3 and H2 `fetch` answer an ask during a fill faster than WebTransport's
   TS client (**measured**, `claude/transport-design:docs/transport/evidence/stacks.md` §6). Next: a decision page.
-* **Short transfers against nginx's HTTP/3** (#610, a namespace rig): W 5.4 % behind a cold nginx, all pacing
+* **Short transfers against nginx's HTTP/3** (#610): W 5.4 % behind a cold nginx, all pacing
   ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
-* **The want on the wire** (#812, lab key): +50/−142 client, +41/−117 server; at its best 1.00–1.01 × bytes in A+'s time
-  (**measured**, [`want-on-the-wire.md`](../transport/evidence/want-on-the-wire.md)).
-* **Not read**: the lab host's `-stats` path rows; `lab/host/arms.sh` (nothing run on it).
+* **The want on the wire** (#812, lab key): +50/−142 client, +41/−117 server; at its best 1.00–1.01 × bytes in A+'s time;
+  r150's fours (#850): cause open, not the fill (**measured**, [`want-on-the-wire.md`](../transport/evidence/want-on-the-wire.md)).
+* **Not read**: the lab host's `-stats` path rows; `lab/host/arms.sh` (none run).
 
 * **The stall at a reading pace** (#668, reviewed, gathered in #679): [`../transport/evidence/stall-at-a-reading-pace.md`](../transport/evidence/stall-at-a-reading-pace.md).
   Owed separately: why a viewer started under blackouts hangs silently (5 of 13 `release` starts).
