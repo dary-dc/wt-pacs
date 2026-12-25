@@ -2,8 +2,8 @@
 # Every visit of docs/native/evidence/viewer-in-app-shell.md on the booted emulator, rows appended to OUT/rows.jsonl.
 #   lab/viewer-shell/android/run.sh SERIES.sbnd METADATA.json WEBVIEW_LABEL   adb on PATH; GRADLE= the gradle command;
 #   series-server, loopback-relay and client/transport/ts/dist/{ws,app}-session.js built; LINK= ws (default), messages or
-#   shared: the page's link to the frames, docs/native/evidence/viewer-without-socket.md, which adds the change visit;
-#   or fallback, the `ts` client to the server (serve.sh)
+#   shared (viewer-without-socket.md, adds the change visit) or fallback (serve.sh); TRANSPORT= the file, no single quote
+#   in it, the app serves as its transport file (default serve.sh's for this visit's server; none: the APK's own)
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
@@ -43,7 +43,11 @@ wait_for() {
   echo "{\"timeout\": $got, \"sockets\": $(sockets)}"
 }
 
-start() { adb shell "am start -W $1 -n $PKG/.MainActivity --es page '$2' --es visit $3 --es link $LINK" >/dev/null; }
+TRANSPORT="${TRANSPORT:-$SITE/wt/dev-transport.json}"
+start() {
+  adb shell "am start -W $1 -n $PKG/.MainActivity --es page '$2' --es visit $3 --es link $LINK --es relay ws://127.0.0.1:$RELAY_PORT/" \
+    "$([[ $TRANSPORT == none ]] || echo "--es transport '$(cat "$TRANSPORT")'")" >/dev/null
+}
 
 # The default network's transport once it is $1, or after 30 s: lab/session-survival/emulator_networks.py.
 default_is() {

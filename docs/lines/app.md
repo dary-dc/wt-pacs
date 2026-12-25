@@ -27,7 +27,7 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
 * **The page inside an app, on a phone: the kit and the commands** (2026-12-24): job `app-shell-phone-cell.yml`, the
   commands for [`viewer-in-app-shell.md`](../native/evidence/viewer-in-app-shell.md) §On a phone, `client-cost-emulated.md`
   §On a phone and [`decoders-in-app-shell.md`](../native/evidence/decoders-in-app-shell.md), each run once on an emulator,
-  the fallback form (`LINK=fallback`) among them; PR 844; nothing on a phone.
+  the fallback form (`LINK=fallback`) among them; the page kept told its relay at launch (run 51823578306); PR 844; nothing on a phone.
 * **Where the resources go, by route** (2026-12-24): [`../app/evidence/resources-by-route.md`](../app/evidence/resources-by-route.md);
   theory; three defects of the run to their fix row; PR 832.
 * **The page's needs against every way** (2026-12-24): [`../app/evidence/features-by-route.md`](../app/evidence/features-by-route.md),
