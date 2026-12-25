@@ -242,7 +242,7 @@ is not found, and is what the run below reads.
 | **W7. a private WebKit switch** | — | — | "Apps may only use public APIs" (2.5.1): ruled out | — |
 
 Ways theory leaves standing: **W1, W2, W4**. W1 changes nothing and is checked by reading two new runtimes; W2 costs a
-server and an origin move; W4 keeps the page on our server. They go to one run on the iOS 26 and 27 simulators with the probe, its protocol pushed before it (owed).
+server and an origin move; W4 keeps the page on our server. They go to one run on the iOS 26 and 27 simulators with the probe, its protocol pushed before it (§Results of the run).
 
 ### What it is worth (from `docs/decode/README.md` §Code-blocks on threads, measured; desktop Chromium, 4 cores)
 
