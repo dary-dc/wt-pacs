@@ -85,7 +85,7 @@ The exact digests on every run; CI's last step builds b with the broken kernel a
 
 ## Raw rows
 
-`lab/arm-decode/raw/<runner>/`: `rows.tsv`, `exact.tsv`, `machine.json`, `machine.txt`, from the workflow
+`lab/arm-decode/raw/<runner>/` (a rerun under `raw/rerun-<commit>/`): `rows.tsv`, `exact.tsv`, `machine.json`, `machine.txt`, from the workflow
 `arm-decode.yml`'s artifacts, committed by the session. `python3 -I lab/arm-decode/summary.py lab/arm-decode/raw/*`
 recomputes every table below.
 
@@ -115,6 +115,12 @@ Both runners green; every decode of every run exact (7 536 of 7 536 on each); th
 
 **Not distinguished** from the A/A pair's spread: N2's ultrasound a ÷ b (1.01–1.03 against 0.98–1.01) and M1's MR
 a ÷ b (1.09–1.25 against 0.95–1.18).
+
+**Rerun, 2026-12-25, run `51796829270` at `525e58547`** (started by the push that committed the rows above; the same
+code, nothing of the protocol changed): 7 536 of 7 536 exact on each runner, the broken kernel 0 of 157. a1 ÷ b: N2
+0.78, 1.02, 1.03; M1 1.19 [0.97–1.42], 1.29 [0.97–1.45], 1.39 [1.27–1.56]. c ÷ a1: N2 1.79, 1.43, 1.38; M1 1.12, 1.06,
+0.96 (MR, ultrasound, tomosynthesis). Every verdict below stands; M1's ranges are wider this time (its A/A 0.81–1.27).
+Rows: `lab/arm-decode/raw/rerun-525e58547/`.
 
 ## Verdict, with its scope
 

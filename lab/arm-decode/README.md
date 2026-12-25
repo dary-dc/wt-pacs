@@ -16,4 +16,4 @@ python3 -I lab/arm-decode/summary.py /tmp/out
 ```
 
 `.github/workflows/arm-decode.yml` runs the same on `ubuntu-24.04-arm` and `macos-15` on a push to
-`claude/arm-decode-simd` that touches this directory; its artifacts are copied into `raw/<runner>/`.
+`claude/arm-decode-simd` that touches this directory outside `raw/`; its artifacts are copied into `raw/<runner>/`.

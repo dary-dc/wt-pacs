@@ -4,7 +4,7 @@ name: arm-decode
 on:
   push:
     branches: [claude/arm-decode-simd]
-    paths: [lab/arm-decode/**, .github/workflows/arm-decode.yml]
+    paths: [lab/arm-decode/**, '!lab/arm-decode/raw/**']
 
 permissions:
   contents: read
