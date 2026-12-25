@@ -1025,6 +1025,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | UNCALLED-CODE-REVIEW (**held** with it) | 12-25 03:30 | UNCALLED-CODE done | blind, §Reviews; not merged | 12-31 20:00 |
 | PAGE-NATIVE-CHANNELS (the coordinating session, 12-25: every way our page and a native part can talk, and the form where no picture crosses) | 12-25 01:20 | — | `claude/page-native-channels` from `claude/app-routes-without-link`; a section of its page, a draft PR into it | 12-26 20:00 |
 | PAGE-NATIVE-CHANNELS-REVIEW | 12-25 01:20 | PAGE-NATIVE-CHANNELS done | blind, §Reviews; not merged | 12-31 12:00 |
+| PAGE-NATIVE-CHANNELS-FIX (PAGE-NATIVE-CHANNELS-REVIEW, 12-25: B1 the iOS order moved under §7.5, B2 channels the table lacks) | 12-25 03:10 | — | `claude/page-native-channels`, PR 853 | 12-28 12:00 |
+| PAGE-NATIVE-CHANNELS-FIX-REVIEW | 12-25 03:10 | PAGE-NATIVE-CHANNELS-FIX done | blind, §Reviews; not merged | 12-31 12:00 |
 | PAINT-UNDER-PAGE-ANDROID (PAGE-NATIVE-CHANNELS, 12-25: the page's controls over the app's paint on Android, behaviour) | 12-25 01:24 | PAGE-NATIVE-CHANNELS done | `claude/paint-under-page-android` from `claude/app-trial-paint-under-page`; a CI job on the emulator; a draft PR into it | 12-29 20:00 |
 | PAINT-UNDER-PAGE-ANDROID-REVIEW | 12-25 01:24 | PAINT-UNDER-PAGE-ANDROID done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 23:00 |
 | DOWNLOADER-FINAL-CHECK (the coordinating session, 12-25: one downloader with the lossless frames in their own file, brought to the release as the only way) | 12-25 01:20 | ASK-AHEAD-TEST-TIMING-REVIEW done, EXACT-OWN-FILE-REDIAL-TEST-REVIEW done | `claude/one-downloader` from `claude/release-v0`, a draft PR into it; the owner's word of 12-25: merged if the final check is fine | 12-28 12:00 |
@@ -7978,6 +7980,21 @@ Blind, §Reviews: each removal re-run by `git grep` for a caller, the viewer's p
 ### PAGE-NATIVE-CHANNELS-REVIEW
 
 Blind, §Reviews. Refetch every quote; look for a channel the table lacks before reading its conclusion.
+
+### PAGE-NATIVE-CHANNELS-FIX (PAGE-NATIVE-CHANNELS-REVIEW, 2026-12-25)
+
+*Plan, simplest first.* `docs/queue/PAGE-NATIVE-CHANNELS-REVIEW/findings.md` B1, B2. (1) Merge `claude/app-routes-without-link`
+(`721af2dd9` or its tip) into `claude/page-native-channels`, no rebase; resolve both conflicts keeping that commit's §6 and its iOS
+order (the page kept first, on an iPhone). (2) Restate §7.5's iOS paragraph, summary point 6 and the owner's decision against that
+order: where messages only (K-h) sits among the page-kept forms the iPhone cell would try; theory, provisional. (3) §7.2: add the
+binary or worker-reaching channels the review lists (loopback WebTransport from a worker; Android's worker and service-worker
+requests to `shouldInterceptRequest`, read or "not found"; a packet tunnel, `VpnService` read), and one line naming the text-only
+ones with their *WA* rows; or say why each is out. Nothing else changes. *Checked by:* the merged tree's line-doc size step, the
+quotes added fetched, the plain words for the owner updated.
+
+### PAGE-NATIVE-CHANNELS-FIX-REVIEW
+
+Blind, §Reviews. B1 and B2 read against the findings; the new quotes refetched; not merged.
 
 
 ### PAINT-UNDER-PAGE-ANDROID (PAGE-NATIVE-CHANNELS, 2026-12-25)
