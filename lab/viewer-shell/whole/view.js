@@ -34,6 +34,7 @@ export class View {
   #replies = new Map();
   #meta;
   #decode;
+  #rectSent = "";
 
   static boot() {
     return appLink();
@@ -47,7 +48,9 @@ export class View {
     this.#meta = meta;
     this.#decode = decode;
     link.receive = (s) => this.#receive(s);
-    this.#post({ kind: "size", rect: this.#rect(size) });
+    this.#size = size;
+    this.#follow();
+    new ResizeObserver(() => this.#follow()).observe(canvas);
     queueMicrotask(() => emit("renderer", { renderer: "the app's" }));
   }
 
@@ -92,14 +95,19 @@ export class View {
     });
   }
 
-  /** The picture's rectangle on the page, CSS px, which the app's view below follows. */
-  #rect(size) {
+  #size;
+
+  /** The picture's rectangle on the page, CSS px, sent whenever it has moved, so the app's view below follows it. */
+  #follow() {
     const b = this.#canvas.getBoundingClientRect();
-    return { left: b.left, top: b.top, width: size.width, height: size.height, dpr: size.dpr };
+    const rect = { left: b.left, top: b.top, width: b.width, height: b.height, dpr: this.#size.dpr };
+    const s = JSON.stringify(rect);
+    if (s !== this.#rectSent) (this.#rectSent = s), this.#post({ kind: "size", rect });
   }
 
   connect(url, certHash, opts, issuedAt) {
     this.#issuedAt = issuedAt;
+    this.#follow();
     return this.#call("connect", { url, cert: certHash, meta: this.#meta, decode: this.#decode });
   }
 
@@ -112,6 +120,7 @@ export class View {
   }
 
   show(i) {
+    this.#follow();
     this.current = (i + this.#n) % this.#n;
     this.#post({ kind: "show", i: this.current });
   }
@@ -121,11 +130,13 @@ export class View {
   }
 
   setDisplay(display) {
+    this.#follow();
     this.#post({ kind: "display", display });
   }
 
   resize(size) {
-    this.#post({ kind: "size", rect: this.#rect(size) });
+    this.#size = size;
+    this.#follow();
   }
 
   telemetry() {

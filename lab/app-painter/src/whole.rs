@@ -84,7 +84,10 @@ impl App {
             Err(e) => json!({ "reply": m["id"], "error": format!("{e:#}") }),
         };
         match m["kind"].as_str().unwrap_or("") {
-            "connect" => vec![reply(self.connect(m))],
+            "connect" => {
+                let connected = reply(self.connect(m));
+                [vec![connected], self.paint_current()].concat()
+            }
             "exactOnView" => vec![reply(self.exact_on_view(&m["digests"]))],
             "show" => {
                 self.whole.current = m["i"].as_u64().unwrap_or(0) as usize;
@@ -250,6 +253,9 @@ impl App {
     /// Progress once it changes, a failure once, and the current slice painted once a better series of it has landed.
     pub fn poll(&mut self) -> Vec<Value> {
         let mut out = Vec::new();
+        if self.whole.asks.is_none() {
+            return out;
+        }
         let (progress, new_failures, better) = {
             let mut h = self.whole.held.lock().unwrap();
             let have = h.view.iter().filter(|f| f.is_some()).count();
