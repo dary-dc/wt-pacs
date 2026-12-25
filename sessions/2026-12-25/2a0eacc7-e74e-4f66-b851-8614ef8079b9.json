@@ -1,13 +1,13 @@
 {
- "input": 78,
- "read": 4441357,
+ "input": 88,
+ "read": 5218294,
  "w5m": 0,
- "w1h": 342390,
- "out": 23120,
- "requests": 32,
+ "w1h": 345961,
+ "out": 25186,
+ "requests": 36,
  "side_requests": 0,
  "start_load": 30082,
- "peak_context": 192930,
+ "peak_context": 196501,
  "idle_over_5m": 3,
  "compactions": 0,
  "misses": [
@@ -18,20 +18,20 @@
    "cause": "idle>1h"
   }
  ],
- "usd_list": 6.223,
+ "usd_list": 6.6988,
  "unpriced_requests": 0,
  "models": [
   "claude-opus-5-6"
  ],
  "first": "2026-12-25T13:49:27.034Z",
- "through": "2026-12-25T16:37:24.781Z",
+ "through": "2026-12-25T16:37:44.531Z",
  "session_id": "2a0eacc7-e74e-4f66-b851-8614ef8079b9",
- "line": "usage: 32 requests (0 subagent), read 4441k, write 0 5m + 342k 1h, input 78, output 23k, start load 30k, peak context 193k, 1 misses (172k rewritten), 3 waits over 5 min, 0 compactions, ~$6.22 at list price, claude-opus-5-6, through 2026-12-25 16:37 UTC",
+ "line": "usage: 36 requests (0 subagent), read 5218k, write 0 5m + 346k 1h, input 88, output 25k, start load 30k, peak context 197k, 1 misses (172k rewritten), 3 waits over 5 min, 0 compactions, ~$6.70 at list price, claude-opus-5-6, through 2026-12-25 16:37 UTC",
  "branch": "claude/work-ledger",
  "remote_session": "",
  "account": "",
  "allowance": {
-  "utc": "2026-12-25T16:37:26Z",
+  "utc": "2026-12-25T16:37:49Z",
   "seven_day_pct": 14,
   "seven_day_resets_at": 1798516800,
   "five_hour_pct": 59,
@@ -41,12 +41,12 @@
   "warm": true,
   "caching_observed": true,
   "ttl": "1h",
-  "expires_at": 1798220242,
-  "requests": 32,
+  "expires_at": 1798220263,
+  "requests": 36,
   "misses": 1,
   "expected_rebuilds": 0,
-  "hit_ratio": 0.9284112608634304,
-  "cache_write_tokens": 342390,
+  "hit_ratio": 0.937809549123769,
+  "cache_write_tokens": 345961,
   "miss_recache_tokens": 171523,
   "last_miss_at": 1798216627,
   "last_miss_cause": {
@@ -57,6 +57,6 @@
   "miss_causes": {
    "ttl_expired_1h": 1
   },
-  "recache_tokens_if_cold": 192930
+  "recache_tokens_if_cold": 196501
  }
 }
