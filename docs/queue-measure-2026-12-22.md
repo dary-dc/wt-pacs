@@ -1128,8 +1128,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | IPHONE-CELL-KIT-REVIEW | 12-25 13:30 | IPHONE-CELL-KIT done | blind, §Reviews; not merged | 12-29 20:00 |
 | FIRST-KEY-AFTER-PICTURE-FIX (appended by IPHONE-CELL-KIT, 12-25) | 12-25 16:40 | — | `claude/first-key-after-picture` from `claude/release-v0`; a draft PR into it | 12-28 20:00 |
 | FIRST-KEY-AFTER-PICTURE-FIX-REVIEW | 12-25 16:40 | FIRST-KEY-AFTER-PICTURE-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
-| IPHONE-CELL-KIT-FIX (appended by IPHONE-CELL-KIT-REVIEW, 12-25) | 12-25 21:00 | — | `claude/iphone-cell-kit` (PR 896 updated) | 12-29 12:00 |
-| IPHONE-CELL-KIT-FIX-REVIEW | 12-25 21:00 | IPHONE-CELL-KIT-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
+| IPHONE-CELL-KIT-FIX (appended by IPHONE-CELL-KIT-REVIEW, 12-25) | 12-25 20:25 | — | `claude/iphone-cell-kit` (PR 896 updated) | 12-29 12:00 |
+| IPHONE-CELL-KIT-FIX-REVIEW | 12-25 20:25 | IPHONE-CELL-KIT-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | SWIFT-SCREENS-TRIAL (the app-routes session, 12-25: the iPhone's screens in Swift over our core, against the Compose trial) | 12-25 13:30 | — | `claude/swift-screens-trial` from `claude/release-v0`; `lab/swift-app/`, a CI job on the simulators and one evidence page; a draft PR into it | 12-29 12:00 |
 | SWIFT-SCREENS-TRIAL-REVIEW | 12-25 13:30 | SWIFT-SCREENS-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
 | CHANNELS-DESKTOP-REVIEW | 12-25 13:45 | CHANNELS-DESKTOP done | blind, §Reviews; PR 875, not merged | 12-28 12:00 |
