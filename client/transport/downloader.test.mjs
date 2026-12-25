@@ -5,7 +5,10 @@ import { decodedCount, wantOrder } from "../view/controller.js";
 globalThis.onmessage ??= null;
 globalThis.addEventListener ??= () => {};
 const posted = [];
-globalThis.postMessage = (m) => posted.push(m);
+// Every world posts here, its timers outliving its test; no test waits out the default 10 s decode deadline.
+const leaked = (m) => m.kind === "failed" && /answered nothing in 10000 ms/.test(m.reason);
+const record = (m) => (leaked(m) ? check(false, `a world left a decoder owing a frame: ${m.reason}`) : posted.push(m));
+globalThis.postMessage = record;
 /** The downloader's answer to `telemetry`, asked now. */
 async function telemetryReply() {
   await onmessage({ data: { kind: "telemetry" } });
@@ -432,6 +435,7 @@ async function startOnNeed() {
   for (const i of [10, 12, 13]) fed.fill(frame(i));
   await settle();
   check(made.length === 3 && busy().every((n) => n === 1), `idle decoders stay in the pool: three frames on three (${busy()})`);
+  for (const w of made) w.finish();
 }
 await startOnNeed();
 
@@ -474,6 +478,8 @@ async function aCrashIsRecovered() {
   await settle();
   check(made[1]?.decoding.map((m) => m.index).join() === "0,1", `the new decoder takes them (${made[1].decoding.map((m) => m.index)})`);
   check(failed().length === 0, `nothing fails (${failed().map((m) => m.reason)})`);
+  made[1].finish();
+  made[1].finish();
 }
 await aCrashIsRecovered();
 
@@ -752,7 +758,7 @@ async function aDeliveredFrameIsNotFailed() {
   check(got.join() === "0" && failures.length === 1 && failures[0].frameIndex === 1 && /crashed/.test(failures[0].reason),
     `frame 0 is delivered and not failed, frame 1 fails by name (delivered ${got}; failed ${failed})`);
   c.close();
-  globalThis.postMessage = (m) => posted.push(m);
+  globalThis.postMessage = record;
 }
 await aDeliveredFrameIsNotFailed();
 
@@ -1467,7 +1473,7 @@ function keepingDecoders() {
 /** A downloader with the cache on `root`; `start` is not awaited before the dial, as the page sends them. */
 async function cacheWorld(name, root, config = {}) {
   Object.defineProperty(globalThis, "navigator", { value: { hardwareConcurrency: 4, storage: { getDirectory: async () => root } }, configurable: true });
-  globalThis.postMessage = (m) => posted.push(m);
+  globalThis.postMessage = record;
   const w = servedInOrder();
   w.opening = null;
   const connect = globalThis.fakeTransport.connect;
