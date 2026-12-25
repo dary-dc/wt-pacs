@@ -10,7 +10,9 @@ refutes it, are pre-registered in a dated section of that page, written apart fr
 MainActivity ── WebView ── the test page (page/), from either
                   │          https://appassets.androidplatform.net/coop/  the client's three isolation headers
                   │          https://appassets.androidplatform.net/dip/   those plus Document-Isolation-Policy
-                  │          a URL typed at start: page/ served by serve.py over https
+                  │          a URL typed at start, or given as the `url` extra (`am start --es url`), opened at once
+                  ├─ DOM storage on; with the `fullscreen` extra, a WebChromeClient that shows the view a page puts full screen
+                  ├─ inside the system bars; with the `edge` extra, drawn under them (edge to edge, the view not inset)
                   ├─ Profile#setCrossOriginIsolatedAllowlist(the page's origin, or empty), where the WebView offers it
                   ├─ https://appassets.androidplatform.net/stream/  16 chunks of 64 KiB, 100 ms apart, from a thread
                   ├─ https://appassets.androidplatform.net/held/    100 KiB, then 2 s, then the end

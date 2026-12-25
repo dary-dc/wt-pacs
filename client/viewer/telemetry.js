@@ -158,7 +158,7 @@ export function reportOf({ visit, openedAt, at, sent, page, telemetry: t, device
       at: ms(t.at - openedAt), held: t.have, window: t.total, decodedAhead: t.decodedAhead, decodedBehind: t.decodedBehind,
       cached: t.cached.ahead + t.cached.decoded, cachedAhead: t.cached.ahead, fromCache: t.fromCache, cacheQueuePeak: t.cached.waitingPeak,
       downloadMs: t.wireMs, decodeMs: t.decodeMs, paintMs: t.paintMs,
-      bytes: t.arrivals?.bytes ?? null, linkFrames: t.arrivals?.frames ?? null, rttMs: t.link?.rttMs ?? null,
+      bytes: t.arrivals?.bytes ?? null, linkFrames: t.arrivals?.frames ?? null, linkOwed: t.arrivals?.owed ?? null, rttMs: t.link?.rttMs ?? null,
       packetsLost: t.link?.packetsLost ?? null, packetsSent: t.link?.packetsSent ?? null,
     },
     device,
