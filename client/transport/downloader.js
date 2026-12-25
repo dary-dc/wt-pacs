@@ -852,8 +852,11 @@ async function askExact(index) {
   const stamps = { ask: now(), lastByte: 0, dispatched: 0, decodeStart: 0, decodeEnd: 0 };
   let bytes = cache?.has(index) ? await cache.read(index) : null;
   if (!bytes) {
-    const s = await live();
-    const frame = await requestOnce(s, index).catch((e) => void fail(index, String(e?.message ?? e), s.stats().closed));
+    const s = await live().catch(() => null);
+    if (!s) return void fail(index, "no session: its re-dials failed", true);
+    // Lost with its session, it is asked again on the next, as an owed ask is.
+    const again = (e) => (s !== session || lost(e?.name === "FrameTimeoutError") ? askExact(index) : void fail(index, String(e?.message ?? e)));
+    const frame = await requestOnce(s, index).catch(again);
     if (!frame) return;
     bytes = frame.bytes;
     if (cache) copies.set(index, bytes.slice());
