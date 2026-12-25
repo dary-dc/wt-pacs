@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 05:36 UTC
-heartbeat: 2026-12-25 05:36 UTC
+heartbeat: 2026-12-25 05:38 UTC
 by: ZRpcY34h
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends: done with findings (blockers append a fix row + review) or "no blocker"; n
 
 ## Resume
 
+2026-12-25 05:38 UTC: 05:50 UTC: (1) cell vs §The phone cell diffed, (2) every QUIC-reach quote found verbatim in Chromium e6a4439fb6, branch heads 7499/7444 and androidx-main Profile.java. Next: pre-registration order, trial rerun on dry-5 rows, the +1.1 s claim vs downloader.js, tests + mutants.
 2026-12-25 05:36 UTC: claimed. Next: the brief.
 
 ## Result
