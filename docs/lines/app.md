@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-25 (every route by every channel, joined). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-25 (every route by every channel, joined; Rust only, how far). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -75,6 +75,11 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   blockers and five majors corrected in place 12-25 (Valdi's and Skip's native-view slots documented, UniFFI's direct
   mapping, Capacitor's `@UiThread` reply), no reordering; the fix's review next.
   Owed: the same for computers (queued), the port to our worker (running), Valdi's custom view read.
+* **Can the app be Rust completely** (2026-12-25): [`../app/evidence/rust-only-how-far.md`](../app/evidence/rust-only-how-far.md),
+  each need by route on both phones and the Rust toolkits from their own pages; read, not run; no Swift needed on the
+  iPhone, Android's callbacks need Java bytecode (a crate's or a toolkit's, no route needs ours, theory);
+  `claude/rust-only-how-far` from `claude/channels-joined`, draft PR 889; reviewed blind, one blocker (the web view's
+  client classes are not a must), corrected in place 2026-12-25; the fix's review next.
 
 ## Owed
 
