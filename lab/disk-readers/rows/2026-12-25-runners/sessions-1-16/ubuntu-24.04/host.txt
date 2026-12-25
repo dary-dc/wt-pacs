@@ -1,0 +1,7 @@
+host ip-10-0-130-180 2026-12-25T22:44:54Z · commit 834a3c2
+kernel 7.0.0-1018-aws · x86_64 · cpus 4 ·  Intel(R) Xeon(R) 6975P-C
+mem 16078392 kB · fs ext4   /dev/mapper/cow-root rw,relatime,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback
+device  · scheduler ? · nr_requests ? · rotational ?
+read_ahead_kb 128
+ulimit -l 8192 -n 65536 · io_uring_disabled 0 · load 1.79 0.82 0.30
+series /home/runner/work/wt-pacs/wt-pacs/.local/disk-readers/ubuntu-24.04/series/asked_readers/asked_readers.sbnd: 2048 frames, 321M
