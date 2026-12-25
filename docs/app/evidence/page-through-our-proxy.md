@@ -173,10 +173,10 @@ process beside the web view), any phone, any time. Scope: one emulator image, on
 * **The page's own choice moves the route on iOS**: `main`'s WebKit refuses WebTransport under such a proxy (§1), the
   shipping build sends it round. An app must name the WebSocket to the page on iOS, and on Android may (its WebTransport
   fails at once there; whether that first failed dial costs time is not measured).
-* **Tunnels**: on Android two a visit (nginx speaks HTTP/2: the loads share one); on iOS against `dev-server.py`
+* **Tunnels**: on Android two a visit (the loads share one, the WebSocket the other); on iOS against `dev-server.py`
   (HTTP/1.1) 71 a visit. Each is a QUIC stream on one connection: no new handshake, but each the relay must open.
-* **What crosses**: the page's TLS bytes, unchanged (`tunnels` down = what the server's port sent, within the count's
-  timing); our QUIC's own overhead on top is not counted here.
+* **What crosses**: the page's TLS bytes, unchanged (a flipped one is refused by the page's TLS, the alter mutant);
+  our QUIC's own overhead on top is not counted here.
 * **The server's end** saw every reader at its own address (127.0.0.1); admission by address would count the relay.
 * The copies, the order of one stream inside another, and the limits stay *theory* (§4).
 
