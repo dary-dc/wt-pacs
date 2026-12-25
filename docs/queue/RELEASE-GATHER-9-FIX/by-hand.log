@@ -1,0 +1,564 @@
+comment budget ok
+--advise-tile-names: owner SIMPLIFY-NOW is not a live row
+server flag --advise-tile-names: set by no product file, deploy file or owner
+--fill-resumes-after-asks: owner SIMPLIFY-NOW is not a live row
+server flag --fill-resumes-after-asks: set by no product file, deploy file or owner
+--hold-sessions: owner SIMPLIFY-NOW is not a live row
+server flag --hold-sessions: set by no product file, deploy file or owner
+--opening-ask: owner SIMPLIFY-NOW is not a live row
+server flag --opening-ask: set by no product file, deploy file or owner
+--stall-after-bytes: owner SIMPLIFY-NOW is not a live row
+server flag --stall-after-bytes: set by no product file, deploy file or owner
+decodeFirst: owner UNCALLED-CODE is not a live row
+client option decodeFirst: read, set by no product file or owner
+decoderWorker: owner UNCALLED-CODE is not a live row
+client option decoderWorker: read, set by no product file or owner
+networkChange: owner UNCALLED-CODE is not a live row
+client option networkChange: read, set by no product file or owner
+readMin: owner UNCALLED-CODE is not a live row
+client option readMin: read, set by no product file or owner
+recycleAtBytes: owner UNCALLED-CODE is not a live row
+client option recycleAtBytes: read, set by no product file or owner
+refuseWebCodecs: owner UNCALLED-CODE is not a live row
+client option refuseWebCodecs: read, set by no product file or owner
+startOnNeed: owner UNCALLED-CODE is not a live row
+client option startOnNeed: read, set by no product file or owner
+threads: owner SIMPLIFY-NOW is not a live row
+client option threads: read, set by no product file or owner
+transportFileOnFailure: owner UNCALLED-CODE is not a live row
+client option transportFileOnFailure: read, set by no product file or owner
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 575 files, 5636 links, 7071 backticked paths (449 named beside their commit or removal); 3 unresolved
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.006s
+
+OK
+no personal path
+quinn 0.11.11: mtu-gso applies
+ok: a diff --git patch applies under the work tree's target/
+seccomp-uring.json: default profile + io_uring, current
+every module the prod and dev web images' files name is in them; prod carries no lab/, dev exactly the nine
+ok: TLS_ADDR unset: 443 on every address, as the published port reaches it
+ok: TLS_ADDR set, web on the host's network: 443 on that address alone
+ok: TLS_ADDR not an address: the container refuses to start
+ok: and says why
+ok: WT_URL on 4433, no WS_URL: the transport's origins alone
+ok: WT_URL on 443, WS_URL on 4433: the WebSocket's origin too
+ok: a WS_URL that is not wss://host[:port]/: the container refuses to start
+ok: and says why
+ok: WT_URL unset: the default transport's origin after the title
+ok: WT_URL: its origin, port kept, path dropped
+ok: the rest of the page kept
+ok: a restart: one hint, not one per start
+ok: and the restart's origin
+ok: a WT_URL whose origin is not a host and port: refused
+ok: and says why
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+ok: the pair served whole from one server, its one transport file naming the view, and stopped with its starter
+ok   two-ready
+ok   one-slot
+ok   no-slot
+ok   running-unread
+ok   names
+ok   fail-then-claim
+ok   fail-no-claim
+ok   timeout-no-claim
+ok   ok-no-claim
+ok   claimed-fresh
+ok   claimed-done
+ok   stalled
+ok   fetch-failed
+ok   token-off-argv
+gate parts as their paths say
+
+added 5 packages, and audited 6 packages in 995ms
+
+found 0 vulnerabilities
+npm notice
+npm notice New major version of npm available! 10.9.9 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+  dist/session.js  14.2kb
+
+⚡ Done in 4ms
+
+  dist/ws-session.js  12.5kb
+
+⚡ Done in 4ms
+
+  ../../contract/run.mjs  44.5kb
+
+⚡ Done in 7ms
+
+  ../../contract/dist/fake-session.js  24.6kb
+
+⚡ Done in 5ms
+
+  ../../contract/dist/downloader-rig.js  21.1kb
+
+⚡ Done in 6ms
+
+  ../../contract/dist/dispatch-rig.js  98.0kb
+
+⚡ Done in 10ms
+
+  test/run.mjs  24.8kb
+
+⚡ Done in 4ms
+wrote dist/session.js dist/ws-session.js ../../contract/run.mjs ../../contract/dist/{fake-session,downloader-rig,dispatch-rig}.js test/run.mjs
+ok: 6 asks in flight, saw 6
+ok: all frames, in order
+ok: default reader: a read a piece, saw 195 for 3 frames
+ok: readMin whole: 2 reads a frame, saw 6 for 3 frames
+ok: readMin whole: every frame bit-exact
+ok: readMin 16 KB: a head and 4 body reads a frame, saw 15 for 3 frames
+ok: readMin 16 KB: every frame bit-exact
+ok: readMin, no BYOB reader: every frame delivered bit-exact
+ok: readMin, no BYOB reader: a read a piece, saw 195
+ok: readMin undefined: a cut frame is named, saw "frame 0 unavailable: truncated: 5000 of 10000 bytes"
+ok: readMin 1073741824: a cut frame is named, saw "frame 0 unavailable: truncated: 5000 of 10000 bytes"
+ok: readMin 4096: a cut frame is named, saw "frame 0 unavailable: truncated: 5000 of 10000 bytes"
+ok: readMin 4096: one head at read 1, of 14
+ok: failed ask write: the ask rejects with the write's error, saw "the control stream was reset"
+ok: failed ask write: asking again is a fresh ask, saw "the control stream was reset"
+ok: failed ask write: no waiter is left armed (0)
+ok: failed ask write: no rejection goes unobserved (none)
+ok: reset WebSocket: the whole frame before the cut is delivered (0)
+ok: reset WebSocket: the cut frame is named with the session closed (1 truncated: 10 of 100 bytes closed=true)
+all tests passed
+
+  dist/session.js  14.2kb
+
+⚡ Done in 4ms
+
+  dist/ws-session.js  12.5kb
+
+⚡ Done in 4ms
+ok: build.sh --product writes dist/session.js and dist/ws-session.js alone
+
+  dist/session-telemetry.js  46.5kb
+
+⚡ Done in 5ms
+
+  test/run.mjs  48.2kb
+
+⚡ Done in 5ms
+
+  test/session.mjs  56.9kb
+
+⚡ Done in 6ms
+wrote dist/session-telemetry.js test/run.mjs test/session.mjs
+ok: byte_closure_ok on §5.1 example
+ok: frame0 firstByte (got 10000, want 10000)
+ok: frame0 lastByte (got 10400, want 10400)
+ok: frame0 chunks (got 2, want 2)
+ok: frame1 firstByte equals frame0 lastByte (got 10400, want 10400)
+ok: frame1 lastByte (got 11100, want 11100)
+ok: frame2 firstByte (got 11100, want 11100)
+ok: frame2 lastByte (got 11900, want 11900)
+ok: truncated chunk log fails byte closure
+ok: streaming attributor matches oracle on 300 randomized cases (got 0, want 0)
+ok: straddle: one frame (got 1, want 1)
+ok: straddle: firstByte from first header byte (got 1020, want 1020)
+ok: straddle: lastByte on completing read (got 1040, want 1040)
+ok: straddle: closure ok
+ok: boundary: two frames (got 2, want 2)
+ok: boundary: frame0 ends on first read (got 100, want 100)
+ok: boundary: frame1 starts on second read (got 200, want 200)
+ok: multi-in-one: three frames (got 3, want 3)
+ok: multi-in-one: same stamp, one chunk each
+ok: truncated attributor not closed
+ok: Tap flags truncated stream
+ok: truncated run invalid (got false, want false)
+ok: invalid_reasons mentions byte_closure_ok
+ok: nearest-rank p95 picks last (got 100, want 100)
+ok: linear interpolation differs from nearest-rank on this vector
+ok: nearest-rank p95 on the N=20 shared vector (got 19, want 19)
+ok: clock probe not run in constructor (got null, want null)
+ok: decode_us is null not 0
+ok: decode_wait_us is null
+ok: paint_us is null
+ok: single-chunk frame (got 1, want 1)
+ok: transfer is 0 when first==last (got 0, want 0)
+ok: transfer excluded from binding_term when chunks==1
+ok: ask_flush_us exported per row
+ok: no paint field in the headline: nothing measures paint
+ok: analogue ask_to_last_frame_complete_us present
+ok: frame1 contributes to bytes distribution
+ok: one usable frame in bytes dist
+ok: transfer dist null when only chunks==1 frames
+ok: mean_frame_bytes present
+ok: copies declared, named so (got 1, want 1)
+ok: copies source carried (got "test", want "test")
+ok: binding rollup present
+ok: clock probe cost recorded at finish
+ok: clock resolution set at finish
+ok: tap_read_cost_us summarised
+ok: clean run valid (got true, want true)
+ok: clean run no reasons (got [], want [])
+ok: ring capacity reported is the configured one (got 4096, want 4096)
+ok: chunks===0 excludes transfer from binding (got "serve_plus_path", want "serve_plus_path")
+ok: two rows for re-asked frame (got 2, want 2)
+ok: first ask ordinal 0 (got 0, want 0)
+ok: second ask ordinal 1 (got 1, want 1)
+ok: empty distributionStats is null (got null, want null)
+ok: both rows kept in client_frames (got 2, want 2)
+ok: first_ask_row is the earliest ask (frame 40) (got 40, want 40)
+ok: one usable row after setting the first ask aside (got 1, want 1)
+ok: binding rollup counts one usable row (got 1, want 1)
+ok: single row kept in client_frames (got 1, want 1)
+ok: first_ask_row present (got 0, want 0)
+ok: no usable rows → queue dist null (got null, want null)
+ok: headline null without usable (got null, want null)
+ok: mark with no row increments marks_after_close
+ok: second delivered on a closed ask row is a mark with no row
+ok: marks_after_close alone does not void (got true, want true)
+ok: marks_after_close still recorded for the reader
+ok: stream_frames 3-5 opens three rows (got 3, want 3)
+ok: fill rows → fill mode (got "fill", want "fill")
+ok: the rows are frames 3, 4 and 5 (got [3,4,5], want [3,4,5])
+ok: a fill report names the op it was asked with (got "stream_frames", want "stream_frames")
+ok: row kind fill (got "fill", want "fill")
+ok: fill closed_at last_byte (got "last_byte", want "last_byte")
+ok: fill row 3 carries deliver_us
+ok: fill total still spans to last_byte (got "gesture_to_last_byte", want "gesture_to_last_byte")
+ok: row kind fill (got "fill", want "fill")
+ok: fill closed_at last_byte (got "last_byte", want "last_byte")
+ok: fill row 4 carries deliver_us
+ok: fill total still spans to last_byte (got "gesture_to_last_byte", want "gesture_to_last_byte")
+ok: row kind fill (got "fill", want "fill")
+ok: fill closed_at last_byte (got "last_byte", want "last_byte")
+ok: fill row 5 carries deliver_us
+ok: fill total still spans to last_byte (got "gesture_to_last_byte", want "gesture_to_last_byte")
+ok: late delivered marks are not marks after close (got 0, want 0)
+ok: fill has a deliver distribution over usable rows
+ok: fill_queue_us reported once
+ok: queue distribution excludes fill rows (got null, want null)
+ok: fill run valid (got true, want true)
+ok: a one-frame stream_frames is a fill (got "fill", want "fill")
+ok: granularity follows the op (got "stream_frames", want "stream_frames")
+ok: stream_frames without to opens no rows (got 0, want 0)
+ok: both asks in one write are rows (got 2, want 2)
+ok: kinds per message (got ["ask","fill"], want ["ask","fill"])
+ok: third closed row evicted (got 2, want 2)
+ok: eviction counted (got 1, want 1)
+ok: rows_closed still counts the evicted row (got 3, want 3)
+ok: run_end dropped_records includes evictions (got 1, want 1)
+ok: configured ring capacity reported (got 2, want 2)
+ok: evictions void the run (got false, want false)
+ok: consumed both frames (got 24, want 24)
+ok: two footprints (got 2, want 2)
+ok: index 7 (got 7, want 7)
+ok: index 8 (got 8, want 8)
+ok: dist count
+ok: p50 nearest-rank
+ok: minOf (got 1, want 1)
+ok: maxOf (got 3, want 3)
+ok: minOf empty (got null, want null)
+ok: judge: open!=closed invalid (got false, want false)
+ok: judge: reason text
+ok: bench: 100 frames attributed
+ok: bench: closure ok
+ok: bench: streaming cost 0.4ms < 100ms (was seconds with concat path)
+ok: refused row closed_at refused (got "refused", want "refused")
+ok: refusal reason carried
+ok: refused row has no stages (got null, want null)
+ok: refusal closes its row (got 2, want 2)
+ok: the wrapper's failure report is not a mark after close (got 0, want 0)
+ok: a refused frame does not void the run (got true, want true)
+ok: outcomes count the refusal (got 1, want 1)
+ok: outcomes count the delivery (got 1, want 1)
+ok: refused row not usable; the other is the first ask (got null, want null)
+ok: timeout and error named (got ["timeout","error"], want ["timeout","error"])
+ok: failures close rows; the run is whole (got true, want true)
+ok: open row voids the run (got false, want false)
+ok: open_rows says which row and what it has (got [{"kind":"ask","frame_index":3,"ask_ordinal":0,"have":["gesture","ask","ask_flush"]}], want [{"kind":"ask","frame_index":3,"ask_ordinal":0,"have":["gesture","ask","ask_flush"]}])
+ok: no long-task field in the report (got [], want [])
+ok: a wrapped ask's onHead runs (got 1, want 1)
+ok: partial message yields nothing (got 0, want 0)
+ok: both messages after the rest arrives (got ["frame_error","request_frame"], want ["frame_error","request_frame"])
+
+all tests passed
+ok: telemetry + readMin: every frame delivered bit-exact
+ok: telemetry + readMin: the Tap closes a row per frame (3 of 3, valid)
+ok: opening fill under telemetry: every frame delivered (3/3)
+ok: opening fill under telemetry: a row per frame and none dropped (3 rows, 0 dropped)
+all tests passed
+decoder range pass: ok
+decoder frame buffer: ok
+decoder manifest check: ok
+SKIPPED: the frame check's hasher — no /home/user/wt-pacs/client/decode/wasm/built/xxh3/xxh3.wasm or /home/user/wt-pacs/client/decode/wasm/vendor/hash-wasm/xxhash3.umd.min.js (client/decode/wasm/build/build.sh)
+(node:26918) MaxListenersExceededWarning: Possible EventTarget memory leak detected. 11 change listeners added to EventTarget. MaxListeners is 10. Use events.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, a run waiting on a dial issued once, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the lab's stamps on the telemetry, none on a frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, a network's arrival ending the wait after a refused dial, the transport file read after a failed dial and not waited on, the first dial's WebSocket URL and a re-dial keeping exact=, a lost exact ask asked again, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run, an exact entry asked beside the fill, an exact frame kept and read again, a session's end heard once: ok
+consumer refusals, the configuration's keys, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, telemetry answered, kept follows the cache, closed is the consumer's reason, a join posts nothing: ok
+the downloader's cache: a reopen, two series of one host, the file's format without a copy, a flipped byte, a full store, no store, a write in flight, its room, a drop, a drop racing a write: ok
+/usr/local/lib/python3.13/contextlib.py:148: ResourceWarning: unclosed file <_io.TextIOWrapper name=3 encoding='utf-8'>
+  next(self.gen)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 52466)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/wt-pacs/server/dev-server.py", line 49, in __init__
+    super().__init__(*args, directory=str(ROOT), **kwargs)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/http/server.py", line 687, in __init__
+    super().__init__(*args, **kwargs)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 451, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 419, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1372, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1191, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+ssl.SSLError: [SSL: HTTP_REQUEST] http request (_ssl.c:2663)
+----------------------------------------
+/usr/local/lib/python3.13/contextlib.py:148: ResourceWarning: unclosed file <_io.TextIOWrapper name=3 encoding='utf-8'>
+  next(self.gen)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+................
+----------------------------------------------------------------------
+Ran 19 tests in 1.169s
+
+OK
+ok: the transport file names the certificate's hash
+ok: a P-256 key
+ok: --if-needed asks the wrapper whether the certificate still holds, and stops
+gen_dev_cert.sh runs its openssl from OPENSSL
+voi: 15/15 passed
+paint-worker: 3 passed
+controller: 83/83 passed
+ok a pass over a series in groups puts each frame on the wire once
+ok a want held by a re-dial asks no acknowledged frame again
+ok a want held by a re-dial is served once the session is back
+ok a sawtooth across a group boundary fetches no group twice
+ok rocking over any adjacent pair fetches no frame twice
+ok a backward pass wants the group behind G − 1 steps ahead of its last frame
+ok a group in flight when the want moves is not asked again from its keyframe
+ok a group still decoding when the want moves is not asked again from its keyframe
+ok a decoder owed the rest of a wanted group takes no keyframe meanwhile
+list: ok
+dial-link: ok
+known gap: pairOf admits a coded UID with ~ — pairOf's /^[\w.-]+$/ is not the serving grammar (refused: exactSeries "TON~x0" — a series id)
+known gap: pairOf admits <Study>/<Series> — pairOf's /^[\w.-]+$/ is not the serving grammar (refused: exactSeries "TOMG/TON~x0" — a series id)
+pair: ok
+pair-source: ok
+fullscreen: ok
+ok: every pair the page would refuse, and every bundle not its metadata's, refused by name and left out
+screen: ok
+strip: ok
+slider: ok
+touch: ok
+TAP version 13
+# Subtest: the address turns it on by telemetry=1 alone
+ok 1 - the address turns it on by telemetry=1 alone
+  ---
+  duration_ms: 0.807398
+  type: 'test'
+  ...
+# Subtest: the choice is off until made, kept, and unchosen where storage throws
+ok 2 - the choice is off until made, kept, and unchosen where storage throws
+  ---
+  duration_ms: 0.305738
+  type: 'test'
+  ...
+# Subtest: a yes kept from the words without the steps is asked again, a no stands
+ok 3 - a yes kept from the words without the steps is asked again, a no stands
+  ---
+  duration_ms: 0.080565
+  type: 'test'
+  ...
+# Subtest: a yes kept from the words without the breaks is asked again, a no stands
+ok 4 - a yes kept from the words without the breaks is asked again, a no stands
+  ---
+  duration_ms: 0.079659
+  type: 'test'
+  ...
+# Subtest: a visit is from a user, the team or an automated run
+ok 5 - a visit is from a user, the team or an automated run
+  ---
+  duration_ms: 0.61303
+  type: 'test'
+  ...
+# Subtest: the steps record when, which frame and the wait for its picture
+ok 6 - the steps record when, which frame and the wait for its picture
+  ---
+  duration_ms: 0.245772
+  type: 'test'
+  ...
+# Subtest: cine's paint of a step's frame does not close the step
+ok 7 - cine's paint of a step's frame does not close the step
+  ---
+  duration_ms: 0.114924
+  type: 'test'
+  ...
+# Subtest: steps past MOST_STEPS are counted, not kept
+ok 8 - steps past MOST_STEPS are counted, not kept
+  ---
+  duration_ms: 1.6435
+  type: 'test'
+  ...
+# Subtest: a break records when, why, whether a frame was owed and the wait for the next picture
+ok 9 - a break records when, why, whether a frame was owed and the wait for the next picture
+  ---
+  duration_ms: 0.379396
+  type: 'test'
+  ...
+# Subtest: a connection's type is one of the API's words
+ok 10 - a connection's type is one of the API's words
+  ---
+  duration_ms: 0.216688
+  type: 'test'
+  ...
+# Subtest: errors leave as codes, never their text
+ok 11 - errors leave as codes, never their text
+  ---
+  duration_ms: 0.252455
+  type: 'test'
+  ...
+# Subtest: the device is told by kind, never by its strings
+ok 12 - the device is told by kind, never by its strings
+  ---
+  duration_ms: 0.550148
+  type: 'test'
+  ...
+# Subtest: iOS 26 is counted as 26, not as the frozen 18
+ok 13 - iOS 26 is counted as 26, not as the frozen 18
+  ---
+  duration_ms: 0.090926
+  type: 'test'
+  ...
+# Subtest: an iPad is told from a Mac by touch, and only a Mac agent is
+ok 14 - an iPad is told from a Mac by touch, and only a Mac agent is
+  ---
+  duration_ms: 0.144142
+  type: 'test'
+  ...
+# Subtest: the report holds the ADR's fields and no other
+ok 15 - the report holds the ADR's fields and no other
+  ---
+  duration_ms: 0.672074
+  type: 'test'
+  ...
+# Subtest: memory the page cannot know is null
+ok 16 - memory the page cannot know is null
+  ---
+  duration_ms: 0.208372
+  type: 'test'
+  ...
+# Subtest: the tab's memory is the browser's count or null
+ok 17 - the tab's memory is the browser's count or null
+  ---
+  duration_ms: 0.241959
+  type: 'test'
+  ...
+# Subtest: the first picture and the first exact picture are stamped apart
+ok 18 - the first picture and the first exact picture are stamped apart
+  ---
+  duration_ms: 0.089472
+  type: 'test'
+  ...
+# Subtest: link counters a browser does not keep are null
+ok 19 - link counters a browser does not keep are null
+  ---
+  duration_ms: 0.096111
+  type: 'test'
+  ...
+# Subtest: a report holds at most MOST_BYTES, saying how many steps it left out
+ok 20 - a report holds at most MOST_BYTES, saying how many steps it left out
+  ---
+  duration_ms: 3.323475
+  type: 'test'
+  ...
+# Subtest: a report is sent as one text body to the transport file's reports_url
+ok 21 - a report is sent as one text body to the transport file's reports_url
+  ---
+  duration_ms: 0.148053
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21.288092
+viewer names: levers, options and headTransport bound once each
+one-port: ok
+depth-cut: ok
+view: 18/18 passed
+view worker: 7/7 passed
+TAP version 13
+# Subtest: a link names its preset, else the default
+ok 1 - a link names its preset, else the default
+  ---
+  duration_ms: 0.696983
+  type: 'test'
+  ...
+# Subtest: a retired link name, or an unknown preset, is refused
+ok 2 - a retired link name, or an unknown preset, is refused
+  ---
+  duration_ms: 0.486287
+  type: 'test'
+  ...
+# Subtest: the device's choice is kept, under the link's
+ok 3 - the device's choice is kept, under the link's
+  ---
+  duration_ms: 0.191717
+  type: 'test'
+  ...
+# Subtest: the presets in order of data used
+ok 4 - the presets in order of data used
+  ---
+  duration_ms: 0.597175
+  type: 'test'
+  ...
+# Subtest: every preset cuts the one order
+ok 5 - every preset cuts the one order
+  ---
+  duration_ms: 27.22136
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36.804329
+clock: 4/4 passed
+frame-clock measure: 13/13 passed

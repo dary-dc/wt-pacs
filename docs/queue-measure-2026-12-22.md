@@ -1145,6 +1145,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | RELEASE-GATHER-9-REVIEW | 12-25 14:05 | RELEASE-GATHER-9 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 12:00 |
 | RELEASE-GATHER-9-FIX (appended by RELEASE-GATHER-9-REVIEW, 12-25: B1, PR 839 in the tree) | 12-25 16:40 | RELEASE-GATHER-9-REVIEW done | `claude/release-gather-9`, PR 892 updated | 12-28 12:00 |
 | RELEASE-GATHER-9-FIX-REVIEW | 12-25 16:40 | RELEASE-GATHER-9-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 12:00 |
+| SETTINGS-OWNERS-ENDED (appended by RELEASE-GATHER-9-FIX, 12-25: PR 892's CI red at #858's settings guard) | 12-25 17:30 | — | `claude/release-gather-9`, PR 892 updated | 12-28 12:00 |
+| SETTINGS-OWNERS-ENDED-REVIEW | 12-25 17:30 | SETTINGS-OWNERS-ENDED done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 12:00 |
 | BROWSER-NOTICE (the coordinating session, 12-25: the owner: say on the page that Chromium browsers are the recommended ones) | 12-25 14:05 | — | `claude/browser-notice` from `claude/release-v0`, a draft PR into it | 12-27 12:00 |
 | BROWSER-NOTICE-REVIEW | 12-25 14:05 | BROWSER-NOTICE done | blind, §Reviews; not merged | 12-28 12:00 |
 | ENGINE-FIXES-FOR-THE-APP (the coordinating session, 12-25: which Safari and WebKit fixes an app on iOS or macOS would need, and which only a browser reader would) | 12-25 14:05 | — | `docs/queue/ENGINE-FIXES-FOR-THE-APP/page.md` on this branch; the one run, if needed, on `claude/engine-fixes-for-the-app` | 12-27 20:00 |
@@ -8872,6 +8874,14 @@ As RELEASE-GATHER-8-REVIEW; PR 839 must not be in the tree.
 *Found (B1):* `claude/release-gather-9` `73eb0c83f` (PR 892) holds PR 839 (merge `eb40e2afb`) and `72c082e7f` (merge `114d75d28`), against the owner's 15:45 change; its result and PR body say 839 is in. *Plan, simplest first.* On the branch, `git revert` `598233bb7` (it edits only 839's evidence page), then `git revert -m 1 114d75d28`, then `git revert -m 1 eb40e2afb`; a scratch run of the first two conflicted only in `docs/lines/client.md`. The downloader's telemetry line keeps 827's `owed` and #854's `mediaReads` and `boot`, without `askDepth`; the client line doc within its size, saying 839 is out and stays open. Rebuilding the branch without 839 is the other way, chosen only if a revert's conflict is not a doc's. *Checked by:* `git diff db6ba13f3^1 db6ba13f3` has no hunk left in the tree (none of `askDepth`, `ask-depth-by-link.md`); 827's downloader and telemetry tests green, and red with 827's change reversed; `scripts/gate.sh`; CI on PR 892 read; the PR body says 839 was reverted and stays open, not adopted, and drops 839's cost paragraph. Nothing merged into the release.
 
 ### RELEASE-GATHER-9-FIX-REVIEW
+
+As RELEASE-GATHER-8-REVIEW; PR 839 must not be in the tree.
+
+### SETTINGS-OWNERS-ENDED (appended by RELEASE-GATHER-9-FIX, 2026-12-25)
+
+*Found:* CI on `claude/release-gather-9` `9ac4bb5df` (run 51816956596) is red at `scripts/unset_settings.sh` (#858's guard): the 14 settings `scripts/settings-owners.txt` gives to SIMPLIFY-NOW (6) and UNCALLED-CODE (8) have no live owner, since those rows ended at 16:25 and 16:16 before the PRs that remove the settings landed (894 for UNCALLED-CODE's; `claude/simplify-now` for SIMPLIFY-NOW's, which SIMPLIFY-NOW-REST continues). The same tree is red on `73eb0c83f` today, green at its own CI: the guard turns red whenever an owner's row ends first. *Plan, simplest first.* (1) Each setting's owner becomes the row that now carries its removal: SIMPLIFY-NOW's six to SIMPLIFY-NOW-REST (live); UNCALLED-CODE's eight to the row that takes PR 894 into the release, if the coordinator has written one by then. (2) If no live row carries UNCALLED-CODE's eight, the guard's rule changes once, in `docs/what-the-product-runs.md` §Guard and the script together, not with a flag: the simplest rule that stays red for a setting nobody will remove, chosen and said in the PR body. Ruled out: an owner list kept green by hand after every row's end. *Checked by:* `scripts/unset_settings.sh` green on the branch and red with one owner set to a done row (mutated); `scripts/gate.sh` or its steps by hand; CI on PR 892 read. Nothing merged into the release.
+
+### SETTINGS-OWNERS-ENDED-REVIEW
 
 As RELEASE-GATHER-8-REVIEW; PR 839 must not be in the tree.
 
