@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 17:26 UTC
-heartbeat: 2026-12-25 18:29 UTC
+heartbeat: 2026-12-25 18:36 UTC
 by: RbTGeLgQ
-outputs: claude/engine-fixes-for-the-app 971eb5238, PR 897 (draft into claude/release-v0)
+outputs: claude/engine-fixes-for-the-app 971eb5238, PR 897 (draft into claude/release-v0); page.md at work-ledger 7ad54d402
 
 ## Resume
 
@@ -16,3 +16,19 @@ outputs: claude/engine-fixes-for-the-app 971eb5238, PR 897 (draft into claude/re
 2026-12-25 17:26 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. Protocol pre-registered at work-ledger a73d68f2e; counted run 51822029491 (code 5a19bff71), rows at
+lab/devices/features-probe/rows/ios-51822029491/ on claude/engine-fixes-for-the-app; results, verdict and the owner's
+plain words in docs/queue/ENGINE-FIXES-FOR-THE-APP/page.md (7ad54d402).
+Measured: on the iOS 27.2 simulator (WebKit 8625.2.8.10.7, xcode-27, Xcode 27.3) I-app, I-net and the simulator's Safari
+all Pass (longest view-worker silence 0.65 s, 0 losses, 18 of 18 rows, every frame exact, all over WebTransport); the
+iOS 26.5 control on macos-26 Passes on every route too. Item 1 waits for the app on iOS 27: PR 796 is not owed to an
+iPhone app on this evidence. The hold is not WebKit 625's on iOS (iOS 27.2's Safari runs 625 and Passes); every route
+that held so far is Safari for macOS.
+Fixtures and limits: one iPhone 16 simulator per runtime on GitHub's arm64 macOS runners; 80-frame grey series; behaviour
+only, no time is a reader's, nothing of an iPhone's GPU.
+Also: release-v0 merged into the branch (fab29e997), native line doc trimmed to 12 286 bytes, the rows' /Users/runner/ as
+~/ (personal-path check, mac rows too). CI gate green on PR 897 (run 51828127337); the container's gate stops at its
+prerequisites (no WASM client build).
+Left open, for the coordinator: a Mac app's web view on macOS 27 (system WebKit 625); the xcode-27 runner (macOS 27.0.1)
+could run mac-paint-steps as written. No row appended: nothing found to fix.
