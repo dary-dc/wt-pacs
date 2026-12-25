@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 02:03 UTC
-heartbeat: 2026-12-25 02:03 UTC
+heartbeat: 2026-12-25 02:05 UTC
 by: 2rvu8xRC
-outputs: (none yet)
+outputs: docs/queue/PACE-IN-FOURS-CONTROLLER-REVIEW/findings.md; reviewed claude/pace-in-fours-controller 1e267fd75, PR 859
 
 ## Plan
 
@@ -16,6 +16,7 @@ Checked by: a script in the scratchpad reading the rows; findings in docs/queue/
 
 ## Resume
 
+2026-12-25 02:05 UTC: 2026-12-25 02:05 UTC: findings pushed (docs/queue/PACE-IN-FOURS-CONTROLLER-REVIEW/findings.md): no blocker, m1-m5. Next: done.
 2026-12-25 02:03 UTC: claimed. Next: the brief.
 
 ## Result
