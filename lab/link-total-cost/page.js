@@ -1,7 +1,8 @@
 /**
  * One arm's fills of the series through the shipped downloader, until `bytes` have arrived; the result in
  * `globalThis.__linkCost`. docs/app/evidence/link-total-cost.md §The consumer
- *   ?arm=wt|ws|port|shared|scheme&decode=0|1&bytes=N
+ *   ?arm=wt|ws|port|shared|journal|scheme&decode=0|1&bytes=N; then ASKS frames asked one at a time, each after a pause
+ *   (docs/native/evidence/ring-fewer-notices.md §What is read)
  */
 import { DownloaderClient } from "/client/transport/consumer.js";
 import { built } from "/client/decode/wasm-glue.js";
@@ -15,6 +16,7 @@ const SESSIONS = {
   ws: "/client/transport/ts/dist/ws-session.js",
   port: "/client/transport/ts/dist/app-session.js",
   shared: "/client/transport/ts/dist/app-session.js",
+  journal: "/client/transport/ts/dist/app-session.js",
   scheme: "/client/transport/ts/dist/app-session.js",
 };
 /** No frame for this long ends the visit by name, rather than at the harness's deadline. */
@@ -22,6 +24,9 @@ const STALL_MS = 60_000;
 /** Idle before the first ask and after the last frame, over two of the sampler's periods: the fills' window is bracketed. */
 const IDLE_MS = 6000;
 const idle = () => new Promise((r) => setTimeout(r, IDLE_MS));
+const ASKS = 20;
+/** Long enough for every link's reader to have gone to sleep before the ask. */
+const ASK_PAUSE_MS = 300;
 const at = () => performance.timeOrigin + performance.now();
 const status = (s) => (document.getElementById("status").textContent = s);
 
@@ -31,9 +36,9 @@ async function main() {
   const meta = await (await fetch("/series/metadata")).json();
   const n = meta.frameCount;
   // No fallback: an arm that cannot dial its own link fails rather than timing another.
-  const wsUrl = { wt: undefined, ws: t.ws_url, port: "port:", shared: "port:", scheme: "viewer://app/carrier" }[ARM];
+  const wsUrl = { wt: undefined, ws: t.ws_url, port: "port:", shared: "port:", journal: "port:", scheme: "viewer://app/carrier" }[ARM];
   const worker = new Worker("/client/transport/downloader.js", { type: "module" });
-  if (ARM === "port" || ARM === "shared") {
+  if (ARM === "port" || ARM === "shared" || ARM === "journal") {
     const app = await globalThis.viewerApp;
     worker.postMessage({ kind: "app", app }, [app.port]);
   }
@@ -83,11 +88,18 @@ async function main() {
   }
   if (stalled) return { arm: ARM, decode: DECODE, error: `stalled: ${JSON.stringify(stalled)}`, fills, bytes };
   const endedAt = Math.round(at());
+  const asks = [];
+  for (let k = 0; k < ASKS && failures.length === 0; k++) {
+    await new Promise((r) => setTimeout(r, ASK_PAUSE_MS));
+    const t0 = at();
+    const f = await client.requestFrame((k * 7) % n);
+    asks.push({ ms: Math.round((at() - t0) * 10) / 10, bytes: f.info.wireBytes });
+  }
   const stats = client.stats();
   await idle();
   client.close();
   return {
-    arm: ARM, decode: DECODE, frames: n, bytes, startedAt, endedAt, fills, failures: failures.slice(0, 5), failed: failures.length,
+    arm: ARM, decode: DECODE, frames: n, bytes, startedAt, endedAt, fills, asks, asksWanted: ASKS, failures: failures.slice(0, 5), failed: failures.length,
     exact: stats.exact, overWebSocket: stats.overWebSocket, dialMs,
     isolated: globalThis.crossOriginIsolated, userAgent: navigator.userAgent,
   };

@@ -25,8 +25,8 @@ import java.io.File
 
 /**
  * The product's viewer page in a plain WebView, its files the app's own, over [AssetServer]: docs/native/evidence/viewer-in-app-shell.md.
- * Started with extras `page` (a path and query), `visit` (check, return, change, cost, or channels: [Channels]) and `link` (messages or
- * shared, for the `app` client: docs/native/evidence/viewer-without-socket.md); writes files/<visit>.json. `cost` is
+ * Started with extras `page` (a path and query), `visit` (check, return, change, cost, or channels: [Channels]) and `link` (messages,
+ * shared or journal, for the `app` client: docs/native/evidence/viewer-without-socket.md); writes files/<visit>.json. `cost` is
  * docs/app/evidence/link-total-cost.md's. A later start with
  * `step` (a slice, 1-based) while open asks it and writes files/step-<slice>.json.
  */
@@ -118,18 +118,24 @@ class MainActivity : Activity() {
 
     /**
      * The page's port to the app: each dial on it brings its own session's port. The shared memory where the WebView
-     * offers it (its own feature flag), else the messages link; `link=messages` forces the second for a comparison.
+     * offers it (its own feature flag), else the messages link; `link=messages` forces the second for a comparison, and
+     * `link=journal` gives the memory a journal: docs/native/evidence/ring-fewer-notices.md.
      */
     private fun givePort() {
         val offered = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_SHARED_ARRAY_BUFFER)
-        val shared = offered && intent.getStringExtra("link") != "messages"
-        native.put("link", if (shared) "shared" else "messages")
-        // Posted to the window: a SharedArrayBuffer over a port is refused (measured, viewer-without-socket.md).
-        val memory = if (shared) SharedArrayBuffer.allocate("carrier", Carrier.RING_BYTES).also {
+        val asked = intent.getStringExtra("link")
+        val shared = offered && asked != "messages"
+        val journaled = shared && asked == "journal"
+        native.put("link", if (journaled) "journal" else if (shared) "shared" else "messages")
+        // Posted to the window, the ring first: a SharedArrayBuffer over a port is refused (measured, viewer-without-socket.md).
+        fun posted(name: String, bytes: Int) = SharedArrayBuffer.allocate(name, bytes).also {
             WebViewCompat.postWebMessage(webView, WebMessageCompat(it), Uri.parse(ORIGIN))
-        } else null
-        // Held for the process's life, as the ring is: Rust writes the mapping this buffer names (Native.ringOpen).
-        val ring = memory?.mapAndCreateByteBuffer()?.also { mappings += it }?.let(Native::ringOpen) ?: 0L
+        }
+        val memory = if (shared) posted("carrier", Carrier.RING_BYTES) else null
+        val journal = if (journaled) posted("journal", Carrier.JOURNAL_BYTES) else null
+        // Held for the process's life, as the ring is: Rust writes the mappings these buffers name (Native.ringOpen).
+        fun mapped(b: SharedArrayBuffer) = b.mapAndCreateByteBuffer().also { mappings += it }
+        val ring = memory?.let { Native.ringOpen(mapped(it), journal?.let(::mapped)) } ?: 0L
         val (address, cert) = server()
         val (mine, theirs) = WebViewCompat.createWebMessageChannel(webView)
         mine.setWebMessageCallback(object : WebMessagePortCompat.WebMessageCallbackCompat() {
@@ -141,7 +147,7 @@ class MainActivity : Activity() {
                         val session = message?.ports?.firstOrNull() ?: return note("a dial brought no port")
                         note("dial")
                         current?.close()
-                        current = Carrier(session, m.getString("url"), address, cert, ring, ::note)
+                        current = Carrier(session, m.getString("url"), address, cert, ring, m.optInt("dial"), ::note)
                     }
                 }
             }
@@ -218,7 +224,9 @@ class MainActivity : Activity() {
                 webView.evaluateJavascript(assets.open("drive.js").bufferedReader().readText(), null)
                 run("first") { b -> write("change", JSONObject().put("page", b)) }
             } else if (visit == "cost") {
-                poll("globalThis.__linkCost ? JSON.stringify(__linkCost) : null") { r -> write("cost", JSONObject().put("page", r)) }
+                poll("globalThis.__linkCost ? JSON.stringify(__linkCost) : null") { r ->
+                    write("cost", JSONObject().put("page", r).put("posted", JSONObject().put("texts", Carrier.texts.get()).put("bytes", Carrier.arrays.get())))
+                }
             } else if (visit == "check") {
                 poll("globalThis.__viewerResult ? JSON.stringify({result: __viewerResult, userAgent: navigator.userAgent, isolated: crossOriginIsolated, createWritable: typeof globalThis.FileSystemFileHandle?.prototype.createWritable}) : null") { read ->
                     val r = read as JSONObject
@@ -253,8 +261,9 @@ class MainActivity : Activity() {
         const val ORIGIN = "http://127.0.0.1:$PORT"
 
         /** Before the page's own scripts: the shared memory and the port the app posts once the page has loaded. */
-        const val PORT_SCRIPT = "{ let ring = null; globalThis.viewerApp = new Promise((r) => addEventListener('message', (e) => {" +
-            " if (globalThis.SharedArrayBuffer && e.data instanceof SharedArrayBuffer) ring = e.data; if (e.data === 'app-port') r({ port: e.ports[0], ring }); })); }"
+        const val PORT_SCRIPT = "{ let ring = null, journal = null; globalThis.viewerApp = new Promise((r) => addEventListener('message', (e) => {" +
+            " if (globalThis.SharedArrayBuffer && e.data instanceof SharedArrayBuffer) { if (ring) journal = e.data; else ring = e.data; }" +
+            " if (e.data === 'app-port') r({ port: e.ports[0], ring, journal }); })); }"
 
         /** The product's host's headers (server/dev-server.py), Document-Isolation-Policy added, connect-src naming the loopback relay and [servers]. */
         fun headers(servers: String) = mapOf(

@@ -66,7 +66,7 @@ battery() { adb shell dumpsys battery | grep -E '^ *(level|temperature):' | tr -
 visit() {
   local round=$1 arm=$2 decode=$3 dir="$OUT/$1-$2-d$3" link t0 got
   mkdir -p "$dir"
-  link=$([[ $arm == shared ]] && echo shared || echo messages)
+  link=$([[ $arm == shared || $arm == journal ]] && echo "$arm" || echo messages)
   adb shell am force-stop "$PKG"
   adb shell pm clear "$PKG" >/dev/null
   # One sample before the launch: the relay's ticks so far are not this visit's (read.py `spent`).
@@ -98,4 +98,5 @@ done
 adb shell cat "$DIR/server.log" | tail -20 >"$OUT/server.log" || true
 adb shell cat "$DIR/relay.log" | tail -20 >"$OUT/relay.log" || true
 python3 -I "$HERE/read.py" "$OUT" "$SBND" >"$OUT/rows.jsonl" 2>"$OUT/verdict.json" || true
-cat "$OUT/verdict.json"
+python3 -I "$HERE/wakes.py" "$OUT" "$SBND" >"$OUT/wakes.jsonl" 2>"$OUT/wakes-verdict.json" || true
+cat "$OUT/verdict.json" "$OUT/wakes-verdict.json"

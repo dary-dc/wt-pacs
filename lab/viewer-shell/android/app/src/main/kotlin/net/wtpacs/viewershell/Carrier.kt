@@ -2,15 +2,16 @@ package net.wtpacs.viewershell
 
 import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebMessagePortCompat
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.concurrent.thread
 
 /**
  * One page session on the port a dial brought, its native part Rust's (Native), as client/transport/ts/app-session.ts
  * reads it: docs/native/evidence/shared-memory-one-copy.md §The link. `ring` 0 is the messages link.
  */
-class Carrier(private val port: WebMessagePortCompat, url: String, server: String, cert: String, ring: Long, private val note: (String) -> Unit) {
+class Carrier(private val port: WebMessagePortCompat, url: String, server: String, cert: String, ring: Long, dial: Int, private val note: (String) -> Unit) {
     private val query = url.substringAfter('?', "").let { if (it.isEmpty()) "" else "?$it" }
-    private val session = Native.dial(ring, server, cert, query)
+    private val session = Native.dial(ring, server, cert, query, dial)
     /** Guards `session` from use after `free`. */
     private val lock = Object()
     private var freed = false
@@ -29,6 +30,7 @@ class Carrier(private val port: WebMessagePortCompat, url: String, server: Strin
                 val message = if (next is ByteArray) WebMessageCompat(next) else WebMessageCompat(next as String)
                 // From this thread: the port takes any thread, docs/app/evidence/link-total-cost.md §Posting from the relay's thread.
                 port.postMessage(message)
+                (if (next is ByteArray) arrays else texts).incrementAndGet()
                 if (next is String && next.startsWith("{\"link\":\"close\"")) {
                     note("carrier $next")
                     break
@@ -44,5 +46,10 @@ class Carrier(private val port: WebMessagePortCompat, url: String, server: Strin
 
     companion object {
         const val RING_BYTES = 16 shl 20
+        /** Four words of header and 4095 records of four: client/transport/ts/app-session.ts's `Journal`. */
+        const val JOURNAL_BYTES = 16 shl 12
+        /** Messages posted to the page in this process, text and byte arrays: docs/native/evidence/ring-fewer-notices.md. */
+        val texts = AtomicLong()
+        val arrays = AtomicLong()
     }
 }

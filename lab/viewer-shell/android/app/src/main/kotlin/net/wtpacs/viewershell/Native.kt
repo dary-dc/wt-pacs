@@ -8,11 +8,11 @@ object Native {
         System.loadLibrary("viewer_shell_carrier")
     }
 
-    /** `memory` must stay referenced for the process's life: the ring is never freed, and Rust writes the mapping it names. */
-    @JvmStatic external fun ringOpen(memory: ByteBuffer): Long
+    /** `memory` and `journal` must stay referenced for the process's life: the ring is never freed, and Rust writes the mappings they name. */
+    @JvmStatic external fun ringOpen(memory: ByteBuffer, journal: ByteBuffer?): Long
     @JvmStatic external fun giveBack(ring: Long, at: Int): Boolean
-    /** `ring` 0 is the messages link. */
-    @JvmStatic external fun dial(ring: Long, server: String, cert: String, query: String): Long
+    /** `ring` 0 is the messages link; `dial` the page's number for it, which the ring's journal records carry. */
+    @JvmStatic external fun dial(ring: Long, server: String, cert: String, query: String, dial: Int): Long
     @JvmStatic external fun send(session: Long, text: String)
     /** A String, a ByteArray, or null after `waitMs`; the last is the link's close, then `free`. */
     @JvmStatic external fun next(session: Long, waitMs: Int): Any?

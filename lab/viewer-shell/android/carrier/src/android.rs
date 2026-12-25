@@ -1,5 +1,5 @@
 //! JNI entry points for `net.wtpacs.viewershell.Native`; a ring or a session crosses as its `Arc`'s raw pointer.
-use crate::{runtime, Ring, Session, ToPage};
+use crate::{runtime, Journal, Ring, Session, ToPage};
 use jni::errors::ThrowRuntimeExAndDefault;
 use jni::objects::{JByteBuffer, JClass, JObject, JString};
 use jni::sys::{jboolean, jint, jlong};
@@ -47,22 +47,35 @@ unsafe fn borrowed<T>(ptr: jlong) -> std::mem::ManuallyDrop<Arc<T>> {
     std::mem::ManuallyDrop::new(Arc::from_raw(ptr as *const T))
 }
 
-/// The page's shared memory, `memory` the direct buffer androidx.webkit maps it to; the Java side keeps it referenced
-/// for as long as the ring is used.
+/// A direct buffer's address and size.
+fn mapped(env: &Env, memory: &JByteBuffer) -> Result<(*mut u8, usize), Failed> {
+    let base = env.get_direct_buffer_address(memory)?;
+    let size = env.get_direct_buffer_capacity(memory)?;
+    if base.is_null() || size == 0 {
+        return Err(Failed("the shared memory is not a direct buffer".into()));
+    }
+    Ok((base, size))
+}
+
+/// The page's shared memory, `memory` the direct buffer androidx.webkit maps it to, and `journal` the second one or
+/// null; the Java side keeps both referenced for as long as the ring is used.
 #[no_mangle]
 pub extern "system" fn Java_net_wtpacs_viewershell_Native_ringOpen<'a>(
     env: EnvUnowned<'a>,
     _: JClass<'a>,
     memory: JByteBuffer<'a>,
+    journal: JByteBuffer<'a>,
 ) -> jlong {
     call(env, |env| {
-        let base = env.get_direct_buffer_address(&memory)?;
-        let size = env.get_direct_buffer_capacity(&memory)?;
-        if base.is_null() || size == 0 {
-            return Err(Failed("the shared memory is not a direct buffer".into()));
-        }
+        let (base, size) = mapped(env, &memory)?;
         // SAFETY: the mapping is held for the process (MainActivity.mappings), the ring never freed, and only its places written.
-        Ok(Arc::into_raw(Arc::new(unsafe { Ring::new(base, size) })) as jlong)
+        let mut ring = unsafe { Ring::new(base, size) };
+        if !journal.is_null() {
+            let (base, size) = mapped(env, &journal)?;
+            // SAFETY: as the ring's; androidx.webkit maps it page-aligned, and only through atomics is it written.
+            ring = ring.with_journal(unsafe { Journal::new(base, size) });
+        }
+        Ok(Arc::into_raw(Arc::new(ring)) as jlong)
     })
 }
 
@@ -88,12 +101,19 @@ pub extern "system" fn Java_net_wtpacs_viewershell_Native_dial<'a>(
     server: JString<'a>,
     cert: JString<'a>,
     query: JString<'a>,
+    dial: jint,
 ) -> jlong {
     call(env, |env| {
         // SAFETY: `ring` is ringOpen's, never freed.
         let ring = (ring != 0).then(|| Arc::clone(&*unsafe { borrowed::<Ring>(ring) }));
         let _enter = runtime().enter();
-        let session = Session::dial(arg(env, &server), &arg(env, &cert), &arg(env, &query), ring)?;
+        let session = Session::dial(
+            arg(env, &server),
+            &arg(env, &cert),
+            &arg(env, &query),
+            ring,
+            dial as u32,
+        )?;
         Ok(Arc::into_raw(Arc::new(session)) as jlong)
     })
 }

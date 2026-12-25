@@ -8,6 +8,7 @@ use anyhow::{bail, Context, Result};
 use frame_envelope::{envelope_len, FRAME_HEAD_LEN, INDEX_LEN};
 use native_client::transport::{cert_hash, Windows, ALPN};
 use std::collections::VecDeque;
+use std::sync::atomic::{AtomicU32, Ordering::SeqCst};
 use std::sync::{Arc, Mutex, OnceLock};
 use tokio::sync::{mpsc, Notify};
 use tokio::task::JoinSet;
@@ -72,12 +73,76 @@ impl Places {
     }
 }
 
+/// The journal's words: its header's, then a record of four (dial, at, n, unused) from `RECORDS` on; the same as
+/// client/transport/ts/app-session.ts's `Journal`. docs/native/evidence/ring-fewer-notices.md §The journal
+const WRITTEN: usize = 0;
+const READ: usize = 1;
+const ASLEEP: usize = 2;
+const RECORDS: usize = 4;
+const WAKE: &str = r#"{"link":"wake"}"#;
+
+/// The page's second shared memory: each `at` notice a record there, and a `wake` posted only when the reader has
+/// said it sleeps.
+pub struct Journal {
+    words: *mut u32,
+    slots: usize,
+    writing: Mutex<()>,
+}
+
+// SAFETY: every word is reached through an `AtomicU32`, records are written under `writing`, and the Java side holds
+// the mapping for the process's life (MainActivity.mappings).
+unsafe impl Send for Journal {}
+unsafe impl Sync for Journal {}
+
+impl Journal {
+    /// # Safety
+    /// `base..base + size` is 4-aligned, stays mapped, and is written by no one else in Rust for the Journal's life.
+    pub unsafe fn new(base: *mut u8, size: usize) -> Self {
+        Self {
+            words: base.cast(),
+            slots: size / 16 - 1,
+            writing: Mutex::new(()),
+        }
+    }
+
+    fn word(&self, i: usize) -> &AtomicU32 {
+        // SAFETY: `i` is within the mapping (`new`'s contract), aligned, and every access to it is atomic.
+        unsafe { AtomicU32::from_ptr(self.words.add(i)) }
+    }
+
+    /// Whether the reader must be woken, or `None` while the journal is full.
+    fn try_tell(&self, dial: u32, at: u32, n: u32) -> Option<bool> {
+        let _writing = self.writing.lock().unwrap();
+        let written = self.word(WRITTEN).load(SeqCst);
+        if written.wrapping_sub(self.word(READ).load(SeqCst)) as usize >= self.slots {
+            return None;
+        }
+        let record = RECORDS + 4 * (written as usize % self.slots);
+        for (k, v) in [dial, at, n].into_iter().enumerate() {
+            self.word(record + k).store(v, SeqCst);
+        }
+        // Written, then asleep read: the reader says it sleeps, then reads written, so one of the two sees the other.
+        self.word(WRITTEN).store(written.wrapping_add(1), SeqCst);
+        Some(self.word(ASLEEP).swap(0, SeqCst) == 1)
+    }
+
+    async fn tell(&self, dial: u32, at: u32, n: u32) -> bool {
+        loop {
+            if let Some(wake) = self.try_tell(dial, at, n) {
+                return wake;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(1)).await;
+        }
+    }
+}
+
 /// The page's shared memory, for the page's life: its sessions come and go, the places it holds stay.
 pub struct Ring {
     base: *mut u8,
     size: usize,
     places: Mutex<Places>,
     freed: Notify,
+    journal: Option<Journal>,
 }
 
 // SAFETY: `base` is written only inside places `Places` hands out, each to one envelope's reader at a time; a Ring is
@@ -94,7 +159,32 @@ impl Ring {
             size,
             places: Mutex::new(Places::new(size)),
             freed: Notify::new(),
+            journal: None,
         }
+    }
+
+    pub fn with_journal(self, journal: Journal) -> Self {
+        Self {
+            journal: Some(journal),
+            ..self
+        }
+    }
+
+    /// The page told that the envelope at `at` has its first `n` bytes here: a notice, or a record and maybe a wake.
+    async fn tell(
+        &self,
+        dial: u32,
+        at: usize,
+        n: usize,
+        to_page: &mpsc::Sender<ToPage>,
+    ) -> Result<()> {
+        let notice = match &self.journal {
+            None => format!(r#"{{"link":"at","at":{at},"n":{n}}}"#),
+            Some(journal) if journal.tell(dial, at as u32, n as u32).await => WAKE.into(),
+            Some(_) => return Ok(()),
+        };
+        to_page.send(ToPage::Text(notice)).await?;
+        Ok(())
     }
 
     async fn take(&self, n: usize) -> usize {
@@ -146,14 +236,29 @@ pub fn runtime() -> &'static tokio::runtime::Runtime {
 
 impl Session {
     /// Dials `server` (`https://host:port/`) pinned to `cert`; `query` is the page's dial (`?ask=…`), `ring` the
-    /// shared memory, absent for the messages link.
-    pub fn dial(server: String, cert: &str, query: &str, ring: Option<Arc<Ring>>) -> Result<Self> {
+    /// shared memory, absent for the messages link, `dial` the page's number for it, which its journal records carry.
+    pub fn dial(
+        server: String,
+        cert: &str,
+        query: &str,
+        ring: Option<Arc<Ring>>,
+        dial: u32,
+    ) -> Result<Self> {
         let pin = cert_hash(cert)?;
         let opening = opening_ask(query);
         let (to_page, events) = mpsc::channel(256);
         let (control, from_page) = mpsc::unbounded_channel();
         runtime().spawn(async move {
-            let ended = run(&server, pin, opening, ring, from_page, to_page.clone()).await;
+            let ended = run(
+                &server,
+                pin,
+                opening,
+                ring,
+                dial,
+                from_page,
+                to_page.clone(),
+            )
+            .await;
             let (code, reason) = match ended {
                 Ok(()) => (1000, "closed".to_string()),
                 Err(e) => (1006, format!("{e:#}")),
@@ -185,6 +290,7 @@ async fn run(
     pin: [u8; 32],
     opening: Option<String>,
     ring: Option<Arc<Ring>>,
+    dial: u32,
     mut from_page: mpsc::UnboundedReceiver<Option<String>>,
     to_page: mpsc::Sender<ToPage>,
 ) -> Result<()> {
@@ -213,7 +319,7 @@ async fn run(
                 Ok(mut uni) => {
                     let (ring, to_page) = (ring.clone(), to_page.clone());
                     readers.spawn(async move {
-                        while read_envelope(&mut uni, ring.as_deref(), &to_page).await.is_ok() {}
+                        while read_envelope(&mut uni, ring.as_deref(), dial, &to_page).await.is_ok() {}
                         Ok(())
                     });
                 }
@@ -265,6 +371,7 @@ async fn server_fod(mut rx: quinn::RecvStream, to_page: mpsc::Sender<ToPage>) ->
 pub async fn read_envelope<R: tokio::io::AsyncRead + Unpin>(
     uni: &mut R,
     ring: Option<&Ring>,
+    dial: u32,
     to_page: &mpsc::Sender<ToPage>,
 ) -> Result<()> {
     use tokio::io::AsyncReadExt;
@@ -288,8 +395,7 @@ pub async fn read_envelope<R: tokio::io::AsyncRead + Unpin>(
     // SAFETY: the place was just taken for this envelope alone; the page reads it only once told it whole.
     let place = unsafe { std::slice::from_raw_parts_mut(ring.start_of(at), whole) };
     place[..FRAME_HEAD_LEN].copy_from_slice(&head);
-    let tell = |n: usize| ToPage::Text(format!(r#"{{"link":"at","at":{at},"n":{n}}}"#));
-    to_page.send(tell(FRAME_HEAD_LEN)).await?;
+    ring.tell(dial, at, FRAME_HEAD_LEN, to_page).await?;
     let (mut have, mut told) = (FRAME_HEAD_LEN, FRAME_HEAD_LEN);
     while have < whole {
         let n = uni.read(&mut place[have..]).await?;
@@ -298,11 +404,11 @@ pub async fn read_envelope<R: tokio::io::AsyncRead + Unpin>(
         }
         have += n;
         if have - told >= TOLD_EVERY && have < whole {
-            to_page.send(tell(have)).await?;
+            ring.tell(dial, at, have, to_page).await?;
             told = have;
         }
     }
-    to_page.send(tell(whole)).await?;
+    ring.tell(dial, at, whole, to_page).await?;
     held.told_whole = true;
     Ok(())
 }
@@ -461,7 +567,7 @@ mod tests {
         let (tx, mut rx) = mpsc::channel(64);
         let body: Vec<u8> = (0..1000u32).map(|i| (i * 7) as u8).collect();
         let wire = envelope(9, &body);
-        read_envelope(&mut &wire[..], Some(&ring), &tx)
+        read_envelope(&mut &wire[..], Some(&ring), 0, &tx)
             .await
             .unwrap();
         assert_eq!(
@@ -480,7 +586,7 @@ mod tests {
         let (_memory, ring) = ring(100);
         let (tx, mut rx) = mpsc::channel(64);
         let wire = envelope(3, &[5u8; 200]);
-        read_envelope(&mut &wire[..], Some(&ring), &tx)
+        read_envelope(&mut &wire[..], Some(&ring), 0, &tx)
             .await
             .unwrap();
         assert_eq!(rx.try_recv().unwrap(), ToPage::Bytes(wire));
@@ -493,7 +599,7 @@ mod tests {
         let (_memory, ring) = ring(100);
         let (tx, _rx) = mpsc::channel(64);
         let wire = envelope(3, &[5u8; 50]);
-        assert!(read_envelope(&mut &wire[..30], Some(&ring), &tx)
+        assert!(read_envelope(&mut &wire[..30], Some(&ring), 0, &tx)
             .await
             .is_err());
         assert_eq!(ring.places.lock().unwrap().used, 0);
@@ -506,13 +612,14 @@ mod tests {
         let ring = Arc::new(ring);
         let (tx, mut rx) = mpsc::channel(64);
         let first = envelope(1, &[1u8; 52]);
-        read_envelope(&mut &first[..], Some(&ring), &tx)
+        read_envelope(&mut &first[..], Some(&ring), 0, &tx)
             .await
             .unwrap();
         told(&mut rx);
         let second = envelope(2, &[2u8; 52]);
         let (r, t) = (ring.clone(), tx.clone());
-        let late = tokio::spawn(async move { read_envelope(&mut &second[..], Some(&r), &t).await });
+        let late =
+            tokio::spawn(async move { read_envelope(&mut &second[..], Some(&r), 0, &t).await });
         tokio::time::sleep(std::time::Duration::from_millis(50)).await;
         assert!(
             !late.is_finished(),
@@ -539,7 +646,8 @@ mod tests {
             .await
             .unwrap();
         let r = ring.clone();
-        let reader = tokio::spawn(async move { read_envelope(&mut client, Some(&r), &tx).await });
+        let reader =
+            tokio::spawn(async move { read_envelope(&mut client, Some(&r), 0, &tx).await });
         tokio::time::sleep(std::time::Duration::from_millis(50)).await;
         assert_eq!(
             ring.places.lock().unwrap().used,
@@ -561,7 +669,8 @@ mod tests {
         let (tx, _rx) = mpsc::channel(1);
         let wire = envelope(4, &[4u8; 50]);
         let r = ring.clone();
-        let reader = tokio::spawn(async move { read_envelope(&mut &wire[..], Some(&r), &tx).await });
+        let reader =
+            tokio::spawn(async move { read_envelope(&mut &wire[..], Some(&r), 0, &tx).await });
         tokio::time::sleep(std::time::Duration::from_millis(50)).await;
         assert!(
             !reader.is_finished(),
@@ -570,6 +679,71 @@ mod tests {
         reader.abort();
         let _ = reader.await;
         assert_eq!(ring.places.lock().unwrap().used, 0);
+    }
+
+    fn journal(slots: usize) -> (Vec<u32>, Journal) {
+        let mut words = vec![0u32; 4 * (slots + 1)];
+        // SAFETY: the Vec outlives the Journal in each test and is read only after the writes.
+        let journal = unsafe { Journal::new(words.as_mut_ptr().cast(), words.len() * 4) };
+        (words, journal)
+    }
+
+    /// A record to a reader awake posts no wake; one to a reader asleep posts one and marks it awake, so the records
+    /// after it, until the reader sleeps again, post none.
+    #[test]
+    fn only_a_reader_asleep_is_woken_and_once() {
+        let (_words, j) = journal(8);
+        assert_eq!(j.try_tell(1, 0, 8), Some(false), "awake: no wake");
+        j.word(ASLEEP).store(1, SeqCst);
+        assert_eq!(j.try_tell(1, 0, 100), Some(true), "asleep: a wake");
+        assert_eq!(j.word(ASLEEP).load(SeqCst), 0);
+        assert_eq!(j.try_tell(1, 100, 8), Some(false), "already woken");
+        let record = |k: usize| [0, 1, 2].map(|i| j.word(RECORDS + 4 * k + i).load(SeqCst));
+        assert_eq!(
+            [record(0), record(1), record(2)],
+            [[1, 0, 8], [1, 0, 100], [1, 100, 8]]
+        );
+        assert_eq!(j.word(WRITTEN).load(SeqCst), 3);
+    }
+
+    /// A full journal writes over nothing unread: the writer waits until the reader has read one.
+    #[tokio::test]
+    async fn a_full_journal_waits_for_the_reader() {
+        let (_words, j) = journal(2);
+        let j = Arc::new(j);
+        assert_eq!(j.try_tell(1, 0, 8), Some(false));
+        assert_eq!(j.try_tell(1, 8, 8), Some(false));
+        assert_eq!(j.try_tell(1, 16, 8), None, "two unread in two slots");
+        let w = j.clone();
+        let writer = tokio::spawn(async move { w.tell(1, 16, 8).await });
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        assert!(!writer.is_finished());
+        j.word(READ).store(1, SeqCst);
+        writer.await.unwrap();
+        assert_eq!(
+            j.word(RECORDS).load(SeqCst),
+            1,
+            "the third record went in the first slot"
+        );
+        assert_eq!(j.word(RECORDS + 1).load(SeqCst), 16);
+    }
+
+    /// With a journal an envelope's notices are records under its dial, and a reader asleep gets one wake for them.
+    #[tokio::test]
+    async fn an_envelope_on_the_journal_is_records_and_one_wake() {
+        let (_memory, ring) = ring(1 << 20);
+        let (_words, j) = journal(8);
+        let ring = ring.with_journal(j);
+        let journal = ring.journal.as_ref().unwrap();
+        journal.word(ASLEEP).store(1, SeqCst);
+        let (tx, mut rx) = mpsc::channel(64);
+        let wire = envelope(9, &[3u8; 1000]);
+        read_envelope(&mut &wire[..], Some(&ring), 7, &tx)
+            .await
+            .unwrap();
+        assert_eq!(told(&mut rx), [WAKE]);
+        let record = |k: usize| [0, 1, 2].map(|i| journal.word(RECORDS + 4 * k + i).load(SeqCst));
+        assert_eq!([record(0), record(1)], [[7, 0, 8], [7, 0, 1008]]);
     }
 
     /// The dial's opening ask becomes the FoD message raw QUIC sends behind its handshake.
