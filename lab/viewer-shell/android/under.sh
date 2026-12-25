@@ -30,6 +30,8 @@ rustup target add x86_64-linux-android >/dev/null
 cp "$ROOT/target/x86_64-linux-android/release/libapp_painter.so" "$OUT/build/jni/x86_64/"
 (cd "$HERE" && SITE="$SITE" JNI="$OUT/build/jni" $GRADLE assembleDebug)
 adb install -r "$HERE/app/build/outputs/apk/debug/app-debug.apk" >/dev/null
+# Android's first-time notice for the hidden bars dims the screen over the picture: marked seen.
+adb shell settings put secure immersive_mode_confirmations confirmed
 
 # Waits up to $2 seconds for the app's files/$1.json and prints it, or "timeout" (or "ended" once the app is gone).
 wait_for() {
