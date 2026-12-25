@@ -1,0 +1,17 @@
+# PAGE-FAILURES-SHOWN-FIX-REVIEW, 2026-12-25: own mutants on 44df77d45, each a one-off replacement (/tmp mut.sh), then
+# screen.test.mjs, controller.test.mjs, htj2k.test.mjs and failure-check.mjs (both widths); "asserts" = failure-check lines failed.
+1 words            htj2k.js Error(String(e)) for the refusal's words        unit[]                    failure-check 4   killed
+2 from-1           viewer.js `frame ${i}`                                    unit[]                    failure-check 4   killed
+3 fill-end         controller.js have === fillSize (failed not counted)      unit[controller.test]     failure-check 4   killed
+3b failed-count    viewer.js ", N failed" dropped                            unit[]                    failure-check 4   killed
+4 restore          viewer.js restored no longer sets restoredAt              unit[]                    failure-check 2   killed
+5 metadata-first   viewer.js metadata refusal rethrown                       unit[]                    failure-check 4   killed
+6 mark             screen.js withheldMark empty for a refusal                unit[screen.test]         failure-check 2   killed
+6b number          viewer.js numberOf without withheldAt                     unit[]                    failure-check 2   killed
+7 order            screen.js "NOT EXACT — X, not shown" back                 unit[screen.test]         failure-check 2   killed
+h head-catch       head.js the three catches removed                         unit[]                    failure-check 2   killed
+r refuse-throws    viewer.js refuse throws again                             unit[]                    failure-check 2   killed
+p progress         controller.js no progress event on a refusal              unit[controller.test]     failure-check 0   killed
+a askedAgain       screen.js askedAgain without - 1                          unit[screen.test]         failure-check 0   killed
+l lossless         screen.js lossless filter on shown.i, not shown.i + 1     unit[screen.test]         failure-check 0   killed
+f failed-filter    controller.js #progress drops `withheld.has(#whole(i))`   unit[]                    failure-check 0   SURVIVED (m1)

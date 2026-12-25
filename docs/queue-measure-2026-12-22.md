@@ -1253,6 +1253,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | FALLBACK-SWITCH-WITHOUT-TYPE-REVIEW | 12-25 19:00 | FALLBACK-SWITCH-WITHOUT-TYPE done | blind, §Reviews; not merged | 12-31 12:00 |
 | FINGER-SCROLL-CELL (appended by ADOPTED-GAIN-OR-TRADE-CLIENT, 12-25: one finger's 8 CSS px a slice, built, never tried on a phone) | 12-25 19:00 | — | a cell in §The phone: one sitting and its protocol on `claude/finger-scroll-cell`; nothing run | 12-30 12:00 |
 | FINGER-SCROLL-CELL-REVIEW | 12-25 19:00 | FINGER-SCROLL-CELL done | blind, §Reviews; not merged | 12-31 12:00 |
+| PAGE-FAILURES-SHOWN-FIX-2 (appended by PAGE-FAILURES-SHOWN-FIX-REVIEW, 12-25: CI's gate red on PR 903; the downloader test fails under load on its head) | 12-25 19:45 | — | `claude/page-failures-shown-fix`, PR 903, pushed on | 12-31 12:00 |
+| PAGE-FAILURES-SHOWN-FIX-2-REVIEW | 12-25 19:45 | PAGE-FAILURES-SHOWN-FIX-2 done | blind, §Reviews; not merged | 12-31 12:00 |
 ## The phone: one sitting
 
 The phone is not used piecemeal: every cell that needs one waits for a single complete sitting, run when all of these are ready.
@@ -9027,6 +9029,26 @@ dial's own outcome instead of a clock.
 As §Reviews; also read each of the five on the page (a screenshot of the status line each) and say whether it reads
 right to a reader.
 
+### PAGE-FAILURES-SHOWN-FIX-2 (appended by PAGE-FAILURES-SHOWN-FIX-REVIEW, 2026-12-25)
+
+*Found:* `docs/queue/PAGE-FAILURES-SHOWN-FIX-REVIEW/findings.md`. B1: CI's `gate (product)` on PR 903's head (44df77d45,
+run 51822733032) fails at `scripts/check_links.py`: `docs/client/evidence/what-the-page-shows-on-failure.md` lines 4 and 17
+name `docs/what-the-tests-reach.md` and `lab/coverage/browser-coverage.cjs`, files of other branches, with no commit; the
+rest of the gate never ran. M1: `client/transport/downloader.test.mjs` fails 5 of 5 under 8 busy loops on the PR's head
+and on `claude/release-v0` 9c7399ff8 alike (0 of 5 on eb4a213ea), `decoder 1 answered nothing in 10000 ms (lost 2 times)`
+caught by the release's guard. m1: no test makes a level series' refused whole end the fill. *Plan, simplest first,* on
+`claude/page-failures-shown-fix`, pushed to PR 903: (1) name the commit beside each of the two paths, nothing else in
+the page; (2) find the world that leaves decoder 1 owing a frame (the guard's line names its reason; a world that loses a
+decoder twice) and answer what it owes before it ends, as `answerAll` does, no clock lengthened; (3) one controller test:
+a level series, its whole refused, the fill ends with `failed: 1`. Name what each removes. *Checked by:* CI's whole gate
+green on the new head, read; `downloader.test.mjs` 20 runs under 8 busy loops on the new head, every one passing, and the
+world's fix reverted making it fail; the new controller test failing with `#progress`'s whole-withheld arm removed. Ends
+with the plain-prose explanation for the owner.
+
+### PAGE-FAILURES-SHOWN-FIX-2-REVIEW
+
+As §Reviews: B1, M1, m1 closed, CI's gate read on the head, the loaded runs redone; nothing else changed; not merged.
+
 ### RUST-ONLY-HOW-FAR (the app-routes session, 2026-12-25)
 
 *Common to these seven rows.* **The owner, 12-25 afternoon: our own transport is the point of an app.** A page that dials for itself (its own WebTransport, or its own HTTP/3 `fetch`) is held to what the web engine's network does, so an app around it costs an app and gives next to nothing: it is the baseline here, never a route recommended. The routes compared are those where our Rust holds the connection: (A) the page draws, frames cross a link; (B) the page keeps its controls, the app holds network, decoding and paint; (C) no web page. *This row, reading only.* For each of A, B and C, on Android and on iPhone: which lines **must** be Java, Kotlin, Swift or Objective-C, which a tool writes for us, and which Rust reaches by a C interface or a binding. Go through what the app needs: start and lifecycle, a web view and a layer under it, the surface for our painter, touch, the slider and lists, text entry, screen reader, safe areas, rotation, the system's word on a network change (`NetworkCallback` is a class an app extends; the NDK gives the socket's network and no callback: `ways-into-an-app.md` §5.15; on iOS the `nw_` C interface), choosing a network, keeping the screen on, links that open the app, files, the store's packaging and signing. Then the Rust toolkits for the screens (Slint, egui, Dioxus, Makepad, Xilem and any other alive on phones): each from its own page and source, on phones today, what of that list it covers, its licence, its size, who maintains it, and an app in a store that uses it. And Tauri as the all-Rust holder of our own page (forms A and B): what of B its public interface allows. *Decides:* whether "two languages new to us" is a cost of an app, of some routes, or of a few dozen lines. The answer as one table and a count of lines by language, estimated ones said so.
@@ -9513,6 +9535,11 @@ else changes. (2) The pair's refusal changes the quality label, as a failed chec
 lossless copy is to come (`labelOf`, one entry), not a new element. Name what each removes. *Checked by:*
 `failure-check.mjs`'s two arms asserting the visible text at 412 px (touch) and 800 px, each failing on
 `claude/page-failures-shown-fix`'s tip; a mutant per change. Ends with the plain-prose explanation for the owner.
+
+*Added by PAGE-FAILURES-SHOWN-FIX-REVIEW (2026-12-25):* the refusal shown over the picture reads in a reader's words: a
+dialling link to an unserved series now reads `error: refused: http://…/series/absent/metadata answered 404`, its series
+named only inside a URL beside an HTTP code (`docs/queue/PAGE-FAILURES-SHOWN-FIX-REVIEW/findings.md` m2). The mark says
+the series is not on this server, by its name; the status line may keep the URL.
 
 ### PAGE-REFUSAL-SEEN-REVIEW
 
