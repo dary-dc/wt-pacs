@@ -1,0 +1,2 @@
+4	3	FAIL both down: quic,tcp,quic,tcp,quic,tcp, "decoder 1 answered nothing in 10000 ms (lost 2 times)", 0 remembered
+4	10	FAIL both down: quic,tcp,quic,tcp,quic,tcp, "decoder 1 answered nothing in 10000 ms (lost 2 times)", 0 remembered
