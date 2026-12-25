@@ -1761,8 +1761,9 @@ does; the lab server's `--stall-after-bytes N` made the bug's shape (N media byt
 FIN). No page set the trigger, and safari-session.md shows a byte budget would not have prevented the stall it saw
 (a bound by frames). Both are gone, with their clauses and `recycle_cells.sh`; the swap itself, `recycle()`, stays
 for the lab's network-change arm `networkChange: "recycle"`, whose test `aRecycleAsksOnlyWhatIsOwed` (`downloader.test.mjs`)
-holds the two claims the removed clause made (the owed ask re-asked on the new session, nothing that arrived asked
-twice). The code as it was: `git show 851d5130c:client/transport/downloader.js`. The readings below stand as measured.
+holds the two claims the removed clause made (the owed ask re-asked on the new session; with no ask owed, the new session
+asked for the remainder and nothing that arrived) (*corrected 2026-12-25*: its no-ask case added; before it, the test held
+the asks' half alone, and `recycle()`'s own fill dropped passed the suite). The code as it was: `git show 851d5130c:client/transport/downloader.js`. The readings below stand as measured.
 
 **What it cost** (`lab/session-survival/recycle_cells.sh` at `851d5130c`,
 2026-10-02): headless Chromium, the downloader (`decode: false`) through the relay at 20 Mbit with a

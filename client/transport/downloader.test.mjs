@@ -2583,29 +2583,35 @@ async function onlineRecycles() {
 }
 await onlineRecycles();
 
-/** With `networkChange: "recycle"`, the new session is asked for what is still owed — the ask and the fill's remainder — and for nothing that arrived, ask or fill. Mutant: `reaskOwed` dropped from `recycle`. */
+/**
+ * With `networkChange: "recycle"`, the new session is asked for what is still owed — the ask and the fill's remainder — and
+ * for nothing that arrived, ask or fill; with no ask owed, for the remainder alone. Mutants: `reaskOwed` dropped from
+ * `recycle`; `issueFill` dropped from it.
+ */
 async function aRecycleAsksOnlyWhatIsOwed() {
-  const on = [{ fills: [], asks: [] }, { fills: [], asks: [] }];
-  const w = await changeWorld("recycle-owed", { networkChange: "recycle" }, async (n) => ({
-    ...alive(false),
-    requestFrame: (i) => (on[n - 1].asks.push(i), n > 1 || i === 40 ? Promise.resolve(frame(i)) : new Promise(() => {})),
-    fillFrames: (from, to, onFrame) => on[n - 1].fills.push({ from, to, onFrame }),
-  }));
-  await onmessage({ data: { kind: "want", indices: [0, 1, 2, 3] } });
-  await settle();
-  for (const i of [0, 1]) on[0].fills[0].onFrame(frame(i));
-  await onmessage({ data: { kind: "ask", index: 40 } });
-  await onmessage({ data: { kind: "ask", index: 50 } });
-  await settle();
-  w.change();
-  for (let n = 0; n < 50 && w.closedAt.length === 0; n++) await waitMs(10);
-  await settle();
-  const fills = on[1].fills.map((f) => `${f.from}-${f.to}`).join();
-  check(on[1].asks.join() === "50" && fills === "2-3", `the new session is asked for 50 and the fill's 2-3, not 40 nor 0-1 (asks ${on[1].asks}, fills ${fills})`);
-  for (const i of [2, 3]) on[1].fills[0]?.onFrame(frame(i));
-  await settle();
-  const seen = posted.filter((m) => m.kind === "frame").map((m) => m.index).sort((a, b) => a - b).join();
-  check(seen === "0,1,2,3,40,50", `each frame lands once across the two sessions (${seen})`);
+  for (const asks of [[40, 50], []]) {
+    const on = [{ fills: [], asks: [] }, { fills: [], asks: [] }];
+    const w = await changeWorld(`recycle-owed-${asks.length}`, { networkChange: "recycle" }, async (n) => ({
+      ...alive(false),
+      requestFrame: (i) => (on[n - 1].asks.push(i), n > 1 || i === 40 ? Promise.resolve(frame(i)) : new Promise(() => {})),
+      fillFrames: (from, to, onFrame) => on[n - 1].fills.push({ from, to, onFrame }),
+    }));
+    await onmessage({ data: { kind: "want", indices: [0, 1, 2, 3] } });
+    await settle();
+    for (const i of [0, 1]) on[0].fills[0].onFrame(frame(i));
+    for (const index of asks) await onmessage({ data: { kind: "ask", index } });
+    await settle();
+    w.change();
+    for (let n = 0; n < 50 && w.closedAt.length === 0; n++) await waitMs(10);
+    await settle();
+    const fills = on[1].fills.map((f) => `${f.from}-${f.to}`).join();
+    const reasked = asks.filter((i) => i !== 40).join();
+    check(on[1].asks.join() === reasked && fills === "2-3", `asks ${asks}: the new session is asked for ${reasked || "no frame"} and the fill's 2-3, nothing that arrived (asks ${on[1].asks}, fills ${fills})`);
+    for (const i of [2, 3]) on[1].fills[0]?.onFrame(frame(i));
+    await settle();
+    const seen = posted.filter((m) => m.kind === "frame").map((m) => m.index).sort((a, b) => a - b).join();
+    check(seen === [0, 1, 2, 3, ...asks].join(), `asks ${asks}: each frame lands once across the two sessions (${seen})`);
+  }
 }
 await aRecycleAsksOnlyWhatIsOwed();
 
