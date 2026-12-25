@@ -1078,6 +1078,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | CHANNELS-DESKTOP (the coordinating session, 12-25: the same question for computers) | 12-25 06:20 | WEEK-RESET done | `claude/channels-desktop` from `claude/page-native-channels`; one evidence page, a draft PR into it | 12-31 12:00 |
 | CHANNELS-JOINED (the coordinating session, 12-25: one table, every route by every channel, and what it changes in the order of the routes) | 12-25 02:50 | CHANNELS-NATIVE-CODE done, CHANNELS-CROSS-PLATFORM done, CHANNELS-ENGINE-WITHOUT-WEB done, APP-ROUTES-WIDE-SEARCH done | `claude/channels-joined` from `claude/page-native-channels`, the four branches merged in; a draft PR into it | 12-31 12:00 |
 | CHANNELS-JOINED-REVIEW | 12-25 02:50 | CHANNELS-JOINED done | blind, §Reviews; it also opens the sources of the four pages, which have no review of their own; not merged | 12-31 12:00 |
+| CHANNELS-JOINED-FIX (appended by CHANNELS-JOINED-REVIEW, 12-25: Valdi's and Skip's native-view handover documented, UniFFI's JNA cost misquoted, a UI-thread contract missed) | 12-25 07:20 | CHANNELS-JOINED-REVIEW done | `claude/channels-joined`, PR 868 | 12-31 12:00 |
+| CHANNELS-JOINED-FIX-REVIEW | 12-25 07:20 | CHANNELS-JOINED-FIX done | blind, §Reviews; not merged | 12-31 20:00 |
 | WHAT-STAYS-LIST (the coordinating session, 12-25: every place the product keeps more than one way, for the owner to say what stays) | 12-25 02:50 | CODE-THE-PRODUCT-RUNS done | `docs/queue/what-stays-list.md` on this branch | 12-26 12:00 |
 | OPEN-PRS-NOTHING-LOST-1 (the coordinating session, 12-25: open PRs from 600 up: is anything important parked and forgotten) | 12-25 02:50 | — | `docs/queue/OPEN-PRS-NOTHING-LOST-1/table.md` on this branch | 12-26 20:00 |
 | OPEN-PRS-NOTHING-LOST-2 (the coordinating session, 12-25: the same, PRs 400 to 599) | 12-25 06:20 | WEEK-RESET done | `docs/queue/OPEN-PRS-NOTHING-LOST-2/table.md` on this branch | 12-31 12:00 |
@@ -8390,6 +8392,14 @@ One table: every route in a row, every way of crossing in a column group (app la
 ### CHANNELS-JOINED-REVIEW
 
 As §Reviews; also open at least 25 sources over the four evidence pages, all the "does not exist" ones first, and list each cell whose source does not say it.
+
+### CHANNELS-JOINED-FIX (appended by CHANNELS-JOINED-REVIEW, 2026-12-25)
+
+*Found:* `docs/queue/CHANNELS-JOINED-REVIEW/findings.md` B1–B4 and M1–M5. *Decides:* nothing new; it makes four cells say what their sources say. *Plan, simplest first.* (1) B1: WS §3, §5, §6 and RBC's Valdi row and §3 say Valdi's `<custom-view>` injects a `UIView` or `View` (its `native-customviews.md`, quoted); what stays unread is a GPU surface in it; the owner's decision reads "whether a Metal or Surface view in a `<custom-view>` is read next". (2) B2: Skip's `ComposeView` quoted in WS and RBC's Skip row; WS l.259's condition restored in RBC l.117. (3) B3: RBC §2's JNA cost under UniFFI quotes direct mapping (FAQ l.190, l.194), the ~10X kept for interface mapping only. (4) B4: XP's `JavaScriptReplyProxy` cells carry its `@UiThread` and whether Capacitor's code already posts `resolve` there (read it). (5) M1–M5 as written in the findings, each in place, a correction noted where a claim was retracted. No reordering unless a corrected cell moves one; say so if it does. Checked by: each corrected cell's source quoted again with its fetch date.
+
+### CHANNELS-JOINED-FIX-REVIEW
+
+Blind, §Reviews: B1–B4 and M1–M5 closed against their sources; nothing else in the five pages changed.
 
 ### WHAT-STAYS-LIST (the coordinating session, 2026-12-25)
 
