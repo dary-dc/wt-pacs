@@ -418,3 +418,42 @@ no Content-Security-Policy and no cross-origin isolation on either route (the sh
 `server/dev-server.py` sends both); the dial by hash; a simulator, not Safari for macOS. *Limits*: behaviour only; the
 simulator's paint is not an iPhone's GPU's, so a pass says nothing of a device (item 11's device check stands); one
 runner, one device type, nothing on iOS 27.
+
+## Item 13, an emulator image with WebView 120 to 123: searched 2026-12-25, none
+
+*Decides* whether the floor's two named costs, the slider not turned upright below 124 (C8) and the bar's place under
+the system bars below 135 (C9), show on a real WebView 120 to 123 (`features-by-route.md` §6 item 13, n36). The plan
+was to look for an image first and build the swipe-and-screenshot protocol only with one.
+
+*Listing* (*measured*, 02:40 UTC): the Android SDK repository's `sys-img2-3.xml` for `default` (`sys-img/android/`),
+`google_apis` and `google_apis_playstore`, every x86_64 package for API 33 to 35, plus a HEAD of `x86_64-<api>_r01`
+to `_r20.zip` under each tag for revisions no longer listed but still served: 57 images, in
+[`probe/old-webview/listing.txt`](probe/old-webview/listing.txt) and the `-ext` and `ps16k` packages of the XML.
+
+*Versions* (*measured*, each image downloaded, its `system.img` cut by GPT and the super partition's metadata, the
+WebView APK taken from the `product` partition without booting and read by `aapt dump badging`, build-tools r34;
+`lab/devices/features-probe/image-webview.sh`; raw lines in [`probe/old-webview/versions.txt`](probe/old-webview/versions.txt)):
+
+| API | images | `ro.build.date` | WebView `versionName` |
+| --- | --- | --- | --- |
+| 33 | `google_apis` r05 to r13, r15 to r17, `google_apis_playstore` r01, r05 to r07, r09 and ext5, `default` r01, r02 | 2022-06 to 2024-10 | 101.0.4951.61 / .74, 103.0.5060.71, 109.0.5414.123 |
+| 34 | `google_apis` r06, r07, r09 to r14, `google_apis_playstore` r06, r07, r09 to r14 and ext8 to ext12, `default` r01 to r04 | 2023-07 to 2024-07 | 113.0.5672.119 / .136 |
+| 35 | `google_apis` r06 to r09, ext15, ps16k r05, `google_apis_playstore` r06 to r09, ext14, ext15, ps16k r05, `default` r02 | 2024-06 to 2025-02 | 124.0.6367.219 |
+
+**No image ships WebView 120 to 123**: API 34 stays on 113 through its last revision (built 2024-07), API 35 starts at
+124. With Chromium's public x86_64 snapshots starting inside 129 (§Protocol 3's last paragraph), no emulator route
+is left; the brief's part (2) was not built. **C8 stays *theory* until a device** with WebView 120 to 123.
+
+*Scope and limits*: x86_64 images only (an arm64 image needs an arm64 host), API 33 to 35 only, the image's own WebView
+(one updated later through the Play Store is not an image's and was not looked for); a version read from the APK's
+manifest, not from a running page's user agent. Theory, not run: API 35's 124 sits below 135, so a stock API 35 image
+is a real WebView for C9's half (the insets below 135) but not for C8's (the slider turns upright from 124).
+
+## For the owner, in plain words (item 13)
+
+We wanted to see, on a phone emulator, what our viewer's slice slider looks like on the oldest Android web engine we
+still support (versions 120 to 123). We opened every Android emulator image Google still serves for Android 13, 14
+and 15, 57 of them, and read which web engine each one carries. Android 14's images carry version 113 and Android
+15's carry 124; none carries 120 to 123, and Google's archive of test builds does not reach back that far either. So
+this cannot be seen on an emulator: the claim that the slider lies flat on those versions stays a reading of the
+documentation until someone checks it on a real phone with such a version. Nothing in the product changes.
