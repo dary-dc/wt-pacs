@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 18:22 UTC
-heartbeat: 2026-12-25 18:22 UTC
+heartbeat: 2026-12-25 18:26 UTC
 by: F3rArsFx
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" or fix rows (a blocker appends a fix row a
 
 ## Resume
 
+2026-12-25 18:26 UTC: quinn/wtransport read at patched versions in /tmp/qp; table.py reproduces §4; candidate B1: wtransport writes the WT stream header before set_priority, so a new stream's pending-heap entry is priority 0 (under paused streams ranked >0). Next: prove with a quinn-proto test, three new links, findings file.
 2026-12-25 18:22 UTC: claimed. Next: the brief.
 
 ## Result
