@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 21:09 UTC
-heartbeat: 2026-12-25 23:12 UTC
+heartbeat: 2026-12-25 23:38 UTC
 by: WzBSobzR
-outputs: claude/iphone-memory-doors, 82c11a2bb
+outputs: claude/iphone-memory-doors, 76922e98e
 
 ## Resume
 
+2026-12-25 23:38 UTC: 2026-12-25 23:38 UTC: run 51862470730: xcode-27 boots iOS 27.0 in 3 min, then simctl launch hung 120 s (exit 142); pushed 76922e98e (launch limit 300 non-fatal, simulator log kept, runtimes regex); next: read it
 2026-12-25 23:12 UTC: 2026-12-25 23:12 UTC: run 51856917321's xcode-27 job hung again past its 40 min step limit (no log yet); pushed 82c11a2bb: default Xcode, limits on every simctl, progress.txt; next: read the new run
 2026-12-25 22:35 UTC: 2026-12-25 22:35 UTC: setup run 51856917321 (861414b91): iOS 26 job green: WebRTC data channel with both ends in our worker delivered 1 MiB exact while the page's main thread was held (9 of 10); file door snapshot, held; xcode-27 job running; next: read 27, commit rows, counted run
 2026-12-25 22:23 UTC: 2026-12-25 22:23 UTC: setup run 51849326285 (4e17596db): iOS 26 rows (artifact memory-doors-26), the xcode-27 job hung to its 60 min limit with no log; pushed 861414b91 (data-channel door, 16 MiB arms, command limits, progress lines); next: read its run, then counted run
