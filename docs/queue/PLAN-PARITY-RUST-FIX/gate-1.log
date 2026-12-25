@@ -1,0 +1,45 @@
+
+== lab: each closed arm's patch still applies to server/
+arms apply
+   (0 s)
+
+== lab: the variant order and its predecessor split
+order: all passed
+   (1 s)
+
+== lab: the downloader-cost row counts each resume, a result without them refused
+row: ok
+   (0 s)
+
+== perf: each arm of the nightly's campaign, and the value a round it judges
+perf_campaign: ok
+   (0 s)
+
+== lab: the viewer's levers — a fill's time and reads, steps on demand, the sawtooth trace, Experiment 2's rule over rows, an emulated switch's wait from a frame's first ask
+levers: a fill's time and reads, steps on demand, the refusals, the settle, the window held: ok
+   (0 s)
+beacon: 8/8 passed
+   (0 s)
+ok: named containers alone are read
+   (1 s)
+ok test_a_link_with_no_congestion_event_reports_no_minimum_and_no_queue_rather_than_zero
+   (0 s)
+ok test_a_load_without_a_fill_has_no_share_and_no_rest_and_is_left_out_of_the_medians
+   (0 s)
+............................................F.......
+======================================================================
+FAIL: test_each_switch_keeps_when_its_command_was_issued_and_returned (__main__.Switch.test_each_switch_keeps_when_its_command_was_issued_and_returned)
+The command's own time is bounded: issued before it ran, returned after.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/wt-pacs/lab/phone/viewer_cells_test.py", line 431, in test_each_switch_keeps_when_its_command_was_issued_and_returned
+    self.assertGreaterEqual(first["s"] - first["issued"], 0.05)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0.049999999999999996 not greater than or equal to 0.05
+
+----------------------------------------------------------------------
+Ran 52 tests in 1.884s
+
+FAILED (failures=1)
+
+GATE FAILED: python3 lab/phone/viewer_cells_test.py
