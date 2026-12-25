@@ -255,6 +255,31 @@ at the first drop falls from 1.12–1.14 s to under 0.4 s (the page's cellular 0
 at 0.15–0.22 s, plus a dial), the second drop and the `fetch-fill` arm unchanged. Refuted if any WebTransport arm's
 first-drop `extra` stays at or above 1.0 s in most rounds.
 
+**The rerun** (*measured*, behaviour, the emulator's). Run 51734662226, 2026-12-25 05:49–06:38 UTC, on
+`claude/redial-on-network-return-webview` `48921a6f4`: `claude/webview-fetch-fill-cell` `87936ec45` with the wake alone
+cherry-picked (that branch's `resume()` waits a flat `redialMs`; the wake ends it the same way), its workflow copied
+under a new name; created after this section's prediction was pushed at `2fcd8b7b5`. The cell as dry run 5 ran it:
+Android 36 `google_apis` x86_64 emulator, the snapshot's WebView 162.0.8232.0 the provider, the app shell probe holding
+the page, 8 rounds of 4 arms interleaved, none void. Rows:
+[`frames-over-http3/2026-12-25-webview-redial-wake/`](frames-over-http3/2026-12-25-webview-redial-wake/).
+
+| arm | `extra` at the drop, dry run 5 | with the wake | at the return, dry run 5 | with the wake |
+| --- | --- | --- | --- | --- |
+| `built` | 1121–1134 ms | **208–290 ms** | 17–42 ms | 22–30 ms |
+| `built&change=redial` | 1058–1138 ms | **0–249 ms** | 3–62 ms | 6–407 ms |
+| `built&change=recycle` | 1058–1130 ms | **188–253 ms** | 4–18 ms | 7–35 ms |
+| `fetch-fill` | −1–5 ms | 0–5 ms | −1–14 ms | 0–23 ms |
+
+Outcomes as before: every WebTransport arm `died` at both switches (`recycle` `recycled` at the return), the fill
+`moved` 16 of 16, nothing failed. `trial`: the fill shorter in 7 of 8 paired rounds against the best WebTransport arm,
+median difference −201 ms (dry run 5: 8 of 8, −1123 ms).
+
+**Verdict, with its scope.** The prediction held: the wait added at the drop fell from about 1.1 s to 0.2–0.3 s in
+every WebTransport arm, 8 of 8 rounds each; what is left is the close and the dial after the page sees cellular. One
+return in `change=redial` (round 3) added 407 ms, against at most 62 ms in either run; not explained, one round. Scope:
+one GitHub-hosted Linux runner's emulator, its networks switched by the harness, one WebView build; behaviour and order
+only, no time here is a phone's.
+
 ## For the owner, in plain words
 
 We cut the network under the real viewer for 3 s and for 20 s while a reader kept stepping, and timed how long after the
@@ -273,6 +298,13 @@ took more than that second. After a 3 s cut the picture now comes back in about 
 else changed. It still depends on luck: an attempt started just before the network returns can still keep the reader
 waiting up to about 4 s, which is Chrome's timer, not ours; the next row measures it over many cut lengths. Re-fetching
 the skipped pictures first cost 0.02 s here and is left as it is.
+
+*The wake (2026-12-25, §5).* When the phone loses Wi-Fi, the connection fails, our code tries again at once, finds no
+network, and then waited a full second before the next try, even though the phone had moved to cellular a tenth of a
+second later. Now a phone reporting a new network ends that wait, so the next try starts as soon as cellular is up. On
+the Android emulator in the app's web view this cut the extra wait at a Wi-Fi loss from about 1.1 s to about 0.2 s in
+all three WebTransport versions; the HTTP/3 fill still wins, by about 0.2 s instead of 1.1 s. Measured on an emulator,
+not a phone: it shows the order of events, not a phone's times.
 
 ## Fixtures and limits
 
