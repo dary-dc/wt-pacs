@@ -112,6 +112,11 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   fill and beats HTTP/2 and WebSocket (×1.02–1.13); HTTP/3 and HTTP/2 jump in ×0.31–0.60 of its time; stopping the
   fill's streams at the ask gives our wire ×0.50–0.73; no outcome on any lossy form; our client at least as good as
   the page's WebTransport: [`evidence/native-transport-arms.md`](evidence/native-transport-arms.md) §11.
+  *Measured 2026-12-25*, Wi-Fi lost with cellular up on an Android 16 emulator (behaviour, no phone's time): every
+  platform client ended every fill, mostly by the app's re-ask; HttpEngine's HTTP/3 moved 5 of 10 and came within the
+  0.5 s bar of our raw QUIC's migration (median added wait 0.38 s against −0.04 s), the TCP clients 0.66–0.89 s; ours
+  moved 10 of 10 with about a second less of the longest wait:
+  [`evidence/native-transport-arms.md`](evidence/native-transport-arms.md) §12.6.
 * **quinn's `bbr` sends about twice what a 150 ms path holds: keep it, or `bbr-bound`.** The excess is our sender's
   (Decided, 2026-12-22): sent-bytes ratio 2.1 through the relay and 2.05 through a kernel qdisc, the kernel's `bbr`
   1.07. *Options:* keep `bbr` (twice the bytes and 2.4–3.4 × the server's CPU at 150 ms; at 40 ms 4–6 of 20 QUIC visits

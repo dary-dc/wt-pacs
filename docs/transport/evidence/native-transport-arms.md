@@ -26,7 +26,7 @@ beside A and B as what our QUIC could do at an ask with a client change. Its ver
 
 **The network change is not decided here.** "Or does at a network change what none of them does" (the brief) needs a
 change of network; on a Linux runner this page has none. §3 says from sources what each platform's client promises at
-a change, and a row on the Android emulator measures it (§10).
+a change, and §12 measures it on the Android emulator.
 
 **The page's WebTransport** (WT, the browser's) runs in the same rounds on the same runner: the bar to be at least as
 good as. Its comparison is reported (§8, the second reading), and makes no outcome.
@@ -185,7 +185,7 @@ arm's verdict against the page's WebTransport.
 * **Link**: the relay's model only, 20 Mbit/s, a 100 ms tail-drop queue; quinn's `bbr` overflows it at 150 ms (§2).
 * **Clients**: Rust libraries on Linux, none of them a phone's platform client (§3); the browser is Chrome as the runner
   ships it (158 on file), headless.
-* **Not covered**: a change of network (§10), a phone's radio, other series, many viewers on one server, a CDN.
+* **Not covered**: a change of network (§12 has it, on the emulator), a phone's radio, other series, many viewers on one server, a CDN.
 
 ## 10 · For the owner, in plain words (before the run)
 
@@ -421,3 +421,73 @@ the image's system store (an app's own store would leave HttpEngine's QUIC refus
 Chromium's `ProofVerifierChromium`, as `http3-switch.md` quotes the force-QUIC exemption). The switch is the driver's,
 reading the client's rows: it lands a few tens of ms after frame 8's first byte, the same way for every arm. One
 emulator, one series, one direction (Wi-Fi lost, cellular up).
+
+### 12.6 Results, 2026-12-25 (measured)
+
+Run by the session that wrote §12 (no other at hand), as amended before any counted row. **Fixtures**: one GitHub
+`ubuntu-24.04` runner with KVM, 4 vCPU; the Android 16 emulator image (`sdk_gphone64_x86_64`, build
+`BE2A.250530.026.F3`, API 36); HttpEngine `133.0.6876.3` (the image's, from the app's `start` row); OkHttp 5.5.1; the
+series-server with the `lab-get` path at this branch's tip and nginx 1.29.8; `dbts_b1` frames 0–15; the loopback shaped
+to 20 Mbit/s; `mobile_data_always_on` 1, Wi-Fi (`wlan0`) and cellular (`eth0`) up before every switch. Run 51855914214
+at `1d974a23a`: the mutant's 6 visits, then **10 counted rounds, 140 visits, 0 `void`**, every switch command exiting 0.
+Rows: `lab/native-transport-change/rows/counted/` (`visits-mutant-counted.jsonl`, `read-…` and `summary.md` from
+`summary.py`, recomputable). Pilots, not counted: runs 51849905653 and 51854238416, `rows/pilot-1/`, `rows/pilot-3/`.
+
+**Checks.** (1) Every visit spoke its arm's protocol: HE3 and HE3-off `h3`, HE2 and OK2 `h2`, OKWS `101`, the
+switch-client its handshake. (2) Every frame of every visit exact (digests for the app's arms, lengths for ours).
+(3) **HE3 moved in 5 of 10 counted switches, so check 3 fails** (it asked 9); NQM moved in 10 of 10, its `move` row
+and the wire agreeing; HE3-off re-dialled 10 of 10. (4) **The mutant fired**: built with migration disabled and named
+HE3, 0 of 3 moved (3 re-dialled), where the same arm unmutated moved 3 of 3 in the rounds beside it. So this switch
+tells migration on from off, and HE3's 5 of 10 is HttpEngine's own.
+
+| arm | plain F, median s | switch: carried · recovered · failed | A, median (range) s | G in a switch visit, median s | the wire at the switch |
+| --- | --- | --- | --- | --- | --- |
+| **NQM** (ours, migrate) | 14.60 | 10 · 0 · 0 | **−0.04** (−0.14 to 1.36) | 1.01 | moved 10 |
+| NQR (ours, reconnect) | 14.48 | 0 · 10 · 0 | 23.85 (23.63 to 24.05) | 24.50 | re-dialled 10 |
+| **HE3** | 15.48 | 5 · 5 · 0 | **0.38** (−0.29 to 0.78) | 2.01 | moved 5, re-dialled 5 |
+| HE3-off (control) | 15.32 | 0 · 10 · 0 | 0.38 (−0.12 to 14.65) | 1.71 | re-dialled 10 |
+| HE2 | 14.86 | 0 · 10 · 0 | 0.66 (0.33 to 1.15) | 2.04 | 2 or 3 TCP connections |
+| OK2 | 15.03 | 0 · 10 · 0 | 0.72 (−0.21 to 1.18) | 2.10 | 2 TCP connections |
+| OKWS | 14.79 | 0 · 10 · 0 | 0.89 (0.39 to 1.39) | 2.14 | 2 TCP connections |
+
+**By the rule: L-HE3.** Ours at its better is NQM, median A −0.04 s, so the bar is 0.46 s; HE3 ended whole 10 of 10
+with a median A of 0.38 s, inside it by 0.08 s. HE2 (0.66), OK2 (0.72) and OKWS (0.89) end whole 10 of 10 and miss the
+bar. **What carried HE3 is not its migration alone**: in the 5 switches where it did not move, HttpEngine failed the
+request within 10 ms of the app's `onLost` (4 × `ERR_NETWORK_CHANGED`, 1 × `ERR_QUIC_PROTOCOL_ERROR`) and the app's
+re-ask on a new connection finished the fill; why it moved in only half is *not measured* (*theory*, `http3-switch.md`'s
+source: Chromium closes rather than moves when its migration attempt fails). HE3-off, the same engine with migration
+disabled and the same re-ask, has the same median A, 0.38 s, and one switch of ten where the engine noticed only after
+14 s (pilot 3 had another). So on this rig migration saved nothing at the median and removed a rare long wait.
+
+**What the reader meets at the switch (informing, G).** Ours moved without a stall beyond a frame's own time (G 1.01 s
+against 0.86 s a frame at 20 Mbit/s, *derived*: 2.14 MB × 8 / 20 Mbit/s); every platform arm, moved or re-asked, left
+a longest wait of 1.7–2.1 s, about one second more. A is the whole fill's added time and hides part of that second,
+since a re-ask's new connection then fills at the same rate.
+
+**Our reconnect lost to its implementation (re-checked once, as the rules ask).** NQR's 24 s is the switch-client's
+own: in 10 of 10 switches its `change` came from the route while Wi-Fi's address was still listed, so it made before it
+broke, kept frame 8 on the old connection (`keep conn=0 frames=[8]`), and that connection only gave it up at quinn's
+30 s idle timeout (`closed … timed out`), 10 of 10. That is the make-before-break of `lab/switch-client` README's
+§Run, which fits Wi-Fi appearing and not Wi-Fi lost; it does not move the outcome, which takes ours at its better.
+
+**Where the host saturates.** Not read: the run takes no CPU rows. The shaped link binds every fill (plain F 14.5–15.5 s
+against 13.7 s at 20 Mbit/s, *derived*); nothing is claimed past it.
+
+**Verdict, with its scope.** On one Android 16 emulator, Wi-Fi lost with cellular up, a ~1 ms path and 20 Mbit/s:
+HttpEngine's HTTP/3, with migration on and an app that re-asks what is owed after an error, carried every fill with an
+added wait within 0.5 s of our raw QUIC's migration, so by the pre-registered rule the app could lean on it at a change
+too (L-HE3). Its own migration carried 5 of 10; our migration carried 10 of 10 with about a second less of the reader's
+longest wait. The TCP clients (HttpEngine's and OkHttp's HTTP/2, OkHttp's WebSocket) all recover by the app's re-ask,
+0.2–0.4 s more added wait than the bar allows. Nothing here is a phone's time, an iPhone's client, a change with no
+other network up, or Wi-Fi's return.
+
+**For the owner, in plain words.** We turned Wi-Fi off in the middle of a download on an Android emulator, ten times
+for each client, with mobile data up. Every client finished every download, but most only because our test app asked
+again for what was missing; Android's own HTTP/3 client moved its connection to mobile data by itself in only half the
+cases. Our own QUIC moved every time, and the reader's longest pause was about a second shorter than with any of the
+standard clients. Measured by the extra time to finish the download, Android's HTTP/3 client came within half a
+second of ours, just inside the line we set beforehand, so by our own rule an app could rely on it at a network
+change, as long as the app re-asks after an error. The TCP-based clients (HTTP/2 and WebSocket) were a little slower
+than that line. Our reconnecting variant was slow for a reason in our own test tool, not in QUIC, and is worth a fix
+if that variant is kept. The emulator has no real radio, so none of these times is a phone's; a phone run would say
+whether the half-second margin and the one-second pause hold.
