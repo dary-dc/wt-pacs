@@ -24,7 +24,7 @@ hash=$(openssl x509 -in "$BUILD/certs/leaf.pem" -outform der | openssl dgst -sha
 # The viewer's files where its absolute paths name them, paint-steps.js added to its page; §3's series of the Safari rounds.
 P="$BUILD/page"
 mkdir -p "$P/lab/redial-after-drop" "$P/lab/devices/features-probe" "$P/series" "$P/wt" "$BUILD/series/frames"
-rsync -a --exclude node_modules "$REPO/client" "$P/"
+cp -R "$REPO/client" "$P/" && find "$P/client" -name node_modules -prune -exec rm -rf {} +
 cp "$REPO/lab/redial-after-drop/beat.js" "$P/lab/redial-after-drop/"
 cp "$HERE/paint-steps.js" "$P/lab/devices/features-probe/"
 sed -i 's#</body>#<script type="module" src="/lab/devices/features-probe/paint-steps.js"></script></body>#' "$P/client/viewer/index.html"
