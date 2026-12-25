@@ -50,6 +50,9 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   Its review's fix (12-25): the plan's A5 and the page's A5 commands now both the fallback form's; its review next.
   The fix review's fix (12-25): the plan's A3 at the recomputed 1.90 × (bound 2.05), an `am_kill` of a sampled web view
   pid tested, a web view process started mid-visit named as a limit; the gate owed (no WASM toolchain here); its review next.
+  The server told at launch (12-25): the kit's fallback APK takes its server's transport file as a launch extra, so A5
+  runs from the kit with no Gradle or SDK, UDP met by a silent port with no sudo (run 51802860263: as predicted, the
+  rule and the port agree); the gate owed (no WASM toolchain here); its blind review next.
 
 ## Owed
 

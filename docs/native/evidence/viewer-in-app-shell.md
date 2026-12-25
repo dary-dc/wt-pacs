@@ -319,7 +319,10 @@ network drops UDP. *Form, as the plan writes it:* the shell as in §On a phone, 
 firewall rule the commands add and remove (`android/udp_dropped.sh`, `iptables` on the laptop, which serves the frames:
 item 2), 5 first visits, behaviour only. *Void:* the cell, when the server's log shows a QUIC session (`session path`):
 the rule did not hold. **Corrected 2026-12-25:** the shell is the fallback form (§The fallback form below), the plan's
-first form failing by construction (what follows); the rule, the void rule and the 5 visits unchanged.
+first form failing by construction (what follows); the rule, the void rule and the 5 visits unchanged. **Corrected
+again 2026-12-25** (§The server told at launch): the kit's APK told its server at launch, no build at the sitting; the
+page's WebTransport met by a bound, silent port (`DROP=port`, no sudo) in place of the rule, which agreed with it on
+the emulator and stays for CI; the void rule and the 5 visits unchanged.
 
 **The commands are §The fallback form's** (*superseded 2026-12-25*: this block ran the `ws` APK,
 `APK=kit/viewer-shell-dbts_a1.apk`, and `sessions.py` on the relay's log; with `udp_dropped.sh` now serving the fallback
