@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 18:45 UTC
-heartbeat: 2026-12-25 23:22 UTC
+heartbeat: 2026-12-25 23:46 UTC
 by: pvQt9vJx
-outputs: claude/list-bounded e1e4932ac (PR 891)
+outputs: claude/list-bounded 5ce31edb8 (PR 891)
 
 ## Plan
 
@@ -21,6 +21,7 @@ If step 4's fix has not landed when 1-3 are pushed, the row ends blocked on it, 
 
 ## Resume
 
+2026-12-25 23:46 UTC: 00:35 server R/LR levers at 5ce31edb8 (--rank-by-want, --reset-unwanted; quinn patch unsent-by-priority; 5 unit tests, each mutated). Next: page (frame-session not-landed on a reset; downloader uncountPastAsks for R), rig arms R (asks, uncountPastAsks, --rank-by-want, bbr-bound, no bound) and LR (lessArriving, --want-skips-open --begin-under-cwnd --rank-by-want --reset-unwanted), one uncounted check, then counted set (3) of the stalled Resume.
 2026-12-25 23:22 UTC: 23:30 resumed by a new session from e1e4932ac; reading the planner and link to build R and LR (step 1 of the stalled Resume's NEXT).
 2026-12-25 23:21 UTC: claimed, a resume (by pvQt9vJx). Next: this Resume and the output branch's tip.
 2026-12-25 22:10 UTC: 22:10 Session ends here (context); a resume picks up. Done: first set (pre-merge, rig 01b129268): RETURN,SCROLL 120 visits (rows/bounded-steps.jsonl), bbr leg 16 (rows/bounded-bbr.jsonl), §8 of list-with-a-bound.md at 6fb12987b. Merged the release tip via claude/server-write-ahead at 6b1fa3d31 (requeue patch; A839 is now A*-bound); the bound re-read every 1 ms (34b8f36e7, tested, mutated; it fixed L's two r40 SCROLL re-dials). NEXT, on claude/list-bounded e1e4932ac: (1) build R and LR as §5's amended table and Build needed say (lab levers): rank by want (a want/ask whose head is neither open nor next starts a new generation; priority gen*1024-k, set_priority at open; raise open frames the new want names); LR's bound on the newest generation's unsent bytes (needs a per-priority or per-stream unsent accessor in the quinn-proto patch); reset streams with no byte sent at a new want, the oldest paused when the newest write would wait; page: a reset stream fails its waiter as not landed (frame-session.ts pumpFramedStream). If LR's resets cannot be built, run LR without them, named. (2) Rig arms R, LR in run.mjs. (3) Counted, merged tree, one interleaved set: ARMS=A4,A*-bound,L,B,R,LR CELLS=JUMP,BURST LINKS=r40,r150 RUNS=10 DIR=/tmp/wm, and CELLS=SMALL DIR=/tmp/wm-small (FRAMES=600 FRAME_BYTES=50000 SIDE=400 series.mjs); plus the L recheck: ARMS=A4,A*-bound,L CELLS=RETURN,SCROLL RUNS=10 (r40 RETURN, r150 RETURN, r40 SCROLL straddled). (4) bounded.py, §8 second set, verdict, plain words, line doc, draft PR into claude/messages-by-metrics (PR 891 exists: update it), ledger.py done.
