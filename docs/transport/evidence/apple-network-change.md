@@ -434,8 +434,10 @@ said "against a wait dominated by the device's own switch".)* The claim "the pro
 Searched 2026-12-24 by the row that wrote this section; every quote **source**, verbatim, fetched that day. HTTP/3 and
 WebTransport are kept apart because a vendor could say one and not the other.*
 
-**The answer.** No Apple, WebKit or Chromium document, release note, bug, commit message, forum answer or standards thread
-found says whether Safari's HTTP/3 or its WebTransport moves to a new network. What Apple does say is about apps, and its
+**The answer.** In what could be read, no Apple, WebKit or Chromium document, release note, bug, commit message, forum answer or
+standards thread says whether Safari's HTTP/3 or its WebTransport moves to a new network. Three forum threads on WKWebView and
+multipath, one with a bare "No." of unknown author, could not be read (a verification page); an Apple engineer's 2022 answer that
+could be read says only that WKWebView follows the system's default route and cannot be steered to an interface. What Apple does say is about apps, and its
 two sessions read differently: one says an app must opt in, the other says it gets interface changes without doing
 anything. So "Safari does not migrate" stays **read from WebKit's source (§1), seen on macOS (§2)**; it cannot be quoted. The
 question below is written for the owner to post, or not.
@@ -444,17 +446,22 @@ question below is written for the owner to post, or not.
 
 | place | what was searched | returned |
 | --- | --- | --- |
+| WWDC20 10111, *Boost performance and security with modern networking* (June 2020) | the transcript | multipath is TCP's and an app's opt-in: "On the client, you can opt into Multipath support by setting the multipathServiceType property on your URLSessionConfiguration or on your NWParameters object if using Network.framework." Safari only for HTTP/3 as an experiment: "You can also try out the same HTTP/3 support in Safari via experimental settings." No "migration", no "WebKit" |
 | WWDC21 10094, *Accelerate networking with HTTP/3 and QUIC* (June 2021) | the transcript | HTTP/3 in general, not Safari: "The protocol also supports connection migration which allows connections to move seamlessly across different network interfaces without reestablishing a session, for example, between cellular networks and Wi-Fi." Neither "Safari" nor "WebKit" in the transcript |
 | WWDC22 10078, *Reduce networking delays for a more responsive app* (June 2022) | the transcript | "When a device moves from Wi-Fi to cellular, it takes time to reestablish new connections and that can make your application stall." "Using connection migration eliminates those stalls." "To opt in, set the multipathServiceType property to .handover on your URLSession configuration, or on your NWParameters." Safari is named once, about speed only: "Comparing Safari traffic for different HTTP versions, HTTP/3 is the fastest of them all." |
 | WWDC25 250, *Use structured concurrency with Network framework* (June 2025) | the transcript | "It also supports network interface transitions and proxies, enabling things like Wi-Fi Assist and multi-path protocols without you having to do anything at all." And: "When Network framework detects that network conditions have changed, it will go back to preparing while it tries to connect to the remote endpoint." No QUIC migration, no Safari |
+| WWDC 2023 and 2024 | a web search for their sessions on QUIC, HTTP/3, connection migration (2026-12-24) | none returned; each year's session list was not read in full |
 | Apple tech talk 111378, *Adapt to changing network conditions* (date not on the page) | the transcript | "apps can use multipath technologies such as multipath TCP and QUIC to create connections that seamlessly migrate between cellular and Wi-Fi if connectivity is lost." Whether that is opt-in is not said |
 | `NWParameters.MultipathServiceType` (developer.apple.com) | the page | `disabled` "Disable multipath."; `handover` "Enable multipath, but only use other interfaces when the primary interface is lost."; no word on QUIC, browsers or the default |
 | Safari release notes 26.4 (24 March 2026) to 27.4 beta (15 December 2026), eight pages | `WebTransport`, `QUIC`, `HTTP/3`, `migrat`, `multipath`, `handover`, `network change` | 26.4 only: "Added support for WebTransport.  (165721145)" and "improved `WebTransport` stream handling. (165474756)"; nothing on a network change. The 26.4 post on webkit.org says the same and nothing on migration (12-24's finding, re-read) |
 | Safari Technology Preview notes 225 to 260 | the same words | 234 only, the same stream-handling fix; nothing on a network change |
 | WebKit `main`, every commit 2024-06-01 to `2136abd80bb0` (2026-12-24) | messages with `WebTransport` (253 commits) and `migrat`, `multipath`, `handover`, `network change`, `viab`, `nw_path`; all messages for `multipath`, `handover`, `connection migration` | none on a network change; the hits are unrelated (data migration, media handover tests, IDL interfaces) |
 | bugs.webkit.org | the 132 bugs whose title has `WebTransport`; quick searches for migration, multipath, handover, `multipathServiceType`, HTTP/3 with a network change | none on a network change. Nearest: 300124 *WebTransport should notify JS of connection group failures* (filed 2025-10-03, RESOLVED), the `failed` path §1 reads |
+| bugs.webkit.org 247943, *REGRESSION (Safari 15.6.1-16.6): WebSocket in latest Safari does not emit onclose event when internet is turned off (wifi or cellular)* (filed 2022-11-15) | the bug (WebSocket, the fallback's transport, T6; not migration) | 2023-04-11, a WebKit maintainer: "The cause of this bug is outside of WebKit." and "the bug was fixed in rdar://103927601 and shipped in macOS 13.3.1 and iOS 16.4.1." The reporter, 2023-04-13: "by my testing it is not fixed." RESOLVED, CONFIGURATION CHANGED 2024-05-17 |
 | WebKit `standards-positions` | issues with "migration", "network change" | none about WebTransport's network behaviour |
 | Apple Developer Forums, the QUIC tag (20 threads to December 2026) | titles and visible text | no Apple answer on migration read. Two developer posts (June and October 2026) report a crash "during QUIC connection path migration on iOS 26" and say "new path migration probe logic was introduced"; that is a developer's reading, not Apple's, and says nothing of Safari. The threads themselves answered with a verification page or HTTP 429: not read |
+| Apple Developer Forums outside the QUIC tag: threads 794613, 795547, 795553 (WKWebView against `NSURLSession` with multipath) | a web search (2026-12-24, twice), then each thread once by the fetch tool (2026-12-24) | **found by search, not read: a verification page, then HTTP 429.** The search showed developers reporting that `NSURLSession` with `NSURLSessionMultipathServiceTypeInteractive` falls back to cellular on a Wi-Fi with no Internet while WKWebView does not, a question whether any WKWebView setting gives the same switch, and a bare "No." in 795547 whose author the search did not show. WKWebView is WebKit's engine in an app, not Safari, and a Wi-Fi with no Internet is not a lost one |
+| Apple Developer Forums thread 712896 (August 2022, WKWebView on an accessory's Wi-Fi) | the thread, read 2026-12-24 | an Apple DTS engineer: "`WKWebView` has no way to force it to run over a specific interface." and "APIs that rely on the default route, like `WKWebView`, start failing." WebKit's engine follows the system's default route; nothing on migration or QUIC |
 | W3C `w3c/webtransport` issues | "migration", "network change" | none on whether a session survives one; #683 (2025-08) on RTT "per path ... it might change after connection migration", #614 (closed 2025-09) on idle timeouts, neither a vendor's statement of behaviour |
 | IETF `webtrans` drafts' issues; its minutes as a web search returned them (IETF 106 BoF, 110, 111, 114, 116, 117, 119, 120, 122, 123, 124) | issues: "migration", "network change"; minutes: a search for "connection migration" | none in the issues; none in the minutes' excerpts the search showed (the minutes were not each read in full); `draft-ietf-webtrans-http3-17` does not contain the word (connection-migration.md §1) |
 | Chromium: blink-dev, web-transport-dev, chromestatus | intents for WebTransport, its draining (15 October 2026); the list for "network change", "switching network" | the draining intent names no network change; one developer's 2022 report, "the connection lost was triggered soon after switching the network", has no answer. The one Chromium document that bears on it is still chromestatus's "The API does not use cookies, HTTP authentication or socket pooling." (connection-migration.md §2) |
@@ -497,7 +504,8 @@ ends losing it at once, 3 rounds a cell, one frame size (128 KiB, 40-frame synth
 the server built for macOS with pool reads (`lab/safari-session/macos_build.py`). Nothing here is an iPhone's or iPad's:
 iOS's Network.framework may act on a lost Wi-Fi interface differently from macOS on a removed loopback alias.
 §6 is a search, not a run: web search and the vendors' own pages, release notes and trackers as fetched 2026-12-24; WebKit's
-commits from 2024-06-01 only; Apple's forum threads and Chromium's tracker not read beyond titles and search results.
+commits from 2024-06-01 only; Apple's forum threads and Chromium's tracker not read beyond titles and search results, but
+thread 712896; threads 794613, 795547 and 795553 unread (a verification page), so every "none" in §6 is scoped to what was read.
 
 ## For the owner, in plain words
 
@@ -523,10 +531,15 @@ system fields can count it, minding that an iPad's Safari calls itself a Mac), a
 Macs did. Nothing here ran on an iPhone or an iPad.
 
 *Added 2026-12-24 (§6).* We looked for an official sentence from Apple, from the WebKit project or from Chrome's team
-saying whether Safari keeps a connection when the phone changes network. There is none: not in Safari's release notes for
+saying whether Safari keeps a connection when the phone changes network. We found none in what we could read: not in Safari's release notes for
 the past nine months, not in WebKit's bug tracker or its commits, not in Apple's conference talks, not in the standards
 groups. Apple's talks speak only of apps, and not even in one voice: in 2022 Apple said an app must switch the feature on;
 in 2025 it said the networking layer handles network changes without the app doing anything. So "Safari does not carry
 the connection over" remains what we read in WebKit's code and saw on two Macs; it is well supported but not something we
-can quote. §6 ends with a short, neutral question you can post to WebKit's bug tracker or Apple's developer forum if you
+can quote. *(Corrected 2026-12-24: this said "There is none"; three Apple forum threads could not be read, below.)* Three
+threads on Apple's developer forum, about an app's built-in web view not switching from a Wi-Fi with no Internet to cellular as
+Apple's app networking does, block automated readers; one has a bare "No." to whether a setting can make it switch. They open in
+a person's browser: if that "No." carries an Apple badge, it is the nearest thing to an official word on WebKit's engine (an
+app's web view, not Safari itself). An Apple engineer's 2022 answer we could read says only that the web view follows the
+phone's main network and cannot be pinned to one. §6 ends with a short, neutral question you can post to WebKit's bug tracker or Apple's developer forum if you
 want an answer in their words.
