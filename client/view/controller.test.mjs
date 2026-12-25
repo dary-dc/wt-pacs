@@ -1243,6 +1243,18 @@ test("a late level picture into a full store evicts no whole", () => {
   assert.equal(c.seen.unchecked, 1, "counted as delivered, though not stored");
 });
 
+/** A level series' whole refused, its level picture here, ends its part of the fill: the fill ends and counts it failed. */
+test("a level series' refused whole ends the fill as failed", () => {
+  const { c, events } = rig({ frames: 2, level: 1 });
+  c.take(frame(2));
+  c.take(levelPicture(1));
+  assert.equal(c.fillMs, null);
+  c.refused(3, "undecodable: the decoder refused the codestream");
+  assert.notEqual(c.fillMs, null);
+  const last = events.filter(([t]) => t === "progress").at(-1)[1];
+  assert.deepEqual([last.have, last.failed, last.total], [1, 1, 2]);
+});
+
 /** With the budget the window, a late level picture landing last leaves the window's wholes held and the fill complete. */
 test("a late level picture landing last keeps the window whole", () => {
   const { c } = rig({ frames: 10, level: 1, budget: 2 });
