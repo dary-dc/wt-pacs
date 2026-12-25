@@ -2437,15 +2437,16 @@ async function aLostDecodeWhoseRedialFailsIsLost() {
 await aLostDecodeWhoseRedialFailsIsLost();
 
 
-/** A downloader on a fake transport whose dials `answer(n)` makes, with a network that fires `change`, and a worker scope `online` and `offline`, on demand. */
+/** A downloader on a fake transport whose dials `answer(n)` makes, with a network that fires `change` (to a new type if given), and a worker scope `online` and `offline`, on demand. */
 async function changeWorld(name, config, answer, type, firstUrl = "https://x.invalid/") {
   const network = Object.assign(new EventTarget(), { type });
   const scope = new EventTarget();
   Object.defineProperty(globalThis, "navigator", { value: { hardwareConcurrency: 2, connection: network }, configurable: true });
-  const w = { dials: [], wsUrls: [], closedAt: [] };
+  const w = { dials: [], dialledAt: [], wsUrls: [], closedAt: [] };
   globalThis.fakeTransport = {
     connect: async (url, _certHash, options) => {
       w.wsUrls.push(options.wsUrl);
+      w.dialledAt.push(performance.now());
       const n = w.dials.push(url);
       const s = await answer(n, url);
       return { ...s, close: () => w.closedAt.push([n, w.dials.length]) };
@@ -2459,7 +2460,10 @@ async function changeWorld(name, config, answer, type, firstUrl = "https://x.inv
   globalThis.addEventListener = quietScope;
   await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, survival: { stallMs: 60_000, redialMs: 1 }, ...config } } });
   await onmessage({ data: { kind: "dial", url: firstUrl, certHash: "ab" } });
-  w.change = () => network.dispatchEvent(new Event("change"));
+  w.change = (to = network.type) => {
+    network.type = to;
+    network.dispatchEvent(new Event("change"));
+  };
   w.fire = (type) => scope.dispatchEvent(new Event(type));
   return w;
 }
@@ -2471,27 +2475,34 @@ const alive = (frames) => ({
   endStream: async () => {},
 });
 
-/** With `networkChange: "redial"`, a change re-dials at once and the owed ask is asked on the new session, long before the stall. Mutant: the redial branch dropped. */
-async function aChangeRedialsAtOnce() {
-  const w = await changeWorld("change-redial", { networkChange: "redial" }, async (n) => alive(n > 1));
+/** A session the web view keeps open after its network went: at a `change` to cellular the page dials within 50 ms, and the
+ *  owed ask lands on the new session, long before the stall. Mutants: the dial on a new type dropped; a dial only once the session closed. */
+async function aChangeToANetworkDialsWhileTheSessionIsOpen() {
+  const w = await changeWorld("change-redial", {}, async (n) => alive(n > 1), "wifi");
   await onmessage({ data: { kind: "ask", index: 0 } });
-  w.change();
-  for (let n = 0; n < 50 && !posted.some((m) => m.kind === "frame"); n++) await new Promise((r) => setTimeout(r, 10));
-  check(w.dials.length === 2 && posted.some((m) => m.kind === "frame" && m.index === 0), `a change re-dials and the ask lands (${w.dials.length} dials)`);
+  const changedAt = performance.now();
+  w.change("cellular");
+  for (let n = 0; n < 50 && w.dials.length < 2; n++) await waitMs(5);
+  const after = w.dialledAt[1] - changedAt;
+  check(w.dials.length === 2 && after < 50, `the change to cellular dials ${after.toFixed(0)} ms after it, under 50 (${w.dials.length} dials)`);
+  await landed(0);
+  check(posted.some((m) => m.kind === "frame" && m.index === 0) && w.closedAt.join() === "1,1", `the owed ask lands on the new session, the kept one closed (${JSON.stringify(w.closedAt)})`);
 }
-await aChangeRedialsAtOnce();
 
 const landed = async (index) => {
   for (let n = 0; n < 50 && !posted.some((m) => m.kind === "frame" && m.index === index); n++) await new Promise((r) => setTimeout(r, 10));
 };
 
-/** With `networkChange: "redial"`, a change while nothing is owed (between paced asks) still re-dials at once, and the next ask rides the new session without a dial of its own, on WebTransport. Mutants: resume returns when nothing is owed; the `!idle` guard on the move to the WebSocket dropped. */
-async function aChangeRedialsWhenNothingIsOwed() {
+const waitMs = (ms) => new Promise((r) => setTimeout(r, ms));
+await aChangeToANetworkDialsWhileTheSessionIsOpen();
+
+/** A change while nothing is owed (between paced asks) still dials at once, and the next ask rides the new session without a dial of its own, on WebTransport. Mutants: resume returns when nothing is owed; the `!idle` guard on the move to the WebSocket dropped. */
+async function aChangeDialsWhenNothingIsOwed() {
   const fallback = "data:text/javascript,export const TransportSession = globalThis.fakeTransport; // change-redial-idle's WebSocket";
-  const w = await changeWorld("change-redial-idle", { networkChange: "redial", fallback }, async () => alive(true));
+  const w = await changeWorld("change-redial-idle", { fallback }, async () => alive(true), "wifi");
   await onmessage({ data: { kind: "ask", index: 0 } });
   await landed(0);
-  w.change();
+  w.change("cellular");
   for (let n = 0; n < 50 && w.dials.length < 2; n++) await new Promise((r) => setTimeout(r, 10));
   check(w.dials.length === 2 && w.closedAt.join() === "1,1", `an idle change closes the session and dials at once (${w.dials.length} dials, closed ${JSON.stringify(w.closedAt)})`);
   await onmessage({ data: { kind: "ask", index: 1 } });
@@ -2500,18 +2511,16 @@ async function aChangeRedialsWhenNothingIsOwed() {
   check(!posted.some((m) => m.kind === "carrier" && m.overWebSocket), "an idle change keeps the page off the WebSocket");
   check(!posted.some((m) => m.kind === "ended"), "a re-dial the page's own change asked for is no end the page hears: it heard the change");
 }
-await aChangeRedialsWhenNothingIsOwed();
+await aChangeDialsWhenNothingIsOwed();
 
-const waitMs = (ms) => new Promise((r) => setTimeout(r, ms));
-
-/** With `networkChange: "redial"`, each of seven changes with no frame between dials once: a successful idle dial gives the re-dial budget back. Mutant: the budget left spent (the sixth change closes the session and dials nothing). */
+/** Each of seven changes of network with no frame between dials once: a successful idle dial gives the re-dial budget back. Mutant: the budget left spent (the sixth change closes the session and dials nothing). */
 async function everyIdleChangeDials() {
-  const w = await changeWorld("change-redial-every", { networkChange: "redial" }, async () => alive(true));
+  const w = await changeWorld("change-redial-every", {}, async () => alive(true), "wifi");
   await onmessage({ data: { kind: "ask", index: 0 } });
   await landed(0);
   const seen = [];
   for (let k = 0; k < 7; k++) {
-    w.change();
+    w.change(k % 2 ? "wifi" : "cellular");
     await waitMs(60);
     seen.push(w.dials.length);
   }
@@ -2522,27 +2531,27 @@ async function everyIdleChangeDials() {
 }
 await everyIdleChangeDials();
 
-/** With `networkChange: "redial"`, an idle change on a network that refuses every dial stops after the budget's tries, and a later change dials nothing. Mutant: a failed idle dial gives the budget back too. */
+/** An idle change on a network that refuses every dial stops after the budget's tries, and a later change dials nothing. Mutant: a failed idle dial gives the budget back too. */
 async function aRunOfFailedIdleDialsEnds() {
-  const w = await changeWorld("change-redial-dead", { networkChange: "redial" }, async (n) => {
+  const w = await changeWorld("change-redial-dead", {}, async (n) => {
     if (n > 1) throw new Error("refused");
     return alive(true);
-  });
+  }, "wifi");
   await onmessage({ data: { kind: "ask", index: 0 } });
   await landed(0);
-  w.change();
+  w.change("cellular");
   await waitMs(200);
   const tried = w.dials.length;
-  w.change();
+  w.change("wifi");
   await waitMs(100);
   check(tried === 7 && w.dials.length === 7, `one session and six refused re-dials, then nothing (${tried}, then ${w.dials.length} dials)`);
 }
 await aRunOfFailedIdleDialsEnds();
 
-/** With `networkChange: "redial"`, a re-dial that opens but whose session dies before a frame still spends the budget, so the ask fails as lost. Mutant: every successful re-dial gives the budget back, idle or not. */
+/** A re-dial that opens but whose session dies before a frame still spends the budget, so the ask fails as lost. Mutant: every successful re-dial gives the budget back, idle or not. */
 async function sessionsDyingBeforeAFrameStillSpendTheBudget() {
   const timedOut = (i) => waitMs(5).then(() => Promise.reject(Object.assign(new Error(`timeout waiting for frame ${i}`), { name: "FrameTimeoutError" })));
-  const w = await changeWorld("redial-dying", { networkChange: "redial" }, async () => ({ ...alive(false), requestFrame: timedOut }));
+  const w = await changeWorld("redial-dying", {}, async () => ({ ...alive(false), requestFrame: timedOut }), "wifi");
   await onmessage({ data: { kind: "ask", index: 0 } });
   for (let n = 0; n < 50 && !posted.some((m) => m.kind === "failed"); n++) await waitMs(10);
   const failure = posted.find((m) => m.kind === "failed" && m.index === 0);
@@ -2550,85 +2559,51 @@ async function sessionsDyingBeforeAFrameStillSpendTheBudget() {
 }
 await sessionsDyingBeforeAFrameStillSpendTheBudget();
 
-/** `online` runs the change options as `change` does; `offline` only watches. Mutants: `online` back to watch; `offline` given the options. */
-async function onlineRunsTheOptionsAndOfflineDoesNot() {
-  const w = await changeWorld("online-offline", { networkChange: "redial" }, async () => alive(true));
+/** `online` on a new type dials as `change` does; `offline` only watches. Mutants: `online` back to watch; `offline` given the dial. */
+async function onlineDialsAndOfflineDoesNot() {
+  const w = await changeWorld("online-offline", {}, async () => alive(true), "wifi");
   await onmessage({ data: { kind: "ask", index: 0 } });
   await landed(0);
   w.fire("offline");
   await new Promise((r) => setTimeout(r, 50));
   check(w.dials.length === 1, `offline dials nothing (${w.dials.length} dials)`);
+  navigator.connection.type = "cellular";
   w.fire("online");
   for (let n = 0; n < 50 && w.dials.length < 2; n++) await new Promise((r) => setTimeout(r, 10));
   check(w.dials.length === 2, `online re-dials as a change does (${w.dials.length} dials)`);
 }
-await onlineRunsTheOptionsAndOfflineDoesNot();
+await onlineDialsAndOfflineDoesNot();
 
-/** With `networkChange: "recycle"`, the old session is closed only once the new one is open: make before break. Mutant: the recycle branch dropped. */
-async function aChangeRecyclesBeforeClosing() {
-  const w = await changeWorld("change-recycle", { networkChange: "recycle" }, async () => alive(true));
-  w.change();
-  for (let n = 0; n < 50 && w.closedAt.length === 0; n++) await new Promise((r) => setTimeout(r, 10));
-  check(w.dials.length === 2 && w.closedAt[0]?.join() === "1,2", `the first session closed after the second was dialled (${JSON.stringify(w.closedAt)})`);
-  const { recycledAt } = await telemetryReply();
-  check(recycledAt?.length === 1, `the telemetry reply stamps the recycle (${recycledAt})`);
-}
-await aChangeRecyclesBeforeClosing();
-
-/** With `networkChange: "recycle"`, `online` recycles as a change does: make before break. Mutant: `online` runs the redial option only. */
-async function onlineRecycles() {
-  const w = await changeWorld("online-recycle", { networkChange: "recycle" }, async () => alive(true));
-  w.fire("online");
-  for (let n = 0; n < 50 && w.closedAt.length === 0; n++) await waitMs(10);
-  check(w.dials.length === 2 && w.closedAt[0]?.join() === "1,2" && (await telemetryReply()).recycledAt?.length === 1, `online recycled the session (${JSON.stringify(w.closedAt)})`);
-}
-await onlineRecycles();
-
-/** Without `networkChange`, a change dials nothing: the product's answer is the stall's. */
-async function aChangeAloneDialsNothing() {
+/** Where the type is unknown (desktop Chromium), a `change` is mostly a new estimate: it dials nothing, and the stall stays the answer. Mutant: an unknown type counted as a new network. */
+async function anUnknownTypesChangeDialsNothing() {
   const w = await changeWorld("change-off", {}, async () => alive(false));
   await onmessage({ data: { kind: "ask", index: 0 } });
   w.change();
+  w.fire("online");
   await new Promise((r) => setTimeout(r, 50));
-  check(w.dials.length === 1 && w.closedAt.length === 0, `no dial on a change unless asked (${w.dials.length} dials)`);
+  check(w.dials.length === 1 && w.closedAt.length === 0, `no dial on an unknown type's change or online (${w.dials.length} dials)`);
 }
-await aChangeAloneDialsNothing();
+await anUnknownTypesChangeDialsNothing();
 
 const pause = () => new Promise((r) => setTimeout(r, 30));
 
-/** A change option acts only when the connection's type moves to a network: not on a new estimate (the same type), not on `none`, not on an `online` that brings no new type. Mutants: every event acts; `none` counted as a network. */
+/** Only a move of the connection's type to a network dials: not a new estimate (the same type), not `none`, not an `online` that brings no new type. Mutants: every event acts; `none` counted as a network. */
 async function onlyANewNetworkRedials() {
-  const w = await changeWorld("change-type", { networkChange: "redial" }, async () => alive(true), "wifi");
-  const network = navigator.connection;
+  const w = await changeWorld("change-type", {}, async () => alive(true), "wifi");
   w.change();
   await pause();
   check(w.dials.length === 1, `a change that keeps the type dials nothing (${w.dials.length} dials)`);
-  network.type = "none";
-  w.change();
+  w.change("none");
   w.fire("online");
   await pause();
   check(w.dials.length === 1, `a change to none, and online with it, dial nothing (${w.dials.length} dials)`);
-  network.type = "cellular";
-  w.change();
+  w.change("cellular");
   await pause();
   w.fire("online");
   await pause();
   check(w.dials.length === 2, `the change to a new network dials once, its online nothing more (${w.dials.length} dials)`);
 }
 await onlyANewNetworkRedials();
-
-/** `recycle` has the same gate: a change that keeps the type recycles nothing, a new type recycles. Mutant: the gate on the redial branch only. */
-async function onlyANewNetworkRecycles() {
-  const w = await changeWorld("recycle-type", { networkChange: "recycle" }, async () => alive(true), "cellular");
-  w.change();
-  await pause();
-  check(w.dials.length === 1, `a change that keeps the type recycles nothing (${w.dials.length} dials)`);
-  navigator.connection.type = "wifi";
-  w.change();
-  for (let n = 0; n < 50 && w.closedAt.length === 0; n++) await pause();
-  check(w.dials.length === 2 && w.closedAt[0]?.join() === "1,2", `the change to Wi-Fi recycles (${JSON.stringify(w.closedAt)})`);
-}
-await onlyANewNetworkRecycles();
 
 /** After a refused dial, first or re-dial, a `change` that reaches a network ends the wait: the next dial follows it, not
  *  `redialMs` after the refusal; a `change` to `none` wakes nothing. Mutants: the wake dropped; `none` counted as a network. */
@@ -2903,5 +2878,5 @@ async function aLostExactAskIsAskedAgain() {
 }
 await aLostExactAskIsAskedAgain();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, a run waiting on a dial issued once, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the lab's stamps on the telemetry, none on a frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, a network's arrival ending the wait after a refused dial, the transport file read after a failed dial and not waited on, the first dial's WebSocket URL and a re-dial keeping exact=, a lost exact ask asked again, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run, an exact entry asked beside the fill, an exact frame kept and read again, a session's end heard once: ok");
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, a run waiting on a dial issued once, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the lab's stamps on the telemetry, none on a frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: dialled while the session is open, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, nothing on an unknown type, only on a new network, a network's arrival ending the wait after a refused dial, the transport file read after a failed dial and not waited on, the first dial's WebSocket URL and a re-dial keeping exact=, a lost exact ask asked again, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run, an exact entry asked beside the fill, an exact frame kept and read again, a session's end heard once: ok");
 process.exit(failed ? 1 : 0);

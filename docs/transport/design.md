@@ -22,7 +22,7 @@ native client (client/native)  ═ raw QUIC, ALPN wt-pacs/1 ══════�
 
 | part | owns | where |
 | --- | --- | --- |
-| downloader | the session, a record per owed frame, the want sent as asks or a fill, re-dial on a dead session, the carrier (WebTransport, else the WebSocket) | `client/transport/downloader.js`, [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The downloader, §Session survival |
+| downloader | the session, a record per owed frame, the want sent as asks or a fill, re-dial on a dead session or at a change to a new network type (the session may be kept dead, [`evidence/redial-after-a-drop.md`](evidence/redial-after-a-drop.md) §6), the carrier (WebTransport, else the WebSocket) | `client/transport/downloader.js`, [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The downloader, §Session survival |
 | carriers | one session's bytes over WebTransport or the WebSocket; the same frame session above each | `client/transport/ts/`, `client/transport/wasm/` |
 | endpoint | QUIC and TLS, the ALPN routing, the controller, the windows, the opening ask | `server/src/transport/server.rs`, `tuning.rs` |
 | planner | asks in hand, a fill recited between them, the read-ahead | `server/src/transport/planner.rs` |

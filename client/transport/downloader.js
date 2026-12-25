@@ -713,16 +713,15 @@ let networkMoved = false;
 /** The connection's type at the last network event: a `change` that keeps it (a new rtt or downlink estimate) or reaches `none` has no new network to dial on. */
 let linkType = navigator.connection?.type;
 
-/** The lab's answers to a network change (`cfg.networkChange`), off unless asked: claude/network-change-theory:docs/transport/evidence/network-change.md §6 */
+/** A new type, not `none`, is a network to dial on: a session open on the old one may be dead, the web view keeping it (docs/app/evidence/native-gain-android.md §Results).
+ *  An unknown type (desktop Chromium) only ends a dial's wait: its `change` is mostly a new estimate. */
 function networkChanged() {
   const type = navigator.connection?.type;
+  const moved = type !== linkType && type !== "none";
   if (type !== linkType) networkMoved = true;
-  // Unknown types (desktop Chromium) act on every event. docs/queue/SWITCH-ARMS-ADVOCATES/page.md on claude/work-ledger
-  const moved = type === undefined || (type !== linkType && type !== "none");
   linkType = type;
-  if (moved) networkArrived();
-  if (moved && cfg.networkChange === "redial") lost(true, { idle: true });
-  if (moved && cfg.networkChange === "recycle" && session) startRecycle();
+  if (moved || type === undefined) networkArrived();
+  if (moved) lost(true, { idle: true });
   watch();
 }
 

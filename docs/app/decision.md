@@ -150,8 +150,8 @@ metadata carries digests. A connection held ready skips `S`'s attach and the han
 reader a second admission place all the time. None of the rebuilding's costs or failures is priced on a phone.
 
 * **Noticing, per platform, net of the browser's.** On Android the page already hears `change`, and the shipped
-  downloader holds a dial on it, off unless asked (`client/transport/downloader.js` `networkChanged`, `cfg.networkChange`
-  `"redial"` or `"recycle"`); when Chrome's `change` fires against the OS's move "is not in the rows"
+  downloader dials on it (`client/transport/downloader.js` `networkChanged`; *corrected 2026-12-25*: was off unless asked,
+  `cfg.networkChange`, now on a `change` to a new type while the session is open, [`redial-after-a-drop.md`](../transport/evidence/redial-after-a-drop.md) §6); when Chrome's `change` fires against the OS's move "is not in the rows"
   ([`network-change.md`](../transport/evidence/network-change.md) §8). So native noticing on Android gains that dial's
   delay at most, unmeasured; on iOS it gains all of `D`, against nothing (*theory*).
 * **Where the seconds are.** The OS's part of Wi-Fi lost, `S`, is "at most about 0.2 s of §5's 1.6–2.7 s, and the rest
@@ -364,7 +364,7 @@ carrier); and the ask's JSON in the URL (a third text of one message).
 | the second session for the exact series (`connectExact`) | its own downloader and session, one per pair | every carrier: a session names one series in its address, which native does not change; in the app it is a second raw connection for the part to keep alive and move (*theory*) | a session that names a series per ask, a wire change [`one-downloader.md`](../client/evidence/one-downloader.md) (b) judged worth a trial only if the two-session levers leave the press slow | yes | **kept** |
 | the page's re-dial and its timers (`deadlines`: `stallMs` 3 s, `redialMs` 1 s, `tries` 6, `dialMs` 5 s; `watch`, `lost`, `resume` 46) | as listed | the web viewer; the page's WebSocket fallback in the app; and the local link, below | — | yes | **kept, as the one re-dialer** |
 | the page's WebSocket fallback and its memory of failed hosts | `dialEither`, `probe` and the IndexedDB store 53 | the web viewer; inside the app, a network that blocks UDP (§5) | the part carrying TCP itself, which would be a second fallback beside the page's | yes | **kept in the page**; the part has none |
-| the page's dial on `change` (`cfg.networkChange`) | `networkChanged` 10 and two flags, `"redial"` and `"recycle"` (the second is `recycle()`, above) | the lab: Owed item 4 times `"redial"` on Android; `"recycle"`, the trial and measurement named in the recycle's row | Owed item 4 run and those two run or dropped; in the app the part notices instead | no | after Owed item 4 and those runs (corrected 2026-12-24) |
+| the page's dial on `change` (*corrected 2026-12-25*: no longer a flag; `networkChanged` dials at a new type for every page, `"recycle"` gone, [`redial-after-a-drop.md`](../transport/evidence/redial-after-a-drop.md) §6) | `networkChanged` 10 and two flags, `"redial"` and `"recycle"` (the second is `recycle()`, above) | the lab: Owed item 4 times `"redial"` on Android; `"recycle"`, the trial and measurement named in the recycle's row | Owed item 4 run and those two run or dropped; in the app the part notices instead | no | after Owed item 4 and those runs (corrected 2026-12-24) |
 | the WASM browser client | `client/transport/wasm` 869 lines of Rust and its adapter | the web viewer, when the transport file names `wasm`; the default is `ts` (`client/viewer/head.js`) | — | no: one browser client is enough | not native's question; a second client of one wire, so a candidate on its own, the owner's |
 
 **One re-dialer, the page's.** If the part also re-dialled on its own, the page's stall watch would fire at 3 s of

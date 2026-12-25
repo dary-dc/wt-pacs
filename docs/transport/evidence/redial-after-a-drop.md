@@ -280,6 +280,42 @@ return in `change=redial` (round 3) added 407 ms, against at most 62 ms in eithe
 one GitHub-hosted Linux runner's emulator, its networks switched by the harness, one WebView build; behaviour and order
 only, no time here is a phone's.
 
+## 6. The page dials at a change to a new network while its session is open (2026-12-25)
+
+*Pre-registered 2026-12-25 before the first counted run, by the row that made the change. Labels as above.*
+
+**Found** (*measured*, behaviour, the emulator's): [`native-gain-android.md`](../../app/evidence/native-gain-android.md)
+§Results on `claude/native-gain-android`, run 51806019245, the page as shipped in the app shell probe's web view: in 3 of
+16 Wi-Fi losses the web view did not close the session; the page saw `change` to cellular 310–358 ms after the drop,
+dialled nothing, and waited for its own 3 s silence (fills, closed at 3101 and 3129 ms) or the web view's close at 1059 ms
+(the read). Its loss there: 216–3084 ms in a fill and 30–981 in a read, against 108–260 for every Rust arm.
+
+**The change.** `networkChanged()` (`client/transport/downloader.js`) dials when the connection's type moves to a type
+other than `none` (the test §5 and the lab's `redial` already used), for every page: an open session is closed and a new
+one dialled at once, owed asks asked again, idle or not, as the lab's `networkChange: "redial"` did. Where the browser
+reports no type (desktop Chromium) a `change` dials nothing, as shipped: it fires on a "change in effective downlink or rtt estimates"
+(the Network Information draft, quoted in [`network-change.md`](network-change.md) §7) and would close a live session; it still ends a refused dial's wait (§5). Removed: the
+`networkChange` option, its `"recycle"` arm (the `recycle()` it called stays for `recycleAtBytes`) and the lab page's
+`change=`. Test (`downloader.test.mjs`, `aChangeToANetworkDialsWhileTheSessionIsOpen`, fake transport): a session open
+and silent, a `change` to cellular, the next dial within 50 ms and the owed ask landing on it; it fails on the dial
+dropped and on a dial only once the session is closed; the desktop case fails on an unknown type counted as a network.
+
+**Protocol.** `native-gain-android.md` §2–§6 as written, the **page arm alone** (its `native_gain.py` at
+`claude/native-gain-android` `1f6ab321c`, pinned, its `ARMS` set to the page's): eight rounds of the read and the fill in
+`orders(8, 20261225)`'s order, the same emulator image, WebView snapshot, probe, server flags and series; the page,
+client and server this branch's (`claude/release-v0` `f238db911` and this change; the counted run's were `851d5130c`).
+Workflow `.github/workflows/page-dials-at-change.yml`; `ROUNDS: 1` the dry run (the tools' check, not counted), 8 counted.
+
+**Measures**, per loss, from the page's own events: whether the first dial after the drop comes at or before the first
+`change` to a type not `none` plus 100 ms (*on the dial*), or waits for the session's end (*kept*); `native_gain.py
+read`'s `loss_read`, `loss_fill`, `back`, `jump`; re-dials a try.
+
+**Predictions** (*theory*). (P1) 16 of 16 losses *on the dial*, 0 *kept*; refuted by one *kept* loss. (P2) No loss over
+1 s in either cycle (the counted run: 3 of 16, 0.98–3.08 s); refuted by one. (P3) At Wi-Fi's return the page now dials
+too (a `change` to Wi-Fi): two re-dials a read try instead of one, and `back` may grow past the counted −6–27 ms (§5's
+rerun: `change=redial` 6–407 ms at the return); recorded as this change's cost, not a refutation. The comparison with the
+counted rows is of behaviour (P1, re-dials); their times are another runner's and are quoted beside, never subtracted.
+
 ## For the owner, in plain words
 
 We cut the network under the real viewer for 3 s and for 20 s while a reader kept stepping, and timed how long after the

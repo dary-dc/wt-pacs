@@ -17,6 +17,8 @@ const FILL = Number(q.get("fill") || 80);
 const ASKS = Number(q.get("asks") || 0);
 /** `pace=MS` asks for frames 0..fill-1 one every MS ms, a reader stepping through: the session is busy across a handover or a switch. */
 const PACE = Number(q.get("pace") || 0);
+/** `jump=F:J` with a pace: once frame F has landed, frame J is asked at once and the pace goes on from J + 1. */
+const JUMP = q.get("jump") ? q.get("jump").split(":").map(Number) : null;
 /** `recycle=N` swaps the session before N bytes; `sha=1` hashes every frame once the fill is done. */
 const RECYCLE = Number(q.get("recycle") || 0) || undefined;
 const SHA = q.get("sha") === "1";
@@ -26,8 +28,7 @@ function option(key, allowed) {
   if (value !== null && !allowed.includes(value)) throw new Error(`${key}=${value} is not one of ${allowed.join(", ")}`);
   return value ?? undefined;
 }
-/** `change=redial|recycle` dials at a network change; `follow=always|failure` reads the transport file before each re-dial, or only after a failed one. Absent, the client as it is. */
-const CHANGE = option("change", ["redial", "recycle"]);
+/** `follow=always|failure` reads the transport file before each re-dial, or only after a failed one. Absent, the client as it is. */
 const FOLLOW = option("follow", ["always", "failure"]);
 const bodies = new Map();
 
@@ -106,7 +107,6 @@ client = await DownloaderClient.connect(cfg.wt_url, cfg.cert_sha256, {
   decoders: 0,
   survival: SURVIVAL[variant],
   recycleAtBytes: RECYCLE,
-  networkChange: CHANGE,
   transportFile: FOLLOW ? new URL("/wt/dev-transport.json", location.href).href : undefined,
   transportFileOnFailure: FOLLOW === "failure" || undefined,
   onFrame: (f) => {
@@ -123,18 +123,35 @@ client = await DownloaderClient.connect(cfg.wt_url, cfg.cert_sha256, {
 globalThis.__wtpacsReadyAt = at();
 globalThis.__wtpacsReady = true;
 if (PACE) {
-  log(`variant ${variant}, one ask every ${PACE} ms for ${FILL} frames`);
+  log(`variant ${variant}, one ask every ${PACE} ms for ${FILL} frames${JUMP ? `, from ${JUMP[0]} to ${JUMP[1]}` : ""}`);
   issuedAt = at();
+  let asked = 0;
   let settled = 0;
-  const settle = () => { settled += 1; globalThis.__wtpacsFrames = frames.length; if (settled === FILL) finish(); };
-  for (let i = 0; i < FILL; i++) {
+  let paced = false;
+  let landed;
+  const jumpNow = new Promise((r) => { landed = r; });
+  const settle = () => { settled += 1; globalThis.__wtpacsFrames = frames.length; if (paced && settled === asked) finish(); };
+  const ask = (i) => {
     const askedAt = at();
+    asked += 1;
     client.requestFrame(i).then(
-      () => { frames.push({ i, at: at(), askedAt }); settle(); },
+      () => { frames.push({ i, at: at(), askedAt }); if (JUMP && i === JUMP[0]) landed("jump"); settle(); },
       (e) => { failures.push({ i, at: at(), askedAt, reason: String(e.message) }); settle(); },
     );
-    await new Promise((r) => setTimeout(r, PACE));
+  };
+  let jumped = !JUMP;
+  for (let i = 0; i < FILL; i++) {
+    ask(i);
+    const tick = new Promise((r) => setTimeout(() => r("tick"), PACE));
+    if (!jumped && (await Promise.race([tick, jumpNow])) === "jump") {
+      jumped = true;
+      i = JUMP[1] - 1;
+    } else {
+      await tick;
+    }
   }
+  paced = true;
+  if (settled === asked) finish();
 } else if (ASKS) {
   log(`variant ${variant}, asking for ${ASKS} frames at once`);
   const t0 = at();
