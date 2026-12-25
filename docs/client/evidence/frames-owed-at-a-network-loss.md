@@ -239,6 +239,21 @@ spreads summed).
 The round voided before by bytes across the loss is valid now, with its one frame across the loss taken off what was
 owed. No time here is a phone's.
 
+**Run 5** (2026-12-25, run 51689784681, commit `329cdd51c`, §3 as amended 2026-12-24 23:55; its first step's mutant,
+rule 6's bound dropped, failed the tests): 8 opens, none failed (`raw/frames-owed-at-a-network-loss/emulator-5/`).
+Every loss found, 89–150 ms wide; every round's clock checks agree (0.02–22.7 ms apart against 14.8–39.6 ms).
+
+| arm, series | void by the rule | valid | in the rows |
+| --- | --- | --- | --- |
+| *nearby*, `small` | 2 of 2, *no frame surely owed* | 0 | all 24 frames in before the loss |
+| *nearby*, `ramp` | 0 | 2 of 2 | at least 154 and 155 owed (no frame between the two polls); no step over 100 ms or unpainted across the loss |
+| *on demand*, `small` | 2 of 2, *no frame surely owed* | 0 | frame 8 in before the loss |
+| *on demand*, `ramp` | 2 of 2, *no frame surely owed* | 0 | frame 8 (one frame, no groups) in before the loss |
+
+What it shows: the amended rule end to end, its clock check and its bound in the rows and `--read`. A round with frames
+arriving across the loss and some still owed is not in it (the run-4 round read again above is). A valid *on demand*
+round is still not shown on the emulator. No time here is a phone's.
+
 ## For the owner, in plain words
 
 The earlier phone test said the default reader does not notice losing Wi-Fi, but in nine of ten tries the whole series
