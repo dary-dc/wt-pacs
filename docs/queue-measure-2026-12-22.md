@@ -1129,8 +1129,6 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | RELEASE-GATHER-7-ON-TIP-REVIEW | 12-25 14:05 | RELEASE-GATHER-7-ON-TIP done | blind, §Reviews; ends "ready to merge: branch, commit"; the coordinating session merges on the owner's standing yes | 12-27 12:00 |
 | ZERO-RTT-GATED (the coordinating session, 12-25: PR 857's full gate, which never ran, and what is left to make it correct) | 12-25 14:05 | — | `claude/zero-rtt-server-cost`, PR 857 | 12-26 20:00 |
 | ZERO-RTT-GATED-REVIEW | 12-25 14:05 | ZERO-RTT-GATED done | blind, §Reviews; not merged | 12-27 12:00 |
-| BBR-START-PROBE-RTT (ZERO-RTT-GATED, 12-25: BBR's ProbeRtt at a connection's start caps a large frame's tail) | 12-25 15:00 | — | `claude/bbr-start-probe-rtt`, a design and its counted protocol, draft PR into `claude/release-v0`; not merged | 12-29 12:00 |
-| BBR-START-PROBE-RTT-REVIEW | 12-25 15:00 | BBR-START-PROBE-RTT done | blind, §Reviews; not merged | 12-29 20:00 |
 | LIST-BOUNDED-THEORY (the coordinating session, 12-25: why the list lost its trial, what in that trial was the list's and what was not, and the fair one written down) | 12-25 14:05 | — | `claude/list-bounded` from `claude/list-unheld-trial` with `claude/pace-in-fours-controller` and `claude/ask-depth-by-link` merged in; a draft PR into `claude/messages-by-metrics` | 12-27 12:00 |
 | LIST-BOUNDED-THEORY-REVIEW | 12-25 14:05 | LIST-BOUNDED-THEORY done | blind, §Reviews; not merged | 12-28 12:00 |
 | LIST-BOUNDED-TRIAL (the coordinating session, 12-25: the list with a small bound on what the server has begun, against the messages we ship) | 12-25 14:05 | LIST-BOUNDED-THEORY-REVIEW done | `claude/list-bounded`, lab code and rows | 12-29 20:00 |
@@ -8739,14 +8737,6 @@ Blind, §Reviews.
 ### ZERO-RTT-GATED-REVIEW
 
 As §Reviews; also read what an early message can make the server do, from the code, as an attacker would.
-
-### BBR-START-PROBE-RTT (appended by ZERO-RTT-GATED, 2026-12-25)
-
-*Found:* `docs/transport/evidence/zero-rtt-server-cost.md` §Why the early 262 144 B cell is slower (on `claude/zero-rtt-server-cost`): quinn 0.11.19's BBR, the server's default, enters ProbeRtt at its first ACK not marked application-limited (`is_min_rtt_expired`'s `.unwrap_or(true)`, `congestion/bbr/mod.rs:213–219`) and there caps the window at `0.75 ×` its bandwidth estimate `×` min RTT; a frame past the 240 kB start window loses up to about 1 `R` on its tail (`base` 3 of 10 rows by 0.2–0.3 `R`, `early` 0.65 `R` at the median, 2 of 10 about 4 `R`). Every connection pays it, WebTransport's included; the reader pays it on every large frame of a new connection. *Plan, simplest first* (structural: every connection's start, so the design is proposed and reviewed before it is taken): (1) start BBR's min-RTT clock at the connection's start, so the first ACK does not enter ProbeRtt: one line in a `patches/quinn-proto-0.11.19-*.patch`; predicted to remove the cap in both arms. (2) Count a send stopped by the amplification limit as application-limited (`connection/mod.rs:947`): removes only the 7.8 `R` rows by the source, and an uncounted pilot left the rest as they were. (3) The upstream state: read quinn's later releases and issues for either, sources quoted. What rules each out: a frame or a test that gets slower, or a change to the tested ranked-stream behaviour (`docs/adr/stream-shape.md`). Write the design, a test that fails without the patch (mutated), and the protocol (pushed first): `lab/scripts/zero_rtt_cells.sh` arms `base`, `base`+fix, `early`, `early`+fix, `CELLS="new:2 used:2"`, 10 rounds, the window-harness's ranked-stream cells unchanged; `scripts/gate.sh`. Nothing on the lab host or a phone. *Checked by:* the counted rows against the predictions, the gate, CI on the draft PR. Ends with the plain-prose explanation for the owner: what a reader gains on a large first picture, and what the change touches.
-
-### BBR-START-PROBE-RTT-REVIEW
-
-As §Reviews; also argue for leaving quinn's BBR as it is, and say whether the page answers that argument.
 
 ### LIST-BOUNDED-THEORY (the coordinating session, 2026-12-25)
 
