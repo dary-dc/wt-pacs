@@ -63,6 +63,13 @@ and every piece of the body comes back the same way: `void WorkerThreadableLoade
 `{` `ASSERT(isMainThread());` … `ScriptExecutionContext::postTaskForModeToWorkerOrWorklet(m_workerContextIdentifier, …`
 (`Source/WebCore/Modules/websockets/WorkerThreadableWebSocketChannel.cpp`).
 
+**S6. Our worker's own WebTransport is the same** (read after the first setup run found `WebTransport` defined in the
+worker on iOS 26.5): `void WorkerWebTransportSession::streamReceiveBytes(WebTransportStreamIdentifier identifier, std::span<const uint8_t> data, bool withFin, std::optional<Exception>&& exception)`
+`{` `ASSERT(RunLoop::isMain());` `ScriptExecutionContext::postTaskTo(m_contextID, [identifier, data = Vector<uint8_t> { data }, …`
+(`Source/WebCore/Modules/webtransport/WorkerWebTransportSession.cpp`): each piece of a stream reaches the worker
+through the web process's main thread, copied into a `Vector`. So the bar, the page's own WebTransport, waits for the
+page's main thread in a worker on iOS as the scheme does.
+
 **S4. iOS 27's named buffer** is read on the page's main thread, as a string ([`ways-into-an-app.md`](ways-into-an-app.md)
 §5.3, O84–O87): no way past it either. No runner has had iOS 27 (`features-by-route/probe.md`); this run lists the
 runtimes again.
@@ -91,6 +98,7 @@ length (`frames.js`, ours). The page's own WebTransport also crosses from WebKit
 | P5 | `scheme-offmain` | no exception, every message exact (S1 hops it) | an exception or a miss |
 | P6 | `scheme-each` idle | slower than `scheme-worker` idle at the frame (a request turnaround a frame) | idle p50 not above |
 | P7 | the https page | isolated (as `ios-shell.md` i1b); the app's scheme refused from the page and from our worker | the probe reaches the app |
+| P9 | our worker's own WebTransport (iOS 26.4 and up), *added 2026-12-25 after the first setup run* | its round trip delayed by the held page (S6) | held − idle p50 within 10 ms of zero |
 | P8 | our viewer while a reader scrolls | its main thread's longest hold under 50 ms, so a frame waits less than the 50 ms trial's | any hold over 50 ms |
 
 ## Protocol
@@ -121,9 +129,23 @@ app trust. The page and our worker each `fetch('viewer://app/channels/probe')`; 
 `Access-Control-Allow-Origin: *` and `Cross-Origin-Resource-Policy: cross-origin` and records each request it saw. Read:
 `crossOriginIsolated`, each fetch's status or error, the requests the app saw.
 
+**2b. The WebTransport visit** (*added 2026-12-25 after the first setup run, before the counted run*), once per
+runtime after the channels visit: the page `wt.html` served by the runner over https, no isolation; our worker opens
+a WebTransport session to `lab/devices/features-probe/wt_server.py` on the runner (the same certificate) and asks N bytes
+on a new bidirectional stream (a big-endian u64), reading them back and checking byte *i* = *i* mod 251; 20 rounds, in
+each the four cells (load × size, the sizes of 1) in a seeded order (Park–Miller, seed 20261225), each cell 10 asks
+70 ms apart, the page's main thread idle or held as in 1. Read: the round trip on our worker's clock alone, p50 and p95
+per cell, so no clock is joined. Where `WebTransport` is undefined the visit reports it.
+
+The https visit runs the page twice (*amended after the first setup run*): under `/iso/` with COOP and COEP, and
+without them, so a refusal by the embedder policy is told from one by the scheme; the page also starts a
+`SharedWorker` that makes the same fetch. The lean visit's shared worker reports its `error` event, and our worker
+waits 15 s for it (5 s before).
+
 **3. The load visit**, `ROUNDS` times per runtime, interleaved with 2: the product's viewer page
 (`?preset=on-demand`, the `dbts_a1` demo series, the `app` client over the scheme, `LINK=scheme`), after its first
-paint and 3 s, three phases of 5 s in a seeded order (`random.Random(20261225 + round·10 + runtime index)`): `idle`;
+paint, three phases of 5 s, each after 4 s of rest (*amended after the first setup run*, where the idle phase after
+the slider's showed its backlog; 3 s once before), in a seeded order (`random.Random(20261225 + round·10 + runtime index)`): `idle`;
 `wheel`, a wheel event on the view every 16 ms, a slice each, turning at the ends; `slider`, the slice slider moved one
 slice every 16 ms. A loop of `MessageChannel` posts on the page's main thread records every turn; a gap between two
 turns over 4 ms is kept whole. `lean_read.py` gives per phase: the share of time held, the **mean wait** of a task
@@ -137,6 +159,13 @@ four bytes must each be caught. `lean_read_test.py` for the reading.
 
 **Limits.** Simulators on a shared runner: behaviour and order only; one counted run; the simulator's web process runs
 on the Mac's processor, so a phone's main thread may be held longer by the same viewer; scripted events.
+
+## Setup runs
+
+* `51817641620` at `17f9926fb`, every visit once (rows: [`lab/viewer-shell/channels/runs/setup-17f9926fb/`](../../../lab/viewer-shell/channels/runs/setup-17f9926fb/)):
+  the six lean arms on the scheme delivered every message exact and in order on iOS 26.2 and 26.5; the shared worker
+  never answered; `navigator.serviceWorker` undefined; the https probe refused from page and worker with no request
+  reaching the app; the load visit painted on 26.5 only. Not counted.
 
 ## Not done
 
