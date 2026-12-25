@@ -89,9 +89,10 @@ spatial layers`), its base never shown as the frame; no ingest writes one. The w
 **Optimal quality, exact on request** (2026-11-09; the product's approach and its status:
 [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) §The product). A series whose metadata carries `"codec": "av1"`,
 `"lossy": {"q", "g", "depth"}` and `"exactSeries": "<id>"` is shown at **optimal quality** — its AV1 frames, meant to be
-visually lossless and not yet confirmed by readers — as any series is: fill, steps, cine. Its **exact series** is the HTJ2K series of the same source on its
-own server. `viewer/pair.js` reads its metadata at `/series/<id>/metadata` and its transport file at
-`/wt/<id>/dev-transport.json` (`server/dev-server.py --exact-metadata … --exact-transport …`), and refuses by name an
+visually lossless and not yet confirmed by readers — as any series is: fill, steps, cine. Its **exact series** is the HTJ2K series of the same source,
+served beside the view by the same server (*changed 2026-12-25*: on its own server before). `viewer/pair.js` reads its
+metadata at `/series/<id>/metadata` (`server/dev-server.py --exact-metadata …`; its transport file, `--exact-transport`,
+only `?delivery=exact` reads), and refuses by name an
 exact series that is not HTJ2K, is not of the same source (another frame count, width, height, `bitsStored` or
 `signed`, or a `sourceFingerprint` missing from either or not the same, [`docs/av1/payload-format.md`](../docs/av1/payload-format.md) §Source fingerprint), is read otherwise (another `photometric`,
 `rescale` or `perFrame`), or has no XXH3-64 digest for each frame, since a frame without one could

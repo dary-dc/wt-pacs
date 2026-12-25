@@ -26,9 +26,9 @@ python3 - "$RUN" "${DIAL:-127.0.0.1}" "$TO_PORT" "$(cd "$DIR" && pwd)" "$ID" "$E
 import json, os, sys
 run, dial, port, folder, *ids = sys.argv[1:]
 cert = json.load(open("client/dev-transport.json"))["cert_sha256"]
-for name, id in zip(("lossy", "exact"), ids):
+for id in ids:
     os.symlink(f"{folder}/{id}.sbnd", f"{run}/root/id/{id.encode().hex()}.sbnd")
-    json.dump({"wt_url": f"https://{dial}:{port}/id/{id.encode().hex()}", "cert_sha256": cert}, open(f"{run}/{name}-transport.json", "w"))
+json.dump({"wt_url": f"https://{dial}:{port}/id/{ids[0].encode().hex()}", "cert_sha256": cert}, open(f"{run}/lossy-transport.json", "w"))
 PY
 
 trap 'trap - EXIT; kill $(jobs -p) 2>/dev/null; wait' EXIT INT TERM
@@ -40,7 +40,7 @@ fi
 "$SERVER" --port 4433 --root "$RUN/root" "${serve[@]}" >"$RUN/server.log" 2>&1 &
 python3 server/dev-server.py --port 8765 --bind "${BIND:-127.0.0.1}" --metadata "$DIR/$ID.metadata.json" \
   --transport "$RUN/lossy-transport.json" \
-  --exact-metadata "$DIR/$EXACT.metadata.json" --exact-transport "$RUN/exact-transport.json" >"$RUN/host.log" 2>&1 &
+  --exact-metadata "$DIR/$EXACT.metadata.json" >"$RUN/host.log" 2>&1 &
 until grep -q transport= "$RUN/server.log" && grep -q port=8765 "$RUN/host.log"; do
   [[ $(jobs -pr | wc -l) -eq 2 ]] || { tail -n 5 "$RUN"/*.log >&2; exit 1; }
   sleep 0.1
