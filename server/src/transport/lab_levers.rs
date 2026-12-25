@@ -270,8 +270,10 @@ impl<S: RankedStream> WantRanks<S> {
         let mut r = self.0.lock().unwrap();
         r.wants += 1;
         r.begun_in_want = 0;
+        tracing::info!(want = r.wants, head = names.first(), "new want ranked");
         for &frame in names {
             if r.begun.contains_key(&frame) {
+                tracing::info!(frame, "begun frame raised to the new want");
                 let priority = r.take();
                 let begun = r.begun.get_mut(&frame).unwrap();
                 begun.priority = priority;
