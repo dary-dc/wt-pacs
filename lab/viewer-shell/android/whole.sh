@@ -62,6 +62,18 @@ shoot() {
   file "$2.rgba" >"$OUT/shots/$1-$2.rgba"
   [[ -s "$OUT/shots/$1-$2.rgba" ]] || rm -f "$OUT/shots/$1-$2.rgba"
 }
+# A dialog already up (the emulator's "System UI isn't responding", shown before error dialogs were hidden) answered "Wait",
+# as paint-under-page.md's amended protocol does.
+clear_dialogs() {
+  local x y
+  for _ in 1 2 3 4 5; do
+    adb shell dumpsys window | grep -m1 mCurrentFocus | grep -q 'Not Responding' || return 0
+    adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1 || true
+    read -r x y < <(adb exec-out cat /data/local/tmp/ui.xml | grep -o 'text="Wait"[^>]*bounds="\[[0-9]*,[0-9]*' | sed 's/.*\[//; s/,/ /') || true
+    [[ -n ${x:-} ]] && adb shell input tap $((x + 10)) $((y + 10))
+    sleep 3
+  done
+}
 default_network() { adb shell dumpsys connectivity | grep -m1 -o 'Active default network: [0-9]*' | tr -d '\r' || true; }
 
 # One visit: the page's gestures, a shot, the app sent away to Settings and brought back, its return gesture, a shot.
@@ -72,6 +84,7 @@ visit() {
   local stem="$LABEL-$round-$name"
   adb shell svc wifi enable
   adb shell am force-stop "$PKG"
+  clear_dialogs
   adb shell run-as "$PKG" sh -c "'rm -f files/*'" || true
   adb logcat -c || true
   adb shell "am start -W -n $PKG/.WholeActivity --es page '$page' --es wtExact https://$WT_HOST:$EXACT_PORT/ $*" >/dev/null

@@ -18,11 +18,20 @@ async function until(test, ms) {
   for (const end = performance.now() + ms; performance.now() < end; await sleep(100)) if (test()) return true;
   return false;
 }
-/** Settled: the slice under the hand painted (its number without "· …") and no message either way for 500 ms; at most 30 s. */
-async function quiet() {
+/**
+ * Settled, from log entry `from` on: the slice under the hand painted (its number without "· …"), a `shown` back for each
+ * show and display sent, or 3 s with none, and no message either way for 500 ms; at most 30 s.
+ */
+async function quiet(from = log().length) {
   const settled = () => !$("number").textContent.endsWith("…");
-  for (let k = 0, at = -1, since = performance.now(); k < 300 && (performance.now() - since < 500 || !settled()); k++, await sleep(100)) {
+  const owed = () => {
+    const part = log().slice(from);
+    return part.filter((m) => m.way === "sent" && (m.kind === "show" || m.kind === "display")).length > part.filter((m) => m.kind === "shown").length;
+  };
+  for (let k = 0, at = -1, since = performance.now(); k < 300; k++, await sleep(100)) {
     if (log().length !== at) (at = log().length), (since = performance.now());
+    const still = performance.now() - since;
+    if (still >= 500 && settled() && (!owed() || still >= 3000)) return;
   }
 }
 
@@ -31,7 +40,7 @@ async function gesture(name, act) {
   globalThis.driveAt = name;
   const from = log().length;
   await act();
-  await quiet();
+  await quiet(from);
   const part = log().slice(from);
   const by = {};
   for (const m of part) {
