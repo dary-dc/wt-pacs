@@ -1,0 +1,9 @@
+Starting: Intent { cmp=net.wtpacs.composeapp/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: net.wtpacs.composeapp/.MainActivity
+TotalTime: 1874
+WaitTime: 1884
+Complete
+  mCurrentFocus=Window{1c82a12 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+  mFocusedApp=ActivityRecord{22996511 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t6}

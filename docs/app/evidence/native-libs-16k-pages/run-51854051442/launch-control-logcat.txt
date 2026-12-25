@@ -1,0 +1,2 @@
+12-25 22:17:08.401   730   741 I system_server: Background concurrent copying GC freed 17MB AllocSpace bytes, 48(1616KB) LOS objects, 41% free, 34MB/58MB, paused 21.073ms,52us total 1.208s
+12-25 22:17:09.034   730   753 W AppWarnings: Showing PageSizeMismatchDialog for package net.wtpacs.composeapp

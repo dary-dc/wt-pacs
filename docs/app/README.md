@@ -66,6 +66,10 @@ Every need of today's page is met in Android's WebView from 120 and WKWebView on
 Nothing is eliminated: each constraint found fixes where the work goes, not whether the way can be built (*WA* §The
 answer).
 
+Every native library of ours in an Android trial is built by NDK r28, so it loads on 16 KB pages (Android 15 on; Google
+Play refuses updates that do not from 2027-02-01), and each trial's job refuses an APK that does not, by the library's
+name: [`evidence/native-libs-16k-pages.md`](evidence/native-libs-16k-pages.md) (*measured* on a 16 KB emulator).
+
 ## Decided
 
 Nothing yet.

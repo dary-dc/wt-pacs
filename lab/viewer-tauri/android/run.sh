@@ -31,6 +31,7 @@ if [[ ! -f $apk ]]; then
   (cd "$APP" && $TAURI android build --ci --debug --apk --target x86_64)
   mkdir -p "$OUT/build" && cp "$(find "$APP/gen/android/app/build/outputs/apk" -name '*.apk' | head -1)" "$apk"
 fi
+python3 -I "$ROOT/lab/devices/aligned_16k.py" "$apk"
 adb install -r "$apk" >/dev/null
 
 # Waits up to $2 seconds for the app's $1.json and prints it, or its last progress and the sockets as a timeout.

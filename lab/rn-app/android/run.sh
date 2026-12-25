@@ -14,6 +14,7 @@ source "$HERE/../serve.sh"
 trap 'kill "$SERVED" 2>/dev/null || true; adb shell svc wifi enable || true' EXIT
 serve "$SBND" "$METADATA" "$OUT/host" 10.0.2.2
 (cd "$HERE" && $GRADLE assembleRelease)
+python3 -I "$ROOT/lab/devices/aligned_16k.py" "$HERE/app/build/outputs/apk/release/app-release.apk"
 adb install -r "$HERE/app/build/outputs/apk/release/app-release.apk" >/dev/null
 
 has() { [[ "$(adb shell "run-as $PKG test -e files/$1 && echo yes" 2>/dev/null | tr -d '\r')" == yes ]]; }
