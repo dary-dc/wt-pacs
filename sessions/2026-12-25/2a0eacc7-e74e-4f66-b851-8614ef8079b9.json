@@ -1,10 +1,10 @@
 {
- "input": 648,
- "read": 51092732,
+ "input": 656,
+ "read": 51937224,
  "w5m": 0,
- "w1h": 771324,
- "out": 173683,
- "requests": 237,
+ "w1h": 778188,
+ "out": 176577,
+ "requests": 240,
  "side_requests": 0,
  "start_load": 30082,
  "peak_context": 366522,
@@ -18,20 +18,20 @@
    "cause": "idle>1h"
   }
  ],
- "usd_list": 37.6049,
+ "usd_list": 38.1682,
  "unpriced_requests": 0,
  "models": [
   "claude-opus-5-6"
  ],
  "first": "2026-12-25T13:49:27.034Z",
- "through": "2026-12-25T22:02:57.620Z",
+ "through": "2026-12-25T22:03:49.757Z",
  "session_id": "2a0eacc7-e74e-4f66-b851-8614ef8079b9",
- "line": "usage: 237 requests (0 subagent), read 51093k, write 0 5m + 771k 1h, input 648, output 174k, start load 30k, peak context 367k, 1 misses (172k rewritten), 16 waits over 5 min, 1 compactions, ~$37.60 at list price, claude-opus-5-6, through 2026-12-25 22:02 UTC",
+ "line": "usage: 240 requests (0 subagent), read 51937k, write 0 5m + 778k 1h, input 656, output 177k, start load 30k, peak context 367k, 1 misses (172k rewritten), 16 waits over 5 min, 1 compactions, ~$38.17 at list price, claude-opus-5-6, through 2026-12-25 22:03 UTC",
  "branch": "claude/work-ledger",
  "remote_session": "",
  "account": "",
  "allowance": {
-  "utc": "2026-12-25T22:03:14Z",
+  "utc": "2026-12-25T22:04:02Z",
   "seven_day_pct": 28,
   "seven_day_resets_at": 1798516800,
   "five_hour_pct": 78,
@@ -41,12 +41,12 @@
   "warm": true,
   "caching_observed": true,
   "ttl": "1h",
-  "expires_at": 1798239776,
-  "requests": 237,
+  "expires_at": 1798239828,
+  "requests": 240,
   "misses": 1,
   "expected_rebuilds": 1,
-  "hit_ratio": 0.9851156578470013,
-  "cache_write_tokens": 771324,
+  "hit_ratio": 0.9852256810959421,
+  "cache_write_tokens": 778188,
   "miss_recache_tokens": 171523,
   "last_miss_at": 1798216627,
   "last_miss_cause": {
@@ -57,6 +57,6 @@
   "miss_causes": {
    "ttl_expired_1h": 1
   },
-  "recache_tokens_if_cold": 279768
+  "recache_tokens_if_cold": 286632
  }
 }
