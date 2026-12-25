@@ -4,6 +4,23 @@ heartbeat: 2026-12-25 13:19 UTC
 by: UYvYqZzq
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: the blocks a reader can meet (a lost link, a bad file, a refused session, a slow disk) that no
+reader's run reached, each either reached by a test or given a reason it cannot be.
+1. Server: `cargo test` of `series-server` and `common/` (default features) built with `-C instrument-coverage`, as
+   PR 858's server rows were; `llvm-cov export` gives the lines no test reaches. Out of scope by the brief: lab arms
+   and second ways behind flags nothing sets (PR 858's 322 lines), the bundle writer, the 8 dead lines.
+2. Page: the client's node tests and the gate's browser checks under `lab/coverage/browser-coverage.cjs` (PR 858's
+   tool); visit 1 already is `run_check.sh`, so its unrun functions are the page's list; keep the reader-met ones.
+3. Each remaining block, read: the smallest test through an existing lever (the store's `force_pool_reads`/levers,
+   the transport's test hooks, a crafted file, a dropped connection) or a reason, then a line in
+   `docs/queue/what-stays-list.md`. No new lever in the product. Each new test mutated (break the code, see it fail).
+4. Page `docs/what-the-product-runs.md` section or its own evidence file on `claude/code-not-run-is-tested`
+   (from `claude/release-v0`, with PR 858's branch merged for its tools), raw rows committed; gate; draft PR.
+Options, simplest first: tests only where an existing lever reaches the block; else a reason. Checked by mutation and a
+second coverage run with the new tests.
+
 ## Resume
 
 2026-12-25 13:19 UTC: claimed. Next: the brief.
