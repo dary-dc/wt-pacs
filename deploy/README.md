@@ -223,7 +223,7 @@ digest its metadata carries, so *exact* is a byte check, not a look.
 * **A page refused while others read**, `$D logs server` showing `session refused: the admission bound is reached`:
   the server admits 256 sessions in all and, once 128 are open, 16 from one client address (`--max-sessions`,
   `--max-sessions-per-address`; [`../docs/WIRE.md`](../docs/WIRE.md) §How many sessions a server admits), a session a
-  series open. The 16 is shared by everyone behind one public address (a household's or an office's NAT, a carrier's), and a tab closed abruptly (a
+  series open. Once 128 are open, the 16 is shared by everyone behind one public address (a household's or an office's NAT, a carrier's), and a tab closed abruptly (a
   killed tab, a phone off the network) keeps its place until the server sees the session idle: over WebTransport the
   QUIC idle timeout (`--max-idle-timeout-ms`, [`../docs/defaults.md`](../docs/defaults.md)); over the WebSocket through
   nginx, not measured.
