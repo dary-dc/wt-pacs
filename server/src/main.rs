@@ -135,7 +135,7 @@ mod tests {
             &["--force-pool-reads"][..], &["--hold-sessions"], &["--stall-after-bytes", "1"], &["--segmentation-offload", "false"],
             &["--send-window-follows-cwnd"],
             &["--advise-tile-names"], &["--fill-resumes-after-asks"],
-            &["--send-window-bytes", "1"], &["--want-skips-open"], &["--initial-rtt-ms", "5"],
+            &["--send-window-bytes", "1"], &["--want-skips-open"], &["--begin-under-cwnd"], &["--initial-rtt-ms", "5"],
         ];
         for flag in flags {
             assert!(Args::try_parse_from([&["series-server", "--series", "s.sbnd"], flag].concat()).is_err(), "{flag:?} parsed");
@@ -162,7 +162,7 @@ mod tests {
             "--force-pool-reads", "--hold-sessions", "--stall-after-bytes", "7", "--segmentation-offload", "false",
             "--send-window-follows-cwnd",
             "--advise-tile-names", "--fill-resumes-after-asks",
-            "--send-window-bytes", "1", "--want-skips-open", "--initial-rtt-ms", "5",
+            "--send-window-bytes", "1", "--want-skips-open", "--begin-under-cwnd", "--initial-rtt-ms", "5",
         ];
         let lab = LabLevers {
             force_pool_reads: true,
@@ -174,6 +174,7 @@ mod tests {
             fill_resumes_after_asks: true,
             send_window_bytes: Some(1),
             want_skips_open: true,
+            begin_under_cwnd: true,
             initial_rtt_ms: Some(5),
         };
         let args = parse(&flags);

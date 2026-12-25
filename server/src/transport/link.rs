@@ -91,6 +91,18 @@ impl Link {
         }
     }
 
+    /// Lab only: how long the next frame waits under `--begin-under-cwnd`; `None` begins it now.
+    #[cfg(feature = "lab-levers")]
+    pub(crate) fn begin_after(&self) -> Option<std::time::Duration> {
+        match self {
+            Self::Quic { connection, lab, .. } if lab.under_cwnd => {
+                let quic = connection.quic();
+                crate::transport::lab_levers::begin_after(quic.unsent_stream_bytes(), quic.stats().path.cwnd, quic.rtt())
+            }
+            _ => None,
+        }
+    }
+
     /// `body` is the whole codestream in the reader's own buffer; quinn keeps it until the
     /// peer acknowledges it and the pool gets it back. `media/frame_pool.rs`.
     pub(crate) async fn send_frame(&mut self, idx: u32, body: Bytes, ask: bool) -> Result<()> {

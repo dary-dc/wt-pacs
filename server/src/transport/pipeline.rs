@@ -35,6 +35,12 @@ pub(crate) trait FramePipeline: Send {
 
     /// However the session ended. `Link::finish`.
     async fn finish(&mut self);
+
+    /// Lab only: how long before the next frame may be begun; `None` now. `Link::begin_after`.
+    #[cfg(feature = "lab-levers")]
+    fn begin_after(&self) -> Option<std::time::Duration> {
+        None
+    }
 }
 
 pub(crate) struct ProductPipeline {
@@ -154,6 +160,11 @@ impl FramePipeline for ProductPipeline {
 
     async fn finish(&mut self) {
         self.link.finish().await;
+    }
+
+    #[cfg(feature = "lab-levers")]
+    fn begin_after(&self) -> Option<std::time::Duration> {
+        self.link.begin_after()
     }
 }
 
@@ -284,6 +295,11 @@ impl<P: FramePipeline> FramePipeline for RecordedPipeline<P> {
 
     async fn finish(&mut self) {
         self.inner.finish().await;
+    }
+
+    #[cfg(feature = "lab-levers")]
+    fn begin_after(&self) -> Option<std::time::Duration> {
+        self.inner.begin_after()
     }
 }
 

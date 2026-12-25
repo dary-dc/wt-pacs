@@ -43,6 +43,10 @@ pub struct LabLevers {
     /// docs/design/evidence/list-without-a-hold.md
     #[arg(long, default_value_t = false)]
     pub want_skips_open: bool,
+    /// Lab only: a frame is begun only while the connection's unsent stream bytes are under its congestion window.
+    /// docs/design/evidence/list-with-a-bound.md §3
+    #[arg(long, default_value_t = false)]
+    pub begin_under_cwnd: bool,
     /// Lab only: the RTT assumed before the first sample, which sets the first probe timeout; quinn's own is 333 ms.
     #[arg(long, value_name = "MS")]
     pub initial_rtt_ms: Option<u64>,
@@ -60,6 +64,7 @@ impl Default for LabLevers {
             fill_resumes_after_asks: false,
             send_window_bytes: None,
             want_skips_open: false,
+            begin_under_cwnd: false,
             initial_rtt_ms: None,
         }
     }
@@ -82,6 +87,7 @@ impl LabLevers {
         sessions.lab.stall = self.stall_after_bytes;
         sessions.lab.fill_resumes = self.fill_resumes_after_asks;
         sessions.lab.skips_open = self.want_skips_open;
+        sessions.lab.under_cwnd = self.begin_under_cwnd;
         sessions
     }
 
@@ -101,6 +107,7 @@ pub(crate) struct SessionLevers {
     pub(crate) cwnd_follows: bool,
     pub(crate) fill_resumes: bool,
     pub(crate) skips_open: bool,
+    pub(crate) under_cwnd: bool,
 }
 
 impl SessionLevers {
@@ -110,7 +117,12 @@ impl SessionLevers {
     }
 
     pub(crate) fn link(&self, store: &FrameStore) -> LinkLevers {
-        LinkLevers { stall_left: self.stall, cwnd_ahead: self.cwnd_ahead(store), open: self.skips_open.then(OpenFrames::default) }
+        LinkLevers {
+            stall_left: self.stall,
+            cwnd_ahead: self.cwnd_ahead(store),
+            open: self.skips_open.then(OpenFrames::default),
+            under_cwnd: self.under_cwnd,
+        }
     }
 }
 
@@ -122,6 +134,7 @@ pub(crate) struct LinkLevers {
     /// The send window is set to cwnd + this before each frame.
     cwnd_ahead: Option<u64>,
     pub(crate) open: Option<OpenFrames>,
+    pub(crate) under_cwnd: bool,
 }
 
 /// A session's frames from their first byte written until the peer has acknowledged all of the stream, or stopped it;
@@ -180,6 +193,14 @@ impl LinkLevers {
     }
 }
 
+/// `None` begins the next frame now; else the time the link takes to send the unsent bytes over `cwnd`, at least 1 ms.
+pub(crate) fn begin_after(unsent: u64, cwnd: u64, rtt: Duration) -> Option<Duration> {
+    if unsent < cwnd {
+        return None;
+    }
+    Some(rtt.mul_f64((unsent - cwnd) as f64 / cwnd.max(1) as f64).max(Duration::from_millis(1)))
+}
+
 /// The envelope's first `budget` bytes as head and body, and whether that is all of it.
 fn within(head: Bytes, body: Bytes, budget: usize) -> (Bytes, Bytes, bool) {
     let whole = budget >= head.len() + body.len();
@@ -210,6 +231,9 @@ pub(super) fn apply(mut config: ServeConfig) -> ServeConfig {
     }
     if lab.want_skips_open {
         warn!("--want-skips-open: a want skips frames still open; a lab flag, not a deployment one");
+    }
+    if lab.begin_under_cwnd {
+        warn!("--begin-under-cwnd: a frame waits while the unsent bytes reach cwnd; a lab flag, not a deployment one");
     }
     if let Some(ms) = lab.initial_rtt_ms {
         warn!(ms, "--initial-rtt-ms: a lab flag, not a deployment one");
@@ -243,5 +267,16 @@ mod tests {
         assert_eq!(cut(12), (8, 4, true));
         assert_eq!(cut(11), (8, 3, false));
         assert_eq!(cut(5), (5, 0, false));
+    }
+
+    /// Under `--begin-under-cwnd` a frame is begun only while the unsent bytes are under cwnd; at or over it, it waits
+    /// the time the excess takes at cwnd a round trip, at least 1 ms.
+    #[test]
+    fn a_frame_waits_while_the_unsent_bytes_reach_the_congestion_window() {
+        let rtt = Duration::from_millis(150);
+        assert_eq!(begin_after(0, 100_000, rtt), None);
+        assert_eq!(begin_after(99_999, 100_000, rtt), None);
+        assert_eq!(begin_after(100_000, 100_000, rtt), Some(Duration::from_millis(1)));
+        assert_eq!(begin_after(300_000, 100_000, rtt), Some(Duration::from_millis(300)));
     }
 }
