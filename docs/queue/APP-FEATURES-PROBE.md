@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 23:06 UTC
-heartbeat: 2026-12-25 00:01 UTC
+heartbeat: 2026-12-25 00:07 UTC
 by: PQaZvXFY
 outputs: claude/app-features-by-route 045b39519
 
 ## Resume
 
+2026-12-25 00:07 UTC: 00:33 waiting on run 51690580765 (5b981bd10) for the iOS rows; Android counted already. Next: probe/51690580765/ios/, results in probe.md, §7 in features-by-route.md, line doc, a row for §6 items 11-13 (added after the protocol), draft PR
 2026-12-25 00:01 UTC: 00:20 Android counted (51687240464, probe/51687240464/android/). iOS of that run stopped in round 1 on a simctl timeout (kept as setup, probe/setup-51687240464-ios/); Safari 26.5's WebTransport refused against aioquic: diagnostics added 5b981bd10. iOS counted run = the run at 5b981bd10. Next: wait, copy features-ios to probe/<run>/ios/, results
 2026-12-24 23:55 UTC: 00:08 Android rows of 51687240464 pushed (e4267e7fa, probe/51687240464/android/); iOS job still running. Next: its artifact features-ios to probe/51687240464/ios/, then results
 2026-12-24 23:50 UTC: 23:58 run 51687240464 at 4e80c0aac still running (Android on the snapshot, iOS rounds); next as before
