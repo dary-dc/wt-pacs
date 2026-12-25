@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 14:49 UTC
-heartbeat: 2026-12-25 15:27 UTC
+heartbeat: 2026-12-25 15:56 UTC
 by: PmZMdCUb
 outputs: (none yet)
 
 ## Resume
 
+2026-12-25 15:56 UTC: Second setup run (51807044617): Android ran end to end; picture through 100 %, both mutants killed; found the native session's idle timeout closing the view after the fill (lossless hung 'fetching'), fixed by redial in whole.rs; iOS failed to compile (fixed db11e6e15). Next: the setup run at 87bab4ec1, then the counted run.
 2026-12-25 15:27 UTC: Setup run 51805202748 failed at site.sh (relative metadata path after cd), fixed in fb96c712c; setup run CI 51807044617 at fb96c712c (both systems). Next: read it (gh api runs/51807044617/jobs; artifacts under-page-whole-android, -ios), fix, then the counted run without [setup].
 2026-12-25 15:15 UTC: Protocol pushed at 6a2a73422 (docs/native/evidence/under-page-whole.md). Setup runs: CI 51805202748 (Android, 667315e0b), 51805459425 (iOS+Android, 3487c1e84). Next: read their jobs' logs/artifacts (gh api runs/<id>/jobs, artifacts), fix, then a counted run (commit without [setup]); then Results, the native design's line, the line doc, a draft PR into claude/paint-under-page-android.
 2026-12-25 15:13 UTC: Android setup run CI 51805202748 at 667315e0b (WholeActivity, whole.sh, whole/verdict.py, workflow under-page-whole.yml). Next: read its result (gh api runs/51805202748), write ios/Whole.swift + ios/whole.sh + the workflow's ios job, then the protocol in docs/native/evidence/under-page-whole.md before the counted run.
