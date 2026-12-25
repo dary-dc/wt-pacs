@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 02:43 UTC
-heartbeat: 2026-12-25 04:37 UTC
+heartbeat: 2026-12-25 04:47 UTC
 by: h7xBEcXJ
-outputs: claude/one-downloader cf557c05a, draft PR 861
+outputs: claude/one-downloader 0b60460c02, draft PR 861
 
 ## Resume
 
@@ -20,3 +20,12 @@ outputs: claude/one-downloader cf557c05a, draft PR 861
 2026-12-25 02:43 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 12-25. Not fine: the step is not shown a tie. claude/one-downloader 0b60460c02, draft PR 861 into claude/release-v0, not merged.
+Built from the release's tip 2b7610d05: one downloader as the only way (second downloader, its session, its exact transport fetch removed; +161 -71 code lines), exact frames kept in the view's cache, ?exact= coded as the view's path (/id/ hex, which the trial missed), a dialling link names the exact series, the demo's pair from one --root server; PR 852's quinn-proto patch with its test (patch removed: 38, 40 of 48 fill streams begun, red).
+Measured (pre-registered 299731914 before the first visit; one 4-vCPU container, headless Chromium, software decode, the link relay, dbts_b1 nearby; 12 rounds, 96 visits, 25 void): against the release, first picture tie on LTE and LOSS; Lossless on a press faster (-68 ms LTE, -1446 ms LOSS); jump tie or better (-22, -681 ms); bytes sent a byte needed 1.0198 vs 1.0204 (LTE), 1.031 vs 1.578 (LOSS); the step +7 [-31, +49] ms LTE, -12 [-43, +33] LOSS, over its 19-20 ms margin: not shown a tie.
+Rig deviation: the relay prints no last_full, so bytes are read with fillDone alone (bytes.py).
+Defect found by the page check and fixed (91e92f6f4): a lossless frame lost with its session was failed as a refusal (2 of 3 reconnects); now asked again, test aLostExactAskIsAskedAgain, mutant red; page check 6 of 6. QUIC, WebSocket, an older server (refuses the press by name) and the demo's check pass.
+Gate OK in 1028 s at cf557c05a (docker, nginx, netem, lavapipe, PyYAML skipped by name); CI did not run.
+Appended DOWNLOADER-STEP-TIE and its review: the step alone, five a visit, before the merge.
+For the owner: one downloader brings the lossless frame sooner (much sooner on a lossy link), jumps as fast or faster, opens as fast and sends fewer bytes; the code is simpler. The only reading not proven equal is the time to show the next slice, which differed by a few milliseconds either way with too much noise to call; a short measurement of that alone is queued, and the merge waits for it.
