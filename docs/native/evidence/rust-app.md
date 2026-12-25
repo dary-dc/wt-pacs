@@ -151,9 +151,40 @@ with a finger on the Android emulator did not move it, though tapping it did. We
 so a follow-up task will find out. Until it is settled, an all-Rust app is a real route, not a wish, but not yet shown
 to be usable for scrolling through a series on Android. Nothing here says how fast it is on a real phone.
 
+## The drag on Android (protocol pushed 2026-12-25 20:40 UTC, before the counted run)
+
+**Decides** whether an all-Rust app's screens are usable on Android. Outcomes: (a) the cause is ours (the window's
+30 ms tick, a paint on the UI thread, where the press lands): fixed in `lab/rust-app/`, the drag then checked as the
+trial's; (b) the toolkit's touch path: the line named with its version, and what a Slint app must do instead; (c) the
+emulator's input only: shown by a second input source.
+
+**The path, read in the sources (S4, S5; theory).** The backend turns each `MotionEvent` into a touch event of Slint's
+(`MotionAction::Move` → `TouchPhase::Moved`, with the event's history); one finger becomes a mouse press, moves and a
+release (`i-slint-core` `input.rs`, `process_moved`: "if self.primary_touch_id == Some(id) { events.push(MouseEvent::Moved
+{ ... }) }"). The slider (`common/slider-base.slint`, the `fluent` style its build compiles by default) jumps only on a
+press off its thumb, "if (!root.handle-has-hover) { root.set-value(...) }", and follows a move only while its
+`TouchArea` holds the grab: "moved => { ... root.set-value(self.pressed-value + ... (touch-area.mouse-x -
+touch-area.pressed-x) ...) }". So a swipe that starts on the thumb moves nothing at the press and everything after it;
+one that starts on the track jumps at the press, then follows. Nothing read drops moves.
+
+**Predictions.** If the path is as read, each arm ends near three quarters of the series (index ≈ 41 of 55) and the rows
+hold one pointer row per delivered move. Refuted by: (a) pointer rows during the swipe but the value fixed (the slider's
+logic, or our handler); (b) no pointer rows after the press while the system sent moves (the backend or the core); (c)
+`input swipe` fails and `input motionevent` passes (the emulator's injection).
+
+**Arms** (`lab/rust-app/android/run.sh` `drags`, in the plain visit only, after the trial's steps): each from a reset
+tap at the track's left end, to three quarters of the track, from the thumb's centre or from a quarter of the track;
+`input swipe` over 200, 800 or 3 000 ms, or `input motionevent` DOWN, eight MOVEs 0 or 0.3 s apart, UP; ten arms in
+the order `random.Random(1225)` gives. **Measured in each:** the pointer positions Slint gives the slider's parent (a
+`TouchArea` over the controls, rows only, `pointer`), the `moved` rows, the frame painted last. **Fixtures:** the
+trial's (`dbts_a1`, 56 frames; one API 36 x86_64 emulator, SwiftShader, on a GitHub Linux runner). Behaviour only.
+
 ## Sources (fetched 2026-12-25 UTC)
 
 * S1: Slint, iOS platform guide, `docs/astro/src/content/docs/guide/platforms/mobile/ios.mdx` at tag `v1.19.1`
   (raw.githubusercontent.com/slint-ui/slint).
 * S2: Slint's `slint::android` module, docs.rs/slint/latest/slint/android.
 * S3: `i-slint-backend-android-activity` 1.19.1 from crates.io: `build.rs` and `java/SlintAndroidJavaHelper.java`.
+* S4: `i-slint-backend-android-activity` 1.19.1 from crates.io: `androidwindowadapter.rs` (`process_inputs`, `MotionAction::Move`).
+* S5: `i-slint-core` 1.19.1 and `i-slint-compiler` 1.19.1 from crates.io: `input.rs` (`TouchState::process_moved`),
+  `items/input_items.rs` (`TouchArea`), `widgets/common/slider-base.slint`, `typeloader.rs` (the default style, "fluent").
