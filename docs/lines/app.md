@@ -59,8 +59,8 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   the page kept first on an iPhone, provisional; `claude/app-routes-without-link`, PR 848, a draft into `claude/app-options`;
   its review's four blockers fixed in place, the fix's review next.
 * **Every channel on computers** (2026-12-25): [`../app/evidence/channels-desktop.md`](../app/evidence/channels-desktop.md),
-  read: Electron, WebView2, WKWebView on macOS, CEF, Tauri, Qt, Compose for desktop; `claude/channels-desktop`, a draft
-  PR into `claude/page-native-channels`; its review next, then the joined page.
+  read: Electron, WebView2, WKWebView on macOS, CEF, Tauri, Qt, Compose for desktop; `claude/channels-desktop`, draft
+  PR 875 into `claude/page-native-channels`; its review next, then the joined page.
 * **Every way the page and a native part talk** (2026-12-25): the same page's §7, every channel on Android and iOS,
   what the web view does with no part, and messages only (K-h) placed in the order; read and theory;
   `claude/page-native-channels`, PR 853, a draft into `claude/app-routes-without-link`; its review's two blockers fixed (the iOS order, the missing channels), the fix's review next. Owed: K-h's
