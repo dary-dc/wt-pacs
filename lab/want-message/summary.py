@@ -30,12 +30,13 @@ def measures(r):
 
 rows = [json.loads(line) for line in open(sys.argv[1])]
 cells = defaultdict(lambda: defaultdict(list))
-bad = defaultdict(int)
+bad, failed = defaultdict(int), defaultdict(int)
 for r in rows:
     # A tally of fewer bytes than the downloader took is another session's.
     if r.get("error") or r.get("void") or not r.get("written") or len(r["written"]) > 1 \
             or r["written"][0]["bytes"] < r["telemetry"]["arrivals"]["bytes"]:
         bad[(r.get("fixture", "dbts_b1"), r["link"], r["cell"], r["arm"])] += 1
+        failed[(r.get("fixture", "dbts_b1"), r["link"], r["cell"], r["arm"])] += bool(r.get("error"))
         continue
     cells[(r.get("fixture", "dbts_b1"), r["link"], r["cell"])][r["arm"]].append(measures(r))
 
@@ -63,8 +64,8 @@ for (fixture, link, cell), arms in sorted(cells.items()):
             (f"a step over 3 s where {best} has none", m["I"]["over 3 s"] > 0 and m[best]["over 3 s"] == 0),
             ("the sum over A*'s by 10 %", m["I"]["wait"] > 1.1 * m["A*"]["wait"]),
             ("messages up over A's", cell == "RETURN" and "A" in m and m["I"]["messages"] > m["A"]["messages"]),
-            ("a visit failed", bad[(fixture, link, cell, "I")] > 0),
+            ("a visit failed", failed[(fixture, link, cell, "I")] > 0),
         ) if hit]
         print(f"{'':10} I: {'refuted: ' + '; '.join(refuted) if refuted else 'not refuted'}")
-for k, n in sorted(bad.items()):
+for k, n in sorted((k, n) for k, n in bad.items() if n):
     print("left out (error, VOID or no tally):", *k, n)
