@@ -297,3 +297,41 @@ that also counts packet headers and every resent packet since the visit began, s
 believed nothing was waiting and stopped holding back. It now asks the network library directly for the bytes it holds
 unsent, which counts neither. One test run a link showed the reading exact: zero when nothing waits, and, with nothing
 holding the server back, 7 to 9.6 MB waiting at each new image, the thing the bound is there to stop.
+
+## 8 · Results, first set: RETURN and SCROLL, and the `bbr` leg (before the release merge)
+
+**Measured**, 2026-12-25, by LIST-BOUNDED-TRIAL; rig at `01b129268` (the bound `--begin-under-cwnd` at `7a84210ac`
+with its timer, the opening want on the dial `?want=` at `3319dbc90`, the closed-session fix at its next commit); one
+4-core cloud container, headless Chromium, one userspace relay at 20 Mbit/s each way, 170-packet queue, no loss; `dbts_b1`'s
+50 sizes as padded HTJ2K. A stand-in for a phone's link: no time here is a phone's. Arms A4 (`askDepth` 4), A839 (the
+depth by the link, PR 839 in this tree), L; all under `bbr-bound`; 10 rounds in `lab/order.mjs`'s order; rows
+[`rows/bounded-steps.jsonl`](../../../lab/want-message/rows/bounded-steps.jsonl) (120 visits),
+`bounded.py`'s table; intervals as `interval.py`'s (20 000 resampled medians, seed 1). These rows predate the
+requeue patch and compare only among themselves (§5, *Build needed*).
+
+| link, cell | slowest step, ms: A4 / A839 / L | L ÷ the better, slowest (95 %) | sum, L ÷ A839 (95 %) | first picture, ms: A4 / A839 / L |
+| --- | --- | --- | --- | --- |
+| r40 RETURN | 980 / 978 / 958 | 0.981 (0.933–1.144) | 1.008 (0.998–1.025) | 1 952 / 1 680 / 1 950 |
+| r40 SCROLL | 976 / 860 / 1 016 (n 8) | **1.182 (1.059–1.221)** | 0.998 (0.993–1.010) | 1 932 / 1 686 / 1 940 |
+| r150 RETURN | 1 106 / 1 162 / 1 200 | 1.085 ÷ A4 (0.969–1.157) | 1.000 (0.989–1.019) | 5 322 / 4 452 / 4 810 |
+| r150 SCROLL | 1 180 / 1 248 / 1 220 | 1.034 ÷ A4 (0.964–1.071) | 1.001 (0.993–1.003) | 5 363 / 4 376 / 4 818 |
+
+**Against §4's predictions.** RETURN and SCROLL tie on the sum in every cell, as predicted (0.98–1.01). The slowest
+step ties at r150 SCROLL; r40 RETURN and r150 RETURN straddle 1.10, so each is owed 6 more rounds (§5). **Miss, r40
+SCROLL:** L's slowest step is 1.18 × A839's. Explained from the logs: two L visits (rounds 0 and 7) re-dialled after 3 s
+of silence; the bound's timer, read once, overslept when cwnd grew back after a loss (§3's correction). The two visits are
+left out by the tally rule (the server's tally is the first session's) and named here: they are **stalls**, which §5
+counts against L, caused by its build. Re-checked once for losing to its build: the bound is now read every 1 ms; that
+recheck runs in the second set. x is 1.000 in every arm; no frame owed and never landed in a counted visit; written ÷
+taken 1.094 for A4 and A839 on RETURN, 1.000 for L. **The first picture:** A839's is 270 ms (r40) and 360–440 ms (r150)
+earlier than both A4's and L's, more than one RTT, the same for A4 as for L, so the page's start, not the list's
+message; not explained, named.
+
+**The `bbr` leg** (r150 JUMP and SCROLL, A839 and L under the default `bbr`, 4 rounds; rows
+[`rows/bounded-bbr.jsonl`](../../../lab/want-message/rows/bounded-bbr.jsonl)): JUMP A839 3 466, L 3 841 ms; SCROLL
+slowest 2 446 and 2 638 ms; the relay dropped 49–132 thousand datagrams a visit. Under `bbr-bound` the same JUMP took
+about 1.0 s in every arm (`rows/bounded-check.jsonl`, n = 1 an arm, not counted): §4's 3.5 s for A was the overrun,
+not what was begun ahead. The JUMP cell as written jumps half a second after the window's fill, when nothing is begun.
+
+**Not run yet:** JUMP, BURST and SMALL with all six arms (A4, A\*-bound for A + 839 on the merged tree, L, B, R, LR), on
+the merged tree (`6b1fa3d31`); R and LR are not built; G8 is not built (no coded-group series in the rig). No verdict.
