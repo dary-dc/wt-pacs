@@ -63,8 +63,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **A vanished WebSocket reader** (#779, #781): back in 31 s with `TCP_USER_TIMEOUT` 30 s (**measured**,
   `claude/ws-dead-reader-run` §7.1); 12 s behind nginx.
 * **T7** host networking in the deploy: decided 2026-12-22 by a CI runner's check (#608, gathered in #624;
-  [`../transport/evidence/rootless-publish.md`](../transport/evidence/rootless-publish.md)). Owed if ever wanted: the
-  rate between 218 Mbit/s and 0.8 Gbit/s where tap drops begin.
+  [`../transport/evidence/rootless-publish.md`](../transport/evidence/rootless-publish.md)). Owed if wanted: where tap
+  drops begin, 218 Mbit/s–0.8 Gbit/s.
 * **The messages** (12-24): a frame asked again is sent again; `end_session` out, `fill_ended` in (#763, #667); judged
   by our metrics, neither chosen (A held best, its hold tuned); the ideal, ranges unheld on
   `stopped()`, a want when owed again, a skip re-sent; trial owed ([`../design/protocol-metrics.md`](../design/protocol-metrics.md); #826).
@@ -92,7 +92,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
 * **The want on the wire** (#812, lab key): +50/−142 client, +41/−117 server; at its best 1.00–1.01 × bytes in A+'s time
   (**measured**, [`want-on-the-wire.md`](../transport/evidence/want-on-the-wire.md)).
-* **Not read**: the lab host's `-stats` path rows; `lab/host/arms.sh` (nothing run on it).
+* **Not read**: the lab host's `-stats` path rows; `lab/host/arms.sh` (none run).
 
 * **The stall at a reading pace** (#668, reviewed, gathered in #679): [`../transport/evidence/stall-at-a-reading-pace.md`](../transport/evidence/stall-at-a-reading-pace.md).
   Owed separately: why a viewer started under blackouts hangs silently (5 of 13 `release` starts).
