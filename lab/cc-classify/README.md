@@ -4,6 +4,10 @@ Queue row 212 (CCMEASURE) of [`docs/av1/queue.md`](../../docs/av1/queue.md): the
 [`docs/transport/transport-conclusions.md`](../../docs/transport/transport-conclusions.md) §1 *Beyond Cubic and BBR*,
 run by a session given only it. The reading is there, under *Measured: CLASSIFY*.
 
+**The server's link to this crate was cut on 2026-12-25** (the owner's yes): no `series-server` since has the
+`lab-classify` feature or `--congestion cubic-classify`. The run below, and the server's half of §Checks, work at
+`9c7399ff8`, the last commit with the link; the crate's own tests run at any commit.
+
 ```bash
 cargo build -p series-server -p pack-series --features series-server/lab-classify && (cd lab && cargo build -p window-harness)   # fq_neighbour_cells.sh builds offline, inside its namespace
 lab/av1/tools/tools.sh && client/decode/wasm/fetch_openjph.sh && client/transport/ts/build.sh

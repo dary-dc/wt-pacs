@@ -475,7 +475,7 @@ docker build -f deploy/Containerfile.prebuilt -t wt-pacs-server "$STAGE"   # the
 
 A flag on `Containerfile` to skip its compile stage would not do: only BuildKit skips an unused stage, and a daemon on
 the legacy builder would compile anyway, unpinned. The binary links glibc, so it must come from that bookworm image.
-A dev server compiled this way is the same command with `--features "telemetry lab-levers lab-classify lab-frame-cache"`.
+A dev server compiled this way is the same command with `--features "telemetry lab-levers lab-frame-cache"`.
 
 ## Dev and prod images
 
@@ -489,7 +489,7 @@ has ended fails so too; run the job again once it has.
 
 | argument | prod (the default) | dev |
 | --- | --- | --- |
-| `SERVER_FEATURES` | empty: `uring` alone | `telemetry lab-levers lab-classify lab-frame-cache`, each off at run time until its variable or flag |
+| `SERVER_FEATURES` | empty: `uring` alone | `telemetry lab-levers lab-frame-cache`, each off at run time until its variable or flag |
 | `WEB_SET` | `product`: `deploy/web-files.sh`'s page files | `dev`: the same files, plus the seven `lab/` modules `client/viewer/head.js`'s lab gate imports, served at `/lab/` |
 
 Both images carry the one view, `client/view/` (the worker decoders), and every transport client
