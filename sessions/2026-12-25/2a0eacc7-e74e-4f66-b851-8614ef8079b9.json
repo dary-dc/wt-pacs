@@ -1,14 +1,14 @@
 {
- "input": 280,
- "read": 23462822,
+ "input": 288,
+ "read": 24131350,
  "w5m": 0,
- "w1h": 481730,
- "out": 83668,
- "requests": 106,
+ "w1h": 482261,
+ "out": 84357,
+ "requests": 108,
  "side_requests": 0,
  "start_load": 30082,
- "peak_context": 333977,
- "idle_over_5m": 7,
+ "peak_context": 334562,
+ "idle_over_5m": 8,
  "compactions": 0,
  "misses": [
   {
@@ -18,35 +18,35 @@
    "cause": "idle>1h"
   }
  ],
- "usd_list": 18.6418,
+ "usd_list": 18.9987,
  "unpriced_requests": 0,
  "models": [
   "claude-opus-5-6"
  ],
  "first": "2026-12-25T13:49:27.034Z",
- "through": "2026-12-25T18:31:51.128Z",
+ "through": "2026-12-25T18:41:44.072Z",
  "session_id": "2a0eacc7-e74e-4f66-b851-8614ef8079b9",
- "line": "usage: 106 requests (0 subagent), read 23463k, write 0 5m + 482k 1h, input 280, output 84k, start load 30k, peak context 334k, 1 misses (172k rewritten), 7 waits over 5 min, 0 compactions, ~$18.64 at list price, claude-opus-5-6, through 2026-12-25 18:31 UTC",
+ "line": "usage: 108 requests (0 subagent), read 24131k, write 0 5m + 482k 1h, input 288, output 84k, start load 30k, peak context 335k, 1 misses (172k rewritten), 8 waits over 5 min, 0 compactions, ~$19.00 at list price, claude-opus-5-6, through 2026-12-25 18:41 UTC",
  "branch": "claude/work-ledger",
  "remote_session": "",
  "account": "",
  "allowance": {
-  "utc": "2026-12-25T18:33:11Z",
+  "utc": "2026-12-25T18:41:49Z",
   "seven_day_pct": 20,
   "seven_day_resets_at": 1798516800,
-  "five_hour_pct": 11,
+  "five_hour_pct": 12,
   "five_hour_resets_at": 1798238400
  },
  "prompt_cache": {
   "warm": true,
   "caching_observed": true,
   "ttl": "1h",
-  "expires_at": 1798227109,
-  "requests": 106,
+  "expires_at": 1798227702,
+  "requests": 108,
   "misses": 1,
   "expected_rebuilds": 0,
-  "hit_ratio": 0.9798699777889441,
-  "cache_write_tokens": 481730,
+  "hit_ratio": 0.9803952636678975,
+  "cache_write_tokens": 482261,
   "miss_recache_tokens": 171523,
   "last_miss_at": 1798216627,
   "last_miss_cause": {
@@ -57,6 +57,6 @@
   "miss_causes": {
    "ttl_expired_1h": 1
   },
-  "recache_tokens_if_cold": 333977
+  "recache_tokens_if_cold": 334562
  }
 }
