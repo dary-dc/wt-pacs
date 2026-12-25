@@ -1,0 +1,66 @@
+client/decode/av1-dav1d.js	38	38	100%	0 never
+client/decode/av1-frame.js	50	36	72%	2 never
+client/decode/av1-payload.js	139	121	87%	3 never
+client/decode/av1-probe.js	4	4	100%	0 never
+client/decode/av1-webcodecs.js	143	133	93%	2 never
+client/decode/av1.js	50	47	94%	2 never
+client/decode/decoder.js	79	65	82%	0 never
+client/decode/depth-cut.browser.mjs	70	0	0%	0 never
+client/decode/depth-cut.js	2	2	100%	0 never
+client/decode/frame-buffer.js	4	4	100%	0 never
+client/decode/htj2k.js	63	34	54%	1 never
+client/decode/wasm-glue.js	34	34	100%	0 never
+client/decode/wasm/dav1d/dav1d.mjs	46	0	0%	0 never
+client/decode/wasm/dav1d/exact.mjs	83	0	0%	0 never
+client/decode/xxh3.js	25	25	100%	0 never
+client/paint/cells.mjs	87	0	0%	0 never
+client/paint/native.mjs	105	0	0%	0 never
+client/paint/paint-worker.js	235	206	88%	3 never
+client/paint/painter-worker.js	17	0	0%	0 never
+client/paint/painter.js	55	0	0%	0 never
+client/paint/reference.js	58	58	100%	0 never
+client/paint/voi.js	56	42	75%	2 never
+client/paint/window.mjs	187	0	0%	0 never
+client/telemetry/attribution.ts (no bundle built)	84	0	0%	0 never
+client/telemetry/clock.ts (no bundle built)	25	0	0%	0 never
+client/telemetry/install.ts (no bundle built)	54	0	0%	0 never
+client/telemetry/parse.ts (no bundle built)	65	0	0%	0 never
+client/telemetry/percentiles.ts (no bundle built)	44	0	0%	0 never
+client/telemetry/proxy.ts (no bundle built)	198	0	0%	0 never
+client/telemetry/report.ts (no bundle built)	180	0	0%	0 never
+client/telemetry/rows.ts (no bundle built)	187	0	0%	0 never
+client/telemetry/session-telemetry.ts (no bundle built)	40	0	0%	0 never
+client/telemetry/tap.ts (no bundle built)	245	0	0%	0 never
+client/telemetry/types.ts (no bundle built)	156	0	0%	0 never
+client/telemetry/wrap-session.ts (no bundle built)	64	0	0%	0 never
+client/transport/cache.js	91	91	100%	9 never
+client/transport/consumer.js	214	200	93%	6 never
+client/transport/downloader.js	868	665	77%	29 never
+client/transport/opfs-stand-in.mjs	54	0	0%	0 never
+client/transport/ts/frame-session.ts (in session.js)	294	209	71%	18 never
+client/transport/ts/frame-session.ts (in ws-session.js)	293	189	65%	20 never
+client/transport/ts/session.ts (in session.js)	77	73	95%	5 never
+client/transport/ts/wire.ts (in session.js)	21	18	86%	1 never
+client/transport/ts/wire.ts (in ws-session.js)	3	3	100%	0 never
+client/transport/ts/ws-session.ts (in ws-session.js)	50	37	74%	4 never
+client/transport/wasm/session-adapter.js	9	9	100%	0 never
+client/view/clock.js	37	37	100%	0 never
+client/view/controller.js	425	354	83%	4 never
+client/view/presets.js	29	25	86%	1 never
+client/view/store.js	95	80	84%	4 never
+client/view/view-worker.js	122	119	98%	8 never
+client/view/view.js	152	134	88%	12 never
+client/viewer/crafted.mjs	156	0	0%	0 never
+client/viewer/dial-link.js	50	9	18%	5 never
+client/viewer/fullscreen.js	16	16	100%	1 never
+client/viewer/head.js	49	47	96%	3 never
+client/viewer/list.js	112	107	96%	3 never
+client/viewer/one-port.mjs	27	0	0%	0 never
+client/viewer/pair.js	45	45	100%	0 never
+client/viewer/screen.js	59	52	88%	3 never
+client/viewer/slider.js	9	9	100%	0 never
+client/viewer/strip.js	88	85	97%	1 never
+client/viewer/telemetry.js	122	120	98%	4 never
+client/viewer/touch.js	81	81	100%	1 never
+client/viewer/viewer.js	429	429	100%	24 never
+total	7049	4092	58%

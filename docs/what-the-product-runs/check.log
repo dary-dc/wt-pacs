@@ -1,0 +1,76 @@
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 92 ms, first exact on screen 92 ms, readbacks 0:0 1:0 2:0 2:0, cine 3 frames, page heard 31 messages, 0 with pixels, cache: 0 of 3 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), on demand, first exact on screen 89 ms, readbacks 0:0 1:0 2:0 2:0, page heard 19 messages, 0 with pixels, cache: 0 of 1 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+series (htj2k), client wasm: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 100 ms, first exact on screen 99 ms, readbacks 0:0 1:0 2:0 2:0, cine 3 frames, page heard 30 messages, 0 with pixels, cache: 0 of 3 read
+viewer check: every frame complete, exact and drawn (chromium, wasm)
+series (htj2k), client wasm: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), on demand, first exact on screen 94 ms, readbacks 0:0 1:0 2:0 2:0, page heard 19 messages, 0 with pixels, cache: 0 of 1 read
+viewer check: every frame complete, exact and drawn (chromium, wasm)
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 94 ms, first exact on screen 93 ms, readbacks 0:0 1:0 2:0 2:0, page heard 22 messages, 0 with pixels, cache: 0 of 3 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 86 ms, first exact on screen 86 ms, readbacks 0:0 1:0 2:0 2:0, page heard 21 messages, 0 with pixels, cache: 0 of 3 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), on demand, first exact on screen 89 ms, readbacks 0:0 1:0 2:0 2:0, page heard 25 messages, 0 with pixels, cache: 0 of 1 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 98 ms, first exact on screen 98 ms, readbacks 0:0 1:0 2:0 2:0, page heard 16 messages, 0 with pixels, cache: 0 of 3 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+viewer check: every frame complete, exact and drawn (chromium, ts)
+series (htj2k), first tab, client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 97 ms, first exact on screen 97 ms, readbacks 0:0 1:0 2:0 2:0, cine 3 frames, page heard 32 messages, 0 with pixels, cache: 0 of 3 read
+series (htj2k), second tab, client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 80 ms, first exact on screen 96 ms, readbacks 0:0 1:0 2:0 2:0, cine 3 frames, page heard 31 messages, 0 with pixels, cache: 3 of 3 read
+series (htj2k), reopened, client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 72 ms, first exact on screen 88 ms, readbacks 0:0 1:0 2:0 2:0, cine 3 frames, page heard 31 messages, 0 with pixels, cache: 3 of 3 read
+series (htj2k), reopened with 1 corrupted, client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 91 ms, first exact on screen 90 ms, readbacks 0:0 1:0 2:0 2:0, cine 3 frames, page heard 31 messages, 0 with pixels, cache: 2 of 3 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+level check: level pictures first, then 24 exact wholes, and again from the cache; wider refused under it; a canvas that does not need them, the exact series by name
+finger check: ok
+ok: the list offers telemetry
+ok: opened from the list ticked: the viewer's box shows it sends
+ok: the list's telemetry, the tab hidden: visit 24ee6e39-f707-4c8a-ba7a-007dfd1d5277 kept
+ok: and kept as a user's
+ok: the viewer's Send, the tab hidden: visit 116d6690-bb7b-4e8d-9f4d-58dd373cdc7b kept
+ok: ?telemetry=1 hidden: sent at the hide to the reports_url the transport file names, https://127.0.0.1:60293/visit-report (1 sends before it, the last to https://127.0.0.1:60293/visit-report)
+telemetry check: ok
+ok: the list offers no telemetry
+ok: the viewer neither asks nor shows a box
+ok: ?telemetry=1 by hand: the live panel shows
+ok: and no box claims it sends
+ok: and no line is kept for visit a331fb7b-728e-4d12-997f-43c7d8c25681
+telemetry check: ok
+series check: two series of one --root server, each filled exact by ?series= and read again from the cache; each linking back to the list; a host of one series opened at / with no way back; the data usage setting on the list, kept and run, ?preset= winning; a restart followed; a dotted, slashed or unknown id refused by name; / lists both and a study as one row, its exact and resolution-preview links filled exact; a refused pair two rows, its exact series opened from its own
+a healthy network
+  ok  stays on WebTransport (WebTransport, first picture 153 ms, 40/40 frames exact, 0 re-dials)
+UDP swallowed
+  ok  the first open fills over the WebSocket (WebSocket, first picture 4166 ms, 40/40 frames exact, 0 re-dials)
+  ok  a reopen dials the WebSocket first, without WebTransport's wait (WebSocket, first picture 152 ms, 40/40 frames exact, 0 re-dials)
+  ok  once UDP passes, the page still opens over the WebSocket (WebSocket, first picture 154 ms, 40/40 frames exact, 0 re-dials)
+  ok  and its probe forgets the host: the next page dials WebTransport (WebTransport, first picture 148 ms, 40/40 frames exact, 0 re-dials)
+a session gone silent
+  ok  the page finishes over the WebSocket (WebSocket, first picture 140 ms, 40/40 frames exact, 1 re-dials)
+  ok  not remembered: the next page dials WebTransport (WebTransport, first picture 149 ms, 40/40 frames exact, 0 re-dials)
+both down
+  ok  the page fails (WebTransport, first picture null ms, 0/40 frames exact, 0 re-dials, error the downloader failed to start: Opening handshake failed.)
+  ok  nothing remembered: the next page dials WebTransport (WebTransport, first picture 149 ms, 40/40 frames exact, 0 re-dials)
+both down for 1 s as the page opens
+  ok  the page fills once the network is back (WebTransport, first picture 2234 ms, 40/40 frames exact, 0 re-dials)
+  ok  not remembered: the next page dials WebTransport (WebTransport, first picture 152 ms, 40/40 frames exact, 0 re-dials)
+both down for 3 s as the page opens
+  ok  the page fills once the network is back (WebSocket, first picture 4149 ms, 40/40 frames exact, 0 re-dials)
+  ok  not remembered: the next page dials WebTransport (WebTransport, first picture 149 ms, 40/40 frames exact, 0 re-dials)
+both down for 5 s as the page opens
+  ok  the page fills once the network is back (WebSocket, first picture 5086 ms, 40/40 frames exact, 0 re-dials)
+  ok  not remembered: the next page dials WebTransport (WebTransport, first picture 154 ms, 40/40 frames exact, 0 re-dials)
+both down for 5 s mid-fill (an outage)
+  ok  the page fills after the outage (WebSocket, first picture 132 ms, 40/40 frames exact, 1 re-dials)
+  ok  not remembered: the next page dials WebTransport (WebTransport, first picture 140 ms, 40/40 frames exact, 0 re-dials)
+no WebTransport in the browser
+  ok  fills over the WebSocket at once (WebSocket, first picture 233 ms, 40/40 frames exact, 0 re-dials)
+fallback check: ok
+SKIPPED: the viewer's cross-codec arm and Firefox — they need the DICOM ingest's bundles and a GL display (client/README.md §The viewer)
+exit 0
