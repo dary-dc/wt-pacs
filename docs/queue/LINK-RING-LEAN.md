@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 16:43 UTC
-heartbeat: 2026-12-25 17:22 UTC
+heartbeat: 2026-12-25 17:26 UTC
 by: DqGcXBHw
-outputs: claude/link-ring-lean 6e773c049
+outputs: claude/link-ring-lean c220669d0
 
 ## Resume
 
+2026-12-25 17:26 UTC: Setup run 1 failed at the NDK's C compiler for ring (fixed). Setup run 2: 51821606646 on c220669d0. Next: its rows; then the counted run.
 2026-12-25 17:22 UTC: Setup run 51820238125 building (android job). Gate local: contract 462/462, downloader/decoder/view tests green after a merge fix; gate stops at 3 dead links that are app-docs-gather's own (docs/av1/queue.md:180, docs/cloud-queue.md:9,230). Next: setup run's rows, then the counted run (a push without [setup]/[skip ci]).
 2026-12-25 17:16 UTC: Protocol pushed at 53d75e059 (docs/native/evidence/shared-memory-one-copy.md). Setup run 51820238125 (6806285f3) in progress. Next: read its android job; fix setup failures; then push the counted run (a commit without [setup]); results into the page.
 2026-12-25 17:15 UTC: Setup CI run 51820238125 on 6806285f3 (link-ring-lean.yml, ROUNDS=1). Next: evidence page docs/native/evidence/shared-memory-one-copy.md (protocol, copies from code, sources) pushed before the counted run; then a push without [setup] is the counted run.
