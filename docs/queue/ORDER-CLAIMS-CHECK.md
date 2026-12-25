@@ -4,6 +4,21 @@ heartbeat: 2026-12-25 22:08 UTC
 by: 8zGrc7M9
 outputs: (none yet)
 
+## Plan
+
+Decided: whether each of four claims holds in the code at `claude/release-v0` (f238db911); none is taken on trust.
+1. Read `controller.js` (the want and its order), `downloader.js` `serveWant` (asks as sent), and the server's `planner.rs`,
+   `pipeline.rs`, `frame_store.rs`, `link.rs` (order, cancel, what is buffered where).
+2. Claim 1: a node test on `claude/order-claims-check` (from `claude/release-v0`) drives the real controller and downloader
+   with a fake transport through opening, ten steps, a fast scroll, a jump; prints want order, asks as sent, held, owed.
+   Mutated (reverse the ask order) to show the test sees it. Counts where last-ask = farthest-wanted.
+3. Claim 2: from the printed asks, apply the owner's rule (newest first, drop unwritten, lower written) by hand and by a
+   small pure model in the same test; then with a want number on each ask, and with the list. Derived, not timed.
+4. Claim 3: from 2's tables, what the server's order and drops need; theory, labelled.
+5. Claim 4: every buffer a frame's bytes pass, file to wire, with bound from the code (frames, bytes), who overtakes/drops;
+   a correction of `write-ahead.md` §1 on its own branch from `claude/server-write-ahead`, draft PR into it, if it lacks one.
+6. Page `docs/queue/ORDER-CLAIMS-CHECK/page.md`, plain prose and two drawn examples; line doc; gate; done.
+
 ## Resume
 
 2026-12-25 22:08 UTC: claimed. Next: the brief.
