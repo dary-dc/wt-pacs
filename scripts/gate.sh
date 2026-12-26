@@ -381,6 +381,7 @@ if part lab; then
   run 1 "$PYTHON" lab/phone/fill_test.py
   run 1 "$PYTHON" lab/phone/viewer_cells_test.py
   run 1 "$PYTHON" lab/phone/controllers_test.py
+  run 1 "$PYTHON" lab/phone/link_facts_test.py
   run 1 python3 lab/switch-client/emulated_rows_test.py
   run 1 node lab/viewer/trace.test.mjs
 
