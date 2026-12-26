@@ -20,7 +20,7 @@ fetch https://raw.githubusercontent.com/williamsentosa95/cellreplay/2ca662cb01a2
 fetch https://raw.githubusercontent.com/uccmisl/5Gdataset/306d92eba81cb4f1195d8b8eba625666a02a10ec/5G-production-dataset.zip \
   abc729d696b5e0ba34a9c6ed35a851f2868d2b5071be5efb8a49691c23bb1a9b raca-5G-production-dataset.zip
 
-cp "$OUT/raw/mahimahi-TMobile-LTE-driving.down" "$OUT/lte-driving-2013.trace"
+cp "$OUT/raw/mahimahi-TMobile-LTE-driving.down" "$OUT/lte-driving-2012.trace"
 unzip -q -o -d "$TMP" "$OUT/raw/cellreplay-cellular-traces.zip" \
   tmobile/stationary-good/down-heavy-pdo tmobile/driving/down-heavy-pdo
 cp "$TMP/tmobile/stationary-good/down-heavy-pdo" "$OUT/5g-mid-stationary-2024.trace"

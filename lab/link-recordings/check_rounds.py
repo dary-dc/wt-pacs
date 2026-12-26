@@ -17,7 +17,7 @@ STEP = os.path.join(HERE, "..", "scripts", "gen_step_trace.py")
 WINDOWS = {
     "W1": ("5g-mid-stationary-2024.trace", 533, 30),
     "W2": ("5g-mid-driving-2024.trace", 995, 20),
-    "W3": ("lte-driving-2013.trace", 15, 30),
+    "W3": ("lte-driving-2012.trace", 15, 30),
     "W4": ("5g-lte-driving-2020.trace", 340, 60),
 }
 FLAT_MBIT = (50, 100, 150, 250)

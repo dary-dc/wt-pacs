@@ -1,7 +1,8 @@
 # Links from open recordings: which ones the controller tests replay
 
 *2026-12-26, a worker session. Sources read and fetched from this container; the relay check ran in this container
-(4 cores, no lab host, no phone). No controller is judged here.*
+(4 cores, no lab host, no phone). No controller is judged here. Corrected in place 2026-12-26 after its review: the
+5G ↔ LTE reading (§Results), the relay check's pass rule (§Protocol, §Results), the runs' time, the LTE trace's name.*
 
 **The decision.** The controller tests replay links through `lab/scripts/link_impair.py --trace`. Until now they replayed
 three 2012 LTE recordings and step traces (`../../rig-limits.md` §3, *Phone profiles*). This page picks the least set
@@ -55,6 +56,11 @@ compared with the window's own opportunities in that bin. **A run passes** when 
 a bin of the trace's, the relay's self-timing is not `VOID` (p99 lateness over 1 ms), and the sender reached 95 % of its
 rate. **A window is delivered** when all three runs pass.
 
+*Corrected 2026-12-26.* The rule as registered checks the **total**, not each bin, so a delivery late by half a bin
+passes it (the mutants in §Results). `relay_check.py`'s `pass` is now the rule this page states: **every 100 ms bin
+within one packet** of the trace's, not `VOID`, the sender at 95 %. The counted rows carry both fields; §Results gives
+the registered result beside the per-bin one, with no rerun.
+
 | window | trace | from, length | holds |
 | --- | --- | --- | --- |
 | W1 | 5G mid-band stationary | 533 s, 30 s | steady |
@@ -73,7 +79,8 @@ its trace window fails (then the trace's shape, not the rate, is what the relay 
 
 ## Results
 
-Run 2026-12-26 04:30–04:50 UTC in this container (4 cores, Python 3, nothing else running), three rounds in the
+Run 2026-12-26 between 04:00:47 and 04:16:11 UTC (the protocol's commit and the rows'; *corrected 2026-12-26*: this said
+04:30–04:50) in this container (4 cores, Python 3, nothing else running), three rounds in the
 protocol's order, protocol at `74157dd66`; rows in
 [`lab/link-recordings/rows-2026-12-26.jsonl`](../../../lab/link-recordings/rows-2026-12-26.jsonl). (M) throughout.
 
@@ -86,13 +93,25 @@ protocol's order, protocol at `74157dd66`; rows in
 | LTE driving, 2012 (`d48ff134…`) | 474 s, 12.8 Mbit/s | 0.18 at 6.4 | 23, 20 | 384, 190; 1 058, 1 041, 1 017 ms |
 | 5G and LTE driving, cells logged (`83de1c19…`) | 2 089 s, 10.0 Mbit/s | 0.29 at 19.8 | 173, 159 | 228, 173: whole seconds the app moved nothing, not the link's |
 
-**A change between 5G and LTE is not, in that dataset, a fall.** Over its 16 driving download logs (each unzipped from
-the pinned archive, `for f in …/Download/Driving/*.csv; do rate_log_steps.py "$f" --events; done`), the 2 s mean after a
-5G → LTE change over the 2 s before, where both are above zero: p10 0.15, p50 0.84, p90 3.16 over 125 changes; a fall of
-2× or more in 45 (36 %), a rise of 2× or more in 22. LTE → 5G: p50 0.88 over 122, a rise of 2× or more in 35. A change of
-cell alone: p50 1.03 over 380. *Scope:* one operator's NSA network in one city, 2019–2020, an app's rate a second, not
-the link's capacity; `links-and-needs.md`'s ~8.8× is mmWave against LTE at one place, a different case (D: the two do not
-contradict, they measure different things).
+**A change between 5G and LTE, either way, makes a 2× fall about 2.5 times as likely as an ordinary second.** Over its 16
+driving download logs (each unzipped from the pinned archive), the 2 s mean after a second over the 2 s before, both
+above zero (`for f in …/Download/Driving/*.csv; do rate_log_steps.py "$f" --events; done`, and every second by
+[`falls_by_change.py`](../../../lab/link-recordings/falls_by_change.py) over the same logs):
+
+| at the second | seconds | a fall of 2× or more | a rise of 2× or more | ratio, p10 / p50 / p90 |
+| --- | --- | --- | --- | --- |
+| neither mode nor cell changes | 26 943 | 3 811 (14.1 %) | 4 005 (14.9 %) | — |
+| 5G → LTE | 125 | 45 (36 %) | 22 (18 %) | 0.15 / 0.84 / 3.16 |
+| LTE → 5G | 122 | 43 (35 %) | 35 (29 %) | p50 0.88 |
+| the cell alone | 380 | 87 (23 %) | 79 (21 %) | p50 1.03 |
+
+The median change leaves the rate near where it was, but the spread is wide: a fall is likelier at a change of mode, in
+either direction, than at any other second, and likelier than at a change of cell alone; it is not certain. A test of a
+mode change is a test of a fall that may come. *Corrected 2026-12-26*: this paragraph said a change of mode "is not a
+fall", from the p50 alone, without the base rate or the LTE → 5G falls. *Scope:* one operator's NSA network in one city,
+2019–2020, an app's rate a second, not the link's capacity; 125 and 122 changes, so each share is ± about 4 points (D,
+binomial standard error); `links-and-needs.md`'s ~8.8× is mmWave against LTE at one place, a different case (D: the two
+do not contradict, they measure different things).
 
 **The relay check** (three runs each; the rate is the window's trace rate; the sender reached its rate in every run):
 
@@ -101,7 +120,7 @@ contradict, they measure different things).
 | W3 LTE driving | 7.6 Mbit/s, 54 | 1.000, 1.000, 1.000 | 0, 0, 0 | 298 of 298, each | 0.29–0.34 ms | **3 of 3** |
 | W4 5G and LTE, cells logged | 7.4, 20 | 1.000 each | 1, 1, 0 | 599 of 599, each | 0.27–0.31 ms | **3 of 3** |
 | C50 flat | 50 | 1.000 each | 0, 0, 0 | 99 of 99, each | 0.33–0.39 ms | **3 of 3** |
-| C100 flat | 100 | 1.000 each | 42, 8, 0 | 97–99 of 99 | 0.45–3.85 ms | 2 of 3 |
+| C100 flat | 100 | 1.000 each | 42, 8, 0 | 97–99 of 99 | 0.45–3.85 ms | **1 of 3** (2 of 3 as registered) |
 | C150 flat | 150 | 1.000 each | 50, 37, 112 | 89–97 of 99 | 1.12–7.79 ms | 0 of 3 |
 | C250 flat | 250 | 1.000 each | 610, 1 271, 83 | 69–87 of 99 | 4.05–137 ms | 0 of 3 |
 | W1 5G mid-band stationary | 245, 255 | 0.998, 1.000, 0.992 | 3 471, 3 114, 4 351 | 138–204 of 299 | 141–315 ms | 0 of 3 |
@@ -111,7 +130,15 @@ contradict, they measure different things).
 the trace's rate, on this container; nothing is claimed above 50. Under it the relay delivers a recording's own rate
 exactly, bin by bin; over it the totals still arrive but late, by up to a third of a second at the p99, so a recording's
 shape (its falls and gaps) is not replayed. The flat controls fail where the 5G windows do, so it is the rate, not the
-traces' shape (the protocol's refutation not met). Theory, not measured: a controller's flow sends near the link's rate,
+traces' shape (the protocol's refutation not met).
+
+**The pass rule, per bin** (*corrected 2026-12-26*; D, from each row's `bins_within_1` and `bins`): every window's
+result is as registered but C100's, whose round 1 passed the total rule with a worst bin of 8 packets and 97 of 99 bins
+within one, so **1 of 3**; the ceiling stands. Mutants of `relay_check.py` on W3 (M,
+[`rows-mutants-2026-12-26.jsonl`](../../../lab/link-recordings/rows-mutants-2026-12-26.jsonl)): every arrival binned
+50 ms late gives a total within 18 packets, a worst bin of 208, 32 of 298 bins within one, and fails; the relay given
+every second opportunity delivers 9 482 of 18 964 and fails; the script as committed passes (worst bin 1). The registered
+rule passes the first mutant (the review's finding). Theory, not measured: a controller's flow sends near the link's rate,
 not 1.2× above it, so its ceiling may sit somewhat higher; that would not reach 245 Mbit/s.
 
 ## Verdict
@@ -122,8 +149,8 @@ The least set, five, holding the five behaviours:
 
 | name | behaviours | delivered by the relay |
 | --- | --- | --- |
-| `lte-driving-2013` | sudden falls to 3.6× and rises to 5.3× (2 s means), gaps up to ~1 s (cause not logged) | yes |
-| `5g-lte-driving-2020` | 5G ↔ LTE and cell changes with their cause logged; falls and rises at them, a second's resolution | yes |
+| `lte-driving-2012` (named `lte-driving-2013` until 2026-12-26; recorded 2012) | sudden falls to 3.6× and rises to 5.3× (2 s means), gaps up to ~1 s (cause not logged) | yes |
+| `5g-lte-driving-2020` | 5G ↔ LTE and cell changes with their cause logged; a 2× fall at about 35 % of mode changes either way against 14 % of other seconds, a second's resolution | yes |
 | `5g-mid-stationary-2024` | steady (CoV 0.003) | **no**: 245 Mbit/s, over the host's 50–100 |
 | `5g-mid-driving-2024` | a fall of 5× with a 345 ms gap, a rise of 3.7×, gaps to 576 ms (cause not logged) | **no**: 228–347 Mbit/s |
 | `synthetic-idle-promote-lte` | idle to active: `link_impair.py --idle-promote 11.5:260`, from Huang 2013's `Ttail` ≈ 11.5 s and ~260 ms promotion (`links-and-needs.md` §1); no open recording replays it (CellReplay's light-workload traces record a train's start, in a format the relay cannot read) | the lever's own check (`rig-limits.md`, `--idle-promote`) |
@@ -151,12 +178,16 @@ Wi-Fi set exists but is a quiet lab, and its server would not answer us. **No pu
 was found**, and I did not invent one, because nobody has published how fast such a network's share changes.
 
 Between them the recordings show what matters to the sender: a steady link, sudden drops and recoveries, short
-silences of a tenth of a second to a second while driving, and the switches between 5G and LTE. Surprisingly, in the Irish
-data a switch from 5G to LTE leaves the speed about the same half the time; it is a large drop only about a third of the
-time. The wake-up of an idle phone radio is not in any recording we can play back, so it stays a setting of our relay
+silences of a tenth of a second to a second while driving, and the switches between 5G and LTE. In the Irish data a
+switch between 5G and LTE, either way, halves the speed or worse about a third of the time, against one second in seven
+when nothing changes: a switch makes a sharp drop about two and a half times as likely, though it often leaves the speed
+where it was. (An earlier version of this page said a switch was not a drop; it looked only at the typical switch and
+left out how often drops happen anyway.) The wake-up of an idle phone radio is not in any recording we can play back, so it stays a setting of our relay
 built from the published timings.
 
-The catch: our link imitator plays a recording faithfully only up to about 50 Mbit/s on this machine. The LTE recordings
+The catch: our link imitator plays a recording faithfully only up to about 50 Mbit/s on this machine. (The check that
+says so first counted only the total delivered; it now checks every tenth of a second, which changed one result at
+100 Mbit/s and none of the conclusions.) The LTE recordings
 (around 8–13 Mbit/s) replay exactly. The 5G ones run at about 250 Mbit/s; the imitator still delivers the right amount of
 data, but up to a third of a second late, which erases the very drops and silences we want to test. So the controller
 tests can use the LTE recordings now; for 5G we need either a stronger machine for the imitator, a faster imitator, or a
