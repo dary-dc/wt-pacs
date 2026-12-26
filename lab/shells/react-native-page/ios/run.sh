@@ -47,14 +47,14 @@ round() {
   sleep 2
   pid=$(xcrun simctl launch "$DEVICE" "$BUNDLE" | awk '{print $NF}')
   docs="$(xcrun simctl get_app_container "$DEVICE" "$BUNDLE" data)/Documents"
-  for _ in $(seq 600); do [[ -e "$docs/hold.json" ]] && break; sleep 1; done
+  for _ in $(seq 600); do [[ -e "$docs/hold.json" ]] || ! kill -0 "$pid" 2>/dev/null && break; sleep 1; done
   if [[ -e "$docs/hold.json" ]]; then
     { sockets "$pid" app; sockets "$(pgrep -f 'launchd_sim' | head -1)" mutant-launchd-sim; } >"$dir/sockets.jsonl"
     ps -o pid,comm -p "$pid" >"$dir/process.txt" || true
   else
     echo "no hold.json within 600 s" >>"$dir/timeout.txt"
   fi
-  for _ in $(seq 1500); do [[ -e "$docs/done.json" ]] && break; sleep 1; done
+  for _ in $(seq 1500); do [[ -e "$docs/done.json" ]] || ! kill -0 "$pid" 2>/dev/null && break; sleep 1; done
   [[ -e "$docs/done.json" ]] || echo "no done.json within 1500 s" >>"$dir/timeout.txt"
   xcrun simctl io "$DEVICE" screenshot "$dir/screen.png" >/dev/null 2>&1 || true
   cp "$docs"/*.json "$dir/" 2>/dev/null || true

@@ -19,8 +19,13 @@ adb install -r "$APK" >/dev/null
 unzip -l "$APK" >"$OUT/apk-files.txt"
 
 has() { [[ "$(adb shell "run-as $PKG test -e files/$1 && echo yes" 2>/dev/null | tr -d '\r')" == yes ]]; }
+# Up to $2 s for file $1; gives up at once when the app's process has gone.
 wait_for() {
-  for _ in $(seq "$2"); do has "$1" && return 0; sleep 1; done
+  for _ in $(seq "$2"); do
+    has "$1" && return 0
+    [[ -n "$(adb shell pidof "$PKG" | tr -d '\r')" ]] || { sleep 2; has "$1" && return 0; echo "the app exited before $1" >>"$dir/timeout.txt"; return 1; }
+    sleep 1
+  done
   return 1
 }
 
