@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 12:43 UTC
-heartbeat: 2026-12-26 12:51 UTC
+heartbeat: 2026-12-26 13:01 UTC
 by: ZvUHQqXc
-outputs: (none yet)
+outputs: docs/queue/APP-STUDIES-GATHER-REVIEW/findings.md; reviewed claude/app-studies-gather 2b57114d6, PR 990; B1, fix row appended
 
 ## Plan
 
@@ -22,3 +22,12 @@ Ends "ready to merge: branch, commit", or blockers with their fix row and review
 2026-12-26 12:43 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: blind review of claude/app-studies-gather 2b57114d6 (draft PR 990 into claude/app-docs-gather); one blocker, not ready to merge; nothing pushed to the branch, nothing merged.
+Checked: the nine merges' second parents are the commits their last reviews name; each merge replayed, clean files byte-identical, only conflicted files differ, each read (Shell.swift a union, not compiled; android.sh keeps 971's checks and adds 982's arms; the app page is 944's reviewed text plus the minors). The 966/974 exclusion holds (a code conflict in the loopback relay's QUIC endpoint).
+Mutants redone: losses.py's fallback and table.py's controller clause each fail their tests. Gate --quick --no-browser --parts lab,native OK (five steps skipped for absent tools); comment budget ok; line docs within size; check_links 3 as the base. Product part, browsers, Swift not run; CI does not run into this base.
+B1: computer-native M1's number ("a native decoder and painter ... about 20 000 lines") is fixed on its page but left on docs/app/README.md §Computers, the owner's summary page.
+m1: ring m2's carrier test is "Owed." with no row; m2: page-kept-whole's Fixtures paragraph still says WebView 162 for §8; m3: PR 990's body has a Generated-by footer and self-contradicting Checks.
+Appended: APP-STUDIES-GATHER-FIX and APP-STUDIES-GATHER-FIX-REVIEW. Findings: docs/queue/APP-STUDIES-GATHER-REVIEW/findings.md.
+Fixtures: none new; the gathered pages' own (emulators and simulators on cloud runners, behaviour or ratios, no phone).
+In plain words: the gathered branch is put together faithfully, every study at the version its reviewer approved, and no result changed when the pieces were joined. One wrong number is still on the app's main page, in the part about computers: it says a native decoder would mean keeping a second viewer of about 20 000 lines, when the study now says about 3 300. That is a one-line fix, now queued with its review. After it the branch is ready for the owner to merge.
