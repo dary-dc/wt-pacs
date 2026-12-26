@@ -34,13 +34,16 @@ def segments(times: dict) -> dict:
 
 
 def visit_rows(d: Path) -> list:
-    result = json.loads((d / "visit.json").read_text()).get("result") or {}
+    visit = json.loads((d / "visit.json").read_text())
+    result = visit.get("result") or {}
+    drops = visit.get("udp_rcvbuf_errors") or [None, None]
     page = result.get("page") or {}
     stamps = sorted(((h, t) for h, t in result.get("stamps") or []), key=lambda s: s[1])
     rows = []
     for k, ask in enumerate(page.get("asks") or []):
         times = hops_of(ask, stamps) if "at" in ask else None
-        row = {"visit": d.name, "arm": page.get("arm"), "decode": page.get("decode"), "ask": k, "ms": ask["ms"]}
+        row = {"visit": d.name, "arm": page.get("arm"), "decode": page.get("decode"), "ask": k, "ms": ask["ms"],
+               "visit_drops": drops[1] - drops[0] if None not in drops else None}
         if times:
             seg = segments(times)
             row["hops"] = seg
@@ -60,7 +63,7 @@ def summary(rows: list) -> dict:
             v = [r["hops"][s] for r in stamped if s in r["hops"]]
             hops[s] = {"median": round(statistics.median(v), 3), "n": len(v)}
         out[f"{key[0]} d{int(bool(key[1]))}"] = {
-            "asks": len(mine), "stamped": len(stamped), "ask_ms_median": round(statistics.median(r["ms"] for r in mine), 1) if mine else None,
+            "asks": len(mine), "stamped": len(stamped), "visits_drops": list({r["visit"]: r["visit_drops"] for r in mine}.values()), "ask_ms_median": round(statistics.median(r["ms"] for r in mine), 1) if mine else None,
             "sums_match": all(abs(r["sum_ms"] - r["ms"]) < 0.01 for r in stamped),
             "out_of_order": sum(1 for r in stamped if any(v < 0 for v in r["hops"].values())), "hops": hops,
         }

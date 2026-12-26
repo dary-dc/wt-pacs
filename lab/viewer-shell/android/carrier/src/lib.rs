@@ -390,8 +390,8 @@ pub async fn read_envelope<R: tokio::io::AsyncRead + Unpin>(
         let mut envelope = head.to_vec();
         envelope.resize(whole, 0);
         uni.read_exact(&mut envelope[FRAME_HEAD_LEN..]).await?;
-        to_page.send(ToPage::Bytes(envelope)).await?;
         stamps::put(stamps::WHOLE);
+        to_page.send(ToPage::Bytes(envelope)).await?;
         return Ok(());
     };
     let mut held = Held {
@@ -416,8 +416,8 @@ pub async fn read_envelope<R: tokio::io::AsyncRead + Unpin>(
             told = have;
         }
     }
-    ring.tell(dial, at, whole, to_page).await?;
     stamps::put(stamps::WHOLE);
+    ring.tell(dial, at, whole, to_page).await?;
     held.told_whole = true;
     Ok(())
 }

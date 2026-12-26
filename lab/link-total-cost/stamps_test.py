@@ -11,11 +11,11 @@ import stamps  # noqa: E402
 T0 = 1_766_700_000_000.0  # ms since the epoch
 
 
-def write_visit(root, name, arm, asks, stamped):
+def write_visit(root, name, arm, asks, stamped, drops=(None, None)):
     d = Path(root) / name
     d.mkdir()
     page = {"arm": arm, "decode": False, "asks": [{"at": a, "ms": m, "bytes": 1000} for a, m in asks]}
-    (d / "visit.json").write_text(json.dumps({"result": {"page": page, "stamps": stamped}}))
+    (d / "visit.json").write_text(json.dumps({"udp_rcvbuf_errors": list(drops), "result": {"page": page, "stamps": stamped}}))
 
 
 def us(ms):
@@ -46,12 +46,12 @@ class Hops(unittest.TestCase):
         self.assertNotIn("next_to_posted", row["hops"])
 
     def test_an_ask_the_carrier_did_not_stamp_has_no_hops(self):
-        """The socket's arm: the wait counted, no hops, and the summary says none were stamped."""
+        """The socket's arm: the wait counted, no hops, none stamped, and the visit's datagrams dropped."""
         with tempfile.TemporaryDirectory() as root:
-            write_visit(root, "1-ws-d0", "ws", [(T0, 10.0), (T0 + 400, 12.0), (T0 + 800, 30.0)], [])
+            write_visit(root, "1-ws-d0", "ws", [(T0, 10.0), (T0 + 400, 12.0), (T0 + 800, 30.0)], [], (70, 95))
             rows = stamps.visit_rows(Path(root) / "1-ws-d0")
         s = stamps.summary(rows)["ws d0"]
-        self.assertEqual((s["asks"], s["stamped"], s["ask_ms_median"]), (3, 0, 12.0))
+        self.assertEqual((s["asks"], s["stamped"], s["ask_ms_median"], s["visits_drops"]), (3, 0, 12.0, [25]))
 
 
 if __name__ == "__main__":

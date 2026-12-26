@@ -19,6 +19,7 @@ WEBVIEW=$(adb shell dumpsys webviewupdate | grep -m1 -i 'current webview package
   for p in ro.product.model ro.build.fingerprint ro.build.version.sdk; do echo "$p=$(adb shell getprop $p | tr -d '\r')"; done
   adb shell cat /proc/meminfo | head -1
   adb shell dumpsys package "$WEBVIEW" | grep -m1 versionName
+  for k in rmem_default rmem_max; do echo "net.core.$k=$(adb shell cat /proc/sys/net/core/$k | tr -d '\r')"; done
 } | tee "$OUT/device-arms.txt"
 
 hash="$(openssl x509 -in "$C/cert.pem" -outform DER | openssl dgst -sha256 | awk '{print $NF}')"
@@ -61,6 +62,13 @@ cost() {
   echo "{\"timeout\": ${got:-null}}"
 }
 
+# The kernel's UDP datagrams dropped on a full receive buffer, every socket on the device.
+drops() {
+  local n
+  n=$(adb shell cat /proc/net/snmp | tr -d '\r' | awk '$1 == "Udp:" { if (!c) { for (i = 2; i <= NF; i++) if ($i == "RcvbufErrors") c = i } else { print $c; exit } }' || true)
+  echo "${n:-null}"
+}
+
 battery() { adb shell dumpsys battery | grep -E '^ *(level|temperature):' | tr -d '\r ' | paste -sd' '; }
 
 visit() {
@@ -73,8 +81,8 @@ visit() {
   touch "$dir/stop" && python3 -I "$HERE/sample_android.py" "$dir/before.jsonl" "$dir/stop" "$PKG" "$WEBVIEW" -- loopback-relay series-server
   rm -f "$dir/stop"
   python3 -I "$HERE/sample_android.py" "$dir/samples.jsonl" "$dir/stop" "$PKG" "$WEBVIEW" -- loopback-relay series-server &
-  local sampler=$! before_battery
-  before_battery=$(battery)
+  local sampler=$! before_battery before_drops
+  before_battery=$(battery) before_drops=$(drops)
   t0=$(date +%s.%N)
   adb shell "am start -W -n $PKG/.MainActivity --es page '/lab/link-total-cost/index.html?arm=$arm&decode=$decode&bytes=$BYTES' \
     --es visit cost --es link $link --es relay $RELAY" >/dev/null
@@ -83,7 +91,8 @@ visit() {
   s=$(python3 -I -c 'import sys; print(round(float(sys.argv[2]) - float(sys.argv[1]), 1))' "$t0" "$(date +%s.%N)")
   touch "$dir/stop" && wait "$sampler" || true
   adb shell am force-stop "$PKG"
-  printf '{"order": "%s", "visit_s": %s, "battery": ["%s", "%s"], "result": %s}\n' "$ORDER" "$s" "$before_battery" "$(battery)" "$got" >"$dir/visit.json"
+  printf '{"order": "%s", "visit_s": %s, "battery": ["%s", "%s"], "udp_rcvbuf_errors": [%s, %s], "result": %s}\n' \
+    "$ORDER" "$s" "$before_battery" "$(battery)" "$before_drops" "$(drops)" "$got" >"$dir/visit.json"
   echo "round $round $arm decode $decode: $(head -c 260 "$dir/visit.json")"
 }
 
