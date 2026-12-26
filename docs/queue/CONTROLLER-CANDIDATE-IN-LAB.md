@@ -4,6 +4,14 @@ heartbeat: 2026-12-26 03:52 UTC
 by: QSTD4FBj
 outputs: (none yet)
 
+## Plan
+Decided by CONTROLLER-DECISION §5 (page.md): `cubic-restart` + skip the cut on a loss that met no queue (RFC 9406's q*), unless the round's loss exceeds 2 %. No upstream or fork implements it (none cited by the page), so it is written by us; Cubic paces at its window in quinn, so no pacer.
+Options, simplest first: (a) the bound in front of the classifier as one server module under `lab-levers`, `--congestion cubic-classify-bound`; (b) the bound added to `lab/cc-classify` and `lab-levers` pulling that crate (a product feature on a lab crate: ruled out by the product-lab boundary); (c) BBRv3's per-packet form (RS.lost vs P.tx_in_flight, a record per packet in flight): more state for the same bound, kept as the source of the equation only.
+Bound, from draft-ietf-ccwg-bbr-04 §5.5.10.2 `RS.lost > RS.tx_in_flight * BBR.LossThresh`, with P = the round's first packet: lost since the round began > 2 % of the bytes in flight when it began.
+Tests: q* (RFC 9406), the bound's `>` at exactly 2 %, the round reset, Cubic's β = 0.7 cut over the bound (RFC 9438), CE and persistent always cut; each mutated.
+Relay check: `lab/scripts/link_impair.py` (no root), a fill at 1 % and 3 % iid and clean, both arms interleaved; predicts (theory) the candidate near the link rate at 1 % and Mathis's rate at 3 %, `cubic-restart` at Mathis's in both.
+Count the lines carried; quinn upgrade cost read from the trait's diff 0.11 → main. No default changes. Checked by `cargo test`, mutation log, gate.
+
 ## Resume
 
 2026-12-26 03:52 UTC: claimed. Next: the brief.
