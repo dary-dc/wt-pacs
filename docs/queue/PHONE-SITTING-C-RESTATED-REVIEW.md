@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 04:46 UTC
-heartbeat: 2026-12-26 04:46 UTC
+heartbeat: 2026-12-26 04:47 UTC
 by: 1V3XC7JG
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: none (ledger docs)" or the fix row and its review appended
 
 ## Resume
 
+2026-12-26 04:47 UTC: Plan pushed. Next: check sources (decision §7, links-and-needs, bounded_classify.rs, cc_trace.rs at B13, viewer_cells.py), recompute figures
 2026-12-26 04:46 UTC: claimed. Next: the brief.
 
 ## Result
