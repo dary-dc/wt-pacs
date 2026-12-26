@@ -145,7 +145,7 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   jump; under *nearby* it acts only during the opening fill; the rank reaches quinn's queue by the release's
 quinn-proto requeue patch (a unit test, 12-25). *Decides:* the owner, on pausing a begun frame; then the
   bounded list's trial, amended. *Evidence:* [`evidence/write-ahead.md`](evidence/write-ahead.md) (theory, 2026-12-25); the message, every
-  gesture: the whole list, never later than what ships but one burst by a frame, which finishing a begun frame ties; new only and less arriving lose (model, [`list-every-gesture.md`](../design/evidence/list-every-gesture.md), 2026-12-26).
+  gesture: the whole list, never later than what ships (bounded or as built) but one burst, by up to a frame, which keeping a begun frame's rank or finishing it ties; new only loses; less arriving ties whole only if a begun frame is finished (model, [`list-every-gesture.md`](../design/evidence/list-every-gesture.md), 2026-12-26).
 * **The ask during a fill as the product:** one server queue with a send window that follows cwnd moved the ask to
   ×0.32–0.90, at a fill cost up to +45 ms in one cell. *Decides:* the owner.
   [`../client/evidence/ask-during-a-fill.md`](../client/evidence/ask-during-a-fill.md).

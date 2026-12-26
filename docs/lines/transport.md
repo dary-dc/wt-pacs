@@ -70,8 +70,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   by [`protocol-metrics.md`](../design/protocol-metrics.md) (#826); ranges; r150's fours `bbr`'s drops (#850, #859). The unheld
   list (#856) lost to begun bytes; the bounded one's trial half run 12-25: RETURN, SCROLL tie; JUMP, BURST, SMALL, R, LR
   owed ([§8](../design/evidence/list-with-a-bound.md)). Write-ahead (theory, #904): rank, not buffer; pausing the owner's
-  ([`write-ahead.md`](../transport/evidence/write-ahead.md)). At every gesture (model, 12-26) the whole list; new only and
-  less arriving lose ([evidence](../design/evidence/list-every-gesture.md), §7 its cells to run).
+  ([`write-ahead.md`](../transport/evidence/write-ahead.md)). At every gesture (model, 12-26) the whole list; new only loses,
+  less arriving but on finished frames ([evidence](../design/evidence/list-every-gesture.md) §7).
 * **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
   at 10 Mbit/s or 80 ms, so open for a design ([fill-cut-cost](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
 * **T8** survival on a device (handover, screen lock, idle radio, long outage): a device trace by a pre-registered

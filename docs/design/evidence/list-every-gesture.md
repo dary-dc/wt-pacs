@@ -165,7 +165,7 @@ waited behind the walk. **Model:** burst-back reproduces it at a round trip of 0
 less arriving only. It is a property of the message under any server that serves the newest list first: a frame that has
 begun to land is, by the message's own definition, left out of every later list, so it ranks below everything a later list
 names, whether "last" or kept at its old rank. Only a server that never pauses a begun frame avoids it (`--mutant
-finish-begun`: 0 Tf), and that is a different server rule. Whole names it, so it is raised (0.25 Tf). On the WebSocket it
+finish-begun`: 0 Tf; not raising it does not, `no-raise`: 22.25 Tf), and that is a different server rule. Whole names it, so it is raised (0.25 Tf). On the WebSocket it
 cannot happen, since nothing pauses. The trial's LR already moved to the whole list at `063cf763a`.
 
 ## 5 · The message's own cost
@@ -204,13 +204,25 @@ against writing a frame of 50 kB to 2 MB.
 
 ## 6 · Where it loses to what ships
 
-The whole list waits no longer than ships in every case modelled but one (**model**, §3):
+The whole list waits no longer than ships in every case modelled but burst-back (**model**, §3), against ships on the
+bounded server and as built alike, since the two wait the same in every configuration (§3; *corrected 2026-12-26*: this
+said "every case modelled but one", and gave only the long round trip):
 
-1. **burst-back at a round trip of 4 Tf: 4 against 3 Tf.** The list obeys each newer list as it arrives, a round trip late:
-   frame 70, begun, is paused for 71 and 72, which the reader had already left. Ships asks 70 first and serves in order.
-   Smallest repair: **finish what is begun** (`finish-begun`: 3 Tf, a tie), which also removes §4's stall for every
-   message; it costs at most 0.25 Tf in steady-fast and finger-rate (1.5 → 1.75 at 0.25; 5.25 → 5.5 at 4) and gains as much in
-   the runs (§3's third table). Whether a begun frame may pause is the owner's question (`write-ahead.md`); a run settles it (§7, cell 3).
+1. **burst-back: 0.25 against 0 Tf at a round trip of 0.25, 4 against 3 at 4 Tf.** The list obeys each newer list as it
+   arrives, a round trip late: frame 70, begun, is moved by each newer list to its place there, behind 71 and 72, which the
+   reader had already left. Ships asks 70 first and serves in order. Two repairs tie ships at both round trips (§3's third table):
+   * **not raised** (`no-raise`): a begun frame keeps the rank it was written at. It also gains a quarter frame in
+     steady-fast (1.5 → 1.25 at 0.25; 5.25 → 5 at 4) and moves no run; it lands one frame more for nothing in a turn (0 → 1;
+     3 → 4). It **removes code**: the lab server's `Ranks::raise`, `WantRanks::step` and their two calls (`lab_levers.rs`
+     `new_want`, `planner.rs:191`; **read**).
+   * **finished** (`finish-begun`): a begun frame is sent before anything else. It gains a quarter frame in the runs
+     (run-to-19 1.5 → 1.25; 5.25 → 5), loses as much in steady-fast and finger-rate (1.5 → 1.75; 5.25 → 5.5), lands fewer
+     for nothing, and is the one that removes §4's stall for less arriving. It **adds code** (**theory**): the server
+     must know a stream has begun to send, which it reads today only as `unsent()`, and lift it above every want.
+
+   With either, the whole list waits no longer than ships in all 46 configurations (`rows-gestures-no-raise.jsonl`,
+   `rows-gestures-finish-begun.jsonl`). Whether a begun frame may pause is the owner's question (`write-ahead.md`); a run
+   settles which (§7, cell 3).
 2. **The WebSocket at a round trip of 4 Tf: ties, not wins** (run-to-19 6 against 6; short jumps 6 against 7). What is
    written cannot be overtaken, so the bound on what is written, not the message, sets the wait. **Accept.**
 3. **The message's bytes at a finger's rate on a thin upstream** (§5), and a long list while a large window fills. Ships
@@ -225,7 +237,8 @@ frames 12 to 18 on their way down; under a server that served the oldest message
 Either way it is the message, not the server's order: no list after the first says that 19 matters most. No repair keeps it
 "new only": the repair is the whole list.
 
-Less arriving ties whole but in burst-back (22.25 against 0.25 at 0.25), and that loss is §4's.
+Less arriving ties whole but in burst-back (22.25 against 0.25 at 0.25), and that loss is §4's: it stays when a begun
+frame is not raised (22.25) and goes when it is finished (0).
 
 ## 7 · The cells a run must settle
 
@@ -236,10 +249,12 @@ Each with its prediction (**theory**, from §3 to §6), for the gestures' trial 
    against 28 asks, 760 B, at pace). Refuted by whole over 1.05 × ships on the wait.
 2. **The fast scroll that stops inside the window (10 to 19) and the short jump, r40 and r150**: whole against new only
    against ships. Prediction: new only over 3 × whole's wait; whole at RTT + Tf + at most one begun frame; ships at RTT + Tf +
-   the owed asks' frames (up to 3 Tf more). Refuted by new only within 1.5 × whole.
-3. **burst-back and a burst on r150, pausing against finishing what is begun.** Prediction: finishing ties or beats pausing
-   on the stop's wait (within 0.25 Tf on scrolls, a frame's time better on a burst at a long round trip), and removes any wait
-   over 3 Tf on a frame begun. Refuted by finishing over 1.10 × pausing on a scroll's stop.
+   the owed asks' frames (up to 3 Tf more), the same on the bounded server and on the server as built (§3). Refuted by new
+   only within 1.5 × whole, or by ships as built over 1.10 × ships on the bounded server at the stop.
+3. **burst-back and a burst on r150: raised, not raised, finished.** Prediction: not raised and finished each tie or beat
+   raised on the stop's wait (within 0.25 Tf on scrolls, a frame's time better on a burst at a long round trip); only
+   finished removes a wait over 3 Tf on a frame begun under less arriving. Refuted by either over 1.10 × raised on a
+   scroll's stop. If the two repairs tie, not raised is the one with less code.
 4. **The thin upstream** (256 kbit/s up): bytes and packets up a second during a flick at 60 Hz, and the stop's wait,
    whole against ships. Prediction: under 80 kbit/s up for a 24-frame window and no change in the stop's wait over 5 %;
    refuted by a wait over 1.10 × the same flick on a full upstream.
@@ -248,11 +263,20 @@ Each with its prediction (**theory**, from §3 to §6), for the gestures' trial 
 ## 8 · Verdict, its scope
 
 On the page's real controller and downloader, the model's server and §2's fixtures: the **whole list** waits at or within
-a quarter frame of the floor in every gesture but one, never longer than what ships but burst-back at a long round trip
-(one frame), which finishing a begun frame repairs. **New only** fails every fast gesture and leaves frames owed forever:
-**rejected**. **Less arriving** ties whole but where a begun frame pauses, where it loses by the whole walk: **rejected**,
-as the trial's LR already is. *Scope:* order only, no time on any link, no loss, no decode, one window of 24 frames, groups
-of 1; §5's bytes are derived, not measured.
+a quarter frame of the floor in every gesture but one, never longer than what ships (on the bounded server or as built)
+but in burst-back, by a quarter frame at a short round trip and a frame at a long one, which either repair of §6 removes.
+**New only** fails every fast gesture and leaves frames owed forever: **rejected**. **Less arriving** turns on the server's
+rule for a begun frame (*corrected 2026-12-26*: this rejected it outright):
+* if a begun frame may pause (raised, or not raised): **rejected**, since it loses by the whole walk (22.25 Tf), as the
+  trial's LR already is;
+* if a begun frame is finished: it **ties whole** on every modelled wait, and the choice is made on what the model does
+  not separate. A frame lost while arriving does not: a reset clears `arriving` before `notLanded` sends the list again, so
+  both name it at once (§3, **read**). Bytes favour less arriving, about 9 % fewer up (finger-rate 2 968 against 3 256 B; run-to-19
+  1 018 against 1 114; 0.25 Tf, **model**); code favours whole, one filter fewer on the page and nothing the server must
+  infer from a frame's absence. *Recommended:* whole, since 9 % of the list's bytes is under 3 % of a 256 kbit/s upstream (§5).
+
+*Scope:* order only, no time on any link, no loss, no decode, one window of 24 frames, groups of 1; the server as built is
+modelled as in order (quinn's round robin is theory, §2); §5's bytes are derived, not measured.
 
 ## 9 · For the owner
 
@@ -260,13 +284,17 @@ Three ways for the page to tell the server what it wants were checked against ev
 model of the server and of the round trip; nothing was timed. Sending **the whole list every time** works: when you stop,
 the frame under your finger is the first thing the server sends, at one round trip and one frame's time, or a quarter frame
 more. Sending **only what is new** fails exactly as you said: the newest messages name the far edge of the window, so the
-frame you stopped on waits behind it, 6 to 30 frames in these runs; and a frame it named once and lost is never named again.
+frame you stopped on waits behind it, 7 to 36 frames in these runs; and a frame it named once and lost is never named again.
 Sending **the list less what is arriving** works until a frame half-sent is paused; then it is never named again and waits
-behind everything, the 9.5 s seen in the trial. The whole list loses to what ships in one place: a short burst on a slow
-round trip, by one frame's time, because it obeys messages that are already old when they arrive; not pausing a frame once
-begun fixes that and is your open question. Its cost is upstream: about 80 kbit/s while a finger flicks at 60 Hz, a fifth
-of what the acknowledgements already use; only a large window during a fill makes it big. The run should check the normal
-scroll, the 10-to-19 stop, the burst with and without pausing, and a thin upstream.
+behind everything, the 9.5 s seen in the trial. If the server always finishes a frame it has begun, that cannot happen and
+it ties the whole list, sending about 9 % fewer bytes up; the whole list is still the simpler one. "What ships" was checked twice,
+on the trial's better server and on the server the product runs, and waits the same on both. The whole list loses to it in
+one place: a short burst, by a quarter frame on a fast round trip and a frame on a slow one, because the server moves a
+frame it has begun behind newer asks the reader has already left. Two fixes tie: leave a begun frame where it was (it takes
+code out of the server) or always finish it (it also rescues the list less what is arriving); whether a begun frame may
+pause is your open question. Its cost is upstream: about 80 kbit/s while a finger flicks at 60 Hz; on a thin upstream of
+256 kbit/s that is close to a third, beside the acknowledgements' own third; only a large window during a fill makes it big.
+The run should check the normal scroll, the 10-to-19 stop, the burst under the three rules, and a thin upstream.
 
 The reader opens at 10 and, two frames' time later, runs to 19 in a quarter frame a step (**model**, RTT 0.25 Tf, window 24):
 
