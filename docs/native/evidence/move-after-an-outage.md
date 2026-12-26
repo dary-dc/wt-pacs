@@ -252,3 +252,58 @@ added wait by `trace_read.py waits` (§8's metric), pairs by round, the verdict 
 error that stops the job voids it, named, and the job is run once again unchanged. No time here is a phone's; the
 times are compared only between arms interleaved on one runner. Not made: a radio, a carrier's NAT, Wi-Fi's own round
 trip on a phone, iOS. Bytes for each byte needed are not counted here (§9: at most 1.017× for the reconnect, a floor).
+
+### 4.1 · Results, 2026-12-26 (measured)
+
+Run 51972160170 at `7ece10d9b` (the protocol above pushed at `b276fa45c`, before it), run once as registered. No try void
+or failed: 32 of 32 ended with their 56 frames. **Fixtures**: one GitHub `ubuntu-24.04` runner (4 vCPUs, Xeon 6975P-C, the
+busiest core at most 7 % in any second: far from saturating), this branch's server and client (sha256 in
+`binaries.sha256`), the rig of §4 at 20 Mbit/s, 8 rounds an address, the new address first. Rows:
+[`move-after-an-outage/namespaces-wifi-back-51972160170/`](move-after-an-outage/namespaces-wifi-back-51972160170/)
+(`new/`, `nat/`: `waits.jsonl`, `trace-read.jsonl` from `trace_read.py moves`, the trace within −0.5 to +1.5 s of each
+return; the full trace is left in the run's artifact).
+
+**The server's log names the address**: the 8 moves' `migration initiated` came from `10.1.0.2` plain (a new address,
+`PathData::new`) and from `10.9.1.1` with a new port masqueraded (`from_previous`).
+
+| added wait, s | reconnect, median (range) | move, median (range) | move − reconnect, lower median (midpoint), range | verdict, §8's rule |
+| --- | --- | --- | --- | --- |
+| **control**, masqueraded | 0.290 (0.103–0.300) | 0.063 (0.052–0.145) | −0.215 (−0.215), −0.238 to −0.051; 7 of 8 at −0.1 s or less | **shorter**: §9's sign, so the rig stands for the case |
+| **new address** | 0.266 (0.100–0.302) | 0.137 (0.011–0.204) | −0.159 (−0.109), −0.290 to +0.080; 4 of 8 at −0.1 s or less, 4 within | **not decided at this n** (6 of 8 needed) |
+
+**Where the new address's wait goes** (measured, the server's trace from each move's `migration initiated`; 8 moves each):
+
+| | masqueraded | new address |
+| --- | --- | --- |
+| `new path validated` after the migration | 41.5–42.2 ms (one Wi-Fi round trip) | 41.3–42.1 ms |
+| bytes sent in the first 0.1 · 0.2 · 0.3 s | 263 · 418–444 · 848–906 kB (one try: 48 · 87 · 168) | 42–44 · 116–134 · 352–420 kB |
+| `blocked by pacing` · `by congestion control` in 0.3 s | 34–162 · 0–9 | 72–90 · 0 |
+
+The link carries 250 kB each 0.1 s. Both branches are held to three times what they received until the PATH_RESPONSE, as
+read. After it the kept path sends at once; the new path sends 21 kB, is blocked by pacing, and its next datagrams leave
+about 40 ms later: it reaches line rate only between 0.2 and 0.3 s after the migration. The RTT recomputed from the
+trace is 41 ms from the PATH_CHALLENGE's ACK on, as read in §1, so the pacer's rate on 240 kB would be above the link;
+why quinn's pacer holds the new path back for about 0.2 s is **not derived here**.
+
+**Against the predictions.** The control came out as predicted (shorter, −0.215 s). The new address did not: its median
+lies 0.06–0.11 s above the control's (the two medians), past the 0.05 s registered, so the theory that a new address
+costs at most the first round trip is **refuted**; the cost is the new path's slow first 0.2 s, measured and not explained.
+
+**Verdict, scoped to this rig.** With a new address at the server, the move is still ahead of the reconnect at Wi-Fi's
+return in a fill in 6 of 8 pairs, by 0.11–0.16 s at the median, but the rule does not decide at n = 8 (4 of 8 pairs
+at 0.1 s or more). Neither registered outcome holds as written: the gain is neither shown to stand by more than 0.1 s nor
+gone. It is smaller than §9's 0.20 s, which was measured on one address. The first version's "reconnect first" never
+rested on this gain being absent (`reconnect-after-a-loss.md` §9: at most a quarter of a second an hour); with a new
+address that bound is lower, about 1.3 × 0.11–0.16 ≈ 0.14–0.21 s an hour if every return lands in a fill (*derived*).
+Nothing the product's reader pays: the product reconnects and does not move, so the new path's slow start is a cost only
+of building the move, to be explained then. No phone's time here; a phone's round trip would add a handshake's round
+trip to the reconnect (theory, §8).
+
+**For the owner, in plain words.** The one case where moving a connection beat opening a new one was Wi-Fi coming back
+in the middle of a download, by 0.2 s. That was measured with the server seeing the same address before and after,
+which is not what a phone does. We repeated it with the server seeing a new address, as a phone switching networks
+would, and with the old arrangement beside it as a check. The check reproduced the 0.2 s. With a new address, moving
+was still ahead in 6 of 8 tries, but only by about 0.1 to 0.16 s, and too unevenly for our rule to call it at eight
+tries. The network library starts a moved connection slowly for about a fifth of a second, more than we expected. So
+the gain is smaller than first measured, perhaps a fifth of a second an hour at most, and the choice to reconnect first
+stands as it was.

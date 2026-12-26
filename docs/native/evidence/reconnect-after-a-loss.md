@@ -343,15 +343,15 @@ after an outage on a path it keeps, and it is gone with a new address (`move-aft
 its median within ±0.1 s: `lost` in a fill (−0.07 s) and `silent` (+0.01, +0.05 s, set by the system's own timing).
 
 **What moving would save there** (derived). One frame's time at each Wi-Fi return that comes during a fill: 0.20 s
-measured here with one address at the server, the kept branch (`move-after-an-outage.md` §1). With a new address the
-moved path starts at 333 ms and the initial window, so the gain is lower (*theory*, not measured). X(F) in general (0.24 s for this series at 20 Mbit/s). `SWITCHES-HOW-OFTEN` (`switches-how-often.md`
+measured here with one address at the server, the kept branch (`move-after-an-outage.md` §1). With a new address it
+is lower: 0.11–0.16 s at the median, not decided at 8 pairs, in namespaces at 20 Mbit/s (`move-after-an-outage.md` §4.1, measured 2026-12-26). X(F) in general (0.24 s for this series at 20 Mbit/s). `SWITCHES-HOW-OFTEN` (`switches-how-often.md`
 on `claude/switch-cases`) finds 0.74–2.53 switches an hour between Wi-Fi and mobile, at all hours, not reading hours,
 and none of them timed against a transfer. About half are returns. So the move saves at most 1.3 × 0.20 ≈ 0.25 s an
 hour, and only if every return lands in a fill. The move lost 0.42 s each time both networks dropped together during
 a fill, on this rig; with a new address it does not (`move-after-an-outage.md`, corrected 2026-12-26: the loss was
 quinn's RTT estimate kept across the outage, which a fix row mends). **Recommendation**, corrected 2026-12-26: the first
 version reconnects, and moving waits for a reason, now on the gain alone: at most a quarter of a second an hour, at
-Wi-Fi's return in a fill, measured with one address at the server (less with a new address, *theory*). The first wording weighed that against the 0.42 s after both down, which is not a cost of moving. On a phone, where a round trip is near
+Wi-Fi's return in a fill, measured with one address at the server (0.11–0.16 s a return with a new address, not decided at 8 pairs: `move-after-an-outage.md` §4.1). The first wording weighed that against the 0.42 s after both down, which is not a cost of moving. On a phone, where a round trip is near
 0.1 s, the move saves up to one more round trip at each change (theory, §8), which this emulator cannot show.
 
 **The page, for context.** It waited 0.1–0.2 s longer than the reconnect at a loss and after both down, and it tied

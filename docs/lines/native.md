@@ -41,7 +41,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   D1 at Wi-Fi lost kept a frame on the dead connection 30 s; fixed (`claude/reconnect-keeps-dead-wifi`, draft PR into
   the arm's branch; [`reconnect-after-a-loss.md`](../native/evidence/reconnect-after-a-loss.md)), kept. By kind
   (PR 968, its §9): reconnect first; two silent-Wi-Fi defects queued; B3's `D1` waits on the client's.
-  Both down: quinn's RTT kept; its moves had one server address, a new one owed
+  Both down: quinn's RTT kept. Wi-Fi back, new address: move 0.11–0.16 s ahead
   ([`move-after-an-outage.md`](../native/evidence/move-after-an-outage.md)).
 
 * **A Compose Multiplatform app, tried** (2026-12-23, `claude/app-trial-compose`, `lab/compose-app/`): the core over
