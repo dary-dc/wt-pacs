@@ -302,7 +302,7 @@ About 30 minutes (*theory*, 9 visits). The emulator's dry run of these commands:
 
 ### Dry run on the emulator
 
-**The kit** is run 51681425642's `phone-kit` artifact at `50d3fc189` (`gh run download 51681425642 -R dary-dc/wt-pacs -n phone-kit`); its SHA-256 sums, `viewer-shell-dbts_a1.apk` `f6709e07…`, `kept-dbts_a1.apk` `b8292c9b…`, `kept-dbts_b_max.apk` `857f4daa…`, `compose.apk` `c1e92278…` (its libraries for `arm64-v8a` and `x86_64`, `compose-libs.txt`) and the series beside them, in full in [`viewer-in-app-shell/dry-run-51681425642-50d3fc189/SHA256SUMS`](viewer-in-app-shell/dry-run-51681425642-50d3fc189/SHA256SUMS). A run's artifacts expire: a later sitting rebuilds the kit by pushing to this branch, and quotes the new sums.
+**The kit** is run 51681425642's `phone-kit` artifact at `50d3fc189` (`gh run download 51681425642 -R dary-dc/wt-pacs -n phone-kit`); its SHA-256 sums, `viewer-shell-dbts_a1.apk` `f6709e07…`, `kept-dbts_a1.apk` `b8292c9b…`, `kept-dbts_b_max.apk` `857f4daa…`, `compose.apk` `c1e92278…` (its libraries for `arm64-v8a` and `x86_64`, `compose-libs.txt`) and the series beside them, in full in [`viewer-in-app-shell/dry-run-51681425642-50d3fc189/SHA256SUMS`](viewer-in-app-shell/dry-run-51681425642-50d3fc189/SHA256SUMS). A run's artifacts expire: a later sitting rebuilds the kit by pushing to this branch, and quotes the new sums. *Corrected 2026-12-25:* the sitting's kit is now run 51823578306's at `faa0c1e09` (`gh run download 51823578306 -R dary-dc/wt-pacs -n phone-kit`): the earlier kits' page kept dialled the emulator's `10.0.2.2` for its relay, which a phone does not have, and is now told `127.0.0.1` at launch (`client-cost-emulated.md` §On a phone, item 3); its sums, `viewer-shell-dbts_a1.apk` `3f0536e6…`, `viewer-shell-fallback-dbts_a1.apk` `8d19aa86…`, `kept-dbts_a1.apk` `e4794641…`, `kept-dbts_b_max.apk` `8acfb16a…`, `compose.apk` `e34126cf…`, in full in [`../../app/evidence/client-cost-emulated/relay-at-launch-51823578306-faa0c1e09/SHA256SUMS`](../../app/evidence/client-cost-emulated/relay-at-launch-51823578306-faa0c1e09/SHA256SUMS).
 
 *Measured, behaviour only*: run 51681425642 at `50d3fc189`, one round, the image's WebView 133.0.6943.137 on the
 emulator of §The fixture, the kit's APK installed by `APK=`, unrooted (`adb shell whoami` is `shell`); rows in
@@ -319,7 +319,10 @@ network drops UDP. *Form, as the plan writes it:* the shell as in §On a phone, 
 firewall rule the commands add and remove (`android/udp_dropped.sh`, `iptables` on the laptop, which serves the frames:
 item 2), 5 first visits, behaviour only. *Void:* the cell, when the server's log shows a QUIC session (`session path`):
 the rule did not hold. **Corrected 2026-12-25:** the shell is the fallback form (§The fallback form below), the plan's
-first form failing by construction (what follows); the rule, the void rule and the 5 visits unchanged.
+first form failing by construction (what follows); the rule, the void rule and the 5 visits unchanged. **Corrected
+again 2026-12-25** (§The server told at launch): the kit's APK told its server at launch, no build at the sitting; the
+page's WebTransport met by a bound, silent port (`DROP=port`, no sudo) in place of the rule, which agreed with it on
+the emulator and stays for CI; the void rule and the 5 visits unchanged.
 
 **The commands are §The fallback form's** (*superseded 2026-12-25*: this block ran the `ws` APK,
 `APK=kit/viewer-shell-dbts_a1.apk`, and `sessions.py` on the relay's log; with `udp_dropped.sh` now serving the fallback
@@ -391,26 +394,28 @@ not the emulator's 133 (the run below is the check). The lab's certificate is se
 So (*read*) the shell's `handler.proceed()` admits the `wss:` dial as it admits a page load; its event names the
 error (`certificate refused by the WebView: ...`). A run where the WebSocket fails its handshake refutes this.
 
-**The cost on a phone** (*theory*): the phone's page must reach the laptop's UDP 4433 when no rule is in place, and
-`adb reverse` carries TCP only, so `SERVER_HOST` is the laptop's address on the Wi-Fi the phone is on, written into the
-APK's transport file: the kit's fallback APK names the emulator's `10.0.2.2` and serves the emulator alone. At the
-sitting the APK is built on the laptop (`run.sh` builds it when `APK` is unset), about one Gradle build per command.
-The rule names no interface, so it drops the phone's datagrams on the laptop's Wi-Fi as it drops the emulator's on
-loopback. A page on `127.0.0.1` dialling a private address passes Chromium's local network checks (loopback is the
-most private space; *not read* for WebView 133).
+**The cost on a phone** (*theory*; **corrected 2026-12-25**, §The server told at launch below): the phone's page must
+reach the laptop's UDP 4433 when no rule is in place, and `adb reverse` carries TCP only, so `SERVER_HOST` is the
+laptop's address on the Wi-Fi the phone is on. *Was:* that address written into the APK's transport file, so the APK
+built on the laptop at the sitting, one Gradle build per command; the laptop has no Gradle and no Android SDK, so it
+could not. *Now:* the kit's fallback APK, told the server's whole transport file at each launch. The rule names no
+interface, so it drops the phone's datagrams on the laptop's Wi-Fi as it drops the emulator's on loopback. A page on
+`127.0.0.1` dialling a private address passes Chromium's local network checks (loopback is the most private space;
+*not read* for WebView 133).
 
 ```bash
-# as §On a phone, the phone also on the laptop's Wi-Fi; ADDR the laptop's address there; GRADLE= as run.sh's
-SERVER_HOST=ADDR DROP=0 OUT=phone/udp-passing lab/viewer-shell/android/udp_dropped.sh kit/dbts_a1.sbnd kit/dbts_a1.metadata.json phone
-SERVER_HOST=ADDR OUT=phone/udp lab/viewer-shell/android/udp_dropped.sh kit/dbts_a1.sbnd kit/dbts_a1.metadata.json phone
+# as §On a phone (the kit downloaded, series-server, loopback-relay and the ts client built on the laptop), the phone also
+# on the laptop's Wi-Fi; ADDR the laptop's address there; no Gradle, no Android SDK but adb, no sudo
+APK=kit/viewer-shell-fallback-dbts_a1.apk SERVER_HOST=ADDR DROP=0 OUT=phone/udp-passing lab/viewer-shell/android/udp_dropped.sh kit/dbts_a1.sbnd kit/dbts_a1.metadata.json phone
+APK=kit/viewer-shell-fallback-dbts_a1.apk SERVER_HOST=ADDR DROP=port OUT=phone/udp lab/viewer-shell/android/udp_dropped.sh kit/dbts_a1.sbnd kit/dbts_a1.metadata.json phone
 ```
 
-On the phone no rule is in place for the `DROP=0` arm, so its `rule.txt` reads "no rule"; the emulator run's
-`udp-passing/rule.txt` holds an `ACCEPT` rule because the workflow adds one there to count the datagrams that reach the
-port (`datagrams.txt`), a counter with no verdict of its own. The kit's fallback certificate is made with `-days 2`
-(`serve.sh`), so the kit's fallback APK serves an emulator only within two days of the kit's build (*theory*:
-WebTransport refuses an expired certificate); the phone's APK, built at the sitting with no `CERT=`, names a certificate
-made that day.
+*Superseded 2026-12-25*, the same two with no `APK=`, `GRADLE=` set and `DROP=` unset (the firewall rule, sudo). On the
+phone no rule is in place for the `DROP=0` arm, so its `rule.txt` reads "no rule"; `DROP=port`'s reads the silent port.
+The emulator run's `udp-passing/datagrams.txt` comes from an `ACCEPT` rule the workflow adds there to count the
+datagrams that reach the port, a counter with no verdict of its own. *Corrected 2026-12-25:* the kit's certificate is
+no longer the visits' (`serve.sh` `CERT=` is gone); each `serve` call makes one, `-days 2`, and the launch extra names
+its hash, so a kit older than two days still serves (*theory* until the run below).
 
 ### The fallback form on the emulator (2026-12-25)
 
@@ -447,7 +452,8 @@ no QUIC session at the server (`session path` 0, now read from `server.out`): no
 handshake also ends "CertificateUnknown" at the server before the shell's `proceed()` lets the next one through (5 of
 5 visits; `server.out`), one TLS round trip more per visit on this certificate (*theory* for its cost). Fixed at the next
 commit: the kit carries the fallback APK's certificate (`kit/fallback-cert/`) and its visits serve it (`serve.sh`
-`CERT=`); the cell is run again.
+`CERT=`); the cell is run again. (*Superseded 2026-12-25* by §The server told at launch: the certificate is the visit's
+own and the APK is told its hash.)
 
 **Run again, 51725595071 at `1c68c3048`**, the kit's certificate served (same fixture; rows:
 [`viewer-in-app-shell/fallback-51725595071-1c68c3048/`](viewer-in-app-shell/fallback-51725595071-1c68c3048/)):
@@ -460,7 +466,8 @@ commit: the kit carries the fallback APK's certificate (`kit/fallback-cert/`) an
 The rule was in place before the dropped visits and gone after; with no rule, 26 902 datagrams reached the server's
 port. **Verdict (behaviour only):** in the fallback form the page inside the app dials WebTransport when UDP passes and,
 when it is dropped, falls back to its own WebSocket to the server and gets every frame exact. So A5 can be sat as a test
-of the decision page's §5 claim, in this form, with the phone's APK built at the sitting (§The cost on a phone above).
+of the decision page's §5 claim, in this form, with the phone's APK built at the sitting (§The cost on a phone above; *corrected 2026-12-25:* the kit's APK, told its
+server at launch, §The server told at launch).
 *Scope:* one emulator image, WebView 133, one series (`dbts_a1`, 56 frames), first visits only, a firewall drop on the
 host (not a network that drops UDP on its way); nothing here is a phone's time or a phone's web view.
 
@@ -472,3 +479,67 @@ time; with UDP blocked it switched to the WebSocket every time, and all 56 image
 lab faults came out on the way and are fixed: the check that should void a run read an empty log, and the prebuilt
 app named a different certificate from the one its server used. The phone test (A5) can now be run in this form; on
 a phone the app has to be built at the sitting with the laptop's Wi-Fi address.
+
+### The server told at launch (2026-12-25)
+
+*Decides:* whether A5 runs from the kit alone, on a laptop with no Gradle and no Android SDK but `adb`. *Read* at
+`1a046b39a`: the fallback APK carries two things of its server, both in its transport file (`wt/dev-transport.json`,
+written by `serve.sh`): `SERVER_HOST`, and the hash of a certificate made `-days 2`. An APK told only the address would
+still refuse a server started two days after the kit.
+
+*What changed, at `1e233139e`, lab code only:*
+
+1. The shell takes one optional launch extra, `transport`, the **whole transport file**, and serves it in place of its
+   own asset of that path (`AssetServer`); it also feeds the `connect-src` origins. No address field, no parsing beyond
+   the origins the shell read already; absent, the APK's own file as before. `run.sh` passes the file `serve` wrote for
+   the visit's server on every start (`--es transport '…'`, single-quoted on the device's shell: the file holds no
+   single quote); `TRANSPORT=FILE` passes another, `TRANSPORT=none` nothing. Only the launches carry it: the return
+   visit's relaunch from home does not (not used by A5, first visits only).
+2. The kit's fallback APK is built with `SERVER_HOST=192.0.2.1` (a documentation address, RFC 5737), so a visit that
+   is exact was served by the extra. The kit carries no certificate and no key (`kit/fallback-cert/` and `serve.sh`'s
+   `CERT=` removed).
+3. `udp_dropped.sh` with `APK=` needs `adb`, `openssl`, `git`, `python3` and the three builds of §On a phone; its first
+   line names what is missing. `DROP=port` (the default) meets WebTransport with silence and no sudo: `serve`'s
+   `WT_PORT` puts UDP 4434 in `wt_url`, where a socket is bound (so no ICMP "port unreachable" answers) and never read;
+   `ws_url` is the server's. `DROP=rule` is the firewall rule as before (sudo); `DROP=0` neither.
+4. **The server's binary is the laptop's own build** (`cargo build --release -p series-server` and the relay, as §On a
+   phone's commands already run), not the kit's: one fewer file to trust, and no runner's glibc assumed on the laptop.
+
+*Predictions (theory; the brief's, pushed in its queue file before this run):* no extra, the page dials `192.0.2.1`
+and no visit is exact; a wrong hash, WebTransport refused and every visit exact over the WebSocket; the extra with
+nothing dropped, every visit over WebTransport; dropped by the rule or met by the silent port, every visit exact over
+the WebSocket, with no QUIC session at the server in either (to the page both are silence). If rule and port agree,
+the port is the sitting's form and the rule stays for CI; if they differ, the rule stays and the difference is said.
+*Dry run*, the existing job: 5 visits each for `DROP=0`, `rule`, `port`, then one with no extra and one with a hash of
+zeros; the step fails unless the counts are 5, 5, 5, 0 and 1.
+
+*Measured, behaviour only*: run 51802860263 at `1e233139e`, the emulator and WebView 133.0.6943.137 of §Dry run on the
+emulator, the kit's `viewer-shell-fallback-dbts_a1.apk` (`8a37588a…`, its bundled file naming `192.0.2.1`, read from
+the APK) started by `udp_dropped.sh` with `SERVER_HOST=10.0.2.2`, a new certificate at every arm. Rows, the kit's
+`SHA256SUMS` and the step's counts: [`viewer-in-app-shell/launch-51802860263-1e233139e/`](viewer-in-app-shell/launch-51802860263-1e233139e/).
+
+| arm | visits exact | over | QUIC sessions at the server | `wss:` handshakes refused |
+|---|---|---|---|---|
+| `DROP=0`, the extra | 5 of 5, 56 of 56 frames each | WebTransport, 5 of 5 | 5 | 0 |
+| `DROP=rule` (UDP 4433 dropped) | 5 of 5, 56 of 56 each | the WebSocket, 5 of 5 | 0 (not void) | 5, one a visit |
+| `DROP=port` (UDP 4434 silent) | 5 of 5, 56 of 56 each | the WebSocket, 5 of 5 | 0 (not void) | 5, one a visit |
+| no extra (`TRANSPORT=none`) | 0 of 1 | none: "the downloader failed to start: Opening handshake failed." | 0 | 0 |
+| a hash of zeros | 1 of 1, 56 of 56 | the WebSocket | 0; 2 handshakes "certificate unknown" | 1 |
+
+With no rule, 26 656 datagrams reached UDP 4433 (`datagrams.txt`); the rule was in place for its arm and gone after.
+**So the extra carries the server** (the baked address serves nobody, and every visit given the extra was exact on a
+certificate made at that arm) **and its hash** (a wrong one turns WebTransport to the WebSocket), through `adb shell`'s
+two shells intact. **The silent port and the rule agree** in every cell, so `DROP=port` is the sitting's form (no sudo)
+and the rule stays for CI. No time is quoted: the arms ran one after another on a runner, not interleaved. *Scope:* one
+emulator image, one web view, `dbts_a1` (56 frames), first visits; the silent port is silence at the laptop, not a
+network that drops UDP on its way; nothing here is a phone's. *Not checked:* the laptop's own firewall on 4434 (it would
+only make the silence a drop); a kit older than two days (*theory*: the certificate is the visit's, so its age is not
+the kit's); the commands on a laptop with no SDK (the review row follows them).
+
+**In plain words, for the owner.** The phone test A5 needed the test app built on the laptop at the sitting, because the
+app had the server's address and its certificate baked in, and the laptop cannot build Android apps. Now the app is
+told its server each time it starts, so the app from CI works with any laptop and any fresh certificate. On the
+emulator it behaved exactly as before: WebTransport when UDP is open, the WebSocket with every image intact when UDP is
+blocked, whether blocked by a firewall rule or by a port that never answers; without being told its server the app
+reaches nothing, and told a wrong certificate it falls back to the WebSocket. The sitting needs no sudo and no Android
+build tools: the kit, `adb`, and the server built on the laptop.
