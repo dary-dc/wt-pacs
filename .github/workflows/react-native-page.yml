@@ -194,8 +194,8 @@ jobs:
           mkdir -p "$APP/core/native/ios"
           cp target/aarch64-apple-ios-sim/release/librn_page_core.a /tmp/decoders/payload/libdecode.a "$APP/core/native/ios/"
           ls -l "$APP/core/native/ios"
-      - name: The app's JavaScript and the native object's bindings
-        run: cd "$APP" && npm ci --no-audit --no-fund && (cd core && ../node_modules/.bin/nitrogen > /dev/null)
+      - name: The app's JavaScript and the native object's bindings; react-native-webgpu's header name made unique
+        run: cd "$APP" && npm ci --no-audit --no-fund && (cd core && ../node_modules/.bin/nitrogen > /dev/null) && ios/patch-webgpu.sh
       - run: xcrun simctl list runtimes
       - name: The rounds
         run: OPENSSL="$(brew --prefix openssl@3)/bin/openssl" OUT=out "$APP/ios/run.sh" demo/dbts_a1.sbnd demo/dbts_a1.metadata.json
