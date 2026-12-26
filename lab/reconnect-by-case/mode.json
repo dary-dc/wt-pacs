@@ -1,1 +1,1 @@
-{"mode": "dry", "kinds": ["silent"]}
+{"mode": "counted", "kinds": ["lost", "back", "silent", "both", "port"]}

@@ -311,7 +311,7 @@ def read(a):
         for arm in ARMS[1:]:
             diffs = [difference(r[arm], r["reconnect"]) for r in rounds if arm in r and "reconnect" in r]
             print(json.dumps({"kind": kind, "cycle": cycle, "arm": arm, "against": "reconnect", "n": len(diffs),
-                              "median_diff": statistics.median(diffs) if diffs else None, "diffs": diffs,
+                              "median_diff": statistics.median_low(diffs) if diffs else None, "diffs": diffs,
                               "median": {x: statistics.median(v) if v else None for x, v in own.items()},
                               "failed": {x: sum(w == float("inf") for w in v) for x, v in own.items()},
                               "verdict": verdict(diffs)}))
