@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 01:37 UTC
-heartbeat: 2026-12-26 01:37 UTC
+heartbeat: 2026-12-26 01:41 UTC
 by: H2eifMmv
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Checked by: every cell's verdict carries the file:line read here.
 
 ## Resume
 
+2026-12-26 01:41 UTC: §0, §1, §2.1, PR pages checked (notes.md on the ledger); next: §2.3 ours, §4 diffs, subagents' §2.4/§2.5, advocate, findings.md
 2026-12-26 01:37 UTC: claimed. Next: the brief.
 
 ## Result
