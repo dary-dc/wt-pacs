@@ -154,27 +154,34 @@ commit is cited in the result.
 | outcome | leads to |
 | --- | --- |
 | `ws`, the socket inside the phone, stays on the bar, decode off and on | the first version keeps it |
-| it does not | the port or the journal (the shared memory with few notices), whichever costs less in total |
+| it does not | the port or the journal (the shared memory with few notices), whichever costs less in total of those on the bar; neither on it: the first version keeps the socket |
 
 **The bar** (fixed here, `lab/link-total-cost/table.py`): `ws` stays on it when, with decode off and with decode on,
 both hold: its processor time a GiB over the fills' window is at most 1.10 × the page's own WebTransport's (`wt`; the
 median of each round's ratio to that round's `wt`), and its asked frame (the median over visits of each visit's median
 of 20 frames asked alone after 300 ms idle) is at most `wt`'s × 1.10, or + 1 ms where that is more. **The total** that
-names the leader otherwise: processor time a GiB with decode on, the lower of `port` and `journal`. `shared` (the ring
+names the leader otherwise: processor time a GiB with decode on, the lower of `port` and `journal` ~~.~~ *(corrected
+2026-12-26, before any phone run)* of those on the bar by the same two halves, decode off and on; neither on it: the
+socket is kept, as no link that would replace it holds the bar. `shared` (the ring
 notice by notice) is read and shown, not a candidate: the journal replaces it
 ([`../../native/evidence/ring-fewer-notices.md`](../../native/evidence/ring-fewer-notices.md) §Verdict). Peak memory and
 each main thread are shown beside, not judged.
 
 **Arms and order.** `wt`, `ws`, `port`, `shared`, `journal`; 2 rounds; in each, decode off then on, the arms in the
 seeded order of §Order and counting; 1 GiB a visit. The series' server and the relay run on the phone itself; `port`,
-`shared` and `journal` use the app's own QUIC carrier (`lab/viewer-shell/android/carrier`), `ws` the relay. The server
-keeps its default controller (`bbr`). A first visit of 256 MiB over `wt` is not counted: a sitting's first visit
+`shared` and `journal` use the app's own QUIC carrier (`lab/viewer-shell/android/carrier`), `ws` the relay. ~~The server
+keeps its default controller (`bbr`).~~ *Corrected 2026-12-26, before any phone run:* the server runs its loss bound,
+`bbr-bound`, for every arm (`CONGESTION=bbr-bound` in the command; each `visit.json` records it). Under its default
+`bbr` every arm but `wt` receives through a Rust QUIC client whose socket drops a frame asked alone, so the asked frame
+measured that receiver's steps, not the link
+([`../../native/evidence/asked-frame-steps.md`](../../native/evidence/asked-frame-steps.md) §Verdict); the bound removes
+them. The server's default stays with the row that decides it. A first visit of 256 MiB over `wt` is not counted: a sitting's first visit
 found the sampler slow and opened its window before the app was seen (run 51858124745: its first two visits; run
 51829363867: its first), a miss by name.
 
 **Counted.** A visit counts unless it is a miss (`read.py`, `wakes.py`: an error, a failed or short fill, a byte not
-exact, fewer than 20 asks, the window opening before the app is seen), its battery read above 40 °C at its start, or it
-ran past 15 minutes. Under two counted rounds of `wt`, `ws`, `port` or `journal` in either decode: **not decided**, the
+exact, fewer than 20 asks, the window opening before the app is seen), its battery read above 40 °C at its start, it
+ran past 15 minutes, or its server ran another controller than `bbr-bound`. Under two counted rounds of `wt`, `ws`, `port` or `journal` in either decode: **not decided**, the
 missing ones named. Nothing is rerun inside the sitting.
 
 **Budget: 25 minutes with the screen on.** 21 visits. *Derived, not a phone's:* the emulator's 1 GiB visits ran 33–60 s
@@ -195,10 +202,13 @@ are started afresh. Lost on a resume: the server's path samples before it (no ve
 **Predictions** (*theory*, from the emulator's runs 51858124745 and 51887324138, ratios on one runner, not a phone's):
 
 * **Q1.** `ws`'s processor within the bar, decode off and on (emulator 0.95 and 0.96 × `wt`, run 51858124745 read by `table.py`). Refuted if above 1.10.
-* **Q2.** `ws`'s asked frame off the bar (emulator 23.6 ms against 19.9 decode off, 62 against 39 on): the relay's Rust
+* ~~**Q2.** `ws`'s asked frame off the bar (emulator 23.6 ms against 19.9 decode off, 62 against 39 on): the relay's Rust
   QUIC client under the server's `bbr` steps where the web view's client seldom does
   ([`../../native/evidence/asked-frame-steps.md`](../../native/evidence/asked-frame-steps.md) §Verdict). So the
-  expected outcome is the second. Refuted if within.
+  expected outcome is the second. Refuted if within.~~
+* **Q2** *(restated 2026-12-26, before any phone run)*. Under `bbr-bound`, `ws`'s asked frame within the bar, decode
+  off and on (emulator 14.2 ms against `wt`'s 14.4 decode off, 37.3 against 37.0 on, run 51896160970,
+  `asked-frame-steps.md` §Results under the bound). With Q1, the expected outcome is the first. Refuted if over.
 * **Q3.** `journal` under `port` in processor a GiB decode on (emulator 0.75 against 0.84 × `wt`): `journal` leads.
   Refuted if `port` is lower.
 
@@ -214,7 +224,7 @@ range of two. Its times are one phone's on one day, its heat included. No time f
 3. The one command, from the repository's root:
 
    ```bash
-   ROUNDS=2 BUDGET_S=1380 OUT=phone lab/link-total-cost/android.sh kit aarch64
+   CONGESTION=bbr-bound ROUNDS=2 BUDGET_S=1380 OUT=phone lab/link-total-cost/android.sh kit aarch64
    ```
 
 4. If it stops (the cable, a key, the budget): plug in again and run the same command.
@@ -222,6 +232,9 @@ range of two. Its times are one phone's on one day, its heat included. No time f
    `python3 -I lab/link-total-cost/table.py phone kit/series/*.sbnd`. Bring back `phone/`.
 
 ### Dry run, run 51909589576 at `ee0e98577`, 2026-12-26 (*behaviour*; an emulator's times, not a phone's)
+
+*Before the correction above:* the server on `bbr`, its visits carrying no controller, so `table.py` now counts none of
+them; its table is the old bar's.
 
 The kit `links-phone-kit` of that run, downloaded as an artifact, and the steps above with the emulator's ABI
 (`x86_64`), job `dry-run` of `.github/workflows/links-phone-kit.yml`. Fixtures: one `android-36` x86_64 emulator on an
