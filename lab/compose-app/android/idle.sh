@@ -12,6 +12,7 @@ PKG=net.wtpacs.composeapp
 
 source "$HERE/../serve.sh"
 SERVED=
+trap 'echo "idle.sh: line $LINENO exited $?" >&2' ERR
 trap '[[ -n $SERVED ]] && kill "$SERVED" 2>/dev/null; adb shell dumpsys battery reset || true' EXIT
 if [[ -n ${SERVER_URL:-} ]]; then
   visit_json "$METADATA" "$SERVER_URL" "${SERVER_CERT:?SERVER_CERT, the SHA-256 of the server certificate}" >"$OUT/visit.json"
@@ -32,7 +33,8 @@ for arm in $ORDER; do
   dir="$OUT/$round-$arm" && mkdir -p "$dir"
   adb uninstall "$PKG" >/dev/null 2>&1 || true
   adb install "$APKS/$arm.apk" >/dev/null
-  uid="$(adb shell dumpsys package "$PKG" | tr -d '\r' | grep -oE 'userId=[0-9]+' | sort -u | cut -d= -f2)"
+  uid="$(adb shell pm list packages -U "$PKG" | tr -d '\r' | sed -n "s/^package:$PKG uid:\([0-9]*\).*/\1/p")"
+  [[ -n $uid ]] || { echo "no uid for $PKG" >&2; exit 1; }
   adb shell "run-as $PKG mkdir -p files"
   adb shell "run-as $PKG sh -c 'cat > files/visit.json'" <"$OUT/visit.json"
   adb logcat -c || true
