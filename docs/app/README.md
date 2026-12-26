@@ -87,5 +87,7 @@ Nothing yet.
 6. **Trials for .NET MAUI and full Rust** (*WA* §6 trials 6 and 7): each is named, none is planned.
 7. **How computers are served** ([`evidence/app-on-computers.md`](evidence/app-on-computers.md), theory): a computer needs
    no native part for the network; Electron keeps the measured engine on all three systems; Tauri is small and Rust but
-   brings Safari's paint hold on a Mac and leaves the page off on Linux. Recommended: decided after the phone's network
-   part, before the web viewer is retired.
+   brings Safari's paint hold on a Mac and the WebSocket only on Linux (corrected 2026-12-25: it read "leaves the page off").
+   Recommended: decided after the phone's network part, before the web viewer is retired. No reason but the network
+   stands for an app on computers today: the browser stays, provisional on the receive cost above a gigabit
+   ([`evidence/computer-native-reasons.md`](evidence/computer-native-reasons.md), *theory*).
