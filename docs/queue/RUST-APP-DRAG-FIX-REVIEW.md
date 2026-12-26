@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 00:51 UTC
-heartbeat: 2026-12-26 00:51 UTC
+heartbeat: 2026-12-26 00:53 UTC
 by: Ec9FnaZL
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Blind review of `claude/rust-app-drag-fix` `0b64eec69` (PR 948) against B1 and F
 
 ## Resume
 
+2026-12-26 00:53 UTC: Review seed 8317 on claude/rust-app-drag-fix-review fd5731c69 and mutant (app's dirty back) on claude/rust-app-drag-fix-review-mutant 9f3610bf3 pushed; next: wait for their rust-app runs, fetch android artifacts, check arms; meanwhile recompute the fix's rows.
 2026-12-26 00:51 UTC: claimed. Next: the brief.
 
 ## Result
