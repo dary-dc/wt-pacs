@@ -26,11 +26,14 @@ const CPU = env.CPU || "0-2", RELAY_CPU = env.RELAY_CPU || "3";
 const LINKS = {
   r40: ["--delay-ms", "20", "--rate-kbit", "20000", "--queue-pkts", "170"],
   r150: ["--delay-ms", "75", "--rate-kbit", "20000", "--queue-pkts", "170"],
+  // The gestures' thin upstream: docs/design/evidence/list-every-gesture.md §10.
+  "r40-thin": ["--delay-ms", "20", "--rate-kbit", "20000", "--rate-up-kbit", "256", "--queue-pkts", "170"],
 };
 // The send window, in bytes, an arm with `+` is served with on each link: the addendum's.
 const WINDOW = JSON.parse(env.WINDOW || '{"r40": 162500, "r150": 1750000}');
 const opts = (o) => `&opts=${encodeURIComponent(JSON.stringify(o))}`;
 const UNITS = (env.ARMS || "A,C").split(",");
+const STEP_MS = Number(env.STEP_MS || 60000);
 const { order } = await import(path.join(BASE, "lab/order.mjs"));
 const { chromium } = createRequire(import.meta.url)("playwright");
 
@@ -62,6 +65,11 @@ const ARMS = {
   "L-bbr": () => [{ wantOnWire: "lessArriving" }, "open-cwnd"],
   R: (link) => [{ askDepth: dMin(link), uncountPastAsks: true }, "rank"],
   LR: () => [{ wantOnWire: true }, "open-bound-cwnd-rank"],
+  // The gestures' trial (docs/design/evidence/list-every-gesture.md §10): what ships as built, and three lists on LR's server.
+  S: () => [{}, ""],
+  W: () => [{ wantOnWire: true }, "open-bound-cwnd-rank"],
+  LA: () => [{ wantOnWire: "lessArriving" }, "open-bound-cwnd-rank"],
+  N: () => [{ wantOnWire: "newOnly" }, "open-bound-cwnd-rank"],
 };
 const up = (from, to) => Array.from({ length: to - from }, (_, k) => from + 1 + k);
 // `afterMs` after the decode part is held; one step each `dwell` ms after its frame is shown. A step that is a list is a
@@ -74,6 +82,12 @@ const CELLS = {
   G8: { afterMs: 3000, path: [...up(0, 30), 3], dwell: 100, page: { groupLength: 8 } },
   // From the first picture, while the series still arrives; the visit then waits for every frame viewable.
   SMALL: { fromFirst: true, afterMs: 1000, path: [N - 1, ...Array.from({ length: 15 }, (_, k) => N - 2 - k)], dwell: 100, whole: true },
+  // The gestures' trial, docs/design/evidence/list-every-gesture.md §10: a step 215 ms is a quarter of the median frame's time at 20 Mbit/s.
+  NORMAL: { afterMs: 3000, path: up(0, 12), dwell: 100 },
+  RUN: { afterMs: 3000, path: [up(0, 24)], dwell: 100, gap: 215 },
+  FLICK: { afterMs: 3000, path: [up(0, 24)], dwell: 100, gap: 16 },
+  JUMPS: { afterMs: 3000, path: [30, 25, 35], dwell: 100 },
+  TURN: { afterMs: 3000, path: [up(0, 24), up(17, 23).reverse()], dwell: 100, gap: 215 },
 };
 const RUN = path.join(BASE, "target/want-message");
 mkdirSync(RUN, { recursive: true });
@@ -249,7 +263,8 @@ async function visit(arm, link, cell) {
     row.firstPicture = Math.round(started.firstPicture);
     await page.evaluate(({ start, afterMs }) => new Promise((ok) => setTimeout(ok, start + afterMs - performance.now())), { start: started.t, afterMs: c.afterMs });
     row.before = await telemetry(page);
-    const r = await page.evaluate(async ({ path, dwell, gap }) => {
+    row.gesturesAt = Math.round(await page.evaluate(() => performance.timeOrigin + performance.now()));
+    const r = await page.evaluate(async ({ path, dwell, gap, stepMs }) => {
       const el = document.getElementById("slice");
       const go = async (to) => {
         const t0 = performance.now();
@@ -261,7 +276,7 @@ async function visit(arm, link, cell) {
           const bad = e.find((x) => x.type === "failed" && x.t >= t0);
           if (bad) return { error: `${bad.scope}: ${bad.reason}` };
           if (e.some((x) => x.type === "shown" && x.i === to && x.t >= t0)) return { ms: performance.now() - t0, at: performance.timeOrigin + t0 };
-          if (performance.now() - t0 > 60000) return { error: `${to}: no paint in 60 s` };
+          if (performance.now() - t0 > stepMs) return { error: `${to}: no paint in ${stepMs / 1000} s` };
         }
       };
       const steps = [], stepAt = [];
@@ -273,20 +288,22 @@ async function visit(arm, link, cell) {
           await new Promise((ok) => setTimeout(ok, gap));
         }
         const s = await go(burst.at(-1));
-        if (s.error) return s;
+        if (s.error) return { steps, stepAt, error: s.error };
         steps.push(Math.round(s.ms));
         stepAt.push(Math.round(s.at));
         await new Promise((ok) => setTimeout(ok, dwell));
       }
       return { steps, stepAt };
-    }, { path: c.path, dwell: c.dwell, gap: c.gap ?? 0 });
-    if (r.error) throw new Error(r.error);
+    }, { path: c.path, dwell: c.dwell, gap: c.gap ?? 0, stepMs: STEP_MS });
+    // A step never shown is a result, not a failed visit: the steps before it and the visit's tallies are kept.
+    if (r.error) row.stepError = r.error;
     row.steps = r.steps;
     row.stepAt = r.stepAt;
     await page.waitForTimeout(1000);
     // Every frame viewable, up to 120 s: the fill's time.
     for (let k = 0; c.whole && row.allViewableMs == null && k < 1200; k++) row.allViewableMs = (await telemetry(page))?.allViewableMs ?? (await page.waitForTimeout(100), null);
     row.telemetry = await telemetry(page);
+    row.shown = await page.evaluate(() => [...new Set(globalThis.__events.filter((e) => e.type === "shown").map((e) => e.i))]);
     row.events = await page.evaluate(() => globalThis.__events.reduce((n, e) => ((n[e.type] = (n[e.type] ?? 0) + 1), n), {}));
     row.landed = (await landed(page)).map((f) => ({ ...f, ask: f.ask && Math.round(f.ask), lastByte: f.lastByte ? Math.round(f.lastByte) : null }));
   } catch (e) {

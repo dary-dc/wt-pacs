@@ -71,13 +71,14 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   fours `bbr`'s drops (#850, #859). The unheld list (#856) lost to begun bytes, not as a message; the bounded one's
   trial (#891): refuted by r150 JUMP's bar (0.95, tie); wins BURST, SMALL; B's head start the rig's; owner's call ([§9](../design/evidence/list-with-a-bound.md)).
   Write-ahead (#904): rank, not buffer, by the requeue patch; pausing the owner's ([`write-ahead.md`](../transport/evidence/write-ahead.md)).
+  At every gesture (model, #951) the whole list; new only loses, less arriving but on finished frames ([evidence](../design/evidence/list-every-gesture.md) §7).
 * **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
   at 10 Mbit/s or 80 ms, so open for a design ([fill-cut-cost](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
 * **T8** survival on a device (handover, screen lock, idle radio, long outage): a device trace by a pre-registered
-  protocol. Studies: [connection-migration](../transport/evidence/connection-migration.md) §6, [migration-mechanics](../transport/evidence/migration-mechanics.md), [network-change](../transport/evidence/network-change.md),
-  [reconnect-0rtt](../transport/evidence/reconnect-0rtt.md), [network-change-ranking](../transport/evidence/network-change-ranking.md), [apple-network-change](../transport/evidence/apple-network-change.md),
-  emulator: [emulator-network-switch](../transport/evidence/emulator-network-switch.md), [http3-switch](../transport/evidence/http3-switch.md).
-  Owed: the handover cell on a phone; network-change.md §6's five measurements, the owner's; the cell's re-dial-over-move test case at 3 800, not 4 000.
+  protocol. Studies: [migration](../transport/evidence/connection-migration.md) §6, [mechanics](../transport/evidence/migration-mechanics.md), [network-change](../transport/evidence/network-change.md),
+  [reconnect-0rtt](../transport/evidence/reconnect-0rtt.md), [ranking](../transport/evidence/network-change-ranking.md), [Apple](../transport/evidence/apple-network-change.md),
+  emulator: [switch](../transport/evidence/emulator-network-switch.md), [http3-switch](../transport/evidence/http3-switch.md).
+  Owed: the handover cell on a phone; network-change.md §6's five measurements (the owner's); the re-dial-over-move case at 3 800, not 4 000.
 * **T9** WebKit: macOS 15's Safari stalls after 7 frames a session, waiting for stream credit (**measured** on two macOS
   runners, #607; [`../transport/evidence/safari-session.md`](../transport/evidence/safari-session.md)). Owed: the owner's
   call on macOS 15 (a recycle under 7 frames, or the WebSocket); iPhone: §Owed runs.

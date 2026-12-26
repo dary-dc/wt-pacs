@@ -2948,6 +2948,34 @@ async function aFrameNotLandedIsWantedAgain() {
 }
 await aFrameNotLandedIsWantedAgain();
 
+/** Lab `wantOnWire: "newOnly"`: each list names only the frames no earlier list of the session named, and a want with
+ *  nothing new sends no list. */
+async function aNewOnlyListNamesOnlyWhatIsNew() {
+  const wants = [];
+  globalThis.fakeTransport = {
+    connect: async () => ({
+      requestFrame: () => new Promise(() => {}),
+      stats: () => ({ closed: null, lastByteAt: performance.now() }),
+      want: (order) => wants.push(JSON.stringify(order)),
+      arriving: new Set(),
+      fillFrames() {},
+      endStream: async () => {},
+      close() {},
+    }),
+  };
+  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // new-only`;
+  await import("./downloader.js?new-only");
+  await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, wantOnWire: "newOnly" } } });
+  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  const settle = () => new Promise((r) => setTimeout(r, 30));
+  for (const indices of [[3, 4, 5], [4, 5, 6, 7], [9, 5], [5, 9]]) {
+    await onmessage({ data: { kind: "want", indices } });
+    await settle();
+  }
+  check(wants.join(" ") === "[] [[3,5]] [[6,7]] [[9,9]]", `new only names what no list named, and nothing new sends nothing (${wants})`);
+}
+await aNewOnlyListNamesOnlyWhatIsNew();
+
 /** Lab `uncountPastAsks`: a jump's asks go at once though asks of the want it left are still owed; without the key
  *  they wait for the depth. */
 async function aJumpsAsksGoAtOnceWithPastAsksUncounted() {
