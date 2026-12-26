@@ -48,7 +48,9 @@ Read in WebKit's `main` at `6cd733493799` on 2026-12-26; iOS 26's build is not k
 **The load visit** of [`viewer-scroll-hold.md`](viewer-scroll-hold.md) §Protocol, unchanged in what it drives, under
 the `window` probe only. Added: the loop's frame times, and the view worker's paints:
 `lab/viewer-shell/paints.js`, the first import of the run's copy of `client/view/view-worker.js` (not the product's),
-stamps each draw to the canvas's own framebuffer (one a paint, `paint-worker.js` `placePass`) in the worker, epoch ms;
+stamps each paint that reaches the canvas in the worker, epoch ms: *amended after the setup run*, by its `clear` of
+the canvas's own framebuffer, which every paint makes first (`paint-worker.js` `paint`, with or without a frame), not
+by `placePass`'s `drawArrays`, which a slice shown before its frame lands does not make;
 `load.js` asks for them over a `BroadcastChannel` only after each phase's watch, and keeps those in its span.
 
 **Arms**, each once a round per runtime, in the order `random.Random(20261226 + int(f"{round}{runtime index}"))`, 3
@@ -78,6 +80,12 @@ when it showed. T1 is the reading for what the reader sees, and it is theory.
 browser's touch handling is not in them. `still` removes the commit and the place pass's GPU work together.
 
 ## Setup runs
+
+* **51877449786** at `62266fcde`, one round, iOS 26.2, 26.4, 26.5 (no iOS 27): every visit painted; the paints reach
+  `load.js` over the `BroadcastChannel`; `still` ran its phases and showed 56–60 slices as `viewer` did. Only the
+  paints with a frame were stamped then (4–83 a scroll phase against 56–60 slices shown), hence the amendment above.
+  The empty page's loop on 26.5 ran 24–70 frames a scroll phase that round: the runner's spread is wide. Rows:
+  [`lab/viewer-shell/runs/setup-51877449786/`](../../../lab/viewer-shell/runs/setup-51877449786/).
 
 ## Results
 
