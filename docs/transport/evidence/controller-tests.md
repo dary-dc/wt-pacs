@@ -62,7 +62,9 @@ lateness over 1 ms) or that errs is reported and kept out of the medians.
 host and Chromium on cores 0–2. The relay delivers a trace exactly up to 50 Mbit/s and not reliably above it
 (`links-from-recordings.md` §Results). W3 and W4 sit under it. K2's 103 Mbit/s link is above it: what the relay
 carries there is the controller's own rate (predicted 17.3 and 5.5 Mbit/s, D below), and a slow-start burst above
-50 Mbit/s shows as `VOID`. K2's 0.01 % cell (predicted 54.7 Mbit/s, S) is past the ceiling and is not run. Times are
+50 Mbit/s shows as `VOID`. **Measured, 2026-12-26 (K0, §Results): the host carries this viewer's fill at about 41 Mbit/s**
+with no loss on the nominal 103 Mbit/s link (both arms, nothing lost or overflowed, none `VOID`), so any fill at
+37–43 Mbit/s here is read as a bound at the host, not as the controller's rate. K2's 0.01 % cell (predicted 54.7 Mbit/s, S) is past the ceiling and is not run. Times are
 compared between arms interleaved on this machine only; none is a phone's.
 
 *Amended 2026-12-26 before the first counted run, after an uncounted pilot of six visits (DEEP18, R1, R1I): the
@@ -124,6 +126,7 @@ Medians of six visits; in brackets, the range of the six round-paired ratios `C`
 | R2I (R2, idle promotion) | — | 4 261 · 4 462 [0.93–0.96] | 2 017 · 2 016 [0.98–1.00] | 1.39 · 2.35 | 0 · 0 | 34 / 67 · 44 / 69 |
 | K01 (103 Mbit/s, 0.1 % iid) | — | 1 556 · 1 596 [0.93–1.04] | — | 1.02 · 1.02 | 0 · 0 | 27 / 58 · 42 / 70 |
 | K1 (103 Mbit/s, 1 % iid) | — | 12 174 · 1 589 [6.2–8.5] | — | 1.03 · 1.03 | 0 · 0 | 0 / 1 · 30 / 125 |
+| K0 (103 Mbit/s, no loss; control) | — | 1 433 · 1 448 [0.97–1.07] | — | 1.02 · 1.02 | 0 · 0 | 119 / 262 · 52 / 90 |
 
 The view needed 5.0 MB a visit in J (11 frames of ~456 kB) and 7.4 MB in P and F (16), the same for both arms (D, from
 its telemetry); it received 5.5–11.9 MB, the needed frames and those that arrived after the jump made them stale (1–15
@@ -146,10 +149,19 @@ wait for the next delivery opportunity.
   (×1.02 both). The DEEP18 cost on file shows on recorded links in the jump and not in the fill; the theory's guess
   (the ratios fall on DEEP18's side) held for the jump only. Bytes: `C` sent 1.19× (R1D) and 1.17× (R2D) `B`'s (D, 8.72 ·
   7.32 and 10.04 · 8.55 MB; sent ÷ needed 1.74 · 1.46 and 2.00 · 1.71).
-* **K2 at 1 % holds:** `C`'s fill 12.2 s against 10.7 s ±25 % (D: 7.38 MB × 8 at 5.5 Mbit/s); `B` fills in 1.6 s,
-  ×7.6 faster.
-* **K2 at 0.1 % is refuted,** on the fast side: 1.56 s against 3.41 s ±25 % (D, at 17.3 Mbit/s), and a tie with `B`
-  (×0.93–1.04). The registered scope note named this: a 7.4 MB fill meets about five losses (D: ~5 100 packets at
+* **The host's ceiling (K0, the control cell), its prediction holds:** with no loss both arms fill at 41.2 · 40.8 Mbit/s
+  (D, received bytes × 8 ÷ fill; the twelve visits 39.9–43.5), inside the registered 30–46. Nothing was lost or
+  overflowed and no visit was `VOID`, so the ~41 Mbit/s is this host's limit on the viewer's fill, not the link's or a
+  controller's. Run 05:41–05:42 UTC on a fresh 4-core container of the same kind, prediction pushed at `6bff628cb`
+  before it; rows [`rows-k0-2026-12-26.jsonl`](../../../lab/controller-tests/rows-k0-2026-12-26.jsonl), summary
+  [`summary-k0-2026-12-26.txt`](../../../lab/controller-tests/summary-k0-2026-12-26.txt). Scope: not the counted run's own
+  container; K01's and K1's `B` (37.0 · 37.1 Mbit/s there) sit 10 % under it.
+* **K2 at 1 % holds:** `C`'s fill 12.2 s against 10.7 s ±25 % (D: 7.38 MB × 8 at 5.5 Mbit/s). `B` fills in 1.6 s, at the
+  host's ceiling, so ×7.6 is a lower bound on `B`'s lead (*corrected 2026-12-26: was given as ×7.6 faster*).
+* **K2 at 0.1 % is refuted,** on the fast side: 1.56 s against 3.41 s ±25 % (D, at 17.3 Mbit/s): `C` filled at 37.9
+  Mbit/s, above the band's top whatever the ceiling. Both arms sit at the host's ceiling there (37.9 · 37.0 Mbit/s against
+  K0's ~41), so the ×0.93–1.04 is not a tie of the controllers, only that neither was held below the host (*corrected
+  2026-12-26: was given as a tie with `B`*). The registered scope note named this: a 7.4 MB fill meets about five losses (D: ~5 100 packets at
   0.1 %), too few for Cubic's steady state, so the Reno-friendly rate does not bind. By the rule, the random-loss cost at
   0.1 % is not what the decision states for this fill size; it is smaller.
 * **After a pause:** a tie on both recorded links (×0.90–1.02, ×0.98–1.00). The theory (`B` faster unless its burst
@@ -166,12 +178,15 @@ and are no phone's.
 
 **For the owner, in plain words.** On the recorded mobile links with an ordinary buffer, going back to Cubic costs
 nothing a reader would see: a jump waited the same or up to an eighth longer, the download took the same time, and
-BBR sent up to 1.8 times the bytes the viewer needed where Cubic sent 1.1. Behind a deep buffer, Cubic fills it. On
+BBR sent up to 1.7 times Cubic's bytes for the same view (11.0 MB against 6.4 on one recording, 8.8 against 8.2 on the other). Behind a deep buffer, Cubic fills it. On
 the recordings the download still took the same time, but a jump during it waited 1.7 to 2.2 times as long (about 1.2
-to 3 seconds against 0.7 to 1.3), and Cubic was then the one that wasted bytes (1.3–1.4 against 1.2). On our older
-constant deep-buffer test the jump took 3 times as long and the download 1.8 times. With one packet in a thousand lost
-at random, Cubic was as fast as BBR on this download, much better than the decision feared. With one in a hundred, it
-took 7.6 times as long (12 seconds against 1.6). After a pause, both were the same. So the choice is the one the
+to 3 seconds against 0.7 to 1.3), and Cubic was then the one that sent more: about 1.2 times BBR's bytes for the same view. On our older
+constant deep-buffer test the jump took 3 times as long, the download 1.8 times, and Cubic sent 1.8 times BBR's bytes,
+because the frames stuck in its full buffer arrive after the jump, when the view no longer needs them. This test
+machine cannot carry the download faster than about 41 Mbit/s, which a lossless control run showed. With one packet in
+a thousand lost at random, both controllers reached that limit, so Cubic was at least fast enough not to be held back
+here, much better than the decision feared; how the two would compare on a faster machine is not measured. With one in
+a hundred, Cubic took 12 seconds where BBR took 1.6, and BBR was at the machine's limit, so it is at least 7.6 times. After a pause, both were the same. So the choice is the one the
 decision named, now measured on recorded links: how often readers' phones sit behind a deep buffer or a lossy link,
 weighed against BBR's wasted bytes behind ordinary buffers.
 
