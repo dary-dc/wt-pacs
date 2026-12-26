@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 16:38 UTC
-heartbeat: 2026-12-26 16:40 UTC
+heartbeat: 2026-12-26 16:41 UTC
 by: nz1Ld8QS
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Checked by: each finding quotes the page line and the source line.
 
 ## Resume
 
+2026-12-26 16:41 UTC: 16:41 UTC: sources traced (xrange identical; R re-dials with today's opening 8/36; bounded L is lessArriving, LR the whole list). Next: write docs/queue/LIST-PROPOSAL-REVIEW/findings.md, append LIST-PROPOSAL-FIX and its review, ledger.py done.
 2026-12-26 16:40 UTC: 16:40 UTC: plan 7ac2e4985; xrange.py rerun on aedff3378's rows: identical. Next: ORDER-CLAIMS-CHECK-FIX table, §2 line counts, findings.md.
 2026-12-26 16:38 UTC: claimed. Next: the brief.
 
