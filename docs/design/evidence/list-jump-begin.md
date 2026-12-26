@@ -64,3 +64,27 @@ each write of under 4 KiB asked of a stream's writer, in every worker (`run.mjs`
 SMALL; 8 rounds; the rig under `taskset -c 0-2`; rows `lab/want-message/rows/jump-begin.jsonl`, table by
 `lab/want-message/begin_line.py`. A voided visit is reported, not counted. A pilot of one visit an arm (not counted)
 checked that every stamp lands. *What decides:* §1's predictions and refutations, read on the 8 visits an arm.
+
+### Results (measured, 2026-12-26)
+
+Rig at `09773e50f`, fixture and host as above, A4 and LR, 8 rounds interleaved, r150 SMALL, the rig under
+`taskset -c 0-2`. Rows [`jump-begin.jsonl`](../../../lab/want-message/rows/jump-begin.jsonl), table by
+`begin_line.py`. **0 of 16 visits voided.** The relay's client→server direction lost and overflowed 0 packets in every
+visit. ms after the gesture, frame 599:
+
+| arm | n | jump, median | message written | read by the server | begun, median (range) | the walk at the read | begun after the walk is let go |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A4 | 8 | 815 | 4 (3–6) | 79 (78–81) | 235 (155–895) | in a fill frame's open: 8 of 8 | 0–1 ms |
+| LR | 8 | 806 | 4 (2–5) | 79 (77–80) | 179 (88–276) | in the bound's wait: 7 of 8; in an open: 1 | 0–1 ms (bound); 51 (the open) |
+
+**Against the predictions: held**, each one. The page writes the message 2–6 ms after the gesture and the server reads
+it one way later (77–81 ms): **neither the page nor the way up holds it**. Then the walk holds it:
+
+* **A4 (today):** the walk is parked in a fill frame's `open_uni` every time the ask is read; quinn's open waits only for
+  the peer's stream limit (**read**), so the fill has opened every stream the page allows (the frame waiting is the
+  103rd or so). The ask's frame is begun the ms that open returns: 76–815 ms after the read. That is the cost of a fill
+  with no bound, which opens a stream per frame until the page's credit runs out; the page grants more as it finishes
+  streams. The bound removes it (LR's walk never waited for credit at the read but once, 51 ms), so it has no repair of
+  its own: it is what the list replaces.
+* **LR (the list):** the walk is in the bound's wait, holding the want it has read until the *old* want's unsent bytes
+  fall under cwnd: 9–197 ms after the read. **That is a defect of the lab's bound**, repaired in §3.
