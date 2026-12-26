@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 23:43 UTC
-heartbeat: 2026-12-26 23:56 UTC
+heartbeat: 2026-12-26 23:57 UTC
 by: XMwSL65j
 outputs: claude/list-in-the-product, 24bef4c60, PR 1039
 
 ## Resume
 
+2026-12-26 23:57 UTC: B1, B2, M1, M2 pushed (tip 83930c2410). Next M3: viewer check with switch off, frames + FoD messages logged both ends, this tip vs base 1a5f52324; rows to docs/queue/LIST-IN-THE-PRODUCT-BRANCH-FIX/ on the ledger.
 2026-12-26 23:56 UTC: B1 24bef4c60, B2 ec92f23c8, M1 e30283e8c, M2 server tests pushed. Next: M2 page mutants (issueFill routing, wanted pruning) in downloader.test.mjs; then M3 viewer trace vs base 1a5f52324.
 2026-12-26 23:53 UTC: B1 24bef4c60, B2 ec92f23c8, M1 e30283e8c pushed (dial list=default; test an_older_pages_first_control_message_decodes_under_list_default). Next M2: four mutant tests (opening-ask list, stop during write, issueFill routing, wanted pruning).
 2026-12-26 23:50 UTC: B1 24bef4c60, B2 pushed (no list under keepMs>0; test aKeepPresetAsksAsToday, 2 mutants killed). Next M1: dial list=default, server tells only list=1 or list=default under --list-default; test with the base FodMsg.
