@@ -119,7 +119,9 @@ a phone filled by other apps ([`evidence/memory-that-follows-the-device.md`](evi
 *Theory from sources* ([`evidence/native-quic-on-wifi.md`](evidence/native-quic-on-wifi.md)): QUIC against TCP turns on
 the server's controller, not the client; Chromium 158's 6 MiB window binds only past ~630 Mbit/s at 40 ms; a laptop's
 address changes are rare and the page re-dials. One mechanism passes the bar on paper: Chromium reads one datagram a
-call on Windows and macOS, and a published study puts browsers up to 45.2 % short on fast links from receive cost.
+call on Windows and macOS; a published study's one Ubuntu 18.04 desktop put 2023's Chrome ×1.5–1.95 below native QUIC
+clients at 1 Gbit/s (*derived*; its 45.2 % is QUIC against HTTP/2), which sizes neither today's Chrome nor that path.
+quinn-udp's URO on Windows is off by default (an open issue) and must be turned on.
 A native part at its best must set its window to the BDP and take the server's `ACK_FREQUENCY`; at its defaults it
 ACKs five times as often as Chromium. *Decides it*: receive CPU and ceiling, Chrome against a quinn client, on Windows,
 macOS and Linux runners (queued). *Evidence so far*: none run on Windows or macOS; on a Linux runner Chromium's receive
