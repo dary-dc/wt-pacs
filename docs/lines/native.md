@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-26 (the asked frame's wait stamped hop by hop), 2026-12-25 (Android's shared memory read in place, its review's fixes, its journal; the Tauri stall is tiny_http's), 2026-12-24 (Tauri built; the reconnect-only cases, the memory rule's design, phones first), 2026-12-23, 2026-12-22 (the studies gathered, draft PR #624; #615), earlier in git. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-26 (the asked frame's hops), 2026-12-25 (Android's shared memory, its journal; the Tauri stall is tiny_http's), 2026-12-24, 2026-12-23, 2026-12-22, earlier in git. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -33,9 +33,8 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 * **Android's shared memory read in place** (2026-12-25, draft #910): one copy after QUIC
   ([`shared-memory-one-copy.md`](../native/evidence/shared-memory-one-copy.md)); fixes in, their review owed. Its
   journal, draft #940: under the socket's processor, a lone frame later through the carrier, *provisional*
-  ([`ring-fewer-notices.md`](../native/evidence/ring-fewer-notices.md), rerun 2026-12-26). That wait is the Rust QUIC
-  client's, in ~30 ms steps, not the carrier's hand-overs ([`carrier-ask-wait.md`](../native/evidence/carrier-ask-wait.md));
-  owed: the loss counted per ask at both ends, and the change that stops it.
+  ([`ring-fewer-notices.md`](../native/evidence/ring-fewer-notices.md)); that wait is the Rust QUIC client's, in ~30 ms
+  steps ([`carrier-ask-wait.md`](../native/evidence/carrier-ask-wait.md)); owed: its loss counted per ask.
 
 * **A Compose Multiplatform app, tried** (2026-12-23, `lab/compose-app/`,
   [`../native/evidence/compose-app.md`](../native/evidence/compose-app.md)): PR 734, reviewed, in `claude/release-gather-2`
