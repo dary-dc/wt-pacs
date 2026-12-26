@@ -107,6 +107,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | APP-CLIENT-WITHOUT-WEBTRANSPORT-REVIEW (appended by PAGE-WHOLE-ANDROID-TRIAL-FIX, 12-26) | 12-26 08:00 | APP-CLIENT-WITHOUT-WEBTRANSPORT done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | PAGE-WHOLE-RETURN-FIX (appended by PAGE-WHOLE-ANDROID-TRIAL, 12-26: after 60 s in the background the relay's QUIC had died while the app was frozen, and the reader's first ask paid the re-dial, 1.5 to 2.1 s against 0.16 to 0.47 s) | 12-26 06:30 | PAGE-WHOLE-IN-BACKGROUND done | `claude/page-whole-android`, a commit on PR 966; the workflow's background visit | 12-29 20:00 |
 | PAGE-WHOLE-RETURN-FIX-REVIEW (appended by PAGE-WHOLE-ANDROID-TRIAL, 12-26) | 12-26 06:30 | PAGE-WHOLE-RETURN-FIX done | blind, §Reviews; not merged | 12-29 23:00 |
+| PAGE-WHOLE-RETURN-READY (appended by PAGE-WHOLE-RETURN-FIX, 12-26: the fix removed the failed ask but not the wait, 1534 against 1512 ms median; the wait is the new connection) | 12-26 08:45 | — | `claude/page-whole-android`, a commit on PR 966; the workflow's `[return]` run | 12-29 20:00 |
+| PAGE-WHOLE-RETURN-READY-REVIEW (appended by PAGE-WHOLE-RETURN-FIX, 12-26) | 12-26 08:45 | PAGE-WHOLE-RETURN-READY done | blind, §Reviews; not merged | 12-29 23:00 |
 | PAGE-WHOLE-IPHONE-RETURN-FIX (appended by PAGE-WHOLE-IPHONE-TRIAL, 12-26: on the iOS simulator too the relay's QUIC died while the app was away, and the first ask after the return paid the re-dial, 467 to 691 ms against 100 to 410) | 12-26 08:50 | PAGE-WHOLE-RETURN-FIX done | `claude/page-whole-iphone`, a commit on PR 974; `page-whole-iphone.yml`'s return visit | 12-29 20:00 |
 | PAGE-WHOLE-IPHONE-RETURN-FIX-REVIEW (appended by PAGE-WHOLE-IPHONE-TRIAL, 12-26) | 12-26 08:50 | PAGE-WHOLE-IPHONE-RETURN-FIX done | blind, §Reviews; not merged | 12-29 23:00 |
 | PAGE-WHOLE-IPHONE-TRIAL (the app-routes session, 12-26: the same app on the iPhone simulator, from the same Rust library) | 12-26 04:10 | PAGE-WHOLE-ANDROID-TRIAL done | `claude/page-whole-iphone` from `claude/page-whole-android`; a CI job on the simulator, the same evidence page; a draft PR into it | 12-29 16:00 |
@@ -11054,6 +11056,28 @@ gives the reader: the first ask after a return without a dial in front of it (be
 owed).
 
 ### PAGE-WHOLE-RETURN-FIX-REVIEW (appended by PAGE-WHOLE-ANDROID-TRIAL, 2026-12-26)
+
+As §Reviews.
+
+### PAGE-WHOLE-RETURN-READY (appended by PAGE-WHOLE-RETURN-FIX, 2026-12-26)
+
+*Plan.* Found (*measured*, run 51915619804 at `2f5a990f4`, `docs/app/evidence/page-whole-android.md` §The return's
+fix): with the relay ending the page's session at the loss, the loss came 45.1 s after the last ask **while the app sat
+at home** (the process ran; its 15 s pings went unanswered), the page dialled only at the reader's ask 16.5 s later, and
+the ask still painted at 1469 to 1555 ms (the parent 1470 to 2022): the wait is the new connection (0.24 s to QUIC, then
+0.87 s to the first frame on it), not the failed ask. Decided: how a connection is ready before the reader's first ask
+after a return. Options, simplest first: (1) the page dials at the return: `consumer.js` already forwards
+visibility to the downloader; a closed session at `visible` re-dials idle (`lost(true, { idle: true })`), no relay line;
+(2) the relay dials a new QUIC connection at the loss and hands it to the page's next session; (3) the connection kept
+alive in the background. First read why the backgrounded app's pings went unanswered (AOSP at a tag, the emulator's
+`dumpsys netpolicy`/`connectivity` for the uid during the visit): if the system blocks a backgrounded app's network,
+(2) and (3) are ruled out and (1) is the form. (1) is ruled out if the dial at `visible` still lands after the ask.
+*Checked by:* the `[return]` run, parent (`2f5a990f4`) and fix interleaved, 3 rounds each, the ask's time and the
+relay's log order; the mutant is the rule taken out. What it gives the reader: the first picture after a return
+without a dial in front of it (behaviour on the emulator; a phone's time owed). A product change (option 1) is named as
+one and goes through the client's own tests.
+
+### PAGE-WHOLE-RETURN-READY-REVIEW (appended by PAGE-WHOLE-RETURN-FIX, 2026-12-26)
 
 As §Reviews.
 
