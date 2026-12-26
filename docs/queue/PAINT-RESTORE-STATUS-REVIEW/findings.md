@@ -41,7 +41,7 @@ The real paint module on a stub context lost at start and given back as `Google 
   says `device.renderer: "hardware"`. The table's first column shows it on both trees. `telemetry.test.mjs:189` pins
   `null` as the unknown renderer's report. Fix row REPORT-RENDERER-UNKNOWN.
 * **m1 (test gap).** No test pins P1's bound: clearing every `worker: ` error at a restore passes. One assertion in
-  `screen.test.mjs` (a `worker: open: …` before the restore stands after it). Folded into REPORT-RENDERER-UNKNOWN.
+  `screen.test.mjs` (a `worker: show: …` before the restore stands after it). Folded into REPORT-RENDERER-UNKNOWN.
 
 Verdict: ready to merge: claude/paint-restore-status, b200641de. F1 and m1 do not block it: F1 is older than the fix
 and m1 guards code that is right as built.

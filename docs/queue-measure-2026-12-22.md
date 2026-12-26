@@ -99,6 +99,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | EXACT-DECODER-HANG-REVIEW | 12-26 22:10 | EXACT-DECODER-HANG done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 20:00 |
 | PAINT-RESTORE-STATUS (appended by DEFECT-HUNT-PAGE-2-REVIEW, 12-26: P1, P2) | 12-26 21:10 | — | `claude/paint-restore-status` from `claude/defect-hunt-page-2` `ec0c3786c`; a draft PR into `claude/release-gather-13` | 12-28 20:00 |
 | PAINT-RESTORE-STATUS-REVIEW | 12-26 21:10 | PAINT-RESTORE-STATUS done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 12:00 |
+| REPORT-RENDERER-UNKNOWN (appended by PAINT-RESTORE-STATUS-REVIEW, 12-26: F1, m1) | 12-26 21:50 | — | `claude/report-renderer-unknown` from `claude/paint-restore-status` `b200641de`; a draft PR into `claude/release-gather-13` | 12-29 12:00 |
+| REPORT-RENDERER-UNKNOWN-REVIEW | 12-26 21:50 | REPORT-RENDERER-UNKNOWN done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 20:00 |
 | TEST-GAPS-2 (the coordinating session, 12-26: which of the behaviours added since 12-22 can break with the gate green) | 12-27 00:15 | DEFECT-HUNT-SERVER-2 done, DEFECT-HUNT-PAGE-2 done | `claude/test-gaps-2` from `claude/release-gather-13`, tests only, a draft PR into `claude/release-v0`; `docs/queue/TEST-GAPS-2/page.md` | 12-29 12:00 |
 | TEST-GAPS-2-REVIEW | 12-27 00:15 | TEST-GAPS-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | OPEN-PRS-AFTER-GATHER-13 (the coordinating session, 12-26: which open PRs one word can close once 999 is in) | 12-27 00:15 | RELEASE-GATHER-13-FIX-REVIEW done | `docs/queue/OPEN-PRS-AFTER-GATHER-13/table.md` on the ledger; closes nothing | 12-28 12:00 |
@@ -12860,3 +12862,11 @@ Blind, §Reviews: the three tests rerun, the mutants redone (no `arm`, no `d.los
 ### PAINT-RESTORE-STATUS-REVIEW
 
 Blind, §Reviews: the tests rerun, the mutants redone, the telemetry's `device.renderer` read after a restore. Ends "ready to merge: branch, commit" or fix rows.
+
+### REPORT-RENDERER-UNKNOWN (appended by PAINT-RESTORE-STATUS-REVIEW, 2026-12-26: F1, m1)
+
+*Plan.* From `docs/queue/PAINT-RESTORE-STATUS-REVIEW/findings.md`. Decided: while no renderer is named (WebGL2 not available, a context lost at start and not back), the report's `device.renderer` is `null`, as `telemetry.test.mjs:189` pins for the unknown renderer; today `viewer.js:426` keeps the error as `rendererName` and `viewer.js:233` passes it to `deviceOf`, which calls it `hardware`. Simplest first: `viewer.js` keeps the renderer's name apart from the start's error (the status line still shows the error, the report gets `null`); else `deviceOf` given only a name. Ruled out if the status line's text changes. Also m1: one `screen.test.mjs` assertion that a `worker: show: …` error before a restore stands after it, seen failing under `/^worker: /`. Checked by: a test that a report made before any renderer is named, or after a start's error, says `renderer: null`, seen failing with the fix removed; `scripts/gate.sh`. What it removes: a browser with no WebGL2 reported as hardware.
+
+### REPORT-RENDERER-UNKNOWN-REVIEW
+
+Blind, §Reviews: the tests rerun, the mutants redone, the status line's text unchanged. Ends "ready to merge: branch, commit" or fix rows.
