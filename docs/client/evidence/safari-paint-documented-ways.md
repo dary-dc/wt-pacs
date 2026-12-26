@@ -103,7 +103,49 @@ Whether these changes spare the second read is not shown by the source; a Safari
 
 ### 1.3 Safari's release notes, Apple's documentation and forums, MDN
 
-[from the second survey]
+**How searched** (2026-12-26; the log and every quote in `apple-webkit-mdn.md` beside the raw rows):
+
+* **Release notes**: every version in Apple's index from 16.4 to its newest, "Safari 27.4 Beta Release Notes", 30 pages,
+  each fetched from `developer.apple.com/tutorials/data/documentation/safari-release-notes/safari-<v>-release-notes.json`
+  (all 200; 26.7, 27.5 and 28 answer 404), grepped for offscreen, `transferControlToOffscreen`, `transferToImageBitmap`,
+  `ImageBitmap`, `bitmaprenderer`, `requestAnimationFrame`, context lost, GPU process, composit, WebGPU, worker, WebGL,
+  canvas; every match read.
+* **WebKit's blog**: 30 posts found by its search for OffscreenCanvas, `transferControlToOffscreen`, bitmaprenderer,
+  "WebKit features" and "News from WWDC", each fetched and grepped.
+* **Apple's developer documentation**: no page on the subject found. **Developer Forums**: search and thread pages answer
+  curl with a bot check; 2 002 thread titles read from the webkit, safari-and-web and safari tags (safari to page 40),
+  four threads opened (704724, 737042, 855632, 861045), two not opened (429). None is this hold.
+* **MDN**: browser-compat-data's `OffscreenCanvas`, `HTMLCanvasElement`, `ImageBitmapRenderingContext`,
+  `DedicatedWorkerGlobalScope`, `WebGLRenderingContext` entries; the pages of `OffscreenCanvas`,
+  `transferToImageBitmap`, `transferControlToOffscreen`, `transferFromImageBitmap`, the worker's `requestAnimationFrame`.
+
+**What is found** (quoted):
+
+* Safari 17.0: "Added support for 3D OffscreenCanvas WebGL support. (39882956)"; "Fixed firing the context lost event
+  for OffscreenCanvas. (104198422)". WebKit's blog for 16.4: "Rendering can now also be transferred to a worker
+  context", the only word found from WebKit on how a worker's canvas is shown.
+* Safari Technology Preview 185: "Expanded OffscreenCanvas support for bitmaprenderer, webgl, and webgl2. (271300@main)".
+* Safari 27.3 (released): "Fixed an issue where a placeholder `<canvas>` element with no pushed `OffscreenCanvas` frame
+  would fail instead of returning a transparent black image. (186229685)". The nearest note to the placeholder's read;
+  not this hold.
+* **Safari 27.2's notes have no Canvas, WebGL, OffscreenCanvas or worker entry.** No note in any version names
+  `transferToImageBitmap`, `bitmaprenderer`, a worker's `requestAnimationFrame`, or a hold.
+* MDN's compatibility data, Safari and Safari on iOS alike: `OffscreenCanvas`, `transferControlToOffscreen`,
+  `transferToImageBitmap`, the `bitmaprenderer` context of an `OffscreenCanvas` and a worker's `requestAnimationFrame`
+  since "16.4"; the `webgl` and `webgl2` contexts since "17"; `webgpu` since "26"; `ImageBitmapRenderingContext` since
+  "11.1". No Safari note on any of them.
+* **MDN's `OffscreenCanvas` page gives two ways to show the picture**, by name. "Synchronous display of frames produced
+  by an `OffscreenCanvas`": "Once a new frame has finished rendering in this context, the transferToImageBitmap() method
+  can be called to save the most recent rendered image. … To display the `ImageBitmap`, you can use an
+  ImageBitmapRenderingContext context, which can be created by calling `canvas.getContext("bitmaprenderer")` on a
+  (visible) canvas element. … A single `OffscreenCanvas` may transfer frames into an arbitrary number of other
+  `ImageBitmapRenderingContext` objects." "Asynchronous display of frames produced by an `OffscreenCanvas`": "call
+  transferControlToOffscreen() on a <canvas> element, either on a worker or the main thread" … "It's also possible to
+  use requestAnimationFrame() in workers".
+* MDN, the worker's `requestAnimationFrame`: "calls are paused in most browsers when running in background tabs or
+  hidden <iframe>s".
+
+**No record of this hold** in Apple's notes, documentation or forums, WebKit's blog or MDN, by the searches above.
 
 ### 1.4 Libraries
 
