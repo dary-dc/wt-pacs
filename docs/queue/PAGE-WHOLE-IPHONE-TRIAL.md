@@ -4,6 +4,19 @@ heartbeat: 2026-12-26 07:16 UTC
 by: ArATyjHw
 outputs: (none yet)
 
+## Plan
+
+Decided: whether `lab/loopback-relay` serves iOS as it is, and how many Swift lines the shell takes (estimate ~70,
+page-kept-whole.md §4). Lab code only, on `claude/page-whole-iphone` from `claude/page-whole-android`.
+Simplest first: (1) a C entry in the relay (`ios.rs`, `#[cfg(target_os = "ios")]`, start/network_changed/stop, the
+same three calls as `android.rs`), built as a staticlib for the simulator; (2) a new `lab/page-whole/ios` Swift shell:
+`WKURLSchemeHandler` serving the page from the bundle with the product's headers, the per-launch key in the relay's
+query, `NWPathMonitor` calling network_changed; (3) a macOS workflow `page-whole-iphone.yml` (push to this branch
+only, contents: read) building it for the simulator and running visits: fill exact, on-demand exact, UDP dropped
+(the deadline then the server's WebSocket), the key-less mutant at the relay's door (403). Ruled out: the page
+served on a loopback port (iOS serves in-process, §1). The simulator cannot show a real network change, suspension
+or memory: listed as owed. Checked by the visits' exact flags and the mutant; the count table, estimate beside built.
+
 ## Resume
 
 2026-12-26 07:16 UTC: claimed. Next: the brief.
