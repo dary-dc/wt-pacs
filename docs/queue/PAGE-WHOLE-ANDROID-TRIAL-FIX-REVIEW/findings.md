@@ -59,7 +59,7 @@ would have needed a CLI flag and a key in Swift for.
 ## Gate
 
 See `gate.log`: `scripts/gate.sh --quick --no-browser --parts lab,native` on a scratch merge of `40e64284f` onto
-`claude/page-kept-whole` (`e97022228`), clean; the product part not run (its WASM client unbuilt in this container); the
+`claude/page-kept-whole` (`e97022228`), no conflict: GATE OK in 196 s; skipped there: the fetch's rate test, the link profile's namespace test, the native decode, painter and window checks (tools absent here); the product part not run (its WASM client unbuilt in this container); the
 line docs within 12 288 bytes (`docs/lines/app.md` 8 791). CI's gate did not run on PR 966.
 
 ## Verdict
