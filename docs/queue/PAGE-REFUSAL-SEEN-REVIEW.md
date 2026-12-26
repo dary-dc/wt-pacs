@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 10:32 UTC
-heartbeat: 2026-12-26 10:32 UTC
+heartbeat: 2026-12-26 10:35 UTC
 by: CpAserk6
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Checked, blind (wrote none of it), against PAGE-REFUSAL-SEEN's brief and plan:
 
 ## Resume
 
+2026-12-26 10:35 UTC: 2026-12-26 10:35 UTC: reran on bc1984871: screen.test ok, failure-check passes; tip's arms on 24f4441d7's page fail the 6 new readings only. Next: mutants (raw reason, unpaired entry, late redraw, mark writes), screenshots at 412 px touch, findings
 2026-12-26 10:32 UTC: claimed. Next: the brief.
 
 ## Result
