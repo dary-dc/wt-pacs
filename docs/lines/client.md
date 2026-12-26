@@ -27,8 +27,7 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 on `ws` (PR 746).
 
-Safari's hold: bitmap hand-off, PR 796; cells read shown, both paths ([evidence](../client/evidence/bitmap-hand-off.md)).
-12-26: the hold is WebKit's, not ours: a page with none of our code and three.js's own example hold the same way on Safari 27.2; Safari Technology Preview 27.0 holds in no arm; PR 1015 ([evidence](../client/evidence/safari-hold-whose-fault.md)); its review is next.
+Safari's hold: bitmap hand-off, PR 796 ([evidence](../client/evidence/bitmap-hand-off.md)); WebKit's, not ours, PR 1015 ([evidence](../client/evidence/safari-hold-whose-fault.md)).
 
 **Known, not carried by a row:**
 
