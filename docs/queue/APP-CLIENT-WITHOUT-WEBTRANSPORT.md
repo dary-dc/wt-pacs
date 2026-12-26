@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 08:18 UTC
-heartbeat: 2026-12-26 08:40 UTC
+heartbeat: 2026-12-26 08:59 UTC
 by: zuPnPPeY
 outputs: claude/app-client-without-webtransport 7dfce4bb3, PR 977
 
 ## Resume
 
+2026-12-26 08:59 UTC: 09:55 run 51921662678 ios still in its visits step (timeout 120 min). Next unchanged.
 2026-12-26 08:40 UTC: 09:35 run 51921662678: series green, ios in its visits step. Next unchanged: read rows, evidence section, line doc, done.
 2026-12-26 08:30 UTC: 09:20 draft PR 977 into claude/page-whole-android; gate log pushed (prerequisites stop: no wasm-pack; steps by hand pass). Waiting on run 51921662678 (macOS); next: read its rows, evidence section in docs/app/evidence/page-whole-android.md, line doc, done.
 2026-12-26 08:27 UTC: 09:00 7dfce4bb3: workflow app-client-without-webtransport.yml, run 51921662678 in progress (75734726e's run failed: duplicated steps key, fixed). Next: gate --brief to the ledger work tree, read the run's rows, then evidence section, line doc, draft PR into claude/page-whole-android.
