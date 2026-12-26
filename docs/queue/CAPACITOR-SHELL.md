@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 18:39 UTC
-heartbeat: 2026-12-26 20:09 UTC
+heartbeat: 2026-12-26 20:29 UTC
 by: X1B6pj3f
 outputs: claude/capacitor-shell db7667328, PR 1022
 
 ## Resume
 
+2026-12-26 20:29 UTC: 2026-12-26 20:29 UTC: counted run 52001945640 on db7667328, visits running on both systems; viewer-in-app-shell.md's derived cause corrected (9b65da381); next: rows into lab/shells/capacitor/rows/run-52001945640/, results, line doc (12 251 of 12 288 bytes: trim), done
 2026-12-26 20:09 UTC: 2026-12-26 20:09 UTC: setup 51997402003 passed both systems, every arm, mutants failed as named (rows committed); counted run 52001945640 on db7667328 in flight; next: rows into lab/shells/capacitor/rows/run-52001945640/, results + verdict + plain words in shell-capacitor.md, correct viewer-in-app-shell.md's derived cause, line doc, scratch-merge size check, done
 2026-12-26 19:50 UTC: 2026-12-26 19:50 UTC: setup run 51997402003 at 67cd3112d: Android passed again, iOS building; next: read iOS, then the counted run (no [setup]), rows, results
 2026-12-26 19:30 UTC: 2026-12-26 19:30 UTC: setup run 51994865487 at b3716f3d2: Android every arm passed (Capacitor's own server included, prediction 2 refuted), mutant failed as named; iOS did not build (super in a closure). Fixed 67cd3112d [setup], run 51997402003 in flight; next: read it, then the counted run (no [setup]), rows, results
