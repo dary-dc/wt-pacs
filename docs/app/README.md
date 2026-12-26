@@ -81,11 +81,11 @@ each frame to the page. Today it does that over a loopback WebSocket, so the pag
 and 370 on the iPhone, against about 285 estimated, most of the excess its start and stop entry (94 against about 10).
 Around it, JNI 54 and Kotlin 142 (about 20 and 120 estimated); on the iPhone, a C entry of 39 and Swift 88 (about 20
 and 70). No line of the page changes (*counted*, lab trials on an API 36 emulator, WebView 133, and the iOS 26.2
-simulator: [`page-whole-android.md`](https://github.com/dary-dc/wt-pacs/blob/claude/page-whole-android/docs/app/evidence/page-whole-android.md),
-[`page-whole-iphone.md`](https://github.com/dary-dc/wt-pacs/blob/claude/page-whole-iphone/docs/app/evidence/page-whole-iphone.md);
+simulator: [`page-whole-android.md`](evidence/page-whole-android.md),
+[`page-whole-iphone.md`](evidence/page-whole-iphone.md);
 the design, [`page-kept-whole.md`](evidence/page-kept-whole.md)). Both trials filled 56 of 56 frames exact, 3 of 3
-rounds, and both inside doors refused a caller without the launch's key. The Android trial's review found one blocker:
-the iPhone shell's older scheme rig still dials the relay without the key. Its fix is in flight.
+rounds, and both inside doors refused a caller without the launch's key. The Android trial's review found one blocker,
+the iPhone shell's older scheme rig dialling the relay without the key; fixed, 56 of 56 exact on iOS 18.6 and 26.2.
 **The server.** The relay can dial the server's WebTransport from its own Rust, with the page's address as the path,
 the way a browser does: no server change, about 3 bytes more a frame stream (*derived*; the time a tie on one shared
 stream, *measured*, per frame *theory*:
@@ -219,7 +219,7 @@ page's notice to the frame, its split unknown (*measured*, one phone, one evenin
 0.2 s and one handshake, 0.20–0.57 s, *derived*), the silent Wi-Fi until the page's fix lands, and nothing in the
 background: Android cuts a backgrounded app's network after 5 s, so no connection is kept ready without a foreground
 service, and a fresh dial once the app is in front costs 151–252 ms (*source*, AOSP android-16.0.0_r1; *measured*,
-emulator: [`page-whole-android.md`](https://github.com/dary-dc/wt-pacs/blob/claude/page-whole-android/docs/app/evidence/page-whole-android.md)
+emulator: [`page-whole-android.md`](evidence/page-whole-android.md)
 §The return's dial). None of it is measured on a phone.
 Standard clients come close to our QUIC: on Linux runners at 20 Mbit/s no standard client ties it on all three
 metrics, yet HTTP/3 ties our fill and jumps in half the time. Most of our slower jump is the fill the server had written
@@ -297,9 +297,9 @@ default (the server's evidence decides it).
 ## What is not in yet
 
 Not done, or done with a review owed; named here, not taken in (the work ledger holds their rows):
-* reviewed, not gathered here: the page kept at a silent Wi-Fi (PR 979) and the switch client's (PR 976); the Android
-  trial's key and its return (PR 966) and the iPhone's return after the app was away (PR 974), left out of this gathering
-  because their relay and this branch's each changed its QUIC endpoint;
+* reviewed, not gathered here: the page kept at a silent Wi-Fi (PR 979) and the switch client's (PR 976); the two
+  trials (PRs 966, 974, 977, 989) are joined on `claude/app-relay-one-endpoint`, the relay keeping `native_client`'s
+  endpoint ([`evidence/page-whole-android.md`](evidence/page-whole-android.md) §One endpoint), its review owed;
 * in flight: the copies on the painted frame's wait, the page keeping its controls' third fix, and
   Valdi's trial;
 * reviews owed: the page's dial at every change (PR 921), Android's gain's fix, the features by route's fix, the

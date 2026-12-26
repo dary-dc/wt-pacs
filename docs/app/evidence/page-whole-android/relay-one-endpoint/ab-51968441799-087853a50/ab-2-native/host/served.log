@@ -1,0 +1,5 @@
+1798300748 start 32226 alive rss=3152 sockets=UDP:*:4433,TCP:*:4433, 32243 alive rss=1984 sockets=TCP:127.0.0.1:47100,UDP:*:51562,
+1798300937 after iOS-26-2 1 first 32226 alive rss=2336 sockets=UDP:*:4433,TCP:*:4433, 32243 alive rss=1856 sockets=TCP:127.0.0.1:47100,UDP:*:51562,
+1798300987 after iOS-26-2 1 again 32226 alive rss=3424 sockets=UDP:*:4433,TCP:*:4433, 32243 alive rss=2720 sockets=TCP:127.0.0.1:47100,UDP:*:51562,
+1798301010 installed iOS-26-2 1 32226 alive rss=2496 sockets=UDP:*:4433,TCP:*:4433, 32243 alive rss=2128 sockets=TCP:127.0.0.1:47100,UDP:*:51562,
+1798301052 after iOS-26-2 1 return 32226 alive rss=5920 sockets=UDP:*:4433,TCP:*:4433, 32243 alive rss=4656 sockets=TCP:127.0.0.1:47100,UDP:*:51562,
