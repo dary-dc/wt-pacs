@@ -9901,7 +9901,7 @@ as its review leaves it). The least of each, simplest first: (1) `lab/compose-ap
 address instead of `10.0.2.2`; (2) the idle visit's `waitMs` read from the core's own event for frame `n/2`, not the 50 ms
 poll; (3) the radio read around each visit (`dumpsys battery unplug`, `batterystats` reset and read, the charger given
 back on every exit), kept to the radio and network lines and the app's uid heading (the removed `radio_over` at
-`9ceeae124` is the shape). Each tested and mutated; checked on the emulator by the idle workflow's shape, behaviour only.
+`9ceeae124` is the shape); (4) both arms' APKs for arm64, by `app-shell-phone-cell.yml`'s recipe (`idle-session-redial.yml` builds x86_64 only; KEEP-ALIVE-IDLE-CELL-FIX-REVIEW m1). Each tested and mutated; checked on the emulator by the idle workflow's shape, behaviour only.
 Nothing runs on a phone or the lab host.
 
 ### NATIVE-IDLE-PHONE-TOOLS-REVIEW
