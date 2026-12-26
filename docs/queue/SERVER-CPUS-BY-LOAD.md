@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-26 11:39 UTC
-heartbeat: 2026-12-26 11:47 UTC
+heartbeat: 2026-12-26 12:07 UTC
 by: hYn3UoWX
 outputs: claude/server-cpus-by-load 980f66ce4, PR 988
 
@@ -26,3 +26,19 @@ Decided: keep `SERVER_CPUS=2`, raise it, or drop the quota for a weight (`cpu_sh
 2026-12-26 11:39 UTC: claimed. Next: the brief.
 
 ## Result
+
+done 2026-12-26: `claude/server-cpus-by-load` 980f66ce4, draft PR 988 into `claude/release-v0`; page `docs/deploy/evidence/cpu-quota.md`.
+Theory on measured costs; no run (none of its outcomes would move the choice; the brief runs one only if theory leaves it open).
+* The quota (kernel `sched-bwc.rst`, `cgroup-v2.rst`, Docker's docs, quoted): 100 ms period. Two tokio workers alone never
+  exhaust a 2-core quota; a pause of every session needs extra threads (the blocking pool, io_uring's workers), at most
+  100 × (1 − q/k) ms once a period: under 50 ms on a 4-core host, 75 on 8 (derived). Below 2 cores of demand it changes nothing.
+* Cost (derived from load-by-transport.md §7 at a5e352555: x86 runners, 20 Mbit/s a session, N ≤ 16, no phone, no ARM):
+  WebTransport `bbr` 15–23 ms CPU a MB needed, `bbr-bound` 4.9–6.3, native QUIC 10–18, WebSocket 0.84–2.75 (process only).
+  Cross-check: 16 × 20 Mbit/s predicts 0.60–0.92 core; the run saw 0.9 in exactly that cell.
+* Two cores hold 7–10 fills at once at 103 Mbit/s (mobile median) on the default, 3–5 at 218 (fixed median), ~3× with
+  `bbr-bound`; quiet readers cost ~nothing (keep-alive off). Readers held ~100–150 at one new series every 2 min (assumption).
+* Verdict: keep 2 as the default, raise per host where more fill at once; keep the quota (the owner's 12-15 ask) over a weight.
+  Refuted by a deploy's `cpu.stat` `nr_throttled` rising under 2 cores of use. Also fixed: README named a removed `exact` service.
+* Gate here stopped at prerequisites (no WASM build tools; not installed); comment budget, line-doc size, links run by hand
+  and pass (3 unresolved links pre-existing); CI on PR 988 green (gate product, lab, deploy, parts).
+Owner: keep the hard cap (as asked 12-15), or trade it for a weight that lets the server use idle cores.
