@@ -1,0 +1,15 @@
+Sat Dec 26 01:37:29 UTC 2026 at f04d59f87: the gate's product part stops at its prerequisite (no transport WASM build: wasm-pack absent, not installed by rule); its docs steps run alone:
+OVER docs/lines/transport.md 12455
+line docs checked; transport.md 12455 B
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 578 files, 5656 links, 7073 backticked paths (449 named beside their commit or removal); 3 unresolved
+check_links exit 0
+no personal path
+comment budget ok
+
+Sat Dec 26 01:38:10 UTC 2026 at f8fd30ad0 after the trim:
+line docs within 12 288 (transport.md 12278 B)
+checked 578 files, 5656 links, 7073 backticked paths (449 named beside their commit or removal); 3 unresolved
+the 3 unresolved are on claude/controllers-by-spec 4810db5c8 too (docs/av1/queue.md, docs/cloud-queue.md x2), not this change
