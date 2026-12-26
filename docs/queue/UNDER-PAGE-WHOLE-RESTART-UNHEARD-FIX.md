@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 10:16 UTC
-heartbeat: 2026-12-26 10:43 UTC
+heartbeat: 2026-12-26 10:44 UTC
 by: zDzgkrYe
-outputs: claude/under-page-whole-restart-unheard b572631a6, PR 956
+outputs: claude/under-page-whole-restart-unheard b572631a6, PR 956 (draft, updated); ledger 30f0889d7
 
 ## Resume
 
@@ -16,3 +16,10 @@ outputs: claude/under-page-whole-restart-unheard b572631a6, PR 956
 2026-12-26 10:16 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. B1 answered by the rows, per process. The gap arm's protocol is at `9429c7644`, pushed before CI 51933695989 at `816e522ac` (Android 36 emulator, loopback, behaviour only).
+*Measured:* `killed-gap` (SIGKILL, the new server 2 s later, no ask) was reset 3 of 3, 0.1 to 0.6 s after the new server was up, and the fill was whole within 3.7 s of the end. Every restarted server logged one reset and no `invalid CID`. The prediction (nothing sent, so 30 s) is refuted, and the keep-alive is not applied. `killed` failed only `before.step` (the known visit fault), so the run exits 1.
+Not reached: a client with nothing unacknowledged when its server dies, which is what a lost SIGTERM close leaves. Locally (Linux loopback) a quiet-session test held 3 of 3. The keep-alive (1 s) is kept as `keep-alive.patch` with that test. It passes 5 of 5, its mutant is killed 3 of 3, and it costs 38 B/s up and 35 B/s down. Appended: QUIET-CLIENT-AT-RESTART and its review.
+Corrected in place: the first verdict, the owner's paragraph, and m1 to m3 (`whole.sh` now starts a fresh server for every visit and heads each process's log). Also the design's decision line and `docs/lines/native.md`. Rows: `docs/transport/evidence/server-restart/android-51933695989-816e522ac/`. PR 956 body updated.
+Not run: `scripts/gate.sh` stops at its prerequisites (no `wasm-pack`) and CI's gate does not run on this PR. `cargo test -p series-server -p native-client` is green. `docs/lines/release.md` is over its size from the base and was left as it is. Commit `9429c7644` carries the container's default author (pushed before the config was set; not rewritten).
+For the owner: killed in a deploy and back 2 s later, the server still told the phone at once that its old connection was gone, and the phone reconnected within a second. One narrower case is left. If the old server's goodbye is lost, the phone has nothing left to retry and waits 30 s. A one-line fix is ready: the phone pings once a second, about 70 bytes a second each way. It also keeps every open view's connection awake, so it is measured next before it lands.
