@@ -4,6 +4,16 @@ heartbeat: 2026-12-26 16:17 UTC
 by: ZMTC2HNn
 outputs: (none yet)
 
+## Plan
+
+Decided: a blind review of PR 1001 (claude/app-relay-one-endpoint 7268ee38d into claude/app-studies-gather); nothing merged.
+1. One way to dial: grep the relay and native code on the branch for Endpoint::client / Endpoint::new / bind; only native_client's endpoint may remain.
+2. Both studies' checks on the joined relay: read run 51964006947 and A/B run 51968441799 (jobs, commit they ran, artifacts), match the committed rows; the predictions pushed (21e2436b6) before the first counted run.
+3. Rerun here: relay_checks.sh whole and its 5 mutants; the native-client socket test and its mutant.
+4. No earlier number restated as the joined relay's: read the diff of docs against the merge base.
+5. Nothing outside the brief changed; the simpler form looked for; scratch merge onto claude/app-studies-gather and the gate's line-doc size step.
+Ends "ready to merge: branch, commit" or fix rows appended with their reviews.
+
 ## Resume
 
 2026-12-26 16:17 UTC: claimed. Next: the brief.
