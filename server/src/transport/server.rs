@@ -2347,6 +2347,19 @@ mod tests {
         assert_eq!((unset.tuning.send_window, unset.tuning.initial_rtt_ms), (None, None));
     }
 
+    /// `--packet-threshold` and `--time-threshold` reach quinn's loss detection, and are left at quinn's own when unset.
+    #[cfg(feature = "lab-levers")]
+    #[test]
+    fn lab_lever_loss_thresholds_reach_quinn() {
+        let fx = Fixture::new(1);
+        let lab = LabLevers { packet_threshold: Some(6), time_threshold: Some(1.25), ..LabLevers::default() };
+        let quinn = |config: ServeConfig| format!("{:?}", config.tuning.to_transport_config().expect("builds"));
+        let set = quinn(lab_levers::apply(ServeConfig { lab, ..fx.config() }));
+        assert!(set.contains("packet_threshold: 6") && set.contains("time_threshold: 1.25"), "{set}");
+        let unset = quinn(lab_levers::apply(fx.config()));
+        assert!(unset.contains("packet_threshold: 3") && unset.contains("time_threshold: 1.125"), "{unset}");
+    }
+
     /// `--force-pool-reads` makes the store the server serves read every frame as a miss, where the
     /// same series unforced reads it from the page cache it was just written into.
     #[cfg(feature = "lab-levers")]

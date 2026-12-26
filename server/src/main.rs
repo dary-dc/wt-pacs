@@ -108,6 +108,8 @@ mod tests {
             initial_window: Some(4),
             initial_rtt_ms: None,
             segmentation_offload: true,
+            packet_threshold: None,
+            time_threshold: None,
         };
         assert_eq!(parse(&flags).tuning, tuning);
     }
@@ -121,6 +123,7 @@ mod tests {
             &["--send-window-follows-cwnd"],
             &["--advise-tile-names"],
             &["--send-window-bytes", "1"], &["--initial-rtt-ms", "5"],
+            &["--packet-threshold", "6"], &["--time-threshold", "1.25"],
         ];
         for flag in flags {
             assert!(Args::try_parse_from([&["series-server", "--series", "s.sbnd"], flag].concat()).is_err(), "{flag:?} parsed");
@@ -148,6 +151,7 @@ mod tests {
             "--send-window-follows-cwnd",
             "--advise-tile-names",
             "--send-window-bytes", "1", "--initial-rtt-ms", "5",
+            "--packet-threshold", "6", "--time-threshold", "1.25",
         ];
         let lab = LabLevers {
             force_pool_reads: true,
@@ -157,6 +161,8 @@ mod tests {
             advise_tile_names: true,
             send_window_bytes: Some(1),
             initial_rtt_ms: Some(5),
+            packet_threshold: Some(6),
+            time_threshold: Some(1.25),
         };
         let args = parse(&flags);
         assert_eq!(args.lab, lab);
