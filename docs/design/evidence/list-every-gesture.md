@@ -334,14 +334,16 @@ is not run (it is §2's model only). Every gesture starts 3 s after the opening 
   bbr-bound --begin-under-cwnd --rank-by-want --reset-unwanted` (§1's rules 3–5 and the bounded trial's best order).
   **N's limit, named:** that server replaces its walk with each newer list (`planner.rs`, a want replaces the last walk),
   so a frame named only by an older list is never served; §2's model kept every list's frames. N here is new only on a
-  server that keeps none, run for behaviour; its numbers are an upper bound on the model's new only, not a measure of it.
+  server that keeps none, run for behaviour; that its numbers bound the model's new only from above is **theory**, not
+  measured.
 
 **Cells** (`run.mjs` `CELLS`; a step of 215 ms is a quarter of Tf):
 * **NORMAL**: 0 to 12 a step at a time, each waited for, then 100 ms: a normal scroll inside held frames (§7 cell 1).
 * **RUN**: 0 to 24 at 215 ms a step, the stop's wait at 24 (§7 cell 2, §3's run-to-19 at its pace).
 * **FLICK**: 0 to 24 at 16 ms a step, 60 Hz (§7 cells 2 and 4).
 * **JUMPS**: 30, then a short jump back to 25, then forward to 35, each waited for (§7 cell 2's short jumps).
-* **TURN**: 0 to 24 at 215 ms, then back down to 17 at 215 ms; the stop's wait at 17.
+* **TURN**: 0 to 24 at 215 ms, the wait at 24, then back down at 215 ms; the stop's wait at 18. *Corrected 2026-12-26:*
+  written "down to 17", run as `up(17, 23).reverse()`, which ends at 18 (the rows' `gestures`).
 
 **Sets**, each interleaved by `lab/order.mjs` (seeded by round), every set's rows pushed as they land:
 1. `ARMS=S,A4,W,LA,N CELLS=RUN,FLICK,JUMPS LINKS=r40,r150 RUNS=4 STEP_MS=15000` → `rows/gestures.jsonl`.
@@ -399,9 +401,11 @@ gives every number below. No visit VOID, none failed, no step missed its cap. **
 **Fixtures and limits.** One 4-core cloud container, headless Chromium, the TS client, the userspace relay at 20 Mbit/s
 each way, no loss; `dbts_b1`'s 50 padded frames, 2.08–2.20 MB, Tf about 0.86 s; links r40 and r150; one viewer. Nothing
 here is a phone's time, and the container is not shown to saturate: the relay's lateness rule passed every visit. 4
-visits a cell: a ratio near 1 is a tie, not a win. The server's `session written` tally is not used: a session left by the
-arm before on the same server can end inside the next visit and be read as its (seen in set 1, W's rows), so frames twice
-are counted from the page's landings.
+visits a cell: a ratio near 1 is a tie, not a win, and 4 rounds of a Williams order (period 10 for 5 arms, 6 for 3) are
+not balanced by position. The server's `session written` tally is not used: 4 of N's 40 rows in set 1 hold two sessions'
+tallies, two of them identical (8 frames, 17 010 257 B, rounds 2 and 3), which points at the rig reading a stale log line
+(the relay is per visit, so a left session carries no bytes into the next); frames twice are counted from the page's
+landings. *Corrected 2026-12-26:* first written as W's rows and as a session ending inside the next visit.
 
 | link, cell (the stop) | S (as built) | A4 (bound) | W whole | LA less arriving | N new only |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -415,16 +419,16 @@ are counted from the page's landings.
 | r150 JUMPS, on to 35 | 3 994 | 4 344 | **1 481** | 1 683 | 1 881 |
 | r40 NORMAL (each step) | 4.5 | – | 4.5 | 4.0 | – |
 | r150 NORMAL | 4.0 | – | 4.0 | 4.5 | – |
-| r40 TURN, at 17 | 4.5 | – | 4.0 | 1 118 | – |
-| r150 TURN, at 17 | **4.0** | – | 1 312 | 948 | – |
+| r40 TURN, at 18 (each arm turns at its own time) | 4.5 | – | 4.0 | 1 118 | – |
+| r150 TURN, at 18 (each arm turns at its own time) | 4.0 | – | 1 312 | 948 | – |
 
-Frames landed for nothing (passed over, never shown), median: S and A4 4–8 a cell (8.7–17.5 MB: JUMPS 8, RUN 5–6, FLICK
-4); W 0–2 (at most 4.4 MB); LA 0–1; N 0–6. Frames twice: none in any list arm; S 1–2 in TURN. Bytes up, the page's
+Frames landed for nothing (passed over, never shown), median: S and A4 4–8 a cell in set 1 (8.7–17.5 MB: JUMPS 8, RUN 5–6,
+FLICK 4), S 1–3 in TURN; W 0–2 (at most 4.4 MB); LA 0–1; N 0–6. Frames twice: none in any list arm; S 1–2 in TURN. Bytes up, the page's
 messages: NORMAL W 280 against S 148–204; FLICK W 1 132 against 370; JUMPS 369 against 592.
 
 **Each prediction.**
 1. NORMAL: W ties S on the wait (4.0–4.5 ms each, frames held) and on bytes down (none passed over). **Holds.** Its side
-   claim, W's bytes up below S's, does not: W sends 280 B against 148–204 (S asks nothing for held frames).
+   claim, W's bytes up below S's, is **refuted**: W sends 280 B against 148–204 (S asks nothing for held frames).
 2. N over 3 × W: RUN 4.24, 4.47; FLICK 4.07, 3.65; the jump back 5.65, 6.57. **Refuted on the forward short jump**: N 0.87 ×
    W (r40) and 1.27 × (r150), within 1.5 ×, since 35 is a frame no list had named, so it is new and goes first. W within
    RTT + 2 Tf (1.8, 1.9 s): holds in every cell but r150 FLICK (1 990 ms, 90 ms over). S ÷ A4 at the stop: 0.84–1.00 in
@@ -435,14 +439,30 @@ messages: NORMAL W 280 against S 148–204; FLICK W 1 132 against 370; JUMPS 369
    2 of 4 LA visits waited 2.2 s for 17 and W none (median 1 118 against 4 ms). The 9.5 s pause §4 explains did not recur
    on this server (it raises a begun frame and resets an unwanted one); with 4 visits a cell, LA and W tie but at r40's turn.
 4. Thin upstream (256 kbit/s up): W's FLICK stop 1 455 against 1 442 ms on r40 (1.01 ×). **Holds.** The page's 1 132 B
-   over the 384 ms flick is at most 24 kbit/s (**derived**: every byte inside the flick), under 80.
+   over the 384 ms flick is at most 24 kbit/s (**derived**: every byte inside the flick), under 80. The relay's client→server
+   tally on r40-thin (§10's measure, first left out): S overflowed the 256 kbit/s upstream queue in 3 of 4 visits (233–259
+   packets of 6 744–7 475 sent), W in none (3 528–4 422 sent); S's stop 4 600 ms against 4 394 on r40 (1.05 ×). What S sends
+   up there is not the page's messages (370 B) but the transport's own, on a heavier download (32 400 packets down against
+   W's 27 300); which of them overflowed is not shown.
 5. Withdrawn (§10).
 
-**Found, not predicted.** On r150 TURN both lists lose to what ships: 1.3 s (W) and 0.9 s (LA) against 4 ms. Theory, not
-shown: running ahead at a quarter frame a step on the longer round trip, the list ranks the frames ahead of the reader
-before those behind, so 15–17 are still owed at the turn; S's asks go in order and had landed them. At r40 every arm
-holds 17 by then but LA, in half its visits. This is the burst-back loss of §6 at a turn (one frame's time), and it is the list design's, not the
-message's: W and LA both pay it.
+**The turn, both stops** (*corrected 2026-12-26*, the review's B1). First written as "found, not predicted: on r150 TURN
+both lists lose to what ships, 1.3 s and 0.9 s against 4 ms", with a theory (the list ranks the frames ahead before those
+behind). That compared the second stop only, and TURN turns only once 24 is shown, so each arm turns at its own time:
+S waits 2.6–2.8 s longer at 24, and lands 15–18 meanwhile. **Measured**, the same rows, median of 4, ms:
+
+| link | arm | wait at 24 | wait at 18 | first input to 18 shown |
+| --- | --- | ---: | ---: | ---: |
+| r40 | S | 4 028 | 4.5 | 10 169 |
+| r40 | W | 1 345 | 4.0 | **7 487** |
+| r40 | LA | 1 538 | 1 118 | 8 592 |
+| r150 | S | 4 575 | 4.0 | 10 717 |
+| r150 | W | 1 763 | 1 312 | **9 281** |
+| r150 | LA | 1 309 | 948 | 8 735 |
+
+From the gesture's first input, both lists show 18 sooner than what ships, on both links, and 24 sooner at the first stop:
+these rows show no turn a list loses. Whether a reader who turns back **at the same moment** waits longer under the list
+is set 5's question (TURN-CLOCK).
 
 **Verdict, its scope.** Outcome (b) and, for less arriving, (c). On the rig's links, frames and server: the **whole list**
 waits 2.2–3.1 × less than what ships at a run's, a flick's and a short jump's stop, lands 0–2 frames for nothing where
