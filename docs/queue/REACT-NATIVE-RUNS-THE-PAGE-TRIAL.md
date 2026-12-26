@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 18:09 UTC
-heartbeat: 2026-12-26 18:09 UTC
+heartbeat: 2026-12-26 18:23 UTC
 by: xJMMR4KS
-outputs: (none yet)
+outputs: claude/react-native-runs-the-page, 2d69c8e49, PR 1011
 
 ## Plan
 
@@ -20,6 +20,7 @@ The brief's plan, made concrete (2026-12-26 18:40 UTC):
 
 ## Resume
 
+2026-12-26 18:23 UTC: 2d69c8e49: app JS (worker scope, port over the native object, WebGPU painter), Nitro C++ object, Rust core; Metro bundles it (2 lab-only import() rewritten at bundle). Next: android/ and ios/ projects from the 0.89.1 template, run scripts, .github/workflows/react-native-page.yml, the protocol section on the page, then CI.
 2026-12-26 18:09 UTC: claimed. Next: the brief.
 
 ## Result
