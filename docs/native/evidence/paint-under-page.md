@@ -383,3 +383,36 @@ python3 -I lab/viewer-shell/android/phone.py kit out 3
 ```
 
 `phone.py` refuses an APK that does not match `SHA256SUMS`. Raw rows: `out/rows.jsonl`; screenshots: `out/shots/`.
+
+### The rehearsal on the emulator (2026-12-26, not counted)
+
+Every command above, as written, on one x86_64 emulator (`android-36;google_apis`, `pixel_6`, 1080 × 2400 at 420
+dpi, `-gpu swiftshader_indirect`, WebView 133.0.6943.137), CI job `rehearsal` of run 51899374500 at `eaea55add`, the
+kit of the same run (`viewer-shell.apk` sha256 `a70a8c67…9d56`, 92.5 MB: both ABIs' painters and the 67.8 MB series;
+its arm64-v8a half built, not run). Four rehearsals before it found what the protocol above was amended for: Android
+16's `--list` wraps each layer's name in `RequestedLayerState{…}`; the page's arm named `SharedArrayBuffer` where the
+page is not cross-origin isolated (this WebView: "not supported"); 0.2 s between moves let the emulator's slow steps
+overlap; whole visits were voided by slices outside any step; the page's window presented twice in some steps.
+
+| (measured, emulator: no time here is a phone's) | arm `app` | arm `page` |
+| --- | --- | --- |
+| visits, void | 4, 0 | 4, 0 |
+| steps counted of 96 (from 2 presents) | 96 (0) | 96 (11) |
+| step, median / 90th percentile | 187 / 261 ms | 93 / 143 ms |
+| refresh period (SurfaceFlinger) | 16.67 ms | 16.67 ms |
+
+The part took **3.8 minutes** for 8 visits (the emulator's; a phone's decode and paint are faster, *theory*). The
+reading works in both arms on one clock: every counted move found its show and one or two presents after it, none
+before. On this emulator the app's paint under the page is the slower (software Vulkan and the window table rebuilt
+on the CPU every draw, against the page's WebGL caching its table, *derived from the code*); that ordering says
+nothing about a phone's GPU. The trial's own checks still hold on the kit's code: run 51899374500's `android` job (one
+round, `[setup]`) passed, `opaque` and `drop` **killed**.
+
+**For the owner, in plain words.** The phone test is ready for you to run and nothing in it needs a server or a
+build on your computer. One app file, checked by its fingerprint, carries the images and both ways of drawing them:
+the app drawing under the page, and the page drawing them itself. A small Python script plugs into the phone over
+USB, plays a finger sliding down the picture one slice at a time, and for each slice reads, from Android's own
+display log, how long it took from the finger's move until the new picture was on the screen, in both ways alike.
+Run it three times (about 5 to 10 minutes each) and it prints which way is faster and whether the difference is
+smaller than one screen refresh. We rehearsed every command on an Android emulator in CI until all 192 slices read
+cleanly; the emulator's numbers are not a phone's and decide nothing.
