@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 18:36 UTC
-heartbeat: 2026-12-26 21:05 UTC
+heartbeat: 2026-12-26 21:25 UTC
 by: fqS4jncs
 outputs: claude/list-opening-redials ee72bcbd3
 
 ## Resume
 
+2026-12-26 21:25 UTC: Set 2 running (rows/redial-fix-w.jsonl, about 22:00 UTC end); §4, §5 written for set 1 and list-with-a-bound §8 corrected (pushed). Then tests + mutation, gate, line doc, PR.
 2026-12-26 21:05 UTC: Set 1 done, 159 of 160 (the last visit, R r150 round 19, cut by the session's 2 h job limit): second dials W 0/40, R 0/39, W-before 8/40, R-before 11/40, at both links. Set 2 (W, RUNS=40, rows/redial-fix-w.jsonl) running, about 65 min. Then: tests + mutation, gate, results §4, correct list-with-a-bound §8 in place, line doc, PR.
 2026-12-26 20:50 UTC: Counted run: set 1 near its end (mutants re-dial at both links, the repair none so far); set 2 (W 80 visits) follows. Same next steps.
 2026-12-26 20:22 UTC: Counted run: set 1 past 100 of 160, rows pushed; same next steps.
