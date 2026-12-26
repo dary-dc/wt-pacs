@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 15:36 UTC
-heartbeat: 2026-12-26 15:41 UTC
+heartbeat: 2026-12-26 15:43 UTC
 by: HGo8mfaK
-outputs: (none yet)
+outputs: findings docs/queue/MOVE-AFTER-BOTH-DOWN-CAUSE-REVIEW/findings.md; fix rows MOVE-AFTER-BOTH-DOWN-CAUSE-FIX(-REVIEW); reviewed claude/reconnect-move-by-case ee26d475a, PR 968, not merged
 
 ## Plan
 Scope: `claude/reconnect-move-by-case` 3a9a7d381..ee26d475a (PR 968), the row MOVE-AFTER-BOTH-DOWN-CAUSE.
@@ -21,3 +21,12 @@ Ends "ready to merge: branch, commit" or fix rows and their reviews.
 2026-12-26 15:36 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, with a blocker: not ready to merge. Reviewed `claude/reconnect-move-by-case` 3a9a7d381..ee26d475a (PR 968), blind; findings in `docs/queue/MOVE-AFTER-BOTH-DOWN-CAUSE-REVIEW/findings.md`.
+Holds: the theory (3a9a7d381, 15:00:35) was pushed before run 51965157404 (15:02:35) and §1-2 are unchanged since. Every quinn-proto 0.11.19 line and RFC 9000/9002 quote was opened at its line, both branches, and says what the page says. trace_read.py on the run artifact's full trace gives the committed trace-read.jsonl byte for byte. Every §3 figure was recomputed from the rows. The cause (C1, the stale 5 s RTT sample kept by from_previous) is named only as far as the trace shows it.
+B1: the earlier results that rest on one address are not marked. Only `both` is; §6's move result and §9's lost/back/silent/port are not, and the corrected recommendation rests on back's 0.20 s, which is itself a one-address result.
+M1: the ACK delay cap in trace_read.py survives a mutant that removes it, so it is untested. The results stand.
+m1-m6: wording and counts (6-43 % not "a sixteenth to a third"; 19-76x; 15 migrations, not 12; a queue row's name in docs/; a spliced RFC 9002 quote; which median).
+Fix row MOVE-AFTER-BOTH-DOWN-CAUSE-FIX and its review appended to queue-measure-2026-12-22.md.
+Gate: not run (this container has no WASM build, so the prerequisites step stops; gate.log). CI ran no gate either, because PR 968's base is not a release branch. Python tests pass; comment budget ok. The scratch merge onto claude/reconnect-keeps-dead-wifi is clean, with the line doc at 12 288 bytes. No line doc was pushed: the branch is the work's, not this row's.
+For the owner: the trace really explains the half second. But the page still presents the other kinds' results, including the 0.2 s that moving gains when Wi-Fi comes back, as if they held on a phone, and they were measured with the same one-address rig. A small doc fix is queued to mark them.
