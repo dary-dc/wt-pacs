@@ -11,7 +11,6 @@ char *rp_want(const char *order);
 char *rp_events(uint32_t wait_ms);
 const void *rp_frame(uint32_t index, const uint8_t **data, size_t *len);
 void rp_frame_free(const void *handle);
-size_t rp_frame_address(uint32_t index);
 uint64_t rp_xxh3(const uint8_t *data, size_t len);
 char *rp_write(const char *name, const char *text);
 void rp_free(char *s);

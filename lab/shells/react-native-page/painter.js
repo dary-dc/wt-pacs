@@ -115,11 +115,9 @@ export async function paint({ frame, display, width, height, dpr }) {
 /** C4 (the server's digest), C5 (the buffer is the native one) and C6 (painted at 1:1 is the table at each sample). */
 async function check(i, frame) {
   const { core, meta } = globalThis.scope;
-  const address = core.address(frame.pixels);
-  const held = core.heldAddress(i);
   const digest = core.xxh3(frame.pixels);
   const server = meta.digests?.frames?.[i] ?? null;
-  return { i, sameMemory: address !== 0 && address === held, digest, server, digestEqual: digest === server, ...(await painted(frame)) };
+  return { i, sameMemory: core.isLent(frame.pixels), digest, server, digestEqual: digest === server, ...(await painted(frame)) };
 }
 
 async function painted(frame) {

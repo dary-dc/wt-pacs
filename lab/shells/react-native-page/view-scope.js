@@ -23,10 +23,11 @@ export function install(core, run, meta, toPage, thread) {
     missing,
     thread,
     indexOf: new Map(),
+    deliveries: {},
     checks: [],
     deliver(m) {
       if (m.kind === "connect") m = { ...m, port: downloaderPort(this) };
-      if (m.kind === "scope") return void toPage({ kind: "scope", missing, thread, checks: this.checks, loaded: this.loaded });
+      if (m.kind === "scope") return void toPage({ kind: "scope", missing, thread, checks: this.checks, deliveries: this.deliveries, loaded: this.loaded });
       globalThis.onmessage({ data: m });
     },
   };
@@ -68,6 +69,7 @@ function downloaderPort(scope) {
         send({ kind: "failed", index: e.frame, reason: e.reason });
         continue;
       }
+      scope.deliveries[e.frame] = (scope.deliveries[e.frame] ?? 0) + 1;
       const pixels = core.frame(e.frame);
       scope.indexOf.set(pixels, e.frame);
       send({

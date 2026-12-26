@@ -20,7 +20,15 @@ function fill(r) {
   const stepped = new Set((r?.shown ?? []).map((s) => s.i));
   const played = r?.played ?? [];
   const inOrder = played.every((p, k) => k === 0 || p.i === (played[k - 1].i + 1) % n);
-  return { filled: r?.progress?.have === n && n > 0, stepped: stepped.size === n && n > 0, played: played.length, inOrder };
+  const deliveries = Object.values(r?.deliveries ?? {});
+  return {
+    filled: r?.progress?.have === n && n > 0,
+    stepped: stepped.size === n && n > 0,
+    played: played.length,
+    inOrder,
+    delivered: deliveries.reduce((s, k) => s + k, 0),
+    deliveredTwiceOrMore: deliveries.filter((k) => k > 1).length,
+  };
 }
 
 function frames(r) {

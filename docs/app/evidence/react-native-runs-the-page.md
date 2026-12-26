@@ -319,7 +319,7 @@ check, which must fail it. The workflow `react-native-page.yml` runs two launche
 | C2 the socket | Android: a UDP socket of the app's uid held by the app's process (inode under `/proc/<pid>/fd`), and that uid's received bytes above 0; iOS: a UDP port the app's process holds is the source port of the packets the loopback carried to the server | the same check against `zygote64` or the simulator's `SpringBoard` |
 | C3 the visit | 56 of 56 filled; each of the 56 stepped and shown; played at 10 fps for 3 s, at least 15 shown, in order | the port drops every want |
 | C4 the hash | for 56 of 56, XXH3-64 over the buffer the worker holds equals the server's digest | one byte of each frame flipped in Rust after its own check |
-| C5 no copy | for 56 of 56, the buffer's address as the worker hands it back equals Rust's allocation | the C++ object copies each frame into a new buffer |
+| C5 no copy | for 56 of 56, the buffer the worker hands back is, by its address, one the C++ object lent from Rust's memory and has not had back (*corrected* after the first full run, 06cd5cf79: the first form compared with the frame Rust held at the check, which a second delivery of that frame replaces; that run's 2 of 56 is reported in the results) | the C++ object copies each frame into a new buffer |
 | C6 the paint | for 56 of 56, the frame drawn by `paint.wgsl` at 1:1 and read back equals the window table at each sample, every pixel | the shader adds one to every table lookup |
 | C7 no web view (read) | no web view class or library in the APK's files, no WebKit in the iOS binary's links | none: read, not checked |
 

@@ -159,12 +159,6 @@ pub extern "C" fn rp_frame_free(handle: *const Vec<u8>) {
     }
 }
 
-/// The address of frame `index`'s samples as held here, 0 when not held.
-#[no_mangle]
-pub extern "C" fn rp_frame_address(index: u32) -> usize {
-    viewer().ok().and_then(|v| v.frames.lock().unwrap().get(&index).map(|f| f.as_ptr() as usize)).unwrap_or(0)
-}
-
 #[no_mangle]
 pub extern "C" fn rp_xxh3(data: *const u8, len: usize) -> u64 {
     // SAFETY: the caller owns `len` readable bytes at `data` for the call.

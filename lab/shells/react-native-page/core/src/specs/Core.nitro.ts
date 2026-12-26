@@ -6,8 +6,8 @@ export interface Core extends HybridObject<{ ios: "c++"; android: "c++" }> {
   want(order: string): string;
   events(waitMs: number): string;
   frame(index: number): ArrayBuffer | undefined;
-  address(pixels: ArrayBuffer): number;
-  heldAddress(index: number): number;
+  /** Whether `pixels` is a buffer `frame` lent, by its address: false for any copy. */
+  isLent(pixels: ArrayBuffer): boolean;
   xxh3(pixels: ArrayBuffer): string;
   write(name: string, text: string): string;
 }

@@ -34,16 +34,23 @@ std::optional<std::shared_ptr<ArrayBuffer>> HybridCore::frame(double index) {
     rp_frame_free(handle);
     return copied;
   }
+  {
+    std::lock_guard<std::mutex> hold(lent_->mutex);
+    lent_->addresses.insert(data);
+  }
   // SAFETY: the samples stay alive while the handle is held, and the buffer gives the handle back once.
-  return ArrayBuffer::wrap(const_cast<uint8_t*>(data), len, [handle]() { rp_frame_free(handle); });
+  return ArrayBuffer::wrap(const_cast<uint8_t*>(data), len, [handle, data, lent = lent_]() {
+    {
+      std::lock_guard<std::mutex> hold(lent->mutex);
+      lent->addresses.erase(data);
+    }
+    rp_frame_free(handle);
+  });
 }
 
-double HybridCore::address(const std::shared_ptr<ArrayBuffer>& pixels) {
-  return static_cast<double>(reinterpret_cast<uintptr_t>(pixels->data()));
-}
-
-double HybridCore::heldAddress(double index) {
-  return static_cast<double>(rp_frame_address(static_cast<uint32_t>(index)));
+bool HybridCore::isLent(const std::shared_ptr<ArrayBuffer>& pixels) {
+  std::lock_guard<std::mutex> hold(lent_->mutex);
+  return lent_->addresses.count(pixels->data()) > 0;
 }
 
 std::string HybridCore::xxh3(const std::shared_ptr<ArrayBuffer>& pixels) {
