@@ -1,0 +1,10 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+
+[worker note, 2026-12-26] scripts/gate.sh --quick stops at its prerequisites in this container: no WASM client
+(client/transport/wasm/pkg; wasm-pack not installed, and a worker installs nothing). Run instead, by hand, at 483587898:
+contract (the WASM check bypassed in a scratch copy of run.mjs) transport-app-journal 76/76, -shared 72/72, -port 75/75,
+-scheme 75/75, transport-ts 87/87, transport-ws 72/72; carrier cargo test 17/17, cargo fmt --check; type-check
+(product and contract); transport-ts unit tests; comment budget ok; session.js at its pin; line docs within 12 288
+bytes on the branch merged onto claude/app-docs-gather. CI's gate did not run (PR 940 is not into the release).
