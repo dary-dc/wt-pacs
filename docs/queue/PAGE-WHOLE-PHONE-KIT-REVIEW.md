@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 16:37 UTC
-heartbeat: 2026-12-26 16:50 UTC
+heartbeat: 2026-12-26 17:03 UTC
 by: rVMfwfUA
-outputs: claude/page-whole-phone-kit-review 760bc5784
+outputs: claude/page-whole-phone-kit-review e8a9877c6, run 51976772122; findings on claude/work-ledger; no PR (not merged, fix row appended)
 
 ## Plan
 
@@ -24,3 +24,14 @@ Ends "ready to merge: branch, commit" or fix rows plus their reviews appended to
 2026-12-26 16:37 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: not ready to merge; one blocker, its fix row and review appended (PAGE-WHOLE-PHONE-KIT-FIX, -REVIEW). Findings: `docs/queue/PAGE-WHOLE-PHONE-KIT-REVIEW/findings.md`.
+Reviewed PR 1000 (`claude/page-whole-phone-kit` 35379e6c1 on `claude/page-whole-android` 40e64284f), blind.
+Standing: protocol 5179eac59 (15:01) before the first run (15:08); run 51972366658's rows and verdicts recomputed by `visits.py` from the committed files, identical; the Chromium quote verified verbatim at HEAD; server's session-line test passes and fails under its mutant.
+Where the QUIC client runs, read in the built kit (run 51976772122, measured, emulator, behaviour only): the APK holds `libloopback_relay.so` for arm64-v8a and x86_64, LOAD 0x4000, zipalign -P 16 OK, no separate process; (a)'s process holds quinn's unconnected UDP socket, (b)'s one connected to the server. One server, one network for all arms, read in run.sh.
+Mutants redone, each asserted: control (a) and (b) counted; relay-on-host void (lines 2, 3, 4); other network on (c) void and, new, on (a) void (0 B over wlan0, 98 MB over eth0).
+B1: 5 of 17 mutants of `visits.py` survive its tests: line 1's wanted session, line 4's relay listener and carried-equals-server count, "not exact", a kill never void. Fix: tests only.
+Minors m1-m5 (a file misnamed in the protocol, the session line logged before the handshake ends, no test of the WebSocket line, the kit's job not asserting its mutants, other-network run only on (c)).
+Raw rows: `docs/queue/PAGE-WHOLE-PHONE-KIT-REVIEW/run-51976772122/`. Gate: not run here (the kit's own changes are lab and two log lines; server test run); CI's gate did not run.
+
+In plain words, for the owner: the kit really puts our network code inside the app and catches each cheat it was built to catch, including one it had not tried; what it lacks is tests for five of its checks, so a later edit could silently let a wrong visit count. Those tests come before the phone run.
