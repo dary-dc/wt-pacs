@@ -140,7 +140,7 @@ class WebKit:
 
     def __init__(self, udid):
         self.udid, self.version, self.ws, self.origin = udid, f"safari {os.environ.get('IOS_SAFARI', '?')}", None, None
-        self.target, self.n = None, 0
+        self.target, self.n, self.want = None, 0, None
 
     def _attach(self, within_s=60):
         until = time.monotonic() + within_s
@@ -150,7 +150,9 @@ class WebKit:
                     pages = [p for p in json.load(r) if p.get("webSocketDebuggerUrl")]
             except (OSError, ValueError):
                 pages = []
-            page = next((p for p in pages if self.origin and p.get("url", "").startswith(self.origin)), pages[0] if pages else None)
+            # A relaunched Safari restores the tabs of earlier visits: the page asked for first, then its origin's.
+            page = next((p for p in pages if p.get("url") == self.want), None) \
+                or next((p for p in pages if self.origin and p.get("url", "").startswith(self.origin)), pages[0] if pages else None)
             if page:
                 ws = page["webSocketDebuggerUrl"]
                 if self.ws:
@@ -201,7 +203,7 @@ class WebKit:
         return None if v is None else json.loads(v)
 
     def go(self, url):
-        self.origin = "/".join(url.split("/")[:3])
+        self.origin, self.want = "/".join(url.split("/")[:3]), url
         if self.ws is None:
             subprocess.run(["xcrun", "simctl", "terminate", self.udid, "com.apple.mobilesafari"], check=False)
             subprocess.run(["xcrun", "simctl", "openurl", self.udid, url], check=True)
