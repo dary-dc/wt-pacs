@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 20:24 UTC
-heartbeat: 2026-12-26 20:29 UTC
+heartbeat: 2026-12-26 20:53 UTC
 by: Y6eCG1fM
 outputs: (none yet)
 
 ## Resume
 
+2026-12-26 20:53 UTC: 6f46426fa pushed; probe fails on bf428ac6f (9 and 64), passes here; mutants bound-removed, acks.len, wait-in-send, once-per-frame, names-held each fail a test; next: design.md line 44, line doc, gate, PR 1026 body
 2026-12-26 20:29 UTC: 06b21225e pushed: planner holds exact asks without room (link.exact_room), probe as a_view_ask_is_not_held_behind_exact_asks_unacknowledged; next: tests, three mutants, probe on bf428ac6f, docs, gate
 2026-12-26 20:24 UTC: claimed. Next: the brief.
 
