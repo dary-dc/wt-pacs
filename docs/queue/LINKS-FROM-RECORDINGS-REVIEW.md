@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 04:27 UTC
-heartbeat: 2026-12-26 04:33 UTC
+heartbeat: 2026-12-26 04:34 UTC
 by: 6M7vAKoM
-outputs: (none yet)
+outputs: docs/queue/LINKS-FROM-RECORDINGS-REVIEW/findings.md on claude/work-ledger 440b3f051; reviewed claude/links-from-recordings 09bd9a1b3, PR 962, not merged
 
 ## Plan
 
@@ -21,3 +21,11 @@ Blind review (§Reviews of docs/queue-measure-2026-12-22.md) of claude/links-fro
 2026-12-26 04:27 UTC: claimed. Next: the brief.
 
 ## Result
+
+done 2026-12-26: blind review of `claude/links-from-recordings` 09bd9a1b3 (PR 962): two blockers, not ready to merge; findings in `docs/queue/LINKS-FROM-RECORDINGS-REVIEW/findings.md`; LINKS-FROM-RECORDINGS-FIX and its review appended.
+Right: protocol (74157dd66, 04:00) before the rows (03369833e, 04:16); every relay-table cell recomputed from the 24 rows; segments.py and the 5G/LTE p10/p50/p90 reproduced from the fetched bytes (SHA-256s match); licences and every CellReplay and dataset quote found verbatim; brief met (five, no controller judged, busy Wi-Fi's absence said).
+B1: the 2× fall after 5G → LTE (36 %) given without its base rate (14 % of ordinary seconds, M) or the reverse change (LTE → 5G 35 %); a mode change either way makes a fall ~2.5× likelier, the opposite of the headline's and plain prose's reading.
+B2: `relay_check.py` passes on the total, not per 100 ms bin as the page says; a 50 ms-shifted mutant passes (worst bin 208). W3, W4, C50 hold either way; C100 is 1 of 3 per bin, not 2; the 50–100 Mbit/s ceiling stands.
+m1 the run's stated time (04:30–04:50) is after the row ended; m2 `lte-driving-2013` names a 2012 recording.
+Gate: stops at prerequisites here (WASM package); by hand on the tree merged onto release-v0 2c2fc1849: comment budget, line docs, links (base's 3), personal paths pass. CI: gate (lab), parts, deploy green; gate (product) still running.
+In plain words: the recordings are the right ones and the numbers are honest, but two readings go too far — switching between 5G and LTE does make drops more likely, and the replay check would wave through a link imitator that is late in bursts. Both are small fixes.
