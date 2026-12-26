@@ -52,3 +52,40 @@ emulator, a loopback between them and the client. The setup run is one round of 
 behaviour and order only. No time here is a phone's, and no loss on this loopback is a Wi-Fi's. The path samples
 and the socket reads stay in the build the protocol reruns: a sample each 50 ms a connection, a `getsockopt` a stamp,
 a `cat` each 50 ms on the device.
+
+## Setup run 1 (behaviour and order only)
+
+Run 51878189783 at `77ae2ac99`: one round, 256 MiB a visit, every arm, 20 asks each, every ask counted at both ends,
+every carrier ask's hops summing to its wait. Rows:
+[`run-51878189783-77ae2ac99/`](asked-frame-steps/run-51878189783-77ae2ac99/) (`losses.jsonl`, `losses-verdict.json`,
+`path.jsonl.gz`, `visits.tar.gz` with each visit's `socket-drops.txt`).
+
+Each arm's 20 asks, decode off (*measured*, one visit an arm):
+
+| arm | asks in a step | of them with a server loss | fast asks with a server loss | server's lost packets | receiving socket's drops | lost a drop | sent a byte needed |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `wt` | 5 | 4 of 5 | 13 of 15 | 1 800 | 1 800 (Chromium's) | 1.0 | 1.13 |
+| `ws` | 12 | 11 of 12 | 5 of 8 | 4 911 | 214 (the relay's) | 22.9 | 1.32 |
+| `port` | 16 | 15 of 16 | 4 of 4 | 1 632 | 78 (the carrier's) | 20.9 | 1.09 |
+| `shared` | 13 | 12 of 13 | 6 of 7 | 6 505 | 279 | 23.3 | 1.43 |
+| `journal` | 9 | 9 of 9 | 11 of 11 | 5 940 | 260 | 22.8 | 1.39 |
+
+Decode on, the same: every lost packet a receiving socket's drop, 20.9–23.3 lost a drop for the Rust clients, 1.0 for
+Chromium's; the server's own socket and the others dropped nothing in the asks. The carrier's `SO_MEMINFO` count and
+`/proc/net/udp`'s agree in every carrier ask.
+
+* **P1 refuted as worded:** nearly every ask loses, the fast ones too (`wt` 13 of 15 fast asks lose and stay fast).
+  A loss is not a step; what differs is what one drop costs.
+* **P2 holds:** every packet the server lost is a datagram the receiving socket dropped: none is lost on the server's
+  side or on the emulator's loopback.
+* **P3 refuted:** Chromium's socket drops as often or more (1 800 packets in its 20 asks) and steps less.
+* **P4 refuted:** fast asks send 1.1–1.4× too; the extra is the loss, stepped or not.
+
+*Derived:* the Rust clients lose about 23 packets a drop, Chromium 1. The server sends at most 24 segments a
+`sendmsg` (`docs/transport/transport-conclusions.md` §4), and quinn-udp asks for UDP GRO on every socket: "opportunistically
+try to enable GRO" (quinn-udp 0.5.16, `src/unix.rs`). On the loopback the server's GSO batch then reaches the Rust
+client's socket as one buffer, and a full socket drops it whole; Chromium's socket asks for no GRO, so the kernel
+splits the batch and drops datagram by datagram. *Hypothesis, the next run's:* 24 packets lost together take the
+frame's tail with them more often, and a tail lost has no later packet to reveal it, so it waits for the probe
+timeout (~25 ms of `max_ack_delay` and the RTT, RFC 9002 §6.2.1): the step. The simplest change it names is the
+client's read, its batch: the client socket without GRO, as Chromium's.
