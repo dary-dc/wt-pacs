@@ -21,7 +21,8 @@ BBRv1, BBRv3, Copa and Prague does it by its specification; and apart, *is CUBIC
 * **Two behaviours of the links threaten what a controller serves; random loss is only the third.** A **queue deep
   enough to hold half a second or more** that a loss-based controller fills (cellular, the reader's own; Wi-Fi and the
   home router, shared); and a **fall of the rate with no loss** (a 5G-to-4G change, a hand in front of a mmWave panel, a
-  busier cell). Random loss at IP is rare (`controllers.md` §The links); a **policer** in the path is the one place where
+  handover, a busier cell or Wi-Fi; *restored 2026-12-26*: a handover and Wi-Fi had left this list unnoted, and the threat
+  table still lists both). Random loss at IP is rare (`controllers.md` §The links); a **policer** in the path is the one place where
   heavy loss is the common case, 20–28 % on the flows it polices (S). **The radio's sleep after a read** adds a
   promotion of ~260 ms to the first ask after ~11.5 s of quiet on LTE (S, 2012 measurement), but on an ask the reader
   starts no controller sees it: a wake's or a keep-alive's to take off (M, `transport-conclusions.md` §3 *The idle
@@ -119,8 +120,12 @@ the queue's depth and whose it is; how common the link is among our readers.
   sentence). In 𝑇2, "∼59% of the overall HO duration in NSA 5G", "the data plane operations are completely halted", and
   in NSA "5G HOs do not affect 4G/LTE data plane" (S, §5.2 and its footnote 1). So **the data's gap** is about 𝑇2: ~99 ms
   on an average NSA 5G handover, on its 5G leg only (D: 0.59 × 167). The source gives the gap against LTE only as a ratio,
-  "a longer dataplane interruption time (1.4× longer than 4G)" (S, §1): ~34–56 ms over LTE's interruption of 24–40 ms
-  (D, two studies mixed; `link-conditions.md`). The larger, ~99 ms, is the bound used below. (*Corrected 2026-12-26:*
+  "a longer dataplane interruption time (1.4× longer than 4G)" (S, §1), and §5.2 a range: "NSA 5G leads to a higher 𝑇2
+  that is 1.4-5.4× compared to LTE", "mmWave band incurs 42∼45 % larger 𝑇2 time than low-band" (S). Over LTE's own gap
+  of 24–40 ms (`link-conditions.md`) the 1.4× gives ~34–56 ms and the 5.4× ~130–216 ms for NSA 5G (D, two studies mixed;
+  *corrected 2026-12-26*: the 34–56 ms was labelled LTE's, and §5.2's range was left out). The average, ~99 ms, is the
+  bound used below; the 5.4× end straddles the 156 ms floor, so the long tail may be a class of handovers (an operator,
+  a band) rather than a rare one (D). (*Corrected 2026-12-26:*
   this gave the 76–167 ms durations as the gap.) One every 0.6 km on LTE, 0.4 km on NSA, 0.9 km on SA, 0.13 km on mmWave (S, §5.1). For a walking reader (1.4 m/s) that is one
   every ~4.8 minutes on NSA; driving at 50 km/h, one every ~29 s (D: 400 m ÷ 1.4 m/s = 286 s; 400 m ÷ 13.9 m/s = 29 s).
   In NSA's dual mode the 4G leg carries on and the median RTT changes 1–4 % during a 5G handover; in 5G-only mode the RTT
@@ -245,8 +250,8 @@ the fill (`design.md` §Rules), so an ask waits for the link's queue, not the se
 **A gap and persistent congestion** (theory, RFC 9002 §7.6). QUIC declares persistent congestion after
 `(smoothed_rtt + max(4*rttvar, kGranularity) + max_ack_delay) * kPersistentCongestionThreshold` of losses (S, threshold 3);
 on an awake cellular median (26 ms) with max_ack_delay's default 25 ms that is **156–309 ms** (D: rttvar from ~0 to
-26 ÷ 2, (26 + 1 + 25) × 3 and (26 + 52 + 25) × 3). The data's gap in a handover, ~99 ms on an average NSA 5G handover and
-~34–56 ms on LTE (§1, D), is under its 156 ms floor: **by the sources read, an average handover does not reach persistent
+26 ÷ 2, (26 + 1 + 25) × 3 and (26 + 52 + 25) × 3). The data's gap in a handover, ~99 ms on an average NSA 5G handover (~34–56 ms by the 1.4× route) and
+LTE's own 24–40 ms (§1, D), is under its 156 ms floor: **by the sources read, an average handover does not reach persistent
 congestion**. Only a long tail of handovers may, one whose halt runs past the period ("occasionally > 100 ms" on LTE,
 Gimenez, in `link-conditions.md`) at a small rttvar with its packets lost, not held; there NewReno and CUBIC would return
 to the 2-packet minimum (§7.6.2). Under a loaded RTT of ~0.8 s the period is 2.48 s (D: (800 + 1 + 25) × 3, rttvar 0),
