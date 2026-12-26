@@ -84,11 +84,11 @@ jobs:
           # The same script for arm64-v8a: its x86_64 target names replaced, the host's prebuilt toolchain kept.
           sed -e 's/x86_64-linux-android24/aarch64-linux-android24/g' -e 's/ANDROID_ABI=x86_64/ANDROID_ABI=arm64-v8a/' \
             -e "s/^cpu_family = 'x86_64'/cpu_family = 'aarch64'/" -e "s/^cpu = 'x86_64'/cpu = 'aarch64'/" \
-            lab/compose-app/core/decoders.sh > /tmp/decoders-arm64.sh
+            lab/compose-app/core/decoders.sh > lab/compose-app/core/decoders-arm64.sh
           BIN="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
           for abi in x86_64:x86_64 arm64-v8a:aarch64; do
             dir=${abi%%:*} arch=${abi##*:} triple=${abi##*:}-linux-android
-            script=lab/compose-app/core/decoders.sh && [[ $arch == aarch64 ]] && script=/tmp/decoders-arm64.sh
+            script=lab/compose-app/core/decoders.sh && [[ $arch == aarch64 ]] && script=lab/compose-app/core/decoders-arm64.sh
             PATH="/tmp/venv/bin:$PATH" bash "$script" android "/tmp/decoders-$dir"
             env_triple=${triple//-/_}
             (cd lab && env "CC_$env_triple=$BIN/${triple}24-clang" "AR_$env_triple=$BIN/llvm-ar" \
