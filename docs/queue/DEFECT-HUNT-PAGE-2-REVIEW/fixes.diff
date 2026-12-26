@@ -1,0 +1,104 @@
+diff --git a/client/transport/downloader.js b/client/transport/downloader.js
+index 7c667903c..9b0cc0596 100644
+--- a/client/transport/downloader.js
++++ b/client/transport/downloader.js
+@@ -695,7 +695,6 @@ async function resume(idle) {
+   retire();
+   session = null;
+   networkMoved = false;
+-  dialling = null;
+   for (let n = 0; ; n++) {
+     // Re-dials start `redialMs` apart until a frame arrives, a session that opens and dies before one included. docs/transport/evidence/redial-after-a-drop.md §4
+     const wait = deadlines.redialMs - (performance.now() - redialledAt);
+@@ -747,6 +746,11 @@ function replace(d, reason) {
+   d.gone = true;
+   clearTimeout(d.deadline);
+   d.worker.terminate();
++  if (d === exact?.decoder) {
++    exact.decoder = spawn(exact.init);
++    for (const i of exact.held) fail(i, reason, true);
++    return void exact.held.clear();
++  }
+   const at = decoders.indexOf(d);
+   if (at >= 0) decoders[at] = spawn();
+   for (const [index, rec] of records) if (rec.decoder === d) again(index, rec, reason);
+@@ -812,7 +816,8 @@ function uncached(index) {
+ 
+ /** The exact frames' decoder, up before any press; their digests by entry, as a level series' are. */
+ function exactOn({ from, decoder, digests }) {
+-  exact = { from, decoder: spawn({ decoder, groupLength: 1, digests: [...Array(from).fill(null), ...digests] }) };
++  const init = { decoder, groupLength: 1, digests: [...Array(from).fill(null), ...digests] };
++  exact = { from, init, decoder: spawn(init), held: new Set() };
+ }
+ 
+ /** An exact frame: kept, or straight from the session; to its decoder, never into the want, the groups, the owed count or the fill. */
+@@ -833,6 +838,7 @@ async function askExact(index) {
+   stamps.wireMs = stamps.lastByte - stamps.ask;
+   await d.up;
+   d.outstanding += 1;
++  exact.held.add(index);
+   d.worker.postMessage({ kind: "decode", index, key: true, bytes, stamps }, [bytes.buffer]);
+ }
+ 
+@@ -853,6 +859,7 @@ function spawn(init = { decoder: cfg.decoder, groupLength: cfg.groupLength, dige
+   worker.onmessageerror = () => replace(d, `a message from decoder ${d.id} could not be read`);
+   worker.onmessage = (e) => {
+     // The cache's copy is taken before the wire buffer goes back to the ring, where the next frame overwrites it.
++    if (d === exact?.decoder) exact.held.delete(e.data.index);
+     if (e.data.kind === "done") keep(e.data);
+     if (e.data.bytes) session?.releaseWireBuffer(e.data.bytes.buffer);
+     if (e.data.kind === "done") {
+@@ -868,7 +875,7 @@ function spawn(init = { decoder: cfg.decoder, groupLength: cfg.groupLength, dige
+     else if (e.data.kind === "init-failed") lose(d, e.data.reason);
+     else if (e.data.kind === "failed") {
+       // The decoder's chain inside the group is broken, as a stall's flush breaks it: av1-webcodecs.js `STALL_MS`.
+-      if (!isKey(e.data.index) && !regrouped.has(e.data.index - (e.data.index % groupLength()))) return void replace(d, e.data.reason);
++      if (d !== exact?.decoder && !isKey(e.data.index) && !regrouped.has(e.data.index - (e.data.index % groupLength()))) return void replace(d, e.data.reason);
+       if (!uncached(e.data.index)) fail(e.data.index, e.data.reason);
+       onDone(d);
+     }
+@@ -1012,6 +1019,7 @@ function adopt(next) {
+ 
+ /** One dial at a time: a fill riding with the dial and a command behind it share the handshake. */
+ async function connect() {
++  if (session && !session.stats().closed) return;
+   dialling ??= (async () => {
+     // The range is known here, so it rides the session URL and is served behind the accept
+     // rather than a round trip later. docs/ARCHITECTURE.md
+diff --git a/client/paint/paint-worker.js b/client/paint/paint-worker.js
+index bd9856231..ed4f8c7f0 100644
+--- a/client/paint/paint-worker.js
++++ b/client/paint/paint-worker.js
+@@ -220,7 +220,7 @@ export function start(offscreen, onLost, onRestored = () => {}) {
+   canvas.addEventListener("webglcontextrestored", () => {
+     lost = null;
+     prepare();
+-    onRestored();
++    onRestored(rendererName());
+   });
+   gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false });
+   if (!gl) {
+@@ -232,6 +232,10 @@ export function start(offscreen, onLost, onRestored = () => {}) {
+     throw new Error(lost);
+   }
+   prepare();
++  return rendererName();
++}
++
++function rendererName() {
+   const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+   return dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+ }
+diff --git a/client/viewer/screen.js b/client/viewer/screen.js
+index a65cd424f..4c8a4cf1e 100644
+--- a/client/viewer/screen.js
++++ b/client/viewer/screen.js
+@@ -35,7 +35,7 @@ export function overlayText(about, quality, lossy) {
+ /** The status line's error while `shown` is painted, but a lossless check its frame passed, a lost ask its frame was shown after or a painter's loss before its restore (each at an `errors.length`); errors count frames from 1. */
+ export const lastError = (errors, shown, errorsWhenShown = new Map(), restoredAt = 0) =>
+   errors.findLast((e, k) => !(shown?.quality === "lossless" && e.startsWith(`frame ${shown.i + 1}: lossless: `)) && !(k < errorsWhenShown.get(askedAgain(e)))
+-    && !(k < restoredAt && e.startsWith("worker: painter: ")));
++    && !(k < restoredAt && /^worker: paint(er)?: /.test(e)));
+ const askedAgain = (e) => Number(/^frame (\d+): (?!lossless: ).*; asked again$/.exec(e)?.[1]) - 1;
+ 
+ const VIEW = "AV1 view";

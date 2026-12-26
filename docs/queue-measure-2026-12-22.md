@@ -87,6 +87,12 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | INGEST-DEFECTS-2-FIX-REVIEW | 12-26 19:30 | INGEST-DEFECTS-2-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 12:00 |
 | DEFECT-HUNT-PAGE-2 (the coordinating session, 12-26: what changed in the page since the hunt of 12-22) | 12-26 18:30 | — | `docs/queue/DEFECT-HUNT-PAGE-2/page.md` on the ledger; failing tests on `claude/defect-hunt-page-2` from `claude/release-gather-13` | 12-28 12:00 |
 | DEFECT-HUNT-PAGE-2-REVIEW | 12-26 18:30 | DEFECT-HUNT-PAGE-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
+| DIAL-ONE-SESSION (appended by DEFECT-HUNT-PAGE-2-REVIEW, 12-26: T1 with F1, T2) | 12-26 21:30 | — | `claude/dial-one-session` from `claude/defect-hunt-page-2` `ec0c3786c`; a draft PR into `claude/release-gather-13` | 12-28 20:00 |
+| DIAL-ONE-SESSION-REVIEW | 12-26 21:30 | DIAL-ONE-SESSION done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 12:00 |
+| EXACT-DECODER-KEPT (appended by DEFECT-HUNT-PAGE-2-REVIEW, 12-26: T3 with F3, T4 with F2) | 12-26 21:30 | — | `claude/exact-decoder-kept` from `claude/defect-hunt-page-2` `ec0c3786c`; a draft PR into `claude/release-gather-13` | 12-28 20:00 |
+| EXACT-DECODER-KEPT-REVIEW | 12-26 21:30 | EXACT-DECODER-KEPT done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 12:00 |
+| PAINT-RESTORE-STATUS (appended by DEFECT-HUNT-PAGE-2-REVIEW, 12-26: P1, P2) | 12-26 21:30 | — | `claude/paint-restore-status` from `claude/defect-hunt-page-2` `ec0c3786c`; a draft PR into `claude/release-gather-13` | 12-28 20:00 |
+| PAINT-RESTORE-STATUS-REVIEW | 12-26 21:30 | PAINT-RESTORE-STATUS done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 12:00 |
 | TEST-GAPS-2 (the coordinating session, 12-26: which of the behaviours added since 12-22 can break with the gate green) | 12-27 00:15 | DEFECT-HUNT-SERVER-2 done, DEFECT-HUNT-PAGE-2 done | `claude/test-gaps-2` from `claude/release-gather-13`, tests only, a draft PR into `claude/release-v0`; `docs/queue/TEST-GAPS-2/page.md` | 12-29 12:00 |
 | TEST-GAPS-2-REVIEW | 12-27 00:15 | TEST-GAPS-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | OPEN-PRS-AFTER-GATHER-13 (the coordinating session, 12-26: which open PRs one word can close once 999 is in) | 12-27 00:15 | RELEASE-GATHER-13-FIX-REVIEW done | `docs/queue/OPEN-PRS-AFTER-GATHER-13/table.md` on the ledger; closes nothing | 12-28 12:00 |
@@ -12790,3 +12796,27 @@ Blind, §Reviews: both tests rerun and their mutants redone, a place given back 
 ### INGEST-DEFECTS-2-FIX-REVIEW
 
 Blind, §Reviews: each test rerun and its mutant redone, I8's verify path covered, nothing else in the receiver changed. Ends "ready to merge: branch, commit" or fix rows.
+
+### DIAL-ONE-SESSION (appended by DEFECT-HUNT-PAGE-2-REVIEW, 2026-12-26: T1 with F1, T2)
+
+*Plan.* From `docs/queue/DEFECT-HUNT-PAGE-2/page.md` and `docs/queue/DEFECT-HUNT-PAGE-2-REVIEW/findings.md` (its `fixes.diff` holds the forms tried). Decided: `client/transport/downloader.js`'s dial only (`resume`, `connect`); no session but the one in use is ever left open. T2: `if (session && !session.stats().closed) return;` atop `connect()`. T1, options simplest first: (a) the page's, `dialling = null` dropped in `resume`, so a network change joins the dial under way; (b) the change dials at once and a dial whose session lands after a newer one started closes it instead of adopting it, its waiters joined to the newer dial. Ruled out: (a) if a dial hanging on the old network when the change comes holds the new network's dial past `redialMs` (F1: up to `dialMs`, derived); (b) if it needs more than a dial generation and a close. Checked by: the hunt's T1 and T2 tests run without `DEFECTS` and passing, each seen failing with its fix removed (T1's "one dial at a time" check restated if (b) is chosen); a new test with the old dial hanging at the change; the suspicion at `downloader.js:637` read and answered; the downloader suite green; `scripts/gate.sh` (say what it could not run). What it removes: the leaked session.
+
+### DIAL-ONE-SESSION-REVIEW
+
+Blind, §Reviews: both tests and the hanging-dial test rerun, their mutants redone, the choice between (a) and (b) read against F1. Ends "ready to merge: branch, commit" or fix rows.
+
+### EXACT-DECODER-KEPT (appended by DEFECT-HUNT-PAGE-2-REVIEW, 2026-12-26: T3 with F3, T4 with F2)
+
+*Plan.* From `docs/queue/DEFECT-HUNT-PAGE-2/page.md` and `docs/queue/DEFECT-HUNT-PAGE-2-REVIEW/findings.md` (its `fixes.diff` holds the forms tried). Decided: the exact decoder in `downloader.js` only. T3: `d !== exact?.decoder &&` before the chain test, so a failed exact frame is failed to the page. T4, simplest form (the review's, 9 lines): `exact` keeps its `init` and the indices posted to it, emptied on any answer carrying an index (F2: `failed` as well as `done`); `replace` of the exact decoder respawns it from `init` and fails each held index as lost. Ruled out if a kept exact copy that fails its decode is read again on the next ask (F3): then it is dropped from the cache, one line. Checked by: the hunt's T3 and T4 tests run without `DEFECTS` and passing, each seen failing with its fix removed; a new test asking the same failed exact frame twice, and one with a failure then a crash (one `failed` per frame); the suite green; `scripts/gate.sh`. What it removes: the wait with nothing that ends it.
+
+### EXACT-DECODER-KEPT-REVIEW
+
+Blind, §Reviews: the four tests rerun, the mutants redone (each fix removed, `held` emptied on `done` only), nothing outside the exact decoder changed. Ends "ready to merge: branch, commit" or fix rows.
+
+### PAINT-RESTORE-STATUS (appended by DEFECT-HUNT-PAGE-2-REVIEW, 2026-12-26: P1, P2)
+
+*Plan.* From `docs/queue/DEFECT-HUNT-PAGE-2/page.md` and `docs/queue/DEFECT-HUNT-PAGE-2-REVIEW/findings.md` (its `fixes.diff` holds the forms tried). Decided: P1 `client/viewer/screen.js` `lastError` clears `worker: paint: ` as `worker: painter: ` before the restore; P2 `client/paint/paint-worker.js` names the renderer on restore (`rendererName()` out of `start`, passed to `onRestored`) and `client/view/view-worker.js` emits `renderer` before `restored`. Ruled out if the view worker's half needs more than the emit. Checked by: both hunt tests run without `DEFECTS` and passing, each seen failing with its fix removed; a test for the view worker's emit, seen failing without it; `scripts/gate.sh`. What it removes: a stale error line and a misreported renderer in telemetry.
+
+### PAINT-RESTORE-STATUS-REVIEW
+
+Blind, §Reviews: the tests rerun, the mutants redone, the telemetry's `device.renderer` read after a restore. Ends "ready to merge: branch, commit" or fix rows.
