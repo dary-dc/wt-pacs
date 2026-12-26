@@ -89,8 +89,9 @@ and its source.
 * **iPhone**: viable if WebKit paints the page on a real Apple GPU (**not known**) and the reader is not in Lockdown
   Mode, where WKWebView's page has no WebAssembly, WebGL2 or WebTransport (*measured*, iOS 26.5 simulator, *FR* §7).
   Every link tried waits on the page's main thread (§Results).
-* **In React Native**: the same links, React Native on no step of a frame's way; on iOS only with a web view component
-  of our own, as the community one takes no scheme handler (*theory*, [`shell-react-native.md`](evidence/shell-react-native.md)).
+* **In React Native**: the same links, React Native on no step of a frame's way; on iOS the community web view takes our
+  proxy unchanged (the WebSocket only) but no scheme handler, so the other links need a web view component of our own
+  (*theory*, [`shell-react-native.md`](evidence/shell-react-native.md); *corrected 2026-12-26*: this said only our own).
 
 The links, each against the baseline:
 
