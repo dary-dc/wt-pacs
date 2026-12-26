@@ -1,0 +1,22 @@
+killed   CAP = min(CREDIT_CONN, SEND_WINDOW) -> CAP = max(CREDIT_CONN, SEND_WINDOW)
+killed   CREDIT_CONN = 15 * 1024 * 1024 -> CREDIT_CONN = 16 * 1024 * 1024
+killed   css = (1 + 1 / CSS_GROWTH_DIVISOR) -> css = (1 + 2 / CSS_GROWTH_DIVISOR)
+killed   seen = bdp_bytes(mbps, rtt_ms) + -> seen = 2 * bdp_bytes(mbps, rtt_ms) +
+SURVIVES window = sum(lost[:n]) -> window = sum(lost[:n - 1])
+SURVIVES for i in range(n, len(lost)): -> for i in range(n + 1, len(lost)):
+SURVIVES if window > n * BBR3_LOSS_THRESH -> if window > (n + 1) * BBR3_LOSS_THRESH
+killed   top = min(full, CAP) -> top = full
+killed   (rtt_ms if left > 0 else 0.0) -> rtt_ms
+SURVIVES while left > 0 and window < bdp -> while left > 0 and window <= bdp
+SURVIVES if name == "BBRv3" and p > BBR3_LOSS_THRESH -> if name == "BBRv3" and p >= BBR3_LOSS_THRESH
+killed   max(4.0, min(rtt_ms / 8, 16.0)) -> max(2.0, min(rtt_ms / 8, 16.0))
+killed   max(4.0, min(rtt_ms / 8, 16.0)) -> max(4.0, min(rtt_ms / 8, 20.0))
+SURVIVES queue > buf_ms -> queue >= buf_ms
+killed   2.5 / COPA_DELTA * per_pkt -> 2.0 / COPA_DELTA * per_pkt
+killed   ((to_bytes - from_bytes) / MSS -> ((to_bytes) / MSS
+killed   return max(0.0, window - bdp_bytes(mbps, rtt_ms)) / (mbps * 1e6 / 8) * 1e3 -> return max(0.0, window - bdp_bytes(mbps, rtt_ms)) / (mbps * 1.1e6 / 8) * 1e3
+NOT FOUND return math.ceil(math.log(k) / math.log(1.25))
+SURVIVES rng = random.Random(seed) -> rng = random.Random(seed + 1)
+killed   return max(0.0, low - bdp) / rate * 1e3, max(0.0, top - bdp) -> return max(0.0, low - bdp) / rate * 1e3, max(0.0, full - bdp)
+killed   alpha = 3 * (1 - BETA_CUBIC) / (1 + BETA_CUBIC) -> alpha = 3 * (1 - BETA_CUBIC) / (1 + 2 * BETA_CUBIC)
+killed   BETA_RENO, BETA_CUBIC, C_CUBIC = 0.5, 0.7, 0.4 -> BETA_RENO, BETA_CUBIC, C_CUBIC = 0.5, 0.7, 0.5
