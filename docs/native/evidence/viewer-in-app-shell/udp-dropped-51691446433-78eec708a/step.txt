@@ -1,0 +1,84 @@
+-A INPUT -p udp -m udp --dport 4433 -j DROP
+47100
+stock ws round 1 first: {"page":{"n":56,"cache":{"held":0,"read":[],"wire":[]},"heldStep":"no second frame held","windowStep":"no frame held","received":0,"exact":0,"inexact":0,"unchecked":0,"routes":{},"fillMs":null,"firstS
+stock ws round 2 first: {"page":{"n":56,"cache":{"held":0,"read":[],"wire":[]},"heldStep":"no second frame held","windowStep":"no frame held","received":0,"exact":0,"inexact":0,"unchecked":0,"routes":{},"fillMs":null,"firstS
+stock ws round 3 first: {"page":{"n":56,"cache":{"held":0,"read":[],"wire":[]},"heldStep":"no second frame held","windowStep":"no frame held","received":0,"exact":0,"inexact":0,"unchecked":0,"routes":{},"fillMs":null,"firstS
+stock ws round 4 first: {"page":{"n":56,"cache":{"held":0,"read":[],"wire":[]},"heldStep":"no second frame held","windowStep":"no frame held","received":0,"exact":0,"inexact":0,"unchecked":0,"routes":{},"fillMs":null,"firstS
+stock ws round 5 first: {"page":{"n":56,"cache":{"held":0,"read":[],"wire":[]},"heldStep":"no second frame held","windowStep":"no frame held","received":0,"exact":0,"inexact":0,"unchecked":0,"routes":{},"fillMs":null,"firstS
+quic_sessions_at_the_server=0
+1 first not exact frame 1 of 56 · client ws · delivery view · received 0, exact 0, not exact 0, no digest 0 · routes: none yet · codec htj2k · renderer Android Emulator OpenGL ES
+2 first not exact frame 1 of 56 · client ws · delivery view · received 0, exact 0, not exact 0, no digest 0 · routes: none yet · codec htj2k · renderer Android Emulator OpenGL ES
+3 first not exact frame 1 of 56 · client ws · delivery view · received 0, exact 0, not exact 0, no digest 0 · routes: none yet · codec htj2k · renderer Android Emulator OpenGL ES
+4 first not exact frame 1 of 56 · client ws · delivery view · received 0, exact 0, not exact 0, no digest 0 · routes: none yet · codec htj2k · renderer Android Emulator OpenGL ES
+5 first not exact frame 1 of 56 · client ws · delivery view · received 0, exact 0, not exact 0, no digest 0 · routes: none yet · codec htj2k · renderer Android Emulator OpenGL ES
+1	stock round 1 first	ask {"op":"stream_frames","from":0,"to":55}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+2	stock round 1 first	ask {"op":"stream_frames","from":0,"to":55}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+3	stock round 1 first	ask {"op":"stream_frames","from":0,"to":55}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+4	stock round 1 first	ask {"op":"stream_frames","from":0,"to":55}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+5	stock round 1 first	ask {"op":"stream_frames","from":0,"to":55}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+6	stock round 1 first	ask {"op":"stream_frames","from":0,"to":27}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+7	stock round 1 first	ask {"op":"stream_frames","from":0,"to":27}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+8	stock round 1 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+9	stock round 1 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+10	stock round 1 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+11	stock round 1 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+12	stock round 1 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+13	stock round 1 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+14	stock round 1 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+15	stock round 2 first	ask {"op":"stream_frames","from":0,"to":55}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+16	stock round 2 first	ask {"op":"stream_frames","from":0,"to":55}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+17	stock round 2 first	ask {"op":"stream_frames","from":0,"to":55}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+18	stock round 2 first	ask {"op":"stream_frames","from":0,"to":55}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+19	stock round 2 first	ask {"op":"stream_frames","from":0,"to":55}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+20	stock round 2 first	ask {"op":"stream_frames","from":0,"to":27}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+21	stock round 2 first	ask {"op":"stream_frames","from":0,"to":27}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+22	stock round 2 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+23	stock round 2 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+24	stock round 2 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+25	stock round 2 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+26	stock round 2 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+27	stock round 2 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+28	stock round 2 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+29	stock round 3 first	ask {"op":"stream_frames","from":0,"to":55}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+30	stock round 3 first	ask {"op":"stream_frames","from":0,"to":55}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+31	stock round 3 first	ask {"op":"stream_frames","from":0,"to":55}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+32	stock round 3 first	ask {"op":"stream_frames","from":0,"to":55}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+33	stock round 3 first	ask {"op":"stream_frames","from":0,"to":55}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+34	stock round 3 first	ask {"op":"stream_frames","from":0,"to":27}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+35	stock round 3 first	ask {"op":"stream_frames","from":0,"to":27}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+36	stock round 3 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+37	stock round 3 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+38	stock round 3 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+39	stock round 3 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+40	stock round 3 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+41	stock round 3 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+42	stock round 3 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+43	stock round 4 first	ask {"op":"stream_frames","from":0,"to":55}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+44	stock round 4 first	ask {"op":"stream_frames","from":0,"to":55}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+45	stock round 4 first	ask {"op":"stream_frames","from":0,"to":55}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+46	stock round 4 first	ask {"op":"stream_frames","from":0,"to":55}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+47	stock round 4 first	ask {"op":"stream_frames","from":0,"to":55}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+48	stock round 4 first	ask {"op":"stream_frames","from":0,"to":27}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+49	stock round 4 first	ask {"op":"stream_frames","from":0,"to":27}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+50	stock round 4 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+51	stock round 4 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+52	stock round 4 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+53	stock round 4 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+54	stock round 4 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+55	stock round 4 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+56	stock round 4 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+57	stock round 5 first	ask {"op":"stream_frames","from":0,"to":55}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+58	stock round 5 first	ask {"op":"stream_frames","from":0,"to":55}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+59	stock round 5 first	ask {"op":"stream_frames","from":0,"to":55}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+60	stock round 5 first	ask {"op":"stream_frames","from":0,"to":55}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+61	stock round 5 first	ask {"op":"stream_frames","from":0,"to":55}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+62	stock round 5 first	ask {"op":"stream_frames","from":0,"to":27}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+63	stock round 5 first	ask {"op":"stream_frames","from":0,"to":27}	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+64	stock round 5 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+65	stock round 5 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+66	stock round 5 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+67	stock round 5 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+68	stock round 5 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+69	stock round 5 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+70	stock round 5 first	ask none	from the server 0	to the page 0	asks 0	ended 30 s, QUIC handshake: timed out
+-P INPUT ACCEPT
