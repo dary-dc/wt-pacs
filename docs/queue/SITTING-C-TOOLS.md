@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 05:06 UTC
-heartbeat: 2026-12-26 05:17 UTC
+heartbeat: 2026-12-26 05:18 UTC
 by: rzU7WoHm
-outputs: claude/sitting-c-tools, dcea25725, no PR yet
+outputs: claude/sitting-c-tools, 2b4a58684, no PR yet
 
 ## Resume
 
+2026-12-26 05:18 UTC: (4) workflow pushed 2b4a58684 (sitting-c-server.yml, artifact build, contents: read); gate running; next: read the run's build.txt, record B14 on PHONE-SITTING-C.md, PR, line doc
 2026-12-26 05:17 UTC: (3) done dcea25725: link_facts.py + 19 tests, 37 mutants fail (two survivors fixed in the tests), losses.py q* shared; mutants in docs/queue/SITTING-C-TOOLS/mutants.md; next (4) B14 image by a branch-only workflow, then the page's §What each fact is read from, PR
 2026-12-26 05:12 UTC: (2) done 1e2beaeb6: read arm + visibility + controllers.py jump only, 4 tests, 5 mutants fail; dry run not run (no OpenJPH in the container); next (3) lab/phone/link_facts.py + test, losses.py q* clamp
 2026-12-26 05:11 UTC: (1) done 55adf6eb4: cc rows gain rtt_latest_us, in_flight_at_send, unix_ms (cc rows had no wall clock to join opens by controllers.py's rule), 2 tests, 7 mutants fail; next (2) viewer_cells.py cell C arm read (f937 on-demand) + visibility at end, controllers.py reads jump only; (3) link_facts.py + losses.py q*
