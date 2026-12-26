@@ -48,8 +48,8 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   painter (found, not fixed: paused path).
 * **The paint under the page, the phone's kit** (2026-12-26): `claude/under-page-phone-kit`, draft PR into
   `claude/paint-under-page-android`: one APK (arm64-v8a and x86_64, the series inside, both arms) as CI artifact
-  `under-page-phone-kit` with `SHA256SUMS`, `lab/viewer-shell/android/phone.py` (adb and Python only), the protocol in
-  [`paint-under-page.md`](../native/evidence/paint-under-page.md) §The phone. Owed: its blind review; the phone's 3 parts.
+  `under-page-phone-kit` with `phone.py` (adb and Python only, from an empty folder) and `SHA256SUMS`, the protocol in
+  [`paint-under-page.md`](../native/evidence/paint-under-page.md) §The phone; its review's B1-B3 and M1 fixed 12-26. Owed: the fix's blind review; the phone's 3 parts.
 * **The app shell probe** (`lab/devices/app-shell-probe/`, #584 in #601): isolation, a streamed app response and every
   local link timed against the local link study's §5 checks. On an Android 16 emulator in CI, behaviour only (#618,
   [`app-shell-emulator.md`](../native/evidence/app-shell-emulator.md)): the echo now binds `127.0.0.1`; the first two

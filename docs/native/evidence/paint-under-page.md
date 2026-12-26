@@ -368,8 +368,9 @@ runs **3 parts** (288 steps an arm), the phone on its charger, the screen at its
 **The step's time** is from the move's event time to a present of the picture's layer before the next move, read
 twice: to the **first** and to the **last** present. In arm `page` the window's layer may present twice in a step (11
 of 96 steps of the last rehearsal before the review, the second 38–138 ms after the first), and no reading shows which
-carries the picture; the timed visit now writes nothing else on the page. The steps read from 2 presents are counted
-and reported, and the verdict is given under each reading.
+carries the picture. With the timed visit writing nothing else on the page, the window still presented twice in 7 of
+94 steps of the rehearsal after the review (below), so the second present is not the slider's or the number's, and
+both readings stay. The steps read from 2 presents are counted and reported, and the verdict is given under each reading.
 
 **Void rule.** A step is void when the page showed other than **one** slice for that move (each show carries the
 count of the finger's moves before it), when the picture's layer presented **no** frame between its touch and the
@@ -401,7 +402,7 @@ python3 -I kit/phone.py kit out 3
 
 ### The rehearsal on the emulator (2026-12-26, not counted)
 
-Every command above, as written, on one x86_64 emulator (`android-36;google_apis`, `pixel_6`, 1080 × 2400 at 420
+Every command above as it stood at `eaea55add` (then run from a checkout, `phone.py` outside the kit), on one x86_64 emulator (`android-36;google_apis`, `pixel_6`, 1080 × 2400 at 420
 dpi, `-gpu swiftshader_indirect`, WebView 133.0.6943.137), CI job `rehearsal` of run 51899374500 at `eaea55add`, the
 kit of the same run (`viewer-shell.apk` sha256 `a70a8c67…9d56`, 92.5 MB: both ABIs' painters and the 67.8 MB series;
 its arm64-v8a half built, not run). Three rehearsals before it found what the protocol above was amended for: Android
@@ -423,11 +424,38 @@ on the CPU every draw, against the page's WebGL caching its table, *derived from
 nothing about a phone's GPU. The trial's own checks still hold on the kit's code: run 51899374500's `android` job (one
 round, `[setup]`) passed, `opaque` and `drop` **killed**.
 
+### The rehearsal after the review (2026-12-26, not counted)
+
+The amended commands, as written, from an empty folder holding only the kit artifact (`ls -A` listed `kit` alone; no
+checkout in the job), on the same emulator and image, CI job `rehearsal` of run 51940657295 at `4201d0ad8`, the kit of
+the same run. Raw rows: the run's artifact `under-page-phone-rehearsal`. Fixtures and limits as above: one x86_64
+emulator at a fixed 60 Hz, `dbts_a1`, one part of 8 visits; nothing ran on a phone or on arm64.
+
+| (measured, emulator: no time here is a phone's) | arm `app` | arm `page` |
+| --- | --- | --- |
+| visits, void | 4, 0 | 4, 0 |
+| steps counted of 96 (from 2 presents) | 95 (0) | 94 (7) |
+| void steps | 1, not one show | 2, not one show |
+| from the first present, median / p90 | 206 / 337 ms | 92 / 120 ms |
+| from the last present, median / p90 | 206 / 337 ms | 93 / 126 ms |
+| refresh period, read in the swipe | 16.67 ms | 16.67 ms |
+
+The part took **4.0 minutes**; the kit's digests checked, `phone.py` included; the period was read in every visit's
+swipe. The page's window presented twice in 7 steps with nothing written but the picture (the second 17–87 ms after
+the first), so the second frame's cause is not the hidden controls and the two readings stay (above). The three void
+steps are each a visit's first counted move: the 40 CSS px move past the slop gave 6 slices instead of 5 in those
+visits (each show's count of moves before it), so the first counted move showed none; the void rule takes it as
+written, and it moves no step's time (nothing to change: it falls outside every counted step's reading). Both
+readings agree here (the app's paint the slower, by 114 ms), which says nothing about a phone. The trial's `android`
+job of the same run (one round, `[setup]`) passed with `opaque` and `drop` killed; `phone_test.py` (the reading on
+made-up rows) passed in the `kit` job; eight mutants of `phone.py`, one a change, each failed it (run locally).
+
 **For the owner, in plain words.** The phone test is ready for you to run and nothing in it needs a server or a
 build on your computer. One app file, checked by its fingerprint, carries the images and both ways of drawing them:
 the app drawing under the page, and the page drawing them itself. A small Python script plugs into the phone over
 USB, plays a finger sliding down the picture one slice at a time, and for each slice reads, from Android's own
 display log, how long it took from the finger's move until the new picture was on the screen, in both ways alike.
-Run it three times (about 5 to 10 minutes each) and it prints which way is faster and whether the difference is
-smaller than one screen refresh. We rehearsed every command on an Android emulator in CI until all 192 slices read
+Run it three times (about 5 to 10 minutes each, never more than 15) and it prints which way is faster and whether the
+difference is smaller than one screen refresh; the script is inside the download, so an empty folder and that
+download are all you need. We rehearsed every command on an Android emulator in CI until all 192 slices read
 cleanly; the emulator's numbers are not a phone's and decide nothing.
