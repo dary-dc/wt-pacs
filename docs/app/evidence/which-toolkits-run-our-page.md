@@ -27,8 +27,8 @@ rule on run-time compilation), [`routes-wide-search.md`](routes-wide-search.md) 
   `OffscreenCanvas`, WebCodecs, WebTransport or the origin's private files (§3). What stands in is native code: our
   Rust core, a native decoder, a native painter, screens in the toolkit. That **is route C** (*derived*): the planner
   and the pure helpers kept are all that remains of "our page unchanged" (*corrected 2026-12-26*: this gave "1 118
-  code lines unchanged and 207 over host globals" as the planner, a count of every clean file in which the planner's
-  `controller.js` is not, and telemetry is the most; §4 now names the modules). Node.js on phones is no longer in
+  code lines unchanged and 207 over host globals" as the planner, a count of the clean files, which leaves out the
+  planner's `controller.js` and is mostly telemetry; §4 now names the modules). Node.js on phones is no longer in
   this class: its UI is a web view, so it packs the page (§3.3).
 * **One new candidate runs more than the planner: WebF** (found by the wide search, §2.2), a web engine of its own
   built on Flutter: HTML, CSS, the DOM, `fetch`, WebSockets, `localStorage` and Canvas 2D "natively on Flutter",
@@ -42,7 +42,7 @@ rule on run-time compilation), [`routes-wide-search.md`](routes-wide-search.md) 
   of 2023). So an app's own engine runs our decoders **interpreted** (WAMR, wasm3, Wasmtime's Pulley, and Hermes'
   own WebAssembly, an "early preview" with no SIMD, H2) or **compiled before shipping** to native code (wasm2c, as
   Polygen does), never as the page's `WebAssembly.instantiate` does today (*derived*). Our decoders are built with
-  128-bit SIMD, so none of these interpreters runs them as built (*derived*).
+  128-bit SIMD, so Hermes' preview does not run them as built (*derived*); the other interpreters' SIMD is not read here.
 * **Everything else packs it.** Capacitor, Cordova, Ionic, Tauri, Expo's DOM components, .NET MAUI's HybridWebView and
   Blazor Hybrid, Flutter's and Compose's web views, Node.js on phones: each shows our page in the system's web view, and
   our code reaches exactly what that web view gives (*read*, §3). They differ only in the link they add.
