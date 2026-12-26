@@ -1,0 +1,193 @@
+round	tree	run	failed_checks
+1	new	1	
+1	new	2	
+1	new	3	
+1	new	4	
+1	new	5	
+1	new	6	
+1	new	7	
+1	new	8	FAIL each frame's wire time is about 40 ms (72,46)
+1	new	9	
+1	new	10	
+1	new	11	
+1	new	12	
+1	new	13	
+1	new	14	
+1	new	15	
+1	new	16	
+1	new	17	
+1	new	18	
+1	new	19	
+1	new	20	
+1	new	21	
+1	new	22	
+1	new	23	
+1	new	24	
+1	new	25	
+1	new	26	
+1	new	27	
+1	new	28	
+1	new	29	
+1	new	30	
+1	new	31	
+1	new	32	
+1	old	1	FAIL a refused re-dial reads once and dials the new pair (1 
+1	old	2	
+1	old	3	
+1	old	4	
+1	old	5	FAIL a refused re-dial reads once and dials the new pair (1 
+1	old	6	
+1	old	7	
+1	old	8	
+1	old	9	FAIL a refused re-dial reads once and dials the new pair (1 
+1	old	10	FAIL a refused re-dial reads once and dials the new pair (1 
+1	old	11	
+1	old	12	
+1	old	13	FAIL each frame's wire time is about 40 ms (101,57)
+1	old	14	
+1	old	15	
+1	old	16	
+1	old	17	
+1	old	18	
+1	old	19	
+1	old	20	
+1	old	21	FAIL a refused re-dial reads once and dials the new pair (1 
+1	old	22	
+1	old	23	
+1	old	24	
+1	old	25	
+1	old	26	
+1	old	27	FAIL a refused re-dial reads once and dials the new pair (1 
+1	old	28	
+1	old	29	
+1	old	30	
+1	old	31	
+1	old	32	
+2	new	1	
+2	new	2	
+2	new	3	
+2	new	4	
+2	new	5	
+2	new	6	
+2	new	7	
+2	new	8	
+2	new	9	
+2	new	10	
+2	new	11	
+2	new	12	
+2	new	13	FAIL each frame's wire time is about 40 ms (79,46)
+2	new	14	
+2	new	15	
+2	new	16	
+2	new	17	
+2	new	18	
+2	new	19	
+2	new	20	
+2	new	21	
+2	new	22	
+2	new	23	
+2	new	24	
+2	new	25	
+2	new	26	
+2	new	27	
+2	new	28	
+2	new	29	
+2	new	30	
+2	new	31	
+2	new	32	FAIL back on WebTransport: tcp,quic, 1 remembered|FAIL a probe that reaches: quic,quic, 0 remembered
+2	old	1	
+2	old	2	
+2	old	3	
+2	old	4	
+2	old	5	
+2	old	6	
+2	old	7	FAIL a refused re-dial reads once and dials the new pair (1 
+2	old	8	FAIL a refused re-dial reads once and dials the new pair (1 
+2	old	9	
+2	old	10	FAIL a refused re-dial reads once and dials the new pair (1 
+2	old	11	
+2	old	12	
+2	old	13	
+2	old	14	FAIL a refused re-dial reads once and dials the new pair (1 
+2	old	15	
+2	old	16	
+2	old	17	
+2	old	18	
+2	old	19	
+2	old	20	FAIL each frame's wire time is about 40 ms (96,43)
+2	old	21	
+2	old	22	
+2	old	23	
+2	old	24	
+2	old	25	
+2	old	26	
+2	old	27	
+2	old	28	
+2	old	29	
+2	old	30	
+2	old	31	FAIL a refused re-dial reads once and dials the new pair (1 
+2	old	32	
+3	old	1	
+3	old	2	
+3	old	3	FAIL a refused re-dial reads once and dials the new pair (1 
+3	old	4	
+3	old	5	
+3	old	6	
+3	old	7	FAIL a refused re-dial reads once and dials the new pair (1 
+3	old	8	
+3	old	9	FAIL a refused re-dial reads once and dials the new pair (1 
+3	old	10	
+3	old	11	
+3	old	12	FAIL a refused re-dial reads once and dials the new pair (1 
+3	old	13	FAIL a refused re-dial reads once and dials the new pair (1 
+3	old	14	
+3	old	15	
+3	old	16	
+3	old	17	
+3	old	18	
+3	old	19	FAIL a refused re-dial reads once and dials the new pair (1 
+3	old	20	FAIL a refused re-dial reads once and dials the new pair (1 
+3	old	21	
+3	old	22	
+3	old	23	
+3	old	24	FAIL a refused re-dial reads once and dials the new pair (1 
+3	old	25	
+3	old	26	FAIL a refused re-dial reads once and dials the new pair (1 
+3	old	27	
+3	old	28	
+3	old	29	
+3	old	30	
+3	old	31	
+3	old	32	FAIL a refused re-dial reads once and dials the new pair (1 
+3	new	1	
+3	new	2	
+3	new	3	
+3	new	4	
+3	new	5	
+3	new	6	
+3	new	7	
+3	new	8	
+3	new	9	
+3	new	10	
+3	new	11	
+3	new	12	
+3	new	13	FAIL each frame's wire time is about 40 ms (71,41)
+3	new	14	
+3	new	15	
+3	new	16	
+3	new	17	
+3	new	18	
+3	new	19	
+3	new	20	FAIL each frame's wire time is about 40 ms (84,41)
+3	new	21	
+3	new	22	
+3	new	23	
+3	new	24	
+3	new	25	
+3	new	26	
+3	new	27	
+3	new	28	
+3	new	29	
+3	new	30	
+3	new	31	
+3	new	32	
