@@ -62,6 +62,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | PAGE-WHOLE-PHONE-KIT-REVIEW | 12-26 14:00 | PAGE-WHOLE-PHONE-KIT done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
 | RELAY-FIRST-PICTURE-CAUSE (PAGE-WHOLE-PHONE-KIT, 12-26: the page over the app's relay painted its first picture 0.8 to 1.0 s after the same page on the web view's own WebTransport, both rounds of the dry run) | 12-26 16:30 | — | `claude/relay-first-picture` from `claude/page-whole-phone-kit` `35379e6c1`, a draft PR into it; theory from the source first, then one traced run | 12-29 20:00 |
 | RELAY-FIRST-PICTURE-CAUSE-REVIEW | 12-26 16:30 | RELAY-FIRST-PICTURE-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
+| RELAY-FORWARD-AS-READ (RELAY-FIRST-PICTURE-CAUSE, 12-26: the relay holds each frame whole before the page sees a byte, 29 to 145 ms of the first picture on the emulator) | 12-26 18:30 | — | `claude/relay-forward-as-read` from `claude/relay-first-picture` `576abb791`, a draft PR into it | 12-29 20:00 |
+| RELAY-FORWARD-AS-READ-REVIEW | 12-26 18:30 | RELAY-FORWARD-AS-READ done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
 | APP-STUDIES-GATHER-REVIEW | 12-26 12:00 | APP-STUDIES-GATHER done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | APP-STUDIES-GATHER-FIX (appended by APP-STUDIES-GATHER-REVIEW, 12-26: B1, m1-m3) | 12-26 13:30 | APP-STUDIES-GATHER-REVIEW done | `claude/app-studies-gather`, pulled first; PR 990 updated | 12-29 23:00 |
 | APP-STUDIES-GATHER-FIX-REVIEW | 12-26 13:30 | APP-STUDIES-GATHER-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:59 |
@@ -12074,3 +12076,17 @@ in its fix row (the simplest form, what it removes) and that row's review; none,
 ### RELAY-FIRST-PICTURE-CAUSE-REVIEW (2026-12-26)
 
 Blind, §Reviews: the cause read in the code at its commit, the trace's arms interleaved on one machine, the prediction's commit before the run.
+
+### RELAY-FORWARD-AS-READ (RELAY-FIRST-PICTURE-CAUSE, 2026-12-26)
+
+*Plan.* Decided: `lab/loopback-relay/src/lib.rs` `media` reads each envelope whole (`read_envelope`) before it goes to the
+page, so frame 0's first picture waits one frame's wire time (`docs/app/evidence/relay-first-picture.md` §Results).
+Simplest form first: each stream's reads go to the page as they land, up to 64 KiB a message, one stream holding the
+page's socket from its envelope's head to its end so two never interleave; it removes the whole-frame `Vec` and its copy.
+Ruled out: a flag keeping both ways. Checked by a test that the page has frame 0's first message before the server has
+sent its last byte (mutated: the old whole-envelope read fails it), and the kit's traced job (`relay-first-picture.yml`,
+`VISIT=traced`, 4 rounds) rerun on the branch: the segment to the last byte's (a) − (b) predicted under 30 ms. No phone.
+
+### RELAY-FORWARD-AS-READ-REVIEW (2026-12-26)
+
+Blind, §Reviews: the order of envelopes on the one socket under several streams, the test's mutant, the rerun interleaved on one machine.
