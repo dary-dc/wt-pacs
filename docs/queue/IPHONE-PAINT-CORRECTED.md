@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 17:13 UTC
-heartbeat: 2026-12-26 18:51 UTC
+heartbeat: 2026-12-26 18:54 UTC
 by: HDB4Agsp
-outputs: claude/iphone-paint-corrected 583a5a434
+outputs: claude/iphone-paint-corrected 3351618a1
 
 ## Resume
 
+2026-12-26 18:54 UTC: 3351618a1: run 51984312184 recorded (checks 18/18 exact, return refused ?fill=0); run 51992983584 with ?preset=on-demand in progress. Next: its rows into §3, the verdict and plain words, draft PR into claude/app-docs-gather, ledger done
 2026-12-26 18:51 UTC: 583a5a434: counted run 51984312184 still in visits (~80 min; likely check timeouts); waiting to the job's 150 min limit
 2026-12-26 18:41 UTC: 583a5a434: counted run 51984312184 still in visits (~65 min); waiting
 2026-12-26 18:21 UTC: 583a5a434: counted run 51984312184 still in visits (~45 min); waiting up to the job's 150 min
