@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 11:51 UTC
-heartbeat: 2026-12-26 11:52 UTC
+heartbeat: 2026-12-26 11:55 UTC
 by: PXgR2eFZ
-outputs: (none yet)
+outputs: docs/queue/CONTROLLER-AND-LIST-PAGE-REVIEW/findings.md on claude/work-ledger eb1648494; fix row appended
 
 ## Plan
 
@@ -20,3 +20,11 @@ Ends "ready to merge: claude/work-ledger, 270a89331" (already on the ledger) or 
 2026-12-26 11:51 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-26, blind (PXgR2eFZ; the page is JRivkuV2's): `docs/queue/CONTROLLER-AND-LIST-PAGE/page.md` at 270a89331 is not ready; findings in `docs/queue/CONTROLLER-AND-LIST-PAGE-REVIEW/findings.md` (eb1648494).
+Holds: the four parts and the owner's paragraph are there; §1's link figures, the controllers' table, the drawn jump (914 · 255–346 · 189 ms), PR 959's ratios, §2's ten table rows, the upstream cost, LIST-BOUNDED-TRIAL's figures and §3's corrections traced to their sources with their labels; each cited PR's head is the commit named.
+B1: two rows called open were done and reviewed before the page began: RUST-CLIENT-UNDER-CUBIC (10:44, PR 982: under cubic-restart no ~30 ms steps) and the candidate's K1–K3 (06:11 and 07:59: K3 missed, no K4); K3's 4 629 against 10 900 ms at 1 % also stands beside "gained nothing at 1 in 100".
+B2: decision 4 says "the model says it should not [pause]" and recommends "leave a begun frame where it was", which `list-every-gesture.md` §8 counts as a rule under which it may pause; the source leaves it to the owner and a run.
+M1: "what gets worse, from PR 959's own list" drops the fill under random loss (50.1 s at 1 % against 2.7 s) and the 12 000 B first flight. M2: "deprecated" is quinn PR 3014's, not 2481's. m1–m6 minors.
+Appended CONTROLLER-AND-LIST-PAGE-FIX and its review. No code, no branch, no gate; official links not fetched here.
+For the owner: the page's numbers are copied right, but it calls two finished results unfinished (the Rust client is fine under the new default; the lab candidate missed its test) and its fourth decision misstates what the model concluded. A fix row corrects it before you rely on it.
