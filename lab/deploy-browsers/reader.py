@@ -187,9 +187,13 @@ class WebKit:
             m = json.loads(self.ws.recv())
             if m.get("method") == "Target.targetCreated":
                 self.target = m["params"]["targetInfo"]["targetId"]
-            if m.get("method") == "Target.dispatchMessageFromTarget":
+            if m.get("id") == self.n and "error" in m:
+                raise RuntimeError(f"{method}: {m['error']}")
+            wrapped = m.get("method") == "Target.dispatchMessageFromTarget"
+            if wrapped:
                 m = json.loads(m["params"]["message"])
-            if m.get("id") == self.n and "method" not in m:
+            # Under a target the outer message's own answer carries the same id and nothing else: only the inner one counts.
+            if m.get("id") == self.n and "method" not in m and (wrapped or not self.target):
                 if "error" in m:
                     raise RuntimeError(f"{method}: {m['error']}")
                 return m.get("result", {})
@@ -199,7 +203,7 @@ class WebKit:
         r = self._call("Runtime.evaluate", {"expression": f"JSON.stringify({expr})", "returnByValue": True})
         if r.get("wasThrown"):
             raise RuntimeError(f"evaluate: {r['result'].get('description')}")
-        v = r["result"].get("value")
+        v = r.get("result", {}).get("value")
         return None if v is None else json.loads(v)
 
     def go(self, url):
@@ -221,7 +225,7 @@ class WebKit:
             return None
         try:
             return self._evaluate(expr)
-        except (OSError, RuntimeError, TimeoutError, ValueError):
+        except (OSError, RuntimeError, TimeoutError, ValueError, KeyError):
             self._attach()
             return self._evaluate(expr)
 
