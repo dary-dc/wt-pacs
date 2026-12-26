@@ -111,6 +111,48 @@ rounds; *measured*, behaviour only; rows, the toolchain and two screenshots in
   so no jump and no return from the background was checked. The patch now opens `?preset=on-demand`; the next run is
   the same visits again, all counted.
 
+**Result, run 51992983584** (rig `3351618a1`, the same fixture and rounds; *measured*, behaviour only; rows in
+[`page-paint-on-iphone/run-51992983584/`](page-paint-on-iphone/run-51992983584/)):
+
+| visit | iOS 18.6 | iOS 26.2 |
+| --- | --- | --- |
+| `first`, `again`: exact, read-backs worst \|Δ\| 0 | 6 of 6 | 6 of 6 |
+| `cine` | 3 of 3; 13, 15, 15 frames in 1.5 s | 3 of 3; 15 each |
+| `return`: the jump to 56/56 and five steps back painted; away 15 s, back, frame 28 asked and painted | 3 of 3 | 3 of 3 |
+
+No step of a return visit, jump or back from the background, waited 10 s or more (the longest 4.5 s, the first ask after
+the return; behaviour on a simulator, no phone's time). No error, no lost context, in either run. The two rig faults met
+(the `app-session.js` copy and `?fill=0`) are in PR 796's older copy of `lab/viewer-shell` alone: the copy on
+`claude/app-docs-gather` already opens `?preset=on-demand` and builds the `app` client, so nothing is owed for them.
+
+## 5. Verdict, with its scope
+
+**Nothing found in WebKit's documents or source stands against the page painting by the bitmap hand-off in a WKWebView
+on an iPhone running iOS 17 or later.** The condition "if WebKit paints the page on a real Apple GPU" is replaced by a
+named one: **the page paints by the hand-off (PR 796, or a form of it)**, because the call that held the runners, the
+transferred WebGL canvas's commit, is made on Apple's platforms whatever the GPU, and nothing in the source spares a
+device (*read*). With the hand-off the page painted every frame exact, stepped, jumped, played cine and came back from
+the background in the iOS shell on iOS 18.6 and 26.2, 36 of 36 check visits and 6 of 6 returns over two runs, with the
+picture on the screen (*measured*, behaviour only).
+
+*Scope*: GitHub's `macos-15` and its virtual GPU, the iPhone 16 simulator, iOS 18.6 and 26.2 (iOS 17 by the documents
+only); one 56-frame series; the page's WebSocket through a loopback relay, not route A's QUIC part; no real GPU, no
+phone, no time. Lockdown Mode still leaves the page without WebGL2 or WebAssembly.
+
+## 6. For the owner
+
+The app's pages said the iPhone depended on whether Apple's engine would draw our viewer on a real iPhone, because on
+GitHub's test Macs Safari froze for about 15 seconds. That freeze now has a known place: it happens when Safari reads
+back the picture from a canvas handed to a worker, and Apple's engine's own code does that the same way on every Apple
+device, so a real iPhone would not be spared by its better graphics chip. The fix already reviewed (PR 796) hands each
+picture to the screen another way, which skips that read entirely; on the test Macs it never froze. Here the same fixed
+viewer ran inside our small iPhone app on Apple's simulators, two iOS versions, three rounds each, twice: every picture
+was exact, stepping, jumping, cine and coming back after 15 seconds away all worked, and the screenshots show the image.
+So the condition is now plain: the iPhone app needs PR 796 (or its idea) merged, an iPhone on iOS 17 or later, and a
+reader not in Lockdown Mode. Elsewhere in the world nothing changes this: even in the EU and Japan, Apple's permission
+for other engines covers browsing websites, not a page shipped inside our own app, so on the iPhone our page always runs
+in Apple's engine. What a simulator cannot show, how fast it is on a real phone, is still owed.
+
 ## 4. Route A's engine, by system
 
 | system | the engine route A's page runs in | the words |
