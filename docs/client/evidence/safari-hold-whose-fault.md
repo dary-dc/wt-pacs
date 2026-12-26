@@ -156,3 +156,45 @@ colour promptly while the log is clean refutes the iPhone's share of it, within 
 
 *Fixtures and limits*: §3's; the simulators run on the runners' virtual GPU, so a simulator's verdict is behaviour, not
 an iPhone's. The Technology Preview installed is whatever its cask names on the day (its version is kept in `where.txt`).
+
+### 5.1 Result on macOS, run 51991200542
+
+Rig `fab25a689` (the protocol at `528c05043`), 2026-12-26 18:40–19:05 UTC. *Measured*, rows
+[`lab/safari-hold-whose-fault/rows/run-2/`](../../../lab/safari-hold-whose-fault/rows/run-2/).
+
+| Safari | image | control `transferred` | `smallest` | `three` |
+|---|---|---|---|---|
+| **Technology Preview 27.0** (21627.1.9.19.2) | `macos-26` | **no hold**, 3 of 3: steps answered within 0.9 s | **no hold**, 3 of 3: within 0.02 s | **no hold**, 3 of 3: no failed flush logged |
+| 27.2 (20625.2.8.18.4) | `macos-15-intel` (x86_64) | void, 3 of 3: the worker not ready in 30 s | context lost 8 ms after it was made, every round | nothing logged; Chrome's WebGL is absent there too |
+| — | `macos-14` | not offered: "The configuration 'macos-14-arm64-us-default' is not supported" | | |
+| Technology Preview | `macos-15` | not installed: "This cask does not run on macOS versions older than Tahoe" | | |
+
+* **Safari Technology Preview 27.0 does not hold, in any arm, our stand-in's included.** By the pre-registered rule its
+  verdicts are *void* (the control did not hold), a rule written for a control expected to hold; read as found, the
+  newer WebKit (21627.1, beside Safari 27.2's 21625.2 on the same image) answered every step of all nine Safari rounds
+  within 0.9 s and logged no failed `FlushContextSync` and no unresponsive GPU process. That points to **a fix already
+  made in WebKit after Safari 27.2's branch** (*derived*, not read in WebKit's history here). Two cautions: the
+  Technology Preview runs its own GPU process build and settings, so a different default could explain it as well as a
+  fix; and its screenshots, like Safari's, are blank on the runner, so "shown" is unread (two of three `smallest` rounds
+  read not shown for that reason alone).
+* **`macos-15-intel` is void**: its virtual GPU gives no working WebGL (the context lost at birth in Safari; Chrome's
+  WebGL2 absent, as `safari-draws-the-release.md` found).
+* No older Safari is offered: both offered images carry Safari 27.2, so "since which version" is not answerable on
+  GitHub's runners below 27.2.
+
+### 5.2 The iOS rerun (amended 2026-12-26 before it, by the session that runs it)
+
+The first iOS rounds (run 51991200542) read one round of each page on iOS 18.5 before `simctl openurl` timed out
+(`NSPOSIXErrorDomain` 60) on both images, and `simctl io screenshot` took 3 to 60 s a shot, so §5's "every 2 s" and
+"within 12 s" could not be met. In that one round the page's own text, on the simulator's screen, read every step
+answered on schedule (step 7 at 3.00 s) with step 7's violet shown, and the log named no failed flush: one round, below
+the verdict's two.
+
+**Amended for the rerun**: Safari is launched once per new simulator before its rounds; an `openurl` that fails voids
+its round, not the run. Four screenshots a round (two at once, two 25 s later). The smallest page with `?auto` reports its
+own event log, 25 s after the first step, as a request to the static server, whose request log `ios.sh` reads
+(`page.json`): **held** is then §3's, a step answered over 5 s after it was sent or a failed flush or unresponsive GPU
+process logged; **prompt**, every step within 2 s and the last screenshot in step 7's colour; three.js's reading is
+unchanged on its first and last pairs. Runtimes: the oldest and newest of each line the images hold (iOS 18.5 and 18.6
+on `macos-15`; 26.0.1 and 26.5 on `macos-26`), each line its own job. `ios_summary_test.py`: 10 claims, 10 mutants each
+caught.
