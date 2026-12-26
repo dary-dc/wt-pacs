@@ -77,7 +77,11 @@ link set r-srv up
 route add {SERVER}/32 via 10.9.1.2""")
     sh("ip", "netns", "exec", "sw-rt", "sysctl", "-qw", "net.ipv4.ip_forward=1")
     if nat:
-        rules = 'table ip nat { chain post { type nat hook postrouting priority 100; oifname "r-srv" masquerade; } }'
+        rules = """table ip nat {
+  chain post { type nat hook postrouting priority 100;
+    oifname "r-srv" masquerade
+  }
+}"""
         subprocess.run(["ip", "netns", "exec", "sw-rt", "nft", "-f", "-"], input=rules, check=True, text=True)
     ip("sw-srv", f"""addr add {SERVER}/32 dev lo
 addr add 10.9.1.2/24 dev s-rt

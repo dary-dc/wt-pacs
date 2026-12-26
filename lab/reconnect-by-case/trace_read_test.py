@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+import unittest
+
+import trace_read as tr
+
+
+def line(t, text):
+    return (t, f"2026-12-26T00:00:00Z TRACE {text}")
+
+
+class Estimator(unittest.TestCase):
+    def test_one_sample_across_a_5_s_outage_lifts_a_30_ms_smoothed_rtt_to_about_650_ms(self):
+        """As quinn's RttEstimator: a first sample sets smoothed, a later one weighs 1/8 less its capped ACK delay."""
+        rtt = tr.Rtt()
+        rtt.update(0, 0.030)
+        rtt.update(0.025, 5.031)
+        self.assertAlmostEqual(rtt.smoothed, (7 * 0.030 + 5.006) / 8)
+
+    def test_a_migration_to_another_address_starts_a_new_estimator_and_a_port_change_keeps_it(self):
+        """The trace's samples follow the path: kept on a port change, new on another address (PathData::new)."""
+        def after(remote):
+            stream = [line(0.0, "got Initial packet (51 bytes) from [::ffff:10.1.0.2]:5000 using id a"),
+                      line(0.1, "send{space=Data pn=1}: x"),
+                      line(0.13, "recv{space=Data pn=1}: quinn_proto::connection: got frame Ack(Ack { largest: 1, delay: 0,"),
+                      line(5.0, "send{space=Data pn=2}: x"),
+                      line(5.1, f"recv{{space=Data pn=2}}: quinn_proto::connection: migration initiated remote={remote}"),
+                      line(5.2, "recv{space=Data pn=3}: quinn_proto::connection: got frame Ack(Ack { largest: 2, delay: 0,")]
+            return [v for _, k, v in tr.connection_events(stream) if k == "sample"][-1][1]
+        self.assertAlmostEqual(after("[::ffff:10.2.0.2]:6000"), 0.2)
+        self.assertAlmostEqual(after("[::ffff:10.1.0.2]:6000"), (7 * 0.03 + 0.2) / 8)
+
+
+if __name__ == "__main__":
+    unittest.main()
