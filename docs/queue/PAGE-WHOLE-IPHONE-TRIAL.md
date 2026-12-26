@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 07:16 UTC
-heartbeat: 2026-12-26 07:16 UTC
+heartbeat: 2026-12-26 07:21 UTC
 by: ArATyjHw
-outputs: (none yet)
+outputs: claude/page-whole-iphone 53bf637f0
 
 ## Plan
 
@@ -19,6 +19,7 @@ or memory: listed as owed. Checked by the visits' exact flags and the mutant; th
 
 ## Resume
 
+2026-12-26 07:21 UTC: 53bf637f0 pushed: relay ios.rs C entry, lab/page-whole/ios (App.swift shell, Lab.swift visits, run.sh), workflow page-whole-iphone.yml; setup run on CI; next: read it (gh api actions/runs?branch=claude/page-whole-iphone), fix, write docs/app/evidence/page-whole-iphone.md protocol, push before the counted run
 2026-12-26 07:16 UTC: claimed. Next: the brief.
 
 ## Result
