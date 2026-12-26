@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 09:59 UTC
-heartbeat: 2026-12-26 09:59 UTC
+heartbeat: 2026-12-26 10:03 UTC
 by: eJMwwiMo
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or fix rows with their review.
 
 ## Resume
 
+2026-12-26 10:03 UTC: 10:25 tests green at adeaf2ea9 (cargo test -p series-server -p native-client); rows recomputed (heard and fill-end match the page). Finding: the restarted servers' logs per process show no packet reached the restarted server in r1 unkeyed-restarted (owed frames, 30 s) and r2 unkeyed-killed; the fix's reset rides one early client packet. Next: mutants rerun (unkeyed.patch, M2, M3), a local delayed-restart check, then findings + fix row.
 2026-12-26 09:59 UTC: claimed. Next: the brief.
 
 ## Result
