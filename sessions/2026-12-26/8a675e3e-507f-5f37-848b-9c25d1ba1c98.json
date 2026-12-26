@@ -1,0 +1,28 @@
+{
+ "input": 246,
+ "read": 17227538,
+ "w5m": 0,
+ "w1h": 173844,
+ "out": 60615,
+ "requests": 129,
+ "side_requests": 0,
+ "start_load": 44236,
+ "peak_context": 203255,
+ "idle_over_5m": 5,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 6.0495,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-26T03:45:19.896Z",
+ "through": "2026-12-26T04:56:03.290Z",
+ "session_id": "8a675e3e-507f-5f37-848b-9c25d1ba1c98",
+ "line": "usage: 129 requests (0 subagent), read 17228k, write 0 5m + 174k 1h, input 246, output 61k, start load 44k, peak context 203k, 0 misses (0 rewritten), 5 waits over 5 min, 0 compactions, ~$6.05 at list price, claude-opus-5-5, through 2026-12-26 04:56 UTC",
+ "branch": "claude/reordering-on-quinn",
+ "remote_session": "cse_01BSzJmzGYEpfaCYXDbRG1ir",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
