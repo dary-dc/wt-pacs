@@ -1483,6 +1483,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | PAGE-FAILURES-SHOWN-FIX-2-REVIEW | 12-25 19:45 | PAGE-FAILURES-SHOWN-FIX-2 done | blind, §Reviews; not merged | 12-31 12:00 |
 | SWITCH-CLIENT-KEEP-ON-LOST-FIX-REVIEW | 12-26 01:55 | SWITCH-CLIENT-KEEP-ON-LOST-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | COPIES-SOCKET-TO-SCREEN-FIX-REVIEW | 12-26 01:30 | COPIES-SOCKET-TO-SCREEN-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
+| CACHE-COPY-OFF-WAIT (appended by COPIES-SOCKET-TO-SCREEN-FIX, 12-26: the cache's copy of a new frame is on the wait for its picture) | 12-26 09:50 | — | `claude/cache-copy-off-wait` from `claude/release-v0`, a draft PR into it | 12-29 12:00 |
+| CACHE-COPY-OFF-WAIT-REVIEW | 12-26 09:50 | CACHE-COPY-OFF-WAIT done | blind, §Reviews; not merged | 12-29 20:00 |
 ## The phone: one sitting
 
 The phone is not used piecemeal: every cell that needs one waits for a single complete sitting, run when all of these are ready.
@@ -11388,3 +11390,23 @@ The gate, or its steps by hand and said so.
 ### APP-STUDIES-GATHER-REVIEW (2026-12-26)
 
 Blind, §Reviews: each PR's tree is the commit its review named, no result changed in a conflict, each minor closed or answered.
+
+### CACHE-COPY-OFF-WAIT (appended 2026-12-26, from COPIES-SOCKET-TO-SCREEN-FIX)
+
+*Found (source and derived, PR 931 at 14e7adf2e, `docs/app/evidence/copies-socket-to-screen.md` §The rule's second clause; one
+ubuntu runner, headless Chromium 141, `dbts_a1`, ratios only, never a phone's):* `dispatch` copies every frame not yet in
+the cache (`client/transport/downloader.js:230`, `rec.bytes.slice()`) before posting it to the decoder, so the copy and
+its fresh buffer, 0.48 ms a frame there (4.5 % of the decode), sit on the wait for the picture. The decoder hands the wire
+buffer back after posting the picture (`client/decode/decoder.js:67-69`, `downloader.js:858-860`).
+*Plan, simplest first.* (1) Take the cache's copy in the `done` handler from the buffer handed back, before it returns to
+the ring, and only for a frame whose decode did not fail (`keep`'s own test); `dispatch` copies nothing and the `copies`
+map goes. Say what a frame whose decoder was lost then does (`bytesAgain`: the cache or the wire, one ask more, how often)
+and why that is acceptable, or the row stops and says so. (2) Only if (1) cannot hold: name what forbids it, nothing else
+built. *Rules out:* a new flag or a second path; holding the wire buffer out of the ring until the disk write (the write
+waits for quiet, `client/transport/cache.js:63`). *Checked by:* a test that `dispatch` posts with no copy taken and a
+failed frame is never written, each mutated; the downloader's tests whole; the gate, or its steps by hand and said so. The
+gain is quoted as derived from that run (moved off the wait, the processor's work unchanged); no new run.
+
+### CACHE-COPY-OFF-WAIT-REVIEW
+
+As §Reviews: the copy off the wait, nothing taken on a failed decode, the lost decoder's path as stated, nothing else changed.
