@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 11:28 UTC
-heartbeat: 2026-12-26 11:28 UTC
+heartbeat: 2026-12-26 11:35 UTC
 by: qhjB2SwV
-outputs: (none yet)
+outputs: claude/frame-buffer-reuse cae58b929
 
 ## Plan
 
@@ -19,6 +19,7 @@ common gesture: close the ring; else one phone cell named, nothing built).
 
 ## Resume
 
+2026-12-26 11:35 UTC: 2026-12-26 12:20 UTC: section written on claude/frame-buffer-reuse cae58b929 (frame-memory-ownership.md §Reusing a let-go frame's buffer). Next: design.md and design.html lines, line doc, gate docs steps, draft PR into claude/release-v0, done.
 2026-12-26 11:28 UTC: claimed. Next: the brief.
 
 ## Result
