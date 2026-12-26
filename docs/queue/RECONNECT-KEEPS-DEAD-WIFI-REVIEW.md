@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 01:25 UTC
-heartbeat: 2026-12-26 01:26 UTC
+heartbeat: 2026-12-26 01:34 UTC
 by: ZD12viUh
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Checked by: cargo test -p switch-client on each, mutants, gate --parts lab where
 
 ## Resume
 
+2026-12-26 01:34 UTC: 02:05 UTC: findings pushed 9e3defe42 (945 kept, 949 superseded in its status, B3 on 099f0482b). Next: PR 949's text marked superseded, line doc, ledger done.
 2026-12-26 01:26 UTC: 01:40 UTC: plan pushed; both diffs read (945 on native-first-version-phone-arm's switch-client with native.rs; 949 on release-v0's with path.rs/netlink.rs: different lineages). Next: worktrees /tmp/r945 /tmp/r949, cargo test -p switch-client, mutants, cross-test (dark old path with no loss signal on 949).
 2026-12-26 01:25 UTC: claimed. Next: the brief.
 
