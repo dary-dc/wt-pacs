@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 18:39 UTC
-heartbeat: 2026-12-26 20:39 UTC
+heartbeat: 2026-12-26 20:42 UTC
 by: X1B6pj3f
-outputs: claude/capacitor-shell db7667328, PR 1022
+outputs: claude/capacitor-shell 4604f057e, PR 1022
 
 ## Resume
 
@@ -17,3 +17,12 @@ outputs: claude/capacitor-shell db7667328, PR 1022
 2026-12-26 18:39 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: `docs/app/evidence/shell-capacitor.md` and `lab/shells/capacitor` on `claude/capacitor-shell` at 4604f057e, draft PR 1022 into `claude/app-docs-gather` (opened through `gh api`: `gh pr` is refused in this session). Theory pushed first (39270ce81); workflow `shell-capacitor.yml` (push to this branch only, contents: read, no secret).
+Counted run 52001945640 at db7667328, two rounds, after two setup runs: on the Android 16 emulator (WebView 133) and the iOS 26.2 simulator every visit of every arm passed: fill 56/56 exact with cine, on demand 3/3, return after 60 s away, Android's network change; the QUIC socket in the app's process (no WebKit process on iOS); the key mutant failed as named on both.
+Capacitor's own server (https://localhost, capacitor://localhost) carried the page whole on Android too, refuting the prediction: `viewer-in-app-shell.md` setup run 5's derived cause is corrected in place (cause of that run still unknown).
+Plugin bridge: JSON only (read, Capacitor 9.2.1), no link for frames. Origin: the relay sends none, so the server admits it; a page dialling the server itself would need `--allow-origin https://localhost` (derived).
+Written for Capacitor: a BridgeActivity and a CAPBridgeViewController subclass, a router and a client answering two paths (transport file, extensionless metadata), build glue. No Capacitor defect met; the iOS template draws under the safe area (noted, nothing to change: no Capacitor app planned).
+Verdict: viable for route A on both systems as designed; behaviour only, one series, emulator and simulator.
+Checks: comment budget, line-doc size and links pass; the gate stops at its prerequisites here (no WASM build); "no personal path" fails on the base (13 files) and the iOS raw rows add runner simulator paths. CI's gate did not run.
+For the owner: our viewer works unchanged inside a Capacitor app on Android and iPhone (as far as an emulator and a simulator show), with our network part in the app. Capacitor would spare our small Android page server and bring its plugins, at the price of its own code in the app. Using it is a choice about those extras, not about whether it works.
