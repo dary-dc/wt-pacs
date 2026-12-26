@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 22:09 UTC
-heartbeat: 2026-12-26 22:10 UTC
+heartbeat: 2026-12-26 22:28 UTC
 by: nsUYiJsq
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows; not merged.
 
 ## Resume
 
+2026-12-26 22:28 UTC: Probes and 7 mutants done on 881427310 (all caught; a09efc571 fails 4 tests). Next: library suite in /tmp/wt-fix/server, then scripts/gate.sh --brief --quick --no-browser, findings.md, done
 2026-12-26 22:10 UTC: Plan pushed; worktrees /tmp/wt-fix (881427310) and /tmp/wt-old (a09efc571). Next: cargo test --release planner probe on both, then mutants.py
 2026-12-26 22:09 UTC: claimed. Next: the brief.
 
