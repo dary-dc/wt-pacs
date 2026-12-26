@@ -50,9 +50,11 @@ def start(env, seconds):
 
 
 def until_serving(job):
+    seen = ""
     for line in job.stdout:
+        seen += line
         if "/coop/index.html" in line:
-            return
+            return seen
     raise AssertionError(f"never served, exit {job.wait()}")
 
 
@@ -84,11 +86,11 @@ def test_served_then_stopped():
     with tempfile.TemporaryDirectory() as d:
         env = fixture(d)
         job = start(env, 3)
-        until_serving(job)
+        out = until_serving(job)
         status, headers = fetch("/dip/index.html")
         assert status == 200 and headers["Document-Isolation-Policy"] == "isolate-and-require-corp", headers
         assert job.wait(timeout=10) == 0
-        out = job.stdout.read()
+        out += job.stdout.read()
         assert "ended " in out and str(Path(d) / "tls") not in out, out
         assert os.listdir(env["RESULTS"]) == ["calls"], os.listdir(env["RESULTS"])
         assert port_free()

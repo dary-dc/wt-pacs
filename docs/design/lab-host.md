@@ -223,7 +223,9 @@ The first jobs, each a script under `lab/host/`:
   lab jobs' (`ceiling.sh`, `h3.sh`), which the runner runs one at a time; the job refuses a taken 4434 as they do. The
   key is the server's user's, `0600` (`deploy/renew.sh`), so the pair is read through the `wt-pacs-web` image into pipes
   and never written to disk; `serve.py` runs in the job's process group, so the runner's timeout signal ends it and
-  frees 4434 (`probe_page_test.py`, `docker` and `ss` stubbed: no host touched). It logs no request. A traceback naming a
+  frees 4434 (`probe_page_test.py`, `docker` and `ss` stubbed: no host touched). `/frame/` answers 404 past 4 MiB (the page
+  asks 256 KiB), and each connection's TLS handshake runs in its own thread under a 30 s timeout, so a large ask or a silent
+  peer holds only its own thread (the same test). It logs no request. A traceback naming a
   phone's public address withholds the result (§3); W3's answer is the phone's row, not the job's output.
 
 The series are not in the repository: the owner copies them into `STUDIES` once, as `deploy/README.md` §From an empty host
