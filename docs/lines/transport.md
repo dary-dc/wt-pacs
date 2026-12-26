@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-25 (#869, #900; #737, #803, #843 gathered), earlier dates in `git log`. Finished entries leave this file and git keeps them
+Last verified 2026-12-26 (#869, #900; #737, #803, #843 gathered), earlier dates in `git log`. Finished entries leave this file and git keeps them
 (`git show 71550b59b:docs/lines/transport.md`; 12-22: `f09556301`, then `7d564d6a4`; T7, decided: `9b067f95b`).
 The design is [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
 T1–T11 rests on) and [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md). Labels:
@@ -96,7 +96,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 
 | PR | what | state |
 | --- | --- | --- |
-| #900 | standard clients against our QUIC ([`native-transport-arms.md`](../transport/evidence/native-transport-arms.md)) | draft |
+| #900 | standard clients against our QUIC ([`native-transport-arms.md`](../transport/evidence/native-transport-arms.md)) | draft, review fixes in (12-26) |
 | #391 | the transport's design, an inventory (`claude/transport-design`, outside the release) | draft |
 | #403 | the transport arms, the stacks compared (`claude/transport-arms`, outside the release) | draft |
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3); the shape adopted 12-11 |
