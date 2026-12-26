@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 07:12 UTC
-heartbeat: 2026-12-26 07:37 UTC
+heartbeat: 2026-12-26 08:03 UTC
 by: QWMaEZPD
 outputs: claude/page-whole-android d77f849d8, PR 966
 
 ## Resume
 
+2026-12-26 08:03 UTC: b8a3152c9: run 51915220881 drew nothing on both runtimes, key or not: the page chose ws over the file's app without WebTransport (head.js, e2c770ce7), so run.sh now names client=app. Rows of 51915220881 to commit under docs/app/evidence/page-whole-android/ios-51915220881/. Next: wait for this push's ios run (queued behind 51915619804, PAGE-WHOLE-RETURN-FIX's), read it; append the product fix row (head.js: the file's app ignored without WebTransport) and its review.
 2026-12-26 07:37 UTC: aaa2e37f0: run 51915220881's ios job running. Next: its artifact page-whole-ios, verdict.py, rows under docs/app/evidence/page-whole-android/, page section, line doc.
 2026-12-26 07:25 UTC: aaa2e37f0: waiting on run 51915220881 (ios job). The branch is shared with PAGE-WHOLE-RETURN-FIX: a non-docs push queues a run that cancels a pending one, so this row's rows go under docs/app/evidence/page-whole-android/ (paths-ignore). Next: artifact page-whole-ios of 51915220881, verdict.py, page section, line doc.
 2026-12-26 07:24 UTC: aaa2e37f0: run 51914104130's iOS job failed to compile (run.sh built Shell.swift without Channels.swift, pre-existing); fixed and pushed [ios]. Next: wait on that push's page-whole-android ios job, read rows (artifact page-whole-ios), commit rows, page section, line doc.
