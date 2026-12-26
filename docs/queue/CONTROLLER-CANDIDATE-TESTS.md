@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 06:46 UTC
-heartbeat: 2026-12-26 07:32 UTC
+heartbeat: 2026-12-26 07:39 UTC
 by: g11Zcjbf
 outputs: claude/controller-candidate-tests e611dff58
 
 ## Resume
 
+2026-12-26 07:39 UTC: 07:45 run done 07:06-07:39, 216 visits, none erred or VOID; rows+summary pushed; K3 missed (K1 1 % fill 3.30x K0; P50 loss 4.04 % with C 4.10 %); next: results section, design.md line, line doc, PR
 2026-12-26 07:32 UTC: 07:34 counted run in round 4, 171 rows pushed; resume: same command with FIRST=<next round>
 2026-12-26 07:23 UTC: 07:24 counted run in round 3, 115 rows pushed; resume: same command with FIRST=<next round>
 2026-12-26 07:14 UTC: 07:15 counted run in round 1, 58 rows pushed; resume: same command with FIRST=<next round>
