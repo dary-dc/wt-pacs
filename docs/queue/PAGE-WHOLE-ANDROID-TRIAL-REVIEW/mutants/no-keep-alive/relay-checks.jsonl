@@ -1,0 +1,7 @@
+{"check": "key-none", "pass": true, "got": "403"}
+{"check": "key-wrong", "pass": true, "got": "403"}
+{"check": "key-right", "pass": true, "got": "101"}
+{"check": "quiet-session-held", "pass": false, "got": {"frames":64,"first_ms":34,"last_ms":236,"sha256":"0a7cb7f66048a473e712314bcb3a7e7990d26d7cb990d43c8ee522399bf59df6","again":null,"closed":1006}
+{}}
+{"check": "fill-over-quic", "pass": true, "got": {"frames":64,"first_ms":34,"last_ms":236,"sha256":"0a7cb7f66048a473e712314bcb3a7e7990d26d7cb990d43c8ee522399bf59df6","again":null,"closed":1006}
+{}}

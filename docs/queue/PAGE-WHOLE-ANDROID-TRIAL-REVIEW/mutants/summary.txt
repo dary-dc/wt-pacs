@@ -1,0 +1,5 @@
+key-any failed: key-wrong 
+key-unchecked failed: key-none key-wrong 
+no-deadline failed: udp-dropped-1 udp-dropped-2 udp-dropped-asked-once 
+no-keep-alive failed: quiet-session-held 
+no-memory failed: udp-dropped-2 udp-dropped-asked-once 

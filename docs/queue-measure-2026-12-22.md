@@ -95,6 +95,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | RECONNECT-MOVE-BY-CASE-REVIEW | 12-26 04:10 | RECONNECT-MOVE-BY-CASE done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | PAGE-WHOLE-ANDROID-TRIAL (the app-routes session, 12-26: the smallest app that keeps the page whole, built once as a lab trial on Android) | 12-26 04:10 | PAGE-KEPT-WHOLE-FIX-REVIEW done | `lab/` on `claude/page-whole-android` from `claude/page-kept-whole`; a CI job on the emulator, one evidence page; a draft PR into it | 12-29 12:00 |
 | PAGE-WHOLE-ANDROID-TRIAL-REVIEW | 12-26 04:10 | PAGE-WHOLE-ANDROID-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
+| PAGE-WHOLE-ANDROID-TRIAL-FIX (appended by PAGE-WHOLE-ANDROID-TRIAL-REVIEW, 12-26: B1, the keyed relay refuses the iOS shell's scheme link; M1, the design's line not moved) | 12-26 07:10 | — | `claude/page-whole-android`, commits on PR 966, by `docs/queue/PAGE-WHOLE-ANDROID-TRIAL-REVIEW/findings.md` B1, M1, m1, m2; one macOS run | 12-29 12:00 |
+| PAGE-WHOLE-ANDROID-TRIAL-FIX-REVIEW (appended by PAGE-WHOLE-ANDROID-TRIAL-REVIEW, 12-26) | 12-26 07:10 | PAGE-WHOLE-ANDROID-TRIAL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | PAGE-WHOLE-RETURN-FIX (appended by PAGE-WHOLE-ANDROID-TRIAL, 12-26: after 60 s in the background the relay's QUIC had died while the app was frozen, and the reader's first ask paid the re-dial, 1.5 to 2.1 s against 0.16 to 0.47 s) | 12-26 06:30 | PAGE-WHOLE-IN-BACKGROUND done | `claude/page-whole-android`, a commit on PR 966; the workflow's background visit | 12-29 20:00 |
 | PAGE-WHOLE-RETURN-FIX-REVIEW (appended by PAGE-WHOLE-ANDROID-TRIAL, 12-26) | 12-26 06:30 | PAGE-WHOLE-RETURN-FIX done | blind, §Reviews; not merged | 12-29 23:00 |
 | PAGE-WHOLE-IPHONE-TRIAL (the app-routes session, 12-26: the same app on the iPhone simulator, from the same Rust library) | 12-26 04:10 | PAGE-WHOLE-ANDROID-TRIAL done | `claude/page-whole-iphone` from `claude/page-whole-android`; a CI job on the simulator, the same evidence page; a draft PR into it | 12-29 16:00 |
@@ -10984,6 +10986,23 @@ As §Reviews.
 ### PAGE-WHOLE-ANDROID-TRIAL-REVIEW
 
 As §Reviews; also run the doors' check and the mutants yourself, and recount the lines.
+
+### PAGE-WHOLE-ANDROID-TRIAL-FIX
+
+*Plan.* From `docs/queue/PAGE-WHOLE-ANDROID-TRIAL-REVIEW/findings.md`. Decided: lab code and the trial's pages only; the
+relay keeps its key at the door. Simplest first for B1: (a) `lab/viewer-shell/serve.sh`'s `scheme` case writes
+`viewer://app/carrier?` plus the printed `ws_url`'s query, so `Shell.swift`'s `Carrier` forwards the key with the page's
+own query (first read whether `app-session`'s opening ask keeps a URL's query); (b) only if (a) cannot, the CLI takes
+`--key` and the lab passes one `Shell.swift` holds. Ruled out: a relay without a key for the lab (the trial's door would
+go unchecked). Checked by: one macOS run of `LINK=scheme lab/viewer-shell/ios/run.sh` (a job added to
+`page-whole-android.yml`, or `app-trial-no-socket`'s iOS job's steps), every frame exact, and its mutant (the key left
+out: 403 in the relay's log, nothing drawn). M1: `docs/app/README.md`'s page-kept-whole line moved to the trial's
+counts and its UDP-dropped result, linked. m1, m2 as the findings say. The line doc's date; `scripts/gate.sh` named.
+
+### PAGE-WHOLE-ANDROID-TRIAL-FIX-REVIEW
+
+Blind, §Reviews: the macOS run read, its mutant redone or its rows read, the README's line against the page, nothing else
+changed. Ends "ready to merge: branch, commit" or fix rows (a second round, then `blocked` for the owner).
 
 ### PAGE-WHOLE-RETURN-FIX (appended by PAGE-WHOLE-ANDROID-TRIAL, 2026-12-26)
 
