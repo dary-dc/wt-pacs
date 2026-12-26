@@ -131,7 +131,7 @@ async fn accept(listener: TcpListener, shared: Arc<Shared>) {
         };
         let shared = shared.clone();
         tokio::spawn(async move {
-            match relay(session, tcp, &shared).await {
+            match relay(session, tcp, shared).await {
                 Ok(how) => note(session, format_args!("ended: {how}")),
                 Err(err) => note(session, format_args!("ended: {err:#}")),
             }
@@ -139,7 +139,7 @@ async fn accept(listener: TcpListener, shared: Arc<Shared>) {
     }
 }
 
-async fn relay(session: u64, tcp: TcpStream, shared: &Shared) -> Result<&'static str> {
+async fn relay(session: u64, tcp: TcpStream, shared: Arc<Shared>) -> Result<&'static str> {
     tcp.set_nodelay(true)?;
     let mut query = String::new();
     let page = tokio_tungstenite::accept_hdr_async(tcp, |request: &Request, response: Response| {
@@ -166,12 +166,10 @@ async fn relay(session: u64, tcp: TcpStream, shared: &Shared) -> Result<&'static
     let mut changed = shared.network.subscribe();
     let network = *changed.borrow_and_update();
     let carried = async {
-        if !shared.udp_dropped.lock().unwrap().contains(&network) {
-            let endpoint = shared.endpoint.lock().unwrap().clone();
-            let upstream = &shared.upstream;
-            let dial =
-                endpoint.connect_with(client_config(upstream)?, upstream.addr, &upstream.name)?;
-            match tokio::time::timeout(QUIC_DEADLINE, dial).await {
+        if shared.udp_dropped.lock().unwrap().contains(&network) {
+            tokio::spawn(probe(session, shared.clone(), network));
+        } else {
+            match tokio::time::timeout(QUIC_DEADLINE, dial(&shared)?).await {
                 Ok(Ok(connection)) => return over_quic(session, page, connection, ask).await,
                 Ok(Err(err)) => note(session, format_args!("QUIC refused: {err}")),
                 Err(_) => {
@@ -190,6 +188,27 @@ async fn relay(session: u64, tcp: TcpStream, shared: &Shared) -> Result<&'static
     tokio::select! {
         carried = carried => carried.map(|()| "the page or the server closed"),
         _ = changed.changed() => Ok("the network changed"),
+    }
+}
+
+fn dial(shared: &Shared) -> Result<quinn::Connecting> {
+    let endpoint = shared.endpoint.lock().unwrap().clone();
+    let upstream = &shared.upstream;
+    Ok(endpoint.connect_with(client_config(upstream)?, upstream.addr, &upstream.name)?)
+}
+
+/// One QUIC dial beside a session the memory sent over TCP, as the browser's: docs/app/evidence/page-whole-android.md.
+async fn probe(session: u64, shared: Arc<Shared>, network: u64) {
+    let Ok(connecting) = dial(&shared) else {
+        return;
+    };
+    if let Ok(Ok(connection)) = tokio::time::timeout(QUIC_DEADLINE, connecting).await {
+        connection.close(0u32.into(), b"probe");
+        shared.udp_dropped.lock().unwrap().remove(&network);
+        note(
+            session,
+            format_args!("QUIC answered beside it: network {network} forgotten"),
+        );
     }
 }
 
@@ -434,7 +453,8 @@ mod tests {
     /// The same network told again keeps the endpoint's socket; another network gets a new one.
     #[test]
     fn only_a_new_network_rebinds_the_endpoint() {
-        let relay = Relay::start("https://127.0.0.1:9/", None, "127.0.0.1:0", "k".into(), 1).unwrap();
+        let relay =
+            Relay::start("https://127.0.0.1:9/", None, "127.0.0.1:0", "k".into(), 1).unwrap();
         let first = socket_of(&relay);
         relay.network_changed(1);
         assert_eq!(socket_of(&relay), first);

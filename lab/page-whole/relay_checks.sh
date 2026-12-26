@@ -2,7 +2,7 @@
 # The relay's own checks of docs/app/evidence/page-whole-android.md §Protocol, on this host, rows to
 # OUT/relay-checks.jsonl: the key at its door; a fill over QUIC, then 40 s quiet and one more ask on that session; a
 # fill, then the server's UDP dropped and the page's socket closed by the relay unasked; a fill with the server's UDP
-# dropped, twice (the second remembers); the web's roots refusing the lab's certificate.
+# dropped, twice (the second remembers), then passed (QUIC again); the web's roots refusing the lab's certificate.
 # Exits 1 if any check fails.
 #   lab/page-whole/relay_checks.sh OUT    root (iptables); series-server and loopback-relay built --release; node 22
 set -euo pipefail
@@ -89,6 +89,11 @@ done
 asked=$(grep -c 'no QUIC answer' "$OUT/relay-dropped.log" || true)
 row udp-dropped-asked-once "$([[ $asked == 1 ]] && echo true || echo false)" "$asked"
 iptables -D "${RULE[@]}"
+# The third session still goes over TCP and dials QUIC beside it; its answer sends the fourth over QUIC.
+fill "$URL" $FRAMES >/dev/null
+got=$(fill "$URL" $FRAMES)
+tcp=$(grep -c "over the server's WebSocket" "$OUT/relay-dropped.log" || true)
+row udp-passed-back-to-quic "$([[ $got == *"$sha"* && $tcp == 3 ]] && echo true || echo false)" "$got"
 
 relay roots
 got=$(fill "$URL" $FRAMES)
