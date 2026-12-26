@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 12:02 UTC
-heartbeat: 2026-12-26 12:04 UTC
+heartbeat: 2026-12-26 12:05 UTC
 by: CFeSyKok
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ serve.sh/Shell.swift; relay_checks rerun here with its mutant; (4) `docs/app/REA
 
 ## Resume
 
+2026-12-26 12:05 UTC: findings pushed (no blocker, m1 'five sessions' is six). Gate running on the scratch merge onto claude/page-kept-whole. Next: gate.log pushed, ledger done.
 2026-12-26 12:04 UTC: run 51932889018 read (artifact = committed rows; 56/56 x2 both runtimes, return painted, mutant 403 x18 and its sed matched line 45); Carrier/openingAskUrl/relay key check read; README line matches page. One minor: 'five sessions' is six. Next: scratch merge onto claude/page-kept-whole, line-doc size, gate --quick --no-browser --parts lab,native, findings, done.
 2026-12-26 12:02 UTC: claimed. Next: the brief.
 
