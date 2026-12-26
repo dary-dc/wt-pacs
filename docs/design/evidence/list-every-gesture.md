@@ -3,7 +3,7 @@
 *Decides:* which of three want messages the list design sends, before it is adopted
 ([`list-with-a-bound.md`](list-with-a-bound.md)): **whole** (every frame wanted and not held, those arriving included),
 **new only** (what no earlier message named) or **less arriving** (whole less the frames whose bytes have begun to land),
-each against **what ships** (asks, four owed at most, and runs). Written 2026-12-26 on `claude/list-every-gesture` (from
+each against **what ships** (asks, four owed at most, and runs), on the bounded server and on the server as built (§2). Written 2026-12-26 on `claude/list-every-gesture` (from
 `claude/list-bounded` `17ce2dda3`) by a session that wrote none of the page or server code read. The owner's claim, to be
 checked rather than agreed with: naming only what is new fails a fast scroll and a short jump, since the reader who runs
 from 10 to 19 waits on 11 to 18 while the newest message names 21 to 30.
@@ -30,8 +30,20 @@ Rules 3–5 are the bounded trial's server (`--rank-by-want`, `planner.rs` `walk
 (`client/view/controller.js`: the want and its order) and its **real** downloader (`client/transport/downloader.js`: what goes
 on the wire) through one gesture per process, over a fake session and a model server:
 
-* **ships**: the downloader as built (`askDepth` 4); the server serves asks in arrival order above the fill, an ask ends the fill
-  (`planner.rs`, as `lab/ask-order/trace.mjs` modelled it at `805e20c4c`).
+* **ships' asks on the bounded server** (column "ships"): the downloader as built (`askDepth` 4); the server serves asks in
+  arrival order above the fill, an ask ends the fill (`planner.rs`), on §1's bounded server: 2 frames written, a better-ranked
+  one overtaking a begun one part by part. These are `lab/ask-order/trace.mjs`'s ships rules at `805e20c4c` lines 24–28
+  (**read**: "asks in arrival order above the fill, an ask ends the fill"), rewritten in `gestures.mjs` to send part by part,
+  where `trace.mjs` delivers a frame whole; `trace.mjs` itself is not on this branch.
+* **ships as built** (`built`, added 2026-12-26 by the review's B1): the same asks on the server the product runs. Its send
+  window is quinn's 10 MB (`server/src/main.rs:119` `send_window: None`; `lab_levers.rs:39`, **read**: "quinn's own is
+  10 MB"; a bound under the congestion window is a lab lever) and stream priority is set only under lab levers
+  (`lab_levers.rs` `WantRanks`), so nothing written is overtaken: **5 frames written** at 0.25 Tf (10 MB over 2.15 MB, 4.65,
+  rounded up: the fifth part written) and **no bound** at 4 Tf (a frame of 25 kB, a round trip's 100 kB at r40 over 4; 10 MB
+  is 400 of them), sent in the order written (**derived**). *Theory, not modelled:* quinn's `send_fairness` (on by default,
+  [`write-ahead.md`](../../transport/evidence/write-ahead.md) §1's table) shares the link round robin between streams of one
+  priority instead of in order; the stop's frame, the newest written, then lands when the frames ahead of it have, as in
+  order, and those ahead land later.
 * **whole** and **less arriving**: the downloader's own `wantOnWire: true` and `"lessArriving"`; the server of §1.
 * **new only**: the downloader's whole list with every frame already named and not yet landed taken out before it leaves
   (a frame that landed and is wanted again is new again: without that, a return to a place left is never served, a loss of
@@ -49,16 +61,29 @@ on the **WebSocket** what is written is sent in the order written. Lists and ask
 the round trip is fixed. A wait is in Tf from the step that shows the frame to its last part landing. "Behind" counts the
 frames that landed between the stop and its frame.
 
-**Mutated.** `node lab/ask-order/gestures.mjs --check` pins four claims: the whole list stops a fast run one frame behind
-and ships four; new only leaves the stop behind 20 or more frames; less arriving leaves a paused frame last and whole does
-not; a list crossing a landing sends nothing twice. Each holds on the rule as written; `--mutant oldest-first` (the oldest
-list first) fails the first three, `--mutant no-memory` (no memory of frames delivered) the fourth, `--mutant finish-begun`
-(a begun frame never pauses) the third. Raw rows: [`rows-gestures.jsonl`](../../../lab/ask-order/rows-gestures.jsonl),
-[`rows-gestures-finish-begun.jsonl`](../../../lab/ask-order/rows-gestures-finish-begun.jsonl) (`--all`, both).
+**Mutated.** `node lab/ask-order/gestures.mjs --check` pins six claims: (1) the whole list stops a fast run one frame
+behind and ships four; (2) new only leaves the stop behind 20 or more frames; (3) less arriving leaves a paused frame last
+and whole does not; (4) rule 4: whole lands at most 2 frames for nothing in run-to-19 and jumps-in-a-row (0.25 Tf);
+(5) rule 3: whole lands none for nothing in a turn (0.25 Tf); (6) a list crossing a landing sends nothing twice. All hold
+on the rule as written (rerun 2026-12-26 at `a36dbe84c`, node 22.24.0). `--mutant oldest-first` (the oldest list first)
+fails 1, 2, 3, 5; `no-memory` (no memory of frames delivered) 5, 6; `finish-begun` (a begun frame never pauses) 3;
+`no-raise` (rule 3 removed: a written frame keeps the rank it was written at) 5; `no-let-go` (rule 4 removed: the server
+keeps every frame any list named) 4, 5. Raw rows, `--all`: [`rows-gestures.jsonl`](../../../lab/ask-order/rows-gestures.jsonl),
+[`rows-gestures-finish-begun.jsonl`](../../../lab/ask-order/rows-gestures-finish-begun.jsonl),
+[`rows-gestures-no-raise.jsonl`](../../../lab/ask-order/rows-gestures-no-raise.jsonl). Under `no-let-go` (rows not kept,
+`--all --mutant no-let-go` regenerates them) whole's frames landed for nothing go 0 → 10 at run-to-19 (0.25), 3 → 13 (4 Tf),
+2 → 27 in jumps-in-a-row, 1 → 13 at finger rate, 0 → 13 in a turn, and the server's memory 24 → 37 and 25 → 63: rule 4 is
+what keeps both near zero (**model**).
 
 ## 3 · Every case
 
-The wait at the gesture's stop, in Tf, at a round trip of **0.25 · 4** Tf (**model**). The floor, a frame not begun before the stop
+The wait at the gesture's stop, in Tf, at a round trip of **0.25 · 4** Tf (**model**). **Ships as built waits exactly as
+ships on the bounded server** in all 46 configurations (`rows-gestures.jsonl`, `built` against `ships`), so one column holds
+both; at 0.25 Tf it lands one frame more for nothing and one twice in steady-fast and finger-rate (5 against 4, 7 against 6).
+Why (**theory**, from the code read): the page owes at most 4 asks and both servers serve them in arrival order, so no ask
+overtakes an older one on either; the bounded server's overtaking acts only on a fill, and all four owed frames fit quinn's
+window ([`write-ahead.md`](../../transport/evidence/write-ahead.md) §1: "All four owed frames (8.6 MB) fit quinn's 10 MB
+window"). The floor, a frame not begun before the stop
 with nothing ahead of it, is one round trip and one frame: 1.25 · 5; a frame begun before the stop can beat it. "Owed at
 the end": frames of the last window not landed 30 to 50 Tf after the last step. Ships' 3 in steady-fast are still being
 asked, four at a time: at a round trip of 4 Tf four owed asks carry 4 frames each round trip and frame, four fifths of the link
@@ -95,16 +120,23 @@ On the **WebSocket** (nothing written is overtaken; **model**):
 | far-jump | 1.25 · 5 | 1.25 · 5 | 1.25 · 5 | 1.25 · 5 |
 | burst-back | 0 · 3 | 0 · 3 | 0 · 3 | 0 · 3 |
 
-A begun frame paused (the rule of §1) against finished before anything else (`--mutant finish-begun`), where they differ (**model**):
+Three server rules for a begun frame (**model**, every row where one differs from the rule of §1): **raised** (§1 rule 3:
+a written frame the newest list names takes its place in it, so it can pause), **not raised** (`--mutant no-raise`: it
+keeps the rank it was written at; rule 4 unchanged) and **finished** (`--mutant finish-begun`: a begun frame is sent before
+anything else).
 
-| case | whole: pausing → finishing what is begun (0.25 · 4) | less arriving, the same |
-| --- | --- | --- |
-| steady-fast | 1.5 · 5.25 → 1.75 · 5.5 | 1.25 · 5.25 → 1.75 · 5.5 |
-| run-to-15 | 1.25 · 5 → 1.25 · 5 | 1.75 · 5 → 1.25 · 5 |
-| run-to-19 | 1.5 · 5.25 → 1.25 · 5 | 1.75 · 5.25 → 1.25 · 5 |
-| run-to-23 | 1.5 · 5.25 → 1.25 · 5 | 2 · 5.25 → 1.25 · 5 |
-| burst-back | 0.25 · 4 → 0 · 3 | 22.25 · 4 → 0 · 3 |
-| finger-rate | 1.5 · 5.25 → 1.75 · 5.5 | 1.5 · 5.25 → 1.75 · 5.5 |
+| case | whole: raised → not raised → finished (0.25 · 4) | less arriving, the same | whole's frames for nothing, the same |
+| --- | --- | --- | --- |
+| steady-fast | 1.5 · 5.25 → 1.25 · 5 → 1.75 · 5.5 | 1.25 · 5.25 → 1.25 · 5 → 1.75 · 5.5 | 1 · 6 → 1 · 5 → 0 · 6 |
+| run-to-15 | 1.25 · 5 → 1.25 · 5 → 1.25 · 5 | 1.75 · 5 → 1.75 · 5 → 1.25 · 5 | 0 · 0 → 0 · 0 → 0 · 0 |
+| run-to-19 | 1.5 · 5.25 → 1.5 · 5.25 → 1.25 · 5 | 1.75 · 5.25 → 1.75 · 5.25 → 1.25 · 5 | 0 · 3 → 0 · 3 → 0 · 3 |
+| run-to-23 | 1.5 · 5.25 → 1.5 · 5.25 → 1.25 · 5 | 2 · 5.25 → 2 · 5.25 → 1.25 · 5 | 1 · 5 → 1 · 5 → 0 · 4 |
+| turn | 0 · 0 → 0 · 0 → 0 · 0 | 0 · 0 → 0 · 0 → 0 · 0 | 0 · 3 → 1 · 4 → 0 · 3 |
+| burst-back | 0.25 · 4 → 0 · 3 → 0 · 3 | 22.25 · 4 → 22.25 · 3 → 0 · 3 | 0 · 0 → 0 · 0 → 0 · 0 |
+| finger-rate | 1.5 · 5.25 → 1.5 · 5.25 → 1.75 · 5.5 | 1.5 · 5.25 → 1.5 · 5.25 → 1.75 · 5.5 | 1 · 9 → 1 · 9 → 0 · 8 |
+
+Finished, less arriving equals whole on the wait, the longest wait, the frames for nothing and the frames owed at the end
+in all 46 configurations of `rows-gestures-finish-begun.jsonl`; not raised, it does not (burst-back's 22.25 Tf stays).
 
 The cases the model does not run (**theory**, from the code **read**):
 
@@ -114,7 +146,7 @@ The cases the model does not run (**theory**, from the code **read**):
 | the cache holds part | the cache's frames are read, never asked (`serveWant`: `!cache?.has(i)`) | the same: the list names only what the network brings | the same | the same |
 | the next series; a fill left half done | a new view, a new downloader and session (`client/view/view.js`) | the same: the old session's list goes with it | the same | the same |
 | a frame refused or failed | the page fails it and leaves it out (`fail`) | the same; the next list leaves it out | the same | the same |
-| a frame lost, reset or never landed | a dropped ask is never asked again (`ask-order.md` at `805e20c4c`, its finding 2) | named again by the next list, or at once through `notLanded` | never named again: no list names an owed frame twice | named again once it is no longer arriving |
+| a frame lost, reset or never landed | a dropped ask is never asked again (`ask-order.md` at `805e20c4c`, its finding 2) | named again by the next list, or at once through `notLanded` | never named again: no list names an owed frame twice | as whole: a reset after the head clears `arriving` and then calls `notLanded` (`frame-session.ts:246–248`), which empties the last list sent and sends again (`downloader.js:534`), so the frame is named in that list; a cut frame is failed for both (`failWaiter`) |
 | a reconnect | owed asks re-asked on the new session | the list sent whole on the new session (`sendWant`: `wantSent.session !== session`) | must send whole too: the new server knows nothing, so new only becomes whole | as whole |
 | groups with key frames | a frame needs its group's earlier frames (`groupNear`) | the list names the group in order | a group's earlier frames may sit under an older list, below the newest list's: the stall of run-to-19, inside a group | as whole |
 | two viewers on one session | none: each view has its own downloader and session (`client/view/view.js`) | — | — | — |
@@ -156,8 +188,11 @@ is owed, so a scroll inside held frames sends the one or two frames it uncovers 
 for a short header and its 16 B tag), 60 × 160 B = 9.6 KB/s, 77 kbit/s; 154 kbit/s at 120 Hz. For scale, the acknowledgements
 of the frames coming down: RFC 9000 §13.2.2, **source**: "A receiver SHOULD send an ACK frame after receiving at least two
 ack-eliciting packets." At 20 Mbit/s down in 1 200 B packets, about 1 040 ACK packets a second, about 50 KB/s up
-(**derived**, 50 B each): the list at 60 Hz is a fifth of what the link already carries up. On an upstream of 256 kbit/s it is
-30 %, at 120 Hz 60 %.
+(**derived**, 50 B each): the list at 60 Hz is a fifth of what the link already carries up. That downstream cannot ride an
+upstream of 256 kbit/s: its ACKs alone are about 416 kbit/s. ACKs are about 2 % of the downstream (50 B per two 1 200 B
+packets, **derived**), so 256 kbit/s up carries at most about 12 Mbit/s down with nothing else on it. On a 256 kbit/s
+upstream beside 4 Mbit/s down (**derived**): ACKs about 83 kbit/s (32 %), the list at 60 Hz 77 kbit/s (30 %), together
+62 %; at 120 Hz the list is 154 kbit/s and together 93 %.
 
 **A larger window** (**derived** from `lab/want-message/forms.mjs`'s table): with 512 frames wanted and none held, a list in
 exact order is about 2 KB, two packets; 60 a second is 125 KB/s, 1 Mbit/s up. The list is that long only while much is owed
