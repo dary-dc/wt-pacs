@@ -89,11 +89,11 @@ adb shell pm list packages | grep -E 'chrome|chromium|webview' | sort | tee "$OU
 echo "driven: $BROWSER" | tee -a "$OUT/browser.txt"
 adb shell dumpsys package "$BROWSER" | grep -E 'versionName|versionCode' | sort -u | tee -a "$OUT/browser.txt"
 adb shell "echo '$FLAGS' > /data/local/tmp/chrome-command-line"
-adb shell am force-stop com.android.chrome
+adb shell am force-stop "$BROWSER"
 adb shell am set-debug-app --persistent "$BROWSER"
 adb shell pm grant "$BROWSER" android.permission.POST_NOTIFICATIONS  # else its prompt blocks DevTools' new tab
 adb shell am start -W -n "$BROWSER/com.google.android.apps.chrome.Main" -d about:blank | tee -a "$OUT/browser.txt"
-adb forward tcp:9222 localabstract:chrome_devtools_remote
+python3 -I lab/phone/devtools.py --adb adb --port 9222 --package "$BROWSER" forward
 for _ in $(seq 60); do curl -sf http://127.0.0.1:9222/json/version > "$OUT/devtools-version.json" && break; sleep 1; done
 cat "$OUT/devtools-version.json"
 if ! curl -sf -X PUT "http://127.0.0.1:9222/json/new?about:blank" > /dev/null; then
@@ -102,7 +102,7 @@ fi
 echo "flags: $(adb shell cat /data/local/tmp/chrome-command-line)" | tee -a "$OUT/browser.txt"
 
 log "diagnosis load, not counted: the page's console for 20 s"
-python3 lab/phone/devtools.py --adb "$(command -v adb)" console --seconds 20 \
+python3 lab/phone/devtools.py --adb "$(command -v adb)" --package "$BROWSER" console --seconds 20 \
   --url "http://localhost:8792/$HERE/index.html?variant=built&fill=60&pace=$PACE" > "$OUT/console.jsonl" || true
 head -c 4000 "$OUT/console.jsonl"
 echo "clocks: emulator $(adb shell date +%s%3N) host $(date +%s%3N)" | tee "$OUT/clocks.txt"
@@ -117,7 +117,7 @@ if [[ -n "${CELLULAR_HOLDERS_OFF:-}" ]]; then
   log "before round 0: $(python3 $HERE/emulator_networks.py networks | grep -q CELLULAR && echo 'cellular up' || echo 'cellular down')"
 fi
 log "handover run"
-python3 $HERE/handover.py --adb "$(command -v adb)" run --base http://localhost:8792 --out "$OUT/handover.jsonl" \
+python3 $HERE/handover.py --adb "$(command -v adb)" run --package "$BROWSER" --base http://localhost:8792 --out "$OUT/handover.jsonl" \
   --rounds "$ROUNDS" --arms "${ARMS:-built}" ${SEED:+--seed "$SEED"} --fill 60 --pace "$PACE" 2>&1 | tee -a "$OUT/driver.log" || log "handover failed"
 sleep 5
 adb shell dumpsys connectivity | mask > "$OUT/connectivity-after.txt"

@@ -2,7 +2,7 @@
 """A phone's network switched under a live WebTransport session: does the session move, or die and get re-dialled, and
 how long does the reader wait. docs/transport/evidence/connection-migration.md §5. Standard library only.
 
-  handover.py run --base URL --out rows.jsonl [--rounds 4] [--arms built|fetch|datachannel] [--seed N] [--fill 60]
+  handover.py run --base URL [--package PKG] --out rows.jsonl [--rounds 4] [--arms built|fetch|datachannel] [--seed N] [--fill 60]
                   [--pace 500] [--series usb_cine] [--to-mobile-at 8] [--to-wifi-at 20] [--settle 20]
   handover.py summary rows.jsonl path-rows.jsonl [h3-rows.jsonl]
   handover.py fetch-summary rows.jsonl access.log error.log
@@ -82,7 +82,7 @@ PAGES = {"datachannel": "lab/data-channel/index.html"}
 
 
 def run(a):
-    devtools.forward(a.adb, a.port)
+    devtools.forward([a.adb], a.port, a.package)
     with open(a.out, "a") as out:
         for r, order in enumerate(arm_orders(a.arms.split(","), a.rounds, a.seed)):
             for arm in order:
@@ -318,6 +318,7 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")
     r.add_argument("--base", required=True, help="the static host the phone reaches on both networks")
+    r.add_argument("--package", help="the browser under test, on a phone a channel of its own (com.chrome.beta)")
     r.add_argument("--out", required=True)
     r.add_argument("--rounds", type=int, default=4)
     r.add_argument("--arms", default="built", help="comma-separated; an arm may add query flags: built&change=recycle")
