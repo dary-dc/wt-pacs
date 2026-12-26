@@ -16,14 +16,22 @@ struct Args {
     cert_sha256: Option<String>,
     #[arg(long, default_value = "127.0.0.1:0")]
     listen: String,
+    /// The key the page's upgrade must carry; without it, a new one for this launch. A kit names it ahead.
+    #[arg(long)]
+    key: Option<String>,
 }
 
 fn main() -> Result<()> {
     let args = Args::parse();
     let pin = args.cert_sha256.as_deref().map(cert_hash).transpose()?;
-    let mut random = [0u8; 16];
-    std::fs::File::open("/dev/urandom")?.read_exact(&mut random)?;
-    let key: String = random.iter().map(|b| format!("{b:02x}")).collect();
+    let key = match args.key {
+        Some(key) => key,
+        None => {
+            let mut random = [0u8; 16];
+            std::fs::File::open("/dev/urandom")?.read_exact(&mut random)?;
+            random.iter().map(|b| format!("{b:02x}")).collect()
+        }
+    };
     let relay = Relay::start(&args.server, pin, &args.listen, key.clone(), 0)?;
     println!("ws_url=ws://127.0.0.1:{}/?key={key}", relay.port());
     loop {

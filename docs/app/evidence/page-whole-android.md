@@ -310,13 +310,51 @@ Behaviour only; no time here is a phone's.
 | 51915220881, `aaa2e37f0` | nothing drawn, key or not; the relay's log empty | without WebTransport (both runtimes) `viewer/head.js` takes `ws` over the transport file's `app`, and `new WebSocket` refuses `viewer://` before any dial; `run.sh` now names `client=app` in its pages, as `lean.sh` does |
 | 51919220334, `b8a3152c9` | nothing drawn: "Importing a module script failed" | the job's `build.sh --product` writes no `app-session.js`; the job builds all |
 | 51925820851, `da39348bd` | every session opened with the key and its ask (2 258 of them); nothing drawn. The mutant: 403 eighteen times, nothing drawn | the first QUIC dial went unanswered in 1 s on that runner; the relay remembered TCP for the network, and the lab's server served no WebSocket (connection refused); `serve.sh` now starts it with `--websocket` for every link |
-| **51932889018, `301cc59e1`** | **56 of 56 exact, first and second visit, both runtimes; the return's ask painted, both; the second visit read 56 from the cache on 26.2 and none on 18.6** (no `createWritable` there, as in the 12-23 run of this shell before the key); the relay's log: five sessions, QUIC throughout, no `no QUIC answer`. **The mutant: 403 eighteen times, the page's start failed (the scheme answered 502), nothing drawn** | B1 closed |
+| **51932889018, `301cc59e1`** | **56 of 56 exact, first and second visit, both runtimes; the return's ask painted, both; the second visit read 56 from the cache on 26.2 and none on 18.6** (no `createWritable` there, as in the 12-23 run of this shell before the key); the relay's log: six sessions opened (one, 26.2's second visit, with no opening ask, its frames from the cache), QUIC throughout, no `no QUIC answer`. **The mutant: 403 eighteen times, the page's start failed (the scheme answered 502), nothing drawn** | B1 closed |
 
 Rows: [`page-whole-android/ios-51932889018/`](page-whole-android/ios-51932889018/), and the four before it beside it.
 A finding outside this page: a page served from the iOS shell without WebTransport ignores the transport file's
 `app` (the lab names it in the link); its fix is the page's, not the lab's, and is queued. Once, on one runner, the
 relay's first QUIC dial took over 1 s on loopback and the relay kept TCP for the rest of its life; the next run
 answered in time. Whether 1 s is short on a phone's cellular network is the phone's to show, not this runner's.
+
+## One endpoint for the relay (pre-registered 2026-12-26, before its runs)
+
+*The question.* This relay dialled from `quinn::Endpoint::client`; `carrier-ask-wait`
+([`../../native/evidence/carrier-ask-wait.md`](../../native/evidence/carrier-ask-wait.md) §The change) gave the relay's
+old `main` `native_client::transport::endpoint`, the client's one way to make an endpoint. Gathered together, the relay
+must keep one. Simplest first: `native_client`'s, since it removes a second way to dial; `Endpoint::client` only if a
+check below fails on it.
+
+*What each sets that the other does not (read at the gathered tree, quinn 0.11.11 as `patched/quinn`).* Both build
+the endpoint with `EndpointConfig::default()` and no server side; the transport settings (Chromium's receive windows,
+the 15 s ping, quinn's default 30 s idle) are the relay's `client_config`, per connection, the same under either. Two
+things differ, both the socket's:
+
+| | `Endpoint::client("0.0.0.0:0")` | `native_client::transport::endpoint(server)` | what it should change here (*theory*) |
+| --- | --- | --- | --- |
+| receive buffer | the kernel's default | 1 MiB asked, capped at `rmem_max` | on the emulator, 229 376 to 262 144 bytes (`carrier-ask-wait.md`, *measured*), 14 % more: no behaviour; the simulators bind on the Mac's kernel, its limits not read here |
+| address family | IPv4 wildcard only | the server's: an IPv6 server is reachable | none: every run here dials `127.0.0.1` |
+
+Also changed with the join: the endpoint is rebound only when the network named is a new one (`only_a_new_network_rebinds_the_endpoint`,
+mutant caught), not at every path update (the iOS trial review's m4); the relay's `--key` lets a kit name the key ahead,
+since `link-total-cost`'s kit builds the page's transport file before the relay starts on the device and the keyed
+relay refuses a bare `ws_url` (not run here: no kit is built by this row).
+
+*Expected, pushed before the runs (behaviour only, a run each).* With `native_client`'s endpoint, workflow
+`app-relay-one-endpoint` (this page's jobs and `page-whole-iphone.yml`'s, as written):
+
+* E1: every frame exact, the first visit and the return, on the emulator and on the iOS 18.6 and 26.2 (scheme link) and
+  26.2 (page kept whole) simulators. *Refuted* by any frame missing or wrong.
+* E2: on the iOS page kept whole, the lost session read in the relay's log before the return's ask
+  ([`page-whole-iphone.md`](page-whole-iphone.md) §The return's fix, F1). *Refuted* if the ask goes first.
+* E3: with UDP dropped, the same frames over the server's WebSocket after the 1 s deadline, and the second dial
+  remembering it (`relay_checks.sh`, here and on the runner; its mutants redone). *Refuted* if any check is false.
+* E4: `carrier-ask-wait`'s own check holds (`the_client_socket_holds_what_chromium_s_does`, its mutant caught), and
+  the relay's mutants (the key left out, iOS's key left out) still fail.
+
+If E1 to E4 hold, the joined relay keeps `native_client`'s endpoint; if any fails, `Endpoint::client` is tried on the
+same checks, and if both fail both failures are named here and the trials stay apart.
 
 ## Verdict, with its scope
 

@@ -5,7 +5,7 @@
 use anyhow::{Context, Result};
 use frame_envelope::{envelope_len, FRAME_HEAD_LEN, INDEX_LEN};
 use futures_util::{SinkExt, StreamExt};
-use native_client::transport::ALPN;
+use native_client::transport::{endpoint, ALPN};
 use std::collections::HashSet;
 use std::net::SocketAddr;
 use std::sync::{Arc, Mutex};
@@ -77,7 +77,7 @@ impl Relay {
                 name: name.to_string(),
                 pin,
             };
-            anyhow::Ok((TcpListener::bind(listen).await?, upstream, new_endpoint()?))
+            anyhow::Ok((TcpListener::bind(listen).await?, upstream, endpoint(addr)?))
         })?;
         let port = listener.local_addr()?.port();
         let shared = Arc::new(Shared {
@@ -102,21 +102,18 @@ impl Relay {
     /// Every session ends, so the page re-dials and asks again what it is owed; the next dial leaves from a new socket.
     pub fn network_changed(&self, network: u64) {
         let _inside = self.runtime.enter();
-        if let Ok(endpoint) = new_endpoint() {
-            *self.shared.endpoint.lock().unwrap() = endpoint;
-        }
-        self.shared
+        let changed = self
+            .shared
             .network
             .send_if_modified(|n| std::mem::replace(n, network) != network);
+        if let (true, Ok(endpoint)) = (changed, endpoint(self.shared.upstream.addr)) {
+            *self.shared.endpoint.lock().unwrap() = endpoint;
+        }
     }
 
     pub fn stop(self) {
         self.runtime.shutdown_background();
     }
-}
-
-fn new_endpoint() -> Result<quinn::Endpoint> {
-    Ok(quinn::Endpoint::client("0.0.0.0:0".parse()?)?)
 }
 
 /// One stderr line, stamped in Unix seconds, so a visit's lines can be told from its neighbours'.
@@ -428,7 +425,23 @@ mod ios;
 
 #[cfg(test)]
 mod tests {
-    use super::opening_ask;
+    use super::{opening_ask, Relay};
+
+    fn socket_of(relay: &Relay) -> std::net::SocketAddr {
+        relay.shared.endpoint.lock().unwrap().local_addr().unwrap()
+    }
+
+    /// The same network told again keeps the endpoint's socket; another network gets a new one.
+    #[test]
+    fn only_a_new_network_rebinds_the_endpoint() {
+        let relay = Relay::start("https://127.0.0.1:9/", None, "127.0.0.1:0", "k".into(), 1).unwrap();
+        let first = socket_of(&relay);
+        relay.network_changed(1);
+        assert_eq!(socket_of(&relay), first);
+        relay.network_changed(2);
+        assert_ne!(socket_of(&relay), first);
+        relay.stop();
+    }
 
     /// The two opening asks the server reads become the FoD messages it would read in their place; anything else, none.
     #[test]
