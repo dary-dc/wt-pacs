@@ -9844,6 +9844,8 @@ NQR arm rerun on the row's branch if that workflow is there, else said so; `scri
 
 ### SWITCH-CLIENT-KEEP-ON-LOST-REVIEW
 
+*Added 12-26 01:25:* RECONNECT-KEEPS-DEAD-WIFI fixed the same defect first; its review chooses between the two. If that choice is made when you start and this branch is not kept, end done with one line saying so.
+
 As §Reviews; the new test fails on the parent and on a mutant, an arrival still makes before it breaks.
 
 ### NATIVE-TRANSPORT-ARMS-FIX (appended by NATIVE-TRANSPORT-ARMS-REVIEW, 2026-12-25)
@@ -10382,6 +10384,8 @@ As §Reviews.
 *Found:* `docs/transport/evidence/native-transport-arms.md` §12.6 on `claude/native-transport-arms-change` (e18b94876), run 51855914214: at Wi-Fi lost with mobile data up, `lab/switch-client`'s reconnect heard of the change from the route while Wi-Fi's address was still listed, so it took the loss for Wi-Fi's appearing, opened the new connection first and left frame 8 on the old one (`keep conn=0 frames=[8]`), which gave it up only at quinn's 30 s idle timeout, 10 of 10; added wait 23.85 s. The phone sitting's arm `D1` (`docs/queue/PHONE-PLAN-NATIVE/page.md` B3) is the same make-before-break: **B3 does not run before this row and its review are done.** *Decides:* | after a loss the reconnect ends the fill within the time of a dial and the frames owed | B3 runs on that commit | ; | it does not | the line that stops it, and B3 without `D1` |. *Plan, simplest first.* Read why the emulated trials did not show it (which event came first there). The rule: a frame owed on the old connection is asked again on the new one as soon as the new one is ready, whatever the change was called, or the old one is given a short bound; choose the one with less code and say what it costs in bytes sent twice when Wi-Fi merely appears. A test that gives the loss in the order the emulator gave it, failing today; the mutant is the rule taken out. Then the cell of §12 for the reconnect alone, five rounds on the emulator, beside the migration. Say whether the native sessions of the app trials (`compose`, `rn`, `flutter`, the lean ring's carrier) hold the same rule, by reading. Emulator only: behaviour, no phone time.
 
 ### RECONNECT-KEEPS-DEAD-WIFI-REVIEW
+
+*Added 12-26 01:25:* the same defect was queued twice and has two fixes: `claude/reconnect-keeps-dead-wifi` (PR 945, `099f0482b`: every owed frame asked on the new connection, less code, five rounds on the emulator) and `claude/switch-client-keep-on-lost` (`c6ac37650`: the old connection given up once its path no longer routes). Read both diffs, name the one to keep (simpler unless the other covers a case it misses, that case shown), say what of the other's tests is worth taking, and name the commit the phone plan's B3 runs on. The fix not kept is closed as superseded in its status and its PR's text, nothing deleted.
 
 As §Reviews.
 
