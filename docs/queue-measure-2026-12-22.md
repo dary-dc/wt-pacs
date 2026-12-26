@@ -12907,6 +12907,7 @@ re-lays it; the page sizes again on the insets' change; the shell loads the page
 the plain shell alone, `fill`, 12 visits, the page noting its `innerHeight`, the insets as its CSS resolves them and the
 canvas's size at sizing and at first paint; the theory holds if the taller visits are those that sized with insets 0
 and none sized again. The fix, if the cause is ours, ships with a mutant and the same 12 visits all at one height.
+*Added by REACT-NATIVE-SHELL-TRIAL-FIX-REVIEW, 12-26 23:10, before the row started (derived):* 393×852 pt at 3× is 2556 px; 2277 = 2556 − 279, 1998 = 2556 − 2 × 279, so neither height is the full screen; the loads differ by the insets taken once more.
 
 ### IOS-PAGE-TWO-HEIGHTS-CAUSE-REVIEW
 
