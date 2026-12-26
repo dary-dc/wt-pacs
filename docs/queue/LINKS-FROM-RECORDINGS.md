@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 03:48 UTC
-heartbeat: 2026-12-26 03:55 UTC
+heartbeat: 2026-12-26 03:57 UTC
 by: jhZSqyQd
-outputs: (none yet)
+outputs: claude/links-from-recordings 0b8b7a17d
 
 ## Plan
 
@@ -21,6 +21,7 @@ Decided by the brief: open recordings only, fetched by a pinned-hash script, nev
 
 ## Resume
 
+2026-12-26 03:57 UTC: 03:57 segments.py + rate_log_steps.py pushed (0b8b7a17d). Next: fetch.sh, relay_check.py, the evidence page's protocol pushed before the relay check.
 2026-12-26 03:55 UTC: 04:25 survey read (mahimahi LTE 2013, CellReplay 5G 2023-24 GPL-3, UCC 5G 2019-20 GPL-3, Hassan SIGCOMM'22 no licence, Lumos5G CC BY 1-s, NemFi Wi-Fi: Inria GitLab refuses this container). Next: lab/link-recordings/ fetch+segments+relay check on claude/links-from-recordings, then the evidence page.
 2026-12-26 03:48 UTC: claimed. Next: the brief.
 
