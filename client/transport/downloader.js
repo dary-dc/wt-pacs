@@ -661,6 +661,8 @@ function retire() {
   epoch += 1;
   asksInFlight = 0;
   session.close();
+  endEpoch(OVERTAKEN);
+  epochOver = new Promise((r) => { endEpoch = r; });
 }
 
 /** A possible switch since the last session was dropped (a new type, `offline`, `online`, the page back): its silence is the switch's, not WebTransport's. */
@@ -1010,21 +1012,33 @@ function adopt(next) {
   watch();
 }
 
-/** One dial at a time: a fill riding with the dial and a command behind it share the handshake. */
+/** One dial at a time but a resume's: a dial from an earlier epoch closes what it opens, and its waiters join the newer dial. */
 async function connect() {
-  dialling ??= (async () => {
-    // The range is known here, so it rides the session URL and is served behind the accept
-    // rather than a round trip later. docs/ARCHITECTURE.md
-    const run = nextRun();
-    const opening = run && { ...run, ...fillHandlers(run.from, run.to) };
-    adopt(await openSession(opening));
-    if (!opening) issueFill();
-  })();
+  if (session && !session.stats().closed) return;
+  const mine = (dialling ??= dialOnce());
   try {
-    await dialling;
+    if ((await Promise.race([mine, epochOver])) === OVERTAKEN) return await connect();
   } finally {
     dialling = null;
   }
+}
+
+const OVERTAKEN = Symbol("overtaken");
+/** Resolves to `OVERTAKEN` when `retire` ends this epoch. */
+let endEpoch = () => {};
+let epochOver = new Promise((r) => { endEpoch = r; });
+
+/** A fill riding with the dial and a command behind it share the handshake. */
+async function dialOnce() {
+  const ep = epoch;
+  // The range is known here, so it rides the session URL and is served behind the accept
+  // rather than a round trip later. docs/ARCHITECTURE.md
+  const run = nextRun();
+  const opening = run && { ...run, ...fillHandlers(run.from, run.to) };
+  const next = await openSession(opening);
+  if (ep !== epoch) return void next.close();
+  adopt(next);
+  if (!opening) issueFill();
 }
 
 /** A first dial is tried as a re-dial is: Chromium fails a handshake on a dark path as it fails a refusal. docs/ARCHITECTURE.md §A dial that never settles */
