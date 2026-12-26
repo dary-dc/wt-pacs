@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 15:38 UTC
-heartbeat: 2026-12-26 16:25 UTC
+heartbeat: 2026-12-26 16:27 UTC
 by: E5Maj1eL
-outputs: claude/stale-ack-rtt, fe17ea915, PR 998
+outputs: claude/stale-ack-rtt, 453d084cb, PR 998
 
 ## Resume
 
+2026-12-26 16:27 UTC: 2026-12-26 16:27 UTC: §4, design.md row, transport.md line pushed at 453d084cb; PR 998 body updated. Next: CI gate on PR 998 at this commit, then ledger done
 2026-12-26 16:25 UTC: 2026-12-26 16:25 UTC: silent rows committed; 7 of 24 failed by the idle timeout with no packet after the restore (QUIET-WIFI-SWITCH-CLIENT-REDIAL's defect); the two moved tries: patched -2.8, -3.8 s. Next: §4 of held-ack-rtt.md, design.md row, transport.md line doc, ledger done
 2026-12-26 16:20 UTC: 2026-12-26 16:20 UTC: both rows committed (move patched-unpatched -425 ms median, patched move-reconnect -59 ms; 8 held ACKs dropped, all 4.99-5.03 s). silent job still running. Next: download held-ack-rtt-silent, commit rows, §4, design.md, transport.md
 2026-12-26 16:16 UTC: 2026-12-26 16:16 UTC: 8112b7fb7 (link form fix); CI gate on PR 998 native/lab/deploy green, product running; run 51970457378 tries running. Next: download, rounds.py read, §4, design.md, transport.md
