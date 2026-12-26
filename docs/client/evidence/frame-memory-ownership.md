@@ -755,7 +755,7 @@ instant (`../design.md` §Decided).
 | scroll past the window, first pass, below ~430 Mbit/s (cellular p50–p90 world, 103–309; Wi-Fi p50, 218 world, 387 US) | yes, one a step | the link: `dbts_b1`'s 2.15 MB a coded frame is 167 ms at 103 Mbit/s, 56 ms at 309, 79 ms at 218, 44 ms at 387, against 36–50 ms of decode a frame (three decoders); at 387 the decode sets the pace in part, but the link caps the scroll at 22.5 slices a second | unchanged under 344 Mbit/s; at 387, 19.9–22.5 → 21.7–22.5 | no: under 25 slices a second either way |
 | scroll past the window, first pass, from ~430 Mbit/s (Wi-Fi p90, 468 world, 474 Europe, 618 US; US cellular p90, 625) | yes, one a step | the decode: the same frame is 37 ms at 468, 28 ms at 618 and 625 | `dbts_b1`: 20–28 → 22–30 slices a second, capped at 27.2 at 468; `dbts_c1`, whose coded frame is at most 2.15 MB: over 27 either way, the link or its 70–99 → 76–107 setting it | `dbts_b1` only, in the same band as the next row: today's rate 22.9–25 |
 | scroll past the window over frames already here (the disk cache, or *wider* and *whole series*' keep) | yes, one a step | the decode | `dbts_b1`: 20.5–28.7 → 22.4–31.4 slices a second; `dbts_c1`: 72–102 → 79–111; `dbts_a1` and `usb_cine` never let a frame go | `dbts_b1` only, and only if today's rate falls in the ~2 slices a second below 25 that reuse lifts over it; elsewhere both sides of 25 alike |
-| a jump to a frame not held, its bytes here | yes, one | one decode | `dbts_b1`: 105–146 → 96–134 ms; `dbts_c1`: 29–42 → 27–38 | barely: `dbts_b1` crosses 100 ms only for a decode under 82 ms, the band's lowest 12 %, where 105 ms becomes 96; `dbts_c1` under 100 ms either way |
+| a jump to a frame not held, its bytes here | yes, one | one decode | `dbts_b1`: 105–146 → 96–134 ms; `dbts_c1`: 29–42 → 27–38 | barely: `dbts_b1` crosses 100 ms only for a decode under 82 ms, the band's lowest 12 %, where 105 ms becomes 96 (a jump is a common gesture, so the reopening cell below names it too); `dbts_c1` under 100 ms either way |
 | the next series of the same frame size | the whole last series, at teardown | the link at first open; the decode when reopened from the disk | a reopened `dbts_a1`: about 38–53 ms off a 0.45–0.63 s decode-bound fill, and only if the decoders outlived the series | no: under 100 ms, and a hand-back across series is more code |
 
 So in theory one gesture could show it: scrolling a `dbts_b1`-sized series (17 MB frames, a window of 15) past its
@@ -778,7 +778,7 @@ pre-registered and not run; this page does not answer it.
 * **The hand-back.** The store, evicting a frame, posts its buffer, transferred, back on the port the decoder sent it
   on; the decoder keeps at most one spare; `frameBuffer(bytes)` takes the spare when its `byteLength` is `bytes` and
   allocates otherwise. The budget decides how many buffers exist: the store's frames, plus at most one a decoder,
-  which is what a decoder holds while it decodes today. About fifteen lines over `frame-buffer.js`, `decoder.js`,
+  which is what a decoder holds while it decodes today. A frame let go otherwise (its exact frame takes its place, `store.hold`'s `set`, or `store.drop`) is not handed back: as written it covers eviction only, and an exact frame's 16-bit size rarely matches the view's 8-bit one (2026-12-26). About fifteen lines over `frame-buffer.js`, `decoder.js`,
   `store.js` and `view-worker.js`, and three tests (a let-go buffer is reused, a size mismatch allocates, the frame
   last painted is never handed back), each mutated. WebCodecs' read takes no `frameBuffer` but a fresh `new ArrayBuffer(size)` for `copyTo`
   (`client/decode/av1-webcodecs.js:169`), which takes any buffer of the size, so the spare serves it too, on the route a
@@ -806,7 +806,7 @@ runner's ratio, `link-conditions.md`'s multi-stream rates). By the brief's rule,
 reader would not see in a common gesture; if one is seen, the page names the one cheapest cell on a phone and builds
 nothing. The opening fill, every scroll inside the window and every first pass below about 430 Mbit/s are untouched,
 and a jump only at the band's lowest edge. A first pass through a `dbts_b1`-sized series is a common gesture, and from
-about 430 Mbit/s (a little more than the fastest tenth of a phone's Wi-Fi tests worldwide, and of US cellular) it is decode-bound like the scroll over frames already here:
+about 430 Mbit/s (a little more than the fastest tenth of a phone's multi-stream Wi-Fi tests worldwide, and of US cellular; to a near server only: one stream to a cloud region measures 27–85 at the country medians, Q75 at most 207, `link-conditions.md`, so a single session there rarely reaches it, *derived*) it is decode-bound like the scroll over frames already here:
 there a reader could see the gain, but only if the decode falls in a quarter of a predicted band. So one gain may be
 seen in a common gesture, on the largest frames and the fastest links, by theory; the rule's answer is the cell below,
 not a change. **The ring of frame slots
@@ -816,7 +816,7 @@ is closed**: (b) and (c) are out by the owner's rule, and the hand-back above is
 worker arms, `copy-out` and `copy-kept` (`claude/copies-socket-to-screen:lab/copies-socket-to-screen/`, at `922998be9`), at
 `dbts_b1`'s 17 MB frame in Chrome on Android (Chromium, the engine §1 traces; an iPhone's Chrome is WebKit, untraced), beside the cached `dbts_b1` decode the phone protocol already times.
 If the fresh buffer is over a tenth of that decode and the decode puts the scroll within a tenth of 25 slices a
-second, a fix row for the hand-back follows; otherwise this stays closed. The first pass changes nothing in the cell: the
+second, or the jump within a tenth of 100 ms (a cached `dbts_b1` decode under about 82 ms; added 2026-12-26), a fix row for the hand-back follows; otherwise this stays closed. The first pass changes nothing in the cell: the
 same decode decides it, and the link's share comes from `link-conditions.md`.
 
 **In plain words, for the owner.** Every time the phone decodes a picture it asks for brand-new memory, and on the
@@ -825,11 +825,11 @@ save it, but only when a picture is thrown away, and in most of what a reader do
 memory is opened and kept whole, and on most connections the network, not the decoding, sets the pace while pictures
 arrive. The one place it could matter is a very large tomosynthesis series, whose pictures are 17 MB each, scrolled
 on a phone either back and forth once it is on the device or for the first time on a very fast connection (about
-430 Mbit/s and up, roughly the fastest tenth of phone speed tests on Wi-Fi). The first scroll through a series is something every reader
+430 Mbit/s and up, roughly the fastest tenth of phone speed tests on Wi-Fi, and only to a nearby server: to a distant cloud server one connection rarely gets that fast). The first scroll through a series is something every reader
 does, so I had understated it; there the scroll might run about 9 % faster, which a reader would notice only if it
 is right at the edge of smooth. That rests on predictions, not phone measurements, so I still propose no change and
 close the ring of memory slots. One small measurement on an Android phone would settle it; the change it would lead
-to is about fifteen lines.
+to is about fifteen lines. Two costs are left to the memory question on a phone and not counted here: the battery the extra allocations spend, and the thrown-away 17 MB pictures waiting to be cleaned up, memory a phone may close a tab for.
 
 ## Options, and what each costs
 

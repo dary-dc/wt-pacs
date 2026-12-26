@@ -1630,9 +1630,8 @@ async function aSessionThatNeverDeliversIsRedialledUntilOneDoes(DownloaderClient
   c.close();
 }
 
-/** A frame that arrives gives the re-dials back: a session that dies more than `tries` times, delivering
- *  between deaths, is resumed every time. */
-async function aFrameBetweenDeathsGivesTheRedialsBack(DownloaderClient: DownloaderCtor, check: Check) {
+/** A session that dies more than `tries` times, delivering between deaths, is resumed every time. */
+async function aSessionDyingBetweenFramesIsResumedEachTime(DownloaderClient: DownloaderCtor, check: Check) {
   const { c, fake, got, failures } = await stalledFill(DownloaderClient, { survival: { ...QUICK, stallMs: 30_000 } });
   const deaths = QUICK.tries + 1;
   for (let k = 0; k < deaths; k++) {
@@ -2057,7 +2056,7 @@ export async function run(DownloaderClient: DownloaderCtor, log: Log, only?: str
     anOwedAskIsReaskedAfterAResume,
     whatAFillOwesOutlastsFailingDials,
     aSessionThatNeverDeliversIsRedialledUntilOneDoes,
-    aFrameBetweenDeathsGivesTheRedialsBack,
+    aSessionDyingBetweenFramesIsResumedEachTime,
     aDialThatNeverSettlesIsDialledAgain,
     aDialThatNeverSettlesAtAllIsNamed,
     aFailedRedialNamesWhatItWasAskedFor,

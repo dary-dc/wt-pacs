@@ -99,7 +99,7 @@ unplug`), `batterystats` reset, read after, the charger given back (`dumpsys bat
    blocking `events` read, no poll between); `polledMs`, the old reading, is kept beside it.
 3. The radios: around each visit `dumpsys battery unplug`, `batterystats --reset`, the read, `dumpsys battery reset`,
    and the reset again on every exit of the script, a failed visit's included. `radio.py` keeps of the dump the
-   device's radio and network lines and those under the app's uid heading (its `userId` from `dumpsys package`),
+   device's radio and network lines and those under the app's uid heading (its uid from `pm list packages -U`, since 2026-12-26; `dumpsys package` before),
    nothing of any other app; each row carries them as `radio`.
 4. Both arms' APKs carry `arm64-v8a` and `x86_64`: `.github/workflows/keep-alive-idle-cell.yml`, b's interval its
    `KEEP_ALIVE_S` (15 s as built; which intervals the phone runs is the owner's, one build each).
@@ -137,7 +137,7 @@ mobile the first `Mobile radio active:` time, on Wi-Fi the app uid's `Wi-Fi netw
 ## 7. Where it joins the sittings
 
 In the native arms' part of the sitting (§5.3 of [`../../native/evidence/native-migration.md`](../../native/evidence/native-migration.md)),
-on the same phone and the lab host's raw-QUIC server, once §5's three needs are met. It decides for the native app,
+on the same phone and the lab host's raw-QUIC server, §5's four needs now built (2026-12-26). It decides for the native app,
 which is not yet built for readers.
 
 ## 8. Limits
@@ -154,5 +154,4 @@ its own. So the server's keep-alive would change nothing for readers in Chrome, 
 phone, and it stays off. The client that does let its connection go is our native one: after 30 quiet seconds it closes,
 and the reader's next image waits for a new connection. On an emulator that wait could not be seen. On a phone it is
 at least one round trip, against a radio woken every 10 seconds if the app keeps the connection alive instead. About
-50 minutes in the native part of a phone sitting finds out whether that wait is worth the radio, once three small tool
-changes are made.
+50 minutes in the native part of a phone sitting finds out whether that wait is worth the radio, with the four tool changes it needed now built.

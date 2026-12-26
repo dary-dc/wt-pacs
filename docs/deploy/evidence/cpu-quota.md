@@ -29,7 +29,7 @@ The quota is spent only by the container's threads on a CPU. Two workers on a 2-
 2 × 100 ms in a 100 ms period, which is the quota: **the workers alone are never throttled**; past 2 cores of demand
 the server is a 2-core machine, every session's work waits its turn on the workers, and fills stretch in proportion.
 The whole server stops only when threads beyond the workers run in the same period (the blocking pool, io_uring's
-workers on a tile miss): the quota is then spent before the period ends and every thread, both workers included, waits
+workers on a tile miss; the main thread's accept loop and the `visit-reports` thread, both light, theory, are counted in *k* the same way): the quota is then spent before the period ends and every thread, both workers included, waits
 for the next. With *k* threads on a CPU at once on a host of *h* cores, the stop is at most 100 × (1 − *q*/*k*) ms,
 *k* ≤ *h*: **at most 50 ms on a 4-core host and 75 ms on an 8-core one at *q* = 2; 75 and 87.5 ms at *q* = 1**, and at
 most once a period. The extra threads mostly wait on the disk and copy a frame (theory), so the stop is near the
@@ -45,12 +45,14 @@ and at most one pause of every session at a period's end.
 sizes, GitHub `ubuntu-24.04` runners of 4 x86 cores, the server on core 0 with the router's softirq, a kernel link
 40 ms each way at 20 Mbit/s a session, N = 1 and 16, no phone, no radio, nothing above 20 Mbit/s a session, no ARM host).
 The server process's user + system time a MB the reader needed, **derived** as WS's median × the round-paired ratio,
-over the four links and both N:
+over the four links and both N. The time includes the router's softirq done in the server's context (the source's §7): a
+ceiling for a host without the lab's router. The WebTransport ranges at N = 16 include three cells the source marks
+saturated (clean, r1, police); its claimed cells alone give the same 5.4–8.6 × ratio, so the ranges stand (2026-12-26):
 
 | transport | ms of CPU a MB needed | sent a byte needed |
 | --- | --- | --- |
 | WebTransport, `bbr` (the default) | 15–23 | 2.07–2.63 |
-| WebTransport, `bbr-bound` | 4.9–6.3 | 1.06–1.14 |
+| WebTransport, `bbr-bound` | 4.9–6.3 | 1.06–1.13 |
 | raw QUIC, the native client | 10–18 | 1.23–2.76 |
 | WebSocket | 0.84–2.75, its kernel's TCP work outside it | 1.04–1.10 |
 
@@ -61,7 +63,7 @@ over the four links and both N:
 * **A scroll** asks exact frames at a reader's pace and is bound by the same link (`docs/transport/link-profiles.md`): it
   costs no more a second than a fill on that link (derived). **measured**, an older build and rig
   ([`../../server/session-cost.md`](../../server/session-cost.md) §Results, 4-core cloud container): 5.3–7.1 ms a wire MB
-  for the exact frames and the view, 0.06–1.5 s of server CPU for a whole drilled session.
+  for the exact frames and the view, 0.034–1.544 s of server CPU for a whole drilled session (*corrected 2026-12-26*: ~~0.06–1.5 s~~).
 * **A quiet read** sends nothing: the server's keep-alive is off (`docs/defaults.md`), so a dwelling session costs
   the server only the client's packets, if any (theory; not measured).
 

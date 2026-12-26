@@ -1706,7 +1706,7 @@ ended by idle timeout. *A frame's deadline counted from its ask*: **here, in thr
 transports' 15 s waiter, the consumer's timer) — six frames asked at once on the slow link failed 4 at
 15.0 s while their bytes still arrived. Waiters now time from the **last byte**, the consumer keeps no
 timer, and the burst delivers **6 of 6 in 31.2 s**; a server that accepts every dial and never sends
-kept an ask waiting through doubling re-dials (now `tries` ends it, §Re-dial and re-issue). Relay rates only — latency and completion, no
+kept an ask waiting through doubling re-dials (*corrected 2026-12-26*: ~~now `tries` ends it~~; what is owed is now dialled for `redialMs` apart until it comes, §Re-dial and re-issue). Relay rates only — latency and completion, no
 throughput; only the radio cell's re-dials are read, its fill time varying 20–54 s with the loss draw.
 
 ### Re-dial and re-issue
