@@ -1,0 +1,7 @@
+*.DS_Store
+
+bazel-*
+node_modules
+
+# The Rust core, built by the workflow
+modules/valdi_trial/prebuilt/
