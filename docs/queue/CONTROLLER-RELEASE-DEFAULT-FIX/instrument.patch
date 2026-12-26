@@ -1,0 +1,141 @@
+diff --git a/server/src/transport/restart.rs b/server/src/transport/restart.rs
+index 5ccfea373..8a29d5b1b 100644
+--- a/server/src/transport/restart.rs
++++ b/server/src/transport/restart.rs
+@@ -13,6 +13,7 @@ use wtransport::quinn::congestion::{
+ 
+ /// Two probe timeouts, with quinn's RTT variance sitting near a quarter of the estimate.
+ const SILENCE_RTTS: u32 = 4;
++pub static REBUILDS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+ 
+ /// Watches the acknowledgement stream for a silence of `SILENCE_RTTS` round trips. A congestion
+ /// event whose lost packets all predate that silence replaces the inner controller with a new
+@@ -101,6 +102,7 @@ impl Controller for SlowStartRestart {
+         lost_bytes: u64,
+     ) {
+         if self.silence_end.is_some_and(|end| sent <= end) {
++            REBUILDS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+             self.rebuild(now);
+             self.silence_end = None;
+             return;
+diff --git a/server/src/transport/server.rs b/server/src/transport/server.rs
+index 4c46e0202..452c4bf7e 100644
+--- a/server/src/transport/server.rs
++++ b/server/src/transport/server.rs
+@@ -3172,7 +3172,7 @@ mod tests {
+         let fx = Fixture::new(1);
+         // The evidence's controller: under `cubic-restart` slow start overflows this loopback relay, and the
+         // losses, not the rank, hold the ask. docs/transport/evidence/ask-behind-fill-headers.md.
+-        let congestion = crate::transport::Congestion::Bbr;
++        let congestion = match std::env::var("RANK_CC").as_deref() { Ok("cubic") => crate::transport::Congestion::Cubic, Ok("bbr") => crate::transport::Congestion::Bbr, _ => crate::transport::Congestion::CubicRestart };
+         let tuning = TransportTuning { send_window: Some(64 << 20), congestion, ..TransportTuning::default() };
+         let config = ServeConfig { raw_quic: true, tuning, ..fx.config() };
+         let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem).await.expect("identity");
+@@ -3184,12 +3184,34 @@ mod tests {
+         });
+ 
+         // The server's datagrams are dropped while `dark`; the client's always pass.
+-        let front = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
++        let buf: usize = std::env::var("RANK_BUF").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
++        let big = || { let s = socket2::Socket::new(socket2::Domain::IPV4, socket2::Type::DGRAM, None).unwrap(); if buf > 0 { s.set_recv_buffer_size(buf).unwrap(); s.set_send_buffer_size(buf).unwrap(); } s.bind(&"127.0.0.1:0".parse::<std::net::SocketAddr>().unwrap().into()).unwrap(); s.set_nonblocking(true).unwrap(); tokio::net::UdpSocket::from_std(s.into()).unwrap() };
++        let front = Arc::new(big());
+         let relay = front.local_addr().expect("relay addr");
+-        let back = tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay");
++        let back = big();
+         back.connect(("127.0.0.1", port)).await.expect("relay upstream");
+         let dark = Arc::new(std::sync::atomic::AtomicBool::new(false));
+         let darkened = dark.clone();
++        let ports = (port, relay.port(), back.local_addr().unwrap().port());
++        let counts = Arc::new([0u64, 0, 0, 0].map(std::sync::atomic::AtomicU64::new));
++        let counted = counts.clone();
++        let rate_us: u64 = std::env::var("RANK_RATE_US").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
++        let (paced, mut pacing) = tokio::sync::mpsc::unbounded_channel::<(Vec<u8>, std::net::SocketAddr)>();
++        let pacer_front = front.clone();
++        let queue_cap: usize = std::env::var("RANK_QUEUE").ok().and_then(|v| v.parse().ok()).unwrap_or(usize::MAX);
++        let queued = Arc::new(std::sync::atomic::AtomicUsize::new(0));
++        let dequeued = queued.clone();
++        let pacer = tokio::spawn(async move {
++            let mut next = tokio::time::Instant::now();
++            while let Some((d, to)) = pacing.recv().await {
++                let now = tokio::time::Instant::now();
++                if next < now { next = now; }
++                tokio::time::sleep_until(next).await;
++                next += Duration::from_micros(rate_us);
++                pacer_front.send_to(&d, to).await.ok();
++                dequeued.fetch_sub(1, std::sync::atomic::Ordering::Relaxed);
++            }
++        });
+         let relaying = tokio::spawn(async move {
+             let (mut up, mut down) = (vec![0u8; 65536], vec![0u8; 65536]);
+             let mut client = None;
+@@ -3197,20 +3219,34 @@ mod tests {
+                 tokio::select! {
+                     Ok((n, from)) = front.recv_from(&mut up) => {
+                         client = Some(from);
++                        counted[0].fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                         back.send(&up[..n]).await.ok();
+                     }
+                     Ok(n) = back.recv(&mut down) => {
+                         if let (false, Some(to)) = (darkened.load(std::sync::atomic::Ordering::Relaxed), client) {
+-                            front.send_to(&down[..n], to).await.ok();
+-                        }
++                            counted[1].fetch_add(1, std::sync::atomic::Ordering::Relaxed);
++                            if rate_us > 0 { if queued.load(std::sync::atomic::Ordering::Relaxed) < queue_cap { queued.fetch_add(1, std::sync::atomic::Ordering::Relaxed); paced.send((down[..n].to_vec(), to)).ok(); } else { counted[3].fetch_add(1, std::sync::atomic::Ordering::Relaxed); } } else if front.send_to(&down[..n], to).await.is_err() { counted[3].fetch_add(1, std::sync::atomic::Ordering::Relaxed); }
++                        } else { counted[2].fetch_add(1, std::sync::atomic::Ordering::Relaxed); }
+                     }
+                 }
+             }
+         });
+ 
+-        let client = quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client");
++        let client = { let cb: usize = std::env::var("RANK_CLIENT_BUF").ok().and_then(|v| v.parse().ok()).unwrap_or(0); let s = socket2::Socket::new(socket2::Domain::IPV4, socket2::Type::DGRAM, None).unwrap(); if cb > 0 { s.set_recv_buffer_size(cb).unwrap(); } s.bind(&"127.0.0.1:0".parse::<std::net::SocketAddr>().unwrap().into()).unwrap(); quinn::Endpoint::new(quinn::EndpointConfig::default(), None, s.into(), Arc::new(quinn::TokioRuntime)).expect("client") };
+         let connection = dial_raw_from(&client, &fx, relay).await.expect("raw QUIC");
+         let (_endpoint, server) = accepted.await.expect("accept task");
++        let client_port = client.local_addr().unwrap().port();
++        let t0 = std::time::Instant::now();
++        let sampled = server.clone();
++        let trace = Arc::new(std::sync::Mutex::new(Vec::<String>::new()));
++        let traced = trace.clone();
++        let sampler = tokio::spawn(async move {
++            loop {
++                let p = sampled.stats().path;
++                traced.lock().unwrap().push(format!("{} cwnd={} lost={} events={} sent={} rtt_us={}", t0.elapsed().as_micros(), p.cwnd, p.lost_packets, p.congestion_events, p.sent_packets, p.rtt.as_micros()));
++                tokio::time::sleep(Duration::from_micros(500)).await;
++            }
++        });
+         dark.store(true, std::sync::atomic::Ordering::Relaxed);
+         let header = [0x54u8, 0, 0];
+         let mut streams = Vec::new();
+@@ -3223,6 +3259,7 @@ mod tests {
+             streams.push(uni);
+         }
+         tokio::time::sleep(Duration::from_millis(300)).await;
++        eprintln!("ROW light_at_us={}", t0.elapsed().as_micros());
+         dark.store(false, std::sync::atomic::Ordering::Relaxed);
+ 
+         let mut fill = Vec::new();
+@@ -3240,9 +3277,24 @@ mod tests {
+                 begun += 1;
+             }
+         }
++        eprintln!("ROW ask_end_us={} begun={begun}", t0.elapsed().as_micros());
++        let udp = std::fs::read_to_string("/proc/net/udp").unwrap();
++        for (name, p) in [("server", ports.0), ("relay_front", ports.1), ("relay_back", ports.2), ("client", client_port)] {
++            let hex = format!(":{:04X}", p);
++            let line = udp.lines().find(|l| l.split_whitespace().nth(1).is_some_and(|a| a.ends_with(&hex))).unwrap_or("");
++            eprintln!("ROW drops {name} port={p} drops={}", line.split_whitespace().last().unwrap_or("?"));
++        }
++        let c: Vec<u64> = counts.iter().map(|x| x.load(std::sync::atomic::Ordering::Relaxed)).collect();
++        eprintln!("ROW relay up={} down_fwd={} down_dark={} send_err={}", c[0], c[1], c[2], c[3]);
++        let ss = server.stats(); eprintln!("ROW server sent={} lost={} lost_bytes={} events={} cwnd={}", ss.path.sent_packets, ss.path.lost_packets, ss.path.lost_bytes, ss.path.congestion_events, ss.path.cwnd);
++        eprintln!("ROW client recv_dgrams={} rebuilds={}", connection.stats().udp_rx.datagrams, crate::transport::restart::REBUILDS.load(std::sync::atomic::Ordering::Relaxed));
++        tokio::time::sleep(Duration::from_millis(100)).await;
++        sampler.abort();
++        if let Ok(path) = std::env::var("RANK_TRACE") { std::fs::write(path, trace.lock().unwrap().join("\n")).unwrap(); }
+         assert!(begun < fills / 4, "{begun} of {fills} fill streams had bytes when the ask ended");
+         drop(streams);
+         relaying.abort();
++        pacer.abort();
+     }
+ 
+     /// A data request during a fill ends the fill and is then served.
