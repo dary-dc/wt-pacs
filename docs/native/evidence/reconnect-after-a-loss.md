@@ -263,3 +263,5 @@ notice a real dead access point never gives. So the kind now drops outgoing pack
 and vanishes (amended 2026-12-26). A first counted run, 51904747873, was cancelled for this before its first try, and a
 second dry run of `silent` alone checks it. The dry run's failures at `silent` above came under the old drop. Rows:
 [`reconnect-after-a-loss/by-case-dry-51902293982/`](reconnect-after-a-loss/by-case-dry-51902293982/).
+The second dry run (51904903237 at `419da1416`, 2 rounds, not counted) shows no refused send at the drop, and failures
+in both directions: [`by-case-dry-51904903237/`](reconnect-after-a-loss/by-case-dry-51904903237/).
