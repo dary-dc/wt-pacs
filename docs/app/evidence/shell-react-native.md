@@ -182,7 +182,7 @@ Each *theory*, from §1 to §3.
 | the way back to the browser | the same | the page is unchanged |
 | the first picture after a *cold start* (the app opened when it was not running) | **worse, by how much not known** | Hermes and React Native start before the screen that holds the web view; the relay can start first |
 | memory | **worse, not known** | a second JavaScript engine and React Native's libraries in the app's process |
-| app size | **worse, not known** | Hermes and React Native's native libraries; the trial counts it |
+| app size | **worse**: 21.99 against 6.09 MB on Android, 18.8 against 3.3 MB on iOS (*measured*, §Results, simulator and emulator builds) | Hermes and React Native's native libraries |
 | screens beside the page | **better** | written once in JavaScript for both systems |
 | with `react-native-webview` on iOS | **the same by the proxy link, worse by the others** | the proxy with no patch, the WebSocket only; our scheme only by a patch (§2). *Corrected 2026-12-26 (review):* this said worse, with no link |
 
@@ -265,6 +265,64 @@ the cause named; a check that fails in both → the plain shell's defect, not Re
   behaviour and order only. Raw rows from the workflow `shell-react-native.yml`'s artifacts, under
   [`shell-react-native/`](shell-react-native/).
 
+### Results
+
+*Measured* on GitHub's runners, behaviour and order only; no time here is a phone's. Raw rows:
+[`run-51987803708-646328f10`](shell-react-native/run-51987803708-646328f10/) (both systems, two rounds) and
+[`run-51991751345-b83920a3f`](shell-react-native/run-51991751345-b83920a3f/) (the same, with a touch visit on Android),
+[`run-51997414594-16d37cba2`](shell-react-native/run-51997414594-16d37cba2/) (Android alone, the touch visit's finger turned down); fixtures and limits as
+above. The first run's iOS `return` rows carry a second `[]` after `udp_owner_stopped`, a defect of the script fixed at
+`b83920a3f`, and are read with it removed.
+
+| check | Android (emulator) | iOS (simulator) |
+| --- | --- | --- |
+| `fill`: 56 frames, every hash the server's, the paint read back against the decode | 56 of 56 exact, 0 errors, in each of 12 visits, both arms; the four read-backs' SHA-256 the same in both arms | 56 of 56 exact, read-backs equal to the decode, 8 visits; **one React Native visit (second run, round 2) painted at 1179×2277 against 1179×1998 in every other visit of both arms**, its read-backs so differing from the plain shell's |
+| `cine` played by the viewer check | 56 of 56 exact, 15 frames shown in cine, both arms, 12 visits | the same, 8 visits, every size 1179×1998 |
+| `return`: first frame, a jump, five wheel steps, 60 s away, a step on return | every step painted, both arms, 12 visits | the same, 8 visits |
+| `change` (Wi-Fi off, then on), a slice asked after each | painted after each, both arms, 12 visits | not run (the brief: Android only) |
+| touches by the system's input | one finger down the picture from slice 1: 10 to 13 frames received before the next ask, against 1 with no finger, and the slider's slice 28 already on screen, both arms, 4 visits (third run; the second run's finger went up from slice 1, where the page rightly stays, in both arms) | not run: the simulator takes no scripted touch without a tool we do not install |
+| the QUIC client's process | during `return` one UDP socket among the app's own open files, in each arm; none of the app's after it stopped (12 of 12) | one UDP socket held by the app's own process (`Shell`, `PageWhole`), none after it stopped (8 of 8) |
+| the relay before the screens' JavaScript | by the code's order in `MainApplication.onCreate` (*read*) | the app's notes: "relay started" before "react native started", every visit |
+| the app's size, x86_64 or arm64 simulator builds, the page's files included on Android and left out on iOS | 6.09 MB plain, 21.99 MB React Native (its APK adds 11 native libraries, Hermes' among them) | 3.3 MB plain, 18.8 MB React Native |
+
+**Each part written for React Native, and what it is for** (in [`lab/shells/react-native`](../../../lab/shells/react-native)):
+* `index.js`: the one screen, `OurPage` filling it.
+* Android `MainApplication.kt`: starts the plain shell's relay, page server and network callback before React Native,
+  and adds our view to React Native's packages. `MainActivity.kt`: React Native's activity, passing the lab's steps on.
+  `OurPage.kt`: the view manager, a `WebView` set up as the plain shell's activity sets its own (its cookie, the
+  isolation allowlist, the page's address). `app/build.gradle`: the plain shell's Kotlin compiled in.
+* iOS `AppDelegate.swift`: the relay started on the first network path, then React Native; `OurPage`, a view holding a
+  `WKWebView` made with the plain shell's scheme handler; `OurPageManager`, registered at start. The project: the
+  plain shell's C header as the bridging header, the relay's library linked, the plain shell's scheme handler and visits
+  compiled in.
+* The rest is React Native's template unchanged: `package.json`, Babel, Metro, Gradle settings, the Podfile.
+
+**Worked around** (*read*, in the build): the view manager is Swift, so it is registered with `RCTRegisterModule` at
+start rather than by `RCT_EXPORT_MODULE`, an Objective-C macro; the plain shell's `App.swift` holds its own `@main`, so
+its scheme handler is cut out of it at build time rather than shared as a module; on Android the relay's log reaches
+its file only from the screen's creation, where the visits' code moves standard error, so its first lines are not in
+the React Native rows. **The toolkit's defects met:** none; 219 compiler warnings, all inside React Native's own
+sources (deprecations), none in ours. **Ours met:** the one iOS visit painted taller (the table). The 279 pixels are the simulator's two safe-area insets
+(59 + 34 pt at 3×, *derived*); *theory*: `OurPage` makes its `WKWebView` when it joins the window, before React Native
+may have set its frame, so the page's first layout can see no safe area. Its fix (the web view made once the frame is
+set) is queued with a check that does not rest on the race recurring.
+
+**Its own question, answered.** The component of our own is the simpler, and it is the one built. `react-native-webview`
+needs, to carry what `OurPage` carries: on Android, "a subclass of `RNCWebViewManager`, `RNCWebView`, and
+`RNCWebViewClient`" (*source*, RW `docs/Custom-Android.md`) and a JavaScript component passing it as `nativeConfig`,
+since the visits and our set-up need the web view's own clients; its `source.headers` are "Additional HTTP headers to
+send with the request" (*source*, RW `docs/Reference.md` 130), the page's, not its files', so our page server's cookie is
+set natively in either case. On iOS its configuration is made inside its view (§2), and its guide for a custom view "has
+not been adapted to React Native WebView yet" (*source*, RW `docs/Custom-iOS.md`): our scheme only by a patch. Ours is
+one view manager a system, the same lines the plain shell's view takes.
+
+**Verdict (viability only, scope: the emulator and the simulator above, one series, the release's viewer).** Route A
+packs in React Native on both systems with our page and transport unchanged: every check equal to the plain shell's,
+the QUIC client in the app's own process, the relay started before React Native's screens, but for one iOS layout
+of eight, exact yet sized as no plain visit was (its fix queued). Not shown here: any time,
+memory or first picture on a phone, and on iOS a touch by the system; touches on Android counted by the frames they
+fetched, not by the slice each finger reached.
+
 ## In plain words
 
 React Native is a way to write an app's screens in JavaScript; it runs that JavaScript in its own engine and turns it
@@ -277,5 +335,7 @@ ready-made web view people use with React Native already sends the page's WebSoc
 change to its code, but cannot serve our page from the app without changing it; for that we would write our own small
 web view component, which React Native's own guide shows how to do. Apple allows an app to download script for its own
 screens within limits, so React Native's screens could be updated without the store; our page updates from our server
-in any app. Nothing here
-was built or run; the trial queued after this page builds it on an Android emulator and an iOS simulator.
+in any app. Built on an Android emulator and an iOS simulator beside the plain app, our page in React Native showed every
+frame exact, played, stepped and came back after the app was away exactly as in the plain app, and our connection ran
+inside the app; the app is about three and a half to six times the plain one's size. React Native works for this; what
+it adds is weight and upgrades, and what it gives is only screens beside the page, which we do not have yet.

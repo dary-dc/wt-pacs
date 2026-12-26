@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-26 (React Native's fix). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-26 (React Native's trial). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -102,9 +102,9 @@ their minors. Its review's fixes landed 12-26.
   read; PR 889, fix reviewed, no blocker.
 * **The product's features by route, our Rust holding the connection** (2026-12-25): [`../app/evidence/features-native-routes.md`](../app/evidence/features-native-routes.md);
   read; PR 888, fixed at `ddbddd48a`, its fix's review owed.
-* **React Native around our page** (2026-12-26): [`shell-react-native.md`](../app/evidence/shell-react-native.md); theory;
-  draft PR 1006 into `claude/app-docs-gather`, fixed at `5663dfefc` (the iOS proxy open with the library), its fix's
-  review owed; trial: `lab/shells/react-native` on CI, protocol `3ef0df47c`, results and review owed.
+* **React Native around our page** (2026-12-26): [`shell-react-native.md`](../app/evidence/shell-react-native.md); draft
+  PR 1006, fixed at `5663dfefc`, its fix's review owed. Trial (`lab/shells/react-native`, CI, 3 runs): viable on both
+  systems as the plain shell, one iOS layout of eight sized apart. Owed: its fix, the trial's review.
 
 ## Owed
 
