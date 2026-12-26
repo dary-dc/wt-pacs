@@ -1320,6 +1320,173 @@ mod tests {
         }
     }
 
+    /// **An ACK the client held across an outage gives the server no RTT sample**: after 2 s with both directions
+    /// down, the client's first packet on its new port acks what it received before the cut, with a 2 s ACK delay,
+    /// and the server's smoothed RTT stays near the path's. `docs/transport/evidence/held-ack-rtt.md`.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn an_ack_held_across_an_outage_leaves_the_rtt_estimate_alone() {
+        let (gate, client, connection, server) = gated_fill().await;
+        let before = server.rtt();
+        gate.set(Gate::RecvDropped);
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        gate.set(Gate::Down);
+        tokio::time::sleep(Duration::from_secs(2)).await;
+        gate.set(Gate::Up);
+        let old = server.remote_address();
+        client.rebind(std::net::UdpSocket::bind("127.0.0.1:0").expect("new port")).expect("rebind");
+        tokio::time::timeout(Duration::from_secs(5), async {
+            while server.remote_address() == old {
+                tokio::time::sleep(Duration::from_millis(1)).await;
+            }
+        })
+        .await
+        .expect("the server never saw the new port");
+        let after = highest_rtt(&server, Duration::from_millis(300)).await;
+        eprintln!("held ACK: smoothed RTT {before:?} before the cut, at most {after:?} after the return");
+        assert!(after < Duration::from_millis(100), "the held ACK raised the RTT estimate to {after:?}");
+        connection.close(0u32.into(), b"done");
+    }
+
+    /// **A delay the network adds is still taken as the path's**: the client's ACKs held 300 ms on their way to the
+    /// server, with the small ACK delay the client reports, raise the server's smoothed RTT.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn acks_late_in_the_network_raise_the_rtt_estimate() {
+        let (gate, _client, connection, server) = gated_fill().await;
+        let before = server.rtt();
+        gate.set(Gate::RecvHeld);
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        gate.set(Gate::Up);
+        let after = highest_rtt(&server, Duration::from_millis(300)).await;
+        eprintln!("late ACKs: smoothed RTT {before:?} before, at most {after:?} after");
+        assert!(after > Duration::from_millis(50), "the late ACKs left the RTT estimate at {after:?}");
+        connection.close(0u32.into(), b"done");
+    }
+
+    /// A raw QUIC server behind a [`GatedSocket`], filling a stream to a quinn client that has read 2 MiB of it.
+    async fn gated_fill() -> (Arc<GatedSocket>, quinn::Endpoint, quinn::Connection, quinn::Connection) {
+        let fx = Fixture::new(1);
+        let config = ServeConfig { raw_quic: true, bind: Some(LOOPBACK_V4), ..fx.config() };
+        let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem).await.expect("identity");
+        let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
+        let socket = quinn::Runtime::wrap_udp_socket(&quinn::TokioRuntime, std::net::UdpSocket::bind("127.0.0.1:0").expect("bind"));
+        let gate = Arc::new(GatedSocket::new(socket.expect("socket")));
+        endpoint.rebind_abstract(gate.clone()).expect("rebind");
+        let port = endpoint.local_addr().expect("bound").port();
+        let accepted = tokio::spawn(async move {
+            let server = endpoint.accept().await.expect("incoming").await.expect("handshake");
+            (endpoint, server)
+        });
+        let client = quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client");
+        let connection = dial_raw_from(&client, &fx, SocketAddr::new(LOOPBACK_V4, port)).await.expect("raw QUIC");
+        let (endpoint, server) = accepted.await.expect("accept task");
+        let sender = server.clone();
+        tokio::spawn(async move {
+            let _endpoint = endpoint;
+            let mut send = sender.open_uni().await.expect("open uni");
+            let _ = send.write_all(&vec![0u8; 1 << 30]).await;
+        });
+        let mut recv = connection.accept_uni().await.expect("accept uni");
+        let mut read = 0;
+        while read < 2 << 20 {
+            read += recv.read_chunk(1 << 16, true).await.expect("read").expect("open").bytes.len();
+        }
+        tokio::spawn(async move { while let Ok(Some(_)) = recv.read_chunk(1 << 16, true).await {} });
+        (gate, client, connection, server)
+    }
+
+    async fn highest_rtt(connection: &quinn::Connection, over: Duration) -> Duration {
+        let end = tokio::time::Instant::now() + over;
+        let mut highest = connection.rtt();
+        while tokio::time::Instant::now() < end {
+            tokio::time::sleep(Duration::from_millis(1)).await;
+            highest = highest.max(connection.rtt());
+        }
+        highest
+    }
+
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    #[repr(u8)]
+    enum Gate {
+        Up,
+        RecvDropped,
+        RecvHeld,
+        Down,
+    }
+
+    /// The server's socket with an outage switch: received datagrams dropped or held, sent ones dropped too when down.
+    #[derive(Debug)]
+    struct GatedSocket {
+        inner: Arc<dyn quinn::AsyncUdpSocket>,
+        gate: std::sync::atomic::AtomicU8,
+        held: std::sync::Mutex<Option<std::task::Waker>>,
+    }
+
+    impl GatedSocket {
+        fn new(inner: Arc<dyn quinn::AsyncUdpSocket>) -> Self {
+            Self { inner, gate: (Gate::Up as u8).into(), held: Default::default() }
+        }
+
+        fn set(&self, gate: Gate) {
+            self.gate.store(gate as u8, std::sync::atomic::Ordering::SeqCst);
+            if let Some(waker) = self.held.lock().unwrap().take() {
+                waker.wake();
+            }
+        }
+
+        fn gate(&self) -> u8 {
+            self.gate.load(std::sync::atomic::Ordering::SeqCst)
+        }
+    }
+
+    impl quinn::AsyncUdpSocket for GatedSocket {
+        fn create_io_poller(self: Arc<Self>) -> std::pin::Pin<Box<dyn quinn::UdpPoller>> {
+            self.inner.clone().create_io_poller()
+        }
+
+        fn try_send(&self, transmit: &quinn::udp::Transmit) -> std::io::Result<()> {
+            if self.gate() == Gate::Down as u8 {
+                return Ok(());
+            }
+            self.inner.try_send(transmit)
+        }
+
+        fn poll_recv(
+            &self,
+            cx: &mut std::task::Context,
+            bufs: &mut [std::io::IoSliceMut<'_>],
+            meta: &mut [quinn::udp::RecvMeta],
+        ) -> std::task::Poll<std::io::Result<usize>> {
+            loop {
+                if self.gate() == Gate::RecvHeld as u8 {
+                    *self.held.lock().unwrap() = Some(cx.waker().clone());
+                    if self.gate() == Gate::RecvHeld as u8 {
+                        return std::task::Poll::Pending;
+                    }
+                }
+                let polled = std::task::ready!(self.inner.poll_recv(cx, bufs, meta));
+                if ![Gate::RecvDropped as u8, Gate::Down as u8].contains(&self.gate()) {
+                    return std::task::Poll::Ready(polled);
+                }
+            }
+        }
+
+        fn local_addr(&self) -> std::io::Result<SocketAddr> {
+            self.inner.local_addr()
+        }
+
+        fn max_transmit_segments(&self) -> usize {
+            self.inner.max_transmit_segments()
+        }
+
+        fn max_receive_segments(&self) -> usize {
+            self.inner.max_receive_segments()
+        }
+
+        fn may_fragment(&self) -> bool {
+            self.inner.may_fragment()
+        }
+    }
+
     /// A WebSocket client's Close is a goodbye too. `docs/WIRE.md` §The WebSocket mapping.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_websocket_close_ends_its_session_cleanly() {
