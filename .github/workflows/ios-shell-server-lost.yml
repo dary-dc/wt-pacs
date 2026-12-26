@@ -78,7 +78,7 @@ jobs:
       - name: The visits over the scheme link, no client named in the page's links
         run: |
           ! grep -n 'client=app' lab/viewer-shell/ios/run.sh
-          LINK=scheme ROUNDS=1 OPENSSL="$(brew --prefix openssl@3)/bin/openssl" OUT=out/ios lab/viewer-shell/ios/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json iOS-18-6 iOS-26-2
+          LINK=scheme ROUNDS=3 OPENSSL="$(brew --prefix openssl@3)/bin/openssl" OUT=out/ios lab/viewer-shell/ios/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json iOS-18-6 iOS-26-2
       - if: always()
         name: What macOS wrote about the server, a kill included
         run: log show --last 3h --style compact --predicate 'eventMessage CONTAINS[c] "series-server" OR process == "series-server"' | tail -n 3000 > out/ios/host/system.log || true
