@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-26 03:46 UTC
-heartbeat: 2026-12-26 04:38 UTC
+heartbeat: 2026-12-26 04:55 UTC
 by: XDbRG1ir
 outputs: claude/reordering-on-quinn 140a087d9, PR 960
 
@@ -24,3 +24,10 @@ Checked by: every quote re-read at source, theory/derived/measured labelled, the
 2026-12-26 03:46 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-26. `docs/transport/evidence/reordering-on-quinn.md` on `claude/reordering-on-quinn` 140a087d9, draft PR 960 into `claude/release-v0`; CI green on 140a087d9 (gate product, native, lab, deploy); the local gate stops at its prerequisites (wasm-pack absent in the container), server tests run here with and without `lab-levers`.
+Sources (quoted): LTE's RLC and NR's PDCP hand packets up in order by default (TS 36.322/36.323, 38.322/38.323); NR's out-of-order delivery and dual connectivity are operator options; Wi-Fi's reorder buffer releases in order (mac80211). Field data split: 2014 Finnish 4G showed reordering on most connections for one operator; Google's 2018 QUIC traffic saw none on most. Six stacks compared: quic-go, both quiches adapt their thresholds after a false loss; quinn 0.11 neither adapts nor undoes.
+Measured (lab relay, 80 ms, 20 Mbit/s, 1 500-packet queue, per-packet jitter, 40 x 64 KB, 7 interleaved rounds, pre-registered at 61407b5fc): BBR, the release's default, 1.01x at ±2 ms; at ±10 ms 2.67x the fill and 2.66 datagrams sent per one needed, halved by packet_threshold 12 (1.37x, 1.60); no cost on 1 % true loss (within 3 %). Cubic: threshold 12 leaves 4.2x at ±2 ms (one false slow-start exit); time threshold 5/4 is what helps at ±10 ms (35 s -> 14 s); 1 % true loss costs Cubic 7.16x by itself.
+Verdict: leave it for the release, provisionally: no source shows readers' links reorder ±10 ms, and threshold 12 is ready if CONTROLLER-TESTS' recorded links do. Cubic needs the undo (restoring slow start), which belongs to the controller decision. Nothing to do across a network change: quinn already keeps old-path losses away from the new path. No fix row: the waste appears only under reordering no source finds common.
+Also: two lab levers (`--packet-threshold`, `--time-threshold`, tested and mutated, owned by LAB-FLAGS-OWNED); radio_link_cells.sh's Cubic arms had been running BBR since the default changed, and now pass --congestion cubic.
+For the owner: a packet that arrives late can look lost, and then the server slows down for nothing. Phone networks normally put packets back in order, so this should be rare. In the lab, heavy reordering slowed our default controller 2.7x; waiting for 12 later packets instead of 3 halved that and cost nothing elsewhere. Cubic is hurt by any early loss, and only an undo, which quinn lacks, would help it.
