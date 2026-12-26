@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 16:49 UTC
-heartbeat: 2026-12-26 16:53 UTC
+heartbeat: 2026-12-26 16:57 UTC
 by: bpv1boGH
-outputs: (none yet)
+outputs: docs/queue/STALE-ACK-RTT-FIX-REVIEW/findings.md; ready to merge claude/stale-ack-rtt 453d084cb (PR 998)
 
 ## Plan
 
@@ -22,3 +22,12 @@ Ends "ready to merge: branch, commit" or fix rows appended with their review.
 2026-12-26 16:49 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, blind, no blocker. **Ready to merge: `claude/stale-ack-rtt`, `453d084cb`** (PR 998). Findings: `docs/queue/STALE-ACK-RTT-FIX-REVIEW/findings.md`.
+RFC 9002 quoted at its lines: §5.1 (326–331) says when a sample is generated, with no MUST to take one; §5.3 (426–432) calls a delay above max_ack_delay "effectively part of path delay": guidance, not a MUST. Its MUSTs (444–449) hold unchanged. The patch's test is the reported delay > `pto(Data)` (§6.2.1's PTO, no backoff), read in quinn-proto 0.11.19 with the four patches applied.
+Dropped samples (measured, recounted from the events files): 10, each the outage's length (4.99–5.03 s, 11.95 and 12.89 s); none was the path's.
+Protocol pushed 15:45:18 at 6e45426a6, before run 51970457378 (15:47:20, the only one). Seeded server order and every number of `both` and `silent` recomputed from the rows. rounds.py's median of 6 is the lower one; the conclusions don't change.
+Server tests rerun (196 pass) and the three mutants redone: each fails a test. A fourth mutant survives: threshold peer_max_ack_delay. CI gate green at 453d084cb. Nothing changed outside the brief.
+D1 (derived): a peer stall that repeats above a whole PTO on every ACK would cost a spurious probe per hold, not a crawl. No peer in the repo shows one, so nothing to do now; a phone sitting with the quinn trace can count held lines outside outages.
+Minors for the gathering row: m1 (the surviving mutant: a test gap), m2 (say "lower median"), m3 (patch_crate.sh header order), m4 (late test weak under `<`). No line doc edited: a review has no output branch.
+For the owner, in plain words: the fix ignores only an acknowledgement the phone says it held longer than the server's retry timer. Every one it ignored in the test was an outage, not the network. The run was registered before it ran, and its numbers check out. It is ready to merge. The one case it could get wrong (a phone that stalls that long on every acknowledgement) has not been seen. If it happens, it costs a few extra packets, not a slow connection.
