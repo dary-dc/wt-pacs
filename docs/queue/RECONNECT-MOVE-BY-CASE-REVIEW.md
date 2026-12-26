@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 08:06 UTC
-heartbeat: 2026-12-26 08:06 UTC
+heartbeat: 2026-12-26 08:07 UTC
 by: AyVgBmJh
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Decided: a blind review of `claude/reconnect-move-by-case` at e7ea56ac5 (PR 968)
 
 ## Resume
 
+2026-12-26 08:07 UTC: 08:30 UTC: checked: protocol pushed before run (created 06:06:05 after 06:06:01 push; §8 substance at 85b270efd/929c1bea2/cde130b46); page arm holds a115ef76b's product hunks (identical, run log shows patch applied). Next: interleaving and recompute from tries.jsonl, harness tests and mutants, line-doc size.
 2026-12-26 08:06 UTC: claimed. Next: the brief.
 
 ## Result
