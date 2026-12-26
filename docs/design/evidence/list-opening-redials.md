@@ -99,13 +99,15 @@ Run as §3 pre-registered (`ee72bcbd3`, before any counted row), on `claude/list
 built from that commit, the mutant (`-before`) from `aedff3378`, the same tree without the patch. Rows:
 [`redial-fix.jsonl`](../../../lab/want-message/rows/redial-fix.jsonl) (set 1, 159 of 160 visits: the last, R at r150 in
 round 19, was cut by the session's job limit, named) and [`redial-fix-w.jsonl`](../../../lab/want-message/rows/redial-fix-w.jsonl)
-(set 2). Each visit's `dials` and `firstPicture` give every number below. One visit VOID (W-before, r150; it dialled once),
+(set 2, 80 visits). Each visit's `dials` and `firstPicture` give every number below. One visit VOID (W-before, r150; it dialled once),
 not counted. **Measured.**
 
 | arm, link | visits | second dials | first picture, median (range), ms, one dial |
 | --- | ---: | ---: | --- |
 | W, the repair, r40 | 20 | **0** | 1 929 (1 895–1 995) |
 | W, the repair, r150 | 20 | **0** | 5 437 (4 923–5 495) |
+| W, the repair, sets 1 and 2, r40 | 60 | **0** | 1 933 (1 890–2 024) |
+| W, the repair, sets 1 and 2, r150 | 60 | **0** | 5 413 (4 846–5 590) |
 | R, the repair, r40 | 20 | **0** | 1 923 (1 888–2 001) |
 | R, the repair, r150 | 19 | **0** | 5 348 (5 088–5 585) |
 | W-before, the mutant, r40 | 20 | **5** (8.4–8.5 s to the first picture) | 1 922 (1 900–1 978) |
@@ -113,10 +115,10 @@ not counted. **Measured.**
 | R-before, the mutant, r40 | 20 | **7** (8.3–8.5 s) | 1 923 (1 890–2 008) |
 | R-before, the mutant, r150 | 20 | **4** (11.5–12.1 s) | 5 298 (5 104–5 463) |
 
-**Predictions.** (a) holds on set 1: no second dial with the repair in 79 visits. (b) holds: the mutants dialled twice in
+**Predictions.** (a) holds: no second dial with the repair in 159 visits, W's 60 a link (the proposal's bar) and R's 39. (b) holds: the mutants dialled twice in
 19 of 79, at both links. (c) holds: with the repair, one dial's first picture is within 1.2 % of A4's at r40 (median 1 906,
-`rows/bounded-second.jsonl`) and 2.2 % at r150 (5 323), W against A4. If the repair did nothing, 79 visits with none at the mutants'
-rate of 24 % has a chance of about 4 × 10⁻¹⁰ (derived, 0.76⁷⁹).
+`rows/bounded-second.jsonl`) and 2.2 % at r150 (5 323), W against A4. If the repair did nothing, 159 visits with none at the mutants'
+rate of 24 % has a chance of about 10⁻¹⁹ (derived, 0.76¹⁵⁹).
 
 **r150, corrected.** `list-with-a-bound.md` §8 found no second dial at r150; here the mutants dialled twice there 7 times
 in 39. The cause is one (§2); why those rows had none at r150 is not shown (the arms there were the same flags; no row
