@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-26 (receive cost, Wi-Fi fixes, keep-alive, native gain rerun); 12-25 (gathers, threads, Tauri stall); 12-24 (Tauri, reconnect-only, memory rule, phones first, Apple counts, callbacks); 12-23 (probe loopback); 12-22 (#615); 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-26 (gather 12: receive cost, Wi-Fi, keep-alive, native gain, the app's start in the log); 12-22 to 12-25 (gathers, Tauri, the probe, phones first, callbacks, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -35,6 +35,7 @@ Finished entries leave; the 12-22 text: `git show f09556301:docs/lines/native.md
 * **In `claude/release-gather-7`** (2026-12-25, draft PR 854, into the release): #830 with its fix #835, when an app hears a network
   change ([`network-callback-times.md`](../native/evidence/network-callback-times.md); owed: the phone's run);
   #765, `native-fill` closes on every exit (`client/native/tests/exit.rs`); #817 with #819, the server bound before it serves.
+* **#985** (12-26, in gather 12): the phone's log holds the app's start.
 
 * **A frame cut by the app link's loss** (2026-12-24, `claude/truncated-frame-owed`, draft PR into `claude/release-v0`):
   the contract's `aCutIsTheSessionsLossOnlyAtItsEnd` and a downloader test; the app carrier fixed and its visit rerun
