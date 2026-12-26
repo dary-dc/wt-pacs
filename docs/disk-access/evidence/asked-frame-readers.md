@@ -161,6 +161,8 @@ frames wrap (`(start + i·step) % frames`), which forced misses make harmless, a
 no other read. The arms in `lab/scripts/order.py`'s order inside each (round, sessions) cell; 6 rounds in both regimes.
 Past RAM also a fill cell at each count on `A5` and `A5aa`, 16 frames a session. Frames of 164 000 B of incompressible
 bytes (`gen_live_cell_fixture.sh`).
+Every session dials from 127.0.0.1, so each cell's server admits twice its sessions in all and from one address
+(`--max-sessions`, `--max-sessions-per-address`): no cell is refused or crowded (added 2026-12-26; the defaults are 256 and 16).
 
 **Per row:** the reader's wait at the client, p50 and p99 (ask sent to frame received); server CPU a frame (`schedstat`
 over its threads ÷ frames); the client's CPU (its own `schedstat`, as the server's); peak threads (`/proc/PID/status`,
