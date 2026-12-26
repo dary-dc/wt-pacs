@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 22:46 UTC
-heartbeat: 2026-12-26 22:46 UTC
+heartbeat: 2026-12-26 22:48 UTC
 by: S3kszWbe
 outputs: (none yet)
 
@@ -20,6 +20,7 @@ Ends "ready to merge: branch, commit" or fix rows; not merged.
 
 ## Resume
 
+2026-12-26 22:48 UTC: rows recounted and byte-equal to artifact 17939971977 (run 52015336373 at 545780eb1, pushed 4 s before the run); next: plain shell's creation claim, scratch merge onto claude/app-docs-gather line-doc size, findings
 2026-12-26 22:46 UTC: claimed. Next: the brief.
 
 ## Result
