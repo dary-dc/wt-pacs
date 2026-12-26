@@ -302,7 +302,7 @@ sequenceDiagram
   alt exact true
     C->>C: hold it in the store in the slice's place, the view frame let go
     C-->>P: shown {quality "lossless"}: ✓ Lossless
-  else the ask lost (the session went, its re-dials failed), the first time
+  else the ask lost (the session went and a command's own dial failed), the first time
     C->>C: wait 1 s, ask once more
   else a slice already shown exact, its ask lost
     C-->>P: waiting {i}: the last picture stays, asked again after 1 s while near
@@ -338,7 +338,7 @@ sequenceDiagram
   V-->>D: frame_error {frame_index, reason} on the control stream (out of range, a fill outside the series, an empty series)
   D->>D: fail(index): record, want and order dropped, serveWant goes on
   D-->>C: failed {index, reason, lost}
-  alt lost (the session went and its re-dials failed), however many times
+  alt lost (the session went and a command's own dial failed), however many times
     C->>C: owed again: the want sent again 1 s later, one timer for every lost frame, with i in it while the reader is near
   else a refusal or a decode failure
     C->>C: store.withhold(i): out of every later want, for the session
@@ -764,9 +764,8 @@ certificate's hash changed across each restart:
 
 One run each. The build needed this host's limits and proxy: `MEMLOCK` 8 MiB and `NOFILE` 20 000 (the sandbox's hard
 limits), the ports moved off 8765/4433, and apt pointed at HTTPS through the build CA in a scratch copy of the
-`Containerfile`; nothing in the images' contents differs. A fill across a restart rides `tries` × `redialMs`, about 6 s
-if each stale dial is refused at once, up to about 30 s if each waits out `dialMs`; whether that outlasts a `compose
-restart` is not measured.
+`Containerfile`; nothing in the images' contents differs. A fill across a restart is dialled for until the server is back,
+one dial every `redialMs` if each stale dial is refused at once (*changed 2026-12-26*: it rode `tries` × `redialMs`, about 6 s).
 
 ### The first fill
 
@@ -1711,8 +1710,10 @@ throughput; only the radio cell's re-dials are read, its fill time varying 20–
 
 ### Re-dial and re-issue
 
-A dial that fails is retried `tries` times, the tries starting `redialMs` apart, while anything is owed; then every owed
-frame is failed, once. On the new session the downloader issues exactly what the records still owe —
+A dial that fails is tried again, the dials starting `redialMs` apart until a frame arrives, for as long as anything
+is owed: nothing owed is failed by the re-dials (*changed 2026-12-26*: after `tries` dials every owed frame was failed,
+which lost a fill at a Wi-Fi gone silent with mobile data up, [`client/evidence/a-frame-lost-in-an-outage.md`](client/evidence/a-frame-lost-in-an-outage.md)
+§Owed past the re-dials). On the new session the downloader issues exactly what the records still owe —
 the fill's remainder as a run, any outstanding ask again. Frames delivered, decoding or queued for a
 decoder are untouched: **nothing that arrived is re-fetched or re-decoded**, which is why resumption
 sits behind the records rather than behind a session-level retry. **A resume is the same request**: a session
@@ -1720,9 +1721,10 @@ sits behind the records rather than behind a session-level retry. **A resume is 
 resume happened, as `telemetry()`'s `resumedAt`.
 
 Deadlines `{ stallMs: 3000, redialMs: 1000, tries: 6, dialMs: 5000 }`; `survival: false` turns it off,
-an object overrides them; nothing runs when nothing dies. **`tries` bounds the re-dials since a frame
-last arrived**, across resumptions: a session that is accepted and then dies or stays silent before
-delivering spends one, as a refused dial does, and once they are spent what was owed is named.
+an object overrides them; nothing runs when nothing dies. **`tries` bounds a first dial and an idle re-dial** (a network
+change with nothing owed); a session that is accepted and then dies or stays silent before delivering is dialled again
+`redialMs` after the last, as a refused dial is (*changed 2026-12-26*: `tries` bounded the re-dials since a frame
+last arrived, across resumptions, and once they were spent what was owed was failed).
 *Corrected 2026-10-03:* `tries` bounded the dials in one resumption only, so a server that accepted
 every dial and never sent was re-dialled for ever at a doubling wait. Eight dispatch clauses hold it,
 each mutated and seen to fail.

@@ -1,0 +1,65 @@
+{"try": 0, "round": 0, "variant": "fix", "cycle": "read", "void": null, "failed": null, "wait": 20075, "usual": 1003, "redials": 1, "moves": null, "sent_per_needed": null}
+{"try": 1, "round": 0, "variant": "release", "cycle": "fill", "void": null, "failed": null, "wait": 20374, "usual": 260, "redials": 1, "moves": null, "sent_per_needed": null}
+{"try": 2, "round": 0, "variant": "release", "cycle": "read", "void": null, "failed": null, "wait": 20101, "usual": 1004, "redials": 1, "moves": null, "sent_per_needed": null}
+{"try": 3, "round": 0, "variant": "fix", "cycle": "fill", "void": null, "failed": null, "wait": 23260, "usual": 260, "redials": 1, "moves": null, "sent_per_needed": null}
+{"try": 4, "round": 1, "variant": "release", "cycle": "fill", "void": null, "failed": "not done in 120 s", "wait": null}
+{"try": 5, "round": 1, "variant": "fix", "cycle": "fill", "void": null, "failed": null, "wait": 17902, "usual": 268, "redials": 2, "moves": null, "sent_per_needed": null}
+{"try": 6, "round": 1, "variant": "fix", "cycle": "read", "void": null, "failed": null, "wait": 22459, "usual": 1009, "redials": 1, "moves": null, "sent_per_needed": null}
+{"try": 7, "round": 1, "variant": "release", "cycle": "read", "void": null, "failed": null, "wait": 20112, "usual": 1003, "redials": 1, "moves": null, "sent_per_needed": null}
+{"try": 8, "round": 2, "variant": "fix", "cycle": "read", "void": null, "failed": null, "wait": 21045, "usual": 1006, "redials": 1, "moves": null, "sent_per_needed": null}
+{"try": 9, "round": 2, "variant": "release", "cycle": "read", "void": null, "failed": "23 of 40 frames whole", "wait": null}
+{"try": 10, "round": 2, "variant": "fix", "cycle": "fill", "void": null, "failed": null, "wait": 21729, "usual": 259, "redials": 1, "moves": null, "sent_per_needed": null}
+{"try": 11, "round": 2, "variant": "release", "cycle": "fill", "void": null, "failed": "not done in 120 s", "wait": null}
+{"try": 12, "round": 3, "variant": "fix", "cycle": "fill", "void": null, "failed": null, "wait": 17812, "usual": 258, "redials": 2, "moves": null, "sent_per_needed": null}
+{"try": 13, "round": 3, "variant": "fix", "cycle": "read", "void": null, "failed": null, "wait": 17869, "usual": 1006, "redials": 2, "moves": null, "sent_per_needed": null}
+{"try": 14, "round": 3, "variant": "release", "cycle": "fill", "void": null, "failed": "not done in 120 s", "wait": null}
+{"try": 15, "round": 3, "variant": "release", "cycle": "read", "void": null, "failed": null, "wait": 20072, "usual": 1003, "redials": 1, "moves": null, "sent_per_needed": null}
+{"try": 16, "round": 4, "variant": "fix", "cycle": "fill", "void": null, "failed": null, "wait": 20028, "usual": 258, "redials": 1, "moves": null, "sent_per_needed": null}
+{"try": 17, "round": 4, "variant": "release", "cycle": "fill", "void": null, "failed": "not done in 120 s", "wait": null}
+{"try": 18, "round": 4, "variant": "release", "cycle": "read", "void": null, "failed": null, "wait": 20138, "usual": 1003, "redials": 1, "moves": null, "sent_per_needed": null}
+{"try": 19, "round": 4, "variant": "fix", "cycle": "read", "void": null, "failed": null, "wait": 20070, "usual": 1008, "redials": 1, "moves": null, "sent_per_needed": null}
+{"try": 20, "round": 5, "variant": "fix", "cycle": "read", "void": null, "failed": null, "wait": 20070, "usual": 1006, "redials": 1, "moves": null, "sent_per_needed": null}
+{"try": 21, "round": 5, "variant": "release", "cycle": "read", "void": null, "failed": null, "wait": 20107, "usual": 1005, "redials": 1, "moves": null, "sent_per_needed": null}
+{"try": 22, "round": 5, "variant": "fix", "cycle": "fill", "void": null, "failed": null, "wait": 18219, "usual": 259, "redials": 2, "moves": null, "sent_per_needed": null}
+{"try": 23, "round": 5, "variant": "release", "cycle": "fill", "void": null, "failed": "not done in 120 s", "wait": null}
+{"try": 24, "round": 6, "variant": "fix", "cycle": "read", "void": null, "failed": null, "wait": 20112, "usual": 1007, "redials": 1, "moves": null, "sent_per_needed": null}
+{"try": 25, "round": 6, "variant": "release", "cycle": "fill", "void": null, "failed": "not done in 120 s", "wait": null}
+{"try": 26, "round": 6, "variant": "release", "cycle": "read", "void": null, "failed": null, "wait": 20051, "usual": 1005, "redials": 1, "moves": null, "sent_per_needed": null}
+{"try": 27, "round": 6, "variant": "fix", "cycle": "fill", "void": null, "failed": null, "wait": 22945, "usual": 260, "redials": 1, "moves": null, "sent_per_needed": null}
+{"try": 28, "round": 7, "variant": "fix", "cycle": "read", "void": null, "failed": null, "wait": 21826, "usual": 1009, "redials": 1, "moves": null, "sent_per_needed": null}
+{"try": 29, "round": 7, "variant": "release", "cycle": "read", "void": null, "failed": "37 of 40 frames whole", "wait": null}
+{"try": 30, "round": 7, "variant": "fix", "cycle": "fill", "void": null, "failed": null, "wait": 17531, "usual": 257, "redials": 2, "moves": null, "sent_per_needed": null}
+{"try": 31, "round": 7, "variant": "release", "cycle": "fill", "void": null, "failed": null, "wait": 13433, "usual": 258, "redials": 1, "moves": null, "sent_per_needed": null}
+{"try": 32, "round": 8, "variant": "release", "cycle": "read", "void": "start not WIFI in 90 s"}
+{"try": 33, "round": 8, "variant": "fix", "cycle": "fill", "void": "start not WIFI in 90 s"}
+{"try": 34, "round": 8, "variant": "release", "cycle": "fill", "void": "start not WIFI in 90 s"}
+{"try": 35, "round": 8, "variant": "fix", "cycle": "read", "void": "start not WIFI in 90 s"}
+{"try": 36, "round": 9, "variant": "fix", "cycle": "read", "void": "start not WIFI in 90 s"}
+{"try": 37, "round": 9, "variant": "fix", "cycle": "fill", "void": "start not WIFI in 90 s"}
+{"try": 38, "round": 9, "variant": "release", "cycle": "read", "void": "start not WIFI in 90 s"}
+{"try": 39, "round": 9, "variant": "release", "cycle": "fill", "void": "start not WIFI in 90 s"}
+{"try": 40, "round": 10, "variant": "fix", "cycle": "fill", "void": "start not WIFI in 90 s"}
+{"try": 41, "round": 10, "variant": "release", "cycle": "fill", "void": null, "failed": null, "wait": 20231, "usual": 259, "redials": 1, "moves": null, "sent_per_needed": null}
+{"try": 42, "round": 10, "variant": "fix", "cycle": "read", "void": null, "failed": null, "wait": 17922, "usual": 1002, "redials": 2, "moves": null, "sent_per_needed": null}
+{"try": 43, "round": 10, "variant": "release", "cycle": "read", "void": null, "failed": "37 of 40 frames whole", "wait": null}
+{"try": 44, "round": 11, "variant": "fix", "cycle": "read", "void": null, "failed": null, "wait": 19518, "usual": 1013, "redials": 2, "moves": null, "sent_per_needed": null}
+{"try": 45, "round": 11, "variant": "release", "cycle": "fill", "void": null, "failed": "not done in 120 s", "wait": null}
+{"try": 46, "round": 11, "variant": "fix", "cycle": "fill", "void": null, "failed": null, "wait": 17648, "usual": 259, "redials": 2, "moves": null, "sent_per_needed": null}
+{"try": 47, "round": 11, "variant": "release", "cycle": "read", "void": null, "failed": "22 of 40 frames whole", "wait": null}
+{"try": 48, "round": 12, "variant": "fix", "cycle": "read", "void": null, "failed": null, "wait": 18473, "usual": 1004, "redials": 2, "moves": null, "sent_per_needed": null}
+{"try": 49, "round": 12, "variant": "release", "cycle": "fill", "void": null, "failed": "not done in 120 s", "wait": null}
+{"try": 50, "round": 12, "variant": "fix", "cycle": "fill", "void": null, "failed": null, "wait": 17860, "usual": 259, "redials": 2, "moves": null, "sent_per_needed": null}
+{"try": 51, "round": 12, "variant": "release", "cycle": "read", "void": null, "failed": "37 of 40 frames whole", "wait": null}
+{"try": 52, "round": 13, "variant": "release", "cycle": "fill", "void": null, "failed": "not done in 120 s", "wait": null}
+{"try": 53, "round": 13, "variant": "fix", "cycle": "read", "void": null, "failed": null, "wait": 20074, "usual": 1004, "redials": 1, "moves": null, "sent_per_needed": null}
+{"try": 54, "round": 13, "variant": "fix", "cycle": "fill", "void": null, "failed": null, "wait": 19729, "usual": 255, "redials": 2, "moves": null, "sent_per_needed": null}
+{"try": 55, "round": 13, "variant": "release", "cycle": "read", "void": null, "failed": null, "wait": 20123, "usual": 1007, "redials": 1, "moves": null, "sent_per_needed": null}
+{"try": 56, "round": 14, "variant": "fix", "cycle": "read", "void": null, "failed": null, "wait": 20105, "usual": 1005, "redials": 1, "moves": null, "sent_per_needed": null}
+{"try": 57, "round": 14, "variant": "release", "cycle": "fill", "void": null, "failed": "not done in 120 s", "wait": null}
+{"try": 58, "round": 14, "variant": "fix", "cycle": "fill", "void": null, "failed": null, "wait": 18061, "usual": 261, "redials": 2, "moves": null, "sent_per_needed": null}
+{"try": 59, "round": 14, "variant": "release", "cycle": "read", "void": null, "failed": "24 of 40 frames whole", "wait": null}
+{"cycle": "read", "variant": "release", "tries": 13, "failed": 6, "why": ["22 of 40 frames whole", "23 of 40 frames whole", "24 of 40 frames whole", "37 of 40 frames whole"], "wait_median": 20107, "wait_range": [20051, 20138]}
+{"cycle": "read", "variant": "fix", "tries": 13, "failed": 0, "why": [], "wait_median": 20074, "wait_range": [17869, 22459]}
+{"cycle": "fill", "variant": "release", "tries": 13, "failed": 10, "why": ["not done in 120 s"], "wait_median": 20231, "wait_range": [13433, 20374]}
+{"cycle": "fill", "variant": "fix", "tries": 12, "failed": 0, "why": [], "wait_median": 18140.0, "wait_range": [17531, 23260]}
+{"verdict": "the fix ends every try", "fix_failed": 0, "fix_tries": 25}

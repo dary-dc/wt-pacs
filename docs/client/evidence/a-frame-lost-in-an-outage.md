@@ -123,3 +123,102 @@ want is not asked again*, *a refused frame is withheld at once*; the first fails
 one equivalent replaced by one killed ([`raw/a-frame-lost-in-an-outage/mutants.txt`](raw/a-frame-lost-in-an-outage/mutants.txt)).
 Raw: [`raw/a-frame-lost-in-an-outage/`](raw/a-frame-lost-in-an-outage/) (`rows-P.jsonl.gz`, `rows-F.jsonl.gz`, every run whole;
 `read.txt`; `printed.txt`, the driver's lines and the two port collisions).
+
+## Owed past the re-dials (opened 2026-12-26)
+
+**The defect** (*measured* elsewhere, `docs/native/evidence/reconnect-after-a-loss.md` §9 on `claude/reconnect-move-by-case`,
+run 51906920666, kind `silent`): Wi-Fi drops every packet for 20 s, the system says nothing, mobile data is up. The page
+re-dialled six times about a second apart, each to the silent Wi-Fi ("Opening handshake failed"), then failed every frame
+owed, "the session was lost and could not be re-dialled": 17 of 28 tries lost frames or did not finish in 120 s. That page
+is the lab's (`lab/session-survival/page.js`), which does not ask a lost frame again. The product's viewer does (shape A
+above, `controller.js` `refused`), so on the viewer the loss is a re-want 1 s later and one dial per want, not a frame
+gone for good (*by reading*; not measured here).
+
+**The fix** (`client/transport/downloader.js` `resume`, on `claude/quiet-wifi-page-keeps-asks`): what is owed is dialled
+for until it comes and is never failed by the re-dials. Two forms were weighed, simplest first:
+
+1. When the tries are spent the asks stay owed, and the next network event or ask dials again. Ruled out: at a silent
+   Wi-Fi no event comes when the drop ends, and a fill sends no ask, so a fill would wait with nothing to wake it.
+2. Keep dialling past the tries, `redialMs` apart. **Chosen**: it removes the failure path and the shared re-dial count
+   (`redials`), and it is the only form that passes the test below. `tries` now bounds only a first dial and an idle
+   re-dial (a network change with nothing owed). The dials keep `redialMs` apart until a frame arrives, so a server that
+   takes each dial and drops it before a frame is dialled once a second, not in a loop (the count did that before).
+
+Tests (`downloader.test.mjs`): *frames owed through failing dials all arrive* (dials fail for 15 × `redialMs` with 6
+tries, an ask and a fill all arrive once, none failed; fails with the failure path restored); *sessions dying before a
+frame are dialled apart* (fails with the wait only after a failed dial: 77 dials in 400 ms against 5–12); *a frame ends
+the spacing* (fails with the spacing kept across a frame).
+
+**What a reader sees on a network that is truly dead** (*theory*, from the code and the throttle above): the frames not
+yet here stay not ready, the last picture stays, and nothing is failed. The page dials once every `redialMs` plus the
+browser's throttle delay, which grows with the failed handshakes to 60 s × [0.5, 1.5); a dial the throttle holds past
+`dialMs` is closed unpenalised and the next gets twice as long, up to 120 s. **No deadline in the downloader ends the
+wait now**; the reader's leaving (the consumer's `close`) ends it, and a want that drops a frame stops its dialling once
+nothing else is owed. The dial rate is the one shape A already paid while the view wanted frames.
+
+### Protocol (pre-registered 2026-12-26, before any counted run)
+
+**Decides**: the fix merges if the page ends every fill and read once a network carries again; if it does not, the line
+that stops it is named and fixed first.
+
+**Run**: `.github/workflows/owed-past-redials.yml` on this branch, `lab/owed-past-redials/pages.py`, which drives each try
+through `lab/reconnect-by-case/by_case.py`'s page try (at `claude/reconnect-move-by-case` `e7ea56ac5`) unchanged: kind
+`silent` (Wi-Fi drops every packet 3 s into a fill or 7.9 s into a read, for 20 s; mobile data up), the read of 40 frames
+paced 1 s and the fill of 60. Two variants: the release `2c2fc1849` and this branch, each with
+`page-dials-on-release.patch` applied, served from two static hosts (ports 8792 and 8793) to the same app shell probe and
+the release's server. 15 rounds; each round tries both variants in both cycles once, in an order the seed `20261226`
+draws. Fixtures and limits as §9 there: the Android 16 emulator on a GitHub `ubuntu-24.04` runner with KVM, WebView
+162.0.8232.0, 60 frames of 607 232 B, 20 Mbit/s server to client; one emulator, one runner; behaviour, no phone time.
+
+**Counted**: a try is void when its start is not Wi-Fi in 90 s, the page is never ready, or a cut is missing (by_case.py's
+rules). A try **fails** when the page has fewer frames whole than its cycle or is not done in 120 s.
+
+**Predictions**:
+
+* The fix: **0 failed tries** in both cycles. Any failed fix try refutes it. Its wait at the change (by_case.py's
+  `wait_at_change`) is about the drop, 15–45 s (*theory*: the drop's 20 s less what Android's own move to cellular cuts,
+  plus the throttle's delay after about 20 refused dials, up to about 20 s), so done well inside 120 s.
+* The release: fails as in §9 there, most fills and some reads (12 of 14 and 5 of 14 then). Fewer failures do not refute
+  the fix; they would say Android moved the default to cellular sooner in this run.
+
+### Results, 2026-12-26 (*measured*)
+
+Run 51922837107 at `9416ca18a`, as registered at `85aae7fb3` (a dry run of two rounds, 51920366687, ran first and
+changed nothing). Fixtures as the protocol names them: WebView 162.0.8232.0 on `sdk_gphone64_x86_64`
+`BE2A.250530.026.F3`, the probe `d35418e5…`, the cutter `c73a9c50…`, the series `96c8bf86…`. Rows:
+[`raw/a-frame-lost-in-an-outage/owed-past-redials-51922837107-9416ca18a/`](raw/a-frame-lost-in-an-outage/owed-past-redials-51922837107-9416ca18a/)
+(`tries.jsonl`, `read.jsonl` from `pages.py read`, `rows/`); logcat and the emulator's log are in the run's artifact.
+
+**Voids**: 10 of 60, each "start not WIFI in 90 s" (rounds 8 and 9 whole, one try of round 10): Android kept Wi-Fi off
+the default after a drop, as in §9 there.
+
+| cycle | variant | tries | failed | why | wait at the change, median (range), s |
+| --- | --- | --- | --- | --- | --- |
+| read | release | 13 | **6** | 22–37 of 40 frames whole | 20.1 (20.1–20.1) |
+| read | fix | 13 | **0** | — | 20.1 (17.9–22.5) |
+| fill | release | 13 | **10** | not done in 120 s | 20.2 (13.4–20.4) |
+| fill | fix | 12 | **0** | — | 18.1 (17.5–23.3) |
+
+**Verdict** (scope: this emulator, one runner, the lab's page, a silent Wi-Fi of 20 s with mobile data up): **the fix
+ends every try**, 0 of 25 failed where the release failed 16 of 26. Both predictions hold: the release failed as it did
+in §9 there (12 of 14 fills and 5 of 14 reads then, 10 of 13 and 6 of 13 now), and every fix try finished with every
+frame, its wait within the predicted 15–45 s. The waits of the release's tries that finished are not a comparison: they
+are only the tries Android or the drop's end rescued before the sixth dial.
+
+**How the fix got through** (*measured*, from the page's events): 6 to 11 dials a try (median 10). In a fill, the
+first two to four re-dials took up to 4 s each, the browser ending a handshake into the silent path itself. After that, dials were
+refused within 0.05–0.46 s and started 1 s apart, until one opened when Wi-Fi came back or Android moved the default:
+1 or 2 resumes a try. The release stopped after the sixth re-dial. The throttle's delay did not show at these counts.
+
+**Where the host saturates**: not read; the runner's CPU was not sampled. The shaped 20 Mbit/s link binds every fill.
+Nothing here is claimed for a phone, a real radio, an outage longer than 20 s (the dials' cost there is the theory
+above), or the product's viewer. The viewer already asked a lost frame again (shape A), so its reader lost no frame
+for good before this change either. What changes for that reader is that nothing is failed and re-wanted, and the
+downloader dials on its own (*by reading*).
+
+**For the owner, in plain words**: when Wi-Fi goes quiet without the phone noticing and mobile data is still there, the
+page used to try six times in about ten seconds and then give up on every image it was still fetching. The lab's page
+then never got them, even after Wi-Fi came back. Now it keeps trying about once a second, and it gets every image
+within a few seconds of a network working again. On this emulator it lost nothing in 25 tries, where the old page
+lost images in 16 of 26. On a network that never comes back, the page now waits, showing what it already has, and
+keeps trying until the reader leaves. The browser itself slows the tries down the longer the outage lasts.

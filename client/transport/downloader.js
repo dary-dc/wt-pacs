@@ -26,7 +26,7 @@ let session = null;
  * docs/adr/client-window-depth.md
  */
 let cfg = { decoders: Math.min(3, navigator.hardwareConcurrency || 3), decode: true, perDecoder: 2, survival: true, askDepth: 4 };
-/** ms, and how many re-dials. `cfg.survival` as an object overrides them; `false` turns all but `decodeMs` off. */
+/** ms, and the tries of a first dial and of an idle re-dial. `cfg.survival` as an object overrides them; `false` turns all but `decodeMs` off. */
 // A decode deadline firing `frozenMs` late found this thread stopped (a hidden page): docs/reviews/hidden-page-decode.md
 const deadlines = { stallMs: 3000, redialMs: 1000, tries: 6, dialMs: 5000, decodeMs: 10_000, frozenMs: 1000 };
 /** A frame lost with its decoder this many times fails by name. docs/ARCHITECTURE.md §The downloader */
@@ -45,8 +45,6 @@ let spawned = 0;
 /** The session's identity: `+1` when one is declared dead, so its callbacks become no-ops. */
 let epoch = 0;
 let resuming = null;
-/** Re-dials since a frame arrived or an idle re-dial opened: a session that dies before delivering spends them too. */
-let redials = 0;
 /** Epoch ms of each resume and each recycle, answered in `telemetry`. */
 const resumedAt = [];
 const recycledAt = [];
@@ -258,7 +256,7 @@ function record(index, priority, askMs) {
 /** A frame's bytes are here: straight to the consumer, or into the queue for a decoder. */
 function arrived(index, frame) {
   boot.firstIn ??= now();
-  redials = 0;
+  redialledAt = -Infinity;
   wanted.delete(index);
   arrivals.bytes += frame.bytes.length;
   arrivals.frames += 1;
@@ -626,7 +624,7 @@ function watch() {
   clearTimeout(stall);
   stall = null;
   if (!cfg.survival || !session) return;
-  if (wanted.size === 0 && owedAsks().length === 0) return void (owedSince = 0);
+  if (!anythingOwed()) return void (owedSince = 0);
   owedSince ||= performance.now();
   const heardAt = session.stats().lastByteAt ?? 0;
   if (heardAt) quietMs = deadlines.stallMs;
@@ -660,6 +658,8 @@ function sessionEnded(s) {
 
 const owedAsks = () =>
   [...records].filter(([, r]) => r.state === "wire" && r.priority === "ask").map(([i]) => i);
+
+const anythingOwed = () => wanted.size > 0 || owedAsks().length > 0;
 
 const reaskOwed = () => { for (const i of owedAsks()) ask(i, session); };
 
@@ -705,31 +705,31 @@ function networkChanged() {
   watch();
 }
 
-/** A new session, then exactly what the records still owe: nothing that arrived is asked twice. `idle` dials even when nothing is owed. */
+/** When the last re-dial started; none since a frame arrived. */
+let redialledAt = -Infinity;
+
+/** A new session, then exactly what the records still owe: nothing that arrived is asked twice. `idle` dials `tries` times even when nothing is owed.
+ *  What is owed is dialled for until it comes, never failed: docs/ARCHITECTURE.md §Re-dial and re-issue. */
 async function resume(idle) {
   clearTimeout(stall);
   retire();
   session = null;
   networkMoved = false;
   dialling = null;
-  while (redials < deadlines.tries) {
-    if (closed || (!idle && wanted.size === 0 && owedAsks().length === 0)) return;
-    redials += 1;
-    const dialledAt = performance.now();
+  for (let n = 0; ; n++) {
+    // Re-dials start `redialMs` apart until a frame arrives, a session that opens and dies before one included. docs/transport/evidence/redial-after-a-drop.md §4
+    const wait = deadlines.redialMs - (performance.now() - redialledAt);
+    if (wait > 0) await sleepUnlessNetwork(wait);
+    if (closed || !(anythingOwed() || (idle && n < deadlines.tries))) return;
+    redialledAt = performance.now();
     try {
       await connect();
-      if (idle) redials = 0;
       reaskOwed();
       return void resumedAt.push(now());
     } catch {
-      // Tries start `redialMs` apart: a dial the browser held that long is tried again at once. docs/transport/evidence/redial-after-a-drop.md §4
-      await sleepUnlessNetwork(deadlines.redialMs - (performance.now() - dialledAt));
+      /* the next turn waits out the rest of `redialMs` */
     }
   }
-  redials = 0;
-  const reason = "the session was lost and could not be re-dialled";
-  for (const i of [...wanted]) fail(i, reason, true);
-  for (const [i, rec] of [...records]) if (rec.state === "wire") fail(i, reason, true);
 }
 
 function onDone(d) {
