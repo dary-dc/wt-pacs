@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-26 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
+Last verified 2026-12-25 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
 `LINE-DOCS-CLIENT/map.md`, `CLIENT-TRIM/map.md` or `CLIENT-TRIM-FIX/map.md`. The product:
 [`ARCHITECTURE.md`](../ARCHITECTURE.md) §The product; [the design](../client/design.md) and its open questions; the findings: [`evidence/`](../client/evidence/).
 
@@ -27,7 +27,7 @@ Outside `claude/release-v0`, waiting on the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 12-25: gathers 7, 9, 10 in the release (#854, #892, #912); #839 reverted, open.
 12-26, gather 11: #911 (decoder threads lab-only), #903 (page failures: 7 fixed), #902 (three pages corrected), #919 (schema 7's `where`, held in CI by `jumps.py`).
-12-26, gather 12: #930 (page failures: 2 more, a refusal before the picture and a missing pair), #979 (what is owed never failed by the re-dials), #924 (no type: `online` and a return count as a switch).
+12-26, gather 12: #930 (page failures: 2 more, a refusal before the picture and a missing pair), #924 (no type: `online` and a return count as a switch); #979 out (its contract's survival clauses red).
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751), gather 5.
@@ -49,7 +49,6 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
 | PR | what |
 | --- | --- |
-| #979 | what is owed never failed by the re-dials | in gather 12 |
 | #822 | a dial's run issued once; review owed |
 | #808 | cine's paints kept only for a lab; review owed |
 | #774 | the next run once a run's frames land; rerun 12-23, review owed |
