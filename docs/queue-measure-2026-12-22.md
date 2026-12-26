@@ -48,6 +48,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | HOST-SERVES-THE-PROBE-PAGE-FIX-REVIEW | 12-26 13:30 | HOST-SERVES-THE-PROBE-PAGE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-30 20:00 |
 | CALLBACK-APP-START-LINE-REVIEW | 12-25 21:45 | CALLBACK-APP-START-LINE done | blind, §Reviews; not merged | 12-30 20:00 |
 | FRAME-BUFFER-REUSE-THEORY-REVIEW | 12-25 22:00 | FRAME-BUFFER-REUSE-THEORY done | blind, §Reviews; not merged | 12-30 20:00 |
+| FRAME-BUFFER-REUSE-THEORY-FIX (appended by FRAME-BUFFER-REUSE-THEORY-REVIEW, 12-26: the first pass past the window is decode-paced on fast links) | 12-26 13:30 | — | on `claude/frame-buffer-reuse`, PR 987 updated; theory, nothing run | 12-29 20:00 |
+| FRAME-BUFFER-REUSE-THEORY-FIX-REVIEW | 12-26 13:30 | FRAME-BUFFER-REUSE-THEORY-FIX done | blind, §Reviews; not merged | 12-29 23:00 |
 | SERVER-CPUS-BY-LOAD-REVIEW | 12-25 22:20 | SERVER-CPUS-BY-LOAD done | blind, §Reviews; not merged | 12-30 20:00 |
 | CLEAN-UPS-OF-THREE-REVIEW | 12-25 22:20 | — | blind, §Reviews; not merged | 12-30 20:00 |
 | COPIES-SOCKET-TO-SCREEN-FIX-REVIEW | 12-26 01:30 | COPIES-SOCKET-TO-SCREEN-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
@@ -11728,3 +11730,22 @@ behaviour only. `relay_checks.sh` whole, its mutants redone. The two trials' min
 ### APP-RELAY-ONE-ENDPOINT-REVIEW (2026-12-26)
 
 Blind, §Reviews: one way to dial is left, both studies' checks ran on the joined relay, no earlier number restated as the joined relay's.
+
+### FRAME-BUFFER-REUSE-THEORY-FIX (appended 2026-12-26, from FRAME-BUFFER-REUSE-THEORY-REVIEW)
+
+*Plan.* Decided: `frame-memory-ownership.md` §Reusing a let-go frame's buffer corrected in place on `claude/frame-buffer-reuse`
+(PR 987), theory only, nothing built or run. B1 (`docs/queue/FRAME-BUFFER-REUSE-THEORY-REVIEW/findings.md`): the row "scroll
+past the window, first pass" and the verdict's "every first pass ... untouched" hold on cellular p50-p90 only; at
+`link-conditions.md`'s Wi-Fi p90 (468 world), US Wi-Fi median and up and US cellular p90, `dbts_b1`'s 2.15 MB frame comes in
+28-44 ms against 36-50 ms of decode, so the first pass is decode-paced. Simplest first: split the row by link, with the links
+at which each holds (*derived*), and restate the verdict under the brief's rule as written (the crossing band is unchanged; say
+whether a first pass makes it a common gesture and whether the reopening cell changes). In the same sections, one sentence each:
+m1 (WebCodecs' fresh `copyTo` buffer), m4 (the warm kept buffer makes 1.205 ms an upper bound at 4 MB), m5 (no cache copy on a
+re-scroll: 1.340 and 1.226), m6 (the cell names Chromium on Android; WebKit untraced), m7 (a frame queued for its first paint is
+not handed back). design.md's line and design.html only if the verdict moves. Checked by: every changed number recomputed and
+labelled; the plain-prose paragraph rewritten to match.
+
+### FRAME-BUFFER-REUSE-THEORY-FIX-REVIEW
+
+Blind, §Reviews: B1 closed with the links each row holds at, the verdict restated under the brief's rule, the minors taken or
+answered, nothing else changed. Not merged.
