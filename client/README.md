@@ -489,8 +489,8 @@ that did not decode). Either way the consumer gets `onError({ frameIndex, reason
 a fill frame or a rejected promise for an asked one, so a fill that lost a frame cannot report
 itself complete. A session that **dies** mid-fill is the third way to lose a frame: the transport
 names every index the fill still owed, and — corrected 2026-09-22 — this worker resumes on that
-list rather than failing the run, and fails it only once the re-dials have run out (§A session that
-dies is resumed). Neither check sees a codestream the server truncated *before* framing it; the
+list rather than failing the run, ~~and fails it only once the re-dials have run out~~ and never fails it for the
+re-dials (*changed 2026-12-26*, §A session that dies is resumed). Neither check sees a codestream the server truncated *before* framing it; the
 harness's per-frame `.sha256` is what sees that.
 
 **A frame says whether it is exact.** Given the series' digests — `opts.digests`, the metadata's
@@ -504,8 +504,8 @@ only if that matches, with `info.mismatchOn` naming the route that missed; other
 A frame the downloader could not deliver (a refusal, a decoder that threw, a decoder lost `ATTEMPTS` times) or the
 controller refused (a depth cut's frame at another depth) is **withheld** for the session: the store keeps it out of
 every later want, a step onto it asks nothing, and in its place the canvas is cleared, never the previous slice's
-picture (`view/controller.test.mjs`; RESULTS-BRIEF §8.1). A lost ask (the session gone and its re-dials failed, or a
-command's own re-dial after a closure failed; the downloader's `failed` message marked `lost`) is asked once more first: the view wants it again;
+picture (`view/controller.test.mjs`; RESULTS-BRIEF §8.1). A lost ask (~~the session gone and its re-dials failed, or~~ a
+command's own re-dial after a closure failed, *corrected 2026-12-26*: an owed ask now outlasts the re-dials; the downloader's `failed` message marked `lost`) is asked once more first: the view wants it again;
 lost a second time, it is withheld. The browser side of a withheld frame
 (the painters' null frame, the page's `withheld` handler) has no browser test yet. The words for it on screen are
 the `frame-integrity` decision page's; until then the status line names the failure and the mark and label are blank.
@@ -523,8 +523,10 @@ session is re-dialled, the wait doubling after each re-dial it caused, and exact
 still owe is issued on the new one — the fill's remainder as a run and any outstanding ask again, with
 nothing that arrived re-fetched and nothing re-decoded. A resume is the same request, so the page's waiters and records stay valid and the only thing it is
 told is when each resume happened, as `telemetry()`'s `resumedAt` (`null`, with `arrivals`, once the client has closed). `survival: false` turns it off; an object overrides
-`{ stallMs: 3000, redialMs: 1000, tries: 6, dialMs: 5000 }`, where the tries start `redialMs` apart and `tries` counts the re-dials since a
-frame last arrived, so sessions that are accepted and never deliver end in the owed frames named. A dial whose `ready` has not settled by
+`{ stallMs: 3000, redialMs: 1000, tries: 6, dialMs: 5000 }`, where the re-dials start `redialMs` apart until a frame arrives and go on
+while anything is owed, refused or accepted and silent alike; `tries` bounds only a first dial and an idle re-dial (*changed 2026-12-26*:
+~~`tries` counts the re-dials since a frame last arrived, so sessions that are accepted and never deliver end in the owed frames
+named~~, which lost a fill at a Wi-Fi gone silent, [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) §Re-dial and re-issue). A dial whose `ready` has not settled by
 `dialMs` is closed and counts as a failed try, the first dial included. Given `transportFile`, the transport file's
 absolute URL (the viewer's), every dial after the first reads it again and dials the URL and hash it names, so an open
 page follows a server restarted on a new certificate ([`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) §An open page
@@ -538,8 +540,8 @@ on the session for 15 s, restarted by every byte (the consumer's close deadline 
 act on bytes already in hand). The waiter was the one that could fail an open session's ask outright:
 once three silences had doubled `stallMs` past 15 s, it fired first and the ask failed with re-dials
 left. **It is now silence like the stall's**: both WebTransport clients reject it as `FrameTimeoutError`
-and the downloader resumes the ask on a new session, failing it only when `tries` runs out
-(`downloader.test.mjs`; the contract clause names it; each mutation caught). Measured by the ask-deadline
+and the downloader resumes the ask on a new session, ~~failing it only when `tries` runs out~~ never failing it for the
+re-dials (*changed 2026-12-26*; `downloader.test.mjs`; the contract clause names it; each mutation caught). Measured by the ask-deadline
 measurement on the lossy-link total-time harness ([`lab/av1/delivery/total-time`](../lab/av1/delivery/total-time/README.md),
 queue row ASKDEADLINE): the 10-bit
 volume as HTJ2K, 4 frames filled then 8 asked one at a time, 20 Mbit and `lte-good` clean, 2 % and 5 %
@@ -576,8 +578,8 @@ reached now has one that fails on its mutant (`dispatch-rig.ts` unless named; th
 | a lost decoder fails the start only when none is left | `aDecoderLostBeforeTheDialDoesNotFailTheStart` | `lose()` reports every loss |
 | a failed ask on a closed session resumes it | `anAskAloneOnAClosedSessionIsReasked` | the ask fails |
 | silence condemns a session owing only an ask | `aSilentSessionOwingAnAskIsRedialled` | only a fill counts |
-| spent re-dials fail the owed asks too | `whenTheRedialsRunOutAnOwedAskIsNamed` | only the fill is named |
-| spent re-dials are given back | `theRedialsAreGivenBackOnceSpent` | the next death fails at once |
+| ~~spent re-dials fail the owed asks too~~ owed frames and an owed ask outlast failing dials, `redialMs` apart (*changed 2026-12-26*) | `whatAFillOwesOutlastsFailingDials`, `anOwedAskOutlastsFailingDials`, `aSessionThatNeverDeliversIsRedialledUntilOneDoes` | the failure after `tries` restored, within a resume and across them; no wait between dials |
+| ~~spent re-dials are given back~~ (*removed 2026-12-26*: no re-dial is spent while anything is owed) | ~~`theRedialsAreGivenBackOnceSpent`~~ | |
 | an option passed as `undefined` keeps its default | `anUndefinedOptionKeepsItsDefault` | survival switched off |
 | only a dial that never settles is retried at start | `aRefusedFirstDialFailsAtOnce` | a refusal is retried |
 | a command waits for a resumption under way | `aCommandDuringAResumeDialsNoSessionOfItsOwn` | dials beside it |
