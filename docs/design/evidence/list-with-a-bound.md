@@ -434,7 +434,10 @@ series 8 frames, 17.0 MB, in each case); the page closed it and dialled again 1 
 picture at 8.3–8.6 s instead of 1.9 s (7.4–7.6 s on SMALL), the window's fill at 19.8–20.1 s instead of 13.4 s. By §5 that is a **stall and a
 first picture more than one RTT later**, for L, LR and R, which the tally rule hid by leaving the visits out. Why `ready`
 is late in exactly these arms is **not shown**: their opening (`?want=` for L and LR, the trial's build) or their ranks
-(R's and LR's are above 0, the session's own streams' priority) are the candidates, theory only. Re-checked for losing to
+(R's and LR's are above 0, the session's own streams' priority) are the candidates, theory only. *Corrected 2026-12-26* by
+[`list-opening-redials.md`](list-opening-redials.md): the ranks, shown by the server's trace (the 200 queued at quinn's 0
+behind the opening's frames ranked above it, L's walk at the asks' rank included), and r150 is not spared (7 second dials
+in 39 visits there on the tree before the repair); repaired by ranking the session's stream first. Re-checked for losing to
 the build: it is the build's (the dial deadline is the product's, the opening that trips it the trial's), so it is named
 and not counted toward the verdict below, which stands without it.
 

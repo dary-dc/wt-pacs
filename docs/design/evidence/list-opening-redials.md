@@ -92,3 +92,49 @@ not counted.
 
 **Limits, said.** One container, a userspace relay, headless Chromium, one series of 2 MB frames, no loss: a lost 200 is
 argued (its bytes keep the stream's rank, `i32::MAX`), not run. No time here is a phone's.
+
+## 4 · Results (2026-12-26), the verdict, its scope
+
+Run as §3 pre-registered (`ee72bcbd3`, before any counted row), on `claude/list-opening-redials`; the repaired binary
+built from that commit, the mutant (`-before`) from `aedff3378`, the same tree without the patch. Rows:
+[`redial-fix.jsonl`](../../../lab/want-message/rows/redial-fix.jsonl) (set 1, 159 of 160 visits: the last, R at r150 in
+round 19, was cut by the session's job limit, named) and [`redial-fix-w.jsonl`](../../../lab/want-message/rows/redial-fix-w.jsonl)
+(set 2). Each visit's `dials` and `firstPicture` give every number below. One visit VOID (W-before, r150; it dialled once),
+not counted. **Measured.**
+
+| arm, link | visits | second dials | first picture, median (range), ms, one dial |
+| --- | ---: | ---: | --- |
+| W, the repair, r40 | 20 | **0** | 1 929 (1 895–1 995) |
+| W, the repair, r150 | 20 | **0** | 5 437 (4 923–5 495) |
+| R, the repair, r40 | 20 | **0** | 1 923 (1 888–2 001) |
+| R, the repair, r150 | 19 | **0** | 5 348 (5 088–5 585) |
+| W-before, the mutant, r40 | 20 | **5** (8.4–8.5 s to the first picture) | 1 922 (1 900–1 978) |
+| W-before, the mutant, r150 | 19 | **3** (11.7–12.0 s) | 5 228 (4 876–5 483) |
+| R-before, the mutant, r40 | 20 | **7** (8.3–8.5 s) | 1 923 (1 890–2 008) |
+| R-before, the mutant, r150 | 20 | **4** (11.5–12.1 s) | 5 298 (5 104–5 463) |
+
+**Predictions.** (a) holds on set 1: no second dial with the repair in 79 visits. (b) holds: the mutants dialled twice in
+19 of 79, at both links. (c) holds: with the repair, one dial's first picture is within 1.2 % of A4's at r40 (median 1 906,
+`rows/bounded-second.jsonl`) and 2.2 % at r150 (5 323), W against A4. If the repair did nothing, 79 visits with none at the mutants'
+rate of 24 % has a chance of about 4 × 10⁻¹⁰ (derived, 0.76⁷⁹).
+
+**r150, corrected.** `list-with-a-bound.md` §8 found no second dial at r150; here the mutants dialled twice there 7 times
+in 39. The cause is one (§2); why those rows had none at r150 is not shown (the arms there were the same flags; no row
+records the race's sides).
+
+**Verdict, its scope.** The cause is **the server's order, not the rig and not the list**: the 200 that `ready` waits for
+queued at quinn's 0 behind the opening's frames ranked above it. Ranking the session's own stream first repairs it: no
+second dial with the repair, in either list arm, at either round trip, against one visit in four without it. Loss 1 is
+**repaired**, and the repair joins the proposal. Scope: one container, a userspace relay at 20 Mbit/s without loss,
+headless Chromium, one series of 2 MB frames, cell JUMP (the fault is at the opening, before any gesture); a lost 200
+is argued, not run.
+
+## 5 · For the owner
+
+When the viewer opens a study, the browser waits for one short reply from the server, "yes, you are connected", before
+it shows anything. In the new ordering we were trying, the server sent the images it was asked for with a higher
+priority than that reply, and the network library always sends the highest priority first. So, about one time in four,
+the reply sat behind 17 MB of images; the browser gave up after 5 seconds and connected again, and the first image
+came at 8 to 12 seconds instead of 2 to 5. The fix is three lines: the reply now always goes first. With it, 159 openings
+showed no second connection; without it, 19 of 79 did. What ships today never ranked an image above that reply, so it was
+not affected; the fix is in its build anyway, at no cost.
