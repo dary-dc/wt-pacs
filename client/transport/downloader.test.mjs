@@ -122,60 +122,38 @@ async function aCutAtTheSessionsEndIsAskedAgain() {
 }
 await aCutAtTheSessionsEndIsAskedAgain();
 
-/** An ask whose session is lost and whose re-dials all fail is failed as lost, so the view asks it again while it wants it. */
-async function aRedialThatFailsIsLost() {
+/** Frames owed when the network goes quiet stay owed until a dial opens, however many fail first: an ask and a fill whose
+ *  dials fail for 15 times `redialMs`, past the six tries, all arrive once, none failed. Mutant: the owed failed once the tries are spent. */
+async function framesOwedThroughFailingDialsAllArrive() {
+  const frame = (i) => ({ frameIndex: i, bytes: new Uint8Array(4), timing: {} });
+  const fill = (from, to, onFrame) => { for (let i = from; i <= to; i++) onFrame(frame(i)); };
   let dials = 0;
+  let darkUntil = Infinity;
   globalThis.fakeTransport = {
-    connect: async () => {
-      if (++dials > 1) throw new Error("no route");
-      return {
-        requestFrame: (i) => Promise.reject(Object.assign(new Error(`timeout waiting for frame ${i}`), { name: "FrameTimeoutError" })),
-        stats: () => ({ closed: null, lastByteAt: performance.now() }),
-        fillFrames() {},
-        endStream: async () => {},
-        close() {},
-      };
+    connect: async (_url, _hash, options) => {
+      const dial = ++dials;
+      if (dial === 1) return { requestFrame: () => new Promise(() => {}), stats: () => ({ closed: null, lastByteAt: 0 }), fillFrames() {}, endStream: async () => {}, close() {} };
+      if (performance.now() < darkUntil) throw new Error("Opening handshake failed");
+      if (options.fill) setTimeout(() => fill(options.fill.from, options.fill.to, options.fill.onFrame));
+      return { requestFrame: async (i) => frame(i), stats: () => ({ closed: null, lastByteAt: performance.now() }), fillFrames: fill, endStream: async () => {}, close() {} };
     },
   };
-  // Its own URL: a data: module is cached by URL, and the one above binds the transport that answers.
-  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // redial-fails`;
+  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // owed-through-failing-dials`;
   posted.length = 0;
-  await import("./downloader.js?redial-fails");
-  await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, survival: { stallMs: 60_000, redialMs: 1, tries: 2 } } } });
+  await import("./downloader.js?owed-through-failing-dials");
+  await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, survival: { stallMs: 20, redialMs: 10, tries: 6 } } } });
   await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
-  await onmessage({ data: { kind: "ask", index: 0 } });
-  for (let n = 0; n < 50 && !posted.some((m) => m.kind === "failed"); n++) await new Promise((r) => setTimeout(r, 10));
-  const f = posted.find((m) => m.kind === "failed" && m.index === 0);
-  check(f?.lost === true, `a frame failed by re-dials run out is marked lost (${JSON.stringify(f)})`);
+  darkUntil = performance.now() + 150;
+  void onmessage({ data: { kind: "ask", index: 0 } });
+  void onmessage({ data: { kind: "want", indices: [1, 2, 3] } });
+  const arrived = () => new Set(posted.filter((m) => m.kind === "frame").map((m) => m.index));
+  for (let n = 0; n < 100 && arrived().size < 4; n++) await new Promise((r) => setTimeout(r, 10));
+  const failed = posted.filter((m) => m.kind === "failed");
+  check(failed.length === 0, `no owed frame is failed while dials fail (${JSON.stringify(failed)})`);
+  check([0, 1, 2, 3].every((i) => arrived().has(i)) && posted.filter((m) => m.kind === "frame").length === 4, `every owed frame arrives once, after ${dials} dials (${[...arrived()]})`);
+  check(dials > 2 + 6, `the dials go on past the six tries (${dials} dials)`);
 }
-await aRedialThatFailsIsLost();
-
-/** Wanted frames still owed when the re-dials run out are failed as lost, as an owed ask is. */
-async function aWantOwedWhenRedialsRunOutIsLost() {
-  let dials = 0;
-  globalThis.fakeTransport = {
-    connect: async () => {
-      if (++dials > 1) throw new Error("no route");
-      return {
-        requestFrame: () => new Promise(() => {}),
-        stats: () => ({ closed: null, lastByteAt: 0 }),
-        fillFrames() {},
-        endStream: async () => {},
-        close() {},
-      };
-    },
-  };
-  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // fill-redial-fails`;
-  posted.length = 0;
-  await import("./downloader.js?fill-redial-fails");
-  await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, survival: { stallMs: 20, redialMs: 1, tries: 2 } } } });
-  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
-  await onmessage({ data: { kind: "want", indices: [1, 2] } });
-  for (let n = 0; n < 100 && posted.filter((m) => m.kind === "failed").length < 2; n++) await new Promise((r) => setTimeout(r, 10));
-  const fs = [1, 2].map((i) => posted.find((m) => m.kind === "failed" && m.index === i));
-  check(fs.every((f) => f?.lost === true), `wanted frames failed by re-dials run out are marked lost (${JSON.stringify(fs)})`);
-}
-await aWantOwedWhenRedialsRunOutIsLost();
+await framesOwedThroughFailingDialsAllArrive();
 
 /** An ask and a want sent after the session closed re-dial; a dial that fails fails their frames as lost, not refused. */
 async function aCommandsOwnRedialThatFailsIsLost() {
@@ -2585,16 +2563,35 @@ async function aRunOfFailedIdleDialsEnds() {
 }
 await aRunOfFailedIdleDialsEnds();
 
-/** A re-dial that opens but whose session dies before a frame still spends the budget, so the ask fails as lost. Mutant: every successful re-dial gives the budget back, idle or not. */
-async function sessionsDyingBeforeAFrameStillSpendTheBudget() {
+/** Sessions that open and die before a frame are dialled again `redialMs` apart, not in a
+ *  loop, and the ask stays owed. Mutant: the wait only after a dial that failed. */
+async function sessionsDyingBeforeAFrameAreDialledApart() {
   const timedOut = (i) => waitMs(5).then(() => Promise.reject(Object.assign(new Error(`timeout waiting for frame ${i}`), { name: "FrameTimeoutError" })));
-  const w = await changeWorld("redial-dying", {}, async () => ({ ...alive(false), requestFrame: timedOut }), "wifi");
+  const w = await changeWorld("redial-dying", { survival: { stallMs: 60_000, redialMs: 40 } }, async () => ({ ...alive(false), requestFrame: timedOut }), "wifi");
   await onmessage({ data: { kind: "ask", index: 0 } });
-  for (let n = 0; n < 50 && !posted.some((m) => m.kind === "failed"); n++) await waitMs(10);
+  await waitMs(400);
   const failure = posted.find((m) => m.kind === "failed" && m.index === 0);
-  check(failure?.lost === true && w.dials.length === 7, `the ask fails as lost after six re-dials (${w.dials.length} dials, ${failure?.reason})`);
+  check(!failure && w.dials.length >= 5 && w.dials.length <= 12, `400 ms of sessions dying, dials 40 ms apart, the ask not failed (${w.dials.length} dials, ${failure?.reason})`);
+  await onmessage({ data: { kind: "close" } });
 }
-await sessionsDyingBeforeAFrameStillSpendTheBudget();
+await sessionsDyingBeforeAFrameAreDialledApart();
+
+/** A frame arriving ends the spacing: a session that delivered and then died is dialled again at once. Mutant: the spacing kept across a frame. */
+async function aFrameEndsTheSpacing() {
+  const timedOut = (i) => waitMs(5).then(() => Promise.reject(Object.assign(new Error(`timeout waiting for frame ${i}`), { name: "FrameTimeoutError" })));
+  const at = [];
+  const w = await changeWorld("redial-after-a-frame", { survival: { stallMs: 60_000, redialMs: 300 } }, async (n) => {
+    at.push(performance.now());
+    return { ...alive(true), requestFrame: (i) => (n === 2 && i === 0 ? Promise.resolve({ frameIndex: i, bytes: new Uint8Array(4), timing: {} }) : timedOut(i)) };
+  });
+  await onmessage({ data: { kind: "ask", index: 0 } });
+  await landed(0);
+  await onmessage({ data: { kind: "ask", index: 1 } });
+  await waitMs(100);
+  check(w.dials.length >= 3 && at[2] - at[1] < 100, `after a frame, the re-dial is at once, not 300 ms after the last (${w.dials.length} dials, ${(at[2] - at[1]).toFixed(0)} ms)`);
+  await onmessage({ data: { kind: "close" } });
+}
+await aFrameEndsTheSpacing();
 
 /** `online` on a new type dials as `change` does; `offline` only watches. Mutants: `online` back to watch; `offline` given the dial. */
 async function onlineDialsAndOfflineDoesNot() {
@@ -2934,5 +2931,5 @@ async function aLostExactAskIsAskedAgain() {
 }
 await aLostExactAskIsAskedAgain();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, a run waiting on a dial issued once, the decoder pool, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, a landed frame not asked again, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the lab's stamps on the telemetry, none on a frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, a cache that cannot open, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: dialled while the session is open, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, nothing on an unknown type, only on a new network, a network's arrival ending the wait after a refused dial, the transport file read after a failed dial and not waited on, the first dial's WebSocket URL and a re-dial keeping exact=, a lost exact ask asked again, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, a refused IndexedDB, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run, an exact entry asked beside the fill, an exact frame kept and read again, a session's end heard once: ok");
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, frames owed through failing dials all arriving, a frame ending the re-dials' spacing, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, a run waiting on a dial issued once, the decoder pool, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, a landed frame not asked again, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the lab's stamps on the telemetry, none on a frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, a cache that cannot open, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: dialled while the session is open, idle too, every idle change, a dead network's dials ending, sessions dying before a frame dialled apart, on online not offline, nothing on an unknown type, only on a new network, a network's arrival ending the wait after a refused dial, the transport file read after a failed dial and not waited on, the first dial's WebSocket URL and a re-dial keeping exact=, a lost exact ask asked again, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, a refused IndexedDB, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run, an exact entry asked beside the fill, an exact frame kept and read again, a session's end heard once: ok");
 process.exit(failed ? 1 : 0);

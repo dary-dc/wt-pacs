@@ -43,6 +43,7 @@ on threads ([`../native/README.md`](../native/README.md) §Built). The page's co
 ## Rules
 
 * One owner per frame: the downloader owns what is owed (asked, in flight, decoding, unacked), the store what is held; it changes owner at the ack.
+* What is owed when a session is lost stays owed until a dial opens: the re-dials never fail it ([evidence](evidence/a-frame-lost-in-an-outage.md) §Owed past the re-dials, *measured* 2026-12-26 on an emulator).
 * No frame is lost silently: a crash, an unreadable delivery or a decode that never returns ends in a re-decode or a loud failure.
 * A group broken mid-way (G > 1: its decoder lost, a decode failed) is decoded again from its keyframe on a new decoder, once a group a visit: [`../reviews/hidden-page-decode.md`](../reviews/hidden-page-decode.md) §3.
 * The controller decides what is wanted; the store decides from where; only the store sends the view's downloader a want (the controller asks the exact frame itself, `#fetchExact`, as entry `N + i` of the same downloader, and reads the counters for `?telemetry=1`).
