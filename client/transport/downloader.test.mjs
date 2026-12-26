@@ -3038,6 +3038,33 @@ async function aCommandsSessionDuringTheFirstDialsWaitIsTheOne() {
 }
 if (process.env.DEFECTS) await aCommandsSessionDuringTheFirstDialsWaitIsTheOne();
 
+/** A `change` while a command's dial hangs on the old network dials the new one within `redialMs` and serves the ask on it,
+ *  not after the hanging dial settles; that dial's session, when it lands, is closed. Mutant: the change joins the dial under way. */
+async function aChangeDuringAHangingDialDialsTheNewNetwork() {
+  const redialMs = 50;
+  let free = () => {};
+  const closing = { closed: null };
+  const w = await changeWorld("change-during-hanging-dial", { survival: { stallMs: 60_000, redialMs } }, async (n) => {
+    if (n === 2) await new Promise((r) => { free = r; });
+    return n === 1 ? { ...alive(true), stats: () => ({ closed: closing.closed, lastByteAt: 0 }) } : alive(true);
+  }, "wifi");
+  closing.closed = "the server went (code 0)";
+  void onmessage({ data: { kind: "ask", index: 0 } });
+  await waitMs(10);
+  const changedAt = performance.now();
+  w.change("cellular");
+  await landed(0);
+  const servedWhileHanging = posted.some((m) => m.kind === "frame" && m.index === 0);
+  check(w.dials.length === 3 && w.dialledAt[2] - changedAt < redialMs, `the new network dialled within redialMs (${w.dials.length} dials, ${(w.dialledAt[2] - changedAt).toFixed(0)} ms)`);
+  check(servedWhileHanging, "the ask was served while the old network's dial still hung");
+  free();
+  await waitMs(20);
+  const unclosed = w.dials.map((_, i) => i + 1).filter((n) => !w.closedAt.some(([c]) => c === n));
+  check(unclosed.join() === "3", `the hanging dial's session closed when it landed: sessions ${unclosed} are open`);
+  await onmessage({ data: { kind: "close" } });
+}
+await aChangeDuringAHangingDialDialsTheNewNetwork();
+
 /** An exact frame its decoder fails is failed to the consumer by name, whatever the view's group length, and the exact
  *  decoder goes on taking exact frames: the view's groups are not the exact frames', each a keyframe of its own. */
 async function aFailedExactFrameIsFailedNotStranded() {
