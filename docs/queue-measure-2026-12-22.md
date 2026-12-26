@@ -105,6 +105,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | OPEN-PRS-AFTER-GATHER-13-REVIEW | 12-27 00:15 | OPEN-PRS-AFTER-GATHER-13 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
 | SAFARI-HOLD-WITHOUT-OUR-CODE (the app-routes session, 12-26: every page that held used our own painter; is the fault ours?) | 12-26 17:50 | — | `docs/client/evidence/safari-hold-whose-fault.md` on `claude/safari-hold-whose-fault` from `claude/safari-bitmap-handoff`, a draft PR into it; CI on macOS and iOS simulator | 12-28 04:00 |
 | SAFARI-HOLD-WITHOUT-OUR-CODE-REVIEW | 12-26 17:50 | SAFARI-HOLD-WITHOUT-OUR-CODE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 12:00 |
+| SAFARI-HOLD-WITHOUT-OUR-CODE-FIX (appended by SAFARI-HOLD-WITHOUT-OUR-CODE-REVIEW, 12-26: every Safari 27.2 round logs an IOSurface refused, no Technology Preview round does; §5.1 and §6 omit it) | 12-27 00:00 | SAFARI-HOLD-WITHOUT-OUR-CODE-REVIEW done | `claude/safari-hold-whose-fault` from `25768098a`, PR 1015 pushed on; no new run | 12-28 16:00 |
+| SAFARI-HOLD-WITHOUT-OUR-CODE-FIX-REVIEW (appended by SAFARI-HOLD-WITHOUT-OUR-CODE-REVIEW, 12-26) | 12-27 00:00 | SAFARI-HOLD-WITHOUT-OUR-CODE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
 | SAFARI-PAINT-DOCUMENTED-WAYS (the app-routes session, 12-26: the whole public record of the hold, and every documented way to show a worker's picture) | 12-26 17:50 | — | `docs/client/evidence/safari-paint-documented-ways.md` on `claude/safari-paint-documented-ways` from `claude/safari-bitmap-handoff`, a draft PR into it; reading only | 12-28 04:00 |
 | SAFARI-PAINT-DOCUMENTED-WAYS-REVIEW | 12-26 17:50 | SAFARI-PAINT-DOCUMENTED-WAYS done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 12:00 |
 | PAGE-WHOLE-PHONE-PREBUILT (the app-routes session, 12-26: the phone kit's app built by CI, so the laptop needs no Android SDK) | 12-26 17:30 | — | `claude/page-whole-phone-prebuilt` from `claude/page-whole-phone-kit` `eebbe38fc`, a draft PR into it; the APKs as a run's artifact | 12-27 06:00 |
@@ -12758,6 +12760,14 @@ Blind, §Reviews: `run.sh` with `PAGE_APK=` followed line by line for any call t
 ### SAFARI-HOLD-WITHOUT-OUR-CODE-REVIEW (2026-12-26)
 
 Blind, §Reviews: the pages checked for any line of ours, server headers included; the positive control held in the same rounds; each piece's verdict traced to its rows; the conclusion no wider than the machines it ran on.
+
+### SAFARI-HOLD-WITHOUT-OUR-CODE-FIX (appended by SAFARI-HOLD-WITHOUT-OUR-CODE-REVIEW, 2026-12-26)
+
+*Plan.* From `docs/queue/SAFARI-HOLD-WITHOUT-OUR-CODE-REVIEW/findings.md` B1 and m1–m6; on `claude/safari-hold-whose-fault` from `25768098a`, PR 1015, no new run. Decided: the verdict "not ours" stays; what changes is how §5.1 and §6 read the rows. Simplest first: (1) count, per round, arm, image and browser, the web content process's "IOSurface creation failed … (likely sandbox violation)" lines from the committed `stacks/*-log.txt`, by a reader beside `summary.py` with a test and its mutant, and give the table in §4 and §5.1; (2) §5.1 names the rival to "a fix after 27.2" (the virtual machine refuses Safari 27.2's IOSurfaces and not the Technology Preview's), labelled theory, and what would decide it; (3) read the bitmap hand-off's own rows (`bitmap-hand-off.md`, PR 796) for the same line: logged in rounds that did not hold means the refusal is not enough to hold, and says so; (4) §6's report carries the line and the caveat; (5) `where-safari-holds-the-asks.md` §14 (2) corrected in place ("`macos-26` only"), the model of `docs/adr/disk-access.md` §2; (6) m1–m6 each closed in a clause, m4's six mutants caught by new test claims (`rounds.py` keeps its uncut log's counts as now; say in §4 that the `macos-26` three.js logs kept are the refusal alone). Ruled out: a new runner run (the rows suffice; one would not reach a real GPU either). Checked by: the readers' tests, each new claim mutated; `design.md`'s line moved only if §5.1's reading changes it.
+
+### SAFARI-HOLD-WITHOUT-OUR-CODE-FIX-REVIEW (appended by SAFARI-HOLD-WITHOUT-OUR-CODE-REVIEW, 2026-12-26)
+
+Blind, §Reviews: the refusal's counts recomputed from the committed logs; the hand-off's rows read for the same line; the earlier page corrected in place, not dropped; the new test claims mutated; nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### SAFARI-PAINT-DOCUMENTED-WAYS (the app-routes session, 2026-12-26)
 
