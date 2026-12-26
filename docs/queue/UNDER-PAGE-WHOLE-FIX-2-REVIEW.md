@@ -2,10 +2,11 @@ state: started
 started: 2026-12-26 01:13 UTC
 heartbeat: 2026-12-26 01:14 UTC
 by: V2KrmiPW
-outputs: (none yet)
+outputs: claude/under-page-whole-fix-2-review 38d445b2d, CI 51876047069
 
 ## Resume
 
+2026-12-26 01:14 UTC: 01:32 UTC: rerun pushed on claude/under-page-whole-fix-2-review 38d445b2d (workflow copy only), CI run 51876047069 in progress. Next: gh api run 51876047069 jobs; download under-page-whole-fix-2-android/-ios artifacts; commit rows under docs/queue/UNDER-PAGE-WHOLE-FIX-2-REVIEW/; write findings (B: dial-site ask/fill failure waits in select! with no redial)
 2026-12-26 01:14 UTC: 01:25 UTC: read the diff at e94159f0c; found by reading: a failed fill/ask right after a dial leaves no vs/es branch in select!, so no redial until the next ask (B1 not closed at the dial sites). Next: rerun both mutants on CI from claude/under-page-whole-fix-2-review (a copy of the workflow triggered by that branch), then findings
 2026-12-26 01:13 UTC: claimed. Next: the brief.
 
