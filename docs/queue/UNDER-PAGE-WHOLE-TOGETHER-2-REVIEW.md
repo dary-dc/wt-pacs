@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 16:54 UTC
-heartbeat: 2026-12-26 16:54 UTC
+heartbeat: 2026-12-26 16:56 UTC
 by: zvferjSd
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit", or fix rows and their reviews appended.
 
 ## Resume
 
+2026-12-26 16:56 UTC: Read: merge 582fcd6ed keeps 995's whole.rs whole (blob 9a898e1bb) and 996's server/whole.sh/verdict.py; protocol 45df1fb50 before run 51971254189 (ed1efb5d0); verdict.py rerun on committed rows reproduces every non-screenshot check; refused 10 dials 1005-1013 ms, wait-on-writes 1410. Next: cargo check of app-painter with each mutant patch, gate --quick on tip and on merge onto fix-2, findings, result
 2026-12-26 16:54 UTC: claimed. Next: the brief.
 
 ## Result
