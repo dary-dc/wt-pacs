@@ -5,17 +5,20 @@
 use quinn_proto::RttEstimator;
 use serde::Serialize;
 use std::any::Any;
+use std::collections::VecDeque;
 use std::fs::{File, OpenOptions};
 use std::io::{LineWriter, Write};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use wtransport::quinn::congestion::{Bbr, Controller, ControllerFactory, ControllerMetrics};
 
 #[derive(Serialize)]
 struct Row<'a> {
     conn: u64,
     t_us: u128,
+    /// The wall clock, joining a row to the path rows' `unix_ms`.
+    unix_ms: u128,
     window: u64,
     /// Bits per second, as quinn reports it.
     pacing: Option<u64>,
@@ -26,6 +29,10 @@ struct Row<'a> {
     min_rtt_us: u128,
     /// BBR's state machine; absent under any other controller.
     mode: Option<&'a str>,
+    /// `now − sent` of the batch's last acknowledged packet; absent when the batch acknowledged none.
+    rtt_latest_us: Option<u128>,
+    /// Bytes in flight once that packet's send was made, itself included; absent when its send is not on record.
+    in_flight_at_send: Option<u64>,
 }
 
 #[derive(Serialize)]
@@ -81,10 +88,16 @@ struct Traced {
     srtt: Duration,
     min_rtt: Duration,
     rtt_latest: Duration,
+    /// quinn's at the last batch's end, plus sends since, less losses since: `lab/phone/README.md` §Sitting C's facts.
+    in_flight: u64,
+    /// One entry per send time not yet acknowledged, oldest first: the bytes in flight after it.
+    sends: VecDeque<(Instant, u64)>,
+    batch_last: Option<(Duration, Option<u64>)>,
 }
 
 impl Traced {
-    fn write(&self, now: Instant, in_flight: u64) {
+    fn write(&mut self, now: Instant, in_flight: u64) {
+        let last = self.batch_last.take();
         let Some(out) = &self.out else { return };
         let bbr = self.inner.clone_box().into_any().downcast::<Bbr>().ok().map(|b| format!("{b:?}"));
         let mode = bbr.as_deref().and_then(|d| d.split("mode: ").nth(1)?.split(',').next());
@@ -92,6 +105,7 @@ impl Traced {
         let row = Row {
             conn: self.conn,
             t_us: now.saturating_duration_since(self.started).as_micros(),
+            unix_ms: SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis()),
             window: m.congestion_window,
             pacing: m.pacing_rate,
             in_flight,
@@ -100,6 +114,8 @@ impl Traced {
             srtt_us: self.srtt.as_micros(),
             min_rtt_us: self.min_rtt.as_micros(),
             mode,
+            rtt_latest_us: last.map(|(rtt, _)| rtt.as_micros()),
+            in_flight_at_send: last.and_then(|(_, at_send)| at_send),
         };
         append(out, &row);
     }
@@ -112,6 +128,20 @@ impl Traced {
         self.srtt = srtt;
         self.min_rtt = min_rtt;
         self.rtt_latest = now.saturating_duration_since(sent);
+        while self.sends.front().is_some_and(|&(t, _)| t < sent) {
+            self.sends.pop_front();
+        }
+        let at_send = self.sends.front().filter(|&&(t, _)| t == sent).map(|&(_, b)| b);
+        self.batch_last = Some((self.rtt_latest, at_send));
+    }
+
+    /// quinn calls this once a send call, with that call's whole length.
+    fn note_sent(&mut self, now: Instant, call_len: u64) {
+        self.in_flight += call_len;
+        match self.sends.back_mut() {
+            Some((t, b)) if *t == now => *b = self.in_flight,
+            _ => self.sends.push_back((now, self.in_flight)),
+        }
     }
 }
 
@@ -123,6 +153,7 @@ fn append<T: Serialize>(sink: &Sink, row: &T) {
 
 impl Controller for Traced {
     fn on_sent(&mut self, now: Instant, bytes: u64, last_packet_number: u64) {
+        self.note_sent(now, bytes);
         self.inner.on_sent(now, bytes, last_packet_number);
     }
 
@@ -134,10 +165,12 @@ impl Controller for Traced {
     fn on_end_acks(&mut self, now: Instant, in_flight: u64, app_limited: bool, largest: Option<u64>) {
         self.inner.on_end_acks(now, in_flight, app_limited, largest);
         self.write(now, in_flight);
+        self.in_flight = in_flight;
     }
 
     fn on_congestion_event(&mut self, now: Instant, sent: Instant, persistent: bool, lost_bytes: u64) {
         self.lost += lost_bytes;
+        self.in_flight = self.in_flight.saturating_sub(lost_bytes);
         let window_before = self.inner.window();
         self.inner.on_congestion_event(now, sent, persistent, lost_bytes);
         if let Some(sink) = &self.losses {
@@ -182,6 +215,9 @@ impl Controller for Traced {
             srtt: self.srtt,
             min_rtt: self.min_rtt,
             rtt_latest: self.rtt_latest,
+            in_flight: self.in_flight,
+            sends: self.sends.clone(),
+            batch_last: self.batch_last,
         })
     }
 
@@ -216,6 +252,9 @@ impl ControllerFactory for TracedConfig {
             srtt: Duration::ZERO,
             min_rtt: Duration::ZERO,
             rtt_latest: Duration::ZERO,
+            in_flight: 0,
+            sends: VecDeque::new(),
+            batch_last: None,
         })
     }
 }
@@ -303,6 +342,69 @@ mod tests {
         assert_eq!(row["window_after"], traced.window());
         assert!(traced.window() < before);
         std::fs::remove_file(&path).unwrap();
+    }
+
+    fn traced_cubic(out: Option<Sink>) -> Box<Traced> {
+        let config = Arc::new(TracedConfig {
+            inner: Arc::new(CubicConfig::default()),
+            out,
+            losses: None,
+            clock: Clock::now(),
+            conns: AtomicU64::new(0),
+        });
+        config.build(Instant::now(), 1200).into_any().downcast::<Traced>().unwrap()
+    }
+
+    fn sink_at(name: &str) -> (std::path::PathBuf, Sink) {
+        let path = std::env::temp_dir().join(format!("{name}-{}.jsonl", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        let file = OpenOptions::new().create(true).append(true).open(&path).unwrap();
+        (path, Arc::new(Mutex::new(LineWriter::new(file))))
+    }
+
+    /// A batch's row carries the round trip of its last acknowledged packet and the bytes in flight once
+    /// that packet's send call was made; an earlier send never acknowledged is passed over; a batch
+    /// that acknowledged nothing writes neither; and the row's wall clock is the host's.
+    #[test]
+    fn a_batch_writes_its_last_packets_round_trip_and_in_flight_at_send() {
+        let (path, sink) = sink_at("cc-at-send");
+        let mut traced = traced_cubic(Some(sink));
+        let t0 = traced.started;
+        let ms = Duration::from_millis;
+        let before = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis();
+        traced.on_sent(t0, 1200, 0);
+        traced.on_sent(t0, 2400, 1);
+        traced.on_sent(t0 + ms(1), 1200, 2);
+        traced.note_ack(t0 + ms(41), t0 + ms(1), 1200, ms(40), ms(40));
+        traced.on_end_acks(t0 + ms(41), 2400, false, Some(2));
+        traced.on_end_acks(t0 + ms(42), 2400, false, Some(2));
+        let rows: Vec<serde_json::Value> =
+            std::fs::read_to_string(&path).unwrap().lines().map(|l| serde_json::from_str(l).unwrap()).collect();
+        assert_eq!(rows[0]["rtt_latest_us"], 40_000);
+        assert_eq!(rows[0]["in_flight_at_send"], 4800);
+        assert!(rows[1]["rtt_latest_us"].is_null() && rows[1]["in_flight_at_send"].is_null());
+        let unix_ms = rows[0]["unix_ms"].as_u64().unwrap() as u128;
+        assert!(unix_ms >= before && unix_ms < before + 60_000);
+        std::fs::remove_file(&path).unwrap();
+    }
+
+    /// Each send call adds its whole length, three calls at one `now` included (quinn-proto 0.11.19 makes
+    /// one `on_sent` a call); and quinn's in-flight at a batch's end, less what was lost, is where the count resumes.
+    #[test]
+    fn in_flight_at_send_adds_each_send_calls_whole_length_and_resumes_from_quinns_count() {
+        let mut traced = traced_cubic(None);
+        let t0 = traced.started;
+        let ms = Duration::from_millis;
+        traced.on_sent(t0, 1200, 0);
+        traced.on_sent(t0, 2400, 1);
+        traced.on_sent(t0, 1200, 2);
+        traced.note_ack(t0 + ms(40), t0, 1200, ms(40), ms(40));
+        assert_eq!(traced.batch_last.unwrap().1, Some(4800));
+        traced.on_end_acks(t0 + ms(40), 1000, false, Some(0));
+        traced.on_congestion_event(t0 + ms(40), t0, false, 400);
+        traced.on_sent(t0 + ms(50), 1200, 3);
+        traced.note_ack(t0 + ms(90), t0 + ms(50), 1200, ms(40), ms(40));
+        assert_eq!(traced.batch_last.unwrap().1, Some(1800));
     }
 
     /// The clock pair maps an `Instant` onto CLOCK_MONOTONIC within a millisecond of a second pair

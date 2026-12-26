@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """The phone run's loss reading (docs/devices.md §7, Amendment): per link and controller, the sessions that lost
 anything and their packets, from each optimal-quality server's path rows (WTPACS_PATH_TELEMETRY, its last process);
-for cubic-restart, each congestion event of WTPACS_LOSS_TRACE classed congestive or random by
-q = rtt_latest - min_rtt against q* = max(4 ms, min_rtt / 8).
+for cubic-restart, each congestion event of WTPACS_LOSS_TRACE classed random when the candidate's rule could leave it
+uncut (link_facts.py's may_skip: not persistent, bytes lost, rtt_latest - min_rtt under q* = min_rtt / 8 within 4-16 ms),
+congestive otherwise.
 
 A server's k-th session is the k-th load at its page's port in the beacon's time order (the Amendment); a session no
 load opened is named with --orphan PORT:SESSION and left out.
@@ -12,6 +13,8 @@ load opened is named with --orphan PORT:SESSION and left out.
 import argparse
 import glob
 import json
+
+from link_facts import may_skip
 
 SERVERS = {"4433": ("8765", "cubic-restart"), "4443": ("8766", "bbr")}
 
@@ -60,8 +63,7 @@ def main() -> None:
         by_session = dict(zip(ids, loads))
         events = {}
         for e in last_process(f"{a.run}/servers/srv-{srv}-loss.jsonl"):
-            q, q_star = e["rtt_latest_us"] - e["min_rtt_us"], max(4000, e["min_rtt_us"] / 8)
-            events.setdefault(e["conn"], []).append("congestive" if q >= q_star else "random")
+            events.setdefault(e["conn"], []).append("random" if may_skip(e) else "congestive")
         table = {}
         for sid, load in by_session.items():
             if not load["counted"] or load["id"] in a.exclude:

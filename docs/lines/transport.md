@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-25 (#869; #737, #803, #843 gathered); 2026-12-24 (#750 gathered); 2026-12-23 (#779; nginx keep-alive, #781); 2026-12-22 (#668, #624, #627, #673, #681; the WebSocket fallback); the rest
+Last verified 2026-12-26 (#965); 2026-12-25 (#869; #737, #803, #843 gathered); 2026-12-24 (#750 gathered); 2026-12-23 (#779; nginx keep-alive, #781); 2026-12-22 (#668, #624, #627, #673, #681; the WebSocket fallback); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
 71550b59b:docs/lines/transport.md`; 12-22: `f09556301`, then `7d564d6a4`; T7, decided: `9b067f95b`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -101,6 +101,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #403 | the transport arms, the stacks compared (`claude/transport-arms`, outside the release) | draft |
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3); the shape adopted 12-11 |
 | #737, #803, #843 | the page's `dns-prefetch` (measured: #733); the loss bound's first round; Safari and a network change (`apple-network-change.md` §6) | in `claude/release-gather-7` (12-25), draft |
+| #965 | sitting C's tools: the CC rows' round trip and in-flight at send, cell C's `read` arm, `lab/phone/link_facts.py`, B14 | draft; fix review owed |
 | #869 | the re-dial's wait ends at a network's arrival (`redial-after-a-drop.md` §5) | in the release (#873, 12-25) |
 
 ## Owed runs
@@ -113,8 +114,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   decode by size and C9's shared frames, cells E and M ([`exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md), #606);
   the phone's migration and H1–H3 cells with S (#586). In six short sittings, each alone, about 10 GB of mobile:
   `claude/work-ledger:docs/queue/PHONE-SHORT-SITTING/page.md`; their tools #627, reviewed.
-* T1 on the phone: `bbr` against `cubic-restart` and `bbr-bound`, sitting C of the short sittings' page, cell C and
-  `lab/phone/controllers.py` (#653). Owed: the lab host's ports 4435–4436 open; not run.
+* T1's links on the phone: sitting C restated, `cubic-restart` alone, three facts at the server
+  (`claude/work-ledger:docs/queue/PHONE-SITTING-C.md`); its tools and B14 #965. Not run.
 * The sent-bytes ratio on a phone (#633: `bbr` sends about twice what a 150 ms path holds; [sent-bytes](../transport/evidence/sent-bytes.md) §9).
 
 ## Waits for the owner

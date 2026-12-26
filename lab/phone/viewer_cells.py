@@ -73,8 +73,9 @@ CELLS = {
     "S": [arm("nearby", "f937", preset="nearby", switch=WIFI_SWITCH), arm("on-demand", "f937", preset="on-demand", switch=WIFI_SWITCH)],
     # S with frames still owed at the loss: Wi-Fi off inside the fill, or inside frame 8's ask.
     "O": [arm("nearby", "f937", preset="nearby", loss=AT_THE_FIRST_PICTURE), arm("on-demand", "f937", preset="on-demand", loss=AT_FRAME_8S_ASK)],
-    # Its origins are one server each, one controller each; slice 40 asked as the first picture shows, as sent-bytes.md's jump.
-    "C": [arm("jump", "", delivery="exact", during="j40")],
+    # Its origins are one server each, one controller each; slice 40 asked as the first picture shows, as sent-bytes.md's jump;
+    # `read`, cell S's walk with no switch: each step's frame then a quiet (sitting C's quiet samples).
+    "C": [arm("jump", "", delivery="exact", during="j40"), arm("read", "f937", preset="on-demand")],
 }
 # A cell whose arms run in their written order, each series' arms together: E's cached open reads its cold open's frames.
 IN_ORDER = {"E"}
@@ -206,6 +207,7 @@ LOADED_JS = "`${JSON.stringify(document.title)} at ${location.pathname}${locatio
 NOT_THE_VIEWER = "not the viewer"
 NO_STEPS = "the viewer's report has no steps"
 
+VISIBILITY_JS = "document.visibilityState"
 PAGE_BYTES_JS = "[...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')].reduce((a, e) => a + e.transferSize, 0)"
 
 
@@ -575,7 +577,8 @@ def run_open(browser, base, arm, series):
         seen = evaluate(page, "__cells")
         report = evaluate(page, page_fn(PAGE_JS + "return await report();"))
         cached = None if arm.get("wipe", True) else not_cached(report)
-        row.update(phases=phases, report=report, pageBytes=evaluate(page, PAGE_BYTES_JS), seconds=round(time.monotonic() - t0, 1),
+        row.update(phases=phases, report=report, pageBytes=evaluate(page, PAGE_BYTES_JS), visibility=evaluate(page, VISIBILITY_JS),
+                   seconds=round(time.monotonic() - t0, 1),
                    failure=(seen.get("status") or (seen["errors"] or [None])[0] or ("the page was hidden" if seen["hidden"] else None) or cached))
     except (RuntimeError, TimeoutError, TypeError, ValueError, KeyError, OSError, EOFError) as e:
         row.update(failure=str(e), failedMs=phone_net.host_ms())
