@@ -1,0 +1,9 @@
+{"check": "key-none", "pass": true, "got": "403"}
+{"check": "key-wrong", "pass": true, "got": "403"}
+{"check": "key-right", "pass": true, "got": "101"}
+{"check": "quiet-session-held", "pass": true, "got": {"frames":64,"first_ms":47,"last_ms":247,"sha256":"0a7cb7f66048a473e712314bcb3a7e7990d26d7cb990d43c8ee522399bf59df6","again_ms":3}}
+{"check": "fill-over-quic", "pass": true, "got": {"frames":64,"first_ms":47,"last_ms":247,"sha256":"0a7cb7f66048a473e712314bcb3a7e7990d26d7cb990d43c8ee522399bf59df6","again_ms":3}}
+{"check": "udp-dropped-1", "pass": true, "got": {"frames":64,"first_ms":1031,"last_ms":1087,"sha256":"0a7cb7f66048a473e712314bcb3a7e7990d26d7cb990d43c8ee522399bf59df6"}}
+{"check": "udp-dropped-2", "pass": true, "got": {"frames":64,"first_ms":33,"last_ms":79,"sha256":"0a7cb7f66048a473e712314bcb3a7e7990d26d7cb990d43c8ee522399bf59df6"}}
+{"check": "udp-dropped-asked-once", "pass": true, "got": 1}
+{"check": "roots-refuse-the-lab-certificate", "pass": true, "got": {"frames":0,"closed":1006,"last_ms":28}}
