@@ -37,7 +37,7 @@ Nothing run on a phone, the lab host or a live server. **Verdict: B1 closed, no 
 
 * **m1. The README's "All three err high" misses two sends quinn counts with no `on_sent`.** *Source* (same tree): the
   PLPMTUD probe, written only when the call had nothing else ("`if buf.is_empty() && self.state.is_established()`",
-  945), and the off-path PATH_RESPONSE (856–876, padded to 1 200 B) are each `finish_and_track`ed (986, 866), which adds
+  950), and the off-path PATH_RESPONSE (854–876, padded to 1 200 B) are each `finish_and_track`ed (986, 866), which adds
   them to quinn's in-flight (`paths.rs` 170, "`self.in_flight.insert(&packet);`"), but no congestion `on_sent` follows
   either. So the wrapper errs **low** by that packet until the next batch's resync; the README's lost-probe case is high
   only after a resync came between the send and the loss. *Bound (derived):* one datagram, at most quinn's default MTU
