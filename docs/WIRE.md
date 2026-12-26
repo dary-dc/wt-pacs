@@ -271,11 +271,13 @@ The proposal it builds (its steps 1 to 3) and its measured cases are on `claude/
   page whose link has no `?list=` takes it; `?list=0` never sends one. A page that is not told asks as today, so a new page
   against an old server, an old page against a new one and either with the switch off put today's bytes on the wire.
   The opening stays the dial's `?ask=fill:A-B` (§The opening ask). The server says `list` once the control stream
-  reaches it, which a page that has sent nothing may not yet have done (**read**, not run in a browser).
+  reaches it; headless Chromium's reached it before the page's first message, so its first gesture already went as a
+  list (**measured**, the viewer's check on loopback, 2026-12-26).
 * **The walk.** Frames are served in the list's order at the asks' rank, each naming the next as an ask does. A frame
   whose stream is written and not yet acknowledged whole, or acknowledged within a round trip of the list's arrival, is
   passed over: a frame is never written twice for a list that crossed it. A frame begun finishes, keeping its rank,
-  whatever the next list names, and the page takes it (no raise, no reset: the proposal's §4 loss 3).
+  whatever the next list names, and the page takes any frame that comes, named or not (no raise, no reset: the
+  proposal's §4 loss 3).
 * **The bound.** Once a session has sent a list, a frame is begun only while the connection's unsent stream bytes are under
   its congestion window (`patches/quinn*-unsent-stream-bytes.patch`), read again each millisecond; a message arriving
   ends the wait. A session that never sends a list is not bounded. The WebSocket has no reading of unsent bytes: the page
