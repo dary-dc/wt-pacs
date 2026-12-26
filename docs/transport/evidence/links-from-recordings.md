@@ -70,3 +70,72 @@ exactly (`rig-limits.md`, `--trace`). W1 and W2 (~245–320 Mbit/s) may not: the
 datagram by datagram, and the TUN plane was claimed only to 100 Mbit (`rig-limits.md`, `--tun`); the flat controls say
 where. *Refuted* if W3 or W4 fails (then the relay is wrong, not the host), or if a flat control passes at a rate where
 its trace window fails (then the trace's shape, not the rate, is what the relay cannot follow).
+
+## Results
+
+Run 2026-12-26 04:30–04:50 UTC in this container (4 cores, Python 3, nothing else running), three rounds in the
+protocol's order, protocol at `74157dd66`; rows in
+[`lab/link-recordings/rows-2026-12-26.jsonl`](../../../lab/link-recordings/rows-2026-12-26.jsonl). (M) throughout.
+
+**The behaviours each recording holds** (`segments.py`, the whole trace):
+
+| trace (SHA-256 of what `fetch.sh` writes) | length, mean | steady 30 s (CoV) | falls, rises ≥ 2× | gaps ≥ 99 ms, ≥ 156 ms; longest |
+| --- | --- | --- | --- | --- |
+| 5G mid-band stationary (`77235d20…`) | 1 174 s, 243 Mbit/s | 0.003 at 245 Mbit/s | 0, 0 | 0, 0 |
+| 5G mid-band driving (`ab1ff332…`) | 1 959 s, 254 Mbit/s | 0.004 at 248 | 2, 2 | 12, 7; 576, 345, 282 ms |
+| LTE driving, 2012 (`d48ff134…`) | 474 s, 12.8 Mbit/s | 0.18 at 6.4 | 23, 20 | 384, 190; 1 058, 1 041, 1 017 ms |
+| 5G and LTE driving, cells logged (`83de1c19…`) | 2 089 s, 10.0 Mbit/s | 0.29 at 19.8 | 173, 159 | 228, 173: whole seconds the app moved nothing, not the link's |
+
+**A change between 5G and LTE is not, in that dataset, a fall.** Over its 16 driving download logs (each unzipped from
+the pinned archive, `for f in …/Download/Driving/*.csv; do rate_log_steps.py "$f" --events; done`), the 2 s mean after a
+5G → LTE change over the 2 s before, where both are above zero: p10 0.15, p50 0.84, p90 3.16 over 125 changes; a fall of
+2× or more in 45 (36 %), a rise of 2× or more in 22. LTE → 5G: p50 0.88 over 122, a rise of 2× or more in 35. A change of
+cell alone: p50 1.03 over 380. *Scope:* one operator's NSA network in one city, 2019–2020, an app's rate a second, not
+the link's capacity; `links-and-needs.md`'s ~8.8× is mmWave against LTE at one place, a different case (D: the two do not
+contradict, they measure different things).
+
+**The relay check** (three runs each; the rate is the window's trace rate; the sender reached its rate in every run):
+
+| window | trace rate, busiest 100 ms | delivered ÷ trace | worst bin, packets | bins within 1 packet | relay's p99 lateness | runs passed |
+| --- | --- | --- | --- | --- | --- | --- |
+| W3 LTE driving | 7.6 Mbit/s, 54 | 1.000, 1.000, 1.000 | 0, 0, 0 | 298 of 298, each | 0.29–0.34 ms | **3 of 3** |
+| W4 5G and LTE, cells logged | 7.4, 20 | 1.000 each | 1, 1, 0 | 599 of 599, each | 0.27–0.31 ms | **3 of 3** |
+| C50 flat | 50 | 1.000 each | 0, 0, 0 | 99 of 99, each | 0.33–0.39 ms | **3 of 3** |
+| C100 flat | 100 | 1.000 each | 42, 8, 0 | 97–99 of 99 | 0.45–3.85 ms | 2 of 3 |
+| C150 flat | 150 | 1.000 each | 50, 37, 112 | 89–97 of 99 | 1.12–7.79 ms | 0 of 3 |
+| C250 flat | 250 | 1.000 each | 610, 1 271, 83 | 69–87 of 99 | 4.05–137 ms | 0 of 3 |
+| W1 5G mid-band stationary | 245, 255 | 0.998, 1.000, 0.992 | 3 471, 3 114, 4 351 | 138–204 of 299 | 141–315 ms | 0 of 3 |
+| W2 5G mid-band driving | 228, 347 | 1.000, 1.000, 0.992 | 2 328, 3 755, 1 953 | 85–154 of 199 | 99–113 ms | 0 of 3 |
+
+**Where the host saturates: between 50 and 100 Mbit/s of trace rate**, the relay forwarding both the sender's 1.2× and
+the trace's rate, on this container; nothing is claimed above 50. Under it the relay delivers a recording's own rate
+exactly, bin by bin; over it the totals still arrive but late, by up to a third of a second at the p99, so a recording's
+shape (its falls and gaps) is not replayed. The flat controls fail where the 5G windows do, so it is the rate, not the
+traces' shape (the protocol's refutation not met). Theory, not measured: a controller's flow sends near the link's rate,
+not 1.2× above it, so its ceiling may sit somewhat higher; that would not reach 245 Mbit/s.
+
+## Verdict
+
+*Scope: this container's relay, 2026-12-26; the recordings' own limits in §Read.*
+
+The least set, five, holding the five behaviours:
+
+| name | behaviours | delivered by the relay |
+| --- | --- | --- |
+| `lte-driving-2013` | sudden falls and rises (up to ~4× in 2 s), gaps up to ~1 s (cause not logged) | yes |
+| `5g-lte-driving-2020` | 5G ↔ LTE and cell changes with their cause logged; falls and rises at them, a second's resolution | yes |
+| `5g-mid-stationary-2024` | steady (CoV 0.003) | **no**: 245 Mbit/s, over the host's 50–100 |
+| `5g-mid-driving-2024` | a fall of 5× with a 345 ms gap, a rise of 3.7×, gaps to 576 ms (cause not logged) | **no**: 228–347 Mbit/s |
+| `synthetic-idle-promote-lte` | idle to active: `link_impair.py --idle-promote 11.5:260`, from Huang 2013's `Ttail` ≈ 11.5 s and ~260 ms promotion (`links-and-needs.md` §1); no open recording replays it (CellReplay's light-workload traces record a train's start, in a format the relay cannot read) | the lever's own check (`rig-limits.md`, `--idle-promote`) |
+
+**The controller tests can replay LTE recordings now, and 5G ones not on this relay.** A handover's gap is in the 2012 LTE
+and 2024 5G driving traces, but which gap is a handover is not recorded in any open trace at under a second; the one
+attributed figure stays Hassan et al.'s ~99 ms (`links-and-needs.md` §1), replayed as the relay's `blackout 99`.
+Busy Wi-Fi: none (§Read).
+
+## Open
+
+* **5G at its own rate.** Options: the relay on a host where the check passes at ~350 Mbit/s (theory: one Python process
+  is the bound here); a relay that forwards in batches; or the 5G windows replayed scaled down, named as such, which
+  keeps their shape and not their rate. What decides: `relay_check.py` passing W1 and W2 on that host or relay.
+* **Busy Wi-Fi.** No open recording found; NemFi's traces (lab Wi-Fi, no other station) not reachable from here.
