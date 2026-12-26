@@ -1,0 +1,10 @@
+
+------------------------------------------------------------
+Project ':app'
+------------------------------------------------------------
+
+debugRuntimeClasspath - Runtime classpath of '/debug'.
+\--- org.jetbrains.kotlin:kotlin-stdlib:2.5.0
+     \--- org.jetbrains:annotations:13.0
+
+A web-based, searchable dependency report is available by adding the --scan option.
