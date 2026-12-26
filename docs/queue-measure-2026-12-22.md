@@ -69,6 +69,12 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | CUBIC-QUEUE-CAP-RUN | 12-27 00:15 | CUBIC-QUEUE-CAP-BUILD done | the protocol run as written on the relay (no lab host, no phone), raw rows committed, its review appended | 12-29 23:00 |
 | DEFECT-HUNT-SERVER-2 (the coordinating session, 12-26: what changed in the server, ingest and deploy since the hunt of 12-22) | 12-26 18:30 | — | `docs/queue/DEFECT-HUNT-SERVER-2/page.md` on the ledger; failing tests on `claude/defect-hunt-server-2` from `claude/release-gather-13` | 12-28 12:00 |
 | DEFECT-HUNT-SERVER-2-REVIEW | 12-26 18:30 | DEFECT-HUNT-SERVER-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
+| EXACT-WRITES-BOUNDED (appended by DEFECT-HUNT-SERVER-2-REVIEW, 12-26: S4 with F1) | 12-26 19:30 | — | `claude/exact-writes-bounded` from `claude/defect-hunt-server-2` `98d3f47c7`; a draft PR into `claude/release-gather-13` | 12-28 12:00 |
+| EXACT-WRITES-BOUNDED-REVIEW | 12-26 19:30 | EXACT-WRITES-BOUNDED done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
+| ADMISSION-CROWDED-BY-SESSIONS (appended by DEFECT-HUNT-SERVER-2-REVIEW, 12-26: A1 with F2) | 12-26 19:30 | — | `claude/admission-crowded-by-sessions` from `claude/defect-hunt-server-2` `98d3f47c7`; a draft PR into `claude/release-gather-13` | 12-28 12:00 |
+| ADMISSION-CROWDED-BY-SESSIONS-REVIEW | 12-26 19:30 | ADMISSION-CROWDED-BY-SESSIONS done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
+| INGEST-DEFECTS-2-FIX (appended by DEFECT-HUNT-SERVER-2-REVIEW, 12-26: I5, I7, D1 with F3, I6, I8) | 12-26 19:30 | — | `claude/ingest-defects-2-fix` from `claude/defect-hunt-server-2` `98d3f47c7`; a draft PR into `claude/release-gather-13` | 12-28 20:00 |
+| INGEST-DEFECTS-2-FIX-REVIEW | 12-26 19:30 | INGEST-DEFECTS-2-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 12:00 |
 | DEFECT-HUNT-PAGE-2 (the coordinating session, 12-26: what changed in the page since the hunt of 12-22) | 12-26 18:30 | — | `docs/queue/DEFECT-HUNT-PAGE-2/page.md` on the ledger; failing tests on `claude/defect-hunt-page-2` from `claude/release-gather-13` | 12-28 12:00 |
 | DEFECT-HUNT-PAGE-2-REVIEW | 12-26 18:30 | DEFECT-HUNT-PAGE-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
 | TEST-GAPS-2 (the coordinating session, 12-26: which of the behaviours added since 12-22 can break with the gate green) | 12-27 00:15 | DEFECT-HUNT-SERVER-2 done, DEFECT-HUNT-PAGE-2 done | `claude/test-gaps-2` from `claude/release-gather-13`, tests only, a draft PR into `claude/release-v0`; `docs/queue/TEST-GAPS-2/page.md` | 12-29 12:00 |
@@ -12694,3 +12700,27 @@ Blind, §Reviews: the pages checked for any line of ours, server headers include
 ### SAFARI-PAINT-DOCUMENTED-WAYS-REVIEW (2026-12-26)
 
 Blind, §Reviews: an own search first, with other words, for a report or a fix it missed; every "no record" checked against its written searches; each quote opened; our departures from the standard checked at the code.
+
+### EXACT-WRITES-BOUNDED (appended by DEFECT-HUNT-SERVER-2-REVIEW, 2026-12-26: S4 with F1)
+
+*Plan.* From `docs/queue/DEFECT-HUNT-SERVER-2/page.md` and `docs/queue/DEFECT-HUNT-SERVER-2-REVIEW/findings.md`. Decided: `server/src/transport/link.rs` `Media::send`'s exact branch only. Simplest form: exact writes in a `JoinSet` of their own, `while exact_writes.len() >= ASKS_AHEAD { join_next().await }` before the spawn, drained in `Link::finish` beside `acks`; not `acks.len()`, which counts fills' `stopped()` tasks and would hold an ask behind fills' acknowledgements (F1). Ruled out if a test shows the view ask or an exact ask slowed behind fills. Checked by: `exact_frames_read_and_unsent_are_bounded` un-ignored and passing, seen failing with the bound removed; a new test with fills written and unacknowledged when an exact ask comes, the ask's stream opened without waiting for them, seen failing under the `acks.len()` form; the ten exact-file tests green; `scripts/gate.sh`. What it removes: nothing; it gives the exact band a bound.
+
+### EXACT-WRITES-BOUNDED-REVIEW
+
+Blind, §Reviews: both tests rerun and their mutants redone, the bound counts exact writes alone, nothing else in `link.rs` changed. Ends "ready to merge: branch, commit" or fix rows.
+
+### ADMISSION-CROWDED-BY-SESSIONS (appended by DEFECT-HUNT-SERVER-2-REVIEW, 2026-12-26: A1 with F2)
+
+*Plan.* From `docs/queue/DEFECT-HUNT-SERVER-2/page.md` and `docs/queue/DEFECT-HUNT-SERVER-2-REVIEW/findings.md`. Decided: `server/src/transport/admission.rs` and the calls that mark a place established. Simplest form: `Admitted::established()`, called after the QUIC or WebTransport handshake and at a WebSocket's admission; `admit`'s per-address trigger counts established places only. `crowded()` (the Retry trigger, `server.rs:167`) and the bound in all keep counting every place (F2): forged Initials must still be retried past half the bound. Ruled out if marking needs the place to move between tasks in a way that can leak it: then say why and stop. Checked by: `dials_that_never_answer_do_not_bound_one_address` un-ignored and passing; a new test that silent dials past half the bound are still answered with a Retry and cannot take the last place, seen failing with `crowded()` moved to established places; the four `admission.rs` unit tests updated and the server's admission tests green; `docs/WIRE.md` §How many sessions a server admits says what counts toward crowded; `scripts/gate.sh`. What it removes: nothing; one counter moves.
+
+### ADMISSION-CROWDED-BY-SESSIONS-REVIEW
+
+Blind, §Reviews: both tests rerun and their mutants redone, a place given back on every path (handshake failed, refused, dropped), `crowded()` unchanged. Ends "ready to merge: branch, commit" or fix rows.
+
+### INGEST-DEFECTS-2-FIX (appended by DEFECT-HUNT-SERVER-2-REVIEW, 2026-12-26: I5, I7, D1 with F3, I6, I8)
+
+*Plan.* From `docs/queue/DEFECT-HUNT-SERVER-2/page.md` and `docs/queue/DEFECT-HUNT-SERVER-2-REVIEW/findings.md`. Decided: `ingest/receiver/src/lib.rs` and `deploy/visit_devices.py`, each fix the page's smallest: I5 `check_frames` refuses a `digests.frames` list not of `frameCount` entries; I7 `root/.lock` held beside `incoming/.lock` in the receiver; I6 `pending` sorts by (unit, revision) parsed from the name; I8 the refusal's cause kept with the undo's error as context, on the store and the verify paths; D1 the type checks inside the `try` and over the device's fields (F3). Also `carrier/README.md:38` says what is wired today (the carrier's verdicts are not the receiver's). Checked by: each test un-ignored (D1's run without `DEFECTS`), seen failing with its fix reverted; the receiver suite and `scripts/gate.sh` green. What it removes: the `DEFECTS=1` skip.
+
+### INGEST-DEFECTS-2-FIX-REVIEW
+
+Blind, §Reviews: each test rerun and its mutant redone, I8's verify path covered, nothing else in the receiver changed. Ends "ready to merge: branch, commit" or fix rows.
