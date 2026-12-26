@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 14:16 UTC
-heartbeat: 2026-12-26 14:19 UTC
+heartbeat: 2026-12-26 14:20 UTC
 by: hRuxYRPx
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows.
 
 ## Resume
 
+2026-12-26 14:20 UTC: 14:48 UTC: left-outs absent (986, 987, 959, clean-ups-of-three, 917 past bbac7615d); PR heads equal the named commits; CI run 51956887690 green on e26bc7383. Next: cargo test both builds + client tests + budget in scratchpad/t (worktree of e26bc7383), one mutant
 2026-12-26 14:19 UTC: 14:40 UTC: merges 1-15 read: second parents are the named commits; every conflict resolution read (921, 930, 917, 890, 922, 898, 973, 924); 979 revert leaves no residue (counterfactual 921+930+924 equal). Next: left-outs, tests, mutant, CI read
 2026-12-26 14:16 UTC: claimed. Next: the brief.
 
