@@ -4,6 +4,13 @@ heartbeat: 2026-12-26 04:16 UTC
 by: sepn5Ur7
 outputs: (none yet)
 
+## Plan
+
+Decided: blind review of PR 959 at `9a6a006bc` against B1, B2, m1, m2 of `CONTROLLER-RELEASE-DEFAULT-REVIEW/findings.md` and the fix brief; findings in `docs/queue/CONTROLLER-RELEASE-DEFAULT-FIX-REVIEW/findings.md`.
+Simplest first: (1) B1, m1, m2 read in the diff and PR body against the decision page at `f3b0c56d9`. (2) B2 reran: the test on the default 5×; the paced relay removed (unpaced) on the default, red expected; the mutant (rank never set) red; `cargo test -p series-server`. (3) The pacing is a fixture change only: nothing in the product changed by it, and a 20 µs pace is not so slow that ranking is moot (the bound still bites: mutant red). (4) Rows of `rows.tsv` recomputed against the claims.
+Rules out ready-to-merge: any claim not reproduced, a mutant that passes, a product file changed beyond the brief.
+Ends "ready to merge: branch, commit" or fix rows.
+
 ## Resume
 
 2026-12-26 04:16 UTC: claimed. Next: the brief.
