@@ -1,0 +1,6 @@
+comment budget ok
+line docs within 12 288 bytes
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 603 files, 5825 links, 7256 backticked paths (461 named beside their commit or removal); 4 unresolved
+a personal path above: take it from the environment, or make it relative to the repository
