@@ -1,0 +1,14 @@
+webview=com.google.android.webview
+clk_tck=100
+ro.product.model=SM-S911B
+ro.build.fingerprint=samsung/dm1qxxx/dm1q:16/BP4A.251205.006/S911BXXSAFZF5:user/release-keys
+ro.build.version.sdk=36
+MemTotal:        7242452 kB
+    versionName=159.0.8154.107
+net.core.rmem_default=229376
+net.core.rmem_max=33554432
+battery=  USB powered: true
+wifi_on=1
+mobile_data=0
+mobile_data1=null
+mobile_data2=null
