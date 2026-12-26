@@ -70,11 +70,11 @@ enum Placed {
 pub struct Receiver {
     root: PathBuf,
     incoming: PathBuf,
-    _lock: File,
+    _locks: [File; 2],
 }
 
 impl Receiver {
-    /// Takes `incoming/` alone, then recovers from a crash: no `*.work/` survives a restart.
+    /// Takes `incoming/` and the root alone, then recovers from a crash: no `*.work/` survives a restart.
     pub fn open(root: &Path, incoming: &Path) -> Result<Self> {
         for dir in ["status", "refused", "quarantine"] {
             fs::create_dir_all(incoming.join(dir))
@@ -87,13 +87,10 @@ impl Receiver {
             incoming.display(),
             root.display()
         );
-        let lock = File::create(incoming.join(".lock"))?;
-        lock.try_lock()
-            .with_context(|| format!("another receiver holds {}", incoming.display()))?;
         let receiver = Self {
             root: root.to_owned(),
             incoming: incoming.to_owned(),
-            _lock: lock,
+            _locks: [lock_alone(incoming)?, lock_alone(root)?],
         };
         receiver.recover()?;
         Ok(receiver)
@@ -134,7 +131,10 @@ impl Receiver {
                 names.push((package::read_header(&entry.path()).is_err(), name));
             }
         }
-        names.sort();
+        names.sort_by_cached_key(|(unreadable, name)| {
+            let named = Name::parse(name).ok().map(|n| (n.unit, n.revision));
+            (*unreadable, named, name.clone())
+        });
         Ok(names.into_iter().map(|(_, name)| name).collect())
     }
 
@@ -294,18 +294,17 @@ impl Receiver {
             .and_then(|mut db| study_db::record(&mut db, &header, name, named.hash, &staged.groups))
         {
             Ok(change) => change,
-            Err(e) => {
-                self.unplace(&placed)?;
-                return Err(e);
-            }
+            Err(e) => return Err(self.undone(&placed, e)),
         };
         at(Step::Recorded);
         if let Err(e) = study_db::verify(&db_path, &change) {
+            let e = e.context("the study DB read back from disk");
             if existing {
-                study_db::restore(&db_path, &change)?;
+                if let Err(undo) = study_db::restore(&db_path, &change) {
+                    return Err(e.context(format!("the undo failed too ({undo:#})")));
+                }
             }
-            self.unplace(&placed)?;
-            return Err(e.context("the study DB read back from disk"));
+            return Err(self.undone(&placed, e));
         }
         at(Step::Verified);
         Ok(())
@@ -344,6 +343,14 @@ impl Receiver {
         Ok(Placed::Bundle { at, previous })
     }
 
+    /// The refusal's cause, with the undo's own error as context when the undo fails too.
+    fn undone(&self, placed: &Placed, cause: anyhow::Error) -> anyhow::Error {
+        match self.unplace(placed) {
+            Ok(()) => cause,
+            Err(undo) => cause.context(format!("the undo failed too ({undo:#})")),
+        }
+    }
+
     fn unplace(&self, placed: &Placed) -> Result<()> {
         let path = match placed {
             Placed::Nothing => return Ok(()),
@@ -361,6 +368,13 @@ impl Receiver {
         };
         disk::sync_dir(path.parent().context("a placed path with no directory")?)
     }
+}
+
+fn lock_alone(dir: &Path) -> Result<File> {
+    let lock = File::create(dir.join(".lock"))?;
+    lock.try_lock()
+        .with_context(|| format!("another receiver holds {}", dir.display()))?;
+    Ok(lock)
 }
 
 /// Step 6b for an addition: a new bundle in `work`, the served one's frames and the addition's.
@@ -416,6 +430,13 @@ fn check_frames(bundle: &Path, instances: &[&[u8]]) -> Result<()> {
         "frameCount {declared}, {} frames indexed",
         layout.index.len()
     );
+    if let Some(digests) = metadata.get("digests") {
+        let listed = digests["frames"].as_array().map_or(0, Vec::len) as u64;
+        ensure!(
+            listed == declared,
+            "{listed} frame digests for {declared} frames"
+        );
+    }
     let codec = metadata["codec"].as_str().unwrap_or("htj2k");
     ensure!(matches!(codec, "htj2k" | "av1"), "codec {codec:?}");
     let mut frames = 0u64;

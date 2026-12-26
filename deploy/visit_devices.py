@@ -14,7 +14,10 @@ def last_of_each_visit(lines):
     for line in lines:
         try:
             report = json.loads(json.loads(line)["report"])
-            key, sent = report["visit"], report.get("sent", 0)
+            key, sent, device = report["visit"], report.get("sent", 0), report.get("device") or {}
+            if not (isinstance(key, str) and isinstance(sent, (int, float)) and isinstance(device, dict)
+                    and isinstance(device.get("system", ""), str)):
+                raise TypeError("a field of another type than the viewer writes")
         except (ValueError, KeyError, TypeError):
             unread += line.strip() != ""
             continue
@@ -26,7 +29,7 @@ def last_of_each_visit(lines):
 def counts(lines):
     reports, unread = last_of_each_visit(lines)
     readers = [r for r in reports if r.get("from", "user") == "user"]
-    devices = [r.get("device") if isinstance(r.get("device"), dict) else {} for r in readers]
+    devices = [r.get("device") or {} for r in readers]
     by_system = Counter((d.get("system", "unknown"), "phone or tablet" if d.get("mobile") else "computer") for d in devices)
     by_engine = Counter(f'{d.get("engine", "unknown")} {d.get("major") or "?"}' for d in devices)
     return len(readers), len(reports) - len(readers), unread, by_system, by_engine

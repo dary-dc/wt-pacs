@@ -12,6 +12,10 @@ from visit_devices import counts  # noqa: E402
 def line(visit, sent, system, mobile, engine="webkit", major=18, frm="user"):
     report = {"schema": 5, "from": frm, "visit": visit, "sent": sent,
               "device": {"engine": engine, "major": major, "system": system, "mobile": mobile}}
+    return line_of(report)
+
+
+def line_of(report):
     return json.dumps({"at": "2026-12-24T20:00:00Z", "report": json.dumps(report)}) + "\n"
 
 
@@ -45,6 +49,17 @@ class Counts(unittest.TestCase):
                              capture_output=True, text=True, check=True).stdout
         self.assertIn("visits 4 (team 0 and unreadable lines 0 left out)", out)
         self.assertRegex(out, r"ios / phone or tablet\s+3\s+75\.0 %")
+
+    def test_a_report_whose_fields_are_of_another_type_is_counted_unread(self):
+        """The server keeps any object of schema 1 to 7, so a visit that is a list, a `sent` that is text or a
+        system that is a list is one unread line, and the readers' visits are still counted."""
+        good = {"schema": 5, "from": "user", "visit": "a", "sent": 1,
+                "device": {"engine": "webkit", "major": 18, "system": "ios", "mobile": True}}
+        odd = [{"schema": 5, "visit": ["x"], "sent": 1},
+               {"schema": 5, "visit": "a", "sent": "2"},
+               {"schema": 5, "visit": "b", "sent": 1, "device": {"system": ["ios"]}}]
+        readers, _, unread, _, _ = counts([line_of(good)] + [line_of(r) for r in odd])
+        self.assertEqual((readers, unread), (1, 3))
 
 
 if __name__ == "__main__":
