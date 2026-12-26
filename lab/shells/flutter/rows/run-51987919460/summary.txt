@@ -1,0 +1,34 @@
+== android-app/rows.jsonl
+flutter round 1 return: first {'painted': True, 'ms': 1623}, jump True, scroll [True, True, True, True, True]; doors {'listening_no_key': ['33709 HTTP/1.1 403 Forbidden', '46439 HTTP/1.1 403 Forbidden'], 'page_no_cookie': 'HTTP/1.1 403 Forbidden'}; after 60 s away: slice 28 painted True in 1995 ms; QUIC: pid 5168 net.wtpacs.shell_flutter, UDP of its uid: ['port 47510 in main process True'], fds read True
+plain round 1 change: first {'painted': True, 'ms': 1453}; Wi-Fi off (CELLULAR): slice 20 painted True in 151 ms; Wi-Fi on (WIFI): slice 40 painted True in 412 ms
+flutter round 1 fill: 56 / 56 exact of 56, readbacks' worst |Δ| [1, 1, 1, 1] sha256 ['cb939eb0', '9be70529', '992082be', 'bbdc8d7a'], cine showed 15
+flutter round 1 on-demand: 3 / 3 exact of 56, readbacks' worst |Δ| [1, 1, 1, 1] sha256 ['cb939eb0', '9be70529', '992082be', 'bbdc8d7a']
+plain round 1 fill: 56 / 56 exact of 56, readbacks' worst |Δ| [1, 1, 1, 1] sha256 ['cb939eb0', '9be70529', '992082be', 'bbdc8d7a'], cine showed 16
+plain round 1 return: first {'painted': True, 'ms': 1390}, jump True, scroll [True, True, True, True, True]; doors {'listening_no_key': ['41327 HTTP/1.1 403 Forbidden'], 'page_no_cookie': 'HTTP/1.1 403 Forbidden'}; after 60 s away: slice 28 painted True in 1740 ms; QUIC: pid 6703 net.wtpacs.pagewhole, UDP of its uid: ['port 39704 in main process True'], fds read True
+plain round 1 on-demand: 3 / 3 exact of 56, readbacks' worst |Δ| [1, 1, 1, 1] sha256 ['cb939eb0', '9be70529', '992082be', 'bbdc8d7a']
+flutter round 1 change: first {'painted': True, 'ms': 1269}; Wi-Fi off (CELLULAR): slice 20 painted True in 406 ms; Wi-Fi on (WIFI): slice 40 painted True in 811 ms
+plain round 2 change: first {'painted': True, 'ms': 1539}; Wi-Fi off (CELLULAR): slice 20 painted True in 153 ms; Wi-Fi on (WIFI): slice 40 painted True in 352 ms
+plain round 2 return: first {'painted': True, 'ms': 1192}, jump True, scroll [True, True, True, True, True]; doors {'listening_no_key': ['44819 HTTP/1.1 403 Forbidden'], 'page_no_cookie': 'HTTP/1.1 403 Forbidden'}; after 60 s away: slice 28 painted True in 1451 ms; QUIC: pid 8062 net.wtpacs.pagewhole, UDP of its uid: ['port 59364 in main process True'], fds read True
+plain round 2 on-demand: 3 / 3 exact of 56, readbacks' worst |Δ| [1, 1, 1, 1] sha256 ['cb939eb0', '9be70529', '992082be', 'bbdc8d7a']
+flutter round 2 change: first {'painted': True, 'ms': 1614}; Wi-Fi off (CELLULAR): slice 20 painted True in 326 ms; Wi-Fi on (WIFI): slice 40 painted True in 493 ms
+flutter round 2 on-demand: 3 / 3 exact of 56, readbacks' worst |Δ| [1, 1, 1, 1] sha256 ['cb939eb0', '9be70529', '992082be', 'bbdc8d7a']
+flutter round 2 return: first {'painted': True, 'ms': 1242}, jump True, scroll [True, True, True, True, True]; doors {'listening_no_key': ['34431 HTTP/1.1 403 Forbidden', '43227 HTTP/1.1 403 Forbidden'], 'page_no_cookie': 'HTTP/1.1 403 Forbidden'}; after 60 s away: slice 28 painted True in 1616 ms; QUIC: pid 9259 net.wtpacs.shell_flutter, UDP of its uid: ['port 47198 in main process True'], fds read True
+plain round 2 fill: 56 / 56 exact of 56, readbacks' worst |Δ| [1, 1, 1, 1] sha256 ['cb939eb0', '9be70529', '992082be', 'bbdc8d7a'], cine showed 15
+flutter round 2 fill: 56 / 56 exact of 56, readbacks' worst |Δ| [1, 1, 1, 1] sha256 ['cb939eb0', '9be70529', '992082be', 'bbdc8d7a'], cine showed 15
+== android-mutant-cookie/rows.jsonl
+flutter round 1 fill: timed out: 1798309899479 http 403 http://127.0.0.1:47200/client/viewer/index.html?check=cine&deadline=300 | 1798309899516 loaded http://127.0.0.1:47200/client/viewer/index.html?check=cine&deadline=300
+== ios-app/rows.jsonl
+flutter round 1 fill: 56 / 56 exact of 56, readbacks' worst |Δ| [0, 0, 0, 0] sha256 ['ede314f9', 'f5b74031', 'af3b94e4', '0514dd52'], cine showed 15
+flutter round 1 return: first {'ms': 2423, 'painted': True}, jump True, scroll [True, True, True, True, True]; doors {'listening_no_key': ['50168 403', '50170 403']}; after 60 s away: slice 28 painted True in 364 ms; QUIC: UDP held: ['Runner 15755 *:53230']
+plain round 1 fill: 56 / 56 exact of 56, readbacks' worst |Δ| [0, 0, 0, 0] sha256 ['8dc533a1', 'ad730099', '8e74ce2b', '3135e7af'], cine showed 15
+plain round 1 return: first {'ms': 1953, 'painted': True}, jump True, scroll [True, True, True, True, True]; doors {'listening_no_key': ['51218 403']}; after 60 s away: slice 28 painted True in 472 ms; QUIC: UDP held: ['PageWhole 23367 *:58596']
+plain round 1 on-demand: 3 / 3 exact of 56, readbacks' worst |Δ| [0, 0, 0, 0] sha256 ['ede314f9', 'f5b74031', 'af3b94e4', '0514dd52']
+flutter round 1 on-demand: 3 / 3 exact of 56, readbacks' worst |Δ| [0, 0, 0, 0] sha256 ['8dc533a1', 'ad730099', '8e74ce2b', '3135e7af']
+flutter round 2 return: first {'ms': 1702, 'painted': True}, jump True, scroll [True, True, True, True, True]; doors {'listening_no_key': ['52217 403', '52218 403']}; after 60 s away: slice 28 painted True in 376 ms; QUIC: UDP held: ['Runner 30291 *:50997']
+plain round 2 on-demand: 3 / 3 exact of 56, readbacks' worst |Δ| [0, 0, 0, 0] sha256 ['ede314f9', 'f5b74031', 'af3b94e4', '0514dd52']
+plain round 2 return: first {'ms': 1549, 'painted': True}, jump True, scroll [True, True, True, True, True]; doors {'listening_no_key': ['53071 403']}; after 60 s away: slice 28 painted True in 363 ms; QUIC: UDP held: ['PageWhole 35493 *:53376']
+plain round 2 fill: 56 / 56 exact of 56, readbacks' worst |Δ| [0, 0, 0, 0] sha256 ['ede314f9', 'f5b74031', 'af3b94e4', '0514dd52'], cine showed 15
+flutter round 2 on-demand: 3 / 3 exact of 56, readbacks' worst |Δ| [0, 0, 0, 0] sha256 ['ede314f9', 'f5b74031', 'af3b94e4', '0514dd52']
+flutter round 2 fill: 56 / 56 exact of 56, readbacks' worst |Δ| [0, 0, 0, 0] sha256 ['ede314f9', 'f5b74031', 'af3b94e4', '0514dd52'], cine showed 15
+== ios-mutant-key/rows.jsonl
+flutter round 1 fill: error: the downloader failed to start: the WebSocket dial failed (code 1006)

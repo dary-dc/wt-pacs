@@ -186,3 +186,91 @@ readbacks were compared between the arms in the setup run: the same four SHA-256
 
 *Raw rows* leave as the workflow's artifact (`.github/workflows/shell-flutter.yml`, a push to this branch only,
 `contents: read`, no secret) and are committed under `lab/shells/flutter/rows/`.
+
+## Results
+
+*Measured*, counted run 51987919460 at `20b879156` (the theory at `413af3ba5`, the protocol's addition at
+`20b879156`), rows and a summary line per visit in
+[`run-51987919460/`](../../../lab/shells/flutter/rows/run-51987919460) (`summary.txt`, `lab/shells/flutter/summary.py`).
+Android: API 36 Google APIs x86_64 image `BE2A.250530.026.F3`, WebView 133.0.6943.137, SwiftShader. iOS: the iOS 26.2
+simulator (23C54), iPhone 16, Xcode 16.4, `macos-15`. Flutter 3.50.4, debug builds. Two rounds, both arms interleaved.
+
+| visit, each round | Android plain | Android Flutter | iOS plain | iOS Flutter |
+| --- | --- | --- | --- | --- |
+| fill, every frame against its hash | 56 / 56, 56 / 56 | 56 / 56, 56 / 56 | 56 / 56, 56 / 56 | 56 / 56, 56 / 56 |
+| cine, frames shown in 1.5 s | 16, 15 | 15, 15 | 15, 15 | 15, 15 |
+| on demand (3 asks, two raced) | 3 / 3, 3 / 3 | 3 / 3, 3 / 3 | 3 / 3, 3 / 3 | 3 / 3, 3 / 3 |
+| painted against decoded, worst \|Δ\| of 4 readbacks | 1 every time | 1 every time | 0 every time | 0 every time |
+| first picture, jump to 56, five wheel steps | painted | painted | painted | painted |
+| another process at each door without the key or cookie | 403 | 403 (two ports) | 403 | 403 (two ports) |
+| the QUIC socket's process | the app's, `net.wtpacs.pagewhole` | the app's, `net.wtpacs.shell_flutter` | `PageWhole` | `Runner` |
+| the ask after 60 s away | painted | painted | painted | painted |
+| Wi-Fi off, slice 20; Wi-Fi back, slice 40 | painted, painted | painted, painted | not run | not run |
+
+* **The page is the same page.** Every readback's SHA-256 is the same in both arms on each system, visit by visit
+  where the canvas is the same size (1082 × 2273 on Android; on iOS 1179 × 1998, and 1179 × 2277 once in each arm: the
+  page's own height that visit, both arms). *Prediction 2 holds* as far as the readbacks reach: they read the page's
+  canvas inside the web view, so they do not see Flutter's compositing of it. On the emulator the worst \|Δ\| is 1 in
+  both arms, as in the plain shell's own runs on `claude/page-whole-android` (60 of 60 readbacks at 1): the emulator's
+  software GL, not Flutter; the page's own check counts any \|Δ\| above 0 as a difference.
+* **The QUIC client ran in the app.** Android: in every return visit the app's uid held one UDP socket and its inode was
+  among the app's main process's descriptors (`pid … net.wtpacs.shell_flutter`); the web view's renderer runs under
+  another uid. iOS: the only process among the app's and WebKit's holding a UDP socket was the app's (`Runner`, the
+  Flutter app's process); no `com.apple.WebKit` process held one. The relay's log, written by the app's own stderr,
+  names each session. *Prediction 3 holds.*
+* **Two ports.** The Flutter arm listens on two loopback ports beside the page's: the relay and, in a debug build, the
+  Dart VM service. Both answered 403 to another process. A release build has no VM service (*theory*, not run here).
+* **Mutants.** The cookie never set (Android): the page's load answered 403 and the fill timed out with nothing drawn.
+  The key left out (iOS): "the downloader failed to start: the WebSocket dial failed (code 1006)". Both as named.
+* **Times are not claimed.** The emulator's asks around the network change took longer in the Flutter arm in both
+  rounds (slice 20: 406 and 326 ms against 151 and 153; slice 40: 811 and 493 against 412 and 352), the other visits'
+  times mixed. Two rounds, a debug build with Dart compiled just in time and the web view drawn through Flutter's
+  texture layer, on an emulator: a sign to look at on a phone in a release build, not a cost (§Measurement rules).
+
+*Prediction 1 holds* on both systems; *prediction 4* on both, the network change on Android only.
+
+## What each part is for, what was worked around, what Flutter's own pieces did
+
+* **Dart**: one widget that fills the screen with the platform view. **Kotlin**: the activity that registers the view's
+  factory, and the factory that makes the web view as the plain shell makes it; the plain shell's relay binding, page
+  server and lab driver unchanged. **Swift**: the app delegate that registers the factory, and the view that makes the
+  WKWebView with the plain shell's scheme and starts the relay on the first path; the plain shell's scheme handler and
+  lab driver unchanged. **Build**: the template filled in, the relay's library and three build settings added
+  (`android/app/shell.gradle.kts`, `ios/Flutter/Relay.xcconfig`, the bridging header's one include).
+* **Worked around**: the plain shells' Swift is one `@main` app, so the run joins this app's Swift, the plain
+  `App.swift` without its app, and `Lab.swift` into the Runner's one source file, which the template's Xcode project
+  already builds; the plain Kotlin needed nothing (Gradle compiles every file of the folder). The plain shell's
+  `Relay` keeps its package name, `net.wtpacs.pagewhole`, because the library's JNI entries are named for it.
+* **Flutter's defects met**: none. The platform view, the texture layer on Android and hybrid composition on iOS showed
+  the page and passed its gestures with no setting.
+* **Not built**: `webview_flutter`. On iOS it cannot set the app's scheme (§2, its source); on Android it could carry
+  the loopback page (§2), not run.
+
+## Verdict, with its scope
+
+**Flutter is viable for route A on both systems, as a frame around the plain shell's web view**: with a platform view
+of our own and the relay started from the native side, every visit the plain shell passes, the Flutter app passes, the
+same frames exact and the same pixels painted, the QUIC client in the app's process. What decides Flutter is therefore
+not the page but what it brings beside it (§5): screens in Dart for both systems, against an engine and a Dart runtime
+in the app's process sharing the main thread. Scope: one emulator image and one simulator runtime on CI runners, the
+lab's 56-frame series, debug builds, behaviour only; a release build, a phone, memory, size, start time and every time
+are not measured.
+
+## Fixtures and limits
+
+The lab's `dbts_a1` (56 HTJ2K frames) from one server on the runner; the page and relay of `claude/page-whole-iphone`
+at `956fa267d`; UDP never dropped here (the plain shell's runs cover it, the relay unchanged). No phone; the emulator's
+"mobile data" is its emulated radio. iOS's network change is not run (a simulator has one path). Flutter's debug build
+only: a simulator runs no other, and the Android arm matched it. The readbacks see the page's canvas, not the screen.
+
+## In plain words, for the owner
+
+A Flutter app can hold our page and our Rust connection exactly as the plain Android and iPhone apps do. The trick is
+not Flutter's own web view package, which on the iPhone cannot serve our page from inside the app the way the plain
+app does, but a small piece of Kotlin and Swift that makes the same web view the plain apps make and hands it to
+Flutter to show. Flutter's own code is then one line of layout. On the Android emulator and the iPhone simulator,
+side by side with the plain apps, every image arrived exact, the screen showed the same pixels, the connection lived in
+the app itself, other programs were turned away, and the app came back after a minute away; on Android it also carried
+on across a Wi-Fi loss. So Flutter neither helps nor hurts the page: choosing it is about the other screens (sign-in,
+lists, settings) written once for both phones, against a heavier app with Flutter's engine inside. Its cost on a real
+phone, in a release build, is not measured.
