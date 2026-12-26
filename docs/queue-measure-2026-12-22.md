@@ -9246,6 +9246,11 @@ tip before its review. Emulator: behaviour only.
 
 As §Reviews; also rerun the four visits from the review's own seed.
 
+*Noted by RUST-APP-FLICK-REVIEW (12-26):* a wait on the rows file cannot see a layout that comes with no row. In run
+51867537924 (`open-three`) a portrait window with a landscape slider stayed the file's layout 36 s after the rotate
+step, past a 30 s wait for the slider inside the window: `docs/queue/RUST-APP-FLICK-REVIEW/findings.md` M1. Check the
+fix against it.
+
 ### RUST-APP-FLICK (appended by RUST-APP-DRAG, 2026-12-25)
 
 *Plan.* `docs/native/evidence/rust-app.md` §The drag's results (run 51847393685, PR 929): with the slider kept from the
