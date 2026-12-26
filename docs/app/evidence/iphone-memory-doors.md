@@ -88,13 +88,15 @@ run only, not a blind one.
 boots, then the app writes no row). **Counted, iOS 26:** run **51865418978** at **`76922e98e`**, the protocol at
 `12d9d110f`: iOS 26.2 and 26.5 simulators, iPhone 17, Xcode 26.6, macOS 26 runner. *Amended 2026-12-26 00:40, after
 the iOS 26 rows were seen:* a runner's job is counted on its own when every runtime of its major reaches `done`, since
-the two runners fail apart; the protocol said the run as a whole.
+the two runners fail apart; the protocol said the run as a whole. **Counted after the amendment:** run
+**51888871640** at **`6445cf61d`**, its `macos-26` job (the same runtimes, device, Xcode and runner), below the first two.
 
 | door | iOS 26.2 | iOS 26.5 | mutants (26.2, one round) |
 | --- | --- | --- | --- |
 | JavaScriptCore in the app: our 1 MiB without a copy | exact; the app's later write seen by script, and script's by the app | same | `native`: not exact |
 | JavaScriptCore: what it offers | `WebAssembly` and `Atomics`; no `Worker`, `fetch`, `document`, `setTimeout`, `queueMicrotask`, `TextEncoder`, `TextDecoder`, `crypto`, `SharedArrayBuffer`, `OffscreenCanvas`, `createImageBitmap`, `VideoDecoder`; the copier module runs exact (a simulator: its JIT is the Mac's, see limits) | same | — |
-| named buffer | not offered (`addBuffer:name:contentWorld:` does not answer) | same | — |
+| named buffer, the app's side | not offered (`addBuffer:name:contentWorld:` does not answer) | same | — |
+| named buffer, the page's side: `typeof webkit.buffers` | `undefined` | **`object`**, every 26.5 row of the three runs (*corrected 2026-12-26*: this row read "same" before) | — |
 | our worker sees `webkit` | no (`undefined`) | no | — |
 | a 1 MiB string posted to our worker, converted there | exact | exact | — |
 | file door: the app opens the panel and answers it | the panel asked, the file handed (1 MiB) | same | — |
@@ -106,7 +108,9 @@ the two runners fail apart; the protocol said the run as a whole.
 | **held: 1 MiB over a data channel, both ends in our worker** | **during the hold, 5 of 5** (267–417 ms before its end), exact | **during the hold, 5 of 5** (394–436 ms before), exact | `page`: not exact |
 
 **Strings into bytes**, ms a MiB, median of five rounds of 16 MiB each (runner times, arms interleaved; the yardstick is
-the plain copy of an `ArrayBuffer`):
+the plain copy of an `ArrayBuffer`). *Corrected 2026-12-26:* in this run the yardstick summed 16 intervals of 1 MiB on a
+clock that steps by 1 ms (rounds of 1 to 9 ms), so its column is noise and P3 is decided on the table after the
+amendment, below:
 
 | source → converter | exact | iOS 26.2 | iOS 26.5 |
 | --- | --- | --- | --- |
@@ -123,6 +127,29 @@ instantiates with no import given (`converters` in every page row). The `page` m
 **Repeated** at `c8138500d` (run 51880252198, the app in a scene, otherwise the same): every check the same, and the
 channel within the hold 8 of 10, the two others in round 1 (332 and 44 ms after its end), exact. Over both runs the
 channel answered during the hold 18 of 20 times; the worker's file read and the scheme's `fetch` 0 of 20 each.
+
+**After the amendment** (run 51888871640, P6 and the yardstick as one interval of 16 MiB):
+
+* **The data channel, under the held main thread: during the hold 5 of 5 on 26.2 (343–418 ms before its end) and 5 of 5
+  on 26.5 (207–389 ms), exact.** P6 holds. The `page` mutant's channel: "neither at 1000"; the `native` mutant leaves
+  it exact (the page makes those bytes). The controls as before: `ping` at the hold's start 10 of 10, the scheme's
+  `fetch` after its end 10 of 10 (4–38 ms), the worker's file read after its end 5 of 5 on 26.2 (28–42 ms).
+* **A miss:** on 26.5 the app was asked for the panel and answered it, and the page's input had no `change` within its
+  15 s, so the file rows of 26.5 are missing in this run; they passed in the two before. Nothing the verdict rests on.
+* **Strings into bytes**, ms a MiB, median of five rounds of 16 MiB, the yardstick timed as one interval:
+
+| source → converter | exact | iOS 26.2 | × copy | iOS 26.5 | × copy |
+| --- | --- | --- | --- | --- | --- |
+| `ArrayBuffer` → copy (yardstick; rounds 1 to 11 ms for 16 MiB) | yes | 0.31 | 1 | 0.44 | 1 |
+| page's 16-bit string → `loop16` | yes | 1.38 | 4.4 | 1.50 | 3.4 |
+| page's 16-bit string → WebAssembly, string builtins | yes | 2.81 | 9.0 | 3.44 | 7.9 |
+| page's 16-bit string → WebAssembly, `charCodeAt` imported | yes | 2.69 | 8.6 | 4.25 | 9.7 |
+| page's 16-bit string → `TextEncoder.encodeInto` | **no** (1 556 480 bytes) | 6.06 | — | 8.69 | — |
+| page's 8-bit string → `latin1` loop | yes | 1.88 | 6.0 | 1.81 | 4.1 |
+
+  The arms' own times moved between runs (`loop16` 0.63 to 1.38 ms a MiB on 26.2): runners differ; only the ratios
+  within one run are read. The closest an exact arm came, round against round, is `loop16`'s fastest on 26.5 at 2.0×
+  the copy's slowest.
 
 **iOS 27: not measured.** Five jobs on the `xcode-27` runner (macOS 27.0.1, Xcode 27.1, iOS 27.0 to 27.2 simulators):
 three stopped answering until the job's limit and left neither log nor artifact (51849326285, 51856917321, 51880252198);
