@@ -33,7 +33,7 @@ use crate::record::tap::Tap;
 #[cfg(feature = "telemetry")]
 use crate::transport::pipeline::RecordedPipeline;
 
-#[derive(clap::Args)]
+#[derive(clap::Args, Clone)]
 pub struct ServeConfig {
     /// UDP, and TCP under `--websocket`; 0 takes a free one, which the banner's `wt_url` names.
     #[arg(long = "port", value_name = "PORT", default_value = "4433")]
@@ -632,10 +632,26 @@ mod tests {
 
     /// `config` bound, its port read back, and served until the test ends.
     async fn serving(config: ServeConfig) -> (u16, tokio::task::JoinHandle<Result<()>>) {
-        let bound = BoundServer::bind(config).await.expect("bound");
+        let bound = binding_again_while_taken(|| BoundServer::bind(config.clone())).await.expect("bound");
         let port = bound.local_addr().expect("address").port();
         (port, tokio::spawn(bound.serve(std::future::pending())))
     }
+
+    /// Port 0's free UDP number may be one another test holds on TCP, failing `--websocket`'s bind on it.
+    async fn binding_again_while_taken<F: Future<Output = Result<BoundServer>>>(mut bind: impl FnMut() -> F) -> Result<BoundServer> {
+        let taken = |err: &anyhow::Error| {
+            err.chain().any(|cause| cause.downcast_ref::<std::io::Error>().is_some_and(|io| io.kind() == std::io::ErrorKind::AddrInUse))
+        };
+        for _ in 1..BINDS {
+            match bind().await {
+                Err(err) if taken(&err) => continue,
+                ended => return ended,
+            }
+        }
+        bind().await
+    }
+
+    const BINDS: usize = 8;
 
     type Ws = tokio_tungstenite::WebSocketStream<tokio_rustls::client::TlsStream<tokio::net::TcpStream>>;
 
@@ -1125,7 +1141,8 @@ mod tests {
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_server_on_port_zero_is_dialled_at_the_address_it_reads_back() {
         let fx = Fixture::new(1);
-        let bound = BoundServer::bind(ServeConfig { wt_port: 0, websocket: true, ..fx.config() }).await.expect("bound");
+        let config = ServeConfig { wt_port: 0, websocket: true, ..fx.config() };
+        let bound = binding_again_while_taken(|| BoundServer::bind(config.clone())).await.expect("bound");
         let addr = bound.local_addr().expect("address");
         assert_ne!(addr.port(), 0, "the address read back is the asked one");
         let server = tokio::spawn(bound.serve(std::future::pending()));
@@ -1713,6 +1730,25 @@ mod tests {
         assert!(why.contains(&format!("WebSocket listener (TCP) on 127.0.0.1, port {port}")), "the test failed with {why:?}");
     }
 
+    /// **A bind that finds its port taken binds again**: the first bind's WebSocket TCP port is held, as another
+    /// test's socket may hold port 0's UDP number; the second, on port 0, serves, where one bind failed the test.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_bind_that_finds_its_port_taken_binds_again() {
+        let fx = Fixture::new(1);
+        let held = std::net::TcpListener::bind("127.0.0.1:0").expect("hold a TCP port");
+        let port = held.local_addr().expect("held").port();
+        let mut binds = 0;
+        let bound = binding_again_while_taken(|| {
+            binds += 1;
+            BoundServer::bind(ServeConfig { wt_port: if binds == 1 { port } else { 0 }, websocket: true, ..fx.config() })
+        })
+        .await;
+        let bound = bound.expect("the second bind failed too");
+        assert_eq!(binds, 2, "bound on the first bind, with its port held");
+        assert_ne!(bound.local_addr().expect("address").port(), port);
+        drop(held);
+    }
+
     /// **Both listeners serve the one certificate read at start**: the WebSocket's TLS presents the
     /// leaf whose hash QUIC's pinned handshake accepts.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -1760,7 +1796,7 @@ mod tests {
         let server = std::thread::spawn(move || {
             let runtime = tokio::runtime::Runtime::new().expect("runtime");
             runtime.block_on(async {
-                let server = BoundServer::bind(config).await?;
+                let server = binding_again_while_taken(|| BoundServer::bind(config.clone())).await?;
                 bound.send(server.local_addr()?.port()).ok();
                 server.serve(async { stopped.await.ok(); }).await
             })
