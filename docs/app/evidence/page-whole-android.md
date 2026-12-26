@@ -135,7 +135,7 @@ isolation (the `link-ring-lean` workflow installs a Chromium snapshot for it). T
 (`client/transport/consumer.test.mjs` `aPageNotIsolatedStarts`), which is what ran here.
 
 **The return's cost is a defect of the relay** (derived from the log's order): the dead connection is noticed only at the
-next ask, so the reader's first ask after a return waits a dial. Its fix is appended as a row of its own (below).
+next ask, so the reader's first ask after a return waits a dial. Its fix: §The return's fix.
 
 ### Counts (derived, at `9eac7216b`)
 
@@ -152,6 +152,32 @@ Rust: `git show 9eac7216b:<path> | sed '/^#\[cfg(test)\]$/,$d' | grep -vcE '^\s*
 | Kotlin, the lab's visits: `Lab.kt` | not in the app | 82 | |
 | the page (`client/`) | 0 | **0** | `git diff e97022228..9eac7216b -- client/` is empty |
 
+## The return's fix (pre-registered 2026-12-26, before its counted run)
+
+*The decision.* How the relay hands the page a live session at the return. The simplest form: the relay ends the
+page's WebSocket as soon as the QUIC connection under it closes (`over_quic` waits on `connection.closed()` beside the
+page's messages), so the page's session is already closed when the reader asks, and the downloader's rule that a
+command after a closure re-dials (`client/transport/downloader.js` `live`) dials before the ask goes out, instead of
+the ask failing first. No line of the page changes; nothing is removed but the failed ask. If the emulator refutes it,
+the next form is the shell's `onResume` ending every session.
+
+*Predictions (theory).* At the thaw quinn's idle timer is past due, so the relay's runtime closes the connection on its
+first wake, before the page's ask has crossed the shell, the renderer and the worker. So, with the fix: (F1) the relay's
+log has `ended: connection lost: timed out` for the page's first session **before** the return's
+`from the page: {"op":"request_frame",...}`, and that ask is on a new session; (F2) the return's ask paints in under
+700 ms, as the change visits' asks after a relay-ended session did (156 to 465 ms); without it (the parent): the ask on
+the old session, then its failure, 1.5 to 2.1 s as above. *Refuted* if, in any fix round, the ask precedes the loss
+(the timer not read before the ask: the `onResume` form is next), or the fix's time is not below its round's parent's.
+
+*Protocol.* The workflow's `[return]` run: the `return` visit only, two relays built at one commit, the fix and the
+parent (the fix with its `connection.closed()` arm taken out by `sed`: the same edit is the mutant), three rounds, the
+two arms in an order seeded per round (`20261227 + round`), one APK built per visit. Read: the `after` ask's `ms` and
+the relay's log order. On the host, `relay_checks.sh` gains `lost-ends-the-session`: a fill, the server's UDP dropped,
+and the page's WebSocket must close within 90 s with no message sent (quinn's 30 s idle timeout after the last packet
+heard; the rule drops only what reaches the server's port, so the server's retransmits still reach the relay and the
+first try here closed at 45.2 s, past the 45 s first written: the bound was raised before any counted run); its
+mutant is the same `sed`.
+
 ## Verdict, with its scope
 
 **The list holds; the Kotlin count holds; the shared Rust is 1.29 × its estimate, past the 1.25 × this page set.**
@@ -162,7 +188,7 @@ changed in no line. The step that grew is the relay's start/stop entry (about 10
 the state the network's change needs, the accept loop and the address parsing it took over from the old `main`); the
 JNI is 54 against about 20. Neither is the link, and the page must change nothing. Two defects were found and acted on:
 the quiet session's 30 s idle death (fixed here, the ping, with its mutant) and the return's re-dial at the first ask
-(PAGE-WHOLE-RETURN-FIX, appended). *Scope:* the emulator's two networks share one NAT to the runner, so a change there
+(§The return's fix). *Scope:* the emulator's two networks share one NAT to the runner, so a change there
 is not a phone's change of address; no time here is a phone's; isolation did not take on this WebView; step 1 (the
 series named on a raw connection) and the CA path against a real certificate are not built or run.
 
