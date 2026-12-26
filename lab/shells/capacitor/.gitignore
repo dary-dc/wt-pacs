@@ -1,0 +1,6 @@
+# What npx cap add makes in the workflow, and what the run copies in.
+/node_modules/
+/android/
+/ios/
+/www/*
+!/www/index.html
