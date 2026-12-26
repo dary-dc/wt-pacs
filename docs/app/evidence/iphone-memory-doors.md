@@ -83,9 +83,8 @@ run only, not a blind one.
 ## Results (*measured*, behaviour; times only between arms of one app on one runner)
 
 **Runs.** Setup runs, each listed with its rows under [`iphone-memory-doors/runs/`](iphone-memory-doors/runs/):
-51849326285 at `4e17596db` (iOS 26 only: the iOS 27 job hung to its limit and left no log), 51856917321 at `861414b91`
-(iOS 26; iOS 27 hung again), 51862470730 at `82c11a2bb` and the iOS 27 job of 51865418978 at `76922e98e` (iOS 27
-boots, then the app writes no row). **Counted, iOS 26:** run **51865418978** at **`76922e98e`**, the protocol at
+51849326285 at `4e17596db`, 51856917321 at `861414b91`, 51862470730 at `82c11a2bb` and the iOS 27 job of 51865418978 at
+`76922e98e` (iOS 27: §iOS 27 below). **Counted, iOS 26:** run **51865418978** at **`76922e98e`**, the protocol at
 `12d9d110f`: iOS 26.2 and 26.5 simulators, iPhone 17, Xcode 26.6, macOS 26 runner. *Amended 2026-12-26 00:40, after
 the iOS 26 rows were seen:* a runner's job is counted on its own when every runtime of its major reaches `done`, since
 the two runners fail apart; the protocol said the run as a whole. **Counted after the amendment:** run
@@ -151,14 +150,25 @@ channel answered during the hold 18 of 20 times; the worker's file read and the 
   within one run are read. The closest an exact arm came, round against round, is `loop16`'s fastest on 26.5 at 2.0×
   the copy's slowest.
 
-**iOS 27: not measured.** Five jobs on the `xcode-27` runner (macOS 27.0.1, Xcode 27.1, iOS 27.0 to 27.2 simulators):
-three stopped answering until the job's limit and left neither log nor artifact (51849326285, 51856917321, 51880252198);
-two booted iOS 27.0 in 3.5 minutes and 27.2 in 10, launched the app, and got no row from it in 5 minutes, with no
-screenshot either (51862470730, 51865418978; their rows and progress under `runs/setup-*-ios27/`). The app then had no
-scene; the last attempt gave it one (UIKit's scene life cycle, *theory* that iOS 27's SDK requires it, not read) and the
-runner stopped answering again. So P1 (live or snapshot), P2 on iOS 27, and the time of the buffer's string into bytes
-are **not measured**; what stands for the named buffer is the source above and the 16-bit string arms, made by the
-page, on iOS 26.
+**iOS 27: not measured.** *Corrected 2026-12-26:* this paragraph put the misses on the runner and gave one Xcode and
+"no row in 5 minutes" for every job; the rows say otherwise. Six jobs on the `xcode-27` runner (macOS 27.0.1, iOS 27.0
+to 27.2 simulators, iPhone 17), each with its rows where it left any, under `runs/setup-*-ios27/`:
+
+| run, commit | Xcode | what came back |
+| --- | --- | --- |
+| 51849326285, `4e17596db` | the newest, not recorded | nothing: the job ended at its 65 min limit, no artifact |
+| 51856917321, `861414b91` | 27.3 (the newest) | iOS 27.0 booted, the app launched, **no row from it** in 300 s: a `timeout` row, no screenshot; 27.2's name misread (`iOS-27-2-`); the job ended at 65 min |
+| 51862470730, `82c11a2bb` | 27.1 (the image's) | iOS 27.0 booted in 3 min; `simctl launch` did not return within its 120 s and the script stopped there; no row; the job ended 6.5 min after it began |
+| 51865418978, `76922e98e` | 27.1 | iOS 27.0 booted in 3.5 min; `simctl launch` did not return in 300 s ("Alarm clock"), then no row in 300 s more, 12 min in all; iOS 27.2 booted in 10 min, the same; **no row from the app** |
+| 51880252198, `c8138500d` (the app in a scene) | not recorded | nothing: the job ended at 55 min with its step unfinished, no artifact |
+| 51888871640, `6445cf61d` (the `launch` and `scene` rows) | not recorded | nothing: the step ran past its own 65 min limit and the job was stopped at 80 ("The job has exceeded the maximum execution time of 1h20m0s"), no artifact |
+
+So in three jobs the runner booted an iOS 27 simulator and the app was launched or asked to be, and the app wrote no row,
+not even JavaScriptCore's, which needs no web view; in the other three nothing came back to read. **Where the app stops
+on iOS 27 is unknown**: the rows written first at launch were carried only by the last job, which returned nothing.
+The app's start under iOS 27's SDK, the harness's launch, and the runner each fit what was seen; none is shown. Owed
+with it: P1 (live or snapshot), P2 on iOS 27, and the time of the buffer's string into bytes. What stands for the named
+buffer is the source above and the 16-bit string arms, made by the page, on iOS 26.
 
 ## Verdict (scope: iOS 26.2 and 26.5 simulators, behaviour; WebKit's source at one tag)
 
@@ -220,8 +230,9 @@ API, not fetched here). **Not offered**: no such door exists.
 
 ## Not done, and to whom
 
-* iOS 27 on the simulators: the named buffer live or a snapshot, from a worker or not, and the time of its string into
-  bytes; owed to a rerun of this workflow when the `xcode-27` runner runs it (the app and job are ready).
+* iOS 27 on the simulators: where the app stops (unknown, §Results), then the named buffer live or a snapshot, from a
+  worker or not, and the time of its string into bytes. Owed to the next session that can see an iOS 27 simulator's own
+  log; a seventh run of this job as it stands would add nothing.
 * The app's own data-channel peer: owed to the total-cost trial's iPhone arm (above).
 * Drag and drop, the inspector and private channels: named, not tried (a finger; refused at review).
 
@@ -238,18 +249,21 @@ API, not fetched here). **Not offered**: no such door exists.
 Simulators on GitHub's runners: the simulator runs as a macOS process, so what an iPhone's sandbox and code signing
 forbid (JIT in an app's own process, `J:Source/JavaScriptCore/jit/ExecutableAllocator.cpp:136`) may be allowed here;
 behaviour that depends on them is labelled. No iPhone, no phone time; the runners' times are between arms only. The
-page's clock steps by a millisecond, so each string arm is timed over 16 MiB. The data channel was between two peers
+page's clock steps by a millisecond, so each string arm is timed over 16 MiB; even so the yardstick's 16 MiB takes 1 to
+11 ms, so its ratios carry about a millisecond's grain. The data channel was between two peers
 of one page over the simulator's own addresses, not from the app. One tag of WebKit; what an iOS build ships is closed.
 
 ## For the owner, in plain words
 
 The question was whether the app's networking code can hand each picture to our page's code on the iPhone by sharing
 its memory, or by passing it with at most one copy, the way Android's new shared memory allows. On iOS 26 the answer is
-no for sharing: nothing public lets the page see the app's memory. Apple's new "named buffer" in iOS 27 comes closest,
-since WebKit maps the app's memory into the page without copying it, but the page can read it only as text on its main
-thread and must turn it back into bytes itself; we could not run iOS 27 simulators on GitHub's machines this time, so
-whether it stays live and what that conversion costs is still read from source, not tried. One door does avoid the
-page's busy main thread: a WebRTC data channel whose ends live in our background worker delivered every byte exact
-while the main thread was held, 18 times of 20, on the iPhone simulators. The app would have to speak WebRTC to use it,
-which is more code to keep, and it was tried here only between two ends inside the page. The next step is to add it as
-an iPhone arm to the trial that counts each link's total cost. **No decision is asked of you by this row.**
+no for sharing: nothing public lets the page see the app's memory (iOS 26.5's page already has the hook, but the app's
+side of it is public only from iOS 27). Apple's "named buffer" in iOS 27 comes closest, since WebKit maps the app's
+memory into the page without copying it, but the page can read it only as text on its main thread and must turn it
+back into bytes itself, which costs three to ten times a plain copy on these machines. We could not get our test app to
+run on GitHub's iOS 27 simulators: in six tries it either wrote nothing at all or nothing came back, and we do not know
+why, so that part is still read from source, not tried. One door does avoid the page's busy main thread: a WebRTC data
+channel whose ends live in our background worker. We wrote down beforehand that it would deliver every byte while the
+main thread was held, and it did, 10 times of 10 (18 of 20 in the two runs before). The app would have to speak WebRTC
+to use it, which is more code to keep, and it was tried here only between two ends inside the page. The next step is to
+add it as an iPhone arm to the trial that counts each link's total cost. **No decision is asked of you by this row.**

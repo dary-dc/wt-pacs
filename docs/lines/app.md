@@ -51,7 +51,7 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   emulator and two simulators, behaviour only, workflow `port-to-worker`; PR 870.
 * **Every door from the app's memory to our page on iOS** (2026-12-26): [`../app/evidence/iphone-memory-doors.md`](../app/evidence/iphone-memory-doors.md),
   WebKit's source and two iOS 26 simulators, behaviour only, workflow `iphone-memory-doors`; `claude/iphone-memory-doors`
-  (from `claude/app-docs-gather`). Owed: iOS 27's named buffer (the `xcode-27` runner stopped answering), the app's own data-channel peer.
+  (from `claude/app-docs-gather`); its review's fixes 2026-12-26 (the data channel predicted and run 10 of 10, iOS 27 unknown). Owed: where the app stops on iOS 27, then its named buffer; the app's own data-channel peer.
 * **The viewer in a Tauri app** (2026-12-25): [`../native/evidence/viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md)
   §Where the start stops, workflow `app-shell-tauri-arm`; PR 847.
 * **Not gathered:** `claude/paint-under-page-android` and `claude/webview-fetch-fill-cell` (their pages rest on client and
