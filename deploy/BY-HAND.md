@@ -99,7 +99,7 @@ check() {
   curl -fsS "https://$NAME/series/metadata" | cmp - "/srv/wt-pacs-studies/$SERIES.metadata.json" &&
   reports_url=$(sed -n 's/.*"reports_url": "\([^"]*\)".*/\1/p' <<< "$transport") &&
   if [ "$VISIT_REPORTS" = 1 ]; then
-    curl -sS -o /dev/null -w '%{http_code}\n' -H "Origin: https://$NAME" --data '{"schema":4,"from":"automated"}' "$reports_url" | grep -x 204
+    curl -sS -o /dev/null -w '%{http_code}\n' -H "Origin: https://$NAME" --data '{"schema":4,"from":"automated"}' "${reports_url:-https://$NAME/visit-report}" | grep -x 204
   else
     [ -z "$reports_url" ] && echo "no reports_url"
   fi
@@ -310,7 +310,9 @@ check "$COMMIT"
 `https://NAME:4433/id/…` with an empty `cert_sha256` (the certificate is the host's, trusted by the browser), the
 page is cross-origin isolated, `/series/metadata` is `SERIES`' (the viewer opened with no `?series=` reads it),
 and the transport file names a `reports_url` that answers a report 204 (the server's, `https://NAME:4433/visit-report`;
-the report sent is marked automated, so it is not kept), or with `VISIT_REPORTS=0` names none.
+the report sent is marked automated, so it is not kept), or with `VISIT_REPORTS=0` names none. A commit whose
+nginx site kept the reports (before the server did, §A host set up when nginx kept the reports) names none either: its
+`https://NAME/visit-report` answers instead.
 Then a browser opens `https://NAME/` and shows the series.
 **Which version runs:** `docker inspect -f '{{.Config.Image}}' wt-pacs-server`.
 
@@ -355,6 +357,21 @@ COMMIT=$NEW
 ```
 
 `COMMIT=$NEW` holds in this shell only: write the new commit into step 0's `COMMIT` before a new shell runs it.
+
+### A host set up when nginx kept the reports
+
+A host set up from this page before the server kept the visit reports (its step 0 had `INNER`, or its `COMMIT` was
+`f893d7743` or `8d8f81d40`) has the reports' folder owned by nginx's worker user, where the server cannot write: there
+the server answers each report 204 and keeps none (*measured*, §What the proof ran). Once, before its first update:
+
+```sh earlier
+chown 10001 /var/lib/wt-pacs-reports
+rm -f /tmp/wt-pacs-default.before
+```
+
+nginx's `visits.log` stays in the folder with every report it kept. nginx no longer writes it once the new site is
+served, and writes it again after a way back, since its master opens the log as root. Copy it off and remove it
+once the way back is not wanted. The `rm` is the earlier page's note of step 1, no longer needed.
 
 ## Undo everything
 
