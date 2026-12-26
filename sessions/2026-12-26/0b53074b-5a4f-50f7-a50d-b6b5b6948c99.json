@@ -1,0 +1,28 @@
+{
+ "input": 103,
+ "read": 4504076,
+ "w5m": 0,
+ "w1h": 81495,
+ "out": 25437,
+ "requests": 55,
+ "side_requests": 0,
+ "start_load": 44240,
+ "peak_context": 110905,
+ "idle_over_5m": 1,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 2.0619,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-26T08:45:32.205Z",
+ "through": "2026-12-26T09:01:17.088Z",
+ "session_id": "0b53074b-5a4f-50f7-a50d-b6b5b6948c99",
+ "line": "usage: 55 requests (0 subagent), read 4504k, write 0 5m + 81k 1h, input 103, output 25k, start load 44k, peak context 111k, 0 misses (0 rewritten), 1 waits over 5 min, 0 compactions, ~$2.06 at list price, claude-opus-5-5, through 2026-12-26 09:01 UTC",
+ "branch": "claude/disk-readers-admission-fix",
+ "remote_session": "cse_01BSzJmwPsfuTCzYdUML1q3B",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
