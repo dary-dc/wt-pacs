@@ -21,7 +21,7 @@ standing "to a trial of behaviour"; this runs the smallest trial it specifies.
 * **Valdi at `2b02652b8`** (main, 2026-12-25, the commit §7 read), its CLI `@snap/valdi` 1.3.0 (the version main's
   `npm_modules/cli/package.json` names). Not the `1.0.0` tag §7's trial names: `valdi_rust_module`, which item 3 of §7
   cites, is not in `1.0.0` (*source*: `git grep valdi_rust_module 1.0.0` finds nothing; it arrives with `d40f9484`,
-  2026-12-09, after the tag's tree was cut). The project is what `valdi bootstrap -t ui_application` wrote, unchanged
+  2026-12-09, which is not an ancestor of the tag of 2026-11-30). The project is what `valdi bootstrap -t ui_application` wrote, unchanged
   but for its one module, `modules/valdi_trial`.
 * **One screen in Valdi's TypeScript** (`src/App.tsx`): a Remove/Add button, a Rotate button, a slider (a `<view>`
   whose `onTouch` maps x to one of 32 slices), and a `<custom-view>` 300 × 300 points carrying `slice` and `landscape`
@@ -44,8 +44,12 @@ standing "to a trial of behaviour"; this runs the smallest trial it specifies.
 * **Rows**: every view event, attribute, touch and paint is a JSON row in the app's files (`trial/rows.jsonl`) with the
   thread it ran on; the first paint of each slice on each surface, up to 12, is read back (the presented texture when
   the surface allows `COPY_SRC`, else the same paint offscreen; the row says which).
-* **Not in this build**: a call from TypeScript into Rust by `valdi_rust_module`, and a planner module turned CommonJS
-  loaded from TypeScript. They come after the screen stands (§Plan of the row); each is reported as built or not.
+* **The planner's check, a second app** (*added 2026-12-26 21:40 UTC, before its first counted run*) (`apps/planner`, `modules/planner_check`), so a failure there leaves the
+  painter's app standing: at its creation the screen calls `want(16, 32)` in a Valdi Rust module (`modules/planner`,
+  `valdi_rust_module`, the want order of `client/native/src/view.rs` written again in 8 lines, since Bazel's
+  `rules_rust` does not build our Cargo crates), then fills `client/view/store.js`, made CommonJS by `commonjs.sh`, with
+  a budget of 4 frames around 16, and logs both. Passes when the line reads `Rust want 16,17,15,18,14,19` and the store
+  holds `15,16,17,18`, as Node gives on the same file.
 
 ## The visit, per system
 
