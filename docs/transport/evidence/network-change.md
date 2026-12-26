@@ -268,6 +268,10 @@ The options are PR 583's lab keys (`change=redial|recycle`, `follow=always|failu
 583's `claude/network-change-split-tools:lab/devices/phone_net.py`; the driver and the page run are PR 590's `claude/phone-split-driver` (PR 583 beneath it): its driver `switches.py`, and its page and
 `observe.js`, all three in `lab/session-survival/`, which add `pace=`, each frame's `askedAt` and the `fetch-done` and `fetch-failed` rows; every value below is one of the driver's parameters.*
 
+*2026-12-26:* PR 921 removed the code of two of these arms: the page now dials at every change to a new network, so the
+`change=redial` and `change=recycle` keys select nothing in the product (the recycle is gone, the redial is the only
+behaviour); a rerun of this protocol reads both as the release's one behaviour.
+
 **What the tools owe before the run.** PR 590's driver timed switches from the tab's opening, one list for every round; this
 protocol times them from the page's ready (below) and shifts them per round. Paid 2026-12-22 on
 `claude/switch-driver-from-ready` (from `claude/lab-tools`): `switches.py --seed 20261221 --pace 937` takes each switch at its

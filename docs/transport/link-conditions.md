@@ -20,6 +20,9 @@ the common case. **The band is replaced** (§What it means).
 a summary computed here from an open dataset by the named script. Every fetch is pinned by SHA-256 in
 [`SHA256SUMS`](https://github.com/dary-dc/wt-pacs/tree/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/link-conditions/SHA256SUMS), its URL in [`sources.tsv`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/link-conditions/sources.tsv).
 
+**Recordings to replay.** Open traces of LTE and 5G, on the move and still, chosen for the relay and checked against it:
+[`evidence/links-from-recordings.md`](evidence/links-from-recordings.md) (2026-12-26); no open recording of busy Wi-Fi was found.
+
 ---
 
 ## Link profiles
@@ -35,6 +38,9 @@ Down/up are the client's download and upload. p10 · p50 · p90 unless marked; "
 | **5G mid-band, PHY** (EU and US operators) | average 557–771 Mbit/s PHY in good channel (CQI ≥ 12, Spain); theoretical 1 213–1 352 | "well below 120 Mbit/s" PHY | PHY user-plane 2.1–6.9 ms | — | — | a second active user halves one's rate (595 → 284 Mbit/s): the cell's resource blocks are split | Fezeu et al., SIGCOMM 2024, §3, §4.1–4.3, §5 |
 | **LTE, ping** (one Finnish ISP, ~25 k subscribers) | — | — | min/avg/max 27 / 38 / 51 ms; 90 % of tests < 100 ms | — | 2.4 % of LTE ping tests (5–9 echoes) lost ≥ 1; HSPA+ > 50 % | — | Walelgne et al., IFIP Networking 2018, §IV-C, Oct 2016 |
 | **LTE, handover** (drive tests, Denmark) | — | — | — | — | — | interruption 24–29 ms average, occasionally > 100 ms (Gimenez); ~40 ms median over four networks (Lauridsen) | Gimenez et al., VTC Spring 2016, abstract; Lauridsen et al., IEEE Commun. Mag. 2017, abstract |
+| **5G, handover** (three US operators, cross-country drives) | — | — | — | 5G-only mode: RTT +37–58 % at the median during a handover; NSA dual mode 1–4 % | — | HO duration, preparation included: average 76 ms LTE, 167 NSA, 110 SA; the data plane halted in its execution stage, ~59 % of it in NSA (~99 ms, derived), the 5G leg only; one every 0.6 km (LTE), 0.4 (NSA), 0.9 (SA), 0.13 (mmWave); *corrected 2026-12-26*: the duration was headed as the interruption | Hassan et al., SIGCOMM 2022, §4, §5.1–5.2, added 2026-12-26 |
+| **LTE, idle to active** (one US network) | — | — | promotion from idle ~260 ms; DRX cycles 20 and 40 ms after 100 ms of quiet | — | — | idle after ~11.5 s of quiet (11.576 s) | Huang, dissertation 2013, Table 2.1 and §3.4, data 2011–2012, added 2026-12-26 |
+| **A policer in the path** (one content network's servers, 28 400 client ASes) | the token rate | — | — | no queue added | 20.4–28.2 % average on policed flows by region, 1.0–4.1 % on lossy unpoliced; policing in 1 % of samples, 2–7 % of lossy ones | — | Flach et al., SIGCOMM 2016, Table 2, added 2026-12-26 |
 | **Enterprise Wi-Fi, one hop** (a campus, 47 k devices) | — | — | Wi-Fi hop p50 ~3 ms, p90 ~20, p99 ~250 | — | — | long-tailed; 5 GHz 35 % lower than 2.4 GHz | Sui et al., MobiSys 2016, §3.1 |
 | **Home Wi-Fi vs. the access link** (~50 Chicago homes) | 200–400 Mbit/s tier: 156 Mbit/s on Wi-Fi against 266 on the access link (means) | — | — | — | — | Wi-Fi the bottleneck ~100 % of the time above 800 Mbit/s | Sharma et al., arXiv 2311.05499v2, §4, Sep 2021 – Jun 2023 |
 | **Fixed broadband, router** (US, volunteer whiteboxes) | (tiers) | (tiers) | ISP medians 7–34 ms: fiber 7–14, cable 12–24, DSL 23–34 | "significantly higher" than idle, most for DSL; values in Chart 7 only | ≥ 1 % peak-period loss for 0–4 % of DSL, 1–4 % of cable, 0–3 % of fiber subscribers | — | FCC MBA 13th report, §2.D–E, Sep–Oct 2022 |
@@ -125,10 +131,15 @@ sourced numbers. The measurements that would decide are §Re-measured, proposed.
    carries over unchanged; its one losing cell was a 10-packet queue at 10 Mbit/s, 12 ms of buffer. A 38 400-byte
    burst is under 3 ms at 103 Mbit/s (D), and the loaded RTTs imply buffers of hundreds of ms on both cellular and
    Wi-Fi, so that cell is far from the measured common case — but no measured buffer distribution says how far. The
-   evidence now leans toward the wider window, and the call stays the owner's; decided by IWDEEP. *Decided since
-   (row 181, §Re-measured, proposed: IWDEEP): 38 400 is the better start — the ask −26 to −38 % at 18 and 103 Mbit/s,
-   worse only behind a 10-packet buffer; *proposed, opt-in* since row 191 (the owner, 2026-10-13): the default is quinn's
-   12 000.*
+   evidence now leans toward the wider window, and the call stays the owner's; decided by IWDEEP. *Was, under Cubic
+   (row 181, §Re-measured, proposed: IWDEEP, every arm `congestion=cubic-restart`): 38 400 is the better start than
+   Cubic's 12 000 — the ask −26 to −38 % at 18 and 103 Mbit/s, worse only behind a 10-packet buffer; *proposed, opt-in*
+   since row 191 (the owner, 2026-10-13): the default is quinn's 12 000.* *Corrected 2026-12-25:* the 12 000 and the
+   proposal are Cubic's. Under `bbr`, the default since 2026-12-11 ([`design.md`](design.md) §Decided), quinn-proto
+   0.11.19 starts at 240 000 B (*source*: `congestion/bbr/mod.rs:534` `initial_window: K_MAX_INITIAL_CONGESTION_WINDOW *
+   BASE_DATAGRAM_SIZE`, `:648` `K_MAX_INITIAL_CONGESTION_WINDOW: u64 = 200`), so the proposed 38 400 would cut the start
+   to 0.16 of it (*derived*); the proposal does not carry to `bbr` (*theory*), and no start other than 240 000 B has run
+   under it.
 4. **Flow-control windows** (quinn's defaults; [`../native/quic.md`](../native/quic.md) §7: "no candidate is
    flow-control-bound at 5–50 Mbit/s"): quinn's 1.25 MB stream window caps one stream at 1.25 MB ÷ RTT, so at the
    cellular median of 103 Mbit/s it binds above 97 ms, and at the p90 of 309 above 32 ms (D). The loaded RTTs above
@@ -411,7 +422,8 @@ frame checked against the encoder's input, each arm's full settings printed and 
   no cell but the 10-packet ones is worse beyond its spread and those are disclosed as the shallow-buffer price; otherwise it stays
   the owner's call with these numbers.
 
-  **Measured (row 181, 2026-10-13): the rule adopts 38 400 — *proposed, opt-in* since row 191** (the owner, 2026-10-13:
+  **Measured (row 181, 2026-10-13), under Cubic: the rule adopts 38 400 — *proposed, opt-in* since row 191** (scoped to
+  Cubic 2026-12-25: `bbr` starts at 240 000 B, item 3 of §Verdicts that rest on the band) (the owner, 2026-10-13:
   promising, kept as an experimental proposal, not merged). Row 181 made it `series-server`'s default; row 191 put the
   default back to quinn's 12 000, and `--initial-window-bytes 38400` runs the proposal. The fresh ask is **−26 to −38 %** in every cell
   outside the 10-packet queue, and nothing there is worse; behind 10 packets the 250 KB ask is worse, which is the
@@ -552,6 +564,9 @@ Read 2026-10-13; SHA-256 of each fetch in [`SHA256SUMS`](https://github.com/dary
 * L. Corneo et al., "Surrounded by the Clouds: A Comprehensive Cloud Reachability Study", WWW 2021.
 * T. K. Dang, N. Mohan et al., "Cloudy with a Chance of Short RTTs: Analyzing Cloud Connectivity in the Internet",
   IMC 2021 (the authors' copy).
+* Added 2026-12-26, pinned in [`links-and-needs.md`](links-and-needs.md) §Read: A. Hassan et al., "Vivisecting Mobility
+  Management in 5G Cellular Networks", SIGCOMM 2022; J. Huang, dissertation, University of Michigan, 2013; T. Flach et
+  al., "An Internet-Wide Analysis of Traffic Policing", SIGCOMM 2016.
 
 Row BANDRECHECK read code, not data: Chromium `141.0.7390.37` `net/quic/quic_context.cc` (SHA-256 of the file
 `fe93bc18…`) and `net/quic/dedicated_web_transport_http3_client.cc` (`50c0821a…`) from chromium.googlesource.com;

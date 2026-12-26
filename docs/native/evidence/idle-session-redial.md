@@ -79,6 +79,9 @@ nothing; now it reconnects only when the reader asks for an image it does not ha
 instead was tried side by side on an emulator and was no faster there, so the simpler fix stays. On a real phone the
 first image after a long pause may wait one extra round trip; that is not measured.
 
+*2026-12-25:* the client now pings every 15 s, so an idle viewer with the app open keeps its session; rule **a** stays
+for a session that ends otherwise ([`../../adr/transport-idle-sessions.md`](../../adr/transport-idle-sessions.md) §The native client).
+
 ## The desktop window (2026-12-24, behaviour only)
 
 The window (`client/native/src/window.rs`, `--paint-thread view` and `core`) ran `download` on one session and ended

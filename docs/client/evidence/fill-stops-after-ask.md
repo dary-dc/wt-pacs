@@ -15,7 +15,7 @@ the page says, on a red, what it saw, and the gate's next red decides.
 rest on the asked frame's envelope head (`docs/WIRE.md` §An ask during a fill); its stall watch re-dials only after
 3 s with no byte (`deadlines.stallMs`). So a red at 63 means a pause of at least 500 ms after frame 63, 40-odd frames
 after the ask: the rest was asked, ran, and stopped or paused. Predictions: *defect* — the rest never comes within 4 s
-more, or comes only by a re-dial (the telemetry's `resumedAt` or `recycledAt` set); *timing* — the rest comes on the
+more, or comes only by a re-dial (the telemetry's `resumedAt` or `recycledAt` set; `recycledAt` gone with the recycle 2026-12-26, the check reads `resumedAt` alone); *timing* — the rest comes on the
 same session within 4 s, with no re-dial, and the server's session line shows the cause (`lost`, `congestion_events`).
 
 **Rig.** `lab/ask-during-fill-loop/run.sh 200 downloader`: `run_wire.sh`'s server and series (200 synthetic frames of
@@ -83,7 +83,7 @@ shape: the rest was asked (63 is 40-odd frames into it) and a pause of 500 ms or
 **The test's timing, not the product** — *provisional*: the one red was not reproduced in 2 600 pages on runners, and its
 rest was not seen to come. The page waited for 500 ms of quiet and counted; on a runner a mid-run pause reaches 295 ms
 with no packet lost. **Fix:** the page waits for the event, the fill's last frame, up to the downloader's own stall
-deadline (3 s, after which it re-dials), and the check now also fails on any re-dial or recycle, so a rest that needs
+deadline (3 s, after which it re-dials), and the check now also fails on any re-dial (or recycle, until it was removed 2026-12-26), so a rest that needs
 a new session is red where before it could be missed. On a red, the page waits 4 s more and logs whether the rest
 came and its last twelve arrivals. *Mutants:* a downloader that never asks for the rest is red (29 of 120 within
 3 000 ms, over WebTransport; 36 over the WebSocket); the 700 ms pause above is green. Scope: Chromium on

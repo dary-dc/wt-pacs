@@ -1,0 +1,11 @@
+[
+ {
+  "at": 1798288913163,
+  "event": "QUIC_SESSION_CLOSED",
+  "source": 250,
+  "details": "WebTransportState::ERROR reached but the connection still open",
+  "from_peer": false,
+  "quic_error": 1,
+  "ms": 6015
+ }
+]

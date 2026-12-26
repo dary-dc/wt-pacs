@@ -4,6 +4,10 @@ Queue row 212 (CCMEASURE) of [`docs/av1/queue.md`](../../docs/av1/queue.md): the
 [`docs/transport/transport-conclusions.md`](../../docs/transport/transport-conclusions.md) §1 *Beyond Cubic and BBR*,
 run by a session given only it. The reading is there, under *Measured: CLASSIFY*.
 
+**The server's link to this crate was cut on 2026-12-25** (the owner's yes): no `series-server` since has the
+`lab-classify` feature or `--congestion cubic-classify`. The run below, and the server's half of §Checks, work at
+`9c7399ff8`, the last commit with the link; the crate's own tests run at any commit.
+
 ```bash
 cargo build -p series-server -p pack-series --features series-server/lab-classify && (cd lab && cargo build -p window-harness)   # fq_neighbour_cells.sh builds offline, inside its namespace
 lab/av1/tools/tools.sh && client/decode/wasm/fetch_openjph.sh && client/transport/ts/build.sh
@@ -48,7 +52,7 @@ its AV1 variant (the lever is the server's; the codec only moves decode time). A
 
 ## Checks
 
-* The crate's seven tests (`cargo test -p cc-classify`), each failing under a mutation of the clause it states (never
+* The crate's seven tests (`cd lab && cargo test -p cc-classify`), each failing under a mutation of the clause it states (never
   skip, persistent or CE allowed to skip, a fixed 10 ms q*, a skip before any sample, `≤` at the bar), and the
   server's under its feature (`cargo test -p series-server --features lab-classify -- classify`): the flag parses and
   builds this wrapper around `cubic-restart`. A default build refuses the flag, and its binary carries neither

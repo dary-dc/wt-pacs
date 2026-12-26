@@ -78,7 +78,7 @@ async function open(m) {
   const unit = (i) => ({ key: true, gen: 0, index: i });
   if (m.arm === "D") {
     const dav1d = await import(`${tip}/client/decode/av1-dav1d.js`);
-    await dav1d.init({ ...(await glue.built("dav1d")), threads: 1 });
+    await dav1d.init(await glue.built("dav1d"));
     return { decode: (i) => dav1d.picture(m.frames[i], unit(i)), check: native };
   }
   const wc = await import(`${tip}/client/decode/av1-webcodecs.js`);

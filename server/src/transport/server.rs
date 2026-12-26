@@ -33,7 +33,7 @@ use crate::record::tap::Tap;
 #[cfg(feature = "telemetry")]
 use crate::transport::pipeline::RecordedPipeline;
 
-#[derive(clap::Args)]
+#[derive(clap::Args, Clone)]
 pub struct ServeConfig {
     /// UDP, and TCP under `--websocket`; 0 takes a free one, which the banner's `wt_url` names.
     #[arg(long = "port", value_name = "PORT", default_value = "4433")]
@@ -338,8 +338,20 @@ fn build_endpoint(config: &ServeConfig, identity: &Identity) -> Result<(quinn::E
     bind_any(config.bind, config.wt_port, "QUIC endpoint", |addr, dual_stack| {
         let socket = unbound_socket(addr, dual_stack, socket2::Type::DGRAM)?;
         socket.bind(&addr.into())?;
-        quinn::Endpoint::new(quinn::EndpointConfig::default(), Some(quic.clone()), socket.into(), Arc::new(quinn::TokioRuntime))
+        quinn::Endpoint::new(endpoint_config_from(identity), Some(quic.clone()), socket.into(), Arc::new(quinn::TokioRuntime))
     })
+}
+
+/// The stateless-reset and connection-ID keys derived from the TLS key, so a server restarted on the same key resets the
+/// sessions its predecessor held: docs/transport/evidence/server-restart.md.
+fn endpoint_config_from(identity: &Identity) -> quinn::EndpointConfig {
+    use ring::hmac::{sign, Key, HMAC_SHA256};
+    let root = Key::new(HMAC_SHA256, identity.private_key().secret_der());
+    let reset = Key::new(HMAC_SHA256, sign(&root, b"wt-pacs stateless reset").as_ref());
+    let cid = sign(&root, b"wt-pacs connection id").as_ref()[..8].try_into().map(u64::from_le_bytes).expect("8 of 32 bytes");
+    let mut config = quinn::EndpointConfig::new(Arc::new(reset));
+    config.cid_generator(move || Box::new(quinn_proto::HashedConnectionIdGenerator::from_key(cid)));
+    config
 }
 
 /// Binds `ip`, or else `[::]` dual-stack and then IPv4 any, and names what bound: a host without an IPv6 stack
@@ -614,10 +626,26 @@ mod tests {
 
     /// `config` bound, its port read back, and served until the test ends.
     async fn serving(config: ServeConfig) -> (u16, tokio::task::JoinHandle<Result<()>>) {
-        let bound = BoundServer::bind(config).await.expect("bound");
+        let bound = binding_again_while_taken(|| BoundServer::bind(config.clone())).await.expect("bound");
         let port = bound.local_addr().expect("address").port();
         (port, tokio::spawn(bound.serve(std::future::pending())))
     }
+
+    /// Port 0's free UDP number may be one another test holds on TCP, failing `--websocket`'s bind on it.
+    async fn binding_again_while_taken<F: Future<Output = Result<BoundServer>>>(mut bind: impl FnMut() -> F) -> Result<BoundServer> {
+        let taken = |err: &anyhow::Error| {
+            err.chain().any(|cause| cause.downcast_ref::<std::io::Error>().is_some_and(|io| io.kind() == std::io::ErrorKind::AddrInUse))
+        };
+        for _ in 1..BINDS {
+            match bind().await {
+                Err(err) if taken(&err) => continue,
+                ended => return ended,
+            }
+        }
+        bind().await
+    }
+
+    const BINDS: usize = 8;
 
     type Ws = tokio_tungstenite::WebSocketStream<tokio_rustls::client::TlsStream<tokio::net::TcpStream>>;
 
@@ -1105,7 +1133,8 @@ mod tests {
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_server_on_port_zero_is_dialled_at_the_address_it_reads_back() {
         let fx = Fixture::new(1);
-        let bound = BoundServer::bind(ServeConfig { wt_port: 0, websocket: true, ..fx.config() }).await.expect("bound");
+        let config = ServeConfig { wt_port: 0, websocket: true, ..fx.config() };
+        let bound = binding_again_while_taken(|| BoundServer::bind(config.clone())).await.expect("bound");
         let addr = bound.local_addr().expect("address");
         assert_ne!(addr.port(), 0, "the address read back is the asked one");
         let server = tokio::spawn(bound.serve(std::future::pending()));
@@ -1266,6 +1295,43 @@ mod tests {
         let after = server.stats().path;
         connection.close(0u32.into(), b"done");
         [initial, before, after]
+    }
+
+    /// ACKs a quinn client sends while it receives 8 MiB from a `bbr` server built with `peer_ack_every`.
+    async fn client_acks_over_8_mib(peer_ack_every: Option<u64>) -> u64 {
+        let fx = Fixture::new(1);
+        let congestion = crate::transport::Congestion::Bbr;
+        let tuning = TransportTuning { peer_ack_every, congestion, ..TransportTuning::default() };
+        let config = ServeConfig { raw_quic: true, tuning, bind: Some(LOOPBACK_V4), ..fx.config() };
+        let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem).await.expect("identity");
+        let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
+        let port = endpoint.local_addr().expect("bound").port();
+        let sent = tokio::spawn(async move {
+            let server = endpoint.accept().await.expect("incoming").await.expect("handshake");
+            let mut send = server.open_uni().await.expect("open uni");
+            send.write_all(&vec![0u8; 8 << 20]).await.expect("write");
+            send.finish().expect("finish");
+            send.stopped().await.expect("acknowledged");
+            endpoint
+        });
+        let client = quinn::Endpoint::client(SocketAddr::new(LOOPBACK_V4, 0)).expect("client");
+        let connection = dial_raw_from(&client, &fx, SocketAddr::new(LOOPBACK_V4, port)).await.expect("raw QUIC");
+        let mut recv = connection.accept_uni().await.expect("accept uni");
+        recv.read_to_end(16 << 20).await.expect("read");
+        let _endpoint = sent.await.expect("send task");
+        let acks = connection.stats().frame_tx.acks;
+        connection.close(0u32.into(), b"done");
+        acks
+    }
+
+    /// `peer_ack_every: 10` reaches a quinn peer as ACK_FREQUENCY: under a paced sender (`bbr`) it ACKs at most a
+    /// third as often as at its default of one ACK in 2 (one in 10 would be a fifth). Under the default `cubic-restart`
+    /// the client already ACKs about once in 10 on loopback, so the claim is not testable there.
+    #[tokio::test]
+    async fn peer_ack_every_ten_cuts_a_quinn_client_s_acks() {
+        let (every_two, every_ten) = (client_acks_over_8_mib(None).await, client_acks_over_8_mib(Some(10)).await);
+        eprintln!("client ACKs over 8 MiB: default {every_two}, peer_ack_every=10 {every_ten}");
+        assert!(every_ten * 3 <= every_two, "default {every_two}, peer_ack_every=10 {every_ten}");
     }
 
     /// An IPv4 socket seen as a dual-stack IPv6 one, `[::]` with `IPV6_V6ONLY` off, for hosts without IPv6: every
@@ -1693,6 +1759,25 @@ mod tests {
         assert!(why.contains(&format!("WebSocket listener (TCP) on 127.0.0.1, port {port}")), "the test failed with {why:?}");
     }
 
+    /// **A bind that finds its port taken binds again**: the first bind's WebSocket TCP port is held, as another
+    /// test's socket may hold port 0's UDP number; the second, on port 0, serves, where one bind failed the test.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_bind_that_finds_its_port_taken_binds_again() {
+        let fx = Fixture::new(1);
+        let held = std::net::TcpListener::bind("127.0.0.1:0").expect("hold a TCP port");
+        let port = held.local_addr().expect("held").port();
+        let mut binds = 0;
+        let bound = binding_again_while_taken(|| {
+            binds += 1;
+            BoundServer::bind(ServeConfig { wt_port: if binds == 1 { port } else { 0 }, websocket: true, ..fx.config() })
+        })
+        .await;
+        let bound = bound.expect("the second bind failed too");
+        assert_eq!(binds, 2, "bound on the first bind, with its port held");
+        assert_ne!(bound.local_addr().expect("address").port(), port);
+        drop(held);
+    }
+
     /// **Both listeners serve the one certificate read at start**: the WebSocket's TLS presents the
     /// leaf whose hash QUIC's pinned handshake accepts.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -1740,7 +1825,7 @@ mod tests {
         let server = std::thread::spawn(move || {
             let runtime = tokio::runtime::Runtime::new().expect("runtime");
             runtime.block_on(async {
-                let server = BoundServer::bind(config).await?;
+                let server = binding_again_while_taken(|| BoundServer::bind(config.clone())).await?;
                 bound.send(server.local_addr()?.port()).ok();
                 server.serve(async { stopped.await.ok(); }).await
             })
@@ -1784,13 +1869,52 @@ mod tests {
         .await;
     }
 
+    /// **One address is bounded only once half of the bound in all is taken, on either carrier**: left
+    /// to its defaults a server opens 17 sessions from one address; with 32 places in all, 16 from one
+    /// address take half of them and the 17th is refused.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn one_address_is_bounded_only_once_half_of_the_bound_in_all_is_taken() {
+        use tokio::io::AsyncReadExt;
+        let fx = Fixture::new(1);
+        let half_taken_at_16 = AdmissionLimits { max_sessions: 32, ..AdmissionLimits::default() };
+        for (limits, admitted) in [(AdmissionLimits::default(), true), (half_taken_at_16, false)] {
+            let (port, server) = serving(ServeConfig { admission: limits, ..fx.config() }).await;
+            against(server, async {
+                let mut held = Vec::new();
+                for _ in 0..16 {
+                    held.push(dial(port, fx.cert_hash, "").await);
+                }
+                let endpoint = client(pinned(fx.cert_hash));
+                let seventeenth = endpoint.connect(format!("https://127.0.0.1:{port}/"));
+                let seventeenth = tokio::time::timeout(Duration::from_secs(5), seventeenth).await.expect("no answer");
+                assert_eq!(seventeenth.is_ok(), admitted, "a 17th WebTransport session under {} places in all", limits.max_sessions);
+            })
+            .await;
+            let (port, server) = serving(ServeConfig { admission: limits, websocket: true, ..fx.config() }).await;
+            against(server, async {
+                let mut held = Vec::new();
+                for _ in 0..16 {
+                    held.push(ws_dial(port, &fx.cert_pem, "").await);
+                }
+                if admitted {
+                    held.push(ws_dial(port, &fx.cert_pem, "").await);
+                } else {
+                    let mut tcp = connect_tcp(port).await;
+                    let read = tokio::time::timeout(Duration::from_secs(5), tcp.read(&mut [0; 1])).await.expect("the TCP connection stayed open");
+                    assert!(matches!(read, Ok(0) | Err(_)), "a 17th WebSocket with half of 32 places taken read {read:?}");
+                }
+            })
+            .await;
+        }
+    }
+
     /// **Behind a proxy each reader it names is bounded by its own address**: every dial comes from the
-    /// proxy's one address, yet with two places a reader a third from one named reader is refused (503)
+    /// proxy's one address, yet with four places in all and two a reader, a third from one named reader is refused (503)
     /// while another named reader is admitted, and a dial naming no reader is refused (400).
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn behind_a_proxy_each_named_reader_is_bounded_by_its_own_address() {
         let fx = Fixture::new(1);
-        let two = AdmissionLimits { max_sessions: 10, max_sessions_per_address: 2 };
+        let two = AdmissionLimits { max_sessions: 4, max_sessions_per_address: 2 };
         let config = ServeConfig { admission: two, websocket: true, websocket_behind_proxy: true, ..fx.config() };
         let (port, server) = serving(config).await;
         against(server, async {
@@ -1810,7 +1934,7 @@ mod tests {
     async fn a_named_reader_is_ignored_unless_behind_a_proxy() {
         use tokio::io::AsyncReadExt;
         let fx = Fixture::new(1);
-        let one = AdmissionLimits { max_sessions: 10, max_sessions_per_address: 1 };
+        let one = AdmissionLimits { max_sessions: 2, max_sessions_per_address: 1 };
         let (port, server) = serving(ServeConfig { admission: one, websocket: true, ..fx.config() }).await;
         against(server, async {
             let _held = ws_naming(port, &fx.cert_pem, Some("192.0.2.1")).await.expect("under the bound");
@@ -2333,18 +2457,36 @@ mod tests {
         }
     }
 
-    /// `--send-window-bytes` and `--initial-rtt-ms` reach the transport tuning the endpoint is built from, and its banner.
+    /// `--send-window-bytes`, `--initial-rtt-ms` and `--peer-ack-every` reach the transport tuning the endpoint is built
+    /// from, and its banner.
     #[cfg(feature = "lab-levers")]
     #[test]
-    fn lab_lever_send_window_and_initial_rtt_reach_the_tuning() {
+    fn lab_lever_send_window_initial_rtt_and_peer_ack_every_reach_the_tuning() {
         let fx = Fixture::new(1);
-        let lab = LabLevers { send_window_bytes: Some(2_000_000), initial_rtt_ms: Some(100), ..LabLevers::default() };
+        let lab = LabLevers {
+            send_window_bytes: Some(2_000_000), initial_rtt_ms: Some(100), peer_ack_every: Some(10), ..LabLevers::default()
+        };
         let applied = lab_levers::apply(ServeConfig { lab, ..fx.config() });
-        assert_eq!((applied.tuning.send_window, applied.tuning.initial_rtt_ms), (Some(2_000_000), Some(100)));
-        let banner = applied.tuning.describe();
+        let t = &applied.tuning;
+        assert_eq!((t.send_window, t.initial_rtt_ms, t.peer_ack_every), (Some(2_000_000), Some(100), Some(10)));
+        let banner = t.describe();
         assert!(banner.contains("send_window=2000000") && banner.contains("initial_rtt_ms=100"), "{banner}");
-        let unset = lab_levers::apply(fx.config());
-        assert_eq!((unset.tuning.send_window, unset.tuning.initial_rtt_ms), (None, None));
+        assert!(banner.contains("peer_ack_every=10"), "{banner}");
+        let unset = lab_levers::apply(fx.config()).tuning;
+        assert_eq!((unset.send_window, unset.initial_rtt_ms, unset.peer_ack_every), (None, None, None));
+    }
+
+    /// `--packet-threshold` and `--time-threshold` reach quinn's loss detection, and are left at quinn's own when unset.
+    #[cfg(feature = "lab-levers")]
+    #[test]
+    fn lab_lever_loss_thresholds_reach_quinn() {
+        let fx = Fixture::new(1);
+        let lab = LabLevers { packet_threshold: Some(6), time_threshold: Some(1.25), ..LabLevers::default() };
+        let quinn = |config: ServeConfig| format!("{:?}", config.tuning.to_transport_config().expect("builds"));
+        let set = quinn(lab_levers::apply(ServeConfig { lab, ..fx.config() }));
+        assert!(set.contains("packet_threshold: 6") && set.contains("time_threshold: 1.25"), "{set}");
+        let unset = quinn(lab_levers::apply(fx.config()));
+        assert!(unset.contains("packet_threshold: 3") && unset.contains("time_threshold: 1.125"), "{unset}");
     }
 
     /// `--force-pool-reads` makes the store the server serves read every frame as a miss, where the
@@ -2398,7 +2540,7 @@ mod tests {
         const CWND_ALLOWANCE: usize = 64 * 1024;
         let frames = 32u32;
         let fx = Fixture::new(frames);
-        // The allowance is sized for Cubic's 12 000-byte start; BBR, the default, starts at 240 000.
+        // The allowance is sized for Cubic's 12 000-byte start; BBR starts at 240 000.
         let tuning = TransportTuning { congestion: crate::transport::tuning::Congestion::CubicRestart, ..TransportTuning::default() };
         let lab = LabLevers { send_window_follows_cwnd: true, ..LabLevers::default() };
         let (port, server) = serving(ServeConfig { lab, tuning, ..fx.config() }).await;
@@ -3164,7 +3306,8 @@ mod tests {
 
     /// **A stream ranked after its first bytes are queued is sent at its rank**, as `Media::send` ranks a frame's
     /// stream after wtransport has queued its header at quinn's default: with the server's datagrams lost while 48
-    /// fill streams and then an ask are queued, the ask arrives whole before most fill streams have a byte.
+    /// fill streams and then an ask are queued, the ask arrives whole before most fill streams have a byte, through
+    /// a relay that forwards the server's datagrams at a fixed rate, as a path's bottleneck does.
     /// `docs/transport/evidence/ask-behind-fill-headers.md`.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_stream_ranked_after_its_header_is_queued_is_sent_at_its_rank() {
@@ -3187,6 +3330,18 @@ mod tests {
         back.connect(("127.0.0.1", port)).await.expect("relay upstream");
         let dark = Arc::new(std::sync::atomic::AtomicBool::new(false));
         let darkened = dark.clone();
+        let (queue, mut queued) = tokio::sync::mpsc::unbounded_channel::<(Vec<u8>, SocketAddr)>();
+        let bottleneck = front.clone();
+        // One datagram per 20 µs; unpaced, the window behind the ask lands with it. docs/transport/evidence/ask-behind-fill-headers.md.
+        let pacing = tokio::spawn(async move {
+            let mut next = tokio::time::Instant::now();
+            while let Some((datagram, to)) = queued.recv().await {
+                next = next.max(tokio::time::Instant::now());
+                tokio::time::sleep_until(next).await;
+                next += Duration::from_micros(20);
+                bottleneck.send_to(&datagram, to).await.ok();
+            }
+        });
         let relaying = tokio::spawn(async move {
             let (mut up, mut down) = (vec![0u8; 65536], vec![0u8; 65536]);
             let mut client = None;
@@ -3198,7 +3353,7 @@ mod tests {
                     }
                     Ok(n) = back.recv(&mut down) => {
                         if let (false, Some(to)) = (darkened.load(std::sync::atomic::Ordering::Relaxed), client) {
-                            front.send_to(&down[..n], to).await.ok();
+                            queue.send((down[..n].to_vec(), to)).ok();
                         }
                     }
                 }
@@ -3240,6 +3395,7 @@ mod tests {
         assert!(begun < fills / 4, "{begun} of {fills} fill streams had bytes when the ask ended");
         drop(streams);
         relaying.abort();
+        pacing.abort();
     }
 
     /// A data request during a fill ends the fill and is then served.

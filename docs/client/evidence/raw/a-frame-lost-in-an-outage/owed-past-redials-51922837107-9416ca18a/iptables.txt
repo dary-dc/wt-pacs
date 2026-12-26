@@ -1,0 +1,5 @@
+Chain INPUT (policy ACCEPT)
+target     prot opt source               destination         
+oem_in     all  --  0.0.0.0/0            0.0.0.0/0           
+qdisc noqueue 0: root refcnt 2 
+qdisc clsact ffff: parent ffff:fff1 

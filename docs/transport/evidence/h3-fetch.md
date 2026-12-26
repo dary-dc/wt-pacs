@@ -407,8 +407,10 @@ Cell O cuts the host's sending side (server to client, ports 443, 4433, 4434) fo
 * **W, measured** (HOST-OUTAGE, HOST-OUTAGE-LONG: `dbts_b1`, GitHub-hosted runners, the deploy `621caeaa5`): the downloader's
   3 s stall re-dials; after a 3 or 5 s cut the fill resumed 2.0-2.7 s after the link's return (R) and completed, 6 of 6; after
   60 s, 9.0-9.7 s (3 of 3), after 300 s, 14.0-34.0 s (4 of 4), each after the re-dials ran out at about 53 s and the frames were
-  "asked again" (`client/transport/downloader.js` `resume()`: five dials 1 s apart, `redialMs` 1 000, each dial's timeout
-  doubled from `dialMs` 5 000; the controller's `RETRY_MS` 1 000).
+  "asked again" (`client/transport/downloader.js` `resume()` at that deploy: five dials 1 s apart, `redialMs` 1 000, each dial's timeout
+  doubled from `dialMs` 5 000; the controller's `RETRY_MS` 1 000). *Changed 2026-12-26*: the re-dials no longer run out while
+  anything is owed, so the frames are not failed and asked again but dialled for ([`../../ARCHITECTURE.md`](../../ARCHITECTURE.md)
+  §Re-dial and re-issue); these cuts were not rerun on it.
 * **S, no signal** (*source*): migration on a network change needs one (`OnNetworkDisconnectedV2`, `OnNetworkMadeDefault`);
   a one-way cut raises neither. On a poor path Chromium tries another port: "If true, sessions with open streams will attempt
   to migrate to a different port when the current path is poor." (`allow_port_migration = true`, `quic_context.h`; this quote

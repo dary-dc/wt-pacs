@@ -20,7 +20,7 @@ start() {
   adb shell am set-debug-app --persistent $CHROME
   adb shell pm grant $CHROME android.permission.POST_NOTIFICATIONS  # else its prompt blocks DevTools' new tab
   adb shell am start -W -n "$CHROME/com.google.android.apps.chrome.Main" -d about:blank > /dev/null
-  adb forward tcp:9222 localabstract:chrome_devtools_remote > /dev/null
+  python3 -I "$HERE/../phone/devtools.py" --adb adb --port 9222 --package $CHROME forward
   for _ in $(seq 60); do curl -sf http://127.0.0.1:9222/json/version > "$OUT/devtools-version.json" && return; sleep 1; done
   return 1
 }

@@ -72,3 +72,32 @@ not in this one's base.
 
 **Not measured:** the ask's wait on the product's viewer (Chromium's client accepts streams its own way: not read here),
 and the fill's time under strict rank order. The raw rows: `claude/work-ledger:docs/queue/ASK-AHEAD-TEST-TIMING/`.
+
+## The test under `cubic-restart`, the release's default (2026-12-26)
+
+Asked by the default's blind review: the test failed under `cubic-restart` (28–36 of 48 begun), passed under `cubic`
+and `bbr`; giving the relay 4 MiB buffers did not help. *Protocol* (this row, before the counted runs): count kernel
+drops at each socket (`/proc/net/udp`) and sample the server's window every 0.5 ms; 3 controllers × 4 relay forms,
+3 rounds, a seeded interleaved order. Fixture: one 4-vCPU cloud container, loopback, the test as it is (300 ms dark,
+48 fills and an ask of 64 KiB each, a 64 MiB send window); `rmem_max` 4 MiB, default 208 KiB. **Measured, behaviour;
+no time from here is a path's.**
+
+| relay form | `cubic-restart` begun · drops (relay, client) | `cubic` begun | `bbr` begun |
+| --- | --- | --- | --- |
+| unpaced, 208 KiB sockets (the old test) | 21 · 25 · 29, red · 126–346, 0–11 | 1–9 | 1 |
+| unpaced, every socket 4 MiB | 32 · 33 · 32, red · 0, 0 | 1 | 1 |
+| one datagram per 20 µs (480 Mbit/s), queue unbounded | 1 · 1 · 1 · 0, 0 | 1 | 1 |
+| the same, a 100-datagram queue | 1 · 1 · 1 · 0, 0 | 1 | 1 |
+
+**The cause is the fixture's unpaced relay, not drops and not the rank.** After the silence `cubic-restart` starts slow
+start afresh, with no threshold (`restart.rs`; one rebuild in every run): on an unpaced loopback its window reached
+1.66–1.79 MB within a few milliseconds, against `cubic`'s 66–85 KB and `bbr`'s 5.8 KB; the fill bytes sent behind the
+ask, in rank order, reach the client in the same instant as the ask's end, so "begun" counts the window, not the order.
+With every socket at 4 MiB there are no drops beyond the 17–18 dark datagrams and the test still fails; with a rate, as
+every path has, the window waits in the relay's queue behind the ask and all three controllers pass. The 208 KiB
+drops are slow start's overshoot into the first full buffer (the relay's, or the client's once the relay's is large).
+
+**The test now** paces the relay's server-to-client datagrams at one per 20 µs and runs on the default controller:
+10 of 10 alone; the mutant (the rank never set) fails 3 of 3, 48 of 48 begun. **Not measured:** slow start's overshoot
+after a silence on a real path's queue, and what it costs in bytes sent against bytes needed: the controller tests'
+question. The raw rows and the instrumentation: `claude/work-ledger:docs/queue/CONTROLLER-RELEASE-DEFAULT-FIX/`.
