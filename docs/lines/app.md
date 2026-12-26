@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-26 (the S23 sitting on `bbr-bound`; the links' cost added, the carrier off the main looper; the app's pages gathered onto the release in one merge, `claude/app-docs-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-26 (the owner's page with what the night settled, `claude/app-order-again`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -39,14 +39,6 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   (in a release batch). **Held out of this gathering as a product change:** the app's origin listed (`docs/WIRE.md`
   §Which pages may dial, `deploy/README.md` §Run it, `origin.rs`'s two test cases; `857e5ee20`, `f49d66796`, reviewed, no
   blocker), still on `claude/app-features-by-route`, for a release merge: PR 838 stays open for it, not replaced. Owner: accept the reversed slider or floor 124.
-* **The routes with no link inside the app; every way the page and a native part talk** (2026-12-25):
-  [`../app/evidence/routes-without-a-link.md`](../app/evidence/routes-without-a-link.md) and its §7; theory, provisional;
-  PRs 848, 853. Owed: messages only (K-h) on Android (queued).
-* **Every channel inside a native app, the frameworks, the routes searched wide, our logic in an engine with no web view,
-  every route by every channel** (2026-12-25): [`channels-native-code.md`](../app/evidence/channels-native-code.md),
-  [`channels-cross-platform.md`](../app/evidence/channels-cross-platform.md), [`routes-wide-search.md`](../app/evidence/routes-wide-search.md),
-  [`engine-without-web-view.md`](../app/evidence/engine-without-web-view.md), [`routes-by-channel.md`](../app/evidence/routes-by-channel.md);
-  read, theory, provisional; PRs 864 to 868. Owed: the same for computers (queued), Valdi's custom view read, the planner on one engine.
 * **A port to our worker** (2026-12-25): [`../app/evidence/port-to-worker.md`](../app/evidence/port-to-worker.md), the
   emulator and two simulators, behaviour only, workflow `port-to-worker`; PR 870.
 * **Every door from the app's memory to our page on iOS** (2026-12-26): [`../app/evidence/iphone-memory-doors.md`](../app/evidence/iphone-memory-doors.md),
@@ -87,11 +79,38 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   §The S23 sitting, pre-registered at `27529b50e`: the bar (`ws` against `wt`), the total, a 25-minute budget, one
   resumable command and `table.py`; kit `links-phone-kit` and its dry run on an emulator, workflow `links-phone-kit`; on
   `claude/links-phone-kit`, draft PR into `claude/ring-fewer-notices`; corrected in place 2026-12-26 at `3625bb87d` (the server on `bbr-bound` for every arm, the leader judged by the same bar, review B1); dry run 51923069213 at `f2edd63f3` green, cut and resumed, 20 of 20 counted, `ws` on the bar. Owed: the sitting on the S23, from that run's kit.
+  more at or below (4 + D, a floor; corrected 12-25), its shared memory beats it (1 + D); on iOS the scheme ties it and both pass the page's main thread. Taken further by the ring read in place and the iPhone's leanest link.
 * **Not gathered:** `claude/paint-under-page-android` and `claude/webview-fetch-fill-cell` (their pages rest on client and
   server code of their own, on a base 980 commits behind the release).
+
+* **The routes with no link inside the app; every way the page and a native part talk** (2026-12-25):
+  [`../app/evidence/routes-without-a-link.md`](../app/evidence/routes-without-a-link.md) and its §7; theory, provisional;
+  PRs 848, 853, each review's blockers fixed in place. Owed: messages only (K-h) on Android (queued).
+* **Every channel inside a native app, the frameworks, the routes searched wide, our logic in an engine with no web view,
+  every route by every channel** (2026-12-25): [`channels-native-code.md`](../app/evidence/channels-native-code.md),
+  [`channels-cross-platform.md`](../app/evidence/channels-cross-platform.md), [`routes-wide-search.md`](../app/evidence/routes-wide-search.md),
+  [`engine-without-web-view.md`](../app/evidence/engine-without-web-view.md), [`routes-by-channel.md`](../app/evidence/routes-by-channel.md);
+  read, theory, provisional; PRs 864 to 868. Owed: the planner on one engine.
+* **Every channel on computers** (2026-12-25): [`../app/evidence/channels-desktop.md`](../app/evidence/channels-desktop.md),
+  read; PR 875, its fix reviewed, no blocker.
+* **A view our GPU painter draws in a Valdi screen, and in a Skip one** (2026-12-25): [`routes-wide-search.md`](../app/evidence/routes-wide-search.md) §7;
+  PR 878, its fix reviewed, no blocker. Owed: Valdi's trial of behaviour (queued).
+* **One real iPhone without owning one** (2026-12-25): [`../app/evidence/iphone-by-the-minute.md`](../app/evidence/iphone-by-the-minute.md);
+  read, nothing opened; PR 881, its fix reviewed, no blocker; its borrowed way closed by the owner's rule (12-25).
+* **Can the app be Rust completely** (2026-12-25): [`../app/evidence/rust-only-how-far.md`](../app/evidence/rust-only-how-far.md);
+  read; PR 889, its fix reviewed, no blocker.
+* **The product's features by route, our Rust holding the connection** (2026-12-25): [`../app/evidence/features-native-routes.md`](../app/evidence/features-native-routes.md);
+  read; PR 888, fixed at `ddbddd48a`, its fix's review owed.
+* **The app routes' order, one page for the owner** (2026-12-25): [`../app/README.md`](../app/README.md) rewritten, form A
+  first, the page's own transport the baseline; `decision.md`, `routes-without-a-link.md` §6, `routes-by-channel.md` §3
+  and stale lines corrected; `claude/app-order-again` from `claude/app-docs-gather` with the 12-25 rows' branches merged
+  in (not `claude/under-page-whole` nor `claude/ring-fewer-notices`: lab code conflicts; linked on their branches);
+  PR 944 into `claude/app-docs-gather`, reviewed, no blocker. 2026-12-26: its minors and `page-kept-whole.md`'s closed,
+  the night's reviewed results linked on their branches (not merged), one table of what our transport brings over the
+  page dialling for itself and what it costs, Android and iPhone apart; B and C both named where A fails on the iPhone.
 
 ## Owed
 
 * The page's own WebTransport in each web view, from Android's loopback origin and on iOS 27 (queued); a change with a frame on the wire; any change on iOS, `.handover` on a `Network.framework` part among them; the
   browser's viewer with frames held ahead; .NET MAUI and full Rust named, not planned; every way on a phone, timed, and its memory and processor (the emulator's ratios to check); §5.2's iOS copies, version and stop cells from §9.5's scheme advocate.
-* The owner's choices: [`../app/README.md`](../app/README.md) §Open.
+* The owner's choices: [`../app/README.md`](../app/README.md) §The owner's choices.

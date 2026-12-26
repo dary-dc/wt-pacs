@@ -43,9 +43,18 @@ const step = () => {
 step();
 w.timer = setInterval(step, arguments[0]);
 """
+LOSSLESS_SHOWN = "return !document.getElementById('lossless').hidden;"
+LOSSLESS = "document.getElementById('lossless').click();"
 STOP = "clearInterval(window.redialWatch.timer); return document.getElementById('number').textContent;"
 PAINTED = "return window.redialWatch.log.find((r) => r.at >= arguments[1] && r.number === arguments[0])?.at ?? null;"  # from the cut: a ride paints before the restore
 READ = "return window.redialWatch;"
+# The page's own report, as its button saves it, caught before the download: docs/client/evidence/breaks-by-cause.md §2.
+REPORT = """
+const done = arguments[arguments.length - 1];
+URL.createObjectURL = (blob) => (blob.text().then((text) => done({ at: Date.now(), text })), "about:blank");
+HTMLAnchorElement.prototype.click = () => {};
+document.getElementById("report").click();
+"""
 
 
 def capabilities(browser, spki, netlog):
@@ -80,7 +89,8 @@ def one_round(a, browser, arm, cut):
     v = call(browser, "POST", "/session", {"capabilities": {"alwaysMatch": capabilities(browser, a.spki, (a.out / f"netlog-{a.order}.json").resolve())}})
     sid = v["sessionId"]
     run = lambda js, *args: call(browser, "POST", f"/session/{sid}/execute/sync", {"script": js, "args": list(args)})
-    row = {"browser": browser, "arm": arm, "version": v["capabilities"].get("browserVersion"), "cut": cut, "openedAt": int(time.time() * 1000)}
+    run_async = lambda js: call(browser, "POST", f"/session/{sid}/execute/async", {"script": js, "args": []})
+    row = {"browser": browser, "arm": arm, "version": v["capabilities"].get("browserVersion"), "cut": cut, "openedAt": int(time.time() * 1000), "pair": a.pair}
     removed = False
     try:
         call(browser, "POST", f"/session/{sid}/url", {"url": f"{PAGES[browser, arm]}/?preset=on-demand"})
@@ -90,13 +100,24 @@ def one_round(a, browser, arm, cut):
             if time.monotonic() > deadline:
                 return {**row, "error": "frame 1 not painted in 60 s", "status": run("return document.getElementById('status')?.textContent ?? null")}
             time.sleep(0.2)
+        # A pair's exact session asks only when the reader presses lossless: once before the cut, once before the restore.
+        while a.pair and not run(LOSSLESS_SHOWN):
+            if time.monotonic() > deadline:
+                return {**row, "error": "no lossless button in 60 s"}
+            time.sleep(0.2)
+        if a.pair:
+            run(LOSSLESS)
+            time.sleep(2)
         run(WATCH)
         row["cutAt"] = int(time.time() * 1000)
         if cut != "none":
             address(a.addr, False)
             removed = True
         run(STEP, STEP_MS)
-        time.sleep(GONE_S[cut])
+        time.sleep(GONE_S[cut] - a.pair * 0.5)
+        if a.pair:
+            run(LOSSLESS)
+            time.sleep(0.5)
         if removed:
             address(a.addr, True)
             removed = False
@@ -108,6 +129,9 @@ def one_round(a, browser, arm, cut):
         row["paintedAt"] = painted
         row["page"] = run(READ)
         row["status"] = run("return document.getElementById('status').textContent")
+        caught = run_async(REPORT)
+        report = json.loads(caught["text"])
+        row["report"] = {"at": caught["at"], "openMs": report["openMs"], "breaks": report["breaks"], "breaksLeftOut": report["breaksLeftOut"]}
         shot = call(browser, "GET", f"/session/{sid}/screenshot")
         (a.out / f"round-{a.order}-{browser}-{arm}-{cut}.png").write_bytes(base64.b64decode(shot))
         return row
@@ -131,6 +155,7 @@ def main():
     p.add_argument("--seed", type=int, default=1223)
     p.add_argument("--cuts", default=",".join(GONE_S))
     p.add_argument("--browsers", default=",".join(DRIVERS))
+    p.add_argument("--pair", action="store_true", help="run.sh's PAIR=1: the reader presses lossless before the cut and the restore")
     p.add_argument("--arms", default="fix", help="fix: this tree's page; current: the page before the fix (run.sh)")
     a = p.parse_args()
     browsers = a.browsers.split(",")

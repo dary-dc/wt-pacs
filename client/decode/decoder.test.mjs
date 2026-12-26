@@ -96,6 +96,25 @@ check((await frameUnder(undefined)).m.pixels instanceof ArrayBuffer, "a later st
   check(/0123456789abcdef/.test(sent[1]?.reason), `the mismatch names the digest it missed (${sent[1]?.reason})`);
 }
 
+/**
+ * A session whose `?exact=` names another series' file: its frames arrive as entries `from..`, where the exact decoder holds
+ * the paired series' digests as the downloader lays them (`exactOn`), and none of them is exact, so none is called lossless.
+ */
+{
+  const from = 3;
+  const sent = [];
+  const ready = next();
+  const paired = ["0123456789abcdef", "fedcba9876543210"];
+  onmessage({ data: { kind: "init", toConsumer: { postMessage: (m) => sent.push(m) }, decoder: { glue: "g", wasm: "w" }, digests: [...Array(from).fill(null), ...paired] } });
+  check((await ready).kind === "ready", "an exact decoder with the paired digests at entries from.. starts");
+  for (const index of [from, from + 1]) {
+    const d = next();
+    onmessage({ data: { kind: "decode", index, bytes: new Uint8Array(4), stamps: {} } });
+    await d;
+  }
+  check(sent.length === 2 && sent.every((m) => m.exact === false), `another series' frames are never exact (${sent.map((m) => `${m.index}:${m.exact}`)})`);
+}
+
 /** The next frame starts once its codec says the one before it is out, before that one is delivered; both are delivered. */
 {
   const STUB = `export async function init() {}

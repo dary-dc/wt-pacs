@@ -1,0 +1,31 @@
+Downloading native dependencies (LLVM, sysroot etc). This is a one-time action performed only on the first run of the compiler.
+Downloading dependency https://download.jetbrains.com/kotlin/native/resources/llvm/19-aarch64-macos/llvm-19-aarch64-macos-essentials-79.tar.gz to /Users/runner/.konan/dependencies/cache/llvm-19-aarch64-macos-essentials-79.tar.gz
+Done.
+Extracting dependency: /Users/runner/.konan/dependencies/cache/llvm-19-aarch64-macos-essentials-79.tar.gz into /Users/runner/.konan/dependencies
+Downloading dependency https://download.jetbrains.com/kotlin/native/libffi-3.3-1-macos-arm64.tar.gz to /Users/runner/.konan/dependencies/cache/libffi-3.3-1-macos-arm64.tar.gz
+Done.
+Extracting dependency: /Users/runner/.konan/dependencies/cache/libffi-3.3-1-macos-arm64.tar.gz into /Users/runner/.konan/dependencies
+clang: warning: using sysroot for 'MacOSX' but targeting 'iPhone' [-Wincompatible-sysroot]
+ld: warning: object file (/Users/runner/work/wt-pacs/wt-pacs/target/aarch64-apple-ios-sim/release/libcompose_app_core.a[3](25ac62e5b3c53843-curve25519.o)) was built for newer 'iOS-simulator' version (26.5) than being linked (15.1)
+ld: warning: object file (/Users/runner/work/wt-pacs/wt-pacs/target/aarch64-apple-ios-sim/release/libcompose_app_core.a[4](0bbbd18bda93c05b-aes_nohw.o)) was built for newer 'iOS-simulator' version (26.5) than being linked (15.1)
+ld: warning: object file (/Users/runner/work/wt-pacs/wt-pacs/target/aarch64-apple-ios-sim/release/libcompose_app_core.a[5](00c879ee3285a50d-montgomery.o)) was built for newer 'iOS-simulator' version (26.5) than being linked (15.1)
+ld: warning: object file (/Users/runner/work/wt-pacs/wt-pacs/target/aarch64-apple-ios-sim/release/libcompose_app_core.a[6](00c879ee3285a50d-montgomery_inv.o)) was built for newer 'iOS-simulator' version (26.5) than being linked (15.1)
+ld: warning: object file (/Users/runner/work/wt-pacs/wt-pacs/target/aarch64-apple-ios-sim/release/libcompose_app_core.a[7](a0330e891e733f4e-ecp_nistz.o)) was built for newer 'iOS-simulator' version (26.5) than being linked (15.1)
+ld: warning: object file (/Users/runner/work/wt-pacs/wt-pacs/target/aarch64-apple-ios-sim/release/libcompose_app_core.a[9](a0330e891e733f4e-gfp_p384.o)) was built for newer 'iOS-simulator' version (26.5) than being linked (15.1)
+ld: warning: object file (/Users/runner/work/wt-pacs/wt-pacs/target/aarch64-apple-ios-sim/release/libcompose_app_core.a[11](aaa1ba3e455ee2e1-limbs.o)) was built for newer 'iOS-simulator' version (26.5) than being linked (15.1)
+ld: warning: object file (/Users/runner/work/wt-pacs/wt-pacs/target/aarch64-apple-ios-sim/release/libcompose_app_core.a[12](a4019cc0736b0423-mem.o)) was built for newer 'iOS-simulator' version (26.5) than being linked (15.1)
+ld: warning: object file (/Users/runner/work/wt-pacs/wt-pacs/target/aarch64-apple-ios-sim/release/libcompose_app_core.a[14](a0330e891e733f4e-p256-nistz.o)) was built for newer 'iOS-simulator' version (26.5) than being linked (15.1)
+ld: warning: object file (/Users/runner/work/wt-pacs/wt-pacs/target/aarch64-apple-ios-sim/release/libcompose_app_core.a[15](c322a0bcc369f531-chacha-armv8-ios64.o)) was built for newer 'iOS-simulator' version (26.5) than being linked (15.1)
+ld: warning: object file (/Users/runner/work/wt-pacs/wt-pacs/target/aarch64-apple-ios-sim/release/libcompose_app_core.a[16](c322a0bcc369f531-chacha20_poly1305_armv8-ios64.o)) was built for newer 'iOS-simulator' version (26.5) than being linked (15.1)
+ld: warning: object file (/Users/runner/work/wt-pacs/wt-pacs/target/aarch64-apple-ios-sim/release/libcompose_app_core.a[17](c322a0bcc369f531-aesv8-armx-ios64.o)) was built for newer 'iOS-simulator' version (26.5) than being linked (15.1)
+ld: warning: object file (/Users/runner/work/wt-pacs/wt-pacs/target/aarch64-apple-ios-sim/release/libcompose_app_core.a[18](c322a0bcc369f531-aesv8-gcm-armv8-ios64.o)) was built for newer 'iOS-simulator' version (26.5) than being linked (15.1)
+ld: warning: object file (/Users/runner/work/wt-pacs/wt-pacs/target/aarch64-apple-ios-sim/release/libcompose_app_core.a[19](c322a0bcc369f531-ghash-neon-armv8-ios64.o)) was built for newer 'iOS-simulator' version (26.5) than being linked (15.1)
+ld: warning: object file (/Users/runner/work/wt-pacs/wt-pacs/target/aarch64-apple-ios-sim/release/libcompose_app_core.a[20](c322a0bcc369f531-ghashv8-armx-ios64.o)) was built for newer 'iOS-simulator' version (26.5) than being linked (15.1)
+ld: warning: object file (/Users/runner/work/wt-pacs/wt-pacs/target/aarch64-apple-ios-sim/release/libcompose_app_core.a[21](c322a0bcc369f531-vpaes-armv8-ios64.o)) was built for newer 'iOS-simulator' version (26.5) than being linked (15.1)
+ld: warning: object file (/Users/runner/work/wt-pacs/wt-pacs/target/aarch64-apple-ios-sim/release/libcompose_app_core.a[22](c322a0bcc369f531-armv8-mont-ios64.o)) was built for newer 'iOS-simulator' version (26.5) than being linked (15.1)
+ld: warning: object file (/Users/runner/work/wt-pacs/wt-pacs/target/aarch64-apple-ios-sim/release/libcompose_app_core.a[23](c322a0bcc369f531-p256-armv8-asm-ios64.o)) was built for newer 'iOS-simulator' version (26.5) than being linked (15.1)
+ld: warning: object file (/Users/runner/work/wt-pacs/wt-pacs/target/aarch64-apple-ios-sim/release/libcompose_app_core.a[24](c322a0bcc369f531-sha512-armv8-ios64.o)) was built for newer 'iOS-simulator' version (26.5) than being linked (15.1)
+ld: warning: object file (/Users/runner/work/wt-pacs/wt-pacs/target/aarch64-apple-ios-sim/release/libcompose_app_core.a[25](c322a0bcc369f531-sha256-armv8-ios64.o)) was built for newer 'iOS-simulator' version (26.5) than being linked (15.1)
+ld: warning: object file (/Users/runner/work/wt-pacs/wt-pacs/lab/compose-app/app/build/bin/iosSimulatorArm64/releaseFramework/ComposeApp.framework/ComposeApp[1690](libicu.icudtl_dat.o)) was built for newer 'iOS-simulator' version (17.2) than being linked (15.1)
+/tmp/compose/ComposeApp.app: replacing existing signature
+/tmp/compose/ComposeApp.app

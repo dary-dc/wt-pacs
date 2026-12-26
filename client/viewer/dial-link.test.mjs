@@ -11,8 +11,14 @@ const served = { wt_url: "https://h.example:4433/id/62312d7138", cert_sha256: ""
 /** The list's fields read back as the view's own: the dial's metadata fields, and the URL its own host serves the id at, its bytes in hex. */
 const dial = dialOf(link(dialFields(view, 4433)), "b1-q8", "h.example");
 assert.equal(dial.url, "https://h.example:4433/id/62312d7138");
-assert.deepEqual(dial.meta, { frameCount: 50, width: 2560, height: 3328, bitsStored: 12, codec: "av1", lossy: { q: 8, g: 8, depth: 10, bitsStored: 12 }, sourceFingerprint: "0123456789abcdef" });
+assert.deepEqual(dial.meta, { frameCount: 50, width: 2560, height: 3328, bitsStored: 12, codec: "av1", lossy: { q: 8, g: 8, depth: 10, bitsStored: 12 }, sourceFingerprint: "0123456789abcdef", exactSeries: "b1" });
 checkDial(dial, view, served);
+
+/** A paired view's link names its exact series, which the metadata must name too: a link without it, or naming another, is refused. Mutant: `exact` not read back. */
+const { exact: __, ...unpaired } = dialFields(view, 4433);
+assert.equal(dialFields(view, 4433).exact, "b1");
+assert.throws(() => checkDial(dialOf(link(unpaired), "b1-q8", "h.example"), view, served), /the link's exactSeries undefined is not the metadata's "b1"/);
+assert.throws(() => checkDial(dialOf(link({ ...dialFields(view, 4433), exact: "b2" }), "b1-q8", "h.example"), view, served), /exactSeries "b2"/);
 
 /** A view without a depth cut has three lossy numbers, and reads back without one. */
 const plain = { ...view, bitsStored: 10, lossy: { q: 8, g: 1, depth: 10 } };
@@ -33,12 +39,12 @@ for (const [k, v] of [["port", "0"], ["port", "70000"], ["n", "0"], ["n", "-3"],
 }
 
 /** Metadata that is not the series dialled, any field the dial used differing, is refused before anything is shown: a link older than a series written again. */
-for (const [k, v] of [["frameCount", 51], ["width", 2048], ["height", 4096], ["bitsStored", 10], ["sourceFingerprint", "fedcba9876543210"], ["lossy", { q: 8, g: 4, depth: 10, bitsStored: 12 }], ["codec", undefined]]) {
+for (const [k, v] of [["frameCount", 51], ["width", 2048], ["height", 4096], ["bitsStored", 10], ["sourceFingerprint", "fedcba9876543210"], ["lossy", { q: 8, g: 4, depth: 10, bitsStored: 12 }], ["codec", undefined], ["exactSeries", "b2"]]) {
   assert.throws(() => checkDial(dial, { ...view, [k]: v }, served), new RegExp(`refused: the link's ${k} `), k);
 }
 
-/** Fields the dial did not use may change: the window, the exact series' name. */
-checkDial(dial, { ...view, window: { center: 1, width: 2 }, exactSeries: "b2" }, served);
+/** A field the dial did not use may change: the window. */
+checkDial(dial, { ...view, window: { center: 1, width: 2 } }, served);
 
 /** The metadata's lossy keys in another writer's order are the same series. */
 checkDial(dial, { ...view, lossy: { bitsStored: 12, depth: 10, g: 8, q: 8 } }, served);

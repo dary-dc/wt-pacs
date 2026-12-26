@@ -1,0 +1,19 @@
+{"try": 0, "round": 0, "arm": "native", "cycle": "read", "void": null, "loss_read": 203, "usual": 1002, "seen": 269, "ready": 270, "back": 193, "jump": 50, "late": 0, "late_ms": 0, "loss_after_ask": 910, "cut_ms": 7, "redials": 2, "moves": 0}
+{"try": 1, "round": 0, "arm": "reconnect", "cycle": "read", "void": null, "loss_read": 162, "usual": 1014, "seen": 294, "ready": 295, "back": 126, "jump": 23, "late": 0, "late_ms": 0, "loss_after_ask": 910, "cut_ms": 9, "redials": 2, "moves": 0}
+{"try": 2, "round": 0, "arm": "page", "cycle": "read", "void": null, "loss_read": 225, "usual": 1007, "seen": 289, "ready": 308, "back": 15, "jump": 22, "late": 0, "late_ms": 0, "loss_after_ask": 900, "cut_ms": 8, "redials": 1, "moves": null}
+{"try": 3, "round": 0, "arm": "migrate", "cycle": "read", "void": null, "loss_read": 155, "usual": 1005, "seen": 275, "ready": 277, "back": 38, "jump": 5, "late": 0, "late_ms": 0, "loss_after_ask": 911, "cut_ms": 8, "redials": 0, "moves": 2}
+{"arm": "native", "moment": "loss_read", "n": 1, "median_diff": -22, "diffs": [-22], "arm_range": [203, 203], "page_range": [225, 225], "verdict": "tie"}
+{"arm": "native", "moment": "jump", "n": 1, "median_diff": 28, "diffs": [28], "arm_range": [50, 50], "page_range": [22, 22], "verdict": "tie"}
+{"arm": "native", "moment": "back", "n": 1, "median_diff": 178, "diffs": [178], "arm_range": [193, 193], "page_range": [15, 15], "verdict": "page shorter"}
+{"arm": "native", "moment": "late_ms", "n": 1, "median_diff": 0, "diffs": [0], "arm_range": [0, 0], "page_range": [0, 0], "verdict": "tie"}
+{"arm": "native", "moment": "loss_fill", "n": 0, "median_diff": null, "diffs": [], "arm_range": null, "page_range": null, "verdict": "not decided at this n"}
+{"arm": "reconnect", "moment": "loss_read", "n": 1, "median_diff": -63, "diffs": [-63], "arm_range": [162, 162], "page_range": [225, 225], "verdict": "tie"}
+{"arm": "reconnect", "moment": "jump", "n": 1, "median_diff": 1, "diffs": [1], "arm_range": [23, 23], "page_range": [22, 22], "verdict": "tie"}
+{"arm": "reconnect", "moment": "back", "n": 1, "median_diff": 111, "diffs": [111], "arm_range": [126, 126], "page_range": [15, 15], "verdict": "page shorter"}
+{"arm": "reconnect", "moment": "late_ms", "n": 1, "median_diff": 0, "diffs": [0], "arm_range": [0, 0], "page_range": [0, 0], "verdict": "tie"}
+{"arm": "reconnect", "moment": "loss_fill", "n": 0, "median_diff": null, "diffs": [], "arm_range": null, "page_range": null, "verdict": "not decided at this n"}
+{"arm": "migrate", "moment": "loss_read", "n": 1, "median_diff": -70, "diffs": [-70], "arm_range": [155, 155], "page_range": [225, 225], "verdict": "tie"}
+{"arm": "migrate", "moment": "jump", "n": 1, "median_diff": -17, "diffs": [-17], "arm_range": [5, 5], "page_range": [22, 22], "verdict": "tie"}
+{"arm": "migrate", "moment": "back", "n": 1, "median_diff": 23, "diffs": [23], "arm_range": [38, 38], "page_range": [15, 15], "verdict": "tie"}
+{"arm": "migrate", "moment": "late_ms", "n": 1, "median_diff": 0, "diffs": [0], "arm_range": [0, 0], "page_range": [0, 0], "verdict": "tie"}
+{"arm": "migrate", "moment": "loss_fill", "n": 0, "median_diff": null, "diffs": [], "arm_range": null, "page_range": null, "verdict": "not decided at this n"}
