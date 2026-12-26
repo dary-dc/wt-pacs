@@ -72,7 +72,8 @@ only: the simulator renders through the runner's virtual GPU; no time from it is
 
 *Rig*: `lab/viewer-shell/ios` at `4836f5ec9` (a WKWebView on the scheme `viewer://app/`, the page's WebSocket to
 `lab/loopback-relay`, `series-server --raw-quic`), patched only by `lab/viewer-shell/ios/paint-check.patch` on this
-branch: a screenshot after each visit, and a third check visit with `?check=cine`. Workflow
+branch: a screenshot after each visit, a third check visit with `?check=cine`, and `serve.sh`'s copy of
+`app-session.js` dropped (the `app` client is not in that tree, and `LINK=ws` loads only `ws-session.js`). Workflow
 `.github/workflows/iphone-paint-corrected.yml`: GitHub's `macos-15`, the iPhone 16 simulator on iOS 18.6 and 26.2, the
 demo's first set `dbts_a1` (56 frames) as `scripts/demo-series.sh` makes it; three rounds, each: `first`, `again` (the
 viewer check: fill, exactness, a held step, a window change, two asks, frames 0, 28, 55 and 55 under another window read
@@ -86,7 +87,9 @@ screen); `--raw-quic` behind a loopback relay.
 |Δ| 0, cine shows more than 3 frames, the return's jump paints 56/56, each screenshot shows the series' picture.
 **Refuted** by a check failed, an inexact frame, a context loss, a blank canvas in a screenshot, or a step over 10 s.
 A setup run (51981166691) started before this section was pushed and stopped at the server's macOS build (its
-Linux-only `TCP_USER_TIMEOUT`, which `lab/safari-draws/macos_build.py` replaces); the counted run is the next.
+Linux-only `TCP_USER_TIMEOUT`, which `lab/safari-draws/macos_build.py` replaces); the first counted run, 51983094253, stopped before
+any visit: that tree's `serve.sh` copies `client/transport/ts/dist/app-session.js`, which the tree no longer builds. The
+patch drops that copy; the counted run is the next.
 
 ## 4. Route A's engine, by system
 

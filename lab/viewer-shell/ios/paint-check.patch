@@ -26,3 +26,17 @@ index a7221453f..585eaa6fd 100755
      fresh "$d"
      visit "$d" "$r" "$round" return return "/client/viewer/index.html?fill=0"
    done
+diff --git a/lab/viewer-shell/serve.sh b/lab/viewer-shell/serve.sh
+index 50e34ccf8..ceedfe097 100644
+--- a/lab/viewer-shell/serve.sh
++++ b/lab/viewer-shell/serve.sh
+@@ -27,8 +27,7 @@ serve() {
+   SITE="$out/site"
+   rm -rf "$SITE" && mkdir -p "$SITE/series" "$SITE/wt"
+   { git -C "$ROOT" ls-files client lab/viewer lab/frame-clock | grep -E '\.(js|html|css|wasm|sha256)$' \
+-      | grep -vE '^client/(contract|native)/|\.test\.' && echo client/transport/ts/dist/ws-session.js \
+-      && echo client/transport/ts/dist/app-session.js; } \
++      | grep -vE '^client/(contract|native)/|\.test\.' && echo client/transport/ts/dist/ws-session.js; } \
+     | tar -C "$ROOT" -cf - -T - | tar -C "$SITE" -xf -
+   cp "$metadata" "$SITE/series/metadata"
+   local client=ws url="ws://127.0.0.1:$RELAY_PORT/"
