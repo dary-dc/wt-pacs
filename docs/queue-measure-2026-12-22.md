@@ -38,6 +38,36 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 
 | row | not before | needs | output | latest |
 | --- | --- | --- | --- | --- |
+| LIST-BOUNDED-TRIAL (the coordinating session, 12-25: the list with a small bound on what the server has begun, against the messages we ship) | 12-25 14:05 | SERVER-WRITE-AHEAD-MODEL-REVIEW done | `claude/list-bounded`, lab code and rows | 12-31 12:00 |
+| LIST-BOUNDED-TRIAL-REVIEW | 12-25 14:05 | LIST-BOUNDED-TRIAL done | blind, §Reviews; not merged | 12-30 12:00 |
+| IPHONE-MEMORY-DOORS (the app-routes session, 12-25: every door by which an app's memory reaches our page's code on iOS, tried) | 12-25 20:30 | — | `claude/iphone-memory-doors` from `claude/app-docs-gather`; one evidence page, a CI job on the simulators; a draft PR into it | 12-28 12:00 |
+| IPHONE-MEMORY-DOORS-REVIEW | 12-25 20:30 | IPHONE-MEMORY-DOORS done | blind, §Reviews; not merged | 12-29 12:00 |
+| RING-FEWER-NOTICES-REVIEW | 12-25 20:30 | RING-FEWER-NOTICES done | blind, §Reviews; not merged | 12-29 20:00 |
+| ASKED-FRAME-STEPS (appended by CARRIER-ASK-WAIT, 12-26: an asked frame's bytes reach the Rust QUIC client in ~30 ms steps, the relay's too, Chromium's far less) | 12-26 01:18 | — | `claude/ring-fewer-notices`, commits on PR 940; a CI run | 12-29 20:00 |
+| ASKED-FRAME-STEPS-REVIEW | 12-26 01:18 | ASKED-FRAME-STEPS done | blind, §Reviews; not merged | 12-29 23:00 |
+| RECONNECT-KEEPS-DEAD-WIFI-REVIEW | 12-25 23:35 | RECONNECT-KEEPS-DEAD-WIFI done | blind, §Reviews; not merged | 12-28 20:00 |
+| CONTROLLER-DECISION (the options in one frame, for the release now and for the product after, and the fewest tests that settle what theory cannot) | 12-25 22:20 | LINKS-AND-NEEDS-REVIEW done, CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW done, CONTROLLERS-BY-THEIR-CODE-REVIEW done, SERVER-QUIC-STACK-FIX-REVIEW done | `docs/queue/CONTROLLER-DECISION/page.md` on the ledger | 12-28 12:00 |
+| CONTROLLER-DECISION-REVIEW | 12-25 22:20 | CONTROLLER-DECISION done | blind, §Reviews | 12-28 20:00 |
+| LIST-PROPOSAL (the ordered list with the server's order, against what ships, as one proposal the owner can adopt or refuse) | 12-25 22:20 | LIST-GESTURES-TRIAL-REVIEW done, LIST-BOUNDED-TRIAL-REVIEW done, ORDER-CLAIMS-CHECK-FIX-REVIEW done | `docs/queue/LIST-PROPOSAL/page.md` on the ledger | 01-01 12:00 |
+| LIST-PROPOSAL-REVIEW | 12-25 22:20 | LIST-PROPOSAL done | blind, §Reviews | 01-01 20:00 |
+| LIST-EVERY-GESTURE-THEORY (the whole list at every gesture, against naming only what is new and against what ships, through every gesture and state) | 12-26 01:20 | — | `docs/design/evidence/list-every-gesture.md` and its model, `claude/list-every-gesture` from `claude/list-bounded`, a draft PR into it | 12-28 12:00 |
+| LIST-EVERY-GESTURE-THEORY-REVIEW | 12-26 01:20 | LIST-EVERY-GESTURE-THEORY done | blind, §Reviews | 12-28 20:00 |
+| LIST-GESTURES-TRIAL (the cells the theory names, run: normal and fast scroll, short jumps, turns) | 12-26 01:20 | LIST-EVERY-GESTURE-THEORY-REVIEW done, LIST-BOUNDED-TRIAL-REVIEW done | `claude/list-every-gesture`, lab code and rows | 12-31 12:00 |
+| LIST-GESTURES-TRIAL-REVIEW | 12-26 01:20 | LIST-GESTURES-TRIAL done | blind, §Reviews; not merged | 12-31 20:00 |
+| PAGE-WHOLE-ANDROID-TRIAL (the app-routes session, 12-26: the smallest app that keeps the page whole, built once as a lab trial on Android) | 12-26 04:10 | PAGE-KEPT-WHOLE-FIX-REVIEW done | `lab/` on `claude/page-whole-android` from `claude/page-kept-whole`; a CI job on the emulator, one evidence page; a draft PR into it | 12-29 12:00 |
+| PAGE-WHOLE-ANDROID-TRIAL-REVIEW | 12-26 04:10 | PAGE-WHOLE-ANDROID-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
+| PAGE-WHOLE-IPHONE-TRIAL (the app-routes session, 12-26: the same app on the iPhone simulator, from the same Rust library) | 12-26 04:10 | PAGE-WHOLE-ANDROID-TRIAL done | `claude/page-whole-iphone` from `claude/page-whole-android`; a CI job on the simulator, the same evidence page; a draft PR into it | 12-29 16:00 |
+| PAGE-WHOLE-IPHONE-TRIAL-REVIEW | 12-26 04:10 | PAGE-WHOLE-IPHONE-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
+| PAGE-WHOLE-IN-BACKGROUND (the app-routes session, 12-26: what happens to the connection and to the socket inside the phone when the app leaves the screen and returns) | 12-26 04:10 | — | a section of `docs/app/evidence/page-kept-whole.md` on `claude/page-whole-background` from `claude/page-kept-whole`; a draft PR into it | 12-28 20:00 |
+| PAGE-WHOLE-IN-BACKGROUND-REVIEW | 12-26 04:10 | PAGE-WHOLE-IN-BACKGROUND done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
+| RECONNECT-MOVE-BY-CASE (the app-routes session, 12-26: reconnecting against moving the connection through every kind of change, after the fix) | 12-26 04:10 | RECONNECT-KEEPS-DEAD-WIFI-REVIEW done | `docs/native/evidence/reconnect-after-a-loss.md` on `claude/reconnect-move-by-case` from the branch that review keeps; a CI run; a draft PR into it | 12-29 12:00 |
+| RECONNECT-MOVE-BY-CASE-REVIEW | 12-26 04:10 | RECONNECT-MOVE-BY-CASE done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
+| LINKS-PHONE-KIT (the app-routes session, 12-26: the links' total cost, made ready for one short S23 visit) | 12-26 04:10 | ASKED-FRAME-STEPS-REVIEW done, RING-FEWER-NOTICES-REVIEW done, LINK-TOTAL-COST-FIX-REVIEW done | `claude/links-phone-kit` from `claude/ring-fewer-notices` as reviewed; a CI kit and the page's phone plan; a draft PR into it | 12-28 20:00 |
+| LINKS-PHONE-KIT-REVIEW | 12-26 04:10 | LINKS-PHONE-KIT done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
+| RAW-QUIC-NAMES-SERIES (the app-routes session, 12-26: how a raw QUIC connection says which series it wants and shows it may have it: a proposal) | 12-26 04:10 | — | `docs/design/raw-quic-series.md` on `claude/raw-quic-series` from `claude/release-v0`; a draft PR into it; no product code | 12-28 20:00 |
+| RAW-QUIC-NAMES-SERIES-REVIEW | 12-26 04:10 | RAW-QUIC-NAMES-SERIES done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
+| APP-PAGE-AFTER-THE-NIGHT (the app-routes session, 12-26: the owner's page on the app routes, with what the night settled) | 12-26 10:10 | RECONNECT-MOVE-BY-CASE-REVIEW done, ASKED-FRAME-STEPS-REVIEW done, IPHONE-MEMORY-DOORS-REVIEW done, PAGE-WHOLE-IN-BACKGROUND-REVIEW done, RAW-QUIC-NAMES-SERIES-REVIEW done | `docs/app/README.md` on `claude/app-order-again`, commits on PR 944 | 12-29 12:00 |
+| APP-PAGE-AFTER-THE-NIGHT-REVIEW | 12-26 10:10 | APP-PAGE-AFTER-THE-NIGHT done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | SAFARI-DRAWS-RELEASE (the coordinating session, 12-24) | 12-24 00:14 | — | `claude/safari-draws-release`, rows and a verdict; no product change | 12-24 12:00 |
 | SAFARI-DRAWS-RELEASE-REVIEW | 12-24 00:14 | SAFARI-DRAWS-RELEASE done | blind, §Reviews; not merged | 12-24 16:00 |
 | PAINTER-START-LOST (appended by SAFARI-DRAWS-RELEASE, 12-24) | 12-24 02:16 | — | `claude/painter-start-lost`, a draft PR into `claude/release-v0` | 12-25 12:00 |
@@ -1145,8 +1175,6 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | LIST-BOUNDED-THEORY-REVIEW | 12-25 14:05 | LIST-BOUNDED-THEORY done | blind, §Reviews; not merged | 12-28 12:00 |
 | LIST-BOUNDED-THEORY-FIX (LIST-BOUNDED-THEORY-REVIEW's B1, B2) | 12-25 16:20 | LIST-BOUNDED-THEORY-REVIEW done | `claude/list-bounded`, PR 891 updated | 12-27 20:00 |
 | LIST-BOUNDED-THEORY-FIX-REVIEW | 12-25 16:20 | LIST-BOUNDED-THEORY-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
-| LIST-BOUNDED-TRIAL (the coordinating session, 12-25: the list with a small bound on what the server has begun, against the messages we ship) | 12-25 14:05 | SERVER-WRITE-AHEAD-MODEL-REVIEW done | `claude/list-bounded`, lab code and rows | 12-31 12:00 |
-| LIST-BOUNDED-TRIAL-REVIEW | 12-25 14:05 | LIST-BOUNDED-TRIAL done | blind, §Reviews; not merged | 12-30 12:00 |
 | RELEASE-GATHER-9 (the coordinating session, 12-25: the next batch: PRs 839, 858, 872, 827, 877) | 12-25 14:05 | RELEASE-GATHER-7-ON-TIP-REVIEW done | `claude/release-gather-9`, a draft PR into `claude/release-v0` | 12-28 12:00 |
 | RELEASE-GATHER-9-REVIEW | 12-25 14:05 | RELEASE-GATHER-9 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 12:00 |
 | RELEASE-GATHER-9-FIX (appended by RELEASE-GATHER-9-REVIEW, 12-25: B1, PR 839 in the tree) | 12-25 16:40 | RELEASE-GATHER-9-REVIEW done | `claude/release-gather-9`, PR 892 updated | 12-28 12:00 |
@@ -1253,16 +1281,11 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | PAGE-KEPT-WHOLE-FIX-REVIEW | 12-25 22:40 | PAGE-KEPT-WHOLE-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | COPIES-SOCKET-TO-SCREEN (the app-routes session, 12-25: every copy of a frame from the socket to the screen, what each costs, which can go) | 12-25 20:30 | — | `claude/copies-socket-to-screen` from `claude/app-docs-gather`; one evidence page and a CI job; a draft PR into it | 12-28 12:00 |
 | COPIES-SOCKET-TO-SCREEN-REVIEW | 12-25 20:30 | COPIES-SOCKET-TO-SCREEN done | blind, §Reviews; not merged | 12-29 12:00 |
-| IPHONE-MEMORY-DOORS (the app-routes session, 12-25: every door by which an app's memory reaches our page's code on iOS, tried) | 12-25 20:30 | — | `claude/iphone-memory-doors` from `claude/app-docs-gather`; one evidence page, a CI job on the simulators; a draft PR into it | 12-28 12:00 |
-| IPHONE-MEMORY-DOORS-REVIEW | 12-25 20:30 | IPHONE-MEMORY-DOORS done | blind, §Reviews; not merged | 12-29 12:00 |
 | RING-FEWER-NOTICES (the app-routes session, 12-25: Android's shared memory without a message a write: does its total then beat the local socket's?) | 12-25 20:30 | LINK-RING-LEAN-FIX done, LINK-CARRIER-OFF-MAIN done | `claude/ring-fewer-notices` from `claude/app-docs-gather`, `claude/link-ring-lean` and `claude/link-total-cost` merged in; a CI job, one evidence page; a draft PR into it | 12-29 12:00 |
-| RING-FEWER-NOTICES-REVIEW | 12-25 20:30 | RING-FEWER-NOTICES done | blind, §Reviews; not merged | 12-29 20:00 |
 | CARRIER-ASK-WAIT (appended by RING-FEWER-NOTICES, 12-25: a frame asked alone comes 55–71 ms through the app's Rust carrier against the local socket's 24, decode off) | 12-25 23:40 | RING-FEWER-NOTICES done | `claude/ring-fewer-notices`, commits on PR 940; a CI run | 12-29 12:00 |
 | CARRIER-ASK-WAIT-REVIEW | 12-25 23:40 | CARRIER-ASK-WAIT done | blind, §Reviews; not merged | 12-29 20:00 |
 | RING-FEWER-NOTICES-FIX (appended by RING-FEWER-NOTICES-REVIEW, 12-26: B1, a wake lost to a stopped reader hangs every later session) | 12-26 02:30 | RING-FEWER-NOTICES-REVIEW done | `claude/ring-fewer-notices` at its tip, commits on PR 940; no run | 12-29 12:00 |
 | RING-FEWER-NOTICES-FIX-REVIEW | 12-26 02:30 | RING-FEWER-NOTICES-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
-| ASKED-FRAME-STEPS (appended by CARRIER-ASK-WAIT, 12-26: an asked frame's bytes reach the Rust QUIC client in ~30 ms steps, the relay's too, Chromium's far less) | 12-26 01:18 | — | `claude/ring-fewer-notices`, commits on PR 940; a CI run | 12-29 20:00 |
-| ASKED-FRAME-STEPS-REVIEW | 12-26 01:18 | ASKED-FRAME-STEPS done | blind, §Reviews; not merged | 12-29 23:00 |
 | COMPUTER-NATIVE-REASONS (the app-routes session, 12-25: every reason for, and against, a native transport and an app on computers, each checked) | 12-25 20:30 | — | `claude/computer-native-reasons` from `claude/app-docs-gather`; one evidence page, reading only; a draft PR into it | 12-28 12:00 |
 | COMPUTER-NATIVE-REASONS-REVIEW | 12-25 20:30 | COMPUTER-NATIVE-REASONS done | blind, §Reviews; not merged | 12-29 12:00 |
 | COMPUTER-NATIVE-REASONS-FIX (appended by COMPUTER-NATIVE-REASONS-REVIEW, 12-25: B1) | 12-25 22:20 | — | `claude/computer-native-reasons`, PR 926; reading only | 12-29 12:00 |
@@ -1274,7 +1297,6 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | NATIVE-CLIENT-LONG-READ (the app-routes session, 12-25: the native client's connection ends in a long read) | 12-25 21:20 | — | `claude/native-client-long-read` from `claude/release-v0`: the client's keep-alive, its test, the line in `docs/adr/transport-idle-sessions.md`; a draft PR into it | 12-28 20:00 |
 | NATIVE-CLIENT-LONG-READ-REVIEW | 12-25 21:20 | NATIVE-CLIENT-LONG-READ done | blind, §Reviews; not merged | 12-29 20:00 |
 | RECONNECT-KEEPS-DEAD-WIFI (the app-routes session, 12-25: our reconnect leaves a frame on the lost Wi-Fi for 30 s) | 12-25 23:35 | — | `claude/reconnect-keeps-dead-wifi` from `claude/native-first-version-phone-arm`: `lab/switch-client`'s rule, its test, a line in `native-first-version`'s page and in the phone plan's B3; a draft PR into it | 12-27 20:00 |
-| RECONNECT-KEEPS-DEAD-WIFI-REVIEW | 12-25 23:35 | RECONNECT-KEEPS-DEAD-WIFI done | blind, §Reviews; not merged | 12-28 20:00 |
 | NATIVE-GAIN-ANDROID (the app-routes session, 12-25: what our own transport still gains on Android over today's page) | 12-25 14:45 | — | `claude/native-gain-android` from `claude/release-v0`; an emulator cell and one evidence page; a draft PR into it | 12-28 20:00 |
 | NATIVE-GAIN-ANDROID-REVIEW | 12-25 14:45 | NATIVE-GAIN-ANDROID done | blind, §Reviews; not merged | 12-29 20:00 |
 | PAGE-DIALS-AT-CHANGE (NATIVE-GAIN-ANDROID, 12-25: the page waited 1-3 s on a session the web view kept after Wi-Fi went, though it had seen cellular) | 12-25 16:40 | — | `claude/page-dials-at-change` from `claude/release-v0`; a draft PR into it | 12-28 20:00 |
@@ -1355,18 +1377,10 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | SERVER-QUIC-STACK-REVIEW | 12-25 22:20 | SERVER-QUIC-STACK done | blind, §Reviews; not merged | 12-27 20:00 |
 | SERVER-QUIC-STACK-FIX | 12-26 01:35 | — | theory, the page corrected in place on `claude/server-quic-stack`, PR 935 | 12-27 12:00 |
 | SERVER-QUIC-STACK-FIX-REVIEW | 12-26 01:35 | SERVER-QUIC-STACK-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
-| CONTROLLER-DECISION (the options in one frame, for the release now and for the product after, and the fewest tests that settle what theory cannot) | 12-25 22:20 | LINKS-AND-NEEDS-REVIEW done, CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW done, CONTROLLERS-BY-THEIR-CODE-REVIEW done, SERVER-QUIC-STACK-FIX-REVIEW done | `docs/queue/CONTROLLER-DECISION/page.md` on the ledger | 12-28 12:00 |
-| CONTROLLER-DECISION-REVIEW | 12-25 22:20 | CONTROLLER-DECISION done | blind, §Reviews | 12-28 20:00 |
 | ORDER-CLAIMS-CHECK (what the coordinating session told the owner of asks, lists and the server's order, checked against the code by someone else) | 12-25 22:20 | — | `docs/queue/ORDER-CLAIMS-CHECK/page.md` on the ledger; unit tests of the real modules where a claim can be shown, nothing timed | 12-27 12:00 |
 | ORDER-CLAIMS-CHECK-REVIEW | 12-25 22:20 | ORDER-CLAIMS-CHECK done | blind, §Reviews | 12-27 20:00 |
 | ORDER-CLAIMS-CHECK-FIX (appended by ORDER-CLAIMS-CHECK-REVIEW, 12-26) | 12-26 02:00 | — | `claude/order-claims-check` and the page on the ledger, by `docs/queue/ORDER-CLAIMS-CHECK-REVIEW/findings.md` B1, m1, m2 | 12-27 12:00 |
 | ORDER-CLAIMS-CHECK-FIX-REVIEW | 12-26 02:00 | ORDER-CLAIMS-CHECK-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-27 20:00 |
-| LIST-PROPOSAL (the ordered list with the server's order, against what ships, as one proposal the owner can adopt or refuse) | 12-25 22:20 | LIST-GESTURES-TRIAL-REVIEW done, LIST-BOUNDED-TRIAL-REVIEW done, ORDER-CLAIMS-CHECK-FIX-REVIEW done | `docs/queue/LIST-PROPOSAL/page.md` on the ledger | 01-01 12:00 |
-| LIST-PROPOSAL-REVIEW | 12-25 22:20 | LIST-PROPOSAL done | blind, §Reviews | 01-01 20:00 |
-| LIST-EVERY-GESTURE-THEORY (the whole list at every gesture, against naming only what is new and against what ships, through every gesture and state) | 12-26 01:20 | — | `docs/design/evidence/list-every-gesture.md` and its model, `claude/list-every-gesture` from `claude/list-bounded`, a draft PR into it | 12-28 12:00 |
-| LIST-EVERY-GESTURE-THEORY-REVIEW | 12-26 01:20 | LIST-EVERY-GESTURE-THEORY done | blind, §Reviews | 12-28 20:00 |
-| LIST-GESTURES-TRIAL (the cells the theory names, run: normal and fast scroll, short jumps, turns) | 12-26 01:20 | LIST-EVERY-GESTURE-THEORY-REVIEW done, LIST-BOUNDED-TRIAL-REVIEW done | `claude/list-every-gesture`, lab code and rows | 12-31 12:00 |
-| LIST-GESTURES-TRIAL-REVIEW | 12-26 01:20 | LIST-GESTURES-TRIAL done | blind, §Reviews; not merged | 12-31 20:00 |
 | SERVER-REFILL-WHEN-BUSY (does a busy server or a slow disk leave the link without bytes, once little is written ahead) | 12-26 01:20 | — | `docs/transport/evidence/refill-when-busy.md`, `claude/server-refill-when-busy` from `claude/list-bounded`, a draft PR into it; nothing built in the product | 12-31 12:00 |
 | SERVER-REFILL-WHEN-BUSY-REVIEW | 12-26 01:20 | SERVER-REFILL-WHEN-BUSY done | blind, §Reviews; not merged | 12-31 20:00 |
 | LINKS-AND-NEEDS (what the links do, what this product needs of a controller, and the two put together) | 12-26 01:20 | — | `docs/transport/links-and-needs.md`, `claude/links-and-needs` from `claude/controllers-by-spec`, a draft PR into it | 12-27 20:00 |
@@ -1379,20 +1393,6 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | PAGE-FAILURES-SHOWN-FIX-2-REVIEW | 12-25 19:45 | PAGE-FAILURES-SHOWN-FIX-2 done | blind, §Reviews; not merged | 12-31 12:00 |
 | SWITCH-CLIENT-KEEP-ON-LOST-FIX (appended by SWITCH-CLIENT-KEEP-ON-LOST-REVIEW, 12-26: B1 CI gate red on PR 949, M1 the rtnetlink line untested) | 12-26 01:55 | SWITCH-CLIENT-KEEP-ON-LOST-REVIEW done, RECONNECT-KEEPS-DEAD-WIFI-REVIEW done | `claude/switch-client-keep-on-lost`, PR 949, pushed on; only if the choosing review keeps this branch | 12-29 12:00 |
 | SWITCH-CLIENT-KEEP-ON-LOST-FIX-REVIEW | 12-26 01:55 | SWITCH-CLIENT-KEEP-ON-LOST-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
-| PAGE-WHOLE-ANDROID-TRIAL (the app-routes session, 12-26: the smallest app that keeps the page whole, built once as a lab trial on Android) | 12-26 04:10 | PAGE-KEPT-WHOLE-FIX-REVIEW done | `lab/` on `claude/page-whole-android` from `claude/page-kept-whole`; a CI job on the emulator, one evidence page; a draft PR into it | 12-29 12:00 |
-| PAGE-WHOLE-ANDROID-TRIAL-REVIEW | 12-26 04:10 | PAGE-WHOLE-ANDROID-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
-| PAGE-WHOLE-IPHONE-TRIAL (the app-routes session, 12-26: the same app on the iPhone simulator, from the same Rust library) | 12-26 04:10 | PAGE-WHOLE-ANDROID-TRIAL done | `claude/page-whole-iphone` from `claude/page-whole-android`; a CI job on the simulator, the same evidence page; a draft PR into it | 12-29 16:00 |
-| PAGE-WHOLE-IPHONE-TRIAL-REVIEW | 12-26 04:10 | PAGE-WHOLE-IPHONE-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
-| PAGE-WHOLE-IN-BACKGROUND (the app-routes session, 12-26: what happens to the connection and to the socket inside the phone when the app leaves the screen and returns) | 12-26 04:10 | — | a section of `docs/app/evidence/page-kept-whole.md` on `claude/page-whole-background` from `claude/page-kept-whole`; a draft PR into it | 12-28 20:00 |
-| PAGE-WHOLE-IN-BACKGROUND-REVIEW | 12-26 04:10 | PAGE-WHOLE-IN-BACKGROUND done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
-| RECONNECT-MOVE-BY-CASE (the app-routes session, 12-26: reconnecting against moving the connection through every kind of change, after the fix) | 12-26 04:10 | RECONNECT-KEEPS-DEAD-WIFI-REVIEW done | `docs/native/evidence/reconnect-after-a-loss.md` on `claude/reconnect-move-by-case` from the branch that review keeps; a CI run; a draft PR into it | 12-29 12:00 |
-| RECONNECT-MOVE-BY-CASE-REVIEW | 12-26 04:10 | RECONNECT-MOVE-BY-CASE done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
-| LINKS-PHONE-KIT (the app-routes session, 12-26: the links' total cost, made ready for one short S23 visit) | 12-26 04:10 | ASKED-FRAME-STEPS-REVIEW done, RING-FEWER-NOTICES-REVIEW done, LINK-TOTAL-COST-FIX-REVIEW done | `claude/links-phone-kit` from `claude/ring-fewer-notices` as reviewed; a CI kit and the page's phone plan; a draft PR into it | 12-28 20:00 |
-| LINKS-PHONE-KIT-REVIEW | 12-26 04:10 | LINKS-PHONE-KIT done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
-| RAW-QUIC-NAMES-SERIES (the app-routes session, 12-26: how a raw QUIC connection says which series it wants and shows it may have it: a proposal) | 12-26 04:10 | — | `docs/design/raw-quic-series.md` on `claude/raw-quic-series` from `claude/release-v0`; a draft PR into it; no product code | 12-28 20:00 |
-| RAW-QUIC-NAMES-SERIES-REVIEW | 12-26 04:10 | RAW-QUIC-NAMES-SERIES done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
-| APP-PAGE-AFTER-THE-NIGHT (the app-routes session, 12-26: the owner's page on the app routes, with what the night settled) | 12-26 10:10 | RECONNECT-MOVE-BY-CASE-REVIEW done, ASKED-FRAME-STEPS-REVIEW done, IPHONE-MEMORY-DOORS-REVIEW done, PAGE-WHOLE-IN-BACKGROUND-REVIEW done, RAW-QUIC-NAMES-SERIES-REVIEW done | `docs/app/README.md` on `claude/app-order-again`, commits on PR 944 | 12-29 12:00 |
-| APP-PAGE-AFTER-THE-NIGHT-REVIEW | 12-26 10:10 | APP-PAGE-AFTER-THE-NIGHT done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | COPIES-SOCKET-TO-SCREEN-FIX (appended by COPIES-SOCKET-TO-SCREEN-REVIEW, 12-26: the verdict weighs half its rule) | 12-26 01:30 | — | on `claude/copies-socket-to-screen`, PR 931 updated; no new run | 12-28 20:00 |
 | COPIES-SOCKET-TO-SCREEN-FIX-REVIEW | 12-26 01:30 | COPIES-SOCKET-TO-SCREEN-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 ## The phone: one sitting

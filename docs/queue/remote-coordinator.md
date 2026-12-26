@@ -1,7 +1,7 @@
 # The remote coordinator's run
 
 One run is one fresh cloud session, started on a schedule. It reads what ended since the last run, adds the rows those
-results ask for, starts what is ready, writes one log entry and ends. **It starts rows and forgets them:** it never waits
+results ask for, puts the ready rows in order, writes one log entry and ends. **It dispatches and forgets:** it never waits
 for a row, watches no row, session or PR, and asks no worker to report back. The next run reads the ledger instead.
 
 ## Each run
@@ -21,13 +21,14 @@ for a row, watches no row, session or PR, and asks no worker to report back. The
    six new questions a run; none to fill capacity. Commit and push the queue file (`git pull --rebase` and try again when refused).
 4. Blocked rows (`grep -l '^state: blocked' docs/queue/*.md`) that ended since the last run: name the cause; append a
    row only if a cloud session can remove it.
-5. Write the log entry **before** starting anything, and push it: the time; what ended, one plain sentence each with its
-   number, its label (measured, derived, theory) and its limits; what was appended and why; the rows about to be started;
-   what waits for the owner; which branches are ready to merge.
-6. Start the ready rows: `git fetch`, then `git show origin/claude/work-ledger:docs/queue/due.py | python3 -I -`. Take
-   those the order below puts first, at most 20, leaving out any an earlier entry started under 60 minutes ago and has
-   no status yet. One request per row, all in one message, never a retry. A refusal is left alone: the repository's own
-   starter takes what is left, eight at a time.
+5. Put the ready rows in the order below: move their lines, unchanged, to the top of the Rows table of
+   `docs/queue-measure-2026-12-22.md`. The repository's starter takes ready rows in the table's order, up to eight
+   running at once, at each push of a queue file or of `DONE.log` and on its own schedule. **A run starts no row
+   itself:** the trial of 12-26 found no tool for it in a cloud session; do not look for one. Push the queue file at
+   every run, even when only the order changed; with nothing to change, push only the log.
+6. Write the log entry and push it: the time; what ended, one plain sentence each with its number, its label (measured,
+   derived, theory) and its limits; what was appended and why; how many rows run and how many are ready; what waits for
+   the owner; which branches are ready to merge.
 7. End. If anything wakes the session later, end again without reading.
 
 ## Order
