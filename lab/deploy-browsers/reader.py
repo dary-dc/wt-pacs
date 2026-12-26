@@ -140,6 +140,7 @@ class WebKit:
 
     def __init__(self, udid):
         self.udid, self.version, self.ws, self.origin = udid, f"safari {os.environ.get('IOS_SAFARI', '?')}", None, None
+        self.target, self.n = None, 0
 
     def _attach(self, within_s=60):
         until = time.monotonic() + within_s
@@ -214,6 +215,8 @@ class WebKit:
         self._attach()
 
     def js(self, expr):
+        if self.ws is None:
+            return None
         try:
             return self._evaluate(expr)
         except (OSError, RuntimeError, TimeoutError, ValueError):
