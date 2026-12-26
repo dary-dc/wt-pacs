@@ -1,0 +1,22 @@
+== T3-guard-removed: exit 1
+    1 failed
+    FAIL the failed exact frame 11 is failed to the consumer (undefined), its decoder kept (terminated: true)
+== T4-exact-replace-removed: exit 1
+    3 failed
+    FAIL the exact frame the crash took is answered ([])
+    FAIL the next exact frame reaches a live decoder (dead:10,11)
+    FAIL each frame is failed once, 10 by its decode and 11 by the crash (10)
+== T4-no-respawn: exit 1
+    1 failed
+    FAIL the next exact frame reaches a live decoder (dead:10,11)
+== T4-held-not-failed: exit 1
+    2 failed
+    FAIL the exact frame the crash took is answered ([])
+    FAIL each frame is failed once, 10 by its decode and 11 by the crash (10)
+== held-emptied-on-done-only: exit 1
+    1 failed
+    FAIL each frame is failed once, 10 by its decode and 11 by the crash (10,10,11)
+== F3-drop-removed: exit 1
+    1 failed
+    FAIL asked a third time it is asked of the wire (asks 10, decoding 10)
+== askExact-decoder-read-early: exit 0

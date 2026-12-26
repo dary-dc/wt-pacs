@@ -95,6 +95,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | CHANGE-DURING-RESUME-DIAL-REVIEW | 12-27 00:15 | CHANGE-DURING-RESUME-DIAL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | EXACT-DECODER-KEPT (appended by DEFECT-HUNT-PAGE-2-REVIEW, 12-26: T3 with F3, T4 with F2) | 12-26 21:10 | — | `claude/exact-decoder-kept` from `claude/defect-hunt-page-2` `ec0c3786c`; a draft PR into `claude/release-gather-13` | 12-28 20:00 |
 | EXACT-DECODER-KEPT-REVIEW | 12-26 21:10 | EXACT-DECODER-KEPT done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 12:00 |
+| EXACT-DECODER-HANG (appended by EXACT-DECODER-KEPT-REVIEW, 12-26: F1, m1, m2) | 12-26 22:10 | — | `claude/exact-decoder-hang` from `claude/exact-decoder-kept` `3b1d81a37`; a draft PR into `claude/release-gather-13` | 12-29 12:00 |
+| EXACT-DECODER-HANG-REVIEW | 12-26 22:10 | EXACT-DECODER-HANG done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 20:00 |
 | PAINT-RESTORE-STATUS (appended by DEFECT-HUNT-PAGE-2-REVIEW, 12-26: P1, P2) | 12-26 21:10 | — | `claude/paint-restore-status` from `claude/defect-hunt-page-2` `ec0c3786c`; a draft PR into `claude/release-gather-13` | 12-28 20:00 |
 | PAINT-RESTORE-STATUS-REVIEW | 12-26 21:10 | PAINT-RESTORE-STATUS done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 12:00 |
 | TEST-GAPS-2 (the coordinating session, 12-26: which of the behaviours added since 12-22 can break with the gate green) | 12-27 00:15 | DEFECT-HUNT-SERVER-2 done, DEFECT-HUNT-PAGE-2 done | `claude/test-gaps-2` from `claude/release-gather-13`, tests only, a draft PR into `claude/release-v0`; `docs/queue/TEST-GAPS-2/page.md` | 12-29 12:00 |
@@ -12832,6 +12834,14 @@ Blind, §Reviews: the new test and the suite rerun, the mutants redone (the `ove
 ### EXACT-DECODER-KEPT-REVIEW
 
 Blind, §Reviews: the four tests rerun, the mutants redone (each fix removed, `held` emptied on `done` only), nothing outside the exact decoder changed. Ends "ready to merge: branch, commit" or fix rows.
+
+### EXACT-DECODER-HANG (appended by EXACT-DECODER-KEPT-REVIEW, 2026-12-26: F1, m1, m2)
+
+*Plan.* From `docs/queue/EXACT-DECODER-KEPT-REVIEW/findings.md` (its `probes.diff` holds the three tests). Decided: `askExact` in `downloader.js` only. F1, simplest form: `if (++d.outstanding === 1) arm(d);` in place of `d.outstanding += 1;`, as the view's dispatch arms (`downloader.js:209`); a deadline then replaces the exact decoder through the path EXACT-DECODER-KEPT gave it. m2, after `await d.up`: `if (d.lost)` the frame is failed by name, one line. Ruled out if m2 needs more than that line: then F1 alone, and the Result says why. m1: the probe test as written. Checked by: the three probes in the suite without their `review` names, each seen failing with its fix removed (m1's on `askExact` reading the decoder before its wire wait); the suite green; `scripts/gate.sh`. What it removes: the last waits on the exact decoder with nothing that ends them.
+
+### EXACT-DECODER-HANG-REVIEW
+
+Blind, §Reviews: the three tests rerun, the mutants redone (no `arm`, no `d.lost` line, the decoder read before the wire wait), nothing outside `askExact` changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### PAINT-RESTORE-STATUS (appended by DEFECT-HUNT-PAGE-2-REVIEW, 2026-12-26: P1, P2)
 
