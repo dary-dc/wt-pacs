@@ -198,3 +198,43 @@ Gathers, clean-ups and tools: RELEASE-GATHER-12 and review: 14 changes in PR 994
 * into `claude/list-bounded`: 993 b5d20c0e9. Into `claude/app-client-without-webtransport`: 989 377cef9ac.
 * 983 `claude/link-ring-lean-16k` 05a0a0f5c and 984 `claude/rust-app-trial-16k` d889fa5e5, each into its base.
 * Not 968 (its fix is ready), nor 951.
+
+## 2026-12-26 23:50 UTC
+
+**Ended since 15:46** (114 rows; the next run reads from 23:40; containers, runners, emulators, simulators; no phone, no lab host). Two ended blocked: DEPLOY-CANDIDATE, a test since fixed, and DEPLOY-LAB-HOST.
+
+The deploy:
+* DEPLOY-CANDIDATE-AGAIN, review: the candidate is `1a5f52324`, CI green, both images published; `--congestion bbr` takes the controller back without a build (measured, amd64 image, loopback).
+* DEPLOY-LAB-HOST: **blocked**. The page needs root and a reboot, which the lab host's jobs do not have. Nothing was run there. DEPLOY-READY, the verdict, waits on it.
+* DEPLOY-BY-HAND-PROOF: the page holds on ten kinds of host after two repairs; an update's gap is 4.1–4.3 s (measured, GitHub runners, no reboot, no firewall). It is on PR 1028, not in the candidate.
+* DEPLOY-BROWSERS: no new fault in Chrome, Firefox or Safari. An old one is met at an update: a visit right after it failed 3 of 4 times on Android, the browser mixing two builds' files (behaviour, emulator).
+* DEFECT-HUNT-SERVER-2 and -PAGE-2, reviews: 13 defects. The worst: one session could make the server hold exact frames without limit; a network change could leave a second session open; a bad exact frame could stop exact frames for good. Eight fix PRs, seven passed their reviews; 1029 lacks one test. None is in the candidate.
+
+The list (container, 20 Mbit/s relay):
+* LIST-PROPOSAL, review, fix, review: not proven by its own rule. Its losses have causes now: openings that dialled twice, 0 of 159 against 19 of 79 (measured, r40 and r150); a jump on small frames at r150, 0.78 of its wait, then 0.33 with a second repair (measured, 12 and 8 rounds).
+* LIST-IN-THE-PRODUCT-BRANCH, review: built, off by default; two blockers, the fix runs. LIST-UNDER-CUBIC runs on the unfixed tip; the fix's review says what must be rerun.
+
+The release, the server, changes of network:
+* RELEASE-GATHER-13, review, fix, review: PR 999 is ready, CI green.
+* STALE-ACK-RTT-FIX, review: after both networks dropped, a moved connection is 0.43 s sooner, level with a new one (measured, emulator, 6 rounds). MOVE-AT-WIFI-BACK-NEW-ADDRESS, review: with a new address the move gains 0.11–0.16 s, not decided at 8 rounds. Reconnect first stands.
+* CUBIC-ON-A-DEEP-QUEUE: one candidate, a cap on what is in flight; a jump 914 to 215 ms at the cellular median (derived, nothing run).
+
+The app and Safari:
+* SAFARI-HOLD-WITHOUT-OUR-CODE, review, fix: a page with none of our code freezes Safari 27.2 too (measured, virtual Macs). Whether a real Mac does is not known. SAFARI-PAINT-DOCUMENTED-WAYS, review: a WebKit change after 27.2 may cure it (theory); its fix is ready.
+* The app's routes (behaviour, emulators and simulators; the rest theory): Flutter, React Native and Capacitor each carry our page whole; WebF does not. A published WebTransport library opens our server on both phones; plain QUIC works on Android and gets no frame on the iPhone. Keeping our page whole is the one route where the viewer is written once (derived).
+* RELAY-FORWARD-AS-READ: the relay's hand-over fell from 25–46 to 4–13 ms (measured, emulator). VIEW-DIALS-WHILE-HIDDEN: a view owing frames dials every 31 s while hidden; its fix waits on the review. PAGE-WHOLE-PHONE-KIT, -PREBUILT, reviews: the phone kit is ready, built by CI.
+
+**Appended, each with its review:** DEPLOY-REHEARSAL-IN-A-VM: a virtual machine on a runner has the root and the reboot the lab host refuses; it stands in only if the owner says so. RELEASE-GATHER-14: the hunts' fixes and PR 998 sit on seven branches; the code joins cleanly in a scratch merge, one test file and two line docs conflict.
+**Changed:** DEPLOY-CANDIDATE-DOCS also needs DEPLOY-READY. PEER-ACK-COUNT-WORDING started before its 00:15 and moved `claude/release-next` to `d377e5bb0` (documents and a test's comment); the candidate stays `1a5f52324`, by commit.
+**Order:** the deploy, the release and the app's routes in turn, then fixes, then reviews. 5 rows run; 21 are ready or due within 30 minutes. No row started by this run: RemoteTrigger is not in the session (ToolSearch: "No matching deferred tools found").
+
+**Waits for the owner:** (1) **The deploy's rehearsal, which holds the verdict:** give the lab host's job a narrow root and a reboot; or type the page there; or let the runners' proof and the virtual machine stand in. (2) Whether the deploy waits for the exact-frame fix, PR 1026: its hunt's review says a server strangers can reach should. (3) One line, `no-cache` on the page's modules, before the update, or keep the choice of 12-18. (4) Merge 999, which holds 972, 975 and 994; then the default controller, 959 (1021 joins both). (5) Safari: try 27.2 on a real Mac before filing the report; PR 796 or the documented way, after the fix's review. (6) The list: a begun image is not paused (the proposal's no), and the small jump if it stays slower. (7) React Native or Capacitor only if screens beside the page are wanted; `--raw-quic` as a shipped path or not. (8) 1026's side effect: a refused exact ask ends a running fill. (9) From before: the keep-alive, 1 s or 15 s; PR 990's footer; the clean-ups' CI; phone runs, now with the prebuilt kit; the server's CPU cap; pausing a begun frame; PR 969.
+
+**Ready to merge, by their reviews (none merged), beside the earlier lists:**
+* into the release: 999 f85ee6319; 998 453d084cb.
+* into `claude/release-gather-13`, all in RELEASE-GATHER-14's brief: 1026 881427310, 1030 ae7a0090e, 1034 48fbc4c1e, 1032 3b1d81a37, 1037 cd98efd2e, 1035 b200641de, 1036 4abf36d05. Tests only: 1020 ec0c3786c, 1025 98d3f47c7.
+* into `claude/list-bounded`: 951 aedff3378, 1027 336701659, 1031 49b87d215, 1038 e427eb683.
+* into `claude/app-docs-gather`: 1005 0daf67277 (two file mentions need their commit first), 1007 f3249bc90, 1008 b9daee6d2, 1010 37119c864, 1011 001db8eed. 1006 15e792c82 waits on the trial's review.
+* into `claude/app-studies-gather`: 1001 7268ee38d, before 1003.
+* 996 d42b8d2a0 into `claude/under-page-whole-fix-2`, with 995 in it. 1000 eebbe38fc into `claude/page-whole-android`; into it, 1002 471d87fbf and 1012 f5e9c9d84. 968 046bc96df into `claude/reconnect-keeps-dead-wifi`.
+* Not 1003, 1013, 1015, 1016, 1023, 1029, 1039: a fix or its review is owed.
