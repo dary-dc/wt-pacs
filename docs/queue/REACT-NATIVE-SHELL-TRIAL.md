@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 18:00 UTC
-heartbeat: 2026-12-26 19:42 UTC
+heartbeat: 2026-12-26 19:53 UTC
 by: 46eiM48P
-outputs: claude/shell-react-native, 16d37cba2, PR 1006
+outputs: claude/shell-react-native, 748d85404, PR 1006
 
 ## Plan
 
@@ -26,3 +26,15 @@ Results section on the page, line doc, draft PR 1006 updated.
 2026-12-26 18:00 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 12-26: React Native's trial on `claude/shell-react-native` at `748d85404`, draft PR 1006 (body updated); protocol `3ef0df47c` pushed before the first counted run; `lab/shells/react-native` and `shell-react-native.yml`; raw rows of runs 51987803708, 51991751345 and 51997414594 under `docs/app/evidence/shell-react-native/`.
+Measured (API 36 emulator, iOS 18.6 simulator, demo `dbts_a1`, behaviour only): a React Native 0.81.6 app with our own web view component `OurPage` and the plain shell's relay compiled in, interleaved with the plain shell, two rounds in each run.
+* Every check matched the plain shell's: fill 56 of 56 exact with read-backs equal (12 visits on Android, 8 on iOS), cine, return after 60 s away, Android's Wi-Fi off and on, touches on Android (10 to 13 frames fetched by one finger).
+* The QUIC UDP socket was in the app's own process each time and gone after the app stopped. On iOS the relay started before React Native, every visit.
+* Size: 21.99 MB against 6.09 MB on Android, 18.8 MB against 3.3 MB on iOS.
+* Defect found: one iOS React Native visit of eight painted at 1179×2277 instead of 1179×1998, still exact. Theory: the web view is made before React Native sets its frame. REACT-NATIVE-SHELL-TRIAL-FIX and its review are appended.
+* Its own question: our component is simpler; react-native-webview needs three subclasses on Android and has no adapted custom path on iOS (its docs, quoted).
+Not run: iOS touches; any time or memory on a phone.
+Gate: `--quick` stopped at its prerequisites (no WASM build); nothing was installed; CI's gate did not run. The branch merges cleanly onto `claude/app-docs-gather`, and its line docs are within size.
+In plain words: we built the viewer inside a React Native app on both phone systems and ran it beside the plain app. It behaved the same: every image exact, playback, coming back after leaving the app, a Wi-Fi change, finger scrolling, and our connection living inside the app. The cost is an app three and a half to six times larger plus React Native's upgrades. One iPhone run laid the picture out at a different size once; a small fix is queued.
+Owner: React Native is viable for route A; whether to use it depends only on wanting screens beside the page (sign-in, lists, settings) written once for both phones.
