@@ -1,0 +1,2 @@
+arm64-v8a 3543656 bytes, LOAD aligned 0x4000 
+x86_64 3701864 bytes, LOAD aligned 0x4000 

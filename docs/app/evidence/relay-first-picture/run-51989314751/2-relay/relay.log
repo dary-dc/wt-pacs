@@ -1,0 +1,213 @@
+[WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+s_glBindAttribLocation: bind attrib 0 name inPosition
+s_glBindAttribLocation: bind attrib 1 name inColor
+s_glBindAttribLocation: bind attrib 2 name inShadowParams
+s_glBindAttribLocation: bind attrib 0 name inPosition
+s_glBindAttribLocation: bind attrib 1 name inColor
+s_glBindAttribLocation: bind attrib 2 name inTextureCoords
+s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 0 name inPosition
+s_glBindAttribLocation: bind attrib 1 name inColor
+s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 0 name inPosition
+s_glBindAttribLocation: bind attrib 1 name inColor
+s_glBindAttribLocation: bind attrib 2 name inTextureCoords
+s_glBindAttribLocation: bind attrib 0 name inPosition
+s_glBindAttribLocation: bind attrib 1 name inColor
+s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name localCoord
+s_glBindAttribLocation: bind attrib 0 name inPosition
+s_glBindAttribLocation: bind attrib 1 name inColor
+s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+1798310352.303 session 1 opened, opening ask ask=fill:0-55
+1798310352.307 session 1 QUIC connected
+1798310352.311 session 1 from the server: a stream
+s_glBindAttribLocation: bind attrib 0 name inPosition
+s_glBindAttribLocation: bind attrib 1 name inColor
+s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+s_glBindAttribLocation: bind attrib 0 name resolveLevel_and_idx
+s_glBindAttribLocation: bind attrib 1 name p01
+s_glBindAttribLocation: bind attrib 2 name p23
+s_glBindAttribLocation: bind attrib 3 name fanPointAttrib
+1798310352.575 session 1 from the server: a stream
+1798310352.576 session 1 from the server: frame 0
+1798310352.576 session 1 to the page: frame 0
+s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+1798310352.682 session 1 from the server: a stream
+1798310352.694 session 1 from the server: frame 1
+1798310352.695 session 1 to the page: frame 1
+1798310352.729 session 1 from the server: a stream
+s_glBindAttribLocation: bind attrib 0 name fillBounds
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name locations
+s_glBindAttribLocation: bind attrib 3 name sizeInAtlas
+1798310352.832 session 1 from the server: frame 2
+1798310352.832 session 1 to the page: frame 2
+1798310352.888 session 1 from the server: a stream
+1798310352.957 session 1 from the server: a stream
+s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name localCoord
+1798310353.032 session 1 from the server: a stream
+1798310353.272 session 1 from the server: a stream
+1798310353.414 session 1 from the server: a stream
+1798310353.502 session 1 from the server: a stream
+1798310353.580 session 1 from the server: a stream
+1798310353.647 session 1 from the server: frame 3
+1798310353.647 session 1 to the page: frame 3
+1798310353.647 session 1 from the server: a stream
+1798310353.740 session 1 from the server: a stream
+1798310353.823 session 1 from the server: a stream
+1798310353.902 session 1 from the server: a stream
+1798310353.980 session 1 from the server: a stream
+1798310354.038 session 1 from the server: a stream
+1798310354.123 session 1 from the server: a stream
+1798310354.228 session 1 from the server: frame 4
+1798310354.228 session 1 to the page: frame 4
+1798310354.333 session 1 from the server: frame 5
+1798310354.333 session 1 to the page: frame 5
+s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+1798310354.619 session 1 from the server: a stream
+1798310354.630 session 1 from the server: frame 6
+1798310354.630 session 1 to the page: frame 6
+1798310354.806 session 1 from the server: frame 7
+1798310354.806 session 1 to the page: frame 7
+1798310354.818 session 1 from the server: a stream
+1798310354.912 session 1 from the server: a stream
+1798310355.015 session 1 from the server: frame 8
+1798310355.015 session 1 to the page: frame 8
+1798310355.097 session 1 from the server: a stream
+1798310355.124 session 1 from the server: frame 9
+1798310355.124 session 1 to the page: frame 9
+1798310355.210 session 1 from the server: a stream
+1798310355.253 session 1 from the server: frame 10
+1798310355.253 session 1 to the page: frame 10
+1798310355.427 session 1 from the server: a stream
+1798310355.524 session 1 from the server: frame 11
+1798310355.524 session 1 to the page: frame 11
+1798310355.569 session 1 from the server: frame 12
+1798310355.569 session 1 to the page: frame 12
+1798310355.591 session 1 from the server: a stream
+1798310355.675 session 1 from the server: a stream
+1798310355.775 session 1 from the server: frame 13
+1798310355.775 session 1 to the page: frame 13
+1798310355.858 session 1 from the server: frame 14
+1798310355.858 session 1 to the page: frame 14
+1798310355.865 session 1 from the server: a stream
+1798310355.948 session 1 from the server: a stream
+1798310355.981 session 1 from the server: frame 15
+1798310355.981 session 1 to the page: frame 15
+1798310356.060 session 1 from the server: a stream
+1798310356.109 session 1 from the server: frame 16
+1798310356.109 session 1 to the page: frame 16
+1798310356.232 session 1 from the server: a stream
+1798310356.299 session 1 from the server: frame 17
+1798310356.299 session 1 to the page: frame 17
+1798310356.361 session 1 from the server: frame 18
+1798310356.361 session 1 to the page: frame 18
+1798310356.365 session 1 from the server: a stream
+1798310356.504 session 1 from the server: a stream
+1798310356.528 session 1 from the server: frame 19
+1798310356.528 session 1 to the page: frame 19
+1798310356.593 session 1 from the server: a stream
+1798310356.626 session 1 from the server: frame 20
+1798310356.626 session 1 to the page: frame 20
+1798310356.750 session 1 from the server: a stream
+1798310356.788 session 1 from the server: frame 21
+1798310356.788 session 1 to the page: frame 21
+1798310356.887 session 1 from the server: frame 22
+1798310356.887 session 1 to the page: frame 22
+1798310356.888 session 1 from the server: a stream
+1798310356.962 session 1 from the server: a stream
+1798310357.002 session 1 from the server: frame 23
+1798310357.002 session 1 to the page: frame 23
+1798310357.060 session 1 from the server: a stream
+1798310357.114 session 1 from the server: frame 24
+1798310357.114 session 1 to the page: frame 24
+1798310357.153 session 1 from the server: a stream
+1798310357.214 session 1 from the server: frame 25
+1798310357.214 session 1 to the page: frame 25
+1798310357.279 session 1 from the server: a stream
+1798310357.373 session 1 from the server: a stream
+1798310357.389 session 1 from the server: frame 26
+1798310357.389 session 1 to the page: frame 26
+1798310357.475 session 1 from the server: frame 27
+1798310357.475 session 1 to the page: frame 27
+1798310357.528 session 1 from the server: a stream
+1798310357.551 session 1 from the server: frame 28
+1798310357.551 session 1 to the page: frame 28
+1798310357.632 session 1 from the server: a stream
+1798310357.660 session 1 from the server: frame 29
+1798310357.660 session 1 to the page: frame 29
+1798310357.716 session 1 from the server: a stream
+1798310357.856 session 1 from the server: frame 30
+1798310357.856 session 1 to the page: frame 30
+1798310357.957 session 1 from the server: a stream
+1798310358.000 session 1 from the server: frame 31
+1798310358.000 session 1 to the page: frame 31
+1798310358.060 session 1 from the server: a stream
+1798310358.129 session 1 from the server: frame 32
+1798310358.129 session 1 to the page: frame 32
+1798310358.181 session 1 from the server: a stream
+1798310358.279 session 1 from the server: a stream
+1798310358.298 session 1 from the server: frame 33
+1798310358.298 session 1 to the page: frame 33
+1798310358.414 session 1 from the server: a stream
+1798310358.425 session 1 from the server: frame 34
+1798310358.425 session 1 to the page: frame 34
+1798310358.482 session 1 from the server: a stream
+1798310358.515 session 1 from the server: frame 35
+1798310358.515 session 1 to the page: frame 35
+1798310358.607 session 1 from the server: a stream
+1798310358.689 session 1 from the server: frame 36
+1798310358.689 session 1 to the page: frame 36
+1798310358.747 session 1 from the server: frame 37
+1798310358.749 session 1 to the page: frame 37
+1798310358.759 session 1 from the server: a stream
+1798310358.827 session 1 from the server: a stream
+1798310358.920 session 1 from the server: frame 38
+1798310358.920 session 1 to the page: frame 38
+1798310358.962 session 1 from the server: frame 39
+1798310358.962 session 1 to the page: frame 39
+1798310358.980 session 1 from the server: a stream
+1798310359.040 session 1 from the server: a stream
+1798310359.135 session 1 from the server: frame 40
+1798310359.135 session 1 to the page: frame 40
+1798310359.175 session 1 from the server: a stream
+1798310359.259 session 1 from the server: a stream
+1798310359.266 session 1 from the server: frame 41
+1798310359.266 session 1 to the page: frame 41
+1798310359.363 session 1 from the server: frame 42
+1798310359.363 session 1 to the page: frame 42
+1798310359.429 session 1 from the server: frame 43
+1798310359.429 session 1 to the page: frame 43
+1798310359.481 session 1 from the server: frame 44
+1798310359.481 session 1 to the page: frame 44
+1798310359.545 session 1 from the server: frame 45
+1798310359.545 session 1 to the page: frame 45
+1798310359.606 session 1 from the server: frame 46
+1798310359.606 session 1 to the page: frame 46
+1798310359.680 session 1 from the server: frame 47
+1798310359.680 session 1 to the page: frame 47
+1798310359.741 session 1 from the server: frame 48
+1798310359.741 session 1 to the page: frame 48
+1798310359.781 session 1 from the server: frame 49
+1798310359.781 session 1 to the page: frame 49
+1798310359.835 session 1 from the server: frame 50
+1798310359.835 session 1 to the page: frame 50
+1798310359.889 session 1 from the server: frame 51
+1798310359.889 session 1 to the page: frame 51
+1798310359.946 session 1 from the server: frame 52
+1798310359.946 session 1 to the page: frame 52
+1798310359.999 session 1 from the server: frame 53
+1798310359.999 session 1 to the page: frame 53
+1798310360.051 session 1 from the server: frame 54
+1798310360.051 session 1 to the page: frame 54
+1798310360.102 session 1 from the server: frame 55
+1798310360.102 session 1 to the page: frame 55
+1798310363.830 session 1 ended: the page or the server closed

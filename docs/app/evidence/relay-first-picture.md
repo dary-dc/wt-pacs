@@ -136,3 +136,19 @@ visit. The first picture's (a) − (b) is reported, not predicted: the page's st
 by priority, earlier fills first and asks above them (`server/src/transport/link.rs` `take_priority`,
 `take_ask_priority`), so a stream mid-envelope on the socket waits only on bytes of higher rank; the relay stalls only
 if asks' frames worth the connection window (15 MiB, `client/native` `Windows`) land while one envelope is mid-way.
+
+## Rerun 1: each read its own message (run 51989314751, `fb13e22ac`, 2026-12-26)
+
+**Fixtures and limits** as §The trace; **8 of 8 visits counted**, all 56 frames exact. Rows:
+[`relay-first-picture/run-51989314751/`](relay-first-picture/run-51989314751/).
+
+**Refuted** (*measured*). The tail, the page's last byte of frame 0 less the relay's last read, rose from 25 to 46 ms to
+**782, 232, 214, 117 ms**; dial to the last byte, (a) − (b), +576, +341, +272, +315 ms; the first picture's (a) − (b)
++551, +587, +574, +308 ms, one sign in all four rounds; and (a)'s whole fill 7.7 to 8.6 s against (b)'s 5.9 to 6.5 s,
+where before the change the two arms' fills were 6.4 to 6.6 and 5.8 to 6.7 s. The relay sent each read the moment it
+landed (its last read and its last send the same millisecond in every visit); the page fell behind.
+
+**Why** (*theory*, not traced): quinn hands a read about one packet's worth, so a 1.21 MB frame went as about a thousand
+messages, and the page's web view handles each message as its own event before it joins them; the server's own
+WebSocket splits at 64 KiB for this reason (`docs/WIRE.md` §The WebSocket mapping). **The action:** each message filled to
+64 KiB or to the envelope's end before it goes, the head sent alone first; rerun 2 below, same protocol and prediction.
