@@ -9,7 +9,7 @@
 // The bounded list's trial (docs/design/evidence/list-with-a-bound.md §5), each under `bbr-bound`: A4 today's asks at
 // depth 4, A839 at the depth by the link, L the list on a server skipping open frames that begins a frame only under cwnd,
 // B A839 on a server with that bound (on a tree without PR 839, A*-bound stands for A839 and B is A at depth 4 bounded); A839-bbr and L-bbr the same under `bbr`. SMALL wants FRAMES=600 FRAME_BYTES=50000 SIDE=400.
-// R is A* with past asks uncounted on `--rank-by-want`, LR is L with `--rank-by-want --reset-unwanted` (§5's amendment).
+// R is A* with past asks uncounted on `--rank-by-want`, LR is L with `--rank-by-want --reset-unwanted`, its want naming the frames arriving so that they can be raised (§5's amendment).
 import { spawn } from "node:child_process";
 import { appendFileSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -61,7 +61,7 @@ const ARMS = {
   "A839-bbr": () => [{}, ""],
   "L-bbr": () => [{ wantOnWire: "lessArriving" }, "open-cwnd"],
   R: (link) => [{ askDepth: dMin(link), uncountPastAsks: true }, "rank"],
-  LR: () => [{ wantOnWire: "lessArriving" }, "open-bound-cwnd-rank"],
+  LR: () => [{ wantOnWire: true }, "open-bound-cwnd-rank"],
 };
 const up = (from, to) => Array.from({ length: to - from }, (_, k) => from + 1 + k);
 // `afterMs` after the decode part is held; one step each `dwell` ms after its frame is shown. A step that is a list is a

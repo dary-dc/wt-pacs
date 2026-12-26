@@ -271,15 +271,7 @@ impl<S: RankedStream> WantRanks<S> {
         r.wants += 1;
         r.begun_in_want = 0;
         tracing::info!(want = r.wants, head = names.first(), "new want ranked");
-        for &frame in names {
-            if r.begun.contains_key(&frame) {
-                tracing::info!(frame, "begun frame raised to the new want");
-                let priority = r.take();
-                let begun = r.begun.get_mut(&frame).unwrap();
-                begun.priority = priority;
-                begun.stream.set_priority(priority);
-            }
-        }
+        r.raise(names);
         if r.reset_unwanted {
             let floor = r.floor();
             let idle: Vec<u32> = r.begun.iter_mut().filter_map(|(f, b)| (b.priority < floor && b.stream.unsent() >= b.envelope).then_some(*f)).collect();
@@ -287,6 +279,11 @@ impl<S: RankedStream> WantRanks<S> {
                 r.reset(frame);
             }
         }
+    }
+
+    /// A step of the newest want: the paused frames it names are raised to it, in its order.
+    pub(crate) fn step(&self, names: &[u32]) {
+        self.0.lock().unwrap().raise(names);
     }
 
     /// An ask, or a fill's first frame: a new want unless it is a step from the frame last begun.
@@ -346,6 +343,19 @@ impl<S: RankedStream> Ranks<S> {
         let k = self.begun_in_want.min(RANKS_PER_WANT - 1);
         self.begun_in_want += 1;
         self.wants.saturating_mul(RANKS_PER_WANT) - k
+    }
+
+    fn raise(&mut self, names: &[u32]) {
+        let floor = self.floor();
+        for &frame in names {
+            if self.begun.get(&frame).is_some_and(|b| b.priority < floor) {
+                tracing::info!(frame, "begun frame raised to the newest want");
+                let priority = self.take();
+                let begun = self.begun.get_mut(&frame).unwrap();
+                begun.priority = priority;
+                begun.stream.set_priority(priority);
+            }
+        }
     }
 
     fn reset(&mut self, frame: u32) {
@@ -493,6 +503,21 @@ mod tests {
         assert_eq!(zero.0.lock().unwrap().0, 0, "a paused frame's priority is not set again");
         assert!(paused < ranks.newest());
         assert!(!zero.0.lock().unwrap().2 && !one.0.lock().unwrap().2, "nothing is reset without --reset-unwanted");
+    }
+
+    /// A step names a frame paused under an older want: it is raised to the newest want; one already in it is left.
+    /// Mutant: a step raises nothing (the paused frame stays under the newest want's, the stall seen on BURST).
+    #[test]
+    fn a_step_raises_a_paused_frame_it_names() {
+        let ranks = WantRanks::<Fake>::new(None, false);
+        ranks.new_want(&[15]);
+        let paused = begun(&ranks, 15, 50);
+        ranks.new_want(&[16]);
+        let current = begun(&ranks, 16, 50);
+        let before = current.0.lock().unwrap().0;
+        ranks.step(&[15, 16]);
+        assert!(paused.0.lock().unwrap().0 >= ranks.newest(), "the paused frame raised");
+        assert_eq!(current.0.lock().unwrap().0, before, "a frame of the newest want keeps its rank");
     }
 
     /// Under `--reset-unwanted` a new want resets the begun frames it does not name that have sent no frame byte, and

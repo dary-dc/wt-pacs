@@ -66,6 +66,9 @@ for (link, cell), arms in sorted(cells.items()):
         med = {k: statistics.median([v[k] for v in vs]) for k in vs[0] if all(v[k] == v[k] for v in vs)}
         print(f"{link:5} {cell:6} {arm:9} n {len(vs):2} (left out {left[(link, cell, arm)]}) "
               + " ".join(f"{k} {v:.3f}" if isinstance(v, float) and v < 10 else f"{k} {v:.0f}" for k, v in med.items()))
+    # On the merged tree A + 839 runs as A*-bound (§5, *Build needed*).
+    if "A*-bound" in ms and "A839" not in ms:
+        ms["A839"] = ms["A*-bound"]
     key = {"JUMP": "jump", "SMALL": "refill"}.get(cell, "slowest")
     keys = [key, "sum"] + (["jump", "fill"] if cell == "SMALL" else [])
     base = [a for a in ("A4", "A839") if a in ms]
@@ -73,7 +76,9 @@ for (link, cell), arms in sorted(cells.items()):
         continue
     best = min(base, key=lambda a: statistics.median(v[key] for v in ms[a]))
     for num, den, bar in (("L", best, "refuted if low > 1.10"), ("L", "A839", "0.90 (r150 JUMP, BURST)"), ("B", "L", "tie 0.90-1.10"),
-                          ("B", "A839", "beats < 0.90"), ("A4", "A839", ""), ("L-bbr", "A839-bbr", "the bbr leg")):
+                          ("B", "A839", "beats < 0.90"), ("A4", "A839", ""), ("L-bbr", "A839-bbr", "the bbr leg"),
+                          ("LR", "L", "refuted unless < 0.90 at r150 JUMP"), ("R", "L", "below 1 on the jump"), ("R", "LR", "over 1 on BURST"),
+                          ("LR", best, "")):
         if num in ms and den in ms:
             for q in keys:
                 a, b = [v[q] for v in ms[num]], [v[q] for v in ms[den]]

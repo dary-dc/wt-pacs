@@ -184,8 +184,11 @@ impl Planner {
                     self.open.as_ref().inspect(|open| open.forget_delivered());
                     if let Some(ranks) = &self.ranks {
                         let head = order.first().map(|&[a, _]| a);
+                        let names: Vec<u32> = order.iter().flat_map(|&[a, b]| range(a, b)).collect();
                         if head.is_some_and(|h| starts_a_want(h, self.walk.front().map(|&[a, _]| a), self.is_open(h))) {
-                            ranks.new_want(&order.iter().flat_map(|&[a, b]| range(a, b)).collect::<Vec<_>>());
+                            ranks.new_want(&names);
+                        } else {
+                            ranks.step(&names);
                         }
                     }
                     self.walk = order.into();
