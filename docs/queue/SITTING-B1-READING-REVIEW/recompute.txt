@@ -1,0 +1,57 @@
+== nearby: 14 valid of 14
+first rise read (page) -20 (-75 to 23), n=14 | host-clock poll return -11 (-61 to 26), n=14
+next rise read (page) 1538 (852 to 3650), n=14 | poll before 1412 (726 to 3527), n=14 | host-clock poll return 1552 (863 to 3662), n=14
+old session closed before 1 s 81 (-21 to 142), n=13 silent: [2941]
+offline 98 (30 to 140), n=14
+online 281 (204 to 331), n=14
+type cellular 281 (204 to 331), n=14
+first rise before online 14 | no later than old end 13
+rises between the first and 200 ms: 0
+next rise's poll-before after old end 14 | after type cellular 14
+next rise less type cellular 1278 (586 to 3374), n=14
+second rise after next 248 (124 to 502), n=14
+k by the page clock read {1: 2, 2: 7, 3: 3, 4: 2}
+== on-demand: 10 valid of 14
+first rise read (page) -29 (-58 to 3), n=10 | host-clock poll return -14 (-46 to 16), n=10
+next rise read (page) 1549 (1005 to 2770), n=10 | poll before 1423 (881 to 2645), n=10 | host-clock poll return 1560 (1016 to 2782), n=10
+old session closed before 1 s 97 (-16 to 141), n=10 silent: []
+offline 79 (52 to 134), n=10
+online 254 (201 to 293), n=10
+type cellular 254 (201 to 293), n=10
+first rise before online 10 | no later than old end 9
+rises between the first and 200 ms: 0
+next rise's poll-before after old end 10 | after type cellular 10
+next rise less type cellular 1310 (712 to 2502), n=10
+second rise after next 5328 (123 to 6561), n=10
+k by the page clock read {2: 7, 3: 3}
+k = ceil(next rise, host clock / 937 ms), 24 opens: {1: 2, 2: 13, 3: 7, 4: 2}
+own-request lines to CELLULAR 28, each after a 'to 52': 28
+D_os own line s: 0.018 (0.011 to 0.049)
+to 52 line to own line s: 0.130 (0.100 to 0.212); D_os from to-52 0.152 (0.118 to 0.227); over 0.197: 3
+onLost less to-52 line s: -0.011 (-0.042 to -0.003)
+address gone to own line s: 0.164 (0.088 to 0.232), to onAvailable 0.187 (0.108 to 0.251), n=28
+== checks of single claims
+nearby    first rise host less earliest removal    90 | next less type cellular   820 | silent None | causes ['closed', 'offline', 'online', 'type cellular', 'type none', 'type wifi']
+nearby    first rise host less earliest removal    61 | next less type cellular   903 | silent None | causes ['closed', 'offline', 'online', 'type cellular', 'type none', 'type wifi']
+nearby    first rise host less earliest removal    35 | next less type cellular  1506 | silent None | causes ['closed', 'offline', 'online', 'type cellular', 'type none', 'type wifi']
+nearby    first rise host less earliest removal    73 | next less type cellular  1626 | silent None | causes ['closed', 'offline', 'online', 'type cellular', 'type none', 'type wifi']
+nearby    first rise host less earliest removal    38 | next less type cellular   982 | silent None | causes ['closed', 'offline', 'online', 'type cellular', 'type none', 'type wifi']
+nearby    first rise host less earliest removal    76 | next less type cellular   639 | silent None | causes ['closed', 'offline', 'online', 'type cellular', 'type none', 'type wifi']
+nearby    first rise host less earliest removal    34 | next less type cellular  1049 | silent None | causes ['closed', 'offline', 'online', 'type cellular', 'type none', 'type wifi']
+nearby    first rise host less earliest removal    74 | next less type cellular   586 | silent None | causes ['closed', 'offline', 'online', 'type cellular', 'type none', 'type wifi']
+nearby    first rise host less earliest removal    54 | next less type cellular  3374 | silent 2940.678466796875 | causes ['closed', 'offline', 'online', 'silent', 'type cellular', 'type none', 'type wifi']
+nearby    first rise host less earliest removal     5 | next less type cellular   886 | silent None | causes ['closed', 'offline', 'online', 'type cellular', 'type none', 'type wifi']
+nearby    first rise host less earliest removal    80 | next less type cellular  2005 | silent None | causes ['closed', 'offline', 'online', 'type cellular', 'type none', 'type wifi']
+nearby    first rise host less earliest removal    57 | next less type cellular  2483 | silent None | causes ['closed', 'offline', 'online', 'type cellular', 'type none', 'type wifi']
+nearby    first rise host less earliest removal    37 | next less type cellular  2864 | silent None | causes ['closed', 'offline', 'online', 'type cellular', 'type none', 'type wifi']
+nearby    first rise host less earliest removal    22 | next less type cellular  2444 | silent None | causes ['closed', 'offline', 'online', 'type cellular', 'type none', 'type wifi']
+on-demand first rise host less earliest removal    52 | next less type cellular  1271 | silent None | causes ['closed', 'offline', 'online', 'type cellular', 'type none', 'type wifi']
+on-demand first rise host less earliest removal    52 | next less type cellular   872 | silent None | causes ['closed', 'offline', 'online', 'type cellular', 'type none', 'type wifi']
+on-demand first rise host less earliest removal    56 | next less type cellular  2502 | silent None | causes ['closed', 'offline', 'online', 'type cellular', 'type none', 'type wifi']
+on-demand first rise host less earliest removal    45 | next less type cellular  1243 | silent None | causes ['closed', 'offline', 'online', 'type cellular', 'type none', 'type wifi']
+on-demand first rise host less earliest removal    36 | next less type cellular  2312 | silent None | causes ['closed', 'offline', 'online', 'type cellular', 'type none', 'type wifi']
+on-demand first rise host less earliest removal    46 | next less type cellular  1397 | silent None | causes ['closed', 'offline', 'online', 'type cellular', 'type none', 'type wifi']
+on-demand first rise host less earliest removal    85 | next less type cellular   712 | silent None | causes ['closed', 'offline', 'online', 'type cellular', 'type none', 'type wifi']
+on-demand first rise host less earliest removal    13 | next less type cellular  1348 | silent None | causes ['closed', 'offline', 'online', 'type cellular', 'type none', 'type wifi']
+on-demand first rise host less earliest removal    59 | next less type cellular   861 | silent None | causes ['closed', 'offline', 'online', 'type cellular', 'type none', 'type wifi']
+on-demand first rise host less earliest removal    69 | next less type cellular  2131 | silent None | causes ['closed', 'offline', 'online', 'type cellular', 'type none', 'type wifi']
