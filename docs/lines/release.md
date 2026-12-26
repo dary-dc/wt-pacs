@@ -1,6 +1,6 @@
 # Release
 
-Last verified 2026-12-26 (§In flight, gathers 7 to 11; longer: `7d564d6a4`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17; PR 509's merge
+Last verified 2026-12-26 (§In flight, gathers 7 to 12; longer: `7d564d6a4`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17; PR 509's merge
 and the demo deploy's state 2026-12-18 18:10 UTC. Finished entries
 go to git: to `71550b59b` by LINE-DOCS-RELEASE, each a line of
 `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`; since by LINE-DOCS-RELEASE-FIX-2 (its `map.md`);
@@ -55,8 +55,8 @@ that did not write it reviewed with no blocker open: `docs/queue/<ROW>.md` on `c
   a session it asked nothing of, so no comparison was fair ([`codecs.md`](codecs.md) §In flight).
 * **Presets**: *on demand*, *nearby* (default), *wider*, *whole series* (PR 547, [`client.md`](client.md)).
 * **Telemetry**: `?telemetry=1`, off by default, one link setting for the live panel and the report (PR 544).
-* **Server limits**: 256 sessions, 16 an address, and `SERVER_CPUS` cores a container, default 2: guesses, unmeasured
-  under load ([admission](../transport/evidence/admission.md) §2026-12-16; `deploy/README.md` §Container settings).
+* **Server limits**: 256 sessions, 16 an address: guesses ([admission](../transport/evidence/admission.md) §2026-12-16);
+  `SERVER_CPUS` 2, raised per host ([cpu-quota](../deploy/evidence/cpu-quota.md), theory).
 * **Known limits**: the painter's edge row and a partial last group not asked ahead ([client design](../client/design.md) §Known limits).
 
 **Measured.** *Loopback or emulated, one cloud VM*: an unloaded open a tie with its parent, a crowded one +0.2 ms
@@ -90,6 +90,7 @@ tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no b
   Wi-Fi's loss moving the page to the WebSocket; fixed by 759, 766, 746, in the release; 773 out (its read in `stacks_end_to_end.sh`).
 * **Gathers 7, 9, 10** (12-25): in the release (#854, #892, #912; 839 reverted, open).
 
+* **Gather 12** (12-26, `claude/release-gather-12`, on #975): the reviewed PRs neither #972 nor #975 holds; the CPU quota (#988) among them.
 * **The demo deploy** of `main` `52b4bf95c`: live since 12-18, outside checks passed; owed: a phone over cellular, the deploy agent.
 * **The deployment from zero** (12-23): [`deploy-from-zero.md`](../design/deploy-from-zero.md), draft PR 740, the owner's two
   programs; its fix's review owed. Its pages `deploy/BY-HAND.md` and `deploy/NEW-MACHINE.md` (758, 769, in the release),
