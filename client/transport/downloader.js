@@ -85,8 +85,6 @@ const ended = new Set();
 /** The series' kept coded frames (client/transport/cache.js), once `start` has opened them; null with no `cfg.cache`. */
 let cache = null;
 let opened = null;
-/** index → bytes: a copy of what went to a decoder, kept once the decode did not fail. */
-const copies = new Map();
 /** Resolved when nothing is owed, queued or decoding: the cache writes to disk then, never during a fill. */
 let quietNow = null;
 /** Under `cfg.keepMs`: the want past its first `decodeFirst` frames, fetched a group a run and kept coded. docs/client/evidence/ask-model.md §12.1 */
@@ -215,7 +213,6 @@ function dispatch(d, index, rec) {
   d.outstanding += 1;
   if (d.outstanding === 1) arm(d);
   d.next = index + 1;
-  if (cache && !cache.has(index)) copies.set(index, rec.bytes.slice());
   d.worker.postMessage(
     { kind: "decode", index, key: isKey(index), bytes: rec.bytes, stamps: rec.stamps },
     [rec.bytes.buffer],
@@ -772,7 +769,7 @@ function replace(d, reason) {
   for (const [index, rec] of records) if (rec.decoder === d) again(index, rec, reason);
 }
 
-/** Its coded bytes went with the decoder: dispatched again from their copy or the cache, else asked of the wire again. */
+/** Its coded bytes went with the decoder: dispatched again from the cache, else asked of the wire again. */
 function again(index, rec, reason) {
   rec.attempts += 1;
   if (rec.attempts >= ATTEMPTS) return fail(index, `${reason} (lost ${rec.attempts} times)`);
@@ -798,9 +795,6 @@ function fromKeyframe(index, reason) {
 const isReference = (index) => records.get(index)?.decoder === null && !isKey(index + 1) && records.has(index + 1);
 
 function bytesAgain(index, rec, reason) {
-  const copy = copies.get(index);
-  copies.delete(index);
-  if (copy) return inHand(index, rec, copy);
   if (cache?.has(index)) return read(index, rec);
   rec.state = "wire";
   toWire(index, rec, reason);
@@ -815,11 +809,9 @@ async function toWire(index, rec, reason) {
   ask(index, s);
 }
 
-/** A copy is kept once its decode did not fail: exact, or unchecked as every AV1 view frame is (provisional, cache-plan.md §11.11 question 3). */
-function keep({ index, exact }) {
-  const copy = copies.get(index);
-  copies.delete(index);
-  if (copy && (exact === true || exact === "unchecked")) toCache(index, copy, false);
+/** A frame is kept once its decode did not fail: exact, or unchecked as every AV1 view frame is (provisional, cache-plan.md §11.11 question 3). */
+function keep({ index, exact, bytes }) {
+  if (cache && !cache.has(index) && (exact === true || exact === "unchecked")) toCache(index, bytes.slice(), false);
 }
 
 /** Under keep-ahead, a kept keyframe whose decode failed leaves the cache and is asked of the wire once: ask-model.md §12.1 rule 4. */
@@ -853,7 +845,6 @@ async function askExact(index) {
     const frame = await requestOnce(s, index).catch(again);
     if (!frame) return;
     bytes = frame.bytes;
-    if (cache) copies.set(index, bytes.slice());
   }
   stamps.lastByte = stamps.dispatched = now();
   stamps.wireMs = stamps.lastByte - stamps.ask;
@@ -878,9 +869,10 @@ function spawn(init = { decoder: cfg.decoder, groupLength: cfg.groupLength, dige
   };
   worker.onmessageerror = () => replace(d, `a message from decoder ${d.id} could not be read`);
   worker.onmessage = (e) => {
-    if (e.data.buffer) session?.releaseWireBuffer(e.data.buffer);
+    // The cache's copy is taken before the wire buffer goes back to the ring, where the next frame overwrites it.
+    if (e.data.kind === "done") keep(e.data);
+    if (e.data.bytes) session?.releaseWireBuffer(e.data.bytes.buffer);
     if (e.data.kind === "done") {
-      keep(e.data);
       const rec = records.get(e.data.index);
       if (rec) rec.decoded = true;
       onDone(d);
@@ -894,7 +886,6 @@ function spawn(init = { decoder: cfg.decoder, groupLength: cfg.groupLength, dige
     else if (e.data.kind === "failed") {
       // The decoder's chain inside the group is broken, as a stall's flush breaks it: av1-webcodecs.js `STALL_MS`.
       if (!isKey(e.data.index) && !regrouped.has(e.data.index - (e.data.index % groupLength()))) return void replace(d, e.data.reason);
-      copies.delete(e.data.index);
       if (!uncached(e.data.index)) fail(e.data.index, e.data.reason);
       onDone(d);
     }

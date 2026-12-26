@@ -835,7 +835,8 @@ function servedInOrder() {
       stats: () => ({ closed: null, lastByteAt: performance.now() }),
       fillFrames: (from, to, onFrame, onError) => (w.fills.push([from, to]), (w.onFill = onFrame), (w.onFillError = onError)),
       endStream: async () => {},
-      releaseWireBuffer() {},
+      // As the ring does: the next frame read into a buffer handed back overwrites it.
+      releaseWireBuffer: (buffer) => new Uint8Array(buffer).fill(0),
       close() {},
     }),
   };
@@ -1458,12 +1459,12 @@ function keepingDecoders() {
     }
     finish(exact = true) {
       const m = this.decoding.shift();
-      this.onmessage({ data: { kind: "done", index: m.index, exact } });
+      this.onmessage({ data: { kind: "done", index: m.index, exact, bytes: m.bytes } });
       return m;
     }
     fail() {
       const m = this.decoding.shift();
-      this.onmessage({ data: { kind: "failed", index: m.index, reason: "the stand-in's decode failed" } });
+      this.onmessage({ data: { kind: "failed", index: m.index, reason: "the stand-in's decode failed", bytes: m.bytes } });
     }
     crash() {
       this.onerror({ message: "the stand-in crashed", preventDefault() {} });
@@ -1605,11 +1606,38 @@ async function aGroupRestartedReadsItsKeptFrames() {
 if (built) await aGroupRestartedReadsItsKeptFrames();
 
 /**
- * Test 3: a decoder lost holding a frame re-dispatches its copy with no ask; at G = 8, a mid-group frame whose
- * predecessor was acknowledged is re-dispatched after its keyframe, both from the cache, still with no ask; a keyframe lost with
- * it is taken from its copy, not asked. Mutants: `again()` always asks; the keyframe re-recorded over its record.
+ * A frame goes to its decoder with no copy taken; the cache's copy is taken from the bytes the decoder hands back, the
+ * frame's own length out of a ring buffer larger than it. Mutants: `dispatch` copies again; the copy taken of the
+ * whole buffer; the buffer back to the ring before the copy.
  */
-async function aLostDecoderRedispatchesItsCopy() {
+async function theCopyIsTakenOnceDecoded() {
+  const root = standInRoot();
+  const { w, made, ack } = await cacheWorld("copy-once-decoded", root, { perDecoder: 2, askDepth: 1 });
+  await onmessage({ data: { kind: "want", indices: [0, 1] } });
+  const f = { frameIndex: 0, bytes: new Uint8Array(new ArrayBuffer(64), 0, 4).fill(7), timing: {} };
+  let copies = 0;
+  const slice = f.bytes.slice.bind(f.bytes);
+  f.bytes.slice = (...a) => (copies++, slice(...a));
+  w.onFill(f);
+  w.onFill(frame(1));
+  await tick();
+  check(made[0].decoding[0]?.bytes === f.bytes && copies === 0, `the wire's bytes posted, no copy taken (${copies})`);
+  await ack(made[0].finish());
+  await ack(made[0].finish());
+  for (let k = 0; k < 4; k++) await tick();
+  check(copies === 1, `one copy once decoded (${copies})`);
+  const kept = await frameFile(root, series.key, 0).catch(() => null);
+  check(kept?.bytes.length === 4 + 8 && kept.bytes.subarray(0, 4).every((b) => b === 7), `the frame's 4 bytes kept, not the buffer's 64 (${kept?.bytes.length})`);
+}
+if (built) await theCopyIsTakenOnceDecoded();
+
+/**
+ * Test 3: a decoder lost holding frames asks them of the wire again, one ask each, as with no cache: their bytes went
+ * with it and no copy was taken; at G = 8, a mid-group frame whose predecessor was acknowledged is re-dispatched after
+ * its keyframe, the keyframe from the cache, only the lost frame asked. Mutants: `again()` never asks; the keyframe
+ * re-recorded over its record.
+ */
+async function aLostDecoderAsksItsFramesAgain() {
   const one = await cacheWorld("lost", standInRoot(), { perDecoder: 2, askDepth: 1 });
   await onmessage({ data: { kind: "want", indices: [0, 1] } });
   one.w.onFill(frame(0));
@@ -1617,7 +1645,10 @@ async function aLostDecoderRedispatchesItsCopy() {
   await tick();
   one.made[0].crash();
   await tick();
-  check(one.w.asks.length === 0 && one.made[1]?.decoding.map((m) => m.index).join() === "0,1", `both frames re-dispatched from their copies (asks ${one.w.asks}, ${one.made[1]?.decoding.map((m) => m.index)})`);
+  check(one.w.asks.join() === "0,1", `both frames asked again, once each (asks ${one.w.asks})`);
+  await one.w.serveOne();
+  await one.w.serveOne();
+  check(one.made[1]?.decoding.map((m) => m.index).join() === "0,1", `both dispatched to the new decoder (${one.made[1]?.decoding.map((m) => m.index)})`);
   const both = await cacheWorld("lost-group", standInRoot(), { perDecoder: 2, groupLength: 8, frameCount: 8, askDepth: 1 });
   await onmessage({ data: { kind: "want", indices: [0, 1] } });
   both.w.onFill(frame(0));
@@ -1625,7 +1656,7 @@ async function aLostDecoderRedispatchesItsCopy() {
   await tick();
   both.made[0].crash();
   await tick();
-  check(both.w.asks.length === 0 && both.made[1]?.decoding.map((m) => m.index).join() === "0,1", `G = 8: a keyframe lost with its group is taken from its copy once (asks ${both.w.asks}, ${both.made[1]?.decoding.map((m) => m.index)})`);
+  check(both.w.asks.join() === "0,1", `G = 8: a keyframe lost with its group is asked once (asks ${both.w.asks})`);
   const g = await cacheWorld("lost-mid", standInRoot(), { perDecoder: 2, groupLength: 8, frameCount: 8, askDepth: 1 });
   await onmessage({ data: { kind: "want", indices: [0] } });
   g.w.onFill(frame(0));
@@ -1634,9 +1665,11 @@ async function aLostDecoderRedispatchesItsCopy() {
   await g.ack(g.made[0].finish());
   g.made[0].crash();
   await tick();
-  check(g.failed().length === 0 && g.w.asks.length === 0 && g.made[1]?.decoding.map((m) => m.index).join() === "0,1", `G = 8: frame 1 re-dispatched after its keyframe, not asked (asks ${g.w.asks}, ${g.made[1]?.decoding.map((m) => m.index)}, ${g.failed().map((m) => `${m.index}: ${m.reason}`)})`);
+  check(g.w.asks.join() === "1" && g.made[1]?.decoding.map((m) => m.index).join() === "0", `G = 8: the keyframe read from the cache, frame 1 asked (asks ${g.w.asks}, ${g.made[1]?.decoding.map((m) => m.index)})`);
+  await g.w.serveOne();
+  check(g.failed().length === 0 && g.made[1]?.decoding.map((m) => m.index).join() === "0,1", `G = 8: frame 1 re-dispatched after its keyframe (${g.made[1]?.decoding.map((m) => m.index)}, ${g.failed().map((m) => `${m.index}: ${m.reason}`)})`);
 }
-if (built) await aLostDecoderRedispatchesItsCopy();
+if (built) await aLostDecoderAsksItsFramesAgain();
 
 /**
  * Test 4: a decode `true` or `unchecked` is kept; `false` and a failed decode are not; an `unchecked` frame whose stored
@@ -2938,5 +2971,5 @@ async function aLostExactAskIsAskedAgain() {
 }
 await aLostExactAskIsAskedAgain();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, a run waiting on a dial issued once, the decoder pool, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, a landed frame not asked again, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the lab's stamps on the telemetry, none on a frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, asking only what is owed, or nothing unless asked, only on a new network, a network's arrival ending the wait after a refused dial, the transport file read after a failed dial and not waited on, the first dial's WebSocket URL and a re-dial keeping exact=, a lost exact ask asked again, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run, an exact entry asked beside the fill, an exact frame kept and read again, a session's end heard once: ok");
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, a run waiting on a dial issued once, the decoder pool, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, a landed frame not asked again, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the lab's stamps on the telemetry, none on a frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, the copy taken once decoded, a lost decoder's frames asked again, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, asking only what is owed, or nothing unless asked, only on a new network, a network's arrival ending the wait after a refused dial, the transport file read after a failed dial and not waited on, the first dial's WebSocket URL and a re-dial keeping exact=, a lost exact ask asked again, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run, an exact entry asked beside the fill, an exact frame kept and read again, a session's end heard once: ok");
 process.exit(failed ? 1 : 0);
