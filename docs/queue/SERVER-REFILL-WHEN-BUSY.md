@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 11:29 UTC
-heartbeat: 2026-12-26 12:55 UTC
+heartbeat: 2026-12-26 13:17 UTC
 by: hVgLVLjK
 outputs: claude/server-refill-when-busy
 
@@ -21,6 +21,7 @@ Simplest first: if theory shows the budget is >> every delay at every link, the 
 
 ## Resume
 
+2026-12-26 13:17 UTC: Run 1 (51942412142) cut at 90 min, rows at lab/refill-load/rows/run-1 (d37f0185e): common >=32 void by the admission bound (rig). Amended §4; run 2 started by the push of d37f0185e. Next: wait for it, rows to rows/run-2, summary.py, page §5-§7, line doc, draft PR into claude/list-bounded.
 2026-12-26 12:55 UTC: Run 51942412142 still in progress at 12:55; its 90-min timeout at about 13:10, the artifact uploads always. Next: as before.
 2026-12-26 12:26 UTC: Run 51942412142 still in progress at 12:27 (step started 11:42; job timeout 90 min, artifact uploads always). Next: as before.
 2026-12-26 11:59 UTC: Run 51942412142 (workflow refill-when-busy at 19bbff237) in progress, four rounds. Next: when completed, gh api .../actions/runs/51942412142/artifacts, download, rows to lab/refill-load/rows/, summary.py, page §5-§7, line doc, draft PR into claude/list-bounded.
