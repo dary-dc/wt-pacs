@@ -1390,6 +1390,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | APP-PAGE-AFTER-THE-NIGHT (the app-routes session, 12-26: the owner's page on the app routes, with what the night settled) | 12-26 10:10 | RECONNECT-MOVE-BY-CASE-REVIEW done, ASKED-FRAME-STEPS-REVIEW done, IPHONE-MEMORY-DOORS-REVIEW done, PAGE-WHOLE-IN-BACKGROUND-REVIEW done, RAW-QUIC-NAMES-SERIES-REVIEW done | `docs/app/README.md` on `claude/app-order-again`, commits on PR 944 | 12-29 12:00 |
 | APP-PAGE-AFTER-THE-NIGHT-REVIEW | 12-26 10:10 | APP-PAGE-AFTER-THE-NIGHT done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 
+| COPIES-SOCKET-TO-SCREEN-FIX (appended by COPIES-SOCKET-TO-SCREEN-REVIEW, 12-26: the verdict weighs half its rule) | 12-26 01:30 | — | on `claude/copies-socket-to-screen`, PR 931 updated; no new run | 12-28 20:00 |
+| COPIES-SOCKET-TO-SCREEN-FIX-REVIEW | 12-26 01:30 | COPIES-SOCKET-TO-SCREEN-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 ## The phone: one sitting
 
 The phone is not used piecemeal: every cell that needs one waits for a single complete sitting, run when all of these are ready.
@@ -10636,3 +10638,17 @@ As §Reviews; also check the no-change way was weighed as fairly as the others.
 ### APP-PAGE-AFTER-THE-NIGHT-REVIEW
 
 As §Reviews; also check that every cell's number is in the page it cites, with the same label.
+### COPIES-SOCKET-TO-SCREEN-FIX (appended 2026-12-26, from COPIES-SOCKET-TO-SCREEN-REVIEW)
+
+*Plan.* From `docs/queue/COPIES-SOCKET-TO-SCREEN-REVIEW/findings.md`. Decided: B1 and m1–m6, on the page at b68f3234c, no
+new run, the pre-registered rule unchanged. Simplest first: (1) B1, the rule's second clause ("or it is on the wait for a
+frame painted at once") evaluated for every row of §1 from the committed rows: which rows sit on the wait (read at their
+lines), each one's ms a frame on this runner beside the decode's; for each removable by us, its removal queued by its
+gain (a fix row and its review, by this file's rule), or why not, labelled; the verdict, the `docs/app/README.md` line and
+the line doc follow. (2) m1–m5 in the page's words, m6 in `bench.js` (one import). Checked by: every new figure recomputed
+from `rows.jsonl`; the bench's workflow not rerun unless `bench.js` changes beyond m6 (then its run cited); the gate's docs
+steps by hand where the container cannot run it, said so.
+
+### COPIES-SOCKET-TO-SCREEN-FIX-REVIEW
+
+As §Reviews: B1 recomputed from the rows, the rule as pre-registered, the minors as worded, nothing else changed.
