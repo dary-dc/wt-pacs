@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 13:53 UTC
-heartbeat: 2026-12-26 13:53 UTC
+heartbeat: 2026-12-26 13:56 UTC
 by: njT3hKpX
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Output: `docs/queue/FRAME-BUFFER-REUSE-THEORY-FIX-REVIEW/findings.md`; blockers 
 
 ## Resume
 
+2026-12-26 13:56 UTC: findings pushed (docs/queue/FRAME-BUFFER-REUSE-THEORY-FIX-REVIEW/findings.md): ready to merge claude/frame-buffer-reuse 1e09c1d15, minors only; next: done
 2026-12-26 13:53 UTC: claimed. Next: the brief.
 
 ## Result
