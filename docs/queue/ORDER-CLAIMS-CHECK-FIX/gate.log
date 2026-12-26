@@ -1,0 +1,5 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+
+Hand-run on the same merged tree (f51703e33 = claude/release-v0 2c2fc1849 + claude/order-claims-check 65e9177d2), 2026-12-26: the gate's 39 node test scripts pass, comment budget ok, every line doc within 12 288 bytes, lab/ask-order rows recompute identical. The gate itself stops at prerequisites (no wasm-pack in the container; a worker installs nothing). CI did not run.
