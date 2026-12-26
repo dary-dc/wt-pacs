@@ -16,7 +16,7 @@ type Frames = Arc<Mutex<HashMap<u32, Arc<Vec<u8>>>>>;
 
 struct Viewer {
     _runtime: tokio::runtime::Runtime,
-    want: watch::Sender<Vec<u32>>,
+    want: Arc<watch::Sender<Vec<u32>>>,
     _network: mpsc::UnboundedSender<()>,
     events: Mutex<std_mpsc::Receiver<Value>>,
     frames: Frames,
@@ -34,6 +34,7 @@ pub fn open(url: &str, cert_sha256: &str, metadata: &str, mutant: &str) -> Resul
     VIEWER.lock().unwrap().take();
     let runtime = tokio::runtime::Builder::new_multi_thread().worker_threads(2).enable_all().thread_name("net").build()?;
     let (want, want_rx) = watch::channel(Vec::new());
+    let want = Arc::new(want);
     let (network, network_rx) = mpsc::unbounded_channel();
     let (events_tx, events) = std_mpsc::channel();
     let (jobs_tx, jobs_rx) = mpsc::channel(DEPTH);
@@ -43,15 +44,19 @@ pub fn open(url: &str, cert_sha256: &str, metadata: &str, mutant: &str) -> Resul
     let meta: Value = serde_json::from_str(metadata).context("metadata JSON")?;
     let shape = Shape { wide: meta["bitsStored"].as_u64().context("metadata.bitsStored")? > 8, signed: meta["signed"].as_bool() == Some(true) };
     let frames = Frames::default();
-    runtime.spawn(collect(decoded_rx, frames.clone(), events_tx.clone(), shape, mutant == "flip"));
+    runtime.spawn(collect(decoded_rx, frames.clone(), want.clone(), events_tx.clone(), shape, mutant == "flip"));
     runtime.spawn(sessions(url.to_owned(), hash, want_rx, jobs_tx, done_rx, network_rx, events_tx, Instant::now()));
     *VIEWER.lock().unwrap() = Some(Arc::new(Viewer { _runtime: runtime, want, _network: network, events: Mutex::new(events), frames }));
     Ok(())
 }
 
+/// The store's misses, less the frames held here: a redial asks only what is still owed, as the page's downloader does.
 pub fn want(order: &str) -> Result<()> {
-    let order: Vec<u32> = serde_json::from_str(order).context("want: a JSON array of indices")?;
-    viewer()?.want.send_replace(order);
+    let mut order: Vec<u32> = serde_json::from_str(order).context("want: a JSON array of indices")?;
+    let v = viewer()?;
+    let held = v.frames.lock().unwrap();
+    order.retain(|i| !held.contains_key(i));
+    v.want.send_replace(order);
     Ok(())
 }
 
@@ -70,7 +75,14 @@ struct Shape {
     signed: bool,
 }
 
-async fn collect(mut decoded: mpsc::Receiver<Sent<Decoded>>, frames: Frames, events: std_mpsc::Sender<Value>, shape: Shape, flip: bool) {
+async fn collect(
+    mut decoded: mpsc::Receiver<Sent<Decoded>>,
+    frames: Frames,
+    want: Arc<watch::Sender<Vec<u32>>>,
+    events: std_mpsc::Sender<Value>,
+    shape: Shape,
+    flip: bool,
+) {
     while let Some(d) = decoded.recv().await {
         let Decoded { index, samples, exact, written } = d.received("decoded");
         written.store(true, std::sync::atomic::Ordering::Release);
@@ -88,6 +100,11 @@ async fn collect(mut decoded: mpsc::Receiver<Sent<Decoded>>, frames: Frames, eve
                 let (min, max) = range(&samples, shape);
                 let bytes = samples.len();
                 frames.lock().unwrap().insert(index, Arc::new(samples));
+                // Changed in place, telling no receiver: the running session asks on; a redial reads the want without it.
+                want.send_if_modified(|w| {
+                    w.retain(|&i| i != index);
+                    false
+                });
                 json!({ "frame": index, "exact": exact, "bytes": bytes, "min": min, "max": max })
             }
             Err(reason) => json!({ "frame": index, "exact": false, "reason": reason }),
