@@ -46,6 +46,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | PEER-ACK-TEST-UNDER-DEFAULT (appended by DEPLOY-CANDIDATE, 12-26: the server's `peer_ack_every_ten_cuts_a_quinn_client_s_acks` fails at `claude/release-next` under `cubic-restart`; cannot wait, it holds the deploy) | 12-26 19:20 | — | a commit on `claude/release-next` (PR 1021) | 12-27 06:00 |
 | PEER-ACK-TEST-UNDER-DEFAULT-REVIEW (appended by DEPLOY-CANDIDATE, 12-26; cannot wait) | 12-26 19:20 | PEER-ACK-TEST-UNDER-DEFAULT done | blind; ends "ready to merge" or the fix rows | 12-27 08:00 |
 | DEPLOY-CANDIDATE-AGAIN (appended by DEPLOY-CANDIDATE, 12-26: its steps 3 to 5 at the fixed tip; cannot wait) | 12-26 19:20 | PEER-ACK-TEST-UNDER-DEFAULT-REVIEW done | CI and both images at `claude/release-next`'s tip; PR 1021 | 12-27 12:00 |
+| PEER-ACK-COUNT-WORDING (appended by PEER-ACK-TEST-UNDER-DEFAULT-REVIEW, 12-26: "about once in 10" is about once in 74; does not hold the deploy) | 12-27 00:15 | DEPLOY-CANDIDATE-AGAIN done | a commit on `claude/release-next` | 12-28 23:00 |
+| PEER-ACK-COUNT-WORDING-REVIEW (appended by PEER-ACK-TEST-UNDER-DEFAULT-REVIEW, 12-26) | 12-27 00:15 | PEER-ACK-COUNT-WORDING done | blind; ends "ready to merge" or the fix rows | 12-29 12:00 |
 | DEPLOY-LAB-HOST (the coordinating session, 12-26: the rehearsal, by the page's own steps) | 12-26 18:40 | DEPLOY-CANDIDATE-AGAIN done | the lab host at the candidate; `docs/queue/DEPLOY-LAB-HOST/page.md` | 12-27 16:00 |
 | DEPLOY-BY-HAND-PROOF (the coordinating session, 12-26: the by-hand page on hosts of several kinds) | 12-26 18:40 | DEPLOY-CANDIDATE-AGAIN done | `claude/deploy-by-hand-proof` from `claude/release-next`: `by-hand.yml` and `deploy/BY-HAND.md` only; a draft PR into it | 12-27 16:00 |
 | DEPLOY-BROWSERS (the coordinating session, 12-26: the candidate in Safari, Android's Chrome, Firefox) | 12-26 18:40 | DEPLOY-CANDIDATE-AGAIN done | runs and rows on `claude/deploy-browsers`; `docs/queue/DEPLOY-BROWSERS/page.md` | 12-27 16:00 |
@@ -1703,6 +1705,14 @@ Dispatch refused: say so with the exact words, leave the rest done, and note tha
 ### DEPLOY-CANDIDATE-AGAIN (appended by DEPLOY-CANDIDATE, 2026-12-26)
 
 *Plan.* DEPLOY-CANDIDATE's brief steps (3) to (5) at `claude/release-next`'s tip after the fix: CI's whole gate green on PR 1021; `image.yml` dispatched on the branch, both platforms and the manifest, pulled once anonymously (`docs/queue/DEPLOY-CANDIDATE/extract1.sh`, or the manifest by the same token); the flag shown on the built image (`run.sh`, as DEPLOY-CANDIDATE's Result did at `6bbd26c74`). The Result's first line: the full commit, images yes or no.
+
+### PEER-ACK-COUNT-WORDING (appended by PEER-ACK-TEST-UNDER-DEFAULT-REVIEW, 2026-12-26)
+
+*Decides:* nothing new; corrects a number. *Found* (**measured**, `docs/queue/PEER-ACK-TEST-UNDER-DEFAULT-REVIEW/acks.tsv`, one 4-core cloud container, debug build, loopback only, 3 rounds interleaved): under `cubic-restart` a quinn client receiving 8 MiB sends 80–81 ACKs for about 5 921 datagrams, about one in 74, not "about once in 10" as `1a5f52324` says in `peer_ack_every_ten_cuts_a_quinn_client_s_acks`'s doc comment and in `docs/native/evidence/computer-receive-cost.md` §5.5. The conclusion stands (the client already ACKs less often than ACK_FREQUENCY's 10 asks, so the flag changes almost nothing there). *Plan.* (1) The two sentences say "already ACKs less often than one in 10 packets (about one in 74 measured)", §5.5 citing the rows above; the comment stays one clause. Nothing else changes. (2) Starts after DEPLOY-CANDIDATE-AGAIN so the deployed tip and its images do not move under it. Gate on PR 1021.
+
+### PEER-ACK-COUNT-WORDING-REVIEW (appended by PEER-ACK-TEST-UNDER-DEFAULT-REVIEW, 2026-12-26)
+
+*Plan.* Blind: the commit touches only those two sentences; the number read against the rows; CI's gate green. Ends "ready to merge: `claude/release-next`, commit" or the fix rows.
 
 ### DEPLOY-LAB-HOST (the coordinating session, 2026-12-26)
 
