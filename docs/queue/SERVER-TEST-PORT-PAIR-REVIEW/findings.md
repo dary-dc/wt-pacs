@@ -25,7 +25,7 @@ nothing else changed."
 * **Server tests and gate.** `cargo test -p series-server --features lab-levers` whole on `4ced36228`: green (lib 213
   passed, 4 ignored). `scripts/gate.sh --parts lab,native --brief` (the parts where the failure was seen): OK in
   169 s, five steps skipped by name for missing tools (`gate.log`). Product part not run here (no `wasm-pack`); CI's gate on
-  PR 946: lab and native green; product as the Result line below states.
+  PR 946: lab and native green; product green too (all three gate parts and deploy green on `4ced36228`).
 
 ## Nothing else changed
 
