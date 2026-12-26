@@ -1,0 +1,28 @@
+# Outside the workspace on purpose: web-transport-quinn turns on quinn features (`bloom`, `platform-verifier`)
+# that a workspace build would unify into the server's quinn. lab/recv-cost/README.md
+[package]
+name = "recv-cost"
+version = "0.2.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[features]
+apple-fast = ["quinn-udp/fast-apple-datapath"]
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+frame-envelope = { path = "../../common/frame-envelope" }
+quinn-udp = "=0.5.15"
+ring = "0.17"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
+socket2 = "0.6"
+tokio = { version = "1.53", features = ["full"] }
+url = "2"
+web-transport-quinn = { version = "=0.13.2", default-features = false, features = ["ring"] }
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
