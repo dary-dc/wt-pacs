@@ -105,3 +105,34 @@ four rounds, it is not: the emulator's own start-up and drawing wander by half a
 dry run caught. One real cost is left: the in-app relay waits for each whole picture (about 1.2 MB) before passing any of
 it to the page, which adds about a tenth of a second to the first picture here, more on a slow network. A fix that
 passes bytes on as they arrive is queued.
+
+## Rerun: the relay forwarding each read as it lands (protocol, 2026-12-26)
+
+*Pushed before the rerun's first counted visit, by the session that changed the relay.*
+
+**The change.** `lab/loopback-relay/src/lib.rs` `forward_envelope`: a media stream takes the page's socket at its
+envelope's head and sends the head, then each read as it lands (up to 64 KiB a message), until the envelope's last byte;
+a FoD message takes it for its one message. The whole-frame buffer, its copy and the writer task are gone. Checked by two
+tests, each mutated: the page has frame 0's first message while the server still holds its rest (fails on the old
+whole-envelope read), and a stream that lands whole while another is mid-envelope reaches the page after it (fails with
+the socket taken per message).
+
+**Decision.** Whether the relay's one cost on the first picture (§Results, corrected by its review: the page's delivery
+after the relay's last read) is gone. Gone: the relay keeps this form and the cost page's relay share is the dial alone.
+Not gone: the remaining tail is traced at the page's WebSocket client (`ws-session.js`), the next segment.
+
+**Fixtures.** As §The trace: `dbts_a1`, one Android 36 x86_64 emulator on a standard Linux runner, software paint,
+**4 rounds** of (a) and (b) in the kit's seeded order, every visit proved by `visits.py`; job
+`relay-forward-as-read.yml` on `claude/relay-forward-as-read`, the same steps as `relay-first-picture.yml`.
+
+**Predicted** (*theory*): (a)'s page has frame 0's last byte within a few ms of the relay's last read, so the tail
+(the page's `last byte` less the relay's `from the server: frame 0` line, one clock) falls from 25 to 46 ms (*measured*,
+run 51977163871: 46, 39, 25, 43) to **under 10 ms in every visit**, and the segment from `dial` to the last byte,
+(a) − (b), from +2, +94, −21, +22 ms to a **mean under 30 ms**. **Refuted** if the tail is 25 ms or more in any counted
+visit. The first picture's (a) − (b) is reported, not predicted: the page's start and software paint swing 0.3 to 0.6 s
+(§Results).
+
+**Limit, *theory*.** A stream waiting for the socket is not read, so its bytes hold connection credit. The server sends
+by priority, earlier fills first and asks above them (`server/src/transport/link.rs` `take_priority`,
+`take_ask_priority`), so a stream mid-envelope on the socket waits only on bytes of higher rank; the relay stalls only
+if asks' frames worth the connection window (15 MiB, `client/native` `Windows`) land while one envelope is mid-way.
