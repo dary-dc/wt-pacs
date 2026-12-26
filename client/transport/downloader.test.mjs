@@ -2726,7 +2726,8 @@ async function transportFileWorld(name, config, answer, read = async () => new R
 async function theTransportFileIsReadAfterAFailedDial() {
   const ok = await transportFileWorld("file-in-hand", { transportFileOnFailure: true }, async () => alive(true));
   check(ok.reads() === 0 && ok.dials[1] === "https://x.invalid/", `a re-dial that works reads nothing (${ok.reads()} reads, ${ok.dials})`);
-  const refused = await transportFileWorld("file-refused", { transportFileOnFailure: true }, async (n) => {
+  // The read lands inside the wait before the next dial, a turn that a 1 ms `redialMs` gives a loaded machine none of.
+  const refused = await transportFileWorld("file-refused", { transportFileOnFailure: true, survival: { stallMs: 60_000, redialMs: 100 } }, async (n) => {
     if (n === 2) throw new Error("refused");
     return alive(true);
   });
