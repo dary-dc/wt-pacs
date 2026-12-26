@@ -15,6 +15,7 @@ Blockers append a fix row and its review; else end "ready to merge: claude/serve
 
 ## Resume
 
+2026-12-26 02:08 UTC: plan pushed; read diff 72f87eb50..1a1f5c5be (page, design.md line, line doc); next: re-read quotes at source (crates tarballs, quinn main 72f03d462) into scratch
 2026-12-26 02:08 UTC: claimed. Next: the brief.
 
 ## Result
