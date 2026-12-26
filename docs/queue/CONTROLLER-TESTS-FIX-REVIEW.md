@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 06:08 UTC
-heartbeat: 2026-12-26 06:08 UTC
+heartbeat: 2026-12-26 06:10 UTC
 by: wgo4A52V
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ or fix rows.
 
 ## Resume
 
+2026-12-26 06:10 UTC: B1 code read, tests OK, summaries byte-identical, ratios recomputed independently, 6 mutants (2 survive: P-cell +1, Mbit/s unit). B2: prediction 6bff628cb 05:33:30 before K0 rows 05:41:56; K0 40-41 Mbit/s recomputed. Next: CI on PR 964, gate --brief --quick, merge-preview check, findings.
 2026-12-26 06:08 UTC: claimed. Next: the brief.
 
 ## Result
