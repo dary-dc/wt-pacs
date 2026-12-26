@@ -13,7 +13,7 @@ and on what said; **theory** a consequence no source here measured. It reads the
 `212c61e99`, what quinn and seven stacks implement), and `server-quic-stack.md` (PR 935, `1a1f5c5be`). New here: the
 shaped-lab run posted on quinn's PR 2481 on 2026-12-09 and its linked tables, and draft-07's words on
 application-limited traffic (both now in `controllers.md` §Measured beside the specifications, on
-`claude/controller-decision`).*
+`claude/controller-decision` at `a00a8d076`, draft PR 955 into `claude/controllers-by-spec`).*
 
 ## 1 · The question, and the owner's rule
 
