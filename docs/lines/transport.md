@@ -102,7 +102,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3); the shape adopted 12-11 |
 | #737, #803, #843 | the page's `dns-prefetch` (measured: #733); the loss bound's first round; Safari and a network change (`apple-network-change.md` §6) | in `claude/release-gather-7` (12-25), draft |
 | #869 | the re-dial's wait ends at a network's arrival (`redial-after-a-drop.md` §5) | in the release (#873, 12-25) |
-| #964 | T1's tests on recorded links ([controller-tests](../transport/evidence/controller-tests.md)) | draft |
+| #964 | T1's tests on recorded links ([controller-tests](../transport/evidence/controller-tests.md)) | draft; bytes over the frames needed and the host's ceiling (K0) corrected 12-26 |
 
 ## Owed runs
 
