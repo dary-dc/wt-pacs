@@ -45,8 +45,12 @@ that frame shown; then the fill (the controller's `fillMs`, the view held whole)
 the radio's 11.5 s tail), then the exact frame of the slice on view (`l`): the wait after a pause is the key to that
 frame shown exact. **F**: the fill alone. Every visit also reads, from the relay's exit tally (`lab/controller-tests/tally.mjs`):
 **bytes sent ÷ bytes needed**, the server-to-client bytes offered to the link (delivered, and lost, overflowed or
-dropped, at the delivered packets' mean size, D) over the frame bytes the viewer received whole (its telemetry's
-`arrivals.bytes`), so the floor is QUIC's and WebTransport's framing; and **the bottleneck's queue**, the server-to-client sojourn p50 and p99 over
+dropped, at the delivered packets' mean size, D) over the frame bytes the view needed: the window's frames (`total`, 10 in
+J, 16 in P and F), plus frame 0 in J, at the visit's mean received frame size (`arrivals.bytes ÷ arrivals.frames`, D),
+the same need for both arms of a cell, so the floor is QUIC's and WebTransport's framing; the frames received beyond it
+are reported per arm (*corrected 2026-12-26 after the run, from the rows, at a review's finding: the denominator was the
+frame bytes the viewer received, which counts frames that arrive after a jump made them stale as need, and so differs
+between arms*); and **the bottleneck's queue**, the server-to-client sojourn p50 and p99 over
 the visit.
 
 **Order.** Six rounds. In round k the links run in `lab/order.mjs`'s order for k, and within a link the arms in its
@@ -63,7 +67,8 @@ compared between arms interleaved on this machine only; none is a phone's.
 
 *Amended 2026-12-26 before the first counted run, after an uncounted pilot of six visits (DEEP18, R1, R1I): the
 denominator of bytes ÷ needed was the view series' whole `.sbnd`; the view fills a window of frames (10 to 16 here), not
-the series, so it is the frames received; the deep-buffer theory's fill size follows. Nothing else changed.*
+the series, so it is the frames received; the deep-buffer theory's fill size follows. Nothing else changed. Corrected
+after the run: the frames needed, not received (§Cells).*
 
 *Amended 2026-12-26 after the counted run, before the control cell ran (a review's finding): K01 `C`, K01 `B` and K1 `B`
 fill at the same 37–38 Mbit/s (D, received bytes × 8 ÷ fill). **K0**, one control cell: 103 Mbit/s, 13 ms one way,
@@ -103,36 +108,44 @@ rerun once if one is found.
 (04:58:17), before the first counted visit (04:58:26). 108 visits, six rounds, none erred, none `VOID` (the relay's p99
 lateness at most 0.47 ms). Rows: [`lab/controller-tests/rows-2026-12-26.jsonl`](../../../lab/controller-tests/rows-2026-12-26.jsonl);
 medians and verdicts: [`summary-2026-12-26.txt`](../../../lab/controller-tests/summary-2026-12-26.txt). All (M) unless
-labelled.*
+labelled. Sent ÷ needed and the frames beyond it recomputed 2026-12-26 from the same rows by the corrected
+`summary.py` (§Cells); no visit rerun.*
 
 Medians of six visits; in brackets, the range of the six round-paired ratios `C` ÷ `B`.
 
-| link | jump wait C · B, ms | fill C · B, ms | after a pause C · B, ms | sent ÷ needed C · B | queue p50 / p99 C · B, ms |
-| --- | --- | --- | --- | --- | --- |
-| R1 (LTE 2012, 100 ms) | 1 504 · 1 330 [0.91–1.20] | 9 142 · 8 858 [0.99–1.16] | — | 1.07 · 1.77 | 54 / 1 255 · 72 / 1 264 |
-| R2 (5G ↔ LTE 2020, 100 ms) | 682 · 682 [0.79–1.03] | 3 703 · 3 859 [0.94–0.97] | — | 1.13 · 1.22 | 28 / 45 · 38 / 78 |
-| R1D (LTE 2012, 725 ms) | 2 981 · 1 328 [1.51–2.38] | 8 621 · 8 439 [1.01–1.03] | — | 1.37 · 1.18 | 609 / 2 302 · 200 / 1 446 |
-| R2D (5G ↔ LTE 2020, 725 ms) | 1 247 · 738 [1.54–1.71] | 3 991 · 3 911 [0.83–1.04] | — | 1.28 · 1.21 | 224 / 334 · 222 / 279 |
-| DEEP18 (constant, 800 ms) | 2 030 · 690 [2.86–2.99] | 6 209 · 3 535 [1.74–1.77] | — | 1.26 · 1.09 | 734 / 799 · 100 / 105 |
-| R1I (R1, idle promotion) | — | 13 462 · 10 612 [1.08–1.29] | 3 011 · 3 096 [0.90–1.02] | 1.36 · 2.15 | 54 / 298 · 72 / 291 |
-| R2I (R2, idle promotion) | — | 4 261 · 4 462 [0.93–0.96] | 2 017 · 2 016 [0.98–1.00] | 1.39 · 2.35 | 34 / 67 · 44 / 69 |
-| K01 (103 Mbit/s, 0.1 % iid) | — | 1 556 · 1 596 [0.93–1.04] | — | 1.02 · 1.02 | 27 / 58 · 42 / 70 |
-| K1 (103 Mbit/s, 1 % iid) | — | 12 174 · 1 589 [6.2–8.5] | — | 1.03 · 1.03 | 0 / 1 · 30 / 125 |
+| link | jump wait C · B, ms | fill C · B, ms | after a pause C · B, ms | sent ÷ needed C · B | frames beyond the needed C · B | queue p50 / p99 C · B, ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| R1 (LTE 2012, 100 ms) | 1 504 · 1 330 [0.91–1.20] | 9 142 · 8 858 [0.99–1.16] | — | 1.27 · 2.20 | 2 · 2.5 | 54 / 1 255 · 72 / 1 264 |
+| R2 (5G ↔ LTE 2020, 100 ms) | 682 · 682 [0.79–1.03] | 3 703 · 3 859 [0.94–0.97] | — | 1.64 · 1.76 | 5 · 5 | 28 / 45 · 38 / 78 |
+| R1D (LTE 2012, 725 ms) | 2 981 · 1 328 [1.51–2.38] | 8 621 · 8 439 [1.01–1.03] | — | 1.74 · 1.46 | 3 · 2 | 609 / 2 302 · 200 / 1 446 |
+| R2D (5G ↔ LTE 2020, 725 ms) | 1 247 · 738 [1.54–1.71] | 3 991 · 3 911 [0.83–1.04] | — | 2.00 · 1.71 | 6 · 5 | 224 / 334 · 222 / 279 |
+| DEEP18 (constant, 800 ms) | 2 030 · 690 [2.86–2.99] | 6 209 · 3 535 [1.74–1.77] | — | 2.99 · 1.66 | 15 · 6 | 734 / 799 · 100 / 105 |
+| R1I (R1, idle promotion) | — | 13 462 · 10 612 [1.08–1.29] | 3 011 · 3 096 [0.90–1.02] | 1.36 · 2.15 | 0 · 0 | 54 / 298 · 72 / 291 |
+| R2I (R2, idle promotion) | — | 4 261 · 4 462 [0.93–0.96] | 2 017 · 2 016 [0.98–1.00] | 1.39 · 2.35 | 0 · 0 | 34 / 67 · 44 / 69 |
+| K01 (103 Mbit/s, 0.1 % iid) | — | 1 556 · 1 596 [0.93–1.04] | — | 1.02 · 1.02 | 0 · 0 | 27 / 58 · 42 / 70 |
+| K1 (103 Mbit/s, 1 % iid) | — | 12 174 · 1 589 [6.2–8.5] | — | 1.03 · 1.03 | 0 · 0 | 0 / 1 · 30 / 125 |
 
-The view received 5.9–7.8 MB a visit (its telemetry), the frames of the fill's window (10 in J, 16 in P and F) and
-what arrived on the way. The queue's p99 on R1 and R1D includes the recording's own outages near 1 s, where packets
+The view needed 5.0 MB a visit in J (11 frames of ~456 kB) and 7.4 MB in P and F (16), the same for both arms (D, from
+its telemetry); it received 5.5–11.9 MB, the needed frames and those that arrived after the jump made them stale (1–15
+frames, the most behind deep buffers: DEEP18 `C` 15 against `B`'s 6). In P the sent bytes also carry the exact frame
+after the pause, which the need does not. The queue's p99 on R1 and R1D includes the recording's own outages near 1 s, where packets
 wait for the next delivery opportunity.
 
 **Verdicts, by the registered rules.**
 
 * **K1 on the shallow recorded links holds.** `C`'s jump wait over `B`'s: ×1.13 on R1, ×1.00 on R2, under the 1.25
-  that refutes. Its bytes part missed on both sides: `C` 1.07 and 1.13 against ≤ 1.05, `B` 1.22 on R2 against ≥ 1.3
-  (`B` 1.77 on R1). The floor here, at 0.1 % loss on K01, is 1.02 for both, the framing.
+  that refutes. Its bytes part missed for `C`: 1.27 (R1) and 1.64 (R2) against ≤ 1.05; `B`'s 2.20 and 1.76 meet ≥ 1.3.
+  `C` sent 0.58 and 0.93 of `B`'s bytes for the same view (D, medians 6.36 · 11.00 and 8.23 · 8.84 MB); on R2 both
+  received 5 frames beyond the need. The floor, a fill with nothing stale (K01 at 0.1 %), is 1.02 for both, the framing.
+  (*Corrected 2026-12-26: was `C` 1.07 · 1.13, `B` 1.77 · 1.22, over the bytes received.*)
 * **K1 on DEEP18 holds,** as registered (a fill ratio between 1.2 and 2.0): fill ×1.76 and jump ×2.94 of `B`'s; the
   jump in the predicted ×2.6–3.7, the fill just above the predicted ×1.5–1.7. `C` sits at 734 ms of queue, `B` at 100.
+  For the same need `C` sent 1.81× `B`'s bytes (D, 15.07 · 8.33 MB; sent ÷ needed 2.99 · 1.66): 15 frames arrived
+  beyond it against 6.
 * **K1 on the recorded deep buffers, read and named:** `C`'s jump ×2.24 (R1D) and ×1.69 (R2D) of `B`'s, the fill a tie
   (×1.02 both). The DEEP18 cost on file shows on recorded links in the jump and not in the fill; the theory's guess
-  (the ratios fall on DEEP18's side) held for the jump only.
+  (the ratios fall on DEEP18's side) held for the jump only. Bytes: `C` sent 1.19× (R1D) and 1.17× (R2D) `B`'s (D, 8.72 ·
+  7.32 and 10.04 · 8.55 MB; sent ÷ needed 1.74 · 1.46 and 2.00 · 1.71).
 * **K2 at 1 % holds:** `C`'s fill 12.2 s against 10.7 s ±25 % (D: 7.38 MB × 8 at 5.5 Mbit/s); `B` fills in 1.6 s,
   ×7.6 faster.
 * **K2 at 0.1 % is refuted,** on the fast side: 1.56 s against 3.41 s ±25 % (D, at 17.3 Mbit/s), and a tie with `B`
