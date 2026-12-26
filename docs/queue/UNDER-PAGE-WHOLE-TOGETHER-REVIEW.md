@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 14:19 UTC
-heartbeat: 2026-12-26 14:21 UTC
+heartbeat: 2026-12-26 14:22 UTC
 by: JpHbDQ84
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows.
 
 ## Resume
 
+2026-12-26 14:22 UTC: 14:40 UTC: artifacts match committed rows byte for byte; verdict.py recomputed same verdicts; next: each side's added code lines present at tip, then cargo test keep-alive mutant in /tmp/rv/client/native
 2026-12-26 14:21 UTC: 14:30 UTC: plan pushed; merges checked at reviewed commits (981 797112c8f, 953 4c51f7292, 956 23b6ad798), union in whole.sh/verdict.py; next: worktree of ab233ea20 at /tmp/rv, verdict.py recompute on committed rows, cargo test client/native + keep-alive mutant
 2026-12-26 14:19 UTC: claimed. Next: the brief.
 
