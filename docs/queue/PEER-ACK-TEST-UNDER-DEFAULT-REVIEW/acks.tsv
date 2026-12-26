@@ -1,0 +1,16 @@
+# 2026-12-26 ~19:55 UTC, one 4-core cloud container, debug build, loopback only; server test client_acks_over_8_mib at 1a5f52324 plus an eprintln of connection.stats().udp_rx.datagrams; cubic = TransportTuning::default().congestion; variants interleaved per round
+round	controller	peer_ack_every	client_acks	client_rx_datagrams	test
+1	bbr	default	1111	5947	pass
+1	bbr	10	90	5958	pass
+1	cubic-restart	default	81	5921	fail
+1	cubic-restart	10	68	5920	fail
+2	bbr	default	1084	5947	pass
+2	bbr	10	91	5958	pass
+2	cubic-restart	default	80	5921	fail
+2	cubic-restart	10	81	5921	fail
+3	bbr	default	1105	5955	pass
+3	bbr	10	89	5960	pass
+3	cubic-restart	default	80	5921	fail
+3	cubic-restart	10	79	5921	fail
+mutant	bbr	default	1086	5962	fail (tuning.rs:138 ack_frequency_config commented out)
+mutant	bbr	10	1015	5957	fail
