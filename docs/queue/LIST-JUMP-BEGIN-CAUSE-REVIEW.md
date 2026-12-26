@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 21:26 UTC
-heartbeat: 2026-12-26 21:26 UTC
+heartbeat: 2026-12-26 21:28 UTC
 by: a8V4Euhn
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Blind review of `claude/list-jump-begin` at `49b87d215` (PR 1031), §Reviews, ag
 
 ## Resume
 
+2026-12-26 21:28 UTC: 21:28 UTC: test passes 10/10 at 49b87d215; mutants (continue restored, bound removed, ask dropped) each fail. Next: page-before-rows order, rows recomputed, diff scope, gate.
 2026-12-26 21:26 UTC: claimed. Next: the brief.
 
 ## Result
