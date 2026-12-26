@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 11:51 UTC
-heartbeat: 2026-12-26 11:51 UTC
+heartbeat: 2026-12-26 11:52 UTC
 by: PXgR2eFZ
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: claude/work-ledger, 270a89331" (already on the ledger) or 
 
 ## Resume
 
+2026-12-26 11:52 UTC: 12:00: plan pushed (ca83daa07); sources extracted; two state errors found (RUST-CLIENT-UNDER-CUBIC and CONTROLLER-CANDIDATE-TESTS were done and reviewed before 11:43). Next: trace numbers, write findings.md
 2026-12-26 11:51 UTC: claimed. Next: the brief.
 
 ## Result
