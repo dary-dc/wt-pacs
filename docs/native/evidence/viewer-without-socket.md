@@ -189,6 +189,40 @@ each WebView: the net log the workflow keeps spans that round alone, `netlog.jso
 not by the kernel re-routing an unbound socket; the other nine rounds' logs were not kept. Only after the shell held `ACCESS_NETWORK_STATE` did the WebView's QUIC socket
 connect at all (setup run 4).
 
+## Rerun 2026-12-26: the page's own choice of client (measured, behaviour only)
+
+*Question.* Without `WebTransport`, does the page take the app's client when the shell's transport file names `"app"`
+and no link names one? Before (CI run 51915220881 at `aaa2e37f0`, rows on `claude/page-whole-android`) it took `ws`,
+handed `viewer://app/carrier` to `new WebSocket` and drew nothing, 6 of 6 visits. `viewer/head.js` now obeys a file's
+`"app"`; `crafted.mjs` holds it (fails on the parent and on two mutants).
+
+**Run**: 51921662678 at `7dfce4bb3`, workflow `app-client-without-webtransport` on `claude/app-client-without-webtransport`,
+`LINK=scheme ROUNDS=1 lab/viewer-shell/ios/run.sh` with no `client=` in any link; rows
+[`viewer-without-socket/ios-51921662678-7dfce4bb3/`](viewer-without-socket/ios-51921662678-7dfce4bb3/). Fixtures: Xcode
+16.4 on `macos-15`, the iPhone 16 simulator on iOS 18.6 and 26.2, the demo's set `dbts_a1` (56 frames, HTJ2K), one round.
+
+| visit | iOS 18.6 | iOS 26.2 |
+| --- | --- | --- |
+| first (check) | client `app`, 56 of 56 exact | client `app`, 0 received: the session was lost and could not be re-dialled |
+| again (check) | client `app`, 56 of 56 exact | as first |
+| return | client `app`, 0 received, as above | as first |
+
+*Verdict, scope: one round, simulators.* The choice is fixed: every visit names client `app` and dials the relay over
+the scheme link (the relay's log opens a session for each). The frames are not: from 18.6's return on, the relay's dial
+to the series' server gets no QUIC answer in 1 s and then `Connection refused` on TCP (1 260 sessions so, relay log
+line 231 on), so nothing arrives. The server's stderr is empty and its stdout was not kept; why it stopped answering is
+not known. The 12-23 counted run above had 3 of 3 on both runtimes on the same script's form, so this is new since, or
+a flake.
+
+**Second run**: 51926435707 at `c2fe91544` (docs and a workflow line only since `7dfce4bb3`), same fixtures, rows
+[`viewer-without-socket/ios-51926435707-c2fe91544/`](viewer-without-socket/ios-51926435707-c2fe91544/). Client `app` on
+every visit again; iOS 18.6 again 56 of 56 exact; 18.6 first 45 of 56 exact and 11 never arrived, the scheme link's
+session ending every 13–17 s and the page re-dialling five times (relay log, sessions 1 to 6); from 18.6's return on the
+same loss of the server, no QUIC answer then `Connection refused` (1 259 sessions). So the loss repeats, at the same
+visit: not a flake. A row of its own finds why. The parent's own iOS run at `b8a3152c9` (run 51919220334, `client=app` in its links)
+drew nothing for a third reason: its workflow built the transports with `--product`, which leaves out
+`dist/app-session.js` ("Importing a module script failed", 6 of 6); `page-whole-android.yml` now builds them all.
+
 ## What changes, what it costs
 
 **In the page** (*measured* from the diff against `claude/viewer-in-app-shell`): the carrier

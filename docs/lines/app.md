@@ -78,6 +78,11 @@ their minors. Its review's fixes (12-26): the summary's computer clause, the car
   `page-whole-iphone`; `claude/page-whole-iphone`, draft PR 974 into `claude/page-whole-android`. The return's
   fix (12-26, run 51925707577): Android's relay change merged, nothing of iOS changed; the loss read before the ask 3 of 3.
   Owed: its blind review and that fix's; an iPhone.
+* **The app's client without WebTransport** (2026-12-26): `viewer/head.js` obeys a transport file's `app`, the iOS scripts'
+  `client=app` removed; [`../native/evidence/viewer-without-socket.md`](../native/evidence/viewer-without-socket.md) §Rerun
+  2026-12-26, runs 51921662678 and 51926435707: `app` on every visit, 2 and 1 of 6 visits exact, the series' server lost from the third in both;
+  `claude/app-client-without-webtransport`, draft PR 977 into `claude/page-whole-android`. Owed: its blind review; why the
+  server stops answering.
 * **The page untouched, its bytes on our own connection** (2026-12-25): [`../app/evidence/page-through-our-proxy.md`](../app/evidence/page-through-our-proxy.md),
   the web view's proxy to `lab/page-relay`, the emulator and the iOS 26.5 simulator, behaviour only, workflow
   `page-through-our-proxy`; PR 909. Reviewed: the server end's address and safety lines corrected in place

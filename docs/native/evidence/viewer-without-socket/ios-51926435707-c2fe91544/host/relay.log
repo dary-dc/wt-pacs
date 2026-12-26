@@ -1,0 +1,2743 @@
+1798277314.378 session 1 opened, opening ask ask=fill:0-55
+1798277315.424 session 1 from the server: frame 0
+1798277315.452 session 1 to the page: frame 0
+1798277317.200 session 1 from the server: frame 1
+1798277317.227 session 1 to the page: frame 1
+1798277317.426 session 1 from the server: frame 2
+1798277317.426 session 1 to the page: frame 2
+1798277317.613 session 1 from the server: frame 3
+1798277317.618 session 1 to the page: frame 3
+1798277317.689 session 1 from the server: frame 4
+1798277318.151 session 1 to the page: frame 4
+1798277319.355 session 1 from the server: frame 5
+1798277319.814 session 1 to the page: frame 5
+1798277321.854 session 1 from the server: frame 6
+1798277321.927 session 1 to the page: frame 6
+1798277322.169 session 1 from the server: frame 7
+1798277322.657 session 1 to the page: frame 7
+1798277323.952 session 1 from the server: frame 8
+1798277324.071 session 1 to the page: frame 8
+1798277325.164 session 1 from the server: frame 9
+1798277325.305 session 1 to the page: frame 9
+1798277328.657 session 2 opened, opening ask ask=fill:10-55
+1798277328.938 session 1 ended: the page or the server closed
+1798277332.303 session 2 from the server: frame 10
+1798277332.491 session 2 to the page: frame 10
+1798277334.770 session 2 from the server: frame 11
+1798277334.859 session 2 to the page: frame 11
+1798277335.603 session 2 from the server: frame 12
+1798277335.657 session 2 to the page: frame 12
+1798277338.060 session 2 from the server: frame 13
+1798277338.092 session 2 to the page: frame 13
+1798277341.303 session 3 opened, opening ask ask=fill:14-55
+1798277341.319 session 2 ended: the page or the server closed
+1798277343.405 session 3 from the server: frame 14
+1798277343.454 session 3 to the page: frame 14
+1798277343.670 session 3 from the server: frame 15
+1798277343.919 session 3 to the page: frame 15
+1798277344.408 session 3 from the server: frame 16
+1798277344.663 session 3 to the page: frame 16
+1798277344.821 session 3 from the server: frame 17
+1798277345.229 session 3 to the page: frame 17
+1798277347.077 session 3 from the server: frame 18
+1798277347.146 session 3 to the page: frame 18
+1798277347.633 session 3 from the server: frame 19
+1798277347.636 session 3 to the page: frame 19
+1798277348.606 session 3 from the server: frame 20
+1798277348.661 session 3 to the page: frame 20
+1798277348.893 session 3 from the server: frame 21
+1798277348.928 session 3 to the page: frame 21
+1798277349.890 session 3 from the server: frame 22
+1798277349.895 session 3 to the page: frame 22
+1798277350.367 session 3 from the server: frame 23
+1798277350.481 session 3 to the page: frame 23
+1798277350.799 session 3 from the server: frame 24
+1798277350.804 session 3 to the page: frame 24
+1798277351.220 session 3 from the server: frame 25
+1798277351.299 session 3 to the page: frame 25
+1798277351.500 session 3 from the server: frame 26
+1798277351.618 session 3 to the page: frame 26
+1798277351.730 session 3 from the server: frame 27
+1798277351.732 session 3 to the page: frame 27
+1798277351.927 session 3 from the server: frame 28
+1798277351.952 session 3 to the page: frame 28
+1798277352.323 session 3 from the server: frame 29
+1798277352.323 session 3 to the page: frame 29
+1798277353.720 session 3 from the server: frame 30
+1798277353.720 session 3 to the page: frame 30
+1798277356.761 session 3 ended: the page or the server closed
+1798277356.761 session 4 opened, opening ask ask=fill:31-55
+1798277360.590 session 4 from the server: frame 31
+1798277360.629 session 4 to the page: frame 31
+1798277361.392 session 4 from the server: frame 32
+1798277361.444 session 4 to the page: frame 32
+1798277361.817 session 4 from the server: frame 33
+1798277361.820 session 4 to the page: frame 33
+1798277362.600 session 4 from the server: frame 34
+1798277362.601 session 4 to the page: frame 34
+1798277363.888 session 4 from the server: frame 35
+1798277363.894 session 4 to the page: frame 35
+1798277364.682 session 4 from the server: frame 36
+1798277364.720 session 4 to the page: frame 36
+1798277364.751 session 4 from the server: frame 37
+1798277364.799 session 4 to the page: frame 37
+1798277365.120 session 4 from the server: frame 38
+1798277365.122 session 4 to the page: frame 38
+1798277367.078 session 4 from the server: frame 39
+1798277367.215 session 4 to the page: frame 39
+1798277367.659 session 4 from the server: frame 40
+1798277367.659 session 4 to the page: frame 40
+1798277367.735 session 4 from the server: frame 41
+1798277367.856 session 4 to the page: frame 41
+1798277370.097 session 4 from the server: frame 42
+1798277370.160 session 4 to the page: frame 42
+1798277373.294 session 4 ended: the page or the server closed
+1798277373.297 session 5 opened, opening ask ask=fill:43-55
+1798277373.899 session 5 from the server: frame 43
+1798277373.912 session 5 to the page: frame 43
+1798277374.688 session 5 from the page: {"op":"request_frame","frame":55}
+1798277374.783 session 5 from the server: frame 44
+1798277374.941 session 5 to the page: frame 44
+1798277375.154 session 5 from the server: frame 55
+1798277375.243 session 5 to the page: frame 55
+1798277375.244 session 5 from the page: {"op":"stream_frames","from":45,"to":54}
+1798277378.293 session 5 ended: the page or the server closed
+1798277378.337 session 6 opened, opening ask ask=fill:45-54
+1798277378.833 session 6 from the server: frame 45
+1798277379.013 session 6 from the server: frame 46
+1798277379.334 session 6 to the page: frame 45
+1798277379.691 session 6 to the page: frame 46
+1798277380.198 session 6 ended: the page or the server closed
+1798277434.201 session 7 opened, opening ask ask=fill:0-55
+1798277434.522 session 7 from the server: frame 0
+1798277434.525 session 7 to the page: frame 0
+1798277434.720 session 7 from the server: frame 1
+1798277434.745 session 7 to the page: frame 1
+1798277434.948 session 7 from the server: frame 2
+1798277434.948 session 7 to the page: frame 2
+1798277435.004 session 7 from the server: frame 3
+1798277435.005 session 7 to the page: frame 3
+1798277435.126 session 7 from the server: frame 4
+1798277435.126 session 7 to the page: frame 4
+1798277435.151 session 7 from the server: frame 5
+1798277435.159 session 7 to the page: frame 5
+1798277435.175 session 7 from the server: frame 6
+1798277435.177 session 7 to the page: frame 6
+1798277435.351 session 7 from the server: frame 7
+1798277435.353 session 7 to the page: frame 7
+1798277435.363 session 7 from the server: frame 8
+1798277435.368 session 7 to the page: frame 8
+1798277435.412 session 7 from the server: frame 9
+1798277435.413 session 7 to the page: frame 9
+1798277435.442 session 7 from the server: frame 10
+1798277435.450 session 7 to the page: frame 10
+1798277435.519 session 7 from the server: frame 11
+1798277435.520 session 7 to the page: frame 11
+1798277435.549 session 7 from the server: frame 12
+1798277435.554 session 7 to the page: frame 12
+1798277435.580 session 7 from the server: frame 13
+1798277435.593 session 7 to the page: frame 13
+1798277435.622 session 7 from the server: frame 14
+1798277435.626 session 7 to the page: frame 14
+1798277435.649 session 7 from the server: frame 15
+1798277435.704 session 7 to the page: frame 15
+1798277435.729 session 7 from the server: frame 16
+1798277435.730 session 7 to the page: frame 16
+1798277435.754 session 7 from the server: frame 17
+1798277435.760 session 7 to the page: frame 17
+1798277435.789 session 7 from the server: frame 18
+1798277435.789 session 7 to the page: frame 18
+1798277435.804 session 7 from the server: frame 19
+1798277435.809 session 7 to the page: frame 19
+1798277435.828 session 7 from the server: frame 20
+1798277435.831 session 7 to the page: frame 20
+1798277435.952 session 7 from the server: frame 21
+1798277435.953 session 7 to the page: frame 21
+1798277436.003 session 7 from the server: frame 22
+1798277436.005 session 7 to the page: frame 22
+1798277436.117 session 7 from the server: frame 23
+1798277436.123 session 7 to the page: frame 23
+1798277436.137 session 7 from the server: frame 24
+1798277436.139 session 7 to the page: frame 24
+1798277436.167 session 7 from the server: frame 25
+1798277436.168 session 7 to the page: frame 25
+1798277436.206 session 7 from the server: frame 26
+1798277436.209 session 7 to the page: frame 26
+1798277436.292 session 7 from the server: frame 27
+1798277436.293 session 7 to the page: frame 27
+1798277436.305 session 7 from the server: frame 28
+1798277436.305 session 7 to the page: frame 28
+1798277436.333 session 7 from the server: frame 29
+1798277436.333 session 7 to the page: frame 29
+1798277436.357 session 7 from the server: frame 30
+1798277436.360 session 7 to the page: frame 30
+1798277436.394 session 7 from the server: frame 31
+1798277436.395 session 7 to the page: frame 31
+1798277436.485 session 7 from the server: frame 32
+1798277436.487 session 7 to the page: frame 32
+1798277436.504 session 7 from the server: frame 33
+1798277436.519 session 7 to the page: frame 33
+1798277436.532 session 7 from the server: frame 34
+1798277436.557 session 7 to the page: frame 34
+1798277436.570 session 7 from the server: frame 35
+1798277436.571 session 7 to the page: frame 35
+1798277436.629 session 7 from the server: frame 36
+1798277436.656 session 7 to the page: frame 36
+1798277436.678 session 7 from the server: frame 37
+1798277436.680 session 7 to the page: frame 37
+1798277436.708 session 7 from the server: frame 38
+1798277436.708 session 7 to the page: frame 38
+1798277436.730 session 7 from the server: frame 39
+1798277436.734 session 7 to the page: frame 39
+1798277436.771 session 7 from the server: frame 40
+1798277436.811 session 7 from the server: frame 41
+1798277436.820 session 7 from the server: frame 42
+1798277436.828 session 7 to the page: frame 40
+1798277436.840 session 7 to the page: frame 41
+1798277436.847 session 7 to the page: frame 42
+1798277436.867 session 7 from the server: frame 43
+1798277436.875 session 7 to the page: frame 43
+1798277436.903 session 7 from the server: frame 44
+1798277436.919 session 7 to the page: frame 44
+1798277436.927 session 7 from the server: frame 45
+1798277436.974 session 7 to the page: frame 45
+1798277437.028 session 7 from the server: frame 46
+1798277437.028 session 7 to the page: frame 46
+1798277437.047 session 7 from the server: frame 47
+1798277437.049 session 7 to the page: frame 47
+1798277437.082 session 7 from the server: frame 48
+1798277437.083 session 7 to the page: frame 48
+1798277437.097 session 7 from the server: frame 49
+1798277437.128 session 7 to the page: frame 49
+1798277437.135 session 7 from the server: frame 50
+1798277437.138 session 7 to the page: frame 50
+1798277437.204 session 7 from the server: frame 51
+1798277437.208 session 7 to the page: frame 51
+1798277437.219 session 7 from the server: frame 52
+1798277437.220 session 7 to the page: frame 52
+1798277437.257 session 7 from the server: frame 53
+1798277437.265 session 7 to the page: frame 53
+1798277437.271 session 7 from the server: frame 54
+1798277437.299 session 7 to the page: frame 54
+1798277437.314 session 7 from the server: frame 55
+1798277437.318 session 7 to the page: frame 55
+1798277447.051 session 7 ended: the page or the server closed
+1798277626.285 session 8 opened, opening ask ask=fill:0-0
+1798277627.645 session 8 no QUIC answer in 1s: network 0 goes over TCP
+1798277627.652 session 8 ended: Connection refused (os error 61)
+1798277627.809 session 9 opened, opening ask ask=fill:0-0
+1798277627.865 session 9 ended: Connection refused (os error 61)
+1798277627.867 session 10 opened, opening ask ask=fill:0-0
+1798277627.869 session 10 ended: Connection refused (os error 61)
+1798277627.881 session 11 opened, opening ask ask=fill:0-0
+1798277627.946 session 11 ended: Connection refused (os error 61)
+1798277628.092 session 12 opened, opening ask ask=fill:0-0
+1798277628.151 session 12 ended: Connection refused (os error 61)
+1798277628.172 session 13 opened, opening ask ask=fill:0-0
+1798277628.220 session 13 ended: Connection refused (os error 61)
+1798277628.220 session 14 opened, opening ask ask=fill:0-0
+1798277628.223 session 14 ended: Connection refused (os error 61)
+1798277629.266 session 15 opened, opening ask ask=fill:0-0
+1798277629.318 session 15 ended: Connection refused (os error 61)
+1798277629.319 session 16 opened, opening ask ask=fill:0-0
+1798277629.358 session 16 ended: Connection refused (os error 61)
+1798277629.407 session 17 opened, opening ask ask=fill:0-0
+1798277629.423 session 17 ended: Connection refused (os error 61)
+1798277629.450 session 18 opened, opening ask ask=fill:0-0
+1798277629.452 session 18 ended: Connection refused (os error 61)
+1798277629.459 session 19 opened, opening ask ask=fill:0-0
+1798277629.462 session 19 ended: Connection refused (os error 61)
+1798277629.558 session 20 opened, opening ask ask=fill:0-0
+1798277629.600 session 20 ended: Connection refused (os error 61)
+1798277629.602 session 21 opened, opening ask ask=fill:0-0
+1798277629.712 session 21 ended: Connection refused (os error 61)
+1798277630.646 session 22 opened, opening ask ask=fill:0-0
+1798277630.677 session 22 ended: Connection refused (os error 61)
+1798277630.680 session 23 opened, opening ask ask=fill:0-0
+1798277630.685 session 23 ended: Connection refused (os error 61)
+1798277630.688 session 24 opened, opening ask ask=fill:0-0
+1798277630.691 session 24 ended: Connection refused (os error 61)
+1798277630.714 session 25 opened, opening ask ask=fill:0-0
+1798277630.716 session 25 ended: Connection refused (os error 61)
+1798277630.725 session 26 opened, opening ask ask=fill:0-0
+1798277630.794 session 26 ended: Connection refused (os error 61)
+1798277630.798 session 27 opened, opening ask ask=fill:0-0
+1798277630.867 session 27 ended: Connection refused (os error 61)
+1798277630.877 session 28 opened, opening ask ask=fill:0-0
+1798277630.955 session 28 ended: Connection refused (os error 61)
+1798277631.950 session 29 opened, opening ask ask=fill:0-0
+1798277631.954 session 29 ended: Connection refused (os error 61)
+1798277631.955 session 30 opened, opening ask ask=fill:0-0
+1798277631.990 session 30 ended: Connection refused (os error 61)
+1798277631.999 session 31 opened, opening ask ask=fill:0-0
+1798277632.039 session 31 ended: Connection refused (os error 61)
+1798277632.044 session 32 opened, opening ask ask=fill:0-0
+1798277632.102 session 32 ended: Connection refused (os error 61)
+1798277632.103 session 33 opened, opening ask ask=fill:0-0
+1798277632.157 session 33 ended: Connection refused (os error 61)
+1798277632.161 session 34 opened, opening ask ask=fill:0-0
+1798277632.189 session 34 ended: Connection refused (os error 61)
+1798277632.191 session 35 opened, opening ask ask=fill:0-0
+1798277632.269 session 35 ended: Connection refused (os error 61)
+1798277633.238 session 36 opened, opening ask ask=fill:0-0
+1798277633.262 session 36 ended: Connection refused (os error 61)
+1798277633.262 session 37 opened, opening ask ask=fill:0-0
+1798277633.263 session 37 ended: Connection refused (os error 61)
+1798277633.274 session 38 opened, opening ask ask=fill:0-0
+1798277633.340 session 38 ended: Connection refused (os error 61)
+1798277633.342 session 39 opened, opening ask ask=fill:0-0
+1798277633.349 session 39 ended: Connection refused (os error 61)
+1798277633.349 session 40 opened, opening ask ask=fill:0-0
+1798277633.352 session 40 ended: Connection refused (os error 61)
+1798277636.409 session 41 opened, opening ask ask=fill:0-0
+1798277636.464 session 41 ended: Connection refused (os error 61)
+1798277636.464 session 42 opened, opening ask ask=fill:0-0
+1798277636.472 session 42 ended: Connection refused (os error 61)
+1798277637.576 session 43 opened, opening ask ask=fill:0-0
+1798277637.584 session 43 ended: Connection refused (os error 61)
+1798277637.589 session 44 opened, opening ask ask=fill:0-0
+1798277637.638 session 44 ended: Connection refused (os error 61)
+1798277637.640 session 45 opened, opening ask ask=fill:0-0
+1798277637.673 session 45 ended: Connection refused (os error 61)
+1798277637.685 session 46 opened, opening ask ask=fill:0-0
+1798277637.686 session 46 ended: Connection refused (os error 61)
+1798277637.714 session 47 opened, opening ask ask=fill:0-0
+1798277637.728 session 47 ended: Connection refused (os error 61)
+1798277637.738 session 48 opened, opening ask ask=fill:0-0
+1798277637.778 session 48 ended: Connection refused (os error 61)
+1798277637.812 session 49 opened, opening ask ask=fill:0-0
+1798277637.844 session 49 ended: Connection refused (os error 61)
+1798277638.952 session 50 opened, opening ask ask=fill:0-0
+1798277638.992 session 50 ended: Connection refused (os error 61)
+1798277639.077 session 51 opened, opening ask ask=fill:0-0
+1798277639.079 session 51 ended: Connection refused (os error 61)
+1798277639.338 session 52 opened, opening ask ask=fill:0-0
+1798277639.339 session 52 ended: Connection refused (os error 61)
+1798277645.358 session 53 opened, opening ask ask=fill:0-0
+1798277645.364 session 53 ended: Connection refused (os error 61)
+1798277645.374 session 54 opened, opening ask ask=fill:0-0
+1798277645.383 session 54 ended: Connection refused (os error 61)
+1798277645.385 session 55 opened, opening ask ask=fill:0-0
+1798277645.386 session 55 ended: Connection refused (os error 61)
+1798277645.392 session 56 opened, opening ask ask=fill:0-0
+1798277645.393 session 56 ended: Connection refused (os error 61)
+1798277646.447 session 57 opened, opening ask ask=fill:0-0
+1798277646.452 session 57 ended: Connection refused (os error 61)
+1798277646.456 session 58 opened, opening ask ask=fill:0-0
+1798277646.456 session 58 ended: Connection refused (os error 61)
+1798277646.463 session 59 opened, opening ask ask=fill:0-0
+1798277646.465 session 59 ended: Connection refused (os error 61)
+1798277646.472 session 60 opened, opening ask ask=fill:0-0
+1798277646.477 session 60 ended: Connection refused (os error 61)
+1798277646.485 session 61 opened, opening ask ask=fill:0-0
+1798277646.486 session 61 ended: Connection refused (os error 61)
+1798277646.492 session 62 opened, opening ask ask=fill:0-0
+1798277646.496 session 62 ended: Connection refused (os error 61)
+1798277646.500 session 63 opened, opening ask ask=fill:0-0
+1798277646.502 session 63 ended: Connection refused (os error 61)
+1798277647.515 session 64 opened, opening ask ask=fill:0-0
+1798277647.515 session 64 ended: Connection refused (os error 61)
+1798277647.520 session 65 opened, opening ask ask=fill:0-0
+1798277647.520 session 65 ended: Connection refused (os error 61)
+1798277647.524 session 66 opened, opening ask ask=fill:0-0
+1798277647.526 session 66 ended: Connection refused (os error 61)
+1798277647.529 session 67 opened, opening ask ask=fill:0-0
+1798277647.530 session 67 ended: Connection refused (os error 61)
+1798277647.537 session 68 opened, opening ask ask=fill:0-0
+1798277647.541 session 68 ended: Connection refused (os error 61)
+1798277647.543 session 69 opened, opening ask ask=fill:0-0
+1798277647.544 session 69 ended: Connection refused (os error 61)
+1798277647.549 session 70 opened, opening ask ask=fill:0-0
+1798277647.549 session 70 ended: Connection refused (os error 61)
+1798277648.566 session 71 opened, opening ask ask=fill:0-0
+1798277648.566 session 71 ended: Connection refused (os error 61)
+1798277648.575 session 72 opened, opening ask ask=fill:0-0
+1798277648.575 session 72 ended: Connection refused (os error 61)
+1798277648.581 session 73 opened, opening ask ask=fill:0-0
+1798277648.588 session 73 ended: Connection refused (os error 61)
+1798277648.589 session 74 opened, opening ask ask=fill:0-0
+1798277648.591 session 74 ended: Connection refused (os error 61)
+1798277648.595 session 75 opened, opening ask ask=fill:0-0
+1798277648.597 session 75 ended: Connection refused (os error 61)
+1798277648.599 session 76 opened, opening ask ask=fill:0-0
+1798277648.602 session 76 ended: Connection refused (os error 61)
+1798277648.608 session 77 opened, opening ask ask=fill:0-0
+1798277648.608 session 77 ended: Connection refused (os error 61)
+1798277649.624 session 78 opened, opening ask ask=fill:0-0
+1798277649.626 session 78 ended: Connection refused (os error 61)
+1798277649.635 session 79 opened, opening ask ask=fill:0-0
+1798277649.640 session 79 ended: Connection refused (os error 61)
+1798277649.641 session 80 opened, opening ask ask=fill:0-0
+1798277649.645 session 80 ended: Connection refused (os error 61)
+1798277649.646 session 81 opened, opening ask ask=fill:0-0
+1798277649.652 session 81 ended: Connection refused (os error 61)
+1798277649.667 session 82 opened, opening ask ask=fill:0-0
+1798277649.667 session 82 ended: Connection refused (os error 61)
+1798277649.708 session 83 opened, opening ask ask=fill:0-0
+1798277649.711 session 83 ended: Connection refused (os error 61)
+1798277649.717 session 84 opened, opening ask ask=fill:0-0
+1798277649.722 session 84 ended: Connection refused (os error 61)
+1798277650.739 session 85 opened, opening ask ask=fill:0-0
+1798277650.746 session 85 ended: Connection refused (os error 61)
+1798277650.753 session 86 opened, opening ask ask=fill:0-0
+1798277650.758 session 86 ended: Connection refused (os error 61)
+1798277650.770 session 87 opened, opening ask ask=fill:0-0
+1798277650.780 session 87 ended: Connection refused (os error 61)
+1798277650.787 session 88 opened, opening ask ask=fill:0-0
+1798277650.796 session 88 ended: Connection refused (os error 61)
+1798277650.798 session 89 opened, opening ask ask=fill:0-0
+1798277650.800 session 89 ended: Connection refused (os error 61)
+1798277650.816 session 90 opened, opening ask ask=fill:0-0
+1798277650.825 session 90 ended: Connection refused (os error 61)
+1798277650.827 session 91 opened, opening ask ask=fill:0-0
+1798277650.835 session 91 ended: Connection refused (os error 61)
+1798277651.843 session 92 opened, opening ask ask=fill:0-0
+1798277651.844 session 92 ended: Connection refused (os error 61)
+1798277651.848 session 93 opened, opening ask ask=fill:0-0
+1798277651.850 session 93 ended: Connection refused (os error 61)
+1798277651.854 session 94 opened, opening ask ask=fill:0-0
+1798277651.854 session 94 ended: Connection refused (os error 61)
+1798277651.861 session 95 opened, opening ask ask=fill:0-0
+1798277651.863 session 95 ended: Connection refused (os error 61)
+1798277651.870 session 96 opened, opening ask ask=fill:0-0
+1798277651.871 session 96 ended: Connection refused (os error 61)
+1798277651.877 session 97 opened, opening ask ask=fill:0-0
+1798277651.879 session 97 ended: Connection refused (os error 61)
+1798277651.890 session 98 opened, opening ask ask=fill:0-0
+1798277651.910 session 98 ended: Connection refused (os error 61)
+1798277652.964 session 99 opened, opening ask ask=fill:0-0
+1798277652.964 session 99 ended: Connection refused (os error 61)
+1798277652.971 session 100 opened, opening ask ask=fill:0-0
+1798277652.973 session 100 ended: Connection refused (os error 61)
+1798277652.977 session 101 opened, opening ask ask=fill:0-0
+1798277652.978 session 101 ended: Connection refused (os error 61)
+1798277652.984 session 102 opened, opening ask ask=fill:0-0
+1798277652.985 session 102 ended: Connection refused (os error 61)
+1798277652.993 session 103 opened, opening ask ask=fill:0-0
+1798277653.000 session 103 ended: Connection refused (os error 61)
+1798277653.005 session 104 opened, opening ask ask=fill:0-0
+1798277653.007 session 104 ended: Connection refused (os error 61)
+1798277653.016 session 105 opened, opening ask ask=fill:0-0
+1798277653.016 session 105 ended: Connection refused (os error 61)
+1798277654.062 session 106 opened, opening ask ask=fill:0-0
+1798277654.078 session 106 ended: Connection refused (os error 61)
+1798277654.133 session 107 opened, opening ask ask=fill:0-0
+1798277654.136 session 107 ended: Connection refused (os error 61)
+1798277654.147 session 108 opened, opening ask ask=fill:0-0
+1798277654.154 session 108 ended: Connection refused (os error 61)
+1798277654.154 session 109 opened, opening ask ask=fill:0-0
+1798277654.156 session 109 ended: Connection refused (os error 61)
+1798277654.162 session 110 opened, opening ask ask=fill:0-0
+1798277654.165 session 110 ended: Connection refused (os error 61)
+1798277654.175 session 111 opened, opening ask ask=fill:0-0
+1798277654.183 session 111 ended: Connection refused (os error 61)
+1798277654.187 session 112 opened, opening ask ask=fill:0-0
+1798277654.264 session 112 ended: Connection refused (os error 61)
+1798277655.238 session 113 opened, opening ask ask=fill:0-0
+1798277655.240 session 113 ended: Connection refused (os error 61)
+1798277655.245 session 114 opened, opening ask ask=fill:0-0
+1798277655.247 session 114 ended: Connection refused (os error 61)
+1798277655.249 session 115 opened, opening ask ask=fill:0-0
+1798277655.251 session 115 ended: Connection refused (os error 61)
+1798277655.256 session 116 opened, opening ask ask=fill:0-0
+1798277655.262 session 116 ended: Connection refused (os error 61)
+1798277655.264 session 117 opened, opening ask ask=fill:0-0
+1798277655.266 session 117 ended: Connection refused (os error 61)
+1798277655.272 session 118 opened, opening ask ask=fill:0-0
+1798277655.277 session 118 ended: Connection refused (os error 61)
+1798277655.281 session 119 opened, opening ask ask=fill:0-0
+1798277655.282 session 119 ended: Connection refused (os error 61)
+1798277656.333 session 120 opened, opening ask ask=fill:0-0
+1798277656.344 session 120 ended: Connection refused (os error 61)
+1798277656.348 session 121 opened, opening ask ask=fill:0-0
+1798277656.352 session 121 ended: Connection refused (os error 61)
+1798277656.358 session 122 opened, opening ask ask=fill:0-0
+1798277656.358 session 122 ended: Connection refused (os error 61)
+1798277656.366 session 123 opened, opening ask ask=fill:0-0
+1798277656.371 session 123 ended: Connection refused (os error 61)
+1798277656.374 session 124 opened, opening ask ask=fill:0-0
+1798277656.375 session 124 ended: Connection refused (os error 61)
+1798277656.378 session 125 opened, opening ask ask=fill:0-0
+1798277656.381 session 125 ended: Connection refused (os error 61)
+1798277656.386 session 126 opened, opening ask ask=fill:0-0
+1798277656.390 session 126 ended: Connection refused (os error 61)
+1798277657.412 session 127 opened, opening ask ask=fill:0-0
+1798277657.416 session 127 ended: Connection refused (os error 61)
+1798277657.426 session 128 opened, opening ask ask=fill:0-0
+1798277657.434 session 128 ended: Connection refused (os error 61)
+1798277657.434 session 129 opened, opening ask ask=fill:0-0
+1798277657.435 session 129 ended: Connection refused (os error 61)
+1798277669.447 session 130 opened, opening ask ask=fill:0-0
+1798277669.477 session 130 ended: Connection refused (os error 61)
+1798277669.477 session 131 opened, opening ask ask=fill:0-0
+1798277669.494 session 131 ended: Connection refused (os error 61)
+1798277669.513 session 132 opened, opening ask ask=fill:0-0
+1798277669.525 session 132 ended: Connection refused (os error 61)
+1798277669.558 session 133 opened, opening ask ask=fill:0-0
+1798277669.559 session 133 ended: Connection refused (os error 61)
+1798277670.587 session 134 opened, opening ask ask=fill:0-0
+1798277670.592 session 134 ended: Connection refused (os error 61)
+1798277670.593 session 135 opened, opening ask ask=fill:0-0
+1798277670.597 session 135 ended: Connection refused (os error 61)
+1798277670.623 session 136 opened, opening ask ask=fill:0-0
+1798277670.626 session 136 ended: Connection refused (os error 61)
+1798277670.636 session 137 opened, opening ask ask=fill:0-0
+1798277670.668 session 137 ended: Connection refused (os error 61)
+1798277670.668 session 138 opened, opening ask ask=fill:0-0
+1798277670.675 session 138 ended: Connection refused (os error 61)
+1798277670.676 session 139 opened, opening ask ask=fill:0-0
+1798277670.676 session 139 ended: Connection refused (os error 61)
+1798277694.687 session 140 opened, opening ask ask=fill:0-0
+1798277694.692 session 140 ended: Connection refused (os error 61)
+1798277695.749 session 141 opened, opening ask ask=fill:0-0
+1798277695.753 session 141 ended: Connection refused (os error 61)
+1798277695.766 session 142 opened, opening ask ask=fill:0-0
+1798277695.778 session 142 ended: Connection refused (os error 61)
+1798277695.781 session 143 opened, opening ask ask=fill:0-0
+1798277695.782 session 143 ended: Connection refused (os error 61)
+1798277695.791 session 144 opened, opening ask ask=fill:0-0
+1798277695.795 session 144 ended: Connection refused (os error 61)
+1798277695.824 session 145 opened, opening ask ask=fill:0-0
+1798277695.825 session 145 ended: Connection refused (os error 61)
+1798277695.862 session 146 opened, opening ask ask=fill:0-0
+1798277695.953 session 146 ended: Connection refused (os error 61)
+1798277695.962 session 147 opened, opening ask ask=fill:0-0
+1798277695.977 session 147 ended: Connection refused (os error 61)
+1798277696.995 session 148 opened, opening ask ask=fill:0-0
+1798277697.001 session 148 ended: Connection refused (os error 61)
+1798277697.002 session 149 opened, opening ask ask=fill:0-0
+1798277697.007 session 149 ended: Connection refused (os error 61)
+1798277697.009 session 150 opened, opening ask ask=fill:0-0
+1798277697.014 session 150 ended: Connection refused (os error 61)
+1798277697.016 session 151 opened, opening ask ask=fill:0-0
+1798277697.017 session 151 ended: Connection refused (os error 61)
+1798277697.023 session 152 opened, opening ask ask=fill:0-0
+1798277697.028 session 152 ended: Connection refused (os error 61)
+1798277697.032 session 153 opened, opening ask ask=fill:0-0
+1798277697.032 session 153 ended: Connection refused (os error 61)
+1798277697.039 session 154 opened, opening ask ask=fill:0-0
+1798277697.042 session 154 ended: Connection refused (os error 61)
+1798277698.049 session 155 opened, opening ask ask=fill:0-0
+1798277698.052 session 155 ended: Connection refused (os error 61)
+1798277698.055 session 156 opened, opening ask ask=fill:0-0
+1798277698.056 session 156 ended: Connection refused (os error 61)
+1798277698.062 session 157 opened, opening ask ask=fill:0-0
+1798277698.074 session 157 ended: Connection refused (os error 61)
+1798277698.074 session 158 opened, opening ask ask=fill:0-0
+1798277698.077 session 158 ended: Connection refused (os error 61)
+1798277698.083 session 159 opened, opening ask ask=fill:0-0
+1798277698.090 session 159 ended: Connection refused (os error 61)
+1798277698.090 session 160 opened, opening ask ask=fill:0-0
+1798277698.106 session 160 ended: Connection refused (os error 61)
+1798277698.109 session 161 opened, opening ask ask=fill:0-0
+1798277698.114 session 161 ended: Connection refused (os error 61)
+1798277699.134 session 162 opened, opening ask ask=fill:0-0
+1798277699.141 session 162 ended: Connection refused (os error 61)
+1798277699.144 session 163 opened, opening ask ask=fill:0-0
+1798277699.170 session 163 ended: Connection refused (os error 61)
+1798277699.173 session 164 opened, opening ask ask=fill:0-0
+1798277699.173 session 164 ended: Connection refused (os error 61)
+1798277699.180 session 165 opened, opening ask ask=fill:0-0
+1798277699.182 session 165 ended: Connection refused (os error 61)
+1798277699.190 session 166 opened, opening ask ask=fill:0-0
+1798277699.190 session 166 ended: Connection refused (os error 61)
+1798277699.194 session 167 opened, opening ask ask=fill:0-0
+1798277699.196 session 167 ended: Connection refused (os error 61)
+1798277699.200 session 168 opened, opening ask ask=fill:0-0
+1798277699.203 session 168 ended: Connection refused (os error 61)
+1798277700.262 session 169 opened, opening ask ask=fill:0-0
+1798277700.262 session 169 ended: Connection refused (os error 61)
+1798277700.313 session 170 opened, opening ask ask=fill:0-0
+1798277700.313 session 170 ended: Connection refused (os error 61)
+1798277700.320 session 171 opened, opening ask ask=fill:0-0
+1798277700.326 session 171 ended: Connection refused (os error 61)
+1798277700.330 session 172 opened, opening ask ask=fill:0-0
+1798277700.338 session 172 ended: Connection refused (os error 61)
+1798277700.341 session 173 opened, opening ask ask=fill:0-0
+1798277700.346 session 173 ended: Connection refused (os error 61)
+1798277700.348 session 174 opened, opening ask ask=fill:0-0
+1798277700.350 session 174 ended: Connection refused (os error 61)
+1798277700.368 session 175 opened, opening ask ask=fill:0-0
+1798277700.376 session 175 ended: Connection refused (os error 61)
+1798277701.388 session 176 opened, opening ask ask=fill:0-0
+1798277701.388 session 176 ended: Connection refused (os error 61)
+1798277701.396 session 177 opened, opening ask ask=fill:0-0
+1798277701.397 session 177 ended: Connection refused (os error 61)
+1798277701.403 session 178 opened, opening ask ask=fill:0-0
+1798277701.403 session 178 ended: Connection refused (os error 61)
+1798277701.412 session 179 opened, opening ask ask=fill:0-0
+1798277701.413 session 179 ended: Connection refused (os error 61)
+1798277701.420 session 180 opened, opening ask ask=fill:0-0
+1798277701.420 session 180 ended: Connection refused (os error 61)
+1798277701.427 session 181 opened, opening ask ask=fill:0-0
+1798277701.427 session 181 ended: Connection refused (os error 61)
+1798277701.435 session 182 opened, opening ask ask=fill:0-0
+1798277701.439 session 182 ended: Connection refused (os error 61)
+1798277702.452 session 183 opened, opening ask ask=fill:0-0
+1798277702.480 session 183 ended: Connection refused (os error 61)
+1798277702.623 session 184 opened, opening ask ask=fill:0-0
+1798277702.659 session 184 ended: Connection refused (os error 61)
+1798277702.666 session 185 opened, opening ask ask=fill:0-0
+1798277702.707 session 185 ended: Connection refused (os error 61)
+1798277702.833 session 186 opened, opening ask ask=fill:0-0
+1798277702.961 session 186 ended: Connection refused (os error 61)
+1798277702.964 session 187 opened, opening ask ask=fill:0-0
+1798277702.997 session 187 ended: Connection refused (os error 61)
+1798277702.999 session 188 opened, opening ask ask=fill:0-0
+1798277703.007 session 188 ended: Connection refused (os error 61)
+1798277703.009 session 189 opened, opening ask ask=fill:0-0
+1798277703.051 session 189 ended: Connection refused (os error 61)
+1798277704.046 session 190 opened, opening ask ask=fill:0-0
+1798277704.051 session 190 ended: Connection refused (os error 61)
+1798277704.056 session 191 opened, opening ask ask=fill:0-0
+1798277704.100 session 191 ended: Connection refused (os error 61)
+1798277704.102 session 192 opened, opening ask ask=fill:0-0
+1798277704.139 session 192 ended: Connection refused (os error 61)
+1798277704.141 session 193 opened, opening ask ask=fill:0-0
+1798277704.147 session 193 ended: Connection refused (os error 61)
+1798277704.192 session 194 opened, opening ask ask=fill:0-0
+1798277704.271 session 194 ended: Connection refused (os error 61)
+1798277704.271 session 195 opened, opening ask ask=fill:0-0
+1798277704.271 session 195 ended: Connection refused (os error 61)
+1798277704.375 session 196 opened, opening ask ask=fill:0-0
+1798277704.375 session 196 ended: Connection refused (os error 61)
+1798277753.746 session 197 opened, opening ask ask=fill:0-0
+1798277753.750 session 197 ended: Connection refused (os error 61)
+1798277753.795 session 198 opened, opening ask ask=fill:0-0
+1798277753.827 session 198 ended: Connection refused (os error 61)
+1798277753.829 session 199 opened, opening ask ask=fill:0-0
+1798277753.840 session 199 ended: Connection refused (os error 61)
+1798277753.841 session 200 opened, opening ask ask=fill:0-0
+1798277753.886 session 200 ended: Connection refused (os error 61)
+1798277754.026 session 201 opened, opening ask ask=fill:0-0
+1798277754.041 session 201 ended: Connection refused (os error 61)
+1798277754.041 session 202 opened, opening ask ask=fill:0-0
+1798277754.046 session 202 ended: Connection refused (os error 61)
+1798277754.060 session 203 opened, opening ask ask=fill:0-0
+1798277754.087 session 203 ended: Connection refused (os error 61)
+1798277755.095 session 204 opened, opening ask ask=fill:0-0
+1798277755.097 session 204 ended: Connection refused (os error 61)
+1798277755.111 session 205 opened, opening ask ask=fill:0-0
+1798277755.119 session 205 ended: Connection refused (os error 61)
+1798277755.119 session 206 opened, opening ask ask=fill:0-0
+1798277755.121 session 206 ended: Connection refused (os error 61)
+1798277755.204 session 207 opened, opening ask ask=fill:0-0
+1798277755.208 session 207 ended: Connection refused (os error 61)
+1798277755.238 session 208 opened, opening ask ask=fill:0-0
+1798277755.240 session 208 ended: Connection refused (os error 61)
+1798277755.249 session 209 opened, opening ask ask=fill:0-0
+1798277755.249 session 209 ended: Connection refused (os error 61)
+1798277755.253 session 210 opened, opening ask ask=fill:0-0
+1798277755.264 session 210 ended: Connection refused (os error 61)
+1798277783.207 session 212 opened, opening ask ask=fill:0-0
+1798277783.217 session 212 ended: Connection refused (os error 61)
+1798277783.216 session 211 opened, opening ask ask=fill:0-0
+1798277783.262 session 211 ended: Connection refused (os error 61)
+1798277784.409 session 213 opened, opening ask ask=fill:0-0
+1798277784.412 session 213 ended: Connection refused (os error 61)
+1798277784.422 session 214 opened, opening ask ask=fill:0-0
+1798277784.432 session 214 ended: Connection refused (os error 61)
+1798277784.441 session 215 opened, opening ask ask=fill:0-0
+1798277784.443 session 215 ended: Connection refused (os error 61)
+1798277784.460 session 216 opened, opening ask ask=fill:0-0
+1798277784.462 session 216 ended: Connection refused (os error 61)
+1798277784.502 session 217 opened, opening ask ask=fill:0-0
+1798277784.544 session 217 ended: Connection refused (os error 61)
+1798277784.544 session 218 opened, opening ask ask=fill:0-0
+1798277784.554 session 218 ended: Connection refused (os error 61)
+1798277785.382 session 219 opened, opening ask ask=fill:27-27
+1798277785.389 session 219 ended: Connection refused (os error 61)
+1798277785.397 session 220 opened, opening ask ask=fill:27-27
+1798277785.398 session 220 ended: Connection refused (os error 61)
+1798277785.414 session 221 opened, opening ask ask=fill:27-27
+1798277785.414 session 221 ended: Connection refused (os error 61)
+1798277785.428 session 222 opened, opening ask ask=fill:27-27
+1798277785.455 session 222 ended: Connection refused (os error 61)
+1798277785.457 session 223 opened, opening ask ask=fill:27-27
+1798277785.465 session 223 ended: Connection refused (os error 61)
+1798277785.471 session 224 opened, opening ask ask=fill:27-27
+1798277785.480 session 224 ended: Connection refused (os error 61)
+1798277785.488 session 225 opened, opening ask ask=fill:27-27
+1798277785.491 session 225 ended: Connection refused (os error 61)
+1798277785.570 session 226 opened, opening ask ask=fill:27-27
+1798277785.573 session 226 ended: Connection refused (os error 61)
+1798277785.579 session 227 opened, opening ask ask=fill:27-27
+1798277785.580 session 227 ended: Connection refused (os error 61)
+1798277785.590 session 228 opened, opening ask ask=fill:27-27
+1798277785.628 session 228 ended: Connection refused (os error 61)
+1798277785.631 session 229 opened, opening ask ask=fill:27-27
+1798277785.636 session 229 ended: Connection refused (os error 61)
+1798277785.636 session 230 opened, opening ask ask=fill:27-27
+1798277785.642 session 230 ended: Connection refused (os error 61)
+1798277785.644 session 231 opened, opening ask ask=fill:27-27
+1798277785.646 session 231 ended: Connection refused (os error 61)
+1798277785.654 session 232 opened, opening ask ask=fill:27-27
+1798277785.658 session 232 ended: Connection refused (os error 61)
+1798277786.668 session 233 opened, opening ask ask=fill:27-27
+1798277786.675 session 233 ended: Connection refused (os error 61)
+1798277786.675 session 234 opened, opening ask ask=fill:27-27
+1798277786.678 session 234 ended: Connection refused (os error 61)
+1798277786.686 session 235 opened, opening ask ask=fill:27-27
+1798277786.688 session 235 ended: Connection refused (os error 61)
+1798277786.695 session 236 opened, opening ask ask=fill:27-27
+1798277786.698 session 236 ended: Connection refused (os error 61)
+1798277786.724 session 237 opened, opening ask ask=fill:27-27
+1798277786.728 session 237 ended: Connection refused (os error 61)
+1798277786.738 session 238 opened, opening ask ask=fill:27-27
+1798277786.741 session 238 ended: Connection refused (os error 61)
+1798277786.749 session 239 opened, opening ask ask=fill:27-27
+1798277786.756 session 239 ended: Connection refused (os error 61)
+1798277787.761 session 240 opened, opening ask ask=fill:27-27
+1798277787.765 session 240 ended: Connection refused (os error 61)
+1798277787.768 session 241 opened, opening ask ask=fill:27-27
+1798277787.772 session 241 ended: Connection refused (os error 61)
+1798277787.775 session 242 opened, opening ask ask=fill:27-27
+1798277787.777 session 242 ended: Connection refused (os error 61)
+1798277787.783 session 243 opened, opening ask ask=fill:27-27
+1798277787.785 session 243 ended: Connection refused (os error 61)
+1798277787.788 session 244 opened, opening ask ask=fill:27-27
+1798277787.791 session 244 ended: Connection refused (os error 61)
+1798277787.799 session 245 opened, opening ask ask=fill:27-27
+1798277787.799 session 245 ended: Connection refused (os error 61)
+1798277787.807 session 246 opened, opening ask ask=fill:27-27
+1798277787.808 session 246 ended: Connection refused (os error 61)
+1798277788.828 session 247 opened, opening ask ask=fill:27-27
+1798277788.832 session 247 ended: Connection refused (os error 61)
+1798277788.835 session 248 opened, opening ask ask=fill:27-27
+1798277788.835 session 248 ended: Connection refused (os error 61)
+1798277788.843 session 249 opened, opening ask ask=fill:27-27
+1798277788.845 session 249 ended: Connection refused (os error 61)
+1798277788.848 session 250 opened, opening ask ask=fill:27-27
+1798277788.853 session 250 ended: Connection refused (os error 61)
+1798277788.863 session 251 opened, opening ask ask=fill:27-27
+1798277788.871 session 251 ended: Connection refused (os error 61)
+1798277788.880 session 252 opened, opening ask ask=fill:27-27
+1798277788.890 session 252 ended: Connection refused (os error 61)
+1798277788.892 session 253 opened, opening ask ask=fill:27-27
+1798277788.895 session 253 ended: Connection refused (os error 61)
+1798277789.924 session 254 opened, opening ask ask=fill:27-27
+1798277789.934 session 254 ended: Connection refused (os error 61)
+1798277789.936 session 255 opened, opening ask ask=fill:27-27
+1798277789.942 session 255 ended: Connection refused (os error 61)
+1798277789.943 session 256 opened, opening ask ask=fill:27-27
+1798277789.944 session 256 ended: Connection refused (os error 61)
+1798277789.952 session 257 opened, opening ask ask=fill:27-27
+1798277789.952 session 257 ended: Connection refused (os error 61)
+1798277789.958 session 258 opened, opening ask ask=fill:27-27
+1798277789.960 session 258 ended: Connection refused (os error 61)
+1798277789.965 session 259 opened, opening ask ask=fill:27-27
+1798277789.965 session 259 ended: Connection refused (os error 61)
+1798277789.971 session 260 opened, opening ask ask=fill:27-27
+1798277789.972 session 260 ended: Connection refused (os error 61)
+1798277790.991 session 261 opened, opening ask ask=fill:27-27
+1798277790.993 session 261 ended: Connection refused (os error 61)
+1798277791.001 session 262 opened, opening ask ask=fill:27-27
+1798277791.002 session 262 ended: Connection refused (os error 61)
+1798277791.010 session 263 opened, opening ask ask=fill:27-27
+1798277791.011 session 263 ended: Connection refused (os error 61)
+1798277791.017 session 264 opened, opening ask ask=fill:27-27
+1798277791.018 session 264 ended: Connection refused (os error 61)
+1798277791.021 session 265 opened, opening ask ask=fill:27-27
+1798277791.024 session 265 ended: Connection refused (os error 61)
+1798277791.025 session 266 opened, opening ask ask=fill:27-27
+1798277791.029 session 266 ended: Connection refused (os error 61)
+1798277791.030 session 267 opened, opening ask ask=fill:27-27
+1798277791.032 session 267 ended: Connection refused (os error 61)
+1798277792.067 session 268 opened, opening ask ask=fill:27-27
+1798277792.079 session 268 ended: Connection refused (os error 61)
+1798277792.084 session 269 opened, opening ask ask=fill:27-27
+1798277792.088 session 269 ended: Connection refused (os error 61)
+1798277792.114 session 270 opened, opening ask ask=fill:27-27
+1798277792.116 session 270 ended: Connection refused (os error 61)
+1798277792.123 session 271 opened, opening ask ask=fill:27-27
+1798277792.123 session 271 ended: Connection refused (os error 61)
+1798277792.131 session 272 opened, opening ask ask=fill:27-27
+1798277792.133 session 272 ended: Connection refused (os error 61)
+1798277792.142 session 273 opened, opening ask ask=fill:27-27
+1798277792.142 session 273 ended: Connection refused (os error 61)
+1798277792.148 session 274 opened, opening ask ask=fill:27-27
+1798277792.148 session 274 ended: Connection refused (os error 61)
+1798277793.168 session 275 opened, opening ask ask=fill:27-27
+1798277793.172 session 275 ended: Connection refused (os error 61)
+1798277793.177 session 276 opened, opening ask ask=fill:27-27
+1798277793.177 session 276 ended: Connection refused (os error 61)
+1798277793.184 session 277 opened, opening ask ask=fill:27-27
+1798277793.188 session 277 ended: Connection refused (os error 61)
+1798277793.192 session 278 opened, opening ask ask=fill:27-27
+1798277793.193 session 278 ended: Connection refused (os error 61)
+1798277793.199 session 279 opened, opening ask ask=fill:27-27
+1798277793.200 session 279 ended: Connection refused (os error 61)
+1798277793.209 session 280 opened, opening ask ask=fill:27-27
+1798277793.216 session 280 ended: Connection refused (os error 61)
+1798277793.217 session 281 opened, opening ask ask=fill:27-27
+1798277793.217 session 281 ended: Connection refused (os error 61)
+1798277794.239 session 282 opened, opening ask ask=fill:27-27
+1798277794.241 session 282 ended: Connection refused (os error 61)
+1798277794.257 session 283 opened, opening ask ask=fill:27-27
+1798277794.286 session 283 ended: Connection refused (os error 61)
+1798277794.288 session 284 opened, opening ask ask=fill:27-27
+1798277794.291 session 284 ended: Connection refused (os error 61)
+1798277794.295 session 285 opened, opening ask ask=fill:27-27
+1798277794.298 session 285 ended: Connection refused (os error 61)
+1798277794.300 session 286 opened, opening ask ask=fill:27-27
+1798277794.301 session 286 ended: Connection refused (os error 61)
+1798277794.304 session 287 opened, opening ask ask=fill:27-27
+1798277794.305 session 287 ended: Connection refused (os error 61)
+1798277794.311 session 288 opened, opening ask ask=fill:27-27
+1798277794.311 session 288 ended: Connection refused (os error 61)
+1798277892.273 session 289 opened, opening ask ask=fill:0-55
+1798277892.279 session 289 ended: Connection refused (os error 61)
+1798277892.312 session 290 opened, opening ask ask=fill:0-55
+1798277892.340 session 290 ended: Connection refused (os error 61)
+1798277892.346 session 291 opened, opening ask ask=fill:0-55
+1798277892.349 session 291 ended: Connection refused (os error 61)
+1798277892.362 session 292 opened, opening ask ask=fill:0-55
+1798277892.413 session 292 ended: Connection refused (os error 61)
+1798277892.414 session 293 opened, opening ask ask=fill:0-55
+1798277892.421 session 293 ended: Connection refused (os error 61)
+1798277892.424 session 294 opened, opening ask ask=fill:0-55
+1798277892.426 session 294 ended: Connection refused (os error 61)
+1798277892.439 session 295 opened, opening ask ask=fill:0-55
+1798277892.451 session 295 ended: Connection refused (os error 61)
+1798277893.462 session 296 opened, opening ask ask=fill:0-55
+1798277893.463 session 296 ended: Connection refused (os error 61)
+1798277893.468 session 297 opened, opening ask ask=fill:0-55
+1798277893.471 session 297 ended: Connection refused (os error 61)
+1798277893.474 session 298 opened, opening ask ask=fill:0-55
+1798277893.477 session 298 ended: Connection refused (os error 61)
+1798277893.478 session 299 opened, opening ask ask=fill:0-55
+1798277893.479 session 299 ended: Connection refused (os error 61)
+1798277893.507 session 300 opened, opening ask ask=fill:0-55
+1798277893.518 session 300 ended: Connection refused (os error 61)
+1798277893.520 session 301 opened, opening ask ask=fill:0-55
+1798277893.542 session 301 ended: Connection refused (os error 61)
+1798277893.542 session 302 opened, opening ask ask=fill:0-55
+1798277893.544 session 302 ended: Connection refused (os error 61)
+1798277894.562 session 303 opened, opening ask ask=fill:0-55
+1798277894.568 session 303 ended: Connection refused (os error 61)
+1798277894.572 session 304 opened, opening ask ask=fill:0-55
+1798277894.580 session 304 ended: Connection refused (os error 61)
+1798277894.581 session 305 opened, opening ask ask=fill:0-55
+1798277894.583 session 305 ended: Connection refused (os error 61)
+1798277894.591 session 306 opened, opening ask ask=fill:0-55
+1798277894.600 session 306 ended: Connection refused (os error 61)
+1798277894.601 session 307 opened, opening ask ask=fill:0-55
+1798277894.606 session 307 ended: Connection refused (os error 61)
+1798277894.608 session 308 opened, opening ask ask=fill:0-55
+1798277894.610 session 308 ended: Connection refused (os error 61)
+1798277894.616 session 309 opened, opening ask ask=fill:0-55
+1798277894.619 session 309 ended: Connection refused (os error 61)
+1798277895.636 session 310 opened, opening ask ask=fill:0-55
+1798277895.637 session 310 ended: Connection refused (os error 61)
+1798277895.643 session 311 opened, opening ask ask=fill:0-55
+1798277895.644 session 311 ended: Connection refused (os error 61)
+1798277895.652 session 312 opened, opening ask ask=fill:0-55
+1798277895.653 session 312 ended: Connection refused (os error 61)
+1798277895.659 session 313 opened, opening ask ask=fill:0-55
+1798277895.661 session 313 ended: Connection refused (os error 61)
+1798277895.667 session 314 opened, opening ask ask=fill:0-55
+1798277895.670 session 314 ended: Connection refused (os error 61)
+1798277895.673 session 315 opened, opening ask ask=fill:0-55
+1798277895.677 session 315 ended: Connection refused (os error 61)
+1798277895.682 session 316 opened, opening ask ask=fill:0-55
+1798277895.682 session 316 ended: Connection refused (os error 61)
+1798277896.705 session 317 opened, opening ask ask=fill:0-55
+1798277896.707 session 317 ended: Connection refused (os error 61)
+1798277896.718 session 318 opened, opening ask ask=fill:0-55
+1798277896.720 session 318 ended: Connection refused (os error 61)
+1798277896.729 session 319 opened, opening ask ask=fill:0-55
+1798277896.730 session 319 ended: Connection refused (os error 61)
+1798277896.737 session 320 opened, opening ask ask=fill:0-55
+1798277896.737 session 320 ended: Connection refused (os error 61)
+1798277896.748 session 321 opened, opening ask ask=fill:0-55
+1798277896.749 session 321 ended: Connection refused (os error 61)
+1798277896.757 session 322 opened, opening ask ask=fill:0-55
+1798277896.759 session 322 ended: Connection refused (os error 61)
+1798277896.765 session 323 opened, opening ask ask=fill:0-55
+1798277896.767 session 323 ended: Connection refused (os error 61)
+1798277897.784 session 324 opened, opening ask ask=fill:0-55
+1798277897.786 session 324 ended: Connection refused (os error 61)
+1798277897.793 session 325 opened, opening ask ask=fill:0-55
+1798277897.793 session 325 ended: Connection refused (os error 61)
+1798277897.799 session 326 opened, opening ask ask=fill:0-55
+1798277897.801 session 326 ended: Connection refused (os error 61)
+1798277897.803 session 327 opened, opening ask ask=fill:0-55
+1798277897.806 session 327 ended: Connection refused (os error 61)
+1798277897.807 session 328 opened, opening ask ask=fill:0-55
+1798277897.807 session 328 ended: Connection refused (os error 61)
+1798277897.811 session 329 opened, opening ask ask=fill:0-55
+1798277897.816 session 329 ended: Connection refused (os error 61)
+1798277897.818 session 330 opened, opening ask ask=fill:0-55
+1798277897.818 session 330 ended: Connection refused (os error 61)
+1798277898.834 session 331 opened, opening ask ask=fill:0-55
+1798277898.843 session 331 ended: Connection refused (os error 61)
+1798277898.860 session 332 opened, opening ask ask=fill:0-55
+1798277898.871 session 332 ended: Connection refused (os error 61)
+1798277898.873 session 333 opened, opening ask ask=fill:0-55
+1798277898.875 session 333 ended: Connection refused (os error 61)
+1798277898.878 session 334 opened, opening ask ask=fill:0-55
+1798277898.880 session 334 ended: Connection refused (os error 61)
+1798277898.887 session 335 opened, opening ask ask=fill:0-55
+1798277898.887 session 335 ended: Connection refused (os error 61)
+1798277898.896 session 336 opened, opening ask ask=fill:0-55
+1798277898.898 session 336 ended: Connection refused (os error 61)
+1798277898.903 session 337 opened, opening ask ask=fill:0-55
+1798277898.904 session 337 ended: Connection refused (os error 61)
+1798277899.922 session 338 opened, opening ask ask=fill:0-55
+1798277899.923 session 338 ended: Connection refused (os error 61)
+1798277899.929 session 339 opened, opening ask ask=fill:0-55
+1798277899.935 session 339 ended: Connection refused (os error 61)
+1798277899.942 session 340 opened, opening ask ask=fill:0-55
+1798277899.942 session 340 ended: Connection refused (os error 61)
+1798277899.950 session 341 opened, opening ask ask=fill:0-55
+1798277899.950 session 341 ended: Connection refused (os error 61)
+1798277899.955 session 342 opened, opening ask ask=fill:0-55
+1798277899.955 session 342 ended: Connection refused (os error 61)
+1798277899.961 session 343 opened, opening ask ask=fill:0-55
+1798277899.962 session 343 ended: Connection refused (os error 61)
+1798277899.973 session 344 opened, opening ask ask=fill:0-55
+1798277899.974 session 344 ended: Connection refused (os error 61)
+1798277900.995 session 345 opened, opening ask ask=fill:0-55
+1798277900.997 session 345 ended: Connection refused (os error 61)
+1798277901.000 session 346 opened, opening ask ask=fill:0-55
+1798277901.000 session 346 ended: Connection refused (os error 61)
+1798277901.004 session 347 opened, opening ask ask=fill:0-55
+1798277901.005 session 347 ended: Connection refused (os error 61)
+1798277901.009 session 348 opened, opening ask ask=fill:0-55
+1798277901.010 session 348 ended: Connection refused (os error 61)
+1798277901.013 session 349 opened, opening ask ask=fill:0-55
+1798277901.017 session 349 ended: Connection refused (os error 61)
+1798277901.018 session 350 opened, opening ask ask=fill:0-55
+1798277901.019 session 350 ended: Connection refused (os error 61)
+1798277901.025 session 351 opened, opening ask ask=fill:0-55
+1798277901.025 session 351 ended: Connection refused (os error 61)
+1798277902.055 session 352 opened, opening ask ask=fill:0-55
+1798277902.064 session 352 ended: Connection refused (os error 61)
+1798277902.067 session 353 opened, opening ask ask=fill:0-55
+1798277902.078 session 353 ended: Connection refused (os error 61)
+1798277902.084 session 354 opened, opening ask ask=fill:0-55
+1798277902.084 session 354 ended: Connection refused (os error 61)
+1798277902.088 session 355 opened, opening ask ask=fill:0-55
+1798277902.089 session 355 ended: Connection refused (os error 61)
+1798277902.096 session 356 opened, opening ask ask=fill:0-55
+1798277902.096 session 356 ended: Connection refused (os error 61)
+1798277902.103 session 357 opened, opening ask ask=fill:0-55
+1798277902.106 session 357 ended: Connection refused (os error 61)
+1798277902.110 session 358 opened, opening ask ask=fill:0-55
+1798277902.110 session 358 ended: Connection refused (os error 61)
+1798277903.134 session 359 opened, opening ask ask=fill:0-55
+1798277903.139 session 359 ended: Connection refused (os error 61)
+1798277903.144 session 360 opened, opening ask ask=fill:0-55
+1798277903.145 session 360 ended: Connection refused (os error 61)
+1798277903.155 session 361 opened, opening ask ask=fill:0-55
+1798277903.163 session 361 ended: Connection refused (os error 61)
+1798277903.168 session 362 opened, opening ask ask=fill:0-55
+1798277903.175 session 362 ended: Connection refused (os error 61)
+1798277903.183 session 363 opened, opening ask ask=fill:0-55
+1798277903.184 session 363 ended: Connection refused (os error 61)
+1798277903.189 session 364 opened, opening ask ask=fill:0-55
+1798277903.193 session 364 ended: Connection refused (os error 61)
+1798277903.193 session 365 opened, opening ask ask=fill:0-55
+1798277903.198 session 365 ended: Connection refused (os error 61)
+1798277904.213 session 366 opened, opening ask ask=fill:0-55
+1798277904.219 session 366 ended: Connection refused (os error 61)
+1798277904.221 session 367 opened, opening ask ask=fill:0-55
+1798277904.222 session 367 ended: Connection refused (os error 61)
+1798277904.227 session 368 opened, opening ask ask=fill:0-55
+1798277904.230 session 368 ended: Connection refused (os error 61)
+1798277904.236 session 369 opened, opening ask ask=fill:0-55
+1798277904.236 session 369 ended: Connection refused (os error 61)
+1798277904.251 session 370 opened, opening ask ask=fill:0-55
+1798277904.256 session 370 ended: Connection refused (os error 61)
+1798277904.260 session 371 opened, opening ask ask=fill:0-55
+1798277904.262 session 371 ended: Connection refused (os error 61)
+1798277904.266 session 372 opened, opening ask ask=fill:0-55
+1798277904.269 session 372 ended: Connection refused (os error 61)
+1798277905.287 session 373 opened, opening ask ask=fill:0-55
+1798277905.287 session 373 ended: Connection refused (os error 61)
+1798277905.294 session 374 opened, opening ask ask=fill:0-55
+1798277905.295 session 374 ended: Connection refused (os error 61)
+1798277905.308 session 375 opened, opening ask ask=fill:0-55
+1798277905.315 session 375 ended: Connection refused (os error 61)
+1798277905.317 session 376 opened, opening ask ask=fill:0-55
+1798277905.344 session 376 ended: Connection refused (os error 61)
+1798277905.344 session 377 opened, opening ask ask=fill:0-55
+1798277905.345 session 377 ended: Connection refused (os error 61)
+1798277905.367 session 378 opened, opening ask ask=fill:0-55
+1798277905.367 session 378 ended: Connection refused (os error 61)
+1798277905.372 session 379 opened, opening ask ask=fill:0-55
+1798277905.377 session 379 ended: Connection refused (os error 61)
+1798277906.433 session 380 opened, opening ask ask=fill:0-55
+1798277906.434 session 380 ended: Connection refused (os error 61)
+1798277906.440 session 381 opened, opening ask ask=fill:0-55
+1798277906.446 session 381 ended: Connection refused (os error 61)
+1798277906.448 session 382 opened, opening ask ask=fill:0-55
+1798277906.449 session 382 ended: Connection refused (os error 61)
+1798277906.454 session 383 opened, opening ask ask=fill:0-55
+1798277906.457 session 383 ended: Connection refused (os error 61)
+1798277906.465 session 384 opened, opening ask ask=fill:0-55
+1798277906.467 session 384 ended: Connection refused (os error 61)
+1798277906.473 session 385 opened, opening ask ask=fill:0-55
+1798277906.474 session 385 ended: Connection refused (os error 61)
+1798277906.479 session 386 opened, opening ask ask=fill:0-55
+1798277906.480 session 386 ended: Connection refused (os error 61)
+1798277907.503 session 387 opened, opening ask ask=fill:0-55
+1798277907.506 session 387 ended: Connection refused (os error 61)
+1798277907.514 session 388 opened, opening ask ask=fill:0-55
+1798277907.517 session 388 ended: Connection refused (os error 61)
+1798277907.524 session 389 opened, opening ask ask=fill:0-55
+1798277907.527 session 389 ended: Connection refused (os error 61)
+1798277907.535 session 390 opened, opening ask ask=fill:0-55
+1798277907.536 session 390 ended: Connection refused (os error 61)
+1798277907.543 session 391 opened, opening ask ask=fill:0-55
+1798277907.544 session 391 ended: Connection refused (os error 61)
+1798277907.552 session 392 opened, opening ask ask=fill:0-55
+1798277907.557 session 392 ended: Connection refused (os error 61)
+1798277907.560 session 393 opened, opening ask ask=fill:0-55
+1798277907.562 session 393 ended: Connection refused (os error 61)
+1798277908.584 session 394 opened, opening ask ask=fill:0-55
+1798277908.586 session 394 ended: Connection refused (os error 61)
+1798277908.597 session 395 opened, opening ask ask=fill:0-55
+1798277908.599 session 395 ended: Connection refused (os error 61)
+1798277908.605 session 396 opened, opening ask ask=fill:0-55
+1798277908.608 session 396 ended: Connection refused (os error 61)
+1798277908.613 session 397 opened, opening ask ask=fill:0-55
+1798277908.615 session 397 ended: Connection refused (os error 61)
+1798277908.643 session 398 opened, opening ask ask=fill:0-55
+1798277908.644 session 398 ended: Connection refused (os error 61)
+1798277908.652 session 399 opened, opening ask ask=fill:0-55
+1798277908.657 session 399 ended: Connection refused (os error 61)
+1798277908.657 session 400 opened, opening ask ask=fill:0-55
+1798277908.659 session 400 ended: Connection refused (os error 61)
+1798277909.678 session 401 opened, opening ask ask=fill:0-55
+1798277909.679 session 401 ended: Connection refused (os error 61)
+1798277909.687 session 402 opened, opening ask ask=fill:0-55
+1798277909.700 session 402 ended: Connection refused (os error 61)
+1798277909.709 session 403 opened, opening ask ask=fill:0-55
+1798277909.720 session 403 ended: Connection refused (os error 61)
+1798277909.720 session 404 opened, opening ask ask=fill:0-55
+1798277909.722 session 404 ended: Connection refused (os error 61)
+1798277909.726 session 405 opened, opening ask ask=fill:0-55
+1798277909.727 session 405 ended: Connection refused (os error 61)
+1798277909.733 session 406 opened, opening ask ask=fill:0-55
+1798277909.733 session 406 ended: Connection refused (os error 61)
+1798277909.738 session 407 opened, opening ask ask=fill:0-55
+1798277909.740 session 407 ended: Connection refused (os error 61)
+1798277910.790 session 408 opened, opening ask ask=fill:0-55
+1798277910.798 session 408 ended: Connection refused (os error 61)
+1798277910.799 session 409 opened, opening ask ask=fill:0-55
+1798277910.799 session 409 ended: Connection refused (os error 61)
+1798277910.807 session 410 opened, opening ask ask=fill:0-55
+1798277910.807 session 410 ended: Connection refused (os error 61)
+1798277910.817 session 411 opened, opening ask ask=fill:0-55
+1798277910.820 session 411 ended: Connection refused (os error 61)
+1798277910.842 session 412 opened, opening ask ask=fill:0-55
+1798277910.843 session 412 ended: Connection refused (os error 61)
+1798277910.847 session 413 opened, opening ask ask=fill:0-55
+1798277910.853 session 413 ended: Connection refused (os error 61)
+1798277910.856 session 414 opened, opening ask ask=fill:0-55
+1798277910.857 session 414 ended: Connection refused (os error 61)
+1798277911.871 session 415 opened, opening ask ask=fill:0-55
+1798277911.876 session 415 ended: Connection refused (os error 61)
+1798277911.878 session 416 opened, opening ask ask=fill:0-55
+1798277911.880 session 416 ended: Connection refused (os error 61)
+1798277911.885 session 417 opened, opening ask ask=fill:0-55
+1798277911.885 session 417 ended: Connection refused (os error 61)
+1798277911.890 session 418 opened, opening ask ask=fill:0-55
+1798277911.898 session 418 ended: Connection refused (os error 61)
+1798277911.899 session 419 opened, opening ask ask=fill:0-55
+1798277911.903 session 419 ended: Connection refused (os error 61)
+1798277911.903 session 420 opened, opening ask ask=fill:0-55
+1798277911.907 session 420 ended: Connection refused (os error 61)
+1798277911.907 session 421 opened, opening ask ask=fill:0-55
+1798277911.910 session 421 ended: Connection refused (os error 61)
+1798277912.925 session 422 opened, opening ask ask=fill:0-55
+1798277912.927 session 422 ended: Connection refused (os error 61)
+1798277912.932 session 423 opened, opening ask ask=fill:0-55
+1798277912.936 session 423 ended: Connection refused (os error 61)
+1798277912.936 session 424 opened, opening ask ask=fill:0-55
+1798277912.940 session 424 ended: Connection refused (os error 61)
+1798277912.944 session 425 opened, opening ask ask=fill:0-55
+1798277912.947 session 425 ended: Connection refused (os error 61)
+1798277912.951 session 426 opened, opening ask ask=fill:0-55
+1798277912.953 session 426 ended: Connection refused (os error 61)
+1798277912.958 session 427 opened, opening ask ask=fill:0-55
+1798277912.959 session 427 ended: Connection refused (os error 61)
+1798277912.967 session 428 opened, opening ask ask=fill:0-55
+1798277912.970 session 428 ended: Connection refused (os error 61)
+1798277913.984 session 429 opened, opening ask ask=fill:0-55
+1798277914.017 session 429 ended: Connection refused (os error 61)
+1798277914.017 session 430 opened, opening ask ask=fill:0-55
+1798277914.050 session 430 ended: Connection refused (os error 61)
+1798277914.055 session 431 opened, opening ask ask=fill:0-55
+1798277914.061 session 431 ended: Connection refused (os error 61)
+1798277914.071 session 432 opened, opening ask ask=fill:0-55
+1798277914.080 session 432 ended: Connection refused (os error 61)
+1798277914.084 session 433 opened, opening ask ask=fill:0-55
+1798277914.088 session 433 ended: Connection refused (os error 61)
+1798277914.096 session 434 opened, opening ask ask=fill:0-55
+1798277914.100 session 434 ended: Connection refused (os error 61)
+1798277914.101 session 435 opened, opening ask ask=fill:0-55
+1798277914.104 session 435 ended: Connection refused (os error 61)
+1798277915.121 session 436 opened, opening ask ask=fill:0-55
+1798277915.131 session 436 ended: Connection refused (os error 61)
+1798277915.134 session 437 opened, opening ask ask=fill:0-55
+1798277915.137 session 437 ended: Connection refused (os error 61)
+1798277915.154 session 438 opened, opening ask ask=fill:0-55
+1798277915.154 session 438 ended: Connection refused (os error 61)
+1798277915.160 session 439 opened, opening ask ask=fill:0-55
+1798277915.163 session 439 ended: Connection refused (os error 61)
+1798277915.168 session 440 opened, opening ask ask=fill:0-55
+1798277915.170 session 440 ended: Connection refused (os error 61)
+1798277915.176 session 441 opened, opening ask ask=fill:0-55
+1798277915.180 session 441 ended: Connection refused (os error 61)
+1798277915.184 session 442 opened, opening ask ask=fill:0-55
+1798277915.184 session 442 ended: Connection refused (os error 61)
+1798277919.228 session 443 opened, opening ask ask=fill:0-55
+1798277919.246 session 443 ended: Connection refused (os error 61)
+1798277919.249 session 444 opened, opening ask ask=fill:0-55
+1798277919.254 session 444 ended: Connection refused (os error 61)
+1798277919.266 session 445 opened, opening ask ask=fill:0-55
+1798277919.267 session 445 ended: Connection refused (os error 61)
+1798277919.276 session 446 opened, opening ask ask=fill:0-55
+1798277919.278 session 446 ended: Connection refused (os error 61)
+1798277919.284 session 447 opened, opening ask ask=fill:0-55
+1798277919.285 session 447 ended: Connection refused (os error 61)
+1798277919.290 session 448 opened, opening ask ask=fill:0-55
+1798277919.290 session 448 ended: Connection refused (os error 61)
+1798277919.296 session 449 opened, opening ask ask=fill:0-55
+1798277919.300 session 449 ended: Connection refused (os error 61)
+1798277920.328 session 450 opened, opening ask ask=fill:0-55
+1798277920.343 session 450 ended: Connection refused (os error 61)
+1798277920.345 session 451 opened, opening ask ask=fill:0-55
+1798277920.345 session 451 ended: Connection refused (os error 61)
+1798277920.351 session 452 opened, opening ask ask=fill:0-55
+1798277920.355 session 452 ended: Connection refused (os error 61)
+1798277920.361 session 453 opened, opening ask ask=fill:0-55
+1798277920.363 session 453 ended: Connection refused (os error 61)
+1798277920.368 session 454 opened, opening ask ask=fill:0-55
+1798277920.368 session 454 ended: Connection refused (os error 61)
+1798277920.397 session 455 opened, opening ask ask=fill:0-55
+1798277920.397 session 455 ended: Connection refused (os error 61)
+1798277920.404 session 456 opened, opening ask ask=fill:0-55
+1798277920.405 session 456 ended: Connection refused (os error 61)
+1798277921.460 session 457 opened, opening ask ask=fill:0-55
+1798277921.463 session 457 ended: Connection refused (os error 61)
+1798277921.469 session 458 opened, opening ask ask=fill:0-55
+1798277921.471 session 458 ended: Connection refused (os error 61)
+1798277921.478 session 459 opened, opening ask ask=fill:0-55
+1798277921.481 session 459 ended: Connection refused (os error 61)
+1798277921.485 session 460 opened, opening ask ask=fill:0-55
+1798277921.485 session 460 ended: Connection refused (os error 61)
+1798277921.494 session 461 opened, opening ask ask=fill:0-55
+1798277921.495 session 461 ended: Connection refused (os error 61)
+1798277921.503 session 462 opened, opening ask ask=fill:0-55
+1798277921.505 session 462 ended: Connection refused (os error 61)
+1798277921.509 session 463 opened, opening ask ask=fill:0-55
+1798277921.512 session 463 ended: Connection refused (os error 61)
+1798277922.565 session 464 opened, opening ask ask=fill:0-55
+1798277922.566 session 464 ended: Connection refused (os error 61)
+1798277922.576 session 465 opened, opening ask ask=fill:0-55
+1798277922.581 session 465 ended: Connection refused (os error 61)
+1798277922.583 session 466 opened, opening ask ask=fill:0-55
+1798277922.587 session 466 ended: Connection refused (os error 61)
+1798277922.591 session 467 opened, opening ask ask=fill:0-55
+1798277922.592 session 467 ended: Connection refused (os error 61)
+1798277922.602 session 468 opened, opening ask ask=fill:0-55
+1798277922.610 session 468 ended: Connection refused (os error 61)
+1798277922.611 session 469 opened, opening ask ask=fill:0-55
+1798277922.611 session 469 ended: Connection refused (os error 61)
+1798277922.620 session 470 opened, opening ask ask=fill:0-55
+1798277922.623 session 470 ended: Connection refused (os error 61)
+1798277923.653 session 471 opened, opening ask ask=fill:0-55
+1798277923.655 session 471 ended: Connection refused (os error 61)
+1798277923.669 session 472 opened, opening ask ask=fill:0-55
+1798277923.671 session 472 ended: Connection refused (os error 61)
+1798277923.676 session 473 opened, opening ask ask=fill:0-55
+1798277923.678 session 473 ended: Connection refused (os error 61)
+1798277923.683 session 474 opened, opening ask ask=fill:0-55
+1798277923.685 session 474 ended: Connection refused (os error 61)
+1798277923.692 session 475 opened, opening ask ask=fill:0-55
+1798277923.693 session 475 ended: Connection refused (os error 61)
+1798277923.698 session 476 opened, opening ask ask=fill:0-55
+1798277923.702 session 476 ended: Connection refused (os error 61)
+1798277923.731 session 477 opened, opening ask ask=fill:0-55
+1798277923.732 session 477 ended: Connection refused (os error 61)
+1798277924.749 session 478 opened, opening ask ask=fill:0-55
+1798277924.761 session 478 ended: Connection refused (os error 61)
+1798277924.766 session 479 opened, opening ask ask=fill:0-55
+1798277924.774 session 479 ended: Connection refused (os error 61)
+1798277924.775 session 480 opened, opening ask ask=fill:0-55
+1798277924.778 session 480 ended: Connection refused (os error 61)
+1798277924.780 session 481 opened, opening ask ask=fill:0-55
+1798277924.784 session 481 ended: Connection refused (os error 61)
+1798277924.786 session 482 opened, opening ask ask=fill:0-55
+1798277924.788 session 482 ended: Connection refused (os error 61)
+1798277924.793 session 483 opened, opening ask ask=fill:0-55
+1798277924.794 session 483 ended: Connection refused (os error 61)
+1798277924.802 session 484 opened, opening ask ask=fill:0-55
+1798277924.809 session 484 ended: Connection refused (os error 61)
+1798277925.823 session 485 opened, opening ask ask=fill:0-55
+1798277925.832 session 485 ended: Connection refused (os error 61)
+1798277925.840 session 486 opened, opening ask ask=fill:0-55
+1798277925.840 session 486 ended: Connection refused (os error 61)
+1798277925.845 session 487 opened, opening ask ask=fill:0-55
+1798277925.850 session 487 ended: Connection refused (os error 61)
+1798277925.850 session 488 opened, opening ask ask=fill:0-55
+1798277925.853 session 488 ended: Connection refused (os error 61)
+1798277925.855 session 489 opened, opening ask ask=fill:0-55
+1798277925.859 session 489 ended: Connection refused (os error 61)
+1798277925.863 session 490 opened, opening ask ask=fill:0-55
+1798277925.869 session 490 ended: Connection refused (os error 61)
+1798277925.870 session 491 opened, opening ask ask=fill:0-55
+1798277925.871 session 491 ended: Connection refused (os error 61)
+1798277926.886 session 492 opened, opening ask ask=fill:0-55
+1798277926.887 session 492 ended: Connection refused (os error 61)
+1798277926.894 session 493 opened, opening ask ask=fill:0-55
+1798277926.894 session 493 ended: Connection refused (os error 61)
+1798277926.900 session 494 opened, opening ask ask=fill:0-55
+1798277926.905 session 494 ended: Connection refused (os error 61)
+1798277926.914 session 495 opened, opening ask ask=fill:0-55
+1798277926.915 session 495 ended: Connection refused (os error 61)
+1798277926.922 session 496 opened, opening ask ask=fill:0-55
+1798277926.923 session 496 ended: Connection refused (os error 61)
+1798277926.930 session 497 opened, opening ask ask=fill:0-55
+1798277926.934 session 497 ended: Connection refused (os error 61)
+1798277926.934 session 498 opened, opening ask ask=fill:0-55
+1798277926.935 session 498 ended: Connection refused (os error 61)
+1798277927.952 session 499 opened, opening ask ask=fill:0-55
+1798277927.955 session 499 ended: Connection refused (os error 61)
+1798277927.959 session 500 opened, opening ask ask=fill:0-55
+1798277927.962 session 500 ended: Connection refused (os error 61)
+1798277927.965 session 501 opened, opening ask ask=fill:0-55
+1798277927.974 session 501 ended: Connection refused (os error 61)
+1798277927.975 session 502 opened, opening ask ask=fill:0-55
+1798277927.977 session 502 ended: Connection refused (os error 61)
+1798277927.985 session 503 opened, opening ask ask=fill:0-55
+1798277927.995 session 503 ended: Connection refused (os error 61)
+1798277927.995 session 504 opened, opening ask ask=fill:0-55
+1798277928.031 session 504 ended: Connection refused (os error 61)
+1798277928.031 session 505 opened, opening ask ask=fill:0-55
+1798277928.034 session 505 ended: Connection refused (os error 61)
+1798277929.074 session 506 opened, opening ask ask=fill:0-55
+1798277929.075 session 506 ended: Connection refused (os error 61)
+1798277929.084 session 507 opened, opening ask ask=fill:0-55
+1798277929.085 session 507 ended: Connection refused (os error 61)
+1798277929.113 session 508 opened, opening ask ask=fill:0-55
+1798277929.151 session 508 ended: Connection refused (os error 61)
+1798277929.151 session 509 opened, opening ask ask=fill:0-55
+1798277929.157 session 509 ended: Connection refused (os error 61)
+1798277929.161 session 510 opened, opening ask ask=fill:0-55
+1798277929.161 session 510 ended: Connection refused (os error 61)
+1798277929.188 session 511 opened, opening ask ask=fill:0-55
+1798277929.225 session 511 ended: Connection refused (os error 61)
+1798277929.229 session 512 opened, opening ask ask=fill:0-55
+1798277929.236 session 512 ended: Connection refused (os error 61)
+1798277930.264 session 513 opened, opening ask ask=fill:0-55
+1798277930.267 session 513 ended: Connection refused (os error 61)
+1798277930.269 session 514 opened, opening ask ask=fill:0-55
+1798277930.275 session 514 ended: Connection refused (os error 61)
+1798277930.276 session 515 opened, opening ask ask=fill:0-55
+1798277930.281 session 515 ended: Connection refused (os error 61)
+1798277930.339 session 516 opened, opening ask ask=fill:0-55
+1798277930.360 session 516 ended: Connection refused (os error 61)
+1798277930.360 session 517 opened, opening ask ask=fill:0-55
+1798277930.405 session 517 ended: Connection refused (os error 61)
+1798277930.405 session 518 opened, opening ask ask=fill:0-55
+1798277930.408 session 518 ended: Connection refused (os error 61)
+1798277930.416 session 519 opened, opening ask ask=fill:0-55
+1798277930.454 session 519 ended: Connection refused (os error 61)
+1798277931.686 session 520 opened, opening ask ask=fill:0-55
+1798277931.847 session 520 ended: Connection refused (os error 61)
+1798277932.089 session 521 opened, opening ask ask=fill:0-55
+1798277932.089 session 521 ended: Connection refused (os error 61)
+1798277932.745 session 522 opened, opening ask ask=fill:0-55
+1798277932.776 session 522 ended: Connection refused (os error 61)
+1798277932.780 session 523 opened, opening ask ask=fill:0-55
+1798277932.783 session 523 ended: Connection refused (os error 61)
+1798277932.815 session 524 opened, opening ask ask=fill:0-55
+1798277932.816 session 524 ended: Connection refused (os error 61)
+1798277932.823 session 525 opened, opening ask ask=fill:0-55
+1798277933.022 session 525 ended: Connection refused (os error 61)
+1798277933.026 session 526 opened, opening ask ask=fill:0-55
+1798277933.027 session 526 ended: Connection refused (os error 61)
+1798277934.177 session 527 opened, opening ask ask=fill:0-55
+1798277934.410 session 527 ended: Connection refused (os error 61)
+1798277934.536 session 528 opened, opening ask ask=fill:0-55
+1798277934.615 session 528 ended: Connection refused (os error 61)
+1798277934.842 session 529 opened, opening ask ask=fill:0-55
+1798277934.845 session 529 ended: Connection refused (os error 61)
+1798277934.890 session 530 opened, opening ask ask=fill:0-55
+1798277934.902 session 530 ended: Connection refused (os error 61)
+1798277934.926 session 531 opened, opening ask ask=fill:0-55
+1798277934.999 session 531 ended: Connection refused (os error 61)
+1798277935.077 session 532 opened, opening ask ask=fill:0-55
+1798277935.077 session 532 ended: Connection refused (os error 61)
+1798277935.140 session 533 opened, opening ask ask=fill:0-55
+1798277935.144 session 533 ended: Connection refused (os error 61)
+1798277936.182 session 534 opened, opening ask ask=fill:0-55
+1798277936.188 session 534 ended: Connection refused (os error 61)
+1798277936.188 session 535 opened, opening ask ask=fill:0-55
+1798277936.192 session 535 ended: Connection refused (os error 61)
+1798277936.192 session 536 opened, opening ask ask=fill:0-55
+1798277936.198 session 536 ended: Connection refused (os error 61)
+1798277936.198 session 537 opened, opening ask ask=fill:0-55
+1798277936.214 session 537 ended: Connection refused (os error 61)
+1798277936.226 session 538 opened, opening ask ask=fill:0-55
+1798277936.258 session 538 ended: Connection refused (os error 61)
+1798277936.258 session 539 opened, opening ask ask=fill:0-55
+1798277936.269 session 539 ended: Connection refused (os error 61)
+1798277936.270 session 540 opened, opening ask ask=fill:0-55
+1798277936.270 session 540 ended: Connection refused (os error 61)
+1798277937.300 session 541 opened, opening ask ask=fill:0-55
+1798277937.301 session 541 ended: Connection refused (os error 61)
+1798277937.310 session 542 opened, opening ask ask=fill:0-55
+1798277937.311 session 542 ended: Connection refused (os error 61)
+1798277937.314 session 543 opened, opening ask ask=fill:0-55
+1798277937.315 session 543 ended: Connection refused (os error 61)
+1798277937.359 session 544 opened, opening ask ask=fill:0-55
+1798277937.359 session 544 ended: Connection refused (os error 61)
+1798277937.366 session 545 opened, opening ask ask=fill:0-55
+1798277937.397 session 545 ended: Connection refused (os error 61)
+1798277937.398 session 546 opened, opening ask ask=fill:0-55
+1798277937.401 session 546 ended: Connection refused (os error 61)
+1798277937.437 session 547 opened, opening ask ask=fill:0-55
+1798277937.446 session 547 ended: Connection refused (os error 61)
+1798277938.476 session 548 opened, opening ask ask=fill:0-55
+1798277938.483 session 548 ended: Connection refused (os error 61)
+1798277938.484 session 549 opened, opening ask ask=fill:0-55
+1798277938.524 session 549 ended: Connection refused (os error 61)
+1798277938.526 session 550 opened, opening ask ask=fill:0-55
+1798277938.645 session 550 ended: Connection refused (os error 61)
+1798277938.647 session 551 opened, opening ask ask=fill:0-55
+1798277938.764 session 551 ended: Connection refused (os error 61)
+1798277938.779 session 552 opened, opening ask ask=fill:0-55
+1798277938.810 session 552 ended: Connection refused (os error 61)
+1798277938.819 session 553 opened, opening ask ask=fill:0-55
+1798277938.858 session 553 ended: Connection refused (os error 61)
+1798277938.860 session 554 opened, opening ask ask=fill:0-55
+1798277938.925 session 554 ended: Connection refused (os error 61)
+1798277939.896 session 555 opened, opening ask ask=fill:0-55
+1798277939.904 session 555 ended: Connection refused (os error 61)
+1798277939.932 session 556 opened, opening ask ask=fill:0-55
+1798277939.938 session 556 ended: Connection refused (os error 61)
+1798277939.940 session 557 opened, opening ask ask=fill:0-55
+1798277939.941 session 557 ended: Connection refused (os error 61)
+1798277939.948 session 558 opened, opening ask ask=fill:0-55
+1798277940.034 session 558 ended: Connection refused (os error 61)
+1798277940.139 session 559 opened, opening ask ask=fill:0-55
+1798277940.221 session 559 ended: Connection refused (os error 61)
+1798277940.428 session 560 opened, opening ask ask=fill:0-55
+1798277940.429 session 560 ended: Connection refused (os error 61)
+1798277940.509 session 561 opened, opening ask ask=fill:0-55
+1798277940.509 session 561 ended: Connection refused (os error 61)
+1798277941.561 session 562 opened, opening ask ask=fill:0-55
+1798277941.569 session 562 ended: Connection refused (os error 61)
+1798277941.572 session 563 opened, opening ask ask=fill:0-55
+1798277941.593 session 563 ended: Connection refused (os error 61)
+1798277941.594 session 564 opened, opening ask ask=fill:0-55
+1798277941.610 session 564 ended: Connection refused (os error 61)
+1798277941.712 session 565 opened, opening ask ask=fill:0-55
+1798277941.758 session 565 ended: Connection refused (os error 61)
+1798277941.759 session 566 opened, opening ask ask=fill:0-55
+1798277941.762 session 566 ended: Connection refused (os error 61)
+1798277941.763 session 567 opened, opening ask ask=fill:0-55
+1798277941.819 session 567 ended: Connection refused (os error 61)
+1798277941.821 session 568 opened, opening ask ask=fill:0-55
+1798277941.900 session 568 ended: Connection refused (os error 61)
+1798277943.129 session 569 opened, opening ask ask=fill:0-55
+1798277943.168 session 569 ended: Connection refused (os error 61)
+1798277943.171 session 570 opened, opening ask ask=fill:0-55
+1798277943.175 session 570 ended: Connection refused (os error 61)
+1798277943.209 session 571 opened, opening ask ask=fill:0-55
+1798277943.249 session 571 ended: Connection refused (os error 61)
+1798277943.291 session 572 opened, opening ask ask=fill:0-55
+1798277943.358 session 572 ended: Connection refused (os error 61)
+1798277943.360 session 573 opened, opening ask ask=fill:0-55
+1798277943.397 session 573 ended: Connection refused (os error 61)
+1798277943.399 session 574 opened, opening ask ask=fill:0-55
+1798277943.404 session 574 ended: Connection refused (os error 61)
+1798277943.409 session 575 opened, opening ask ask=fill:0-55
+1798277943.500 session 575 ended: Connection refused (os error 61)
+1798277944.455 session 576 opened, opening ask ask=fill:0-55
+1798277944.488 session 576 ended: Connection refused (os error 61)
+1798277944.491 session 577 opened, opening ask ask=fill:0-55
+1798277944.497 session 577 ended: Connection refused (os error 61)
+1798277944.575 session 578 opened, opening ask ask=fill:0-55
+1798277944.575 session 578 ended: Connection refused (os error 61)
+1798277944.611 session 579 opened, opening ask ask=fill:0-55
+1798277944.613 session 579 ended: Connection refused (os error 61)
+1798277944.657 session 580 opened, opening ask ask=fill:0-55
+1798277944.657 session 580 ended: Connection refused (os error 61)
+1798277944.661 session 581 opened, opening ask ask=fill:0-55
+1798277944.691 session 581 ended: Connection refused (os error 61)
+1798277944.695 session 582 opened, opening ask ask=fill:0-55
+1798277944.707 session 582 ended: Connection refused (os error 61)
+1798277945.742 session 583 opened, opening ask ask=fill:0-55
+1798277945.743 session 583 ended: Connection refused (os error 61)
+1798277945.757 session 584 opened, opening ask ask=fill:0-55
+1798277945.785 session 584 ended: Connection refused (os error 61)
+1798277945.788 session 585 opened, opening ask ask=fill:0-55
+1798277945.823 session 585 ended: Connection refused (os error 61)
+1798277945.824 session 586 opened, opening ask ask=fill:0-55
+1798277945.853 session 586 ended: Connection refused (os error 61)
+1798277945.863 session 587 opened, opening ask ask=fill:0-55
+1798277945.863 session 587 ended: Connection refused (os error 61)
+1798277945.872 session 588 opened, opening ask ask=fill:0-55
+1798277945.876 session 588 ended: Connection refused (os error 61)
+1798277945.883 session 589 opened, opening ask ask=fill:0-55
+1798277945.883 session 589 ended: Connection refused (os error 61)
+1798277946.939 session 590 opened, opening ask ask=fill:0-55
+1798277946.939 session 590 ended: Connection refused (os error 61)
+1798277946.946 session 591 opened, opening ask ask=fill:0-55
+1798277946.951 session 591 ended: Connection refused (os error 61)
+1798277946.952 session 592 opened, opening ask ask=fill:0-55
+1798277946.958 session 592 ended: Connection refused (os error 61)
+1798277946.987 session 593 opened, opening ask ask=fill:0-55
+1798277946.993 session 593 ended: Connection refused (os error 61)
+1798277946.996 session 594 opened, opening ask ask=fill:0-55
+1798277946.997 session 594 ended: Connection refused (os error 61)
+1798277947.049 session 595 opened, opening ask ask=fill:0-55
+1798277947.056 session 595 ended: Connection refused (os error 61)
+1798277947.057 session 596 opened, opening ask ask=fill:0-55
+1798277947.057 session 596 ended: Connection refused (os error 61)
+1798277948.095 session 597 opened, opening ask ask=fill:0-55
+1798277948.120 session 597 ended: Connection refused (os error 61)
+1798277948.125 session 598 opened, opening ask ask=fill:0-55
+1798277948.127 session 598 ended: Connection refused (os error 61)
+1798277948.134 session 599 opened, opening ask ask=fill:0-55
+1798277948.160 session 599 ended: Connection refused (os error 61)
+1798277948.176 session 600 opened, opening ask ask=fill:0-55
+1798277948.179 session 600 ended: Connection refused (os error 61)
+1798277948.202 session 601 opened, opening ask ask=fill:0-55
+1798277948.205 session 601 ended: Connection refused (os error 61)
+1798277948.209 session 602 opened, opening ask ask=fill:0-55
+1798277948.236 session 602 ended: Connection refused (os error 61)
+1798277948.239 session 603 opened, opening ask ask=fill:0-55
+1798277948.241 session 603 ended: Connection refused (os error 61)
+1798277949.263 session 604 opened, opening ask ask=fill:0-55
+1798277949.264 session 604 ended: Connection refused (os error 61)
+1798277949.275 session 605 opened, opening ask ask=fill:0-55
+1798277949.330 session 605 ended: Connection refused (os error 61)
+1798277949.332 session 606 opened, opening ask ask=fill:0-55
+1798277949.340 session 606 ended: Connection refused (os error 61)
+1798277949.342 session 607 opened, opening ask ask=fill:0-55
+1798277949.373 session 607 ended: Connection refused (os error 61)
+1798277949.376 session 608 opened, opening ask ask=fill:0-55
+1798277949.406 session 608 ended: Connection refused (os error 61)
+1798277949.407 session 609 opened, opening ask ask=fill:0-55
+1798277949.409 session 609 ended: Connection refused (os error 61)
+1798277949.452 session 610 opened, opening ask ask=fill:0-55
+1798277949.455 session 610 ended: Connection refused (os error 61)
+1798277950.472 session 611 opened, opening ask ask=fill:0-55
+1798277950.472 session 611 ended: Connection refused (os error 61)
+1798277950.511 session 612 opened, opening ask ask=fill:0-55
+1798277950.547 session 612 ended: Connection refused (os error 61)
+1798277950.588 session 613 opened, opening ask ask=fill:0-55
+1798277950.633 session 613 ended: Connection refused (os error 61)
+1798277950.635 session 614 opened, opening ask ask=fill:0-55
+1798277950.636 session 614 ended: Connection refused (os error 61)
+1798277950.664 session 615 opened, opening ask ask=fill:0-55
+1798277950.666 session 615 ended: Connection refused (os error 61)
+1798277950.676 session 616 opened, opening ask ask=fill:0-55
+1798277950.709 session 616 ended: Connection refused (os error 61)
+1798277950.712 session 617 opened, opening ask ask=fill:0-55
+1798277950.718 session 617 ended: Connection refused (os error 61)
+1798277951.801 session 618 opened, opening ask ask=fill:0-55
+1798277951.805 session 618 ended: Connection refused (os error 61)
+1798277951.882 session 619 opened, opening ask ask=fill:0-55
+1798277951.883 session 619 ended: Connection refused (os error 61)
+1798277951.895 session 620 opened, opening ask ask=fill:0-55
+1798277951.935 session 620 ended: Connection refused (os error 61)
+1798277951.966 session 621 opened, opening ask ask=fill:0-55
+1798277951.967 session 621 ended: Connection refused (os error 61)
+1798277951.976 session 622 opened, opening ask ask=fill:0-55
+1798277951.976 session 622 ended: Connection refused (os error 61)
+1798277951.980 session 623 opened, opening ask ask=fill:0-55
+1798277951.985 session 623 ended: Connection refused (os error 61)
+1798277951.991 session 624 opened, opening ask ask=fill:0-55
+1798277951.995 session 624 ended: Connection refused (os error 61)
+1798277952.373 session 625 opened, opening ask none
+1798277952.381 session 625 ended: Connection refused (os error 61)
+1798277952.432 session 626 opened, opening ask none
+1798277952.459 session 626 ended: Connection refused (os error 61)
+1798277952.758 session 627 opened, opening ask none
+1798277952.773 session 627 ended: Connection refused (os error 61)
+1798277952.773 session 628 opened, opening ask none
+1798277952.791 session 628 ended: Connection refused (os error 61)
+1798277952.798 session 629 opened, opening ask none
+1798277952.799 session 629 ended: Connection refused (os error 61)
+1798277952.811 session 630 opened, opening ask none
+1798277952.811 session 630 ended: Connection refused (os error 61)
+1798277952.838 session 631 opened, opening ask none
+1798277952.853 session 631 ended: Connection refused (os error 61)
+1798277952.872 session 632 opened, opening ask none
+1798277952.894 session 632 ended: Connection refused (os error 61)
+1798277952.936 session 633 opened, opening ask none
+1798277952.937 session 633 ended: Connection refused (os error 61)
+1798277952.943 session 634 opened, opening ask none
+1798277952.949 session 634 ended: Connection refused (os error 61)
+1798277953.008 session 635 opened, opening ask none
+1798277953.009 session 635 ended: Connection refused (os error 61)
+1798277953.074 session 636 opened, opening ask none
+1798277953.083 session 636 ended: Connection refused (os error 61)
+1798277953.085 session 637 opened, opening ask none
+1798277953.131 session 637 ended: Connection refused (os error 61)
+1798277953.133 session 638 opened, opening ask none
+1798277953.173 session 638 ended: Connection refused (os error 61)
+1798277996.948 session 639 opened, opening ask ask=fill:0-55
+1798277997.034 session 639 ended: Connection refused (os error 61)
+1798277997.037 session 640 opened, opening ask ask=fill:0-55
+1798277997.052 session 640 ended: Connection refused (os error 61)
+1798277997.105 session 641 opened, opening ask ask=fill:0-55
+1798277997.162 session 641 ended: Connection refused (os error 61)
+1798277997.175 session 642 opened, opening ask ask=fill:0-55
+1798277997.185 session 642 ended: Connection refused (os error 61)
+1798277997.189 session 643 opened, opening ask ask=fill:0-55
+1798277997.189 session 643 ended: Connection refused (os error 61)
+1798277997.202 session 644 opened, opening ask ask=fill:0-55
+1798277997.202 session 644 ended: Connection refused (os error 61)
+1798277997.215 session 645 opened, opening ask ask=fill:0-55
+1798277997.221 session 645 ended: Connection refused (os error 61)
+1798277998.235 session 646 opened, opening ask ask=fill:0-55
+1798277998.237 session 646 ended: Connection refused (os error 61)
+1798277998.244 session 647 opened, opening ask ask=fill:0-55
+1798277998.267 session 647 ended: Connection refused (os error 61)
+1798277998.268 session 648 opened, opening ask ask=fill:0-55
+1798277998.272 session 648 ended: Connection refused (os error 61)
+1798277998.272 session 649 opened, opening ask ask=fill:0-55
+1798277998.278 session 649 ended: Connection refused (os error 61)
+1798277998.279 session 650 opened, opening ask ask=fill:0-55
+1798277998.284 session 650 ended: Connection refused (os error 61)
+1798277998.285 session 651 opened, opening ask ask=fill:0-55
+1798277998.286 session 651 ended: Connection refused (os error 61)
+1798277998.293 session 652 opened, opening ask ask=fill:0-55
+1798277998.318 session 652 ended: Connection refused (os error 61)
+1798277999.345 session 653 opened, opening ask ask=fill:0-55
+1798277999.353 session 653 ended: Connection refused (os error 61)
+1798277999.355 session 654 opened, opening ask ask=fill:0-55
+1798277999.363 session 654 ended: Connection refused (os error 61)
+1798277999.364 session 655 opened, opening ask ask=fill:0-55
+1798277999.368 session 655 ended: Connection refused (os error 61)
+1798277999.377 session 656 opened, opening ask ask=fill:0-55
+1798277999.386 session 656 ended: Connection refused (os error 61)
+1798277999.386 session 657 opened, opening ask ask=fill:0-55
+1798277999.390 session 657 ended: Connection refused (os error 61)
+1798277999.390 session 658 opened, opening ask ask=fill:0-55
+1798277999.392 session 658 ended: Connection refused (os error 61)
+1798277999.397 session 659 opened, opening ask ask=fill:0-55
+1798277999.401 session 659 ended: Connection refused (os error 61)
+1798278000.495 session 660 opened, opening ask ask=fill:0-55
+1798278000.606 session 660 ended: Connection refused (os error 61)
+1798278000.606 session 661 opened, opening ask ask=fill:0-55
+1798278000.615 session 661 ended: Connection refused (os error 61)
+1798278000.623 session 662 opened, opening ask ask=fill:0-55
+1798278000.624 session 662 ended: Connection refused (os error 61)
+1798278000.638 session 663 opened, opening ask ask=fill:0-55
+1798278000.640 session 663 ended: Connection refused (os error 61)
+1798278000.651 session 664 opened, opening ask ask=fill:0-55
+1798278000.674 session 664 ended: Connection refused (os error 61)
+1798278000.675 session 665 opened, opening ask ask=fill:0-55
+1798278000.699 session 665 ended: Connection refused (os error 61)
+1798278000.701 session 666 opened, opening ask ask=fill:0-55
+1798278000.792 session 666 ended: Connection refused (os error 61)
+1798278001.817 session 667 opened, opening ask ask=fill:0-55
+1798278001.817 session 667 ended: Connection refused (os error 61)
+1798278001.822 session 668 opened, opening ask ask=fill:0-55
+1798278001.824 session 668 ended: Connection refused (os error 61)
+1798278001.830 session 669 opened, opening ask ask=fill:0-55
+1798278001.831 session 669 ended: Connection refused (os error 61)
+1798278001.837 session 670 opened, opening ask ask=fill:0-55
+1798278001.840 session 670 ended: Connection refused (os error 61)
+1798278001.843 session 671 opened, opening ask ask=fill:0-55
+1798278001.843 session 671 ended: Connection refused (os error 61)
+1798278001.848 session 672 opened, opening ask ask=fill:0-55
+1798278001.851 session 672 ended: Connection refused (os error 61)
+1798278001.864 session 673 opened, opening ask ask=fill:0-55
+1798278001.867 session 673 ended: Connection refused (os error 61)
+1798278005.907 session 674 opened, opening ask ask=fill:0-55
+1798278005.909 session 674 ended: Connection refused (os error 61)
+1798278005.915 session 675 opened, opening ask ask=fill:0-55
+1798278005.916 session 675 ended: Connection refused (os error 61)
+1798278005.926 session 676 opened, opening ask ask=fill:0-55
+1798278005.927 session 676 ended: Connection refused (os error 61)
+1798278005.939 session 677 opened, opening ask ask=fill:0-55
+1798278005.942 session 677 ended: Connection refused (os error 61)
+1798278005.945 session 678 opened, opening ask ask=fill:0-55
+1798278005.948 session 678 ended: Connection refused (os error 61)
+1798278005.952 session 679 opened, opening ask ask=fill:0-55
+1798278005.952 session 679 ended: Connection refused (os error 61)
+1798278005.957 session 680 opened, opening ask ask=fill:0-55
+1798278005.959 session 680 ended: Connection refused (os error 61)
+1798278006.979 session 681 opened, opening ask ask=fill:0-55
+1798278006.980 session 681 ended: Connection refused (os error 61)
+1798278006.988 session 682 opened, opening ask ask=fill:0-55
+1798278006.991 session 682 ended: Connection refused (os error 61)
+1798278006.992 session 683 opened, opening ask ask=fill:0-55
+1798278006.995 session 683 ended: Connection refused (os error 61)
+1798278006.999 session 684 opened, opening ask ask=fill:0-55
+1798278007.001 session 684 ended: Connection refused (os error 61)
+1798278007.007 session 685 opened, opening ask ask=fill:0-55
+1798278007.008 session 685 ended: Connection refused (os error 61)
+1798278007.014 session 686 opened, opening ask ask=fill:0-55
+1798278007.019 session 686 ended: Connection refused (os error 61)
+1798278007.021 session 687 opened, opening ask ask=fill:0-55
+1798278007.021 session 687 ended: Connection refused (os error 61)
+1798278008.046 session 688 opened, opening ask ask=fill:0-55
+1798278008.062 session 688 ended: Connection refused (os error 61)
+1798278008.064 session 689 opened, opening ask ask=fill:0-55
+1798278008.065 session 689 ended: Connection refused (os error 61)
+1798278008.071 session 690 opened, opening ask ask=fill:0-55
+1798278008.072 session 690 ended: Connection refused (os error 61)
+1798278008.079 session 691 opened, opening ask ask=fill:0-55
+1798278008.079 session 691 ended: Connection refused (os error 61)
+1798278008.088 session 692 opened, opening ask ask=fill:0-55
+1798278008.090 session 692 ended: Connection refused (os error 61)
+1798278008.095 session 693 opened, opening ask ask=fill:0-55
+1798278008.096 session 693 ended: Connection refused (os error 61)
+1798278008.101 session 694 opened, opening ask ask=fill:0-55
+1798278008.101 session 694 ended: Connection refused (os error 61)
+1798278009.124 session 695 opened, opening ask ask=fill:0-55
+1798278009.130 session 695 ended: Connection refused (os error 61)
+1798278009.131 session 696 opened, opening ask ask=fill:0-55
+1798278009.141 session 696 ended: Connection refused (os error 61)
+1798278009.142 session 697 opened, opening ask ask=fill:0-55
+1798278009.143 session 697 ended: Connection refused (os error 61)
+1798278009.151 session 698 opened, opening ask ask=fill:0-55
+1798278009.152 session 698 ended: Connection refused (os error 61)
+1798278009.159 session 699 opened, opening ask ask=fill:0-55
+1798278009.167 session 699 ended: Connection refused (os error 61)
+1798278009.170 session 700 opened, opening ask ask=fill:0-55
+1798278009.171 session 700 ended: Connection refused (os error 61)
+1798278009.179 session 701 opened, opening ask ask=fill:0-55
+1798278009.181 session 701 ended: Connection refused (os error 61)
+1798278010.191 session 702 opened, opening ask ask=fill:0-55
+1798278010.192 session 702 ended: Connection refused (os error 61)
+1798278010.197 session 703 opened, opening ask ask=fill:0-55
+1798278010.199 session 703 ended: Connection refused (os error 61)
+1798278010.204 session 704 opened, opening ask ask=fill:0-55
+1798278010.205 session 704 ended: Connection refused (os error 61)
+1798278010.210 session 705 opened, opening ask ask=fill:0-55
+1798278010.211 session 705 ended: Connection refused (os error 61)
+1798278010.215 session 706 opened, opening ask ask=fill:0-55
+1798278010.215 session 706 ended: Connection refused (os error 61)
+1798278010.222 session 707 opened, opening ask ask=fill:0-55
+1798278010.223 session 707 ended: Connection refused (os error 61)
+1798278010.227 session 708 opened, opening ask ask=fill:0-55
+1798278010.228 session 708 ended: Connection refused (os error 61)
+1798278011.250 session 709 opened, opening ask ask=fill:0-55
+1798278011.257 session 709 ended: Connection refused (os error 61)
+1798278011.261 session 710 opened, opening ask ask=fill:0-55
+1798278011.261 session 710 ended: Connection refused (os error 61)
+1798278011.268 session 711 opened, opening ask ask=fill:0-55
+1798278011.270 session 711 ended: Connection refused (os error 61)
+1798278011.274 session 712 opened, opening ask ask=fill:0-55
+1798278011.275 session 712 ended: Connection refused (os error 61)
+1798278011.282 session 713 opened, opening ask ask=fill:0-55
+1798278011.282 session 713 ended: Connection refused (os error 61)
+1798278011.288 session 714 opened, opening ask ask=fill:0-55
+1798278011.290 session 714 ended: Connection refused (os error 61)
+1798278011.293 session 715 opened, opening ask ask=fill:0-55
+1798278011.293 session 715 ended: Connection refused (os error 61)
+1798278012.318 session 716 opened, opening ask ask=fill:0-55
+1798278012.318 session 716 ended: Connection refused (os error 61)
+1798278012.325 session 717 opened, opening ask ask=fill:0-55
+1798278012.325 session 717 ended: Connection refused (os error 61)
+1798278012.331 session 718 opened, opening ask ask=fill:0-55
+1798278012.332 session 718 ended: Connection refused (os error 61)
+1798278012.338 session 719 opened, opening ask ask=fill:0-55
+1798278012.340 session 719 ended: Connection refused (os error 61)
+1798278012.346 session 720 opened, opening ask ask=fill:0-55
+1798278012.347 session 720 ended: Connection refused (os error 61)
+1798278012.353 session 721 opened, opening ask ask=fill:0-55
+1798278012.355 session 721 ended: Connection refused (os error 61)
+1798278012.361 session 722 opened, opening ask ask=fill:0-55
+1798278012.362 session 722 ended: Connection refused (os error 61)
+1798278013.377 session 723 opened, opening ask ask=fill:0-55
+1798278013.391 session 723 ended: Connection refused (os error 61)
+1798278013.392 session 724 opened, opening ask ask=fill:0-55
+1798278013.394 session 724 ended: Connection refused (os error 61)
+1798278013.401 session 725 opened, opening ask ask=fill:0-55
+1798278013.402 session 725 ended: Connection refused (os error 61)
+1798278013.410 session 726 opened, opening ask ask=fill:0-55
+1798278013.411 session 726 ended: Connection refused (os error 61)
+1798278013.423 session 727 opened, opening ask ask=fill:0-55
+1798278013.428 session 727 ended: Connection refused (os error 61)
+1798278013.436 session 728 opened, opening ask ask=fill:0-55
+1798278013.452 session 728 ended: Connection refused (os error 61)
+1798278013.454 session 729 opened, opening ask ask=fill:0-55
+1798278013.501 session 729 ended: Connection refused (os error 61)
+1798278014.511 session 730 opened, opening ask ask=fill:0-55
+1798278014.548 session 730 ended: Connection refused (os error 61)
+1798278014.549 session 731 opened, opening ask ask=fill:0-55
+1798278014.550 session 731 ended: Connection refused (os error 61)
+1798278014.583 session 732 opened, opening ask ask=fill:0-55
+1798278014.584 session 732 ended: Connection refused (os error 61)
+1798278014.597 session 733 opened, opening ask ask=fill:0-55
+1798278014.609 session 733 ended: Connection refused (os error 61)
+1798278014.640 session 734 opened, opening ask ask=fill:0-55
+1798278014.669 session 734 ended: Connection refused (os error 61)
+1798278014.672 session 735 opened, opening ask ask=fill:0-55
+1798278014.682 session 735 ended: Connection refused (os error 61)
+1798278014.687 session 736 opened, opening ask ask=fill:0-55
+1798278014.744 session 736 ended: Connection refused (os error 61)
+1798278015.756 session 737 opened, opening ask ask=fill:0-55
+1798278015.756 session 737 ended: Connection refused (os error 61)
+1798278015.769 session 738 opened, opening ask ask=fill:0-55
+1798278015.772 session 738 ended: Connection refused (os error 61)
+1798278015.827 session 739 opened, opening ask ask=fill:0-55
+1798278015.827 session 739 ended: Connection refused (os error 61)
+1798278015.841 session 740 opened, opening ask ask=fill:0-55
+1798278015.876 session 740 ended: Connection refused (os error 61)
+1798278015.877 session 741 opened, opening ask ask=fill:0-55
+1798278015.880 session 741 ended: Connection refused (os error 61)
+1798278015.882 session 742 opened, opening ask ask=fill:0-55
+1798278015.883 session 742 ended: Connection refused (os error 61)
+1798278015.892 session 743 opened, opening ask ask=fill:0-55
+1798278015.893 session 743 ended: Connection refused (os error 61)
+1798278016.973 session 744 opened, opening ask ask=fill:0-55
+1798278016.979 session 744 ended: Connection refused (os error 61)
+1798278016.985 session 745 opened, opening ask ask=fill:0-55
+1798278017.023 session 745 ended: Connection refused (os error 61)
+1798278017.024 session 746 opened, opening ask ask=fill:0-55
+1798278017.075 session 746 ended: Connection refused (os error 61)
+1798278017.086 session 747 opened, opening ask ask=fill:0-55
+1798278017.129 session 747 ended: Connection refused (os error 61)
+1798278017.132 session 748 opened, opening ask ask=fill:0-55
+1798278017.141 session 748 ended: Connection refused (os error 61)
+1798278017.143 session 749 opened, opening ask ask=fill:0-55
+1798278017.191 session 749 ended: Connection refused (os error 61)
+1798278017.212 session 750 opened, opening ask ask=fill:0-55
+1798278017.260 session 750 ended: Connection refused (os error 61)
+1798278018.267 session 751 opened, opening ask ask=fill:0-55
+1798278018.350 session 751 ended: Connection refused (os error 61)
+1798278018.350 session 752 opened, opening ask ask=fill:0-55
+1798278018.352 session 752 ended: Connection refused (os error 61)
+1798278018.380 session 753 opened, opening ask ask=fill:0-55
+1798278018.394 session 753 ended: Connection refused (os error 61)
+1798278018.432 session 754 opened, opening ask ask=fill:0-55
+1798278018.432 session 754 ended: Connection refused (os error 61)
+1798278024.755 session 755 opened, opening ask ask=fill:0-55
+1798278025.373 session 755 ended: Connection refused (os error 61)
+1798278025.496 session 756 opened, opening ask ask=fill:0-55
+1798278025.509 session 756 ended: Connection refused (os error 61)
+1798278025.511 session 757 opened, opening ask ask=fill:0-55
+1798278025.614 session 757 ended: Connection refused (os error 61)
+1798278026.611 session 758 opened, opening ask ask=fill:0-55
+1798278026.673 session 758 ended: Connection refused (os error 61)
+1798278026.675 session 759 opened, opening ask ask=fill:0-55
+1798278026.736 session 759 ended: Connection refused (os error 61)
+1798278026.736 session 760 opened, opening ask ask=fill:0-55
+1798278026.738 session 760 ended: Connection refused (os error 61)
+1798278026.790 session 761 opened, opening ask ask=fill:0-55
+1798278026.828 session 761 ended: Connection refused (os error 61)
+1798278026.840 session 762 opened, opening ask ask=fill:0-55
+1798278026.894 session 762 ended: Connection refused (os error 61)
+1798278026.899 session 763 opened, opening ask ask=fill:0-55
+1798278026.899 session 763 ended: Connection refused (os error 61)
+1798278026.926 session 764 opened, opening ask ask=fill:0-55
+1798278026.946 session 764 ended: Connection refused (os error 61)
+1798278027.954 session 765 opened, opening ask ask=fill:0-55
+1798278027.988 session 765 ended: Connection refused (os error 61)
+1798278027.994 session 766 opened, opening ask ask=fill:0-55
+1798278027.998 session 766 ended: Connection refused (os error 61)
+1798278027.999 session 767 opened, opening ask ask=fill:0-55
+1798278028.000 session 767 ended: Connection refused (os error 61)
+1798278028.022 session 768 opened, opening ask ask=fill:0-55
+1798278028.067 session 768 ended: Connection refused (os error 61)
+1798278028.076 session 769 opened, opening ask ask=fill:0-55
+1798278028.143 session 769 ended: Connection refused (os error 61)
+1798278028.181 session 770 opened, opening ask ask=fill:0-55
+1798278028.219 session 770 ended: Connection refused (os error 61)
+1798278028.220 session 771 opened, opening ask ask=fill:0-55
+1798278028.232 session 771 ended: Connection refused (os error 61)
+1798278029.232 session 772 opened, opening ask ask=fill:0-55
+1798278029.261 session 772 ended: Connection refused (os error 61)
+1798278029.270 session 773 opened, opening ask ask=fill:0-55
+1798278029.309 session 773 ended: Connection refused (os error 61)
+1798278029.311 session 774 opened, opening ask ask=fill:0-55
+1798278029.340 session 774 ended: Connection refused (os error 61)
+1798278029.341 session 775 opened, opening ask ask=fill:0-55
+1798278029.388 session 775 ended: Connection refused (os error 61)
+1798278029.388 session 776 opened, opening ask ask=fill:0-55
+1798278029.462 session 776 ended: Connection refused (os error 61)
+1798278029.464 session 777 opened, opening ask ask=fill:0-55
+1798278029.498 session 777 ended: Connection refused (os error 61)
+1798278029.499 session 778 opened, opening ask ask=fill:0-55
+1798278029.501 session 778 ended: Connection refused (os error 61)
+1798278030.522 session 779 opened, opening ask ask=fill:0-55
+1798278030.565 session 779 ended: Connection refused (os error 61)
+1798278030.566 session 780 opened, opening ask ask=fill:0-55
+1798278030.566 session 780 ended: Connection refused (os error 61)
+1798278042.588 session 781 opened, opening ask ask=fill:0-55
+1798278042.627 session 781 ended: Connection refused (os error 61)
+1798278042.636 session 782 opened, opening ask ask=fill:0-55
+1798278042.637 session 782 ended: Connection refused (os error 61)
+1798278042.697 session 783 opened, opening ask ask=fill:0-55
+1798278042.738 session 783 ended: Connection refused (os error 61)
+1798278042.741 session 784 opened, opening ask ask=fill:0-55
+1798278042.748 session 784 ended: Connection refused (os error 61)
+1798278042.873 session 785 opened, opening ask ask=fill:0-55
+1798278042.875 session 785 ended: Connection refused (os error 61)
+1798278043.928 session 786 opened, opening ask ask=fill:0-55
+1798278044.034 session 786 ended: Connection refused (os error 61)
+1798278044.036 session 787 opened, opening ask ask=fill:0-55
+1798278044.076 session 787 ended: Connection refused (os error 61)
+1798278044.114 session 788 opened, opening ask ask=fill:0-55
+1798278044.139 session 788 ended: Connection refused (os error 61)
+1798278044.140 session 789 opened, opening ask ask=fill:0-55
+1798278044.200 session 789 ended: Connection refused (os error 61)
+1798278044.203 session 790 opened, opening ask ask=fill:0-55
+1798278044.208 session 790 ended: Connection refused (os error 61)
+1798278044.210 session 791 opened, opening ask ask=fill:0-55
+1798278044.244 session 791 ended: Connection refused (os error 61)
+1798278044.250 session 792 opened, opening ask ask=fill:0-55
+1798278044.252 session 792 ended: Connection refused (os error 61)
+1798278045.269 session 793 opened, opening ask ask=fill:0-55
+1798278045.274 session 793 ended: Connection refused (os error 61)
+1798278045.304 session 794 opened, opening ask ask=fill:0-55
+1798278045.360 session 794 ended: Connection refused (os error 61)
+1798278045.360 session 795 opened, opening ask ask=fill:0-55
+1798278045.398 session 795 ended: Connection refused (os error 61)
+1798278045.399 session 796 opened, opening ask ask=fill:0-55
+1798278045.404 session 796 ended: Connection refused (os error 61)
+1798278045.439 session 797 opened, opening ask ask=fill:0-55
+1798278045.439 session 797 ended: Connection refused (os error 61)
+1798278045.480 session 798 opened, opening ask ask=fill:0-55
+1798278045.488 session 798 ended: Connection refused (os error 61)
+1798278045.490 session 799 opened, opening ask ask=fill:0-55
+1798278045.569 session 799 ended: Connection refused (os error 61)
+1798278046.548 session 800 opened, opening ask ask=fill:0-55
+1798278046.593 session 800 ended: Connection refused (os error 61)
+1798278046.634 session 801 opened, opening ask ask=fill:0-55
+1798278046.674 session 801 ended: Connection refused (os error 61)
+1798278046.676 session 802 opened, opening ask ask=fill:0-55
+1798278046.725 session 802 ended: Connection refused (os error 61)
+1798278046.728 session 803 opened, opening ask ask=fill:0-55
+1798278046.762 session 803 ended: Connection refused (os error 61)
+1798278046.765 session 804 opened, opening ask ask=fill:0-55
+1798278046.773 session 804 ended: Connection refused (os error 61)
+1798278046.775 session 805 opened, opening ask ask=fill:0-55
+1798278046.815 session 805 ended: Connection refused (os error 61)
+1798278046.816 session 806 opened, opening ask ask=fill:0-55
+1798278046.893 session 806 ended: Connection refused (os error 61)
+1798278047.833 session 807 opened, opening ask ask=fill:0-55
+1798278047.833 session 807 ended: Connection refused (os error 61)
+1798278047.856 session 808 opened, opening ask ask=fill:0-55
+1798278047.866 session 808 ended: Connection refused (os error 61)
+1798278047.868 session 809 opened, opening ask ask=fill:0-55
+1798278047.880 session 809 ended: Connection refused (os error 61)
+1798278047.910 session 810 opened, opening ask ask=fill:0-55
+1798278047.914 session 810 ended: Connection refused (os error 61)
+1798278047.915 session 811 opened, opening ask ask=fill:0-55
+1798278047.958 session 811 ended: Connection refused (os error 61)
+1798278047.958 session 812 opened, opening ask ask=fill:0-55
+1798278047.958 session 812 ended: Connection refused (os error 61)
+1798278047.963 session 813 opened, opening ask ask=fill:0-55
+1798278047.965 session 813 ended: Connection refused (os error 61)
+1798278049.108 session 814 opened, opening ask ask=fill:0-55
+1798278049.178 session 814 ended: Connection refused (os error 61)
+1798278049.180 session 815 opened, opening ask ask=fill:0-55
+1798278049.188 session 815 ended: Connection refused (os error 61)
+1798278049.213 session 816 opened, opening ask ask=fill:0-55
+1798278049.219 session 816 ended: Connection refused (os error 61)
+1798278049.222 session 817 opened, opening ask ask=fill:0-55
+1798278049.226 session 817 ended: Connection refused (os error 61)
+1798278049.240 session 818 opened, opening ask ask=fill:0-55
+1798278049.253 session 818 ended: Connection refused (os error 61)
+1798278049.255 session 819 opened, opening ask ask=fill:0-55
+1798278049.260 session 819 ended: Connection refused (os error 61)
+1798278049.262 session 820 opened, opening ask ask=fill:0-55
+1798278049.263 session 820 ended: Connection refused (os error 61)
+1798278050.335 session 821 opened, opening ask ask=fill:0-55
+1798278050.340 session 821 ended: Connection refused (os error 61)
+1798278050.342 session 822 opened, opening ask ask=fill:0-55
+1798278050.342 session 822 ended: Connection refused (os error 61)
+1798278050.348 session 823 opened, opening ask ask=fill:0-55
+1798278050.348 session 823 ended: Connection refused (os error 61)
+1798278050.416 session 824 opened, opening ask ask=fill:0-55
+1798278050.430 session 824 ended: Connection refused (os error 61)
+1798278050.436 session 825 opened, opening ask ask=fill:0-55
+1798278050.474 session 825 ended: Connection refused (os error 61)
+1798278050.481 session 826 opened, opening ask ask=fill:0-55
+1798278050.494 session 826 ended: Connection refused (os error 61)
+1798278050.495 session 827 opened, opening ask ask=fill:0-55
+1798278050.498 session 827 ended: Connection refused (os error 61)
+1798278051.548 session 828 opened, opening ask ask=fill:0-55
+1798278051.551 session 828 ended: Connection refused (os error 61)
+1798278051.601 session 829 opened, opening ask ask=fill:0-55
+1798278051.645 session 829 ended: Connection refused (os error 61)
+1798278051.645 session 830 opened, opening ask ask=fill:0-55
+1798278051.645 session 830 ended: Connection refused (os error 61)
+1798278051.654 session 831 opened, opening ask ask=fill:0-55
+1798278051.655 session 831 ended: Connection refused (os error 61)
+1798278051.731 session 832 opened, opening ask ask=fill:0-55
+1798278051.731 session 832 ended: Connection refused (os error 61)
+1798278051.796 session 833 opened, opening ask ask=fill:0-55
+1798278051.836 session 833 ended: Connection refused (os error 61)
+1798278051.838 session 834 opened, opening ask ask=fill:0-55
+1798278051.848 session 834 ended: Connection refused (os error 61)
+1798278052.903 session 835 opened, opening ask ask=fill:0-55
+1798278052.904 session 835 ended: Connection refused (os error 61)
+1798278052.982 session 836 opened, opening ask ask=fill:0-55
+1798278052.982 session 836 ended: Connection refused (os error 61)
+1798278057.086 session 837 opened, opening ask ask=fill:0-55
+1798278057.087 session 837 ended: Connection refused (os error 61)
+1798278057.126 session 838 opened, opening ask ask=fill:0-27
+1798278057.189 session 838 ended: Connection refused (os error 61)
+1798278057.193 session 839 opened, opening ask ask=fill:0-27
+1798278057.231 session 839 ended: Connection refused (os error 61)
+1798278057.233 session 840 opened, opening ask ask=fill:0-27
+1798278057.273 session 840 ended: Connection refused (os error 61)
+1798278057.276 session 841 opened, opening ask ask=fill:0-27
+1798278057.282 session 841 ended: Connection refused (os error 61)
+1798278057.284 session 842 opened, opening ask ask=fill:0-27
+1798278057.335 session 842 ended: Connection refused (os error 61)
+1798278057.336 session 843 opened, opening ask none
+1798278057.420 session 843 ended: Connection refused (os error 61)
+1798278057.420 session 844 opened, opening ask none
+1798278057.421 session 844 ended: Connection refused (os error 61)
+1798278058.356 session 845 opened, opening ask none
+1798278058.391 session 845 ended: Connection refused (os error 61)
+1798278058.402 session 846 opened, opening ask none
+1798278058.408 session 846 ended: Connection refused (os error 61)
+1798278058.438 session 847 opened, opening ask none
+1798278058.440 session 847 ended: Connection refused (os error 61)
+1798278058.478 session 848 opened, opening ask none
+1798278058.483 session 848 ended: Connection refused (os error 61)
+1798278058.585 session 849 opened, opening ask none
+1798278058.622 session 849 ended: Connection refused (os error 61)
+1798278058.625 session 850 opened, opening ask none
+1798278058.675 session 850 ended: Connection refused (os error 61)
+1798278106.900 session 851 opened, opening ask ask=fill:0-0
+1798278106.917 session 851 ended: Connection refused (os error 61)
+1798278107.350 session 852 opened, opening ask ask=fill:0-0
+1798278107.353 session 852 ended: Connection refused (os error 61)
+1798278107.358 session 853 opened, opening ask ask=fill:0-0
+1798278107.360 session 853 ended: Connection refused (os error 61)
+1798278107.369 session 854 opened, opening ask ask=fill:0-0
+1798278107.371 session 854 ended: Connection refused (os error 61)
+1798278107.380 session 855 opened, opening ask ask=fill:0-0
+1798278107.384 session 855 ended: Connection refused (os error 61)
+1798278107.387 session 856 opened, opening ask ask=fill:0-0
+1798278107.388 session 856 ended: Connection refused (os error 61)
+1798278107.397 session 857 opened, opening ask ask=fill:0-0
+1798278107.398 session 857 ended: Connection refused (os error 61)
+1798278108.411 session 858 opened, opening ask ask=fill:0-0
+1798278108.414 session 858 ended: Connection refused (os error 61)
+1798278108.427 session 859 opened, opening ask ask=fill:0-0
+1798278108.427 session 859 ended: Connection refused (os error 61)
+1798278108.432 session 860 opened, opening ask ask=fill:0-0
+1798278108.433 session 860 ended: Connection refused (os error 61)
+1798278108.439 session 861 opened, opening ask ask=fill:0-0
+1798278108.442 session 861 ended: Connection refused (os error 61)
+1798278108.445 session 862 opened, opening ask ask=fill:0-0
+1798278108.445 session 862 ended: Connection refused (os error 61)
+1798278108.454 session 863 opened, opening ask ask=fill:0-0
+1798278108.458 session 863 ended: Connection refused (os error 61)
+1798278108.460 session 864 opened, opening ask ask=fill:0-0
+1798278108.460 session 864 ended: Connection refused (os error 61)
+1798278109.482 session 865 opened, opening ask ask=fill:0-0
+1798278109.485 session 865 ended: Connection refused (os error 61)
+1798278109.491 session 866 opened, opening ask ask=fill:0-0
+1798278109.493 session 866 ended: Connection refused (os error 61)
+1798278109.502 session 867 opened, opening ask ask=fill:0-0
+1798278109.506 session 867 ended: Connection refused (os error 61)
+1798278109.517 session 868 opened, opening ask ask=fill:0-0
+1798278109.527 session 868 ended: Connection refused (os error 61)
+1798278109.527 session 869 opened, opening ask ask=fill:0-0
+1798278109.537 session 869 ended: Connection refused (os error 61)
+1798278109.547 session 870 opened, opening ask ask=fill:0-0
+1798278109.559 session 870 ended: Connection refused (os error 61)
+1798278109.559 session 871 opened, opening ask ask=fill:0-0
+1798278109.562 session 871 ended: Connection refused (os error 61)
+1798278110.585 session 872 opened, opening ask ask=fill:0-0
+1798278110.585 session 872 ended: Connection refused (os error 61)
+1798278110.590 session 873 opened, opening ask ask=fill:0-0
+1798278110.594 session 873 ended: Connection refused (os error 61)
+1798278110.595 session 874 opened, opening ask ask=fill:0-0
+1798278110.597 session 874 ended: Connection refused (os error 61)
+1798278110.609 session 875 opened, opening ask ask=fill:0-0
+1798278110.610 session 875 ended: Connection refused (os error 61)
+1798278110.617 session 876 opened, opening ask ask=fill:0-0
+1798278110.632 session 876 ended: Connection refused (os error 61)
+1798278110.635 session 877 opened, opening ask ask=fill:0-0
+1798278110.637 session 877 ended: Connection refused (os error 61)
+1798278110.642 session 878 opened, opening ask ask=fill:0-0
+1798278110.645 session 878 ended: Connection refused (os error 61)
+1798278111.665 session 879 opened, opening ask ask=fill:0-0
+1798278111.665 session 879 ended: Connection refused (os error 61)
+1798278111.673 session 880 opened, opening ask ask=fill:0-0
+1798278111.675 session 880 ended: Connection refused (os error 61)
+1798278111.684 session 881 opened, opening ask ask=fill:0-0
+1798278111.687 session 881 ended: Connection refused (os error 61)
+1798278111.690 session 882 opened, opening ask ask=fill:0-0
+1798278111.691 session 882 ended: Connection refused (os error 61)
+1798278111.701 session 883 opened, opening ask ask=fill:0-0
+1798278111.702 session 883 ended: Connection refused (os error 61)
+1798278111.710 session 884 opened, opening ask ask=fill:0-0
+1798278111.714 session 884 ended: Connection refused (os error 61)
+1798278111.717 session 885 opened, opening ask ask=fill:0-0
+1798278111.717 session 885 ended: Connection refused (os error 61)
+1798278112.753 session 886 opened, opening ask ask=fill:0-0
+1798278112.755 session 886 ended: Connection refused (os error 61)
+1798278112.763 session 887 opened, opening ask ask=fill:0-0
+1798278112.784 session 887 ended: Connection refused (os error 61)
+1798278112.793 session 888 opened, opening ask ask=fill:0-0
+1798278112.811 session 888 ended: Connection refused (os error 61)
+1798278112.811 session 889 opened, opening ask ask=fill:0-0
+1798278112.829 session 889 ended: Connection refused (os error 61)
+1798278112.832 session 890 opened, opening ask ask=fill:0-0
+1798278112.843 session 890 ended: Connection refused (os error 61)
+1798278112.844 session 891 opened, opening ask ask=fill:0-0
+1798278112.851 session 891 ended: Connection refused (os error 61)
+1798278112.854 session 892 opened, opening ask ask=fill:0-0
+1798278112.859 session 892 ended: Connection refused (os error 61)
+1798278113.925 session 893 opened, opening ask ask=fill:0-0
+1798278113.925 session 893 ended: Connection refused (os error 61)
+1798278114.024 session 894 opened, opening ask ask=fill:0-0
+1798278114.024 session 894 ended: Connection refused (os error 61)
+1798278114.106 session 895 opened, opening ask ask=fill:0-0
+1798278114.106 session 895 ended: Connection refused (os error 61)
+1798278114.187 session 896 opened, opening ask ask=fill:0-0
+1798278114.188 session 896 ended: Connection refused (os error 61)
+1798278114.270 session 897 opened, opening ask ask=fill:0-0
+1798278114.369 session 897 ended: Connection refused (os error 61)
+1798278114.371 session 898 opened, opening ask ask=fill:0-0
+1798278114.372 session 898 ended: Connection refused (os error 61)
+1798278114.403 session 899 opened, opening ask ask=fill:0-0
+1798278114.468 session 899 ended: Connection refused (os error 61)
+1798278115.432 session 900 opened, opening ask ask=fill:0-0
+1798278115.433 session 900 ended: Connection refused (os error 61)
+1798278115.442 session 901 opened, opening ask ask=fill:0-0
+1798278115.464 session 901 ended: Connection refused (os error 61)
+1798278115.482 session 902 opened, opening ask ask=fill:0-0
+1798278115.504 session 902 ended: Connection refused (os error 61)
+1798278115.506 session 903 opened, opening ask ask=fill:0-0
+1798278115.510 session 903 ended: Connection refused (os error 61)
+1798278115.512 session 904 opened, opening ask ask=fill:0-0
+1798278115.515 session 904 ended: Connection refused (os error 61)
+1798278115.553 session 905 opened, opening ask ask=fill:0-0
+1798278115.554 session 905 ended: Connection refused (os error 61)
+1798278115.583 session 906 opened, opening ask ask=fill:0-0
+1798278115.611 session 906 ended: Connection refused (os error 61)
+1798278116.618 session 907 opened, opening ask ask=fill:0-0
+1798278116.624 session 907 ended: Connection refused (os error 61)
+1798278116.625 session 908 opened, opening ask ask=fill:0-0
+1798278116.629 session 908 ended: Connection refused (os error 61)
+1798278116.659 session 909 opened, opening ask ask=fill:0-0
+1798278116.659 session 909 ended: Connection refused (os error 61)
+1798278116.669 session 910 opened, opening ask ask=fill:0-0
+1798278116.673 session 910 ended: Connection refused (os error 61)
+1798278116.674 session 911 opened, opening ask ask=fill:0-0
+1798278116.699 session 911 ended: Connection refused (os error 61)
+1798278116.704 session 912 opened, opening ask ask=fill:0-0
+1798278116.706 session 912 ended: Connection refused (os error 61)
+1798278116.713 session 913 opened, opening ask ask=fill:0-0
+1798278116.742 session 913 ended: Connection refused (os error 61)
+1798278117.738 session 914 opened, opening ask ask=fill:0-0
+1798278117.804 session 914 ended: Connection refused (os error 61)
+1798278117.888 session 915 opened, opening ask ask=fill:0-0
+1798278117.959 session 915 ended: Connection refused (os error 61)
+1798278118.002 session 916 opened, opening ask ask=fill:0-0
+1798278118.042 session 916 ended: Connection refused (os error 61)
+1798278118.142 session 917 opened, opening ask ask=fill:0-0
+1798278118.169 session 917 ended: Connection refused (os error 61)
+1798278118.248 session 918 opened, opening ask ask=fill:0-0
+1798278118.250 session 918 ended: Connection refused (os error 61)
+1798278118.287 session 919 opened, opening ask ask=fill:0-0
+1798278118.319 session 919 ended: Connection refused (os error 61)
+1798278118.329 session 920 opened, opening ask ask=fill:0-0
+1798278118.405 session 920 ended: Connection refused (os error 61)
+1798278119.393 session 921 opened, opening ask ask=fill:0-0
+1798278119.466 session 921 ended: Connection refused (os error 61)
+1798278119.544 session 922 opened, opening ask ask=fill:0-0
+1798278119.544 session 922 ended: Connection refused (os error 61)
+1798278119.573 session 923 opened, opening ask ask=fill:0-0
+1798278119.573 session 923 ended: Connection refused (os error 61)
+1798278119.643 session 924 opened, opening ask ask=fill:0-0
+1798278119.650 session 924 ended: Connection refused (os error 61)
+1798278119.652 session 925 opened, opening ask ask=fill:0-0
+1798278119.653 session 925 ended: Connection refused (os error 61)
+1798278119.680 session 926 opened, opening ask ask=fill:0-0
+1798278119.690 session 926 ended: Connection refused (os error 61)
+1798278119.693 session 927 opened, opening ask ask=fill:0-0
+1798278119.697 session 927 ended: Connection refused (os error 61)
+1798278120.728 session 928 opened, opening ask ask=fill:0-0
+1798278120.756 session 928 ended: Connection refused (os error 61)
+1798278120.785 session 929 opened, opening ask ask=fill:0-0
+1798278120.795 session 929 ended: Connection refused (os error 61)
+1798278120.818 session 930 opened, opening ask ask=fill:0-0
+1798278120.845 session 930 ended: Connection refused (os error 61)
+1798278120.849 session 931 opened, opening ask ask=fill:0-0
+1798278120.861 session 931 ended: Connection refused (os error 61)
+1798278120.863 session 932 opened, opening ask ask=fill:0-0
+1798278120.883 session 932 ended: Connection refused (os error 61)
+1798278120.907 session 933 opened, opening ask ask=fill:0-0
+1798278120.918 session 933 ended: Connection refused (os error 61)
+1798278120.920 session 934 opened, opening ask ask=fill:0-0
+1798278120.943 session 934 ended: Connection refused (os error 61)
+1798278121.938 session 935 opened, opening ask ask=fill:0-0
+1798278121.938 session 935 ended: Connection refused (os error 61)
+1798278121.948 session 936 opened, opening ask ask=fill:0-0
+1798278121.968 session 936 ended: Connection refused (os error 61)
+1798278122.004 session 937 opened, opening ask ask=fill:0-0
+1798278122.009 session 937 ended: Connection refused (os error 61)
+1798278122.026 session 938 opened, opening ask ask=fill:0-0
+1798278122.030 session 938 ended: Connection refused (os error 61)
+1798278122.077 session 939 opened, opening ask ask=fill:0-0
+1798278122.083 session 939 ended: Connection refused (os error 61)
+1798278122.108 session 940 opened, opening ask ask=fill:0-0
+1798278122.133 session 940 ended: Connection refused (os error 61)
+1798278122.138 session 941 opened, opening ask ask=fill:0-0
+1798278122.167 session 941 ended: Connection refused (os error 61)
+1798278123.195 session 942 opened, opening ask ask=fill:0-0
+1798278123.235 session 942 ended: Connection refused (os error 61)
+1798278123.237 session 943 opened, opening ask ask=fill:0-0
+1798278123.238 session 943 ended: Connection refused (os error 61)
+1798278123.278 session 944 opened, opening ask ask=fill:0-0
+1798278123.282 session 944 ended: Connection refused (os error 61)
+1798278123.364 session 945 opened, opening ask ask=fill:0-0
+1798278123.364 session 945 ended: Connection refused (os error 61)
+1798278123.417 session 946 opened, opening ask ask=fill:0-0
+1798278123.424 session 946 ended: Connection refused (os error 61)
+1798278123.425 session 947 opened, opening ask ask=fill:0-0
+1798278123.496 session 947 ended: Connection refused (os error 61)
+1798278123.499 session 948 opened, opening ask ask=fill:0-0
+1798278123.577 session 948 ended: Connection refused (os error 61)
+1798278124.557 session 949 opened, opening ask ask=fill:0-0
+1798278124.557 session 949 ended: Connection refused (os error 61)
+1798278124.714 session 950 opened, opening ask ask=fill:0-0
+1798278124.720 session 950 ended: Connection refused (os error 61)
+1798278124.733 session 951 opened, opening ask ask=fill:0-0
+1798278124.773 session 951 ended: Connection refused (os error 61)
+1798278124.777 session 952 opened, opening ask ask=fill:0-0
+1798278124.790 session 952 ended: Connection refused (os error 61)
+1798278124.836 session 953 opened, opening ask ask=fill:0-0
+1798278124.888 session 953 ended: Connection refused (os error 61)
+1798278124.890 session 954 opened, opening ask ask=fill:0-0
+1798278124.924 session 954 ended: Connection refused (os error 61)
+1798278124.927 session 955 opened, opening ask ask=fill:0-0
+1798278124.928 session 955 ended: Connection refused (os error 61)
+1798278125.951 session 956 opened, opening ask ask=fill:0-0
+1798278125.952 session 956 ended: Connection refused (os error 61)
+1798278126.053 session 957 opened, opening ask ask=fill:0-0
+1798278126.054 session 957 ended: Connection refused (os error 61)
+1798278126.108 session 958 opened, opening ask ask=fill:0-0
+1798278126.110 session 958 ended: Connection refused (os error 61)
+1798278126.117 session 959 opened, opening ask ask=fill:0-0
+1798278126.119 session 959 ended: Connection refused (os error 61)
+1798278126.124 session 960 opened, opening ask ask=fill:0-0
+1798278126.125 session 960 ended: Connection refused (os error 61)
+1798278126.151 session 961 opened, opening ask ask=fill:0-0
+1798278126.151 session 961 ended: Connection refused (os error 61)
+1798278126.156 session 962 opened, opening ask ask=fill:0-0
+1798278126.159 session 962 ended: Connection refused (os error 61)
+1798278127.245 session 963 opened, opening ask ask=fill:0-0
+1798278127.255 session 963 ended: Connection refused (os error 61)
+1798278127.255 session 964 opened, opening ask ask=fill:0-0
+1798278127.262 session 964 ended: Connection refused (os error 61)
+1798278127.264 session 965 opened, opening ask ask=fill:0-0
+1798278127.270 session 965 ended: Connection refused (os error 61)
+1798278127.271 session 966 opened, opening ask ask=fill:0-0
+1798278127.278 session 966 ended: Connection refused (os error 61)
+1798278127.279 session 967 opened, opening ask ask=fill:0-0
+1798278127.281 session 967 ended: Connection refused (os error 61)
+1798278127.319 session 968 opened, opening ask ask=fill:0-0
+1798278127.323 session 968 ended: Connection refused (os error 61)
+1798278127.324 session 969 opened, opening ask ask=fill:0-0
+1798278127.329 session 969 ended: Connection refused (os error 61)
+1798278128.447 session 970 opened, opening ask ask=fill:0-0
+1798278128.448 session 970 ended: Connection refused (os error 61)
+1798278128.491 session 971 opened, opening ask ask=fill:0-0
+1798278128.531 session 971 ended: Connection refused (os error 61)
+1798278128.535 session 972 opened, opening ask ask=fill:0-0
+1798278128.553 session 972 ended: Connection refused (os error 61)
+1798278128.559 session 973 opened, opening ask ask=fill:0-0
+1798278128.603 session 973 ended: Connection refused (os error 61)
+1798278128.609 session 974 opened, opening ask ask=fill:0-0
+1798278128.646 session 974 ended: Connection refused (os error 61)
+1798278128.646 session 975 opened, opening ask ask=fill:0-0
+1798278128.676 session 975 ended: Connection refused (os error 61)
+1798278128.681 session 976 opened, opening ask ask=fill:0-0
+1798278128.682 session 976 ended: Connection refused (os error 61)
+1798278129.738 session 977 opened, opening ask ask=fill:0-0
+1798278129.777 session 977 ended: Connection refused (os error 61)
+1798278129.895 session 978 opened, opening ask ask=fill:0-0
+1798278129.902 session 978 ended: Connection refused (os error 61)
+1798278129.906 session 979 opened, opening ask ask=fill:0-0
+1798278129.959 session 979 ended: Connection refused (os error 61)
+1798278129.961 session 980 opened, opening ask ask=fill:0-0
+1798278130.000 session 980 ended: Connection refused (os error 61)
+1798278130.002 session 981 opened, opening ask ask=fill:0-0
+1798278130.003 session 981 ended: Connection refused (os error 61)
+1798278130.047 session 982 opened, opening ask ask=fill:0-0
+1798278130.050 session 982 ended: Connection refused (os error 61)
+1798278130.056 session 983 opened, opening ask ask=fill:0-0
+1798278130.061 session 983 ended: Connection refused (os error 61)
+1798278131.359 session 984 opened, opening ask ask=fill:0-0
+1798278131.364 session 984 ended: Connection refused (os error 61)
+1798278131.365 session 985 opened, opening ask ask=fill:0-0
+1798278131.404 session 985 ended: Connection refused (os error 61)
+1798278131.405 session 986 opened, opening ask ask=fill:0-0
+1798278131.408 session 986 ended: Connection refused (os error 61)
+1798278131.443 session 987 opened, opening ask ask=fill:0-0
+1798278131.479 session 987 ended: Connection refused (os error 61)
+1798278131.480 session 988 opened, opening ask ask=fill:0-0
+1798278131.485 session 988 ended: Connection refused (os error 61)
+1798278131.486 session 989 opened, opening ask ask=fill:0-0
+1798278131.547 session 989 ended: Connection refused (os error 61)
+1798278131.549 session 990 opened, opening ask ask=fill:0-0
+1798278131.619 session 990 ended: Connection refused (os error 61)
+1798278132.573 session 991 opened, opening ask ask=fill:0-0
+1798278132.579 session 991 ended: Connection refused (os error 61)
+1798278132.636 session 992 opened, opening ask ask=fill:0-0
+1798278132.640 session 992 ended: Connection refused (os error 61)
+1798278132.645 session 993 opened, opening ask ask=fill:0-0
+1798278132.646 session 993 ended: Connection refused (os error 61)
+1798278135.670 session 994 opened, opening ask ask=fill:0-0
+1798278135.677 session 994 ended: Connection refused (os error 61)
+1798278135.678 session 995 opened, opening ask ask=fill:0-0
+1798278135.678 session 995 ended: Connection refused (os error 61)
+1798278135.684 session 996 opened, opening ask ask=fill:0-0
+1798278135.686 session 996 ended: Connection refused (os error 61)
+1798278135.694 session 997 opened, opening ask ask=fill:0-0
+1798278135.696 session 997 ended: Connection refused (os error 61)
+1798278136.731 session 998 opened, opening ask ask=fill:0-0
+1798278136.734 session 998 ended: Connection refused (os error 61)
+1798278136.738 session 999 opened, opening ask ask=fill:0-0
+1798278136.741 session 999 ended: Connection refused (os error 61)
+1798278136.749 session 1000 opened, opening ask ask=fill:0-0
+1798278136.750 session 1000 ended: Connection refused (os error 61)
+1798278136.756 session 1001 opened, opening ask ask=fill:0-0
+1798278136.757 session 1001 ended: Connection refused (os error 61)
+1798278136.766 session 1002 opened, opening ask ask=fill:0-0
+1798278136.768 session 1002 ended: Connection refused (os error 61)
+1798278136.773 session 1003 opened, opening ask ask=fill:0-0
+1798278136.776 session 1003 ended: Connection refused (os error 61)
+1798278136.780 session 1004 opened, opening ask ask=fill:0-0
+1798278136.782 session 1004 ended: Connection refused (os error 61)
+1798278137.845 session 1005 opened, opening ask ask=fill:0-0
+1798278137.848 session 1005 ended: Connection refused (os error 61)
+1798278137.854 session 1006 opened, opening ask ask=fill:0-0
+1798278137.854 session 1006 ended: Connection refused (os error 61)
+1798278137.859 session 1007 opened, opening ask ask=fill:0-0
+1798278137.864 session 1007 ended: Connection refused (os error 61)
+1798278137.866 session 1008 opened, opening ask ask=fill:0-0
+1798278137.867 session 1008 ended: Connection refused (os error 61)
+1798278137.872 session 1009 opened, opening ask ask=fill:0-0
+1798278137.874 session 1009 ended: Connection refused (os error 61)
+1798278137.880 session 1010 opened, opening ask ask=fill:0-0
+1798278137.884 session 1010 ended: Connection refused (os error 61)
+1798278137.914 session 1011 opened, opening ask ask=fill:0-0
+1798278137.926 session 1011 ended: Connection refused (os error 61)
+1798278138.964 session 1012 opened, opening ask ask=fill:0-0
+1798278138.964 session 1012 ended: Connection refused (os error 61)
+1798278138.975 session 1013 opened, opening ask ask=fill:0-0
+1798278138.979 session 1013 ended: Connection refused (os error 61)
+1798278138.982 session 1014 opened, opening ask ask=fill:0-0
+1798278138.987 session 1014 ended: Connection refused (os error 61)
+1798278138.989 session 1015 opened, opening ask ask=fill:0-0
+1798278138.991 session 1015 ended: Connection refused (os error 61)
+1798278139.000 session 1016 opened, opening ask ask=fill:0-0
+1798278139.010 session 1016 ended: Connection refused (os error 61)
+1798278139.019 session 1017 opened, opening ask ask=fill:0-0
+1798278139.022 session 1017 ended: Connection refused (os error 61)
+1798278139.032 session 1018 opened, opening ask ask=fill:0-0
+1798278139.033 session 1018 ended: Connection refused (os error 61)
+1798278140.066 session 1019 opened, opening ask ask=fill:0-0
+1798278140.068 session 1019 ended: Connection refused (os error 61)
+1798278140.075 session 1020 opened, opening ask ask=fill:0-0
+1798278140.076 session 1020 ended: Connection refused (os error 61)
+1798278140.083 session 1021 opened, opening ask ask=fill:0-0
+1798278140.092 session 1021 ended: Connection refused (os error 61)
+1798278140.094 session 1022 opened, opening ask ask=fill:0-0
+1798278140.104 session 1022 ended: Connection refused (os error 61)
+1798278140.107 session 1023 opened, opening ask ask=fill:0-0
+1798278140.107 session 1023 ended: Connection refused (os error 61)
+1798278140.121 session 1024 opened, opening ask ask=fill:0-0
+1798278140.123 session 1024 ended: Connection refused (os error 61)
+1798278140.126 session 1025 opened, opening ask ask=fill:0-0
+1798278140.126 session 1025 ended: Connection refused (os error 61)
+1798278141.155 session 1026 opened, opening ask ask=fill:0-0
+1798278141.159 session 1026 ended: Connection refused (os error 61)
+1798278141.166 session 1027 opened, opening ask ask=fill:0-0
+1798278141.168 session 1027 ended: Connection refused (os error 61)
+1798278141.186 session 1028 opened, opening ask ask=fill:0-0
+1798278141.198 session 1028 ended: Connection refused (os error 61)
+1798278141.213 session 1029 opened, opening ask ask=fill:0-0
+1798278141.213 session 1029 ended: Connection refused (os error 61)
+1798278141.223 session 1030 opened, opening ask ask=fill:0-0
+1798278141.223 session 1030 ended: Connection refused (os error 61)
+1798278141.232 session 1031 opened, opening ask ask=fill:0-0
+1798278141.255 session 1031 ended: Connection refused (os error 61)
+1798278141.270 session 1032 opened, opening ask ask=fill:0-0
+1798278141.277 session 1032 ended: Connection refused (os error 61)
+1798278142.329 session 1033 opened, opening ask ask=fill:0-0
+1798278142.336 session 1033 ended: Connection refused (os error 61)
+1798278142.345 session 1034 opened, opening ask ask=fill:0-0
+1798278142.346 session 1034 ended: Connection refused (os error 61)
+1798278142.353 session 1035 opened, opening ask ask=fill:0-0
+1798278142.353 session 1035 ended: Connection refused (os error 61)
+1798278142.360 session 1036 opened, opening ask ask=fill:0-0
+1798278142.366 session 1036 ended: Connection refused (os error 61)
+1798278142.367 session 1037 opened, opening ask ask=fill:0-0
+1798278142.368 session 1037 ended: Connection refused (os error 61)
+1798278142.375 session 1038 opened, opening ask ask=fill:0-0
+1798278142.375 session 1038 ended: Connection refused (os error 61)
+1798278142.388 session 1039 opened, opening ask ask=fill:0-0
+1798278142.389 session 1039 ended: Connection refused (os error 61)
+1798278143.443 session 1040 opened, opening ask ask=fill:0-0
+1798278143.447 session 1040 ended: Connection refused (os error 61)
+1798278143.451 session 1041 opened, opening ask ask=fill:0-0
+1798278143.453 session 1041 ended: Connection refused (os error 61)
+1798278143.460 session 1042 opened, opening ask ask=fill:0-0
+1798278143.462 session 1042 ended: Connection refused (os error 61)
+1798278143.470 session 1043 opened, opening ask ask=fill:0-0
+1798278143.470 session 1043 ended: Connection refused (os error 61)
+1798278149.536 session 1044 opened, opening ask ask=fill:0-0
+1798278149.539 session 1044 ended: Connection refused (os error 61)
+1798278149.546 session 1045 opened, opening ask ask=fill:0-0
+1798278149.548 session 1045 ended: Connection refused (os error 61)
+1798278149.552 session 1046 opened, opening ask ask=fill:0-0
+1798278149.553 session 1046 ended: Connection refused (os error 61)
+1798278150.596 session 1047 opened, opening ask ask=fill:0-0
+1798278150.605 session 1047 ended: Connection refused (os error 61)
+1798278150.612 session 1048 opened, opening ask ask=fill:0-0
+1798278150.629 session 1048 ended: Connection refused (os error 61)
+1798278150.631 session 1049 opened, opening ask ask=fill:0-0
+1798278150.643 session 1049 ended: Connection refused (os error 61)
+1798278150.645 session 1050 opened, opening ask ask=fill:0-0
+1798278150.651 session 1050 ended: Connection refused (os error 61)
+1798278150.655 session 1051 opened, opening ask ask=fill:0-0
+1798278150.660 session 1051 ended: Connection refused (os error 61)
+1798278150.667 session 1052 opened, opening ask ask=fill:0-0
+1798278150.671 session 1052 ended: Connection refused (os error 61)
+1798278150.674 session 1053 opened, opening ask ask=fill:0-0
+1798278150.675 session 1053 ended: Connection refused (os error 61)
+1798278151.696 session 1054 opened, opening ask ask=fill:0-0
+1798278151.703 session 1054 ended: Connection refused (os error 61)
+1798278151.703 session 1055 opened, opening ask ask=fill:0-0
+1798278151.703 session 1055 ended: Connection refused (os error 61)
+1798278151.715 session 1056 opened, opening ask ask=fill:0-0
+1798278151.715 session 1056 ended: Connection refused (os error 61)
+1798278151.721 session 1057 opened, opening ask ask=fill:0-0
+1798278151.721 session 1057 ended: Connection refused (os error 61)
+1798278163.770 session 1058 opened, opening ask ask=fill:0-0
+1798278163.771 session 1058 ended: Connection refused (os error 61)
+1798278163.878 session 1059 opened, opening ask ask=fill:0-0
+1798278163.956 session 1059 ended: Connection refused (os error 61)
+1798278164.063 session 1060 opened, opening ask ask=fill:0-0
+1798278164.064 session 1060 ended: Connection refused (os error 61)
+1798278165.428 session 1061 opened, opening ask ask=fill:0-0
+1798278165.428 session 1061 ended: Connection refused (os error 61)
+1798278165.501 session 1062 opened, opening ask ask=fill:0-0
+1798278165.501 session 1062 ended: Connection refused (os error 61)
+1798278165.533 session 1063 opened, opening ask ask=fill:0-0
+1798278165.697 session 1063 ended: Connection refused (os error 61)
+1798278165.698 session 1064 opened, opening ask ask=fill:0-0
+1798278165.698 session 1064 ended: Connection refused (os error 61)
+1798278165.780 session 1065 opened, opening ask ask=fill:0-0
+1798278165.781 session 1065 ended: Connection refused (os error 61)
+1798278165.861 session 1066 opened, opening ask ask=fill:0-0
+1798278165.861 session 1066 ended: Connection refused (os error 61)
+1798278165.938 session 1067 opened, opening ask ask=fill:0-0
+1798278165.938 session 1067 ended: Connection refused (os error 61)
+1798278167.016 session 1068 opened, opening ask ask=fill:0-0
+1798278167.016 session 1068 ended: Connection refused (os error 61)
+1798278167.188 session 1069 opened, opening ask ask=fill:0-0
+1798278167.324 session 1069 ended: Connection refused (os error 61)
+1798278167.405 session 1070 opened, opening ask ask=fill:0-0
+1798278167.406 session 1070 ended: Connection refused (os error 61)
+1798278167.503 session 1071 opened, opening ask ask=fill:0-0
+1798278167.503 session 1071 ended: Connection refused (os error 61)
+1798278167.584 session 1072 opened, opening ask ask=fill:0-0
+1798278167.584 session 1072 ended: Connection refused (os error 61)
+1798278167.666 session 1073 opened, opening ask ask=fill:0-0
+1798278167.666 session 1073 ended: Connection refused (os error 61)
+1798278167.743 session 1074 opened, opening ask ask=fill:0-0
+1798278167.751 session 1074 ended: Connection refused (os error 61)
+1798278168.802 session 1075 opened, opening ask ask=fill:0-0
+1798278168.805 session 1075 ended: Connection refused (os error 61)
+1798278168.967 session 1076 opened, opening ask ask=fill:0-0
+1798278168.968 session 1076 ended: Connection refused (os error 61)
+1798278169.047 session 1077 opened, opening ask ask=fill:0-0
+1798278169.047 session 1077 ended: Connection refused (os error 61)
+1798278193.242 session 1078 opened, opening ask ask=fill:0-0
+1798278193.244 session 1078 ended: Connection refused (os error 61)
+1798278193.262 session 1079 opened, opening ask ask=fill:0-0
+1798278193.264 session 1079 ended: Connection refused (os error 61)
+1798278193.274 session 1080 opened, opening ask ask=fill:0-0
+1798278193.282 session 1080 ended: Connection refused (os error 61)
+1798278193.284 session 1081 opened, opening ask ask=fill:0-0
+1798278193.287 session 1081 ended: Connection refused (os error 61)
+1798278194.358 session 1082 opened, opening ask ask=fill:0-0
+1798278194.367 session 1082 ended: Connection refused (os error 61)
+1798278194.369 session 1083 opened, opening ask ask=fill:0-0
+1798278194.372 session 1083 ended: Connection refused (os error 61)
+1798278194.375 session 1084 opened, opening ask ask=fill:0-0
+1798278194.377 session 1084 ended: Connection refused (os error 61)
+1798278194.384 session 1085 opened, opening ask ask=fill:0-0
+1798278194.385 session 1085 ended: Connection refused (os error 61)
+1798278194.391 session 1086 opened, opening ask ask=fill:0-0
+1798278194.394 session 1086 ended: Connection refused (os error 61)
+1798278194.397 session 1087 opened, opening ask ask=fill:0-0
+1798278194.397 session 1087 ended: Connection refused (os error 61)
+1798278194.402 session 1088 opened, opening ask ask=fill:0-0
+1798278194.402 session 1088 ended: Connection refused (os error 61)
+1798278195.420 session 1089 opened, opening ask ask=fill:0-0
+1798278195.421 session 1089 ended: Connection refused (os error 61)
+1798278195.427 session 1090 opened, opening ask ask=fill:0-0
+1798278195.428 session 1090 ended: Connection refused (os error 61)
+1798278195.435 session 1091 opened, opening ask ask=fill:0-0
+1798278195.437 session 1091 ended: Connection refused (os error 61)
+1798278195.444 session 1092 opened, opening ask ask=fill:0-0
+1798278195.447 session 1092 ended: Connection refused (os error 61)
+1798278195.451 session 1093 opened, opening ask ask=fill:0-0
+1798278195.453 session 1093 ended: Connection refused (os error 61)
+1798278195.459 session 1094 opened, opening ask ask=fill:0-0
+1798278195.461 session 1094 ended: Connection refused (os error 61)
+1798278195.466 session 1095 opened, opening ask ask=fill:0-0
+1798278195.467 session 1095 ended: Connection refused (os error 61)
+1798278196.487 session 1096 opened, opening ask ask=fill:0-0
+1798278196.487 session 1096 ended: Connection refused (os error 61)
+1798278196.494 session 1097 opened, opening ask ask=fill:0-0
+1798278196.499 session 1097 ended: Connection refused (os error 61)
+1798278196.500 session 1098 opened, opening ask ask=fill:0-0
+1798278196.502 session 1098 ended: Connection refused (os error 61)
+1798278196.510 session 1099 opened, opening ask ask=fill:0-0
+1798278196.518 session 1099 ended: Connection refused (os error 61)
+1798278196.523 session 1100 opened, opening ask ask=fill:0-0
+1798278196.533 session 1100 ended: Connection refused (os error 61)
+1798278196.533 session 1101 opened, opening ask ask=fill:0-0
+1798278196.537 session 1101 ended: Connection refused (os error 61)
+1798278196.540 session 1102 opened, opening ask ask=fill:0-0
+1798278196.540 session 1102 ended: Connection refused (os error 61)
+1798278197.553 session 1103 opened, opening ask ask=fill:0-0
+1798278197.556 session 1103 ended: Connection refused (os error 61)
+1798278197.561 session 1104 opened, opening ask ask=fill:0-0
+1798278197.561 session 1104 ended: Connection refused (os error 61)
+1798278197.565 session 1105 opened, opening ask ask=fill:0-0
+1798278197.567 session 1105 ended: Connection refused (os error 61)
+1798278197.571 session 1106 opened, opening ask ask=fill:0-0
+1798278197.572 session 1106 ended: Connection refused (os error 61)
+1798278197.588 session 1107 opened, opening ask ask=fill:0-0
+1798278197.606 session 1107 ended: Connection refused (os error 61)
+1798278197.611 session 1108 opened, opening ask ask=fill:0-0
+1798278197.613 session 1108 ended: Connection refused (os error 61)
+1798278197.620 session 1109 opened, opening ask ask=fill:0-0
+1798278197.621 session 1109 ended: Connection refused (os error 61)
+1798278198.638 session 1110 opened, opening ask ask=fill:0-0
+1798278198.639 session 1110 ended: Connection refused (os error 61)
+1798278198.645 session 1111 opened, opening ask ask=fill:0-0
+1798278198.649 session 1111 ended: Connection refused (os error 61)
+1798278198.654 session 1112 opened, opening ask ask=fill:0-0
+1798278198.656 session 1112 ended: Connection refused (os error 61)
+1798278198.666 session 1113 opened, opening ask ask=fill:0-0
+1798278198.674 session 1113 ended: Connection refused (os error 61)
+1798278198.674 session 1114 opened, opening ask ask=fill:0-0
+1798278198.687 session 1114 ended: Connection refused (os error 61)
+1798278198.688 session 1115 opened, opening ask ask=fill:0-0
+1798278198.690 session 1115 ended: Connection refused (os error 61)
+1798278198.696 session 1116 opened, opening ask ask=fill:0-0
+1798278198.700 session 1116 ended: Connection refused (os error 61)
+1798278199.711 session 1117 opened, opening ask ask=fill:0-0
+1798278199.712 session 1117 ended: Connection refused (os error 61)
+1798278199.719 session 1118 opened, opening ask ask=fill:0-0
+1798278199.720 session 1118 ended: Connection refused (os error 61)
+1798278199.725 session 1119 opened, opening ask ask=fill:0-0
+1798278199.726 session 1119 ended: Connection refused (os error 61)
+1798278199.732 session 1120 opened, opening ask ask=fill:0-0
+1798278199.732 session 1120 ended: Connection refused (os error 61)
+1798278199.738 session 1121 opened, opening ask ask=fill:0-0
+1798278199.739 session 1121 ended: Connection refused (os error 61)
+1798278199.766 session 1122 opened, opening ask ask=fill:0-0
+1798278199.772 session 1122 ended: Connection refused (os error 61)
+1798278199.775 session 1123 opened, opening ask ask=fill:0-0
+1798278199.775 session 1123 ended: Connection refused (os error 61)
+1798278200.791 session 1124 opened, opening ask ask=fill:0-0
+1798278200.792 session 1124 ended: Connection refused (os error 61)
+1798278200.798 session 1125 opened, opening ask ask=fill:0-0
+1798278200.804 session 1125 ended: Connection refused (os error 61)
+1798278200.805 session 1126 opened, opening ask ask=fill:0-0
+1798278200.806 session 1126 ended: Connection refused (os error 61)
+1798278200.811 session 1127 opened, opening ask ask=fill:0-0
+1798278200.814 session 1127 ended: Connection refused (os error 61)
+1798278200.819 session 1128 opened, opening ask ask=fill:0-0
+1798278200.820 session 1128 ended: Connection refused (os error 61)
+1798278200.828 session 1129 opened, opening ask ask=fill:0-0
+1798278200.830 session 1129 ended: Connection refused (os error 61)
+1798278200.836 session 1130 opened, opening ask ask=fill:0-0
+1798278200.838 session 1130 ended: Connection refused (os error 61)
+1798278201.862 session 1131 opened, opening ask ask=fill:0-0
+1798278201.897 session 1131 ended: Connection refused (os error 61)
+1798278201.897 session 1132 opened, opening ask ask=fill:0-0
+1798278201.899 session 1132 ended: Connection refused (os error 61)
+1798278201.903 session 1133 opened, opening ask ask=fill:0-0
+1798278201.905 session 1133 ended: Connection refused (os error 61)
+1798278201.908 session 1134 opened, opening ask ask=fill:0-0
+1798278201.908 session 1134 ended: Connection refused (os error 61)
+1798278201.915 session 1135 opened, opening ask ask=fill:0-0
+1798278201.915 session 1135 ended: Connection refused (os error 61)
+1798278201.920 session 1136 opened, opening ask ask=fill:0-0
+1798278201.924 session 1136 ended: Connection refused (os error 61)
+1798278201.926 session 1137 opened, opening ask ask=fill:0-0
+1798278201.928 session 1137 ended: Connection refused (os error 61)
+1798278202.944 session 1138 opened, opening ask ask=fill:0-0
+1798278202.945 session 1138 ended: Connection refused (os error 61)
+1798278202.950 session 1139 opened, opening ask ask=fill:0-0
+1798278202.951 session 1139 ended: Connection refused (os error 61)
+1798278202.957 session 1140 opened, opening ask ask=fill:0-0
+1798278202.957 session 1140 ended: Connection refused (os error 61)
+1798278202.962 session 1141 opened, opening ask ask=fill:0-0
+1798278202.965 session 1141 ended: Connection refused (os error 61)
+1798278202.969 session 1142 opened, opening ask ask=fill:0-0
+1798278202.970 session 1142 ended: Connection refused (os error 61)
+1798278202.976 session 1143 opened, opening ask ask=fill:0-0
+1798278202.982 session 1143 ended: Connection refused (os error 61)
+1798278202.985 session 1144 opened, opening ask ask=fill:0-0
+1798278202.991 session 1144 ended: Connection refused (os error 61)
+1798278204.011 session 1145 opened, opening ask ask=fill:0-0
+1798278204.022 session 1145 ended: Connection refused (os error 61)
+1798278204.025 session 1146 opened, opening ask ask=fill:0-0
+1798278204.030 session 1146 ended: Connection refused (os error 61)
+1798278204.037 session 1147 opened, opening ask ask=fill:0-0
+1798278204.037 session 1147 ended: Connection refused (os error 61)
+1798278204.051 session 1148 opened, opening ask ask=fill:0-0
+1798278204.054 session 1148 ended: Connection refused (os error 61)
+1798278204.069 session 1149 opened, opening ask ask=fill:0-0
+1798278204.104 session 1149 ended: Connection refused (os error 61)
+1798278204.112 session 1150 opened, opening ask ask=fill:0-0
+1798278204.112 session 1150 ended: Connection refused (os error 61)
+1798278204.119 session 1151 opened, opening ask ask=fill:0-0
+1798278204.127 session 1151 ended: Connection refused (os error 61)
+1798278205.144 session 1152 opened, opening ask ask=fill:0-0
+1798278205.144 session 1152 ended: Connection refused (os error 61)
+1798278205.152 session 1153 opened, opening ask ask=fill:0-0
+1798278205.156 session 1153 ended: Connection refused (os error 61)
+1798278205.158 session 1154 opened, opening ask ask=fill:0-0
+1798278205.164 session 1154 ended: Connection refused (os error 61)
+1798278205.167 session 1155 opened, opening ask ask=fill:0-0
+1798278205.167 session 1155 ended: Connection refused (os error 61)
+1798278205.173 session 1156 opened, opening ask ask=fill:0-0
+1798278205.175 session 1156 ended: Connection refused (os error 61)
+1798278205.181 session 1157 opened, opening ask ask=fill:0-0
+1798278205.182 session 1157 ended: Connection refused (os error 61)
+1798278205.188 session 1158 opened, opening ask ask=fill:0-0
+1798278205.191 session 1158 ended: Connection refused (os error 61)
+1798278206.204 session 1159 opened, opening ask ask=fill:0-0
+1798278206.211 session 1159 ended: Connection refused (os error 61)
+1798278206.212 session 1160 opened, opening ask ask=fill:0-0
+1798278206.217 session 1160 ended: Connection refused (os error 61)
+1798278206.220 session 1161 opened, opening ask ask=fill:0-0
+1798278206.224 session 1161 ended: Connection refused (os error 61)
+1798278206.233 session 1162 opened, opening ask ask=fill:0-0
+1798278206.233 session 1162 ended: Connection refused (os error 61)
+1798278206.251 session 1163 opened, opening ask ask=fill:0-0
+1798278206.259 session 1163 ended: Connection refused (os error 61)
+1798278206.260 session 1164 opened, opening ask ask=fill:0-0
+1798278206.262 session 1164 ended: Connection refused (os error 61)
+1798278206.267 session 1165 opened, opening ask ask=fill:0-0
+1798278206.268 session 1165 ended: Connection refused (os error 61)
+1798278207.280 session 1166 opened, opening ask ask=fill:0-0
+1798278207.280 session 1166 ended: Connection refused (os error 61)
+1798278207.288 session 1167 opened, opening ask ask=fill:0-0
+1798278207.289 session 1167 ended: Connection refused (os error 61)
+1798278207.303 session 1168 opened, opening ask ask=fill:0-0
+1798278207.304 session 1168 ended: Connection refused (os error 61)
+1798278207.313 session 1169 opened, opening ask ask=fill:0-0
+1798278207.316 session 1169 ended: Connection refused (os error 61)
+1798278207.320 session 1170 opened, opening ask ask=fill:0-0
+1798278207.321 session 1170 ended: Connection refused (os error 61)
+1798278207.328 session 1171 opened, opening ask ask=fill:0-0
+1798278207.328 session 1171 ended: Connection refused (os error 61)
+1798278207.336 session 1172 opened, opening ask ask=fill:0-0
+1798278207.336 session 1172 ended: Connection refused (os error 61)
+1798278208.349 session 1173 opened, opening ask ask=fill:0-0
+1798278208.350 session 1173 ended: Connection refused (os error 61)
+1798278208.361 session 1174 opened, opening ask ask=fill:0-0
+1798278208.385 session 1174 ended: Connection refused (os error 61)
+1798278208.393 session 1175 opened, opening ask ask=fill:0-0
+1798278208.394 session 1175 ended: Connection refused (os error 61)
+1798278208.402 session 1176 opened, opening ask ask=fill:0-0
+1798278208.405 session 1176 ended: Connection refused (os error 61)
+1798278208.410 session 1177 opened, opening ask ask=fill:0-0
+1798278208.412 session 1177 ended: Connection refused (os error 61)
+1798278208.418 session 1178 opened, opening ask ask=fill:0-0
+1798278208.419 session 1178 ended: Connection refused (os error 61)
+1798278208.423 session 1179 opened, opening ask ask=fill:0-0
+1798278208.424 session 1179 ended: Connection refused (os error 61)
+1798278209.450 session 1180 opened, opening ask ask=fill:0-0
+1798278209.458 session 1180 ended: Connection refused (os error 61)
+1798278209.459 session 1181 opened, opening ask ask=fill:0-0
+1798278209.461 session 1181 ended: Connection refused (os error 61)
+1798278209.469 session 1182 opened, opening ask ask=fill:0-0
+1798278209.498 session 1182 ended: Connection refused (os error 61)
+1798278209.501 session 1183 opened, opening ask ask=fill:0-0
+1798278209.506 session 1183 ended: Connection refused (os error 61)
+1798278209.509 session 1184 opened, opening ask ask=fill:0-0
+1798278209.509 session 1184 ended: Connection refused (os error 61)
+1798278209.519 session 1185 opened, opening ask ask=fill:0-0
+1798278209.522 session 1185 ended: Connection refused (os error 61)
+1798278209.530 session 1186 opened, opening ask ask=fill:0-0
+1798278209.533 session 1186 ended: Connection refused (os error 61)
+1798278210.547 session 1187 opened, opening ask ask=fill:0-0
+1798278210.549 session 1187 ended: Connection refused (os error 61)
+1798278210.553 session 1188 opened, opening ask ask=fill:0-0
+1798278210.557 session 1188 ended: Connection refused (os error 61)
+1798278210.558 session 1189 opened, opening ask ask=fill:0-0
+1798278210.560 session 1189 ended: Connection refused (os error 61)
+1798278259.691 session 1190 opened, opening ask ask=fill:0-0
+1798278259.698 session 1190 ended: Connection refused (os error 61)
+1798278259.767 session 1191 opened, opening ask none
+1798278259.795 session 1191 ended: Connection refused (os error 61)
+1798278259.928 session 1192 opened, opening ask none
+1798278259.936 session 1192 ended: Connection refused (os error 61)
+1798278259.955 session 1193 opened, opening ask none
+1798278259.967 session 1193 ended: Connection refused (os error 61)
+1798278261.017 session 1194 opened, opening ask ask=fill:27-27
+1798278261.017 session 1194 ended: Connection refused (os error 61)
+1798278261.036 session 1195 opened, opening ask ask=fill:27-27
+1798278261.037 session 1195 ended: Connection refused (os error 61)
+1798278261.046 session 1196 opened, opening ask ask=fill:27-27
+1798278261.048 session 1196 ended: Connection refused (os error 61)
+1798278261.051 session 1197 opened, opening ask ask=fill:27-27
+1798278261.060 session 1197 ended: Connection refused (os error 61)
+1798278261.060 session 1198 opened, opening ask ask=fill:27-27
+1798278261.060 session 1198 ended: Connection refused (os error 61)
+1798278261.067 session 1199 opened, opening ask ask=fill:27-27
+1798278261.070 session 1199 ended: Connection refused (os error 61)
+1798278261.077 session 1200 opened, opening ask ask=fill:27-27
+1798278261.079 session 1200 ended: Connection refused (os error 61)
+1798278262.167 session 1201 opened, opening ask ask=fill:27-27
+1798278262.224 session 1201 ended: Connection refused (os error 61)
+1798278262.227 session 1202 opened, opening ask ask=fill:27-27
+1798278262.248 session 1202 ended: Connection refused (os error 61)
+1798278262.251 session 1203 opened, opening ask ask=fill:27-27
+1798278262.266 session 1203 ended: Connection refused (os error 61)
+1798278262.271 session 1204 opened, opening ask ask=fill:27-27
+1798278262.288 session 1204 ended: Connection refused (os error 61)
+1798278262.288 session 1205 opened, opening ask ask=fill:27-27
+1798278262.288 session 1205 ended: Connection refused (os error 61)
+1798278262.302 session 1206 opened, opening ask ask=fill:27-27
+1798278262.305 session 1206 ended: Connection refused (os error 61)
+1798278262.313 session 1207 opened, opening ask ask=fill:27-27
+1798278262.322 session 1207 ended: Connection refused (os error 61)
+1798278263.417 session 1208 opened, opening ask ask=fill:27-27
+1798278263.418 session 1208 ended: Connection refused (os error 61)
+1798278263.426 session 1209 opened, opening ask ask=fill:27-27
+1798278263.437 session 1209 ended: Connection refused (os error 61)
+1798278263.437 session 1210 opened, opening ask ask=fill:27-27
+1798278263.439 session 1210 ended: Connection refused (os error 61)
+1798278263.451 session 1211 opened, opening ask ask=fill:27-27
+1798278263.451 session 1211 ended: Connection refused (os error 61)
+1798278263.456 session 1212 opened, opening ask ask=fill:27-27
+1798278263.468 session 1212 ended: Connection refused (os error 61)
+1798278263.471 session 1213 opened, opening ask ask=fill:27-27
+1798278263.471 session 1213 ended: Connection refused (os error 61)
+1798278263.477 session 1214 opened, opening ask ask=fill:27-27
+1798278263.479 session 1214 ended: Connection refused (os error 61)
+1798278264.542 session 1215 opened, opening ask ask=fill:27-27
+1798278264.543 session 1215 ended: Connection refused (os error 61)
+1798278264.547 session 1216 opened, opening ask ask=fill:27-27
+1798278264.548 session 1216 ended: Connection refused (os error 61)
+1798278264.555 session 1217 opened, opening ask ask=fill:27-27
+1798278264.556 session 1217 ended: Connection refused (os error 61)
+1798278264.565 session 1218 opened, opening ask ask=fill:27-27
+1798278264.567 session 1218 ended: Connection refused (os error 61)
+1798278264.572 session 1219 opened, opening ask ask=fill:27-27
+1798278264.572 session 1219 ended: Connection refused (os error 61)
+1798278264.581 session 1220 opened, opening ask ask=fill:27-27
+1798278264.582 session 1220 ended: Connection refused (os error 61)
+1798278264.590 session 1221 opened, opening ask ask=fill:27-27
+1798278264.591 session 1221 ended: Connection refused (os error 61)
+1798278265.611 session 1222 opened, opening ask ask=fill:27-27
+1798278265.613 session 1222 ended: Connection refused (os error 61)
+1798278265.618 session 1223 opened, opening ask ask=fill:27-27
+1798278265.619 session 1223 ended: Connection refused (os error 61)
+1798278265.623 session 1224 opened, opening ask ask=fill:27-27
+1798278265.624 session 1224 ended: Connection refused (os error 61)
+1798278265.628 session 1225 opened, opening ask ask=fill:27-27
+1798278265.630 session 1225 ended: Connection refused (os error 61)
+1798278265.634 session 1226 opened, opening ask ask=fill:27-27
+1798278265.634 session 1226 ended: Connection refused (os error 61)
+1798278265.640 session 1227 opened, opening ask ask=fill:27-27
+1798278265.643 session 1227 ended: Connection refused (os error 61)
+1798278265.660 session 1228 opened, opening ask ask=fill:27-27
+1798278265.664 session 1228 ended: Connection refused (os error 61)
+1798278266.684 session 1229 opened, opening ask ask=fill:27-27
+1798278266.689 session 1229 ended: Connection refused (os error 61)
+1798278266.690 session 1230 opened, opening ask ask=fill:27-27
+1798278266.697 session 1230 ended: Connection refused (os error 61)
+1798278266.698 session 1231 opened, opening ask ask=fill:27-27
+1798278266.700 session 1231 ended: Connection refused (os error 61)
+1798278266.705 session 1232 opened, opening ask ask=fill:27-27
+1798278266.713 session 1232 ended: Connection refused (os error 61)
+1798278266.718 session 1233 opened, opening ask ask=fill:27-27
+1798278266.725 session 1233 ended: Connection refused (os error 61)
+1798278266.752 session 1234 opened, opening ask ask=fill:27-27
+1798278266.759 session 1234 ended: Connection refused (os error 61)
+1798278266.783 session 1235 opened, opening ask ask=fill:27-27
+1798278266.783 session 1235 ended: Connection refused (os error 61)
+1798278267.796 session 1236 opened, opening ask ask=fill:27-27
+1798278267.801 session 1236 ended: Connection refused (os error 61)
+1798278267.805 session 1237 opened, opening ask ask=fill:27-27
+1798278267.806 session 1237 ended: Connection refused (os error 61)
+1798278267.809 session 1238 opened, opening ask ask=fill:27-27
+1798278267.810 session 1238 ended: Connection refused (os error 61)
+1798278267.814 session 1239 opened, opening ask ask=fill:27-27
+1798278267.814 session 1239 ended: Connection refused (os error 61)
+1798278267.821 session 1240 opened, opening ask ask=fill:27-27
+1798278267.825 session 1240 ended: Connection refused (os error 61)
+1798278267.831 session 1241 opened, opening ask ask=fill:27-27
+1798278267.831 session 1241 ended: Connection refused (os error 61)
+1798278267.838 session 1242 opened, opening ask ask=fill:27-27
+1798278267.839 session 1242 ended: Connection refused (os error 61)
+1798278268.889 session 1243 opened, opening ask ask=fill:27-27
+1798278268.900 session 1243 ended: Connection refused (os error 61)
+1798278268.900 session 1244 opened, opening ask ask=fill:27-27
+1798278268.902 session 1244 ended: Connection refused (os error 61)
+1798278268.910 session 1245 opened, opening ask ask=fill:27-27
+1798278268.915 session 1245 ended: Connection refused (os error 61)
+1798278268.916 session 1246 opened, opening ask ask=fill:27-27
+1798278268.921 session 1246 ended: Connection refused (os error 61)
+1798278268.924 session 1247 opened, opening ask ask=fill:27-27
+1798278268.927 session 1247 ended: Connection refused (os error 61)
+1798278268.936 session 1248 opened, opening ask ask=fill:27-27
+1798278268.939 session 1248 ended: Connection refused (os error 61)
+1798278268.944 session 1249 opened, opening ask ask=fill:27-27
+1798278268.948 session 1249 ended: Connection refused (os error 61)
+1798278269.976 session 1250 opened, opening ask ask=fill:27-27
+1798278269.976 session 1250 ended: Connection refused (os error 61)
+1798278269.984 session 1251 opened, opening ask ask=fill:27-27
+1798278269.986 session 1251 ended: Connection refused (os error 61)
+1798278269.999 session 1252 opened, opening ask ask=fill:27-27
+1798278270.017 session 1252 ended: Connection refused (os error 61)
+1798278270.019 session 1253 opened, opening ask ask=fill:27-27
+1798278270.025 session 1253 ended: Connection refused (os error 61)
+1798278270.030 session 1254 opened, opening ask ask=fill:27-27
+1798278270.030 session 1254 ended: Connection refused (os error 61)
+1798278270.037 session 1255 opened, opening ask ask=fill:27-27
+1798278270.040 session 1255 ended: Connection refused (os error 61)
+1798278270.044 session 1256 opened, opening ask ask=fill:27-27
+1798278270.049 session 1256 ended: Connection refused (os error 61)
+1798278271.059 session 1257 opened, opening ask ask=fill:27-27
+1798278271.065 session 1257 ended: Connection refused (os error 61)
+1798278271.069 session 1258 opened, opening ask ask=fill:27-27
+1798278271.073 session 1258 ended: Connection refused (os error 61)
+1798278271.077 session 1259 opened, opening ask ask=fill:27-27
+1798278271.077 session 1259 ended: Connection refused (os error 61)
+1798278271.088 session 1260 opened, opening ask ask=fill:27-27
+1798278271.088 session 1260 ended: Connection refused (os error 61)
+1798278271.096 session 1261 opened, opening ask ask=fill:27-27
+1798278271.097 session 1261 ended: Connection refused (os error 61)
+1798278271.102 session 1262 opened, opening ask ask=fill:27-27
+1798278271.103 session 1262 ended: Connection refused (os error 61)
+1798278271.109 session 1263 opened, opening ask ask=fill:27-27
+1798278271.110 session 1263 ended: Connection refused (os error 61)
+1798278272.124 session 1264 opened, opening ask ask=fill:27-27
+1798278272.126 session 1264 ended: Connection refused (os error 61)
+1798278272.128 session 1265 opened, opening ask ask=fill:27-27
+1798278272.129 session 1265 ended: Connection refused (os error 61)
+1798278272.134 session 1266 opened, opening ask ask=fill:27-27
+1798278272.134 session 1266 ended: Connection refused (os error 61)

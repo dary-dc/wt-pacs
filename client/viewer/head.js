@@ -32,7 +32,7 @@
     if (!r.ok) throw new Error(`refused: ${r.url} answered ${r.status}`);
     return r.json();
   }));
-  // Without WebTransport (Safari before 26.4) the WebSocket is the client a link does not name: docs/CLIENTS.md §Choosing the client.
+  // Without WebTransport (Safari before 26.4) the WebSocket is the client a link does not name, unless the file names the app's: docs/CLIENTS.md §Choosing the client.
   const webTransport = typeof WebTransport !== "undefined";
   // A dialling link dials before the transport file lands, which then checks the link's port: viewer/dial-link.js.
   const dialling = webTransport && q.has("port") && (q.get("delivery") ?? "view") === "view";
