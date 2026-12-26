@@ -2,7 +2,8 @@
 
 *Opened 2026-12-25. Theory only: nothing here was built, run or timed. Each controller is read from its own
 specification; a number marked **(D)** is derived, printed by [`controllers.py`](controllers.py), whose `check()`
-reproduces the specifications' own tables and fails when a term is mutated; **(S)** is a source's own statement or
+reproduces the specifications' own tables and holds an assert for each function, each one mutated (*corrected
+2026-12-26*: seven mutations survived the first `check()`); **(S)** is a source's own statement or
 figure, quoted; **(M)** a measurement on file here, with what of it is our implementation's or our relay's. This is
 the first of the controller decision's three pages; what quinn and the other stacks really implement is the second's
 subject, and the choice is the third's.*
@@ -21,10 +22,16 @@ Wi-Fi, LTE and 5G links look like to an endpoint, and what each controller costs
   TS 23.501 5QI 8 and 9); the measured residual loss is mostly ≤ 0.1 % with tails near 1 %, and the loaded round trip
   is 0.7–0.8 s at the cellular median (S, [`link-conditions.md`](link-conditions.md)).
 * **So the controllers part on the queue first, and on loss only in the tail.** With nothing lost, a loss-based
-  controller (NewReno, CUBIC, and Prague without an L4S queue) stands the whole buffer or the receiver's credit:
-  **463 ms** at the cellular median, 221 ms on Wi-Fi (D). A jump's 2.1 MB frame, ranked first, waits behind it:
-  **652 ms against 189** with no queue (D). BBR and Copa pace to the rate they measure and stand a fraction of a
-  round trip.
+  controller (NewReno, CUBIC, and Prague without an L4S queue) grows until the buffer overflows, then saws below it:
+  **350–725 ms** under NewReno and **500–725 ms** under CUBIC at the cellular median, 115–240 and 165–240 ms on Wi-Fi
+  (D). A jump's 2.1 MB frame, ranked first, waits behind the top: **914 ms against 189** with no queue (D). CUBIC with
+  HyStart++ climbs there slowly: its slow start ends near the BDP with **66–157 ms** of queue at the median, and the
+  buffer's top comes after 23–24 s of window-limited sending (D), so during the opening fill that jump waits 255–346 ms.
+  The queue stands only while a transfer near the buffer's size runs (the opening fill; a step of four frames, 8.4 MB,
+  comes close at the median), not during a quiet read. BBR and Copa pace to the rate they measure and stand a fraction
+  of a round trip. (*Corrected 2026-12-26:* this said 463 and 221 ms, and 652 against 189: a single stream's 6 MiB
+  credit taken as the cap, where the release sends a stream per frame, bounded by quinn's 10 MB send window, which no
+  buffer here reaches; and CUBIC was given that queue during the fill, where HyStart++'s CSS leaves less.)
 * **Where random loss is real, loss-based controllers collapse and the model-based do not.** At 0.1 % the opening fill
   takes 15.9 s under CUBIC against 2.7 s under BBR or Copa at the cellular median; at 0.01 %, 5.0 against 2.7 (D).
   At our RTTs and these losses CUBIC is in its Reno-friendly region: it *is* NewReno, within 1 % (D, and RFC 9438
@@ -35,10 +42,10 @@ Wi-Fi, LTE and 5G links look like to an endpoint, and what each controller costs
   keeps sending at the remembered rate until its filter ages out, for **one to two probe cycles, 2–6 s** (theory from
   §5.3.3.8, not quantified by the draft), and its loss bound never fires. It is better than CUBIC on wireless
   links, by the queue; whether it is better than BBRv1 there, theory cannot say (§Where theory cannot order).
-* **Not the target's answer from the specifications alone:** Copa's queue is the smallest (under 2 ms, D) but its
-  authors' own mode switch, and a cellular scheduler that wants packets waiting, put it at risk on a noisy radio
-  link (§Copa). L4S/Prague needs a marking queue at the bottleneck; without one its authors say it "becomes
-  indistinguishable from CUBIC" (S).
+* **Not the target's answer from the specifications alone:** Copa's queue is the smallest (3.2 ms at its top on the
+  cellular p10, under 0.6 ms at the medians, D) but its authors' own mode switch, and a cellular scheduler that wants
+  packets waiting, put it at risk on a noisy radio link (§Copa). L4S/Prague needs a marking queue at the bottleneck;
+  without one its authors say it "becomes indistinguishable from CUBIC" (S).
 
 ## Read
 
@@ -67,8 +74,11 @@ on 2026-10-14), so BBRv1 is its first draft alone; Jiang et al., "Tackling Buffe
 ## The specifications
 
 The links of every derived number are [`link-conditions.md`](link-conditions.md)'s, as the survey used them: the
-cellular median 103 Mbit/s, 26 ms idle, a 725 ms buffer; the cellular p10 18 Mbit/s, 52 ms; the Wi-Fi median
-218 Mbit/s, 10 ms, 240 ms. Packets carry 1 452 B; in flight is capped at Chromium's 6 MiB stream credit. Loss, where
+cellular median 103 Mbit/s, 26 ms idle, a 725 ms buffer; the cellular p10 18 Mbit/s, 52 ms; the Wi-Fi median 218
+Mbit/s, 10 ms, 240 ms. Packets carry 1 452 B. In flight is capped at 10 MB, quinn's send window, which the server
+leaves at its default, below Chromium's 15 MiB connection window: the release puts "Every frame on a uni stream of its
+own" ([`../adr/stream-shape.md`](../adr/stream-shape.md) §Adopted), so no one stream's 6 MiB credit binds, and the cap
+is above every link's BDP and buffer here (*corrected 2026-12-26*: was Chromium's 6 MiB stream credit). Loss, where
 there is any, is iid and independent of the rate: the case the brief asks about, not the common one (§The links).
 
 ### NewReno (RFC 9002 §7)
@@ -84,9 +94,9 @@ there is any, is iid and independent of the rate: the case the brief asks about,
   returns to the 2-packet minimum (§7.6).
 * **Settles at.** Under random loss p, AIMD(1, 0.5)'s mean window √(3 / 2p) packets: 12 at 1 %, 39 at 0.1 % (D,
   RFC 9438 Figure 3). Rate = window ÷ RTT: 5.5 Mbit/s at 1 % on the cellular median, 17.3 at 0.1 %, 54.7 at 0.01 %
-  (D). With nothing lost it grows until the buffer overflows: the queue it stands is the buffer, or the receiver's
-  credit if that binds first (**463 ms** at the cellular median, 221 ms on Wi-Fi; 336–725 ms in its sawtooth at the
-  p10, D).
+  (D). With nothing lost it grows until the buffer overflows: the queue it stands is the buffer's sawtooth,
+  **350–725 ms** at the cellular median, 115–240 ms on Wi-Fi, 336–725 ms at the p10 (D; *corrected 2026-12-26*: the
+  median's and Wi-Fi's were 463 and 221 ms, a stream's credit taken as the cap).
 * **One loss** halves the window; **a burst** in one round trip costs one halving (the recovery period); **a jitter** of
   the RTT costs nothing unless it fires a spurious loss (RFC 3819 §8.1 names that interaction, below); **a fall** of
   the link fills the buffer until it overflows, then halves once a round trip; **a rise** is found at one packet a
@@ -107,26 +117,45 @@ there is any, is iid and independent of the rate: the case the brief asks about,
   function of CUBIC would increase the congestion window less aggressively than Reno, CUBIC simply follows the window
   size of Reno" (§3.2). HyStart++ leaves slow start when the round's minimum RTT rises by
   `max(MIN_RTT_THRESH, min(lastRoundMinRTT / MIN_RTT_DIVISOR, MAX_RTT_THRESH))`, 4 ms and 16 ms and a divisor of 8,
-  then grows a quarter as fast for up to 5 rounds (CSS) and resumes slow start if the RTT falls back (RFC 9406 §4.2,
-  §4.3).
-* **Settles at.** Figure 6's mean window, `(C(3 + β) / 4(1 − β))^¼ · RTT^¾ / p^¾`, or `W_est`, the larger. At 10–52 ms
-  and 0.01–3 % the Reno-friendly window is always the larger: **on our links CUBIC is NewReno** (D: the same column to
-  0.1 Mbit/s; RFC 9438 Table 2 shows it too, CUBIC = Reno at RTT 0.01 s down to p = 10⁻⁶). So 5.5, 17.3 and 54.7 Mbit/s
-  at 1, 0.1 and 0.01 % on the cellular median (D). With nothing lost: the buffer or the credit, as NewReno, with a
-  shallower sawtooth (0.7): 463 ms at the median, 492–725 ms at the p10 (D). The survey's 379 ms for the same link is
-  its fluid run's mean over the climb; 463 is the ceiling once the credit binds (D).
+  then grows a quarter as fast, `cwnd = cwnd + (min(N, L * SMSS) / CSS_GROWTH_DIVISOR)`, `CSS_GROWTH_DIVISOR = 4`,
+  for up to `CSS_ROUNDS = 5` rounds (CSS), resumes slow start if the RTT falls back, and "If CSS_ROUNDS rounds are
+  complete, enter congestion avoidance by setting the ssthresh to the current cwnd" (RFC 9406 §4.2, §4.3). With no
+  loss to set `W_max`, CUBIC then "increases its congestion window size using Figure 1, where _t_ is the elapsed time
+  since the beginning of the current congestion avoidance stage, _K_ is set to 0, and _W_max_ is set to the congestion
+  window size at the beginning of the current congestion avoidance stage" (RFC 9438 §4.10): convex at once.
+* **Settles at.** Figure 6's mean window, derived "With a deterministic loss model where the number of packets between
+  two successive packet losses is always _1/p_" (§5), as is AIMD's √(3/2p); under iid loss the constants differ
+  (theory) and the order below does not, the Reno-friendly window being the larger by far. Figure 6: `(C(3 + β) / 4(1
+  − β))^¼ · RTT^¾ / p^¾`, or `W_est`, the larger. At 10–52 ms and 0.01–3 % the Reno-friendly window is always the
+  larger: **on our links CUBIC is NewReno** (D: the same column to 0.1 Mbit/s; RFC 9438 Table 2 shows it too, CUBIC =
+  Reno at RTT 0.01 s down to p = 10⁻⁶). So 5.5, 17.3 and 54.7 Mbit/s at 1, 0.1 and 0.01 % on the cellular median (D).
+  With nothing lost: the buffer, as NewReno, with a shallower sawtooth (0.7): 500–725 ms at the median, 165–240 ms on
+  Wi-Fi, 492–725 ms at the p10 (D), once its window has reached the buffer, which after HyStart++ takes 23–24 s of
+  window-limited sending at the median (*From a start*, below). The survey's 379 ms for the same link is its fluid
+  run's mean over the climb (*corrected 2026-12-26*: this said 463 ms was the ceiling once the credit binds; under the
+  release's 10 MB cap the ceiling is the 725 ms buffer).
 * **One loss** cuts 30 %; **a burst** one cut per round trip. "A side effect of setting β_cubic to a value bigger than
-  0.5 is that packet loss can happen for more than one RTT in certain cases" (§4.6). **A jitter:** HyStart++'s 4 ms
-  threshold at our RTTs (D) is below a Wi-Fi hop's 20 ms p90 (S, link-conditions.md, Sui et al.), so jitter exits
-  slow start early; CSS exists for that: "This mitigation improves performance in the presence of jitter" (RFC 9406
-  §1). **A fall and a rise:** "If there is a sudden increase in capacity, e.g., due to variable radio capacity, a
-  routing change, or a mobility event, CUBIC is designed to utilize the newly available capacity more quickly than
-  Reno. On the other hand, if there is a sudden decrease in capacity, CUBIC reduces more slowly than Reno" (§5.9).
-  A rise ×4 from the median's quarter is found in ~7.6 s of the convex curve (D), and only if nothing is lost.
-* **From a start:** slow start as NewReno; HyStart++ exits with ~4 ms of queue in place of a buffer's overflow (D).
+  0.5 is that packet loss can happen for more than one RTT in certain cases" (§4.6). **A jitter:** HyStart++'s
+  threshold is 4 ms at our RTTs (D), below a Wi-Fi hop's 20 ms p90 (S, link-conditions.md, Sui et al.), but it is
+  compared with each round's *minimum* RTT over at least `N_RTT_SAMPLE = 8` samples (RFC 9406 §4.2), so one sample's
+  delay does not end slow start; a round whose smallest samples all rise 4 ms does (theory). CSS exists for an early
+  exit: "This mitigation improves performance in the presence of jitter" (RFC 9406 §1). **A fall and a rise:** "If
+  there is a sudden increase in capacity, e.g., due to variable radio capacity, a routing change, or a mobility event,
+  CUBIC is designed to utilize the newly available capacity more quickly than Reno. On the other hand, if there is a
+  sudden decrease in capacity, CUBIC reduces more slowly than Reno" (§5.9). A rise ×4 from the median's quarter is
+  found in ~7.6 s of the convex curve (D), and only if nothing is lost.
+* **From a start:** slow start as NewReno, until HyStart++ sees a round's minimum RTT risen by the threshold: at the
+  first doubling past the BDP plus 4 ms of queue, 387–773 kB at the median (theory of where the rise is first seen).
+  CSS's five rounds of ×1.25 (paced, `L` = infinity) take it to 1.18–2.36 MB, **66–157 ms of queue** (D); avoidance
+  then grows it from there with K = 0, and with nothing lost it reaches the buffer's top after 23–24 s of
+  window-limited sending at the median, 12–13 s at the p10, 20–21 s on Wi-Fi (D). So during the median's 2.7 s fill
+  the queue is CSS's 66–157 ms (127–305 ms at the p10, whose 15 s fill reaches the top near its end): HyStart++ spares
+  slow start's overflow, and a transfer shorter than that climb the buffer's top, but not the queue CSS builds
+  (*corrected 2026-12-26*: this said HyStart++ exits with ~4 ms of queue in place of a buffer's overflow).
   **After a silence:** "CUBIC does not increase its congestion window if a flow is application limited", and `t` must
   "not include application-limited periods, such as idle periods" (§5.8); the window is kept unless the stack
-  restarts slow start (ours does, as `cubic-restart`, [`design.md`](design.md) §Decided).
+  restarts slow start (ours can, as the `cubic-restart` option; the release's default is `bbr` since 2026-12-11,
+  [`design.md`](design.md) §Decided).
 * **Beside CUBIC:** itself; RTT-fairer than Reno outside the Reno-friendly region (§3.3).
 * **Its authors' limits:** a rate-limited application "could easily encounter notable variations in the volume of data
   sent from one RTT to another, resulting in flight_size that is significantly less than cwnd when there is a
@@ -179,12 +208,24 @@ there is any, is iid and independent of the rate: the case the brief asks about,
   BBR.Beta)`, β = 0.7; on any other lossy round: `bw_shortterm = max(bw_latest, BBR.Beta * BBR.bw_shortterm)` (§5.5.10).
 * **Settles at.** The rate less the loss under 2 %: "the steady-state (non-bandwidth-probing) BBR response to a
   non-application-limited round trip with X% packet loss is to reduce the sending rate by X%" (§5.3.3.8.3). With iid
-  loss the 2 % bound is still crossed by chance in a round of 1.25 BDP: at 1 %, 7–9 % of probe rounds on our three
-  links; at 0.1 %, none (D; the survey's 0.03–0.19 at 1 % used its own round sizes). A crossed probe sets
-  `inflight_longterm` at 0.7 of the target, and ProbeBW_DOWN then leaves 15 % headroom below it (§5.3.3.1): the
-  rate's loss under 1 % random loss is a fraction of a probe in ten, not a collapse (theory). Over 2 % every probe is
-  cut and the short-term bound falls by 0.7 a lossy round: no closed form (D marks it —). The queue: DOWN drains to a
-  BDP or below each cycle; UP stands a quarter BDP for about a round; between, ~0 (theory).
+  loss the 2 % bound is still crossed by chance. The draft checks it whenever "an ACK covers data sent in one of the
+  accelerating phases (REFILL or UP), and the ACK indicates that the loss rate over the past round trip exceeds the
+  queue pressure objective" (§5.5.10.2), on that ACK's rate sample, `RS.lost > RS.tx_in_flight * BBR.LossThresh`: a
+  window of about 1.25 BDP sliding a packet at a time over REFILL and UP. At 1 %, **33–41 % of probes** on our three
+  links are cut (22–28 % within one round); at 0.5 %, 3–8 %; at 0.1 %, none (D, simulated: iid loss, 4 000 seeded
+  trials, a probe as two rounds of 1.25 BDP; *corrected 2026-12-26*: this said 7–9 % at 1 %, one fixed window a round,
+  which the draft does not count; the survey's 0.03–0.19 at 1 % used its own round sizes and one window). A cut sets
+  `inflight_longterm = max(RS.tx_in_flight, TargetInflight() * BBR.Beta)` (§5.5.10.2); in REFILL or UP
+  `RS.tx_in_flight` is a BDP to 1.25 BDP, above 0.7 of the target, so the bound lands near what was in flight (theory;
+  *corrected 2026-12-26*: this said at 0.7 of the target). ProbeBW_DOWN then leaves 15 % headroom below it (§5.3.3.1),
+  0.85–1.06 BDP in flight until the next probe, so the rate given up beyond the loss itself is at most the cut's
+  chance × 15 %: **5–6 % at 1 % random loss** (D, an upper bound, a cut probe's whole cycle taken at the headroom),
+  not a collapse. Over 2 % every probe is cut and the short-term bound falls by 0.7 a lossy round: no closed form (D
+  marks it —). The queue: DOWN drains to a BDP or below each cycle; UP stands a quarter BDP for about a round;
+  between, ~0 while the pacer binds (theory). Behind ACK aggregation the window binds as BBRv1's does: v3's cwnd gain
+  is also 2, `BBR.DefaultCwndGain`, "Used by default in most phases for BBR.cwnd_gain" (§2.6), and "BBR augments
+  C.cwnd by BBR.extra_acked to allow the connection to keep sending during inter-ACK silences" (§5.5.9): up to a BDP
+  of queue, as v1 (theory).
 * **One loss** under 2 %: the rate falls by its share. **A burst** over 2 % in one round: one cut to 0.7 of what was in
   flight. **A jitter:** as BBRv1, the filter keeps good samples. **A fall** ×4 in a deep buffer: nothing is lost, so
   neither bound fires; the old max ages out of a filter of the current and the previous probe cycle, **2–6 s**, with the queue of up to two old
@@ -214,12 +255,17 @@ there is any, is iid and independent of the rate: the case the brief asks about,
   velocity `v` doubles while the direction holds for 3 RTTs; δ = 0.5 by default (§2.1); a competitive mode, entered
   unless the sender "sees a 'nearly empty' queue in the last 5 RTTs", "dq < 0.1(RTTmax − RTTmin)", runs AIMD on 1/δ
   against buffer-fillers (§2.2).
-* **Settles at.** The link rate, the queue cycling "between 0 and 2.5/δ packets every five RTTs" (§3): under 2 ms at
-  every link here, 0.3 ms mean at the median (D). Loss: the rate less the loss (theory: no loss term).
+* **Settles at.** The link rate, the queue cycling "between 0 and 2.5/δ packets every five RTTs" (§3): 3.2 ms at its top
+  on the cellular p10, under 0.6 ms at the medians, 0.3 ms mean at the median (D; *corrected 2026-12-26*: "under 2 ms
+  at every link"). The cycle is derived where "the link rate, µ, is constant (or changes slowly compared to the RTT)"
+  (§3), which a radio's rate is not (theory). Loss: the rate less the loss (theory: no loss term).
 * **One loss, a burst:** nothing but the bytes. **A jitter:** the one weakness its signal has; `RTTstanding` is a
-  minimum "for robustness in the face of ACK compression ... and network jitter, which increase the RTT and can confuse
-  the sender" (§2.1), and a radio's delay that never empties to `RTTmin` reads as a buffer-filler and switches the
-  mode (theory). **A fall** raises `dq` within a round trip and cuts the rate; **a rise** is found by `v`'s doubling.
+  minimum "for robustness in the face of ACK compression ... and network jitter, which increase the RTT and can
+  confuse the sender" (§2.1), and a radio's delay that never empties to `RTTmin` reads as a buffer-filler and switches
+  the mode (theory), though the test is calibrated to the path: "Using RTTmax allows Copa to calibrate its notion of
+  “nearly empty” to the amount of short-term RTT variance in the current network" (§2.2); how much of a radio's delay
+  that covers is not derived. **A fall** raises `dq` within a round trip and cuts the rate; **a rise** is found by
+  `v`'s doubling.
 * **From a start:** "When a flow starts, Copa performs slow-start" (§2.1). **After a silence:** not specified.
 * **Beside CUBIC:** the default mode yields ("like other delay-sensitive schemes, achieves low throughput"); the
   competitive mode exists for that (abstract). The authors report it "co-exists well with Cubic unlike BBR and PCC"
@@ -284,11 +330,14 @@ independent measurement (link-conditions.md).
 
 * *Lossy:* holds against CUBIC wherever the loss is random and under 2 % a round: 2.7 s against 15.9 s for the fill at
   0.1 % (D). It holds against BBRv1 only in a shallow buffer, where v1's indifference to loss overflows it; at 1–3 %
-  random loss v1 keeps more of the rate, since v3's probes are cut (D: 7–9 % of probe rounds at 1 %).
+  random loss v1 keeps more of the rate, since v3's probes are cut (D, simulated: a third of probes at 1 %, at most
+  5–6 % of the rate given up beyond the loss; every probe over 2 %; *corrected 2026-12-26* from 7–9 % of probe
+  rounds).
 * *Wireless:* partly. Its gain there is the queue, not the loss: with nothing lost it stands ~0 where CUBIC stands
-  463 ms. But on a fall of the radio's rate, the wireless case its signal handles worst, its loss bound does not fire
-  under a deep buffer and the filter holds the old rate for 2–6 s (theory), as long as BBRv1's 10 rounds (2.1–4.2 s, D) or longer;
-  its own draft lists cellular handoff and application-limited flows as open (§3.8).
+  66–157 ms during a fill and up to 725 ms once its window reaches the buffer (D). But on a fall of the radio's rate,
+  the wireless case its signal handles worst, its loss bound does not fire under a deep buffer and the filter holds
+  the old rate for 2–6 s (theory), as long as BBRv1's 10 rounds (2.1–4.2 s, D) or longer; its own draft lists cellular
+  handoff and application-limited flows as open (§3.8).
 * So: **best of these on random loss beside CUBIC, and lower-queue than CUBIC everywhere; not shown best on a
   wireless link's fall**, where no specification here has a fast answer but Copa's delay signal, which has its own
   weakness on radio jitter.
@@ -298,32 +347,38 @@ independent measurement (link-conditions.md).
 Fixtures: [`evidence/sent-bytes.md`](evidence/sent-bytes.md) §8's `dbts_b1`, HTJ2K lossless: frames 0–15, 34.3 MB, the
 opening fill; frame 40, 2.1 MB, a jump's exact frame; a 250 kB frame as the survey's small ask; a scroll step of four
 2.1 MB frames. Every ask is ranked above the fill (design.md §Rules), so a jump waits for the link's queue, not for
-the server's send buffer. All (D), on the three links above; nothing here is a measured wait.
+the server's send buffer. All (D), on the three links above; nothing here is a measured wait. (*Corrected
+2026-12-26:* the jump rows gave 652 · 508 ms at the median and 308 · 240 on Wi-Fi behind a credit-bound queue,
+CUBIC no queue of CSS's, and BBRv3 only its pacer-bound times.)
 
 | shape | NewReno / CUBIC | BBRv1 | BBRv3 | Copa | Prague, no L4S queue |
 | --- | --- | --- | --- | --- | --- |
-| **opening fill**, no loss | slow start: +95 ms over the line rate's 2.69 s at the median; HyStart++ exits with ~4 ms of queue, else a buffer's overflow | the same doubling, +3 plateau rounds; up to 1.89 BDP of queue before Drain | as v1, Startup queue ≤ 1 BDP | slow start, then ≤ 2 ms | as CUBIC |
+| **opening fill**, no loss | slow start: +95 ms over the line rate's 2.69 s at the median; NewReno to the buffer's overflow; CUBIC's HyStart++ and CSS leave 66–157 ms of queue, the buffer's top 23–24 s of sending later | the same doubling, +3 plateau rounds; up to 1.89 BDP of queue before Drain | as v1, Startup queue ≤ 1 BDP | slow start, then ≤ 2 ms | as CUBIC |
 | **opening fill**, random loss | **5.0 · 15.9 · 50.1 s** at 0.01 · 0.1 · 1 % (median) | **2.7 s** at each | 2.7 s at each; over 2 % not derived | 2.7 s | as CUBIC |
 | **a scroll in steps** (app-limited bursts) | window kept, not grown (RFC 9002 §7.8); a cut taken on a burst's loss is taken on a small flight (RFC 9438 §4.6) | paces each step at the remembered rate; samples app-limited, the model kept | as v1; "does not deal well with persistently application limited traffic" (§3.8) | not specified for bursts; `dq` read per ACK | as CUBIC |
-| **a jump that must overtake** (2.1 MB · 250 kB, median) | **652 · 508 ms** behind the 463 ms standing queue | 215 · 71 ms behind ≤ 1 BDP; 189 · 45 alone and pacer-bound | **189 · 45 ms** (~0 queue between probes) | 189 · 45 ms | as CUBIC |
-| same, cellular p10 | 1 710 · 888 ms | 1 037 · 215 | 985 · 163 | 985 · 163 | as CUBIC |
-| same, Wi-Fi median | 308 · 240 ms | 97 · 29 | 87 · 19 | 87 · 19 | as CUBIC |
+| **a jump that must overtake** (2.1 MB · 250 kB, median) | **914 · 770 ms** behind the buffer's 725 ms top; CUBIC during the fill, after CSS: 255–346 · 111–203 | 215 · 71 ms behind ≤ 1 BDP; 189 · 45 alone and pacer-bound | the same: 215 · 71 window-bound; **189 · 45** pacer-bound (~0 queue between probes) | 189 · 45 ms | as CUBIC |
+| same, cellular p10 | 1 710 · 888 ms; after CSS 1 112–1 290 · 290–468 | 1 037 · 215; 985 · 163 | 1 037 · 215; 985 · 163 | 985 · 163 | as CUBIC |
+| same, Wi-Fi median | 327 · 259 ms; after CSS 120–163 · 52–95 | 97 · 29; 87 · 19 | 97 · 29; 87 · 19 | 87 · 19 | as CUBIC |
 | **a quiet read, then a jump** | window kept (RFC); with a restart (`cubic-restart`): the 2.1 MB frame 284 ms against 189, the 250 kB 130 against 45 (median) | the remembered rate at once, no ProbeRTT on an idle restart | as v1; old samples kept | not specified | as CUBIC |
 | **a fall of the rate during the read** | the kept window meets a slower link: a burst into the buffer, then cuts on its overflow | 2 old BDPs in flight: 182 ms of queue for ~2.1 s (median ÷ 4) | up to 2 old BDPs for 2–6 s (theory) | `dq` rises in one RTT, cut at once | as CUBIC |
 | **two sessions** (the reader's two series servers on one phone) | share fairly at one RTT; the queue is still the buffer, now both sessions' | each estimates the whole pipe: both window-bound at 2 BDP, a BDP of shared queue (theory) | headroom 15 % below the loss bound; in a deep buffer no loss: theory cannot say | the default mode synchronises as one sender of δ̂ = (Σ 1/δ)⁻¹ (§3): a mean queue of 1.25/δ̂ = 5 packets for two | as CUBIC |
 
-**Bytes.** No controller here sends a frame twice except for a loss it detects; the bytes each costs above the frames is
-what it overflows. A loss-based controller overflows the buffer once a sawtooth when nothing else is lost; BBRv1 in a
-buffer shallower than its 2 BDP cap overflows every round of a probe, by design blind to it; v3 bounds that at 2 %; Copa
-overflows nothing below the buffer. Our sender's 2.1× at 150 ms is quinn's, not the specification's (M, sent-bytes.md §9).
+**Bytes.** No controller here sends a frame twice except for a loss it detects; the bytes each costs above the frames
+is what it overflows. A loss-based controller overflows the buffer once a sawtooth when nothing else is lost, on all
+three links here, the 10 MB cap being above each buffer (*corrected 2026-12-26*: under the 6 MiB credit first taken as
+the cap, the medians overflowed nothing), CUBIC after HyStart++ only once its window has climbed to the buffer; BBRv1
+in a buffer shallower than its 2 BDP cap overflows every round of a probe, by design blind to it; v3 bounds that at 2
+%; Copa overflows nothing below the buffer. Our sender's 2.1× at 150 ms is quinn's, not the specification's (M,
+sent-bytes.md §9).
 
 ## Where theory cannot order two controllers
 
-* **BBRv1 against BBRv3 on a phone's link.** v1 keeps more rate under 1–3 % random loss; v3 bounds what it overflows
-  and drains its queue each cycle; on a fall of the rate under a deep buffer v1's 10-round filter forgets as soon as
-  v3's one to two cycles, or sooner. Which dominates depends on the mix of random loss, falls and buffer depth on real links, which no
-  specification gives. *What decides it:* the server's own round-trip and delivery samples on a phone's link (the
-  design's T1 needs the same reading).
+* **BBRv1 against BBRv3 on a phone's link.** v1 keeps more rate under 1–3 % random loss: at 1 % v3 gives up at most
+  5–6 % beyond the loss (D, simulated, iid loss; an upper bound), over 2 % more, not derived; v3 bounds what it
+  overflows and drains its queue each cycle; on a fall of the rate under a deep buffer v1's 10-round filter forgets as
+  soon as v3's one to two cycles, or sooner. Which dominates depends on the mix of random loss, falls and buffer depth
+  on real links, which no specification gives. *What decides it:* the server's own round-trip and delivery samples on
+  a phone's link (the design's T1 needs the same reading).
 * **BBRv3 against Copa.** Copa's queue is the smaller, its fall the faster; its delay signal and mode switch are
   untested here against a radio's jitter, and its silence restart is unspecified. *What decides it:* behaviour on a
   link with a real radio's delay noise; theory gives the direction of each risk, not its size.
@@ -347,15 +402,20 @@ Two families guess differently.
 slow down: NewReno to half, CUBIC to 70 %. Lost means "too fast" to them. On a phone that guess fails two ways. When
 the radio drops a packet for its own reasons, they slow down for nothing: at one packet lost in a thousand the opening
 34 MB takes 16 s instead of 2.7 on a typical cellular link. And when nothing is lost, they keep speeding up until the
-phone's queue at the cell tower is full, about half a second of waiting at the median; a jump's frame then waits
-behind that half-second: 0.65 s instead of 0.19.
+phone's queue at the cell tower is full, up to about three quarters of a second of waiting at the median; a jump's
+frame then waits behind it: 0.9 s instead of 0.19. CUBIC's careful start (HyStart++) slows that climb: during the
+opening load it leaves about a tenth of a second of queue (0.07–0.16 s), and the full queue comes only after some
+twenty seconds of sending without a pause. Either way the queue is there only while something big is being sent,
+not while the reader looks at an image.
 
 **The model-based ones (BBR, and Copa in its own way)** measure the link: the fastest delivery they recently saw and
 the shortest round trip, and send at that rate, not faster. A random loss barely matters to them, and they keep the
 queue near empty, so a jump goes almost straight through. BBRv1 ignores loss altogether; BBRv3 accepts up to 2 % a
-round trip and reacts beyond that, so it is kinder to other traffic. Their weak spot is the moment the link gets
-slower, as when the phone moves: no packet is lost (the tower's queue is deep), so nothing tells them, and they keep
-sending at the old rate for a while, two to six seconds by their own rules, filling that queue meanwhile.
+round trip and reacts beyond that, so it is kinder to other traffic; at one packet lost in a hundred, chance alone
+crosses that 2 % in about one probe of three, which costs it at most about 5 % of the speed. Their weak spot is the
+moment the link gets slower, as when the phone moves: no packet is lost (the tower's queue is deep), so nothing tells
+them, and they keep sending at the old rate for a while, two to six seconds by their own rules, filling that queue
+meanwhile.
 
 **What the phone's links are really like.** The radio already retransmits lost pieces itself, before the internet
 layer sees them; the mobile standard targets one packet in a million lost that way. So on a phone, random loss is rare
