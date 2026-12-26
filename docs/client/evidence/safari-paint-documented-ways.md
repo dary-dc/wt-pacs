@@ -149,7 +149,33 @@ Whether these changes spare the second read is not shown by the source; a Safari
 
 ### 1.4 Libraries
 
-[from the first survey]
+**How searched** (2026-12-26; the log, the quotes and each repository's commit in `libraries.md` beside the raw rows):
+three.js, Babylon.js and its documentation, PixiJS, deck.gl and luma.gl, MapLibre GL JS, Cesium, Cornerstone3D and
+Flutter's web engine. Their trackers through GitHub's search, issues and pull requests apart, with "OffscreenCanvas
+Safari", "transferControlToOffscreen", "offscreen worker Safari" and "context lost Safari worker", and a few more per
+repository: 99 searches, each logged with its count, what was opened and why the rest was dropped. `flutter/engine`, the
+archived engine, answers "cannot be searched". Their sources read on the default branch at the commit named.
+
+**No tracker reports a hold of a worker's WebGL canvas in Safari**, nor a 15 s wait on its display. What each does
+there:
+
+* **Flutter's Skwasm renderer** (`flutter/flutter` at `df2f99c3`), the only one of the eight that paints WebGL in a
+  worker by default: a constructed `OffscreenCanvas` posted to the worker (`skwasmMessage: 'transferCanvas'`), each
+  frame `imageBitmaps.push(canvas.transferToImageBitmap());`, posted back and put on a `bitmaprenderer` canvas by
+  `renderContext.transferFromImageBitmap(bitmap);` — **way D, shipped, with no Safari check**
+  (`skwasm/library_skwasm_support.js:216–222, :293`; `compositing/render_canvas.dart:107`). Its CanvasKit renderer sends
+  Safari elsewhere: `if (configuration.canvasKitForceMultiSurfaceRasterizer || isSafari || isFirefox) { return
+  MultiSurfaceRasterizer(` (`canvaskit/renderer.dart:42–50`), on-screen canvases on the page's thread.
+* Flutter's tracker on Safari: #145420 (open, 2024): "on Firefox and Safari, calling `transferToImageBitmap` is
+  significantly slower, because `transferToImageBitmap` incurs a very expensive call to read all of the pixels in the
+  canvas" (no Safari version); #198011 (merged 2026-12-10, Safari 27.2): WebKit's cap is "16 on the main thread, 4 in a
+  worker" and "WebKit recycles the least recently drawn context first"; #195105 (open, Safari 27.2): an opt-in mode to
+  "draw stable single-canvas scenes directly to a transferred canvas", benchmarked on animations, not on demand.
+* **three.js**: a worker only in its example, `transferControlToOffscreen`, drawn every animation frame, Safari let in
+  from 17 by its user agent (way B). **Babylon.js, PixiJS**: accept a transferred canvas in a worker, wired by the user,
+  no Safari path (way A). **deck.gl and luma.gl, MapLibre, Cesium, Cornerstone3D**: WebGL on the page's thread (way E);
+  luma.gl and Cornerstone3D copy each frame to visible canvases by 2D `drawImage`. None uses `bitmaprenderer` but
+  Flutter.
 
 ## 2. What the standard asks of a worker, beside what ours does
 
@@ -200,13 +226,13 @@ No other departure is found.
 
 | way | given as a way to show a worker's picture by | since Safari | exact 16-bit samples | cost by its mechanism (*theory*) | takes the held read in WebKit's source (*theory* at `d953bbedb`) | who ships it |
 |---|---|---|---|---|---|---|
-| A. transferred canvas, as today | the standard ("pushed to the placeholder canvas element") | [n] | yes (`R16UI` texture) | no copy by us; WebKit copies the drawing buffer into a new image buffer per frame | **yes**: `commitToPlaceholderCanvas` → `surfaceBufferToImageBuffer` → `flushDrawingContext` → `FlushContextSync`; held, measured (§8–§15 there) | [n] |
-| B. A inside the worker's `requestAnimationFrame` | the standard's own example | [n] | yes | as A, plus a frame's wait before a paint | **yes**, the same commit (§2 above) | [n] |
-| C. bitmap on the transferred canvas, in the worker (PR 796) | the standard's parts (`transferToImageBitmap`, `bitmaprenderer`), not as one way; WebKit and Apple: not found | [n] | yes | one transfer, no copy (the bitmap takes the drawing buffer); the worker's thread only | **no**: `transferToImageBuffer` makes, prepares and paints with no flush; the placeholder's read of a `bitmaprenderer` returns its buffer (`ImageBitmapRenderingContext.cpp:110–119`); not held, measured (§17 there; `bitmap-hand-off.md` §8) | [n] |
-| D. bitmap posted to the page, put on a canvas there | the bug 286707 reporter's workaround; WebKit and Apple: not found | [n] | yes | a post and a transfer; the page's thread puts each frame | **no** in the worker (the same `transferToImageBitmap`); measured not held (§10, §15 there) | [n] |
-| E. WebGL on the page's thread, no transfer | the standard and WebGL's default; every engine | WebGL2 15 | yes | the page's thread uploads and draws: busy while it does | **no** when composited: the canvas's layer takes the display buffer (`HTMLCanvasElement::paint` reads only when not `usesContentsAsLayerContents()`, printing or snapshotting) | [n] |
-| F. window computed on the processor, a 2D canvas | the standard (`putImageData`) | all | yes (the window reads the samples) | one pass over every pixel on a processor; a 2D canvas upload | not WebGL; a 2D canvas's read in a worker is another remote image buffer read (*theory*: bug 324936 is its 15 s on 2D) | [n] |
-| G. WebGPU in a worker | WebGPU and the standard (transferred canvas) | [n] | yes (`r16uint`) | as A | **yes in kind**: `GPUCanvasContextCocoa::surfaceBufferToImageBuffer` calls `buffer->flushDrawingContext()` in its prepare callback (`GPUCanvasContextCocoa.mm:385`) | [n] |
+| A. transferred canvas, as today | the standard ("pushed to the placeholder canvas element"); MDN's "asynchronous display"; WebKit's blog | 17 | yes (`R16UI` texture) | no copy by us; WebKit copies the drawing buffer into a new image buffer per frame | **yes**: `commitToPlaceholderCanvas` → `surfaceBufferToImageBuffer` → `flushDrawingContext` → `FlushContextSync`; held, measured (§8–§15 there) | three.js and Babylon.js (wired by the user), PixiJS |
+| B. A inside the worker's `requestAnimationFrame` | the standard's own example; MDN | 17 (a worker's frames 16.4) | yes | as A, plus a frame's wait before a paint | **yes**, the same commit (§2 above) | three.js's example |
+| C. bitmap on the transferred canvas, in the worker (PR 796) | its parts only: MDN's data (`bitmaprenderer` on an `OffscreenCanvas`), Technology Preview 185; not given as a way by anyone | 17 | yes | one transfer, no copy (the bitmap takes the drawing buffer); the worker's thread only | **no**: `transferToImageBuffer` makes, prepares and paints with no flush; the placeholder's read of a `bitmaprenderer` returns its buffer (`ImageBitmapRenderingContext.cpp:110–119`); not held, measured (§17 there; `bitmap-hand-off.md` §8) | none found |
+| D. bitmap posted to the page, put on a canvas there | MDN's "synchronous display", by name; the standard's `ImageBitmapRenderingContext`; bug 286707's reporter | 17 | yes | a post and a transfer; the page's thread puts each frame | **no** in the worker (the same `transferToImageBitmap`); measured not held (§10, §15 there) | Flutter (Skwasm) |
+| E. WebGL on the page's thread, no transfer | a way to paint, not to show a worker's picture | WebGL2 15 | yes | the page's thread uploads and draws: busy while it does | **no** when composited: the canvas's layer takes the display buffer (`HTMLCanvasElement::paint` reads only when not `usesContentsAsLayerContents()`, printing or snapshotting) | deck.gl, MapLibre, Cesium, Cornerstone3D; Flutter's CanvasKit on Safari |
+| F. window computed on the processor, a 2D canvas | a way to paint, not to show a worker's picture | 16.4 in a worker | yes (the window reads the samples) | one pass over every pixel on a processor; a 2D canvas upload | not WebGL; a 2D canvas's read in a worker is another remote image buffer read (*theory*: bug 324936 is its 15 s on 2D) | none of the eight |
+| G. WebGPU in a worker | WebGPU and the standard (transferred canvas) | 26 | yes (`r16uint`) | as A | **yes in kind**: `GPUCanvasContextCocoa::surfaceBufferToImageBuffer` calls `buffer->flushDrawingContext()` in its prepare callback (`GPUCanvasContextCocoa.mm:385`) | none of the eight found |
 
 ## 4. Recommendation
 
@@ -223,11 +249,13 @@ neither C nor D.
 
 **The most documented way the source does not refute is D, MDN's synchronous display**: `transferToImageBitmap()` in the
 worker, the bitmap posted to the page, `transferFromImageBitmap()` on a visible canvas element's `bitmaprenderer`. Not
-held on the runners (`where-safari-holds-the-asks.md` §10, §15, a stand-in). Its cost, by mechanism: one post a frame
-and one transfer on the page's thread, no copy.
+held on the runners (`where-safari-holds-the-asks.md` §10, §15, a stand-in). Shipped on Safari by Flutter's Skwasm. Its cost, by
+mechanism: one post a frame and one transfer on the page's thread; WebKit's `transferToImageBuffer` copies the drawing
+buffer into a new image buffer in the GPU process (*theory*), and Flutter reports the call slow on Safari (#145420, no
+version). It holds one of WebKit's four worker WebGL contexts (#198011), as every worker way does.
 
 **PR 796's way is C, not D.** It makes the same two calls but puts the `bitmaprenderer` on the transferred canvas, in
-the worker, so the page's thread does nothing; MDN's text names "a (visible) canvas element", and no Apple, WebKit or
+the worker, so the page's thread does nothing; Flutter ships D on Safari, nobody found ships C; MDN's text names "a (visible) canvas element", and no Apple, WebKit or
 MDN page gives C as a way to show a frame. In WebKit's source C and D take the same path (`transferToImageBuffer` with
 no flush; the placeholder's read of a `bitmaprenderer` returns its own buffer), so C is as safe from the held read as D
 by the source, and measured not held (§17 there, `bitmap-hand-off.md` §8) — but it is the less documented of the two.
@@ -244,3 +272,23 @@ by the source, and measured not held (§17 there, `bitmap-hand-off.md` §8) — 
 
 **Whose faults.** No departure of ours from the standard is found that WebKit's source makes matter (§2). The hold is in
 WebKit's own read, which no record names (§1).
+
+## 5. For the owner
+
+We searched everything public that we could reach: WebKit's bug tracker since 2022, WebKit's code changes since the
+Safari our test machines run, every set of Safari release notes from 16.4 to the current beta, Apple's documentation
+and forums, MDN, and the trackers and code of eight graphics libraries. Nobody has reported the exact hold we see, and
+WebKit has not fixed it in the code it has published up to today. The nearest report is an open 2024 bug where a
+worker's WebGL drawing, made on demand as ours is, sometimes does not appear on screen.
+
+Compared with the standard, the only thing we do differently is paint when a frame arrives rather than in a worker's
+animation frame. The standard allows that, and in WebKit's code it does not change the call that holds. The test run
+in SAFARI-HOLD-WITHOUT-OUR-CODE is what settles it.
+
+Among the documented ways to get a worker's picture on screen that WebKit's code does not rule out, the best documented
+is MDN's "synchronous display". The worker turns each frame into a bitmap and sends it to the page, and the page puts it
+on a canvas. Flutter ships this on Safari. PR 796 makes the same two calls but keeps the bitmap in the worker, on the
+canvas the page handed over. That avoids work on the page's thread and is just as safe by WebKit's code, but nobody
+documents it as a way to show a frame and nobody we found ships it. Choosing between them is yours to make: the
+documented way, at the cost of one message to the page per frame, or PR 796's undocumented but measured way. Neither is
+needed if SAFARI-HOLD-WITHOUT-OUR-CODE finds the fault is ours.
