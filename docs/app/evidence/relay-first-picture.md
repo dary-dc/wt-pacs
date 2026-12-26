@@ -152,3 +152,36 @@ landed (its last read and its last send the same millisecond in every visit); th
 messages, and the page's web view handles each message as its own event before it joins them; the server's own
 WebSocket splits at 64 KiB for this reason (`docs/WIRE.md` §The WebSocket mapping). **The action:** each message filled to
 64 KiB or to the envelope's end before it goes, the head sent alone first; rerun 2 below, same protocol and prediction.
+
+## Rerun 2: 64 KiB messages (run 51991858629, `2931c4b34`, 2026-12-26)
+
+**Fixtures and limits** as §The trace, on another runner of the same kind (its fills 4.3 to 5.1 s, so no time here is
+compared with an earlier run's, only (a) with (b) inside this one); **8 of 8 visits counted**, all 56 frames exact. Rows:
+[`relay-first-picture/run-51991858629/`](relay-first-picture/run-51991858629/).
+
+| per round, ms | 1 | 2 | 3 | 4 | before the change (run 51977163871) |
+|---|---|---|---|---|---|
+| the tail: (a)'s page last byte less the relay's last read, *measured* | 8 | 13 | 4 | 12 | 46, 39, 25, 43 |
+| `dial` to the last byte, (a) − (b), *measured* | −36 | −139 | −108 | +177 | +2, +94, −21, +22 |
+| the first picture, (a) − (b), *measured* | +517 | −603 | +144 | −98 | −212, −4, +384, −421 |
+| the whole fill, (a) and (b), s, *measured* | 4.50, 4.43 | 4.33, 5.06 | 4.63, 4.51 | 4.56, 4.66 | |
+
+**Verdict** (scope: this emulator, 4 rounds, `dbts_a1`). **Not refuted:** no visit's tail reached 25 ms, and `dial` to
+the last byte, (a) − (b), has a mean of −27 ms, under the 30 predicted. The prediction's tighter half missed: the tail was
+under 10 ms in 2 of the 4 visits, not all; 12 and 13 ms are left of the page's delivery of the last 64 KiB message. The
+relay's share of frame 0 after its last read went from 25 to 46 ms to 4 to 13 ms; (a)'s fill ran level with (b)'s. The
+first picture's (a) − (b) keeps both signs, the page's start and software paint as in §Results.
+
+**The reader's cost and its action.** None left in this segment: the relay now hands frame 0 on 64 KiB at a time as it
+lands, its whole-frame buffer and its copy removed; what is left between the relay's last read and the page's is one
+message's delivery. Nothing is to be done on the relay for the first picture; its dial (3 to 5 ms to QUIC connected here)
+is the rest of its share. Rerun 1's lesson stays in the code's one pointer: a message per read costs the page more than
+it saves.
+
+## In plain words, for the owner (the relay's fix)
+
+The in-app relay used to wait for a whole picture before passing any of it on. It now passes each 64 KiB piece on as it
+arrives. A first try that passed on every small network read made things worse, half a second slower to the first
+picture, because the page pays a cost per piece; with 64 KiB pieces, the extra wait after the relay has the last byte
+fell from about 25 to 46 thousandths of a second to 4 to 13, and the in-app path loaded the series as fast as the web
+view's own. This was measured on one emulator, which shows order and behaviour, not a phone's speed.
