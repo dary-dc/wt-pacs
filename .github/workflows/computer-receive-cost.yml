@@ -1,4 +1,4 @@
-# Chrome against a quinn client at its best, receive CPU and ceiling on each system:
+# Chrome against a quinn client at its best, receive CPU and ceiling on each system (rerun: Linux and macOS):
 # docs/native/evidence/computer-receive-cost.md. A push to this row's branch alone; no secret; rows leave as an artifact.
 name: computer-receive-cost
 
@@ -22,9 +22,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - image: windows-latest
-            system: win32
-            chrome: C:\Program Files\Google\Chrome\Application\chrome.exe
+          - image: ubuntu-24.04
+            system: linux
+            chrome: google-chrome
+          - image: macos-latest
+            system: darwin
+            chrome: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
     runs-on: ${{ matrix.image }}
     timeout-minutes: 170
     defaults:

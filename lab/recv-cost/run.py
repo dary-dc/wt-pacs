@@ -36,7 +36,7 @@ SERVER = os.path.join(ROOT, f"target/release/series-server{EXE}")
 PACK = os.path.join(ROOT, f"target/release/pack-series{EXE}")
 NATIVE = {"quinn": os.path.join(ROOT, f"target/release/recv-cost{EXE}"),  # lab/.cargo/config.toml's target-dir
           "quinn-apple": os.path.join(ROOT, f"target/apple-fast/release/recv-cost{EXE}"),
-          "quinn-ack2": os.path.join(ROOT, f"target/release/recv-cost{EXE}")}
+          "quinn-ack10": os.path.join(ROOT, f"target/release/recv-cost{EXE}")}
 SESSION_JS = os.path.join(ROOT, "client/transport/ts/dist/session.js")
 SERIES = {"f250k": (800, 250_000), "f32k": (800, 32_000)}
 CELLS = {  # name: (series, relay arguments or None for loopback)
@@ -46,7 +46,7 @@ CELLS = {  # name: (series, relay arguments or None for loopback)
     "r50-loss2": ("f32k", ["--rate-kbit", "50000", "--loss", "2"]),
 }
 RELAY_COMMON = ["--delay-ms", "20", "--queue-pkts", "200"]
-ARMS = ["chrome", "quinn", "quinn-ack2"] if LINUX else ["chrome", "quinn", "quinn-apple"] if MAC else ["chrome", "quinn"]
+ARMS = ["chrome", "quinn", "quinn-ack10"] if LINUX else ["chrome", "quinn", "quinn-apple"] if MAC else ["chrome", "quinn"]
 PIN = {"server": "0", "client": "1-2", "relay": "3"} if LINUX and shutil.which("taskset") else None
 PEER_ACK_EVERY = "10"
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
@@ -294,7 +294,7 @@ def visit(arm, cell, rnd, series_dir, tmp, cert_hash, page):
     flags = ["--port", str(port), "--bind", "127.0.0.1", "--series", os.path.join(d, f"{series_name}.sbnd"),
              "--cert-pem", os.path.join(tmp, "cert.pem"), "--key-pem", os.path.join(tmp, "key.pem")]
     tuning = (["--congestion", "cubic-restart"] if relay_args is not None else []) + \
-        ([] if arm == "quinn-ack2" else ["--peer-ack-every", PEER_ACK_EVERY])
+        (["--peer-ack-every", PEER_ACK_EVERY] if arm == "quinn-ack10" else [])
     flags += tuning
     server = subprocess.Popen(pinned("server", [SERVER, *flags]), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                               text=True)
@@ -368,12 +368,16 @@ def summary(paths):
     for r in rows:
         groups.setdefault((r["platform"], r["cell"], r["arm"]), []).append(r)
 
+    def stalls(ok):
+        rates = [r["mb_per_s"] for r in ok]
+        return sum(x < statistics.median(rates) / 3 for x in rates) if rates else 0
+
     def stat(v, fmt):
         v = sorted(v)
         return f"{fmt.format(statistics.median(v))} [{fmt.format(v[0])}–{fmt.format(v[-1])}]" if v else "—"
 
-    print("| system | cell | arm | n | exact | client ms per 10⁶ B | 10⁶ B/s | client cores | server cores | network service ms per 10⁶ B |")
-    print("| --- | --- | --- | --: | --: | --: | --: | --: | --: | --: |")
+    print("| system | cell | arm | n | exact | client ms per 10⁶ B | 10⁶ B/s | client cores | server cores | network service ms per 10⁶ B | stalls |")
+    print("| --- | --- | --- | --: | --: | --: | --: | --: | --: | --: | --: |")
     for (plat, cell, arm), rs in sorted(groups.items()):
         ok = [r for r in rs if "client_ms_per_mb" in r]
         exact = sum(r.get("exact", 0) for r in rs)
@@ -382,7 +386,7 @@ def summary(paths):
         print(f"| {plat} | {cell} | {arm} | {len(ok)}/{len(rs)} | {exact}/{frames} |"
               f" {stat([r['client_ms_per_mb'] for r in ok], '{:.2f}')} | {stat([r['mb_per_s'] for r in ok], '{:.0f}')} |"
               f" {stat([r['client_cores'] for r in ok], '{:.2f}')} | {stat([r['server_cores'] for r in ok], '{:.2f}')} |"
-              f" {stat(net, '{:.2f}') if net else '—'} |")
+              f" {stat(net, '{:.2f}') if net else '—'} | {stalls(ok)} |")
     print()
     print("| system | cell | arm | Chrome's fill time ÷ the arm's, by round: median [min–max] | rounds Chrome slower |")
     print("| --- | --- | --- | --: | --: |")
