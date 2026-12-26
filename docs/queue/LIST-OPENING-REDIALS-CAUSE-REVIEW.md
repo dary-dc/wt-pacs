@@ -4,6 +4,16 @@ heartbeat: 2026-12-26 22:33 UTC
 by: e7qUWbYQ
 outputs: (none yet)
 
+## Plan
+
+Blind review (§Reviews of docs/queue-measure-2026-12-22.md) of claude/list-opening-redials aedff3378..e427eb683 (PR 1038), against LIST-OPENING-REDIALS-CAUSE's brief and plan.
+1. Measurement: was list-opening-redials.md's protocol pushed (ee72bcbd3) before the first counted row (a62920c25 on)? Are the rows what §3 says (arms, rounds, order, counts)? Recompute §4's counts and first-picture numbers from the rows with a script of my own, not redials.py alone.
+2. Cause: read wtransport 0.7.2 and quinn's send order to check the claim (the 200 at priority 0 behind media ranked above 0), and the trace rows that show it; does it explain r40 and r150 both (brief's rule)?
+3. Code: the patch (simplest form? any other stream of the session left under media?), the server test rerun, the mutant redone (test without the patch fails), nothing outside the brief changed.
+4. Shipped-server claim (no path) checked by reading.
+5. Claims inside the fixtures; any arm below its best.
+Ends "ready to merge: branch, commit" or fix rows (+ their reviews) appended to the queue file.
+
 ## Resume
 
 2026-12-26 22:33 UTC: claimed. Next: the brief.
