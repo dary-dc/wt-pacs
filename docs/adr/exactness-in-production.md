@@ -517,7 +517,7 @@ an implementation independent of the browser's (`NAME.xxh3` beside each golden p
 * every golden AV1 shape and all 90 matrix payloads (8–16 bits, every split, both signs), and the two HTJ2K contract
   frames, `true`;
 * a frame without a digest `"unchecked"`;
-* one sample changed in the reused HTJ2K object's output (`flip-glue.js`), or in WebCodecs' (`webcodecs-spy.js?mode=flip`),
+* one sample changed in the reused HTJ2K object's output (`client/contract/flip.js`), or in WebCodecs' (`webcodecs-spy.js?mode=flip`),
   `true` after the second decode;
 * digests that match nothing, `false`, with both decodes named.
 
