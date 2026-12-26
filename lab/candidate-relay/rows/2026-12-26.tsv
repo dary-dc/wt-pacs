@@ -9,3 +9,13 @@ round	loss_pct	arm	fill_bytes	mbit_s	sojourn_p50_ms	sojourn_p99_ms	sent	lost	con
 1	0.1	cubic-restart	33294320	8.88	0.59	27.66	sent=23758	lost=231	congestion_events=132
 2	0	cubic-classify-bound	72749400	19.40	17.21	27.83	sent=51687	lost=218	congestion_events=116
 2	0	cubic-restart	72814940	19.42	16.73	27.93	sent=51686	lost=213	congestion_events=115
+2	3	cubic-restart	5833060	1.56	0.59	2.33	sent=4274	lost=128	congestion_events=126
+2	3	cubic-classify-bound	6750620	1.80	0.59	4.01	sent=4930	lost=136	congestion_events=134
+2	1	cubic-restart	11141800	2.97	0.59	3.04	sent=7970	lost=85	congestion_events=84
+2	1	cubic-classify-bound	12649220	3.37	0.59	3.63	sent=9031	lost=83	congestion_events=83
+2	0.1	cubic-classify-bound	67112960	17.90	1.13	24.26	sent=47655	lost=254	congestion_events=157
+2	0.1	cubic-restart	33228780	8.86	0.59	27.77	sent=23752	lost=238	congestion_events=133
+3	0.1	cubic-restart	37619960	10.03	0.59	27.70	sent=26807	lost=229	congestion_events=136
+3	0.1	cubic-classify-bound	46009080	12.27	0.66	14.86	sent=32603	lost=33	congestion_events=33
+3	0	cubic-restart	72749400	19.40	17.16	28.18	sent=51685	lost=218	congestion_events=118
+3	0	cubic-classify-bound	72814940	19.42	17.08	28.10	sent=51689	lost=218	congestion_events=118
