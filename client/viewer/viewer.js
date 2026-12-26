@@ -7,7 +7,7 @@ import { View } from "/client/view/view.js";
 import { fullScreenOn } from "/client/viewer/fullscreen.js";
 import { cacheOf, checkDial, dialOf } from "/client/viewer/dial-link.js";
 import { checkPair, deliveryOf, levelOn, pairOf, withExact } from "/client/viewer/pair.js";
-import { cacheText, labelOf, losslessAskable, lastError, markOf, numberOf, overlayText, panelOn, refusalMark, telemetryText, noticeOn, unfoldOnTap, withExtras, withheldMark } from "/client/viewer/screen.js";
+import { cacheText, labelOf, losslessAskable, lastError, markOf, numberOf, overlayText, panelOn, refusalMark, rendererOf, telemetryText, noticeOn, unfoldOnTap, withExtras, withheldMark } from "/client/viewer/screen.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
 import { touchOn } from "/client/viewer/touch.js";
 import { breaksOf, byAddress, choice, choose, deviceOf, download, fromOf, linkTypeOf, reportOf, send, shownAt, softwareRenderer, stepsOf, tabBytes } from "/client/viewer/telemetry.js";
@@ -96,7 +96,7 @@ const errors = [];
 const errorsWhenShown = new Map();
 /** `errors.length` when the painter's context last came back. */
 let restoredAt = 0;
-let rendererName = "starting";
+let renderer = rendererOf();
 let userVoi = null;
 let pose = FIT;
 let invert = false;
@@ -230,7 +230,7 @@ function report() {
     fillFrames: preset.decode === 1 ? null : progress.total, from: visit.from, by: visit.by, firstPictureMs: visit.firstPictureMs,
     firstExactMs: visit.firstExactMs, progress, errors, losslessPresses: visit.losslessPresses,
     memory: { windowFrames: memoryWindow(meta), frameBytes: decodedBytes(meta), tabBytes: visit.tabBytes, discarded: document.wasDiscarded } };
-  const device = deviceOf(navigator, { width: screen.width, height: screen.height, dpr: self.devicePixelRatio || 1 }, rendererName === "starting" ? null : rendererName);
+  const device = deviceOf(navigator, { width: screen.width, height: screen.height, dpr: self.devicePixelRatio || 1 }, renderer.name);
   return reportOf({ visit: visit.id, openedAt: visit.openedAt, at: now(), sent: visit.sent, page, telemetry: visit.telemetry, device, steps: visit.steps, breaks: visit.breaks });
 }
 function sendNow() {
@@ -295,7 +295,7 @@ document.getElementById("report").onclick = async () => {
 };
 
 await hooks?.run({ n, decode: preset.decode, view, progress: () => progress, errors, shown: () => shown, show, toggleCine, cineFps,
-  rendererName: () => rendererName, boot, issuedAt });
+  rendererName: () => renderer.shows, boot, issuedAt });
 
 // The opening's steps, in call order.
 
@@ -423,7 +423,7 @@ function panelsOn() {
 /** What the view worker tells the page: never a frame. */
 function viewEvents() {
   return {
-    renderer: ({ renderer, error }) => ((rendererName = renderer ?? error), status()),
+    renderer: (said) => ((renderer = rendererOf(said)), status()),
     progress: (p) => {
       progress = p;
       status();
@@ -478,7 +478,7 @@ function showQuality({ quality, about }) {
 }
 function status() {
   numberEl.textContent = numberOf(view?.current ?? 0, n, shown?.i ?? withheldAt);
-  const soft = softwareRenderer(rendererName) ? " (software)" : "";
+  const soft = softwareRenderer(renderer.shows) ? " (software)" : "";
   const routes = Object.entries(progress.seen.routes).map(([p, k]) => `${p} ${k}`).join(", ") || "none yet";
   statusEl.textContent = [
     `frame ${(view?.current ?? 0) + 1} of ${n}`,
@@ -487,7 +487,7 @@ function status() {
     `received ${progress.have}, exact ${progress.seen.exact}, not exact ${progress.seen.inexact}, no digest ${progress.seen.unchecked}`,
     `routes: ${routes}`,
     `codec ${meta.codec ?? "htj2k"}`,
-    `renderer ${rendererName}${soft}`,
+    `renderer ${renderer.shows}${soft}`,
     ...(shown?.firstShownMs != null ? [`first picture ${Math.round(shown.firstShownMs)} ms`] : []),
     progress.fillMs !== null ? `fill ${Math.round(progress.fillMs)} ms${progress.failed ? `, ${progress.failed} failed` : ""}` : preset.decode === 1 ? "on demand" : "filling",
     ...[lastError(errors, shown, errorsWhenShown, restoredAt)].filter(Boolean).map((e) => `error: ${e}`),
