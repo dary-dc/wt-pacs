@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-25 (the app's pages gathered onto the release in one merge, `claude/app-docs-gather`; the iPhone's leanest link on `claude/link-iphone-lean`; the viewer's scroll hold on `claude/viewer-scroll-hold-fix`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-25 (the app's pages gathered onto the release in one merge, `claude/app-docs-gather`; the iPhone's leanest link on `claude/link-iphone-lean`; the viewer's scroll hold on `claude/viewer-scroll-hold-fix`, reviewed 2026-12-26). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -56,7 +56,9 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   three iOS 26 simulators, behaviour only, workflow `viewer-scroll-hold`, run 51860602448: the earlier hold was the probe's
   message channel (0.02–0.67 on an empty page); the viewer holds 0.04–0.12, its code at most 2.4 %; nothing removed;
   `claude/viewer-scroll-hold-fix` (from `claude/release-v0`, PR 923's branch merged in); PR 928. Owed: whether our two
-  workers' channel waits the same way per frame (queued).
+  workers' channel waits the same way per frame (queued). Reviewed blind 2026-12-26 (no blocker; the control rerun
+  on `claude/viewer-scroll-hold-fix-review`, run 51869730547); owed too: whether the page's frame loop, slowed while the
+  viewer scrolls with its main thread free, carries the picture (queued).
 * **The viewer in a Tauri app** (2026-12-25): [`../native/evidence/viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md)
   §Where the start stops, workflow `app-shell-tauri-arm`; PR 847.
 * **Not gathered:** `claude/paint-under-page-android` and `claude/webview-fetch-fill-cell` (their pages rest on client and
