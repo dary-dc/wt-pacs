@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 03:48 UTC
-heartbeat: 2026-12-26 04:16 UTC
+heartbeat: 2026-12-26 04:23 UTC
 by: jhZSqyQd
-outputs: claude/links-from-recordings 6cb65cad4
+outputs: claude/links-from-recordings 09bd9a1b3, PR 962
 
 ## Plan
 
@@ -29,3 +29,12 @@ Decided by the brief: open recordings only, fetched by a pinned-hash script, nev
 2026-12-26 03:48 UTC: claimed. Next: the brief.
 
 ## Result
+
+done 2026-12-26: `docs/transport/evidence/links-from-recordings.md` and `lab/link-recordings/` on `claude/links-from-recordings` 09bd9a1b3, draft PR 962 into `claude/release-v0`; protocol pushed at 74157dd66 before the counted runs.
+Read (sources quoted): mahimahi's 2012 LTE drive (GPL-3.0, saturator, 1 ms); CellReplay's 2024 5G mid-band stationary and driving (NSDI 2025, GPL-3.0, saturator, 1 ms; cells not logged); Raca et al.'s 2019–2020 5G/LTE drive (MMSys 2020, GPL-3.0, an app's rate once a second, mode and cell logged). Not chosen: Hassan et al. (no licence), Lumos5G (no licence on its page, 1 s, multi-Gbit). NemFi's Wi-Fi traces: its host refused this container, and they are lab Wi-Fi with no other station. No open recording of busy Wi-Fi found; no synthetic written (its rate's change speed is not known from a source).
+The set, five: `lte-driving-2013`, `5g-lte-driving-2020`, `5g-mid-stationary-2024`, `5g-mid-driving-2024`, `synthetic-idle-promote-lte` (`--idle-promote 11.5:260`, Huang 2013). Steady, fall, rise and gaps are in the recordings; which gap is a handover is not logged in any open trace under a second.
+Measured (M, the dataset's 16 driving logs): a 5G → LTE change leaves the 2 s rate at p50 0.84× before; a fall of 2× or more in 36 % of 125.
+Relay check, 3 rounds interleaved, this container (4 cores): exact to the packet per 100 ms up to 50 Mbit/s; 100 Mbit/s 2 of 3; 150 and 250 none (p99 lateness 1–137 ms). LTE windows 3 of 3; 5G windows (~230–250 Mbit/s) 0 of 3 (p99 lateness 0.1–0.3 s). Ceiling added to `rig-limits.md`'s `--trace` row.
+Gate: stops at prerequisites here (wasm pkg missing, wasm-pack absent); comment budget, line-doc size, links (3 unresolved, as on the base), personal paths pass by hand. CI did not run.
+In plain words: the controller tests can now replay real LTE drives exactly; the 5G recordings run too fast for our link imitator on this machine, which delivers their data but up to a third of a second late, so their drops and silences are lost.
+Owner decision: how to replay 5G at its rate — a stronger host for the relay, a faster (batching) relay, or slowed copies labelled as such (evidence page §Open).
