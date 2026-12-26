@@ -1,0 +1,28 @@
+{
+ "input": 99,
+ "read": 4221300,
+ "w5m": 0,
+ "w1h": 81961,
+ "out": 22947,
+ "requests": 52,
+ "side_requests": 0,
+ "start_load": 44246,
+ "peak_context": 111371,
+ "idle_over_5m": 4,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 1.9593,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-26T09:02:07.380Z",
+ "through": "2026-12-26T09:49:14.588Z",
+ "session_id": "17e067bd-7bdf-50b4-9609-badbc6ecae0f",
+ "line": "usage: 52 requests (0 subagent), read 4221k, write 0 5m + 82k 1h, input 99, output 23k, start load 44k, peak context 111k, 0 misses (0 rewritten), 4 waits over 5 min, 0 compactions, ~$1.96 at list price, claude-opus-5-5, through 2026-12-26 09:49 UTC",
+ "branch": "claude/page-whole-iphone",
+ "remote_session": "cse_01BSzJmwiP9yqs78RdGEpRyt",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
