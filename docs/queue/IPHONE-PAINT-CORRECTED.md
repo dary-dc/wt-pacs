@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 17:13 UTC
-heartbeat: 2026-12-26 19:34 UTC
+heartbeat: 2026-12-26 19:37 UTC
 by: HDB4Agsp
-outputs: claude/iphone-paint-corrected 3351618a1, PR 1024
+outputs: claude/iphone-paint-corrected 49077f100, PR 1024
 
 ## Resume
 
@@ -23,3 +23,11 @@ outputs: claude/iphone-paint-corrected 3351618a1, PR 1024
 2026-12-26 17:13 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. `docs/app/evidence/page-paint-on-iphone.md` on `claude/iphone-paint-corrected` (49077f100), draft PR 1024 into `claude/app-docs-gather`.
+Sources: the painter's calls need iOS 17+ (webkit.org/blog/14445, BCD); WKWebView is the same WebKit (2.5.6). WebKit's source (main, read 12-26): the call that held the runners, the transferred WebGL canvas's commit with its synchronous flush and 15 s GPU-process timeout, is taken on Apple's platforms whatever the GPU; PR 796's bitmap hand-off does not take it (transferToImageBuffer, bitmaprenderer's own buffer: no flush). Read, theory.
+Check (measured, behaviour only): PR 796's page in lab/viewer-shell/ios on the iPhone 16 simulator, iOS 18.6 and 26.2, macos-15, dbts_a1 56 frames, two counted runs: 36/36 check visits exact, read-backs |Δ| 0, cine 13–15 frames in 1.5 s, 6/6 returns (jump, steps, back after 15 s away); user agent takes the hand-off; screenshots show the picture. Run 1's return visit refused ?fill=0 (PR 796's old rig copy; the target branch's rig is current).
+Engines: iPhone WebKit through WKWebView everywhere; the EU/Japan embedded-engine entitlement excludes "content embedded within or only obtainable via the app"; Android the system WebView or GeckoView.
+Pages corrected: app README (paint cell, iPhone line, gap 2, plain words), decision.md, features-by-route.md, page-kept-whole.md, app-on-computers.md; lines/app.md.
+Gate: --quick --parts lab,native green here; product part needs the WASM client build, not makeable in the container; CI's gate does not run on a PR into this branch.
+For the owner: the iPhone's condition is now "PR 796 (or its idea) merged, iOS 17+, not Lockdown Mode"; the freeze's call is made on every Apple device, so a real GPU would not have spared today's paint. Real-phone speed still owed. Whether PR 796 merges, and in which form, is yours.
