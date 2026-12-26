@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 01:27 UTC
-heartbeat: 2026-12-26 01:29 UTC
+heartbeat: 2026-12-26 01:34 UTC
 by: khNKZUdX
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends with blockers as fix rows and their reviews appended, or "no blocker"; not 
 
 ## Resume
 
+2026-12-26 01:34 UTC: Findings pushed (docs/queue/RING-FEWER-NOTICES-REVIEW/findings.md): B1 lost wake on a stopped reader, shown by lost-wake-probe.patch; m1-m5. Next: append RING-FEWER-NOTICES-FIX and its review to queue-measure-2026-12-22.md, then done blocked-free (review done, fix rows).
 2026-12-26 01:29 UTC: Protocol f3acf9fd5 pushed 22:10, before counted run 51858124745 (22:33); every table figure recomputed from wakes.jsonl, holds. Reading code: candidate B1 (a wake lost when a reader is aborted between the swap and its send; a dial's close read before its records when the wake rides another dial's port). Next: rerun cargo test (carrier), wakes_test.py, contract; mutants.
 2026-12-26 01:27 UTC: claimed. Next: the brief.
 
