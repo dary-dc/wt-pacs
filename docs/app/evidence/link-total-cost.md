@@ -231,6 +231,24 @@ range of two. Its times are one phone's on one day, its heat included. No time f
 5. It prints the table and the outcome at the end; again at any time:
    `python3 -I lab/link-total-cost/table.py phone kit/series/*.sbnd`. Bring back `phone/`.
 
+### Dry run, run 51923069213 at `f2edd63f3`, 2026-12-26 (*behaviour*; an emulator's times, not a phone's)
+
+The corrected sitting: the kit `links-phone-kit` of that run, the command of §The steps with `CONGESTION=bbr-bound`
+and the emulator's ABI, job `dry-run` of the same workflow; fixtures as the dry run below (one `android-36` x86_64
+emulator on an `ubuntu-24.04` runner, WebView 162, `dbts_a1`, the same stand-ins for mobile data and the cable).
+
+* Mobile data on: refused before installing anything (exit 2).
+* Cable pulled during the third visit: stopped (exit 75) with two visits written; the same command again kept those
+  two, redid the cut one and did the other 18, all counted. 20 visits of 32.1–59.7 s, 15.1 minutes of them.
+* Every visit's `visit.json`, the uncounted first included, records `bbr-bound` (21 of 21).
+* `table.py`'s table and outcome: [`dry-run-51923069213-f2edd63f3/table.md`](link-total-cost/dry-run-51923069213-f2edd63f3/table.md),
+  reproduced byte for byte from the committed visits: **`ws` stays on the bar**, processor 1.01 and 0.995 × `wt`, asked
+  frame 21.4 ms against `wt`'s 21.7 decode off, 47.0 against 48.7 on. Q1 and Q2's direction on an emulator; the phone's
+  to hold or refute. Shown, not judged here: `journal` 0.75 × `wt` decode on, `port` 0.85.
+* The dry run below, read by today's `table.py`: its visits carry no controller, so none counts and it decides nothing.
+
+Raw rows and every visit's samples: [`link-total-cost/dry-run-51923069213-f2edd63f3/`](link-total-cost/dry-run-51923069213-f2edd63f3/).
+
 ### Dry run, run 51909589576 at `ee0e98577`, 2026-12-26 (*behaviour*; an emulator's times, not a phone's)
 
 *Before the correction above:* the server on `bbr`, its visits carrying no controller, so `table.py` now counts none of
