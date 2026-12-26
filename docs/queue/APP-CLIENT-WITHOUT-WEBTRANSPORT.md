@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 08:18 UTC
-heartbeat: 2026-12-26 08:25 UTC
+heartbeat: 2026-12-26 08:27 UTC
 by: zuPnPPeY
-outputs: claude/app-client-without-webtransport 8c703b804
+outputs: claude/app-client-without-webtransport 7dfce4bb3
 
 ## Resume
 
+2026-12-26 08:27 UTC: 09:00 7dfce4bb3: workflow app-client-without-webtransport.yml, run 51921662678 in progress (75734726e's run failed: duplicated steps key, fixed). Next: gate --brief to the ledger work tree, read the run's rows, then evidence section, line doc, draft PR into claude/page-whole-android.
 2026-12-26 08:25 UTC: 08:45 8c703b804 pushed on claude/app-client-without-webtransport (head.js obeys a file's app; crafted.mjs case fails on parent and two mutants; run.sh/lean.sh client=app removed; CLIENTS.md line). Next: a macOS workflow on this branch running LINK=scheme ios/run.sh, then gate, PR.
 2026-12-26 08:19 UTC: 08:30 claimed. Base deviates from the brief: claude/release-v0 (2c2fc1849) has no app client (no CLIENTS.app, no app-session), so the fix is made on claude/page-whole-android (152c8c9a3, PR 966), which holds the app client and both iOS scripts' client=app; draft PR into it. Next: head.js fix + crafted.mjs case, then a macOS workflow on this branch.
 2026-12-26 08:18 UTC: claimed. Next: the brief.
