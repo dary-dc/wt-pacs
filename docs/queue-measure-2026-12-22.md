@@ -217,6 +217,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | FALLBACK-SWITCH-WITHOUT-TYPE-FIX (appended by FALLBACK-SWITCH-WITHOUT-TYPE-REVIEW, 12-25: B1 the downloader suite's leaked decode deadlines) | 12-25 21:50 | — | `claude/fallback-switch-without-type`, a commit on PR 924 | 12-31 12:00 |
 | SERVER-RESTART-RESET-ON-RELEASE (the remote coordinator, 12-26: does the release's page in a browser also wait out the idle timeout after a server restart, and does the restart fix end that wait) | 12-26 04:30 | UNDER-PAGE-WHOLE-RESTART-UNHEARD-REVIEW done | `claude/server-restart-reset` from `claude/release-v0`, a draft PR into it; a dated section in `docs/transport/evidence/server-restart.md` | 12-29 12:00 |
 | SERVER-RESTART-RESET-ON-RELEASE-REVIEW | 12-26 04:30 | SERVER-RESTART-RESET-ON-RELEASE done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
+| SERVER-RESTART-RESET-ON-RELEASE-FIX (appended by SERVER-RESTART-RESET-ON-RELEASE-REVIEW, 12-26: CI's product and lab gates red on PR 991) | 12-26 13:30 | SERVER-RESTART-RESET-ON-RELEASE-REVIEW done | `claude/server-restart-reset`, commits on PR 991 | 12-29 20:00 |
+| SERVER-RESTART-RESET-ON-RELEASE-FIX-REVIEW (appended by SERVER-RESTART-RESET-ON-RELEASE-REVIEW, 12-26) | 12-26 13:30 | SERVER-RESTART-RESET-ON-RELEASE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | CONTROLLERS-BY-THEIR-CODE-REVIEW | 12-25 22:20 | CONTROLLERS-BY-THEIR-CODE done | blind, §Reviews; not merged | 12-27 20:00 |
 | CONTROLLERS-BY-THEIR-CODE-FIX (appended 12-26 by CONTROLLERS-BY-THEIR-CODE-REVIEW) | 12-26 02:30 | — | `claude/controllers-by-code`, PR 939 updated | 12-27 12:00 |
 | CONTROLLERS-BY-THEIR-CODE-FIX-REVIEW | 12-26 02:30 | CONTROLLERS-BY-THEIR-CODE-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
@@ -9628,6 +9630,22 @@ phone's time; a new key file at restart behaves as before. No deployment, no mer
 ### SERVER-RESTART-RESET-ON-RELEASE-REVIEW (2026-12-26)
 
 Blind, §Reviews; also check that nothing of the app's branch came along, redo the mutant, and recompute each end from the rows.
+
+### SERVER-RESTART-RESET-ON-RELEASE-FIX (appended by SERVER-RESTART-RESET-ON-RELEASE-REVIEW, 2026-12-26)
+
+*Plan.* Found (`docs/queue/SERVER-RESTART-RESET-ON-RELEASE-REVIEW/findings.md`): CI run 51949815080 on PR 991 at
+`04b52f4dd` is red in two gates, both from the branch. B1, `gate (lab)`: `lab/Cargo.lock` lacks the `ring` edge that
+`server/Cargo.toml` gained (`cargo test --locked` refuses to update it). B2, `gate (product)`: `scripts/check_links.py`
+reads the rustdoc link inside the verbatim quote at `docs/transport/evidence/server-restart.md:18` as a path. Simplest
+form, nothing else changed: (1) `cd lab && cargo metadata` adds the one line `"ring",` under `series-server`; (2) the
+quote kept verbatim but as code (a fenced block, as the `rust` quote above it), so no link is read; (3) m1: the page's
+"up 5–10 ms" says 6–10 ms, as the rows give. Checked by: CI's gates green on the PR's new head, read by `gh api`.
+No code, no run, no new setting.
+
+### SERVER-RESTART-RESET-ON-RELEASE-FIX-REVIEW (appended by SERVER-RESTART-RESET-ON-RELEASE-REVIEW, 2026-12-26)
+
+Blind, §Reviews: the diff since `04b52f4dd` is only the lock line, the quote's form and m1; CI's gates green on the head.
+Ends "ready to merge: branch, commit".
 
 ### NATIVE-GAIN-ANDROID (the app-routes session, 2026-12-25)
 
