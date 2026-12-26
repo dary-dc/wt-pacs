@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The kit android.sh runs from, on the emulator and on a phone: the shell's APK with this tree's site, the series'
-# server (its path samples built in, off unless asked) and the relay for both Android ABIs (the shell's native part in the APK for both), the certificate the APK names, the series, and SHA256SUMS over them.
+# server (its path samples built in, off unless asked) and the relay for both Android ABIs (the shell's native part in the APK for both), the certificate and the relay's key the APK names, the series, and SHA256SUMS over them.
 # docs/app/evidence/link-total-cost.md §On a phone
 #   lab/link-total-cost/kit.sh SERIES.sbnd METADATA.json KIT   GRADLE= the gradle command; NDK= the NDK's root;
 #   client/transport/ts/dist built
@@ -23,7 +23,9 @@ cp "$METADATA" "$KIT/series/metadata.json"
 
 source "$ROOT/lab/viewer-shell/serve.sh"
 site "$METADATA" "$KIT/build/site"
-printf '{"wt_url": "https://127.0.0.1:4433/", "cert_sha256": "%s", "client": "ts", "ws_url": "ws://127.0.0.1:47100/"}\n' "$hash" \
+"$OPENSSL" rand -hex 16 >"$KIT/cert/relay-key"
+printf '{"wt_url": "https://127.0.0.1:4433/", "cert_sha256": "%s", "client": "ts", "ws_url": "ws://127.0.0.1:47100/?key=%s"}\n' \
+  "$hash" "$(cat "$KIT/cert/relay-key")" \
   >"$SITE/wt/dev-transport.json"
 CLANG="${NDK:?the NDK root}/toolchains/llvm/prebuilt/linux-x86_64/bin"
 LIBS="$ROOT/lab/viewer-shell/android/app/jniLibs"

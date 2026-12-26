@@ -1,0 +1,16 @@
+1798303327.650 session 1 opened, opening ask ask=fill:0-63
+1798303328.652 session 1 no QUIC answer in 1s: network 0 goes over TCP
+1798303328.653 session 1 over the server's WebSocket
+1798303328.730 session 1 ended: the page or the server closed
+1798303328.849 session 2 opened, opening ask ask=fill:0-63
+1798303328.850 session 2 over the server's WebSocket
+1798303328.918 session 2 ended: the page or the server closed
+1798303331.040 session 3 opened, opening ask ask=fill:0-63
+1798303331.041 session 3 over the server's WebSocket
+1798303331.120 session 3 ended: the page or the server closed
+1798303331.246 session 4 opened, opening ask ask=fill:0-63
+1798303331.248 session 4 over the server's WebSocket
+1798303331.332 session 4 ended: the page or the server closed
+1798303331.403 session 5 opened, opening ask ask=fill:0-63
+1798303331.404 session 5 over the server's WebSocket
+1798303331.480 session 5 ended: the page or the server closed

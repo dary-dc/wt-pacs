@@ -1,0 +1,8 @@
+1798297189.669 session 1 opened, opening ask ask=fill:0-63
+1798297219.670 session 1 QUIC refused: timed out
+1798297219.672 session 1 over the server's WebSocket
+1798297219.725 session 1 ended: the page or the server closed
+1798297219.819 session 2 opened, opening ask ask=fill:0-63
+1798297249.821 session 2 QUIC refused: timed out
+1798297249.822 session 2 over the server's WebSocket
+1798297249.891 session 2 ended: the page or the server closed

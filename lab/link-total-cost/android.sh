@@ -74,7 +74,7 @@ serve() {
 serve "$CONGESTION" "$DIR/path.jsonl"
 HELD=("$SERVER")
 adb shell "cd $DIR && exec $DIR/loopback-relay --server https://127.0.0.1:4433/ --cert-sha256 $hash --listen 127.0.0.1:47100 \
-  >relay.out 2>relay.log" </dev/null &
+  --key $(cat "$C/relay-key") >relay.out 2>relay.log" </dev/null &
 HELD+=($!)
 started "$DIR/relay.out" ws_url= "$DIR/relay.log"
 adb shell svc power stayon true

@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-26 (the app studies gathered on `claude/app-studies-gather`, their reviews' minors closed). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-26 (the app studies gathered; the page-kept-whole trials joined; the relay's miss forgotten). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -11,11 +11,13 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
 ## In flight
 
 Each page below was reviewed blind to no blocker and is gathered on `claude/app-docs-gather`, a draft PR into
-`claude/release-v0` that replaces the stack of PRs named; the minors each review left are in its findings on the work ledger.
+`claude/release-v0` replacing the PRs named; each review's minors are in its findings on the work ledger.
 **2026-12-26, `claude/app-studies-gather`** (draft PR 990 into `claude/app-docs-gather`): PRs 940, 954, 926, 933, 970, 967,
-971, 944 and 982 merged at their reviewed commits, their reviews' minors closed or answered (the PR's body); PRs 966 and
-974 left out (their relay's QUIC endpoint and this branch's each changed: joined, neither run would hold), and with them
-their minors. Its review's fixes (12-26): the summary's computer clause, the carrier's refused-write test, two wordings.
+971, 944 and 982 at their reviewed commits, minors closed (the PR's body), its review's fixes in. **`claude/app-relay-one-endpoint`**
+(a draft PR into it): PRs 966, 974, 977 and 989 joined, the relay on `native_client`'s endpoint
+([`../app/evidence/page-whole-android.md`](../app/evidence/page-whole-android.md) §One endpoint); the trials' minors closed.
+Owed: its blind review. **`claude/relay-miss-remembered`** (on it): a QUIC miss forgotten once QUIC answers
+(§The miss forgotten). Owed: its review.
 
 * **The ways, from zero; the trials compared; iOS's buffers; every way** (2026-12-23): [`../app/evidence/ways-into-an-app.md`](../app/evidence/ways-into-an-app.md)
   §5, §7 to §9; read, not run; PR 707. Two trials queued from it: the named buffer on iOS 27, and the app's paint under a transparent page.
@@ -51,11 +53,9 @@ their minors. Its review's fixes (12-26): the summary's computer clause, the car
 * **The viewer in a Tauri app** (2026-12-25): [`../native/evidence/viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md)
   §Where the start stops, workflow `app-shell-tauri-arm`; PR 847.
 * **What each link costs over a session, beside the page's own WebTransport** (2026-12-25): [`../app/evidence/link-total-cost.md`](../app/evidence/link-total-cost.md),
-  one emulator and one simulator, ratios only, the phone's kit (`link-total-cost-kit`) and its commands; workflow
-  `link-total-cost`; on `claude/link-total-cost`, draft PR 908 into `claude/app-docs-gather`. The `app` client's
-  telemetry and close and the shared ring's overwrite fixed there (`3ab256512`). The carrier posts from the relay's thread
-  (`aeadd76c2`, run 51845614987): the port's sends stay on the UI thread, about 1.1 s a GiB. `read.py` reads the UI thread and the renderer's main thread apart and calls a window that starts before the app a miss (`6d7af16c4`); every run read again (review B1, M1). Owed: the kit of a run at or after
-  `aeadd76c2` on the S23; Android's scheme carrier, not built.
+  one emulator and one simulator, ratios only, kit `link-total-cost-kit`, workflow `link-total-cost`; PR 908, its fixes
+  and review's (B1, M1) in, gathered. The kit names the relay's key ahead (`--key`, 12-26), not run. Owed: the kit of a
+  run at or after `aeadd76c2` on the S23; Android's scheme carrier, not built.
 * **Computers, every reason but the network** (2026-12-25): [`../app/evidence/computer-native-reasons.md`](../app/evidence/computer-native-reasons.md);
   read, theory, provisional on the receive-cost test on computers; none stands while the phones keep the page, the browser
   stays; with native screens it is a second viewer to keep (fix 2026-12-26, PR 926); `app-on-computers.md`'s Linux claim corrected.
@@ -66,6 +66,12 @@ their minors. Its review's fixes (12-26): the summary's computer clause, the car
   read and counted; `claude/page-kept-whole`, PR 933, its fix reviewed; §8, the app away and back (2026-12-26, workflow
   `page-whole-background`, run 51904392537, one emulator cell), PR 970, reviewed; both gathered. Owed: the S23's kit for
   the loopback link; an iPhone for the socket reclaim.
+* **The page kept whole, built on Android and iOS** (2026-12-26): [`../app/evidence/page-whole-android.md`](../app/evidence/page-whole-android.md),
+  [`../app/evidence/page-whole-iphone.md`](../app/evidence/page-whole-iphone.md); `lab/loopback-relay` and `lab/page-whole`, the
+  emulator, the simulators and this container, behaviour only; PRs 966, 974 and their fixes, reviewed, joined as above. The
+  page's `app` client obeyed without WebTransport (PR 977) and the iOS shell's "server lost", one QUIC miss meeting a fixture
+  with no TCP door (PR 989, [`../native/evidence/viewer-without-socket.md`](../native/evidence/viewer-without-socket.md)),
+  reviewed. Owed: the S23; an iPhone; the relay's memory of a miss, queued.
 * **The page untouched, its bytes on our own connection** (2026-12-25): [`../app/evidence/page-through-our-proxy.md`](../app/evidence/page-through-our-proxy.md),
   the web view's proxy to `lab/page-relay`, the emulator and the iOS 26.5 simulator, behaviour only, workflow
   `page-through-our-proxy`; PR 909. Reviewed: the server end's address and safety lines corrected in place
@@ -75,9 +81,9 @@ their minors. Its review's fixes (12-26): the summary's computer clause, the car
   WebKit-7626.1.17.10.8, nothing run; Android's port ties the page's WebTransport (3 + D) above 64 KiB and costs one
   more at or below (4 + D, a floor; corrected 12-25), its shared memory beats it (1 + D); on iOS the scheme ties it and both pass the page's main thread. Owed: LINK-RING-LEAN, LINK-IPHONE-LEAN.
 * **The links' S23 sitting** (2026-12-26): [`../app/evidence/link-total-cost.md`](../app/evidence/link-total-cost.md)
-  §The S23 sitting, pre-registered at `27529b50e`: the bar (`ws` against `wt`), the total, a 25-minute budget, one
-  resumable command and `table.py`; kit `links-phone-kit` and its dry run on an emulator, workflow `links-phone-kit`; on
-  `claude/links-phone-kit`, draft PR into `claude/ring-fewer-notices`; corrected in place 2026-12-26 at `3625bb87d` (the server on `bbr-bound` for every arm, the leader judged by the same bar, review B1); dry run 51923069213 at `f2edd63f3` green, cut and resumed, 20 of 20 counted, `ws` on the bar. Gathered. Owed: the sitting on the S23, from that run's kit.
+  §The S23 sitting, pre-registered at `27529b50e`, corrected at `3625bb87d` (review B1); kit and workflow `links-phone-kit`;
+  dry run 51923069213 at `f2edd63f3` green, cut and resumed, 20 of 20, `ws` on the bar. Gathered. Owed: the sitting on
+  the S23, from that run's kit.
 * **Not gathered:** `claude/paint-under-page-android` and `claude/webview-fetch-fill-cell` (their pages rest on client and
   server code of their own, on a base 980 commits behind the release).
 
