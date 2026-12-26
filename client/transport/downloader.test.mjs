@@ -5,7 +5,7 @@ import { decodedCount, wantOrder } from "../view/controller.js";
 globalThis.onmessage ??= null;
 globalThis.addEventListener ??= () => {};
 const posted = [];
-// Every world posts here, its timers outliving its test; no test waits out the default 10 s decode deadline.
+// Every world posts here, its timers outliving its test: a test ends what its decoders owe (`answerAll`), or the 10 s decode deadline fails it here.
 const leaked = (m) => m.kind === "failed" && /answered nothing in 10000 ms/.test(m.reason);
 const record = (m) => (leaked(m) ? check(false, `a world left a decoder owing a frame: ${m.reason}`) : posted.push(m));
 globalThis.postMessage = record;
@@ -398,6 +398,12 @@ function handDecoders() {
 }
 
 const settle = () => new Promise((r) => setTimeout(r, 0));
+
+/** Ends a world's decodes: every frame its live decoders hold is finished, so no decode deadline outlives the test. */
+async function answerAll(made) {
+  for (let d; (d = made.find((x) => !x.terminated && x.decoding.length)); await settle()) d.finish();
+}
+
 const frame = (i) => ({ frameIndex: i, bytes: new Uint8Array(4), timing: {} });
 
 /**
@@ -582,6 +588,7 @@ async function aGroupLostWithItsDecoderIsDecodedAgain() {
   await settle();
   check(indicesOf(made[1]) === "0,1", `the new decoder takes the group from its keyframe (${indicesOf(made[1])})`);
   check(failed().length === 0, `frame 1 is not withheld (${failed().map((m) => `${m.index}: ${m.reason}`)})`);
+  await answerAll(made);
 }
 await aGroupLostWithItsDecoderIsDecodedAgain();
 
@@ -603,6 +610,7 @@ async function aLateAckKeepsTheGroupsReference() {
   await settle();
   check(made[1]?.decoding.map((m) => m.index).join() === "2", `frame 2 reaches the new decoder after 0 and 1 (${made[1]?.decoding.map((m) => m.index)})`);
   check(failed().length === 0, `nothing is withheld (${failed().map((m) => `${m.index}: ${m.reason}`)})`);
+  await answerAll(made);
 }
 await aLateAckKeepsTheGroupsReference();
 
@@ -1061,14 +1069,8 @@ await aLateFrameOfAnEndedRunIsStillWanted();
  * the consumer once, whichever lands first.
  */
 async function aHeadThatCrossesTwiceIsDecodedOnce() {
-  const dispatched = [];
-  globalThis.Worker = class {
-    postMessage(m) {
-      if (m.kind === "init") queueMicrotask(() => this.onmessage({ data: { kind: "ready" } }));
-      if (m.kind === "decode") dispatched.push(m.index);
-    }
-    terminate() {}
-  };
+  const made = keepingDecoders();
+  const dispatched = () => made.flatMap((d) => d.decoding.map((m) => m.index));
   const w = await wantWorld("head-twice", { decoders: 2, perDecoder: 8, decoderWorker: "x" });
   await onmessage({ data: { kind: "want", indices: [...Array(10).keys()] } });
   const run = w.onFill;
@@ -1077,8 +1079,9 @@ async function aHeadThatCrossesTwiceIsDecodedOnce() {
   for (let i = 0; i <= 7; i++) run(frame(i));
   await settle();
   await w.serveOne();
-  const sevens = dispatched.filter((i) => i === 7).length;
-  check(sevens === 1, `frame 7 is dispatched to a decoder once, not ${sevens} times (${dispatched})`);
+  const sevens = dispatched().filter((i) => i === 7).length;
+  check(sevens === 1, `frame 7 is dispatched to a decoder once, not ${sevens} times (${dispatched()})`);
+  await answerAll(made);
 }
 await aHeadThatCrossesTwiceIsDecodedOnce();
 
@@ -1088,14 +1091,8 @@ await aHeadThatCrossesTwiceIsDecodedOnce();
  * Mutants: a frame stamped with `mediaReads` as it lands; the start's stamps carried on the first frame.
  */
 async function theLabsStampsRideTheTelemetry() {
-  const decoding = [];
-  globalThis.Worker = class {
-    postMessage(m) {
-      if (m.kind === "init") queueMicrotask(() => this.onmessage({ data: { kind: "ready" } }));
-      if (m.kind === "decode") decoding.push(m);
-    }
-    terminate() {}
-  };
+  const made = keepingDecoders();
+  const decoding = () => made.flatMap((d) => d.decoding);
   let readsAsked = 0;
   const w = servedInOrder();
   const connect = globalThis.fakeTransport.connect;
@@ -1111,8 +1108,8 @@ async function theLabsStampsRideTheTelemetry() {
   await onmessage({ data: { kind: "want", indices: [0, 1, 2, 3] } });
   for (const i of [0, 1, 2]) w.onFill(frame(i));
   await settle();
-  const stamped = decoding.filter((m) => "boot" in m.stamps || "mediaReads" in m.stamps).length;
-  check(decoding.length === 2 && stamped === 0 && readsAsked === 0, `no frame carries the lab's stamps, no read counted per frame (${decoding.length} dispatched, ${stamped} stamped, ${readsAsked} reads asked)`);
+  const stamped = decoding().filter((m) => "boot" in m.stamps || "mediaReads" in m.stamps).length;
+  check(decoding().length === 2 && stamped === 0 && readsAsked === 0, `no frame carries the lab's stamps, no read counted per frame (${decoding().length} dispatched, ${stamped} stamped, ${readsAsked} reads asked)`);
   await onmessage({ data: { kind: "telemetry" } });
   const t = posted.find((m) => m.kind === "telemetry");
   const b = t?.boot ?? {};
@@ -1120,6 +1117,7 @@ async function theLabsStampsRideTheTelemetry() {
   const inOrder = order.every((k, j) => typeof b[k] === "number" && (j === 0 || b[order[j - 1]] <= b[k]));
   check(t?.mediaReads === 5 && readsAsked === 1, `the telemetry reads the session's media reads once (${t?.mediaReads}, ${readsAsked} asked)`);
   check(inOrder && b.decodersReady >= b.downloaderStart, `the telemetry's start stamps, in order (${JSON.stringify(b)})`);
+  await answerAll(made);
 }
 await theLabsStampsRideTheTelemetry();
 
@@ -1246,14 +1244,8 @@ await aJumpMidGroupDecodesFromItsKeyframe();
  * land: the frame is dispatched to a decoder once, not twice.
  */
 async function aFrameAskedDuringAFillIsDecodedOnce() {
-  const dispatched = [];
-  globalThis.Worker = class {
-    postMessage(m) {
-      if (m.kind === "init") queueMicrotask(() => this.onmessage({ data: { kind: "ready" } }));
-      if (m.kind === "decode") dispatched.push(m.index);
-    }
-    terminate() {}
-  };
+  const made = keepingDecoders();
+  const dispatched = () => made.flatMap((d) => d.decoding.map((m) => m.index));
   const w = await wantWorld("ask-in-fill", { decoders: 2, perDecoder: 8, decoderWorker: "x" });
   await onmessage({ data: { kind: "want", indices: [...Array(10).keys()] } });
   const run = w.onFill;
@@ -1263,8 +1255,9 @@ async function aFrameAskedDuringAFillIsDecodedOnce() {
   for (const i of [3, 4, 5]) run(frame(i));
   await settle();
   await w.serveOne();
-  const fives = dispatched.filter((i) => i === 5).length;
-  check(fives === 1, `frame 5 is dispatched to a decoder once, not ${fives} times (${dispatched})`);
+  const fives = dispatched().filter((i) => i === 5).length;
+  check(fives === 1, `frame 5 is dispatched to a decoder once, not ${fives} times (${dispatched()})`);
+  await answerAll(made);
 }
 await aFrameAskedDuringAFillIsDecodedOnce();
 
@@ -1465,7 +1458,9 @@ function keepingDecoders() {
     crash() {
       this.onerror({ message: "the stand-in crashed", preventDefault() {} });
     }
-    terminate() {}
+    terminate() {
+      this.terminated = true;
+    }
   };
   return made;
 }
@@ -1506,6 +1501,7 @@ async function aKeptFrameWantedAgainIsNotAsked() {
   await tick();
   check(made[0].decoding[0]?.index === 0, `the kept head is dispatched before the queued fill frames 11, 12 (${made[0].decoding.map((m) => m.index)})`);
   check(!w.asks.includes(0) && !w.fills.some(([a, b]) => a <= 0 && 0 <= b), `frame 0 is not asked (asks ${w.asks}, runs ${JSON.stringify(w.fills)})`);
+  await answerAll(made);
 }
 if (built) await aKeptFrameWantedAgainIsNotAsked();
 
@@ -1514,12 +1510,13 @@ if (built) await aKeptFrameWantedAgainIsNotAsked();
  * the keyframe reaches the decoder first. Mutant: `serveWant` ignores the cache.
  */
 async function aKeptKeyframeIsNotAskedAgain() {
-  const { w, dispatched } = await cacheWorld("keyframe", await storeHolding([8]), { groupLength: 8, frameCount: 16, perDecoder: 8 });
+  const { w, made, dispatched } = await cacheWorld("keyframe", await storeHolding([8]), { groupLength: 8, frameCount: 16, perDecoder: 8 });
   await onmessage({ data: { kind: "want", indices: [9] } });
   await tick();
   const wire = [...w.asks, ...w.fills.flatMap(([a, b]) => Array.from({ length: b - a + 1 }, (_, k) => a + k))].sort((a, b) => a - b);
   check(wire.join() === "9,10,11,12,13,14,15", `the wire carries 9-15 alone (${wire})`);
   check(dispatched()[0] === 8, `the kept keyframe is dispatched first (${dispatched()})`);
+  await answerAll(made);
 }
 if (built) await aKeptKeyframeIsNotAskedAgain();
 
@@ -1572,6 +1569,8 @@ async function aLeftFrameWaitsForTheWant() {
   await onmessage({ data: { kind: "ask", index: 9 } });
   await tick();
   check(asked.dispatched().includes(9), `frame 9, asked, does not wait (${asked.dispatched()})`);
+  await answerAll(made);
+  await answerAll(asked.made);
 }
 if (built) await aLeftFrameWaitsForTheWant();
 
@@ -1598,6 +1597,7 @@ async function aGroupRestartedReadsItsKeptFrames() {
   await tick();
   check(JSON.stringify(w.fills) === "[[0,7],[3,7]]", `the run after the loss asks 3-7 alone (runs ${JSON.stringify(w.fills)})`);
   check(made[1].decoding.map((m) => m.index).join() === "0,1,2", `0-2 read from the cache and dispatched (${made[1].decoding.map((m) => m.index)})`);
+  await answerAll(made);
 }
 if (built) await aGroupRestartedReadsItsKeptFrames();
 
@@ -1632,6 +1632,7 @@ async function aLostDecoderRedispatchesItsCopy() {
   g.made[0].crash();
   await tick();
   check(g.failed().length === 0 && g.w.asks.length === 0 && g.made[1]?.decoding.map((m) => m.index).join() === "0,1", `G = 8: frame 1 re-dispatched after its keyframe, not asked (asks ${g.w.asks}, ${g.made[1]?.decoding.map((m) => m.index)}, ${g.failed().map((m) => `${m.index}: ${m.reason}`)})`);
+  for (const world of [one, both, g]) await answerAll(world.made);
 }
 if (built) await aLostDecoderRedispatchesItsCopy();
 
@@ -1707,6 +1708,7 @@ async function aSecondAskOfAKeptFrameAsksNothing() {
     await onmessage({ data: { kind: "ask", index: 5 } });
     await tick();
     check(w.asks.join() === "5" && made[0].decoding[0]?.index === 5, `exact ${exact}: the second ask reads frame 5 (asks ${w.asks}, decoding ${made[0].decoding.map((m) => m.index)})`);
+    await answerAll(made);
   }
 }
 if (built) await aSecondAskOfAKeptFrameAsksNothing();
@@ -1721,7 +1723,7 @@ async function aReadInFlightIsOwned() {
   const gate = Promise.withResolvers();
   const getFile = file.getFile.bind(file);
   file.getFile = async () => (await gate.promise, getFile());
-  const { w, dispatched } = await cacheWorld("in-flight", root);
+  const { w, made, dispatched } = await cacheWorld("in-flight", root);
   await onmessage({ data: { kind: "want", indices: [0] } });
   await onmessage({ data: { kind: "want", indices: [0] } });
   await tick();
@@ -1729,6 +1731,7 @@ async function aReadInFlightIsOwned() {
   gate.resolve();
   await tick();
   check(dispatched().join() === "0", `the read, resolved, is dispatched once (${dispatched()})`);
+  await answerAll(made);
 }
 if (built) await aReadInFlightIsOwned();
 
@@ -1760,6 +1763,7 @@ async function theOpeningRunAsksNothingKept() {
   check(reopen.w.opening === null && reopen.w.asks.length === 0, `a reopen dials with no run (${reopen.w.opening}, asks ${reopen.w.asks})`);
   const empty = await cacheWorld("first", standInRoot(), { want: [0, 1, 2, 3] });
   check(empty.w.opening?.join() === "0,3", `an empty store's first dial carries the run 0-3 (${empty.w.opening})`);
+  for (const world of [reopen, empty]) await answerAll(world.made);
 }
 if (built) await theOpeningRunAsksNothingKept();
 
@@ -1812,7 +1816,7 @@ async function keepAheadWorld(name, root = standInRoot(), { decodeFirst = 10, ..
  * Mutants: kept frames decoded; no wait for the run on the wire; no G·T bound.
  */
 async function theKeepPartIsKeptAGroupARun() {
-  const { w, dispatched } = await keepAheadWorld("keep-runs");
+  const { w, made, dispatched } = await keepAheadWorld("keep-runs");
   check(ranges(w.fills) === "0-9,10", `the opening run, then one run of frame 10 (${ranges(w.fills)})`);
   for (let i = 10; i < 15; i++) {
     clock += 100;
@@ -1823,12 +1827,13 @@ async function theKeepPartIsKeptAGroupARun() {
   check(dispatched().every((i) => i < 10), `no kept frame dispatched (${dispatched()})`);
   check(cachedAhead().join() === "10,11,12,13,14", `frames 10-14 kept (${cachedAhead()})`);
   performance.now = realNow;
+  await answerAll(made);
 }
 if (built) await theKeepPartIsKeptAGroupARun();
 
 /** Test K7: under `keepMs` Infinity, the whole series preset, the keep part runs past G·T to the series' end, still one frame a run and kept. Mutant: the G·T bound kept. */
 async function theWholeSeriesKeepsToTheEnd() {
-  const { w, dispatched } = await keepAheadWorld("keep-whole", standInRoot(), { keepMs: Infinity });
+  const { w, made, dispatched } = await keepAheadWorld("keep-whole", standInRoot(), { keepMs: Infinity });
   for (let i = 10; i < 40; i++) {
     clock += 100;
     w.onFill(frame(i));
@@ -1838,12 +1843,13 @@ async function theWholeSeriesKeepsToTheEnd() {
   check(dispatched().every((i) => i < 10), `no kept frame dispatched (${dispatched()})`);
   check(cachedAhead().length === 30, `frames 10-39 kept (${cachedAhead()})`);
   performance.now = realNow;
+  await answerAll(made);
 }
 if (built) await theWholeSeriesKeepsToTheEnd();
 
 /** Test K6: in groups of 4, the keep part asks a whole group a run, the next only once its last frame is here. Mutant: no wait for the run on the wire. */
 async function theKeepPartAsksAWholeGroupARun() {
-  const { w } = await keepAheadWorld("keep-groups", standInRoot(), { decodeFirst: 8, groupLength: 4, frameCount: 40 });
+  const { w, made } = await keepAheadWorld("keep-groups", standInRoot(), { decodeFirst: 8, groupLength: 4, frameCount: 40 });
   for (let i = 8; i < 12; i++) {
     clock += 100;
     w.onFill(frame(i));
@@ -1851,6 +1857,7 @@ async function theKeepPartAsksAWholeGroupARun() {
   }
   check(ranges(w.fills) === "0-7,8-11,12-15", `one group a run (${ranges(w.fills)})`);
   performance.now = realNow;
+  await answerAll(made);
 }
 if (built) await theKeepPartAsksAWholeGroupARun();
 
@@ -1870,6 +1877,7 @@ async function aKeptFrameTheReaderReachesIsReadNotAsked() {
   check(cachedAhead().join() === "10", `only frame 10 kept ahead (${cachedAhead()})`);
   check(!w.asks.includes(10) && w.fills.filter(([a, b]) => a <= 10 && 10 <= b).length === 1, `frame 10 not asked again (asks ${w.asks}, runs ${ranges(w.fills)})`);
   performance.now = realNow;
+  await answerAll(made);
 }
 if (built) await aKeptFrameTheReaderReachesIsReadNotAsked();
 
@@ -1914,12 +1922,13 @@ if (built) await aKeptFrameThatFailsItsDecodeIsAskedOnce();
 
 /** Test K5: a keep-part run the wire refuses fails nothing the view sees, and is not asked by the keep part again. Mutant: a keep frame fails as any frame. */
 async function aRefusedKeepRunIsDropped() {
-  const { w, failed } = await keepAheadWorld("keep-refused");
+  const { w, made, failed } = await keepAheadWorld("keep-refused");
   w.onFillError(10, "refused");
   await tick();
   check(failed().length === 0, `nothing failed to the view (${failed().map((m) => m.index)})`);
   check(ranges(w.fills) === "0-9,10,11", `frame 10 not asked again, 11 next (${ranges(w.fills)})`);
   performance.now = realNow;
+  await answerAll(made);
 }
 if (built) await aRefusedKeepRunIsDropped();
 
@@ -1931,7 +1940,7 @@ async function aFrameTheCacheCannotKeepStopsTheKeepPart() {
   const MiB = 2 ** 20;
   const sized = (i) => ({ frameIndex: i, bytes: new Uint8Array(i === 21 ? 40 * MiB : 20 * MiB), timing: {} });
   const refused = { getDirectoryHandle: async () => { throw new DOMException("refused", "SecurityError"); } };
-  const { w } = await cacheWorld("keep-full", refused, { keepMs: 10_000, perDecoder: 10 });
+  const { w, made } = await cacheWorld("keep-full", refused, { keepMs: 10_000, perDecoder: 10 });
   performance.now = () => clock;
   await onmessage({ data: { kind: "want", indices: Array.from({ length: 40 }, (_, i) => i), decodeFirst: 10 } });
   for (let i = 0; i < 22; i++) {
@@ -1943,6 +1952,7 @@ async function aFrameTheCacheCannotKeepStopsTheKeepPart() {
   const told = posted.filter((m) => m.kind === "cached" && m.index >= 20).map((m) => `${m.index}:${m.kept}`);
   check(told.join() === "20:true,21:false", `the consumer told 20 kept and 21 not (${told})`);
   performance.now = realNow;
+  await answerAll(made);
 }
 if (built) await aFrameTheCacheCannotKeepStopsTheKeepPart();
 
@@ -1987,6 +1997,7 @@ async function aKeptFrameInAGroupThatFailsItsDecodeFails() {
   const nine = failed().find((m) => m.index === 9);
   check(!w.asks.includes(9) && nine?.reason === "the stand-in's decode failed", `9 not asked, failed by its decode (asks ${w.asks}, ${nine?.reason})`);
   performance.now = realNow;
+  await answerAll(made);
 }
 if (built) await aKeptFrameInAGroupThatFailsItsDecodeFails();
 
@@ -2039,6 +2050,7 @@ async function aPrefixFromTheCacheJoinsItsRest() {
     await tick();
     const sent = made[0].decoding.map((m) => `${m.index}:${[...m.bytes]}`).join(" ");
     check(sent === "0:10,11 1:10,11,12,13" && !w.asks.includes(0), `rest ${restFirst ? "first" : "after"}: the cached prefix, then the rest joined to it (${sent}; asks ${w.asks})`);
+    await answerAll(made);
   }
 }
 if (built) await aPrefixFromTheCacheJoinsItsRest();
@@ -2238,10 +2250,11 @@ if (built) await aFrameFromTheWireIsKept();
  * not count against the read bound. Want 0-19, 10-19 kept, the wire silent. Mutant: wire frames counted (review B1).
  */
 async function keptFramesDecodeWhileTheHeadIsOnTheWire() {
-  const { dispatched } = await cacheWorld("scroll-half", await storeHolding(range(10, 20)), { decoders: 3, perDecoder: 2 });
+  const { made, dispatched } = await cacheWorld("scroll-half", await storeHolding(range(10, 20)), { decoders: 3, perDecoder: 2 });
   await onmessage({ data: { kind: "want", indices: range(0, 20) } });
   await tick();
   check(dispatched().sort((a, b) => a - b).join() === range(10, 16).join(), `kept 10-15 with the decoders while 0-9 are owed (${dispatched()})`);
+  await answerAll(made);
 }
 if (built) await keptFramesDecodeWhileTheHeadIsOnTheWire();
 
