@@ -70,6 +70,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | UNDER-PAGE-PHONE-KIT-FIX (appended by UNDER-PAGE-PHONE-KIT-REVIEW, 12-26: B1 the commands need a checkout, B2 the page arm's stop event unproven, B3 the refresh read after the steps, M1 the part rule) | 12-26 11:15 | UNDER-PAGE-PHONE-KIT-REVIEW done | on `claude/under-page-phone-kit`, PR 961 updated; §The phone amended before any counted row | 12-29 12:00 |
 | UNDER-PAGE-PHONE-KIT-FIX-REVIEW | 12-26 11:15 | UNDER-PAGE-PHONE-KIT-FIX done | blind, §Reviews; not merged | 12-30 12:00 |
 | RECEIVER-OVERRUN-SENDS-REVIEW | 12-25 23:30 | RECEIVER-OVERRUN-SENDS done | blind, §Reviews; ends "ready to merge: branch, commit" or its fix rows | 12-29 23:00 |
+| RECEIVER-OVERRUN-SENDS-FIX (appended by RECEIVER-OVERRUN-SENDS-REVIEW, 12-26: B1 the gate red on a link; m1, m2) | 12-26 11:00 | — | `claude/receiver-overrun-sends`, commits on PR 958; documents only | 12-29 20:00 |
+| RECEIVER-OVERRUN-SENDS-FIX-REVIEW | 12-26 11:00 | RECEIVER-OVERRUN-SENDS-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or its fix rows | 12-29 23:00 |
 | COMPUTER-RECEIVE-COST-FIX-REVIEW | 12-26 03:45 | COMPUTER-RECEIVE-COST-FIX done | blind, §Reviews; PR 922, not merged | 12-29 23:00 |
 | WIRELESS-COMPUTER-QUIC-FIX-REVIEW | 12-25 21:00 | WIRELESS-COMPUTER-QUIC-FIX done | blind, §Reviews; PR 898, not merged | 12-28 20:00 |
 | COMPUTER-NATIVE-REASONS-FIX-REVIEW | 12-25 22:20 | COMPUTER-NATIVE-REASONS-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
@@ -10181,6 +10183,21 @@ needed. A loopback receiver above 1 Gbit/s is the fixture: say what link and cli
 ### RECEIVER-OVERRUN-SENDS-REVIEW
 
 As §Reviews.
+
+### RECEIVER-OVERRUN-SENDS-FIX (appended by RECEIVER-OVERRUN-SENDS-REVIEW, 2026-12-26)
+
+*Plan.* Decided: `docs/queue/RECEIVER-OVERRUN-SENDS-REVIEW/findings.md` holds each finding with its source. Documents only, on
+`claude/receiver-overrun-sends` (pulled first), in `docs/transport/evidence/sends-to-a-receiver-behind.md`: B1, the opening's
+relative link to `docs/native/evidence/computer-receive-cost.md` (not in the release) becomes that path backticked beside PR 922's
+commit `6faa7cbba`; m1, §4's `rmem_default` reads 1 048 576 as the rows do; m2, §6's "not affected" sentence marked *theory*.
+Nothing under `lab/overrun-sends/`, `lab/recv-cost/run.py` or the workflow changes (a push there starts a counted run); §1–§3 and
+the rows untouched. *Checked by:* `scripts/check_links.py` clean, and CI's `gate (product)` green on the pushed commit (read by
+`gh api`; until GATE-ON-RELEASE-PRS lands, `scripts/gate.sh` here too, its skipped steps named). A session that wrote neither the
+study (9iMZ9F9k) nor its review (qFVcAZLV).
+
+### RECEIVER-OVERRUN-SENDS-FIX-REVIEW
+
+As §Reviews: B1, m1, m2 closed as the findings ask, nothing else changed, CI's gate green on the fix's commit.
 
 ### COMPUTER-RECEIVE-COST-FIX (appended by COMPUTER-RECEIVE-COST-REVIEW, 2026-12-26)
 
