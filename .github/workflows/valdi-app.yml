@@ -130,13 +130,16 @@ jobs:
         with:
           path: ~/.cache/bazel-repo
           key: valdi-repo-ios-${{ hashFiles('lab/valdi-app/MODULE.bazel', 'lab/valdi-app/*.json') }}
-      - name: Xcode 26.5, as Valdi's own macOS CI pins it; its CLI, Bazel and idb
+      - name: Xcode 26.5, as Valdi's own macOS CI pins it; its CLI, Bazel and idb; GNU sha256sum and sed, as scripts/patch_crate.sh expects
         run: |
           sudo xcode-select -s /Applications/Xcode_26.5.app
           xcodebuild -version
           echo "JAVA_HOME=$JAVA_HOME_17_arm64" >> "$GITHUB_ENV"
           npm install -g -q "@snap/valdi@$VALDI_CLI" @bazel/bazelisk@1.28.1
           ln -sf "$(command -v bazelisk)" "$(dirname "$(command -v bazelisk)")/bazel"
+          brew install -q coreutils gnu-sed
+          echo "$(brew --prefix coreutils)/libexec/gnubin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix gnu-sed)/libexec/gnubin" >> "$GITHUB_PATH"
           brew tap facebook/fb > /dev/null && brew install -q facebook/fb/idb-companion
           python3 -m venv /tmp/idb && /tmp/idb/bin/pip install -q fb-idb==1.1.7
           echo "/tmp/idb/bin" >> "$GITHUB_PATH"
