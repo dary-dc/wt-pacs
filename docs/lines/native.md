@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-25 (the gather; the Rust app: fix, drag, flick); 12-24 (reconnect-only cases, memory rule, phones first, which phone, Apple devices, app callbacks), 12-23 (the probe's loopback fix), 12-22 (#615's make-before-break), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-26 (flick reviewed); 12-25 (the gather; the Rust app); 12-24 (reconnect-only cases, memory rule, phones first, which phone, Apple devices, app callbacks), 12-23 (the probe's loopback fix), 12-22 (#615's make-before-break), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -23,7 +23,7 @@ Finished entries leave; 12-22: `git show f09556301:docs/lines/native.md`.
 * **The app in Rust alone** (2026-12-25, `claude/rust-app-trial`, PR 901): `lab/rust-app/`, one Slint window, its own
   lock; on CI's emulator and simulator the 1:1 crop exact, fit reported
   ([`../native/evidence/rust-app.md`](../native/evidence/rust-app.md)). Owed, each a review: the fix; the drag
-  (`claude/rust-app-drag`: the back gesture took it; kept, it follows); the flick (`claude/rust-app-flick`: the release taken, all land).
+  (`claude/rust-app-drag`: the back gesture took it; kept, it follows). The flick (`claude/rust-app-flick`): reviewed, ready.
 * **Merged 2026-12-24:** the cases only a reconnect serves (#821, [`../native/evidence/reconnect-only-cases.md`](../native/evidence/reconnect-only-cases.md);
   owed: the owner's run of `lab/visit-report/pauses.py` on the deployment's reports); the memory rule that follows the device, a
   design (#820, [`../native/evidence/memory-that-follows-the-device.md`](../native/evidence/memory-that-follows-the-device.md); owed: peak resident memory by part, the phone test of its §5); phones first in the pages (#824).
