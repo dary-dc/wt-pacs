@@ -38,6 +38,12 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 
 | row | not before | needs | output | latest |
 | --- | --- | --- | --- | --- |
+| MOVE-AFTER-BOTH-DOWN-CAUSE (the app-routes session, 12-26: the 0.42 s a moved connection loses after both networks drop has a cause on file that the code contradicts) | 12-26 14:00 | — | `claude/reconnect-move-by-case`, PR 968 updated; theory from the source first, then one traced run | 12-29 20:00 |
+| MOVE-AFTER-BOTH-DOWN-CAUSE-REVIEW | 12-26 14:00 | MOVE-AFTER-BOTH-DOWN-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
+| APP-PAGE-BY-THEORY (the app-routes session, 12-26: the app page leads with ratios, lacks the phone's sitting A, and one cost test did not run the native part on the device) | 12-26 14:00 | — | `claude/app-page-by-theory` from `claude/app-studies-gather` `789a547ae`, a draft PR into it; pages only, nothing run | 12-29 12:00 |
+| APP-PAGE-BY-THEORY-REVIEW | 12-26 14:00 | APP-PAGE-BY-THEORY done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
+| PAGE-WHOLE-PHONE-KIT (the app-routes session, 12-26: no phone test has run the page with our transport inside the app) | 12-26 14:00 | — | `claude/page-whole-phone-kit` from `claude/page-whole-android` `40e64284f`, a draft PR into it; a kit and its emulator dry run | 12-29 20:00 |
+| PAGE-WHOLE-PHONE-KIT-REVIEW | 12-26 14:00 | PAGE-WHOLE-PHONE-KIT done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
 | APP-STUDIES-GATHER-REVIEW | 12-26 12:00 | APP-STUDIES-GATHER done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | APP-STUDIES-GATHER-FIX (appended by APP-STUDIES-GATHER-REVIEW, 12-26: B1, m1-m3) | 12-26 13:30 | APP-STUDIES-GATHER-REVIEW done | `claude/app-studies-gather`, pulled first; PR 990 updated | 12-29 23:00 |
 | APP-STUDIES-GATHER-FIX-REVIEW | 12-26 13:30 | APP-STUDIES-GATHER-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:59 |
@@ -11820,3 +11826,72 @@ on the merged tree; `scripts/gate.sh` as far as the container runs it, CI's gate
 
 Blind, §Reviews: B1 and m1–m5 closed as the findings state them, the rows and the rule unchanged, nothing else changed. Ends
 "ready to merge: branch, commit" or fix rows. Not merged.
+
+### MOVE-AFTER-BOTH-DOWN-CAUSE (the app-routes session, 2026-12-26)
+
+*Found:* `docs/native/evidence/reconnect-after-a-loss.md` §9, kind `both`, in a fill: the moved connection's next data came 0.34 to 1.09 s
+after the change in 14 of 15 tries (0.07 s in one), the reconnect's first byte in 4 to 15 ms (*read* from the rows). The page's theory,
+that quinn's estimate for the new path starts at 333 ms, looks wrong **on this rig**: Wi-Fi and mobile leave through the emulator's one NAT, so
+the server sees the same address and a new port, and `migrate` in quinn-proto 0.11.19 (`connection/mod.rs`, with
+`patches/quinn-proto-0.11.19-port-only-mapped.patch`) takes `PathData::from_previous`, which **keeps** the RTT and the controller (*read*; the address
+the server saw is *derived*, not logged). A real change from Wi-Fi to mobile brings a new address, and takes `PathData::new`.
+*Questions, two.* (1) What makes the moved connection wait? (2) Which results of §6 and §9 for the move, all kinds, were taken on
+the kept-path branch, and what does the source say a new address would do in each? *Decides:* whether "the first version reconnects" rests on
+a property of moving, a defect of ours or quinn's that can be mended, or the rig.
+*Plan.* Theory first, pushed before any run: the server's state step by step through a 5 s outage and the move (bytes in flight, probe count,
+the timer when nothing is in flight on the new path, the path check and its 3x limit, the controller's recovery window and its minimum-RTT
+phase, the pacer), each step quoted from the source, for both branches, with what RFC 9000 §9 and RFC 9002 ask. It ends with candidate causes and the
+trace row that would refute each. Then one run: the same kind and rig with the server's trace on, and the same outage where the client's
+address really changes (the network namespaces of `migration-arms-emulated.md` have two addresses). Correct §9's theory and its recommendation in
+place. A defect found gets its fix row and review; nothing is mended here.
+
+### MOVE-AFTER-BOTH-DOWN-CAUSE-REVIEW (2026-12-26)
+
+Blind, §Reviews: every source quote opened at its line, both branches; the theory pushed before the run; the cause named only if the trace shows
+it, else said not known; each earlier result that rests on one address is marked.
+
+### APP-PAGE-BY-THEORY (the app-routes session, 2026-12-26)
+
+*Found, three things in `docs/app/README.md`:*
+1. It says no time comes from a phone and that sitting A is to come. Sitting A ran on 12-25 (`docs/queue/PHONE-SITTING-A-2026-12-25.md`: A1, A2, A4, A5).
+2. Its cost of the page kept (memory 1.90x and processor 1.73x Compose) and the phone's A3 (1.21x, 1.82x) come from an app **without our QUIC
+   client on the device**: `lab/viewer-shell/android` `Carrier.kt` at `63d2333c8` opens a WebSocket to a relay on the host, and Compose ran its own
+   QUIC in its process. `client-cost-emulated.md` §The arms says the opposite of K ("the app's QUIC"). So neither is the cost of route A.
+3. It leads with ratios from emulators; a reader cannot tell from it what each route can do.
+*Question, one:* from the sources alone, what is each route, what can it support, and is it viable on each phone? *Leads to:* the page a
+direction can be chosen from.
+*Goal, for `docs/lines/app.md` §Goal, beside its own words:* every route understood from its sources first (how it works, what it needs, what it
+supports, what it cannot do, Android and iPhone apart); checked where emulators, simulators and one Android phone can check it; what only a real iPhone can
+show named as such, and tried after a direction is chosen.
+*Plan.* Nothing run, no new study: the pages of `docs/app/evidence/` joined. Every route has one frame of the same lines: how it works, step by step; what of
+ours is kept and written; what it supports against `features-by-route.md` (network choice, noticing, moving, background, memory signals, decoders, paint,
+gestures, stores); its cost by reasoning (copies, processes, threads, second decoder or painter); what would refute it; viable, viable with a named
+condition, not viable, or not known, for each phone, with its source. The routes: the page kept with each link; the page's controls over native
+drawing; Compose, Swift and Kotlin screens, React Native, Flutter, .NET MAUI, all Rust, our JavaScript on the system's engine; Valdi; the baseline. A
+route already ruled out keeps its line and its reason. **A gap found is named and listed at the end as a question, not filled by a guess.**
+Results come after the theory, in one table: the claim each checks, what ran, **what did not run in it**, and whether it counts. A3 and its emulator twin
+are in it as *not a cost of route A*; what they do show (the page painted exact in a web view on one phone, no kill) is said with that limit. Correct
+`client-cost-emulated.md` in place and every page that quotes its ratios (`git grep`). Check each other result the page keeps for the same fault: which
+processes ran on the device, and whether the arms shared a network. The controller's line says why it matters: a loopback sender outruns the client's
+socket; on a link slower than the client reads, that is not expected (*theory*).
+
+### APP-PAGE-BY-THEORY-REVIEW (2026-12-26)
+
+Blind, §Reviews: each viability word has a source; no ratio of A3 or its twin stands as route A's cost anywhere in `docs/`; for every result kept, what ran on
+the device is checked in the code at its commit; the gaps are listed; no verdict on building.
+
+### PAGE-WHOLE-PHONE-KIT (the app-routes session, 2026-12-26)
+
+*Found:* sitting A's A3 compared an app with no QUIC client on the phone (APP-PAGE-BY-THEORY, 2), its arms on two networks: USB for the page kept,
+Wi-Fi for the others. *Question, one:* what does the page kept over **our transport inside the app** cost the phone beside what we ship?
+*Leads to:* route A's cost on Android, or its refutation there.
+*Plan.* The app of `page-whole-android.md`: our Rust QUIC in the app's own process, arm64. Arms, interleaved, **the same Wi-Fi and the same server for all**: (a) that app;
+(b) the same shell, the page's own WebTransport; (c) the shipped viewer in a Chrome channel of its own, the control; (d) the Compose trial, a floor and not a whole viewer. Read: exact
+by digest, memory at peak and after, processor by process, the first picture. **Every visit proves its arm:** the app's process holds a UDP socket to the server in
+(a) and none in (b), no relay runs on the laptop, and the server's log names a session for each visit; a visit that cannot prove it is void. State first, by theory, what each arm must cost more and
+why, and the bound that refutes route A; pushed before the dry run on the emulator. Mutants: the relay moved to the host, an arm on another network; both must void. One command, its minutes and
+bytes said. Libraries aligned to 16 KB pages. No phone is run by this row.
+
+### PAGE-WHOLE-PHONE-KIT-REVIEW (2026-12-26)
+
+Blind, §Reviews: where the QUIC client runs is read in the built kit, not in its page; the two mutants redone; the same network for all arms.

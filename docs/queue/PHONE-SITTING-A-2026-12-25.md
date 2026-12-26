@@ -132,6 +132,8 @@ window, 9 frames; Compose holds all 53. PSS at peak: the page kept 851 (850–87
 
 Read these beside the numbers:
 
+* **Added 2026-12-26, the app-routes session: not the cost of our transport inside an app.** The page-kept app held no QUIC client: its frames came by WebSocket
+  from a relay on the laptop, over USB, while Compose and Chrome ran their own QUIC on the phone, over Wi-Fi (`Carrier.kt` at `63d2333c8`). PAGE-WHOLE-PHONE-KIT replaces it.
 * **Android's "App Compatibility" notice covered the Compose app** in all 10 of its visits (a debuggable app whose arm64 libraries are not
   aligned to 16 KB pages); the other two arms had none. So its screenshot check differs in every visit (the emulator's did not); that check is
   not part of the pass, and what the app painted is exact in 10 of 10. Whether the notice moves Compose's memory or processor was not measured.
