@@ -1353,6 +1353,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | CONTROLLER-DECISION-REVIEW | 12-25 22:20 | CONTROLLER-DECISION done | blind, §Reviews | 12-28 20:00 |
 | ORDER-CLAIMS-CHECK (what the coordinating session told the owner of asks, lists and the server's order, checked against the code by someone else) | 12-25 22:20 | — | `docs/queue/ORDER-CLAIMS-CHECK/page.md` on the ledger; unit tests of the real modules where a claim can be shown, nothing timed | 12-27 12:00 |
 | ORDER-CLAIMS-CHECK-REVIEW | 12-25 22:20 | ORDER-CLAIMS-CHECK done | blind, §Reviews | 12-27 20:00 |
+| ORDER-CLAIMS-CHECK-FIX (appended by ORDER-CLAIMS-CHECK-REVIEW, 12-26) | 12-26 02:00 | — | `claude/order-claims-check` and the page on the ledger, by `docs/queue/ORDER-CLAIMS-CHECK-REVIEW/findings.md` B1, m1, m2 | 12-27 12:00 |
+| ORDER-CLAIMS-CHECK-FIX-REVIEW | 12-26 02:00 | ORDER-CLAIMS-CHECK-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-27 20:00 |
 | LIST-PROPOSAL (the ordered list with the server's order, against what ships, as one proposal the owner can adopt or refuse) | 12-25 22:20 | LIST-GESTURES-TRIAL-REVIEW, LIST-BOUNDED-TRIAL-REVIEW, ORDER-CLAIMS-CHECK-REVIEW done | `docs/queue/LIST-PROPOSAL/page.md` on the ledger | 01-01 12:00 |
 | LIST-PROPOSAL-REVIEW | 12-25 22:20 | LIST-PROPOSAL done | blind, §Reviews | 01-01 20:00 |
 | LIST-EVERY-GESTURE-THEORY (the whole list at every gesture, against naming only what is new and against what ships, through every gesture and state) | 12-26 01:20 | — | `docs/design/evidence/list-every-gesture.md` and its model, `claude/list-every-gesture` from `claude/list-bounded`, a draft PR into it | 12-28 12:00 |
@@ -10393,6 +10395,21 @@ Also: when are memory-driven drops needed if the server is told nothing of jumps
 ### ORDER-CLAIMS-CHECK-REVIEW
 
 As §Reviews, an advocate for the owner's design as they stated it.
+
+### ORDER-CLAIMS-CHECK-FIX (appended by ORDER-CLAIMS-CHECK-REVIEW, 2026-12-26)
+
+*Plan.* From `docs/queue/ORDER-CLAIMS-CHECK-REVIEW/findings.md`. Decided: B1, the jump from rest (nothing owed) is a gesture of its own, and
+newest-first with today's asks makes its head wait 24 ticks against 1 in the check's own model. Simplest form: `lab/ask-order/trace.mjs`
+gains a second jump from rest (a still part long enough that nothing is owed, then a jump elsewhere), its rows re-run for the four rules ×
+written 4, 2, 1; `ask-order.test.mjs` gains a check only if a real-page claim moves (the batch of four asks sent in one pass, in the
+want's order), mutated. Then the page's §2 table and gestures, its summary line, `docs/transport/evidence/ask-order.md` and the plain prose
+corrected in place (dated, as `docs/adr/disk-access.md` §2); m1 (which stop the table counts), m2 (examples redrawn from `--trace`);
+m3 cited as theory for LIST-PROPOSAL. Nothing timed; nothing else changed. Checked by the rows recomputing and the gate's node steps.
+
+### ORDER-CLAIMS-CHECK-FIX-REVIEW
+
+Blind, §Reviews: B1, m1, m2 closed as the findings ask, the new rows recomputed, any new check mutated, nothing else changed. Ends
+"ready to merge: branch, commit" or fix rows.
 
 ### LIST-PROPOSAL (appended 2026-12-25)
 
