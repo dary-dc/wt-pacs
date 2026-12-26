@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 04:58 UTC
-heartbeat: 2026-12-26 04:58 UTC
+heartbeat: 2026-12-26 04:59 UTC
 by: A5FgSuYi
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Decided by §Reviews (blind; measurement checks) and the brief of REORDERING-ON-
 
 ## Resume
 
+2026-12-26 04:59 UTC: pre-registration checked (pushed 03:56:46, run 03:57); every median recomputed from rows.tsv; findings: BBR r2 sends 1.16x yet the verdict says costs nothing; p12 raises BBR's end RTT 95->139 ms at r2; P4 'within 3%' is 3.4%. Next: cargo test --features lab-levers lab_lever_loss_thresholds in /tmp/wt-rq/server, mutate, then findings file.
 2026-12-26 04:58 UTC: claimed. Next: the brief.
 
 ## Result
