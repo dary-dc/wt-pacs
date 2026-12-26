@@ -67,7 +67,9 @@ ask answered (600), **no miss**; each visit's `server.out` names the controller 
 so no arm lost to its build. Fixtures as §Limits, WebView 162.0.8232.0, `rmem_max` 262 144, a runner of 4 processors.
 Rows: [`run-51931368091-0a0e873df/`](asked-frame-under-cubic/run-51931368091-0a0e873df/) (`cc-losses.jsonl`, its verdict,
 `visits.tar.gz` with each visit's `path.jsonl.gz` and `server.out`). The wait is the median over the five visits of
-each visit's median; the counts are sums over 100 asks; the fill the median over visits.
+each visit's median; the counts are sums over 100 asks; the fill the median over visits. The run's `cc-losses-verdict.json` names
+`wait_ms_median` for the median over every ask, pooled (`cubic-restart` 14.7 ms, `bbr` decode on 48.5): not this page's
+number, which is the median of visit medians (13.4, 51.3).
 
 | server | decode | wait, ms [the five visits'] | visits in steps | asks in a step, of 100 | lost packets | sent a byte needed | fill, s a GiB |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -91,7 +93,8 @@ of the five rounds (32.4–36.0 against 35.4–42.4). `bbr` and `bbr-bound` here
 
 The rows were read with `losses.py` over a copy of `out/congestion/` alone: with no protocol arm run (`ROUNDS=0`) the
 first A/B restart stops the first server before it writes its samples, so `out/path.jsonl.gz` holds `cat`'s error and
-`losses.py`'s fallback to it fails; every A/B visit reads its own server's file, so no row moves.
+`losses.py`'s fallback to it fails; every A/B visit reads its own server's file, so no row moves. Since 2026-12-26 `losses.py` reads
+that file only when a visit has none of its own, so the whole `out/` reads as it is.
 
 ## Verdict
 
