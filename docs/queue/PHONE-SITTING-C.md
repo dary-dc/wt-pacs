@@ -188,8 +188,9 @@ woken one, past its first row (*theory*, not separable here). `app_limited` is r
 ## What voids an open
 
 A failed open (rerun by rerunning the command, as cell C's); an open none of whose sessions falls in the clock rule's
-window; an open whose path rows report `dropped_since_last` > 0 or whose session has no loss-trace or CC rows while its
-path rows show sent bytes (the recorder lost rows); a mobile-half open whose phone had Wi-Fi up at any `phone_net`
+window; an open whose path rows report `dropped_since_last` > 0 or whose session has no CC rows while its path rows show
+sent bytes, or fewer loss-trace rows than its path rows' `congestion_events` (the recorder lost rows; reworded
+2026-12-26 by SITTING-C-TOOLS-FIX to the reader's rule: an open without a loss has no loss-trace rows and is counted); a mobile-half open whose phone had Wi-Fi up at any `phone_net`
 reading during it, or a Wi-Fi-half open whose session's `client_family` or address label changed; an open whose tab was
 hidden at its end (`document.visibilityState`, recorded by B14's tools; without them, not detectable, and said so). Void
 opens are reported per half. Fewer than 6 counted opens of a kind on a link: that link's facts from it are counts, not
@@ -209,7 +210,7 @@ shares.
   LINKS-FROM-RECORDINGS' moving recordings. A mobile buffer ≥ 500 ms: Cubic's own queue puts a jump ≥ 0.5 s behind (N1),
   property 1 weighs first; under 100 ms: `cubic-restart`'s queue cost on N1 is small there.
 * **Fact 3**, on the quiet samples, wakes apart. Noise p90 ≤ q*: a delay signal holds when the page is quiet; delay-based
-  designs stay in the survey. p90 above 2 q* + W, or a quarter of 10 s windows' minima above min + q* + W: they do not hold
+  designs stay in the survey. p90 above 2 q* + W, or more than a quarter of 10 s windows' minima above min + q* + W ("more than", 2026-12-26, SITTING-C-TOOLS-FIX): they do not hold
   on that link when the page asks little; the
   candidate's classifier then errs toward cutting (Cubic's behaviour, safe), and Copa-like signals are out for it.
 
