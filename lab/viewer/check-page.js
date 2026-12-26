@@ -18,7 +18,7 @@ async function stripShown(ready) {
 }
 
 /** `check(phase, args)` runs a phase of client/view/check.js beside the controller; `seen`, the page's own messages, in the worker variant. */
-export async function run({ q, n, check, errors, report, rendererName, toggleCine, current, seen, close }) {
+export async function run({ q, n, check, errors, report, rendererName, toggleCine, current, seen, close, timing }) {
   // Before the protocol asks anything of the downloader.
   const cache = await check("cache");
   const out = { n, cache, ...(await check("protocol", { n, onDemand: q.get("preset") === "on-demand" })), errors: [...errors], renderer: rendererName,
@@ -41,6 +41,7 @@ export async function run({ q, n, check, errors, report, rendererName, toggleCin
   if (seen) out.page = seen;
   if (q.get("telemetry") === "1") out.telemetry = await telemetryShown();
   if (q.get("strip") === "1") out.strip = await stripShown(out.asked ?? n);
+  if (q.get("timing") === "1") out.timing = await timing();
   close();
   report(out);
 }

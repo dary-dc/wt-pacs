@@ -168,11 +168,12 @@ laptop's relay speaks `wt-pacs/1` too. *other-network* (Chrome with Wi-Fi off): 
 
 The decision table on these rows reads "stands", **which decides nothing**: they are an emulator's (§Fixtures and limits).
 
-**First picture** (*measured*, the page's own status, from its load to frame 1 painted): (a) 2422 and 2816 ms; (b) 1651
+**First picture** (*measured*, the page's own status, from the page's connect to frame 1 painted; "from its load" here
+before 2026-12-26 was wrong, [`relay-first-picture.md`](relay-first-picture.md)): (a) 2422 and 2816 ms; (b) 1651
 and 1801 ms; (c) 1749 and 1538 ms. (a) is about 0.8 to 1.0 s behind (b) in both rounds, while the server saw both
 arms' sessions open at about the same time from the launch (4.3 s; 4.3 and 4.6 s). The relay's log puts the server's
-frame 0 0.15 to 0.28 s after the page's session opened. *Not explained here*; a row to find its cause is queued
-in the work ledger, since a reader would wait it.
+frame 0 0.15 to 0.28 s after the page's session opened. Traced in 4 rounds, the gap is not reproduced (−0.42 to +0.38 s):
+the emulator's own spread (*theory*); from the page's dial to frame 0's last byte (a) − (b) is +2, +94, −21, +22 ms, and the relay's whole-envelope read adds the 25 to 46 ms after its last read ([`relay-first-picture.md`](relay-first-picture.md); "the relay's share 29 to 145 ms" here before 2026-12-26 was the segment's cut, not the relay).
 
 **The kit's one command, its minutes and bytes** (*measured* on the emulator): 8 minutes from the kit's start to its verdict,
 its own builds included (the relay for two ABIs and the APK, Rust's cache warm from the job's server build); a visit is

@@ -17,8 +17,8 @@ import java.io.File
 import java.io.FileOutputStream
 
 /**
- * The lab's visits, none of them the app's (lab/page-whole/android/run.sh). Started with `visit` (fill, on-demand, first
- * or return), it picks the page and writes files/<visit>.json once the page answers; a later start with `step` (a slice,
+ * The lab's visits, none of them the app's (lab/page-whole/android/run.sh). Started with `visit` (fill, traced, on-demand,
+ * first or return), it picks the page and writes files/<visit>.json once the page answers; a later start with `step` (a slice,
  * 1-based, or `after`) asks it and writes files/step-<step>.json. The relay's stderr goes to files/relay.log, and what
  * the page and the web view said to files/events.json.
  */
@@ -51,7 +51,7 @@ object Lab {
                 if (finished) return
                 finished = true
                 note("loaded $url")
-                if (visit == "fill" || visit == "on-demand") return poll(webView, RESULT) { write(visit, it) }
+                if (visit == "fill" || visit == "traced" || visit == "on-demand") return poll(webView, RESULT) { write(visit, it) }
                 webView.evaluateJavascript(drive, null)
                 run(webView, if (visit == "return") "before()" else "first()") { write(visit, it) }
             }
@@ -59,6 +59,7 @@ object Lab {
         note("visit $visit")
         return when (visit) {
             "fill" -> CHECK
+            "traced" -> "$CHECK&timing=1"
             "on-demand" -> "$CHECK&preset=on-demand"
             else -> "/client/viewer/index.html?preset=on-demand"
         }

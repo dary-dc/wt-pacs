@@ -5,13 +5,13 @@
 #   ADDR= the laptop's address the device reaches (a phone: the laptop's on its Wi-Fi; default the emulator's 10.0.2.2);
 #   CHROME= a Chrome channel's package used for nothing else; ROUNDS (7); WIFI= the device's Wi-Fi interface (wlan0);
 #   GRADLE= the gradle command; NDK=; adb, cargo, node on PATH. MUTANT=relay-on-host|other-network, ARM= the arm it hits;
-#   ARMS= the arms run (all four).
+#   ARMS= the arms run (all four); VISIT=traced adds the first picture's steps to (a)'s and (b)'s results (fill).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
 SBND="$(realpath "$1")" METADATA="$(realpath "$2")" COMPOSE_APK="$(realpath "$3")"
 OUT="$(mkdir -p "${OUT:-$HERE/out}" && cd "${OUT:-$HERE/out}" && pwd)"
-ROUNDS=${ROUNDS:-7} ADDR=${ADDR:-10.0.2.2} WIFI=${WIFI:-wlan0} CHROME=${CHROME:-com.android.chrome} MUTANT=${MUTANT:-}
+ROUNDS=${ROUNDS:-7} VISIT=${VISIT:-fill} ADDR=${ADDR:-10.0.2.2} WIFI=${WIFI:-wlan0} CHROME=${CHROME:-com.android.chrome} MUTANT=${MUTANT:-}
 APP=net.wtpacs.pagewhole COMPOSE=net.wtpacs.composeapp
 SERVER_PORT=4433 PAGE_PORT=8765 HOST_RELAY_PORT=47300 LINGER=15 DEADLINE=420
 CHECK="/client/viewer/index.html?check=1&deadline=300"
@@ -75,8 +75,8 @@ fi
 [[ $MUTANT == relay-on-host ]] && cp "$OUT/MainActivity.kt.orig" "$F"
 APK="$ROOT/lab/page-whole/android/app/build/outputs/apk/debug/app-debug.apk"
 adb install -r "$APK" > /dev/null
-adb install -r "$COMPOSE_APK" > /dev/null
-echo "apk_bytes=$(stat -c %s "$APK") compose_apk_bytes=$(stat -c %s "$COMPOSE_APK") series_bytes=$(stat -c %s "$SBND")" >> "$OUT/device-arms.txt"
+[[ -f $COMPOSE_APK ]] && adb install -r "$COMPOSE_APK" > /dev/null
+echo "apk_bytes=$(stat -c %s "$APK") compose_apk_bytes=$(stat -c %s "$COMPOSE_APK" 2> /dev/null || echo none) series_bytes=$(stat -c %s "$SBND")" >> "$OUT/device-arms.txt"
 
 # (c): the same page tree from the laptop, the product's host's policy also connecting to the server.
 python3 -I "$ROOT/lab/app-client-cost/page_host.py" "$ROOT" "$ADDR" --port "$PAGE_PORT" --bind "$BIND" --metadata "$METADATA" \
@@ -102,8 +102,8 @@ app_file() {
 
 launch() {
   case $1 in
-    relay) adb shell "am start -W -n $APP/.MainActivity --es visit fill" > /dev/null ;;
-    own) adb shell "am start -W -n $APP/.MainActivity --es visit fill --es transport page" > /dev/null ;;
+    relay) adb shell "am start -W -n $APP/.MainActivity --es visit $VISIT" > /dev/null ;;
+    own) adb shell "am start -W -n $APP/.MainActivity --es visit $VISIT --es transport page" > /dev/null ;;
     chrome) adb shell "am start -W -a android.intent.action.VIEW -d 'http://$ADDR:$PAGE_PORT$CHECK' -n $CHROME/com.google.android.apps.chrome.Main" > /dev/null ;;
     compose) adb shell "am start -W -n $COMPOSE/.MainActivity --es visit plain" > /dev/null ;;
   esac
@@ -112,7 +112,7 @@ launch() {
 # The page's own result in the shape costs.py's exact_page reads: {"page": __viewerResult}.
 result() {
   case $1 in
-    relay | own) app_file "$APP" fill.json "$DEADLINE" | python3 -I -c 'import json, sys; r = json.load(sys.stdin)
+    relay | own) app_file "$APP" "$VISIT.json" "$DEADLINE" | python3 -I -c 'import json, sys; r = json.load(sys.stdin)
 print(json.dumps({"page": r["page"].get("result") if isinstance(r, dict) and isinstance(r.get("page"), dict) else r}))' ;;
     chrome) adb forward tcp:9222 localabstract:chrome_devtools_remote > /dev/null; python3 -I "$ROOT/lab/app-client-cost/browser.py" "$ROOT" "$DEADLINE" ;;
     compose) app_file "$COMPOSE" done-plain.json "$DEADLINE" > /dev/null; app_file "$COMPOSE" plain.json 1 ;;
