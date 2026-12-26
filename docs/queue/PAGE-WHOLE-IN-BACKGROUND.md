@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 05:17 UTC
-heartbeat: 2026-12-26 05:23 UTC
+heartbeat: 2026-12-26 05:28 UTC
 by: bxohdjoe
-outputs: claude/page-whole-background 52e9eda54
+outputs: claude/page-whole-background b2c2045d9
 
 ## Plan
 
@@ -21,6 +21,7 @@ Checked by: each quote's URL or source path and tag on the page; counts by comma
 
 ## Resume
 
+2026-12-26 05:28 UTC: 06:05 §8 written and pre-registered at cdb3a8ef1 (claude/page-whole-background); setup run 51902498173 cancelled before any cell (not counted); counted run 51903007511 at b2c2045d9 started. Next: wait (gh api repos/dary-dc/wt-pacs/actions/runs/51903007511), download artifact page-whole-background-android, commit raw rows under docs/app/evidence/page-kept-whole/background-51903007511/, write results into §8, plain words, line doc, draft PR into claude/page-kept-whole.
 2026-12-26 05:23 UTC: 05:40 sources read (TN2277, UIKit, WebKit 7625.2.8.18.3 ProcessThrottler/NetworkProcess/WebProcess/ProcessAssertionCocoa, Android freezer, ConnectivityService + InetDiagMessage, AwContents 153.0.8010.0, quinn 0.11.11 endpoint) in /tmp/claude-0/src; workflow page-whole-background.yml pushed 52e9eda54, run 51902498173 = setup run (not counted). Next: write §8 pre-registration into page-kept-whole.md, push, then the counted run.
 2026-12-26 05:17 UTC: claimed. Next: the brief.
 
