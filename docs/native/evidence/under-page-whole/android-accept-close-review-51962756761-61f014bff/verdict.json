@@ -1,0 +1,8302 @@
+[
+ {
+  "runtime": "android-36",
+  "round": 1,
+  "visit": "whole",
+  "role": "trial",
+  "state": "passed",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0672,
+      "slice": 0.1213,
+      "bar": 0.0702,
+      "quality": 0.5795
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 100,
+     "shownPainted": 100,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "2 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 2 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1827 ms · fill 2221 ms",
+      "slider": 1
+     },
+     "ok": true
+    },
+    "scroll": {
+     "sent": {
+      "sent show": {
+       "n": 24,
+       "bytes": 520
+      },
+      "received shown": {
+       "n": 24,
+       "bytes": 5008
+      }
+     },
+     "shown": 24,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "26 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 26 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1827 ms · fill 2221 ms",
+      "slider": 25
+     },
+     "ok": true
+    },
+    "jump": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1827 ms · fill 2221 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "contrast": {
+     "sent": {
+      "sent display": {
+       "n": 10,
+       "bytes": 1804
+      },
+      "received shown": {
+       "n": 10,
+       "bytes": 2204
+      }
+     },
+     "shown": 10,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1827 ms · fill 2221 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "zoom": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3678
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1827 ms · fill 2221 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "pan": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3820
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1827 ms · fill 2221 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "reset": {
+     "sent": {
+      "sent display": {
+       "n": 1,
+       "bytes": 145
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1827 ms · fill 2221 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "cine": {
+     "sent": {
+      "sent show": {
+       "n": 20,
+       "bytes": 440
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4180
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "43 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 43 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1827 ms · fill 2221 ms",
+      "slider": 42
+     },
+     "ok": true
+    },
+    "lossless": {
+     "sent": {
+      "sent exact": {
+       "n": 1,
+       "bytes": 16
+      },
+      "received shown": {
+       "n": 2,
+       "bytes": 420
+      }
+     },
+     "shown": 2,
+     "differing": 0,
+     "qualities": [
+      "asking",
+      "lossless"
+     ],
+     "seen": {
+      "number": "43 / 56",
+      "quality": "✓ Lossless",
+      "mark": "",
+      "lossless": false,
+      "status": "frame 43 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1827 ms · fill 2221 ms",
+      "slider": 42
+     },
+     "ok": true
+    },
+    "modules": {
+     "kept": [],
+     "refused": [
+      "404 /client/decode/wasm/build/manifest.sha256",
+      "404 /client/transport/consumer.js",
+      "404 /client/transport/downloader.js",
+      "404 /client/transport/ts/dist/session.js",
+      "404 /client/decode/decoder.js",
+      "404 /client/paint/paint-worker.js",
+      "404 /client/decode/av1.js",
+      "404 /client/decode/av1-payload.js",
+      "404 /client/decode/av1-probe.js",
+      "404 /client/decode/av1-frame.js",
+      "404 /client/decode/av1-webcodecs.js"
+     ],
+     "ok": true
+    },
+    "loaded": true,
+    "jumpTo": true
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0678,
+      "slice": 0.1238,
+      "bar": 0.0601,
+      "quality": 0.5605
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 102,
+     "shownPainted": 102,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "44 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 44 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1827 ms · fill 2221 ms",
+      "slider": 43
+     },
+     "ok": true
+    },
+    "repainted": true
+   }
+  }
+ },
+ {
+  "runtime": "android-36",
+  "round": 1,
+  "visit": "on-demand",
+  "role": "trial",
+  "state": "passed",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0681,
+      "slice": 0.1213,
+      "bar": 0.0702,
+      "quality": 0.5795
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 71,
+     "shownPainted": 71,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 2,
+       "bytes": 416
+      },
+      "received reply": {
+       "n": 1,
+       "bytes": 24
+      },
+      "received progress": {
+       "n": 2,
+       "bytes": 288
+      }
+     },
+     "shown": 2,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "2 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 2 of 56 · client ts · delivery view · received 2, exact 0, not exact 0, no digest 2 · routes: app 2 · codec av1 · renderer the app's · first picture 1210 ms · on demand",
+      "slider": 1
+     },
+     "ok": true
+    },
+    "scroll": {
+     "sent": {
+      "sent show": {
+       "n": 24,
+       "bytes": 520
+      },
+      "received progress": {
+       "n": 11,
+       "bytes": 1602
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "26 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 26 of 56 · client ts · delivery view · received 26, exact 0, not exact 0, no digest 26 · routes: app 26 · codec av1 · renderer the app's · first picture 1210 ms · on demand",
+      "slider": 25
+     },
+     "ok": true
+    },
+    "jump": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received progress": {
+       "n": 1,
+       "bytes": 147
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 1210 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "contrast": {
+     "sent": {
+      "sent display": {
+       "n": 10,
+       "bytes": 1804
+      },
+      "received shown": {
+       "n": 10,
+       "bytes": 2204
+      }
+     },
+     "shown": 10,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 1210 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "zoom": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3678
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 1210 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "pan": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3820
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 1210 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "reset": {
+     "sent": {
+      "sent display": {
+       "n": 1,
+       "bytes": 145
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 1210 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "cine": {
+     "sent": {
+      "sent show": {
+       "n": 20,
+       "bytes": 440
+      },
+      "received progress": {
+       "n": 4,
+       "bytes": 588
+      },
+      "received shown": {
+       "n": 14,
+       "bytes": 2926
+      }
+     },
+     "shown": 14,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "45 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 45 of 56 · client ts · delivery view · received 34, exact 0, not exact 0, no digest 34 · routes: app 34 · codec av1 · renderer the app's · first picture 1210 ms · on demand",
+      "slider": 44
+     },
+     "ok": true
+    },
+    "lossless": {
+     "sent": {
+      "sent exact": {
+       "n": 1,
+       "bytes": 16
+      },
+      "received shown": {
+       "n": 2,
+       "bytes": 420
+      }
+     },
+     "shown": 2,
+     "differing": 0,
+     "qualities": [
+      "asking",
+      "lossless"
+     ],
+     "seen": {
+      "number": "45 / 56",
+      "quality": "✓ Lossless",
+      "mark": "",
+      "lossless": false,
+      "status": "frame 45 of 56 · client ts · delivery view · received 34, exact 0, not exact 0, no digest 34 · routes: app 34 · codec av1 · renderer the app's · first picture 1210 ms · on demand",
+      "slider": 44
+     },
+     "ok": true
+    },
+    "modules": {
+     "kept": [],
+     "refused": [
+      "404 /client/decode/wasm/build/manifest.sha256",
+      "404 /client/transport/consumer.js",
+      "404 /client/transport/downloader.js",
+      "404 /client/transport/ts/dist/session.js",
+      "404 /client/paint/paint-worker.js",
+      "404 /client/decode/decoder.js",
+      "404 /client/decode/av1.js",
+      "404 /client/decode/av1-payload.js",
+      "404 /client/decode/av1-frame.js",
+      "404 /client/decode/av1-probe.js",
+      "404 /client/decode/av1-webcodecs.js"
+     ],
+     "ok": true
+    },
+    "loaded": true,
+    "jumpTo": true
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0681,
+      "slice": 0.1238,
+      "bar": 0.0601,
+      "quality": 0.5605
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 73,
+     "shownPainted": 73,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received progress": {
+       "n": 1,
+       "bytes": 147
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "46 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 46 of 56 · client ts · delivery view · received 35, exact 0, not exact 0, no digest 35 · routes: app 35 · codec av1 · renderer the app's · first picture 1210 ms · on demand",
+      "slider": 45
+     },
+     "ok": true
+    },
+    "repainted": true
+   }
+  }
+ },
+ {
+  "runtime": "android-36",
+  "round": 1,
+  "visit": "change",
+  "role": "trial",
+  "state": "passed",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0672,
+      "slice": 0.1213,
+      "bar": 0.0702,
+      "quality": 0.5795
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 100,
+     "shownPainted": 100,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "2 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 2 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1751 ms · fill 4174 ms",
+      "slider": 1
+     },
+     "ok": true
+    },
+    "scroll": {
+     "sent": {
+      "sent show": {
+       "n": 24,
+       "bytes": 520
+      },
+      "received shown": {
+       "n": 24,
+       "bytes": 5008
+      }
+     },
+     "shown": 24,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "26 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 26 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1751 ms · fill 4174 ms",
+      "slider": 25
+     },
+     "ok": true
+    },
+    "jump": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1751 ms · fill 4174 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "contrast": {
+     "sent": {
+      "sent display": {
+       "n": 10,
+       "bytes": 1804
+      },
+      "received shown": {
+       "n": 10,
+       "bytes": 2204
+      }
+     },
+     "shown": 10,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1751 ms · fill 4174 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "zoom": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3678
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1751 ms · fill 4174 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "pan": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3820
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1751 ms · fill 4174 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "reset": {
+     "sent": {
+      "sent display": {
+       "n": 1,
+       "bytes": 145
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1751 ms · fill 4174 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "cine": {
+     "sent": {
+      "sent show": {
+       "n": 20,
+       "bytes": 440
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4180
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "43 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 43 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1751 ms · fill 4174 ms",
+      "slider": 42
+     },
+     "ok": true
+    },
+    "lossless": {
+     "sent": {
+      "sent exact": {
+       "n": 1,
+       "bytes": 16
+      },
+      "received shown": {
+       "n": 2,
+       "bytes": 420
+      }
+     },
+     "shown": 2,
+     "differing": 0,
+     "qualities": [
+      "asking",
+      "lossless"
+     ],
+     "seen": {
+      "number": "43 / 56",
+      "quality": "✓ Lossless",
+      "mark": "",
+      "lossless": false,
+      "status": "frame 43 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1751 ms · fill 4174 ms",
+      "slider": 42
+     },
+     "ok": true
+    },
+    "modules": {
+     "kept": [],
+     "refused": [
+      "404 /client/decode/wasm/build/manifest.sha256",
+      "404 /client/transport/consumer.js",
+      "404 /client/transport/downloader.js",
+      "404 /client/transport/ts/dist/session.js",
+      "404 /client/decode/decoder.js",
+      "404 /client/paint/paint-worker.js",
+      "404 /client/decode/av1.js",
+      "404 /client/decode/av1-frame.js",
+      "404 /client/decode/av1-webcodecs.js",
+      "404 /client/decode/av1-payload.js",
+      "404 /client/decode/av1-probe.js"
+     ],
+     "ok": true
+    },
+    "loaded": true,
+    "jumpTo": true
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0678,
+      "slice": 0.1238,
+      "bar": 0.0601,
+      "quality": 0.5605
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 102,
+     "shownPainted": 102,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "44 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 44 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1751 ms · fill 4174 ms",
+      "slider": 43
+     },
+     "ok": true
+    },
+    "repainted": true
+   },
+   "change": {
+    "framesAfterOff": 30,
+    "fillMs": 4173.848411,
+    "offAtMs": 2222,
+    "firstAfterOffMs": 2224.3932919999997,
+    "longestGapMs": 1217,
+    "sessions": [
+     [
+      6.422375,
+      "view dialled"
+     ],
+     [
+      2618.0426030000003,
+      "view ended: the network changed"
+     ],
+     [
+      3622.325807,
+      "view dialled"
+     ],
+     [
+      34155.596013,
+      "view ended: connection lost: timed out"
+     ],
+     [
+      59245.797056999996,
+      "exact dialled"
+     ]
+    ],
+    "failed": [],
+    "ended": null,
+    "network": [
+     "Active default network: 101; 10.0.2.2 dev wlan0 table 1016 src 10.0.2.16 uid 2000 ",
+     "Active default network: 102; 10.0.2.2 dev eth0 table 1015 src 10.0.2.15 uid 2000 "
+    ],
+    "inFill": true,
+    "ok": true
+   }
+  }
+ },
+ {
+  "runtime": "android-36",
+  "round": 1,
+  "visit": "ended",
+  "role": "trial",
+  "state": "FAILED",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0672,
+      "slice": 0.1213,
+      "bar": 0.0702,
+      "quality": 0.5795
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 125,
+     "shownPainted": 125,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "18 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 18 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1617 ms · fill 32664 ms",
+      "slider": 17
+     },
+     "ok": true
+    },
+    "scroll": {
+     "sent": {
+      "sent show": {
+       "n": 24,
+       "bytes": 528
+      },
+      "received shown": {
+       "n": 24,
+       "bytes": 5016
+      }
+     },
+     "shown": 24,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "42 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 42 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1617 ms · fill 32664 ms",
+      "slider": 41
+     },
+     "ok": true
+    },
+    "jump": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1617 ms · fill 32664 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "contrast": {
+     "sent": {
+      "sent display": {
+       "n": 10,
+       "bytes": 1804
+      },
+      "received shown": {
+       "n": 10,
+       "bytes": 2204
+      }
+     },
+     "shown": 10,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1617 ms · fill 32664 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "zoom": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3678
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1617 ms · fill 32664 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "pan": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3820
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1617 ms · fill 32664 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "reset": {
+     "sent": {
+      "sent display": {
+       "n": 1,
+       "bytes": 145
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1617 ms · fill 32664 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "cine": {
+     "sent": {
+      "sent show": {
+       "n": 20,
+       "bytes": 440
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4180
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "43 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 43 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1617 ms · fill 32664 ms",
+      "slider": 42
+     },
+     "ok": true
+    },
+    "lossless": {
+     "sent": {
+      "sent exact": {
+       "n": 1,
+       "bytes": 16
+      },
+      "received shown": {
+       "n": 2,
+       "bytes": 420
+      }
+     },
+     "shown": 2,
+     "differing": 0,
+     "qualities": [
+      "asking",
+      "lossless"
+     ],
+     "seen": {
+      "number": "43 / 56",
+      "quality": "✓ Lossless",
+      "mark": "",
+      "lossless": false,
+      "status": "frame 43 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1617 ms · fill 32664 ms",
+      "slider": 42
+     },
+     "ok": true
+    },
+    "modules": {
+     "kept": [],
+     "refused": [
+      "404 /client/decode/wasm/build/manifest.sha256",
+      "404 /client/transport/consumer.js",
+      "404 /client/transport/ts/dist/session.js",
+      "404 /client/transport/downloader.js",
+      "404 /client/decode/decoder.js",
+      "404 /client/paint/paint-worker.js",
+      "404 /client/decode/av1.js",
+      "404 /client/decode/av1-payload.js",
+      "404 /client/decode/av1-frame.js",
+      "404 /client/decode/av1-webcodecs.js",
+      "404 /client/decode/av1-probe.js"
+     ],
+     "ok": true
+    },
+    "loaded": true,
+    "jumpTo": true
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0678,
+      "slice": 0.1238,
+      "bar": 0.0601,
+      "quality": 0.5605
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 127,
+     "shownPainted": 127,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "44 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 44 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1617 ms · fill 32664 ms",
+      "slider": 43
+     },
+     "ok": true
+    },
+    "repainted": true
+   },
+   "serverEnd": {
+    "endAtMs": 2114,
+    "askMetEnded": [],
+    "framesAfterEnd": 14,
+    "fillMs": 32663.687617999996,
+    "sessions": [
+     [
+      24.001892,
+      "view dialled"
+     ],
+     [
+      32201.755914000005,
+      "view ended: connection lost: timed out"
+     ],
+     [
+      32206.56398,
+      "view dialled"
+     ],
+     [
+      62645.126004,
+      "view ended: connection lost: timed out"
+     ],
+     [
+      89659.46429599999,
+      "exact dialled"
+     ]
+    ],
+    "failed": [],
+    "ended": null,
+    "ok": false
+   }
+  }
+ },
+ {
+  "runtime": "android-36",
+  "round": 1,
+  "visit": "exact-down",
+  "role": "trial",
+  "state": "passed",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0672,
+      "slice": 0.1238,
+      "bar": 0.0602,
+      "quality": 0.5605
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 76,
+     "shownPainted": 76,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 2,
+       "bytes": 416
+      },
+      "received reply": {
+       "n": 1,
+       "bytes": 24
+      },
+      "received progress": {
+       "n": 1,
+       "bytes": 144
+      }
+     },
+     "shown": 2,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "2 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 2 of 56 · client ts · delivery view · received 2, exact 0, not exact 0, no digest 2 · routes: app 2 · codec av1 · renderer the app's · first picture 1796 ms · on demand",
+      "slider": 1
+     },
+     "ok": true
+    },
+    "scroll": {
+     "sent": {
+      "sent show": {
+       "n": 24,
+       "bytes": 520
+      },
+      "received progress": {
+       "n": 12,
+       "bytes": 1752
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "26 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 26 of 56 · client ts · delivery view · received 26, exact 0, not exact 0, no digest 26 · routes: app 26 · codec av1 · renderer the app's · first picture 1796 ms · on demand",
+      "slider": 25
+     },
+     "ok": true
+    },
+    "jump": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received progress": {
+       "n": 1,
+       "bytes": 147
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 1796 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "contrast": {
+     "sent": {
+      "sent display": {
+       "n": 10,
+       "bytes": 1804
+      },
+      "received shown": {
+       "n": 10,
+       "bytes": 2204
+      }
+     },
+     "shown": 10,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 1796 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "zoom": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3678
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 1796 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "pan": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3820
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 1796 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "reset": {
+     "sent": {
+      "sent display": {
+       "n": 1,
+       "bytes": 145
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 1796 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "cine": {
+     "sent": {
+      "sent show": {
+       "n": 20,
+       "bytes": 440
+      },
+      "received progress": {
+       "n": 4,
+       "bytes": 588
+      },
+      "received shown": {
+       "n": 14,
+       "bytes": 2926
+      }
+     },
+     "shown": 14,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "45 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 45 of 56 · client ts · delivery view · received 34, exact 0, not exact 0, no digest 34 · routes: app 34 · codec av1 · renderer the app's · first picture 1796 ms · on demand",
+      "slider": 44
+     },
+     "ok": true
+    },
+    "lossless": {
+     "sent": {
+      "sent exact": {
+       "n": 1,
+       "bytes": 16
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "asking"
+     ],
+     "seen": {
+      "number": "45 / 56",
+      "quality": "AV1 view · fetching lossless…",
+      "mark": "",
+      "lossless": false,
+      "status": "frame 45 of 56 · client ts · delivery view · received 34, exact 0, not exact 0, no digest 34 · routes: app 34 · codec av1 · renderer the app's · first picture 1796 ms · on demand",
+      "slider": 44
+     },
+     "ok": true
+    },
+    "after-1": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received progress": {
+       "n": 1,
+       "bytes": 147
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "46 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 46 of 56 · client ts · delivery view · received 35, exact 0, not exact 0, no digest 35 · routes: app 35 · codec av1 · renderer the app's · first picture 1796 ms · on demand",
+      "slider": 45
+     },
+     "ok": true
+    },
+    "after-2": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received progress": {
+       "n": 1,
+       "bytes": 147
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "47 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 47 of 56 · client ts · delivery view · received 36, exact 0, not exact 0, no digest 36 · routes: app 36 · codec av1 · renderer the app's · first picture 1796 ms · on demand",
+      "slider": 46
+     },
+     "ok": true
+    },
+    "after-3": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received progress": {
+       "n": 1,
+       "bytes": 147
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "48 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 48 of 56 · client ts · delivery view · received 37, exact 0, not exact 0, no digest 37 · routes: app 37 · codec av1 · renderer the app's · first picture 1796 ms · on demand",
+      "slider": 47
+     },
+     "ok": true
+    },
+    "after-4": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received progress": {
+       "n": 1,
+       "bytes": 147
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "49 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 49 of 56 · client ts · delivery view · received 38, exact 0, not exact 0, no digest 38 · routes: app 38 · codec av1 · renderer the app's · first picture 1796 ms · on demand",
+      "slider": 48
+     },
+     "ok": true
+    },
+    "after-5": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received progress": {
+       "n": 1,
+       "bytes": 147
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "50 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 50 of 56 · client ts · delivery view · received 39, exact 0, not exact 0, no digest 39 · routes: app 39 · codec av1 · renderer the app's · first picture 1796 ms · on demand",
+      "slider": 49
+     },
+     "ok": true
+    },
+    "modules": {
+     "kept": [],
+     "refused": [
+      "404 /client/decode/wasm/build/manifest.sha256",
+      "404 /client/transport/consumer.js",
+      "404 /client/transport/downloader.js",
+      "404 /client/transport/ts/dist/session.js",
+      "404 /client/decode/decoder.js",
+      "404 /client/paint/paint-worker.js",
+      "404 /client/decode/av1.js",
+      "404 /client/decode/av1-payload.js",
+      "404 /client/decode/av1-probe.js",
+      "404 /client/decode/av1-webcodecs.js",
+      "404 /client/decode/av1-frame.js"
+     ],
+     "ok": true
+    },
+    "loaded": true,
+    "jumpTo": true
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0605,
+      "slice": 0.1238,
+      "bar": 0.06,
+      "quality": 0.5605
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 78,
+     "shownPainted": 78,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received progress": {
+       "n": 1,
+       "bytes": 147
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "51 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 51 of 56 · client ts · delivery view · received 40, exact 0, not exact 0, no digest 40 · routes: app 40 · codec av1 · renderer the app's · first picture 1796 ms · on demand · error: series: frame 44: lossless: handshake: timed out",
+      "slider": 50
+     },
+     "ok": true
+    },
+    "repainted": true
+   },
+   "exactDown": {
+    "steps": [
+     {
+      "ms": 1111,
+      "shown": 1,
+      "seen": "46 / 56"
+     },
+     {
+      "ms": 1109,
+      "shown": 1,
+      "seen": "47 / 56"
+     },
+     {
+      "ms": 1106,
+      "shown": 1,
+      "seen": "48 / 56"
+     },
+     {
+      "ms": 1103,
+      "shown": 1,
+      "seen": "49 / 56"
+     },
+     {
+      "ms": 1107,
+      "shown": 1,
+      "seen": "50 / 56"
+     }
+    ],
+    "longestStepMs": 1111,
+    "failed": [
+     "frame 44: lossless: handshake: timed out"
+    ],
+    "sessions": [
+     [
+      25.833173000000002,
+      "view dialled"
+     ],
+     [
+      38564.250932,
+      "view ended: connection lost: timed out"
+     ],
+     [
+      40929.347499,
+      "view dialled"
+     ],
+     [
+      83634.866697,
+      "exact dial failed: handshake: timed out"
+     ]
+    ],
+    "ok": true
+   }
+  }
+ },
+ {
+  "runtime": "android-36",
+  "round": 1,
+  "visit": "refused",
+  "role": "trial",
+  "state": "passed",
+  "checks": {
+   "refused": {
+    "dials": 10,
+    "dialMs": [
+     15,
+     1022,
+     2028,
+     3032,
+     4037,
+     5042,
+     6047,
+     7052,
+     8057,
+     9062
+    ],
+    "ends": 12,
+    "failedDials": 0,
+    "landed": 0,
+    "covered": true,
+    "ok": true
+   }
+  }
+ },
+ {
+  "runtime": "android-36",
+  "round": 1,
+  "visit": "opaque",
+  "role": "mutant",
+  "state": "killed",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 0.0,
+     "largestDiff": 255,
+     "controlsDrawn": {
+      "number": 1.0,
+      "slice": 1.0,
+      "bar": 1.0,
+      "quality": 1.0
+     }
+    },
+    "pictureThrough": false,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 100,
+     "shownPainted": 100,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "2 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 2 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2015 ms · fill 2232 ms",
+      "slider": 1
+     },
+     "ok": true
+    },
+    "scroll": {
+     "sent": {
+      "sent show": {
+       "n": 24,
+       "bytes": 520
+      },
+      "received shown": {
+       "n": 24,
+       "bytes": 5008
+      }
+     },
+     "shown": 24,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "26 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 26 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2015 ms · fill 2232 ms",
+      "slider": 25
+     },
+     "ok": true
+    },
+    "jump": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2015 ms · fill 2232 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "contrast": {
+     "sent": {
+      "sent display": {
+       "n": 10,
+       "bytes": 1804
+      },
+      "received shown": {
+       "n": 10,
+       "bytes": 2204
+      }
+     },
+     "shown": 10,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2015 ms · fill 2232 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "zoom": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3678
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2015 ms · fill 2232 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "pan": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3820
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2015 ms · fill 2232 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "reset": {
+     "sent": {
+      "sent display": {
+       "n": 1,
+       "bytes": 145
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2015 ms · fill 2232 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "cine": {
+     "sent": {
+      "sent show": {
+       "n": 20,
+       "bytes": 440
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4180
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "43 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 43 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2015 ms · fill 2232 ms",
+      "slider": 42
+     },
+     "ok": true
+    },
+    "lossless": {
+     "sent": {
+      "sent exact": {
+       "n": 1,
+       "bytes": 16
+      },
+      "received shown": {
+       "n": 2,
+       "bytes": 420
+      }
+     },
+     "shown": 2,
+     "differing": 0,
+     "qualities": [
+      "asking",
+      "lossless"
+     ],
+     "seen": {
+      "number": "43 / 56",
+      "quality": "✓ Lossless",
+      "mark": "",
+      "lossless": false,
+      "status": "frame 43 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2015 ms · fill 2232 ms",
+      "slider": 42
+     },
+     "ok": true
+    },
+    "modules": {
+     "kept": [],
+     "refused": [
+      "404 /client/decode/wasm/build/manifest.sha256",
+      "404 /client/transport/consumer.js",
+      "404 /client/decode/decoder.js",
+      "404 /client/transport/ts/dist/session.js",
+      "404 /client/transport/downloader.js",
+      "404 /client/paint/paint-worker.js",
+      "404 /client/decode/av1.js",
+      "404 /client/decode/av1-payload.js",
+      "404 /client/decode/av1-frame.js",
+      "404 /client/decode/av1-probe.js",
+      "404 /client/decode/av1-webcodecs.js"
+     ],
+     "ok": true
+    },
+    "loaded": true,
+    "jumpTo": true
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 0.0,
+     "largestDiff": 255,
+     "controlsDrawn": {
+      "number": 1.0,
+      "slice": 1.0,
+      "bar": 1.0,
+      "quality": 1.0
+     }
+    },
+    "pictureThrough": false,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 102,
+     "shownPainted": 102,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "44 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 44 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2015 ms · fill 2232 ms",
+      "slider": 43
+     },
+     "ok": true
+    },
+    "repainted": true
+   }
+  }
+ },
+ {
+  "runtime": "android-36",
+  "round": 1,
+  "visit": "drop",
+  "role": "mutant",
+  "state": "killed",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0703,
+      "slice": 0.1213,
+      "bar": 0.0703,
+      "quality": 0.5795
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 85,
+     "shownPainted": 100,
+     "ok": false
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "2 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 2 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2039 ms · fill 2200 ms",
+      "slider": 1
+     },
+     "ok": true
+    },
+    "scroll": {
+     "sent": {
+      "sent show": {
+       "n": 24,
+       "bytes": 520
+      },
+      "received shown": {
+       "n": 24,
+       "bytes": 3760
+      }
+     },
+     "shown": 24,
+     "differing": 0,
+     "qualities": [
+      "optimal",
+      null
+     ],
+     "seen": {
+      "number": "26 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 26 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2039 ms · fill 2200 ms",
+      "slider": 25
+     },
+     "ok": true
+    },
+    "jump": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2039 ms · fill 2200 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "contrast": {
+     "sent": {
+      "sent display": {
+       "n": 10,
+       "bytes": 1804
+      },
+      "received shown": {
+       "n": 10,
+       "bytes": 2204
+      }
+     },
+     "shown": 10,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2039 ms · fill 2200 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "zoom": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3678
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2039 ms · fill 2200 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "pan": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3820
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2039 ms · fill 2200 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "reset": {
+     "sent": {
+      "sent display": {
+       "n": 1,
+       "bytes": 145
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2039 ms · fill 2200 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "cine": {
+     "sent": {
+      "sent show": {
+       "n": 20,
+       "bytes": 440
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 3088
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      null,
+      "optimal"
+     ],
+     "seen": {
+      "number": "48 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 48 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2039 ms · fill 2200 ms",
+      "slider": 47
+     },
+     "ok": true
+    },
+    "lossless": {
+     "sent": {
+      "sent exact": {
+       "n": 1,
+       "bytes": 16
+      },
+      "received shown": {
+       "n": 2,
+       "bytes": 420
+      }
+     },
+     "shown": 2,
+     "differing": 0,
+     "qualities": [
+      "asking",
+      "lossless"
+     ],
+     "seen": {
+      "number": "48 / 56",
+      "quality": "✓ Lossless",
+      "mark": "",
+      "lossless": false,
+      "status": "frame 48 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2039 ms · fill 2200 ms",
+      "slider": 47
+     },
+     "ok": true
+    },
+    "modules": {
+     "kept": [],
+     "refused": [
+      "404 /client/decode/wasm/build/manifest.sha256",
+      "404 /client/transport/consumer.js",
+      "404 /client/transport/downloader.js",
+      "404 /client/transport/ts/dist/session.js",
+      "404 /client/decode/decoder.js",
+      "404 /client/paint/paint-worker.js",
+      "404 /client/decode/av1.js",
+      "404 /client/decode/av1-frame.js",
+      "404 /client/decode/av1-payload.js",
+      "404 /client/decode/av1-probe.js",
+      "404 /client/decode/av1-webcodecs.js"
+     ],
+     "ok": true
+    },
+    "loaded": true,
+    "jumpTo": true
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0675,
+      "slice": 0.1236,
+      "bar": 0.0601,
+      "quality": 0.5605
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 87,
+     "shownPainted": 102,
+     "ok": false
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "49 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 49 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2039 ms · fill 2200 ms",
+      "slider": 48
+     },
+     "ok": true
+    },
+    "repainted": true
+   }
+  }
+ },
+ {
+  "runtime": "android-36",
+  "round": 1,
+  "visit": "unwired",
+  "role": "mutant",
+  "state": "SURVIVED",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0681,
+      "slice": 0.1213,
+      "bar": 0.0703,
+      "quality": 0.5795
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 100,
+     "shownPainted": 100,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "2 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 2 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1766 ms · fill 2664 ms",
+      "slider": 1
+     },
+     "ok": true
+    },
+    "scroll": {
+     "sent": {
+      "sent show": {
+       "n": 24,
+       "bytes": 520
+      },
+      "received shown": {
+       "n": 24,
+       "bytes": 5008
+      }
+     },
+     "shown": 24,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "26 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 26 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1766 ms · fill 2664 ms",
+      "slider": 25
+     },
+     "ok": true
+    },
+    "jump": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1766 ms · fill 2664 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "contrast": {
+     "sent": {
+      "sent display": {
+       "n": 10,
+       "bytes": 1804
+      },
+      "received shown": {
+       "n": 10,
+       "bytes": 2204
+      }
+     },
+     "shown": 10,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1766 ms · fill 2664 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "zoom": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3678
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1766 ms · fill 2664 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "pan": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3820
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1766 ms · fill 2664 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "reset": {
+     "sent": {
+      "sent display": {
+       "n": 1,
+       "bytes": 145
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1766 ms · fill 2664 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "cine": {
+     "sent": {
+      "sent show": {
+       "n": 20,
+       "bytes": 440
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4180
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "45 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 45 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1766 ms · fill 2664 ms",
+      "slider": 44
+     },
+     "ok": true
+    },
+    "lossless": {
+     "sent": {
+      "sent exact": {
+       "n": 1,
+       "bytes": 16
+      },
+      "received shown": {
+       "n": 2,
+       "bytes": 420
+      }
+     },
+     "shown": 2,
+     "differing": 0,
+     "qualities": [
+      "asking",
+      "lossless"
+     ],
+     "seen": {
+      "number": "45 / 56",
+      "quality": "✓ Lossless",
+      "mark": "",
+      "lossless": false,
+      "status": "frame 45 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1766 ms · fill 2664 ms",
+      "slider": 44
+     },
+     "ok": true
+    },
+    "modules": {
+     "kept": [],
+     "refused": [
+      "404 /client/decode/wasm/build/manifest.sha256",
+      "404 /client/transport/consumer.js",
+      "404 /client/transport/downloader.js",
+      "404 /client/transport/ts/dist/session.js",
+      "404 /client/decode/decoder.js",
+      "404 /client/paint/paint-worker.js",
+      "404 /client/decode/av1.js",
+      "404 /client/decode/av1-payload.js",
+      "404 /client/decode/av1-frame.js",
+      "404 /client/decode/av1-webcodecs.js",
+      "404 /client/decode/av1-probe.js"
+     ],
+     "ok": true
+    },
+    "loaded": true,
+    "jumpTo": true
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0681,
+      "slice": 0.1238,
+      "bar": 0.0601,
+      "quality": 0.5605
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 102,
+     "shownPainted": 102,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "46 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 46 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1766 ms · fill 2664 ms",
+      "slider": 45
+     },
+     "ok": true
+    },
+    "repainted": true
+   },
+   "change": {
+    "framesAfterOff": 37,
+    "fillMs": 2664.377108,
+    "offAtMs": 1490,
+    "firstAfterOffMs": 1506.957192,
+    "longestGapMs": 337,
+    "sessions": [
+     [
+      18.82462,
+      "view dialled"
+     ],
+     [
+      32647.182631,
+      "view ended: connection lost: timed out"
+     ],
+     [
+      55048.707015,
+      "exact dialled"
+     ]
+    ],
+    "failed": [],
+    "ended": null,
+    "network": [
+     "Active default network: 103; 10.0.2.2 dev wlan0 table 1016 src 10.0.2.16 uid 2000 ",
+     "Active default network: 102; 10.0.2.2 dev eth0 table 1015 src 10.0.2.15 uid 2000 "
+    ],
+    "inFill": true,
+    "ok": true
+   }
+  }
+ },
+ {
+  "runtime": "android-36",
+  "round": 2,
+  "visit": "whole",
+  "role": "trial",
+  "state": "passed",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0681,
+      "slice": 0.1213,
+      "bar": 0.0703,
+      "quality": 0.5795
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 100,
+     "shownPainted": 100,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "2 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 2 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2329 ms · fill 2083 ms",
+      "slider": 1
+     },
+     "ok": true
+    },
+    "scroll": {
+     "sent": {
+      "sent show": {
+       "n": 24,
+       "bytes": 520
+      },
+      "received shown": {
+       "n": 24,
+       "bytes": 5008
+      }
+     },
+     "shown": 24,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "26 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 26 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2329 ms · fill 2083 ms",
+      "slider": 25
+     },
+     "ok": true
+    },
+    "jump": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2329 ms · fill 2083 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "contrast": {
+     "sent": {
+      "sent display": {
+       "n": 10,
+       "bytes": 1804
+      },
+      "received shown": {
+       "n": 10,
+       "bytes": 2204
+      }
+     },
+     "shown": 10,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2329 ms · fill 2083 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "zoom": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3678
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2329 ms · fill 2083 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "pan": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3820
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2329 ms · fill 2083 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "reset": {
+     "sent": {
+      "sent display": {
+       "n": 1,
+       "bytes": 145
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2329 ms · fill 2083 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "cine": {
+     "sent": {
+      "sent show": {
+       "n": 20,
+       "bytes": 440
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4180
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "45 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 45 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2329 ms · fill 2083 ms",
+      "slider": 44
+     },
+     "ok": true
+    },
+    "lossless": {
+     "sent": {
+      "sent exact": {
+       "n": 1,
+       "bytes": 16
+      },
+      "received shown": {
+       "n": 2,
+       "bytes": 420
+      }
+     },
+     "shown": 2,
+     "differing": 0,
+     "qualities": [
+      "asking",
+      "lossless"
+     ],
+     "seen": {
+      "number": "45 / 56",
+      "quality": "✓ Lossless",
+      "mark": "",
+      "lossless": false,
+      "status": "frame 45 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2329 ms · fill 2083 ms",
+      "slider": 44
+     },
+     "ok": true
+    },
+    "modules": {
+     "kept": [],
+     "refused": [
+      "404 /client/decode/wasm/build/manifest.sha256",
+      "404 /client/transport/consumer.js",
+      "404 /client/transport/ts/dist/session.js",
+      "404 /client/decode/decoder.js",
+      "404 /client/paint/paint-worker.js",
+      "404 /client/transport/downloader.js",
+      "404 /client/decode/av1.js",
+      "404 /client/decode/av1-payload.js",
+      "404 /client/decode/av1-webcodecs.js",
+      "404 /client/decode/av1-frame.js",
+      "404 /client/decode/av1-probe.js"
+     ],
+     "ok": true
+    },
+    "loaded": true,
+    "jumpTo": true
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0681,
+      "slice": 0.1238,
+      "bar": 0.0601,
+      "quality": 0.5605
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 102,
+     "shownPainted": 102,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "46 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 46 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2329 ms · fill 2083 ms",
+      "slider": 45
+     },
+     "ok": true
+    },
+    "repainted": true
+   }
+  }
+ },
+ {
+  "runtime": "android-36",
+  "round": 2,
+  "visit": "on-demand",
+  "role": "trial",
+  "state": "passed",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0672,
+      "slice": 0.1213,
+      "bar": 0.0701,
+      "quality": 0.5795
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 72,
+     "shownPainted": 72,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 2,
+       "bytes": 416
+      },
+      "received reply": {
+       "n": 1,
+       "bytes": 24
+      },
+      "received progress": {
+       "n": 1,
+       "bytes": 144
+      }
+     },
+     "shown": 2,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "2 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 2 of 56 · client ts · delivery view · received 2, exact 0, not exact 0, no digest 2 · routes: app 2 · codec av1 · renderer the app's · first picture 1258 ms · on demand",
+      "slider": 1
+     },
+     "ok": true
+    },
+    "scroll": {
+     "sent": {
+      "sent show": {
+       "n": 24,
+       "bytes": 520
+      },
+      "received progress": {
+       "n": 11,
+       "bytes": 1605
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "26 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 26 of 56 · client ts · delivery view · received 26, exact 0, not exact 0, no digest 26 · routes: app 26 · codec av1 · renderer the app's · first picture 1258 ms · on demand",
+      "slider": 25
+     },
+     "ok": true
+    },
+    "jump": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received progress": {
+       "n": 1,
+       "bytes": 147
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 1258 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "contrast": {
+     "sent": {
+      "sent display": {
+       "n": 10,
+       "bytes": 1804
+      },
+      "received shown": {
+       "n": 10,
+       "bytes": 2204
+      }
+     },
+     "shown": 10,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 1258 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "zoom": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3678
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 1258 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "pan": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3820
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 1258 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "reset": {
+     "sent": {
+      "sent display": {
+       "n": 1,
+       "bytes": 145
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 1258 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "cine": {
+     "sent": {
+      "sent show": {
+       "n": 20,
+       "bytes": 440
+      },
+      "received progress": {
+       "n": 4,
+       "bytes": 588
+      },
+      "received shown": {
+       "n": 14,
+       "bytes": 2926
+      }
+     },
+     "shown": 14,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "43 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 43 of 56 · client ts · delivery view · received 34, exact 0, not exact 0, no digest 34 · routes: app 34 · codec av1 · renderer the app's · first picture 1258 ms · on demand",
+      "slider": 42
+     },
+     "ok": true
+    },
+    "lossless": {
+     "sent": {
+      "sent exact": {
+       "n": 1,
+       "bytes": 16
+      },
+      "received shown": {
+       "n": 2,
+       "bytes": 420
+      }
+     },
+     "shown": 2,
+     "differing": 0,
+     "qualities": [
+      "asking",
+      "lossless"
+     ],
+     "seen": {
+      "number": "43 / 56",
+      "quality": "✓ Lossless",
+      "mark": "",
+      "lossless": false,
+      "status": "frame 43 of 56 · client ts · delivery view · received 34, exact 0, not exact 0, no digest 34 · routes: app 34 · codec av1 · renderer the app's · first picture 1258 ms · on demand",
+      "slider": 42
+     },
+     "ok": true
+    },
+    "modules": {
+     "kept": [],
+     "refused": [
+      "404 /client/decode/wasm/build/manifest.sha256",
+      "404 /client/transport/consumer.js",
+      "404 /client/transport/downloader.js",
+      "404 /client/transport/ts/dist/session.js",
+      "404 /client/decode/decoder.js",
+      "404 /client/paint/paint-worker.js",
+      "404 /client/decode/av1.js",
+      "404 /client/decode/av1-webcodecs.js",
+      "404 /client/decode/av1-frame.js",
+      "404 /client/decode/av1-payload.js",
+      "404 /client/decode/av1-probe.js"
+     ],
+     "ok": true
+    },
+    "loaded": true,
+    "jumpTo": true
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0678,
+      "slice": 0.1238,
+      "bar": 0.06,
+      "quality": 0.5605
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 74,
+     "shownPainted": 74,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "44 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 44 of 56 · client ts · delivery view · received 34, exact 0, not exact 0, no digest 34 · routes: app 34 · codec av1 · renderer the app's · first picture 1258 ms · on demand",
+      "slider": 43
+     },
+     "ok": true
+    },
+    "repainted": true
+   }
+  }
+ },
+ {
+  "runtime": "android-36",
+  "round": 2,
+  "visit": "change",
+  "role": "trial",
+  "state": "passed",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0681,
+      "slice": 0.1213,
+      "bar": 0.0703,
+      "quality": 0.5795
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 100,
+     "shownPainted": 100,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "2 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 2 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1647 ms · fill 2630 ms",
+      "slider": 1
+     },
+     "ok": true
+    },
+    "scroll": {
+     "sent": {
+      "sent show": {
+       "n": 24,
+       "bytes": 520
+      },
+      "received shown": {
+       "n": 24,
+       "bytes": 5008
+      }
+     },
+     "shown": 24,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "26 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 26 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1647 ms · fill 2630 ms",
+      "slider": 25
+     },
+     "ok": true
+    },
+    "jump": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1647 ms · fill 2630 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "contrast": {
+     "sent": {
+      "sent display": {
+       "n": 10,
+       "bytes": 1804
+      },
+      "received shown": {
+       "n": 10,
+       "bytes": 2204
+      }
+     },
+     "shown": 10,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1647 ms · fill 2630 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "zoom": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3678
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1647 ms · fill 2630 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "pan": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3820
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1647 ms · fill 2630 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "reset": {
+     "sent": {
+      "sent display": {
+       "n": 1,
+       "bytes": 145
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1647 ms · fill 2630 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "cine": {
+     "sent": {
+      "sent show": {
+       "n": 20,
+       "bytes": 440
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4180
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "45 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 45 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1647 ms · fill 2630 ms",
+      "slider": 44
+     },
+     "ok": true
+    },
+    "lossless": {
+     "sent": {
+      "sent exact": {
+       "n": 1,
+       "bytes": 16
+      },
+      "received shown": {
+       "n": 2,
+       "bytes": 420
+      }
+     },
+     "shown": 2,
+     "differing": 0,
+     "qualities": [
+      "asking",
+      "lossless"
+     ],
+     "seen": {
+      "number": "45 / 56",
+      "quality": "✓ Lossless",
+      "mark": "",
+      "lossless": false,
+      "status": "frame 45 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1647 ms · fill 2630 ms",
+      "slider": 44
+     },
+     "ok": true
+    },
+    "modules": {
+     "kept": [],
+     "refused": [
+      "404 /client/decode/wasm/build/manifest.sha256",
+      "404 /client/transport/consumer.js",
+      "404 /client/transport/downloader.js",
+      "404 /client/transport/ts/dist/session.js",
+      "404 /client/paint/paint-worker.js",
+      "404 /client/decode/decoder.js",
+      "404 /client/decode/av1-payload.js",
+      "404 /client/decode/av1.js",
+      "404 /client/decode/av1-frame.js",
+      "404 /client/decode/av1-webcodecs.js",
+      "404 /client/decode/av1-probe.js"
+     ],
+     "ok": true
+    },
+    "loaded": true,
+    "jumpTo": true
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0681,
+      "slice": 0.1238,
+      "bar": 0.0601,
+      "quality": 0.5605
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 102,
+     "shownPainted": 102,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "46 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 46 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1647 ms · fill 2630 ms",
+      "slider": 45
+     },
+     "ok": true
+    },
+    "repainted": true
+   },
+   "change": {
+    "framesAfterOff": 34,
+    "fillMs": 2630.430672,
+    "offAtMs": 1589,
+    "firstAfterOffMs": 1597.660192,
+    "longestGapMs": 213,
+    "sessions": [
+     [
+      12.482334,
+      "view dialled"
+     ],
+     [
+      1871.531797,
+      "view ended: the network changed"
+     ],
+     [
+      1874.110123,
+      "view dialled"
+     ],
+     [
+      32591.359322000004,
+      "view ended: connection lost: timed out"
+     ],
+     [
+      54103.18996,
+      "exact dialled"
+     ]
+    ],
+    "failed": [],
+    "ended": null,
+    "network": [
+     "Active default network: 104; 10.0.2.2 dev wlan0 table 1016 src 10.0.2.16 uid 2000 ",
+     "Active default network: 102; 10.0.2.2 dev eth0 table 1015 src 10.0.2.15 uid 2000 "
+    ],
+    "inFill": true,
+    "ok": true
+   }
+  }
+ },
+ {
+  "runtime": "android-36",
+  "round": 2,
+  "visit": "ended",
+  "role": "trial",
+  "state": "FAILED",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0678,
+      "slice": 0.1213,
+      "bar": 0.0703,
+      "quality": 0.5795
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 118,
+     "shownPainted": 118,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 17,
+       "bytes": 3553
+      }
+     },
+     "shown": 17,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "18 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 18 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1899 ms · fill 3932 ms",
+      "slider": 17
+     },
+     "ok": false
+    },
+    "scroll": {
+     "sent": {
+      "sent show": {
+       "n": 24,
+       "bytes": 528
+      },
+      "received shown": {
+       "n": 24,
+       "bytes": 5016
+      }
+     },
+     "shown": 24,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "42 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 42 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1899 ms · fill 3932 ms",
+      "slider": 41
+     },
+     "ok": true
+    },
+    "jump": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1899 ms · fill 3932 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "contrast": {
+     "sent": {
+      "sent display": {
+       "n": 10,
+       "bytes": 1804
+      },
+      "received shown": {
+       "n": 10,
+       "bytes": 2204
+      }
+     },
+     "shown": 10,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1899 ms · fill 3932 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "zoom": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3678
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1899 ms · fill 3932 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "pan": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3820
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1899 ms · fill 3932 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "reset": {
+     "sent": {
+      "sent display": {
+       "n": 1,
+       "bytes": 145
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1899 ms · fill 3932 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "cine": {
+     "sent": {
+      "sent show": {
+       "n": 20,
+       "bytes": 440
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4180
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "44 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 44 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1899 ms · fill 3932 ms",
+      "slider": 43
+     },
+     "ok": true
+    },
+    "lossless": {
+     "sent": {
+      "sent exact": {
+       "n": 1,
+       "bytes": 16
+      },
+      "received shown": {
+       "n": 2,
+       "bytes": 420
+      }
+     },
+     "shown": 2,
+     "differing": 0,
+     "qualities": [
+      "asking",
+      "lossless"
+     ],
+     "seen": {
+      "number": "44 / 56",
+      "quality": "✓ Lossless",
+      "mark": "",
+      "lossless": false,
+      "status": "frame 44 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1899 ms · fill 3932 ms",
+      "slider": 43
+     },
+     "ok": true
+    },
+    "modules": {
+     "kept": [],
+     "refused": [
+      "404 /client/decode/wasm/build/manifest.sha256",
+      "404 /client/transport/consumer.js",
+      "404 /client/transport/downloader.js",
+      "404 /client/transport/ts/dist/session.js",
+      "404 /client/decode/decoder.js",
+      "404 /client/paint/paint-worker.js",
+      "404 /client/decode/av1-frame.js",
+      "404 /client/decode/av1-webcodecs.js",
+      "404 /client/decode/av1.js",
+      "404 /client/decode/av1-payload.js",
+      "404 /client/decode/av1-probe.js"
+     ],
+     "ok": true
+    },
+    "loaded": true,
+    "jumpTo": true
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0681,
+      "slice": 0.1238,
+      "bar": 0.0601,
+      "quality": 0.5605
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 120,
+     "shownPainted": 120,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "45 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 45 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1899 ms · fill 3932 ms",
+      "slider": 44
+     },
+     "ok": true
+    },
+    "repainted": true
+   },
+   "serverEnd": {
+    "endAtMs": 1797,
+    "askMetEnded": [],
+    "framesAfterEnd": 24,
+    "fillMs": 3932.136943,
+    "sessions": [
+     [
+      10.775197,
+      "view dialled"
+     ],
+     [
+      1837.388465,
+      "view ended: connection lost: closed by peer: server stopping (code 256)"
+     ],
+     [
+      1842.70285,
+      "view dial failed: handshake: aborted by peer: the server refused to accept a new connection"
+     ],
+     [
+      2875.338631,
+      "view dialled"
+     ],
+     [
+      33871.667383,
+      "view ended: connection lost: timed out"
+     ],
+     [
+      62538.485851,
+      "exact dialled"
+     ]
+    ],
+    "failed": [],
+    "ended": null,
+    "ok": false
+   }
+  }
+ },
+ {
+  "runtime": "android-36",
+  "round": 2,
+  "visit": "exact-down",
+  "role": "trial",
+  "state": "passed",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0542,
+      "slice": 0.1265,
+      "bar": 0.0603,
+      "quality": 0.5605
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 64,
+     "shownPainted": 64,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 2,
+       "bytes": 416
+      },
+      "received reply": {
+       "n": 1,
+       "bytes": 24
+      },
+      "received progress": {
+       "n": 1,
+       "bytes": 144
+      }
+     },
+     "shown": 2,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "2 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 2 of 56 · client ts · delivery view · received 2, exact 0, not exact 0, no digest 2 · routes: app 2 · codec av1 · renderer the app's · first picture 1469 ms · on demand",
+      "slider": 1
+     },
+     "ok": true
+    },
+    "scroll": {
+     "sent": {
+      "sent show": {
+       "n": 24,
+       "bytes": 520
+      },
+      "received progress": {
+       "n": 12,
+       "bytes": 1749
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "26 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 26 of 56 · client ts · delivery view · received 26, exact 0, not exact 0, no digest 26 · routes: app 26 · codec av1 · renderer the app's · first picture 1469 ms · on demand",
+      "slider": 25
+     },
+     "ok": true
+    },
+    "jump": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received progress": {
+       "n": 1,
+       "bytes": 147
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 1469 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "contrast": {
+     "sent": {
+      "sent display": {
+       "n": 10,
+       "bytes": 1804
+      },
+      "received shown": {
+       "n": 10,
+       "bytes": 2204
+      }
+     },
+     "shown": 10,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 1469 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "zoom": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3678
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 1469 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "pan": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3820
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 1469 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "reset": {
+     "sent": {
+      "sent display": {
+       "n": 1,
+       "bytes": 145
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 1469 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "cine": {
+     "sent": {
+      "sent show": {
+       "n": 20,
+       "bytes": 438
+      },
+      "received progress": {
+       "n": 18,
+       "bytes": 2646
+      },
+      "received shown": {
+       "n": 2,
+       "bytes": 416
+      }
+     },
+     "shown": 2,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "2 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 2 of 56 · client ts · delivery view · received 45, exact 0, not exact 0, no digest 45 · routes: app 45 · codec av1 · renderer the app's · first picture 1469 ms · on demand",
+      "slider": 1
+     },
+     "ok": true
+    },
+    "lossless": {
+     "sent": {
+      "sent exact": {
+       "n": 1,
+       "bytes": 16
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 207
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "asking"
+     ],
+     "seen": {
+      "number": "2 / 56",
+      "quality": "AV1 view · fetching lossless…",
+      "mark": "",
+      "lossless": false,
+      "status": "frame 2 of 56 · client ts · delivery view · received 45, exact 0, not exact 0, no digest 45 · routes: app 45 · codec av1 · renderer the app's · first picture 1469 ms · on demand",
+      "slider": 1
+     },
+     "ok": true
+    },
+    "after-1": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "3 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 3 of 56 · client ts · delivery view · received 45, exact 0, not exact 0, no digest 45 · routes: app 45 · codec av1 · renderer the app's · first picture 1469 ms · on demand",
+      "slider": 2
+     },
+     "ok": true
+    },
+    "after-2": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "4 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 4 of 56 · client ts · delivery view · received 45, exact 0, not exact 0, no digest 45 · routes: app 45 · codec av1 · renderer the app's · first picture 1469 ms · on demand",
+      "slider": 3
+     },
+     "ok": true
+    },
+    "after-3": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "5 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 5 of 56 · client ts · delivery view · received 45, exact 0, not exact 0, no digest 45 · routes: app 45 · codec av1 · renderer the app's · first picture 1469 ms · on demand",
+      "slider": 4
+     },
+     "ok": true
+    },
+    "after-4": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "6 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 6 of 56 · client ts · delivery view · received 45, exact 0, not exact 0, no digest 45 · routes: app 45 · codec av1 · renderer the app's · first picture 1469 ms · on demand",
+      "slider": 5
+     },
+     "ok": true
+    },
+    "after-5": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "7 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 7 of 56 · client ts · delivery view · received 45, exact 0, not exact 0, no digest 45 · routes: app 45 · codec av1 · renderer the app's · first picture 1469 ms · on demand",
+      "slider": 6
+     },
+     "ok": true
+    },
+    "modules": {
+     "kept": [],
+     "refused": [
+      "404 /client/decode/wasm/build/manifest.sha256",
+      "404 /client/transport/consumer.js",
+      "404 /client/transport/downloader.js",
+      "404 /client/transport/ts/dist/session.js",
+      "404 /client/decode/decoder.js",
+      "404 /client/paint/paint-worker.js",
+      "404 /client/decode/av1.js",
+      "404 /client/decode/av1-payload.js",
+      "404 /client/decode/av1-frame.js",
+      "404 /client/decode/av1-probe.js",
+      "404 /client/decode/av1-webcodecs.js"
+     ],
+     "ok": true
+    },
+    "loaded": true,
+    "jumpTo": true
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0628,
+      "slice": 0.1264,
+      "bar": 0.0606,
+      "quality": 0.5605
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 66,
+     "shownPainted": 66,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "8 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 8 of 56 · client ts · delivery view · received 45, exact 0, not exact 0, no digest 45 · routes: app 45 · codec av1 · renderer the app's · first picture 1469 ms · on demand · error: series: frame 1: lossless: handshake: timed out",
+      "slider": 7
+     },
+     "ok": true
+    },
+    "repainted": true
+   },
+   "exactDown": {
+    "steps": [
+     {
+      "ms": 1007,
+      "shown": 1,
+      "seen": "3 / 56"
+     },
+     {
+      "ms": 907,
+      "shown": 1,
+      "seen": "4 / 56"
+     },
+     {
+      "ms": 1008,
+      "shown": 1,
+      "seen": "5 / 56"
+     },
+     {
+      "ms": 1003,
+      "shown": 1,
+      "seen": "6 / 56"
+     },
+     {
+      "ms": 907,
+      "shown": 1,
+      "seen": "7 / 56"
+     }
+    ],
+    "longestStepMs": 1008,
+    "failed": [
+     "frame 1: lossless: handshake: timed out"
+    ],
+    "sessions": [
+     [
+      13.604074,
+      "view dialled"
+     ],
+     [
+      38463.314105000005,
+      "view ended: connection lost: timed out"
+     ],
+     [
+      41048.653506999995,
+      "view dialled"
+     ],
+     [
+      72772.074121,
+      "view ended: connection lost: timed out"
+     ],
+     [
+      79868.67647600001,
+      "exact dial failed: handshake: timed out"
+     ]
+    ],
+    "ok": true
+   }
+  }
+ },
+ {
+  "runtime": "android-36",
+  "round": 2,
+  "visit": "refused",
+  "role": "trial",
+  "state": "passed",
+  "checks": {
+   "refused": {
+    "dials": 10,
+    "dialMs": [
+     12,
+     1033,
+     2039,
+     3044,
+     4049,
+     5054,
+     6059,
+     7064,
+     8069,
+     9074
+    ],
+    "ends": 12,
+    "failedDials": 0,
+    "landed": 0,
+    "covered": true,
+    "ok": true
+   }
+  }
+ },
+ {
+  "runtime": "android-36",
+  "round": 3,
+  "visit": "whole",
+  "role": "trial",
+  "state": "passed",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0672,
+      "slice": 0.1213,
+      "bar": 0.0702,
+      "quality": 0.5795
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 100,
+     "shownPainted": 100,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "2 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 2 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1929 ms · fill 2867 ms",
+      "slider": 1
+     },
+     "ok": true
+    },
+    "scroll": {
+     "sent": {
+      "sent show": {
+       "n": 24,
+       "bytes": 520
+      },
+      "received shown": {
+       "n": 24,
+       "bytes": 5008
+      }
+     },
+     "shown": 24,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "26 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 26 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1929 ms · fill 2867 ms",
+      "slider": 25
+     },
+     "ok": true
+    },
+    "jump": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1929 ms · fill 2867 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "contrast": {
+     "sent": {
+      "sent display": {
+       "n": 10,
+       "bytes": 1804
+      },
+      "received shown": {
+       "n": 10,
+       "bytes": 2204
+      }
+     },
+     "shown": 10,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1929 ms · fill 2867 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "zoom": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3678
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1929 ms · fill 2867 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "pan": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3820
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1929 ms · fill 2867 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "reset": {
+     "sent": {
+      "sent display": {
+       "n": 1,
+       "bytes": 145
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1929 ms · fill 2867 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "cine": {
+     "sent": {
+      "sent show": {
+       "n": 20,
+       "bytes": 440
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4180
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "43 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 43 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1929 ms · fill 2867 ms",
+      "slider": 42
+     },
+     "ok": true
+    },
+    "lossless": {
+     "sent": {
+      "sent exact": {
+       "n": 1,
+       "bytes": 16
+      },
+      "received shown": {
+       "n": 2,
+       "bytes": 420
+      }
+     },
+     "shown": 2,
+     "differing": 0,
+     "qualities": [
+      "asking",
+      "lossless"
+     ],
+     "seen": {
+      "number": "43 / 56",
+      "quality": "✓ Lossless",
+      "mark": "",
+      "lossless": false,
+      "status": "frame 43 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1929 ms · fill 2867 ms",
+      "slider": 42
+     },
+     "ok": true
+    },
+    "modules": {
+     "kept": [],
+     "refused": [
+      "404 /client/decode/wasm/build/manifest.sha256",
+      "404 /client/transport/consumer.js",
+      "404 /client/transport/downloader.js",
+      "404 /client/paint/paint-worker.js",
+      "404 /client/decode/decoder.js",
+      "404 /client/transport/ts/dist/session.js",
+      "404 /client/decode/av1.js",
+      "404 /client/decode/av1-payload.js",
+      "404 /client/decode/av1-frame.js",
+      "404 /client/decode/av1-probe.js",
+      "404 /client/decode/av1-webcodecs.js"
+     ],
+     "ok": true
+    },
+    "loaded": true,
+    "jumpTo": true
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0678,
+      "slice": 0.1238,
+      "bar": 0.0601,
+      "quality": 0.5605
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 102,
+     "shownPainted": 102,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "44 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 44 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1929 ms · fill 2867 ms",
+      "slider": 43
+     },
+     "ok": true
+    },
+    "repainted": true
+   }
+  }
+ },
+ {
+  "runtime": "android-36",
+  "round": 3,
+  "visit": "on-demand",
+  "role": "trial",
+  "state": "passed",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0564,
+      "slice": 0.1253,
+      "bar": 0.07,
+      "quality": 0.5795
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 59,
+     "shownPainted": 59,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received progress": {
+       "n": 1,
+       "bytes": 144
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "2 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 2 of 56 · client ts · delivery view · received 2, exact 0, not exact 0, no digest 2 · routes: app 2 · codec av1 · renderer the app's · first picture 1274 ms · on demand",
+      "slider": 1
+     },
+     "ok": true
+    },
+    "scroll": {
+     "sent": {
+      "sent show": {
+       "n": 24,
+       "bytes": 520
+      },
+      "received progress": {
+       "n": 12,
+       "bytes": 1749
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "26 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 26 of 56 · client ts · delivery view · received 26, exact 0, not exact 0, no digest 26 · routes: app 26 · codec av1 · renderer the app's · first picture 1274 ms · on demand",
+      "slider": 25
+     },
+     "ok": true
+    },
+    "jump": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received progress": {
+       "n": 1,
+       "bytes": 147
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 1274 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "contrast": {
+     "sent": {
+      "sent display": {
+       "n": 10,
+       "bytes": 1804
+      },
+      "received shown": {
+       "n": 10,
+       "bytes": 2204
+      }
+     },
+     "shown": 10,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 1274 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "zoom": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3678
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 1274 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "pan": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3820
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 1274 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "reset": {
+     "sent": {
+      "sent display": {
+       "n": 1,
+       "bytes": 145
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 1274 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "cine": {
+     "sent": {
+      "sent show": {
+       "n": 20,
+       "bytes": 438
+      },
+      "received progress": {
+       "n": 18,
+       "bytes": 2646
+      },
+      "received shown": {
+       "n": 2,
+       "bytes": 416
+      }
+     },
+     "shown": 2,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "2 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 2 of 56 · client ts · delivery view · received 45, exact 0, not exact 0, no digest 45 · routes: app 45 · codec av1 · renderer the app's · first picture 1274 ms · on demand",
+      "slider": 1
+     },
+     "ok": true
+    },
+    "lossless": {
+     "sent": {
+      "sent exact": {
+       "n": 1,
+       "bytes": 16
+      },
+      "received shown": {
+       "n": 2,
+       "bytes": 416
+      }
+     },
+     "shown": 2,
+     "differing": 0,
+     "qualities": [
+      "asking",
+      "lossless"
+     ],
+     "seen": {
+      "number": "2 / 56",
+      "quality": "✓ Lossless",
+      "mark": "",
+      "lossless": false,
+      "status": "frame 2 of 56 · client ts · delivery view · received 45, exact 0, not exact 0, no digest 45 · routes: app 45 · codec av1 · renderer the app's · first picture 1274 ms · on demand",
+      "slider": 1
+     },
+     "ok": true
+    },
+    "modules": {
+     "kept": [],
+     "refused": [
+      "404 /client/decode/wasm/build/manifest.sha256",
+      "404 /client/transport/consumer.js",
+      "404 /client/transport/downloader.js",
+      "404 /client/transport/ts/dist/session.js",
+      "404 /client/paint/paint-worker.js",
+      "404 /client/decode/decoder.js",
+      "404 /client/decode/av1.js",
+      "404 /client/decode/av1-probe.js",
+      "404 /client/decode/av1-webcodecs.js",
+      "404 /client/decode/av1-frame.js",
+      "404 /client/decode/av1-payload.js"
+     ],
+     "ok": true
+    },
+    "loaded": true,
+    "jumpTo": true
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0589,
+      "slice": 0.1274,
+      "bar": 0.0604,
+      "quality": 0.5605
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 61,
+     "shownPainted": 61,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "3 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 3 of 56 · client ts · delivery view · received 45, exact 0, not exact 0, no digest 45 · routes: app 45 · codec av1 · renderer the app's · first picture 1274 ms · on demand",
+      "slider": 2
+     },
+     "ok": true
+    },
+    "repainted": true
+   }
+  }
+ },
+ {
+  "runtime": "android-36",
+  "round": 3,
+  "visit": "change",
+  "role": "trial",
+  "state": "passed",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0681,
+      "slice": 0.1213,
+      "bar": 0.0702,
+      "quality": 0.5795
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 100,
+     "shownPainted": 100,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "2 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 2 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2424 ms · fill 2841 ms",
+      "slider": 1
+     },
+     "ok": true
+    },
+    "scroll": {
+     "sent": {
+      "sent show": {
+       "n": 24,
+       "bytes": 520
+      },
+      "received shown": {
+       "n": 24,
+       "bytes": 5008
+      }
+     },
+     "shown": 24,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "26 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 26 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2424 ms · fill 2841 ms",
+      "slider": 25
+     },
+     "ok": true
+    },
+    "jump": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2424 ms · fill 2841 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "contrast": {
+     "sent": {
+      "sent display": {
+       "n": 10,
+       "bytes": 1804
+      },
+      "received shown": {
+       "n": 10,
+       "bytes": 2204
+      }
+     },
+     "shown": 10,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2424 ms · fill 2841 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "zoom": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3678
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2424 ms · fill 2841 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "pan": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3820
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2424 ms · fill 2841 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "reset": {
+     "sent": {
+      "sent display": {
+       "n": 1,
+       "bytes": 145
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2424 ms · fill 2841 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "cine": {
+     "sent": {
+      "sent show": {
+       "n": 20,
+       "bytes": 440
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4180
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "46 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 46 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2424 ms · fill 2841 ms",
+      "slider": 45
+     },
+     "ok": true
+    },
+    "lossless": {
+     "sent": {
+      "sent exact": {
+       "n": 1,
+       "bytes": 16
+      },
+      "received shown": {
+       "n": 2,
+       "bytes": 420
+      }
+     },
+     "shown": 2,
+     "differing": 0,
+     "qualities": [
+      "asking",
+      "lossless"
+     ],
+     "seen": {
+      "number": "46 / 56",
+      "quality": "✓ Lossless",
+      "mark": "",
+      "lossless": false,
+      "status": "frame 46 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2424 ms · fill 2841 ms",
+      "slider": 45
+     },
+     "ok": true
+    },
+    "modules": {
+     "kept": [],
+     "refused": [
+      "404 /client/decode/wasm/build/manifest.sha256",
+      "404 /client/transport/consumer.js",
+      "404 /client/transport/downloader.js",
+      "404 /client/transport/ts/dist/session.js",
+      "404 /client/decode/decoder.js",
+      "404 /client/paint/paint-worker.js",
+      "404 /client/decode/av1.js",
+      "404 /client/decode/av1-payload.js",
+      "404 /client/decode/av1-webcodecs.js",
+      "404 /client/decode/av1-frame.js",
+      "404 /client/decode/av1-probe.js"
+     ],
+     "ok": true
+    },
+    "loaded": true,
+    "jumpTo": true
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0639,
+      "slice": 0.1238,
+      "bar": 0.0599,
+      "quality": 0.5605
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 102,
+     "shownPainted": 102,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "47 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 47 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2424 ms · fill 2841 ms",
+      "slider": 46
+     },
+     "ok": true
+    },
+    "repainted": true
+   },
+   "change": {
+    "framesAfterOff": 17,
+    "fillMs": 2840.8848949999997,
+    "offAtMs": 2164,
+    "firstAfterOffMs": 2171.501437,
+    "longestGapMs": 198,
+    "sessions": [
+     [
+      22.247466,
+      "view dialled"
+     ],
+     [
+      2494.396222,
+      "view ended: the network changed"
+     ],
+     [
+      2498.0323829999998,
+      "view dialled"
+     ],
+     [
+      32802.659061,
+      "view ended: connection lost: timed out"
+     ],
+     [
+      59948.238521,
+      "exact dialled"
+     ]
+    ],
+    "failed": [],
+    "ended": null,
+    "network": [
+     "Active default network: 105; 10.0.2.2 dev wlan0 table 1016 src 10.0.2.16 uid 2000 ",
+     "Active default network: 102; 10.0.2.2 dev eth0 table 1015 src 10.0.2.15 uid 2000 "
+    ],
+    "inFill": true,
+    "ok": true
+   }
+  }
+ },
+ {
+  "runtime": "android-36",
+  "round": 3,
+  "visit": "ended",
+  "role": "trial",
+  "state": "FAILED",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0672,
+      "slice": 0.1213,
+      "bar": 0.0702,
+      "quality": 0.5795
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 121,
+     "shownPainted": 121,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "18 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 18 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2369 ms · fill 32746 ms",
+      "slider": 17
+     },
+     "ok": true
+    },
+    "scroll": {
+     "sent": {
+      "sent show": {
+       "n": 24,
+       "bytes": 528
+      },
+      "received shown": {
+       "n": 24,
+       "bytes": 5016
+      }
+     },
+     "shown": 24,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "42 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 42 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2369 ms · fill 32746 ms",
+      "slider": 41
+     },
+     "ok": true
+    },
+    "jump": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2369 ms · fill 32746 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "contrast": {
+     "sent": {
+      "sent display": {
+       "n": 10,
+       "bytes": 1804
+      },
+      "received shown": {
+       "n": 10,
+       "bytes": 2204
+      }
+     },
+     "shown": 10,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2369 ms · fill 32746 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "zoom": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3678
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2369 ms · fill 32746 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "pan": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3820
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2369 ms · fill 32746 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "reset": {
+     "sent": {
+      "sent display": {
+       "n": 1,
+       "bytes": 145
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2369 ms · fill 32746 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "cine": {
+     "sent": {
+      "sent show": {
+       "n": 20,
+       "bytes": 440
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4180
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "43 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 43 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2369 ms · fill 32746 ms",
+      "slider": 42
+     },
+     "ok": true
+    },
+    "lossless": {
+     "sent": {
+      "sent exact": {
+       "n": 1,
+       "bytes": 16
+      },
+      "received shown": {
+       "n": 2,
+       "bytes": 420
+      }
+     },
+     "shown": 2,
+     "differing": 0,
+     "qualities": [
+      "asking",
+      "lossless"
+     ],
+     "seen": {
+      "number": "43 / 56",
+      "quality": "✓ Lossless",
+      "mark": "",
+      "lossless": false,
+      "status": "frame 43 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2369 ms · fill 32746 ms",
+      "slider": 42
+     },
+     "ok": true
+    },
+    "modules": {
+     "kept": [],
+     "refused": [
+      "404 /client/decode/wasm/build/manifest.sha256",
+      "404 /client/transport/consumer.js",
+      "404 /client/transport/downloader.js",
+      "404 /client/transport/ts/dist/session.js",
+      "404 /client/decode/decoder.js",
+      "404 /client/paint/paint-worker.js",
+      "404 /client/decode/av1.js",
+      "404 /client/decode/av1-payload.js",
+      "404 /client/decode/av1-frame.js",
+      "404 /client/decode/av1-webcodecs.js",
+      "404 /client/decode/av1-probe.js"
+     ],
+     "ok": true
+    },
+    "loaded": true,
+    "jumpTo": true
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0678,
+      "slice": 0.1238,
+      "bar": 0.0601,
+      "quality": 0.5605
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 123,
+     "shownPainted": 123,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "44 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 44 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2369 ms · fill 32746 ms",
+      "slider": 43
+     },
+     "ok": true
+    },
+    "repainted": true
+   },
+   "serverEnd": {
+    "endAtMs": 2163,
+    "askMetEnded": [],
+    "framesAfterEnd": 21,
+    "fillMs": 32746.331607,
+    "sessions": [
+     [
+      11.7503,
+      "view dialled"
+     ],
+     [
+      32202.551237000003,
+      "view ended: connection lost: timed out"
+     ],
+     [
+      32206.981638999998,
+      "view dialled"
+     ],
+     [
+      62726.861723,
+      "view ended: connection lost: timed out"
+     ],
+     [
+      91235.14466800001,
+      "exact dialled"
+     ]
+    ],
+    "failed": [],
+    "ended": null,
+    "ok": false
+   }
+  }
+ },
+ {
+  "runtime": "android-36",
+  "round": 3,
+  "visit": "exact-down",
+  "role": "trial",
+  "state": "passed",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0542,
+      "slice": 0.1265,
+      "bar": 0.0603,
+      "quality": 0.5605
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 63,
+     "shownPainted": 63,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 2,
+       "bytes": 416
+      },
+      "received reply": {
+       "n": 1,
+       "bytes": 24
+      },
+      "received progress": {
+       "n": 2,
+       "bytes": 288
+      }
+     },
+     "shown": 2,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "2 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 2 of 56 · client ts · delivery view · received 2, exact 0, not exact 0, no digest 2 · routes: app 2 · codec av1 · renderer the app's · first picture 1939 ms · on demand",
+      "slider": 1
+     },
+     "ok": true
+    },
+    "scroll": {
+     "sent": {
+      "sent show": {
+       "n": 24,
+       "bytes": 520
+      },
+      "received progress": {
+       "n": 12,
+       "bytes": 1752
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "26 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 26 of 56 · client ts · delivery view · received 26, exact 0, not exact 0, no digest 26 · routes: app 26 · codec av1 · renderer the app's · first picture 1939 ms · on demand",
+      "slider": 25
+     },
+     "ok": true
+    },
+    "jump": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received progress": {
+       "n": 1,
+       "bytes": 147
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 1939 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "contrast": {
+     "sent": {
+      "sent display": {
+       "n": 10,
+       "bytes": 1804
+      },
+      "received shown": {
+       "n": 10,
+       "bytes": 2204
+      }
+     },
+     "shown": 10,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 1939 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "zoom": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3678
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 1939 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "pan": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3820
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 1939 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "reset": {
+     "sent": {
+      "sent display": {
+       "n": 1,
+       "bytes": 145
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 1939 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "cine": {
+     "sent": {
+      "sent show": {
+       "n": 20,
+       "bytes": 438
+      },
+      "received progress": {
+       "n": 18,
+       "bytes": 2646
+      },
+      "received shown": {
+       "n": 2,
+       "bytes": 416
+      }
+     },
+     "shown": 2,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "2 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 2 of 56 · client ts · delivery view · received 45, exact 0, not exact 0, no digest 45 · routes: app 45 · codec av1 · renderer the app's · first picture 1939 ms · on demand",
+      "slider": 1
+     },
+     "ok": true
+    },
+    "lossless": {
+     "sent": {
+      "sent exact": {
+       "n": 1,
+       "bytes": 16
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 207
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "asking"
+     ],
+     "seen": {
+      "number": "2 / 56",
+      "quality": "AV1 view · fetching lossless…",
+      "mark": "",
+      "lossless": false,
+      "status": "frame 2 of 56 · client ts · delivery view · received 45, exact 0, not exact 0, no digest 45 · routes: app 45 · codec av1 · renderer the app's · first picture 1939 ms · on demand",
+      "slider": 1
+     },
+     "ok": true
+    },
+    "after-1": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "3 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 3 of 56 · client ts · delivery view · received 45, exact 0, not exact 0, no digest 45 · routes: app 45 · codec av1 · renderer the app's · first picture 1939 ms · on demand",
+      "slider": 2
+     },
+     "ok": true
+    },
+    "after-2": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "4 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 4 of 56 · client ts · delivery view · received 45, exact 0, not exact 0, no digest 45 · routes: app 45 · codec av1 · renderer the app's · first picture 1939 ms · on demand",
+      "slider": 3
+     },
+     "ok": true
+    },
+    "after-3": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "5 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 5 of 56 · client ts · delivery view · received 45, exact 0, not exact 0, no digest 45 · routes: app 45 · codec av1 · renderer the app's · first picture 1939 ms · on demand",
+      "slider": 4
+     },
+     "ok": true
+    },
+    "after-4": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "6 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 6 of 56 · client ts · delivery view · received 45, exact 0, not exact 0, no digest 45 · routes: app 45 · codec av1 · renderer the app's · first picture 1939 ms · on demand",
+      "slider": 5
+     },
+     "ok": true
+    },
+    "after-5": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "7 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 7 of 56 · client ts · delivery view · received 45, exact 0, not exact 0, no digest 45 · routes: app 45 · codec av1 · renderer the app's · first picture 1939 ms · on demand",
+      "slider": 6
+     },
+     "ok": true
+    },
+    "modules": {
+     "kept": [],
+     "refused": [
+      "404 /client/decode/wasm/build/manifest.sha256",
+      "404 /client/transport/consumer.js",
+      "404 /client/transport/ts/dist/session.js",
+      "404 /client/decode/decoder.js",
+      "404 /client/paint/paint-worker.js",
+      "404 /client/transport/downloader.js",
+      "404 /client/decode/av1.js",
+      "404 /client/decode/av1-payload.js",
+      "404 /client/decode/av1-probe.js",
+      "404 /client/decode/av1-webcodecs.js",
+      "404 /client/decode/av1-frame.js"
+     ],
+     "ok": true
+    },
+    "loaded": true,
+    "jumpTo": true
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0628,
+      "slice": 0.1264,
+      "bar": 0.0606,
+      "quality": 0.5605
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 65,
+     "shownPainted": 65,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "8 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 8 of 56 · client ts · delivery view · received 45, exact 0, not exact 0, no digest 45 · routes: app 45 · codec av1 · renderer the app's · first picture 1939 ms · on demand · error: series: frame 1: lossless: handshake: timed out",
+      "slider": 7
+     },
+     "ok": true
+    },
+    "repainted": true
+   },
+   "exactDown": {
+    "steps": [
+     {
+      "ms": 1004,
+      "shown": 1,
+      "seen": "3 / 56"
+     },
+     {
+      "ms": 1003,
+      "shown": 1,
+      "seen": "4 / 56"
+     },
+     {
+      "ms": 1008,
+      "shown": 1,
+      "seen": "5 / 56"
+     },
+     {
+      "ms": 1014,
+      "shown": 1,
+      "seen": "6 / 56"
+     },
+     {
+      "ms": 1007,
+      "shown": 1,
+      "seen": "7 / 56"
+     }
+    ],
+    "longestStepMs": 1014,
+    "failed": [
+     "frame 1: lossless: handshake: timed out"
+    ],
+    "sessions": [
+     [
+      9.158064000000001,
+      "view dialled"
+     ],
+     [
+      38215.664318,
+      "view ended: connection lost: timed out"
+     ],
+     [
+      41899.446431000004,
+      "view dialled"
+     ],
+     [
+      73623.96577,
+      "view ended: connection lost: timed out"
+     ],
+     [
+      80723.586788,
+      "exact dial failed: handshake: timed out"
+     ]
+    ],
+    "ok": true
+   }
+  }
+ },
+ {
+  "runtime": "android-36",
+  "round": 3,
+  "visit": "refused",
+  "role": "trial",
+  "state": "passed",
+  "checks": {
+   "refused": {
+    "dials": 10,
+    "dialMs": [
+     9,
+     1013,
+     2018,
+     3023,
+     4028,
+     5032,
+     6037,
+     7043,
+     8049,
+     9053
+    ],
+    "ends": 12,
+    "failedDials": 0,
+    "landed": 0,
+    "covered": true,
+    "ok": true
+   }
+  }
+ },
+ {
+  "runtime": "android-36",
+  "round": 1,
+  "visit": "dead-ask",
+  "role": "mutant",
+  "state": "SURVIVED",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0672,
+      "slice": 0.1213,
+      "bar": 0.0702,
+      "quality": 0.5795
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 111,
+     "shownPainted": 111,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "18 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 18 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1991 ms · fill 32768 ms",
+      "slider": 17
+     },
+     "ok": true
+    },
+    "scroll": {
+     "sent": {
+      "sent show": {
+       "n": 24,
+       "bytes": 528
+      },
+      "received shown": {
+       "n": 24,
+       "bytes": 5016
+      }
+     },
+     "shown": 24,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "42 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 42 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1991 ms · fill 32768 ms",
+      "slider": 41
+     },
+     "ok": true
+    },
+    "jump": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1991 ms · fill 32768 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "contrast": {
+     "sent": {
+      "sent display": {
+       "n": 10,
+       "bytes": 1804
+      },
+      "received shown": {
+       "n": 10,
+       "bytes": 2204
+      }
+     },
+     "shown": 10,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1991 ms · fill 32768 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "zoom": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3678
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1991 ms · fill 32768 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "pan": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3820
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1991 ms · fill 32768 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "reset": {
+     "sent": {
+      "sent display": {
+       "n": 1,
+       "bytes": 145
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1991 ms · fill 32768 ms",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "cine": {
+     "sent": {
+      "sent show": {
+       "n": 20,
+       "bytes": 440
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4180
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "43 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 43 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1991 ms · fill 32768 ms",
+      "slider": 42
+     },
+     "ok": true
+    },
+    "lossless": {
+     "sent": {
+      "sent exact": {
+       "n": 1,
+       "bytes": 16
+      },
+      "received shown": {
+       "n": 2,
+       "bytes": 420
+      }
+     },
+     "shown": 2,
+     "differing": 0,
+     "qualities": [
+      "asking",
+      "lossless"
+     ],
+     "seen": {
+      "number": "43 / 56",
+      "quality": "✓ Lossless",
+      "mark": "",
+      "lossless": false,
+      "status": "frame 43 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1991 ms · fill 32768 ms",
+      "slider": 42
+     },
+     "ok": true
+    },
+    "modules": {
+     "kept": [],
+     "refused": [
+      "404 /client/decode/wasm/build/manifest.sha256",
+      "404 /client/transport/consumer.js",
+      "404 /client/transport/downloader.js",
+      "404 /client/transport/ts/dist/session.js",
+      "404 /client/decode/decoder.js",
+      "404 /client/paint/paint-worker.js",
+      "404 /client/decode/av1.js",
+      "404 /client/decode/av1-frame.js",
+      "404 /client/decode/av1-payload.js",
+      "404 /client/decode/av1-webcodecs.js",
+      "404 /client/decode/av1-probe.js"
+     ],
+     "ok": true
+    },
+    "loaded": true,
+    "jumpTo": true
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0678,
+      "slice": 0.1238,
+      "bar": 0.0601,
+      "quality": 0.5605
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 113,
+     "shownPainted": 113,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "44 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 44 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1991 ms · fill 32768 ms",
+      "slider": 43
+     },
+     "ok": true
+    },
+    "repainted": true
+   },
+   "serverEnd": {
+    "endAtMs": 1843,
+    "askMetEnded": [],
+    "framesAfterEnd": 30,
+    "fillMs": 32768.415401,
+    "sessions": [
+     [
+      19.355597,
+      "view dialled"
+     ],
+     [
+      31870.298168,
+      "view ended: connection lost: timed out"
+     ],
+     [
+      31874.305734,
+      "view dialled"
+     ],
+     [
+      62775.676754,
+      "view ended: connection lost: timed out"
+     ],
+     [
+      89140.457557,
+      "exact dialled"
+     ]
+    ],
+    "failed": [],
+    "ended": null,
+    "ok": false
+   }
+  }
+ },
+ {
+  "runtime": "android-36",
+  "round": 1,
+  "visit": "dial-awaited",
+  "role": "mutant",
+  "state": "SURVIVED",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0542,
+      "slice": 0.1265,
+      "bar": 0.0603,
+      "quality": 0.5605
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 62,
+     "shownPainted": 62,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 2,
+       "bytes": 42
+      },
+      "sent exactOnView": {
+       "n": 1,
+       "bytes": 1105
+      },
+      "received reply": {
+       "n": 1,
+       "bytes": 24
+      },
+      "received progress": {
+       "n": 1,
+       "bytes": 144
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "2 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 2 of 56 · client ts · delivery view · received 2, exact 0, not exact 0, no digest 2 · routes: app 2 · codec av1 · renderer the app's · first picture 2182 ms · on demand",
+      "slider": 1
+     },
+     "ok": false
+    },
+    "scroll": {
+     "sent": {
+      "sent show": {
+       "n": 24,
+       "bytes": 520
+      },
+      "received progress": {
+       "n": 12,
+       "bytes": 1752
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "26 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 26 of 56 · client ts · delivery view · received 26, exact 0, not exact 0, no digest 26 · routes: app 26 · codec av1 · renderer the app's · first picture 2182 ms · on demand",
+      "slider": 25
+     },
+     "ok": true
+    },
+    "jump": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 22
+      },
+      "received progress": {
+       "n": 1,
+       "bytes": 147
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 2182 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "contrast": {
+     "sent": {
+      "sent display": {
+       "n": 10,
+       "bytes": 1804
+      },
+      "received shown": {
+       "n": 10,
+       "bytes": 2204
+      }
+     },
+     "shown": 10,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 2182 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "zoom": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3678
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 2182 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "pan": {
+     "sent": {
+      "sent display": {
+       "n": 20,
+       "bytes": 3820
+      },
+      "received shown": {
+       "n": 20,
+       "bytes": 4400
+      }
+     },
+     "shown": 20,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 2182 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "reset": {
+     "sent": {
+      "sent display": {
+       "n": 1,
+       "bytes": 145
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 209
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "38 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 38 of 56 · client ts · delivery view · received 27, exact 0, not exact 0, no digest 27 · routes: app 27 · codec av1 · renderer the app's · first picture 2182 ms · on demand",
+      "slider": 37
+     },
+     "ok": true
+    },
+    "cine": {
+     "sent": {
+      "sent show": {
+       "n": 20,
+       "bytes": 438
+      },
+      "received progress": {
+       "n": 18,
+       "bytes": 2646
+      },
+      "received shown": {
+       "n": 2,
+       "bytes": 416
+      }
+     },
+     "shown": 2,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "2 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 2 of 56 · client ts · delivery view · received 45, exact 0, not exact 0, no digest 45 · routes: app 45 · codec av1 · renderer the app's · first picture 2182 ms · on demand",
+      "slider": 1
+     },
+     "ok": true
+    },
+    "lossless": {
+     "sent": {
+      "sent exact": {
+       "n": 1,
+       "bytes": 16
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 207
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "asking"
+     ],
+     "seen": {
+      "number": "2 / 56",
+      "quality": "AV1 view · fetching lossless…",
+      "mark": "",
+      "lossless": false,
+      "status": "frame 2 of 56 · client ts · delivery view · received 45, exact 0, not exact 0, no digest 45 · routes: app 45 · codec av1 · renderer the app's · first picture 2182 ms · on demand",
+      "slider": 1
+     },
+     "ok": true
+    },
+    "after-1": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "3 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 3 of 56 · client ts · delivery view · received 45, exact 0, not exact 0, no digest 45 · routes: app 45 · codec av1 · renderer the app's · first picture 2182 ms · on demand",
+      "slider": 2
+     },
+     "ok": true
+    },
+    "after-2": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "4 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 4 of 56 · client ts · delivery view · received 45, exact 0, not exact 0, no digest 45 · routes: app 45 · codec av1 · renderer the app's · first picture 2182 ms · on demand",
+      "slider": 3
+     },
+     "ok": true
+    },
+    "after-3": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "5 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 5 of 56 · client ts · delivery view · received 45, exact 0, not exact 0, no digest 45 · routes: app 45 · codec av1 · renderer the app's · first picture 2182 ms · on demand",
+      "slider": 4
+     },
+     "ok": true
+    },
+    "after-4": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "6 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 6 of 56 · client ts · delivery view · received 45, exact 0, not exact 0, no digest 45 · routes: app 45 · codec av1 · renderer the app's · first picture 2182 ms · on demand",
+      "slider": 5
+     },
+     "ok": true
+    },
+    "after-5": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "7 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 7 of 56 · client ts · delivery view · received 45, exact 0, not exact 0, no digest 45 · routes: app 45 · codec av1 · renderer the app's · first picture 2182 ms · on demand",
+      "slider": 6
+     },
+     "ok": true
+    },
+    "modules": {
+     "kept": [],
+     "refused": [
+      "404 /client/decode/wasm/build/manifest.sha256",
+      "404 /client/transport/consumer.js",
+      "404 /client/transport/downloader.js",
+      "404 /client/transport/ts/dist/session.js",
+      "404 /client/decode/decoder.js",
+      "404 /client/paint/paint-worker.js",
+      "404 /client/decode/av1-webcodecs.js",
+      "404 /client/decode/av1-frame.js",
+      "404 /client/decode/av1-payload.js",
+      "404 /client/decode/av1.js",
+      "404 /client/decode/av1-probe.js"
+     ],
+     "ok": true
+    },
+    "loaded": true,
+    "jumpTo": true
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1080,
+      2400
+     ],
+     "view": [
+      0,
+      129,
+      1082,
+      2273
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "number": 0.0628,
+      "slice": 0.1264,
+      "bar": 0.0606,
+      "quality": 0.5605
+     }
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "everyShowPainted": {
+     "painter": 64,
+     "shownPainted": 64,
+     "ok": true
+    },
+    "neverAway": true,
+    "step": {
+     "sent": {
+      "sent show": {
+       "n": 1,
+       "bytes": 21
+      },
+      "received shown": {
+       "n": 1,
+       "bytes": 208
+      }
+     },
+     "shown": 1,
+     "differing": 0,
+     "qualities": [
+      "optimal"
+     ],
+     "seen": {
+      "number": "8 / 56",
+      "quality": "AV1 view",
+      "mark": "",
+      "lossless": true,
+      "status": "frame 8 of 56 · client ts · delivery view · received 45, exact 0, not exact 0, no digest 45 · routes: app 45 · codec av1 · renderer the app's · first picture 2182 ms · on demand · error: series: frame 1: lossless: handshake: timed out",
+      "slider": 7
+     },
+     "ok": true
+    },
+    "repainted": true
+   },
+   "exactDown": {
+    "steps": [
+     {
+      "ms": 1004,
+      "shown": 1,
+      "seen": "3 / 56"
+     },
+     {
+      "ms": 1004,
+      "shown": 1,
+      "seen": "4 / 56"
+     },
+     {
+      "ms": 1007,
+      "shown": 1,
+      "seen": "5 / 56"
+     },
+     {
+      "ms": 1004,
+      "shown": 1,
+      "seen": "6 / 56"
+     },
+     {
+      "ms": 1008,
+      "shown": 1,
+      "seen": "7 / 56"
+     }
+    ],
+    "longestStepMs": 1008,
+    "failed": [
+     "frame 1: lossless: handshake: timed out"
+    ],
+    "sessions": [
+     [
+      38.878080000000004,
+      "view dialled"
+     ],
+     [
+      40232.047169,
+      "view ended: connection lost: timed out"
+     ],
+     [
+      43701.125771,
+      "view dialled"
+     ],
+     [
+      82529.462108,
+      "view ended: connection lost: timed out"
+     ],
+     [
+      82529.467036,
+      "exact dial failed: handshake: timed out"
+     ]
+    ],
+    "ok": true
+   }
+  }
+ },
+ {
+  "runtime": "android-36",
+  "round": 1,
+  "visit": "wait-on-writes",
+  "role": "mutant",
+  "state": "killed",
+  "checks": {
+   "refused": {
+    "dials": 1770,
+    "dialMs": [
+     9,
+     25,
+     39,
+     49,
+     54,
+     60,
+     67,
+     74,
+     83,
+     114,
+     126,
+     134,
+     149,
+     157,
+     165,
+     170,
+     179,
+     185,
+     192,
+     200
+    ],
+    "ends": 1997,
+    "failedDials": 0,
+    "landed": 0,
+    "covered": true,
+    "ok": false
+   }
+  }
+ }
+]

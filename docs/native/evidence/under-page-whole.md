@@ -499,6 +499,15 @@ at `1ef30245d` failed; `unwired`'s survival is the timing the review found (m3),
 by the view; the exact series takes the same wait by the same code, *by reading*, no visit refusing its series. *Not
 shown*: iOS (no run, the same `whole.rs`); the 1 s on a phone.
 
+**Rerun for the review, 2026-12-26** (*measured*, behaviour only; the same fixtures): CI 51962756761 at `61f014bff` (the
+code `bc057cb25`'s, the workflow copied with only its name, branch and artifact changed). Rows:
+[`under-page-whole/android-accept-close-review-51962756761-61f014bff/`](under-page-whole/android-accept-close-review-51962756761-61f014bff/).
+`refused` 3 of 3, 10 dials in 10 s each round, 1 004–1 022 ms apart, all `view ended`, none landed; `wait-on-writes`
+killed again, 1 770 dials in 10 s; every other state as the row's run but `dial-awaited`, which survived (longest step
+1.0 s): its kill by chance is what §Steps into slices not held closes on `claude/under-page-whole-dial-aside`,
+not yet under this branch. Recounted from the first run's rows, the mutant's dials were a median 4.6 ms apart (2.5 to
+95 ms), not "2–10 ms" as the table says.
+
 **For the owner, in plain words.** When our server cannot find the series a reader asked for, it accepts the connection
 and hangs up. The app used to call straight back, a couple of hundred times a second, for as long as it was waiting on
 pictures: a waste of battery and of the server's time. Now it waits a second before calling again unless the last

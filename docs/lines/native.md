@@ -53,7 +53,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   again (PR 947, by reading, CI 51870236459); dials beside the view's loop (PR 953, CI 51886361273, its mutant killed;
   owed: iOS); a session that fails its first asks is a failed dial (PR 981, `claude/under-page-whole-fix-3`, by reading,
   the rerun as before, CI 51931034432); a server that accepts and closes is dialled once a second (PR 995,
-  `claude/under-page-whole-accept-close`, CI 51957149569, its mutant killed). Owed: the blind reviews of PRs 953 and 995.
+  `claude/under-page-whole-accept-close`, CI 51957149569, its mutant killed; reviewed, again killed, CI 51962756761). Owed: the blind review of PR 953.
 * **The app shell probe** (`lab/devices/app-shell-probe/`, #584 in #601): isolation, a streamed app response and every
   local link timed against the local link study's §5 checks. On an Android 16 emulator in CI, behaviour only (#618,
   [`app-shell-emulator.md`](../native/evidence/app-shell-emulator.md)): the echo now binds `127.0.0.1`; the first two
