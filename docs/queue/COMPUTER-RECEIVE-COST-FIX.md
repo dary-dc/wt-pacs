@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 06:18 UTC
-heartbeat: 2026-12-26 07:23 UTC
+heartbeat: 2026-12-26 07:34 UTC
 by: j4AbD6ou
 outputs: (none yet)
 
 ## Resume
 
+2026-12-26 07:34 UTC: rows 9d21f98d2 and f7c9ef3c1; results, §6, §7 pushed; next: docs/native/design.md Open 7 line, docs/lines/native.md, line-doc size on merged tree, ledger.py done
 2026-12-26 07:23 UTC: CI gate green at 030393e1a; Linux job of run 51908358469 running (~70 min expected); next: its artifact, summary, §5.4, §6, §7, design line
 2026-12-26 06:54 UTC: CI gate green at 030393e1a (run 51909839298); Linux job of run 51908358469 running; next: its artifact, summary, §5.4, §6, §7, design line
 2026-12-26 06:34 UTC: macOS rows f7c9ef3c1; release-v0 merged in 030393e1a (PR 922 was dirty; server tests 206 pass on it); Linux job of run 51908358469 running; next: its artifact, summary, §5.4, §6, §7, design line
