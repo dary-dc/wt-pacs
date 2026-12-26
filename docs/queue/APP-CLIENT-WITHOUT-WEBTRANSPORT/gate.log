@@ -1,0 +1,8 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+
+# 2026-12-26, this container: the gate stopped at its prerequisites (no client/transport/wasm/pkg: wasm-pack is not
+# installed here, and the worker installs nothing). Run by hand on 7dfce4bb3 instead, each passing:
+# client/transport/ts/build.sh; node client/transport/ts/test/run.mjs (all tests passed); scripts/comment_budget.sh (ok);
+# node client/viewer/crafted.mjs (the new case and every other); node lab/page-open/stale-port.mjs (ok).
