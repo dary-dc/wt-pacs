@@ -98,10 +98,8 @@ their minors. Its review's fixes (12-26): the summary's computer clause, the car
   read; PR 888, fixed at `ddbddd48a`, its fix's review owed.
 * **Which toolkits run the page's browser code itself** (2026-12-26): [`../app/evidence/which-toolkits-run-our-page.md`](../app/evidence/which-toolkits-run-our-page.md);
   read; own engines run the planner only (C routes), the rest pack the page; `claude/which-toolkits-run-our-page`, draft PR into
-  `claude/app-docs-gather`. Queued from it: WebF's study and trial.
-* **What WebF runs of the page** (2026-12-26): [`../app/evidence/webf-runs-the-page.md`](../app/evidence/webf-runs-the-page.md);
-  read in its 0.24.27 source and binaries; screens in part, no Worker, WASM or WebGL; `claude/webf-runs-the-page`, draft PR
-  into `claude/app-docs-gather`. Owed: its review, then its trial.
+  `claude/app-docs-gather`. WebF read in its source ([`webf-runs-the-page.md`](../app/evidence/webf-runs-the-page.md),
+  `claude/webf-runs-the-page`): screens in part, no Worker, WASM or WebGL. Owed: its review, then its trial.
 * **The app routes' order** (2026-12-25): the page's earlier form, PR 944, gathered; replaced by the page by route.
 
 ## Owed

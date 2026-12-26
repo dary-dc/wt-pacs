@@ -118,8 +118,7 @@ its counting rule), against §2's table (*derived*; the trial checks each).
 | **fails** | `viewer/viewer.js` (`crypto.randomUUID()` at load; pointer events), `viewer/touch.js` (pointer events, `setPointerCapture`), `viewer/screen.js` (`pointerdown`), `viewer/telemetry.js` (`sendBeacon`), `viewer/head.js` (it would take the WebSocket, which sends strings only: binary receive not read); `view/view.js`, `view/view-worker.js`; `paint/` all workers; `decode/` `wasm-glue.js`, `xxh3.js`, `av1*.js` but the four above, `decoder.js`, `htj2k.js`; `transport/` the rest | — |
 
 So 1 009 code lines run by their source (the first three rows), 1 254 if the fourth's theory holds (*derived*). The
-telemetry files are not counted, as that page's review asked (B2 of
-`docs/queue/WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW/findings.md` on the work ledger).
+telemetry files are not counted: they are neither the planner nor the screens.
 
 ## 5. The trial's cases
 
