@@ -98,12 +98,14 @@ static void note(NSString *event, NSDictionary *fields)
     }
     _landscape = landscape;
     note(@"orientation asked", @{@"landscape" : @(landscape)});
-    UIInterfaceOrientationMask mask = landscape ? UIInterfaceOrientationMaskLandscapeRight : UIInterfaceOrientationMaskPortrait;
-    UIWindowSceneGeometryPreferencesIOS *preferences = [[UIWindowSceneGeometryPreferencesIOS alloc] initWithInterfaceOrientations:mask];
-    [self.window.windowScene requestGeometryUpdateWithPreferences:preferences
-                                                     errorHandler:^(NSError *error) {
-                                                         note(@"orientation refused", @{@"error" : error.localizedDescription ?: @""});
-                                                     }];
+    if (@available(iOS 16.0, *)) {
+        UIInterfaceOrientationMask mask = landscape ? UIInterfaceOrientationMaskLandscapeRight : UIInterfaceOrientationMaskPortrait;
+        UIWindowSceneGeometryPreferencesIOS *preferences = [[UIWindowSceneGeometryPreferencesIOS alloc] initWithInterfaceOrientations:mask];
+        [self.window.windowScene requestGeometryUpdateWithPreferences:preferences
+                                                         errorHandler:^(NSError *error) {
+                                                             note(@"orientation refused", @{@"error" : error.localizedDescription ?: @""});
+                                                         }];
+    }
 }
 
 - (void)noteTouches:(NSSet<UITouch *> *)touches event:(UIEvent *)event phase:(NSString *)phase

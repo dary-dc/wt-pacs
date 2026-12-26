@@ -6,11 +6,9 @@ APP=$1
 OUT=${OUT:-out}
 HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$OUT"
-RUNTIME=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys; print([r["identifier"] for r in json.load(sys.stdin)["runtimes"] if r["platform"] == "iOS" and r["isAvailable"]][-1])')
-TYPE=$(xcrun simctl list devicetypes -j | python3 -c 'import json,sys; print([d["identifier"] for d in json.load(sys.stdin)["devicetypes"] if d["name"].startswith("iPhone")][-1])')
-UDID=$(xcrun simctl create trial "$TYPE" "$RUNTIME")
-echo "runtime=$RUNTIME type=$TYPE" > "$OUT/device.txt"
-xcrun simctl boot "$UDID"
+UDID=$("$HERE/simulator.sh")
+xcrun simctl list devices -j | python3 -c "import json,sys; print([(k, d['name']) for k, v in json.load(sys.stdin)['devices'].items() for d in v if d['udid'] == '$UDID'])" > "$OUT/device.txt"
+xcrun simctl boot "$UDID" 2> /dev/null || true
 xcrun simctl bootstatus "$UDID" -b > /dev/null
 xcrun simctl install "$UDID" "$APP"
 BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
@@ -21,9 +19,13 @@ xcrun simctl spawn "$UDID" log stream --style compact --predicate 'eventMessage 
 xcrun simctl launch "$UDID" "$BUNDLE" > /dev/null
 sleep 12
 DATA=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data)
+trap 'cp -R "$DATA/Documents/trial" "$OUT/" || true' EXIT
 
 step() { echo "$(date -u +%H:%M:%S) $*" >> "$OUT/steps.txt"; sleep "${PAUSE:-3}"; }
-at() { idb ui describe-all --udid "$UDID" --json | python3 "$HERE/../at.py" ios "$@"; }
+at() {
+  idb ui describe-all --udid "$UDID" --json > "$OUT/ui.json"
+  python3 "$HERE/../at.py" ios "$@" < "$OUT/ui.json"
+}
 shot() { xcrun simctl io "$UDID" screenshot "$OUT/$1.png" > /dev/null 2>&1; }
 
 shot 1-launched
@@ -51,5 +53,3 @@ read -r tx ty <<< "$(at Rotate)"
 idb ui tap --udid "$UDID" "$tx" "$ty"
 PAUSE=6 step "tapped Rotate again"
 shot 6-back
-cp -R "$DATA/Documents/trial" "$OUT/"
-ls "$OUT/trial"

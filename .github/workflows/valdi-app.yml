@@ -82,19 +82,20 @@ jobs:
           mkdir -p out && echo "cargo_seconds=$(( $(date +%s) - start ))" >> out/build.txt
           mkdir -p lab/valdi-app/modules/valdi_trial/prebuilt/android
           cp target/x86_64-linux-android/release/libvaldi_trial_core.a lab/valdi-app/modules/valdi_trial/prebuilt/android/
-      - name: The app, by Bazel
+      - name: The apps, by Bazel (the painter's, and the planner's check)
         run: |
+          lab/valdi-app/commonjs.sh
           cd lab/valdi-app
           start=$(date +%s)
-          bazel build --repository_cache="$HOME/.cache/bazel-repo" //:valdi_trial_app_android \
-            --define client_repo_x86_64=true --android_platforms=@snap_platforms//os:android_x86_64 > ../../out/bazel.log 2>&1 \
-            || { tail -120 ../../out/bazel.log; exit 1; }
+          bazel build --keep_going --repository_cache="$HOME/.cache/bazel-repo" //:valdi_trial_app_android //:planner_app_android \
+            --define client_repo_x86_64=true --android_platforms=@snap_platforms//os:android_x86_64 > ../../out/bazel.log 2>&1 || true
           echo "bazel_seconds=$(( $(date +%s) - start ))" >> ../../out/build.txt
-          cp "$(bazel cquery --output=files //:valdi_trial_app_android 2> /dev/null | grep '\.apk$' | head -1)" /tmp/app.apk
+          grep -E "^ERROR" ../../out/bazel.log | head -40 || true
+          cp bazel-bin/planner_app_android.apk /tmp/planner.apk 2> /dev/null || echo "planner_app=not built" >> ../../out/build.txt
+          cp bazel-bin/valdi_trial_app_android.apk /tmp/app.apk || { tail -120 ../../out/bazel.log; exit 1; }
           du -sh "$(bazel info output_base 2> /dev/null)" >> ../../out/build.txt
           bazel shutdown
           df -h / | tail -1 | tee -a ../../out/build.txt
-          ls -l /tmp/app.apk
       - name: Boot the emulator and wait for it
         run: |
           nohup emulator -avd app -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -partition-size 8192 -memory 4096 \
@@ -106,6 +107,9 @@ jobs:
           { for p in ro.build.fingerprint ro.build.version.sdk; do echo "$p=$(adb shell getprop $p | tr -d '\r')"; done; } > out/device.txt
       - name: The visit
         run: OUT=out lab/valdi-app/android/visit.sh /tmp/app.apk
+      - name: The planner's check
+        if: always()
+        run: OUT=out lab/valdi-app/android/planner.sh /tmp/planner.apk
       - if: always()
         run: |
           node lab/valdi-app/verdict.mjs out android | tee out/verdict.jsonl || true
@@ -152,20 +156,26 @@ jobs:
           mkdir -p out && echo "cargo_seconds=$(( $(date +%s) - start ))" >> out/build.txt
           mkdir -p lab/valdi-app/modules/valdi_trial/prebuilt/ios
           cp target/aarch64-apple-ios-sim/release/libvaldi_trial_core.a lab/valdi-app/modules/valdi_trial/prebuilt/ios/
-      - name: The app, by the Valdi CLI's iOS flags
+      - name: The apps, by Bazel with the Valdi CLI's iOS flags (the painter's, and the planner's check)
         run: |
+          lab/valdi-app/commonjs.sh
           cd lab/valdi-app
           start=$(date +%s)
-          valdi build ios --bazel_args="--repository_cache=$HOME/.cache/bazel-repo" > ../../out/bazel.log 2>&1 || true
+          bazel build --keep_going //:valdi_trial_app_ios //:planner_app_ios --config=stable_exec --snap_flavor=platform_development \
+            --repo_env=VALDI_PLATFORM_DEPENDENCIES=ios --repository_cache="$HOME/.cache/bazel-repo" > ../../out/bazel.log 2>&1 || true
           echo "bazel_seconds=$(( $(date +%s) - start ))" >> ../../out/build.txt
-          APP=$(bazel cquery --output=files //:valdi_trial_app_ios 2> /dev/null | grep -E '\.(ipa|app)$' | head -1)
-          [[ -n "$APP" && -e "$APP" ]] || { tail -120 ../../out/bazel.log; exit 1; }
-          rm -rf /tmp/ipa && mkdir -p /tmp/ipa
-          if [[ "$APP" == *.ipa ]]; then unzip -q "$APP" -d /tmp/ipa; else mkdir -p /tmp/ipa/Payload && cp -R "$APP" /tmp/ipa/Payload/; fi
+          grep -E "^ERROR" ../../out/bazel.log | head -40 || true
+          for app in valdi_trial_app planner_app; do
+            rm -rf "/tmp/$app" && mkdir -p "/tmp/$app"
+            unzip -q "bazel-bin/${app}_ios.ipa" -d "/tmp/$app" 2> /dev/null || echo "$app=not built" >> ../../out/build.txt
+          done
+          ls /tmp/valdi_trial_app/Payload/*.app > /dev/null || { tail -120 ../../out/bazel.log; exit 1; }
           du -sh "$(bazel info output_base 2> /dev/null)" >> ../../out/build.txt
-          ls /tmp/ipa/Payload
       - name: The visit
-        run: OUT=out lab/valdi-app/ios/visit.sh "$(ls -d /tmp/ipa/Payload/*.app | head -1)"
+        run: OUT=out lab/valdi-app/ios/visit.sh /tmp/valdi_trial_app/Payload/*.app
+      - name: The planner's check
+        if: always()
+        run: OUT=out lab/valdi-app/ios/planner.sh /tmp/planner_app/Payload/*.app
       - if: always()
         run: node lab/valdi-app/verdict.mjs out ios | tee out/verdict.jsonl || true
       - if: always()

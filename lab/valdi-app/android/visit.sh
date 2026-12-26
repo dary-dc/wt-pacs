@@ -12,10 +12,18 @@ adb shell run-as "$PKG" rm -rf files/trial
 adb logcat -c
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 > /dev/null
 sleep 12
+keep() {
+  adb shell run-as "$PKG" tar -cf - -C files trial | tar -xf - -C "$OUT" || true
+  adb logcat -d | grep -E "valdi-trial|AndroidRuntime|FATAL" > "$OUT/script.log" || true
+}
+trap keep EXIT
 
 step() { echo "$(date -u +%H:%M:%S) $*" >> "$OUT/steps.txt"; sleep "${PAUSE:-3}"; }
 # The centre of the node whose text is $1, or of its parent with --parent, from a fresh accessibility dump.
-at() { adb shell uiautomator dump /sdcard/ui.xml > /dev/null && adb shell cat /sdcard/ui.xml | python3 "$HERE/../at.py" android "$@"; }
+at() {
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null && adb shell cat /sdcard/ui.xml > "$OUT/ui.xml"
+  python3 "$HERE/../at.py" android "$@" < "$OUT/ui.xml"
+}
 
 adb exec-out screencap -p > "$OUT/1-launched.png"
 read -r x0 y0 x1 y1 <<< "$(at drag --box)"
@@ -42,6 +50,3 @@ read -r tx ty <<< "$(at Rotate)"
 adb shell input tap "$tx" "$ty"
 PAUSE=6 step "tapped Rotate again"
 adb exec-out screencap -p > "$OUT/6-back.png"
-adb shell run-as "$PKG" tar -cf - -C files trial | tar -xf - -C "$OUT"
-adb logcat -d | grep -E "valdi-trial|AndroidRuntime|FATAL" > "$OUT/script.log" || true
-ls "$OUT/trial"
