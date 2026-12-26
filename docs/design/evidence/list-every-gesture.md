@@ -308,3 +308,64 @@ new only      at 11…19:  24 25 26 27 28 29 · 30 · 31 · 32 · 33 · 34 · 35
 less arriving at 19:  19 20 18 21 22 23 24 25 26 16 …   (17, arriving, left out)
               lands 17 (begun) then 19:  1.75 Tf
 ```
+
+## 10 · The gestures' trial (pre-registered 2026-12-26, before any counted row)
+
+*Decides:* whether §8's verdict (the whole list; new only rejected; less arriving only if a begun frame is finished)
+holds on the product's viewer and transport, and whether the whole list costs anything at a normal scroll. Outcomes:
+(a) §7's predictions hold: the list design sends the **whole** list; (b) whole is refuted on a cell: that cell names what
+the design must change before the list is adopted; (c) new only or less arriving beats whole at a stop: §8 is retracted
+in place and the run's winner goes to the proposal. Written by the session that runs it; the rig and the arms were
+built by others but for new only's page key and the cells below.
+
+**Rig.** `lab/want-message/run.mjs` (from `claude/list-bounded` `c140423ad`, every arm loading the lab levers), headless
+Chromium, the TS client, one 4-core cloud container, the userspace relay at 20 Mbit/s each way, no loss, links r40 and r150
+(round trips 40 and 150 ms). Fixture `dbts_b1`: 50 padded frames of 2.08–2.20 MB, Tf about 0.86 s at 20 Mbit/s, so the
+round trip is 0.05 Tf (r40) and 0.17 Tf (r150): §7's short round trip at two values; the 4 Tf case needs small frames and
+is not run (it is §2's model only). Every gesture starts 3 s after the opening fill, frames 0–15 held.
+
+**Arms** (page key; server):
+* **S**, what ships as built: today's asks at depth 4; the server with no lever.
+* **A4**, the same asks on `bbr-bound` (the bounded trial's arm): §7 cell 2's "ships on the bounded server".
+* **W**, whole (`wantOnWire: true`); **LA**, less arriving (`"lessArriving"`); **N**, new only (`"newOnly"`, built here:
+  a list names only what no earlier list of the session named and has not landed, and a want with nothing new sends
+  none; `downloader.test.mjs`, mutated twice). All three on the bounded trial's LR server: `--want-skips-open --congestion
+  bbr-bound --begin-under-cwnd --rank-by-want --reset-unwanted` (§1's rules 3–5 and the bounded trial's best order).
+  **N's limit, named:** that server replaces its walk with each newer list (`planner.rs`, a want replaces the last walk),
+  so a frame named only by an older list is never served; §2's model kept every list's frames. N here is new only on a
+  server that keeps none, run for behaviour; its numbers are an upper bound on the model's new only, not a measure of it.
+
+**Cells** (`run.mjs` `CELLS`; a step of 215 ms is a quarter of Tf):
+* **NORMAL**: 0 to 12 a step at a time, each waited for, then 100 ms: a normal scroll inside held frames (§7 cell 1).
+* **RUN**: 0 to 24 at 215 ms a step, the stop's wait at 24 (§7 cell 2, §3's run-to-19 at its pace).
+* **FLICK**: 0 to 24 at 16 ms a step, 60 Hz (§7 cells 2 and 4).
+* **JUMPS**: 30, then a short jump back to 25, then forward to 35, each waited for (§7 cell 2's short jumps).
+* **TURN**: 0 to 24 at 215 ms, then back down to 17 at 215 ms; the stop's wait at 17.
+
+**Sets**, each interleaved by `lab/order.mjs` (seeded by round), every set's rows pushed as they land:
+1. `ARMS=S,A4,W,LA,N CELLS=RUN,FLICK,JUMPS LINKS=r40,r150 RUNS=4 STEP_MS=15000` → `rows/gestures.jsonl`.
+2. `ARMS=S,W,LA CELLS=NORMAL,TURN LINKS=r40,r150 RUNS=4` → `rows/gestures-normal.jsonl`.
+3. `ARMS=S,W CELLS=FLICK LINKS=r40,r40-thin RUNS=4` → `rows/gestures-thin.jsonl`; `r40-thin` is r40 with 256 kbit/s up.
+4. `WS=1 ARMS=S,W CELLS=RUN,JUMPS LINKS=r40,r150 RUNS=1` → `rows/gestures-ws.jsonl`: the WebSocket client, for behaviour.
+
+**Measures.** The stop's wait (the last step's, from its input to its frame shown; for JUMPS each step); bytes up (the
+page's messages, `telemetry.sent`); on the thin link also the relay's client→server tally; **frames for nothing**: frames
+whose last byte landed after the gestures began, never shown, between the gesture's first and last positions (passed
+over), with their bytes; frames twice (the server's `frames_twice`). Medians by arm, link and cell; a VOID visit (the
+relay's lateness rule) is kept and reported, not counted; a step not shown in `STEP_MS` is reported as a miss at that cap.
+
+**Predictions and what refutes them** (§7, mapped):
+1. NORMAL: W ties S within 5 % on the stop's wait (or within 17 ms, one display frame, as the waits are a few ms) and
+   on bytes down; W's bytes up below S's. *Refuted* by W over 1.05 × S and more than 17 ms over it.
+2. RUN, FLICK, JUMPS: N over 3 × W's stop wait; W at most RTT + 2 Tf (one begun frame ahead: 1.8 s at r40, 1.9 s at r150);
+   S up to 3 Tf over W. *Refuted* by N within 1.5 × W, or by S over 1.10 × A4 at the stop.
+3. Less arriving on a server that pauses a begun frame (this one): LA at least W's wait in every cell, and over W + 3 Tf
+   in some visit of RUN, FLICK or TURN (§4). *Refuted* by LA under 0.90 × W on any cell's median, or by no LA visit over
+   W's median + 3 Tf.
+4. Thin upstream: W's page bytes up during FLICK under 80 kbit/s; W's stop wait on r40-thin not over 1.10 × W on r40.
+5. WebSocket: W at or ahead of S on RUN and JUMPS at both links (behaviour, one round, no ratio claimed).
+
+**Not run here, named.** §7 cell 3 (a begun frame raised, not raised, finished): the server has no lever to keep a begun
+frame's rank or to finish it, and building two is a server change of its own (appended as its own row). The 4 Tf round
+trip. Anything on a phone: every number here is a cloud container's, between arms interleaved on it, and no wait is a
+reader's on a phone.
