@@ -58,8 +58,9 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   named lines; noticing in the first version). Owed: the fix's review; the S23's kit for the loopback link.
 * **The page kept whole, built once on Android** (2026-12-26): [`../app/evidence/page-whole-android.md`](../app/evidence/page-whole-android.md),
   `lab/loopback-relay` as a library and `lab/page-whole/android`, the emulator and this container, behaviour only,
-  workflow `page-whole-android`; `claude/page-whole-android`, draft PR 966 into `claude/page-kept-whole`. Owed: its blind
-  review; the S23.
+  workflow `page-whole-android`; `claude/page-whole-android`, draft PR 966 into `claude/page-kept-whole`. The return's
+  fix (12-26, run 51915619804): the relay ends the page's session at the loss; no failed ask, the wait unchanged. Owed:
+  its blind review and that fix's; the connection ready at the return (queued); the S23.
 * **The page untouched, its bytes on our own connection** (2026-12-25): [`../app/evidence/page-through-our-proxy.md`](../app/evidence/page-through-our-proxy.md),
   the web view's proxy to `lab/page-relay`, the emulator and the iOS 26.5 simulator, behaviour only, workflow
   `page-through-our-proxy`; PR 909. Reviewed: the server end's address and safety lines corrected in place

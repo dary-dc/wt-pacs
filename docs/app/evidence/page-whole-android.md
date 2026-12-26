@@ -178,6 +178,37 @@ heard; the rule drops only what reaches the server's port, so the server's retra
 first try here closed at 45.2 s, past the 45 s first written: the bound was raised before any counted run); its
 mutant is the same `sed`.
 
+### Results (measured, run 51915619804 at `2f5a990f4`, 2026-12-26)
+
+Fixtures as §The app on the emulator: `dbts_a1`, one API 36 x86_64 emulator (`BE2A.250530.026.F3`), WebView
+133.0.6943.137, one `ubuntu-24.04` runner; the `return` visit, 60 s at home, then slice 28 asked. Arms in the order run:
+fix, parent; parent, fix; parent, fix. Raw rows: `lab/page-whole/rows/return-51915619804/`. Behaviour and an order
+between arms on that runner; no time is a phone's.
+
+| arm | round 1 | round 2 | round 3 | the relay's log |
+| --- | --- | --- | --- | --- |
+| fix | 1555 ms | 1469 ms | 1534 ms | `ended: connection lost: timed out` 45.1 s after the page's last ask (3 of 3), **in the background**; the next session opened only at the return's ask, 16.5 to 16.7 s later; the ask on it alone |
+| parent | 1470 ms | 1512 ms | 2022 ms | the ask on the old session at the return, the loss read in the same millisecond, a new session 0.6 to 0.8 s later, the ask again on it |
+
+**F1 holds, and further than predicted:** the connection did not wait for the thaw. It ended while the app sat at home,
+about 45 s after the page's last ask, as on the host (`lost-ends-the-session`, 45.0 s; the host check and its mutant:
+`lab/page-whole/rows/relay-host-return-fix/`, and 10 of 10 on the runner). So the app's process ran in the background and
+its pings went unanswered (*derived* from the log; why the emulator's network stopped answering a backgrounded app is
+not read here). The failed ask is gone in 3 of 3.
+
+**F2 is refuted.** The fix's times (median 1534 ms) are not below the parent's (median 1512 ms): above it in round 1,
+below in rounds 2 and 3. What the reader waits for at the return is not the failed ask (it cost the parent 0.6 to
+0.8 s of the page's own re-dial, by the log) but the new connection: in the fix's round 1, 0.24 s from the session's open
+to the ask on QUIC, then 0.87 s to the frame's arrival from the server, on a connection with no history (*derived*:
+which part of that 0.87 s is the new connection's congestion window is not split here). The change visits' 156 to
+465 ms asked slices of another size, after a change that left the page awake; they are not this case's bound.
+
+*Verdict, with its scope.* On one emulator: the relay now tells the page its connection is gone when it goes, so the
+page's state is true and no ask is sent into a dead connection; it does not shorten the return. The return costs a
+dial and a first frame on a fresh connection, about 1.5 s here, with either relay. What would shorten it is a
+connection ready before the ask (dialled at the return, or kept alive in the background); both are a fix of their own
+and a phone's measurement, not this one's.
+
 ## Verdict, with its scope
 
 **The list holds; the Kotlin count holds; the shared Rust is 1.29 × its estimate, past the 1.25 × this page set.**
@@ -213,4 +244,6 @@ It is a little bigger than counted: about 370 lines of shared Rust instead of 28
 
 Two things were wrong and are dealt with. A connection left quiet for 30 seconds died; it now sends a small ping every
 15 seconds. And after the app sat in the background, the first picture asked for waited about 1.5 to 2 seconds for a
-new connection; a fix for that is queued. Nothing ran on a real phone: the S23 is next.
+new connection. A first fix made the inside of the app notice the lost connection at once, so nothing is asked into a
+dead line; it did not make that wait shorter, because the wait is the new connection itself. Making it shorter needs
+the connection ready before the reader asks, which is the next fix. Nothing ran on a real phone: the S23 is next.
