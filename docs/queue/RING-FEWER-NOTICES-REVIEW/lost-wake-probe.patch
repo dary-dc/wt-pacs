@@ -1,0 +1,31 @@
+diff --git a/lab/viewer-shell/android/carrier/src/lib.rs b/lab/viewer-shell/android/carrier/src/lib.rs
+index 88b63572c..bcb71d0b3 100644
+--- a/lab/viewer-shell/android/carrier/src/lib.rs
++++ b/lab/viewer-shell/android/carrier/src/lib.rs
+@@ -746,6 +746,26 @@ mod tests {
+         assert_eq!([record(0), record(1)], [[7, 0, 8], [7, 0, 1008]]);
+     }
+ 
++    /// Review probe: a reader stopped while its wake waits on a full channel leaves the page asleep and unwoken.
++    #[tokio::test]
++    async fn review_probe_a_wake_lost_to_a_stopped_reader() {
++        let (_memory, ring) = ring(1 << 20);
++        let (_words, j) = journal(8);
++        let ring = Arc::new(ring.with_journal(j));
++        ring.journal.as_ref().unwrap().word(ASLEEP).store(1, SeqCst);
++        let (tx, mut rx) = mpsc::channel(1);
++        tx.send(ToPage::Text("queued".into())).await.unwrap();
++        let wire = envelope(4, &[4u8; 50]);
++        let r = ring.clone();
++        let reader = tokio::spawn(async move { read_envelope(&mut &wire[..], Some(&r), 0, &tx).await });
++        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
++        reader.abort();
++        let _ = reader.await;
++        assert_eq!(told(&mut rx), ["queued"], "no wake reached the page");
++        let j = ring.journal.as_ref().unwrap();
++        assert_eq!(j.try_tell(1, 0, 8), Some(false), "the next record posts no wake either: the page sleeps for good");
++    }
++
+     /// The dial's opening ask becomes the FoD message raw QUIC sends behind its handshake.
+     #[test]
+     fn the_opening_ask_is_a_fod_message() {
