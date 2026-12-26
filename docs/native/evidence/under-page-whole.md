@@ -474,5 +474,34 @@ survives, or a visit that passed there fails on what it checks. The notes say wh
 (the close after the first writes, this fix's path) or `view dial failed` (the close before them, §A session that
 fails its first asks'); a mutant that survives with only the latter did not reach the path.
 
-**Results.** Owed: the run.
+**Results** (*measured*, behaviour only), CI 51957149569 at `2fd45af2b` (the code `0d3521e92`'s), 3 rounds; protocol
+pushed at `0d3521e92`, before it. Rows: [`under-page-whole/android-accept-close-run-51957149569-2fd45af2b/`](under-page-whole/android-accept-close-run-51957149569-2fd45af2b/).
+Fixtures and their limits as §Results: the same series (56 frames), one Android 36 emulator on a standard Linux runner,
+loopback servers; a runner's times, never a phone's. The run's job ended failed on the verdict's exit, as every run before
+(`ended`, `dead-ask` below).
+
+| Android visit | at `1ef30245d` | here |
+| --- | --- | --- |
+| `refused` (new) | — | 3 of 3: 10 dials in 10 s each round, about 1.005 s apart (first at 5–21 ms), all `view ended` (closed after the first writes), none `view dial failed`, no frame landed |
+| `wait-on-writes` (mutant, new) | — | killed: 2 037 dials in 10 s, 2–10 ms apart, all `view ended` |
+| `whole`, `on-demand`, `exact-down` | 3 of 3 | 3 of 3 |
+| `change` | 2 of 3 | 3 of 3 (Wi-Fi off inside each fill) |
+| `ended` | failed 3 of 3, no ask met the ended session | the same; round 3 the close unheard, fill whole at 32 s on the idle timeout |
+| `opaque`, `drop`, `dial-awaited` (mutants) | killed | killed |
+| `unwired` (mutant) | killed | survived, Wi-Fi off inside the fill (1.52 s, fill whole at 2.21 s, longest gap 0.34 s): as at the review's rerun, its kill is by chance |
+| `dead-ask` (mutant) | survived | the same |
+
+**The prediction holds.** Every close was heard after the first writes, so each dial took this fix's path and none the
+older one's; the fix dials once a second, the mutant at handshake rate, two hundred times as often. No visit that passed
+at `1ef30245d` failed; `unwired`'s survival is the timing the review found (m3), not this code's (it sends no network news).
+
+**Verdict** (scope as above): a server that accepts each session and closes it is dialled once a second, not in a spin,
+by the view; the exact series takes the same wait by the same code, *by reading*, no visit refusing its series. *Not
+shown*: iOS (no run, the same `whole.rs`); the 1 s on a phone.
+
+**For the owner, in plain words.** When our server cannot find the series a reader asked for, it accepts the connection
+and hangs up. The app used to call straight back, a couple of hundred times a second, for as long as it was waiting on
+pictures: a waste of battery and of the server's time. Now it waits a second before calling again unless the last
+connection actually delivered something. On the emulator, against such a server, the app called 10 times in 10 seconds;
+the old behaviour, put back on purpose, called over 2 000 times. Nothing else in the emulator check changed.
 
