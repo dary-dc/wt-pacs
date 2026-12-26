@@ -133,6 +133,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | REACT-NATIVE-RUNS-THE-PAGE-FIX-REVIEW | 12-26 18:03 | REACT-NATIVE-RUNS-THE-PAGE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
 | REACT-NATIVE-RUNS-THE-PAGE-TRIAL (the app-routes session, 12-26: the page's own modules inside React Native, no web view) | 12-26 17:20 | WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW done, REACT-NATIVE-RUNS-THE-PAGE-REVIEW done | `lab/shells/react-native-page` and a Results section on `claude/react-native-runs-the-page`, its PR updated; CI on a new workflow | 12-30 04:00 |
 | REACT-NATIVE-RUNS-THE-PAGE-TRIAL-REVIEW | 12-27 00:00 | REACT-NATIVE-RUNS-THE-PAGE-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
+| NATIVE-REDIAL-ASKS-OWED-FIX (appended by REACT-NATIVE-RUNS-THE-PAGE-TRIAL, 12-26: `client/native`'s `sessions` redials after an idle timeout with the view's last want, delivered frames included; a fill sent 4× over) | 12-26 23:45 | — | `claude/native-redial-owed` from `claude/release-v0`, a draft PR into it | 12-29 12:00 |
+| NATIVE-REDIAL-ASKS-OWED-FIX-REVIEW (appended by REACT-NATIVE-RUNS-THE-PAGE-TRIAL, 12-26) | 12-26 23:45 | NATIVE-REDIAL-ASKS-OWED-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | APP-FEATURES-BY-THEORY (the app-routes session, 12-26: for every feature and every way to build the app: can it work, by the documents, and how) | 12-26 17:05 | — | `docs/app/evidence/features-by-theory.md` on `claude/app-features-by-theory` from `claude/app-docs-gather`, a draft PR into it; reading only, nothing run | 12-28 12:00 |
 | APP-FEATURES-BY-THEORY-REVIEW | 12-26 17:05 | APP-FEATURES-BY-THEORY done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
 | APP-PIECES-OF-WORK (the app-routes session, 12-26: what has to be built, replaced and kept in step in each way, in place of line counts) | 12-26 17:05 | — | `docs/app/evidence/pieces-of-work.md` on `claude/app-pieces-of-work` from `claude/app-docs-gather`, a draft PR into it; reading only | 12-28 12:00 |
@@ -12745,6 +12747,26 @@ Blind, §Reviews: each finding's fix opened at its source; nothing else of the p
 ### REACT-NATIVE-RUNS-THE-PAGE-TRIAL-REVIEW (2026-12-26)
 
 Blind, §Reviews: the diff of each module against `client/`; no web view in the built app, read in the app; the mutants redone.
+
+### NATIVE-REDIAL-ASKS-OWED-FIX (appended by REACT-NATIVE-RUNS-THE-PAGE-TRIAL, 2026-12-26)
+
+*Found* (*measured*, run 52020444626 at `334706678` on `claude/react-native-runs-the-page`, both systems, rows under
+`docs/app/evidence/react-native-runs-the-page/`): with the page's store giving `client/native::view::sessions` its want,
+each of the 56 frames was delivered 4 times (224, 209 and 224 deliveries in three counted runs). The server's log shows
+why: a session idle after the fill ends by timeout ("connection lost: timed out", about 32 s apart), `sessions` dials
+again because the want is not empty, and the new session's `download` asks every frame of the view's last want, which
+the store does not resend as frames arrive (its contract: what is owed stays owed; the page's `downloader.js` drops
+what it delivered). The network pays a whole fill again for each redial. `lab/rn-app/core` has the same seam.
+*Plan, the simplest form.* `sessions` keeps the frames it delivered and gives each new session the want less them, so
+no view has to; nothing else in `download` or `Asking` changes. The trial core's own stand-in (`lab/shells/react-native-page/core/rust`,
+its want edited in place by `collect`, `e0e8a17df`) is removed in the same change. *Checked by* a test: a session ended
+after its frames arrived is dialled again and asks none of them (fails on the release's tip, and on a mutant that keeps
+the delivered set empty); the view's tests unchanged. Bytes quoted as sent per byte needed before and after.
+
+### NATIVE-REDIAL-ASKS-OWED-FIX-REVIEW (2026-12-26)
+
+Blind, §Reviews: the test read against `sessions` and `download`, run on the tip and on the fix, its mutant redone; a
+new want after a redial still asks what it names.
 
 ### PAGE-WHOLE-PHONE-PREBUILT (the app-routes session, 2026-12-26)
 
