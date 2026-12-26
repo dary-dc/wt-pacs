@@ -166,9 +166,7 @@ async fn relay(session: u64, tcp: TcpStream, shared: Arc<Shared>) -> Result<&'st
     let mut changed = shared.network.subscribe();
     let network = *changed.borrow_and_update();
     let carried = async {
-        if shared.udp_dropped.lock().unwrap().contains(&network) {
-            tokio::spawn(probe(session, shared.clone(), network));
-        } else {
+        if !shared.udp_dropped.lock().unwrap().contains(&network) {
             match tokio::time::timeout(QUIC_DEADLINE, dial(&shared)?).await {
                 Ok(Ok(connection)) => return over_quic(session, page, connection, ask).await,
                 Ok(Err(err)) => note(session, format_args!("QUIC refused: {err}")),
@@ -182,6 +180,9 @@ async fn relay(session: u64, tcp: TcpStream, shared: Arc<Shared>) -> Result<&'st
                     );
                 }
             }
+        }
+        if shared.udp_dropped.lock().unwrap().contains(&network) {
+            tokio::spawn(probe(session, shared.clone(), network));
         }
         over_websocket(session, page, &shared.upstream, ask).await
     };
@@ -197,7 +198,7 @@ fn dial(shared: &Shared) -> Result<quinn::Connecting> {
     Ok(endpoint.connect_with(client_config(upstream)?, upstream.addr, &upstream.name)?)
 }
 
-/// One QUIC dial beside a session the memory sent over TCP, as the browser's: docs/app/evidence/page-whole-android.md.
+/// One QUIC dial beside a session over TCP on a network the memory holds, as the browser's: docs/app/evidence/page-whole-android.md.
 async fn probe(session: u64, shared: Arc<Shared>, network: u64) {
     let Ok(connecting) = dial(&shared) else {
         return;

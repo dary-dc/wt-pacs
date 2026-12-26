@@ -2,7 +2,8 @@
 # The relay's own checks of docs/app/evidence/page-whole-android.md §Protocol, on this host, rows to
 # OUT/relay-checks.jsonl: the key at its door; a fill over QUIC, then 40 s quiet and one more ask on that session; a
 # fill, then the server's UDP dropped and the page's socket closed by the relay unasked; a fill with the server's UDP
-# dropped, three times (the later ones remember), then passed (QUIC again); the web's roots refusing the lab's certificate.
+# dropped, three times (the later ones remember), then passed (QUIC again); one handshake past the deadline (the server
+# paused across it), the next session over QUIC; the web's roots refusing the lab's certificate.
 # Exits 1 if any check fails.
 #   lab/page-whole/relay_checks.sh OUT    root (iptables); series-server and loopback-relay built --release; node 22
 set -euo pipefail
@@ -17,14 +18,15 @@ FRAMES=64
 SPORT=$((30000 + RANDOM % 10000))
 RULE=(INPUT -p udp --dport "$SPORT" -j DROP)
 PIDS=()
-trap 'kill "${PIDS[@]}" 2>/dev/null || true; iptables -D "${RULE[@]}" 2>/dev/null || true' EXIT
+trap 'kill -CONT "${PIDS[@]}" 2>/dev/null; kill "${PIDS[@]}" 2>/dev/null || true; iptables -D "${RULE[@]}" 2>/dev/null || true' EXIT
 failed=0
 
 OUT_ROOT="$T" NAME=relay BYTES=262144 FRAMES=$FRAMES lab/scripts/gen_live_cell_fixture.sh >/dev/null
 make_test_cert "$T"
 "$BIN/series-server" --port "$SPORT" --series "$T/relay/relay.sbnd" --raw-quic --websocket \
   --cert-pem "$T/cert.pem" --key-pem "$T/key.pem" > "$OUT/server.log" 2>&1 &
-PIDS+=($!)
+SERVER=$!
+PIDS+=($SERVER)
 until grep -q '^cert_sha256=' "$OUT/server.log"; do sleep 0.2; done
 
 # Starts a relay (its arguments after --server), sets URL to the ws_url it prints; its log is OUT/relay-$1.log.
@@ -91,11 +93,24 @@ done
 asked=$(grep -c 'no QUIC answer' "$OUT/relay-dropped.log" || true)
 row udp-dropped-asked-once "$([[ $asked == 1 ]] && echo true || echo false)" "$asked"
 iptables -D "${RULE[@]}"
-# The fourth session still goes over TCP and dials QUIC beside it; its answer sends the fifth over QUIC.
+# The dial beside the fourth session (or the third's, if its retransmit lands after the rule went) sends the fifth over QUIC.
 fill "$URL" $FRAMES >/dev/null
-got=$(fill "$URL" $FRAMES)
 tcp=$(grep -c "over the server's WebSocket" "$OUT/relay-dropped.log" || true)
-row udp-passed-back-to-quic "$([[ $got == *"$sha"* && $tcp == 4 ]] && echo true || echo false)" "$got"
+got=$(fill "$URL" $FRAMES)
+after=$(grep -c "over the server's WebSocket" "$OUT/relay-dropped.log" || true)
+row udp-passed-back-to-quic "$([[ $got == *"$sha"* && $after == "$tcp" ]] && echo true || echo false)" "$got"
+
+relay slow --cert-sha256 "$CERT_HASH"
+# Paused, the server holds the dial's packets unread past the deadline; resumed at the miss, it answers the dial beside it.
+kill -STOP "$SERVER"
+fill "$URL" $FRAMES > "$T/slow.json" &
+until grep -q 'no QUIC answer' "$OUT/relay-slow.log"; do sleep 0.1; done
+kill -CONT "$SERVER"
+wait $! || true
+for _ in $(seq 50); do grep -q 'QUIC answered beside it' "$OUT/relay-slow.log" && break; sleep 0.1; done
+got=$(fill "$URL" $FRAMES)
+tcp=$(grep -c "over the server's WebSocket" "$OUT/relay-slow.log" || true)
+row slow-handshake-next-over-quic "$([[ $(cat "$T/slow.json") == *"$sha"* && $got == *"$sha"* && $tcp == 1 ]] && echo true || echo false)" "$got"
 
 relay roots
 got=$(fill "$URL" $FRAMES)
