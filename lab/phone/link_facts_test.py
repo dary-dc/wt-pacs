@@ -51,6 +51,7 @@ class Rule(unittest.TestCase):
                          [True, False, False, False, False])
         self.assertEqual([f.may_skip(event(m + 15.9, min_ms=m)) for m in (200, 300)], [True, True])
         self.assertFalse(f.may_skip(event(216, min_ms=200)), "the 16 ms ceiling, not min / 8 = 25 ms")
+        self.assertFalse(f.may_skip(event(3, min_ms=0)), "an unset min RTT, though 3 ms is under the 4 ms floor")
 
     def test_a_queue_met_is_q_star_or_more(self):
         self.assertEqual([f.met_queue(e) for e in (event(45), event(44.9), event(80, min_ms=0))], [True, False, False])
@@ -73,6 +74,7 @@ class Round(unittest.TestCase):
         events = [event(41, lost=1200), event(41, lost=1200), event(41, lost=1700), event(41, lost=5000)]
         self.assertEqual(f.within_bound(rows, events), [True, True, False, True])
         self.assertEqual(f.within_bound([cc(0, lost=5000)], [event(41, lost=100)]), [None])
+        self.assertEqual(f.within_bound([cc(0), cc(10, lost=2000)], [event(41, lost=2000)]), [True], "2 % exactly is within")
 
 
 class Falls(unittest.TestCase):
@@ -117,6 +119,11 @@ class Quiet(unittest.TestCase):
         self.assertEqual(out["wakes, ms over min RTT"]["max"], 30.0)
         self.assertEqual((out["q*, ms (derived: the read sessions' median min RTT)"], out["W, ms (derived: 12 000 B ÷ the half's median fill rate)"]), (5.0, 5.0))
 
+    def test_a_gap_of_exactly_100_ms_is_not_a_wake(self):
+        """The page's wake is a row more than 100 ms after its connection's last."""
+        out = f.fact_3(self.read_open([cc(0, rtt_ms=42), cc(100, rtt_ms=44)]), 2.4e6)
+        self.assertEqual(out["quiet samples, ms over min RTT"]["n"], 2)
+
     def test_the_outcome_follows_the_pages_thresholds(self):
         def outcome(noise_ms):
             rows = [cc(0, rtt_ms=40)] + [cc(k * 10, rtt_ms=40 + noise_ms) for k in range(1, 10)]
@@ -129,6 +136,12 @@ class Quiet(unittest.TestCase):
         out = f.fact_3(self.read_open(rows), 2.4e6)
         self.assertAlmostEqual(out["windows whose minimum is over min + q* + W"], 1 / 3)
         self.assertEqual(out["outcome"], "does not hold")
+
+    def test_a_quarter_of_windows_exactly_is_not_more_than_a_quarter(self):
+        rows = [cc(k * 50, rtt_ms=41) for k in range(600)] + [cc(30_000 + k * 50, rtt_ms=52) for k in range(200)]
+        out = f.fact_3(self.read_open(rows), 2.4e6)
+        self.assertEqual(out["windows whose minimum is over min + q* + W"], 0.25)
+        self.assertEqual(out["outcome"], "between q* + W and 2 q* + W")
 
     def test_rows_without_in_flight_at_send_owe_fact_3(self):
         self.assertIn("owed", f.fact_3(self.read_open([cc(0, b13=True)]), 1e6))
