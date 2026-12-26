@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 10:03 UTC
-heartbeat: 2026-12-26 10:03 UTC
+heartbeat: 2026-12-26 10:09 UTC
 by: qRSLYaEF
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or fix rows; not merged.
 
 ## Resume
 
+2026-12-26 10:09 UTC: 10:25 UTC: claim rerun (pass at c5908dd32 35.0 s; c86961e9b fails TimedOut), mutants redone (line out fails; 31 s fails; 29 s passes), quinn 0.11.19 quotes and lines hold, files read. Next: scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/NATIVE-CLIENT-LONG-READ-REVIEW/gate.log on review-ncl (c5908dd32), scratch merge into release-v0 for the line-doc size step, findings.md
 2026-12-26 10:03 UTC: claimed. Next: the brief.
 
 ## Result
