@@ -1,0 +1,34 @@
+2026-12-26T06:18:12Z
+  *APP* UID 99008 ProcessRecord{de08783 7355:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a216i8}
+    oom adj: max=1001 curRaw=701 setRaw=701 cur=701 set=701
+    curProcState=15 mRepProcState=15 setProcState=15 lastStateTime=-11s290ms
+    cached=false empty=false
+    hasPendingCompaction=false    isFreezeExempt=false isPendingFreeze=false isFrozen=false
+  *APP* UID 10216 ProcessRecord{7de53d2 7329:net.wtpacs.viewershell/u0a216}
+    oom adj: max=1001 curRaw=700 setRaw=700 cur=700 set=700
+    curProcState=15 mRepProcState=15 setProcState=15 lastStateTime=-11s291ms
+    cached=false empty=false
+    hasPendingCompaction=false    isFreezeExempt=false isPendingFreeze=false isFrozen=false
+        cached=false empty=false hasAboveClient=false
+        cached=false empty=false hasAboveClient=false
+   4: 0100007F:C126 0100007F:B7FC 01 00000000:00000000 00:00000000 00000000 10216        0 43729 1 0000000000000000 21 4 0 10 -1                     
+   6: 0100007F:C116 0100007F:B7FC 06 00000000:00000000 03:00000EE4 00000000     0        0 0 3 0000000000000000                                      
+   0: 00000000000000000000000000000000:B7FC 00000000000000000000000000000000:0000 0A 00000000:00000000 00:00000000 00000000  2000        0 43023 1 0000000000000000 100 0 0 10 0
+  21: 0000000000000000FFFF00000100007F:B7FC 0000000000000000FFFF00000100007F:C126 01 00000000:00000000 00:00000000 00000000  2000        0 44381 1 0000000000000000 20 4 29 18 18
+  60: 0000000000000000FFFF00000100007F:B7FC 0000000000000000FFFF00000100007F:C078 06 00000000:00000000 03:00000E59 00000000     0        0 0 3 0000000000000000
+2026-12-26T06:28:00Z
+  *APP* UID 99008 ProcessRecord{de08783 7355:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a216i8}
+    oom adj: max=1001 curRaw=910 setRaw=910 cur=910 set=910
+    curProcState=15 mRepProcState=15 setProcState=15 lastStateTime=-9m59s336ms
+    cached=true empty=false
+    hasPendingCompaction=false    isFreezeExempt=false isPendingFreeze=false isFrozen=true
+  *APP* UID 10216 ProcessRecord{7de53d2 7329:net.wtpacs.viewershell/u0a216}
+    oom adj: max=1001 curRaw=900 setRaw=900 cur=900 set=900
+    curProcState=15 mRepProcState=15 setProcState=15 lastStateTime=-9m59s336ms
+    cached=true empty=false
+    hasPendingCompaction=false    isFreezeExempt=false isPendingFreeze=false isFrozen=true
+        cached=true empty=false hasAboveClient=false
+        cached=true empty=false hasAboveClient=false
+   3: 0100007F:C126 0100007F:B7FC 01 00000000:00000000 00:00000000 00000000 10216        0 43729 1 0000000000000000 21 4 0 10 -1                     
+   0: 00000000000000000000000000000000:B7FC 00000000000000000000000000000000:0000 0A 00000000:00000000 00:00000000 00000000  2000        0 43023 1 0000000000000000 100 0 0 10 0
+   3: 0000000000000000FFFF00000100007F:B7FC 0000000000000000FFFF00000100007F:C126 01 00000000:00000000 00:00000000 00000000  2000        0 44381 1 0000000000000000 20 4 29 18 18

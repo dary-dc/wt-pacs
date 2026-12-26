@@ -1,0 +1,32 @@
+2026-12-26T05:53:33Z
+  *APP* UID 99001 ProcessRecord{55b6702 4874:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a216i1}
+    oom adj: max=1001 curRaw=1 setRaw=1 cur=1 set=1
+    curProcState=12 mRepProcState=12 setProcState=12 lastStateTime=-11s85ms
+    cached=false empty=false
+    hasPendingCompaction=false    isFreezeExempt=false isPendingFreeze=false isFrozen=false
+  *APP* UID 10216 ProcessRecord{ad6ecc4 4838:net.wtpacs.viewershell/u0a216}
+    oom adj: max=1001 curRaw=0 setRaw=0 cur=0 set=0
+    curProcState=12 mRepProcState=12 setProcState=12 lastStateTime=-21s511ms
+    cached=false empty=false
+    hasPendingCompaction=false    isFreezeExempt=false isPendingFreeze=false isFrozen=false
+        cached=false empty=false hasAboveClient=false
+        cached=false empty=false hasAboveClient=false
+  10: 0100007F:9916 0100007F:B7FC 01 00000000:00000000 00:00000000 00000000 10216        0 26106 1 0000000000000000 20 4 0 10 -1                     
+   0: 00000000000000000000000000000000:B7FC 00000000000000000000000000000000:0000 0A 00000000:00000000 00:00000000 00000000  2000        0 22995 1 0000000000000000 100 0 0 10 0
+  34: 0000000000000000FFFF00000100007F:B7FC 0000000000000000FFFF00000100007F:9916 01 00000000:00000000 00:00000000 00000000  2000        0 26108 1 0000000000000000 20 4 31 24 24
+2026-12-26T05:54:21Z
+  *APP* UID 99001 ProcessRecord{55b6702 4874:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a216i1}
+    oom adj: max=1001 curRaw=1 setRaw=1 cur=1 set=1
+    curProcState=12 mRepProcState=12 setProcState=12 lastStateTime=-59s129ms
+    cached=false empty=false
+    hasPendingCompaction=false    isFreezeExempt=false isPendingFreeze=false isFrozen=false
+  *APP* UID 10216 ProcessRecord{ad6ecc4 4838:net.wtpacs.viewershell/u0a216}
+    oom adj: max=1001 curRaw=0 setRaw=0 cur=0 set=0
+    curProcState=12 mRepProcState=12 setProcState=12 lastStateTime=-1m9s555ms
+    cached=false empty=false
+    hasPendingCompaction=false    isFreezeExempt=false isPendingFreeze=false isFrozen=false
+        cached=false empty=false hasAboveClient=false
+        cached=false empty=false hasAboveClient=false
+   8: 0100007F:9916 0100007F:B7FC 01 00000000:00000000 00:00000000 00000000 10216        0 26106 1 0000000000000000 20 4 0 10 -1                     
+   0: 00000000000000000000000000000000:B7FC 00000000000000000000000000000000:0000 0A 00000000:00000000 00:00000000 00000000  2000        0 22995 1 0000000000000000 100 0 0 10 0
+  10: 0000000000000000FFFF00000100007F:B7FC 0000000000000000FFFF00000100007F:9916 01 00000000:00000000 00:00000000 00000000  2000        0 26108 1 0000000000000000 20 4 31 24 24
