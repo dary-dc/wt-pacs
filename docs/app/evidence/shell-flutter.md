@@ -215,7 +215,7 @@ simulator (23C54), iPhone 16, Xcode 16.4, `macos-15`. Flutter 3.50.4, debug buil
   software GL, not Flutter; the page's own check counts any \|Δ\| above 0 as a difference.
 * **The QUIC client ran in the app.** Android: in every return visit the app's uid held one UDP socket and its inode was
   among the app's main process's descriptors (`pid … net.wtpacs.shell_flutter`); the web view's renderer runs under
-  another uid. iOS: the only process among the app's and WebKit's holding a UDP socket was the app's (`Runner`, the
+  an isolated uid of its own (*theory*: Android's WebView renderer is an isolated process; not read in this run). iOS: the only process among the app's and WebKit's holding a UDP socket was the app's (`Runner`, the
   Flutter app's process); no `com.apple.WebKit` process held one. The relay's log, written by the app's own stderr,
   names each session. *Prediction 3 holds.*
 * **Two ports.** The Flutter arm listens on two loopback ports beside the page's: the relay and, in a debug build, the
@@ -242,7 +242,8 @@ simulator (23C54), iPhone 16, Xcode 16.4, `macos-15`. Flutter 3.50.4, debug buil
   already builds; the plain Kotlin needed nothing (Gradle compiles every file of the folder). The plain shell's
   `Relay` keeps its package name, `net.wtpacs.pagewhole`, because the library's JNI entries are named for it.
 * **Flutter's defects met**: none. The platform view, the texture layer on Android and hybrid composition on iOS showed
-  the page and passed its gestures with no setting.
+  the page with no setting. The steps were the page's own events (`drive.js`), not touches: whether Flutter passes a
+  finger's touches to the web view as the plain shell's window does is **not run**.
 * **Not built**: `webview_flutter`. On iOS it cannot set the app's scheme (§2, its source); on Android it could carry
   the loopback page (§2), not run.
 
@@ -261,7 +262,8 @@ are not measured.
 The lab's `dbts_a1` (56 HTJ2K frames) from one server on the runner; the page and relay of `claude/page-whole-iphone`
 at `956fa267d`; UDP never dropped here (the plain shell's runs cover it, the relay unchanged). No phone; the emulator's
 "mobile data" is its emulated radio. iOS's network change is not run (a simulator has one path). Flutter's debug build
-only: a simulator runs no other, and the Android arm matched it. The readbacks see the page's canvas, not the screen.
+only: a simulator runs no other, and the Android arm matched it. The readbacks see the page's canvas, not the screen;
+the slider, wheel and asks are events made in the page, so no touch crossed Flutter's platform view.
 
 ## In plain words, for the owner
 
