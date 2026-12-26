@@ -8,7 +8,7 @@ Not merged (the row's table line).
 
 * **Tests rerun (measured, this container):** `cargo test` in `server/` with `--features lab-levers` (216 passed, 4
   ignored) and without (194 passed, 4 ignored); `scripts/comment_budget.sh` passes. CI on `cf33ad156`: gate (native),
-  gate (lab), parts and deploy green; gate (product) still running when read (04:58 UTC). The full `scripts/gate.sh` was
+  gate (lab), parts and deploy green; gate (product) still running when read (04:39 UTC). The full `scripts/gate.sh` was
   not run here (a review that does not merge).
 * **Mutants redone:** the evidence's twelve, by `mutants.py` against the module's and `tuning`'s tests
   (`mutants.txt`): all twelve caught, by the tests the evidence's table names. Nine more: five caught (no 4 ms floor,
