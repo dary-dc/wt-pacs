@@ -455,8 +455,8 @@ lever worth pulling, and a page where three of these cost tens of MB each is not
 **The wire buffer is a ring, not a frame's own.** `connect` sizes it —
 `decoders × perDecoder + 2`, the frames that can be between the wire and a decoder, a size 2, 8 and 16
 were measured against and nothing beat (the `opts.wireBuffers` override was removed on 2026-12-01) — and the session
-hands frames out of it. `decoder.js` transfers `bytes.buffer`
-back in its `done` or `failed` reply and this worker returns it with `session.releaseWireBuffer`,
+hands frames out of it. `decoder.js` transfers `bytes`, the frame's view of its buffer,
+back in its `done` or `failed` reply and this worker returns the buffer with `session.releaseWireBuffer`, after the cache's copy is taken,
 so a fill's peak is the pool rather than the series: **−19.2 MB [−20.9…−16.0] of renderer peak on
 an 87-frame 16-bit fill, 8 of 8 rounds**, −10.8 on the colour set, against a constant 3.1 MB the
 pool retains and no movement in the fill's clock
@@ -693,7 +693,7 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   and the transport file land, and refuses the series by name if, once they land, the file's `wt_url` is not the URL
   it dialled or the metadata is not what the link said; any other link opens as above ([`docs/client/evidence/open-dial-first.md`](../docs/client/evidence/open-dial-first.md)).
 * **Frames.** Decoded frames are kept in memory by index. Behind them the downloader keeps each frame's coded bytes
-  once its decode did not fail (`transport/cache.js`, *built 2026-12-01*,
+  once its decode did not fail, copied from the bytes its decoder hands back, so no copy is on the wait for the picture (`transport/cache.js`, *built 2026-12-01*,
   [`docs/client/evidence/cache-plan.md`](../docs/client/evidence/cache-plan.md) §11): a file a frame in OPFS, their
   XXH3-64 after them, memory where OPFS refuses; a frame it keeps is read and decoded again, never asked of the wire
   again, in this tab or a later one, and a kept copy that fails its XXH3 is dropped and asked once. Its key is the
