@@ -132,8 +132,8 @@ Read in order: the first row that applies decides, and N when none does.
 | **S** | each series is met by some arm | a design row: a distance by the series (the picture's height over the count, floor and ceiling from these rows), for the owner |
 | **N** | otherwise: a series no arm meets | the table goes to the owner as a trade; a speed-dependent step is a question for a later row, not built |
 
-The owner's rating of each block (*too slow*, *right*, *too twitchy*) decides nothing alone; when F and C both apply it picks
-between 16 and 4, and if it contradicts the outcome the result says so.
+The owner's rating of each block (*too slow*, *right*, *too twitchy*) decides nothing alone: F, or C if the rating prefers 4
+and 4 meets both bars; if it contradicts the outcome the result says so.
 
 ### 6.2 Predictions (*theory*) and what refutes them
 
@@ -178,10 +178,11 @@ trial's peak rate v (the most steps in any 250 ms, × 4), a series larger than i
   ```
 
   `arms.json` maps A, B and C to px and ports (8771, 8772, 8773 by letter, so a port says nothing of its px); the block prints
-  neither px. `$BIND` and `PAGE_ARGS` are the rest of the viewer driver's `dev-server.py` line (`lab/phone/run_test.mjs` at
-  `a684cfa5a`). **The session that sets up the sitting starts the three servers and does not open `arms.json`**; the owner
+  neither px. `$BIND` is the sitting host's address toward the phone; `PAGE_ARGS=(--series-dir "$SERIES_DIR")`, one origin serving
+  both series by id, `$SERIES_DIR` the directory `scripts/series-root.sh` wrote them to (with `--cert` and `--key` when the
+  page is on a named host), and no `--beacon`: `server/dev-server.py --help` has none. **The session that sets up the sitting starts the three servers and does not open `arms.json`**; the owner
   opens the origins by letter, rates by letter, and `arms.json` is read after the last rating.
-  Each page is opened `?telemetry=1`: the report's `steps` (`[atMs, frame, waitMs]`, one a slice the finger shows,
+  Each page is opened `?series=<id>&telemetry=1`: the report's `steps` (`[atMs, frame, waitMs]`, one a slice the finger shows,
   `client/viewer/telemetry.js`) are the rows. A report holds about 1 100 steps in 16 KiB; a block is about 400, so one
   visit a block, and its `stepsLeftOut` must be 0.
 
@@ -190,7 +191,7 @@ trial's peak rate v (the most steps in any 250 ms, × 4), a series larger than i
 A block is one arm on one series, one visit: open, wait for the fill's end (the status line reads `fill … ms`, not `filling`),
 then on the sheet's line:
 
-1. **Two strokes:** from slice 1, one stroke down, as you would to page through, and lift; then one up. Rest 3 s.
+1. **Two strokes:** from slice 1, one stroke down, as you would to page through, and lift; rest 3 s; then one up. Rest 3 s.
 2. **Six stops:** for each target, move until the number reads it, lift, and rest 3 s with the finger off the screen.
    A fumble (a wrong target, a tap that brings up the bar) is marked on the sheet and kept, flagged.
 3. §4's items 3 to 5, each pass or fail, then the rating.
@@ -201,8 +202,9 @@ whose count is not 8 (2 strokes, 6 stops) is flagged, matched by hand against th
 target (frames in `steps` count from 0, the number from 1). A stroke's **slices** are its steps.
 
 Two rounds; in each, the series and then the arms in a seeded order. Each round draws each series' six targets once, and
-its three arms get the same six in the same order. A target is drawn from the target slice before (the first from slice 1: near 2–5 slices
-away, mid 10–20, far 30 or more) and at least 8 slices from either end, so the clamp at the first and last slice (§4 item 3)
+its three arms get the same six in the same order. A target is drawn from the target slice before (near 2–5 slices away, mid 10–20, far 30
+or more; the first from slice 1, though the hand starts where the up stroke ended, so the first stop's band may be off, its
+room at least 8 either way) and at least 8 slices from either end, so the clamp at the first and last slice (§4 item 3)
 never hides an overshoot of up to 8, twice P2's widest; a far exists only from near either end (from slices 19–38 of `dbts_a1`'s
 9..48, none), so a draw that meets a band with no target is drawn again whole, the bands' counts kept. Seed `20261225-finger`;
 *room* is the slices past the target before the end, in the travel from the stop before:
