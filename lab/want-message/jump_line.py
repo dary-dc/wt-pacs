@@ -4,7 +4,8 @@
 
 ms after the gesture, medians over the counted visits (not void, no error): begun, opened, written, sent once, acked
 (the server's stamps), read (the page's last byte), shown; then what was ahead of it: frames begun before it whose
-last byte was sent once after it was written (`sent ahead`), frames it overtook, the relay's queued bytes at its begin.
+last byte was sent once after it was written (`sent ahead`), frames it overtook, the relay's queued bytes at its begin,
+the packets the relay dropped between its write and its read.
 """
 import json
 import statistics
@@ -41,11 +42,12 @@ def line(row, frame):
         if f["lastByte"]:
             landed.setdefault(f["i"], f["lastByte"])
     overtaken = sum(1 for i in before if landed.get(i, 0) > read)
+    dropped = sum(n for first, last, n, _ in row["drops"] if first <= read and last >= written)
     rel = lambda t: None if t is None else t - t0
     return {
         "wait": row["steps"][0], "begun": rel(begun[0]), "opened": rel(at["o"]), "written": rel(at["w"]),
         "sent": rel(at["s"]), "acked": rel(at["a"]), "read": rel(read), "unsent": begun[2], "cwnd": begun[3],
-        "queued": begun[4] if len(begun) > 4 else None, "aheadSent": ahead, "overtaken": overtaken, "priority": priority,
+        "queued": begun[4] if len(begun) > 4 else None, "aheadSent": ahead, "overtaken": overtaken, "dropped": dropped, "priority": priority,
     }
 
 
@@ -65,7 +67,7 @@ def main():
             by.setdefault(key, []).append(got)
             if "--visits" in args:
                 print(*key, r["round"], " ".join(f"{k}={v}" for k, v in got.items()))
-    cols = ["wait", "begun", "opened", "written", "sent", "acked", "read", "unsent", "cwnd", "queued", "aheadSent", "overtaken"]
+    cols = ["wait", "begun", "opened", "written", "sent", "acked", "read", "unsent", "cwnd", "queued", "aheadSent", "overtaken", "dropped"]
     print("link arm n void", *cols)
     for key in sorted(by):
         med = lambda c: (lambda v: round(statistics.median(v)) if v else None)([x[c] for x in by[key] if x[c] is not None])
