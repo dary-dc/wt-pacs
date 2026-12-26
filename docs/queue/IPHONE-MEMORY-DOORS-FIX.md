@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 03:11 UTC
-heartbeat: 2026-12-26 04:24 UTC
+heartbeat: 2026-12-26 04:40 UTC
 by: pMoX1Vn9
-outputs: claude/iphone-memory-doors, cdb274e54, PR 954
+outputs: claude/iphone-memory-doors, 07dbe8d9d, PR 954
 
 ## Resume
 
+2026-12-26 04:40 UTC: 07dbe8d9d: all six items written; line doc and comment budget green on a scratch merge onto claude/app-docs-gather. Next: ledger done.
 2026-12-26 04:24 UTC: cdb274e54; xcode-27 job of 51888871640 past its step limit (65 min) at 04:24, waiting its 80 min job limit.
 2026-12-26 03:54 UTC: cdb274e54; still waiting xcode-27 job of 51888871640 (started 03:14, step limit 65 min).
 2026-12-26 03:44 UTC: cdb274e54; gate --parts lab OK (product/client not run: wasm-pack absent in this container). Waiting xcode-27 job of 51888871640 (bs7 loop); then its artifact, iOS 27 account, line doc, done.
