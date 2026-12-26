@@ -103,7 +103,8 @@ their minors. Its review's fixes (12-26): the summary's computer clause, the car
 * **The product's features by route, our Rust holding the connection** (2026-12-25): [`../app/evidence/features-native-routes.md`](../app/evidence/features-native-routes.md);
   read; PR 888, fixed at `ddbddd48a`, its fix's review owed.
 * **React Native around our page** (2026-12-26): [`shell-react-native.md`](../app/evidence/shell-react-native.md);
-  read, theory; `claude/shell-react-native`, a draft PR into `claude/app-docs-gather`. Owed: its review, its trial.
+  read, theory; `claude/shell-react-native`, draft PR 1006 into `claude/app-docs-gather`. Its trial (12-26): `lab/shells/react-native`
+  beside the plain shell on CI (`shell-react-native.yml`), protocol at `3ef0df47c`. Owed: its results, its review.
 
 ## Owed
 
