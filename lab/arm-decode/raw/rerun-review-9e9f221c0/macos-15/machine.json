@@ -1,0 +1,9 @@
+{
+ "machine": "arm64",
+ "system": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+ "seed": 20261225,
+ "rounds": 12,
+ "passes": 4,
+ "counted": "every pass but the first",
+ "node": "v22.22.0"
+}

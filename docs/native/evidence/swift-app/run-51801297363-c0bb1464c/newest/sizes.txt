@@ -1,0 +1,7 @@
+SwiftApp.app bundle_kib=8220 executable_bytes=8405728 stripped_bytes=6737712 minos=15.1 sdk=26.5 
+_CodeSignature/CodeResources Info.plist SwiftApp 
+ComposeApp.app bundle_kib=36860 executable_bytes=37735232 stripped_bytes=29813040 minos=15.1 sdk=26.5 
+_CodeSignature/CodeResources ComposeAppIos Info.plist 
+target/aarch64-apple-ios-sim/release/libcompose_app_core.a 16052000
+target/aarch64-apple-ios-sim/release/libswift_app_core.a 16061832
+/tmp/decoders/payload/libdecode.a 1233448
