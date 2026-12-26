@@ -81,7 +81,7 @@ visit. ms after the gesture, frame 599:
 it one way later (77–81 ms): **neither the page nor the way up holds it**. Then the walk holds it:
 
 * **A4 (today):** the walk is parked in a fill frame's `open_uni` every time the ask is read; quinn's open waits only for
-  the peer's stream limit (**read**), so the fill has opened every stream the page allows (the frame waiting is the
+  the peer's stream limit (**read**, quinn 0.11.11 `poll_open`), so the fill has opened every stream the page allows (the frame waiting is the
   103rd or so). The ask's frame is begun the ms that open returns: 76–815 ms after the read. That is the cost of a fill
   with no bound, which opens a stream per frame until the page's credit runs out; the page grants more as it finishes
   streams. The bound removes it (LR's walk never waited for credit at the read but once, 51 ms), so it has no repair of
