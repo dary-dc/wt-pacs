@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 02:58 UTC
-heartbeat: 2026-12-26 02:58 UTC
+heartbeat: 2026-12-26 03:05 UTC
 by: v5xmRzhs
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows. Findings to `docs/queue/LIST-
 
 ## Resume
 
+2026-12-26 03:05 UTC: rows reproduced (all, finish-begun, no-raise), --check and five mutants as the page says, two own mutants on built, numbers B1/B2/M2/m1-m4 recomputed, merge onto list-bounded 6c7b40300 clean, sizes ok, gate.log pushed. Next: findings.md and done.
 2026-12-26 02:58 UTC: claimed. Next: the brief.
 
 ## Result
