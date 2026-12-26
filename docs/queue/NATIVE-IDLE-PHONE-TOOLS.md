@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 13:17 UTC
-heartbeat: 2026-12-26 14:51 UTC
+heartbeat: 2026-12-26 15:02 UTC
 by: dp46jd8k
-outputs: claude/keep-alive-idle-cell 2b6331231, PR 917
+outputs: claude/keep-alive-idle-cell dc9d70a05, PR 917
 
 ## Resume
 
+2026-12-26 15:02 UTC: dc9d70a05: emulator run 51960381316 green, rows committed, §5 and design line, PR 917 body updated. Waiting on gate 51965066673 (docs only), then ledger done with /tmp result.
 2026-12-26 14:51 UTC: run 51960381316 in its idle visits. Next: fetch artifact, commit rows, §5 result line, PR 917 body, done.
 2026-12-26 14:21 UTC: third run: installed, then idle.sh exited silently at the uid read; now pm list packages -U and an ERR trap naming the line. Waiting on run 51960381316.
 2026-12-26 14:00 UTC: aeb70bfc3: second run built both arms (a 65ea6d2b, b a5454269) and passed the tests, but idle.sh ended at the uid read (grep -m1 + pipefail); fixed, test reproduces it. Waiting on run 51957905070.
