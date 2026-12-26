@@ -22,6 +22,8 @@ env:
   RUST_VERSION: 1.97.0
   # "[setup]" in the commit's message: one round, a setup run.
   ROUNDS: ${{ contains(github.event.head_commit.message, '[setup]') && '1' || '3' }}
+  # "[return]" in the commit's message: only the return, the parent's relay and this one interleaved.
+  RETURN_ONLY: ${{ contains(github.event.head_commit.message, '[return]') }}
   CARGO_TERM_COLOR: never
 
 jobs:
@@ -152,6 +154,18 @@ jobs:
             cargo rustc -q --release -p loopback-relay --lib --target x86_64-linux-android --crate-type cdylib)
           LIBS=lab/page-whole/android/app/jniLibs/x86_64
           mkdir -p "$LIBS" && cp target/x86_64-linux-android/release/libloopback_relay.so "$LIBS/"
+          if [[ $RETURN_ONLY == true ]]; then
+            mkdir -p out/arms/fix out/arms/parent && cp "$LIBS/libloopback_relay.so" out/arms/fix/
+            # The parent: this relay with the connection's loss taken out of the page's session, the only change.
+            F=lab/loopback-relay/src/lib.rs
+            sed -i 's|^        lost = connection.closed() => .*$||' "$F"
+            git diff --stat -- "$F" | grep -q '1 file changed' || { echo "the parent's edit did not apply"; exit 1; }
+            (cd lab && CC_x86_64_linux_android="$BIN/x86_64-linux-android26-clang" AR_x86_64_linux_android="$BIN/llvm-ar" \
+              CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$BIN/x86_64-linux-android26-clang" \
+              cargo rustc -q --release -p loopback-relay --lib --target x86_64-linux-android --crate-type cdylib)
+            cp target/x86_64-linux-android/release/libloopback_relay.so out/arms/parent/
+            git checkout -- "$F"
+          fi
           bash client/transport/ts/build.sh
       - name: Gradle
         run: |
@@ -175,9 +189,19 @@ jobs:
           { for p in ro.build.fingerprint ro.build.version.sdk; do echo "$p=$(adb shell getprop $p | tr -d '\r')"; done
             adb shell dumpsys webviewupdate | grep -i "current webview package"; } | tee out/device.txt
       - name: The app's visits
+        if: env.RETURN_ONLY != 'true'
         run: OUT=out/app lab/page-whole/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json
+      - name: The return, the parent's relay and this one interleaved in a seeded order
+        if: env.RETURN_ONLY == 'true'
+        run: |
+          for round in $(seq "$ROUNDS"); do
+            for arm in $(python3 -I -c "import random, sys; print(*random.Random(20261227 + int(sys.argv[1])).sample(['parent', 'fix'], 2))" "$round"); do
+              cp "out/arms/$arm/libloopback_relay.so" lab/page-whole/android/app/jniLibs/x86_64/
+              VISITS=return OUT="out/return-$round-$arm" lab/page-whole/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json
+            done
+          done
       - name: "Mutant: the cookie never set"
-        if: always()
+        if: always() && env.RETURN_ONLY != 'true'
         run: |
           F=lab/page-whole/android/app/src/main/kotlin/net/wtpacs/pagewhole/MainActivity.kt
           git checkout -- "$F"
@@ -186,7 +210,7 @@ jobs:
           VISITS=fill OUT=out/mutant-cookie lab/page-whole/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json
           git checkout -- "$F"
       - name: "Mutant: the network callback not registered"
-        if: always()
+        if: always() && env.RETURN_ONLY != 'true'
         run: |
           F=lab/page-whole/android/app/src/main/kotlin/net/wtpacs/pagewhole/MainActivity.kt
           git checkout -- "$F"
