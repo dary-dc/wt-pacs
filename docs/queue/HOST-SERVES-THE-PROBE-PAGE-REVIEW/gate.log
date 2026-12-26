@@ -5,7 +5,7 @@ arms apply
 
 == lab: the variant order and its predecessor split
 order: all passed
-   (0 s)
+   (1 s)
 
 == lab: the downloader-cost row counts each resume, a result without them refused
 row: ok
@@ -23,7 +23,7 @@ beacon: 8/8 passed
 ok: named containers alone are read
    (0 s)
 ok test_a_link_with_no_congestion_event_reports_no_minimum_and_no_queue_rather_than_zero
-   (1 s)
+   (0 s)
 ok test_a_load_without_a_fill_has_no_share_and_no_rest_and_is_left_out_of_the_medians
    (0 s)
 OK
@@ -43,7 +43,7 @@ h3 cells and net log: every claim holds
 h3 ask during a fill and the fill's levers: every claim holds
    (0 s)
 ok test_levers_floor_from_c3
-   (3 s)
+   (5 s)
 
 == lab: the handover cell's outcome a switch, W's from path rows and S's from nginx's logs; the fetch arm's ranged retry
 OK
@@ -57,9 +57,9 @@ ok test_the_runner_s_timeout_still_puts_the_deploy_back
 ok test_delta_counts_what_rose
    (27 s)
 ok test_phone_logs_written_labelled
-   (0 s)
+   (1 s)
 ok test_taken_port_refused
-   (5 s)
+   (4 s)
 
 == lab: the fast link's floors meet the 20 Mbit/s rows they are checked against
 ok test_a_measured_receive_cost_replaces_the_range
@@ -73,7 +73,7 @@ all tests passed
    (0 s)
 all tests passed
    (0 s)
-ok: a hung adb: both clock checks are rows ([{'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmpx3lajfgm/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798290001625.9785, 'host_after_ms': 1798290001827.33, 'host_ms': 1798290001827.3455}, {'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmpx3lajfgm/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798290001828.3936, 'host_after_ms': 1798290002029.967, 'host_ms': 1798290002029.9827}])
+ok: a hung adb: both clock checks are rows ([{'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmpjee76rty/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798290267724.5234, 'host_after_ms': 1798290267925.9438, 'host_ms': 1798290267925.9607}, {'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmpjee76rty/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798290267927.02, 'host_after_ms': 1798290268128.645, 'host_ms': 1798290268128.661}])
    (2 s)
 ok: ip's padded day read as UTC with its microseconds, whatever this host's zone
    (0 s)
@@ -95,17 +95,24 @@ ok test_an_effect_fewer_than_eight_rounds_in_ten_agree_on_is_a_tie
 
 == lab: the lab crates' tests, the root's two and lab/'s workspace (their variants are part of the API)
 
-   (29 s)
+   (1 s)
 
-   (28 s)
+   (0 s)
 
 == lab: the Go and h3 clients compile
-go: downloading golang.org/x/text v0.17.0
-   (16 s)
-   (9 s)
+   (1 s)
+   (0 s)
 
 == lab: the server's lab features — the frame cache compiles, cubic-classify's wiring holds, the lab levers' tests pass
 
-   (16 s)
+   (0 s)
 
-   (17 s)
+   (1 s)
+
+   (18 s)
+
+   (0 s)
+
+GATE OK in 73 s, parts lab; skipped:
+  SKIPPED: the fetch's rate test needs pydicom, numpy (PYTHON=... with lab/av1/requirements.txt) and FFmpeg
+  SKIPPED: the link profile's namespace test (root or sudo -n, and the kernel's netem, prio and u32)
