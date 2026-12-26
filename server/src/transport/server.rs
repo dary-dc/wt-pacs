@@ -2623,6 +2623,39 @@ mod tests {
         server.abort();
     }
 
+    /// **Exact frames read and not yet on the wire are bounded**: a client that opens streams freely but reads none
+    /// asks the exact entries over and over; the server holds no more than `ASKS_AHEAD` of them read and unsent,
+    /// rather than reading one more frame into memory for each ask.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    #[ignore = "defect: beside an exact file every exact ask's frame is read and held in a spawned write, without bound"]
+    async fn exact_frames_read_and_unsent_are_bounded() {
+        let fx = Fixture::new(4);
+        let (port, server) = serving(fx.paired(4)).await;
+        let mut config = pinned(fx.cert_hash);
+        let mut transport = wtransport::quinn::TransportConfig::default();
+        transport.stream_receive_window(wtransport::quinn::VarInt::from_u32(1024));
+        transport.max_concurrent_uni_streams(wtransport::quinn::VarInt::from_u32(10_000));
+        config.quic_config_mut().transport_config(Arc::new(transport));
+        let endpoint = client(config);
+        let peer = SocketAddr::from(([127, 0, 0, 1], endpoint.local_addr().expect("client addr").port()));
+        let mut written = crate::transport::link::written::watch(peer);
+        let connection = endpoint.connect(format!("https://127.0.0.1:{port}/{PAIRED}")).await.expect("session");
+        let (mut control, _recv) = open_control(&connection).await;
+
+        let asks = 64u32;
+        for i in 0..asks {
+            write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: 4 + i % 4 }).await.expect("exact ask");
+        }
+        tokio::time::sleep(Duration::from_secs(2)).await;
+        let mut held = 0;
+        while let Ok((frame, true)) = written.try_recv() {
+            held += u32::from(frame >= 4);
+        }
+        assert!(held > 0, "no exact frame was written: the test bounded nothing");
+        assert!(held as usize <= ASKS_AHEAD, "{held} of {asks} exact frames read and held unsent, past {ASKS_AHEAD}");
+        server.abort();
+    }
+
     /// With an exact file, a view ask made while exact frames wait unsent in quinn ends before the last of them: its stream's
     /// header, queued at 0 before its rank is set, is not held under the exact band. The server's datagrams are dropped
     /// while the asks are made, so the exact frames are still queued when the view ask is read.
