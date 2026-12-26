@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 18:18 UTC
-heartbeat: 2026-12-26 19:13 UTC
+heartbeat: 2026-12-26 19:20 UTC
 by: i7Qujw5Y
-outputs: claude/chosen-quic-raw 171d60f64, PR 1018
+outputs: claude/chosen-quic-raw 0bf8dd51a, PR 1018
 
 ## Resume
 
+2026-12-26 19:20 UTC: 2026-12-26 19:20 UTC: run 51992028755 (cancelled at its iOS visits): iOS handshake opens, pin checked, wrong pin refused (server: alert 46), but the asks rode stream 4 (the multiplex group holds stream 0; the server reads the first bidi) so no frame; Android native lib now builds locally with NDK r30. 0bf8dd51a pushed; run 51996103093 in progress. Next: wait (watch.sh), artifacts, raw rows, Results.
 2026-12-26 19:13 UTC: 2026-12-26 19:13 UTC: run 51992028755: Android stopped in boring-sys bindgen (NDK 30: unversioned triple); fix committed locally, held until the iOS job's visits end (a push cancels the run). Next: push, wait, artifacts, Results.
 2026-12-26 18:46 UTC: 2026-12-26 18:46 UTC: run 51990385059: iOS app built, visits stopped on bash 3.2 set -u; Android stopped in boring-sys configure. 171d60f64 fixes both (cargo-ndk 4.1.2 as quiche's README). Run 51992028755 in progress. Next: wait, fix, download artifacts chosen-quic-raw-{android,ios}, commit raw rows under docs/app/evidence/chosen-quic-raw/, Results.
 2026-12-26 18:32 UTC: 2026-12-26 18:32 UTC: 9a1140b3e (GNU tools on macOS, the sibling trial's stop); run 51990385059 replaces 51990216603. Gate here stops at prerequisites (client/transport/wasm/pkg missing; wasm-pack not in this container, not installed): docs/queue/CHOSEN-QUIC-RAW-TRIAL/gate.log; CI's gate does not run on this PR. Next: wait for run 51990385059, fix, download artifacts, Results.
