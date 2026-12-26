@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 06:47 UTC
-heartbeat: 2026-12-26 06:47 UTC
+heartbeat: 2026-12-26 06:50 UTC
 by: 2FpmnHvx
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" or fix rows appended with reviews.
 
 ## Resume
 
+2026-12-26 06:50 UTC: 06:58 UTC: findings pushed (docs/queue/RUST-CLIENT-DRAIN-REVIEW/findings.md): no blocker, m1-m4. Next: ledger done.
 2026-12-26 06:47 UTC: claimed. Next: the brief.
 
 ## Result
