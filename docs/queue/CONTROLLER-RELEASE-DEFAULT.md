@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 03:44 UTC
-heartbeat: 2026-12-26 03:44 UTC
+heartbeat: 2026-12-26 03:50 UTC
 by: s9ZSBxzH
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ Checked by: the default tests fail with `#[default]` back on `Bbr` (mutation); `
 
 ## Resume
 
+2026-12-26 03:50 UTC: code pushed on claude/controller-release-default 4059f7ba7 (default cubic-restart, tests, mutated). Next: docs/defaults.md, docs/transport/design.md, docs/lines/transport.md; gate; draft PR into claude/release-v0
 2026-12-26 03:44 UTC: claimed. Next: the brief.
 
 ## Result
