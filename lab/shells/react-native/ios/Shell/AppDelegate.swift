@@ -82,7 +82,7 @@ final class OurPage: UIView {
     addSubview(view)
     view.load(URLRequest(url: URL(string: "viewer://app" + (lab?.page ?? "/client/viewer/index.html"))!))
     webView = view
-    lab?.note("page loading")
+    lab?.note("page loading in \(Int(bounds.width))x\(Int(bounds.height)), safe area \(Int(safeAreaInsets.top))+\(Int(safeAreaInsets.bottom)) pt")
   }
 }
 

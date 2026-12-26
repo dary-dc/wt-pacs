@@ -3,7 +3,7 @@
 # the React Native app, the same visits interleaved in a seeded order, rows appended to OUT/rows.jsonl.
 #   lab/shells/react-native/ios/run.sh SERIES.sbnd METADATA.json RUNTIME    macOS with Xcode and CocoaPods; series-server
 #   built --release; LIB= the folder of libloopback_relay.a for the simulator; client/transport/ts/dist built;
-#   node_modules installed in ..; OPENSSL= an OpenSSL 3. ROUNDS (2); VISITS= "arm:visit ..." in place of the rounds.
+#   node_modules installed in ..; OPENSSL= an OpenSSL 3. ROUNDS (2) of ROUND_VISITS ("fill cine return"); VISITS= "arm:visit ..." in place of the rounds.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../../.." && pwd)"
@@ -130,7 +130,7 @@ fi
 for round in $(seq "${ROUNDS:-2}"); do
   # Each visit's two arms back to back, the visits and the arms in an order seeded before the run.
   for v in $(python3 -I -c "import random, sys; r = random.Random(20261226 + int(sys.argv[1]))
-print(*[f'{a}:{v}' for v in r.sample(['fill', 'cine', 'return'], 3) for a in r.sample(['plain', 'react-native'], 2)])" "$round"); do
+print(*[f'{a}:{v}' for v in r.sample(sys.argv[2:], len(sys.argv) - 2) for a in r.sample(['plain', 'react-native'], 2)])" "$round" ${ROUND_VISITS:-fill cine return}); do
     visit "${v%%:*}" "$round" "${v#*:}"
   done
 done
