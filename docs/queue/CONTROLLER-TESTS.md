@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 04:43 UTC
-heartbeat: 2026-12-26 05:09 UTC
+heartbeat: 2026-12-26 05:20 UTC
 by: cQC941uD
-outputs: claude/controller-tests 24ab9467d
+outputs: claude/controller-tests 8b995c593, draft PR 964
 
 ## Plan
 
@@ -14,6 +14,7 @@ Output: `claude/controller-tests` from `claude/release-v0`, `docs/transport/evid
 
 ## Resume
 
+2026-12-26 05:20 UTC: 05:20 results pushed, draft PR 964 at 8b995c593; next: scripts/gate.sh --brief --quick --log /tmp/wt-ledger/docs/queue/CONTROLLER-TESTS/gate.log, then ledger.py done
 2026-12-26 05:09 UTC: 05:09 counted run at round 3 of 6, rows pushed 24ab9467d; next: rounds 4-5, then summary.py, results, PR
 2026-12-26 04:58 UTC: 04:58 protocol final at b18bb562d (pushed before the run); counted run started 04:58 in this container, rows to lab/controller-tests/rows-2026-12-26.jsonl (not pushed until each round); a resume reruns: TREE=. DIR=demo-series RUNS=6 FIRST=<next round> OUT=lab/controller-tests/rows-2026-12-26.jsonl node lab/controller-tests/run.mjs after scripts/demo-series.sh demo-series dbts_b1 and lab/link-recordings/fetch.sh at 0c12a0c78
 2026-12-26 04:52 UTC: 04:52 protocol pushed at 9de6bb596 on claude/controller-tests; next: series build (scripts/demo-series.sh demo-series dbts_b1), a pilot, then the counted run (lab/controller-tests/run.mjs head)
