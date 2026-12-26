@@ -73,7 +73,7 @@ Today's budget is 40 to 300 times the bound's on these links.
 * **A frame read ahead**: the next frame read while this one is sent, so the read leaves the critical path. It removes
   the device miss but not the poll or the scheduler, and holds one more frame (2.15 MB) a session.
 
-## 4 · The run (pre-registered by this push, before any counted run)
+## 4 · The run (pre-registered at `8f75d4c4c`, before any counted run)
 
 * **Rig**: `lab/refill-load/run.sh OUT 4` in `.github/workflows/refill-when-busy.yml`, one GitHub `ubuntu-24.04` runner.
   The server built with `lab-levers`, pinned to 2 cores (`taskset -c 0,1`), the client `lab/refill-load` (N raw-QUIC
@@ -96,6 +96,17 @@ Today's budget is 40 to 300 times the bound's on these links.
   maybe only at the edge.
 * **Limits, before the run**: a runner's times are compared only between the arms; no device miss is forced (the lever
   makes a pool read of cached bytes), so the device row of §2 stays theory; no CPU quota; loopback, no loss.
+
+### Amended 2026-12-26 13:25 UTC, after run 1 and before run 2
+
+Run 1 (CI run 51942412142, at `19bbff237`) was cut at the job's 90 minutes after 58 of its 80 visits: every visit of
+*common* at 32, 64 and 128 sessions failed, **the rig's fault**. The server's admission bound refuses a 17th session from
+one address (`--max-sessions-per-address`, 16, [`../../WIRE.md`](../../WIRE.md) §How many sessions a server admits), and
+the client's start waited for the refused sessions until its 300 s timeout. Changed for run 2, nothing else:
+`--max-sessions-per-address 256` in both arms; a refused session reaches the start (and its row says so); a visit with a
+failed session is void in the rule; and one cell added, the one §2 says is likeliest to bite, ***lan*** 1 000 Mbit/s,
+1 ms, queue 400, frames 0–49, N = 1, 2 (the host's edge is near 1.8 Gbit/s on run 1's rows). Run 1's rows are kept,
+`lab/refill-load/rows/run-1/`; its valid cells are read in §5 beside run 2's, not pooled with them.
 
 ## 5 · Results
 

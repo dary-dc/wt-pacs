@@ -53,6 +53,16 @@ class Rule(unittest.TestCase):
                 for n in (1, 8) for a in ("today", "bound") for r in range(4)]
         self.assertIn("not needed", answer(rows))
 
+    def test_a_visit_with_a_failed_session_is_void(self):
+        """A bite seen only in visits where a session failed is void, not a bite: "not needed"."""
+        rows = [visit(n, a, r, 0.05 if (a == "bound" and n == 8) else 0.0) for n in (1, 8) for a in ("today", "bound") for r in range(4)]
+        for v in rows:
+            if v["sessions"] == 8:
+                v["session_rows"] = v["session_rows"][:-1] + [{"port": 1, "error": "timeout"}]
+        out = summary.verdict(summary.cells(rows))
+        self.assertIn("not needed", out[-1])
+        self.assertTrue(any(line.startswith("void: common n=8, 8 visits") for line in out))
+
 
 if __name__ == "__main__":
     unittest.main()

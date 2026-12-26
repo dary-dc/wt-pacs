@@ -1,0 +1,7 @@
+4
+CPU(s):                                  4
+Model name:                              Intel(R) Xeon(R) 6973P-C
+CPU(s) scaling MHz:                      142%
+7.0.0-1020-azure
+               total        used        free      shared  buff/cache   available
+Mem:           15982         991       12036          45        3336       14991

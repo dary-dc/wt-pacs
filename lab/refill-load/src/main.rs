@@ -69,12 +69,11 @@ async fn main() -> Result<()> {
 }
 
 async fn session(addr: SocketAddr, port: u16, config: quinn::ClientConfig, start: Arc<Barrier>, from: u32, to: u32) -> Result<serde_json::Value> {
-    let socket = UdpSocket::bind(("127.0.0.1", port)).with_context(|| format!("bind {port}"))?;
-    let runtime = quinn::default_runtime().context("no async runtime")?;
-    let endpoint = quinn::Endpoint::new(quinn::EndpointConfig::default(), None, socket, runtime)?;
-    let connection = endpoint.connect_with(config, addr, "localhost")?.await.context("handshake")?;
-    let (mut control, _recv) = connection.open_bi().await?;
+    let opened = open(addr, port, config).await;
+    // Every session reaches the start, a refused one too, or the rest would wait for it.
     start.wait().await;
+    // The control stream's receive half is held: dropping it is a goodbye. docs/WIRE.md §FoD messages
+    let (endpoint, connection, mut control, _recv) = opened?;
     let asked = Instant::now();
     control.write_all(&encode_fod_msg(&FodMsg::StreamFrames { from, to })?).await?;
     let (tx, mut rx) = mpsc::unbounded_channel();
@@ -95,6 +94,15 @@ async fn session(addr: SocketAddr, port: u16, config: quinn::ClientConfig, start
     connection.close(0u32.into(), b"done");
     endpoint.wait_idle().await;
     Ok(summary(port, asked, &reads, stats.rtt, stats.cwnd))
+}
+
+async fn open(addr: SocketAddr, port: u16, config: quinn::ClientConfig) -> Result<(quinn::Endpoint, quinn::Connection, quinn::SendStream, quinn::RecvStream)> {
+    let socket = UdpSocket::bind(("127.0.0.1", port)).with_context(|| format!("bind {port}"))?;
+    let runtime = quinn::default_runtime().context("no async runtime")?;
+    let endpoint = quinn::Endpoint::new(quinn::EndpointConfig::default(), None, socket, runtime)?;
+    let connection = endpoint.connect_with(config, addr, "localhost")?.await.context("handshake")?;
+    let (control, recv) = connection.open_bi().await?;
+    Ok((endpoint, connection, control, recv))
 }
 
 fn summary(port: u16, asked: Instant, reads: &[Reading], rtt: Duration, cwnd: u64) -> serde_json::Value {

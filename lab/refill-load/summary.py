@@ -24,9 +24,13 @@ def goodput(s):
 
 
 def cells(rows):
-    by = defaultdict(lambda: defaultdict(list))
+    """Each visit by cell and arm; a visit with a session that failed is void, counted in `void` and nothing more."""
+    by, void = defaultdict(lambda: defaultdict(list)), defaultdict(int)
     for r in rows:
         ok = [s for s in r["session_rows"] if "error" not in s]
+        if len(ok) < len(r["session_rows"]):
+            void[(r["cell"], r["sessions"])] += 1
+            continue
         by[(r["cell"], r["sessions"])][r["arm"]].append({
             "round": r["round"],
             "errors": len(r["session_rows"]) - len(ok),
@@ -35,13 +39,14 @@ def cells(rows):
             "cpu": r["server_cpu_s"] / r["wall_s"],
             "dry": r["begun_unsent_0"] / r["begun"] if r["begun"] else 0.0,
         })
-    return by
+    return by, void
 
 
-def verdict(by):
+def verdict(cells_void):
+    by, void = cells_void
     out, first_bite, edge = [], {}, {}
     for cell in sorted({c for c, _ in by}):
-        ns = sorted(n for c, n in by if c == cell)
+        ns = sorted(n for c, n in by if c == cell and by[(c, n)]["today"] and by[(c, n)]["bound"])
         base = statistics.median(v["goodput"] for v in by[(cell, ns[0])]["today"] if v["goodput"])
         for n in ns:
             t, b = by[(cell, n)]["today"], by[(cell, n)]["bound"]
@@ -68,6 +73,7 @@ def verdict(by):
         answer = "needed past " + ", ".join(f"{n} sessions on {c}" for c, n in first_bite.items())
     else:
         answer = "not needed below the host's edge"
+    out.extend(f"void: {c} n={n}, {k} visits with a failed session" for (c, n), k in sorted(void.items()))
     out.append(f"edge: {edge or 'not reached'}")
     out.append(f"answer: {answer}")
     return out

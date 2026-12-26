@@ -10,6 +10,7 @@ BIN="${CARGO_TARGET_DIR:-$ROOT/target}/release"
 BASE_PORT=20000
 # cell: name, Mbit/s a session, RTT ms, netem queue in packets, the fill asked, the session counts
 CELLS=(
+  "lan 1000 1 400 0-49 1,2"
   "nearby 200 2 400 0-49 1,2,4,8,16"
   "common 20 40 200 0-9 1,8,32,64,128"
 )
@@ -37,7 +38,7 @@ links() {  # RATE RTT QUEUE SESSIONS: one class per client port, the rest of loo
 cpu_ticks() { awk '{print $14 + $15}' "/proc/$1/stat"; }
 
 visit() {  # CELL RATE RTT FILL SESSIONS ARM ROUND
-  local name="$1-$5-$6-r$7" flags=(--force-pool-reads --segmentation-offload false) pid t0 c0 c1 t1
+  local name="$1-$5-$6-r$7" flags=(--force-pool-reads --segmentation-offload false --max-sessions-per-address 256) pid t0 c0 c1 t1
   [[ $6 == bound ]] && flags+=(--begin-under-cwnd)
   RUST_LOG=series_server=info,series_server::transport::link=debug taskset -c 0,1 "$BIN/series-server" --port 4433 \
     --series "$OUT/series/series.sbnd" --raw-quic --cert-pem "$OUT/cert.pem" --key-pem "$OUT/key.pem" "${flags[@]}" \
