@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 10:08 UTC
-heartbeat: 2026-12-26 10:08 UTC
+heartbeat: 2026-12-26 10:10 UTC
 by: gUJNkQtE
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Checks, in order: (1) the removed `networkChange` option and the lab page's `cha
 
 ## Resume
 
+2026-12-26 10:10 UTC: Checks 1-2 done: switches_dry.sh default arms and session-survival/README.md still pass change=redial (now silently ignored); unit tests pass, mutants M1-M4 fail. Next: pre-registration times, recompute rows, scratch merge + gate.
 2026-12-26 10:08 UTC: claimed. Next: the brief.
 
 ## Result
