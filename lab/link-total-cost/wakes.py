@@ -19,8 +19,8 @@ BAR = "ws"
 
 def threads_apart(procs: dict, clk_tck: int) -> dict:
     """The app's UI thread (its tid is its pid) and the renderers' main threads, in s."""
-    ui = sum(t for pid, p in procs.items() if p["name"] == PACKAGE for tid, (_, t) in p["threads"].items() if int(tid) == pid)
-    renderer = sum(t for p in procs.values() for comm, t in p["threads"].values() if comm in read.MAIN_THREADS)
+    ui = sum(read.ui_thread_ticks(int(pid), p, PACKAGE) for pid, p in procs.items())
+    renderer = sum(read.renderer_main_ticks(p) for p in procs.values())
     return {"ui_s": round(ui / clk_tck, 2), "renderer_main_s": round(renderer / clk_tck, 2)}
 
 

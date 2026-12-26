@@ -72,14 +72,17 @@ A sampler on the host (`sample_android.py`, `sample_ios.py`), every 2 s from the
   page waits 6 s, idle, before its first ask and after its last frame, so the window runs from the last sample before
   the first ask to the first sample after the last frame (the device's clock) and the app's start-up is outside it.
   The whole visit (launch to result) is read as well and shown beside it.
-* **Main threads** (Android only): the app's UI thread (its tid is its pid) and the web view renderer's `CrRendererMain`.
+* **Main threads** (Android only), read apart: the app's UI thread (its tid is its pid), and the web view renderers'
+  `CrRendererMain`. *Corrected 2026-12-25 (the review's B1):* `read.py` summed the two until `6d7af16c4`, and the
+  numbers first quoted here as the UI thread's were that sum; every run below is read again apart.
 * **Memory**: PSS (`dumpsys meminfo -c`, the native processes by `smaps_rollup`) on Android, RSS on iOS; the peak of
   the counted processes' sum over the samples.
 * **Bytes exact**: every fill brings the series' frames' bytes as the bundle's index lists them (1.00 × of the bytes
   needed, each frame once a fill); decode on, every frame matched its digest.
 
-A visit is a **miss** when its page reports an error (a fill with no frame for 60 s ends the visit by name), a frame failed, a fill's bytes differ from the series', or a
-digest did not match; a miss is reported and not counted. Each visit's rows in `link-total-cost/<run>/`.
+A visit is a **miss** when its page reports an error (a fill with no frame for 60 s ends the visit by name), a frame failed, a fill's bytes differ from the series', a
+digest did not match, or the fills' window starts at a sample without the app's process (its start-up would be counted:
+`window_starts_without_app`, added `6d7af16c4`); a miss is reported and not counted. Each visit's rows in `link-total-cost/<run>/`.
 
 ## Order and counting
 
@@ -122,6 +125,9 @@ From the copies counted in `local-link-cost.md` §2:
 
 ## On a phone: the kit and the commands (pre-registered 2026-12-25, before any phone run)
 
+*Superseded 2026-12-26, before any phone run:* the sitting is §The S23 sitting below (its kit carries the journal, the
+app's own QUIC carrier and a resumable command). The kit and command here were never run on a phone.
+
 The kit is the workflow's artifact `link-total-cost-kit` (`lab/link-total-cost/kit.sh`): the shell's APK (no native
 code, so one APK for both ABIs), `series-server` and `loopback-relay` for `aarch64` and `x86_64`, the certificate the
 APK's transport file names by its hash (valid 13 days from the build), the series and `SHA256SUMS`. The frames are
@@ -134,10 +140,136 @@ ROUNDS=2 OUT=phone lab/link-total-cost/android.sh kit aarch64     # about 16 vis
 ```
 
 The table it fills, `phone/verdict.json`, is the emulator's: per arm and decode, processor seconds a GiB, the ratio to
-the round's `wt` and its range, peak PSS, the main threads a GiB. **Void rule**: a round with a miss, a temperature
+the round's `wt` and its range, peak PSS, the UI thread and the renderer's main thread a GiB (apart since `6d7af16c4`). **Void rule**: a round with a miss, a temperature
 read by `dumpsys battery` above 40 °C at a visit's start, or a visit that ran past 15 minutes is void and rerun once;
 a second void ends the sitting with what was counted. The phone's own WebView must be 159 or later for `shared`
 (read in `phone/device-arms.txt`); below it `shared` is a miss by name.
+
+## The S23 sitting (pre-registered 2026-12-26, before any phone run)
+
+Written by the session that built the kit, from the brief the app-routes session gave it (the decision and the arms
+are the brief's; the pass bar, the budget and the predictions are this section's). Pushed before the phone's run; its
+commit is cited in the result.
+
+| outcome | leads to |
+| --- | --- |
+| `ws`, the socket inside the phone, stays on the bar, decode off and on | the first version keeps it |
+| it does not | the port or the journal (the shared memory with few notices), whichever costs less in total of those on the bar; neither on it: the first version keeps the socket |
+
+**The bar** (fixed here, `lab/link-total-cost/table.py`): `ws` stays on it when, with decode off and with decode on,
+both hold: its processor time a GiB over the fills' window is at most 1.10 × the page's own WebTransport's (`wt`; the
+median of each round's ratio to that round's `wt`), and its asked frame (the median over visits of each visit's median
+of 20 frames asked alone after 300 ms idle) is at most `wt`'s × 1.10, or + 1 ms where that is more. **The total** that
+names the leader otherwise: processor time a GiB with decode on, the lower of `port` and `journal` ~~.~~ *(corrected
+2026-12-26, before any phone run)* of those on the bar by the same two halves, decode off and on; neither on it: the
+socket is kept, as no link that would replace it holds the bar. `shared` (the ring
+notice by notice) is read and shown, not a candidate: the journal replaces it
+([`../../native/evidence/ring-fewer-notices.md`](../../native/evidence/ring-fewer-notices.md) §Verdict). Peak memory and
+each main thread are shown beside, not judged.
+
+**Arms and order.** `wt`, `ws`, `port`, `shared`, `journal`; 2 rounds; in each, decode off then on, the arms in the
+seeded order of §Order and counting; 1 GiB a visit. The series' server and the relay run on the phone itself; `port`,
+`shared` and `journal` use the app's own QUIC carrier (`lab/viewer-shell/android/carrier`), `ws` the relay. ~~The server
+keeps its default controller (`bbr`).~~ *Corrected 2026-12-26, before any phone run:* the server runs its loss bound,
+`bbr-bound`, for every arm (`CONGESTION=bbr-bound` in the command; each `visit.json` records it). Under its default
+`bbr` every arm but `wt` receives through a Rust QUIC client whose socket drops a frame asked alone, so the asked frame
+measured that receiver's steps, not the link
+([`../../native/evidence/asked-frame-steps.md`](../../native/evidence/asked-frame-steps.md) §Verdict); the bound removes
+them. The server's default stays with the row that decides it. A first visit of 256 MiB over `wt` is not counted: a sitting's first visit
+found the sampler slow and opened its window before the app was seen (run 51858124745: its first two visits; run
+51829363867: its first), a miss by name.
+
+**Counted.** A visit counts unless it is a miss (`read.py`, `wakes.py`: an error, a failed or short fill, a byte not
+exact, fewer than 20 asks, the window opening before the app is seen), its battery read above 40 °C at its start, it
+ran past 15 minutes, or its server ran another controller than `bbr-bound`. Under two counted rounds of `wt`, `ws`, `port` or `journal` in either decode: **not decided**, the
+missing ones named. Nothing is rerun inside the sitting.
+
+**Budget: 25 minutes with the screen on.** 21 visits. *Derived, not a phone's:* the emulator's 1 GiB visits ran 33–60 s
+(run 51887324138), about 15 minutes for 20; the phone's are not known. `BUDGET_S=1380`: no visit starts that the
+longest so far would carry past 23 minutes of the command; the same command again does what is left.
+
+**Wi-Fi only, no mobile data.** No frame leaves the phone; the command refuses to start while mobile data is on
+(`settings get global mobile_data`, and `mobile_data1`, `mobile_data2`). Wi-Fi on or off as it is; recorded in
+`device-arms.txt`.
+
+**Battery off the charger: not in this sitting.** The cable that carries adb charges the phone, and the level's 1 %
+is about the whole sitting's draw (*theory*); each visit's level and temperature are recorded, not judged.
+
+**Resumable.** A visit counts once its `visit.json` is written, and only then. If the cable comes out or the command
+stops, the same command again keeps the visits done, redoes the one cut and goes on; the app, the server and the relay
+are started afresh. Lost on a resume: the server's path samples before it (no verdict reads them).
+
+**Predictions** (*theory*, from the emulator's runs 51858124745 and 51887324138, ratios on one runner, not a phone's):
+
+* **Q1.** `ws`'s processor within the bar, decode off and on (emulator 0.95 and 0.96 × `wt`, run 51858124745 read by `table.py`). Refuted if above 1.10.
+* ~~**Q2.** `ws`'s asked frame off the bar (emulator 23.6 ms against 19.9 decode off, 62 against 39 on): the relay's Rust
+  QUIC client under the server's `bbr` steps where the web view's client seldom does
+  ([`../../native/evidence/asked-frame-steps.md`](../../native/evidence/asked-frame-steps.md) §Verdict). So the
+  expected outcome is the second. Refuted if within.~~
+* **Q2** *(restated 2026-12-26, before any phone run)*. Under `bbr-bound`, `ws`'s asked frame within the bar, decode
+  off and on (emulator 14.2 ms against `wt`'s 14.4 decode off, 37.3 against 37.0 on, run 51896160970,
+  `asked-frame-steps.md` §Results under the bound). With Q1, the expected outcome is the first. Refuted if over.
+* **Q3.** `journal` under `port` in processor a GiB decode on (emulator 0.75 against 0.84 × `wt`): `journal` leads.
+  Refuted if `port` is lower.
+
+**Fixtures and limits.** One S23 (its own WebView: `shared` and `journal` need 159 or later, read in
+`device-arms.txt`; below it they fail as misses), on its cable, screen kept on; the series `dbts_a1`; two rounds, so a
+range of two. Its times are one phone's on one day, its heat included. No time from the dry run is a phone's.
+
+**The steps, for whoever holds the phone.**
+
+1. On a laptop with `adb`, `python3` and `openssl`: this branch at the kit's commit (the result names it), and the
+   kit, the artifact `links-phone-kit` of that run, unpacked to `./kit`: `gh run download RUN -n links-phone-kit -D kit`.
+2. The phone: developer options and USB debugging on, mobile data off, plugged in, the laptop allowed.
+3. The one command, from the repository's root:
+
+   ```bash
+   CONGESTION=bbr-bound ROUNDS=2 BUDGET_S=1380 OUT=phone lab/link-total-cost/android.sh kit aarch64
+   ```
+
+4. If it stops (the cable, a key, the budget): plug in again and run the same command.
+5. It prints the table and the outcome at the end; again at any time:
+   `python3 -I lab/link-total-cost/table.py phone kit/series/*.sbnd`. Bring back `phone/`.
+
+### Dry run, run 51923069213 at `f2edd63f3`, 2026-12-26 (*behaviour*; an emulator's times, not a phone's)
+
+The corrected sitting: the kit `links-phone-kit` of that run, the command of §The steps with `CONGESTION=bbr-bound`
+and the emulator's ABI, job `dry-run` of the same workflow; fixtures as the dry run below (one `android-36` x86_64
+emulator on an `ubuntu-24.04` runner, WebView 162, `dbts_a1`, the same stand-ins for mobile data and the cable).
+
+* Mobile data on: refused before installing anything (exit 2).
+* Cable pulled during the third visit: stopped (exit 75) with two visits written; the same command again kept those
+  two, redid the cut one and did the other 18, all counted. 20 visits of 32.1–59.7 s, 15.1 minutes of them.
+* Every visit's `visit.json`, the uncounted first included, records `bbr-bound` (21 of 21).
+* `table.py`'s table and outcome: [`dry-run-51923069213-f2edd63f3/table.md`](link-total-cost/dry-run-51923069213-f2edd63f3/table.md),
+  reproduced byte for byte from the committed visits: **`ws` stays on the bar**, processor 1.01 and 0.995 × `wt`, asked
+  frame 21.4 ms against `wt`'s 21.7 decode off, 47.0 against 48.7 on. Q1 and Q2's direction on an emulator; the phone's
+  to hold or refute. Shown, not judged here: `journal` 0.75 × `wt` decode on, `port` 0.85.
+* The dry run below, read by today's `table.py`: its visits carry no controller, so none counts and it decides nothing.
+
+Raw rows and every visit's samples: [`link-total-cost/dry-run-51923069213-f2edd63f3/`](link-total-cost/dry-run-51923069213-f2edd63f3/).
+
+### Dry run, run 51909589576 at `ee0e98577`, 2026-12-26 (*behaviour*; an emulator's times, not a phone's)
+
+*Before the correction above:* the server on `bbr`, its visits carrying no controller, so `table.py` now counts none of
+them; its table is the old bar's.
+
+The kit `links-phone-kit` of that run, downloaded as an artifact, and the steps above with the emulator's ABI
+(`x86_64`), job `dry-run` of `.github/workflows/links-phone-kit.yml`. Fixtures: one `android-36` x86_64 emulator on an
+`ubuntu-24.04` runner, the Chromium snapshot's WebView 162 as the provider, `dbts_a1`; mobile data stands for the
+person's switch as `svc data`, the cable as a stand-in `adb` that answers "no devices" once a file exists (the
+device's own side of an unplug, its adb shells dying, is not reproduced: the next run's own token stops them).
+
+* Mobile data on: the command refused before installing anything (exit 2).
+* Cable pulled during the third visit: the command stopped (exit 75) with two visits written; the same command again
+  kept those two, redid the cut one and did the other 18, all counted, none skipped by the budget.
+* The sitting's time: the second command 14.4 minutes; 20 visits of 31.7–51.3 s, 13.6 minutes of them.
+* `table.py`'s table and outcome: [`dry-run-51909589576-ee0e98577/table.md`](link-total-cost/dry-run-51909589576-ee0e98577/table.md):
+  `ws` off the bar by its asked frame (43.2 ms against `wt`'s 17.3 decode off, 46.4 against 34.7 on), within it by
+  processor (0.99 and 0.98 × `wt`); `journal` leads (0.79 × `wt` decode on, `port` 0.89). On an emulator this is the
+  path's behaviour only: Q1 to Q3 are the phone's to hold or refute.
+
+Raw rows and every visit's samples: [`link-total-cost/dry-run-51909589576-ee0e98577/`](link-total-cost/dry-run-51909589576-ee0e98577/).
 
 ## Setup runs (before the counted run)
 
@@ -173,16 +305,21 @@ the fills' window, median of 5 (range); the ratio is the median of the per-round
 
 **Android**, the emulator (§Fixtures), base `wt`:
 
-| arm | decode | s a GiB | ratio to `wt` | the app's process | the web view's renderer | the relay | the relay's reader in the app | the main threads | peak PSS, MiB |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `wt` | off | 12.95 (12.69–13.19) | 1 | 8.94 | 4.02 | — | — | 0.49 | 300 (232–327) |
-| `ws` | off | 12.29 (12.23–12.56) | **0.96** (0.93–0.98) | 4.02 | 5.48 | 2.79 | — | 0.48 | 286 (281–290) |
-| `port` | off | 12.79 (12.65–13.01) | **0.99** (0.97–1.00) | 6.83 | 3.27 | 2.74 | 2.38 | 2.58 | 338 (316–379) |
-| `shared` | off | 15.03 (14.79–19.78) | **1.17** (1.14–1.54) | 8.30 | 3.88 | 2.81 | 2.96 | 3.06 | 369 (305–428) |
-| `wt` | on | 29.61 (29.04–30.89) | 1 | 9.06 | 20.54 | — | — | 0.83 | 314 (289–353) |
-| `ws` | on | 27.74 (27.52–28.50) | **0.94** (0.90–0.96) | 3.38 | 21.40 | 2.96 | — | 0.78 | 382 (364–384) |
-| `port` | on | 29.87 (29.66–30.65) | **1.00** (0.97–1.02) | 6.84 | 20.15 | 2.94 | 2.33 | 2.90 | 457 (417–488) |
-| `shared` | on | 31.49 (30.84–32.26), 3 visits | 1.02 (1.01–1.09) | 7.82 | 20.66 | 3.01 | 2.83 | 3.11 | 429 (428–466) |
+| arm | decode | s a GiB | ratio to `wt` | the app's process | the web view's renderer | the relay | the relay's reader in the app | the UI thread | the renderer's main thread | peak PSS, MiB |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `wt` | off | 12.95 (12.69–13.19) | 1 | 8.94 | 4.02 | — | — | 0.07 | 0.44 | 300 (232–327) |
+| `ws` | off | 12.29 (12.23–12.56) | **0.96** (0.93–0.98) | 4.02 | 5.48 | 2.79 | — | 0.06 | 0.43 | 286 (281–290) |
+| `port` | off | 12.79 (12.65–13.01) | **0.99** (0.97–1.00) | 6.83 | 3.27 | 2.74 | 2.38 | 2.18 | 0.42 | 338 (316–379) |
+| `shared` | off | 15.00 (14.79–15.12), 4 visits | **1.15** (1.14–1.17) | 8.29 | 3.87 | 2.81 | 2.95 | 2.62 | 0.44 | 387 (345–428) |
+| `wt` | on | 29.61 (29.04–30.89) | 1 | 9.06 | 20.54 | — | — | 0.08 | 0.76 | 314 (289–353) |
+| `ws` | on | 27.74 (27.52–28.50) | **0.94** (0.90–0.96) | 3.38 | 21.40 | 2.96 | — | 0.08 | 0.70 | 382 (364–384) |
+| `port` | on | 29.87 (29.66–30.65) | **1.00** (0.97–1.02) | 6.84 | 20.15 | 2.94 | 2.33 | 2.17 | 0.73 | 457 (417–488) |
+| `shared` | on | 31.49 (30.84–32.26), 3 visits | 1.02 (1.01–1.09) | 7.82 | 20.66 | 3.01 | 2.83 | 2.35 | 0.76 | 429 (428–466) |
+
+*Read again 2026-12-25 at `6d7af16c4`:* the UI thread and the renderer's main thread apart (they stood summed as "the
+main threads"), and `1-shared-d0`, the run's first visit, now a miss by name: its samples came about 9 s apart and the
+app was first sampled 18 s after the first ask, so its start-up fell in the window (ratio 1.54 against 1.14–1.17 in the
+other rounds). It is the only visit of the four runs whose window starts without the app.
 
 The columns after the ratio are processor seconds a GiB (median); the series' server, on the device for every arm,
 spent 3.3–4.6 s a GiB and is not in the sum. **Two `shared` visits at decode on were misses**: 3 frames failed their
@@ -210,16 +347,18 @@ The same protocol and arms, Android alone, on another runner of the same kind; 4
 decode on included (5 of 5, every frame matching its digest, where the first run had 2 misses in 5): the ring's fix
 holds on this check. Rows: [`link-total-cost/run-51834925817-3ab256512/`](link-total-cost/run-51834925817-3ab256512/).
 
-| arm | decode | s a GiB | ratio to `wt` | the app's process | the web view's renderer | the relay | the relay's reader in the app | the main threads | peak PSS, MiB |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `wt` | off | 10.96 (10.49–11.71) | 1 | 7.06 | 3.87 | — | — | 0.46 | 236 (233–326) |
-| `ws` | off | 11.13 (11.07–11.28) | **1.02** (0.96–1.06) | 3.46 | 4.97 | 2.69 | — | 0.43 | 287 (281–290) |
-| `port` | off | 13.30 (13.10–13.43) | **1.22** (1.14–1.25) | 7.17 | 3.41 | 2.71 | 2.87 | 2.32 | 329 (314–363) |
-| `shared` | off | 15.55 (15.16–16.98) | **1.43** (1.34–1.55) | 8.83 | 3.86 | 2.84 | 3.58 | 2.88 | 325 (315–336) |
-| `wt` | on | 25.84 (25.27–26.18) | 1 | 7.03 | 18.81 | — | — | 0.72 | 306 (305–313) |
-| `ws` | on | 25.86 (25.33–26.04) | **1.00** (0.99–1.01) | 3.17 | 19.72 | 2.94 | — | 0.69 | 374 (371–385) |
-| `port` | on | 28.57 (28.38–28.77) | **1.11** (1.09–1.13) | 7.10 | 18.56 | 2.90 | 2.85 | 2.45 | 427 (410–450) |
-| `shared` | on | 30.17 (29.52–30.71) | **1.17** (1.13–1.19) | 8.31 | 18.89 | 2.96 | 3.39 | 2.76 | 420 (399–450) |
+| arm | decode | s a GiB | ratio to `wt` | the app's process | the web view's renderer | the relay | the relay's reader in the app | the UI thread | the renderer's main thread | peak PSS, MiB |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `wt` | off | 10.96 (10.49–11.71) | 1 | 7.06 | 3.87 | — | — | 0.06 | 0.40 | 236 (233–326) |
+| `ws` | off | 11.13 (11.07–11.28) | **1.02** (0.96–1.06) | 3.46 | 4.97 | 2.69 | — | 0.06 | 0.37 | 287 (281–290) |
+| `port` | off | 13.30 (13.10–13.43) | **1.22** (1.14–1.25) | 7.17 | 3.41 | 2.71 | 2.87 | 1.93 | 0.38 | 329 (314–363) |
+| `shared` | off | 15.55 (15.16–16.98) | **1.43** (1.34–1.55) | 8.83 | 3.86 | 2.84 | 3.58 | 2.48 | 0.40 | 325 (315–336) |
+| `wt` | on | 25.84 (25.27–26.18) | 1 | 7.03 | 18.81 | — | — | 0.07 | 0.64 | 306 (305–313) |
+| `ws` | on | 25.86 (25.33–26.04) | **1.00** (0.99–1.01) | 3.17 | 19.72 | 2.94 | — | 0.07 | 0.61 | 374 (371–385) |
+| `port` | on | 28.57 (28.38–28.77) | **1.11** (1.09–1.13) | 7.10 | 18.56 | 2.90 | 2.85 | 1.85 | 0.59 | 427 (410–450) |
+| `shared` | on | 30.17 (29.52–30.71) | **1.17** (1.13–1.19) | 8.31 | 18.89 | 2.96 | 3.39 | 2.13 | 0.65 | 420 (399–450) |
+
+The UI thread and the renderer's main thread read apart at `6d7af16c4`, as above; nothing else moved.
 
 **The two runs disagree on `port`** (0.99 and 1.22 at decode off): each run's ratios are between arms interleaved on
 one runner, but the runners differ (`wt` itself spent 12.95 s a GiB on the first and 10.96 on the second, its app's
@@ -229,7 +368,7 @@ in both, `shared` above it in both.
 ## Predictions against the results
 
 * **P1, decode off: refuted for `ws`** (0.96 and 1.02 × `wt`), **split for `port`** (0.99 in the first run, 1.22 in
-  the second), **holds for `shared`** (1.17, then 1.43). The relay's QUIC and its loopback hop cost about what the web
+  the second), **holds for `shared`** (1.15, then 1.43). The relay's QUIC and its loopback hop cost about what the web
   view's own QUIC costs in the app's process (`wt`'s app 7.06–8.94 s a GiB, mostly its `NetworkService` thread; `ws`'s
   app 3.46–4.02 and the relay 2.69–2.79). The predicted order failed at its end: `shared` costs more than `port`, not
   less: its app process and its reader spend more (8.83 and 3.58 s a GiB against 7.17 and 2.87). Why is not shown;
@@ -237,12 +376,16 @@ in both, `shared` above it in both.
 * **P2, decode on: holds in the first run** (`ws` 0.94, `port` 1.00; `shared` 1.02 on 3 visits), **refuted in the
   second for `port` and `shared`** (1.11 and 1.17; `ws` 1.00). Decoding is about two thirds of every arm's processor,
   so the links' extra shrinks there but does not vanish.
-* **P3 holds in both runs**: `port` puts 2.32–2.58 s a GiB on the app's UI thread at decode off against `wt`'s
-  0.46–0.49 (5 ×), `shared` 2.88–3.06. At `port`'s 78–83 MB/s that is a sixth to a fifth of the UI thread's time while
-  a fill runs (*derived*: 2.32 s a GiB × 0.073 GiB/s, 2.58 × 0.077).
+* **P3 holds in both runs for `port` and `shared`; its bar for `wt` and `ws` is missed narrowly**: `port` puts
+  1.93–2.18 s a GiB on the app's UI thread at decode off against `wt`'s 0.06–0.07 (about 30 ×; its refutation, within
+  2 ×, is far off), `shared` 2.48–2.62; `wt` and `ws` spend 0.06–0.07, just over the 0.05 predicted. The renderer's
+  main thread is 0.37–0.44 in every arm, as P3 said (in no arm's path). At `port`'s 78–83 MB/s the UI thread's share is
+  a seventh to a sixth of its time while a fill runs (*derived*: 1.93 s a GiB × 0.073 GiB/s, 2.18 × 0.077).
+  *Corrected 2026-12-25 (the review's B1):* this line first quoted the UI thread and the renderer's main thread summed
+  (2.32–2.58 against 0.46–0.49, "5 ×", "a sixth to a fifth").
 * **P4 refuted** for `port` and `ws`: `port`'s peak PSS is 38 and 93 MiB over `wt`'s at decode off (the two runs) and
   121–143 MiB at decode on, over the 32 predicted; `ws` within in the first run at decode off (−14 MiB), over in the second (+51) and 68 MiB over at decode on in both.
-  **Holds for `shared`**: 69 and 89 MiB over `wt`'s at decode off, more than its 16 MiB ring.
+  **Holds for `shared`**: 87 and 89 MiB over `wt`'s at decode off, more than its 16 MiB ring.
 * **P5 holds**: iOS's `scheme` within 1.2 × `ws` (1.07 decode off, 1.03 on).
 
 ## Verdict (scope: one emulator and one simulator, ratios between arms on one runner, never a phone's time)
@@ -253,10 +396,11 @@ is the leanest of the three.
 
 **The port is on the bar, not settled**: within it in one run (0.99, 1.00), over it in the other (1.22, 1.11). Where
 over, its price is about 2.3 s of processor a GiB and 93 MiB more at the peak (second run, decode off), and in both
-runs a sixth to a fifth of the app's UI thread during a fill.
+runs a seventh to a sixth of the app's UI thread during a fill (1.93–2.18 s a GiB on it at decode off, against 0.06–0.07 for `wt`).
 
 **Shared memory is over the bar in every count**: 1.43 and 1.17 in the run with the ring fixed; its price there is
-4.6 s a GiB and 89 MiB at decode off, 4.3 s a GiB at decode on, and the same UI-thread share as the port. It is not
+4.6 s a GiB and 89 MiB at decode off, 4.3 s a GiB at decode on, and a little more of the UI thread than the port
+(2.48–2.62 s a GiB at decode off). It is not
 the lean link on this emulator; its point, one copy fewer, does not show in the processor here.
 
 Every link arm carries the relay, a stand-in in a process of its own; `port` and `shared` also carry the app's
@@ -268,7 +412,7 @@ run does not show it.
 **iOS, on the simulator: the scheme is within 1.2 × the loopback socket** (1.07 and 1.03): the two cost alike there.
 The page's own WebTransport is not an arm on iOS (§The arms), so the bar itself is not tested on iOS.
 
-What decides the open part: the kit on the S23 (§On a phone), whose ratios are a phone's; until then, no number here
+What decides the open part: the kit on the S23 (§The S23 sitting), whose ratios are a phone's; until then, no number here
 is quoted as a phone's.
 
 ## Defects found, and their action
@@ -282,7 +426,7 @@ is quoted as a phone's.
   clause catches it: in one JavaScript thread the fake app's reader always runs before its writer sees a credit, so
   the lap never happens there; the emulator's decode-on visits are its check.
 * **The app's UI thread carries every message of `port` and `shared`** (`Carrier.kt` posted each through the main
-  looper): a fifth of the UI thread during a fill on the emulator, which a phone's scroll would feel. Fixed in part at
+  looper): a seventh to a sixth of the UI thread during a fill on the emulator, which a phone's scroll would feel. Fixed in part at
   `aeadd76c2`: the carrier posts from the relay's thread; the port still sends on the UI thread, about 1.1 s a GiB
   (§Posting from the relay's thread).
 * **Android's scheme carrier is not built**: not a defect; named as not run (§The arms).
@@ -351,7 +495,7 @@ Chromium's. The ring's remaining share is its one notice a write, which RING-FEW
 
 ## Owed
 
-* The kit on the S23 (§On a phone), from a run at or after `aeadd76c2` (the carrier off the main looper; `3ab256512` the ring fixed) (the kit of run 51829363867 carries the ring's
+* The kit on the S23 (§The S23 sitting; §On a phone superseded), from a run at or after `aeadd76c2` (the carrier off the main looper; `3ab256512` the ring fixed) (the kit of run 51829363867 carries the ring's
   defect). Nothing here ran on a phone.
 * Android's scheme carrier, if `port` and `shared` both fail the bar on the phone.
 * iOS's own WebTransport as an arm once a runner has iOS 26.4.
@@ -366,7 +510,7 @@ web view used, on an Android emulator and an iPhone simulator.
 On Android, the simplest link, a WebSocket on the phone's own loopback, cost the same as the page's own WebTransport:
 within a few percent, in both runs. Handing the frames to the page through Android's message port cost about the same
 in one run and a fifth more in the other, so it sits right at the 10 % line we set; it also kept the app's main
-thread busy a sixth to a fifth of the time while frames flow, which a phone could feel as a less smooth scroll. Handing
+thread busy a seventh to a sixth of the time while frames flow, which a phone could feel as a less smooth scroll. Handing
 the frames over from the network thread instead cut that by about two fifths, to a tenth; the rest is Android's own
 work and cannot be moved by the app. Shared
 memory, which on paper copies least, cost the most: about 40 % more work at full speed, 17 % more with decoding.
@@ -382,3 +526,9 @@ do no worse than this.
 Along the way three faults in the trial's link code were found and fixed: the shared-memory ring could overwrite
 frames not yet read (three corrupted frames in one run), the app link never answered the page's status request, and it
 did not mark itself closed the way the release's WebSocket client now does.
+
+*Added 2026-12-26:* the phone's visit is ready. One command on a laptop runs every link on the S23 in under 25 minutes,
+with the phone serving its own frames, so no network and no mobile data are used; if the cable comes out, the same
+command picks up where it stopped. At the end it prints a table and one sentence: whether the simple local socket is as
+good as the page's own WebTransport on that phone, or which of the two leaner links should replace it. The rehearsal on
+an emulator worked end to end; its numbers are not a phone's.

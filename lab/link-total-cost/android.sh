@@ -5,13 +5,18 @@
 #   lab/link-total-cost/android.sh KIT ABI   adb on PATH; KIT: kit.sh's, ABI: x86_64 or aarch64, the device's;
 #   ROUNDS= (5); BYTES= a visit's (1 GiB); ARMS=; CONGESTION= the server's controller (bbr); CONGESTION_ROUNDS= (0):
 #   then `port` with the server's controller
-#   `bbr` and `bbr-bound`, interleaved, into OUT/congestion/ (docs/native/evidence/asked-frame-steps.md)
+#   `bbr` and `bbr-bound`, interleaved, into OUT/congestion/ (docs/native/evidence/asked-frame-steps.md);
+#   BUDGET_S= (none): no visit starts that the longest so far would carry past it.
+# Run again with the same OUT, it keeps the visits done and does the rest: docs/app/evidence/link-total-cost.md §The S23 sitting.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 KIT="$(realpath "$1")" ABI=$2
 SBND=$(ls "$KIT"/series/*.sbnd) BINS="$KIT/bin/$ABI" C="$KIT/cert"
 OUT="$(mkdir -p "${OUT:-$HERE/out}" && cd "${OUT:-$HERE/out}" && pwd)"
 ROUNDS=${ROUNDS:-5} BYTES=${BYTES:-1073741824} ARMS=${ARMS:-wt ws port shared journal} CONGESTION=${CONGESTION:-bbr} CONGESTION_ROUNDS=${CONGESTION_ROUNDS:-0}
+BUDGET_S=${BUDGET_S:-} START=$SECONDS LONGEST=0 RUN=$(date +%s)
+(cd "$KIT" && sha256sum -c --quiet SHA256SUMS)
+openssl x509 -in "$C/cert.pem" -noout -checkend 0 >/dev/null || { echo "the kit's certificate has expired: a new kit" >&2; exit 2; }
 PKG=net.wtpacs.viewershell DIR=/data/local/tmp/link-total-cost RELAY=ws://127.0.0.1:47100/ DEADLINE=900 SEED=20261225
 
 WEBVIEW=$(adb shell dumpsys webviewupdate | grep -m1 -i 'current webview package' | grep -oE '\([a-z][a-z0-9_]*(\.[a-z0-9_]+)+' | head -1 | tr -d '(')
@@ -22,7 +27,15 @@ WEBVIEW=$(adb shell dumpsys webviewupdate | grep -m1 -i 'current webview package
   adb shell cat /proc/meminfo | head -1
   adb shell dumpsys package "$WEBVIEW" | grep -m1 versionName
   for k in rmem_default rmem_max; do echo "net.core.$k=$(adb shell cat /proc/sys/net/core/$k | tr -d '\r')"; done
+  echo "battery=$(adb shell dumpsys battery | grep -E '^ *(AC|USB|Wireless) powered: true' | tr -d '\r' | paste -sd' ')"
+  echo "wifi_on=$(adb shell settings get global wifi_on | tr -d '\r')"
+  for k in mobile_data mobile_data1 mobile_data2; do echo "$k=$(adb shell settings get global $k | tr -d '\r')"; done
 } | tee "$OUT/device-arms.txt"
+# The frames are served on the device itself: a dial off it would be a fault, and mobile data would carry it.
+if grep -qE '^mobile_data[0-9]*=1$' "$OUT/device-arms.txt"; then
+  echo "mobile data is on: turn it off (Settings, Connections, Data usage) and run the same command again" >&2
+  exit 2
+fi
 
 hash="$(openssl x509 -in "$C/cert.pem" -outform DER | openssl dgst -sha256 | awk '{print $NF}')"
 adb install -r "$KIT/shell.apk" >/dev/null
@@ -30,8 +43,14 @@ adb install -r "$KIT/shell.apk" >/dev/null
 # By name: `pkill -f` on the folder would match its own shell's command line.
 STOP="pkill -x series-server; pkill -x loopback-relay; true"
 HELD=()
-trap 'adb shell "$STOP"; kill "${HELD[@]}" 2>/dev/null || true; adb shell svc power stayon false || true' EXIT
-adb shell "$STOP; rm -rf $DIR && mkdir -p $DIR"
+ended() {
+  local status=$?
+  kill "${HELD[@]}" 2>/dev/null || true
+  adb shell "$STOP; svc power stayon false" 2>/dev/null || true
+  if ((status)); then echo "stopped ($status): the same command again keeps the visits done and does the rest" >&2; fi
+}
+trap ended EXIT
+adb shell "$STOP; rm -rf $DIR && mkdir -p $DIR && touch $DIR/live-$RUN"
 adb push "$BINS/series-server" "$BINS/loopback-relay" "$SBND" \
   "$C/cert.pem" "$C/key.pem" "$DIR/" >/dev/null
 adb shell "chmod 755 $DIR/series-server $DIR/loopback-relay"
@@ -59,10 +78,15 @@ HELD+=($!)
 started "$DIR/relay.out" ws_url= "$DIR/relay.log"
 adb shell svc power stayon true
 
-# Waits up to $1 s for the app's files/cost.json and prints it, else its last progress as a timeout.
+here() { [[ $(adb get-state 2>/dev/null) == device ]]; }
+gone() { echo "the device is gone" >&2; exit 75; }
+
+# Waits up to $1 s for the app's files/cost.json and prints it, else its last progress as a timeout; fails when the
+# device is gone.
 cost() {
   local got
   for _ in $(seq "$1"); do
+    here || return 1
     got=$(adb exec-out run-as "$PKG" cat files/cost.json 2>/dev/null || true)
     if [[ $got == '{'* ]]; then echo "$got"; return; fi
     sleep 1
@@ -79,9 +103,10 @@ drops() {
 }
 
 # Each UDP socket's drops on the device whenever they change, every 50 ms: `<inode> <local> <remote> <uid> <drops>`
-# (/proc/net/udp's columns, hex addresses), then `t <epoch ns>` stamped after the read, until $1 exists.
+# (/proc/net/udp's columns, hex addresses), then `t <epoch ns>` stamped after the read, until asked to stop or a later
+# run of this script has begun.
 socket_drops() {
-  adb shell "while [ ! -e $DIR/stop-drops ]; do cat /proc/net/udp /proc/net/udp6; echo t \$(date +%s%N); sleep 0.05; done" |
+  adb shell "while [ -e $DIR/live-$RUN ] && [ ! -e $DIR/stop-drops ]; do cat /proc/net/udp /proc/net/udp6; echo t \$(date +%s%N); sleep 0.05; done" |
     awk '$1 == "t" { print; next } $1 ~ /:$/ && (!($10 in last) || last[$10] != $NF) { last[$10] = $NF; print $10, $2, $3, $8, $NF }'
 }
 
@@ -89,7 +114,12 @@ battery() { adb shell dumpsys battery | grep -E '^ *(level|temperature):' | tr -
 
 visit() {
   local round=$1 arm=$2 decode=$3 dir=${4:-"$OUT/$1-$2-d$3"} link t0 got
-  mkdir -p "$dir"
+  if [[ -e $dir/visit.json ]]; then echo "round $round $arm decode $decode: done before"; return; fi
+  if [[ -n $BUDGET_S ]] && (( SECONDS - START + LONGEST > BUDGET_S )); then
+    echo "round $round $arm decode $decode: not started, the budget's ${BUDGET_S} s would be passed; the same command again does it"
+    return
+  fi
+  rm -rf "$dir" && mkdir -p "$dir"
   link=$([[ $arm == shared || $arm == journal ]] && echo "$arm" || echo messages)
   adb shell am force-stop "$PKG"
   adb shell pm clear "$PKG" >/dev/null
@@ -101,18 +131,21 @@ visit() {
   adb shell rm -f "$DIR/stop-drops"
   socket_drops >"$dir/socket-drops.txt" &
   dropper=$!
+  HELD+=("$sampler" "$dropper")
   before_battery=$(battery) before_drops=$(drops)
   t0=$(date +%s.%N)
   adb shell "am start -W -n $PKG/.MainActivity --es page '/lab/link-total-cost/index.html?arm=$arm&decode=$decode&bytes=$BYTES' \
     --es visit cost --es link $link --es relay $RELAY" >/dev/null
-  got=$(cost "$DEADLINE")
+  got=$(cost "$DEADLINE") || gone
   local s
   s=$(python3 -I -c 'import sys; print(round(float(sys.argv[2]) - float(sys.argv[1]), 1))' "$t0" "$(date +%s.%N)")
   touch "$dir/stop" && wait "$sampler" || true
   adb shell touch "$DIR/stop-drops" && wait "$dropper" || true
   adb shell am force-stop "$PKG"
-  printf '{"order": "%s", "visit_s": %s, "battery": ["%s", "%s"], "udp_rcvbuf_errors": [%s, %s], "result": %s}\n' \
-    "$ORDER" "$s" "$before_battery" "$(battery)" "$before_drops" "$(drops)" "$got" >"$dir/visit.json"
+  here || gone
+  LONGEST=$(python3 -I -c 'import sys; print(max(int(sys.argv[1]), int(float(sys.argv[2])) + 1))' "$LONGEST" "$s")
+  printf '{"order": "%s", "congestion": "%s", "visit_s": %s, "battery": ["%s", "%s"], "udp_rcvbuf_errors": [%s, %s], "result": %s}\n' \
+    "$ORDER" "$CONGESTION" "$s" "$before_battery" "$(battery)" "$before_drops" "$(drops)" "$got" >"$dir/visit.part" && mv "$dir/visit.part" "$dir/visit.json"
   echo "round $round $arm decode $decode: $(head -c 260 "$dir/visit.json")"
 }
 
@@ -120,6 +153,10 @@ visit() {
 order() {
   python3 -I -c "import random, sys; a = sys.argv[3:]; random.Random(int(sys.argv[1]) + 10 * int(sys.argv[2])).shuffle(a); print(' '.join(a))" "$@"
 }
+# Not counted: a sitting's first visit finds the sampler slow and its window opening before the app is seen (a miss
+# by name, read.py); a short one takes that.
+rm -rf "$OUT/warmup"
+ORDER=warmup BYTES=$((1 << 28)) visit 0 wt 0 "$OUT/warmup/0-wt-d0"
 for round in $(seq "$ROUNDS"); do
   for decode in 0 1; do
     # shellcheck disable=SC2086
@@ -135,7 +172,7 @@ for round in $(seq "$CONGESTION_ROUNDS"); do
       adb shell pkill -x series-server; wait "${HELD[0]}" 2>/dev/null || true
       serve "$cc" "$DIR/path-ab.jsonl"
       HELD[0]=$SERVER
-      visit "$round" port "$decode" "$dir"
+      CONGESTION=$cc visit "$round" port "$decode" "$dir"
       adb exec-out "cat $DIR/path-ab.jsonl; rm $DIR/path-ab.jsonl" | gzip >"$dir/path.jsonl.gz"
     done
   done
@@ -145,4 +182,4 @@ adb shell cat "$DIR/relay.log" | tail -20 >"$OUT/relay.log" || true
 adb exec-out cat "$DIR/path.jsonl" | gzip >"$OUT/path.jsonl.gz" || true
 python3 -I "$HERE/read.py" "$OUT" "$SBND" >"$OUT/rows.jsonl" 2>"$OUT/verdict.json" || true
 python3 -I "$HERE/wakes.py" "$OUT" "$SBND" >"$OUT/wakes.jsonl" 2>"$OUT/wakes-verdict.json" || true
-cat "$OUT/verdict.json" "$OUT/wakes-verdict.json"
+python3 -I "$HERE/table.py" "$OUT" "$SBND"

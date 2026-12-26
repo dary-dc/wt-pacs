@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-26 (the app away and back, `claude/page-whole-background`; the smallest complete app of the page kept whole, `claude/page-kept-whole`; the app's pages gathered onto the release in one merge, `claude/app-docs-gather`; the iPhone's leanest link on `claude/link-iphone-lean`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-26 (the S23 sitting on `bbr-bound`; the links' cost added, the carrier off the main looper; the app's pages gathered onto the release in one merge, `claude/app-docs-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -58,7 +58,7 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   one emulator and one simulator, ratios only, the phone's kit (`link-total-cost-kit`) and its commands; workflow
   `link-total-cost`; on `claude/link-total-cost`, draft PR 908 into `claude/app-docs-gather`. The `app` client's
   telemetry and close and the shared ring's overwrite fixed there (`3ab256512`). The carrier posts from the relay's thread
-  (`aeadd76c2`, run 51845614987): the port's sends stay on the UI thread, about 1.1 s a GiB. Owed: the kit of a run at or after
+  (`aeadd76c2`, run 51845614987): the port's sends stay on the UI thread, about 1.1 s a GiB. `read.py` reads the UI thread and the renderer's main thread apart and calls a window that starts before the app a miss (`6d7af16c4`); every run read again (review B1, M1). Owed: the kit of a run at or after
   `aeadd76c2` on the S23; Android's scheme carrier, not built.
 * **Computers, every reason but the network** (2026-12-25): [`../app/evidence/computer-native-reasons.md`](../app/evidence/computer-native-reasons.md);
   read, theory, provisional on the receive-cost test on computers; none stands while the phones keep the page, the browser
@@ -83,6 +83,10 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   [`../app/evidence/link-share-or-pass.md`](../app/evidence/link-share-or-pass.md); read at Chromium 162.0.8239.0 and
   WebKit-7626.1.17.10.8, nothing run; Android's port ties the page's WebTransport (3 + D) above 64 KiB and costs one
   more at or below (4 + D, a floor; corrected 12-25), its shared memory beats it (1 + D); on iOS the scheme ties it and both pass the page's main thread. Owed: LINK-RING-LEAN, LINK-IPHONE-LEAN.
+* **The links' S23 sitting** (2026-12-26): [`../app/evidence/link-total-cost.md`](../app/evidence/link-total-cost.md)
+  §The S23 sitting, pre-registered at `27529b50e`: the bar (`ws` against `wt`), the total, a 25-minute budget, one
+  resumable command and `table.py`; kit `links-phone-kit` and its dry run on an emulator, workflow `links-phone-kit`; on
+  `claude/links-phone-kit`, draft PR into `claude/ring-fewer-notices`; corrected in place 2026-12-26 at `3625bb87d` (the server on `bbr-bound` for every arm, the leader judged by the same bar, review B1); dry run 51923069213 at `f2edd63f3` green, cut and resumed, 20 of 20 counted, `ws` on the bar. Owed: the sitting on the S23, from that run's kit.
 * **Not gathered:** `claude/paint-under-page-android` and `claude/webview-fetch-fill-cell` (their pages rest on client and
   server code of their own, on a base 980 commits behind the release).
 
