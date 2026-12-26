@@ -28,7 +28,7 @@ Done 2026-12-26: `docs/queue/CONTROLLER-AND-LIST-PAGE/page.md` on claude/work-le
 (2) The list gesture by gesture against today (list-every-gesture.md, PR 951, model): the whole list loses only the short burst back; only-new rejected.
 (3) Eighteen corrections, each with the old and the new number.
 (4) Five decisions, each with a recommendation and what happens if none is chosen.
-Not reviewed, named so: LIST-BOUNDED-TRIAL (review running at the start); not run: LIST-GESTURES-TRIAL, LIST-PROPOSAL, LIST-IN-THE-PRODUCT-BRANCH, RUST-CLIENT-UNDER-CUBIC.
+Not reviewed, named so: LIST-BOUNDED-TRIAL (review running at the start); not run: LIST-GESTURES-TRIAL, LIST-PROPOSAL, LIST-IN-THE-PRODUCT-BRANCH. *(Corrected 2026-12-26 by CONTROLLER-AND-LIST-PAGE-FIX, review B1: this listed RUST-CLIENT-UNDER-CUBIC, done and reviewed at 10:44, PR 982; and K1–K3, reviewed by 07:59, K3 missed, no K4; both now on the page.)*
 Official links checked 200 (RFCs, draft-07, Copa, Sprout, TS 23.501); the quinn PR pages refuse this container (403), linked as the code row read them.
 No line doc changed: the output is on the ledger, no output branch. No code, so no gate.
 For the owner: on a phone the danger is the tower's deep queue and silent slowdowns, not loss; no controller handles everything. The release should go back to CUBIC because quinn's BBR is broken in its code; the costs are written in PR 959. The whole wanted list beats today's asks on every gesture modelled but one short burst; the lab trial (not reviewed) kept today's messages by its rule.
