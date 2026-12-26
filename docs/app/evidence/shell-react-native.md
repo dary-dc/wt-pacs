@@ -270,14 +270,15 @@ the cause named; a check that fails in both → the plain shell's defect, not Re
 *Measured* on GitHub's runners, behaviour and order only; no time here is a phone's. Raw rows:
 [`run-51987803708-646328f10`](shell-react-native/run-51987803708-646328f10/) (both systems, two rounds) and
 [`run-51991751345-b83920a3f`](shell-react-native/run-51991751345-b83920a3f/) (the same, with a touch visit on Android),
-[`run-51997414594-16d37cba2`](shell-react-native/run-51997414594-16d37cba2/) (Android alone, the touch visit's finger turned down); fixtures and limits as
-above. The first run's iOS `return` rows carry a second `[]` after `udp_owner_stopped`, a defect of the script fixed at
+[`run-51997414594-16d37cba2`](shell-react-native/run-51997414594-16d37cba2/) (Android alone, the touch visit's finger turned down),
+[`run-52015336373-545780eb1`](shell-react-native/run-52015336373-545780eb1/) (iOS alone, the layout check below: `fill` and `cine`, six
+rounds, 24 visits, seeds as above); fixtures and limits as above. The first run's iOS `return` rows carry a second `[]` after `udp_owner_stopped`, a defect of the script fixed at
 `b83920a3f`, and are read with it removed.
 
 | check | Android (emulator) | iOS (simulator) |
 | --- | --- | --- |
-| `fill`: 56 frames, every hash the server's, the paint read back against the decode | 56 of 56 exact, 0 errors, in each of 12 visits, both arms; the four read-backs' SHA-256 the same in both arms | 56 of 56 exact, read-backs equal to the decode, 8 visits; **one React Native visit (second run, round 2) painted at 1179×2277 against 1179×1998 in every other visit of both arms**, its read-backs so differing from the plain shell's |
-| `cine` played by the viewer check | 56 of 56 exact, 15 frames shown in cine, both arms, 12 visits | the same, 8 visits, every size 1179×1998 |
+| `fill`: 56 frames, every hash the server's, the paint read back against the decode | 56 of 56 exact, 0 errors, in each of 12 visits, both arms; the four read-backs' SHA-256 the same in both arms | 56 of 56 exact, read-backs equal to the decode, 8 visits; one React Native visit (second run, round 2) painted at 1179×2277 against 1179×1998 in the other seven. **Corrected by the layout check (fourth run): both arms paint at either size**, 1179×2277 in 3 of 12 plain visits and 5 of 12 React Native visits; at each size the four read-backs' SHA-256 are the same in both arms, every one exact |
+| `cine` played by the viewer check | 56 of 56 exact, 15 frames shown in cine, both arms, 12 visits | the same, 8 visits, every size 1179×1998 (the fourth run: either size in both arms, as `fill`) |
 | `return`: first frame, a jump, five wheel steps, 60 s away, a step on return | every step painted, both arms, 12 visits | the same, 8 visits |
 | `change` (Wi-Fi off, then on), a slice asked after each | painted after each, both arms, 12 visits | not run (the brief: Android only) |
 | touches by the system's input | one finger down the picture from slice 1: 10 to 13 frames received before the next ask, against 1 with no finger, and the slider's slice 28 already on screen, both arms, 4 visits (third run; the second run's finger went up from slice 1, where the page rightly stays, in both arms) | not run: the simulator takes no scripted touch without a tool we do not install |
@@ -302,10 +303,15 @@ start rather than by `RCT_EXPORT_MODULE`, an Objective-C macro; the plain shell'
 its scheme handler is cut out of it at build time rather than shared as a module; on Android the relay's log reaches
 its file only from the screen's creation, where the visits' code moves standard error, so its first lines are not in
 the React Native rows. **The toolkit's defects met:** none; 219 compiler warnings, all inside React Native's own
-sources (deprecations), none in ours. **Ours met:** the one iOS visit painted taller (the table). The 279 pixels are the simulator's two safe-area insets
-(59 + 34 pt at 3×, *derived*); *theory*: `OurPage` makes its `WKWebView` when it joins the window, before React Native
-may have set its frame, so the page's first layout can see no safe area. Its fix (the web view made once the frame is
-set) is queued with a check that does not rest on the race recurring.
+sources (deprecations), none in ours. **Ours met:** the iOS visits painted taller (the table). The 279 pixels are the simulator's two safe-area insets
+(59 + 34 pt at 3×, *derived*). *Theory, withdrawn:* that `OurPage` made its `WKWebView` when it joined the window, before
+React Native had set its frame, so the page's first layout saw no safe area. Its check, pre-registered in the queue's
+brief, had the app note the bounds the web view is made with, the old creation kept (the mutant), six rounds: the bounds
+were 393×852 pt, never empty, in 12 of 12 React Native visits, the insets 0 + 0 pt at that moment in each whichever size
+followed, and the plain shell, which makes its web view with the window's bounds, painted taller in 3 of 12 (*measured*,
+the fourth run). So the fix was not built; the cause is **not found**, and it is not React Native's: the page's
+`index.html` takes the insets as `env(safe-area-inset-*)` under `viewport-fit=cover`, so which size it paints is decided
+in the page or WebKit, in both shells alike; its cause row is queued.
 
 **Its own question, answered.** The component of our own is the simpler, and it is the one built. `react-native-webview`
 needs, to carry what `OurPage` carries: on Android, "a subclass of `RNCWebViewManager`, `RNCWebView`, and
@@ -318,8 +324,8 @@ one view manager a system, the same lines the plain shell's view takes.
 
 **Verdict (viability only, scope: the emulator and the simulator above, one series, the release's viewer).** Route A
 packs in React Native on both systems with our page and transport unchanged: every check equal to the plain shell's,
-the QUIC client in the app's own process, the relay started before React Native's screens, but for one iOS layout
-of eight, exact yet sized as no plain visit was (its fix queued). Not shown here: any time,
+the QUIC client in the app's own process, the relay started before React Native's screens, the iOS page painting
+at one of two heights in both shells alike, exact at each (its cause queued). Not shown here: any time,
 memory or first picture on a phone, and on iOS a touch by the system; touches on Android counted by the frames they
 fetched, not by the slice each finger reached.
 
@@ -337,5 +343,7 @@ web view component, which React Native's own guide shows how to do. Apple allows
 screens within limits, so React Native's screens could be updated without the store; our page updates from our server
 in any app. Built on an Android emulator and an iOS simulator beside the plain app, our page in React Native showed every
 frame exact, played, stepped and came back after the app was away exactly as in the plain app, and our connection ran
-inside the app; the app is about three and a half to six times the plain one's size. React Native works for this; what
+inside the app; the app is about three and a half to six times the plain one's size. On the iPhone simulator the page sometimes laid itself
+out taller, by the screen's notch and home bar, in the plain app as often as in React Native: that is decided by our page
+or the phone's web engine, not by React Native, and its cause is queued. React Native works for this; what
 it adds is weight and upgrades, and what it gives is only screens beside the page, which we do not have yet.

@@ -103,8 +103,8 @@ their minors. Its review's fixes landed 12-26.
 * **The product's features by route, our Rust holding the connection** (2026-12-25): [`../app/evidence/features-native-routes.md`](../app/evidence/features-native-routes.md);
   read; PR 888, fixed at `ddbddd48a`, its fix's review owed.
 * **React Native around our page** (2026-12-26): [`shell-react-native.md`](../app/evidence/shell-react-native.md); draft
-  PR 1006, fixed at `5663dfefc`, its fix's review owed. Trial (`lab/shells/react-native`, CI, 3 runs): viable on both
-  systems as the plain shell, one iOS layout of eight sized apart. Owed: its fix, the trial's review.
+  PR 1006. Trial (`lab/shells/react-native`, CI, 4 runs): viable on both systems as the plain shell; the iOS page's two
+  heights are both shells', not React Native's. Owed: the heights' cause, the trial's review.
 
 ## Owed
 

@@ -212,7 +212,7 @@ jobs:
           mkdir -p out
           { xcodebuild -version; xcrun --sdk iphonesimulator --show-sdk-version; xcrun simctl list runtimes; } | tee out/device.txt
       - name: The visits, both apps interleaved
-        run: OUT=out/trial ROUNDS=6 ROUND_VISITS="fill cine" lab/shells/react-native/ios/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json "$RUNTIME"
+        run: OUT=out/trial lab/shells/react-native/ios/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json "$RUNTIME"
       - if: always()
         run: cp lab/shells/react-native/ios/Podfile.lock out/ 2> /dev/null || true
       - if: always()
