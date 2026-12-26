@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-26 (a rewrite with a chosen QUIC library read; the app page rewritten by route on `claude/app-page-by-theory`, from `claude/app-studies-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-26 (the app page rewritten by route on `claude/app-page-by-theory`, from `claude/app-studies-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -19,9 +19,8 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
 974 left out (their relay's QUIC endpoint and this branch's each changed: joined, neither run would hold), and with them
 their minors. Its review's fixes (12-26): the summary's computer clause, the carrier's refused-write test, two wordings.
 
-* **A complete rewrite with a QUIC library we choose** (2026-12-26): [`../app/evidence/rewrite-with-chosen-quic.md`](../app/evidence/rewrite-with-chosen-quic.md),
-  sixteen libraries by their own documents against six toolkits; read only; on `claude/rewrite-with-chosen-quic`, a draft PR
-  into `claude/app-docs-gather`, its blind review next; two trials owed (`web-transport-ffi`; Network.framework beside quiche on `wt-pacs/1`).
+* **A rewrite with a QUIC library we choose** (2026-12-26): [`rewrite-with-chosen-quic.md`](../app/evidence/rewrite-with-chosen-quic.md);
+  read; its review next; two trials owed.
 * **The ways, from zero; the trials compared; iOS's buffers; every way** (2026-12-23): [`../app/evidence/ways-into-an-app.md`](../app/evidence/ways-into-an-app.md)
   §5, §7 to §9; read, not run; PR 707. Two trials queued from it: the named buffer on iOS 27, and the app's paint under a transparent page.
 * **Each way judged** (2026-12-24): [`../app/evidence/routes-compared.md`](../app/evidence/routes-compared.md); read, not run;
@@ -96,16 +95,15 @@ their minors. Its review's fixes (12-26): the summary's computer clause, the car
   [`engine-without-web-view.md`](../app/evidence/engine-without-web-view.md), [`routes-by-channel.md`](../app/evidence/routes-by-channel.md);
   read, theory, provisional; PRs 864 to 868. Owed: the planner on one engine.
 * **Every channel on computers** (2026-12-25): [`../app/evidence/channels-desktop.md`](../app/evidence/channels-desktop.md),
-  read; PR 875, its fix reviewed, no blocker.
+  read; PR 875, fix reviewed, clean.
 * **A view our GPU painter draws in a Valdi screen, and in a Skip one** (2026-12-25): [`routes-wide-search.md`](../app/evidence/routes-wide-search.md) §7;
-  PR 878, its fix reviewed, no blocker. Owed: Valdi's trial of behaviour (queued).
+  PR 878, fix reviewed, clean. Owed: Valdi's trial of behaviour (queued).
 * **One real iPhone without owning one** (2026-12-25): [`../app/evidence/iphone-by-the-minute.md`](../app/evidence/iphone-by-the-minute.md);
-  read, nothing opened; PR 881, its fix reviewed, no blocker; its borrowed way closed by the owner's rule (12-25).
+  read, nothing opened; PR 881, fix reviewed, clean; its borrowed way closed by the owner's rule (12-25).
 * **Can the app be Rust completely** (2026-12-25): [`../app/evidence/rust-only-how-far.md`](../app/evidence/rust-only-how-far.md);
-  read; PR 889, its fix reviewed, no blocker.
+  read; PR 889, fix reviewed, clean.
 * **The product's features by route, our Rust holding the connection** (2026-12-25): [`../app/evidence/features-native-routes.md`](../app/evidence/features-native-routes.md);
   read; PR 888, fixed at `ddbddd48a`, its fix's review owed.
-* **The app routes' order** (2026-12-25): the page's earlier form, PR 944, gathered; replaced by the page by route.
 
 ## Owed
 
