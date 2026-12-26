@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 11:29 UTC
-heartbeat: 2026-12-26 11:29 UTC
+heartbeat: 2026-12-26 11:39 UTC
 by: hVgLVLjK
-outputs: (none yet)
+outputs: claude/server-refill-when-busy
 
 ## Plan
 
@@ -21,6 +21,7 @@ Simplest first: if theory shows the budget is >> every delay at every link, the 
 
 ## Resume
 
+2026-12-26 11:39 UTC: Theory and protocol pushed at 8f75d4c4c (docs/transport/evidence/refill-when-busy.md); workflow refill-when-busy.yml pushed, its run counts. Next: gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/server-refill-when-busy, download artifact refill-when-busy, commit rows to lab/refill-load/rows/, summary.py, §5-§7 of the page, draft PR into claude/list-bounded.
 2026-12-26 11:29 UTC: claimed. Next: the brief.
 
 ## Result
