@@ -31,13 +31,14 @@ class PainterView(context: Context) : SurfaceView(context), SurfaceHolder.Callba
         set(value) {
             if (value == field) return
             field = value
-            Core.note("orientation asked", "landscape" to value)
-            activity()?.requestedOrientation =
+            val activity = activity(context) ?: activity(rootView.context)
+            Core.note("orientation asked", "landscape" to value, "context" to context.javaClass.name, "activity" to (activity != null))
+            activity?.requestedOrientation =
                 if (value) ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }
 
-    private fun activity(): Activity? {
-        var c = context
+    private fun activity(start: Context): Activity? {
+        var c = start
         while (c is ContextWrapper) {
             if (c is Activity) return c
             c = c.baseContext

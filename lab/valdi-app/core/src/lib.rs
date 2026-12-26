@@ -16,7 +16,7 @@ use std::sync::mpsc::{channel, Sender};
 use std::sync::{Mutex, OnceLock};
 use std::time::Instant;
 
-/// The paints read back and written beside the rows, at most.
+/// The paints read back and written beside the rows, at most, on each surface.
 const KEPT: u32 = 12;
 
 pub enum Command {
@@ -102,6 +102,7 @@ fn run(rx: std::sync::mpsc::Receiver<Command>) {
             Command::Attach { target, width, height } => {
                 gpu = None;
                 attaches += 1;
+                kept = 0;
                 seen.clear();
                 match attach(target, width, height) {
                     Ok(g) => {

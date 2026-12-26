@@ -21,12 +21,16 @@ trap keep EXIT
 step() { echo "$(date -u +%H:%M:%S) $*" >> "$OUT/steps.txt"; sleep "${PAUSE:-3}"; }
 # The centre of the node whose text is $1, or of its parent with --parent, from a fresh accessibility dump.
 at() {
-  adb shell uiautomator dump /sdcard/ui.xml > /dev/null && adb shell cat /sdcard/ui.xml > "$OUT/ui.xml"
-  python3 "$HERE/../at.py" android "$@" < "$OUT/ui.xml"
+  for _ in 1 2 3 4 5; do
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null && adb shell cat /sdcard/ui.xml > "$OUT/ui.xml" &&
+      python3 "$HERE/../at.py" android "$@" < "$OUT/ui.xml" && return
+    sleep 2
+  done
+  return 1
 }
 
 adb exec-out screencap -p > "$OUT/1-launched.png"
-read -r x0 y0 x1 y1 <<< "$(at drag --box)"
+v=$(at drag --box); read -r x0 y0 x1 y1 <<< "$v"
 row=$(( (y0 + y1) / 2 ))
 adb shell input swipe $(( x0 + 5 )) "$row" $(( x1 - 5 )) "$row" 1500
 step "dragged the slider $x0..$x1 at $row"
@@ -34,19 +38,19 @@ adb exec-out screencap -p > "$OUT/2-dragged.png"
 read -r px py <<< "$(adb shell run-as "$PKG" cat files/trial/rows.jsonl | python3 "$HERE/../at.py" rows)"
 adb shell input swipe "$px" "$py" $(( px + 200 )) $(( py + 100 )) 800
 step "dragged on the painter from $px,$py"
-read -r tx ty <<< "$(at Remove)"
+v=$(at Remove); read -r tx ty <<< "$v"
 adb shell input tap "$tx" "$ty"
 step "tapped Remove"
 adb exec-out screencap -p > "$OUT/3-removed.png"
-read -r tx ty <<< "$(at Add)"
+v=$(at Add); read -r tx ty <<< "$v"
 adb shell input tap "$tx" "$ty"
 step "tapped Add"
 adb exec-out screencap -p > "$OUT/4-added.png"
-read -r tx ty <<< "$(at Rotate)"
+v=$(at Rotate); read -r tx ty <<< "$v"
 adb shell input tap "$tx" "$ty"
 PAUSE=6 step "tapped Rotate"
 adb exec-out screencap -p > "$OUT/5-rotated.png"
-read -r tx ty <<< "$(at Rotate)"
+v=$(at Rotate); read -r tx ty <<< "$v"
 adb shell input tap "$tx" "$ty"
 PAUSE=6 step "tapped Rotate again"
 adb exec-out screencap -p > "$OUT/6-back.png"
