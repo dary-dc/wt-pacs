@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 08:18 UTC
-heartbeat: 2026-12-26 08:59 UTC
+heartbeat: 2026-12-26 09:01 UTC
 by: zuPnPPeY
 outputs: claude/app-client-without-webtransport 7dfce4bb3, PR 977
 
 ## Resume
 
+2026-12-26 09:01 UTC: run 51921662678 done: client app in all 6 visits; iOS 18.6 first+again 56/56 exact; from 18.6's return on the relay's server dial is refused (server gone, server.log empty). Waiting on the parent's run 51919220334 (b8a3152c9, client=app in links) to see whether the server loss is the same there. Next: evidence section, line doc, done.
 2026-12-26 08:59 UTC: 09:55 run 51921662678 ios still in its visits step (timeout 120 min). Next unchanged.
 2026-12-26 08:40 UTC: 09:35 run 51921662678: series green, ios in its visits step. Next unchanged: read rows, evidence section, line doc, done.
 2026-12-26 08:30 UTC: 09:20 draft PR 977 into claude/page-whole-android; gate log pushed (prerequisites stop: no wasm-pack; steps by hand pass). Waiting on run 51921662678 (macOS); next: read its rows, evidence section in docs/app/evidence/page-whole-android.md, line doc, done.
