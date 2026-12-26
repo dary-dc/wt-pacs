@@ -32,7 +32,7 @@ their minors. Its review's fixes landed 12-26.
   one emulator, ratios only; **not route A's cost**: that arm's QUIC ran off the device (corrected 12-26).
 * **The app page by route** (2026-12-26): [`../app/README.md`](../app/README.md) by route; PR 997, reviewed, no blocker.
 * **Pieces of work by route** (2026-12-26): [`../app/evidence/pieces-of-work.md`](../app/evidence/pieces-of-work.md), kept,
-  replaced, new, doubled; read only; PR 997's minors closed; draft PR into `claude/app-docs-gather`.
+  replaced, new, doubled; read only; PR 1005 into `claude/app-docs-gather`, review fixed.
 * **The page inside an app, on a phone: the kit and the commands** (2026-12-24): job `app-shell-phone-cell.yml`, the
   commands for [`viewer-in-app-shell.md`](../native/evidence/viewer-in-app-shell.md) §On a phone, `client-cost-emulated.md`
   §On a phone and [`decoders-in-app-shell.md`](../native/evidence/decoders-in-app-shell.md), each run once on an emulator,

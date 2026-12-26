@@ -141,11 +141,12 @@ Worked from the trial that ran the release's viewer this way, form B whole (*mea
 
 ```
  web view process (transparent)                       app process
- page: viewer.js, touch, slider, list, pair, strip,   our Rust "the app's view" (whole.rs):
- telemetry; view.js replaced by a messenger           sessions (client/native transport), decoder threads, check,
- (controller.js, store.js loaded for four names)      store, plan, wgpu painter onto a native surface under the page
-        ── connect · show · display · exact · exactOnView · size · close ──►   ── QUIC ── server
-        ◄── shown · progress · withheld · failed (polled) ──
+ page: viewer.js, touch, slider, list, pair, strip,   our Rust "the app's view" (whole.rs): a session a series
+ telemetry; view.js replaced by a messenger that      (client/native transport), one decoder a series on one task,
+ also runs the cine on the page's clock               check, a slot a slice (no budget), client/native's wgpu
+ (controller.js, store.js loaded for four names)      painter onto a native surface under the page
+        ── connect · show (a step, or one a cine period) · display · exact · exactOnView · size · telemetry · close ──►   ── QUIC ── server
+        ◄── replies · shown · progress · withheld · failed · away (polled) ──
  Kotlin (WholeActivity) or Swift (Whole.swift): carries the messages, places the surface at the page's picture rectangle,
  passes the network's news and the app's leaving and return
 ```
@@ -156,20 +157,21 @@ Worked from the trial that ran the release's viewer this way, form B whole (*mea
 | --- | --- | --- |
 | `viewer.js`, `touch.js`, `slider.js`, list, pairing, status line | **kept**, unchanged but one line of style (*measured*, [upw] §The way) | nothing |
 | `view.js` (the page half of the view) | **replaced** by a messenger of the same class and methods (`lab/viewer-shell/whole/view.js`) | the view's contract: a method added to `view.js` is added to the messenger and to `whole.rs` |
-| the view worker: controller (position, want, cine) | **replaced** by `whole.rs` and `client/native`'s plan; **doubled** while the browser's viewer stays | the browser's planner: its order, presets, the exact slice asked, the level pictures. `client/native`'s plan already "lacks whole behaviours of the release" ([`plan-parity.md`][pp] §4) |
-| the frame store | **replaced** by `client/native` `Store` (byte budget); **doubled** | the eviction rule (farthest first, the budget), the one-owner-per-frame rule |
+| the view worker: controller (position, want) | **replaced** by `whole.rs`, which fills `0..n-1` in order (`s.fill(0, n - 1)`) or asks each slice when shown; **doubled** while the browser's viewer stays. `client/native`'s plan is **new to join**: the trial does not use it, and it already "lacks whole behaviours of the release" ([`plan-parity.md`][pp] §4) | the browser's planner: its order, presets, the exact slice asked, the level pictures |
+| the view worker's cine timer | **moved to the page's main thread**: the messenger's `play(fps)` is a `setInterval` posting one `show` a period across the bridge (`lab/viewer-shell/whole/view.js`) | the cine's rate and its order against the reader's steps, now in the page's messenger |
+| the frame store | **new to join**: the trial holds a slot for every slice, decoded, with no budget (`whole.rs` `Held { view: Vec<Option<Vec<u8>>> }`); `client/native` `Store` (byte budget) exists but the trial does not use it; **doubled** once joined | the eviction rule (farthest first, the budget), the one-owner-per-frame rule |
 | the paint module (WebGL2, the VOI table) | **replaced** by `client/native` `paint.rs` (wgpu); **doubled** | every pixel: a paint is checked "equal to the same frame painted off screen" in the trial; the web's and the native's must stay equal to the reference, in GLSL and WGSL |
-| the downloader: session, records, survival | **replaced** by `client/native` `view.rs` `sessions` and `transport.rs` plus `whole.rs`'s re-dial; **doubled** | the wire (server, TypeScript, Rust); survival rules (the fixes the trial needed, §Errors) |
-| the cache of coded frames (OPFS) | **replaced** by `client/native` `cache.rs`; **doubled** | what is kept and the check on read |
-| the decoders (HTJ2K WASM, AV1 WebCodecs or dav1d) | **replaced** by `client/native` `decode.rs` over the same C++ (`ingest/coded-frames`); **doubled** | the output layout, the depth cut, the XXH3 check against the ingest's digest |
+| the downloader: session, records, survival | **replaced** by `client/native` `transport.rs` (`dial_bounded`, `Session`) under `whole.rs`'s `serve`, its re-dial and its records; **doubled**. `view.rs` `sessions` is not at `d42b8d2a0` (it is at `2c2fc1849`): **new to join** | the wire (server, TypeScript, Rust); survival rules (the fixes the trial needed, §Errors) |
+| the cache of coded frames (OPFS) | **new to join**: the trial keeps none; `client/native` `cache.rs` exists, unused by it; **doubled** once joined | what is kept and the check on read |
+| the decoders (HTJ2K WASM, AV1 WebCodecs or dav1d) | **replaced** by `client/native` `decode.rs` over the same C++ (`ingest/coded-frames`), one `Decoder` a series on the session's task, not the browser's parallel workers (threads **new to join** if wanted); **doubled** | the output layout, the depth cut, the XXH3 check against the ingest's digest |
 | the WebSocket where UDP is blocked | **not carried**: `client/native` speaks raw QUIC only (*read*); **new** to write | `docs/WIRE.md`'s WebSocket mapping, a third implementation |
 | the report (telemetry) | **not carried**: "the app's view keeps no telemetry" (*measured*, [upw]) | the report's fields, counted natively and passed back |
 | the strip (`?strip=1`) | **not carried**: "the view has no `strip()`" | the store's state, passed back |
 | `client/transport/`, `client/decode/`, `client/paint/` in the app | **not loaded** (the page asked none of them, *measured*); still shipped by the browser | — |
 | the Kotlin and Swift carriers | **new**, two | the message set, both systems |
 
-Who owns each state in B (*read*, `whole.rs`): the session, each frame's record, the want, the pixels, the cache: **the
-Rust**. The reader's position: **two owners**, the page's `current` (the slider, the label) and the Rust's current slice
+Who owns each state in B (*read*, `whole.rs`): the session, each frame's record, the want, the pixels: **the Rust**;
+no cache is kept. The cine's clock: **the page**. The reader's position: **two owners**, the page's `current` (the slider, the label) and the Rust's current slice
 (what is painted). Contrast and the pose: the page owns them (`viewer.js` as in 0) and sends them whole in `display`;
 the Rust paints with the last one received. The picture's rectangle: the page's layout; the Rust moves its surface to
 it on each `size`.
@@ -179,11 +181,15 @@ it on each `size`.
 * **Page → app** (Android `addWebMessageListener`; iOS a script message handler). One JSON message a gesture: `show`
   one a step (a 24-slice scroll is 24, 520 bytes), `display` one or two a drag move (10 contrast moves are 10, 1 804
   bytes; 10 zoom moves 20), `size` when the picture's rectangle moves, `exact` one a press, `connect` once (the
-  metadata, 828 bytes) and `exactOnView` once (the exact series' 56 digests, 1 105 bytes). A visit: 102 messages,
+  metadata, 828 bytes) and `exactOnView` once (the exact series' 56 digests, 1 105 bytes). The cine: one `show` a
+  period on the page's clock, a 2 s cine at 10 a second 20 `show`, 440 bytes, with 20 `shown`, 4 180 bytes, back (iOS
+  16 to 18 shows; *measured*, [upw] §Results); `play` and `pause` never cross. `telemetry` once, answered with an
+  error ("the app's view keeps no telemetry"). A visit: 102 messages,
   12 506 bytes (*measured*, [upw] §Results). Order: in order on each system (*theory* for the order across a reload).
 * **App → page** (Android the listener's reply proxy, **polled every 100 ms** for news; iOS `callAsyncJavaScript`).
   `shown` one a paint, `progress` once it changes, `withheld`, `failed` once. A visit: 115 events, 23 420 bytes, 100 of
-  them `shown` (*measured*). On Android an event waits up to one poll.
+  them `shown` (*measured*). On Android an event waits up to one poll. Also replies to the calls, and `away` when a
+  paint is asked while the app is away (`whole.rs` l. 223), which the messenger does not hear (`HEARD`, *read*).
 * **App ↔ server**: raw QUIC (`client/native` `transport.rs`), and a second session for the exact series: "the native
   client's raw QUIC carries one series a session" (*measured*, [upw]). A keep-alive was added: "about 73 bytes a second
   while a view is open" (there, §The fixes joined).
@@ -205,7 +211,9 @@ the renderer and the app's thread) plus, on Android, up to one poll for the `sho
 "24 `show`, 24 `shown`, 24 painted" on a scroll; *on demand*, "a scroll of 24 shows paints 1 frame (the last)"; iOS once
 painted one slice twice because the rectangle moved mid-scroll ("25 `shown` for 24 shows", *measured*). What the reader
 sees at a mismatch is the native surface's slice under the page's number; nothing yet reconciles the two but the next
-`shown`. The rule to keep: the painted slice is the Rust's, the label the page's; a `shown` carries the index, and the
+`shown`. In cine the page's timer makes each step and moves its `current` from each `shown` (*read*, the messenger),
+so a busy main thread or a late bridge delays the cine itself, where in the browser it runs on the view worker's own
+timer (*theory*). The rule to keep: the painted slice is the Rust's, the label the page's; a `shown` carries the index, and the
 page must draw its *✓ Lossless* mark and the *NOT EXACT* clear from `shown`, never from what it asked (*theory*: the
 release's page already reads them from `shown`).
 
@@ -224,7 +232,10 @@ from that list).
 Frames live once, in the app's process: no frame byte crosses (*measured*). The page still loads its controller and
 store for four names `viewer.js` takes from them (*measured*, "What loads"), a small cost. The memory signal arrives
 where the frames are (iOS `os_proc_available_memory`, Android `onTrimMemory`, *source* in
-[`features-native-routes.md`](features-native-routes.md)); the Rust's `Store::new(budget)` is the place to obey it.
+[`features-native-routes.md`](features-native-routes.md)). The trial has no place to obey it: it holds every slice
+decoded with no budget (`Held`). It would be obeyed in a store joined to the app's view, `client/native`
+`Store::new(budget)` or its like, a piece new to join (*corrected 2026-12-26*: it named `Store::new(budget)` as in the
+trial).
 
 ### The strip and the report coming back to the page
 
@@ -235,7 +246,7 @@ added to the report is then added in the Rust, the message and the page.
 
 **Kept in step for good, B.** The view's contract (page, messenger, Rust, two carriers); the planner (JavaScript and
 Rust); the store's rule; the paint (GLSL and WGSL, checked equal); the decoders' output and check (WASM glue and Rust
-glue over one C++); the cache; survival; the wire (TypeScript and Rust), with the WebSocket mapping a third time; the
+glue over one C++); the cache, once joined; survival; the wire (TypeScript and Rust), with the WebSocket mapping a third time; the
 report's fields. **Standing cost**: see §The standing cost.
 
 **Build, signing, tests added.** A's, plus the native painter (wgpu on Vulkan and Metal), the decoders cross-built for
@@ -243,9 +254,11 @@ each phone (the C++ and dav1d for Android's and iOS's targets), and a test that 
 app on each system (the trial's read-back). The browser's tests stay, and every doubled piece needs its native test
 beside them.
 
-**Size: large.** The reason: B replaces every module below the page's controls (the view worker, the downloader, the
-decoders' glue, the paint) with `client/native`'s, which exists but is a lab client that lacks the release's plan,
-survival, the WebSocket and the report; and each replaced piece stays doubled while the browser ships.
+**Size: large.** The reason (*corrected 2026-12-26*): B replaces every module below the page's controls (the view
+worker, the downloader, the decoders' glue, the paint). The trial did it with `whole.rs` over `client/native`'s
+transport, decoder and painter only; the store with its budget, the cache, the plan, `sessions` and decoder threads are
+new to join from a lab client that already lacks the release's plan, survival, the WebSocket and the report; and each
+replaced piece stays doubled while the browser ships.
 
 ## C. No page: screens in a toolkit over our Rust
 
@@ -312,7 +325,9 @@ browser's page, nor the carriers' message set, nor the work to keep both equal (
 
 ## Fixtures and limits
 
-Read only: the client at `863b412e6` (`claude/app-docs-gather`); form B whole at `d42b8d2a0`
+Read only: the client at `2c2fc1849` (`claude/release-v0`'s tip) for §0 and A's session, at `863b412e6`
+(`claude/app-docs-gather`) for the first count of `client/native` (3 295 lines at `2c2fc1849` as well); they differ in
+51 files of `client/`. Form B whole and `client/native` as it used it at `d42b8d2a0`
 (`claude/under-page-whole-together`); A's trials at `40e64284f` (`claude/page-whole-android`) and `956fa267d`
 (`claude/page-whole-iphone`); the Compose core in `lab/compose-app/core` at `863b412e6`. Every trial cited ran one
 56-frame series of `dbts_a1` (B's whole trial also its AV1 view, `dbts_a1-q8-g1-cut`), on one Android 16 emulator and
@@ -325,7 +340,9 @@ The question was not how many lines each way takes but which parts of the viewer
 again, or ends up having twice. In A the page stays exactly as it is. The app adds a small network part and two thin
 shells, and any later change to the viewer is still made once, in the page. A pays for that: every frame crosses
 from the app into the web view, and on the iPhone the page decodes on one thread. In B the page keeps only its buttons.
-Everything beneath them is replaced by our Rust: fetching, keeping, decoding and drawing. While the browser's viewer
+Everything beneath them is replaced by our Rust: fetching, keeping, decoding and drawing; the trial did it with a
+simpler keeping than the browser's (no memory limit, no cache, one decoder), so those pieces are still to be joined, and
+its cine runs on the page, one message a frame. While the browser's viewer
 still exists, all of that exists twice and must be kept equal for good: two planners, two decoders' glue, two painters
 whose pictures must match, two sets of reconnect rules. The buttons also talk to the Rust through messages, which
 become one more thing to keep in step. The trial of B had to learn five reconnect rules the browser already knew, one by
