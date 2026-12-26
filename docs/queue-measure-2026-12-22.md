@@ -61,6 +61,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | CONTROLLER-TESTS-REVIEW | 12-26 03:40 | CONTROLLER-TESTS done | blind, §Reviews; not merged | 12-30 20:00 |
 | PHONE-SITTING-C-RESTATED (the phone's controller sitting, its arms from the decision) | 12-26 03:40 | CONTROLLER-DECISION-REVIEW done | `docs/queue/PHONE-SITTING-C.md` on the ledger; no phone touched | 12-29 12:00 |
 | PHONE-SITTING-C-RESTATED-REVIEW | 12-26 03:40 | PHONE-SITTING-C-RESTATED done | blind, §Reviews | 12-29 20:00 |
+| SITTING-C-TOOLS (sitting C's records and its read arm, from PHONE-SITTING-C-RESTATED) | 12-26 04:40 | — | `claude/sitting-c-tools` from `claude/release-v0`, a draft PR into it; B14 built by CI from it | 12-29 12:00 |
+| SITTING-C-TOOLS-REVIEW | 12-26 04:40 | SITTING-C-TOOLS done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
 | RELEASE-GATHER-11 (the batch after: PRs 905, 911, 915, 903, 844, 913, 914, 902, and those of 916 to 919 and 924 whose review has passed) | 12-26 07:00 | JUMPS-THAT-WAIT-FIX-REVIEW done, ADMISSION-PER-ADDRESS-WHEN-CROWDED-FIX-REVIEW done | `claude/release-gather-11`, a draft PR into `claude/release-v0` | 12-29 12:00 |
 | RELEASE-GATHER-11-REVIEW | 12-26 07:00 | RELEASE-GATHER-11 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
 | LIST-IN-THE-PRODUCT-BRANCH (the list built as LIST-PROPOSAL states it, on a branch, for the owner to adopt or refuse) | 12-26 03:40 | LIST-PROPOSAL-REVIEW done | `claude/list-in-the-product` from `claude/release-v0`, a draft PR into it, never merged by a session | 01-02 12:00 |
@@ -10944,3 +10946,15 @@ steps by hand where the container cannot run it, said so.
 ### COPIES-SOCKET-TO-SCREEN-FIX-REVIEW
 
 As §Reviews: B1 recomputed from the rows, the rule as pre-registered, the minors as worded, nothing else changed.
+
+### SITTING-C-TOOLS (appended 2026-12-26 by PHONE-SITTING-C-RESTATED)
+
+Plan: sitting C restated (`docs/queue/PHONE-SITTING-C.md` on the ledger) reads three facts at the server; B13 can give the first only. Simplest form, nothing else:
+(1) `server/telemetry/src/cc_trace.rs`'s per-batch row gains `rtt_latest_us` (the wrapper already keeps it) and `app_limited` (from `on_end_acks`), telemetry builds only, a test each, mutated;
+(2) `lab/phone/viewer_cells.py` cell C gains a second arm `read` (`f937`, preset on-demand, no switch) and its warm-up, and records `document.visibilityState` at each open's end;
+(3) one reader, `lab/phone/link_facts.py`, of the page's three facts from `loss.jsonl`, `cc.jsonl` and the path rows by `controllers.py`'s clock rule, its definitions exactly the page's (q*, a fall, the buffer, the noise percentiles, the voids), tests on made rows, each broken once;
+(4) B14: the dev image from the branch by the release's own image workflow or a branch-only one (§CI machines), its tag and image ids recorded on `PHONE-SITTING-C.md` §What each fact is read from. No phone, no lab host. Ends with the plain-prose explanation for the owner.
+
+### SITTING-C-TOOLS-REVIEW
+
+As §Reviews: the reader's definitions against `PHONE-SITTING-C.md` word for word, the trace fields against the wrapper's sources, the mutants, B14's ids.
