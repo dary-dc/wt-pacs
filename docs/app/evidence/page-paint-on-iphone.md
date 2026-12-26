@@ -1,0 +1,99 @@
+# Does anything still stand against our page painting in a WKWebView on an iPhone?
+
+*Written 2026-12-26 by one session.* Labels as [`../README.md`](../README.md) gives them: **source** (quoted), **read**
+(code or source read at the commit named), **measured** (a run, its fixture named), **derived**, **theory**. Base:
+`claude/app-docs-gather` `863b412e6`; the page checked is PR 796's, `claude/safari-bitmap-handoff` `4836f5ec9` (the
+bitmap hand-off, form B: WebKit alone; reviewed, no blocker, not merged).
+
+**Decides:** whether route A's condition on the iPhone, "viable if WebKit paints the page on a real Apple GPU (not
+known)", is removed or replaced by a named one. *Leads to:* the condition rewritten wherever the app's pages repeat it.
+
+## 1. Each call of the painter, against WebKit's documents
+
+The painter (`client/paint/paint-worker.js` at `4836f5ec9`, *read*): the page transfers its canvas to the view worker
+(`transferControlToOffscreen`, `client/view/view.js:53`); in WebKit the worker takes a `bitmaprenderer` context on it,
+draws WebGL2 on an `OffscreenCanvas` of its own (`R16UI` texture, `RED_INTEGER`/`UNSIGNED_SHORT`, a `usampler2D`
+shader, `alpha: false`, `preserveDrawingBuffer: false`), and ends each paint with
+`transferFromImageBitmap(transferToImageBitmap())` (`:205–236`).
+
+| call | first in WebKit | the words |
+| --- | --- | --- |
+| WebGL2 (integer textures are core WebGL2) | Safari 15 | MDN browser-compat-data `api.WebGL2RenderingContext`, Safari 15, iOS Safari and WKWebView "mirror" Safari (*source*, read 2026-12-26) |
+| `transferControlToOffscreen`, `OffscreenCanvas` in a worker, its `bitmaprenderer` context, `transferToImageBitmap` | Safari 16.4 | "Support for Offscreen Canvas 2D operations shipped in Safari 16.4." (webkit.org/blog/14445, *source*); BCD 16.4 for each (*source*) |
+| WebGL2 on an `OffscreenCanvas` | Safari 17 | "Now, Safari 17.0 for macOS Sonoma, iPadOS 17 and iOS 17 adds support for WebGL in Offscreen Canvas" (webkit.org/blog/14445, *source*) |
+| `ImageBitmapRenderingContext.transferFromImageBitmap` | Safari 11.1 | BCD (*source*) |
+
+So the page's paint needs **iOS 17 or later** (*derived*). Neither document names WKWebView apart from Safari: on iOS
+both are the system's WebKit framework (App Store guideline 2.5.6, §4), and BCD records WKWebView as mirroring Safari
+(*source*). One difference found in the record is not WebKit's: Cordova disabled `OffscreenCanvas` on iOS by itself
+("it looks like we actually already unconditionally disable OffscreenCanvas in Cordova on iOS", WebKit bug 253431
+comment 11, *source*), a shell's choice that ours does not make (`lab/viewer-shell/ios/Shell.swift`, *read*). Lockdown
+Mode takes WebGL2 and WebAssembly from WKWebView (*measured*, iOS 26.5 simulator, `features-by-route.md` §7), as before.
+
+## 2. The hold's path in WebKit's source, on a real GPU
+
+Read at WebKit `main` on 2026-12-26 (raw files; the commit is not pinned, as the repository's API was not open to this
+session), beside the reading at Safari 27.2's own branch in
+[`where-safari-holds-the-asks.md`](https://github.com/dary-dc/wt-pacs/blob/claude/safari-bitmap-handoff/docs/client/evidence/where-safari-holds-the-asks.md)
+§14. *Theory*, read and not run, unless a run is cited.
+
+* **The held call is the transferred WebGL canvas's commit.** `OffscreenCanvas::commitToPlaceholderCanvas` calls
+  `context->commitToPlaceholder(...)` and, when that returns false, `context->surfaceBufferToImageBuffer(...DisplayBuffer)`
+  (`WebCore/html/OffscreenCanvas.cpp`). WebGL's `commitToPlaceholder`, the zero-copy hand to the compositor, is built only
+  under `USE(COORDINATED_GRAPHICS)` and takes only a dma-buf (`WebGLRenderingContextBase.cpp`, "Only a dma-buf stays
+  valid…"): the Linux ports'. On Apple's platforms the commit still reaches `surfaceBufferToImageBuffer`, whose
+  `buffer->flushDrawingContext();` under "FIXME: Remote ImageBuffers do not flush the buffers that are drawn to a buffer."
+  is the synchronous call to the GPU process where §15 there found the worker waiting (*read*).
+* **The 15 s** is `constexpr Seconds defaultTimeoutDuration = 15_s;` in `WebProcess::gpuProcessTimeoutDuration()`
+  (`WebKit/WebProcess/WebProcess.cpp`), with no platform condition; its end makes the UI process terminate the GPU
+  process and every WebGL context is lost (§14 (1) there).
+* **Nothing in that path names a virtual GPU** (*read*): no condition on the GPU, the virtual machine or the platform
+  between the commit and the timeout. §15 there measured the GPU process idle during the hold, a reply never sent, not a
+  slow GPU (*measured*, GitHub's `macos-15` and `macos-26`). So whether a real Apple GPU holds is **not decided by the
+  source** for the transferred WebGL canvas, as §14 (2) said; nothing read spares a device.
+* **The hand-off does not take that path on any GPU** (*derived* from *read*). `transferToImageBitmap` reaches
+  `WebGLRenderingContextBase::transferToImageBuffer`: it makes its buffer, prepares, copies the display buffer and paints
+  it, with no `flushDrawingContext`. The transferred canvas then holds a `bitmaprenderer` context, whose commit takes
+  `ImageBitmapRenderingContext::surfaceBufferToImageBuffer`, which returns its own buffer with no flush and no read of
+  WebGL (`WebCore/html/canvas/ImageBitmapRenderingContext.cpp`). The call that held is not made. Measured where it can
+  be: on both macOS images the hand-off never held and no context was lost ([`bitmap-hand-off.md`](https://github.com/dary-dc/wt-pacs/blob/claude/safari-bitmap-handoff/docs/client/evidence/bitmap-hand-off.md) §8).
+
+**WebKit's own record** (searched 2026-12-26, not exhaustive): no report of this hold, as §14 (3) there found; bug 249367
+(2022, "[ iOS ] …/offscreencanvas.transferrable.w.html is a flaky failure", RESOLVED CONFIGURATION CHANGED), a test of
+the transfer itself; bugs 274300/274301
+(Safari 17.4.1, macOS and iOS), rendering stops after a canvas is passed between workers, which ours never does;
+bug 290042 ("`fillText` after `transferControlToScreen` for canvas doesn't draw", RESOLVED FIXED, 296714@main), 2D.
+None bears on the hand-off's calls.
+
+## 3. The check: PR 796's page in the iOS app shell (pre-registered 2026-12-26, by the session that runs it)
+
+*Decision*: whether the hand-off's paint, which only Safari on macOS has run, also paints in a WKWebView on iOS. Behaviour
+only: the simulator renders through the runner's virtual GPU; no time from it is an iPhone's.
+
+*Rig*: `lab/viewer-shell/ios` at `4836f5ec9` (a WKWebView on the scheme `viewer://app/`, the page's WebSocket to
+`lab/loopback-relay`, `series-server --raw-quic`), patched only by `lab/viewer-shell/ios/paint-check.patch` on this
+branch: a screenshot after each visit, and a third check visit with `?check=cine`. Workflow
+`.github/workflows/iphone-paint-corrected.yml`: GitHub's `macos-15`, the iPhone 16 simulator on iOS 18.6 and 26.2, the
+demo's first set `dbts_a1` (56 frames) as `scripts/demo-series.sh` makes it; three rounds, each: `first`, `again` (the
+viewer check: fill, exactness, a held step, a window change, two asks, frames 0, 28, 55 and 55 under another window read
+back against a CPU paint of the decoded samples), `cine` (the same with a 1.5 s cine), `return` (`drive.js`'s steps,
+the slider to the last slice, the app sent away 15 s and back). *Lacks*: a real GPU, a phone, the product's own transport
+in the app (route A's QUIC part), the readbacks read the drawing buffer before the hand-off (the screenshot shows the
+screen); `--raw-quic` behind a loopback relay.
+
+*Predictions* (theory): the hand-off is taken (the shell's user agent has `AppleWebKit` and no `Chrome/`, so
+`holdsAtRead` is true; the rows carry the user agent); every check holds 3 of 3 on both runtimes, every read-back's worst
+|Δ| 0, cine shows more than 3 frames, the return's jump paints 56/56, each screenshot shows the series' picture.
+**Refuted** by a check failed, an inexact frame, a context loss, a blank canvas in a screenshot, or a step over 10 s.
+A setup run (51981166691) started before this section was pushed; it counts as setup only.
+
+## 4. Route A's engine, by system
+
+| system | the engine route A's page runs in | the words |
+| --- | --- | --- |
+| iPhone, every region | WebKit, through `WKWebView`: our shell is one (`lab/viewer-shell/ios/Shell.swift`, *read*) | "Apps that browse the web must use the appropriate WebKit framework and WebKit JavaScript. You may apply for an entitlement to use an alternative web browser engine in your app." (App Store Review Guidelines 2.5.6, *source*) |
+| iPhone, EU (iOS 17.4+) and Japan (iOS 26.2+) | still WebKit for our page (*derived*): the Embedded Browser Engine Entitlement is for in-app browsing, and "In-app browsing is the display of content dynamically from the web that would be accessible and work within a web browser app. This doesn't include content embedded within or only obtainable via the app." (Apple, *Using alternative browser engines in the EU* and *…in Japan*, *source*). Both also ask the app be distributed in that region only, pass 90% of Web Platform Tests and 80% of Test262 on a device, and ship each new engine version within 15 days (*source*) | as left |
+| Android | the system's WebView, a Chromium engine updated apart from the app: "`WebView` runs on a Chromium-based engine with separate processes and native code" (developer.android.com, *WebView*, *source*) | as left |
+| Android, in the app | GeckoView: "GeckoView is a standalone library that you bundle with your application"; "the engine that powers Firefox" (mozilla.github.io/geckoview, *source*); no iOS form named | as left |
+
+So on the iPhone route A's page paints in WebKit, whatever region: §1–§3 are the whole question there (*derived*).
