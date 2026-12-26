@@ -2,7 +2,7 @@
 
 Last verified 2026-12-26 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
 `LINE-DOCS-CLIENT/map.md`, `CLIENT-TRIM/map.md` or `CLIENT-TRIM-FIX/map.md`. The product:
-[`ARCHITECTURE.md`](../ARCHITECTURE.md) §The product; [the design](../client/design.md) and its open questions; the findings: [`evidence/`](../client/evidence/).
+[`ARCHITECTURE.md`](../ARCHITECTURE.md) §The product; [the design](../client/design.md); the findings: [`evidence/`](../client/evidence/).
 
 ## Plan
 
@@ -28,7 +28,7 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 12-25: gathers 7, 9, 10 in the release (#854, #892, #912); #839 reverted, open.
 12-26, gather 11: #911 (decoder threads lab-only), #903 (page failures: 7 fixed), #902 (three pages corrected), #919 (schema 7's `where`, held in CI by `jumps.py`).
 12-26, gather 12: #930 (page failures: 2 more, a refusal before the picture and a missing pair), #924 (no type: `online` and a return count as a switch).
-12-26, gather 13: #979 (what is owed never failed by the re-dials, back with its rig fix), #992 (the cache's copy off the picture's wait).
+12-26, gather 13: #979 (what is owed never failed by the re-dials, back with its rig fix), #992 (the cache's copy off the picture's wait), #987 (frame buffer reuse: none, the ring closed; theory).
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751), gather 5.
@@ -71,7 +71,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
 ## Owed runs
 
-* **One downloader** (PR 861, gather 8 #873, 12-25): fine (every reading tied or better), [`exact-frames-as-further-indexes.md`](../client/evidence/exact-frames-as-further-indexes.md) §The step alone; the old way's pieces gone; its blind reviews.
+* **One downloader** (PR 861, gather 8 #873, 12-25): fine, [`exact-frames-as-further-indexes.md`](../client/evidence/exact-frames-as-further-indexes.md) §The step alone; the old way's pieces gone.
 * **On a phone, pre-registered, `lab/phone/viewer_cells.py`'s cells**: M, shared against transferred frames (C9,
   [`exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md) §1 Q2,
   #606, #624); O, frames owed at a loss ([`frames-owed-at-a-network-loss.md`](../client/evidence/frames-owed-at-a-network-loss.md), #827, waits for a build holding it and #869); the phone sitting runs them.
