@@ -74,6 +74,7 @@ jobs:
           PATH="/tmp/venv/bin:$PATH" VENV=/tmp/venv scripts/demo-series.sh demo dbts_a1
       - name: The server, the page's transports, the kit's tests
         run: |
+          rustup target add x86_64-linux-android aarch64-linux-android
           cargo build -q --release -p series-server
           bash client/transport/ts/build.sh --product
           (cd lab/page-whole/cost && python3 -B -m unittest -q visits_test)
