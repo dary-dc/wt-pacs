@@ -39,7 +39,7 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | row | not before | needs | output | latest |
 | --- | --- | --- | --- | --- |
 | CONTROLLERS-BY-THEIR-CODE-REVIEW | 12-25 22:20 | CONTROLLERS-BY-THEIR-CODE done | blind, §Reviews; not merged | 12-27 20:00 |
-| CONTROLLERS-BY-THEIR-CODE-FIX (appended 12-26 by CONTROLLERS-BY-THEIR-CODE-REVIEW) | 12-26 02:30 | CONTROLLERS-BY-THEIR-CODE-REVIEW done | `claude/controllers-by-code`, PR 939 updated | 12-27 12:00 |
+| CONTROLLERS-BY-THEIR-CODE-FIX (appended 12-26 by CONTROLLERS-BY-THEIR-CODE-REVIEW) | 12-26 02:30 | — | `claude/controllers-by-code`, PR 939 updated | 12-27 12:00 |
 | CONTROLLERS-BY-THEIR-CODE-FIX-REVIEW | 12-26 02:30 | CONTROLLERS-BY-THEIR-CODE-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
 | LINKS-AND-NEEDS-REVIEW | 12-26 01:20 | LINKS-AND-NEEDS done | blind, §Reviews | 12-28 04:00 |
 | CONTROLLERS-BY-THEIR-SPEC-FIX (appended by CONTROLLERS-BY-THEIR-SPEC-REVIEW, 12-26) | 12-26 01:35 | — | theory, the page corrected in place on `claude/controllers-by-spec`, PR 941, by `docs/queue/CONTROLLERS-BY-THEIR-SPEC-REVIEW/findings.md` B1–B3, m1–m8 | 12-27 16:00 |
