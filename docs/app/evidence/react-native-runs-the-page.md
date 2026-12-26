@@ -522,5 +522,10 @@ in `client/native` does, as in the earlier trial.
 So React Native is not a way to keep our page with no web view. It is a new app that shares our planner with the
 browser's viewer, the same kind of app the earlier React Native trial built, keeping more of our JavaScript than that
 trial did. Its gain over the web view: one JavaScript engine instead of two, and a frame's bytes never cross from the
-app into a page. Its cost: the screens and the painter exist twice and must be kept matching. All of this is read, not
-run; the trial queued after this page is what checks it.
+app into a page. Its cost: the screens and the painter exist twice and must be kept matching. This was read first and
+then tried (§11): a small React Native app on an Android emulator and an iPhone simulator ran our planner and the code
+that receives frames, as the release has them, on a helper thread; took a 56-frame series over our own Rust network
+code inside the app; and painted every frame exactly as decoded, with no copy of a frame into JavaScript. Every check
+was also broken on purpose and seen to fail. The trial also found a waste in our Rust network code: after a quiet
+spell it asked for the whole series again, about four times over; the trial's own copy no longer does, and the fix
+where it belongs is queued. None of this says how fast or how heavy it is on a phone.
