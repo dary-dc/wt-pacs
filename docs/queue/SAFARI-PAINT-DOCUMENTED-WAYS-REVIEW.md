@@ -4,6 +4,16 @@ heartbeat: 2026-12-26 21:44 UTC
 by: bmyzdYj3
 outputs: (none yet)
 
+## Plan
+
+Decided: a blind review of PR 1023 (`claude/safari-paint-documented-ways` at 709ab7bff, page `docs/client/evidence/safari-paint-documented-ways.md`); reading only, nothing merged.
+1. Own search first, other words than the page's (e.g. "OffscreenCanvas" + "commit"/"blank"/"freeze"/"stall", "transferControlToOffscreen" + iOS, "IPC timeout" + WebGL, "GPUProcess" + "hang"), on bugs.webkit.org REST and WebKit's GitHub commits/PRs; a report or fix the page missed is a blocker.
+2. Each "no record" checked against its written searches (`docs/queue/SAFARI-PAINT-DOCUMENTED-WAYS/` rows): words, components, dates as the brief asked.
+3. Each quote opened at its source (bugs, WebKit source at the commit named, HTML standard, MDN, Flutter Skwasm source).
+4. Our departures from the standard checked at `client/paint/paint-worker.js` on the branch's base.
+5. The recommendation follows from what the page found; the line doc and gate's doc steps.
+Checked by: findings in `docs/queue/SAFARI-PAINT-DOCUMENTED-WAYS-REVIEW/findings.md`; blockers append fix rows (not before 12-27 00:00, §Pace); else "ready to merge: branch, commit".
+
 ## Resume
 
 2026-12-26 21:44 UTC: claimed. Next: the brief.
