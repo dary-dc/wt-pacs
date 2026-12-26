@@ -48,15 +48,11 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   painter (found, not fixed: paused path).
 * **The release's viewer over the app's view** (2026-12-25): `claude/under-page-whole` (draft PR 906 into
   `claude/paint-under-page-android`): every control but telemetry and the strip, no frame or decoder in the page (CI
-  51821556002, [`under-page-whole.md`](../native/evidence/under-page-whole.md)). Owed: its blind review. The network
-  change's fix (2026-12-25): `claude/under-page-whole-fix` (draft PR 920 into `claude/under-page-whole`), the view's sessions
-  dialled again at the system's news, 30 s to under 0.5 s on the emulator (CI 51840469224); owed: iOS on a device. Its
-  second fix (2026-12-26): `claude/under-page-whole-fix-2` (draft PR 947), a failed ask dials again; shown by reading, its
-  mutant not caught (CI 51870236459); owed: its blind review. Dials beside the view's loop (2026-12-26):
-  `claude/under-page-whole-dial-aside` (draft PR 953 into `claude/under-page-whole-fix-2`), a dial to an unanswering
-  server holds no step (CI 51886361273, its mutant killed); owed: its blind review, iOS. A session that fails its first asks
-  (2026-12-26): `claude/under-page-whole-fix-3` (draft PR 981 into `claude/under-page-whole-dial-aside`), a failed dial,
-  by reading; the rerun as before (CI 51931034432); owed: its blind review.
+  51821556002, [`under-page-whole.md`](../native/evidence/under-page-whole.md)), reviewed. Its fixes, each a
+  draft PR into the one before: the network change (PR 920, CI 51840469224; owed: iOS on a device); a failed ask dials
+  again (PR 947, by reading, CI 51870236459); dials beside the view's loop (PR 953, CI 51886361273, its mutant killed;
+  owed: iOS); a session that fails its first asks is a failed dial (PR 981, `claude/under-page-whole-fix-3`, by reading,
+  the rerun as before, CI 51931034432). Owed: the blind reviews of PRs 953 and 981.
 * **The app shell probe** (`lab/devices/app-shell-probe/`, #584 in #601): isolation, a streamed app response and every
   local link timed against the local link study's §5 checks. On an Android 16 emulator in CI, behaviour only (#618,
   [`app-shell-emulator.md`](../native/evidence/app-shell-emulator.md)): the echo now binds `127.0.0.1`; the first two
