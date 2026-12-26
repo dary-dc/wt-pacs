@@ -55,7 +55,8 @@ they are served is a question of its own.
 
 What native removes by itself is little: what the browser needs is also the way back to it, so it stays; what no
 client uses today can go now, before native (§7). The native part needs one thing first: a raw connection does not
-yet say which series it wants, so it cannot serve the deployment.
+yet say which series it wants, so it cannot serve the deployment. *Proposed 2026-12-26, not yet approved:* the part dials
+WebTransport from its own Rust instead, and no server change is owed: [`../design/raw-quic-series.md`](../design/raw-quic-series.md).
 
 **My recommendation, provisional:** build the native part for the network only, and start with Android, not because
 an app's gain is largest there (it is largest on the iPhone) but because Android's every piece is documented, its
