@@ -4,6 +4,13 @@ heartbeat: 2026-12-26 15:01 UTC
 by: wg7hVUbE
 outputs: (none yet)
 
+## Plan
+Blind review of the fix on `claude/quiet-wifi-page-keeps-asks` c63ecd139..10d57a15f (PR 979) by §Reviews and its brief.
+1. CI: read the gate's check runs on PR 979's tip by its number (gh api pulls/979, then check-runs on its head sha).
+2. Clauses: read the dispatch-rig diff against the brief's contract (owed frames and ask stay owed, dialled redialMs apart, arrive once a dial opens); rerun the ts rig; restore the failure path in downloader.js and see each rewritten clause fail; the removed clause's reason checked.
+3. Docs: the three named docs corrected in place and dated; nothing outside the brief changed (diff stat).
+4. End: "ready to merge: branch, commit" or fix rows; findings in the Result; not merged.
+
 ## Resume
 
 2026-12-26 15:01 UTC: claimed. Next: the brief.
