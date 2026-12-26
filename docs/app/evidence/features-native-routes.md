@@ -109,6 +109,14 @@ It leaves out the two shared pieces above (about 30 lines and the noticing on ea
 has already written (*measured* there: about 1 000 for Cr, 1 100 for Cf, 1 200 for Cc, 395 for Cn's iPhone half over a
 448-line Rust core; B 166 Swift and 248 Rust on iOS, 206 Kotlin and 153 Rust on Android).
 
+**What these numbers do and do not include** (*corrected 2026-12-26*). A's counts the link and the two shells, and
+nothing of the viewer, because the page is kept whole. B's and every C's count only what is **added** to
+`client/native`, a lab client of about 3 300 lines that already holds a transport, decoders, a painter, a store and a
+planner. They do not count that each of those pieces is then a second copy of the page's, kept equal with it for as long
+as the browser's viewer ships, nor B's message set between the page and the Rust. Read side by side, A's and B's
+totals suggested that decoding and painting natively cost 100 to 200 lines more: they do not. What is kept, replaced,
+new or doubled in each route, and what must be kept in step: [`pieces-of-work.md`](pieces-of-work.md).
+
 | route | the plan and the core (Rust) | the screens | the link | about, in all |
 | --- | --- | --- | --- | --- |
 | A | none: the page's | none: the page's | the product part in place of the relay: our session plus a carrier, 195 lines shared and 87 of Swift for the scheme, 135 of Kotlin for the port (*measured* as built, [`../README.md`](../README.md) §The ways); on iOS the page's start-up guard, the owner's choice 4 there | **~500 to 700**; nothing of the viewer rewritten |
@@ -159,7 +167,9 @@ under the page (B), which dial once, must the app also learn to keep retrying wh
 the app trials run already retry.
 
 The routes differ in everything a reader sees and touches. If the page draws (A), today's viewer is kept whole, and
-the work is the app's network part and its link to the page, about 500 to 700 lines. The price on the iPhone is that
+the work is the app's network part and its link to the page, about 500 to 700 lines. (*Corrected 2026-12-26*: the counts
+for B and C below are only what is added to our Rust, not the second decoder, painter and planner they keep beside the
+page's for good; [`pieces-of-work.md`](pieces-of-work.md).) The price on the iPhone is that
 decoding stays on one thread for good. If the page keeps only its buttons (B), the app also decodes and paints, so
 the Rust needs what the browser's planner does and the Rust's planner lacks: the presets, the *Lossless* button and the
 rest, about 340 lines. Every button must then also become a message to the app. With no web page (C), each of about

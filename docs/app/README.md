@@ -107,7 +107,8 @@ The links, each against the baseline:
   *source*, *WA* c1); under it our Rust core decodes and paints on a native surface; each gesture crosses as one
   message of 16–200 bytes; no frame byte crosses (K-h).
 * **Ours**: all the page but its paint (422 lines); written 166 lines of Swift, 248 of Rust, 7 in `build.rs` for the
-  trial (*counted*, *RC* §2), a second decoder and painter kept in step with the web's.
+  trial (*counted*, *RC* §2), a second decoder and painter kept in step with the web's; what B keeps, replaces and doubles, piece by piece, and what
+  must stay in step: [`pieces-of-work.md`](evidence/pieces-of-work.md).
 * **Gives**: the frames in the app's own process (memory signals, native decoders); its page needs no WebAssembly,
   WebGL2 or WebTransport, which Lockdown Mode removes (*theory*, not run there). Loses the strip and the telemetry
   until carried.
@@ -121,7 +122,8 @@ The links, each against the baseline:
 
 Every C route shares: our Rust core holds the session, the native decoders and the wgpu painter; every screen is
 written again (about 530 lines of Rust plus about 860 of screens a toolkit to equal today's viewer, *estimate*,
-[`features-native-routes.md`](evidence/features-native-routes.md)); `client/native`'s planner differs from the browser's
+[`features-native-routes.md`](evidence/features-native-routes.md), counting only what is added to `client/native`; what is
+doubled with the page's: [`pieces-of-work.md`](evidence/pieces-of-work.md)); `client/native`'s planner differs from the browser's
 in cases a reader meets (about 60 lines) and lacks whole behaviours (a few hundred, *estimate*,
 [`plan-parity.md`](../native/evidence/plan-parity.md)); a second client beside the browser's; no link; the frames in the
 app's process; 0–1 copies to the decoder (*RC* §1). It is refuted for all of them by a reader's gesture or a paint the
