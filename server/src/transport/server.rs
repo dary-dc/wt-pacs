@@ -3619,6 +3619,7 @@ mod tests {
     /// With `--begin-under-cwnd`, on a link that delivers nothing the server stops beginning frames once its unsent
     /// bytes reach cwnd, far short of quinn's 10 MB window. And a session whose client closes while the bound holds
     /// still ends, freeing its place.
+    #[cfg(feature = "lab-levers")]
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn under_cwnd_a_dark_link_stops_the_begins_and_a_closed_session_still_ends() {
         let fx = Fixture::new(40);
