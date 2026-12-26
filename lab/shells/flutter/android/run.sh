@@ -76,26 +76,30 @@ s, w = e.wait_for('adb', sys.argv[2], 30); print(json.dumps({'default': e.defaul
     "$ROOT/lab/session-survival" "$1"
 }
 
-uid() { adb shell "pm list packages -U $PKG" | tr -d '\r' | sed -n 's/.*uid://p'; }
+uid() { adb shell "pm list packages -U $PKG" < /dev/null | tr -d '\r' | sed -n 's/.*uid://p'; }
 
 # Another user (adb's shell, uid 2000) at every port the app listens on but the page's: the relay's answers 403 without
 # the key; a debug Flutter app also listens for its Dart VM service.
 doors() {
-  local ports
+  local ports u
+  u=$(uid)
   ports=$(adb shell cat /proc/net/tcp /proc/net/tcp6 | python3 -I -c 'import sys
-print(*sorted({int(f[1].split(":")[1], 16) for f in (l.split() for l in sys.stdin) if len(f) > 7 and f[3] == "0A" and f[7] == sys.argv[1]}), sep="\n")' "$(uid)")
+print(*sorted({int(f[1].split(":")[1], 16) for f in (l.split() for l in sys.stdin) if len(f) > 7 and f[3] == "0A" and f[7] == sys.argv[1]}), sep="\n")' "$u")
   for p in $(grep -vx "$PAGE_PORT" <<<"$ports"); do
-    adb shell "printf 'GET /?ask=fill:0-1 HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: Upgrade\r\nUpgrade: websocket\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n' | timeout 5 nc 127.0.0.1 $p | head -1" | tr -d '\r' | sed "s|^|$p |"
-  done | python3 -I -c 'import json, sys; print(json.dumps({"listening_no_key": sys.stdin.read().splitlines()}))'
+    adb shell "printf 'GET /?ask=fill:0-1 HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: Upgrade\r\nUpgrade: websocket\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n' | timeout 5 nc 127.0.0.1 $p | head -1" < /dev/null | tr -d '\r' | sed "s|^|$p |"
+  done | python3 -I -c 'import json, sys; print(json.dumps({"listening_no_key": sys.stdin.read().splitlines(), "page_no_cookie": sys.argv[1]}))' \
+    "$(adb shell "printf 'GET /wt/dev-transport.json HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n' | timeout 5 nc 127.0.0.1 $PAGE_PORT | head -1" < /dev/null | tr -d '\r')"
 }
 
 # Which process holds the app's UDP sockets: each one of the app's uid, and whether its inode is the main process's.
 owner() {
-  local pid
-  pid=$(adb shell pidof "$PKG" | tr -d '\r' | awk '{print $1}')
+  local pid u name
+  u=$(uid)
+  pid=$(adb shell pidof "$PKG" < /dev/null | tr -d '\r' | awk '{print $1}')
+  name=$(adb shell cat "/proc/$pid/cmdline" < /dev/null | tr '\0' ' ')
   adb shell cat /proc/net/udp /proc/net/udp6 > "$OUT/udp.txt"
   adb exec-out run-as "$PKG" ls -l "/proc/$pid/fd" > "$OUT/fd.txt" 2>&1 || true
-  python3 -I - "$(uid)" "$pid" "$(adb shell cat "/proc/$pid/cmdline" | tr '\0' ' ')" "$OUT/udp.txt" "$OUT/fd.txt" <<'PY'
+  python3 -I - "$u" "$pid" "$name" "$OUT/udp.txt" "$OUT/fd.txt" <<'PY'
 import json, re, sys
 uid, pid, name, udp, fd = sys.argv[1:]
 mine = set(re.findall(r"socket:\[(\d+)\]", open(fd).read()))

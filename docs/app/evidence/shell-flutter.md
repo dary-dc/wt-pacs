@@ -177,5 +177,12 @@ on the Mac, every process holding a UDP socket, with the app's process and each 
 *Mutants*, each a one-line edit of the Flutter arm that must fail a named visit: Android, the cookie never set (fill
 times out with nothing drawn); iOS, the key left out of the page's `ws_url` (fill fails at the relay's door, 403).
 
+*Added 2026-12-26 after the setup run (51983453281 at `cf1146c5e`, one round, not counted; rows in
+[`setup-51983453281/`](../../../lab/shells/flutter/rows/setup-51983453281)), before the counted run:* every visit of
+both arms passed and both mutants failed as named, but Android's doors came back empty in both arms: the app's uid was
+read by an `adb shell` that took the `/proc/net/tcp` lines from the pipe meant for the parser. The uid is now read
+first and every `adb shell` of the driver reads nothing; the page's door without the cookie is added to the row. The
+readbacks were compared between the arms in the setup run: the same four SHA-256 on each system.
+
 *Raw rows* leave as the workflow's artifact (`.github/workflows/shell-flutter.yml`, a push to this branch only,
 `contents: read`, no secret) and are committed under `lab/shells/flutter/rows/`.
