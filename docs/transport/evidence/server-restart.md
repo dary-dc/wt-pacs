@@ -150,3 +150,35 @@ now derives its connection keys from its certificate's private key, so the new p
 and tells the phone at once that it is over. The phone then reconnects within about half a second. Nothing is added to
 configure. This holds while the key file stays the same across the restart. A server that makes a new certificate at
 each start, or a certificate renewed with a new key, behaves as before.
+
+## Protocol: a restart with a gap (pre-registered 2026-12-26, before its run)
+
+*Why:* the run above restarted the server at once, and every reset there answered one burst of the client's packets
+16 to 58 ms after the new process was up, then nothing; in round 1 `unkeyed-restarted` no packet reached the new process
+in 30 s (the review's per-process table, `claude/work-ledger:docs/queue/UNDER-PAGE-WHOLE-RESTART-UNHEARD-REVIEW/findings.md`).
+A deploy or a supervisor restarts with a gap.
+
+*Decides:* with both keys from the TLS key, does the native client's session end at once when the new server comes up
+2 s after the old one's end, mid-fill, with no ask after it? *Yes:* the verdict above is kept, the gap in its scope.
+*No:* the client sends while a session is open (quinn's keep-alive on the native client's transport, a value under
+the idle timeout), with a restart test that has a gap and no ask, its mutant (the setting removed), and these arms rerun.
+
+*Fixture:* as above (the release's page at `851d5130c` over the native client in the Android 36 emulator on one standard
+Linux runner, loopback servers, `dbts_a1`'s 56-frame AV1 view; a runner's times, never a phone's), this branch's server
+only. `VISITS="killed killed-gap"`, 3 rounds, the two arms in a seeded order each round (`random.Random("restart-<round>")`):
+
+* `killed`: the server ended by SIGKILL once the first frame has landed, started again at once (the run above's arm).
+* `killed-gap`: the same, the new server started 2 s after the kill.
+
+Each visit now starts its own fresh server first (the run above did so only when the binary changed); each process's
+log opens with a `# process` line naming its visit and start, so the log reads per process.
+
+*Checks* (`verdict.py` `restart`, times from the new server's start, `serverUpMs`): an arm passes a round when the view's
+session ends within 1 s of the new server's start and the fill is whole within 5 s of it, nothing failed, the view kept.
+Each restarted server's log is read per process: packets received, `sending stateless reset`, `invalid CID`.
+
+*Predictions (theory, RFC 9002 §6.2):* a client with no ack-eliciting packet in flight sends nothing once its server is
+gone. So `killed-gap` holds about 30 s in a round where the client's last asks were acknowledged before the kill, and its
+new server logs no packet; it passes only in a round where an ask was still in flight, its probes backing off past the
+2 s. `killed` passes 3 of 3 as before. *Refuted* if `killed-gap` passes 3 of 3 with a packet reaching each new server
+and no ask in flight; then the keep-alive is not needed for this case.
