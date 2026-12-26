@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 22:33 UTC
-heartbeat: 2026-12-26 22:38 UTC
+heartbeat: 2026-12-26 22:44 UTC
 by: e7qUWbYQ
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows (+ their reviews) appended to 
 
 ## Resume
 
+2026-12-26 22:44 UTC: 23:15 UTC: the test passes 5 of 5 on e427eb683 and fails at dial 0 without the patch (redone); a walk variant (L's tie at i32::MAX) also passes with, fails without. Found so far: no blocker; m1 §4 'same flags' wrong for R (bbr there, bbr-bound here); old L r150 0/76 vs W-before 3/19 unexplained. Next: full series-server tests with lab-levers, then findings.md + result, done.
 2026-12-26 22:38 UTC: 22:58 UTC: read the page, rows recomputed (all §4 counts and medians match), pre-registration ee72bcbd3 committed 19:01:09 before the first counted visit 19:01:19; quinn strict priority confirmed; shipped-path claim read and holds; the test passes on e427eb683. Next: test 5x, mutant (patch_crate.sh WHAT without response-first) in /tmp/claude-0/rev, then findings.
 2026-12-26 22:33 UTC: claimed. Next: the brief.
 
