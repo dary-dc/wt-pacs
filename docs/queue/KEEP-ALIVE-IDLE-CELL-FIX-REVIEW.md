@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 10:30 UTC
-heartbeat: 2026-12-26 10:38 UTC
+heartbeat: 2026-12-26 10:42 UTC
 by: 3zBGS3mw
-outputs: (none yet)
+outputs: claude/work-ledger 6d641a8e0 findings; reviewed claude/keep-alive-idle-cell bbac7615d, PR 917
 
 ## Plan
 
@@ -24,3 +24,11 @@ tree's line-doc size and comment budget. Findings to `docs/queue/KEEP-ALIVE-IDLE
 2026-12-26 10:30 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-26: no blocker. Ready to merge: `claude/keep-alive-idle-cell`, `bbac7615d` (draft PR 917; CI green on it: gate lab, gate product, deploy, parts, gate-passed). Findings: `docs/queue/KEEP-ALIVE-IDLE-CELL-FIX-REVIEW/findings.md`.
+Each ping claim traced: Chromium by QUICHE `211fce416` (the four lines quoted as the page has them) and, newly, Chrome's own WebTransport client (`dedicated_web_transport_http3_client.cc` sets `ping_timeout`, default 15 s); the native client by `transport.rs` and quinn-proto 0.11.19's defaults; Safari unknown, as said.
+*Measured* here, behaviour only (one cloud container, loopback, headless Chromium 159, `us_cine_smoke`, one session a row): alive at 45 s with the server's idle at 20 s and 30 s, and at 180 s with 30 s; dead at 10 s (2 of 2). So Chromium sends something between every 10 and 20 s while silent. Rows beside the findings.
+The cell's two arms run the Compose core's `sessions`, which redials on the next ask; arm b's one-line patch reaches both dials.
+Minors for the minors' row: m1 the arm64 build is a fourth need (the workflow named builds x86_64 only), added to NATIVE-IDLE-PHONE-TOOLS's plan today; m2 the Chrome-side source missing from the page; m3 "a ping each way" is a PING and an ACK, and the radio band should be 30–60 s, not 30–63; m4 the hold ran in a container, not a runner, as said.
+Merged tree (onto release-v0 `2c2fc1849`): no conflict, line docs under size, comment budget ok; the full gate not run here. The transport line doc not touched: the branch is not this row's.
+For the owner, in plain words: the work is right. Chrome keeps a quiet connection alive by itself about every 15 seconds, checked again here, so the server's keep-alive stays off. The phone test now compares our native app keeping its own connection alive against reconnecting, and it needs one more small item, an ARM build of the test app, now added to the tools row.
