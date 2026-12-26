@@ -37,6 +37,8 @@ pub enum Next {
     Fill { after: Option<u32>, first: bool },
     /// The frames asked for behind this one, in ask order; the reader takes what fits.
     Tiles(Vec<u32>),
+    /// A list's frame: the session's `want`th list (from 1), at `place` in its order, `names` the walk after it.
+    Walk { names: Vec<u32>, want: u32, place: u32 },
 }
 
 struct Fill {
@@ -62,7 +64,8 @@ pub struct Planner {
     exact_from: Option<u32>,
     /// The list's ranges not yet walked; the front one's first end is the next frame.
     walk: VecDeque<[u32; 2]>,
-    listed: bool,
+    wants: u32,
+    place: u32,
     open: OpenFrames,
 }
 
@@ -74,7 +77,8 @@ impl Planner {
             frames,
             exact_from: None,
             walk: VecDeque::new(),
-            listed: false,
+            wants: 0,
+            place: 0,
             open: OpenFrames::default(),
         }
     }
@@ -86,7 +90,7 @@ impl Planner {
 
     /// Whether the page has sent a list: from then on a frame is begun only under the bound. `docs/WIRE.md` §The list
     pub fn listed(&self) -> bool {
-        self.listed
+        self.wants > 0
     }
 
     /// Entries `n..` are the exact file's: an ask for one keeps the fill, and a fill covers entries under `n` only.
@@ -134,7 +138,8 @@ impl Planner {
                 Command::EndStream => continue,
                 Command::Want(order) => {
                     self.open.forget_delivered();
-                    self.listed = true;
+                    self.wants = self.wants.saturating_add(1);
+                    self.place = 0;
                     self.walk = order.into();
                 }
                 Command::Fill { from, to } => match fill_range(from, to, self.exact_from.unwrap_or(self.frames)) {
@@ -187,11 +192,13 @@ impl Planner {
             if from != to {
                 self.walk.push_front([if from < to { from + 1 } else { from - 1 }, to]);
             }
+            let place = self.place;
+            self.place = self.place.saturating_add(1);
             if self.open.contains(from) || self.open.delivered(from) {
                 continue;
             }
-            let next = self.walk.iter().flat_map(|&[a, b]| range(a, b)).filter(|&f| !self.open.contains(f)).take(ASKS_AHEAD - 1).collect();
-            return Some(Step::Serve { frame: from, next: Next::Tiles(next) });
+            let names = self.walk.iter().flat_map(|&[a, b]| range(a, b)).filter(|&f| !self.open.contains(f)).take(ASKS_AHEAD - 1).collect();
+            return Some(Step::Serve { frame: from, next: Next::Walk { names, want: self.wants, place } });
         }
     }
 }
@@ -228,6 +235,10 @@ mod tests {
         Next::Tiles(names.to_vec())
     }
 
+    fn walk(names: &[u32], want: u32, place: u32) -> Next {
+        Next::Walk { names: names.to_vec(), want, place }
+    }
+
     /// The frames a planner serves until it waits, refusals as `None`.
     fn walked(plan: &mut Planner) -> Vec<Option<u32>> {
         let mut out = Vec::new();
@@ -245,8 +256,23 @@ mod tests {
     fn a_want_walks_its_ranges_in_order() {
         let mut plan = Planner::new(10);
         plan.push(Command::Want(vec![[4, 4], [6, 5], [7, 8]]));
-        assert_eq!(plan.next(|| None).unwrap(), Step::Serve { frame: 4, next: tiles(&[6, 5, 7, 8]) });
+        assert_eq!(plan.next(|| None).unwrap(), Step::Serve { frame: 4, next: walk(&[6, 5, 7, 8], 1, 0) });
         assert_eq!(walked(&mut plan), [6, 5, 7, 8].map(Some));
+    }
+
+    /// Each walked frame carries its list's number and its place in that list's order, a frame passed over keeping its
+    /// place, so a later list ranks above an earlier one. Mutants: the place not reset at a list; a passed-over frame
+    /// not counted.
+    #[test]
+    fn a_walked_frame_carries_its_lists_number_and_its_place_in_it() {
+        let open = OpenFrames::default();
+        let mut plan = Planner::new(10).skipping(open.clone());
+        plan.push(Command::Want(vec![[0, 3]]));
+        assert_eq!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, next: walk(&[1, 2, 3], 1, 0) });
+        assert_eq!(plan.next(|| None).unwrap(), Step::Serve { frame: 1, next: walk(&[2, 3], 1, 1) });
+        open.start(7);
+        plan.push(Command::Want(vec![[7, 8]]));
+        assert_eq!(plan.next(|| None).unwrap(), Step::Serve { frame: 8, next: walk(&[], 2, 1) });
     }
 
     /// A want replaces the last walk, and a frame it names again is served again when no stream of it is open or
@@ -270,7 +296,7 @@ mod tests {
         open.start(1);
         open.start(4);
         plan.push(Command::Want(vec![[0, 5]]));
-        assert_eq!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, next: tiles(&[2, 3, 5]) });
+        assert_eq!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, next: walk(&[2, 3, 5], 1, 0) });
         assert_eq!(walked(&mut plan), [2, 3, 5].map(Some));
         open.deliver(1, Duration::ZERO);
         plan.push(Command::Want(vec![[4, 4], [1, 1]]));

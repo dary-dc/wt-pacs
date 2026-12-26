@@ -273,7 +273,9 @@ The proposal it builds (its steps 1 to 3) and its measured cases are on `claude/
   The opening stays the dial's `?ask=fill:A-B` (§The opening ask). The server says `list` once the control stream
   reaches it; headless Chromium's reached it before the page's first message, so its first gesture already went as a
   list (**measured**, the viewer's check on loopback, 2026-12-26).
-* **The walk.** Frames are served in the list's order at the asks' rank, each naming the next as an ask does. A frame
+* **The walk.** Frames are served in the list's order, each naming the next as an ask does, ranked under every ask and
+  over every fill: a band per list above every earlier list's, a frame's place in its list's order inside it (1 024
+  places; past them the band's lowest), so the newest list's head goes ahead of the bytes older lists began (quinn sends the higher rank first; not timed). A frame
   whose stream is written and not yet acknowledged whole, or acknowledged within a round trip of the list's arrival, is
   passed over: a frame is never written twice for a list that crossed it. A frame begun finishes, keeping its rank,
   whatever the next list names, and the page takes any frame that comes, named or not (no raise, no reset: the

@@ -782,7 +782,7 @@ mod tests {
             self.seen.push((frame, next.clone()));
             Ok(bytes::Bytes::new())
         }
-        async fn write(&mut self, _frame: u32, _body: bytes::Bytes, _ask: bool) -> Result<()> {
+        async fn write(&mut self, _frame: u32, _body: bytes::Bytes, _served: crate::transport::link::Served) -> Result<()> {
             Ok(())
         }
         async fn refuse(&mut self, _frame: u32, _reason: String) -> Result<()> {
@@ -813,7 +813,7 @@ mod tests {
                 self.last = Some(std::time::Instant::now());
                 Ok(bytes::Bytes::new())
             }
-            async fn write(&mut self, _frame: u32, _body: bytes::Bytes, _ask: bool) -> Result<()> {
+            async fn write(&mut self, _frame: u32, _body: bytes::Bytes, _served: crate::transport::link::Served) -> Result<()> {
                 Ok(())
             }
             async fn refuse(&mut self, _frame: u32, _reason: String) -> Result<()> {
