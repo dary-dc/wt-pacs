@@ -19,28 +19,33 @@ mkdir -p "$OUT/shots" "$OUT/build/jni/x86_64" "$OUT/logs" "$OUT/host"
 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout "$OUT/host/key.pem" -out "$OUT/host/cert.pem" -days 2 -nodes \
   -subj '/CN=localhost' -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1,IP:10.0.2.2' 2>/dev/null
 HASH="$(openssl x509 -in "$OUT/host/cert.pem" -outform DER | openssl dgst -sha256 | awk '{print $NF}')"
-SERVED=()
+declare -A SERVED
 trap 'kill "${SERVED[@]}" 2>/dev/null || true' EXIT
-for s in "view $VIEW $VIEW_PORT" "exact $EXACT $EXACT_PORT"; do
-  read -r name sbnd port <<<"$s"
+serve_series() {
+  local name=$1 sbnd=$2 port=$3
   NO_COLOR=1 "$ROOT/target/release/series-server" --port "$port" --series "$sbnd" --raw-quic --cert-pem "$OUT/host/cert.pem" \
-    --key-pem "$OUT/host/key.pem" >"$OUT/host/$name.out" 2>"$OUT/host/$name.log" &
-  SERVED+=($!)
-  until grep -q '^cert_sha256=' "$OUT/host/$name.out"; do kill -0 "${SERVED[-1]}" || { cat "$OUT/host/$name.log"; exit 1; }; sleep 0.2; done
-done
+    --key-pem "$OUT/host/key.pem" >"$OUT/host/$name.out" 2>>"$OUT/host/$name.log" &
+  SERVED[$name]=$!
+  until grep -q '^cert_sha256=' "$OUT/host/$name.out"; do kill -0 "${SERVED[$name]}" || { cat "$OUT/host/$name.log"; exit 1; }; sleep 0.2; done
+}
+serve_series view "$VIEW" "$VIEW_PORT"
+serve_series exact "$EXACT" "$EXACT_PORT"
 EXACT_ID="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["exactSeries"])' "$VIEW_META")"
 SITE="$OUT/site"
 "$HERE/../whole/site.sh" "$REV" "$SITE" "$VIEW_META" "$EXACT_ID" "$EXACT_META" "https://$WT_HOST:$VIEW_PORT/" "$HASH"
 
 BIN="${NDK:?}/toolchains/llvm/prebuilt/linux-x86_64/bin"
 rustup target add x86_64-linux-android >/dev/null
-(cd "$ROOT/lab" && INGEST_BUILD="${BUILD:?}" CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$BIN/x86_64-linux-android26-clang" \
-  CC_x86_64_linux_android="$BIN/x86_64-linux-android26-clang" AR_x86_64_linux_android="$BIN/llvm-ar" \
-  cargo rustc -q --release --target x86_64-linux-android -p app-painter --crate-type cdylib 2>"$OUT/build/rustc.txt") \
-  || { cat "$OUT/build/rustc.txt"; exit 1; }
-cp "$ROOT/target/x86_64-linux-android/release/libapp_painter.so" "$OUT/build/jni/x86_64/"
-(cd "$HERE" && SITE="$SITE" JNI="$OUT/build/jni" $GRADLE assembleDebug)
-adb install -r "$HERE/app/build/outputs/apk/debug/app-debug.apk" >/dev/null
+install_app() {
+  (cd "$ROOT/lab" && INGEST_BUILD="${BUILD:?}" CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$BIN/x86_64-linux-android26-clang" \
+    CC_x86_64_linux_android="$BIN/x86_64-linux-android26-clang" AR_x86_64_linux_android="$BIN/llvm-ar" \
+    cargo rustc -q --release --target x86_64-linux-android -p app-painter --crate-type cdylib 2>>"$OUT/build/rustc.txt") \
+    || { cat "$OUT/build/rustc.txt"; exit 1; }
+  cp "$ROOT/target/x86_64-linux-android/release/libapp_painter.so" "$OUT/build/jni/x86_64/"
+  (cd "$HERE" && SITE="$SITE" JNI="$OUT/build/jni" $GRADLE assembleDebug)
+  adb install -r "$HERE/app/build/outputs/apk/debug/app-debug.apk" >/dev/null
+}
+install_app
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell settings put global hide_error_dialogs 1
 
@@ -79,7 +84,8 @@ default_network() {
 }
 
 # One visit: the page's gestures, a shot, the app sent away to Settings and brought back, its return gesture, a shot.
-# `change` and its mutant `unwired`: Wi-Fi off once the first frame has landed, on again after the gestures.
+# `change` and its mutant `unwired`: Wi-Fi off once the first frame has landed, on again after the gestures. `ended` and its
+# mutant `dead-ask`: the view's server ended (SIGTERM) once the first frame has landed and started again at once.
 visit() {
   local round=$1 name=$2 page=$3 before back change=null start=$(date +%s)
   shift 3
@@ -99,9 +105,16 @@ visit() {
     adb shell svc wifi disable
     sleep 3
     change=$(printf '{"filling": %s, "wifiOffMs": %s, "before": "%s", "after": "%s"}' "$filling" "$off" "$was" "$(default_network)")
+  elif [[ $name == ended || $name == dead-ask ]]; then
+    local filling at
+    filling=$(wait_for filling 240 0.2)
+    at=$(adb shell date +%s%3N | tr -d '\r')
+    kill -TERM "${SERVED[view]}" && wait "${SERVED[view]}" || true
+    serve_series view "$VIEW" "$VIEW_PORT"
+    change=$(printf '{"filling": %s, "serverEndMs": %s}' "$filling" "$at")
   fi
   before=$(wait_for before 420)
-  [[ $change == null ]] || adb shell svc wifi enable
+  [[ $change != *wifiOffMs* ]] || adb shell svc wifi enable
   sleep 1
   shoot "$stem" before
   if [[ $before == '"ended"' || $before == '"timeout"' ]]; then
@@ -128,12 +141,17 @@ for round in $(seq "$ROUNDS"); do
   visit "$round" whole ""
   visit "$round" on-demand "&preset=on-demand"
   visit "$round" change "&change=1"
+  visit "$round" ended "&ended=1"
   if [[ $round == 1 ]]; then
     visit "$round" opaque "" --ez opaque true
     visit "$round" drop "" --ei drop 3
     visit "$round" unwired "&change=1" --ez unwired true
   fi
 done
+git -C "$ROOT" apply "$HERE/../whole/dead-ask.patch"
+install_app
+visit 1 dead-ask "&ended=1"
+git -C "$ROOT" apply -R "$HERE/../whole/dead-ask.patch"
 cp "$SITE/index.diff" "$SITE.files" "$OUT/" 2>/dev/null || true
 status=0
 python3 -I "$HERE/../whole/verdict.py" "$OUT" || status=$?

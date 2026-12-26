@@ -299,7 +299,7 @@ impl App {
 }
 
 /// The view's session, filled or asked frame by frame, and the exact series' once its first frame is asked. A session that
-/// ends, or whose network is gone, is dialled again at once while it owes frames: an idle one is closed by its timeout.
+/// ends, fails an ask, or whose network is gone, is dialled again at once while it owes frames: an idle one is closed by its timeout.
 async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedReceiver<Ask>, held: &Mutex<Held>) -> Result<()> {
     let start = Instant::now();
     let ms = || start.elapsed().as_secs_f64() * 1000.0;
@@ -311,9 +311,8 @@ async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedR
     let owed = || !on_demand && held.lock().unwrap().view.iter().any(|f| f.is_none());
     let note = |what: String| held.lock().unwrap().sessions.push((ms(), what));
     let mut vs: Option<Session> = None;
-    let mut exact_series: Option<Spec> = None;
-    let mut es: Option<(Session, Decoder, Option<Vec<u64>>)> = None;
-    let mut exact_decoder: Option<(Decoder, Option<Vec<u64>>)> = None;
+    let mut exact_series: Option<(Spec, Decoder, Option<Vec<u64>>)> = None;
+    let mut es: Option<Session> = None;
     // Asked and not landed: asked again on a new session.
     let mut pending: HashSet<u32> = HashSet::new();
     let mut exact_pending: HashSet<u32> = HashSet::new();
@@ -323,18 +322,15 @@ async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedR
                 Ok(mut s) => {
                     note("view dialled".into());
                     let missing: Vec<u32> = held.lock().unwrap().view.iter().enumerate().filter(|(_, f)| f.is_none()).map(|(i, _)| i as u32).collect();
-                    if !on_demand && missing.len() == n {
-                        s.fill(0, n as u32 - 1).await?;
-                    } else if !on_demand {
-                        for i in missing {
-                            s.ask(i).await?;
-                        }
-                    } else {
-                        for &i in &pending {
-                            s.ask(i).await?;
-                        }
+                    let asked = match (on_demand, missing.len() == n) {
+                        (false, true) => s.fill(0, n as u32 - 1).await,
+                        (false, false) => ask_all(&mut s, missing).await,
+                        (true, _) => ask_all(&mut s, pending.iter().copied()).await,
+                    };
+                    match asked {
+                        Ok(()) => vs = Some(s),
+                        Err(e) => note(format!("view ended: {e:#}")),
                     }
-                    vs = Some(s);
                 }
                 Err(e) => {
                     note(format!("view dial failed: {e:#}"));
@@ -343,18 +339,14 @@ async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedR
                 }
             }
         }
-        if let (None, Some((url, cert, meta)), false) = (&es, &exact_series, exact_pending.is_empty()) {
+        if let (None, Some(((url, cert, _), ..)), false) = (&es, &exact_series, exact_pending.is_empty()) {
             match dial_bounded(url, *cert, &windows, HELD_UNREAD).await {
                 Ok(mut s) => {
                     note("exact dialled".into());
-                    for &k in &exact_pending {
-                        s.ask(k).await?;
+                    match ask_all(&mut s, exact_pending.iter().copied()).await {
+                        Ok(()) => es = Some(s),
+                        Err(e) => note(format!("exact ended: {e:#}")),
                     }
-                    let (d, dig) = match exact_decoder.take() {
-                        Some(d) => d,
-                        None => (Decoder::new(meta)?, None),
-                    };
-                    es = Some((s, d, dig));
                 }
                 Err(e) => {
                     note(format!("exact dial failed: {e:#}"));
@@ -371,17 +363,21 @@ async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedR
                 Some(Ask::View(i)) => {
                     pending.insert(i);
                     if let Some(s) = vs.as_mut() {
-                        s.ask(i).await?;
+                        if let Err(e) = s.ask(i).await {
+                            (vs = None, note(format!("view ended: {e:#}"))).1
+                        }
                     }
                 }
                 Some(Ask::ExactSeries(spec)) => {
-                    exact_decoder = Some((Decoder::new(&spec.2)?, digests(&spec.2)?));
-                    exact_series = Some(spec);
+                    let (d, dig) = (Decoder::new(&spec.2)?, digests(&spec.2)?);
+                    exact_series = Some((spec, d, dig));
                 }
                 Some(Ask::Exact(i)) => {
                     exact_pending.insert(i);
-                    if let Some((s, ..)) = es.as_mut() {
-                        s.ask(i).await?;
+                    if let Some(s) = es.as_mut() {
+                        if let Err(e) = s.ask(i).await {
+                            (es = None, note(format!("exact ended: {e:#}"))).1
+                        }
                     }
                 }
                 Some(Ask::NetworkChanged) => {
@@ -389,9 +385,8 @@ async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedR
                         s.close();
                         note("view ended: the network changed".into());
                     }
-                    if let Some((s, d, dig)) = es.take() {
+                    if let Some(s) = es.take() {
                         s.close();
-                        exact_decoder = Some((d, dig));
                         note("exact ended: the network changed".into());
                     }
                 }
@@ -426,9 +421,9 @@ async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedR
                 Some(Err(e)) => (vs = None, note(format!("view ended: {e:#}"))).1,
                 None => (vs = None, note("view ended".into())).1,
             },
-            ev = async { es.as_mut().unwrap().0.next().await }, if es.is_some() => match ev {
+            ev = async { es.as_mut().unwrap().next().await }, if es.is_some() => match ev {
                 Some(Ok(Event::Frame { index, body, .. })) => {
-                    let (_, d, dig) = es.as_mut().unwrap();
+                    let (_, d, dig) = exact_series.as_mut().unwrap();
                     let i = index as usize;
                     exact_pending.remove(&index);
                     let decoded = d.decode(&body);
@@ -443,21 +438,20 @@ async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedR
                     exact_pending.remove(&frame);
                     held.lock().unwrap().failed.push(format!("frame {frame}: lossless: refused: {reason}"))
                 }
-                Some(Err(e)) => {
-                    let (_, d, dig) = es.take().unwrap();
-                    exact_decoder = Some((d, dig));
-                    note(format!("exact ended: {e:#}"));
-                }
-                None => {
-                    let (_, d, dig) = es.take().unwrap();
-                    exact_decoder = Some((d, dig));
-                    note("exact ended".into());
-                }
+                Some(Err(e)) => (es = None, note(format!("exact ended: {e:#}"))).1,
+                None => (es = None, note("exact ended".into())).1,
             }
         }
     }
     if let Some(s) = vs {
         s.close();
+    }
+    Ok(())
+}
+
+async fn ask_all(s: &mut Session, frames: impl IntoIterator<Item = u32>) -> Result<()> {
+    for i in frames {
+        s.ask(i).await?;
     }
     Ok(())
 }

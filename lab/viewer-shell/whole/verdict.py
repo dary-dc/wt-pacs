@@ -126,6 +126,21 @@ def change(row):
             "ok": bool(after) and state["fillMs"] is not None and not state["failed"] and gap is not None and gap < CHANGE_GAP_MS}
 
 
+def server_end(row):
+    """Whether an ask met the view's ended session, and whether the fill ended whole after it with nothing failed and the view kept."""
+    ch, rec = row.get("change"), row.get("before")
+    if not isinstance(ch, dict) or not isinstance(rec, dict):
+        return {"error": "no server end or no before"}
+    state = rec["native"]["state"]
+    end = ch["serverEndMs"] - state["connectedEpochMs"]
+    sessions = state.get("sessions") or []
+    met = [what for _, what in sessions if what.startswith("view ended: write FoD")]
+    after = [t for t, _ in state["landed"] if t > end]
+    return {"endAtMs": end, "askMetEnded": met, "framesAfterEnd": len(after), "fillMs": state["fillMs"], "sessions": sessions,
+            "failed": state["failed"], "ended": state["ended"],
+            "ok": bool(met) and bool(after) and state["fillMs"] is not None and not state["failed"] and state["ended"] is None}
+
+
 def passed(c):
     flat = [v for k, v in c.items() if isinstance(v, bool)] + [v["ok"] for v in c.values() if isinstance(v, dict) and "ok" in v]
     return "error" not in c and all(flat)
@@ -141,15 +156,17 @@ def main():
         c = {m: mark_checks(row, m, stem) for m in ("before", "return")}
         if row["visit"] in ("change", "unwired"):
             c["change"] = change(row)
+        if row["visit"] in ("ended", "dead-ask"):
+            c["serverEnd"] = server_end(row)
         ok = {m: passed(v) for m, v in c.items()}
-        role = "mutant" if row["visit"] in ("opaque", "drop", "unwired") else "trial"
+        role = "mutant" if row["visit"] in ("opaque", "drop", "unwired", "dead-ask") else "trial"
         if role == "trial":
             state = "passed" if all(ok.values()) else "FAILED"
-        elif any("error" in x for x in c.values()):
+        elif any("error" in x for x in ([c["serverEnd"]] if row["visit"] == "dead-ask" else c.values())):
             state = "NOT RUN"
         else:
             caught = {"opaque": lambda x: not x["pictureThrough"], "drop": lambda x: not x["everyShowPainted"]["ok"],
-                      "unwired": lambda x: (x.get("longestGapMs") or 0) >= CHANGE_GAP_MS}[row["visit"]]
+                      "unwired": lambda x: (x.get("longestGapMs") or 0) >= CHANGE_GAP_MS, "dead-ask": lambda x: x.get("ended") is not None}[row["visit"]]
             state = "killed" if any(caught(x) for x in c.values()) else "SURVIVED"
         failures += state in ("FAILED", "NOT RUN", "SURVIVED")
         verdict.append({"runtime": row["runtime"], "round": row["round"], "visit": row["visit"], "role": role, "state": state, "checks": c})
