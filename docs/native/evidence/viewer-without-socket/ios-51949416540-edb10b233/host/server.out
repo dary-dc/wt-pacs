@@ -1,0 +1,34 @@
+wt_url=https://127.0.0.1:4433/
+cert_sha256=a28c1885cd4dfd08b611b4522de5e96f5a7a162374df1917e90426c854bac362
+series=demo/dbts_a1.sbnd
+frames=56
+2026-12-26T12:52:04.068381Z  WARN series_server::transport::banner: RWF_NOWAIT is refused here (overlayfs or tmpfs?); every frame costs a blocking-pool round trip. See docs/adr/disk-access.md
+read_fast_path=pooled_pread
+read_ring=not built
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T12:52:04.068429Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1.sbnd
+2026-12-26T13:03:02.387697Z  INFO series_server::transport::pipeline: session reads hits=0 misses=56 miss_rate=1.0 fill_hits=0 fill_misses=56 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-26T13:03:02.414628Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=1175 cwnd=263649 sent=47816 lost=0 congestion_events=0 datagrams_tx=47816 sendmsg=47816
+2026-12-26T13:03:02.414657Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed by peer: done (code 0)
+2026-12-26T13:04:46.791807Z  INFO series_server::transport::pipeline: session reads hits=0 misses=56 miss_rate=1.0 fill_hits=0 fill_misses=56 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-26T13:04:46.826926Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=32477 cwnd=185304 sent=47807 lost=0 congestion_events=0 datagrams_tx=47807 sendmsg=47807
+2026-12-26T13:04:46.827315Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed by peer: done (code 0)
+2026-12-26T13:07:06.193171Z  INFO series_server::transport::pipeline: session reads hits=0 misses=8 miss_rate=1.0 fill_hits=0 fill_misses=1 tile_hits=0 tile_misses=7 named=1 in_flight=1 ring=false fills=1
+2026-12-26T13:07:06.217501Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=1358 cwnd=47029 sent=6564 lost=197 congestion_events=1 datagrams_tx=6564 sendmsg=6564
+2026-12-26T13:07:06.218086Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed by peer: done (code 0)
+2026-12-26T13:08:04.624090Z  INFO series_server::transport::pipeline: session reads hits=0 misses=21 miss_rate=1.0 fill_hits=0 fill_misses=21 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-26T13:08:05.125239Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=4075210 cwnd=157031 sent=11794 lost=0 congestion_events=0 datagrams_tx=11794 sendmsg=11794
+2026-12-26T13:08:05.125505Z  INFO series_server::transport::server: session closed by peer err=write frame: connection lost: closed by peer: done (code 0)
+2026-12-26T13:08:12.683379Z  INFO series_server::transport::pipeline: session reads hits=0 misses=9 miss_rate=1.0 fill_hits=0 fill_misses=9 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-26T13:08:12.795183Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=134786 cwnd=65985 sent=1531 lost=0 congestion_events=0 datagrams_tx=1530 sendmsg=1530
+2026-12-26T13:08:12.795253Z  INFO series_server::transport::server: session closed by peer err=write frame: connection lost: closed by peer: done (code 0)
+2026-12-26T13:08:25.465204Z  INFO series_server::transport::pipeline: session reads hits=0 misses=37 miss_rate=1.0 fill_hits=0 fill_misses=37 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-26T13:08:25.468492Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=55583 cwnd=117012 sent=24243 lost=0 congestion_events=0 datagrams_tx=24243 sendmsg=24243
+2026-12-26T13:08:25.468530Z  INFO series_server::transport::server: session closed by peer err=write frame: connection lost: closed by peer: done (code 0)
+2026-12-26T13:08:39.700988Z  INFO series_server::transport::pipeline: session reads hits=0 misses=15 miss_rate=1.0 fill_hits=0 fill_misses=15 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-26T13:08:39.701449Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=658 cwnd=204959 sent=11788 lost=0 congestion_events=0 datagrams_tx=11788 sendmsg=11788
+2026-12-26T13:08:39.701501Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed by peer: done (code 0)
+2026-12-26T13:09:20.010198Z  WARN series_server::transport::server: session ended err=raw QUIC session: aborted by peer: the application or application protocol caused the connection to be closed during the handshake
+2026-12-26T13:43:05.543181Z  INFO series_server: shutdown signal received
