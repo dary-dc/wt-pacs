@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 05:12 UTC
-heartbeat: 2026-12-26 05:35 UTC
+heartbeat: 2026-12-26 05:54 UTC
 by: MqbExCbd
-outputs: claude/page-whole-android 8d1a2e20b, PR 966
+outputs: claude/page-whole-android 9eac7216b, PR 966
 
 ## Resume
 
+2026-12-26 05:54 UTC: 9eac7216b pushed: keep-alive 15 s (setup run 51903142548 found the quiet session dying at 30 s), doors fix, setup rows in lab/page-whole/rows/setup-51903142548; cancelled stale setup run 51903717649; counted run 51905674466 (3 rounds) pending; next: counted host relay_checks + 4 mutants (scratchpad mutants.sh + keep-alive mutant) into rows/relay-host, then read the counted artifact, results + counts
 2026-12-26 05:35 UTC: 8d1a2e20b pushed (rustfmt, host results on page), draft PR 966 into claude/page-kept-whole; gate lab,native OK (ledger gate.log); setup run 51903142548 android job in progress, second setup run queued for 8d1a2e20b; next: read artifact page-whole-android, fix, counted run (commit without [setup]), emulator results + count table into the page
 2026-12-26 05:30 UTC: e96fb083e pushed: relay host checks counted (lab/page-whole/rows/relay-host: 8 checks pass, 3 mutants each fail a named check); Android shell + workflow page-whole-android.yml, setup run 51903142548 in progress; next: read its artifact, fix, then counted run (no [setup]), results + counts into docs/app/evidence/page-whole-android.md, draft PR into claude/page-kept-whole
 2026-12-26 05:24 UTC: 2531bcf82 pushed: relay as lib (start/stop/network_changed, key at door, 1 s QUIC deadline then server WS, remembered by network), page protocol pushed before counted runs; next: counted host run relay_checks.sh + mutants into lab/page-whole/rows/relay-host, then Android app lab/page-whole/android + workflow page-whole-android.yml
