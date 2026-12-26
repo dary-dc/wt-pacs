@@ -34,6 +34,8 @@ built, paused (client/native)                            the open choice (eviden
   frame's bytes, nothing else (*NC* §1, source).
 * No browser moves a WebTransport session; the page's session is re-dialled on every platform (*CM* §6.4, source code).
 * A move keeps the server's address: across an address family every client reconnects (RFC 9000 §9).
+* A loopback relay listens on the address the page dials, by number: Android's `InetAddress.getLoopbackAddress()` is `::1`,
+  which `ws://127.0.0.1` never reaches (libcore source; the probe on a phone, 2026-12-23: [`../../lab/devices/app-shell-probe/README.md`](../../lab/devices/app-shell-probe/README.md) §Emulator, branch `claude/probe-loopback-fix`).
 * In an app shell on iOS the page is served on the app's own scheme: from an `https` page WKWebView blocks the loopback
   socket (*AS* §9.2, derived at WebKit `WebKit-7625.2.8.18.3`).
 
