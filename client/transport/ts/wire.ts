@@ -22,6 +22,11 @@ export function decodeFodBody(body: Uint8Array): FodMsg {
   return JSON.parse(utf8Decoder.decode(body)) as FodMsg;
 }
 
+/** The fill as the address's opening ask, the form `fod::ask_in_address` reads: docs/WIRE.md §The opening ask. */
+export function openingAskUrl(url: string, fill: { from: number; to: number }): string {
+  return `${url}${url.includes("?") ? "&" : "?"}ask=fill:${fill.from}-${fill.to}`;
+}
+
 /** Max `envelope_len`; the definition is docs/WIRE.md §The envelope. */
 export const MAX_FRAME_LEN = 64 * 1024 * 1024;
 

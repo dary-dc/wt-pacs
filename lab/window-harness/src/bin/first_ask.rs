@@ -30,7 +30,7 @@ enum State {
     /// A fill, then the relay changes its source port: a new path resets the controller.
     Rebound,
     /// The warm-up rides in the session URL instead, so the bytes the viewer needs anyway are
-    /// already moving when the control stream opens. Needs the server's `--opening-ask` (on by default).
+    /// already moving when the control stream opens.
     OpenPush,
 }
 
@@ -159,7 +159,7 @@ async fn one_round(args: &Args) -> Result<(f64, f64, usize, f64, Vec<f64>)> {
     };
     let endpoint = Endpoint::client(config).context("wtransport client")?;
     let url = match args.state {
-        State::OpenPush => format!("{}?ask=fill:0-{}", args.url, args.warm - 1),
+        State::OpenPush => fod::address_with_ask(&args.url, 0, args.warm - 1),
         _ => args.url.clone(),
     };
     let connection = endpoint.connect(&url).await.context("connect")?;

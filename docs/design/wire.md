@@ -62,7 +62,8 @@ picture ties (777 against 830 ms), not the round trip later P7 predicts, and its
 
 **Open.** Nothing above 90 Mbit/s and nothing on a real link is timed for the carrier; that is P7 (link profiles,
 below), later. Safari's WebTransport is unmeasured; iOS stalls a session after 16 MB (**source**, WebKit bug
-319818, open), which the client's opt-in `recycleAtBytes` re-dials ahead of.
+319818, open); Safari on macOS 15 stalls after 7 frames a session (`docs/transport/evidence/safari-session.md`), so the
+client's byte trigger `recycleAtBytes`, which re-dialled ahead of 16 MB, was removed 2026-12-25.
 
 **"Isn't QUIC faster than TCP?"** Not for our traffic (**theory**, from the sources
 above). QUIC's two usual wins, a lost

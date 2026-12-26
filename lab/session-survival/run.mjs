@@ -29,7 +29,7 @@ const BLINK_MS = Number(arg("--blink-ms", 1000));
 /** One blink, this long after the page loads, rather than a train of them; at 0, from before the page opens, over its first dial. */
 const BLINK_AT = process.argv.includes("--blink-at") ? Number(arg("--blink-at")) : null;
 const ASKS = Number(arg("--asks", 0));
-/** Appended to the page's query: `recycle=N`, `sha=1`. */
+/** Appended to the page's query, e.g. `sha=1`. */
 const QUERY = arg("--query", "");
 /** `--clients release=/client/arm-release/consumer.js`: that variant loads another copy of the client, a past revision. */
 const CLIENTS = Object.fromEntries(arg("--clients", "").split(",").filter(Boolean).map((kv) => kv.split("=")));

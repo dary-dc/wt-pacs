@@ -433,8 +433,8 @@ indices, sent in `start` so it does not wait for a round trip through the page. 
 **Only the dial needs the URL.** `url` and `certHash` may each be a promise: the worker, the
 decoders and the transport import start at once and the dial waits alone. The opening fill rides
 the session URL as `?ask=fill:A-B` and is never asked for on the control stream, as is a re-dial's
-remainder; a server run with `--opening-ask false` serves no fill to this client (`openingAsk: false`, which asked
-it on the control stream, was removed on 2026-12-01; last at `014822c5e`). `lab/page-open/README.md` §The first byte on a
+remainder; the server always reads it (its `--opening-ask false` was removed on 2026-12-25; the client's `openingAsk: false`,
+which asked it on the control stream, on 2026-12-01, last at `014822c5e`). `lab/page-open/README.md` §The first byte on a
 fill prices both: the opening ask is **−1.13 round trips** to the first frame of a fill, 41 ms at a
 40 ms link and 178 ms at 160; the promise is worth nothing measurable on that box.
 
@@ -554,11 +554,11 @@ one path by which a timer failed an ask the transport might still deliver.
 [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) has the states, the
 reasons and what a cut costs today against built.
 
-**A session can be recycled before a byte budget runs out** — `recycleAtBytes: N`, off by default.
-Past three quarters of N delivered on one session, the next is dialled in the background; once it is
-ready the old one is closed and the records' remainder is issued on the new one, exactly as a resume
-issues it, and the page is told as `telemetry()`'s `recycledAt`. It is for WebKit's session that stalls after
-16 MB; what it costs, and against what, is `docs/ARCHITECTURE.md` §Recycling before the stall.
+**A session can be recycled at a network change** — `networkChange: "recycle"`, the lab's arm, off by default:
+the next session is dialled while the old one still delivers; once it is ready the old one is closed and what the
+records still owe is asked on the new one, exactly as a resume asks it, and the page is told as `telemetry()`'s
+`recycledAt`. The byte budget that also triggered it, `recycleAtBytes`, was retired 2026-12-25
+(`docs/ARCHITECTURE.md` §Recycling before the stall).
 
 **A frame is transferred, not shared** — the default since 2026-12-03; `pixels: "shared"` is the lab's old arm.
 Each decoder writes a frame into an `ArrayBuffer` and transfers it to the consumer, which holds
@@ -568,24 +568,23 @@ the only reference; the page stays cross-origin isolated either way. It exists t
 **Every decision is held by a test** (2026-10-07). A sweep of 76 mutants over
 `downloader.js` and `consumer.js` — each branch, guard and threshold broken in turn, the node tests
 and both browser rigs run against it — left 32 alive. Each of the 21 that were decisions no test
-reached now has one that fails on its mutant (`dispatch-rig.ts` unless named):
+reached now has one that fails on its mutant (`dispatch-rig.ts` unless named; the byte budget's left with it 2026-12-25):
 
 | decision | test | its mutant |
 | --- | --- | --- |
 | a frame to the least busy decoder | `aFrameGoesToTheLeastBusyDecoder` | the first decoder with room |
 | a fill skips frames already recorded | `aFillOfFramesInHandAsksOnlyTheRest` | re-records them |
 | a lost decoder fails the start only when none is left | `aDecoderLostBeforeTheDialDoesNotFailTheStart` | `lose()` reports every loss |
-| recycling at three quarters of the budget | `aSessionNearItsBudgetIsReplaced` (its budget moved to 400 B) | at the whole budget |
 | a failed ask on a closed session resumes it | `anAskAloneOnAClosedSessionIsReasked` | the ask fails |
 | silence condemns a session owing only an ask | `aSilentSessionOwingAnAskIsRedialled` | only a fill counts |
-| a recycled session is asked the owed asks | `aRecycledSessionTakesTheOwedAsk` | only the fill is re-issued |
+| a recycled session is asked the owed asks | `aRecycleAsksOnlyWhatIsOwed` (`downloader.test.mjs`, since 2026-12-25) | only the fill is re-issued |
 | spent re-dials fail the owed asks too | `whenTheRedialsRunOutAnOwedAskIsNamed` | only the fill is named |
 | spent re-dials are given back | `theRedialsAreGivenBackOnceSpent` | the next death fails at once |
 | an option passed as `undefined` keeps its default | `anUndefinedOptionKeepsItsDefault` | survival switched off |
 | only a dial that never settles is retried at start | `aRefusedFirstDialFailsAtOnce` | a refusal is retried |
 | a command waits for a resumption under way | `aCommandDuringAResumeDialsNoSessionOfItsOwn` | dials beside it |
 | a second ask for one frame is refused | `aSecondAskForTheSameFrameIsRefused` | it replaces the first's waiter |
-| `telemetry()`'s `resumedAt`, `recycledAt` | `aDeadSessionIsResumedNotReported`, `aSessionNearItsBudgetIsReplaced` | never recorded |
+| `telemetry()`'s `resumedAt`, `recycledAt` | `aDeadSessionIsResumedNotReported`, `aChangeRecyclesBeforeClosing` (`downloader.test.mjs`) | never recorded |
 | `groupLength` a whole number ≥ 1; a page not cross-origin isolated starts | `consumer.test.mjs` | not checked; refused |
 
 Four were dead code and are gone: `promote()`'s guard on a frame already asked and its `pump()` (a
@@ -646,6 +645,13 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   `head.js` is the 18th: a preload placed before it moves it, and the metadata after it, a round trip later, so a new
   preload goes after it (*measured* 2026-12-11, VIEW-DK-BUILD-FIX-2: `view/presets.js` before it cost the first picture
   x1.056, +74 ms, on the relay's LTE form; after it, a tie; `lab/view-dk/opening/`).
+* **The notice.** A browser not built on Chromium sees one line on top of the list and of the viewer: on a computer, that
+  the viewer is made for Chrome, Edge and other Chromium browsers; on an iPhone or iPad, where every browser is WebKit,
+  only that this device's browsers are not fully supported yet. An app's own web view, whose engine the app chooses, gets none: on iOS
+  its agent has no `Safari/` (*measured*, the lab's iOS shell in the simulator's iOS 18.6 and 26.2; `lab/viewer-shell/channels/runs/`),
+  and Android's WebView names Chrome. Its button hides it for good in that browser. On the viewer
+  its height comes off the picture's top before the view is sized (`viewer/screen.js` `noticeOn`; the engine by
+  `viewer/telemetry.js` `browserOf`, which takes an iPad asking for a computer's pages, a Mac with a touch screen, for iOS).
 * **Data usage.** A setting on the series list, *data usage*, beside its other options, chooses one of four presets in
   order of data used: *on demand* (only the frame looked at), *nearby* (the default: the frames around the reader that
   fit in memory), *wider* (also ten seconds of the link further on, kept coded on the device) and *whole series* (every

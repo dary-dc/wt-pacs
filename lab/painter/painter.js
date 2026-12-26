@@ -1,4 +1,4 @@
-/** The painter's page half: the canvas to the paint worker, one promise a paint. client/paint/README.md */
+/** The painter's page half: the canvas to the paint worker, one promise a paint. lab/painter/README.md */
 export class Painter {
   #worker;
   #canvas;

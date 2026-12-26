@@ -11,6 +11,9 @@ function encodeFodMsg(msg) {
 function decodeFodBody(body) {
   return JSON.parse(utf8Decoder.decode(body));
 }
+function openingAskUrl(url, fill) {
+  return `${url}${url.includes("?") ? "&" : "?"}ask=fill:${fill.from}-${fill.to}`;
+}
 var MAX_FRAME_LEN = 64 * 1024 * 1024;
 function hexToBytes(hex) {
   if (hex.length % 2 !== 0) throw new Error("hex length must be even");
@@ -63,10 +66,8 @@ var FrameSession = class {
   /** Set once the session is gone; a waiter armed after this would only reach the timeout. */
   closedReason = null;
   wire;
-  readMin;
   constructor(options) {
     this.wire = new WireBuffers(options.wireBuffers ?? 0);
-    this.readMin = options.readMin ?? 0;
   }
   /** First reason wins: the stream ending and `closed` settling are the same event twice. */
   failAll(reason) {
@@ -144,24 +145,11 @@ var FrameSession = class {
         this.failWaiter(index, `onHead threw: ${e?.message ?? e}`);
       }
     };
-    let next = null;
-    let cancel = () => Promise.resolve();
-    if (this.readMin) {
-      const reader = byobReader(stream);
-      if (reader) {
-        next = () => readEnvelopeInto(reader, this.wire, this.readMin, onRead, onHead);
-        cancel = () => reader.cancel();
-      }
-    }
-    if (!next) {
-      const reader = stream.getReader();
-      const buf = new ByteAccumulator(onRead);
-      next = () => readEnvelope(reader, buf, this.wire, onHead);
-      cancel = () => reader.cancel();
-    }
+    const reader = stream.getReader();
+    const buf = new ByteAccumulator(onRead);
     try {
       for (; ; ) {
-        const env = await next();
+        const env = await readEnvelope(reader, buf, this.wire, onHead);
         if (!env) break;
         if (env.ok) {
           this.deliver(env.index, env.codestream, performance.now());
@@ -172,7 +160,7 @@ var FrameSession = class {
       }
     } catch {
     }
-    await cancel().catch(() => {
+    await reader.cancel().catch(() => {
     });
   }
   /** `onHead` runs once the frame's envelope head is read, before its body. */
@@ -218,7 +206,6 @@ var FrameSession = class {
   stats() {
     return {
       closed: this.closedReason,
-      inFlight: this.waiters.size,
       lastByteAt: this.lastByteAt,
       mediaReads: this.reads
     };
@@ -250,47 +237,6 @@ async function readEnvelope(reader, buf, wire, onHead) {
   onHead(index);
   if (!await fillTo(reader, buf, len - 4)) return { ok: false, index, lost: `truncated: ${buf.length} of ${len - 4} bytes` };
   return { ok: true, index, codestream: buf.take(len - 4, wire.take(len - 4)) };
-}
-function byobReader(stream) {
-  try {
-    return stream.getReader({ mode: "byob" });
-  } catch {
-    return null;
-  }
-}
-async function readEnvelopeInto(reader, wire, min, onRead, onHead) {
-  const head = await readInto(reader, new Uint8Array(8), min, onRead);
-  if (head.filled === 0) return null;
-  if (head.filled < 8) return { ok: false, index: -1, lost: "truncated before its index" };
-  const len = be32(head.bytes);
-  const index = be32(head.bytes.subarray(4));
-  if (len < 4 || len > MAX_FRAME_LEN) return { ok: false, index, lost: `invalid frame length ${len}` };
-  onHead(index);
-  const body = await readInto(reader, wire.take(len - 4), min, onRead);
-  if (body.filled < len - 4) return { ok: false, index, lost: `truncated: ${body.filled} of ${len - 4} bytes` };
-  return { ok: true, index, codestream: body.bytes };
-}
-async function readInto(reader, view, min, onRead) {
-  const { byteOffset, length } = view;
-  let buffer = view.buffer;
-  let filled = 0;
-  while (filled < length) {
-    const rest = length - filled;
-    let read;
-    try {
-      read = await reader.read(new Uint8Array(buffer, byteOffset + filled, rest), { min: Math.min(rest, min) });
-    } catch {
-      return { bytes: new Uint8Array(0), filled };
-    }
-    const { value, done } = read;
-    if (value) {
-      buffer = value.buffer;
-      filled += value.byteLength;
-      if (value.byteLength) onRead();
-    }
-    if (done) break;
-  }
-  return { bytes: new Uint8Array(buffer, byteOffset, length), filled };
 }
 var ByteAccumulator = class {
   constructor(onBytes) {
@@ -327,9 +273,6 @@ var ByteAccumulator = class {
     return out;
   }
 };
-function openingAskUrl(url, fill) {
-  return `${url}${url.includes("?") ? "&" : "?"}ask=fill:${fill.from}-${fill.to}`;
-}
 
 // session.ts
 var TransportSession = class _TransportSession extends FrameSession {
