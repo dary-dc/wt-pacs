@@ -299,7 +299,7 @@ S3, S5, S7, S16 are `engine-without-web-view.md`'s; O107 and O123 are `ways-into
   also supports WebSockets".
 * V1 `github.com/Snapchat/Valdi` README: "compiles directly to native views on iOS, Android, and macOS—no web views, no
   JavaScript bridges"; "Worker threads" for multi-threaded JavaScript; the engine not named.
-* V2 `github.com/Snapchat/Valdi` `docs/docs/faq.md` (2026-12-26, this row): "Supported engines are JavaScriptCore,
+* V2 `github.com/Snapchat/Valdi/blob/main/docs/docs/faq.md` (2026-12-26, this row): "Supported engines are JavaScriptCore,
   QuickJS and Hermes."
 * W1 `openwebf.com`: "WebF is a custom high-performance runtime, not a system WebView wrapper."; "Run your web apps on
   iOS, Android, and desktop with a single codebase."; "Embed Flutter components in your HTML or invoke native
