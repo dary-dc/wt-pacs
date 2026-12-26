@@ -35,7 +35,7 @@ the three files' changed lines), "§7 says what would change it" became §6 (the
 
 **The merge.** A scratch merge onto `claude/release-v0` `2c2fc1849` is clean; `docs/lines/transport.md` is 12 286 bytes,
 under the gate's 12 288. The gate was not run here (the fix row found this container stops at its prerequisites: no
-WASM build); CI's gate on `1a1f5c5be` was in progress at 02:2x UTC, not read to its end.
+WASM build); CI's gate on `1a1f5c5be` was in progress at 02:12 UTC (native and parts green; lab, product, deploy running), not read to its end.
 
 ## Minor
 
