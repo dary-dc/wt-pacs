@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 17:48 UTC
-heartbeat: 2026-12-26 17:49 UTC
+heartbeat: 2026-12-26 17:51 UTC
 by: wLDHxeK7
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Findings in `docs/queue/WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW/findings.md`; ends "r
 
 ## Resume
 
+2026-12-26 17:51 UTC: client/ checked, own search done (Cefrium missed, verified at cefrium.com); waiting on the source check; next: findings.md, hold marks, fix rows
 2026-12-26 17:49 UTC: plan pushed; reviewing ef3b0ed79 (PR 1010): sources opened, client/ checked, own search; next: findings.md under docs/queue/WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW/ on the ledger
 2026-12-26 17:48 UTC: claimed. Next: the brief.
 
