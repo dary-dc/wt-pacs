@@ -8,6 +8,7 @@ delivers each one's rate are in
 lab/link-recordings/fetch.sh                      # into lab/.traces/links/, pinned by SHA-256, never committed
 python3 -I lab/link-recordings/segments.py lab/.traces/links/*.trace
 python3 -I lab/link-recordings/rate_log_steps.py lab/.traces/links/5g-lte-driving-2020.csv --events
+python3 -I lab/link-recordings/falls_by_change.py <the 16 Download/Driving/*.csv of the 5G archive>
 python3 lab/link-recordings/check_rounds.py --out rows.jsonl   # the relay check, three rounds, seeded order
 ```
 
