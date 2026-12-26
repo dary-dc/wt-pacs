@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 18:09 UTC
-heartbeat: 2026-12-26 21:05 UTC
+heartbeat: 2026-12-26 21:34 UTC
 by: xJMMR4KS
-outputs: claude/react-native-runs-the-page, 508c733fe, PR 1011
+outputs: claude/react-native-runs-the-page, 8485e8c31, PR 1011
 
 ## Plan
 
@@ -20,6 +20,7 @@ The brief's plan, made concrete (2026-12-26 18:40 UTC):
 
 ## Resume
 
+2026-12-26 21:34 UTC: Android: the app now loads and starts JS ('Running RnPage'), then its process exits before the counted run's hold, no Java error: a native crash; 8485e8c31 keeps the full logcat and tombstone and logs each step. iOS runs 52001102523, 52008604628 in their rounds. Next: read the crash from the run on 8485e8c31.
 2026-12-26 21:05 UTC: Android builds, installs, and crashed at load (libdecode.so has no SONAME, so it was needed by path): fixed 508c733fe, run going. iOS rounds of 52001102523 still going. Next: read both.
 2026-12-26 20:29 UTC: iOS builds (run 51997755708: xcodebuild passed, the simulator's device type wrong, fixed 196afd4fc). Waiting: Android rounds of 51997755708, iOS rounds of 52001102523. c268f68fc: waits end when the app exits (its run cancelled to save runners; the next push runs it).
 2026-12-26 20:01 UTC: run 51997755708 on bd2ed76cd: both jobs in The rounds (Android built past Gradle at last check). Next: read its artifacts (gh api .../runs/51997755708/artifacts).
