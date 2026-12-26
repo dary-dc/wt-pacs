@@ -1,7 +1,7 @@
 # APP-FEATURES-BY-THEORY-REVIEW: findings
 
 Blind review (this session wrote none of the work) of PR 1007, `claude/app-features-by-theory` at `f3249bc90`, page
-`docs/app/evidence/features-by-theory.md`, against its brief in `docs/queue-measure-2026-12-22.md`. Reading only, 2026-12-26 17:40 to 18:15 UTC.
+`docs/app/evidence/features-by-theory.md`, against its brief in `docs/queue-measure-2026-12-22.md`. Reading only, 2026-12-26 17:40 to 17:50 UTC.
 
 ## What was checked, and how
 
