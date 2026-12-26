@@ -49,19 +49,19 @@ ok test_levers_floor_from_c3
 OK
    (0 s)
 fetch-range: ok
-   (0 s)
+   (1 s)
 
 == lab: the lab host's arms, its ceiling test and its HTTP/3 job
 ok test_the_runner_s_timeout_still_puts_the_deploy_back
-   (8 s)
+   (7 s)
 ok test_delta_counts_what_rose
-   (27 s)
+   (28 s)
 ok test_phone_logs_written_labelled
    (0 s)
 
 == lab: the fast link's floors meet the 20 Mbit/s rows they are checked against
 ok test_a_measured_receive_cost_replaces_the_range
-   (1 s)
+   (0 s)
 
 == lab: the lab host's link profile shapes the product's ports alone, and is removed by clear, its deadline and the job's end or SIGTERM
 SKIPPED: the link profile's namespace test (root or sudo -n, and the kernel's netem, prio and u32)
@@ -71,7 +71,7 @@ all tests passed
    (0 s)
 all tests passed
    (0 s)
-ok: a hung adb: both clock checks are rows ([{'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmpjnd9ohc8/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798263098107.0017, 'host_after_ms': 1798263098308.8403, 'host_ms': 1798263098308.8623}, {'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmpjnd9ohc8/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798263098310.2693, 'host_after_ms': 1798263098512.1428, 'host_ms': 1798263098512.158}])
+ok: a hung adb: both clock checks are rows ([{'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmplarro8kc/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798267409326.8496, 'host_after_ms': 1798267409528.2788, 'host_ms': 1798267409528.294}, {'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmplarro8kc/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798267409529.4768, 'host_after_ms': 1798267409731.2214, 'host_ms': 1798267409731.2375}])
    (1 s)
 
 == lab: the rigs' Firefox driver reads Marionette's framing; with FIREFOX_PATH, a worker starts 300 workers under it
@@ -80,7 +80,7 @@ skipped: nested workers under the driver — no FIREFOX_PATH
 
 == lab: the AV1 fetch refuses a lossy source its set does not mark
 provenance: 17/17 cases
-   (0 s)
+   (1 s)
 
 == lab: the AV1 fetch writes the frame rate its source states
 SKIPPED: the fetch's rate test needs pydicom, numpy (PYTHON=... with lab/av1/requirements.txt) and FFmpeg
@@ -91,31 +91,30 @@ ok test_an_effect_fewer_than_eight_rounds_in_ten_agree_on_is_a_tie
 
 == lab: the lab crates' tests, the root's two and lab/'s workspace (their variants are part of the API)
 
-   (11 s)
+   (1 s)
 
-   (25 s)
+   (1 s)
 
 == lab: the Go and h3 clients compile
-go: downloading golang.org/x/text v0.17.0
-   (19 s)
-   (10 s)
+   (1 s)
+   (0 s)
 
 == lab: the server's lab features — the frame cache compiles, cubic-classify's wiring holds, the lab levers' tests pass
 
-   (9 s)
+   (0 s)
 
-   (18 s)
+   (1 s)
 
-   (33 s)
+   (20 s)
 
-   (16 s)
+   (0 s)
 
 == client: the native core's decode — every committed frame digest of the product's forms, through ingest/tools.sh's dav1d and OpenJPH, lossless AV1 refused by name — and its view module's want, store, credits and hand-over
 SKIPPED: the native decode needs ingest/tools.sh's build (INGEST_BUILD=...)
 
 == client: the native core over raw QUIC, against the server and a WebTransport client
 
-   (14 s)
+   (3 s)
 
 == client: the native painter's tests, and its 1:1 cells against the browser suite's CPU reference (wgpu on Mesa lavapipe)
 SKIPPED: the native painter check needs numpy (PYTHON=...) and Mesa lavapipe (mesa-vulkan-drivers)
@@ -123,7 +122,7 @@ SKIPPED: the native painter check needs numpy (PYTHON=...) and Mesa lavapipe (me
 == client: the native window under Xvfb with every paint thread, each paint read back from its surface against the CPU reference
 SKIPPED: the native window check needs Mesa lavapipe, ingest/tools.sh's build, Xvfb and xdotool
 
-GATE OK in 199 s, parts lab,native; skipped:
+GATE OK in 72 s, parts lab,native; skipped:
   SKIPPED: the fetch's rate test needs pydicom, numpy (PYTHON=... with lab/av1/requirements.txt) and FFmpeg
   SKIPPED: the link profile's namespace test (root or sudo -n, and the kernel's netem, prio and u32)
   SKIPPED: the native decode needs ingest/tools.sh's build (INGEST_BUILD=...)
