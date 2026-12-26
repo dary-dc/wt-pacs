@@ -54,7 +54,7 @@ the product's page then takes its WebSocket, as it does after any dial that neve
 ## 2. The trial
 
 **The relay** ([`lab/page-relay`](../../../lab/page-relay/src/main.rs), Rust, quinn 0.11): the phone's end is an HTTP
-CONNECT proxy on `127.0.0.1:8118`; a `CONNECT` naming the one origin it serves opens one bidirectional stream on one
+CONNECT proxy on `127.0.0.1:8118`; a `CONNECT` naming an origin it serves (one on Android, two on iOS; *corrected 2026-12-26*: "the one origin it serves") opens one bidirectional stream on one
 QUIC connection to the server's end; any other target is answered `403`. The server's end opens, for each stream, a TCP
 connection to the target the stream's first byte numbers among those it was started with (one on Android, two on iOS):
 an index crosses the wire, never an address, so it cannot be asked for a host it was not started with (*corrected
@@ -127,7 +127,7 @@ Protocol at `950087f4f`, pushed before every counted run. Fixtures: the release'
 `claude/app-docs-gather` `aa62b4f8d`) and its images; Android: a series of 160 distinct 1024² frames coded HTJ2K
 lossless with their digests, preset `nearby`, the emulator `android-36` `google_apis` x86_64 on `ubuntu-24.04`, WebView
 133.0.6943.137 (the image's own, older than the Chromium tag read in §1), the relay's phone end a process on the emulator;
-iOS: 80 copies of `client/contract/frames/grey-16`, `series-server` and `dev-server.py` on the Mac, the iOS 26.5
+iOS: 80 copies of the contract's frame grey-16, which `ios.sh` copies into the series at run time, `series-server` and `dev-server.py` on the Mac, the iOS 26.5
 simulator, Xcode 26.6, `macos-26`, the phone end a process on the Mac. Behaviour only; nothing is timed.
 
 **Android** (run 51819730736 at `ac01d9dc7`; rows: [`lab/page-through-our-proxy/rows/android-51819730736`](../../../lab/page-through-our-proxy/rows/android-51819730736/rows.jsonl)), **measured**:
@@ -169,8 +169,10 @@ alter caught (0 received); unused caught by the check.
 
 The first run's finding repeats on this build (3 of 3), and the page told to take its WebSocket runs exact with the
 socket through the relay (3 MB a visit through its one tunnel). Mutants on proxied-ws: alter caught (0 received),
-unused caught (no tunnel). The run before it (51826314250) ended at a script defect before its first unit and has no rows; so did 51818354763
-(iOS at `40331ea8b`, the page server not up).
+unused caught (no tunnel). The run before it (51826314250) ended at a script defect before its first unit and has no rows. 51818354763
+(iOS at `40331ea8b`) ran one unit (`proxied`, open), whose page load timed out (`NSURLErrorDomain Code=-1001`), then stopped at a
+script defect (`proxy[@]: unbound variable`) as the second began; no rows kept (*corrected 2026-12-26*, from its job
+log: this said it too "ended at a script defect before its first unit", "the page server not up").
 
 ## Verdict
 
