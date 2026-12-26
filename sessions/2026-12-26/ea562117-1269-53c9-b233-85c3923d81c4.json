@@ -1,0 +1,28 @@
+{
+ "input": 295,
+ "read": 22767595,
+ "w5m": 0,
+ "w1h": 194459,
+ "out": 60549,
+ "requests": 155,
+ "side_requests": 0,
+ "start_load": 44231,
+ "peak_context": 223870,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 7.3214,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-26T11:36:02.868Z",
+ "through": "2026-12-26T11:57:40.991Z",
+ "session_id": "ea562117-1269-53c9-b233-85c3923d81c4",
+ "line": "usage: 155 requests (0 subagent), read 22768k, write 0 5m + 194k 1h, input 295, output 61k, start load 44k, peak context 224k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$7.32 at list price, claude-opus-5-5, through 2026-12-26 11:57 UTC",
+ "branch": "claude/clean-ups-of-three",
+ "remote_session": "cse_01BSzJmxRRU8QLEFhnNactmb",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
