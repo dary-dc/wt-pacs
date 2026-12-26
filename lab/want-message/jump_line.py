@@ -1,14 +1,16 @@
 """The jumped frame's line of time, each arm: docs/design/evidence/list-small-jump.md §2.
 
-  python3 lab/want-message/jump_line.py rows.jsonl [--frame 599] [--visits] [--wire]
+  python3 lab/want-message/jump_line.py rows.jsonl [--frame 599] [--visits] [--wire] [--ratio ARM/ARM ...]
 
 ms after the gesture, medians over the counted visits (not void, no error): begun, opened, written, sent once, acked
 (the server's stamps), read (the page's last byte), shown; then what was ahead of it: frames begun before it whose
 last byte was sent once after it was written (`sent ahead`), frames it overtook, the relay's queued bytes at its begin,
 the packets the relay dropped between its write and its read. `--wire`: every frame's last byte sent once to its read,
-split by whether a drop burst met its time on the wire.
+split by whether a drop burst met its time on the wire. `--ratio LR/A4`: the ratio of the two arms' median waits on
+each link, with its 95 % interval from 20 000 resampled medians, seed 1.
 """
 import json
+import random
 import statistics
 import sys
 
@@ -74,6 +76,16 @@ def wire(rows):
         print(*key, len(v), *(v[int(p * (len(v) - 1))] for p in (0.1, 0.5, 0.9)))
 
 
+def ratio(by, top, bottom):
+    rng = random.Random(1)
+    for link in sorted({k[0] for k in by}):
+        a, b = ([x["wait"] for x in by.get((link, arm), [])] for arm in (top, bottom))
+        if not a or not b:
+            continue
+        draws = sorted(statistics.median(rng.choices(a, k=len(a))) / statistics.median(rng.choices(b, k=len(b))) for _ in range(20000))
+        print(f"{link} {top}/{bottom} {statistics.median(a) / statistics.median(b):.3f} ({draws[500]:.3f}-{draws[19499]:.3f}) n {len(a)} {len(b)}")
+
+
 def main():
     args = sys.argv[1:]
     frame = int(args[args.index("--frame") + 1]) if "--frame" in args else 599
@@ -97,6 +109,12 @@ def main():
     for key in sorted(by):
         med = lambda c: (lambda v: round(statistics.median(v)) if v else None)([x[c] for x in by[key] if x[c] is not None])
         print(*key, len(by[key]), voided.get(key, 0), *[med(c) for c in cols])
+    for k, arg in enumerate(args):
+        if arg == "--ratio":
+            for pair in args[k + 1:]:
+                if pair.startswith("--"):
+                    break
+                ratio(by, *pair.split("/"))
 
 
 if __name__ == "__main__":

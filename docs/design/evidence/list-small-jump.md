@@ -133,4 +133,5 @@ and then meets what A4's and B's frame meets. **r150:** LR about A4's 862 ms (wi
 about 0.26 MB ÷ 2.5 MB/s ≈ 105 ms, the 248 − 146 of §9; LR about B (within 0.9–1.1 ×). *Refuted* if LR is not under
 0.9 × LR-before at either link, or its head still has frames sent ahead of it. *Run:* LR-before (the binary at
 `76acc8122`), LR (this tree) and A4 at r150, LR-before, LR and B at r40; 6 rounds interleaved, the rig under
-`taskset -c 0-2`, rows `small-jump-repair.jsonl`.
+`taskset -c 0-2`, rows `small-jump-repair.jsonl`. *Amended 2026-12-26 19:30, before any ratio was read as a verdict:* r150's interval
+after 6 rounds straddled 0.9 (0.59–1.07), so r150 gets 6 more rounds, interleaved the same way; the verdict reads all 12.
