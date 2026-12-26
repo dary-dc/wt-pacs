@@ -31,11 +31,11 @@ WebTransport wire whose open choices are each decided by evidence on a real link
 
  Who orders: the client. The server serves asks in arrival order and never reorders; an ask ends the running fill,
  the asked frame goes next, and the client asks again for the rest. A frame is complete at its envelope's last byte.
- Each session: bbr, initial window 12 000 B, quinn's flow windows, GSO 24 a send. A WebSocket carrying the
+ Each session: cubic-restart, initial window 12 000 B, quinn's flow windows, GSO 24 a send. A WebSocket carrying the
  same envelopes over TCP takes over after a failed dial (a day a host) or a silent session (the page). A session silent for 3 s while owed frames is re-dialled.
 ```
 
-*Corrected 12-23* (was "one uni, shared", "cubic-restart"). Sources: [transport/design](../transport/design.md) §What it is, §Rules; [design/wire](../design/wire.md)
+*Corrected 12-23* (was "one uni, shared", "cubic-restart"); 12-26 `cubic-restart` again, `bbr` a flag (draft PR, the owner's merge). Sources: [transport/design](../transport/design.md) §What it is, §Rules; [design/wire](../design/wire.md)
 §1, §2; `deploy/compose.yml`; `client/transport/downloader.js` (the deadlines). Decided, one line each with its evidence:
 [transport/design](../transport/design.md) §Decided. Since 2026-12-12 a stop on a media stream ends that stream
 only (the owner; `claude/stream-stop`, PR 527, in the release). A dial deadline that doubles up to 120 s
