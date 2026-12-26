@@ -178,3 +178,52 @@ nothing (`wt` in the same run: 6 of 20 in a step, 14.0 ms decode off). The count
 The counted run is `ring-fewer-notices.md`'s protocol as written (five arms interleaved by its seed, five rounds,
 1 GiB a visit, decode off then on, the server on `bbr` as before), then the A/B on the same runner, five rounds, into
 `out/congestion/`.
+
+## Results, 2026-12-26 (*measured*: the counted run, arms interleaved on one runner)
+
+Run 51887324138 at `e64877a19` (predictions R1–R3 pushed before it, at `c0d51999a`): `ring-fewer-notices.md`'s protocol
+as written, the server on `bbr`, five arms, five rounds, 1 GiB a visit, 50 visits, then the A/B on the same runner,
+five rounds, 20 visits; **no miss**, all 600 carrier asks stamped, every sum its wait, none out of order. Fixtures as
+§Limits, WebView 162.0.8232.0, `rmem_max` 262 144, a runner of 4 processors and of the slower kind (`ws` 12.3 s a
+GiB). Rows: [`../ring-fewer-notices/run-51887324138-e64877a19/`](ring-fewer-notices/run-51887324138-e64877a19/)
+(`losses.jsonl` the protocol's, `cc-losses.jsonl` the A/B's).
+
+**The protocol's arms**, the server on `bbr`; the wait is the median over the five visits of each visit's median, the
+counts the sums over 100 asks:
+
+| arm, decode | wait, ms | visits in steps, of 5 | asks in a step | lost packets | receiving socket's drops | sent a byte needed |
+| --- | --- | --- | --- | --- | --- | --- |
+| `wt` off | 21.8 | 0 | 40 | 2 975 | 2 975 | 1.05 |
+| `ws` off | 24.2 | 2 | 60 | 30 019 | 1 308 | 1.37 |
+| `port` off | 42.1 | 5 | 73 | 37 145 | 1 616 | 1.52 |
+| `shared` off | 39.7 | 4 | 60 | 32 434 | 1 398 | 1.45 |
+| `journal` off | 35.7 | 4 | 64 | 35 403 | 1 513 | 1.42 |
+| `wt` on | 44.1 | 2 | 48 | 2 274 | 2 274 | 1.03 |
+| `ws` on | 46.4 | 4 | 64 | 27 977 | 1 204 | 1.33 |
+| `port` on | 62.0 | 5 | 70 | 33 306 | 1 447 | 1.51 |
+| `shared` on | 39.0 | 1 | 41 | 29 652 | 1 234 | 1.43 |
+| `journal` on | 44.6 | 2 | 45 | 28 458 | 1 239 | 1.43 |
+
+Every lost packet is again a receiving socket's drop (23 a drop for the Rust clients, GRO's; 1 for Chromium's). Under
+the same server the Rust clients lose ten times Chromium's packets and step in most visits; Chromium in none decode
+off.
+
+**The A/B**, `port`, the server restarted before each visit with the controller the seeded order draws:
+
+| server | decode | wait, ms [the five visits'] | visits in steps | asks in a step, of 100 | lost packets | sent a byte needed | fill, s a GiB |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `bbr` | off | 43.6 [32.4–57.8] | 5 | 73 | 41 015 | 1.51 | 11.16 |
+| `bbr-bound` | off | 14.3 [12.3–16.4] | 0 | 25 | 14 784 | 1.09 | 9.57 |
+| `bbr` | on | 61.0 [38.3–65.6] | 4 | 59 | 32 660 | 1.51 | 28.15 |
+| `bbr-bound` | on | 40.1 [34.3–52.4] | 1 | 40 | 11 977 | 1.07 | 26.39 |
+
+Decode off, `bbr-bound`'s wait is under `bbr`'s in each of the five rounds (12.3–16.4 against 32.4–57.8); decode on in
+four of five (round 3: 52.4 against 38.3). An ask is in a step here against the A/B's own fastest tenth.
+
+* **R1 refuted as worded, held in direction:** `bbr-bound` loses 0.36 of `bbr`'s packets, not under a tenth; it has
+  fewer asks in a step in every round decode off (2–7 of 20 against 11–17).
+* **R2 holds:** its wait is a third of `bbr`'s decode off (14.3 against 43.6 ms) and two thirds on (40.1 against 61.0).
+* **R3 holds:** its fill is faster, not slower (9.57 against 11.16 s a GiB decode off, 0.86 of it).
+* Against the protocol's arms in the same run, `port` under `bbr-bound` (14.3 ms) comes sooner than `ws` (24.2) and
+  `wt` (21.8) under `bbr`: between servers, so not the rule's comparison, which a protocol run with the server on
+  `bbr-bound` makes.

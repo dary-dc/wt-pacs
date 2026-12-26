@@ -157,6 +157,26 @@ every decode-on frame exact. Rows: [`run-51869147039-5f37b515c/`](ring-fewer-not
 The processor half of the rule holds again (`journal` 0.51 and 0.83 × `ws`); the asked frame's does not (24.2 ms
 against the bound 11.8 decode off, 32.3 against 23.7 on). Where the wait goes: `carrier-ask-wait.md` §Results.
 
+## Rerun 2, 2026-12-26 (*measured*: ratios between arms interleaved on one runner)
+
+Run 51887324138 at `e64877a19`, the protocol as written, the server on its default `bbr` as before, with each ask's
+losses counted at both ends ([`asked-frame-steps.md`](asked-frame-steps.md) §What is read) and the server's A/B after
+it. Fixtures as §Limits, a slower runner of the kind (`ws` 12.3 s a GiB); 50 visits, **no miss**. Rows:
+[`run-51887324138-e64877a19/`](ring-fewer-notices/run-51887324138-e64877a19/).
+
+| arm | s a GiB, off (× `ws`) | on (× `ws`) | UI thread s a GiB, off | texts a GiB, off | asked frame ms, off | on | peak MiB, off |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `wt` | 12.91 (1.05 [1.02–1.05]) | 29.41 (1.04 [1.03–1.05]) | 0.07 | 0 | 21.8 | 44.1 | 232 |
+| `ws` | 12.30 (1) | 28.26 (1) | 0.06 | 0 | 24.2 | 46.4 | 283 |
+| `port` | 6.97 (0.57 [0.56–0.85]) | 24.25 (0.85 [0.85–0.88]) | 0.96 | 2 | 42.1 | 62.0 | 344 |
+| `shared` | 5.19 (0.42 [0.41–0.67]) | 22.11 (0.78 [0.77–0.79]) | 0.53 | 4 836 | 39.7 | 39.0 | 262 |
+| `journal` | 4.77 (0.39 [0.38–0.40]) | 21.86 (0.77 [0.77–0.78]) | 0.41 | 444 | 35.7 | 44.6 | 264 |
+
+The processor half of the rule holds a third time (`journal` 0.39 and 0.77 × `ws`); the asked frame's holds decode on
+(44.6 against the bound 51.0) and not off (35.7 against 26.6). Under the same server the Rust clients' asks lose
+28–37 thousand packets in 100 asks against Chromium's 2–3 thousand, and send 1.33–1.52× for each byte needed against
+1.03–1.05 (`asked-frame-steps.md` §Results).
+
 ## Verdict (one emulator, WebView 162; ratios on one runner, not a phone's)
 
 By the rule fixed above the outcome is the second: the journal costs far less than the local socket a GiB (0.42 and
