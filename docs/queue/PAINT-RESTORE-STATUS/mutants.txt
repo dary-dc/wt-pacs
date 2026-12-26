@@ -1,0 +1,5 @@
+AssertionError [ERR_ASSERTION]: a paint failed during the loss still stands after the restore
+P1 exit 1
+AssertionError [ERR_ASSERTION]: the restored context's renderer is never named: the page keeps the loss as its renderer
+P2-paint exit 1
+P2-view exit 1
