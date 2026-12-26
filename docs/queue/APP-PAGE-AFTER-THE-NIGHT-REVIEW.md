@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 12:13 UTC
-heartbeat: 2026-12-26 12:13 UTC
+heartbeat: 2026-12-26 12:20 UTC
 by: 4krQpiTz
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" or the fix rows and their review.
 
 ## Resume
 
+2026-12-26 12:20 UTC: 12:45 UTC: table cells checked against cited pages (notes in session); m1-m7, n1-n4 read closed; links and line-doc size checked on scratch merge onto claude/app-docs-gather 837eb9233; gate --quick --no-browser --parts lab running. Next: README diff for drops, findings.md, done.
 2026-12-26 12:13 UTC: claimed. Next: the brief.
 
 ## Result
