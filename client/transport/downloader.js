@@ -489,8 +489,11 @@ function serveWant() {
   }
 }
 
-/** The want's frames sent as one list, once the session's server has said it takes one and `cfg.list` is not false. docs/WIRE.md §The list */
-const listed = () => session?.takesList === true && cfg.list !== false && !session.stats().closed;
+/** Never under `cfg.list` false, nor under a keep part, which is fetched a group a run and timed by its runs. docs/WIRE.md §The list */
+const listOff = () => cfg.list === false || cfg.keepMs > 0;
+
+/** The want's frames sent as one list, once the session's server has said it takes one. */
+const listed = () => session?.takesList === true && !listOff() && !session.stats().closed;
 let listSent = { session: null, frames: [] };
 
 /** The want's frames not held, in its order, as one `want` whenever they change but by landing. */
@@ -958,7 +961,7 @@ async function openSession(opening) {
   const options = { wireBuffers: cfg.decoders * cfg.perDecoder + 2 };
   if (cfg.survival) options.dialMs = dialMs;
   if (opening) options.fill = opening;
-  if (cfg.list === true) options.list = true;
+  if (cfg.list === true && !listOff()) options.list = true;
   if (dial.wsUrl) options.wsUrl = dial.wsUrl;
   boot.dial ??= now();
   const next = await dialEither(options, first).catch((e) => {
@@ -1037,7 +1040,7 @@ async function remember(host, failed) {
 function adopt(next) {
   session = next;
   // A server that takes the list is sent it at once, whatever the asks and the run in flight. docs/WIRE.md §The list
-  next.onList = () => session === next && cfg.list !== false && serveWant();
+  next.onList = () => session === next && !listOff() && serveWant();
   dialMs = deadlines.dialMs;
   owedSince = performance.now();
   // A fill riding the dial goes on the wire with it, so its silence is watched from here.

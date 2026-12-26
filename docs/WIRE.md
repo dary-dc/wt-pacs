@@ -268,7 +268,9 @@ The proposal it builds (its steps 1 to 3) and its measured cases are on `claude/
 
 * **The switch.** A page dials with `list=1` when its link says `?list=1`; the server then says `list` first on control,
   and the page sends `want` from then on. Under `--list-default` the server says it to every WebTransport session, and a
-  page whose link has no `?list=` takes it; `?list=0` never sends one. A page that is not told asks as today, so a new page
+  page whose link has no `?list=` takes it; `?list=0` never sends one, nor does a data usage preset with a keep part
+  (*wider*, *whole series*): its keep part is fetched a group a run, as far as the runs' goodput reaches, and a list has
+  no runs to time, so such a page neither offers the list nor takes the server's word, and asks as today. A page that is not told asks as today, so a new page
   against an old server, an old page against a new one and either with the switch off put today's bytes on the wire.
   The opening stays the dial's `?ask=fill:A-B` (§The opening ask). The server says `list` once the control stream
   reaches it; headless Chromium's reached it before the page's first message, so its first gesture already went as a
