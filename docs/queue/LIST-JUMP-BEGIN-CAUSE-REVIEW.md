@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 21:26 UTC
-heartbeat: 2026-12-26 21:28 UTC
+heartbeat: 2026-12-26 21:29 UTC
 by: a8V4Euhn
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Blind review of `claude/list-jump-begin` at `49b87d215` (PR 1031), §Reviews, ag
 
 ## Resume
 
+2026-12-26 21:29 UTC: 21:29 UTC: rows recomputed (begin_line, jump_line, own script): all §2/§3 figures hold but one (A4 begun after read 77-815, page 76-815); protocols pushed before rows and unedited. Findings so far: m (76 vs 77), m (README lacks the repair run's command), m (list-small-jump's 'not the list's' dropped, not corrected), M1 (A4's 0.8 s wait in today's product rides on the list landing). Next: gate on 49b87d215: scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/LIST-JUMP-BEGIN-CAUSE-REVIEW/gate.log
 2026-12-26 21:28 UTC: 21:28 UTC: test passes 10/10 at 49b87d215; mutants (continue restored, bound removed, ask dropped) each fail. Next: page-before-rows order, rows recomputed, diff scope, gate.
 2026-12-26 21:26 UTC: claimed. Next: the brief.
 
