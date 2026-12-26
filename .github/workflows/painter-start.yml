@@ -1,0 +1,70 @@
+# The painter's start, parent and change interleaved on one runner: docs/client/evidence/painter-start.md. A push to this
+# branch alone; no secret; the rows leave as an artifact.
+name: painter-start
+
+on:
+  push:
+    branches: [claude/clean-ups-of-three]
+    paths: ['lab/painter-start/**', '.github/workflows/painter-start.yml']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  PLAYWRIGHT_VERSION: 1.56.1
+  CARGO_TERM_COLOR: never
+  PARENT: 2c2fc1849
+  CHANGE: cb08329de
+
+jobs:
+  time:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - name: Rust, Playwright's Chromium, the server and both arms' clients
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+          npm i -g "playwright@$PLAYWRIGHT_VERSION"
+          npx -y "playwright@$PLAYWRIGHT_VERSION" install --with-deps chromium
+          cargo build -q --release -p series-server -p pack-series
+          S="$RUNNER_TEMP/arms"
+          for arm in parent change; do
+            rev=$([[ $arm == parent ]] && echo "$PARENT" || echo "$CHANGE")
+            git worktree add -q --detach "$S/$arm" "$rev"
+            (cd "$S/$arm/client/transport/ts" && npm ci --no-audit --no-fund) && (cd "$S/$arm" && bash client/transport/ts/build.sh --product)
+            (cd "$S/$arm/client/decode/wasm" && bash fetch_openjph.sh && bash fetch_xxh3.sh)
+            echo "$arm $(git -C "$S/$arm" rev-parse HEAD)" | tee -a commits.txt
+          done
+          git diff --stat "$PARENT" "$CHANGE" -- client | tee -a commits.txt
+      - name: The series
+        run: |
+          (cd client/decode/wasm && bash fetch_xxh3.sh)
+          lab/painter-start/make_series.sh "$RUNNER_TEMP/series" 600
+      - name: The interleaved run
+        run: |
+          nproc | tee machine.txt && lscpu | grep -m1 'Model name' | tee -a machine.txt
+          S="$RUNNER_TEMP/arms" SERIES="$RUNNER_TEMP/series/ct.sbnd" OUT="$PWD/rows.jsonl" ROUNDS=15 lab/painter-start/run.sh
+          python3 lab/painter-start/read.py rows.jsonl | tee read.txt
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: painter-start
+          path: |
+            commits.txt
+            machine.txt
+            rows.jsonl
+            read.txt
