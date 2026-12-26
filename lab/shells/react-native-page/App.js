@@ -60,6 +60,7 @@ async function runOne(core, canvas, run) {
     if (m.type === "failed" || m.type === "ended") rows.errors.push({ type: m.type, scope: m.scope, reason: m.reason, i: m.i });
     if (m.type === "renderer") rows.renderer = m.renderer ?? m.error;
   };
+  mark(core, `${run.name}: starting its runtime`);
   const post = startViewWorker(`view-${run.name}`, core, { ...run, url: visit.url, cert: visit.cert }, meta, onMessage);
   const call = (kind, args = {}) =>
     new Promise((resolve, reject) => {
@@ -102,19 +103,31 @@ async function runOne(core, canvas, run) {
   step("closed");
 }
 
-async function runAll(canvas) {
-  const core = createCore();
+async function runAll(core, canvas) {
   for (const run of RUNS) await runOne(core, canvas, run);
   core.write("done.json", JSON.stringify({ at: now() }));
+}
+
+/** The last stage reached before the visit, for a launch that dies before its first rows. */
+const stages = [];
+function mark(core, stage) {
+  stages.push({ stage, at: now() });
+  console.log(`rn-page: ${stage}`);
+  core.write("stages.json", JSON.stringify(stages));
 }
 
 export default function App() {
   const ref = useRef(null);
   useEffect(() => {
     (async () => {
+      const core = createCore();
+      mark(core, "native object made");
       const adapter = await navigator.gpu.requestAdapter();
+      mark(core, "adapter");
       const device = await adapter.requestDevice();
+      mark(core, "device");
       const context = ref.current.getContext("webgpu");
+      mark(core, "context");
       const info = adapter.info ?? {};
       const pick = (o, keys) => Object.fromEntries(keys.map((k) => [k, o[k]]));
       const usage = {
@@ -123,7 +136,7 @@ export default function App() {
         GPUMapMode: pick(GPUMapMode, ["READ"]),
       };
       const renderer = [info.vendor, info.architecture, info.device, info.description].filter(Boolean).join(" ");
-      await runAll({ device, context, format: navigator.gpu.getPreferredCanvasFormat(), renderer, usage });
+      await runAll(core, { device, context, format: navigator.gpu.getPreferredCanvasFormat(), renderer, usage });
     })().catch((e) => {
       console.log(`rn-page: ${e?.stack ?? e}`);
       createCore().write("done.json", JSON.stringify({ error: String(e?.message ?? e) }));
