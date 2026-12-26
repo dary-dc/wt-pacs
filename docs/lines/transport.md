@@ -67,11 +67,11 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   [`../transport/evidence/rootless-publish.md`](../transport/evidence/rootless-publish.md)). Owed if wanted: where tap
   drops begin, 218 Mbit/s–0.8 Gbit/s.
 * **The messages** (12-24): a frame asked again is sent again; `end_session` out, `fill_ended` in (#763, #667); judged
-  by our metrics ([`../design/protocol-metrics.md`](../design/protocol-metrics.md), #826); one form, ranges; r150's
-  fours `bbr`'s drops (#850, #859). The unheld list (#856) lost to begun bytes, not as a message; the bounded one's
-  trial (#891): refuted by r150 JUMP's bar (0.95, tie); wins BURST, SMALL; B's head start the rig's; owner's call ([§9](../design/evidence/list-with-a-bound.md)).
+  by [`protocol-metrics.md`](../design/protocol-metrics.md) (#826); one form, ranges; r150's
+  fours `bbr`'s drops (#850, #859). The unheld list (#856) lost to begun bytes; the bounded one's
+  trial (#891): refuted by r150 JUMP's bar (0.95, tie); wins BURST, SMALL; owner's call ([§9](../design/evidence/list-with-a-bound.md)).
   Write-ahead (#904): rank, not buffer, by the requeue patch; pausing the owner's ([`write-ahead.md`](../transport/evidence/write-ahead.md)).
-  At every gesture (model, #951; run 12-26, one container): the whole list 2.2–3.1 × sooner than ships at a stop, but loses r150's turn; new only loses; less arriving ties ([§11](../design/evidence/list-every-gesture.md)). Owed: the begun-frame repairs (§7 cell 3), the WebSocket set.
+  At every gesture (#951): model, then run 12-26 ([§11](../design/evidence/list-every-gesture.md)); owed: §7 cell 3, the WebSocket set.
 * **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
   at 10 Mbit/s or 80 ms, so open for a design ([fill-cut-cost](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
 * **T8** survival on a device (handover, screen lock, idle radio, long outage): a device trace by a pre-registered
