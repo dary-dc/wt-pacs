@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 11:43 UTC
-heartbeat: 2026-12-26 11:45 UTC
+heartbeat: 2026-12-26 11:47 UTC
 by: JRivkuV2
-outputs: (none yet)
+outputs: docs/queue/CONTROLLER-AND-LIST-PAGE/page.md on claude/work-ledger 270a89331
 
 ## Plan
 
@@ -22,3 +22,14 @@ pages' owner-decision lines. Check: every number traced to a reviewed file (a so
 2026-12-26 11:43 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-26: `docs/queue/CONTROLLER-AND-LIST-PAGE/page.md` on claude/work-ledger (270a89331). No new claim; every number copied from a reviewed page with its label (measured, derived, theory) and its source named.
+(1) The links and the seven needs (links-and-needs.md, PR 950), the six controllers by specification, one drawn jump behind the tower's queue (914 · 255–346 · 189 ms, derived); start with `cubic-restart` (PR 959) and what gets worse; after: the lab candidate (PR 963), K1–K4, BBRv3 waiting on a pacer.
+(2) The list gesture by gesture against today (list-every-gesture.md, PR 951, model): the whole list loses only the short burst back; only-new rejected.
+(3) Eighteen corrections, each with the old and the new number.
+(4) Five decisions, each with a recommendation and what happens if none is chosen.
+Not reviewed, named so: LIST-BOUNDED-TRIAL (review running at the start); not run: LIST-GESTURES-TRIAL, LIST-PROPOSAL, LIST-IN-THE-PRODUCT-BRANCH, RUST-CLIENT-UNDER-CUBIC.
+Official links checked 200 (RFCs, draft-07, Copa, Sprout, TS 23.501); the quinn PR pages refuse this container (403), linked as the code row read them.
+No line doc changed: the output is on the ledger, no output branch. No code, so no gate.
+For the owner: on a phone the danger is the tower's deep queue and silent slowdowns, not loss; no controller handles everything. The release should go back to CUBIC because quinn's BBR is broken in its code; the costs are written in PR 959. The whole wanted list beats today's asks on every gesture modelled but one short burst; the lab trial (not reviewed) kept today's messages by its rule.
+Owner decision: merge PR 959 first; the other four are on the page's §4.
