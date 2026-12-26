@@ -48,11 +48,11 @@ frame shown exact, not a jump's (*named 2026-12-26*: the decision asked for the 
 dropped, at the delivered packets' mean size, D) over the frame bytes the view needed: the window's frames (`total`, 10 in
 J, 16 in P and F), plus frame 0 in J, at the visit's mean received frame size (`arrivals.bytes ÷ arrivals.frames`, D),
 the same need for both arms of a cell, so the floor is QUIC's and WebTransport's framing; the frames received beyond it
-are reported per arm. In P the exact frame fetched after the pause is sent but is not in the need nor in `arrivals.frames`
-(16), so R1I's and R2I's sent ÷ needed run high for both arms by that frame (*named 2026-12-26*, on review) (*corrected 2026-12-26 after the run, from the rows, at a review's finding: the denominator was the
+are reported per arm (*corrected 2026-12-26 after the run, from the rows, at a review's finding: the denominator was the
 frame bytes the viewer received, which counts frames that arrive after a jump made them stale as need, and so differs
 between arms*); and **the bottleneck's queue**, the server-to-client sojourn p50 and p99 over
-the visit.
+the visit. In P the exact frame fetched after the pause is sent but is not in the need nor in `arrivals.frames`
+(16), so R1I's and R2I's sent ÷ needed run high for both arms by that frame (*named 2026-12-26*, on review).
 
 **Order.** Six rounds. In round k the links run in `lab/order.mjs`'s order for k, and within a link the arms in its
 order for k plus the link's index, so each arm runs first equally often on each link. The relay's loss seed is
