@@ -31,6 +31,11 @@ deploy request {commit} ──► host's agent ──► deploy.sh <commit>: on 
   not by a push"; built to the reviewed design): [evidence §8](evidence/main-by-pr.md). A `main` with a change of its own is refused:
   `main` is merged into the release before each release PR (§6 (ii)). The ruleset's change is the owner's.
 
+* **The server's container keeps a CPU quota, 2 cores by default, raised per host where more readers fill at once**
+  (2026-12-26, theory on measured costs, not run under the quota; the cap is the owner's ask of 2026-12-15): below 2
+  cores of demand it changes nothing; 2 cores hold about 7–10 fills at once at 103 Mbit/s on the default transport
+  ([evidence](evidence/cpu-quota.md) §4, §5).
+
 The deploy's earlier choices are in `deploy/README.md` and `lab-host.md`.
 
 ## Open
