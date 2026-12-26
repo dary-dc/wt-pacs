@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 18:09 UTC
-heartbeat: 2026-12-26 23:28 UTC
+heartbeat: 2026-12-26 23:58 UTC
 by: xJMMR4KS
-outputs: claude/react-native-runs-the-page, 7ed60a31b, PR 1011
+outputs: claude/react-native-runs-the-page, 4fcf98491, PR 1011
 
 ## Plan
 
@@ -39,3 +39,11 @@ The brief's plan, made concrete (2026-12-26 18:40 UTC):
 2026-12-26 18:09 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: `lab/shells/react-native-page` and §10 (protocol, pushed first at 70e6fffa2) and §11 (results) of `docs/app/evidence/react-native-runs-the-page.md` on `claude/react-native-runs-the-page` 4fcf98491, PR 1011 updated (draft, into `claude/app-docs-gather`); CI on the new `react-native-page.yml`.
+Measured (behaviour only), counted run 52020444626 at 334706678, Android 36 emulator (SwiftShader) and iOS 26.2 simulator, two launches each, one 56-frame HTJ2K series: every check holds and every mutant fails it. C1: the release's controller, store, clock, depth-cut, consumer, voi.js and paint.wgsl byte for byte on a worklets worker runtime (view-worker.js with 2 lab-only lines rewritten at bundle time); stand-ins performance.timeOrigin and structuredClone. C2: the UDP socket is the app's process's. C3: 56/56 filled, stepped, played in order. C4: 56/56 hashes equal the server's. C5: 56/56 frames lent from Rust with no copy. C6: 56/56 painted by paint.wgsl via react-native-webgpu equal to decoded, max |Δ| 0. C7 (read): no web view library or WebKit link.
+Corrected by the build: consumer.js runs unchanged; Bundle Mode needs the app's path in importForwarding.relativePaths; react-native-webgpu 0.30.0 needs Android 26 and two header names fixed on iOS. The first full run's C5 (2/56) came from a check comparing with Rust's current frame; corrected, reported.
+List: ran unchanged 7 files; ran changed view-worker.js; written anew the worker scope and port (114 lines), WebGPU painter (137), View role and visit (147), Nitro C++ (78) and Rust core (173).
+Waste found: each frame delivered about 4 times (client/native's sessions redials after an idle timeout with the stale want). Trial core fixed (e0e8a17df; run 52024681096: 56 deliveries, 1.05× bytes); NATIVE-REDIAL-ASKS-OWED-FIX and its review appended.
+Gate: stops at prerequisites here (no wasm-pack); comment budget and line-doc size on the merge pass; CI's gate did not run (PR not into release-v0).
+For the owner, in plain words: React Native can run our page's planning code exactly as it is, on a helper thread, with our Rust doing the network inside the app, and it paints every frame exactly right with no copying. It cannot run the browser parts (screens, WebGL, WebAssembly decoders), so it means a new app that shares our planner, not our page kept whole. This was on an emulator and a simulator only, so it says nothing yet about speed or memory on a phone. It also caught our Rust network code re-downloading the whole series after idle pauses; a fix is queued.
