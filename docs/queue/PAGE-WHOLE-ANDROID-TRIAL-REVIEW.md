@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 06:52 UTC
-heartbeat: 2026-12-26 06:53 UTC
+heartbeat: 2026-12-26 06:58 UTC
 by: uMrmGeqk
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ for; (8) scripts/gate.sh --quick --no-browser on the tip. Blockers append -FIX a
 
 ## Resume
 
+2026-12-26 06:58 UTC: 2026-12-26 07:25 UTC: relay_checks.sh rerun here: 9 of 9 pass, same SHA-256; counts recounted equal (368/54/26, Kotlin 142, Lab 82, client 0); rows recompute the page's numbers; found B1 (iOS shell scheme link dials the now-keyed relay without key, lab/viewer-shell/ios/Shell.swift:44); 5 relay mutants running (scratchpad mutants.py); next: gate, findings, fix rows
 2026-12-26 06:53 UTC: 2026-12-26 07:00 UTC: plan pushed (f6cf42d5a); worktree /tmp/pwa at 648b31d0e; building series-server + loopback-relay release (CARGO_TARGET_DIR=/tmp/pwa-target) for relay_checks.sh rerun + 4 mutants; next: recount, rows vs page, code read
 2026-12-26 06:52 UTC: claimed. Next: the brief.
 
