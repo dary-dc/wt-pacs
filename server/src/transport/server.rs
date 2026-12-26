@@ -338,8 +338,20 @@ fn build_endpoint(config: &ServeConfig, identity: &Identity) -> Result<(quinn::E
     bind_any(config.bind, config.wt_port, "QUIC endpoint", |addr, dual_stack| {
         let socket = unbound_socket(addr, dual_stack, socket2::Type::DGRAM)?;
         socket.bind(&addr.into())?;
-        quinn::Endpoint::new(quinn::EndpointConfig::default(), Some(quic.clone()), socket.into(), Arc::new(quinn::TokioRuntime))
+        quinn::Endpoint::new(endpoint_config_from(identity), Some(quic.clone()), socket.into(), Arc::new(quinn::TokioRuntime))
     })
+}
+
+/// The stateless-reset and connection-ID keys derived from the TLS key, so a server restarted on the same key resets the
+/// sessions its predecessor held: docs/transport/evidence/server-restart.md.
+fn endpoint_config_from(identity: &Identity) -> quinn::EndpointConfig {
+    use ring::hmac::{sign, Key, HMAC_SHA256};
+    let root = Key::new(HMAC_SHA256, identity.private_key().secret_der());
+    let reset = Key::new(HMAC_SHA256, sign(&root, b"wt-pacs stateless reset").as_ref());
+    let cid = sign(&root, b"wt-pacs connection id").as_ref()[..8].try_into().map(u64::from_le_bytes).expect("8 of 32 bytes");
+    let mut config = quinn::EndpointConfig::new(Arc::new(reset));
+    config.cid_generator(move || Box::new(quinn_proto::HashedConnectionIdGenerator::from_key(cid)));
+    config
 }
 
 /// Binds `ip`, or else `[::]` dual-stack and then IPv4 any, and names what bound: a host without an IPv6 stack

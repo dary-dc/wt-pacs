@@ -1,0 +1,11 @@
+[
+ {
+  "at": 1798288596046,
+  "event": "QUIC_SESSION_CLOSED",
+  "source": 248,
+  "details": "Received stateless reset.",
+  "from_peer": true,
+  "quic_error": 19,
+  "ms": 55
+ }
+]

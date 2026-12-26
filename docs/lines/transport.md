@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-26 (gather 12: #921, #917, #958, #973, #924; gather 11: #915, #918, #946; #975); 2026-12-22 to 12-25 (#869, #737 to #843, #750, #779, #781, #668, #624 to #681); the rest
+Last verified 2026-12-26 (gather 13: #991, #917; gather 12: #921, #917, #958, #973, #924; gather 11: #915, #918, #946; #975); 2026-12-22 to 12-25 (#869, #737 to #843, #750, #779, #781, #668, #624 to #681); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave; git keeps them (`git show
 71550b59b:docs/lines/transport.md`; 12-22: `f09556301`, then `7d564d6a4`; T7, decided: `9b067f95b`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -101,6 +101,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3); the shape adopted 12-11 |
 | #975 | the controller and link studies: #941, #950, #955, #939, #935, #960, #962, #963, #964, #965 | draft |
 | gather 12 | #921 (dial at a new network, §6; recycle gone), #958 (Chrome on loopback, T1), #973 (K3: missed), #924 (no type: `online` and a return count as a switch) | `claude/release-gather-12`, draft |
+| gather 13 | #991 (a restart on the same key resets the old sessions, `server-restart.md`), #917 (keep-alive re-scoped onto the native client) | `claude/release-gather-13`, draft |
 
 ## Owed runs
 
