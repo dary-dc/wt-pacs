@@ -52,8 +52,10 @@ waiting to post its wake on a full port can be stopped with `asleep` already 0: 
 and every later session of the page hung. The wake also rides the writing dial's port, so with two dials alive a dial's
 `close` could be read before its records, its wake queued on the other port. Order is kept per dial, and a lost wake
 recovered, by the page reading the journal at each dial's `open` and `close` before acting on them: the app posts a
-dial's `close` only after every one of its readers has stopped, on every end (*derived*). A wake lost mid-session
-is recovered at the next dial's edge, its own or another's. The text notices, the port's bytes and the places are
+dial's `close` only after every one of its readers has stopped, on every end (*derived*). By that argument the read at
+`close` alone suffices; the read at `open` only reads sooner, and no mutant needs it (`close` alone passes 76 of 76). No wake
+is lost mid-session: only `readers.shutdown()`, at a session's end, stops a reader inside its send (corrected 2026-12-26:
+it read "a wake lost mid-session is recovered at the next dial's edge"). The text notices, the port's bytes and the places are
 unchanged.
 
 *Tested:* the contract runs every clause over the journal (`transport-app-journal`), and two of its own: a record
@@ -63,7 +65,9 @@ written, the wake never posted, the dial's `close`): the next dial's frame arriv
 its frame, the page having closed the first; both hung before the edge reads, the second with the read at `open` only
 or after the ended dial's check. Rust: a wake only for a reader asleep and once; a full journal waits for the reader;
 an envelope's notices as records and one wake; a reader stopped before its wake leaves its record written and the
-page taken as woken. Mutants caught: §Results.
+page taken as woken. Mutants caught: §Results. Not tested: the carrier's break to `readers.shutdown()` on a failed write
+of the control stream (put back as `?`, the carrier passes 17 of 17); a test needs a control stream whose write fails.
+Owed.
 
 ## The arms (interleaved, `link-total-cost.yml`'s form)
 
