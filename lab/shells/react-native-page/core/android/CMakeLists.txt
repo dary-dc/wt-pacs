@@ -17,7 +17,8 @@ include_directories("src/main/cpp" "../cpp")
 add_library(rn_page_core STATIC IMPORTED)
 set_target_properties(rn_page_core PROPERTIES IMPORTED_LOCATION ${CMAKE_SOURCE_DIR}/rust/${ANDROID_ABI}/librn_page_core.a)
 add_library(decode SHARED IMPORTED)
-set_target_properties(decode PROPERTIES IMPORTED_LOCATION ${CMAKE_SOURCE_DIR}/native/${ANDROID_ABI}/libdecode.so)
+# The decoders' library has no SONAME: without NO_SONAME the app would need it by this build's path.
+set_target_properties(decode PROPERTIES IMPORTED_LOCATION ${CMAKE_SOURCE_DIR}/native/${ANDROID_ABI}/libdecode.so IMPORTED_NO_SONAME TRUE)
 
 find_library(LOG_LIB log)
 

@@ -57,7 +57,7 @@ round() {
   fi
   wait_for done.json 1500 || echo "no done.json within 1500 s" >>"$dir/timeout.txt"
   adb exec-out screencap -p >"$dir/screen.png"
-  for f in done.json $(adb shell "run-as $PKG ls files" | tr -d '\r' | grep -E '^run-.*\.json$'); do
+  for f in $(adb shell "run-as $PKG ls files" | tr -d '\r' | grep -E '\.json$'); do
     adb exec-out run-as "$PKG" cat "files/$f" >"$dir/$f"
   done
   timeout 30 adb logcat -d -s ReactNativeJS:V AndroidRuntime:E Worklets:V >"$dir/logcat.txt" 2>&1 || true
