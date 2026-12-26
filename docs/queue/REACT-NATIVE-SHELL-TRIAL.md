@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 18:00 UTC
-heartbeat: 2026-12-26 18:23 UTC
+heartbeat: 2026-12-26 18:43 UTC
 by: 46eiM48P
-outputs: claude/shell-react-native, 646328f10, PR 1006
+outputs: claude/shell-react-native, b83920a3f, PR 1006
 
 ## Plan
 
@@ -16,6 +16,7 @@ Results section on the page, line doc, draft PR 1006 updated.
 
 ## Resume
 
+2026-12-26 18:43 UTC: 18:43 UTC: run 51987803708 (646328f10) green on both, every check equal to the plain shell's, rows at 6b3c0aad3 in docs/app/evidence/shell-react-native/run-51987803708-646328f10; touch visit and two fixes pushed b83920a3f; next: read the run at b83920a3f, commit its rows, write §Trial results, PR 1006 body, line doc
 2026-12-26 18:23 UTC: 18:23 UTC: run 51987803708 at 646328f10: series done, both jobs in their visits step; next: when it ends, download artifacts shell-react-native-android/-ios into docs/app/evidence/shell-react-native/run-51987803708/, read rows, write §Trial results
 2026-12-26 18:11 UTC: 18:11 UTC: protocol 3ef0df47c, app and workflow 646328f10 pushed on claude/shell-react-native; next: read the shell-react-native workflow run (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/shell-react-native), fix build failures, then rows into docs/app/evidence/shell-react-native/ and §Trial results
 2026-12-26 18:00 UTC: claimed. Next: the brief.
