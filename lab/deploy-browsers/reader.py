@@ -40,10 +40,12 @@ WIPE = """(async () => { localStorage.clear(); sessionStorage.clear();
   globalThis.__wiped = true; })()"""
 # The page's beacons counted where they leave: a server keeps no report from a WebDriver visit, by design
 # (`from: automated`, server/src/transport/reports.rs `wanted`).
+# Firefox's WebDriver scripts may not reach the page's own `navigator`: the browser's resource timing of beacons too.
 BEACONS = """(() => { if (!globalThis.__beacons) { globalThis.__beacons = [];
   const send = navigator.sendBeacon.bind(navigator);
   navigator.sendBeacon = (to, body) => (globalThis.__beacons.push(String(to)), send(to, body)); }
-  return globalThis.__beacons.length; })()"""
+  const timed = performance.getEntriesByType("resource").filter((e) => e.initiatorType === "beacon" || e.name.endsWith("/visit-report")).length;
+  return Math.max(globalThis.__beacons.length, timed); })()"""
 KEY = 'dispatchEvent(new KeyboardEvent("keydown", { key: %s, bubbles: true, cancelable: true }))'
 
 
