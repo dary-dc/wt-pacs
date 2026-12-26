@@ -143,7 +143,7 @@ def server_end(row):
 
 # The idle timeout a session with nothing heard waits out, less its margin: a restart arm holding this long was not reset.
 HELD_MS = 25000
-RESTARTS = ("restarted", "killed", "killed-gap", "unkeyed-restarted", "unkeyed-killed")
+RESTARTS = ("restarted", "restarted-gap", "killed", "killed-gap", "unkeyed-restarted", "unkeyed-killed")
 
 
 def restart(row):
@@ -158,6 +158,7 @@ def restart(row):
     heard = min((t for t, what in sessions if t > end and what.startswith("view ended")), default=None)
     heard_ms = None if heard is None else round(heard - end)
     return {"endAtMs": round(end), "upAtMs": round(up), "heardMs": heard_ms, "fillMs": state["fillMs"], "sessions": sessions,
+            "endedBy": None if heard is None else "close" if heard < up else "reset",
             "failed": state["failed"], "ended": state["ended"],
             "ok": heard is not None and heard - up <= 1000 and state["fillMs"] is not None and state["fillMs"] - up <= 5000
                   and not state["failed"] and state["ended"] is None}

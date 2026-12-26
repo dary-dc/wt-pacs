@@ -1,5 +1,5 @@
 # The release's viewer in a transparent page over the native client, its view's server ended and started again on the same
-# port in a fill: SIGKILL with the new server at once against one 2 s later, keyed only, interleaved; behaviour only.
+# port in a fill: the new server 2 s after a SIGKILL against 2 s after a SIGTERM, keyed only, interleaved; behaviour only.
 # docs/transport/evidence/server-restart.md §Protocol
 name: under-page-whole-restart-unheard
 
@@ -131,7 +131,7 @@ jobs:
       - name: The visits
         run: |
           VIEW=$(ls demo/dbts_a1-q8-g1*.sbnd | head -1)
-          VISITS="killed killed-gap" UNKEYED=/tmp/series-server-unkeyed \
+          VISITS="killed-gap restarted-gap" UNKEYED=/tmp/series-server-unkeyed \
             BUILD="$PWD/android-build" NDK="$ANDROID_NDK_HOME" OUT=out lab/viewer-shell/android/whole.sh \
             "$VIEW" "${VIEW%.sbnd}.metadata.json" demo/dbts_a1.sbnd demo/dbts_a1.metadata.json "$RELEASE" android-36
       - if: always()

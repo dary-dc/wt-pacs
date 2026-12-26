@@ -116,7 +116,7 @@ visit() {
     adb shell svc wifi disable
     sleep 3
     change=$(printf '{"filling": %s, "wifiOffMs": %s, "before": "%s", "after": "%s"}' "$filling" "$off" "$was" "$(default_network)")
-  elif [[ $name == ended || $name == dead-ask || $name == restarted || $name == killed* || $name == unkeyed-* ]]; then
+  elif [[ $name == ended || $name == dead-ask || $name == restarted* || $name == killed* || $name == unkeyed-* ]]; then
     local filling at up
     filling=$(wait_for filling 240 0.2)
     at=$(adb shell date +%s%3N | tr -d '\r')
