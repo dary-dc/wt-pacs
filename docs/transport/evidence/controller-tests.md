@@ -242,3 +242,6 @@ controller, its sessions, a relay `VOID`), and the cell rerun once if a fault is
 
 **Where the host saturates.** As §Protocol: ~41 Mbit/s for this viewer's fill on this container (K0 rerun here); the
 relay exact to 50 Mbit/s. Times compare the three arms interleaved here and are no phone's.
+
+*An uncounted pilot of nine visits (P50, P30, R1; one round, all three arms) ran at 06:56 UTC to check that arm `Q`
+serves and the policers print; nothing above changed after it.*
