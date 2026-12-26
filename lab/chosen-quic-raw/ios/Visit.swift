@@ -137,7 +137,10 @@ func visit(_ arm: String, _ plan: Plan, _ dir: URL) {
         state = "\(new)"
         visit.report.events.append("group: \(new)")
         switch new {
-        case .ready, .failed, .cancelled: opened.signal()
+        case .ready: opened.signal()
+        case .failed, .cancelled:
+            opened.signal()
+            visit.done.signal()
         default: break
         }
     }
@@ -150,8 +153,14 @@ func visit(_ arm: String, _ plan: Plan, _ dir: URL) {
                                                  port: server.port, peerCertSha256: visit.peerCert, checked: visit.checks.count))
     }
     if ready && arm == "wrong-cert" { queue.sync { visit.report.events.append("a session opened under a wrong pin") } }
-    let control: NWConnection? = ready && arm != "wrong-cert" ? NWConnection(from: group) : nil
+    // The server reads the first bidirectional stream: the group's own, if it gives it up. docs/app/evidence/chosen-quic-raw.md
+    let extracted = ready && arm != "wrong-cert" ? group.extract() : nil
+    let control: NWConnection? = extracted ?? (ready && arm != "wrong-cert" ? NWConnection(from: group) : nil)
     if let control {
+        control.stateUpdateHandler = { new in
+            let stream = control.metadata(definition: NWProtocolQUIC.definition) as? NWProtocolQUIC.Metadata
+            visit.report.events.append("control (\(extracted == nil ? "a new stream" : "extracted")): \(new), stream \(stream.map { String($0.streamIdentifier) } ?? "?")")
+        }
         control.start(queue: queue)
         readRefusals(control, visit)
         for message in asks {
