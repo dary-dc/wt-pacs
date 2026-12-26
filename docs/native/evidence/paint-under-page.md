@@ -359,7 +359,7 @@ runs **3 parts** (288 steps an arm), the phone on its charger, the screen at its
 
 **The step's time** is from the move's event time to the **last** present of the picture's layer before the next
 move: in arm `page` the window's layer may present a frame without the picture before the one with it (2 presents in
-7 of 24 steps of the third rehearsal), and the last is the picture's; it is an upper bound if a later frame is not.
+10 of 24 steps of one visit of the third rehearsal), and the last is the picture's; it is an upper bound if a later frame is not.
 The steps read from 2 presents are counted and reported.
 
 **Void rule.** A step is void when the page showed other than **one** slice for that move (each show carries the
