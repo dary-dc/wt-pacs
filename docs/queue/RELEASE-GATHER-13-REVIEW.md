@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 16:26 UTC
-heartbeat: 2026-12-26 16:26 UTC
+heartbeat: 2026-12-26 16:27 UTC
 by: 4Z9PEeLH
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows.
 
 ## Resume
 
+2026-12-26 16:27 UTC: 16:35 UTC: history read: second parents are the six named commits; b432d74fc inverts 9cd068210 (one file differs only by e26bc7383's restore); 979's own files traced vs 10d57a15f. Next: conflict resolutions, minors commit, reruns, mutants, CI
 2026-12-26 16:26 UTC: claimed. Next: the brief.
 
 ## Result
