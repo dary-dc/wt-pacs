@@ -94,15 +94,17 @@ enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/qu
 
 The app's routes have their own session and its own rows; this section is everything else.
 
+* **The next deploy comes first (the owner, 18:30):** DEPLOY-CANDIDATE builds `claude/release-next` (PR 999, reviewed ready to merge at `f85ee6319`, with PR 959 on top) and its images; DEPLOY-LAB-HOST, DEPLOY-BY-HAND-PROOF and
+  DEPLOY-BROWSERS try it; DEPLOY-READY gives the verdict and writes `docs/queue/DEPLOY-READY/notice.md`, whose push tells the owner. PR 999 is not merged by itself: `claude/release-v0` is to be moved, on the owner's word, to the very commit that was tried.
 * **The release:** `claude/release-v0` is still `2c2fc1849`. PR 999 (`claude/release-gather-13`, `f85ee6319`) holds PRs 972, 975 and 994 whole (`git merge-base --is-ancestor`), so
-  one merge brings the four; it waits for RELEASE-GATHER-13-FIX-REVIEW. PR 959 (`cubic-restart` the default) conflicts with it in three documents only: RELEASE-NEXT-WHOLE joins them on `claude/release-next`,
+  one merge brings the four; its last review passed at 18:35. PR 959 (`cubic-restart` the default) conflicts with it in three documents only: DEPLOY-CANDIDATE joins them on `claude/release-next`, RELEASE-NEXT-WHOLE
   runs them against today's release and writes the owner's page. Two defect hunts read what changed since `aa8e4958e`.
 * **The list:** LIST-PROPOSAL is reviewed: a stop comes 2.2 to 3.1 times sooner on runs, flicks and short jumps (measured, one container), but two losses stand unexplained (openings that dial twice at r40; the jump on
   small frames at r150). LIST-IN-THE-PRODUCT-BRANCH now waits for both causes and for LIST-UNDER-CUBIC.
 * **The controller:** its main cost is the deep queue of a mobile network; CUBIC-ON-A-DEEP-QUEUE looks for the smallest change, by theory.
-* **Dispatch:** more than eight rows run, so the starter starts nothing; the six ready rows were fired by hand once. This evening the two hourly workers and the remote coordinator run again
+* **Dispatch:** more than eight rows run, so the starter starts nothing; the six ready rows were fired by hand once. This evening four hourly workers and the remote coordinator run, no local session
   (`docs/queue/remote-coordinator.md` §Order is new).
-* **Waits for the owner:** merge PR 999 after its review; PR 959, the default controller; then the coordinator's log of 15:46, items 3 to 8.
+* **Waits for the owner:** the default controller (PR 959), and `claude/release-v0` moved to the candidate; then the coordinator's log of 15:46, items 3 to 8.
 
 ## Resume 2026-12-26, 01:50 UTC (PR 912 merged; the controller and the whole list studied; cloud coordinators through the night)
 
