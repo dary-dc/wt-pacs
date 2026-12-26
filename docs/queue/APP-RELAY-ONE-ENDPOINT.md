@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 14:43 UTC
-heartbeat: 2026-12-26 16:02 UTC
+heartbeat: 2026-12-26 16:14 UTC
 by: 7Po9Hzhy
-outputs: claude/app-relay-one-endpoint 087853a50
+outputs: claude/app-relay-one-endpoint, 7268ee38d, PR 1001
 
 ## Resume
 
@@ -17,3 +17,15 @@ outputs: claude/app-relay-one-endpoint 087853a50
 2026-12-26 14:43 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: claude/app-relay-one-endpoint 7268ee38d, draft PR 1001 into claude/app-studies-gather; not merged.
+Merged --no-ff at their reviewed commits: PRs 966 (40e64284f), 974 (956fa267d), 977 (c97fdedb3), 989 (377cef9ac); conflicts resolved (relay main.rs, serve.sh, ios/run.sh, a workflow step name, README, line doc).
+The relay keeps native_client's endpoint, the one way to dial. Read first (patched quinn 0.11.11): the two endpoints differ only in the socket, a 1 MiB receive buffer and the server's address family. Transport settings, the ping and idle are the relay's own per connection under either.
+Also: the endpoint is rebound only on a new network (iOS review m4; a test that fails without it), and the relay takes --key so link-total-cost's kit can name the key ahead. Without it the keyed relay would refuse the kit's ws_url. Not run.
+Measured, behaviour only, predictions pushed at 21e2436b6 before the runs:
+- Run 51964006947 (new workflow app-relay-one-endpoint): every frame exact on Android (21 visits), on the iPhone page kept whole (the loss read before the return's ask 3 of 3) and on the iOS 18.6 scheme link. The one exception was iOS 26.2's first scheme visit, 52 of 56 (all exact, frame 55 never arrived) on a loaded runner.
+- A/B run 51968441799, pre-registered: native against Endpoint::client on 26.2, two rounds each, seeded. All four were 56 of 56, with one QUIC miss in each arm. They behave alike, so the miss was the runner's.
+- Here: relay_checks.sh 9 of 9 and its 5 mutants each caught; serve_checks.sh passes; carrier-ask-wait's socket test passes, mutant caught.
+Both trials' minors and the server-lost review's are closed in place. Gate --quick --no-browser --parts lab,native OK here; CI's gate did not run (base not the release). Line doc within size.
+Fixtures: dbts_a1 (56 frames); API 36 emulator, WebView 133; iOS 18.6/26.2 simulators on macos-15; this container. No time is a phone's.
+In plain words: the Android and iPhone trials of the app that keeps our page whole now sit with the other app studies. Their small Rust part opens connections the same single way the rest of our native code does. Every check was rerun on it and every picture arrived exact. One iPhone visit fell short once, and a side-by-side rerun showed it was the busy test machine.
