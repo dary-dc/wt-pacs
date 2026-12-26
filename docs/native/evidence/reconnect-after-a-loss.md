@@ -435,7 +435,7 @@ shows silent drops shorter than the timeout often enough, at about 720 packets a
 **For the owner, in plain words.** When Wi-Fi went silent for 20 seconds and the phone did not notice, our test
 client sometimes waited out its whole two-minute limit: its connection had timed out, and nothing told it to open a
 new one. It now treats a connection that closes while pictures are still owed as lost, and opens a new one at once.
-In the rerun, the same thing happened six times out of 43 counted tries, and all six now finished: 30 seconds after the
+In the rerun, the same thing happened six times out of 43 counted tries, and all six now finished: the download picked up again 30 seconds after the
 drop started, instead of never. This is the rule the product's native client already follows. A keep-alive ping
 could cut those 30 seconds when the silence ends early, but it costs traffic on every idle connection, so it is left
 until a phone shows it matters.
