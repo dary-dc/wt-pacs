@@ -35,9 +35,9 @@
 
 **B1. "At most 5–6 % of the rate given up at 1 % random loss (an upper bound)" is not an upper bound.** The fix derives it as
 P(cut) × Headroom: a cut probe's "whole cycle taken at the headroom", 0.85–1.06 BDP in flight "until the next probe". The draft
-keeps the cut past the next probe. `StartProbeBW_REFILL()` resets only the short-term model (S, draft-07 §5.3.3.6 pseudocode,
+keeps the cut past the next probe. `StartProbeBW_REFILL()` resets only the short-term model (S, draft-07 §5.3.3.9 pseudocode,
 `ResetShortTermModel()`); `inflight_longterm` then rises only in UP, by `RaiseInflightLongtermSlope()`'s `growth_this_round = 1 <<
-BBR.bw_probe_up_rounds` (S), i.e. 1, 2, 4, … packets a round while it binds, each of those rounds itself tested; and after a cut
+BBR.bw_probe_up_rounds` (S, §5.3.3.9), i.e. 1, 2, 4, … packets a round while it binds, each of those rounds itself tested; and after a cut
 the next UP is precautionary: "the following ProbeBW_UP phase is a brief "precautionary bandwidth probing" phase that lasts only
 until C.inflight reaches BBR.inflight_longterm" (S, §5.3.3.6). At the cellular median a bound of one BDP (230 packets) needs about
 six such rounds to pass 1.18 BDP, with a 22–28 % chance of a cut in each (the page's own one-round figure), so most cycles after a
@@ -66,7 +66,7 @@ places and the column; the plain prose says what 1 % costs v3 in a range, not "a
   `(n + 1) * BBR3_LOSS_THRESH` in `inflight_too_high` survive (`mutants.txt`); they move the printed shares by ≤ 0.003. Narrow
   the docstring or pin the window's first check.
 * **m2.** The draft's pseudocode tests on each *lost* packet (`HandleLostPacket`), armed by `check_probe_loss` when UP starts
-  ("After one round of REFILL, start UP", §5.3.3.6); a REFILL packet counts when its loss is detected after that. The page's
+  ("After one round of REFILL, start UP", §5.3.3.9); a REFILL packet counts when its loss is detected after that. The page's
   "on that ACK's rate sample … over REFILL and UP" is the prose's reading; say which the simulation takes (it matters to B1).
 
 ## Verdict
