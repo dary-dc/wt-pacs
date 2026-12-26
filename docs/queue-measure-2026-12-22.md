@@ -94,8 +94,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | CONTROLLER-DECISION-FIX (appended by CONTROLLER-DECISION-REVIEW, 12-26) | 12-26 03:40 | — | the page on the ledger and `claude/controller-decision`, by `docs/queue/CONTROLLER-DECISION-REVIEW/findings.md` B1, B2, m1–m4 | 12-28 12:00 |
 | CONTROLLER-DECISION-FIX-REVIEW | 12-26 03:40 | CONTROLLER-DECISION-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-28 20:00 |
 | LIST-BOUNDED-TRIAL-REVIEW | 12-25 14:05 | LIST-BOUNDED-TRIAL done | blind, §Reviews; not merged | 12-30 12:00 |
-| LIST-BOUNDED-TRIAL-FIX (LIST-BOUNDED-TRIAL-REVIEW's B1, M1, M2) | 12-26 12:55 | LIST-BOUNDED-TRIAL-REVIEW done | `claude/list-bounded`, PR 891 updated | 12-28 20:00 |
-| LIST-BOUNDED-TRIAL-FIX-REVIEW | 12-26 12:55 | LIST-BOUNDED-TRIAL-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
+| LIST-BOUNDED-TRIAL-FIX (LIST-BOUNDED-TRIAL-REVIEW's B1, M1, M2) | 12-26 11:50 | LIST-BOUNDED-TRIAL-REVIEW done | `claude/list-bounded`, PR 891 updated | 12-28 20:00 |
+| LIST-BOUNDED-TRIAL-FIX-REVIEW | 12-26 11:50 | LIST-BOUNDED-TRIAL-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | LIST-GESTURES-TRIAL (the cells the theory names, run: normal and fast scroll, short jumps, turns) | 12-26 01:20 | LIST-EVERY-GESTURE-THEORY-REVIEW done, LIST-BOUNDED-TRIAL-REVIEW done, LIST-EVERY-GESTURE-THEORY-FIX-REVIEW done (added by LIST-EVERY-GESTURE-THEORY-REVIEW: the fix changes the cells), LIST-BOUNDED-TRIAL-FIX-REVIEW done (added by LIST-BOUNDED-TRIAL-REVIEW: the fix changes the rig's first picture) | `claude/list-every-gesture`, lab code and rows | 12-31 12:00 |
 | LIST-GESTURES-TRIAL-REVIEW | 12-26 01:20 | LIST-GESTURES-TRIAL done | blind, §Reviews; not merged | 12-31 20:00 |
 | LIST-PROPOSAL (the ordered list with the server's order, against what ships, as one proposal the owner can adopt or refuse) | 12-25 22:20 | LIST-GESTURES-TRIAL-REVIEW done, LIST-BOUNDED-TRIAL-REVIEW done, ORDER-CLAIMS-CHECK-FIX-REVIEW done | `docs/queue/LIST-PROPOSAL/page.md` on the ledger | 01-01 12:00 |
