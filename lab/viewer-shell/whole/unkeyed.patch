@@ -1,0 +1,13 @@
+diff --git a/server/src/transport/server.rs b/server/src/transport/server.rs
+index a353a2629..9786f0976 100644
+--- a/server/src/transport/server.rs
++++ b/server/src/transport/server.rs
+@@ -294,7 +294,7 @@ fn build_endpoint(config: &ServeConfig, identity: &Identity) -> Result<(quinn::E
+     let mut binds = binds.into_iter().peekable();
+     while let Some((addr, dual_stack, label)) = binds.next() {
+         let endpoint = bind_udp(addr, dual_stack).and_then(|socket| {
+-            quinn::Endpoint::new(endpoint_config_from(identity), Some(quic.clone()), socket, Arc::new(quinn::TokioRuntime))
++            quinn::Endpoint::new(quinn::EndpointConfig::default(), Some(quic.clone()), socket, Arc::new(quinn::TokioRuntime))
+         });
+         match endpoint {
+             Ok(endpoint) => return Ok((endpoint, label)),

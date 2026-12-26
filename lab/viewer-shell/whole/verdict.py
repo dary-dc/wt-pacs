@@ -170,6 +170,29 @@ def exact_down(row):
             and len(failed) == 1 and ": lossless: " in failed[0] and bool(during)}
 
 
+# The idle timeout a session with nothing heard waits out, less its margin: a restart arm holding this long was not reset.
+HELD_MS = 25000
+RESTARTS = ("restarted", "restarted-gap", "killed", "killed-gap", "unkeyed-restarted", "unkeyed-killed")
+
+
+def restart(row):
+    """How long the view's session outlived its server's end; ok when it ended within 1 s and the fill whole within 5 s of the new server's start."""
+    ch, rec = row.get("change"), row.get("before")
+    if not isinstance(ch, dict) or not isinstance(rec, dict):
+        return {"error": "no server end or no before"}
+    state = rec["native"]["state"]
+    end = ch["serverEndMs"] - state["connectedEpochMs"]
+    up = ch.get("serverUpMs", ch["serverEndMs"]) - state["connectedEpochMs"]
+    sessions = state.get("sessions") or []
+    heard, why = min(((t, what) for t, what in sessions if t > end and what.startswith("view ended")), default=(None, None))
+    heard_ms = None if heard is None else round(heard - end)
+    return {"endAtMs": round(end), "upAtMs": round(up), "heardMs": heard_ms, "fillMs": state["fillMs"], "sessions": sessions,
+            "endedBy": why and why.removeprefix("view ended: ").removeprefix("connection lost: "),
+            "failed": state["failed"], "ended": state["ended"],
+            "ok": heard is not None and heard - up <= 1000 and state["fillMs"] is not None and state["fillMs"] - up <= 5000
+                  and not state["failed"] and state["ended"] is None}
+
+
 def passed(c):
     flat = [v for k, v in c.items() if isinstance(v, bool)] + [v["ok"] for v in c.values() if isinstance(v, dict) and "ok" in v]
     return "error" not in c and all(flat)
@@ -179,7 +202,7 @@ def main():
     out = Path(sys.argv[1])
     keep_as_png(out / "shots")
     rows = [json.loads(l) for l in (out / "rows.jsonl").read_text().splitlines() if l.strip()]
-    verdict, failures = [], 0
+    verdict, failures, held = [], 0, {}
     for row in rows:
         stem = str(out / "shots" / f"{row['runtime']}-{row['round']}-{row['visit']}")
         c = {m: mark_checks(row, m, stem) for m in ("before", "return")}
@@ -189,9 +212,14 @@ def main():
             c["serverEnd"] = server_end(row)
         if row["visit"] in EXACT_DOWN:
             c["exactDown"] = exact_down(row)
+        if row["visit"] in RESTARTS:
+            c["restart"] = restart(row)
         ok = {m: passed(v) for m, v in c.items()}
-        role = "mutant" if row["visit"] in ("opaque", "drop", "unwired", "dead-ask", "dial-awaited") else "trial"
-        if role == "trial":
+        role = "mutant" if row["visit"] in ("opaque", "drop", "unwired", "dead-ask", "dial-awaited") or row["visit"].startswith("unkeyed-") else "trial"
+        if row["visit"].startswith("unkeyed-"):
+            heard = c["restart"].get("heardMs")
+            state = "NOT RUN" if "error" in c["restart"] else "held" if heard is None or heard >= HELD_MS else "not held"
+        elif role == "trial":
             state = "passed" if all(ok.values()) else "FAILED"
         elif any("error" in x for x in ({"dead-ask": [c.get("serverEnd")], "dial-awaited": [c.get("exactDown")]}.get(row["visit"]) or c.values())):
             state = "NOT RUN"
@@ -201,9 +229,14 @@ def main():
                       "dial-awaited": lambda x: (x.get("longestStepMs") or 0) >= STEP_HELD_MS or not x.get("landedDuringDial", True)}[row["visit"]]
             state = "killed" if any(caught(x) for x in c.values()) else "SURVIVED"
         failures += state in ("FAILED", "NOT RUN", "SURVIVED")
+        held.setdefault(row["visit"], []).append(state == "held")
         verdict.append({"runtime": row["runtime"], "round": row["round"], "visit": row["visit"], "role": role, "state": state, "checks": c})
         failed = [f"{m}.{k}" for m, x in c.items() for k, v in x.items() if v is False or (isinstance(v, dict) and v.get("ok") is False)]
         print(f"{row['runtime']} {row['round']} {row['visit']}: {state}{' ' + ' '.join(failed) if failed else ''}")
+    for visit, rounds in held.items():
+        if visit.startswith("unkeyed-"):
+            print(f"{visit}: held {sum(rounds)} of {len(rounds)}: {'killed' if any(rounds) else 'SURVIVED'}")
+            failures += visit == "unkeyed-killed" and not any(rounds)
     (out / "verdict.json").write_text(json.dumps(verdict, indent=1, ensure_ascii=False))
     return 1 if failures else 0
 

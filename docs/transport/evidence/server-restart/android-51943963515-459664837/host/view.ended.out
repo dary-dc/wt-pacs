@@ -1,0 +1,172 @@
+# process start 1798287509780
+wt_url=https://127.0.0.1:4433/
+cert_sha256=0e92bd3eab4576793cfba4f3b938a6bfffe02e3fdbe5f843f9142f778e8c5852
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T12:18:29.782832Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T12:22:16.487197Z  INFO series_server: shutdown signal received
+# process android-36-1-restarted-gap 1798287736508
+wt_url=https://127.0.0.1:4433/
+cert_sha256=0e92bd3eab4576793cfba4f3b938a6bfffe02e3fdbe5f843f9142f778e8c5852
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T12:22:16.526580Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T12:22:28.976325Z  INFO series_server: shutdown signal received
+2026-12-26T12:22:28.976503Z  INFO series_server::transport::pipeline: session reads hits=39 misses=17 miss_rate=0.30357142857142855 fill_hits=39 fill_misses=17 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-26T12:22:28.976522Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=57885 cwnd=228329 sent=1745 lost=199 congestion_events=7 datagrams_tx=1744 sendmsg=190
+2026-12-26T12:22:28.976529Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+# process android-36-1-restarted-gap restarted 1798287751241
+wt_url=https://127.0.0.1:4433/
+cert_sha256=0e92bd3eab4576793cfba4f3b938a6bfffe02e3fdbe5f843f9142f778e8c5852
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T12:22:31.257479Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T12:24:00.392192Z  INFO series_server: shutdown signal received
+2026-12-26T12:24:00.392366Z  INFO series_server::transport::pipeline: session reads hits=34 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=34 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T12:24:00.392386Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=37009 cwnd=140963 sent=2036 lost=0 congestion_events=0 datagrams_tx=2036 sendmsg=368
+2026-12-26T12:24:00.392393Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+# process android-36-1-killed-gap 1798287840652
+wt_url=https://127.0.0.1:4433/
+cert_sha256=0e92bd3eab4576793cfba4f3b938a6bfffe02e3fdbe5f843f9142f778e8c5852
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T12:24:00.665581Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+# process android-36-1-killed-gap restarted 1798287849342
+wt_url=https://127.0.0.1:4433/
+cert_sha256=0e92bd3eab4576793cfba4f3b938a6bfffe02e3fdbe5f843f9142f778e8c5852
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T12:24:09.356137Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T12:24:09.899301Z DEBUG quinn_proto::endpoint: sending stateless reset for 8262049c125e8279 to [::ffff:127.0.0.1]:53249
+2026-12-26T12:24:09.902159Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T12:25:39.953868Z  INFO series_server: shutdown signal received
+2026-12-26T12:25:39.958240Z  INFO series_server::transport::pipeline: session reads hits=24 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=24 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T12:25:39.958272Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=49156 cwnd=226788 sent=1646 lost=187 congestion_events=4 datagrams_tx=1646 sendmsg=253
+2026-12-26T12:25:39.958279Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+# process android-36-2-killed-gap 1798287940215
+wt_url=https://127.0.0.1:4433/
+cert_sha256=0e92bd3eab4576793cfba4f3b938a6bfffe02e3fdbe5f843f9142f778e8c5852
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T12:25:40.227735Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+# process android-36-2-killed-gap restarted 1798287948824
+wt_url=https://127.0.0.1:4433/
+cert_sha256=0e92bd3eab4576793cfba4f3b938a6bfffe02e3fdbe5f843f9142f778e8c5852
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T12:25:48.839581Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T12:25:49.410251Z DEBUG quinn_proto::endpoint: sending stateless reset for a8ce3056fd673f58 to [::ffff:127.0.0.1]:36815
+2026-12-26T12:25:49.413147Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T12:27:23.572899Z  INFO series_server: shutdown signal received
+2026-12-26T12:27:23.573049Z  INFO series_server::transport::pipeline: session reads hits=20 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=20 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T12:27:23.573065Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=14478 cwnd=65050 sent=1238 lost=24 congestion_events=1 datagrams_tx=1238 sendmsg=267
+2026-12-26T12:27:23.573072Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+# process android-36-2-restarted-gap 1798288043834
+wt_url=https://127.0.0.1:4433/
+cert_sha256=0e92bd3eab4576793cfba4f3b938a6bfffe02e3fdbe5f843f9142f778e8c5852
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T12:27:23.846532Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T12:27:30.044361Z  INFO series_server: shutdown signal received
+2026-12-26T12:27:30.044636Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-26T12:27:30.044656Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=57027 cwnd=178402 sent=2760 lost=205 congestion_events=11 datagrams_tx=2759 sendmsg=327
+2026-12-26T12:27:30.044663Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+# process android-36-2-restarted-gap restarted 1798288052307
+wt_url=https://127.0.0.1:4433/
+cert_sha256=0e92bd3eab4576793cfba4f3b938a6bfffe02e3fdbe5f843f9142f778e8c5852
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T12:27:32.311241Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T12:27:33.008212Z DEBUG quinn_proto::endpoint: sending stateless reset for dea668e9ed36949a to [::ffff:127.0.0.1]:59133
+2026-12-26T12:29:06.843200Z  INFO series_server: shutdown signal received
+2026-12-26T12:29:06.843389Z  INFO series_server::transport::pipeline: session reads hits=15 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=15 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T12:29:06.843408Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=45814 cwnd=121561 sent=938 lost=12 congestion_events=1 datagrams_tx=938 sendmsg=186
+2026-12-26T12:29:06.843415Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+# process android-36-3-restarted-gap 1798288147100
+wt_url=https://127.0.0.1:4433/
+cert_sha256=0e92bd3eab4576793cfba4f3b938a6bfffe02e3fdbe5f843f9142f778e8c5852
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T12:29:07.112449Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T12:29:13.294654Z  INFO series_server: shutdown signal received
+2026-12-26T12:29:13.294801Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-26T12:29:13.294818Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=28466 cwnd=185174 sent=2624 lost=192 congestion_events=9 datagrams_tx=2623 sendmsg=358
+2026-12-26T12:29:13.294825Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+# process android-36-3-restarted-gap restarted 1798288155573
+wt_url=https://127.0.0.1:4433/
+cert_sha256=0e92bd3eab4576793cfba4f3b938a6bfffe02e3fdbe5f843f9142f778e8c5852
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T12:29:15.587556Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T12:29:15.788474Z DEBUG quinn_proto::endpoint: sending stateless reset for 3803a736d13602c8 to [::ffff:127.0.0.1]:45050
+2026-12-26T12:29:15.788798Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T12:30:50.191852Z  INFO series_server: shutdown signal received
+2026-12-26T12:30:50.192094Z  INFO series_server::transport::pipeline: session reads hits=18 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=18 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T12:30:50.192142Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=41085 cwnd=96027 sent=1090 lost=0 congestion_events=0 datagrams_tx=1090 sendmsg=237
+2026-12-26T12:30:50.192148Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+# process android-36-3-killed-gap 1798288250460
+wt_url=https://127.0.0.1:4433/
+cert_sha256=0e92bd3eab4576793cfba4f3b938a6bfffe02e3fdbe5f843f9142f778e8c5852
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T12:30:50.476561Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd

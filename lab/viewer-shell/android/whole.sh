@@ -3,6 +3,7 @@
 # the painter's read-back at each mark to OUT/shots/, the verdict to OUT/verdict.json.
 #   lab/viewer-shell/android/whole.sh VIEW.sbnd VIEW.metadata.json EXACT.sbnd EXACT.metadata.json REV LABEL
 # adb on PATH; GRADLE= the gradle command; NDK= the Android NDK; BUILD= decode.sh's build; series-server built
+# VISITS= a list of server-restart visits, run alone in a seeded order each round; UNKEYED= the unkeyed.patch server build
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
@@ -19,12 +20,15 @@ mkdir -p "$OUT/shots" "$OUT/build/jni/x86_64" "$OUT/logs" "$OUT/host"
 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout "$OUT/host/key.pem" -out "$OUT/host/cert.pem" -days 2 -nodes \
   -subj '/CN=localhost' -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1,IP:10.0.2.2' 2>/dev/null
 HASH="$(openssl x509 -in "$OUT/host/cert.pem" -outform DER | openssl dgst -sha256 | awk '{print $NF}')"
-declare -A SERVED
+declare -A SERVED SERVED_BY
 trap 'kill "${SERVED[@]}" 2>/dev/null || true' EXIT
 serve_series() {
-  local name=$1 sbnd=$2 port=$3
-  NO_COLOR=1 "$ROOT/target/release/series-server" --port "$port" --series "$sbnd" --raw-quic --cert-pem "$OUT/host/cert.pem" \
-    --key-pem "$OUT/host/key.pem" >"$OUT/host/$name.out" 2>>"$OUT/host/$name.log" &
+  local name=$1 sbnd=$2 port=$3 bin=${4:-$ROOT/target/release/series-server}
+  [[ ! -f $OUT/host/$name.out ]] || cat "$OUT/host/$name.out" >>"$OUT/host/$name.ended.out"
+  SERVED_BY[$name]=$bin
+  echo "# process ${STEM:-start} $(date +%s%3N)" >"$OUT/host/$name.out"
+  NO_COLOR=1 RUST_LOG=quinn_proto::endpoint=debug "$bin" --port "$port" --series "$sbnd" --raw-quic --cert-pem "$OUT/host/cert.pem" \
+    --key-pem "$OUT/host/key.pem" >>"$OUT/host/$name.out" 2>>"$OUT/host/$name.log" &
   SERVED[$name]=$!
   until grep -q '^cert_sha256=' "$OUT/host/$name.out"; do kill -0 "${SERVED[$name]}" || { cat "$OUT/host/$name.log"; exit 1; }; sleep 0.2; done
 }
@@ -97,9 +101,16 @@ visit() {
   local round=$1 name=$2 page=$3 before back change=null start=$(date +%s)
   shift 3
   local stem="$LABEL-$round-$name"
+  STEM=$stem
   kill -0 "${SERVED[exact]}" 2>/dev/null || serve_series exact "$EXACT" "$EXACT_PORT"
   adb shell svc wifi enable
   adb shell am force-stop "$PKG"
+  local by="$ROOT/target/release/series-server"
+  [[ $name != unkeyed-* ]] || by=${UNKEYED:?}
+  if [[ -n ${VISITS:-} || ${SERVED_BY[view]} != "$by" ]]; then
+    kill -TERM "${SERVED[view]}" && wait "${SERVED[view]}" || true
+    serve_series view "$VIEW" "$VIEW_PORT" "$by"
+  fi
   clear_dialogs
   adb shell run-as "$PKG" sh -c "'rm -f files/*'" || true
   adb logcat -c || true
@@ -113,13 +124,15 @@ visit() {
     adb shell svc wifi disable
     sleep 3
     change=$(printf '{"filling": %s, "wifiOffMs": %s, "before": "%s", "after": "%s"}' "$filling" "$off" "$was" "$(default_network)")
-  elif [[ $name == ended || $name == dead-ask ]]; then
-    local filling at
+  elif [[ $name == ended || $name == dead-ask || $name == restarted* || $name == killed* || $name == unkeyed-* ]]; then
+    local filling at up
     filling=$(wait_for filling 240 0.2)
     at=$(adb shell date +%s%3N | tr -d '\r')
-    kill -TERM "${SERVED[view]}" && wait "${SERVED[view]}" || true
-    serve_series view "$VIEW" "$VIEW_PORT"
-    change=$(printf '{"filling": %s, "serverEndMs": %s}' "$filling" "$at")
+    kill "-$([[ $name == *killed* ]] && echo KILL || echo TERM)" "${SERVED[view]}" && wait "${SERVED[view]}" || true
+    [[ $name != *-gap ]] || sleep 2
+    STEM="$stem restarted" serve_series view "$VIEW" "$VIEW_PORT" "${SERVED_BY[view]}"
+    up=$(adb shell date +%s%3N | tr -d '\r')
+    change=$(printf '{"filling": %s, "serverEndMs": %s, "serverUpMs": %s}' "$filling" "$at" "$up")
   elif [[ $name == exact-down || $name == dial-awaited ]]; then
     local down at
     down=$(wait_for exactdown 420 0.2)
@@ -151,25 +164,33 @@ visit() {
   echo "$stem: $(head -c 160 <<<"$before")"
 }
 
-for round in $(seq "$ROUNDS"); do
-  visit "$round" whole ""
-  visit "$round" on-demand "&preset=on-demand"
-  visit "$round" change "&change=1"
-  visit "$round" ended "&ended=1"
-  visit "$round" exact-down "&preset=on-demand&exactdown=1"
-  adb install -r "$OUT/build/dial-awaited.apk" >/dev/null
-  visit "$round" dial-awaited "&preset=on-demand&exactdown=1"
-  adb install -r "$OUT/build/fix.apk" >/dev/null
-  if [[ $round == 1 ]]; then
-    visit "$round" opaque "" --ez opaque true
-    visit "$round" drop "" --ei drop 3
-    visit "$round" unwired "&change=1" --ez unwired true
-  fi
-done
-git -C "$ROOT" apply "$HERE/../whole/dead-ask.patch"
-install_app
-visit 1 dead-ask "&ended=1"
-git -C "$ROOT" apply -R "$HERE/../whole/dead-ask.patch"
+if [[ -n ${VISITS:-} ]]; then
+  for round in $(seq "$ROUNDS"); do
+    order=$(python3 -c 'import random, sys; v = sys.argv[2:]; random.Random(sys.argv[1]).shuffle(v); print(*v)' "restart-$round" $VISITS)
+    echo "round $round: $order"
+    for name in $order; do visit "$round" "$name" "&ended=1"; done
+  done
+else
+  for round in $(seq "$ROUNDS"); do
+    visit "$round" whole ""
+    visit "$round" on-demand "&preset=on-demand"
+    visit "$round" change "&change=1"
+    visit "$round" ended "&ended=1"
+    visit "$round" exact-down "&preset=on-demand&exactdown=1"
+    adb install -r "$OUT/build/dial-awaited.apk" >/dev/null
+    visit "$round" dial-awaited "&preset=on-demand&exactdown=1"
+    adb install -r "$OUT/build/fix.apk" >/dev/null
+    if [[ $round == 1 ]]; then
+      visit "$round" opaque "" --ez opaque true
+      visit "$round" drop "" --ei drop 3
+      visit "$round" unwired "&change=1" --ez unwired true
+    fi
+  done
+  git -C "$ROOT" apply "$HERE/../whole/dead-ask.patch"
+  install_app
+  visit 1 dead-ask "&ended=1"
+  git -C "$ROOT" apply -R "$HERE/../whole/dead-ask.patch"
+fi
 cp "$SITE/index.diff" "$SITE.files" "$OUT/" 2>/dev/null || true
 status=0
 python3 -I "$HERE/../whole/verdict.py" "$OUT" || status=$?
