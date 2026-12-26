@@ -4,6 +4,7 @@
 
 use anyhow::{Context, Result};
 use frame_envelope::{envelope_len, FRAME_HEAD_LEN, INDEX_LEN};
+use futures_util::stream::SplitSink;
 use futures_util::{SinkExt, StreamExt};
 use native_client::transport::ALPN;
 use std::collections::HashSet;
@@ -11,7 +12,7 @@ use std::net::SocketAddr;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tokio::net::{TcpListener, TcpStream};
-use tokio::sync::{mpsc, watch};
+use tokio::sync::watch;
 use tokio_tungstenite::tungstenite::handshake::server::{ErrorResponse, Request, Response};
 use tokio_tungstenite::tungstenite::{http, Message};
 use tokio_tungstenite::WebSocketStream;
@@ -284,24 +285,10 @@ async fn over_quic(
     if let Some(json) = ask.as_deref().and_then(opening_ask) {
         control_tx.write_all(&fod_framed(&json)).await?;
     }
-    let (mut ws_tx, mut ws_rx) = page.split();
-    let (to_page, mut outbox) = mpsc::channel::<(Forwarded, Vec<Message>)>(64);
-
-    tokio::spawn(server_fod(control_rx, to_page.clone()));
-    tokio::spawn(media(session, connection.clone(), to_page));
-    let writer = tokio::spawn(async move {
-        while let Some((what, messages)) = outbox.recv().await {
-            for message in messages {
-                if ws_tx.feed(message).await.is_err() {
-                    return note(session, format_args!("to the page failed: {what}"));
-                }
-            }
-            if ws_tx.flush().await.is_err() {
-                return note(session, format_args!("to the page failed: {what}"));
-            }
-            note(session, format_args!("to the page: {what}"));
-        }
-    });
+    let (ws_tx, mut ws_rx) = page.split();
+    let to_page: ToPage = Arc::new(tokio::sync::Mutex::new(ws_tx));
+    let fod = tokio::spawn(server_fod(session, control_rx, to_page.clone()));
+    let media = tokio::spawn(media(session, connection.clone(), to_page));
 
     let from_page = async {
         while let Some(message) = ws_rx.next().await {
@@ -321,7 +308,8 @@ async fn over_quic(
         ended = from_page => ended,
         lost = connection.closed() => Err(anyhow::anyhow!("connection lost: {lost}")),
     };
-    writer.abort();
+    fod.abort();
+    media.abort();
     ended
 }
 
@@ -350,26 +338,11 @@ fn opening_ask(field: &str) -> Option<String> {
     }
 }
 
-/// What one item of the page's outbox carries, as the relay's log names it.
-enum Forwarded {
-    Fod(String),
-    Frame(u32),
-}
-
-impl std::fmt::Display for Forwarded {
-    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        match self {
-            Forwarded::Fod(json) => write!(f, "{json}"),
-            Forwarded::Frame(i) => write!(f, "frame {i}"),
-        }
-    }
-}
+/// The page's socket; a holder writes one FoD message or one whole envelope, so two never interleave.
+type ToPage = Arc<tokio::sync::Mutex<SplitSink<WebSocketStream<TcpStream>, Message>>>;
 
 /// `[4B LE len][JSON]` on the control stream, one text message each.
-async fn server_fod(
-    mut rx: quinn::RecvStream,
-    to_page: mpsc::Sender<(Forwarded, Vec<Message>)>,
-) -> Result<()> {
+async fn server_fod(session: u64, mut rx: quinn::RecvStream, to_page: ToPage) -> Result<()> {
     loop {
         let mut len = [0u8; 4];
         rx.read_exact(&mut len).await?;
@@ -379,50 +352,50 @@ async fn server_fod(
         rx.read_exact(&mut body).await?;
         let json = String::from_utf8(body)?;
         to_page
-            .send((Forwarded::Fod(json.clone()), vec![Message::text(json)]))
+            .lock()
+            .await
+            .send(Message::text(json.clone()))
             .await?;
+        note(session, format_args!("to the page: {json}"));
     }
 }
 
-/// Each uni read on its own; an envelope goes to the writer as one item, so two never interleave on the one socket.
-async fn media(
-    session: u64,
-    connection: quinn::Connection,
-    to_page: mpsc::Sender<(Forwarded, Vec<Message>)>,
-) {
+async fn media(session: u64, connection: quinn::Connection, to_page: ToPage) {
     while let Ok(mut uni) = connection.accept_uni().await {
         note(session, format_args!("from the server: a stream"));
         let to_page = to_page.clone();
         tokio::spawn(async move {
-            while let Ok(envelope) = read_envelope(&mut uni).await {
-                let index =
-                    u32::from_be_bytes(envelope[4..FRAME_HEAD_LEN].try_into().unwrap_or_default());
-                note(session, format_args!("from the server: frame {index}"));
-                let messages = envelope
-                    .chunks(MESSAGE_BYTES)
-                    .map(|c| Message::binary(c.to_vec()))
-                    .collect();
-                if to_page
-                    .send((Forwarded::Frame(index), messages))
-                    .await
-                    .is_err()
-                {
-                    return;
-                }
-            }
+            while let Ok(()) = forward_envelope(session, &mut uni, &to_page).await {}
         });
     }
 }
 
-/// Errs at a clean end too: the stream is done either way.
-async fn read_envelope(uni: &mut quinn::RecvStream) -> Result<Vec<u8>> {
+/// Each read goes to the page as it lands. Errs at a clean end too: the stream is done either way.
+async fn forward_envelope(
+    session: u64,
+    uni: &mut quinn::RecvStream,
+    to_page: &ToPage,
+) -> Result<()> {
     let mut head = [0u8; FRAME_HEAD_LEN];
     uni.read_exact(&mut head).await?;
     let len = envelope_len(head[..4].try_into()?).map_err(anyhow::Error::msg)?;
-    let mut envelope = head.to_vec();
-    envelope.resize(FRAME_HEAD_LEN + len - INDEX_LEN, 0);
-    uni.read_exact(&mut envelope[FRAME_HEAD_LEN..]).await?;
-    Ok(envelope)
+    let index = u32::from_be_bytes(head[4..].try_into()?);
+    let mut page = to_page.lock().await;
+    page.send(Message::binary(head.to_vec())).await?;
+    let mut left = len - INDEX_LEN;
+    while left > 0 {
+        let chunk = uni
+            .read_chunk(left.min(MESSAGE_BYTES), true)
+            .await?
+            .context("the frame's stream ended inside its envelope")?;
+        left -= chunk.bytes.len();
+        if left == 0 {
+            note(session, format_args!("from the server: frame {index}"));
+        }
+        page.send(Message::binary(chunk.bytes)).await?;
+    }
+    note(session, format_args!("to the page: frame {index}"));
+    Ok(())
 }
 
 #[cfg(target_os = "android")]
@@ -430,7 +403,8 @@ mod android;
 
 #[cfg(test)]
 mod tests {
-    use super::opening_ask;
+    use super::*;
+    use tokio::sync::oneshot;
 
     /// The two opening asks the server reads become the FoD messages it would read in their place; anything else, none.
     #[test]
@@ -446,5 +420,139 @@ mod tests {
         assert_eq!(opening_ask("ask=fill:a-3"), None);
         assert_eq!(opening_ask("ask=whole"), None);
         assert_eq!(opening_ask("other=1"), None);
+    }
+
+    fn quic_server() -> (quinn::ServerConfig, [u8; 32]) {
+        let _ = rustls::crypto::ring::default_provider().install_default();
+        let now = time::OffsetDateTime::now_utc();
+        let key_pair = rcgen::KeyPair::generate_for(&rcgen::PKCS_ECDSA_P256_SHA256).unwrap();
+        let mut params = rcgen::CertificateParams::new(vec!["localhost".into()]).unwrap();
+        params.not_before = now - time::Duration::hours(1);
+        params.not_after = now + time::Duration::days(7);
+        let der = rustls::pki_types::CertificateDer::from(
+            params.self_signed(&key_pair).unwrap().der().to_vec(),
+        );
+        let pin = ring::digest::digest(&ring::digest::SHA256, &der)
+            .as_ref()
+            .try_into()
+            .unwrap();
+        let key = rustls::pki_types::PrivateKeyDer::try_from(key_pair.serialize_der()).unwrap();
+        let mut tls = rustls::ServerConfig::builder()
+            .with_no_client_auth()
+            .with_single_cert(vec![der], key)
+            .unwrap();
+        tls.alpn_protocols = vec![ALPN.to_vec()];
+        let quic = quinn::crypto::rustls::QuicServerConfig::try_from(tls).unwrap();
+        (quinn::ServerConfig::with_crypto(Arc::new(quic)), pin)
+    }
+
+    fn envelope(index: u32, len: u32) -> Vec<u8> {
+        let mut envelope = frame_envelope::frame_head(index, len).to_vec();
+        envelope.extend((0..len).map(|i| (i ^ index) as u8));
+        envelope
+    }
+
+    /// The relay in front of `serve`, which is given the server's side of the relay's one connection; the page asks
+    /// for frame 0 and reads until it has `want` bytes, telling `serve` once its first message is in.
+    fn through_the_relay<S, F>(serve: S, want: usize) -> Vec<u8>
+    where
+        S: FnOnce(quinn::Connection, oneshot::Receiver<()>) -> F + Send + 'static,
+        F: std::future::Future<Output = ()> + Send,
+    {
+        let (config, pin) = quic_server();
+        let runtime = tokio::runtime::Runtime::new().unwrap();
+        let server = runtime
+            .block_on(async { quinn::Endpoint::server(config, "127.0.0.1:0".parse().unwrap()) })
+            .unwrap();
+        let server_at = server.local_addr().unwrap();
+        let (first_in, first_seen) = oneshot::channel::<()>();
+        let serving = runtime.spawn(async move {
+            let connection = server.accept().await.unwrap().await.unwrap();
+            let _control = connection.accept_bi().await.unwrap();
+            serve(connection.clone(), first_seen).await;
+            connection.closed().await;
+        });
+        let relay = Relay::start(
+            &format!("https://{server_at}"),
+            Some(pin),
+            "127.0.0.1:0",
+            "k".into(),
+            0,
+        )
+        .unwrap();
+        let port = relay.port();
+        let received = runtime.block_on(async move {
+            let tcp = TcpStream::connect(("127.0.0.1", port)).await.unwrap();
+            let url = format!("ws://127.0.0.1:{port}/?key=k&ask=frame:0");
+            let (mut page, _) = tokio_tungstenite::client_async(url, tcp).await.unwrap();
+            let mut received = next_bytes(&mut page)
+                .await
+                .expect("the page's first message");
+            first_in.send(()).unwrap();
+            while received.len() < want {
+                received.extend(
+                    next_bytes(&mut page)
+                        .await
+                        .expect("the page's next message"),
+                );
+            }
+            received
+        });
+        relay.stop();
+        serving.abort();
+        received
+    }
+
+    async fn next_bytes(page: &mut WebSocketStream<TcpStream>) -> Option<Vec<u8>> {
+        let message = tokio::time::timeout(Duration::from_secs(5), page.next())
+            .await
+            .ok()??;
+        Some(message.ok()?.into_data().to_vec())
+    }
+
+    /// The page has frame 0's head and first read while the server still holds the rest of its envelope.
+    #[test]
+    fn the_page_has_a_frames_first_bytes_before_its_last_is_sent() {
+        let frame = envelope(0, 200_000);
+        let sent = frame.clone();
+        let received = through_the_relay(
+            |connection, first_seen| async move {
+                let mut uni = connection.open_uni().await.unwrap();
+                uni.write_all(&sent[..FRAME_HEAD_LEN + 1000]).await.unwrap();
+                first_seen.await.unwrap();
+                uni.write_all(&sent[FRAME_HEAD_LEN + 1000..]).await.unwrap();
+                uni.finish().unwrap();
+            },
+            frame.len(),
+        );
+        assert!(
+            received == frame,
+            "the envelope's bytes, joined, as the server sent them"
+        );
+    }
+
+    /// A second stream that lands whole while the first is mid-envelope reaches the page after the first's last byte.
+    #[test]
+    fn two_streams_envelopes_never_interleave_on_the_page() {
+        let (first, second) = (envelope(0, 200_000), envelope(1, 50_000));
+        let (a, b) = (first.clone(), second.clone());
+        let received = through_the_relay(
+            |connection, first_seen| async move {
+                let mut one = connection.open_uni().await.unwrap();
+                one.write_all(&a[..FRAME_HEAD_LEN + 1000]).await.unwrap();
+                first_seen.await.unwrap();
+                let mut two = connection.open_uni().await.unwrap();
+                two.write_all(&b).await.unwrap();
+                two.finish().unwrap();
+                tokio::time::sleep(Duration::from_millis(200)).await;
+                one.write_all(&a[FRAME_HEAD_LEN + 1000..]).await.unwrap();
+                one.finish().unwrap();
+            },
+            first.len() + second.len(),
+        );
+        assert!(
+            received == [first, second].concat(),
+            "the first envelope whole, then the second"
+        );
     }
 }
