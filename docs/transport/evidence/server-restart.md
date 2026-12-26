@@ -251,7 +251,9 @@ after the fill, and with the keep-alive it would stay open. On a phone the radio
 long as a view is open (*theory, not measured*).
 
 **Verdict** (scope: the native client in one Android emulator on loopback, the server SIGKILLed mid-fill and restarted
-on the same port and key file 2 s later, no ask after it, behaviour not time): yes. The old session ended at the first
+on the same port and key file 2 s later, no ask after it, behaviour not time): yes. *Corrected 2026-12-26 by the
+SIGTERM gap runs below:* the same arm, unchanged, ended within 1 s of the new server in 1 of 6 rounds there and held
+about 30 s in 3; the 3 of 3 here was this run's, not the arm's. The keep-alive is now applied. The old session ended at the first
 packet that reached the new server, 0.1 to 0.6 s after it was up, and the fill was whole within 3.7 s of the end, in
 3 of 3 rounds. The prediction (theory: nothing sent, the 30 s back) is refuted for this arm, so the keep-alive is not
 applied here. The verdict above stands with the gap in its scope. Not reached: a client with nothing unacknowledged
@@ -289,3 +291,68 @@ old process's 250 ms, before the gap's end), so this run most likely judges noth
 about 30 s with no packet at the new server: the old process acknowledged the client's last packets in its 250 ms,
 leaving nothing to probe (the restart test with 200 ms of quiet above, 3 of 3). `killed-gap` passes 3 of 3 as before.
 *Refuted* if a `restarted-gap` round whose close is lost ends within 1 s of the new server's start.
+
+## Results: a SIGTERM restart with a gap (*measured*, behaviour only, 2026-12-26)
+
+Three runs of the protocol above (pushed at `484a3097a`, before the first), the fixture above, every visit on its own
+fresh server. Two without the keep-alive: CI 51940082385 at `719339d7f` and CI 51941319830 at `fa1216734` (the second
+differs only in `endedBy`'s reporting; in both, `endedBy` is read from the rows by `fa1216734`'s `verdict.py`). One with
+[`keep-alive.patch`](server-restart/keep-alive.patch) applied: CI 51943963515 at `459664837`. Rows, verdicts and every
+server process's log: [`android-51940082385-719339d7f/`](server-restart/android-51940082385-719339d7f/),
+[`android-51941319830-fa1216734/`](server-restart/android-51941319830-fa1216734/),
+[`android-51943963515-459664837/`](server-restart/android-51943963515-459664837/). Times are the session's end and the
+fill's end after `serverUpMs`, the emulator's clock (that start is read up to about 0.3 s late); the restarted server's
+first reset is on the host clock from its `ready` line.
+
+| run | round | arm | the session ended by | its end after the new server's start | the fill whole after it | the restarted server |
+| --- | --- | --- | --- | --- | --- | --- |
+| no keep-alive, 1 | 1 | restarted-gap | timed out | 27.5 s | 27.9 s | no packet |
+| no keep-alive, 1 | 1 | killed-gap | reset by peer | 1.42 s | 1.9 s | reset at 1659 ms |
+| no keep-alive, 1 | 2 | killed-gap | timed out | 27.8 s | 28.2 s | no packet |
+| no keep-alive, 1 | 2 | restarted-gap | closed by peer | before it | 2.5 s | — |
+| no keep-alive, 1 | 3 | restarted-gap | closed by peer | before it | 2.7 s | — |
+| no keep-alive, 1 | 3 | killed-gap | reset by peer | before it (read late) | 0.6 s | reset at 129 ms |
+| no keep-alive, 2 | 1 | restarted-gap | timed out | 27.5 s | 28.2 s | no packet |
+| no keep-alive, 2 | 1 | killed-gap | timed out | 27.9 s | 28.6 s | no packet |
+| no keep-alive, 2 | 2 | killed-gap | timed out | 27.7 s | 28.5 s | no packet |
+| no keep-alive, 2 | 2 | restarted-gap | closed by peer | before it | 2.0 s | — |
+| no keep-alive, 2 | 3 | restarted-gap | closed by peer | before it | 2.8 s | — |
+| no keep-alive, 2 | 3 | killed-gap | reset by peer | 1.99 s | 2.7 s | reset at 2249 ms |
+| keep-alive | 1 | restarted-gap | closed by peer | before it | 3.7 s | — |
+| keep-alive | 1 | killed-gap | reset by peer | 0.28 s | 1.9 s | reset at 543 ms |
+| keep-alive | 2 | killed-gap | reset by peer | 0.32 s | 2.0 s | reset at 571 ms |
+| keep-alive | 2 | restarted-gap | reset by peer | 0.43 s | 1.6 s | reset at 697 ms |
+| keep-alive | 3 | restarted-gap | reset by peer | before it (read late) | 1.4 s | reset at 201 ms |
+| keep-alive | 3 | killed-gap | reset by peer | 0.37 s | 2.8 s | reset at 578 ms |
+
+* *The lost close:* the close was lost in 2 of 6 `restarted-gap` rounds without the keep-alive; both held until the
+  idle timeout, and their new server got no packet. With it, lost in 2 of 3; both reset within 0.5 s of the new server.
+  The prediction that loopback would hear every close is refuted (it was lost in 4 of 9); the 30 s it predicted for a
+  lost close holds, 2 of 2.
+* *The control:* `killed-gap` without the keep-alive held about 30 s in 3 of 6 rounds, reset 1.4 and 2.0 s after the
+  new server in 2, and within 1 s in 1: the gap run's 3 of 3 above did not repeat. With it, 3 of 3 within 0.4 s.
+* With the keep-alive no redialled session's server logged `timed out`: every view's session stayed open until its server
+  was stopped, as priced below. Every check but these passed, except `before.step` (and `before.scroll` once), the
+  page's known visit fault, in 3 rounds; the run's exit is 1 for those and for the held rounds.
+
+*Price* (bytes *measured* above, the rest *derived* from quinn sending one ping each interval on an idle session, not
+measured): a ping is 38 B up and its ACK 35 B down, so about 73 B per interval. At 1 s: 73 B/s, a reset within about
+1 s of the new server. At 5 s: about 15 B/s, within about 5 s. At 10 s: about 7 B/s, within about 10 s. At 15 s, half
+the idle timeout: about 5 B/s, within 15 s. Each interval also keeps a view's session open as long as the view is, where
+today it ends 30 s after its fill; on a phone the radio wakes once each interval (*theory, not measured*), which a
+longer interval eases and none removes. The 1 s applied is the one measured; another is a one-constant change.
+
+**Verdict** (scope: the native client in one Android emulator on loopback, the server ended by SIGTERM or SIGKILL
+mid-fill and restarted on the same port and key file 2 s later, no ask after it, behaviour not time): yes, without the
+keep-alive a SIGTERM restart whose close is lost leaves the view's fill waiting about 30 s, 2 of 2 such rounds, and a
+SIGKILL with a gap does in 3 of 6. With quinn's keep-alive at 1 s on the native client every round, 6 of 6, ended at
+its close or within 0.5 s of the new server and the fill was whole within 3.7 s of it. Not measured: any interval but 1 s, a
+phone's radio or battery, a real network's loss of the close, the page in a browser (its own row).
+
+*For the owner, in plain words:* the narrow case was not narrow. Without a ping, when the server was stopped or killed
+and came back 2 seconds later, the phone often had nothing left to send, so it never learned the old connection was
+gone: it waited 30 seconds in 5 of 12 rounds. With the phone pinging once a second, every round reconnected within
+half a second of the new server. The ping is now in the native client. Its price is about 70 bytes a second each way
+while a view is open, and the view's connection then stays open instead of closing 30 seconds after the download. On
+a phone that means the radio wakes every second while a view is open (not measured). A ping every 5 or 10 seconds would
+cost less and recover within 5 or 10 seconds; which interval to keep is your choice.

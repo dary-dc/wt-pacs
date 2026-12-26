@@ -53,8 +53,9 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   dialled again at the system's news, 30 s to under 0.5 s on the emulator (CI 51840469224); owed: iOS on a device. Its
   second fix (2026-12-26): `claude/under-page-whole-fix-2` (draft PR 947), a failed ask dials again; shown by reading, its
   mutant not caught (CI 51870236459); owed: its blind review. A server's restart (12-26): draft PR 956 into
-  it, QUIC keys from the TLS key: reset at the next packet, also after a 2 s gap; a client with nothing
-  unacked still waits 30 s ([`server-restart.md`](../transport/evidence/server-restart.md)); owed: its review.
+  it, QUIC keys from the TLS key: reset at the next packet; with a 2 s gap a quiet client waited 30 s in 5 of 12
+  rounds, 0 of 6 with the native client's 1 s keep-alive, now applied (CI 51943963515)
+  ([`server-restart.md`](../transport/evidence/server-restart.md)); owed: its review, the interval the owner's.
 * **The app shell probe** (`lab/devices/app-shell-probe/`, #584 in #601): isolation, a streamed app response and every
   local link timed against the local link study's §5 checks. On an Android 16 emulator in CI, behaviour only (#618,
   [`app-shell-emulator.md`](../native/evidence/app-shell-emulator.md)): the echo now binds `127.0.0.1`; the first two
@@ -124,7 +125,8 @@ Whether and when to resume: paused 2026-11-15, the web's mobile options explored
 which the native planes rank first on phones (`claude/hw10-routes:docs/decode/hardware-10bit.md`, #392).
 Any merge, close or removal (the lab settings, the crate, #277, #278, #211); [`../native/README.md`](../native/README.md)
 §7's open decisions (the cache's policy, the intended use with a regulatory specialist, distribution); a toolkit or a
-transport choice; the crate's workspace membership.
+transport choice; the crate's workspace membership. The native client's keep-alive interval (1 s applied; 5 or 10 s cost less and recover later,
+[`server-restart.md`](../transport/evidence/server-restart.md) §Results: a SIGTERM restart with a gap).
 
 ## Pointers
 
