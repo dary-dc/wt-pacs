@@ -16,6 +16,7 @@ End: "ready to merge: branch, commit", or fix rows + reviews appended to the que
 
 ## Resume
 
+2026-12-26 03:28 UTC: 03:41 UTC: plan pushed; rows recomputed (all page numbers match). Finding: every stalled quinn fill is an arm at --peer-ack-every 10 (Linux, macOS); ack2 none. Next: lever test + a mutant in /tmp/claude-0/rev (cargo test -p series-server --features lab-levers peer_ack_every), run.py Chrome flags, workflow, result.
 2026-12-26 03:28 UTC: 03:40 UTC: plan pushed; rows recomputed (all page numbers match). Finding: every stalled quinn fill is an arm at --peer-ack-every 10 (Linux and macOS); ack2 has none. Next: rerun lever test + a mutant in /tmp/claude-0/rev (cargo test -p series-server --features lab-levers peer_ack_every), read run.py Chrome flags, workflow, then result.
 2026-12-26 03:27 UTC: claimed. Next: the brief.
 
