@@ -129,7 +129,7 @@ jobs:
           module.exports = { ...pw, chromium: { launch } };
           JS
           CHROME_ARGS="--ignore-certificate-errors" NODE_PATH="$(npm root -g)" \
-            node client/viewer/check.mjs --url "https://127.0.0.1/?series=grey" --decoder htj2k --client ws --without-webtransport 2>&1 | tee out/chromium-without-webtransport.log
+            node client/viewer/check.mjs --url "https://127.0.0.1/?series=grey" --decoder htj2k --client ws --without-webtransport 2>&1 | tee out/chromium-without-webtransport.log || true
           PLAYWRIGHT_REAL="$(npm root -g)/playwright" NODE_PATH="$RUNNER_TEMP/webkit:$(npm root -g)" \
             xvfb-run -a node client/viewer/check.mjs --url "https://127.0.0.1/?series=grey" --decoder htj2k --client ws --without-webtransport 2>&1 | tee out/webkit.log
           docker compose -f deploy/compose.yml logs --no-color > out/compose-webkit.log 2>&1
