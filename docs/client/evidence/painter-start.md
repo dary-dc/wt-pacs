@@ -43,4 +43,17 @@ on the fill.
 
 ## Results
 
-*To come from the run; the raw rows land beside the workflow's artifact in the work ledger.*
+*Measured 2026-12-26*, GitHub run 51942971326 on one `ubuntu-24.04` runner (4 vCPUs, AMD EPYC 7763), the protocol
+as written; 15 rounds, 60 rows, none missing. Medians, with the 4th and 12th of 15 in brackets, ms:
+
+| | parent | change | change / parent | change slower |
+| --- | --- | --- | --- | --- |
+| cold, first picture | 191 [185, 202] | 189 [183, 199] | 0.990 | 7 of 15 |
+| cold, fill | 1 728 [1 716, 1 795] | 1 729 [1 702, 1 804] | 1.001 | 6 of 15 |
+| reopen, first picture | 183 [179, 193] | 193 [171, 197] | 1.055 | 9 of 15 |
+| reopen, fill | 1 135 [1 116, 1 157] | 1 137 [1 119, 1 152] | 1.002 | 6 of 15 |
+
+**Verdict: a tie, as predicted; no slowdown, so the direct call stays.** No cell is past 10 % or slower in 12 of 15;
+the reopen's first picture, +5.5 % in median, is slower in 9 of 15, inside the arms' spread. *Scope:* the limits above:
+one 600-frame 512² series, loopback, one runner's CPU and GL, headless Chromium, the default preset. Raw rows:
+`claude/work-ledger:docs/queue/CLEAN-UPS-OF-THREE/run-51942971326/`.
