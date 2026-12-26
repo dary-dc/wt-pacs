@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 15:44 UTC
-heartbeat: 2026-12-26 15:56 UTC
+heartbeat: 2026-12-26 16:03 UTC
 by: 81FnQxoA
-outputs: claude/list-every-gesture aeb8634e5, PR 951 (draft)
+outputs: claude/list-every-gesture 20ae1b2e4, PR 951 (draft)
 
 ## Resume
 
+2026-12-26 16:03 UTC: 2026-12-26 16:14 UTC: TURN-CLOCK 15/24 rows pushed (20ae1b2e4). Next as below.
 2026-12-26 15:56 UTC: 2026-12-26 16:06 UTC: TURN-CLOCK 8/24 rows pushed (aeb8634e5). Next as below.
 2026-12-26 15:52 UTC: 2026-12-26 15:54 UTC: §11's TURN both stops + m1,m2,m4,m5 pushed; TURN-CLOCK counted run in progress (3/24 rows pushed, ~1 min a visit) → lab/want-message/rows/gestures-turn-clock.jsonl; if the run died, rerun the missing rounds with FIRST=<k> RUNS=<n>. Next: m3 after the run (client code is served live), TURN-CLOCK result, verdict, §12, transport design line, line doc, gate, PR 951 body.
 2026-12-26 15:49 UTC: 2026-12-26 16:00 UTC: TURN-CLOCK pre-registered at 66e5d7120 (§10 set 5); pilot (2 visits, uncounted, not kept) ran. Counted run started: BASE=$PWD DIR=/tmp/wm RUNS=4 ARMS=S,W,LA CELLS=TURN-CLOCK LINKS=r40,r150 OUT=lab/want-message/rows/gestures-turn-clock.jsonl NODE_PATH=$(npm root -g) node lab/want-message/run.mjs (rig: README build + series.mjs /tmp/wm). Next: §11 corrections, m1–m5, §12, transport design line, line doc.
