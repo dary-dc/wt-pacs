@@ -225,3 +225,72 @@ path (a ring in every session of the ring arms, none in the pool arms). Untimed:
 found `server_ab` stale against the wire, waiting for one media stream a session where the server opens one a frame
 (`docs/WIRE.md` §Media streams); it now accepts a stream a frame and pairs frames to asks by index, as they can land
 out of ask order.
+
+### 2026-12-25: forced misses on two standard runners, 1 and 16 sessions
+
+*Measured* (M) unless labelled; run by a session that built none of the arms, from `claude/disk-readers` `461b927e0`
+plus a workflow (`.github/workflows/disk-readers-runners.yml`, branch `claude/disk-readers-runners`). Raw rows:
+[`lab/disk-readers/rows/2026-12-25-runners/`](../../../lab/disk-readers/rows/2026-12-25-runners/) (`host.txt`,
+`rows.tsv`, `summary.txt`, `timing.txt`; runner names removed from `host.txt`).
+
+**As written, no host can run 64 or 256 sessions (M, both runners, run 51844029745).** The first cell at 64 (`s64`
+`A4`, round 1) was refused: the server admits 16 sessions a client address (`--max-sessions-per-address`, default 16,
+`server/src/transport/admission.rs`), every session here comes from 127.0.0.1, and `server_ab` ended with "connection
+aborted by peer: the server refused to accept a new connection". `run.sh` then exited (`set -e`) without killing that
+cell's server or its thread sampler; the sampler holds the step's output pipe, so the job hung until cancelled at
+2 h 10 min. Its 14 rows (round 1, 1 and 16 sessions) are under `as-written/`; nothing is judged from them. The same
+refusal reproduced in a 4-vCPU cloud container (one round, untimed). The protocol's 64 and 256 counts need the
+script to pass the admission bound; the fix is queued with its review.
+
+**Then 1 and 16 sessions, six rounds, the script's defaults otherwise** (`SESSIONS="1 16"`, run 51859140962,
+`sessions-1-16/`): 84 rows a host, none left out (every row cold, every arm on its path, no `named` past its slots).
+
+| host | CPU | kernel | cores pinned |
+| --- | --- | --- | --- |
+| `ubuntu-24.04` | Intel Xeon 6975P-C, 4 vCPU, 16 GB | 7.0.0-1018-aws | server 1, client 1 |
+| `ubuntu-24.04-arm` | aarch64, 4 vCPU, 16 GB (no model name in `/proc/cpuinfo`) | 7.0.0-1020-azure | server 1, client 1 |
+
+The as-written run's x64 job had an AMD EPYC 9V74: GitHub's x64 label is not one machine. The 84 cells took 32–36 s a
+host in all, past a ~100 s build. At 16 sessions both the server and the client ran at 0.91–0.97 of their one core on both hosts,
+so `summary.py` marks `s16` **SATURATED** and judges no wait there (§Saturation); at 1 session use was 0.50–0.62.
+
+**Prediction 1, per host, at the counts that ran:**
+
+* *Wait at 16 sessions and over:* **not judged**. 16 is SATURATED on both hosts; 64 and 256 did not run. At 1 session
+  (not part of prediction 1) every wait contrast is a tie on both hosts; the pool's A/A resolution at `s1` p50 is
+  63 % on x64 (A1 2.23 ms against A1aa 2.85 ms), so that cell resolves nothing finer.
+* *Ring against pool on CPU a frame:* **a tie** at 1 and 16 sessions, one slot and four, on both hosts: medians
+  −1.3 % to +0.2 % on x64 (resolution 1.9–2.1 %), −4.2 % to −0.6 % on arm64 (resolution 2.3–4.5 %; `s1`, one slot:
+  −4.2 % against 4.5 %, signs 100 %, the nearest to resolving). Within the prediction ("a tie or ring lower by ≤ ~9 %").
+  Server CPU a frame: 453–457 µs at `s1`, 361–367 µs at `s16` on x64; 537–571 and 480–488 µs on arm64.
+* *Threads (peak a row, read row by row; corrected 2026-12-26):* the ring arms held 3–4 in every row, both counts,
+  both hosts (36 rows a host). The pool arms' rows are two-mode, so their medians over six rounds describe no row:
+  * at 1 session, the one-slot pool arms 3–4 in every row on both hosts; pool·4 3–7 on x64 (4 of 6 rows above 4),
+    3–6 on arm64 (3 of 6);
+  * at 16 sessions, x64: the one-slot pool arms 3–19 (14 of 18 rows above 4; A1 to 18, A1aa to 19, A2 to 18),
+    pool·4 4–55 (5 of 6 above 4; 55, 53 and 50 in three rounds); arm64: the one-slot pool arms 3–18 (5 of 18 rows
+    above 4, 4 of them at 17–18: A1 18, A1aa 17 twice, A2 18), pool·4 3–17 (4 of 6 above 4).
+  * The pool's own copy (A1aa ÷ A1, per round) spreads −25 to +33 % at 1 session on both hosts, −50 to +133 % on x64
+    and −83 to +467 % on arm64 at 16, so no pool arm's threads are told from another's here.
+
+  What the rows show cleanly: the ring at most 4 in every row, the pool up to 18–19 (one slot) and 17–55 (four slots)
+  at 16 sessions on both hosts. Forced misses end in a copy, so the pool's threads come in bursts, not as a level, as
+  §Where a run can tell the arms apart predicts (D: "small at every count").
+  *Was (2026-12-25, wrong on the rows):* "ring arms flat at 3–4 on both hosts. Pool arms: on x64 they rise from 1 to
+  16 sessions (A1 3.5 → 8.5, A3 6 → 29 peak, medians over rounds); on arm64 only pool·4 rises (4.5 → 7), the one-slot
+  pool arms stay at 3–4." The medians are right; no row had 29, and arm64's one-slot arms reached 17–18.
+* Every other contrast (reads at once, names advised) is a tie on CPU a frame at both counts on both hosts.
+
+**Verdict, scoped:** on these two runners, forced misses, loopback, 164 kB frames, 1 and 16 sessions: the ring and the
+pool cost the same CPU a frame to within ~2–5 %, and the ring holds no more threads than the pool in any row, and fewer at 16 sessions on both hosts (at most 4
+against pool rows up to 18–55; corrected 2026-12-26, *was* "fewer on x64 at 16 sessions"). Nothing about wait under load
+(saturated at 16, nothing above), and nothing about a device (past RAM stays with the protocol's named hosts). The
+part of prediction 1 that this run can test is not refuted.
+
+*For the owner, in plain words:* we tried the disk-reader comparison on GitHub's ordinary Linux machines, Intel and
+ARM. Two things came out. First, the test script as written cannot go past 16 readers at once, because the server
+correctly refuses more than 16 sessions from one address and the test runs everything from one address; a fix to the
+script is queued. Second, at 1 and 16 readers, the two ways of reading the disk (the ring and the thread pool) cost
+the same processor time per image, and the ring never uses more threads: it stayed at 3–4 while the thread pool
+sometimes jumped to 17–55 at 16 readers, on both machines. With only one core each for server and client,
+16 readers already fill the machine, so these runs say nothing yet about which way makes a reader wait less.
