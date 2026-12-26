@@ -132,7 +132,9 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | LIST-BOUNDED-TRIAL-FIX-REVIEW | 12-26 11:50 | LIST-BOUNDED-TRIAL-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | LIST-GESTURES-TRIAL (the cells the theory names, run: normal and fast scroll, short jumps, turns) | 12-26 01:20 | LIST-EVERY-GESTURE-THEORY-REVIEW done, LIST-BOUNDED-TRIAL-REVIEW done, LIST-EVERY-GESTURE-THEORY-FIX-REVIEW done (added by LIST-EVERY-GESTURE-THEORY-REVIEW: the fix changes the cells), LIST-BOUNDED-TRIAL-FIX-REVIEW done (added by LIST-BOUNDED-TRIAL-REVIEW: the fix changes the rig's first picture) | `claude/list-every-gesture`, lab code and rows | 12-31 12:00 |
 | LIST-GESTURES-TRIAL-REVIEW | 12-26 01:20 | LIST-GESTURES-TRIAL done | blind, §Reviews; not merged | 12-31 20:00 |
-| LIST-PROPOSAL (the ordered list with the server's order, against what ships, as one proposal the owner can adopt or refuse) | 12-25 22:20 | LIST-GESTURES-TRIAL-REVIEW done, LIST-BOUNDED-TRIAL-REVIEW done, ORDER-CLAIMS-CHECK-FIX-REVIEW done | `docs/queue/LIST-PROPOSAL/page.md` on the ledger | 01-01 12:00 |
+| LIST-GESTURES-TRIAL-FIX (appended by LIST-GESTURES-TRIAL-REVIEW, 12-26) | 12-26 16:00 | — | `claude/list-every-gesture`, PR 951 updated, by `docs/queue/LIST-GESTURES-TRIAL-REVIEW/findings.md` B1, m1–m5 | 12-29 16:00 |
+| LIST-GESTURES-TRIAL-FIX-REVIEW | 12-26 16:00 | LIST-GESTURES-TRIAL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
+| LIST-PROPOSAL (the ordered list with the server's order, against what ships, as one proposal the owner can adopt or refuse) | 12-25 22:20 | LIST-GESTURES-TRIAL-REVIEW done, LIST-GESTURES-TRIAL-FIX-REVIEW done (added by LIST-GESTURES-TRIAL-REVIEW: the turn's loss it would lead with is B1), LIST-BOUNDED-TRIAL-REVIEW done, ORDER-CLAIMS-CHECK-FIX-REVIEW done | `docs/queue/LIST-PROPOSAL/page.md` on the ledger | 01-01 12:00 |
 | LIST-PROPOSAL-REVIEW | 12-25 22:20 | LIST-PROPOSAL done | blind, §Reviews | 01-01 20:00 |
 | CONTROLLER-RELEASE-DEFAULT (the release's new default, ready to merge on the owner's word) | 12-26 03:40 | CONTROLLER-DECISION-REVIEW done | `claude/controller-release-default` from `claude/release-v0`, a draft PR into it, never merged by a session | 12-29 12:00 |
 | CONTROLLER-RELEASE-DEFAULT-REVIEW | 12-26 03:40 | CONTROLLER-RELEASE-DEFAULT done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
@@ -11177,6 +11179,17 @@ As §Reviews: each finding of the review answered, the rows reproduced, the new 
 The cells LIST-EVERY-GESTURE-THEORY names, pre-registered, on `lab/want-message/`'s rig with LIST-BOUNDED-TRIAL's best server order: whole against new only against less arriving against what ships. At least: a normal scroll (the owner's question: does sending the whole list cost anything there?), a fast scroll that stops inside
 the window, a short jump each way, a turn. Two sizes of frame, r40 and r150, interleaved; also one link with a thin upstream; and the WebSocket path once, for behaviour. Waits at the gesture's stop, bytes up, bytes down for nothing, frames twice. If the bounded trial's review has already answered a cell, cite it and do not run it.
 Name what still needs a phone. Ends with the plain-prose explanation for the owner.
+
+### LIST-GESTURES-TRIAL-FIX (appended by LIST-GESTURES-TRIAL-REVIEW, 2026-12-26)
+
+*Plan.* Decided: `docs/queue/LIST-GESTURES-TRIAL-REVIEW/findings.md` B1: `CELLS.TURN` turns only after 24 is shown, so each arm turns at its own time and S's longer wait at 24 lands 15–17; from the gesture's start W shows 17 sooner than S (7.5 s against 10.2 s r40, 9.3 against 10.7 s r150).
+On `claude/list-every-gesture` (pulled first), simplest first: (1) from the rows already pushed, §11's TURN reported as both stops and the time from the gesture's start to 17 shown, the "loss", its theory, the verdict's clause, §12's sentence, `docs/transport/design.md`'s line and the line doc corrected in place (CLAUDE.md §Docs); (2) whether a list loses a turn **taken at the same moment** under every arm:
+a cell `TURN-CLOCK` (one gesture 0→24→17 at 215 ms a step, no wait at 24, the stop's wait at 17), S, W, LA, r40 and r150, 4 rounds, pre-registered in §10 and pushed before its first counted row, interleaved by `lab/order.mjs`; ruled out only if the rig cannot run a gesture without a stop (say why). Then m1–m5 as written (m3: test the clause or remove it, mutated).
+Checked by: the review recomputes both TURN measures from the rows and reruns the mutants. A session that wrote neither the trial (6ViPwRaH) nor its review (puVYUke5). Ends with the plain-prose explanation for the owner: does the reader who turns back wait longer with the list, yes or no, and on which link.
+
+### LIST-GESTURES-TRIAL-FIX-REVIEW
+
+As §Reviews: B1 answered from the rows and by the pre-registered TURN-CLOCK cell, its page pushed before its first counted row, its numbers recomputed; m1–m5 answered; nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### SERVER-REFILL-WHEN-BUSY (appended 2026-12-26)
 
