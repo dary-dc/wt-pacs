@@ -27,20 +27,21 @@ Outside `claude/release-v0`, waiting on the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 12-25: gathers 7, 9, 10 in the release (#854, #892, #912); #839 reverted, open.
 12-26, gather 11: #911 (decoder threads lab-only), #903 (page failures: 7 fixed), #902 (three pages corrected), #919 (schema 7's `where`, held in CI by `jumps.py`).
-12-26, gather 12: #930 (page failures: 2 more, a refusal before the picture and a missing pair), #979 (what is owed never failed by the re-dials), #924 (no type: `online` and a return count as a switch).
+12-26, gather 12: #930 (page failures: 2 more, a refusal before the picture and a missing pair), #924 (no type: `online` and a return count as a switch).
+12-26, gather 13: #979 (what is owed never failed by the re-dials, back with its rig fix), #992 (the cache's copy off the picture's wait).
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751), gather 5.
 
 **Known, not carried by a row:**
 
-* `?series=0` lists, not opens: nginx's `if ($arg_series)` is false for `0` (PR 476 §Fix review).
+* `?series=0` lists, not opens: nginx's `if ($arg_series)` is false for `0` (PR 476).
 * A mutant hiding the metrics panel survives: the check reads its text, shown or not (PR 470, m1).
 * `again()`'s failed re-dial after a decoder loss: named, not changed (PR 438 §Re-review 2).
 * `claude/device-round-3:lab/devices/release-page.js` `losslessTwice` waits for a lossless button gone since LOSSLESS-STAYS.
 * The exactness failures' safety report (decided 2026-11-14) is not built.
 * `prefer-software` has no recorded reason ([`hardware.md`](../decode/hardware.md) §18).
-* The telemetry check renders `${ELEMENT}`, `${MEDIA_SRC}` empty since the element's shelving (minor).
+* The telemetry check renders `${ELEMENT}`, `${MEDIA_SRC}` empty (minor).
 * Minors open: PR 451 §Re-review's three; PR 435 §Re-review 2's three; WINDOW-REFETCH-DECODING-REVIEW's nits (its
   `findings.md` in the ledger); LIST-ONE-ROW's N1 (two views differing only in depth read alike).
 * The documentation round's next fold, round 1's leftovers: `600b96832:docs/lines/client.md` 531–537 (#384).

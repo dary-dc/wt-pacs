@@ -347,7 +347,7 @@ sequenceDiagram
   end
   C-->>P: failed {scope frame, i, reason} → status line "error: frame i: …"
   Note over V,D: a series refused at open (bad name, not found, changed, unreadable, busy) closes the session with a code
-  Note over D: a decoder crash or 10 s silence: a new decoder, the frame dispatched again from its copy, the cache or the wire, failed by name, not lost, on the 2nd loss
+  Note over D: a decoder crash or 10 s silence: a new decoder, the frame dispatched again from the cache or the wire, failed by name, not lost, on the 2nd loss
   Note over D: a decode that fails, or a frame whose predecessor in its group never decoded: failed by name
 ```
 
