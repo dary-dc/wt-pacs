@@ -4,6 +4,16 @@ heartbeat: 2026-12-26 09:46 UTC
 by: J3evbXik
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: one page, `docs/app/README.md` on `claude/app-order-again`, commits on PR 944; no verdict on building.
+1. Branch from `origin/claude/app-order-again` (fecec160c). Close APP-ORDER-AGAIN-REVIEW m1–m7 and PAGE-KEPT-WHOLE-FIX-REVIEW n1–n4 where they sit (n1–n4 are on `page-kept-whole.md`, which this branch holds after its merge).
+2. Read the Results of the rows reviewed done since fecec160c (the seven needs, and the app-route rows: PAGE-WHOLE-IN-BACKGROUND, PAGE-WHOLE-IPHONE-TRIAL, PAGE-WHOLE-RETURN-*, IPHONE-MEMORY-DOORS, RECONNECT-MOVE-BY-CASE, ASKED-FRAME-STEPS, RAW-QUIC-NAMES-SERIES, QUIET-WIFI-*, LINK-IPHONE-LEAN-FIX, WORKER-PORT-WAIT-IOS, VIEWER-SCROLL-FRAMES-IOS, ...); put each in with its label and fixture, linked to its branch at its commit (no merge: simplest, those branches' lab code conflicts).
+3. Correct in place the README sentences they contradict.
+4. Add the one table: what our transport brings over the page dialling for itself and what it costs, a line per thing, Android and iPhone apart, each cell a number with its label or `not known`.
+5. The iPhone where A is refuted: B and C both named with their work, choice left open (the review's owner question).
+Checked by: check_links.py, comment budget, line-doc size on a scratch merge onto `claude/app-docs-gather`; gate as far as the container runs it, CI said not run.
+
 ## Resume
 
 2026-12-26 09:46 UTC: claimed. Next: the brief.
