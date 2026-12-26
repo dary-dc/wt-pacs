@@ -56,4 +56,10 @@ protocol amendment), the time since the last packet recorded per `l`; adopt if t
 ≥ 30 ms with an A/A pair setting the floor and no `l` failing. A keep-alive on the exact server (≤ 5 s) would take all
 of P off at the radio's energy cost: the owner's, named only.
 
+*Retired 2026-12-26* (the owner's choice): the wake's message, `end_stream`, left the wire. Since the one-session
+viewer an `end_stream` would end the fill the reader waits on, and the arm that sent it no longer reached the session:
+it called `controller.exactClient?.wake()` on a `controller` the viewer never declares, so the press threw before any
+wake (*read*, at `2c2fc1849`). The phone run is not owed; any wake question is now the keep-alive's. The arm, its test
+and `r3.sh` were removed after `2c2fc1849`, where they last stand.
+
 Raw rows: `claude/proposals:lab/proposals/rows/p3.jsonl`, `r3.jsonl`.

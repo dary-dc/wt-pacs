@@ -21,8 +21,6 @@ export type ConformantSession = {
     onFrame: (f: ConformantFrame) => void,
     onError?: (frameIndex: number, reason: string) => void,
   ): number;
-  /** Absent on the downloader, which ends no stream of its own. */
-  endStream?(): Promise<void>;
   /** Only the sessions own a ring; the downloader's rig leaves it out. client/contract/ring.ts */
   releaseWireBuffer?(buffer: ArrayBuffer): void;
   stats(): { mediaReads?: number; closed?: string | null };
@@ -117,45 +115,6 @@ async function workerSafe(rig: Rig, check: Check) {
   check(f.timing.askMs > 0, `${rig.name}: askMs is a real clock reading, not 0`);
   check(f.timing.lastChunkMs > 0, `${rig.name}: lastChunkMs is a real clock reading, not 0`);
   check(f.timing.lastChunkMs >= f.timing.askMs, `${rig.name}: the frame arrives at or after the ask`);
-  s.close();
-}
-
-/** A fill can be stopped without ending the session: the ask goes out and the session survives. */
-async function cancellable(rig: Rig, check: Check) {
-  const s = await rig.open();
-  if (!s.endStream) return s.close();
-  const t = rig.fake();
-  s.fillFrames(0, 4, () => {});
-  await settle();
-  await s.endStream();
-  await settle();
-
-  const ops = (await t.controlMessages()).map((m) => m.op);
-  check(ops.includes("stream_frames"), `${rig.name}: the fill was asked for`);
-  check(ops.includes("end_stream"), `${rig.name}: end_stream was sent`);
-  check(!(await t.didClose()), `${rig.name}: cancelling a fill does not close the session`);
-
-  const after = s.requestFrame(9);
-  await settle();
-  await t.pushFrame(9, enc.encode("after-cancel"));
-  const f = await within(after);
-  check(text(f) === "after-cancel", `${rig.name}: the session still serves a frame after a cancel`);
-  s.close();
-}
-
-/** `endStream()` is a promise, so a `.catch` chained on it cannot throw. */
-async function endStreamIsAPromise(rig: Rig, check: Check) {
-  const s = await rig.open();
-  if (!s.endStream) return s.close();
-  s.fillFrames(0, 1, () => {});
-  await settle();
-  let threw = "";
-  try {
-    await s.endStream().catch(() => {});
-  } catch (e) {
-    threw = String((e as Error)?.message ?? e);
-  }
-  check(threw === "", `${rig.name}: endStream() returns a promise, so a .catch on it cannot throw (${threw || "it did not"})`);
   s.close();
 }
 
@@ -312,7 +271,7 @@ async function oneDialServesLaterAsks(rig: Rig, check: Check) {
 }
 
 /**
- * A fill pushed as it lands: every frame reaches the callback once and in order, in both stream modes; an ask during it keeps its own promise; endStream() drops the rest.
+ * A fill pushed as it lands: every frame reaches the callback once and in order, in both stream modes; an ask during it keeps its own promise.
  */
 async function pushedFill(rig: Rig, check: Check) {
   for (const mode of streamModes(rig, "a pushed fill lands once, in order")) {
@@ -349,12 +308,6 @@ async function pushedFill(rig: Rig, check: Check) {
   check(text(f) === "frame-2", `${rig.name}: an ask during a pushed fill is served on its own promise`);
   await settle();
   check(!got.some((g) => g.frameIndex === 2), `${rig.name}: and is not pushed to the fill as well`);
-  if (!s.endStream) return s.close();
-  await s.endStream();
-  await settle();
-  await t.pushFrame(3, enc.encode("frame-3"));
-  await settle();
-  check(!got.some((g) => g.frameIndex === 3), `${rig.name}: after endStream a late fill frame is dropped, not pushed`);
   s.close();
 }
 
@@ -699,8 +652,6 @@ export async function runSessionClauses(rig: SessionRig, check: Check): Promise<
 export async function runClauses(rig: Rig, check: Check): Promise<void> {
   await runEach(rig, check, [
     workerSafe,
-    cancellable,
-    endStreamIsAPromise,
     transferable,
     noticesClose,
     bothStreamModes,

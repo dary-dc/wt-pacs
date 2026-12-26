@@ -26,7 +26,6 @@ and the downloader takes any module exporting `TransportSession` as `config.tran
 | `connect(url, certHash, options?)` | open a session |
 | `requestFrame(i)` | one frame, the interactive path; a promise per ask |
 | `fillFrames(from, to, onFrame, onError?)` | a fill **pushed** as it lands, no waiter per frame — §Fills are pushed |
-| `endStream()` | **stop a running fill without ending the session** |
 | `releaseWireBuffer(buffer)` | hand a delivered frame's buffer back to the session's ring ([`decode/README.md`](decode/README.md) §The wire buffer ring) |
 | `stats()` / `close()` | `closed`, `lastByteAt`, … (`inFlight` removed 2026-12-25) / end the session now |
 
@@ -47,13 +46,14 @@ A `FrameResult` is `{ frameIndex, bytes, timing: { askMs, lastChunkMs } }`, time
 | `fill` | an opening fill carried in the session URL (WIRE.md §The opening ask); armed at once, never sent as `stream_frames` |
 | `readMin` | *removed 2026-12-25* (the owner's yes): read the media stream through a BYOB reader — §Reading a frame whole |
 
-**Four clauses the surface requires.** Each cost real time before it was written down.
+**Four clauses the surface requires.** Each cost real time before it was written down. *Corrected 2026-12-26:* three
+now; the second, `endStream()`, went with `end_stream` (the owner's choice; no caller was left, and any later ask
+ends a fill: [`WIRE.md`](WIRE.md) §An ask during a fill).
 
 1. **Worker-safe.** No implementation may reach for `window`. The WASM client read its clock from
    `window.performance`, and every timestamp it produced inside a worker was `0` — zeros, not an
    error.
-2. **Cancellable.** `endStream()` stops a fill and the session goes on serving. An implementation
-   that can only cancel by closing the session is not conformant.
+2. *Removed 2026-12-26:* **Cancellable**, `endStream()` stopping a fill with the session going on.
 3. **Transferable results.** A `FrameResult`'s buffer must be transferable, so crossing a worker
    boundary is a move, and no two delivered frames share a backing buffer. Priced 2026-09-16: at
    8 MB a copied frame costs the page's main thread 1.34 s per 237-frame burst, against 17 ms
@@ -181,8 +181,6 @@ by name while the rest still run.
 | Clause | What it requires |
 | --- | --- |
 | `workerSafe` | every timestamp is a real reading, `lastChunkMs ≥ askMs` — asserted on the value, so silent zeros fail |
-| `cancellable` | `end_stream` goes out, the session is not closed, and a frame asked afterwards is served |
-| `endStreamIsAPromise` | `endStream()` returns a promise, so a caller's `.catch` on it cannot throw. *Corrected 2026-12-22:* this said "the downloader's"; the downloader no longer calls `endStream()` |
 | `transferable` | transferring a frame's buffer detaches it, and does not detach a frame delivered beside it on the same stream |
 | `noticesClose` | §A closed session is noticed at once, driven by the stream ending and by `closed` alone |
 | `bothStreamModes` | every frame of a run arrives in the order asked, on one stream and on a stream per frame |
@@ -319,7 +317,7 @@ ask behind a 200-frame batch waited for all 200. A pushed fill is how an ask get
 **The shape.** The session keeps one fill: the set still owed, the ask time and the callbacks. A
 frame that lands and is owed goes straight to `onFrame`; one outside the fill is dropped. No waiter and no timer per frame. A frame *asked* during the fill
 keeps its own waiter and wins — it settles the ask's promise and is not pushed as well.
-`endStream()` or a later `fillFrames` drops what is still owed, leaving nothing armed. A refused
+A later `fillFrames` drops what is still owed, leaving nothing armed. A refused
 range is one `frame_error` at `from`, delivered to `onError`; the downloader fails the whole run on it
 except a frame an ask carries, which settles on its own promise.
 

@@ -620,7 +620,7 @@ impl TransportSession {
     }
 
     /// A fill pushed as it lands, on the wire as `StreamFrames`: no waiter and no timer per
-    /// frame, so `end_stream` or a later fill simply drops what is still owed.
+    /// frame, so a later fill simply drops what is still owed.
     /// docs/CLIENTS.md#fills-are-pushed
     pub fn fill_frames(
         &self,
@@ -648,16 +648,6 @@ impl TransportSession {
     /// A wire buffer the consumer has finished with, back into the ring.
     pub fn release_wire_buffer(&self, buffer: js_sys::ArrayBuffer) {
         self.state.borrow_mut().wire.release(buffer);
-    }
-
-    pub fn end_stream(&self) -> Result<(), String> {
-        self.state.borrow_mut().fill = None;
-        let payload =
-            encode_fod_msg(&FodMsg::EndStream).map_err(|e| format!("encode FoD: {e}"))?;
-        if self.req_tx.unbounded_send(payload).is_err() {
-            return Err("FoD request channel closed".into());
-        }
-        Ok(())
     }
 
     /// Close the WebTransport session now. Without this the server only notices the session is

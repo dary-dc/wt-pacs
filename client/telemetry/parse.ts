@@ -32,8 +32,6 @@ function parseFodMessages(buf: Uint8Array): { messages: FodMessage[]; consumed: 
         messages.push({ op: "request_frame", frame: msg.frame });
       } else if (msg.op === "stream_frames" && typeof msg.from === "number" && typeof msg.to === "number") {
         messages.push({ op: "stream_frames", from: msg.from, to: msg.to });
-      } else if (msg.op === "end_stream") {
-        messages.push({ op: "end_stream" });
       } else if (msg.op === "frame_error" && typeof msg.frame_index === "number") {
         messages.push({ op: "frame_error", frame_index: msg.frame_index, reason: msg.reason });
       } else {

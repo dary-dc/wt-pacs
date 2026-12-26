@@ -60,7 +60,7 @@ export class TransportSession extends FrameSession {
     } else if (msg.op === "stream_frames") {
       this.endFill();
       void this.startFill(msg.from ?? 0, msg.to ?? msg.from ?? 0);
-    } else if (msg.op === "end_stream") this.endFill();
+    }
   }
 
   private startFill(from: number, to: number): Promise<void> {

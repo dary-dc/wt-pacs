@@ -57,9 +57,8 @@ module, and the transport file's URL is spelt in four places (`client.md` C8); `
 apart from `groupLength` (`client.md` C12); *decode* is a frame count in the view's start and a yes-or-no in the
 downloader's (`page.md` M7). A rename is structural, so it is proposed before it is built: *transport names proposal*.
 
-**Held, not a row**: `end_stream` and `endStream()` (×2, never run: 0 at `server.rs:531`) have no product caller,
-but the radio wake before *Lossless* (`lab/proposals/r3_arm.sh`, `docs/client/evidence/wake-before-lossless.md`) sends it; it goes when
-that wake is run or dropped.
+**Removed 2026-12-26** (the owner's choice): `end_stream` and `endStream()`, which had no product caller; the radio
+wake before *Lossless* that sent it is retired (`docs/client/evidence/wake-before-lossless.md` §Verdict).
 
 ## Defects found on the way
 

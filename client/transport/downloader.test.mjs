@@ -61,7 +61,6 @@ async function aTimedOutAskIsResumed() {
           : Promise.resolve({ frameIndex: i, bytes: new Uint8Array(4), timing: {} }),
         stats: () => ({ closed: null, lastByteAt: performance.now() }),
         fillFrames() {},
-        endStream: async () => {},
         close() {},
       };
     },
@@ -101,7 +100,6 @@ async function aCutAtTheSessionsEndIsAskedAgain() {
           },
           stats: () => ({ closed, lastByteAt: performance.now() }),
           fillFrames() {},
-          endStream: async () => {},
           close() {},
         };
       },
@@ -132,7 +130,6 @@ async function aRedialThatFailsIsLost() {
         requestFrame: (i) => Promise.reject(Object.assign(new Error(`timeout waiting for frame ${i}`), { name: "FrameTimeoutError" })),
         stats: () => ({ closed: null, lastByteAt: performance.now() }),
         fillFrames() {},
-        endStream: async () => {},
         close() {},
       };
     },
@@ -160,7 +157,6 @@ async function aWantOwedWhenRedialsRunOutIsLost() {
         requestFrame: () => new Promise(() => {}),
         stats: () => ({ closed: null, lastByteAt: 0 }),
         fillFrames() {},
-        endStream: async () => {},
         close() {},
       };
     },
@@ -189,7 +185,6 @@ async function aCommandsOwnRedialThatFailsIsLost() {
           requestFrame: () => new Promise(() => {}),
           stats: () => ({ closed: closed.at, lastByteAt: performance.now() }),
           fillFrames() {},
-          endStream: async () => {},
           close() {},
         };
       },
@@ -222,7 +217,6 @@ async function aClosedSessionEndsOnce() {
         requestFrame: (i) => Promise.resolve({ frameIndex: i, bytes: new Uint8Array(4), timing: {} }),
         stats: () => ({ closed: dial === 1 ? closed.at : null, lastByteAt: performance.now() }),
         fillFrames() {},
-        endStream: async () => {},
         close() {},
       };
     },
@@ -257,7 +251,6 @@ async function aDialHeldBackPastItsDeadlineIsWaitedOut() {
         requestFrame: (i) => (s.closed ? Promise.reject(new Error("session closed")) : Promise.resolve({ frameIndex: i, bytes: new Uint8Array(4), timing: {} })),
         stats: () => ({ closed: s.closed, lastByteAt: 0 }),
         fillFrames() {},
-        endStream: async () => {},
         close() { s.closed = "closed"; },
       });
     },
@@ -292,7 +285,7 @@ async function onlyATimedOutDialLengthensTheNextUpToItsCap() {
   globalThis.fakeTransport = {
     connect: (url, hash, { dialMs }) => {
       deadlines.push(dialMs);
-      if (deadlines.length === 1) return Promise.resolve({ requestFrame: () => new Promise(() => {}), stats: () => ({ closed: "the server went", lastByteAt: 0 }), fillFrames() {}, endStream: async () => {}, close() {} });
+      if (deadlines.length === 1) return Promise.resolve({ requestFrame: () => new Promise(() => {}), stats: () => ({ closed: "the server went", lastByteAt: 0 }), fillFrames() {}, close() {} });
       return Promise.reject(Object.assign(new Error("no dial"), { name: error }));
     },
   };
@@ -322,12 +315,12 @@ async function aRedialHeldPastTheWaitIsFollowedAtOnce() {
       const n = starts.push(performance.now());
       if (n === 1) {
         const s = { closed: null };
-        return { requestFrame: () => ((s.closed = "the path went"), Promise.reject(new Error("session closed"))), stats: () => ({ closed: s.closed, lastByteAt: 0 }), fillFrames() {}, endStream: async () => {}, close() {} };
+        return { requestFrame: () => ((s.closed = "the path went"), Promise.reject(new Error("session closed"))), stats: () => ({ closed: s.closed, lastByteAt: 0 }), fillFrames() {}, close() {} };
       }
       if (n === 2) await new Promise((r) => setTimeout(r, 300));
       ends.push(performance.now());
       if (n < 4) throw new Error("no recent network activity");
-      return { requestFrame: (i) => Promise.resolve({ frameIndex: i, bytes: new Uint8Array(4), timing: {} }), stats: () => ({ closed: null, lastByteAt: performance.now() }), fillFrames() {}, endStream: async () => {}, close() {} };
+      return { requestFrame: (i) => Promise.resolve({ frameIndex: i, bytes: new Uint8Array(4), timing: {} }), stats: () => ({ closed: null, lastByteAt: performance.now() }), fillFrames() {}, close() {} };
     },
   };
   const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // held-past-wait`;
@@ -353,7 +346,6 @@ function handFed() {
       requestFrame: (i) => new Promise((resolve) => fed.asks.set(i, resolve)),
       stats: () => ({ closed: null, lastByteAt: performance.now() }),
       fillFrames: (from, to, onFrame) => (fed.fill = onFrame),
-      endStream: async () => {},
       close() {},
     }),
   };
@@ -770,7 +762,6 @@ async function theRemainderIsReissuedOnce() {
           fills.push(`${from}-${to}`);
           onFrame = f;
         },
-        endStream: async () => {},
         close() {},
       }),
     };
@@ -834,7 +825,6 @@ function servedInOrder() {
       requestFrame: (i) => new Promise((resolve) => (w.asks.push(i), w.owed.push(() => resolve(frame(i))))),
       stats: () => ({ closed: null, lastByteAt: performance.now() }),
       fillFrames: (from, to, onFrame, onError) => (w.fills.push([from, to]), (w.onFill = onFrame), (w.onFillError = onError)),
-      endStream: async () => {},
       releaseWireBuffer() {},
       close() {},
     }),
@@ -939,9 +929,6 @@ await aReplacedWantKeepsWhatIsOwed();
 async function anExactEntryIsAskedBesideTheFill() {
   const w = servedInOrder();
   const made = handDecoders();
-  w.ends = [];
-  const connect = globalThis.fakeTransport.connect;
-  globalThis.fakeTransport.connect = async () => ({ ...(await connect()), endStream: async () => w.ends.push("end") });
   const transport = "data:text/javascript,export const TransportSession = globalThis.fakeTransport; // one-downloader";
   await import("./downloader.js?one-downloader");
   await onmessage({ data: { kind: "start", config: { transport, survival: false, decoders: 1 } } });
@@ -954,11 +941,11 @@ async function anExactEntryIsAskedBesideTheFill() {
   check(made.length === 2 && exact.init.digests.length === 20 && exact.init.digests[13] === digests[3] && exact.init.digests[3] === null, `the exact decoder starts with the digests at entries 10.. (${exact?.init.digests})`);
   const asked = onmessage({ data: { kind: "ask", index: 13 } });
   await settle();
-  check(w.asks.join() === "13" && w.fills.length === 1 && w.ends.length === 0, `the exact ask goes out beside the fill, which goes on (asks ${w.asks}, runs ${JSON.stringify(w.fills)}, ends ${w.ends})`);
+  check(w.asks.join() === "13" && w.fills.length === 1, `the exact ask goes out beside the fill, which goes on (asks ${w.asks}, runs ${JSON.stringify(w.fills)})`);
   await w.serveOne();
   await asked;
   check(exact.decoding.map((m) => m.index).join() === "13" && !view.decoding.some((m) => m.index === 13), `entry 13 decodes on the exact decoder alone (${exact.decoding.map((m) => m.index)})`);
-  check(w.fills.length === 1 && w.ends.length === 0 && w.asks.length === 1, `nothing of the fill is asked again (runs ${JSON.stringify(w.fills)}, asks ${w.asks})`);
+  check(w.fills.length === 1 && w.asks.length === 1, `nothing of the fill is asked again (runs ${JSON.stringify(w.fills)}, asks ${w.asks})`);
 }
 await anExactEntryIsAskedBesideTheFill();
 
@@ -1134,7 +1121,6 @@ async function openingOf(name, config) {
       requestFrame: (i) => (w.asks.push(i), new Promise(() => {})),
       stats: () => ({ closed: null, lastByteAt: performance.now() }),
       fillFrames() {},
-      endStream: async () => {},
       close() {},
     }),
   };
@@ -1179,7 +1165,6 @@ async function aRunWaitingOnADialIsIssuedOnce() {
           requestFrame: (i) => (w.asks.push(i), new Promise(() => {})),
           stats: () => ({ closed: s.closed, lastByteAt: performance.now() }),
           fillFrames: (from, to) => w.fills.push(`${from}-${to}`),
-          endStream: async () => {},
           close() {},
         };
       },
@@ -1369,7 +1354,6 @@ async function aFrameKeptForItsSuccessorIsAskedAfterAResume() {
           requestFrame: (i) => new Promise((resolve, reject) => (s.asks.push(i), s.owed.set(i, { resolve, reject }))),
           stats: () => ({ closed: s.closed, lastByteAt: performance.now() }),
           fillFrames: (from, to, onFrame) => (s.fills = [...(s.fills ?? []), [from, to]], (s.onFill = onFrame)),
-          endStream: async () => {},
           releaseWireBuffer() {},
           close() {},
         };
@@ -2414,7 +2398,6 @@ async function aLostDecodeWhoseRedialFailsIsLost() {
         requestFrame: () => new Promise(() => {}),
         stats: () => ({ closed, lastByteAt: performance.now() }),
         fillFrames: (from, to, onFrame) => (fed.fill = onFrame),
-        endStream: async () => {},
         releaseWireBuffer() {},
         close() {},
       };
@@ -2471,7 +2454,6 @@ const alive = (frames) => ({
   requestFrame: (i) => (frames ? Promise.resolve({ frameIndex: i, bytes: new Uint8Array(4), timing: {} }) : new Promise(() => {})),
   stats: () => ({ closed: null, lastByteAt: performance.now() }),
   fillFrames() {},
-  endStream: async () => {},
 });
 
 /** With `networkChange: "redial"`, a change re-dials at once and the owed ask is asked on the new session, long before the stall. Mutant: the redial branch dropped. */

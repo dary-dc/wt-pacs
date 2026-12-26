@@ -181,7 +181,7 @@ var FrameSession = class {
   }
   /**
    * A fill pushed as it lands, on the wire as `stream_frames`: no waiter and no timer per frame,
-   * so `endStream()` or a later fill simply drops what is still owed. docs/CLIENTS.md#fills-are-pushed
+   * so a later fill simply drops what is still owed. docs/CLIENTS.md#fills-are-pushed
    */
   fillFrames(from, to, onFrame, onError = () => {
   }) {
@@ -198,10 +198,6 @@ var FrameSession = class {
     for (let i = from; i <= to; i++) pending.add(i);
     this.fill = { pending, askMs, onFrame, onError };
     return askMs;
-  }
-  async endStream() {
-    this.fill = null;
-    await this.sendFod({ op: "end_stream" });
   }
   stats() {
     return {

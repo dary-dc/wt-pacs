@@ -578,7 +578,6 @@ pub(super) async fn forward(msg: Result<Option<FodMsg>>, tx: &mpsc::Sender<Comma
     let ask = match msg {
         Ok(Some(FodMsg::RequestFrame { frame })) => Command::Frame(frame),
         Ok(Some(FodMsg::StreamFrames { from, to })) => Command::Fill { from, to },
-        Ok(Some(FodMsg::EndStream)) => Command::EndStream,
         Ok(Some(FodMsg::FrameError { .. })) => return ControlFlow::Continue(()),
         Ok(None) => Command::EndSession,
         Err(err) => Command::Failed(err),
@@ -787,11 +786,11 @@ mod tests {
         };
         let (tx, mut rx) = mpsc::channel(ASKS_AHEAD);
         tx.try_send(Command::Fill { from: 1, to: 3 }).expect("queue fill");
-        tx.try_send(Command::EndStream).expect("queue end");
+        tx.try_send(Command::EndSession).expect("queue end");
         drop(tx);
         let plan = Planner::new(rec.store.frame_count());
         drive(&mut rec, &mut rx, plan).await.expect("drive fill");
-        assert_eq!(rec.fills, 0, "a fill cancelled by EndStream was counted");
+        assert_eq!(rec.fills, 0, "a fill cancelled before its first frame was counted");
 
         let mut rec = LoopRecorder {
             store: Arc::clone(rec.store()),
@@ -3023,40 +3022,29 @@ mod tests {
         .await;
     }
 
-    /// `EndStream` after the fill has started stops it before the series ends.
-    /// Does not pin the last frame delivered — QUIC may already hold one.
+    /// **An old page's `end_stream` ends only its own session.** The retired message is refused by
+    /// name as malformed, so that session closes mid-fill; the server goes on and serves the next. `docs/WIRE.md` §FoD messages
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn end_stream_stops_a_fill_on_the_wire() {
-        // Past the client's 100 concurrent streams, so the fill cannot be all written before `EndStream`.
+    async fn an_end_stream_ends_its_session_and_the_server_serves_the_next() {
         let frames = 160u32;
-        wire_test(frames, |mut control, mut media| async move {
-            control
-                .write_all(
-                    &fod::encode_fod_msg(&FodMsg::StreamFrames { from: 0, to: frames - 1 })
-                    .unwrap(),
-                )
-                .await
-                .expect("ask");
-            tokio::time::timeout(Duration::from_secs(10), media.next())
-                .await
-                .expect("at least one frame arrived");
-            control
-                .write_all(&fod::encode_fod_msg(&FodMsg::EndStream).unwrap())
-                .await
-                .expect("end");
-            let mut got = 1u32;
-            while tokio::time::timeout(Duration::from_millis(400), media.next())
-                .await
-                .is_ok()
-            {
-                got += 1;
-            }
-            assert!(
-                got < frames,
-                "EndStream let the fill run to the end ({got}/{frames})"
-            );
-        })
-        .await;
+        let fx = Fixture::new(frames);
+        let (port, server) = serving(fx.config()).await;
+        let old = dial(port, fx.cert_hash, "").await;
+        let (mut control, _recv) = open_control(&old).await;
+        let fill = FodMsg::StreamFrames { from: 0, to: frames - 1 };
+        control.write_all(&fod::encode_fod_msg(&fill).unwrap()).await.expect("ask");
+        let mut media = Frames(old.clone());
+        tokio::time::timeout(Duration::from_secs(10), media.next()).await.expect("no frame of the fill arrived");
+        let body = br#"{"op":"end_stream"}"#;
+        control.write_all(&[&(body.len() as u32).to_le_bytes()[..], body].concat()).await.expect("end_stream");
+        tokio::time::timeout(Duration::from_secs(5), old.closed()).await.expect("the end_stream's session went on");
+
+        let next = dial(port, fx.cert_hash, "").await;
+        let (mut control, _recv) = open_control(&next).await;
+        control.write_all(&fod::encode_fod_msg(&FodMsg::RequestFrame { frame: 7 }).unwrap()).await.expect("ask");
+        assert_eq!(Frames(next.clone()).whole(1).await, [7], "the next session was not served");
+        assert!(!server.is_finished(), "the server stopped");
+        server.abort();
     }
 
     /// A FIN on the control stream mid-fill ends the fill at its next frame: what the fill had let

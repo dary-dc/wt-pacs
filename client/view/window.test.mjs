@@ -41,7 +41,6 @@ async function world(tag, { n, g, budget, pauseAt = -1, decoders }) {
         requestFrame: async (i) => (fills++, wire.push(i), { frameIndex: i, bytes: new Uint8Array(4), timing: {} }),
         fillFrames,
         stats: () => ({ closed, lastByteAt: performance.now() }),
-        endStream: async () => {},
         releaseWireBuffer() {},
         close() {},
       };

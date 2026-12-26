@@ -22,7 +22,7 @@ WebTransport wire whose open choices are each decided by evidence on a real link
  page ─ view worker ─ holds two downloader clients; orders the want (nearest the reader first)
           │
           ├─ view session ══ WebTransport, QUIC on UDP ══► view server (:4433)  ─ the AV1 view
-          │    control stream (bidi) ──► asks: request_frame per ask · stream_frames for a fill · end_stream
+          │    control stream (bidi) ──► asks: request_frame per ask · stream_frames for a fill
           │                              (the opening ask rides the session URL, ?ask=)
           │    media streams (one uni a frame) ◄── [len][index][coded frame] · [len][index][coded frame] · …
           │

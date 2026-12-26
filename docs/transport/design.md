@@ -14,7 +14,7 @@ browser                                                    series server (one pr
   └ session carrier: WebTransport  (ts/session.ts; wasm/)  ═ QUIC, ALPN h3 ══╗
                      WebSocket     (ts/ws-session.ts) ═ TCP + TLS ════════╗  ║   one quinn endpoint
                      after a failed dial or a silent session              ║  ╠═► routes by ALPN (transport/server.rs)
-    control bidi ── FoD asks: request_frame · stream_frames · end_stream ─╫──╫─►  planner   what to send next
+    control bidi ── FoD asks: request_frame · stream_frames ─────────────╫──╫─►  planner   what to send next
     media uni   ◄── one envelope per frame [len BE][index BE][coded frame]╫──╫──  link      the send path, frame pool
 native client (client/native)  ═ raw QUIC, ALPN wt-pacs/1 ═══════════════╫══╝   frame store, read path (media/)
                                                                          ╚══►  websocket.rs (--websocket)

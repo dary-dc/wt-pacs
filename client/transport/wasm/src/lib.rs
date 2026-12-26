@@ -53,11 +53,6 @@ impl TransportSessionHandle {
         self.inner.release_wire_buffer(buffer);
     }
 
-    #[wasm_bindgen(js_name = endStream)]
-    pub async fn end_stream(&self) -> Result<(), JsValue> {
-        self.inner.end_stream().map_err(|e| JsValue::from_str(&e))
-    }
-
     #[wasm_bindgen(js_name = stats)]
     pub fn stats(&self) -> Result<JsValue, JsValue> {
         self.inner.stats().map_err(|e| JsValue::from_str(&e))

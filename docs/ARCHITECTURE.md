@@ -903,13 +903,13 @@ marks an idea from an earlier internal draft; none is adopted without its measur
 **A want** is an ordered list of frames the view worker does not hold, as ascending runs and single frames; it
 replaces the one before. Leaving out what is held (draft 8) means holdings never cross the port. **The wire today**
 ([`WIRE.md`](WIRE.md) §FoD messages): `request_frame`, served in ask order; `stream_frames {from?, to?}`, one
-ascending run; `end_stream`. An ask ends a running fill and the downloader re-issues the rest (§The downloader). So
+ascending run. An ask ends a running fill and the downloader re-issues the rest (§The downloader). So
 any order that is not ascending rides only as asks. Fill and on-demand are the two ends:
 
 | pattern | the want | on the wire today | gap | where | deciding measurement |
 | --- | --- | --- | --- | --- | --- |
 | **fill**, one end | the whole series, one run | `stream_frames {}`; the downloader's `fill` is a set, issued as runs from its lowest index still wanted | none | — | built: the total-time links (queue row TOTAL) |
-| **on-demand**, the other end | the frame on screen alone, replaced each step | one `request_frame` a step; the viewer's on-demand mode cancels one still pending (`end_stream`), and an ask already sent stays owed | none | — | built: SCROLLPOLICY's cursor arm |
+| **on-demand**, the other end | the frame on screen alone, replaced each step | one `request_frame` a step; a new ask ends a fill still running, and an ask already sent stays owed | none | — | built: SCROLLPOLICY's cursor arm |
 | **1 outward**, alternating | c, c+1, c−1, c+2, c−2 … to the series | asks only: no run goes downward or alternates. The downloader sends every ask at once, so the order is fixed on the wire before the first move | G1 | client-only | the survey's (share shown exact on a sawtooth trace at 25 slices/s, against the index-order fill), after G1's |
 | **2 run-ahead by direction**, with the reader model (drafts 1, 5, 7) | after a jump c ± 2, then the window around the new frame, not the path skipped; while stepping, frames ahead growing to a cap with a tail behind (≈ 70/30), sized from reader speed × frame bytes against the measured link; a small warm window after frame 0; a direction change replaces the want | ahead: `stream_frames {from: c+1, to: c+k}`; behind: asks; each ends the run before it | G1, G2, G3 | client-only | as 1, against 1, with draft 11's share painted before the reader leaves; draft 12's blind control on the split and the cap |
 | **3 coverage first** | ends, middle, then bisection or every k-th, then the rest ascending | asks in that order, then a fill: carried today ([`av1/README.md`](av1/README.md) §The order frames are asked in) | G1, for the order to survive a move; G5, for coverage to show | client-only | the survey's (time until every frame is within k of one delivered) |
@@ -1129,7 +1129,8 @@ on the cores, always in `dispatch`, from a different clause each time it was tra
 
 Every row passed on the downloader before the harness's path was removed (2026-10-03); its column is the record. **contract** is
 `client/contract/run.ts` (bundled to `run.mjs`), every clause against every transport; **dispatch** is `run_browser.sh dispatch`,
-the downloader against a stalling fake decoder so contention is forced; both are in `scripts/gate.sh`.
+the downloader against a stalling fake decoder so contention is forced; both are in `scripts/gate.sh`. *2026-12-26:*
+`cancellable` and `end_stream_stops_a_fill_on_the_wire` went with `end_stream` ([`WIRE.md`](WIRE.md) §FoD messages).
 
 | capability | the harness's path | the downloader |
 | --- | --- | --- |

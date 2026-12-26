@@ -6,12 +6,11 @@ use std::collections::VecDeque;
 /// Asks the server holds, the frame being served among them. A tile reader takes what fits (`slots − 1`).
 pub const ASKS_AHEAD: usize = 8;
 
-/// What the loop consumes. `EndSession`, the peer's goodbye, and `Failed` end it; every other ask but `EndStream` carries frames.
+/// What the loop consumes. `EndSession`, the peer's goodbye, and `Failed` end it; every other ask carries frames.
 #[derive(Debug)]
 pub enum Command {
     Frame(u32),
     Fill { from: u32, to: u32 },
-    EndStream,
     EndSession,
     Failed(anyhow::Error),
 }
@@ -108,7 +107,6 @@ impl Planner {
             match ask {
                 Command::EndSession => return Ok(Step::End),
                 Command::Failed(err) => return Err(err),
-                Command::EndStream => continue,
                 Command::Fill { from, to } => match fill_range(from, to, self.exact_from.unwrap_or(self.frames)) {
                     Ok((frame, to)) => self.fill = Some(Fill::new(frame, to)),
                     Err(reason) => return Ok(Step::Refuse { frame: from, reason }),
@@ -120,7 +118,7 @@ impl Planner {
                     let names = self
                         .in_hand
                         .iter()
-                        .take_while(|a| matches!(a, Command::Frame(_) | Command::EndStream))
+                        .take_while(|a| matches!(a, Command::Frame(_)))
                         .filter_map(|a| match a {
                             Command::Frame(f) => frame_in_range(*f, self.frames).is_ok().then_some(*f),
                             _ => None,
@@ -223,16 +221,6 @@ mod tests {
         );
     }
 
-    /// `EndStream` found between two frames of a fill stops it; the session goes on.
-    #[test]
-    fn end_stream_stops_a_fill_before_the_next_frame() {
-        let mut plan = Planner::new(10);
-        plan.push(Command::Fill { from: 3, to: 7 });
-        assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 3, .. }));
-        let mut arrived = Some(Command::EndStream);
-        assert!(matches!(plan.next(|| arrived.take()).unwrap(), Step::Wait));
-    }
-
     /// A data request found mid-fill ends the fill and is then served.
     #[test]
     fn a_data_request_during_a_fill_ends_it_and_is_served_next() {
@@ -316,7 +304,7 @@ mod tests {
             firsts
         };
         assert_eq!(firsts(vec![Command::Fill { from: 2, to: 5 }]), 1);
-        assert_eq!(firsts(vec![Command::Fill { from: 0, to: 9 }, Command::EndStream]), 0);
+        assert_eq!(firsts(vec![Command::Fill { from: 0, to: 9 }, Command::Frame(1)]), 0);
     }
 
     /// Both refusal texts are the ones `docs/WIRE.md` §FoD messages documents, word for word.
@@ -347,20 +335,6 @@ mod tests {
                 plan.in_hand_len()
             );
         }
-    }
-
-    /// An end_stream between two asks ends neither, so the frame behind it is still read ahead.
-    #[test]
-    fn upcoming_reads_past_an_end_stream() {
-        let mut plan = Planner::new(10);
-        plan.push(Command::Frame(2));
-        plan.push(Command::EndStream);
-        plan.push(Command::Frame(4));
-        assert_eq!(
-            plan.next(|| None).unwrap(),
-            Step::Serve { frame: 2, next: tiles(&[4]) },
-            "an end_stream ends no ask, so 4 is still read ahead"
-        );
     }
 
     /// A queued `Fill` is next; a frame behind it is not named as upcoming.

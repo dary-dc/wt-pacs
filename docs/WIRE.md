@@ -46,12 +46,14 @@ ordinary session used to end as a WARN, and skipped the per-frame grace below. *
 stream's stop reached the server before its close, so the write failed as stopped. *Corrected
 2026-12-22:* an `end_session` message also ended a session; no client sent it, and it is now refused by
 name (its error reads "unknown variant `end_session`"), a malformed message, so the session ends at WARN.
+*Corrected 2026-12-26:* `end_stream` went the same way, the owner's choice: no client sent it, and any other ask
+already ends a fill. A page that still sends it has its own session ended at WARN, refused by name; the server and
+its other sessions go on (`an_end_stream_ends_its_session_and_the_server_serves_the_next`, `server.rs`).
 
 | Message | Direction | What the server does |
 | --- | --- | --- |
 | `{"op":"request_frame","frame":N}` | client → server | one `Command::Frame`; served with any asks already in hand named as upcoming |
-| `{"op":"stream_frames","from":A,"to":B}` | client → server | a fill of `A..=B`, both ends required. Recited until done, until `end_stream`, or until any other message arrives (§An ask during a fill). *Corrected 2026-12-22:* either end could be omitted (`from` → 0, `to` → the last frame); no client sent that form, and one without an end is now refused by name (its error reads "missing field `to`"), a malformed message |
-| `{"op":"end_stream"}` | client → server | ends a running fill at the next frame boundary; the session goes on. Without a fill, nothing |
+| `{"op":"stream_frames","from":A,"to":B}` | client → server | a fill of `A..=B`, both ends required. Recited until done or until any other message arrives (§An ask during a fill). *Corrected 2026-12-22:* either end could be omitted (`from` → 0, `to` → the last frame); no client sent that form, and one without an end is now refused by name (its error reads "missing field `to`"), a malformed message |
 | `{"op":"frame_error","frame_index":N,"reason":"…"}` | server → client | a refusal. Ignored if a client sends one |
 
 **Refusals.** A frame out of range is refused with `frame index N out of range (count)`; a fill
@@ -125,8 +127,7 @@ WebSocket the codestream is still split, every 64 KiB (§The WebSocket mapping).
 
 **An ask does not wait for the fill, because the fill stops.** It does not overtake a running
 fill; it replaces it. While a fill runs, the planner checks for new messages between frames, and
-any message in hand ends the fill — a `request_frame`, a batch, a new `stream_frames`, an
-`end_stream` (which is then consumed). There is no saved position: the fill does
+any message in hand ends the fill — a `request_frame`, a batch, a new `stream_frames`. There is no saved position: the fill does
 not resume. The asked frame is served next, and a client that still wants the rest of the run asks
 for it again; the downloader does so by itself. That re-ask is this shape's cost ([`client/evidence/re-asking-the-fill-after-an-ask.md`](client/evidence/re-asking-the-fill-after-an-ask.md)), which row 229 only
 shortens; queue row 249 proposes a server that keeps the fill and moves the asked frame to its front.
@@ -201,7 +202,7 @@ downloader already uses for its decoders ([`ARCHITECTURE.md`](ARCHITECTURE.md) �
 its own, does not apply.
 
 * **On the wire:** a `request_frame` during a fill is served next and the fill resumes behind it, skipping a frame
-  already sent. `stream_frames` still replaces a fill and `end_stream` still ends one. A client that re-asks the
+  already sent. `stream_frames` still replaces a fill. A client that re-asks the
   remainder still works: its `stream_frames` replaces the fill with the same frames.
 * **What it removes** (read from the code, not built): the client code listed above, and in the planner the end of
   the fill on a data request.

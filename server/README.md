@@ -45,7 +45,7 @@ QUIC: handle_incoming                            WebSocket: websocket::session
                                  ▼
 Sessions::serve(pipeline, opening ask, reader)
    ask reader task:  control stream ─ read_fod_msg ─ forward ─▶ Command ─▶ mpsc channel (ASKS_AHEAD)
-                     RequestFrame → Frame · StreamFrames → Fill · EndStream
+                     RequestFrame → Frame · StreamFrames → Fill
                      a clean end of the stream stops the reader; a bad message becomes Command::Failed
    session task:     drive → steps, the loop below; then finish; then the reader is stopped
 ```

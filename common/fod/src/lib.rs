@@ -17,7 +17,6 @@ pub enum FodMsg {
         from: u32,
         to: u32,
     },
-    EndStream,
     FrameError {
         frame_index: u32,
         #[serde(default)]
@@ -109,20 +108,19 @@ mod tests {
     }
 
     #[test]
-    fn stream_frames_range_and_end_stream_roundtrip() {
+    fn stream_frames_range_roundtrip() {
         let msg = FodMsg::StreamFrames { from: 2, to: 9 };
         let enc = encode_fod_msg(&msg).unwrap();
         assert_eq!(decode_fod_msg(&enc).unwrap(), msg);
-        let stop = encode_fod_msg(&FodMsg::EndStream).unwrap();
-        assert_eq!(decode_fod_msg(&stop).unwrap(), FodMsg::EndStream);
     }
 
-    /// A retired ask is refused, and the refusal names it: `end_session` (a client closes instead) and a
-    /// `stream_frames` without both ends.
+    /// A retired ask is refused, and the refusal names it: `end_session` (a client closes instead), `end_stream`
+    /// (any other ask ends a fill) and a `stream_frames` without both ends.
     #[test]
     fn retired_asks_are_refused_by_name() {
         for (body, named) in [
             (r#"{"op":"end_session"}"#, "end_session"),
+            (r#"{"op":"end_stream"}"#, "end_stream"),
             (r#"{"op":"stream_frames"}"#, "from"),
             (r#"{"op":"stream_frames","from":2}"#, "to"),
             (r#"{"op":"stream_frames","to":9}"#, "from"),
@@ -138,7 +136,6 @@ mod tests {
         let msgs = [
             FodMsg::RequestFrame { frame: 7 },
             FodMsg::StreamFrames { from: 2, to: 9 },
-            FodMsg::EndStream,
             FodMsg::FrameError {
                 frame_index: 9,
                 reason: "out of range".into(),
