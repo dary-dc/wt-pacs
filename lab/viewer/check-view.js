@@ -103,3 +103,30 @@ export function cache({ controller }) {
   const from = (k) => [...controller.store.keys()].filter((i) => controller.store.get(i).info.stamps?.[k]).sort((a, b) => a - b);
   return { held: [...controller.store.keys()].length, read: from("cacheRead"), wire: from("lastByte") };
 }
+
+/** The painter's context, caught as its next paint draws. */
+async function painterContext(controller) {
+  const proto = WebGL2RenderingContext.prototype;
+  const draw = proto.drawArrays;
+  let gl = null;
+  proto.drawArrays = function (...args) {
+    gl = this;
+    return draw.apply(this, args);
+  };
+  try {
+    await controller.repaint();
+  } finally {
+    proto.drawArrays = draw;
+  }
+  return gl;
+}
+
+/** The painter's context lost, as a phone may drop it, and given back 200 ms later: WEBGL_lose_context's two calls. */
+export async function loseContext({ controller }) {
+  const lose = (await painterContext(controller))?.getExtension("WEBGL_lose_context");
+  if (!lose) return "no context to lose: the painter drew nothing";
+  lose.loseContext();
+  await new Promise((r) => setTimeout(r, 200));
+  lose.restoreContext();
+  return "lost and restored";
+}

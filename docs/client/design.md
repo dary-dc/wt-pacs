@@ -9,7 +9,7 @@ Rewritten in place when a result or a decision moves it, never appended to (`CLA
 
 ```
 page (UI only) ── show(i) · exact · setDisplay · play · pause ──►  view worker
-               ◄── shown {i, exact, quality} · progress · withheld · waiting · failed {scope, reason} ──
+               ◄── shown {i, exact, quality} · progress · withheld · waiting · restored · failed {scope, reason} ──
                                                                  ├ controller    what to want, in what order; the cine's timer
                                                                  ├ frame store   memory → downloader
                                                                  └ paint module  WebGL2, the VOI table, display state
@@ -52,7 +52,7 @@ on threads ([`../native/README.md`](../native/README.md) §Built). The page's co
 * No frame or pixel reaches the page (the downloader's port only passes through it, page to view worker); VOI is part of paint.
 * The cache is the downloader's: a frame it keeps is never asked of the wire again, on any of the four ways a record is made (a want, a fill, an ask, a decoder lost), and nothing waits on its writes.
 * An exact frame is checked against its ingest digest before it is handed on; a frame not checked `true` is never shown as exact.
-* A mismatched exact frame is decoded again, then blocked, never painted, and the reader is told in its view: the slice clears, marked *NOT EXACT — <reason>, not shown*, and is not asked again in the session (*decided 2026-11-14, built 2026-12-05*, `controller.js` `take`).
+* A mismatched exact frame is decoded again, then blocked, never painted, and the reader is told in its view: the slice clears, marked *NOT EXACT, not shown — <reason>*, and is not asked again in the session (*decided 2026-11-14, built 2026-12-05*, `controller.js` `take`). A frame refused is marked the same place, *NOT SHOWN — <reason>*, and ends its part of the fill as a failure (2026-12-25, [evidence](evidence/what-the-page-shows-on-failure.md)).
 * The cache keeps a frame's coded bytes once its decode did not fail (`true`, or `unchecked` for the AV1 view: provisional, the owner's answer pending, [`cache-plan.md`](evidence/cache-plan.md) §11.11 question 3) and re-checks their XXH3 on read; an exact frame is checked again by its decode; a failed read is a miss, asked once.
 * An optimal-quality frame is `unchecked`; *✓ Lossless* is shown only on the paint of an exact frame checked `true`.
 * A slice asked exact has one picture, the exact one: once checked, its exact frame takes the slice's place in the store, its view frame let go and never painted again (*changed 2026-12-03*, Amendment 13; it was held beside the store, never in it, until the reader left the slice); its exact series' downloader keeps its coded bytes like any other (Amendment 1, 2026-11-30: "I don't see a reason why not to cache the lossless frame too").
@@ -78,7 +78,7 @@ they start with `../`.
 | The page names its client and transport in its HTML; a trusted deployment reads no transport file (not built here) | 2026-10-19 | `claude/page-without-transport-file:docs/CLIENTS.md` |
 | Client telemetry is for production too, sampled | 2026-10-23 | [`what-a-load-report-sends.md`](evidence/what-a-load-report-sends.md) |
 | The view worker's shape: frames never return to the main thread; VOI part of paint; paint first; the store never decides a paint and alone asks the downloader | 2026-10-28 | [`view-worker-design.md`](evidence/view-worker-design.md) §Target |
-| A switch keeps the paint's textures while the frame's size and format hold, and its window table while its key (the window, photometric, rescale, the frame's bits, sign, components and depth cut) holds: 1 table and 3 textures a session (built on `claude/paint-reuse`, not merged) | 2026-12-22 | [`paint-reuse.md`](evidence/paint-reuse.md) |
+| A switch keeps the paint's textures while the frame's size and format hold, and its window table while its key (the window, photometric, rescale, the frame's bits, sign, components and depth cut) holds: 1 table and 3 textures a session (built on `claude/paint-reuse`; *corrected 2026-12-25*: it read "not merged", and the release carries it since #741, `987a442d2`) | 2026-12-22 | [`paint-reuse.md`](evidence/paint-reuse.md) |
 | The red team's revision: an ordered want, versioned frames, credits (*not built*: no count of dispatched unacked frames; a decoder takes at most two at a time, `perDecoder`, freed at its `done`), writes off thread, one `failed {scope, reason}`, eviction only over budget | 2026-10-29 | [`view-worker-design.md`](evidence/view-worker-design.md) §Review: the red team |
 | The ring of slots is a merge candidate once its mechanism is understood | 2026-10-30 | [`frame-memory-ownership.md`](evidence/frame-memory-ownership.md) *How the ring works* |
 | Build the core architecture with the simple cine only, on one branch; every option a setting defaulting to today | 2026-10-30 | [`speed-of-the-assembled-design.md`](evidence/speed-of-the-assembled-design.md) §The core, assembled |

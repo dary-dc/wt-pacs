@@ -168,6 +168,23 @@ test("the fill's progress counts the window's frames, not arrivals", async () =>
   assert.equal(events.filter(([t]) => t === "progress").at(-1)[1].have, 1);
 });
 
+/** A step's frame is held once it has a picture, and the opening fill runs until the window's frames are here, after which a frame past them is not held. */
+test("whereOf tells a step's frame held or not, and the opening fill running or not", () => {
+  const { c } = rig({ frames: 10, budget: 4 });
+  c.take(frame(0));
+  assert.deepEqual([c.whereOf(0), c.whereOf(1)], [{ i: 0, held: true, filling: true }, { i: 1, held: false, filling: true }]);
+  for (const i of [1, 2, 3]) c.take(frame(i));
+  assert.deepEqual(c.whereOf(8), { i: 8, held: false, filling: false });
+});
+
+/** Under one frame at a time no opening fill runs, so a step's frame is never told in it, before a take or after. */
+test("whereOf under one frame at a time tells no opening fill", () => {
+  const { c } = rig({ frames: 10, decode: 1 });
+  assert.deepEqual(c.whereOf(1), { i: 1, held: false, filling: false });
+  c.take(frame(0));
+  assert.deepEqual(c.whereOf(1), { i: 1, held: false, filling: false });
+});
+
 /** Over the window, the fill is the window's: its time is taken, and progress reports it whole, once the window's frames are here. */
 test("the fill of a series over the window ends with the window", () => {
   const { c, events } = rig({ frames: 10, budget: 4 });
@@ -176,6 +193,23 @@ test("the fill of a series over the window ends with the window", () => {
   c.take(frame(3));
   assert.notEqual(c.fillMs, null);
   assert.deepEqual(events.filter(([t]) => t === "progress").at(-1)[1].total, 4);
+});
+
+/** A frame refused and a frame failing its check each end their part of the fill, whichever comes last: it ends, and its progress says how many failed. */
+test("a fill with failed frames ends and counts them", () => {
+  const bad = (i) => Object.assign(frame(i), { info: { ...frame(i).info, exact: false, reason: "htj2k gave 1, not 2" } });
+  const failures = [(c) => c.refused(1, "undecodable: the decoder refused the codestream"), (c) => c.take(bad(3))];
+  for (const order of [failures, [...failures].reverse()]) {
+    const { c, events } = rig({ frames: 4 });
+    c.take(frame(0));
+    c.take(frame(2));
+    order[0](c);
+    assert.equal(c.fillMs, null);
+    order[1](c);
+    assert.notEqual(c.fillMs, null);
+    const last = events.filter(([t]) => t === "progress").at(-1)[1];
+    assert.deepEqual([last.have, last.failed, last.total, last.fillMs], [2, 2, 4, c.fillMs]);
+  }
 });
 
 /**
@@ -428,7 +462,7 @@ test("a frame checked false is withheld, never painted", async () => {
   assert.equal(c.store.has(1), false, "not stored");
   assert.ok(painted.every(({ f }) => f?.info !== bad.info), "never reaches the painter");
   assert.deepEqual(events.filter(([t]) => t === "withheld").at(-1)[1], { i: 1, reason: "htj2k gave 1, not 2", exact: false });
-  assert.deepEqual(events.filter(([t]) => t === "failed").at(-1)[1], { scope: "frame", i: 1, reason: "not exact: htj2k gave 1, not 2, not shown" });
+  assert.deepEqual(events.filter(([t]) => t === "failed").at(-1)[1], { scope: "frame", i: 1, reason: "not exact, not shown: htj2k gave 1, not 2" });
   assert.equal(c.seen.inexact, 1, "counted as not exact");
   c.show(2);
   c.show(1);
@@ -1210,6 +1244,18 @@ test("a late level picture into a full store evicts no whole", () => {
   c.take(levelPicture(0));
   assert.deepEqual([...c.store.keys()].sort(), [10, 11]);
   assert.equal(c.seen.unchecked, 1, "counted as delivered, though not stored");
+});
+
+/** A level series' whole refused, its level picture here, ends its part of the fill: the fill ends and counts it failed. */
+test("a level series' refused whole ends the fill as failed", () => {
+  const { c, events } = rig({ frames: 2, level: 1 });
+  c.take(frame(2));
+  c.take(levelPicture(1));
+  assert.equal(c.fillMs, null);
+  c.refused(3, "undecodable: the decoder refused the codestream");
+  assert.notEqual(c.fillMs, null);
+  const last = events.filter(([t]) => t === "progress").at(-1)[1];
+  assert.deepEqual([last.have, last.failed, last.total], [1, 1, 2]);
 });
 
 /** With the budget the window, a late level picture landing last leaves the window's wholes held and the fill complete. */

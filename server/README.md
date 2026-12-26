@@ -151,11 +151,9 @@ refuses them: `--force-pool-reads` (every read a miss), `--hold-sessions` (a dia
 `--segmentation-offload false` (netem drops datagrams,
 not GSO batches), `--send-window-follows-cwnd`,
 `--advise-tile-names` (an arm of `docs/adr/disk-access.md` §9, not adopted), and
-`--send-window-bytes` and `--initial-rtt-ms`, quinn's defaults in a deployment ([`docs/defaults.md`](../docs/defaults.md)). Their wiring is `transport/lab_levers.rs`;
+`--send-window-bytes`, `--initial-rtt-ms`, `--packet-threshold` and `--time-threshold`, quinn's defaults in a deployment ([`docs/defaults.md`](../docs/defaults.md)). Their wiring is `transport/lab_levers.rs`;
 since 2026-12-22 the state they set in the product's types (the link's window,
-the tile and fill readers' advice) is compiled only under `lab-levers` too. `--congestion cubic-classify` is not in a default build at all:
-its controller is the lab's crate [`lab/cc-classify`](../lab/cc-classify/README.md), which the `lab-classify` feature
-compiles in, and the server holds only the flag's wiring. The `telemetry` feature, off by default, compiles in the crate [`telemetry/`](telemetry/) (the Tap and its report, path sampling,
+the tile and fill readers' advice) is compiled only under `lab-levers` too. The `telemetry` feature, off by default, compiles in the crate [`telemetry/`](telemetry/) (the Tap and its report, path sampling,
 the controller traces `WTPACS_CC_TRACE` and `WTPACS_LOSS_TRACE`), and the server holds `RecordedPipeline` and the tap's call sites;
 the default build carries none of it, and `scripts/gate.sh` checks that by symbol and literal. One switch is for a
 deployment, not the lab:

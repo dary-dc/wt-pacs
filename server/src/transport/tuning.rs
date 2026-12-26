@@ -1,5 +1,7 @@
 //! QUIC transport knobs. Cubic with nothing else set is quinn's stock configuration byte for byte.
 
+#[cfg(feature = "lab-levers")]
+use crate::transport::bounded_classify::BoundedClassifyConfig;
 use crate::transport::loss_bound::LossBoundConfig;
 use crate::transport::restart::SlowStartRestartConfig;
 use anyhow::{anyhow, Result};
@@ -19,9 +21,9 @@ pub enum Congestion {
     CubicRestart,
     /// BBR under BBRv3's loss bound. `loss_bound.rs`.
     BbrBound,
-    /// Lab only: `cubic-restart` that skips the cut on a loss that met no queue. lab/cc-classify.
-    #[cfg(feature = "lab-classify")]
-    CubicClassify,
+    /// Lab only: `cubic-restart` skipping the cut on a loss that met no queue, under a 2 % loss bound a round. `bounded_classify.rs`.
+    #[cfg(feature = "lab-levers")]
+    CubicClassifyBound,
 }
 
 impl Congestion {
@@ -37,8 +39,8 @@ impl Congestion {
             Self::Bbr => bbr,
             Self::CubicRestart => Arc::new(SlowStartRestartConfig::new(cubic)),
             Self::BbrBound => Arc::new(LossBoundConfig::new(bbr)),
-            #[cfg(feature = "lab-classify")]
-            Self::CubicClassify => Arc::new(cc_classify::LossClassifyConfig::new(Arc::new(SlowStartRestartConfig::new(cubic)))),
+            #[cfg(feature = "lab-levers")]
+            Self::CubicClassifyBound => Arc::new(BoundedClassifyConfig::new(Arc::new(SlowStartRestartConfig::new(cubic)))),
         }
     }
 
@@ -48,8 +50,8 @@ impl Congestion {
             Self::Bbr => "bbr",
             Self::CubicRestart => "cubic-restart",
             Self::BbrBound => "bbr-bound",
-            #[cfg(feature = "lab-classify")]
-            Self::CubicClassify => "cubic-classify",
+            #[cfg(feature = "lab-levers")]
+            Self::CubicClassifyBound => "cubic-classify-bound",
         }
     }
 }
@@ -68,8 +70,7 @@ pub struct TransportTuning {
     pub keep_alive_interval_ms: Option<u64>,
     #[arg(long, value_enum, default_value_t)]
     pub congestion: Congestion,
-    /// Bytes the controller may send before the first ACK; quinn's own is 12 000. 38 400 is proposed,
-    /// opt-in: docs/transport/link-conditions.md §Re-measured, proposed, the window behind deep buffers.
+    /// Bytes the controller may send before the first ACK; unset, each controller's own: docs/defaults.md.
     #[arg(long = "initial-window-bytes")]
     pub initial_window: Option<u64>,
     /// Lab only: set by `--initial-rtt-ms`, a flag of the `lab-levers` build.
@@ -78,6 +79,12 @@ pub struct TransportTuning {
     /// Lab only: set by `--segmentation-offload`, a flag of the `lab-levers` build.
     #[arg(skip = true)]
     pub segmentation_offload: bool,
+    /// Lab only: set by `--packet-threshold`, a flag of the `lab-levers` build.
+    #[arg(skip)]
+    pub packet_threshold: Option<u32>,
+    /// Lab only: set by `--time-threshold`, a flag of the `lab-levers` build.
+    #[arg(skip)]
+    pub time_threshold: Option<f32>,
 }
 
 #[cfg(test)]
@@ -91,6 +98,8 @@ impl Default for TransportTuning {
             initial_window: None,
             initial_rtt_ms: None,
             segmentation_offload: true,
+            packet_threshold: None,
+            time_threshold: None,
         }
     }
 }
@@ -114,6 +123,12 @@ impl TransportTuning {
             tc.initial_rtt(Duration::from_millis(ms));
         }
         tc.enable_segmentation_offload(self.segmentation_offload);
+        if let Some(packets) = self.packet_threshold {
+            tc.packet_threshold(packets);
+        }
+        if let Some(rtts) = self.time_threshold {
+            tc.time_threshold(rtts);
+        }
 
         let factory = self.congestion.factory(self.initial_window);
         #[cfg(feature = "telemetry")]
@@ -138,6 +153,12 @@ impl TransportTuning {
         }
         if let Some(v) = self.initial_rtt_ms {
             parts.push(format!("initial_rtt_ms={v}"));
+        }
+        if let Some(v) = self.packet_threshold {
+            parts.push(format!("packet_threshold={v}"));
+        }
+        if let Some(v) = self.time_threshold {
+            parts.push(format!("time_threshold={v}"));
         }
         if !matches!(self.congestion, Congestion::Cubic) {
             parts.push(format!("congestion={}", self.congestion.as_str()));
@@ -201,6 +222,8 @@ mod tests {
             initial_window: Some(32 * 1200),
             initial_rtt_ms: Some(100),
             segmentation_offload: false,
+            packet_threshold: Some(6),
+            time_threshold: Some(1.25),
         };
         t.to_transport_config().expect("builds");
     }
@@ -217,6 +240,8 @@ mod tests {
             (TransportTuning { initial_window: Some(38_400), ..stock() }, "initial_window=38400"),
             (TransportTuning { initial_rtt_ms: Some(100), ..stock() }, "initial_rtt_ms=100"),
             (TransportTuning { segmentation_offload: false, ..stock() }, "segmentation_offload=false"),
+            (TransportTuning { packet_threshold: Some(6), ..stock() }, "packet_threshold=6"),
+            (TransportTuning { time_threshold: Some(1.25), ..stock() }, "time_threshold=1.25"),
         ] {
             assert!(t.describe().contains(want), "{} lacks {want}", t.describe());
             t.to_transport_config().expect("builds");
@@ -248,14 +273,14 @@ mod tests {
         assert!(built.into_any().downcast::<crate::transport::loss_bound::LossBound>().is_ok());
     }
 
-    /// `cubic-classify` wraps `cubic-restart`, so the two arms differ in the classifier alone, and the
-    /// initial window reaches it.
-    #[cfg(feature = "lab-classify")]
+    /// `cubic-classify-bound` wraps `cubic-restart`, so it differs from the release's start in the classifier and
+    /// its bound alone, and the initial window reaches it.
+    #[cfg(feature = "lab-levers")]
     #[test]
-    fn cubic_classify_wraps_cubic_restart() {
-        let built = Congestion::CubicClassify.factory(Some(38_400)).build(std::time::Instant::now(), 1200);
+    fn cubic_classify_bound_wraps_cubic_restart() {
+        let built = Congestion::CubicClassifyBound.factory(Some(38_400)).build(std::time::Instant::now(), 1200);
         assert_eq!(built.initial_window(), 38_400);
-        let classify = built.into_any().downcast::<cc_classify::LossClassify>().expect("a LossClassify");
-        assert!(classify.into_inner().into_any().downcast::<crate::transport::restart::SlowStartRestart>().is_ok());
+        let bounded = built.into_any().downcast::<crate::transport::bounded_classify::BoundedClassify>();
+        assert!(bounded.expect("a BoundedClassify").into_inner().into_any().downcast::<crate::transport::restart::SlowStartRestart>().is_ok());
     }
 }

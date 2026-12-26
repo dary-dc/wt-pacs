@@ -192,10 +192,17 @@ export class Controller {
     if (k === this.#whole(i)) this.#wholes += 1;
     this.#count(info);
     this.#delivered(i, info.exact === true);
-    const have = this.#have();
-    if (!this.#oneFrame && this.fillMs === null && have === this.#fillSize()) this.fillMs = now() - this.issuedAt;
+    const progress = this.#progress();
     if (i === this.current) this.repaint();
-    this.#emit("progress", { have, total: this.#fillSize(), seen: this.seen, fillMs: this.fillMs, at: now() });
+    this.#emit("progress", progress);
+  }
+
+  /** The fill ends once each of its frames is held or withheld; `failed` counts the withheld. */
+  #progress() {
+    const have = this.#have();
+    const failed = this.#filling().filter((i) => !this.store.has(this.#whole(i)) && (this.store.withheld.has(i) || this.store.withheld.has(this.#whole(i)))).length;
+    if (!this.#oneFrame && this.fillMs === null && have + failed === this.#fillSize()) this.fillMs = now() - this.issuedAt;
+    return { have, failed, total: this.#fillSize(), seen: this.seen, fillMs: this.fillMs, at: now() };
   }
 
   /** Slice `i` has a picture, exact or not: the delivery's clock. */
@@ -296,6 +303,11 @@ export class Controller {
     if (this.#asked.get(this.current)?.waiting) this.#emit("waiting", { i: this.current });
     const c = this.current;
     return this.#level ? Promise.race([this.store.arrival(c), this.store.arrival(this.#whole(c))]) : this.store.arrival(c);
+  }
+
+  /** Whether slice `i` has a picture now, and whether the opening fill is still running: the reader's step, as telemetry records it. */
+  whereOf(i) {
+    return { i, held: this.#paintable(i), filling: !this.#oneFrame && this.fillMs === null };
   }
 
   /** The want stops at the window: a frame let go is asked again, and the downloader reads it from its cache. */
@@ -480,6 +492,7 @@ export class Controller {
     this.store.withhold(i, reason);
     this.#emit("failed", { scope: "frame", i: i % this.#n, reason });
     if (i % this.#n === this.current) this.repaint();
+    this.#emit("progress", this.#progress());
   }
 
   /** A frame whose check read false: counted, withheld for the session with its slice's level picture, never painted nor asked again. */
@@ -492,8 +505,9 @@ export class Controller {
       this.#failedChecks.add(j);
       this.store.withhold(j, f.info.reason);
     }
-    this.#emit("failed", { scope: "frame", i, reason: `not exact: ${f.info.reason}, not shown` });
+    this.#emit("failed", { scope: "frame", i, reason: `not exact, not shown: ${f.info.reason}` });
     if (i === this.current) this.repaint();
+    this.#emit("progress", this.#progress());
   }
 
   /** Any of `window` (null: the metadata's), `invert`, `pose`; the current frame painted again. */

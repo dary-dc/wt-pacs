@@ -4,6 +4,16 @@ For [`docs/devices.md`](../../docs/devices.md) §7, the demo's phone run; not pa
 only through the viewer's lab gate (`client/viewer/head.js` → [`../viewer/levers.js`](../viewer/levers.js)), so a host
 that does not serve `lab/` (the web image) refuses them, and a page without their parameters is unchanged.
 
+## Which browser DevTools reaches
+
+Every script here that drives a browser over adb names it by its package and attaches only to the DevTools socket that
+answers as that package (`devtools.py`'s `forward`, its `/json/version` read for `Android-Package`). The first Chrome
+channel started on a device holds the socket `chrome_devtools_remote`, any other one `chrome_devtools_remote_<pid>`, so
+the plain name may be the person's own browser. With no package named a phone stops; an emulator takes its own Chrome
+(`com.android.chrome`). A script force-stops, clears or sets as debug app only the package it was given. On a phone
+whose own Chrome holds anything to keep, the browser under test is a channel installed for the sitting
+(`com.chrome.beta`); the commands below write it `$BROWSER`.
+
 ## The beacon, `?beacon=<controller>`
 
 The controller the page's servers run (`cubic-restart` or `bbr`), which the page cannot see. Per load it sends, as
@@ -80,7 +90,7 @@ jump to 20) lead.
 
 ```bash
 adb devices                                     # the phone on USB, Chrome open once, Wi-Fi off
-python3 lab/phone/viewer_cells.py --origin lab=https://$LAB_HOST --origin second=https://$SECOND_HOST \
+python3 lab/phone/viewer_cells.py --package $BROWSER --origin lab=https://$LAB_HOST --origin second=https://$SECOND_HOST \
   --out rows.jsonl --cells T,D,J --pairs 6 [--series ID] [--most-mb 2000] [--wifi]
 python3 lab/phone/viewer_cells.py --read rows.jsonl
 ```
@@ -171,7 +181,7 @@ network-change §7's schedule, in a thread beside them, and turns it on at the o
 alone and with `--wifi`, since each open starts on Wi-Fi; the start row reads `mobile_data_always_on` as the phone has it.
 
 ```bash
-python3 lab/phone/viewer_cells.py --origin lab=https://$LAB_HOST --out rows-s.jsonl --cells S --pairs 10 --series dbts_b1-q8-g8 --wifi
+python3 lab/phone/viewer_cells.py --package $BROWSER --origin lab=https://$LAB_HOST --out rows-s.jsonl --cells S --pairs 10 --series dbts_b1-q8-g8 --wifi
 ```
 
 Each row adds `switches` (each command's seconds after the steps' start, when it was issued and when it returned) and the step's `startMs`
@@ -199,7 +209,7 @@ page's rule: valid and void opens by reason, *nearby*'s verdict from 10 valid, *
 loss. The run stops once each arm has 10 valid opens.
 
 ```bash
-python3 lab/phone/viewer_cells.py --origin lab=https://$LAB_HOST --out rows-o.jsonl --cells O --pairs 14 --series dbts_b1-q8-g8 --seed 20261224-owed --most-mb 650 --wifi
+python3 lab/phone/viewer_cells.py --package $BROWSER --origin lab=https://$LAB_HOST --out rows-o.jsonl --cells O --pairs 14 --series dbts_b1-q8-g8 --seed 20261224-owed --most-mb 650 --wifi
 ```
 
 ### Cell C: the server's congestion controller
@@ -211,7 +221,7 @@ opens every server once, and each block of six pairs opens them in each of their
 shuffled by `--seed`. C runs alone and warms up with its own open, one a server (the dev image has no WebSocket).
 
 ```bash
-python3 lab/phone/viewer_cells.py --origin bbr=https://$LAB_HOST:4434 --origin cubic-restart=https://$LAB_HOST:4435 \
+python3 lab/phone/viewer_cells.py --package $BROWSER --origin bbr=https://$LAB_HOST:4434 --origin cubic-restart=https://$LAB_HOST:4435 \
   --origin bbr-bound=https://$LAB_HOST:4436 --out rows-c.jsonl --cells C --pairs 12 --series dbts_a1 [--wifi]
 python3 lab/phone/controllers.py rows-c.jsonl --path bbr=bbr.jsonl --path cubic-restart=cubic-restart.jsonl --path bbr-bound=bbr-bound.jsonl [--offset S]
 ```
@@ -226,3 +236,61 @@ Each controller against `bbr` within each pair, a pair with a failed open left o
 ratio's median and whether it is within 1 + δ (`DELTA`, the page's rule), and *lower* or *higher* when a one-sided sign
 test at 2.5 % says so (10 of 12 pairs), else *no difference shown*; each controller's failed opens. Checked by
 `controllers_test.py`, each test broken on purpose once; not run on a phone or against a server.
+
+C's second arm, **`read`**, is cell S's walk with no switch: preset *on-demand*, one step every 937 ms through the
+series, each step's frame then a quiet. With one origin each pair is one `jump` and one `read` open, each block of two
+pairs putting each first once, the order from `--seed`; one warm-up of each. Every open keeps `visibility`, the tab's
+`document.visibilityState` at its end. `controllers.py` reads the `jump` opens alone; a `read` open's sessions are its own.
+
+### Sitting C's facts, `link_facts.py`
+
+The restated sitting C (`claude/work-ledger:docs/queue/PHONE-SITTING-C.md` at `0d4f8a311`, the pre-registration) reads three facts
+at one `cubic-restart` server, a half (one link) at a time:
+
+```bash
+python3 lab/phone/link_facts.py c-mobile.jsonl --path path.jsonl --loss loss.jsonl --cc cc.jsonl --link mobile [--offset S]
+```
+
+Each open owns the path sessions and the CC trace's connections that started in it, by `controllers.py`'s clock rule;
+a connection's start is its first CC row's `unix_ms`, its loss rows follow it by `conn`. The page's definitions, in code:
+
+* **q\*** is RFC 9406 §4.2's `RttThresh` as the candidate (`bounded_classify.rs`) clamps it: min RTT ÷ 8 within 4–16 ms.
+  **Fact 1's upper bound** counts the events not persistent, with bytes lost, a min RTT, and `rtt_latest_us` under min
+  RTT + q\* (`may_skip`, which `losses.py` now shares). **The estimate** keeps those whose round's lost bytes through
+  them stayed within 2 % of the round's starting `in_flight`: an event follows the last CC row whose cumulative `lost` is
+  under the events' running sum; a round starts at a connection's first row and ends at the first row whose last
+  acknowledged packet was sent at or after the round's start row (`t_us − rtt_latest_us`), or, on rows without that
+  field, one start-row `srtt_us` later. An open whose connection's last `lost` differs from its events' sum gives the
+  upper bound only. Loss per 250 ms path row, and per round as the row's losses × `rtt_us` ÷ the row's span (derived).
+* **Fact 2:** the rate is `delivered` over one `srtt_us` back; it is the link's only where the same row's `srtt_us −
+  min_rtt_us` ≥ q\*. A fall is a rate under half the median of the 2 s of such samples before it; its depth is the lowest
+  ÷ that median, its time back the time to 80 % of it. Window-limited minutes are the row gaps (≤ 100 ms) up to a row with
+  a queue standing. The buffer is the largest `rtt_latest_us − min_rtt_us` at an event that met a queue, per fill open,
+  in ms and × the open's median rate.
+* **Fact 3:** a quiet sample is a read open's CC row whose `in_flight_at_send` is at most 12 000 B (quinn's Cubic initial
+  window); a row more than 100 ms after its connection's last is a wake, reported apart. Noise is `rtt_latest_us −
+  min_rtt_us`; each connection's 10 s windows' minima are set against its last min RTT. W is 12 000 B ÷ the half's median
+  fill rate, q\* the read sessions' median min RTT's; the outcome follows the page's thresholds.
+* **Voids**, the page's: a failed open; no session in the window; path rows with `dropped_since_last`; sent bytes but no
+  CC rows; fewer loss rows than the path rows' `congestion_events`; Wi-Fi up at either reading of a mobile-half open;
+  a change of `client_family` or `client_address` in a Wi-Fi-half session; a tab not visible at its end. Fewer than 6
+  counted opens of a kind are named as counts, not shares.
+
+**The CC trace's B14 fields** (`server/telemetry/src/cc_trace.rs`), per batch of acknowledgements: `rtt_latest_us`, the
+batch's last acknowledged packet's `now − sent`, and `in_flight_at_send`, the bytes in flight once that packet's send
+call was made, itself included, both absent when the batch acknowledged nothing; and `unix_ms`, the host's wall clock.
+`in_flight_at_send` is kept by the wrapper: quinn's `in_flight` at each batch's end, plus each send since, less each
+loss since. quinn-proto 0.11.19 calls `on_sent` once a `poll_transmit`, after its last packet, with that call's whole
+buffer (`connection/mod.rs` 934–937), and no call makes two: each is added whole, one send time kept a `now`. Its
+limits (theory, from that source): every packet of one call shares one send time, so a packet carries the in-flight
+after its call's last packet, never less; ack-only packets are counted though quinn counts them in flight as 0 bytes
+(`packet_builder.rs` 221–224); and a lost MTU probe is taken off quinn's count without a congestion event (`mod.rs`
+1734–1737, 1825–1828), so not off the wrapper's until the next batch's resync. These three err high: toward a larger
+in-flight, so toward fewer quiet samples. An MTU probe or an off-path PATH_RESPONSE is counted by quinn with no `on_sent`
+(`mod.rs` 866, 986), so the wrapper is low by that one datagram, at most 1 452 B (quinn's default MTU discovery ceiling,
+`config/transport.rs` 750; the server sets none), until the next batch's resync, and high after it if the probe is then
+lost without a congestion event (*corrected 2026-12-26*: this said all err high).
+B13's CC rows have no `unix_ms`: their connections cannot be placed in an open, and `link_facts.py` refuses them.
+
+Checked by `link_facts_test.py` on made rows, each definition broken on purpose once (`claude/work-ledger:docs/queue/SITTING-C-TOOLS/mutants.md`
+lists them); not run on a phone or against a server.

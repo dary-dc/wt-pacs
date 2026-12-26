@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-25 (the app's pages gathered onto the release in one merge, `claude/app-docs-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-25 (the browser under test named by its package; the app's pages gathered onto the release in one merge, `claude/app-docs-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -27,7 +27,12 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
 * **The page inside an app, on a phone: the kit and the commands** (2026-12-24): job `app-shell-phone-cell.yml`, the
   commands for [`viewer-in-app-shell.md`](../native/evidence/viewer-in-app-shell.md) §On a phone, `client-cost-emulated.md`
   §On a phone and [`decoders-in-app-shell.md`](../native/evidence/decoders-in-app-shell.md), each run once on an emulator,
-  the fallback form (`LINK=fallback`) among them; PR 844; nothing on a phone.
+  the fallback form (`LINK=fallback`) among them, its server and the page kept's relay told at launch; PR 844 (reviewed at
+  `273c00677`, in gather 11); nothing on a phone.
+* **The browser under test by its package** (2026-12-25): every lab script that drives a browser over adb attaches only to
+  the DevTools socket answering as the package named, none taken by default on a phone, and `bench_read.py` prints
+  *undecided* where the page's table says neither tie nor gap ([`../../lab/phone/README.md`](../../lab/phone/README.md)
+  §Which browser DevTools reaches); `claude/phone-chrome-by-package`; tests with a fake `adb`; no emulator run; PRs 913, 914 (the emulator scripts too), in gather 11.
 * **Where the resources go, by route** (2026-12-24): [`../app/evidence/resources-by-route.md`](../app/evidence/resources-by-route.md);
   theory; three defects of the run to their fix row; PR 832.
 * **The page's needs against every way** (2026-12-24): [`../app/evidence/features-by-route.md`](../app/evidence/features-by-route.md),

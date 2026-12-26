@@ -163,6 +163,12 @@ B and C are separate commits, so C reverts alone.
   quic,quic,tcp after, for a `change` and an `offline` during the dial; quic,quic,quic,tcp for a second switch during the
   re-dial). A recycle (off by default) and a dial after a closure now carry a switch seen before them into the session
   they open: one extra stall wait before a move, at most (*derived*).
+  *Corrected 2026-12-25 (its scope):* a switch is seen only where the browser names a connection type. Safari has none:
+  WebKit lists the Network Information API among "features we have decided to not yet implement due to fingerprinting,
+  security, and other concerns" (https://webkit.org/tracking-prevention/, fetched 2026-12-25). There only `offline`
+  counts, so a handover that never goes offline (Wi-Fi to cellular on an iPhone) leaves its silence proof of a stall and
+  the page on the WebSocket for the rest of the page (*derived* from `networkChanged` and `lost` in
+  `client/transport/downloader.js`; not run on WebKit).
 * The downloader tells its consumer the carrier at each dial; the lab's result carries it (`overWebSocket`).
 
 **Lines.** Product: +74 −48 (the downloader +58 −3, `session.ts` +8 −2, the consumer +4 −1, the viewer +4 −2; the race
