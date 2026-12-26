@@ -160,6 +160,11 @@ jobs:
           { xcodebuild -version; sw_vers; echo "runtime: $RUNTIME"; } | tee out/toolchain.txt
           [[ -n $RUNTIME ]] || { echo "no iOS runtime"; exit 1; }
           echo "RUNTIME=$RUNTIME" >> "$GITHUB_ENV"
+      - name: GNU sha256sum and sed first, as scripts/patch_crate.sh expects
+        run: |
+          brew install coreutils gnu-sed
+          echo "$(brew --prefix coreutils)/libexec/gnubin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix gnu-sed)/libexec/gnubin" >> "$GITHUB_PATH"
       - name: The server, built on macOS with its Linux-only calls replaced
         run: |
           rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
