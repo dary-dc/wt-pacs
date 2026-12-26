@@ -115,7 +115,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   `claude/work-ledger:docs/queue/PHONE-SHORT-SITTING/page.md`; their tools #627, reviewed.
 * T1's links on the phone: sitting C restated, `cubic-restart` alone, three facts at the server
   (`claude/work-ledger:docs/queue/PHONE-SITTING-C.md`), its tools #965. Not run.
-* Keep-alive (#917): the native client's own, a [phone cell](../transport/evidence/keep-alive-on-a-phone.md); its tools owed.
+* Keep-alive (#917): the native client's own, a [phone cell](../transport/evidence/keep-alive-on-a-phone.md); its tools built 12-26, its run owed on a sitting.
 * The sent-bytes ratio on a phone (#633: `bbr` sends about twice what a 150 ms path holds; [sent-bytes](../transport/evidence/sent-bytes.md) §9).
 
 ## Waits for the owner

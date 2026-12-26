@@ -161,7 +161,7 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
 * **The idle radio and keep-alive:** by report a radio idles after 5–10.5 s and wakes in 0.19–1.9 s; neither the
   browser's ping nor the 20 s keep-alive prevents it. *Decides:* a device trace. The server's keep-alive sends
   nothing to Chromium, which pings every 15 s (source; measured on desktop at 30 s), so it stays unset; whether the native
-  client keeps its own session alive, a phone cell pre-registered, not run ([`evidence/keep-alive-on-a-phone.md`](evidence/keep-alive-on-a-phone.md)).
+  client keeps its own session alive, a phone cell pre-registered, its tools built and checked on an emulator, not run on a phone ([`evidence/keep-alive-on-a-phone.md`](evidence/keep-alive-on-a-phone.md)).
   [`transport-conclusions.md`](transport-conclusions.md) §3 *The idle radio*; [`../adr/transport-idle-sessions.md`](../adr/transport-idle-sessions.md).
 * **The server's QUIC stack: stay on quinn, patch its pacer, move to the fork noq, or another stack.** The experimental
   label is on quinn's BBR: Cubic is its default; every 2026 advisory is fixed at our pin; its pacer follows the window,
