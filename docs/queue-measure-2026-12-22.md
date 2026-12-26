@@ -58,6 +58,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | APP-PAGE-BY-THEORY-REVIEW | 12-26 14:00 | APP-PAGE-BY-THEORY done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
 | PAGE-WHOLE-PHONE-KIT (the app-routes session, 12-26: no phone test has run the page with our transport inside the app) | 12-26 14:00 | — | `claude/page-whole-phone-kit` from `claude/page-whole-android` `40e64284f`, a draft PR into it; a kit and its emulator dry run | 12-29 20:00 |
 | PAGE-WHOLE-PHONE-KIT-REVIEW | 12-26 14:00 | PAGE-WHOLE-PHONE-KIT done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
+| RELAY-FIRST-PICTURE-CAUSE (PAGE-WHOLE-PHONE-KIT, 12-26: the page over the app's relay painted its first picture 0.8 to 1.0 s after the same page on the web view's own WebTransport, both rounds of the dry run) | 12-26 17:00 | — | `claude/relay-first-picture` from `claude/page-whole-phone-kit` `35379e6c1`, a draft PR into it; theory from the source first, then one traced run | 12-29 20:00 |
+| RELAY-FIRST-PICTURE-CAUSE-REVIEW | 12-26 17:00 | RELAY-FIRST-PICTURE-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
 | APP-STUDIES-GATHER-REVIEW | 12-26 12:00 | APP-STUDIES-GATHER done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | APP-STUDIES-GATHER-FIX (appended by APP-STUDIES-GATHER-REVIEW, 12-26: B1, m1-m3) | 12-26 13:30 | APP-STUDIES-GATHER-REVIEW done | `claude/app-studies-gather`, pulled first; PR 990 updated | 12-29 23:00 |
 | APP-STUDIES-GATHER-FIX-REVIEW | 12-26 13:30 | APP-STUDIES-GATHER-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:59 |
@@ -12022,3 +12024,19 @@ The prediction and the 0.1 s rule pushed before any counted try. Behaviour and d
 ### MOVE-AT-WIFI-BACK-NEW-ADDRESS-REVIEW (2026-12-26)
 
 Blind, §Reviews: the server's log shows the new address; the control read first; the rule applied as written.
+
+### RELAY-FIRST-PICTURE-CAUSE (PAGE-WHOLE-PHONE-KIT, 2026-12-26)
+
+*Found* (`docs/app/evidence/page-whole-phone-cost.md` §Results, run 51972366658, two rounds, one emulator): first picture
+2422 and 2816 ms over the app's relay, 1651 and 1801 ms on the web view's own WebTransport, while the server saw both
+arms' sessions open about 4.3 s from the launch and the relay put frame 0 0.15 to 0.28 s after the page's session.
+*Question, one:* where do the other 0.5 to 0.8 s go? *Plan.* By the source first, *theory*: the page's `ws` client
+against its `ts` client from the session's open to frame 1 painted (its opening ask, `fill:0-55` in the relay's log,
+against what `ts` asks first; the order frames are sent and decoded; the relay's 64 KiB messages and the page's
+reassembly), and the relay's dial behind the page's open. Then one traced run of the kit's two arms (a) and (b) on the
+emulator, interleaved, its trace pushed with its pre-registered prediction before the run. A cause the reader pays ends
+in its fix row (the simplest form, what it removes) and that row's review; none, the Result says why. No phone.
+
+### RELAY-FIRST-PICTURE-CAUSE-REVIEW (2026-12-26)
+
+Blind, §Reviews: the cause read in the code at its commit, the trace's arms interleaved on one machine, the prediction's commit before the run.
