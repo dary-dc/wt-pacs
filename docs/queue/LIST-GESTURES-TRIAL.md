@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 12:30 UTC
-heartbeat: 2026-12-26 12:30 UTC
+heartbeat: 2026-12-26 12:37 UTC
 by: 6ViPwRaH
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Order: merge claude/list-bounded (done); build; pilot uncounted; pre-register as
 run, rows pushed as they land; §11 results, verdict with scope, plain prose for the owner; line doc; gate (CI not run); draft PR into claude/list-bounded.
 ## Resume
 
+2026-12-26 12:37 UTC: 36078c8ff merged list-bounded; 1f arms/cells/newOnly pushed on claude/list-every-gesture. Next: pilot (uncounted) to set NORMAL's held range, then pre-register list-every-gesture.md §10, then counted run: BASE=$PWD DIR=/tmp/wm RUNS=4 ARMS=S,A4,W,LA,N CELLS=NORMAL,RUN,FLICK,JUMPS,TURN STEP_MS=30000 OUT=lab/want-message/rows/gestures.jsonl NODE_PATH=$(npm root -g) node lab/want-message/run.mjs
 2026-12-26 12:30 UTC: claimed. Next: the brief.
 
 ## Result
