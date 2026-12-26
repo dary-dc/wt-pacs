@@ -1221,6 +1221,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | LINK-IPHONE-LEAN-FIX-REVIEW | 12-25 23:50 | LINK-IPHONE-LEAN-FIX done | blind, §Reviews; PR 923, not merged | 12-29 20:00 |
 | WORKER-PORT-WAIT-IOS (appended by VIEWER-SCROLL-HOLD-FIX, 12-25: does each message between our two workers wait on WebKit's networking process on iOS) | 12-25 23:50 | — | `claude/worker-port-wait-ios` from `claude/viewer-scroll-hold-fix`; a CI job on the simulators, one evidence page; a draft PR into `claude/viewer-scroll-hold-fix` | 12-29 20:00 |
 | WORKER-PORT-WAIT-IOS-REVIEW | 12-25 23:50 | WORKER-PORT-WAIT-IOS done | blind, §Reviews; not merged | 12-29 23:00 |
+| VIEWER-SCROLL-FRAMES-IOS (appended by VIEWER-SCROLL-HOLD-FIX-REVIEW, 12-26: while our viewer scrolls on the iOS simulators the page's frame loop slows though its main thread is free) | 12-26 01:15 | — | `claude/viewer-scroll-frames-ios` from `claude/viewer-scroll-hold-fix`; a CI job on the simulators, one evidence page; a draft PR into `claude/viewer-scroll-hold-fix` | 12-29 20:00 |
+| VIEWER-SCROLL-FRAMES-IOS-REVIEW | 12-26 01:15 | VIEWER-SCROLL-FRAMES-IOS done | blind, §Reviews; not merged | 12-29 23:00 |
 | PAGE-THROUGH-OUR-PROXY (the app-routes session, 12-25: the page untouched, its bytes carried by our own connection) | 12-25 16:40 | — | `claude/page-through-our-proxy` from `claude/app-docs-gather`; the smallest trial on both systems, one evidence page; a draft PR into it | 12-28 12:00 |
 | PAGE-THROUGH-OUR-PROXY-REVIEW | 12-25 16:40 | PAGE-THROUGH-OUR-PROXY done | blind, §Reviews; not merged | 12-29 12:00 |
 | PAGE-THROUGH-OUR-PROXY-FIX (appended by PAGE-THROUGH-OUR-PROXY-REVIEW, 12-25: B1 the server end's address and safety claims against the rows and the code) | 12-25 19:50 | — | `claude/page-through-our-proxy`, a commit on PR 909 | 12-29 12:00 |
@@ -10409,5 +10411,26 @@ message that the other way does not | a fix row: the simplest join of our two wo
 ; | no difference beyond noise | nothing to change; said in the page |. Simulators: behaviour and order, no phone's time.
 
 ### WORKER-PORT-WAIT-IOS-REVIEW
+
+As §Reviews.
+
+### VIEWER-SCROLL-FRAMES-IOS (appended by VIEWER-SCROLL-HOLD-FIX-REVIEW, 2026-12-26)
+
+*Found:* `docs/queue/VIEWER-SCROLL-HOLD-FIX-REVIEW/findings.md` M1: under the `window` probe of
+`docs/app/evidence/viewer-scroll-hold.md`, our viewer's main thread is free 0.88–0.96 of a scripted scroll, yet the
+page's `requestAnimationFrame` loop ran 134–258 frames a 5 s phase, p95 gap 40–113 ms (run 51860602448), and 52–200,
+61–695 ms in the review's rerun 51869730547, against 155–300 frames, mostly 18–56 ms, on the empty page; the viewer at
+rest 18–102 ms. Simulators only: no time is a phone's. *Plan, simplest first.* (1) Theory: quote WebKit's source on
+what a rendering update of a page waits for besides its main thread (the UI process's commit, the GPU process), and on
+whether an `OffscreenCanvas` placeholder's frame reaches the screen through the page's rendering update; say what this
+predicts for the picture a reader sees. (2) The smallest measurement that decides, on `viewer-scroll-hold.yml`'s job:
+the load visit with the picture's own frames counted (the painter's commits, stamped in its worker) beside the page's
+`rAF`, the viewer against the viewer with the painter's commits stopped and against the empty page, interleaved,
+seeded; the page pushed before the counted run. *Decides:* | the picture's frames follow the slowed loop and our
+painter's commits slow it | a fix row: the simplest change that keeps the picture's cadence, what it removes | ; |
+the loop slows without our commits, or the picture's frames do not follow it | nothing to change in the viewer; the
+phone row reads the frame gaps |.
+
+### VIEWER-SCROLL-FRAMES-IOS-REVIEW
 
 As §Reviews.
