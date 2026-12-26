@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 18:18 UTC
-heartbeat: 2026-12-26 22:38 UTC
+heartbeat: 2026-12-26 23:18 UTC
 by: Q9A4W4cf
 outputs: claude/valdi-trial, 454ae5f57
 
@@ -19,6 +19,7 @@ If a stage's build does not stand in CI within the row: the result says what sto
 
 ## Resume
 
+2026-12-26 23:18 UTC: 2026-12-26 23:18 UTC: results of runs 1-3 in the evidence page; run 52019318288 building. Next: its results, line doc, draft PR.
 2026-12-26 22:38 UTC: 2026-12-26 22:38 UTC: raw rows of run 52011607670 committed (454ae5f57); run 52019318288 (04aac7b23) building. Next: read it, write §Results, line doc, draft PR into claude/valdi-our-view.
 2026-12-26 22:38 UTC: 2026-12-26 22:38 UTC: run 52011607670 (375074328): painter's app ran on both; Android: 12/12 read-backs exact, slider moved 27 slices, touch on main, leave and return, rotation asked but not done; iOS: 2/2 exact (Metal), touch on main, leave and return, rotation done once, slider not driven (empty dump); planner check refused by Valdi's minifier (?. after #private). Pushed 04aac7b23. Next: its run; then results, line doc, PR.
 2026-12-26 22:01 UTC: 2026-12-26 22:01 UTC: run 52011607670 (375074328) building. Next: read it; results into the evidence page.
