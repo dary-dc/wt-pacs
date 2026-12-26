@@ -389,7 +389,7 @@ python3 -I lab/viewer-shell/android/phone.py kit out 3
 Every command above, as written, on one x86_64 emulator (`android-36;google_apis`, `pixel_6`, 1080 × 2400 at 420
 dpi, `-gpu swiftshader_indirect`, WebView 133.0.6943.137), CI job `rehearsal` of run 51899374500 at `eaea55add`, the
 kit of the same run (`viewer-shell.apk` sha256 `a70a8c67…9d56`, 92.5 MB: both ABIs' painters and the 67.8 MB series;
-its arm64-v8a half built, not run). Four rehearsals before it found what the protocol above was amended for: Android
+its arm64-v8a half built, not run). Three rehearsals before it found what the protocol above was amended for: Android
 16's `--list` wraps each layer's name in `RequestedLayerState{…}`; the page's arm named `SharedArrayBuffer` where the
 page is not cross-origin isolated (this WebView: "not supported"); 0.2 s between moves let the emulator's slow steps
 overlap; whole visits were voided by slices outside any step; the page's window presented twice in some steps.
