@@ -29,8 +29,13 @@ One Android emulator (`system-images;android-36;google_apis;x86_64`, Pixel 6, 4 
 GitHub `ubuntu-24.04` runner, the series' servers on the runner, reached at `10.0.2.2`:
 
 * **K, the page kept**: `lab/viewer-shell` at `claude/app-trial-no-socket` `63d2333c8`, the product's page in the image's
-  own Android System WebView, its frames over the message port (`LINK=messages`: no socket in the phone), the app's
-  QUIC to `series-server --raw-quic`.
+  own Android System WebView, its frames over the message port (`LINK=messages`~~: no socket in the phone), the app's
+  QUIC to `series-server --raw-quic`~~). *Corrected 2026-12-26* (*read* at `63d2333c8`): **the app holds no QUIC
+  client.** `Carrier.kt` opens an OkHttp WebSocket to `ws://10.0.2.2:47100/` (l. 50, 131), a `loopback-relay` on the
+  runner (`lab/app-client-cost/run.sh` l. 34–36 at `4faf52b55`), which holds the QUIC to `series-server --raw-quic`;
+  the app posts each frame to the page over the message port. So the QUIC client's receive, decrypt and memory fell on
+  the runner, outside K's counted processes, while C paid its own in its process. K is the page plus a Kotlin
+  WebSocket, **not the page kept over our transport inside an app** (route A).
 * **C, no web view**: `lab/compose-app` at `claude/app-trial-compose` `91cd4ac4e`, Compose with the Rust core by UniFFI
   and native decoders, to its own `series-server --raw-quic`.
 * **B, the shipped viewer in Chrome**: the same page tree as K (that commit's `client/`), served by `server/dev-server.py`
@@ -118,7 +123,9 @@ C's processor time is two-valued: about 230 ticks in rounds 1 and 5, 425 to 461 
 memory or its result; not explained here. K's lies within 748–786 ticks in every round, B's 676–801. Every ratio's worst
 round still clears the predictions' bars.
 
-**Verdict.** P1 holds: the page kept's memory is 1.98 × Compose's at peak and 1.56 × after, every round above 1.5 × at
+**Verdict** (*scope corrected 2026-12-26*: K ran no QUIC client on the device, §The arms; every ratio below is the page with
+a Kotlin WebSocket ÷ Compose with its QUIC, **not route A's cost**. Route A adds the QUIC client's work to K's processes,
+so its ratio would be at or above these, *theory*, not measured). P1 holds: the page kept's memory is 1.98 × Compose's at peak and 1.56 × after, every round above 1.5 × at
 peak and above 1.2 × after, the renderer most of it. P2 holds: 1.73 ×, every round at least 1.65 ×. P3 holds narrowly:
 Chrome costs what the page kept costs, 1.01 to 1.05 ×, one round's processor at 0.89 ×; the web view saves the device
 nothing over the browser. **Scope**: one emulator image, software paint on the runner's processor, one 56-frame series,
@@ -209,6 +216,10 @@ renderer) and on processor; refuted if above the emulator's worst round.
    Chrome's and Compose's QUIC cannot cross `adb reverse` (TCP only), so they reach the laptop on the Wi-Fi at `ADDR`,
    the address both servers' certificates name, where the emulator used `10.0.2.2`. The network's work falls in the
    same processes as on the emulator (*theory*); the visit's wall time differs between arms and is not compared.
+   *Corrected 2026-12-26*: so the arms ran on **two networks**, USB for K and Wi-Fi for the others, and K's QUIC client
+   on the laptop, as on the emulator's runner (§The arms). The phone's ratios (1.21 × at peak, 1.82 × processor, the
+   ledger's sitting A) are therefore not route A's cost either; a kit with our QUIC in the app's own process, every arm
+   on one Wi-Fi, is queued to replace them.
 4. **Chrome is cleared every visit** (`pm clear`, as written): `CHROME=` names the package, and on a phone whose Chrome
    holds anything to keep it is a channel installed for the sitting (`com.chrome.beta`), its version recorded beside
    the WebView's; a version apart from the WebView's is said with B ÷ K.
@@ -252,6 +263,10 @@ launch, out). On `dbts_a1` the page kept ÷ Compose 2.03 × at peak, 1.53 × aft
 0.45 × at peak. One round each, behaviour: no ratio here is counted.
 
 ## For the owner, in plain words
+
+*Corrected 2026-12-26:* the app that kept our page here did not run our network code: a helper on the test computer
+did that and passed the pictures in. So what follows is the cost of the page alone against a Compose app that did its
+own networking, not the cost of the app we would build, which would cost somewhat more (*theory*).
 
 On one emulator, keeping our web page inside an app made the app use about twice the memory of the Compose app with no
 web page while the study opened, and about one and a half times once it settled, and about 1.7 times the processor

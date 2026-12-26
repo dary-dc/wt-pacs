@@ -51,7 +51,8 @@ it cannot share memory with helper threads, so its decoders stay on one thread f
 single-threaded everywhere and today's client no longer refuses such a page, so nothing is lost today; a faster,
 threaded decoder later would reach Safari and Android but not the iPhone app. Its price: on one Android emulator the
 app with our page used about twice the memory and 1.7 times the processor of an app with no page (unreviewed; the same
-as Chrome itself), and on an iPhone nothing is measured at all: not its memory, not its decode time, not whether its
+as Chrome itself; *corrected 2026-12-26*: that app's network ran on the test computer, not in the app, so it is the
+page's price without ours, and ours would add to it), and on an iPhone nothing is measured at all: not its memory, not its decode time, not whether its
 graphics freeze as Safari's did on test Macs; and no iPhone is at hand to measure it. We also take on two apps to
 build, sign, review and update, and a language nobody here has written. Computers get no browser product either: how
 they are served is a question of its own.
@@ -267,7 +268,9 @@ The ways, their links and their trials: *WA* §5, [`routes-compared.md`](evidenc
 
 * **The page's cost in memory and processor** (*measured*, **unreviewed**, `claude/app-client-cost`, run 51510052099,
   one Android 16 emulator, software paint, one 56-frame series): the page kept ÷ Compose 1.98 × peak memory, 1.56 ×
-  after, 1.73 × processor; Chrome ÷ the page kept 1.01–1.05 ×. On an iPhone **nothing is measured**; what is known is
+  after, 1.73 × processor; Chrome ÷ the page kept 1.01–1.05 ×. *Corrected 2026-12-26*: that arm held no QUIC client (a relay
+  on the runner did its QUIC, `client-cost-emulated.md` §The arms), so these are the page's cost, not this column's;
+  with our QUIC in the app they would be at or above them (*theory*). On an iPhone **nothing is measured**; what is known is
   against it: iOS reports the app's own memory limit, not the web content process's, which Apple does not document
   (*source*, memory-that-follows-the-device §1); Safari 27.2 on macOS runners received every frame exact, yet 31 of 72 reader points waited
   13.1–16.9 s and its check stopped at "the WebGL2 context was lost" (*measured*, virtual GPUs,
@@ -400,7 +403,8 @@ way back, so the product gets smaller only by what is dead everywhere today (the
 forward, and frames held ahead may hide the whole switch with no app (candidate-discovery's family E, *WA* §6 trial 3,
 not run). The browser can already re-dial on `change` in Chromium and could add a liveness ask for Safari
 ([`migrating-client.md`](../native/evidence/migrating-client.md) §D, *theory*). An app costs two stores, two languages,
-a second release clock and, on one emulator, twice the memory, for a gain no phone has shown. **Answer:** this is the
+a second release clock and, on one emulator, twice the memory (the page's alone: that arm's QUIC ran off the device,
+*corrected 2026-12-26*), for a gain no phone has shown. **Answer:** this is the
 strongest case, and it is why the recommendation is provisional: the phone sitting must run the browser with frames
 held ahead as an arm. If it hides the switch at a reading pace, the app's case shrinks to jumps and the open.
 
