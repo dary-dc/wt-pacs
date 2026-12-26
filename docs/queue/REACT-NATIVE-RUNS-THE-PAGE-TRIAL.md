@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 18:09 UTC
-heartbeat: 2026-12-26 19:01 UTC
+heartbeat: 2026-12-26 19:18 UTC
 by: xJMMR4KS
-outputs: claude/react-native-runs-the-page, ab14154bf, PR 1011
+outputs: claude/react-native-runs-the-page, 4842a28ed, PR 1011
 
 ## Plan
 
@@ -20,6 +20,7 @@ The brief's plan, made concrete (2026-12-26 18:40 UTC):
 
 ## Resume
 
+2026-12-26 19:18 UTC: run 3 (51993913088): C1 holds in CI and its mutant fails; Android Gradle stopped (spotless plugin: the portal dropped by the mirror script), fixed in 4842a28ed (run 51995821226); run 3's iOS job still going. Next: read both runs' jobs.
 2026-12-26 19:01 UTC: run 2 (51991284630): Android stopped at C1 (no visit.json yet), iOS at react-native-webgpu's ArrayBuffer.h clash with RN 0.89.1's prebuilt header; both fixed. Next: the run on the new tip; wait with scratchpad waitrun.sh RUN 1800.
 2026-12-26 18:39 UTC: 89678da2e: run 1 (51990009976) failed at sdkmanager (no platforms;android-37 package); fixed, AGP installs it. The JS logic checked on Node with a fake core and the release's view-worker.js (56 filled/shown, 15 played). Next: the new run on 89678da2e, fix, iterate.
 2026-12-26 18:29 UTC: 70e6fffa2: page §10 pre-registered + android/ios projects, run scripts, verdict.mjs, unchanged.sh (C1, mutant checked locally), workflow react-native-page.yml (that commit holds both; its message names only the docs). CI run 51990009976 started. Next: read its jobs (gh api repos/dary-dc/wt-pacs/actions/runs/51990009976/jobs), fix build failures, rerun by push; then Results on the page.
