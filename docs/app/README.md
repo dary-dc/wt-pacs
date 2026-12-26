@@ -196,17 +196,14 @@ The desktop shells' channels: [`channels-desktop.md`](evidence/channels-desktop.
 
 ## What is not in yet
 
-Not done, or done with a review owed. They are named here, not taken in:
-* IPHONE-MEMORY-DOORS (started);
-* RECONNECT-KEEPS-DEAD-WIFI (started);
-* CARRIER-ASK-WAIT (started);
-* VALDI-TRIAL;
-* UNDER-PAGE-PHONE-KIT;
-* the reviews of PAGE-KEPT-WHOLE-FIX, RING-FEWER-NOTICES, COPIES-SOCKET-TO-SCREEN, NATIVE-GAIN-ANDROID-FIX,
-  FEATURES-NATIVE-ROUTES-FIX, UNDER-PAGE-WHOLE-FIX, NATIVE-LIBS-16K-PAGES, NATIVE-CLIENT-LONG-READ and
-  PAGE-DIALS-AT-CHANGE;
-* the fixes LINK-IPHONE-LEAN-FIX, PAGE-THROUGH-OUR-PROXY-GATE-FIX, NATIVE-TRANSPORT-ARMS-FIX,
-  WIRELESS-COMPUTER-QUIC-FIX, COMPUTER-NATIVE-REASONS-FIX and RUST-APP-DRAG-FIX.
+Not done, or done with a review owed; named here, not taken in (the work ledger holds their rows):
+* in flight: every memory door on iOS, the reconnect that keeps a lost Wi-Fi's frame, the carrier's late asked frame,
+  Valdi's trial, and the painter under the page made ready for the S23;
+* reviews owed: the page kept whole's fix, the ring with fewer notices, the copies from socket to screen, Android's
+  gain's fix, the features by route's fix, the page keeping its controls' fix (one blocker open), the 16 KB pages,
+  the native client's long read, and the page's dial at every change (PR 921);
+* fixes owed: the iPhone's leanest link (the scroll hold was the probe's), the proxy page's two gate steps, the native
+  control arms, a computer's native QUIC, the reasons on computers, and the Rust window's drag.
 
 The way-by-way table, its sources and the other routes: [`evidence/ways-into-an-app.md`](evidence/ways-into-an-app.md),
 [`evidence/routes-compared.md`](evidence/routes-compared.md),

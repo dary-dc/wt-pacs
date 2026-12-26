@@ -23,7 +23,7 @@ baseline, not compared). Our Rust holds the connection in every column. Short na
 | **Cc** | screens in Compose Multiplatform (N-co) | [co] |
 | **Cr** | screens in React Native, the browser's planner run as it is (N-rn) | [rn] |
 | **Cf** | screens in Flutter (N-fl) | [fl] |
-| **Cu** | everything in Rust, screens in a Rust toolkit (N-ru) | none on a phone; `client/native`'s desktop window |
+| **Cu** | everything in Rust, screens in a Rust toolkit (N-ru) | none on a phone; `client/native`'s desktop window; a Slint window on one emulator and one simulator, behaviour only (*corrected 2026-12-25*) |
 | **Cv** | screens in Valdi, TypeScript compiled to native views ([ws] §7) | none: read only |
 
 **The marks.** **W** works today (the trial named); **R** ours has it, not shown there (`client/native` in Rust, or the
@@ -53,8 +53,7 @@ counted once here and not repeated in the table. A third is owed only where the 
 downloader with an error, and that ends the process" (*read*, [`plan-parity.md`][pp] §4): `client/native/src/view.rs`
 `redialling`, called by `window.rs`, opens each session with `dial_bounded(url, hash, &Windows::default(), held).await?`.
 B's painter dials once too: `dial(url, cert, &Windows::default()).await?` (`lab/app-painter/src/lib.rs` at `3b24e66a2`).
-So it is owed in Cu and B, about 8 lines (*estimate*, [`plan-parity.md`][pp] §4); a fix row is already queued:
-PLAN-PARITY-RUST-FIX. It is not owed in Cn, Cc, Cr or Cf: their trials' cores (`lab/compose-app/core`, `lab/rn-app/core`,
+So it is owed in Cu and B, about 8 lines (*estimate*, [`plan-parity.md`][pp] §4); a fix is queued in the work ledger. It is not owed in Cn, Cc, Cr or Cf: their trials' cores (`lab/compose-app/core`, `lab/rn-app/core`,
 `lab/flutter-app/core`; the Swift trial's core is the Compose core, `use compose_app_core as core` at `1c84df7b6`) run
 `view.rs` `sessions`, which dials until it succeeds, `Ok(s) => break s` or else `tokio::time::sleep(RETRY).await`, with
 `RETRY` 500 ms and no limit, and dials again once a session ends and frames are still wanted (*read*). In A and Cv it
@@ -118,7 +117,7 @@ has already written (*measured* there: about 1 000 for Cr, 1 100 for Cf, 1 200 f
 | Cc | ≈ 530 | ~860 once, in Kotlin | none | **~530 + 860** |
 | Cr | ~29 (keep part) + 60 (second series) + 100 (WebSocket) + 40 (metadata) + 150 (the report) ≈ **380**; the plan runs as JavaScript | ~860 once, in React Native | none | **~380 + 860**; its generated binding says it is not for production (*source*, [`../README.md`](../README.md) §Open 3) |
 | Cf | ≈ 530 | ~860 once, in Dart | none | **~530 + 860** |
-| Cu | ≈ 530, as Cn, + 8 (a loss longer than one dial, above) ≈ **540** | ~860 once, in a Rust toolkit; its window on a phone not run | none | **~540 + 860** |
+| Cu | ≈ 530, as Cn, + 8 (a loss longer than one dial, above) ≈ **540** | ~860 once, in a Rust toolkit; its window on a phone not run (on an emulator and a simulator, behaviour only) | none | **~540 + 860** |
 | Cv | ≈ 380, as Cr (*theory*: our planner loads as CommonJS, [ws] §7) | ~860 once, in TypeScript | none | **~380 + 860**; no build run |
 
 **The wants only some routes can give** (*derived*, from the table):
@@ -138,14 +137,15 @@ has already written (*measured* there: about 1 000 for Cr, 1 100 for Cf, 1 200 f
 
 The release's tip `851d5130c` (`claude/release-v0`) for every feature and line count of the browser's code;
 `client/native` read there. The trials as reviewed: [rn], [fl], [co] on their pages at this branch; [vs], [ns];
-[pu] at `3b24e66a2`. The Swift trial [sw] at `1c84df7b6` is **not yet reviewed** (its row SWIFT-SCREENS-TRIAL is open),
-and so are the Rust plan's three added cases. Every trial used one 56-frame HTJ2K series, emulators and simulators,
+[pu] at `3b24e66a2`. The Swift trial [sw] at `1c84df7b6`, reviewed since with no blocker
+(*corrected 2026-12-25*: said not yet reviewed), and the Rust plan's three added cases. Every trial used one 56-frame HTJ2K series, emulators and simulators,
 behaviour only: no phone, no time, no AV1 series, no gesture on a native screen. A cell marked R is read in the code
-and not run. Cu and Cv were not run anywhere on a phone. The rows RUST-ONLY-HOW-FAR, RUST-APP-TRIAL, UNDER-PAGE-WHOLE
-and VALDI-TRIAL are running or queued and may move their columns.
+and not run. Cu and Cv were not run anywhere on a phone; Cu's window has since run on one emulator and one simulator,
+behaviour only ([`rust-app.md`](https://github.com/dary-dc/wt-pacs/blob/claude/rust-app-trial/docs/native/evidence/rust-app.md),
+*corrected 2026-12-25*). How far Rust alone goes, the page keeping only its controls, and Valdi's trial may move their columns.
 
 **Nothing to fix from this page.** Two defects it rests on already have their actions: the loss longer than one dial,
-owed only in Cu and B (PLAN-PARITY-RUST-FIX, queued) and the series not named on the raw connection, which `decision.md` §7 names as the
+owed only in Cu and B (a fix queued) and the series not named on the raw connection, which `decision.md` §7 names as the
 native part's first need.
 
 ## For the owner, in plain words

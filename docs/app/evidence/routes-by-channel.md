@@ -87,7 +87,11 @@ NativeScript's main thread.
 beside them; on iOS the page kept first on an iPhone, no web view if refuted, K-h the page-kept form left if the page
 fails on its paint or its decoded window (*RL* §7.5).
 
-**Unchanged:** the front of both. K-e and K-f, and K-f with no link on iOS, are routes with no link and stay first.
+**Changed at the front** (*corrected 2026-12-25*, the owner's 14:50 and 16:45 words, [`../README.md`](../README.md)):
+this said K-e and K-f, and K-f with no link on iOS, stay first. Our own transport is the point of an app, so a page that
+dials for itself is the baseline every route is measured against, not a route; the route wanted first is the page kept
+whole over our transport, its link weighed by its total ([`page-kept-whole.md`](page-kept-whole.md),
+[`link-share-or-pass.md`](link-share-or-pass.md)); no web view and K-h follow, in the order below.
 
 **Changed, three things, each a recommendation:**
 
