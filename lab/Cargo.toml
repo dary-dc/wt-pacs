@@ -8,6 +8,7 @@ members = [
     "telemetry-bench",
     "metadata-store",
     "switch-client",
+    "refill-load",
     "loopback-relay",
     "rn-app/core",
     "compose-app/core",
