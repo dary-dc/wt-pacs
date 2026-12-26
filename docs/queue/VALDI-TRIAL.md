@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 18:18 UTC
-heartbeat: 2026-12-26 23:52 UTC
+heartbeat: 2026-12-26 23:53 UTC
 by: Q9A4W4cf
-outputs: claude/valdi-trial, d989263b8
+outputs: claude/valdi-trial, 39addffd2, PR 1040
 
 ## Plan
 
@@ -19,6 +19,7 @@ If a stage's build does not stand in CI within the row: the result says what sto
 
 ## Resume
 
+2026-12-26 23:53 UTC: 2026-12-26 23:53 UTC: draft PR 1040 into claude/valdi-our-view; line doc 39addffd2; run 52027598062 (d989263b8) for Android's screen and rotation. Next: read it, add its results, ledger done.
 2026-12-26 23:52 UTC: 2026-12-26 23:52 UTC: run 52019318288: iOS all checks but the rotate-back tap; planner check passes on both (Rust want 16,17,15,18,14,19; store 15,16,17,18); Android visit blocked by the emulator's System UI dialog. Run 5 at d989263b8 for Android's screen and rotation. Next: results, line doc, PR.
 2026-12-26 23:18 UTC: 2026-12-26 23:18 UTC: results of runs 1-3 in the evidence page; run 52019318288 building. Next: its results, line doc, draft PR.
 2026-12-26 22:38 UTC: 2026-12-26 22:38 UTC: raw rows of run 52011607670 committed (454ae5f57); run 52019318288 (04aac7b23) building. Next: read it, write §Results, line doc, draft PR into claude/valdi-our-view.
