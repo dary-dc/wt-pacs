@@ -151,7 +151,8 @@ waits 15 s for it (5 s before).
 paint, three phases of 5 s, each after 4 s of rest (*amended after the first setup run*, where the idle phase after
 the slider's showed its backlog; 3 s once before), in a seeded order (`random.Random(20261225 + round·10 + runtime index)`): `idle`;
 `wheel`, a wheel event on the view every 16 ms, a slice each, turning at the ends; `slider`, the slice slider moved one
-slice every 16 ms. A loop of `MessageChannel` posts on the page's main thread records every turn; a gap between two
+slice every 16 ms. A loop of `MessageChannel` posts on the page's main thread records every turn (*corrected 2026-12-26*:
+the loop times the channel's own deliveries as well as the thread, §Results 3); a gap between two
 turns over 4 ms is kept whole; the viewer's status line is kept at each phase's start and end (*amended after the
 second setup run*). `lean_read.py` gives per phase: the share of time held, the **mean wait** of a task
 posted at a moment chosen at random (Σ g² / 2·span, *derived*), the gaps' p95 and maximum, how many over 16 and 50 ms,
@@ -193,7 +194,12 @@ read by `read.py` (channels) and `lean_read.py` (the rest). The `frames_test.mjs
 on each runtime (200 a cell). Least round trip of the clocks' join 0.71, 0.87 and 1.11 ms; drift 0.74, 0.42 and
 2.02 ms. The shared worker never started on the app's scheme (its `error` event: "Error: Script error."), so its 800
 messages a runtime reached nothing; `navigator.serviceWorker` is undefined on all three; the page is not isolated.
-Latency p50 in ms, idle → held (held − idle):
+*Checked 2026-12-26, after §3's correction:* no `MessageChannel` holds or times anything in this visit or in 2b. The
+held load is a 50 ms busy loop rescheduled by `setTimeout` (`channels/page.js` `hold`, `wt.js` the same); arrivals are
+stamped on our worker's clock, joined to the app's by pings over `scheme-worker`'s stream (`/channels/pong`), the
+nested worker's moved by its `timeOrigin`; `eval-main` reaches our worker by the dedicated worker's own `postMessage`,
+not a port (that it does not take the ports' route is *theory*, not read). The one `MessagePort`, the shared worker's,
+never started. Latency p50 in ms, idle → held (held − idle):
 
 | arm, gesture (11 B) | iOS 26.2 | iOS 26.4 | iOS 26.5 |
 | --- | --- | --- | --- |
@@ -234,10 +240,21 @@ p50 / p95, ms, on our worker's clock:
 
 The frame's round trip is the stand-in server's (aioquic in Python on the runner), so only its held − idle speaks.
 
-**3. Our viewer's own load** while a reader scrolls, 3 rounds a runtime, every visit painted (`client app`, the scheme;
-every frame received exact, none not exact). Per phase of 5 s, one value a round:
+**3. The load visit**, 3 rounds a runtime, every visit painted (`client app`, the scheme; every frame received exact,
+none not exact).
 
-| runtime | phase | mean wait of a posted task, ms | share of time held | gaps over 50 ms | longest gap, ms | rAF p95, ms |
+*Corrected 2026-12-26.* This section claimed that **our viewer held its main thread** 0.71–0.99 of a scripted scroll
+and 0.19–0.68 at rest, with holds up to 476 ms, and the verdict derived from it a mean wait of 13 to 39 ms for a frame's
+hop. That is wrong: the table times the probe, not the viewer. `docs/app/evidence/viewer-scroll-hold.md` (on `claude/viewer-scroll-hold-fix`, run 51860602448, the same load visit, three
+iOS 26 simulators) ran an empty page with no script beside our viewer under two probes: the same `MessageChannel` loop
+waited 0.02–0.67 of its time on the empty page, while a loop of messages the window posts to itself saw the main
+thread free 0.98–1.00 there and 0.88–0.96 while our viewer scrolled, its own callbacks at most 2.4 % of a scroll
+phase. By WebKit's source each port delivery waits on the networking process (*theory*, its §Theory). So the
+`MessageChannel` loop's gaps below are the channel's waits plus the thread's, and none of them is our viewer's hold;
+our viewer's hold is that page's to quote. Kept as run, per phase of 5 s, one value a round, the `MessageChannel`
+loop's gaps:
+
+| runtime | phase | the loop's mean wait, ms | the loop's share of time waiting | gaps over 50 ms | longest gap, ms | rAF p95, ms |
 | --- | --- | --- | --- | --- | --- | --- |
 | iOS 26.2 | idle | 20.7, 8.5, 8.4 | 0.38, 0.19, 0.19 | 11, 3, 2 | 267 | 23, 20, 19 |
 | iOS 26.2 | wheel | 28.3, 38.8, 34.9 | 0.82, 0.95, 0.99 | 16, 20, 24 | 310 | 67, 80, 73 |
@@ -249,16 +266,18 @@ every frame received exact, none not exact). Per phase of 5 s, one value a round
 | iOS 26.5 | wheel | 18.7, 28.6, 12.9 | 0.85, 0.97, 0.77 | 14, 23, 11 | 239 | 53, 70, 47 |
 | iOS 26.5 | slider | 33.8, 15.0, 14.1 | 0.73, 0.72, 0.74 | 7, 16, 17 | 476 | 35, 53, 53 |
 
-The idle phase is no clean control: it holds the main thread too (0.19–0.68 of its time) with nothing scrolled and
-nothing received (its status line's count unchanged), and no empty page was run beside it; what holds it is not
-found.
+The idle phase read high (0.19–0.68) with nothing scrolled and nothing received (its status line's count unchanged):
+the channel's waits, which the empty page shows too (above). The `requestAnimationFrame` column is the frame
+callbacks' own interval, not the loop's gaps, taken with the loop running.
 
 **The predictions.** P1 held for all three shapes (+18.6 to +40.2 ms). P2 held (+19.3 to +29.2). P3 **refuted**: the
 shared worker does not start on the app's scheme; on the https page it starts but cannot reach the scheme. P4 held in
 a stronger form: no `navigator.serviceWorker` at all. P5 held (no exception, every message exact). P6 **refuted**:
 one response a frame is the quickest at idle for the frame. P7 held (isolated; the scheme refused, no request seen).
-P9 held (+72 and +80 ms at the gesture). P8 **refuted**: our viewer holds its main thread over 50 ms 7 to 34 times in
-5 s of scrolling, up to 476 ms.
+P9 held (+72 and +80 ms at the gesture). P8 is **not decided by this run** (*corrected 2026-12-26*; it read
+"refuted, over 50 ms 7 to 34 times in 5 s, up to 476 ms", from the channel loop): under the window's own loop,
+`viewer-scroll-hold.md` finds our viewer's main thread held over 50 ms 0 to 3 times a 5 s scroll phase, the longest 135 ms, so P8
+is refuted there, by fewer and shorter holds.
 
 **Verdict: L2, on these simulators.** No way tried reaches our worker without the page's main thread: three scheme
 shapes, the app's `didReceive` off its main thread, a nested worker; a shared worker does not run on the scheme and a
@@ -267,9 +286,11 @@ copies than the scheme (S1–S3: the same path, with a hop more for `eval-main`'
 our worker's own WebTransport is held by the page's main thread as the scheme is (P9, S6), so on iOS the scheme is not
 behind the browser's own transport on this count. **The scheme leads** (with the loopback WebSocket level with it,
 `port-to-worker.md`), one `didReceive` a frame and never in small pieces, and one response a frame worth its trial in
-the product's carrier, where it was quickest at idle. **Its delay under our viewer's own load**, *derived* from §3: a
-frame's hop through the page's main thread waits on average 13 to 39 ms while a reader scrolls (the mean wait of the
-wheel and slider phases), with holds up to about half a second, on a simulator whose processor is a Mac's.
+the product's carrier, where it was quickest at idle. **Its delay under our viewer's own load** (*corrected 2026-12-26*; it read "13 to 39 ms
+on average, holds up to about half a second", from §3's channel loop, which timed the probe): by
+`viewer-scroll-hold.md`'s window probe a task posted on our viewer's main thread waits 0.4–3.9 ms on average while a reader
+scrolls, the longest hold 135 ms (*measured* there); that a frame's hop waits as such a task does is *theory*. On a
+simulator whose processor is a Mac's.
 
 **Scope.** One counted run; three iOS 26 runtimes on one runner; the simulator's times order the arms and give no
 phone figure; the events scripted, not a finger; a stand-in WebTransport server; no iPhone, no iOS 27.
@@ -277,11 +298,13 @@ phone figure; the events scripted, not a finger; a stand-in WebTransport server;
 ## What it changes
 
 * The iPhone has no lean link to find among the ways tried: every one costs the page's main thread, and so does the
-  page's own WebTransport in a worker. What decides the iPhone's link is then the main thread's load, not the link:
-  our viewer's own holds while scrolling (§3) are as long as the 50 ms trial's and longer.
-* A problem found (the owner's rule of 2026-12-22): our viewer holds its main thread for most of a scroll on the
-  simulator, which a reader pays in paints and every iPhone link pays in frames. Its fix row and that row's review are
-  queued on the work ledger: find what runs in the gaps beside an empty page, then remove it.
+  page's own WebTransport in a worker. What decides the iPhone's link is then the main thread's load, not the link.
+  *Corrected 2026-12-26*: this read "our viewer's own holds while scrolling (§3) are as long as the 50 ms trial's and
+  longer"; `viewer-scroll-hold.md` finds them mostly shorter (free 0.88–0.96 of a scroll, at most 3 holds over 50 ms in 5 s).
+* *Corrected 2026-12-26*: this read "our viewer holds its main thread for most of a scroll on the simulator", and
+  queued its fix. `viewer-scroll-hold.md` ran it beside an empty page: the hold was the probe's `MessageChannel`, and nothing in
+  the viewer's code is large enough to remove (its callbacks at most 2.4 % of a scroll). What it leaves open is
+  whether our two workers' own `MessageChannel` (`View.dial`) pays the same wait for every frame on iOS: its page's.
 * The lab shell's `Carrier` (`lab/viewer-shell/ios/Shell.swift`, which `client/transport/ts/app-session.ts` reads) already
   hands each record in one `didReceive`; nothing to change there for §1's pieces.
 
@@ -305,6 +328,10 @@ page loaded from a real https address cannot reach the app's address at all. So 
 have (the app answering the worker's request) is as good as any, and as good as the browser's own transport on this
 count; it should hand each frame in one piece, and one request per frame was quickest when the page was calm. What
 really decides how fast frames reach the worker on iPhone is how busy our own viewer keeps its main thread: while
-scrolling on the simulator it was busy most of the time, with pauses up to half a second, which would delay frames by
-13 to 39 ms on average. That is a problem in our viewer, and a row to find and remove its cause is queued. These are
-simulator results: they compare the ways, they do not say how fast an iPhone is.
+scrolling on the simulator it was free about nine tenths of the time, which would delay a frame by about a
+millisecond on average, with a pause over 50 ms at most three times in five seconds. (We first wrote that
+the viewer kept the main thread busy most of the time, with pauses up to half a second; that was our meter's fault,
+not the viewer's: the message channel we timed it with is slow on iOS by itself, even on a blank page, as
+`viewer-scroll-hold.md` shows.) The one thing left to check is whether our own two background workers, which talk
+through such a channel, pay that slowness for every picture. These are simulator results: they compare the ways, they
+do not say how fast an iPhone is.
