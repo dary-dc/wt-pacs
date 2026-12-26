@@ -26,11 +26,12 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 Outside `claude/release-v0`, waiting on the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 12-24: the report's `memory` (schema 5): `claude/view-memory-report`.
-12-25, in `claude/release-gather-7`: #805 (the lab's stamps in `telemetry`),
+12-25, in gather 7: #805 (the lab's stamps in `telemetry`),
 #828 (Apple devices counted), #798 (schema 6, [`breaks-by-cause.md`](../client/evidence/breaks-by-cause.md)).
 12-25: early controls, slice kept (#862, in #873); a test's timer leak (#893).
 12-25, in gather 9: #872 (the ask-during-fill red was its wait,
 [evidence](../client/evidence/fill-stops-after-ask.md)), #827 (`linkOwed`); #839 reverted, open.
+12-25, in gather 10: #894 (uncalled code out), #895 (the owner's removals, `--hold-sessions` kept), #887 (the notice off Chromium, none in an app's web view).
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751), gather 5.
@@ -58,7 +59,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 | #367 | demo tip into `claude/core` |
 | #502 | modules revalidated on every open: out of V0 (the owner, 12-15), open |
 | #382 | unified branch's review record |
-| #401 | merge queue stage A: 62 branches (`claude/merge-a-client`), reviewed 11-15, no blocker |
+| #401 | merge queue stage A: 62 branches (`claude/merge-a-client`), no blocker (11-15) |
 | #370 | the load report, superseded by the visit's |
 | #368 | the label's integrity and coding-error check ([`codecs.md`](codecs.md#optimal-quality)) |
 | #369 | a proposal kept out of the unified branch |
@@ -72,7 +73,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
 ## Owed runs
 
-* **One downloader** (PR 861, gather 8 #873, 12-25): fine (every reading tied or better), [`exact-frames-as-further-indexes.md`](../client/evidence/exact-frames-as-further-indexes.md) §The step alone; the old way's pieces gone (one client, no exact transport file on the pair); its blind reviews.
+* **One downloader** (PR 861, gather 8 #873, 12-25): fine (every reading tied or better), [`exact-frames-as-further-indexes.md`](../client/evidence/exact-frames-as-further-indexes.md) §The step alone; the old way's pieces gone; its blind reviews.
 * **On a phone, pre-registered, `lab/phone/viewer_cells.py`'s cells**: M, shared against transferred frames (C9,
   [`exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md) §1 Q2,
   #606, #624); O, frames owed at a loss ([`frames-owed-at-a-network-loss.md`](../client/evidence/frames-owed-at-a-network-loss.md), #827, waits for a build holding it and #869); the phone sitting runs them.
@@ -81,8 +82,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
   memory churn's M2 and the phone's ~1.5 GiB growth ([`navigation-memory.md`](../client/evidence/navigation-memory.md) §7).
 * **A hand on a device**: the screen on an iPhone, a tablet, Firefox on a phone; full screen on a phone and an iPad ([`full-screen.md`](../client/evidence/full-screen.md)); a finger's scroll
   ([`finger-scroll.md`](../client/evidence/finger-scroll.md); cell §6); the window strip; the three deliveries on a phone and a
-  real link; the visit report on a phone; `recycleAtBytes` (until an Apple device is checked,
-  [`api-v0.md`](../design/api-v0.md)); the texture refusal on a GPU, a phone.
+  real link; the visit report on a phone; the texture refusal on a GPU and a phone.
 * **Cloud cells**: the opening's timed open ([`opening-order.md`](../client/evidence/opening-order.md)); the
   lossless-back-together probe on `dbts_b1`; a lossless slice in a browser with the exact server stopped; in a browser, a lost exact ask
   re-asked and a group probed once; memory churn's Firefox cell; the cache's cells on the three

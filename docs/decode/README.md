@@ -3240,6 +3240,8 @@ frame's decode.
 
 #### STARTAA — `startOnNeed`, net
 
+*Not to run:* `startOnNeed` was removed 2026-12-25 at the owner's yes.
+
 * **Arms:** `today`, `today′` (the same `variants.json` entry under a second name), `need`; row 142's harness,
   `cubic-restart`, quinn's window, the delivered OpenJPH.
 * **Cells:** a fill and a cold ask on `dbt12_ea1141`, `dbtproj_ge` (9 × 1914×2572) and `ffdm_d` at both links, 1×
