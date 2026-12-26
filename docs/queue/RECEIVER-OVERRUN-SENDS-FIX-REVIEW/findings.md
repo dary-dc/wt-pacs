@@ -25,8 +25,7 @@ None.
 
 ## Minors
 
-* **m1.** The opening's backticked path now breaks its line early ("§5.1 (on" alone at the end of line 4); wording only, for the
-  row that gathers minors. The first review's m3 (`9072a2d51` for "copied unchanged") stays as it said: not to be fixed by a push
-  under the workflow's `paths`.
+* None new. The first review's m3 (`9072a2d51` for "copied unchanged") stays as it said: not to be fixed by a push under
+  the workflow's `paths`.
 
 ready to merge: claude/receiver-overrun-sends, 775e1cb93
