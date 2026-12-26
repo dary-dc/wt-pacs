@@ -34,7 +34,7 @@ plistlib.dump({"CFBundleIdentifier": bundle, "CFBundleExecutable": "Shell", "CFB
                "LSRequiresIPhoneOS": True, "UILaunchScreen": {},
                "NSAppTransportSecurity": {"NSAllowsLocalNetworking": True}}, open(path, "wb"))
 PY
-xcrun --sdk iphonesimulator swiftc -O -parse-as-library -target "$(uname -m)-apple-ios17.0-simulator" "$HERE/Shell.swift" -o "$app/Shell"
+xcrun --sdk iphonesimulator swiftc -O -parse-as-library -target "$(uname -m)-apple-ios17.0-simulator" "$HERE/Shell.swift" "$HERE/Channels.swift" -o "$app/Shell"
 cp -R "$SITE" "$app/site"
 cp "$HERE/../drive.js" "$app/"
 codesign --force --sign - "$app"
@@ -81,7 +81,9 @@ visit() {
   echo "$runtime round $round $name: $(head -c 200 <<<"$result")"
 }
 
-CHECK="/client/viewer/index.html?check=1&deadline=300"
+# Without WebTransport the page takes the WebSocket unless its link names the client (viewer/head.js, docs/CLIENTS.md).
+NAMED=$([[ $LINK == scheme ]] && echo "&client=app" || true)
+CHECK="/client/viewer/index.html?check=1&deadline=300$NAMED"
 for round in $(seq "$ROUNDS"); do
   for k in "${!RUNTIMES[@]}"; do
     d=${DEVICES[$k]} r=${RUNTIMES[$k]}
@@ -89,7 +91,7 @@ for round in $(seq "$ROUNDS"); do
     visit "$d" "$r" "$round" first check "$CHECK"
     visit "$d" "$r" "$round" again check "$CHECK"
     fresh "$d"
-    visit "$d" "$r" "$round" return return "/client/viewer/index.html?preset=on-demand"
+    visit "$d" "$r" "$round" return return "/client/viewer/index.html?preset=on-demand$NAMED"
   done
 done
 python3 -I "$HERE/../verdict.py" "$OUT/rows.jsonl"

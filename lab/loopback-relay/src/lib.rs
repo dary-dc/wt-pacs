@@ -300,18 +300,26 @@ async fn over_quic(
         }
     });
 
-    while let Some(message) = ws_rx.next().await {
-        match message? {
-            Message::Text(json) => {
-                note(session, format_args!("from the page: {json}"));
-                control_tx.write_all(&fod_framed(&json)).await?
+    let from_page = async {
+        while let Some(message) = ws_rx.next().await {
+            match message? {
+                Message::Text(json) => {
+                    note(session, format_args!("from the page: {json}"));
+                    control_tx.write_all(&fod_framed(&json)).await?
+                }
+                Message::Close(_) => break,
+                _ => {}
             }
-            Message::Close(_) => break,
-            _ => {}
         }
-    }
+        anyhow::Ok(())
+    };
+    // A connection lost while the page is quiet ends its session now, so its next ask dials instead of failing first.
+    let ended = tokio::select! {
+        ended = from_page => ended,
+        lost = connection.closed() => Err(anyhow::anyhow!("connection lost: {lost}")),
+    };
     writer.abort();
-    Ok(())
+    ended
 }
 
 fn fod_framed(json: &str) -> Vec<u8> {

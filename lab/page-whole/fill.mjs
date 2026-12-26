@@ -1,6 +1,7 @@
 // One fill through the relay, as the page's `ws` client would open it: prints the first frame's and the last frame's
 // time from the dial, and one SHA-256 over every frame by index, so two arms' bytes can be compared. With IDLE_S, the
 // session is then left quiet that long and frame 0 asked again on it: `again_ms`, or `again: null` if it never came.
+// With UNTIL_CLOSED_S instead, nothing more is sent: `closed_ms` when the relay closes the socket, or `closed: null`.
 //   node lab/page-whole/fill.mjs WS_URL FRAMES [IDLE_S]
 import { createHash } from "node:crypto";
 
@@ -24,6 +25,11 @@ socket.onmessage = (m) => {
     const all = createHash("sha256");
     for (const i of [...byIndex.keys()].sort((a, b) => a - b)) all.update(byIndex.get(i));
     done = { frames: byIndex.size, first_ms: Math.round(first), last_ms: Math.round(performance.now() - t0), sha256: all.digest("hex") };
+    const until = Number(process.env.UNTIL_CLOSED_S ?? 0);
+    if (until) {
+      socket.onclose = () => finish({ ...done, closed_ms: Math.round(performance.now() - t0 - done.last_ms) });
+      return void setTimeout(() => finish({ ...done, closed: null }), until * 1000);
+    }
     if (!idle) return finish(done);
     setTimeout(() => {
       asked = performance.now();
@@ -36,7 +42,7 @@ function finish(result) {
   console.log(JSON.stringify(result));
   socket.onclose = null;
   socket.close();
-  process.exit(result.again === null ? 1 : 0);
+  process.exit(result.again === null || result.closed === null ? 1 : 0);
 }
 socket.onclose = (e) => {
   if (done) return finish({ ...done, again: null, closed: e.code });

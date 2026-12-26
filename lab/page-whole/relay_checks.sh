@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The relay's own checks of docs/app/evidence/page-whole-android.md §Protocol, on this host, rows to
 # OUT/relay-checks.jsonl: the key at its door; a fill over QUIC, then 40 s quiet and one more ask on that session; a
-# fill with the server's UDP dropped, twice (the second remembers); the web's roots refusing the lab's certificate.
+# fill, then the server's UDP dropped and the page's socket closed by the relay unasked; a fill with the server's UDP
+# dropped, twice (the second remembers); the web's roots refusing the lab's certificate.
 # Exits 1 if any check fails.
 #   lab/page-whole/relay_checks.sh OUT    root (iptables); series-server and loopback-relay built --release; node 22
 set -euo pipefail
@@ -67,7 +68,16 @@ row quiet-session-held "$(grep -q '"again_ms"' <<<"$quic" && echo true || echo f
 row fill-over-quic "$(grep -q "\"frames\":$FRAMES" <<<"$quic" && ! grep -q 'over TCP' "$OUT/relay-pinned.log" && echo true || echo false)" "$quic"
 sha=$(python3 -I -c 'import json, sys; print(json.loads(sys.argv[1]).get("sha256"))' "$quic")
 
+relay lost --cert-sha256 "$CERT_HASH"
+UNTIL_CLOSED_S=90 node lab/page-whole/fill.mjs "$URL" $FRAMES > "$T/lost.json" &
+until grep -q "to the page: frame $((FRAMES - 1))" "$OUT/relay-lost.log"; do sleep 0.1; done
 iptables -I "${RULE[@]}"
+wait $! || true
+lost=$(cat "$T/lost.json")
+# quinn's 30 s idle timeout after the last packet heard ends the connection, and with it the page's socket: about 45 s here,
+# the server's retransmits still reaching the relay (page-whole-android.md §The return's fix).
+row lost-ends-the-session "$(grep -q '"closed_ms"' <<<"$lost" && grep -q 'connection lost: timed out' "$OUT/relay-lost.log" && echo true || echo false)" "${lost:-"{}"}"
+
 relay dropped --cert-sha256 "$CERT_HASH"
 for n in 1 2; do
   got=$(fill "$URL" $FRAMES)
