@@ -295,7 +295,7 @@ other than `none` (the test §5 and the lab's `redial` already used), for every 
 one dialled at once, owed asks asked again, idle or not, as the lab's `networkChange: "redial"` did. Where the browser
 reports no type (desktop Chromium) a `change` dials nothing, as shipped: it fires on a "change in effective downlink or rtt estimates"
 (the Network Information draft, quoted in [`network-change.md`](network-change.md) §7) and would close a live session; it still ends a refused dial's wait (§5). Removed: the
-`networkChange` option, its `"recycle"` arm (the `recycle()` it called stays for `recycleAtBytes`) and the lab page's
+`networkChange` option, its `"recycle"` arm with the `recycle()` it called (*corrected 2026-12-26*: was "the `recycle()` it called stays for `recycleAtBytes`"; that trigger was retired 2026-12-25, so nothing else called it) and the lab page's
 `change=`. Test (`downloader.test.mjs`, `aChangeToANetworkDialsWhileTheSessionIsOpen`, fake transport): a session open
 and silent, a `change` to cellular, the next dial within 50 ms and the owed ask landing on it; it fails on the dial
 dropped and on a dial only once the session is closed; the desktop case fails on an unknown type counted as a network.
