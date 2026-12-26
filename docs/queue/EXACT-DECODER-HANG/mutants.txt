@@ -1,0 +1,6 @@
+## F1: the deadline not armed: exit 1
+  FAIL a hung exact decoder is answered (terminated undefined, made 1)
+## m2: no d.lost check: exit 1
+  FAIL an exact decoder that never came up: frame 10 answered (made 1)
+## m1: decoder read before the wire wait: exit 1
+  FAIL the frame reaches a live decoder (dead:10,live:)
