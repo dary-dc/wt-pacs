@@ -1,0 +1,110 @@
+== scripts/comment_budget.sh
+comment budget ok
+== python3 scripts/check_links.py
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 577 files, 5640 links, 7090 backticked paths (463 named beside their commit or removal); 3 unresolved
+== node client/decode/decoder.test.mjs
+decoder frame buffer: ok
+== node client/transport/downloader.test.mjs
+(node:13779) MaxListenersExceededWarning: Possible EventTarget memory leak detected. 11 change listeners added to EventTarget. MaxListeners is 10. Use events.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, a run waiting on a dial issued once, the decoder pool, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, a landed frame not asked again, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the lab's stamps on the telemetry, none on a frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, the copy taken once decoded, a lost decoder's frames asked again, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, asking only what is owed, or nothing unless asked, only on a new network, a network's arrival ending the wait after a refused dial, the transport file read after a failed dial and not waited on, the first dial's WebSocket URL and a re-dial keeping exact=, a lost exact ask asked again, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run, an exact entry asked beside the fill, an exact frame kept and read again, a session's end heard once: ok
+== node client/transport/consumer.test.mjs
+consumer refusals, the configuration's keys, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, telemetry answered, kept follows the cache, closed is the consumer's reason, a join posts nothing: ok
+== node client/transport/cache.test.mjs
+the downloader's cache: a reopen, two series of one host, the file's format without a copy, a flipped byte, a full store, no store, a write in flight, its room, a drop, a drop racing a write: ok
+== node client/decode/av1.test.mjs
+av1 payload reader: 134 ok
+== node client/view/view-worker.test.mjs
+view worker: 7/7 passed
+== bash client/scripts/check_worker_safe.sh
+missing client/transport/ts/dist/ws-session.js — build both clients first: client/transport/ts/build.sh and client/transport/wasm/build.sh (README.md §Prerequisites)
+== node client/contract/run.mjs
+node:internal/modules/cjs/loader:1433
+  throw err;
+  ^
+
+Error: Cannot find module '/home/user/wt-pacs/client/contract/run.mjs'
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)
+    at Function._load (node:internal/modules/cjs/loader:1216:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v22.24.0
+== ts build
+
+added 5 packages, and audited 6 packages in 856ms
+
+found 0 vulnerabilities
+npm notice
+npm notice New major version of npm available! 10.9.9 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+  dist/session.js  12.3kb
+
+⚡ Done in 4ms
+
+  dist/ws-session.js  10.6kb
+
+⚡ Done in 4ms
+
+  ../../contract/run.mjs  43.7kb
+
+⚡ Done in 5ms
+
+  ../../contract/dist/fake-session.js  22.7kb
+
+⚡ Done in 5ms
+
+  ../../contract/dist/downloader-rig.js  20.3kb
+
+⚡ Done in 6ms
+
+  ../../contract/dist/dispatch-rig.js  94.7kb
+
+⚡ Done in 12ms
+
+  test/run.mjs  21.0kb
+
+⚡ Done in 4ms
+wrote dist/session.js dist/ws-session.js ../../contract/run.mjs ../../contract/dist/{fake-session,downloader-rig,dispatch-rig}.js test/run.mjs
+== node client/transport/ts/test/run.mjs
+ok: 6 asks in flight, saw 6
+ok: all frames, in order
+ok: a read a piece, saw 195 for 3 frames
+ok: every frame bit-exact
+ok: a cut frame is named, saw "frame 0 unavailable: truncated: 5000 of 10000 bytes"
+ok: failed ask write: the ask rejects with the write's error, saw "the control stream was reset"
+ok: failed ask write: asking again is a fresh ask, saw "the control stream was reset"
+ok: failed ask write: no waiter is left armed (0)
+ok: failed ask write: no rejection goes unobserved (none)
+ok: reset WebSocket: the whole frame before the cut is delivered (0)
+ok: reset WebSocket: the cut frame is named with the session closed (1 truncated: 10 of 100 bytes closed=true)
+all tests passed
+== node client/contract/run.mjs
+transport-wasm is not built — no client/transport/wasm/pkg/.
+  Build it once: bash client/transport/wasm/build.sh (needs wasm-pack).
+  README.md §Prerequisites.
+  FAIL: an implementation's process ended (code 2) without a result
+transport-wasm is not built — no client/transport/wasm/pkg/.
+  Build it once: bash client/transport/wasm/build.sh (needs wasm-pack).
+  README.md §Prerequisites.
+  FAIL: an implementation's process ended (code 2) without a result
+transport-wasm is not built — no client/transport/wasm/pkg/.
+  Build it once: bash client/transport/wasm/build.sh (needs wasm-pack).
+  README.md §Prerequisites.
+  FAIL: an implementation's process ended (code 2) without a result
+
+contract: -3/0 checks passed across 3 implementations; 0 not applicable
+== bash client/contract/run_browser.sh
+the decoder vendor is missing: bash client/decode/wasm/fetch_openjph.sh (or skip every browser step: scripts/gate.sh --no-browser)
