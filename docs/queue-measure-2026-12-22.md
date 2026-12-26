@@ -1347,12 +1347,20 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | CONTROLLERS-BY-THEIR-CODE-REVIEW | 12-25 22:20 | CONTROLLERS-BY-THEIR-CODE done | blind, §Reviews; not merged | 12-27 20:00 |
 | SERVER-QUIC-STACK (stay on quinn, patch it, take its fork, or serve from another stack; the controller is the reason to ask) | 12-25 22:20 | — | theory, `docs/transport/server-quic-stack.md` on `claude/server-quic-stack` from `claude/release-v0`, a draft PR into it | 12-27 12:00 |
 | SERVER-QUIC-STACK-REVIEW | 12-25 22:20 | SERVER-QUIC-STACK done | blind, §Reviews; not merged | 12-27 20:00 |
-| CONTROLLER-DECISION (the options in one frame, for the release now and for the product after, and the fewest tests that settle what theory cannot) | 12-25 22:20 | CONTROLLERS-BY-THEIR-SPEC-REVIEW, CONTROLLERS-BY-THEIR-CODE-REVIEW, SERVER-QUIC-STACK-REVIEW done | `docs/queue/CONTROLLER-DECISION/page.md` on the ledger | 12-28 12:00 |
+| CONTROLLER-DECISION (the options in one frame, for the release now and for the product after, and the fewest tests that settle what theory cannot) | 12-25 22:20 | LINKS-AND-NEEDS-REVIEW, CONTROLLERS-BY-THEIR-SPEC-REVIEW, CONTROLLERS-BY-THEIR-CODE-REVIEW, SERVER-QUIC-STACK-REVIEW done | `docs/queue/CONTROLLER-DECISION/page.md` on the ledger | 12-28 12:00 |
 | CONTROLLER-DECISION-REVIEW | 12-25 22:20 | CONTROLLER-DECISION done | blind, §Reviews | 12-28 20:00 |
 | ORDER-CLAIMS-CHECK (what the coordinating session told the owner of asks, lists and the server's order, checked against the code by someone else) | 12-25 22:20 | — | `docs/queue/ORDER-CLAIMS-CHECK/page.md` on the ledger; unit tests of the real modules where a claim can be shown, nothing timed | 12-27 12:00 |
 | ORDER-CLAIMS-CHECK-REVIEW | 12-25 22:20 | ORDER-CLAIMS-CHECK done | blind, §Reviews | 12-27 20:00 |
-| LIST-PROPOSAL (the ordered list with the server's order, against what ships, as one proposal the owner can adopt or refuse) | 12-25 22:20 | LIST-BOUNDED-TRIAL-REVIEW, ORDER-CLAIMS-CHECK-REVIEW done | `docs/queue/LIST-PROPOSAL/page.md` on the ledger | 12-30 12:00 |
-| LIST-PROPOSAL-REVIEW | 12-25 22:20 | LIST-PROPOSAL done | blind, §Reviews | 12-30 20:00 |
+| LIST-PROPOSAL (the ordered list with the server's order, against what ships, as one proposal the owner can adopt or refuse) | 12-25 22:20 | LIST-GESTURES-TRIAL-REVIEW, LIST-BOUNDED-TRIAL-REVIEW, ORDER-CLAIMS-CHECK-REVIEW done | `docs/queue/LIST-PROPOSAL/page.md` on the ledger | 01-01 12:00 |
+| LIST-PROPOSAL-REVIEW | 12-25 22:20 | LIST-PROPOSAL done | blind, §Reviews | 01-01 20:00 |
+| LIST-EVERY-GESTURE-THEORY (the whole list at every gesture, against naming only what is new and against what ships, through every gesture and state) | 12-26 01:20 | — | `docs/design/evidence/list-every-gesture.md` and its model, `claude/list-every-gesture` from `claude/list-bounded`, a draft PR into it | 12-28 12:00 |
+| LIST-EVERY-GESTURE-THEORY-REVIEW | 12-26 01:20 | LIST-EVERY-GESTURE-THEORY done | blind, §Reviews | 12-28 20:00 |
+| LIST-GESTURES-TRIAL (the cells the theory names, run: normal and fast scroll, short jumps, turns) | 12-26 01:20 | LIST-EVERY-GESTURE-THEORY-REVIEW, LIST-BOUNDED-TRIAL-REVIEW done | `claude/list-every-gesture`, lab code and rows | 12-31 12:00 |
+| LIST-GESTURES-TRIAL-REVIEW | 12-26 01:20 | LIST-GESTURES-TRIAL done | blind, §Reviews; not merged | 12-31 20:00 |
+| SERVER-REFILL-WHEN-BUSY (does a busy server or a slow disk leave the link without bytes, once little is written ahead) | 12-26 01:20 | — | `docs/transport/evidence/refill-when-busy.md`, `claude/server-refill-when-busy` from `claude/list-bounded`, a draft PR into it; nothing built in the product | 12-31 12:00 |
+| SERVER-REFILL-WHEN-BUSY-REVIEW | 12-26 01:20 | SERVER-REFILL-WHEN-BUSY done | blind, §Reviews; not merged | 12-31 20:00 |
+| LINKS-AND-NEEDS (what the links do, what this product needs of a controller, and the two put together) | 12-26 01:20 | — | `docs/transport/links-and-needs.md`, `claude/links-and-needs` from `claude/controllers-by-spec`, a draft PR into it | 12-27 20:00 |
+| LINKS-AND-NEEDS-REVIEW | 12-26 01:20 | LINKS-AND-NEEDS done | blind, §Reviews | 12-28 04:00 |
 | CLEAN-UPS-OF-THREE (the owner's yes of 12-25: items 8's range pass and GL start, item 17's `end_stream`) | 12-25 22:20 | — | `claude/clean-ups-of-three` from `claude/release-v0`, a commit an item, a draft PR into it | 12-30 12:00 |
 | CLEAN-UPS-OF-THREE-REVIEW | 12-25 22:20 | CLEAN-UPS-OF-THREE done | blind, §Reviews; not merged | 12-30 20:00 |
 | SERVER-CPUS-BY-LOAD (the limit of two cores a server container is a guess, never loaded) | 12-25 22:20 | — | theory first, then one runner; `deploy/README.md` §Container settings and an evidence page, `claude/server-cpus-by-load` from `claude/release-v0`, a draft PR into it | 12-30 12:00 |
@@ -10283,6 +10291,16 @@ retransmits below IP: is random loss at IP the common case there, or are a chang
 read, two sessions; what each controller costs each, in time, in bytes and in the queue a jump waits behind. Where the theory cannot order two controllers, say so.
 Ends with the plain-prose explanation for the owner, who reads it to learn the subject: the mechanism in simple words, with its numbers.
 
+### LINKS-AND-NEEDS (appended 2026-12-26)
+
+*The owner:* the choice of a controller may have to be opened again from the ground, which one to use at all included; that takes understanding the links, their behaviour and characteristics, and correlating them with what we need. Theory and sources; time nothing. Start from
+`docs/transport/controllers.md` §The links, `docs/link-conditions.md` and `docs/transport-conclusions.md`; extend, do not repeat; correct in place.
+(1) *The links,* as an endpoint sees them: home and hospital Wi-Fi (contention, aggregation, roaming between access points), LTE and 5G (scheduler, radio retransmission, deep queue of one's own, handover, the change between them, a weak signal, idle to active), wired access, a VPN or a policer in the way, and the server's own uplink shared by many readers. For each: rate and how fast it changes, round trip and
+its jitter, loss that is congestion and loss that is not, the queue's depth and whose it is, how common it is for our readers; every figure with its source, its year and its limits, "not known" where it is not.
+(2) *What we need,* in order: a jump overtaken soon (so a short queue), the fill's time, steady scroll, restart after a pause (most of our time is idle), few bytes wasted (mobile data), fair to the reader's other traffic, many sessions at the server. Each as a quantity a controller can be judged by.
+(3) *Both together:* which behaviours of a link threaten which need, what a controller must do there, and which of NewReno, Cubic, BBRv1, BBRv3, Copa and Prague does, by its specification. *Is Cubic a good choice for wireless?* Answer it apart: where it is, where it is not, and what a short queue at the bottleneck or a bound on the window would change. End with the least set of properties our
+controller must have, and the two or three facts only a measurement can give. Ends with the plain-prose explanation for the owner, who reads it to learn the subject.
+
 ### CONTROLLERS-BY-THEIR-SPEC-REVIEW
 
 As §Reviews: every equation and quotation against its source, every derivation redone; an advocate for CUBIC, one for BBRv1, one for BBRv3.
@@ -10325,6 +10343,11 @@ From the three pages and their reviews. Two questions apart: **the release now**
 Say what theory decides, and for the rest the fewest tests, each with the prediction that would refute the theory, on a link shaped as real ones are; restate sitting C's arms or withdraw it.
 If the evidence says a default should change before any test, say it plainly on the first line. The change itself waits for the owner. Ends with the plain-prose explanation for the owner.
 
+*Amended 2026-12-26, the owner's words read by the coordinating session.* quinn's BBR as it is now is not acceptable outside a demo: it is no candidate for the product, and the first line says what the release
+should start with instead, from the evidence on file, before any new test. Cubic is judged for wireless on its merits, with its cost in the queue a jump waits behind beside its cost at random loss: a default need not be the
+best controller to be better than this one. Nothing is presumed for BBRv3. `docs/transport/controllers.md` gains, with sources and their limits, the independent run on quinn's PR 2481 (2026-12-09, 100 Mbit/s, 50 ms, 1 % random loss, and the policer) and
+draft-07's words on application-limited traffic, if it lacks them. LINKS-AND-NEEDS' table is the frame: each option against each need on each kind of link.
+
 ### CONTROLLER-DECISION-REVIEW
 
 As §Reviews, an advocate for each option of the first question.
@@ -10353,6 +10376,33 @@ One page: the messages and the server's rule, drawn; what of today's code goes, 
 newest-ask-first rule (ORDER-CLAIMS-CHECK's form of it) and the list: time to the wanted frame, bytes wasted, memory, each *measured*, *derived* or *theory*. The common gestures first (opening fill, scroll inside what is held,
 the next series), then the jump. Where the trial did not beat what ships, say so on the first line: "proven" is the trial's to grant. What it still depends on: the controller (CONTROLLER-DECISION),
 whether a begun frame may pause (the owner's), the WebSocket path, old pages against a new server. Steps to adopt, each one revertible, and the test that would stop it. Ends with the plain-prose explanation for the owner.
+
+*Amended 2026-12-26.* It rests on LIST-EVERY-GESTURE-THEORY and LIST-GESTURES-TRIAL too: a gesture the theory finds worse than today is on the first line.
+
+### LIST-EVERY-GESTURE-THEORY (appended 2026-12-26)
+
+*The owner, 12-26:* the design they mean sends **the entire list at every gesture**, not only what is new; naming only the new frames fails a fast scroll and a short jump, since the reader who runs from 10 to 19 waits
+on 11 to 18 while the newest ask names 21 to 30; and before adopting, a complete theory of all the cases, without overthinking it, so that no inefficiency is found after. *Verify the claim, do not agree with it.*
+Three messages, same server rule (newest want first, in its order; what it no longer names is let go or falls last): **whole** (every frame wanted and not held, those arriving included), **new only** (what no earlier message named), and
+**less arriving** (the trial's L: whole less the frames on their way), beside **what ships**. LIST-BOUNDED-TRIAL has already seen less-arriving leave a paused frame unnamed for 9.5 s (`063cf763a`): say whether that is a property of the message or of one arm.
+*Every case, one row each:* opening fill; steady scroll slower than the link, at its pace, faster; the fast scroll that stops inside the window (10 to 19, and at each place in it); a short jump ahead and back inside the window; a turn; a far jump, into held frames and not; jumps in a row;
+return to a place left; the series' ends; the next series, and leaving a fill half done; a frame lost, reset, failed or never landed; a list crossing a landing; lists faster than the link takes them (a finger's or a wheel's rate: is one a painted frame enough?); a reconnect; the cache holding part; groups with key frames;
+two viewers on one session if the product has it; the WebSocket, where nothing written can be overtaken; an old page or an old server. For each: what the reader waits behind, in frames and round trips; frames sent for nothing or twice; what the server must remember.
+Then the message's own cost: bytes and packets up a second at each rate, on a link whose upstream is thin, and the work at each end. Drive the real page modules where they decide the order (`lab/ask-order/`), extend its model with a round trip, mutate it; time nothing.
+Output: the rule in five lines; the table; the cases where it loses to what ships, each with the smallest repair or "accept"; the few cells a run must settle, each with its prediction. Ends with the plain-prose explanation for the owner, the 10 to 19 example drawn for each message.
+
+### LIST-GESTURES-TRIAL (appended 2026-12-26)
+
+The cells LIST-EVERY-GESTURE-THEORY names, pre-registered, on `lab/want-message/`'s rig with LIST-BOUNDED-TRIAL's best server order: whole against new only against less arriving against what ships. At least: a normal scroll (the owner's question: does sending the whole list cost anything there?), a fast scroll that stops inside
+the window, a short jump each way, a turn. Two sizes of frame, r40 and r150, interleaved; also one link with a thin upstream; and the WebSocket path once, for behaviour. Waits at the gesture's stop, bytes up, bytes down for nothing, frames twice. If the bounded trial's review has already answered a cell, cite it and do not run it.
+Name what still needs a phone. Ends with the plain-prose explanation for the owner.
+
+### SERVER-REFILL-WHEN-BUSY (appended 2026-12-26)
+
+*The owner, 12-26:* a busy server is a real risk, since scaling matters; theory and a measurement, but **nothing built or adopted until it is found needed**. With at most cwnd unsent, QUIC runs dry if the server does not hand it the next bytes within unsent ÷ rate. *Theory first:* that time at common links and at a fast one;
+against it, what can delay a hand-over: a read that misses the page cache (the store's own figures, `docs/adr/disk-access.md`), the pool's queue, the scheduler with many sessions, the container's CPU quota (SERVER-CPUS-BY-LOAD says how long a throttled server stands still: cite, do not repeat), and today's 10 MB for comparison.
+Say at how many sessions and on which links it first bites, and which of a larger bound, a bound in time, or a frame read ahead would answer, without building any. *Then one run* on a CI runner, sessions raised until the host saturates (named; nothing claimed past it), misses forced through the store's test levers, never by eviction: idle link time under the small bound and under today's,
+interleaved. Answers: not needed; needed past N sessions; needed now. Ends with the plain-prose explanation for the owner, who asks what "refill" means: draw it.
 
 ### LIST-PROPOSAL-REVIEW
 
