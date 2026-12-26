@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-26 (the release's viewer over the app's view, its network change's fix and its second fix; the paint under the page on Android), 2026-12-23 (the viewer in an app shell, with no socket, and the paint under the page), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-26 (a server's restart; the release's viewer over the app's view, its network change's fix and its second fix; the paint under the page on Android), 2026-12-23 (the viewer in an app shell, with no socket, and the paint under the page), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -52,7 +52,9 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   change's fix (2026-12-25): `claude/under-page-whole-fix` (draft PR 920 into `claude/under-page-whole`), the view's sessions
   dialled again at the system's news, 30 s to under 0.5 s on the emulator (CI 51840469224); owed: iOS on a device. Its
   second fix (2026-12-26): `claude/under-page-whole-fix-2` (draft PR 947), a failed ask dials again; shown by reading, its
-  mutant not caught (CI 51870236459); owed: its blind review.
+  mutant not caught (CI 51870236459); owed: its blind review. A server's restart (12-26): draft PR 956 into
+  it, QUIC keys from the TLS key: reset at the next packet; after a 2 s gap 30 s in 5 of 12, 0 of 6 with a 1 s
+  keep-alive ([`server-restart.md`](../transport/evidence/server-restart.md)); owed: its review; the interval, the owner.
 * **The app shell probe** (`lab/devices/app-shell-probe/`, #584 in #601): isolation, a streamed app response and every
   local link timed against the local link study's §5 checks. On an Android 16 emulator in CI, behaviour only (#618,
   [`app-shell-emulator.md`](../native/evidence/app-shell-emulator.md)): the echo now binds `127.0.0.1`; the first two
