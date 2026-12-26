@@ -474,7 +474,7 @@ shared Rust to about 299.
 ## Fixtures and limits
 
 Every count is at `b9af2ae54`, by the rule in §4. Every ratio quoted is a reviewed page's: one API 36 x86_64 emulator
-(WebView 162), one iOS 26.2 simulator, or Linux runners. The one phone input is sitting A's A5 (one S23, one series).
+(WebView 162; §8's cell, its stock WebView 133), one iOS 26.2 simulator, or Linux runners. The one phone input is sitting A's A5 (one S23, one series).
 No iPhone and no Mac were used. Tauri's network API and Apple's signing pages were not read. §1's sources (RFC 6265,
 Fetch, HTML, WHATWG WebSockets, `CookieManager`, socket(7)) were read 2026-12-25; whether this WebView follows them is
 step 4's check, not read in Chromium's source. Every
