@@ -132,11 +132,11 @@ $D down                              # stop; `restart: unless-stopped` brings bo
   build fetches binaryen for the builder's architecture, so the same `build` runs there. *Shown* 2026-12-16 (image run
   49826930906 at `6df8db262`): `.github/workflows/image.yml` builds both images on GitHub's hosted `ubuntu-24.04-arm`
   runner beside `ubuntu-24.04`, natively, not under emulation (the earlier emulated build of the web image was started and
-  not run to its end); the prod web image's lab-module check passed on both; `<commit>`, `<commit>-dev` and
-  `<commit>-stats` each name one manifest list, `linux/amd64` and `linux/arm64` (`docker buildx imagetools inspect`), so
+  not run to its end); the prod web image's lab-module check passed on both; `<commit>` and
+  `<commit>-dev` each name one manifest list, `linux/amd64` and `linux/arm64` (`docker buildx imagetools inspect`), so
   a host pulls its own platform under the same tag; `cargo test -p series-server` passed on the ARM64 runner, 180 of 180.
   Not shown: the images run on an ARM64 host other than the runner. A server compiled off the host:
-  §A server compiled outside the image, and `build-arm64.sh`.
+  §A server compiled outside the image.
 
 ## Deploying from a session
 
@@ -423,7 +423,7 @@ checks the start's files and the server's arguments, and `check_equivalence.sh -
 | `TLS_PORT` | `443` | the host port published for web's 443 |
 | `RESTART_AFTER` | `9d` | with no `TLS_DIR`, the server exits after this and is restarted with a new certificate; a supplied certificate runs with no timer |
 | `CLIENT` | `ts` | the client the page loads, `ts` or `wasm`, named in the transport file; a restart switches it ([`../docs/CLIENTS.md`](../docs/CLIENTS.md) §Choosing the client) |
-| `SERVER_FEATURES`, `WEB_SET`, `VIEWS` | prod's | build arguments: §Dev and prod images |
+| `SERVER_FEATURES`, `WEB_SET` | prod's | build arguments: §Dev and prod images |
 | `REGISTRY` | `docker.io/library` | where the pinned base images are pulled from: a mirror serves the same digests |
 | `MEMLOCK` | `67108864` (64 MiB) | the server's locked-memory limit, soft and hard, which its rings are charged to (§Container settings) |
 | `NOFILE` | `65535` | the server's open-file limit, soft and hard; a ring holds one (two until row 250) |
@@ -475,35 +475,31 @@ docker build -f deploy/Containerfile.prebuilt -t wt-pacs-server "$STAGE"   # the
 
 A flag on `Containerfile` to skip its compile stage would not do: only BuildKit skips an unused stage, and a daemon on
 the legacy builder would compile anyway, unpinned. The binary links glibc, so it must come from that bookworm image.
-A dev server compiled this way is the same command with `--features "telemetry lab-levers lab-classify lab-frame-cache"`;
-`build-arm64.sh` passes `SERVER_FEATURES` to its `cargo build`.
+A dev server compiled this way is the same command with `--features "telemetry lab-levers lab-frame-cache"`.
 
 ## Dev and prod images
 
-One `Containerfile`, three build arguments, two pairs of images. `.github/workflows/image.yml` builds both on every push
+One `Containerfile`, two build arguments, two pairs of images. `.github/workflows/image.yml` builds both on every push
 to `claude/release-v0` and pushes prod at `<commit>` and dev at `<commit>-dev`; `lab/host/deploy.sh <commit> … stats`
 runs the dev pair. They are built once, for the release commit: when `main` moves, `.github/workflows/main-images.yml`
-runs `deploy/name-main-images.sh`, which finds the `claude/release-v0` commit with `main`'s tree whose five images
+runs `deploy/name-main-images.sh`, which finds the `claude/release-v0` commit with `main`'s tree whose four images
 exist and names them again under `main`'s commit, rebuilding nothing; no such commit, it fails, names what is missing,
 and names nothing (merge `main` into the release first). A merge into `main` before the release commit's own image run
 has ended fails so too; run the job again once it has.
 
 | argument | prod (the default) | dev |
 | --- | --- | --- |
-| `SERVER_FEATURES` | empty: `uring` alone | `telemetry lab-levers lab-classify lab-frame-cache`, each off at run time until its variable or flag |
+| `SERVER_FEATURES` | empty: `uring` alone | `telemetry lab-levers lab-frame-cache`, each off at run time until its variable or flag |
 | `WEB_SET` | `product`: `deploy/web-files.sh`'s page files | `dev`: the same files, plus the seven `lab/` modules `client/viewer/head.js`'s lab gate imports, served at `/lab/` |
-| `VIEWS` | `view` | `view` |
 
-`VIEWS` names the view candidates an image carries, by their directory under `client/` (today one, `client/view/`, the
-worker decoders); `web-files.sh` refuses a name it has no file list for. Both images carry every transport client
+Both images carry the one view, `client/view/` (the worker decoders), and every transport client
 (`ts`, `ws`, `wasm`): the WASM client is a product path, switched to by `CLIENT=wasm` and a restart, no new image
 ([`../docs/CLIENTS.md`](../docs/CLIENTS.md)).
 
 A prod page asked for a lab parameter refuses it by name, as before: `/lab/` answers 404 there. A dev page honours
 `?opts`, `?busy`, `?cine`, `?check`, `?deadline`, `?mutate`, `?trace`, and `?wt`, `?hash`, `?metadata`, `?post` only within
 the page's `connect-src` (its own origin and `WT_ORIGINS`). The dev server's lab code, compiled in and switched off, has
-**not been timed** against prod's; a dev image's timings stand for prod's only as the older `-stats` rows did. The dev
-server is also pushed as `<commit>-stats`, the name a `deploy.sh` before `-dev` pulls.
+**not been timed** against prod's; a dev image's timings stand for prod's only as the older `-stats` rows did.
 
 The registry at times refuses a push with `unknown blob` and takes the same image later: of `image.yml`'s 53 runs from
 2026-12-16 02:55 to 12-22 17:19 UTC, 8 ended failed, every one at a push so (measured, from the Actions API and the runs'
