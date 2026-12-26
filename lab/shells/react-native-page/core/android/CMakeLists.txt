@@ -21,4 +21,5 @@ set_target_properties(decode PROPERTIES IMPORTED_LOCATION ${CMAKE_SOURCE_DIR}/na
 
 find_library(LOG_LIB log)
 
-target_link_libraries(${PACKAGE_NAME} rn_page_core decode ${LOG_LIB} android dl m)
+# What the Rust staticlib asks the linker for: `cargo rustc -- --print native-static-libs`.
+target_link_libraries(${PACKAGE_NAME} rn_page_core decode ${LOG_LIB} android unwind dl m)

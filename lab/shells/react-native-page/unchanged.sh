@@ -7,7 +7,9 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
 BASE=$1
 TMP="$(mktemp -d)"
-trap 'rm -rf "$TMP"; [[ ${MUTATE:-} != 1 ]] || git -C "$ROOT" checkout -q -- client/view/controller.js' EXIT
+PLACEHOLDER=
+[[ -e "$HERE/visit.json" ]] || { PLACEHOLDER=1; echo '{}' >"$HERE/visit.json"; }
+trap 'rm -rf "$TMP"; [[ -z $PLACEHOLDER ]] || rm -f "$HERE/visit.json"; [[ ${MUTATE:-} != 1 ]] || git -C "$ROOT" checkout -q -- client/view/controller.js' EXIT
 [[ ${MUTATE:-} != 1 ]] || echo "export const mutated = true;" >>"$ROOT/client/view/controller.js"
 (cd "$HERE" && npx react-native bundle --platform android --dev false --entry-file index.js --bundle-output "$TMP/b.js" \
   --sourcemap-output "$TMP/b.map" --assets-dest "$TMP/assets" >"$TMP/log" 2>&1) || { cat "$TMP/log"; exit 1; }
