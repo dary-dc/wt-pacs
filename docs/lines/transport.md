@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-25 (write-ahead, #904; #826, #850, #856, #859); 12-24 (#750, #763, #812); 12-23 (#779, #781); 12-22 (#668, #624, #627, #673, #681; the WebSocket fallback); the rest
+Last verified 2026-12-26 (the bounded list's trial, #891); 12-25 (write-ahead, #904; #826, #850, #856, #859); 12-24 (#750, #763, #812); 12-23 (#779, #781); 12-22 (#668, #624, #627, #673, #681; the WebSocket fallback); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file; git keeps them (`71550b59b`, `f09556301`, `7d564d6a4`; T7, decided: `9b067f95b`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, §The questions by number, which
 T1–T11 rest on) and [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md). Labels:
