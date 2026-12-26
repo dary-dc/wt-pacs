@@ -175,7 +175,10 @@ async fn relay(session: u64, tcp: TcpStream, shared: &Shared) -> Result<&'static
             let dial =
                 endpoint.connect_with(client_config(upstream)?, upstream.addr, &upstream.name)?;
             match tokio::time::timeout(QUIC_DEADLINE, dial).await {
-                Ok(Ok(connection)) => return over_quic(session, page, connection, ask).await,
+                Ok(Ok(connection)) => {
+                    note(session, format_args!("QUIC connected"));
+                    return over_quic(session, page, connection, ask).await;
+                }
                 Ok(Err(err)) => note(session, format_args!("QUIC refused: {err}")),
                 Err(_) => {
                     shared.udp_dropped.lock().unwrap().insert(network);
@@ -388,6 +391,7 @@ async fn media(
     to_page: mpsc::Sender<(Forwarded, Vec<Message>)>,
 ) {
     while let Ok(mut uni) = connection.accept_uni().await {
+        note(session, format_args!("from the server: a stream"));
         let to_page = to_page.clone();
         tokio::spawn(async move {
             while let Ok(envelope) = read_envelope(&mut uni).await {

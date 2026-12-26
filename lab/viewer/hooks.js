@@ -8,6 +8,13 @@ const CHECK_VIEW = new URL("./check-view.js", import.meta.url).href;
 const carriesPixels = (v) => (typeof SharedArrayBuffer === "function" && v instanceof SharedArrayBuffer) || v instanceof ArrayBuffer || ArrayBuffer.isView(v) || v instanceof MessagePort ||
   (typeof v === "object" && v !== null && Object.values(v).some(carriesPixels));
 
+/** The first picture's steps, ms since the epoch on the device's clock: docs/app/evidence/relay-first-picture.md §The trace. */
+async function firstPicture(view, boot, issuedAt) {
+  const { frames, boot: downloader } = await view.ledger();
+  const { sha, ...first } = frames.reduce((a, f) => ((f.painted ?? Infinity) < (a.painted ?? Infinity) ? f : a));
+  return { issuedAt, boot: { ...boot, ...downloader }, first };
+}
+
 /** `lab`, the levers' settings; `?check=` makes these the viewer check's (client/viewer/check.mjs). */
 export function pageHooks(q, lab) {
   const checking = Boolean(q.get("check"));
@@ -70,7 +77,7 @@ export function pageHooks(q, lab) {
       await view.repaint();
       if (checking) {
         return runCheck({ q, n, check: (phase, args) => view.check(phase, args), errors, report, rendererName: rendererName(), toggleCine,
-          current: () => view.current, seen, close: () => view.close() });
+          current: () => view.current, seen, close: () => view.close(), timing: () => firstPicture(view, boot, issuedAt) });
       }
       await traced;
       for (const i of lab.steps ?? []) {
