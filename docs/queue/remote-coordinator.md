@@ -33,15 +33,13 @@ for a row, watches no row, session or PR, and asks no worker to report back. The
 
 ## Order
 
-1. LINKS-AND-NEEDS, CONTROLLERS-BY-THEIR-SPEC-REVIEW, CONTROLLERS-BY-THEIR-CODE-REVIEW, SERVER-QUIC-STACK-REVIEW,
-   ORDER-CLAIMS-CHECK-REVIEW, LIST-EVERY-GESTURE-THEORY, then their fixes, CONTROLLER-DECISION and its review,
-   LIST-BOUNDED-TRIAL-REVIEW, LIST-GESTURES-TRIAL, LIST-PROPOSAL; then CONTROLLER-RELEASE-DEFAULT, REORDERING-ON-QUINN,
-   LINKS-FROM-RECORDINGS, CONTROLLER-CANDIDATE-IN-LAB, CONTROLLER-TESTS, PHONE-SITTING-C-RESTATED, RELEASE-GATHER-11,
-   LIST-IN-THE-PRODUCT-BRANCH, CONTROLLER-AND-LIST-PAGE, each with its review and fixes. A `-FIX` of a study that
-   CONTROLLER-DECISION or LIST-PROPOSAL reads: add its review to that row's needs (`X-FIX-REVIEW done`, one `done` a name).
-2. The page kept whole over a native transport: ASKED-FRAME-STEPS, IPHONE-MEMORY-DOORS, RECONNECT-KEEPS-DEAD-WIFI-REVIEW,
-   RECONNECT-MOVE-BY-CASE, PAGE-WHOLE-*, LINKS-PHONE-KIT, RAW-QUIC-NAMES-SERIES, their reviews and fixes, and
-   APP-PAGE-AFTER-THE-NIGHT when its needs are met.
+*From 2026-12-26 18:30 UTC; the order before it is in git.*
+
+1. The release: RELEASE-GATHER-13-FIX-REVIEW, RELEASE-NEXT-WHOLE, DEFECT-HUNT-SERVER-2, DEFECT-HUNT-PAGE-2, their reviews and
+   the fixes these append, then TEST-GAPS-2 and OPEN-PRS-AFTER-GATHER-13. Then the list and the controller:
+   LIST-OPENING-REDIALS-CAUSE, LIST-SMALL-JUMP-CAUSE, CUBIC-ON-A-DEEP-QUEUE, LIST-UNDER-CUBIC, LIST-IN-THE-PRODUCT-BRANCH,
+   their reviews and fixes.
+2. The app's routes, beside them and not behind: one row of item 1, then one of these, in the order their session gave them.
 3. Other fixes, then other reviews, then the rest in `due.py`'s order.
 
 ## Leave alone

@@ -90,6 +90,20 @@ enabled", was wrong), and nothing enabled them again. Found 12-08 13:30. Since 1
 enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/queue-2026-11-30.md`. The second account's
 *wt-pacs transport worker* finished Amendment 26's rows (LAB-HOST-BUILD-REVIEW, 12-08 03:20) and is off.
 
+## Resume 2026-12-26, 18:30 UTC (the release's four gathers are one merge; the list's losses before its build)
+
+The app's routes have their own session and its own rows; this section is everything else.
+
+* **The release:** `claude/release-v0` is still `2c2fc1849`. PR 999 (`claude/release-gather-13`, `f85ee6319`) holds PRs 972, 975 and 994 whole (`git merge-base --is-ancestor`), so
+  one merge brings the four; it waits for RELEASE-GATHER-13-FIX-REVIEW. PR 959 (`cubic-restart` the default) conflicts with it in three documents only: RELEASE-NEXT-WHOLE joins them on `claude/release-next`,
+  runs them against today's release and writes the owner's page. Two defect hunts read what changed since `aa8e4958e`.
+* **The list:** LIST-PROPOSAL is reviewed: a stop comes 2.2 to 3.1 times sooner on runs, flicks and short jumps (measured, one container), but two losses stand unexplained (openings that dial twice at r40; the jump on
+  small frames at r150). LIST-IN-THE-PRODUCT-BRANCH now waits for both causes and for LIST-UNDER-CUBIC.
+* **The controller:** its main cost is the deep queue of a mobile network; CUBIC-ON-A-DEEP-QUEUE looks for the smallest change, by theory.
+* **Dispatch:** more than eight rows run, so the starter starts nothing; the six ready rows were fired by hand once. This evening the two hourly workers and the remote coordinator run again
+  (`docs/queue/remote-coordinator.md` §Order is new).
+* **Waits for the owner:** merge PR 999 after its review; PR 959, the default controller; then the coordinator's log of 15:46, items 3 to 8.
+
 ## Resume 2026-12-26, 01:50 UTC (PR 912 merged; the controller and the whole list studied; cloud coordinators through the night)
 
 * **Night:** scheduled cloud runs at 03:40, 06:40, 09:40, 12:40 and 15:40 UTC: `docs/queue/remote-coordinator.md`, log `docs/queue/remote-coordinator-log.md`. They merge nothing and change no default. They cannot fire rows: they put ready ones at the top of the Rows table,
