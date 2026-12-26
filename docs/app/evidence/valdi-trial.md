@@ -91,4 +91,46 @@ decoded study. One finger only. Valdi's main at one commit, not a release.
 
 ## Results
 
-*None yet.*
+Protocol pushed at `e5a6bd1b4`, the planner's check added at `e14b8a8a3`, each before its first counted run.
+Behaviour only; fixtures as §Fixtures. Raw rows: [`valdi-trial/`](valdi-trial/), one folder a run.
+
+### The build (measured, GitHub's runners, cold: no Bazel cache but the downloads)
+
+| run, commit | Android (`ubuntu-24.04`) | iOS (`macos-26`) |
+| --- | --- | --- |
+| 51991437182, `98876815c` | the painter's app built: Bazel 3 080 s, Cargo 91 s | built: Bazel 3 834 s, Cargo 157 s, output base 11 GB |
+| 52000521707, `93b602313` | neither app: two `valdi_application` in one package generate the same `StartActivity.kt` | the painter's built (4 214 s); the second app not (same clash on `main_ios.m`, `Info.plist`) |
+| 52011607670, `375074328` | the painter's app built: 3 240 s, Cargo 88 s, output base 26 GB | built: 3 163 s, Cargo 105 s, 12 GB |
+
+**What the build asks of ours** (*measured* by `wc -l` at `04aac7b23`): 1 305 lines we wrote and keep (the module's
+TypeScript 92, Kotlin 132, Objective-C 170, Bazel 79, the Rust core 340 with the Rust module 17, the visits, verdict and
+workflow 450) beside 10 496 that `valdi bootstrap` wrote (mostly Maven lock files). Bazel 8.2.1 and its Android
+SDK, NDK and Maven graph are Valdi's, fetched by Bazel; our Cargo crate goes in as a prebuilt static library, one
+`cc_import` a phone. Three things Valdi's build imposed that our code had to meet (*measured*, each a failed run or
+step): our JNI symbols must match its export list (`Java_com_*`); one application per Bazel package; and our planner's
+JavaScript cannot go in as it is (below). A cold build is 53 to 70 minutes on either runner; the container this was
+written in could not finish one locally (its disk allowance ran out past 55 GB of Bazel output and sandbox copies).
+
+### The painter's app, run 52011607670 (*measured*, behaviour only)
+
+| check | Android 16 emulator, SwiftShader Vulkan | iOS 26.5 simulator, iPhone 17 Pro, Metal |
+| --- | --- | --- |
+| read-back exact | 12 of 12 paints equal `paintReference`, `count` 0, read from the presented surface (`Rgba8Unorm`, 788 × 788) | 2 of 2, `count` 0, from the presented surface (`Bgra8Unorm`, 900 × 900) |
+| a drag moves the slice | one drag: 29 `slice` attributes applied, 27 slices painted, the last 31 | not driven: the first accessibility dump came back empty, so the drag had no coordinates (fixed for the next run) |
+| the painter's touch | 10 `touch` rows, all on the main thread; no TypeScript row during the drag | 2 rows (began, ended), on the main thread |
+| leave and return | Remove: surface destroyed, `detached` with a surface, view out of window; Add: a new view, attached, painted; no failure | the same, and the removed view freed (`dealloc`) |
+| rotation | asked twice; nothing rotated (screenshots stay 1080 × 2400): the request found no `Activity`, the row of the next run names the context | asked once: the window turned landscape, the view laid out again at the same size and painted; the second tap missed |
+| the screen | not compared: the 12 kept paints were spent before Add (fixed: counted per surface) | not compared: the placement read was the landscape one (fixed) |
+
+**Threads** (*measured*, from the rows and the log's thread ids): a slider touch reaches Valdi's JavaScript thread
+(Android: every `[JS] valdi-trial: slider` line on tid 3018, the app's main thread 2974), the attribute is then applied
+on the main thread, and the paint runs on `painter`: two hops before our code, one after. A touch on the painter:
+main, then `painter`; no JavaScript on the way. Surfaces are made and dropped on `painter` only.
+
+### The planner's check
+
+Run 52011607670: neither phone built it. Valdi's compiler minifies JavaScript and its parser refuses `client/view/store.js`:
+first "Unexpected character '#'" (the private members), then, with those renamed, "Unexpected token: punc (.)" (`?.`;
+the file also has `??`). So §7 item 4's "load as JavaScript once their module syntax is CommonJS" is **refuted** for
+this file (*measured*): it needs lowering to ES2019 as well. `commonjs.sh` now runs esbuild 0.28.2
+(`--format=cjs --target=es2019`), and the result keeps 15, 16, 17, 18 under Node as the source does.
