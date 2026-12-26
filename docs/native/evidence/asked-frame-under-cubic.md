@@ -59,3 +59,61 @@ One GitHub ubuntu-24.04 runner, its android-36 x86_64 emulator (swiftshader, 4 G
 snapshot's WebView the workflow names, the demo's first set `dbts_a1`; server and carrier on the emulator, a loopback
 between them. Times only between arms interleaved on this runner; none is a phone's, and no loss on this loopback is a
 Wi-Fi's: nothing here says how `cubic-restart` behaves on Wi-Fi or a phone.
+
+## Results, 2026-12-26 (*measured*: the three arms interleaved on one runner)
+
+Run 51931368091 at `0a0e873df` (the page above pushed in that commit, before the run): five rounds, 30 visits, every
+ask answered (600), **no miss**; each visit's `server.out` names the controller its order drew (`transport=congestion=…`),
+so no arm lost to its build. Fixtures as §Limits, WebView 162.0.8232.0, `rmem_max` 262 144, a runner of 4 processors.
+Rows: [`run-51931368091-0a0e873df/`](asked-frame-under-cubic/run-51931368091-0a0e873df/) (`cc-losses.jsonl`, its verdict,
+`visits.tar.gz` with each visit's `path.jsonl.gz` and `server.out`). The wait is the median over the five visits of
+each visit's median; the counts are sums over 100 asks; the fill the median over visits.
+
+| server | decode | wait, ms [the five visits'] | visits in steps | asks in a step, of 100 | lost packets | sent a byte needed | fill, s a GiB |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `bbr` | off | 40.4 [17.5–41.9] | 4 | 66 | 39 135 | 1.49 | 10.03 |
+| `bbr-bound` | off | 16.5 [14.8–17.7] | 0 | 26 | 14 016 | 1.19 | 8.74 |
+| `cubic-restart` | off | 13.4 [11.6–18.2] | 0 | 27 | 14 185 | 1.19 | 7.89 |
+| `bbr` | on | 51.3 [36.6–58.2] | 4 | 57 | 31 723 | 1.40 | 24.18 |
+| `bbr-bound` | on | 33.6 [32.4–36.0] | 0 | 31 | 9 927 | 1.14 | 22.61 |
+| `cubic-restart` | on | 39.2 [35.4–42.4] | 2 | 47 | 16 131 | 1.21 | 21.57 |
+
+By round, decode off, the visit's median wait: `cubic-restart` 12.2, 13.4, 17.7, 11.6, 18.2 ms; `bbr` 17.5, 41.8, 41.9,
+40.4, 38.5; `bbr-bound` 17.7, 14.8, 16.1, 16.5, 17.1. Decode on, `bbr-bound`'s wait is under `cubic-restart`'s in each
+of the five rounds (32.4–36.0 against 35.4–42.4). `bbr` and `bbr-bound` here match the earlier A/B on another runner
+(43.6 and 14.3 ms decode off, [`asked-frame-steps.md`](asked-frame-steps.md) §Results).
+
+* **C1 holds:** `cubic-restart` loses 0.36 of `bbr`'s packets decode off (14 185 against 39 135).
+* **C2 holds:** no visit in steps; 27 asks in a step against `bbr-bound`'s 26.
+* **C3 holds:** its visit's wait is under `bbr`'s in 5 of 5 rounds.
+* **C4 holds:** 1.19 sent a byte needed, as `bbr-bound`'s.
+* **C5 holds:** its fill is 0.90 of `bbr-bound`'s (7.89 against 8.74 s a GiB), the fastest of the three.
+
+The rows were read with `losses.py` over a copy of `out/congestion/` alone: with no protocol arm run (`ROUNDS=0`) the
+first A/B restart stops the first server before it writes its samples, so `out/path.jsonl.gz` holds `cat`'s error and
+`losses.py`'s fallback to it fails; every A/B visit reads its own server's file, so no row moves.
+
+## Verdict
+
+**Yes, decode off** (the decision's rule): under `cubic-restart` a frame asked alone reaches the Rust client without
+the ~30 ms steps — no visit in steps, 13.4 ms against `bbr`'s 40.4 and `bbr-bound`'s 16.5, the same losses and bytes
+sent as `bbr-bound`, the fastest fill. The proposed default cures the overrun as well as the bound does, so the app
+needs no controller of its own, and the S23 sitting can run on that default.
+
+**Decode on, `bbr-bound` is ahead**, outside the rule: 33.6 against 39.2 ms in each of five rounds, 0 against 2 visits in
+steps, 9 927 against 16 131 lost; `cubic-restart` still beats `bbr` there (51.3 ms, 4 visits). Both share a residue no
+controller removes: 26–31 asks in a step and 1.14–1.21× a byte needed, the Rust client's socket still dropping
+([`rust-client-drain.md`](rust-client-drain.md): no client-side change found). *Scope:* one emulator on one runner, a
+loopback, a 256 KiB socket; nothing about Wi-Fi or a phone, where the server is not expected to overrun the client this
+way (*theory*).
+
+## In plain words, for the owner
+
+A frame asked on its own came late through the app's network code because the server's current way of pacing (`bbr`)
+sent faster than that code could take in, and the overflow was sent again after about 30 ms. We had already seen that
+the server's loss-bounded mode fixes this; the question here was whether the mode proposed as the next default,
+`cubic-restart`, fixes it too. It does: with the viewer's decoding off, the frame arrives in about 13 ms instead of 40,
+the server sends 19 % extra instead of 49 %, and the whole load is the fastest of the three. With decoding on, the
+loss-bounded mode is somewhat better (34 ms against 39), but both beat today's default. So adopting `cubic-restart` as
+the default would not need a special mode for the app, and the phone sitting can use it. This was measured on one
+emulator, not on a phone or Wi-Fi.
