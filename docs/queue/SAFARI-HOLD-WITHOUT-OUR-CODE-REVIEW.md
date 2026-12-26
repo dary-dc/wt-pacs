@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 21:36 UTC
-heartbeat: 2026-12-26 21:36 UTC
+heartbeat: 2026-12-26 21:40 UTC
 by: ntntuCbn
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or fix rows appended to the queue file wit
 
 ## Resume
 
+2026-12-26 21:40 UTC: 2026-12-26 22:05 UTC: checked protocol timing (pushes before each run), pages and headers (none of ours), rows recomputed (macOS same; iOS 18.6/26.5 three not recomputable from committed shots), mutants (5 of mine survive, no verdict moves), IOSurface sandbox failures in every Safari 27.2 round and none in STP (unreported). Next: design.md/line doc diff, scratch merge size step, findings file, fix row.
 2026-12-26 21:36 UTC: 2026-12-26 21:45 UTC: plan pushed (5f23f2c00); reviewing claude/safari-hold-whose-fault tip 25768098a in worktree /tmp/claude-0/rv. Next: protocol timing, pages, rows recomputed, tests and mutants, scope, line-doc size.
 2026-12-26 21:36 UTC: claimed. Next: the brief.
 
