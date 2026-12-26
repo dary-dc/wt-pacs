@@ -73,6 +73,11 @@ their minors. Its review's fixes (12-26): the summary's computer clause, the car
   (12-26, run 51924264368): the system cuts a backgrounded app's network; a dial at the return gained nothing and sent a
   frame twice, withdrawn. The iOS shell's scheme link carries the relay's key (12-26, run 51932889018, the job's `[ios]`):
   56 of 56 exact on iOS 18.6 and 26.2, the mutant 403. Owed: the blind reviews; the S23.
+* **The page kept whole on iOS, from Android's Rust library** (2026-12-26): [`../app/evidence/page-whole-iphone.md`](../app/evidence/page-whole-iphone.md),
+  `lab/loopback-relay/src/ios.rs` and `lab/page-whole/ios`, the iOS 26.2 simulator, behaviour only, workflow
+  `page-whole-iphone`; `claude/page-whole-iphone`, draft PR 974 into `claude/page-whole-android`. The return's
+  fix (12-26, run 51925707577): Android's relay change merged, nothing of iOS changed; the loss read before the ask 3 of 3.
+  Owed: its blind review and that fix's; an iPhone.
 * **The page untouched, its bytes on our own connection** (2026-12-25): [`../app/evidence/page-through-our-proxy.md`](../app/evidence/page-through-our-proxy.md),
   the web view's proxy to `lab/page-relay`, the emulator and the iOS 26.5 simulator, behaviour only, workflow
   `page-through-our-proxy`; PR 909. Reviewed: the server end's address and safety lines corrected in place
