@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 12:30 UTC
-heartbeat: 2026-12-26 14:26 UTC
+heartbeat: 2026-12-26 14:36 UTC
 by: 6ViPwRaH
 outputs: claude/list-every-gesture ab5992449
 
@@ -17,6 +17,7 @@ Order: merge claude/list-bounded (done); build; pilot uncounted; pre-register as
 run, rows pushed as they land; §11 results, verdict with scope, plain prose for the owner; line doc; gate (CI not run); draft PR into claude/list-bounded.
 ## Resume
 
+2026-12-26 14:36 UTC: Set 2 running (11/48 at 14:30), rows pushed; then set 3: BASE=$PWD DIR=/tmp/wm RUNS=4 ARMS=S,W CELLS=FLICK LINKS=r40,r40-thin OUT=lab/want-message/rows/gestures-thin.jsonl node lab/want-message/run.mjs; then §11.
 2026-12-26 14:26 UTC: Set 1 done (120 rows pushed). Set 2 running (48 visits, ~35 min) → gestures-normal.jsonl; then set 3 → gestures-thin.jsonl; then §11.
 2026-12-26 14:01 UTC: Set 1 at 88/120ish, rows pushed. Next sets 2, 3 (commands in the line above), then §11.
 2026-12-26 13:42 UTC: Set 1 running, rows pushed as they land (lab/want-message/rows/gestures.jsonl). Next: set 2 (ARMS=S,W,LA CELLS=NORMAL,TURN LINKS=r40,r150 RUNS=4 OUT=lab/want-message/rows/gestures-normal.jsonl), set 3 (ARMS=S,W CELLS=FLICK LINKS=r40,r40-thin RUNS=4 OUT=lab/want-message/rows/gestures-thin.jsonl), then gestures.py and §11.
