@@ -48,6 +48,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | DEPLOY-CANDIDATE-AGAIN (appended by DEPLOY-CANDIDATE, 12-26: its steps 3 to 5 at the fixed tip; cannot wait) | 12-26 19:20 | PEER-ACK-TEST-UNDER-DEFAULT-REVIEW done | CI and both images at `claude/release-next`'s tip; PR 1021 | 12-27 12:00 |
 | PEER-ACK-COUNT-WORDING (appended by PEER-ACK-TEST-UNDER-DEFAULT-REVIEW, 12-26: "about once in 10" is about once in 74; does not hold the deploy) | 12-27 00:15 | DEPLOY-CANDIDATE-AGAIN done | a commit on `claude/release-next` | 12-28 23:00 |
 | PEER-ACK-COUNT-WORDING-REVIEW (appended by PEER-ACK-TEST-UNDER-DEFAULT-REVIEW, 12-26) | 12-27 00:15 | PEER-ACK-COUNT-WORDING done | blind; ends "ready to merge" or the fix rows | 12-29 12:00 |
+| DEPLOY-CANDIDATE-DOCS (appended by DEPLOY-CANDIDATE-REVIEW, 12-26: the README's report schemas 1 to 6 are 1 to 7; does not hold the deploy) | 12-27 00:15 | PEER-ACK-COUNT-WORDING-REVIEW done | a commit on `claude/release-next` | 12-29 23:00 |
+| DEPLOY-CANDIDATE-DOCS-REVIEW (appended by DEPLOY-CANDIDATE-REVIEW, 12-26) | 12-27 00:15 | DEPLOY-CANDIDATE-DOCS done | blind; ends "ready to merge" or the fix rows | 12-30 12:00 |
 | DEPLOY-LAB-HOST (the coordinating session, 12-26: the rehearsal, by the page's own steps) | 12-26 18:40 | DEPLOY-CANDIDATE-AGAIN done | the lab host at the candidate; `docs/queue/DEPLOY-LAB-HOST/page.md` | 12-27 16:00 |
 | DEPLOY-BY-HAND-PROOF (the coordinating session, 12-26: the by-hand page on hosts of several kinds) | 12-26 18:40 | DEPLOY-CANDIDATE-AGAIN done | `claude/deploy-by-hand-proof` from `claude/release-next`: `by-hand.yml` and `deploy/BY-HAND.md` only; a draft PR into it | 12-27 16:00 |
 | DEPLOY-BROWSERS (the coordinating session, 12-26: the candidate in Safari, Android's Chrome, Firefox) | 12-26 18:40 | DEPLOY-CANDIDATE-AGAIN done | runs and rows on `claude/deploy-browsers`; `docs/queue/DEPLOY-BROWSERS/page.md` | 12-27 16:00 |
@@ -1714,6 +1716,14 @@ Dispatch refused: say so with the exact words, leave the rest done, and note tha
 
 *Plan.* Blind: the commit touches only those two sentences; the number read against the rows; CI's gate green. Ends "ready to merge: `claude/release-next`, commit" or the fix rows.
 
+
+### DEPLOY-CANDIDATE-DOCS (appended by DEPLOY-CANDIDATE-REVIEW, 2026-12-26)
+
+*Decides:* nothing new; four documents made true at the candidate. *Found* (`docs/queue/DEPLOY-CANDIDATE-REVIEW/review.md` M1, m1): DEPLOY-CANDIDATE's brief step "correct the page" was not done: `deploy/README.md:935` says the server keeps `schema` 1 to 6, `server/src/transport/reports.rs:130` keeps `1..=7`, `client/viewer/telemetry.js:3` sends 7; and `docs/design/wire.md:157`, `docs/transport/link-conditions.md:138`, `docs/surface-census/server.md:27` still call `bbr` the default. *Plan.* (1) The README says 1 to 7; the three lines say `cubic-restart` is the default since PR 959 (2026-12-26) and `bbr` was from 2026-12-11, corrected in place (`docs/adr/disk-access.md` §2's form). Nothing else changes, no code. (2) Starts after PEER-ACK-COUNT-WORDING-REVIEW: one row at a time on the branch, and the deployed tip not moved under the deploy rows. Neither image needs a rebuild (no file here is in either). Gate on PR 1021.
+
+### DEPLOY-CANDIDATE-DOCS-REVIEW (appended by DEPLOY-CANDIDATE-REVIEW, 2026-12-26)
+
+*Plan.* Blind: the commit touches only those four places; each read against the code it describes; CI's gate green. Ends "ready to merge: `claude/release-next`, commit" or the fix rows.
 ### DEPLOY-LAB-HOST (the coordinating session, 2026-12-26)
 
 *Added 18:50 UTC.* First check that the commit holds `f85ee6319` and `50aacdd88`; if not, release the row and say so in DEPLOY-CANDIDATE's review. The reports, from `f893d7743`: nginx's old `visits.log` keeps its line count through the update, the way back and forward again, and the server's day file appears with one report that is not marked automated;
