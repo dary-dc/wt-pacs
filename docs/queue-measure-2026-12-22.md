@@ -44,6 +44,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | NATIVE-LIBS-16K-BRANCHES-REVIEW | 12-26 00:00 | NATIVE-LIBS-16K-BRANCHES done | blind, §Reviews; not merged | 12-29 18:00 |
 | FALLBACK-SWITCH-WITHOUT-TYPE-FIX-REVIEW | 12-25 21:50 | FALLBACK-SWITCH-WITHOUT-TYPE-FIX done | blind, §Reviews; not merged | 12-31 20:00 |
 | HOST-SERVES-THE-PROBE-PAGE-REVIEW | 12-25 21:45 | HOST-SERVES-THE-PROBE-PAGE done | blind, §Reviews; not merged | 12-30 20:00 |
+| HOST-SERVES-THE-PROBE-PAGE-FIX (appended by HOST-SERVES-THE-PROBE-PAGE-REVIEW, 12-26: B1, B2, m1) | 12-26 13:30 | HOST-SERVES-THE-PROBE-PAGE-REVIEW done | `claude/host-serves-probe-page`, pulled first; PR 986 updated | 12-30 12:00 |
+| HOST-SERVES-THE-PROBE-PAGE-FIX-REVIEW | 12-26 13:30 | HOST-SERVES-THE-PROBE-PAGE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-30 20:00 |
 | CALLBACK-APP-START-LINE-REVIEW | 12-25 21:45 | CALLBACK-APP-START-LINE done | blind, §Reviews; not merged | 12-30 20:00 |
 | FRAME-BUFFER-REUSE-THEORY-REVIEW | 12-25 22:00 | FRAME-BUFFER-REUSE-THEORY done | blind, §Reviews; not merged | 12-30 20:00 |
 | SERVER-CPUS-BY-LOAD-REVIEW | 12-25 22:20 | SERVER-CPUS-BY-LOAD done | blind, §Reviews; not merged | 12-30 20:00 |
@@ -10658,6 +10660,26 @@ job for W3 into the probe's README. Ends with the plain-prose explanation for th
 ### HOST-SERVES-THE-PROBE-PAGE-REVIEW
 
 As §Reviews. Also: what is left running, and what of the host is shown, when the job is killed at each step.
+
+### HOST-SERVES-THE-PROBE-PAGE-FIX (appended by HOST-SERVES-THE-PROBE-PAGE-REVIEW, 2026-12-26)
+
+*Plan.* Decided: `docs/queue/HOST-SERVES-THE-PROBE-PAGE-REVIEW/findings.md` holds each finding with its fixture. On
+`claude/host-serves-probe-page` (pulled first), in `lab/devices/app-shell-probe/serve.py` only, simplest first:
+B1, `/frame/<bytes>` answers 404 above one bound named once (the page asks 262 144; a few MiB at most), nothing else of
+the route changes. B2, the listening socket stays plain and each connection is wrapped in its own handler thread
+(`finish_request`, or `do_handshake_on_connect=False` and the handshake there), with a socket timeout on the handler
+(tens of seconds), so a silent peer holds only its own thread and `--for` ends on time; what it removes: the handshake in
+the serving thread. m1, two assertions in `probe_page_test.py`: no `TLS_DIR` path in the job's output, no file left in
+`$RESULTS` but the stubs' log. *Rules out:* a new flag, a proxy, any change to the runner or `probe-page.sh` beyond m1.
+*Checked by:* a test per blocker, beside the others (a `/frame/` above the bound refused; with a silent TCP peer held, a
+page fetched within a second and the job ended within a second of its time), each with its mutant seen to fail;
+the desktop smoke test (`node smoke.mjs`) still passing or said why not; the gate's lab part. Nothing on the lab host or a
+phone. A session that wrote neither the job (9v2RB5x6) nor its review (AJonpZym).
+
+### HOST-SERVES-THE-PROBE-PAGE-FIX-REVIEW (2026-12-26)
+
+Blind, §Reviews: B1, B2 and m1 closed as findings.md asks, both new tests' mutants redone, the smoke test's result read,
+nothing else changed since `9f6cd1d66`; ends "ready to merge: claude/host-serves-probe-page, commit".
 
 ### CALLBACK-APP-START-LINE (appended 2026-12-25, from the sitting B1)
 
