@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 06:16 UTC
-heartbeat: 2026-12-26 06:16 UTC
+heartbeat: 2026-12-26 06:21 UTC
 by: zLB5YkWp
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Decided: §Reviews for code. In order: (1) `lab/phone/link_facts.py`'s definitio
 
 ## Resume
 
+2026-12-26 06:21 UTC: read link_facts.py against the page, cc_trace.rs against quinn-proto 0.11.19 (target/.../out source): one on_sent a poll_transmit, buffer cleared a call: the same-now growth rule undercounts (B1 candidate); tests pass, mutants redone (4 Python boundary survivors); next: B14 ids from run 51902358764, CI run 51902363518, then findings.md
 2026-12-26 06:16 UTC: claimed. Next: the brief.
 
 ## Result
