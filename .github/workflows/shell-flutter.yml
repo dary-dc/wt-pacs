@@ -1,0 +1,260 @@
+# The product's page whole and our relay inside a Flutter app, the plain shell beside it, on an Android emulator and the
+# iOS simulator: docs/app/evidence/shell-flutter.md §Protocol. Behaviour and order only, no time from it is a phone's.
+# The tree is the plain shells' (claude/page-whole-iphone at BASE) with this branch's lab/shells laid over it.
+name: shell-flutter
+
+on:
+  push:
+    branches: [claude/flutter-shell]
+    paths-ignore: ['docs/**', 'lab/shells/flutter/rows/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shell-flutter-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  BASE: 956fa267db5d90e3aa09c8314339e027c241b6db
+  RUST_VERSION: 1.97.0
+  CARGO_TERM_COLOR: never
+  FLUTTER_VERSION: 3.50.4
+  FLUTTER_CREATE: flutter create --platforms android,ios --org net.wtpacs --project-name shell_flutter --no-pub .
+  # "[setup]" in the commit's message: one round, a setup run.
+  ROUNDS: ${{ contains(github.event.head_commit.message, '[setup]') && '1' || '2' }}
+
+jobs:
+  series:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.BASE }}
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - name: The demo's first set, dbts_a1, as scripts/demo-series.sh makes it
+        run: |
+          sudo apt-get install -y -q nasm ninja-build > /dev/null
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install -q meson
+          /tmp/venv/bin/pip install -q --require-hashes -r ingest/requirements.txt
+          /tmp/venv/bin/pip install -q --require-hashes -r lab/av1/requirements.txt
+          rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+          PATH="/tmp/venv/bin:$PATH" VENV=/tmp/venv scripts/demo-series.sh demo dbts_a1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: demo-series
+          path: |
+            demo/dbts_a1.sbnd
+            demo/dbts_a1.metadata.json
+
+  android:
+    needs: series
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      IMAGE: system-images;android-36;google_apis;x86_64
+      GRADLE_DIST: gradle-8.14.3
+      NDK_VERSION: 28.2.13676358
+      FLUTTER_SHA256: 42e2c5ae1fb14b1653570b17d5f7b30d11cc3fb412d03e695ef8150bb8abf468
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.BASE }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: shell
+          sparse-checkout: lab/shells
+          persist-credentials: false
+      - run: cp -R shell/lab/shells lab/ && rm -rf shell
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: demo-series
+          path: demo
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - name: KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: SDK, NDK, image and AVD
+        run: |
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
+          echo "ANDROID_AVD_HOME=$HOME/.android/avd" >> "$GITHUB_ENV"
+          export ANDROID_USER_HOME=$HOME/.android ANDROID_AVD_HOME=$HOME/.android/avd
+          sudo apt-get update -q && sudo apt-get install -y -q libpulse0 > /dev/null
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$SDK/sdkmanager" --licenses > /dev/null || true
+          "$SDK/sdkmanager" --install emulator platform-tools "platforms;android-36" "platforms;android-37.0" "build-tools;35.0.0" \
+            "build-tools;36.0.0" "ndk;$NDK_VERSION" "$IMAGE" > /dev/null
+          echo "NDK=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$SDK/avdmanager" create avd -n shell -k "$IMAGE" -d pixel_6
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - name: Boot the emulator
+        run: |
+          nohup emulator -avd shell -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -partition-size 8192 -memory 4096 \
+            -camera-back none > emulator.log 2>&1 &
+      - name: The server and the relay for Android
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+          rustup target add x86_64-linux-android
+          cargo build -q --release -p series-server
+          BIN="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          (cd lab && CC_x86_64_linux_android="$BIN/x86_64-linux-android26-clang" AR_x86_64_linux_android="$BIN/llvm-ar" \
+            CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$BIN/x86_64-linux-android26-clang" \
+            cargo rustc -q --release -p loopback-relay --lib --target x86_64-linux-android --crate-type cdylib)
+          echo "RELAY=$PWD/target/x86_64-linux-android/release/libloopback_relay.so" >> "$GITHUB_ENV"
+          bash client/transport/ts/build.sh
+      - name: "Both arms' fill visit with cine: the one edit of the plain shell's lab driver"
+        run: |
+          F=lab/page-whole/android/app/src/main/kotlin/net/wtpacs/pagewhole/Lab.kt
+          sed -i 's|"fill" -> CHECK$|"fill" -> CHECK.replace("check=1", "check=cine")|' "$F"
+          git diff --stat -- "$F" | grep -q '1 file changed' || { echo "the edit did not apply"; exit 1; }
+      - name: Gradle for the plain shell
+        run: |
+          curl -sSLO "https://services.gradle.org/distributions/$GRADLE_DIST-bin.zip"
+          echo "$(curl -sSL "https://services.gradle.org/distributions/$GRADLE_DIST-bin.zip.sha256")  $GRADLE_DIST-bin.zip" | sha256sum -c
+          unzip -q "$GRADLE_DIST-bin.zip" -d /tmp
+          cat > /tmp/mirror.gradle <<'GRADLE'
+          def mirror = { it.maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" } }
+          beforeSettings { s ->
+              s.pluginManagement.repositories { mirror(delegate) }
+              s.dependencyResolutionManagement.repositories { mirror(delegate) }
+          }
+          GRADLE
+          echo "GRADLE=env JAVA_HOME=$JAVA_HOME_17_X64 /tmp/$GRADLE_DIST/bin/gradle -q --init-script /tmp/mirror.gradle" >> "$GITHUB_ENV"
+      - name: Flutter, its archive checked against the release list's SHA-256, and the template filled in
+        run: |
+          curl -sSL -o /tmp/flutter.tar.xz "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_$FLUTTER_VERSION-stable.tar.xz"
+          echo "$FLUTTER_SHA256  /tmp/flutter.tar.xz" | sha256sum -c
+          tar -xJf /tmp/flutter.tar.xz -C "$HOME"
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          export PATH="$HOME/flutter/bin:$PATH"
+          cd lab/shells/flutter && flutter --disable-analytics && $FLUTTER_CREATE && rm -rf test && flutter pub get
+          flutter --version
+      - name: Wait for boot
+        run: |
+          timeout 600 adb wait-for-device || { tail -40 emulator.log; exit 1; }
+          timeout 600 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'
+          timeout 300 bash -c 'until adb shell service check package | grep -q ": found" && adb shell pm path android | grep -q package:; do sleep 2; done'
+          sleep 20
+          mkdir -p out
+          { for p in ro.build.fingerprint ro.build.version.sdk; do echo "$p=$(adb shell getprop $p | tr -d '\r')"; done
+            adb shell dumpsys webviewupdate | grep -i "current webview package"; flutter --version | head -1; } | tee out/device.txt
+      - name: The visits, both arms interleaved
+        run: OUT=out/app lab/shells/flutter/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json
+      - name: "Mutant: the Flutter arm's cookie never set"
+        if: always()
+        run: |
+          F=lab/shells/flutter/android/app/src/main/kotlin/net/wtpacs/shell_flutter/MainActivity.kt
+          cp "$F" /tmp/MainActivity.kt
+          sed -i 's|CookieManager.getInstance().setCookie(Plain.ORIGIN, "key=$key; HttpOnly; Path=/") { view.loadUrl(Plain.ORIGIN + page) }|view.loadUrl(Plain.ORIGIN + page)|' "$F"
+          ! cmp -s "$F" /tmp/MainActivity.kt || { echo "the mutant's edit did not apply"; exit 1; }
+          ARMS=flutter VISITS=fill OUT=out/mutant-cookie lab/shells/flutter/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json
+          cp /tmp/MainActivity.kt "$F"
+      - if: always()
+        run: |
+          cp emulator.log out/ 2> /dev/null || true
+          timeout 60 adb logcat -d -b crash > out/logcat-crash.txt 2>&1 || true
+          timeout 60 adb logcat -d > out/logcat.txt 2>&1 || true
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shell-flutter-android
+          path: |
+            out/*.txt
+            out/*/rows.jsonl
+            out/*/server.log
+            out/*/flutter-build.log
+            out/emulator.log
+
+  ios:
+    needs: series
+    runs-on: macos-15
+    timeout-minutes: 180
+    env:
+      RUNTIME: iOS-26-2
+      FLUTTER_SHA256: 1a2b7f8d79929ac65234d9e779f88be6f7ef94b1244abd694637c371ed72f8ed
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.BASE }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: shell
+          sparse-checkout: lab/shells
+          persist-credentials: false
+      - run: cp -R shell/lab/shells lab/ && rm -rf shell
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: demo-series
+          path: demo
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - name: GNU sha256sum and sed first, as scripts/patch_crate.sh expects
+        run: |
+          brew install coreutils gnu-sed
+          echo "$(brew --prefix coreutils)/libexec/gnubin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix gnu-sed)/libexec/gnubin" >> "$GITHUB_PATH"
+      - name: The server for macOS, the relay's library for the simulator
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal --target aarch64-apple-ios-sim && rustup default "$RUST_VERSION"
+          python3 lab/safari-session/macos_build.py
+          cargo build -q --release --no-default-features -p series-server
+          (cd lab && IPHONEOS_DEPLOYMENT_TARGET=17.0 cargo rustc -q --release -p loopback-relay --lib --target aarch64-apple-ios-sim --crate-type staticlib)
+          echo "LIB=$PWD/target/aarch64-apple-ios-sim/release" >> "$GITHUB_ENV"
+          echo "OPENSSL=$(brew --prefix openssl@3)/bin/openssl" >> "$GITHUB_ENV"
+      - name: The page's transports
+        run: bash client/transport/ts/build.sh --product
+      - name: "Both arms' fill visit with cine: the one edit of the plain shell's lab driver"
+        run: |
+          F=lab/page-whole/ios/Lab.swift
+          sed -i 's|page = \["fill": Lab.check, |page = ["fill": Lab.check.replacingOccurrences(of: "check=1", with: "check=cine"), |' "$F"
+          git diff --stat -- "$F" | grep -q '1 file changed' || { echo "the edit did not apply"; exit 1; }
+      - name: Flutter, its archive checked against the release list's SHA-256, and the template filled in
+        run: |
+          curl -sSL -o /tmp/flutter.zip "https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/flutter_macos_arm64_$FLUTTER_VERSION-stable.zip"
+          echo "$FLUTTER_SHA256  /tmp/flutter.zip" | sha256sum -c
+          unzip -q /tmp/flutter.zip -d "$HOME"
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/flutter/bin:$PATH"
+          cd lab/shells/flutter && flutter --disable-analytics && $FLUTTER_CREATE && rm -rf test && flutter pub get
+          flutter --version
+      - run: |
+          mkdir -p out
+          { xcodebuild -version; xcrun --sdk iphonesimulator --show-sdk-version; xcrun simctl list runtimes; flutter --version | head -1; } | tee out/device.txt
+      - name: The visits, both arms interleaved
+        run: OUT=out/app lab/shells/flutter/ios/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json "$RUNTIME"
+      - name: "Mutant: the key left out of the Flutter arm's ws_url"
+        if: always()
+        run: |
+          F=lab/shells/flutter/ios/Shell.swift
+          cp "$F" /tmp/Shell.swift
+          sed -i 's|/?key=\\(key)"|/"|' "$F"
+          ! cmp -s "$F" /tmp/Shell.swift || { echo "the mutant's edit did not apply"; exit 1; }
+          ARMS=flutter VISITS=fill OUT=out/mutant-key lab/shells/flutter/ios/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json "$RUNTIME"
+          cp /tmp/Shell.swift "$F"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shell-flutter-ios
+          path: |
+            out/*.txt
+            out/*/rows.jsonl
+            out/*/server.log
+            out/*/flutter-build.log

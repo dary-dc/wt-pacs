@@ -1,0 +1,8 @@
+# The rest of the template flutter create fills in at the workflow; what the run copies in from the plain shells.
+/.dart_tool/
+/build/
+/pubspec.lock
+/android/app/src/main/kotlin/net/wtpacs/pagewhole/
+/android/app/src/main/jniLibs/
+/ios/relay/
+/ios/Runner/AppDelegate.swift

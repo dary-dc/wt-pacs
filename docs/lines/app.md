@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-26 (the app page rewritten by route on `claude/app-page-by-theory`, from `claude/app-studies-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-26 (the Flutter shell, `claude/flutter-shell`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -102,7 +102,8 @@ their minors. Its review's fixes (12-26): the summary's computer clause, the car
   read; PR 889, its fix reviewed, no blocker.
 * **The product's features by route, our Rust holding the connection** (2026-12-25): [`../app/evidence/features-native-routes.md`](../app/evidence/features-native-routes.md);
   read; PR 888, fixed at `ddbddd48a`, its fix's review owed.
-* **The app routes' order** (2026-12-25): the page's earlier form, PR 944, gathered; replaced by the page by route.
+* **Our page and relay in a Flutter app** (2026-12-26): [`../app/evidence/shell-flutter.md`](../app/evidence/shell-flutter.md),
+  beside the plain shells; PR 1009. Owed: touches; a release build on a phone.
 
 ## Owed
 

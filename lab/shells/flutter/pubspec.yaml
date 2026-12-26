@@ -1,0 +1,11 @@
+name: shell_flutter
+description: "The product's page whole and our transport inside a Flutter app: docs/app/evidence/shell-flutter.md"
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  flutter:
+    sdk: flutter
