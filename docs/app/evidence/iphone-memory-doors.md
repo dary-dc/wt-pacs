@@ -162,12 +162,14 @@ page, on iOS 26.
 
 ## Verdict (scope: iOS 26.2 and 26.5 simulators, behaviour; WebKit's source at one tag)
 
-* **P2, P4, P5 hold; P3 holds in part; P1 is not tested.** P3: `encodeInto` is not exact, the plain loop and both
-  WebAssembly forms are; the loop costs 2.5–8× the plain copy and the WebAssembly forms 9–20× on these runners, so no
-  exact arm came within 2× of the copy.
+* **P4, P5 and P6 hold (*measured*); P2 holds by source (*derived*: `buffers` is on `WebKitNamespace`, `Exposed=Window`,
+  `W:Source/WebCore/page/WebKitNamespace.idl:34`; on iOS 26 there is no buffer for a worker to miss); P3 holds in
+  part; P1 is not tested.** P3, on the run after the amendment: `encodeInto` is not exact, the plain loop and both
+  WebAssembly forms are; by medians the loop costs 3.4–4.4× the plain copy and the WebAssembly forms 7.9–9.7×, so no
+  exact arm came within 2× of the copy (at the rounds' extremes, 2.0×; the yardstick is 1 to 11 ms on a 1 ms clock).
 * **One public door passes bytes to our worker without the page's main thread: a WebRTC data channel whose ends live in
-  the worker** (exact, during a held main thread 18 of 20, *measured*; why, *derived*: WebKit's packets and the
-  channel's messages go to the worker's context directly). It was tried between two peers in the page; the app's own
+  the worker** (exact, during a held main thread 10 of 10 in the run P6 was written for, 18 of 20 in the two before,
+  *measured*; why, *derived*: WebKit's packets and the channel's messages go to the worker's context directly). It was tried between two peers in the page; the app's own
   peer is not built. By the decision's first row it is **an arm beside the scheme and the local socket**.
 * Every other door either waits for the page's main thread (the file the app hands, the scheme: *measured*; the named
   buffer, read only on the main thread: *derived*), copies the whole of what it hands (the file, at each pick:
@@ -186,9 +188,14 @@ page, on iOS 26.
   receiving end moved to our worker at once (a channel is movable only in the task that made it,
   `W:Source/WebCore/Modules/mediastream/RTCDataChannel.cpp:61-64`). Unknown, and the first thing such a trial settles:
   whether WebKit accepts the app's 127.0.0.1 candidate, the copies, and the processor per GiB beside the scheme.
-* The named buffer stays a theory arm until a runner runs iOS 27 simulators for this app.
-* Nothing in the product changes: no defect or waste a reader pays was found (the doors are the lab's; the iOS 27 jobs'
-  stops are the runner's).
+* The named buffer stays a theory arm until the app runs on an iOS 27 simulator (§Results, iOS 27).
+* iOS 26.5's page already has `webkit.buffers` (*measured*), but its app side is not public there: at the tag read, the
+  only public way in is `addBuffer:name:contentWorld:`, `WK_API_AVAILABLE(macos(27.0), ios(27.0), visionos(27.0))`
+  (`WKUserContentController.h:152`), which 26.2 and 26.5 do not answer (*measured*); the one other way,
+  `- (void)_addDataSpan:(std::span<const uint8_t>)dataSpan name:(NSString *)name contentWorld:(WKContentWorld *)world;`,
+  is in `WKUserContentControllerInternal.h:48`, a C++ span in no SDK header (*derived*: private). The verdict does not
+  change. Not read: 26.5's own WebKit tag, which is older than the one read.
+* Nothing in the product changes: no defect or waste a reader pays was found (the doors are the lab's).
 
 ## Doors read in source and in official pages
 
