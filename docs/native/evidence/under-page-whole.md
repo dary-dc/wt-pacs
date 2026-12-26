@@ -669,3 +669,44 @@ and waits 1 s in both trees; the new server's session lands frames. Only a sessi
 frame waits longer, and these arms make none. So `restart`'s times are predicted within the spread of PR 996's run.
 *Refuted* if `refused` dials more than 11 times, a mutant killed there survives, a visit that passed fails what it
 checks, or a restart arm's end or fill is later than PR 996's slowest by 1 s or more.
+
+**Results** (*measured*, behaviour only), CI 51971254189 at `ed1efb5d0` (the code `582fcd6ed`'s), 3 rounds; the
+protocol was pushed at `45df1fb50`, one push before the run's. Rows:
+[`together-2-run-51971254189-ed1efb5d0/`](under-page-whole/together-2-run-51971254189-ed1efb5d0/) (`visits/`,
+`restart/`), each equal to its artifact; `verdict.py` rerun on them gives every committed check but the screenshots'
+(not committed). Fixtures and their limits as §Protocol: one Android 36 emulator per set on a standard Linux runner,
+loopback servers, the 56-frame view; a runner's times, never a phone's.
+
+| visit | §The fixes joined's run | here |
+| --- | --- | --- |
+| `refused` | — (PR 995's own run: 3 of 3, 10 dials) | 3 of 3: 10 dials in 10 s each round, 1 005–1 013 ms apart (first at 9–22 ms), all `view ended`, none `view dial failed`, no frame landed |
+| `wait-on-writes` (mutant) | — (PR 995's: killed, 2 037) | killed: 1 410 dials in 10 s, 5–35 ms apart |
+| `whole`, `on-demand`, `change`, `exact-down` | 3 of 3 | 3 of 3; `exact-down` steps 1.01–1.12 s, frames 26–30 landed during the dial |
+| `dial-awaited` (mutant) | killed 3 of 3, 30.07–30.09 s | killed 3 of 3, 30.04–30.07 s, nothing landed during the dial |
+| `opaque`, `drop` (mutants) | killed | killed |
+| `unwired` (mutant) | survived | survived: Wi-Fi off inside the fill, longest gap 1.01 s |
+| `ended` | failed 3 of 3 by its own clause; closes heard, fill whole 1.88–2.04 s after the end | the same verdict; closes heard 107 and 186 ms after the end in rounds 1 and 3, round 2's lost and reset 1.02 s after it; `view dialled` 1.0 s after the refused dial; fill whole 2.39–3.71 s after the end |
+| `dead-ask` (mutant) | survived | survived |
+| `killed-gap`, `restarted-gap` | 6 of 6 by `restart` | 6 of 6 by `restart`: `killed-gap` reset −0.11 to 0.60 s from the new server's start, fill whole 0.65–1.06 s after it (there 0.52–1.46); `restarted-gap` every close heard about 2.4 s before it, fill whole 2.47–3.07 s after it (there 1.92–2.62) |
+| `unkeyed-killed` (mutant) | held 3 of 3, 30.7–30.8 s | held 3 of 3, 30.0–31.0 s |
+
+`before.step` fails in 4 of the 6 gap rounds (1 of 6 there): 3 to 15 `shown` answers to one show, none differing, the
+late answers to the page's asking shows that `&ended=1` drives (§An ask on an ended session; PR 956's own runs, 8 of
+12 and 4 of 21). `ended` round 1 fails it too. The restart arms are judged by `restart`, as there.
+
+**The prediction holds**, each part: `refused` at most 11 dials, every mutant killed there killed here, no visit that
+passed failed what it checks, and no restart arm later than §The fixes joined's slowest by 1 s (the largest, 0.45 s
+on `restarted-gap`'s fill and 0.41 s on `killed-gap`'s reset, both after frames had landed, where the wait is zero).
+*Not predicted, measured:* `ended`'s fill whole up to 1.7 s later than there: round 2 is its lost close (the reset came
+1.0 s after the end), rounds 1 and 3 dialled at the same 1.0 s and filled slower after it (1.1 and 2.1 s), which the
+wait cannot reach. `change` redialled 1.0 s after the network's news in rounds 1 and 3, at once in round 2 (there,
+1.0 s in round 1): the news sets the wait to zero (`whole.rs`), so it is not this wait; its cause is not shown here.
+
+**Verdict** (scope as above): joined, the four fixes each do what their own sections say, and `refused` is dialled once
+a second on the joined tree. *Not shown*: iOS (no run); a phone; the 15 s keep-alive of PR 932.
+
+**For the owner, in plain words.** The fourth fix — the app waits a second before calling a server that keeps
+hanging up on it — now sits on the same branch as the other three, and the emulator check ran them all together. Every
+part came out as it did alone: ten calls in ten seconds to a server that hangs up, where the deliberately broken copy
+made over a thousand, and a restarted server is still picked up within about a second. Nothing needs your decision here
+beyond the one already with you: whether the background ping stays at 1 s or goes to another PR's 15 s.

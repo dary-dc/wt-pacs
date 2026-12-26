@@ -1,0 +1,12 @@
+# process android-36-1-wait-on-writes 1798303460894
+wt_url=https://127.0.0.1:4433/
+cert_sha256=f8185a80ab1b958f7988dd831569b9009ccceb43a82e01e23cb5404b805ea403
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T16:44:20.904611Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T16:45:12.231847Z  INFO series_server: shutdown signal received

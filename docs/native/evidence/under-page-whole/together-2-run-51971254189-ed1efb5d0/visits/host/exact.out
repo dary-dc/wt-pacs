@@ -1,0 +1,15 @@
+# process android-36-1-dead-ask 1798303308521
+wt_url=https://127.0.0.1:4434/
+cert_sha256=f8185a80ab1b958f7988dd831569b9009ccceb43a82e01e23cb5404b805ea403
+series=demo/dbts_a1.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T16:41:48.524399Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4434/ series=demo/dbts_a1.sbnd
+2026-12-26T16:43:44.157275Z  INFO series_server::transport::pipeline: session reads hits=1 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=1 tile_misses=0 named=1 in_flight=0 ring=false fills=0
+2026-12-26T16:43:44.157308Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=10447 cwnd=117031 sent=880 lost=0 congestion_events=0 datagrams_tx=879 sendmsg=117
+2026-12-26T16:43:44.157331Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-26T16:45:12.231845Z  INFO series_server: shutdown signal received

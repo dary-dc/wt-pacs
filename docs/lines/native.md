@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-26 (the release's viewer over the app's view, its network change's fix, its second fix, its dials beside the loop, a session that fails its first asks and a server that accepts and closes; the paint under the page on Android), 2026-12-23 (the viewer in an app shell, with no socket, and the paint under the page), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-26 (the release's viewer over the app's view and its fixes; the paint under the page on Android), 2026-12-23 (the viewer in an app shell, with no socket, and the paint under the page), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -55,7 +55,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   reading, CI 51931034432); a server's restart, QUIC keys from the TLS key and a 1 s keep-alive (PR 956,
   [`server-restart.md`](../transport/evidence/server-restart.md); the interval, the owner); a server that accepts and
   closes is dialled once a second (PR 995, CI 51957149569, its mutant killed). Joined on
-  `claude/under-page-whole-together`, each visit as alone (CI 51954748487; with 995, CI pending). Owed: iOS; its review.
+  `claude/under-page-whole-together`, each visit as alone (CI 51954748487; with 995, CI 51971254189). Owed: iOS; its review.
 * **The app shell probe** (`lab/devices/app-shell-probe/`, #584 in #601): isolation, a streamed app response and every
   local link timed against the local link study's §5 checks. On an Android 16 emulator in CI, behaviour only (#618,
   [`app-shell-emulator.md`](../native/evidence/app-shell-emulator.md)): the echo now binds `127.0.0.1`; the first two
