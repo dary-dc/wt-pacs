@@ -364,25 +364,32 @@ it. Rows: [`under-page-whole/android-dialaside-run-51886361273-bacb00c37/`](unde
 Fixtures and their limits as §Results: the same series (56 frames), one Android 36 emulator on a standard Linux runner,
 loopback servers; a runner's times, never a phone's.
 
-| Android visit | steps after the press, key to settle | longest | lossless frame failed | anything else failed |
+| Android visit | steps after the press, key to settle | longest | lossless frame failed, after the exact server's end | anything else failed |
 | --- | --- | --- | --- | --- |
-| `exact-down`, round 1 | 1.01, 1.01, 1.11, 1.01, 1.01 s | 1.11 s | `handshake: timed out`, 82.5 s after the connect | no |
-| `exact-down`, round 2 | 1.01, 1.00, 1.01, 1.01, 1.21 s | 1.21 s | the same, 87.5 s | no |
-| `exact-down`, round 3 | 1.01, 1.11, 1.11, 1.10, 1.11 s | 1.11 s | the same, 87.4 s | no |
-| `dial-awaited` (mutant), round 1 | 1.01, 1.01, 1.01, **27.07**, 1.11 s | 27.07 s: **killed** | the same, 87.0 s | no |
+| `exact-down`, round 1 | 1.01, 1.01, 1.11, 1.01, 1.01 s | 1.11 s | `handshake: timed out`, 32.8 s | no |
+| `exact-down`, round 2 | 1.01, 1.00, 1.01, 1.01, 1.21 s | 1.21 s | the same, 32.8 s | no |
+| `exact-down`, round 3 | 1.01, 1.11, 1.11, 1.10, 1.11 s | 1.11 s | the same, 32.8 s | no |
+| `dial-awaited` (mutant), round 1 | 1.01, 1.01, 1.01, **27.07**, 1.11 s | 27.07 s: **killed** | the same, 33.0 s | no |
 
-**The prediction holds**: with the dial beside the loop, every step after the press settled in about 1 s, as on demand
-does, while the exact series' dial waited out quinn's handshake timeout (about 30 s) and then failed the one lossless
-frame; with the dial awaited in the loop, the fourth step (*theory*: the first whose slice the view did not yet hold)
-waited 27 s for the dial to end. The other visits as at `e94159f0c`: `whole`, `on-demand` and `change` 3 of 3 (no
+The failure times are corrected here (2026-12-26): first quoted from the connect (82.5, 87.5, 87.4, 87.0 s), while the
+prediction is from the press. *Derived*: the host ends the server just after the page's `exactdown` mark and the page
+presses 3 s after it, so the failure came about 29.8 s after the press, as predicted.
+
+**The prediction holds in part** (corrected 2026-12-26; first written "the prediction holds"): with the dial beside the
+loop, every step after the press settled in about 1 s, as on demand does, while the exact series' dial waited out quinn's
+handshake timeout (about 30 s) and then failed the one lossless frame. Refuted: the mutant held `after-4`, not
+`after-1`. A step waits on the loop only when it asks a slice the view does not yet hold, and the steps after the press
+started from wherever cine stopped, so they landed on held slices about as often as not (*derived* from the rows' landed
+frames: round 1 of `exact-down` landed none while the dial was in flight, so it passed without exercising the path; a
+rerun of the mutant, CI 51936652419, survived with all its steps held). Retested under §Steps into slices not held. The other visits as at `e94159f0c`: `whole`, `on-demand` and `change` 3 of 3 (no
 dial was in flight at the change, so its abort is not exercised), `opaque` and `drop` killed. Two did not exercise their path, and neither is
 this change's: `unwired` **survived** because Wi-Fi went off 130 ms before its fill ended (4 frames after it, the longest
 gap 79 ms; no dial in it but the first); `ended` failed 3 of 3 and `dead-ask` survived as §An ask on an ended session
 (no ask met the ended session), and in round 1 and in `dead-ask` the view never heard the server's close, its fill whole
 at 33 s on the idle timeout, the case the queued restart-unheard row studies.
 
-**Verdict** (scope as above): a dial no longer holds the view; a server that does not answer costs only the frame asked
-of it. *Not shown*: the view's own dial when the view's server does not answer (the view then has nothing else to hold);
+**Verdict** (scope as above, withdrawn 2026-12-26 until §Steps into slices not held: the visit told the fix from its
+mutant by chance): a dial no longer holds the view; a server that does not answer costs only the frame asked of it. *Not shown*: the view's own dial when the view's server does not answer (the view then has nothing else to hold);
 iOS (no run, the same `whole.rs`).
 
 **For the owner, in plain words.** When the app reached for the lossless copy and its server did not answer, the
@@ -390,3 +397,23 @@ ordinary picture froze too, for up to half a minute, because the app waited for 
 anything else. Now the app connects in the background: in the test, with the lossless server switched off, every
 slice step still showed in about a second, and only the lossless request failed, once, after half a minute. A copy of
 the app with the old behaviour put back froze a step for 27 seconds, so the test does tell the two apart.
+
+### Steps into slices not held (2026-12-26)
+
+**Why.** The visit above passes whether or not a step asked anything of the view while the exact dial was in flight
+(§A dial that cannot end, *The prediction holds in part*). In every `exact-down` and `dial-awaited` visit of CI
+51886361273 and 51936652419 slices 26 to 36 (0-based) never landed before the press: the scroll ends at 25 and the jump
+goes to 37 (*measured*, the rows' `landed`).
+
+**Protocol** (pre-registered here, before the counted run; the fixtures, job and other visits of §A dial that cannot end).
+Two changes. *The page* (`drive.js`): before its `exactdown` mark, the `exact-down` visit jumps back to the slice its
+scroll ended on (step `unreached`, a slice already held), so the five steps after the press ask slices no gesture
+reached. *The verdict* (`verdict.py`): `exact-down` also needs at least one view frame landed between the exact server's
+end and the exact dial's failure (`landedDuringDial`, from `landed` and `sessions`); the mutant is *killed* when a step
+took 5 s or more or when none landed. *The order* (`android/whole.sh`): `dial-awaited` runs every round, right after that
+round's `exact-down`, from its own build, so fix and mutant interleave; 3 rounds each. **Prediction** (*theory*): every
+`exact-down` round lands 5 frames during the dial (the steps' slices) and passes; every `dial-awaited` round holds
+`after-1` (its slice is not held) until the dial fails and lands none: killed 3 of 3. Refuted if an `exact-down` round
+lands none (the jump did not reach unheld slices) or fails another check, or if a mutant survives. *The check's own
+mutant* (by reading the counted run's rows and the earlier ones, no CI): with `landedDuringDial` dropped from `ok`, the
+verdict passes CI 51886361273's round 1, where nothing landed; with it, that round fails.
