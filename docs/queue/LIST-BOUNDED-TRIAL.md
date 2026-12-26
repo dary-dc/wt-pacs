@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 18:45 UTC
-heartbeat: 2026-12-26 00:50 UTC
+heartbeat: 2026-12-26 01:10 UTC
 by: pvQt9vJx
-outputs: claude/list-bounded 604791f58 (PR 891)
+outputs: claude/list-bounded 17ce2dda3 (PR 891)
 
 ## Plan
 
@@ -21,6 +21,7 @@ If step 4's fix has not landed when 1-3 are pushed, the row ends blocked on it, 
 
 ## Resume
 
+2026-12-26 01:10 UTC: 01:10 counted second set (JUMP, BURST, six arms) running, 66 visits pushed (17ce2dda3); resume per the 01:35 line with FIRST=<next round>.
 2026-12-26 00:50 UTC: 00:50 counted second set (JUMP, BURST, six arms) running, 43 visits pushed (604791f58); resume per the 01:35 line with FIRST=<next round>.
 2026-12-26 00:30 UTC: 00:30 counted second set (JUMP, BURST, six arms) running, 20 visits pushed (75b240f0d); resume per the 01:35 line with FIRST=<next round>.
 2026-12-26 00:12 UTC: 01:35 LR fixed before any counted row at 063cf763a (a step raises named paused frames; LR's want names arriving frames: a burst's paused frame had waited 9.5 s). Counted second set running on 063cf763a: ARMS=A4,A*-bound,L,B,R,LR CELLS=JUMP,BURST LINKS=r40,r150 FIRST=0 RUNS=4 -> lab/want-message/rows/bounded-second.jsonl; then FIRST=4 RUNS=4, FIRST=8 RUNS=2; then SMALL (DIR=/tmp/wm-small CELLS=SMALL, the six arms) -> rows/bounded-small.jsonl; then ARMS=A4,A*-bound,L CELLS=RETURN,SCROLL -> rows/bounded-recheck.jsonl.
