@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 12:10 UTC
-heartbeat: 2026-12-26 14:12 UTC
+heartbeat: 2026-12-26 14:24 UTC
 by: oqEeAfMW
-outputs: claude/ios-shell-server-lost 82a5268fb, PR 989
+outputs: claude/ios-shell-server-lost 377cef9ac, PR 989
 
 ## Resume
 
@@ -20,3 +20,13 @@ outputs: claude/ios-shell-server-lost 82a5268fb, PR 989
 2026-12-26 12:10 UTC: claimed. Next: the brief.
 
 ## Result
+
+Cause named, fixed in the fixture, checked on macOS (*measured*, behaviour only, iOS 18.6 and 26.2 iPhone 16 simulators, Xcode 16.4 on macos-15, dbts_a1 56 frames, LINK=scheme).
+(a) run.sh logs the served processes after every visit and keeps server.out: in run 51949416540 (edb10b233, 3 rounds) the series' server stayed alive and bound to UDP 4433 throughout; it did not exit or stop answering.
+The cause: one relay handshake took over 1 s on the loaded host (the session before had rtt_us=4075210); lab/loopback-relay remembers network 0 as dropping UDP for good, so sessions 9 to 4 860 went to TCP, and serve.sh gave the server its WebSocket only for LINK=fallback: Connection refused. Run 51945886097 (1 round) met no miss.
+(b) Fix 82a5268fb: serve.sh starts the server with --websocket on every link (removes the per-link flag set). serve_checks.sh (UDP dropped, fill through the relay) gives 0 frames on the parent, 8 of 8 on the fix, fails with the drop removed; green in CI's Linux job.
+Checked: run 51957011027 at 82a5268fb, 3 rounds: the miss came again, the WebSocket carried the 16 sessions after it; 12 of 12 check visits 56 of 56 exact, returns 6 of 6. 18.6's second visit read nothing from the cache, as on 12-23.
+(c) Not a product defect of the server. The relay's rule (one miss remembered for the network's life; the browser's client remembers a day and probes back) appended as RELAY-MISS-REMEMBERED and its review.
+Evidence: docs/native/evidence/viewer-without-socket.md §The server lost, rows in viewer-without-socket/ios-{51945886097,51949416540,51957011027}-*; earlier claim corrected in place.
+scripts/gate.sh: stops at its prerequisites here (no wasm-pack, not installed by rule); CI's gate does not run on a PR into this branch.
+In plain words: the server never died; the test stand-in gave up on the fast connection after one slow second and fell back to a door our test setup had left shut. The door is open now, as on the real server, and every picture arrived. Whether the stand-in should keep trying the fast connection is queued.
