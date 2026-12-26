@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 04:43 UTC
-heartbeat: 2026-12-26 05:20 UTC
+heartbeat: 2026-12-26 05:22 UTC
 by: cQC941uD
-outputs: claude/controller-tests 8b995c593, draft PR 964
+outputs: claude/controller-tests c28cac7a0, draft PR 964
 
 ## Plan
 
@@ -21,3 +21,16 @@ Output: `claude/controller-tests` from `claude/release-v0`, `docs/transport/evid
 2026-12-26 04:43 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-26: `docs/transport/evidence/controller-tests.md` and `lab/controller-tests/` on `claude/controller-tests` c28cac7a0, draft PR 964 into `claude/release-v0`. Protocol pushed at 9de6bb596 and amended at b18bb562d, both before the first counted visit (04:58:26).
+Arms: `cubic-restart` (C) and `bbr` (B, the reference). The candidate's review found two blockers, so it has not passed: no arm, and K3 and K4 were not run. The page gives the command that adds them; K4's competing flow is new code.
+Fixture: the product's viewer and server at 2c2fc1849, headless Chromium, series dbts_b1-q8-g8, through the relay. Links: LINKS-FROM-RECORDINGS' W3 (LTE 2012) and W4 (5G ↔ LTE 2020) behind 100 and 725 ms queues and with idle promotion, plus DEEP18 and K2's 103 Mbit/s iid cells, all interleaved. 108 visits, none VOID or errored.
+K1 holds on the recorded 100 ms links: C's jump ×1.13 and ×1.00 of B's, fill a tie. On DEEP18 it holds too: fill ×1.76 and jump ×2.94. Behind recorded 725 ms buffers C's jump is ×2.24 and ×1.69, with the fill a tie (read, nothing registered).
+K2 holds at 1 % (C's fill 12.2 s against 10.7 s ±25 %; B fills in 1.6 s). It is refuted at 0.1 % on the fast side: 1.56 s against 3.41 s, a tie with B. A ~7 MB fill meets too few losses for Cubic's steady state.
+Bytes sent ÷ needed: B 1.22–1.77 and C 1.07–1.13 behind 100 ms queues; behind 725 ms queues C 1.28–1.37 and B 1.18–1.21. Both missed the registered bytes bounds (C ≤ 1.05, B ≥ 1.3 on R2). After a 12 s pause the two tie.
+Losing arms checked once for their build: each controller flag is right in its log and every session ended cleanly. Nothing was rerun.
+Host: 4-core container, relay exact to 50 Mbit/s, p99 lateness ≤ 0.47 ms. The times compare the arms with each other here and none is a phone's.
+Gate (--quick): prerequisites, comment budget, flags and line docs pass. It stops at the link check on the base's 3 unresolved links, so the later steps did not run here (log on the ledger). CI was running when read. New tests pass and every mutant was caught.
+No fix row: the costs found (C behind deep buffers, B's bytes) are the trade CONTROLLER-RELEASE-DEFAULT (PR 959) puts to the owner.
+In plain words: behind an ordinary buffer, going back to Cubic costs a reader nothing and saves BBR's waste of up to 1.8× the bytes. Behind a deep buffer, a jump waits 1.7–3× as long. At one random loss in a hundred, the download takes 7.6× as long. At one in a thousand, it ties BBR.
+Owner decision: weigh these with PR 959. The open input is how often readers sit behind a deep buffer or a lossy link.
