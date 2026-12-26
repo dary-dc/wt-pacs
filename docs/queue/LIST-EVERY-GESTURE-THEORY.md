@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 01:28 UTC
-heartbeat: 2026-12-26 01:38 UTC
+heartbeat: 2026-12-26 01:56 UTC
 by: VNSy3uLu
-outputs: claude/list-every-gesture a031d249f
+outputs: claude/list-every-gesture 50b744283
 
 ## Plan
 
@@ -17,6 +17,7 @@ Checked by: the model's tests and mutants; gate run on the branch; draft PR into
 
 ## Resume
 
+2026-12-26 01:56 UTC: 01:56 evidence page and rows pushed (claude/list-every-gesture 50b744283); next: gate (scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/LIST-EVERY-GESTURE-THEORY/gate.log), line-doc size check merged on claude/list-bounded, draft PR into claude/list-bounded, ledger.py done
 2026-12-26 01:38 UTC: 01:38 model pushed (claude/list-every-gesture a031d249f); next: rows and mutants (node lab/ask-order/gestures.mjs --all [--mutant oldest-first|no-raise|no-memory]), then docs/design/evidence/list-every-gesture.md
 2026-12-26 01:28 UTC: claimed. Next: the brief.
 
