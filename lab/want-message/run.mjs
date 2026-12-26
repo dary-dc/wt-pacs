@@ -70,6 +70,9 @@ const ARMS = {
   W: () => [{ wantOnWire: true }, "open-bound-cwnd-rank"],
   LA: () => [{ wantOnWire: "lessArriving" }, "open-bound-cwnd-rank"],
   N: () => [{ wantOnWire: "newOnly" }, "open-bound-cwnd-rank"],
+  // W on the binary at BEFORE, built without the response's rank: docs/design/evidence/list-opening-redials.md.
+  "W-before": () => [{ wantOnWire: true }, "open-bound-cwnd-rank@before"],
+  "R-before": (link) => [{ askDepth: dMin(link), uncountPastAsks: true }, "rank@before"],
 };
 const up = (from, to) => Array.from({ length: to - from }, (_, k) => from + 1 + k);
 // `afterMs` after the decode part is held; one step each `dwell` ms after its frame is shown. A step that is a list is a
@@ -114,7 +117,7 @@ const ready = (c, re) => new Promise((ok, no) => {
 const cert = JSON.parse(readFileSync(path.join(BASE, "client/dev-transport.json"))).cert_sha256;
 writeFileSync(path.join(RUN, "transport.json"), JSON.stringify({ wt_url: "https://127.0.0.1:5433/", cert_sha256: cert }));
 // One server for today's window, one a link for the arms with `+`, one that skips open frames, one under `bbr-bound`: the same binary.
-const SERVERS = { "": 4433, open: 4439, bound: 4440, "open-bound": 4441, "bound-cwnd": 4442, "open-bound-cwnd": 4443, "open-cwnd": 4444, rank: 4445, "open-bound-cwnd-rank": 4446, ...Object.fromEntries(LINKS_ASKED.map((l, k) => [l, 4434 + k])) };
+const SERVERS = { "": 4433, open: 4439, bound: 4440, "open-bound": 4441, "bound-cwnd": 4442, "open-bound-cwnd": 4443, "open-cwnd": 4444, rank: 4445, "open-bound-cwnd-rank": 4446, "open-bound-cwnd-rank@before": 4447, "rank@before": 4448, ...Object.fromEntries(LINKS_ASKED.map((l, k) => [l, 4434 + k])) };
 const LEVERS = {
   open: ["--want-skips-open"], bound: ["--congestion", "bbr-bound"], "open-bound": ["--want-skips-open", "--congestion", "bbr-bound"],
   "bound-cwnd": ["--congestion", "bbr-bound", "--begin-under-cwnd"], "open-bound-cwnd": ["--want-skips-open", "--congestion", "bbr-bound", "--begin-under-cwnd"],
@@ -126,9 +129,10 @@ const KEYS = new Set(UNITS.map((a) => ARMS[a](LINKS_ASKED[0])[1]).concat(UNITS.f
 const serverLog = (key) => path.join(RUN, `server${key && "-" + key}.log`);
 const servers = Object.entries(SERVERS).filter(([key]) => KEYS.has(key)).map(([key, port]) => {
   writeFileSync(serverLog(key), "");
-  const lever = LEVERS[key] ?? (key ? ["--send-window-bytes", String(WINDOW[key])] : []);
-  return run("taskset", ["-c", CPU, path.join(BASE, "target/release/series-server"), "--port", String(port), "--series", path.join(DIR, "series.sbnd"),
-    "--cert-pem", path.join(BASE, "server/dev-cert/cert.pem"), "--key-pem", path.join(BASE, "server/dev-cert/key.pem"), ...lever], BASE, serverLog(key), { RUST_LOG: "info,series_server::transport::link=debug" });
+  const lever = LEVERS[key.replace(/@before$/, "")] ?? (key ? ["--send-window-bytes", String(WINDOW[key])] : []);
+  const bin = key.endsWith("@before") ? env.BEFORE : path.join(BASE, "target/release/series-server");
+  return run("taskset", ["-c", CPU, bin, "--port", String(port), "--series", path.join(DIR, "series.sbnd"),
+    "--cert-pem", path.join(BASE, "server/dev-cert/cert.pem"), "--key-pem", path.join(BASE, "server/dev-cert/key.pem"), ...lever], BASE, serverLog(key), { RUST_LOG: env.SERVER_LOG || "info,series_server::transport::link=debug,wtransport::driver::worker=debug" });
 });
 const host = run("taskset", ["-c", CPU, "python3", "server/dev-server.py", "--port", "8765", "--metadata", path.join(DIR, "metadata.json"),
   "--transport", path.join(RUN, "transport.json")], BASE, path.join(RUN, "host.log"));
@@ -177,7 +181,8 @@ function serverSide(log, from) {
   const skipped = lines.filter((l) => l.includes("want skipped an open frame")).map((l) => field(l, "frame"));
   const passedDelivered = lines.filter((l) => l.includes("want skipped a frame delivered")).map((l) => field(l, "frame"));
   const begins = lines.filter((l) => l.includes("frame begun")).map((l) => [Date.parse(l.split(" ")[0]), field(l, "frame"), field(l, "unsent"), field(l, "cwnd")]);
-  return { asks, path, skipped, passedDelivered, begins };
+  const dials = lines.filter((l) => l.includes("wtransport::driver::worker: Started")).length;
+  return { asks, path, skipped, passedDelivered, begins, dials };
 }
 
 /** The relay's server->client drops as bursts `[first, last, count, bytes]` (epoch ms, from `CLOCK_MONOTONIC` ns by an
@@ -241,8 +246,9 @@ async function visit(arm, link, cell) {
   await ready(relay, /READY/);
   const anchor = { mono: process.hrtime.bigint(), epoch: Date.now() };
   const logFrom = readFileSync(log, "utf8").length;
-  const browser = await chromium.launch();
-  const lever = LEVERS[key] ?? [];
+  // NETLOG=dir keeps Chromium's net log a visit, for a debug visit; no counted row needs it.
+  const browser = await chromium.launch(env.NETLOG ? { args: [`--log-net-log=${path.join(env.NETLOG, `${arm}-${link}-${cell}-${Date.now()}.json`)}`] } : {});
+  const lever = LEVERS[key.replace(/@before$/, "")] ?? [];
   const row = { arm, link, cell, fixture: env.FIXTURE || "dbts_b1", frames: N, opts: lab, sendWindow: WINDOW[key] ?? null, skipsOpen: lever.includes("--want-skips-open"), congestion: lever.includes("bbr-bound") ? "bbr-bound" : "bbr", underCwnd: lever.includes("--begin-under-cwnd"), gestures: c.path };
   try {
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });

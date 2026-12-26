@@ -1,0 +1,35 @@
+# r40, ARMS=L,R,A4 CELLS=JUMP (rows/redial-trace.jsonl): server-rank = R, server-open-bound-cwnd = L, server-bound = A4
+server-bound.log 18:42:56 begun +2 ms response +0 ms, media before it 0 B
+server-bound.log 18:43:43 begun +1 ms response +2 ms, media before it 0 B
+server-bound.log 18:46:41 begun +2 ms response +0 ms, media before it 0 B
+server-bound.log 18:49:03 begun +2 ms response +2 ms, media before it 0 B
+server-bound.log 18:50:15 begun +1 ms response +3 ms, media before it 0 B
+server-open-bound-cwnd.log 18:41:38 begun +4 ms response +3 ms, media before it 0 B
+server-open-bound-cwnd.log 18:45:06 begun +5 ms response +1 ms, media before it 0 B
+server-open-bound-cwnd.log 18:47:28 begun +4 ms response +1 ms, media before it 0 B
+server-open-bound-cwnd.log 18:48:16 begun +3 ms response +1 ms, media before it 0 B
+server-open-bound-cwnd.log 18:51:02 begun +3 ms response +2 ms, media before it 0 B
+server-rank.log 18:42:25 begun +2 ms response +None ms, media before it 15941525 B
+server-rank.log 18:42:32 begun +1 ms response +65 ms, media before it 227200 B
+server-rank.log 18:42:38 begun +1 ms response +0 ms, media before it 0 B
+server-rank.log 18:44:30 begun +1 ms response +None ms, media before it 15673258 B
+server-rank.log 18:44:36 begun +1 ms response +99 ms, media before it 479859 B
+server-rank.log 18:44:42 begun +1 ms response +935 ms, media before it 2868259 B
+server-rank.log 18:44:48 begun +1 ms response +0 ms, media before it 0 B
+server-rank.log 18:45:54 begun +1 ms response +1 ms, media before it 0 B
+server-rank.log 18:49:51 begun +1 ms response +None ms, media before it 16020530 B
+server-rank.log 18:49:57 begun +1 ms response +0 ms, media before it 0 B
+# r150, ARMS=R-before,W-before CELLS=JUMP (rows/redial-trace-r150.jsonl)
+server-open-bound-cwnd-rank@before.log 18:52:10 begun +6 ms response +0 ms, media before it 0 B
+server-open-bound-cwnd-rank@before.log 18:53:00 begun +2 ms response +0 ms, media before it 0 B
+server-open-bound-cwnd-rank@before.log 18:57:25 begun +2 ms response +0 ms, media before it 0 B
+server-rank@before.log 18:51:19 begun +2 ms response +0 ms, media before it 0 B
+server-rank@before.log 18:53:50 begun +1 ms response +None ms, media before it 16604012 B
+server-rank@before.log 18:53:56 begun +1 ms response +108 ms, media before it 418071 B
+server-rank@before.log 18:54:03 begun +1 ms response +0 ms, media before it 0 B
+server-rank@before.log 18:54:24 begun +1 ms response +None ms, media before it 16233254 B
+server-rank@before.log 18:54:31 begun +1 ms response +104 ms, media before it 397052 B
+server-rank@before.log 18:54:37 begun +1 ms response +None ms, media before it 17213521 B
+server-rank@before.log 18:54:44 begun +1 ms response +20 ms, media before it 89204 B
+server-rank@before.log 18:54:51 begun +1 ms response +153 ms, media before it 587708 B
+server-rank@before.log 18:54:57 begun +1 ms response +1 ms, media before it 8562 B

@@ -13,7 +13,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 usage="usage: $0 CRATE DIR [--copy-src SRC] | CRATE --check | CRATE --version"
 CRATE="${1:?$usage}"
 case "$CRATE" in
-  wtransport) VERSION=0.7.2 WHAT=settings-in-handshake
+  wtransport) VERSION=0.7.2 WHAT="settings-in-handshake response-first"
     CHECKSUM=b4273ce3157a3262a68665f8d3f20a0ac0c5b8a69ffd67f05ae986832ebec036 ;;
   quinn-proto) VERSION=0.11.19 WHAT="probe-every-space requeue-on-priority port-only-mapped unsent-stream-bytes unsent-by-priority"
     CHECKSUM=0e750cca55fe4f0439a15d0bb529da9651e79993e8e72c61a899a36d462befbe ;;
