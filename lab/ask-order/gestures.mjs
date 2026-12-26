@@ -5,7 +5,7 @@ import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { Controller } from "../../client/view/controller.js";
 
-export const MESSAGES = ["ships", "whole", "new", "lessArriving"];
+export const MESSAGES = ["ships", "built", "whole", "new", "lessArriving"];
 export const CASES = {
   opening: [[0, { at: 10 }], [40]],
   "steady-slow": [[0, { at: 40 }], [30, { steps: 10, every: 2 }], [20]],
@@ -59,6 +59,8 @@ if (flag("--check")) {
     "the whole list stops a fast run at one frame behind, ships at four": () => cell("whole", "run-to-19", "0.25").wait <= 1.5 && cell("ships", "run-to-19", "0.25").wait >= 4,
     "naming only what is new leaves the stop behind every older list": () => cell("new", "run-to-19", "0.25").behind.length >= 20,
     "less arriving leaves a paused frame last, the whole list does not": () => cell("lessArriving", "burst-back", "0.25").wait >= 10 && cell("whole", "burst-back", "0.25").wait <= 1,
+    "what the newest list no longer names is let go, so next to nothing lands for nothing": () => ["run-to-19", "jumps-in-a-row"].every((n) => cell("whole", n, "0.25").forNothing <= 2),
+    "a written frame the newest list names is raised to its place, so a turn lands nothing for nothing": () => cell("whole", "turn", "0.25").forNothing === 0,
     "a list crossing a landing sends nothing twice": () => ["run-to-12", "steady-fast", "burst-back"].every((n) => cell("whole", n, "4").twice === 0 && cell("whole", n, "0.25").twice === 0),
   };
   const failed = Object.entries(claims).filter(([, holds]) => !holds()).map(([claim]) => claim);
@@ -74,7 +76,10 @@ const ws = flag("--ws");
 const rtt = Math.round(Number(arg("--rtt", "0.25")) * P);
 const UP = Math.ceil(rtt / 2);
 const DOWN = rtt - UP;
-const WRITTEN = Number(arg("--written", "2"));
+// "built": ships' asks on the server as built, quinn's 10 MB window in frames (2.15 MB at 0.25 Tf, 25 kB at 4 Tf), never overtaken.
+const BUILT_WRITTEN = rtt <= 1 ? 5 : Infinity;
+const WRITTEN = message === "built" ? BUILT_WRITTEN : Number(arg("--written", "2"));
+const inOrder = ws || message === "built";
 const bytesUp = (body) => JSON.stringify(body).length;
 
 globalThis.navigator ??= { hardwareConcurrency: 2 };
@@ -101,7 +106,7 @@ function onList(frames) {
   const base = -++server.seq * 1e6;
   const named = new Set(frames);
   const remembered = (i) => server.delivered.has(i) && server.delivered.get(i) >= t - rtt;
-  if (message !== "new") {
+  if (message !== "new" && mutant !== "no-let-go") {
     for (const [i, r] of server.rank) if (!named.has(i) && r < LAST) server.rank.set(i, LAST + r / 1e6);
     server.queue = server.queue.filter((i) => named.has(i) || (server.letGo++, note("let go", { i }), false));
     server.written = server.written.filter((w) => w.left < P || named.has(w.i) || (server.letGo++, note("reset", { i: w.i }), false));
@@ -109,7 +114,7 @@ function onList(frames) {
   }
   frames.forEach((i, at) => {
     const written = server.written.some((w) => w.i === i);
-    server.rank.set(i, base + at);
+    if (!(written && mutant === "no-raise")) server.rank.set(i, base + at);
     if (!written && !server.queue.includes(i) && (mutant === "no-memory" || !remembered(i))) server.queue.push(i);
   });
   server.queue.sort((a, b) => rankOf(a) - rankOf(b));
@@ -140,7 +145,7 @@ function sendPart() {
   topUp();
   if (!server.written.length) return;
   const begunFirst = (a, b) => (mutant === "finish-begun" ? (a.left < P ? 0 : 1) - (b.left < P ? 0 : 1) : 0);
-  server.written.sort(ws ? (a, b) => a.seq - b.seq : (a, b) => begunFirst(a, b) || rankOf(a.i) - rankOf(b.i) || a.seq - b.seq);
+  server.written.sort(inOrder ? (a, b) => a.seq - b.seq : (a, b) => begunFirst(a, b) || rankOf(a.i) - rankOf(b.i) || a.seq - b.seq);
   const w = server.written[0];
   w.left -= 1;
   downPipe.push({ at: t + 1 + DOWN, i: w.i, first: w.left === P - 1, last: w.left === 0 });
@@ -209,7 +214,7 @@ const landings = [];
 const take = (i) => (everNamed.delete(i), c.take({ frameIndex: i, info: info() }));
 globalThis.postMessage = (m) => m.kind === "frame" && take(m.index);
 c.current = script[0][1].at;
-const wantOnWire = { ships: undefined, whole: true, new: true, lessArriving: "lessArriving" }[message];
+const wantOnWire = { ships: undefined, built: undefined, whole: true, new: true, lessArriving: "lessArriving" }[message];
 await import("../../client/transport/downloader.js");
 const transport = "data:text/javascript,export const TransportSession = globalThis.fakeTransport;";
 await onmessage({ data: { kind: "start", config: { transport, decode: false, decoders: 0, survival: false, askDepth: 4, wantOnWire, want: c.want() } } });
