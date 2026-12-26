@@ -75,7 +75,7 @@ its 403s); the doors' answers. *Counts* by `page-kept-whole.md` §4's rule, Swif
 [`lab/page-whole/rows/ios-51917097087`](../../../lab/page-whole/rows/ios-51917097087); the setup run 51914819378 at
 `53bf637f0` (one round, not counted) in `rows/ios-setup-51914819378`. Xcode 16.4, SDK iOS 18.5, the app run on the
 iOS 26.2 simulator (23C54), iPhone 16, `macos-15` arm64. The counted run's first attempt lost its series job to the
-runner's clone of dav1d (HTTP 403); its failed jobs were re-run, nothing changed.
+runner's clone of dav1d (HTTP 403); its failed jobs were re-run, nothing changed. A run started by the rows' own commit (51920930021) was cancelled, not counted.
 
 **The library as it is.** It built for `aarch64-apple-ios-sim` as a static library and linked into the Swift shell with
 no edit but `mod ios;` and no extra framework or link flag. *Prediction holds.*
@@ -105,8 +105,9 @@ no edit but `mod ios;` and no extra framework or link flag. *Prediction holds.*
   scrolls before. The 15 s ping did not hold it, so the app's process did not run while away (*derived*): the simulator
   does suspend it. This is Android's finding (`page-whole-android.md`, the background row), in the same library:
   PAGE-WHOLE-RETURN-FIX's change to `over_quic` serves both systems; its iOS check is appended as a row.
-* **The path monitor.** Its first path came 10–120 ms after launch on every visit (`en0`, no gateway listed) and the
-  relay started on it. No change of network was made: owed.
+* **The path monitor.** On every visit the lab's own monitor saw the first path 7–143 ms after launch (`en0`, no
+  gateway listed), and the page loaded, so the shell's monitor had fired and started the relay. No change of network
+  was made: owed.
 
 ### Count, estimate beside built
 
