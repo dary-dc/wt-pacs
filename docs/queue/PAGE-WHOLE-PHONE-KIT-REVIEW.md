@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 16:37 UTC
-heartbeat: 2026-12-26 16:39 UTC
+heartbeat: 2026-12-26 16:40 UTC
 by: rVMfwfUA
-outputs: (none yet)
+outputs: claude/page-whole-phone-kit-review 760bc5784
 
 ## Plan
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or fix rows plus their reviews appended to
 
 ## Resume
 
+2026-12-26 16:40 UTC: 2026-12-26 16:40 UTC: rows recomputed (identical); review workflow pushed on claude/page-whole-phone-kit-review 760bc5784 (control round, APK read, three mutants asserted). Next: wait on its run, mutate visits_test.py and the server test meanwhile
 2026-12-26 16:39 UTC: 2026-12-26 16:39 UTC: read protocol, run.sh, visits.py, workflow, Kotlin and server diffs; rows of run 51972366658 (dry and both mutants) recomputed by visits.py from the committed files: identical rows and verdicts. Next: rerun the mutants on CI from claude/page-whole-phone-kit-review, tests mutated
 2026-12-26 16:37 UTC: claimed. Next: the brief.
 
