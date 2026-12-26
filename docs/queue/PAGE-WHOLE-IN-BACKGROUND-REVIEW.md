@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 07:46 UTC
-heartbeat: 2026-12-26 07:46 UTC
+heartbeat: 2026-12-26 07:48 UTC
 by: ThepbRiX
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows appended with their reviews.
 
 ## Resume
 
+2026-12-26 07:48 UTC: 2026-12-26 07:48 UTC: pre-registration (cdb3a8ef1 05:27:58 before run 51904392537 05:41:37, protocol unchanged), order, rows and P1-P4 recomputed: match. Code refs and quinn quotes verified. Found: the device listener on B7FC is adbd's (uid 2000), not the app's, so 'listener ... measured' overclaims. Next: Android, AOSP, Chromium, Apple, WebKit quotes at source; findings in docs/queue/PAGE-WHOLE-IN-BACKGROUND-REVIEW/findings.md.
 2026-12-26 07:46 UTC: claimed. Next: the brief.
 
 ## Result
