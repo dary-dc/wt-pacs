@@ -39,7 +39,7 @@ serve() {
     for f in ws-session app-session; do [[ ! -f $ROOT/client/transport/ts/dist/$f.js ]] || echo "client/transport/ts/dist/$f.js"; done; } \
     | tar -C "$ROOT" -cf - -T - | tar -C "$SITE" -xf -
   cp "$metadata" "$SITE/series/metadata"
-  local client=ws url="ws://127.0.0.1:$RELAY_PORT/" wt_host=${SERVER_HOST:-127.0.0.1}
+  local client=ws url="$(sed -n 's/^ws_url=//p' "$out/relay.out")" wt_host=${SERVER_HOST:-127.0.0.1}
   case "${LINK:-ws}" in
     scheme) client=app url=viewer://app/carrier ;;
     port) client=app url=port: ;;

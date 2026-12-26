@@ -1,0 +1,81 @@
+# The page kept whole, built once on Android: does the smallest app do what was counted?
+
+*Protocol pushed 2026-12-26 by one session before any counted run; the results below it are added as they land.
+Labels as in `CLAUDE.md`: **source**, **theory**, **derived**, **measured** (an emulator or a runner shows behaviour and
+order; no time from one is a phone's, and times are quoted only between arms interleaved on one machine).*
+
+## The decision
+
+[`page-kept-whole.md`](page-kept-whole.md) says, by reading and counting, that the app that keeps our page whole and
+makes only the transport native is about 285 lines of Rust and 120 of Kotlin, and that no line of the page's network
+code changes. This trial builds §6 steps 2 to 5 of that page as lab code.
+
+| outcome | leads to |
+| --- | --- |
+| it does what steps 2 to 5 list, near those counts | the count and the list are facts, and the S23 is next |
+| it does not | the step that grew, by how much, and what the page must change |
+
+**Step 1 is not built here** (the server naming a series on a raw QUIC connection). The lab's present way is used: the
+server serves one series, `--series`, and the transport file names it by being the only one.
+
+**Predictions** (from `page-kept-whole.md`, *theory*), each with what refutes it:
+
+* The relay as a library, with a start and a stop, leaves `lab/loopback-relay`'s own runs as they were. *Refuted* if a
+  fill or the asks of `run.sh` stop being exact through it.
+* The page's two doors refuse a dialler without the launch's key: the page server without the cookie, the relay
+  without `key=` in the upgrade's query; the web view's own page loads. *Refuted* if a raw request from another
+  Android user (`adb shell`, uid 2000) is answered, or if the page fails to load with the key (the WebView does not
+  send the cookie to its loopback origin, on a page load, a module worker's import or a fetch).
+* With the server's UDP dropped, the relay gives up QUIC at 1 s and carries the same frames over the server's
+  WebSocket; the network is remembered, so the next session on it does not wait. *Refuted* if the first frame waits
+  near quinn's 30 s, if a frame differs, or if the second session waits the deadline again.
+* At a change of the default network the relay ends every page session and the page re-dials and asks again what it
+  is owed (the rule `RECONNECT-KEEPS-DEAD-WIFI` kept: every owed frame asked on the new connection; here the page's
+  own downloader asks it, and no old connection is kept). *Refuted* if a slice asked after Wi-Fi is lost with mobile
+  data up does not paint, or paints only after a QUIC idle timeout.
+* The app sent home for 60 s and brought back shows the page as it was and answers the next ask. *Refuted* if not.
+* Counts: Rust near 285 for the shared library and about 20 for the JNI, Kotlin near 120. *Refuted* past about
+  1.25 × either.
+
+## Protocol
+
+*Fixtures.* `scripts/demo-series.sh`'s first set, `dbts_a1` (the `link-ring-lean` workflow's series), served by
+`series-server --raw-quic --websocket` on the runner; one API 36 x86_64 Google APIs emulator on GitHub's
+`ubuntu-24.04` runner with its own WebView; the runner's host reached at `10.0.2.2`. On the host, the relay's own
+checks use `gen_live_cell_fixture.sh`'s 64 frames of 256 KiB. No phone; the emulator's "mobile data" is its emulated
+radio, its Wi-Fi the emulated access point (`lab/session-survival/emulator_networks.py` reads the default).
+
+*The relay on the host* (`lab/page-whole/relay_checks.sh`, root for one `iptables` rule): `run.sh` of
+`lab/loopback-relay` (one round, one cell, 200 Mbit/s 20 ms), then: an upgrade with no key, a wrong key, the key
+(403, 403, 101); a 64-frame fill over QUIC; the server's UDP port dropped, two fills on one relay (the first by 3 s,
+the second by 0.9 s, both the same bytes as over QUIC); the relay given no pin, refusing the lab's certificate.
+Mutants, each a one-line edit that must fail a named check: the key not checked; the deadline at 30 s; the network
+not remembered.
+
+*The app on the emulator* (`.github/workflows/page-whole-android.yml`, `lab/page-whole/android/run.sh`), rounds
+interleaved in a seeded order:
+
+1. **fill**: the page's check, `?check=1&deadline=300`: every frame exact and drawn.
+2. **on demand**: `?check=1&deadline=300&preset=on-demand`: the check's on-demand steps, every frame exact.
+3. **doors**: while the page is open, from `adb shell` (another user): `GET /client/viewer/index.html` and
+   `GET /wt/dev-transport.json` on 47200 with no cookie, a WebSocket upgrade on the relay's port with no key: each
+   refused (403); the same three with the right cookie or key are answered only when given by the app. The relay's
+   port is read from `/proc/net/tcp` by the app's uid.
+4. **UDP dropped**: the server's UDP port dropped on the runner, then the **on demand** visit: exact, and the
+   first picture's time (drive.js's `first`, from the page's load to frame 1 painted) beside the same visit with
+   UDP passing, interleaved; and the relay's log naming the WebSocket.
+5. **Wi-Fi lost**: the page on demand, frame 1 painted, Wi-Fi disabled with mobile data up, slice 20 asked; Wi-Fi
+   back, slice 40 asked: each painted, the relay's log naming the change.
+6. **Background**: the page on demand, its first steps, the app sent home for 60 s and brought back, the middle
+   slice asked: painted.
+
+Mutants on the emulator, each an APK built with one edit: the cookie never set (the page must fail to load: the check
+times out with nothing drawn); the network callback not registered (step 5's slices: what happens is recorded, not
+predicted; the relay's socket is unbound and the kernel may reroute it, so it may recover through the server alone).
+
+*Counts.* At the commit named in the result, lines not blank and not comments, Rust cut at `#[cfg(test)]`, by the
+commands of `page-kept-whole.md` §4. The lab's visits (`Lab.kt`) are counted apart from the app.
+
+## Results
+
+*None yet.*

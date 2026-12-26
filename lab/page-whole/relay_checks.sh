@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# The relay's own checks of docs/app/evidence/page-whole-android.md §2, on this host, rows to OUT/relay-checks.jsonl:
+# the key at its door, a fill over QUIC, a fill with the server's UDP dropped (twice: the second remembers), and the
+# web's roots refusing the lab's certificate. Exits 1 if any check fails.
+#   lab/page-whole/relay_checks.sh OUT    root (iptables); series-server and loopback-relay built --release; node 22
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+cd "$ROOT"
+source client/contract/browser_env.sh
+OUT="$(realpath -m "$1")"
+mkdir -p "$OUT"
+BIN="${CARGO_TARGET_DIR:-target}/release"
+T="$(mktemp -d -t pagewhole.XXXXXX)"
+FRAMES=64
+SPORT=$((30000 + RANDOM % 10000))
+RULE=(INPUT -p udp --dport "$SPORT" -j DROP)
+PIDS=()
+trap 'kill "${PIDS[@]}" 2>/dev/null || true; iptables -D "${RULE[@]}" 2>/dev/null || true' EXIT
+failed=0
+
+OUT_ROOT="$T" NAME=relay BYTES=262144 FRAMES=$FRAMES lab/scripts/gen_live_cell_fixture.sh >/dev/null
+make_test_cert "$T"
+"$BIN/series-server" --port "$SPORT" --series "$T/relay/relay.sbnd" --raw-quic --websocket \
+  --cert-pem "$T/cert.pem" --key-pem "$T/key.pem" > "$OUT/server.log" 2>&1 &
+PIDS+=($!)
+until grep -q '^cert_sha256=' "$OUT/server.log"; do sleep 0.2; done
+
+# Starts a relay (its arguments after --server), sets URL to the ws_url it prints; its log is OUT/relay-$1.log.
+relay() {
+  local name=$1; shift
+  "$BIN/loopback-relay" --server "https://127.0.0.1:$SPORT/" "$@" > "$T/$name.out" 2> "$OUT/relay-$name.log" &
+  PIDS+=($!)
+  until grep -q '^ws_url=' "$T/$name.out"; do sleep 0.1; done
+  URL=$(sed -n 's/^ws_url=//p' "$T/$name.out")
+}
+
+row() {
+  echo "{\"check\": \"$1\", \"pass\": $2, \"got\": $3}" | tee -a "$OUT/relay-checks.jsonl"
+  [[ $2 == true ]] || failed=1
+}
+
+status() {
+  curl -s --noproxy '*' -o /dev/null -w '%{http_code}' --max-time 3 -H 'Connection: Upgrade' -H 'Upgrade: websocket' \
+    -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' "${1/ws:/http:}" || true
+}
+
+relay pinned --cert-sha256 "$CERT_HASH"
+base=${URL%%\?*}
+for door in "none $base" "wrong ${base}?key=0" "right $URL"; do
+  set -- $door
+  got=$(status "$2")
+  [[ $1 == right ]] && want=101 || want=403
+  row "key-$1" "$([[ $got == "$want" ]] && echo true || echo false)" "\"$got\""
+done
+
+quic=$(node lab/page-whole/fill.mjs "$URL" $FRAMES || echo '{}')
+row fill-over-quic "$(grep -q "\"frames\":$FRAMES" <<<"$quic" && ! grep -q 'over TCP' "$OUT/relay-pinned.log" && echo true || echo false)" "$quic"
+sha=$(python3 -I -c 'import json, sys; print(json.loads(sys.argv[1]).get("sha256"))' "$quic")
+
+iptables -I "${RULE[@]}"
+relay dropped --cert-sha256 "$CERT_HASH"
+for n in 1 2; do
+  got=$(node lab/page-whole/fill.mjs "$URL" $FRAMES || echo '{}')
+  first=$(python3 -I -c 'import json, sys; print(json.loads(sys.argv[1]).get("first_ms", 99999))' "$got")
+  # The first dial waits out the deadline; the second is remembered and goes straight to TCP.
+  bound=$([[ $n == 1 ]] && echo 3000 || echo 900)
+  row "udp-dropped-$n" "$([[ $got == *"$sha"* && $first -lt $bound ]] && echo true || echo false)" "$got"
+done
+asked=$(grep -c 'no QUIC answer' "$OUT/relay-dropped.log" || true)
+row udp-dropped-asked-once "$([[ $asked == 1 ]] && echo true || echo false)" "$asked"
+iptables -D "${RULE[@]}"
+
+relay roots
+got=$(node lab/page-whole/fill.mjs "$URL" $FRAMES || true)
+refused=$(grep -c 'UnknownIssuer' "$OUT/relay-roots.log" || true)
+row roots-refuse-the-lab-certificate "$([[ $got != *sha256* && $refused -ge 1 ]] && echo true || echo false)" "$got"
+exit $failed
