@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 05:24 UTC
-heartbeat: 2026-12-26 05:24 UTC
+heartbeat: 2026-12-26 05:26 UTC
 by: KZ2LrhSE
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ No rerun of the counted visits (the host is a container, ~25 min; only if a figu
 
 ## Resume
 
+2026-12-26 05:26 UTC: 05:45 rows recomputed (medians match summary); two candidate blockers (bytes denominator differs by arm; K01/K1-B fills at a host ceiling); next: code tests and mutants, design.md diff, findings.md
 2026-12-26 05:24 UTC: claimed. Next: the brief.
 
 ## Result
