@@ -43,7 +43,7 @@ while read -r -u 3 unit round; do
   echo "unit $k: $arm $mode round $round"
   timeout 1200 python3 "$HERE/reader.py" --arm "$arm-android-$mode" --round "$round" --driver devtools:9222 \
     --page https://10.0.2.2 --ws-page https://10.0.2.2 --ws-before "$udp_off" --ws-after "$udp_on" \
-    --drop "$drop" --restore "$restore" --out "$OUT/rows.jsonl" "${flags[@]}" || echo "unit $k: reader exited $?"
+    --drop "$drop" --restore "$restore" --out "$OUT/rows.jsonl" ${flags[@]+"${flags[@]}"} || echo "unit $k: reader exited $?"
   bash -c "$udp_on"; bash -c "$restore" || true
   "${compose[@]}" logs --no-color > "$OUT/compose-$k.log" 2>&1 || true
 done 3< "$OUT/order.txt"

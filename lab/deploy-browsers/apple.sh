@@ -36,6 +36,7 @@ RESTORE="sudo pfctl -q -F states -f $HERE/pass.conf"
   echo "Chrome $(defaults read '/Applications/Google Chrome.app/Contents/Info' CFBundleShortVersionString 2>/dev/null || echo none)"
   echo "Firefox $(defaults read /Applications/Firefox.app/Contents/Info CFBundleShortVersionString 2>/dev/null || echo none)"
   echo "candidate $(git -C "$CANDIDATE" rev-parse HEAD)"
+  echo "the page and server as at 1a5f52324: $(git -C "$CANDIDATE" diff --quiet 1a5f523243b4f87f1013ac2853f1e0a3dcb445a9 HEAD -- client server scripts deploy && echo yes || echo NO)"
   echo "before $(git -C "$BEFORE" rev-parse HEAD)"
   uname -m
 } | tee "$OUT/where.txt"
@@ -47,7 +48,7 @@ visit() {
   [[ $arm == candidate ]] && flags=(--candidate --kept "cat $OUT/$arm/reports/* 2>/dev/null | wc -l")
   timeout 1200 python3 "$HERE/reader.py" --arm "$arm-${LABEL:-${driver#*:}}" --round "$round" --driver "$driver" \
     --page "http://127.0.0.1:$((base + offset))" --ws-page "http://127.0.0.1:$((base + 2))" \
-    --drop "$DROP" --restore "$RESTORE" --lab --out "$OUT/rows.jsonl" "${flags[@]}" || echo "visit exited $?"
+    --drop "$DROP" --restore "$RESTORE" --lab --out "$OUT/rows.jsonl" ${flags[@]+"${flags[@]}"} || echo "visit exited $?"
   bash -c "$RESTORE"
 }
 
