@@ -48,6 +48,24 @@ done
 
 fresh() { xcrun simctl uninstall "$1" "$BUNDLE" || true; xcrun simctl install "$1" "$app"; }
 
+GONE=()
+# Each of SERVED as alive (its RSS in KiB, its UDP and TCP sockets) or its exit status, one line to host/served.log.
+served() {
+  local p state line="$(date +%s) $1"
+  for p in "${SERVED[@]}"; do
+    if [[ -n ${GONE[$p]:-} ]]; then
+      state=${GONE[$p]}
+    elif kill -0 "$p" 2>/dev/null; then
+      state="alive rss=$(ps -o rss= -p "$p" | tr -d ' ' || true) sockets=$(lsof -nP -a -p "$p" -i 2>/dev/null | awk 'NR>1 {printf "%s:%s,", $8, $9}' || true)"
+    else
+      wait "$p" && state="exit=0" || state="exit=$?"
+      GONE[$p]=$state
+    fi
+    line+=" $p $state"
+  done
+  echo "$line" | tee -a "$OUT/host/served.log"
+}
+
 # Waits up to $3 seconds for the app's Documents/$2.json and prints it, or "timeout".
 wait_for() {
   local file="$(xcrun simctl get_app_container "$1" "$BUNDLE" data)/Documents/$2.json"
@@ -79,9 +97,11 @@ visit() {
   printf '{"system": "ios", "runtime": "%s", "link": "%s", "round": %s, "visit": "%s", "start": %s, "end": %s, "result": %s}\n' \
     "$runtime" "$LINK" "$round" "$name" "$start" "$(date +%s)" "$result" >>"$OUT/rows.jsonl"
   echo "$runtime round $round $name: $(head -c 200 <<<"$result")"
+  served "after $runtime $round $name"
 }
 
 CHECK="/client/viewer/index.html?check=1&deadline=300"
+served start
 for round in $(seq "$ROUNDS"); do
   for k in "${!RUNTIMES[@]}"; do
     d=${DEVICES[$k]} r=${RUNTIMES[$k]}
@@ -89,6 +109,7 @@ for round in $(seq "$ROUNDS"); do
     visit "$d" "$r" "$round" first check "$CHECK"
     visit "$d" "$r" "$round" again check "$CHECK"
     fresh "$d"
+    served "installed $r $round"
     visit "$d" "$r" "$round" return return "/client/viewer/index.html?preset=on-demand"
   done
 done
