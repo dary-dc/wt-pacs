@@ -90,6 +90,8 @@ Starter woken: 2026-12-26 17:05 UTC (a push that changes this line starts the re
 | RELAY-FIRST-PICTURE-CAUSE-REVIEW | 12-26 16:30 | RELAY-FIRST-PICTURE-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
 | RELAY-FORWARD-AS-READ (RELAY-FIRST-PICTURE-CAUSE, 12-26: the relay holds each frame whole before the page sees a byte, 29 to 145 ms of the first picture on the emulator) | 12-26 18:30 | — | `claude/relay-forward-as-read` from `claude/relay-first-picture` `576abb791`, a draft PR into it | 12-29 20:00 |
 | RELAY-FORWARD-AS-READ-REVIEW | 12-26 18:30 | RELAY-FORWARD-AS-READ done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
+| RELAY-FIRST-PICTURE-CAUSE-FIX (RELAY-FIRST-PICTURE-CAUSE-REVIEW, 12-26: B1, m1-m3) | 12-26 17:40 | — | `claude/relay-first-picture` (pulled first), documents only, nothing run; PR 1002 updated | 12-29 20:00 |
+| RELAY-FIRST-PICTURE-CAUSE-FIX-REVIEW | 12-26 17:40 | RELAY-FIRST-PICTURE-CAUSE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
 | APP-STUDIES-GATHER-REVIEW | 12-26 12:00 | APP-STUDIES-GATHER done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | APP-STUDIES-GATHER-FIX (appended by APP-STUDIES-GATHER-REVIEW, 12-26: B1, m1-m3) | 12-26 13:30 | APP-STUDIES-GATHER-REVIEW done | `claude/app-studies-gather`, pulled first; PR 990 updated | 12-29 23:00 |
 | APP-STUDIES-GATHER-FIX-REVIEW | 12-26 13:30 | APP-STUDIES-GATHER-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:59 |
@@ -12126,9 +12128,29 @@ Ruled out: a flag keeping both ways. Checked by a test that the page has frame 0
 sent its last byte (mutated: the old whole-envelope read fails it), and the kit's traced job (`relay-first-picture.yml`,
 `VISIT=traced`, 4 rounds) rerun on the branch: the segment to the last byte's (a) − (b) predicted under 30 ms. No phone.
 
+*Corrected by RELAY-FIRST-PICTURE-CAUSE-REVIEW (12-26, B1).* Holding the envelope adds only the page's delivery after the relay's last read,
+25 to 46 ms on that emulator (the page's last byte less the relay's "frame 0" line), not a frame's wire time, and no more on a slower link. The
+rerun's prediction is read from `dial` to the last byte, (a) − (b), not from `sessionOpen` (the arms open their session at different points):
+under 30 ms with that tail gone.
+
 ### RELAY-FORWARD-AS-READ-REVIEW (2026-12-26)
 
 Blind, §Reviews: the order of envelopes on the one socket under several streams, the test's mutant, the rerun interleaved on one machine.
+
+### RELAY-FIRST-PICTURE-CAUSE-FIX (RELAY-FIRST-PICTURE-CAUSE-REVIEW, 2026-12-26)
+
+*Plan.* Decided: `docs/queue/RELAY-FIRST-PICTURE-CAUSE-REVIEW/findings.md` holds B1 and m1-m3 with their sources. Documents only, on
+`claude/relay-first-picture` (pulled first), nothing run. In order: B1 (1) §Results split the transport's share from `dial` to the last
+byte, (a) − (b) +2, +94, −21, +22 ms, and say why the `sessionOpen` cut moves the relay's dial between segments; B1 (2) the theory row's
+"one more frame's time" corrected in place, dated, and the verdict, the reader's cost and the plain words restated on the 25-46 ms tail
+after the relay's last read, with the slow-link line removed by its reason; `page-whole-phone-cost.md`'s "relay's share 29 to 145 ms"
+likewise; then m1-m3 as written. Ruled out: a rerun, a new number not derived from the committed rows. Checked by: every new number
+recomputed from `first-picture.jsonl`, labelled; `scripts/check_links.py` no new unresolved link; nothing else changes. A session that
+wrote neither the study nor its review.
+
+### RELAY-FIRST-PICTURE-CAUSE-FIX-REVIEW (2026-12-26)
+
+Blind, §Reviews: each restated number recomputed from the rows, the theory's correction in place and dated, nothing else changed.
 
 ### APP-FEATURES-BY-THEORY (the app-routes session, 2026-12-26)
 
