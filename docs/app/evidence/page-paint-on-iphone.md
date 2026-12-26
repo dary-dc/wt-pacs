@@ -85,7 +85,8 @@ screen); `--raw-quic` behind a loopback relay.
 `holdsAtRead` is true; the rows carry the user agent); every check holds 3 of 3 on both runtimes, every read-back's worst
 |Δ| 0, cine shows more than 3 frames, the return's jump paints 56/56, each screenshot shows the series' picture.
 **Refuted** by a check failed, an inexact frame, a context loss, a blank canvas in a screenshot, or a step over 10 s.
-A setup run (51981166691) started before this section was pushed; it counts as setup only.
+A setup run (51981166691) started before this section was pushed and stopped at the server's macOS build (its
+Linux-only `TCP_USER_TIMEOUT`, which `lab/safari-draws/macos_build.py` replaces); the counted run is the next.
 
 ## 4. Route A's engine, by system
 

@@ -85,7 +85,7 @@ jobs:
         working-directory: page
         run: |
           rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
-          python3 lab/safari-session/macos_build.py
+          python3 lab/safari-draws/macos_build.py .
           cargo build -q --release --no-default-features -p series-server
           (cd lab && cargo build -q --release -p loopback-relay)
       - name: The page's transports
