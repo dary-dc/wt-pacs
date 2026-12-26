@@ -49,7 +49,35 @@ The protocol was pushed at `0d3521e92` before the counted run at `2fd45af2b` (it
 * **m3.** `cargo check` of `lab/app-painter` stops here at a prerequisite (no `libdecode.so`; `ingest/tools.sh` not run,
   it installs); the crate's build is CI's (the rerun below).
 
-## Mutants rerun
+## Mutants rerun (*measured*, behaviour only)
 
-Pending: CI 51962756761 on `claude/under-page-whole-accept-close-fix-review` `61f014bff` (the row's workflow, copied
-with only its name, branch and artifact changed, the code `bc057cb25`'s).
+CI 51962756761 on `claude/under-page-whole-accept-close-fix-review` `61f014bff` (the row's workflow copied with only its
+name, branch and artifact changed; the code `bc057cb25`'s). Fixtures as the row's: one Android 36 emulator on a standard
+Linux runner, loopback servers, the 56-frame demo series, 3 rounds; a runner's times, never a phone's. The job ended
+failed on the verdict's exit, as every run of this chain. `verdict.py` rerun on the artifact: every state equal to CI's.
+Rows: `docs/native/evidence/under-page-whole/android-accept-close-review-51962756761-61f014bff/` at `a054ddf63`.
+
+| round | visit | dials <= 10 s | all dials | ends | failed dials | landed | gaps, ms |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | refused | 10 | 12 | 12 | 0 | 0 | 1 005-1 007, first at 15 |
+| 2 | refused | 10 | 12 | 12 | 0 | 0 | 1 005-1 022, first at 12 |
+| 3 | refused | 10 | 12 | 12 | 0 | 0 | 1 004-1 006, first at 9 |
+| 1 | wait-on-writes (mutant) | 1 770 | 1 997 | 1 997 | 0 | 0 | 3-79 |
+
+Others: whole, on-demand, change, exact-down 3 of 3; opaque, drop killed; ended FAILED 3 of 3, unwired and dead-ask
+SURVIVED, as the row's run and every earlier one. **dial-awaited SURVIVED** (longest step 1 008 ms; the row's run killed
+it at 30 076 ms): the chance kill found by `UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX-REVIEW` B1 and closed by
+`UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX-2` on `claude/under-page-whole-dial-aside` `4c51f7292`, which is not under this chain
+(`797112c8f` predates it). Not this change's: the change adds only a wait to the exact dial, which lengthens the
+mutant's held loop, never shortens it. No fix row: it closes when the chain is merged onto the dial-aside tip.
+
+* **m4.** A trial merge of `bc057cb25` onto `claude/under-page-whole-dial-aside` `4c51f7292`: `whole.rs` merges clean;
+  `verdict.py` and `whole.sh` conflict (both add a mutant to the same lines: mechanical, keep both), and the three docs
+  as the earlier review found. For whoever merges the chain.
+
+## Verdict
+
+No blocker. The fix does what F1 asked, by reading (every end of a session that landed nothing waits 1 s; only a
+network change dials at once) and measured twice (10 dials in 10 s, 6 rounds of 6; the mutant killed twice, 2 037 and
+1 770). Ready to merge: `claude/under-page-whole-accept-close`, `bc057cb25` (PR 995, into
+`claude/under-page-whole-fix-3`), not merged by this row. m1-m4 for the gathering row.
