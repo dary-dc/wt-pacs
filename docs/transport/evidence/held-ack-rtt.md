@@ -88,3 +88,65 @@ Read: each try's added wait as `reconnect-after-a-loss.md` §8's metric (`by_cas
 on each server and patched − unpatched for each arm; the medians and ranges. From each server's trace, the count of
 `ACK held past a PTO` lines and `trace_read.py`'s first sample after each return. A try whose cut or start fails is void
 and named. Times are compared only between arms interleaved on one runner; nothing here is a phone's time.
+
+## 4 · Results, 2026-12-26 (measured)
+
+Run 51970457378 at `fe17ea915` (the protocol above pushed at `6e45426a6`, before it; `8112b7fb7` after it changed only
+how §1 cites the finding's page). Both jobs ran as registered; no try void. Read by `lab/held-ack-rtt/rounds.py read`
+(tested) over `by_case.py read`, and `trace_read.py` per round. `trace_read.py` recomputes each sample from the trace's
+send and ACK times as the unpatched estimator takes it, so on the patched server its sample is the one the patch
+dropped; the `ACK held past a PTO` lines say which were.
+
+**Fixtures.** Two GitHub `ubuntu-24.04` runners with KVM, one a kind; on each, the Android 16 image of
+`move-after-an-outage.md` §2 (`emulator.txt` in the rows), the harness's switch client and cutter at `ee26d475a`, the two
+servers built on the runner (`binaries.sha256`), BBR, 60 frames of 607 232 B, 20 Mbit/s server to client into a
+250 000 B queue for both ports (`shaping.txt`), the fill cycle, 6 rounds. The runner's CPU not sampled; one try at a
+time. Rows: [`held-ack-rtt/both-51970457378/`](held-ack-rtt/both-51970457378/) and
+[`held-ack-rtt/silent-51970457378/`](held-ack-rtt/silent-51970457378/) (each round's `rows/`, `tries.jsonl`,
+`trace-read.jsonl`, the read in `read.jsonl`, each server's held ACKs, migrations, probes and idle timeouts in
+`server-*-events.txt`); the full traces are left in the run's artifacts.
+
+**`both`** (12 of 12 tries a server whole):
+
+| | unpatched | patched |
+| --- | --- | --- |
+| move − reconnect, median (range) ms | +370 (+304 to +988), 6 of 6 above +100 | **−59** (−83 to −35): within 0.1 s, 6 of 6 |
+| bytes sent in the move's first 0.5 s after the return | 58–335 kB | 1.28–1.32 MB (the link's 1.25 MB) |
+| ACKs dropped as held (reported delay) | — | 8, all 4.99–5.03 s: the outage |
+
+Patched − unpatched by round: the move **−425 ms** median (−1 089 to −359), 6 of 6 shorter; the reconnect −11 ms
+(−54 to +45), a tie.
+
+**`silent`** (24 tries a server, none void; 7 failed, below):
+
+* In two rounds (1 and 3) Android took Wi-Fi off about 12 s into the drop and the move arm moved to cellular on both
+  servers. Its first packet acked what the server sent before the cut, with 11.9–12.9 s of ACK delay. The unpatched
+  server took it: its estimate recomputed to 1.5 s, 14.5 kB sent in the next 0.5 s. The patched server dropped it (the
+  only 2 held lines of the job, 11.95 and 12.89 s) and sent 1.06–1.29 MB. Patched − unpatched: **−2.77 and −3.81 s**.
+* Every other try that finished waited for the drop's end, 20–24 s, on either server: the connection resumed at the
+  server's next probe, whose first ACK is fresh, so no stale sample came and the patch had nothing to drop.
+* **The 7 failures** (unpatched: 1 reconnect, 1 move; patched: 2 reconnect, 3 move) are one outcome. The server's
+  probes, doubling, left no probe between the drop's end (20 s) and the idle timeout (30 s after the last packet). The
+  connection closed at 33 s, and the switch client neither re-dialled nor ended. This is a known defect of the switch
+  client, with its own fix in flight. No packet reached either server after the drop in those tries, so no ACK could be
+  dropped (no held line in their windows). The servers' probe times follow their RTT before the cut, which the patch
+  does not touch. So 5 against 2 of 12 is not the patch's (*derived*); these counts alone could not tell either way.
+
+**Each prediction.** `both`: the patched move ties the reconnect and is ~0.4 s shorter than the unpatched move; the
+reconnect ties: **holds**. `silent`: where a stale sample came (2 rounds), the unpatched arm was slower: **holds**; where
+none came, the arms tie: holds for the tries that finished. Refutation: on `both` the patched move is not longer than its
+reconnect; no patched arm is longer than the same unpatched arm at the median on either kind: **not refuted**.
+
+**Verdict, scoped to this rig** (one NAT, so every move is the kept branch; an emulator, not a phone; 6 rounds a kind).
+The patch removes the crawl after an outage on a kept path: the half second of `both`, and 3–4 s after a 12 s silence.
+It dropped 10 samples, each with a reported ACK delay of the outage's length (4.99–12.89 s): a hold at the client,
+not a delay on the path, so none of them was the path's. The case the review is to weigh, a peer whose own hold repeats above a PTO on
+every ACK, is not in this rig. The patch is kept.
+
+**For the owner, in plain words.** When a connection comes back after an outage, the phone's first acknowledgement
+can be for data sent before the outage. The network library took that as a measure of the network's delay, 5 to
+12 seconds, and slowed its sending to a crawl. The fix ignores an acknowledgement the phone itself says it held longer
+than the server's retransmission timer. A delay the network adds is still measured, as before. On the emulator, after
+both networks dropped for 5 seconds, the moving connection went from half a second slower than a fresh one to as fast.
+In the two tries where Wi-Fi went silent until Android gave up on it, it was 3 to 4 seconds faster. A separate fault of
+the test client, which already has its own fix, made a third of the silent-Wi-Fi tries fail on both servers alike.
