@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 06:44 UTC
-heartbeat: 2026-12-26 07:02 UTC
+heartbeat: 2026-12-26 07:07 UTC
 by: W1rbGytS
-outputs: (none yet)
+outputs: claude/sitting-c-tools, 7fe193cac, PR 965
 
 ## Resume
 
@@ -13,3 +13,11 @@ outputs: (none yet)
 2026-12-26 06:44 UTC: claimed. Next: the brief.
 
 ## Result
+
+B1 fixed on `claude/sitting-c-tools` at `69d2102cf` (PR 965, draft, not merged): `note_sent` adds each `on_sent` whole; `call_bytes` and the same-now branch are removed. Source, quinn-proto 0.11.19 `connection/mod.rs` 934–937: "`self.path.congestion.on_sent(now, buf.len() as u64, last_packet_number);`", called once per `poll_transmit`, after its last packet. Both cc tests now assert 4 800 B for three calls of 1 200, 2 400 and 1 200 B. Mutant "same-now growth subtracted" (`9ffb88d6b`'s code) fails both tests.
+`lab/phone/README.md`'s limits are rewritten from the source. All three err high: ack-only packets are counted, though quinn counts them as 0 bytes in flight (`packet_builder.rs` 221–224); a lost MTU probe leaves quinn's count with no congestion event (1734–1737, 1825–1828); one send time is kept per `now`.
+m1 at `daf23667b`: four boundary tests, and each mutant fails (bound `<`, wake `>=`, quarter `>=`, no min-RTT guard). Logged in `docs/queue/SITTING-C-TOOLS/mutants.md`. m2 and m1's quarter are reworded, with dates, on `PHONE-SITTING-C.md` to match the reader.
+B14 was rebuilt at `7fe193cac` (run 51911433721). Its tag and ids are recorded in place on `PHONE-SITTING-C.md`: amd64 `sha256:905bdc13…`, arm64 `sha256:0de81502…`. I checked that the SHA256SUMS pass and that each config blob hashes to its id and names its arch.
+Checks: `cargo test -p cc-classify -p server-telemetry` and `-p series-server --features telemetry` green; lab/phone tests OK; comment budget ok; the merged line doc is 12 286 B. The local gate stops at its prerequisites: building the WASM client would install a toolchain, so it was not built. CI's gate run 51911437896 on `7fe193cac` is green (product, lab, native, deploy, parts).
+Fixtures: made rows and unit calls only. Nothing ran on a phone, the lab host or a live server.
+For the owner: the server's count of bytes in flight, used to decide whether a delay sample is "quiet", could undercount by up to about 29 kB. It no longer does. The tool now counts each send exactly as the network library reports it, and its remaining errors only make it stricter about what counts as quiet. The test server image was rebuilt with this fix. SITTING-C-TOOLS-FIX-REVIEW is next.
