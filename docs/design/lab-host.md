@@ -216,6 +216,15 @@ The first jobs, each a script under `lab/host/`:
   certificate is the deploy's (`TLS_DIR`), read-only. `h3.sh place` copies that directory's series into `STUDIES` as root
   through the same image (`labrun` cannot write there), refuses one that differs from a file already there, and restarts the
   product's server so it lists them. The runner's side is `"check": "h3"` ([`net-client-actions.md`](net-client-actions.md) §4).
+* `probe-page.sh <seconds>` (added 2026-12-26): the app shell probe's page (`lab/devices/app-shell-probe/serve.py`, its
+  `/coop/`, `/dip/`, `/stream/`, `/held/` and `/frame/`) on TCP 4434 under the deploy's certificate for that long, for a
+  page typed into the probe on a phone (`docs/native/evidence/app-shell-options.md` §W3). The deploy stays up: it holds
+  TCP 443 and 4433 in every mode (`deploy/compose*.yml`), and TCP 4434, open at the host and the provider, is only the
+  lab jobs' (`ceiling.sh`, `h3.sh`), which the runner runs one at a time; the job refuses a taken 4434 as they do. The
+  key is the server's user's, `0600` (`deploy/renew.sh`), so the pair is read through the `wt-pacs-web` image into pipes
+  and never written to disk; `serve.py` runs in the job's process group, so the runner's timeout signal ends it and
+  frees 4434 (`probe_page_test.py`, `docker` and `ss` stubbed: no host touched). It logs no request. A traceback naming a
+  phone's public address withholds the result (§3); W3's answer is the phone's row, not the job's output.
 
 The series are not in the repository: the owner copies them into `STUDIES` once, as `deploy/README.md` §From an empty host
 says; a job that fetches them is left for later. **1 GB** holds the server and nginx only while the window budget and the
