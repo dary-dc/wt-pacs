@@ -4,6 +4,21 @@ heartbeat: 2026-12-26 05:17 UTC
 by: bxohdjoe
 outputs: (none yet)
 
+## Plan
+
+Decided: whether the loopback relay's listener, its QUIC upstream and the page's WebSocket and page survive the app
+leaving the screen, on Android and iOS; if not, what the smallest app does at the return, in lines.
+1. Read the repo's own record first (`ways-into-an-app.md` §5.13, TN2277 as quoted there, `downloader.js` survival
+   rules, `viewer-shell` code) and do not redo it.
+2. Sources, quoted verbatim: Apple (TN2277, background execution, URLSession/Network docs on suspension); Android
+   (process lifecycle, cached-apps freezer, foreground-service limits, WebView onPause/pauseTimers); WebKit and
+   Chromium source at a named tag (page hidden: timers, WebSocket, web content process suspension).
+3. Table: state (screen off, other app 5 s, 60 s, 10 min, process ended) x (QUIC, listener, page WS, page, cache), per
+   system, against the page in a browser; each cell labelled source / theory / derived.
+4. Only what reading leaves open: the cheapest emulator/simulator cell (behaviour only), or listed as owed.
+5. The return: lines per system, simplest form; a fix row if the route as designed fails (same-day rule).
+Checked by: each quote's URL or source path and tag on the page; counts by command.
+
 ## Resume
 
 2026-12-26 05:17 UTC: claimed. Next: the brief.
