@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 15:01 UTC
-heartbeat: 2026-12-26 15:01 UTC
+heartbeat: 2026-12-26 15:05 UTC
 by: wg7hVUbE
 outputs: (none yet)
 
@@ -13,6 +13,7 @@ Blind review of the fix on `claude/quiet-wifi-page-keeps-asks` c63ecd139..10d57a
 
 ## Resume
 
+2026-12-26 15:05 UTC: tip ts dispatch 287/287 here; mutant A (release downloader.js) fails all 3 rewritten clauses, 6 checks; mutant B (fail after tries in one resume) fails 2 clauses. Next: removed clause, spacing mutant, docs read, merged-tree check
 2026-12-26 15:01 UTC: CI on 10d57a15f green (gate-passed 160665521166); next: diff read, ts rig rerun, mutants
 2026-12-26 15:01 UTC: claimed. Next: the brief.
 
