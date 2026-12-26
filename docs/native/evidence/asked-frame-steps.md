@@ -253,7 +253,8 @@ four of five (round 3: 52.4 against 38.3). An ask is in a step here against the 
 
 ## Protocol under the bound: predictions (*theory*, pushed before its run)
 
-The protocol as written once more, the server on `bbr-bound` for every arm (`CONGESTION=bbr-bound`), then the A/B
+The protocol as written once more, the server on `bbr-bound` for every arm (`CONGESTION=bbr-bound`; the workflow's
+default is `bbr` since 2026-12-26, the bound for a commit marked `[bbr-bound]`), then the A/B
 again on that runner; nothing else changed.
 
 * S1: `journal`'s asked frame meets `ring-fewer-notices.md`'s rule against `ws`, decode off and on. *Refuted* if later.

@@ -33,7 +33,8 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 * **Android's shared memory read in place** (2026-12-25, draft #910): one copy after QUIC
   ([`shared-memory-one-copy.md`](../native/evidence/shared-memory-one-copy.md)); fixes in, their review owed. Its
   journal, draft #940, leads on both counts with the server's `bbr-bound`; on `bbr` a lone frame is late, the server
-  overrunning the Rust client ([`asked-frame-steps.md`](../native/evidence/asked-frame-steps.md)); owed: the default.
+  overrunning the Rust client; under the bound it still sends 1.13–1.21× (sums, corrected 12-26:
+  [`asked-frame-steps.md`](../native/evidence/asked-frame-steps.md)); owed: the default.
 
 * **A Compose Multiplatform app, tried** (2026-12-23, `lab/compose-app/`,
   [`../native/evidence/compose-app.md`](../native/evidence/compose-app.md)): PR 734, reviewed, in `claude/release-gather-2`
