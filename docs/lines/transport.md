@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-26 (#959, gathers 11 to 13, #975); 12-22 to 12-25 (#624 to #869); the rest
+Last verified 2026-12-26 (#959, gathers 11 to 13, #975, the list); 12-22 to 12-25 (#624 to #869); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave; git has them (`git show
 71550b59b:docs/lines/transport.md`; 12-22: `f09556301`, then `7d564d6a4`; T7, decided: `9b067f95b`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -78,19 +78,20 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **T9** WebKit: macOS 15's Safari stalls after 7 frames a session, waiting for stream credit (**measured** on two macOS
   runners, #607; [safari-session](../transport/evidence/safari-session.md)). Owed: the stall on
   an iPhone; the owner's call on macOS 15: a recycle after fewer than 7 frames, or the WebSocket.
-* **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release since
-  PR 494's branch was merged; the owner's call on the data cost on a metered link.
-* **T11** which delivery on which link (crossovers at 77, 97, 357 Mbit/s, **derived**): real links.
-* **Gaps** owned by none: no phone on a real link against the host; no client telemetry of RTT or loss
+* **T10** the open path (the dial before the metadata, the code fetched from the list): in the release (PR 494); its data cost: §Waits for the owner.
+* **T11** which delivery on which link (crossovers 77, 97, 357 Mbit/s, **derived**): real links.
+* **Gaps**: no phone on a real link against the host; no client telemetry of RTT or loss
   ([adr/telemetry-in-production](../adr/telemetry-in-production.md)); ports 4433/4434 against UDP 443; cellular
   forms for the relay; admission and overload at accept; ECN; a data-use policy on metered links.
-* **The exact frame pauses the background download** (the owner, 2026-12-03): an off switch on `claude/exact-levers` only.
-* **The transport stacks compared** (PR 403): H3 and H2 `fetch` answer an ask during a fill faster (**measured**, its `stacks.md` §6). Next: a decision page.
+* **The exact frame pauses the download** (the owner, 12-03): an off switch on `claude/exact-levers` only.
+* **The stacks compared** (PR 403): H3 and H2 `fetch` answer an ask during a fill faster (**measured**, `stacks.md` §6). Next: a decision page.
 * **Short transfers against nginx's HTTP/3** (#610, a namespace rig): W 5.4 % behind a cold nginx, all of it pacing
   ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
-* **The lab host's results not read**: the `-stats` image's path rows; `lab/host/arms.sh` (nothing run on it).
+* **The lab host's results not read**: the `-stats` image's path rows; `lab/host/arms.sh` (not run).
+* **The list in the product**, off (§PRs, [`WIRE.md`](../WIRE.md) §The list). Owed: its cells under the release's
+  controller, in a browser; adopting it, the owner's.
 
-* **The stall at a reading pace** (#668, [evidence](../transport/evidence/stall-at-a-reading-pace.md)). Owed: why a viewer started under blackouts hangs silently (5 of 13 `release` starts).
+* **The stall at a reading pace** (#668, [evidence](../transport/evidence/stall-at-a-reading-pace.md)). Owed: why blackouts hang 5 of 13 starts silently.
 
 ## PRs
 
@@ -103,6 +104,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | gather 12 | #921 (dial at a new network, §6; recycle gone), #958 (Chrome on loopback, T1), #973 (K3: missed), #924 (no type: `online` and a return count as a switch) | draft |
 | gather 13 | #991 (a restart resets the old sessions), #917 (keep-alive tools) | draft |
 | #959 | `cubic-restart` the default, `bbr` a flag | in `claude/release-next`, draft |
+| the list | steps 1–3 of the ledger's `LIST-PROPOSAL/page.md` (`claude/list-in-the-product`) | draft |
 
 ## Owed runs
 
@@ -128,7 +130,6 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * The phone round of 11-11's reading: whether its two failures under `bbr` withdraw it (T1).
 * A cellular arm, only if a server the phone reaches over the Internet is in scope.
 * PRs 391, 403, 473: merge or close.
-* Whether to post `apple-network-change.md` §6's question to WebKit or Apple; who wrote forum thread 795547's "No." (§6; a browser only).
 * The WebSocket fallback (T6) on a phone's real link and a Safari on macOS 15: built and checked on loopback in headless
   Chromium only ([websocket-fallback](../transport/evidence/websocket-fallback.md) §Built).
 

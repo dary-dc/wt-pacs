@@ -2377,6 +2377,7 @@ mod tests {
             origins: Origins::SameHost,
             reports: None,
             websocket_behind_proxy: false,
+            list_default: false,
             #[cfg(feature = "lab-levers")]
             lab: SessionLevers::default(),
             taps: Arc::new(move || Some(Tap::new(1, Some(tx.clone()), &Live::default()))),
@@ -2508,6 +2509,7 @@ mod tests {
             origins: Origins::SameHost,
             reports: None,
             websocket_behind_proxy: false,
+            list_default: false,
             #[cfg(feature = "lab-levers")]
             lab: SessionLevers::default(),
             taps: Arc::new(|| None),

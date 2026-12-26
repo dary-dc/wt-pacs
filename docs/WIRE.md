@@ -19,7 +19,8 @@ FoD names the control messages: the client's asks and the server's refusals. On 
 each message is `[4B LE len][JSON]` — little-endian, unlike the envelope — tagged by `op`
 (`common/fod`, `client/transport/ts/wire.ts`). The server refuses a length of 0 or over 64 KiB
 (`MAX_FOD_LEN`) before allocating it; a message it cannot read ends the session. A client's longest message
-is 56 B, `stream_frames` with both ends at `u32::MAX`. *Corrected 2026-10-16:* the cap was 4 MiB.
+is a `want`, 17 B a range or less (§The list). *Corrected 2026-10-16:* the cap was 4 MiB. *Corrected 2026-12-26:* the
+longest read 56 B, `stream_frames` with both ends at `u32::MAX`, before `want`.
 
 **A goodbye is not an error.** A session ends with the client closing
 it, a FIN on the control stream between messages, a stop on the control stream (`STOP_SENDING`, as
@@ -52,6 +53,8 @@ name (its error reads "unknown variant `end_session`"), a malformed message, so 
 | `{"op":"request_frame","frame":N}` | client → server | one `Command::Frame`; served with any asks already in hand named as upcoming |
 | `{"op":"stream_frames","from":A,"to":B}` | client → server | a fill of `A..=B`, both ends required. Recited until done, until `end_stream`, or until any other message arrives (§An ask during a fill). *Corrected 2026-12-22:* either end could be omitted (`from` → 0, `to` → the last frame); no client sent that form, and one without an end is now refused by name (its error reads "missing field `to`"), a malformed message |
 | `{"op":"end_stream"}` | client → server | ends a running fill at the next frame boundary; the session goes on. Without a fill, nothing |
+| `{"op":"want","order":[[A,B],…]}` | client → server | the page's list (§The list): inclusive ranges, each walked from `A` to `B` either way, the whole replacing the last list and ending a running fill. A range reaching past the series is refused whole, one `frame_error` at its larger end, reason `want A..=B outside the series (count)`, and the walk goes on |
+| `{"op":"list"}` | server → client | first on the control stream of a WebTransport session dialled with `list=1`, or of every one under `--list-default`: this server takes `want`. Ignored if a client sends one |
 | `{"op":"frame_error","frame_index":N,"reason":"…"}` | server → client | a refusal. Ignored if a client sends one |
 
 **Refusals.** A frame out of range is refused with `frame index N out of range (count)`; a fill
@@ -256,6 +259,31 @@ name at INFO ("opening ask ignored: `frame:N` is retired, ask `fill:N-N`"); `fil
 `openingAskUrl` in `client/transport/ts/wire.ts` is its TypeScript copy. The TypeScript client sends it for
 `connect(url, hash, { fill })` and arms the fill without sending `stream_frames`. Why:
 [`ARCHITECTURE.md`](ARCHITECTURE.md), session open.
+
+## The list
+
+Built 2026-12-26 for the owner to adopt or refuse; off unless a deployment or a visit turns it on. The page sends its
+want whole, in its order, as one `want`, in place of asks and runs; the server walks the newest list and nothing older.
+The proposal it builds (its steps 1 to 3) and its measured cases are on `claude/work-ledger`, not here.
+
+* **The switch.** A page dials with `list=1` when its link says `?list=1`; the server then says `list` first on control,
+  and the page sends `want` from then on. Under `--list-default` the server says it to every WebTransport session, and a
+  page whose link has no `?list=` takes it; `?list=0` never sends one. A page that is not told asks as today, so a new page
+  against an old server, an old page against a new one and either with the switch off put today's bytes on the wire.
+  The opening stays the dial's `?ask=fill:A-B` (§The opening ask). The server says `list` once the control stream
+  reaches it, which a page that has sent nothing may not yet have done (**read**, not run in a browser).
+* **The walk.** Frames are served in the list's order at the asks' rank, each naming the next as an ask does. A frame
+  whose stream is written and not yet acknowledged whole, or acknowledged within a round trip of the list's arrival, is
+  passed over: a frame is never written twice for a list that crossed it. A frame begun finishes, keeping its rank,
+  whatever the next list names, and the page takes it (no raise, no reset: the proposal's §4 loss 3).
+* **The bound.** Once a session has sent a list, a frame is begun only while the connection's unsent stream bytes are under
+  its congestion window (`patches/quinn*-unsent-stream-bytes.patch`), read again each millisecond; a message arriving
+  ends the wait. A session that never sends a list is not bounded. The WebSocket has no reading of unsent bytes: the page
+  never offers the list there, and its messages stay today's.
+* **The session's answer first.** wtransport sends the CONNECT's 200 at the session stream's rank, raised to the
+  highest (`patches/wtransport-0.7.2-response-first.patch`), so a frame ranked above 0 never holds a resent 200 past
+  the page's dial deadline. No product path ranks one so before `ready`; the patch costs nothing where none does.
+* **Asks and runs stay** beside `want` for every page that sends them (the proposal's step 4 removes them later).
 
 ## Naming the series
 
