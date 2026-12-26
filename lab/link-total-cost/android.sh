@@ -3,14 +3,15 @@
 # off then on, each visit's samples and result in OUT/<round>-<arm>-d<decode>/; the series' server and the relay run on
 # the device itself.
 #   lab/link-total-cost/android.sh KIT ABI   adb on PATH; KIT: kit.sh's, ABI: x86_64 or aarch64, the device's;
-#   ROUNDS= (5); BYTES= a visit's (1 GiB); ARMS=; CONGESTION_ROUNDS= (0): then `port` with the server's controller
+#   ROUNDS= (5); BYTES= a visit's (1 GiB); ARMS=; CONGESTION= the server's controller (bbr); CONGESTION_ROUNDS= (0):
+#   then `port` with the server's controller
 #   `bbr` and `bbr-bound`, interleaved, into OUT/congestion/ (docs/native/evidence/asked-frame-steps.md)
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 KIT="$(realpath "$1")" ABI=$2
 SBND=$(ls "$KIT"/series/*.sbnd) BINS="$KIT/bin/$ABI" C="$KIT/cert"
 OUT="$(mkdir -p "${OUT:-$HERE/out}" && cd "${OUT:-$HERE/out}" && pwd)"
-ROUNDS=${ROUNDS:-5} BYTES=${BYTES:-1073741824} ARMS=${ARMS:-wt ws port shared journal} CONGESTION_ROUNDS=${CONGESTION_ROUNDS:-0}
+ROUNDS=${ROUNDS:-5} BYTES=${BYTES:-1073741824} ARMS=${ARMS:-wt ws port shared journal} CONGESTION=${CONGESTION:-bbr} CONGESTION_ROUNDS=${CONGESTION_ROUNDS:-0}
 PKG=net.wtpacs.viewershell DIR=/data/local/tmp/link-total-cost RELAY=ws://127.0.0.1:47100/ DEADLINE=900 SEED=20261225
 
 WEBVIEW=$(adb shell dumpsys webviewupdate | grep -m1 -i 'current webview package' | grep -oE '\([a-z][a-z0-9_]*(\.[a-z0-9_]+)+' | head -1 | tr -d '(')
@@ -50,7 +51,7 @@ serve() {
   SERVER=$!
   started "$DIR/server.out" cert_sha256= "$DIR/server.log"
 }
-serve bbr "$DIR/path.jsonl"
+serve "$CONGESTION" "$DIR/path.jsonl"
 HELD=("$SERVER")
 adb shell "cd $DIR && exec $DIR/loopback-relay --server https://127.0.0.1:4433/ --cert-sha256 $hash --listen 127.0.0.1:47100 \
   >relay.out 2>relay.log" </dev/null &

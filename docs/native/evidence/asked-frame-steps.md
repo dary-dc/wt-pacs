@@ -227,3 +227,15 @@ four of five (round 3: 52.4 against 38.3). An ask is in a step here against the 
 * Against the protocol's arms in the same run, `port` under `bbr-bound` (14.3 ms) comes sooner than `ws` (24.2) and
   `wt` (21.8) under `bbr`: between servers, so not the rule's comparison, which a protocol run with the server on
   `bbr-bound` makes.
+
+## Protocol under the bound: predictions (*theory*, pushed before its run)
+
+The protocol as written once more, the server on `bbr-bound` for every arm (`CONGESTION=bbr-bound`), then the A/B
+again on that runner; nothing else changed.
+
+* S1: `journal`'s asked frame meets `ring-fewer-notices.md`'s rule against `ws`, decode off and on. *Refuted* if later.
+* S2: every Rust-client arm (`ws`, `port`, `shared`, `journal`) spends at most 1 of its 5 visits in steps decode off,
+  and sends under 1.15× for each byte needed. *Refuted* if more.
+* S3: the processor half of the rule still holds (`journal` within 1.10 of `ws`), and no arm's fill is over 10 %
+  slower a GiB than under `bbr` in run 51887324138 (another runner: a direction only, not a verdict).
+* S4: the A/B repeats run 51887324138's direction: `bbr-bound` sooner decode off in most rounds.

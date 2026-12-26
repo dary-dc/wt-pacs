@@ -25,6 +25,8 @@ env:
   ROUNDS: ${{ contains(github.event.head_commit.message, '[setup]') && '1' || '5' }}
   BYTES: ${{ contains(github.event.head_commit.message, '[setup]') && '268435456' || '1073741824' }}
   ARMS: wt ws port shared journal
+  # The server's controller for the protocol's arms: docs/native/evidence/asked-frame-steps.md §Protocol under the bound.
+  CONGESTION: bbr-bound
   CONGESTION_ROUNDS: ${{ contains(github.event.head_commit.message, '[setup]') && '1' || '5' }}
 
 jobs:
