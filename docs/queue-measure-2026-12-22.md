@@ -1373,6 +1373,21 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | PAGE-FAILURES-SHOWN-FIX-2-REVIEW | 12-25 19:45 | PAGE-FAILURES-SHOWN-FIX-2 done | blind, §Reviews; not merged | 12-31 12:00 |
 | SWITCH-CLIENT-KEEP-ON-LOST-FIX (appended by SWITCH-CLIENT-KEEP-ON-LOST-REVIEW, 12-26: B1 CI gate red on PR 949, M1 the rtnetlink line untested) | 12-26 01:55 | SWITCH-CLIENT-KEEP-ON-LOST-REVIEW done, RECONNECT-KEEPS-DEAD-WIFI-REVIEW done | `claude/switch-client-keep-on-lost`, PR 949, pushed on; only if the choosing review keeps this branch | 12-29 12:00 |
 | SWITCH-CLIENT-KEEP-ON-LOST-FIX-REVIEW | 12-26 01:55 | SWITCH-CLIENT-KEEP-ON-LOST-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
+| PAGE-WHOLE-ANDROID-TRIAL (the app-routes session, 12-26: the smallest app that keeps the page whole, built once as a lab trial on Android) | 12-26 04:10 | PAGE-KEPT-WHOLE-FIX-REVIEW done | `lab/` on `claude/page-whole-android` from `claude/page-kept-whole`; a CI job on the emulator, one evidence page; a draft PR into it | 12-29 12:00 |
+| PAGE-WHOLE-ANDROID-TRIAL-REVIEW | 12-26 04:10 | PAGE-WHOLE-ANDROID-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
+| PAGE-WHOLE-IPHONE-TRIAL (the app-routes session, 12-26: the same app on the iPhone simulator, from the same Rust library) | 12-26 04:10 | PAGE-WHOLE-ANDROID-TRIAL done | `claude/page-whole-iphone` from `claude/page-whole-android`; a CI job on the simulator, the same evidence page; a draft PR into it | 12-29 16:00 |
+| PAGE-WHOLE-IPHONE-TRIAL-REVIEW | 12-26 04:10 | PAGE-WHOLE-IPHONE-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
+| PAGE-WHOLE-IN-BACKGROUND (the app-routes session, 12-26: what happens to the connection and to the socket inside the phone when the app leaves the screen and returns) | 12-26 04:10 | — | a section of `docs/app/evidence/page-kept-whole.md` on `claude/page-whole-background` from `claude/page-kept-whole`; a draft PR into it | 12-28 20:00 |
+| PAGE-WHOLE-IN-BACKGROUND-REVIEW | 12-26 04:10 | PAGE-WHOLE-IN-BACKGROUND done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
+| RECONNECT-MOVE-BY-CASE (the app-routes session, 12-26: reconnecting against moving the connection through every kind of change, after the fix) | 12-26 04:10 | RECONNECT-KEEPS-DEAD-WIFI-REVIEW done | `docs/native/evidence/reconnect-after-a-loss.md` on `claude/reconnect-move-by-case` from the branch that review keeps; a CI run; a draft PR into it | 12-29 12:00 |
+| RECONNECT-MOVE-BY-CASE-REVIEW | 12-26 04:10 | RECONNECT-MOVE-BY-CASE done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
+| LINKS-PHONE-KIT (the app-routes session, 12-26: the links' total cost, made ready for one short S23 visit) | 12-26 04:10 | ASKED-FRAME-STEPS-REVIEW done, RING-FEWER-NOTICES-REVIEW done, LINK-TOTAL-COST-FIX-REVIEW done | `claude/links-phone-kit` from `claude/ring-fewer-notices` as reviewed; a CI kit and the page's phone plan; a draft PR into it | 12-28 20:00 |
+| LINKS-PHONE-KIT-REVIEW | 12-26 04:10 | LINKS-PHONE-KIT done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
+| RAW-QUIC-NAMES-SERIES (the app-routes session, 12-26: how a raw QUIC connection says which series it wants and shows it may have it: a proposal) | 12-26 04:10 | — | `docs/design/raw-quic-series.md` on `claude/raw-quic-series` from `claude/release-v0`; a draft PR into it; no product code | 12-28 20:00 |
+| RAW-QUIC-NAMES-SERIES-REVIEW | 12-26 04:10 | RAW-QUIC-NAMES-SERIES done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
+| APP-PAGE-AFTER-THE-NIGHT (the app-routes session, 12-26: the owner's page on the app routes, with what the night settled) | 12-26 10:10 | RECONNECT-MOVE-BY-CASE-REVIEW done, ASKED-FRAME-STEPS-REVIEW done, IPHONE-MEMORY-DOORS-REVIEW done, PAGE-WHOLE-IN-BACKGROUND-REVIEW done, RAW-QUIC-NAMES-SERIES-REVIEW done | `docs/app/README.md` on `claude/app-order-again`, commits on PR 944 | 12-29 12:00 |
+| APP-PAGE-AFTER-THE-NIGHT-REVIEW | 12-26 10:10 | APP-PAGE-AFTER-THE-NIGHT done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
+
 ## The phone: one sitting
 
 The phone is not used piecemeal: every cell that needs one waits for a single complete sitting, run when all of these are ready.
@@ -10540,3 +10555,59 @@ phone row reads the frame gaps |.
 ### VIEWER-SCROLL-FRAMES-IOS-REVIEW
 
 As §Reviews.
+
+### PAGE-WHOLE-ANDROID-TRIAL
+
+*The common paragraph is LINK-SHARE-OR-PASS's.* PAGE-KEPT-WHOLE says by reading and counting that the app is about 285 lines of Rust and 120 of Kotlin and that no line of the page's network code changes. *Decides:* | it does what steps 2 to 5 of its section 6 list, near those counts | the count and the list are facts, and the S23 is next | ; | it does not | the step that grew, by how much, and what the page must change |. Lab code only, steps 2 to 5; step 1 is RAW-QUIC-NAMES-SERIES's, so use the lab's present way to name a series and say so. Simplest first: (1) the relay as a library with its start and stop; (2) the shell with the fixed port, the bind checked, the per-launch secret at both doors; (3) UDP dropped: the 1 s deadline, then the WebSocket upstream; (4) noticing a change and re-dialling, with the fix that RECONNECT-KEEPS-DEAD-WIFI-REVIEW keeps. Each step has the check section 6 gives it, with its mutant. Then: every frame exact on demand and in a fill; a `curl` from another user refused at both doors; UDP dropped, the first picture's time; Wi-Fi lost with mobile up; the app put in the background for 60 s and brought back. Push after each step: a step that works is a result by itself. End with a count table, estimate beside built.
+
+### PAGE-WHOLE-ANDROID-TRIAL-REVIEW
+
+As §Reviews; also run the doors' check and the mutants yourself, and recount the lines.
+
+### PAGE-WHOLE-IPHONE-TRIAL
+
+*The common paragraph is LINK-SHARE-OR-PASS's.* *Decides:* | one Rust library serves both systems and Swift stays near 70 lines | the count is a fact, a device is all that is owed | ; | it does not | what iOS needs of its own, counted |. The scheme serves the page, the relay through C, the path monitor. The library is used as it is: a change it needs is made for both systems and named. Checks as PAGE-WHOLE-ANDROID-TRIAL's where the simulator allows them; what it cannot show (a real change of network, suspension, memory) is listed as owed, never inferred.
+
+### PAGE-WHOLE-IPHONE-TRIAL-REVIEW
+
+As §Reviews; also check that no simulator time is quoted as a phone's.
+
+### PAGE-WHOLE-IN-BACKGROUND
+
+*The common paragraph is LINK-SHARE-OR-PASS's.* PAGE-KEPT-WHOLE does not say it. A phone suspends an app that leaves the screen, and a listening socket may not survive that. *Decides:* | the local socket and the page's session survive a short absence on both systems | nothing to add | ; | they do not | what the smallest app must do at the return, in lines, on each system |. Reading first, official sources quoted (Apple's on suspended apps and their sockets, Android's on cached and frozen processes and on foreground limits, WebKit's and the web view's on a page out of sight). Table: the state (screen off, another app in front for 5 s, 60 s, 10 min, process ended) against what happens to our QUIC connection, the listener, the page's WebSocket, the page itself and its cache, per system, against the page in a browser. Then the cheapest cell the emulator and the simulator can run, only for what reading leaves open.
+
+### PAGE-WHOLE-IN-BACKGROUND-REVIEW
+
+As §Reviews; also check each quoted line at its source.
+
+### RECONNECT-MOVE-BY-CASE
+
+*The common paragraph is LINK-SHARE-OR-PASS's.* After the fix, Wi-Fi lost with mobile up costs 0.14 s by reconnecting and 0.08 s by moving (emulator, 5 rounds, one kind of change); before it, 23.85 s. So the earlier comparisons of the two held a defect of ours. *Decides:* | the two stay within 0.1 s in every kind of change a reader meets | the first version reconnects and moving waits for a reason | ; | a kind of change sets them apart | that kind, how often it comes (RECONNECT-CASES-HOW-OFTEN, SWITCHES-HOW-OFTEN) and what moving would save |. First list which earlier numbers the defect could have touched, and correct them in place. Then, interleaved, at least 15 rounds each: Wi-Fi lost with mobile up; Wi-Fi back; Wi-Fi silent with no notice from the system; both down 5 s; the port changed by the network alone; on demand and in a fill. Arms: reconnect, move, and the page dialling for itself on the present release with `claude/page-dials-at-change` in. A case the emulator cannot make is theory, labelled.
+
+### RECONNECT-MOVE-BY-CASE-REVIEW
+
+As §Reviews; also check that the page's arm holds PAGE-DIALS-AT-CHANGE's change, and that rounds are interleaved.
+
+### LINKS-PHONE-KIT
+
+*The common paragraph is LINK-SHARE-OR-PASS's.* *Decides, once run:* | the socket inside the phone stays on the bar on a phone | the first version keeps it | ; | it does not | the port or the memory with few notices, by its total |. One signed test app and one command: arms `wt`, `ws`, `port`, `shared`, `journal`, interleaved, decode off and on, a frame asked alone, processor and memory of all the app's processes, battery off the charger only if it fits; under 25 minutes with the screen on, Wi-Fi only, no mobile data, resumable after an unplugged cable, rows as JSON with a reader that prints the verdict table. The pass bar is written before the run. Dry run on the emulator from the kit exactly as a person would, by the page's own steps. The result names the commit, the run that built it and the command.
+
+### LINKS-PHONE-KIT-REVIEW
+
+As §Reviews; also run the kit from its page alone, as someone who did not write it.
+
+### RAW-QUIC-NAMES-SERIES
+
+*The common paragraph is LINK-SHARE-OR-PASS's.* Step 1 of the smallest app: a WebTransport session names its series in the URL and brings the page's origin and token; a raw connection has no URL (`--raw-quic`, off today). *Decides:* the smallest server change that lets the app's relay open a series, for the owner to approve. Ways, weighed in one table (server lines, what a proxy or a balancer in front still sees, what the page and its records keep, 0-RTT's replay, how it is refused): WebTransport from Rust itself, with no server change; HTTP/3 with a plain request; the first message on a raw stream; the name carried at the handshake. Start from what the server does today, by line. Recommend one, its tests named. If WebTransport from our own Rust costs nothing that matters, say so plainly: then no server change is owed.
+
+### RAW-QUIC-NAMES-SERIES-REVIEW
+
+As §Reviews; also check the no-change way was weighed as fairly as the others.
+
+### APP-PAGE-AFTER-THE-NIGHT
+
+*The common paragraph is LINK-SHARE-OR-PASS's.* APP-ORDER-AGAIN-REVIEW's m1 to m7 and PAGE-KEPT-WHOLE-FIX-REVIEW's n1 to n4 closed, the reviewed results since `fecec160c` put in, contradicted sentences corrected in place. Add one table a reader takes in at a glance: what our own transport brings over the page dialling for itself, and what it costs, a line per thing (a network change of each kind, a lossy link, a frame asked alone, processor, memory, UDP dropped, the background, app size, code to keep, stores and signing), Android and iPhone apart, each cell with its number and its label, or `not known`. No verdict: whether to build is the owner's. Where the iPhone refutes route A, B (the page keeps its controls) and C (no page) are both named with their work, and the choice is left open.
+
+### APP-PAGE-AFTER-THE-NIGHT-REVIEW
+
+As §Reviews; also check that every cell's number is in the page it cites, with the same label.
