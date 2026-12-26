@@ -52,6 +52,7 @@ their reviewed commits, none merged yet.
 | the native path is paused; the web's mobile options are explored first | 2026-11-15, the owner | [`../lines/native.md`](../lines/native.md) |
 | the server offers `wt-pacs/1` only under `--raw-quic` | 2026-12-05, the release | [`../WIRE.md`](../WIRE.md) §The raw QUIC mapping |
 | a session that ends is dialled again only when the want is not empty, no keep-alive: an idle viewer holds no session (the trial cores' `sessions`, the window's `redialling`) | 2026-12-24, the pre-registered rule (a tie goes to the simpler), in review | [`evidence/idle-session-redial.md`](evidence/idle-session-redial.md) |
+| the client pings every 15 s (`KEEP_ALIVE` in `transport.rs`), so a read past the 30 s idle timeout keeps its session on the server's defaults; this replaces the row above's "no keep-alive", whose redial stays for a session that ends otherwise | 2026-12-25, the brief from a review's blocker, in review | [`../adr/transport-idle-sessions.md`](../adr/transport-idle-sessions.md) §The native client |
 
 The owner's other open decisions (app shape, the cache's policy, intended use, distribution, the QUIC stack per
 platform) stay where they are: [`README.md`](README.md) §7, [`quic.md`](quic.md) §5.

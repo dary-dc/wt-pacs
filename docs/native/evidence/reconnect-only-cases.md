@@ -12,7 +12,7 @@ it, at `6bf157237`, which leave these cases **not known**; the Wi-Fi to mobile r
 
 1. **Not rare: the pause.** In the one count found of a reader's interruptions (30 radiologists in three reading rooms,
    2024), they came 5.2 an hour, and the median of each of the three kinds it gives one for (179 of 225) lasted longer
-   than the 30 s idle timeout, so **about 2.1 to 5.2 pauses an hour** outlive the connection (*derived*), and each phone call that takes the phone away (about 1.1 an hour)
+   than the 30 s idle timeout, so **about 2.1 to 5.2 pauses an hour** outlive the connection (*derived*) (*corrected 2026-12-25:* with the app in front a pause no longer does, §2's first bullet), and each phone call that takes the phone away (about 1.1 an hour)
    is an absence past it. Neither is a phone reader's own rate: **not known**.
 2. **But they cost a reader almost nothing**: once a series is held, the next step paints from memory and no dial
    happens; only an ask for a frame not held after the pause waits for the dial, about one round trip and a fresh
@@ -61,8 +61,10 @@ mean app session (2011, Android, every app) is not a reader's.
 
 ## 2. What each wait is made of (*theory*)
 
-* **After a pause or an absence past 30 s** the session is gone on both ends (the server's quinn default; the client's
-  own timer fires on its next turn). The native client dials only once the want is not empty (rule **a**,
+* **After a pause or an absence past 30 s** ~~the session is gone on both ends (the server's quinn default; the client's
+  own timer fires on its next turn).~~ *Corrected 2026-12-25:* a pause with the app in front keeps its session, the client
+  pinging every 15 s ([`../../adr/transport-idle-sessions.md`](../../adr/transport-idle-sessions.md) §The native client,
+  *measured* on loopback, behaviour only); an absence, the app frozen or suspended and sending nothing, still loses it on both ends. The native client dials only once the want is not empty (rule **a**,
   [`idle-session-redial.md`](idle-session-redial.md), *measured* on one emulator, behaviour only). If every frame the
   reader then steps to is held, the dial never shows. If not, the ask waits the handshake, one `R` before the request
   can go (two for the first answer, *SC* §3's `2R`), and the frame comes on a fresh window rather than the one the
@@ -81,7 +83,7 @@ on mobile, about half on Wi-Fi. `u` the share of first asks after a pause that f
 | rank | case | seconds an hour | label |
 | --- | --- | --- | --- |
 | 1 | UDP blocked | the whole visit, for the readers behind such a network: if 3–5 % of readers are, about 110 to 180 s an hour averaged over all of them (0.03 to 0.05 × 3600) **without a TCP route**; 0 with the WebSocket in the browser | *derived* on two populations, neither readers: [RFC 9308]'s 3–5 % are networks, [L17]'s 4.4 % video clients that QUIC failed for, UDP blocked "or the path's MTU is too small"; a hospital's share **not known** |
-| 2 | pause past the idle timeout | 2.1 to 5.2 × `u` × 0.3 s: **0 to 1.6** | *derived*; `u` not known |
+| 2 | pause past the idle timeout | ~~2.1 to 5.2 × `u` × 0.3 s: **0 to 1.6**~~ **0** with the app in front (*corrected 2026-12-25*, §2's first bullet); the 1.6 was the client without keep-alive | *derived*; `u` not known |
 | 3 | app away past 30 s | 1.1 × `u` × 0.3 s: **0 to 0.3** | *derived* |
 | 4 | server crash | **not known** (3 s each, with a frame owed) | — |
 | 5 | unreachable family | **not known**; 0 checked | *SC* §0 |

@@ -15,6 +15,9 @@ use wtransport::tls::{rustls::RootCertStore, Sha256Digest};
 
 pub const ALPN: &[u8] = b"wt-pacs/1";
 
+/// Half the 30 s idle timeout both ends default to. `docs/adr/transport-idle-sessions.md` §The native client.
+const KEEP_ALIVE: Duration = Duration::from_secs(15);
+
 /// The receive credit the client grants, in bytes; Chromium's by default. `docs/native/README.md` §8.6.
 pub struct Windows {
     pub stream: u64,
@@ -67,6 +70,7 @@ async fn connect(url: &str, cert_sha256: [u8; 32], windows: &Windows, alpn: &[u8
     let mut transport = quinn::TransportConfig::default();
     transport.stream_receive_window(quinn::VarInt::from_u64(windows.stream)?);
     transport.receive_window(quinn::VarInt::from_u64(windows.connection)?);
+    transport.keep_alive_interval(Some(KEEP_ALIVE));
     let mut config = quinn::ClientConfig::new(Arc::new(quinn::crypto::rustls::QuicClientConfig::try_from(tls)?));
     config.transport_config(Arc::new(transport));
 
@@ -392,6 +396,23 @@ pub(crate) mod tests {
         std::fs::remove_dir_all(&dir).ok();
         assert!(matches!(closed, Ok(quinn::ConnectionError::LocallyClosed)), "the old connection was left open: {closed:?}");
         assert!(new.connection.close_reason().is_none(), "the new connection was closed too");
+    }
+
+    /// **A session outlives a read longer than both idle timeouts, the server unchanged.** Dialled on
+    /// the server's defaults, asked nothing for 35 s (past quinn's 30 s on both ends), then asked a
+    /// frame: the frame comes on the same connection. `docs/adr/transport-idle-sessions.md` §The native client.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_quiet_session_outlives_the_idle_timeout() {
+        let dir = temp_dir("quiet");
+        let (url, hash) = serve(&dir, Path::new(FIXTURE)).await;
+        let windows = Windows::default();
+        let mut session = until_up(|| dial(&url, hash, &windows)).await;
+        tokio::time::sleep(Duration::from_secs(35)).await;
+        let lost = session.connection.close_reason();
+        let asked = session.ask(1).await;
+        let frame = if lost.is_none() && asked.is_ok() { Some(next_frame(&mut session).await.0) } else { None };
+        std::fs::remove_dir_all(&dir).ok();
+        assert_eq!(frame, Some(1), "the quiet session was lost: {lost:?}, {asked:?}");
     }
 
     /// A client offering an ALPN the server does not is refused in the handshake with
