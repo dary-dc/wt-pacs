@@ -178,16 +178,37 @@ against the 1 911 a clean Cubic fill sends (the bytes sent for each byte needed,
 Losses declared a session (the relay drops none on j0, r2, r10): Cubic r2 22 / 1 / 2 (stock / p12 / p12t5/4), r10
 156 / 144 / 35; BBR r2 253 / 1 / 1, r10 3 007 / 1 105 / 993; on loss1 every arm 20–22, the relay's own 1 %.
 
+The smoothed RTT each session ended on (§6 counts it; *added 2026-12-26*, it was not reported), **measured**, by
+[`end_rtt.py`](reordering-on-quinn/end_rtt.py) from rows.tsv ([`end_rtt.txt`](reordering-on-quinn/2026-12-26/end_rtt.txt));
+"−stock" is the arm's end RTT less its controller's `stock` on the same link and round, median (min/max), rounds higher:
+
+| arm | j0 | r2 | r10 | loss1 |
+| --- | ---: | ---: | ---: | ---: |
+| cubic stock | 105 ms | 81 | 81 | 82 |
+| cubic p12 | 105 · −1 (−5/+6), 3/7 | 83 · +2 (+0/+60), 6/7 | 78 · −1 (−6/+4), 2/7 | 82 · +0, 0/7 |
+| cubic p12t5/4 | 106 · +1 (−1/+5), 4/7 | 83 · +2 (+1/+63), 7/7 | 76 · −1 (−9/+0), 0/7 | 82 · +0, 1/7 |
+| bbr stock | 93 | 95 | 71 | 100 |
+| bbr p12 | 94 · +2 (−19/+14), 5/7 | 139 · **+47** (+30/+52), 7/7 | 130 · **+58** (+11/+102), 7/7 | 92 · −8 (−15/+1), 1/7 |
+| bbr p12t5/4 | 95 · +1 (−19/+19), 4/7 | 137 · **+40** (+33/+83), 7/7 | 95 · **+25** (−7/+78), 6/7 | 93 · −4 (−15/+10), 2/7 |
+
+With fewer false losses BBR ends with ~25–60 ms more of round trip on the reordering links, and none on j0 or loss1. Cubic's
+does not move but in two rounds of seven at r2 (+54 to +63, rounds 4 and 5, the ones that filled in ~1 420 ms). Whether BBR's
+higher end RTT is queue held at the relay or a sample taken from reordered acknowledgements, these rows do not attribute:
+the relay's queue was not logged.
+
 * **P1 holds.** A packet threshold of 12 takes Cubic at ±2 ms from 8.79× to 4.19× and no further; the time threshold adds
   nothing there. The rounds are bimodal as §2 found: 1 418 ms when no congestion event was declared, ~6 000 ms when one
   was (min–max 1 418–6 011).
 * **P2 holds.** At ±10 ms the time threshold is what declares: 5/4 cuts Cubic's false losses 144 → 35 and its fill to
   0.46 of `p12`'s; still 10× the clean fill. This answers §2's "what declares them is unattributed" for this fixture.
-* **P3 is refuted at ±10 ms and holds at ±2 ms.** BBR, the release's default, does not care at ±2 ms (1.01×), but at
+* **P3 is refuted at ±10 ms and holds at ±2 ms on time.** BBR, the release's default, fills as fast at ±2 ms (1.01×) but
+  sends 1.16 datagrams for each one needed (1.15–1.19, 7 of 7 rounds; 253 false losses a session), which a packet
+  threshold of 12 takes to 1.01 (*corrected 2026-12-26: was "does not care at ±2 ms", which dropped the bytes*). At
   ±10 ms it takes 2.67× the fill and sends 2.66 datagrams for each one needed; a packet threshold of 12 halves the fill
   (0.51×, 7 of 7 rounds) and the waste (1.60). What still declares ~1 000 losses under `p12t5/4` is not attributed: the
   relay's queue drops were not logged.
-* **P4 holds.** On 1 % true loss every raised arm is within 3 % of its `stock` (3 or 4 of 7 rounds either way): the delay
+* **P4 holds.** On 1 % true loss every raised arm is within 3.5 % of its `stock` (*corrected 2026-12-26: was "3 %";
+  `cubic p12 loss1` is −3.4 %*) (3 or 4 of 7 rounds either way): the delay
   §4 derives (≤ 4.5 ms a loss episode for the packet threshold, RTT/8 more for 5/4) is below this cell's spread.
 
 Fixtures and limits: one round trip (80 ms), one rate (20 Mbit/s), a deep queue (1 500 packets), uniform jitter drawn per
@@ -198,9 +219,12 @@ between these interleaved arms.
 
 ## 8 · Verdict
 
-* **The release (BBR): leave it, provisionally.** Reordering costs BBR nothing at ±2 ms. At ±10 ms per packet it costs
-  2.67× the fill and 2.66× the data, and a fixed `packet_threshold` of 12 halves both at no cost measured on clean or
-  1 % lossy links. No source shows our readers' links reorder that deep: each radio leg delivers in order by default
+* **The release (BBR): leave it, provisionally.** At ±2 ms reordering costs BBR no time but 1.16 sent for each byte
+  needed; at ±10 ms per packet, 2.67× the fill and 2.66 sent for each needed. A fixed `packet_threshold` of 12 takes
+  ±2 ms to 1.01 and halves ±10 ms's fill and waste (1.60), at no cost measured on clean or 1 % lossy links; on the
+  reordering links it costs ~40–60 ms more smoothed RTT at the session's end (§7; queue held or a sampling effect, not
+  attributed) (*corrected 2026-12-26: was "Reordering costs BBR nothing at ±2 ms" and "at no cost measured" without the
+  RTT*). No source shows our readers' links reorder that deep: each radio leg delivers in order by default
   (§3), and Google's 2018 traffic saw none on most connections. The value is ready if CONTROLLER-TESTS' recorded links
   show reordering; quic-go's and Chromium's adaptive thresholds are the shape that pays only when it happens (§4).
 * **Cubic: a threshold cannot recover it; only the undo can, and only for a loss that was spurious.** One false loss in
@@ -222,6 +246,10 @@ handing them up, and the one big public measurement (Google, 2018) found most co
 should be rare for our readers. On the lab relay, with heavy reordering (every packet shaken by up to ±10 ms), the
 release's controller, BBR, took 2.67 times as long to fill and sent 2.66 times the data it needed; telling quinn to wait
 for twelve later packets instead of three halved both, and cost nothing measurable when packets were truly lost. With
-light reordering (±2 ms) BBR did not notice. Cubic, the other controller, is hurt badly by any early loss, real or
+light reordering (±2 ms) BBR filled as fast but sent 16 % more data than needed, resending packets that were only late;
+the raised threshold removed that. The raised threshold has one measured price: on the reordering links BBR ended each
+session with 25 to 60 ms more round trip, whether from data held in a queue or from how the delay was sampled we cannot
+tell from these runs; on clean and truly lossy links it cost nothing. (*Corrected 2026-12-26: the 16 % and the round
+trip were missing.*) Cubic, the other controller, is hurt badly by any early loss, real or
 false (4.2 to 24 times slower here), and no threshold fixes that: only an undo of the slow-down would, and quinn has
 none. Nothing in the product changed; the two settings exist only in the lab build.
