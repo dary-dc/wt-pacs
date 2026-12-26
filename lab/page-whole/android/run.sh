@@ -73,6 +73,15 @@ print(*sorted({int(f[1].split(":")[1], 16) for f in (l.split() for l in sys.stdi
     "$(page /wt/dev-transport.json 'Cookie: key=0\r\n')" "$(upgrade '?ask=fill:0-1')" "$(upgrade '?key=0&ask=fill:0-1')"
 }
 
+# The system's network rules for the app's uid, as JSON lines: its process state and what blocks it (dumpsys netpolicy).
+policy() {
+  local uid
+  uid=$(adb shell "pm list packages -U $PKG" | tr -d '\r' | sed -n 's/.*uid://p')
+  adb shell dumpsys netpolicy | tr -d '\r' > "$OUT/netpolicy.txt"
+  { grep -iE "uid=$uid\b" "$OUT/netpolicy.txt" | head -10 || true; grep -i background "$OUT/netpolicy.txt" | head -10 || true; } |
+    python3 -I -c 'import json, sys; print(json.dumps([l.strip() for l in sys.stdin]))'
+}
+
 row() {
   printf '{"round": %s, "visit": "%s", "udp": "%s", "result": %s, "relay_log": %s}\n' "$1" "$2" "$3" "$4" \
     "$(file relay.log | tail -40 | python3 -I -c 'import json, sys; print(json.dumps(sys.stdin.read().splitlines()))')" >> "$OUT/rows.jsonl"
@@ -88,13 +97,19 @@ visit() {
     fill | on-demand) result=$(wait_for "$name" 420) ;;
     first) result=$(wait_for first 120) ;;
     return)
-      local before back
+      local before back open front home
       before=$(wait_for return 240)
-      local open; open=$(doors)
+      open=$(doors)
+      front=$(policy)
       adb shell input keyevent KEYCODE_HOME
-      sleep 60
+      sleep 30
+      home=$(policy)
+      sleep 30
+      # RETURN_GAP seconds in front before the ask, the reader's look before a first touch; 0 asks at the return itself.
+      if (( ${RETURN_GAP:-0} > 0 )); then adb shell "am start -n $PKG/.MainActivity" > /dev/null; sleep "$RETURN_GAP"; fi
       back=$(ask after)
-      result=$(printf '{"before": %s, "doors": %s, "after": %s}' "$before" "$open" "$back") ;;
+      result=$(printf '{"before": %s, "doors": %s, "gap_s": %s, "policy_front": %s, "policy_home": %s, "after": %s}' \
+        "$before" "$open" "${RETURN_GAP:-0}" "$front" "$home" "$back") ;;
     change)
       adb shell am force-stop "$PKG"; adb shell svc wifi enable; default_is WIFI > /dev/null; start first
       local first off s20 on s40

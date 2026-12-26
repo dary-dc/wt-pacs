@@ -203,6 +203,35 @@ async function aCommandsOwnRedialThatFailsIsLost() {
 }
 await aCommandsOwnRedialThatFailsIsLost();
 
+/** A page's return (`check`) re-dials a session that closed while it was hidden, with nothing owed; an open session is left as it is. */
+async function aReturnRedialsAClosedSession() {
+  let dials = 0;
+  const closed = { at: null };
+  globalThis.fakeTransport = {
+    connect: async () => {
+      dials++;
+      return {
+        requestFrame: () => new Promise(() => {}),
+        stats: () => ({ closed: closed.at, lastByteAt: performance.now() }),
+        fillFrames() {},
+        endStream: async () => {},
+        close() {},
+      };
+    },
+  };
+  const transport = "data:text/javascript,export const TransportSession = globalThis.fakeTransport; // return-redial";
+  await import("./downloader.js?return-redial");
+  await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, survival: { stallMs: 60_000, redialMs: 1, tries: 2 } } } });
+  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  await onmessage({ data: { kind: "check" } });
+  check(dials === 1, `a return with the session open dials nothing (${dials} dials)`);
+  closed.at = { reason: "connection lost: timed out" };
+  await onmessage({ data: { kind: "check" } });
+  await new Promise((r) => setTimeout(r, 10));
+  check(dials === 2, `a return with the session closed re-dials before any ask (${dials} dials)`);
+}
+await aReturnRedialsAClosedSession();
+
 /**
  * A browser holds a dial back after failed ones, longer each time: a deadline that ends each dial unchanged never lets one
  * start, so a server back is never reached. The deadline doubles with each dial it ends, and is its own again once one opens.
