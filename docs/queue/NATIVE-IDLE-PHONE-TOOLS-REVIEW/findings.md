@@ -15,8 +15,8 @@ event (`lab/compose-app/core/src/lib.rs` `events`): no poll between. Shown.
 
 **The charger given back on a failed visit.** The EXIT trap sends `dumpsys battery reset`; bash 5.2 runs it on a non-zero
 exit under `set -e`, on SIGTERM and SIGHUP (checked here), not on SIGKILL. The shipped test's failed visit fails at
-`install`, before that visit's unplug. Added here, not on the branch: `idle_failed_visit_test.sh` (the shipped test plus a
-failure at `am start` and at the radio read, both after the unplug): run 0 → non-zero, the last adb call `battery reset`,
+`install`, before that visit's unplug. Added here, not on the branch: `idle_failed_visit_test.sh` (`HERE=<checkout>/lab/compose-app/android bash idle_failed_visit_test.sh`: the shipped test plus a
+failure at `am start` and at the radio read, both after the unplug): each run non-zero, its last adb call `battery reset`; 12 checks,
 both pass. No visit failed on the emulator; `charger-after.txt` reads `AC powered: true` after the run. Shown, by stub.
 
 ## §Reviews for code

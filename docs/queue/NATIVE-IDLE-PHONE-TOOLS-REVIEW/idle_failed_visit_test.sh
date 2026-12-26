@@ -2,7 +2,7 @@
 # idle.sh against a stub adb, a server already running given by SERVER_URL: no emulator, phone or server.
 #   bash lab/compose-app/android/idle_test.sh
 set -uo pipefail
-HERE="${HERE:?the checkout's lab/compose-app/android}"
+HERE="${HERE:?set HERE to a checkout of lab/compose-app/android}"
 T="$(mktemp -d)" && trap 'rm -rf "$T"' EXIT
 fails=0
 check() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; fails=$((fails + 1)); fi; }
