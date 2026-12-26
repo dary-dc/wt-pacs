@@ -129,6 +129,9 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   and the radio's sleep after a quiet read is a wake's to take off, not a controller's, unless the server sends first; no controller of six has the five properties the needs ask for ([`links-and-needs.md`](links-and-needs.md)).
   From source, quinn 0.11.19's `bbr` keeps the largest inter-ACK sample of the connection's life, never applies its
   pacing rate and moves nothing on a loss (**source**, 2026-12-25, [`controllers-in-code.md`](controllers-in-code.md) §1, §6).
+  The candidate after the release, `cubic-classify-bound` (`lab-levers` only): ×2.0 `cubic-restart`'s rate at 0.1 % random
+  loss, ×1.14 at 1 % (its 2 % bound a round trips on one loss under 50 packets in flight), Cubic at 3 % (**measured**,
+  2026-12-26, relay, 20 Mbit/s, 50 ms, tail drop, [`evidence/candidate-on-a-relay.md`](evidence/candidate-on-a-relay.md)).
   *Decides:* the server's round-trip samples before each loss on real links; the owner, on the
   phone round's rule. *Evidence:* [`../client/evidence/congestion-controller.md`](../client/evidence/congestion-controller.md),
   [`transport-conclusions.md`](transport-conclusions.md) §1, §9 item 2; a real-link protocol on
