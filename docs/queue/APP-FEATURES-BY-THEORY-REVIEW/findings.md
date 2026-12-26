@@ -1,7 +1,7 @@
 # APP-FEATURES-BY-THEORY-REVIEW: findings
 
 Blind review (this session wrote none of the work) of PR 1007, `claude/app-features-by-theory` at `f3249bc90`, page
-`docs/app/evidence/features-by-theory.md`, against its brief in `docs/queue-measure-2026-12-22.md`. Reading only, 2026-12-26 17:40 to 18:30 UTC.
+`docs/app/evidence/features-by-theory.md`, against its brief in `docs/queue-measure-2026-12-22.md`. Reading only, 2026-12-26 17:40 to 18:15 UTC.
 
 ## What was checked, and how
 
@@ -27,7 +27,7 @@ Blind review (this session wrote none of the work) of PR 1007, `claude/app-featu
   * the theory "no" cells of the page alone (choosing, moving, a second network, 0-RTT, memory): labelled *th* with what
     refutes them. Hold as theory.
 * **Twenty cells drawn** by `random.seed(20261226)`, `random.sample` over the 251 cells of the three tables that are not
-  "as ..." (script in this review's session, reproducible from the page at `f3249bc90`): proxy Android [w24]; jump FL;
+  "as ..." (`draw.py` beside this file, run on the page at `f3249bc90`): proxy Android [w24]; jump FL;
   network change CM [p3, p4]; second network A [p7]; computers VA [t14]; memory X [p9, p10]; background 0 [w7b];
   step 0 [w14]; rotation MA [t7]; zoom MA [t3]; hardware decoder 0 [w12]; exact picture CM [t2]; WebRTC iPhone [w23];
   network change SK; picture rotation VA and B (*th*); list X (*th*); cine 0 (*th*); scroll MA "no fling velocity" [t3];
