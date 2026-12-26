@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 15:38 UTC
-heartbeat: 2026-12-26 15:47 UTC
+heartbeat: 2026-12-26 15:52 UTC
 by: E5Maj1eL
-outputs: claude/stale-ack-rtt, fe17ea915
+outputs: claude/stale-ack-rtt, fe17ea915, PR 998
 
 ## Resume
 
+2026-12-26 15:52 UTC: 2026-12-26 15:52 UTC: draft PR 998 open into claude/release-v0; container gate stops at its prerequisite (client/transport/wasm/pkg not built; no wasm-pack here), server tests 196 pass; run 51970457378 building. Next: download it, rounds.py read, §4 of held-ack-rtt.md, design.md line, transport.md line doc, CI gate on PR 998
 2026-12-26 15:47 UTC: 2026-12-26 15:47 UTC: protocol pushed 6e45426a6; run 51970457378 (held-ack-rtt.yml at fe17ea915, jobs both+silent) in progress. Next: gh run download 51970457378 into docs/transport/evidence/held-ack-rtt/, rounds.py read, §4 results, then gate, draft PR into claude/release-v0, line doc transport.md
 2026-12-26 15:43 UTC: 2026-12-26 15:43 UTC: 7a475e62b on claude/stale-ack-rtt: patch held-ack-no-rtt + 2 server tests (mutants killed: no condition 219 ms vs 1.7 ms; always-drop and reversed fail the late-ACK test). Next: pre-register docs/transport/evidence/held-ack-rtt.md, then a CI workflow on this branch running move-after-an-outage's emulator both+silent, patched vs unpatched interleaved
 2026-12-26 15:38 UTC: claimed. Next: the brief.
