@@ -96,6 +96,11 @@ Gesture by gesture, under the owner's rule with today's page:
   owed frames exceed the window (above 2.5 MB a frame, **derived**) or the loop is blocked writing. When it happens the
   dropped ask is **never asked again** by today's page while other bytes arrive (tested: the stall watch counts from the
   last byte), and it keeps one of the four places for the session.
+  That covers a silent drop only (*added 2026-12-26*, ORDER-CLAIMS-CHECK-REVIEW's m3). The wire already has a refusal,
+  `{"op":"frame_error"}` (`docs/WIRE.md`): it ends the ask's waiter, and today's page then fails the frame with `lost`
+  false, withheld for the session, so a server that drops with a word repairs nothing either. A page that took a
+  "superseded" refusal as `lost` would want the frame again after a pause (**theory**, not tested): for LIST-PROPOSAL to
+  weigh against the want's number.
 
 **So the owner's rule does not work as it stands with today's messages**: it is right for the frame asked last and wrong
 for the frames asked before it, which it starves or drops without a word; and in a jump from rest the frame asked first is
