@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 12:16 UTC
-heartbeat: 2026-12-26 12:17 UTC
+heartbeat: 2026-12-26 12:19 UTC
 by: cRydoLZB
-outputs: (none yet)
+outputs: claude/under-page-whole-dial-aside-fix-2-review, 3a43fb1e6
 
 ## Plan
 
@@ -19,6 +19,7 @@ FIX-REVIEW findings. Checked, in order:
 
 ## Resume
 
+2026-12-26 12:19 UTC: Steps 1-4 done by reading (rows recomputed, check's mutant redone: matches check-mutant.txt). Rerun: CI 51946722209 on claude/under-page-whole-dial-aside-fix-2-review 3a43fb1e6 (3 rounds), running. Next: download its artifact, commit rows, findings, result.
 2026-12-26 12:17 UTC: Plan pushed (in 20951cec1, whose message wrongly reads 'SERVER-RESTART-RESET-ON-RELEASE: claim': a local amend slip, the commit holds only this plan). Next: steps 1-4 by reading, then the mutant rerun on claude/under-page-whole-dial-aside-fix-2-review.
 2026-12-26 12:16 UTC: claimed. Next: the brief.
 
