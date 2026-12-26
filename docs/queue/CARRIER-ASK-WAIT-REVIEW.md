@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 01:27 UTC
-heartbeat: 2026-12-26 01:30 UTC
+heartbeat: 2026-12-26 01:32 UTC
 by: ceqzSYto
-outputs: (none yet)
+outputs: docs/queue/CARRIER-ASK-WAIT-REVIEW/findings.md; reviewed claude/ring-fewer-notices 433a54c8c, PR 940
 
 ## Plan
 
@@ -22,3 +22,11 @@ Ends "ready to merge: branch, commit" (not merged) or the fix rows.
 2026-12-26 01:27 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: no blocker; ready to merge: claude/ring-fewer-notices, 433a54c8c (not merged, by the brief). Findings: `docs/queue/CARRIER-ASK-WAIT-REVIEW/findings.md`.
+Fixtures: the committed rows of runs 51866275263, 51868796163, 51869147039 (one ubuntu-24.04 runner, android-36 x86_64 emulator, WebView 162); no time a phone's.
+Rechecked from the rows: page pushed before each run (64dfd1e25 23:46:15 < 23:46:19; 5f37b515c 00:12:09 < 00:12:24); the rerun's 50 visits in the protocol's seeded order, five arms, five rounds, 1 GiB, 20 asks, no failure; stamps.py's output reproduced byte for byte; every carrier ask (600) has each hop 1–6 once inside its window, sums equal to the wait; the table's medians, bounds (11.8, 23.7) and over-25 ms counts recomputed.
+Code: the buffer test and its mutant redone (caught), the stamps' Rust and Python tests mutated (caught); native-client 18, carrier 15, stamps_test 3 pass; comment budget, line-doc size ok.
+Minors m1–m7: in the ring arms 5→6 also holds ring.take and the partial tells, so "hand-overs under 1 ms" is shown for port only (port alone shows the steps, verdict stands); hop 6's table wording; "expected refuted, before the counted run" pushed after it started; the sum check is by construction; the relay's steps are derived from ws's wait; the product's buffer change has no measured effect yet (ASKED-FRAME-STEPS to decide keep or revert); the last two pushes ran no CI.
+Not run: the full gate (no wasm-pack here, not installed; gate.log on the ledger); CI's gate did not run (PR 940's base is not claude/release-v0). The line doc is the producer's branch's, not changed by this review.
+In plain words: the measurement was done as registered and its numbers come out the same when recomputed from the raw data. Its conclusion — the app's plumbing is not what delays a lone frame; the network code receiving it is — holds, with one gap: in the two shared-memory arms a small wait for room in the memory is counted in with the network's time, which the next row can split out.
