@@ -178,6 +178,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | RECONNECT-MOVE-BY-CASE-REVIEW | 12-26 04:10 | RECONNECT-MOVE-BY-CASE done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | QUIET-WIFI-PAGE-KEEPS-ASKS (RECONNECT-MOVE-BY-CASE, 12-26: at a silent Wi-Fi with mobile data up, the page fails its owed frames after six re-dials) | 12-26 08:00 | — | `claude/quiet-wifi-page-keeps-asks` from `claude/release-v0`: `client/transport/downloader.js` and its test; the page arm's silent cell rerun; a draft PR into it | 12-29 12:00 |
 | QUIET-WIFI-PAGE-KEEPS-ASKS-REVIEW | 12-26 08:00 | QUIET-WIFI-PAGE-KEEPS-ASKS done | blind, §Reviews; not merged | 12-29 23:00 |
+| QUIET-WIFI-PAGE-KEEPS-ASKS-FIX (RELEASE-GATHER-12, 12-26: PR 979's own CI is red, six survival clauses of `client/contract/dispatch-rig.ts` still expect the failure it removes) | 12-26 14:30 | — | `claude/quiet-wifi-page-keeps-asks`, on PR 979 | 12-29 12:00 |
+| QUIET-WIFI-PAGE-KEEPS-ASKS-FIX-REVIEW | 12-26 14:30 | QUIET-WIFI-PAGE-KEEPS-ASKS-FIX done | blind, §Reviews; CI's gate on the PR's tip read by its number; not merged | 12-29 23:00 |
 | QUIET-WIFI-SWITCH-CLIENT-REDIAL (RECONNECT-MOVE-BY-CASE, 12-26: `lab/switch-client` neither re-dials nor ends once quinn's idle timeout closes its connection in a fill) | 12-26 08:00 | — | `claude/quiet-wifi-switch-client-redial` from `claude/reconnect-move-by-case`: `lab/switch-client` and its test; the Rust arms' silent cell rerun; a draft PR into it | 12-29 12:00 |
 | QUIET-WIFI-SWITCH-CLIENT-REDIAL-REVIEW | 12-26 08:00 | QUIET-WIFI-SWITCH-CLIENT-REDIAL done | blind, §Reviews; not merged | 12-29 23:00 |
 | QUIET-WIFI-NATIVE-KEEPS-ASKS (QUIET-WIFI-PAGE-KEEPS-ASKS, 12-26: `client/native/src/redial.rs` fails its owed asks after six dials, as the page did) | 12-26 08:00 | — | `claude/quiet-wifi-native-keeps-asks` from `claude/reconnect-move-by-case`: `client/native/src/redial.rs` and its tests; a draft PR into it | 12-29 12:00 |
@@ -11426,6 +11428,14 @@ As §Reviews; also check that the page's arm holds PAGE-DIALS-AT-CHANGE's change
 ### QUIET-WIFI-PAGE-KEEPS-ASKS-REVIEW
 
 As §Reviews; also check the test fails with the failure path restored, and that the rerun's arms are interleaved.
+
+### QUIET-WIFI-PAGE-KEEPS-ASKS-FIX (appended by RELEASE-GATHER-12, 2026-12-26)
+
+*Found:* `gate (product)` is red on `c63ecd139` itself (and on gather 12 with it): over ts and wasm, `whenTheRedialsRunOutWhatWasOwedIsNamed`, `aSessionThatNeverDeliversSpendsTheRedials`, `whenTheRedialsRunOutAnOwedAskIsNamed` and `theRedialsAreGivenBackOnceSpent` (`client/contract/dispatch-rig.ts`) still claim what is owed is named once `tries` re-dials fail. Its review passed it without reading CI. Gather 12 left it out (revert of its merge, `9cd068210`). *Plan:* those clauses state the new contract (owed frames and an owed ask stay owed through failing dials, dialled `redialMs` apart, and arrive once a dial opens); one that no longer has a meaning is removed, named in the PR. The same claim in `client/README.md`, `docs/adr/stream-shape.md` and `docs/transport/evidence/h3-fetch.md` is corrected in place. Each new clause is mutated (the failure path restored). CI's gate green on the tip, by its number.
+
+### QUIET-WIFI-PAGE-KEEPS-ASKS-FIX-REVIEW
+
+As §Reviews; CI read on the tip, and each rewritten clause fails with the failure path restored.
 
 ### QUIET-WIFI-SWITCH-CLIENT-REDIAL (appended by RECONNECT-MOVE-BY-CASE, 2026-12-26)
 
