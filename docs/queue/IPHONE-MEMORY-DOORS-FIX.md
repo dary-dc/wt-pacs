@@ -1,4 +1,4 @@
-state: started
+state: done
 started: 2026-12-26 03:11 UTC
 heartbeat: 2026-12-26 04:40 UTC
 by: pMoX1Vn9
@@ -18,3 +18,12 @@ outputs: claude/iphone-memory-doors, 07dbe8d9d, PR 954
 2026-12-26 03:11 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done on `claude/iphone-memory-doors` at `07dbe8d9d` (PR 954, draft, into `claude/app-docs-gather`); one CI run, 51888871640 at `6445cf61d`.
+B1: P6 and the channel's protocol line and `page` mutant written as a dated amendment, `c3d3f6823`, pushed before the run. P6 holds (*measured*): 1 MiB over the data channel in our worker arrived exact during the held main thread 10 of 10 (26.2: 343–418 ms before the hold's end; 26.5: 207–389 ms); the `page` mutant made it "neither at 1000"; the `native` mutant failed every app-filled read as before.
+M2: the yardstick's 16 copies timed as one interval. P3 restated: by medians the exact arms cost 3.4–9.7× the copy (2.0× at the rounds' extremes), so none within 2×; the copy still takes 1 to 11 ms on a 1 ms clock (limits).
+B2, m2: 51856917321's `memory-doors-27` committed (Xcode 27.3, a timeout row); the iOS 27 account corrected in place, job by job. The launch rows' job (xcode-27 of 51888871640) ran past its step limit and was stopped at 80 min with no artifact, so where the app stops on iOS 27 is unknown and owed, with P1.
+M1: 26.5's page has `webkit.buffers` in all three runs; the app side at the tag read is public only as `addBuffer:name:contentWorld:` (ios 27.0, not answered on 26.x) and otherwise `_addDataSpan:` in an internal header: private, verdict unchanged. m1: P2 labelled derived.
+A miss reported: 26.5's file panel had no `change` in 15 s in this run (passed in the two before); it is the lab's harness, nothing a reader pays, so no fix row.
+Checks: line-doc sizes and comment budget green on a scratch merge onto `claude/app-docs-gather`; `scripts/gate.sh --quick --no-browser --parts lab` OK. Not run: the product and client parts (this container lacks wasm-pack); CI's gate does not run on a PR into this base.
+In plain words: the one door that skips the page's busy thread was predicted beforehand this time and passed every time; the iPhone 27 simulators still give us nothing and we do not know why. No owner decision.
