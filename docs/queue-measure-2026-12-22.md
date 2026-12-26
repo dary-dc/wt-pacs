@@ -1259,6 +1259,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX-REVIEW (appended by UNDER-PAGE-WHOLE-FIX-2, 12-26) | 12-26 01:30 | UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX done | blind, §Reviews; not merged | 12-31 20:00 |
 | UNDER-PAGE-WHOLE-FIX-3 (appended by UNDER-PAGE-WHOLE-FIX-2-REVIEW, 12-26: a session that fails its first asks after its dial waits for the next ask) | 12-26 02:30 | UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX done | `claude/under-page-whole-fix-3` from `claude/under-page-whole-dial-aside`; a draft PR into it | 12-31 20:00 |
 | UNDER-PAGE-WHOLE-FIX-3-REVIEW (appended by UNDER-PAGE-WHOLE-FIX-2-REVIEW, 12-26) | 12-26 02:30 | UNDER-PAGE-WHOLE-FIX-3 done | blind, §Reviews; not merged | 12-31 23:00 |
+| UNDER-PAGE-WHOLE-RESTART-UNHEARD (appended by UNDER-PAGE-WHOLE-FIX-2-REVIEW, 12-26: a server's end unheard held the app's fill 30 s in 2 of 3 rounds) | 12-26 02:30 | — | `claude/under-page-whole-restart-unheard` from `claude/under-page-whole-fix-2`; a draft PR into it | 12-31 20:00 |
+| UNDER-PAGE-WHOLE-RESTART-UNHEARD-REVIEW (appended by UNDER-PAGE-WHOLE-FIX-2-REVIEW, 12-26) | 12-26 02:30 | UNDER-PAGE-WHOLE-RESTART-UNHEARD done | blind, §Reviews; not merged | 12-31 23:00 |
 | UNDER-PAGE-PHONE-KIT (the app-routes session, 12-25: the paint under our page, made ready for the S23) | 12-26 02:00 | — | `claude/under-page-phone-kit` from `claude/paint-under-page-android`; a CI kit, the page's phone plan; a draft PR into it | 12-27 20:00 |
 | UNDER-PAGE-PHONE-KIT-REVIEW | 12-25 14:45 | UNDER-PAGE-PHONE-KIT done | blind, §Reviews; not merged | 12-28 12:00 |
 | LINK-SHARE-OR-PASS (the app-routes session, 12-25: every way to share or pass a frame between a native transport and our page) | 12-25 16:40 | — | `claude/link-share-or-pass` from `claude/app-docs-gather`; one evidence page, reading only; a draft PR into it | 12-27 12:00 |
@@ -9413,6 +9415,14 @@ As §Reviews; also rerun the mutant.
 ### UNDER-PAGE-WHOLE-FIX-3-REVIEW (appended by UNDER-PAGE-WHOLE-FIX-2-REVIEW, 2026-12-26)
 
 As §Reviews; also rerun the mutants, and check every dial of `serve` reaches the loop's head again after its first asks fail.
+
+### UNDER-PAGE-WHOLE-RESTART-UNHEARD (appended by UNDER-PAGE-WHOLE-FIX-2-REVIEW, 2026-12-26)
+
+*Plan.* Found (*measured*, CI 51876047069 at `38d445b2d`, the `ended` visit of `claude/under-page-whole-fix-2` rerun unchanged; rows in `docs/queue/UNDER-PAGE-WHOLE-FIX-2-REVIEW/android-rerun-51876047069-38d445b2d/`): the view's server ended (SIGTERM) and started again at once on the same port; in rounds 2 and 3 the app's view never heard the close and its session ended only on `connection lost: timed out` about 30 s later, the fill whole at 32 s instead of about 4 s (round 1 and the row's own run heard `server stopping` within 0.2 s). Decided first: *why* (the server's side: was the close sent; the client's: was it received, and what the restarted server answers the old connection with), by reading and, if needed, one setup run with the server's log kept; then whether the product's server (`server/`), not only the lab's series server, restarts the same way. *Options, simplest first, once the cause is known.* (1) The server keeps its stateless-reset key across restarts (a key from its configuration), so the restarted process's reset ends the old session at its first packet (*theory*); removes the wait, adds one setting. (2) The close made certain on SIGTERM (sent and drained before exit), if that is the cause. (3) The client's idle timeout shortened while frames are owed, only if (1) and (2) cannot reach the case (a lost path has no reset either). *Checked by:* the `ended` visit, 3 rounds, every round's view ending within 1 s of the server's end, the fill whole within 5 s; mutant: the fix removed, which must hold a round 30 s. Names the simplest form and what it removes. No result is quoted as a phone's.
+
+### UNDER-PAGE-WHOLE-RESTART-UNHEARD-REVIEW (appended by UNDER-PAGE-WHOLE-FIX-2-REVIEW, 2026-12-26)
+
+As §Reviews; also rerun the mutant, and check the cause is shown, not assumed.
 
 ### NATIVE-GAIN-ANDROID (the app-routes session, 2026-12-25)
 

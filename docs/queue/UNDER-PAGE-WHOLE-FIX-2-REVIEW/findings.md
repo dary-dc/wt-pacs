@@ -11,7 +11,22 @@ Brief: as §Reviews; rerun both mutants; check UNDER-PAGE-WHOLE-FIX-REVIEW's B1 
 * **The numbers recomputed** (*measured*, from the committed `rows.jsonl`): `ended` server end at 2 009 / 2 107 / 2 088 ms,
   fill whole at 4 590 / 4 904 / 5 162 ms, nothing failed, the view kept, no `view ended: write FoD` note in any round;
   `dead-ask` end 1 296 ms, fill 5 239 ms, view kept (survived). As the page's table says.
-* **The mutants rerun**: RERUN
+* **The mutants rerun** (*measured*, behaviour only): the same visits, unchanged, from a copy of the workflow triggered by
+  `claude/under-page-whole-fix-2-review` `38d445b2d` (the copy is that commit's only change), CI 51876047069, 3 rounds; one
+  Android 36 emulator on a standard Linux runner, loopback servers, the same 56-frame series; a runner's times, not a phone's.
+  Rows and the verdict (recomputed by `verdict.py` from the rows and shots): [`android-rerun-51876047069-38d445b2d/`](android-rerun-51876047069-38d445b2d/).
+  `unwired` killed at 30 025 ms; `change` 184 / 194 / 183 ms; `whole`, `on-demand` 3 of 3; `opaque`, `drop` killed. `ended`
+  FAILED 3 of 3 by its own clause (no ask met the ended session) and `dead-ask` SURVIVED, as in the row's run: the visit
+  still cannot tell the fix from its mutant. Nothing failed and the view kept in every `ended` round. iOS: IOS.
+* **New in the rerun: the server's end unheard for 30 s** (*measured*, 2 of 3 `ended` rounds). In round 1 and in `dead-ask`
+  the view read `closed by peer: server stopping` 0.2 s after the end and dialled again a second later (fill whole at 3.8 s
+  and 3.6 s), as in all 3 rounds of the row's run. In rounds 2 and 3 the view never heard the close: its session ended
+  on `connection lost: timed out` at 32.1 s and 31.8 s (the end at 1.7 s and 1.8 s), the fill whole only at 32.4 s and
+  32.3 s; the page's 40 asks went into the dead session with no error, so the fix had nothing to catch. Why the close
+  was not heard is not known (the server's log is empty). *Theory*: the server restarted on the same port answers the
+  old connection's packets with a stateless reset the client cannot match (a new process's reset key), so only the
+  30 s idle timeout ends it. A reader pays this at a server restart whose close is lost: a fill held 30 s. Its row is
+  appended (below); it is not this fix's fault.
 * **Nothing outside the brief.** The diff is `whole.rs`'s `serve` and a helper `ask_all`, the Android visit script,
   `drive.js`, `verdict.py`, the mutant's patch, one new workflow and the docs. Option (1), the simplest, is the form built;
   no flag; the exact decoder moved from the session to the series, which removes `exact_decoder` and its three hand-backs.
@@ -42,6 +57,12 @@ A bare `continue` without the pause would spin against a server that accepts and
 * m1. `serve`'s doc comment ("fails an ask … is dialled again at once") and the evidence's *The way* ("a fresh session
   that fails its first asks is dropped the same way") overstate what the loop does at the dial sites until B1 is fixed.
 * m2. UNDER-PAGE-WHOLE-FIX-REVIEW's m1 (the driver's start race) stays open, as the row's result says.
+
+## Appended
+
+* UNDER-PAGE-WHOLE-FIX-3 and its review, for B1 (from `claude/under-page-whole-dial-aside`, after UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX:
+  the same lines).
+* UNDER-PAGE-WHOLE-RESTART-UNHEARD and its review, for the server's end unheard for 30 s.
 
 ## Not a finding
 
