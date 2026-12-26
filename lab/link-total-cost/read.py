@@ -1,5 +1,6 @@
-"""Each visit's processor time a GiB, peak memory and main threads' busy time from its samples, and the verdict against
-the page's own WebTransport: docs/app/evidence/link-total-cost.md §What is read and §The verdict.
+"""Each visit's processor time a GiB, peak memory, and the busy time of the app's UI thread and of the renderers' main
+threads apart, from its samples, and the verdict against the page's own WebTransport:
+docs/app/evidence/link-total-cost.md §What is read and §The verdict.
 
   python3 -I read.py OUT SERIES.sbnd > rows.jsonl 2> verdict.json
   OUT holds device-arms.txt (clk_tck=) and <round>-<arm>-d<decode>/{before,samples}.jsonl and visit.json
@@ -14,7 +15,7 @@ GIB = 1 << 30
 # Within this of the page's own WebTransport, a link is no reason against the route (the brief's 10 %).
 WITHIN = 1.10
 NOT_COUNTED = {"series-server"}
-MAIN_THREADS = {"CrRendererMain"}
+RENDERER_MAIN = {"CrRendererMain"}
 # OkHttp names a WebSocket's reader thread after its URL, and the kernel keeps its last 15 characters: the relay's port.
 RELAY_READER = ":47100"
 
@@ -64,10 +65,13 @@ def spent(start: dict, end: dict) -> dict:
     return out
 
 
-def main_ticks(pid: int, proc: dict, package: str) -> int:
-    """The app's UI thread (its tid is its pid) and every renderer's main thread."""
-    return sum(t for tid, (comm, t) in proc["threads"].items()
-               if (proc["name"] == package and int(tid) == pid) or comm in MAIN_THREADS)
+def ui_thread_ticks(pid: int, proc: dict, package: str) -> int:
+    """The app's UI thread: the app's thread whose tid is its pid."""
+    return proc["threads"].get(str(pid), [None, 0])[1] if proc["name"] == package else 0
+
+
+def renderer_main_ticks(proc: dict) -> int:
+    return sum(t for comm, t in proc["threads"].values() if comm in RENDERER_MAIN)
 
 
 def visit_row(d: Path, clk_tck: int, series_bytes: int, package: str) -> dict:
@@ -76,16 +80,20 @@ def visit_row(d: Path, clk_tck: int, series_bytes: int, package: str) -> dict:
     page = ((visit.get("result") or {}).get("page")) or {}
     before, samples = lines(d / "before.jsonl"), lines(d / "samples.jsonl")
     window = {"visit": spent(ticks_at(before), ticks_at(samples))}
+    window_starts_without_app = False
     if page.get("startedAt") and page.get("endedAt"):
-        window["fills_window"] = spent(ticks_at(samples, page["startedAt"]), ticks_at(samples, page["endedAt"], after=True))
+        start = ticks_at(samples, page["startedAt"])
+        window_starts_without_app = not any(p["name"] == package for p in start.values())
+        window["fills_window"] = spent(start, ticks_at(samples, page["endedAt"], after=True))
     fills = page.get("fills") or []
     exact = page.get("exact") or {}
-    miss = (page.get("error") or (page.get("failed") or 0) > 0 or not fills
+    miss = (page.get("error") or window_starts_without_app or (page.get("failed") or 0) > 0 or not fills
             or any(f["bytes"] != series_bytes for f in fills)
             or any(n.get("false", 0) > 0 for n in exact.values()))
     row = {"round": int(round_), "arm": arm, "decode": decode == "d1", "order": visit.get("order"), "visit_s": visit.get("visit_s"),
            "bytes": page.get("bytes"), "fills": len(fills), "fill_ms": [f["ms"] for f in fills], "exact": exact,
-           "miss": bool(miss), "error": page.get("error"), "failed": page.get("failed")}
+           "miss": bool(miss), "error": page.get("error"), "failed": page.get("failed"),
+           "window_starts_without_app": window_starts_without_app}
     gib = (page.get("bytes") or 0) / GIB
     for name, procs in window.items():
         counted = {pid: p for pid, p in procs.items() if p["name"] not in NOT_COUNTED}
@@ -93,7 +101,8 @@ def visit_row(d: Path, clk_tck: int, series_bytes: int, package: str) -> dict:
         row[name] = {
             "cpu_s": round(s, 2),
             "cpu_s_per_gib": round(s / gib, 3) if gib else None,
-            "main_s": round(sum(main_ticks(pid, p, package) for pid, p in counted.items()) / clk_tck, 2),
+            "ui_thread_s": round(sum(ui_thread_ticks(pid, p, package) for pid, p in counted.items()) / clk_tck, 2),
+            "renderer_main_s": round(sum(renderer_main_ticks(p) for p in counted.values()) / clk_tck, 2),
             "by_process": {p["name"]: round(p["ticks"] / clk_tck, 2) for p in procs.values()},
             "relay_reader_s": round(sum(t for p in counted.values() for c, t in p["threads"].values() if RELAY_READER in c) / clk_tck, 2),
         }
@@ -121,7 +130,8 @@ def verdict(rows: list) -> dict:
                     "cpu_s_per_gib": round(statistics.median([r[window]["cpu_s_per_gib"] for r in mine]), 3) if mine else None,
                     "ratio": round(statistics.median(ratios), 3) if ratios else None,
                     "ratio_range": [round(min(ratios), 3), round(max(ratios), 3)] if ratios else None,
-                    "main_s_per_gib": round(statistics.median([r[window]["main_s"] / (r["bytes"] / GIB) for r in mine]), 3) if mine else None,
+                    **{f"{thread}_per_gib": round(statistics.median([r[window][thread] / (r["bytes"] / GIB) for r in mine]), 3) if mine else None
+                       for thread in ("ui_thread_s", "renderer_main_s")},
                 }
             out[k]["within"] = out[k]["fills_window"]["ratio"] <= WITHIN if out[k]["fills_window"]["ratio"] else None
             out[k]["peak_pss_mib"] = statistics.median([r["peak_pss_mib"] for r in mine if r["peak_pss_mib"] is not None] or [0])
