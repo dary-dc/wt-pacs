@@ -54,7 +54,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   second fix (2026-12-26): `claude/under-page-whole-fix-2` (draft PR 947), a failed ask dials again; shown by reading, its
   mutant not caught (CI 51870236459); owed: its blind review. Dials beside the view's loop (2026-12-26):
   `claude/under-page-whole-dial-aside` (draft PR 953 into `claude/under-page-whole-fix-2`), a dial to an unanswering
-  server holds no step (CI 51886361273, its mutant killed); owed: its blind review, iOS.
+  server holds no step, each step asking an unheld slice (CI 51941100638, its mutant killed 3 of 3); owed: its review, iOS.
 * **The app shell probe** (`lab/devices/app-shell-probe/`, #584 in #601): isolation, a streamed app response and every
   local link timed against the local link study's §5 checks. On an Android 16 emulator in CI, behaviour only (#618,
   [`app-shell-emulator.md`](../native/evidence/app-shell-emulator.md)): the echo now binds `127.0.0.1`; the first two

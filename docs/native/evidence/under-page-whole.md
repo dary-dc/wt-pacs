@@ -417,3 +417,37 @@ round's `exact-down`, from its own build, so fix and mutant interleave; 3 rounds
 lands none (the jump did not reach unheld slices) or fails another check, or if a mutant survives. *The check's own
 mutant* (by reading the counted run's rows and the earlier ones, no CI): with `landedDuringDial` dropped from `ok`, the
 verdict passes CI 51886361273's round 1, where nothing landed; with it, that round fails.
+
+**Results** (*measured*, behaviour only), CI 51941100638 at `e250c7723`, 3 rounds, fix and mutant interleaved each round;
+protocol pushed at `5983378bf`, before it. Rows: [`under-page-whole/android-dialaside-fix2-run-51941100638-e250c7723/`](under-page-whole/android-dialaside-fix2-run-51941100638-e250c7723/).
+Fixtures and their limits as §A dial that cannot end: 56 frames, one Android 36 emulator on a standard Linux runner,
+loopback servers; a runner's times, never a phone's.
+
+| Android visit | steps after the press (slices 27–31 of 56), key to settle | view frames landed during the dial | lossless frame failed, after the exact server's end | verdict |
+| --- | --- | --- | --- | --- |
+| `exact-down`, round 1 | 1.11, 1.01, 1.01, 1.00, 1.01 s | 5 (26–30) | `handshake: timed out`, 32.9 s | passed |
+| `dial-awaited`, round 1 | **30.10**, 1.01, 1.01, 1.00, 0.92 s | 0 | the same, 32.9 s | **killed** |
+| `exact-down`, round 2 | 1.01, 1.01, 1.01, 0.91, 1.00 s | 5 (26–30) | the same, 32.8 s | passed |
+| `dial-awaited`, round 2 | **30.08**, 1.01, 1.01, 0.91, 1.00 s | 0 | the same, 32.9 s | **killed** |
+| `exact-down`, round 3 | 1.01, 0.91, 1.01, 1.00, 1.01 s | 5 (26–30) | the same, 32.9 s | passed |
+| `dial-awaited`, round 3 | **30.09**, 1.02, 1.01, 1.01, 1.01 s | 0 | the same, 32.9 s | **killed** |
+
+**The prediction holds**, each part: every `exact-down` round landed the five steps' slices while the exact dial was in
+flight and passed; every mutant held `after-1` about 30 s, landed nothing in that time, and was killed by both checks.
+In each visit only the lossless frame failed. *The check's own mutant* (`check-mutant.txt` in the rows): with
+`landedDuringDial` in `ok`, CI 51886361273's round 1 of `exact-down` fails (nothing landed); with it dropped, that round
+passes and the rerun's mutant of CI 51936652419 would survive. The other visits as before and not this change's:
+`whole`, `on-demand`, `change` passed 3 of 3; `opaque`, `drop` and this time `unwired` killed; `ended` failed 3 of 3 and
+`dead-ask` survived, as §An ask on an ended session.
+
+**Verdict** (scope as above; it replaces the withdrawn one): a dial to a server that does not answer no longer holds
+the view's loop: steps that ask the view for new slices are served in about 1 s while it waits, and the visit now tells
+the fix from the dial awaited in the loop every time (3 of 3). *Not shown*: iOS (no run, the same `whole.rs`); the
+view's own dial against an unanswering server.
+
+**For the owner, in plain words.** The earlier test of this fix could pass without testing anything: after the
+lossless press it stepped onto slices the app already had, which need no connection at all. Now the test first goes
+back to a part of the series no earlier gesture had loaded, so each step after the press has to fetch a new slice
+while the lossless connection is stuck. With the fix, all five new slices arrived in about a second each, three runs
+out of three; with the old behaviour put back, the first step froze for 30 seconds and nothing arrived, three runs out
+of three. The test now tells the two apart every time, not by luck.
