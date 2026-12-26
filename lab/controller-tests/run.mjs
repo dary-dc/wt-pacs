@@ -5,7 +5,7 @@
 //     CELLS=J,P RUNS=6 OUT=rows.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/controller-tests/run.mjs
 //   CANDIDATE_BIN=<a lab-levers series-server from claude/controller-candidate> adds arm Q.
 import { spawn } from "node:child_process";
-import { appendFileSync, mkdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { readTally } from "./tally.mjs";
@@ -53,7 +53,6 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 
 const meta = JSON.parse(readFileSync(path.join(DIR, `${ID}.metadata.json`)));
 const EXACT = meta.exactSeries, N = meta.frameCount;
-const NEEDED = statSync(path.join(DIR, `${ID}.sbnd`)).size;
 
 const kids = [];
 const run = (cmd, args, log) => {
@@ -87,15 +86,18 @@ const host = run("taskset", ["-c", "0-2", "python3", "server/dev-server.py", "--
   "--transport", path.join(RUN, "transport.json"), "--exact-metadata", path.join(DIR, `${EXACT}.metadata.json`)], path.join(RUN, "host.log"));
 await Promise.all([...servers.map((s) => ready(s, /transport=/)), ready(host, /port=8765/)]);
 
-/** The view worker's events as the page hears them, on the page's clock. */
+/** The view worker's events as the page hears them, on the page's clock; its telemetry reply kept apart. */
 function watch() {
   globalThis.__events = [];
   const d = Object.getOwnPropertyDescriptor(Worker.prototype, "onmessage");
   Object.defineProperty(Worker.prototype, "onmessage", {
     get() { return d.get.call(this); },
     set(fn) {
+      const worker = this;
       d.set.call(this, fn && function (e) {
         const m = e.data;
+        if (m?.kind === "event") globalThis.__view = worker;
+        if (m?.id === 1e9) return void (globalThis.__telemetry = m);
         if (m?.kind === "event" && m.type !== "renderer") globalThis.__events.push({ t: performance.now(), type: m.type, i: m.i, exact: m.exact, fillMs: m.fillMs, scope: m.scope, reason: m.reason });
         return fn.call(this, e);
       });
@@ -115,7 +117,7 @@ async function visit(arm, link, cell, seed) {
   relay.stderr.on("data", (d) => (tally += d));
   await ready(relay, /READY/);
   const browser = await chromium.launch();
-  const row = { arm, link, cell, id: ID, needed: NEEDED };
+  const row = { arm, link, cell, id: ID };
   const c = CELLS[cell];
   try {
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
@@ -155,6 +157,15 @@ async function visit(arm, link, cell, seed) {
       if (x.error) throw new Error(x.error);
       row.afterPauseMs = x.t - t0;
     }
+    await page.waitForTimeout(500);
+    const tel = await page.evaluate(async () => {
+      globalThis.__view.postMessage({ kind: "telemetry", id: 1e9 });
+      for (let k = 0; k < 500 && !globalThis.__telemetry; k++) await new Promise((ok) => setTimeout(ok, 10));
+      const m = globalThis.__telemetry;
+      const v = m?.value ?? m?.result ?? m;
+      return v && { arrivals: v.arrivals, total: v.total, have: v.have };
+    });
+    Object.assign(row, tel ?? {});
   } catch (e) {
     row.error = e.message.split("\n")[0];
   } finally {
@@ -178,7 +189,7 @@ for (let k = FIRST; k < FIRST + RUNS; k++) {
       const row = { round: k, prev, seed, t: new Date().toISOString(), ...(await visit(arm, link, PLAN[link], seed)) };
       appendFileSync(OUT, JSON.stringify(row) + "\n");
       const q = row.link_tally;
-      process.stderr.write(`${k} ${link} ${PLAN[link]} ${arm}: jump ${row.jumpMs?.toFixed?.(0)} fill ${row.fillMs?.toFixed?.(0)} pause ${row.afterPauseMs?.toFixed?.(0)} sent/needed ${q ? (q.sentBytes / NEEDED).toFixed(2) : "?"} q99 ${q?.queueP99Ms} ${row.void ? "VOID " : ""}${row.error ?? ""}\n`);
+      process.stderr.write(`${k} ${link} ${PLAN[link]} ${arm}: jump ${row.jumpMs?.toFixed?.(0)} fill ${row.fillMs?.toFixed?.(0)} pause ${row.afterPauseMs?.toFixed?.(0)} sent/needed ${q && row.arrivals ? (q.sentBytes / row.arrivals.bytes).toFixed(2) : "?"} q99 ${q?.queueP99Ms} ${row.void ? "VOID " : ""}${row.error ?? ""}\n`);
       prev = arm;
     }
   }

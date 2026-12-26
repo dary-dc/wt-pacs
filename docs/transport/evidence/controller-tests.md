@@ -45,8 +45,8 @@ that frame shown; then the fill (the controller's `fillMs`, the view held whole)
 the radio's 11.5 s tail), then the exact frame of the slice on view (`l`): the wait after a pause is the key to that
 frame shown exact. **F**: the fill alone. Every visit also reads, from the relay's exit tally (`lab/controller-tests/tally.mjs`):
 **bytes sent ÷ bytes needed**, the server-to-client bytes offered to the link (delivered, and lost, overflowed or
-dropped, at the delivered packets' mean size, D) over the view series' `.sbnd` bytes, so ~1.0x is the floor plus
-QUIC's framing and, in P, the exact frame; and **the bottleneck's queue**, the server-to-client sojourn p50 and p99 over
+dropped, at the delivered packets' mean size, D) over the frame bytes the viewer received whole (its telemetry's
+`arrivals.bytes`), so the floor is QUIC's and WebTransport's framing; and **the bottleneck's queue**, the server-to-client sojourn p50 and p99 over
 the visit.
 
 **Order.** Six rounds. In round k the links run in `lab/order.mjs`'s order for k, and within a link the arms in its
@@ -61,6 +61,10 @@ carries there is the controller's own rate (predicted 17.3 and 5.5 Mbit/s, D bel
 50 Mbit/s shows as `VOID`. K2's 0.01 % cell (predicted 54.7 Mbit/s, S) is past the ceiling and is not run. Times are
 compared between arms interleaved on this machine only; none is a phone's.
 
+*Amended 2026-12-26 before the first counted run, after an uncounted pilot of six visits (DEEP18, R1, R1I): the
+denominator of bytes ÷ needed was the view series' whole `.sbnd`; the view fills a window of frames (10 to 16 here), not
+the series, so it is the frames received; the deep-buffer theory's fill size follows. Nothing else changed.*
+
 ## Predictions, and what refutes each
 
 From the decision's §6, as written there; figures scaled to this series where they are a rate.
@@ -71,7 +75,7 @@ From the decision's §6, as written there; figures scaled to this series where t
 * **K1, DEEP18.** *Predicts (M, AB/A on file):* `C` slower, its fill after the jump ×1.5–1.7 and its jump ×2.6–3.7
   `B`'s. *Refuted by:* a fill ratio under ×1.2 or above ×2.0.
 * **K1, recorded deep buffers (R1D, R2D).** The same pair (fill, jump; `C` over `B`) read and named. *Theory:* a 725 ms
-  buffer at ~7.5 Mbit/s holds ~0.68 MB, about a seventh of this fill, so `C`'s loss-driven cut comes within the fill as
+  buffer at ~7.5 Mbit/s holds ~0.68 MB, about a ninth of the ~6 MB a jump's fill receives here, so `C`'s loss-driven cut comes within the fill as
   on DEEP18 and the ratios fall on DEEP18's side; not a registered refutation.
 * **K2 (K01, K1, `C`).** *Predicts (D):* the fill takes the view's bytes × 8 at 17.3 Mbit/s (0.1 %) and at 5.5 Mbit/s
   (1 %), Cubic's Reno-friendly rate on the cellular median (`controllers.md` §CUBIC), within ±25 %. *Refuted by:* `C`'s
