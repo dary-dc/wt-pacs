@@ -30,7 +30,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   the contract's `aCutIsTheSessionsLossOnlyAtItsEnd` and a downloader test; the trial's app carrier fixed on
   `claude/truncated-frame-owed-port` (`6204ea562`); the port's change visit rerun on `claude/truncated-frame-owed-run`.
 
-* **On 16 KB pages** (2026-12-26, draft #983): `lab/devices/aligned_16k.py` before install; run 51939733116 reads every library aligned.
+* **On 16 KB pages** (12-26, #983): `lab/devices/aligned_16k.py` before install; run 51939733116 reads every library aligned.
 * **Android's shared memory read in place** (2026-12-25, `claude/link-ring-lean`, draft #910 into `claude/app-docs-gather`): the
   shell's Rust QUIC client writes each frame where the page reads it, one copy (the decoder's) after QUIC
   ([`../native/evidence/shared-memory-one-copy.md`](../native/evidence/shared-memory-one-copy.md)). Its review's fixes
