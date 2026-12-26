@@ -22,18 +22,19 @@ openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout "$OUT
 HASH="$(openssl x509 -in "$OUT/host/cert.pem" -outform DER | openssl dgst -sha256 | awk '{print $NF}')"
 declare -A SERVED SERVED_BY
 trap 'kill "${SERVED[@]}" 2>/dev/null || true' EXIT
+# serve_series NAME PORT --series SBND | --root DIR [BIN]
 serve_series() {
-  local name=$1 sbnd=$2 port=$3 bin=${4:-$ROOT/target/release/series-server}
+  local name=$1 port=$2 bin=${5:-$ROOT/target/release/series-server}
   [[ ! -f $OUT/host/$name.out ]] || cat "$OUT/host/$name.out" >>"$OUT/host/$name.ended.out"
   SERVED_BY[$name]=$bin
   echo "# process ${STEM:-start} $(date +%s%3N)" >"$OUT/host/$name.out"
-  NO_COLOR=1 RUST_LOG=quinn_proto::endpoint=debug "$bin" --port "$port" --series "$sbnd" --raw-quic --cert-pem "$OUT/host/cert.pem" \
+  NO_COLOR=1 RUST_LOG=quinn_proto::endpoint=debug "$bin" --port "$port" "$3" "$4" --raw-quic --cert-pem "$OUT/host/cert.pem" \
     --key-pem "$OUT/host/key.pem" >>"$OUT/host/$name.out" 2>>"$OUT/host/$name.log" &
   SERVED[$name]=$!
   until grep -q '^cert_sha256=' "$OUT/host/$name.out"; do kill -0 "${SERVED[$name]}" || { cat "$OUT/host/$name.log"; exit 1; }; sleep 0.2; done
 }
-serve_series view "$VIEW" "$VIEW_PORT"
-serve_series exact "$EXACT" "$EXACT_PORT"
+serve_series view "$VIEW_PORT" --series "$VIEW"
+serve_series exact "$EXACT_PORT" --series "$EXACT"
 EXACT_ID="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["exactSeries"])' "$VIEW_META")"
 SITE="$OUT/site"
 "$HERE/../whole/site.sh" "$REV" "$SITE" "$VIEW_META" "$EXACT_ID" "$EXACT_META" "https://$WT_HOST:$VIEW_PORT/" "$HASH"
@@ -97,19 +98,20 @@ default_network() {
 # `change` and its mutant `unwired`: Wi-Fi off once the first frame has landed, on again after the gestures. `ended` and its
 # mutant `dead-ask`: the view's server ended (SIGTERM) once the first frame has landed and started again at once. `exact-down`
 # and its mutant `dial-awaited` (each round): the exact series' server ended before the lossless press, started again at the next visit.
+# `refused` and its mutant `wait-on-writes` (refused_visit): a view server with no series, which accepts each session and closes it.
 visit() {
   local round=$1 name=$2 page=$3 before back change=null start=$(date +%s)
   shift 3
   local stem="$LABEL-$round-$name"
   STEM=$stem
-  kill -0 "${SERVED[exact]}" 2>/dev/null || serve_series exact "$EXACT" "$EXACT_PORT"
+  kill -0 "${SERVED[exact]}" 2>/dev/null || serve_series exact "$EXACT_PORT" --series "$EXACT"
   adb shell svc wifi enable
   adb shell am force-stop "$PKG"
   local by="$ROOT/target/release/series-server"
   [[ $name != unkeyed-* ]] || by=${UNKEYED:?}
   if [[ -n ${VISITS:-} || ${SERVED_BY[view]} != "$by" ]]; then
     kill -TERM "${SERVED[view]}" && wait "${SERVED[view]}" || true
-    serve_series view "$VIEW" "$VIEW_PORT" "$by"
+    serve_series view "$VIEW_PORT" --series "$VIEW" "$by"
   fi
   clear_dialogs
   adb shell run-as "$PKG" sh -c "'rm -f files/*'" || true
@@ -130,7 +132,7 @@ visit() {
     at=$(adb shell date +%s%3N | tr -d '\r')
     kill "-$([[ $name == *killed* ]] && echo KILL || echo TERM)" "${SERVED[view]}" && wait "${SERVED[view]}" || true
     [[ $name != *-gap ]] || sleep 2
-    STEM="$stem restarted" serve_series view "$VIEW" "$VIEW_PORT" "${SERVED_BY[view]}"
+    STEM="$stem restarted" serve_series view "$VIEW_PORT" --series "$VIEW" "${SERVED_BY[view]}"
     up=$(adb shell date +%s%3N | tr -d '\r')
     change=$(printf '{"filling": %s, "serverEndMs": %s, "serverUpMs": %s}' "$filling" "$at" "$up")
   elif [[ $name == exact-down || $name == dial-awaited ]]; then
@@ -164,6 +166,27 @@ visit() {
   echo "$stem: $(head -c 160 <<<"$before")"
 }
 
+refused_visit() {
+  local round=$1 name=$2 start=$(date +%s) got
+  STEM="$LABEL-$round-$name"
+  kill -TERM "${SERVED[view]}" && wait "${SERVED[view]}" || true
+  mkdir -p "$OUT/host/no-series"
+  serve_series view "$VIEW_PORT" --root "$OUT/host/no-series"
+  adb shell am force-stop "$PKG"
+  clear_dialogs
+  adb shell run-as "$PKG" sh -c "'rm -f files/*'" || true
+  adb logcat -c || true
+  adb shell "am start -W -n $PKG/.WholeActivity --es page '&refused=1' --es wtExact https://$WT_HOST:$EXACT_PORT/" >/dev/null
+  got=$(wait_for refused 60)
+  adb logcat -d >"$OUT/logs/$STEM.logcat" 2>&1 || true
+  adb shell am force-stop "$PKG"
+  kill -TERM "${SERVED[view]}" && wait "${SERVED[view]}" || true
+  serve_series view "$VIEW_PORT" --series "$VIEW"
+  printf '{"system": "android", "runtime": "%s", "round": %s, "visit": "%s", "args": "", "start": %s, "end": %s, "refused": %s}\n' \
+    "$LABEL" "$round" "$name" "$start" "$(date +%s)" "$got" >>"$OUT/rows.jsonl"
+  echo "$STEM: $(head -c 160 <<<"$got")"
+}
+
 if [[ -n ${VISITS:-} ]]; then
   for round in $(seq "$ROUNDS"); do
     order=$(python3 -c 'import random, sys; v = sys.argv[2:]; random.Random(sys.argv[1]).shuffle(v); print(*v)' "restart-$round" $VISITS)
@@ -180,6 +203,7 @@ else
     adb install -r "$OUT/build/dial-awaited.apk" >/dev/null
     visit "$round" dial-awaited "&preset=on-demand&exactdown=1"
     adb install -r "$OUT/build/fix.apk" >/dev/null
+    refused_visit "$round" refused
     if [[ $round == 1 ]]; then
       visit "$round" opaque "" --ez opaque true
       visit "$round" drop "" --ei drop 3
@@ -190,6 +214,10 @@ else
   install_app
   visit 1 dead-ask "&ended=1"
   git -C "$ROOT" apply -R "$HERE/../whole/dead-ask.patch"
+  git -C "$ROOT" apply "$HERE/../whole/wait-on-writes.patch"
+  install_app
+  refused_visit 1 wait-on-writes
+  git -C "$ROOT" apply -R "$HERE/../whole/wait-on-writes.patch"
 fi
 cp "$SITE/index.diff" "$SITE.files" "$OUT/" 2>/dev/null || true
 status=0

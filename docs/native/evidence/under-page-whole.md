@@ -459,6 +459,10 @@ of three. The test now tells the two apart every time, not by luck.
 pause, so a server that accepts and closes is dialled in a loop; and the exact series' frames asked of it were kept
 and asked again, where a failed dial fails them. Yes: the two are one failure. No: nothing changes.
 
+*Corrected 2026-12-26* (§A server that accepts and closes): the 1 s wait below covers a close that arrives **before**
+the first write only. A close after it, the common case (the first writes land in quinn's send buffer), still left
+the wait at zero, so such a server was still dialled in a loop, view and exact series both; that section's fix closes it.
+
 **The way** (`whole.rs`). Each dial branch of the `select!` opens its session in one step, the dial and its first asks;
 its one `Err` arm is the failed dial's: the view notes `view dial failed`, and its next dial waits 1 s (`dial_aside` now
 waits before it dials, not after it fails; a network change dials at once); the exact series fails the frames asked.
@@ -578,3 +582,62 @@ lossless server is down, a restarted server is noticed within about a second, an
 still caught. The one-second ping changes one thing you will see in logs: the connection no longer closes itself 30
 seconds after the study has loaded. Its price (about 73 bytes a second while a view is open) and whether to use 1 s or
 another PR's 15 s is your choice.
+
+## A server that accepts and closes (2026-12-26)
+
+**Decision.** Is a server that accepts each session and then closes it dialled at handshake rate? At `797112c8f`
+(*theory*, from the code) yes: a session whose first writes succeed set the view's wait to zero, and its end sent the
+loop's head to dial again at once while frames were owed; the exact series' dial never waited. The product's server is
+such a server for a series it cannot find (`server/src/transport/server.rs`, a refusal after the accept; a raw QUIC
+session under `--root` names none). Yes: the wait is reset by what proves the server serves. No: nothing changes.
+
+**The way** (`whole.rs`). Every dial, view and exact series, sets its next dial's wait to 1 s (`REDIAL_WAIT`); a frame
+landed on that session, or a network change, sets it back to zero. A session that ends having landed nothing then waits
+as a failed dial does; one that landed frames, or a network change, dials at once as before. The `Ok`/`Err` pair of
+waits goes: one assignment per dial, no new state but the exact series' wait.
+
+**Protocol** (pre-registered here, before the first counted run). CI `under-page-whole-accept-close.yml` on
+`claude/under-page-whole-accept-close`, a copy of `under-page-whole-fix-3.yml` with only its name, branch and artifact
+changed; §A dial that cannot end's visits, mutants and fixtures, 3 rounds, plus one visit a round, `refused`: the view's
+server restarted as `--root` over an empty folder (every raw session accepted, then closed with a bad series name), the
+app started, the page marking `refused` 12 s after it loads, the view's server restored after. Its check
+(`verdict.py`): the `view dialled` notes within the first 10 s of `serve`, at least 1 and **at most 11**, no frame
+landed, the window covered. Its mutant `wait-on-writes` (`wait-on-writes.patch`, the wait zeroed again when the first
+writes succeed), round 1: killed when the window is covered and it dialled more than 11 times. **Prediction**
+(*theory*): `refused` 3 of 3 with about 10 dials (one at 0, then one each 1 s and a handshake); the mutant killed with
+hundreds; every other visit's verdict as at `1ef30245d`. Refuted if `refused` dials more than 11 times, the mutant
+survives, or a visit that passed there fails on what it checks. The notes say which path each dial took: `view ended`
+(the close after the first writes, this fix's path) or `view dial failed` (the close before them, §A session that
+fails its first asks'); a mutant that survives with only the latter did not reach the path.
+
+**Results** (*measured*, behaviour only), CI 51957149569 at `2fd45af2b` (the code `0d3521e92`'s), 3 rounds; protocol
+pushed at `0d3521e92`, before it. Rows: [`under-page-whole/android-accept-close-run-51957149569-2fd45af2b/`](under-page-whole/android-accept-close-run-51957149569-2fd45af2b/).
+Fixtures and their limits as §Results: the same series (56 frames), one Android 36 emulator on a standard Linux runner,
+loopback servers; a runner's times, never a phone's. The run's job ended failed on the verdict's exit, as every run before
+(`ended`, `dead-ask` below).
+
+| Android visit | at `1ef30245d` | here |
+| --- | --- | --- |
+| `refused` (new) | — | 3 of 3: 10 dials in 10 s each round, about 1.005 s apart (first at 5–21 ms), all `view ended` (closed after the first writes), none `view dial failed`, no frame landed |
+| `wait-on-writes` (mutant, new) | — | killed: 2 037 dials in 10 s, 2–10 ms apart, all `view ended` |
+| `whole`, `on-demand`, `exact-down` | 3 of 3 | 3 of 3 |
+| `change` | 2 of 3 | 3 of 3 (Wi-Fi off inside each fill) |
+| `ended` | failed 3 of 3, no ask met the ended session | the same; round 3 the close unheard, fill whole at 32 s on the idle timeout |
+| `opaque`, `drop`, `dial-awaited` (mutants) | killed | killed |
+| `unwired` (mutant) | killed | survived, Wi-Fi off inside the fill (1.52 s, fill whole at 2.21 s, longest gap 0.34 s): as at the review's rerun, its kill is by chance |
+| `dead-ask` (mutant) | survived | the same |
+
+**The prediction holds.** Every close was heard after the first writes, so each dial took this fix's path and none the
+older one's; the fix dials once a second, the mutant at handshake rate, two hundred times as often. No visit that passed
+at `1ef30245d` failed; `unwired`'s survival is the timing the review found (m3), not this code's (it sends no network news).
+
+**Verdict** (scope as above): a server that accepts each session and closes it is dialled once a second, not in a spin,
+by the view; the exact series takes the same wait by the same code, *by reading*, no visit refusing its series. *Not
+shown*: iOS (no run, the same `whole.rs`); the 1 s on a phone.
+
+**For the owner, in plain words.** When our server cannot find the series a reader asked for, it accepts the connection
+and hangs up. The app used to call straight back, a couple of hundred times a second, for as long as it was waiting on
+pictures: a waste of battery and of the server's time. Now it waits a second before calling again unless the last
+connection actually delivered something. On the emulator, against such a server, the app called 10 times in 10 seconds;
+the old behaviour, put back on purpose, called over 2 000 times. Nothing else in the emulator check changed.
+

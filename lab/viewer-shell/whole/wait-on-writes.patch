@@ -1,0 +1,11 @@
+--- a/lab/app-painter/src/whole.rs
++++ b/lab/app-painter/src/whole.rs
+@@ -343,7 +343,7 @@
+                     }?;
+                     anyhow::Ok(s)
+                 }.await;
+-                view_wait = REDIAL_WAIT;
++                view_wait = if opened.is_ok() { Duration::ZERO } else { REDIAL_WAIT };
+                 vs = match opened {
+                     Ok(s) => Some(s),
+                     Err(e) => {
