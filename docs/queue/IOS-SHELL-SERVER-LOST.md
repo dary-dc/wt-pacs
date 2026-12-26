@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 12:10 UTC
-heartbeat: 2026-12-26 12:23 UTC
+heartbeat: 2026-12-26 12:43 UTC
 by: oqEeAfMW
-outputs: claude/ios-shell-server-lost 2ca409ece, PR 989
+outputs: claude/ios-shell-server-lost edb10b233, PR 989
 
 ## Resume
 
+2026-12-26 12:43 UTC: run 51945886097 (ROUNDS=1) did not meet the loss: server alive after every visit, 4 checks 56/56 exact, rows at 5b on branch; edb10b233 ROUNDS=3, run 51949416540 running; next: its artifact to docs/native/evidence/viewer-without-socket/ios-51949416540-edb10b233/, read served.log/server.out, write the evidence section
 2026-12-26 12:23 UTC: CI run 51945886097 running (series then ios); gate here stops at prerequisites: no wasm-pack, not installed by rule; next: read the run's artifact ios-shell-server-lost
 2026-12-26 12:12 UTC: draft PR 989 into claude/app-client-without-webtransport; CI run 51945886097 running, gate running locally; next: download artifact ios-shell-server-lost of run 51945886097, read host/served.log and server.out
 2026-12-26 12:11 UTC: 2ca409ece pushed: run.sh logs served state per visit, workflow ios-shell-server-lost keeps server.out; next: read its CI run (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/ios-shell-server-lost), commit rows to docs/native/evidence/viewer-without-socket/ios-<run>-<sha>/
