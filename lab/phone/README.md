@@ -234,7 +234,7 @@ pairs putting each first once, the order from `--seed`; one warm-up of each. Eve
 
 ### Sitting C's facts, `link_facts.py`
 
-The restated sitting C (`docs/queue/PHONE-SITTING-C.md` on `claude/work-ledger`, the pre-registration) reads three facts
+The restated sitting C (`claude/work-ledger:docs/queue/PHONE-SITTING-C.md` at `0d4f8a311`, the pre-registration) reads three facts
 at one `cubic-restart` server, a half (one link) at a time:
 
 ```bash
@@ -278,5 +278,5 @@ not count them in flight; and a new call whose first packet is longer than the p
 `now` is undercounted by that buffer. Each errs toward a larger in-flight, so toward fewer quiet samples, but the last.
 B13's CC rows have no `unix_ms`: their connections cannot be placed in an open, and `link_facts.py` refuses them.
 
-Checked by `link_facts_test.py` on made rows, each definition broken on purpose once (`docs/queue/SITTING-C-TOOLS/` on
-`claude/work-ledger` lists the mutants); not run on a phone or against a server.
+Checked by `link_facts_test.py` on made rows, each definition broken on purpose once (`claude/work-ledger:docs/queue/SITTING-C-TOOLS/mutants.md`
+lists them); not run on a phone or against a server.
