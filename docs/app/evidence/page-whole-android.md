@@ -422,12 +422,15 @@ over TCP; nothing cleared the memory while the network stayed the same. *Decides
 
 | Option, simplest first | What it removes | What it costs (*theory*) |
 |---|---|---|
-| (a) the browser's rule: the miss remembered; a session the memory sends over TCP dials QUIC once beside it, and an answer within the deadline forgets the miss | the stranding: one slow handshake no longer holds every later session on TCP; one rule for both clients | one QUIC dial in the background per remembered session: on a network that drops UDP a few Initial packets unanswered for 1 s, no wait for the reader |
+| (a) the browser's rule: the miss remembered; a session over TCP on a remembered network (the one that missed included) dials QUIC once beside it, and an answer within the deadline forgets the miss | the stranding: one slow handshake no longer holds every later session on TCP; one rule for both clients | one QUIC dial in the background per session over TCP: on a network that drops UDP a few Initial packets unanswered for 1 s, no wait for the reader |
 | (b) nothing remembered | the memory and its set | every session on a network that drops UDP waits the 1 s deadline; §The decision's "the next session does not wait" given up |
 | (c) a timed memory | nothing of (a)'s; adds a clock | a reader stranded on TCP until the time runs out, and on a dropping network a 1 s wait once per period |
 
 **Built: (a).** `probe` in `lab/loopback-relay/src/lib.rs`: the same `dial` and `QUIC_DEADLINE` a session uses; nothing
-in `native_client` moved. It differs from the browser's in two ways, both from where the memory lives: the relay's is
+in `native_client` moved. *Corrected 2026-12-26:* as first built, the session whose own dial missed dialled nothing beside
+it, so a slow handshake cost two sessions on TCP where the browser's (`dialEither` probes after its own fallback) costs one;
+the dial beside is now spawned where both paths meet, after the miss as after the memory. It differs from the browser's
+in two ways, both from where the memory lives: the relay's is
 the app process's, so it keeps no day (`downloader.js` stores its host in IndexedDB across visits, hence `DAY_MS`), and
 it is per network rather than per host (the relay has one server). The browser probes once per page; the relay once per
 session it sends over TCP.
@@ -441,15 +444,29 @@ forgotten as the dial starts (`udp-dropped-3`, `udp-dropped-asked-once`), no dia
 (both `udp-passed-back-to-quic`), the miss not remembered (the three after the first). Rows:
 [`page-whole-android/relay-miss-remembered/here/`](page-whole-android/relay-miss-remembered/here/). *Scope:* loopback in
 this container, the series of `gen_live_cell_fixture.sh` (64 frames of 256 KiB), the UDP dropped by one `iptables` rule;
-not rerun on the runners or in the apps. A reader moved to TCP for no reason (a slow handshake) comes back on the
-session after the first whose dial beside it is answered.
+not rerun on the runners or in the apps.
+
+*Checked, the fix* (2026-12-26, rows [`page-whole-android/relay-miss-remembered/fix/`](page-whole-android/relay-miss-remembered/fix/),
+`run.sh` there): `slow-handshake-next-over-quic`, a new relay whose server is paused (`SIGSTOP`) before the first session
+and resumed when the relay logs the miss: the dial's packets wait unread past the deadline, so the session misses and goes
+over TCP; the dial beside it, queued rather than dropped, is answered once the server runs; the next session goes over
+QUIC (one session over the server's WebSocket, not two). It waits on the "answered beside it" line, up to 5 s, so its
+pass does not ride on a timing; and it does not use the drop rule, so quinn's Initial retransmit near the 1 s deadline
+(the review's m1) plays no part. `udp-passed-back-to-quic` now asks that the fifth session add no TCP session, not that
+four went before it: if the third's dial beside it lands after the rule went, the fourth comes back too, and the check
+holds (m1 answered). On the fix 13 of 13; on its parent (`b8d46921c`) `slow-handshake-next-over-quic` false, the other
+twelve true. The four mutants above, each caught again (`fix/summary.txt`): no dial beside and the answer not forgetting
+by `udp-passed-back-to-quic` and `slow-handshake-next-over-quic`; the miss forgotten as the dial starts and the miss not
+remembered by `udp-dropped-2`, `udp-dropped-3` and `udp-dropped-asked-once` (the first now forgets beside session 1). *Scope:* as above; a paused server stands in for a loaded host's
+slow handshake, one run per arm, no time quoted. A reader moved to TCP for no reason (a slow handshake) comes back on the
+next session once the dial beside the one that missed is answered.
 
 ## Verdict, with its scope
 
 **The list holds; the Kotlin count holds; the shared Rust is 1.29 × its estimate, past the 1.25 × this page set.**
 Built as lab code, steps 2 to 5 of `page-kept-whole.md` §6 do what that page lists on one emulator and one runner:
 every frame exact in a fill and on demand, both doors closed to another user, UDP dropped carried over TCP after 1 s
-and remembered until a QUIC dial beside a TCP session is answered, a lost Wi-Fi re-dialled on mobile data and back, a return from 60 s in the background painted. The page
+and remembered until a QUIC dial beside a TCP session (the one that missed included) is answered, a lost Wi-Fi re-dialled on mobile data and back, a return from 60 s in the background painted. The page
 changed in no line. The step that grew is the relay's start/stop entry (about 10 lines estimated, 94 built: the runtime,
 the state the network's change needs, the accept loop and the address parsing it took over from the old `main`); the
 JNI is 54 against about 20. Neither is the link, and the page must change nothing. Two defects were found and acted on:
@@ -492,6 +509,6 @@ again on it, on Android and on two iPhone simulators: every picture exact. One i
 loaded test machine; run again beside the old way on one machine, both ways behaved alike, so that was the machine.
 
 When one connection attempt was slow on a busy test machine, the relay decided the network blocks the fast way and sent
-every later visit the slower way for good. Now each visit sent the slower way also tries the fast way once, quietly, and
-if it answers, the next visit uses it again. On a network that really blocks it, nothing changes for the reader. This is
+every later visit the slower way for good. Now each visit sent the slower way, the one whose attempt was slow included,
+also tries the fast way once, quietly, and if it answers, the next visit uses it again. On a network that really blocks it, nothing changes for the reader. This is
 the rule the browser viewer already keeps.

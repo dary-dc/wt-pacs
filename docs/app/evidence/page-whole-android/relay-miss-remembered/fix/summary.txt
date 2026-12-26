@@ -1,0 +1,11 @@
+2026-12-26, this cloud container, loopback; relay_checks.sh as on 753461521; one run per arm.
+mutant forget-unanswered (the miss forgotten as the dial beside a TCP session starts, answered or not)
+mutant no-probe (`tokio::spawn(probe(session, shared.clone(), network));` → `let _ = probe;`)
+mutant no-forget (`shared.udp_dropped.lock().unwrap().remove(&network);` → `();`)
+mutant not-remembered (`shared.udp_dropped.lock().unwrap().insert(network);` → `();`)
+fixed: exit 0 failed: 
+parent: exit 1 failed: slow-handshake-next-over-quic 
+forget-unanswered: exit 1 failed: udp-dropped-2 udp-dropped-3 udp-dropped-asked-once 
+no-probe: exit 1 failed: udp-passed-back-to-quic slow-handshake-next-over-quic 
+no-forget: exit 1 failed: udp-passed-back-to-quic slow-handshake-next-over-quic 
+not-remembered: exit 1 failed: udp-dropped-2 udp-dropped-3 udp-dropped-asked-once 
