@@ -1,3 +1,4 @@
 mutant key-unchecked (`f.strip_prefix("key=") == Some(&shared.key))` → `f.strip_prefix("key=") == Some(&shared.key)) || true`) exit 1 failed: key-none key-wrong 
 mutant no-deadline (`Duration::from_secs(1);` → `Duration::from_secs(30);`) exit 1 failed: udp-dropped-1 udp-dropped-2 udp-dropped-asked-once 
 mutant no-memory (`shared.udp_dropped.lock().unwrap().insert(network);` → ``) exit 1 failed: udp-dropped-2 udp-dropped-asked-once 
+mutant no-keep-alive (`transport.keep_alive_interval(Some(KEEP_ALIVE));` → ``) exit 1 failed: quiet-session-held 

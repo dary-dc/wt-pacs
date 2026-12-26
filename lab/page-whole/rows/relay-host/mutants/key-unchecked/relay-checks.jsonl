@@ -1,8 +1,9 @@
 {"check": "key-none", "pass": false, "got": "101"}
 {"check": "key-wrong", "pass": false, "got": "101"}
 {"check": "key-right", "pass": true, "got": "101"}
-{"check": "fill-over-quic", "pass": true, "got": {"frames":64,"first_ms":36,"last_ms":240,"sha256":"0a7cb7f66048a473e712314bcb3a7e7990d26d7cb990d43c8ee522399bf59df6"}}
-{"check": "udp-dropped-1", "pass": true, "got": {"frames":64,"first_ms":1032,"last_ms":1087,"sha256":"0a7cb7f66048a473e712314bcb3a7e7990d26d7cb990d43c8ee522399bf59df6"}}
-{"check": "udp-dropped-2", "pass": true, "got": {"frames":64,"first_ms":36,"last_ms":74,"sha256":"0a7cb7f66048a473e712314bcb3a7e7990d26d7cb990d43c8ee522399bf59df6"}}
+{"check": "quiet-session-held", "pass": true, "got": {"frames":64,"first_ms":30,"last_ms":233,"sha256":"0a7cb7f66048a473e712314bcb3a7e7990d26d7cb990d43c8ee522399bf59df6","again_ms":4}}
+{"check": "fill-over-quic", "pass": true, "got": {"frames":64,"first_ms":30,"last_ms":233,"sha256":"0a7cb7f66048a473e712314bcb3a7e7990d26d7cb990d43c8ee522399bf59df6","again_ms":4}}
+{"check": "udp-dropped-1", "pass": true, "got": {"frames":64,"first_ms":1028,"last_ms":1070,"sha256":"0a7cb7f66048a473e712314bcb3a7e7990d26d7cb990d43c8ee522399bf59df6"}}
+{"check": "udp-dropped-2", "pass": true, "got": {"frames":64,"first_ms":31,"last_ms":73,"sha256":"0a7cb7f66048a473e712314bcb3a7e7990d26d7cb990d43c8ee522399bf59df6"}}
 {"check": "udp-dropped-asked-once", "pass": true, "got": 1}
-{"check": "roots-refuse-the-lab-certificate", "pass": true, "got": {"frames":0,"closed":1006,"last_ms":27}}
+{"check": "roots-refuse-the-lab-certificate", "pass": true, "got": {"frames":0,"closed":1006,"last_ms":29}}
