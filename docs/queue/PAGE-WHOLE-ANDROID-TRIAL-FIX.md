@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 07:12 UTC
-heartbeat: 2026-12-26 11:12 UTC
+heartbeat: 2026-12-26 11:18 UTC
 by: QWMaEZPD
-outputs: claude/page-whole-android d77f849d8, PR 966
+outputs: claude/page-whole-android 40e64284f, PR 966; queue: APP-CLIENT-WITHOUT-WEBTRANSPORT appended
 
 ## Resume
 
@@ -26,3 +26,11 @@ outputs: claude/page-whole-android d77f849d8, PR 966
 2026-12-26 07:12 UTC: claimed. Next: the brief.
 
 ## Result
+
+B1 closed: `serve.sh`'s scheme link is `viewer://app/carrier?key=…` (the printed `ws_url`'s query), which `Carrier` forwards; *measured*, run 51932889018 at `301cc59e1` (`page-whole-android.yml`'s new `[ios]` job, one `macos-15`, iOS 18.6 and 26.2 simulators, `dbts_a1`): 56 of 56 exact on both visits, return painted, QUIC throughout; mutant (key left out) 403 ×18, nothing drawn. Behaviour only.
+Four runs failed before it, each on a lab defect now fixed: `ios/run.sh` built `Shell.swift` without `Channels.swift`; the page took `ws` over the file's `app` without WebTransport (`run.sh` names `client=app`, as `lean.sh` does); `build.sh --product` writes no `app-session.js`; one first QUIC dial over 1 s left the relay on TCP to a server with no WebSocket (`serve.sh` now always `--websocket`). Rows of all five under `docs/app/evidence/page-whole-android/`.
+Appended APP-CLIENT-WITHOUT-WEBTRANSPORT and its review: `head.js` ignores a transport file's `app` where WebTransport is absent (the product's page, out of this row's scope).
+M1: `docs/app/README.md`'s line moved to the trial's counts and its UDP-dropped result, linked. m1: the page says QUIC rests on the 40-line tail's absence of `no QUIC answer`. m2: `relay_checks.sh`'s `fill` keeps going; rerun here 9 of 9, its no-keep-alive mutant 9 rows, only `quiet-session-held` failing.
+Gate: `scripts/gate.sh --quick --no-browser --parts lab,native` green (product part not run, its WASM client unbuilt here); CI's gate did not run on PR 966. Line doc within size after a scratch merge onto `claude/page-kept-whole`.
+Shared branch: this row's pushes queued behind PAGE-WHOLE-RETURN-FIX's runs; one of mine (b5df6ef45, no tag) I cancelled, and a pending run of theirs (42014eb85, uncounted) was superseded.
+In plain words: the iPhone test app can again reach the relay now that the relay needs its secret: the app passes the secret along with the page's own request, and the pictures arrive exact; without the secret the relay refuses. On the way four small faults in the iPhone test kit were fixed, and one in the viewer page itself is queued: on iPhones without the newest network feature the page ignores the app's own link unless told.
