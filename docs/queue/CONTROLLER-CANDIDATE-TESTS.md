@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 06:46 UTC
-heartbeat: 2026-12-26 07:39 UTC
+heartbeat: 2026-12-26 07:41 UTC
 by: g11Zcjbf
-outputs: claude/controller-candidate-tests e611dff58
+outputs: claude/controller-candidate-tests e526f0f5a, PR #973
 
 ## Resume
 
@@ -17,3 +17,15 @@ outputs: claude/controller-candidate-tests e611dff58
 2026-12-26 06:46 UTC: claimed. Next: the brief.
 
 ## Result
+
+K3 is missed. Arm Q (`cubic-classify-bound`, built from controller-candidate 75e913092 with lab-levers) ran beside C (cubic-restart) and B (bbr) on 12 links: 216 visits in 6 Williams-ordered rounds, 07:06–07:39, none erred or VOID. Protocol pushed before the run at 3f1f12c1b.
+Measured, as medians:
+- iid 1 %: Q fills in 4 629 ms, 3.30 × the lossless K0's 1 404 ms; the rule allows 1.5, so this part is refuted. C took 10 900 ms and B 1 440. Q's six visits split: four at 2.7–5.4 s, two at C's pace (Q ÷ C 0.98–0.99).
+- iid 0.1 %: Q 1.09 × K0, holds.
+- 50 Mbit/s policer (20 packets): Q loses 4.04 %, over 3 %, so refuted, while C loses 4.10 % beside it. The decision's 0.23 % for Cubic does not hold for this fill. 30 Mbit/s policer: Q 1.84 %, holds.
+- Jump wait on R1 and R2: Q ÷ C 0.99 and 1.03, holds. Deep buffers and after a pause: Q equals C.
+- The losing arm was checked once for its build: no fault found, nothing rerun.
+Fixtures: one 4-core container whose ceiling is about 41 Mbit/s (a 1.4 s fill is a bound there), headless Chromium, dbts_b1's AV1 view, a userspace relay with no CoDel, no phone.
+Gate: it stops at check_links on 3 unresolved links that claude/release-v0 also has (docs/av1/queue.md, docs/cloud-queue.md). The steps before it pass; the row's own tests ran separately and pass. CI is on #973.
+No fix row is appended: by the brief a miss means no tuning of the bound here. cubic-restart stays and sitting C runs it alone.
+Owner: changing the candidate's 2 % bound (for example to a floor of one packet, as candidate-on-a-relay.md derives) is a new design, yours to ask for. The policer limit in §6 (Cubic at 0.23 %) needs restating for short fills.
