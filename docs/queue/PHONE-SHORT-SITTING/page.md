@@ -22,6 +22,7 @@ outside the repository, one per sitting.
 | 5. The viewer cells on both hosts (T, D, J) | 105 typical, up to 6 h | 5.0 | which delivery is the default on a mobile network; whether an ask during the fill needs its own lane there |
 | 6. HTTP/3 fetch across a switch, only if HTTP3-SWITCH-EMULATED keeps it | 60 | 0.3 | whether HTTP/3's `fetch` survives a switch on a phone |
 | C. The server's congestion controller, Wi-Fi then mobile (added 2026-12-22, §Sitting C) | 90 | 3.5 | which controller the server ships as its default: `bbr`, `cubic-restart` or `bbr-bound` |
+| C, *replaced 2026-12-26* by `../PHONE-SITTING-C.md`: `cubic-restart` alone, mobile then Wi-Fi | 60, at most 75 | 1.4 | the three facts of the phone's links (loss mix, rate falls, quiet-time delay noise) |
 | **all seven** | **about 10.8 h** | **13.9** | |
 
 **The 25 GB, derived.** *Corrected 2026-12-22 (PHONE-CONTROLLER-CELL):* with sitting C the seven sum to 13.9 GB; its
@@ -212,6 +213,9 @@ painted after Wi-Fi off": with no wait it is every remaining step, not the frame
 gives; the prediction ("at least 13") and the rule are unchanged.
 
 ## Sitting C: the server's congestion controller on the phone (about 90 min, at most 3.5 GB)
+
+**Replaced 2026-12-26** by [`../PHONE-SITTING-C.md`](../PHONE-SITTING-C.md) (PHONE-SITTING-C-RESTATED): the release starts with
+`cubic-restart` on the evidence on file (CONTROLLER-DECISION), so this section's choice of three decides nothing; it is kept as written below, not run.
 
 *Added 2026-12-22 by PHONE-CONTROLLER-CELL, from STAND-IN-AUDIT's case 1; this section is its pre-registration, pushed
 before any of its rows, its commit cited by them. Placed second by importance: the controller is under every reader's
