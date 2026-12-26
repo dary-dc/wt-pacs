@@ -2,7 +2,7 @@
 # The relay's own checks of docs/app/evidence/page-whole-android.md §Protocol, on this host, rows to
 # OUT/relay-checks.jsonl: the key at its door; a fill over QUIC, then 40 s quiet and one more ask on that session; a
 # fill, then the server's UDP dropped and the page's socket closed by the relay unasked; a fill with the server's UDP
-# dropped, twice (the second remembers), then passed (QUIC again); the web's roots refusing the lab's certificate.
+# dropped, three times (the later ones remember), then passed (QUIC again); the web's roots refusing the lab's certificate.
 # Exits 1 if any check fails.
 #   lab/page-whole/relay_checks.sh OUT    root (iptables); series-server and loopback-relay built --release; node 22
 set -euo pipefail
@@ -79,21 +79,23 @@ lost=$(cat "$T/lost.json")
 row lost-ends-the-session "$(grep -q '"closed_ms"' <<<"$lost" && grep -q 'connection lost: timed out' "$OUT/relay-lost.log" && echo true || echo false)" "${lost:-"{}"}"
 
 relay dropped --cert-sha256 "$CERT_HASH"
-for n in 1 2; do
+for n in 1 2 3; do
+  # The third starts after the second's QUIC dial beside it has gone unanswered: that keeps the memory.
+  [[ $n == 3 ]] && sleep 2
   got=$(fill "$URL" $FRAMES)
   first=$(python3 -I -c 'import json, sys; print(json.loads(sys.argv[1]).get("first_ms", 99999))' "$got")
-  # The first dial waits out the deadline; the second is remembered and goes straight to TCP.
+  # The first dial waits out the deadline; the later ones are remembered and go straight to TCP.
   bound=$([[ $n == 1 ]] && echo 3000 || echo 900)
   row "udp-dropped-$n" "$([[ $got == *"$sha"* && $first -lt $bound ]] && echo true || echo false)" "$got"
 done
 asked=$(grep -c 'no QUIC answer' "$OUT/relay-dropped.log" || true)
 row udp-dropped-asked-once "$([[ $asked == 1 ]] && echo true || echo false)" "$asked"
 iptables -D "${RULE[@]}"
-# The third session still goes over TCP and dials QUIC beside it; its answer sends the fourth over QUIC.
+# The fourth session still goes over TCP and dials QUIC beside it; its answer sends the fifth over QUIC.
 fill "$URL" $FRAMES >/dev/null
 got=$(fill "$URL" $FRAMES)
 tcp=$(grep -c "over the server's WebSocket" "$OUT/relay-dropped.log" || true)
-row udp-passed-back-to-quic "$([[ $got == *"$sha"* && $tcp == 3 ]] && echo true || echo false)" "$got"
+row udp-passed-back-to-quic "$([[ $got == *"$sha"* && $tcp == 4 ]] && echo true || echo false)" "$got"
 
 relay roots
 got=$(fill "$URL" $FRAMES)

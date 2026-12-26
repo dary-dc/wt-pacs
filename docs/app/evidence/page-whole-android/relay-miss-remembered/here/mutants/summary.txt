@@ -1,0 +1,5 @@
+mutant forget-unanswered (the network's miss forgotten as the dial beside a TCP session starts, answered or not) exit 1 failed: udp-dropped-3 udp-dropped-asked-once
+mutant no-probe (`tokio::spawn(probe(session, shared.clone(), network));` → `let _ = probe;`) exit 1 failed: udp-passed-back-to-quic
+mutant no-forget (`shared.udp_dropped.lock().unwrap().remove(&network);` → `();`) exit 1 failed: udp-passed-back-to-quic
+mutant not-remembered (`shared.udp_dropped.lock().unwrap().insert(network);` → `();`) exit 1 failed: udp-dropped-2 udp-dropped-3 udp-dropped-asked-once udp-passed-back-to-quic
+unmutated: exit 0, 12 of 12
