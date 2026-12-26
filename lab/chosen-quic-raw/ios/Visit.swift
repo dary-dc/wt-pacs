@@ -5,7 +5,7 @@ import Foundation
 import Network
 
 private let queue = DispatchQueue(label: "visit")
-private let dialSeconds = 10.0
+private let dialSeconds = 30.0
 private let frameSeconds = 60.0
 
 struct Server: Decodable {
@@ -173,8 +173,73 @@ func visit(_ arm: String, _ plan: Plan, _ dir: URL) {
         }
     }
     group.cancel()
+    write(visit, dir)
+}
+
+func write(_ visit: Visit, _ dir: URL) {
     queue.sync {
+        let arm = visit.report.arm
         try? JSONEncoder().encode(visit.report).write(to: dir.appendingPathComponent("\(arm).json"))
         try? Data("{}".utf8).write(to: dir.appendingPathComponent("done-\(arm).json"))
     }
+}
+
+func streamId(_ connection: NWConnection) -> String {
+    (connection.metadata(definition: NWProtocolQUIC.definition) as? NWProtocolQUIC.Metadata).map { String($0.streamIdentifier) } ?? "?"
+}
+
+/// One way of putting the fill on the connection's first bidirectional stream, the one the server reads; not counted.
+///   probe-plain: an NWConnection alone; probe-group-send: the group's own send; probe-before-start: a stream from the
+///   group before it starts; probe-plain-then-group: an NWConnection, then a group to the same server.
+func probe(_ arm: String, _ plan: Plan, _ dir: URL) {
+    let visit = Visit(arm)
+    let server = plan.servers["product"]!
+    let endpoint = NWEndpoint.hostPort(host: NWEndpoint.Host(plan.ip), port: NWEndpoint.Port(rawValue: server.port)!)
+    let ask = fill(0, plan.count - 1)
+    visit.wanted = plan.count
+    let note = { (text: String) in queue.async { visit.report.events.append(text) } }
+    let sent: NWConnection.SendCompletion = .contentProcessed { error in if let error { note("send: \(error)") } }
+    func watch(_ connection: NWConnection, _ name: String) {
+        connection.stateUpdateHandler = { state in note("\(name): \(state), stream \(streamId(connection))") }
+    }
+    var plain: NWConnection?
+    var group: NWConnectionGroup?
+    if arm == "probe-plain" || arm == "probe-plain-then-group" {
+        let connection = NWConnection(to: endpoint, using: quic(pin: server.sha256, visit))
+        watch(connection, "plain")
+        connection.start(queue: queue)
+        connection.send(content: ask, completion: sent)
+        plain = connection
+        Thread.sleep(forTimeInterval: 5)
+    }
+    if arm != "probe-plain" {
+        let made = NWConnectionGroup(with: NWMultiplexGroup(to: endpoint), using: quic(pin: server.sha256, visit))
+        made.newConnectionHandler = { stream in
+            note("incoming stream \(streamId(stream))")
+            stream.start(queue: queue)
+            drain(stream, visit)
+        }
+        made.stateUpdateHandler = { state in
+            note("group: \(state)")
+            if case .ready = state, arm == "probe-group-send" {
+                made.send(content: ask) { error in note("group send: \(error.map { "\($0)" } ?? "done")") }
+            }
+        }
+        if arm == "probe-before-start" {
+            let early: NWConnection? = NWConnection(from: made)
+            if let early {
+                watch(early, "early")
+                early.start(queue: queue)
+                early.send(content: ask, completion: sent)
+            } else {
+                note("no stream before the group starts")
+            }
+        }
+        made.start(queue: queue)
+        group = made
+    }
+    _ = visit.done.wait(timeout: .now() + 45)
+    plain?.cancel()
+    group?.cancel()
+    write(visit, dir)
 }

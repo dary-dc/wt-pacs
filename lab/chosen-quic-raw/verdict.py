@@ -47,14 +47,14 @@ def main(sbnd, out):
         arm = visit.name.split("-", 1)[1]
         path = visit / f"{arm}.json"
         if not path.exists():
-            passed &= arm in OBSERVED_ONLY
+            passed &= arm in OBSERVED_ONLY or arm.startswith("probe-")
             print(json.dumps({"visit": visit.name, "ok": False, "missing_record": True}))
             continue
         record = json.loads(path.read_text())
         ok, detail = judge(arm, record, served, pins)
-        if arm not in OBSERVED_ONLY:
-            passed &= ok
-        print(json.dumps({"visit": visit.name, "ok": ok, "counted": arm not in OBSERVED_ONLY, **detail,
+        counted = arm not in OBSERVED_ONLY and not arm.startswith("probe-")
+        passed &= ok or not counted
+        print(json.dumps({"visit": visit.name, "ok": ok, "counted": counted, **detail,
                           "sessions": record["sessions"], "events": record["events"],
                           "failures": record["failures"], "refusals": record["refusals"]}))
     return 0 if passed else 1

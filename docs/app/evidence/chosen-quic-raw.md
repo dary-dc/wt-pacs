@@ -82,6 +82,16 @@ refused, local error 0x130. The product's certificate as its own root refused, 0
 (`quiche_conn_new_scid`) once the handshake ends, and the loopback move then carried the second half on the new socket. A
 loopback Linux is not a phone: nothing of it enters the verdict.
 
+## Amended before the run at `97a12f378`'s successor (2026-12-26, this session)
+
+Run 51996103093 (`0bf8dd51a`, counted, below) showed the iOS asks riding stream 4 while the server reads stream 0. Four
+**probes**, one visit each before the counted rounds and not counted, try other ways onto stream 0: `probe-plain` (an
+`NWConnection` alone: *source*, Apple's QUIC options make one connection one stream), `probe-group-send` (the group's
+own `send`), `probe-before-start` (`NWConnection(from:)` before the group starts), `probe-plain-then-group` (a plain
+connection, then a group to the same server, to see whether the framework shares one QUIC connection). Each records the
+stream ids it saw and any frame held; the server's log says what it sent. The dial waits 30 s, not 10 s (the first
+visit's cold handshake took longer than 10 s). Nothing else changed.
+
 ## Results
 
 *To be written from the run's artifact.*
