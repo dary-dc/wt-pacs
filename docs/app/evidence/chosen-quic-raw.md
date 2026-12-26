@@ -101,4 +101,95 @@ in a dated section; its iOS rounds repeat the counted ones unchanged.
 
 ## Results
 
-*To be written from the run's artifact.*
+*Measured, behaviour only, on GitHub's runners (§What is run). Raw rows: [`chosen-quic-raw/`](chosen-quic-raw/), one
+folder per run and system, each with its `order.txt`, `visit.json` (the certificates and pins), the app's record per
+visit, the servers' logs and `verdict.jsonl`; no private key kept.* Runs: 51992028755 (`171d60f64`, iOS only, cancelled
+at its visits), 51996103093 (`0bf8dd51a`, iOS), 52000444565 (`374d013ae`, both, the four probes), 52003489333
+(`475fd1ff1`, both, the fifth probe and the capture fix: a rerun). Every counted visit ran; none is missing.
+
+**Android, quiche: viable on the emulator** (run 52000444565, and its rerun 52003489333 identically):
+
+| Arm | Visits each run | Seen |
+| --- | --- | --- |
+| fill | 3 | 56 of 56 exact, the leaf's hash the rooted server's, closed `done` by the app |
+| asks | 3 | 56 of 56 exact, the same |
+| wrong-cert | 3 | refused in the handshake, local error 0x130 (`unknown_ca`); the server: "error 48" |
+| product-cert | 3 | refused the same: quiche does not take `gen_dev_cert.sh`'s certificate as its own root |
+| change | 1 | Wi-Fi off, the default network 100 (Wi-Fi) → 101 (cellular); a socket bound to 101 by `Network.bindSocket`, `quiche_conn_migrate_source` 0, frames 28–55 on the same connection, 56 of 56 exact, no re-dial |
+
+What the server saw in the change (the rerun, `saw.py` on the runner's loopback): datagrams from one source port before
+the runner turned Wi-Fi off (6 413, none after) and from a second only after it (1 572, none before); the session ended
+`closed by peer: done`. Run 52000444565's capture lost its marker (above) but shows the same two sources. `mutants.sh`:
+one frame's digest altered, and one leaf hash altered, each made the verdict fail (exit 1), in every run.
+
+**iOS, Network.framework: the check holds, no frame reaches the app** (runs 51996103093 and 52003489333, each 3 rounds):
+
+| Arm | Seen |
+| --- | --- |
+| fill, asks | the handshake opens under `wt-pacs/1` and the verify block sees the product's leaf (its hash the pin) in every visit but run 51996103093's first, whose handshake had not ended within the 10 s it then waited (30 s since); 0 of 56 frames: the asks ride stream 4 and the server waits on stream 0 until QUIC's 30 s idle end |
+| wrong-cert | refused in all 6: the group never becomes ready; the server: "error 46" (`certificate_unknown`) |
+
+The probes, one visit each in two runs, alike in both: **`probe-plain`** gets stream 0, and the server reads its fill and
+sends (each time 14 reads begun; 11 769 to 13 526 datagrams sent, with `probe-plain-then-group`'s plain connection), but an `NWConnection` alone offers no handler for the server's
+unidirectional streams (*read*: none in its API), so nothing reaches the app and the connection times out;
+**`probe-group-send`**'s `send` completes and the server never sees a control stream; **`probe-before-start`** and
+**`probe-extract-before-start`** give no stream before the group starts; **`probe-plain-then-group`** makes two QUIC
+connections (two sessions at the server), not one. Every stream the group opens, `NWConnection(from:)` or `extract()`,
+is stream 4 or later: the group's own first connection holds stream 0 and sends nothing on it (its summary: "Outbound
+unidirectional/bidirectional streams: 0/2").
+
+**Predictions:** 1 (iOS opens) held for the handshake and failed for the session: refuted as a whole. 2 held on both. 3
+held. 4 held on Android and was refuted on iOS (0 of 56, every visit). 5 held: the brief's *theory* that quiche takes the
+product's certificate as its own root is refuted. 6 held.
+
+**What each part is for.** iOS: `Visit.swift`, one file: the QUIC options and the verify block (the hash check), the
+group and its handlers, the envelope check. Android: `jni/conn.c`, the connection over quiche's C API (the UDP loop, the
+streams, spare ids, `migrate_source`); `jni/jni.c`, one JNI call per `conn.h` function; `Visit.kt`, the asks, the
+envelope check, the move (`ConnectivityManager`, `Network.bindSocket`) and the record; `build-native.sh`, quiche and
+BoringSSL for the NDK.
+
+**Worked around, and the defects met.** Ours, each fixed before a counted visit it would have touched: the move's spare
+ids (the pilot); bash 3.2's empty arrays (run 51990385059); the capture's marker. The library's build: BoringSSL's
+configure failed under the NDK's API wrapper, bindgen under NDK 30 needs a versioned target, and `boring-sys` 5.7.2 names
+`ErrLib` by searching bindgen's output as rustfmt lays it out, so a toolchain without rustfmt fails to compile it
+(reproduced here on Rust 1.97.0); `build-native.sh` sets cargo-ndk's environment, the versioned target and rustfmt.
+Network.framework: no documented way to write the connection's first bidirectional stream and also take the server's
+streams.
+
+**Viability only.** Android over quiche: viable for `wt-pacs/1` as the server stands, with a certificate quiche takes as a
+root. iOS over Network.framework: not viable as the server stands; viable *by theory* if the server accepted the
+client's control stream as the first bidirectional stream that carries bytes, not stream 0. Nothing here is a time.
+
+**What turning `--raw-quic` on for phones would ask of the server** (named, not done; *read* from
+`server/src/transport/server.rs` unless marked):
+
+1. The control stream taken where Network.framework puts it: the first client bidirectional stream that carries bytes,
+   not the first by id (`serve_raw` calls `accept_bi` once). Without it the iPhone cannot use this path.
+2. A certificate both clients check: quiche's root check refuses the dev profile (`keyUsage` without `keyCertSign`); a
+   certificate without `keyUsage` passed. A CA-issued certificate needs quiche given the roots, which Android keeps in
+   its own store rather than a file for native code (*theory*).
+3. A series name: a raw session names none, so under `--root` it is refused (`under_root_a_raw_session_is_refused_as_a_bad_series_name`).
+4. Admission by origin: the raw branch skips `origins.admit`, which the WebTransport branch applies; the per-address
+   admission bound applies to both.
+5. The path on in the shipped configuration and in the gate, beside WebTransport: two protocol paths to keep (`../../WIRE.md` §The raw QUIC mapping: "a second protocol path no shipped client uses").
+
+## Fixtures and limits
+
+`dbts_a1` only (56 frames); one Android image (`android-36` `google_apis` x86_64, emulator 37.3.10.0), one iOS runtime
+(iOS 26.5 on Xcode 26.6, an iPhone 16 simulator); the server on the same runner, over loopback (the emulator's NAT on
+Android). The move is the emulator's Wi-Fi turned off with its cellular network up: one move, no real radio, no loss of
+the path. The certificates are fresh per run, two days long. Neither system's QUIC is the phone's for times or
+for its radio's behaviour; the simulator's QUIC is the Mac's Network framework (*theory*: the same code as iOS's, not
+checked). The Android library is 23.4 MB unstripped in the debug APK, 2.9 MB stripped (*measured* here, this
+container's build with the same NDK); not a release size.
+
+## In plain words, for the owner
+
+On Android, Cloudflare's quiche, a C library, carries a series from our server's raw QUIC path exactly, refuses the
+wrong certificate, and moves a connection from Wi-Fi to the cellular network without losing it. It needs our C and
+JNI glue (456 lines) and a certificate it accepts as a root: our development certificate is refused as it is
+made today. On the iPhone, Apple's own QUIC checks the certificate the way the browser does and connects, but it puts
+our asks on a stream the server does not read, and no documented way of using it puts them on the stream the server
+does; so not one frame arrived. Making the iPhone work would ask the server to read the control stream wherever it
+first appears; that and the other changes above are named for your decision, none made. The WebTransport trial beside this
+one is the route meant to need no server change; its own page says whether it does.
