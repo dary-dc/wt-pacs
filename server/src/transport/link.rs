@@ -48,8 +48,8 @@ pub(crate) enum QuicSend {
 #[derive(Default)]
 pub(crate) struct Media {
     acks: JoinSet<()>,
-    /// Beside an exact file, asks' writes until acknowledged: at most `ASKS_AHEAD`, counted apart from fills' `acks`.
-    ask_writes: JoinSet<()>,
+    /// Exact asks' writes until acknowledged, counted apart from `acks`; the planner keeps them to `ASKS_AHEAD` (`Link::exact_room`).
+    exact_writes: JoinSet<()>,
     fills: u32,
     asks: u32,
     /// Entries from here are the exact file's, asked in a band of their own. `docs/client/evidence/exact-frames-as-further-indexes.md`
@@ -106,6 +106,27 @@ impl Link {
         }
     }
 
+    /// Room for one more exact ask's write: fewer than `ASKS_AHEAD` unacknowledged.
+    pub(crate) fn exact_room(&mut self) -> bool {
+        match self {
+            Self::Quic { media, .. } => {
+                while media.exact_writes.try_join_next().is_some() {}
+                media.exact_writes.len() < ASKS_AHEAD
+            }
+            _ => true,
+        }
+    }
+
+    /// Returns once an exact write ends; never while none is in flight.
+    pub(crate) async fn exact_write_ended(&mut self) {
+        match self {
+            Self::Quic { media, .. } if !media.exact_writes.is_empty() => {
+                media.exact_writes.join_next().await;
+            }
+            _ => std::future::pending().await,
+        }
+    }
+
     pub(crate) async fn refuse(&mut self, frame: u32, reason: String) -> Result<()> {
         warn!(frame, %reason, "frame refused");
         let msg = FodMsg::FrameError { frame_index: frame, reason };
@@ -120,10 +141,10 @@ impl Link {
     /// However the session ended: the frames' streams get their grace, a WebSocket its close.
     pub(crate) async fn finish(&mut self) {
         match self {
-            Self::Quic { media: Media { acks, ask_writes, .. }, .. } => {
+            Self::Quic { media: Media { acks, exact_writes, .. }, .. } => {
                 let _ = tokio::time::timeout(Duration::from_secs(2), async {
                     while acks.join_next().await.is_some() {}
-                    while ask_writes.join_next().await.is_some() {}
+                    while exact_writes.join_next().await.is_some() {}
                 })
                 .await;
             }
@@ -151,17 +172,15 @@ impl Media {
         let priority = self.rank(idx, ask);
         let _ = uni.quic().set_priority(priority);
         // Beside an exact file an ask's write leaves the loop, so the next ask's stream opens while this one waits for room.
-        if ask && self.exact_from.is_some() {
-            while self.ask_writes.len() >= ASKS_AHEAD {
-                self.ask_writes.join_next().await;
-            }
-            self.ask_writes.spawn(async move {
+        if let (true, Some(n)) = (ask, self.exact_from) {
+            let writes = if idx >= n { &mut self.exact_writes } else { &mut self.acks };
+            writes.spawn(async move {
                 if let Ok(None) = write_frame(uni.quic(), head, body).await {
                     let _ = uni.quic().finish();
                     let _ = uni.quic().stopped().await;
                 }
             });
-            while self.ask_writes.try_join_next().is_some() {}
+            while self.exact_writes.try_join_next().is_some() {}
             while self.acks.try_join_next().is_some() {}
             return Ok(());
         }
