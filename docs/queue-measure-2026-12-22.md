@@ -91,6 +91,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | DEFECT-HUNT-PAGE-2-REVIEW | 12-26 18:30 | DEFECT-HUNT-PAGE-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
 | DIAL-ONE-SESSION (appended by DEFECT-HUNT-PAGE-2-REVIEW, 12-26: T1 with F1, T2) | 12-26 21:10 | — | `claude/dial-one-session` from `claude/defect-hunt-page-2` `ec0c3786c`; a draft PR into `claude/release-gather-13` | 12-28 20:00 |
 | DIAL-ONE-SESSION-REVIEW | 12-26 21:10 | DIAL-ONE-SESSION done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 12:00 |
+| CHANGE-DURING-RESUME-DIAL (appended by DIAL-ONE-SESSION-REVIEW, 12-26: F1 with m1, m2) | 12-27 00:15 | — | `claude/change-during-resume-dial` from `claude/dial-one-session` `48fbc4c1e`; a draft PR into `claude/release-gather-13` | 12-29 20:00 |
+| CHANGE-DURING-RESUME-DIAL-REVIEW | 12-27 00:15 | CHANGE-DURING-RESUME-DIAL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | EXACT-DECODER-KEPT (appended by DEFECT-HUNT-PAGE-2-REVIEW, 12-26: T3 with F3, T4 with F2) | 12-26 21:10 | — | `claude/exact-decoder-kept` from `claude/defect-hunt-page-2` `ec0c3786c`; a draft PR into `claude/release-gather-13` | 12-28 20:00 |
 | EXACT-DECODER-KEPT-REVIEW | 12-26 21:10 | EXACT-DECODER-KEPT done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 12:00 |
 | PAINT-RESTORE-STATUS (appended by DEFECT-HUNT-PAGE-2-REVIEW, 12-26: P1, P2) | 12-26 21:10 | — | `claude/paint-restore-status` from `claude/defect-hunt-page-2` `ec0c3786c`; a draft PR into `claude/release-gather-13` | 12-28 20:00 |
@@ -12814,6 +12816,14 @@ Blind, §Reviews: each test rerun and its mutant redone, I8's verify path covere
 ### DIAL-ONE-SESSION-REVIEW
 
 Blind, §Reviews: both tests and the hanging-dial test rerun, their mutants redone, the choice between (a) and (b) read against F1. Ends "ready to merge: branch, commit" or fix rows.
+
+### CHANGE-DURING-RESUME-DIAL (appended by DIAL-ONE-SESSION-REVIEW, 2026-12-26: F1 with m1, m2)
+
+*Plan.* From `docs/queue/DIAL-ONE-SESSION-REVIEW/findings.md` F1. Decided: `client/transport/downloader.js`'s dial only (`networkChanged`, `resume`, `retire`); a change to a new network while a resume's own dial is under way dials the new network at once, as a command's dial already does. Simplest first: (a) the findings' form, `retire`'s epoch end split out as `overtake()` (epoch, `dialling = null`, `endEpoch`) and called from `networkChanged` when `moved && resuming && !session`, so the resume's `connect` is overtaken and re-dials; (b) the same, with the change setting what `change during the re-dial` reads (`networkMoved`, the WebSocket move) as a resume's start does. Ruled out: (a) if `change during the re-dial: each switch's silence re-dials WebTransport, a later silence the WebSocket` stays red (it fails under (a) in the review's scratch); (b) if it needs a second flag. Read m1 (an overtaken dial's timeout doubling `dialMs`, its fallback flipping `overWebSocket`) and fix it only if one line does. Checked by: a new test, a silent session's resume dial hanging at a change to cellular, the new network dialled within `redialMs` and the ask served, seen failing on `48fbc4c1e`; its mutant (the `overtake` call dropped); the downloader suite green; `docs/ARCHITECTURE.md` §Re-dial's sentence corrected in place (m2); `scripts/gate.sh` (say what it could not run). What it removes: the wait for a dead dial at a switch after a silence.
+
+### CHANGE-DURING-RESUME-DIAL-REVIEW
+
+Blind, §Reviews: the new test and the suite rerun, the mutants redone (the `overtake` call dropped; `dialling` kept), `change during the re-dial` read against the form chosen. Ends "ready to merge: branch, commit" or fix rows.
 
 ### EXACT-DECODER-KEPT (appended by DEFECT-HUNT-PAGE-2-REVIEW, 2026-12-26: T3 with F3, T4 with F2)
 
