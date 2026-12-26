@@ -163,7 +163,7 @@ def near(a, b):
 
 
 def check():
-    """Each function against the sources' own figures or arithmetic by hand; a mutation moving a printed value fails one, the seed's aside."""
+    """Each function against the sources' own figures or arithmetic by hand; a mutation moving a rounded figure on the page fails one."""
     assert CAP == SEND_WINDOW == 10_000_000 and CREDIT_CONN == 15_728_640
     assert BBR3_LOSS_THRESH == 0.02 and COPA_DELTA == 0.5
     assert near(pps(116.16), 10_000) and bdp_bytes(100, 10) == 125_000 and near(mbps_of(1000, 116.16), 100)
