@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 11:39 UTC
-heartbeat: 2026-12-26 11:44 UTC
+heartbeat: 2026-12-26 11:46 UTC
 by: hYn3UoWX
-outputs: (none yet)
+outputs: claude/server-cpus-by-load ad49b5946
 
 ## Plan
 
@@ -20,6 +20,7 @@ Decided: keep `SERVER_CPUS=2`, raise it, or drop the quota for a weight (`cpu_sh
 
 ## Resume
 
+2026-12-26 11:46 UTC: ad49b5946 on claude/server-cpus-by-load: evidence page docs/deploy/evidence/cpu-quota.md, README, defaults, design, line doc. Next: gate (scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/SERVER-CPUS-BY-LOAD/gate.log), draft PR into claude/release-v0, PR number into release.md, done.
 2026-12-26 11:44 UTC: theory sourced (kernel sched-bwc, cgroup-v2, Docker, tokio 1.53.3; per-MB cost from load-by-transport.md at a5e352555); writing docs/deploy/evidence/cpu-quota.md on claude/server-cpus-by-load (no commit yet). Next: page, README §Container settings, design.md, push, PR.
 2026-12-26 11:39 UTC: claimed. Next: the brief.
 
