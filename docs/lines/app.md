@@ -12,7 +12,7 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
 
 Each page below was reviewed blind to no blocker and is gathered on `claude/app-docs-gather`, a draft PR into
 `claude/release-v0` that replaces the stack of PRs named; the minors each review left are in its findings on the work ledger.
-**2026-12-26, `claude/app-studies-gather`** (draft PR into `claude/app-docs-gather`): PRs 940, 954, 926, 933, 970, 967,
+**2026-12-26, `claude/app-studies-gather`** (draft PR 990 into `claude/app-docs-gather`): PRs 940, 954, 926, 933, 970, 967,
 971, 944 and 982 merged at their reviewed commits, their reviews' minors closed or answered (the PR's body); PRs 966 and
 974 left out (their relay's QUIC endpoint and this branch's each changed: joined, neither run would hold), and with them
 their minors.
