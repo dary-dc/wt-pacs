@@ -149,3 +149,102 @@ happened, and drops the old one when the frame arrives. On the emulator the down
 without a switch, against 24 s before, and only 0.06 s behind our connection-moving variant. The price is a part of one
 frame downloaded twice, about half a percent here. When Wi-Fi merely appears it is at most one frame, about 6%, and
 that frame no longer overlaps the next one. The phone sitting's native arm can now run on this build.
+
+## 7 · Earlier numbers the defect could have touched (2026-12-26, by reading and from their rows)
+
+The defect needs three things together: `lab/switch-client --mode reconnect` (its make-before-break), a real Android
+network stack (the route goes before the address, §2), and a loss read as an arrival with another network up. Every
+number on file from such a run, and those that look like one:
+
+| where (branch) | the number | touched? | corrected |
+| --- | --- | --- | --- |
+| `docs/transport/evidence/native-transport-arms.md` §12.6 (`claude/native-transport-arms-change`) | NQR's added wait 23.85 s (23.63–24.05), G 24.50 s, 10 of 10 | **yes**, all three conditions; that file already names the cause | after the fix: A 0.14 s (0.14–0.19), G 1.05 s, 5 of 5 (§6). Its verdict (L-HE3, "ours at its better is NQM") does not move |
+| `docs/transport/design.md` (same branch), the line citing §12.6 | NQR not quoted; NQM's −0.04 s | no | — |
+| `docs/native/evidence/first-version.md` §3 rule 2 (this branch) | the make-before-break's frame left to the old connection | the rule, not a number | corrected in place by the fix (`659a94330`) |
+| `docs/app/evidence/native-gain-android.md` (`claude/native-gain-android`, `claude/app-order-again`), `reconnect` at a loss | 126–245 ms, 24 of 24 counted tries (its `read.jsonl`) | **no**: mobile data was not kept, so no other network stood beside the old one, and no try waited past 0.25 s | — |
+| the same file, `reconnect` at Wi-Fi's return | 27–243 ms longer than the page | not the defect (the old path lived), but the rule it ran is gone: the fix asks the frames in flight again on the new connection | remeasured by §8's `back` kind |
+| the namespace trials: `first-version-trial.md`, `migration-arms-emulated.md`, `shared-switch-parts.md`, `nearby-depth.md`, `switch-designs.md`'s "190 against 108 ms" | all | **no**: the loss flushes the address before the first route message (§2) | — |
+| the app trials' cores, `client/native`'s redial, the lean ring's carrier | — | no: they hold the rule (§5) | — |
+
+So one number was wrong, NQR's at a loss, and it already says why. No file on this branch held it. The correction
+belongs in `native-transport-arms.md` §12.6 itself. That branch is another row's, so this row writes the line here:
+**"after the fix (`099f0482b`), NQR's A is 0.14 s, `reconnect-after-a-loss.md` §6"**. It goes in when that branch
+next moves.
+
+## 8 · Reconnect against move, by kind of change (pre-registered 2026-12-26, before any counted run)
+
+**The decision.** If the reconnect and the move stay within 0.1 s of each other in every kind of change below, on
+demand and in a fill, the first version reconnects, and moving waits for a reason. If a kind sets them apart, that
+kind is named, with how often a reader meets it (`RECONNECT-CASES-HOW-OFTEN`, `SWITCHES-HOW-OFTEN` in the queue) and
+what moving would save there. The page dialling for itself is a third arm for context: the release with
+`claude/page-dials-at-change`'s change, so a reader who has only the page is also placed.
+
+**Arms**, one emulator, one server, one series:
+
+* **reconnect**: `lab/switch-client --mode reconnect --trigger os`, this branch's (the fix, `099f0482b`'s code), bound
+  to the default network's `netId`, cellular as `--standby` when Wi-Fi is the default.
+* **move**: the same binary, `--mode migrate`.
+* **page**: `lab/session-survival/index.html?variant=built` in the app shell probe's web view (Chromium snapshot
+  1779747), served from `claude/release-v0` at `2c2fc1849` with `lab/reconnect-by-case/page-dials-on-release.patch`
+  applied: `a115ef76b`'s `networkChanged()` and its removal of the `networkChange` option, its conflicts with the
+  release resolved by taking the release's side and dropping that option. The release's tests are not run on it.
+* **server**: the same tree's `series-server --raw-quic`, 60 frames of 607 232 B of random bytes (the web view cell's
+  series), the loopback from server to client shaped to 20 Mbit/s (`lab/reconnect-by-case/shape.sh`).
+
+**Cycles.** *On demand* (`read`): frames 0–39, one asked every 1 000 ms, the change 7 900 ms after the arm can ask.
+*In a fill* (`fill`): frames 0–59 in one ask, the change 3 000 ms after it can ask (about 7 of 60 frames in).
+
+**Kinds**, mobile data kept up (`mobile_data_always_on` 1), each one shell command run by `lab/reconnect-by-case/cut.c`
+on the device, which stamps both device clocks; the page's cut is placed on its own clock by its `clock` pairs:
+
+| kind | starts on | the change | restored |
+| --- | --- | --- | --- |
+| `lost`: Wi-Fi lost with mobile up | Wi-Fi | `cmd wifi set-wifi-enabled disabled` | after the try |
+| `back`: Wi-Fi back | cellular, Wi-Fi off | `cmd wifi set-wifi-enabled enabled` | — |
+| `silent`: Wi-Fi silent, no notice from the system | Wi-Fi | `iptables`/`ip6tables` DROP in and out on `wlan0` (as root) | 20 s later |
+| `both`: both down 5 s | Wi-Fi | Wi-Fi off and `svc data disable` | 5 s later, both on |
+| `port`: the port changed by the network alone | Wi-Fi | a datagram to `lab/reconnect-by-case/relay.py`, which gives every client a new source port toward the server | — |
+
+`port`'s relay is a **stand-in** for a NAT that rebinds: the emulator's own NAT does not rebind on demand. It sits
+between the emulator's NAT and the server in that kind only; the clients see no change at all.
+
+**Order.** One CI job per kind, a fresh emulator each. Within a job, 15 rounds, each with the six tries (three arms ×
+two cycles) in an order fixed by seed 20261226. Kinds are not compared with each other.
+
+**Metric.** A try's **added wait** is the longest gap between frame arrivals from the change to 25 s after it, less the
+longest gap before the change. Its **bytes sent for each byte needed** are counted from the Rust arms' frames whole
+twice (`again` rows): a frame begun on an old path and left is not counted, so this is a floor. The page's are not counted.
+
+**Void.** A try is void when its start was not reached in 90 s, its client failed or did not finish in 120 s, the page
+started on another network than the kind's, a cut is missing or failed, or a frame is missing. Voids are reported.
+
+**Rule**, for each kind and cycle, on the pairs of one round (move less reconnect; page less reconnect, ms): with n
+pairs, n ≥ 8, it takes max(6, ⌈3n/4⌉) of them. That many within ±100 ms (exactly 100 is not within) give **within
+0.1 s**. That many at −100 ms or less give **shorter**, at +100 ms or more **longer**. Otherwise the cell is **not
+decided at this n**. The first version reconnects if the move is *within 0.1 s* in all ten cells, and in a cell *not
+decided* if its median difference is within ±100 ms. A cell where the move is *shorter* names that kind.
+
+**Predictions** (theory), and what refutes each:
+
+* `lost`: within 0.1 s, both cycles (§6: 0.06 s apart in a fill at n = 5). The page: about 0.2–0.4 s added
+  (`redial-after-a-drop.md`'s 219–403 ms fill, on another runner). Refuted: the move shorter by 100 ms in 12 of 15.
+* `back`: within 0.1 s; the old path lives, neither stalls. In a fill the reconnect sends the frame in flight twice,
+  up to 1.06× (§3, derived). The page: 18–229 ms longer (the page-dials run's Wi-Fi return).
+* `silent`: no arm hears anything, so each waits until the drop ends: about 20 s each, within 0.1 s of each other.
+  Refuted: an arm recovering before the drop ends, through Android's own detection of a stalled network (not known on
+  the emulator).
+* `both`: each waits about 5 s and a dial. The move needs a network to move onto as much as the reconnect does. Saving
+  one round trip is worth about 1 ms on this loopback. Within 0.1 s.
+* `port`: the server sees a known connection from a new port and validates it. No client acts: added wait under
+  0.1 s for every arm, all within 0.1 s.
+
+**What the emulator cannot make** (theory, labelled, never measured here): a radio's round trip (30–100 ms on mobile
+data, where a reconnect's handshake costs one round trip more than a move's path check), Wi-Fi fading before it goes,
+a phone's own data-stall detection with real traffic, a carrier NAT's rebinding, and iOS. So *within 0.1 s* on the
+emulator does not carry to a phone where a round trip is near 100 ms. There, one round trip is the bound on what moving
+saves at a change (derived).
+
+**Fixtures and limits.** GitHub `ubuntu-24.04` runners with KVM, one per kind; the Android 36 `google_apis` x86_64
+image, rooted for `silent`'s `iptables`; the series and link above; behaviour and the difference between interleaved
+arms on one runner only, **no time a phone's**. Workflow `.github/workflows/reconnect-move-by-case.yml`, run when
+`lab/reconnect-by-case/mode.json` reads `dry` (2 rounds, not counted) or `counted` (15).
