@@ -1,0 +1,53 @@
+# lab/refill-load/run.sh on one runner: today's send window against the small bound, sessions raised until the host
+# saturates: docs/transport/evidence/refill-when-busy.md §4. A push to this branch alone; no secret; rows leave as an artifact.
+name: refill-when-busy
+
+on:
+  push:
+    branches: [claude/server-refill-when-busy]
+    paths: [lab/refill-load/**, .github/workflows/refill-when-busy.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: refill-when-busy-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  RUST_VERSION: 1.97.0
+  CARGO_TERM_COLOR: never
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - name: Build
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+          cargo build --release -p series-server -p pack-series --features series-server/lab-levers
+          (cd lab && cargo build --release -p refill-load)
+      - name: The host
+        run: |
+          mkdir -p out
+          { nproc; lscpu | grep -E 'Model name|^CPU\(s\)'; uname -r; free -m | head -2; } | tee out/host.txt
+          sudo modprobe sch_netem || true
+      - name: Four rounds
+        run: lab/refill-load/run.sh out 4 | tee out/progress.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: refill-when-busy
+          path: |
+            out/rows.jsonl
+            out/host.txt
+            out/progress.txt
+          if-no-files-found: warn
