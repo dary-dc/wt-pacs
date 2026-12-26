@@ -5,8 +5,6 @@ use crate::transport::websocket::WsWriter;
 use crate::transport::wire::{write_fod_msg, QuicStream};
 #[cfg(feature = "lab-levers")]
 use crate::transport::lab_levers::LinkLevers;
-#[cfg(feature = "lab-levers")]
-use anyhow::anyhow;
 use anyhow::{Context, Result};
 use bytes::Bytes;
 use fod::FodMsg;
@@ -93,12 +91,8 @@ impl Link {
                     debug!(frame = idx, cwnd = path.cwnd, rtt_us = path.rtt.as_micros() as u64, "ask written");
                 }
                 #[cfg(feature = "lab-levers")]
-                if let Some((head, body, whole)) = lab.before_send(connection.quic(), &head, &body) {
-                    media.send(connection, idx, head, body, whole, ask).await?;
-                    connection.quic().closed().await;
-                    return Err(anyhow!("the session stalled after its byte budget"));
-                }
-                let sent = media.send(connection, idx, head, body, true, ask).await;
+                lab.before_send(connection.quic());
+                let sent = media.send(connection, idx, head, body, ask).await;
                 #[cfg(test)]
                 written::note(connection.quic().remote_address(), idx, ask);
                 sent
@@ -148,8 +142,7 @@ impl Media {
         }
     }
 
-    /// `whole` false is the lab stall's cut frame, whose stream must never finish.
-    async fn send(&mut self, connection: &QuicSession, idx: u32, head: Bytes, body: Bytes, whole: bool, ask: bool) -> Result<()> {
+    async fn send(&mut self, connection: &QuicSession, idx: u32, head: Bytes, body: Bytes, ask: bool) -> Result<()> {
         let mut uni = connection.open_uni().await?;
         let priority = self.rank(idx, ask);
         let _ = uni.quic().set_priority(priority);
@@ -170,14 +163,9 @@ impl Media {
             debug!(%code, "frame's stream stopped by the peer");
             return Ok(());
         }
-        // A dropped stream is finished, so a cut one is held open instead.
         self.acks.spawn(async move {
-            if whole {
-                let _ = uni.quic().finish();
-                let _ = uni.quic().stopped().await;
-            } else {
-                std::future::pending::<()>().await;
-            }
+            let _ = uni.quic().finish();
+            let _ = uni.quic().stopped().await;
         });
         while self.acks.try_join_next().is_some() {}
         Ok(())

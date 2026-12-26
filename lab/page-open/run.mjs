@@ -205,8 +205,6 @@ for (const s of SERVERS) {
   start(s.bin, [
     "--port", String(s.srv), "--series", path.join(T, "series.sbnd"),
     "--cert-pem", path.join(T, "cert.pem"), "--key-pem", path.join(T, "key.pem"),
-    // Inert for a variant that sends no `?ask=`, so every variant runs on one server. R1's variant needs it.
-    "--opening-ask",
     // A transport on a name of its own admits the page origins, as its deploy would have to; a list replaces the default.
     ...(NGINX ? ["static", "alt", "h3"].flatMap((n) => ["--allow-origin", `https://${n}.test`]) : []),
   ], fs.openSync(path.join(T, `server${s.name}.log`), "a"));

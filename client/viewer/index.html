@@ -29,7 +29,13 @@
   html, body { margin: 0; height: 100%; background: #000; color: #ddd; font: 13px/1.4 system-ui, sans-serif; overflow: hidden; }
   /* The screen's cut-out and home bar, under `viewport-fit=cover`; `--bar` is the folded bar's height (viewer.js), `--base` the bar's top. */
   :root { --top: env(safe-area-inset-top, 0px); --left: env(safe-area-inset-left, 0px); --right: env(safe-area-inset-right, 0px); --bottom: env(safe-area-inset-bottom, 0px); }
-  body { --base: calc(var(--bar, 2.2em) + var(--bottom)); --edge: var(--base); }
+  body { --top: calc(env(safe-area-inset-top, 0px) + var(--notice, 0px)); --base: calc(var(--bar, 2.2em) + var(--bottom)); --edge: var(--base); }
+  /* `--notice` is its height (viewer.js): the picture and what lies over it start below it. */
+  #notice { position: absolute; top: env(safe-area-inset-top, 0px); left: var(--left); right: var(--right); margin: 0; display: flex; align-items: center; gap: 0.6em;
+    padding: 0.3em 0.3em 0.3em 0.6em; background: #3a3000; color: #fff; }
+  #notice button { flex: none; margin-left: auto; min-width: 2.2em; min-height: 2.2em; border: 1px solid #fff4; border-radius: 4px; background: none; color: inherit; font: inherit; }
+  body.tap #notice button { min-width: 44px; min-height: 44px; }
+  #notice[hidden] { display: none; }
   body.strip { --edge: calc(var(--base) + 8px); }
   #view { position: absolute; top: var(--top); left: var(--left); display: block; width: calc(100% - var(--left) - var(--right));
     height: calc(100% - var(--top) - var(--edge)); touch-action: none; }

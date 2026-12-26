@@ -37,7 +37,7 @@ python3 $C emsdk-net --with emsdk-net-confirm      # both runs pooled, n up to 2
 `.wasm` copied (sha256 equal) for EMSDKNET and COPYRGB, `delname` the same `variants.json` entry under another key for
 STARTAA. `em6` is row 134's 6.0.11 build with `wasmBinary` and `mainScriptUrlOrBlob` restored; `copy` and `pt` are row
 134's. In a fill, `copy` runs `client/decode/decoder.js` with its codec module swapped for `../copy/htj2k-copy.js`
-(`arms.sh` writes it; nothing else differs). `need` is the downloader's `startOnNeed`. Every arm: the series server
+(`arms.sh` writes it; nothing else differs). `need` was the downloader's `startOnNeed`, removed 2026-12-25: `arms.sh` no longer writes it. Every arm: the series server
 at `cubic-restart` and quinn's initial window, the same relay, Chromium 141.0.7390.37 (Playwright 1.56.1).
 
 **Links** (`total-time/run.mjs`'s `n<kbit/s>`): 23 ms each way and a FIFO of `--queue-ms 650`, the relay on a core of

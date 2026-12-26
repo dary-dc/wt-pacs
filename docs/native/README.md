@@ -527,8 +527,8 @@ The browser path's session already reaches the wire through two quinn handles: `
 | lab only | `hold_session(IncomingSession)`, `record::path::run(wtransport::Connection)` | `hold_session` stays on `h3` only; `path::run` takes `quinn::Connection` |
 
 Estimated **+90 −35 lines** in `server/src`, no new dependency, no new flag: the raw ALPN is always offered, since
-offering it changes no byte a browser sees (§8.1). `--stall-after-bytes` and `--send-window-follows-cwnd` live in
-`Link` and so apply to both. The WebSocket path is untouched.
+offering it changes no byte a browser sees (§8.1). `--send-window-follows-cwnd` lives in
+`Link` and so applies to both (`--stall-after-bytes`, which did too, removed 2026-12-25). The WebSocket path is untouched.
 
 ### 8.4 The client crate
 
@@ -602,8 +602,8 @@ Estimated: step 1 ≈ 300 lines of client and CLI, ≈ 150 of tests.
   * *an unknown ALPN is refused in the handshake*: 0x178, by name. Mutant: an empty server ALPN list.
   * the close classification for raw sessions: the existing tests' client half run on both ALPNs.
 * **New, in the client crate:** a fill and asks against an in-process `series_server::run_server`, byte-identical
-  to the bundle in both stream modes (*corrected 2026-12-22*: in the release's one shape); an out-of-range ask names its `frame_error`; with `lab-levers`,
-  `--stall-after-bytes` gives a truncated frame named; XXH3 against hash-wasm's and Python's digests. Each mutated
+  to the bundle in both stream modes (*corrected 2026-12-22*: in the release's one shape); an out-of-range ask names its `frame_error`; (*corrected 2026-12-25*: with `lab-levers`,
+  `--stall-after-bytes` gave a truncated frame named, until that flag was removed); XXH3 against hash-wasm's and Python's digests. Each mutated
   once (CLAUDE.md §Measurement).
 * **One lab check, interleaved:** `native-fill` and `window-harness` (`fill_load`) on one server build behind the
   relay (`link_impair.py`, 20 and 50 Mbit, 40 ms), both clients' stream window at 6 MiB, ≥ 7 rounds alternating.
@@ -1289,8 +1289,8 @@ native side. A row reading *not yet* is open.
   `core` is printed, not put in the title.
 * **Two cines.** The product's (Space) steps from the frame shown, as the browser's does; the lab's `--cine-hz` shows
   the frame due by the clock from the window's opening and counts late frames, for NATIVERUN. Neither drives the other.
-* **No recycle.** The browser's recycle before a byte budget (`recycleAtBytes`) is a lab setting there, off by
-  default; not built.
+* **No recycle.** The browser's recycle is the lab's network-change arm there (its byte trigger `recycleAtBytes`
+  removed 2026-12-25); not built.
 
 ### Proposed: the series' metadata from the server (2026-10-30)
 
@@ -1344,7 +1344,7 @@ the fakes reach it. What holds native to the browser today is
 * **Two rigs.** The session's (`closure: "fail"`) wraps `transport::Session`; the downloader's (`closure: "redial"`)
   wraps `ResumingSession` with `Asking`, which is native's downloader.
 
-**What maps, and what does not.** Mapped: `noticesClose`, `bothStreamModes`, `reportsStats` (`inFlight`; `mediaReads`
+**What maps, and what does not.** Mapped: `noticesClose`, `bothStreamModes`, `reportsStats` (`inFlight`, removed 2026-12-25 with the sessions' count; `mediaReads`
 is optional), `oneDialServesLaterAsks`, `pushedFill`, `aTruncatedFrameIsAFailure`, `aDeadSessionNamesWhatItOwed`,
 `aLaterFailureIsNotTheFillsOne`, `redialsAfterClosure` (downloader rig), `aSlowFrameHoldsNoOther`,
 `aFrameIsLateOnlyWhenTheSessionGoesQuiet`, `endStreamIsAPromise`, `cancellable`, `anAskIsOnTheWireBeforeItReturns`,
