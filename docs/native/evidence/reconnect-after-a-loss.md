@@ -265,3 +265,99 @@ second dry run of `silent` alone checks it. The dry run's failures at `silent` a
 [`reconnect-after-a-loss/by-case-dry-51902293982/`](reconnect-after-a-loss/by-case-dry-51902293982/).
 The second dry run (51904903237 at `419da1416`, 2 rounds, not counted) shows no refused send at the drop, and failures
 in both directions: [`by-case-dry-51904903237/`](reconnect-after-a-loss/by-case-dry-51904903237/).
+
+## 9 · Results by kind, 2026-12-26 (measured)
+
+Run 51906920666 at `773c7936c`, as §8 registers it (its last amendment, the second dry run, pushed in `773c7936c`'s
+parent; the run created 06:06 UTC after that push). 15 rounds a kind, 90 tries a kind. **Fixtures**: five GitHub
+`ubuntu-24.04` runners with KVM, one per kind; the Android 16 emulator (`sdk_gphone64_x86_64`,
+`BE2A.250530.026.F3`, userdebug, rooted); WebView 162.0.8232.0 (snapshot 1779747) in the app shell probe; wlan0 and
+eth0 (cellular) up; `switch-client` sha256 `f57af5e6…`, the cutter `c73a9c50…`; the release's `series-server
+--raw-quic` at `2c2fc1849` with the patch; 60 frames of 607 232 B; 20 Mbit/s server to client. Rows:
+[`reconnect-after-a-loss/by-case-51906920666-773c7936c/`](reconnect-after-a-loss/by-case-51906920666-773c7936c/),
+one folder a kind (`tries.jsonl`, `rows/`, `read.jsonl` from `by_case.py read`). Logcat and the emulator's log are
+left in the run's artifacts.
+
+**Voids and failures.** `lost`, `back`, `both`, `port`: none, 360 of 360 tries ended whole. `silent`: 9 void, each a
+start not reached in 90 s (Android kept Wi-Fi off the default for a while after the drop it had noticed). 24 failed:
+the page 17 (12 of 14 fills, 5 of 14 reads), the reconnect 5 of 13 fills, the move 1 of 13 fills.
+
+Added wait at the change, median s (reconnect · move · page), and the pre-registered verdict of the move and of the
+page against the reconnect (n pairs; in brackets how many of them lie within ±0.1 s):
+
+| kind | cycle | reconnect | move | page | move − reconnect | page − reconnect |
+| --- | --- | --- | --- | --- | --- | --- |
+| `lost` | read | 0.06 | 0.06 | 0.16 | **within 0.1 s** (15 of 15), median −0.004 | not decided (8), +0.09 |
+| `lost` | fill | 0.12 | 0.07 | 0.20 | not decided (11 of 15), median −0.07 | not decided (8), +0.08 |
+| `back` | read | 0.03 | 0.01 | 0.00 | **within 0.1 s** (12), −0.02 | **within 0.1 s** (13), −0.03 |
+| `back` | fill | 0.23 | 0.02 | 0.25 | **move shorter** (0 within), −0.20 | not decided (8), +0.04 |
+| `silent` | read | 15.67 | 15.45 | 20.12 | not decided (3 of 13), +0.01 | page longer (3 of 14), +7.96 |
+| `silent` | fill | 19.64 | 20.00 | failed | not decided (1 of 13), +0.05 | not decided (5 of 13) |
+| `both` | read | 5.00 | 5.04 | 5.16 | **within 0.1 s** (15), +0.03 | page longer (2), +0.14 |
+| `both` | fill | 5.04 | 5.44 | 5.23 | **move longer** (1), +0.42 | page longer (0), +0.19 |
+| `port` | read | 0.01 | 0.00 | 0.00 | **within 0.1 s** (15), −0.01 | **within 0.1 s** (15), −0.01 |
+| `port` | fill | 0.00 | 0.00 | 0.00 | **within 0.1 s** (14), −0.00 | **within 0.1 s** (14), −0.00 |
+
+**What each kind showed** (measured, from the rows; the why is theory where marked):
+
+* `lost`: as §6, and on demand as well. The reconnect re-dialled once and the move moved once in every try.
+* `back`: in a fill the reconnect waited one frame more, 0.23 s against 0.02 s in every one of 15 pairs. That is
+  the fix's cost (§3), now measured. The frame begun on the old connection is asked again whole on the new one, and
+  it lands after the frame's own time: X(F) = 607 232 B × 8 / 20 Mbit/s = 0.24 s (*derived*). Frames whole twice
+  came to at most 1.017× the bytes for each byte needed. More was sent and left unfinished on the old path, which
+  this count does not see (§8). On demand, no frame is in flight at most changes, and the two tie.
+* `silent`: no arm heard the drop itself. Android noticed in some tries: about 10–12 s in, it took Wi-Fi off the
+  default (rule messages on rtnetlink), and both Rust arms then re-dialled or moved onto cellular. Otherwise each waited
+  for the drop to end at 20 s. The spread between arms (−7.6 to +6.9 s) is that system's timing, so no cell decides.
+  **Two defects showed here:**
+  * In a fill, both Rust arms failed in 6 tries with the same rows: the drop ends, the connection never resumes, quinn's
+    idle timeout closes it 30 s after its last packet (`closed conn=0 timed out` at 33 s), and the client neither
+    re-dials nor ends. Its frames stay owed until the 120 s limit. *Theory*: in a fill the client has nothing to send,
+    and the server's probes were backed off past the 10 s left. On demand, each new ask gets the connection going again.
+  * The page failed its frames. Six re-dials about a second apart went to the silent Wi-Fi, still the web view's
+    default ("Opening handshake failed"), and then the frames owed were failed: "the session was lost and could not be
+    re-dialled". 17–21 of 40 frames in 5 reads, and 12 of 14 fills not done in 120 s. A reader with mobile data up
+    loses those frames for good.
+* `both`: on demand all three waited the 5 s and a dial. In a fill the move waited 0.42 s more than the reconnect in
+  14 of 15 pairs. After the move, its next frame landed 0.45–1.19 s after the client saw cellular, in 14 of 15 tries
+  (0.19 s in one). After the reconnect, its next frame landed 0.23–0.28 s after the change, about one frame's time. *Theory, not checked*: the moved connection carries its loss state across the
+  5 s outage, and quinn's estimate for the new path starts at its 333 ms default. A new connection measures its round
+  trip at once.
+* `port`: the server took each rebind as a known connection on a new address (the relay's log: one rebind a try).
+  No client acted, and no arm waited.
+
+**Where the host saturates.** Not read: the runners' CPU was not sampled. The shaped link binds every fill (60 frames,
+36.4 MB at 20 Mbit/s = 14.6 s, *derived*). Nothing here is claimed past it, nor for a link that is not one shared
+bottleneck: Wi-Fi and cellular here both reach the server through the emulator's one NAT.
+
+**By the rule: a kind sets them apart, Wi-Fi back in a fill** (the move shorter by 0.20 s). Both down 5 s in a fill
+sets them apart the other way (the reconnect shorter by 0.42 s). Every other cell is within 0.1 s, or not decided with
+its median within ±0.1 s: `lost` in a fill (−0.07 s) and `silent` (+0.01, +0.05 s, set by the system's own timing).
+
+**What moving would save there** (derived). One frame's time at each Wi-Fi return that comes during a fill: 0.20 s
+measured here, X(F) in general (0.24 s for this series at 20 Mbit/s). `SWITCHES-HOW-OFTEN` (`switches-how-often.md`
+on `claude/switch-cases`) finds 0.74–2.53 switches an hour between Wi-Fi and mobile, at all hours, not reading hours,
+and none of them timed against a transfer. About half are returns. So the move saves at most 1.3 × 0.20 ≈ 0.25 s an
+hour, and only if every return lands in a fill. The move loses 0.42 s each time both networks drop together during
+a fill. How often that happens has no source (`RECONNECT-CASES-HOW-OFTEN` does not count it). **Recommendation**: the
+first version reconnects, and moving waits for a reason. What the move gains, at most a quarter of a second an hour,
+is smaller than one loss in a fill after both networks drop, on this rig. On a phone, where a round trip is near
+0.1 s, the move saves up to one more round trip at each change (theory, §8), which this emulator cannot show.
+
+**The page, for context.** It waited 0.1–0.2 s longer than the reconnect at a loss and after both down, and it tied
+at Wi-Fi's return and the port change. At a silent Wi-Fi it failed: 17 of 28 tries lost frames or did not finish,
+against 6 of 53 for the Rust arms. Those 6 come from the defect above and are fixed there too.
+
+**Scope.** One Android 16 emulator a kind, one shared bottleneck at 20 Mbit/s, a ~1 ms path, frames of 607 kB, five
+kinds of change, mobile data kept up. Not covered: a phone's radio and its time, Wi-Fi that fades, a carrier's NAT,
+iOS. **No time here is a phone's.**
+
+**For the owner, in plain words.** We compared two ways of surviving a network change: opening a new connection
+(reconnect) and moving the old one to the new network (move). We tried them on an Android emulator through five
+kinds of change, while browsing and while downloading a series. In most kinds they came within a tenth of a second.
+There were two exceptions, both during a download. When Wi-Fi comes back, reconnecting downloads the current picture
+again, which cost about 0.2 s. When both networks drop for 5 s, moving was 0.4 s slower. Wi-Fi comes back about once
+an hour, so moving would save at most a quarter of a second an hour. That is not worth building moving first. The
+test also found two real faults when Wi-Fi goes silent without the phone noticing. Our test client gives up its
+download if the old connection times out. Worse, the shipped web page gives up the pictures it was fetching after
+about ten seconds, even though mobile data was there all along. Both are now queued for a fix.
