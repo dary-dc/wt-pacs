@@ -19,7 +19,11 @@ pub extern "system" fn Java_net_wtpacs_pagewhole_Relay_start<'a>(
     network: jlong,
 ) -> jint {
     env.with_env(|env| -> jni::errors::Result<jint> {
-        let (server, cert, key) = (server.try_to_string(env)?, cert_sha256.try_to_string(env)?, key.try_to_string(env)?);
+        let (server, cert, key) = (
+            server.try_to_string(env)?,
+            cert_sha256.try_to_string(env)?,
+            key.try_to_string(env)?,
+        );
         let started = native_client::transport::cert_hash(&cert)
             .and_then(|pin| Relay::start(&server, Some(pin), "127.0.0.1:0", key, network as u64));
         Ok(match started {
@@ -38,7 +42,11 @@ pub extern "system" fn Java_net_wtpacs_pagewhole_Relay_start<'a>(
 }
 
 #[no_mangle]
-pub extern "system" fn Java_net_wtpacs_pagewhole_Relay_networkChanged(_: EnvUnowned, _: JClass, network: jlong) {
+pub extern "system" fn Java_net_wtpacs_pagewhole_Relay_networkChanged(
+    _: EnvUnowned,
+    _: JClass,
+    network: jlong,
+) {
     if let Some(relay) = RELAY.lock().unwrap().as_ref() {
         relay.network_changed(network as u64);
     }

@@ -78,4 +78,21 @@ commands of `page-kept-whole.md` §4. The lab's visits (`Lab.kt`) are counted ap
 
 ## Results
 
-*None yet.*
+### The relay on the host (measured, this container, 2026-12-26)
+
+At `2531bcf82`'s relay (the page pushed with it; run after the push). Raw rows: `lab/page-whole/rows/relay-host/`.
+One Linux container, loopback, the release build; no link impairment but `run.sh`'s own.
+
+| check | got |
+| --- | --- |
+| `lab/loopback-relay/run.sh`, one round, 200 Mbit/s 20 ms: the page's `ws` client through the relay beside its own WebTransport | fill 128 of 128 and asks, checksums equal to WebTransport's (3692639247, 1876743049): unchanged |
+| upgrade with no key, a wrong key, the key | 403, 403, 101 |
+| 64-frame fill over QUIC | 64 frames, SHA-256 `0a7cb7f6…` |
+| UDP dropped, first fill on a new relay | the same SHA-256; first frame at 1033 ms from the dial (the 1 s deadline, then TCP and TLS on loopback) |
+| UDP dropped, second fill on the same relay | the same SHA-256; first frame at 31 ms: the network remembered, one `no QUIC answer` line in the log |
+| the relay with no pin against the lab's certificate | refused (`UnknownIssuer` in its log), no frame |
+
+Mutants (`mutants/summary.txt`), each one line, each failing the check named: the key not checked fails
+`key-none` and `key-wrong`; the deadline at 30 s fails both UDP-dropped fills and the once-asked count; the network
+not remembered fails the second fill and the count. The CA path is shown only refusing; a server with a real
+certificate is step 1's (the deployment), not run here.

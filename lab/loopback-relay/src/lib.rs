@@ -22,7 +22,7 @@ use wtransport::tls::Sha256Digest;
 
 /// The server's own split of a frame into WebSocket messages.
 const MESSAGE_BYTES: usize = 64 * 1024;
-pub const QUIC_DEADLINE: Duration = Duration::from_secs(1);
+const QUIC_DEADLINE: Duration = Duration::from_secs(1);
 
 /// The relay on its own runtime: started once by the app, told of each new default network, stopped with the app.
 pub struct Relay {
@@ -49,14 +49,32 @@ struct Upstream {
 
 impl Relay {
     /// The page's upgrade must carry `key=<key>` in its query; anything else is refused with 403.
-    pub fn start(server: &str, pin: Option<[u8; 32]>, listen: &str, key: String, network: u64) -> Result<Relay> {
+    pub fn start(
+        server: &str,
+        pin: Option<[u8; 32]>,
+        listen: &str,
+        key: String,
+        network: u64,
+    ) -> Result<Relay> {
         let _ = rustls::crypto::ring::default_provider().install_default();
-        let runtime = tokio::runtime::Builder::new_multi_thread().enable_all().build()?;
+        let runtime = tokio::runtime::Builder::new_multi_thread()
+            .enable_all()
+            .build()?;
         let (listener, upstream, endpoint) = runtime.block_on(async {
             let authority = server.trim_start_matches("https://").trim_end_matches('/');
-            let addr = tokio::net::lookup_host(authority).await?.next().context("no address for the server")?;
-            let name = authority.rsplit_once(':').map_or(authority, |(h, _)| h).trim_matches(['[', ']']);
-            let upstream = Upstream { addr, name: name.to_string(), pin };
+            let addr = tokio::net::lookup_host(authority)
+                .await?
+                .next()
+                .context("no address for the server")?;
+            let name = authority
+                .rsplit_once(':')
+                .map_or(authority, |(h, _)| h)
+                .trim_matches(['[', ']']);
+            let upstream = Upstream {
+                addr,
+                name: name.to_string(),
+                pin,
+            };
             anyhow::Ok((TcpListener::bind(listen).await?, upstream, new_endpoint()?))
         })?;
         let port = listener.local_addr()?.port();
@@ -68,7 +86,11 @@ impl Relay {
             udp_dropped: Mutex::default(),
         });
         runtime.spawn(accept(listener, shared.clone()));
-        Ok(Relay { runtime, port, shared })
+        Ok(Relay {
+            runtime,
+            port,
+            shared,
+        })
     }
 
     pub fn port(&self) -> u16 {
@@ -81,7 +103,9 @@ impl Relay {
         if let Ok(endpoint) = new_endpoint() {
             *self.shared.endpoint.lock().unwrap() = endpoint;
         }
-        self.shared.network.send_if_modified(|n| std::mem::replace(n, network) != network);
+        self.shared
+            .network
+            .send_if_modified(|n| std::mem::replace(n, network) != network);
     }
 
     pub fn stop(self) {
@@ -94,14 +118,18 @@ fn new_endpoint() -> Result<quinn::Endpoint> {
 }
 
 /// One stderr line, stamped in Unix seconds, so a visit's lines can be told from its neighbours'.
-pub fn note(session: u64, what: std::fmt::Arguments) {
-    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default();
+fn note(session: u64, what: std::fmt::Arguments) {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default();
     eprintln!("{:.3} session {session} {what}", now.as_secs_f64());
 }
 
 async fn accept(listener: TcpListener, shared: Arc<Shared>) {
     for session in 1.. {
-        let Ok((tcp, _)) = listener.accept().await else { continue };
+        let Ok((tcp, _)) = listener.accept().await else {
+            continue;
+        };
         let shared = shared.clone();
         tokio::spawn(async move {
             match relay(session, tcp, &shared).await {
@@ -117,7 +145,10 @@ async fn relay(session: u64, tcp: TcpStream, shared: &Shared) -> Result<&'static
     let mut query = String::new();
     let page = tokio_tungstenite::accept_hdr_async(tcp, |request: &Request, response: Response| {
         query = request.uri().query().unwrap_or("").to_string();
-        if query.split('&').any(|f| f.strip_prefix("key=") == Some(&shared.key)) {
+        if query
+            .split('&')
+            .any(|f| f.strip_prefix("key=") == Some(&shared.key))
+        {
             Ok(response)
         } else {
             Err(refused())
@@ -125,21 +156,33 @@ async fn relay(session: u64, tcp: TcpStream, shared: &Shared) -> Result<&'static
     })
     .await
     .context("WebSocket upgrade")?;
-    let ask = query.split('&').find(|f| f.starts_with("ask=")).map(str::to_string);
-    note(session, format_args!("opened, opening ask {}", ask.as_deref().unwrap_or("none")));
+    let ask = query
+        .split('&')
+        .find(|f| f.starts_with("ask="))
+        .map(str::to_string);
+    note(
+        session,
+        format_args!("opened, opening ask {}", ask.as_deref().unwrap_or("none")),
+    );
     let mut changed = shared.network.subscribe();
     let network = *changed.borrow_and_update();
     let carried = async {
         if !shared.udp_dropped.lock().unwrap().contains(&network) {
             let endpoint = shared.endpoint.lock().unwrap().clone();
             let upstream = &shared.upstream;
-            let dial = endpoint.connect_with(client_config(upstream)?, upstream.addr, &upstream.name)?;
+            let dial =
+                endpoint.connect_with(client_config(upstream)?, upstream.addr, &upstream.name)?;
             match tokio::time::timeout(QUIC_DEADLINE, dial).await {
                 Ok(Ok(connection)) => return over_quic(session, page, connection, ask).await,
                 Ok(Err(err)) => note(session, format_args!("QUIC refused: {err}")),
                 Err(_) => {
                     shared.udp_dropped.lock().unwrap().insert(network);
-                    note(session, format_args!("no QUIC answer in {QUIC_DEADLINE:?}: network {network} goes over TCP"));
+                    note(
+                        session,
+                        format_args!(
+                            "no QUIC answer in {QUIC_DEADLINE:?}: network {network} goes over TCP"
+                        ),
+                    );
                 }
             }
         }
@@ -159,9 +202,12 @@ fn refused() -> ErrorResponse {
 
 fn tls(upstream: &Upstream, alpn: &[u8]) -> rustls::ClientConfig {
     let pinned = upstream.pin.map(|pin| {
-        Arc::new(ServerHashVerification::new([Sha256Digest::new(pin)])) as Arc<dyn ServerCertVerifier>
+        Arc::new(ServerHashVerification::new([Sha256Digest::new(pin)]))
+            as Arc<dyn ServerCertVerifier>
     });
-    let roots = RootCertStore { roots: webpki_roots::TLS_SERVER_ROOTS.to_vec() };
+    let roots = RootCertStore {
+        roots: webpki_roots::TLS_SERVER_ROOTS.to_vec(),
+    };
     let mut tls = build_default_tls_config(Arc::new(roots), pinned);
     tls.alpn_protocols = vec![alpn.to_vec()];
     tls
@@ -190,9 +236,19 @@ async fn over_websocket(
     tcp.set_nodelay(true)?;
     let name = rustls::pki_types::ServerName::try_from(upstream.name.clone())?;
     let tls = tokio_rustls::TlsConnector::from(Arc::new(tls(upstream, b"http/1.1")));
-    let tls = tls.connect(name, tcp).await.context("the server's TLS over TCP")?;
-    let url = format!("wss://{}:{}/{}", upstream.name, upstream.addr.port(), ask.map_or(String::new(), |a| format!("?{a}")));
-    let (server, _) = tokio_tungstenite::client_async(url, tls).await.context("the server's WebSocket")?;
+    let tls = tls
+        .connect(name, tcp)
+        .await
+        .context("the server's TLS over TCP")?;
+    let url = format!(
+        "wss://{}:{}/{}",
+        upstream.name,
+        upstream.addr.port(),
+        ask.map_or(String::new(), |a| format!("?{a}"))
+    );
+    let (server, _) = tokio_tungstenite::client_async(url, tls)
+        .await
+        .context("the server's WebSocket")?;
     note(session, format_args!("over the server's WebSocket"));
     let ((to_server, from_server), (to_page, from_page)) = (server.split(), page.split());
     tokio::select! {
@@ -265,11 +321,16 @@ fn fod_framed(json: &str) -> Vec<u8> {
 fn opening_ask(field: &str) -> Option<String> {
     let ask = field.strip_prefix("ask=")?;
     match ask.split_once(':')? {
-        ("frame", n) => Some(format!(r#"{{"op":"request_frame","frame":{}}}"#, n.parse::<u32>().ok()?)),
+        ("frame", n) => Some(format!(
+            r#"{{"op":"request_frame","frame":{}}}"#,
+            n.parse::<u32>().ok()?
+        )),
         ("fill", range) => {
             let (from, to) = range.split_once('-')?;
             let (from, to) = (from.parse::<u32>().ok()?, to.parse::<u32>().ok()?);
-            Some(format!(r#"{{"op":"stream_frames","from":{from},"to":{to}}}"#))
+            Some(format!(
+                r#"{{"op":"stream_frames","from":{from},"to":{to}}}"#
+            ))
         }
         _ => None,
     }
@@ -291,7 +352,10 @@ impl std::fmt::Display for Forwarded {
 }
 
 /// `[4B LE len][JSON]` on the control stream, one text message each.
-async fn server_fod(mut rx: quinn::RecvStream, to_page: mpsc::Sender<(Forwarded, Vec<Message>)>) -> Result<()> {
+async fn server_fod(
+    mut rx: quinn::RecvStream,
+    to_page: mpsc::Sender<(Forwarded, Vec<Message>)>,
+) -> Result<()> {
     loop {
         let mut len = [0u8; 4];
         rx.read_exact(&mut len).await?;
@@ -300,20 +364,34 @@ async fn server_fod(mut rx: quinn::RecvStream, to_page: mpsc::Sender<(Forwarded,
         let mut body = vec![0u8; len];
         rx.read_exact(&mut body).await?;
         let json = String::from_utf8(body)?;
-        to_page.send((Forwarded::Fod(json.clone()), vec![Message::text(json)])).await?;
+        to_page
+            .send((Forwarded::Fod(json.clone()), vec![Message::text(json)]))
+            .await?;
     }
 }
 
 /// Each uni read on its own; an envelope goes to the writer as one item, so two never interleave on the one socket.
-async fn media(session: u64, connection: quinn::Connection, to_page: mpsc::Sender<(Forwarded, Vec<Message>)>) {
+async fn media(
+    session: u64,
+    connection: quinn::Connection,
+    to_page: mpsc::Sender<(Forwarded, Vec<Message>)>,
+) {
     while let Ok(mut uni) = connection.accept_uni().await {
         let to_page = to_page.clone();
         tokio::spawn(async move {
             while let Ok(envelope) = read_envelope(&mut uni).await {
-                let index = u32::from_be_bytes(envelope[4..FRAME_HEAD_LEN].try_into().unwrap_or_default());
+                let index =
+                    u32::from_be_bytes(envelope[4..FRAME_HEAD_LEN].try_into().unwrap_or_default());
                 note(session, format_args!("from the server: frame {index}"));
-                let messages = envelope.chunks(MESSAGE_BYTES).map(|c| Message::binary(c.to_vec())).collect();
-                if to_page.send((Forwarded::Frame(index), messages)).await.is_err() {
+                let messages = envelope
+                    .chunks(MESSAGE_BYTES)
+                    .map(|c| Message::binary(c.to_vec()))
+                    .collect();
+                if to_page
+                    .send((Forwarded::Frame(index), messages))
+                    .await
+                    .is_err()
+                {
                     return;
                 }
             }
@@ -342,8 +420,14 @@ mod tests {
     /// The two opening asks the server reads become the FoD messages it would read in their place; anything else, none.
     #[test]
     fn an_opening_ask_becomes_its_fod_message() {
-        assert_eq!(opening_ask("ask=fill:0-55").as_deref(), Some(r#"{"op":"stream_frames","from":0,"to":55}"#));
-        assert_eq!(opening_ask("ask=frame:7").as_deref(), Some(r#"{"op":"request_frame","frame":7}"#));
+        assert_eq!(
+            opening_ask("ask=fill:0-55").as_deref(),
+            Some(r#"{"op":"stream_frames","from":0,"to":55}"#)
+        );
+        assert_eq!(
+            opening_ask("ask=frame:7").as_deref(),
+            Some(r#"{"op":"request_frame","frame":7}"#)
+        );
         assert_eq!(opening_ask("ask=fill:a-3"), None);
         assert_eq!(opening_ask("ask=whole"), None);
         assert_eq!(opening_ask("other=1"), None);
