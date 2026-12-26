@@ -1,0 +1,165 @@
+# process start 1798285970852
+wt_url=https://127.0.0.1:4433/
+cert_sha256=18056648f6f91b161d86c9c798a2d87efeda002b0681fc0083f01d18ef36e00a
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T11:52:50.855713Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T11:56:36.823879Z  INFO series_server: shutdown signal received
+# process android-36-1-restarted-gap 1798286196829
+wt_url=https://127.0.0.1:4433/
+cert_sha256=18056648f6f91b161d86c9c798a2d87efeda002b0681fc0083f01d18ef36e00a
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T11:56:36.838134Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T11:56:49.215746Z  INFO series_server: shutdown signal received
+2026-12-26T11:56:49.216105Z  INFO series_server::transport::pipeline: session reads hits=46 misses=10 miss_rate=0.17857142857142858 fill_hits=46 fill_misses=10 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-26T11:56:49.216127Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=41909 cwnd=130889 sent=1830 lost=0 congestion_events=0 datagrams_tx=1829 sendmsg=230
+2026-12-26T11:56:49.216136Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+# process android-36-1-restarted-gap restarted 1798286211491
+wt_url=https://127.0.0.1:4433/
+cert_sha256=18056648f6f91b161d86c9c798a2d87efeda002b0681fc0083f01d18ef36e00a
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T11:56:51.500545Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T11:57:49.978758Z  INFO series_server::transport::pipeline: session reads hits=27 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=27 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T11:57:49.978799Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=26018 cwnd=168700 sent=1575 lost=46 congestion_events=3 datagrams_tx=1574 sendmsg=261
+2026-12-26T11:57:49.978823Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-26T11:58:39.415897Z  INFO series_server: shutdown signal received
+# process android-36-1-killed-gap 1798286319421
+wt_url=https://127.0.0.1:4433/
+cert_sha256=18056648f6f91b161d86c9c798a2d87efeda002b0681fc0083f01d18ef36e00a
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T11:58:39.433713Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+# process android-36-1-killed-gap restarted 1798286327768
+wt_url=https://127.0.0.1:4433/
+cert_sha256=18056648f6f91b161d86c9c798a2d87efeda002b0681fc0083f01d18ef36e00a
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T11:58:47.786104Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T11:59:46.536292Z  INFO series_server::transport::pipeline: session reads hits=20 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=20 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T11:59:46.536337Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=14168 cwnd=122589 sent=1156 lost=26 congestion_events=1 datagrams_tx=1155 sendmsg=236
+2026-12-26T11:59:46.536362Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-26T12:00:37.680739Z  INFO series_server: shutdown signal received
+# process android-36-2-killed-gap 1798286437693
+wt_url=https://127.0.0.1:4433/
+cert_sha256=18056648f6f91b161d86c9c798a2d87efeda002b0681fc0083f01d18ef36e00a
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T12:00:37.697979Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+# process android-36-2-killed-gap restarted 1798286445666
+wt_url=https://127.0.0.1:4433/
+cert_sha256=18056648f6f91b161d86c9c798a2d87efeda002b0681fc0083f01d18ef36e00a
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T12:00:45.682064Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T12:01:44.404783Z  INFO series_server::transport::pipeline: session reads hits=24 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=24 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T12:01:44.404826Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=27595 cwnd=345999 sent=1448 lost=78 congestion_events=5 datagrams_tx=1447 sendmsg=210
+2026-12-26T12:01:44.404852Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-26T12:02:35.868572Z  INFO series_server: shutdown signal received
+# process android-36-2-restarted-gap 1798286555877
+wt_url=https://127.0.0.1:4433/
+cert_sha256=18056648f6f91b161d86c9c798a2d87efeda002b0681fc0083f01d18ef36e00a
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T12:02:35.886447Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T12:02:41.861421Z  INFO series_server: shutdown signal received
+2026-12-26T12:02:41.861858Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-26T12:02:41.861880Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=57766 cwnd=71148 sent=2887 lost=37 congestion_events=7 datagrams_tx=2887 sendmsg=366
+2026-12-26T12:02:41.861888Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+# process android-36-2-restarted-gap restarted 1798286564134
+wt_url=https://127.0.0.1:4433/
+cert_sha256=18056648f6f91b161d86c9c798a2d87efeda002b0681fc0083f01d18ef36e00a
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T12:02:44.149103Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T12:03:16.400761Z  INFO series_server::transport::pipeline: session reads hits=9 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=9 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T12:03:16.400804Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=21980 cwnd=141288 sent=496 lost=1 congestion_events=1 datagrams_tx=494 sendmsg=60
+2026-12-26T12:03:16.400828Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-26T12:04:19.785552Z  INFO series_server: shutdown signal received
+# process android-36-3-restarted-gap 1798286659797
+wt_url=https://127.0.0.1:4433/
+cert_sha256=18056648f6f91b161d86c9c798a2d87efeda002b0681fc0083f01d18ef36e00a
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T12:04:19.805189Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T12:04:25.917573Z  INFO series_server: shutdown signal received
+2026-12-26T12:04:25.917957Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-26T12:04:25.917979Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=56704 cwnd=167339 sent=2444 lost=31 congestion_events=4 datagrams_tx=2444 sendmsg=359
+2026-12-26T12:04:25.917988Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+# process android-36-3-restarted-gap restarted 1798286668188
+wt_url=https://127.0.0.1:4433/
+cert_sha256=18056648f6f91b161d86c9c798a2d87efeda002b0681fc0083f01d18ef36e00a
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T12:04:28.203088Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T12:05:01.228556Z  INFO series_server::transport::pipeline: session reads hits=17 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=17 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T12:05:01.228597Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=35098 cwnd=86867 sent=941 lost=0 congestion_events=0 datagrams_tx=940 sendmsg=156
+2026-12-26T12:05:01.228622Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-26T12:05:59.881909Z  INFO series_server: shutdown signal received
+# process android-36-3-killed-gap 1798286759900
+wt_url=https://127.0.0.1:4433/
+cert_sha256=18056648f6f91b161d86c9c798a2d87efeda002b0681fc0083f01d18ef36e00a
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T12:05:59.911123Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd

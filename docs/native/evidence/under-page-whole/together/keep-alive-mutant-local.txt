@@ -1,0 +1,7 @@
+# 2026-12-26T13:33:27Z client/native at 0d756a8e2, cargo test --release a_quiet_session_is_reset_by_a_server_restarted_after_a_gap, Linux loopback, this container; fix and mutant (the keep_alive_interval line removed) interleaved
+1 fix 2.9s test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 2.78s 
+1 mutant 54.4s thread 'transport::tests::a_quiet_session_is_reset_by_a_server_restarted_after_a_gap' (16194) panicked at client/native/src/transport.rs:452:9: test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 18 filtered out; finished in 7.21s 
+2 fix 66.8s test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 3.72s 
+2 mutant 54.0s thread 'transport::tests::a_quiet_session_is_reset_by_a_server_restarted_after_a_gap' (16380) panicked at client/native/src/transport.rs:452:9: test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 18 filtered out; finished in 7.21s 
+3 fix 55.9s test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 2.77s 
+3 mutant 54.2s thread 'transport::tests::a_quiet_session_is_reset_by_a_server_restarted_after_a_gap' (16494) panicked at client/native/src/transport.rs:452:9: test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 18 filtered out; finished in 7.21s 

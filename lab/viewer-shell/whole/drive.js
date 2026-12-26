@@ -3,6 +3,8 @@ const q = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
 const frame = () => new Promise(requestAnimationFrame);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Long enough that the app has dialled for 10 s by the mark, the page loaded within 2 s of its start.
+const REFUSED_MS = 12_000;
 // A driven pointer has no capture to take, which a finger's has: touch.js's capture is let fail, nothing else changes.
 const capture = Element.prototype.setPointerCapture;
 Element.prototype.setPointerCapture = function (id) {
@@ -39,8 +41,10 @@ async function quiet(from = log().length) {
 async function gesture(name, act) {
   globalThis.driveAt = name;
   const from = log().length;
+  const t0 = performance.now();
   await act();
   await quiet(from);
+  const ms = Math.round(performance.now() - t0);
   const part = log().slice(from);
   const by = {};
   for (const m of part) {
@@ -50,7 +54,7 @@ async function gesture(name, act) {
     by[k].bytes += m.bytes;
   }
   const shown = part.filter((m) => m.kind === "shown");
-  return { name, messages: by, shown: shown.length, painted: shown.filter((m) => m.painted).length, differing: shown.reduce((n, m) => n + (m.differing ?? 0), 0),
+  return { name, ms, messages: by, shown: shown.length, painted: shown.filter((m) => m.painted).length, differing: shown.reduce((n, m) => n + (m.differing ?? 0), 0),
     qualities: [...new Set(shown.map((m) => m.quality))], lastShown: shown.at(-1)?.i ?? null, seen: seen() };
 }
 
@@ -113,7 +117,11 @@ async function mark(name, record) {
     resources: resources() } });
 }
 
-if (q.get("drive") === "1") {
+// A view server that accepts each session and closes it: the app's dials over REFUSED_MS, and nothing else.
+if (q.get("drive") === "1" && q.has("refused")) {
+  await sleep(REFUSED_MS);
+  app({ mark: "refused" });
+} else if (q.get("drive") === "1") {
   // The network change's and the server's end's visits: the host is told once the first frame has landed, and turns Wi-Fi off
   // or ends the view's server.
   if ((q.has("change") || q.has("ended")) && await until(() => /received [1-9]/.test($("status").textContent), 120_000)) app({ mark: "filling" });
@@ -141,11 +149,22 @@ if (q.get("drive") === "1") {
     $("cine").click();
   }));
   panel();
-  steps.push(await gesture("lossless", async () => {
-    if ($("lossless").hidden) return;
-    $("lossless").click();
-    await until(() => $("quality").classList.contains("lossless"), 30_000);
-  }));
+  if (q.has("exactdown")) {
+    // The exact series' server stopped by the host before the press: steps after it into slices no gesture reached (from
+    // the scroll's end), then the lossless frame's failure.
+    steps.push(await gesture("unreached", () => jump(steps[1].lastShown)));
+    app({ mark: "exactdown" });
+    await sleep(3000);
+    steps.push(await gesture("lossless", () => $("lossless").click()));
+    for (let k = 1; k <= 5; k++) steps.push(await gesture(`after-${k}`, () => key("ArrowDown")));
+    await until(() => log().some((m) => m.way === "received" && m.kind === "failed"), 60_000);
+  } else {
+    steps.push(await gesture("lossless", async () => {
+      if ($("lossless").hidden) return;
+      $("lossless").click();
+      await until(() => $("quality").classList.contains("lossless"), 30_000);
+    }));
+  }
   await mark("before", { fill, steps, n });
   /** Called by the app once it is back and has painted again. */
   globalThis.wholeReturn = async () => {

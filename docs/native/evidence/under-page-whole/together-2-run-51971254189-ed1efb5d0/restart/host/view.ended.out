@@ -1,0 +1,361 @@
+# process start 1798301148932
+wt_url=https://127.0.0.1:4433/
+cert_sha256=22ef25fab1af0c972f0e801f7ae3c18ff007b1385222491923e20ead2d884ce3
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T16:05:48.935426Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T16:09:34.690849Z  INFO series_server: shutdown signal received
+# process android-36-1-restarted-gap 1798301374695
+wt_url=https://127.0.0.1:4433/
+cert_sha256=22ef25fab1af0c972f0e801f7ae3c18ff007b1385222491923e20ead2d884ce3
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T16:09:34.698801Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T16:09:40.276213Z  INFO series_server: shutdown signal received
+2026-12-26T16:09:40.276645Z  INFO series_server::transport::pipeline: session reads hits=35 misses=21 miss_rate=0.375 fill_hits=35 fill_misses=21 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-26T16:09:40.276668Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=23609 cwnd=107133 sent=1357 lost=0 congestion_events=0 datagrams_tx=1357 sendmsg=202
+2026-12-26T16:09:40.276678Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+# process android-36-1-restarted-gap restarted 1798301382547
+wt_url=https://127.0.0.1:4433/
+cert_sha256=22ef25fab1af0c972f0e801f7ae3c18ff007b1385222491923e20ead2d884ce3
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T16:09:42.551908Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T16:10:58.059999Z  INFO series_server: shutdown signal received
+2026-12-26T16:10:58.065381Z  INFO series_server::transport::pipeline: session reads hits=35 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=35 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T16:10:58.065433Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=8879 cwnd=181990 sent=2210 lost=121 congestion_events=9 datagrams_tx=2210 sendmsg=319
+2026-12-26T16:10:58.065441Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+# process android-36-1-killed-gap 1798301458322
+wt_url=https://127.0.0.1:4433/
+cert_sha256=22ef25fab1af0c972f0e801f7ae3c18ff007b1385222491923e20ead2d884ce3
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T16:10:58.335908Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+# process android-36-1-killed-gap restarted 1798301466500
+wt_url=https://127.0.0.1:4433/
+cert_sha256=22ef25fab1af0c972f0e801f7ae3c18ff007b1385222491923e20ead2d884ce3
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T16:11:06.510470Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T16:11:07.111336Z DEBUG quinn_proto::endpoint: sending stateless reset for b496908bb87994cf to [::ffff:127.0.0.1]:55253
+2026-12-26T16:11:07.111413Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T16:12:27.143191Z  INFO series_server: shutdown signal received
+2026-12-26T16:12:27.143357Z  INFO series_server::transport::pipeline: session reads hits=11 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=11 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T16:12:27.143376Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=27249 cwnd=309372 sent=791 lost=90 congestion_events=2 datagrams_tx=791 sendmsg=143
+2026-12-26T16:12:27.143383Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+# process android-36-1-unkeyed-killed 1798301547403
+wt_url=https://127.0.0.1:4433/
+cert_sha256=22ef25fab1af0c972f0e801f7ae3c18ff007b1385222491923e20ead2d884ce3
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T16:12:27.412711Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+# process android-36-1-unkeyed-killed restarted 1798301552882
+wt_url=https://127.0.0.1:4433/
+cert_sha256=22ef25fab1af0c972f0e801f7ae3c18ff007b1385222491923e20ead2d884ce3
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T16:12:32.888699Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T16:12:32.916251Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:32.918204Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:32.918216Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:32.918219Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:32.918223Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:33.081212Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:33.081241Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:33.399462Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:33.399503Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:34.035219Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:34.035250Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:35.035934Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:36.039315Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:37.046237Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:38.044521Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:39.043893Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:40.048475Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:41.048344Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:42.049390Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:43.051362Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:44.053538Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:45.053587Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:46.067676Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:47.055150Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:48.055688Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:49.056540Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:50.057504Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:51.059373Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:52.061289Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:53.063115Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:54.064004Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:55.064894Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:56.065798Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:57.066645Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:58.068526Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:12:59.070400Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:13:00.071335Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:13:01.072372Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:13:02.073262Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:14:13.910181Z  INFO series_server: shutdown signal received
+2026-12-26T16:14:13.910342Z  INFO series_server::transport::pipeline: session reads hits=4 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=4 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T16:14:13.910404Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=3094 cwnd=40598 sent=297 lost=1 congestion_events=0 datagrams_tx=297 sendmsg=107
+2026-12-26T16:14:13.910411Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+# process android-36-2-killed-gap 1798301654040
+wt_url=https://127.0.0.1:4433/
+cert_sha256=22ef25fab1af0c972f0e801f7ae3c18ff007b1385222491923e20ead2d884ce3
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T16:14:14.048364Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+# process android-36-2-killed-gap restarted 1798301661658
+wt_url=https://127.0.0.1:4433/
+cert_sha256=22ef25fab1af0c972f0e801f7ae3c18ff007b1385222491923e20ead2d884ce3
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T16:14:21.660922Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T16:14:22.490242Z DEBUG quinn_proto::endpoint: sending stateless reset for 10bc83bb7a385d8c to [::ffff:127.0.0.1]:40849
+2026-12-26T16:15:39.234098Z  INFO series_server: shutdown signal received
+2026-12-26T16:15:39.235318Z  INFO series_server::transport::pipeline: session reads hits=10 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=10 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T16:15:39.235337Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=23017 cwnd=374709 sent=702 lost=58 congestion_events=2 datagrams_tx=702 sendmsg=133
+2026-12-26T16:15:39.235344Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+# process android-36-2-unkeyed-killed 1798301739493
+wt_url=https://127.0.0.1:4433/
+cert_sha256=22ef25fab1af0c972f0e801f7ae3c18ff007b1385222491923e20ead2d884ce3
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T16:15:39.506495Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+# process android-36-2-unkeyed-killed restarted 1798301744525
+wt_url=https://127.0.0.1:4433/
+cert_sha256=22ef25fab1af0c972f0e801f7ae3c18ff007b1385222491923e20ead2d884ce3
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T16:15:44.533264Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T16:15:44.553673Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:15:44.554087Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:15:44.554317Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:15:44.554458Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:15:45.557208Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:15:45.765218Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:15:45.765246Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:15:46.174758Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:15:46.174783Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:15:46.992422Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:15:46.992448Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:15:47.992266Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:15:49.000372Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:15:50.000298Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:15:51.001268Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:15:52.009343Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:15:53.006270Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:15:54.007660Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:15:55.007665Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:15:56.008391Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:15:57.009309Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:15:58.010192Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:15:59.011055Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:16:00.012107Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:16:01.013039Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:16:02.015059Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:16:03.017154Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:16:04.019089Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:16:05.021149Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:16:06.023072Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:16:07.024985Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:16:08.026049Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:16:09.027069Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:16:10.028276Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:16:11.029336Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:16:12.030459Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:16:13.031341Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:16:14.033397Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:16:15.035121Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:17:26.873211Z  INFO series_server: shutdown signal received
+2026-12-26T16:17:26.874139Z  INFO series_server::transport::pipeline: session reads hits=15 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=15 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T16:17:26.874198Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=11661 cwnd=122268 sent=896 lost=0 congestion_events=0 datagrams_tx=896 sendmsg=231
+2026-12-26T16:17:26.874207Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+# process android-36-2-restarted-gap 1798301847049
+wt_url=https://127.0.0.1:4433/
+cert_sha256=22ef25fab1af0c972f0e801f7ae3c18ff007b1385222491923e20ead2d884ce3
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T16:17:27.056004Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T16:17:32.233483Z  INFO series_server: shutdown signal received
+2026-12-26T16:17:32.233721Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-26T16:17:32.233737Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=27934 cwnd=126196 sent=1795 lost=3 congestion_events=1 datagrams_tx=1795 sendmsg=290
+2026-12-26T16:17:32.233743Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+# process android-36-2-restarted-gap restarted 1798301854506
+wt_url=https://127.0.0.1:4433/
+cert_sha256=22ef25fab1af0c972f0e801f7ae3c18ff007b1385222491923e20ead2d884ce3
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T16:17:34.534837Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T16:18:48.566932Z  INFO series_server: shutdown signal received
+2026-12-26T16:18:48.567094Z  INFO series_server::transport::pipeline: session reads hits=28 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=28 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T16:18:48.567109Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=40626 cwnd=163979 sent=1685 lost=24 congestion_events=3 datagrams_tx=1685 sendmsg=313
+2026-12-26T16:18:48.567116Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+# process android-36-3-unkeyed-killed 1798301928823
+wt_url=https://127.0.0.1:4433/
+cert_sha256=22ef25fab1af0c972f0e801f7ae3c18ff007b1385222491923e20ead2d884ce3
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T16:18:48.834576Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+# process android-36-3-unkeyed-killed restarted 1798301933786
+wt_url=https://127.0.0.1:4433/
+cert_sha256=22ef25fab1af0c972f0e801f7ae3c18ff007b1385222491923e20ead2d884ce3
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T16:18:53.804611Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T16:18:53.829252Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:18:53.867208Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:18:53.873186Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:18:54.049223Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:18:54.049252Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:18:54.402920Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:18:54.402949Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:18:55.113279Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:18:55.113351Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:18:56.118274Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:18:57.115649Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:18:58.116212Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:18:59.117011Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:19:00.122324Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:19:01.119592Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:19:02.120469Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:19:03.121145Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:19:04.122046Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:19:05.123998Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:19:06.124931Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:19:07.126933Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:19:08.128861Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:19:09.130816Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:19:10.132812Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:19:11.133616Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:19:12.134257Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:19:13.135099Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:19:14.136902Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:19:15.138564Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:19:16.139560Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:19:17.140438Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:19:18.141235Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:19:19.142073Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:19:20.143860Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:19:21.144847Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:19:22.145750Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:19:23.146713Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T16:20:33.787467Z  INFO series_server: shutdown signal received
+2026-12-26T16:20:33.787638Z  INFO series_server::transport::pipeline: session reads hits=34 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=34 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T16:20:33.787666Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=21094 cwnd=176778 sent=2107 lost=83 congestion_events=7 datagrams_tx=2107 sendmsg=383
+2026-12-26T16:20:33.787673Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+# process android-36-3-restarted-gap 1798302034049
+wt_url=https://127.0.0.1:4433/
+cert_sha256=22ef25fab1af0c972f0e801f7ae3c18ff007b1385222491923e20ead2d884ce3
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T16:20:34.058897Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T16:20:39.339602Z  INFO series_server: shutdown signal received
+2026-12-26T16:20:39.339979Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-26T16:20:39.339995Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=32526 cwnd=144493 sent=2666 lost=0 congestion_events=0 datagrams_tx=2666 sendmsg=363
+2026-12-26T16:20:39.340003Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+# process android-36-3-restarted-gap restarted 1798302041610
+wt_url=https://127.0.0.1:4433/
+cert_sha256=22ef25fab1af0c972f0e801f7ae3c18ff007b1385222491923e20ead2d884ce3
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T16:20:41.614602Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T16:22:01.612234Z  INFO series_server: shutdown signal received
+2026-12-26T16:22:01.612381Z  INFO series_server::transport::pipeline: session reads hits=13 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=13 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T16:22:01.612397Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=64357 cwnd=194661 sent=836 lost=26 congestion_events=2 datagrams_tx=836 sendmsg=155
+2026-12-26T16:22:01.612404Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+# process android-36-3-killed-gap 1798302121878
+wt_url=https://127.0.0.1:4433/
+cert_sha256=22ef25fab1af0c972f0e801f7ae3c18ff007b1385222491923e20ead2d884ce3
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T16:22:01.897805Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd

@@ -41,6 +41,9 @@ native client (client/native)  ═ raw QUIC, ALPN wt-pacs/1 ══════�
 * A client's goodbye (close, a stop or FIN on the control stream, WebSocket Close) is a normal end, never a WARN.
 * A stop on a media stream ends that stream only: the server drops the rest of that frame and the session serves on.
 * One endpoint serves WebTransport and raw QUIC from the same code below the first FoD message.
+* A server's stateless-reset and connection-ID keys come from its TLS key, so a restart on the same key resets the
+  sessions its predecessor held; the native client pings a quiet session every second, so a reset has a packet to
+  answer ([`evidence/server-restart.md`](evidence/server-restart.md)).
 * Every option still under investigation is a flag whose default is the tip's behaviour, until its rule decides it.
 
 ## Decided
@@ -63,6 +66,7 @@ native client (client/native)  ═ raw QUIC, ALPN wt-pacs/1 ══════�
 | The per-address bound keyed on the socket's address; a forward that rewrites it (rootless podman, UDP) documented with its two ways out, nothing built | 2026-12-08 | proposed for V0, the owner informed | [`evidence/admission.md`](evidence/admission.md) §2026-12-08 (sources, not run) |
 | Host networking for the servers (`deploy/compose.host.yml`), rootless: rootless publish through pasta dropped datagrams at its tap, read as loss, in 14 of 36 loads at 0.8–2.9 Gbit/s; none at 218 Mbit/s and 10 ms, where the fills tie | 2026-12-01; measured 2026-12-22 | the owner; measured | [`evidence/rootless-publish.md`](evidence/rootless-publish.md); [`network-mode.md`](network-mode.md) §1, §2, §7 |
 | A stop on a media stream ends that stream only; leaving is the session's close or the control stream's end. A wire change: before, any stream stop was a goodbye | 2026-12-12 | the owner | [`../WIRE.md`](../WIRE.md) §FoD messages; the owner's call on EXACT-BEHIND-FILL (PR 524) |
+| A server's stateless-reset and connection-ID keys derived from its TLS key, not drawn per process: a restart on the same key ends the old sessions at the client's next packet, not at the 30 s idle timeout; the native client's keep-alive at 1 s, since a client with nothing unacknowledged sends none and waited 30 s in 5 of 12 restarts with a 2 s gap, 0 of 6 with it; its interval the owner's | 2026-12-26 | measured, behaviour on an emulator, at once and after a 2 s gap; its review owed | [`evidence/server-restart.md`](evidence/server-restart.md) |
 
 ## Open
 

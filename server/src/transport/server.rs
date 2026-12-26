@@ -294,7 +294,7 @@ fn build_endpoint(config: &ServeConfig, identity: &Identity) -> Result<(quinn::E
     let mut binds = binds.into_iter().peekable();
     while let Some((addr, dual_stack, label)) = binds.next() {
         let endpoint = bind_udp(addr, dual_stack).and_then(|socket| {
-            quinn::Endpoint::new(quinn::EndpointConfig::default(), Some(quic.clone()), socket, Arc::new(quinn::TokioRuntime))
+            quinn::Endpoint::new(endpoint_config_from(identity), Some(quic.clone()), socket, Arc::new(quinn::TokioRuntime))
         });
         match endpoint {
             Ok(endpoint) => return Ok((endpoint, label)),
@@ -303,6 +303,18 @@ fn build_endpoint(config: &ServeConfig, identity: &Identity) -> Result<(quinn::E
         }
     }
     unreachable!("the last bind returns its own error")
+}
+
+/// The stateless-reset and connection-ID keys derived from the TLS key, so a server restarted on the same key resets the
+/// sessions its predecessor held: docs/transport/evidence/server-restart.md.
+fn endpoint_config_from(identity: &Identity) -> quinn::EndpointConfig {
+    use ring::hmac::{sign, Key, HMAC_SHA256};
+    let root = Key::new(HMAC_SHA256, identity.private_key().secret_der());
+    let reset = Key::new(HMAC_SHA256, sign(&root, b"wt-pacs stateless reset").as_ref());
+    let cid = sign(&root, b"wt-pacs connection id").as_ref()[..8].try_into().map(u64::from_le_bytes).expect("8 of 32 bytes");
+    let mut config = quinn::EndpointConfig::new(Arc::new(reset));
+    config.cid_generator(move || Box::new(quinn_proto::HashedConnectionIdGenerator::from_key(cid)));
+    config
 }
 
 fn bind_udp(addr: SocketAddr, dual_stack: bool) -> std::io::Result<std::net::UdpSocket> {

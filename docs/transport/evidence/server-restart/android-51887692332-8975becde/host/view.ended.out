@@ -1,0 +1,289 @@
+wt_url=https://127.0.0.1:4433/
+cert_sha256=333cf20fe974b3565adf79c02ee1cabff3ae98501931cea35632664c45d45ed2
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T03:14:17.852773Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T03:17:25.273417Z  INFO series_server: shutdown signal received
+wt_url=https://127.0.0.1:4433/
+cert_sha256=333cf20fe974b3565adf79c02ee1cabff3ae98501931cea35632664c45d45ed2
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T03:17:25.286004Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T03:17:31.958388Z  INFO series_server: shutdown signal received
+2026-12-26T03:17:31.958534Z  INFO series_server::transport::pipeline: session reads hits=36 misses=20 miss_rate=0.35714285714285715 fill_hits=36 fill_misses=20 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-26T03:17:31.958548Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=37947 cwnd=174111 sent=1443 lost=48 congestion_events=4 datagrams_tx=1442 sendmsg=161
+2026-12-26T03:17:31.958555Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+wt_url=https://127.0.0.1:4433/
+cert_sha256=333cf20fe974b3565adf79c02ee1cabff3ae98501931cea35632664c45d45ed2
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T03:17:32.223756Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T03:18:32.862500Z  INFO series_server::transport::pipeline: session reads hits=36 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=36 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T03:18:32.862545Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=22458 cwnd=159414 sent=2093 lost=14 congestion_events=2 datagrams_tx=2092 sendmsg=368
+2026-12-26T03:18:32.862574Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-26T03:19:13.399425Z  INFO series_server: shutdown signal received
+wt_url=https://127.0.0.1:4433/
+cert_sha256=333cf20fe974b3565adf79c02ee1cabff3ae98501931cea35632664c45d45ed2
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T03:19:13.414723Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+wt_url=https://127.0.0.1:4433/
+cert_sha256=333cf20fe974b3565adf79c02ee1cabff3ae98501931cea35632664c45d45ed2
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T03:19:18.787745Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T03:19:18.841826Z DEBUG quinn_proto::endpoint: sending stateless reset for 8c3363e76b3ef8ac to [::ffff:127.0.0.1]:46700
+2026-12-26T03:19:18.841888Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T03:19:18.841892Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T03:19:50.566586Z  INFO series_server::transport::pipeline: session reads hits=27 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=27 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T03:19:50.566631Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=36101 cwnd=244288 sent=1824 lost=268 congestion_events=7 datagrams_tx=1823 sendmsg=200
+2026-12-26T03:19:50.566656Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-26T03:20:39.165493Z  INFO series_server: shutdown signal received
+wt_url=https://127.0.0.1:4433/
+cert_sha256=333cf20fe974b3565adf79c02ee1cabff3ae98501931cea35632664c45d45ed2
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T03:20:39.177021Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+wt_url=https://127.0.0.1:4433/
+cert_sha256=333cf20fe974b3565adf79c02ee1cabff3ae98501931cea35632664c45d45ed2
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T03:20:44.470699Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T03:20:44.494369Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T03:21:44.528436Z  INFO series_server::transport::pipeline: session reads hits=1 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=1 tile_misses=0 named=1 in_flight=0 ring=false fills=0
+2026-12-26T03:21:44.528483Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=6372 cwnd=321033 sent=73 lost=0 congestion_events=0 datagrams_tx=72 sendmsg=13
+2026-12-26T03:21:44.528507Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-26T03:22:24.781718Z  INFO series_server: shutdown signal received
+wt_url=https://127.0.0.1:4433/
+cert_sha256=333cf20fe974b3565adf79c02ee1cabff3ae98501931cea35632664c45d45ed2
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T03:22:24.806212Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T03:22:30.073238Z  INFO series_server: shutdown signal received
+2026-12-26T03:22:30.073436Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-26T03:22:30.073618Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=38008 cwnd=126549 sent=1926 lost=0 congestion_events=0 datagrams_tx=1926 sendmsg=325
+2026-12-26T03:22:30.073630Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+wt_url=https://127.0.0.1:4433/
+cert_sha256=333cf20fe974b3565adf79c02ee1cabff3ae98501931cea35632664c45d45ed2
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T03:22:30.357228Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T03:23:02.675415Z  INFO series_server::transport::pipeline: session reads hits=26 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=26 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T03:23:02.675456Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=55572 cwnd=111804 sent=1497 lost=0 congestion_events=0 datagrams_tx=1496 sendmsg=169
+2026-12-26T03:23:02.675479Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-26T03:23:47.618144Z  INFO series_server: shutdown signal received
+wt_url=https://127.0.0.1:4433/
+cert_sha256=333cf20fe974b3565adf79c02ee1cabff3ae98501931cea35632664c45d45ed2
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T03:23:47.631817Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T03:23:53.288526Z  INFO series_server: shutdown signal received
+2026-12-26T03:23:53.288652Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-26T03:23:53.288665Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=45999 cwnd=193941 sent=3542 lost=304 congestion_events=15 datagrams_tx=3541 sendmsg=408
+2026-12-26T03:23:53.288672Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+wt_url=https://127.0.0.1:4433/
+cert_sha256=333cf20fe974b3565adf79c02ee1cabff3ae98501931cea35632664c45d45ed2
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T03:23:53.558888Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T03:23:53.757544Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T03:23:53.763567Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T03:23:54.362460Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T03:23:54.362488Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T03:23:55.574360Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T03:23:55.575525Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T03:23:57.991662Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T03:23:57.991690Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T03:24:02.836361Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T03:24:02.836392Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T03:24:12.506408Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T03:24:12.506608Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T03:24:53.503479Z  INFO series_server::transport::pipeline: session reads hits=2 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=2 tile_misses=0 named=2 in_flight=0 ring=false fills=0
+2026-12-26T03:24:53.503521Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=11215 cwnd=394866 sent=136 lost=0 congestion_events=0 datagrams_tx=135 sendmsg=17
+2026-12-26T03:24:53.503546Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-26T03:25:33.626564Z  INFO series_server: shutdown signal received
+wt_url=https://127.0.0.1:4433/
+cert_sha256=333cf20fe974b3565adf79c02ee1cabff3ae98501931cea35632664c45d45ed2
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T03:25:33.654745Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T03:25:38.373969Z  INFO series_server: shutdown signal received
+2026-12-26T03:25:38.374106Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-26T03:25:38.374118Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=24903 cwnd=279313 sent=2080 lost=392 congestion_events=7 datagrams_tx=2079 sendmsg=208
+2026-12-26T03:25:38.374125Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+wt_url=https://127.0.0.1:4433/
+cert_sha256=333cf20fe974b3565adf79c02ee1cabff3ae98501931cea35632664c45d45ed2
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T03:25:38.638133Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T03:25:38.696604Z DEBUG quinn_proto::endpoint: sending stateless reset for 18396bf822970d39 to [::ffff:127.0.0.1]:59847
+2026-12-26T03:25:38.698453Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T03:26:10.519484Z  INFO series_server::transport::pipeline: session reads hits=31 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=31 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T03:26:10.519525Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=63184 cwnd=75465 sent=2319 lost=516 congestion_events=11 datagrams_tx=2318 sendmsg=246
+2026-12-26T03:26:10.519550Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+wt_url=https://127.0.0.1:4433/
+cert_sha256=333cf20fe974b3565adf79c02ee1cabff3ae98501931cea35632664c45d45ed2
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T03:27:01.979538Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T03:27:02.002267Z DEBUG quinn_proto::endpoint: sending stateless reset for 25e19b00d41c9cea to [::ffff:127.0.0.1]:41665
+2026-12-26T03:27:02.002609Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T03:27:02.002620Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T03:27:02.002624Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T03:27:33.071487Z  INFO series_server::transport::pipeline: session reads hits=11 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=11 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T03:27:33.071533Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=35102 cwnd=104152 sent=632 lost=13 congestion_events=1 datagrams_tx=631 sendmsg=91
+2026-12-26T03:27:33.071560Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-26T03:28:21.859013Z  INFO series_server: shutdown signal received
+wt_url=https://127.0.0.1:4433/
+cert_sha256=333cf20fe974b3565adf79c02ee1cabff3ae98501931cea35632664c45d45ed2
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T03:28:21.891440Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+wt_url=https://127.0.0.1:4433/
+cert_sha256=333cf20fe974b3565adf79c02ee1cabff3ae98501931cea35632664c45d45ed2
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T03:28:27.344732Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T03:29:59.653491Z  INFO series_server: shutdown signal received
+2026-12-26T03:29:59.653777Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-26T03:29:59.653796Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=45822 cwnd=95832 sent=2272 lost=23 congestion_events=3 datagrams_tx=2272 sendmsg=291
+2026-12-26T03:29:59.653804Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+wt_url=https://127.0.0.1:4433/
+cert_sha256=333cf20fe974b3565adf79c02ee1cabff3ae98501931cea35632664c45d45ed2
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T03:29:59.924043Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T03:30:32.008469Z  INFO series_server::transport::pipeline: session reads hits=22 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=22 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T03:30:32.008512Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=50789 cwnd=171775 sent=1256 lost=22 congestion_events=3 datagrams_tx=1255 sendmsg=158
+2026-12-26T03:30:32.008533Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+wt_url=https://127.0.0.1:4433/
+cert_sha256=333cf20fe974b3565adf79c02ee1cabff3ae98501931cea35632664c45d45ed2
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T03:31:23.932974Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T03:31:23.948477Z DEBUG quinn_proto::endpoint: dropping packet with invalid CID
+2026-12-26T03:32:24.463823Z  INFO series_server::transport::pipeline: session reads hits=22 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=22 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T03:32:24.463874Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=21601 cwnd=314030 sent=1496 lost=240 congestion_events=4 datagrams_tx=1495 sendmsg=132
+2026-12-26T03:32:24.463905Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-26T03:33:04.600392Z  INFO series_server: shutdown signal received
+wt_url=https://127.0.0.1:4433/
+cert_sha256=333cf20fe974b3565adf79c02ee1cabff3ae98501931cea35632664c45d45ed2
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T03:33:04.613822Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+wt_url=https://127.0.0.1:4433/
+cert_sha256=333cf20fe974b3565adf79c02ee1cabff3ae98501931cea35632664c45d45ed2
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T03:33:10.164866Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T03:33:10.184850Z DEBUG quinn_proto::endpoint: sending stateless reset for 573870fde7794272 to [::ffff:127.0.0.1]:44672
+2026-12-26T03:33:10.185521Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T03:33:10.185535Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T03:33:10.185539Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T03:33:42.308473Z  INFO series_server::transport::pipeline: session reads hits=30 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=30 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T03:33:42.308519Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=26099 cwnd=99140 sent=1717 lost=0 congestion_events=0 datagrams_tx=1716 sendmsg=252
+2026-12-26T03:33:42.308543Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-26T03:34:33.476344Z  INFO series_server: shutdown signal received
+2026-12-26T03:34:33.476649Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-26T03:34:33.476668Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=40854 cwnd=104952 sent=1159 lost=0 congestion_events=0 datagrams_tx=1159 sendmsg=162
+2026-12-26T03:34:33.476676Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed

@@ -1,0 +1,165 @@
+# process start 1798281000537
+wt_url=https://127.0.0.1:4433/
+cert_sha256=342dcd597413b89dbcdd14f4ab317f7c66d8a315a961476b700916d0566ab896
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T10:30:00.539908Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T10:32:53.400306Z  INFO series_server: shutdown signal received
+# process android-36-1-killed-gap 1798281173405
+wt_url=https://127.0.0.1:4433/
+cert_sha256=342dcd597413b89dbcdd14f4ab317f7c66d8a315a961476b700916d0566ab896
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T10:32:53.412249Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+# process android-36-1-killed-gap restarted 1798281186172
+wt_url=https://127.0.0.1:4433/
+cert_sha256=342dcd597413b89dbcdd14f4ab317f7c66d8a315a961476b700916d0566ab896
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T10:33:06.185932Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T10:33:06.488556Z DEBUG quinn_proto::endpoint: sending stateless reset for 25b8d164b5257212 to [::ffff:127.0.0.1]:50859
+2026-12-26T10:33:06.488617Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T10:33:37.743656Z  INFO series_server::transport::pipeline: session reads hits=30 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=30 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T10:33:37.743703Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=44361 cwnd=70828 sent=1772 lost=58 congestion_events=4 datagrams_tx=1771 sendmsg=228
+2026-12-26T10:33:37.743730Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-26T10:34:09.100181Z  INFO series_server: shutdown signal received
+# process android-36-1-killed 1798281249108
+wt_url=https://127.0.0.1:4433/
+cert_sha256=342dcd597413b89dbcdd14f4ab317f7c66d8a315a961476b700916d0566ab896
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T10:34:09.134689Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+# process android-36-1-killed restarted 1798281253368
+wt_url=https://127.0.0.1:4433/
+cert_sha256=342dcd597413b89dbcdd14f4ab317f7c66d8a315a961476b700916d0566ab896
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T10:34:13.374184Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T10:34:13.466569Z DEBUG quinn_proto::endpoint: sending stateless reset for 98a48f8c799a6c37 to [::ffff:127.0.0.1]:50658
+2026-12-26T10:34:13.466640Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T10:34:45.165567Z  INFO series_server::transport::pipeline: session reads hits=30 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=30 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T10:34:45.165613Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=40270 cwnd=139686 sent=1742 lost=0 congestion_events=0 datagrams_tx=1741 sendmsg=213
+2026-12-26T10:34:45.165639Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-26T10:35:19.993646Z  INFO series_server: shutdown signal received
+# process android-36-2-killed 1798281320010
+wt_url=https://127.0.0.1:4433/
+cert_sha256=342dcd597413b89dbcdd14f4ab317f7c66d8a315a961476b700916d0566ab896
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T10:35:20.017654Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+# process android-36-2-killed restarted 1798281324187
+wt_url=https://127.0.0.1:4433/
+cert_sha256=342dcd597413b89dbcdd14f4ab317f7c66d8a315a961476b700916d0566ab896
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T10:35:24.194224Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T10:35:24.258594Z DEBUG quinn_proto::endpoint: sending stateless reset for 99e48a84447e07f4 to [::ffff:127.0.0.1]:41433
+2026-12-26T10:35:24.260739Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T10:35:24.260754Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T10:35:24.260757Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T10:35:54.676624Z  INFO series_server::transport::pipeline: session reads hits=7 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=7 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T10:35:54.676668Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=13902 cwnd=186080 sent=401 lost=0 congestion_events=0 datagrams_tx=400 sendmsg=49
+2026-12-26T10:35:54.676693Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-26T10:36:32.982524Z  INFO series_server: shutdown signal received
+# process android-36-2-killed-gap 1798281392992
+wt_url=https://127.0.0.1:4433/
+cert_sha256=342dcd597413b89dbcdd14f4ab317f7c66d8a315a961476b700916d0566ab896
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T10:36:33.001109Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+# process android-36-2-killed-gap restarted 1798281399683
+wt_url=https://127.0.0.1:4433/
+cert_sha256=342dcd597413b89dbcdd14f4ab317f7c66d8a315a961476b700916d0566ab896
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T10:36:39.685933Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T10:36:40.536551Z DEBUG quinn_proto::endpoint: sending stateless reset for 7d4a835c33571005 to [::ffff:127.0.0.1]:40674
+2026-12-26T10:36:40.536614Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T10:37:11.205654Z  INFO series_server::transport::pipeline: session reads hits=15 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=15 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T10:37:11.205693Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=35741 cwnd=214246 sent=993 lost=128 congestion_events=3 datagrams_tx=992 sendmsg=88
+2026-12-26T10:37:11.205715Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-26T10:37:46.286604Z  INFO series_server: shutdown signal received
+# process android-36-3-killed-gap 1798281466299
+wt_url=https://127.0.0.1:4433/
+cert_sha256=342dcd597413b89dbcdd14f4ab317f7c66d8a315a961476b700916d0566ab896
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T10:37:46.308851Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+# process android-36-3-killed-gap restarted 1798281472577
+wt_url=https://127.0.0.1:4433/
+cert_sha256=342dcd597413b89dbcdd14f4ab317f7c66d8a315a961476b700916d0566ab896
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T10:37:52.589798Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T10:37:53.045567Z DEBUG quinn_proto::endpoint: sending stateless reset for 7676b81060f44f9f to [::ffff:127.0.0.1]:49590
+2026-12-26T10:37:53.045632Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T10:38:23.754594Z  INFO series_server::transport::pipeline: session reads hits=16 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=16 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T10:38:23.754643Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=24809 cwnd=97527 sent=880 lost=0 congestion_events=0 datagrams_tx=879 sendmsg=124
+2026-12-26T10:38:23.754669Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-26T10:38:56.894978Z  INFO series_server: shutdown signal received
+# process android-36-3-killed 1798281536901
+wt_url=https://127.0.0.1:4433/
+cert_sha256=342dcd597413b89dbcdd14f4ab317f7c66d8a315a961476b700916d0566ab896
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T10:38:56.911962Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
