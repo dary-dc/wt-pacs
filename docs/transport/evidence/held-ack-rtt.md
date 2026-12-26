@@ -2,8 +2,8 @@
 
 Question, 2026-12-26: after an outage that also lost the client's last ACK, the client's first packet acks what the
 server sent before the cut, and quinn takes the time since then as an RTT sample (found on the emulator, `both` 5 s:
-4.99–5.03 s samples, smoothed 8–35 ms → 631–655 ms, the move +0.50 s against the reconnect; on
-`claude/reconnect-move-by-case`, `docs/native/evidence/move-after-an-outage.md` §3). Does dropping that sample remove
+4.99–5.03 s samples, smoothed 8–35 ms → 631–655 ms, the move +0.50 s against the reconnect;
+`claude/reconnect-move-by-case:docs/native/evidence/move-after-an-outage.md` §3). Does dropping that sample remove
 the wait, and does it drop any sample that was the path's?
 
 **The decision.** Whether the quinn-proto patch `patches/quinn-proto-0.11.19-held-ack-no-rtt.patch` is kept in the
