@@ -11,6 +11,8 @@ threads SIMPLIFY-NOW-REST
 --segmentation-offload LAB-FLAGS-OWNED
 --send-window-bytes LAB-FLAGS-OWNED
 --send-window-follows-cwnd LAB-FLAGS-OWNED
+--packet-threshold LAB-FLAGS-OWNED
+--time-threshold LAB-FLAGS-OWNED
 --raw-quic LAB-FLAGS-OWNED
 --force-pool-reads LAB-FLAGS-OWNED
 WTPACS_READ_PATH LAB-FLAGS-OWNED
