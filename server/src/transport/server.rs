@@ -1867,6 +1867,49 @@ mod tests {
         .await;
     }
 
+    /// **Dials that never answer do not bound a reader's address**: 32 dials from four unproved addresses whose
+    /// answers are dropped hold half of 64 places; one address's 17th session is still admitted, as on a server
+    /// whose places are held by no one.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    #[ignore = "defect: dials from unproved addresses that never answer make the server crowded, so one address is bounded again"]
+    async fn dials_that_never_answer_do_not_bound_one_address() {
+        let fx = Fixture::new(1);
+        let limits = AdmissionLimits { max_sessions: 64, max_sessions_per_address: 16 };
+        let (port, server) = serving(ServeConfig { admission: limits, ..fx.config() }).await;
+        let mut silent = Vec::new();
+        for k in 2..=5u8 {
+            let front = tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay front");
+            let back = tokio::net::UdpSocket::bind((std::net::Ipv4Addr::new(127, 0, 0, k), 0)).await.expect("relay back");
+            back.connect(("127.0.0.1", port)).await.expect("relay upstream");
+            let at = front.local_addr().expect("relay addr");
+            silent.push(tokio::spawn(async move {
+                let mut buf = vec![0u8; 65536];
+                while let Ok((n, _)) = front.recv_from(&mut buf).await {
+                    back.send(&buf[..n]).await.ok();
+                }
+            }));
+            for _ in 0..8 {
+                let endpoint = client(pinned(fx.cert_hash));
+                silent.push(tokio::spawn(async move {
+                    let _ = endpoint.connect(format!("https://{at}/")).await;
+                }));
+            }
+        }
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        against(server, async {
+            let mut held = Vec::new();
+            for _ in 0..16 {
+                held.push(dial(port, fx.cert_hash, "").await);
+            }
+            let endpoint = client(pinned(fx.cert_hash));
+            let seventeenth = endpoint.connect(format!("https://127.0.0.1:{port}/"));
+            let seventeenth = tokio::time::timeout(Duration::from_secs(5), seventeenth).await.expect("no answer");
+            assert!(seventeenth.is_ok(), "a 17th reader behind one address refused: 32 dials that never answered made the server crowded");
+        })
+        .await;
+        silent.iter().for_each(tokio::task::JoinHandle::abort);
+    }
+
     /// **One address is bounded only once half of the bound in all is taken, on either carrier**: left
     /// to its defaults a server opens 17 sessions from one address; with 32 places in all, 16 from one
     /// address take half of them and the 17th is refused.
