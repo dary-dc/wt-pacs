@@ -1195,6 +1195,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | UNDER-PAGE-WHOLE-FIX-REVIEW (appended by UNDER-PAGE-WHOLE, 12-25) | 12-25 17:40 | UNDER-PAGE-WHOLE-FIX done | blind, §Reviews; not merged | 12-31 12:00 |
 | UNDER-PAGE-WHOLE-FIX-2 (appended by UNDER-PAGE-WHOLE-FIX-REVIEW, 12-25: an ask on a dead session still ends the app's view) | 12-25 23:55 | UNDER-PAGE-WHOLE-FIX-REVIEW done | `claude/under-page-whole-fix-2` from `claude/under-page-whole-fix`; a draft PR into it | 12-30 20:00 |
 | UNDER-PAGE-WHOLE-FIX-2-REVIEW (appended by UNDER-PAGE-WHOLE-FIX-REVIEW, 12-25) | 12-25 23:55 | UNDER-PAGE-WHOLE-FIX-2 done | blind, §Reviews; not merged | 12-31 12:00 |
+| UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX (appended by UNDER-PAGE-WHOLE-FIX-2, 12-26: a dial holds the app's view up to 30 s) | 12-26 01:30 | UNDER-PAGE-WHOLE-FIX-2-REVIEW done | `claude/under-page-whole-dial-aside` from `claude/under-page-whole-fix-2`; a draft PR into it | 12-31 12:00 |
+| UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX-REVIEW (appended by UNDER-PAGE-WHOLE-FIX-2, 12-26) | 12-26 01:30 | UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX done | blind, §Reviews; not merged | 12-31 20:00 |
 | UNDER-PAGE-PHONE-KIT (the app-routes session, 12-25: the paint under our page, made ready for the S23) | 12-26 02:00 | — | `claude/under-page-phone-kit` from `claude/paint-under-page-android`; a CI kit, the page's phone plan; a draft PR into it | 12-27 20:00 |
 | UNDER-PAGE-PHONE-KIT-REVIEW | 12-25 14:45 | UNDER-PAGE-PHONE-KIT done | blind, §Reviews; not merged | 12-28 12:00 |
 | LINK-SHARE-OR-PASS (the app-routes session, 12-25: every way to share or pass a frame between a native transport and our page) | 12-25 16:40 | — | `claude/link-share-or-pass` from `claude/app-docs-gather`; one evidence page, reading only; a draft PR into it | 12-27 12:00 |
@@ -9333,6 +9335,14 @@ As §Reviews; also rerun the mutant, and check UNDER-PAGE-WHOLE-REVIEW's M1 clos
 ### UNDER-PAGE-WHOLE-FIX-2-REVIEW (appended by UNDER-PAGE-WHOLE-FIX-REVIEW, 2026-12-25)
 
 As §Reviews; also rerun both mutants, and check B1 closed on every `ask` and `fill` of `serve`.
+
+### UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX (appended by UNDER-PAGE-WHOLE-FIX-2, 2026-12-26)
+
+*Plan.* Decided (*theory*, from the code at `claude/under-page-whole-fix-2` `0b7e59fa1`, not run): `serve` in `lab/app-painter/src/whole.rs` awaits each `dial_bounded` at its loop's head, and quinn's handshake waits up to its 30 s idle timeout for a server that does not answer, so the exact series' dial to an unreachable server holds the view's frames, asks and network news for up to 30 s (and the view's dial holds the exact session's the same way). *Options, simplest first.* (1) Each dial spawned as a task whose session comes back through the loop's `select!` as one more branch, the loop never awaiting a dial itself; removes nothing but the wait. (2) A bound on the dial (`tokio::time::timeout`), if (1) costs more than it removes: it shortens the hold, not ends it. *Checked by:* a CI visit on the emulator: the exact series' server stopped (not restarted) before the lossless press, then steps; every step shown within the gesture's settle window, the lossless frame failed once, nothing else failed; mutant: the dial awaited in the loop again, which must hold a step 5 s or more. 3 rounds. Names the simplest form and what it removes. Also for the gathering row: UNDER-PAGE-WHOLE-FIX-2's `ended` visit could not reach its window (`docs/native/evidence/under-page-whole.md` §An ask on an ended session); this row does not retry it.
+
+### UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX-REVIEW (appended by UNDER-PAGE-WHOLE-FIX-2, 2026-12-26)
+
+As §Reviews; also rerun the mutant.
 
 ### NATIVE-GAIN-ANDROID (the app-routes session, 2026-12-25)
 
