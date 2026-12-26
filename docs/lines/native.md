@@ -5,8 +5,8 @@ Last verified 2026-12-26 (D1 at a loss, by kind), 2026-12-24 (the phone's arm an
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
 The product: [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The product. The native design, its decisions and results:
-[`../native/README.md`](../native/README.md) (§6 the measurements and their results, §7 the decisions), [`../native/quic.md`](../native/quic.md);
-the browser client's design it mirrors: [`../client/design.md`](../client/design.md); the results folded 2026-11-14:
+[`../native/README.md`](../native/README.md) (§6 the measurements, §7 the decisions), [`../native/quic.md`](../native/quic.md);
+the browser design it mirrors: [`../client/design.md`](../client/design.md); folded 2026-11-14:
 [`../client/evidence/native-client-milestones.md`](../client/evidence/native-client-milestones.md),
 [`native-window-against-browser.md`](../client/evidence/native-window-against-browser.md),
 [`native-client-parity.md`](../client/evidence/native-client-parity.md). Its decisions: the README's §7.
@@ -35,14 +35,14 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   *nearby*'s tip, draft PR 788 into it; [`shared-switch-parts.md`](../native/evidence/shared-switch-parts.md)): the trial's
   cells on it as the harness's reconnect, every frame exact. Its review's fix (2026-12-24): the tries as the browser's
   (§6), the lab's relays and the tests' silences (§7); CI's gate on
-  `claude/release-native-shared-switch-parts`.
-  The fixes' blind reviews next.
+  `claude/release-native-shared-switch-parts`. The fixes' blind reviews next.
   The phone's D1 is the first version's make-before-break (`claude/native-first-version-phone-arm`, draft PR into
   it); its build `09deceb9c`'s, CI run 51666172183 (`native-migration.md` §5.3). Its blind review next.
   D1 at Wi-Fi lost kept a frame on the dead connection 30 s; fixed (`claude/reconnect-keeps-dead-wifi`, draft PR into
   the arm's branch; [`reconnect-after-a-loss.md`](../native/evidence/reconnect-after-a-loss.md)), kept. By kind
-  (PR 968, its §9): reconnect first; two silent-Wi-Fi defects queued, B3's `D1` waits for the client's.
-  Its 0.42 s after both down: quinn's RTT kept ([`move-after-an-outage.md`](../native/evidence/move-after-an-outage.md)).
+  (PR 968, its §9): reconnect first; two silent-Wi-Fi defects queued; B3's `D1` waits on the client's.
+  Both down: quinn's RTT kept; its moves had one server address, a new one owed
+  ([`move-after-an-outage.md`](../native/evidence/move-after-an-outage.md)).
 
 * **A Compose Multiplatform app, tried** (2026-12-23, `claude/app-trial-compose`, `lab/compose-app/`): the core over
   UniFFI painting into the platform's view, on an Android emulator and the iOS simulator
