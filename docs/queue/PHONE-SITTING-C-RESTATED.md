@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 04:17 UTC
-heartbeat: 2026-12-26 04:17 UTC
+heartbeat: 2026-12-26 04:21 UTC
 by: VWWePjC1
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ Checked by: every figure labelled (S/M/D/theory) with its page; each fact traced
 
 ## Resume
 
+2026-12-26 04:21 UTC: Read: short-sitting §Sitting C, decision §6-§7 and review, links-and-needs §Only a measurement, path/cc/loss trace fields (cc rows lack rtt_latest and app_limited), phone-rows 11-11 loss table (Wi-Fi 89/89 congestive). Next: write docs/queue/PHONE-SITTING-C.md (cubic-restart alone; candidate arm withdrawn, derived from the trace), append SITTING-C-TOOLS + review, mark the old §Sitting C replaced
 2026-12-26 04:17 UTC: claimed. Next: the brief.
 
 ## Result
