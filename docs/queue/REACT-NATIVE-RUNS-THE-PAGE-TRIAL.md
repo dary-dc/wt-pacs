@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 18:09 UTC
-heartbeat: 2026-12-26 22:09 UTC
+heartbeat: 2026-12-26 22:33 UTC
 by: xJMMR4KS
-outputs: claude/react-native-runs-the-page, 06cd5cf79, PR 1011
+outputs: claude/react-native-runs-the-page, efbb5e343, PR 1011
 
 ## Plan
 
@@ -20,6 +20,7 @@ The brief's plan, made concrete (2026-12-26 18:40 UTC):
 
 ## Resume
 
+2026-12-26 22:33 UTC: iOS (run 52015946694 on 06cd5cf79): the counted run reached its hold; C2 seen: the app's UDP port 53872 is the source of the packets to the server; the round then stopped on the mutant's process lookup, fixed efbb5e343. Android of 52015946694 still in its rounds. Next: both.
 2026-12-26 22:09 UTC: With react-native-webgpu 0.30.0 the app reaches adapter, device, context and the worker runtime (Nitro object usable there); it then aborted: Bundle Mode does not forward a worklet's relative imports unless its path is listed (importForwarding.relativePaths), fixed 06cd5cf79. Next: its run.
 2026-12-26 21:53 UTC: Crash found: after the native object, at react-native-webgpu's requestAdapter (SIGSEGV, null call in Hermes) — and the build had taken react-native-webgpu 0.5.17 by mistake; 9e6cf127b pins 0.30.0 (the page's), §10 corrected in place. Next: its run.
 2026-12-26 21:35 UTC: Both systems build, install and launch, and the app's process dies within a second of JS start (run 52008604628 on 508c733fe; no Java error, no done.json). 8485e8c31 keeps tombstone/.ips and logcat (run 52010849212); 51863166e writes each stage (run 52012013925). Next: read the crash from those runs.
