@@ -48,8 +48,24 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | RECONNECT-KEEPS-DEAD-WIFI-REVIEW | 12-25 23:35 | RECONNECT-KEEPS-DEAD-WIFI done | blind, §Reviews; not merged | 12-28 20:00 |
 | CONTROLLER-DECISION (the options in one frame, for the release now and for the product after, and the fewest tests that settle what theory cannot) | 12-25 22:20 | LINKS-AND-NEEDS-REVIEW done, CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW done, CONTROLLERS-BY-THEIR-CODE-REVIEW done, SERVER-QUIC-STACK-FIX-REVIEW done | `docs/queue/CONTROLLER-DECISION/page.md` on the ledger | 12-28 12:00 |
 | CONTROLLER-DECISION-REVIEW | 12-25 22:20 | CONTROLLER-DECISION done | blind, §Reviews | 12-28 20:00 |
+| REORDERING-ON-QUINN (a packet late is taken for lost: how often on wireless, what it costs, what the server can set) | 12-26 03:40 | SERVER-QUIC-STACK-FIX-REVIEW done | `docs/transport/evidence/reordering-on-quinn.md`, `claude/reordering-on-quinn` from `claude/release-v0`, a draft PR into it; lab only | 12-28 20:00 |
+| REORDERING-ON-QUINN-REVIEW | 12-26 03:40 | REORDERING-ON-QUINN done | blind, §Reviews; not merged | 12-29 12:00 |
+| LINKS-FROM-RECORDINGS (link shapes for the controller tests from open recordings of 5G, LTE on the move and Wi-Fi) | 12-26 03:40 | LINKS-AND-NEEDS-REVIEW done | `claude/links-from-recordings` from `claude/release-v0`, a draft PR into it; lab and `docs/link-conditions.md` | 12-28 20:00 |
+| LINKS-FROM-RECORDINGS-REVIEW | 12-26 03:40 | LINKS-FROM-RECORDINGS done | blind, §Reviews; not merged | 12-29 12:00 |
+| CONTROLLER-RELEASE-DEFAULT (the release's new default, ready to merge on the owner's word) | 12-26 03:40 | CONTROLLER-DECISION-REVIEW done | `claude/controller-release-default` from `claude/release-v0`, a draft PR into it, never merged by a session | 12-29 12:00 |
+| CONTROLLER-RELEASE-DEFAULT-REVIEW | 12-26 03:40 | CONTROLLER-RELEASE-DEFAULT done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
+| CONTROLLER-TESTS (the few tests CONTROLLER-DECISION names that need no phone) | 12-26 03:40 | CONTROLLER-DECISION-REVIEW done, LINKS-FROM-RECORDINGS-REVIEW done | `claude/controller-tests` from `claude/release-v0`, lab code and rows, a draft PR into it | 12-30 12:00 |
+| CONTROLLER-TESTS-REVIEW | 12-26 03:40 | CONTROLLER-TESTS done | blind, §Reviews; not merged | 12-30 20:00 |
+| CONTROLLER-CANDIDATE-IN-LAB (the controller for the product after, running on our server under a lab flag) | 12-26 03:40 | CONTROLLER-DECISION-REVIEW done | `claude/controller-candidate` from `claude/release-v0`, a draft PR into it; `lab-levers` only | 12-31 12:00 |
+| CONTROLLER-CANDIDATE-IN-LAB-REVIEW | 12-26 03:40 | CONTROLLER-CANDIDATE-IN-LAB done | blind, §Reviews; not merged | 12-31 20:00 |
+| PHONE-SITTING-C-RESTATED (the phone's controller sitting, its arms from the decision) | 12-26 03:40 | CONTROLLER-DECISION-REVIEW done | `docs/queue/PHONE-SITTING-C.md` on the ledger; no phone touched | 12-29 12:00 |
+| PHONE-SITTING-C-RESTATED-REVIEW | 12-26 03:40 | PHONE-SITTING-C-RESTATED done | blind, §Reviews | 12-29 20:00 |
 | LIST-PROPOSAL (the ordered list with the server's order, against what ships, as one proposal the owner can adopt or refuse) | 12-25 22:20 | LIST-GESTURES-TRIAL-REVIEW done, LIST-BOUNDED-TRIAL-REVIEW done, ORDER-CLAIMS-CHECK-FIX-REVIEW done | `docs/queue/LIST-PROPOSAL/page.md` on the ledger | 01-01 12:00 |
 | LIST-PROPOSAL-REVIEW | 12-25 22:20 | LIST-PROPOSAL done | blind, §Reviews | 01-01 20:00 |
+| LIST-IN-THE-PRODUCT-BRANCH (the list built as LIST-PROPOSAL states it, on a branch, for the owner to adopt or refuse) | 12-26 03:40 | LIST-PROPOSAL-REVIEW done | `claude/list-in-the-product` from `claude/release-v0`, a draft PR into it, never merged by a session | 01-02 12:00 |
+| LIST-IN-THE-PRODUCT-BRANCH-REVIEW | 12-26 03:40 | LIST-IN-THE-PRODUCT-BRANCH done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 01-02 20:00 |
+| CONTROLLER-AND-LIST-PAGE (what the night settled on the controller, the links and the list, in plain words) | 12-26 11:30 | CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW done, LINKS-AND-NEEDS-REVIEW done | `docs/queue/CONTROLLER-AND-LIST-PAGE/page.md` on the ledger | 12-26 20:00 |
+| CONTROLLER-AND-LIST-PAGE-REVIEW | 12-26 11:30 | CONTROLLER-AND-LIST-PAGE done | blind, §Reviews | 12-26 23:00 |
 | LIST-EVERY-GESTURE-THEORY (the whole list at every gesture, against naming only what is new and against what ships, through every gesture and state) | 12-26 01:20 | — | `docs/design/evidence/list-every-gesture.md` and its model, `claude/list-every-gesture` from `claude/list-bounded`, a draft PR into it | 12-28 12:00 |
 | LIST-EVERY-GESTURE-THEORY-REVIEW | 12-26 01:20 | LIST-EVERY-GESTURE-THEORY done | blind, §Reviews | 12-28 20:00 |
 | LIST-GESTURES-TRIAL (the cells the theory names, run: normal and fast scroll, short jumps, turns) | 12-26 01:20 | LIST-EVERY-GESTURE-THEORY-REVIEW done, LIST-BOUNDED-TRIAL-REVIEW done | `claude/list-every-gesture`, lab code and rows | 12-31 12:00 |
@@ -1183,6 +1199,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | SETTINGS-OWNERS-ENDED-REVIEW | 12-25 16:53 | SETTINGS-OWNERS-ENDED done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 12:00 |
 | RELEASE-GATHER-10 (the coordinating session, 12-25: the batch after: PRs 887, 894, 895) | 12-25 17:30 | SIMPLIFY-NOW-REST-REVIEW done, SETTINGS-OWNERS-ENDED-REVIEW done | `claude/release-gather-10`, a draft PR into `claude/release-v0` | 12-30 12:00 |
 | RELEASE-GATHER-10-REVIEW | 12-25 17:30 | RELEASE-GATHER-10 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-31 12:00 |
+| RELEASE-GATHER-11 (the batch after: PRs 905, 911, 915, 903, 844, 913, 914, 902, and those of 916 to 919 and 924 whose review has passed) | 12-26 07:00 | JUMPS-THAT-WAIT-FIX-REVIEW done, ADMISSION-PER-ADDRESS-WHEN-CROWDED-FIX-REVIEW done | `claude/release-gather-11`, a draft PR into `claude/release-v0` | 12-29 12:00 |
+| RELEASE-GATHER-11-REVIEW | 12-26 07:00 | RELEASE-GATHER-11 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
 | PHONE-CHROME-BY-PACKAGE (the coordinating session, 12-25: the phone session's finding in A3) | 12-25 17:35 | SETTINGS-OWNERS-ENDED-REVIEW done, KEPT-RELAY-AT-LAUNCH-REVIEW done | `claude/phone-chrome-by-package` from `claude/release-gather-9`, or from `claude/release-v0` once PR 892 is in it; a draft PR into `claude/release-v0` | 12-30 12:00 |
 | PHONE-CHROME-BY-PACKAGE-REVIEW | 12-25 17:35 | PHONE-CHROME-BY-PACKAGE done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-31 12:00 |
 | PHONE-CHROME-BY-PACKAGE-FIX (appended by PHONE-CHROME-BY-PACKAGE-REVIEW, 12-25) | 12-25 20:05 | PHONE-CHROME-BY-PACKAGE-REVIEW done | `claude/phone-chrome-by-package-fix` from `claude/phone-chrome-by-package` `a81df4d24`, or from `claude/release-v0` once PR 913 is in it; a draft PR into `claude/release-v0` | 12-29 20:00 |
@@ -9995,6 +10013,15 @@ As §Reviews; `--hold-sessions` must be in the tree and its test must run; SIMPL
 
 As RELEASE-GATHER-9, from `claude/release-v0`'s tip, or from `claude/release-gather-9`'s if PR 892 is not merged yet. PR 887 at `334b563c9` (the notice that recommends Chromium), 894 at `1fd30a51b` (code nothing calls), 895 at the commit SIMPLIFY-NOW-REST-REVIEW names (its removals approved by the owner, 12-25; `--hold-sessions` stays). 887's minor m1: the notice must not show inside the app's own web view, since the app chooses its engine; the simplest test for that, mutated. The rows of `scripts/settings-owners.txt` for settings these PRs remove go with them. CI's gate green on the PR's tip, read by its number. The PR body's first lines say what a reader sees change.
 
+### RELEASE-GATHER-11 (the coordinating session, 2026-12-26)
+
+As RELEASE-GATHER-10, from `claude/release-v0`'s tip (`2c2fc1849` or later). In this order, each at the commit its last review names "ready to merge": PR 905 (one conflict, `docs/lines/release.md`), 911, 915, 903, 844, 913, 914, 902; then of 916, 917, 918, 919 and 924 those whose fix's review has passed by the start: read each status file, name those left out and why, wait for none.
+No change of a default congestion controller, no list on the wire, no PR of a study still under fix (935, 936, 939, 941, 950). A PR already merged is skipped. CI's gate green on the PR's tip, read by its number. The PR body's first lines say what a reader sees change.
+
+### RELEASE-GATHER-11-REVIEW (2026-12-26)
+
+As RELEASE-GATHER-10-REVIEW; check that each PR's tree is the commit its review named, and that nothing the brief leaves out is in the tree.
+
 ### RELEASE-GATHER-10-REVIEW
 
 As RELEASE-GATHER-8-REVIEW; PR 839 must not be in the tree, `--hold-sessions` must.
@@ -10454,6 +10481,38 @@ should start with instead, from the evidence on file, before any new test. Cubic
 best controller to be better than this one. Nothing is presumed for BBRv3. `docs/transport/controllers.md` gains, with sources and their limits, the independent run on quinn's PR 2481 (2026-12-09, 100 Mbit/s, 50 ms, 1 % random loss, and the policer) and
 draft-07's words on application-limited traffic, if it lacks them. LINKS-AND-NEEDS' table is the frame: each option against each need on each kind of link.
 
+### REORDERING-ON-QUINN (appended 2026-12-26)
+
+SERVER-QUIC-STACK-REVIEW found quinn cannot take back a slow-down caused by a packet that was only late, and our own relay run put one such packet at 4.2 times the fill under ±2 ms of reordering. Is that common for our readers? *Theory and sources first:* how often Wi-Fi, LTE and 5G deliver out of order above the radio's own
+reordering buffer, and across a change between them; RFC 9002 §6.1's packet and time thresholds, and RFC 9438 §4.9's undo; what quinn 0.11 lets a server set (`packet_threshold`, `time_threshold`) and what each other stack does. *Then, only if the sources leave it open or common,* one relay run: reordering at the sources' figures, thresholds as they are against raised, Cubic and the release's default, interleaved, with
+real loss beside it (a raised threshold finds true loss later: say by how much). Answers: leave it; raise a threshold (its value and its cost); carry the undo. Nothing is changed in the product. Ends with the plain-prose explanation for the owner.
+
+### LINKS-FROM-RECORDINGS (appended 2026-12-26)
+
+*The owner:* our tests ran on few links, none shaped as a real one. `lab/scripts/link_impair.py --trace` already replays recorded links and three LTE recordings are used (`lab/loss-class/README.md`, `docs/rig-limits.md`). Find open recordings of 5G, of LTE and 5G on the move with a change of cell, and of busy Wi-Fi; for each its source, year, licence, what it recorded (a saturated downlink, or an app's traffic?) and what
+it cannot say (loss, queue depth). Fetched by a script with a pinned hash, never committed. Choose the least set, at most six, that covers LINKS-AND-NEEDS' behaviours: steady, a sudden fall, a sudden rise, a handover's gap, idle to active. Check that the relay delivers each recording's own rate. If a behaviour has no open recording, write a synthetic one from the cited figures and say so in its name.
+No controller is judged here. Ends with the plain-prose explanation for the owner.
+
+### CONTROLLER-RELEASE-DEFAULT (appended 2026-12-26)
+
+The first line of CONTROLLER-DECISION, as its review left it, made into the smallest change: the default, its initial window and every setting that was right only under `bbr`; `docs/defaults.md`, `docs/transport/design.md`, the line doc, and any test that pins the old one. `bbr` stays selectable unless the decision says to remove it. The PR's first lines say what a reader and an operator see change, what gets worse, and how to go back
+(one flag). If the decision names no change, end the row saying so. **The merge is the owner's.** Ends with the plain-prose explanation for the owner.
+
+### CONTROLLER-TESTS (appended 2026-12-26)
+
+Only the tests CONTROLLER-DECISION names that need no phone, pre-registered with the prediction that would refute the theory, on LINKS-FROM-RECORDINGS' links, interleaved, never on a constant link alone. For each arm: the wait at a jump during a fill and after a pause, the fill, bytes sent against bytes needed, the bottleneck's queue. The host's own limit named. An arm that loses is checked once for losing to its build.
+If CONTROLLER-CANDIDATE-IN-LAB has passed its review, its arm runs too; if not, say so and leave the command that adds it. Ends with the plain-prose explanation for the owner.
+
+### CONTROLLER-CANDIDATE-IN-LAB (appended 2026-12-26)
+
+The controller CONTROLLER-DECISION names for the product after, on our server under `lab-levers`: taken from upstream or a fork by a pinned commit and its licence if one exists, written by us only if none does; with it the pacer that reads the controller's rate, if it paces. Unit tests from the specification's own equations and examples, each mutated; one check on a relay that the rate and the queue settle where the specification says.
+Count the lines carried and say what an upgrade of quinn would cost. If the decision names none, or needs another library, end the row with that and the size of the work. No default changes. Ends with the plain-prose explanation for the owner.
+
+### PHONE-SITTING-C-RESTATED (appended 2026-12-26)
+
+The sitting's protocol again, from the decision: only what a phone alone can say (LINKS-AND-NEEDS names three: the mix of losses, how often and how far the rate falls, the delay's noise when the page asks little), at most 75 minutes and a data budget stated; arms, order, the image each needs and whether it exists, what voids a visit, what each result leads to. If C has nothing left to decide, withdraw it and say why.
+No time, port or device is asked for or named: the coordinating session asks the owner. Ends with the plain-prose explanation for the owner.
+
 ### CONTROLLER-DECISION-REVIEW
 
 As §Reviews, an advocate for each option of the first question.
@@ -10499,6 +10558,18 @@ the next series), then the jump. Where the trial did not beat what ships, say so
 whether a begun frame may pause (the owner's), the WebSocket path, old pages against a new server. Steps to adopt, each one revertible, and the test that would stop it. Ends with the plain-prose explanation for the owner.
 
 *Amended 2026-12-26.* It rests on LIST-EVERY-GESTURE-THEORY and LIST-GESTURES-TRIAL too: a gesture the theory finds worse than today is on the first line.
+
+*Amended 2026-12-26, second.* Cite ORDER-CLAIMS-CHECK-FIX's table, not the check's own jump column: from rest, the newest ask first is far worse than what ships (24 ticks against 1, `docs/queue/ORDER-CLAIMS-CHECK-REVIEW/findings.md` B1).
+
+### LIST-IN-THE-PRODUCT-BRANCH (appended 2026-12-26)
+
+Only if LIST-PROPOSAL, as its review left it, finds no common gesture worse than today and every loss repaired or accepted there by name; otherwise end the row naming what stands in the way. Build it as the proposal states, no wider: the message, the server's walk and order, the page's sending rule, both transports; what of today's asks and runs it replaces goes in the same PR, so that two ways do not live side by side,
+unless the proposal keeps the old one for old pages. A begun frame is not paused in the product without the owner's word: leave that part out and say what it would add. Tests for each case of LIST-EVERY-GESTURE-THEORY's table, mutated; lines added and removed, counted. **Adopting it is the owner's.** Ends with the plain-prose explanation for the owner.
+
+### CONTROLLER-AND-LIST-PAGE (appended 2026-12-26)
+
+One page for a reader who has read none of the rows, from what is reviewed by its start; what is not reviewed yet is named as such. (1) The links, what we need, and what each controller does with them, with one small drawn example of a queue and a jump; what the release should start with and what is proposed after. (2) The list, gesture by gesture, against today; where it loses. (3) What was said before and is now corrected, with both numbers.
+(4) The decisions waiting, each with a recommendation and what happens if nothing is chosen. Plain words, each number labelled measured, derived or theory, whole links to the official sources. No new claim.
 
 ### LIST-EVERY-GESTURE-THEORY (appended 2026-12-26)
 
