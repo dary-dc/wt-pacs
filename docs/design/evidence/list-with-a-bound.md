@@ -334,4 +334,88 @@ about 1.0 s in every arm (`rows/bounded-check.jsonl`, n = 1 an arm, not counted)
 not what was begun ahead. The JUMP cell as written jumps half a second after the window's fill, when nothing is begun.
 
 **Not run yet:** JUMP, BURST and SMALL with all six arms (A4, A\*-bound for A + 839 on the merged tree, L, B, R, LR), on
-the merged tree (`6b1fa3d31`); R and LR are not built; G8 is not built (no coded-group series in the rig). No verdict.
+the merged tree (`6b1fa3d31`); R and LR are not built; G8 is not built (no coded-group series in the rig). No verdict. *Corrected 2026-12-26:* all of it but G8 has run since, §9.
+
+## 9 · Results, second set: JUMP, BURST and SMALL, six arms (the merged tree), and the verdict
+
+**Measured**, 2026-12-26, by LIST-BOUNDED-TRIAL; rig at `063cf763a`: the merged tree of §8 (requeue patch; A + 839 runs
+as A\*-bound, `askDepth` the ADR's D_min, 2 on r150 and 1 on r40 for 2.15 MB frames), the bound re-read every 1 ms, and
+R and LR built as §5's amendment asks (lab levers `--rank-by-want`, `--reset-unwanted`; page keys `uncountPastAsks` and
+the not-landed rescue, `5ce31edb8`, `9825299b5`; quinn's unsent bytes per priority and per stream as a patch). Fixture
+and host as §8: one 4-core cloud container, headless Chromium, one userspace relay at 20 Mbit/s each way, 170-packet
+queue, no loss; `dbts_b1`'s 50 sizes as padded HTJ2K, and for SMALL 600 frames of 50 000 B. A stand-in for a phone's
+link: no time here is a phone's. Every arm under `bbr-bound`, the six arms in `lab/order.mjs`'s order a round. Rows:
+[`rows/bounded-second.jsonl`](../../../lab/want-message/rows/bounded-second.jsonl) (JUMP 16 rounds, its intervals having
+straddled their bars at 10; BURST 10), [`rows/bounded-small.jsonl`](../../../lab/want-message/rows/bounded-small.jsonl)
+(10 rounds); `bounded.py`'s table and intervals (20 000 resampled medians, seed 1).
+
+**One build fix before any counted row**, LR's: under `lessArriving` a frame paused by a burst's next want was never
+named again, so never raised, and waited 9.5 s behind the walk (r150 BURST, one visit before and one after the fix in
+[`rows/bounded-check2.jsonl`](../../../lab/want-message/rows/bounded-check2.jsonl)). LR's want now names the frames
+arriving (the server skips them as open) and a step raises the paused frames it names (`063cf763a`, tested, mutated).
+Eight minutes of an earlier start of this set ran on the unfixed LR; its one row is not kept.
+
+**Where the host saturates.** On SMALL the relay's own rule voided 23 of 120 visits (its packets' lateness p99 over
+1 ms): 600 frames at 20 Mbit/s are at this relay's edge, and the SMALL cells hold 3 to 10 counted visits an arm
+(A\*-bound at r150: 3). Nothing on SMALL is claimed past those counts. Left out by the tally rule (the server's tally
+row read before the visit's end, written < taken): 8 of 312 JUMP and BURST visits, 3 of them R's r40 BURST; none of
+them stalled or re-dialled.
+
+Medians, ms (slowest step; JUMP's is its jump; SMALL's deciding ones are the refill, the slowest of the 15 steps back,
+and the fill, every frame viewable):
+
+| link, cell | A4 | A\*-bound (A + 839) | B | L | R | LR |
+| --- | --- | --- | --- | --- | --- | --- |
+| r40 JUMP (16) | 898 | 897 | 899 | 898 | 899 | 899 |
+| r150 JUMP (16) | 1 034 | 1 064 | 1 018 | 1 011 | 1 060 | 1 010 |
+| r40 BURST | 4 294 | 5 224 | 4 312 | 1 622 | 3 471 (n 7) | 1 616 |
+| r150 BURST | 4 236 | 2 668 | 4 236 | 1 810 | 2 023 | 1 882 |
+| r40 SMALL jump / refill / fill | 1 144 / 32 / 13 484 | 1 170 / 54 / 13 647 | 146 / 26 / 12 622 | 251 / 4 / 12 524 | 1 156 / 38 / 13 674 | 248 / 5 / 12 504 |
+| r150 SMALL jump / refill / fill | 794 / 124 / 25 645 | 786 / 128 / 14 408 (n 3) | 938 / 116 / 25 680 | 1 182 / 5 / 13 534 | 827 / 128 / 14 312 | 1 185 / 5 / 13 500 |
+
+The deciding ratios (95 %): **r150 JUMP L ÷ A + 839 0.950 (0.708–1.409)**; r150 BURST 0.678 (0.636–0.725); r40 BURST
+L ÷ A4 (the better) 0.378 (0.368–0.386); r40 JUMP 1.002 (0.999–1.090); SMALL refill L ÷ the better 0.04 (r150) and 0.14
+(r40), fill 0.53 ÷ A4 at r150 (0.94 ÷ A\*-bound's 3 visits) and 0.93 at r40. LR ÷ L: r150 JUMP 1.000 (0.707–1.099),
+BURST 1.040 (0.983–1.228) and 0.996, SMALL 1.00. B ÷ A + 839 on JUMP: 0.956 (r150), 1.002 (r40); B ÷ A4, its own
+message: 1.00 on BURST at both links. R ÷ L on the jump 1.049 (r150); R ÷ LR on BURST 2.148 (r40), 1.075 (0.929–1.162,
+r150). x: 1.000 for A4, B, L and LR in every cell; **1.070 for A\*-bound and R** on r40 BURST, 1.06–1.08 on SMALL.
+First picture within one RTT of A4's for every arm but B, which is earlier: 200–270 ms at r40, 900 ms at r150 (not
+explained, named). The BURST cells' frames the bursts passed over (6–9 of 30, the frames the viewer moved past within
+30 ms) never landed in A\*-bound, R, L and LR, and all landed in A4 and B, whose four asks were already out; no want at
+the visit's end named them, so they are read here as passed over, not owed.
+
+**Against the predictions.** *Held:* B ≈ its asks on JUMP and BURST (the order is unchanged; §2 of `write-ahead.md`
+stands: B is not under 0.9 × A + 839 on JUMP); R > LR on BURST past quick jumps (r40 2.1 ×; r150 straddles); on r40's
+JUMP every arm ties at RTT + Tf (0.90 s); L and LR win BURST on both links, 0.38–0.68 × the better of today's; L fills
+SMALL with no idle refill (5 ms against 32–128). *Missed:* §4's JUMP at r150 predicted A ≈ 3.5 s and L ≈ 1.6 s; every
+arm took 1.0 s (bimodal: 1.0 or about 1.43 s in every arm, 29 of 96 visits slow, with somewhat more relay drops, a
+median 2.5 against 1.9 thousand datagrams a visit; the cause not shown): the cell as written
+jumps half a second after the window's fill, so nothing is begun ahead of the jump in any arm (§8), and the 3.5 s was the
+overrun under `bbr`. R did not beat L on the first jump (1.05): with nothing begun, there is nothing to overtake. LR did
+not beat L by 0.8 × anywhere: with the bound, almost nothing it could reset was begun (the resets did nothing measurable
+in these cells, not counted). The SMALL r150 jump: L and LR 1.18 s against A4's 0.79 s, where §4 predicted a tie at
+0.3–0.45 s: under `bbr-bound` at r150 cwnd read about 1.3 MB (3.5 × the path's BDP), so the bound lets about 0.5 s of
+the link's bytes wait unsent ahead of the jumped frame; why LR's rank does not lift it is **not explained** (its logs
+were not kept), named.
+
+**Verdict, as §5 and its amendment wrote it.** **L is refuted**, by the advocate's bar alone: its ratio to A + 839 on
+r150's JUMP is 0.950, over 0.90 (on r150's BURST it is 0.678). No other refutation holds: no cell's slowest step is
+over 1.10 × with its interval, x is 1.000, no frame was owed and never landed, no stall, no carrier change, the first
+picture within one RTT. **LR is refuted** by its own added rule (not under 0.9 × L on r150's JUMP), and **R** by x over
+1.05 on r40 BURST and SMALL. **A + 839 is not refuted** (the rule needs L not refuted). **The bound alone** (B) ties its
+message on JUMP and BURST, so outcome **(1)**: today's messages stay, and B's result does not by itself make the bound a
+product row; its r40 SMALL jump (146 ms against 1 144) and its earlier first picture are what it shows, neither among
+the deciding refutations, the first not explained.
+
+**Each loser re-checked once for losing to its build.** L's refuting cell is one where every arm ties within 5 % and
+the intervals run 0.71–1.41 for all of them: it lost to the cell, which begins nothing ahead of its jump, not to its
+build. R's x is its base's: A\*-bound, the same page at the same depth without the rank, writes the same 4.36 MB twice
+on r40 BURST (a head an ended run had in flight crosses twice, `downloader.js`), so R lost to A\*'s page, not to the rank.
+LR lost where L did and ties L everywhere; its rescue path (resets, not landed) did not fail (x 1.000, nothing owed).
+**The product bar** of `write-ahead.md` §8 (≥ 20 % on a jump's median at an idle RTT ≤ 100 ms, the fill within its
+spread): met by L, LR and B on r40's SMALL jump (−78 %, −78 %, −87 %), the fill 7 % shorter; reported, it decides nothing.
+
+**Scope.** The verdict is the pre-registered rule's on this rig: one container, a userspace relay at 20 Mbit/s, no loss,
+two links, `bbr-bound`, padded frames; G8 not run (no coded-group series built in the rig), so groups are not in it. It
+says the list's case is not a jump made after the window has filled; it does not say the list loses a jump with frames
+begun ahead (BURST is that case, and there the list and LR win), nor that the bound alone wins.
