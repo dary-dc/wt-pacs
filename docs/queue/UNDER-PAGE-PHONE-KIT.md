@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 03:09 UTC
-heartbeat: 2026-12-26 05:14 UTC
+heartbeat: 2026-12-26 05:15 UTC
 by: n43AmdQP
-outputs: claude/under-page-phone-kit eaea55add, PR 961
+outputs: claude/under-page-phone-kit cbda7ffd8, PR 961
 
 ## Plan
 
@@ -35,3 +35,11 @@ Decided by the brief: both arms in one APK (arm64-v8a for the phone, x86_64 for 
 2026-12-26 03:09 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: the phone's kit for the paint under the page, nothing run on a phone. `claude/under-page-phone-kit` cbda7ffd8, draft PR 961 into `claude/paint-under-page-android`.
+* Kit: CI artifact `under-page-phone-kit` (run 51899374500 at eaea55add): one debug APK, arm64-v8a and x86_64, the series dbts_a1 (56 frames) inside, no server host, with SHA256SUMS and build.txt. Both arms: `app` (wgpu on a SurfaceView under the page, one message a step) and `page` (the product's painter in the page, no message a step).
+* One clock in both arms: from the MotionEvent's event time to SurfaceFlinger's actual present of the picture's layer (`dumpsys SurfaceFlinger --latency`); left out: touchscreen and driver (injected touches), panel scan-out.
+* Phone commands: `python3 -I lab/viewer-shell/android/phone.py kit out <part>` (adb and Python only), 3 parts of 8 visits (ABBA twice), 96 steps an arm a part, void rule and table pre-registered in `docs/native/evidence/paint-under-page.md` §The phone.
+* Rehearsed on the emulator as written: 96 of 96 steps an arm read, 3.8 min a part (emulator times, not a phone's: app 187 ms, page 93 ms median). The trial's mutants (`opaque`, `drop`) still killed.
+* Not run: `scripts/gate.sh` stopped at prerequisites (no WASM client in the container); CI's gate did not run (PR not into release-v0). The arm64 half is built, never run.
+Owner: run the 3 parts on the S23 from the kit artifact; the review row is next.
