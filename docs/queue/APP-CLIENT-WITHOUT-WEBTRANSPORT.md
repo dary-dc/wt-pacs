@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 08:18 UTC
-heartbeat: 2026-12-26 09:11 UTC
+heartbeat: 2026-12-26 09:31 UTC
 by: zuPnPPeY
 outputs: claude/app-client-without-webtransport c2fe91544, PR 977
 
 ## Resume
 
+2026-12-26 09:31 UTC: run 51926435707: ios job in progress. Next unchanged.
 2026-12-26 09:11 UTC: c2fe91544 pushed: evidence §Rerun 2026-12-26 in docs/native/evidence/viewer-without-socket.md, rows, page-whole-android.yml builds app-session.js, line doc. The push re-ran the workflow: run 51926435707 (a second round, same arm) shows whether the server loss repeats. Next: read it, add it to §Rerun, append the server-loss fix row + review to queue-measure-2026-12-22.md, done.
 2026-12-26 09:01 UTC: run 51921662678 done: client app in all 6 visits; iOS 18.6 first+again 56/56 exact; from 18.6's return on the relay's server dial is refused (server gone, server.log empty). Waiting on the parent's run 51919220334 (b8a3152c9, client=app in links) to see whether the server loss is the same there. Next: evidence section, line doc, done.
 2026-12-26 08:59 UTC: 09:55 run 51921662678 ios still in its visits step (timeout 120 min). Next unchanged.
