@@ -57,7 +57,7 @@ def outcome(c: dict) -> str:
     short = [f"{a} decode {'on' if d else 'off'}" for a in (BASE, BAR, *LEADERS) for d in (False, True)
              if c.get((a, d), {}).get("rounds", 0) < ROUNDS_NEEDED]
     if short:
-        return "not decided: under two counted rounds for " + ", ".join(short)
+        return "not decided: under two counted rounds for " + ", ".join(short) + f" (a visit counts only under the server's {CONGESTION})"
     failed = off_bar(c, BAR)
     if not failed:
         return f"{BAR} stays on the bar: the first version keeps the local socket"

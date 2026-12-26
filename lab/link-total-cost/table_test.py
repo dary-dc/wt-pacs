@@ -82,26 +82,26 @@ class Table(unittest.TestCase):
         """A visit started above 40 °C is a miss, so its arm has one round and nothing is decided."""
         self.sitting({"wt": 100, "ws": 100, "port": 100, "journal": 100}, {"wt": 20, "ws": 20, "port": 20, "journal": 20})
         self.heat("2-ws-d1", 401)
-        self.assertEqual(self.verdict(), "not decided: under two counted rounds for ws decode on")
+        self.assertEqual(self.verdict(), "not decided: under two counted rounds for ws decode on (a visit counts only under the server's bbr-bound)")
 
     def test_a_visit_under_another_controller_is_not_counted(self):
         """A visit whose server ran `bbr`, not the sitting's `bbr-bound`, is not counted, so nothing is decided."""
         self.sitting({"wt": 100, "ws": 100, "port": 100, "journal": 100}, {"wt": 20, "ws": 20, "port": 20, "journal": 20})
         self.mark("1-ws-d0", congestion="bbr")
-        self.assertEqual(self.verdict(), "not decided: under two counted rounds for ws decode off")
+        self.assertEqual(self.verdict(), "not decided: under two counted rounds for ws decode off (a visit counts only under the server's bbr-bound)")
 
     def test_a_visit_read_as_a_miss_is_not_counted(self):
         """A visit whose page reports a failed fill is a miss, so its arm has one round and nothing is decided."""
         self.sitting({"wt": 100, "ws": 100, "port": 100, "journal": 100}, {"wt": 20, "ws": 20, "port": 20, "journal": 20})
         self.mark("1-journal-d1", page={"failed": 1})
-        self.assertEqual(self.verdict(), "not decided: under two counted rounds for journal decode on")
+        self.assertEqual(self.verdict(), "not decided: under two counted rounds for journal decode on (a visit counts only under the server's bbr-bound)")
 
     def test_a_visit_past_fifteen_minutes_is_not_counted(self):
         """A visit of 901 s is not counted; one of 900 s is."""
         self.sitting({"wt": 100, "ws": 100, "port": 100, "journal": 100}, {"wt": 20, "ws": 20, "port": 20, "journal": 20})
         self.mark("2-wt-d0", visit_s=900)
         self.mark("2-port-d0", visit_s=901)
-        self.assertEqual(self.verdict(), "not decided: under two counted rounds for port decode off")
+        self.assertEqual(self.verdict(), "not decided: under two counted rounds for port decode off (a visit counts only under the server's bbr-bound)")
 
     def test_the_bar_is_read_decode_on_as_well(self):
         """The socket on the bar decode off, late by its asked frame decode on only: off the bar."""

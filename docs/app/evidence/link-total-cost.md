@@ -139,6 +139,9 @@ served **from the phone itself**: no server host, no mobile data, Wi-Fi may be o
 ROUNDS=2 OUT=phone lab/link-total-cost/android.sh kit aarch64     # about 16 visits of 1 GiB: 25 minutes at most
 ```
 
+*2026-12-26:* superseded by §The S23 sitting, whose command adds `CONGESTION=bbr-bound`: without it every visit runs
+the server's `bbr` and none counts; the table's *not decided* now names the controller a visit needs.
+
 The table it fills, `phone/verdict.json`, is the emulator's: per arm and decode, processor seconds a GiB, the ratio to
 the round's `wt` and its range, peak PSS, the UI thread and the renderer's main thread a GiB (apart since `6d7af16c4`). **Void rule**: a round with a miss, a temperature
 read by `dumpsys battery` above 40 °C at a visit's start, or a visit that ran past 15 minutes is void and rerun once;
@@ -182,7 +185,9 @@ found the sampler slow and opened its window before the app was seen (run 518581
 **Counted.** A visit counts unless it is a miss (`read.py`, `wakes.py`: an error, a failed or short fill, a byte not
 exact, fewer than 20 asks, the window opening before the app is seen), its battery read above 40 °C at its start, it
 ran past 15 minutes, or its server ran another controller than `bbr-bound`. Under two counted rounds of `wt`, `ws`, `port` or `journal` in either decode: **not decided**, the
-missing ones named. Nothing is rerun inside the sitting.
+missing ones named, with the controller a visit needs. Each `visit.json`'s `congestion` is the script's word that
+started the server, not the server's own report (its `server.out` line is not kept): it holds by reading. Nothing is
+rerun inside the sitting.
 
 **Budget: 25 minutes with the screen on.** 21 visits. *Derived, not a phone's:* the emulator's 1 GiB visits ran 33–60 s
 (run 51887324138), about 15 minutes for 20; the phone's are not known. `BUDGET_S=1380`: no visit starts that the
