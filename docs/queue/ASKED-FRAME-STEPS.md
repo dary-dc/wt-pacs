@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 01:25 UTC
-heartbeat: 2026-12-26 05:13 UTC
+heartbeat: 2026-12-26 05:30 UTC
 by: u9uc6tBe
-outputs: claude/ring-fewer-notices 65d4c3f40, PR 940
+outputs: claude/ring-fewer-notices cd1853763, PR 940
 
 ## Resume
 
@@ -20,3 +20,13 @@ outputs: claude/ring-fewer-notices 65d4c3f40, PR 940
 2026-12-26 01:25 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: the ~30 ms steps are the server's sends to a Rust QUIC client behind, and the server's loss bound removes them (one emulator, two runners; docs/native/evidence/asked-frame-steps.md on claude/ring-fewer-notices cd1853763, PR 940).
+Counted per ask at both ends (server path samples, carrier SO_MEMINFO at each stamp, every socket's /proc/net/udp drops): every lost packet is a receiving socket's drop; under bbr the Rust clients lose ten times Chromium's packets at the same 256 KiB socket and send 1.33–1.52x a byte needed (Chromium 1.03–1.05).
+GRO off on the client socket was tried (drops become one packet each) and removed no step: taken back.
+A/B on one runner, port, bbr against bbr-bound, five rounds, twice: asked frame 43.6 -> 14.3 ms and 38.1 -> 14.0 decode off, sends 1.51x -> 1.09x, fill no slower; every round.
+Protocol rerun as written (bbr, run 51887324138): journal fails the asked-frame half decode off (35.7 vs 26.6). Protocol with the server on bbr-bound (run 51896160970): journal meets both halves (10.2 vs 15.6 ms off, 28.1 vs 41.0 on; processor 0.45 and 0.79 x ws); ring-fewer-notices.md verdict corrected in place.
+Not shown: the probe timeout itself (quinn counts none); anything on a phone or Wi-Fi.
+scripts/gate.sh could not run here (WASM client not built, wasm-pack absent; log docs/queue/ASKED-FRAME-STEPS/gate.log); no CI gate runs on PR 940; ran the changed crates' tests, the lab Python tests, the comment budget, and the line-doc size on the tree merged onto claude/app-docs-gather.
+Appended RUST-CLIENT-DRAIN and its review (the client's half: why quinn drains slower).
+Owner: whether bbr-bound becomes the server's default is RECEIVER-OVERRUN-SENDS's decision (bbr-bound failed its rule under random loss, transport-conclusions §1); these runs are a second fixture for it.
