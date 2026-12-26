@@ -9,6 +9,7 @@ import ssl
 import subprocess
 import tempfile
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -30,8 +31,8 @@ exit 0
 def fixture(d):
     """A stub `docker` and `ss` first on PATH, a self-signed pair in TLS_DIR, LAB_SRC's deploy/.env naming it."""
     d = Path(d)
-    bin_, tls, src = d / "bin", d / "tls", d / "src"
-    for p in (bin_, tls, src / "deploy"):
+    bin_, tls, src, results = d / "bin", d / "tls", d / "src", d / "results"
+    for p in (bin_, tls, src / "deploy", results):
         p.mkdir(parents=True)
     for name, body in (("docker", DOCKER), ("ss", SS)):
         (bin_ / name).write_text(body)
@@ -39,8 +40,8 @@ def fixture(d):
     subprocess.run(["openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-nodes", "-days", "1",
                     "-subj", "/CN=localhost", "-keyout", tls / "key.pem", "-out", tls / "cert.pem"], check=True, capture_output=True)
     (src / "deploy/.env").write_text(f"DOMAIN=localhost\nTLS_DIR={tls}\n")
-    return {**os.environ, "PATH": f"{bin_}:{os.environ['PATH']}", "LAB_SRC": str(src), "CALLS": str(d / "calls"),
-            "RESULTS": str(d)}
+    return {**os.environ, "PATH": f"{bin_}:{os.environ['PATH']}", "LAB_SRC": str(src), "CALLS": str(results / "calls"),
+            "RESULTS": str(results)}
 
 
 def start(env, seconds):
@@ -78,16 +79,49 @@ def deploy_untouched(env):
 
 
 def test_served_then_stopped():
-    """The page answers with the probe's headers under the deploy's pair, and the job ends by itself at its time, 4434 free."""
+    """The page answers with the probe's headers under the deploy's pair, and the job ends by itself at its time, 4434 free;
+    its output names no TLS_DIR path and it leaves nothing in $RESULTS but the stubs' log."""
     with tempfile.TemporaryDirectory() as d:
         env = fixture(d)
         job = start(env, 3)
         until_serving(job)
         status, headers = fetch("/dip/index.html")
         assert status == 200 and headers["Document-Isolation-Policy"] == "isolate-and-require-corp", headers
-        assert job.wait(timeout=10) == 0 and "ended " in job.stdout.read()
+        assert job.wait(timeout=10) == 0
+        out = job.stdout.read()
+        assert "ended " in out and str(Path(d) / "tls") not in out, out
+        assert os.listdir(env["RESULTS"]) == ["calls"], os.listdir(env["RESULTS"])
         assert port_free()
         deploy_untouched(env)
+
+
+def test_frame_bounded():
+    """`/frame/<bytes>` answers the page's 262 144 and refuses with 404 a size past its bound, allocating nothing."""
+    with tempfile.TemporaryDirectory() as d:
+        job = start(fixture(d), 3)
+        until_serving(job)
+        assert fetch("/frame/262144")[0] == 200
+        try:
+            fetch("/frame/400000000")
+            raise AssertionError("a 400 MB frame was served")
+        except urllib.error.HTTPError as e:
+            assert e.code == 404, e
+        job.wait(timeout=10)
+
+
+def test_silent_peer_holds_only_itself():
+    """With a TCP peer connected and silent, a page is fetched within a second and the job still ends within a second of
+    its time."""
+    with tempfile.TemporaryDirectory() as d:
+        job = start(fixture(d), 3)
+        until_serving(job)
+        serving = time.monotonic()
+        with socket.create_connection(("127.0.0.1", PORT)):
+            t = time.monotonic()
+            assert fetch("/coop/index.html")[0] == 200
+            assert time.monotonic() - t < 1, time.monotonic() - t
+            job.wait(timeout=10)
+            assert time.monotonic() - serving < 3 + 1, time.monotonic() - serving
 
 
 def test_killed_leaves_nothing():
