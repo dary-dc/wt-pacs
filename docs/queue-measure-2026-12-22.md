@@ -78,6 +78,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | DISK-READERS-ADMISSION-FIX-REVIEW | 12-25 22:50 | DISK-READERS-ADMISSION-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | DISK-READERS-RUNNERS-THREADS-FIX (appended by DISK-READERS-FORCED-ON-RUNNERS-REVIEW, 12-26: the threads bullet reads medians of two-mode rows; arm64's one-slot pool arms do rise) | 12-26 10:30 | — | `claude/disk-readers-runners`, PR 942 updated; §Results 2026-12-25 words only | 12-29 12:00 |
 | DISK-READERS-RUNNERS-THREADS-FIX-REVIEW | 12-26 10:30 | DISK-READERS-RUNNERS-THREADS-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
+| DISK-READERS-ADMISSION-FIX-2 (appended by DISK-READERS-ADMISSION-FIX-REVIEW, 12-26: the 1- and 16-session figures swapped between hosts; thread medians against rows to 270) | 12-26 11:20 | — | `claude/disk-readers-admission-fix`, PR 980 updated; §Results 2026-12-26 words only | 12-29 12:00 |
+| DISK-READERS-ADMISSION-FIX-2-REVIEW | 12-26 11:20 | DISK-READERS-ADMISSION-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
 | NATIVE-LIBS-16K-BRANCHES (appended by NATIVE-LIBS-16K-PAGES, 12-25) | 12-26 00:00 | NATIVE-LIBS-16K-PAGES done | `claude/link-ring-lean` and `claude/rust-app-trial`: the NDK line and the check; a draft PR into each | 12-29 12:00 |
 | HOST-SERVES-THE-PROBE-PAGE (the phone sitting's W3 has no way to be served: no job of the lab host serves a lab page) | 12-25 21:45 | — | `claude/host-serves-probe-page` from `claude/release-v0`, a draft PR into `claude/release-v0`; `lab/host/` and its test, `lab/devices/app-shell-probe/README.md` | 12-30 12:00 |
 | CALLBACK-APP-START-LINE (the reader voids every switch when the app started before the phone's log) | 12-25 21:45 | — | `claude/callback-app-start-line` from `claude/release-v0`, a draft PR into `claude/release-v0`; `lab/devices/callback_times.py` or the driver's log, one of them | 12-30 12:00 |
@@ -9907,6 +9909,24 @@ pool A/A's per-round spread named, and "fewer at 16 sessions" on both hosts. Cor
 
 As §Reviews: each thread number re-read from `rows.tsv` on both hosts; nothing but the two bullets and m2 changed.
 Ends "ready to merge: `claude/disk-readers-runners`, commit".
+
+### DISK-READERS-ADMISSION-FIX-2 (appended by DISK-READERS-ADMISSION-FIX-REVIEW, 2026-12-26)
+
+*Plan.* `docs/queue/DISK-READERS-ADMISSION-FIX-REVIEW/findings.md` B1 and B2. On `claude/disk-readers-admission-fix`,
+PR 980 updated; words only, nothing run. `asked-frame-readers.md` §Results 2026-12-26: B1, every `s1` and `s16` figure
+put on its own host from `rows.tsv` (CPU a frame, the `s1` resolved ring, the thread entries) and the "falls by half"
+sentence restated from the rows (x64 −31 %, arm64 −39 %, 16 to 64); B2, the *Threads* bullet, the verdict's thread
+clause and the owner's paragraph restated from per-row ranges (ring 3–4 every row; each pool arm's range per host and
+count), as DISK-READERS-RUNNERS-THREADS-FIX does for the 12-25 section. If `claude/disk-readers-runners` has moved, merge
+it in first so the two sections read alike. Corrected in place, the old wording kept as *was* with the date. The ADR's
+and the line doc's one lines follow if their numbers change. Simplest form: the doc only, no change to `summary.py`.
+Checked by: every number recomputed from `rows.tsv` (the review's `threads.py` and
+`docs/queue/DISK-READERS-FORCED-ON-RUNNERS-REVIEW/recompute.py`); line-doc size step on the scratch merge.
+
+### DISK-READERS-ADMISSION-FIX-2-REVIEW
+
+As §Reviews: each `s1` and `s16` figure and each thread range re-read from `rows.tsv` on both hosts; nothing but the
+12-26 section's numbers and their one lines changed. Ends "ready to merge: `claude/disk-readers-admission-fix`, commit".
 
 ### KEEP-ALIVE-IDLE-CELL-FIX (appended by CHOICES-OWED-A-MEASUREMENT-REVIEW, 2026-12-25)
 
