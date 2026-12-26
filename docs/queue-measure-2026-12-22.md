@@ -40,6 +40,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | --- | --- | --- | --- | --- |
 | MOVE-AFTER-BOTH-DOWN-CAUSE (the app-routes session, 12-26: the 0.42 s a moved connection loses after both networks drop has a cause on file that the code contradicts) | 12-26 14:00 | — | `claude/reconnect-move-by-case`, PR 968 updated; theory from the source first, then one traced run | 12-29 20:00 |
 | MOVE-AFTER-BOTH-DOWN-CAUSE-REVIEW | 12-26 14:00 | MOVE-AFTER-BOTH-DOWN-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
+| STALE-ACK-RTT-FIX (MOVE-AFTER-BOTH-DOWN-CAUSE, 12-26: the first ACK after an outage gives quinn a 5 s RTT sample and a kept path crawls) | 12-26 15:30 | MOVE-AFTER-BOTH-DOWN-CAUSE done | `claude/stale-ack-rtt` from `claude/release-v0`'s tip, draft PR into it; pre-registered run before any counted try | 12-29 20:00 |
+| STALE-ACK-RTT-FIX-REVIEW | 12-26 15:30 | STALE-ACK-RTT-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
 | APP-PAGE-BY-THEORY (the app-routes session, 12-26: the app page leads with ratios, lacks the phone's sitting A, and one cost test did not run the native part on the device) | 12-26 14:00 | — | `claude/app-page-by-theory` from `claude/app-studies-gather` `789a547ae`, a draft PR into it; pages only, nothing run | 12-29 12:00 |
 | APP-PAGE-BY-THEORY-REVIEW | 12-26 14:00 | APP-PAGE-BY-THEORY done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
 | PAGE-WHOLE-PHONE-KIT (the app-routes session, 12-26: no phone test has run the page with our transport inside the app) | 12-26 14:00 | — | `claude/page-whole-phone-kit` from `claude/page-whole-android` `40e64284f`, a draft PR into it; a kit and its emulator dry run | 12-29 20:00 |
@@ -11850,6 +11852,26 @@ place. A defect found gets its fix row and review; nothing is mended here.
 Blind, §Reviews: every source quote opened at its line, both branches; the theory pushed before the run; the cause named only if the trace shows
 it, else said not known; each earlier result that rests on one address is marked.
 
+
+### STALE-ACK-RTT-FIX (MOVE-AFTER-BOTH-DOWN-CAUSE, 2026-12-26)
+
+*Found:* `docs/native/evidence/move-after-an-outage.md` §3 (on `claude/reconnect-move-by-case`, PR 968): after both networks are down 5 s, the
+client's first packet acks a packet sent before the cut; quinn-proto 0.11.19 takes it as an RTT sample of ~5 s (the reported ACK delay
+capped at 25 ms, as RFC 9002 §5.3 asks), smoothed goes from 8–35 ms to ~650 ms, and on a path it keeps (`from_previous`, a port-only change)
+the pacer sends 6–43 % of the link in the first 0.5 s: +0.50 s against the reconnect on the emulator. A new address is immune. The same sample
+would slow any connection that survives an outage on one address and port (a NAT's rebinding, `silent`), on the product's server too.
+*Plan*, simplest first: (1) no RTT sample when the ACK delay the peer reports exceeds the current PTO, one condition in `on_ack_received`
+(the patch set's fourth, or `port-only-mapped`'s); it removes the crawl on every kept path, at a departure from RFC 9002 §5.3's guidance
+("are considered effectively part of path delay"), not a MUST. (2) reset only the RTT estimator in `from_previous` when the last ACK is
+older than a PTO: the move only, not a surviving connection. (3) nothing: rests on a phone's change bringing a new address, leaves the
+rebinding case. Rule out by: (1) refused only if a sample it drops is the path's (a phone's scheduler delay above a PTO). *Check*,
+pre-registered and pushed before the first counted try: `move-after-an-outage.yml`'s emulator job (§9's `both`, fill) and `silent`, the
+patched and unpatched server interleaved by seed, move and reconnect; the patch's unit test mutated. The product's tests and the gate on the PR.
+
+### STALE-ACK-RTT-FIX-REVIEW (2026-12-26)
+
+Blind, §Reviews: the patch's condition against RFC 9002 §5.1 and §5.3 at their lines, the protocol pushed before the run, the cut and
+both arms interleaved; a sample the patch drops that was the path's is a blocker.
 ### APP-PAGE-BY-THEORY (the app-routes session, 2026-12-26)
 
 *Found, three things in `docs/app/README.md`:*
