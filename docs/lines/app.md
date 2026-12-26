@@ -16,8 +16,8 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
 971, 944 and 982 at their reviewed commits, minors closed (the PR's body), its review's fixes in. **`claude/app-relay-one-endpoint`**
 (a draft PR into it): PRs 966, 974, 977 and 989 joined, the relay on `native_client`'s endpoint
 ([`../app/evidence/page-whole-android.md`](../app/evidence/page-whole-android.md) §One endpoint); the trials' minors closed.
-Owed: its blind review. **`claude/relay-miss-remembered`** (on it): a QUIC miss forgotten once QUIC answers
-(§The miss forgotten); its review's B1 fixed (the session that missed dials beside it too), PR 1003. Owed: the fix's review.
+Owed: its blind review. **`claude/relay-miss-remembered`** (on it): a QUIC miss forgotten once QUIC answers,
+its B1 fixed (PR 1003). Owed: the fix's review.
 
 * **The ways, from zero; the trials compared; iOS's buffers; every way** (2026-12-23): [`../app/evidence/ways-into-an-app.md`](../app/evidence/ways-into-an-app.md)
   §5, §7 to §9; read, not run; PR 707. Two trials queued from it: the named buffer on iOS 27, and the app's paint under a transparent page.
