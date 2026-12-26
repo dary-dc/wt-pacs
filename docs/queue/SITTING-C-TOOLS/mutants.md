@@ -60,3 +60,16 @@ Python runs with bytecode off (`python3 -B`): a first round reused a stale `.pyc
 * estimate not withheld: FAILED (failures=1)
 * B13 not refused: FAILED (errors=1)
 * B13 fact 3 not owed: FAILED (errors=1)
+
+## SITTING-C-TOOLS-FIX (2026-12-26)
+
+cc_trace.rs (`cargo test -p server-telemetry`), at `69d2102cf`:
+
+* same-now growth subtracted (`9ffb88d6b`'s `note_sent` and `call_bytes` restored, the fixed tests kept): FAILED (both cc tests)
+
+link_facts.py (`python3 -B lab/phone/link_facts_test.py`), at `daf23667b`:
+
+* bound strict at 2 % (`<`): FAILED (failures=1)
+* wake at 100 ms or more (`>=`): FAILED (failures=1)
+* a quarter of windows at or above (`>= 0.25`): FAILED (failures=1)
+* no min RTT guard in `may_skip`: FAILED (failures=1)
