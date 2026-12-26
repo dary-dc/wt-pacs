@@ -332,3 +332,29 @@ the study still loads whole when the server goes away and comes back mid-load. B
 moment the bug needs (it is a fraction of a second wide), so the run does not prove the fix: a version with the bug put
 back passed too. A second, related problem was spotted in the code and is queued: while the app connects for the
 lossless copy, the normal picture can stall up to 30 seconds if that server is unreachable.
+
+## A dial that cannot end (2026-12-26)
+
+**Decision.** Does a dial to a server that does not answer hold the app's view? At `e94159f0c` `serve` awaited each
+`dial_bounded` at its loop's head (*theory*, from the code: no idle timeout is set in `client/native/src/transport.rs`, so
+quinn's default 30 s bounds the handshake), so the exact series' dial to a stopped server held the view's frames, asks
+and network news up to 30 s. Yes: the loop never awaits a dial. No: nothing changes.
+
+**The way** (`whole.rs`). Each dial runs as its own task (`dial_aside`), and the session comes back through the loop's
+`select!` as one more branch; the first asks are written there, as before. A failed view dial still pauses 1 s, now inside
+its task. A network change aborts the dials in flight, so they start again on the new network. Removes the wait; no
+timeout and no flag added.
+
+**Protocol** (pre-registered here, before the first counted run; CI `under-page-whole-dial-aside.yml` on this branch, the
+Android job and fixtures of §Protocol, no iOS job). A visit `exact-down` each round, on demand (`&preset=on-demand&exactdown=1`):
+before the lossless press the page marks `exactdown` and waits 3 s; the host ends the exact series' server (SIGTERM, not
+started again until the next visit); the page presses *Lossless* and then steps 5 times (`after-1` to `after-5`), each
+timed from its key to its settle (`drive.js`'s `quiet`), then waits up to 60 s for the lossless frame's failure.
+*Passes* when each step was shown and settled within `STEP_HELD_MS` (5 s), exactly one frame failed and it is the lossless
+one, and every check of §Protocol passed but the lossless quality (its frame cannot come). Mutant in round 1,
+`dial-awaited`: the exact dial awaited in the loop again (`lab/viewer-shell/whole/dial-awaited.patch`); *killed* when a
+step took 5 s or more. The other visits and mutants as §An ask on an ended session, 3 rounds. **Prediction** (*theory*):
+`exact-down` passes 3 of 3, its steps as fast as `on-demand`'s, the lossless frame failed about 30 s after the press;
+`dial-awaited` holds `after-1` until the dial fails, about 30 s (`quiet` gives up at 30 s, so 5 s or more either way).
+Refuted if `exact-down` fails a check, or if the mutant survives (then the dial ended fast, by an ICMP answer or a refusal
+the emulator's network passes on, and the visit cannot tell; the result says so).
