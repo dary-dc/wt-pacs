@@ -190,7 +190,8 @@ func streamId(_ connection: NWConnection) -> String {
 
 /// One way of putting the fill on the connection's first bidirectional stream, the one the server reads; not counted.
 ///   probe-plain: an NWConnection alone; probe-group-send: the group's own send; probe-before-start: a stream from the
-///   group before it starts; probe-plain-then-group: an NWConnection, then a group to the same server.
+///   group before it starts; probe-extract-before-start: the group's extract() before it starts; probe-plain-then-group:
+///   an NWConnection, then a group to the same server.
 func probe(_ arm: String, _ plan: Plan, _ dir: URL) {
     let visit = Visit(arm)
     let server = plan.servers["product"]!
@@ -225,8 +226,8 @@ func probe(_ arm: String, _ plan: Plan, _ dir: URL) {
                 made.send(content: ask) { error in note("group send: \(error.map { "\($0)" } ?? "done")") }
             }
         }
-        if arm == "probe-before-start" {
-            let early: NWConnection? = NWConnection(from: made)
+        if arm == "probe-before-start" || arm == "probe-extract-before-start" {
+            let early: NWConnection? = arm == "probe-before-start" ? NWConnection(from: made) : made.extract()
             if let early {
                 watch(early, "early")
                 early.start(queue: queue)

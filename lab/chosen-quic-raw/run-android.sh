@@ -34,7 +34,7 @@ visit() {
   adb logcat -c || true
   echo "$name" >>"$OUT/order.txt"
   if [[ $arm == change ]]; then
-    sudo tcpdump -i lo -nn -q -l "udp and dst port $ROOTED_PORT" >"$dir/server-saw.txt" 2>"$dir/tcpdump.log" &
+    sudo tcpdump -i lo -nn -q -l "udp and dst port $ROOTED_PORT" >>"$dir/server-saw.txt" 2>"$dir/tcpdump.log" &
     SAW=$!
     sleep 2
   fi

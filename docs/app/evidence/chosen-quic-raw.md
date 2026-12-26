@@ -92,6 +92,13 @@ connection, then a group to the same server, to see whether the framework shares
 stream ids it saw and any frame held; the server's log says what it sent. The dial waits 30 s, not 10 s (the first
 visit's cold handshake took longer than 10 s). Nothing else changed.
 
+## Amended again, before the next run (2026-12-26, this session)
+
+Run 52000444565 left one way untried: a fifth probe, `probe-extract-before-start` (the group's `extract()` before it
+starts). The emulator's capture now appends (`>>`): in run 52000444565 tcpdump's own writes overwrote the runner's
+`--- wifi off` marker, so that run's split before and after is lost. The next run's Android rows are a rerun, reported
+in a dated section; its iOS rounds repeat the counted ones unchanged.
+
 ## Results
 
 *To be written from the run's artifact.*

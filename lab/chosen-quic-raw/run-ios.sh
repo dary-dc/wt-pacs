@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Every visit of docs/app/evidence/chosen-quic-raw.md on one simulator, each visit's files in OUT/<round>-<arm>/:
-# the four probes of the first stream, then ROUNDS rounds of fill, asks and wrong-cert in SEED's order.
+# the five probes of the first stream, then ROUNDS rounds of fill, asks and wrong-cert in SEED's order.
 #   lab/chosen-quic-raw/run-ios.sh SERIES.sbnd RUNTIME APP    series-server built; OPENSSL= an OpenSSL 3
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -36,5 +36,5 @@ visit() {
   echo "$name: $(head -c 300 "$dir/$arm.json" 2>/dev/null || echo none)"
 }
 
-for way in plain group-send before-start plain-then-group; do visit "0-probe-$way"; done
+for way in plain group-send before-start extract-before-start plain-then-group; do visit "0-probe-$way"; done
 for name in $(visits "$SEED" "$ROUNDS" fill asks wrong-cert); do visit "$name"; done
