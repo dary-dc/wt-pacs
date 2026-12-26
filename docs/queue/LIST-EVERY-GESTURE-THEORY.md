@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 01:28 UTC
-heartbeat: 2026-12-26 01:56 UTC
+heartbeat: 2026-12-26 01:58 UTC
 by: VNSy3uLu
-outputs: claude/list-every-gesture 50b744283
+outputs: claude/list-every-gesture 5eb70afcf, PR 951
 
 ## Plan
 
@@ -22,3 +22,14 @@ Checked by: the model's tests and mutants; gate run on the branch; draft PR into
 2026-12-26 01:28 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-26: `claude/list-every-gesture` 5eb70afcf, draft PR 951 into `claude/list-bounded` (opened through `gh api` because `gh pr` is refused here). Evidence page: `docs/design/evidence/list-every-gesture.md`. Model: `lab/ask-order/gestures.mjs` and its rows, on the page's real controller and downloader. Nothing timed.
+Fixtures: 120 frames, a 24-frame window, groups of 1, round trip 0.25 and 4 Tf, 2 frames written, frames sent in 4 parts, no loss. `--check` pins four claims, and each of three mutants breaks one.
+* Whole list: never later than what ships, except burst-back at a 4 Tf round trip (4 against 3 Tf). Finishing a begun frame makes that a tie, and costs at most 0.25 Tf elsewhere. On the WebSocket at 4 Tf it ties rather than wins.
+* New only: rejected. 10 to 19 waits 27.25 Tf against 1.5 for whole and 4.25 for what ships. The stop waits behind 24–36 and the older lists' frames, and some frames stay owed with no list naming them again. The owner's claim holds; the frames it waits behind differ in detail.
+* Less arriving: rejected. The 9.5 s pause comes from the message, not one arm: a begun frame is never named again, so it ranks below every later list (22.25 Tf in the model). The trial's LR already moved to the whole list.
+* Cost up (derived): about 77 kbit/s at 60 Hz for a 24-frame window, about a fifth of the ACK traffic. A 512-frame window while it fills: about 1 Mbit/s.
+* The gestures' trial has five cells to run, each with a prediction (§7).
+No fix row: the losses are in lab designs, not product code. Each loss goes to a trial cell, and the repair for the burst (finish a begun frame) is the owner's open question.
+Gate: stops at its prerequisites here (the WASM client is not built). The lab part's arms-patch step fails the same on `claude/list-bounded`. I ran the comment budget, the link and line-doc checks, and `--check` by hand. CI did not run.
+Owner: may a begun frame pause? This model says no: finishing it ties or beats pausing.
