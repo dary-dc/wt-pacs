@@ -419,3 +419,18 @@ spread): met by L, LR and B on r40's SMALL jump (−78 %, −78 %, −87 %), the
 two links, `bbr-bound`, padded frames; G8 not run (no coded-group series built in the rig), so groups are not in it. It
 says the list's case is not a jump made after the window has filled; it does not say the list loses a jump with frames
 begun ahead (BURST is that case, and there the list and LR win), nor that the bound alone wins.
+
+**For the owner, in plain words.** We raced six ways of asking for images, on two test links, with three kinds of
+gesture. When the reader flicks through several images quickly, the list (the page names what it wants and the server
+keeps a short leash on what it has started) shows the last image in 1.6–1.9 s where today's asks take 2.7–5.2 s: the
+newest image comes first, as you asked. On a series of small images it refills the view at once (5 ms against
+30–130 ms) and finishes the series as fast or faster. Adding the pause-and-let-go rules (the server raising what is
+wanted again and dropping what is not) changed nothing we could measure, because the leash already leaves almost
+nothing to drop. A single jump made after everything on screen has arrived takes the same 0.9 s (short link) or 1.0 s
+(slow link) whichever way the page asks, because nothing is ahead of it. The rule we wrote before running said the list
+must also be 10 % faster on that single jump on the slow link; it was 5 % faster, so by our own rule the list is
+refuted and today's messages stay. The leash alone, put under today's asks, did not speed the quick flicks (the old asks
+still go first), though it made the first picture appear sooner, which we cannot yet explain. What the race does show:
+the list's gain is in the gestures where the reader outruns the link, and the single-jump cell, as built, cannot show
+it. Whether to take the list into the product on the strength of the flicks and the small images, against the rule as
+written, is yours to decide.
