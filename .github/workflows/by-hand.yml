@@ -154,11 +154,11 @@ jobs:
           ss -Hlntu | awk '{print $1, $5}' | grep -E ':(80|443|4433|87[0-9][0-9])$' | sort
           nginx -T 2>/dev/null | sha256sum
           EOF
-          # Every file of these trees with its size and time (but the runner's own services' state), every container, image, volume, socket and nginx process: step 1 must move none.
+          # Every entry of these trees, each file's size and time (but the runner's own services' state; a folder's time only says an entry came or went), every container, image, volume, socket and nginx process: step 1 must move none.
           cat > /tmp/read-only.sh <<'EOF'
           find /etc /srv /opt /var/lib /root /tmp /usr/local -xdev \( -path /var/lib/docker -o -path /var/lib/containerd -o -path /var/lib/systemd \
             -o -path /var/lib/waagent -o -path /var/lib/snapd -o -path /var/lib/containers -o -path /opt/hca -o -path '/tmp/systemd-private-*' -o -name 'by-hand*' -o -name 'watch.log' -o -name 'w.?' -o -path /tmp/ca \) -prune \
-            -o -printf '%p %y %m %U %s %T@\n' 2>/dev/null | sort -T /var/tmp
+            -o -type d -printf '%p d %m %U\n' -o -printf '%p %y %m %U %s %T@\n' 2>/dev/null | sort -T /var/tmp
           docker ps -a --format '{{.Names}} {{.Image}} {{.Status}}' | sort; docker images -q | sort; docker volume ls -q | sort; docker network ls -q | sort
           ss -Hlntu | sort; ps -o pid,lstart,args -C nginx | sort; nginx -T 2>/dev/null | sha256sum
           EOF
