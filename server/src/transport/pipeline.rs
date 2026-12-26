@@ -35,10 +35,17 @@ pub(crate) trait FramePipeline: Send {
 
     /// However the session ended. `Link::finish`.
     async fn finish(&mut self);
+
+    /// Lab only: how long before the next frame may be begun; `None` now. `Link::begin_after`.
+    #[cfg(feature = "lab-levers")]
+    fn begin_after(&self) -> Option<std::time::Duration> {
+        None
+    }
 }
 
 pub(crate) struct ProductPipeline {
     store: Arc<FrameStore>,
+    exact: Option<ExactFile>,
     link: Link,
     /// Built on the first frame of its kind, so a session pays for neither reader it
     /// does not use. `docs/adr/disk-access.md`.
@@ -63,12 +70,21 @@ struct Written {
     bytes: u64,
     frames_twice: u64,
     bytes_twice: u64,
+    /// The frames the reader was named to start ahead, at most `TILE_SLOTS − 1` a read: an upper bound on what it read.
+    ahead: std::collections::HashMap<u32, u32>,
+}
+
+/// The exact series' own file, read through a reader of its own. `docs/client/evidence/exact-frames-as-further-indexes.md` §E from two files
+struct ExactFile {
+    store: Arc<FrameStore>,
+    reader: Option<TileReader>,
 }
 
 impl ProductPipeline {
     pub(crate) fn new(store: Arc<FrameStore>, link: Link, mode: ReadMode) -> Self {
         Self {
             store,
+            exact: None,
             link,
             fill: None,
             tile: None,
@@ -83,19 +99,41 @@ impl ProductPipeline {
         }
     }
 
+    /// Lab only: `Link::open_frames`.
+    #[cfg(feature = "lab-levers")]
+    pub(crate) fn open_frames(&self) -> Option<crate::transport::lab_levers::OpenFrames> {
+        self.link.open_frames()
+    }
+
+    #[cfg(feature = "lab-levers")]
+    pub(crate) fn want_ranks(&self) -> Option<crate::transport::lab_levers::WantRanks> {
+        self.link.want_ranks()
+    }
+
     /// Lab arm T1, `--advise-tile-names`. docs/adr/disk-access.md §9
     #[cfg(feature = "lab-levers")]
     pub(crate) fn advising_past_slots(mut self, on: bool) -> Self {
         self.advise_past_slots = on;
         self
     }
+
+    pub(crate) fn with_exact(mut self, exact: Option<Arc<FrameStore>>) -> Self {
+        self.exact = exact.map(|store| ExactFile { store, reader: None });
+        self
+    }
+
+    /// The exact file's frame count `M`, asked as entries `N..N + M` after the view's `N`; `None` without one.
+    pub(crate) fn exact_frames(&self) -> Option<u32> {
+        self.exact.as_ref().map(|exact| exact.store.frame_count())
+    }
 }
 
-/// The spans the read path starts on: the planner's names, through the series' index.
-fn ahead(store: &FrameStore, next: &Next) -> Vec<FrameSpan> {
+/// The spans the read path starts on: the planner's names that are entries `from..` of `store`, through its index.
+fn ahead(store: &FrameStore, from: u32, next: &Next) -> Vec<FrameSpan> {
+    let span = |f: &u32| f.checked_sub(from).filter(|&i| i < store.frame_count()).map(|i| store.frame_span(i));
     match next {
-        Next::Fill { after, .. } => after.iter().map(|&f| store.frame_span(f)).collect(),
-        Next::Tiles(names) => names.iter().map(|&f| store.frame_span(f)).collect(),
+        Next::Fill { after, .. } => after.iter().filter_map(span).collect(),
+        Next::Tiles(names) => names.iter().filter_map(span).collect(),
     }
 }
 
@@ -107,6 +145,9 @@ impl FramePipeline for ProductPipeline {
     #[cfg(feature = "lab-frame-cache")]
     async fn read(&mut self, frame: u32, next: &Next) -> Result<Bytes> {
         use crate::media::lab_frame_cache as cache;
+        if frame >= self.store.frame_count() {
+            return self.read_store(frame, next).await;
+        }
         if let Some(bytes) = cache::get(frame) {
             return Ok(bytes);
         }
@@ -147,15 +188,28 @@ impl FramePipeline for ProductPipeline {
     async fn finish(&mut self) {
         self.link.finish().await;
     }
+
+    #[cfg(feature = "lab-levers")]
+    fn begin_after(&self) -> Option<std::time::Duration> {
+        self.link.begin_after()
+    }
 }
 
 impl ProductPipeline {
     async fn read_store(&mut self, frame: u32, next: &Next) -> Result<Bytes> {
         #[cfg(feature = "lab-levers")]
         let advise_past_slots = self.advise_past_slots;
-        let Self { store, fill, tile, mode: read_mode, fills, .. } = self;
+        #[cfg(feature = "lab-levers")]
+        self.note_ahead(next);
+        let Self { store, exact, fill, tile, mode: read_mode, fills, .. } = self;
+        let n = store.frame_count();
+        if let Some(ExactFile { store, reader }) = exact.as_mut().filter(|_| frame >= n) {
+            let ahead = ahead(store, n, next);
+            let reader = reader.get_or_insert_with(|| TileReader::new(*read_mode, Arc::clone(store), TILE_SLOTS));
+            return reader.read(store.frame_span(frame - n), &ahead).await;
+        }
         let span = store.frame_span(frame);
-        let ahead = ahead(store, next);
+        let ahead = ahead(store, 0, next);
         match next {
             Next::Fill { first, .. } => {
                 *fills += u64::from(*first);
@@ -177,6 +231,20 @@ impl ProductPipeline {
     }
 }
 
+#[cfg(feature = "lab-levers")]
+impl ProductPipeline {
+    fn note_ahead(&mut self, next: &Next) {
+        let names: &[u32] = match next {
+            Next::Fill { after, .. } => after.as_slice(),
+            Next::Tiles(names) => &names[..names.len().min(TILE_SLOTS - 1)],
+        };
+        let n = self.store.frame_count();
+        for &f in names.iter().filter(|&&f| f < n) {
+            self.written.ahead.insert(f, self.store.frame_span(f).len);
+        }
+    }
+}
+
 impl Drop for ProductPipeline {
     /// In `Drop` because a session ends several ways, and a miss rate only some of them
     /// report is worse than none. `docs/adr/disk-access.md` §Reporting.
@@ -184,7 +252,8 @@ impl Drop for ProductPipeline {
         #[cfg(feature = "lab-levers")]
         {
             let w = &self.written;
-            info!(frames = w.frames, bytes = w.bytes, frames_twice = w.frames_twice, bytes_twice = w.bytes_twice, "session written");
+            let ahead_unwritten: u64 = w.ahead.iter().filter(|(f, _)| !w.seen.contains(f)).map(|(_, &len)| u64::from(len)).sum();
+            info!(frames = w.frames, bytes = w.bytes, frames_twice = w.frames_twice, bytes_twice = w.bytes_twice, ahead_unwritten, "session written");
         }
         let fill = self.fill.as_ref().map(FillReader::stats).unwrap_or_default();
         let tile = self
@@ -261,6 +330,11 @@ impl<P: FramePipeline> FramePipeline for RecordedPipeline<P> {
     async fn finish(&mut self) {
         self.inner.finish().await;
     }
+
+    #[cfg(feature = "lab-levers")]
+    fn begin_after(&self) -> Option<std::time::Duration> {
+        self.inner.begin_after()
+    }
 }
 
 #[cfg(test)]
@@ -324,10 +398,10 @@ mod tests {
         let (path, rec) = recorder("seam", 4);
         let store = &rec.store;
         let want: Vec<FrameSpan> = [1u32, 2, 3].iter().map(|&f| store.frame_span(f)).collect();
-        assert_eq!(ahead(store, &Next::Tiles(vec![1, 2, 3])), want, "the planner's names did not reach the read path");
+        assert_eq!(ahead(store, 0, &Next::Tiles(vec![1, 2, 3])), want, "the planner's names did not reach the read path");
         let fill = Next::Fill { after: Some(3), first: true };
-        assert_eq!(ahead(store, &fill), vec![store.frame_span(3)], "a fill's next frame was lost");
-        assert_eq!(ahead(store, &Next::Fill { after: None, first: false }), vec![]);
+        assert_eq!(ahead(store, 0, &fill), vec![store.frame_span(3)], "a fill's next frame was lost");
+        assert_eq!(ahead(store, 0, &Next::Fill { after: None, first: false }), vec![]);
         let _ = std::fs::remove_file(&path);
     }
 

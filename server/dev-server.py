@@ -114,7 +114,7 @@ def main():
     parser.add_argument("--metadata", type=Path, help="serve this file as /series/metadata, in place of the series'")
     parser.add_argument("--transport", type=Path, help="serve this file as /wt/dev-transport.json")
     parser.add_argument("--exact-metadata", type=Path, help="a lossy --metadata's exact series: its metadata")
-    parser.add_argument("--exact-transport", type=Path, help="and the transport file of the server that serves it")
+    parser.add_argument("--exact-transport", type=Path, help="and, for ?delivery=exact alone, the transport file of the server that serves it")
     parser.add_argument("--level-metadata", type=Path, help="and its level series' (client/README.md §Deliveries): its metadata")
     parser.add_argument("--level-transport", type=Path, help="and the transport file of the server that serves it")
     parser.add_argument("--series-dir", type=Path,
@@ -140,18 +140,20 @@ def main():
     Handler.series_dir = args.series_dir and args.series_dir.resolve()
     Handler.csp = policy(str(args.bind))
     if args.exact_metadata or args.exact_transport:
-        if not (args.metadata and args.exact_metadata and args.exact_transport):
-            parser.error("--exact-metadata and --exact-transport go together, with a lossy --metadata")
+        if not (args.metadata and args.exact_metadata):
+            parser.error("--exact-transport needs --exact-metadata, and both a lossy --metadata")
         sid = json.loads(args.metadata.read_text()).get("exactSeries")
         if not sid:
             parser.error(f"{args.metadata} names no exactSeries")
-        Handler.exact = {f"/series/{sid}/metadata": args.exact_metadata.resolve(), f"/wt/{sid}/dev-transport.json": args.exact_transport.resolve()}
+        Handler.exact = {f"/series/{sid}/metadata": args.exact_metadata.resolve()}
+        if args.exact_transport:
+            Handler.exact[f"/wt/{sid}/dev-transport.json"] = args.exact_transport.resolve()
         if args.level_metadata or args.level_transport:
             if not (args.level_metadata and args.level_transport):
                 parser.error("--level-metadata and --level-transport go together")
             Handler.exact |= {f"/series/{sid}-level/metadata": args.level_metadata.resolve(), f"/wt/{sid}-level/dev-transport.json": args.level_transport.resolve()}
     elif args.level_metadata or args.level_transport:
-        parser.error("--level-metadata and --level-transport need the exact series' --exact-metadata and --exact-transport")
+        parser.error("--level-metadata and --level-transport need the exact series' --exact-metadata")
     server = ThreadingHTTPServer((str(args.bind), args.port), Handler)
     if args.cert:
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)

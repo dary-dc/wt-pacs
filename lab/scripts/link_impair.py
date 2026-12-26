@@ -15,7 +15,7 @@ usage: link_impair.py {--udp 5555:4433 [--udp 5557:4435 ...] [--tcp 8443:8000] |
                       [--rate-kbit 10000] [--rate-up-kbit 2000] [--trace FILE] [--queue-pkts 50 | --queue-bytes N |
                       --queue-ms N] [--codel 5:100] [--fq-codel] [--loss 0.5 | --loss-model ge]
                       [--idle-promote 5:300]
-                      [--self-timing] [--drop-log FILE]
+                      [--self-timing] [--drop-log FILE] [--queue-log FILE]
                       [--control-port 5556]
 
 --delay-ms is ONE WAY and applies to each direction, so a round trip reads twice it, matching
@@ -312,7 +312,7 @@ class Pipe:
         self.sent = self.lost = self.overflowed = self.managed = self.arrived = 0
         # IP bytes each way, for the tun plane's `bytes` line: sent, lost, overflowed, codel.
         self.bytes = [0, 0, 0, 0]
-        self.drop_log = None
+        self.drop_log = self.queue_log = None
         # Set on the tun plane's pipes: the log then holds the model's drops, by arrival index.
         self.direction = None
 
@@ -364,6 +364,8 @@ class Pipe:
         departure = link.depart(now, size)
         link.tx.append((departure, size))
         link.queued += size
+        if self.queue_log:
+            self.queue_log.write("%d %d\n" % (round(now * 1e9), link.queued))
         self.schedule(departure, payload, to)
 
     def schedule(self, departure, payload, to):
@@ -793,6 +795,8 @@ def main():
                     "`<CLOCK_MONOTONIC ns> loss|blackout|overflow|codel <bytes>`; not with --fq-codel. "
                     "tun: one line per packet the loss model or a blackout dropped, either way, "
                     "`<ns> client->server|server->client <arrival index that way, from 0> loss|blackout <bytes>`")
+    ap.add_argument("--queue-log", help="udp: one line per server->client datagram queued, "
+                    "`<CLOCK_MONOTONIC ns> <bytes queued, it included>`; not with --fq-codel")
     ap.add_argument("--rebind-ip", default="127.0.0.1",
                     help="the address a rebind moves the server's side to; another one is a new path")
     ap.add_argument("--control-port", type=int)
@@ -813,6 +817,8 @@ def main():
 
     if args.drop_log and not args.tun and (args.fq_codel or not args.udp):
         ap.error("--drop-log logs the udp plane's FIFO (--udp, without --fq-codel) or the tun plane")
+    if args.queue_log and (args.tun or args.fq_codel or not args.udp):
+        ap.error("--queue-log logs the udp plane's FIFO (--udp, without --fq-codel)")
     if args.fq_codel and not args.codel:
         args.codel = (5, 100)
 
@@ -831,8 +837,9 @@ def main():
     udps = [UdpPlane(sel, *pair, args, rng, radio.get, lateness) for pair in args.udp or ()]
     udp = udps[0] if udps else None
     drop_log = open(args.drop_log, "w", buffering=1 << 16) if args.drop_log else None
+    queue_log = open(args.queue_log, "w", buffering=1 << 16) if args.queue_log else None
     for plane in udps:
-        plane.to_client.drop_log = drop_log
+        plane.to_client.drop_log, plane.to_client.queue_log = drop_log, queue_log
     tcp = TcpPlane(sel, *args.tcp, args, rng, links, lateness) if args.tcp else None
     tun = TunPlane(sel, args, rng, radio.get, lateness) if args.tun else None
     if tun:
@@ -933,8 +940,9 @@ def main():
             print(lateness.tally(), flush=True)
         if tun:
             tun.close()
-        if drop_log:
-            drop_log.close()
+        for log in (drop_log, queue_log):
+            if log:
+                log.close()
 
 
 if __name__ == "__main__":

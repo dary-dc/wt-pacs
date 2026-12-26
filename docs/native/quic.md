@@ -3,7 +3,8 @@
 *Queue row 124, QUICSURVEY, 2026-10-10. Theory only: read from sources, nothing built, nothing timed. The row reports
 and compares; every choice below is the owner's (§5).*
 
-**The question.** A native viewer, desktop first (Linux, macOS, Windows) and phones (Android, iOS) the goal, picks its
+**The question.** A native viewer, desktop first (Linux, macOS, Windows) and phones (Android, iOS) the goal (*corrected 2026-12-24:*
+phones first, computers second, [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The product), picks its
 own QUIC stack instead of the browser's. Which implementation should it be, and does the same choice serve the link
 from a site's ingest to the server ([`../av1/queue.md`](../av1/queue.md) row 126)?
 

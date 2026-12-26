@@ -14,9 +14,8 @@ let overWebSocket = false;
 
 /** clock.js's `now`, not imported: an import is one more fetch before this worker starts. */
 const now = () => performance.timeOrigin + performance.now();
-/** Epoch ms of this worker's start, for the lab's ledger; the first frame dispatched carries them: docs/client/evidence/view-worker-start.md §The view worker's start, timed. */
+/** Epoch ms of this worker's start, for the lab's ledger; the telemetry reply carries them: docs/client/evidence/view-worker-start.md §The view worker's start, timed. */
 const boot = { downloaderEvaluated: now() };
-let bootCarried = false;
 /** The page, or the view worker over the port the page links it to: docs/client/evidence/frame-store-owner.md §3, *Built*. */
 let consumer = null;
 const toConsumer = (m, transfer = []) => (consumer ?? globalThis).postMessage(m, transfer);
@@ -102,6 +101,8 @@ let keepStopped = false;
 const refetched = new Set();
 /** Keyframes of the groups decoded again from the keyframe: a decode failing inside one again fails, so a frame that never decodes ends. */
 const regrouped = new Set();
+/** Entries from `from` are the view's exact frames, asked beside the want on a decoder of their own. docs/client/evidence/exact-frames-as-further-indexes.md */
+let exact = null;
 /** The latest run's coded bytes over its first frame to its last, in bytes per ms; and every frame arrived. */
 let goodput = 0;
 const arrivals = { bytes: 0, frames: 0 };
@@ -112,7 +113,14 @@ const tally = (msg) => {
   sent.bytes += 4 + new TextEncoder().encode(JSON.stringify(msg)).length;
 };
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Ends the wait after a failed dial: a network to dial on has arrived. */
+let networkArrived = () => {};
+
+/** `ms`, or until a network arrives if sooner: docs/transport/evidence/redial-after-a-drop.md §5 */
+const sleepUnlessNetwork = (ms) => new Promise((r) => {
+  networkArrived = r;
+  setTimeout(r, ms);
+});
 
 /** `lost`: the session went and its re-dials failed, so the view asks it again while it wants it (docs/client/design.md §Decided). */
 function fail(index, reason, lost = false) {
@@ -228,8 +236,6 @@ function dispatch(d, index, rec) {
   rec.decoder = d;
   rec.stamps.dispatched = now();
   rec.stamps.decoder = d.id;
-  if (!bootCarried) rec.stamps.boot = { ...boot };
-  bootCarried = true;
   d.outstanding += 1;
   if (d.outstanding === 1) arm(d);
   d.next = index + 1;
@@ -325,7 +331,6 @@ function landed(index, frame, since) {
   if (rec.priority === "ask") forgetEnded();
   rec.stamps.lastByte = lastByteAt;
   rec.stamps.wireMs = lastByteAt - Math.max(rec.stamps.ask, since);
-  rec.stamps.mediaReads = session?.stats().mediaReads;
   inHand(index, rec, frame.bytes);
 }
 
@@ -491,8 +496,9 @@ function serveWant() {
   if (cfg.wantOnWire) return void sendWant(wire);
   const [head] = wire;
   if (head === undefined) return void serveKeep();
-  const owed = owedAsks().length;
-  if (owed === 0) forgetEnded();
+  // Lab key `uncountPastAsks`: asks the want no longer names leave the depth to its own. docs/design/evidence/list-with-a-bound.md §5
+  const owed = cfg.uncountPastAsks ? owedAsks().filter((i) => order.has(i)).length : owedAsks().length;
+  if (owedAsks().length === 0) forgetEnded();
   if (wanted.size) {
     // The run's next frame is waited for: docs/client/evidence/ask-order-during-fill.md §Experiment 2.
     if (head === Math.min(...wanted)) return;
@@ -524,15 +530,28 @@ function sendWant(wire) {
   if (!session || session.stats().closed) return;
   const owed = wantSent.frames.filter((i) => wanted.has(i));
   if (wantSent.session === session && owed.length === wire.length && owed.every((i, k) => i === wire[k])) return;
+  const { order, onFrame, onError } = bookWant(wire, cfg.wantOnWire === "lessArriving" ? wire.filter((i) => !session.arriving.has(i)) : wire);
+  session.notLanded = (i) => wanted.has(i) && ((wantSent.frames = []), serveWant());
+  session.want(order, onFrame, onError);
+  watch();
+}
+
+/** The want before the session opens, to ride the dial as `?want=`; `null` when nothing is owed. */
+function openingWant() {
+  const wire = [...order].filter((i) => !cache?.has(i) && !held(i));
+  return wire.length ? bookWant(wire, wire) : null;
+}
+
+/** `wire` recorded as wanted; `sent`, the frames of it named on the wire, as ranges with their handlers. */
+function bookWant(wire, sent) {
   for (const i of wanted) if (!wire.includes(i)) (wanted.delete(i), records.delete(i));
   for (const i of wire) if (!records.has(i)) record(i, "fill", now());
   for (const i of wire) wanted.add(i);
   const ep = epoch;
-  const order = ranges(cfg.wantOnWire === "lessArriving" ? wire.filter((i) => !session.arriving.has(i)) : wire);
-  session.want(order, (f) => ep === epoch && arrived(f.frameIndex, f), (i, reason) => ep === epoch && !lost() && wanted.has(i) && fail(i, reason));
+  const order = ranges(sent);
   tally({ op: "want", order });
   wantSent = { session, frames: wire };
-  watch();
+  return { order, onFrame: (f) => ep === epoch && arrived(f.frameIndex, f), onError: (i, reason) => ep === epoch && !lost() && wanted.has(i) && fail(i, reason) };
 }
 
 /** Distinct `frames` as inclusive ranges, each a run of neighbours, so in one direction. */
@@ -696,8 +715,19 @@ function lost(proved, { idle = false } = {}) {
   if (!proved && !session.stats().closed) return false;
   // A silent session the network did not move is what Safari's stalled WebTransport looks like: the page finishes on the WebSocket.
   if (proved && !idle && !networkMoved && cfg.fallback && !overWebSocket) toConsumer({ kind: "carrier", overWebSocket: (overWebSocket = true) });
+  if (!idle) sessionEnded(session);
   resuming ??= resume(idle).finally(() => { resuming = null; });
   return true;
+}
+
+/** The page's record of a session's end: closed, with its code where the close carried one, or silent. docs/adr/telemetry-in-production.md §8, `breaks` */
+let endedSession = null;
+function sessionEnded(s) {
+  if (s === endedSession) return;
+  endedSession = s;
+  const closedBy = s.stats().closed;
+  const code = /\(code (\d+)\)/.exec(closedBy)?.[1];
+  toConsumer({ kind: "ended", cause: closedBy ? "closed" : "silent", code: code === undefined ? null : Number(code) });
 }
 
 const owedAsks = () =>
@@ -742,6 +772,7 @@ function networkChanged() {
   // Unknown types (desktop Chromium) act on every event. docs/queue/SWITCH-ARMS-ADVOCATES/page.md on claude/work-ledger
   const moved = type === undefined || (type !== linkType && type !== "none");
   linkType = type;
+  if (moved) networkArrived();
   if (moved && cfg.networkChange === "redial") lost(true, { idle: true });
   if (moved && cfg.networkChange === "recycle" && session) startRecycle();
   watch();
@@ -765,7 +796,7 @@ async function resume(idle) {
       return void resumedAt.push(now());
     } catch {
       // Tries start `redialMs` apart: a dial the browser held that long is tried again at once. docs/transport/evidence/redial-after-a-drop.md §4
-      await sleep(deadlines.redialMs - (performance.now() - dialledAt));
+      await sleepUnlessNetwork(deadlines.redialMs - (performance.now() - dialledAt));
     }
   }
   redials = 0;
@@ -877,8 +908,35 @@ function uncached(index) {
   return true;
 }
 
+/** The exact frames' decoder, up before any press; their digests by entry, as a level series' are. */
+function exactOn({ from, decoder, digests }) {
+  exact = { from, decoder: spawn({ decoder, groupLength: 1, digests: [...Array(from).fill(null), ...digests] }) };
+}
+
+/** An exact frame: kept, or straight from the session; to its decoder, never into the want, the groups, the owed count or the fill. */
+async function askExact(index) {
+  const d = exact.decoder;
+  const stamps = { ask: now(), lastByte: 0, dispatched: 0, decodeStart: 0, decodeEnd: 0 };
+  let bytes = cache?.has(index) ? await cache.read(index) : null;
+  if (!bytes) {
+    const s = await live().catch(() => null);
+    if (!s) return void fail(index, "no session: its re-dials failed", true);
+    // Lost with its session, it is asked again on the next, as an owed ask is.
+    const again = (e) => (s !== session || lost(e?.name === "FrameTimeoutError") ? askExact(index) : void fail(index, String(e?.message ?? e)));
+    const frame = await requestOnce(s, index).catch(again);
+    if (!frame) return;
+    bytes = frame.bytes;
+    if (cache) copies.set(index, bytes.slice());
+  }
+  stamps.lastByte = stamps.dispatched = now();
+  stamps.wireMs = stamps.lastByte - stamps.ask;
+  await d.up;
+  d.outstanding += 1;
+  d.worker.postMessage({ kind: "decode", index, key: true, bytes, stamps }, [bytes.buffer]);
+}
+
 /** A decoder worker, up once `d.up` settles; `start` puts it in the pool at once, `grow` once it is up. */
-function spawn() {
+function spawn(init = { decoder: cfg.decoder, groupLength: cfg.groupLength, digests: cfg.digests }) {
   // The decoder is a seam like the transport: a test points it at a controllable stand-in.
   const worker = new Worker(cfg.decoderWorker ?? new URL("../decode/decoder.js", import.meta.url), { type: "module" });
   const d = { worker, outstanding: 0, next: null, id: spawned++, live: false, deadline: null };
@@ -886,7 +944,7 @@ function spawn() {
   const ch = new MessageChannel();
   // Firefox drops frames in flight once this object is collected: ARCHITECTURE.md §The downloader.
   d.port = ch.port1;
-  worker.postMessage({ kind: "init", toConsumer: ch.port1, decoder: cfg.decoder, groupLength: cfg.groupLength, digests: cfg.digests, pixels: cfg.pixels }, [ch.port1]);
+  worker.postMessage({ kind: "init", toConsumer: ch.port1, decoder: init.decoder, groupLength: init.groupLength, digests: init.digests, pixels: cfg.pixels }, [ch.port1]);
   worker.onerror = (e) => {
     e.preventDefault();
     replace(d, `decoder ${d.id} crashed: ${e.message}`);
@@ -948,10 +1006,16 @@ async function followTransportFile() {
     const r = await fetch(cfg.transportFile, { cache: "no-store", signal: AbortSignal.timeout(deadlines.dialMs) });
     if (!r.ok) return;
     const { wt_url, ws_url, cert_sha256 } = await r.json();
-    dial = { url: wt_url ?? dial.url, certHash: cert_sha256 ?? dial.certHash, wsUrl: ws_url };
+    dial = { url: wt_url ? keepExact(wt_url, dial.url) : dial.url, certHash: cert_sha256 ?? dial.certHash, wsUrl: keepExact(ws_url, dial.url) };
   } catch {
     /* unread, the pair stays: this dial fails as before and the next try reads again */
   }
+}
+
+/** `url` with `from`'s `exact=`: a transport file names the view alone, and every session of a paired view reads its exact file. */
+function keepExact(url, from) {
+  const exact = from.match(/[?&](exact=[^&#]*)/)?.[1];
+  return url && exact ? `${url}${url.includes("?") ? "&" : "?"}${exact}` : url;
 }
 
 async function openSession(opening) {
@@ -962,7 +1026,7 @@ async function openSession(opening) {
   const options = { wireBuffers: cfg.decoders * cfg.perDecoder + 2 };
   if (cfg.survival) options.dialMs = dialMs;
   if (cfg.readMin) options.readMin = cfg.readMin;
-  if (opening) options.fill = opening;
+  if (opening) options[opening.order ? "want" : "fill"] = opening;
   if (dial.wsUrl) options.wsUrl = dial.wsUrl;
   boot.dial ??= now();
   const next = await dialEither(options, first).catch((e) => {
@@ -1053,17 +1117,16 @@ async function connect() {
     // The range is known here, so it rides the session URL and is served behind the accept
     // rather than a round trip later. docs/ARCHITECTURE.md
     const run = !cfg.wantOnWire && nextRun();
-    const opening = run && { ...run, ...fillHandlers(run.from, run.to) };
+    const opening = cfg.wantOnWire ? openingWant() : run && { ...run, ...fillHandlers(run.from, run.to) };
     adopt(await openSession(opening));
-    return opening;
+    if (opening?.order) wantSent.session = session;
+    if (!opening) issueFill();
   })();
-  let opening = null;
   try {
-    opening = await dialling;
+    await dialling;
   } finally {
     dialling = null;
   }
-  if (!opening) issueFill();
 }
 
 /** A first dial is tried as a re-dial is: Chromium fails a handshake on a dark path as it fails a refusal. docs/ARCHITECTURE.md §A dial that never settles */
@@ -1073,7 +1136,7 @@ async function firstDial() {
       return await connect();
     } catch (e) {
       if (!cfg.survival || closed || n >= deadlines.tries) throw e;
-      await sleep(deadlines.redialMs);
+      await sleepUnlessNetwork(deadlines.redialMs);
       if (closed) throw e;
     }
   }
@@ -1083,6 +1146,7 @@ async function firstDial() {
 async function live() {
   await resuming;
   if (session && !session.stats().closed) return session;
+  if (session) sessionEnded(session);
   try {
     await connect();
   } catch (e) {
@@ -1113,12 +1177,14 @@ async function command(e) {
     if (m.kind === "start") return void (await start(m));
     if (m.kind === "dial") {
       boot.dialReceived = now();
-      dial = { url: m.url, certHash: m.certHash, wsUrl: cfg.wsUrl };
+      dial = { url: m.url, certHash: m.certHash, wsUrl: keepExact(cfg.wsUrl, m.url) };
       await opened;
       await firstDial();
       serveWant();
       return void toConsumer({ kind: "started" });
     }
+    if (m.kind === "exact") return void exactOn(m);
+    if (m.kind === "ask" && exact && m.index >= exact.from) return void (await askExact(m.index));
     if (m.kind === "ask") {
       const s = await live();
       for (const i of wholeGroups([m.index])) askFor(s, i);
@@ -1131,7 +1197,7 @@ async function command(e) {
       return void serveWant();
     }
     if (m.kind === "check") return void watch();
-    if (m.kind === "telemetry") return void toConsumer({ kind: "telemetry", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals }, resumedAt: [...resumedAt], recycledAt: [...recycledAt], sent: { ...sent } });
+    if (m.kind === "telemetry") return void toConsumer({ kind: "telemetry", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals, owed: [...records.values()].filter((r) => r.state === "wire").length }, mediaReads: session?.stats().mediaReads ?? null, boot: { ...boot }, resumedAt: [...resumedAt], recycledAt: [...recycledAt], sent: { ...sent } });
     // A decoded frame is forgotten only once the page has it, unless decoded again as its group's reference. docs/ARCHITECTURE.md §The downloader
     if (m.kind === "ack") return void (isReference(m.index) || records.delete(m.index));
     if (m.kind === "undelivered") {

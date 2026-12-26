@@ -69,6 +69,18 @@ on r150's slowest step, only because a change needs A+'s window by a rule or I m
 (`askDepth` by the ADR's D_min, `fill_ended`, PR 667) are the arm to beat. I, the list without the hold, on `stopped()`
 with §3.1's re-send rule, is buildable; theory gives it the unheld x, not the held step: A's slow unheld steps are not
 explained (§3.2, §7.4) and may reach an unheld list too. §6's trial, with A at its best, A+ and I, decides.
+*§6's trial ran 2026-12-25* ([`evidence/list-without-a-hold.md`](evidence/list-without-a-hold.md)): I refuted in 6 of 8
+cells against A at its best, which does not ship. *Corrected the same day* ([`evidence/list-with-a-bound.md`](evidence/list-with-a-bound.md) §1):
+against A as shipped it ties JUMP on both links and both SCROLLs, is mixed on RETURN and loses r150's BURST (*corrected
+2026-12-25, that page's §1 point 1:* this said it halves r40's JUMP, the relay's drops on two A visits, and loses BURST
+on both links, r40's the walk's second copies); its
+jump loss is the unbounded begun bytes A shares at depth 4, not the message; messages up are T here (§1), though §6
+listed them among its refutations, and §7.3 derives no saving on one-frame steps; the burst's x 1.084 was the server's
+walk, fixed; small frames and groups of 8 did not run. *The list with a bound on what the server has begun ran
+2026-12-26* ([`evidence/list-with-a-bound.md`](evidence/list-with-a-bound.md) §9): refuted by the advocate's bar alone (r150's
+JUMP 0.95 × A + 839, every arm tied there), winning BURST 0.38–0.68 × and SMALL's refill; the bound alone ties its asks.
+At r40 its opening dial was made twice in 1 visit in 6 (the trial's build, not explained). Today's messages stay;
+taking the list on its BURST and SMALL wins is the owner's call.
 
 ## 1 · The metrics, before any candidate is scored
 
@@ -385,7 +397,8 @@ asks to 0.47 of the link: at 2.15 MB the trial could show at best a tie), 4 roun
 pre-registered before its first counted row. I is refuted by any of: x over 1.05 in a cell's median; a slowest step
 over the best other arm's by more than 10 %, or any step over 3 s where that arm has none; the sum of a cell's steps
 over A at its best's by more than 10 %; any frame owed and never landed; any stall or carrier change a skip causes;
-messages up over A's on RETURN. The build is
+messages up over A's on RETURN (*corrected 2026-12-25:* messages up are T by §1 and refute nothing; the bounded list's
+trial drops them, `evidence/list-with-a-bound.md`). The build is
 its own row, after the owner reads this.
 
 ## 7 · The list of indexes and the list of ranges, apart
@@ -485,7 +498,10 @@ the browser's per-stream flow control at 150 ms; an ask ending a run whose frame
 rank. Held, the window (1.75 MB) is under one frame (2.15 MB), so no two frames are ever in quinn at once and none can
 share the link, which fits A+'s steady steps (theory). What decides it: the page's landing time for each frame and the
 server's `session path` line (lost packets, congestion events), on A unheld at r150. The list, unheld, writes frames the
-same way and would meet the same cause.
+same way and would meet the same cause. *Measured 2026-12-25* ([`want-on-the-wire.md`](../transport/evidence/want-on-the-wire.md) §Why today's
+messages land in fours): the fours came back short of their pre-registered bound, so no cause is named; the fill is
+ruled out (every slow frame had its own ask); the reader's frame shares the link with the three asked after it under
+about three in five datagrams dropped (A+ half as many); without drops (r40) four asks in quinn land in order.
 
 **7.5 What §6's trial must then hold.** Beside its cells: a **groups-of-8** cell (R's entries fall to about N/8 and a
 gesture to one message a group; the table above predicts the same counts for today's and the list); a cell of **several

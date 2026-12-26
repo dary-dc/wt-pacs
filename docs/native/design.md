@@ -72,7 +72,7 @@ open moves on every switch (*theory*, Chromium's check read in source; whether a
 not read) and waits the server's path validation as the others do. *Decides it*: the switch client's phone run (*NM* §5), the Android WebView probe (*AS*
 §9.4), the split of the browser's wait (*NC* §6), the phone's cells with stock HTTP/3 for B on Android (*H3*, the fetch
 arm on PR 586), then a head-to-head on one phone, A or C against B on Android (a request held open) against D, pre-registered in [`evidence/migrating-client.md`](evidence/migrating-client.md) §5 (Android; the held request and D's changes
-built first). *Evidence so far*: no switch run for any candidate; for A, the product's viewer runs in WKWebView (iOS 18.6, 26.2 simulators) and an Android WebView (one emulator, 133 and 162) over the loopback relay, behaviour only, its costs named in [`evidence/viewer-in-app-shell.md`](evidence/viewer-in-app-shell.md); for B on Android, the fill's `GET` from an Android WebView (133, 162) moved at 20 of 20 emulated switches each ([`evidence/viewer-without-socket.md`](evidence/viewer-without-socket.md), the app holding `ACCESS_NETWORK_STATE`).
+built first). *Evidence so far*: no switch run for any candidate; for A, the product's viewer runs in WKWebView (iOS 18.6, 26.2 simulators) and an Android WebView (one emulator, 133 and 162) over the loopback relay, behaviour only, its costs named in [`evidence/viewer-in-app-shell.md`](evidence/viewer-in-app-shell.md); in a Tauri 2 app the same on iOS cell for cell, and on Android only with the page from `tauri-plugin-localhost` (Tauri's own protocol does not start the decoders; the plugin's server, tiny_http 0.12, leaves a connection unread at the page's start, 16 of 142 visits never loaded; a thread per connection in its place, 0 of 60, the plain shell 0 of 60; the page needs no change), app code about half the plain shells' ([`evidence/viewer-in-tauri.md`](evidence/viewer-in-tauri.md)); for B on Android, the fill's `GET` from an Android WebView (133, 162) moved at 20 of 20 emulated switches each ([`evidence/viewer-without-socket.md`](evidence/viewer-without-socket.md), the app holding `ACCESS_NETWORK_STATE`).
 
 **2. In a QUIC part, move or re-dial.** Options: quinn's `rebind` to a socket bound to the new network (no probe), or a
 new connection on it, or neither, with a client keep-alive under the idle timeout that lets the connection move by
@@ -80,7 +80,9 @@ itself ([`evidence/quic-part-levers.md`](evidence/quic-part-levers.md) §1.6, *t
 re-dial at best and costs up to one `R` for a frame over one datagram; it gains only a half-received frame's resend;
 on Wi-Fi appearing a make-before-break re-dial is no worse (*NM* §4).
 *Decides it*: *NM* §5.3's fill rule (median D1 − E-os above 0.15 s in 9 of 12 rounds: build the move). *Evidence so far*:
-none run; the switch client is built (PR 585).
+none run; the switch client is built (PR 585). The cases only a dial serves, with their rates (*derived*, a reading room's interruptions, 2024): a
+pause past the idle timeout 2.1–5.2 an hour, 0–1.6 s an hour lost; a network blocking UDP, 3–5 %, served by no reconnect,
+only a TCP route, which the native client lacks ([`evidence/reconnect-only-cases.md`](evidence/reconnect-only-cases.md)).
 
 **3. Bind to mobile before the phone switches.** *Theory*: with mobile kept up, a socket bound to it skips most of `S`
 (*NM* §1, §4). *Decides it*: *NM* I6 and its rule (D1 with mobile up at the switch below D1 without by more than 0.5 s).
@@ -104,3 +106,11 @@ before quinn sees it (*theory*, not read further). *Decides it*: *NM* I2 (the wi
 port-only move keeps the window and RTT on the dual-stack socket, measured on loopback and on a real `[::]` socket
 2026-12-22 ([`port-only-change.md`](../transport/evidence/port-only-change.md); [`../transport/design.md`](../transport/design.md)
 §Decided); an IPv6 client's port-only move still resets them.
+
+**6. How much memory the client may hold** (the owner, 2026-12-24: it follows what the device has free). *Options*: the fixed
+64 MiB of today (*theory*: wastes a free device, is killed on a full one), a fixed larger one (more frames kept, killed sooner),
+or the rule. *Proposed*, the rule: count every part of our own use (the decoders' scratch, on AV1 their second copy, and the
+frames waiting for credits outweigh the store on the largest series, *derived*), take half the room the system reports, halve on its warning, grow back one floor a minute after a minute's quiet,
+shed decoders and credits before going under eight frames, and refuse to open rather than be killed (*theory*). *Decides it*:
+a phone filled by other apps ([`evidence/memory-that-follows-the-device.md`](evidence/memory-that-follows-the-device.md) §5).
+*Evidence so far*: the systems' signals, sourced; nothing run.
