@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 01:28 UTC
-heartbeat: 2026-12-26 01:28 UTC
+heartbeat: 2026-12-26 01:33 UTC
 by: qn7anjgm
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Checked by: every figure carries (S)/(D)/(M)/theory, source, year, limits; a der
 
 ## Resume
 
+2026-12-26 01:33 UTC: Sources fetched and pinned in the session (Hassan 2022, Huang thesis 2013, Flach 2016, Mishra 2003, WireGuard, RFC 7661/8290/9000, plus controllers.md's pins re-matched); next: write docs/transport/links-and-needs.md on claude/links-and-needs (from claude/controllers-by-spec 4810db5c8), push, extend link-conditions.md rows
 2026-12-26 01:28 UTC: claimed. Next: the brief.
 
 ## Result
