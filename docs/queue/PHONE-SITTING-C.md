@@ -19,7 +19,8 @@ PR 950) names, each read at the server under `cubic-restart`:
 
 1. **The loss mix:** congestion events that met a queue against those that met none, and the loss rate per path row.
 2. **The rate's falls:** how often, how far and how long the delivery rate falls during a fill, and how deep the buffer is.
-3. **The delay's noise when the page asks little:** round-trip samples while the sender is application-limited.
+3. **The delay's noise when the page asks little:** round-trip samples of packets sent with little in flight (the quiet
+   sample, §What each fact is read from).
 
 Each settles a weight in the decision's least set of five properties (`links-and-needs.md` §The least set): fact 1
 property 2 (loss response no larger than the loss) and whether the loss-based family stays; fact 2 property 4 (a fall
@@ -67,7 +68,7 @@ page origin. Two kinds of open, interleaved in pairs, each pair's order drawn fr
   the sender window-limited for most of the fill, so facts 1 and 2. Measures as cell C's (F, J, R), quoted for
   `cubic-restart` alone, against nothing.
 * **read**: preset *on-demand*, one step every 937 ms through the series (cell S's `f937`, no switch): each step's frame
-  then a quiet, so the sender is application-limited between steps: fact 3, and fact 1 at low load.
+  then a quiet, so each step starts with little in flight: fact 3, and fact 1 at low load.
 
 **Mobile first** (Wi-Fi off by hand, seed 20261226), **then Wi-Fi** (`--wifi`, seed 20261227): the unknown link first, so a
 sitting cut short keeps it. 8 pairs a half; one warm-up of each kind a half, not counted.
