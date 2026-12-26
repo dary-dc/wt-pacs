@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 10:03 UTC
-heartbeat: 2026-12-26 10:17 UTC
+heartbeat: 2026-12-26 10:26 UTC
 by: qRSLYaEF
-outputs: (none yet)
+outputs: docs/queue/NATIVE-CLIENT-LONG-READ-REVIEW/findings.md; reviewed claude/native-client-long-read c5908dd32, PR 932
 
 ## Plan
 
@@ -23,3 +23,13 @@ Ends "ready to merge: branch, commit" or fix rows; not merged.
 2026-12-26 10:03 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, no blocker. Ready to merge: `claude/native-client-long-read`, `c5908dd32` (draft PR 932 into `claude/release-v0`); not merged here.
+Claim rerun (*measured*, behaviour only; cloud container, loopback, server defaults, debug): the test passes on `c5908dd32` (35.0 s), fails on `c86961e9b` with `TimedOut`.
+Mutants: the line out and 31 s fail; 29 s passes (loopback loses no ping, so 15 s against 29 s is *theory*, m4).
+quinn-proto 0.11.19 quotes and lines (`config/transport.rs:263–265, 376, 392`; `connection/mod.rs:1205, 1946, 2003–2008`) hold verbatim; RFC 9000 §10.1's minimum holds.
+Nothing outside the brief; one constant and one line is the simplest form; `lab/switch-client/` untouched.
+CI on `c5908dd32` green (gate product/native/lab, deploy). Here: gate native,lab on the branch had one series-server timing test fail (server untouched; 3/3 alone); on the scratch merge onto `2c2fc1849`, no conflict, line docs within, GATE OK native,lab. Product part not run here (no `wasm-pack`).
+Minors m1–m4 for the gathering row (design.md row 54 not rewritten in place; two line-doc links cut; `docs/defaults.md:37` "quinn's source not read"; the test's 35 s): `docs/queue/NATIVE-CLIENT-LONG-READ-REVIEW/findings.md`.
+Line doc: nothing pushed (no output branch of this row's own); `docs/lines/native.md`'s "review owed" changes at the merge.
+For the owner: the native client no longer drops its connection while a reader looks at one picture; its battery cost on a phone is theory until KEEP-ALIVE-IDLE-CELL-FIX measures it.
