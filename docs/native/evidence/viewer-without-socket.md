@@ -211,7 +211,8 @@ handed `viewer://app/carrier` to `new WebSocket` and drew nothing, 6 of 6 visits
 the scheme link (the relay's log opens a session for each). The frames are not: from 18.6's return on, the relay's dial
 to the series' server gets no QUIC answer in 1 s and then `Connection refused` on TCP (1 260 sessions so, relay log
 line 231 on), so nothing arrives. The server's stderr is empty and its stdout was not kept; why it stopped answering is
-not known. The 12-23 counted run above had 3 of 3 on both runtimes on the same script's form, so this is new since, or
+not known. *Corrected 2026-12-26 (§The server lost, below): the server did not stop; one QUIC miss sent every later
+session to a TCP door the fixture's server did not open.* The 12-23 counted run above had 3 of 3 on both runtimes on the same script's form, so this is new since, or
 a flake.
 
 **Second run**: 51926435707 at `c2fe91544` (docs and a workflow line only since `7dfce4bb3`), same fixtures, rows
@@ -222,6 +223,36 @@ same loss of the server, no QUIC answer then `Connection refused` (1 259 session
 visit: not a flake. A row of its own finds why. The parent's own iOS run at `b8a3152c9` (run 51919220334, `client=app` in its links)
 drew nothing for a third reason: its workflow built the transports with `--product`, which leaves out
 `dist/app-session.js` ("Importing a module script failed", 6 of 6); `page-whole-android.yml` now builds them all.
+
+## The server lost, 2026-12-26 (measured, behaviour only)
+
+*Question.* In the two runs above, from the third visit on, does the series' server exit, or live and stop answering?
+*Protocol* (the row's plan, 2026-12-26): `run.sh` logs each served process after every visit and after each install
+(`host/served.log`: alive with its RSS and sockets, or its exit status), the server's stdout (its log) kept, macOS's
+log of the process kept; the workflow `ios-shell-server-lost` on `claude/ios-shell-server-lost`. Fixtures as above:
+Xcode 16.4 on `macos-15`, the iPhone 16 simulator on iOS 18.6 and 26.2, `dbts_a1` (56 frames), `LINK=scheme`.
+
+| run | commit | rounds | server | relay's QUIC misses | check visits exact |
+| --- | --- | --- | --- | --- | --- |
+| 51945886097 | `2ca409ece` | 1 | alive, UDP 4433 bound, after every visit | 0 | 4 of 4 |
+| 51949416540 | `edb10b233` | 3 | alive, UDP 4433 bound, after every visit; no exit, no signal until the run's end | 1 | 4 of 12 |
+
+Rows: [`ios-51945886097-2ca409ece/`](viewer-without-socket/ios-51945886097-2ca409ece/),
+[`ios-51949416540-edb10b233/`](viewer-without-socket/ios-51949416540-edb10b233/). In the second, during iOS 26.2's
+first return, relay session 8's handshake took over 1 s (the session before it ended with `rtt_us=4075210` in the
+server's log: the host loaded, two simulators booted); the server logged that handshake as aborted by the peer. The
+relay then marked network 0 as dropping UDP (`lab/loopback-relay/src/lib.rs`, `udp_dropped`), which nothing clears
+while the network stays 0, as it does in a simulator's shell. Sessions 9 to 4 860 went straight to TCP, never QUIC, and
+met `Connection refused`: `serve.sh` started the server's WebSocket only for `LINK=fallback`. The server logged no
+session after the miss. So the "server lost" of the two runs above was the relay's memory meeting a fixture with no TCP
+door; what slowed the handshake past 1 s is not shown (*theory*: the loaded runner).
+
+*Fix* (`claude/ios-shell-server-lost`): `serve.sh` starts the server with its WebSocket on every link, as
+`lab/page-whole/relay_checks.sh` and the product's server do; the `fallback` link keeps only its origin. It removes the
+link-specific flag set. `lab/viewer-shell/serve_checks.sh` (root, Linux) drops the server's UDP and fills 8 frames through
+`serve.sh`'s relay: on the parent 0 frames and exit 1, on the fix 8 of 8 over TCP; with the drop removed it fails too
+(no `over TCP` line). The relay's rule, one miss remembered for the network's life where the browser's client remembers a
+host's for a day and probes back, is a question queued of its own.
 
 ## What changes, what it costs
 
