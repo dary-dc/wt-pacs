@@ -72,14 +72,17 @@ A sampler on the host (`sample_android.py`, `sample_ios.py`), every 2 s from the
   page waits 6 s, idle, before its first ask and after its last frame, so the window runs from the last sample before
   the first ask to the first sample after the last frame (the device's clock) and the app's start-up is outside it.
   The whole visit (launch to result) is read as well and shown beside it.
-* **Main threads** (Android only): the app's UI thread (its tid is its pid) and the web view renderer's `CrRendererMain`.
+* **Main threads** (Android only), read apart: the app's UI thread (its tid is its pid), and the web view renderers'
+  `CrRendererMain`. *Corrected 2026-12-25 (the review's B1):* `read.py` summed the two until `6d7af16c4`, and the
+  numbers first quoted here as the UI thread's were that sum; every run below is read again apart.
 * **Memory**: PSS (`dumpsys meminfo -c`, the native processes by `smaps_rollup`) on Android, RSS on iOS; the peak of
   the counted processes' sum over the samples.
 * **Bytes exact**: every fill brings the series' frames' bytes as the bundle's index lists them (1.00 × of the bytes
   needed, each frame once a fill); decode on, every frame matched its digest.
 
-A visit is a **miss** when its page reports an error (a fill with no frame for 60 s ends the visit by name), a frame failed, a fill's bytes differ from the series', or a
-digest did not match; a miss is reported and not counted. Each visit's rows in `link-total-cost/<run>/`.
+A visit is a **miss** when its page reports an error (a fill with no frame for 60 s ends the visit by name), a frame failed, a fill's bytes differ from the series', a
+digest did not match, or the fills' window starts at a sample without the app's process (its start-up would be counted:
+`window_starts_without_app`, added `6d7af16c4`); a miss is reported and not counted. Each visit's rows in `link-total-cost/<run>/`.
 
 ## Order and counting
 
@@ -134,7 +137,7 @@ ROUNDS=2 OUT=phone lab/link-total-cost/android.sh kit aarch64     # about 16 vis
 ```
 
 The table it fills, `phone/verdict.json`, is the emulator's: per arm and decode, processor seconds a GiB, the ratio to
-the round's `wt` and its range, peak PSS, the main threads a GiB. **Void rule**: a round with a miss, a temperature
+the round's `wt` and its range, peak PSS, the UI thread and the renderer's main thread a GiB (apart since `6d7af16c4`). **Void rule**: a round with a miss, a temperature
 read by `dumpsys battery` above 40 °C at a visit's start, or a visit that ran past 15 minutes is void and rerun once;
 a second void ends the sitting with what was counted. The phone's own WebView must be 159 or later for `shared`
 (read in `phone/device-arms.txt`); below it `shared` is a miss by name.
@@ -173,16 +176,21 @@ the fills' window, median of 5 (range); the ratio is the median of the per-round
 
 **Android**, the emulator (§Fixtures), base `wt`:
 
-| arm | decode | s a GiB | ratio to `wt` | the app's process | the web view's renderer | the relay | the relay's reader in the app | the main threads | peak PSS, MiB |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `wt` | off | 12.95 (12.69–13.19) | 1 | 8.94 | 4.02 | — | — | 0.49 | 300 (232–327) |
-| `ws` | off | 12.29 (12.23–12.56) | **0.96** (0.93–0.98) | 4.02 | 5.48 | 2.79 | — | 0.48 | 286 (281–290) |
-| `port` | off | 12.79 (12.65–13.01) | **0.99** (0.97–1.00) | 6.83 | 3.27 | 2.74 | 2.38 | 2.58 | 338 (316–379) |
-| `shared` | off | 15.03 (14.79–19.78) | **1.17** (1.14–1.54) | 8.30 | 3.88 | 2.81 | 2.96 | 3.06 | 369 (305–428) |
-| `wt` | on | 29.61 (29.04–30.89) | 1 | 9.06 | 20.54 | — | — | 0.83 | 314 (289–353) |
-| `ws` | on | 27.74 (27.52–28.50) | **0.94** (0.90–0.96) | 3.38 | 21.40 | 2.96 | — | 0.78 | 382 (364–384) |
-| `port` | on | 29.87 (29.66–30.65) | **1.00** (0.97–1.02) | 6.84 | 20.15 | 2.94 | 2.33 | 2.90 | 457 (417–488) |
-| `shared` | on | 31.49 (30.84–32.26), 3 visits | 1.02 (1.01–1.09) | 7.82 | 20.66 | 3.01 | 2.83 | 3.11 | 429 (428–466) |
+| arm | decode | s a GiB | ratio to `wt` | the app's process | the web view's renderer | the relay | the relay's reader in the app | the UI thread | the renderer's main thread | peak PSS, MiB |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `wt` | off | 12.95 (12.69–13.19) | 1 | 8.94 | 4.02 | — | — | 0.07 | 0.44 | 300 (232–327) |
+| `ws` | off | 12.29 (12.23–12.56) | **0.96** (0.93–0.98) | 4.02 | 5.48 | 2.79 | — | 0.06 | 0.43 | 286 (281–290) |
+| `port` | off | 12.79 (12.65–13.01) | **0.99** (0.97–1.00) | 6.83 | 3.27 | 2.74 | 2.38 | 2.18 | 0.42 | 338 (316–379) |
+| `shared` | off | 15.00 (14.79–15.12), 4 visits | **1.15** (1.14–1.17) | 8.29 | 3.87 | 2.81 | 2.95 | 2.62 | 0.44 | 387 (345–428) |
+| `wt` | on | 29.61 (29.04–30.89) | 1 | 9.06 | 20.54 | — | — | 0.08 | 0.76 | 314 (289–353) |
+| `ws` | on | 27.74 (27.52–28.50) | **0.94** (0.90–0.96) | 3.38 | 21.40 | 2.96 | — | 0.08 | 0.70 | 382 (364–384) |
+| `port` | on | 29.87 (29.66–30.65) | **1.00** (0.97–1.02) | 6.84 | 20.15 | 2.94 | 2.33 | 2.17 | 0.73 | 457 (417–488) |
+| `shared` | on | 31.49 (30.84–32.26), 3 visits | 1.02 (1.01–1.09) | 7.82 | 20.66 | 3.01 | 2.83 | 2.35 | 0.76 | 429 (428–466) |
+
+*Read again 2026-12-25 at `6d7af16c4`:* the UI thread and the renderer's main thread apart (they stood summed as "the
+main threads"), and `1-shared-d0`, the run's first visit, now a miss by name: its samples came about 9 s apart and the
+app was first sampled 18 s after the first ask, so its start-up fell in the window (ratio 1.54 against 1.14–1.17 in the
+other rounds). It is the only visit of the four runs whose window starts without the app.
 
 The columns after the ratio are processor seconds a GiB (median); the series' server, on the device for every arm,
 spent 3.3–4.6 s a GiB and is not in the sum. **Two `shared` visits at decode on were misses**: 3 frames failed their
@@ -210,16 +218,18 @@ The same protocol and arms, Android alone, on another runner of the same kind; 4
 decode on included (5 of 5, every frame matching its digest, where the first run had 2 misses in 5): the ring's fix
 holds on this check. Rows: [`link-total-cost/run-51834925817-3ab256512/`](link-total-cost/run-51834925817-3ab256512/).
 
-| arm | decode | s a GiB | ratio to `wt` | the app's process | the web view's renderer | the relay | the relay's reader in the app | the main threads | peak PSS, MiB |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `wt` | off | 10.96 (10.49–11.71) | 1 | 7.06 | 3.87 | — | — | 0.46 | 236 (233–326) |
-| `ws` | off | 11.13 (11.07–11.28) | **1.02** (0.96–1.06) | 3.46 | 4.97 | 2.69 | — | 0.43 | 287 (281–290) |
-| `port` | off | 13.30 (13.10–13.43) | **1.22** (1.14–1.25) | 7.17 | 3.41 | 2.71 | 2.87 | 2.32 | 329 (314–363) |
-| `shared` | off | 15.55 (15.16–16.98) | **1.43** (1.34–1.55) | 8.83 | 3.86 | 2.84 | 3.58 | 2.88 | 325 (315–336) |
-| `wt` | on | 25.84 (25.27–26.18) | 1 | 7.03 | 18.81 | — | — | 0.72 | 306 (305–313) |
-| `ws` | on | 25.86 (25.33–26.04) | **1.00** (0.99–1.01) | 3.17 | 19.72 | 2.94 | — | 0.69 | 374 (371–385) |
-| `port` | on | 28.57 (28.38–28.77) | **1.11** (1.09–1.13) | 7.10 | 18.56 | 2.90 | 2.85 | 2.45 | 427 (410–450) |
-| `shared` | on | 30.17 (29.52–30.71) | **1.17** (1.13–1.19) | 8.31 | 18.89 | 2.96 | 3.39 | 2.76 | 420 (399–450) |
+| arm | decode | s a GiB | ratio to `wt` | the app's process | the web view's renderer | the relay | the relay's reader in the app | the UI thread | the renderer's main thread | peak PSS, MiB |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `wt` | off | 10.96 (10.49–11.71) | 1 | 7.06 | 3.87 | — | — | 0.06 | 0.40 | 236 (233–326) |
+| `ws` | off | 11.13 (11.07–11.28) | **1.02** (0.96–1.06) | 3.46 | 4.97 | 2.69 | — | 0.06 | 0.37 | 287 (281–290) |
+| `port` | off | 13.30 (13.10–13.43) | **1.22** (1.14–1.25) | 7.17 | 3.41 | 2.71 | 2.87 | 1.93 | 0.38 | 329 (314–363) |
+| `shared` | off | 15.55 (15.16–16.98) | **1.43** (1.34–1.55) | 8.83 | 3.86 | 2.84 | 3.58 | 2.48 | 0.40 | 325 (315–336) |
+| `wt` | on | 25.84 (25.27–26.18) | 1 | 7.03 | 18.81 | — | — | 0.07 | 0.64 | 306 (305–313) |
+| `ws` | on | 25.86 (25.33–26.04) | **1.00** (0.99–1.01) | 3.17 | 19.72 | 2.94 | — | 0.07 | 0.61 | 374 (371–385) |
+| `port` | on | 28.57 (28.38–28.77) | **1.11** (1.09–1.13) | 7.10 | 18.56 | 2.90 | 2.85 | 1.85 | 0.59 | 427 (410–450) |
+| `shared` | on | 30.17 (29.52–30.71) | **1.17** (1.13–1.19) | 8.31 | 18.89 | 2.96 | 3.39 | 2.13 | 0.65 | 420 (399–450) |
+
+The UI thread and the renderer's main thread read apart at `6d7af16c4`, as above; nothing else moved.
 
 **The two runs disagree on `port`** (0.99 and 1.22 at decode off): each run's ratios are between arms interleaved on
 one runner, but the runners differ (`wt` itself spent 12.95 s a GiB on the first and 10.96 on the second, its app's
@@ -229,7 +239,7 @@ in both, `shared` above it in both.
 ## Predictions against the results
 
 * **P1, decode off: refuted for `ws`** (0.96 and 1.02 × `wt`), **split for `port`** (0.99 in the first run, 1.22 in
-  the second), **holds for `shared`** (1.17, then 1.43). The relay's QUIC and its loopback hop cost about what the web
+  the second), **holds for `shared`** (1.15, then 1.43). The relay's QUIC and its loopback hop cost about what the web
   view's own QUIC costs in the app's process (`wt`'s app 7.06–8.94 s a GiB, mostly its `NetworkService` thread; `ws`'s
   app 3.46–4.02 and the relay 2.69–2.79). The predicted order failed at its end: `shared` costs more than `port`, not
   less: its app process and its reader spend more (8.83 and 3.58 s a GiB against 7.17 and 2.87). Why is not shown;
@@ -237,12 +247,16 @@ in both, `shared` above it in both.
 * **P2, decode on: holds in the first run** (`ws` 0.94, `port` 1.00; `shared` 1.02 on 3 visits), **refuted in the
   second for `port` and `shared`** (1.11 and 1.17; `ws` 1.00). Decoding is about two thirds of every arm's processor,
   so the links' extra shrinks there but does not vanish.
-* **P3 holds in both runs**: `port` puts 2.32–2.58 s a GiB on the app's UI thread at decode off against `wt`'s
-  0.46–0.49 (5 ×), `shared` 2.88–3.06. At `port`'s 78–83 MB/s that is a sixth to a fifth of the UI thread's time while
-  a fill runs (*derived*: 2.32 s a GiB × 0.073 GiB/s, 2.58 × 0.077).
+* **P3 holds in both runs for `port` and `shared`; its bar for `wt` and `ws` is missed narrowly**: `port` puts
+  1.93–2.18 s a GiB on the app's UI thread at decode off against `wt`'s 0.06–0.07 (about 30 ×; its refutation, within
+  2 ×, is far off), `shared` 2.48–2.62; `wt` and `ws` spend 0.06–0.07, just over the 0.05 predicted. The renderer's
+  main thread is 0.37–0.44 in every arm, as P3 said (in no arm's path). At `port`'s 78–83 MB/s the UI thread's share is
+  a seventh to a sixth of its time while a fill runs (*derived*: 1.93 s a GiB × 0.073 GiB/s, 2.18 × 0.077).
+  *Corrected 2026-12-25 (the review's B1):* this line first quoted the UI thread and the renderer's main thread summed
+  (2.32–2.58 against 0.46–0.49, "5 ×", "a sixth to a fifth").
 * **P4 refuted** for `port` and `ws`: `port`'s peak PSS is 38 and 93 MiB over `wt`'s at decode off (the two runs) and
   121–143 MiB at decode on, over the 32 predicted; `ws` within in the first run at decode off (−14 MiB), over in the second (+51) and 68 MiB over at decode on in both.
-  **Holds for `shared`**: 69 and 89 MiB over `wt`'s at decode off, more than its 16 MiB ring.
+  **Holds for `shared`**: 87 and 89 MiB over `wt`'s at decode off, more than its 16 MiB ring.
 * **P5 holds**: iOS's `scheme` within 1.2 × `ws` (1.07 decode off, 1.03 on).
 
 ## Verdict (scope: one emulator and one simulator, ratios between arms on one runner, never a phone's time)
@@ -253,10 +267,11 @@ is the leanest of the three.
 
 **The port is on the bar, not settled**: within it in one run (0.99, 1.00), over it in the other (1.22, 1.11). Where
 over, its price is about 2.3 s of processor a GiB and 93 MiB more at the peak (second run, decode off), and in both
-runs a sixth to a fifth of the app's UI thread during a fill.
+runs a seventh to a sixth of the app's UI thread during a fill (1.93–2.18 s a GiB on it at decode off, against 0.06–0.07 for `wt`).
 
 **Shared memory is over the bar in every count**: 1.43 and 1.17 in the run with the ring fixed; its price there is
-4.6 s a GiB and 89 MiB at decode off, 4.3 s a GiB at decode on, and the same UI-thread share as the port. It is not
+4.6 s a GiB and 89 MiB at decode off, 4.3 s a GiB at decode on, and a little more of the UI thread than the port
+(2.48–2.62 s a GiB at decode off). It is not
 the lean link on this emulator; its point, one copy fewer, does not show in the processor here.
 
 Every link arm carries the relay, a stand-in in a process of its own; `port` and `shared` also carry the app's
@@ -282,7 +297,7 @@ is quoted as a phone's.
   clause catches it: in one JavaScript thread the fake app's reader always runs before its writer sees a credit, so
   the lap never happens there; the emulator's decode-on visits are its check.
 * **The app's UI thread carries every message of `port` and `shared`** (`Carrier.kt` posted each through the main
-  looper): a fifth of the UI thread during a fill on the emulator, which a phone's scroll would feel. Fixed in part at
+  looper): a seventh to a sixth of the UI thread during a fill on the emulator, which a phone's scroll would feel. Fixed in part at
   `aeadd76c2`: the carrier posts from the relay's thread; the port still sends on the UI thread, about 1.1 s a GiB
   (§Posting from the relay's thread).
 * **Android's scheme carrier is not built**: not a defect; named as not run (§The arms).
@@ -366,7 +381,7 @@ web view used, on an Android emulator and an iPhone simulator.
 On Android, the simplest link, a WebSocket on the phone's own loopback, cost the same as the page's own WebTransport:
 within a few percent, in both runs. Handing the frames to the page through Android's message port cost about the same
 in one run and a fifth more in the other, so it sits right at the 10 % line we set; it also kept the app's main
-thread busy a sixth to a fifth of the time while frames flow, which a phone could feel as a less smooth scroll. Handing
+thread busy a seventh to a sixth of the time while frames flow, which a phone could feel as a less smooth scroll. Handing
 the frames over from the network thread instead cut that by about two fifths, to a tenth; the rest is Android's own
 work and cannot be moved by the app. Shared
 memory, which on paper copies least, cost the most: about 40 % more work at full speed, 17 % more with decoding.

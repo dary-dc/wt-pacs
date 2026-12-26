@@ -63,25 +63,48 @@ class Read(unittest.TestCase):
         self.assertEqual(r["visit"]["by_process"]["series-server"], 9.0)
         self.assertEqual(r["peak_pss_mib"], 1.0)
 
-    def test_main_threads_are_the_apps_ui_thread_and_the_renderers(self):
-        """The app's thread whose tid is its pid and each CrRendererMain; a worker thread is not a main thread; the
-        relay's reader in the app is the thread named after the relay's address."""
+    def test_the_ui_thread_and_the_renderers_main_thread_are_read_apart(self):
+        """The UI thread is the app's thread whose tid is its pid; the renderers' main threads, each CrRendererMain, are
+        read apart from it; a worker thread is neither; the relay's reader in the app is the thread named after the
+        relay's address."""
         threads_app = {"10": [PKG[:15], 30], "11": ["0.0.1:47100/...", 20]}
         threads_r = {"20": ["CrRendererMain", 40], "21": ["DedicatedWorker", 70]}
         samples = [{"t": 1, "device_ms": 1, "procs": [proc(PKG, 10, 50, threads=threads_app),
                                                       proc("com.google.android.webview:sandboxed_process0", 20, 110, threads=threads_r)]}]
         write_visit(self.root, "1-port-d0", samples, [], page(FILL, [FILL]))
         r = self.rows()[0]["visit"]
-        self.assertEqual(r["main_s"], 0.7)
+        self.assertEqual(r["ui_thread_s"], 0.3)
+        self.assertEqual(r["renderer_main_s"], 0.4)
         self.assertEqual(r["relay_reader_s"], 0.2)
 
     def test_the_fills_window_takes_the_samples_at_its_ends(self):
-        """The fills' window: from the last sample not after the first ask to the first sample not before the last frame."""
-        samples = [{"t": t, "device_ms": t, "procs": [proc(PKG, 10, k)]} for t, k in [(1000, 10), (2500, 30), (3900, 90), (5000, 99)]]
+        """The fills' window: from the last sample not after the first ask to the first sample not before the last frame,
+        not the last sample of the visit."""
+        samples = [{"t": t, "device_ms": t, "procs": [proc(PKG, 10, k)]}
+                   for t, k in [(1000, 10), (2500, 30), (3900, 90), (5000, 99), (7000, 150)]]
         write_visit(self.root, "1-ws-d1", samples, [], page(FILL, [FILL]))
         r = self.rows()[0]
-        self.assertEqual(r["visit"]["cpu_s"], 0.99)
+        self.assertEqual(r["visit"]["cpu_s"], 1.5)
         self.assertEqual(r["fills_window"]["cpu_s"], 0.89)
+
+    def test_a_window_that_starts_before_the_app_is_sampled_is_a_miss(self):
+        """The app first seen after the first ask: its start-up would count in the window, so the visit is a miss by
+        name and not counted."""
+        samples = [{"t": 1, "device_ms": 1500, "procs": [proc("loopback-relay", 7, 5)]},
+                   {"t": 2, "device_ms": 3000, "procs": [proc("loopback-relay", 7, 9), proc(PKG, 10, 400)]},
+                   {"t": 3, "device_ms": 5000, "procs": [proc("loopback-relay", 7, 9), proc(PKG, 10, 450)]}]
+        write_visit(self.root, "1-shared-d0", samples, [], page(FILL, [FILL]))
+        r = self.rows()[0]
+        self.assertTrue(r["window_starts_without_app"])
+        self.assertTrue(r["miss"])
+
+    def test_a_window_that_starts_with_the_app_is_counted(self):
+        """The app sampled before the first ask: no miss."""
+        samples = [{"t": t, "device_ms": t, "procs": [proc(PKG, 10, k)]} for t, k in [(1500, 300), (5000, 450)]]
+        write_visit(self.root, "1-shared-d0", samples, [], page(FILL, [FILL]))
+        r = self.rows()[0]
+        self.assertFalse(r["window_starts_without_app"])
+        self.assertFalse(r["miss"])
 
     def test_a_fill_short_of_the_series_is_a_miss(self):
         """Bytes exact: every fill brings the bundle's frames' bytes, else the visit is a miss and not counted."""
@@ -99,17 +122,19 @@ class Read(unittest.TestCase):
         rows = []
         for rnd, (wt, port) in enumerate([(100, 120), (100, 105), (200, 210)], 1):
             for arm, ticks in (("wt", wt), ("port", port)):
-                w = {"cpu_s_per_gib": ticks / 100, "main_s": 0}
+                w = {"cpu_s_per_gib": ticks / 100, "ui_thread_s": ticks / 1000, "renderer_main_s": 0.4}
                 rows.append({"round": rnd, "arm": arm, "decode": False, "miss": False, "bytes": read.GIB, "peak_pss_mib": 1,
                              "visit": w, "fills_window": w})
         v = read.verdict(rows)["port decode off"]
         self.assertEqual(v["fills_window"]["ratio"], 1.05)
         self.assertEqual(v["fills_window"]["ratio_range"], [1.05, 1.2])
         self.assertTrue(v["within"])
+        self.assertEqual(v["fills_window"]["ui_thread_s_per_gib"], 0.12)
+        self.assertEqual(v["fills_window"]["renderer_main_s_per_gib"], 0.4)
 
     def test_without_wt_the_base_is_the_loopback_socket(self):
         """iOS has no `wt` arm: its ratios are to `ws`."""
-        w = {"cpu_s_per_gib": 1.0, "main_s": 0}
+        w = {"cpu_s_per_gib": 1.0, "ui_thread_s": 0, "renderer_main_s": 0}
         rows = [{"round": 1, "arm": a, "decode": True, "miss": False, "bytes": read.GIB, "peak_pss_mib": 1,
                  "visit": w, "fills_window": {**w, "cpu_s_per_gib": c}} for a, c in (("ws", 2.0), ("scheme", 3.0))]
         v = read.verdict(rows)
