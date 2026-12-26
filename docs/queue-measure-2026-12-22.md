@@ -46,6 +46,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | MOVE-AT-WIFI-BACK-NEW-ADDRESS-REVIEW | 12-26 15:50 | MOVE-AT-WIFI-BACK-NEW-ADDRESS done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 20:00 |
 | RELEASE-GATHER-13 (the remote coordinator, 12-26: six PRs reviewed after or left out of 994) | 12-26 15:45 | — | `claude/release-gather-13` from `claude/release-gather-12` `e26bc7383`, a draft PR into `claude/release-v0` | 12-30 12:00 |
 | RELEASE-GATHER-13-REVIEW | 12-26 15:45 | RELEASE-GATHER-13 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-30 20:00 |
+| RELEASE-GATHER-13-FIX (appended by RELEASE-GATHER-13-REVIEW, 12-26: B1) | 12-26 16:50 | RELEASE-GATHER-13-REVIEW done | `claude/release-gather-13`, PR 999 updated | 12-30 20:00 |
+| RELEASE-GATHER-13-FIX-REVIEW | 12-26 16:50 | RELEASE-GATHER-13-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 23:00 |
 | UNDER-PAGE-WHOLE-TOGETHER-2 (the remote coordinator, 12-26: the 1 s wait between dials was reviewed on a branch that conflicts with the joined view) | 12-26 15:45 | — | `claude/under-page-whole-together`, PR 996 updated | 12-30 12:00 |
 | UNDER-PAGE-WHOLE-TOGETHER-2-REVIEW | 12-26 15:45 | UNDER-PAGE-WHOLE-TOGETHER-2 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-30 20:00 |
 | VIEW-DIALS-WHILE-HIDDEN (the remote coordinator, 12-26: a view that pings each second and dials again each second has never been watched in the background) | 12-26 15:45 | UNDER-PAGE-WHOLE-TOGETHER-2-REVIEW done | `claude/view-dials-while-hidden` from `claude/under-page-whole-together`, a draft PR into it | 12-30 20:00 |
@@ -11992,6 +11994,23 @@ as reviewed, the owner's. No new run. CI's gate green on the tip, read by its nu
 ### RELEASE-GATHER-13-REVIEW (2026-12-26)
 
 Blind, as RELEASE-GATHER-12-REVIEW; and 979 is wholly back after the revert, shown by a diff against its own branch.
+
+### RELEASE-GATHER-13-FIX (appended by RELEASE-GATHER-13-REVIEW, 2026-12-26)
+
+*Found (measured, a 4-core cloud container, `docs/queue/RELEASE-GATHER-13-REVIEW/findings.md` B1):* `downloader.test.mjs`'s "a refused
+re-dial reads once and dials the new pair" fails at random since 979: 14 of 124 suite runs under load on `af62f4ee5`, 1 of 7 one at a
+time; 0 of 44 on `e26bc7383`. Taking the `if (wait > 0)` guard off `resume`'s sleep gives 0 of 48 against the tip's 4 of 48, interleaved.
+Cause (theory): with the test's `redialMs: 1` the next dial starts in the same turn as the refusal, before the unawaited transport-file read lands.
+*Question, one:* which simplest form makes the check independent of the machine's speed without changing what the product does?
+*Plan, simplest first.* (1) The test: the refused world gives the read its turn before the next dial (a `redialMs` the read fits in, or
+the refusal resolved after the read), the claim unchanged. (2) The product: `resume` always awaits its sleep, as 994's did; only if (1)
+cannot hold the claim. Whichever is kept names what it removes. The check's mutant (the read before each re-dial kept) still fails it;
+the suite 48 times under the same load as B1, 0 failures, interleaved with the old tree. On `claude/release-gather-13`, PR 999 updated;
+`scripts/gate.sh` and CI's run on the new tip read by its number. m1 of the findings closed in place.
+
+### RELEASE-GATHER-13-FIX-REVIEW (2026-12-26)
+
+Blind, §Reviews: the flake's load rerun interleaved on the old and new tip; nothing else of PR 999 changed; ends "ready to merge: branch, commit".
 
 ### UNDER-PAGE-WHOLE-TOGETHER-2 (the remote coordinator, 2026-12-26)
 
