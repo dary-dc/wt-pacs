@@ -4,6 +4,16 @@ heartbeat: 2026-12-26 16:26 UTC
 by: 4Z9PEeLH
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: blind review of PR 999 (`claude/release-gather-13` at `af62f4ee5`) on 994's `e26bc7383`; no merge, no new run.
+1. History: first parent chain from `e26bc7383`; each `--no-ff` merge's second parent is the commit named (979 `10d57a15f`, 992 `db9ba4fe2`, 991 `89ff64769`, 986 `1a96ec486`, 987 `1e09c1d15`, 917 `dc9d70a05`); the revert's revert inverts `9cd068210` exactly.
+2. 979 wholly back: diff the tip against `10d57a15f` on 979's own files; every difference traced to another merged PR.
+3. Conflict resolutions read against `git merge-tree`: no default and no result changed.
+4. Non-merge commits (minors, §7 line) read whole; nothing outside the brief (no 959, no clean-ups-of-three).
+5. Reruns: cargo tests, client unit tests, budget, line-doc size; both mutants redone; CI run read on `af62f4ee5`.
+Ends "ready to merge: branch, commit" or fix rows.
+
 ## Resume
 
 2026-12-26 16:26 UTC: claimed. Next: the brief.
