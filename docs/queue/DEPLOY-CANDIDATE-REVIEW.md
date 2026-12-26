@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 20:07 UTC
-heartbeat: 2026-12-26 20:07 UTC
+heartbeat: 2026-12-26 20:09 UTC
 by: PNECidW4
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge" (nothing to merge: on the branch) or fix rows; not merged.
 
 ## Resume
 
+2026-12-26 20:09 UTC: 20:25 UTC: history and the merge 501e042fd read against both parents: code auto-merged unchanged, three docs resolved to both sides; brief's deploy/README.md schema 1-6 correction not done. Next: CI on 1a5f52324, manifest pull, flag, BY-HAND line, mutant
 2026-12-26 20:07 UTC: claimed. Next: the brief.
 
 ## Result
