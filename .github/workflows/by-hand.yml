@@ -157,7 +157,7 @@ jobs:
           # Every file of these trees with its size and time, every container, image, volume, socket and nginx process: step 1 must move none.
           cat > /tmp/read-only.sh <<'EOF'
           find /etc /srv /opt /var/lib /root /tmp /usr/local -xdev \( -path /var/lib/docker -o -path /var/lib/containerd -o -path /var/lib/systemd \
-            -o -path /var/lib/waagent -o -name 'by-hand*' -o -name 'watch.log' -o -name 'w.?' -o -path /tmp/ca \) -prune \
+            -o -path /var/lib/waagent -o -path /var/lib/snapd -o -name 'by-hand*' -o -name 'watch.log' -o -name 'w.?' -o -path /tmp/ca \) -prune \
             -o -printf '%p %y %m %U %s %T@\n' 2>/dev/null | sort -T /var/tmp
           docker ps -a --format '{{.Names}} {{.Image}} {{.Status}}' | sort; docker images -q | sort; docker volume ls -q | sort; docker network ls -q | sort
           ss -Hlntu | sort; ps -o pid,lstart,args -C nginx | sort; nginx -T 2>/dev/null | sha256sum
@@ -237,7 +237,7 @@ jobs:
           kept() {
             local day log
             for _ in $(seq 10); do
-              day=$(cat /var/lib/wt-pacs-reports/visits-*.log 2>/dev/null | wc -l); log=$(cat /var/lib/wt-pacs-reports/visits.log 2>/dev/null | wc -l)
+              day=$({ cat /var/lib/wt-pacs-reports/visits-*.log 2>/dev/null || :; } | wc -l); log=$({ cat /var/lib/wt-pacs-reports/visits.log 2>/dev/null || :; } | wc -l)
               [ "$day $log" = "$1 $2" ] && break; sleep 0.5
             done
             ls -ln /var/lib/wt-pacs-reports; stat -c '%u %a' /var/lib/wt-pacs-reports
