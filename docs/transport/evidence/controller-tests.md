@@ -90,14 +90,76 @@ An arm that loses a registered comparison is checked once for losing to its buil
 its session lines are read for a fault of the run (a wrong flag, a refused session, a relay `VOID`), and the cell is
 rerun once if one is found.
 
+## Results
+
+*Run 2026-12-26 04:58–05:18 UTC in this container. Protocol pushed at `9de6bb596` (04:52), amended at `b18bb562d`
+(04:58:17), before the first counted visit (04:58:26). 108 visits, six rounds, none erred, none `VOID` (the relay's p99
+lateness at most 0.47 ms). Rows: [`lab/controller-tests/rows-2026-12-26.jsonl`](../../../lab/controller-tests/rows-2026-12-26.jsonl);
+medians and verdicts: [`summary-2026-12-26.txt`](../../../lab/controller-tests/summary-2026-12-26.txt). All (M) unless
+labelled.*
+
+Medians of six visits; in brackets, the range of the six round-paired ratios `C` ÷ `B`.
+
+| link | jump wait C · B, ms | fill C · B, ms | after a pause C · B, ms | sent ÷ needed C · B | queue p50 / p99 C · B, ms |
+| --- | --- | --- | --- | --- | --- |
+| R1 (LTE 2012, 100 ms) | 1 504 · 1 330 [0.91–1.20] | 9 142 · 8 858 [0.99–1.16] | — | 1.07 · 1.77 | 54 / 1 255 · 72 / 1 264 |
+| R2 (5G ↔ LTE 2020, 100 ms) | 682 · 682 [0.79–1.03] | 3 703 · 3 859 [0.94–0.97] | — | 1.13 · 1.22 | 28 / 45 · 38 / 78 |
+| R1D (LTE 2012, 725 ms) | 2 981 · 1 328 [1.51–2.38] | 8 621 · 8 439 [1.01–1.03] | — | 1.37 · 1.18 | 609 / 2 302 · 200 / 1 446 |
+| R2D (5G ↔ LTE 2020, 725 ms) | 1 247 · 738 [1.54–1.71] | 3 991 · 3 911 [0.83–1.04] | — | 1.28 · 1.21 | 224 / 334 · 222 / 279 |
+| DEEP18 (constant, 800 ms) | 2 030 · 690 [2.86–2.99] | 6 209 · 3 535 [1.74–1.77] | — | 1.26 · 1.09 | 734 / 799 · 100 / 105 |
+| R1I (R1, idle promotion) | — | 13 462 · 10 612 [1.08–1.29] | 3 011 · 3 096 [0.90–1.02] | 1.36 · 2.15 | 54 / 298 · 72 / 291 |
+| R2I (R2, idle promotion) | — | 4 261 · 4 462 [0.93–0.96] | 2 017 · 2 016 [0.98–1.00] | 1.39 · 2.35 | 34 / 67 · 44 / 69 |
+| K01 (103 Mbit/s, 0.1 % iid) | — | 1 556 · 1 596 [0.93–1.04] | — | 1.02 · 1.02 | 27 / 58 · 42 / 70 |
+| K1 (103 Mbit/s, 1 % iid) | — | 12 174 · 1 589 [6.2–8.5] | — | 1.03 · 1.03 | 0 / 1 · 30 / 125 |
+
+The view received 5.9–7.8 MB a visit (its telemetry), the frames of the fill's window (10 in J, 16 in P and F) and
+what arrived on the way. The queue's p99 on R1 and R1D includes the recording's own outages near 1 s, where packets
+wait for the next delivery opportunity.
+
+**Verdicts, by the registered rules.**
+
+* **K1 on the shallow recorded links holds.** `C`'s jump wait over `B`'s: ×1.13 on R1, ×1.00 on R2, under the 1.25
+  that refutes. Its bytes part missed on both sides: `C` 1.07 and 1.13 against ≤ 1.05, `B` 1.22 on R2 against ≥ 1.3
+  (`B` 1.77 on R1). The floor here, at 0.1 % loss on K01, is 1.02 for both, the framing.
+* **K1 on DEEP18 holds,** as registered (a fill ratio between 1.2 and 2.0): fill ×1.76 and jump ×2.94 of `B`'s; the
+  jump in the predicted ×2.6–3.7, the fill just above the predicted ×1.5–1.7. `C` sits at 734 ms of queue, `B` at 100.
+* **K1 on the recorded deep buffers, read and named:** `C`'s jump ×2.24 (R1D) and ×1.69 (R2D) of `B`'s, the fill a tie
+  (×1.02 both). The DEEP18 cost on file shows on recorded links in the jump and not in the fill; the theory's guess
+  (the ratios fall on DEEP18's side) held for the jump only.
+* **K2 at 1 % holds:** `C`'s fill 12.2 s against 10.7 s ±25 % (D: 7.38 MB × 8 at 5.5 Mbit/s); `B` fills in 1.6 s,
+  ×7.6 faster.
+* **K2 at 0.1 % is refuted,** on the fast side: 1.56 s against 3.41 s ±25 % (D, at 17.3 Mbit/s), and a tie with `B`
+  (×0.93–1.04). The registered scope note named this: a 7.4 MB fill meets about five losses (D: ~5 100 packets at
+  0.1 %), too few for Cubic's steady state, so the Reno-friendly rate does not bind. By the rule, the random-loss cost at
+  0.1 % is not what the decision states for this fill size; it is smaller.
+* **After a pause:** a tie on both recorded links (×0.90–1.02, ×0.98–1.00). The theory (`B` faster unless its burst
+  overflows) did not show: the exact frame's wait, ~2–3 s here, is the link's rate, not the first round trip's.
+
+**The losing arm checked once for its build.** `C` lost the deep-buffer jumps and K1's fill, `B` the bytes. Each
+server's log names its controller (`congestion=cubic-restart`, `congestion=bbr`), every session ended with its path
+line, and the only warning in either is the IPv6 bind's fallback at start. No fault of the run found; nothing rerun.
+
+**Scope.** One series (DBT, its AV1 view), the viewer in headless Chromium on this 4-core container, one relay with no
+CoDel, two recorded windows of a few seconds' fill each, no phone. The recorded traces are saturator rates (their
+limits in `links-from-recordings.md` §Read); the 13 ms one way is chosen, not recorded. Times compare the two arms here
+and are no phone's.
+
+**For the owner, in plain words.** On the recorded mobile links with an ordinary buffer, going back to Cubic costs
+nothing a reader would see: a jump waited the same or up to an eighth longer, the download took the same time, and
+BBR sent up to 1.8 times the bytes the viewer needed where Cubic sent 1.1. Behind a deep buffer, Cubic fills it. On
+the recordings the download still took the same time, but a jump during it waited 1.7 to 2.2 times as long (about 1.2
+to 3 seconds against 0.7 to 1.3), and Cubic was then the one that wasted bytes (1.3–1.4 against 1.2). On our older
+constant deep-buffer test the jump took 3 times as long and the download 1.8 times. With one packet in a thousand lost
+at random, Cubic was as fast as BBR on this download, much better than the decision feared. With one in a hundred, it
+took 7.6 times as long (12 seconds against 1.6). After a pause, both were the same. So the choice is the one the
+decision named, now measured on recorded links: how often readers' phones sit behind a deep buffer or a lossy link,
+weighed against BBR's wasted bytes behind ordinary buffers.
+
 ## Adding the candidate
 
 Once CONTROLLER-CANDIDATE-IN-LAB's fix has passed its review: build its branch with
 `cargo build --release -p series-server --features lab-levers` in a work tree of it, then run the same campaign with
 `CANDIDATE_BIN=<that tree>/target/release/series-server ARMS=C,B,Q`; K3's iid cells are K01 and K1 with arm `Q`, and a
 50 Mbit/s policer and K4's FQ-CoDel bottleneck are new links in `LINKS` (`--rate-kbit 50000 --queue-pkts 20`;
-`--fq-codel --codel 5:100`).
-
-## Results
-
-*Not yet run.*
+`--fq-codel --codel 5:100`). K4's share needs a second, Cubic flow through the same relay, which this harness does not
+start: that part is new code.
