@@ -91,6 +91,26 @@ Linux-only `TCP_USER_TIMEOUT`, which `lab/safari-draws/macos_build.py` replaces)
 any visit: that tree's `serve.sh` copies `client/transport/ts/dist/app-session.js`, which the tree no longer builds. The
 patch drops that copy; the counted run is the next.
 
+**Result, run 51984312184** (rig `583a5a434`, 2026-12-26, `macos-15`, Xcode 16.4, iPhone 16 on iOS 18.6 and 26.2, three
+rounds; *measured*, behaviour only; rows, the toolchain and two screenshots in
+[`page-paint-on-iphone/run-51984312184/`](page-paint-on-iphone/run-51984312184/), `table.txt` by `table.py`):
+
+| visit | iOS 18.6 | iOS 26.2 |
+| --- | --- | --- |
+| `first`: 56 received, 56 exact, 4 read-backs worst \|Δ\| 0, held step and window change painted | 3 of 3 | 3 of 3 |
+| `again`: the same | 3 of 3 | 3 of 3 |
+| `cine`: the same, and the cine | 3 of 3, 15 frames shown in 1.5 s each | 3 of 3, 15 each |
+| `return`: the jump to the last slice, back after 15 s away | **not run**: 0 of 3, the page refused `?fill=0` | the same |
+
+* **The hand-off was taken**: the shell's user agent is "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X)
+  AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148" (iOS 26.2 says `18_7`), so `holdsAtRead` is true (*derived*);
+  the renderer string "Apple GPU". No check row names an error or a lost context; the screenshots show the series'
+  picture on the screen (the cine's at frame 15 of 56), the screen read where Safari's on macOS could not be.
+* Each check visit ended within 50–165 s, the 15 s linger and the app's install included; no step's time is quoted.
+* **The return visit did not run**: the rig's URL `?fill=0` is refused by this tree ("?preset= names the data usage"),
+  so no jump and no return from the background was checked. The patch now opens `?preset=on-demand`; the next run is
+  the same visits again, all counted.
+
 ## 4. Route A's engine, by system
 
 | system | the engine route A's page runs in | the words |

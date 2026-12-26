@@ -1,5 +1,5 @@
 diff --git a/lab/viewer-shell/ios/run.sh b/lab/viewer-shell/ios/run.sh
-index a7221453f..585eaa6fd 100755
+index a7221453f..717f29120 100755
 --- a/lab/viewer-shell/ios/run.sh
 +++ b/lab/viewer-shell/ios/run.sh
 @@ -66,6 +66,7 @@ visit() {
@@ -18,14 +18,17 @@ index a7221453f..585eaa6fd 100755
    fi
    xcrun simctl terminate "$d" "$BUNDLE" || true
    printf '{"system": "ios", "runtime": "%s", "link": "%s", "round": %s, "visit": "%s", "start": %s, "end": %s, "result": %s}\n' \
-@@ -88,6 +90,7 @@ for round in $(seq "$ROUNDS"); do
+@@ -88,8 +90,9 @@ for round in $(seq "$ROUNDS"); do
      fresh "$d"
      visit "$d" "$r" "$round" first check "$CHECK"
      visit "$d" "$r" "$round" again check "$CHECK"
 +    visit "$d" "$r" "$round" cine check "${CHECK/check=1/check=cine}"
      fresh "$d"
-     visit "$d" "$r" "$round" return return "/client/viewer/index.html?fill=0"
+-    visit "$d" "$r" "$round" return return "/client/viewer/index.html?fill=0"
++    visit "$d" "$r" "$round" return return "/client/viewer/index.html?preset=on-demand"
    done
+ done
+ python3 -I "$HERE/../verdict.py" "$OUT/rows.jsonl"
 diff --git a/lab/viewer-shell/serve.sh b/lab/viewer-shell/serve.sh
 index 50e34ccf8..ceedfe097 100644
 --- a/lab/viewer-shell/serve.sh
