@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 23:52 UTC
-heartbeat: 2026-12-26 00:00 UTC
+heartbeat: 2026-12-26 00:05 UTC
 by: DPxuiAUi
-outputs: claude/app-order-again bd03b5c23
+outputs: claude/app-order-again fecec160c, PR 944
 
 ## Plan
 
@@ -21,3 +21,14 @@ Decided by the brief: one page, `docs/app/README.md` rewritten in place, form A 
 2026-12-25 23:52 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: draft PR 944 into `claude/app-docs-gather`, `claude/app-order-again` `fecec160c`; nothing merged, nothing run (a docs row).
+`docs/app/README.md` is rewritten for the owner. It opens with the 12-25 rules: our own transport is the point of an app, and the page that dials for itself is the baseline. Then come A (the page kept whole over our transport, its link by its total), C and B, Android, the iPhone and computers apart, what closes, the measurement for each open choice (S23 evening A, B3, the iPhone cell, a third interleaved port run), five owner choices and plain words (25 lines).
+The link on Android: the loopback socket is 0.96–1.02 × the page's own WebTransport over a session. The port is on the bar, not settled. Shared memory is over the bar, though it saves copies. Measured on one emulator, ratios only.
+iPhone: no way tried skips the page's main thread (simulators).
+Android, weighed again after PR 873: the page's added wait at a Wi-Fi loss fell from 1121–1134 ms to 208–290 ms. Our transport gains 0.05–0.12 s over it, except when a session is kept dead, which PR 921 (review owed) addresses. Emulator, behaviour only.
+Corrected in place: `decision.md` (the Android gain, the order, the borrowed iPhone), `routes-without-a-link.md` §6, `routes-by-channel.md` §3, `features-native-routes.md`, `iphone-by-the-minute.md`, and `page-kept-whole.md`'s carrier path. The line docs `app.md` and `native.md` are back under 12 288 bytes after the merges.
+Merged in: 11 needs' branches. Not merged, because their lab code conflicts: `claude/under-page-whole` and `claude/ring-fewer-notices`, linked on their branches.
+Not taken in (named on the page): the in-flight rows, and the reviews and fixes still owed.
+Gate: `--quick --no-browser` stops at prerequisites here (no WASM build), so CI has not run. The size step and the comment budget pass. `check_links.py` leaves 2 failures from the base and 2 owned by the proxy page's queued gate fix; the personal-path failure is that fix's too.
+Owner: the five choices in README §The owner's choices: whether to build at all; how an iPhone is reached; an alpha API; the dial at Wi-Fi's return; Arm's SIMD port for C.
