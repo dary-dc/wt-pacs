@@ -15,6 +15,8 @@ use tokio::task::JoinHandle;
 
 /// Frames read from the wire and not yet decoded: past it the stream's reader waits, so a fill lasts its decodes.
 const HELD_UNREAD: usize = 8;
+/// The wait before dialling again after a session that landed no frame, a failed dial included.
+const REDIAL_WAIT: Duration = Duration::from_secs(1);
 
 enum Ask {
     View(u32),
@@ -318,14 +320,14 @@ async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedR
     let mut exact_pending: HashSet<u32> = HashSet::new();
     let mut view_dial: Option<JoinHandle<Result<Session>>> = None;
     let mut exact_dial: Option<JoinHandle<Result<Session>>> = None;
-    // A session that fails its first asks is a failed dial: the next waits, so a server that accepts and closes is not dialled in a spin.
-    let mut view_wait = Duration::ZERO;
+    // Zero again only once a frame lands or the network changes: a server that accepts and closes is not dialled in a spin.
+    let (mut view_wait, mut exact_wait) = (Duration::ZERO, Duration::ZERO);
     loop {
         if vs.is_none() && view_dial.is_none() && (owed() || !pending.is_empty()) {
             view_dial = Some(dial_aside(&view.0, view.1, view_wait));
         }
         if let (None, None, Some(((url, cert, _), ..)), false) = (&es, &exact_dial, &exact_series, exact_pending.is_empty()) {
-            exact_dial = Some(dial_aside(url, *cert, Duration::ZERO));
+            exact_dial = Some(dial_aside(url, *cert, exact_wait));
         }
         tokio::select! {
             dialled = async { view_dial.as_mut().unwrap().await }, if view_dial.is_some() => {
@@ -341,9 +343,13 @@ async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedR
                     }?;
                     anyhow::Ok(s)
                 }.await;
-                (vs, view_wait) = match opened {
-                    Ok(s) => (Some(s), Duration::ZERO),
-                    Err(e) => (None, (note(format!("view dial failed: {e:#}")), Duration::from_secs(1)).1),
+                view_wait = REDIAL_WAIT;
+                vs = match opened {
+                    Ok(s) => Some(s),
+                    Err(e) => {
+                        note(format!("view dial failed: {e:#}"));
+                        None
+                    }
                 };
             }
             dialled = async { exact_dial.as_mut().unwrap().await }, if exact_dial.is_some() => {
@@ -354,6 +360,7 @@ async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedR
                     ask_all(&mut s, exact_pending.iter().copied()).await?;
                     anyhow::Ok(s)
                 }.await;
+                exact_wait = REDIAL_WAIT;
                 match opened {
                     Ok(s) => es = Some(s),
                     Err(e) => {
@@ -391,7 +398,7 @@ async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedR
                     for d in [view_dial.take(), exact_dial.take()].into_iter().flatten() {
                         d.abort();
                     }
-                    view_wait = Duration::ZERO;
+                    (view_wait, exact_wait) = (Duration::ZERO, Duration::ZERO);
                     if let Some(s) = vs.take() {
                         s.close();
                         note("view ended: the network changed".into());
@@ -409,6 +416,7 @@ async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedR
                     let mut h = held.lock().unwrap();
                     let i = index as usize;
                     pending.remove(&index);
+                    view_wait = Duration::ZERO;
                     h.wire_bytes[i] = body.len() as u64;
                     h.landed.push((at, index));
                     match decoded {
@@ -437,6 +445,7 @@ async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedR
                     let (_, d, dig) = exact_series.as_mut().unwrap();
                     let i = index as usize;
                     exact_pending.remove(&index);
+                    exact_wait = Duration::ZERO;
                     let decoded = d.decode(&body);
                     let mut h = held.lock().unwrap();
                     match decoded.map(|s| (exact(&s, dig.as_ref().and_then(|d| d.get(i).copied())), s)) {
