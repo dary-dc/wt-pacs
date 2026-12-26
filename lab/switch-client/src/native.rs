@@ -68,7 +68,6 @@ pub async fn run(args: &Args, mut rows: Rows, mut signals: UnboundedReceiver<Sig
                 }
                 Outcome::Event(Event::Refused { frame, reason }) => rows.row(Instant::now(), "refused", Some(frame), None, &reason),
                 Outcome::DialFailed { conn, error } => rows.row(Instant::now(), "error", None, None, &format!("conn={conn} dial: {error}")),
-                Outcome::GaveUp(frames) => rows.row(Instant::now(), "gave_up", None, None, &format!("{frames:?}")),
             },
             Some(r) = read.recv() => {
                 if !frames.has(r.frame) {

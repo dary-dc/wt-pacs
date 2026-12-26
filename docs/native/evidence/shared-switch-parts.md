@@ -23,7 +23,7 @@ The seven are the plain reconnect (*SC* §4: "plain reconnect parts 7"). Where e
 | --- | --- | --- |
 | the system's signal | `netlink.rs` (rtnetlink, Linux and Android) | moved whole |
 | the socket bound to its network | `path.rs` (`android_setsocknetwork`; a failed send reported) | moved whole |
-| the dial off the event loop, with its retries | `transport.rs` `Dialer` (one configuration, a session on a given endpoint); `redial.rs` spawns each dial; the tries as the browser's (§6, *corrected 2026-12-24*) | the spawned dial from make-before-break; the tries are the browser's (`docs/ARCHITECTURE.md` §Re-dial and re-issue), new here |
+| the dial off the event loop, with its retries | `transport.rs` `Dialer` (one configuration, a session on a given endpoint); `redial.rs` spawns each dial; the re-dials as the browser's (§6, *corrected 2026-12-24 and 2026-12-26*) | the spawned dial from make-before-break; the tries are the browser's (`docs/ARCHITECTURE.md` §Re-dial and re-issue), new here |
 | asks re-asked on a new connection | `redial.rs` `re_asks` | the plain reconnect's |
 | the silence rule, a dial with the old dropped | `redial.rs`, 3 s by default, counted only while a session is up | the stall trigger's |
 | the return check | `redial.rs` `returned`, `stale`, `boot_clock` (`CLOCK_BOOTTIME`) | new here: no lab code had it |
@@ -119,6 +119,19 @@ and re-issue). A network change no longer restarts the count, which is the brows
 Held by five loopback tests in `redial.rs`, 17 of 17 mutants of `redial.rs` and `transport.rs` killed. The trial's cells
 are not rerun: in all 84 native runs every dial succeeded on the OS's word with nothing failed, a path this change leaves
 as it was (one try spent, the 5 s deadline, no retry), and §4 holds.
+
+*Corrected 2026-12-26:* the six tries are gone. Once they were spent, `dial` failed every owed frame, which at a silent
+Wi-Fi with mobile data up is the page's defect ([`reconnect-after-a-loss.md`](reconnect-after-a-loss.md) §9;
+`docs/client/evidence/a-frame-lost-in-an-outage.md` §Owed past the re-dials). Now what is owed is dialled for until it
+arrives or is refused; `redial` starts a re-dial on the default network no sooner than 1 s after the last began, until a
+frame arrives, and the system's word (`moved`) dials at once. *By reading:* `retry_at` spaced only a failed dial or bind;
+a session closing before a frame (`closed`), a failed write and a failed send re-dialled at once, bounded until then only
+by the count, so the spacing is needed, as the page found. *Shown by test only, no emulator run:* twelve refused dials
+fail no ask and the dial that opens answers an ask and a fill's run; eight silent accepted sessions re-dialled at least
+1 s apart, the ask answered on the ninth; the spacing waived by a frame and by the system's word. Three mutants killed
+(the failure path restored, the spacing removed, its reset at a frame removed). On a network that is truly dead the
+reader's frames stay pending and a re-dial starts each second, each within its deadline; nothing in `redial.rs` ends that
+wait, the caller's own limit does (the switch client's 120 s).
 
 ## 7. The lab suite's slow-link test (*measured*, 2026-12-24)
 
