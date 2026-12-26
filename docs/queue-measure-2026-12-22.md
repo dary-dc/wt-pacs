@@ -250,6 +250,8 @@ Starter woken: 2026-12-26 17:05 UTC (a push that changes this line starts the re
 | IOS-SHELL-SERVER-LOST-REVIEW (appended by APP-CLIENT-WITHOUT-WEBTRANSPORT, 12-26) | 12-26 10:00 | IOS-SHELL-SERVER-LOST done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows | 12-29 20:00 |
 | RELAY-MISS-REMEMBERED (appended by IOS-SHELL-SERVER-LOST, 12-26: one QUIC handshake over 1 s sends every later session of the relay to TCP for the network's life) | 12-26 15:00 | APP-RELAY-ONE-ENDPOINT done | `claude/relay-miss-remembered` from `claude/app-studies-gather`, a draft PR into it | 12-29 20:00 |
 | RELAY-MISS-REMEMBERED-REVIEW (appended by IOS-SHELL-SERVER-LOST, 12-26) | 12-26 15:00 | RELAY-MISS-REMEMBERED done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows | 12-29 20:00 |
+| RELAY-MISS-REMEMBERED-FIX (appended by RELAY-MISS-REMEMBERED-REVIEW, 12-26: B1, the session that missed dials no QUIC beside it) | 12-26 17:20 | RELAY-MISS-REMEMBERED-REVIEW done | the brief; draft PR into `claude/app-studies-gather` | 12-29 20:00 |
+| RELAY-MISS-REMEMBERED-FIX-REVIEW (appended by RELAY-MISS-REMEMBERED-REVIEW, 12-26) | 12-26 17:20 | RELAY-MISS-REMEMBERED-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows | 12-29 23:00 |
 | PAGE-WHOLE-RETURN-FIX (appended by PAGE-WHOLE-ANDROID-TRIAL, 12-26: after 60 s in the background the relay's QUIC had died while the app was frozen, and the reader's first ask paid the re-dial, 1.5 to 2.1 s against 0.16 to 0.47 s) | 12-26 06:30 | PAGE-WHOLE-IN-BACKGROUND done | `claude/page-whole-android`, a commit on PR 966; the workflow's background visit | 12-29 20:00 |
 | PAGE-WHOLE-RETURN-FIX-REVIEW (appended by PAGE-WHOLE-ANDROID-TRIAL, 12-26) | 12-26 06:30 | PAGE-WHOLE-RETURN-FIX done | blind, §Reviews; not merged | 12-29 23:00 |
 | PAGE-WHOLE-RETURN-READY (appended by PAGE-WHOLE-RETURN-FIX, 12-26: the fix removed the failed ask but not the wait, 1534 against 1512 ms median; the wait is the new connection) | 12-26 08:45 | — | `claude/page-whole-android`, a commit on PR 966; the workflow's `[return]` run | 12-29 20:00 |
@@ -11444,6 +11446,26 @@ client.
 
 Blind, §Reviews: the rule against the browser's, the new check fails on the parent, the mutants, a reader moved to TCP
 for no reason and how they come back. Ends "ready to merge: branch, commit" or fix rows.
+
+### RELAY-MISS-REMEMBERED-FIX (appended by RELAY-MISS-REMEMBERED-REVIEW, 2026-12-26)
+
+*Found* (*derived* from the code, `docs/queue/RELAY-MISS-REMEMBERED-REVIEW/findings.md` B1): `downloader.js`'s
+`dialEither` probes beside the page whose own dial just fell back (`if (first && overWebSocket) void probe(...)` after
+the catch); the relay's `probe` runs only for a session the memory sent, so a reader moved to TCP by one slow handshake
+spends two sessions on TCP, not one. *Plan*, simplest first, on `claude/relay-miss-remembered` (`b8d46921c`, PR 1003):
+(a) the same rule for both: spawn the probe whenever the session goes over TCP with the network in the memory (after
+the miss's `insert` too), ideally one spawn where both paths meet rather than two; run through `relay_checks.sh` here
+it keeps 12 of 12. (b) keep the relay's rule and correct the page's three claims of parity with the cost of one more
+session. Ruled out: (b) unless (a) cannot be checked. *Checked by:* a new check that fails on `b8d46921c`: a reader whose
+dial misses for a reason that ends with the miss comes back on the next session (for instance the UDP rule removed as
+the relay logs the miss; mind m1: quinn's first Initial retransmit at about the 1 s deadline, so the probe's first
+packet must leave after the rule is gone); the existing twelve kept; the new check mutated; the page's table and its two
+named differences corrected; m1 and m3 answered or left as minors; `scripts/gate.sh` named.
+
+### RELAY-MISS-REMEMBERED-FIX-REVIEW (appended by RELAY-MISS-REMEMBERED-REVIEW, 2026-12-26)
+
+Blind, §Reviews: the rule against `dialEither`'s, the new check fails on `b8d46921c` and is not timing-bound, the
+mutants, nothing else moved. Ends "ready to merge: branch, commit" or fix rows.
 
 ### PAGE-WHOLE-RETURN-FIX (appended by PAGE-WHOLE-ANDROID-TRIAL, 2026-12-26)
 
