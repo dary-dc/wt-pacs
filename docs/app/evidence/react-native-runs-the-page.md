@@ -366,7 +366,10 @@ x86_64 image under SwiftShader's Vulkan; an iPhone 11 simulator on iOS 26.2, Xco
 counted runs). The server's log shows each session ending idle by timeout after the fill, about 32 s apart, and the
 next one asking the whole series again: `client/native`'s `sessions` dials again with the view's last want, which the
 page's store does not resend as frames arrive. The trial's core now drops what it holds from that want
-(`e0e8a17df`; its run below), and the fix where it belongs, in `sessions`, is queued.
+(`e0e8a17df`), and the fix where it belongs, in `sessions`, is queued. Run 52024681096 at `e0e8a17df`, both systems,
+two launches each ([rows](react-native-runs-the-page/run-52024681096-e0e8a17df/)): **56 deliveries for 56 frames**
+in every counted run, 71.1 MB received by Android's hold for the 67.8 MB series (1.05×), and every check and mutant as
+in the table.
 
 **What the build corrected** (each a change from §1 to §10, *measured* by the build or the run):
 
