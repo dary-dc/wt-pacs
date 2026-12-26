@@ -689,7 +689,7 @@ function mayHaveMoved() {
 /** When the last re-dial started; none since a frame arrived. */
 let redialledAt = -Infinity;
 
-/** A new session, then exactly what the records still owe, dialled for until it comes: docs/ARCHITECTURE.md §Re-dial and re-issue. `idle` dials `tries` times even when nothing is owed. */
+/** A new session, then exactly what the records still owe (nothing that arrived is asked twice), dialled for until it comes: docs/ARCHITECTURE.md §Re-dial and re-issue. `idle` dials `tries` times even when nothing is owed. */
 async function resume(idle) {
   clearTimeout(stall);
   retire();
