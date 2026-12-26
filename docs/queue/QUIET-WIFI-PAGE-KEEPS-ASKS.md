@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 08:03 UTC
-heartbeat: 2026-12-26 09:53 UTC
+heartbeat: 2026-12-26 09:54 UTC
 by: mJmBeJp9
-outputs: claude/quiet-wifi-page-keeps-asks 9416ca18a, PR 979
+outputs: claude/quiet-wifi-page-keeps-asks, c63ecd139, PR 979
 
 ## Resume
 
@@ -18,3 +18,12 @@ outputs: claude/quiet-wifi-page-keeps-asks 9416ca18a, PR 979
 2026-12-26 08:03 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. `claude/quiet-wifi-page-keeps-asks` at `c63ecd139` has draft PR 979 into `claude/release-v0`. In `downloader.js` `resume`, frames owed are now dialled for until they come and are never failed by the re-dials. Dials start `redialMs` apart until a frame arrives. `tries` now bounds only a first dial and an idle re-dial. The failure path and `redials` are removed (option 2; option 1 had nothing to wake a fill at a silent Wi-Fi).
+Tests: dials failing for 15× `redialMs` with an ask and a fill owed, all arrive. It fails with the failure path restored. Two spacing tests each fail on their own mutant.
+Rerun (measured): run 51922837107 at `9416ca18a`, protocol pre-registered at `85aae7fb3`, `silent` kind, page arm, release against fix, interleaved, 15 rounds. With the fix 0 of 25 tries failed; with the release 16 of 26 (10 of 13 fills, 6 of 13 reads). 10 of 60 tries void. Fix waits 17.5–23.3 s at a 20 s drop. Section: `docs/client/evidence/a-frame-lost-in-an-outage.md` §Owed past the re-dials.
+Fixtures: Android 16 emulator, WebView 162, one GitHub runner, the lab's page, 60 × 607 232 B at 20 Mbit/s. Behaviour only, no phone time; host CPU not read.
+By reading, `client/native/src/redial.rs` (`claude/reconnect-move-by-case`) fails its asks the same way (`GaveUp` at `TRIES`). It is not in this base, so QUIET-WIFI-NATIVE-KEEPS-ASKS and its review are appended.
+Gate: `scripts/gate.sh` stops at its prerequisites here (no WASM client, no wasm-pack); log in `docs/queue/QUIET-WIFI-PAGE-KEEPS-ASKS/gate.log`. Every client node test, the comment budget and the link check pass (3 links unresolved, all outside this change). CI did not run on the PR.
+For the owner, in plain words: at a Wi-Fi that goes quiet while mobile data is up, the page used to give up after six tries and drop the images it was fetching. Now it keeps trying until a network works, and it lost nothing in 25 tries. On a network that never returns, it waits and keeps trying until the reader leaves.
+Owner decision (structural, proposed, not built): the viewer's 1 s re-want of a `lost` frame now serves only a command's own failed dial. Making that dial wait in the same way would remove the `lost` flag and the re-want entirely.
