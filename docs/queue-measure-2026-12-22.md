@@ -51,8 +51,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | NATIVE-LIBS-16K-PAGES-REVIEW | 12-25 20:30 | NATIVE-LIBS-16K-PAGES done | blind, §Reviews; not merged | 12-29 12:00 |
 | NATIVE-CLIENT-LONG-READ-REVIEW | 12-25 21:20 | NATIVE-CLIENT-LONG-READ done | blind, §Reviews; not merged | 12-29 20:00 |
 | PAGE-DIALS-AT-CHANGE-REVIEW | 12-25 16:40 | PAGE-DIALS-AT-CHANGE done | blind, §Reviews; not merged | 12-29 20:00 |
-| PAGE-DIALS-AT-CHANGE-FIX (appended by PAGE-DIALS-AT-CHANGE-REVIEW, 12-26: B1 a lab cell still passes `change=`, B2 the recycle path left with no caller at the release's tip) | 12-26 10:40 | PAGE-DIALS-AT-CHANGE-REVIEW done | on `claude/page-dials-at-change`, PR 921 updated | 12-29 20:00 |
-| PAGE-DIALS-AT-CHANGE-FIX-REVIEW | 12-26 10:40 | PAGE-DIALS-AT-CHANGE-FIX done | blind, §Reviews; not merged | 12-29 23:00 |
+| PAGE-DIALS-AT-CHANGE-FIX (appended by PAGE-DIALS-AT-CHANGE-REVIEW, 12-26: B1 a lab cell still passes `change=`, B2 the recycle path left with no caller at the release's tip) | 12-26 10:14 | PAGE-DIALS-AT-CHANGE-REVIEW done | on `claude/page-dials-at-change`, PR 921 updated | 12-29 20:00 |
+| PAGE-DIALS-AT-CHANGE-FIX-REVIEW | 12-26 10:14 | PAGE-DIALS-AT-CHANGE-FIX done | blind, §Reviews; not merged | 12-29 23:00 |
 | NATIVE-GAIN-ANDROID-FIX-REVIEW | 12-25 17:40 | NATIVE-GAIN-ANDROID-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | NATIVE-CHANGE-ON-APPLE-SEND-ERROR-REVIEW | 12-25 19:00 | NATIVE-CHANGE-ON-APPLE-SEND-ERROR done | blind, §Reviews; not merged | 12-29 23:00 |
 | FEATURES-NATIVE-ROUTES-FIX-REVIEW | 12-25 18:00 | FEATURES-NATIVE-ROUTES-FIX done | blind, §Reviews; PR 888, not merged | 12-29 20:00 |
