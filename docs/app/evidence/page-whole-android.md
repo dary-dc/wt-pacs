@@ -121,6 +121,15 @@ interleaved on that runner; none is a phone's time.
 | Wi-Fi lost with mobile up, then back | slice 20 painted after the loss (156, 208, 258 ms from the ask), slice 40 after Wi-Fi's return (465, 355, 306 ms), 3 of 3 | the relay's log: each change ended the page's session ("the network changed") and the page re-dialled: three sessions a visit |
 | background 60 s, then the middle slice | painted, 3 of 3, but at 1544, 2126, 2073 ms from the ask, against 156 to 465 ms for the change visits' asks | the relay's QUIC ended by its idle timeout while the app was frozen (`connection lost: timed out`), read only when the page's ask failed on it; the page then re-dialled |
 
+**The app's mutants** (run 51908043342 at `391cd450b`, one round, the counted run's own mutant steps having failed to
+start: the last server still held its port, and the first edit was left in for the second; fixed, nothing else
+changed; rows `lab/page-whole/rows/mutants-51908043342/`). The cookie never set: the page's load answered 403 and the
+check timed out with nothing drawn, so the cookie is what lets the page in. The network callback not registered: slices
+20 and 40 still painted (100 and 317 ms) on the visit's one relay session, never re-dialled. On this emulator noticing
+changes nothing visible: its Wi-Fi and its radio leave through one NAT to the runner, so the server sees no new path,
+and the relay's unbound socket follows the new default route. What noticing gives on a phone, where the address
+changes, is the S23's to show.
+
 **Isolation was not shown.** `crossOriginIsolated` was false on every visit: this WebView did not give the allowlist's
 isolation (the `link-ring-lean` workflow installs a Chromium snapshot for it). The product starts without it
 (`client/transport/consumer.test.mjs` `aPageNotIsolatedStarts`), which is what ran here.
