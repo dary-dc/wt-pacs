@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-25 (the app's pages gathered onto the release in one merge, `claude/app-docs-gather`; the iPhone's leanest link on `claude/link-iphone-lean`; the viewer's scroll hold on `claude/viewer-scroll-hold-fix`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-26 (the app's pages gathered onto the release in one merge, `claude/app-docs-gather`; the iPhone's leanest link on `claude/link-iphone-lean`; the viewer's scroll hold on `claude/viewer-scroll-hold-fix`; the workers' port on `claude/worker-port-wait-ios`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -55,8 +55,11 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
 * **What holds the viewer's main thread in a scroll on iOS** (2026-12-25): [`../app/evidence/viewer-scroll-hold.md`](../app/evidence/viewer-scroll-hold.md),
   three iOS 26 simulators, behaviour only, workflow `viewer-scroll-hold`, run 51860602448: the earlier hold was the probe's
   message channel (0.02–0.67 on an empty page); the viewer holds 0.04–0.12, its code at most 2.4 %; nothing removed;
-  `claude/viewer-scroll-hold-fix` (from `claude/release-v0`, PR 923's branch merged in); PR 928. Owed: whether our two
-  workers' channel waits the same way per frame (queued).
+  `claude/viewer-scroll-hold-fix` (from `claude/release-v0`, PR 923's branch merged in); PR 928.
+* **Does a port between our two workers wait on iOS** (2026-12-26): [`../app/evidence/worker-port-wait-ios.md`](../app/evidence/worker-port-wait-ios.md),
+  three iOS 26 simulators, behaviour only, workflow `worker-port-wait-ios`, run 51876902973: the port slower than a relay
+  through the page in all 36 pairs, by 0.3–1.3 ms a turn, within its noise for frames; nothing changed;
+  `claude/worker-port-wait-ios` (from `claude/viewer-scroll-hold-fix`); a draft PR into that branch.
 * **The viewer in a Tauri app** (2026-12-25): [`../native/evidence/viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md)
   §Where the start stops, workflow `app-shell-tauri-arm`; PR 847.
 * **Not gathered:** `claude/paint-under-page-android` and `claude/webview-fetch-fill-cell` (their pages rest on client and
