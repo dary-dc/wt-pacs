@@ -1,5 +1,6 @@
 //! What to serve next, decided without I/O. `docs/adr/disk-access.md`.
 
+use crate::transport::open_frames::OpenFrames;
 use anyhow::Result;
 use std::collections::VecDeque;
 
@@ -14,6 +15,8 @@ pub enum Command {
     EndStream,
     EndSession,
     Failed(anyhow::Error),
+    /// The page's list: inclusive ranges walked in order, replacing the last. `docs/WIRE.md` §The list
+    Want(Vec<[u32; 2]>),
 }
 
 /// The next thing to do. Decided without I/O, so it is tested with a `Vec`.
@@ -57,6 +60,10 @@ pub struct Planner {
     fill: Option<Fill>,
     frames: u32,
     exact_from: Option<u32>,
+    /// The list's ranges not yet walked; the front one's first end is the next frame.
+    walk: VecDeque<[u32; 2]>,
+    listed: bool,
+    open: OpenFrames,
 }
 
 impl Planner {
@@ -66,7 +73,20 @@ impl Planner {
             fill: None,
             frames,
             exact_from: None,
+            walk: VecDeque::new(),
+            listed: false,
+            open: OpenFrames::default(),
         }
+    }
+
+    /// The walk passes over the frames `open` holds, as the link keeps them.
+    pub fn skipping(self, open: OpenFrames) -> Self {
+        Self { open, ..self }
+    }
+
+    /// Whether the page has sent a list: from then on a frame is begun only under the bound. `docs/WIRE.md` §The list
+    pub fn listed(&self) -> bool {
+        self.listed
     }
 
     /// Entries `n..` are the exact file's: an ask for one keeps the fill, and a fill covers entries under `n` only.
@@ -100,6 +120,9 @@ impl Planner {
                 if let Some(step) = self.fill_step() {
                     return Ok(step);
                 }
+                if let Some(step) = self.walk_step() {
+                    return Ok(step);
+                }
             }
             let Some(ask) = self.in_hand.pop_front() else { return Ok(Step::Wait) };
             if !self.keeps_the_fill(&ask) {
@@ -109,6 +132,11 @@ impl Planner {
                 Command::EndSession => return Ok(Step::End),
                 Command::Failed(err) => return Err(err),
                 Command::EndStream => continue,
+                Command::Want(order) => {
+                    self.open.forget_delivered();
+                    self.listed = true;
+                    self.walk = order.into();
+                }
                 Command::Fill { from, to } => match fill_range(from, to, self.exact_from.unwrap_or(self.frames)) {
                     Ok((frame, to)) => self.fill = Some(Fill::new(frame, to)),
                     Err(reason) => return Ok(Step::Refuse { frame: from, reason }),
@@ -147,6 +175,29 @@ impl Planner {
         }
         Some(Step::Serve { frame, next: Next::Fill { after, first } })
     }
+
+    /// The walk's next frame, naming those after it; a range reaching past the series is refused whole.
+    fn walk_step(&mut self) -> Option<Step> {
+        loop {
+            let [from, to] = self.walk.pop_front()?;
+            if from.max(to) >= self.frames {
+                let reason = format!("want {from}..={to} outside the series ({})", self.frames);
+                return Some(Step::Refuse { frame: from.max(to), reason });
+            }
+            if from != to {
+                self.walk.push_front([if from < to { from + 1 } else { from - 1 }, to]);
+            }
+            if self.open.contains(from) || self.open.delivered(from) {
+                continue;
+            }
+            let next = self.walk.iter().flat_map(|&[a, b]| range(a, b)).filter(|&f| !self.open.contains(f)).take(ASKS_AHEAD - 1).collect();
+            return Some(Step::Serve { frame: from, next: Next::Tiles(next) });
+        }
+    }
+}
+
+fn range(a: u32, b: u32) -> Box<dyn Iterator<Item = u32>> {
+    if a <= b { Box::new(a..=b) } else { Box::new((b..=a).rev()) }
 }
 
 pub fn frame_in_range(frame: u32, frames: u32) -> Result<(), String> {

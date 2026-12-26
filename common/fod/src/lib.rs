@@ -18,6 +18,12 @@ pub enum FodMsg {
         to: u32,
     },
     EndStream,
+    /// The page's list: inclusive ranges in the order wanted, each frame once; replaces the last. `docs/WIRE.md` §The list
+    Want {
+        order: Vec<[u32; 2]>,
+    },
+    /// Server to page, once, on a WebTransport session: this server takes `want`, the page may send it.
+    List,
     FrameError {
         frame_index: u32,
         #[serde(default)]
@@ -25,7 +31,7 @@ pub enum FodMsg {
     },
 }
 
-/// Largest FoD message either side will read; a client's longest is 56 B. `docs/WIRE.md` §FoD messages
+/// Largest FoD message either side will read; a client's longest is a `want`, 17 B a range or less. `docs/WIRE.md` §FoD messages
 pub const MAX_FOD_LEN: usize = 64 * 1024;
 
 /// The wire-supplied length is checked before a single byte is allocated for it.
@@ -78,6 +84,15 @@ pub fn address_with_ask(address: &str, from: u32, to: u32) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The list's two messages on the wire: ranges as two-number arrays, and the server's word with no body.
+    #[test]
+    fn want_is_its_ranges_as_pairs_and_list_a_bare_op() {
+        let msg = FodMsg::Want { order: vec![[3, 1], [4, 9]] };
+        assert_eq!(&encode_fod_msg(&msg).unwrap()[4..], br#"{"op":"want","order":[[3,1],[4,9]]}"#);
+        assert_eq!(&encode_fod_msg(&FodMsg::List).unwrap()[4..], br#"{"op":"list"}"#);
+        assert_eq!(decode_fod_body(br#"{"op":"list"}"#).unwrap(), FodMsg::List);
+    }
 
     #[test]
     fn fod_len_zero_and_huge_are_refused_before_allocation() {

@@ -35,6 +35,11 @@ pub(crate) trait FramePipeline: Send {
 
     /// However the session ended. `Link::finish`.
     async fn finish(&mut self);
+
+    /// How long before the next frame may be begun under the list's bound; `None` now. `Link::begin_after`.
+    fn begin_after(&self) -> Option<std::time::Duration> {
+        None
+    }
 }
 
 pub(crate) struct ProductPipeline {
@@ -60,6 +65,10 @@ struct ExactFile {
 }
 
 impl ProductPipeline {
+    pub(crate) fn open_frames(&self) -> crate::transport::open_frames::OpenFrames {
+        self.link.open_frames()
+    }
+
     pub(crate) fn new(store: Arc<FrameStore>, link: Link, mode: ReadMode) -> Self {
         Self {
             store,
@@ -144,6 +153,10 @@ impl FramePipeline for ProductPipeline {
 
     async fn finish(&mut self) {
         self.link.finish().await;
+    }
+
+    fn begin_after(&self) -> Option<std::time::Duration> {
+        self.link.begin_after()
     }
 }
 
@@ -259,6 +272,10 @@ impl<P: FramePipeline> FramePipeline for RecordedPipeline<P> {
 
     async fn finish(&mut self) {
         self.inner.finish().await;
+    }
+
+    fn begin_after(&self) -> Option<std::time::Duration> {
+        self.inner.begin_after()
     }
 }
 

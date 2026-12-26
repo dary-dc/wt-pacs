@@ -1,6 +1,7 @@
 //! Everything a session writes — frames and refusals — through one owner per transport; the
 //! codestream handed to quinn whole and uncopied. `docs/adr/disk-access.md`.
 
+use crate::transport::open_frames::OpenFrames;
 use crate::transport::websocket::WsWriter;
 use crate::transport::wire::{write_fod_msg, QuicStream};
 #[cfg(feature = "lab-levers")]
@@ -52,6 +53,7 @@ pub(crate) struct Media {
     /// Entries from here are the exact file's, asked in a band of their own. `docs/client/evidence/exact-frames-as-further-indexes.md`
     exact_from: Option<u32>,
     exacts: u32,
+    open: OpenFrames,
 }
 
 /// The opening ask is served before the client opens control, so its stream may still be coming.
@@ -82,6 +84,27 @@ impl Link {
 
     /// `body` is the whole codestream in the reader's own buffer; quinn keeps it until the
     /// peer acknowledges it and the pool gets it back. `media/frame_pool.rs`.
+    /// The frames written and not yet acknowledged whole; a WebSocket's are never open.
+    pub(crate) fn open_frames(&self) -> OpenFrames {
+        match self {
+            Self::Quic { media, .. } => media.open.clone(),
+            _ => OpenFrames::default(),
+        }
+    }
+
+    /// How long before the next frame may be begun under the list's bound, `None` now; a WebSocket has no reading of
+    /// its unsent bytes, so it is never held. `docs/WIRE.md` §The list
+    pub(crate) fn begin_after(&self) -> Option<Duration> {
+        match self {
+            // A closed connection never sends its unsent bytes: the loop goes on to read its end.
+            Self::Quic { connection, .. } if connection.quic().close_reason().is_none() => {
+                let quic = connection.quic();
+                begin_after(quic.unsent_stream_bytes(), quic.stats().path.cwnd)
+            }
+            _ => None,
+        }
+    }
+
     pub(crate) async fn send_frame(&mut self, idx: u32, body: Bytes, ask: bool) -> Result<()> {
         let head = Bytes::copy_from_slice(&frame_head(idx, body.len() as u32));
         match self {
@@ -158,14 +181,21 @@ impl Media {
             return Ok(());
         }
         // A stop on a frame's stream declines that frame alone; quinn has reset the stream. `docs/WIRE.md` §FoD messages.
+        self.open.start(idx);
+        let open = self.open.clone();
+        let rtt = connection.quic().rtt();
         let stopped = write_frame(uni.quic(), head, body).await?;
         if let Some(code) = stopped {
             debug!(%code, "frame's stream stopped by the peer");
+            open.stop(idx);
             return Ok(());
         }
         self.acks.spawn(async move {
             let _ = uni.quic().finish();
-            let _ = uni.quic().stopped().await;
+            match uni.quic().stopped().await {
+                Ok(None) => open.deliver(idx, rtt),
+                _ => open.stop(idx),
+            }
         });
         while self.acks.try_join_next().is_some() {}
         Ok(())
@@ -242,6 +272,12 @@ fn take_exact_priority(exacts: &mut u32) -> i32 {
     p
 }
 
+/// `None` begins the next frame now; else 1 ms, after which the bound is read again: a wait timed from a cwnd read once
+/// overslept when cwnd grew back after a loss. `docs/WIRE.md` §The list
+fn begin_after(unsent: u64, cwnd: u64) -> Option<Duration> {
+    (unsent >= cwnd).then_some(Duration::from_millis(1))
+}
+
 /// The peer's stop code, if it stopped this stream.
 async fn write_frame(uni: &mut quinn::SendStream, head: Bytes, body: Bytes) -> Result<Option<quinn::VarInt>> {
     match uni.write_all_chunks(&mut [head, body]).await {
@@ -279,6 +315,17 @@ pub(crate) mod written {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Under the list a frame is begun only while the unsent bytes are under cwnd; at or over it the bound is read again
+    /// within 1 ms, however far over: a wait timed once oversleeps when cwnd grows meanwhile. Mutant: `>=` as `>`.
+    #[test]
+    fn a_frame_waits_while_the_unsent_bytes_reach_the_congestion_window() {
+        let ms = Duration::from_millis(1);
+        assert_eq!(begin_after(0, 100_000), None);
+        assert_eq!(begin_after(99_999, 100_000), None);
+        assert_eq!(begin_after(100_000, 100_000), Some(ms));
+        assert_eq!(begin_after(2_150_000, 42_000), Some(ms));
+    }
 
     /// A refusal in a session whose control stream never came returns once the session has
     /// closed, rather than waiting for a stream that cannot arrive.

@@ -12,7 +12,7 @@ use crate::transport::tuning::TransportTuning;
 use crate::transport::origin::{parse_origin, Origins};
 use crate::transport::reports::Reports;
 use crate::transport::{banner, websocket};
-use crate::transport::wire::{read_fod_msg, QuicStream};
+use crate::transport::wire::{read_fod_msg, write_fod_msg, QuicStream};
 use anyhow::{Context, Result};
 use fod::FodMsg;
 use std::future::Future;
@@ -72,6 +72,10 @@ pub struct ServeConfig {
     /// A page origin admitted, `scheme://host[:port]`; repeatable. None: a page on the host it dials. docs/WIRE.md
     #[arg(long = "allow-origin", value_name = "ORIGIN", value_parser = parse_origin)]
     pub allow_origins: Vec<String>,
+    /// Every WebTransport session is told at its accept that the server takes the page's list, so a page without
+    /// `?list=` sends it; off, only a page dialling with `list=1` is told. docs/WIRE.md §The list
+    #[arg(long, default_value_t = false)]
+    pub list_default: bool,
     #[cfg(feature = "lab-levers")]
     #[command(flatten)]
     pub lab: LabLevers,
@@ -212,6 +216,7 @@ pub(super) struct Sessions {
     pub(super) origins: Origins,
     pub(super) reports: Option<Reports>,
     pub(super) websocket_behind_proxy: bool,
+    list_default: bool,
     #[cfg(feature = "lab-levers")]
     pub(super) lab: SessionLevers,
     #[cfg(feature = "telemetry")]
@@ -232,6 +237,7 @@ impl Sessions {
             origins: Origins::new(&config.allow_origins),
             reports: config.reports.clone().map(Reports::new),
             websocket_behind_proxy: config.websocket_behind_proxy,
+            list_default: config.list_default,
             #[cfg(feature = "lab-levers")]
             lab: SessionLevers::default(),
             #[cfg(feature = "telemetry")]
@@ -295,7 +301,7 @@ impl Sessions {
             tx.send(ask).await.ok();
         }
         let reader = tokio::spawn(read(tx));
-        let plan = self.planner(&product);
+        let plan = self.planner(&product).skipping(product.open_frames());
         #[cfg(feature = "telemetry")]
         let result = match (self.taps)() {
             Some(tap) => drive(&mut RecordedPipeline::new(product, tap), &mut asks, plan).await,
@@ -431,6 +437,7 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions) -> Resul
     // Read before the first frame: the whole point of an opening ask is to serve behind the accept
     // rather than behind the client's control stream. `docs/ARCHITECTURE.md`.
     let opening = parse_opening_ask(&url, store.frame_count());
+    let list = sessions.list_default || query(&url, "list") == Some("1");
 
     #[cfg(feature = "telemetry")]
     tokio::spawn(crate::record::path::run(connection.quic_connection().clone()));
@@ -446,14 +453,22 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions) -> Resul
                 let control = connection.clone();
                 let read = |tx| async move {
                     let Ok((send, mut recv)) = control.accept_bi().await else { return };
-                    ctl_tx.send(QuicSend::WebTransport(send)).ok();
+                    let mut send = QuicSend::WebTransport(send);
+                    if list && write_fod_msg(&mut send, &FodMsg::List).await.is_err() {
+                        return;
+                    }
+                    ctl_tx.send(send).ok();
                     while read_asks(&mut recv, &tx).await.is_continue() {}
                 };
                 sessions.serve(sessions.pipeline(store, exact, link), Some(ask), read).await
             }
             None => {
                 let (send, mut recv) = connection.accept_bi().await.context("accept control bidi")?;
-                let link = link(ControlStream::Open(QuicSend::WebTransport(send)));
+                let mut send = QuicSend::WebTransport(send);
+                if list {
+                    write_fod_msg(&mut send, &FodMsg::List).await?;
+                }
+                let link = link(ControlStream::Open(send));
                 let read = |tx| async move { while read_asks(&mut recv, &tx).await.is_continue() {} };
                 sessions.serve(sessions.pipeline(store, exact, link), None, read).await
             }
@@ -568,6 +583,13 @@ pub(super) async fn drive<P: FramePipeline>(
 
 async fn steps<P: FramePipeline>(pipeline: &mut P, asks: &mut mpsc::Receiver<Command>, mut plan: Planner) -> Result<()> {
     loop {
+        // A message arriving meanwhile ends the bound's wait: `docs/WIRE.md` §The list.
+        if let Some(wait) = pipeline.begin_after().filter(|_| plan.listed()) {
+            tokio::select! {
+                Some(ask) = asks.recv() => plan.push(ask),
+                () = tokio::time::sleep(wait) => continue,
+            }
+        }
         match plan.next(|| asks.try_recv().ok())? {
             Step::Serve { frame, next } => pipeline.serve(frame, &next).await?,
             Step::Refuse { frame, reason } => pipeline.refuse(frame, reason).await?,
@@ -591,7 +613,8 @@ pub(super) async fn forward(msg: Result<Option<FodMsg>>, tx: &mpsc::Sender<Comma
         Ok(Some(FodMsg::RequestFrame { frame })) => Command::Frame(frame),
         Ok(Some(FodMsg::StreamFrames { from, to })) => Command::Fill { from, to },
         Ok(Some(FodMsg::EndStream)) => Command::EndStream,
-        Ok(Some(FodMsg::FrameError { .. })) => return ControlFlow::Continue(()),
+        Ok(Some(FodMsg::Want { order })) => Command::Want(order),
+        Ok(Some(FodMsg::FrameError { .. } | FodMsg::List)) => return ControlFlow::Continue(()),
         Ok(None) => Command::EndSession,
         Err(err) => Command::Failed(err),
     };
@@ -691,6 +714,7 @@ mod tests {
                 websocket_behind_proxy: false,
                 raw_quic: false,
                 allow_origins: Vec::new(),
+                list_default: false,
                 #[cfg(feature = "lab-levers")]
                 lab: LabLevers::default(),
             }
@@ -922,6 +946,7 @@ mod tests {
             origins: Origins::SameHost,
             reports: None,
             websocket_behind_proxy: false,
+            list_default: false,
             #[cfg(feature = "lab-levers")]
             lab: SessionLevers::default(),
             #[cfg(feature = "telemetry")]
