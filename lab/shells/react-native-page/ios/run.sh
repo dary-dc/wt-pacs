@@ -22,8 +22,9 @@ APP="$HERE/build/Build/Products/Release-iphonesimulator/RnPage.app"
 find "$APP" -type f | sed "s|$APP/||" | sort >"$OUT/app-files.txt"
 otool -L "$APP/RnPage" >"$OUT/app-links.txt" || true
 
-RUNTIME=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="iOS" and x["isAvailable"]]; print(r[-1]["identifier"])')
-TYPE=$(xcrun simctl list devicetypes -j | python3 -c 'import json,sys; print([d["identifier"] for d in json.load(sys.stdin)["devicetypes"] if d["name"].startswith("iPhone")][-1])')
+read -r RUNTIME TYPE < <(xcrun simctl list runtimes -j | python3 -c 'import json,sys
+r=[x for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="iOS" and x["isAvailable"]][-1]
+print(r["identifier"], [d["identifier"] for d in r["supportedDeviceTypes"] if d["name"].startswith("iPhone")][-1])')
 DEVICE=$(xcrun simctl create rn-page "$TYPE" "$RUNTIME")
 echo "$RUNTIME $TYPE" >"$OUT/device.txt"
 xcrun simctl boot "$DEVICE"
