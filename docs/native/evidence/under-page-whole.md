@@ -412,3 +412,33 @@ artifact changed; the same visits, mutants and fixtures, 3 rounds; `dial-awaited
 context. **Prediction** (*theory*): each visit's verdict as at `bacb00c37` (`whole`, `on-demand`, `change`, `exact-down`
 3 of 3; `opaque`, `drop`, `dial-awaited` killed; `ended`, `dead-ask` and `unwired` not exercising their paths as there).
 Refuted if a visit that passed there fails, or a mutant killed there survives.
+
+**Results** (*measured*, behaviour only), CI 51931034432 at `1ef30245d` (the code `9049a1025`'s), 3 rounds; protocol
+pushed at `9049a1025`, before it. Rows: [`under-page-whole/android-fix3-run-51931034432-1ef30245d/`](under-page-whole/android-fix3-run-51931034432-1ef30245d/).
+Fixtures and their limits as §Results: the same series (56 frames), one Android 36 emulator on a standard Linux runner,
+loopback servers; a runner's times, never a phone's.
+
+| Android visit | at `bacb00c37` | here |
+| --- | --- | --- |
+| `whole`, `on-demand`, `exact-down` | 3 of 3 | 3 of 3; `exact-down`'s steps 1.00–1.21 s, the lossless frame alone failed (`handshake: timed out`) |
+| `change` | 3 of 3 | 2 of 3: round 2's fill ended at 2.57 s, 0.55 s **before** Wi-Fi went off (`inFill` false), so nothing was owed and nothing dialled: the visit did not exercise its path |
+| `ended` | failed 3 of 3, no ask met the ended session | the same; rounds 2 and 3: `view dial failed` (the restarting server refused) and `view dialled` 1.00 s and 1.01 s later, the fill whole at 4.4 s and 4.2 s; round 1 the close unheard, fill whole at 33 s on the idle timeout |
+| `opaque`, `drop`, `dial-awaited` (mutants) | killed | killed (`dial-awaited`'s second step 29.6 s) |
+| `unwired` (mutant) | survived, Wi-Fi off after its fill | killed |
+| `dead-ask` (mutant) | survived, no ask met the ended session | the same |
+
+**The prediction holds** but for one round that did not reach its path: no visit that passed at `bacb00c37` failed on
+what it checks, no mutant killed there survived; `change` round 2 is the timing `unwired` met there (the fill ended
+before the network change). The fix's own path, a session failing its first asks, was reached by no visit; the wait
+it moved (a failed view dial, then 1 s, then the next dial) is seen in `ended` rounds 2 and 3, as long as before.
+
+**Verdict** (scope as above): by reading, a session that fails its first `fill` or asks is a failed dial: the view dials
+again after 1 s, the exact series fails the frames asked of it; the rerun shows nothing else changed. *Not shown*: that
+path by a run or a test; iOS (no run, the same `whole.rs`).
+
+**For the owner, in plain words.** If the app connected to a server and the very first request on that connection
+failed, the app used to forget that connection without trying again until the reader did something, so a filling
+series could stop. Now that case counts as a failed connection: the app waits a second and connects again, and a
+lossless request on it fails the way it would if the connection had not come up at all. No test could stage that
+moment, so the change is checked by reading the code; the whole emulator run was repeated to show nothing else moved,
+and the one round that differs is a timing of the test (the series had finished before the network was switched).
