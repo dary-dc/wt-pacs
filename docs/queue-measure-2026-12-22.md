@@ -121,6 +121,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | MAUI-SHELL-REVIEW (**held**: packs A in the same web view as the plain shell; its links read in `channels-cross-platform.md` §3, WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW 12-26) | 12-26 17:05 | MAUI-SHELL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
 | HOW-THE-APP-IS-STACKED (the app-routes session, 12-26: the parts of a phone app and of each route, explained from the start) | 12-26 17:05 | REACT-NATIVE-AROUND-THE-PAGE-REVIEW done, APP-PIECES-OF-WORK-FIX-REVIEW done, WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW done | `docs/app/how-the-app-is-stacked.md` and its drawings on `claude/how-the-app-is-stacked` from `claude/app-docs-gather`, a draft PR into it; reading only | 12-29 12:00 |
 | HOW-THE-APP-IS-STACKED-REVIEW | 12-26 17:05 | HOW-THE-APP-IS-STACKED done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 20:00 |
+| HOW-THE-APP-IS-STACKED-FIX (appended by HOW-THE-APP-IS-STACKED-REVIEW, 12-26: B1 three names collide, B2 class (a)'s process; M1 stale citations, M2 terms) | 12-26 18:50 | — | `claude/how-the-app-is-stacked`, a commit on PR 1016; read, not run | 12-28 20:00 |
+| HOW-THE-APP-IS-STACKED-FIX-REVIEW | 12-26 18:50 | HOW-THE-APP-IS-STACKED-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 20:00 |
 | APP-ROUTES-JOINED (the app-routes session, 12-26: the app page takes in the shells, the features by theory, the pieces of work and the chosen QUIC libraries) | 12-27 00:00 | APP-FEATURES-BY-THEORY-REVIEW done, APP-PIECES-OF-WORK-FIX-REVIEW done, IPHONE-PAINT-CORRECTED-REVIEW done, REWRITE-WITH-CHOSEN-QUIC-REVIEW done, REACT-NATIVE-SHELL-TRIAL-REVIEW done, CAPACITOR-SHELL-REVIEW done, HOW-THE-APP-IS-STACKED-REVIEW done, WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW done, REACT-NATIVE-RUNS-THE-PAGE-TRIAL-REVIEW done, SAFARI-HOLD-WITHOUT-OUR-CODE-REVIEW done, SAFARI-PAINT-DOCUMENTED-WAYS-REVIEW done | `docs/app/README.md` on `claude/app-routes-joined` from `claude/app-docs-gather`, the reviewed branches merged in, a draft PR into it | 12-31 12:00 |
 | APP-ROUTES-JOINED-REVIEW | 12-27 00:00 | APP-ROUTES-JOINED done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-31 20:00 |
 | LIST-GESTURES-TRIAL-FIX (appended by LIST-GESTURES-TRIAL-REVIEW, 12-26) | 12-26 15:40 | — | `claude/list-every-gesture`, PR 951 updated, by `docs/queue/LIST-GESTURES-TRIAL-REVIEW/findings.md` B1, m1–m5 | 12-29 16:00 |
@@ -12538,6 +12540,14 @@ ten questions a reader can now answer, and their answers. Official sources linke
 ### HOW-THE-APP-IS-STACKED-REVIEW (2026-12-26)
 
 Blind, §Reviews, by a reader's eye: each term explained before its use, each drawing checked against the sources and `pieces-of-work.md`; a sentence that needs mobile knowledge not given on the page is a finding.
+
+### HOW-THE-APP-IS-STACKED-FIX (appended by HOW-THE-APP-IS-STACKED-REVIEW, 2026-12-26)
+
+*Plan.* From `docs/queue/HOW-THE-APP-IS-STACKED-REVIEW/findings.md`. Decided: the page's text, its drawings and its four glossary rows only, on its branch; no route argued, nothing run. Simplest first: (1) B1: the web view's process named so no project term collides ("web content process", as §3 quotes WebKit, or "the web view's process"), in the page and its glossary row; *relay* added to the glossary as the QUIC part's role in route A, or replaced by "QUIC part"; *shell* said as the glossary's *app shell*, one definition. (2) B2: drawing (a) redrawn with the engine's page in a process the engine starts where a source says so (Cefrium's renderers as services, [wt] at `37119c864` §3.2) and *not read* where not; what the app reaches in (a) stated. (3) M1: [wt] cited at `37119c864`, [srn] at `4882f9218`; Cefrium's Chromium 158 and its WebTransport as [wt] reads them; what Hermes runs named as [wt]'s fix names it (§4 (b), Q7); the ledger citations and "still to land" dropped. (4) M2: a clause at first use for each term the findings list, the §9 table extended. (5) Minors m1–m7 as given. The owner's paragraph changed only where a fix moves it. Checked by: each changed claim's source or page quoted; `check_links.py` on a scratch merge no worse than the base's 4.
+
+### HOW-THE-APP-IS-STACKED-FIX-REVIEW (2026-12-26)
+
+Blind, §Reviews, by a reader's eye: B1, B2, M1 and M2 closed and m1–m7 handled; each new clause true at its source; no term used before it is explained; nothing else of the page changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### APP-ROUTES-JOINED (the app-routes session, 2026-12-26)
 
