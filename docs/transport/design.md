@@ -248,6 +248,6 @@ build, [`../decode/engines.md`](../decode/engines.md) row 12; and the visit repo
 [`../adr/telemetry-in-production.md`](../adr/telemetry-in-production.md)); goodput at run time to size the window; ports
 4433/4434 against UDP 443 on restrictive networks (a trade with no shares published; with the page on HTTP/3, the page takes UDP 443, *derived*: [`evidence/udp-443.md`](evidence/udp-443.md); on round trips, UDP 443 on the page's own name saves the cold dial's lookup, and the page on the release's nginx HTTP/3 with its record gives back by the config the round trip it saves to the page, on a rig that flatters HTTP/2: [`evidence/first-visit-round-trips.md`](evidence/first-visit-round-trips.md), **measured**, loopback); cellular forms for the relay (loaded RTT, jitter,
 uplink, trace replay; [`../transport/transport-conclusions.md`](transport-conclusions.md) §9 item 4); whether a
-mobile NAT keeps the address (§9 item 3); recovery under reordering, a qlog cell (§9 item 4); admission and overload at
+mobile NAT keeps the address (§9 item 3); recovery under reordering (on the relay at ±10 ms quinn's time threshold declares most false losses, and a packet threshold of 12 halves BBR's fill and waste at no cost measured; how often readers' links reorder is unmeasured: [`evidence/reordering-on-quinn.md`](evidence/reordering-on-quinn.md) §8); admission and overload at
 accept (§9 item 9); several series sharing one link; ECN; a data-use policy on metered links
 ([`../adr/asking-policy.md`](../adr/asking-policy.md)).

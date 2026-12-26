@@ -160,4 +160,68 @@ costs when it happens, not how often it does.
 
 ## 7 · Results
 
-Pending.
+Run 2026-12-26 04:00–05:00 UTC on `61407b5fc` (this page's protocol, pushed before it), seven rounds, 168 runs, none
+failed. Raw rows: [`reordering-on-quinn/2026-12-26/rows.tsv`](reordering-on-quinn/2026-12-26/rows.tsv); the script's
+summary, with each lead split by the arm before it: [`summary.txt`](reordering-on-quinn/2026-12-26/summary.txt).
+**Measured**, medians of seven; "×" is against the same controller's `stock j0`; "sent" is datagrams the server sent
+against the 1 911 a clean Cubic fill sends (the bytes sent for each byte needed, to within the ACK-only datagrams).
+
+| arm | j0 | r2 | r10 | loss1 |
+| --- | ---: | ---: | ---: | ---: |
+| cubic stock | 1 431 ms · 1.00 sent | 12 577 ms (8.79×) · 1.01 | 35 270 ms (24.65×) · 1.08 | 10 238 ms (7.16×) · 1.01 |
+| cubic p12 | 1 430 | 5 990 (4.19×) · 1.00 | 31 186 (21.79×) · 1.08 | 9 892 |
+| cubic p12t5/4 | 1 431 | 5 990 (4.19×) · 1.00 | 14 382 (10.05×) · 1.02 | 10 535 |
+| bbr stock | 1 263 · 1.01 | 1 281 (1.01×) · 1.16 | 3 374 (2.67×) · **2.66** | 1 352 (1.07×) · 1.02 |
+| bbr p12 | 1 331 | 1 264 · 1.01 | 1 735 (1.37×) · 1.60 | 1 342 |
+| bbr p12t5/4 | 1 320 | 1 208 · 1.00 | 1 709 (1.35×) · 1.55 | 1 368 |
+
+Losses declared a session (the relay drops none on j0, r2, r10): Cubic r2 22 / 1 / 2 (stock / p12 / p12t5/4), r10
+156 / 144 / 35; BBR r2 253 / 1 / 1, r10 3 007 / 1 105 / 993; on loss1 every arm 20–22, the relay's own 1 %.
+
+* **P1 holds.** A packet threshold of 12 takes Cubic at ±2 ms from 8.79× to 4.19× and no further; the time threshold adds
+  nothing there. The rounds are bimodal as §2 found: 1 418 ms when no congestion event was declared, ~6 000 ms when one
+  was (min–max 1 418–6 011).
+* **P2 holds.** At ±10 ms the time threshold is what declares: 5/4 cuts Cubic's false losses 144 → 35 and its fill to
+  0.46 of `p12`'s; still 10× the clean fill. This answers §2's "what declares them is unattributed" for this fixture.
+* **P3 is refuted at ±10 ms and holds at ±2 ms.** BBR, the release's default, does not care at ±2 ms (1.01×), but at
+  ±10 ms it takes 2.67× the fill and sends 2.66 datagrams for each one needed; a packet threshold of 12 halves the fill
+  (0.51×, 7 of 7 rounds) and the waste (1.60). What still declares ~1 000 losses under `p12t5/4` is not attributed: the
+  relay's queue drops were not logged.
+* **P4 holds.** On 1 % true loss every raised arm is within 3 % of its `stock` (3 or 4 of 7 rounds either way): the delay
+  §4 derives (≤ 4.5 ms a loss episode for the packet threshold, RTT/8 more for 5/4) is below this cell's spread.
+
+Fixtures and limits: one round trip (80 ms), one rate (20 Mbit/s), a deep queue (1 500 packets), uniform jitter drawn per
+packet (no radio's correlated shape, and far more reordering than §3's sources describe for most connections), one
+fill shape (40 × 64 KB, warm session), the rig's `first_ask` client, not a browser or a phone. BBR's clean fill carries
+~17 Mbit/s of the link's 20, so the relay did not cap it; the container's CPU was not sampled. Times are comparable only
+between these interleaved arms.
+
+## 8 · Verdict
+
+* **The release (BBR): leave it, provisionally.** Reordering costs BBR nothing at ±2 ms. At ±10 ms per packet it costs
+  2.67× the fill and 2.66× the data, and a fixed `packet_threshold` of 12 halves both at no cost measured on clean or
+  1 % lossy links. No source shows our readers' links reorder that deep: each radio leg delivers in order by default
+  (§3), and Google's 2018 traffic saw none on most connections. The value is ready if CONTROLLER-TESTS' recorded links
+  show reordering; quic-go's and Chromium's adaptive thresholds are the shape that pays only when it happens (§4).
+* **Cubic: a threshold cannot recover it; only the undo can, and only for a loss that was spurious.** One false loss in
+  slow start costs 4.2× here, and 1 % true loss costs Cubic 7.16× on its own: Cubic's trouble on these fills is any early
+  loss, which is the controller decision's question, not reordering's. If Cubic is chosen, an undo that restores slow
+  start (noq's or quic-go's, not quiche's) is the only remedy for the false ones.
+* **Across a network change: nothing to do.** quinn already keeps an old path's late packets out of the new path's
+  controller, as RFC 9000 §9.4 asks (§3, derived).
+
+Scope: the lab relay, one link shape; the frequency for our readers is unmeasured and owed to recorded links, not to
+this rig.
+
+## 9 · For the owner
+
+When a packet arrives behind ones sent after it, the server cannot tell at first whether it is late or lost; quinn
+decides "lost" once three later packets are acknowledged, or once an eighth of a round trip has passed. If it was only
+late, the server has slowed down for nothing. The phone networks' own standards put packets back in order before
+handing them up, and the one big public measurement (Google, 2018) found most connections never reorder, so this
+should be rare for our readers. On the lab relay, with heavy reordering (every packet shaken by up to ±10 ms), the
+release's controller, BBR, took 2.67 times as long to fill and sent 2.66 times the data it needed; telling quinn to wait
+for twelve later packets instead of three halved both, and cost nothing measurable when packets were truly lost. With
+light reordering (±2 ms) BBR did not notice. Cubic, the other controller, is hurt badly by any early loss, real or
+false (4.2 to 24 times slower here), and no threshold fixes that: only an undo of the slow-down would, and quinn has
+none. Nothing in the product changed; the two settings exist only in the lab build.
