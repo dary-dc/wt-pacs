@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-25 (the product's features by route; WKWebView dials by `serverCertificateHashes` with no CA trusted; §13's steps in WKWebView pass on a simulator; the slider reversed on WebView 120, an emulator's preview image; WebTransport in WKWebView and Lockdown Mode run on a simulator; each way judged on cost, upkeep and exposure; the page's needs against every way, and run on emulators and simulators). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-26 (the product's features by route, its fix reviewed; WKWebView dials by `serverCertificateHashes` with no CA trusted; §13's steps in WKWebView pass on a simulator; the slider reversed on WebView 120, an emulator's preview image; WebTransport in WKWebView and Lockdown Mode run on a simulator; each way judged on cost, upkeep and exposure; the page's needs against every way, and run on emulators and simulators). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -54,7 +54,7 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
 * **The product's features by route, our Rust holding the connection** (2026-12-25): [`../app/evidence/features-native-routes.md`](../app/evidence/features-native-routes.md),
   19 features of today's viewer and 10 wanted against A, B and six no-page routes; read, not run; `claude/features-native-routes`,
   draft PR 888 into `claude/app-features-by-route`; reviewed blind (one blocker: a loss longer than one dial is owed only
-  where the core dials once, Cu and B), fixed at `ddbddd48a`; its review FEATURES-NATIVE-ROUTES-FIX-REVIEW next.
+  where the core dials once, Cu and B), fixed at `ddbddd48a`, the fix reviewed blind 12-26, no blocker: ready to merge at `bb8af91f6`.
 
 ## Owed
 
