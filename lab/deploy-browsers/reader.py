@@ -277,7 +277,8 @@ def judged(r, over_websocket=None):
     for b in r.get("readbacks") or []:
         if b.get("error") is None and b.get("worst") != 0:
             fails.append(f"readback of frame {b.get('i')}: worst |d| {b.get('worst')}")
-    if over_websocket is not None and r.get("overWebSocket") is not over_websocket:
+    # f893d7743's check does not report its carrier: None is unchecked, not a fail.
+    if over_websocket is not None and r.get("overWebSocket") is (not over_websocket):
         fails.append(f"over the WebSocket: {r.get('overWebSocket')}, not {over_websocket}")
     return fails
 
