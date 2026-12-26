@@ -1,0 +1,28 @@
+{
+ "input": 171,
+ "read": 9557987,
+ "w5m": 0,
+ "w1h": 113604,
+ "out": 32498,
+ "requests": 90,
+ "side_requests": 0,
+ "start_load": 44244,
+ "peak_context": 143015,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 3.4711,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-26T01:14:15.683Z",
+ "through": "2026-12-26T01:46:36.571Z",
+ "session_id": "f54a2a9e-9827-5652-b0f5-caf5af4efd1a",
+ "line": "usage: 90 requests (0 subagent), read 9558k, write 0 5m + 114k 1h, input 171, output 32k, start load 44k, peak context 143k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$3.47 at list price, claude-opus-5-5, through 2026-12-26 01:46 UTC",
+ "branch": "claude/native-transport-arms",
+ "remote_session": "cse_01BSzJmxzqtN78dbHfoSHkF9",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
