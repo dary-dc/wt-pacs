@@ -386,6 +386,12 @@ export async function runSharedMemoryClauses(
     check(looked, `${name}: a record written as the reader reads is read before it sleeps (${looked ? "read" : "hung"})`);
     /** Records written while the reader sleeps bring it one wake, not one each. */
     check(wakes === 1, `${name}: five records to a sleeping reader bring one wake (${wakes})`);
+    /** A wake lost as a session ends (its reader stopped before posting it) holds back no later dial's frames. */
+    const next = await lostWake(dial, "next");
+    check(next, `${name}: a wake lost as a session ends, the next dial's frame still arrives (${next ? "arrived" : "hung"})`);
+    /** A wake lost as one session ends, after the page closed it, while another reads: the other's frame arrives. */
+    const beside = await lostWake(dial, "beside");
+    check(beside, `${name}: a wake lost as a session ends, a session beside it still gets its frame (${beside ? "arrived" : "hung"})`);
   }
 
   /** Every place the page gave back was one it held. */
@@ -408,6 +414,39 @@ function journalWakes(Reader: JournalReader): { looked: boolean; wakes: number }
   woken = 0;
   for (let at = 3; at < 8; at++) writer.tell(dial, at, 8, () => (woken += 1));
   return { looked, wakes: woken };
+}
+
+/**
+ * An app of its own: a record of the first dial finds the reader asleep and its wake is never posted, then that dial's
+ * `close` comes; a frame of a second dial, opened after it (`next`) or before it and alive (`beside`), must arrive.
+ */
+async function lostWake(dial: (app: AppGift) => Promise<PlacedSession>, second: "next" | "beside"): Promise<boolean> {
+  const { port1, port2 } = new MessageChannel();
+  const ring = new SharedArrayBuffer(64);
+  const journal = new JournalWriter();
+  const head = new DataView(ring);
+  for (const [at, index] of [[0, 7], [32, 8]]) head.setUint32(at, 4 + 16, false), head.setUint32(at + 4, index, false);
+  const dials: { port: MessagePort; dial: number }[] = [];
+  port2.onmessage = ({ data, ports }) => {
+    const m = JSON.parse(data as string);
+    if (m.link === "dial") dials.push({ port: ports[0], dial: m.dial }), ports[0].postMessage(JSON.stringify({ link: "open" }));
+  };
+  const app = { port: port1, ring, journal: journal.memory };
+  const s = await dial(app);
+  const t = second === "beside" ? await dial(app) : null;
+  if (t) s.close();
+  journal.tell(dials[0].dial, 0, 24, () => {});
+  dials[0].port.postMessage(JSON.stringify({ link: "close", code: 1006, reason: "the reader stopped" }));
+  await new Promise((r) => setTimeout(r, 20));
+  const u = t ?? (await dial(app));
+  const frame = u.requestFrame(8);
+  await new Promise((r) => setTimeout(r, 20));
+  journal.tell(dials[1].dial, 32, 24, () => dials[1].port.postMessage(JSON.stringify({ link: "wake" })));
+  const f = await Promise.race([frame, new Promise<null>((r) => setTimeout(() => r(null), 1000))]);
+  u.close();
+  port1.close();
+  port2.close();
+  return f !== null && f.bytes.length === 16;
 }
 
 /** An app of its own: it opens the dial, the page closes it, then the app tells a whole frame at 0 and waits for `read`. */

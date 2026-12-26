@@ -332,7 +332,9 @@ async fn run(
             fod = from_page.recv() => match fod.flatten() {
                 Some(json) => {
                     stamps::put(stamps::HEARD);
-                    control.write_all(&fod_framed(&json)).await?;
+                    if let Err(e) = control.write_all(&fod_framed(&json)).await {
+                        break Err(e.into());
+                    }
                     stamps::put(stamps::WRITTEN);
                 }
                 None => break Ok(()),
@@ -755,6 +757,37 @@ mod tests {
         assert_eq!(told(&mut rx), [WAKE]);
         let record = |k: usize| [0, 1, 2].map(|i| journal.word(RECORDS + 4 * k + i).load(SeqCst));
         assert_eq!([record(0), record(1)], [[7, 0, 8], [7, 0, 1008]]);
+    }
+
+    /// A reader stopped after its record finds the page asleep leaves the record written and no wake posted: the
+    /// page's read at the dial's `close`, which comes after every reader stopped, is what reads it.
+    #[tokio::test]
+    async fn a_reader_stopped_before_its_wake_leaves_its_record_for_the_page() {
+        let (_memory, ring) = ring(1 << 20);
+        let (_words, j) = journal(8);
+        let ring = Arc::new(ring.with_journal(j));
+        let journal = ring.journal.as_ref().unwrap();
+        journal.word(ASLEEP).store(1, SeqCst);
+        let (tx, mut rx) = mpsc::channel(1);
+        tx.send(ToPage::Text("queued".into())).await.unwrap();
+        let wire = envelope(4, &[4u8; 50]);
+        let r = ring.clone();
+        let reader =
+            tokio::spawn(async move { read_envelope(&mut &wire[..], Some(&r), 0, &tx).await });
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        reader.abort();
+        let _ = reader.await;
+        assert_eq!(told(&mut rx), ["queued"], "no wake reached the page");
+        assert_eq!(
+            journal.word(WRITTEN).load(SeqCst),
+            1,
+            "the head's record is written"
+        );
+        assert_eq!(
+            journal.word(ASLEEP).load(SeqCst),
+            0,
+            "the page is taken as woken"
+        );
     }
 
     /// The dial's opening ask becomes the FoD message raw QUIC sends behind its handshake.
