@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 00:54 UTC
-heartbeat: 2026-12-26 00:54 UTC
+heartbeat: 2026-12-26 00:55 UTC
 by: PZJobgDh
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Decided: whether LINK-IPHONE-LEAN-FIX's two commits on `claude/link-iphone-lean`
 
 ## Resume
 
+2026-12-26 00:55 UTC: Read both commits: product_test.sh passes on a4e1ae843, mutants fail (old list, no app-session.js, an extra bundle); figures traced to viewer-scroll-hold.md; no CI gate on PR 923 (base app-docs-gather), only the lab workflow on 94f870759. Running: scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/LINK-IPHONE-LEAN-FIX-REVIEW/gate.log on a4e1ae843 detached; next: findings, result, done (not merged).
 2026-12-26 00:54 UTC: claimed. Next: the brief.
 
 ## Result
