@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 11:36 UTC
-heartbeat: 2026-12-26 11:39 UTC
+heartbeat: 2026-12-26 11:41 UTC
 by: hnNactmb
-outputs: claude/clean-ups-of-three cb08329de
+outputs: claude/clean-ups-of-three 002d4258f
 
 ## Plan
 
@@ -14,6 +14,7 @@ Then gate (`--quick` as the container allows), line doc, PR, result.
 
 ## Resume
 
+2026-12-26 11:41 UTC: protocol 22efae1f7 pushed before the run; painter-start.yml 002d4258f pushed (run on runner: gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/clean-ups-of-three); next: item 3 end_stream while it runs
 2026-12-26 11:39 UTC: item 2 code cb08329de pushed; item 1 stopped (in use: contract rig's package arm, two lab benches); next: timing workflow (parent 2c2fc1849 vs change) on a runner, then item 3
 2026-12-26 11:36 UTC: claimed. Next: the brief.
 
