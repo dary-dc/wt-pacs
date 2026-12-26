@@ -7,7 +7,7 @@ a review ends "ready to merge: branch, commit"; a review's blockers append their
 
 Closes 2026-12-29 23:59 UTC.
 
-Starter woken: 2026-12-26 17:24 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
+Starter woken: 2026-12-26 17:35 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
 
 ## Rules of this file
 
@@ -38,6 +38,8 @@ Starter woken: 2026-12-26 17:24 UTC (a push that changes this line starts the re
 
 | row | not before | needs | output | latest |
 | --- | --- | --- | --- | --- |
+| PAGE-WHOLE-PHONE-PREBUILT (the app-routes session, 12-26: the phone kit's app built by CI, so the laptop needs no Android SDK) | 12-26 17:30 | — | `claude/page-whole-phone-prebuilt` from `claude/page-whole-phone-kit` `eebbe38fc`, a draft PR into it; the APKs as a run's artifact | 12-27 06:00 |
+| PAGE-WHOLE-PHONE-PREBUILT-REVIEW | 12-26 17:30 | PAGE-WHOLE-PHONE-PREBUILT done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-27 12:00 |
 | WHICH-TOOLKITS-RUN-OUR-PAGE (the app-routes session, 12-26: which toolkits run the page's own browser code, and which only pack it) | 12-26 17:20 | — | `docs/app/evidence/which-toolkits-run-our-page.md` on `claude/which-toolkits-run-our-page` from `claude/app-docs-gather`, a draft PR into it; theory, nothing run | 12-27 20:00 |
 | WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW | 12-26 17:20 | WHICH-TOOLKITS-RUN-OUR-PAGE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 04:00 |
 | REACT-NATIVE-RUNS-THE-PAGE (the app-routes session, 12-26: React Native running the page's browser side itself, no web view) | 12-26 17:20 | — | `docs/app/evidence/react-native-runs-the-page.md` on `claude/react-native-runs-the-page` from `claude/app-docs-gather`, a draft PR into it; theory, nothing run | 12-28 04:00 |
@@ -12367,3 +12369,14 @@ Blind, §Reviews: every module's verdict checked at the code and at the document
 ### REACT-NATIVE-RUNS-THE-PAGE-TRIAL-REVIEW (2026-12-26)
 
 Blind, §Reviews: the diff of each module against `client/`; no web view in the built app, read in the app; the mutants redone.
+
+### PAGE-WHOLE-PHONE-PREBUILT (the app-routes session, 2026-12-26)
+
+*Found:* `lab/page-whole/cost/run.sh` builds the app of arms (a) and (b) on the laptop, after it starts the server, because the app's files carry the server's address and that run's certificate hash (`wt/dev-transport.json`). A laptop with no Android SDK cannot run the kit, so the phone run waits.
+*Question, one:* can the kit run from an app built once by CI? *Leads to:* the S23 run of `docs/app/evidence/page-whole-phone-cost.md`; nothing else of that page changes.
+*Plan, the smallest change.* (1) The server's address and certificate hash reach the app at its start (a start extra, or a file `run.sh` pushes), not at its build; the relay's own dial and the page's transport file both read them. (2) `run.sh` takes `PAGE_APK=` and then builds nothing for Android: no Gradle, no SDK, no NDK; adb alone is needed. The library check of `libs.sh` runs in CI and its output goes beside the APK. (3) The workflow builds the page's APK for arm64-v8a and x86_64 and Compose's for arm64-v8a (as `.github/workflows/app-shell-phone-cell.yml` does), uploads them with their SHA-256 and the commit, and **does its dry run from those same files through `PAGE_APK=`**: two rounds, four arms, both mutants void (relay-on-host needs its own way without a rebuild). The proof and the arms are unchanged; a line of the proof that had to change is said first. No address, host or device name in anything pushed.
+*Ends with* the run's number, the artifact's name, the hashes, and the one command with `PAGE_APK=`.
+
+### PAGE-WHOLE-PHONE-PREBUILT-REVIEW (2026-12-26)
+
+Blind, §Reviews: `run.sh` with `PAGE_APK=` followed line by line for any call to Gradle, the SDK or the NDK; an app started with another server's hash must fail, not fall back; the arms and the proof compared with `eebbe38fc`.
