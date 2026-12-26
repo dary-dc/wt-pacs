@@ -35,7 +35,7 @@ starts about 3 s after the opening's fill).
 
 **Measures** (per visit; medians by arm, link, cell): `dials`, the server log's sessions begun (`wtransport::driver::worker:
 Started`), one when nothing re-dialled; the first picture (ms from the page's start); a step's wait from its input to its
-frame shown; **the stop**, the last step's wait (JUMPS: each step); BURST, the mean of its six bursts' waits; frames twice,
+frame shown; SMALL's jump, its first step's wait (to frame 599; *corrected during set 1, after its first row was read:* the page at `cc1a4388d` left SMALL to the stop, which there is a held frame, 4 ms; the jump is the first step as in `list-small-jump.md`); **the stop**, the last step's wait (JUMPS: the mean of its three); BURST, the mean of its six bursts' waits; frames twice,
 a frame handed to the page more than once (`landed`); the page's messages up by op (`up`), so a visit shows whether it
 listed. A VOID visit (the relay late, p99 over 1 ms) is kept and reported, not counted; a step not shown in `STEP_MS` is a
 miss at that cap.
