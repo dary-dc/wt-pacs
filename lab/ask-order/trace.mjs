@@ -1,5 +1,5 @@
 // node lab/ask-order/trace.mjs <rule> <written> [--trace]: the page's real controller through an opening, ten steps, a fast
-// scroll and a jump, against a server rule, `written` frames handed to QUIC ahead of the wire. docs/transport/evidence/ask-order.md
+// scroll, a jump with asks owed and a jump from rest, against a server rule, `written` frames handed to QUIC ahead of the wire. docs/transport/evidence/ask-order.md
 import { Controller, openingWant } from "../../client/view/controller.js";
 
 const N = 120;
@@ -17,9 +17,14 @@ globalThis.navigator ??= { hardwareConcurrency: 2 };
 globalThis.addEventListener ??= () => {};
 globalThis.onmessage ??= null;
 const log = [];
+const owed = new Set();
 let gesture = "opening";
 let tick = 0;
-const note = (kind, what) => log.push({ tick, gesture, kind, ...what });
+const note = (kind, what) => {
+  log.push({ tick, gesture, kind, ...what });
+  if (kind === "ask") owed.add(what.i);
+  if (kind === "arrived") owed.delete(what.i);
+};
 
 /**
  * The server: `inHand` not yet written, `wire` handed to QUIC (at most W), each with a rank; a tick delivers the
@@ -120,31 +125,44 @@ function stopAt(i) {
   c.show(i);
   stops.push({ gesture, i: c.current, at: tick, held: c.store.has(c.current) ? tick : null });
 }
+/** When each gesture begins: asks sent and not landed (today's page), or frames the server still holds named (named, list). */
+const owedAtStart = {};
+const owedNow = () => (realPage ? owed.size : server.inHand.length + server.wire.length + server.later.length);
 async function run(ticks, stepsPerTick = 0, everyTicks = 1) {
   for (let t = 0; t < ticks; t++) {
     if (stepsPerTick && t % everyTicks === 0) for (let s = 0; s < stepsPerTick; s++) stopAt(c.current + 1), await settle();
     tick++;
     serveOne();
     await settle();
-    for (const s of stops) if (s.held === null && c.store.has(s.i)) s.held = tick;
+    for (const s of stops) if (s.held === null && !s.left && c.store.has(s.i)) s.held = tick;
   }
 }
 stops.push({ gesture, i: 0, at: 0, held: null });
 await run(30);
 gesture = "steady";
+owedAtStart.steady = owedNow();
 await run(20, 1, 2);
 gesture = "fast";
+owedAtStart.fast = owedNow();
 await run(10, 3);
 await run(10);
 gesture = "jump";
+owedAtStart.jump = owedNow();
 stopAt(90);
+await settle();
+await run(60);
+gesture = "jumpFromRest";
+owedAtStart.jumpFromRest = owedNow();
+const unheldBeforeRest = stops.filter((s) => s.held === null).length;
+stops.forEach((s) => (s.left = true));
+stopAt(60);
 await settle();
 await run(60);
 
 if (process.argv.includes("--trace"))
   for (const e of log) {
     const what = e.kind === "want" ? `at ${e.current}: ${e.misses.join(" ")}` : e.names ? e.names.join(" ") : e.kind === "fill" ? `${e.from}-${e.to}${e.dial ? " (dial)" : ""}` : `${e.i}${e.wanted === false ? " (no longer wanted)" : ""}`;
-    console.log(`${String(e.tick).padStart(3)} ${e.gesture.padEnd(7)} ${e.kind.padEnd(7)} ${what}`);
+    console.log(`${String(e.tick).padStart(3)} ${e.gesture.padEnd(12)} ${e.kind.padEnd(7)} ${what}`);
   }
 /** Each ask against the want it was sent under: the farthest it wants, farther than every ask still owed, or nearer than one. */
 const placed = {};
@@ -165,10 +183,11 @@ const placed = {};
   }
 }
 const summary = {};
-for (const g of ["opening", "steady", "fast", "jump"]) {
+for (const g of ["opening", "steady", "fast", "jump", "jumpFromRest"]) {
   const mine = stops.filter((s) => s.gesture === g);
   const waits = mine.map((s) => (s.held ?? Infinity) - s.at);
   summary[g] = {
+    owedAtStart: owedAtStart[g] ?? 0,
     stops: mine.length,
     waited: waits.filter((w) => w > 0).length,
     neverHeld: waits.filter((w) => w === Infinity).length,
@@ -181,5 +200,5 @@ for (const g of ["opening", "steady", "fast", "jump"]) {
   };
 }
 const owedForever = [...server.dropped].filter((i) => c.store.asked.includes(i) && !c.store.has(i));
-console.log(JSON.stringify({ rule, written: W, ...summary, owedForever }));
+console.log(JSON.stringify({ rule, written: W, ...summary, owedForever, unheldBeforeRest }));
 process.exit(0);
