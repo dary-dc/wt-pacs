@@ -1,0 +1,261 @@
+# process start 1798305816431
+wt_url=https://127.0.0.1:4433/
+cert_sha256=21f9561560df242c217365ca7778881c3eafb06134fb80f7c631005851068a2a
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T17:23:36.434598Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T17:28:22.192759Z  INFO series_server: shutdown signal received
+# process android-36-1-home 1798306102198
+wt_url=https://127.0.0.1:4433/
+cert_sha256=21f9561560df242c217365ca7778881c3eafb06134fb80f7c631005851068a2a
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T17:28:22.201017Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T17:30:16.054661Z  INFO series_server::transport::pipeline: session reads hits=46 misses=10 miss_rate=0.17857142857142858 fill_hits=46 fill_misses=10 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-26T17:30:16.054701Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=22389 cwnd=163590 sent=3451 lost=54 congestion_events=7 datagrams_tx=3450 sendmsg=462
+2026-12-26T17:30:16.054724Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-26T17:32:48.216903Z  INFO series_server: shutdown signal received
+# process android-36-1-home-owed 1798306368228
+wt_url=https://127.0.0.1:4433/
+cert_sha256=21f9561560df242c217365ca7778881c3eafb06134fb80f7c631005851068a2a
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T17:32:48.236213Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T17:35:59.848386Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-26T17:35:59.848436Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=37807 cwnd=118854 sent=1253 lost=6 congestion_events=1 datagrams_tx=1252 sendmsg=190
+2026-12-26T17:35:59.848486Z DEBUG quinn_proto::endpoint: sending stateless reset for a3a465f449c3b6b1 to [::ffff:127.0.0.1]:56735
+2026-12-26T17:35:59.848500Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-26T17:35:59.848584Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:35:59.848596Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:35:59.848601Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:35:59.848607Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:35:59.848612Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:35:59.848618Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:35:59.848623Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:35:59.848627Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:35:59.848630Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:35:59.848634Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:35:59.848637Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:35:59.848640Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:35:59.848643Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:35:59.848647Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:35:59.848650Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:35:59.848653Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:35:59.848657Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:36:05.728794Z  INFO series_server: shutdown signal received
+2026-12-26T17:36:05.728991Z  INFO series_server::transport::pipeline: session reads hits=37 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=37 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T17:36:05.729018Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=16437 cwnd=165990 sent=2199 lost=49 congestion_events=4 datagrams_tx=2199 sendmsg=320
+2026-12-26T17:36:05.729029Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+# process android-36-1-screen-off 1798306565988
+wt_url=https://127.0.0.1:4433/
+cert_sha256=21f9561560df242c217365ca7778881c3eafb06134fb80f7c631005851068a2a
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T17:36:06.001956Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T17:37:53.408293Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-26T17:37:53.408332Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=26074 cwnd=160229 sent=3474 lost=86 congestion_events=7 datagrams_tx=3473 sendmsg=481
+2026-12-26T17:37:53.408361Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-26T17:40:26.161566Z  INFO series_server: shutdown signal received
+# process android-36-1-screen-off-owed 1798306826175
+wt_url=https://127.0.0.1:4433/
+cert_sha256=21f9561560df242c217365ca7778881c3eafb06134fb80f7c631005851068a2a
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T17:40:26.187999Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T17:43:35.627645Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-26T17:43:35.627689Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=43511 cwnd=255462 sent=3996 lost=688 congestion_events=16 datagrams_tx=3995 sendmsg=443
+2026-12-26T17:43:35.627723Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-26T17:43:40.240391Z  INFO series_server: shutdown signal received
+# process android-36-2-home-owed 1798307020247
+wt_url=https://127.0.0.1:4433/
+cert_sha256=21f9561560df242c217365ca7778881c3eafb06134fb80f7c631005851068a2a
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T17:43:40.283995Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T17:46:51.470981Z DEBUG quinn_proto::endpoint: sending stateless reset for 99a804e389f459c9 to [::ffff:127.0.0.1]:58874
+2026-12-26T17:46:51.471111Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:46:51.471122Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:46:51.471129Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:46:51.471135Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:46:51.471141Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:46:51.471145Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:46:51.471151Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:46:51.471157Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:46:51.471164Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:46:51.471171Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:46:51.471178Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:46:51.471184Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:46:51.471188Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:46:51.471193Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:46:51.471197Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:46:51.471200Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:46:51.471310Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-26T17:46:51.471333Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=72793 cwnd=442523 sent=3787 lost=1282 congestion_events=11 datagrams_tx=3786 sendmsg=358
+2026-12-26T17:46:51.471398Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-26T17:46:57.660605Z  INFO series_server: shutdown signal received
+2026-12-26T17:46:57.664787Z  INFO series_server::transport::pipeline: session reads hits=21 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=21 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T17:46:57.664812Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=61241 cwnd=128141 sent=1182 lost=0 congestion_events=0 datagrams_tx=1182 sendmsg=193
+2026-12-26T17:46:57.664821Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+# process android-36-2-home 1798307217922
+wt_url=https://127.0.0.1:4433/
+cert_sha256=21f9561560df242c217365ca7778881c3eafb06134fb80f7c631005851068a2a
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T17:46:57.933935Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T17:48:44.401723Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-26T17:48:44.401768Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=27050 cwnd=157111 sent=3431 lost=55 congestion_events=7 datagrams_tx=3430 sendmsg=489
+2026-12-26T17:48:44.401796Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-26T17:51:17.410338Z  INFO series_server: shutdown signal received
+# process android-36-2-screen-off 1798307477433
+wt_url=https://127.0.0.1:4433/
+cert_sha256=21f9561560df242c217365ca7778881c3eafb06134fb80f7c631005851068a2a
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T17:51:17.457121Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T17:53:03.994921Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-26T17:53:03.994961Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=29740 cwnd=180792 sent=3552 lost=187 congestion_events=10 datagrams_tx=3551 sendmsg=508
+2026-12-26T17:53:03.994987Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-26T17:55:37.012474Z  INFO series_server: shutdown signal received
+# process android-36-2-screen-off-owed 1798307737019
+wt_url=https://127.0.0.1:4433/
+cert_sha256=21f9561560df242c217365ca7778881c3eafb06134fb80f7c631005851068a2a
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T17:55:37.033989Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T17:58:48.421700Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-26T17:58:48.421744Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=67279 cwnd=1481092 sent=6392 lost=3430 congestion_events=15 datagrams_tx=6391 sendmsg=460
+2026-12-26T17:58:48.421793Z DEBUG quinn_proto::endpoint: sending stateless reset for 01fa2bd9cd740b8a to [::ffff:127.0.0.1]:43457
+2026-12-26T17:58:48.421831Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-26T17:58:48.421875Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:58:48.421884Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:58:48.421891Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:58:48.421897Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:58:48.421902Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:58:48.421908Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:58:48.421913Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:58:48.421919Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:58:48.421924Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:58:48.421930Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:58:48.421936Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:58:48.421942Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:58:48.421948Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:58:48.421953Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:58:48.421959Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:58:48.421965Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T17:58:54.954199Z  INFO series_server: shutdown signal received
+2026-12-26T17:58:54.954714Z  INFO series_server::transport::pipeline: session reads hits=25 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=25 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T17:58:54.954743Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=51830 cwnd=141354 sent=1419 lost=0 congestion_events=0 datagrams_tx=1419 sendmsg=204
+2026-12-26T17:58:54.954753Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+# process android-36-3-screen-off 1798307935218
+wt_url=https://127.0.0.1:4433/
+cert_sha256=21f9561560df242c217365ca7778881c3eafb06134fb80f7c631005851068a2a
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T17:58:55.227720Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T18:00:41.392534Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-26T18:00:41.392575Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=26951 cwnd=195005 sent=3634 lost=258 congestion_events=15 datagrams_tx=3633 sendmsg=507
+2026-12-26T18:00:41.392599Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-26T18:03:14.392547Z  INFO series_server: shutdown signal received
+# process android-36-3-home-owed 1798308194400
+wt_url=https://127.0.0.1:4433/
+cert_sha256=21f9561560df242c217365ca7778881c3eafb06134fb80f7c631005851068a2a
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T18:03:14.421995Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T18:06:25.541910Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-26T18:06:25.541946Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=37073 cwnd=176647 sent=2018 lost=17 congestion_events=2 datagrams_tx=2017 sendmsg=325
+2026-12-26T18:06:25.541983Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-26T18:06:25.542002Z DEBUG quinn_proto::endpoint: sending stateless reset for 3425aaa56463cdd0 to [::ffff:127.0.0.1]:47521
+2026-12-26T18:06:25.542095Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T18:06:25.542103Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T18:06:25.542110Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T18:06:25.542116Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T18:06:25.542125Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T18:06:25.542131Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T18:06:25.542139Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T18:06:25.542145Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T18:06:25.542154Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T18:06:25.542162Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T18:06:25.542170Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T18:06:25.542178Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T18:06:25.542186Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T18:06:25.542195Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T18:06:25.542203Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T18:06:25.542211Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T18:06:25.542218Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T18:06:25.542224Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T18:06:25.542230Z DEBUG quinn_proto::endpoint: ignoring unexpected packet within minimum stateless reset interval
+2026-12-26T18:06:31.513613Z  INFO series_server: shutdown signal received
+2026-12-26T18:06:31.514183Z  INFO series_server::transport::pipeline: session reads hits=25 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=25 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T18:06:31.514201Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=26345 cwnd=148516 sent=1456 lost=19 congestion_events=1 datagrams_tx=1456 sendmsg=242
+2026-12-26T18:06:31.514209Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+# process android-36-3-home 1798308391785
+wt_url=https://127.0.0.1:4433/
+cert_sha256=21f9561560df242c217365ca7778881c3eafb06134fb80f7c631005851068a2a
+series=demo/dbts_a1-q8-g1-cut.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T18:06:31.810051Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1-q8-g1-cut.sbnd
+2026-12-26T18:08:18.433413Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-26T18:08:18.433451Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=10313 cwnd=177130 sent=3548 lost=172 congestion_events=10 datagrams_tx=3547 sendmsg=503
+2026-12-26T18:08:18.433477Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-26T18:10:51.434810Z  INFO series_server: shutdown signal received

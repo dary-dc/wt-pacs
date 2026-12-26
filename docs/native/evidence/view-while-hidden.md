@@ -77,6 +77,46 @@ server each visit. Counted:
 emulator's freezer and network rules are AOSP's, a phone maker's may differ. The owed visits stand in for a fill that
 outlasts the app's leaving: a stopped server, not a slow network. iOS by its documents only (*theory*).
 
-## Results
+## Results (2026-12-26, *measured*)
 
-None yet.
+Counted run: CI 51980770255 at `481ca70c8`, the page pushed first at `e420424a9`. Rows, the host's capture, the process's
+polls and `hidden.json`: [`view-while-hidden/run-51980770255-481ca70c8/`](view-while-hidden/run-51980770255-481ca70c8/)
+(the screenshots and logcats are left in the run's artifact). Behaviour and order only.
+
+| | home | screen-off | home-owed | screen-off-owed |
+|---|---|---|---|---|
+| adj while away | 201, then 701 from 5.1–5.5 s, then 910 from 60.8–65.9 s | 1, throughout | as home | as screen-off |
+| frozen | from 70.9–76.0 s, to the return, 3 of 3 | never, 3 of 3 | from 70.9–76.0 s, 3 of 3 | never, 3 of 3 |
+| datagrams reaching the server's port, first 5 s / from 8 s | 6–7 / 0 | 4–7 / 0 | 4–5 / 0 | 5–6 / 0 |
+| the view session's end | 35.9–36.3 s, hidden, 3 of 3 | 35.1–35.2 s, 3 of 3 | 27.3 s (the server stopped 3.6–3.8 s before leaving) | 25.9–28.5 s |
+| datagrams the session built while hidden, none of them arriving | 43–45 | 41–44 | 27–28 | 26–28 |
+| dials while hidden | 0 | 0 | 1 failed at 57.3 s, a second in flight at the freeze, failed at the return | 5, failed at 55.9, 86.9, 117.9, 148.9, 179.9 s (2 of 2 owed) |
+| at the return | no dial, 3 of 3 | no dial, 3 of 3 | a dial at 1.0 s, the fill whole 2.6–3.0 s after the return | a dial at 0.3 and 0.9 s, the fill whole 1.7–1.8 s after the return |
+
+*Against the prediction:* the network was cut as predicted (no datagram from the client reached the port after 8 s in any
+visit). Screen off came out as predicted, dials included. **Home did not**: the process was frozen 71–76 s after leaving,
+not within 25 s. The reading missed a state. A process that has just left is the previous app (adj 700) for 60 s, and is
+cached and frozen only after that: AOSP android-16.0.0_r1 `ActivityManagerConstants.java`:
+`private static final long DEFAULT_MAX_PREVIOUS_TIME = 60 * 1000; // 60s` and `ProcessList.java`:
+`public static final int PREVIOUS_APP_ADJ = 700;`. That matches the measured adj (*derived*: 60 s plus the 10 s debounce).
+So at home the session ends hidden as it does with the screen off, and an owed view dials hidden until the freeze.
+
+*Misses and artifacts:* `hidden.py` marks the owed visits "networkCut" false for one datagram *from* the server. In each
+case it is the stopped server's queued reply, sent at its `SIGCONT` 1–2 ms before the return's time is taken. It is the
+protocol's order, not a datagram during the cut. Round 1's `screen-off-owed` is not an owed visit: the fill outran the
+stop and was whole before the app left (56 of 56 landed; `held` 53 in the record taken before). Its "no dial" is that.
+
+*Verdict (scope: one Android 36 emulator, AOSP's rules, behaviour only):* **the view dials while hidden** whenever it owes
+frames. That is one dial each 31 s (a 30 s handshake timeout on the cut network, then the 1 s wait), for as long as the
+screen is off, and at home until the freeze about 70 s in. None of those datagrams leaves the device here (the cut is the
+kernel's, *theory* for a phone). Each dial still wakes the process for its handshake's retransmissions. A view that owes
+nothing does not dial hidden. Its keep-alive is answered for the first 5 s, and then about 43 more datagrams are built and
+dropped until the idle timeout ends the session at about 35 s. By the brief this is a fix row: no dial while hidden, one
+at the return.
+
+*For the owner, in plain words:* when the app goes to the background, Android cuts its network after 5 seconds, and at
+the home screen it freezes the app only after about 70 seconds, not 10 as we read. If the view is still waiting for
+images then, it keeps trying to reconnect about every 30 seconds, all of which the phone throws away. A view that has
+everything does not reconnect; its connection just ends after about 35 seconds. The fix is to stop reconnecting while the
+app is hidden and reconnect once it comes back. It is queued with its review. Nothing to decide here. The keep-alive's
+cost while hidden is about 5 seconds of pings, then nothing reaches the network.
