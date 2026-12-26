@@ -329,22 +329,41 @@ server having died before its sampler started, so it does not exercise the trap.
   resolution 4.5 %; arm64 −1.1 % and −0.9 %, resolution 2.5 %). At 256, on x64 the ring is **lower, resolved**: −3.7 %
   at one slot, −4.8 % at four (resolution 3.0 %, signs 100 % and 83 %); on arm64 a tie (−2.6 % and −1.1 %,
   resolution 4.5 %). Every case is within the prediction ("a tie or ring lower by ≤ ~9 %"). At 16 a tie on both hosts.
-* *Threads* (medians over rounds, peak in the cell): ring arms flat at 3–4 at every count on both hosts. Pool arms rise
-  with sessions: x64 pool·1 (`A1`) 3.5 → 3 → 30 → 74.5 and pool·4 (`A3`) 4 → 10.5 → 27 → 92 at 1, 16, 64, 256; arm64
-  `A1` 4 → 7.5 → 48.5 → 63, `A3` 5.5 → 37 → 90 → 81.5. The pool's own A/A is wide (`A1aa` 13 against `A1` 30 at x64
-  `s64`), so the rise is read as a direction, not a size.
+* *Threads (peak a row, read row by row; corrected 2026-12-26):* the ring arms held 3–4 in every row, every count,
+  both hosts (72 rows a host). The pool arms' rows spread far past their medians:
+  * at 1 session, the one-slot pool arms 3–4 in every row; pool·4 (`A3`) 3–6 on x64 (4 of 6 rows above 4), 3–8 on
+    arm64 (3 of 6);
+  * at 16, the one-slot pool arms 3–18 on x64 (8 of 18 above 4), 3–19 on arm64 (9 of 18); `A3` 4–62 on x64, 5–66 on
+    arm64;
+  * at 64, every pool row above 4: one-slot 6–66 on x64, 5–66 on arm64; `A3` 10–80 on x64, 16–258 on arm64;
+  * at 256, one-slot 7–122 on x64 (`A1` 122, `A1aa` 79, `A2` 109), 9–233 on arm64 (`A1` 233, `A1aa` 50, `A2` 209);
+    `A3` 23–151 on x64, 12–270 on arm64.
+  * The pool's own copy (`A1aa` ÷ `A1`, per round) spreads −83 to +350 % (x64) and −73 to +500 % (arm64) at 16, and
+    −91 to +417 % and −89 to +163 % at 256, so no pool arm's threads are told from another's, and the rise with
+    sessions is read as a direction, not a size.
+
+  *Was (2026-12-26, wrong on the rows):* "ring arms flat at 3–4 at every count on both hosts. Pool arms rise with
+  sessions: x64 pool·1 (`A1`) 3.5 → 3 → 30 → 74.5 and pool·4 (`A3`) 4 → 10.5 → 27 → 92 at 1, 16, 64, 256; arm64 `A1`
+  4 → 7.5 → 48.5 → 63, `A3` 5.5 → 37 → 90 → 81.5." Medians over rounds, and the 1- and 16-session entries swapped
+  between hosts (x64 `A1` is 4 → 7.5, `A3` 5.5 → 37; arm64 `A1` 3.5 → 3, `A3` 4 → 10.5).
 * Every other contrast (reads at once, names advised) is a tie on CPU a frame at 64 and 256 on both hosts as
   `summary.py` judges them; the nearest, x64 `s256` pool four against one, is +2.4 % against a resolution of 1.6 % with
   signs 67 %.
 
-Server CPU a frame (M): x64 438–443 µs at 1 session, 388–390 at 16, 364–380 at 64, 387–405 at 256; arm64 607–621,
-548–557, 233–239, 219–226. Why arm64's falls by half from 16 to 64 sessions is not measured. At 1 session (not part of
-prediction 1) arm64 resolves the ring lower by 1.6 % and 2.1 % (resolution 1.0 %); x64 ties. The x64 runner was a
+Server CPU a frame (M; corrected 2026-12-26): x64 607–621 µs at 1 session, 548–557 at 16, 364–380 at 64, 387–405 at
+256; arm64 438–443, 388–390, 233–239, 219–226. From 16 to 64 sessions it falls on both (pool·1 medians: x64 551 → 379,
+−31 %; arm64 388 → 237, −39 %); why is not measured. At 1 session (not part of prediction 1) x64 resolves the ring
+lower by 1.6 % and 2.1 % (resolution 1.0 %, signs 100 %); arm64 ties (−0.7 % and −0.4 %, resolution 0.8 %).
+*Was (2026-12-26, the 1- and 16-session figures swapped between hosts):* "x64 438–443 µs at 1 session, 388–390 at 16
+[…]; arm64 607–621, 548–557 […]. Why arm64's falls by half from 16 to 64 sessions is not measured. At 1 session […]
+arm64 resolves the ring lower by 1.6 % and 2.1 % (resolution 1.0 %); x64 ties." The x64 runner was a
 Xeon 6975P-C on 12-25 and an EPYC 9V74 here, so the two days' x64 numbers are not one machine's.
 
 **Verdict, scoped:** on these two runners, forced misses, loopback, 164 kB frames, one server and one client core, 1 to
-256 sessions: the ring costs the pool's CPU a frame or up to ~5 % less, and holds 3–4 threads where the pool's rise to
-63–92 at 256 sessions. Prediction 1's CPU and thread parts are not refuted at any count; its wait part is untested,
+256 sessions: the ring costs the pool's CPU a frame or up to ~5 % less, and holds 3–4 threads in every row where the
+pool's rows reach, on the two hosts, up to 18–19 (one slot) and 62–66 (four slots) at 16 sessions, 66 and 80–258 at 64,
+122–233 and 151–270 at 256 (corrected 2026-12-26, *was* "where the pool's
+rise to 63–92 at 256 sessions", medians). Prediction 1's CPU and thread parts are not refuted at any count; its wait part is untested,
 since every count from 16 saturates one core. Nothing about a device (past RAM stays with the protocol's named hosts).
 No defect was found that the reader, the server or the network pays for: the two found 12-25 were the lab script's, and
 are fixed here.
@@ -353,5 +372,6 @@ are fixed here.
 the test only, since every test reader comes from the same address) and no longer hangs when a step fails. With that,
 the full comparison ran on GitHub's Intel-class and ARM machines up to 256 readers at once. The ring and the thread pool
 cost the same processor time per image, or the ring a few percent less at 256 readers on one machine; the ring stays at
-3–4 threads while the pool grows to 60–90. Because one core each already fills up at 16 readers, these machines cannot
+3–4 threads, while the pool's threads jump in bursts to as many as 120–270 at 256 readers (*was*, 2026-12-26:
+"grows to 60–90", an average that hid the peaks). Because one core each already fills up at 16 readers, these machines cannot
 say which way makes a reader wait less; that needs a bigger machine or the real disk test on the named hosts.
