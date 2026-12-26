@@ -10,10 +10,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: react-native-page-${{ github.ref }}
-  cancel-in-progress: true
-
 defaults:
   run:
     shell: bash
@@ -128,7 +124,7 @@ jobs:
           cat > /tmp/mirror.gradle <<'GRADLE'
           def mirror = { it.maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" } }
           beforeSettings { s ->
-              s.pluginManagement.repositories { mirror(delegate) }
+              s.pluginManagement.repositories { mirror(delegate); gradlePluginPortal() }
               s.dependencyResolutionManagement.repositories { mirror(delegate) }
           }
           GRADLE
