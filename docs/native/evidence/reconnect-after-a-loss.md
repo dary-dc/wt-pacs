@@ -380,7 +380,7 @@ neither re-dials nor ends until its 120 s limit. Under the system's word (`--tri
   some tries failed.
 * *(1) A close with frames owed is a loss whatever the network says*: re-dial on the default network and ask every
   owed frame there. A closed connection has nothing to move or to finish beside a new one, so the move re-dials too.
-  This is `client/native/src/redial.rs`'s rule at the session's end. Built: `lab/switch-client/src/run.rs`, 11 lines
+  This is `client/native/src/redial.rs`'s rule at the session's end. Built: `lab/switch-client/src/run.rs`, about 20 lines
   changed, and a loopback test (the path dark until the client's 1 s idle timeout closes it, no network word) that
   fails today and with the rule taken out.
 * *(2) A client keep-alive under the idle timeout*: two lines (`TransportConfig::keep_alive_interval`). It saves the
