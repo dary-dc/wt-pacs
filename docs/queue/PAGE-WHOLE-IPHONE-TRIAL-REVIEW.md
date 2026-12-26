@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 08:27 UTC
-heartbeat: 2026-12-26 08:28 UTC
+heartbeat: 2026-12-26 08:29 UTC
 by: f82fMUGP
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or fix rows plus their reviews. Not merged
 
 ## Resume
 
+2026-12-26 08:29 UTC: scratch merge onto page-whole-android cd4bc6417 clean, line docs within size; gate --quick --no-browser running on it (log docs/queue/PAGE-WHOLE-IPHONE-TRIAL-REVIEW/gate.log); next: findings.md, result
 2026-12-26 08:28 UTC: rows byte-identical to run 51917097087's artifact; table, medians, counts recomputed and match; protocol 1cd548f7f before counted run; next: run.sh order/seed, Lab.swift, workflow, time quotes, gate
 2026-12-26 08:27 UTC: claimed. Next: the brief.
 
