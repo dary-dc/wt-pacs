@@ -152,7 +152,7 @@ decoders only (the shipped builds are). A threaded decoder in the iOS shell is n
 (defining the global, i1c), since the memory itself cannot be posted. The ATS reading of A4 did not bite: the loopback
 WebSocket opened without the key on both runtimes.
 
-**Why i1 differs from §9.1's reading** (theory, not traced): §9.1 read `crossOriginIsolated` as following from a
+**Why i1 differs from §9.1's reading** (theory, not traced; *traced 2026-12-24*, §Why the app's page shares no memory: isolation was the process's launch mode before WebKit `312800@main`, and §9.1 read a tag after it): §9.1 read `crossOriginIsolated` as following from a
 trustworthy page with COOP and COEP; the rows show the scheme page has both and is still not isolated, so isolation in
 WKWebView depends on something a scheme-handler response does not give, plausibly the network process's handling of the
 navigation response (§9.1 already placed the `SharedArrayBuffer` global there). Which line decides it: not read.
@@ -175,3 +175,93 @@ its decoders are single-threaded), so the plan still works on iPhone if the star
 what we lose there is any future multi-threaded decoder. This is a simulator, not a phone: a real iPhone should confirm
 it before anything is built. **Owner's decision:** whether the client's start-up check may drop its isolation
 requirement inside an iOS app, accepting single-threaded decoding there.
+
+## Why the app's page shares no memory, and the ways round it (2026-12-24)
+
+*Written 2026-12-24 by one session; nothing here is run. Labels as above. WebKit source read at three tags, fetched
+from WebKit's public repository: `WebKit-7621.2.5.14.9` and `WebKit-7623.1.14.14.11` (the newest tags of the 7621 and
+7623 branches) and `WebKit-7625.2.8.18.3` (`4d967f4ca`, the tag §9 of `app-shell-options.md` read). Files cited as
+`<tag>:path:line`, the tag shortened to its branch (7621, 7623, 7625). Which iOS release carries which tag: **not
+found** (no Apple or WebKit page maps them).*
+
+**Scope first.** The product decodes today with up to three decoder workers of one thread each; none of that needs
+shared memory, and it runs on the app's page (§Results, i1 with the guard relaxed). What the app's page loses is **one
+frame decoded by several threads**.
+
+### Why: isolation was a property of the process, not of the page
+
+* **At 7621 and 7623 the page's `crossOriginIsolated` reads the web process's launch mode, not the page's headers**
+  (derived): `return ScriptExecutionContext::crossOriginMode() == CrossOriginMode::Isolated;`
+  (7623:`Source/WebCore/page/LocalDOMWindow.cpp:2001-2005`; the same at 7621:`…/LocalDOMWindow.cpp:1961-1965`). That mode
+  is one value for the whole process, set at its launch (7623:`Source/WebCore/dom/ScriptExecutionContext.cpp:757-767`,
+  from the launch parameters at 7623:`Source/WebKit/WebProcess/WebProcess.cpp:653`). A shared buffer or a shared
+  `WebAssembly.Memory` is posted only when `JSC::Options::useSharedArrayBuffer()` is set
+  (7623:`Source/WebCore/bindings/js/SerializedScriptValue.cpp:2048-2050`, `:2128-2129` for the memory), the same
+  per-process switch. Both are set only in a process launched isolated, which only the network process's decision
+  gives (§9.1 of `app-shell-options.md`: `NetworkResourceLoader.cpp:915-921`), and a load the app's handler answers
+  never reaches the network process (§9.1, `WebLoaderStrategy.cpp:337-342`). So the app's page reads COOP and COEP
+  (its document stores them) and still reads `crossOriginIsolated` false and gets `DataCloneError`: **exactly the
+  counted rows of i1 on both runtimes** (derived: the rows match this code, and do not match 7625's below).
+* **WebKit changed this on 2026-05-07**, commit `78c6c2fe52ea` ("Fix SharedArrayBuffer cloning and agent cluster IDs",
+  `312800@main`, bug 313972; found by bisecting the first-parent history from `WebKit-7624.1.16` to `WebKit-7625.1.29`
+  on that one function). From it the getter reads the page: `return document && document->crossOriginIsolated();`
+  (7625:`LocalDOMWindow.cpp:2033-2036`), the main document's COOP being `SameOriginPlusCOEP`
+  (7625:`Source/WebCore/dom/Document.cpp:8578-8583`). A companion commit `e871a6981d58` (2026-05-19, bug 313975)
+  says: "WebAssembly.Memory serialization: gate on m_forStorage == Yes (throws DataCloneError) instead of on context.
+  … align the isolation gate with SharedArrayBuffer (cross-origin-isolated or the useSharedArrayBuffer option)"
+  (7625:`SerializedScriptValue.cpp:1326`, `:1413`). On a scheme response the document's COOP is obtained like any
+  other (7625:`Source/WebCore/loader/DocumentLoader.cpp:922-923`, `FrameLoader.cpp:900-902`), since the handler's
+  scheme counts as potentially trustworthy (7625:`Source/WebCore/page/SecurityOrigin.cpp:101-102`, read by
+  `CrossOriginOpenerPolicy.cpp:245`). **Derived at 7625:** the app's page with COOP and COEP reads
+  `crossOriginIsolated` true and can post a shared `WebAssembly.Memory` to a dedicated worker (deserialising checks only
+  the agent cluster, `SerializedScriptValue.cpp:4083-4085`); the `SharedArrayBuffer` global is still absent there
+  (installed only under `useSharedArrayBuffer`, 7625:`Source/JavaScriptCore/runtime/JSGlobalObject.cpp:1526`), so an
+  emscripten `-pthread` build needs the global defined from the memory's buffer first (i1c's second arm).
+* **The official word.** WebKit bug 314080 (opened 2026-05-05, state NEW, an Apple radar attached 05-12, no engineer's
+  answer): "When serving content via WKURLSchemeHandler with a custom URL scheme, setting Cross-Origin-Opener-Policy
+  and Cross-Origin-Embedder-Policy headers in the response has no effect. The crossOriginIsolated property stays false,
+  so SharedArrayBuffer is unavailable." and "The same content served via localhost HTTP with identical headers
+  correctly returns crossOriginIsolated = true." (the reporter's, not WebKit's). No Apple page or forum answer by an
+  Apple engineer on it: **not found**. No public WKWebView API names isolation at 7625 (no match for "isolat" or
+  "SharedArrayBuffer" in `Source/WebKit/UIProcess/API/Cocoa/WK*.h` but the private `WKPreferencesPrivate.h`).
+
+**So the answer to "possible at all"** (derived): yes, on a WebKit that carries `312800@main`, by the route i1c's
+second arm tried; on 7621 and 7623 no route inside the app's page exists. Whether iOS 26.x's or 27's WebKit carries it
+is not found, and is what the run below reads.
+
+### Every way to have both (theory and derived; nothing run)
+
+| way | both? | what it needs | the store's rules | what else it breaks |
+| --- | --- | --- | --- | --- |
+| **W1. the app's page as now, on a WebKit with `312800@main`** | derived at 7625: isolated, the memory posts; threads need the global defined | an iOS that carries the commit (not found) | nothing new | nothing; an iOS without it stays single-threaded |
+| **W2. the page from a small http server in the app on `127.0.0.1`** | derived: loopback is potentially trustworthy (7625:`SecurityOrigin.cpp:95`), an http load takes the network path and its COOP+COEP give a new isolated group (7625:`NetworkResourceLoader.cpp:915-921`, `:1126`); `ws://127.0.0.1` from an http page is not mixed content (only an `https` page counts as secure, 7625:`MixedContentChecker.cpp:44-51`); bug 314080's reporter says it isolates (source, unverified) | a fixed port (the origin holds the port, so storage); close the listener in the background and reopen it ("your app should close the listening socket when it goes into the background and reopen it when it comes back into the foreground", Apple TN2277); refuse other apps' connections, since any app on the phone can dial loopback (theory); ATS for an http page load at an IP: not tested (i3 tested the WebSocket only) | 2.5.2 forbids downloading "code which introduces or changes features"; serving files already in the bundle is not that (theory) | the page's origin moves from the app's scheme to `http://127.0.0.1:<port>`: what is stored under the old one stays there; a taken port changes the origin |
+| **W3. the page from our https server, frames by another carrier** | isolated (i1b, measured); the carrier is the problem: a `fetch` of the app's scheme from an https page is mixed content (the scheme is not "secure", 7625:`SecurityOrigin.cpp:237-246`; the handler's exception needs an upgradable image or media request, `MixedContentChecker.cpp:120-137`, derived); script messages carry no binary page to native (§9.2, S35), native to page in binary not found | the network to load the page at all | nothing new | no page without the network; a carrier still owed; ruled out as it stands (derived) |
+| **W4. `wss://127.0.0.1` from the https page, a certificate the app accepts** | not mixed content (wss); whether the app's navigation delegate is asked to trust a WebSocket's certificate, as it was for the page (§Protocol, pilot 1): **not found** | a per-install certificate and its trust answer; a publicly trusted certificate for loopback would ship its private key in every app (theory: not allowed by the issuers' rules, not read) | nothing new (theory) | as W3, the page needs the network |
+| **W5. `Document-Isolation-Policy` or a newer header** | no: WebKit's header table at 7625 holds COOP, COEP and CORP only (`Source/WebCore/platform/network/HTTPHeaderNames.in:55-59`), no isolation-policy file in WebCore (derived) | — | — | — |
+| **W6. a decoder on native threads outside the page** | yes, any threads (theory) | a native decoder per codec and a carrier for its pixels to the page (copies) | allowed | moves the decoders out of our page, against the direction under study (our page keeps its decoders) |
+| **W7. a private WebKit switch** | — | — | "Apps may only use public APIs" (2.5.1): ruled out | — |
+
+Ways theory leaves standing: **W1, W2, W4**. W1 changes nothing and is checked by reading two new runtimes; W2 costs a
+server and an origin move; W4 keeps the page on our server. They go to one run on the iOS 26 and 27 simulators with the probe, its protocol pushed before it (owed).
+
+### What it is worth (from `docs/decode/README.md` §Code-blocks on threads, measured; desktop Chromium, 4 cores)
+
+Measured there, not on a phone: two threads take **17–30 % off one frame from 1914×2572 up**, every round (an ask on
+an idle decoder); under that size 2–19 %, not in every round; **a fill gains ≤ 3 %**, the wire being its clock; two
+threads cost +2.2–2.5 MB a worker and a slower start (×1.16 a cold ask at 4× on 512²). So it is an ask's lever on
+mammograms and projections, not a fill's; the product ships single-threaded for that reason
+(§The build, as delivered). dav1d's threads: not measured here. **Theory:** an iPhone has more cores than the three
+decoder workers use only when the frames are large and few; how much of the 17–30 % a phone keeps: not measured, and
+no time from a simulator will say (§Rules: behaviour or time).
+
+### In plain words, for the owner
+
+The iPhone page could not share memory because, in the WebKit those iOS versions carry, "isolated" was decided for a
+whole process at its start, and only pages fetched over the network ever got such a process; the app's own page never
+does. WebKit changed that in May 2026: since then the page's own headers decide, and the app's page with the right
+headers should get shared memory and its helper threads. We do not know yet which iOS version first carries that
+change; the next run reads it on the newest iOS 26 and iOS 27 simulators. If it is there, nothing in the design changes.
+If not, the other way that keeps both is a small web server inside the app on the phone's own loopback address, which
+costs a moved storage origin and some care with other apps; a third (a secure local socket from our web page) is less
+likely. It is worth having only for single large images opened one at a time (mammograms, projections), where two
+threads took 17–30 % off a frame on a desktop; a whole series loading is not faster.

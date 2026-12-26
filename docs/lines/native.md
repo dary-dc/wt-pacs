@@ -31,6 +31,9 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   change ([`../native/evidence/network-callback-times.md`](../native/evidence/network-callback-times.md); owed: the phone's run);
   #765, `native-fill` closes on every exit (`client/native/tests/exit.rs`); #817 with #819, the server bound before it serves.
 
+* **Threads in the iOS app's page** (2026-12-24, `claude/ios-page-threads`, draft PR into `claude/release-v0`): why it is
+  not isolated, traced in WebKit's source, seven ways weighed ([`../native/evidence/ios-shell.md`](../native/evidence/ios-shell.md)
+  §Why the app's page shares no memory); owed: the run on the iOS 26 and 27 simulators of the three left standing.
 * **A frame cut by the app link's loss** (2026-12-24, `claude/truncated-frame-owed`, draft PR into `claude/release-v0`):
   the contract's `aCutIsTheSessionsLossOnlyAtItsEnd` and a downloader test; the trial's app carrier fixed on
   `claude/truncated-frame-owed-port` (`6204ea562`); the port's change visit rerun on `claude/truncated-frame-owed-run`.
