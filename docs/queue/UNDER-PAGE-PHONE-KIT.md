@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 03:09 UTC
-heartbeat: 2026-12-26 03:52 UTC
+heartbeat: 2026-12-26 04:11 UTC
 by: n43AmdQP
 outputs: claude/under-page-phone-kit a7c700307
 
@@ -23,6 +23,7 @@ Decided by the brief: both arms in one APK (arm64-v8a for the phone, x86_64 for 
 
 ## Resume
 
+2026-12-26 04:11 UTC: 06:15 UTC: rehearsal 1 (CI 51890826929, kit at 724036459) ran every command, 21 min, 0 steps counted: layer names under Android 16's RequestedLayerState{}, page arm never ready (timeout). Fixed and pushed; next: the next run's rehearsal artifact under-page-phone-rehearsal.
 2026-12-26 03:52 UTC: 05:40 UTC: CI 51889414300 at 5f03fdadf: the trial (android job, 1 round [setup]) passed, opaque and drop mutants killed. Waiting on CI 51890826929 (724036459): kit, rehearsal.
 2026-12-26 03:32 UTC: 05:05 UTC: CI 51889414300 (5f03fdadf): kit failed on the transport bundles missing (fixed, pushed); its android job (the trial, both mutants) still running. Next: the newest run's kit and rehearsal; local gate stops at prerequisites (no WASM client in this container): named, not installed.
 2026-12-26 03:20 UTC: 04:20 UTC: a7c700307 pushed: protocol in docs/native/evidence/paint-under-page.md §The phone. Next: read the CI runs of paint-under-page-android on claude/under-page-phone-kit (jobs kit, rehearsal, android with its mutants), fix, rerun, then draft PR into claude/paint-under-page-android.
