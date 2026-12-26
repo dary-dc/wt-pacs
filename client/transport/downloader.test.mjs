@@ -3161,12 +3161,15 @@ async function aHungExactDecoderIsReplaced() {
 }
 await aHungExactDecoderIsReplaced();
 
-/** An exact frame asked of an exact decoder that never came up is failed, not posted to it. Mutant: no `d.lost` check after `await d.up`. */
+/** An exact frame asked of an exact decoder that crashed before it came up is failed by name, not posted to it. Mutant: no `d.lost` check after `await d.up`. */
 async function anExactDecoderThatNeverCameUpFailsItsFrames() {
   const made = handDecoders();
   await changeWorld("exact-never-up", { decoders: 1, survival: { stallMs: 60_000, redialMs: 1, decodeMs: 50 } }, async () => alive(true));
   const sent = onmessage({ data: { kind: "exact", from: 10, decoder: { codec: "htj2k" }, digests: ["0".repeat(16)] } });
-  made.at(-1).crash();
+  const exact = made.at(-1);
+  const heard = exact.onmessage;
+  exact.onmessage = (e) => e.data.kind !== "ready" && heard(e);
+  exact.crash();
   await sent;
   await onmessage({ data: { kind: "ask", index: 10 } });
   await waitMs(400);
