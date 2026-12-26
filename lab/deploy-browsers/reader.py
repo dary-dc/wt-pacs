@@ -38,6 +38,12 @@ WIPE = """(async () => { localStorage.clear(); sessionStorage.clear();
   const root = await navigator.storage?.getDirectory?.().catch(() => null);
   if (root) for await (const name of root.keys()) await root.removeEntry(name, { recursive: true }).catch(() => {});
   globalThis.__wiped = true; })()"""
+# The page's beacons counted where they leave: a server keeps no report from a WebDriver visit, by design
+# (`from: automated`, server/src/transport/reports.rs `wanted`).
+BEACONS = """(() => { if (!globalThis.__beacons) { globalThis.__beacons = [];
+  const send = navigator.sendBeacon.bind(navigator);
+  navigator.sendBeacon = (to, body) => (globalThis.__beacons.push(String(to)), send(to, body)); }
+  return globalThis.__beacons.length; })()"""
 KEY = 'dispatchEvent(new KeyboardEvent("keydown", { key: %s, bubbles: true, cancelable: true }))'
 
 
@@ -342,6 +348,7 @@ def visit(a, tab, row):
     v = Visit(tab, a.frames, a.kept, row)
     engine = a.driver.split(":")[-1] if a.driver.startswith("webdriver") else "chrome" if a.driver.startswith("devtools") else "safari"
     reports = a.candidate and a.kept is not None
+    automated = a.driver.startswith("webdriver")
     wipe(tab, a.page)
     v.step("exact", lambda: filled(v, f"{a.page}/?series=exact"))
     if a.lab:
@@ -357,13 +364,18 @@ def visit(a, tab, row):
             fails.append("no notice in a browser not built on Chromium")
         if a.candidate and (s or {}).get("notice") is not None and engine == "chrome":
             fails.append(f"a notice in Chrome: {s['notice']}")
+        tab.js(BEACONS)
         return fails, s
     if not v.step("open", open_):
         return
 
+    def gone():
+        return {"kept": v.kept(), "beacons": tab.js(BEACONS)}
+
     def offered():
         ok, s = v.until(lambda s: s.get("ask"), 20)
-        return ([] if ok else ["the ask was not shown in 20 s"]) + ([f"{v.kept()} reports kept before a yes"] if v.kept() else []), s
+        g = gone()
+        return ([] if ok else ["the ask was not shown in 20 s"]) + ([f"before a yes: {g}"] if any(g.values()) else []), {**s, **g}
     if reports:
         v.step("report offered", offered)
 
@@ -399,8 +411,8 @@ def visit(a, tab, row):
         v.key("ArrowRight")
         ok2, s = v.shown(2)
         fails = ([] if ok else ["Home after the hide not shown"]) + ([] if ok2 else [f"a step after the hide not shown: {s and s.get('number')}"])
-        if reports and v.kept():
-            fails.append(f"{v.kept()} reports kept before a yes")
+        if reports and any((g := gone()).values()):
+            fails.append(f"before a yes: {g}")
         return fails, s
     v.step("hidden and shown", hidden)
 
@@ -431,12 +443,16 @@ def visit(a, tab, row):
 
     def sent():
         before = v.kept()
+        tab.js(BEACONS)
         tab.js('document.getElementById("ask-send").click()')
         tab.hide(3)
         deadline = time.monotonic() + 20
-        while v.kept() == before and time.monotonic() < deadline:
+        while v.kept() == before and time.monotonic() < deadline and not (automated and tab.js(BEACONS)):
             time.sleep(0.5)
-        return [] if v.kept() > before else ["no report kept in 20 s after a yes and a hide"], {"kept": v.kept()}
+        g = gone()
+        if automated:
+            return [] if g["beacons"] else ["no beacon to the reports' address in 20 s after a yes and a hide"], {**g, "automated": True}
+        return [] if g["kept"] > before else ["no report kept in 20 s after a yes and a hide"], g
     if reports:
         v.step("report sent after a yes", sent)
 
