@@ -24,3 +24,19 @@ pub fn display() -> Display {
         view: View { fit: false, zoom: 1.0, pan_x: 0.0, pan_y: 0.0, rotate: 0, flip_h: false, flip_v: false },
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A sample lands where verdict.mjs's `frame(slice)` puts it: row-major, little-endian, `(16 x + y + 128 slice) mod 4096`.
+    #[test]
+    fn samples_follow_the_formula_verdict_uses() {
+        let s = slice(3);
+        let at = |x: u32, y: u32| u16::from_le_bytes([s[2 * (y * SIDE + x) as usize], s[2 * (y * SIDE + x) as usize + 1]]);
+        assert_eq!(s.len(), (2 * SIDE * SIDE) as usize);
+        assert_eq!(at(0, 0), 384);
+        assert_eq!(at(5, 7), (80 + 7 + 384) % 4096);
+        assert_eq!(at(255, 255), ((255 * 16 + 255 + 384) % 4096) as u16);
+    }
+}

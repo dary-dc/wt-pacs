@@ -18,13 +18,3 @@ valdi_exported_library(
     deps = ["//modules/valdi_trial"],
 )
 
-# A second app, so a failure in the Rust module or the CommonJS store leaves the painter's app standing.
-valdi_application(
-    name = "planner_app",
-    ios_bundle_id = "com.website.planner_check",
-    ios_families = ["iphone"],
-    root_component_path = "App@planner_check/src/App",
-    title = "planner_check",
-    version = "1.0.0",
-    deps = ["//modules/planner_check"],
-)

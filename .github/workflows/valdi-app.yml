@@ -87,11 +87,11 @@ jobs:
           lab/valdi-app/commonjs.sh
           cd lab/valdi-app
           start=$(date +%s)
-          bazel build --keep_going --repository_cache="$HOME/.cache/bazel-repo" //:valdi_trial_app_android //:planner_app_android \
+          bazel build --keep_going --repository_cache="$HOME/.cache/bazel-repo" //:valdi_trial_app_android //apps/planner:planner_app_android \
             --define client_repo_x86_64=true --android_platforms=@snap_platforms//os:android_x86_64 > ../../out/bazel.log 2>&1 || true
           echo "bazel_seconds=$(( $(date +%s) - start ))" >> ../../out/build.txt
           grep -E "^ERROR" ../../out/bazel.log | head -40 || true
-          cp bazel-bin/planner_app_android.apk /tmp/planner.apk 2> /dev/null || echo "planner_app=not built" >> ../../out/build.txt
+          cp bazel-bin/apps/planner/planner_app_android.apk /tmp/planner.apk 2> /dev/null || echo "planner_app=not built" >> ../../out/build.txt
           cp bazel-bin/valdi_trial_app_android.apk /tmp/app.apk || { tail -120 ../../out/bazel.log; exit 1; }
           du -sh "$(bazel info output_base 2> /dev/null)" >> ../../out/build.txt
           bazel shutdown
@@ -134,7 +134,10 @@ jobs:
         with:
           path: ~/.cache/bazel-repo
           key: valdi-repo-ios-${{ hashFiles('lab/valdi-app/MODULE.bazel', 'lab/valdi-app/*.json') }}
-      - name: Xcode 26.5, as Valdi's own macOS CI pins it; its CLI, Bazel and idb; GNU sha256sum and sed, as scripts/patch_crate.sh expects
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+      - name: Xcode 26.5, as Valdi's own macOS CI pins it; its CLI, Bazel and idb (on Python 3.12: its 1.1.7 calls asyncio.get_event_loop, which 3.15 refuses); GNU sha256sum and sed, as scripts/patch_crate.sh expects
         run: |
           sudo xcode-select -s /Applications/Xcode_26.5.app
           xcodebuild -version
@@ -145,7 +148,7 @@ jobs:
           echo "$(brew --prefix coreutils)/libexec/gnubin" >> "$GITHUB_PATH"
           echo "$(brew --prefix gnu-sed)/libexec/gnubin" >> "$GITHUB_PATH"
           brew tap facebook/fb > /dev/null && brew install -q facebook/fb/idb-companion
-          python3 -m venv /tmp/idb && /tmp/idb/bin/pip install -q fb-idb==1.1.7
+          python -m venv /tmp/idb && /tmp/idb/bin/pip install -q fb-idb==1.1.7
           echo "/tmp/idb/bin" >> "$GITHUB_PATH"
       - name: The core, by Cargo, for the simulator
         run: |
@@ -161,13 +164,14 @@ jobs:
           lab/valdi-app/commonjs.sh
           cd lab/valdi-app
           start=$(date +%s)
-          bazel build --keep_going //:valdi_trial_app_ios //:planner_app_ios --config=stable_exec --snap_flavor=platform_development \
+          bazel build --keep_going //:valdi_trial_app_ios //apps/planner:planner_app_ios --config=stable_exec --snap_flavor=platform_development \
             --repo_env=VALDI_PLATFORM_DEPENDENCIES=ios --repository_cache="$HOME/.cache/bazel-repo" > ../../out/bazel.log 2>&1 || true
           echo "bazel_seconds=$(( $(date +%s) - start ))" >> ../../out/build.txt
           grep -E "^ERROR" ../../out/bazel.log | head -40 || true
-          for app in valdi_trial_app planner_app; do
+          for ipa in valdi_trial_app_ios apps/planner/planner_app_ios; do
+            app=$(basename "$ipa" _ios)
             rm -rf "/tmp/$app" && mkdir -p "/tmp/$app"
-            unzip -q "bazel-bin/${app}_ios.ipa" -d "/tmp/$app" 2> /dev/null || echo "$app=not built" >> ../../out/build.txt
+            unzip -q "bazel-bin/$ipa.ipa" -d "/tmp/$app" 2> /dev/null || echo "$app=not built" >> ../../out/build.txt
           done
           ls /tmp/valdi_trial_app/Payload/*.app > /dev/null || { tail -120 ../../out/bazel.log; exit 1; }
           du -sh "$(bazel info output_base 2> /dev/null)" >> ../../out/build.txt
