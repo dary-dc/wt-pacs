@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 20:03 UTC
-heartbeat: 2026-12-26 20:43 UTC
+heartbeat: 2026-12-26 20:48 UTC
 by: rSYE4g9T
-outputs: claude/deploy-by-hand-proof 1cf0c6cdc
+outputs: claude/deploy-by-hand-proof e341c5da2, PR 1028 (draft)
 
 ## Plan
 
@@ -19,6 +19,7 @@ If the push of the workflow file is refused: blocked, refusal quoted.
 
 ## Resume
 
+2026-12-26 20:48 UTC: 21:20 draft PR 1028 open. Run 52005898222 on 1cf0c6cdc: 8/10, two stopped on /tmp's own mtime moving (runner noise); folders listed without time, rerun on e341c5da2. Next: read it, then ledger done.
 2026-12-26 20:43 UTC: 21:10 run 52004986547 all 10 cells green; raw rows + result.md pushed to ledger. Next: draft PR claude/deploy-by-hand-proof into claude/release-next; read run 52005898222 (1cf0c6cdc); ledger done.
 2026-12-26 20:37 UTC: 21:00 run 52004355361: 8 of 10 cells green end to end (managed and f893 stopped on runner-agent noise in step 1's snapshot, fixed in 6bce333ef). Next: read run 52004986547, commit raw rows, write the page's last lines (LISTEN http2, log driver, proof text), draft PR.
 2026-12-26 20:29 UTC: 20:45 run 52003703478: all 7 OLD-page cells pass update and keep; the way back's check report was kept by 8d8f81d40's nginx (its regex wants a comma): body fixed in 54487fd39. Next: read run 52004355361.
