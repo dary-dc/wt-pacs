@@ -274,7 +274,7 @@ async fn session(socket: Socket, url: &str, sessions: Sessions) -> Result<()> {
             return Ok(());
         }
     };
-    let opening = sessions.opening_ask.then(|| parse_opening_ask(url, store.frame_count())).flatten();
+    let opening = parse_opening_ask(url, store.frame_count());
     let product = sessions.pipeline(store, sessions.exact_for(url).await, Link::WebSocket(WsWriter(sink)));
     let closed = Arc::new(AtomicBool::new(false));
     let saw_close = Arc::clone(&closed);

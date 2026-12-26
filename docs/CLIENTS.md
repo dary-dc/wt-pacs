@@ -28,7 +28,7 @@ and the downloader takes any module exporting `TransportSession` as `config.tran
 | `fillFrames(from, to, onFrame, onError?)` | a fill **pushed** as it lands, no waiter per frame — §Fills are pushed |
 | `endStream()` | **stop a running fill without ending the session** |
 | `releaseWireBuffer(buffer)` | hand a delivered frame's buffer back to the session's ring ([`decode/README.md`](decode/README.md) §The wire buffer ring) |
-| `stats()` / `close()` | `closed`, `inFlight`, `lastByteAt`, … / end the session now |
+| `stats()` / `close()` | `closed`, `lastByteAt`, … (`inFlight` removed 2026-12-25) / end the session now |
 
 A `FrameResult` is `{ frameIndex, bytes, timing: { askMs, lastChunkMs } }`, times in
 `performance.now()` milliseconds. *Corrected 2026-10-03:* it also carried `tier`, `codec`,
@@ -37,8 +37,7 @@ A `FrameResult` is `{ frameIndex, bytes, timing: { askMs, lastChunkMs } }`, time
 `git show archive/arms-2026-10-03:client/transport-ts/frame-session.ts`).
 
 **Where the implementations differ:** the WASM handle is exported as `TransportSessionHandle`, and
-`session-adapter.js` re-exports it as `TransportSession` once wasm-bindgen's init has run; `readMin` is
-TypeScript's alone. Every other option, `onHead` and `stats().mediaReads` are both clients' (since row 265,
+`session-adapter.js` re-exports it as `TransportSession` once wasm-bindgen's init has run. Every option, `onHead` and `stats().mediaReads` are both clients' (since row 265,
 2026-10-16; until then `endStream` was synchronous on WASM and its `connect` took `wireBuffers` alone):
 
 | option | what it does |
@@ -46,7 +45,7 @@ TypeScript's alone. Every other option, `onHead` and `stats().mediaReads` are bo
 | `wireBuffers` | the size of the wire buffer ring; unset or 0 keeps none |
 | `dialMs` | a dial whose `ready` has not settled by then is closed and rejected with a `DialTimeoutError` |
 | `fill` | an opening fill carried in the session URL (WIRE.md §The opening ask); armed at once, never sent as `stream_frames` |
-| `readMin` | read the media stream through a BYOB reader, opt-in — §Reading a frame whole |
+| `readMin` | *removed 2026-12-25* (the owner's yes): read the media stream through a BYOB reader — §Reading a frame whole |
 
 **Four clauses the surface requires.** Each cost real time before it was written down.
 
@@ -158,7 +157,7 @@ conformant, not proven correct.
 emits the same global lookup. A fake installed on `globalThis` therefore drives any of them in
 plain Node, with no browser and no server. The fake speaks the wire of `WIRE.md` and belongs to the
 suite, not to an implementation. Its media streams are byte streams, as a WebTransport receive
-stream is, so a TypeScript BYOB reader (`readMin`) runs on it too. `WTPACS_WASM_PKG=<pkg> node
+stream is. `WTPACS_WASM_PKG=<pkg> node
 client/contract/run.mjs` runs the suite on another build of the WASM client.
 
 | File | What |
@@ -187,7 +186,6 @@ by name while the rest still run.
 | `transferable` | transferring a frame's buffer detaches it, and does not detach a frame delivered beside it on the same stream |
 | `noticesClose` | §A closed session is noticed at once, driven by the stream ending and by `closed` alone |
 | `bothStreamModes` | every frame of a run arrives in the order asked, on one stream and on a stream per frame |
-| `reportsStats` | `inFlight` counts outstanding asks and returns to zero |
 | `oneDialServesLaterAsks` | an ask long after the dial is served without a second dial |
 | `redialsAfterClosure` | a session opened after a closure serves again |
 | `pushedFill` | §Fills are pushed |
@@ -207,8 +205,7 @@ downloader's rig cannot reach: `onHeadRunsBeforeTheBody` (an asked frame's `onHe
 `anUnreadableEnvelopeStopsItsStreamAlone` (an envelope of length 2 fails its frame with `invalid frame length 2`, its
 stream is cancelled, the next ask is served and the session stays open; WebSocket: not applicable), and
 `aCutIsTheSessionsLossOnlyAtItsEnd` (the session reads closed when a frame its end cut short is named, where one stream
-is the session; live, where the frame had a stream of its own). They were the TypeScript unit tests' until row 265;
-`onHead` under `readMin` stays there.
+is the session; live, where the frame had a stream of its own). They were the TypeScript unit tests' until row 265.
 
 `ring.ts` adds, per session implementation: a buffer handed back is read into again, one still
 held is not, the free list never exceeds its size, a frame in a larger buffer is a view of its own
@@ -392,6 +389,10 @@ for large frames. On the target link none of this binds.
 
 ## Reading a frame whole
 
+*Removed 2026-12-25 at the owner's yes:* the BYOB reader, its tests, its dispatch clause and its harness
+`lab/downloader-cost/reads.mjs` are gone (last at `535a439a8`); one reader remains, the default. What follows is the
+record as measured.
+
 `ConnectOptions.readMin` (the downloader's `readMin`) reads the media stream through a BYOB reader,
 `read(view, {min})`, each frame straight into its wire buffer, a read resolving at no fewer than
 `readMin` bytes or the frame's rest; unset, the default reader and its copy. WebTransport only. A
@@ -405,7 +406,7 @@ the frame is named truncated all the same, its count only what earlier reads hel
 **Bound on K.** Each read moves `lastByteAt`, which the downloader's stall watch reads, so a read
 must resolve inside `stallMs` (3 s) at the slowest rate a session should survive, and across an
 outage inside what the outage leaves: **K ≤ rate × (`stallMs` − outage − QUIC's recovery after
-it).** Measured (RMD, 2026-10-02, `lab/downloader-cost/reads.mjs`, 2 s outages every 8 s, 6
+it).** Measured (RMD, 2026-10-02, `lab/downloader-cost/reads.mjs` (removed 2026-12-25), 2 s outages every 8 s, 6
 rounds, self-timed): at 0.5 Mbit/s while up, 16 KB kept every session the default reader keeps; 32 KB
 (0.52 s a read) was re-dialled in 1 of 6 visits, 64 KB and a whole frame in all of them, each re-dial
 costing the fill seconds. **16 KB is the largest K inside the bound.** At 1 Mbit/s only the whole
@@ -635,7 +636,7 @@ whatever of theirs has landed.
 | W13 | *Closed by rows 274 and 277.* **The rigs and the page check load TS alone**: `fake-session.ts` re-exports the TS session, `ask-during-fill.html` knows `ts`, `ws` and the downloader over each, the page check serves a transport file without `client` | `client/contract/fake-session.ts:9`; `client/contract/run_browser.sh:11`; `client/contract/ask-during-fill.html:17,57,84`; `client/viewer/check.mjs:59-60` | ~+45 | no |
 | W14 | *Closed by row 265.* **The surface's TS-only tests** — `onHead` before the body, the dial deadline, the opening fill in the URL, the unpinned dial — sit in the TS unit tests and the dispatch rig, not in `clauses.ts`, so nothing holds WASM to them | `client/transport/ts/test/run.ts:84-85`; `client/contract/dispatch-rig.ts:1730-1750` | ~+80 test | no |
 
-Out of scope: `readMin` and the WebSocket fallback are TS's alone, so with `client: "wasm"` the page is WebTransport
+Out of scope: the WebSocket fallback is TS's alone, so with `client: "wasm"` the page is WebTransport
 only (the WASM client marks no dial `unreached`; §The fallback). CI already builds the WASM client (`.github/workflows/gate.yml:78-126`)
 and gains only the steps below.
 
@@ -731,15 +732,13 @@ self-check in `client/`, which would have split one route across two trees. `doc
 
 Each item below is the owner's to decide, and is tracked here.
 
-* **`readMin` at 16 KB by default** — frame 0 ties; the cost is re-dials below 44 kbit/s. The `readMin` path's
-  cut-stream defect is fixed (§Reading a frame whole; restored 2026-11-23).
 * **The WASM client as a product client** — the shape (selected by configuration, no fallback) and rows 3–4 of
   §Proposed: the WASM client as a second product client; and whether row 228's dav1d half moves.
 * **Known defects** — each found by reading the code (2026-10-16 review); *corrected 2026-10-18:*
-  * *Not a defect.* The WASM opening fill is armed on `?ask=fill:` in the URL alone, so against `--opening-ask false`
-    nothing is asked until the stall timer. The TypeScript client does exactly the same (`session.ts`, `ws-session.ts`:
+  * *Not a defect.* The WASM opening fill is armed on `?ask=fill:` in the URL alone, so against a server that ignored it
+    (`--opening-ask false`, removed 2026-12-25) nothing was asked until the stall timer. The TypeScript client does exactly the same (`session.ts`, `ws-session.ts`:
     the fill is armed, never sent), and `anOpeningFillRidesTheUrl` and the dispatch rig's *open ask* hold both clients
-    to it. A server run with `--opening-ask false` serves this client no opening fill (the consumer's `openingAsk: false`
+    to it. Since 2026-12-25 every server reads the URL's ask (the consumer's `openingAsk: false`
     was removed 2026-12-01), as [`client/README.md`](../client/README.md) says. Shown by reading and by those checks, not against a real server.
   * *Fixed 2026-10-18.* TS: an `onHead` that throws ended that media stream's reads silently at the bare `catch {}`,
     the asked frame waiting out its timeout and every frame behind it on the stream lost (over a WebSocket the whole

@@ -13,8 +13,8 @@
 | `client/decode/wasm-glue.js` | 34 | crypto, fetch | TextDecoder, import.meta | — | touches the page |
 | `client/decode/xxh3.js` | 25 | WebAssembly | — | `decode/wasm-glue.js` | touches the page |
 | `client/paint/paint-worker.js` | 235 | canvas, events | performance | — | touches the page |
-| `client/paint/painter-worker.js` | 17 | Worker | dynamic import | `paint/paint-worker.js` | touches the page |
-| `client/paint/painter.js` | 55 | Worker, canvas | import.meta | — | touches the page |
+| `client/paint/painter-worker.js` | 17 | Worker | dynamic import | `paint/paint-worker.js` | touches the page; in `lab/painter/` since `1fd30a51b` |
+| `client/paint/painter.js` | 55 | Worker, canvas | import.meta | — | touches the page; in `lab/painter/` since `1fd30a51b` |
 | `client/paint/reference.js` | 58 | — | — | — | unchanged |
 | `client/paint/voi.js` | 56 | — | — | — | unchanged |
 | `client/telemetry/attribution.ts` | 84 | — | — | — | unchanged |

@@ -82,7 +82,7 @@ async function cine({ view, fps, ms, phase }) {
   const aligned = heard();
   phase.postMessage({ at: now() + 500 });
   const t0 = await aligned;
-  view.play(fps, t0, "timeout");
+  view.play(fps, t0);
   await new Promise((r) => setTimeout(r, t0 + ms - now()));
   view.pause();
   const vsyncs = heard();
