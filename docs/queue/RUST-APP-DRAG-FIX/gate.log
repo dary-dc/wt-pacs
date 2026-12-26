@@ -21,7 +21,7 @@ levers: a fill's time and reads, steps on demand, the refusals, the settle, the 
 beacon: 8/8 passed
    (0 s)
 ok: named containers alone are read
-   (1 s)
+   (0 s)
 ok test_a_link_with_no_congestion_event_reports_no_minimum_and_no_queue_rather_than_zero
    (0 s)
 ok test_a_load_without_a_fill_has_no_share_and_no_rest_and_is_left_out_of_the_medians
@@ -29,7 +29,7 @@ ok test_a_load_without_a_fill_has_no_share_and_no_rest_and_is_left_out_of_the_me
 OK
    (2 s)
 OK
-   (0 s)
+   (1 s)
 ok   it lands 300 ms after the switch (300)
    (0 s)
 trace: the sawtooth, each step's wait: ok
@@ -71,7 +71,7 @@ all tests passed
    (0 s)
 all tests passed
    (1 s)
-ok: a hung adb: both clock checks are rows ([{'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmp1e1nrff9/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798241514879.8337, 'host_after_ms': 1798241515081.1653, 'host_ms': 1798241515081.179}, {'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmp1e1nrff9/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798241515082.3318, 'host_after_ms': 1798241515283.686, 'host_ms': 1798241515283.6992}])
+ok: a hung adb: both clock checks are rows ([{'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmpvha72q72/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798246109891.528, 'host_after_ms': 1798246110092.8696, 'host_ms': 1798246110092.8843}, {'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmpvha72q72/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798246110093.822, 'host_after_ms': 1798246110295.29, 'host_ms': 1798246110295.3025}])
    (1 s)
 ok: ip's padded day read as UTC with its microseconds, whatever this host's zone
    (0 s)
@@ -93,25 +93,24 @@ ok test_an_effect_fewer_than_eight_rounds_in_ten_agree_on_is_a_tie
 
 == lab: the lab crates' tests, the root's two and lab/'s workspace (their variants are part of the API)
 
-   (26 s)
+   (2 s)
 
-   (28 s)
+   (1 s)
 
 == lab: the Go and h3 clients compile
-go: downloading golang.org/x/text v0.17.0
-   (17 s)
-   (9 s)
+   (3 s)
+   (1 s)
 
 == lab: the server's lab features — the frame cache compiles, cubic-classify's wiring holds, the lab levers' tests pass
 
-   (15 s)
+   (0 s)
 
-   (16 s)
+   (1 s)
 
-   (32 s)
+   (19 s)
 
-   (14 s)
+   (1 s)
 
-GATE OK in 200 s, parts lab; skipped:
+GATE OK in 71 s, parts lab; skipped:
   SKIPPED: the fetch's rate test needs pydicom, numpy (PYTHON=... with lab/av1/requirements.txt) and FFmpeg
   SKIPPED: the link profile's namespace test (root or sudo -n, and the kernel's netem, prio and u32)
