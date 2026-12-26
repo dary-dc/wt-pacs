@@ -114,7 +114,7 @@ const INTENTS = {
   start,
   play,
   pause,
-  show: ({ i }) => controller.show(i),
+  show: ({ i }) => (emit("step", controller.whereOf(i)), controller.show(i)),
   exact: () => controller.showExact(),
   display: ({ display }) => controller.setDisplay(display),
   size: ({ size }) => controller.resize(size),

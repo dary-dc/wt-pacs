@@ -441,6 +441,7 @@ function viewEvents() {
     withheld: (w) => unshown(null, withheldMark(w), w.i),
     waiting: () => unshown("waiting"),
     restored: () => ((restoredAt = errors.length), status()),
+    step: (w) => visit.steps.told(w),
     ended: ({ cause, code }) => broke(cause, code),
     failed: ({ scope, i, reason }) => fail(scope === "frame" ? `frame ${i + 1}: ${reason}` : `${scope}: ${reason}`),
   };

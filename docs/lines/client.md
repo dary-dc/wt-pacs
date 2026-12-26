@@ -31,7 +31,7 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 12-25, gather 9: #872 (its red was [its wait](../client/evidence/fill-stops-after-ask.md)),
 #827 (`linkOwed`); #839 reverted, open.
 12-25, gather 10: #894 (uncalled code out), #895 (the owner's removals, `--hold-sessions` kept), #887 (the notice off Chromium, none in an app's web view).
-12-26, gather 11: #911 (decoder threads lab-only), #903 (page failures: 7 fixed), #902 (three pages corrected).
+12-26, gather 11: #911 (decoder threads lab-only), #903 (page failures: 7 fixed), #902 (three pages corrected), #919 (schema 7's `where`, held in CI by `jumps.py`).
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751), gather 5.
@@ -47,7 +47,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 * The telemetry check renders `${ELEMENT}`, `${MEDIA_SRC}` empty since the element's shelving (minor).
 * Minors open: PR 451 §Re-review's three; PR 435 §Re-review 2's three; WINDOW-REFETCH-DECODING-REVIEW's nits (its
   `findings.md` in the ledger); LIST-ONE-ROW's N1 (two views differing only in depth read alike).
-* The documentation round's next fold and round 1's leftovers: `600b96832:docs/lines/client.md` lines 531–537 (#384).
+* The documentation round's next fold, round 1's leftovers: `600b96832:docs/lines/client.md` 531–537 (#384).
 
 ## PRs
 
@@ -109,10 +109,10 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 ## Waits for the owner
 
 * Any merge, close or removal (the frame clock's lab arms, PR 411: in the release 12-01, the clock kept); which
-  view is the target (answered 12-02, §One view); the fold's open contradictions ([the design](../client/design.md) §Open: the stride ADR
+  view is the target (12-02, §One view); the fold's open contradictions ([the design](../client/design.md) §Open: the stride ADR
   against never skipping, the cache file's questions 3 and 4) and its settings awaiting a default; the coded-bytes
   digest; turning the cache or telemetry on, and telemetry's rate, sink and retention; a series without digests;
-  whether one re-ask of a lost ask is enough (#378); cell 3's guard form (#359; moot: one view since 12-02); whether an
+  whether one re-ask of a lost ask is enough (#378); whether an
   8-bit view at 1.14–1.86× the bytes is worth a checked hardware path (#389); anything structural.
 * **The two APIs**: `claude/api-v0-candidates` `3cd50677e` (its second review's B2, the name `first`); the probes
   `claude/api-v0-d2` `deb80c254` (D2's lab door) and `claude/single-series-probe` `30acb17c0` (the one-series host);
