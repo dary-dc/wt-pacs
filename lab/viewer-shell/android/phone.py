@@ -140,31 +140,28 @@ def visit(part, index, arm, out):
 
 
 def steps(row):
-    """Each counted move: its event time, the first present of the picture's layer after it, and why it is void."""
+    """Each counted move: its event time, the last present of the picture's layer before the next move, and why it is void."""
     timed = row.get("timed")
     if not isinstance(timed, dict) or not row.get("picture"):
         return []
-    native = timed["native"]
-    moves = [t[1] for t in native["touches"] if t[0] == ACTION_MOVE][1:]
-    shows = sorted(s[1] for s in native["shown"]) if row["arm"] == "app" else None
+    moves = [t[1] for t in timed["native"]["touches"] if t[0] == ACTION_MOVE][1:]
+    shows = [t[4] for t in timed["page"]["timeline"]]
     presents = sorted(f[1] for f in row["latency"][row["picture"]]["frames"])
     out = []
     for k, at in enumerate(moves):
         until = moves[k + 1] if k + 1 < len(moves) else at + 10**9
         seen = [p for p in presents if at < p <= until]
         void = None
-        if not seen:
-            void = "no present"
-        elif len(seen) > 1:
-            void = f"{len(seen)} presents"
-        elif shows is not None and len([s for s in shows if at < s <= until]) != 1:
+        if shows.count(k + 2) != 1:
             void = "not one show"
-        out.append({"step": k + 1, "ms": (seen[0] - at) / 1e6 if seen else None, "void": void})
-    shown = len(timed["page"]["timeline"]) - 1
-    whole = None if len(moves) == STEPS else f"{len(moves)} moves"
-    whole = whole or (None if shown == STEPS + SLOP_CSS_PX // SLICE_CSS_PX else f"{shown} shows")
-    for s in out:
-        s["void"] = s["void"] or whole
+        elif not seen:
+            void = "no present"
+        elif len(seen) > 2:
+            void = f"{len(seen)} presents"
+        out.append({"step": k + 1, "ms": (seen[-1] - at) / 1e6 if seen else None, "presents": len(seen), "void": void})
+    if len(moves) != STEPS:
+        for s in out:
+            s["void"] = s["void"] or f"{len(moves)} moves"
     return out
 
 
@@ -172,7 +169,7 @@ def table(out):
     rows = [json.loads(line) for line in (out / "rows.jsonl").read_text().splitlines() if line.strip()]
     arms = {}
     for row in rows:
-        a = arms.setdefault(row["arm"], {"visits": 0, "void visits": 0, "steps": [], "void steps": {}, "period ms": set()})
+        a = arms.setdefault(row["arm"], {"visits": 0, "void visits": 0, "steps": [], "two presents": 0, "void steps": {}, "period ms": set()})
         a["visits"] += 1
         got = steps(row)
         if not got or sum(1 for s in got if s["void"]) > 2:
@@ -183,13 +180,15 @@ def table(out):
                 a["void steps"][s["void"]] = a["void steps"].get(s["void"], 0) + 1
             else:
                 a["steps"].append(s["ms"])
+                a["two presents"] += s["presents"] == 2
         period = row["latency"][row["picture"]]["period"]
         if period:
             a["period ms"].add(round(period / 1e6, 2))
     summary = {}
     for arm, a in arms.items():
         ms = sorted(a["steps"])
-        summary[arm] = {"visits": a["visits"], "void visits": a["void visits"], "counted steps": len(ms), "void steps": a["void steps"],
+        summary[arm] = {"visits": a["visits"], "void visits": a["void visits"], "counted steps": len(ms), "of them two presents": a["two presents"],
+                        "void steps": a["void steps"],
                         "median ms": statistics.median(ms) if ms else None,
                         "p90 ms": ms[int(0.9 * (len(ms) - 1))] if ms else None, "refresh ms": sorted(a["period ms"])}
     if all(summary.get(arm, {}).get("median ms") is not None for arm in ("app", "page")):

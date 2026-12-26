@@ -357,14 +357,19 @@ below is the emulator's), **15 minutes at most**: a part not done in 15 minutes 
 runs **3 parts** (288 steps an arm), the phone on its charger, the screen at its own brightness, nothing else open;
 `phone.py` names the model, build, WebView and screen in its first row.
 
-**Void rule.** A step is void when the picture's layer presented **no** frame between its touch and the next, or
-**more than one**; in arm `app` also when the app took other than one show in it. Every step of a visit is void when
-the visit had other than 24 counted moves, or the page other than 29 shows. A visit with more than 2 void steps is void
-whole; void visits are counted and reported, never rerun inside the part, and a part with more than 2 void visits is
+**The step's time** is from the move's event time to the **last** present of the picture's layer before the next
+move: in arm `page` the window's layer may present a frame without the picture before the one with it (2 presents in
+7 of 24 steps of the third rehearsal), and the last is the picture's; it is an upper bound if a later frame is not.
+The steps read from 2 presents are counted and reported.
+
+**Void rule.** A step is void when the page showed other than **one** slice for that move (each show carries the
+count of the finger's moves before it), when the picture's layer presented **no** frame between its touch and the
+next, or **more than two**. Every step of a visit is void when the visit had other than 24 counted moves. A visit with
+more than 2 void steps is void whole; void visits are counted and reported, never rerun inside the part, and a part with more than 2 void visits is
 reported and not counted.
 
 **The table** (`OUT/table.json`, rewritten after each part from every row): per arm, visits, void visits, counted
-steps, void steps by reason, the median and 90th percentile step time in ms, the refresh periods seen; and the median
+steps, those read from 2 presents, void steps by reason, the median and 90th percentile step time in ms, the refresh periods seen; and the median
 of `app` less the median of `page`, beside the page's refresh period: **P** if under it, **Q** if not.
 
 **On the phone, the commands** (the machine that drives it needs only `adb` and Python 3, and builds nothing):

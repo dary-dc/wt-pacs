@@ -24,8 +24,9 @@ let current = 0;
 const sent = { show: 0 };
 const replies = [];
 const pending = new Set();
-/** A timed visit's shows: the frame asked, and `performance.now()` when asked and when its paint was answered. */
+/** A timed visit's shows: the frame asked, `performance.now()` when asked and answered, painted, the finger's moves before it. */
 const timeline = [];
+let moved = 0;
 
 /** The app's state once it holds every frame, its fill has failed, or the deadline has passed. */
 async function filled(deadline = performance.now() + 300_000) {
@@ -93,7 +94,7 @@ function show(i) {
   const asked = current;
   const at = performance.now();
   const reply = paintOf(asked).then((r) => {
-    if (loaded) timeline.push([asked, at, performance.now(), r.painted]);
+    if (loaded) timeline.push([asked, at, performance.now(), r.painted, moved]);
     replies.push({ asked, ...r });
     if (r.painted) numberEl.textContent = `${r.frame + 1} / ${count}`;
   });
@@ -101,6 +102,7 @@ function show(i) {
   reply.finally(() => pending.delete(reply));
 }
 
+view.addEventListener("pointermove", () => moved++);
 const follow = sliceSlider(sliceEl, count, { show, pause: () => {} });
 // A driven pointer has no capture to take; a finger's does.
 const target = {
