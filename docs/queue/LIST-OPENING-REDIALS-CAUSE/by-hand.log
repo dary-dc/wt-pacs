@@ -1,0 +1,32 @@
+== by hand 2026-12-26T22:25:55Z at 47948f314: the gate's product part needs wasm-pack, absent here; its lab part stops at the disk-access arms' patch (fails on aedff3378 too)
+== scripts/comment_budget.sh
+1 file(s) over budget: 0.18 comment lines per code line, floor 10.
+exit 1
+== scripts/patch_crate.sh wtransport --check
+wtransport 0.7.2: settings-in-handshake response-first applies
+exit 0
+== cargo test -p series-server --quiet
+test result: ok. 194 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 14.24s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.07s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== cargo test -p series-server --features lab-levers --quiet
+test result: ok. 235 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 17.61s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.08s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== cargo test -p series-server --features telemetry --quiet
+test result: ok. 200 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 14.62s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.07s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== comment budget after 'patch_crate.sh: the response-first pointer' e427eb683: comment budget ok
