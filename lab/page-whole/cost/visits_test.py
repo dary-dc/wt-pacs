@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from visits import NATIVE, WEB, decision, proof, relay_opened, sessions
+from visits import NATIVE, WEB, decision, proof, relay_opened, sessions, udp
 
 SERIES = 1000
 LOG = (
@@ -49,6 +49,16 @@ class Sessions(unittest.TestCase):
         self.assertEqual(relay_opened(log + f"{T + 99:.3f} session 3 opened, x\n", T, T + 10), 1)
 
 
+class Udp(unittest.TestCase):
+    def test_counts_the_processs_own_sockets_by_remote(self):
+        """Only sockets in the process's fd list count; a remote of port 0 is not connected."""
+        text = ("pid 1 uid 10216\nsocket:[11]\nsocket:[12]\n"
+                "  1: 00000000:C421 00000000:0000 07 0:0 00:0 0 10216 0 11 2 0 25\n"
+                "  2: 1002000A:E65D 0202000A:1151 01 0:0 00:0 0 10216 0 12 2 0 127\n"
+                "  3: 1002000A:E65E 0202000A:1151 01 0:0 00:0 0 10216 0 13 2 0 127\n")
+        self.assertEqual(udp(text), {"connected": 1, "unconnected": 1})
+
+
 class Proof(unittest.TestCase):
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp())
@@ -80,11 +90,13 @@ class Proof(unittest.TestCase):
 
     def test_the_own_arm_needs_webtransport_and_no_relay(self):
         """(b): an h3 session and no relay listener counts; a native session or the relay's port voids it."""
-        own = visit(self.dir / "b", 1.5, 2.5, listening=(47200,))
+        own = visit(self.dir / "b", 1.5, 2.5, listening=(47200,), relay_log="s_glBindAttribLocation: bind attrib 0\n")
         self.assertEqual(proof("own", own, self.all, SERIES, emulator=False), [])
-        relayed = visit(self.dir / "b2", 0, 2.5)
+        relayed = visit(self.dir / "b2", 0, 2.5, listening=(47200,), relay_log=OPENED)
         failed = proof("own", relayed, self.all, SERIES, emulator=False)
         self.assertTrue(any(f.startswith("1: other") for f in failed) and any(f.startswith("4:") for f in failed), failed)
+        listener = visit(self.dir / "b3", 1.5, 2.5, listening=(47200, 41000))
+        self.assertTrue(any(f.startswith("4:") for f in proof("own", listener, self.all, SERIES, emulator=False)))
 
     def test_the_pages_websocket_fallback_voids_chrome(self):
         """A WebSocket session in the browser's visit is the page's fallback, not the arm."""

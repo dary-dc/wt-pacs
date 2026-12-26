@@ -142,6 +142,7 @@ jobs:
             out/*/device-arms.txt
             out/*/libs.txt
             out/*/server.log
+            out/*/server.out
             out/*/host-relay.log
             out/*/*-*/
             !out/*/*-*/screen.png

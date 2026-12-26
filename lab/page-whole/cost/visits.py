@@ -19,6 +19,7 @@ OTHER_SHARE = 0.05
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 OPENED = re.compile(r"^(\S+Z) .*?(WebSocket session opened|session opened)(.*)$")
 FIELD = re.compile(r"(\w+)=(\S+)")
+RELAY_LINE = re.compile(r"^\d+\.\d+ session \d+ ", re.M)
 
 
 def sessions(server_log: str) -> list:
@@ -94,9 +95,17 @@ def proof(arm: str, d: Path, all_sessions: list, series_bytes: int, emulator: bo
         native = sum(s["kind"] == NATIVE for s in seen)
         if arm == "relay" and (not relay_port or carried < 1 or carried != native):
             failed.append(f"4: the app's relay: ports {relay_port}, {carried} sessions carried, {native} at the server")
-        if arm == "own" and (relay_port or read(d, "relay.log").strip()):
+        if arm == "own" and (relay_port or RELAY_LINE.search(read(d, "relay.log"))):
             failed.append(f"4: a relay in the app: ports {relay_port}")
     return failed
+
+
+def udp(text: str) -> dict:
+    """The app's UDP sockets its main process holds (`udp.txt`), by remote: connected to a peer, or not connected."""
+    held = set(re.findall(r"socket:\[(\d+)\]", text))
+    rows = [f for f in (line.split() for line in text.splitlines()) if len(f) > 9 and ":" in f[1] and f[9] in held]
+    return {"connected": sum(not f[2].endswith(":0000") for f in rows),
+            "unconnected": sum(f[2].endswith(":0000") for f in rows)}
 
 
 def first_ms(result) -> int | None:
@@ -107,7 +116,7 @@ def first_ms(result) -> int | None:
 
 
 def rows(out: Path, series_bytes: int):
-    all_sessions = sessions(read(out, "server.log"))
+    all_sessions = sessions(read(out, "server.out") + read(out, "server.log"))
     emulator = read(out, "device-arms.txt").find("emulator=1") >= 0
     verdicts = {}
     for line in read(out, "compose-verdict.jsonl").splitlines():
@@ -125,7 +134,7 @@ def rows(out: Path, series_bytes: int):
         killed = costs.kills(read(d, "events.txt"), samples, result)
         void = [] if killed else proof(arm, d, all_sessions, series_bytes, emulator) + ([] if exact else ["not exact"])
         yield {"round": int(rnd), "arm": arm, "counted": not void and not killed, "killed": killed, "void": void,
-               "first_ms": first_ms(result), **{k: v for k, v in visit.items() if k != "result"}, **costs.cost(samples)}
+               "first_ms": first_ms(result), "udp": udp(read(d, "udp.txt")), **{k: v for k, v in visit.items() if k != "result"}, **costs.cost(samples)}
 
 
 def ratios(all_rows: list, over: str) -> dict:

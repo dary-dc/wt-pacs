@@ -89,6 +89,7 @@ adb shell am set-debug-app --persistent "$CHROME"
 # (d): Compose's visit file, naming the same server.
 python3 -I -c 'import json, sys; print(json.dumps({"url": sys.argv[2], "cert": sys.argv[3], "metadata": json.load(open(sys.argv[1]))}))' \
   "$METADATA" "https://$ADDR:$SERVER_PORT/" "$hash" > "$OUT/compose-visit.json"
+mkdir -p "$OUT/compose" && cp "$OUT/compose-visit.json" "$OUT/compose/visit.json"
 
 app_file() {
   for _ in $(seq "$3"); do
