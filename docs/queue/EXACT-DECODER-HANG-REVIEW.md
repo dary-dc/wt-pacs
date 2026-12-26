@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 22:16 UTC
-heartbeat: 2026-12-26 22:16 UTC
+heartbeat: 2026-12-26 22:18 UTC
 by: E9zu25Mi
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" or fix rows, not merged.
 
 ## Resume
 
+2026-12-26 22:18 UTC: 2026-12-26 22:18 UTC: downloader suite exit 0 at cd98efd2e; mutants (no arm, no d.lost, decoder read before wire wait) each fail only their test. Next: merged tree onto claude/release-gather-13, all client suites, gate --quick --brief, CI on PR 1037.
 2026-12-26 22:16 UTC: claimed. Next: the brief.
 
 ## Result
