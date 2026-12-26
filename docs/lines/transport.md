@@ -54,6 +54,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 
 * **T1** withdraw `bbr`, retire `bbr-bound`? Decides: the loss mix on a phone's real links. `bbr-bound` capped at its floor
   by one small loss before its first full round: fixed on `claude/bbr-bound-first-round`, not rerun ([`../transport/transport-conclusions.md`](../transport/transport-conclusions.md) §1).
+* **Controllers** (2026-12-25, corrected 12-26): from their specifications, [`../transport/controllers.md`](../transport/controllers.md).
 * **T2** initial window 12 000 or 38 400 B; `--initial-rtt-ms`. Decides: the cells at loaded RTTs, then a real link.
 * **T3** how an ask waits behind a fill: why PR 473 ran slower against its floor, then the send cap against ranked
   streams, interleaved; a wire change is the owner's. The relay. The cap also cut a session's memory through the relay; on a fast link unmeasured (PR 631).
