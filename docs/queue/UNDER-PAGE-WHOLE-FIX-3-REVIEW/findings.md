@@ -70,14 +70,14 @@ redial an ended session at once the same way); outside B1, so not this row's blo
 * m1. `(vs, view_wait) = match … Err(e) => (None, (note(…), Duration::from_secs(1)).1)`: the tuple-index trick hides
   a side effect in an expression; a block (`{ note(…); (None, Duration::from_secs(1)) }`) says it plainly. The file's
   older `(vs = None, note(…)).1` arms are the same style.
+* m2. The rerun of this review ran this branch's tip, so `exact-down` is the older visit (DIAL-ASIDE-FIX-2 made it land
+  a view frame during the exact dial at `e250c7723`); on the merged tree `dial-awaited` meets the stronger check.
 * m3. `unwired` survived this rerun with Wi-Fi off **inside** the fill (`inFill` true, off at 1 988 ms, fill whole at
   2 949 ms, the longest gap 224 ms, no session ended until the idle timeout at 32.9 s): the mutant's session kept
   carrying frames after Wi-Fi went off. It was killed in the row's run and survived at `bacb00c37` (off after the fill),
   so the `change` visit kills its mutant by chance, not only by timing; the network-change fix's evidence (UNDER-PAGE-WHOLE-FIX)
   rests on `change`'s 0.2 s, not on this kill. Not this row's code (`unwired` sends no network news, so `view_wait`'s reset
   there is not reached). For whoever next touches the `change` visit.
-* m2. The rerun of this review ran this branch's tip, so `exact-down` is the older visit (DIAL-ASIDE-FIX-2 made it land
-  a view frame during the exact dial at `e250c7723`); on the merged tree `dial-awaited` meets the stronger check.
 
 ## Verdict
 
