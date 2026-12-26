@@ -52,7 +52,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   draft PR into the one before: the network change (PR 920, CI 51840469224; owed: iOS on a device); a failed ask dials
   again (PR 947, by reading, CI 51870236459); dials beside the view's loop (PR 953, CI 51886361273, its mutant killed;
   owed: iOS); a session that fails its first asks is a failed dial (PR 981, `claude/under-page-whole-fix-3`, by reading,
-  the rerun as before, CI 51931034432). Owed: the blind reviews of PRs 953 and 981.
+  the rerun as before, CI 51931034432). PR 981 reviewed 12-26, no blocker (rerun CI 51947881387); owed: PR 953's blind review, and a fix for the redial with no wait after a session the server accepts and closes.
 * **The app shell probe** (`lab/devices/app-shell-probe/`, #584 in #601): isolation, a streamed app response and every
   local link timed against the local link study's §5 checks. On an Android 16 emulator in CI, behaviour only (#618,
   [`app-shell-emulator.md`](../native/evidence/app-shell-emulator.md)): the echo now binds `127.0.0.1`; the first two
