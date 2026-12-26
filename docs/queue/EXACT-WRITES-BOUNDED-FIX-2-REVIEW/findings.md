@@ -22,7 +22,7 @@ of `docs/transport/design.md` and `docs/lines/transport.md`. Nothing else in the
 | the same probe on `a09efc571` | 1 run | fails (`planner.rs:508`) |
 | `without_exact_room_out_of_range_asks_are_not_held_without_bound` | fix / `a09efc571` | passes / fails |
 | `without_exact_room_an_out_of_range_ask_is_refused_past_held_exact_asks` | fix / `a09efc571` | passes / fails |
-| hold bounded, in range and out of range mixed: `probe2.rs` (this review) — 10 000 asks, view, repeated and distinct in-range exact, out of range, 20 000 steps without room; then room back | fix / `a09efc571` | most held 16 ≤ `ASKS_AHEAD + 8`, exact asks served in arrival order 8, 15, 9, 14, 10, 13, 11, 12 / fails |
+| hold bounded, in range and out of range mixed: `probe2.rs` (this review) — 10 000 asks, view, repeated and distinct in-range exact, out of range, 20 000 steps without room; then room back | fix / `a09efc571` | most held never over `ASKS_AHEAD + 8` = 16 (asserted at every step), exact asks served in arrival order 8, 15, 9, 14, 10, 13, 11, 12 / fails |
 | mutant: bound removed (`mutants.py removed`) | `-- exact` | `exact_frames_read_and_unsent_are_bounded` fails |
 | mutant: the `acks.len()` form (`mutants.py acks`) | `-- exact` | `an_exact_ask_is_not_held_behind_fills_unacknowledged` fails |
 | mutant: the wait back in `send` (`mutants.py insend`) | `-- exact` | `a_view_ask_is_not_held_behind_exact_asks_unacknowledged` fails |
