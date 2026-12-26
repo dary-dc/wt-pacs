@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 06:46 UTC
-heartbeat: 2026-12-26 07:23 UTC
+heartbeat: 2026-12-26 07:32 UTC
 by: g11Zcjbf
 outputs: claude/controller-candidate-tests e611dff58
 
 ## Resume
 
+2026-12-26 07:32 UTC: 07:34 counted run in round 4, 171 rows pushed; resume: same command with FIRST=<next round>
 2026-12-26 07:23 UTC: 07:24 counted run in round 3, 115 rows pushed; resume: same command with FIRST=<next round>
 2026-12-26 07:14 UTC: 07:15 counted run in round 1, 58 rows pushed; resume: same command with FIRST=<next round>
 2026-12-26 07:06 UTC: 07:06 counted run restarted from round 0 (first start 06:56 stopped at visit 4: W4 trace empty, fetch.sh needs lab/link-recordings/rate_log_steps.py from 0c12a0c78 too; its 3 visits in rows-k3-stopped-2026-12-26.jsonl); rows to lab/controller-tests/rows-k3-2026-12-26.jsonl; resume: same command with FIRST=<next round>
