@@ -1,0 +1,9 @@
+# the gate's doc steps on e7e06bffe (claude/wireless-computer-quic merged with claude/release-v0), 2026-12-26
+line docs checked; docs/lines/native.md 12265 bytes
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 578 files, 5663 links, 7090 backticked paths (463 named beside their commit or removal); 3 unresolved
+no personal path
+comment budget ok
+base claude/release-v0: same 3 unresolved (577 files)
