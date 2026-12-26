@@ -208,8 +208,10 @@ also counted `quinn-apple`'s 54, 42 and 32 (medians 120 and 81) and Linux `loop-
 ### 5.5 The flag under `cubic-restart`, the default controller since PR 959 (2026-12-26)
 
 §5.1 to §5.4 ran the server's loopback cells under `bbr`. Under `cubic-restart` a quinn client receiving 8 MiB on loopback
-already ACKs about once in 10, so `--peer-ack-every 10` changes almost nothing there (*measured*, the server's
-`client_acks_over_8_mib`, one 4-core cloud container, debug build, loopback only, 2026-12-26): client ACKs at its default
+already ACKs less often than one in 10 packets (about one in 74 measured: 80–81 ACKs for 5 921 datagrams received, 3
+rounds interleaved; first written "about once in 10", corrected 2026-12-27; raw rows: the `acks.tsv`
+that `claude/work-ledger` `e4ebd3624` adds), so `--peer-ack-every 10` changes almost nothing there (*measured*, the
+server's `client_acks_over_8_mib`, one 4-core cloud container, debug build, loopback only, 2026-12-26): client ACKs at its default
 1 145–1 744 under `bbr` and 68–99 under `cubic-restart`; at `--peer-ack-every 10`, 73–93 under either (6 rounds, the two
 trees interleaved, plus 3 runs under `bbr`: 1 251–1 702 against 89–92). *Theory, not checked:* unpaced Cubic sends in
 bursts that the client reads many to a read and ACKs once a read; BBR paces. The server's test of the flag therefore names
