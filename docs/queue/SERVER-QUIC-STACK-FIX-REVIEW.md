@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 02:08 UTC
-heartbeat: 2026-12-26 02:08 UTC
+heartbeat: 2026-12-26 02:11 UTC
 by: GX4ssTQT
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Blockers append a fix row and its review; else end "ready to merge: claude/serve
 
 ## Resume
 
+2026-12-26 02:11 UTC: every finding checked against 1a1f5c5be, quotes re-read (tarballs, quinn main 72f03d462, drafts 05-08), scratch merge onto release-v0 2c2fc1849 clean, transport.md 12 286 B; no blocker, four minors; next: findings.md on ledger, then done
 2026-12-26 02:08 UTC: plan pushed; read diff 72f87eb50..1a1f5c5be (page, design.md line, line doc); next: re-read quotes at source (crates tarballs, quinn main 72f03d462) into scratch
 2026-12-26 02:08 UTC: claimed. Next: the brief.
 
