@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 21:09 UTC
-heartbeat: 2026-12-26 01:53 UTC
+heartbeat: 2026-12-26 02:10 UTC
 by: WzBSobzR
 outputs: claude/iphone-memory-doors, c8138500d
 
 ## Resume
 
+2026-12-26 02:10 UTC: 2026-12-26 02:10 UTC: run 51880252198 (c8138500d, the app in a scene) running on both runners; next: read it
 2026-12-26 01:53 UTC: 2026-12-26 01:53 UTC: run 51871296045's xcode-27 job wedged to its 80 min limit, no artifact; theory: the app (no UIScene) does not launch with iOS 27's SDK; pushed c8138500d (scene lifecycle); next: read its run
 2026-12-26 01:04 UTC: 2026-12-26 01:04 UTC: waiting on run 51871296045's xcode-27 job (iOS 27 diagnostics); next: read it
 2026-12-26 00:46 UTC: 2026-12-26 00:46 UTC: iOS 26 counted (51865418978, 76922e98e), Results written: data channel with both ends in our worker delivers during a held main thread 10/10; run 51871296045 (f5b790d6f) running for iOS 27 diagnostics; next: iOS 27, then verdict, line doc, PR
