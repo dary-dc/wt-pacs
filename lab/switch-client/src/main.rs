@@ -27,8 +27,7 @@ pub enum Mode {
 
 #[derive(Clone, Copy, PartialEq, Debug, ValueEnum)]
 pub enum Trigger {
-    /// The OS's word: an rtnetlink message after which the route to the server leaves from another address, or the
-    /// connection's close with frames owed.
+    /// The OS's word (an rtnetlink message moving the server's route to another address), or a close with frames owed.
     Os,
     /// `--silence-ms` with frames owed and no media byte since the oldest owed ask, a closed connection, or a failed send or write.
     Stall,
@@ -80,7 +79,6 @@ pub struct Args {
     pub rows: Option<std::path::PathBuf>,
     #[arg(long, default_value_t = 120)]
     pub timeout_s: u64,
-    /// Not native: the idle timeout the client offers, quinn's default unless a test shortens it; the shorter side's holds.
     #[arg(long, default_value_t = 30_000)]
     pub idle_timeout_ms: u64,
     /// Android: the netId the first socket is bound to, by `android_setsocknetwork`; else the default network's.
