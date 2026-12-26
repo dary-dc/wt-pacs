@@ -157,7 +157,7 @@ to 27.2 simulators, iPhone 17), each with its rows where it left any, under `run
 | run, commit | Xcode | what came back |
 | --- | --- | --- |
 | 51849326285, `4e17596db` | the newest, not recorded | nothing: the job ended at its 65 min limit, no artifact |
-| 51856917321, `861414b91` | 27.3 (the newest) | iOS 27.0 booted, the app launched, **no row from it** in 300 s: a `timeout` row, no screenshot; 27.2's name misread (`iOS-27-2-`); the job ended at 65 min |
+| 51856917321, `861414b91` | 27.3 (the newest) | iOS 27.0 booted, the app launched, **no row from it** in 300 s: a `timeout` row, no screenshot; 27.2's name misread (`iOS-27-2-`; the workflow's pick fixed 2026-12-26, read against this run's runtime list, not rerun); the job ended at 65 min |
 | 51862470730, `82c11a2bb` | 27.1 (the image's) | iOS 27.0 booted in 3 min; `simctl launch` did not return within its 120 s and the script stopped there; no row; the job ended 6.5 min after it began |
 | 51865418978, `76922e98e` | 27.1 | iOS 27.0 booted in 3.5 min; `simctl launch` did not return in 300 s ("Alarm clock"), then no row in 300 s more, 12 min in all; iOS 27.2 booted in 10 min, the same; **no row from the app** |
 | 51880252198, `c8138500d` (the app in a scene) | not recorded | nothing: the job ended at 55 min with its step unfinished, no artifact |
