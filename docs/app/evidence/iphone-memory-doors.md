@@ -101,7 +101,48 @@ the plain copy of an `ArrayBuffer`):
 JavaScriptCore on iOS 26 offers WebAssembly's string builtins: a module compiled with `{builtins: ["js-string"]}`
 instantiates with no import given (`converters` in every page row). The `page` mutant's `loop16` is not exact.
 
-**iOS 27.** *Pending.*
+**Repeated** at `c8138500d` (run 51880252198, the app in a scene, otherwise the same): every check the same, and the
+channel within the hold 8 of 10, the two others in round 1 (332 and 44 ms after its end), exact. Over both runs the
+channel answered during the hold 18 of 20 times; the worker's file read and the scheme's `fetch` 0 of 20 each.
+
+**iOS 27: not measured.** Five jobs on the `xcode-27` runner (macOS 27.0.1, Xcode 27.1, iOS 27.0 to 27.2 simulators):
+three stopped answering until the job's limit and left neither log nor artifact (51849326285, 51856917321, 51880252198);
+two booted iOS 27.0 in 3.5 minutes and 27.2 in 10, launched the app, and got no row from it in 5 minutes, with no
+screenshot either (51862470730, 51865418978; their rows and progress under `runs/setup-*-ios27/`). The app then had no
+scene; the last attempt gave it one (UIKit's scene life cycle, *theory* that iOS 27's SDK requires it, not read) and the
+runner stopped answering again. So P1 (live or snapshot), P2 on iOS 27, and the time of the buffer's string into bytes
+are **not measured**; what stands for the named buffer is the source above and the 16-bit string arms, made by the
+page, on iOS 26.
+
+## Verdict (scope: iOS 26.2 and 26.5 simulators, behaviour; WebKit's source at one tag)
+
+* **P2, P4, P5 hold; P3 holds in part; P1 is not tested.** P3: `encodeInto` is not exact, the plain loop and both
+  WebAssembly forms are; the loop costs 2.5–8× the plain copy and the WebAssembly forms 9–20× on these runners, so no
+  exact arm came within 2× of the copy.
+* **One public door passes bytes to our worker without the page's main thread: a WebRTC data channel whose ends live in
+  the worker** (exact, during a held main thread 18 of 20, *measured*; why, *derived*: WebKit's packets and the
+  channel's messages go to the worker's context directly). It was tried between two peers in the page; the app's own
+  peer is not built. By the decision's first row it is **an arm beside the scheme and the local socket**.
+* Every other door either waits for the page's main thread (the file the app hands, the scheme: *measured*; the named
+  buffer, read only on the main thread: *derived*), copies the whole of what it hands (the file, at each pick:
+  *derived* and *measured*), or is not a door (the rest of the table, by source or official page).
+* **The leanest that stands, by copies, on iOS 27:** the named buffer, 0 copies into the web process for a read-only
+  page-aligned mapping, then one pass in script on the main thread, which is the decoder's input copy when it writes
+  into the decoder's WebAssembly memory by the string builtins (*derived*; its time not measured). **Off the main
+  thread:** the data channel, its copies not counted (*theory*: at least the WebSocket's, plus DTLS and SCTP in both
+  processes).
+
+## What it changes
+
+* The total-cost trial's form gains an iPhone arm: a data channel from the app's Rust to our worker. Its kit: an ICE,
+  DTLS and SCTP peer in the app (no Apple framework offers one; an open-source Rust stack would, *theory*), the
+  offer and answer carried by the existing script messages, the channel's two ends created by the page and its
+  receiving end moved to our worker at once (a channel is movable only in the task that made it,
+  `W:Source/WebCore/Modules/mediastream/RTCDataChannel.cpp:61-64`). Unknown, and the first thing such a trial settles:
+  whether WebKit accepts the app's 127.0.0.1 candidate, the copies, and the processor per GiB beside the scheme.
+* The named buffer stays a theory arm until a runner runs iOS 27 simulators for this app.
+* Nothing in the product changes: no defect or waste a reader pays was found (the doors are the lab's; the iOS 27 jobs'
+  stops are the runner's).
 
 ## Doors read in source and in official pages
 
@@ -124,6 +165,13 @@ API, not fetched here). **Not offered**: no such door exists.
 | **JavaScriptCore in the app's own process** | public, but not our page | `JSObjectMakeArrayBufferWithBytesNoCopy … JSC_API_AVAILABLE(macos(10.12), ios(10.0))`, "A JSObjectRef Array Buffer whose backing store is the same as the one pointed to by bytes" (`J:Source/JavaScriptCore/API/JSTypedArray.h:151,154`); no `document`, `Worker`, `fetch` or timers (§Results); and on an iPhone no JIT unless the process holds `dynamic-codesigning` or `com.apple.developer.cs.allow-jit` (`J:Source/JavaScriptCore/jit/ExecutableAllocator.cpp:136`), which an App Store app does not (*theory*). So our decoders could run there only as WebAssembly without a JIT, and the painter not at all; the bytes would still have to reach the web view by one of the doors above. |
 | **BrowserEngineKit** | public, but not for us | "Create a browser that renders content using an alternative browser engine." (O1); "In apps that aren't browsers, you can embed only an alternative browser engine of which you have ownership" (O1); "Support for alternative browser engines varies by geographic region: To request the entitlements in the EU … To request the entitlements in Japan" (O1); iOS 17.4 (O1's platforms). It replaces WebKit rather than opening it: no door into a `WKWebView`. |
 
+## Not done, and to whom
+
+* iOS 27 on the simulators: the named buffer live or a snapshot, from a worker or not, and the time of its string into
+  bytes; owed to a rerun of this workflow when the `xcode-27` runner runs it (the app and job are ready).
+* The app's own data-channel peer: owed to the total-cost trial's iPhone arm (above).
+* Drag and drop, the inspector and private channels: named, not tried (a finger; refused at review).
+
 ## Sources (fetched 2026-12-25 UTC)
 
 * **O1** BrowserEngineKit, <https://developer.apple.com/documentation/browserenginekit> (its JSON form), quoted above.
@@ -136,5 +184,19 @@ API, not fetched here). **Not offered**: no such door exists.
 
 Simulators on GitHub's runners: the simulator runs as a macOS process, so what an iPhone's sandbox and code signing
 forbid (JIT in an app's own process, `J:Source/JavaScriptCore/jit/ExecutableAllocator.cpp:136`) may be allowed here;
-behaviour that depends on them is labelled. No iPhone, no phone time. One tag of WebKit; what an iOS build ships is
-closed.
+behaviour that depends on them is labelled. No iPhone, no phone time; the runners' times are between arms only. The
+page's clock steps by a millisecond, so each string arm is timed over 16 MiB. The data channel was between two peers
+of one page over the simulator's own addresses, not from the app. One tag of WebKit; what an iOS build ships is closed.
+
+## For the owner, in plain words
+
+The question was whether the app's networking code can hand each picture to our page's code on the iPhone by sharing
+its memory, or by passing it with at most one copy, the way Android's new shared memory allows. On iOS 26 the answer is
+no for sharing: nothing public lets the page see the app's memory. Apple's new "named buffer" in iOS 27 comes closest,
+since WebKit maps the app's memory into the page without copying it, but the page can read it only as text on its main
+thread and must turn it back into bytes itself; we could not run iOS 27 simulators on GitHub's machines this time, so
+whether it stays live and what that conversion costs is still read from source, not tried. One door does avoid the
+page's busy main thread: a WebRTC data channel whose ends live in our background worker delivered every byte exact
+while the main thread was held, 18 times of 20, on the iPhone simulators. The app would have to speak WebRTC to use it,
+which is more code to keep, and it was tried here only between two ends inside the page. The next step is to add it as
+an iPhone arm to the trial that counts each link's total cost. **No decision is asked of you by this row.**
