@@ -25,6 +25,11 @@ No row runs on this line (2026-11-20).
   saturates; a run ending by failure wakes the cache's writes; a lost level frame is named by its slice. The list:
   `claude/work-ledger:docs/queue/DEFECT-HUNT/page.md`.
 
+* **Second hunt, ingest side** (2026-12-26, `claude/dhs2-ingest`, from `f85ee6319`): failing tests only, each
+  `#[ignore]`d or skipped unless `DEFECTS=1`, no product change: `ingest/receiver/src/test/defects.rs` (a bundle's
+  digest count, revision order past 9, one writer per root, a failed undo's cause) and
+  `deploy/visit_devices_defects_test.py`. Fixes owed.
+
 * **Unused code out** (2026-12-22, `claude/unused-code-out`, draft PR into `claude/release-v0`): the receiver refuses
   `kind update`, a `series` past revision 1 and plain metadata by name, its `Downstream` hook and the study DB's WAL are
   gone; the carrier refuses the one-shot POST and has no DELETE; the sender has no `transport` or `metadata` setting;
