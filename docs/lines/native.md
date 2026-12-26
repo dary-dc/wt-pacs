@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-26 (gather 12: receive cost, Wi-Fi, keep-alive, native gain, the app's start in the log); 12-22 to 12-25 (gathers, Tauri, the probe, phones first, callbacks, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-26 (gather 13: W3's host job; gather 12: receive cost, Wi-Fi, keep-alive, native gain, the app's start in the log); 12-22 to 12-25 (gathers, Tauri, the probe, phones first, callbacks, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -21,6 +21,7 @@ measurement.
 
 Finished entries leave; the 12-22 text: `git show f09556301:docs/lines/native.md`.
 * **Gather 12** (12-26, `claude/release-gather-12`): #922 [receive cost](../native/evidence/computer-receive-cost.md), #898 [Wi-Fi](../native/evidence/native-quic-on-wifi.md) (`design.md` §Open 7), #932 keep-alive, #890 the gain, #985 the app's start in the log.
+* **Gather 13** (12-26, `claude/release-gather-13`): #986 W3's host job.
 * **What the app routes need not carry** (12-25, [`../lab-only-in-the-product.md`](../lab-only-in-the-product.md)): no product frame
   decodes on several threads; the iOS page's threads work recommended dropped; draft PR into the release, review owed.
 * **The client's keep-alive** (#932): owed, its cost on a phone ([ADR](../adr/transport-idle-sessions.md) §The native client).
@@ -49,10 +50,10 @@ Finished entries leave; the 12-22 text: `git show f09556301:docs/lines/native.md
   over `lab/loopback-relay` against its own session, timed in headless Chromium
   ([`relayed-page-cost.md`](../native/evidence/relayed-page-cost.md), #611; owed: its line in the native design's §Open 4).
 * **The app shell probe** (`lab/devices/app-shell-probe/`, #584 in #601): isolation, a streamed app response and every
-  local link timed against the local link study's §5 checks. On an Android 16 emulator in CI, behaviour only (#618,
-  [`app-shell-emulator.md`](../native/evidence/app-shell-emulator.md)). Since 2026-12-23 (#717 onto the release,
+  local link timed against the local link study's §5. On an Android 16 emulator in CI, behaviour only (#618,
+  [`app-shell-emulator.md`](../native/evidence/app-shell-emulator.md)). Since 12-23 (#717 onto the release,
   `claude/release-probe-loopback`, its review owed): the echo binds `127.0.0.1` and hands the page its URL, a test dials
-  it, no action bar covers the buttons, the driver taps each in place; both mutants caught (run 51365349956). On iOS 18.6 (below the floor) and 26.2 simulators (#616, [`ios-shell.md`](../native/evidence/ios-shell.md)); owed: a device, and
+  it, no action bar covers the buttons, the driver taps each in place; both mutants caught (run 51365349956). W3's host job: `lab/host/probe-page.sh` (#986). On iOS 18.6 (below the floor) and 26.2 simulators (#616, [`ios-shell.md`](../native/evidence/ios-shell.md)); owed: a device, and
   the owner's word on relaxing the client's isolation guard inside an iOS app.
 * **`lab/switch-client/`** (#585 in #601): native reconnect against migration and the do-nothing control, rtnetlink or
   stall trigger, paced or fill asks; its phone harness (#615: `phone.py`, binding by `android_setsocknetwork`, a `cpu`
