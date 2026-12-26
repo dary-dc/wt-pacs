@@ -111,7 +111,10 @@ fallback to the other. The status line names the client, and the page check runs
 
 **A browser without `WebTransport`** (Safari before 26.4, §Apple versions the product assumes) loads `"ws"` in place of
 the client the transport file names or the default: the deployment's transport file always names one (`CLIENT`, `ts`
-unless set), so the choice reads what the browser has, not what the file omits. A `?client=` is kept as named. A dialling
+unless set), so the choice reads what the browser has, not what the file omits. A `?client=` is kept as named, and so is
+a file's `"app"`, the app's own link to its native part rather than a browser's feature (2026-12-26: before, on the iOS
+18.6 and 26.2 simulators the scheme link handed `viewer://app/carrier` to `new WebSocket` and drew nothing, CI run
+51915220881; `crafted.mjs` holds it, failing on the parent and on two mutants). A dialling
 link there does not dial early but reads the transport file first, since the WebSocket's `ws_url` is only there
 (published, TCP on the QUIC port is closed). `crafted.mjs` holds each case, four mutants killed; the hosted page check
 (`check.mjs --without-webtransport`) shows it end to end (2026-12-23, below).

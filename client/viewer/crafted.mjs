@@ -114,15 +114,15 @@ const overTcp = ws.tcp && !ws.honest && !ws.crafted && ws.status.includes("clien
 console.log(`${overTcp ? "ok  " : "FAIL"} ?client=ws dials the transport file's URL over a WebSocket alone: ${JSON.stringify(ws)}`);
 if (!overTcp) failures.push(`?client=ws did not reach the WebSocket client`);
 
-/** Without `WebTransport`, as Safari before 26.4, a link that names no client dials the WebSocket, whichever WebTransport client the transport file names; a named one is kept. */
+/** Without `WebTransport`, as Safari before 26.4, a link that names no client dials the WebSocket, whichever WebTransport client the transport file names; a named one is kept, and so is the app's client the file names. */
 const DIAL = { series: "x", port: String(honest.address().port), n: "2", size: "8x8", bits: "16", lossy: "8.1.8", fp: "0123456789abcdef" };
 for (const [named, query, webTransport, want] of [
   ["ts", {}, false, "ws"], ["wasm", {}, false, "ws"], [undefined, {}, false, "ws"], ["ts", DIAL, false, "ws"],
-  ["ts", {}, true, "ts"], ["ts", { client: "ts" }, false, "ts"],
+  ["ts", {}, true, "ts"], ["ts", { client: "ts" }, false, "ts"], ["app", {}, false, "app"],
 ]) {
   client = named;
   const r = await open(query, webTransport);
-  const ok = r.status.includes(`client ${want}`) && !/refused/.test(r.status) && r.tcp === (want === "ws") && !r.crafted && !r.wasm.length && (want === "ws" || r.honest);
+  const ok = r.status.includes(`client ${want}`) && !/refused/.test(r.status) && r.tcp === (want === "ws") && !r.crafted && !r.wasm.length && (want !== "ts" || r.honest);
   const what = `${query === DIAL ? "a dialling link" : Object.keys(query).length ? `?${new URLSearchParams(query)}` : "a plain link"}, a transport file naming ${named}, ${webTransport ? "with" : "without"} WebTransport`;
   console.log(`${ok ? "ok  " : "FAIL"} ${what} dials client ${want}: ${JSON.stringify(r)}`);
   if (!ok) failures.push(`${what} did not dial client ${want}`);
@@ -188,5 +188,5 @@ honest.close();
 honestTcp.close();
 crafted.close();
 for (const f of failures) console.log(`FAIL: ${f}`);
-console.log(failures.length ? `crafted links: ${failures.length} failing` : `crafted links: ${Object.keys(LINKS).length} refused on the product's host, honoured where lab/ is served; 3 unknown clients refused; ${ORDER.length} page refusals in their order; ?client=ws over a WebSocket; without WebTransport, an unnamed client over a WebSocket`);
+console.log(failures.length ? `crafted links: ${failures.length} failing` : `crafted links: ${Object.keys(LINKS).length} refused on the product's host, honoured where lab/ is served; 3 unknown clients refused; ${ORDER.length} page refusals in their order; ?client=ws over a WebSocket; without WebTransport, an unnamed client over a WebSocket, the file's app kept`);
 process.exit(failures.length ? 1 : 0);
