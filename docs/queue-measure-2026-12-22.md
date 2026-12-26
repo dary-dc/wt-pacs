@@ -124,6 +124,8 @@ Starter woken: 2026-12-26 18:24 UTC (a push that changes this line starts the re
 | UNDER-PAGE-WHOLE-TOGETHER-2-REVIEW | 12-26 15:45 | UNDER-PAGE-WHOLE-TOGETHER-2 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-30 20:00 |
 | VIEW-DIALS-WHILE-HIDDEN (the remote coordinator, 12-26: a view that pings each second and dials again each second has never been watched in the background) | 12-26 15:45 | UNDER-PAGE-WHOLE-TOGETHER-2-REVIEW done | `claude/view-dials-while-hidden` from `claude/under-page-whole-together`, a draft PR into it | 12-30 20:00 |
 | VIEW-DIALS-WHILE-HIDDEN-REVIEW | 12-26 15:45 | VIEW-DIALS-WHILE-HIDDEN done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-31 12:00 |
+| VIEW-NO-DIAL-HIDDEN (VIEW-DIALS-WHILE-HIDDEN, 12-26: a view owing frames dials every 31 s while hidden) | 12-26 18:45 | VIEW-DIALS-WHILE-HIDDEN-REVIEW done | `claude/view-no-dial-hidden` from `claude/view-dials-while-hidden`, a draft PR into it | 12-31 20:00 |
+| VIEW-NO-DIAL-HIDDEN-REVIEW | 12-26 18:45 | VIEW-NO-DIAL-HIDDEN done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 01-01 12:00 |
 | MOVE-AFTER-BOTH-DOWN-CAUSE (the app-routes session, 12-26: the 0.42 s a moved connection loses after both networks drop has a cause on file that the code contradicts) | 12-26 14:00 | — | `claude/reconnect-move-by-case`, PR 968 updated; theory from the source first, then one traced run | 12-29 20:00 |
 | MOVE-AFTER-BOTH-DOWN-CAUSE-REVIEW | 12-26 14:00 | MOVE-AFTER-BOTH-DOWN-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
 | STALE-ACK-RTT-FIX (MOVE-AFTER-BOTH-DOWN-CAUSE, 12-26: the first ACK after an outage gives quinn a 5 s RTT sample and a kept path crawls) | 12-26 15:30 | MOVE-AFTER-BOTH-DOWN-CAUSE done | `claude/stale-ack-rtt` from `claude/release-v0`'s tip, draft PR into it; pre-registered run before any counted try | 12-29 20:00 |
@@ -12198,6 +12200,25 @@ and the server's, and the process's state. Behaviour only: no radio, no battery,
 ### VIEW-DIALS-WHILE-HIDDEN-REVIEW (2026-12-26)
 
 Blind, §Reviews: the counts recomputed from the rows; a dial while hidden is told apart from the one at the return.
+
+### VIEW-NO-DIAL-HIDDEN (VIEW-DIALS-WHILE-HIDDEN, 2026-12-26)
+
+*Found:* `docs/native/evidence/view-while-hidden.md` on `claude/view-dials-while-hidden` (PR 1004, CI 51980770255): a view
+that owes frames dials every 31 s while the app is hidden. It does so all the while the screen is off, and at home until
+the freeze at about 70 s. Nothing leaves the device, but each dial wakes the process for its handshake. A view that owes
+nothing does not dial.
+*Plan, simplest first.* (1) The view's loop dials only while shown. `whole.rs` `serve` keeps the `Ask::Shown` it gets
+already, adds it to the dial condition, aborts the dials in flight when hidden, and dials at once on the return (wait
+zero). No new flag; it removes the hidden dials' retries. (2) Not first: also closing the open session when hidden. That
+costs a redial on a return within 35 s, so only if (1)'s run shows the hidden session's last 30 s matter.
+*Checked:* the four hidden visits run as the page's protocol, with the fix's predictions pushed first: the owed visits 0
+dials while hidden, a dial within 1 s of the return and the fill whole; the whole visits unchanged. A mutant (the shown
+check removed) dials hidden again. Behaviour only, the measurement's fixtures.
+
+### VIEW-NO-DIAL-HIDDEN-REVIEW (2026-12-26)
+
+Blind, §Reviews: the counts recomputed from the rows; no dial while hidden told apart from the one at the return; the
+mutant's hidden dials read in its rows.
 
 ### MOVE-AT-WIFI-BACK-NEW-ADDRESS (the remote coordinator, 2026-12-26)
 
