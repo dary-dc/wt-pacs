@@ -36,11 +36,13 @@ const LINKS = {
   K0: ["--delay-ms", "13", "--rate-kbit", "103000", "--queue-ms", "725"],
   K01: ["--delay-ms", "13", "--rate-kbit", "103000", "--queue-ms", "725", "--loss", "0.1"],
   K1: ["--delay-ms", "13", "--rate-kbit", "103000", "--queue-ms", "725", "--loss", "1"],
+  P50: ["--delay-ms", "13", "--rate-kbit", "50000", "--queue-pkts", "20"],
+  P30: ["--delay-ms", "13", "--rate-kbit", "30000", "--queue-pkts", "20"],
 };
 // J: a jump to the last frame 300 ms after frame 0 is shown, then the fill. P: the fill, a 12 s pause, the exact frame.
 const CELLS = { J: { to: "last", afterMs: 300 }, F: {}, P: { pauseMs: PAUSE_MS } };
 // Which cells each link runs: the plan of §Protocol.
-const PLAN = { R1: "J", R2: "J", R1D: "J", R2D: "J", DEEP18: "J", R1I: "P", R2I: "P", K01: "F", K1: "F", K0: "F" };
+const PLAN = { R1: "J", R2: "J", R1D: "J", R2D: "J", DEEP18: "J", R1I: "P", R2I: "P", K01: "F", K1: "F", K0: "F", P50: "F", P30: "F" };
 const SERVER = path.join(TREE, "target/release/series-server");
 const ARMS = {
   C: [SERVER, ["--congestion", "cubic-restart"], 4433], B: [SERVER, ["--congestion", "bbr"], 4443],

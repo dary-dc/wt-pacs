@@ -44,6 +44,29 @@ class Summary(unittest.TestCase):
         self.assertAlmostEqual(fill["ratio"], 1.1)
         self.assertEqual(fill["extra"], 0)
 
+    def test_k3_jump_refuted_only_past_a_tenth_over_cubic_restart(self):
+        """K3 on a shallow recorded link is refuted when Q's median jump is over 1.10 C's, and holds at exactly 1.10."""
+        held = summary.k3(summary.medians([row("R1", "Q", jump=1100), row("R1", "C", jump=1000)]))
+        broken = summary.k3(summary.medians([row("R1", "Q", jump=1110), row("R1", "C", jump=1000)]))
+        self.assertIn("holds", held[0])
+        self.assertIn("REFUTED", broken[0])
+
+    def test_k3_fill_is_judged_against_the_lossless_control(self):
+        """Under iid loss Q's fill is refuted above 1.5 times K0's median fill, the host's own line rate."""
+        k0 = [row("K0", "C", fill=1000), row("K0", "Q", fill=1000)]
+        held = summary.k3(summary.medians(k0 + [row("K1", "Q", fill=1500)]))
+        broken = summary.k3(summary.medians(k0 + [row("K1", "Q", fill=1510)]))
+        self.assertIn("holds", held[0])
+        self.assertIn("REFUTED", broken[0])
+
+    def test_policer_loss_counts_every_packet_not_delivered(self):
+        """The policer's loss is the packets lost, overflowed or dropped over those offered; over 3 % refutes K3."""
+        r = row("P50", "Q")
+        r["link_tally"].update(delivered=969, lost=1, overflowed=30, codel=0)
+        verdict = summary.k3(summary.medians([r]))
+        self.assertIn("3.10 %", verdict[0])
+        self.assertIn("REFUTED", verdict[0])
+
 
 if __name__ == "__main__":
     unittest.main()

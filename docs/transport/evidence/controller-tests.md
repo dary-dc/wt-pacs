@@ -198,3 +198,47 @@ Once CONTROLLER-CANDIDATE-IN-LAB's fix has passed its review: build its branch w
 50 Mbit/s policer and K4's FQ-CoDel bottleneck are new links in `LINKS` (`--rate-kbit 50000 --queue-pkts 20`;
 `--fq-codel --codel 5:100`). K4's share needs a second, Cubic flow through the same relay, which this harness does not
 start: that part is new code.
+
+## K3: the candidate removes the random-loss cost and keeps the rest
+
+*Protocol written 2026-12-26 by a worker session, pushed before the first counted run (the commit is cited in its
+results).*
+
+**The decision.** Whether `cubic-classify-bound` (`candidate-on-a-relay.md`, `claude/controller-candidate`
+`75e913092`) earns the phone sitting as the candidate to replace `cubic-restart`. Outcomes: *K3 holds* — K4 (its share
+beside a Cubic flow behind FQ-CoDel, new code) is appended with its review; *a part is missed* — this section names it,
+`cubic-restart` stays the product's controller and the phone sitting has no candidate; the bound is not tuned here.
+
+**Arms.** `C` and `B` as in §Protocol, built from this branch (its server is `claude/release-v0`'s); `Q` `--congestion
+cubic-classify-bound`, `series-server` built from `claude/controller-candidate` `75e913092` with
+`--features lab-levers`, release. All three serve the same root. Client, series, relay and cores as in §Protocol.
+
+**Links.** §Protocol's R1, R2, R1D, R2D, DEEP18, R1I, R2I, K0, K01, K1, and two policers, cell F, 13 ms one way:
+**P50**, 50 Mbit/s with a 20-packet tail-drop queue (§Adding the candidate's command), and **P30**, the same at
+30 Mbit/s. *P30 is added by this row:* the host carries the fill at ~41 Mbit/s (K0), so at 50 Mbit/s the policer may drop
+only in bursts; 30 Mbit/s is under the ceiling and is the policer the host can exercise. Both are judged by the same rule.
+
+**Order.** Six rounds, `run.mjs` as in §Order with `ARMS=C,B,Q`: three arms are a Williams square with its mirrors,
+period six, so over the six rounds each arm runs at each position, and after each other arm, equally often on each
+link. Same seeds; a visit that errs or is `VOID` is reported and kept out of the medians.
+
+**Predictions, from the decision's §6 as written there (theory), and what refutes each.**
+
+* **Under iid ≤ 1 % (K01, K1), the fill ≤ 1.5 × the line rate's time.** As written, the line rate is the link's
+  103 Mbit/s; this host carries no arm faster than ~41 (K0), so a lossless fill is already ~2.5 × it and the form as
+  written cannot hold here for any controller. It is printed, and judged at the host's line rate: **refuted by `Q`'s
+  median fill on K01 or K1 above 1.5 × K0's median fill** (all arms, this run). A fill at K0's is a bound at the host.
+  *Theory, not registered:* at ~41 Mbit/s and 26 ms, ~110 packets are in flight, so at 1 % a round meets ~1.1 losses on
+  average; the 2 % bound trips at three, about one round in ten, and each trip lowers the window that sets the next
+  bound, so K1 is the likelier part to miss.
+* **Behind the policer (P50, P30), loss ≤ 3 %**, the packets the link did not deliver over those offered, `Q`'s median
+  (`C`'s beside it; the decision cites 0.23 % for Cubic). **Refuted by** `Q`'s median above 3 % on either.
+* **On K1's links (R1, R2), the jump wait ≤ `cubic-restart`'s + 10 %.** **Refuted by** `Q`'s median jump over
+  1.10 × `C`'s on either. On R1D, R2D and DEEP18 the jump and fill `Q` ÷ `C` are read and named; after a pause (R1I,
+  R2I) the exact frame's wait is read.
+
+K3 holds only if none of the three is refuted. A losing arm is checked once for its build as in §Predictions (its log's
+controller, its sessions, a relay `VOID`), and the cell rerun once if a fault is found.
+
+**Where the host saturates.** As §Protocol: ~41 Mbit/s for this viewer's fill on this container (K0 rerun here); the
+relay exact to 50 Mbit/s. Times compare the three arms interleaved here and are no phone's.
