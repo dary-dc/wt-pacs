@@ -211,9 +211,20 @@ recomputable (`python3 lab/htj2k-transports/summary.py --ref NQ OUT rows/native/
 51825288622, `rows/native/pilot/`, not counted. Smoke and mutants: runs 51818801866, 51820548735 (the harness faults
 §5's amendment names) and 51823178945.
 
-**Interventions.** Every mutant fired on a runner before any counted row (run 51823178945): `cubic` check 1 on NH2 and
-NWS, `ge-r-100` and `one-direction-log` check 2 on NQ, `ask-after-fill` check 4 on NQS, NH3 and NH2, `digest` check 5
-on the five native arms. In the counted rows: every TCP visit read `bbr`; every native visit spoke its arm's ALPN;
+**Interventions, corrected 2026-12-26.** *Retracted*: "every mutant fired on a runner before any counted row (run
+51823178945) [...] on" each arm it names. That run passed a mutant when any one visit fired, and a check 4 or 5 stop
+ended it, so it showed `ask-after-fill` check 4 on NQS alone (NH3 and NH2 never ran), `digest` check 5 on NQ alone, and
+`cubic` on neither TCP arm: both `b3-150` visits timed out at 180 s with their sockets gone before `ss` read them, NWS
+`VOID` for "nothing read", NH2 exempt as failed (*derived*: cubic at 3 % loss and 150 ms carries ≈ 0.3–0.5 Mbit/s, so
+34 MB outlasts any visit limit). `ge-r-100` and `one-direction-log` check 2 on NQ stand. **Rerun** after the counted run,
+the rule now that a mutant is caught only when its check fires on every arm it names, the run going on past a fire
+(`checks.mjs` `uncaught`, tested and mutated): run 51876342512 at `7817809f9`, one round, rows in
+`lab/htj2k-transports/rows/native/mutants/`. `cubic` on `c40`: NH2 and NWS each `VOID` "check 1: the server's sockets
+ran cubic", `ss` reading `cubic`; `ge-r-100` on NQ: check 2 pooled (client→server loss 0.913 %, the form's 3 %; mean run
+1.00); `one-direction-log` on NQ: check 2 `VOID`; `ask-after-fill` on NQS, NH3 and NH2: each stopped by check 4 (frame
+40 after frames 6–15); `digest` on NQ, NQS, NH3, NH2 and NWS: each stopped by check 5 (frame 0). Every mutant fired on
+every arm it names; the counted rows were taken before this was shown, and carry each check's property themselves (the
+TCP visits' `bbr`, the ALPN, every frame exact), so the verdict is not moved. In the counted rows: every TCP visit read `bbr`; every native visit spoke its arm's ALPN;
 check 4 never stopped a run; every frame delivered was exact. **2 `VOID`** (NWS at `b3-150`, one a run: a timed-out
 visit's socket gone before it was read), **5 `TIMEOUT`**, all TCP and all 150 ms but one: NH2 three (`b3-150`,
 `b1-150`, `b3-40`), NWS two (`b3-150`); in the pilot one NH2 jump at `b3-150` lost 93 s before frame 40 landed and
