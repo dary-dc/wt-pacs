@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 15:05 UTC
-heartbeat: 2026-12-26 15:06 UTC
+heartbeat: 2026-12-26 15:09 UTC
 by: fT36RZNx
 outputs: review of claude/app-page-by-theory df27685b6, PR 997
 
@@ -17,6 +17,7 @@ Blockers append APP-PAGE-BY-THEORY-FIX and its review; else "ready to merge: bra
 
 ## Resume
 
+2026-12-26 15:09 UTC: 15:35 grep, viability sources and every results row checked at its commit (no blocker so far; minors: rust-app link, 'under 0.1 s', run.sh line). Next: gate --quick --no-browser --parts lab running, then findings.md and done.
 2026-12-26 15:06 UTC: 15:15 plan pushed (236e158e7); diff read, Carrier.kt finding confirmed at 63d2333c8. Next: git grep ratios over docs/, viability sources, result rows' device processes at their commits (worktree /tmp/wt-rev at df27685b6).
 2026-12-26 15:05 UTC: claimed. Next: the brief.
 
