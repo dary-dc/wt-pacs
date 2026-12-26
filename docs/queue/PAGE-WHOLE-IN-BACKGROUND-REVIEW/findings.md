@@ -43,7 +43,7 @@ Blind review (this session wrote none of the work) of PR 970, `claude/page-whole
   (A3: `LISTEN` is never closed).
 * **m2, no positive control.** No non-loopback TCP socket of the app existed, so the cell cannot tell "loopback
   exempt" from "nothing destroyed". `handleDestroyFrozenSockets` destroys at once only when
-  `!mDelayDestroySockets || !isCellNetworkIdle()` (`ConnectivityService.java:3591`); else it waits. That the
+  `!mDelayDestroySockets || !isCellNetworkIdle()` (`ConnectivityService.java:3590`); else it waits. That the
   exemption is why the socket lived rests on A3 (*source*); the page's "exempts loopback ones … (*measured*)"
   should say the survival is measured and the cause is read.
 * **m3, TN2277's recipe is three steps together.** "putting your app in the background / ensuring that the app is
