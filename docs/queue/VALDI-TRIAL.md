@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 18:18 UTC
-heartbeat: 2026-12-26 19:57 UTC
+heartbeat: 2026-12-26 20:27 UTC
 by: Q9A4W4cf
 outputs: claude/valdi-trial, 93b602313
 
@@ -19,6 +19,7 @@ If a stage's build does not stand in CI within the row: the result says what sto
 
 ## Resume
 
+2026-12-26 20:27 UTC: 2026-12-26 20:27 UTC: run 52000521707 (93b602313) building. Next: read it; results into docs/app/evidence/valdi-trial.md.
 2026-12-26 19:57 UTC: 2026-12-26 19:57 UTC: run 51991437182 (98876815c): both apps built in CI (Bazel cold 3080 s Android, 3834 s iOS; Cargo 91/157 s); Android lost the APK path, iOS asked an incompatible simulator. Pushed 93b602313: fixes, and modules/planner_check as a second app. Next: read its run; results into docs/app/evidence/valdi-trial.md.
 2026-12-26 18:53 UTC: 2026-12-26 20:20 UTC: run 51991437182 (98876815c): the Rust core built by Cargo for both phones; Bazel builds running. Next: read it; then wire stage 3 (patch in session; else re-create from the Resume of 20:00).
 2026-12-26 18:40 UTC: 2026-12-26 20:00 UTC: stage 1-2 app on claude/valdi-trial (CI run pending); stage 3 files pushed unwired, wiring patch kept in session (App.tsx onCreate: want(16) from modules/planner + FrameStore from commonjs.sh; BUILD deps //modules/planner, src/**/*.js glob; workflow runs lab/valdi-app/commonjs.sh before bazel). Next: read valdi-app run; wire stage 3.
