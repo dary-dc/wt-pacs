@@ -1523,6 +1523,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | ORDER-CLAIMS-CHECK (what the coordinating session told the owner of asks, lists and the server's order, checked against the code by someone else) | 12-25 22:20 | — | `docs/queue/ORDER-CLAIMS-CHECK/page.md` on the ledger; unit tests of the real modules where a claim can be shown, nothing timed | 12-27 12:00 |
 | ORDER-CLAIMS-CHECK-REVIEW | 12-25 22:20 | ORDER-CLAIMS-CHECK done | blind, §Reviews | 12-27 20:00 |
 | SERVER-REFILL-WHEN-BUSY-REVIEW | 12-26 01:20 | SERVER-REFILL-WHEN-BUSY done | blind, §Reviews; not merged | 12-31 20:00 |
+| SERVER-REFILL-WHEN-BUSY-FIX (appended by SERVER-REFILL-WHEN-BUSY-REVIEW, 12-26: the verdict claims the *lan* cell the host could not drive) | 12-26 14:50 | — | `docs/transport/evidence/refill-when-busy.md` (+ .svg), `claude/server-refill-when-busy`, PR 993, pushed on; no rerun | 12-31 12:00 |
+| SERVER-REFILL-WHEN-BUSY-FIX-REVIEW | 12-26 14:50 | SERVER-REFILL-WHEN-BUSY-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-31 20:00 |
 | LINKS-AND-NEEDS (what the links do, what this product needs of a controller, and the two put together) | 12-26 01:20 | — | `docs/transport/links-and-needs.md`, `claude/links-and-needs` from `claude/controllers-by-spec`, a draft PR into it | 12-27 20:00 |
 | PAGE-FAILURES-SHOWN-FIX-2 (appended by PAGE-FAILURES-SHOWN-FIX-REVIEW, 12-25: CI's gate red on PR 903; the downloader test fails under load on its head) | 12-25 19:45 | — | `claude/page-failures-shown-fix`, PR 903, pushed on | 12-31 12:00 |
 | PAGE-FAILURES-SHOWN-FIX-2-REVIEW | 12-25 19:45 | PAGE-FAILURES-SHOWN-FIX-2 done | blind, §Reviews; not merged | 12-31 12:00 |
@@ -11801,3 +11803,20 @@ labelled; the plain-prose paragraph rewritten to match.
 
 Blind, §Reviews: B1 closed with the links each row holds at, the verdict restated under the brief's rule, the minors taken or
 answered, nothing else changed. Not merged.
+
+### SERVER-REFILL-WHEN-BUSY-FIX (appended by SERVER-REFILL-WHEN-BUSY-REVIEW, 2026-12-26)
+
+*Found:* `docs/queue/SERVER-REFILL-WHEN-BUSY-REVIEW/findings.md` B1: §6 scopes the verdict to 1–40 ms and 20–1 000 Mbit/s, but
+§5 itself finds the *lan* cell host-bound at one session (846 of 1 000 Mbit/s), so the cell tests the host, not the bound.
+*Plan.* Decided: doc edits on `claude/server-refill-when-busy`, PR 993; no rerun, the rule, its rows and its outputs unchanged.
+Simplest first: §5's *lan* bullet and its table rows say past the host's edge and claim nothing; §6's scope 2–40 ms and
+20–200 Mbit/s; the 1 ms link joins §6's Open item (what decides it: a host that drives 1 Gbit/s a session). With it the minors
+m1–m5 as the findings word them (the cancelled third run named; the rows' client `cwnd` dropped or named; the ADR figures' scope;
+"the server's default controller"; "a tenth of a second to seconds" in §7 and the drawing). `docs/transport/design.md`'s line
+checked against the new scope. Checked by: `summary.py` and `budget.py` outputs unchanged, the comment budget, the line doc's size
+on the merged tree; `scripts/gate.sh` as far as the container runs it, CI's gate named as not run.
+
+### SERVER-REFILL-WHEN-BUSY-FIX-REVIEW
+
+Blind, §Reviews: B1 and m1–m5 closed as the findings state them, the rows and the rule unchanged, nothing else changed. Ends
+"ready to merge: branch, commit" or fix rows. Not merged.
