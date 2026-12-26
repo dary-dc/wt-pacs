@@ -64,7 +64,8 @@ Read per visit by `lab/page-whole/cost/visits.py` from files the kit keeps; a vi
    both (a) and (b); what tells them apart is lines 1 and 4.
 
 **Mutants of the proof** (each must void every visit it touches, `run.sh`'s `MUTANT=`): **relay-on-host**, arm (a)'s
-APK built with its transport file pointing at a `loopback-relay` CLI on the laptop through `adb reverse` (lines 1, 3, 4
+app started with `ws_url` naming a `loopback-relay` CLI on the laptop through `adb reverse` (until 2026-12-26 its APK was
+rebuilt with that address; the proof's lines are unchanged) (lines 1, 3, 4
 fail: the server's native session comes from the laptop's relay, the app's own relay opens none); **other-network**, Wi-Fi
 switched off for the arm's visit so its frames come over the phone's (or the emulator's) radio (line 2 fails; on the
 emulator its bytes test, the only part applied there).
@@ -104,12 +105,19 @@ the app's package and the web view's; (c) the Chrome channel's package; (d) Comp
 ## The one command
 
 ```bash
-lab/page-whole/cost/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json COMPOSE_APK   # ADDR=, CHROME=, ROUNDS=
+PAGE_APK=kit/page-whole.apk lab/page-whole/cost/run.sh kit/dbts_a1.sbnd kit/dbts_a1.metadata.json kit/compose.apk   # ADDR=, CHROME=, ROUNDS=
 ```
 
+`kit/` is the artifact `page-whole-phone-apks` of workflow `page-whole-phone-prebuilt` (check it with
+`sha256sum -c SHA256SUMS`; `COMMIT` names the tree it was built from): the page's APK and Compose's, each for arm64-v8a
+and x86_64, the series, and `libs.txt` (the relay's libraries linked for 16 KB pages, each checked by `readelf`). With
+`PAGE_APK=` the laptop needs adb, the server built, and node; no Gradle, Android SDK or NDK. The app is told the
+server's address and certificate hash at each start (`wt_url`, `cert_sha256`), not at its build, so one APK serves any
+run; `run.sh` refuses an APK built for another series' metadata. Without `PAGE_APK=` it builds the APK itself
+(`build.sh`: `GRADLE=`, `NDK=`).
+
 On a phone: `ADDR` the laptop's Wi-Fi address, `CHROME` an installed Chrome channel used for nothing else, 7 rounds. It
-builds the app for arm64-v8a and x86_64 (libraries linked for 16 KB pages, each checked by `readelf`), starts the one
-server, runs the four arms in a seeded order a round, and writes `OUT/rows.jsonl` and `OUT/verdict.json`. Its minutes and
+starts the one server, runs the four arms in a seeded order a round, and writes `OUT/rows.jsonl` and `OUT/verdict.json`. Its minutes and
 bytes are measured in the dry run below; *theory:* a visit moves `dbts_a1`'s 68 MB once, so 7 rounds × 4 arms move about
 1.9 GB over the laptop's Wi-Fi.
 
