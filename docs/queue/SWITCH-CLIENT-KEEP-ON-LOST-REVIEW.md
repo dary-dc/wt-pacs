@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 01:26 UTC
-heartbeat: 2026-12-26 01:26 UTC
+heartbeat: 2026-12-26 01:28 UTC
 by: 713pKFdJ
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Checked by: cargo test -p switch-client, mutants, scripts/gate.sh --parts lab wh
 
 ## Resume
 
+2026-12-26 01:28 UTC: Suite 26/26 x3 at 1c955b835 (worktree /tmp/rv, CARGO_TARGET_DIR=/tmp/rv-target, cd lab/switch-client; cargo test). Next: new test at parent, mutants M1 routed-on-netlink dropped, M2 lose_old no retire, M3 fill re-ask one by one, M4 arrival retires old.
 2026-12-26 01:26 UTC: claimed. Next: the brief.
 
 ## Result
