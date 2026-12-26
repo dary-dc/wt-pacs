@@ -84,8 +84,9 @@ jobs:
           sudo apt-get update -q && sudo apt-get install -y -q libpulse0 ninja-build > /dev/null
           SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
           yes | "$SDK/sdkmanager" --licenses > /dev/null || true
-          "$SDK/sdkmanager" --list 2>/dev/null | grep -E 'platforms;android-3[6-9] |build-tools;3[6-9]|ndk;28' | head -20
-          "$SDK/sdkmanager" --install emulator platform-tools "platforms;android-37" "build-tools;37.0.0" "ndk;$NDK_VERSION" "$IMAGE" > /dev/null
+          "$SDK/sdkmanager" --list 2>/dev/null | grep -E '^ *(platforms;android-3[6-9]|ndk;2[89])' | cut -c1-60 | sort -u
+          # The platform the template compiles against: its package name differs by release, so AGP installs it.
+          "$SDK/sdkmanager" --install emulator platform-tools "build-tools;37.0.0" "ndk;$NDK_VERSION" "$IMAGE" > /dev/null
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$SDK/avdmanager" create avd -n app -k "$IMAGE" -d pixel_6
           echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
