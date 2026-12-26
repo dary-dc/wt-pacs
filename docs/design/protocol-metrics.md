@@ -80,7 +80,9 @@ walk, fixed; small frames and groups of 8 did not run. *The list with a bound on
 2026-12-26* ([`evidence/list-with-a-bound.md`](evidence/list-with-a-bound.md) §9): refuted by the advocate's bar alone (r150's
 JUMP 0.95 × A + 839, every arm tied there), winning BURST 0.38–0.68 × and SMALL's refill; the bound alone ties its asks.
 At r40 its opening dial was made twice in 1 visit in 6 (the trial's build, not explained). Today's messages stay;
-taking the list on its BURST and SMALL wins is the owner's call.
+taking the list on its BURST and SMALL wins is the owner's call. *Its small-frame jump loss explained 2026-12-26* ([`evidence/list-small-jump.md`](evidence/list-small-jump.md)):
+the lab's rank put the head under the frames its want raised; ranked at its place in the want, it ties today at r150
+(0.88 against 0.79 s, within spread) and the bound alone at r40 (0.14 s).
 
 ## 1 · The metrics, before any candidate is scored
 

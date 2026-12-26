@@ -416,7 +416,11 @@ not beat L by 0.8 × anywhere: with the bound, almost nothing it could reset was
 in these cells, not counted). The SMALL r150 jump: L and LR 1.18 s against A4's 0.79 s, where §4 predicted a tie at
 0.3–0.45 s: under `bbr-bound` at r150 cwnd read about 1.3 MB (3.5 × the path's BDP), so the bound lets about 0.5 s of
 the link's bytes wait unsent ahead of the jumped frame; why LR's rank does not lift it is **not explained** (its logs
-were not kept), named.
+were not kept), named. *Corrected 2026-12-26, [`list-small-jump.md`](list-small-jump.md):* explained, stamped: LR's
+new want raised the begun frames it named in the order raised, so the head, begun after, ranked under every one of them
+(26 frames sent ahead of it, none overtaken) and waited 0.87 s in quinn; and in every arm about 0.55 s of the jump is
+loss recovery, the frame's packets meeting the relay's tail-drop bursts under `bbr-bound`. Ranked at its place in the
+want, the head is sent at once (that page's §3).
 
 **The recheck of RETURN and SCROLL on the merged tree** (A4, A\*-bound, L; 10 rounds, r40 RETURN 16 as it straddled;
 [`rows/bounded-recheck.jsonl`](../../../lab/want-message/rows/bounded-recheck.jsonl)): the slowest step, L ÷ the better,

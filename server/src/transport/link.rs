@@ -207,6 +207,8 @@ impl Media {
         let mut uni = connection.open_uni().await?;
         let priority = self.rank(idx, ask);
         let _ = uni.quic().set_priority(priority);
+        #[cfg(feature = "lab-levers")]
+        debug!(frame = idx, priority, "frame opened");
         // Beside an exact file an ask's write leaves the loop, so the next ask's stream opens while this one waits for room.
         if ask && self.exact_from.is_some() {
             self.acks.spawn(async move {
@@ -224,6 +226,8 @@ impl Media {
         let rtt = connection.quic().rtt();
         // A stop on a frame's stream declines that frame alone; quinn has reset the stream. `docs/WIRE.md` §FoD messages.
         let stopped = write_frame(uni.quic(), head, body).await?;
+        #[cfg(feature = "lab-levers")]
+        debug!(frame = idx, "frame written");
         if let Some(code) = stopped {
             debug!(%code, "frame's stream stopped by the peer");
             #[cfg(feature = "lab-levers")]
@@ -234,8 +238,12 @@ impl Media {
         self.acks.spawn(async move {
             if whole {
                 let _ = uni.quic().finish();
+                #[cfg(feature = "lab-levers")]
+                stamp_sent_once(idx, || uni.quic().unsent().unwrap_or(0)).await;
                 #[cfg_attr(not(feature = "lab-levers"), allow(unused_variables))]
                 let stopped = uni.quic().stopped().await;
+                #[cfg(feature = "lab-levers")]
+                stamp_acked(idx, &stopped);
                 #[cfg(feature = "lab-levers")]
                 open.inspect(|open| match stopped {
                     Ok(None) => open.deliver(idx, rtt),
@@ -261,6 +269,7 @@ impl Media {
         let mut uni = connection.open_uni().await?;
         let priority = ranks.begin(idx);
         let _ = uni.quic().set_priority(priority);
+        debug!(frame = idx, priority, "frame opened");
         let open = self.open.clone().inspect(|open| open.start(idx));
         let rtt = quic.rtt();
         if let Some(code) = write_frame(uni.quic(), head, body).await? {
@@ -268,12 +277,15 @@ impl Media {
             open.inspect(|open| open.stop(idx));
             return Ok(());
         }
+        debug!(frame = idx, "frame written");
         let _ = uni.quic().finish();
         let stopped = uni.quic().stopped();
         ranks.hold(idx, uni, envelope, priority);
         let ranks = ranks.clone();
         self.acks.spawn(async move {
+            stamp_sent_once(idx, || ranks.unsent(idx).unwrap_or(0)).await;
             let stopped = stopped.await;
+            stamp_acked(idx, &stopped);
             // A reset stream was let go by `ranks`, which stopped it among the open frames.
             if !ranks.release(idx) {
                 return;
@@ -285,6 +297,26 @@ impl Media {
         });
         while self.acks.try_join_next().is_some() {}
         Ok(())
+    }
+}
+
+/// Lab only: when the frame's last byte left quinn once, read each 1 ms; the jumped frame's line of time,
+/// docs/design/evidence/list-small-jump.md §2.
+#[cfg(feature = "lab-levers")]
+async fn stamp_sent_once(idx: u32, mut unsent: impl FnMut() -> u64) {
+    if !tracing::enabled!(Level::DEBUG) {
+        return;
+    }
+    while unsent() > 0 {
+        tokio::time::sleep(Duration::from_millis(1)).await;
+    }
+    debug!(frame = idx, "frame sent once");
+}
+
+#[cfg(feature = "lab-levers")]
+fn stamp_acked<E>(idx: u32, stopped: &Result<Option<quinn::VarInt>, E>) {
+    if matches!(stopped, Ok(None)) {
+        debug!(frame = idx, "frame acked");
     }
 }
 
