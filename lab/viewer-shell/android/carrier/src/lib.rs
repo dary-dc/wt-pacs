@@ -301,7 +301,7 @@ async fn run(
         .await?
         .next()
         .context("no address for the server")?;
-    let endpoint = quinn::Endpoint::client("0.0.0.0:0".parse()?)?;
+    let endpoint = native_client::transport::endpoint(addr)?;
     let connection = endpoint
         .connect_with(client_config(pin)?, addr, "localhost")?
         .await

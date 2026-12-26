@@ -27,6 +27,25 @@ impl Default for Windows {
     }
 }
 
+/// The client socket's receive buffer, in bytes: Chromium's for its QUIC socket. The kernel caps it at `rmem_max`.
+/// `docs/native/evidence/carrier-ask-wait.md`
+pub const RECEIVE_BUFFER: usize = 1 << 20;
+
+/// A client endpoint for a server at `server`, its socket holding a burst as Chromium's does.
+pub fn endpoint(server: std::net::SocketAddr) -> Result<quinn::Endpoint> {
+    let runtime = quinn::default_runtime().context("no async runtime")?;
+    Ok(quinn::Endpoint::new(quinn::EndpointConfig::default(), None, client_socket(server)?, runtime)?)
+}
+
+fn client_socket(server: std::net::SocketAddr) -> Result<std::net::UdpSocket> {
+    use socket2::{Domain, Protocol, Socket, Type};
+    let socket = Socket::new(Domain::for_address(server), Type::DGRAM, Some(Protocol::UDP))?;
+    socket.set_recv_buffer_size(RECEIVE_BUFFER)?;
+    let any: std::net::SocketAddr = if server.is_ipv6() { "[::]:0" } else { "0.0.0.0:0" }.parse()?;
+    socket.bind(&any.into())?;
+    Ok(socket.into())
+}
+
 pub enum Event {
     /// `at` is when the envelope's last byte was read.
     Frame { index: u32, body: Bytes, at: Instant },
@@ -70,7 +89,7 @@ async fn connect(url: &str, cert_sha256: [u8; 32], windows: &Windows, alpn: &[u8
     let mut config = quinn::ClientConfig::new(Arc::new(quinn::crypto::rustls::QuicClientConfig::try_from(tls)?));
     config.transport_config(Arc::new(transport));
 
-    let endpoint = quinn::Endpoint::client(if addr.is_ipv6() { "[::]:0" } else { "0.0.0.0:0" }.parse()?)?;
+    let endpoint = endpoint(addr)?;
     let connection = endpoint.connect_with(config, addr, host)?.await.context("handshake")?;
     let (control, recv) = connection.open_bi().await.context("open control bidi")?;
     let (tx, events) = mpsc::channel(held);
@@ -208,6 +227,17 @@ pub(crate) mod tests {
     use std::time::Duration;
 
     const FIXTURE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/us_cine_smoke/us_cine_smoke.sbnd");
+
+    /// The client's socket asks Chromium's receive buffer, and gets it where the kernel's cap allows: Linux reports
+    /// twice what was granted, the cap being `rmem_max`.
+    #[test]
+    #[cfg(target_os = "linux")]
+    fn the_client_socket_holds_what_chromium_s_does() {
+        let cap: usize = std::fs::read_to_string("/proc/sys/net/core/rmem_max").unwrap().trim().parse().unwrap();
+        let socket = client_socket("127.0.0.1:4433".parse().unwrap()).unwrap();
+        let got = socket2::SockRef::from(&socket).recv_buffer_size().unwrap();
+        assert_eq!(got, 2 * RECEIVE_BUFFER.min(cap));
+    }
 
     /// Envelopes then an end between them read whole and in order; an end inside the head or the
     /// codestream is an error, and inside the codestream it names the frame.

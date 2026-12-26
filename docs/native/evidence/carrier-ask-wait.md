@@ -70,10 +70,33 @@ Decode off, medians of 20 asks, ms (*measured*, one visit an arm):
 | `shared` | 58.1 | 1.0 | 0.13 | 1.9 | 50.3 | 4.0 |
 | `journal` | 64.2 | 0.9 | 0.09 | 0.8 | 59.4 | 2.0 |
 
-C1, C2 and C4 are out (0→1 under 1 ms; 6→7 under 1 ms; 7→9 2–5 ms with decode off). The wait is in 5→6, the frame's
-bytes arriving after its first. Each arm's waits fall in steps of about 30 ms (`port`: 8.6, 19, 30–42, 57–74, 87–101;
+C1 and C2 are out (0→1 under 1 ms; 6→7 under 1 ms). C4 is in by its rule, small: 7→9 is 2–5 ms with decode off.
+The wait is in 5→6, the frame's bytes arriving after its first. Each arm's waits fall in steps of about 30 ms (`port`: 8.6, 19, 30–42, 57–74, 87–101;
 `ws` the same steps; `wt` 10–20 with two of 20 at 28 and 44), which is the step of QUIC's probe timeout on a
-loopback, its 25 ms largest acknowledgement delay and a little more (*theory*: RFC 9002 §6.2.1). *Hypothesis, to be
+loopback (*theory*): "PTO = smoothed_rtt + max(4*rttvar, kGranularity) + max_ack_delay" (RFC 9002 §6.2.1), and
+for `max_ack_delay` "If this value is absent, a default of 25 milliseconds is assumed" (RFC 9000 §18.2). *Hypothesis, to be
 counted next:* datagrams dropped at a full receive buffer, recovered a probe timeout later. Both Rust endpoints, the
 carrier's and the relay's, bind their sockets with the kernel's default buffer; Chromium asks for 1 MiB
 ([`../../rig-limits.md`](../../rig-limits.md)). Setup run 2 counts the kernel's `RcvbufErrors` around each visit.
+
+## The change (this branch's)
+
+The simplest form that removes the hop if the hypothesis holds: one way to make a client endpoint,
+`native_client::transport::endpoint`, binding its socket with Chromium's 1 MiB receive buffer (`RECEIVE_BUFFER`; the
+kernel caps it at `net.core.rmem_max`), used by native-client's own dial, the carrier and the relay. It removes the
+two copies of `Endpoint::client` that took the kernel's default. The relay is changed with the carrier on purpose: the
+two then run one stack, so what is left between `ws` and the carrier arms is their hand-overs. *Tested:* the socket
+reads back twice the buffer asked, capped (`the_client_socket_holds_what_chromium_s_does`); with the default buffer
+asked it fails (mutant caught).
+
+## Predictions for the rerun (*theory*, pushed with the change, before the counted run)
+
+* Q1: the drops a visit (`RcvbufErrors`) of the carrier arms and `ws` fall to under a tenth of setup run 2's.
+  *Refuted* if not.
+* Q2: 5→6 falls under 5 ms (median of each visit's median), and no arm's waits keep the ~30 ms steps. *Refuted* if not.
+* Q3: `journal`'s asked frame meets the rule of `ring-fewer-notices.md` against `ws`, decode off and on. *Refuted*
+  if later.
+* Q4: the processor time a GiB moves under 5 % in any arm (the buffer is memory, not work). *Refuted* if more.
+
+The counted run is `ring-fewer-notices.md`'s protocol as written: five arms interleaved by its seed, five rounds,
+1 GiB a visit, decode off then on, `ring-fewer-notices.yml` on a push without `[setup]`.
