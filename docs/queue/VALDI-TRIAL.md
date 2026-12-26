@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 18:18 UTC
-heartbeat: 2026-12-26 18:18 UTC
+heartbeat: 2026-12-26 18:33 UTC
 by: Q9A4W4cf
-outputs: (none yet)
+outputs: claude/valdi-trial, 77f46da07
 
 ## Plan
 
@@ -19,6 +19,7 @@ If a stage's build does not stand in CI within the row: the result says what sto
 
 ## Resume
 
+2026-12-26 18:33 UTC: 2026-12-26 19:35 UTC: pushed e5a6bd1b4 (protocol, docs/app/evidence/valdi-trial.md) and 77f46da07 (lab/valdi-app, core, visits, .github/workflows/valdi-app.yml) on claude/valdi-trial. Next: read the valdi-app workflow run (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/valdi-trial), fix and re-push; then valdi_rust_module and a CommonJS planner module; then results.
 2026-12-26 18:18 UTC: claimed. Next: the brief.
 
 ## Result
