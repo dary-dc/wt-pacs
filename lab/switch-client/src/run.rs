@@ -1,6 +1,6 @@
 //! The run: one endpoint, a session on it, and on each change a move of the session, a new one, or nothing.
 
-use crate::path::{bind, route, still_assigned, unspecified, NetId, Path, SocketEvent};
+use crate::path::{bind, route, routed, unspecified, NetId, Path, SocketEvent};
 use crate::rows::{Cpu, Frames, Rows};
 use crate::wire::{self, Net, Session};
 use crate::{Args, Ask, Mode, Switch, Trigger, When};
@@ -21,6 +21,9 @@ pub enum Signal {
     /// A forced change whose old address stays, as when Wi-Fi appears beside mobile data.
     #[cfg(test)]
     Appears(Instant),
+    /// The path of the connection a make-before-break kept is gone, as when Wi-Fi's routes go just after the change.
+    #[cfg(test)]
+    Lost(Instant),
     #[cfg(test)]
     Socket(SocketEvent),
 }
@@ -29,6 +32,7 @@ pub enum Signal {
 struct Old {
     session: Session,
     conn: u32,
+    path: Path,
     owed: Vec<u32>,
 }
 
@@ -223,9 +227,19 @@ impl Run<'_> {
         self.udp_rx += old.session.connection.stats().udp_rx.bytes;
         let paid = |f: &u32| self.frames.has(*f) || self.refused.contains(f);
         let owed: Vec<u32> = old.owed.into_iter().filter(|f| !paid(f)).collect();
-        for frame in owed {
-            self.send(FodMsg::RequestFrame { frame }).await;
+        match self.args.ask {
+            Ask::Pace => self.ask_again(owed).await,
+            // An ask ends the server's fill (`docs/WIRE.md` §An ask during a fill): the fill is asked again from its first owed frame.
+            Ask::Fill if !owed.is_empty() => self.ask_again(self.owed_frames().collect()).await,
+            Ask::Fill => {}
         }
+    }
+
+    /// A loss read after the change that made before it broke: the old connection's frames are asked on the new.
+    async fn lose_old(&mut self, at: Instant) {
+        let Some(old) = &self.old else { return };
+        self.rows.row(at, "lost", None, None, &format!("conn={}", old.conn));
+        self.retire_old().await;
     }
 
     async fn on_socket(&mut self, event: SocketEvent) {
@@ -244,14 +258,19 @@ impl Run<'_> {
         match signal {
             Signal::Netlink(at, kind) => {
                 self.rows.row(at, "netlink", None, None, kind);
+                if self.old.as_ref().is_some_and(|old| !routed(self.server, old.path)) {
+                    self.lose_old(at).await;
+                }
                 if self.args.trigger == Trigger::Os && self.next().is_ok_and(|p| p.source != self.path.source) {
-                    self.change(at, "os", still_assigned(self.path.source)).await;
+                    self.change(at, "os", routed(self.server, self.path)).await;
                 }
             }
             #[cfg(test)]
             Signal::Force(at) => self.change(at, "forced", false).await,
             #[cfg(test)]
             Signal::Appears(at) => self.change(at, "appears", true).await,
+            #[cfg(test)]
+            Signal::Lost(at) => self.lose_old(at).await,
             #[cfg(test)]
             Signal::Socket(event) => self.on_socket(event).await,
         }
@@ -344,7 +363,7 @@ impl Run<'_> {
             self.endpoint = old_endpoint;
             return;
         };
-        self.path = next;
+        let path = std::mem::replace(&mut self.path, next);
         let kept: Vec<u32> = match self.args.ask {
             Ask::Pace => self.owed_frames().collect(),
             Ask::Fill => self.owed_frames().filter(|f| self.started.contains(f)).collect(),
@@ -352,7 +371,7 @@ impl Run<'_> {
         let note = format!("conn={} frames={kept:?}", self.conn - 1);
         self.rows.row(Instant::now(), "keep", None, None, &note);
         let rest: Vec<u32> = self.owed_frames().filter(|f| !kept.contains(f)).collect();
-        self.old = Some(Old { session, conn: self.conn - 1, owed: kept });
+        self.old = Some(Old { session, conn: self.conn - 1, path, owed: kept });
         self.ask_again(rest).await;
         self.close_old_once_paid().await;
     }
@@ -504,11 +523,12 @@ mod tests {
         }
     }
 
-    /// What a test does once the first frame is whole.
+    /// What a test does once the first frame is whole (`AppearsLost`: and the second has begun).
     enum Then {
         Nothing,
         Force,
         Appears,
+        AppearsLost,
         Netlink,
         Dark(Duration),
         Slow,
@@ -552,6 +572,13 @@ mod tests {
                 }
                 Then::Force => signals.send(Signal::Force(Instant::now())).unwrap(),
                 Then::Appears => signals.send(Signal::Appears(Instant::now())).unwrap(),
+                Then::AppearsLost => {
+                    while !String::from_utf8_lossy(&seen.0.lock().unwrap()).contains("\tfirst_byte\t1\t") {
+                        tokio::time::sleep(Duration::from_millis(1)).await;
+                    }
+                    signals.send(Signal::Appears(Instant::now())).unwrap();
+                    signals.send(Signal::Lost(Instant::now())).unwrap();
+                }
                 Then::Netlink => signals.send(Signal::Netlink(Instant::now(), "addr")).unwrap(),
                 Then::Dark(d) => {
                     dark.store(true, Ordering::Relaxed);
@@ -640,6 +667,29 @@ mod tests {
             assert_eq!(count(&rows, "end", "done"), 1);
             assert_eq!(count(&rows, "end", "conns=2"), 1);
         }
+    }
+
+    /// A loss read just after a make-before-break (Wi-Fi's routes gone, its address still listed) keeps no frame on
+    /// the old connection: it closes at the loss, each frame it kept and had not finished is asked on the new one,
+    /// and the fill ends whole well inside quinn's 30 s idle timeout.
+    #[tokio::test]
+    async fn a_loss_after_a_make_before_break_keeps_no_frame_on_the_old_connection() {
+        let flags = ["--ask", "fill", "--frames", "0-7", "--pace-ms", "1", "--mode", "reconnect"];
+        let rows = rows_of(8, 8 << 20, &flags, Then::AppearsLost).await;
+        let (dial, lost, close) = (the(&rows, "dial", "conn=1"), the(&rows, "lost", "conn=0"), the(&rows, "close", "conn=0"));
+        assert!(dial < lost && lost < close, "dial {dial} lost {lost} close {close}");
+        let before = |event: &str| -> HashSet<u32> {
+            rows[..close].iter().filter(|r| r.event == event).filter_map(|r| r.frame).collect()
+        };
+        let kept: Vec<u32> = before("first_byte").difference(&before("last_byte")).copied().collect();
+        assert!(!kept.is_empty(), "nothing kept at the loss");
+        let asks = |r: &Row, f: u32| r.note == "conn=1" && (r.event == "ask" && r.frame == Some(f) || r.event == "fill" && r.frame <= Some(f));
+        for f in kept {
+            assert!(rows[close..].iter().any(|r| asks(r, f)), "frame {f} not asked on the new connection");
+        }
+        assert_eq!(count(&rows, "last_byte", ""), 8);
+        assert_eq!(count(&rows, "end", "done"), 1);
+        assert!(rows.last().unwrap().t < 10_000_000, "ended at {} µs", rows.last().unwrap().t);
     }
 
     /// Reconnecting a paced run asks again, on the new connection, each frame asked and not yet whole, and every
