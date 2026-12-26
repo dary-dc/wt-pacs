@@ -1,8 +1,8 @@
 # Does the loss bound stop the server sending every byte twice to a Chrome reader on a fast loopback?
 
 Protocol pre-registered 2026-12-26 by the measuring session, before any counted run. Input:
-[`../../native/evidence/computer-receive-cost.md`](../../native/evidence/computer-receive-cost.md) §5.1 (on
-`claude/computer-receive-cost`, PR 922): on a Linux runner's loopback, Chrome 158 reading 800 × 250 000 B made the server
+`docs/native/evidence/computer-receive-cost.md` §5.1 (on
+`claude/computer-receive-cost` at `6faa7cbba`, PR 922): on a Linux runner's loopback, Chrome 158 reading 800 × 250 000 B made the server
 send a median 280 375 packets where a quinn reader took 141 000, 140 080 of them declared lost, with 1 792 congestion
 events, in 7 of 7 fills, under `bbr`. It was 1.00× to quinn, to Chrome at 32 KB, and on Windows (**measured**, there).
 
@@ -52,7 +52,7 @@ events, in 7 of 7 fills, under `bbr`. It was 1.00× to quinn, to Chrome at 32 KB
 **Run.** Protocol at `73b0dc1b1`; counted run 51892192452 at `864f53d43`, one `ubuntu-24.04` job; one local smoke round
 before it, not counted. Rows: [`lab/overrun-sends/rows/`](../../../lab/overrun-sends/rows/). **21 of 21 fills, 16 800 of
 16 800 frames exact, no miss.** Chrome 158 (the page's user agent). `net.core.rmem_max` 1 048 576, `rmem_default`
-212 992; the reader's socket buffer (`skmem rb`) 2 097 152 B in every fill, one reader socket a fill, `mtu=1452`.
+1 048 576; the reader's socket buffer (`skmem rb`) 2 097 152 B in every fill, one reader socket a fill, `mtu=1452`.
 
 | arm | sent per packet needed | lost | reader socket drops | `RcvbufErrors` | congestion events | fill, ms | fill ÷ `bbr`'s, by round |
 | --- | --: | --: | --: | --: | --: | --: | --: |
@@ -98,7 +98,8 @@ When Chrome on a fast Linux machine downloads a series straight from the server,
 controller sends almost every byte twice. We now know why: Chrome's network socket has a 2 MB inbox, the controller
 keeps pushing faster than Chrome empties it, the overflow is thrown away by the operating system, and the server resends
 it without slowing down. The bounded variant we already have (`bbr-bound`) stops that: 1.04 copies per byte instead of
-1.95, and the download takes the same time. Plain Cubic does even better here (1.00 copies, 7 % faster). This only
-happens where the network is faster than the browser, so a phone or Wi-Fi reader is not affected. It adds weight to the
+1.95, and the download takes the same time. Plain Cubic does even better here (1.00 copies, 7 % faster). By theory
+(*theory*, not measured here) this only happens where the network is faster than the browser, so a phone or Wi-Fi
+reader should not be affected; none was measured. It adds weight to the
 open question of whether `bbr` should stay the default; switching has costs measured elsewhere (slower asks under heavy
 loss), so that choice stays yours.
