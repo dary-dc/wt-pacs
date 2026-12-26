@@ -54,7 +54,7 @@ class MainActivity : Activity() {
         native.put("url", page).put("visit", visit).put("sdkInt", Build.VERSION.SDK_INT)
             .put("device", "${Build.MANUFACTURER} ${Build.MODEL}")
             .put("webView", WebViewCompat.getCurrentWebViewPackage(this)?.let { "${it.packageName} ${it.versionName}" })
-            .put("allowlist", allowlistOrigin())
+            .put("allowlist", isolate(webView))
             .put("events", events)
         native.put("sharedMemoryOffered", WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_SHARED_ARRAY_BUFFER))
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
@@ -84,16 +84,6 @@ class MainActivity : Activity() {
         ui.postDelayed(::progress, 5000)
     }
 
-    /** The page's origin made cross-origin isolated where the WebView offers it, as app-shell-emulator.md's I1 did. */
-    private fun allowlistOrigin(): Any {
-        if (!WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE) ||
-            !WebViewFeature.isFeatureSupported(WebViewFeature.CROSS_ORIGIN_ISOLATED_ALLOWLIST)
-        ) return "not supported"
-        return runCatching {
-            WebViewCompat.getProfile(webView).setCrossOriginIsolatedAllowlist(setOf(ORIGIN))
-            JSONArray(WebViewCompat.getProfile(webView).crossOriginIsolatedAllowlist.toList())
-        }.getOrElse { "${it.javaClass.simpleName}: ${it.message}" }
-    }
 
     private fun note(event: String) {
         events.put("${System.currentTimeMillis()} $event")
@@ -241,6 +231,17 @@ class MainActivity : Activity() {
                 "img-src 'self' data:; connect-src 'self' ws://127.0.0.1:*; object-src 'none'; base-uri 'none'; " +
                 "frame-ancestors 'none'; form-action 'none'",
         )
+
+        /** The page's origin made cross-origin isolated where the WebView offers it, as app-shell-emulator.md's I1 did. */
+        fun isolate(webView: WebView): Any {
+            if (!WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE) ||
+                !WebViewFeature.isFeatureSupported(WebViewFeature.CROSS_ORIGIN_ISOLATED_ALLOWLIST)
+            ) return "not supported"
+            return runCatching {
+                WebViewCompat.getProfile(webView).setCrossOriginIsolatedAllowlist(setOf(ORIGIN))
+                JSONArray(WebViewCompat.getProfile(webView).crossOriginIsolatedAllowlist.toList())
+            }.getOrElse { "${it.javaClass.simpleName}: ${it.message}" }
+        }
 
         fun mimeType(path: String): String = when {
             path.startsWith("/series/") -> "application/json"

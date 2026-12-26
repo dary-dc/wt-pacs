@@ -1,7 +1,7 @@
 //! The JNI calls of `net.wtpacs.viewershell.Painter` (lab/viewer-shell/android): the app's `Surface` held as an
 //! `ANativeWindow` for as long as the painter's surface is made from it.
 use crate::App;
-use jni_sys::{jboolean, jclass, jdouble, jint, jlong, jobject, jobjectArray, jstring, JNIEnv};
+use jni_sys::{jboolean, jbyteArray, jclass, jdouble, jint, jlong, jobject, jobjectArray, jstring, JNIEnv};
 use ndk_sys::{ANativeWindow, ANativeWindow_fromSurface, ANativeWindow_release};
 use serde_json::{json, Value};
 use std::ffi::{CStr, CString};
@@ -150,4 +150,30 @@ pub unsafe extern "C" fn Java_net_wtpacs_viewershell_Painter_save(env: *mut JNIE
     // SAFETY: the caller's contract.
     let (a, path) = unsafe { (&*(app as *mut Android), text(env, path)) };
     std::fs::write(path, &a.app.last).is_ok() as jboolean
+}
+
+/// Frame `index`'s decoded samples, for the page that paints them itself; null while not held.
+///
+/// # Safety
+/// `app` is from `open`, not yet closed.
+#[no_mangle]
+pub unsafe extern "C" fn Java_net_wtpacs_viewershell_Painter_samples(env: *mut JNIEnv, _: jclass, app: jlong, index: jint) -> jbyteArray {
+    // SAFETY: the caller's contract.
+    let Some(samples) = (unsafe { &*(app as *mut Android) }).app.samples(index as usize) else { return null_mut() };
+    // SAFETY: `env` is this thread's; the array is made `samples.len()` long before the copy into it.
+    unsafe {
+        let array = ((**env).NewByteArray.unwrap())(env, samples.len() as jint);
+        if !array.is_null() {
+            ((**env).SetByteArrayRegion.unwrap())(env, array, 0, samples.len() as jint, samples.as_ptr().cast());
+        }
+        array
+    }
+}
+
+/// # Safety
+/// `app` is from `open`, not yet closed.
+#[no_mangle]
+pub unsafe extern "C" fn Java_net_wtpacs_viewershell_Painter_checking(_: *mut JNIEnv, _: jclass, app: jlong, on: jboolean) {
+    // SAFETY: the caller's contract.
+    unsafe { &mut *(app as *mut Android) }.app.checking = on != 0;
 }

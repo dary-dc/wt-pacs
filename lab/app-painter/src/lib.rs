@@ -37,6 +37,8 @@ pub struct App {
     scale: f64,
     last: Vec<u8>,
     painted: u32,
+    /// Off, a show is presented without the read-back and its comparison, which a timed step must not include.
+    checking: bool,
 }
 
 impl App {
@@ -53,12 +55,16 @@ impl App {
         let format = *caps.formats.iter().find(|f| unorm.contains(f)).context("the layer offers no 8-bit unorm format")?;
         let painter = Painter::on(&adapter, format)?;
         let reference = Painter::on(&adapter, wgpu::TextureFormat::Rgba8Unorm)?;
-        let mut app = Self { surface: None, instance, adapter, format, painter, reference, metadata: serde_json::from_str(metadata)?, loaded: Default::default(), scale, last: Vec::new(), painted: 0 };
+        let mut app = Self { surface: None, instance, adapter, format, painter, reference, metadata: serde_json::from_str(metadata)?, loaded: Default::default(), scale, last: Vec::new(), painted: 0, checking: true };
         app.configure(surface, width, height)?;
-        let (url, cert, metadata, loaded) = (url.to_owned(), cert_hash(cert)?, metadata.to_owned(), app.loaded.clone());
+        let cert = if url.starts_with("file:") { [0; 32] } else { cert_hash(cert)? };
+        let (url, metadata, loaded) = (url.to_owned(), metadata.to_owned(), app.loaded.clone());
         std::thread::spawn(move || {
-            let ended = tokio::runtime::Builder::new_current_thread().enable_all().build().map_err(Into::into)
-                .and_then(|rt| rt.block_on(load(&url, cert, &metadata, &loaded)));
+            let ended = match url.strip_prefix("file:") {
+                Some(path) => load_file(path, &metadata, &loaded),
+                None => tokio::runtime::Builder::new_current_thread().enable_all().build().map_err(Into::into)
+                    .and_then(|rt| rt.block_on(load(&url, cert, &metadata, &loaded))),
+            };
             loaded.lock().unwrap().ended = Some(ended.map_or_else(|e| format!("{e:#}"), |_| "filled".into()));
         });
         Ok(app)
@@ -107,6 +113,11 @@ impl App {
             return Ok(json!({ "frame": index, "painted": false, "reason": "no drawable" }));
         };
         self.painter.draw(&texture.texture, &frame, &display, self.scale)?;
+        if !self.checking {
+            self.painter.queue.present(texture);
+            self.painted += 1;
+            return Ok(json!({ "frame": index, "painted": true }));
+        }
         let mut seen = self.painter.read(&texture.texture)?;
         if config.format == wgpu::TextureFormat::Bgra8Unorm {
             seen.chunks_exact_mut(4).for_each(|p| p.swap(0, 2));
@@ -120,6 +131,11 @@ impl App {
         Ok(json!({ "frame": index, "painted": true, "differing": differing, "bytes": reference.len(), "width": width, "height": height }))
     }
 
+    /// Frame `index`'s decoded samples, as the painter holds them.
+    fn samples(&self, index: usize) -> Option<Vec<u8>> {
+        self.loaded.lock().unwrap().frames.get(index).cloned().flatten()
+    }
+
     fn state(&self) -> Value {
         let l = self.loaded.lock().unwrap();
         let held = l.frames.iter().filter(|f| f.is_some()).count();
@@ -128,6 +144,37 @@ impl App {
                 "failed": l.failed, "ended": l.ended, "painted": self.painted, "renderer": self.painter.renderer, "backend": format!("{:?}", self.adapter.get_info().backend),
                 "format": format!("{:?}", self.format), "surface": self.surface.is_some() })
     }
+}
+
+/// A frame is held only once its decoded samples match the metadata's digest.
+fn hold(l: &mut Loaded, digests: Option<&Vec<u64>>, index: u32, decoded: Result<Vec<u8>>) {
+    match decoded {
+        Ok(samples) => match exact(&samples, digests.and_then(|d| d.get(index as usize).copied())) {
+            Exact::False => l.not_exact += 1,
+            e => {
+                if e == Exact::True { l.exact += 1 } else { l.unchecked += 1 }
+                l.frames[index as usize] = Some(samples);
+            }
+        },
+        Err(e) => l.failed.push(format!("frame {index}: {e:#}")),
+    }
+}
+
+/// The series from a bundle on the device, no server: the frames travel with the app.
+fn load_file(path: &str, metadata: &str, loaded: &Mutex<Loaded>) -> Result<()> {
+    use std::os::unix::fs::FileExt;
+    let digests = digests(metadata)?;
+    let mut decoder = Decoder::new(metadata)?;
+    let file = std::fs::File::open(path).with_context(|| format!("open {path}"))?;
+    let layout = series_bundle::read_layout(&file)?;
+    loaded.lock().unwrap().frames = vec![None; layout.index.len()];
+    for (index, &(offset, length)) in layout.index.iter().enumerate() {
+        let mut coded = vec![0; length as usize];
+        file.read_exact_at(&mut coded, offset)?;
+        let decoded = decoder.decode(&coded);
+        hold(&mut loaded.lock().unwrap(), digests.as_ref(), index as u32, decoded);
+    }
+    Ok(())
 }
 
 /// Fills the series over `wt-pacs/1`; a frame is held only once its samples match the metadata's digest.
@@ -142,17 +189,7 @@ async fn load(url: &str, cert: [u8; 32], metadata: &str, loaded: &Mutex<Loaded>)
         match session.next().await.context("the session ended with frames owed")?? {
             Event::Frame { index, body, .. } => {
                 let decoded = decoder.decode(&body);
-                let mut l = loaded.lock().unwrap();
-                match decoded {
-                    Ok(samples) => match exact(&samples, digests.as_ref().and_then(|d| d.get(index as usize).copied())) {
-                        Exact::False => l.not_exact += 1,
-                        e => {
-                            if e == Exact::True { l.exact += 1 } else { l.unchecked += 1 }
-                            l.frames[index as usize] = Some(samples);
-                        }
-                    },
-                    Err(e) => l.failed.push(format!("frame {index}: {e:#}")),
-                }
+                hold(&mut loaded.lock().unwrap(), digests.as_ref(), index, decoded);
             }
             Event::Refused { frame, reason } => loaded.lock().unwrap().failed.push(format!("frame {frame} refused: {reason}")),
         }

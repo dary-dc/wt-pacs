@@ -11,6 +11,7 @@ crate-type = ["staticlib"]
 anyhow = { workspace = true }
 native-client = { path = "../../client/native", features = ["paint", "decode"] }
 serde_json = { workspace = true }
+series-bundle = { path = "../../common/series-bundle" }
 tokio = { workspace = true }
 wgpu = "30.0.1"
 pollster = "0.4"

@@ -107,6 +107,7 @@ dependencies = [
  "ndk-sys",
  "pollster",
  "serde_json",
+ "series-bundle",
  "tokio",
  "wgpu",
 ]
