@@ -25,7 +25,9 @@ browser's viewer is dropped, every **doubled** below is a **replaced**.
 
 ## 0. The page as it is, drawn
 
-Read at `863b412e6` (`client/`, [`docs/client/design.md`](../../client/design.md) is the client's own page).
+Read at `2c2fc1849`, `claude/release-v0`'s tip (`client/`; [`docs/client/design.md`](../../client/design.md) is the client's own
+page). *Corrected 2026-12-26*: first drawn from `863b412e6`, which is not in the release and differs from it in 51 files of
+`client/`; the page's channel to the downloader, the wake path and the rarer messages were missing.
 
 ```
  main thread (the page)          view worker                       downloader worker          decoders (nested workers)
@@ -33,18 +35,25 @@ Read at `863b412e6` (`client/`, [`docs/client/design.md`](../../client/design.md
  list, pair, strip, telemetry    cine timer, quality label)        WebSocket), a record per   (WebCodecs, else dav1d
  pose, window, invert (state)    frame store (pixels, budget)      owed frame, OPFS cache     WASM); XXH3 check
                                  paint module (WebGL2, VOI)        of coded frames, the wire
-      ── show · display · exact · size · play/pause ──►
-      ◄── shown · progress · withheld · failed ──
+      ── show · display · exact · size · play/pause · trigger (wake) ──►
+      ◄── shown · progress · waiting · withheld · failed ──
+      ── link {port} · start {config, want} · dial {url, certHash} · close ───────────────►
                                        ── want {ordered misses} · ack · ask ──►
-                                       ◄── started · kept · cached/uncached · failed · ended ──
-                                                                           ── init · decode (bytes) ──►
+                                       ◄── started · frame · kept · cached/uncached · failed · ended ──
+                                                                           ── init {pixel port} · decode (bytes) ──►
                                                                            ◄── ready · done · failed ──
-                                       ◄──────────── frame {pixels, transferred; exact} ─────────────────
+                                       ◄──── frame {pixels, transferred; exact}, over each decoder's pixel port ────
 ```
+
+Rarer messages (*read*): page → view worker `start {canvas transferred}` once, and calls answered by `reply`: `connect
+{port}` (the downloader's other end), `exactOnView`, `repaint`, `telemetry`, `strip`, `close`, and the lab's `ledger`,
+`cine`, `check`; view worker → page `renderer`, `ended`. View worker → downloader `exact`, `check`, `telemetry`,
+`undelivered`, `close`; back `carrier`, `telemetry`, `closed`, `pixel-port {port}` (one a decoder, `downloader.js` l.
+902). Decoder → downloader also `init-failed`.
 
 | state | its owner (*read*) |
 | --- | --- |
-| the session | the downloader (`client/transport/downloader.js`, `frame-session.ts`) |
+| the session | the downloader (`client/transport/downloader.js`, `frame-session.ts`); the page starts and dials it (`view.js` `View.dial`) |
 | each frame's record (asked, in flight, decoding, unacked) | the downloader, until the store's `ack` |
 | the want list and its order | the controller makes it; only the store sends its misses (`store.js` `want`) |
 | the pixels | the frame store, by byte budget (256 MiB) |
@@ -53,11 +62,17 @@ Read at `863b412e6` (`client/`, [`docs/client/design.md`](../../client/design.md
 | the cache of coded frames | the downloader (OPFS, a file a frame) |
 | the report's counters | the downloader and controller, read by the page on `telemetry` |
 
-**Its channels** (*read*): all `postMessage` inside one browser process, structured clones, pixels and coded bytes
+**Its channels** (*read*), five: page ↔ view worker, page → downloader, view worker ↔ downloader, downloader ↔ each
+decoder, and each decoder → view worker over its pixel port. Page → downloader: `View.dial` creates the worker, posts
+`link {port}` (one end of a `MessageChannel`, the other handed to the view worker in `connect`), then `start {config,
+want}` and `dial {url, certHash}` (`consumer.js` `startAndDial`), once a series; it terminates the worker if the join
+fails, and at the end posts `close` to each downloader and terminates it after a deadline. All `postMessage` inside one browser process, structured clones, pixels and coded bytes
 **transferred**, not copied. How often: `show` one a step (a scroll of 24 slices is 24), `display` one a drag move,
 `progress` at most every 100 ms (`view-worker.js` `PROGRESS_MS`), `frame` and `ack` one a frame, `want` when the misses
 change. Order: one port, so in order; the downloader sets a want "in its place among the acks" (`downloader.js`).
-**Restart, sleep, kill**: a decoder lost is replaced and its group decoded again; a view worker that fails ends the view
+**Restart, sleep, kill**: the page hears sleep and wake for the workers, which cannot: `watchPage` (`consumer.js`) turns
+`pageshow`, `freeze`, `resume` and a return to visible into `trigger` to the view worker, which sends `check` to the
+downloader, and the downloader decides whether it means anything (its `watch`). A decoder lost is replaced and its group decoded again; a view worker that fails ends the view
 loudly (`failed {scope: worker}`); `pagehide` closes the sessions; a page restored from the back-forward cache reloads
 (*read*, `docs/client/design.md` §Rules). One language (JavaScript, a TypeScript session, WASM decoders built from our C++), one
 build, one test harness (`client/contract/`, the gate's browser steps).
@@ -74,7 +89,7 @@ build, one test harness (`client/contract/`, the gate's browser steps).
 | piece | in A |
 | --- | --- |
 | page, view worker, controller, store, paint, decoders, cache, report | **kept** (the page's own, every byte; *measured*: the release's page ran in both shells, [`page-whole-android.md`][pwa], [`page-whole-iphone.md`][pwi]) |
-| the downloader's session | **kept**: it opens a WebSocket (`ws-session.ts`) or the app's link (`app-session.ts`, already in `client/transport/ts`); the browser's WebTransport goes unused in the app |
+| the downloader's session | **kept** over the loopback WebSocket (`ws-session.ts`), as A's trials ran; a session of its own over the app's link would be **new** to the release: `app-session.ts`, `View.dial`'s `app` option and `contract/fake-app.ts` are on `claude/app-docs-gather` at `863b412e6` and absent at `2c2fc1849` (*read*; *corrected 2026-12-26*, it said "already in"). The browser's WebTransport goes unused in the app |
 | the connection to the server | **new**: our Rust relay, one raw QUIC session per page WebSocket (`lab/loopback-relay`: "the page's WebSocket on loopback, each one relayed onto its own raw QUIC session") |
 | the shell | **new**, two: Kotlin on Android, Swift on the iPhone; each starts the relay, serves the page (an asset or loopback origin; the app's scheme on iOS), holds the launch's key, passes the network's news |
 | the server | **kept**; owes the series named on raw QUIC ([`features-native-routes.md`](features-native-routes.md) §What every route shares) |
