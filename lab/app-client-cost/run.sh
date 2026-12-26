@@ -6,15 +6,17 @@
 #   claude/app-trial-compose, its series-server built; GRADLE= the gradle command; adb on PATH
 #   KEPT_APK= the page kept's APK built already (else built here); ADDR= where the device reaches this host's UDP (the
 #   emulator's 10.0.2.2, a phone's laptop on its Wi-Fi); KEPT_RELAY= the relay the page kept dials (adb reverse's
-#   127.0.0.1 unless set; empty: its built-in one); CHROME= the browser's package, cleared every visit:
-#   docs/app/evidence/client-cost-emulated.md §On a phone
+#   127.0.0.1 unless set; empty: its built-in one); CHROME= the browser's package, cleared every visit, needed on a
+#   phone: docs/app/evidence/client-cost-emulated.md §On a phone
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 KEPT_ROOT="$(cd "$1" && pwd)" COMPOSE_ROOT="$(cd "$2" && pwd)" SBND="$(realpath "$3")" METADATA="$(realpath "$4")"
 COMPOSE_APK="$(realpath "$5")"
 OUT="$(mkdir -p "${OUT:-$HERE/out}" && cd "${OUT:-$HERE/out}" && pwd)"
 ROUNDS="${ROUNDS:-7}"
-KEPT=net.wtpacs.viewershell COMPOSE=net.wtpacs.composeapp CHROME=${CHROME:-com.android.chrome} ADDR=${ADDR:-10.0.2.2}
+DEVTOOLS_PY=(python3 -I "$HERE/../phone/devtools.py" --adb adb --port 9222)
+KEPT=net.wtpacs.viewershell COMPOSE=net.wtpacs.composeapp ADDR=${ADDR:-10.0.2.2}
+CHROME=$("${DEVTOOLS_PY[@]}" ${CHROME:+--package "$CHROME"} package)
 LINGER=15 DEADLINE=420 PAGE_PORT=8765 BROWSER_WT_PORT=4434 COMPOSE_PORT=4435
 PAGE="/client/viewer/index.html?check=1&deadline=300"
 
@@ -98,7 +100,7 @@ result() {
   case $1 in
     kept) app_file "$KEPT" check.json "$DEADLINE" ;;
     compose) app_file "$COMPOSE" done-plain.json "$DEADLINE" >/dev/null; app_file "$COMPOSE" plain.json 1 ;;
-    browser) adb forward tcp:9222 localabstract:chrome_devtools_remote >/dev/null; python3 -I "$HERE/browser.py" "$KEPT_ROOT" "$DEADLINE" ;;
+    browser) "${DEVTOOLS_PY[@]}" --package "$CHROME" forward; python3 -I "$HERE/browser.py" "$KEPT_ROOT" "$DEADLINE" ;;
   esac
 }
 

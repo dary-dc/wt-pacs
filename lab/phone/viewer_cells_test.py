@@ -264,19 +264,20 @@ class Rows(unittest.TestCase):
         self.assertAlmostEqual(m["PSS samples: longest gap, s"], 2.0)
 
     def test_the_phone_sums_chromes_renderers_and_no_other_apps(self):
-        """Run on a `ps` listing holding Chrome's renderer, its GPU process and another app's WebView renderer, the
-        phone's command reads only Chrome's renderer."""
+        """Run on a `ps` listing holding Chrome's renderer, its GPU process, another channel's renderer and another app's
+        WebView renderer, the phone's command reads only the named browser's renderer."""
         bin_ = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, bin_)
         listing = ("  PID NAME\n 101 com.android.chrome\n 102 com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0\n"
                    " 103 com.android.chrome:privileged_process0\n 104 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0\n"
-                   " 105 com.example.app:sandboxed_process0\n")
+                   " 105 com.example.app:sandboxed_process0\n 106 com.chrome.beta:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0\n")
         for name, body in (("ps", f"cat <<'EOF'\n{listing}EOF"), ("dumpsys", 'echo "TOTAL PSS: $2"')):
             with open(os.path.join(bin_, name), "w") as f:
                 f.write(f"#!/bin/sh\n{body}\n")
             os.chmod(os.path.join(bin_, name), 0o755)
-        out = subprocess.run(["sh", "-c", v.RENDERERS_PSS_SH], capture_output=True, text=True, env={"PATH": f"{bin_}:/usr/bin:/bin"}).stdout
-        self.assertEqual(v.total_pss_kib(out), 102)
+        for package, pid in (("com.android.chrome", 102), ("com.chrome.beta", 106)):
+            out = subprocess.run(["sh", "-c", v.renderers_pss_sh(package)], capture_output=True, text=True, env={"PATH": f"{bin_}:/usr/bin:/bin"}).stdout
+            self.assertEqual(v.total_pss_kib(out), pid)
 
     def test_wire_counts_the_opens_own_bytes(self):
         rows = [{"kind": "open", "report": {"view": {"bytes": 3e6}}}, {"kind": "open", "failure": "x"}, {"kind": "start"}]
