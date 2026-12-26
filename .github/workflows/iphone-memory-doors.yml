@@ -49,3 +49,4 @@ jobs:
             out/*.jsonl
             out/*.txt
             out/*.png
+            out/*.ips

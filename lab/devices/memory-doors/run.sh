@@ -35,15 +35,15 @@ visit() {
   local device=$1 runtime=$2 mutant=$3 rounds=$4 data
   data="$(limit 60 xcrun simctl get_app_container "$device" "$BUNDLE" data)/Documents"
   rm -f "$data/done" "$data/rows.jsonl"
-  say "$runtime ${mutant:-counted}: launch"
-  limit 300 xcrun simctl launch --terminate-running-process "$device" "$BUNDLE" \
+  say "$runtime ${mutant:-counted}: launch, the app's data at ${data#"$HOME"}"
+  limit 300 xcrun simctl launch --terminate-running-process --stdout="$OUT/$runtime-$mutant-stdout.txt" \
+    --stderr="$OUT/$runtime-$mutant-stderr.txt" "$device" "$BUNDLE" \
     --runtime "$runtime" --rounds "$rounds" --seed "$SEED" --mutant "$mutant" >/dev/null || say "launch exited $?"
   for _ in $(seq "${WAIT_S:-300}"); do [[ -e $data/done ]] && break; sleep 1; done
   [[ -e $data/done ]] || {
     echo "{\"door\":\"timeout\",\"runtime\":\"$runtime\",\"mutant\":\"$mutant\"}" >>"$OUT/rows.jsonl"
     limit 60 xcrun simctl io "$device" screenshot "$OUT/$runtime-$mutant-timeout.png" >/dev/null 2>&1 || true
-    limit 120 xcrun simctl spawn "$device" log show --last 10m --style compact \
-      --predicate 'process == "Doors" OR eventMessage CONTAINS "memorydoors"' >"$OUT/$runtime-$mutant-log.txt" 2>&1 || true
+    cp ~/Library/Logs/DiagnosticReports/Doors* "$OUT/" 2>/dev/null || say "no crash report"
   }
   cat "$data/rows.jsonl" >>"$OUT/rows.jsonl" 2>/dev/null || true
   say "$runtime ${mutant:-counted}: $(wc -l <"$data/rows.jsonl" 2>/dev/null || echo 0) rows"
