@@ -7,6 +7,7 @@ to OUT/rows.jsonl and rewrites OUT/table.json from every row in OUT. Builds noth
 """
 import hashlib
 import json
+import re
 import shlex
 import statistics
 import subprocess
@@ -73,7 +74,13 @@ def wait_for(name, seconds):
 
 
 def layers():
-    return [n.strip() for n in shell("dumpsys SurfaceFlinger --list").splitlines() if "UnderActivity" in n]
+    """The app's layers by the name `--latency` matches: Android 16 lists them as `RequestedLayerState{<name> parentId=…}`."""
+    names = []
+    for line in shell("dumpsys SurfaceFlinger --list").splitlines():
+        name = re.sub(r" (parentId|relativeParentId|z)=.*$", "", line.strip().removeprefix("RequestedLayerState{")).removesuffix("}")
+        if "UnderActivity" in name:
+            names.append(name)
+    return names
 
 
 def latency(layer):
@@ -84,12 +91,12 @@ def latency(layer):
             "frames": [r for r in rows if r[1] and r[1] != STALE]}
 
 
-def picture_layer(arm, names):
-    """The layer holding the picture: the SurfaceView's buffer under the page, else the window's own buffer."""
+def picture_layer(arm, stats):
+    """The layer holding the picture: the SurfaceView's buffer under the page; else the one other layer that presented."""
     if arm == "app":
-        found = [n for n in names if n.startswith("SurfaceView[") and "BLAST" in n]
+        found = [n for n in stats if "SurfaceView[" in n and "(BLAST)" in n]
     else:
-        found = [n for n in names if not n.startswith(("SurfaceView", "Background for")) and ("BLAST" in n or n.startswith("VRI["))]
+        found = [n for n, s in stats.items() if "SurfaceView" not in n and s["frames"]]
     return found[0] if len(found) == 1 else None
 
 
@@ -107,10 +114,12 @@ def visit(part, index, arm, out):
     row = {"part": part, "visit": index, "arm": arm, "start": time.time()}
     shell(f"am force-stop {PKG}")
     shell(f"run-as {PKG} sh -c 'rm -f files/*'", check=False)
+    adb("logcat", "-c", check=False)
     shell(f"am start -W -n {ACTIVITY} --ez timed true --es arm {arm}")
-    ready = wait_for("ready.json", 300)
+    ready = wait_for("ready.json", 120)
     row["ready"] = ready
-    if not isinstance(ready, dict):
+    if not isinstance(ready, dict) or ready["page"].get("error"):
+        row["logcat"] = adb("logcat", "-d", "-t", "300", check=False)[-20000:]
         return row
     names = layers()
     row["layers"] = names
@@ -122,7 +131,7 @@ def visit(part, index, arm, out):
     timed = wait_for("timed.json", 60)
     row["timed"] = timed
     row["latency"] = {n: latency(n) for n in names}
-    row["picture"] = picture_layer(arm, names)
+    row["picture"] = picture_layer(arm, row["latency"])
     (out / "shots").mkdir(exist_ok=True)
     (out / "shots" / f"{part}-{index}-{arm}.png").write_bytes(adb("exec-out", "screencap", "-p", check=False, binary=True))
     shell(f"am force-stop {PKG}")

@@ -37,7 +37,8 @@ async function filled(deadline = performance.now() + 300_000) {
 }
 
 const loaded = query.has("timed") ? await filled() : null;
-const ownPaint = query.get("arm") === "page" ? await pagePainter() : null;
+const ownPaint = query.get("arm") === "page" ? await pagePainter().catch((e) => ({ error: `${e.message ?? e}` })) : null;
+if (ownPaint?.error) await handler.postMessage({ mark: "ready", page: { error: ownPaint.error } });
 
 /** The app's decoded samples painted by the product's painter in this page, the app's picture taken away. */
 async function pagePainter() {
@@ -45,9 +46,14 @@ async function pagePainter() {
   const Buffer = crossOriginIsolated ? SharedArrayBuffer : ArrayBuffer;
   const frames = [];
   for (let i = 0; i < count; i++) {
-    const got = new Uint8Array(await (await fetch(`/frames/${i}`)).arrayBuffer());
-    const pixels = new Buffer(got.byteLength);
-    new Uint8Array(pixels).set(got);
+    const answer = await fetch(`/frames/${i}`);
+    if (!answer.ok) throw new Error(`frame ${i}: ${answer.status}`);
+    let pixels = await answer.arrayBuffer();
+    if (Buffer === SharedArrayBuffer) {
+      const shared = new SharedArrayBuffer(pixels.byteLength);
+      new Uint8Array(shared).set(new Uint8Array(pixels));
+      pixels = shared;
+    }
     frames.push({ pixels, width: metadata.width, height: metadata.height, bits: metadata.bitsStored, components: metadata.channels ?? 1,
       signed: metadata.signed ?? false });
   }

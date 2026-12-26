@@ -7,12 +7,15 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.util.Log
 import android.view.MotionEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
+import android.webkit.ConsoleMessage
+import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.widget.FrameLayout
 import androidx.webkit.WebViewClientCompat
@@ -75,6 +78,12 @@ class UnderActivity : Activity(), SurfaceHolder.Callback {
         if (!opaque) webView.setBackgroundColor(Color.TRANSPARENT)
         extra.put("isolated", MainActivity.isolate(webView))
         webView.webViewClient = object : WebViewClientCompat() {}
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onConsoleMessage(m: ConsoleMessage): Boolean {
+                Log.i("under", "${m.messageLevel()} ${m.sourceId()}:${m.lineNumber()} ${m.message()}")
+                return true
+            }
+        }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
             WebViewCompat.addWebMessageListener(webView, "under", setOf(MainActivity.ORIGIN)) { _, message, _, _, reply ->
                 reply.postMessage(answer(JSONObject(message.data ?: "{}")).toString())
