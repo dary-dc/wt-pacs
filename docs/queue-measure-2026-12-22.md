@@ -40,6 +40,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | --- | --- | --- | --- | --- |
 | MOVE-AFTER-BOTH-DOWN-CAUSE (the app-routes session, 12-26: the 0.42 s a moved connection loses after both networks drop has a cause on file that the code contradicts) | 12-26 14:00 | — | `claude/reconnect-move-by-case`, PR 968 updated; theory from the source first, then one traced run | 12-29 20:00 |
 | MOVE-AFTER-BOTH-DOWN-CAUSE-REVIEW | 12-26 14:00 | MOVE-AFTER-BOTH-DOWN-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
+| MOVE-AFTER-BOTH-DOWN-CAUSE-FIX (MOVE-AFTER-BOTH-DOWN-CAUSE-REVIEW, 12-26: B1 the one-address results unmarked, M1 the ACK delay cap untested, m1–m6) | 12-26 16:20 | — | `claude/reconnect-move-by-case`, PR 968 updated | 12-29 20:00 |
+| MOVE-AFTER-BOTH-DOWN-CAUSE-FIX-REVIEW | 12-26 16:20 | MOVE-AFTER-BOTH-DOWN-CAUSE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | STALE-ACK-RTT-FIX (MOVE-AFTER-BOTH-DOWN-CAUSE, 12-26: the first ACK after an outage gives quinn a 5 s RTT sample and a kept path crawls) | 12-26 15:30 | MOVE-AFTER-BOTH-DOWN-CAUSE done | `claude/stale-ack-rtt` from `claude/release-v0`'s tip, draft PR into it; pre-registered run before any counted try | 12-29 20:00 |
 | STALE-ACK-RTT-FIX-REVIEW | 12-26 15:30 | STALE-ACK-RTT-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
 | APP-PAGE-BY-THEORY (the app-routes session, 12-26: the app page leads with ratios, lacks the phone's sitting A, and one cost test did not run the native part on the device) | 12-26 14:00 | — | `claude/app-page-by-theory` from `claude/app-studies-gather` `789a547ae`, a draft PR into it; pages only, nothing run | 12-29 12:00 |
@@ -11865,6 +11867,22 @@ place. A defect found gets its fix row and review; nothing is mended here.
 Blind, §Reviews: every source quote opened at its line, both branches; the theory pushed before the run; the cause named only if the trace shows
 it, else said not known; each earlier result that rests on one address is marked.
 
+
+### MOVE-AFTER-BOTH-DOWN-CAUSE-FIX (MOVE-AFTER-BOTH-DOWN-CAUSE-REVIEW, 2026-12-26)
+
+*Found:* `docs/queue/MOVE-AFTER-BOTH-DOWN-CAUSE-REVIEW/findings.md`. B1: in `docs/native/evidence/reconnect-after-a-loss.md` only
+`both` is marked as resting on one address; §6's move result and §9's `lost`, `back`, `silent`, `port` cells are not, and the
+corrected recommendation rests on `back`'s 0.20 s, a kept-branch result. M1: `trace_read.py`'s ACK delay cap survives its removal.
+*Plan*, simplest first: (1) one mark at §6's result and one at §9's table (or its rule): "one address at the server, the kept branch
+(`move-after-an-outage.md` §1)", the recommendation's 0.20 s scoped the same, with the new branch's prediction labelled theory;
+`design.md`'s evidence line scoped in its words; nothing rerun. (2) a test through `connection_events` with the trace's
+`delay: 625501`, failing with the cap removed (mutate it). (3) m1–m6 as the findings word them on `move-after-an-outage.md`.
+Ruled out: a new-address run of `back` here (that is a measurement row's, not a fix's). Line doc kept within its size on the merged tree.
+
+### MOVE-AFTER-BOTH-DOWN-CAUSE-FIX-REVIEW (MOVE-AFTER-BOTH-DOWN-CAUSE-REVIEW, 2026-12-26)
+
+Blind, §Reviews: B1 marked at every one-address result of §6 and §9 and in `design.md`; M1's test fails on the mutant; m1–m6 as
+worded; nothing else changed.
 
 ### STALE-ACK-RTT-FIX (MOVE-AFTER-BOTH-DOWN-CAUSE, 2026-12-26)
 
