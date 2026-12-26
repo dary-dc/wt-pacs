@@ -4,9 +4,9 @@
 **derived** (read in that source, holds at that tag), **theory**, **measured** (the iOS simulators on GitHub's runners:
 behaviour, and times only between arms interleaved in one app on one runner, never a phone's). WebKit read at tag
 **`WebKit-7626.1.17.10.8`** (`W:path:line`); JavaScriptCore at the same tag (`J:path:line`).* It follows
-[`link-share-or-pass.md`](link-share-or-pass.md) (*LSP*, the copies counted from source) and
-[`leanest-link-on-the-iphone.md`](leanest-link-on-the-iphone.md) (*LL*, every way to our worker held by the page's main
-thread) and does not repeat them.
+*LSP*, `docs/app/evidence/link-share-or-pass.md` at `db6d70d5b` (PR 899, the copies counted from source), and *LL*,
+`docs/app/evidence/leanest-link-on-the-iphone.md` at `32e74ddc6` (PR 923, every way to our worker held by the page's
+main thread), and does not repeat them.
 
 ## The decision
 
