@@ -1,0 +1,28 @@
+{
+ "input": 254,
+ "read": 24343154,
+ "w5m": 0,
+ "w1h": 251009,
+ "out": 102438,
+ "requests": 133,
+ "side_requests": 0,
+ "start_load": 44325,
+ "peak_context": 280420,
+ "idle_over_5m": 10,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 8.9265,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-26T18:38:10.274Z",
+ "through": "2026-12-26T20:42:18.747Z",
+ "session_id": "44a1f854-db8f-5c88-88ae-d10f764c92ce",
+ "line": "usage: 133 requests (0 subagent), read 24343k, write 0 5m + 251k 1h, input 254, output 102k, start load 44k, peak context 280k, 0 misses (0 rewritten), 10 waits over 5 min, 0 compactions, ~$8.93 at list price, claude-opus-5-5, through 2026-12-26 20:42 UTC",
+ "branch": "claude/capacitor-shell",
+ "remote_session": "cse_01BSzJmzCj3bsU7dX1B6pj3f",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
