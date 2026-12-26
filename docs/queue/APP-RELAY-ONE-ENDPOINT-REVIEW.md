@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 16:17 UTC
-heartbeat: 2026-12-26 16:17 UTC
+heartbeat: 2026-12-26 16:19 UTC
 by: ZMTC2HNn
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows appended with their reviews.
 
 ## Resume
 
+2026-12-26 16:19 UTC: 16:35: read the relay diff (one way to dial in loopback-relay: native_client::transport::endpoint), runs 51964006947 and 51968441799 (predictions 21e2436b6 pushed before; A/B seeded order and rows recomputed, match), docs diff (m1: README's '56 of 56 on 18.6 and 26.2' is run 51932889018's, the parent relay). Next: rerun relay_checks.sh + 5 mutants, cargo test loopback-relay and native client socket test + mutants, scratch merge + line-doc size step.
 2026-12-26 16:17 UTC: claimed. Next: the brief.
 
 ## Result
