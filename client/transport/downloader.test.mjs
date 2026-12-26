@@ -2990,7 +2990,7 @@ async function listWorld(name, config) {
   globalThis.fakeTransport.connect = async (url, certHash, options) => {
     const s = await connect();
     w.options = options;
-    w.session = Object.assign(s, { takesList: false, want: (order) => w.wants.push(order) });
+    w.session = Object.assign(s, { takesList: false, want: (order, onFrame) => (w.wants.push(order), (w.onWant = onFrame)) });
     return s;
   };
   w.say = async () => ((w.session.takesList = true), w.session.onList?.(), await settle());
@@ -3006,8 +3006,9 @@ async function listWorld(name, config) {
 /**
  * The list, once the server says it takes one: the want's frames not held go as one `want` of inclusive ranges in its
  * order, at once and whenever the want changes, never again for the same want nor for a landing; no ask goes meanwhile.
- * Before the server's word the page asks as today. Mutants: `listed` true before the word (asks never sent); the
- * same-want check removed (a second identical list).
+ * Before the server's word the page asks as today; a frame a later list drops still lands. Mutants: `listed` true
+ * before the word (asks never sent); the same-want check removed (a second identical list); a dropped frame's record
+ * deleted (frame 10 not posted).
  */
 async function aListGoesWhereTheServerTakesIt() {
   const w = await listWorld("list-taken", {});
@@ -3021,6 +3022,10 @@ async function aListGoesWhereTheServerTakesIt() {
   check(w.wants.length === 1, `a landing and the same want less it send no list (${JSON.stringify(w.wants)})`);
   await onmessage({ data: { kind: "want", indices: [10, 11, 12, 13, 9] } });
   check(JSON.stringify(w.wants.at(-1)) === "[[10,13],[9,9]]" && w.asks.length === asked, `a new want is a new list and no ask (${JSON.stringify(w.wants.at(-1))}, asks ${w.asks})`);
+  await onmessage({ data: { kind: "want", indices: [20] } });
+  w.onWant(frame(10));
+  await settle();
+  check(posted.some((m) => m.kind === "frame" && m.index === 10), `a frame the next list drops lands when it comes (${posted.map((m) => m.kind + m.index)})`);
   while (w.owed.length) await w.serveOne();
 }
 await aListGoesWhereTheServerTakesIt();

@@ -69,6 +69,8 @@ type Fill = {
   askMs: number;
   onFrame: (f: FrameResult) => void;
   onError: (frameIndex: number, reason: string) => void;
+  /** A list's: every frame that arrives is taken, named or not, since the server finishes what it began. */
+  takesAny?: boolean;
 };
 
 /**
@@ -93,8 +95,6 @@ class WireBuffers {
 export abstract class FrameSession {
   private waiters = new Map<number, Waiter>();
   private fill: Fill | null = null;
-  /** Frames whose head is read and whose body is not: a list that drops one still takes it. */
-  private readonly arriving = new Set<number>();
   /** Set once the server says it takes the list; `onList` then runs, once. docs/WIRE.md §The list */
   takesList = false;
   onList?: () => void;
@@ -157,7 +157,7 @@ export abstract class FrameSession {
     const owed = fill?.pending.delete(frameIndex) ?? false;
     const w = this.takeWaiter(frameIndex);
     if (w) return void w.resolve({ bytes, receivedMs });
-    if (fill && owed) {
+    if (fill && (owed || fill.takesAny)) {
       fill.onFrame(toResult(frameIndex, fill.askMs, bytes, receivedMs));
     }
   }
@@ -170,7 +170,6 @@ export abstract class FrameSession {
   }
 
   private takeWaiter(frameIndex: number): Waiter | undefined {
-    this.arriving.delete(frameIndex);
     const w = this.waiters.get(frameIndex);
     if (w) {
       clearTimeout(w.timer);
@@ -195,7 +194,6 @@ export abstract class FrameSession {
       this.reads += 1;
     };
     const onHead = (index: number) => {
-      this.arriving.add(index);
       try {
         this.waiters.get(index)?.onHead?.();
       } catch (e) {
@@ -279,9 +277,8 @@ export abstract class FrameSession {
     if (this.closedReason) throw new Error(`session unavailable: ${this.closedReason}`);
     const pending = new Set<number>();
     for (const [a, b] of order) for (let i = a; a <= b ? i <= b : i >= b; i += a <= b ? 1 : -1) pending.add(i);
-    // A begun frame finishes on the server, so the page takes it whatever the new list names.
-    for (const i of this.arriving) if (this.fill?.pending.has(i)) pending.add(i);
     this.arm(pending, onFrame, onError);
+    this.fill!.takesAny = true;
     this.sendFod({ op: "want", order }).catch(() => {});
   }
 

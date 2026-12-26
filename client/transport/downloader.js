@@ -497,7 +497,8 @@ let listSent = { session: null, frames: [] };
 function sendWant(wire) {
   const owed = listSent.frames.filter((i) => wanted.has(i));
   if (listSent.session === session && owed.length === wire.length && owed.every((i, k) => i === wire[k])) return;
-  for (const i of wanted) if (!wire.includes(i)) (wanted.delete(i), records.delete(i));
+  // A frame dropped keeps its record: the server finishes what it has begun, and it lands if it comes.
+  for (const i of wanted) if (!wire.includes(i)) wanted.delete(i);
   for (const i of wire) if (!records.has(i)) record(i, "fill", now());
   for (const i of wire) wanted.add(i);
   listSent = { session, frames: wire };

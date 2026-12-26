@@ -116,7 +116,8 @@ async function aResetWebSocketIsClosedWhenItsCutFrameIsNamed() {
 }
 
 /** The list: offered as `list=1` only when asked, the server's word taken once, and a `want` sent whole whose frames
- *  are pushed as a fill's are. Mutants: `listOfferUrl` not applied; `takesList` not checked in `onControl` (two calls). */
+ *  are pushed as a fill's are, a frame the next list drops included. Mutants: `listOfferUrl` not applied; `takesList`
+ *  not checked in `onControl` (two calls); `takesAny` not set (frame 7 dropped). */
 async function aListIsOfferedTakenOnceAndPushed() {
   StubTransport.link = { rttMs: 0, tfMs: 0, bytes: 16 };
   await TransportSession.connect("https://stub/", HASH);
@@ -134,6 +135,11 @@ async function aListIsOfferedTakenOnceAndPushed() {
   session.want([[2, 1], [4, 4]], (f) => got.push(f.frameIndex));
   await new Promise((r) => setTimeout(r, 20));
   assert(JSON.stringify(stub.wants) === "[[[2,1],[4,4]]]" && got.join() === "2,1,4", `the want sent whole and its frames taken (${JSON.stringify(stub.wants)}, ${got})`);
+  got.length = 0;
+  session.want([[7, 7]], (f) => got.push(f.frameIndex));
+  session.want([[8, 8]], (f) => got.push(f.frameIndex));
+  await new Promise((r) => setTimeout(r, 20));
+  assert(got.join() === "7,8", `a frame the next list drops is still taken when it comes (${got})`);
 }
 
 for (const t of [aListIsOfferedTakenOnceAndPushed, everyAskGoesOutAtOnce, aFrameIsReadAPieceARead, aCutFrameIsNamedWithItsBytes, aFailedAskWriteDisarmsItsWaiter, aResetWebSocketIsClosedWhenItsCutFrameIsNamed]) {

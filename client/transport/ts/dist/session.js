@@ -63,8 +63,6 @@ var WireBuffers = class {
 var FrameSession = class {
   waiters = /* @__PURE__ */ new Map();
   fill = null;
-  /** Frames whose head is read and whose body is not: a list that drops one still takes it. */
-  arriving = /* @__PURE__ */ new Set();
   /** Set once the server says it takes the list; `onList` then runs, once. docs/WIRE.md §The list */
   takesList = false;
   onList;
@@ -116,7 +114,7 @@ var FrameSession = class {
     const owed = fill?.pending.delete(frameIndex) ?? false;
     const w = this.takeWaiter(frameIndex);
     if (w) return void w.resolve({ bytes, receivedMs });
-    if (fill && owed) {
+    if (fill && (owed || fill.takesAny)) {
       fill.onFrame(toResult(frameIndex, fill.askMs, bytes, receivedMs));
     }
   }
@@ -127,7 +125,6 @@ var FrameSession = class {
     else if (owed) this.fill?.onError(frameIndex, reason);
   }
   takeWaiter(frameIndex) {
-    this.arriving.delete(frameIndex);
     const w = this.waiters.get(frameIndex);
     if (w) {
       clearTimeout(w.timer);
@@ -149,7 +146,6 @@ var FrameSession = class {
       this.reads += 1;
     };
     const onHead = (index) => {
-      this.arriving.add(index);
       try {
         this.waiters.get(index)?.onHead?.();
       } catch (e) {
@@ -219,8 +215,8 @@ var FrameSession = class {
     if (this.closedReason) throw new Error(`session unavailable: ${this.closedReason}`);
     const pending = /* @__PURE__ */ new Set();
     for (const [a, b] of order) for (let i = a; a <= b ? i <= b : i >= b; i += a <= b ? 1 : -1) pending.add(i);
-    for (const i of this.arriving) if (this.fill?.pending.has(i)) pending.add(i);
     this.arm(pending, onFrame, onError);
+    this.fill.takesAny = true;
     this.sendFod({ op: "want", order }).catch(() => {
     });
   }
