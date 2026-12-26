@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 12:28 UTC
-heartbeat: 2026-12-26 12:28 UTC
+heartbeat: 2026-12-26 12:30 UTC
 by: STP4jx9z
-outputs: (none yet)
+outputs: claude/under-page-whole-fix-3-review 8155feee5, CI 51947881387
 
 ## Plan
 
@@ -16,6 +16,7 @@ End "ready to merge: branch, commit" or append the fix rows.
 
 ## Resume
 
+2026-12-26 12:30 UTC: 2026-12-26 12:30 UTC: rerun CI 51947881387 on claude/under-page-whole-fix-3-review 8155feee5 (the row's workflow copied, its only change), android, 3 rounds. Next: read serve (step 1), protocol timing (2), rows into docs/native/evidence/under-page-whole/android-review-rerun-51947881387-8155feee5/ on that branch, findings in docs/queue/UNDER-PAGE-WHOLE-FIX-3-REVIEW/findings.md.
 2026-12-26 12:28 UTC: claimed. Next: the brief.
 
 ## Result
