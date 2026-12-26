@@ -107,6 +107,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | RING-FEWER-NOTICES-FIX-REVIEW | 12-26 02:30 | RING-FEWER-NOTICES-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | LINKS-PHONE-KIT (the app-routes session, 12-26: the links' total cost, made ready for one short S23 visit) | 12-26 04:10 | ASKED-FRAME-STEPS-FIX-REVIEW done, RING-FEWER-NOTICES-REVIEW done, RING-FEWER-NOTICES-FIX-REVIEW done, LINK-TOTAL-COST-FIX-REVIEW done | `claude/links-phone-kit` from `claude/ring-fewer-notices` as reviewed; a CI kit and the page's phone plan; a draft PR into it | 12-28 20:00 |
 | LINKS-PHONE-KIT-REVIEW | 12-26 04:10 | LINKS-PHONE-KIT done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
+| LINKS-PHONE-KIT-FIX (blocker B1 of LINKS-PHONE-KIT-REVIEW) | 12-26 08:05 | LINKS-PHONE-KIT-REVIEW done | `claude/links-phone-kit`, PR 971 updated, never merged by a session | 12-29 12:00 |
+| LINKS-PHONE-KIT-FIX-REVIEW | 12-26 08:05 | LINKS-PHONE-KIT-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | RAW-QUIC-NAMES-SERIES (the app-routes session, 12-26: how a raw QUIC connection says which series it wants and shows it may have it: a proposal) | 12-26 04:10 | — | `docs/design/raw-quic-series.md` on `claude/raw-quic-series` from `claude/release-v0`; a draft PR into it; no product code | 12-28 20:00 |
 | RAW-QUIC-NAMES-SERIES-REVIEW | 12-26 04:10 | RAW-QUIC-NAMES-SERIES done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | RAW-QUIC-NAMES-SERIES-FIX (blocker B1 of RAW-QUIC-NAMES-SERIES-REVIEW; m1 to m3) | 12-26 06:55 | RAW-QUIC-NAMES-SERIES-REVIEW done | `claude/raw-quic-series`, PR 969 updated, never merged by a session | 12-29 12:00 |
@@ -11057,6 +11059,25 @@ As §Reviews; also check that the page's arm holds PAGE-DIALS-AT-CHANGE's change
 ### LINKS-PHONE-KIT-REVIEW
 
 As §Reviews; also run the kit from its page alone, as someone who did not write it.
+
+### LINKS-PHONE-KIT-FIX (appended by LINKS-PHONE-KIT-REVIEW, 2026-12-26: B1)
+
+*Plan.* Decided: `docs/queue/LINKS-PHONE-KIT-REVIEW/findings.md` B1: under the server's `bbr` the asked-frame half of
+the bar fails `ws` on the Rust QUIC receiver's steps, which `port`, `shared` and `journal` share
+(`docs/native/evidence/asked-frame-steps.md` §Verdict), so the expected outcome replaces the socket with a link no better
+by that half. On `claude/links-phone-kit` (pulled first), PR 971 updated. Simplest first: (1) the sitting under
+`CONGESTION=bbr-bound` for every arm (already in `android.sh` and the server): one word in the command and the page;
+(2) keep `bbr` and judge `ws`'s asked frame against `port` (same receiver, another link), the leader by the same halves;
+(3) the asked frame shown, not judged. Ruled out: any that leaves the leader's asked frame unjudged. §The S23 sitting
+corrected in place (dated, the old bar kept struck), Q2 restated, pushed before any phone run; `table.py` and its
+tests to match, each new rule mutated; m1's four mutants pinned while there. If the kit's command or files change, a new
+kit run on the branch and its dry run green; the result names the commit, the run and the command. Checked by: the tests,
+the dry run's table read by the new bar, the gate steps this container runs.
+
+### LINKS-PHONE-KIT-FIX-REVIEW
+
+Blind, §Reviews: B1 closed by the pre-registered bar (pushed before any phone run), the dry run's table recomputed,
+the new tests' mutants redone, nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### RAW-QUIC-NAMES-SERIES
 
