@@ -117,7 +117,7 @@ jobs:
           { for p in ro.build.fingerprint ro.build.version.sdk; do echo "$p=$(adb shell getprop $p | tr -d '\r')"; done; } > out/device.txt
       - name: The away cells, in a seeded order, the image's own WebView
         run: |
-          echo "protocol: docs/app/evidence/page-kept-whole.md §8 at cdb3a8ef1" | tee out/protocol.txt
+          echo "protocol: docs/app/evidence/page-kept-whole.md §8 at cdb3a8ef1; run 51903007511 stopped after its first cell (adb read the order list from stdin)" | tee out/protocol.txt
           adb shell dumpsys webviewupdate | grep -i "current webview package" | tee out/stock-webview.txt
           adb shell device_config get activity_manager_native_boot use_freezer | tee out/use-freezer.txt
           python3 -I -c "import random; c = [(a, b) for a in (5, 60, 600) for b in ('home', 'screen')] * 2; random.Random(20261226).shuffle(c); print('\n'.join(f'{a} {b}' for a, b in c))" > out/order.txt
@@ -125,7 +125,7 @@ jobs:
           n=0
           while read -r away by; do
             n=$((n + 1))
-            ROUND=$n VISITS=return AWAY=$away AWAY_BY=$by LINK=ws OUT=out lab/viewer-shell/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json "stock-$n"
+            ROUND=$n VISITS=return AWAY=$away AWAY_BY=$by LINK=ws OUT=out lab/viewer-shell/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json "stock-$n" < /dev/null
           done < out/order.txt
       - if: always()
         run: |

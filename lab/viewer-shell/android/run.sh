@@ -77,14 +77,12 @@ change() {
   echo "$LABEL $LINK round $round change: $(head -c 300 <<<"$on40")"
 }
 
-# The time, the app's process state and the device's TCP lines on the relay's port, appended to $1.
 held() {
-  { date -u +%FT%TZ; adb shell dumpsys activity processes "$PKG" | head -60 || true
+  { date -u +%FT%TZ; adb shell dumpsys activity processes "$PKG" | grep -E '\*APP\*|oom adj|curProcState|isFrozen|cached=' || true
     adb shell cat /proc/net/tcp /proc/net/tcp6 2>/dev/null | grep -i ":$(printf %04X "$RELAY_PORT") " || true; } >>"$1"
 }
 
-# The app sent away for $1 s by $2 (home: another app in front; screen: the screen off), held 12 s in (past the
-# freezer's 10 s) and at the end into $3: docs/app/evidence/page-kept-whole.md §8.
+# The app away $1 s by $2 (home or screen), its process state and loopback sockets into $3: page-kept-whole.md §8.
 away() {
   if [[ $2 == screen ]]; then adb shell input keyevent KEYCODE_SLEEP; else adb shell input keyevent KEYCODE_HOME; fi
   if (($1 > 12)); then
