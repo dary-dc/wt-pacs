@@ -9,8 +9,9 @@ use native_client::verify::{digests, exact, Exact};
 use serde_json::{json, Value};
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 use tokio::sync::mpsc;
+use tokio::task::JoinHandle;
 
 /// Frames read from the wire and not yet decoded: past it the stream's reader waits, so a fill lasts its decodes.
 const HELD_UNREAD: usize = 8;
@@ -299,11 +300,10 @@ impl App {
 }
 
 /// The view's session, filled or asked frame by frame, and the exact series' once its first frame is asked. A session that
-/// ends, fails an ask, or whose network is gone, is dialled again at once while it owes frames: an idle one is closed by its timeout.
+/// ends, fails an ask, or whose network is gone, is dialled again while it owes frames: an idle one is closed by its timeout.
 async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedReceiver<Ask>, held: &Mutex<Held>) -> Result<()> {
     let start = Instant::now();
     let ms = || start.elapsed().as_secs_f64() * 1000.0;
-    let windows = Windows::default();
     let mut decoder = Decoder::new(&view.2)?;
     let meta: Value = serde_json::from_str(&view.2)?;
     let shift = meta["lossy"]["bitsStored"].as_u64().zip(meta["lossy"]["depth"].as_u64()).map_or(0, |(b, d)| b - d) as u32;
@@ -316,48 +316,55 @@ async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedR
     // Asked and not landed: asked again on a new session.
     let mut pending: HashSet<u32> = HashSet::new();
     let mut exact_pending: HashSet<u32> = HashSet::new();
+    let mut view_dial: Option<JoinHandle<Result<Session>>> = None;
+    let mut exact_dial: Option<JoinHandle<Result<Session>>> = None;
+    // A session that fails its first asks is a failed dial: the next waits, so a server that accepts and closes is not dialled in a spin.
+    let mut view_wait = Duration::ZERO;
     loop {
-        if vs.is_none() && (owed() || !pending.is_empty()) {
-            match dial_bounded(&view.0, view.1, &windows, HELD_UNREAD).await {
-                Ok(mut s) => {
+        if vs.is_none() && view_dial.is_none() && (owed() || !pending.is_empty()) {
+            view_dial = Some(dial_aside(&view.0, view.1, view_wait));
+        }
+        if let (None, None, Some(((url, cert, _), ..)), false) = (&es, &exact_dial, &exact_series, exact_pending.is_empty()) {
+            exact_dial = Some(dial_aside(url, *cert, Duration::ZERO));
+        }
+        tokio::select! {
+            dialled = async { view_dial.as_mut().unwrap().await }, if view_dial.is_some() => {
+                view_dial = None;
+                let opened = async {
+                    let mut s = dialled??;
                     note("view dialled".into());
                     let missing: Vec<u32> = held.lock().unwrap().view.iter().enumerate().filter(|(_, f)| f.is_none()).map(|(i, _)| i as u32).collect();
-                    let asked = match (on_demand, missing.len() == n) {
+                    match (on_demand, missing.len() == n) {
                         (false, true) => s.fill(0, n as u32 - 1).await,
                         (false, false) => ask_all(&mut s, missing).await,
                         (true, _) => ask_all(&mut s, pending.iter().copied()).await,
-                    };
-                    match asked {
-                        Ok(()) => vs = Some(s),
-                        Err(e) => note(format!("view ended: {e:#}")),
-                    }
-                }
-                Err(e) => {
-                    note(format!("view dial failed: {e:#}"));
-                    tokio::time::sleep(std::time::Duration::from_secs(1)).await;
-                    continue;
-                }
+                    }?;
+                    anyhow::Ok(s)
+                }.await;
+                (vs, view_wait) = match opened {
+                    Ok(s) => (Some(s), Duration::ZERO),
+                    Err(e) => (None, (note(format!("view dial failed: {e:#}")), Duration::from_secs(1)).1),
+                };
             }
-        }
-        if let (None, Some(((url, cert, _), ..)), false) = (&es, &exact_series, exact_pending.is_empty()) {
-            match dial_bounded(url, *cert, &windows, HELD_UNREAD).await {
-                Ok(mut s) => {
+            dialled = async { exact_dial.as_mut().unwrap().await }, if exact_dial.is_some() => {
+                exact_dial = None;
+                let opened = async {
+                    let mut s = dialled??;
                     note("exact dialled".into());
-                    match ask_all(&mut s, exact_pending.iter().copied()).await {
-                        Ok(()) => es = Some(s),
-                        Err(e) => note(format!("exact ended: {e:#}")),
-                    }
-                }
-                Err(e) => {
-                    note(format!("exact dial failed: {e:#}"));
-                    let mut h = held.lock().unwrap();
-                    for k in exact_pending.drain() {
-                        h.failed.push(format!("frame {k}: lossless: {e:#}"));
+                    ask_all(&mut s, exact_pending.iter().copied()).await?;
+                    anyhow::Ok(s)
+                }.await;
+                match opened {
+                    Ok(s) => es = Some(s),
+                    Err(e) => {
+                        note(format!("exact dial failed: {e:#}"));
+                        let mut h = held.lock().unwrap();
+                        for k in exact_pending.drain() {
+                            h.failed.push(format!("frame {k}: lossless: {e:#}"));
+                        }
                     }
                 }
             }
-        }
-        tokio::select! {
             ask = asks.recv() => match ask {
                 None => break,
                 Some(Ask::View(i)) => {
@@ -381,6 +388,10 @@ async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedR
                     }
                 }
                 Some(Ask::NetworkChanged) => {
+                    for d in [view_dial.take(), exact_dial.take()].into_iter().flatten() {
+                        d.abort();
+                    }
+                    view_wait = Duration::ZERO;
                     if let Some(s) = vs.take() {
                         s.close();
                         note("view ended: the network changed".into());
@@ -447,6 +458,15 @@ async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedR
         s.close();
     }
     Ok(())
+}
+
+/// A dial run beside the loop after `wait`, so a server that does not answer holds no other session's frames.
+fn dial_aside(url: &str, cert: [u8; 32], wait: Duration) -> JoinHandle<Result<Session>> {
+    let url = url.to_owned();
+    tokio::spawn(async move {
+        tokio::time::sleep(wait).await;
+        dial_bounded(&url, cert, &Windows::default(), HELD_UNREAD).await
+    })
 }
 
 async fn ask_all(s: &mut Session, frames: impl IntoIterator<Item = u32>) -> Result<()> {

@@ -1,0 +1,15 @@
+--- a/lab/app-painter/src/whole.rs
++++ b/lab/app-painter/src/whole.rs
+@@ -323,7 +323,11 @@
+             view_dial = Some(dial_aside(&view.0, view.1, view_wait));
+         }
+         if let (None, None, Some(((url, cert, _), ..)), false) = (&es, &exact_dial, &exact_series, exact_pending.is_empty()) {
+-            exact_dial = Some(dial_aside(url, *cert, Duration::ZERO));
++            let d = dial_aside(url, *cert, Duration::ZERO);
++            while !d.is_finished() {
++                tokio::time::sleep(Duration::from_millis(10)).await;
++            }
++            exact_dial = Some(d);
+         }
+         tokio::select! {
+             dialled = async { view_dial.as_mut().unwrap().await }, if view_dial.is_some() => {
