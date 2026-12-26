@@ -100,3 +100,23 @@ asked it fails (mutant caught).
 
 The counted run is `ring-fewer-notices.md`'s protocol as written: five arms interleaved by its seed, five rounds,
 1 GiB a visit, decode off then on, `ring-fewer-notices.yml` on a push without `[setup]`.
+
+## Setup run 2 (behaviour and order only)
+
+Run 51868796163 at `f4e4b720f`, as run 1 with the drops read and hop 6 stamped as the last byte lands; every ask
+stamped, every sum its wait, none out of order. Rows:
+[`run-51868796163-f4e4b720f/`](carrier-ask-wait/run-51868796163-f4e4b720f/).
+
+* *Measured:* the emulator's `net.core.rmem_default` is 229 376 and `rmem_max` 262 144. Chromium's 1 MiB and this
+  branch's are both capped at 256 KiB there: the change above gives the Rust sockets 14 % more buffer on this
+  emulator, not four times. Q1 and Q2 are expected refuted on this fixture (*derived*, before the counted run).
+* *Measured:* `RcvbufErrors` a visit of 256 MiB, every socket on the device: `wt` 184 880 and 30 868 (decode off, on),
+  `ws` 12 216 and 10 923, `port` 29 276 and 30 556, `shared` 20 432 and 29 026, `journal` 23 443 and 26 425. They are
+  the fills' more than the asks'; counted over the whole device they do not say which socket, nor which ask.
+* *Measured:* the steps are every arm's, `wt`'s too this time (median 29.5 ms, decode off; 10 of 20 asks over 25 ms,
+  against 3 of 20 in run 1). Asks over 50 ms, decode off, runs 1 and 2: `wt` 0 and 2 of 20, `ws` 8 and 8, `port` 9
+  and 12, `shared` 12 and 11, `journal` 11 and 14.
+
+So the wait is not the carrier's alone: the asked frame's bytes arrive in steps through every receiver on this
+emulator, Chromium's fewest, the carrier's most. Theory names the step a loss recovered at the server's probe timeout;
+what is not yet counted is which socket drops in the asks, and the server's count of lost packets and timeouts there.
