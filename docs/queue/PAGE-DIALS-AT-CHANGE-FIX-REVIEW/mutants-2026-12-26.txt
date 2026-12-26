@@ -1,0 +1,7 @@
+# Run 2026-12-26 on claude/page-dials-at-change 8698bdb58 (node v22.24.0); each mutant applied alone, the file restored after
+killed client/transport/consumer.js ' resumedAt: null,' FAIL nor stamps, said as null ({"link":null,"arrivals":null,"mediaReads":null,"boot":null,"resumedAt":[],"cached":{"ahea
+killed client/transport/downloader.js 'return void resumedAt.push(now());' FAIL the telemetry reply stamps the resume, epoch ms ()
+killed client/transport/downloader.js ', resumedAt: [...resumedAt] });' FAIL the telemetry reply stamps the resume, epoch ms (undefined)
+killed client/transport/downloader.js '  if (moved) lost(true, { idle: true });\n' FAIL the change to cellular dials NaN ms after it, under 50 (1 dials)
+killed client/transport/downloader.js 'reaskOwed();' FAIL it is asked again on a new session (2 dials)
+killed client/transport/consumer.js '!(k in LAB_KEYS)' FAIL askdepth is refused by name
