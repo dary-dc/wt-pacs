@@ -9,7 +9,7 @@ REF="$(mktemp -d)"
 trap 'rm -rf "$T" "$REF"' EXIT
 mkdir -p "$T/root/scripts" "$T/root/patches"
 cp "$ROOT/scripts/patch_crate.sh" "$T/root/scripts/"
-# quinn's patches touch connection.rs alone.
+# Each of quinn's patches opens on connection.rs.
 for patch in "$ROOT"/patches/quinn-0.11.11-*.patch; do
   { echo "diff --git a/src/connection.rs b/src/connection.rs"; cat "$patch"; } > "$T/root/patches/$(basename "$patch")"
 done
