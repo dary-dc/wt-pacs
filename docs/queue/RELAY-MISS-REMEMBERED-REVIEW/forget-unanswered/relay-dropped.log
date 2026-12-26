@@ -1,0 +1,145 @@
+1798305147.077 session 1 opened, opening ask ask=fill:0-63
+1798305148.077 session 1 no QUIC answer in 1s: network 0 goes over TCP
+1798305148.078 session 1 over the server's WebSocket
+1798305148.123 session 1 ended: the page or the server closed
+1798305148.204 session 2 opened, opening ask ask=fill:0-63
+1798305148.205 session 2 over the server's WebSocket
+1798305148.250 session 2 ended: the page or the server closed
+1798305150.336 session 3 opened, opening ask ask=fill:0-63
+1798305151.337 session 3 no QUIC answer in 1s: network 0 goes over TCP
+1798305151.338 session 3 over the server's WebSocket
+1798305151.383 session 3 ended: the page or the server closed
+1798305151.489 session 4 opened, opening ask ask=fill:0-63
+1798305151.490 session 4 QUIC answered beside it: network 0 forgotten
+1798305151.490 session 4 over the server's WebSocket
+1798305151.535 session 4 ended: the page or the server closed
+1798305151.592 session 5 opened, opening ask ask=fill:0-63
+1798305151.596 session 5 from the server: frame 0
+1798305151.596 session 5 to the page: frame 0
+1798305151.600 session 5 from the server: frame 1
+1798305151.600 session 5 to the page: frame 1
+1798305151.602 session 5 from the server: frame 2
+1798305151.603 session 5 to the page: frame 2
+1798305151.606 session 5 from the server: frame 3
+1798305151.606 session 5 to the page: frame 3
+1798305151.608 session 5 from the server: frame 4
+1798305151.608 session 5 to the page: frame 4
+1798305151.611 session 5 from the server: frame 5
+1798305151.611 session 5 to the page: frame 5
+1798305151.615 session 5 from the server: frame 6
+1798305151.615 session 5 to the page: frame 6
+1798305151.618 session 5 from the server: frame 7
+1798305151.618 session 5 to the page: frame 7
+1798305151.621 session 5 from the server: frame 8
+1798305151.621 session 5 to the page: frame 8
+1798305151.624 session 5 from the server: frame 9
+1798305151.624 session 5 to the page: frame 9
+1798305151.628 session 5 from the server: frame 10
+1798305151.628 session 5 to the page: frame 10
+1798305151.632 session 5 from the server: frame 11
+1798305151.632 session 5 to the page: frame 11
+1798305151.635 session 5 from the server: frame 12
+1798305151.635 session 5 to the page: frame 12
+1798305151.638 session 5 from the server: frame 13
+1798305151.639 session 5 to the page: frame 13
+1798305151.641 session 5 from the server: frame 14
+1798305151.642 session 5 to the page: frame 14
+1798305151.645 session 5 from the server: frame 15
+1798305151.646 session 5 to the page: frame 15
+1798305151.649 session 5 from the server: frame 16
+1798305151.649 session 5 to the page: frame 16
+1798305151.651 session 5 from the server: frame 17
+1798305151.652 session 5 to the page: frame 17
+1798305151.654 session 5 from the server: frame 18
+1798305151.655 session 5 to the page: frame 18
+1798305151.658 session 5 from the server: frame 19
+1798305151.658 session 5 to the page: frame 19
+1798305151.661 session 5 from the server: frame 20
+1798305151.661 session 5 to the page: frame 20
+1798305151.665 session 5 from the server: frame 21
+1798305151.665 session 5 to the page: frame 21
+1798305151.669 session 5 from the server: frame 22
+1798305151.669 session 5 to the page: frame 22
+1798305151.672 session 5 from the server: frame 23
+1798305151.672 session 5 to the page: frame 23
+1798305151.676 session 5 from the server: frame 24
+1798305151.676 session 5 to the page: frame 24
+1798305151.679 session 5 from the server: frame 25
+1798305151.679 session 5 to the page: frame 25
+1798305151.682 session 5 from the server: frame 26
+1798305151.682 session 5 to the page: frame 26
+1798305151.684 session 5 from the server: frame 27
+1798305151.685 session 5 to the page: frame 27
+1798305151.687 session 5 from the server: frame 28
+1798305151.687 session 5 to the page: frame 28
+1798305151.690 session 5 from the server: frame 29
+1798305151.691 session 5 to the page: frame 29
+1798305151.693 session 5 from the server: frame 30
+1798305151.693 session 5 to the page: frame 30
+1798305151.696 session 5 from the server: frame 31
+1798305151.696 session 5 to the page: frame 31
+1798305151.699 session 5 from the server: frame 32
+1798305151.700 session 5 to the page: frame 32
+1798305151.702 session 5 from the server: frame 33
+1798305151.702 session 5 to the page: frame 33
+1798305151.705 session 5 from the server: frame 34
+1798305151.705 session 5 to the page: frame 34
+1798305151.708 session 5 from the server: frame 35
+1798305151.708 session 5 to the page: frame 35
+1798305151.711 session 5 from the server: frame 36
+1798305151.711 session 5 to the page: frame 36
+1798305151.714 session 5 from the server: frame 37
+1798305151.714 session 5 to the page: frame 37
+1798305151.717 session 5 from the server: frame 38
+1798305151.718 session 5 to the page: frame 38
+1798305151.720 session 5 from the server: frame 39
+1798305151.721 session 5 to the page: frame 39
+1798305151.723 session 5 from the server: frame 40
+1798305151.723 session 5 to the page: frame 40
+1798305151.726 session 5 from the server: frame 41
+1798305151.726 session 5 to the page: frame 41
+1798305151.729 session 5 from the server: frame 42
+1798305151.730 session 5 to the page: frame 42
+1798305151.732 session 5 from the server: frame 43
+1798305151.732 session 5 to the page: frame 43
+1798305151.736 session 5 from the server: frame 44
+1798305151.736 session 5 to the page: frame 44
+1798305151.739 session 5 from the server: frame 45
+1798305151.739 session 5 to the page: frame 45
+1798305151.742 session 5 from the server: frame 46
+1798305151.742 session 5 to the page: frame 46
+1798305151.745 session 5 from the server: frame 47
+1798305151.745 session 5 to the page: frame 47
+1798305151.747 session 5 from the server: frame 48
+1798305151.747 session 5 to the page: frame 48
+1798305151.750 session 5 from the server: frame 49
+1798305151.750 session 5 to the page: frame 49
+1798305151.753 session 5 from the server: frame 50
+1798305151.753 session 5 to the page: frame 50
+1798305151.756 session 5 from the server: frame 51
+1798305151.756 session 5 to the page: frame 51
+1798305151.759 session 5 from the server: frame 52
+1798305151.759 session 5 to the page: frame 52
+1798305151.762 session 5 from the server: frame 53
+1798305151.762 session 5 to the page: frame 53
+1798305151.765 session 5 from the server: frame 54
+1798305151.765 session 5 to the page: frame 54
+1798305151.768 session 5 from the server: frame 55
+1798305151.768 session 5 to the page: frame 55
+1798305151.771 session 5 from the server: frame 56
+1798305151.771 session 5 to the page: frame 56
+1798305151.774 session 5 from the server: frame 57
+1798305151.775 session 5 to the page: frame 57
+1798305151.777 session 5 from the server: frame 58
+1798305151.778 session 5 to the page: frame 58
+1798305151.780 session 5 from the server: frame 59
+1798305151.780 session 5 to the page: frame 59
+1798305151.783 session 5 from the server: frame 60
+1798305151.784 session 5 to the page: frame 60
+1798305151.786 session 5 from the server: frame 61
+1798305151.786 session 5 to the page: frame 61
+1798305151.789 session 5 from the server: frame 62
+1798305151.789 session 5 to the page: frame 62
+1798305151.792 session 5 from the server: frame 63
+1798305151.792 session 5 to the page: frame 63
+1798305151.794 session 5 ended: the page or the server closed
