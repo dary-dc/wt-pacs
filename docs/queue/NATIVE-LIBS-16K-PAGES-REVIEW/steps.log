@@ -1,0 +1,25 @@
+# branch f09fd54b0, steps run one by one (wasm-pack absent: the gate stops at prerequisites)
+## scripts/comment_budget.sh
+comment budget ok
+exit 0
+## bash -c 'for f in docs/lines/*.md; do n=$(wc -c <$f); ((n>12288)) && echo $f $n; done; echo line-docs-checked'
+line-docs-checked
+exit 0
+## python3 scripts/check_links.py
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 558 files, 5533 links, 6835 backticked paths (446 named beside their commit or removal); 3 unresolved
+exit 1
+## python3 lab/devices/aligned_16k_test.py
+ok: read-only data after GNU_RELRO on its page passes
+ok: a 32-bit library is named, not passed
+ok: an APK of aligned libraries stored on 16 KB passes
+ok: an uncompressed library stored off 16 KB fails by name
+ok: a compressed library passes; 32-bit ABIs are not read
+ok: one bad library among good ones fails the run
+exit 0
+## scripts/check_personal_paths.sh
+no personal path
+exit 0
+## base aa62b4f8d check_links: same 3 lines
