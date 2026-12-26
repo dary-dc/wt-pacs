@@ -398,6 +398,10 @@ the app with the old behaviour put back froze a step for 27 seconds, so the test
 pause, so a server that accepts and closes is dialled in a loop; and the exact series' frames asked of it were kept
 and asked again, where a failed dial fails them. Yes: the two are one failure. No: nothing changes.
 
+*Corrected 2026-12-26* (§A server that accepts and closes): the 1 s wait below covers a close that arrives **before**
+the first write only. A close after it, the common case (the first writes land in quinn's send buffer), still left
+the wait at zero, so such a server was still dialled in a loop, view and exact series both; that section's fix closes it.
+
 **The way** (`whole.rs`). Each dial branch of the `select!` opens its session in one step, the dial and its first asks;
 its one `Err` arm is the failed dial's: the view notes `view dial failed`, and its next dial waits 1 s (`dial_aside` now
 waits before it dials, not after it fails; a network change dials at once); the exact series fails the frames asked.
@@ -442,3 +446,33 @@ series could stop. Now that case counts as a failed connection: the app waits a 
 lossless request on it fails the way it would if the connection had not come up at all. No test could stage that
 moment, so the change is checked by reading the code; the whole emulator run was repeated to show nothing else moved,
 and the one round that differs is a timing of the test (the series had finished before the network was switched).
+
+## A server that accepts and closes (2026-12-26)
+
+**Decision.** Is a server that accepts each session and then closes it dialled at handshake rate? At `797112c8f`
+(*theory*, from the code) yes: a session whose first writes succeed set the view's wait to zero, and its end sent the
+loop's head to dial again at once while frames were owed; the exact series' dial never waited. The product's server is
+such a server for a series it cannot find (`server/src/transport/server.rs`, a refusal after the accept; a raw QUIC
+session under `--root` names none). Yes: the wait is reset by what proves the server serves. No: nothing changes.
+
+**The way** (`whole.rs`). Every dial, view and exact series, sets its next dial's wait to 1 s (`REDIAL_WAIT`); a frame
+landed on that session, or a network change, sets it back to zero. A session that ends having landed nothing then waits
+as a failed dial does; one that landed frames, or a network change, dials at once as before. The `Ok`/`Err` pair of
+waits goes: one assignment per dial, no new state but the exact series' wait.
+
+**Protocol** (pre-registered here, before the first counted run). CI `under-page-whole-accept-close.yml` on
+`claude/under-page-whole-accept-close`, a copy of `under-page-whole-fix-3.yml` with only its name, branch and artifact
+changed; §A dial that cannot end's visits, mutants and fixtures, 3 rounds, plus one visit a round, `refused`: the view's
+server restarted as `--root` over an empty folder (every raw session accepted, then closed with a bad series name), the
+app started, the page marking `refused` 12 s after it loads, the view's server restored after. Its check
+(`verdict.py`): the `view dialled` notes within the first 10 s of `serve`, at least 1 and **at most 11**, no frame
+landed, the window covered. Its mutant `wait-on-writes` (`wait-on-writes.patch`, the wait zeroed again when the first
+writes succeed), round 1: killed when the window is covered and it dialled more than 11 times. **Prediction**
+(*theory*): `refused` 3 of 3 with about 10 dials (one at 0, then one each 1 s and a handshake); the mutant killed with
+hundreds; every other visit's verdict as at `1ef30245d`. Refuted if `refused` dials more than 11 times, the mutant
+survives, or a visit that passed there fails on what it checks. The notes say which path each dial took: `view ended`
+(the close after the first writes, this fix's path) or `view dial failed` (the close before them, §A session that
+fails its first asks'); a mutant that survives with only the latter did not reach the path.
+
+**Results.** Owed: the run.
+

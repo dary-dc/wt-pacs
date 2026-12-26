@@ -165,6 +165,28 @@ def exact_down(row):
             and len(failed) == 1 and ": lossless: " in failed[0]}
 
 
+# The visits whose view server accepts each session and closes it: the trial, then its mutant.
+REFUSED = ("refused", "wait-on-writes")
+# Each dial after one that landed no frame waits 1 s: at most one dial a second, the first at 0 (theory).
+REFUSED_WINDOW_MS, REFUSED_DIALS = 10_000, 11
+
+
+def refused(row):
+    """Whether the app dialled a server that accepts and closes at most once a second over the window, and landed nothing."""
+    rec = row.get("refused")
+    if not isinstance(rec, dict):
+        return {"error": rec}
+    native = rec["native"]
+    state = native["state"] or {}
+    sessions = state.get("sessions") or []
+    dials = [round(t) for t, what in sessions if what == "view dialled" and t <= REFUSED_WINDOW_MS]
+    covered = native["at"] - state.get("connectedEpochMs", native["at"]) >= REFUSED_WINDOW_MS
+    return {"dials": len(dials), "dialMs": dials[:20], "ends": sum(what.startswith("view ended") for _, what in sessions),
+            "failedDials": sum(what.startswith("view dial failed") for _, what in sessions),
+            "landed": len(state.get("landed") or []), "covered": covered,
+            "ok": covered and 1 <= len(dials) <= REFUSED_DIALS and not state.get("landed")}
+
+
 def passed(c):
     flat = [v for k, v in c.items() if isinstance(v, bool)] + [v["ok"] for v in c.values() if isinstance(v, dict) and "ok" in v]
     return "error" not in c and all(flat)
@@ -177,7 +199,7 @@ def main():
     verdict, failures = [], 0
     for row in rows:
         stem = str(out / "shots" / f"{row['runtime']}-{row['round']}-{row['visit']}")
-        c = {m: mark_checks(row, m, stem) for m in ("before", "return")}
+        c = {"refused": refused(row)} if row["visit"] in REFUSED else {m: mark_checks(row, m, stem) for m in ("before", "return")}
         if row["visit"] in ("change", "unwired"):
             c["change"] = change(row)
         if row["visit"] in ("ended", "dead-ask"):
@@ -185,15 +207,17 @@ def main():
         if row["visit"] in EXACT_DOWN:
             c["exactDown"] = exact_down(row)
         ok = {m: passed(v) for m, v in c.items()}
-        role = "mutant" if row["visit"] in ("opaque", "drop", "unwired", "dead-ask", "dial-awaited") else "trial"
+        role = "mutant" if row["visit"] in ("opaque", "drop", "unwired", "dead-ask", "dial-awaited", "wait-on-writes") else "trial"
         if role == "trial":
             state = "passed" if all(ok.values()) else "FAILED"
-        elif any("error" in x for x in ({"dead-ask": [c.get("serverEnd")], "dial-awaited": [c.get("exactDown")]}.get(row["visit"]) or c.values())):
+        elif any("error" in x for x in ({"dead-ask": [c.get("serverEnd")], "dial-awaited": [c.get("exactDown")],
+                                                       "wait-on-writes": [c.get("refused")]}.get(row["visit"]) or c.values())):
             state = "NOT RUN"
         else:
             caught = {"opaque": lambda x: not x["pictureThrough"], "drop": lambda x: not x["everyShowPainted"]["ok"],
                       "unwired": lambda x: (x.get("longestGapMs") or 0) >= CHANGE_GAP_MS, "dead-ask": lambda x: x.get("ended") is not None,
-                      "dial-awaited": lambda x: (x.get("longestStepMs") or 0) >= STEP_HELD_MS}[row["visit"]]
+                      "dial-awaited": lambda x: (x.get("longestStepMs") or 0) >= STEP_HELD_MS,
+                      "wait-on-writes": lambda x: x.get("covered") and x.get("dials", 0) > REFUSED_DIALS}[row["visit"]]
             state = "killed" if any(caught(x) for x in c.values()) else "SURVIVED"
         failures += state in ("FAILED", "NOT RUN", "SURVIVED")
         verdict.append({"runtime": row["runtime"], "round": row["round"], "visit": row["visit"], "role": role, "state": state, "checks": c})

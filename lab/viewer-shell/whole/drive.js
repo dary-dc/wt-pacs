@@ -3,6 +3,8 @@ const q = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
 const frame = () => new Promise(requestAnimationFrame);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Long enough that the app has dialled for 10 s by the mark, the page loaded within 2 s of its start.
+const REFUSED_MS = 12_000;
 // A driven pointer has no capture to take, which a finger's has: touch.js's capture is let fail, nothing else changes.
 const capture = Element.prototype.setPointerCapture;
 Element.prototype.setPointerCapture = function (id) {
@@ -115,7 +117,11 @@ async function mark(name, record) {
     resources: resources() } });
 }
 
-if (q.get("drive") === "1") {
+// A view server that accepts each session and closes it: the app's dials over REFUSED_MS, and nothing else.
+if (q.get("drive") === "1" && q.has("refused")) {
+  await sleep(REFUSED_MS);
+  app({ mark: "refused" });
+} else if (q.get("drive") === "1") {
   // The network change's and the server's end's visits: the host is told once the first frame has landed, and turns Wi-Fi off
   // or ends the view's server.
   if ((q.has("change") || q.has("ended")) && await until(() => /received [1-9]/.test($("status").textContent), 120_000)) app({ mark: "filling" });
