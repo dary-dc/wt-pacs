@@ -65,3 +65,25 @@ emulator, a loopback between them and the client: a sender faster than the clien
 here is claimed about Wi-Fi or a phone. Five rounds, the four arms in a seeded order each round, one visit an arm a
 round, 1 GiB a visit (the setup run: one round, 256 MiB, behaviour and order only). Ratios between arms on the one
 runner only.
+
+## Setup run 1 (behaviour and order only)
+
+Run 51905225097 at `44884b245`: one round, 256 MiB a visit, order `wt own-runtime until-empty quinn`, 20 asks each,
+every ask counted at both ends. Rows: [`run-51905225097-44884b245/`](rust-client-drain/run-51905225097-44884b245/)
+(`losses.jsonl`, `losses-verdict.json`, `path.jsonl.gz`, `visits.tar.gz`). The property reached the carrier: the
+`quic-endpoint` thread is in the `own-runtime` visit's samples (11 of them) and in no other.
+
+| arm | server's lost packets | the receiving socket's drops | asks in a step | wait, median ms | sent a byte needed (sums) |
+| --- | --- | --- | --- | --- | --- |
+| `wt` | 3 580 | 3 580 (Chromium's) | 14 | 27.4 | 1.23 |
+| `quinn` | 6 368 | 277 (the carrier's) | 8 | 11.5 | 1.40 |
+| `own-runtime` | 5 750 | 251 | 7 | 9.4 | 1.36 |
+| `until-empty` | 6 495 | 285 | 12 | 34.0 | 1.41 |
+
+*Measured*, one visit an arm: no number here is a result.
+
+**The count the decision reads, fixed after this run and before the counted one.** The carrier's socket keeps the UDP
+GRO quinn-udp asks for ([`asked-frame-steps.md`](asked-frame-steps.md) §A change tried and taken back), so one of its
+drops is a whole batch of the server's segments (about 23 here) and Chromium's one packet. "Packets dropped" is
+therefore the server's lost packets in the asks, which [`asked-frame-steps.md`](asked-frame-steps.md) P2 found to be
+packet for packet the receiving socket's drops; the socket's own count is reported beside it. D1 to D4 are unchanged.

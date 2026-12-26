@@ -1,0 +1,79 @@
+{
+ "port-own-runtime d0": {
+  "asks": 20,
+  "visits_in_steps": "0 of 1",
+  "stepped": "7 of 20",
+  "stepped_with_server_loss": "7 of 7",
+  "fast_with_server_loss": "9 of 13",
+  "stepped_with_carrier_drops": "7 of 7",
+  "fast_with_carrier_drops": "9 of 13",
+  "sent_per_byte_needed_median": 1.417,
+  "sent_per_byte_needed_sum": 1.363,
+  "server_lost_packets": 5750,
+  "carrier_drops_in_asks": 251,
+  "wait_ms_median": 9.4,
+  "socket_drops_in_asks": {
+   "app_unconnected": 251,
+   "relay": 0,
+   "server": 0
+  }
+ },
+ "port-quinn d0": {
+  "asks": 20,
+  "visits_in_steps": "0 of 1",
+  "stepped": "8 of 20",
+  "stepped_with_server_loss": "8 of 8",
+  "fast_with_server_loss": "5 of 12",
+  "stepped_with_carrier_drops": "8 of 8",
+  "fast_with_carrier_drops": "5 of 12",
+  "sent_per_byte_needed_median": 1.486,
+  "sent_per_byte_needed_sum": 1.4,
+  "server_lost_packets": 6368,
+  "carrier_drops_in_asks": 277,
+  "wait_ms_median": 11.5,
+  "socket_drops_in_asks": {
+   "app_unconnected": 277,
+   "relay": 0,
+   "server": 0
+  }
+ },
+ "port-until-empty d0": {
+  "asks": 20,
+  "visits_in_steps": "1 of 1",
+  "stepped": "12 of 20",
+  "stepped_with_server_loss": "12 of 12",
+  "fast_with_server_loss": "7 of 8",
+  "stepped_with_carrier_drops": "12 of 12",
+  "fast_with_carrier_drops": "7 of 8",
+  "sent_per_byte_needed_median": 1.455,
+  "sent_per_byte_needed_sum": 1.407,
+  "server_lost_packets": 6495,
+  "carrier_drops_in_asks": 285,
+  "wait_ms_median": 34.0,
+  "socket_drops_in_asks": {
+   "app_unconnected": 285,
+   "relay": 0,
+   "server": 0
+  }
+ },
+ "wt d0": {
+  "asks": 20,
+  "visits_in_steps": "1 of 1",
+  "stepped": "14 of 20",
+  "stepped_with_server_loss": "14 of 14",
+  "fast_with_server_loss": "6 of 6",
+  "stepped_with_carrier_drops": "0 of 0",
+  "fast_with_carrier_drops": "0 of 0",
+  "sent_per_byte_needed_median": 1.245,
+  "sent_per_byte_needed_sum": 1.229,
+  "server_lost_packets": 3580,
+  "carrier_drops_in_asks": 0,
+  "wait_ms_median": 27.4,
+  "socket_drops_in_asks": {
+   "app_connected": 3580,
+   "app_unconnected": 0,
+   "relay": 0,
+   "server": 0
+  }
+ }
+}

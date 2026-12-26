@@ -145,7 +145,12 @@ for round in $(seq "$DRAIN_ROUNDS"); do
   ORDER=$(order "$((SEED + 200 + round))" 0 wt quinn own-runtime until-empty)
   for arm in $ORDER; do
     adb shell setprop debug.wtpacs.drain "$arm"
-    if [[ $arm == wt ]]; then visit "$round" wt 0 "$OUT/drain/$round-wt-d0"; else visit "$round" port 0 "$OUT/drain/$round-port-$arm-d0"; fi
+    if [[ $arm == wt ]]; then visit "$round" wt 0 "$OUT/drain/$round-wt-d0"; continue; fi
+    dir="$OUT/drain/$round-port-$arm-d0"
+    visit "$round" port 0 "$dir"
+    # The arm the carrier took: its endpoint's own thread in its samples for `own-runtime` only.
+    if grep -q quic-endpoint "$dir/samples.jsonl"; then [[ $arm == own-runtime ]]; else [[ $arm != own-runtime ]]; fi ||
+      { echo "$dir: the carrier did not take the arm $arm"; exit 1; }
   done
 done
 adb shell setprop debug.wtpacs.drain "''"
