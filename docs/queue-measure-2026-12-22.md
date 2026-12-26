@@ -7,7 +7,7 @@ a review ends "ready to merge: branch, commit"; a review's blockers append their
 
 Closes 2026-12-29 23:59 UTC.
 
-**Pace, 2026-12-26 until 23:30 UTC:** few rows at a time. A row appended before then, a fix or a review included, gets not-before `12-27 00:00`, unless its brief says it cannot wait; a worker starts no agents of its own. After it, as usual.
+**Pace, 2026-12-26 until 23:40 UTC:** the rule below on the deploy holds, and its rows are not delayed. Also at their present times: SAFARI-HOLD-WITHOUT-OUR-CODE-REVIEW, SAFARI-PAINT-DOCUMENTED-WAYS-REVIEW, PAGE-WHOLE-PHONE-PREBUILT-REVIEW; a fix they append waits for `12-27 00:00`.
 
 Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
 
