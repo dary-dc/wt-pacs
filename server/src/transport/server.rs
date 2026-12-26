@@ -260,7 +260,10 @@ impl Sessions {
     fn planner(&self, product: &ProductPipeline) -> Planner {
         let n = product.store().frame_count();
         let exact = product.exact_frames();
-        Planner::new(n + exact.unwrap_or(0)).exact_from(exact.map(|_| n))
+        let plan = Planner::new(n + exact.unwrap_or(0)).exact_from(exact.map(|_| n));
+        #[cfg(feature = "lab-levers")]
+        let plan = if self.lab.bound_asks { plan.bounded() } else { plan };
+        plan
     }
 
     /// The store a session dialled at `url` (path and query) reads; under `--series` the path is not read.
@@ -3662,6 +3665,33 @@ mod tests {
         let again = tokio::time::timeout(Duration::from_secs(5), dial_raw_from(&endpoint, &fx, ([127, 0, 0, 1], port).into())).await;
         assert!(matches!(again, Ok(Ok(_))), "the closed session kept its place: {again:?}");
         server.abort();
+    }
+
+    /// Under `--bound-asks` a page that only asks is bounded as a list is: on a dark link a fill stops beginning frames
+    /// once its unsent bytes reach cwnd; without the lever the same fill begins every frame. Mutant: the lever not read.
+    #[cfg(feature = "lab-levers")]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn under_bound_asks_a_fill_on_a_dark_link_stops_its_begins() {
+        async fn begun_on_a_dark_link(bound_asks: bool) -> usize {
+            let fx = Fixture::new(40);
+            let lab = LabLevers { bound_asks, ..LabLevers::default() };
+            let (port, server) = serving(ServeConfig { raw_quic: true, lab, ..fx.config() }).await;
+            let (relay, mut written, lit) = dimmable_relay(port).await;
+            let endpoint = quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client");
+            let connection = dial_raw_from(&endpoint, &fx, relay).await.expect("raw QUIC");
+            let (mut control, _recv) = connection.open_bi().await.expect("control");
+            lit.send(false).expect("dark");
+            let fill = fod::encode_fod_msg(&FodMsg::StreamFrames { from: 0, to: 39 }).unwrap();
+            control.write_all(&fill).await.expect("fill");
+            tokio::time::timeout(Duration::from_secs(5), written.recv()).await.expect("nothing written").expect("watched");
+            tokio::time::sleep(Duration::from_millis(1000)).await;
+            let begun = 1 + std::iter::from_fn(|| written.try_recv().ok()).count();
+            server.abort();
+            begun
+        }
+        let bounded = begun_on_a_dark_link(true).await;
+        assert!(bounded < 20, "{bounded} of 40 frames begun on a dark link under --bound-asks");
+        assert_eq!(begun_on_a_dark_link(false).await, 40, "without the lever a fill begins every frame");
     }
 
     /// A frame acknowledged whole is closed: a want that names it again has it written again.

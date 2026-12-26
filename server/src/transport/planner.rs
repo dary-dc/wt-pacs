@@ -89,6 +89,12 @@ impl Planner {
         self.listed
     }
 
+    /// Lab only: under the bound from the start, a page's asks included. server/README.md §Lab only
+    #[cfg(feature = "lab-levers")]
+    pub fn bounded(self) -> Self {
+        Self { listed: true, ..self }
+    }
+
     /// Entries `n..` are the exact file's: an ask for one keeps the fill, and a fill covers entries under `n` only.
     /// docs/client/evidence/exact-frames-as-further-indexes.md
     pub fn exact_from(self, n: Option<u32>) -> Self {
