@@ -144,8 +144,8 @@ visit() {
   adb shell am force-stop "$PKG"
   here || gone
   LONGEST=$(python3 -I -c 'import sys; print(max(int(sys.argv[1]), int(float(sys.argv[2])) + 1))' "$LONGEST" "$s")
-  printf '{"order": "%s", "visit_s": %s, "battery": ["%s", "%s"], "udp_rcvbuf_errors": [%s, %s], "result": %s}\n' \
-    "$ORDER" "$s" "$before_battery" "$(battery)" "$before_drops" "$(drops)" "$got" >"$dir/visit.part" && mv "$dir/visit.part" "$dir/visit.json"
+  printf '{"order": "%s", "congestion": "%s", "visit_s": %s, "battery": ["%s", "%s"], "udp_rcvbuf_errors": [%s, %s], "result": %s}\n' \
+    "$ORDER" "$CONGESTION" "$s" "$before_battery" "$(battery)" "$before_drops" "$(drops)" "$got" >"$dir/visit.part" && mv "$dir/visit.part" "$dir/visit.json"
   echo "round $round $arm decode $decode: $(head -c 260 "$dir/visit.json")"
 }
 
@@ -172,7 +172,7 @@ for round in $(seq "$CONGESTION_ROUNDS"); do
       adb shell pkill -x series-server; wait "${HELD[0]}" 2>/dev/null || true
       serve "$cc" "$DIR/path-ab.jsonl"
       HELD[0]=$SERVER
-      visit "$round" port "$decode" "$dir"
+      CONGESTION=$cc visit "$round" port "$decode" "$dir"
       adb exec-out "cat $DIR/path-ab.jsonl; rm $DIR/path-ab.jsonl" | gzip >"$dir/path.jsonl.gz"
     done
   done

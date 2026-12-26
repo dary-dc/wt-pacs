@@ -162,7 +162,7 @@ jobs:
         run: |
           adb shell svc data enable && sleep 5
           set +e
-          ROUNDS=2 BUDGET_S=1380 OUT=phone lab/link-total-cost/android.sh kit x86_64
+          CONGESTION=bbr-bound ROUNDS=2 BUDGET_S=1380 OUT=phone lab/link-total-cost/android.sh kit x86_64
           s=$?
           set -e
           echo "exit $s"; [[ $s == 2 ]]
@@ -173,7 +173,7 @@ jobs:
           mkdir -p unplug && REAL=$(command -v adb)
           printf '#!/bin/sh\n[ -e %s/unplugged ] && { echo "error: no devices/emulators found" >&2; exit 1; }\nexec %s "$@"\n' "$PWD" "$REAL" > unplug/adb
           chmod +x unplug/adb
-          PATH="$PWD/unplug:$PATH" ROUNDS=2 BUDGET_S=1380 OUT=phone lab/link-total-cost/android.sh kit x86_64 > first.log 2>&1 &
+          PATH="$PWD/unplug:$PATH" CONGESTION=bbr-bound ROUNDS=2 BUDGET_S=1380 OUT=phone lab/link-total-cost/android.sh kit x86_64 > first.log 2>&1 &
           run=$!
           timeout 1200 bash -c 'until [[ $(ls phone/*-*-d[01]/visit.json 2>/dev/null | wc -l) -ge 2 && -n $(ls phone/*-*-d[01]/samples.jsonl 2>/dev/null | sed -n 3p) ]]; do sleep 2; done'
           sleep 10 && touch unplugged
@@ -182,7 +182,7 @@ jobs:
           ls -d phone/*-*-d[01] | tee cut.txt
           rm unplugged
       - name: The same command again, after the cable is back
-        run: ROUNDS=2 BUDGET_S=1380 OUT=phone lab/link-total-cost/android.sh kit x86_64 | tee second.log
+        run: CONGESTION=bbr-bound ROUNDS=2 BUDGET_S=1380 OUT=phone lab/link-total-cost/android.sh kit x86_64 | tee second.log
       - name: Every visit counted, the cut one redone
         run: |
           [[ $(ls phone/*-*-d[01]/visit.json | wc -l) == 20 ]]

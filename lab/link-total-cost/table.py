@@ -20,11 +20,14 @@ ASK_SLACK_MS = 1.0
 HOT = 400
 LONGEST_S = 900
 ROUNDS_NEEDED = 2
+CONGESTION = "bbr-bound"
 
 
-def counted(row: dict, battery_before: str) -> bool:
+def counted(row: dict, visit: dict) -> bool:
+    battery_before = (visit.get("battery") or [""])[0]
     temperature = next((int(f.split(":")[1]) for f in battery_before.split() if f.startswith("temperature:")), 0)
-    return not row["miss"] and temperature <= HOT and (row["visit_s"] or 0) <= LONGEST_S and "fills_window" in row
+    return (not row["miss"] and temperature <= HOT and (row["visit_s"] or 0) <= LONGEST_S and "fills_window" in row
+            and visit.get("congestion") == CONGESTION)
 
 
 def cells(rows: list) -> dict:
@@ -55,17 +58,26 @@ def outcome(c: dict) -> str:
              if c.get((a, d), {}).get("rounds", 0) < ROUNDS_NEEDED]
     if short:
         return "not decided: under two counted rounds for " + ", ".join(short)
-    failed = []
-    for d in (False, True):
-        bar, base = c[BAR, d], c[BASE, d]
-        if bar["ratio"] is None or bar["ratio"] > WITHIN:
-            failed.append(f"processor decode {'on' if d else 'off'} {bar['ratio']} × {BASE}")
-        if bar["ask"] is None or bar["ask"] > max(base["ask"] * WITHIN, base["ask"] + ASK_SLACK_MS):
-            failed.append(f"asked frame decode {'on' if d else 'off'} {bar['ask']} ms against {base['ask']}")
+    failed = off_bar(c, BAR)
     if not failed:
         return f"{BAR} stays on the bar: the first version keeps the local socket"
-    leader = min(LEADERS, key=lambda a: c[a, True]["cpu"])
-    return f"{BAR} is off the bar ({'; '.join(failed)}): {leader} leads, the lower processor a GiB decode on"
+    held = [a for a in LEADERS if not off_bar(c, a)]
+    if not held:
+        return f"{BAR} is off the bar ({'; '.join(failed)}), and so are {' and '.join(LEADERS)}: the first version keeps the local socket"
+    leader = min(held, key=lambda a: c[a, True]["cpu"])
+    return f"{BAR} is off the bar ({'; '.join(failed)}): {leader} leads, the lower processor a GiB decode on of those on the bar"
+
+
+def off_bar(c: dict, arm: str) -> list:
+    """The halves of the bar `arm` fails against the base, decode off and on."""
+    failed = []
+    for d in (False, True):
+        mine, base = c[arm, d], c[BASE, d]
+        if mine["ratio"] is None or mine["ratio"] > WITHIN:
+            failed.append(f"processor decode {'on' if d else 'off'} {mine['ratio']} × {BASE}")
+        if mine["ask"] is None or mine["ask"] > max(base["ask"] * WITHIN, base["ask"] + ASK_SLACK_MS):
+            failed.append(f"asked frame decode {'on' if d else 'off'} {mine['ask']} ms against {base['ask']}")
+    return failed
 
 
 def table(c: dict) -> str:
@@ -86,7 +98,7 @@ def main(out: str, sbnd: str) -> None:
     for d in sorted(root.glob("*-*-d[01]")):
         if (d / "visit.json").exists():
             row = wakes.visit_row(d, clk_tck, fill)
-            row["counted"] = counted(row, (json.loads((d / "visit.json").read_text()).get("battery") or [""])[0])
+            row["counted"] = counted(row, json.loads((d / "visit.json").read_text()))
             rows.append(row)
     c = cells(rows)
     print(table(c))
