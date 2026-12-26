@@ -110,7 +110,10 @@ check() {
 "This directive appeared in version 1.25.1.", nginx.org, `ngx_http_v2_module`). Before it the page is served over
 HTTP/1.1: the older `listen … http2` parameter belongs to the address and port, not to one site, so it would turn HTTP/2
 on for the host's other sites on that port (*measured* on 1.24.0 and 1.31.11:
-[`server-alone.md`](../docs/design/deploy-from-zero/server-alone.md) §Run by hand).
+[`server-alone.md`](../docs/design/deploy-from-zero/server-alone.md) §Run by hand). `LISTEN` may carry it, as
+`LISTEN="443 http2"`, only where every other site on that address and port already has `http2` in its `listen`, or
+where there is no other site: then the page is served over HTTP/2 and the other sites answer as before (*measured* on
+1.24.0, §What the proof ran).
 
 ## 1. Read only
 
@@ -277,6 +280,10 @@ banner's `root=`, `bind=` and `transport=` lines (`transport=` names the control
 docker rm -f wt-pacs-server
 ```
 
+The server logs to Docker's default driver, which step 1 printed: `json-file` keeps everything unless the host's
+`/etc/docker/daemon.json` sets `log-opts`. About 3.7 kB after a start and two visits, so under 1 MB a day at 1 000
+visits (*derived* from the proof's logs); `docker logs wt-pacs-server` reads it.
+
 The firewall, if the host has one, lets UDP and TCP 4433 reach `ADDR`. Its tool is the host's; with ufw it is
 `ufw allow 4433` and undone by `ufw delete allow 4433` (not run by the proof: a runner's firewall is off).
 
@@ -424,12 +431,19 @@ handed over), and step 8's undo is the program's way of removing the site. Every
 
 ## What the proof ran
 
-`.github/workflows/by-hand.yml` extracts this page's blocks by their tag (`settings` it supplies itself; `session`,
-`install`, `certbot`, `update`, `back`, `keep`, then every `undo` from last to first) and runs them as root on a fresh
-runner whose nginx already serves another site, checking that site answers the same before, during and after, and that
-the host is left as it was found. Before the first update it marks the profile on disk (`defaultErrnoRet` 38, which
-no commit serves) and recreates the running server under it, then sees the updated server hold `NEW`'s and the way
-back's hold the marked one. Between them it renews the certificate and runs the hook as certbot would, sends a
-team's and an automated visit report to the server after the update and after the way back, and opens a series in
-Chromium over WebTransport and over the WebSocket. Its images are built on the runner from `OLD` and `NEW` and loaded
-where the page pulls them, since the image workflow builds them only on the release branch. Its results: [`docs/design/deploy-from-zero/server-alone.md`](../docs/design/deploy-from-zero/server-alone.md) §Run by hand.
+`.github/workflows/by-hand.yml` extracts this page's blocks by their tag (`settings` it supplies itself) and runs them
+as root on fresh runners whose nginx already serves another site, checking that site answers the same before, during
+and after, and that the host is left as it was found. Each cell first runs step 1 between two snapshots of every file
+under `/etc`, `/srv`, `/opt`, `/var/lib`, `/root`, `/tmp` and `/usr/local` (but the runner's own services'), of
+Docker, the sockets and nginx's processes, and finds them equal. Most cells then set the host up at `8d8f81d40` from
+the page as it was then (nginx keeping the reports), one at `f893d7743` from its own, and two at a later commit from
+this page; each renews the certificate and runs the hook as certbot would, runs §A host set up when nginx kept the
+reports where it applies, `update`, `back`, `update` again, `keep`, then every `undo` from last to first, and counts
+the reports kept by nginx and by the server after each. The two from this page first mark the profile on disk
+(`defaultErrnoRet` 38) and see the updated server hold `NEW`'s and the way back's the marked one.
+The cells: x86-64 with the distribution's nginx 1.24.0, ARM64 with nginx.org's, nginx 1.28.0 (x86-64) and 1.28.2
+(ARM64) built without the HTTP/2 module, `VISIT_REPORTS=0`, `LISTEN="443 http2"` beside a site already so with
+`SERVER_FLAGS="--congestion bbr"`, the server pinned to one core that a loop half fills, and an nginx whose files only
+a stand-in for another program may change (the site rendered beforehand by `handover` without root or nginx, the page's
+`site` given to that program and any signal to nginx refused). Series open in Chromium over WebTransport and the
+WebSocket. Its results: [`docs/design/deploy-from-zero/server-alone.md`](../docs/design/deploy-from-zero/server-alone.md) §Run by hand.
