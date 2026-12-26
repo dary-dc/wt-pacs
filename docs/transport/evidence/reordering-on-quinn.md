@@ -160,7 +160,7 @@ costs when it happens, not how often it does.
 
 ## 7 · Results
 
-Run 2026-12-26 04:00–05:00 UTC on `61407b5fc` (this page's protocol, pushed before it), seven rounds, 168 runs, none
+Run 2026-12-26 03:57–04:24 UTC on `61407b5fc` (this page's protocol, pushed before it), seven rounds, 168 runs, none
 failed. Raw rows: [`reordering-on-quinn/2026-12-26/rows.tsv`](reordering-on-quinn/2026-12-26/rows.tsv); the script's
 summary, with each lead split by the arm before it: [`summary.txt`](reordering-on-quinn/2026-12-26/summary.txt).
 **Measured**, medians of seven; "×" is against the same controller's `stock j0`; "sent" is datagrams the server sent
