@@ -13,8 +13,10 @@ those), **theory** (reasoned, not checked), **not found** (looked for on officia
 readers | computers get an app; this page names the group and the shell | ; | none does | the browser stays on computers;
 this page names what would reopen it |.
 
-**Answer: none stands today; the browser stays on computers** (*theory* on sources and our code; provisional until
-the receive-cost test on computers, running, reports). Three come closest, each "not yet", not "never": the receive cost above about
+**Answer: none stands today while the phones keep the page whole; the browser stays on computers** (*theory* on sources
+and our code; provisional until the receive-cost test on computers, running, reports). The phone's form is open
+(`../decision.md` §4); if it takes native screens, or a native decoder and painter, a browser on computers is a second
+viewer of about 20 000 lines to keep, and reason 1 then argues for one form everywhere (§1). Three come closest, each "not yet", not "never": the receive cost above about
 a gigabit on Windows and macOS (§3), a decoder with 256-bit vectors (§4.4), and more than 8 bits of grey on a calibrated
 display (§4.5). None is met by an app's **transport**; the second needs a native **decoder**; the third needs our
 **painter** to change first, in any form.
@@ -23,11 +25,11 @@ display (§4.5). None is met by an app's **transport**; the second needs a nativ
 
 | # | reason, in one line | true? | for whom | what it costs | the browser's best answer | needs native |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | one product, not two | **partly**: the page, decoders, painter, server and WebSocket are one code in every form; kept twice is the browser's WebTransport client, 993 lines, and the server's HTTP/3 layer, and the browser test matrix (§1, *read*) | us | an app on computers adds 3 systems' shells, signing, installers and updates (§1) | it is already the way back (`../decision.md` §6, §7) | — |
+| 1 | one product, not two | **with the page kept on phones, partly**: the page, decoders, painter, server and WebSocket are one code; kept twice is the browser's WebTransport client, 993 lines, the server's HTTP/3 layer and the browser test matrix. **With native screens or a native decoder and painter, yes**: the browser keeps a second viewer, about 20 000 lines (§1, *read*) | us | an app on computers adds 3 systems' shells, signing, installers and updates (§1) | page kept: it is already the way back (`../decision.md` §6, §7); native screens: none, it is the second viewer | page kept: —; otherwise the form the phones take |
 | 2 | one shell for all five systems | **yes, for Tauri 2, Flutter, Compose Multiplatform and Qt 6** (S1–S9); with our page in a web view on all five, only Tauri and Qt (§2) | us | 3 web engines (Tauri), a non-Chromium web view on Linux (Qt), no web view (Compose) | needs no shell | shell |
 | 3 | our transport: control, windows, ACKs, offloads, 0-RTT, resumption, NICs, VPN | **one item on paper**: batched receive on Windows and macOS above ~1 Gbit/s (*QW*, *theory*); the rest is the server's, or equal, or worse native | readers on fast links, Windows and macOS | a native client's knobs set by hand (*QW* §3.1) | Chromium's QUIC; the WebSocket where UDP is blocked | transport |
 | 4.1 | memory past a tab's limit; free memory read | **no need shown**: our frames are `ArrayBuffer`s outside the 4 GiB WebAssembly heap, and the window is a fixed 256 MiB in every form (*read*) | — | — | `deviceMemory`, rounded (S20) | shell |
-| 4.2 | a file cache of our size and place | **true, unneeded**: up to 60 % of the disk in Chromium and Safari (S21, S22); the place is the browser's (S23) | readers wanting a shared or a set folder (none asked) | — | OPFS, `persist()` | shell |
+| 4.2 | a file cache of our size and place | **true, unneeded**: up to 60 % of the disk in Chromium and Safari (S21, S22); the place is the browser's (S23); no OPFS on WebKitGTK 2.52.6 (*measured*, `../../decode/engines.md` row 10) | readers wanting a shared or a set folder (none asked) | — | OPFS, `persist()` | shell |
 | 4.3 | files mapped into memory | **true** (no web API, *not found*), **no need shown** | — | — | OPFS sync handles in a worker (S24) | shell |
 | 4.4 | every core, wider vectors | **cores: no** (the page caps itself at 3 decoders, our choice); **vectors: true**: WebAssembly is 128-bit only (S25); the gain unmeasured | readers whose decode binds | a native decoder per system | relaxed SIMD (S26), more decoders | decoder |
 | 4.5 | ten-bit grey, several monitors, calibration | **10-bit: open** (Chrome/Edge have a float buffer, S27, `../../display.md`; our painter is 8-bit in every form); **monitors: no** (S28); **calibration: true**, no web API reads it (*not found*) | readers on calibrated medical displays | the painter's G1 change first, any form | Window Management, `RGBA16F` on Windows Advanced Color | shell (and painter) |
@@ -40,17 +42,27 @@ display (§4.5). None is met by an app's **transport**; the second needs a nativ
 
 *Read* at the base; lines of code and tests, by directory or file.
 
-| part | lines | in the phone app (page kept) | in a browser on computers |
-| --- | --- | --- | --- |
-| the page: `client/view`, `viewer`, `paint`, `decode`, `telemetry`, and the downloader, cache and consumer of `client/transport` | about 20 000 | the same files | the same files |
-| the server's ends: `server/src` (10 078) less the HTTP/3 layer; `common` (928) | about 11 000 | the same | the same |
-| the WebSocket: `server/src/transport/websocket.rs` (345), `ws-session.ts` (75) | 420 | the page's fallback inside the app (`../decision.md` §5) | the fallback where UDP is blocked |
-| the browser's WebTransport: `session.ts` (124), `frame-session.ts` (446, shared with the WebSocket), the WASM `session.rs` (785) and `lib.rs` (84); the server's HTTP/3 layer and the patched `wtransport` | 993 on the client without `frame-session.ts`, 1 439 with it; the server's not counted apart | dead inside the app if the native part carries the frames (`../decision.md` §7) | **kept** |
-| a phone shell and its native part (the trials: `lab/viewer-shell` 2 241, `lab/compose-app` 1 570, `lab/rn-app` 1 231, `lab/flutter-app` 1 212, `lab/viewer-tauri` 743) | 750 to 2 250 a trial | **kept** | — |
-| tests of the page in engines: the browser jobs and the web-view jobs (36 workflows, 4 666 lines) | — | web views: Android's WebView, WKWebView | browsers: Chrome, Edge, Firefox, Safari |
-| releases, signing, stores, versions in the field | — | two stores, signed, versions in the field the wire must accept | one deploy; every reader on the newest page |
+The phone's form is open (`../decision.md` §4: "the network only, the page kept | the decoders too | no page at all"),
+so each part is counted for all three. A cell says where the part lives when computers keep a browser.
 
-What a browser on computers really keeps twice (*derived* from the table):
+| part | lines | phones keep the page | phones' decoders native | phones with no page (native screens) |
+| --- | --- | --- | --- | --- |
+| the page: `client/view` 3 297, `viewer` 4 942, `paint` 1 781, `telemetry` 2 403, `decode` 3 334, and the downloader, cache and consumer of `client/transport` 4 740 | about 20 500 | shared | shared, but `decode` (3 334 and its WASM builds) is the browser's only | **all of it the browser's only** |
+| a native viewer already here: `client/native` (decode, paint, `paint.wgsl`, window, view; paused) | 3 480 | — | its decoder, on phones | its decoder, painter and window, on phones |
+| the trials' native cores under their own screens: `lab/compose-app/core` 590, `lab/rn-app/core` 480, `lab/flutter-app/core` 597 (`App.kt`, `App.js`, `main.dart`: no web view) | 480 to 600 each | — | — | the phones' viewer |
+| the server's ends: `server/src` (10 078) less the HTTP/3 layer; `common` (955) | about 11 000 | shared | shared | shared |
+| the WebSocket: `server/src/transport/websocket.rs` (345), `ws-session.ts` (75) | 420 | the page's fallback inside the app (`../decision.md` §5) and where UDP is blocked | the same | the browser's fallback only |
+| the browser's WebTransport: `session.ts` (124), `frame-session.ts` (446, shared with the WebSocket), the WASM `session.rs` (785) and `lib.rs` (84); the server's HTTP/3 layer and the patched `wtransport` | 993 on the client without `frame-session.ts`, 1 439 with it; the server's not counted apart | kept: the way back, dead inside the app if the native part carries the frames (`../decision.md` §7) | the same | the browser's only, as the second client's (`../decision.md` §4) |
+| a phone shell around the page (the trials: `lab/viewer-shell` 2 241, `lab/viewer-tauri` 743) | 750 to 2 250 a trial | the phones' | the phones' | — |
+| tests of the page in engines: the browser jobs and the web-view jobs (36 workflows, 4 666 lines) | — | shared engines: Android's WebView, WKWebView; Chrome, Edge, Firefox, Safari | the same | the browser's only |
+| releases, signing, stores, versions in the field | — | two stores for phones; one deploy for computers | the same | the same |
+
+Lines are the findings' count at the base (code and tests; generated `.wasm`, their notices and bundles out; *read*,
+recounted here for `client/native`, the three cores and `common` with `git ls-tree` at `aa62b4f8d`; other filters move
+the page's total by a few hundred). The Compose, React Native and Flutter trials are native screens over a native
+core, not a shell around the page: they belong to the third column.
+
+**When the phones keep the page**, what a browser on computers really keeps twice (*derived* from the table):
 
 * **The browser's WebTransport**, 993 client lines and the server's HTTP/3 layer. But it is already kept: it is
   the way back (`../decision.md` §6) and the released web viewer's until retirement; `../decision.md` §7 says plainly
@@ -67,14 +79,23 @@ does (*CD* §1), nothing goes at all.
 
 **Does the server still owe the browser's transport?** Only while a browser product or the way back is kept: the
 native part speaks raw QUIC on its own ALPN beside `h3` (`server.rs` l. 71, 85, *read*), and the WebSocket is owed in
-every form. **Verdict on 1:** keeping the browser on computers adds Firefox to the tests and nothing to the code; an app
-on computers adds a shell, signing and releases on three systems.
+every form.
+
+**When the phones do not keep the page** (*derived* from the table): with a native decoder on phones, the browser on
+computers keeps `decode` and its WASM builds for itself; with native screens, it keeps the whole page, about 20 500
+lines, its engine tests and its painter, beside `client/native` or a trial's core: **a second viewer**. Then reason 1
+argues for one form everywhere: either native on computers too, or the page kept on phones.
+
+**Verdict on 1, with its condition:** while the phones keep the page, keeping the browser on computers adds Firefox to
+the tests and nothing to the code, and an app on computers adds a shell, signing and releases on three systems. The
+browser on computers is free only while the phones keep the page; with native screens or a native decoder and painter,
+it is a second viewer of about 20 000 lines, a cost of the browser.
 
 ## 2. One shell for five systems
 
 | shell | iOS | Android | Windows | macOS | Linux | its web view on each | a frame into the page with no copy | licence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Tauri 2 | yes | yes | yes | yes | yes: "Build your app for Linux, macOS, Windows, Android and iOS" (S1) | WKWebView, Android WebView, WebView2, WKWebView, WebKitGTK (S2) | no, on any (*CD* §5, `channels-cross-platform.md` §6) | "MIT or MIT/Apache 2.0" (S1) |
+| Tauri 2 | yes | yes | yes | yes | yes: "Build your app for Linux, macOS, Windows, Android and iOS" (S1) | WKWebView, Android WebView, WebView2, WKWebView, WebKitGTK (S2) | no, on any (*CD* §5, `channels-cross-platform.md` §6) | "MIT or MIT/Apache 2.0" (S1's GitHub repository, not opened by the review) |
 | Flutter | 15–27 | 24–37 | 10, 11 | 12–27 | Debian, Ubuntu (S3) | `webview_flutter`: Android, iOS, macOS only (S4) | into Dart, yes; into a web view not read | BSD 3-clause (S3) |
 | React Native | core | core | partners: "From Partners" (S5) | partners (S5) | community only (S5) | `react-native-webview`, community; WebView2 on Windows (S5) | not read | MIT (S5) |
 | .NET MAUI | yes | yes | yes | "use Mac Catalyst" (S6) | **not found** (S6) | WKWebView, `android.webkit.WebView`, WebView2 (S6) | not read | MIT (S6) |
@@ -121,15 +142,18 @@ readers on links over a gigabit on Windows and macOS, and it needs the **transpo
 2. **A cache of our size and place.** Chromium: "an origin can store up to 60% of the total disk size" (S21); Safari 17
    the same, 80 % for all origins (S22); Safari deletes script-written data of an origin with no interaction for seven
    days (S21). The place is the browser's; a user-chosen folder is Chromium only and opposed by WebKit and Mozilla (S23).
-   Our cache keeps one file a frame in OPFS (`client/transport/cache.js`, *read*). **True, not needed** by any reader
+   Our cache keeps one file a frame in OPFS (`client/transport/cache.js`, *read*); WebKitGTK 2.52.6 has no OPFS
+   (*measured*, `../../decode/engines.md` row 10). **True, not needed** by any reader
    named. Shell.
 3. **Files mapped into memory.** No web API (*not found*); OPFS sync access handles, in dedicated workers only, in every
    browser since March 2023 (S24). No run shows the cache's read binding. Shell.
 4. **Every core, wider vectors.** `hardwareConcurrency` may under-report (S25); the page uses `min(3, cores)` decoders,
    the owner's ruling (`client/transport/downloader.js` l. 29, `../../cloud-queue.md` row 114): the cap is ours, not the
-   browser's. WebAssembly SIMD is "Fixed-Width 128-bit" (S25); 256-bit vectors are a Phase 1 proposal (S25); relaxed
+   browser's. WebAssembly SIMD is "Fixed-Width 128-bit" (S25); wider vectors are the "Flexible Vectors" proposal,
+   "at the moment of writing, ... in Phase 1" (S25, a 2020 post); relaxed
    SIMD is in Chrome 114 (S26). OpenJPH natively has AVX2 block decoders (`../../decode/README.md` l. 2898, *read*); the
-   browser's decode against it on x86 is predicted ×1.1–1.5, **not measured** (P-ARM, `../../decode/README.md`). Decoder.
+   browser's decode is **not measured** against them: P-ARM predicts the WASM build in Node at ×1.1–1.5 of the
+   **SSSE3** arm and has no AVX2 arm (P-ARM, `../../decode/README.md`). Decoder.
 5. **Displays.** The painter is 8 bits after the window in every form (`../../display.md` §Grey, today). Chrome and Edge
    have `drawingBufferStorage(RGBA16F)` and a WebGPU `rgba16float` canvas with `toneMapping: "extended"` (S27, `display.md`);
    they reach the panel only where Windows composes in FP16 (Advanced Color, `display.md`); a native window owns a 10-bit
@@ -159,13 +183,16 @@ install (*theory*). **True, for every reader who is not on a computer we manage.
 * **AC, the page on Linux.** *AC* says WebKitGTK "leaves `SharedArrayBuffer` off, so the page does not run there as
   shipped". The product has not needed cross-origin isolation since `ad333f40f` (2026-12-22, before *AC*'s base;
   *FR* §In short): the page starts unisolated. WebKitGTK compiles no WebTransport (*CD* §5), so there the page would
-  take the WebSocket (*theory*: not run). Corrected in *AC* in place.
+  take the WebSocket (*theory*: not run), and WebKitGTK 2.52.6 has no OPFS (*measured*, `../../decode/engines.md` row
+  10), so the cache is off there too. Corrected in *AC* in place.
 * **AC "the network is not the reason"**: it holds, with *QW*'s one item above a gigabit (§3).
 
 ## Verdict, with its scope
 
 No reason stands, today, that a browser cannot meet for a group of readers we can name: **the browser stays on
-computers** (*theory*, provisional on the receive-cost test). **What would reopen it**, each its own decision:
+computers** (*theory*, provisional on the receive-cost test), **on the condition that the phones keep the page**. If
+the phones take native screens or a native decoder and painter, the browser on computers is a second viewer to keep,
+and reason 1 then decides for one form everywhere (§1). **What would reopen it**, each its own decision:
 
 * The receive-cost test finds Chromium's receive binding below the link on Windows or macOS for readers on such links
   (the transport, so a native part on computers).
@@ -173,6 +200,8 @@ computers** (*theory*, provisional on the receive-cost test). **What would reope
   run with an AVX2 arm; the decoder native).
 * G1 of `display.md` built, and a 10-bit medical display shown to get 8 bits from Chrome where a native window gets 10
   (the painter, then the shell).
+* The phones' form chosen as native screens, or a native decoder and painter (`../decision.md` §4): reason 1 then
+  stands for an app on computers, or for the page kept on phones.
 * The owner's rule against a browser product closing the way back as well; then Tauri is the one shell with the page
   and a Rust core on all five (§2).
 
@@ -187,8 +216,10 @@ machine, no real Mac, no medical display, no managed hospital computer, no reade
 
 You asked whether computers need an app for reasons other than the network. I went through every reason I could find
 and checked each against the official pages and our own code. None of them is a need a browser cannot meet for readers
-we know of. Keeping the browser on computers adds no new code, because the browser's connection is kept anyway as the
-way back. It adds one browser to test, Firefox. An app on computers would add a shell, signing, installers and updates
+we know of. That holds while the phone app keeps our page. Then keeping the browser on computers adds no new code,
+because the browser's connection is kept anyway as the way back, and one browser to test, Firefox. If the phone app
+instead draws its own screens, or decodes and paints natively, the browser on computers means keeping a second viewer of
+about 20 000 lines; then the same argument says to use one form everywhere. An app on computers would add a shell, signing, installers and updates
 on three more systems. Three things could change this, and each can be measured: the browser's receive cost on very
 fast links (a test is running now), a native decoder that turns out much faster on desktop processors, and true 10-bit
 grey on medical displays, which first needs our painter changed in any form. If you close the browser as a way back,
