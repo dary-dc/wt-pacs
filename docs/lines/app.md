@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-25 (the app's pages gathered onto the release in one merge, `claude/app-docs-gather`; the iPhone's leanest link on `claude/link-iphone-lean`; the viewer's scroll hold on `claude/viewer-scroll-hold-fix`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-26 (the picture against the frame loop on `claude/viewer-scroll-frames-ios`; the app's pages gathered onto the release in one merge, `claude/app-docs-gather`; the iPhone's leanest link on `claude/link-iphone-lean`; the viewer's scroll hold on `claude/viewer-scroll-hold-fix`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -57,6 +57,11 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   message channel (0.02–0.67 on an empty page); the viewer holds 0.04–0.12, its code at most 2.4 %; nothing removed;
   `claude/viewer-scroll-hold-fix` (from `claude/release-v0`, PR 923's branch merged in); PR 928. Owed: whether our two
   workers' channel waits the same way per frame (queued).
+* **Does the picture follow the page's slowed frame loop on iOS** (2026-12-26): [`../app/evidence/viewer-scroll-frames.md`](../app/evidence/viewer-scroll-frames.md),
+  WebKit's source and three iOS 26 simulators, behaviour only, workflow `viewer-scroll-frames-ios`, run 51883261759: with
+  no paint drawn the loop slows as much (88–248 frames a scroll phase against the viewer's 80–261, the empty page's
+  160–300); a paint goes to the UI process outside the loop (theory); nothing changed; `claude/viewer-scroll-frames-ios`
+  (from `claude/viewer-scroll-hold-fix`). Owed: the phone row reads the loop's gaps beside the paints.
 * **The viewer in a Tauri app** (2026-12-25): [`../native/evidence/viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md)
   §Where the start stops, workflow `app-shell-tauri-arm`; PR 847.
 * **Not gathered:** `claude/paint-under-page-android` and `claude/webview-fetch-fill-cell` (their pages rest on client and

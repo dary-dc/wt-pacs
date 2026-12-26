@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The load visit of docs/app/evidence/viewer-scroll-hold.md on each simulator runtime: per round, each arm once in a seeded
 # order; rows to OUT/rows.jsonl. An arm is a page, empty (no script of the page), viewer (this tree's) or before (the
-# viewer at BEFORE, a commit, when set), under a probe, channel or window (load.js).
+# viewer at BEFORE, a commit, when set; still, the viewer with no paint drawn to its canvas, when STILL=1), under a probe
+# of PROBES, channel or window (load.js). The view worker stamps its paints (paints.js): viewer-scroll-frames.md.
 #   lab/viewer-shell/ios/hold.sh SERIES.sbnd METADATA.json RUNTIME...   macOS with Xcode, the series' server and relay built
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -20,13 +21,15 @@ DEVICES=()
 trap 'kill "${SERVED[@]}" 2>/dev/null || true; for d in "${DEVICES[@]:-}"; do [[ -n $d ]] && xcrun simctl delete "$d" || true; done' EXIT
 serve "$SBND" "$METADATA" "$OUT/host"
 
-# The site with callbacks.js first in the viewer's head, as the empty page has it.
+# The site with callbacks.js first in the viewer's head, as the empty page has it, and paints.js first in the view worker.
 timed() {
   mkdir -p "$1/lab/viewer-shell"
-  cp "$HERE/../callbacks.js" "$HERE/../empty.html" "$1/lab/viewer-shell/"
+  cp "$HERE/../callbacks.js" "$HERE/../paints.js" "$HERE/../empty.html" "$1/lab/viewer-shell/"
   sed -i.orig 's|<script src="/client/viewer/head.js">|<script src="/lab/viewer-shell/callbacks.js"></script>\n&|' "$1/client/viewer/index.html"
-  rm "$1/client/viewer/index.html.orig"
+  sed -i.orig '1i import "/lab/viewer-shell/paints.js";' "$1/client/view/view-worker.js"
+  rm "$1/client/viewer/index.html.orig" "$1/client/view/view-worker.js.orig"
   grep -q callbacks.js "$1/client/viewer/index.html"
+  head -1 "$1/client/view/view-worker.js" | grep -q paints.js
 }
 
 # Builds the shell around a site as bundle $1.
@@ -52,6 +55,14 @@ PY
 timed "$SITE"
 shell net.wtpacs.viewershell "$SITE"
 PAGES=(empty viewer)
+if [[ ${STILL:-} == 1 ]]; then
+  still="$OUT/build/site-still"
+  rm -rf "$still" && cp -R "$SITE" "$still"
+  sed -i 's/^const STILL = false;$/const STILL = true;/' "$still/lab/viewer-shell/paints.js"
+  grep -q '^const STILL = true;$' "$still/lab/viewer-shell/paints.js"
+  shell net.wtpacs.viewershell.still "$still"
+  PAGES+=(still)
+fi
 if [[ -n ${BEFORE:-} ]]; then
   before="$OUT/build/site-before"
   rm -rf "$before" && cp -R "$SITE" "$before"
@@ -85,7 +96,7 @@ visit() {
 }
 
 ARMS=()
-for page in "${PAGES[@]}"; do ARMS+=("$page-channel" "$page-window"); done
+for page in "${PAGES[@]}"; do for probe in ${PROBES:-channel window}; do ARMS+=("$page-$probe"); done; done
 
 for round in $(seq "$ROUNDS"); do
   for k in "${!RUNTIMES[@]}"; do
@@ -97,6 +108,7 @@ for round in $(seq "$ROUNDS"); do
       case $page in
         empty) result=$(visit "$d" net.wtpacs.viewershell /lab/viewer-shell/empty.html "$order" "$probe") ;;
         viewer) result=$(visit "$d" net.wtpacs.viewershell "$VIEWER" "$order" "$probe") ;;
+        still) result=$(visit "$d" net.wtpacs.viewershell.still "$VIEWER" "$order" "$probe") ;;
         before) result=$(visit "$d" net.wtpacs.viewershell.before "$VIEWER" "$order" "$probe") ;;
       esac
       printf '{"runtime": "%s", "round": %s, "arm": "%s", "probe": "%s", "visit": "load", "order": "%s", "result": %s}\n' "$r" "$round" "$page" "$probe" "$order" "$result" >>"$OUT/rows.jsonl"
