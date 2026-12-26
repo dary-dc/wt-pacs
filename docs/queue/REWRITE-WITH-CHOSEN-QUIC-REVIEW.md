@@ -13,6 +13,7 @@ Decided: whether PR 1008's page (claude/rewrite-with-chosen-quic b9daee6d2) stan
 
 ## Resume
 
+2026-12-26 17:55 UTC: C libs checked: no blocker, 7 minors; waiting on Rust/other libs subagent
 2026-12-26 17:55 UTC: merge onto app-docs-gather 863b412e6 clean (901d5792d scratch), line doc 12279 B, links: 4 pre-existing; tquic omission noted; waiting on the two library subagents
 2026-12-26 17:54 UTC: Apple (9 pages), Cronet README/api.txt/Maven, HttpEngine checked: all confirmed; subagents on C and Rust libs running; next: their reports, then findings
 2026-12-26 17:53 UTC: plan pushed; two subagents checking C libs and Rust/other libs at pinned commits; next: Apple, Cronet/HttpEngine, server claims myself, then findings
