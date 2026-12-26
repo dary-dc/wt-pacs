@@ -4,6 +4,7 @@
 #   lab/viewer-shell/android/whole.sh VIEW.sbnd VIEW.metadata.json EXACT.sbnd EXACT.metadata.json REV LABEL
 # adb on PATH; GRADLE= the gradle command; NDK= the Android NDK; BUILD= decode.sh's build; series-server built
 # VISITS= a list of server-restart visits, run alone in a seeded order each round; UNKEYED= the unkeyed.patch server build
+# HIDDEN= seconds away for the hidden visits (home, screen-off and their -owed forms), run alone in a seeded order each round
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
@@ -109,7 +110,8 @@ visit() {
   adb shell am force-stop "$PKG"
   local by="$ROOT/target/release/series-server"
   [[ $name != unkeyed-* ]] || by=${UNKEYED:?}
-  if [[ -n ${VISITS:-} || ${SERVED_BY[view]} != "$by" ]]; then
+  if [[ -n ${VISITS:-}${HIDDEN:-} || ${SERVED_BY[view]} != "$by" ]]; then
+    kill -CONT "${SERVED[view]}" 2>/dev/null || true
     kill -TERM "${SERVED[view]}" && wait "${SERVED[view]}" || true
     serve_series view "$VIEW_PORT" --series "$VIEW" "$by"
   fi
@@ -141,6 +143,12 @@ visit() {
     at=$(adb shell date +%s%3N | tr -d '\r')
     kill -TERM "${SERVED[exact]}" && wait "${SERVED[exact]}" || true
     change=$(printf '{"exactDown": %s, "serverEndMs": %s}' "$down" "$at")
+  elif [[ $name == *-owed ]]; then
+    local filling at
+    filling=$(wait_for filling 240 0.2)
+    at=$(date +%s%3N)
+    kill -STOP "${SERVED[view]}"
+    change=$(printf '{"filling": %s, "serverStoppedMs": %s}' "$filling" "$at")
   fi
   before=$(wait_for before 420)
   [[ $change != *wifiOffMs* ]] || adb shell svc wifi enable
@@ -153,10 +161,14 @@ visit() {
     echo "$stem: $before"
     return
   fi
-  adb shell am start -W -a android.settings.SETTINGS >/dev/null
-  sleep 10
+  if [[ -n ${HIDDEN:-} ]]; then
+    change=$(away "$stem" "$name" "$change")
+  else
+    adb shell am start -W -a android.settings.SETTINGS >/dev/null
+    sleep 10
+  fi
   adb shell "am start -W -n $PKG/.WholeActivity" >/dev/null
-  back=$(wait_for return 60)
+  back=$(wait_for return 120)
   sleep 1
   shoot "$stem" return
   adb logcat -d >"$OUT/logs/$stem.logcat" 2>&1 || true
@@ -164,6 +176,25 @@ visit() {
   printf '{"system": "android", "runtime": "%s", "round": %s, "visit": "%s", "args": "%s", "start": %s, "end": %s, "change": %s, "before": %s, "return": %s}\n' \
     "$LABEL" "$round" "$name" "$*" "$start" "$(date +%s)" "$change" "$before" "$back" >>"$OUT/rows.jsonl"
   echo "$stem: $(head -c 160 <<<"$before")"
+}
+
+# Sends the app away by the home key or the screen's sleep for HIDDEN seconds, the process's adj, state and freeze to
+# OUT/logs/STEM.proc every 5 s; wakes the screen, lets a stopped view server go on, and prints the visit's change with the times, host ms.
+away() {
+  local stem=$1 name=$2 change=$3 left end pid
+  pid=$(adb shell pidof "$PKG" | tr -d '\r')
+  left=$(date +%s%3N)
+  if [[ $name == screen-off* ]]; then adb shell input keyevent KEYCODE_SLEEP; else adb shell input keyevent KEYCODE_HOME; fi
+  end=$(( left / 1000 + HIDDEN ))
+  while (( $(date +%s) < end )); do
+    printf '%s %s %s\n' "$(date +%s%3N)" "$(adb shell dumpsys activity processes "$PKG" | grep -o ' cur=[0-9-]*\|curProcState=[0-9]*\|isFrozen=[a-z]*' | tr '\n' ' ')" \
+      "cgroupFreeze=$(adb shell "cat /sys/fs/cgroup/uid_*/pid_$pid/cgroup.freeze" 2>/dev/null | tr -d '\r')" \
+      >>"$OUT/logs/$stem.proc"
+    sleep 5
+  done
+  if [[ $name == screen-off* ]]; then adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard; fi
+  kill -CONT "${SERVED[view]}" 2>/dev/null || true
+  printf '{"how": "%s", "pid": "%s", "leftMs": %s, "backMs": %s, "before": %s}' "$name" "$pid" "$left" "$(date +%s%3N)" "$change"
 }
 
 refused_visit() {
@@ -187,7 +218,18 @@ refused_visit() {
   echo "$STEM: $(head -c 160 <<<"$got")"
 }
 
-if [[ -n ${VISITS:-} ]]; then
+if [[ -n ${HIDDEN:-} ]]; then
+  adb shell locksettings set-disabled true >/dev/null || true
+  adb shell settings put system screen_off_timeout 1800000
+  # The emulator's datagrams reach this host's loopback from its own sockets: what arrives at, and leaves, the view's port.
+  sudo -n tcpdump -i lo -n -tt -l udp port "$VIEW_PORT" >"$OUT/host/udp.txt" 2>"$OUT/host/tcpdump.log" &
+  sleep 2
+  for round in $(seq "$ROUNDS"); do
+    order=$(python3 -c 'import random, sys; v = sys.argv[2:]; random.Random(sys.argv[1]).shuffle(v); print(*v)' "hidden-$round" home screen-off home-owed screen-off-owed)
+    echo "round $round: $order"
+    for name in $order; do visit "$round" "$name" "$([[ $name != *-owed ]] || echo '&owed=1')"; done
+  done
+elif [[ -n ${VISITS:-} ]]; then
   for round in $(seq "$ROUNDS"); do
     order=$(python3 -c 'import random, sys; v = sys.argv[2:]; random.Random(sys.argv[1]).shuffle(v); print(*v)' "restart-$round" $VISITS)
     echo "round $round: $order"
@@ -221,5 +263,11 @@ else
 fi
 cp "$SITE/index.diff" "$SITE.files" "$OUT/" 2>/dev/null || true
 status=0
+if [[ -n ${HIDDEN:-} ]]; then
+  sudo -n pkill -INT -x tcpdump || true
+  sleep 1
+  python3 -I "$HERE/../whole/hidden.py" "$OUT" || status=$?
+  exit "$status"
+fi
 python3 -I "$HERE/../whole/verdict.py" "$OUT" || status=$?
 exit "$status"

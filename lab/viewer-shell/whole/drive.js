@@ -121,6 +121,11 @@ async function mark(name, record) {
 if (q.get("drive") === "1" && q.has("refused")) {
   await sleep(REFUSED_MS);
   app({ mark: "refused" });
+} else if (q.get("drive") === "1" && q.has("owed")) {
+  // Sent away while the fill owes frames: the host stops the view's server at the first frame; back, the fill's end.
+  if (await until(() => /received [1-9]/.test($("status").textContent), 120_000)) app({ mark: "filling" });
+  await mark("before", { owed: true });
+  globalThis.wholeReturn = async () => mark("return", { fill: await filled() });
 } else if (q.get("drive") === "1") {
   // The network change's and the server's end's visits: the host is told once the first frame has landed, and turns Wi-Fi off
   // or ends the view's server.
