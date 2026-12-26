@@ -1,0 +1,26 @@
+[2m2026-12-26T15:01:28.278912Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m QUIC endpoint: [::] dual-stack bind failed; trying the next [3merr[0m[2m=[0mAddress family not supported by protocol (os error 97)
+[2m2026-12-26T15:01:28.279157Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m WebSocket listener (TCP): [::] dual-stack bind failed; trying the next [3merr[0m[2m=[0mAddress family not supported by protocol (os error 97)
+wt_url=https://127.0.0.1:30203/
+ws_url=wss://127.0.0.1:30203/
+cert_sha256=100a906474214570eac1b6a078583ca617d82c190d89c44f7037abd8822379c6
+series=/tmp/pagewhole.rwvpGY/relay/relay.sbnd
+frames=64
+read_fast_path=preadv2
+read_ring=available
+bind=0.0.0.0 (IPv4 fallback: no dual-stack)
+transport=congestion=bbr
+telemetry=absent
+[2m2026-12-26T15:01:28.279480Z[0m [32m INFO[0m [2mseries_server::transport::banner[0m[2m:[0m series-server ready (Media-complete) [3mwt_url[0m[2m=[0mhttps://127.0.0.1:30203/ [3mseries[0m[2m=[0m/tmp/pagewhole.rwvpGY/relay/relay.sbnd
+[2m2026-12-26T15:01:31.630281Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session path [3mmtu[0m[2m=[0m1452 [3mrtt_us[0m[2m=[0m485 [3mcwnd[0m[2m=[0m247162 [3msent[0m[2m=[0m12 [3mlost[0m[2m=[0m0 [3mcongestion_events[0m[2m=[0m0 [3mdatagrams_tx[0m[2m=[0m12 [3msendmsg[0m[2m=[0m12
+[2m2026-12-26T15:01:31.630364Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session closed by peer [3merr[0m[2m=[0maccept control bidi: closed by peer: done (code 0)
+[2m2026-12-26T15:02:11.979781Z[0m [32m INFO[0m [2mseries_server::transport::pipeline[0m[2m:[0m session reads [3mhits[0m[2m=[0m65 [3mmisses[0m[2m=[0m0 [3mmiss_rate[0m[2m=[0m0.0 [3mfill_hits[0m[2m=[0m64 [3mfill_misses[0m[2m=[0m0 [3mtile_hits[0m[2m=[0m1 [3mtile_misses[0m[2m=[0m0 [3mnamed[0m[2m=[0m2 [3min_flight[0m[2m=[0m0 [3mring[0m[2m=[0mfalse [3mfills[0m[2m=[0m1
+[2m2026-12-26T15:02:11.979811Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session path [3mmtu[0m[2m=[0m1452 [3mrtt_us[0m[2m=[0m335 [3mcwnd[0m[2m=[0m4857573 [3msent[0m[2m=[0m12059 [3mlost[0m[2m=[0m0 [3mcongestion_events[0m[2m=[0m0 [3mdatagrams_tx[0m[2m=[0m12059 [3msendmsg[0m[2m=[0m2985
+[2m2026-12-26T15:02:11.979820Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session closed by peer [3merr[0m[2m=[0mconnection lost: closed by peer: done (code 0)
+[2m2026-12-26T15:02:42.423638Z[0m [32m INFO[0m [2mseries_server::transport::pipeline[0m[2m:[0m session reads [3mhits[0m[2m=[0m64 [3mmisses[0m[2m=[0m0 [3mmiss_rate[0m[2m=[0m0.0 [3mfill_hits[0m[2m=[0m64 [3mfill_misses[0m[2m=[0m0 [3mtile_hits[0m[2m=[0m0 [3mtile_misses[0m[2m=[0m0 [3mnamed[0m[2m=[0m2 [3min_flight[0m[2m=[0m0 [3mring[0m[2m=[0mfalse [3mfills[0m[2m=[0m1
+[2m2026-12-26T15:02:42.423681Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session path [3mmtu[0m[2m=[0m1452 [3mrtt_us[0m[2m=[0m416 [3mcwnd[0m[2m=[0m3190133 [3msent[0m[2m=[0m11839 [3mlost[0m[2m=[0m0 [3mcongestion_events[0m[2m=[0m0 [3mdatagrams_tx[0m[2m=[0m11838 [3msendmsg[0m[2m=[0m3164
+[2m2026-12-26T15:02:42.423714Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mconnection lost: timed out
+[2m2026-12-26T15:02:58.676615Z[0m [32m INFO[0m [2mseries_server::transport::pipeline[0m[2m:[0m session reads [3mhits[0m[2m=[0m64 [3mmisses[0m[2m=[0m0 [3mmiss_rate[0m[2m=[0m0.0 [3mfill_hits[0m[2m=[0m64 [3mfill_misses[0m[2m=[0m0 [3mtile_hits[0m[2m=[0m0 [3mtile_misses[0m[2m=[0m0 [3mnamed[0m[2m=[0m2 [3min_flight[0m[2m=[0m0 [3mring[0m[2m=[0mfalse [3mfills[0m[2m=[0m1
+[2m2026-12-26T15:02:59.829992Z[0m [32m INFO[0m [2mseries_server::transport::pipeline[0m[2m:[0m session reads [3mhits[0m[2m=[0m64 [3mmisses[0m[2m=[0m0 [3mmiss_rate[0m[2m=[0m0.0 [3mfill_hits[0m[2m=[0m64 [3mfill_misses[0m[2m=[0m0 [3mtile_hits[0m[2m=[0m0 [3mtile_misses[0m[2m=[0m0 [3mnamed[0m[2m=[0m2 [3min_flight[0m[2m=[0m0 [3mring[0m[2m=[0mfalse [3mfills[0m[2m=[0m1
+[2m2026-12-26T15:03:00.076486Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: aborted by peer: the cryptographic handshake failed: error 48: invalid peer certificate: UnknownIssuer
+[2m2026-12-26T15:03:00.077097Z[0m [33m WARN[0m [2mseries_server::transport::websocket[0m[2m:[0m WebSocket session ended [3merr[0m[2m=[0mTLS handshake: received fatal alert: UnknownCA
+[2m2026-12-26T15:03:00.095474Z[0m [32m INFO[0m [2mseries_server[0m[2m:[0m shutdown signal received
