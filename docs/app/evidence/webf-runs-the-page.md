@@ -20,8 +20,11 @@ Labels: **read** (a source line or a licence, quoted), **derived** (from what is
   P7 and P8, and P10 do not run; our decoders, our painter and our transport would all be native.
 * **Even the screens do not run unchanged.** WebF's Flutter side dispatches touch events, not pointer events, and has
   no `setPointerCapture`; it has no `<input type="range">`; `env(safe-area-inset-*)` and `@starting-style` are parsed
-  but not applied (*read*, §2). `viewer/viewer.js` calls `crypto.randomUUID()` when it loads (`viewer.js:96`), so the
-  viewer's entry module stops at its first line of work (*derived*).
+  but not applied (*read*, §2); `URL.canParse`, `replaceChildren` and `insertCell` are absent. The viewer's entry
+  module throws a `ReferenceError` at `viewer.js:59`, `View.boot()`, whose `new Worker` (`view/view.js:25`) finds no
+  `Worker`; a dialling link is refused one step earlier, at `:56`, where `URL.canParse` is missing (`dial-link.js:64`)
+  (*derived*). (*Corrected 2026-12-26*: this said the first throw was `crypto.randomUUID()` at `viewer.js:96`; line 59
+  runs first.)
 * **A Flutter texture can sit in its DOM** as a custom element whose rendering is a Flutter widget (`WidgetElement`,
   *read*). So our Rust painter can draw into a Flutter `Texture` placed among WebF's elements (*theory*: Flutter's
   texture registry, not read here). That is route B's form with a second engine to ship.
@@ -32,7 +35,7 @@ Labels: **read** (a source line or a licence, quoted), **derived** (from what is
   subscribers (*read*, §3). Our repository is MIT; an app shipping WebF is conveyed under GPL-3.0 with its source, or
   under WebF's commercial agreement (*derived*; not legal advice).
 * **Verdict** (*derived*): **runs the screens, and a texture sits in its DOM** — but the screens need porting
-  (pointer events, the range input, the safe-area insets, `crypto`) and everything under them is native. **It ranks
+  (pointer events, the range input, the safe-area insets, `URL.canParse`, `replaceChildren`, `crypto`) and everything under them is native. **It ranks
   below route B in the web view**, where every one of those runs as it is (`features-by-route.md` §1), and adds a
   second engine and a licence change for what the web view gives free.
 
@@ -42,11 +45,14 @@ Labels: **read** (a source line or a licence, quoted), **derived** (from what is
 28.5 MB): its Dart (332 files: the DOM, CSS, layout, gestures, modules), `include/webf_bridge.h`, and its C++ bridge
 and QuickJS **as compiled binaries** (`android/jniLibs/<abi>/libwebf.so`, `ios/Frameworks/webf_bridge.xcframework`,
 `quickjs.xcframework`). The bridge's C++ source is not in the package, and the GitHub repository was not reachable from
-this session; so the bridge's JavaScript globals are read from the binaries' strings.
+this session; so the bridge's JavaScript globals are read from the binaries' strings. The cells are the open package's:
+WebF's README lists, under its Enterprise License, "Additional features - Access to enterprise-only features and early
+releases", not read.
 
 **Method for the bridge** (*derived*). QuickJS binds a global or a class by its name as a string, so a name the bridge
-defines is in its binary. Every capitalised name in `libwebf.so` (arm64) was listed (397) and each ask's name searched
-in it and in the iOS `webf_bridge` and `quickjs` binaries. **Checked**: names WebF documents are found (`ResizeObserver`,
+defines is in its binary. Each ask's name was searched as a whole word in `strings -n 3` of `libwebf.so` (arm64) and of
+the iOS `webf_bridge` and `quickjs` binaries. (*Corrected 2026-12-26*: this said 397 capitalised names were listed, by
+no stated rule; the strings that are one capitalised word, `^[A-Z][A-Za-z0-9]+$`, number 2 756 in `libwebf.so`.) **Checked**: names WebF documents are found (`ResizeObserver`,
 `MessageChannel`, `CanvasRenderingContext2D`, `WebSocket`, `localStorage`, `matchMedia`, `structuredClone`,
 `TextDecoder`, `setTimeout`, `requestAnimationFrame`, `SharedArrayBuffer`); `Promise` and `ArrayBuffer` in QuickJS. An
 absence means no such string in the binary: a name built at run time would escape it, which no other evidence suggests.
@@ -63,8 +69,8 @@ searched in both).
 | P3 | WebAssembly SIMD | **none** | no `WebAssembly` in the bridge or QuickJS, either phone |
 | P4 | `VideoDecoder` | **none** | no `VideoDecoder`, no `EncodedVideoChunk` |
 | P5 | WebGL2 on an `OffscreenCanvas` | **none**; Canvas 2D on the page | no `WebGL2`, no `OffscreenCanvas`; `CanvasRenderingContext2D`, `Path2D`, `ImageBitmap` present; `html/canvas/` holds 2D only; the three `webglcontext*` strings are event names |
-| P6 | HTML, CSS, pointer events, `requestAnimationFrame`, `ResizeObserver` | **part** | `ResizeObserver`, `requestAnimationFrame` present. `writing-mode`'s values parsed (`css/render_style.dart:4423`) but no `type="range"` input: the input types handled are text, password, number, date, time, email, search, tel, url, radio, checkbox, buttons (`html/form/base_input.dart`). `env(` kept as a token (`css/style_declaration.dart:736`), `SAFE_AREA_INSET_*` defined (`css/keywords.dart:239`) and used nowhere: not applied. `starting-style` in the bridge's parser, nowhere in the Dart style engine: not applied. Events dispatched from Flutter: `touch*`, `click`, `tap`, `pan*`, `scale*`, `longpress` (`dom/event.dart`, `gesture/`); no `pointerdown` dispatched, no `setPointerCapture` |
-| P7 | `fetch`, `WebTransport`, `WebSocket`, `sendBeacon` | **`fetch` and `WebSocket` only** | `Fetch`, `Request`, `Response`, `XMLHttpRequest`, `WebSocket` present; the socket sends strings only: `void send(String? id, String? message)` (`module/websocket.dart:93`); binary receive not read; no `WebTransport`, no `sendBeacon`, no `keepalive` |
+| P6 | HTML, CSS, pointer events, `requestAnimationFrame`, `ResizeObserver` | **part** | `ResizeObserver`, `requestAnimationFrame` present. `writing-mode`'s values parsed (`css/render_style.dart:4423`) but no `type="range"` input: the input types handled are text, password, number, date, time, email, search, tel, url, radio, checkbox, buttons (`html/form/base_input.dart`). `env(` kept as a token (`css/style_declaration.dart:736`), `SAFE_AREA_INSET_*` defined (`css/keywords.dart:239`) and used nowhere: not applied. `starting-style` in the bridge's parser, nowhere in the Dart style engine: not applied. Events dispatched from Flutter: `touch*`, `click`, `tap`, `pan*`, `scale*`, `longpress` (`dom/event.dart`, `gesture/`); no `pointerdown` dispatched, no `setPointerCapture`. The bridge holds a `PointerEvent` class and `pointerdown`, `onpointerdown` strings: a script can make one, none arrives from Flutter; a translation in the bridge is not read |
+| P7 | `fetch`, `WebTransport`, `WebSocket`, `sendBeacon` | **`fetch` and `WebSocket` only** | `Fetch`, `Request`, `Response`, `XMLHttpRequest`, `WebSocket` present; the socket sends strings only: `void send(String? id, String? message)` (`module/websocket.dart:94`); binary receive not read; no `WebTransport`, no `sendBeacon`, no `keepalive` |
 | P8 | private files, `localStorage`, IndexedDB | **`localStorage` only** | `LocalStorage`, `SessionStorage`, `AsyncStorage` present; no `getDirectory`, no `StorageManager`, no `indexedDB` |
 | P9 | visibility, `pagehide`, `freeze`/`resume`, `online`, `navigator.connection` | **visibility; the rest not dispatched** | `document.dispatchEvent(Event('visibilitychange'))` (`dom/document.dart:599`); `pagehide`, `online`, `freeze` appear as handler names only; no `connection` property |
 | P10 | `crypto.subtle.digest`, a secure context | **none** | no `crypto`, no `getRandomValues`, no `randomUUID`, no `isSecureContext` in either bridge |
@@ -96,6 +102,12 @@ to the texture.
 >
 > This exception does not invalidate any other reason why a work based on this license might be covered by the GNU GPL
 > version 3.
+>
+> This exception is an additional permission under section 7 of the GNU General Public License, version 3 ("GPLv3").
+>
+> For any parts of the software not explicitly covered by this exception, the terms of the GPL v3 continue to apply.
+>
+> END OF THE OPENWEBF ENTERPRISE EXCEPTION
 
 Its `README.md` § License: "Applications using WebF must comply with GPL-3.0 terms (open source your application
 code)", and its table: "Apps distributed via app stores | Enterprise License | Required unless app is open source".
@@ -106,18 +118,21 @@ not read: not claimed either way.
 
 ## 4. What of `client/` runs unchanged
 
-By file, at the code lines of [`engine-without-web-view/by-file.md`](engine-without-web-view/by-file.md) (`230602b40`,
-its counting rule), against §2's table (*derived*; the trial checks each).
+By file, at the code lines of [`engine-without-web-view/by-file.md`](engine-without-web-view/by-file.md) (the client at
+`230602b40`, its counting rule), against §2's table (*derived*; the trial checks each). A file counts only whole.
 
 | | files | code lines |
 | --- | --- | ---: |
 | **runs: no page API** | `view/store.js`; `decode/` `av1-payload.js`, `av1-frame.js`, `av1-probe.js`, `depth-cut.js`; `paint/` `voi.js`, `reference.js`; `transport/wasm/session-adapter.js`; `viewer/` `pair.js`, `slider.js` (its logic; the range element is missing) | 467 |
-| **runs: host globals WebF gives** | `view/clock.js`, `decode/frame-buffer.js`, `viewer/dial-link.js`, `transport/ts/wire.ts` | 117 |
+| **runs: host globals WebF gives** | `view/clock.js`, `decode/frame-buffer.js`, `transport/ts/wire.ts` | 67 |
 | **runs: imports a module that would fail, only from its lab hook** | `view/controller.js` (`wasm-glue.js` from `ledger()` only) | 425 |
-| **runs, by its APIs (theory)** | `view/presets.js` (`localStorage`); `viewer/list.js` (`fetch`, `history`, `localStorage`, `location`); `viewer/strip.js` (Canvas 2D, `ResizeObserver`, `requestAnimationFrame`); `viewer/fullscreen.js` (hides its button: `fullscreenEnabled` absent) | 245 |
-| **fails** | `viewer/viewer.js` (`crypto.randomUUID()` at load; pointer events), `viewer/touch.js` (pointer events, `setPointerCapture`), `viewer/screen.js` (`pointerdown`), `viewer/telemetry.js` (`sendBeacon`), `viewer/head.js` (it would take the WebSocket, which sends strings only: binary receive not read); `view/view.js`, `view/view-worker.js`; `paint/` all workers; `decode/` `wasm-glue.js`, `xxh3.js`, `av1*.js` but the four above, `decoder.js`, `htj2k.js`; `transport/` the rest | — |
+| **runs, by its APIs (theory)** | `view/presets.js` (`localStorage`); `viewer/fullscreen.js` (hides its button: `fullscreenEnabled` absent) | 45 |
+| **fails** | `viewer/viewer.js` (`new Worker` at load, `view/view.js:25`; `crypto.randomUUID()`; pointer events), `viewer/dial-link.js` (`URL.canParse`, `:64`), `viewer/list.js` (`URL.canParse` at its load, `:90`, so the list never draws; `replaceChildren`, `insertCell`, `:109-113`), `viewer/strip.js` (`replaceChildren`, `:64`), `viewer/touch.js` (pointer events, `setPointerCapture`), `viewer/screen.js` (`pointerdown`), `viewer/telemetry.js` (`sendBeacon`), `viewer/head.js` (it would take the WebSocket, which sends strings only: binary receive not read); `view/view.js`, `view/view-worker.js`; `paint/` all workers; `decode/` `wasm-glue.js`, `xxh3.js`, `av1*.js` but the four above, `decoder.js`, `htj2k.js`; `transport/` the rest | — |
 
-So 1 009 code lines run by their source (the first three rows), 1 254 if the fourth's theory holds (*derived*). The
+So 959 code lines run by their source (the first three rows), 1 004 if the fourth's theory holds (*derived*); with the
+client at `3a6d489ce` (`scan.py` rerun: `pair.js` 52, `controller.js` 424, `dial-link.js` 51), 965 and 1 010.
+(*Corrected 2026-12-26*: this said 1 009 and 1 254, counting `dial-link.js`, `list.js` and `strip.js` as running; each
+calls a name absent from both binaries.) The
 telemetry files are not counted: they are neither the planner nor the screens.
 
 ## 5. The trial's cases
@@ -127,7 +142,9 @@ Android emulator and the iOS simulator. Each prediction (*derived*, §2) and wha
 
 | case | predicted | reversed if |
 | --- | --- | --- |
-| the viewer's modules load | `viewer.js` throws `ReferenceError` on `crypto` at line 96; the modules it imports load first | the page opens a study |
+| the viewer's modules load | with a link that does not dial, `viewer.js` throws `ReferenceError` on `Worker` at line 59; the modules it imports load first | the page opens a study, or the throw is elsewhere |
+| `typeof URL.canParse`, `"replaceChildren" in Element.prototype`, `"insertCell" in HTMLTableRowElement.prototype` | `"undefined"`, `false`, `false` | any is present |
+| the study list, `client/viewer/list.html` | not drawn: its load throws on `URL.canParse` | the list's rows show |
 | `typeof Worker`, `typeof WebAssembly`, `typeof OffscreenCanvas`, `typeof WebTransport`, `typeof VideoDecoder` | each `"undefined"` | any is defined |
 | a WebGL2 context | `canvas.getContext("webgl2")` gives `null` | a context |
 | the slice slider | `<input type="range">` drawn as a text field, no `writing-mode` turn | a slider shows and drags |
@@ -144,7 +161,9 @@ JavaScript and has `fetch`, WebSockets and local storage. But it has none of the
 on: no background workers, no WebAssembly (so none of our decoders), no WebGL (so not our painter), no video decoder,
 no WebTransport, no private files and no `crypto`. Even our screens would need work: it sends touch events, not the
 pointer events our gestures use, has no slider input, and ignores the notch's safe-area insets. Our viewer's main
-module would stop when it loads, at its first use of `crypto`. It can place a Flutter view among its elements, so our
+module would stop when it loads, where it starts its background worker; and three of our screen files, among them the
+study list, call browser functions WebF lacks, so they fail too and only about 960 of our client's lines would run as
+they are (I first said `crypto` and about 1 000 to 1 250 lines: both were wrong). It can place a Flutter view among its elements, so our
 Rust painter could draw there, which is the "native painter under our screens" shape. But a plain web view already
 runs every one of those features as it is, with no second engine, while WebF's free licence is the GPL, which would
 make the app's whole source GPL unless we pay for its commercial terms. So WebF ranks below keeping our page in the
