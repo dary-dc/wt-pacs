@@ -93,6 +93,10 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | IPHONE-MEMORY-DOORS-FIX-REVIEW | 12-26 03:05 | IPHONE-MEMORY-DOORS-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
 | RECONNECT-MOVE-BY-CASE (the app-routes session, 12-26: reconnecting against moving the connection through every kind of change, after the fix) | 12-26 04:10 | RECONNECT-KEEPS-DEAD-WIFI-REVIEW done | `docs/native/evidence/reconnect-after-a-loss.md` on `claude/reconnect-move-by-case` from the branch that review keeps; a CI run; a draft PR into it | 12-29 12:00 |
 | RECONNECT-MOVE-BY-CASE-REVIEW | 12-26 04:10 | RECONNECT-MOVE-BY-CASE done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
+| QUIET-WIFI-PAGE-KEEPS-ASKS (RECONNECT-MOVE-BY-CASE, 12-26: at a silent Wi-Fi with mobile data up, the page fails its owed frames after six re-dials) | 12-26 08:00 | — | `claude/quiet-wifi-page-keeps-asks` from `claude/release-v0`: `client/transport/downloader.js` and its test; the page arm's silent cell rerun; a draft PR into it | 12-29 12:00 |
+| QUIET-WIFI-PAGE-KEEPS-ASKS-REVIEW | 12-26 08:00 | QUIET-WIFI-PAGE-KEEPS-ASKS done | blind, §Reviews; not merged | 12-29 23:00 |
+| QUIET-WIFI-SWITCH-CLIENT-REDIAL (RECONNECT-MOVE-BY-CASE, 12-26: `lab/switch-client` neither re-dials nor ends once quinn's idle timeout closes its connection in a fill) | 12-26 08:00 | — | `claude/quiet-wifi-switch-client-redial` from `claude/reconnect-move-by-case`: `lab/switch-client` and its test; the Rust arms' silent cell rerun; a draft PR into it | 12-29 12:00 |
+| QUIET-WIFI-SWITCH-CLIENT-REDIAL-REVIEW | 12-26 08:00 | QUIET-WIFI-SWITCH-CLIENT-REDIAL done | blind, §Reviews; not merged | 12-29 23:00 |
 | PAGE-WHOLE-ANDROID-TRIAL (the app-routes session, 12-26: the smallest app that keeps the page whole, built once as a lab trial on Android) | 12-26 04:10 | PAGE-KEPT-WHOLE-FIX-REVIEW done | `lab/` on `claude/page-whole-android` from `claude/page-kept-whole`; a CI job on the emulator, one evidence page; a draft PR into it | 12-29 12:00 |
 | PAGE-WHOLE-ANDROID-TRIAL-REVIEW | 12-26 04:10 | PAGE-WHOLE-ANDROID-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | PAGE-WHOLE-ANDROID-TRIAL-FIX (appended by PAGE-WHOLE-ANDROID-TRIAL-REVIEW, 12-26: B1, the keyed relay refuses the iOS shell's scheme link; M1, the design's line not moved) | 12-26 07:10 | — | `claude/page-whole-android`, commits on PR 966, by `docs/queue/PAGE-WHOLE-ANDROID-TRIAL-REVIEW/findings.md` B1, M1, m1, m2; one macOS run | 12-29 12:00 |
@@ -11049,6 +11053,22 @@ As §Reviews; also check each quoted line at its source.
 ### RECONNECT-MOVE-BY-CASE-REVIEW
 
 As §Reviews; also check that the page's arm holds PAGE-DIALS-AT-CHANGE's change, and that rounds are interleaved.
+
+### QUIET-WIFI-PAGE-KEEPS-ASKS (appended by RECONNECT-MOVE-BY-CASE, 2026-12-26)
+
+*Found:* `docs/native/evidence/reconnect-after-a-loss.md` §9 on `claude/reconnect-move-by-case` (run 51906920666, `silent`): Wi-Fi drops every packet for 20 s and the system says nothing, with mobile data up. The page re-dialled six times about a second apart, each time to the silent Wi-Fi, still the web view's default ("Opening handshake failed"). Then it failed every frame owed, "the session was lost and could not be re-dialled". 17 of 28 tries lost frames or did not finish in 120 s, and the frames never came after Wi-Fi returned. *Decides:* | the page ends every such fill and read once a network carries again | the fix merges | ; | it does not | the line that stops it |. *Plan, simplest first.* (1) When the tries are spent, the asks stay owed instead of failing. The next network event (`online`, a `change`, the `networkArrived` path already there) or the next ask dials again. This removes the failure path for owed asks. (2) Keep dialling past the tries at a bounded backoff (dialMs, its cap). Choose the one with less code. Say what a reader then sees on a network that is truly dead, and which deadline still ends a wait. A test on the fake transport: dials fail for 15 s and then succeed, and every owed frame arrives. It fails today. The mutant is the failure path restored. Rerun the page arm of `lab/reconnect-by-case`'s `silent` kind, the release against the fix, interleaved, 15 rounds (its `page-dials-on-release.patch` re-made on the new base if it does not apply). Say by reading whether `client/native/src/redial.rs` (`TRIES` 6, the same deadlines) fails its asks the same way, and if it does, fix it in the same form. Emulator only: behaviour, no phone time.
+
+### QUIET-WIFI-PAGE-KEEPS-ASKS-REVIEW
+
+As §Reviews; also check the test fails with the failure path restored, and that the rerun's arms are interleaved.
+
+### QUIET-WIFI-SWITCH-CLIENT-REDIAL (appended by RECONNECT-MOVE-BY-CASE, 2026-12-26)
+
+*Found:* the same §9, `silent`, in a fill. Both Rust arms (reconnect 5 of 13, move 1 of 13) show the same rows. The drop ends at 20 s, the connection does not resume, and quinn's idle timeout closes it 30 s after its last packet (`closed conn=0 timed out`, `broken … connection lost` at 33 s). Then the client neither re-dials nor ends, until its 120 s limit. On demand it never happened: each new ask restarts the connection. The phone sitting's `D1` is this client. *Decides:* | after a close with frames owed the client re-dials and ends the fill | the fix merges and B3's `D1` runs on it | ; | it does not | the line that stops it |. *Plan, simplest first.* (1) A connection closed with frames owed is a loss whatever the network says: re-dial on the default network and ask every owed frame there. That is `client/native/src/redial.rs`'s rule ("the session's end"), and the move has no path to move to then, so it re-dials too. (2) A keep-alive below the server's probe backoff, so that the connection resumes when the drop ends. First read quinn's PTO backoff, and whether it explains why 10 s with a live path did not resume the connection (theory until read). Choose the one with less code and say what (2) would cost in packets an hour. A test on the loopback relay: its path dark for 20 s in a fill, no network word, the idle timeout shortened. It fails today. The mutant is the rule taken out. Rerun the Rust arms of `lab/reconnect-by-case`'s `silent` kind, 15 rounds, interleaved. Emulator only.
+
+### QUIET-WIFI-SWITCH-CLIENT-REDIAL-REVIEW
+
+As §Reviews; also check the test fails with the rule taken out, and that a close with nothing owed does not dial.
 
 ### LINKS-PHONE-KIT
 
