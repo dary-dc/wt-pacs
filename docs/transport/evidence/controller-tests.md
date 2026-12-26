@@ -65,6 +65,13 @@ compared between arms interleaved on this machine only; none is a phone's.
 denominator of bytes ÷ needed was the view series' whole `.sbnd`; the view fills a window of frames (10 to 16 here), not
 the series, so it is the frames received; the deep-buffer theory's fill size follows. Nothing else changed.*
 
+*Amended 2026-12-26 after the counted run, before the control cell ran (a review's finding): K01 `C`, K01 `B` and K1 `B`
+fill at the same 37–38 Mbit/s (D, received bytes × 8 ÷ fill). **K0**, one control cell: 103 Mbit/s, 13 ms one way,
+`--queue-ms 725`, no loss, cell F, both arms, six rounds in `run.mjs`'s order (`LINKS=K0`), on a fresh 4-core container
+of the same kind (not the run's own). Prediction: both arms' median fill sits at 30–46 Mbit/s (38 ± 20 %): that rate is
+the host's ceiling, and K2's 0.1 % tie and `B` at 1 % are read as bounds at it. Refuted by a median above 46 Mbit/s: the
+ceiling was then the loss, not the host.*
+
 ## Predictions, and what refutes each
 
 From the decision's §6, as written there; figures scaled to this series where they are a rate.

@@ -33,13 +33,14 @@ const LINKS = {
   R1: trace("W3", 95000), R1D: trace("W3", 689000), R2: trace("W4", 92500), R2D: trace("W4", 671000),
   R1I: [...trace("W3", 95000), ...PROMOTE], R2I: [...trace("W4", 92500), ...PROMOTE],
   DEEP18: ["--delay-ms", "23", "--rate-kbit", "18000", "--queue-ms", "800"],
+  K0: ["--delay-ms", "13", "--rate-kbit", "103000", "--queue-ms", "725"],
   K01: ["--delay-ms", "13", "--rate-kbit", "103000", "--queue-ms", "725", "--loss", "0.1"],
   K1: ["--delay-ms", "13", "--rate-kbit", "103000", "--queue-ms", "725", "--loss", "1"],
 };
 // J: a jump to the last frame 300 ms after frame 0 is shown, then the fill. P: the fill, a 12 s pause, the exact frame.
 const CELLS = { J: { to: "last", afterMs: 300 }, F: {}, P: { pauseMs: PAUSE_MS } };
 // Which cells each link runs: the plan of §Protocol.
-const PLAN = { R1: "J", R2: "J", R1D: "J", R2D: "J", DEEP18: "J", R1I: "P", R2I: "P", K01: "F", K1: "F" };
+const PLAN = { R1: "J", R2: "J", R1D: "J", R2D: "J", DEEP18: "J", R1I: "P", R2I: "P", K01: "F", K1: "F", K0: "F" };
 const SERVER = path.join(TREE, "target/release/series-server");
 const ARMS = {
   C: [SERVER, ["--congestion", "cubic-restart"], 4433], B: [SERVER, ["--congestion", "bbr"], 4443],
@@ -189,7 +190,7 @@ for (let k = FIRST; k < FIRST + RUNS; k++) {
       const row = { round: k, prev, seed, t: new Date().toISOString(), ...(await visit(arm, link, PLAN[link], seed)) };
       appendFileSync(OUT, JSON.stringify(row) + "\n");
       const q = row.link_tally;
-      process.stderr.write(`${k} ${link} ${PLAN[link]} ${arm}: jump ${row.jumpMs?.toFixed?.(0)} fill ${row.fillMs?.toFixed?.(0)} pause ${row.afterPauseMs?.toFixed?.(0)} sent/needed ${q && row.arrivals ? (q.sentBytes / row.arrivals.bytes).toFixed(2) : "?"} q99 ${q?.queueP99Ms} ${row.void ? "VOID " : ""}${row.error ?? ""}\n`);
+      process.stderr.write(`${k} ${link} ${PLAN[link]} ${arm}: jump ${row.jumpMs?.toFixed?.(0)} fill ${row.fillMs?.toFixed?.(0)} pause ${row.afterPauseMs?.toFixed?.(0)} sent/received ${q && row.arrivals ? (q.sentBytes / row.arrivals.bytes).toFixed(2) : "?"} q99 ${q?.queueP99Ms} ${row.void ? "VOID " : ""}${row.error ?? ""}\n`);
       prev = arm;
     }
   }

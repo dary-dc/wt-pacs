@@ -1,7 +1,7 @@
 """The controller tests' rows as medians per link and arm, and each registered prediction's verdict.
 docs/transport/evidence/controller-tests.md §Predictions.
 
-    python3 lab/controller-tests/summary.py lab/controller-tests/rows-2026-12-26.jsonl
+    python3 lab/controller-tests/summary.py lab/controller-tests/rows-2026-12-26.jsonl [more rows ...]
 """
 import json
 import statistics
@@ -31,7 +31,7 @@ def extra_frames(r):
 def medians(rows):
     out = {}
     for r in counted(rows):
-        cell = out.setdefault((r["link"], r["arm"]), {"n": 0, "jump": [], "fill": [], "pause": [], "ratio": [], "q50": [], "q99": [], "received": [], "extra": []})
+        cell = out.setdefault((r["link"], r["arm"]), {"n": 0, "jump": [], "fill": [], "pause": [], "ratio": [], "q50": [], "q99": [], "received": [], "extra": [], "mbit": []})
         cell["n"] += 1
         for key, field in (("jump", "jumpMs"), ("fill", "fillMs"), ("pause", "afterPauseMs")):
             if r.get(field) is not None:
@@ -41,6 +41,7 @@ def medians(rows):
         cell["q99"].append(r["link_tally"]["queueP99Ms"])
         cell["received"].append(r["arrivals"]["bytes"])
         cell["extra"].append(extra_frames(r))
+        cell["mbit"].append(r["arrivals"]["bytes"] * 8 / r["fillMs"] / 1000)
     return {k: {f: (statistics.median(v) if isinstance(v, list) and v else v) for f, v in c.items()} for k, c in out.items()}
 
 
@@ -68,17 +69,17 @@ def verdicts(m):
     return out
 
 
-def main(path):
-    rows = [json.loads(line) for line in open(path)]
+def main(paths):
+    rows = [json.loads(line) for path in paths for line in open(path)]
     m = medians(rows)
     print(f"{len(rows)} rows, {len(counted(rows))} counted; left out: "
           + ", ".join(f"{r['round']} {r['link']} {r['arm']} {r.get('error') or 'VOID'}" for r in rows if r not in counted(rows)))
-    print("link arm n | jump fill pause ms | sent/needed | queue p50 p99 ms | received MB | frames beyond the needed")
+    print("link arm n | jump fill pause ms | sent/needed | queue p50 p99 ms | received MB | frames beyond the needed | fill Mbit/s")
     for (link, arm), c in sorted(m.items()):
         f = lambda x: "-" if x == [] else f"{x:.0f}"
-        print(f"{link} {arm} {c['n']} | {f(c['jump'])} {f(c['fill'])} {f(c['pause'])} | {c['ratio']:.3f} | {c['q50']:.0f} {c['q99']:.0f} | {c['received'] / 1e6:.2f} | {c['extra']:g}")
+        print(f"{link} {arm} {c['n']} | {f(c['jump'])} {f(c['fill'])} {f(c['pause'])} | {c['ratio']:.3f} | {c['q50']:.0f} {c['q99']:.0f} | {c['received'] / 1e6:.2f} | {c['extra']:g} | {c['mbit']:.1f}")
     print("\n".join(verdicts(m)))
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1:])
