@@ -75,6 +75,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | DEFECT-HUNT-SERVER-2-REVIEW | 12-26 18:30 | DEFECT-HUNT-SERVER-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
 | EXACT-WRITES-BOUNDED (appended by DEFECT-HUNT-SERVER-2-REVIEW, 12-26: S4 with F1) | 12-26 19:30 | — | `claude/exact-writes-bounded` from `claude/defect-hunt-server-2` `98d3f47c7`; a draft PR into `claude/release-gather-13` | 12-28 12:00 |
 | EXACT-WRITES-BOUNDED-REVIEW | 12-26 19:30 | EXACT-WRITES-BOUNDED done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
+| EXACT-WRITES-BOUNDED-FIX (appended by EXACT-WRITES-BOUNDED-REVIEW, 12-26: B1) | 12-26 20:40 | — | `claude/exact-writes-bounded`, on from `bf428ac6f`; PR #1026 | 12-28 20:00 |
+| EXACT-WRITES-BOUNDED-FIX-REVIEW | 12-26 20:40 | EXACT-WRITES-BOUNDED-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 12:00 |
 | ADMISSION-CROWDED-BY-SESSIONS (appended by DEFECT-HUNT-SERVER-2-REVIEW, 12-26: A1 with F2) | 12-26 19:30 | — | `claude/admission-crowded-by-sessions` from `claude/defect-hunt-server-2` `98d3f47c7`; a draft PR into `claude/release-gather-13` | 12-28 12:00 |
 | ADMISSION-CROWDED-BY-SESSIONS-REVIEW | 12-26 19:30 | ADMISSION-CROWDED-BY-SESSIONS done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
 | INGEST-DEFECTS-2-FIX (appended by DEFECT-HUNT-SERVER-2-REVIEW, 12-26: I5, I7, D1 with F3, I6, I8) | 12-26 19:30 | — | `claude/ingest-defects-2-fix` from `claude/defect-hunt-server-2` `98d3f47c7`; a draft PR into `claude/release-gather-13` | 12-28 20:00 |
@@ -12742,6 +12744,14 @@ Blind, §Reviews: an own search first, with other words, for a report or a fix i
 ### EXACT-WRITES-BOUNDED-REVIEW
 
 Blind, §Reviews: both tests rerun and their mutants redone, the bound counts exact writes alone, nothing else in `link.rs` changed. Ends "ready to merge: branch, commit" or fix rows.
+
+### EXACT-WRITES-BOUNDED-FIX (appended by EXACT-WRITES-BOUNDED-REVIEW, 2026-12-26: B1)
+
+*Plan.* From `docs/queue/EXACT-WRITES-BOUNDED-REVIEW/findings.md` B1. Decided: the bound stays at `ASKS_AHEAD` and counts exact writes alone (entries `≥ exact_from`); a view ask is never held by it. The fault: the bound is awaited in `Media::send` on the session's loop, so a view ask behind `ASKS_AHEAD` exact asks unacknowledged is not read. Options, simplest first: (a) the link says whether the exact band has room, and the planner, while it has none, serves view asks and fills from `in_hand` and holds exact asks there (the planner's own `ASKS_AHEAD` already bounds what it holds); (b) the session's loop awaits room for an exact ask in its select beside the control stream; (c) an exact ask past the bound declined on the wire and asked again by the client (a `docs/WIRE.md` change: only if (a) and (b) fail, and then propose before building). Ruled out: (a) if holding exact asks in hand reorders them or starves them once room returns; (b) if it needs a second owner of the link. Checked by: `docs/queue/EXACT-WRITES-BOUNDED-REVIEW/probe.rs` kept as a named test (9 and 64 exact asks), passing, seen failing on `bf428ac6f`; both tests of the branch and their mutants still as they were; the ten exact-file tests and the suite green; `scripts/gate.sh`. What it removes: the wait in `send`.
+
+### EXACT-WRITES-BOUNDED-FIX-REVIEW
+
+Blind, §Reviews: the probe rerun on the fix and on `bf428ac6f`, the three mutants redone (bound removed, the `acks.len()` form, the wait moved back into `send`), exact asks served in their order once room returns. Ends "ready to merge: branch, commit" or fix rows.
 
 ### ADMISSION-CROWDED-BY-SESSIONS (appended by DEFECT-HUNT-SERVER-2-REVIEW, 2026-12-26: A1 with F2)
 
