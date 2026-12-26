@@ -61,9 +61,47 @@ runtimes of two runners (`macos-26`; `xcode-27`, the label GitHub gives macOS 27
 The bytes: byte *i* of pattern A is (31·*i* + 7) mod 256, of B one more. A run is counted when every runtime reaches
 `done`; earlier runs are setup runs, listed with their commits.
 
-## Results
+## Results (*measured*, behaviour; times only between arms of one app on one runner)
 
-*Pending.*
+**Runs.** Setup runs, each listed with its rows under [`iphone-memory-doors/runs/`](iphone-memory-doors/runs/):
+51849326285 at `4e17596db` (iOS 26 only: the iOS 27 job hung to its limit and left no log), 51856917321 at `861414b91`
+(iOS 26; iOS 27 hung again), 51862470730 at `82c11a2bb` and the iOS 27 job of 51865418978 at `76922e98e` (iOS 27
+boots, then the app writes no row). **Counted, iOS 26:** run **51865418978** at **`76922e98e`**, the protocol at
+`12d9d110f`: iOS 26.2 and 26.5 simulators, iPhone 17, Xcode 26.6, macOS 26 runner. *Amended 2026-12-26 00:40, after
+the iOS 26 rows were seen:* a runner's job is counted on its own when every runtime of its major reaches `done`, since
+the two runners fail apart; the protocol said the run as a whole.
+
+| door | iOS 26.2 | iOS 26.5 | mutants (26.2, one round) |
+| --- | --- | --- | --- |
+| JavaScriptCore in the app: our 1 MiB without a copy | exact; the app's later write seen by script, and script's by the app | same | `native`: not exact |
+| JavaScriptCore: what it offers | `WebAssembly` and `Atomics`; no `Worker`, `fetch`, `document`, `setTimeout`, `queueMicrotask`, `TextEncoder`, `TextDecoder`, `crypto`, `SharedArrayBuffer`, `OffscreenCanvas`, `createImageBitmap`, `VideoDecoder`; the copier module runs exact (a simulator: its JIT is the Mac's, see limits) | same | — |
+| named buffer | not offered (`addBuffer:name:contentWorld:` does not answer) | same | — |
+| our worker sees `webkit` | no (`undefined`) | no | — |
+| a 1 MiB string posted to our worker, converted there | exact | exact | — |
+| file door: the app opens the panel and answers it | the panel asked, the file handed (1 MiB) | same | — |
+| file: read on the main thread, in the worker (`FileReaderSync`, `arrayBuffer`) | exact, exact, exact | same | `native`: none exact |
+| file: after the app rewrites it in place; after it grows it | the old bytes (A) both times, main thread and worker | same | — |
+| **held main thread, 500 ms: worker `ping` (control)** | answered at the hold's start, 5 of 5 (499–501 ms before its end) | 5 of 5 (500 ms) | — |
+| **held: worker reads the file** | after the hold, 5 of 5 (37–42 ms after its end), exact | 5 of 5 (27–41 ms after), exact | `native`: not exact |
+| **held: worker `fetch`es 1 MiB from the app's scheme (control)** | after the hold, 5 of 5 (9–33 ms after), exact | 5 of 5 (5–33 ms after), exact | `native`: not exact |
+| **held: 1 MiB over a data channel, both ends in our worker** | **during the hold, 5 of 5** (267–417 ms before its end), exact | **during the hold, 5 of 5** (394–436 ms before), exact | `page`: not exact |
+
+**Strings into bytes**, ms a MiB, median of five rounds of 16 MiB each (runner times, arms interleaved; the yardstick is
+the plain copy of an `ArrayBuffer`):
+
+| source → converter | exact | iOS 26.2 | iOS 26.5 |
+| --- | --- | --- | --- |
+| `ArrayBuffer` → copy (yardstick) | yes | 0.25 | 0.12 |
+| page's 16-bit string → `loop16` | yes | 0.63 | 1.00 |
+| page's 16-bit string → WebAssembly, string builtins | yes | 2.19 | 2.44 |
+| page's 16-bit string → WebAssembly, `charCodeAt` imported | yes | 2.31 | 2.31 |
+| page's 16-bit string → `TextEncoder.encodeInto` | **no** (1 556 480 bytes for 1 048 576) | 5.50 | 5.31 |
+| page's 8-bit string → `latin1` loop | yes | 1.62 | 1.13 |
+
+JavaScriptCore on iOS 26 offers WebAssembly's string builtins: a module compiled with `{builtins: ["js-string"]}`
+instantiates with no import given (`converters` in every page row). The `page` mutant's `loop16` is not exact.
+
+**iOS 27.** *Pending.*
 
 ## Doors read in source and in official pages
 
