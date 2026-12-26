@@ -200,3 +200,119 @@ Once CONTROLLER-CANDIDATE-IN-LAB's fix has passed its review: build its branch w
 50 Mbit/s policer and K4's FQ-CoDel bottleneck are new links in `LINKS` (`--rate-kbit 50000 --queue-pkts 20`;
 `--fq-codel --codel 5:100`). K4's share needs a second, Cubic flow through the same relay, which this harness does not
 start: that part is new code.
+
+## K3: the candidate removes the random-loss cost and keeps the rest
+
+*Protocol written 2026-12-26 by a worker session, pushed before the first counted run (the commit is cited in its
+results).*
+
+**The decision.** Whether `cubic-classify-bound` (`candidate-on-a-relay.md`, `claude/controller-candidate`
+`75e913092`) earns the phone sitting as the candidate to replace `cubic-restart`. Outcomes: *K3 holds* — K4 (its share
+beside a Cubic flow behind FQ-CoDel, new code) is appended with its review; *a part is missed* — this section names it,
+`cubic-restart` stays the product's controller and the phone sitting has no candidate; the bound is not tuned here.
+
+**Arms.** `C` and `B` as in §Protocol, built from this branch (its server is `claude/release-v0`'s); `Q` `--congestion
+cubic-classify-bound`, `series-server` built from `claude/controller-candidate` `75e913092` with
+`--features lab-levers`, release. All three serve the same root. Client, series, relay and cores as in §Protocol.
+
+**Links.** §Protocol's R1, R2, R1D, R2D, DEEP18, R1I, R2I, K0, K01, K1, and two policers, cell F, 13 ms one way:
+**P50**, 50 Mbit/s with a 20-packet tail-drop queue (§Adding the candidate's command), and **P30**, the same at
+30 Mbit/s. *P30 is added by this row:* the host carries the fill at ~41 Mbit/s (K0), so at 50 Mbit/s the policer may drop
+only in bursts; 30 Mbit/s is under the ceiling and is the policer the host can exercise. Both are judged by the same rule.
+
+**Order.** Six rounds, `run.mjs` as in §Order with `ARMS=C,B,Q`: three arms are a Williams square with its mirrors,
+period six, so over the six rounds each arm runs at each position, and after each other arm, equally often on each
+link. Same seeds; a visit that errs or is `VOID` is reported and kept out of the medians.
+
+**Predictions, from the decision's §6 as written there (theory), and what refutes each.**
+
+* **Under iid ≤ 1 % (K01, K1), the fill ≤ 1.5 × the line rate's time.** As written, the line rate is the link's
+  103 Mbit/s; this host carries no arm faster than ~41 (K0), so a lossless fill is already ~2.5 × it and the form as
+  written cannot hold here for any controller. It is printed, and judged at the host's line rate: **refuted by `Q`'s
+  median fill on K01 or K1 above 1.5 × K0's median fill** (all arms, this run). A fill at K0's is a bound at the host.
+  *Theory, not registered:* at ~41 Mbit/s and 26 ms, ~110 packets are in flight, so at 1 % a round meets ~1.1 losses on
+  average; the 2 % bound trips at three, about one round in ten, and each trip lowers the window that sets the next
+  bound, so K1 is the likelier part to miss.
+* **Behind the policer (P50, P30), loss ≤ 3 %**, the packets the link did not deliver over those offered, `Q`'s median
+  (`C`'s beside it; the decision cites 0.23 % for Cubic). **Refuted by** `Q`'s median above 3 % on either.
+* **On K1's links (R1, R2), the jump wait ≤ `cubic-restart`'s + 10 %.** **Refuted by** `Q`'s median jump over
+  1.10 × `C`'s on either. On R1D, R2D and DEEP18 the jump and fill `Q` ÷ `C` are read and named; after a pause (R1I,
+  R2I) the exact frame's wait is read.
+
+K3 holds only if none of the three is refuted. A losing arm is checked once for its build as in §Predictions (its log's
+controller, its sessions, a relay `VOID`), and the cell rerun once if a fault is found.
+
+**Where the host saturates.** As §Protocol: ~41 Mbit/s for this viewer's fill on this container (K0 rerun here); the
+relay exact to 50 Mbit/s. Times compare the three arms interleaved here and are no phone's.
+
+*An uncounted pilot of nine visits (P50, P30, R1; one round, all three arms) ran at 06:56 UTC to check that arm `Q`
+serves and the policers print; nothing above changed after it.*
+
+### K3's results
+
+*Run 2026-12-26 07:06–07:39 UTC in this container. Protocol pushed at `3f1f12c1b` (06:52), the pilot named at
+`e611dff58` (06:56), before the first counted visit. A first start at 06:56 stopped at its fourth visit: W4's trace was
+empty, because `fetch.sh` was copied without `rate_log_steps.py`; its three R1 visits are kept aside in
+[`rows-k3-stopped-2026-12-26.jsonl`](../../../lab/controller-tests/rows-k3-stopped-2026-12-26.jsonl), and the run
+restarted at round 0 once the trace was rebuilt and checked against its SHA-256 (`83de1c19…`). 216 visits, six rounds, none
+erred and none was `VOID` (the relay's p99 lateness was 0.50 ms at most). Rows:
+[`rows-k3-2026-12-26.jsonl`](../../../lab/controller-tests/rows-k3-2026-12-26.jsonl); medians and verdicts:
+[`summary-k3-2026-12-26.txt`](../../../lab/controller-tests/summary-k3-2026-12-26.txt). All (M) unless labelled.*
+
+Medians of six visits; for `Q`, in brackets, the range of the six round-paired ratios `Q` ÷ `C`.
+
+| link | fill C · B · Q, ms | jump wait C · B · Q, ms | loss C · B · Q, % | sent ÷ needed C · B · Q |
+| --- | --- | --- | --- | --- |
+| K0 (103 Mbit/s, no loss) | 1 443 · 1 366 · 1 404 | — | 0 · 0 · 0 | 1.02 · 1.02 · 1.02 |
+| K01 (0.1 % iid) | 1 877 · 1 383 · 1 523 [0.48–1.14] | — | 0.08 · 0.08 · 0.08 | 1.02 · 1.02 · 1.02 |
+| K1 (1 % iid) | 10 900 · 1 440 · 4 629 [0.28–0.99] | — | 0.92 · 0.97 · 0.99 | 1.03 · 1.03 · 1.03 |
+| P50 (50 Mbit/s, 20 packets) | 1 921 · 1 956 · 1 916 | — | 4.10 · 55.3 · 4.04 | 1.06 · 2.28 · 1.06 |
+| P30 (30 Mbit/s, 20 packets) | 2 700 · 2 531 · 2 680 | — | 1.71 · 53.1 · 1.84 | 1.04 · 2.18 · 1.04 |
+| R1 (LTE 2012, 100 ms) | 10 606 · 8 590 · 9 135 | 1 484 · 1 539 · 1 467 [0.98–1.11] | 2.2 · 38.6 · 1.7 | 1.22 · 2.12 · 1.25 |
+| R2 (5G ↔ LTE 2020, 100 ms) | 3 705 · 4 109 · 3 693 | 650 · 785 · 670 [0.99–1.07] | 4.4 · 43.9 · 4.5 | 1.64 · 2.96 · 1.63 |
+| R1D (725 ms) | 8 574 · 8 411 · 8 592 | 2 968 · 1 469 · 3 062 | 13.3 · 0.0 · 13.7 | 1.74 · 1.49 · 1.76 |
+| R2D (725 ms) | 4 032 · 3 885 · 4 030 | 1 247 · 734 · 1 255 | 10.8 · 0.5 · 10.8 | 2.01 · 1.68 · 2.01 |
+| DEEP18 (800 ms) | 6 166 · 3 483 · 6 163 | 2 010 · 679 · 2 014 | 19.2 · 0 · 19.2 | 2.98 · 1.65 · 2.98 |
+| R1I · R2I, after a pause | 12 543 · 10 582 · 13 609 · 4 269 · 4 618 · 4 267 | the exact frame: 2 958 · 3 022 · 2 938 · 2 006 · 2 009 · 2 003 | — | 1.37 · 2.07 · 1.36 · 1.39 · 1.93 · 1.39 |
+
+Loss is the server-to-client packets the link did not deliver over those offered: on K01 and K1 the relay's random
+loss, elsewhere its queue's overflow. K0's eighteen visits filled in 1 208–1 537 ms (41–43 Mbit/s, D), the same
+ceiling as §Results' K0 on another container.
+
+**Verdicts, by the registered rules.**
+
+* **Under iid loss, K01 holds and K1 is refuted.** At 0.1 % `Q` filled in 1.09 × K0's 1 404 ms, at the host's ceiling. At 1 % it
+  took 3.30 × (4 629 ms), over the 1.5 that refutes; as written, 8.1 × the 103 Mbit/s line's 573 ms. `Q` beat `C`
+  there by 2.35 × (D, medians), yet its six visits split: four at 2.7–5.4 s (`Q` ÷ `C` 0.28–0.52), two at 10.1 and
+  11.4 s (0.98, 0.99), at Cubic's own pace. The theory registered beside it (a trip of the 2 % bound lowers the window that sets the next bound) names that
+  mode: once the window falls, the bound trips on single losses and stays (`candidate-on-a-relay.md`, its 1 % row).
+  `B` filled in 1 440 ms, at the ceiling.
+* **Behind the policer, P30 holds and P50 is refuted.** At P30 `Q` lost 1.84 % (C 1.71 %), under 3 %. At P50 it lost
+  4.04 % (3.59–4.44), over 3 %, and `C` lost 4.10 % (3.46–4.90) beside it. The miss belongs to Cubic's slow start into a
+  20-packet queue on a fill of a few MB, not to the candidate. The decision's 0.23 % for Cubic is not what this fixture
+  gives: here Cubic loses 18 times that. `B` lost 53–55 % at both.
+* **On K1's links the jump holds:** `Q` ÷ `C` 0.99 on R1 and 1.03 on R2, under 1.10. Behind the deep buffers `Q` is
+  `C` (jump 1.00–1.03, fill 1.00): queue overflow comes in bursts over 2 % of a round and reads as congestion. After a
+  pause, all three arms tie.
+
+**K3 is missed** on two of its three parts: the 1 % cell and, by the rule, the 50 Mbit/s policer, where the candidate equals Cubic.
+
+**The losing arm checked once for its build.** `Q`'s log names `congestion=cubic-classify-bound` at each of its three
+starts, every session ended with its path line, and the only warning is the IPv6 bind's fallback, as for `C` and `B`.
+The two slow K1 visits are the mode the candidate's own page predicts, not a fault of the run. Nothing rerun.
+
+**Scope.** As §Results: one series, headless Chromium on this 4-core container, a fill of 7.4 MB (F) or a window of 10
+frames (J), the host's ceiling at ~41 Mbit/s, so a fill at 1.2–1.5 s is a bound; one relay with no CoDel; no phone. `Q`
+is built from its own branch with `lab-levers`, `C` and `B` from `claude/release-v0`'s server without it.
+§Predictions' K2 at 0.1 % is again on the fast side (`C` 1 877 ms, 32 Mbit/s); its 1 % cell again holds (10 900 ms).
+
+**For the owner, in plain words.** The candidate was meant to stop Cubic from slowing down when a mobile link loses
+packets at random. With one packet in a hundred lost, it did help: the download took about 4.6 seconds where Cubic
+took 11. But the test asked for at most one and a half times the lossless time, about 2.1 seconds, and BBR took 1.4.
+In two visits out of six the candidate fell back to Cubic's 11 seconds, because its safety limit trips once its window
+is small and then keeps it small. With one in a thousand lost, it was as fast as the machine allows. On the recorded
+mobile links, behind deep buffers and after a pause, it behaved exactly like Cubic: no cost there. Behind a 50 Mbit/s
+policer it lost 4 % of its packets, over the 3 % allowed, but Cubic lost the same. The 0.23 % the decision quoted for
+Cubic does not hold for downloads this short. So by the rule set beforehand, the candidate does not go to the phone
+sitting. Cubic with restart stays the controller, and the phone sitting runs it alone. Changing the candidate's limit
+is a new design and needs your word; this run did not try it.
