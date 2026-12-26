@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 18:06 UTC
-heartbeat: 2026-12-26 18:06 UTC
+heartbeat: 2026-12-26 18:10 UTC
 by: 1Di9Ky8s
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows (blockers only); minors in the
 
 ## Resume
 
+2026-12-26 18:10 UTC: 18:10 UTC: webf 0.24.27 sha256 matches; P1-P10 cells hold by strings and Dart; found: viewer.js first throws at :59 (View.boot, new Worker), not :96; URL.canParse, replaceChildren, insertCell absent (dial-link, list, strip); licence quote omits two paragraphs. Next: findings.md, fix rows, done.
 2026-12-26 18:06 UTC: claimed. Next: the brief.
 
 ## Result
