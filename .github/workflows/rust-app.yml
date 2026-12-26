@@ -4,7 +4,7 @@ name: rust-app
 
 on:
   push:
-    branches: [claude/rust-app-trial]
+    branches: [claude/rust-app-trial, claude/rust-app-trial-16k]
     paths-ignore: ['docs/**']
 
 permissions:
