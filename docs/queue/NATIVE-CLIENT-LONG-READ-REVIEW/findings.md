@@ -55,7 +55,8 @@ QUIC config and is untouched, so those arms' "no keep-alive" scope stays true. T
   The product part was not run: its prerequisite needs `wasm-pack`, which this container lacks and a worker does not install.
   Log: `gate.log` beside this file.
 * Merged in a scratch tree onto `claude/release-v0` `2c2fc1849`: no conflict; every line doc within 12 288 bytes
-  (`docs/lines/native.md` 12 220). The merged tree's gate: see the status file's Result.
+  (`docs/lines/native.md` 12 220). The merged tree's `scripts/gate.sh --parts native,lab --brief`: **GATE OK in 232 s**, the server test above passing
+  in it; skipped there: the steps needing pydicom/numpy/FFmpeg, netem, the ingest build, lavapipe, Xvfb (`merged-gate.log`).
 
 ## Minors (for the gathering row; none blocks)
 
