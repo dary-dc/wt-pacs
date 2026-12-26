@@ -1,0 +1,1 @@
+{"refusals":[],"arm":"probe-plain","sessions":[],"failures":[],"events":["plain: preparing, stream ?","plain: ready, stream 0","plain: failed(POSIXErrorCode(rawValue: 60): Operation timed out), stream 0"],"frames":{}}

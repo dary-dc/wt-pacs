@@ -1,0 +1,3 @@
+before: Active default network: 100
+wifi disabled: Active default network: 101
+wifi enabled: Active default network: 101

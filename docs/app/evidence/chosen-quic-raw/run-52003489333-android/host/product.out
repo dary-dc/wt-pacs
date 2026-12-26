@@ -1,0 +1,14 @@
+wt_url=https://127.0.0.1:4433/
+cert_sha256=2d56920d7790a6609c4aac7770782e44bfea16b1e255c16b027134e94859679b
+series=demo/dbts_a1.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+[2m2026-12-26T20:33:13.975257Z[0m [32m INFO[0m [2mseries_server::transport::banner[0m[2m:[0m series-server ready (Media-complete) [3mwt_url[0m[2m=[0mhttps://127.0.0.1:4433/ [3mseries[0m[2m=[0mdemo/dbts_a1.sbnd
+[2m2026-12-26T20:33:36.248102Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: aborted by peer: the cryptographic handshake failed: error 48
+[2m2026-12-26T20:33:43.409890Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: aborted by peer: the cryptographic handshake failed: error 48
+[2m2026-12-26T20:34:18.010858Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: aborted by peer: the cryptographic handshake failed: error 48
+[2m2026-12-26T20:34:55.019863Z[0m [32m INFO[0m [2mseries_server[0m[2m:[0m shutdown signal received
