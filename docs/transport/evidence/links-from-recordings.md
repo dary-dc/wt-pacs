@@ -122,7 +122,7 @@ The least set, five, holding the five behaviours:
 
 | name | behaviours | delivered by the relay |
 | --- | --- | --- |
-| `lte-driving-2013` | sudden falls and rises (up to ~4× in 2 s), gaps up to ~1 s (cause not logged) | yes |
+| `lte-driving-2013` | sudden falls to 3.6× and rises to 5.3× (2 s means), gaps up to ~1 s (cause not logged) | yes |
 | `5g-lte-driving-2020` | 5G ↔ LTE and cell changes with their cause logged; falls and rises at them, a second's resolution | yes |
 | `5g-mid-stationary-2024` | steady (CoV 0.003) | **no**: 245 Mbit/s, over the host's 50–100 |
 | `5g-mid-driving-2024` | a fall of 5× with a 345 ms gap, a rise of 3.7×, gaps to 576 ms (cause not logged) | **no**: 228–347 Mbit/s |
@@ -139,3 +139,25 @@ Busy Wi-Fi: none (§Read).
   is the bound here); a relay that forwards in batches; or the 5G windows replayed scaled down, named as such, which
   keeps their shape and not their rate. What decides: `relay_check.py` passing W1 and W2 on that host or relay.
 * **Busy Wi-Fi.** No open recording found; NemFi's traces (lab Wi-Fi, no other station) not reachable from here.
+
+## For the owner, in plain words
+
+Our tests have imitated a phone's network with made-up step patterns and three old LTE recordings. I looked for public
+recordings of real links that we are allowed to use. Three sources qualify, all under the GPL: the old LTE drive (2012),
+a 2024 set of 5G recordings from a university group (a phone near an office window, and one in a car), and a 2019–2020
+Irish dataset that logs, every second, a downloading phone's speed and whether it is on 5G or LTE and which cell tower it
+is using. Two more are public but carry no licence, or record at a second's grain at speeds far beyond our tools; one
+Wi-Fi set exists but is a quiet lab, and its server would not answer us. **No public recording of a busy Wi-Fi network
+was found**, and I did not invent one, because nobody has published how fast such a network's share changes.
+
+Between them the recordings show what matters to the sender: a steady link, sudden drops and recoveries, short
+silences of a tenth of a second to a second while driving, and the switches between 5G and LTE. Surprisingly, in the Irish
+data a switch from 5G to LTE leaves the speed about the same half the time; it is a large drop only about a third of the
+time. The wake-up of an idle phone radio is not in any recording we can play back, so it stays a setting of our relay
+built from the published timings.
+
+The catch: our link imitator plays a recording faithfully only up to about 50 Mbit/s on this machine. The LTE recordings
+(around 8–13 Mbit/s) replay exactly. The 5G ones run at about 250 Mbit/s; the imitator still delivers the right amount of
+data, but up to a third of a second late, which erases the very drops and silences we want to test. So the controller
+tests can use the LTE recordings now; for 5G we need either a stronger machine for the imitator, a faster imitator, or a
+slowed-down copy of the 5G recordings that is labelled as such. That choice is yours.
