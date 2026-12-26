@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-26 (the app page rewritten by route on `claude/app-page-by-theory`, from `claude/app-studies-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-26 (the WebTransport library trial added). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -13,14 +13,14 @@ iPhone can show named so, tried once a direction is chosen.
 ## In flight
 
 Each page below was reviewed blind to no blocker and is gathered on `claude/app-docs-gather`, a draft PR into
-`claude/release-v0` that replaces the stack of PRs named; the minors each review left are in its findings on the work ledger.
+`claude/release-v0` that replaces the stack of PRs named; each review's minors are in its findings on the work ledger.
 **2026-12-26, `claude/app-studies-gather`** (draft PR 990 into `claude/app-docs-gather`): PRs 940, 954, 926, 933, 970, 967,
 971, 944 and 982 merged at their reviewed commits, their reviews' minors closed or answered (the PR's body); PRs 966 and
 974 left out (their relay's QUIC endpoint and this branch's each changed: joined, neither run would hold), and with them
-their minors. Its review's fixes (12-26): the summary's computer clause, the carrier's refused-write test, two wordings.
+their minors. Its review's fixes (12-26): the summary's computer clause, the carrier's refused-write test, wordings.
 
 * **A rewrite with a QUIC library we choose** (2026-12-26): [`rewrite-with-chosen-quic.md`](../app/evidence/rewrite-with-chosen-quic.md)
-  (PR 1008); its WebTransport trial held, [`chosen-quic-webtransport.md`](../app/evidence/chosen-quic-webtransport.md) (PR 1014); `wt-pacs/1` owed.
+  (PR 1008); held on trial, [`chosen-quic-webtransport.md`](../app/evidence/chosen-quic-webtransport.md) (PR 1014); `wt-pacs/1` owed.
 * **The ways, from zero; the trials compared; iOS's buffers; every way** (2026-12-23): [`../app/evidence/ways-into-an-app.md`](../app/evidence/ways-into-an-app.md)
   §5, §7 to §9; read, not run; PR 707. Two trials queued from it: the named buffer on iOS 27, and the app's paint under a transparent page.
 * **Each way judged** (2026-12-24): [`../app/evidence/routes-compared.md`](../app/evidence/routes-compared.md); read, not run;
@@ -75,7 +75,7 @@ their minors. Its review's fixes (12-26): the summary's computer clause, the car
 * **The page untouched, its bytes on our own connection** (2026-12-25): [`../app/evidence/page-through-our-proxy.md`](../app/evidence/page-through-our-proxy.md),
   the web view's proxy to `lab/page-relay`, the emulator and the iOS 26.5 simulator, behaviour only, workflow
   `page-through-our-proxy`; PR 909. Reviewed: the server end's address and safety lines corrected in place
-  (no client authenticated; which address the server saw); its fix's review owed.
+  (no client authenticated; the address seen); its fix's review owed.
 * **Every way to share or pass a frame, against the page's own transports** (2026-12-25):
   [`../app/evidence/link-share-or-pass.md`](../app/evidence/link-share-or-pass.md); read at Chromium 162.0.8239.0 and
   WebKit-7626.1.17.10.8, nothing run; Android's port ties the page's WebTransport (3 + D) above 64 KiB and costs one
