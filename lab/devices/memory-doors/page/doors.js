@@ -77,17 +77,25 @@ for (const [source, get] of Object.entries(sources)) {
 /** One arm over REPS MiB, since the page's clock steps by a millisecond: the times are for REPS MiB, the check the last. */
 const REPS = 16;
 function runArm({ source, converter }) {
+  if (source === "copy") return copyArm();
   let getMs = 0, convertMs = 0, out;
   for (let k = 0; k < REPS; k++) {
     const t0 = performance.now();
-    const s = source === "copy" ? null : sources[source]();
+    const s = sources[source]();
     const t1 = performance.now();
-    out = source === "copy" ? new Uint8Array(a) : converters[converter](s);
+    out = converters[converter](s);
     const t2 = performance.now();
     getMs += t1 - t0;
     convertMs += t2 - t1;
   }
   return { mib: REPS, getMs, convertMs, which: which(out, MIB) };
+}
+
+function copyArm() {
+  let out;
+  const t0 = performance.now();
+  for (let k = 0; k < REPS; k++) out = new Uint8Array(a);
+  return { mib: REPS, getMs: 0, convertMs: performance.now() - t0, which: which(out, MIB) };
 }
 
 for (const arm of arms) runArm(arm);

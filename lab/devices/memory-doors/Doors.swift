@@ -39,6 +39,13 @@ func writeRow(_ row: [String: Any]) {
   writeLine(String(data: try! JSONSerialization.data(withJSONObject: all, options: [.sortedKeys]), encoding: .utf8)!)
 }
 
+/// Where the app's start got to, before any web view: a row, and a line on the launch's stdout.
+func reached(_ stage: String) {
+  writeRow(["door": "launch", "stage": stage])
+  print("doors: \(stage)")
+  fflush(stdout)
+}
+
 func writeLine(_ line: String) {
   if !FileManager.default.fileExists(atPath: rowsFile.path) { FileManager.default.createFile(atPath: rowsFile.path, contents: nil) }
   let handle = try! FileHandle(forWritingTo: rowsFile)
@@ -122,7 +129,6 @@ final class Doors: NSObject, WKScriptMessageHandler, WKScriptMessageHandlerWithR
   var live: LiveMapping?
 
   func start(in window: UIWindow) {
-    try? FileManager.default.removeItem(at: rowsFile)
     try! pattern(MIB, k: 0).write(to: frameFile)
     javaScriptCoreDoor()
     let config = WKWebViewConfiguration()
@@ -208,7 +214,12 @@ final class Doors: NSObject, WKScriptMessageHandler, WKScriptMessageHandlerWithR
 }
 
 @main
-final class AppDelegate: UIResponder, UIApplicationDelegate {}
+final class AppDelegate: UIResponder, UIApplicationDelegate {
+  override init() {
+    super.init()
+    reached("delegate")
+  }
+}
 
 /// The window, in a scene: see docs/app/evidence/iphone-memory-doors.md, iOS 27.
 @objc(SceneDelegate)
@@ -217,6 +228,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
   let doors = Doors()
 
   func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+    reached("scene")
     window = UIWindow(windowScene: scene as! UIWindowScene)
     window!.rootViewController = UIViewController()
     window!.makeKeyAndVisible()
