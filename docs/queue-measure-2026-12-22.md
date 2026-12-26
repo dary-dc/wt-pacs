@@ -75,8 +75,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | DEFECT-HUNT-SERVER-2-REVIEW | 12-26 18:30 | DEFECT-HUNT-SERVER-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
 | EXACT-WRITES-BOUNDED (appended by DEFECT-HUNT-SERVER-2-REVIEW, 12-26: S4 with F1) | 12-26 19:30 | — | `claude/exact-writes-bounded` from `claude/defect-hunt-server-2` `98d3f47c7`; a draft PR into `claude/release-gather-13` | 12-28 12:00 |
 | EXACT-WRITES-BOUNDED-REVIEW | 12-26 19:30 | EXACT-WRITES-BOUNDED done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
-| EXACT-WRITES-BOUNDED-FIX (appended by EXACT-WRITES-BOUNDED-REVIEW, 12-26: B1) | 12-26 20:40 | — | `claude/exact-writes-bounded`, on from `bf428ac6f`; PR #1026 | 12-28 20:00 |
-| EXACT-WRITES-BOUNDED-FIX-REVIEW | 12-26 20:40 | EXACT-WRITES-BOUNDED-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 12:00 |
+| EXACT-WRITES-BOUNDED-FIX (appended by EXACT-WRITES-BOUNDED-REVIEW, 12-26: B1) | 12-26 20:15 | — | `claude/exact-writes-bounded`, on from `bf428ac6f`; PR #1026 | 12-28 20:00 |
+| EXACT-WRITES-BOUNDED-FIX-REVIEW | 12-26 20:15 | EXACT-WRITES-BOUNDED-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 12:00 |
 | ADMISSION-CROWDED-BY-SESSIONS (appended by DEFECT-HUNT-SERVER-2-REVIEW, 12-26: A1 with F2) | 12-26 19:30 | — | `claude/admission-crowded-by-sessions` from `claude/defect-hunt-server-2` `98d3f47c7`; a draft PR into `claude/release-gather-13` | 12-28 12:00 |
 | ADMISSION-CROWDED-BY-SESSIONS-REVIEW | 12-26 19:30 | ADMISSION-CROWDED-BY-SESSIONS done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
 | INGEST-DEFECTS-2-FIX (appended by DEFECT-HUNT-SERVER-2-REVIEW, 12-26: I5, I7, D1 with F3, I6, I8) | 12-26 19:30 | — | `claude/ingest-defects-2-fix` from `claude/defect-hunt-server-2` `98d3f47c7`; a draft PR into `claude/release-gather-13` | 12-28 20:00 |
