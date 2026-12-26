@@ -65,9 +65,10 @@ written, the wake never posted, the dial's `close`): the next dial's frame arriv
 its frame, the page having closed the first; both hung before the edge reads, the second with the read at `open` only
 or after the ended dial's check. Rust: a wake only for a reader asleep and once; a full journal waits for the reader;
 an envelope's notices as records and one wake; a reader stopped before its wake leaves its record written and the
-page taken as woken. Mutants caught: §Results. Not tested: the carrier's break to `readers.shutdown()` on a failed write
-of the control stream (put back as `?`, the carrier passes 17 of 17); a test needs a control stream whose write fails.
-Owed.
+page taken as woken; a control-stream write the server refuses (`STOP_SENDING`) ends the session with every reader
+stopped and the server closed with "done". Mutants caught: §Results; the last test fails with the break put back as `?`
+or `readers.shutdown()` dropped (added 2026-12-26; it read "Not tested ... Owed.", the carrier passing 17 of 17 with
+the `?`).
 
 ## The arms (interleaved, `link-total-cost.yml`'s form)
 

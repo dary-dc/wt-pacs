@@ -790,6 +790,62 @@ mod tests {
         );
     }
 
+    /// A server that refuses the control stream ends the link with every reader stopped first: the page's channel
+    /// has no sender left when `run` returns, and the server is closed with "done", not dropped.
+    #[tokio::test]
+    async fn a_failed_control_write_stops_every_reader_before_the_link_ends() {
+        let _ = wtransport::tls::rustls::crypto::ring::default_provider().install_default();
+        let identity = wtransport::Identity::self_signed(["localhost"]).unwrap();
+        let pin = *identity.certificate_chain().as_slice()[0].hash().as_ref();
+        let mut tls = wtransport::tls::server::build_default_tls_config(identity);
+        tls.alpn_protocols = vec![ALPN.to_vec()];
+        let crypto = quinn::crypto::rustls::QuicServerConfig::try_from(tls).unwrap();
+        let config = quinn::ServerConfig::with_crypto(Arc::new(crypto));
+        let endpoint = quinn::Endpoint::server(config, "127.0.0.1:0".parse().unwrap()).unwrap();
+        let server = format!("https://{}/", endpoint.local_addr().unwrap());
+        let refuser = tokio::spawn(async move {
+            let connection = endpoint.accept().await.unwrap().await.unwrap();
+            let (_control, mut from_client) = connection.accept_bi().await.unwrap();
+            from_client.stop(0u32.into()).unwrap();
+            connection.closed().await
+        });
+
+        let (from_page, from_page_rx) = mpsc::unbounded_channel();
+        let (to_page, mut events) = mpsc::channel(64);
+        let opening = Some(r#"{"op":"request_frame","frame":0}"#.to_string());
+        let run = run(&server, pin, opening, None, 0, from_page_rx, to_page);
+        tokio::pin!(run);
+        let ended = loop {
+            tokio::select! {
+                ended = &mut run => break ended,
+                _ = tokio::time::sleep(std::time::Duration::from_millis(10)) => {
+                    let _ = from_page.send(Some(r#"{"op":"request_frame","frame":1}"#.into()));
+                }
+            }
+        };
+
+        let left = loop {
+            match events.try_recv() {
+                Ok(_) => continue,
+                Err(e) => break e,
+            }
+        };
+        assert_eq!(
+            left,
+            mpsc::error::TryRecvError::Disconnected,
+            "a reader outlived the link"
+        );
+        assert!(format!("{:#}", ended.unwrap_err()).contains("stopped"));
+        let closed = tokio::time::timeout(std::time::Duration::from_secs(5), refuser)
+            .await
+            .unwrap()
+            .unwrap();
+        assert!(
+            matches!(&closed, quinn::ConnectionError::ApplicationClosed(c) if &c.reason[..] == b"done"),
+            "{closed:?}"
+        );
+    }
+
     /// The dial's opening ask becomes the FoD message raw QUIC sends behind its handshake.
     #[test]
     fn the_opening_ask_is_a_fod_message() {
