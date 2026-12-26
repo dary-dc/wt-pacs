@@ -2,10 +2,11 @@ state: started
 started: 2026-12-26 15:48 UTC
 heartbeat: 2026-12-26 15:54 UTC
 by: MWwZqghp
-outputs: claude/release-gather-13, 61ce8029d, no PR yet
+outputs: claude/release-gather-13, 38f7dee51, no PR yet
 
 ## Resume
 
+2026-12-26 15:54 UTC: 2026-12-26 15:54 UTC: minors committed at 38f7dee51; next: gate.sh --brief --log /tmp/wt-ledger/docs/queue/RELEASE-GATHER-13/gate.log, then draft PR
 2026-12-26 15:54 UTC: 2026-12-26 15:54 UTC: minors in progress (uncommitted docs: 921 m2, 979 m1 m2, 992 m2, 917 m1 m2, 987 m-a m-b m2 m3, 988 m1-m5); next: network-change §7 line, commit, gate, PR
 2026-12-26 15:52 UTC: 2026-12-26 15:52 UTC: all six merged at 61ce8029d (979 after the revert's revert, 992, 991, 986, 987, 917 dc9d70a05); native cargo test running; next: minors (921 m2, 988 m1-m7, the six reviews'), network-change.md §7 line, gate, draft PR
 2026-12-26 15:51 UTC: 2026-12-26 15:51 UTC: 979 and 992 merged at 8b14575c1; downloader tests pass, each mutant (tries bound restored; again() never asks) fails; next: 991 89ff64769 (transport.rs conflict), 986, 987, 917
