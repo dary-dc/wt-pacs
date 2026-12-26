@@ -123,6 +123,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | REACT-NATIVE-AROUND-THE-PAGE-FIX-REVIEW | 12-26 18:25 | REACT-NATIVE-AROUND-THE-PAGE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
 | REACT-NATIVE-SHELL-TRIAL (the app-routes session, 12-26: our page and our transport inside a React Native app) | 12-26 17:05 | REACT-NATIVE-AROUND-THE-PAGE done, WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW done | `lab/shells/react-native` and a Results section on `claude/shell-react-native`, its PR updated; CI on a new workflow | 12-29 20:00 |
 | REACT-NATIVE-SHELL-TRIAL-REVIEW | 12-27 00:00 | REACT-NATIVE-SHELL-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 20:00 |
+| REACT-NATIVE-SHELL-TRIAL-FIX (REACT-NATIVE-SHELL-TRIAL, 12-26: iOS `OurPage` makes its web view before its frame) | 12-26 20:00 | REACT-NATIVE-SHELL-TRIAL done | `lab/shells/react-native/ios` and §Trial on `claude/shell-react-native`, PR 1006 updated | 12-29 20:00 |
+| REACT-NATIVE-SHELL-TRIAL-FIX-REVIEW | 12-26 20:00 | REACT-NATIVE-SHELL-TRIAL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 20:00 |
 | FLUTTER-SHELL (**held**: packs A in the same web view as the plain shell; its links read in `channels-cross-platform.md` §2, WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW 12-26) (the app-routes session, 12-26: our page and our transport inside a Flutter app) | 12-26 17:05 | WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW done | `docs/app/evidence/shell-flutter.md` and `lab/shells/flutter` on `claude/flutter-shell` from `claude/app-docs-gather`, a draft PR into it; CI on a new workflow | 12-29 12:00 |
 | FLUTTER-SHELL-REVIEW (**held**: packs A in the same web view as the plain shell; its links read in `channels-cross-platform.md` §2, WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW 12-26) | 12-26 17:05 | FLUTTER-SHELL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | CAPACITOR-SHELL (the app-routes session, 12-26: our page and our transport inside a Capacitor app) | 12-26 17:05 | WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW done | `docs/app/evidence/shell-capacitor.md` and `lab/shells/capacitor` on `claude/capacitor-shell` from `claude/app-docs-gather`, a draft PR into it; CI on a new workflow | 12-29 12:00 |
@@ -12529,6 +12531,19 @@ A plain shell runs beside it, interleaved. Behaviour only: no time from an emula
 ### REACT-NATIVE-SHELL-TRIAL-REVIEW (2026-12-26)
 
 Blind, §Reviews: the QUIC client shown in the app's process on both systems; hashes recomputed; the theory's commit before the run.
+
+### REACT-NATIVE-SHELL-TRIAL-FIX (REACT-NATIVE-SHELL-TRIAL, 2026-12-26)
+
+*Plan.* Found: in run 51991751345 one of eight React Native visits on iOS (round 2, `fill`) painted at 1179×2277 where every
+other visit of both arms, both runs, painted at 1179×1998; still 56 of 56 exact, read-backs equal to the decode. The 279
+pixels are the simulator's two safe-area insets (59 + 34 pt at 3×, *derived*). Theory: `OurPage` makes its `WKWebView`
+in `didMoveToWindow`, when React Native may not yet have set its frame, so the page's first layout can see no safe area.
+Simplest form: make the web view in `layoutSubviews` once the view's bounds are not empty; nothing added beside it, the
+`didMoveToWindow` override removed. Check: the app notes the bounds the web view is made with; the iOS job alone
+(`[ios]`), fill and cine only, 6 rounds interleaved with the plain shell as `ios/run.sh` does: every note non-empty and
+every read-back's size the plain shell's; the mutant (the old creation restored) notes an empty bounds in at least one
+visit, else the theory is withdrawn in §Trial and the cause left named as not found. Results in §Trial's Results, the
+first run's row kept, corrected in place.
 
 ### FLUTTER-SHELL (the app-routes session, 2026-12-26)
 
