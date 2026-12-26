@@ -1,0 +1,9 @@
+merged tree ac63f4374 = page-whole-android 40e64284f + c97fdedb3, Sat Dec 26 12:14:21 UTC 2026
+1 file(s) over budget: 0.18 comment lines per code line, floor 10.
+Cut the comment, or move it to docs/ and leave a pointer. CLAUDE.md#comments
+line docs checked
+9334 docs/lines/app.md
+wrote dist/session.js dist/ws-session.js ../../contract/run.mjs ../../contract/dist/{fake-session,downloader-rig,dispatch-rig}.js test/run.mjs
+all tests passed
+crafted links: 11 refused on the product's host, honoured where lab/ is served; 3 unknown clients refused; 5 page refusals in their order; ?client=ws over a WebSocket; without WebTransport, an unnamed client over a WebSocket, the file's app kept
+ios scripts parse
