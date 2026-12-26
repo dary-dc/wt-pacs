@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 03:07 UTC
-heartbeat: 2026-12-26 03:07 UTC
+heartbeat: 2026-12-26 03:12 UTC
 by: dKU72ZHF
-outputs: (none yet)
+outputs: docs/queue/CONTROLLER-DECISION-REVIEW/findings.md on claude/work-ledger 4c9b8dd9b; PR 955 ready to merge at a00a8d076
 
 ## Plan
 
@@ -19,3 +19,14 @@ Checked by: findings.md with each check's command or citation; ends "ready to me
 2026-12-26 03:07 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-26, blind. Findings: `docs/queue/CONTROLLER-DECISION-REVIEW/findings.md` (ledger `4c9b8dd9b`).
+Verdict: the first line stands, so the release should start with `cubic-restart` in place of `bbr`. No option's advocate beats it on the evidence on file: `bbr`, `bbr-bound`, quinn BBR + 3101/3102, stock `cubic`, NewReno.
+PR 955: ready to merge: `claude/controller-decision`, `a00a8d076` (docs only, no blocker).
+B1: the page's jump at 1 % random loss is ~3.1 s, not ~9.8 s. `controllers.md`'s 5.5 Mbit/s gives that (D); the page used 1.72.
+B2: the page leaves out a measured cost. Ranked streams under Cubic made DEEP18's fill after a jump ×1.06–1.12 (`stream-shape.md` §Asks first), the reason ranked streams were adopted only with `bbr`. It must be named in "what gets worse" and added to K1.
+m1–m4: 25.5 % is lost in the network, not at the queue; the run's other cells and caveats; `bbr-bound` is excluded by its lifetime filter; NewReno gets one line. m5 is for CONTROLLER-RELEASE-DEFAULT: the `--initial-window-bytes` row.
+Re-read at source: the 2481 run (PR page and gist, through a page fetch) and draft-07's six quotes, all matching. The arithmetic was recomputed.
+Fix rows appended: CONTROLLER-DECISION-FIX and its review. CONTROLLER-RELEASE-DEFAULT can start now and carries B1's figure and B2's cost.
+Limits: theory and sources only; nothing run. The gate stops at its WASM prerequisite here; the link check is unchanged against PR 955's parent. CI did not run. The line doc lives on PR 955's branch, which is not this row's, so it is left to the fix row.
+For the owner: the recommendation holds. A jump on a lossy network takes about 3 s under Cubic, not 10. Cubic also makes the download after a jump 6–12 % slower on a slow link with a very deep buffer, which the decision left out. Both are small beside BBR's doubled jump wait and bytes.
