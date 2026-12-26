@@ -1351,8 +1351,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | CONTROLLERS-BY-THEIR-CODE-REVIEW | 12-25 22:20 | CONTROLLERS-BY-THEIR-CODE done | blind, §Reviews; not merged | 12-27 20:00 |
 | SERVER-QUIC-STACK (stay on quinn, patch it, take its fork, or serve from another stack; the controller is the reason to ask) | 12-25 22:20 | — | theory, `docs/transport/server-quic-stack.md` on `claude/server-quic-stack` from `claude/release-v0`, a draft PR into it | 12-27 12:00 |
 | SERVER-QUIC-STACK-REVIEW | 12-25 22:20 | SERVER-QUIC-STACK done | blind, §Reviews; not merged | 12-27 20:00 |
-| SERVER-QUIC-STACK-FIX | 12-26 02:30 | — | theory, the page corrected in place on `claude/server-quic-stack`, PR 935 | 12-27 12:00 |
-| SERVER-QUIC-STACK-FIX-REVIEW | 12-26 02:30 | SERVER-QUIC-STACK-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
+| SERVER-QUIC-STACK-FIX | 12-26 01:35 | — | theory, the page corrected in place on `claude/server-quic-stack`, PR 935 | 12-27 12:00 |
+| SERVER-QUIC-STACK-FIX-REVIEW | 12-26 01:35 | SERVER-QUIC-STACK-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
 | CONTROLLER-DECISION (the options in one frame, for the release now and for the product after, and the fewest tests that settle what theory cannot) | 12-25 22:20 | LINKS-AND-NEEDS-REVIEW, CONTROLLERS-BY-THEIR-SPEC-REVIEW, CONTROLLERS-BY-THEIR-CODE-REVIEW, SERVER-QUIC-STACK-REVIEW done | `docs/queue/CONTROLLER-DECISION/page.md` on the ledger | 12-28 12:00 |
 | CONTROLLER-DECISION-REVIEW | 12-25 22:20 | CONTROLLER-DECISION done | blind, §Reviews | 12-28 20:00 |
 | ORDER-CLAIMS-CHECK (what the coordinating session told the owner of asks, lists and the server's order, checked against the code by someone else) | 12-25 22:20 | — | `docs/queue/ORDER-CLAIMS-CHECK/page.md` on the ledger; unit tests of the real modules where a claim can be shown, nothing timed | 12-27 12:00 |
