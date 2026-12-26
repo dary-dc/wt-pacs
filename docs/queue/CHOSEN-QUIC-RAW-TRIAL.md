@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 18:18 UTC
-heartbeat: 2026-12-26 19:20 UTC
+heartbeat: 2026-12-26 19:35 UTC
 by: i7Qujw5Y
-outputs: claude/chosen-quic-raw 0bf8dd51a, PR 1018
+outputs: claude/chosen-quic-raw 12042f181, PR 1018
 
 ## Resume
 
+2026-12-26 19:35 UTC: 2026-12-26 19:35 UTC: 418905c48 (bindgen on the NDK's libclang; built locally with NDK r30; APK assembled locally) -> run 51997957854; run 51996103093's iOS job still to run (0bf8dd51a, stream-0 fix). Raw rows of run 51992028755 iOS committed. Next: wait both runs, artifacts, Results.
 2026-12-26 19:20 UTC: 2026-12-26 19:20 UTC: run 51992028755 (cancelled at its iOS visits): iOS handshake opens, pin checked, wrong pin refused (server: alert 46), but the asks rode stream 4 (the multiplex group holds stream 0; the server reads the first bidi) so no frame; Android native lib now builds locally with NDK r30. 0bf8dd51a pushed; run 51996103093 in progress. Next: wait (watch.sh), artifacts, raw rows, Results.
 2026-12-26 19:13 UTC: 2026-12-26 19:13 UTC: run 51992028755: Android stopped in boring-sys bindgen (NDK 30: unversioned triple); fix committed locally, held until the iOS job's visits end (a push cancels the run). Next: push, wait, artifacts, Results.
 2026-12-26 18:46 UTC: 2026-12-26 18:46 UTC: run 51990385059: iOS app built, visits stopped on bash 3.2 set -u; Android stopped in boring-sys configure. 171d60f64 fixes both (cargo-ndk 4.1.2 as quiche's README). Run 51992028755 in progress. Next: wait, fix, download artifacts chosen-quic-raw-{android,ios}, commit raw rows under docs/app/evidence/chosen-quic-raw/, Results.
