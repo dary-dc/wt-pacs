@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 05:10 UTC
-heartbeat: 2026-12-26 05:33 UTC
+heartbeat: 2026-12-26 05:45 UTC
 by: USYqsSDd
-outputs: claude/reconnect-move-by-case 9490e7c02
+outputs: claude/reconnect-move-by-case 3b760703d
 
 ## Plan
 
@@ -22,6 +22,7 @@ Checked by: the harness's tests (each kind's step, the reader), a mutant each; t
 
 ## Resume
 
+2026-12-26 05:45 UTC: 07:10 UTC: counted run 51904747873 3b760703d 2026-12-26T05:45:08Z started (protocol amended at 929c1bea2 before it; dry rows committed). Next: wait for it (gh api actions/runs/<id>), download the five artifacts into docs/native/evidence/reconnect-after-a-loss/by-case-<run>-3b760703d/<kind>/, read, write §9 results, fix row for any defect found (dry run: move in a fill never recovered after a 20 s silent Wi-Fi), PR into claude/reconnect-keeps-dead-wifi.
 2026-12-26 05:33 UTC: 06:45 UTC: dry run 51902293982: both's Rust tries read well (5.04-5.14 s at both down 5 s), page try failed on a page with no context yet; fix local (settled()), waiting for the other four kinds before pushing it. Next: read the four dry artifacts, push the fix with mode dry again or counted.
 2026-12-26 05:22 UTC: 06:10 UTC: §7 corrections and §8 protocol pushed 85b270efd; dry run 51902293982 running. Next: read it (gh api runs/51902293982/jobs), fix, then mode counted.
 2026-12-26 05:21 UTC: 05:55 UTC: harness pushed 9490e7c02 (lab/reconnect-by-case, workflow reconnect-move-by-case.yml, mode dry). Next: read the dry run (gh api actions runs for branch claude/reconnect-move-by-case), write §7 corrections and §8 protocol in docs/native/evidence/reconnect-after-a-loss.md, push, then mode counted.
