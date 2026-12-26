@@ -1,0 +1,1 @@
+{"events":["group: waiting(POSIXErrorCode(rawValue: 50): Network is down)","group: ready","group send: done","group: failed(POSIXErrorCode(rawValue: 22): Invalid argument)"],"frames":{},"sessions":[],"failures":[],"refusals":[],"arm":"probe-group-send"}
