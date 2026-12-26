@@ -139,15 +139,35 @@ half). **P3 held** (0.42 and 0.78 × `ws`). **P4 refuted with decode off** (66.6
 on (57.7 against 68.3); `port` and `shared` are as late, so the wait is the app's carrier's, not the notices'. **P5
 held.**
 
+## Rerun, 2026-12-26 (*measured*: ratios between arms interleaved on one runner)
+
+Run 51869147039 at `5f37b515c`, the protocol as written, with each ask's hops stamped and the Rust client's socket
+given Chromium's receive buffer (capped at 256 KiB on this emulator: `carrier-ask-wait.md` §The change). Fixtures as
+§Limits, another runner of the same kind, about twice as fast (`ws` 6.3 s a GiB against 12.1); 50 visits, **no miss**,
+every decode-on frame exact. Rows: [`run-51869147039-5f37b515c/`](ring-fewer-notices/run-51869147039-5f37b515c/).
+
+| arm | s a GiB, off (× `ws`) | on (× `ws`) | UI thread s a GiB, off | texts a GiB, off | asked frame ms, off | on | peak MiB, off |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `wt` | 6.58 (1.05 [0.99–1.10]) | 16.32 (1.02 [0.95–1.04]) | 0.05 | 0 | 9.3 | 21.5 | 223 |
+| `ws` | 6.28 (1) | 16.00 (1) | 0.05 | 0 | 10.8 | 21.5 | 282 |
+| `port` | 4.86 (0.76 [0.74–0.80]) | 14.86 (0.93 [0.92–0.98]) | 0.62 | 2 | 21.3 | 23.1 | 329 |
+| `shared` | 3.41 (0.54 [0.52–0.60]) | 13.54 (0.85 [0.81–0.89]) | 0.30 | 6 807 | 31.7 | 21.7 | 257 |
+| `journal` | 3.24 (0.51 [0.50–0.53]) | 13.22 (0.83 [0.80–0.84]) | 0.23 | 930 | 24.2 | 32.3 | 257 |
+
+The processor half of the rule holds again (`journal` 0.51 and 0.83 × `ws`); the asked frame's does not (24.2 ms
+against the bound 11.8 decode off, 32.3 against 23.7 on). Where the wait goes: `carrier-ask-wait.md` §Results.
+
 ## Verdict (one emulator, WebView 162; ratios on one runner, not a phone's)
 
 By the rule fixed above the outcome is the second: the journal costs far less than the local socket a GiB (0.42 and
 0.78 of it) but its asked frame comes later with decode off (67 ms against 24), so it does not lead yet. The lateness is
-shared by every arm through the app's Rust carrier (`port` 55 ms, `shared` 71 ms), and is the carrier's to remove, not
-the ring's: a fix row finds the hop. Against the ring notice by notice, the journal posts a fifth of the texts, takes a
+shared by every arm through the app's Rust carrier (`port` 55 ms, `shared` 71 ms), and is not the ring's. *Corrected
+2026-12-26:* this said the lateness was the carrier's to remove. It is not its hand-overs, each under 1 ms: it is the
+frame's bytes arriving at the Rust QUIC client in steps of about 30 ms, the relay behind `ws` included, Chromium's
+client far less (`carrier-ask-wait.md` §Verdict). The rerun (§Rerun) gives the same outcome on a faster runner. Against the ring notice by notice, the journal posts a fifth of the texts, takes a
 third less of the UI thread with decode off, and costs the same or less, with no frame later: it replaces it.
-**Provisional** until the carrier's asked frame is no later than the socket's: if the fix brings it there, the journal
-meets both halves of the rule on this runner, and the phone's kit carries it.
+**Provisional** until the asked frame through the Rust client is no later than the socket's: if the follow-up's
+change brings it there, the journal meets both halves of the rule on this runner, and the phone's kit carries it.
 
 ## In plain words, for the owner
 
@@ -156,5 +176,5 @@ share. Now the app writes those notes into a second shared memory and sends a si
 said it is asleep. That cut the messages to about a fifth and lightened the app's main thread, and the shared memory
 now uses well under the local socket's processor time for the same gigabyte. One thing still fails our bar: a single
 frame asked on its own takes about three times as long through the app's native part as through the local socket,
-whichever of the app's links carries it. That is a delay in the app's part, not in this change, and the next row looks
-for it. Until it is fixed the recommendation stays provisional.
+whichever of the app's links carries it. That is a delay in the network code receiving the frame (the same code sits
+behind the local socket), not in this change nor in the app's hand-overs, and the next row looks for it. Until it is fixed the recommendation stays provisional.

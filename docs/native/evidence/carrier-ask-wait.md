@@ -120,3 +120,65 @@ stamped, every sum its wait, none out of order. Rows:
 So the wait is not the carrier's alone: the asked frame's bytes arrive in steps through every receiver on this
 emulator, Chromium's fewest, the carrier's most. Theory names the step a loss recovered at the server's probe timeout;
 what is not yet counted is which socket drops in the asks, and the server's count of lost packets and timeouts there.
+
+## Results, 2026-12-26 (*measured*: the counted run, arms interleaved on one runner)
+
+Run 51869147039 at `5f37b515c` (the change in; its predictions pushed with it): `ring-fewer-notices.md`'s protocol as
+written, five arms, five rounds, 1 GiB a visit, 50 visits, **no miss**, all 600 carrier asks stamped, every sum its
+wait, none out of order. Fixtures as §Limits, WebView 162.0.8232.0, `rmem_max` 262 144. Rows:
+[`../ring-fewer-notices/run-51869147039-5f37b515c/`](ring-fewer-notices/run-51869147039-5f37b515c/) (`stamps.jsonl`,
+`stamps-verdict.json` beside `wakes.jsonl`). This runner was about twice as fast as run 51858124745's (`ws` 6.3 s a
+GiB against 12.1): no time here is compared with that run's.
+
+Each visit's median of its 20 asks, then the median over the five visits, ms:
+
+| arm, decode | wait | 0→1 | 1→4 | 4→5 | 5→6 | 6→7 | 6→9 | asks over 25 ms, of 100 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `wt` off | 9.3 [8.4–9.6] | | | | | | | 5 |
+| `ws` off | 10.8 [9.0–34.8] | | | | | | | 46 |
+| `port` off | 21.3 [8.2–35.2] | 0.73 | 0.06 | 0.73 | 17.2 | 0.49 | 2.8 | 52 |
+| `shared` off | 31.7 [6.7–40.5] | 0.67 | 0.07 | 0.68 | 28.5 | 0.03 | 1.1 | 55 |
+| `journal` off | 24.2 [5.5–33.5] | 0.69 | 0.07 | 0.73 | 21.4 | 0.02 | 1.0 | 44 |
+| `wt` on | 21.5 [19.4–49.0] | | | | | | | 31 |
+| `ws` on | 21.5 [18.0–23.4] | | | | | | | 35 |
+| `port` on | 23.1 [20.4–51.6] | 0.77 | 0.07 | 0.81 | 2.8 | 0.52 | 14.0 | 53 |
+| `shared` on | 21.7 [18.5–42.0] | 0.76 | 0.07 | 0.88 | 4.6 | 0.04 | 11.9 | 45 |
+| `journal` on | 32.3 [20.9–44.0] | 0.73 | 0.07 | 0.80 | 17.1 | 0.01 | 11.4 | 49 |
+
+[range] is the five visits'. A visit's asks mostly keep one mode: fast (5–10 ms decode off) or in ~30 ms steps, so its
+median falls on one or the other (`ws` decode off: 9.0, 9.2, 10.8, 33.5, 34.8; `journal`: 5.5, 6.0, 24.2, 32.3, 33.5).
+With decode on, 6→9 holds the decode, which the page does before the ask resolves, in every arm.
+
+Candidates: **C1 out** (0→1 0.7 ms), **C2 out** (6→7 under 0.6 ms), **C4 in, small** (6→9 2.8 ms for `port` with
+decode off, 1 ms for the journal), **C3 in with decode off**: 5→6 is the wait, 17–28 ms in
+every carrier arm against `ws`'s whole wait less 2 ms (8.8); with decode on it is not in by the rule (2.8–17.1
+against 19.5), the decode then taking its share. Every other hop is under 1 ms.
+
+Predictions: **Q1 refuted** (`RcvbufErrors` 50–80 thousand a 1 GiB visit in the carrier arms, 23–38 thousand in `ws`,
+40–380 thousand in `wt`; none fell). **Q2 refuted** (5→6 17–28 ms decode off; the steps stay). **Q3 refuted**:
+`journal` 24.2 ms against the bound 11.8 decode off, 32.3 against 23.7 on. **Q4 not judged**: the run before ran on a
+slower runner, so no interleaved arm without the change exists.
+
+## Verdict (one emulator, WebView 162; one runner)
+
+The second outcome. The hop that holds the asked frame is 5→6: the frame's bytes arriving, after its first, at the
+Rust QUIC client, in steps of about 30 ms. It is not the carrier's hand-overs: the page to the shell, the shell to
+Rust, the control stream's write, and the way back to the page are each under 1 ms, but for the post back to the page
+(2.8 ms on the port). The relay behind the local socket runs the same client and shows the same steps (46 of 100 asks
+over 25 ms against the carrier arms' 44–55); Chromium's own client shows them far less (5 of 100). Which visit falls
+into steps decides most of an arm's median, so five visits do not separate `ws` from the carrier arms by the rule's
+10 %. The source of the step is not yet counted: *theory* names a loss at a full receive buffer recovered at the
+server's probe timeout; the device-wide drops are the fills' and say neither which socket nor which ask. The 1 MiB
+buffer, Chromium's, is capped at 256 KiB here and did not remove it. The follow-up row counts the loss per ask at
+both ends and takes the simplest change that stops it.
+
+## In plain words, for the owner
+
+We timed one frame asked on its own at every step of its way through the app. The app's own steps (the page handing
+the request to the app, the app handing it to the network part, and the frame handed back) take under a millisecond
+each, so the app's plumbing is not what makes the frame late. The time goes in the network part receiving the frame's
+bytes: some frames arrive in a few milliseconds, others wait about 30, 60 or 90 ms, in steps. The same happens behind
+the local socket, which uses the same network code, and much less in the browser's own network code. Giving the
+network part the browser's larger receive buffer did not help, because this test phone caps the buffer. The next row
+finds where the bytes are lost and the smallest change that stops it; until then the shared-memory recommendation
+stays provisional.
