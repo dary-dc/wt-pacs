@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 12:10 UTC
-heartbeat: 2026-12-26 13:23 UTC
+heartbeat: 2026-12-26 13:42 UTC
 by: oqEeAfMW
 outputs: claude/ios-shell-server-lost edb10b233, PR 989
 
 ## Resume
 
+2026-12-26 13:42 UTC: run 51949416540 (ROUNDS=3) still in its ios job at 13:42 (timeout 120 min); next: its artifact, served.log/server.out, the evidence section
 2026-12-26 13:23 UTC: run 51949416540 (ROUNDS=3) still in its ios job at 13:23; next: its artifact, served.log/server.out, the evidence section
 2026-12-26 13:03 UTC: run 51949416540 (ROUNDS=3, edb10b233) in its ios job; next: its artifact to docs/native/evidence/viewer-without-socket/ios-51949416540-edb10b233/, read served.log/server.out, write the evidence section
 2026-12-26 12:43 UTC: run 51945886097 (ROUNDS=1) did not meet the loss: server alive after every visit, 4 checks 56/56 exact, rows at 5b on branch; edb10b233 ROUNDS=3, run 51949416540 running; next: its artifact to docs/native/evidence/viewer-without-socket/ios-51949416540-edb10b233/, read served.log/server.out, write the evidence section
