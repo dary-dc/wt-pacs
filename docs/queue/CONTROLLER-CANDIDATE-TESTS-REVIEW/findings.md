@@ -32,7 +32,7 @@ draft into `claude/release-v0`), against its brief (`docs/queue-measure-2026-12-
    slow K1 visits (rounds 0 and 4, `Q` ÷ `C` 0.98, 0.99) are that design, not a build fault. No rerun owed.
 7. **The row's code.** `summary_test.py` passes; six mutants of `summary.py` (bound 1.5→1.6, 3 %→4 %, 1.10→1.12, `>`→`≥`
    on the fill and the jump, overflow left out of the loss) each fail a test. `run.mjs` adds the two policer links only.
-   CI on `e526f0f5a` (run 51916960306): gate (lab), deploy and parts green; gate (product) read in the Result.
+   CI on `e526f0f5a` (run 51916960306): gate (lab), gate (product), deploy and parts all green.
 
 ## Minors (none blocks; for the gathering row)
 
