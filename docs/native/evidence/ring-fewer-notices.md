@@ -174,8 +174,9 @@ it. Fixtures as §Limits, a slower runner of the kind (`ws` 12.3 s a GiB); 50 vi
 
 The processor half of the rule holds a third time (`journal` 0.39 and 0.77 × `ws`); the asked frame's holds decode on
 (44.6 against the bound 51.0) and not off (35.7 against 26.6). Under the same server the Rust clients' asks lose
-28–37 thousand packets in 100 asks against Chromium's 2–3 thousand, and send 1.33–1.52× for each byte needed against
-1.03–1.05 (`asked-frame-steps.md` §Results).
+28–37 thousand packets in 100 asks against Chromium's 2–3 thousand, and send 1.35–1.46× for each byte needed against
+1.04–1.05, the asks' sums (`asked-frame-steps.md` §Results; *corrected 2026-12-26*: this said 1.33–1.52 against
+1.03–1.05, medians).
 
 ## Rerun 3, 2026-12-26: the server on its loss bound (*measured*: ratios between arms interleaved on one runner)
 
