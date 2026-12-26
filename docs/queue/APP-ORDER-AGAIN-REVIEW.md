@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 00:07 UTC
-heartbeat: 2026-12-26 00:08 UTC
+heartbeat: 2026-12-26 00:09 UTC
 by: zDS5sTAQ
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge" (not merged, per the row) or fix rows appended with their 
 
 ## Resume
 
+2026-12-26 00:09 UTC: 2026-12-26 00:09 UTC: README numbers checked against link-total-cost, ring, port-to-worker, redial, native-gain, swift/rust/under-page (match; minors noted locally). Next: decision.md diff, links and size steps, findings.md.
 2026-12-26 00:08 UTC: 2026-12-26 00:08 UTC: plan pushed; reading README.md at fecec160c. Next: numbers against evidence, the corrected pages, the argument for B, links/size steps.
 2026-12-26 00:07 UTC: claimed. Next: the brief.
 
