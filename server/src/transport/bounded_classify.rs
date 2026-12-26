@@ -66,6 +66,7 @@ impl BoundedClassify {
         self.round_lost as f64 > self.round_in_flight as f64 * LOSS_THRESH
     }
 
+    #[cfg(test)]
     pub fn into_inner(self) -> Box<dyn Controller> {
         self.inner
     }
