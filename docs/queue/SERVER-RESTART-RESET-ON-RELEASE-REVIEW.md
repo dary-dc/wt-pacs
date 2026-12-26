@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 13:27 UTC
-heartbeat: 2026-12-26 13:31 UTC
+heartbeat: 2026-12-26 13:34 UTC
 by: YRsSVwmX
-outputs: (none yet)
+outputs: docs/queue/SERVER-RESTART-RESET-ON-RELEASE-REVIEW/findings.md on claude/work-ledger; PR 991 reviewed, not ready
 
 ## Plan
 
@@ -21,3 +21,14 @@ Ends "ready to merge: branch, commit", or fix rows appended with their reviews.
 2026-12-26 13:27 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, with blockers: PR 991 (`claude/server-restart-reset`, `04b52f4dd`) is not ready to merge. Findings: `docs/queue/SERVER-RESTART-RESET-ON-RELEASE-REVIEW/findings.md`.
+B1: CI `gate (lab)` red (run 51949815080): `lab/Cargo.lock` lacks the `ring` edge the server gained; `--locked` refuses. Reproduced here.
+B2: CI `gate (product)` red: the link check reads the verbatim rustdoc quote at `server-restart.md:18` as a path.
+The PR said CI did not run; it ran, and `gate-passed` failed.
+m1: the page says the restart was up 5–10 ms; the rows give 6–10.
+As claimed: nothing of the app branch came along (`endpoint_config_from` identical to `adeaf2ea9`'s; the rest is the native client's test module). The restart test passes. Both mutants fail at 5 s: keys per process, and the reset key alone per process. Server and native-client tests are green.
+Protocol `7e4d6690f` pushed 12:34:48, about a minute before the first counted kill. The seed-26 order reproduces. Every end recomputes from `rows.jsonl`: rest 423–525 vs 3473–3486 ms; fill medians 2972 vs 6032 ms.
+Appended: SERVER-RESTART-RESET-ON-RELEASE-FIX (the lock line, the quote as code, m1) and its review.
+Not run here: `scripts/gate.sh` (no wasm32 target; nothing installed).
+For the owner: the fix itself and its measurement hold up. With it, a click after a server restart waits about half a second instead of 3.5 s. Two bookkeeping slips turned the PR's checks red: a lock file not updated, and a quoted line the link checker misreads. A small fix row is queued. After it and its review, PR 991 can go into the release.
