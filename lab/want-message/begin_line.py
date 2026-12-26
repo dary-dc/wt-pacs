@@ -26,7 +26,7 @@ def visit(r):
     in_open = began <= read < opened
     in_bound = last == ["q"]
     return {
-        "arm": r["arm"], "wait": r["steps"][0], "written": min((t - g for t, _ in r.get("up", []) if t >= g - 5), default=None),
+        "arm": f'{r["link"]} {r["arm"]}', "wait": r["steps"][0], "written": min((t - g for t, _ in r.get("up", []) if t >= g - 5), default=None),
         "read": read, "begun": begins[k][0] - g, "walk": "open" if in_open else "bound" if in_bound else "free",
         "released": opened if in_open else ends[0] if in_bound and ends else None,
     }
@@ -42,7 +42,7 @@ def main(path, show):
         med = lambda key: statistics.median(v[key] for v in vs if v[key] is not None)
         where = {w: sum(v["walk"] == w for v in vs) for w in ("open", "bound", "free")}
         lag = [v["begun"] - v["released"] for v in vs if v["released"] is not None]
-        print(f"{arm:9} n={len(vs):2} wait {med('wait'):6.0f}  written {med('written'):4.0f}  read {med('read'):4.0f} (max {max(v['read'] for v in vs)})"
+        print(f"{arm:14} n={len(vs):2} wait {med('wait'):6.0f}  written {med('written'):4.0f}  read {med('read'):4.0f} (max {max(v['read'] for v in vs)})"
               f"  begun {med('begun'):5.0f} ({min(v['begun'] for v in vs)}-{max(v['begun'] for v in vs)})  walk at the read {where}"
               f"  begun after the release {min(lag, default='-')}-{max(lag, default='-')} ms")
         for v in vs if show else []:

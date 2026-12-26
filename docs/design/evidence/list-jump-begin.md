@@ -106,3 +106,51 @@ back and the fill do not move. *Refuted* if the head's begin is not within 3 ms 
 at r150, or frames are sent ahead of it, or the steps back's median or the fill grow by more than 10 %. *Run:*
 LR-before (the binary of `09773e50f`, the stamps without the repair) and LR (this tree) at r150, 8 rounds, and at r40,
 6 rounds, interleaved, the rig under `taskset -c 0-2`; rows `jump-begin-repair.jsonl`.
+
+### Results (measured, 2026-12-26)
+
+Rig at `8456fe2c0` (the repair; LR-before the release binary of `09773e50f`), fixture and host as above, the rig under
+`taskset -c 0-2`; r150 8 rounds, r40 6, LR-before and LR interleaved. Rows
+[`jump-begin-repair.jsonl`](../../../lab/want-message/rows/jump-begin-repair.jsonl); `begin_line.py`,
+`jump_line.py --ratio LR/LR-before`. **0 of 28 visits voided.** Medians, ms after the gesture, frame 599:
+
+| link | arm | n | jump | read | begun (range) | sent once | read by the page | relay queue at the begin | sent ahead of it | steps back | every frame viewable, from the first picture |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| r150 | LR-before | 8 | 806 | 80 | 174 (130–456) | 187 | 802 | 247 kB (full in 7 of 8) | 0 | 4.0 | 10.0 s |
+| r150 | **LR** | 8 | **269** | 79 | **79 (78–86)** | 96 | 264 | 213 kB | 0 | 4.0 | 10.0 s |
+| r40 | LR-before | 6 | 154 | 25 | 38 (26–62) | 60 | 150 | 177 kB | 0 | 4.0 | 11.5 s |
+| r40 | **LR** | 6 | **146** | 24 | 24 (22–25) | 48 | 142 | 189 kB | 0 | 4.0 | 11.5 s |
+
+Ratios of medians (95 %, 20 000 resampled medians, seed 1): **r150 LR ÷ LR-before 0.334 (0.297–0.636)**; r40 0.945
+(0.743–1.485).
+
+**Against the predictions.** *Held:* the head is begun 0–7 ms after the read in 8 of 8 visits at r150 (6 of 6 at r40),
+nothing sent ahead of it; r40 does not move; the steps back's median does not move (the slowest step back at r150 is
+279 ms against 125). *Not predicted:* the r150 jump falls by 537 ms, not about 100: from its last byte sent once to
+its read, LR's head takes 98–626 ms (median 168) against 144–673 (median 615) for LR-before. LR-before's head is begun
+when the bound lets go, which is when quinn has just filled cwnd, and the relay's queue was full at that begin in 7 of
+8 visits; begun at the read, LR's met a full queue in 2 of 8 (**measured**). That the full queue is what costs the
+loss recovery is **theory**, not shown by these rows. *Tripped as written:* "every frame viewable" counted from the
+page's start grows 20 % at r40 (15.8 → 19.0 s), because 4 of 6 LR visits and 3 of 6 LR-before visits re-dialled their
+opening (first picture 7.4–13.6 s; the list's loss 1, another row's, before any message); counted from the first
+picture it is 11.5 s in both arms.
+
+## Verdict, and its scope
+
+**Where the begin waited** (measured, this container, headless Chromium, the userspace relay at 20 Mbit/s each way with
+a 170-packet queue, no loss on the link, `bbr-bound`, 600 frames of 50 kB, r150 and r40, SMALL only): not on the page
+(the message is written 2–6 ms after the gesture) and not on the way up (read one way later, no packet lost up): **the
+walk held it**. Today (A4) it sits in a fill frame's stream open, waiting for the page's stream credit, which a fill
+with no bound runs out of: up to 0.8 s. Under the list it sat in the bound's wait until the old want's bytes drained:
+**a message now ends that wait** (r150 jump 0.81 → 0.27 s; r40 unchanged). A4's wait is removed by the bound itself,
+which the list brings; it gets no repair of its own. *Not run:* B, BURST, JUMP on `dbts_b1`, the turn, `cubic-restart`;
+a phone.
+
+## For the owner, in plain words
+
+When you jump far in a series, your request reached our server on time; the server then sat on it. Today's server
+was waiting for your browser's permission to open one more stream, because it had already opened as many as the
+browser allows for images you no longer needed. Our test server for the proposed design was waiting for its earlier
+images to leave before it would look at your request at all. That second wait is fixed: the request now starts its
+image at once, and on the slow test link the jump took about a quarter second instead of eight tenths. The first wait
+goes away with the proposed design, which never opens that many streams.
