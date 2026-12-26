@@ -4,7 +4,7 @@
  * WebTransport (`session.ts`) or a WebSocket (`ws-session.ts`) — only dials, sends and feeds bytes.
  */
 
-import { MAX_FRAME_LEN, type FodMsg } from "./wire.ts";
+import { MAX_FRAME_LEN, type FodMsg, type ListOffer } from "./wire.ts";
 
 const FRAME_TIMEOUT_MS = 15_000;
 
@@ -17,7 +17,7 @@ export type ConnectOptions = {
    *  docs/ARCHITECTURE.md §A dial that never settles */
   dialMs?: number;
   /** The list offered at the dial; WebTransport only. docs/WIRE.md §The list */
-  list?: boolean;
+  list?: ListOffer;
   /** The transport file's `ws_url`: where the WebSocket is when not on the QUIC URL's host and port. WebSocket only. */
   wsUrl?: string;
 };

@@ -72,8 +72,8 @@ pub struct ServeConfig {
     /// A page origin admitted, `scheme://host[:port]`; repeatable. None: a page on the host it dials. docs/WIRE.md
     #[arg(long = "allow-origin", value_name = "ORIGIN", value_parser = parse_origin)]
     pub allow_origins: Vec<String>,
-    /// Every WebTransport session is told at its accept that the server takes the page's list, so a page without
-    /// `?list=` sends it; off, only a page dialling with `list=1` is told. docs/WIRE.md §The list
+    /// A page dialling with `list=default` is told at its accept that the server takes its list, as one dialling with
+    /// `list=1` always is; a dial with neither, an older page's, never is. docs/WIRE.md §The list
     #[arg(long, default_value_t = false)]
     pub list_default: bool,
     #[cfg(feature = "lab-levers")]
@@ -437,7 +437,11 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions) -> Resul
     // Read before the first frame: the whole point of an opening ask is to serve behind the accept
     // rather than behind the client's control stream. `docs/ARCHITECTURE.md`.
     let opening = parse_opening_ask(&url, store.frame_count());
-    let list = sessions.list_default || query(&url, "list") == Some("1");
+    let list = match query(&url, "list") {
+        Some("1") => true,
+        Some("default") => sessions.list_default,
+        _ => false,
+    };
 
     #[cfg(feature = "telemetry")]
     tokio::spawn(crate::record::path::run(connection.quic_connection().clone()));
@@ -3798,12 +3802,56 @@ mod tests {
     }
 
 
-    /// **The accept's word.** A session dialled with `list=1`, or any under `--list-default`, is told first on its
-    /// control stream that the server takes the list, and a `want` then walks; one dialled without either is told
-    /// nothing, its first control message today's. Mutant: the dial's `list=1` not read (the first case fails).
+    /// **An older page under `--list-default`.** A dial without `list=`, as every page before the list makes, with an
+    /// opening ask and without, gets as its first control message one the base's `FodMsg` (`1a5f52324`, no `list` op)
+    /// decodes: the WASM client's control reader stops at a message it cannot decode. Mutant: `--list-default` telling
+    /// every session (the old decoder fails on `{"op":"list"}`).
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn an_older_pages_first_control_message_decodes_under_list_default() {
+        use crate::transport::wire::QuicStream;
+        #[derive(Debug, serde::Deserialize)]
+        #[serde(tag = "op", rename_all = "snake_case")]
+        #[allow(dead_code)]
+        enum BaseFodMsg {
+            RequestFrame { frame: u32 },
+            StreamFrames { from: u32, to: u32 },
+            EndStream,
+            FrameError { frame_index: u32, #[serde(default)] reason: String },
+        }
+        for query in ["", "?ask=fill:0-1"] {
+            let fx = Fixture::new(6);
+            let (port, server) = serving(ServeConfig { list_default: true, ..fx.config() }).await;
+            let connection = dial(port, fx.cert_hash, query).await;
+            let (mut send, mut recv) = connection.open_bi().await.expect("open control").await.expect("control");
+            write_fod_msg(&mut send, &FodMsg::RequestFrame { frame: 99 }).await.expect("ask out of range");
+            let first = tokio::time::timeout(Duration::from_secs(5), async {
+                let mut len = [0u8; 4];
+                recv.quic().read_exact(&mut len).await.expect("length");
+                let mut body = vec![0u8; u32::from_le_bytes(len) as usize];
+                recv.quic().read_exact(&mut body).await.expect("body");
+                serde_json::from_slice::<BaseFodMsg>(&body).map_err(|e| format!("{e}: {}", String::from_utf8_lossy(&body)))
+            })
+            .await
+            .expect("no message");
+            assert!(matches!(first, Ok(BaseFodMsg::FrameError { frame_index: 99, .. })), "dial {query:?}: {first:?}");
+            server.abort();
+        }
+    }
+
+    /// **The accept's word.** A session dialled with `list=1`, or with `list=default` under `--list-default`, is told
+    /// first on its control stream that the server takes the list, and a `want` then walks; any other is told nothing,
+    /// its first control message today's. Mutants: the dial's `list=1` not read (the first case fails); `list=default`
+    /// told without `--list-default`.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn the_accept_says_list_only_when_offered_or_by_default() {
-        for (query, list_default, told) in [("?list=1", false, true), ("", true, true), ("", false, false), ("?list=0", false, false)] {
+        let cases = [
+            ("?list=1", false, true),
+            ("?list=default", true, true),
+            ("?list=default", false, false),
+            ("", false, false),
+            ("?list=0", true, false),
+        ];
+        for (query, list_default, told) in cases {
             let fx = Fixture::new(6);
             let (port, server) = serving(ServeConfig { list_default, ..fx.config() }).await;
             let connection = dial(port, fx.cert_hash, query).await;

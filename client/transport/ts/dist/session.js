@@ -14,8 +14,8 @@ function decodeFodBody(body) {
 function openingAskUrl(url, fill) {
   return `${url}${url.includes("?") ? "&" : "?"}ask=fill:${fill.from}-${fill.to}`;
 }
-function listOfferUrl(url) {
-  return `${url}${url.includes("?") ? "&" : "?"}list=1`;
+function listOfferUrl(url, offer) {
+  return `${url}${url.includes("?") ? "&" : "?"}list=${offer}`;
 }
 var MAX_FRAME_LEN = 64 * 1024 * 1024;
 function hexToBytes(hex) {
@@ -308,7 +308,7 @@ var TransportSession = class _TransportSession extends FrameSession {
     let transport;
     try {
       const url = fill ? openingAskUrl(wtUrl, fill) : wtUrl;
-      transport = new WebTransport(options.list ? listOfferUrl(url) : url, pinned);
+      transport = new WebTransport(options.list ? listOfferUrl(url, options.list) : url, pinned);
       await settleWithin(transport.ready, () => transport.close(), options.dialMs);
     } catch (e) {
       throw Object.assign(e, { unreached: true });

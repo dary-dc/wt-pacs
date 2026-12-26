@@ -266,12 +266,15 @@ Built 2026-12-26 for the owner to adopt or refuse; off unless a deployment or a 
 want whole, in its order, as one `want`, in place of asks and runs; the server walks the newest list and nothing older.
 The proposal it builds (its steps 1 to 3) and its measured cases are on `claude/work-ledger`, not here.
 
-* **The switch.** A page dials with `list=1` when its link says `?list=1`; the server then says `list` first on control,
-  and the page sends `want` from then on. Under `--list-default` the server says it to every WebTransport session, and a
-  page whose link has no `?list=` takes it; `?list=0` never sends one, nor does a data usage preset with a keep part
-  (*wider*, *whole series*): its keep part is fetched a group a run, as far as the runs' goodput reaches, and a list has
-  no runs to time, so such a page neither offers the list nor takes the server's word, and asks as today. A page that is not told asks as today, so a new page
-  against an old server, an old page against a new one and either with the switch off put today's bytes on the wire.
+* **The switch.** A page dials with `list=1` when its link says `?list=1`, and with `list=default` when its link has no
+  `?list=`; the server says `list` first on control to a `list=1` dial, and to a `list=default` one under
+  `--list-default`, and the page sends `want` from then on. A dial with neither, as every page before the list makes, is
+  never told: the WASM client's control reader stops at a message it cannot decode, so an older page under
+  `--list-default` would lose every later `frame_error`. `?list=0` offers nothing, nor does a data usage preset with a
+  keep part (*wider*, *whole series*): its keep part is fetched a group a run, as far as the runs' goodput reaches, and a
+  list has no runs to time, so such a page asks as today. A page that is not told asks as today, so a new page against an
+  old server, an old page against a new one and either with the switch off put today's frames and messages on the wire;
+  a new page's dial address alone carries its `list=` more.
   The opening stays the dial's `?ask=fill:A-B` (§The opening ask). The server says `list` once the control stream
   reaches it; headless Chromium's reached it before the page's first message, so its first gesture already went as a
   list (**measured**, the viewer's check on loopback, 2026-12-26).

@@ -961,7 +961,7 @@ async function openSession(opening) {
   const options = { wireBuffers: cfg.decoders * cfg.perDecoder + 2 };
   if (cfg.survival) options.dialMs = dialMs;
   if (opening) options.fill = opening;
-  if (cfg.list === true && !listOff()) options.list = true;
+  if (!listOff()) options.list = cfg.list === true ? "1" : "default";
   if (dial.wsUrl) options.wsUrl = dial.wsUrl;
   boot.dial ??= now();
   const next = await dialEither(options, first).catch((e) => {

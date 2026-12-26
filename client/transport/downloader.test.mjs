@@ -3013,7 +3013,7 @@ async function listWorld(name, config) {
 async function aListGoesWhereTheServerTakesIt() {
   const w = await listWorld("list-taken", {});
   check(w.asks.join() === "40,41,39,42" && w.wants.length === 0, `before the server's word, today's asks (${w.asks}, lists ${JSON.stringify(w.wants)})`);
-  check(w.options?.list === undefined, `with \`list\` absent the dial does not offer it (${JSON.stringify(w.options)})`);
+  check(w.options?.list === "default", `with \`list\` absent the dial offers the deployment's list (${JSON.stringify(w.options)})`);
   await w.say();
   check(JSON.stringify(w.wants) === "[[[40,41],[39,39],[42,42],[38,38],[30,30]]]", `the server's word sends the want as one list of ranges (${JSON.stringify(w.wants)})`);
   const asked = w.asks.length;
@@ -3030,10 +3030,10 @@ async function aListGoesWhereTheServerTakesIt() {
 }
 await aListGoesWhereTheServerTakesIt();
 
-/** `list: true` offers the list at the dial, and against a server that never says it takes one the page asks as today: a new page against an old server. Mutant: `options.list` not set. */
+/** `list: true` offers this visit's list at the dial (`list=1`), and against a server that never says it takes one the page asks as today: a new page against an old server. Mutant: `options.list` not set. */
 async function anOldServerIsAskedAsToday() {
   const w = await listWorld("list-old-server", { list: true });
-  check(w.options?.list === true, `the dial offered the list (${JSON.stringify(w.options)})`);
+  check(w.options?.list === "1", `the dial offered the list (${JSON.stringify(w.options)})`);
   check(w.asks.join() === "40,41,39,42" && w.wants.length === 0, `no word, no list: today's asks (${w.asks}, lists ${JSON.stringify(w.wants)})`);
   await onmessage({ data: { kind: "want", indices: [10, 11, 12, 13, 14] } });
   check(w.wants.length === 0, `still no list (${JSON.stringify(w.wants)})`);
@@ -3044,6 +3044,7 @@ await anOldServerIsAskedAsToday();
 /** `list: false`, a visit's `?list=0`: the server's word is not taken, and the page asks as today. Mutant: `cfg.list !== false` dropped from `listed`. */
 async function listFalseKeepsTodaysAsks() {
   const w = await listWorld("list-off", { list: false });
+  check(w.options?.list === undefined, `list: false offers nothing (${JSON.stringify(w.options)})`);
   await w.say();
   while (w.owed.length) await w.serveOne();
   await onmessage({ data: { kind: "want", indices: [10, 12, 14] } });
