@@ -50,10 +50,12 @@ def interval(num, den):
 
 
 rows = [json.loads(line) for f in sys.argv[1:] if not f.startswith("--") for line in open(f)]
-cells, left = defaultdict(lambda: defaultdict(list)), defaultdict(int)
+cells, left, dials = defaultdict(lambda: defaultdict(list)), defaultdict(int), defaultdict(int)
 for r in rows:
     if not counted(r):
         left[(r["link"], r["cell"], r["arm"])] += 1
+        # The server's tally short of what the page took: the visit's first session ended and the page dialled again (§9).
+        dials[(r["link"], r["cell"], r["arm"])] += bool(r.get("written") and r["written"][0]["bytes"] < r["telemetry"]["arrivals"]["bytes"])
         continue
     cells[(r["link"], r["cell"])][r["arm"]].append(r)
 
@@ -64,7 +66,7 @@ for (link, cell), arms in sorted(cells.items()):
     ms = {a: [measures(r) for r in rs] for a, rs in arms.items()}
     for arm, vs in sorted(ms.items()):
         med = {k: statistics.median([v[k] for v in vs]) for k in vs[0] if all(v[k] == v[k] for v in vs)}
-        print(f"{link:5} {cell:6} {arm:9} n {len(vs):2} (left out {left[(link, cell, arm)]}) "
+        print(f"{link:5} {cell:6} {arm:9} n {len(vs):2} (left out {left[(link, cell, arm)]}, second dials {dials[(link, cell, arm)]}) "
               + " ".join(f"{k} {v:.3f}" if isinstance(v, float) and v < 10 else f"{k} {v:.0f}" for k, v in med.items()))
     # On the merged tree A + 839 runs as A*-bound (§5, *Build needed*).
     if "A*-bound" in ms and "A839" not in ms:

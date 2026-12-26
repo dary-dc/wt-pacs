@@ -386,6 +386,7 @@ mod tests {
 
     /// A want starts a new rank unless its head is the walk's next frame or a frame still open: a step keeps the rank.
     /// Mutant: `&&` as `||` (a step from the walk's next frame ranked as a jump).
+    #[cfg(feature = "lab-levers")]
     #[test]
     fn a_want_whose_head_is_the_next_or_open_frame_is_a_step() {
         assert!(starts_a_want(49, Some(4), false));

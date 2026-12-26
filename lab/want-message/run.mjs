@@ -226,12 +226,16 @@ async function visit(arm, link, cell) {
   const anchor = { mono: process.hrtime.bigint(), epoch: Date.now() };
   const logFrom = readFileSync(log, "utf8").length;
   const browser = await chromium.launch();
-  const row = { arm, link, cell, fixture: env.FIXTURE || "dbts_b1", frames: N, opts: lab, sendWindow: WINDOW[key] ?? null, skipsOpen: key.startsWith("open"), congestion: key.includes("bound") ? "bbr-bound" : "bbr", underCwnd: key.endsWith("cwnd"), gestures: c.path };
+  const lever = LEVERS[key] ?? [];
+  const row = { arm, link, cell, fixture: env.FIXTURE || "dbts_b1", frames: N, opts: lab, sendWindow: WINDOW[key] ?? null, skipsOpen: lever.includes("--want-skips-open"), congestion: lever.includes("bbr-bound") ? "bbr-bound" : "bbr", underCwnd: lever.includes("--begin-under-cwnd"), gestures: c.path };
   try {
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+    // CONSOLE=path keeps the page's console, a visit after another, for a debug visit; no counted row needs it.
+    if (env.CONSOLE) page.on("console", (m) => appendFileSync(env.CONSOLE, `${new Date().toISOString()} ${arm} ${m.text()}\n`));
     await page.addInitScript(watch);
     page.on("worker", (w) => HANDS_ON.test(w.url()) && w.evaluate(LANDED).catch(() => {}));
-    await page.goto(`http://127.0.0.1:9700/?view=worker${Object.keys(lab).length ? opts(lab) : ""}`, { waitUntil: "commit" });
+    // `opts` on every arm, `{}` included, so every arm pays the lab levers' load: docs/design/evidence/list-with-a-bound.md §9.
+    await page.goto(`http://127.0.0.1:9700/?view=worker${opts(lab)}`, { waitUntil: "commit" });
     const started = await page.waitForFunction((fromFirst) => {
       const e = globalThis.__events ?? [];
       const bad = e.find((x) => x.type === "failed");

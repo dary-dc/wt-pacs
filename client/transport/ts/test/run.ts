@@ -204,7 +204,24 @@ async function aFrameWhoseStreamIsResetAfterItsHeadIsNotLanded() {
   assert(errors.length === 0, `reset: no frame failed (${errors})`);
 }
 
-for (const t of [aFrameWhoseStreamIsResetAfterItsHeadIsNotLanded, everyAskGoesOutAtOnce, readWholeTakesTwoReadsAFrame, readMinBoundsEachRead, readMinWithoutByobFallsBack, aCutFrameIsNamedWithItsBytes, onHeadRunsBeforeTheBodyUnderReadMin, aFailedAskWriteDisarmsItsWaiter, aResetWebSocketIsClosedWhenItsCutFrameIsNamed, aFrameArrivingIsKeptOwedByTheNextWant, aFrameLeftOutBeforeItsHeadIsDroppedWhenItLands]) {
+/** Today's fill, no not-landed handler set: a frame whose stream is cut after its head stays owed, and the session's
+ *  close names it to the fill's `onError`, as before the lab's rescue. */
+async function aFillFrameCutAfterItsHeadIsFailedAtCloseWithNoHandler() {
+  StubTransport.link = { rttMs: 0, tfMs: 0, bytes: 64_000, chunk: 1000 };
+  const session = await TransportSession.connect("https://stub/", HASH);
+  const errors: number[] = [];
+  session.fillFrames(5, 6, () => {}, (i) => errors.push(i));
+  const head = new DataView(new ArrayBuffer(8));
+  head.setUint32(0, 4 + 100, false);
+  head.setUint32(4, 5, false);
+  let bytes = Uint8Array.from([...new Uint8Array(head.buffer), 1, 2, 3]);
+  const cut = new ReadableStream<Uint8Array>({ pull: (c) => (bytes.length ? c.enqueue(bytes.slice()) : c.error(new Error("cut")), (bytes = new Uint8Array(0))) });
+  await (session as unknown as { pumpFramedStream(s: ReadableStream<Uint8Array>): Promise<void> }).pumpFramedStream(cut);
+  (session as unknown as { failAll(reason: string): void }).failAll("session closed: test");
+  assert(errors.sort().join() === "5,6", `cut after its head, no handler: frame 5 failed at close with 6 (${errors})`);
+}
+
+for (const t of [aFillFrameCutAfterItsHeadIsFailedAtCloseWithNoHandler, aFrameWhoseStreamIsResetAfterItsHeadIsNotLanded, everyAskGoesOutAtOnce, readWholeTakesTwoReadsAFrame, readMinBoundsEachRead, readMinWithoutByobFallsBack, aCutFrameIsNamedWithItsBytes, onHeadRunsBeforeTheBodyUnderReadMin, aFailedAskWriteDisarmsItsWaiter, aResetWebSocketIsClosedWhenItsCutFrameIsNamed, aFrameArrivingIsKeptOwedByTheNextWant, aFrameLeftOutBeforeItsHeadIsDroppedWhenItLands]) {
   await t();
 }
 console.log(failed === 0 ? "all tests passed" : `${failed} failed`);

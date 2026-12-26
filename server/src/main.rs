@@ -162,7 +162,8 @@ mod tests {
             "--force-pool-reads", "--hold-sessions", "--stall-after-bytes", "7", "--segmentation-offload", "false",
             "--send-window-follows-cwnd",
             "--advise-tile-names", "--fill-resumes-after-asks",
-            "--send-window-bytes", "1", "--want-skips-open", "--begin-under-cwnd", "--initial-rtt-ms", "5",
+            "--send-window-bytes", "1", "--want-skips-open", "--begin-under-cwnd", "--rank-by-want", "--reset-unwanted",
+            "--initial-rtt-ms", "5",
         ];
         let lab = LabLevers {
             force_pool_reads: true,
@@ -175,6 +176,8 @@ mod tests {
             send_window_bytes: Some(1),
             want_skips_open: true,
             begin_under_cwnd: true,
+            rank_by_want: true,
+            reset_unwanted: true,
             initial_rtt_ms: Some(5),
         };
         let args = parse(&flags);
