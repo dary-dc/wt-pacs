@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 12:30 UTC
-heartbeat: 2026-12-26 15:10 UTC
+heartbeat: 2026-12-26 15:26 UTC
 by: 6ViPwRaH
-outputs: claude/list-every-gesture ab5992449
+outputs: claude/list-every-gesture 26339e87c, PR 951 (draft)
 
 ## Plan
 Decided: which want message the list sends, at each gesture, measured on the rig (`lab/want-message/`), against what ships.
@@ -29,3 +29,16 @@ run, rows pushed as they land; §11 results, verdict with scope, plain prose for
 2026-12-26 12:30 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-26: `claude/list-every-gesture` 26339e87c, draft PR 951 into `claude/list-bounded` (body updated). Merged `claude/list-bounded` c140423ad first. Protocol `list-every-gesture.md` §10 pushed before any counted row (9920ce10d, amended ab5992449: the WebSocket set withdrawn, its pilot reached no session). Results in §11, the owner's paragraph in §12, §8 corrected in place.
+Built: the page lab key `wantOnWire: "newOnly"` (tested, two mutants killed); run.mjs arms S, W, LA, N, cells NORMAL, RUN, FLICK, JUMPS, TURN, r40-thin; gestures.py. 184 counted visits, none VOID or failed.
+Fixtures: one 4-core cloud container, headless Chromium, the TS client, the userspace relay at 20 Mbit/s, no loss, dbts_b1 (2.1 MB frames, Tf 0.86 s), r40 and r150, 4 visits a cell. No time here is a phone's.
+* Whole list against what ships, at the stop of a run, a flick or a short jump: 1.4–2.0 s against 3.6–6.1 s (2.2–3.1 × sooner), and it lands 0–2 frames for nothing where ships lands 4–8. It ties a normal scroll (4 ms) and a 256 kbit/s upstream (1.01 ×; at most 24 kbit/s up, derived).
+* It loses r150's TURN: 1.3 s against 4 ms. This was not predicted, and it is the list's and not the message's (LA loses it too).
+* New only: 3.6–6.6 × whole's wait, but not on a forward jump to a frame no list named (0.87–1.27 ×, which refutes that clause). It ran on a server that keeps no older list, so its figures bound it from above.
+* Less arriving: ties whole (0.72–1.26 ×). The one exception is r40's turn, where 2 of 4 visits waited 2.2 s. No stall over 2.4 s, so §8's rejection holds in the model only and is corrected in place.
+* Ships as built against ships on the bounded server: 0.84–1.00 × everywhere but r150 FLICK, where it is 1.36 × (refuted there).
+The server's `session written` tally was misread when two arms share a server: the rig takes a session left by the arm before as the next visit's. Frames twice were counted from the page instead. This is lab-only, and named.
+Gate: stops at its prerequisites (no WASM client). Run by hand: the comment budget, the links, the line doc on the tree merged onto `claude/list-bounded`, and downloader.test.mjs. CI did not run.
+Actions: the r150 turn loss goes to LIST-PROPOSAL's first line (it rests on this row). Still owed: §7 cell 3 (two server levers for a begun frame, not built), the WebSocket set, the 4 Tf round trip, and a phone for every wait as a reader's.
+For the owner: sending the whole list gets the image you stop on about three times sooner than today when you move fast. It costs nothing when you scroll slowly or on a thin upload line. Sending only what is new is as bad as you said. One case is worse: running forward and turning back on a slow line, where the image takes about a second. The list's design must fix that before it is adopted.
