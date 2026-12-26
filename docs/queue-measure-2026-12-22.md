@@ -1716,7 +1716,6 @@ Dispatch refused: say so with the exact words, leave the rest done, and note tha
 
 *Plan.* Blind: the commit touches only those two sentences; the number read against the rows; CI's gate green. Ends "ready to merge: `claude/release-next`, commit" or the fix rows.
 
-
 ### DEPLOY-CANDIDATE-DOCS (appended by DEPLOY-CANDIDATE-REVIEW, 2026-12-26)
 
 *Decides:* nothing new; four documents made true at the candidate. *Found* (`docs/queue/DEPLOY-CANDIDATE-REVIEW/review.md` M1, m1): DEPLOY-CANDIDATE's brief step "correct the page" was not done: `deploy/README.md:935` says the server keeps `schema` 1 to 6, `server/src/transport/reports.rs:130` keeps `1..=7`, `client/viewer/telemetry.js:3` sends 7; and `docs/design/wire.md:157`, `docs/transport/link-conditions.md:138`, `docs/surface-census/server.md:27` still call `bbr` the default. *Plan.* (1) The README says 1 to 7; the three lines say `cubic-restart` is the default since PR 959 (2026-12-26) and `bbr` was from 2026-12-11, corrected in place (`docs/adr/disk-access.md` §2's form). Nothing else changes, no code. (2) Starts after PEER-ACK-COUNT-WORDING-REVIEW: one row at a time on the branch, and the deployed tip not moved under the deploy rows. Neither image needs a rebuild (no file here is in either). Gate on PR 1021.
