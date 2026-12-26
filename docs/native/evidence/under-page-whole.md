@@ -277,8 +277,8 @@ every `ask` and `fill` of `serve` returned on its error (*theory*, from the code
 hand on frames read before it). Yes: the view's loop is fixed again before form B is judged. No: the view dials again.
 
 **The way** (`whole.rs`). A failed `ask` or `fill` drops that session, as its end already does, and leaves the frame in its
-set of asked and not landed, so the loop's head dials again; a fresh session that fails its first asks is dropped the
-same way. The exact series' decoder now lives with its series, not with its session, so dropping a session is one
+set of asked and not landed, so the loop's head dials again. *Corrected* (§A session that fails its first asks): a
+fresh session that failed its first asks was dropped but not dialled again until the next ask; it is now a failed dial. The exact series' decoder now lives with its series, not with its session, so dropping a session is one
 assignment. No flag; the six early returns go.
 
 **Protocol** (pre-registered here, before the first counted run; CI `under-page-whole-fix-2.yml` on this branch, the same
@@ -342,7 +342,7 @@ and network news up to 30 s. Yes: the loop never awaits a dial. No: nothing chan
 
 **The way** (`whole.rs`). Each dial runs as its own task (`dial_aside`), and the session comes back through the loop's
 `select!` as one more branch; the first asks are written there, as before. A failed view dial still pauses 1 s, now inside
-its task. A network change aborts the dials in flight, so they start again on the new network. Removes the wait; no
+its task (since §A session that fails its first asks: before the next dial). A network change aborts the dials in flight, so they start again on the new network. Removes the wait; no
 timeout and no flag added.
 
 **Protocol** (pre-registered here, before the first counted run; CI `under-page-whole-dial-aside.yml` on this branch, the
@@ -390,3 +390,25 @@ ordinary picture froze too, for up to half a minute, because the app waited for 
 anything else. Now the app connects in the background: in the test, with the lossless server switched off, every
 slice step still showed in about a second, and only the lossless request failed, once, after half a minute. A copy of
 the app with the old behaviour put back froze a step for 27 seconds, so the test does tell the two apart.
+
+## A session that fails its first asks (2026-12-26)
+
+**Decision.** Does a session that dials and then fails its first `fill` or asks leave the view's frames owed? At
+`313cd92b1` that failure only noted the end (*theory*, from the code): the loop's head dialled again at once, with no
+pause, so a server that accepts and closes is dialled in a loop; and the exact series' frames asked of it were kept
+and asked again, where a failed dial fails them. Yes: the two are one failure. No: nothing changes.
+
+**The way** (`whole.rs`). Each dial branch of the `select!` opens its session in one step, the dial and its first asks;
+its one `Err` arm is the failed dial's: the view notes `view dial failed`, and its next dial waits 1 s (`dial_aside` now
+waits before it dials, not after it fails; a network change dials at once); the exact series fails the frames asked.
+The second `match` of each branch goes. *Checked by reading*, not by a test: a session closed before its first write
+cannot be staged in `lab/app-painter` (the native core's test servers are its own `cfg(test)` helpers, and a write after
+the peer's close is accepted into quinn's send buffer until the close arrives, a race), and no visit reaches the window
+between the handshake and the first write.
+
+**Protocol** (pre-registered here, before the first counted run). The run is §A dial that cannot end's, as written: CI
+`under-page-whole-fix-3.yml` on this branch, a copy of `under-page-whole-dial-aside.yml` with only its name, branch and
+artifact changed; the same visits, mutants and fixtures, 3 rounds; `dial-awaited.patch` gets the view's new dial line as
+context. **Prediction** (*theory*): each visit's verdict as at `bacb00c37` (`whole`, `on-demand`, `change`, `exact-down`
+3 of 3; `opaque`, `drop`, `dial-awaited` killed; `ended`, `dead-ask` and `unwired` not exercising their paths as there).
+Refuted if a visit that passed there fails, or a mutant killed there survives.
