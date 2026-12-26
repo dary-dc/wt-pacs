@@ -6,7 +6,7 @@ use bytes::Bytes;
 use fod::{check_fod_len, decode_fod_body, encode_fod_msg, FodMsg};
 use frame_envelope::{envelope_len, FRAME_HEAD_LEN, INDEX_LEN};
 use std::sync::Arc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 use tokio::io::{AsyncRead, AsyncReadExt};
 use tokio::sync::{mpsc, Semaphore};
 use wtransport::quinn;
@@ -27,6 +27,30 @@ impl Default for Windows {
     }
 }
 
+/// The client socket's receive buffer, in bytes: Chromium's for its QUIC socket. The kernel caps it at `rmem_max`.
+/// `docs/native/evidence/carrier-ask-wait.md`
+pub const RECEIVE_BUFFER: usize = 1 << 20;
+
+/// A client endpoint for a server at `server`, its socket holding a burst as Chromium's does.
+pub fn endpoint(server: std::net::SocketAddr) -> Result<quinn::Endpoint> {
+    endpoint_on(client_socket(server)?)
+}
+
+/// As `endpoint`, on a socket from `client_socket` the caller kept a handle to.
+pub fn endpoint_on(socket: std::net::UdpSocket) -> Result<quinn::Endpoint> {
+    let runtime = quinn::default_runtime().context("no async runtime")?;
+    Ok(quinn::Endpoint::new(quinn::EndpointConfig::default(), None, socket, runtime)?)
+}
+
+pub fn client_socket(server: std::net::SocketAddr) -> Result<std::net::UdpSocket> {
+    use socket2::{Domain, Protocol, Socket, Type};
+    let socket = Socket::new(Domain::for_address(server), Type::DGRAM, Some(Protocol::UDP))?;
+    socket.set_recv_buffer_size(RECEIVE_BUFFER)?;
+    let any: std::net::SocketAddr = if server.is_ipv6() { "[::]:0" } else { "0.0.0.0:0" }.parse()?;
+    socket.bind(&any.into())?;
+    Ok(socket.into())
+}
+
 pub enum Event {
     /// `at` is when the envelope's last byte was read.
     Frame { index: u32, body: Bytes, at: Instant },
@@ -34,7 +58,7 @@ pub enum Event {
 }
 
 pub struct Session {
-    _endpoint: quinn::Endpoint,
+    endpoint: quinn::Endpoint,
     connection: quinn::Connection,
     control: quinn::SendStream,
     events: mpsc::Receiver<Result<Event>>,
@@ -70,13 +94,13 @@ async fn connect(url: &str, cert_sha256: [u8; 32], windows: &Windows, alpn: &[u8
     let mut config = quinn::ClientConfig::new(Arc::new(quinn::crypto::rustls::QuicClientConfig::try_from(tls)?));
     config.transport_config(Arc::new(transport));
 
-    let endpoint = quinn::Endpoint::client(if addr.is_ipv6() { "[::]:0" } else { "0.0.0.0:0" }.parse()?)?;
+    let endpoint = endpoint(addr)?;
     let connection = endpoint.connect_with(config, addr, host)?.await.context("handshake")?;
     let (control, recv) = connection.open_bi().await.context("open control bidi")?;
     let (tx, events) = mpsc::channel(held);
     tokio::spawn(refusals(recv, tx.clone()));
     tokio::spawn(media(connection.clone(), tx));
-    Ok(Session { _endpoint: endpoint, connection, control, events })
+    Ok(Session { endpoint, connection, control, events })
 }
 
 impl Session {
@@ -98,8 +122,10 @@ impl Session {
         event
     }
 
-    pub fn close(&self) {
+    /// Waits, at most a second, for the close to leave: a process that exits first may never send it.
+    pub async fn close(self) {
         self.connection.close(0u32.into(), b"done");
+        let _ = tokio::time::timeout(Duration::from_secs(1), self.endpoint.wait_idle()).await;
     }
 
     async fn send(&mut self, msg: &FodMsg) -> Result<()> {
@@ -110,7 +136,7 @@ impl Session {
 /// `media` holds a clone of the connection, so without this a dropped session goes on being sent what it asked.
 impl Drop for Session {
     fn drop(&mut self) {
-        self.close();
+        self.connection.close(0u32.into(), b"done");
     }
 }
 
@@ -205,9 +231,19 @@ pub(crate) mod tests {
     use clap::Parser;
     use frame_envelope::frame_head;
     use std::path::{Path, PathBuf};
-    use std::time::Duration;
 
     const FIXTURE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/us_cine_smoke/us_cine_smoke.sbnd");
+
+    /// The client's socket asks Chromium's receive buffer, and gets it where the kernel's cap allows: Linux reports
+    /// twice what was granted, the cap being `rmem_max`.
+    #[test]
+    #[cfg(target_os = "linux")]
+    fn the_client_socket_holds_what_chromium_s_does() {
+        let cap: usize = std::fs::read_to_string("/proc/sys/net/core/rmem_max").unwrap().trim().parse().unwrap();
+        let socket = client_socket("127.0.0.1:4433".parse().unwrap()).unwrap();
+        let got = socket2::SockRef::from(&socket).recv_buffer_size().unwrap();
+        assert_eq!(got, 2 * RECEIVE_BUFFER.min(cap));
+    }
 
     /// Envelopes then an end between them read whole and in order; an end inside the head or the
     /// codestream is an error, and inside the codestream it names the frame.
@@ -246,15 +282,15 @@ pub(crate) mod tests {
         let (cert, key) = (dir.join("cert.pem"), dir.join("key.pem"));
         identity.certificate_chain().store_pemfile(&cert).await.expect("cert.pem");
         identity.private_key().store_secret_pemfile(&key).await.expect("key.pem");
-        let port = std::net::UdpSocket::bind("127.0.0.1:0").and_then(|s| s.local_addr()).expect("free port").port();
         let [cert, key] = [cert, key].map(|p| p.display().to_string());
         let series = series.display().to_string();
-        let args = ["s", "--series", &series, "--port", &port.to_string(), "--bind", "127.0.0.1", "--raw-quic"];
+        let args = ["s", "--series", &series, "--port", "0", "--bind", "127.0.0.1", "--raw-quic"];
         let args = [&args[..], &["--cert-pem", &cert, "--key-pem", &key], flags].concat();
-        let config = Server::parse_from(args).serve;
-        tokio::spawn(series_server::run_server(config, std::future::pending()));
+        let server = series_server::BoundServer::bind(Server::parse_from(args).serve).await.expect("server bound");
+        let addr = server.local_addr().expect("server address");
+        tokio::spawn(server.serve(std::future::pending()));
         let hash = *identity.certificate_chain().as_slice()[0].hash().as_ref();
-        (format!("https://127.0.0.1:{port}/"), hash)
+        (format!("https://{addr}/"), hash)
     }
 
     pub(crate) fn temp_dir(name: &str) -> PathBuf {
@@ -299,7 +335,7 @@ pub(crate) mod tests {
         session.ask(99).await.expect("ask");
         let refused = tokio::time::timeout(Duration::from_secs(10), session.next()).await.expect("no refusal");
         assert!(matches!(refused, Some(Ok(Event::Refused { frame: 99, .. }))), "an out-of-range ask was not refused by name");
-        session.close();
+        session.close().await;
         got
     }
 
@@ -400,7 +436,7 @@ pub(crate) mod tests {
         let dir = temp_dir("alpn");
         let (url, hash) = serve(&dir, Path::new(FIXTURE)).await;
         let windows = Windows::default();
-        until_up(|| dial(&url, hash, &windows)).await.close();
+        until_up(|| dial(&url, hash, &windows)).await.close().await;
         let refused = connect(&url, hash, &windows, b"wt-pacs/0", 1).await.err().expect("an unknown ALPN was served");
         std::fs::remove_dir_all(&dir).ok();
         let code = refused.chain().find_map(|e| match e.downcast_ref() {

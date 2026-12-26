@@ -586,6 +586,8 @@ async function aDialThatNeverSettlesIsClosedAtItsDeadline(rig: SessionRig, check
     outcome?.startsWith("DialTimeoutError: the dial did not settle in 100 ms") === true,
     `${rig.name}: a dial that never settles is rejected at dialMs, by name (${outcome ?? "still pending at 2 s"}, ${ms} ms)`,
   );
+  // A carrier to an app closes the dial one message later: docs/native/evidence/viewer-without-socket.md.
+  await settle();
   check(await rig.fake().didClose(), `${rig.name}: and the dial it abandoned is closed, not left open`);
 }
 
@@ -632,7 +634,7 @@ async function anEmptyHashDialsUnpinned(rig: SessionRig, check: Check) {
   check(repinned === RESTARTED, `${rig.name}: a second connect pins its own hash, not the first's (${repinned.slice(0, 8) || "none"}…)`);
 }
 
-/** `mediaReads` counts the reads of the media streams, one per chunk: what the downloader stamps on each frame. */
+/** `mediaReads` counts the reads of the media streams, one per chunk: what the downloader's `telemetry` reply reports. */
 async function mediaReadsCountsTheMediaReads(rig: SessionRig, check: Check) {
   const s = await rig.open();
   const before = s.stats().mediaReads;

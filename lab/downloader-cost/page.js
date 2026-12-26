@@ -71,7 +71,6 @@ function handle(bytes) {
 
 async function downloaderVariant(cfg, decode) {
   let deliver = () => {};
-  let mediaReads;
   const c = await DownloaderClient.connect(cfg.wt_url, cfg.cert_sha256, {
     port: new Worker("/client/transport/downloader.js", { type: "module" }),
     decode,
@@ -85,14 +84,16 @@ async function downloaderVariant(cfg, decode) {
     fill(onFrame, onDone, _fillEnded) {
       let n = 0;
       deliver = (f) => {
-        mediaReads = Math.max(mediaReads ?? 0, f.info?.stamps?.mediaReads ?? 0);
         onFrame(f.frameIndex, f.bytes);
         if (++n === FILL) onDone();
       };
       c.want(Array.from({ length: FILL }, (_, i) => i));
     },
     ask: async (i) => (await c.requestFrame(i)).bytes,
-    stats: async () => ({ ...c.stats(), resumedAt: (await c.telemetry()).resumedAt, mediaReads }),
+    stats: async () => {
+      const { resumedAt, mediaReads } = await c.telemetry();
+      return { ...c.stats(), resumedAt, mediaReads };
+    },
     close: () => c.close(),
   };
 }

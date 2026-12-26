@@ -168,10 +168,16 @@ everywhere but its paint on a device (*FR*), that saving is the largest single i
 
 ## 6. The order to try them, phones first
 
-| on | first | the smallest trial that could refute it | then |
-| --- | --- | --- | --- |
-| Android (the S23 at hand) | **K-e against K-f**, both with no link and no part | `frames-over-http3.md` §The phone cell's arms on `claude/fetch-fill-phone-tools` (`built`, `built&change=redial`, `built&change=recycle`, `fetch-fill`, a Williams square, 8 rounds) run in the app shell's WebView, on the product's server with its lab HTTP/3 path (`series-server --features lab-get`, port 4443, `server/src/transport/lab_get.rs` at `6572aa4cc`, `claude/fetch-fill-phone-tools`), not stock nginx, which the sitting's list expects to read `died` at every switch: a row appended to the work queue specifies it. **Holds** if the fill moves and its wait at the drop is shorter than the best K-f arm's in most rounds; **refuted** if it dies or falls back at most drops, or is not shorter | holds: Android has a page with no link and no part that keeps a moved fill; what the link and the part still buy there is what neither has, mobile held up and the choice of network (*D* §1), read against `native-migration.md` §5.3's native arms in the same sitting, and the resources (answer 1). Refuted: the second door buys nothing; the no-link page route is K-f, re-dialling as the browser (the owner's 2026-12-23 word); the choice is the page kept with its link against N-co, on the phone's memory, processor and native decode (the sitting's decode cell; *RR* §7) |
-| iOS (no iPhone at hand) | **the page kept** (K-f with no link, or the scheme or the signal-only link for noticing), *provisional*, *D*'s order | *D* §4's cell: the page in a WKWebView on one iPhone, its peak memory, a jetsam, the single-threaded decode time against Safari's, the WebGL2 freeze; a simulator shows behaviour only | refuted: **no web view** (N-co or N-ru), "the right answer on iOS if the iPhone sitting refutes §4" (*D*, The skeptic's case) |
+*Corrected 2026-12-25 at the owner's word (14:50 and 16:45, [`../README.md`](../README.md)):* the page that dials for
+itself (K-e, K-f) is the **baseline** every route is measured against, not a route tried first, since the web engine's
+network then sets its limits. The route wanted first is our page kept whole over our own transport, its link weighed by
+its total ([`page-kept-whole.md`](page-kept-whole.md)); no web view, and the page keeping only its controls, follow.
+This section put K-e and K-f in front; the table now holds the baseline as a column of its own.
+
+| on | first | the baseline cell (no link, no part) | the smallest trial that could refute it | then |
+| --- | --- | --- | --- | --- |
+| Android (the S23 at hand) | **the page kept whole over our transport** (the loopback link), evening A on the S23 | **K-e against K-f** | `frames-over-http3.md` §The phone cell's arms on `claude/fetch-fill-phone-tools` (`built`, `built&change=redial`, `built&change=recycle`, `fetch-fill`, a Williams square, 8 rounds) run in the app shell's WebView, on the product's server with its lab HTTP/3 path (`series-server --features lab-get`, port 4443, `server/src/transport/lab_get.rs` at `6572aa4cc`, `claude/fetch-fill-phone-tools`), not stock nginx, which the sitting's list expects to read `died` at every switch: a row appended to the work queue specifies it. **Holds** if the fill moves and its wait at the drop is shorter than the best K-f arm's in most rounds; **refuted** if it dies or falls back at most drops, or is not shorter | holds: Android has a page with no link and no part that keeps a moved fill; what the link and the part still buy there is what neither has, mobile held up and the choice of network (*D* §1), read against `native-migration.md` §5.3's native arms in the same sitting, and the resources (answer 1). Refuted: the second door buys nothing; the no-link page route is K-f, re-dialling as the browser (the owner's 2026-12-23 word); the choice is the page kept with its link against N-co, on the phone's memory, processor and native decode (the sitting's decode cell; *RR* §7) |
+| iOS (no iPhone at hand) | **the page kept whole over our transport** (the scheme or the loopback link), *provisional*, *D*'s order | K-f, the page's own WebTransport (WKWebView from iOS 26.4 by MDN, run on 26.5) | *D* §4's cell: the page in a WKWebView on one iPhone, its peak memory, a jetsam, the single-threaded decode time against Safari's, the WebGL2 freeze; a simulator shows behaviour only | refuted: **no web view** (N-co or N-ru), "the right answer on iOS if the iPhone sitting refutes §4" (*D*, The skeptic's case) |
 
 **What K-e's move must beat** (*derived* from *D* §1's terms, one phone's `R` of 49–111 ms). Not the shipped re-dial's
 1.6–2.7 s, but K-f's re-dial at its best, the page dialling on `change`. *D* §1: on Android, with that dial fast, a
@@ -181,14 +187,15 @@ does not, the handshake, `T + 2.1R`, 0.20–0.57 s, less the move's own wait: po
 WebView arm because it is the only no-link route that could keep a fill across a switch, and the tools exist
 (`frames-over-http3.md` §The phone cell on `claude/fetch-fill-phone-tools`, Chrome).
 
-**Why K-e against K-f first, and not K-f against the page with its link.** The second comparison is the part's gain,
+**Why K-e against K-f is the baseline's cell, and not K-f against the page with its link.** The second comparison is the part's gain,
 mobile held up and the choice of network (*D* §1), and the sitting already has it: `native-migration.md` §5.3's native
 arms against the browser's switch (`network-change.md` §7). K-e against K-f in a WebView is the one comparison no
 planned cell makes. Neither result settles the link on Android by itself: that rests on the part's gain and on the
 resources answer 1 leaves unseparated.
 
-**Why the page kept first on iOS**, as *D* §4 has it: no route without a web view has run on iOS (no change, no paint),
-the scheme streams there (simulator), every screen is written again, and the page kept is refuted or kept by one iPhone
+**Why the page kept first on iOS**, as *D* §4 has it: no route without a web view has run on an iPhone (Swift, Compose
+and Rust-alone screens have run on simulators since, behaviour only, no change; *corrected 2026-12-25*), the scheme
+streams there (simulator), every screen is written again, and the page kept is refuted or kept by one iPhone
 cell, where no web view first had no trial to refute it. Against it: every page-kept route carries WebKit's unreadable memory limit and
 the paint's stall on test Macs (*D* §4), and a page with no link re-dials as Safari does. (*Corrected 2026-12-25*: said
 no web view first on iOS and that this "reverses nothing" in *D*; it reversed *D* on iOS. The order now is *D*'s.)

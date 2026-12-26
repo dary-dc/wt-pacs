@@ -13,7 +13,7 @@ import sys
 import threading
 import time
 
-TAGS = ("ConnectivityService",)
+TAGS = ("ConnectivityService", "NetworkCallbacks")
 ADB_TIMEOUT_S = 10
 
 
@@ -74,7 +74,7 @@ def start(adb: list, out, tags=TAGS, every_s=60.0):
     log.write(clock_row(adb))
     commands = {
         "logcat": (adb + ["logcat", "-v", "epoch", "-T", "1", "-s", *tags], logcat_row),
-        "ip": (adb + ["shell", "ip", "-timestamp", "monitor", "link", "address", "route"], lambda l: {"source": "ip", "line": l}),
+        "ip": (adb + ["shell", "TZ=UTC", "ip", "-timestamp", "monitor", "link", "address", "route", "rule"], lambda l: {"source": "ip", "line": l}),
     }
     for source, (cmd, parse) in commands.items():
         threading.Thread(target=follow, args=(cmd, source, parse, log, procs), daemon=True).start()

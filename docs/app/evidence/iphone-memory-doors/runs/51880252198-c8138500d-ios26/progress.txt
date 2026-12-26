@@ -1,0 +1,11 @@
+01:59:23 build
+01:59:33 iOS-26-2: create, boot, install
+02:02:03 iOS-26-2 counted: launch, the app's data at /Library/Developer/CoreSimulator/Devices/5CB0A89D-8914-4185-A71B-C2E558B5D6B6/data/Containers/Data/Application/4CE4B8CD-5260-4E72-A1FE-054F908B07DF/Documents
+02:02:29 iOS-26-2 counted:       64 rows
+02:02:29 iOS-26-5: create, boot, install
+02:08:18 iOS-26-5 counted: launch, the app's data at /Library/Developer/CoreSimulator/Devices/841645DE-4747-42F2-812E-185E091BD1BF/data/Containers/Data/Application/F20430E3-B7A9-47A2-BFD9-56A7DD87822B/Documents
+02:09:13 iOS-26-5 counted:       64 rows
+02:09:25 iOS-26-2 native: launch, the app's data at /Library/Developer/CoreSimulator/Devices/5CB0A89D-8914-4185-A71B-C2E558B5D6B6/data/Containers/Data/Application/4CE4B8CD-5260-4E72-A1FE-054F908B07DF/Documents
+02:09:41 iOS-26-2 native:       24 rows
+02:09:43 iOS-26-2 page: launch, the app's data at /Library/Developer/CoreSimulator/Devices/5CB0A89D-8914-4185-A71B-C2E558B5D6B6/data/Containers/Data/Application/4CE4B8CD-5260-4E72-A1FE-054F908B07DF/Documents
+02:09:53 iOS-26-2 page:       24 rows

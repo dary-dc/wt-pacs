@@ -100,16 +100,15 @@ test("a lab's play, tick and pause are the view worker's intents", () => {
 });
 
 const downloader = () => made.find((w) => /downloader/.test(w.url));
-const exactDownloader = () => made.filter((w) => /downloader/.test(w.url))[1];
 
 /**
- * The page starts the main series' downloader with the first want and the series' cache, and dials, beside the
- * view worker's boot; the view worker is told what rode the start. The exact series' downloader is linked alone.
+ * The page starts the one downloader with the first want and the series' cache, and dials, beside the view worker's
+ * boot; the view worker is told what rode the start. The exact frames make no second downloader: the view worker is told them.
  */
-test("the page starts and dials the downloader; the exact series' is the view worker's", async () => {
+test("the page starts and dials the one downloader; the exact frames are the view worker's", async () => {
   const { view, worker } = rig();
   view.connect("https://x.invalid/", "ab", { firstWant: [0, 1, 2], cache: { key: "s", identity: "i" } }, 0);
-  view.connectExact("https://y.invalid/", "cd", {});
+  view.exactOnView({ from: 3, digests: [] });
   await new Promise((r) => setTimeout(r));
   const sent = downloader().sent;
   assert.deepEqual(sent.map((m) => m.kind), ["link", "start", "dial"]);
@@ -117,7 +116,8 @@ test("the page starts and dials the downloader; the exact series' is the view wo
   assert.deepEqual(sent[1].config.cache, { key: "s", identity: "i" });
   assert.equal(sent[2].url, "https://x.invalid/");
   assert.deepEqual(worker.sent.find((m) => m.kind === "connect").sent, [0, 1, 2]);
-  assert.deepEqual(exactDownloader().sent.map((m) => m.kind), ["link"]);
+  assert.equal(made.filter((w) => /downloader/.test(w.url)).length, 1);
+  assert.deepEqual(worker.sent.find((m) => m.kind === "exactOnView").exact, { from: 3, digests: [] });
 });
 
 /** A downloader dialled before the view exists, as a dialling link's, is the one the view worker joins: no second is made, and the join carries only what the view worker uses. */
@@ -150,30 +150,16 @@ test("connect refuses a dialled downloader and points at join", async () => {
 /** The view worker's reply to a join, by the join's kind. */
 const reply = (worker, kind, data) => worker.onmessage({ data: { id: worker.sent.find((m) => m.kind === kind).id, ...data } });
 
-/** A connect or an exact connect the view worker refuses stops that downloader only; the other keeps running. */
-for (const [failing, kept, failingDownloader, keptDownloader] of [["connect", "connectExact", downloader, exactDownloader], ["connectExact", "connect", exactDownloader, downloader]]) {
-  test(`a failed ${failing} stops its downloader and not the other`, async () => {
+/** A connect the view worker refuses stops its downloader; one that succeeds keeps it running. */
+for (const [answer, terminated] of [[{ error: "no session" }, true], [{ value: undefined }, undefined]]) {
+  test(`a connect answered ${JSON.stringify(answer)} leaves its downloader terminated ${terminated}`, async () => {
     const { view, worker } = rig();
-    const joins = { connect: view.connect("https://x.invalid/", "ab", {}, 0), connectExact: view.connectExact("https://y.invalid/", "cd", {}) };
-    reply(worker, failing, { error: "no session" });
-    reply(worker, kept, { value: undefined });
-    await assert.rejects(joins[failing], /no session/);
-    await joins[kept];
-    assert.equal(failingDownloader().terminated, true);
-    assert.equal(keptDownloader().terminated, undefined);
+    const joined = view.connect("https://x.invalid/", "ab", {}, 0).catch((e) => e.message);
+    reply(worker, "connect", answer);
+    assert.equal(await joined, answer.error);
+    assert.equal(downloader().terminated, terminated);
   });
 }
-
-/** A join that succeeds keeps its downloader running: the view worker reads from it from then on. */
-test("joins that succeed keep their downloaders", async () => {
-  const { view, worker } = rig();
-  const joins = [view.connect("https://x.invalid/", "ab", {}, 0), view.connectExact("https://y.invalid/", "cd", {})];
-  reply(worker, "connect", { value: undefined });
-  reply(worker, "connectExact", { value: undefined });
-  await Promise.all(joins);
-  assert.equal(downloader().terminated, undefined);
-  assert.equal(exactDownloader().terminated, undefined);
-});
 
 /** A configuration no downloader can start with is refused before any downloader Worker is made. */
 test("an unstartable config makes no Worker", () => {

@@ -1,0 +1,49 @@
+webview=com.android.webview
+clk_tck=100
+ro.product.model=sdk_gphone64_x86_64
+ro.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys
+ro.build.version.sdk=36
+MemTotal:        4014272 kB
+    versionName=162.0.8232.0
+net.core.rmem_default=229376
+net.core.rmem_max=262144
+battery=  AC powered: true
+wifi_on=1
+mobile_data=0
+mobile_data1=null
+mobile_data2=null
+round 0 wt decode 0: {"order": "warmup", "visit_s": 27.2, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [184903, 226669], "result": {"page":{"arm":"wt","decode":false,"frames":56,"bytes":271249772,"startedAt":1798267662064,"endedAt":17
+round 1 shared decode 0: done before
+round 1 port decode 0: done before
+round 1 journal decode 0: {"order": "shared port journal wt ws", "visit_s": 32.3, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [226669, 283672], "result": {"page":{"arm":"journal","decode":false,"frames":56,"bytes":1084999088,"startedAt":1
+round 1 wt decode 0: {"order": "shared port journal wt ws", "visit_s": 37.4, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [283672, 426443], "result": {"page":{"arm":"wt","decode":false,"frames":56,"bytes":1084999088,"startedAt":179826
+round 1 ws decode 0: {"order": "shared port journal wt ws", "visit_s": 36.6, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [426443, 469777], "result": {"page":{"arm":"ws","decode":false,"frames":56,"bytes":1084999088,"startedAt":179826
+round 1 port decode 1: {"order": "port shared journal wt ws", "visit_s": 47.8, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [469777, 546795], "result": {"page":{"arm":"port","decode":true,"frames":56,"bytes":1084999088,"startedAt":17982
+round 1 shared decode 1: {"order": "port shared journal wt ws", "visit_s": 44.9, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [546795, 600181], "result": {"page":{"arm":"shared","decode":true,"frames":56,"bytes":1084999088,"startedAt":179
+round 1 journal decode 1: {"order": "port shared journal wt ws", "visit_s": 45.9, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [600181, 658263], "result": {"page":{"arm":"journal","decode":true,"frames":56,"bytes":1084999088,"startedAt":17
+round 1 wt decode 1: {"order": "port shared journal wt ws", "visit_s": 50.1, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [658263, 697548], "result": {"page":{"arm":"wt","decode":true,"frames":56,"bytes":1084999088,"startedAt":1798267
+round 1 ws decode 1: {"order": "port shared journal wt ws", "visit_s": 47.9, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [697548, 730033], "result": {"page":{"arm":"ws","decode":true,"frames":56,"bytes":1084999088,"startedAt":1798268
+round 2 shared decode 0: {"order": "shared ws port journal wt", "visit_s": 32.2, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [730033, 789525], "result": {"page":{"arm":"shared","decode":false,"frames":56,"bytes":1084999088,"startedAt":17
+round 2 ws decode 0: {"order": "shared ws port journal wt", "visit_s": 35.4, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [789525, 834941], "result": {"page":{"arm":"ws","decode":false,"frames":56,"bytes":1084999088,"startedAt":179826
+round 2 port decode 0: {"order": "shared ws port journal wt", "visit_s": 32.5, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [834941, 905805], "result": {"page":{"arm":"port","decode":false,"frames":56,"bytes":1084999088,"startedAt":1798
+round 2 journal decode 0: {"order": "shared ws port journal wt", "visit_s": 31.7, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [905805, 971561], "result": {"page":{"arm":"journal","decode":false,"frames":56,"bytes":1084999088,"startedAt":1
+round 2 wt decode 0: {"order": "shared ws port journal wt", "visit_s": 35.6, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [971561, 1143595], "result": {"page":{"arm":"wt","decode":false,"frames":56,"bytes":1084999088,"startedAt":17982
+round 2 wt decode 1: {"order": "wt port ws shared journal", "visit_s": 51.3, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [1143595, 1259942], "result": {"page":{"arm":"wt","decode":true,"frames":56,"bytes":1084999088,"startedAt":17982
+round 2 port decode 1: {"order": "wt port ws shared journal", "visit_s": 48.0, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [1259942, 1331806], "result": {"page":{"arm":"port","decode":true,"frames":56,"bytes":1084999088,"startedAt":179
+round 2 ws decode 1: {"order": "wt port ws shared journal", "visit_s": 48.2, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [1331806, 1375184], "result": {"page":{"arm":"ws","decode":true,"frames":56,"bytes":1084999088,"startedAt":17982
+round 2 shared decode 1: {"order": "wt port ws shared journal", "visit_s": 45.1, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [1375184, 1424225], "result": {"page":{"arm":"shared","decode":true,"frames":56,"bytes":1084999088,"startedAt":1
+round 2 journal decode 1: {"order": "wt port ws shared journal", "visit_s": 45.1, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [1424225, 1474828], "result": {"page":{"arm":"journal","decode":true,"frames":56,"bytes":1084999088,"startedAt":
+| decode | arm | rounds | misses | processor s a GiB | × wt (range) | UI thread s a GiB | renderer main s a GiB | peak PSS MiB | asked frame ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| off | journal | 2 | 0 | 4.26 | 0.442 (0.431–0.454) | 0.361 | 0.386 | 276.8 | 35.6 |
+| off | port | 2 | 0 | 6.398 | 0.664 (0.655–0.673) | 0.92 | 0.381 | 384.95 | 42.375 |
+| off | shared | 2 | 0 | 4.592 | 0.477 (0.463–0.491) | 0.48 | 0.366 | 259.35 | 16.525 |
+| off | ws | 2 | 0 | 9.565 | 0.993 (0.965–1.021) | 0.064 | 0.411 | 286.95 | 43.225 |
+| off | wt | 2 | 0 | 9.639 | 1.0 (1.0–1.0) | 0.059 | 0.46 | 268.7 | 17.325 |
+| on | journal | 2 | 0 | 18.812 | 0.787 (0.785–0.788) | 0.539 | 0.737 | 327.4 | 36.55 |
+| on | port | 2 | 0 | 21.173 | 0.885 (0.884–0.886) | 0.906 | 0.713 | 426.75 | 49.125 |
+| on | shared | 2 | 0 | 18.773 | 0.785 (0.779–0.791) | 0.574 | 0.757 | 336.65 | 33.75 |
+| on | ws | 2 | 0 | 23.534 | 0.984 (0.972–0.996) | 0.084 | 0.747 | 385.25 | 46.4 |
+| on | wt | 2 | 0 | 23.915 | 1.0 (1.0–1.0) | 0.069 | 0.752 | 315.2 | 34.65 |
+
+ws is off the bar (asked frame decode off 43.225 ms against 17.325; asked frame decode on 46.4 ms against 34.65): journal leads, the lower processor a GiB decode on

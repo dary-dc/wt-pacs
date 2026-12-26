@@ -33,8 +33,8 @@ const started = (child, re) => new Promise((resolve, reject) => {
   child.once("exit", (c) => (clearInterval(t), reject(new Error(`exited ${c}: ${child.out.slice(-400)}`))));
 });
 
-const pair = run("scripts/demo-pair.sh", [dir, id], { DIAL_PORTS: "5433 5434" });
-const relay = run("python3", [path.join(HERE, "../scripts/link_impair.py"), "--udp", "5433:4433", "--udp", "5434:4434",
+const pair = run("scripts/demo-pair.sh", [dir, id], { DIAL_PORTS: "5433" });
+const relay = run("python3", [path.join(HERE, "../scripts/link_impair.py"), "--udp", "5433:4433",
   "--tcp", "8443:8765", "--tcp-rate", "shared", ...LINK.split(/\s+/).filter(Boolean)]);
 await Promise.all([started(pair, /demo pair ready/), started(relay, /READY/)]);
 
