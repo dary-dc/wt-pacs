@@ -94,7 +94,9 @@ phone's. Workflow `.github/workflows/under-page-whole-restart-unheard.yml`, `lab
 * `killed`: the same, ended by SIGKILL (no close sent: the lost close made certain).
 * `unkeyed-restarted`, `unkeyed-killed`: the same with `lab/viewer-shell/whole/unkeyed.patch` (`EndpointConfig::default()`).
 
-Each arm's server is started fresh before its visit. The view's server logs `quinn_proto::endpoint` at debug, every
+Each arm's server is started fresh before its visit (*corrected 2026-12-26*: `whole.sh` did so only when the binary
+changed, so r2 `killed` and r3 `unkeyed-restarted`, `unkeyed-killed` and `restarted` began on the previous visit's
+restarted server; each visit still restarted its own, and no end changes). The view's server logs `quinn_proto::endpoint` at debug, every
 process's log kept.
 
 *Checks* (`lab/viewer-shell/whole/verdict.py` `restart`): a keyed arm passes a round when the view's session ends within
@@ -114,7 +116,9 @@ SwiftShader) on one standard Linux runner, loopback servers, `dbts_a1`'s 56-fram
 phone's. Rows, the verdict and every server process's log:
 [`server-restart/android-51887692332-8975becde/`](server-restart/android-51887692332-8975becde/). The verdict there is
 recomputed from the rows and shots by `verdict.py` at the tip: the run's own counted the restart's informational `held`
-flag as a check and failed every keyed round on it (fixed, nothing else changed). Times from the server's end, the
+flag as a check and failed every keyed round on it (fixed, nothing else changed). The committed `verdict.json` still marks
+5 keyed rounds `FAILED`: the check that fails them is `before.step`, the visit fault below, not `restart`, which every
+keyed round passes. Times from the server's end, the
 view's session end, then the fill whole, all from the page's connect:
 
 | round | `restarted` (keyed, TERM) | `killed` (keyed, KILL) | `unkeyed-restarted` | `unkeyed-killed` |
@@ -130,6 +134,28 @@ view's session end, then the fill whole, all from the page's connect:
 * **The mutant**: `unkeyed-killed` held 3 of 3, about 30 s each, and `unkeyed-restarted` 2 of 3 (its close lost in 2
   rounds, as in the rerun). The restarted unkeyed servers logged `dropping packet with invalid CID` 14 times and sent no
   reset. Both mutant arms are killed.
+* **Each restarted server, per process** (*measured*, read from `host/view.ended.out` then `host/view.out` by
+  `whole.sh`'s start order and the rows' times, 2026-12-26 review):
+
+  | round | arm | the view's session | the restarted server logged |
+  | --- | --- | --- | --- |
+  | 1 | unkeyed-restarted | timed out 30.0 s (close lost) | nothing: no packet in 30 s |
+  | 1 | killed | reset 145 ms | 1 reset, 2 ignored |
+  | 1 | unkeyed-killed | timed out 30.0 s | 1 invalid CID, then nothing |
+  | 1 | restarted | close heard 169 ms | nothing |
+  | 2 | unkeyed-restarted | timed out 30.2 s (close lost) | 12 invalid CID over 19 s, the gaps doubling (probes) |
+  | 2 | restarted | reset 369 ms (close lost) | 1 reset, 1 ignored |
+  | 2 | killed | reset 95 ms | 1 reset, 3 ignored |
+  | 2 | unkeyed-killed | timed out 29.9 s | nothing |
+  | 3 | unkeyed-restarted | close heard 8 ms | nothing |
+  | 3 | unkeyed-killed | timed out 30.0 s | 1 invalid CID, then nothing |
+  | 3 | killed | reset 47 ms | 1 reset, 3 ignored |
+  | 3 | restarted | close heard 33 ms | nothing |
+
+  The cause (an old packet dropped under a new key) shows in 3 of the 5 rounds that held. Every reset answered one burst
+  of the client's packets 16 to 58 ms after the new process was up, then nothing came; only round 2
+  `unkeyed-restarted` kept sending. In round 1 `unkeyed-restarted` no packet reached the new process at all, so a keyed
+  server would have had nothing to reset there either (*derived*).
 * **Not this fix's**: the page's *step* mark counted more than one `shown` for its one show in 5 of 6 keyed rounds and 2
   unkeyed rounds (5 to 26 answers, `differing` 0 in each). These are the late answers to the page's asking shows that
   [`../../native/evidence/under-page-whole.md`](../../native/evidence/under-page-whole.md) names a visit fault. It
@@ -137,18 +163,22 @@ view's session end, then the fill whole, all from the page's connect:
 * **Still not shown**: why a SIGTERM close goes unheard. Every SIGTERM round logged `shutdown signal received`, so the
   close was attempted. No packet capture says whether it left the host.
 
-**Verdict** (scope: the native client in one Android emulator on loopback, a restart on the same port and key file,
-behaviour not time): the predictions held. A restarted server's packets carried new keys, so the old session was
+**Verdict** (scope: the native client in one Android emulator on loopback, a restart on the same port and key file
+with no gap, behaviour not time): the predictions held. A restarted server's packets carried new keys, so the old session was
 dropped as an invalid CID and left to quinn's 30 s idle timeout. With both keys taken from the TLS key, the old session
-ends at the client's first packet to the restarted server: 47–369 ms here, whether the close is lost or never sent.
-Option (2), a surer close, is not needed for this case, and a close alone could not cover a crash. Option (3), a
+ends at the client's first packet to the restarted server: 47–369 ms here. *Corrected 2026-12-26 (the review's per-process
+table above):* this verdict said the session ends so "whether the close is lost or never sent", and that option (2), a
+surer close, "is not needed for this case". The rows show less. A reset needs a client packet to answer, and here every
+one came within 58 ms of the new process's start. In round 1 `unkeyed-restarted`, a close lost mid-fill, no packet came
+in 30 s, and a keyed server could not have reset it either. A restart with a gap is the section below. Option (3), a
 shorter idle timeout, stays for what a reset cannot reach: a lost path, or a client that sends nothing.
 
 *For the owner, in plain words:* when the server restarts, a phone that was mid-download used to wait 30 seconds
 before it noticed, because the new server process did not recognise the old connection and stayed silent. The server
 now derives its connection keys from its certificate's private key, so the new process recognises the old connection
-and tells the phone at once that it is over. The phone then reconnects within about half a second. Nothing is added to
-configure. This holds while the key file stays the same across the restart. A server that makes a new certificate at
+and tells the phone at once that it is over. The phone then reconnects, within half a second here, but only if it sends the new server a
+packet; see the gap's section below for when it does not. Nothing is added to configure. This holds while the key file
+stays the same across the restart. A server that makes a new certificate at
 each start, or a certificate renewed with a new key, behaves as before.
 
 ## Protocol: a restart with a gap (pre-registered 2026-12-26, before its run)
@@ -182,3 +212,55 @@ gone. So `killed-gap` holds about 30 s in a round where the client's last asks w
 new server logs no packet; it passes only in a round where an ask was still in flight, its probes backing off past the
 2 s. `killed` passes 3 of 3 as before. *Refuted* if `killed-gap` passes 3 of 3 with a packet reaching each new server
 and no ask in flight; then the keep-alive is not needed for this case.
+
+## Results: a restart with a gap (*measured*, behaviour only, 2026-12-26)
+
+CI 51933695989 at `816e522ac` (the protocol at `9429c7644`, pushed before it), the fixture above, this branch's server
+only, every visit on its own fresh server. Rows, the verdict and every server process's log, each headed by its
+`# process` line: [`server-restart/android-51933695989-816e522ac/`](server-restart/android-51933695989-816e522ac/).
+Times on the emulator's clock from the server's end; the new server's start (`serverUpMs`) is read after its `ready`
+line, up to about 0.3 s late, so `killed`'s resets land before it.
+
+| round | arm | the view's session | the fill whole | the restarted server logged (host clock, from its start) |
+| --- | --- | --- | --- | --- |
+| 1 | killed-gap | reset 2.36 s (0.11 s after `serverUpMs`) | 3.63 s | 1 reset, 1 ignored, at 317 ms |
+| 1 | killed | reset 111 ms | 1.82 s | 1 reset, 1 ignored, at 99 ms |
+| 2 | killed | reset 116 ms | 0.48 s | 1 reset, 3 ignored, at 72 ms |
+| 2 | killed-gap | reset 2.90 s (0.64 s after `serverUpMs`) | 3.56 s | 1 reset, 1 ignored, at 854 ms |
+| 3 | killed-gap | reset 2.50 s (0.24 s after `serverUpMs`) | 3.21 s | 1 reset, 1 ignored, at 469 ms |
+| 3 | killed | reset 103 ms | 1.64 s | 1 reset, 2 ignored, at 31 ms |
+
+* `killed-gap` passed 3 of 3 (`restart`, and every other check). `killed` passed `restart` 3 of 3 and failed
+  `before.step` in each, the visit fault named above, so the run's exit is 1.
+* No `invalid CID` anywhere: every restarted server reset the old session at the first packet it got.
+* *Theory, not shown (no packet capture):* in the gap rounds the client's packet came 0.3 to 0.9 s after the new
+  process started. That fits loss-recovery probes backing off (RFC 9002 §6.2): something the client sent just before
+  the kill, an ask or a credit update, was not yet acknowledged.
+
+**The case the gap run does not reach** (*measured*, this container, Linux loopback, the product's client and server:
+[`server-restart/keep-alive-local-2026-12-26.txt`](server-restart/keep-alive-local-2026-12-26.txt)): when everything the
+client sent was acknowledged before the server died (the restart test with 200 ms of quiet, a 2 s gap and no ask), the
+client sends nothing. The session outlived the new server's start by 5 s in 3 of 3 runs. A SIGTERM whose close is lost
+leaves exactly that, by theory: the old process acknowledges what the client sends for its last 250 ms. That is
+round 1 `unkeyed-restarted` above, where nothing came in 30 s. The keep-alive that would reach it is ready, not
+applied: [`server-restart/keep-alive.patch`](server-restart/keep-alive.patch) sets quinn's `keep_alive_interval` to 1 s
+on the native client and adds the quiet-session test. With it the test passes 5 of 5; with the line removed it fails
+3 of 3. *Price, measured:* a ping a second on a quiet session, 38 B of UDP payload up and an ACK of 35 B down. It also
+changes what a whole view's session does. Every row of both runs shows the redialled session timing out about 30 s
+after the fill, and with the keep-alive it would stay open. On a phone the radio would then wake every second for as
+long as a view is open (*theory, not measured*).
+
+**Verdict** (scope: the native client in one Android emulator on loopback, the server SIGKILLed mid-fill and restarted
+on the same port and key file 2 s later, no ask after it, behaviour not time): yes. The old session ended at the first
+packet that reached the new server, 0.1 to 0.6 s after it was up, and the fill was whole within 3.7 s of the end, in
+3 of 3 rounds. The prediction (theory: nothing sent, the 30 s back) is refuted for this arm, so the keep-alive is not
+applied here. The verdict above stands with the gap in its scope. Not reached: a client with nothing unacknowledged
+when its server dies, which is the case of a lost SIGTERM close. There a reset has nothing to answer and the 30 s
+remains (*measured* on loopback, *derived* for the emulator's round 1).
+
+*For the owner, in plain words:* the deploy case holds up. When the server was killed mid-download and came back
+2 seconds later, the phone's own retries reached the new server, which told it the old connection was gone. The phone
+reconnected within a second, in every round. One narrower case remains. If the old server says goodbye and the goodbye
+is lost, the phone has nothing left to retry. It then sits for 30 seconds. A one-line fix is ready: the phone pings
+once a second. It costs about 70 bytes a second each way, but it keeps every open view's connection awake. Whether that
+is worth it is measured next, before it lands.
