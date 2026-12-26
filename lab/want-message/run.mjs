@@ -229,6 +229,8 @@ async function visit(arm, link, cell) {
   const row = { arm, link, cell, fixture: env.FIXTURE || "dbts_b1", frames: N, opts: lab, sendWindow: WINDOW[key] ?? null, skipsOpen: key.startsWith("open"), congestion: key.includes("bound") ? "bbr-bound" : "bbr", underCwnd: key.endsWith("cwnd"), gestures: c.path };
   try {
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+    // CONSOLE=path keeps the page's console, a visit after another, for a debug visit; no counted row needs it.
+    if (env.CONSOLE) page.on("console", (m) => appendFileSync(env.CONSOLE, `${new Date().toISOString()} ${arm} ${m.text()}\n`));
     await page.addInitScript(watch);
     page.on("worker", (w) => HANDS_ON.test(w.url()) && w.evaluate(LANDED).catch(() => {}));
     await page.goto(`http://127.0.0.1:9700/?view=worker${Object.keys(lab).length ? opts(lab) : ""}`, { waitUntil: "commit" });
