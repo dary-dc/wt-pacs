@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 06:18 UTC
-heartbeat: 2026-12-26 07:45 UTC
+heartbeat: 2026-12-26 07:52 UTC
 by: j4AbD6ou
-outputs: (none yet)
+outputs: claude/computer-receive-cost, 6faa7cbba, PR 922
 
 ## Resume
 
@@ -17,3 +17,11 @@ outputs: (none yet)
 2026-12-26 06:18 UTC: claimed. Next: the brief.
 
 ## Result
+
+COMPUTER-RECEIVE-COST-FIX done 12-26: B1, M1, m1 of COMPUTER-RECEIVE-COST-REVIEW closed on `claude/computer-receive-cost` (PR 922). §3 addendum pushed at `4911eb3c2` before the counted run (51908358469 at `8e7988e95`, Linux and macOS, 7 rounds, 126 fills, every frame exact). Every arm runs against the server at its default; `quinn-ack10` is Linux's named extra arm.
+Measured, `loop-250k`: on macOS Chrome reaches 99 × 10⁶ B/s, `quinn-apple` 152 (1.54×, 7 of 7 rounds) and `quinn` 143 (1.44×, 6 of 7). The server binds there (1.05–1.06 of a core), so these figures are lower bounds on the client. On Linux Chrome reaches 189 and quinn 430.
+Verdict: §6's macOS case stands and is no longer "weakly". The rule's "not server-bound" is read by §4's else-clause, which makes a bound ceiling a lower bound on the client; the review should check that reading. Windows is not rerun and its "none" holds.
+Stalls: 0 of 56 loopback fills at the server's default, 7 of 56 at one ACK in 10, across both runs (Fisher p = 0.006, derived). The cause is not separated. By the brief's rule §5.1 holds 4 stalls, not the review's 7.
+M1: Chrome's numbers move under 10 % except Linux `loop-250k` (+17 %, two runners, the cell where Chrome overflows). Chrome's 2.0× sends persist at the default (1.91×), which is RECEIVER-OVERRUN-SENDS's work. Nothing new to act on.
+Also done: release-v0 merged in at `030393e1a` because PR 922 conflicted with it. CI's gate is green at `6faa7cbba`. The container's gate stops at the WASM prerequisite (log in the ledger).
+For the owner: on a Mac, Chrome tops out just under a gigabit a second on a cloud machine, and a native receiver takes in about half as much again. That helps only on a link faster than Chrome's limit.
