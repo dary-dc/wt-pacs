@@ -45,7 +45,13 @@ install_app() {
   (cd "$HERE" && SITE="$SITE" JNI="$OUT/build/jni" $GRADLE assembleDebug)
   adb install -r "$HERE/app/build/outputs/apk/debug/app-debug.apk" >/dev/null
 }
+# The mutant dial-awaited built once beside the fix, so the two interleave each round.
+git -C "$ROOT" apply "$HERE/../whole/dial-awaited.patch"
 install_app
+cp "$HERE/app/build/outputs/apk/debug/app-debug.apk" "$OUT/build/dial-awaited.apk"
+git -C "$ROOT" apply -R "$HERE/../whole/dial-awaited.patch"
+install_app
+cp "$HERE/app/build/outputs/apk/debug/app-debug.apk" "$OUT/build/fix.apk"
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell settings put global hide_error_dialogs 1
 
@@ -86,7 +92,7 @@ default_network() {
 # One visit: the page's gestures, a shot, the app sent away to Settings and brought back, its return gesture, a shot.
 # `change` and its mutant `unwired`: Wi-Fi off once the first frame has landed, on again after the gestures. `ended` and its
 # mutant `dead-ask`: the view's server ended (SIGTERM) once the first frame has landed and started again at once. `exact-down`
-# and its mutant `dial-awaited`: the exact series' server ended before the lossless press, started again at the next visit.
+# and its mutant `dial-awaited` (each round): the exact series' server ended before the lossless press, started again at the next visit.
 visit() {
   local round=$1 name=$2 page=$3 before back change=null start=$(date +%s)
   shift 3
@@ -151,6 +157,9 @@ for round in $(seq "$ROUNDS"); do
   visit "$round" change "&change=1"
   visit "$round" ended "&ended=1"
   visit "$round" exact-down "&preset=on-demand&exactdown=1"
+  adb install -r "$OUT/build/dial-awaited.apk" >/dev/null
+  visit "$round" dial-awaited "&preset=on-demand&exactdown=1"
+  adb install -r "$OUT/build/fix.apk" >/dev/null
   if [[ $round == 1 ]]; then
     visit "$round" opaque "" --ez opaque true
     visit "$round" drop "" --ei drop 3
@@ -161,10 +170,6 @@ git -C "$ROOT" apply "$HERE/../whole/dead-ask.patch"
 install_app
 visit 1 dead-ask "&ended=1"
 git -C "$ROOT" apply -R "$HERE/../whole/dead-ask.patch"
-git -C "$ROOT" apply "$HERE/../whole/dial-awaited.patch"
-install_app
-visit 1 dial-awaited "&preset=on-demand&exactdown=1"
-git -C "$ROOT" apply -R "$HERE/../whole/dial-awaited.patch"
 cp "$SITE/index.diff" "$SITE.files" "$OUT/" 2>/dev/null || true
 status=0
 python3 -I "$HERE/../whole/verdict.py" "$OUT" || status=$?

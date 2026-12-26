@@ -151,7 +151,8 @@ STEP_HELD_MS = 5000
 
 
 def exact_down(row):
-    """Whether each step after the lossless press was shown while the exact series' dial could not end, and that frame alone failed."""
+    """Whether each step after the lossless press was shown, and a view frame landed, while the exact series' dial could not
+    end, and that frame alone failed."""
     rec = row.get("before")
     if not isinstance(row.get("change"), dict) or not isinstance(rec, dict):
         return {"error": "no exact server end or no before"}
@@ -160,9 +161,13 @@ def exact_down(row):
     shown = [{"ms": s["ms"], "shown": s["shown"], "seen": s["seen"]["number"]} for s in after]
     held = max((s["ms"] for s in after), default=None)
     failed = state["failed"]
+    end = row["change"]["serverEndMs"] - state["connectedEpochMs"]
+    dial_failed = min((t for t, what in state.get("sessions") or [] if what.startswith("exact dial failed")), default=None)
+    during = [i for t, i in state["landed"] if dial_failed is not None and end < t < dial_failed]
     return {"steps": shown, "longestStepMs": held, "failed": failed, "sessions": state.get("sessions"),
+            "dialFailedAfterEndMs": None if dial_failed is None else round(dial_failed - end), "landedDuringDial": during,
             "ok": len(after) == 5 and all(s["shown"] >= 1 and not s["seen"]["number"].endswith("…") for s in after) and held < STEP_HELD_MS
-            and len(failed) == 1 and ": lossless: " in failed[0]}
+            and len(failed) == 1 and ": lossless: " in failed[0] and bool(during)}
 
 
 def passed(c):
@@ -193,7 +198,7 @@ def main():
         else:
             caught = {"opaque": lambda x: not x["pictureThrough"], "drop": lambda x: not x["everyShowPainted"]["ok"],
                       "unwired": lambda x: (x.get("longestGapMs") or 0) >= CHANGE_GAP_MS, "dead-ask": lambda x: x.get("ended") is not None,
-                      "dial-awaited": lambda x: (x.get("longestStepMs") or 0) >= STEP_HELD_MS}[row["visit"]]
+                      "dial-awaited": lambda x: (x.get("longestStepMs") or 0) >= STEP_HELD_MS or not x.get("landedDuringDial", True)}[row["visit"]]
             state = "killed" if any(caught(x) for x in c.values()) else "SURVIVED"
         failures += state in ("FAILED", "NOT RUN", "SURVIVED")
         verdict.append({"runtime": row["runtime"], "round": row["round"], "visit": row["visit"], "role": role, "state": state, "checks": c})
