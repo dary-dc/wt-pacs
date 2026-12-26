@@ -1,4 +1,4 @@
-state: started
+state: done
 started: 2026-12-26 18:03 UTC
 heartbeat: 2026-12-26 18:45 UTC
 by: XnerJW2B
@@ -13,3 +13,13 @@ outputs: claude/chosen-quic-webtransport 083ece80a, PR 1014
 2026-12-26 18:03 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. `web-transport-ffi` 0.4.0 as published (Swift release archive, Maven AAR; no Rust of ours in either app) opens the server's WebTransport unchanged on both systems: run 51989315224 at `c7e52f8b2`, protocol pushed first (`cfed45664`).
+Measured, behaviour only: Android 16 emulator 7 of 7 visits and iOS 26.5 simulator 6 of 6 visits 56 of 56 frames exact (SHA-256 against the `.sbnd`), by fill and by asks, three rounds in a seeded order; wrong pin refused 3 of 3 on each; 67.8 MB of codestreams through the 10 MB unread cap with no fill stopped.
+The change on the emulator: default network 100 to 101 (Wi-Fi off), the rest of the series on the same session, no re-dial; the emulator's NAT hides whether the server saw a new address, so a real phone's move is not shown.
+The verdict's own check: one frame's digest altered fails its visit (exit 1), both systems.
+Ours fixed before counting: a second control stream per session (the server reads one), caught by a JVM pilot on loopback.
+Seen, nothing to do: the first session of each run (and the change arm's) ended at the server without the app's close code, logged INFO as a normal end; no frame or cost is affected.
+Page: `docs/app/evidence/chosen-quic-webtransport.md` with raw rows; `docs/app/README.md` §C and `docs/lines/app.md` one line each (12 287 bytes, merged onto `claude/app-docs-gather` clean, links as the base).
+Gate: `scripts/gate.sh --quick --no-browser --parts lab` OK (gate.log); product untouched; CI's gate did not run (the PR's base is not `claude/release-v0`).
+Scope: one emulator image, one simulator runtime, one series, GitHub runners; no phone, no time; the library is one day old on Maven with one version.
