@@ -47,8 +47,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | LIST-PROPOSAL-REVIEW | 12-25 22:20 | LIST-PROPOSAL done | blind, §Reviews | 01-01 20:00 |
 | CONTROLLER-RELEASE-DEFAULT (the release's new default, ready to merge on the owner's word) | 12-26 03:40 | CONTROLLER-DECISION-REVIEW done | `claude/controller-release-default` from `claude/release-v0`, a draft PR into it, never merged by a session | 12-29 12:00 |
 | CONTROLLER-RELEASE-DEFAULT-REVIEW | 12-26 03:40 | CONTROLLER-RELEASE-DEFAULT done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
-| CONTROLLER-RELEASE-DEFAULT-FIX (blockers B1, B2 of its review) | 12-26 04:20 | CONTROLLER-RELEASE-DEFAULT-REVIEW done | `claude/controller-release-default`, PR 959 updated, never merged by a session | 12-29 12:00 |
-| CONTROLLER-RELEASE-DEFAULT-FIX-REVIEW | 12-26 04:20 | CONTROLLER-RELEASE-DEFAULT-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
+| CONTROLLER-RELEASE-DEFAULT-FIX (blockers B1, B2 of its review) | 12-26 03:59 | CONTROLLER-RELEASE-DEFAULT-REVIEW done | `claude/controller-release-default`, PR 959 updated, never merged by a session | 12-29 12:00 |
+| CONTROLLER-RELEASE-DEFAULT-FIX-REVIEW | 12-26 03:59 | CONTROLLER-RELEASE-DEFAULT-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
 | REORDERING-ON-QUINN (a packet late is taken for lost: how often on wireless, what it costs, what the server can set) | 12-26 03:40 | SERVER-QUIC-STACK-FIX-REVIEW done | `docs/transport/evidence/reordering-on-quinn.md`, `claude/reordering-on-quinn` from `claude/release-v0`, a draft PR into it; lab only | 12-28 20:00 |
 | REORDERING-ON-QUINN-REVIEW | 12-26 03:40 | REORDERING-ON-QUINN done | blind, §Reviews; not merged | 12-29 12:00 |
 | LINKS-FROM-RECORDINGS (link shapes for the controller tests from open recordings of 5G, LTE on the move and Wi-Fi) | 12-26 03:40 | LINKS-AND-NEEDS-REVIEW done | `claude/links-from-recordings` from `claude/release-v0`, a draft PR into it; lab and `docs/link-conditions.md` | 12-28 20:00 |
