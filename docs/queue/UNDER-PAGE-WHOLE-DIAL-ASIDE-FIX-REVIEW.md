@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 10:42 UTC
-heartbeat: 2026-12-26 10:45 UTC
+heartbeat: 2026-12-26 10:46 UTC
 by: nTjvHR3U
-outputs: (none yet)
+outputs: claude/under-page-whole-dial-aside-fix-review 7dd782fd2, CI 51936652419
 
 ## Plan
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows appended.
 
 ## Resume
 
+2026-12-26 10:46 UTC: 11:10 UTC: rerun branch claude/under-page-whole-dial-aside-fix-review 7dd782fd2 (a new workflow, ROUNDS 1, fix 313cd92b1 untouched); CI 51936652419 running (~75 min). Next: wait on it (gh api .../actions/runs/51936652419), read exact-down and dial-awaited rows from its artifact, findings, done.
 2026-12-26 10:45 UTC: 11:05 UTC: read the diff, protocol order and rows (recomputed: steps, 27.07 s, failure times all match). Next: cargo check fix+mutant (ingest/tools.sh building), mutant rerun in CI on claude/under-page-whole-dial-aside-fix-review (a new workflow file, mutant only), findings, done.
 2026-12-26 10:42 UTC: claimed. Next: the brief.
 
