@@ -16,7 +16,7 @@ case "$CRATE" in
     CHECKSUM=b4273ce3157a3262a68665f8d3f20a0ac0c5b8a69ffd67f05ae986832ebec036 ;;
   quinn-proto) VERSION=0.11.19 WHAT="probe-every-space port-only-mapped"
     CHECKSUM=0e750cca55fe4f0439a15d0bb529da9651e79993e8e72c61a899a36d462befbe ;;
-  quinn) VERSION=0.11.11 WHAT="mtu-gso recv-bound"
+  quinn) VERSION=0.11.11 WHAT=mtu-gso
     CHECKSUM=0c1a41e437b6bbd489372cd4971de128e85c855f56c57f283d20ff016cf7c0a8 ;;
   *) echo "no patch for $CRATE" >&2; exit 2 ;;
 esac

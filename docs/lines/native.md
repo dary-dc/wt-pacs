@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-26 (the asked frame's hops and losses), 2026-12-25 (Android's shared memory, its journal; the Tauri stall is tiny_http's), 2026-12-24, 2026-12-23, 2026-12-22, earlier in git. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-26 (the asked frame's hops and losses; the Rust client's drain), 2026-12-25 (Android's shared memory, its journal; the Tauri stall is tiny_http's), 2026-12-24, 2026-12-23, 2026-12-22, earlier in git. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -34,6 +34,8 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   ([`shared-memory-one-copy.md`](../native/evidence/shared-memory-one-copy.md)); fixes in, their review owed. Its
   journal, draft #940, leads on both counts with the server's `bbr-bound`; on `bbr` a lone frame is late, the server
   overrunning the Rust client ([`asked-frame-steps.md`](../native/evidence/asked-frame-steps.md)); owed: the default.
+  No client-side fix (2026-12-26, draft #967): neither the endpoint on its own runtime nor a longer read comes within 2×
+  Chromium's losses ([`rust-client-drain.md`](../native/evidence/rust-client-drain.md)).
 
 * **A Compose Multiplatform app, tried** (2026-12-23, `lab/compose-app/`,
   [`../native/evidence/compose-app.md`](../native/evidence/compose-app.md)): PR 734, reviewed, in `claude/release-gather-2`

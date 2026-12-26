@@ -17,7 +17,7 @@ asks step. The server's loss bound (`bbr-bound`) is the server's half of it; thi
 
 Each visit is `lab/link-total-cost/page.js`'s, 20 asks each after 300 ms idle, decode off, the server on `bbr`;
 `android.sh` sets the system property `debug.wtpacs.drain` before each visit and the carrier reads it at its dial
-(`carrier/src/android.rs`'s `drain`):
+(`carrier/src/android.rs`'s `drain`; the arms' code is at `9f8380282`, taken back after the run: §Verdict):
 
 * **`quinn`**: as shipped. The carrier's endpoint and connection are driven on the readers' two tokio workers;
   quinn's endpoint reads for at most `RECV_TIME_BOUND`, 50 µs, a wake, then wakes itself and yields.
@@ -87,3 +87,63 @@ GRO quinn-udp asks for ([`asked-frame-steps.md`](asked-frame-steps.md) §A chang
 drops is a whole batch of the server's segments (about 23 here) and Chromium's one packet. "Packets dropped" is
 therefore the server's lost packets in the asks, which [`asked-frame-steps.md`](asked-frame-steps.md) P2 found to be
 packet for packet the receiving socket's drops; the socket's own count is reported beside it. D1 to D4 are unchanged.
+
+## Results (run 51907504565 at `9f8380282`)
+
+Five rounds, 1 GiB a visit, the four arms in each round's seeded order (`wt own-runtime until-empty quinn`, `until-empty
+quinn wt own-runtime`, …, in `visit.json`'s `order`), one job on one runner (4 processors), Chromium's WebView
+162.0.8232.0, the server on `bbr`, decode off; every visit's 20 asks counted at both ends, the `quic-endpoint` thread in
+each `own-runtime` visit's samples (12–14) and in no other. Rows:
+[`run-51907504565-9f8380282/`](rust-client-drain/run-51907504565-9f8380282/) (`losses.jsonl`, `losses-verdict.json`,
+`path.jsonl.gz`, `visits.tar.gz` with each visit's samples and `socket-drops.txt`).
+
+Each arm's 100 asks (*measured*; "against `wt`" *derived*):
+
+| arm | server's lost packets | against `wt` | the receiving socket's drops | asks in a step | visits in steps | wait, median ms | sent a byte needed (sums) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `wt` | 8 057 | 1 | 8 057 (Chromium's) | 28 | 1 of 5 | 18.1 | 1.11 |
+| `quinn` | 35 392 | 4.4 | 1 533 (the carrier's) | 65 | 4 of 5 | 39.0 | 1.44 |
+| `own-runtime` | 31 781 | 3.9 | 1 355 | 51 | 1 of 5 | 35.8 | 1.40 |
+| `until-empty` | 41 998 | 5.2 | 1 829 | 74 | 4 of 5 | 42.1 | 1.52 |
+
+By round, the server's lost packets (*measured*):
+
+| round | `wt` | `quinn` | `own-runtime` | `until-empty` |
+| --- | --- | --- | --- | --- |
+| 1 | 1 111 | 7 311 | 6 032 | 10 309 |
+| 2 | 1 489 | 7 691 | 7 353 | 6 639 |
+| 3 | 2 973 | 7 812 | 5 212 | 8 157 |
+| 4 | 792 | 5 180 | 7 346 | 8 747 |
+| 5 | 1 692 | 7 398 | 5 838 | 8 146 |
+
+Every stepped carrier ask holds a server loss (51 of 51, 65 of 65, 74 of 74). Over a whole visit (the fill with it) the
+carrier's QUIC threads take 4–5 % of one processor (`quic-endpoint`, or the two `tokio-rt-worker`s), Chromium's
+`NetworkService` 14–15 % (*measured*, the per-thread ticks of the first and last sample).
+
+* **D1 refuted as worded:** `quinn` loses 4.4× `wt`'s packets, not 5×; the gap is the one the brief starts from.
+* **D2 refuted:** `own-runtime` loses 3.9× `wt`'s, 10 % under `quinn`'s (lower in 4 of 5 rounds), far from half.
+* **D3 refuted:** `until-empty` loses more than `quinn` (5.2×, more in 4 of 5 rounds): a longer read per wake makes it worse.
+* **D4 holds:** `own-runtime`, the Rust arm that loses least, has the fewest stepped asks (51 of 100) and sends least
+  (1.40×) of the three; all three stay far from `wt` (28, 1.11×).
+
+## Verdict
+
+The decision's second row: no change of these two brings the Rust client within twice Chromium's lost packets. Where
+quinn's drivers run accounts for about a tenth of the gap; quinn's read bound for none (reading on makes it worse); and
+the client is not short of processor time over a visit. So the slower part is not the endpoint's scheduling nor its
+read per wake, measured; what is left is *theory*, not measured here: the time from the socket becoming readable to
+the endpoint's task running, per wake, against a sender faster than the client on a loopback. The fix for the steps is
+the server's: its loss bound ([`asked-frame-steps.md`](asked-frame-steps.md) §Verdict, 1.17–1.21× sent a byte needed by
+the sums), whose default is the transport's open question ([`../../transport/design.md`](../../transport/design.md)
+§Open). Neither arm is kept: the carrier's switch, the quinn patch and the A/B's loop and workflow are taken back after
+`9f8380282`, where they stay; `losses.py`'s sums stay. Scope: one emulator on one runner, a loopback, decode off,
+`rmem_max` 262 144; nothing about Wi-Fi or a phone.
+
+## In plain words, for the owner
+
+The app's own network code loses about four times as many packets as Chrome's when the server sends a frame faster
+than the phone can take it in, on the test machine's internal network. Two fixes on the app's side were tried: giving
+the network code a thread of its own, and letting it read the network for longer each time it wakes. The first helped
+a little (a tenth fewer losses); the second made it worse. Neither comes near Chrome, so neither is kept. The fix that
+works is on the server: its gentler sending mode already removed the delays on the same test machine. Whether that mode becomes the default is
+your decision, already open on the transport page.
