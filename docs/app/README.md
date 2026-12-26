@@ -42,7 +42,7 @@ it sit about 120 lines of Kotlin and about 70 of Swift, most of them the shell t
 page's transport changes (*derived*, provisional on a phone: [`page-kept-whole.md`](evidence/page-kept-whole.md)).
 **Pros.** It is one client, the way back to the browser is a transport file, and no frame enters Kotlin or Swift.
 **Cons.** It keeps the web engine's memory and processor. On one emulator the page kept costs 1.98 × Compose's peak
-memory and 1.73 × its processor, about as much as Chrome (*measured*, ratios only,
+memory (1.90 × as a later review recomputed it) and 1.73 × its processor, about as much as Chrome (*measured*, ratios only,
 [`client-cost-emulated.md`](evidence/client-cost-emulated.md)). It also keeps WebKit's paint and memory limits on the iPhone, and
 in Lockdown Mode WKWebView's page has no WebAssembly, WebGL2 or WebTransport, so it cannot run there (*measured* on the
 iOS 26.5 simulator, the web view's own setting: [`features-by-route/probe.md`](evidence/features-by-route/probe.md)).

@@ -1,10 +1,6 @@
 # Native
 
-Last verified 2026-12-25 (the gathers; the native gain's read rerun; threads on one frame; the Tauri stall); earlier entries by their dates, 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
-Last verified 2026-12-25 (Arm decoding without a web page), 2026-12-24 (the reconnect-only cases, the memory rule's design, phones first), 2026-12-23 (the probe's loopback fix onto the release), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624; the phone harness's make-before-break, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
-Last verified 2026-12-25 (the plan's parity with the browser's, and its review), 2026-12-24 (the reconnect-only cases, the memory rule's design, phones first), 2026-12-23 (the probe's loopback fix onto the release), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624; the phone harness's make-before-break, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
-Last verified 2026-12-25 (the Swift screens' trial), 2026-12-24 (the reconnect-only cases, the memory rule's design, phones first), 2026-12-23 (the probe's loopback fix onto the release), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624; the phone harness's make-before-break, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
-Last verified 2026-12-25 (Android's shared memory read in place, its review's fixes; the Tauri stall is tiny_http's), 2026-12-24 (Tauri built; the reconnect-only cases, the memory rule's design, phones first), 2026-12-23, 2026-12-22 (the studies gathered, draft PR #624; #615), earlier in git. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-25 (the gathers; Arm decoding without a web page; the plan's parity; the Swift screens' trial; Android's shared memory read in place; the app routes' order on `claude/app-order-again`).
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -26,19 +22,12 @@ measurement.
 Finished entries leave this file; the 12-22 text: `git show f09556301:docs/lines/native.md`.
 * **What the app routes need not carry** (12-25, [`../lab-only-in-the-product.md`](../lab-only-in-the-product.md)): no product frame
   decodes on several threads; the iOS page's threads work recommended dropped; draft PR into the release, review owed.
-Finished entries leave this file; the longer 12-22 text: `git show f09556301:docs/lines/native.md`.
-* **2026-12-25:** OpenJPH on Arm with and without SIMD kernels, draft #879 into the release; reviewed (a third run, draft #884 into #879's branch); the verdict corrected in place against its
-  pre-registered table (on #884), re-reviewed: no blocker; owed: the owner's call on the M1 port, a NEON re-check before any port:
-  [`../decode/evidence/arm-native-simd.md`](../decode/evidence/arm-native-simd.md).
-* **The plan's parity with the browser's** (2026-12-25, `claude/plan-parity-rust`, PR 880): both planners and both
-  downloaders' records on one rig ([`../native/evidence/plan-parity.md`](../native/evidence/plan-parity.md)); review
-  PR 882 added §6 and corrected T8 (a loss longer than one dial, *read*). Owed: a rerun once PR 861 lands.
-* **Merged 2026-12-24:** the cases only a reconnect serves (#821, [`../native/evidence/reconnect-only-cases.md`](../native/evidence/reconnect-only-cases.md);
-  owed: the owner's run of `lab/visit-report/pauses.py` on the deployment's reports); the memory rule that follows the device, a
-  design (#820, [`../native/evidence/memory-that-follows-the-device.md`](../native/evidence/memory-that-follows-the-device.md); owed: peak resident memory by part, the phone test of its §5); phones first in the pages (#824).
-* **Our transport's gain on Android over the page** (12-25, draft #890, [evidence](../app/evidence/native-gain-android.md)): one
-  emulator; 0.7–2.8 s when the web view kept a dead session (3 of 16), its fix queued; with one cut in every arm, native a tie
-  (~0.05 s), reconnect and migrate 0.08–0.12 s, not decided.
+* **The app routes' trials of 12-25**, gathered on `claude/app-order-again` and read in [`../app/README.md`](../app/README.md):
+  Arm decoding without a web page (#879, #884; owed: the owner's call on the M1 port, a NEON re-check), the plan's parity
+  (#880, #882; a rerun once PR 861 lands), our transport's gain on Android (#890; its fix's review owed), Swift screens
+  (#885, reviewed), Android's shared memory read in place (#910, reviewed).
+* **Merged 12-24:** #821 (the cases only a reconnect serves; owed: the owner's run of `lab/visit-report/pauses.py`), #820
+  (the memory rule; owed: peak memory by part, its §5 on a phone), #824.
 * **The phone harness** (#615, `claude/native-switch-harness` `8cf66ed85`): a `close` row when the old connection
   closes after the new one is up; the aarch64 client built in CI with its sha256 (`.github/workflows/switch-client-android.yml`).
 * **In `claude/release-gather-7`** (2026-12-25, draft PR 854, into the release): #830 with its fix #835, when an app hears a network
@@ -48,19 +37,6 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 * **A frame cut by the app link's loss** (2026-12-24, `claude/truncated-frame-owed`, draft PR into `claude/release-v0`):
   the contract's `aCutIsTheSessionsLossOnlyAtItsEnd` and a downloader test; the app carrier fixed and its visit rerun
   on `claude/truncated-frame-owed-port` and `-run`.
-
-* **A Compose Multiplatform app, tried** (12-23, `lab/compose-app/`, [evidence](../native/evidence/compose-app.md), PR 734 in
-  `claude/release-gather-2`). Owed: one copy of `display.rs` and `decoders.sh`, in `lab/rn-app/core/` and `lab/compose-app/core/`.
-* **Swift screens, tried** (2026-12-25, `claude/swift-screens-trial`, `lab/swift-app/`): the Compose trial's core
-  under SwiftUI by a C header, 6 of 6 visits pass on iOS 18.6, 26.2, 26.5 simulators
-  ([`../native/evidence/swift-app.md`](../native/evidence/swift-app.md)); draft PR 885, its review owed.
-  the contract's `aCutIsTheSessionsLossOnlyAtItsEnd` and a downloader test; the trial's app carrier fixed on
-  `claude/truncated-frame-owed-port` (`6204ea562`); the port's change visit rerun on `claude/truncated-frame-owed-run`.
-
-* **Android's shared memory read in place** (2026-12-25, `claude/link-ring-lean`, draft #910 into `claude/app-docs-gather`): the
-  shell's Rust QUIC client writes each frame where the page reads it, one copy (the decoder's) after QUIC
-  ([`../native/evidence/shared-memory-one-copy.md`](../native/evidence/shared-memory-one-copy.md)). Its review's fixes
-  on the branch (the address from the transport file; a replaced decoder's places back); their review owed.
 
 * **A Compose Multiplatform app, tried** (2026-12-23, `lab/compose-app/`,
   [`../native/evidence/compose-app.md`](../native/evidence/compose-app.md)): PR 734, reviewed, in `claude/release-gather-2`
