@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 18:18 UTC
-heartbeat: 2026-12-26 20:22 UTC
+heartbeat: 2026-12-26 20:44 UTC
 by: i7Qujw5Y
-outputs: claude/chosen-quic-raw 475fd1ff1, PR 1018
+outputs: claude/chosen-quic-raw f0a867cc7, PR 1018
 
 ## Resume
 
@@ -20,3 +20,11 @@ outputs: claude/chosen-quic-raw 475fd1ff1, PR 1018
 2026-12-26 18:18 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-26: `docs/app/evidence/chosen-quic-raw.md` on `claude/chosen-quic-raw` f0a867cc7, draft PR 1018 into `claude/app-docs-gather` (merges cleanly; line docs within size). Protocol pushed before the first counted run (20db1d9a4), amended twice before later runs. Raw rows: `docs/app/evidence/chosen-quic-raw/run-*` (runs 51992028755, 51996103093, 52000444565, 52003489333), no key kept.
+Android, quiche 0.30.2 C API through our JNI (456 lines of C), emulator android-36: fill and asks 56/56 exact 3/3 in each of two runs, the leaf the server's; the wrong certificate refused 3/3 (unknown_ca, 0x130); the change: Wi-Fi off, a socket bound to cellular by Network.bindSocket, migrate_source 0, frames 28-55 on the same connection, the server saw a new source port only after the change. Viable, behaviour only.
+Refuted (the brief's theory): quiche refuses gen_dev_cert.sh's certificate as its own root (keyUsage without keyCertSign); one without keyUsage passes.
+iOS, Network.framework, simulator iOS 26.5: the handshake under wt-pacs/1 opens, the verify block checks the leaf's hash, the wrong certificate refused 6/6; 0 of 56 frames in 12 counted visits: a multiplex group's own streams start at 4, the server reads stream 0. Five probes: a plain NWConnection gets stream 0 (the server reads the fill and sends) but has no handler for the server's streams; group send, extract and a stream before start do not reach stream 0. Not viable as the server stands.
+Worked around: boring-sys needs rustfmt and a versioned bindgen target under NDK 30; our spare-id, bash 3.2 and capture defects fixed in-row. Gate here stops at prerequisites (no WASM client build in this container; not installed): docs/queue/CHOSEN-QUIC-RAW-TRIAL/gate.log; CI's gate did not run (the PR is not into claude/release-v0).
+No fix row: the changes found are server and certificate choices for the owner, named in the page (control stream taken as the first bidi with bytes; a certificate quiche takes; a series name and origin check on the raw path; two paths kept).
+Owner: whether `--raw-quic` becomes a shipped path; if so, whether the server reads the control stream wherever Network.framework puts it.
