@@ -426,8 +426,8 @@ mod tests {
         assert!(served(&mut plan).is_empty(), "a view ask no longer ended the fill");
     }
 
-    /// Without exact room, a view ask behind any number of exact asks is served past them; each exact frame is held
-    /// once, and once room returns the exact asks are served in their order.
+    /// Without exact room, a view ask behind any number of exact asks is served past them, naming none of them to read
+    /// ahead; each exact frame is held once, and once room returns the exact asks are served in their order.
     #[test]
     fn without_exact_room_view_asks_pass_exact_asks_held_in_order() {
         let mut plan = Planner::new(16).exact_from(Some(8));
@@ -435,6 +435,11 @@ mod tests {
         assert_eq!(plan.next(false, || arriving.next()).unwrap(), Step::Serve { frame: 1, next: tiles(&[]) });
         assert_eq!(plan.next(false, || None).unwrap(), Step::Wait);
         assert_eq!(frames_of(&served(&mut plan)), vec![8, 11, 14, 9, 12, 15, 10, 13]);
+
+        for frame in [1, 9, 2] {
+            plan.push(Command::Frame(frame));
+        }
+        assert_eq!(plan.next(false, || None).unwrap(), Step::Serve { frame: 1, next: tiles(&[2]) });
     }
 
     /// An `Err` in hand makes `next` return it.
