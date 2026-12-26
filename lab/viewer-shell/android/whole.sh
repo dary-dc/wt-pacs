@@ -45,7 +45,13 @@ install_app() {
   (cd "$HERE" && SITE="$SITE" JNI="$OUT/build/jni" $GRADLE assembleDebug)
   adb install -r "$HERE/app/build/outputs/apk/debug/app-debug.apk" >/dev/null
 }
+# The mutant dial-awaited built once beside the fix, so the two interleave each round.
+git -C "$ROOT" apply "$HERE/../whole/dial-awaited.patch"
 install_app
+cp "$HERE/app/build/outputs/apk/debug/app-debug.apk" "$OUT/build/dial-awaited.apk"
+git -C "$ROOT" apply -R "$HERE/../whole/dial-awaited.patch"
+install_app
+cp "$HERE/app/build/outputs/apk/debug/app-debug.apk" "$OUT/build/fix.apk"
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell settings put global hide_error_dialogs 1
 
@@ -85,11 +91,13 @@ default_network() {
 
 # One visit: the page's gestures, a shot, the app sent away to Settings and brought back, its return gesture, a shot.
 # `change` and its mutant `unwired`: Wi-Fi off once the first frame has landed, on again after the gestures. `ended` and its
-# mutant `dead-ask`: the view's server ended (SIGTERM) once the first frame has landed and started again at once.
+# mutant `dead-ask`: the view's server ended (SIGTERM) once the first frame has landed and started again at once. `exact-down`
+# and its mutant `dial-awaited` (each round): the exact series' server ended before the lossless press, started again at the next visit.
 visit() {
   local round=$1 name=$2 page=$3 before back change=null start=$(date +%s)
   shift 3
   local stem="$LABEL-$round-$name"
+  kill -0 "${SERVED[exact]}" 2>/dev/null || serve_series exact "$EXACT" "$EXACT_PORT"
   adb shell svc wifi enable
   adb shell am force-stop "$PKG"
   clear_dialogs
@@ -112,6 +120,12 @@ visit() {
     kill -TERM "${SERVED[view]}" && wait "${SERVED[view]}" || true
     serve_series view "$VIEW" "$VIEW_PORT"
     change=$(printf '{"filling": %s, "serverEndMs": %s}' "$filling" "$at")
+  elif [[ $name == exact-down || $name == dial-awaited ]]; then
+    local down at
+    down=$(wait_for exactdown 420 0.2)
+    at=$(adb shell date +%s%3N | tr -d '\r')
+    kill -TERM "${SERVED[exact]}" && wait "${SERVED[exact]}" || true
+    change=$(printf '{"exactDown": %s, "serverEndMs": %s}' "$down" "$at")
   fi
   before=$(wait_for before 420)
   [[ $change != *wifiOffMs* ]] || adb shell svc wifi enable
@@ -142,6 +156,10 @@ for round in $(seq "$ROUNDS"); do
   visit "$round" on-demand "&preset=on-demand"
   visit "$round" change "&change=1"
   visit "$round" ended "&ended=1"
+  visit "$round" exact-down "&preset=on-demand&exactdown=1"
+  adb install -r "$OUT/build/dial-awaited.apk" >/dev/null
+  visit "$round" dial-awaited "&preset=on-demand&exactdown=1"
+  adb install -r "$OUT/build/fix.apk" >/dev/null
   if [[ $round == 1 ]]; then
     visit "$round" opaque "" --ez opaque true
     visit "$round" drop "" --ei drop 3

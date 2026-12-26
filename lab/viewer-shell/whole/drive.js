@@ -39,8 +39,10 @@ async function quiet(from = log().length) {
 async function gesture(name, act) {
   globalThis.driveAt = name;
   const from = log().length;
+  const t0 = performance.now();
   await act();
   await quiet(from);
+  const ms = Math.round(performance.now() - t0);
   const part = log().slice(from);
   const by = {};
   for (const m of part) {
@@ -50,7 +52,7 @@ async function gesture(name, act) {
     by[k].bytes += m.bytes;
   }
   const shown = part.filter((m) => m.kind === "shown");
-  return { name, messages: by, shown: shown.length, painted: shown.filter((m) => m.painted).length, differing: shown.reduce((n, m) => n + (m.differing ?? 0), 0),
+  return { name, ms, messages: by, shown: shown.length, painted: shown.filter((m) => m.painted).length, differing: shown.reduce((n, m) => n + (m.differing ?? 0), 0),
     qualities: [...new Set(shown.map((m) => m.quality))], lastShown: shown.at(-1)?.i ?? null, seen: seen() };
 }
 
@@ -141,11 +143,22 @@ if (q.get("drive") === "1") {
     $("cine").click();
   }));
   panel();
-  steps.push(await gesture("lossless", async () => {
-    if ($("lossless").hidden) return;
-    $("lossless").click();
-    await until(() => $("quality").classList.contains("lossless"), 30_000);
-  }));
+  if (q.has("exactdown")) {
+    // The exact series' server stopped by the host before the press: steps after it into slices no gesture reached (from
+    // the scroll's end), then the lossless frame's failure.
+    steps.push(await gesture("unreached", () => jump(steps[1].lastShown)));
+    app({ mark: "exactdown" });
+    await sleep(3000);
+    steps.push(await gesture("lossless", () => $("lossless").click()));
+    for (let k = 1; k <= 5; k++) steps.push(await gesture(`after-${k}`, () => key("ArrowDown")));
+    await until(() => log().some((m) => m.way === "received" && m.kind === "failed"), 60_000);
+  } else {
+    steps.push(await gesture("lossless", async () => {
+      if ($("lossless").hidden) return;
+      $("lossless").click();
+      await until(() => $("quality").classList.contains("lossless"), 30_000);
+    }));
+  }
   await mark("before", { fill, steps, n });
   /** Called by the app once it is back and has painted again. */
   globalThis.wholeReturn = async () => {
