@@ -9,7 +9,9 @@ tests in the gate, four mutants, all killed), `lab/ask-order/trace.mjs` and its 
 `claude/order-claims-write-ahead` (draft PR 937 into `claude/list-bounded`): `write-ahead.md` §1 corrected.
 
 **Fixtures and limits.** One reading of a 120-frame series, a 24-frame memory window (*nearby*), D_min 4: an opening on
-frame 0, ten steps one frame every two ticks, thirty steps three frames a tick, ten ticks still, a jump to frame 90. A tick
+frame 0, ten steps one frame every two ticks, thirty steps three frames a tick, ten ticks still, a jump to frame 90 with
+four asks owed, sixty ticks still, and a jump from rest to frame 60 (*added 2026-12-26* by ORDER-CLAIMS-CHECK-FIX, at
+`claude/order-claims-check` `65e9177d2`). A tick
 is one whole frame on the wire. No round trip, no loss, no WebSocket, a begun frame sent whole. The page's controller and
 store are real in every arm; its downloader is real for today's messages (`ships`, `newest`) and modelled for the two
 messages it does not speak (`named`, `list`). The local gate stops at its prerequisites (no `wasm-pack` in the container);
@@ -24,15 +26,18 @@ page sends the nearest frame it has **not yet asked**, D_min at a time (`serveWa
 Asks as sent, from the trace (**measured**; `node lab/ask-order/trace.mjs ships 4 --trace`):
 
 ```
-tick  gesture  want's misses, in order (owed first)          ask sent   held
-  0   opening  0 1 2 … 23                                    —          fill 0–23 rides the dial, no ask
- 42   steady   at 7: 24                                      24         0–23 (steps 1–6 wanted nothing)
+tick  gesture  want's misses, in order                       asks sent       owed after
+  0   opening  0 1 2 … 23                                    —               fill 0–23 rides the dial, no ask
+ 42   steady   at 7: 24                                      24              (steps 1–6 wanted nothing)
  44   steady   at 8: 25                                      25
- 51   fast     at 16: 29 30 31 32 33                         33         30–32 owed
- 56   fast     (33 lands)                                    37         4 owed: one ask per arrival, the nearest unasked
- 70   jump     at 90: 90 91 89 92 93 94 88 …                 —          48–51 owed, no longer wanted: nothing sent
+ 50   fast     at 13: 28 29 30                               28, 29, 30      28–30
+ 51   fast     (28 lands) at 15: 29 30 31 32                 31 (at 14), 32         29–32: at 16 nothing is sent
+ 56   fast     (33 lands)                                    37              one ask per landing, the nearest unasked
+ 70   jump     at 90: 90 91 89 92 93 94 88 …                 —               48–51, no longer wanted: nothing sent
  71   jump     (48 lands)                                    90
- 72   jump     (49 lands)                                    91         then 89, 92, 93, 94, 88, … in the want's order
+ 72   jump     (49 lands)                                    91              then 89, 92, 93, 94, 88, … in the want's order
+130   rest     at 60: 60 61 59 62 63 64 58 …                 60, 61, 59, 62  nothing was owed: four in one pass
+131   rest     (60 lands)                                    63
 ```
 
 | gesture | asks | the farthest frame wanted | farther than every ask still owed | nearer than an owed ask |
@@ -40,24 +45,32 @@ tick  gesture  want's misses, in order (owed first)          ask sent   held
 | opening | 0 | — | — | — |
 | ten steady steps | 4 | **4** | 4 | 0 |
 | fast scroll, then still | 24 | 6 | 23 | 1 |
-| jump | 24 | 1 | 21 | 3 |
+| jump, four asks owed | 24 | 1 | 21 | 3 |
+| jump from rest | 24 | 1 | 24 | 0 |
 
 *The two orders differ* (the ask order against the want's) in no ask: the page always sends in the want's order. What
 differs is *which* frames are asked: in a steady scroll inside a held window the only miss is the one frame each step
 uncovers at the far edge, so there, and only there, the newest ask is the farthest frame wanted (4 of 4). In a fast scroll
-6 of 24, in a jump 1 of 24. Pinned by the test *a step asks only the frame it uncovers*.
+6 of 24, in either jump 1 of 24. Pinned by the test *a step asks only the frame it uncovers*.
 
 ## 2. The owner's rule: the newest ask first, drop what is not written, lower or remove what is
 
-With today's messages, one frame an ask (**model** server, **measured** page; ticks the reader waits at the gesture's
-last stop, 4 frames written ahead; raw rows `lab/ask-order/rows.jsonl`):
+With today's messages, one frame an ask (**model** server, **measured** page; ticks the reader waits, 4 frames written
+ahead, 2 and 1 in brackets where they differ; raw rows `lab/ask-order/rows.jsonl` at `65e9177d2`). *Last stop* is the
+gesture's final stop; *passed stops* the longest wait at a stop the reader passed in the fast scroll, stops never held
+apart:
 
-| rule | steady | fast scroll's last stop | jump | frames sent no longer wanted |
-| --- | --- | --- | --- | --- |
-| ships (what runs) | 0 | 4 | 5 | 4 |
-| newest, today's asks | 0 | 1 | 2 | 4, three of them 45 ticks late |
-| named (a want's number, owed asks named again) | 0 | 1 | 2 | 4 |
-| list | 0 | 1 | 2 | 4 (1 at one frame written) |
+| rule | steady | fast scroll's last stop | fast scroll's passed stops | jump, four asks owed | jump from rest | frames sent no longer wanted at the jump |
+| --- | --- | --- | --- | --- | --- | --- |
+| ships (what runs) | 0 | 4 | 4 | 5 | 1 | 4 |
+| newest, today's asks | 0 | 1 (2, 2) | 1 (2, 2); 3 never held (2, 2) | 2 (3, 3) | **24 (24, 1)** | 4, three of them 45 ticks late |
+| named (a want's number, owed asks named again) | 0 | 1 (2, 2) | 7 (13, 8) | 2 | 1 | 4 (2, 1) |
+| list | 0 | 1 (2, 2) | 7 (13, 8) | 2 | 1 | 4 (2, 1) |
+
+*Corrected 2026-12-26 (ORDER-CLAIMS-CHECK-FIX, from ORDER-CLAIMS-CHECK-REVIEW's B1 and m1).* The table had one jump, with
+four asks owed, given as *the* jump, and did not say which stop of the fast scroll it counted. Its "jump 2 against 5" holds
+for that jump only; from rest, the common jump (**theory**: a reader who stops to read leaves nothing owed), the owner's
+rule with today's asks makes the head wait 24 ticks against 1.
 
 Gesture by gesture, under the owner's rule with today's page:
 
@@ -70,19 +83,28 @@ Gesture by gesture, under the owner's rule with today's page:
   places** for 45 ticks, so the page runs with one ask on the wire. Here that costs nothing, because the model has no
   round trip; on a real link one ask at a time is one frame per round trip plus its own time (**derived**: 1 / (RTT + Tf)
   frames a second; at 150 ms and 50 kB frames on 20 Mbit/s, 20 ms each, 6 frames a second of the link's 50).
-* **Jump.** The page sends nothing until one of its four owed asks lands (`owedAsks` counts every ask on the wire, wanted
-  or not; tested). Newest-first ranks that landing one first, then the jump's head: 2 ticks instead of 5. The other
-  three old frames are still sent, later.
+* **Jump from rest** (nothing owed; *added 2026-12-26*). The page sends four asks in one pass, in the want's order (60, 61,
+  59, 62; tested). Newest-first serves them backwards, 62 first, and each landing sends one more ask, newer than the head,
+  which overtakes it again: 62, 63, 64, 58, 65, … land while 60 waits **24 ticks instead of 1**, until the window's asks
+  run out. At one frame written it waits 1: the head is handed to QUIC before the newer asks arrive and the model sends a
+  begun frame whole; quinn as patched pauses one at packet granularity, so on the real stack it would be overtaken too
+  (**theory**).
+* **Jump with asks owed.** The page sends nothing until one of its four owed asks lands (`owedAsks` counts every ask on
+  the wire, wanted or not; tested). Newest-first ranks that landing one first, then the jump's head: 2 ticks instead of 5.
+  The other three old frames are still sent, later.
 * **Drop what is not written.** With four asks at most owed and a send window of 10 MB, an ask is unwritten only when four
   owed frames exceed the window (above 2.5 MB a frame, **derived**) or the loop is blocked writing. When it happens the
   dropped ask is **never asked again** by today's page while other bytes arrive (tested: the stall watch counts from the
   last byte), and it keeps one of the four places for the session.
 
 **So the owner's rule does not work as it stands with today's messages**: it is right for the frame asked last and wrong
-for the frames asked before it, which it starves or drops without a word. The smallest repair is the one the brief names:
+for the frames asked before it, which it starves or drops without a word; and in a jump from rest the frame asked first is
+the reader's, so the rule's own victim is the image the reader jumped to. The smallest repair is the one the brief names:
 every ask carries the want's number and the page names again, under the new number, the owed asks still wanted. The
 server then serves the newest want in the page's order and lets go only what the newest want does not name. That is
-`named`: the same 1 and 2 ticks, no frame starved, none dropped that is still wanted. Naming every wanted frame instead of
+`named`: 1 tick at the fast scroll's last stop and from rest, 2 with asks owed, no frame starved, none dropped that is
+still wanted. At the stops the reader passes it waits longer than `ships` (7 ticks against 4): it serves the want nearest
+first, so a passed frame waits behind the ones ahead; a passed stop matters less than the last one. Naming every wanted frame instead of
 four is the list, which behaves the same here and differs only in how many frames the server knows ahead (for its reads
 and its window). Both need the page to stop counting a let-go frame as owed: a message saying so, or the next want.
 
@@ -136,22 +158,43 @@ and is now in it.
 Your rule, newest request first, helps the image you just asked for, but with the page as it is it hurts the ones asked
 just before: while you scroll fast they are pushed back again and again, arrive long after you passed them, and keep
 three of the page's four places busy, so the page then asks for one image at a time. And an image the server quietly
-drops is never asked again. Add one thing, each request saying which view it belongs to with the still-needed ones named
-again, and your rule works: same speed for the new image, nothing starved, nothing lost. Sending the whole list is the
-same thing written once. In neither case does the server need to be told "this was a jump": what is named says it.
+drops is never asked again.
 
-A fast scroll (each number one image's time on the link, in the order sent; you stop on 41):
+*Corrected 2026-12-26:* this page first said your rule also makes a jump quicker. That is true only if you jump while the
+page still has requests out. In the usual jump, from rest, the page sends four requests at once, the image you jumped to
+first; your rule serves them backwards, and every image that lands triggers one more request that again goes ahead of
+yours. In this model your image waits 24 image-times instead of 1.
+
+Add one thing, each request saying which view it belongs to with the still-needed ones named again, and your rule works:
+the same speed for the newest image, your image first after a jump from rest, nothing starved, nothing lost. Sending the
+whole list is the same thing written once. Its one cost: images you scroll past wait a little longer (up to 7 image-times
+against today's 4), because it serves the view nearest first. In neither case does the server need to be told "this was
+a jump": what is named says it.
+
+Drawn from `node lab/ask-order/trace.mjs <rule> 4 --trace` (*redrawn 2026-12-26*): each number one image's time on the
+link, in the order they land.
+
+A fast scroll, you stop on 40:
 
 ```
-today       … 37 38 39 40 41            41 waits 4: the four asked before it come first
-newest      … 37 38 39 40 41            41 waits 1, but 28 29 31 stay owed and come 45 images later
-named/list  … 37 40 41 39               41 waits 1; what you passed comes after, nothing left owed
+today       … 36 37 38 39 40            40 waits 4: the four asked before it land first
+newest      … 37 38 39 40               40 waits 1, but 28 29 31 stay owed and land 45 images later
+named/list  … 35 37 40 41 39 42 43 44 38   40 waits 1; what you passed lands after, nothing left owed
 ```
 
-A jump to image 90 (48–51 owed, no longer wanted):
+A jump to image 90, with 48–51 still owed and no longer wanted:
 
 ```
 today       48 49 50 51 90              90 waits 5
-newest      51 90 … 48 49 50 later      90 waits 2: the page could not ask 90 until 51 landed
-named/list  49 90 … 52–57 let go        90 waits 2: one written image finishes first, whole here; quinn would pause it
+newest      51 90 91 89 92              90 waits 2: the page could not ask 90 until 51 landed
+named       49 90 91 89 92              90 waits 2: one written image finishes first, whole here; quinn would pause it
+list        49 90 91 89 92              the same, and 52–57, named before and never written, let go
+```
+
+A jump from rest to image 60, nothing owed:
+
+```
+today       60 61 59 62 63 64 58        60 waits 1
+newest      62 63 64 58 65 … 54 77 59 61 60   60 waits 24: each new request goes ahead of it
+named/list  60 61 59 62 63 64 58        60 waits 1
 ```
