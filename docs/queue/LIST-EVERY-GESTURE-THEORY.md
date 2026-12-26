@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 01:28 UTC
-heartbeat: 2026-12-26 01:28 UTC
+heartbeat: 2026-12-26 01:38 UTC
 by: VNSy3uLu
-outputs: (none yet)
+outputs: claude/list-every-gesture a031d249f
 
 ## Plan
 
@@ -17,6 +17,7 @@ Checked by: the model's tests and mutants; gate run on the branch; draft PR into
 
 ## Resume
 
+2026-12-26 01:38 UTC: 01:38 model pushed (claude/list-every-gesture a031d249f); next: rows and mutants (node lab/ask-order/gestures.mjs --all [--mutant oldest-first|no-raise|no-memory]), then docs/design/evidence/list-every-gesture.md
 2026-12-26 01:28 UTC: claimed. Next: the brief.
 
 ## Result
