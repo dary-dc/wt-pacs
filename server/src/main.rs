@@ -57,11 +57,11 @@ mod tests {
         Args::try_parse_from([&["series-server", "--series", "s.sbnd"], flags].concat()).expect("parses").serve
     }
 
-    /// BBR is the default controller; the restart after a silence stays a flag. docs/adr/stream-shape.md §Adopted.
+    /// The restart after a silence is the default controller; `bbr` stays a flag. docs/transport/design.md §Decided.
     #[test]
-    fn the_default_controller_is_bbr() {
-        assert_eq!(parse(&[]).tuning.congestion, Congestion::Bbr);
-        assert_eq!(parse(&["--congestion", "cubic-restart"]).tuning.congestion, Congestion::CubicRestart);
+    fn the_default_controller_is_cubic_restart() {
+        assert_eq!(parse(&[]).tuning.congestion, Congestion::CubicRestart);
+        assert_eq!(parse(&["--congestion", "bbr"]).tuning.congestion, Congestion::Bbr);
         assert_eq!(parse(&["--congestion", "cubic"]).tuning.congestion, Congestion::Cubic);
         assert_eq!(parse(&["--congestion", "bbr-bound"]).tuning.congestion, Congestion::BbrBound);
     }

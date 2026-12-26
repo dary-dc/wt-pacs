@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-26 (gather 13: #991, #917; gather 12: #921, #958, #973, #924; gather 11: #915, #918, #946; #975); 2026-12-22 to 12-25 (#869, #737 to #843, #750, #779, #781, #668, #624 to #681); the rest
+Last verified 2026-12-26 (#959, `cubic-restart` the default; gather 13: #991, #917; gather 12: #921, #958, #973, #924; gather 11: #915, #918, #946; #975); 2026-12-22 to 12-25 (#869, #737 to #843, #750, #779, #781, #668, #624 to #681); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave; git keeps them (`git show
 71550b59b:docs/lines/transport.md`; 12-22: `f09556301`, then `7d564d6a4`; T7, decided: `9b067f95b`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -31,7 +31,7 @@ WebTransport wire whose open choices are each decided by evidence on a real link
 
  Who orders: the client. The server serves asks in arrival order and never reorders; an ask ends the running fill,
  the asked frame goes next, and the client asks again for the rest. A frame is complete at its envelope's last byte.
- Each session: bbr, initial window 12 000 B, quinn's flow windows, GSO 24 a send. A WebSocket carrying the
+ Each session: cubic-restart, initial window 12 000 B, quinn's flow windows, GSO 24 a send. A WebSocket carrying the
  same envelopes over TCP takes over after a failed dial (a day a host) or a silent session (the page). A session silent for 3 s while owed frames is re-dialled.
 ```
 
@@ -102,6 +102,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #975 | ten controller and link studies (#941 to #965) | draft |
 | gather 12 | #921 (dial at a new network, §6; recycle gone), #958 (Chrome on loopback, T1), #973 (K3: missed), #924 (no type: `online` and a return count as a switch) | draft |
 | gather 13 | #991 (a restart resets the old sessions), #917 (keep-alive tools) | draft |
+| #959 | `cubic-restart` the default again, `bbr` a flag | in `claude/release-next` (12-26), draft |
 
 ## Owed runs
 
@@ -120,6 +121,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 
 ## Waits for the owner
 
+* #959's merge (the default controller).
 * The cellular sitting's reading (it ran 2026-12-10, §Pointers): it bears on T1, T2, T6, T8, T11.
 * T5's reading (A or B) and C as a wire change; T10's data cost on a metered link; any wire change (T3, T5).
 * A GET path in the product (`claude/transport-design:docs/transport/evidence/stacks.md` §5.5).
