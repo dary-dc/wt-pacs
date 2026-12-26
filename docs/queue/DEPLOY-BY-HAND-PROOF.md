@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 20:03 UTC
-heartbeat: 2026-12-26 20:13 UTC
+heartbeat: 2026-12-26 20:18 UTC
 by: rSYE4g9T
-outputs: claude/deploy-by-hand-proof e3c5b6d89
+outputs: claude/deploy-by-hand-proof 4f3e0f233
 
 ## Plan
 
@@ -19,6 +19,7 @@ If the push of the workflow file is refused: blocked, refusal quoted.
 
 ## Resume
 
+2026-12-26 20:18 UTC: 20:25 run 52002415287: every cell stopped on proof noise (step 1 snapshot saw sort's temp files, chattr on links, 443 busy on two runners, raw 503); fixed in 4f3e0f233, rerun. Next: read that run.
 2026-12-26 20:13 UTC: 20:40 pushed claude/deploy-by-hand-proof e3c5b6d89 (page + by-hand.yml, 10 cells). Next: read the by-hand run on it (gh api runs?branch=claude/deploy-by-hand-proof), fix page, rerun.
 2026-12-26 20:06 UTC: 20:07 commit check passed; reading old pages (58a49f944 installs 8d8f81d40, 6cd68d1ae installs f893d7743; both nginx-receiver era). Next: page + by-hand.yml on claude/deploy-by-hand-proof, push, read run.
 2026-12-26 20:03 UTC: claimed. Next: the brief.
