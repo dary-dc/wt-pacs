@@ -1,0 +1,7 @@
+127.0.0.1 - - [26/Dec/2026 19:15:20] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 19:21:12] "GET /lab/safari-hold-whose-fault/smallest.html?auto&round=0 HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 19:21:33] "GET /lab/safari-hold-whose-fault/smallest-worker.js HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 19:21:37] code 404, message File not found
+127.0.0.1 - - [26/Dec/2026 19:21:37] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [26/Dec/2026 19:22:00] code 404, message File not found
+127.0.0.1 - - [26/Dec/2026 19:22:00] "GET /lab/safari-hold-whose-fault/report?round=0&events=%7B%22events%22%3A%5B%7B%22kind%22%3A%22ready%22%2C%22webgl2%22%3Atrue%2C%22workerAnimationFrame%22%3Atrue%2C%22at%22%3A1798312895177%7D%2C%7B%22kind%22%3A%22cleared%22%2C%22step%22%3A0%2C%22at%22%3A1798312895950%7D%2C%7B%22kind%22%3A%22cleared%22%2C%22step%22%3A1%2C%22at%22%3A1798312896936%7D%2C%7B%22kind%22%3A%22cleared%22%2C%22step%22%3A2%2C%22at%22%3A1798312897435%7D%2C%7B%22kind%22%3A%22cleared%22%2C%22step%22%3A3%2C%22at%22%3A1798312897936%7D%2C%7B%22kind%22%3A%22cleared%22%2C%22step%22%3A4%2C%22at%22%3A1798312898435%7D%2C%7B%22kind%22%3A%22cleared%22%2C%22step%22%3A5%2C%22at%22%3A1798312898935%7D%2C%7B%22kind%22%3A%22cleared%22%2C%22step%22%3A6%2C%22at%22%3A1798312899436%7D%2C%7B%22kind%22%3A%22cleared%22%2C%22step%22%3A7%2C%22at%22%3A1798312899935%7D%5D%2C%22startedAt%22%3A1798312896933%7D HTTP/1.1" 404 -
