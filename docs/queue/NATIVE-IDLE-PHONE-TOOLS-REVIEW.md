@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 15:24 UTC
-heartbeat: 2026-12-26 15:24 UTC
+heartbeat: 2026-12-26 15:25 UTC
 by: E8j2CLLg
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" or fix rows appended (fix + its review) to
 
 ## Resume
 
+2026-12-26 15:25 UTC: 15:40 UTC: tests rerun green (idle_test 8, radio_test 2); mutants redone (EXIT-trap reset, per-visit reset, unplug, batterystats reset, radio uid/wake-lock filters) all caught; extra failure-after-unplug check (am start, radio read) passes in scratch. Next: rows of run 51960381316 (waitMs vs polledMs), Visit.kt, workflow, docs §5.
 2026-12-26 15:24 UTC: claimed. Next: the brief.
 
 ## Result
