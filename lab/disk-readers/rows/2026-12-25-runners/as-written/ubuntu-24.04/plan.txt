@@ -1,0 +1,6 @@
+disk-readers forced misses · out /home/runner/work/wt-pacs/wt-pacs/.local/disk-readers/ubuntu-24.04
+rounds 6 · sessions 1 16 64 256 · asks a session 256 32 32 32 at depth 8 · frames of 164000 B, step 1
+series 2048 frames, 320 MiB
+disk: the series, ~3 GiB of build under target/, rows under /home/runner/work/wt-pacs/wt-pacs/.local/disk-readers/ubuntu-24.04 · reads ~92550 MiB over the run
+time: ~20 min (two release builds ~5 min the first time, then ~2 s a cell and the bytes at 200 MiB/s: a guess; timing.txt has the real one)
+server on cpus 0-0, client on 1-1, both at nice 10; nothing runs as root

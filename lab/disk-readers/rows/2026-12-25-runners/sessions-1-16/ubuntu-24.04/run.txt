@@ -1,0 +1,111 @@
+disk-readers forced misses · out /home/runner/work/wt-pacs/wt-pacs/.local/disk-readers/ubuntu-24.04
+rounds 6 · sessions 1 16 · asks a session 256 32 at depth 8 · frames of 164000 B, step 1
+series 2048 frames, 320 MiB
+disk: the series, ~3 GiB of build under target/, rows under /home/runner/work/wt-pacs/wt-pacs/.local/disk-readers/ubuntu-24.04 · reads ~6065 MiB over the run
+time: ~10 min (two release builds ~5 min the first time, then ~2 s a cell and the bytes at 200 MiB/s: a guess; timing.txt has the real one)
+server on cpus 0-0, client on 1-1, both at nice 10; nothing runs as root
+Live-cell fixture: /home/runner/work/wt-pacs/wt-pacs/.local/disk-readers/ubuntu-24.04/series/asked_readers/asked_readers.sbnd (2048 frames × 164000 B)
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> /home/runner/work/wt-pacs/wt-pacs/server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::new`: unsound due to lack of I/O safety; use `AsyncFd::register` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+   --> disk-access-bench/src/uring_access.rs:127:42
+    |
+127 |                 Parker::Eventfd(AsyncFd::new(owned).context("AsyncFd(eventfd)")?)
+    |                                          ^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+   --> disk-access-bench/src/uring_access.rs:132:26
+    |
+132 |                 AsyncFd::with_interest(RingFd(ring.as_raw_fd()), Interest::READABLE)
+    |                          ^^^^^^^^^^^^^
+
+host (runner name removed) 2026-12-25T22:44:54Z · commit 834a3c2
+kernel 7.0.0-1018-aws · x86_64 · cpus 4 ·  Intel(R) Xeon(R) 6975P-C
+mem 16078392 kB · fs ext4   /dev/mapper/cow-root rw,relatime,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback
+device  · scheduler ? · nr_requests ? · rotational ?
+read_ahead_kb 128
+ulimit -l 8192 -n 65536 · io_uring_disabled 0 · load 1.79 0.82 0.30
+series /home/runner/work/wt-pacs/wt-pacs/.local/disk-readers/ubuntu-24.04/series/asked_readers/asked_readers.sbnd: 2048 frames, 321M
+round 1 done 22:44:59
+lab/disk-readers/run.sh: line 122: echo: write error: Broken pipe
+round 2 done 22:45:05
+lab/disk-readers/run.sh: line 122: echo: write error: Broken pipe
+round 3 done 22:45:10
+round 4 done 22:45:15
+lab/disk-readers/run.sh: line 122: echo: write error: Broken pipe
+lab/disk-readers/run.sh: line 122: echo: write error: Broken pipe
+round 5 done 22:45:20
+lab/disk-readers/run.sh: line 122: echo: write error: Broken pipe
+round 6 done 22:45:26
+
+medians over rounds (forced); use is CPU ÷ wall ÷ pinned cores, SATURATED at ≥ 0.9
+cell	arm	rounds	p50 ms	p99 ms	CPU µs/frame	threads	RSS KiB/session	miss share	server use	client use
+s1	A1	6	2.23	14.7	455	3.5	2.07e+03	1	0.527	0.506
+s1	A1aa	6	2.85	14.7	455	4	2.04e+03	1	0.527	0.505
+s1	A2	6	2.42	14.8	457	4	2.12e+03	1	0.528	0.503
+s1	A3	6	2.48	14.8	456	6	2.1e+03	1	0.527	0.504
+s1	A4	6	2.13	14.8	453	3	2.08e+03	1	0.523	0.5
+s1	A5	6	2.18	14.9	453	4	2.06e+03	1	0.524	0.499
+s1	A5aa	6	2.41	14.6	457	4	2.03e+03	1	0.528	0.505
+s16	A1	6	42	54	361	8.5	1.47e+03	1	0.966	0.926
+s16	A1aa	6	42.4	55.2	367	11	1.47e+03	1	0.954	0.92
+s16	A2	6	42.2	55.6	364	11.5	1.48e+03	1	0.956	0.916
+s16	A3	6	41.9	56.1	363	29	1.49e+03	1	0.968	0.919
+s16	A4	6	41.8	56.1	362	3	1.48e+03	1	0.958	0.924
+s16	A5	6	41.9	58.6	365	3	1.48e+03	1	0.953	0.914
+s16	A5aa	6	41.8	56.5	363	3	1.48e+03	1	0.957	0.919
+SATURATED s16: no wait contrast judged
+
+contrasts, each round paired; each path's A/A (A1aa ÷ A1, A5aa ÷ A5) sets the resolution
+s1	reads at once, pool: 4 against 1	p50 ms	tie +9.5% (resolution 63.1%, signs 67%)
+s1	reads at once, pool: 4 against 1	p99 ms	tie +0.6% (resolution 1.1%, signs 67%)
+s1	reads at once, pool: 4 against 1	CPU µs/frame	tie +0.7% (resolution 1.2%, signs 83%)
+s1	reads at once, ring: 4 against 1	p50 ms	tie +9.3% (resolution 55.5%, signs 83%)
+s1	reads at once, ring: 4 against 1	p99 ms	tie -0.0% (resolution 3.2%, signs 50%)
+s1	reads at once, ring: 4 against 1	CPU µs/frame	tie +0.0% (resolution 2.1%, signs 50%)
+s1	ring against pool, 1 at once	p50 ms	tie -3.1% (resolution 63.1%, signs 50%)
+s1	ring against pool, 1 at once	p99 ms	tie +1.2% (resolution 3.2%, signs 83%)
+s1	ring against pool, 1 at once	CPU µs/frame	tie -0.7% (resolution 2.1%, signs 67%)
+s1	ring against pool, 4 at once	p50 ms	tie -2.9% (resolution 63.1%, signs 50%)
+s1	ring against pool, 4 at once	p99 ms	tie +0.2% (resolution 3.2%, signs 50%)
+s1	ring against pool, 4 at once	CPU µs/frame	tie -1.3% (resolution 2.1%, signs 83%)
+s1	names advised against none, pool, 1 at once	p50 ms	tie +10.1% (resolution 63.1%, signs 67%)
+s1	names advised against none, pool, 1 at once	p99 ms	tie +0.3% (resolution 1.1%, signs 67%)
+s1	names advised against none, pool, 1 at once	CPU µs/frame	tie +0.1% (resolution 1.2%, signs 50%)
+s1	names advised (1 at once) against 4 slots, pool	p50 ms	tie +3.5% (resolution 63.1%, signs 67%)
+s1	names advised (1 at once) against 4 slots, pool	p99 ms	tie -0.4% (resolution 1.1%, signs 83%)
+s1	names advised (1 at once) against 4 slots, pool	CPU µs/frame	tie -0.0% (resolution 1.2%, signs 50%)
+s16	reads at once, pool: 4 against 1	p50 ms	SATURATED
+s16	reads at once, pool: 4 against 1	p99 ms	SATURATED
+s16	reads at once, pool: 4 against 1	CPU µs/frame	tie +0.6% (resolution 1.9%, signs 83%)
+s16	reads at once, ring: 4 against 1	p50 ms	SATURATED
+s16	reads at once, ring: 4 against 1	p99 ms	SATURATED
+s16	reads at once, ring: 4 against 1	CPU µs/frame	tie +1.1% (resolution 1.3%, signs 83%)
+s16	ring against pool, 1 at once	p50 ms	SATURATED
+s16	ring against pool, 1 at once	p99 ms	SATURATED
+s16	ring against pool, 1 at once	CPU µs/frame	tie -0.4% (resolution 1.9%, signs 67%)
+s16	ring against pool, 4 at once	p50 ms	SATURATED
+s16	ring against pool, 4 at once	p99 ms	SATURATED
+s16	ring against pool, 4 at once	CPU µs/frame	tie +0.2% (resolution 1.9%, signs 67%)
+s16	names advised against none, pool, 1 at once	p50 ms	SATURATED
+s16	names advised against none, pool, 1 at once	p99 ms	SATURATED
+s16	names advised against none, pool, 1 at once	CPU µs/frame	tie +1.1% (resolution 1.9%, signs 83%)
+s16	names advised (1 at once) against 4 slots, pool	p50 ms	SATURATED
+s16	names advised (1 at once) against 4 slots, pool	p99 ms	SATURATED
+s16	names advised (1 at once) against 4 slots, pool	CPU µs/frame	tie +0.5% (resolution 1.9%, signs 67%)

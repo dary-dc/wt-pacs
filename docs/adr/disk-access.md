@@ -2143,7 +2143,8 @@ co-tenant and `server_ab --spread`; the stepping and pacing are new lab code (~+
 ### The readers of asked frames (2026-12-22)
 
 How many reads at once and ring or pool, kept apart, with the pool's 512 threads against each device and the session
-count where a run can tell the arms apart: theory and a protocol, not run,
+count where a run can tell the arms apart: theory, a protocol, and forced misses run on two standard runners to 256
+sessions (CPU a frame a tie or the ring lower, ring threads flat; waits saturated),
 [`../disk-access/evidence/asked-frame-readers.md`](../disk-access/evidence/asked-frame-readers.md).
 
 ### The questions

@@ -105,6 +105,7 @@ dev=$(lsblk -no PKNAME "$(findmnt -no SOURCE -T "$SERIES")" 2>/dev/null | head -
   echo "series $SERIES: $FRAMES frames, $(du -h "$SERIES" | cut -f1)"
 } | tee "$OUT/host.txt" >&2
 
+trap 'kill $(jobs -p) 2>/dev/null || true' EXIT   # a failed cell leaves no server or sampler behind
 port() { python3 -c 'import socket;s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);s.bind(("127.0.0.1",0));print(s.getsockname()[1])'; }
 # One row: the client's columns, then hits, misses, sessions with a ring, peak threads, threads at the start.
 cell() { # arm label sessions start server_ab-args...
@@ -114,7 +115,8 @@ cell() { # arm label sessions start server_ab-args...
   # shellcheck disable=SC2086
   NO_COLOR=1 RUST_LOG=series_server=warn,series_server::transport::pipeline=info WTPACS_READ_PATH=${MODE[$arm]} \
     nice -n "$NICE" taskset -c "$SERVER_CPUS" "$SERVER" --port "$p" --series "$SERIES" --bind 127.0.0.1 \
-    --cert-pem "$ROOT/server/dev-cert/cert.pem" --key-pem "$ROOT/server/dev-cert/key.pem" $force ${FLAGS[$arm]} >"$log" 2>&1 &
+    --cert-pem "$ROOT/server/dev-cert/cert.pem" --key-pem "$ROOT/server/dev-cert/key.pem" $force ${FLAGS[$arm]} \
+    --max-sessions $((2 * sessions)) --max-sessions-per-address $((2 * sessions)) >"$log" 2>&1 &
   pid=$!
   for _ in $(seq 1 200); do grep -q '^telemetry=' "$log" && break; sleep 0.05; done
   t_start=$(awk '/^Threads/ {print $2}' "/proc/$pid/status")

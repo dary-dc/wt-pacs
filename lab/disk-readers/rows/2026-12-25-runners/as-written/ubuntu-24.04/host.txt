@@ -1,0 +1,7 @@
+host (runner name removed) 2026-12-25T20:34:22Z · commit 11d8766
+kernel 7.0.0-1020-azure · x86_64 · cpus 4 ·  AMD EPYC 9V74 80-Core Processor
+mem 16367500 kB · fs ext4   /dev/nvme0n1p1 rw,relatime,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback
+device nvme0n1 · scheduler [none] mq-deadline  · nr_requests 255 · rotational 0
+read_ahead_kb ?
+ulimit -l 8192 -n 65536 · io_uring_disabled 0 · load 2.12 0.92 0.35
+series /home/runner/work/wt-pacs/wt-pacs/.local/disk-readers/ubuntu-24.04/series/asked_readers/asked_readers.sbnd: 2048 frames, 321M
