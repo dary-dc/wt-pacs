@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-26 (a lost wake; the asked frame: hops, drain, `cubic-restart`), 2026-12-25 (Android's shared memory, its journal; the Tauri stall is tiny_http's), 2026-12-24, earlier in git. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-26 (a lost wake; the asked frame: hops, drain, `cubic-restart`; gathered on `claude/app-studies-gather`), 2026-12-25 (Android's shared memory, its journal; the gathers; the app routes' order). **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -19,7 +19,7 @@ measurement.
 
 ## In flight
 
-Finished entries leave this file; the 12-22 text: `git show f09556301:docs/lines/native.md`.
+Finished entries leave this file; the longer 12-22 text: `git show f09556301:docs/lines/native.md`.
 * **What the app routes need not carry** (12-25, [`../lab-only-in-the-product.md`](../lab-only-in-the-product.md)): no product frame
   decodes on several threads; the iOS page's threads work recommended dropped; draft PR into the release, review owed.
 * **The app routes' trials of 12-25**, gathered on `claude/app-order-again` and read in [`../app/README.md`](../app/README.md):
@@ -41,17 +41,11 @@ Finished entries leave this file; the 12-22 text: `git show f09556301:docs/lines
 
 * **Android's shared memory read in place** (2026-12-25, draft #910): one copy after QUIC
   ([`shared-memory-one-copy.md`](../native/evidence/shared-memory-one-copy.md)); fixes in, their review owed. Its
-  journal, draft #940, leads on both counts with the server's `bbr-bound`; on `bbr` a lone frame is late, the server
-  overrunning the Rust client; under the bound it still sends 1.13–1.21× (sums, corrected 12-26:
-  [`asked-frame-steps.md`](../native/evidence/asked-frame-steps.md)); a wake lost as a session ends fixed 12-26,
-  review owed; owed: the default. No client-side fix (#967,
-  [`rust-client-drain.md`](../native/evidence/rust-client-drain.md)).
-  the contract's `aCutIsTheSessionsLossOnlyAtItsEnd` and a downloader test; the app carrier fixed and its visit rerun
-  on `claude/truncated-frame-owed-port` and `-run`.
-  overrunning the Rust client ([`asked-frame-steps.md`](../native/evidence/asked-frame-steps.md)); a wake lost as a session ends fixed 12-26,
-  review owed. No client-side fix (#967, [`rust-client-drain.md`](../native/evidence/rust-client-drain.md)); 
-  `cubic-restart` removes the steps too (#982, review owed:
-  [`asked-frame-under-cubic.md`](../native/evidence/asked-frame-under-cubic.md)).
+  journal (#940), the Rust client's drain (#967) and `cubic-restart` (#982), reviewed, gathered 12-26 on
+  `claude/app-studies-gather`: the journal leads on both counts with the server's `bbr-bound`; on `bbr` a lone frame is
+  late, the server overrunning the Rust client ([`asked-frame-steps.md`](../native/evidence/asked-frame-steps.md)); no
+  client-side fix ([`rust-client-drain.md`](../native/evidence/rust-client-drain.md)); `cubic-restart` removes the steps too
+  ([`asked-frame-under-cubic.md`](../native/evidence/asked-frame-under-cubic.md)). Owed: the server's default.
 
 * **A Compose Multiplatform app, tried** (2026-12-23, `lab/compose-app/`,
   [`../native/evidence/compose-app.md`](../native/evidence/compose-app.md)): PR 734, reviewed, in `claude/release-gather-2`
@@ -62,20 +56,14 @@ Finished entries leave this file; the 12-22 text: `git show f09556301:docs/lines
   ([`native-parts.md`](../native/evidence/native-parts.md), draft PR 630); corrected after its blind review, its fix review next.
 * **An app shell around the page**: Tauri 2 with a loopback relay recommended provisionally
   ([`../native/evidence/app-shell-options.md`](../native/evidence/app-shell-options.md), PRs 575 and 581, the last review
-  owed). Tauri 2 built (2026-12-24, `claude/app-shell-tauri-arm`, `lab/viewer-tauri/`): the viewer as the plain
-  shells on iOS and, with the localhost plugin, on Android ([`viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md));
-  draft PR 847; the 1-in-8 stall is the plugin's tiny_http pool, not the page (§Where the start stops; review owed). The local link's cost, theory only ([`local-link-cost.md`](../native/evidence/local-link-cost.md), #597); the page
-  owed). Tauri 2 built (12-24, `lab/viewer-tauri/`, [`viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md), PR 847, in #877):
-  iOS, and Android with the localhost plugin; the 1-in-8 stall is the plugin's tiny_http pool (review owed). The local link's cost, theory only ([`local-link-cost.md`](../native/evidence/local-link-cost.md), #597); the page
+  owed). Tauri 2 built (12-24, `lab/viewer-tauri/`, PR 847,
+  [`viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md)); its 1-in-8 stall is the plugin's tiny_http pool. The local link's cost, theory only ([`local-link-cost.md`](../native/evidence/local-link-cost.md), #597); the page
   over `lab/loopback-relay` against its own session, timed in headless Chromium
   ([`relayed-page-cost.md`](../native/evidence/relayed-page-cost.md), #611; owed: its line in the native design's §Open 4).
-* **The app shell probe** (`lab/devices/app-shell-probe/`, #584 in #601): isolation, a streamed app response and every
-  local link timed against the local link study's §5 checks. On an Android 16 emulator in CI, behaviour only (#618,
-  [`app-shell-emulator.md`](../native/evidence/app-shell-emulator.md)). Since 2026-12-23 (#717 onto the release,
-  `claude/release-probe-loopback`, its review owed): the echo binds `127.0.0.1` and hands the page its URL, a test dials
-  it, no action bar covers the buttons, the driver taps each at its place; both faults' mutants caught on the release's tree (run 51365349956). On iOS 18.6 and 26.2 simulators (#616, [`ios-shell.md`](../native/evidence/ios-shell.md)); owed: a device, and
-  it, no action bar covers the buttons, the driver taps each at its place; both faults' mutants caught (run 51365349956). On iOS 18.6 (below the floor) and 26.2 simulators (#616, [`ios-shell.md`](../native/evidence/ios-shell.md)); owed: a device, and
-  the owner's word on relaxing the client's isolation guard inside an iOS app.
+* **The app shell probe** (`lab/devices/app-shell-probe/`, #584 in #601): every local link timed against the local link
+  study's §5; an Android 16 emulator (#618, [`app-shell-emulator.md`](../native/evidence/app-shell-emulator.md)), its
+  loopback fix onto the release (#717, review owed); iOS simulators (#616, [`ios-shell.md`](../native/evidence/ios-shell.md)).
+  Owed: a device; the owner's word on relaxing the client's isolation guard inside an iOS app.
 * **`lab/switch-client/`** (#585 in #601): native reconnect against migration and the do-nothing control, rtnetlink or
   stall trigger, paced or fill asks; its phone harness (#615: `phone.py`, binding by `android_setsocknetwork`, a `cpu`
   row each second). The emulated switch (#613, [`migration-arms-emulated.md`](../native/evidence/migration-arms-emulated.md)):
@@ -86,8 +74,8 @@ Finished entries leave this file; the 12-22 text: `git show f09556301:docs/lines
   carries the same amplification-limit gap, for that file's line.
 * **A client that keeps its connection across a network change** (documents only): four candidates at their best, the
   choice open: [`../native/design.md`](../native/design.md) §Open 1–5, [`migrating-client.md`](../native/evidence/migrating-client.md)
-  (PR 587); one minor and four nits owed at the next edit; a `design.html` owed. The survey beyond A–D
-  ([`candidate-discovery.md`](../native/evidence/candidate-discovery.md), #597). Code claims re-read at the release (#600).
+  (PR 587); a minor and four nits owed; a `design.html` owed. The survey beyond A–D
+  ([`candidate-discovery.md`](../native/evidence/candidate-discovery.md), #597). Code re-read at the release (#600).
 * **`client/native/`** rides `claude/unified-client` to `main` through #367 then #250 (the owner's word). It is not
   served by the image nor used by the page. Cloud sessions skip the gate's lavapipe and Xvfb steps by name.
 * **Lab settings inside the product window**: `window.rs` carries `--cine-hz`, `--busy-ui-ms`, `--steps`,
@@ -106,7 +94,7 @@ Finished entries leave this file; the 12-22 text: `git show f09556301:docs/lines
 | --- | --- | --- |
 | #367, #250 | the demo tip, then `claude/core`, into `main` | open; the owner's word |
 | #277, #278 | parity with the browser's display controls and cine; the window timed against the browser (interim) | on `claude/core-fold-2026-10-30`, unreviewed as product |
-| #584, #618, #717 | the app shell probe; on an Android emulator; its loopback and title-bar fix | #584 in #601, #618 reviewed, both in #624; #717 reviewed, on `claude/release-probe-loopback`, that review owed |
+| #584, #618, #717 | the app shell probe; on an Android emulator; its loopback and title-bar fix | #584 in #601, #618 reviewed, both gathered into #624; #717 reviewed, composed onto the release on `claude/release-probe-loopback`, that review owed |
 | #211 | step 1's lab check behind the relay (`claude/native-core-2`) | open; run 2026-10-28, a tie ([`../client/evidence/native-client-wire-parity.md`](../client/evidence/native-client-wire-parity.md)); whether a tie closes step 1 is the owner's |
 
 ## Owed runs
@@ -140,10 +128,6 @@ which the native planes rank first on phones (`claude/hw10-routes:docs/decode/ha
 Any merge, close or removal (the lab settings, the crate, #277, #278, #211); [`../native/README.md`](../native/README.md)
 §7's open decisions (the cache's policy, the intended use with a regulatory specialist, distribution); a toolkit or a
 transport choice; the crate's workspace membership.
-Which phone is tried first (2026-12-24): public sources put iOS at a quarter to three quarters of doctors' phones, by country
-more than profession; the deciding count is a deployment's visit reports, `deploy/visit_devices.py`
-([`../app/evidence/readers-devices.md`](../app/evidence/readers-devices.md)), not yet run on one; since 2026-12-24 a visit report
-counts an iPad as `ios` and Safari on iOS 26 as 26 (draft PR, stacked on that page's).
 
 ## Pointers
 

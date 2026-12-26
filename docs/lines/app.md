@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-26 (the owner's page with what the night settled, `claude/app-order-again`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-26 (the app studies gathered on `claude/app-studies-gather`, their reviews' minors closed). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -12,6 +12,10 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
 
 Each page below was reviewed blind to no blocker and is gathered on `claude/app-docs-gather`, a draft PR into
 `claude/release-v0` that replaces the stack of PRs named; the minors each review left are in its findings on the work ledger.
+**2026-12-26, `claude/app-studies-gather`** (draft PR into `claude/app-docs-gather`): PRs 940, 954, 926, 933, 970, 967,
+971, 944 and 982 merged at their reviewed commits, their reviews' minors closed or answered (the PR's body); PRs 966 and
+974 left out (their relay's QUIC endpoint and this branch's each changed: joined, neither run would hold), and with them
+their minors.
 
 * **The ways, from zero; the trials compared; iOS's buffers; every way** (2026-12-23): [`../app/evidence/ways-into-an-app.md`](../app/evidence/ways-into-an-app.md)
   §5, §7 to §9; read, not run; PR 707. Two trials queued from it: the named buffer on iOS 27, and the app's paint under a transparent page.
@@ -43,7 +47,7 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   emulator and two simulators, behaviour only, workflow `port-to-worker`; PR 870.
 * **Every door from the app's memory to our page on iOS** (2026-12-26): [`../app/evidence/iphone-memory-doors.md`](../app/evidence/iphone-memory-doors.md),
   WebKit's source and two iOS 26 simulators, behaviour only, workflow `iphone-memory-doors`; `claude/iphone-memory-doors`
-  (from `claude/app-docs-gather`); its review's fixes 2026-12-26 (the data channel predicted and run 10 of 10, iOS 27 unknown). Owed: where the app stops on iOS 27, then its named buffer; the app's own data-channel peer.
+  (from `claude/app-docs-gather`); its review's fixes 2026-12-26 (the data channel predicted and run 10 of 10, iOS 27 unknown); gathered. Owed: where the app stops on iOS 27, then its named buffer; the app's own data-channel peer.
 * **The viewer in a Tauri app** (2026-12-25): [`../native/evidence/viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md)
   §Where the start stops, workflow `app-shell-tauri-arm`; PR 847.
 * **What each link costs over a session, beside the page's own WebTransport** (2026-12-25): [`../app/evidence/link-total-cost.md`](../app/evidence/link-total-cost.md),
@@ -59,18 +63,13 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   WebKit's source and three iOS 26 simulators, behaviour only, workflow `link-iphone-lean`; `claude/link-iphone-lean`
   (from `claude/app-docs-gather`, `claude/app-trial-no-socket` merged in); PR 923. Owed: the viewer's scroll load (queued).
 * **The page kept whole, the smallest complete app** (2026-12-25): [`../app/evidence/page-kept-whole.md`](../app/evidence/page-kept-whole.md),
-  read and counted, nothing run; `claude/page-kept-whole` (from `claude/app-docs-gather`, PRs 899, 910, 923, 909 merged in), PR 933.
-  Reviewed; corrected 12-25 in place (Android's two loopback doors, a fixed page port and a per-launch token; counts from
-  named lines; noticing in the first version). Owed: the fix's review; the S23's kit for the loopback link.
-  §8 (2026-12-26), the app away and back: read from the systems' sources, one emulator cell (workflow
-  `page-whole-background`, run 51904392537, 12 of 12 painted at the return); `claude/page-whole-background`, a draft PR
-  into `claude/page-kept-whole`. Owed: its review; an iPhone for the socket reclaim.
+  read and counted; `claude/page-kept-whole`, PR 933, its fix reviewed; §8, the app away and back (2026-12-26, workflow
+  `page-whole-background`, run 51904392537, one emulator cell), PR 970, reviewed; both gathered. Owed: the S23's kit for
+  the loopback link; an iPhone for the socket reclaim.
 * **The page untouched, its bytes on our own connection** (2026-12-25): [`../app/evidence/page-through-our-proxy.md`](../app/evidence/page-through-our-proxy.md),
   the web view's proxy to `lab/page-relay`, the emulator and the iOS 26.5 simulator, behaviour only, workflow
   `page-through-our-proxy`; PR 909. Reviewed: the server end's address and safety lines corrected in place
   (no client authenticated; which address the server saw); its fix's review owed.
-* **The viewer in a Tauri app** (2026-12-25): [`../native/evidence/viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md)
-  §Where the start stops, workflow `app-shell-tauri-arm`; PR 847.
 * **Every way to share or pass a frame, against the page's own transports** (2026-12-25):
   [`../app/evidence/link-share-or-pass.md`](../app/evidence/link-share-or-pass.md); read at Chromium 162.0.8239.0 and
   WebKit-7626.1.17.10.8, nothing run; Android's port ties the page's WebTransport (3 + D) above 64 KiB and costs one
@@ -78,8 +77,7 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
 * **The links' S23 sitting** (2026-12-26): [`../app/evidence/link-total-cost.md`](../app/evidence/link-total-cost.md)
   §The S23 sitting, pre-registered at `27529b50e`: the bar (`ws` against `wt`), the total, a 25-minute budget, one
   resumable command and `table.py`; kit `links-phone-kit` and its dry run on an emulator, workflow `links-phone-kit`; on
-  `claude/links-phone-kit`, draft PR into `claude/ring-fewer-notices`; corrected in place 2026-12-26 at `3625bb87d` (the server on `bbr-bound` for every arm, the leader judged by the same bar, review B1); dry run 51923069213 at `f2edd63f3` green, cut and resumed, 20 of 20 counted, `ws` on the bar. Owed: the sitting on the S23, from that run's kit.
-  more at or below (4 + D, a floor; corrected 12-25), its shared memory beats it (1 + D); on iOS the scheme ties it and both pass the page's main thread. Taken further by the ring read in place and the iPhone's leanest link.
+  `claude/links-phone-kit`, draft PR into `claude/ring-fewer-notices`; corrected in place 2026-12-26 at `3625bb87d` (the server on `bbr-bound` for every arm, the leader judged by the same bar, review B1); dry run 51923069213 at `f2edd63f3` green, cut and resumed, 20 of 20 counted, `ws` on the bar. Gathered. Owed: the sitting on the S23, from that run's kit.
 * **Not gathered:** `claude/paint-under-page-android` and `claude/webview-fetch-fill-cell` (their pages rest on client and
   server code of their own, on a base 980 commits behind the release).
 
@@ -102,12 +100,8 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
 * **The product's features by route, our Rust holding the connection** (2026-12-25): [`../app/evidence/features-native-routes.md`](../app/evidence/features-native-routes.md);
   read; PR 888, fixed at `ddbddd48a`, its fix's review owed.
 * **The app routes' order, one page for the owner** (2026-12-25): [`../app/README.md`](../app/README.md) rewritten, form A
-  first, the page's own transport the baseline; `decision.md`, `routes-without-a-link.md` §6, `routes-by-channel.md` §3
-  and stale lines corrected; `claude/app-order-again` from `claude/app-docs-gather` with the 12-25 rows' branches merged
-  in (not `claude/under-page-whole` nor `claude/ring-fewer-notices`: lab code conflicts; linked on their branches);
-  PR 944 into `claude/app-docs-gather`, reviewed, no blocker. 2026-12-26: its minors and `page-kept-whole.md`'s closed,
-  the night's reviewed results linked on their branches (not merged), one table of what our transport brings over the
-  page dialling for itself and what it costs, Android and iPhone apart; B and C both named where A fails on the iPhone.
+  first, the page's own transport the baseline; one table of what our transport brings over the page dialling for itself
+  and what it costs, Android and iPhone apart; on `claude/app-order-again`, PR 944, reviewed, no blocker; gathered.
 
 ## Owed
 
