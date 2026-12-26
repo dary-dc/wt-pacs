@@ -402,9 +402,11 @@ so the source carries what it can. *Read at* WebKit's `safari-7625.2.8.18-branch
 wait without a deadline, and §15 measured that the GPU process is **not working** during the hold: its WebGL and
 rendering work queues sit in `semaphore_wait_trap`, their idle wait for work, in 8 of 8 held rounds, while the worker
 waits on "semaphore owned by com.apple.WebKit.GPU". So the hold is not a slow virtual GPU finishing late; it is a
-request the GPU process never answers (*derived*). The one difference between the images in the log, the web content
-process refused an IOSurface ("IOSurface open failed: e00002e2 (likely sandbox violation)"), appears on `macos-26` only,
-and both images hold. *What would hold a real device too* (theory): the same request left unanswered, which nothing read
+request the GPU process never answers (*derived*). The line once read as the one difference between the images, the web content
+process refused an IOSurface ("IOSurface open failed: e00002e2 (likely sandbox violation)"), appears on both images,
+in rounds that hold and rounds that do not (*corrected 2026-12-27*: this said `macos-26` only; §17's kept logs and
+[`safari-hold-whose-fault.md`](safari-hold-whose-fault.md) §5.1 count it on `macos-15` too), so it does not tell the
+images apart. *What would hold a real device too* (theory): the same request left unanswered, which nothing read
 ties to the virtual machine; *what would spare it*: a timing or a GPU-process state particular to these machines, not
 found in the source read. Neither is shown.
 

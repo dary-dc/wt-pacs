@@ -64,7 +64,8 @@ each pair of screenshots a second apart. A page's verdict on an image: **holds**
 **does not hold** if held in none, every step answered within 2 s (`three`: moving at both pairs) and, for `smallest`,
 shown; else **unclear**. **Void** if the control held in fewer than 2 of its rounds on that image. The reader's test:
 `summary_test.py`, 9 claims; 7 mutants of the reader (each threshold, the void rule, the log's two names, a missing
-reply) each fail it.
+reply) each fail it. (*Corrected 2026-12-27*: a review's mutants showed the log's two names tested only together and
+the 5 s line from neither side; `summary_test.py` now holds 11 claims, which catch those mutants too.)
 
 *Predictions* (theory, from §14–§15: the hold is WebKit's read of a WebGL canvas for its placeholder commit, a
 synchronous request the GPU process leaves unanswered):
@@ -88,7 +89,8 @@ offer (each macOS image, Safari Technology Preview, the iOS simulators), to say 
 ## 4. Result, run 51989198761
 
 Rig `4c5a21888` (the protocol at `4b00dfce7`), 2026-12-26 18:22–18:34 UTC, `macos-26` (26.7.3) and `macos-15` (15.8.3),
-both arm64; Safari 27.2 (20625.2.8.18.4) on both; Chrome 159.0.8154.59; 15 rounds an image, one void (`macos-15`
+both arm64; Safari 27.2 (21625.2.8.18.4 on `macos-26`, 20625.2.8.18.4 on `macos-15`; *corrected 2026-12-27*: this gave
+the second for both); Chrome 159.0.8154.59; 15 rounds an image, one void (`macos-15`
 `smallest` order 0: `safaridriver` timed out creating the session). *Measured*, rows
 [`lab/safari-hold-whose-fault/rows/run-1/`](../../../lab/safari-hold-whose-fault/rows/run-1/): `rounds.jsonl`,
 `summary.txt`, `headers.txt`, `where.txt`, each Safari round's `stacks/<arm>-<order>-log.txt` and `stacks-summary.txt`
@@ -98,7 +100,7 @@ per image; the full `spindump`s only in the run's artifacts. Delays are from eac
 |---|---|---|---|---|
 | `transferred` (control) | held 3 of 3 | held 3 of 3 | 12.1–14.6 s late, every round | a failed `FlushContextSync`, the GPU process terminated, 6 of 6 |
 | `smallest` (a) | held 3 of 3 | held 2 of 2 | 13.0–15.0 s late, every round | the same, 5 of 5 |
-| `three` (b) | held 3 of 3 | held 3 of 3 | (no steps) | the same, 2 or 3 times a round, 6 of 6 |
+| `three` (b) | held 3 of 3 | held 3 of 3 | (no steps) | the same, 2 or 3 times a round, 6 of 6 (on `macos-26` counted by `rounds.py` from the uncut log, `rounds.jsonl`: the kept log is 400 lines of the refused IOSurface below and nothing else) |
 | Chrome `smallest`, `three` | 0 of 6 | 0 of 6 | `smallest` within 0.19 s | (not read) |
 
 **Verdict, as pre-registered: (a) holds and (b) holds on both images.** The control held in every round, so neither image
@@ -109,17 +111,33 @@ is void.
   answered at once, step 2 about 14.5 s after it was sent, the five after it queued behind it, the context lost once.
   three.js's own example, unmodified, painting from the worker's `requestAnimationFrame`, holds as well, so painting
   outside an animation frame is not the cause.
-* **The same call holds, in the same place.** In 9 of the 11 held rounds of (a) and (b) (every `smallest` round, 4 of 6 `three`
-  rounds; in the other two the 4 s sample, taken at a fixed time, found no worker thread there), the worker's thread waits in
+* **The same call holds, in the same place.** In 9 of the 11 held rounds of (a) and (b), each counted by its own 4 s sample
+  (every `smallest` round, 4 of 6 `three` rounds; in `macos-15`'s `three` 3 and `macos-26`'s `three` 13 the sample, taken
+  at a fixed time, found the worker's thread elsewhere; *corrected 2026-12-27*: this said no worker thread), the worker's
+  thread waits in
   `OffscreenCanvas::scheduleCommitToPlaceholderCanvas` → `WebGLRenderingContextBase::surfaceBufferToImageBuffer` →
   `RemoteImageBufferProxy::flushDrawingContext` → `semaphore_timedwait_trap`, "blocked by semaphore owned by
-  com.apple.WebKit.GPU", as §15 found for the stand-in. The log, each held round: "RemoteGraphicsContextProxy::sendSync -
+  com.apple.WebKit.GPU", as §15 found for the stand-in. A sample can hold an earlier round's process still alive: `three` 14's found `three` 13's
+  (pid 14414 on `macos-15`, 15659 on `macos-26`) beside its own, so counted for that process's own round it is 10 of 11.
+  The log, each held round: "RemoteGraphicsContextProxy::sendSync -
   failed, name:RemoteImageBuffer_FlushContextSync, error:FailedToAcquireReplyBufferSpan", then within 3 ms
   "GPUProcessProxy::didBecomeUnresponsive: GPUProcess with PID … became unresponsive, terminating it".
 * **Not read: the screen.** Safari's WebDriver screenshots of a canvas are blank on these runners whatever draws it (as
   [`safari-draws-the-release.md`](safari-draws-the-release.md) found with its probe, 2D included), so "shown" and "moving"
   are read in Chrome only; Safari's verdict rests on the log and, for (a) and the control, the reply times, both
   pre-registered. Chrome's screenshots showed the last colour and moving spheres in every round.
+* **Also in every round's log, the control's included: the web content process refused an IOSurface** ("IOSurface
+  creation failed. IOSurface open failed: e00002e2 (likely sandbox violation)"; on `macos-26` forwarded through Safari's
+  process, two lines a refusal). Not read before 2026-12-27; *measured*, lines in each round's kept log
+  (`surface_refusals.py`, 4 claims, each mutant of it caught; rows `rows/surface-refusals.txt`):
+
+  | arm | `macos-15` | `macos-26` |
+  |---|---|---|
+  | `transferred` (control) | 3–4 a round, 3 of 3 | 16, 3 of 3 |
+  | `smallest` (a) | 15–19, 2 of 2 | 88–146, 3 of 3 |
+  | `three` (b) | 4–5, 3 of 3 | 400 a round, the kept log's limit, 3 of 3 |
+
+  §5.1 weighs what it can mean.
 * *Scope*: Safari 27.2 on two macOS virtual machines and their virtual GPU; not a real Apple GPU, not an iPhone.
 
 ## 5. Since which Safari (pre-registered 2026-12-26, by the session that runs it, before the run)
@@ -173,10 +191,31 @@ Rig `fab25a689` (the protocol at `528c05043`), 2026-12-26 18:40–19:05 UTC. *Me
   verdicts are *void* (the control did not hold), a rule written for a control expected to hold; read as found, the
   newer WebKit (21627.1, beside Safari 27.2's 21625.2 on the same image) answered every step of all nine Safari rounds
   within 0.9 s and logged no failed `FlushContextSync` and no unresponsive GPU process. That points to **a fix already
-  made in WebKit after Safari 27.2's branch** (*derived*, not read in WebKit's history here). Two cautions: the
+  made in WebKit after Safari 27.2's branch** (*derived*, not read in WebKit's history here). Three cautions: the
   Technology Preview runs its own GPU process build and settings, so a different default could explain it as well as a
   fix; and its screenshots, like Safari's, are blank on the runner, so "shown" is unread (two of three `smallest` rounds
-  read not shown for that reason alone).
+  read not shown for that reason alone); and its control answered later at each step, steps 2–7 from 0.04 to 0.33 s,
+  0.15 to 0.88 s and 0.13 to 0.71 s in its three rounds, within §3's 2 s but growing (*measured*).
+* **A rival to "a fix after 27.2"** (*corrected 2026-12-27*: this page first gave the fix alone). In the same kept logs
+  (§4's last bullet; `rows/surface-refusals.txt`, and §17 of the earlier page for its hand-offs):
+
+  | Safari, image, arms | refused IOSurface lines a round | held |
+  |---|---|---|
+  | 27.2, `macos-15` and `macos-26`, §4's (a), (b) and control | 3 to 400, every round | 17 of 17 |
+  | Technology Preview 27.0, `macos-26`, all three | 0, in rounds whose web content process logged 2–5 lines (forwarded) | 0 of 9 |
+  | 27.2, `macos-15-intel`, all three (no WebGL there) | 0 | void |
+  | 27.2, `macos-15` and `macos-26`, `bitmap` and `worker-bitmap` of [`where-safari-holds-the-asks.md`](where-safari-holds-the-asks.md) §17 | 1–12, every round | 0 of 8 |
+  | 27.2, the same rounds' `transferred` | 2–16 | 4 of 4 |
+
+  So on these machines Safari 27.2's web content process is refused IOSurfaces and the Technology Preview's is not, and
+  the Technology Preview does not hold. *Theory*, two readings the rows do not separate: (i) WebKit changed the held
+  read after 27.2's branch, and the refusal is a separate difference; (ii) the hold needs a condition of the virtual
+  machine that refuses 27.2's surfaces, which the Technology Preview's sandbox or GPU process does not meet, so a real Mac
+  would not hold on 27.2 either. The §17 rows bound (ii): the refusal is logged in rounds that did not hold, so it is
+  not enough to hold (*measured*); whether it is needed is not shown. What decides: Safari 27.2 on a machine where its
+  web content process is not refused a surface (a real Mac), or the Technology Preview where it is; neither is offered
+  by the runners. Until then "a fix after 27.2" is one of two readings, not the finding. The hand-off rows of
+  [`bitmap-hand-off.md`](bitmap-hand-off.md) keep no WebKit log, so they add nothing here.
 * **`macos-15-intel` is void**: its virtual GPU gives no working WebGL (the context lost at birth in Safari; Chrome's
   WebGL2 absent, as `safari-draws-the-release.md` found).
 * No older Safari is offered: both offered images carry Safari 27.2, so "since which version" is not answerable on
@@ -209,13 +248,15 @@ runtime's `summary.txt`; every screenshot kept for iOS 18.5, the last of each ro
 | runtime | `smallest` | `three` |
 |---|---|---|
 | iOS 18.5 | **does not hold**, 3 of 3: every step answered within 0.02 s of its send, step 7's violet on screen | **does not hold**, 3 of 3: the worker's half moving early and late |
-| iOS 18.6 | **does not hold**, 3 of 3: within 0.02 s | **does not hold**, 3 of 3 |
+| iOS 18.6 | **does not hold**, 3 of 3: within 0.02 s | **does not hold**, 3 of 3, the runner's `summary.txt` |
 | iOS 26.2 | 1 round read: answered within 0.02 s, shown; then the simulator shut down ("Unable to lookup in current state: Shutdown") | void |
-| iOS 26.5 | 2 rounds read (one a run): within 0.02 s, shown; the simulator shut down after the first three.js round | 1 round read: moving |
+| iOS 26.5 | 2 rounds read (one a run): within 0.02 s, shown; the simulator shut down after the first three.js round | 1 round read: moving, the runner's `summary.txt` |
 
-* **No simulator held in any of the 19 rounds read on four runtimes (16 in run 51995717425, the rest in the two before it), and no log named a failed flush or an unresponsive GPU
+* **No simulator held in any of the 19 rounds read on four runtimes (15 in run 51995717425, the rest in the two before it; *corrected 2026-12-27*: this said 16), and no log named a failed flush or an unresponsive GPU
   process**, though each simulator ran WebKit's GPU process (its launch is in every round's log). By the pre-registered
-  rule iOS 18.5 and 18.6 do not hold; 26.2 and 26.5 are *unclear* (fewer than 2 rounds a run).
+  rule iOS 18.5 and 18.6 do not hold; 26.2 and 26.5 are *unclear* (fewer than 2 rounds a run). The two three.js
+  readings marked the runner's cannot be recomputed from the committed rows, which keep only each round's last shot
+  (the reader then voids them); run 51995717425's artifacts hold every shot.
 * The screen was read, not only the page: in every `smallest` round read the simulator's own screenshot showed step 7's
   violet at the end.
 * *Not read*: why the iOS 26 simulators shut down mid-run (once a three.js round or a Safari ended); an iPhone's GPU
@@ -229,7 +270,10 @@ its third frame; the GPU process is then killed as unresponsive and the context 
 
 **Component**: Canvas (or WebGL). **Versions**: Safari 27.2 (20625.2.8.18.4 on macOS 15.8.3; 21625.2.8.18.4 on macOS
 26.7.3), arm64 virtual machines (GitHub-hosted runners, virtual GPU). Not reproduced in Safari Technology Preview 27.0
-(21627.1.9.19.2) on macOS 26.7.3, in the iOS 18.5 and 18.6 simulators, or in Chrome 159.
+(21627.1.9.19.2) on macOS 26.7.3, in the iOS 18.5 and 18.6 simulators, or in Chrome 159. On these machines every Safari
+27.2 round, held or not, also logs the web content process refused an IOSurface (below), and no Technology Preview round
+does; so the Technology Preview's clean rounds may reflect the machine as well as a change in WebKit, and a real Mac has
+not been tried.
 
 **Steps**: open `smallest.html` (below, with `smallest-worker.js` beside it, any static server, no special headers) and
 press *run*: the worker clears the canvas in a new colour on each of eight messages, the first, then seven 500 ms apart.
@@ -245,6 +289,12 @@ it; a `webglcontextlost` event on the `OffscreenCanvas`. 5 of 5 rounds on two ma
 com.apple.WebKit.WebContent [com.apple.WebKit:RemoteLayerBuffers] RemoteGraphicsContextProxy::sendSync - failed, name:RemoteImageBuffer_FlushContextSync, error:FailedToAcquireReplyBufferSpan
 Safari [com.apple.WebKit:Process] GPUProcessProxy::didBecomeUnresponsive: GPUProcess with PID … became unresponsive, terminating it
 Safari [com.apple.WebKit:Process] GPUProcessProxy::gpuProcessExited: reason=Unresponsive
+```
+
+and in every Safari 27.2 round, those that do not hold included:
+
+```
+com.apple.WebKit.WebContent (IOSurface) IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
 ```
 
 **Stack** of the worker's thread during the stall (`spindump`), while the GPU process's "RemoteGraphicsContextGL work
@@ -275,14 +325,19 @@ no line of our code, served with no header of ours, holds exactly as our viewer 
 WebGL2 canvas stalls about 15 s at its third frame, in the same WebKit call, until Safari kills its GPU process; so does
 three.js's own unmodified example, which paints in the worker's animation frame. Painting outside an animation frame,
 our textures, our fences, our headers and `beat.js` are all absent from those pages, so none of them is the cause
-(§4). Safari Technology Preview 27.0, a newer WebKit, held in no round, our own stand-in's included, which suggests
-WebKit has already changed this after Safari 27.2 (*derived*: the change itself was not found here) (§5.1). The iOS 18.5
+(§4). Safari Technology Preview 27.0, a newer WebKit, held in no round, our own stand-in's included, which may
+mean WebKit has already changed this after Safari 27.2, or that the hold needs something these machines do to Safari
+27.2 alone: its web content process is refused graphics surfaces in every round and the Technology Preview's is not
+(*theory*, two readings the rows do not separate; that refusal also comes in rounds that do not hold, so it is not
+enough alone) (§5.1). The iOS 18.5
 and 18.6 simulators do not hold; the iOS 26 simulators held in none of the few rounds they ran before shutting down
 (§5.3). All of it on virtual machines with a virtual GPU; no real Mac or iPhone.
 
 **In plain words.** We asked whether we were doing something wrong. We are not: the smallest page anyone could write
-for this, and the most used 3D library's own example, freeze Safari the same way ours does. The freeze looks fixed in
-Apple's preview build, which means a future Safari will probably not need a way round it, but today's Safari 27.2 does.
+for this, and the most used 3D library's own example, freeze Safari the same way ours does. Apple's preview build did
+not freeze, but on these test machines it also differs from today's Safari in another way (its graphics surfaces are not
+refused), so we cannot yet say a future Safari is fixed, nor that a real Mac with today's Safari freezes: only a real Mac
+would tell. Today's Safari 27.2 freezes on these machines.
 So PR 796's hand-off is a way round a WebKit fault, not a correction of ours; whether it is the best documented way is
 the other open question's (the documented ways' page), and whether it is needed at all on an iPhone is still unmeasured:
 the simulators did not freeze, but they draw through the Mac's GPU, not an iPhone's.

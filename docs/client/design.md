@@ -346,7 +346,7 @@ is not readable), no wait over 10 s where 28–31 of 72 points
 waited 13–17 s, no context lost (*measured*, three runs; for every browser it cost Chrome about 2 ms a step and 3 ms a cine
 paint, resolved at the level of whole rounds, so it is WebKit's alone by its pre-registered bound;
 [`bitmap-hand-off.md`](evidence/bitmap-hand-off.md) §5–§8). *Open:* whether a real Apple GPU holds (its GPU process is
-idle, not slow: more plausible, not shown); one path or two, and whether the restore, unreached since, stays. **Not ours:** a page with none of our code (a worker clearing a transferred WebGL2 canvas) and three.js's own worker example hold the same way, in the same call, on Safari 27.2, both images; Safari Technology Preview 27.0 holds in no arm, our stand-in's included, and the iOS 18 simulators hold in none (*measured*, [`safari-hold-whose-fault.md`](evidence/safari-hold-whose-fault.md) §4–§5).
+idle, not slow: more plausible, not shown); one path or two, and whether the restore, unreached since, stays. **Not ours:** a page with none of our code (a worker clearing a transferred WebGL2 canvas) and three.js's own worker example hold the same way, in the same call, on Safari 27.2, both images; Safari Technology Preview 27.0 holds in no arm, our stand-in's included, though on these machines it is also the one Safari whose surfaces are not refused, so a fix and a machine condition stay rival readings; the iOS 18 simulators hold in none (*measured*, [`safari-hold-whose-fault.md`](evidence/safari-hold-whose-fault.md) §4–§5).
 *Decides:* the owner's merge of PR 796, form A or B; the owner's steps on a Mac or iPhone say whether readers are hit.
 
 **The view worker's open table**, seven questions, each with what decides it
