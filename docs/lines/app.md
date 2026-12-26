@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-25 (the app routes' order with every 12-25 row in, `claude/app-order-again`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-26 (the owner's page with what the night settled, `claude/app-order-again`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -83,7 +83,9 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   first, the page's own transport the baseline; `decision.md`, `routes-without-a-link.md` §6, `routes-by-channel.md` §3
   and stale lines corrected; `claude/app-order-again` from `claude/app-docs-gather` with the 12-25 rows' branches merged
   in (not `claude/under-page-whole` nor `claude/ring-fewer-notices`: lab code conflicts; linked on their branches);
-  a draft PR into `claude/app-docs-gather`; its blind review next.
+  PR 944 into `claude/app-docs-gather`, reviewed, no blocker. 2026-12-26: its minors and `page-kept-whole.md`'s closed,
+  the night's reviewed results linked on their branches (not merged), one table of what our transport brings over the
+  page dialling for itself and what it costs, Android and iPhone apart; B and C both named where A fails on the iPhone.
 
 ## Owed
 
