@@ -2976,6 +2976,36 @@ async function aNewOnlyListNamesOnlyWhatIsNew() {
 }
 await aNewOnlyListNamesOnlyWhatIsNew();
 
+/** Lab `wantOnWire: "newOnly"`: a frame that landed is no longer named, so wanted again it is named again. */
+async function aNewOnlyListNamesALandedFrameAgain() {
+  const wants = [];
+  let land;
+  globalThis.fakeTransport = {
+    connect: async () => ({
+      requestFrame: () => new Promise(() => {}),
+      stats: () => ({ closed: null, lastByteAt: performance.now() }),
+      want: (order, onFrame) => (wants.push(JSON.stringify(order)), (land = onFrame)),
+      arriving: new Set(),
+      fillFrames() {},
+      endStream: async () => {},
+      close() {},
+    }),
+  };
+  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // new-only-landed`;
+  await import("./downloader.js?new-only-landed");
+  await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, wantOnWire: "newOnly" } } });
+  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  const settle = () => new Promise((r) => setTimeout(r, 30));
+  await onmessage({ data: { kind: "want", indices: [3, 4, 5] } });
+  await settle();
+  land({ frameIndex: 3, bytes: new Uint8Array(8) });
+  await settle();
+  await onmessage({ data: { kind: "want", indices: [3, 4, 5] } });
+  await settle();
+  check(wants.at(-1) === "[[3,3]]", `a landed frame wanted again is named again (${wants})`);
+}
+await aNewOnlyListNamesALandedFrameAgain();
+
 /** Lab `uncountPastAsks`: a jump's asks go at once though asks of the want it left are still owed; without the key
  *  they wait for the depth. */
 async function aJumpsAsksGoAtOnceWithPastAsksUncounted() {

@@ -330,7 +330,8 @@ is not run (it is §2's model only). Every gesture starts 3 s after the opening 
 * **A4**, the same asks on `bbr-bound` (the bounded trial's arm): §7 cell 2's "ships on the bounded server".
 * **W**, whole (`wantOnWire: true`); **LA**, less arriving (`"lessArriving"`); **N**, new only (`"newOnly"`, built here:
   a list names only what no earlier list of the session named and has not landed, and a want with nothing new sends
-  none; `downloader.test.mjs`, mutated twice). All three on the bounded trial's LR server: `--want-skips-open --congestion
+  none; `downloader.test.mjs`, mutated twice; a third mutant, a landed frame left named, survived it until a test
+  was added 2026-12-26: a landed frame wanted again is named again). All three on the bounded trial's LR server: `--want-skips-open --congestion
   bbr-bound --begin-under-cwnd --rank-by-want --reset-unwanted` (§1's rules 3–5 and the bounded trial's best order).
   **N's limit, named:** that server replaces its walk with each newer list (`planner.rs`, a want replaces the last walk),
   so a frame named only by an older list is never served; §2's model kept every list's frames. N here is new only on a
