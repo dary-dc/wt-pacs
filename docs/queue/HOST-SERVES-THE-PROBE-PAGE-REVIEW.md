@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 12:54 UTC
-heartbeat: 2026-12-26 12:57 UTC
+heartbeat: 2026-12-26 13:02 UTC
 by: AJonpZym
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ outputs: (none yet)
 
 ## Resume
 
+2026-12-26 13:02 UTC: findings.md pushed (B1 unbounded /frame/, B2 handshake in the serving thread, m1-m3); FIX and FIX-REVIEW rows appended. Running: scripts/gate.sh --quick --parts lab --brief in a detached tree at 9f6cd1d66. Next: gate log, line doc note, ledger.py done --state done.
 2026-12-26 12:57 UTC: tests rerun green at 9f6cd1d66; found: serve.py on the public 4434 allocates /frame/<n> unbounded (MemoryError at 2 GB under ulimit), TLS handshake in the accept thread (one idle TCP peer stalls every client and delays --for's end). Next: mutants, merged-tree gate, findings, fix rows.
 2026-12-26 12:54 UTC: claimed. Next: the brief.
 
