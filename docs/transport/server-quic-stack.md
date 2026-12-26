@@ -94,8 +94,10 @@ controller for that is marked experimental?
   spurious-loss undo (§4), in `main` since 2025-10-07, not in any release.
 * **The WebTransport layer is the less mature part.** wtransport's README: "The *WTransport* library, while
   functional, is not considered completely production-ready." Three releases in 2026, the last 0.7.2 on 08-11; RustSec
-  lists none. It advertises only the pre-draft-06 SETTINGS ids, `SETTINGS_ENABLE_WEBTRANSPORT` `0x2b60_3742` and
-  `SETTINGS_WEBTRANSPORT_MAX_SESSIONS` `0xc671_706a` (`wtransport-proto` 0.7.2 `src/settings.rs:247–248`); Chrome and
+  lists none. It advertises only SETTINGS ids from before draft 14, `SETTINGS_ENABLE_WEBTRANSPORT` `0x2b60_3742` ("used before
+  draft 06", `web-transport-proto` 0.8.0 `src/settings.rs:72–77`) and `SETTINGS_WEBTRANSPORT_MAX_SESSIONS` `0xc671_706a`
+  (draft-ietf-webtrans-http3-07 and -08 register it) (`wtransport-proto` 0.7.2 `src/settings.rs:247–248`): neither draft
+  14's `0x14e9cd29` nor draft 15's `WT_ENABLED` (*corrected 2026-12-26*: this said only the pre-draft-06 ids); Chrome and
   Firefox negotiate with it today (**measured**, [`design.md`](design.md) §Open *Browsers beyond Chromium*). Its alternative on quinn, `web-transport-quinn` (moq-dev), had 26 releases in 2026, the last 0.15.0 on
   2026-12-25, and advertises every WebTransport draft's SETTINGS from before draft 06 to draft 15's `WT_ENABLED`
   (`web-transport-proto` 0.8.0 `src/settings.rs:72–80`, `:252–253`).
@@ -116,7 +118,7 @@ BBRv3* has the reading to 0.11.18.
 | pacer's rate | 1.25 × window ÷ srtt always: `pacing.delay(smoothed_rtt, bytes_to_send, mtu, self.path.congestion.window(), now)` (`connection/mod.rs:627–633`); the controller's `pacing_rate` reaches only the path's stats (`connection/paths.rs:204`) | the controller's rate when it gives one: "`pacing_rate` (bytes/sec) sets the upper limit of how fast we're sending data, and takes precedence over `congestion_window` when present" (`connection/pacing.rs:89–110`); `send_quantum` bounds a burst (`connection/mod.rs:1358–1366`) |
 | per-packet events | `on_sent(now, bytes, last_packet_number)` per transmit (`congestion.rs:20`); `on_ack` once per acknowledged packet with its send time and size (`connection/mod.rs:1618–1624`); `on_end_acks`; `on_congestion_event(now, sent, is_persistent_congestion, lost_bytes)`, bytes only (`congestion.rs:54–60`). Not given: the lost packets' numbers, the packet number on an ack | the same, plus `on_packet_sent(now, bytes, pn)`, `on_packet_lost(lost_bytes, pn, now)`, `on_cwnd_limited`, `on_spurious_congestion_event`, `on_ack_frequency_update` (`congestion.rs:20–109`) |
 | a loss reordering caused | **none**: no `spurious` in `src/congestion*`; a cut stays. `main` at `72f03d462`: `on_spurious_congestion_event`, "Packets were incorrectly deemed lost … (for instance because of packet reordering)" (`quinn-proto/src/congestion.rs:63–67`), raised when an ack covers every packet deemed lost (`connection/mod.rs:1537–1539`, `:1636–1660`), Cubic restores its pre-cut state (`congestion/cubic.rs:239–245`); added 2025-10-07 (`531ca90e`, 92 lines in 6 files), unreleased | the same signal (`congestion.rs:82–86`), raised by `detect_spurious_loss` (`connection/mod.rs:2995`); Cubic, not marked experimental, saves its state at each cut and restores it (`congestion/cubic.rs:203`, `:243–249`) |
-| stream resets | RESET_STREAM and STOP_SENDING (RFC 9000); no RESET_STREAM_AT (none in `src/`, nor in `main`); wtransport's `reset`, `stop`, `stopped` (`wtransport` `src/stream.rs:92`, `:102`, `:152`) | RESET_STREAM and STOP_SENDING; no RESET_STREAM_AT; web-transport-noq's `reset`, `stop`, `stopped` (`src/send.rs:55`, `:63`; `src/recv.rs:66`), as web-transport-quinn's (`send.rs:70`, `:80`; `recv.rs:70`) |
+| stream resets | RESET_STREAM and STOP_SENDING (RFC 9000); no RESET_STREAM_AT (none in `src/`, nor in `main`); wtransport's `reset` (`wtransport` `src/stream.rs:92`), `stopped` (`:102`), `stop` (`:152`) | RESET_STREAM and STOP_SENDING; no RESET_STREAM_AT; web-transport-noq's `reset`, `stop`, `stopped` (`src/send.rs:55`, `:63`; `src/recv.rs:66`), as web-transport-quinn's (`send.rs:70`, `:80`; `recv.rs:70`) |
 | units of `pacing_rate` | "Pacing rate (bits/s)" (`congestion.rs:95`) | "Pacing rate (bytes/s)" (`congestion.rs:144`) |
 | BBR shipped | `bbr`, BBRv1 after Google QUICHE's, "Experimental! Use at your own risk." | `bbr3`, after draft-ietf-ccwg-bbr-05, 7 155 lines with 24 tests, "Experimental! Use at your own risk." (`congestion/bbr3/mod.rs:271–276`) |
 | stream re-rank | `set_priority` sets the field only (patched here) | the same gap: `set_priority` sets the field only (`connection/streams/mod.rs:398–410`); its queue is rebuilt around per-path affinity and incremental streams (`:555–600`) |
@@ -132,7 +134,7 @@ on file: *On quinn's pacer any BBR is window-limited*, [`transport-conclusions.m
 size per acked packet but not the packet numbers lost or acked, which noq's `on_packet_sent` and `on_packet_lost` do.
 Neither stack's BBR is offered as finished by its authors.
 
-**What the missing undo costs, measured on quinn's Cubic.** Through the lab relay, deep queue, a 40 × 64 KB fill, five
+**What the missing undo costs, measured on quinn's Cubic.** Through the lab relay at an 80 ms round trip and 20 Mbit, a 1 500-packet queue, a 40 × 64 KB fill, five
 rounds, against Cubic's own no-jitter fill: 8.22× at ±2 ms of reordering jitter, 23.68× at ±10 ms; with the same
 jitter delivered in sequence, 1.01× and 1.03×; and at ±2 ms with a threshold that removes the spurious losses, still
 4.2×, "because *one* congestion event is worth that much" (**measured**, lab relay, no radio:
@@ -153,7 +155,7 @@ E–I's two new cells are **not read**.
 
 | option | how | WT server | priority overtaking queued data | pacing by the controller | a reordering's cut undone | resets | migration, multipath, 0-RTT | licence, releases, advisories | rewritten | back |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **A. quinn + Cubic** | `--congestion cubic` (or `cubic-restart`), the stack's own default | wtransport 0.7.2, pre-draft-06 ids only (§3) | strict i32 rank + our 34-line patch | window-based, as Cubic expects | **no** at 0.11.19; yes with `main`'s 92-line commit carried, or a release that holds it | RESET_STREAM, STOP_SENDING; no RESET_STREAM_AT | server migration on (`server.rs:345`); no multipath; 0-RTT in the crate | MIT/Apache; 6 proto releases in 2026, after 194 days without one; 10 advisories in 2026, all fixed at our pin | nothing; with the undo, a patch re-ported at each upgrade until released | a flag |
+| **A. quinn + Cubic** | `--congestion cubic` (or `cubic-restart`), the stack's own default | wtransport 0.7.2, ids from before draft 14 only (§3) | strict i32 rank + our 34-line patch | window-based, as Cubic expects | **no** at 0.11.19; yes with `main`'s 92-line commit carried, or a release that holds it | RESET_STREAM, STOP_SENDING; no RESET_STREAM_AT | server migration on (`server.rs:345`); no multipath; 0-RTT in the crate | MIT/Apache; 6 proto releases in 2026, after 194 days without one; 10 advisories in 2026, all fixed at our pin | nothing; with the undo, a patch re-ported at each upgrade until released | a flag |
 | **B. quinn + our controller** | a `Controller` impl, as `restart.rs` and `loss_bound.rs` are | as A | as A | coupled to the window: a rate is reported, not used (§4) | as A, and our controller passes it on | as A | as A | as A | the controller's lines (`loss_bound.rs` is 188 code lines); a full BBRv3 ~2 000 (*derived*, transport-conclusions §1) | a flag |
 | **C. quinn + a carried pacer patch** | B, plus the pacer reads `pacing_rate` when given: noq's form is a branch (`pacing.rs:109–111`) over `delay_at_rate` (`:179–229`) and `rate_capacity` (`:237–252`) | as A | as A | yes, with the patch | as B | as A | as A | as A; one more patch re-ported at each upgrade | B's lines + a patch of about 70 lines and a change to `delay`'s signature and its caller, which pass a window, not the metrics (*derived*, *corrected 2026-12-26* from "tens of lines"); the bits/s to bytes/s unit and a `send_quantum` not counted; a full BBRv3 also needs the lost and acked packet numbers, a larger patch | a flag; the patch off |
 | **D. noq** | noq 1.7.0 + `web-transport-noq` 0.6.0 in place of wtransport | web-transport-noq (moq-dev), every draft's SETTINGS; its server API is web-transport-quinn's (`Server::accept`, `Request::accept`: `src/server.rs:163`, `:197`; web-transport-quinn's `:170`) | `set_priority` has quinn's gap; our patch re-ported onto a rebuilt queue | **yes**, in the stack; `bbr3` shipped, experimental | **yes**, released, Cubic included (§4) | RESET_STREAM, STOP_SENDING; no RESET_STREAM_AT | multipath, address discovery, NAT traversal drafts; 0-RTT | MIT/Apache; 14 releases since 0.16.0 (2026-03-09), 1.0.0 on 2026-06-15; RustSec lists none, which for a crate 1.x for six months is no evidence either way; 31 reverse dependencies on crates.io against quinn's 803 (2026-12-26); "running in production" in iroh since v0.96 (the authors, 2026-03-19) | the 1 618 stack-bound code lines re-pointed to two new crates, `websocket.rs`'s identity and helpers with them (§2); the WebTransport move is the same change as wtransport to web-transport-quinn on quinn (§6); the early-SETTINGS patch rewritten for web-transport-noq (whether it needs one is **not read**); **four** quinn patches re-ported: the three on quinn-proto, and `mtu-gso`, since noq keeps `MAX_TRANSMIT_DATAGRAMS = 20` and `MAX_TRANSMIT_SEGMENTS` 10 (`noq` `src/connection.rs:2050`, `:2057`; *corrected 2026-12-26* from three); `loss_bound.rs`'s `metrics()` passes its inner rate through (`:141–145`), so in bits/s read as bytes/s it would pace 8× fast (*derived*): its rate converted; the tests as §2 | a revert; the wire is unchanged |
@@ -198,8 +200,9 @@ ordered-jitter fixture the cost the undo removes is 1.01×–1.03×. *Decides:* 
 * Readers' paths are found to reorder and the undo does not backport cleanly, or patches pile up past three: D.
 * quinn releases `main` (0.12): the undo comes with it, no patch. quinn upstream takes a pacer that reads the
   controller's rate (not at `72f03d462`, §4): C becomes A with a newer quinn.
-* A quinn advisory left unfixed past a release, or a quinn release stopping for months: D, which inherits quinn's code.
-* wtransport stops releasing while a browser changes its WebTransport draft (it speaks only the pre-draft-06 ids
+* A quinn advisory left unfixed past a release, or a quinn release stopping for months while a fix we need waits: D, which inherits quinn's code. The one
+  such stop so far, 194 days to 2026-03-09 (§3), ended with its fixes released, so it does not fire this (*added 2026-12-26*).
+* wtransport stops releasing while a browser changes its WebTransport draft (it speaks only ids from before draft 14
   today, §3): web-transport-quinn in its place, still on quinn (its SETTINGS already cover draft 15). Its server API is
   web-transport-noq's, so this move is most of D's WebTransport cost paid on quinn.
 * A browser's WebTransport needs something only one stack has (none found).
@@ -230,7 +233,7 @@ in order, there was no cost. So it matters where readers' paths reorder, which w
 quinn also denies a better BBR two things: its pacer (the part that spaces packets out) follows the window, not the
 speed the controller asks for, and it does not tell a controller which packets were lost. noq has all three, and ships a
 BBRv3, but its authors mark that experimental too; it is younger and far less used, and moving to it means replacing our
-WebTransport library (which we may have to do anyway, since ours speaks only the oldest draft) and re-doing four
+WebTransport library (which we may have to do anyway, since ours speaks only drafts from before 14) and re-doing four
 patches. Other stacks either have no WebTransport for browsers, or are C or C++ with no releases.
 
 So: keep quinn. Copy quinn's own undo (about 90 lines) if readers' paths turn out to reorder, until a quinn release
