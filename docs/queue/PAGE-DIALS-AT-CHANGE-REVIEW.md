@@ -4,6 +4,16 @@ heartbeat: 2026-12-26 10:08 UTC
 by: gUJNkQtE
 outputs: (none yet)
 
+## Plan
+
+Decides: whether `claude/page-dials-at-change` (PR 921) is ready to merge into `claude/release-v0`, or which fix rows it needs.
+Checks, in order: (1) the removed `networkChange` option and the lab page's `change=` have no caller left on the branch or on
+`claude/release-v0`'s tip (lab cells, workflows, scripts, docs); (2) the unit tests rerun and the three named mutants redone;
+(3) §6 of `redial-after-a-drop.md` pushed before the counted run (commit times against run 51847474797's head and start);
+(4) the rerun's waits and P1 recomputed from its committed rows with the pinned `native_gain.py read` and `on_dial.py`;
+(5) nothing outside the brief (the lab page's new `jump=`), the simpler form looked for; (6) a scratch merge onto
+`claude/release-v0`'s tip, the gate there (line-doc size included). Ends "ready to merge: branch, commit" or fix rows.
+
 ## Resume
 
 2026-12-26 10:08 UTC: claimed. Next: the brief.
