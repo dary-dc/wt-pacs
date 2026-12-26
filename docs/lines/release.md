@@ -1,6 +1,6 @@
 # Release
 
-Last verified 2026-12-25 (§In flight, gathers 7, 9, 10; longer: `7d564d6a4`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17; PR 509's merge
+Last verified 2026-12-26 (§In flight, gathers 7, 9, 10; longer: `7d564d6a4`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17; PR 509's merge
 and the demo deploy's state 2026-12-18 18:10 UTC. Finished entries
 go to git: to `71550b59b` by LINE-DOCS-RELEASE, each a line of
 `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`; since by LINE-DOCS-RELEASE-FIX-2 (its `map.md`);
@@ -55,8 +55,8 @@ that did not write it reviewed with no blocker open: `docs/queue/<ROW>.md` on `c
   a session it asked nothing of, so no comparison was fair ([`codecs.md`](codecs.md) §In flight).
 * **Presets**: *on demand*, *nearby* (default), *wider*, *whole series* (PR 547, [`client.md`](client.md)).
 * **Telemetry**: `?telemetry=1`, off by default, one link setting for the live panel and the report (PR 544).
-* **Server limits**: 256 sessions and 16 an address, guesses unmeasured under load ([admission](../transport/evidence/admission.md)
-  §2026-12-16); `SERVER_CPUS` 2 kept, raised per host ([cpu-quota](../deploy/evidence/cpu-quota.md), theory, not run).
+* **Server limits**: 256 sessions, 16 an address: guesses ([admission](../transport/evidence/admission.md) §2026-12-16);
+  `SERVER_CPUS` 2, raised per host ([cpu-quota](../deploy/evidence/cpu-quota.md), theory).
 * **Known limits**: the painter's edge row and a partial last group not asked ahead ([client design](../client/design.md) §Known limits).
 
 **Measured.** *Loopback or emulated, one cloud VM*: an unloaded open a tie with its parent, a crowded one +0.2 ms
@@ -92,8 +92,7 @@ tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no b
   on PRs into the release), 825, 805, 817+819, 803, 765, 737, 756 (four ADRs), 784+793 (`main` by a PR, [evidence](../deploy/evidence/main-by-pr.md);
   owed: the ruleset, the owner's), 828, 830+835, 843, 798 (at its reviewed `59ecae3d8`); out: 736, its fix already in the release; 786, which needs #773. On the release's `851d5130c` (#873) 12-25, CI green.
 
-* **The server's CPU quota** (12-26, [evidence](../deploy/evidence/cpu-quota.md)): keep 2, raise per host; theory on
-  measured costs, no run; `claude/server-cpus-by-load`, draft PR PRNUM, review owed.
+* **The CPU quota**: PR 988, review owed.
 * **The demo deploy** of `main` `52b4bf95c`: live since 12-18, outside checks passed; owed: a phone over cellular, the deploy agent.
 * **The deployment from zero** (12-23): [`deploy-from-zero.md`](../design/deploy-from-zero.md), draft PR 740, the owner's two
   programs; its fix's review owed. Its pages `deploy/BY-HAND.md` and `deploy/NEW-MACHINE.md` (758, 769, in the release),

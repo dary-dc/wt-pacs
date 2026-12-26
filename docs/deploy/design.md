@@ -32,7 +32,7 @@ deploy request {commit} ──► host's agent ──► deploy.sh <commit>: on 
   `main` is merged into the release before each release PR (§6 (ii)). The ruleset's change is the owner's.
 
 * **The server's container keeps a CPU quota, 2 cores by default, raised per host where more readers fill at once**
-  (2026-12-26, theory on measured costs, not run under the quota; the cap is the owner's ask of 2026-12-15): below 2
+  (2026-12-26, the evidence's verdict, theory on measured costs, not run under the quota, the owner's to overturn; the cap is the owner's ask of 2026-12-15): below 2
   cores of demand it changes nothing; 2 cores hold about 7–10 fills at once at 103 Mbit/s on the default transport
   ([evidence](evidence/cpu-quota.md) §4, §5).
 
