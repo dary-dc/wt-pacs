@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-26 (D1 at a loss, by kind; the client's re-dial at a close), 2026-12-24 (the phone's arm and build, the shared parts, their fix, the suite under load), 2026-12-23 (the first version, its trial), 2026-12-22 (the studies gathered, #624; the harness, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-26 (D1 at a loss, by kind), 2026-12-24 (the phone's arm and build, the shared parts, their fix, the suite under load), 2026-12-23 (the first version, its trial), 2026-12-22 (the studies gathered, #624; the harness, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -41,9 +41,8 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   it); its build `09deceb9c`'s, CI run 51666172183 (`native-migration.md` §5.3). Its blind review next.
   D1 at Wi-Fi lost kept a frame on the dead connection 30 s; fixed (`claude/reconnect-keeps-dead-wifi`, draft PR into
   the arm's branch; [`reconnect-after-a-loss.md`](../native/evidence/reconnect-after-a-loss.md)), kept. By kind
-  (PR 968, its §9): reconnect first; two silent-Wi-Fi defects queued, B3's `D1` waits for the client's. The client's
-  fix: a close with frames owed re-dials (`claude/quiet-wifi-switch-client-redial`, draft PR 976 into PR 968's
-  branch); its `silent` rerun, §10 (pre-registered), on CI.
+  (PR 968, its §9): reconnect first; two silent-Wi-Fi defects queued, B3's `D1` waits for the client's. Its fix:
+  re-dial at a close (PR 976), §10's rerun on CI.
 
 * **A Compose Multiplatform app, tried** (2026-12-23, `claude/app-trial-compose`, `lab/compose-app/`): the core over
   UniFFI painting into the platform's view, on an Android emulator and the iOS simulator
