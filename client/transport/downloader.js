@@ -747,6 +747,11 @@ function replace(d, reason) {
   d.gone = true;
   clearTimeout(d.deadline);
   d.worker.terminate();
+  if (d === exact?.decoder) {
+    exact.decoder = spawn(exact.init);
+    for (const i of exact.held) fail(i, reason, true);
+    return void exact.held.clear();
+  }
   const at = decoders.indexOf(d);
   if (at >= 0) decoders[at] = spawn();
   for (const [index, rec] of records) if (rec.decoder === d) again(index, rec, reason);
@@ -812,12 +817,12 @@ function uncached(index) {
 
 /** The exact frames' decoder, up before any press; their digests by entry, as a level series' are. */
 function exactOn({ from, decoder, digests }) {
-  exact = { from, decoder: spawn({ decoder, groupLength: 1, digests: [...Array(from).fill(null), ...digests] }) };
+  const init = { decoder, groupLength: 1, digests: [...Array(from).fill(null), ...digests] };
+  exact = { from, init, decoder: spawn(init), held: new Set() };
 }
 
 /** An exact frame: kept, or straight from the session; to its decoder, never into the want, the groups, the owed count or the fill. */
 async function askExact(index) {
-  const d = exact.decoder;
   const stamps = { ask: now(), lastByte: 0, dispatched: 0, decodeStart: 0, decodeEnd: 0 };
   let bytes = cache?.has(index) ? await cache.read(index) : null;
   if (!bytes) {
@@ -831,8 +836,11 @@ async function askExact(index) {
   }
   stamps.lastByte = stamps.dispatched = now();
   stamps.wireMs = stamps.lastByte - stamps.ask;
+  const d = exact.decoder;
   await d.up;
-  d.outstanding += 1;
+  if (d.lost) return void fail(index, `exact decoder ${d.id} never came up`);
+  if (++d.outstanding === 1) arm(d);
+  exact.held.add(index);
   d.worker.postMessage({ kind: "decode", index, key: true, bytes, stamps }, [bytes.buffer]);
 }
 
@@ -852,6 +860,7 @@ function spawn(init = { decoder: cfg.decoder, groupLength: cfg.groupLength, dige
   };
   worker.onmessageerror = () => replace(d, `a message from decoder ${d.id} could not be read`);
   worker.onmessage = (e) => {
+    if (d === exact?.decoder) exact.held.delete(e.data.index);
     // The cache's copy is taken before the wire buffer goes back to the ring, where the next frame overwrites it.
     if (e.data.kind === "done") keep(e.data);
     if (e.data.bytes) session?.releaseWireBuffer(e.data.bytes.buffer);
@@ -867,8 +876,9 @@ function spawn(init = { decoder: cfg.decoder, groupLength: cfg.groupLength, dige
     }
     else if (e.data.kind === "init-failed") lose(d, e.data.reason);
     else if (e.data.kind === "failed") {
+      if (d === exact?.decoder) cache?.drop(e.data.index);
       // The decoder's chain inside the group is broken, as a stall's flush breaks it: av1-webcodecs.js `STALL_MS`.
-      if (!isKey(e.data.index) && !regrouped.has(e.data.index - (e.data.index % groupLength()))) return void replace(d, e.data.reason);
+      else if (!isKey(e.data.index) && !regrouped.has(e.data.index - (e.data.index % groupLength()))) return void replace(d, e.data.reason);
       if (!uncached(e.data.index)) fail(e.data.index, e.data.reason);
       onDone(d);
     }
