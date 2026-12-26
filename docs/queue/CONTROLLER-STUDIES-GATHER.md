@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 07:41 UTC
-heartbeat: 2026-12-26 07:46 UTC
+heartbeat: 2026-12-26 07:47 UTC
 by: J1oDvg7q
-outputs: claude/controller-studies-gather 293f89914
+outputs: claude/controller-studies-gather, PR 975
 
 ## Resume
 
+2026-12-26 07:47 UTC: 09:00 merges + line doc pushed, draft PR 975 opened; cargo test ok (197 default, 220 lab-levers); next: minors page by page (941 n1 controllers.py docstring; 950 n1-n3; 955 n1-n3; 939 n1-n3; 935 n1-n4; 960 n1-n2; 963 m1 tests, n1-n4; 964 m1-m9; 965 m1-m2; ledger PHONE-SITTING-C M1-M4)
 2026-12-26 07:46 UTC: 08:35 all ten merged (b977e22fd, pushed); each PR's added lines present at the tip (checked); minors read: 941 n1-n3, 950 n1-n3, 955 n1-n3, 939 n1-n3, 935 n1-n4, 960 n1-n2, 962 n1-n2, 963 m1-m3+n1-n4, 964 m1-m9, 965 m1-m2, ledger PHONE-SITTING-C M1-M4; next: line doc, then minors per page
 2026-12-26 07:44 UTC: 08:15 merged through 963 (293f89914, pushed; 963's conflict: gather 11 (#905) removed CubicClassify/lab-classify, kept 963's CubicClassifyBound only); next: 964 624044379, 965 7fe193cac, then line doc, minors
 2026-12-26 07:43 UTC: 08:00 merged 941 950 955 939 935 (8c0009069, pushed; transport.md kept ours, rewritten at end; design.md conflicts unions); next: 960 7b68ddb2f, 962, 963, 964, 965
