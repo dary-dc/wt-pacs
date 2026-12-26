@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-24 (the phone's arm and build, the shared parts, their fix, the suite under load), 2026-12-23 (the first version, its trial), 2026-12-22 (the studies gathered, #624; the harness, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-25 (D1 at a loss), 2026-12-24 (the phone's arm and build, the shared parts, their fix, the suite under load), 2026-12-23 (the first version, its trial), 2026-12-22 (the studies gathered, #624; the harness, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -39,6 +39,8 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   The fixes' blind reviews next.
   The phone's D1 is the first version's make-before-break (`claude/native-first-version-phone-arm`, draft PR into
   it); its build `09deceb9c`'s, CI run 51666172183 (`native-migration.md` §5.3). Its blind review next.
+  D1 at Wi-Fi lost kept a frame on the dead connection 30 s; fixed (`claude/reconnect-keeps-dead-wifi`, draft PR into
+  the arm's branch; [`reconnect-after-a-loss.md`](../native/evidence/reconnect-after-a-loss.md)); B3 waits for its review.
 
 * **A Compose Multiplatform app, tried** (2026-12-23, `claude/app-trial-compose`, `lab/compose-app/`): the core over
   UniFFI painting into the platform's view, on an Android emulator and the iOS simulator
@@ -76,17 +78,15 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   choice open: [`../native/design.md`](../native/design.md) §Open 1–5, [`migrating-client.md`](../native/evidence/migrating-client.md)
   (PR 587); one minor and four nits owed at the next edit; a `design.html` owed. The survey beyond A–D
   ([`candidate-discovery.md`](../native/evidence/candidate-discovery.md), #597). Code claims re-read at the release (#600).
-* **`client/native/`** rides `claude/unified-client` to `main` through #367 then #250 (the owner's word). It is not
-  served by the image nor used by the page. Fresh cloud sessions skip the gate's lavapipe and Xvfb steps by name.
-* **Lab settings inside the product window**: `window.rs` carries `--cine-hz`, `--busy-ui-ms`, `--steps`,
-  `--steps-via`, `--stamp-painted` (off by default), and `count.rs` stamps every hop always. Owed: an inventory of each
-  setting and its move as a draft PR; the owner's yes before any removal.
-* **Keep the crate on `main`, or off until the shape is decided**: the owner's; removing it touches the workspace, the
-  lockfile, the image, the server's `wt-pacs/1` ALPN and the gate.
+* **`client/native/`** rides `claude/unified-client` to `main` through #367 then #250 (the owner's word), unserved.
+* **Lab settings inside the product window** (`window.rs`'s `--cine-hz`, `--busy-ui-ms`, `--steps`, `--steps-via`,
+  `--stamp-painted`; `count.rs`'s hops). Owed: their inventory as a draft PR; the owner's yes before any removal.
+* **Keep the crate on `main`, or off until the shape is decided**: the owner's (it touches the workspace, the image, the
+  ALPN, the gate).
 * **Off the default paths** (`claude/native-off`, draft #496, unreviewed): `wt-pacs/1` only under `--raw-quic`; the crate
   out of `default-members`.
-* **Seen, not traced**: in a `view` cine run with `--check` each frame was decoded twice; a failed cache write still
-  marks the frame written. Theory first, then a failing test.
+* **Seen, not traced**: a `view` cine run with `--check` decoded each frame twice; a failed cache write still marks
+  the frame written.
 
 ## PRs
 
