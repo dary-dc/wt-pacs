@@ -77,7 +77,22 @@ cached and frozen, and its callbacks then wait (*theory*).
   switch of a sitting where a `clock` row's logcat stamp is not 0 to 5 ms after its `wall_ms` ("the log's clock is
   not the app's wall clock": the join the difference rests on, checked on the sitting's own rows). A watched switch
   with no callback is **unheard**, kept and counted apart;
-* the summary's `k` is from the valid switches away from Wi-Fi, the largest `D_os`.
+* the summary's `k` is from the valid switches away from Wi-Fi, the largest `D_os`;
+* a logcat line read twice (two logs of one buffer, below) is read once; its time is in the line. `ip monitor`'s lines
+  carry none and are all kept.
+
+**The app's start is in the log (2026-12-26).** The watch rule needs the app's `service.start` or `front.resumed` row
+before the switch. phone_net.py asked logcat for `-T 1`, and logcat's own help (AOSP `system/logging`,
+`logcat/logcat.cpp`, blob `7e79c6d7`) reads: "-T N Print most recent <count> lines (does not imply -d)." An app started
+before the log therefore had its start cut off and every switch void; the sitting put the line back by hand.
+phone_net.py now drops `-T`: logcat prints its buffer from the oldest line it holds and then follows (*derived*: "-d
+Dump the log and then exit (don't block)", so without it, it dumps and blocks). The app's start is in the log while
+logcat's circular buffer still holds it; once rotated out, no start row is seen and the switch stays void. Switches
+from before the sitting are in the log too, each read by the same rules, its `at_ms` placing it. Checked by
+`callback_times_test.py` through phone_net.py and a fake logcat that honours `-T N`: the app started before the log,
+valid (fails on the reader and logger at `f238db911`); no start row anywhere, void; two logs of one buffer, one
+switch; ip's repeated line under a later stamp, a second loss. Mutated: `-T 1` and `-T 2` restored, the repeat check
+removed, it applied to ip's lines, the watch rule always true; all killed.
 
 Checked by `lab/devices/callback_times_test.py` on hand-made lines (in `scripts/gate.sh`), each claim mutated: 17
 mutants, all killed (repeated lines kept as switches, the callback window opened before the switch, any network
@@ -104,8 +119,12 @@ and valid; neither, every switch void.
 
 ## On the phone
 
-Beside the switches of the phone plan's network-change sitting (B), no minutes of its own: the APK installed and started before the sitting,
-phone_net.py running (its default tags include `NetworkCallbacks`), the reader over its rows afterwards. Recorded
+Beside the switches of the phone plan's network-change sitting (B), no minutes of its own: the APK installed and started shortly
+before the sitting, so that its start is still in logcat's buffer when phone_net.py starts (its default tags include
+`NetworkCallbacks`; its log begins at the buffer's oldest line), the reader over its rows afterwards. **Corrected
+2026-12-26**: this read "started before the sitting, phone_net.py running", and phone_net.py's log then began at its
+own start, after the app's: the reader voided every switch, and the sitting put the start line in by hand (§The logger
+and the reader, *The app's start is in the log*). Recorded
 before it: `adb shell getprop ro.build.version.sdk`, `getprop persist.logd.timestamp` and `getprop ro.logd.timestamp`
 (on 30 or below with either `m`, the log is on the boot clock and the reader voids the sitting). The phone's
 module may log the decision differently: a sitting whose rows hold no ConnectivityService line has no anchor and gives
