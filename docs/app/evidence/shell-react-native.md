@@ -1,9 +1,14 @@
 # React Native as the app around our page (route A)
 
+**A packing of route A: our page whole in a web view inside a React Native app, our Rust QUIC in the app's own process.**
+React Native can also run a part of our page itself, the planner in Hermes
+([`which-toolkits-run-our-page.md`](https://github.com/dary-dc/wt-pacs/blob/claude/which-toolkits-run-our-page/docs/app/evidence/which-toolkits-run-our-page.md));
+that part is [`react-native-app.md`](../../native/evidence/react-native-app.md)'s question, named here and not built.
+
 *Written 2026-12-26 by the session that took the question, from official documents and source read at the commits
-below; nothing was built or run. Labels as in [`../README.md`](../README.md): **source** (quoted), **read** (code read at
-a commit), **theory** (reasoned, not checked), **derived** (arithmetic on sources). The trial that checks it is
-REACT-NATIVE-SHELL-TRIAL; its build corrects §6 first where it contradicts it.*
+below. Labels as in [`../README.md`](../README.md): **source** (quoted), **read** (code read at a commit), **theory**
+(reasoned, not checked), **derived** (arithmetic on sources), **measured** (run in §Trial). §6 was corrected by the build
+on 2026-12-26 before its first run; §Trial was written before its first counted run.*
 
 ## The question and what it decides
 
@@ -188,21 +193,56 @@ web page, in any shell, so over-the-air updates would only reach React Native's 
   RW `README.md`); with our own component we do not depend on it.
 * A third toolchain beside Gradle and Xcode: Node, Metro, Codegen (*source*, RN `what-is-codegen.mdx`).
 
-## 6. The simplest A in React Native, as REACT-NATIVE-SHELL-TRIAL builds it
+## 6. The simplest A in React Native, as the trial builds it
 
-1. React Native's template app, Hermes, no other framework.
-2. One screen: our component `OurPage`, declared in TypeScript for Codegen, a web view of our own on each system (§2): on
-   Android a `WebView` subclass loading the page from the plain shell's loopback page server, its cookie set; on iOS a
-   `WKWebView` made with a configuration carrying the plain shell's scheme handler.
-3. The relay started in `MainApplication.onCreate` and the iOS app's own start, with the plain shell's network callbacks; no
-   Turbo Module.
-4. Beside it, `react-native-webview` on Android only, the page from the same loopback server; on iOS its obstacle shown
-   in its source (§2), not built.
+Built 2026-12-26 in [`lab/shells/react-native`](../../../lab/shells/react-native), corrected from the plan in three places
+(each *read* in the build):
+
+1. React Native 0.81.6's template app, Hermes, the New Architecture, no other framework: the versions
+   [`react-native-app.md`](../../native/evidence/react-native-app.md) built on both systems' CI, not 0.89.
+2. One screen: our component `OurPage`, a web view of our own on each system (§2). *Corrected:* a view manager of the
+   older kind, reached through the New Architecture's interop layer, not a component declared in TypeScript for Codegen:
+   a view with no property needs no spec, and the interop layer drew `react-native-app.md`'s view on both systems. On
+   Android a `WebView` set up as the plain shell's activity sets its own, the page from the plain shell's loopback page
+   server, its cookie set; on iOS a `WKWebView` made with a configuration carrying the plain shell's scheme handler.
+3. The relay and the page's server started in `MainApplication.onCreate` and in the iOS app delegate before React Native
+   starts, with the plain shell's network callbacks; no Turbo Module. The plain shell's relay, page server and visits are
+   compiled into the app unchanged.
+4. *Corrected:* `react-native-webview` is not built on either system: only the simpler of the two is built (the question
+   below), and its obstacles are shown in its source (§2, and §Trial's answer).
 
 **Refuted** if: the component cannot carry our configuration on iOS; a frame or a paint differs from the plain shell's;
 touches do not reach the page; the relay does not run before the screens' JavaScript; the page does not come back after
-the app was away; on Android, the network change ends differently from the plain shell's. Its own question, which
-of `OurPage` and the library on Android takes less code of ours, is answered by the build.
+the app was away; on Android, the network change ends differently from the plain shell's.
+
+**Its own question:** does a native web view component of ours take less than reaching into `react-native-webview`?
+
+## Trial
+
+*Protocol, written 2026-12-26 before the first counted run.* **Decision:** whether route A can be packed in React Native
+on both systems with our page and transport unchanged (viability only; no time from an emulator or a simulator is a
+phone's). **Outcomes:** every check equal to the plain shell's on both systems → viable, and the app's added parts are
+the cost (§5); a check that fails in React Native and passes in the plain shell → not viable on that system as built,
+the cause named; a check that fails in both → the plain shell's defect, not React Native's.
+
+* **Arms**, interleaved in a seeded order (each visit's two arms back to back, seeds `20261226 + round`), two rounds:
+  the plain shell of [`page-whole-android.md`](https://github.com/dary-dc/wt-pacs/blob/claude/page-whole-android/docs/app/evidence/page-whole-android.md)
+  and [`page-whole-iphone.md`](https://github.com/dary-dc/wt-pacs/blob/claude/page-whole-iphone/docs/app/evidence/page-whole-iphone.md)
+  at `956fa267d`, and the React Native app built on that same tree. One visit is added to both: `cine`, the viewer
+  check's `?check=cine` (the plain shell's `fill` with a cine played).
+* **Visits:** `fill` (the 56-frame series; every frame's hash against the server's, the paint read back against the
+  decode, the viewer check's own verdict); `cine`; `return` (first frame, a jump, five steps by the wheel, then 60 s
+  away from the app and a step on return); on Android `change` (Wi-Fi off and on, a slice asked after each).
+* **The QUIC client in the app (a row of its own):** during `return`, the UDP sockets of the app's process: on Android
+  each socket's inode among the app's open files (`/proc/<pid>/fd`, read as the app), on iOS `lsof` on the app's own
+  process (a simulator's app is a process of the Mac). The control: the same read after the app is stopped, expected
+  empty. No relay runs on the host: the host runs the series' server alone.
+* **Predictions** (*theory*, §2 to §4): every check passes in both arms; the React Native app's sockets are in its own
+  process; its size is larger by React Native's and Hermes' libraries. **Refuted** as §6 says.
+* **Fixtures and limits:** the demo's first set (`dbts_a1`, 56 frames, `scripts/demo-series.sh`); the Android emulator
+  (API 36, x86_64, Google APIs image) and the iOS simulator (iOS 18.6, Xcode 16.4) on GitHub's standard runners;
+  behaviour and order only. Raw rows from the workflow `shell-react-native.yml`'s artifacts, under
+  [`shell-react-native/`](shell-react-native/).
 
 ## In plain words
 
