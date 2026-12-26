@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 08:16 UTC
-heartbeat: 2026-12-26 09:52 UTC
+heartbeat: 2026-12-26 10:16 UTC
 by: PXn3gYbD
-outputs: claude/quiet-wifi-switch-client-redial, 265ff8a09, PR 976
+outputs: claude/quiet-wifi-switch-client-redial, f43824f9d, PR 976
 
 ## Resume
 
@@ -17,3 +17,15 @@ outputs: claude/quiet-wifi-switch-client-redial, 265ff8a09, PR 976
 2026-12-26 08:16 UTC: claimed. Next: the brief.
 
 ## Result
+
+done. lab/switch-client: a close of the current connection with frames owed re-dials under any trigger and in every
+mode (the native client's rule at the session's end); --idle-timeout-ms for the loopback test. Test
+a_fill_whose_connection_idles_out_unheard_redials_and_ends fails today and with either part of the rule taken out;
+switch-client suite 32 passed. Quinn's PTO backoff read: in a fill only the server probes, at P·(1,3,7,15,31,63…),
+so for some round-trip estimates no probe falls between the drop's end and the idle close (theory, not checked).
+Keep-alive (2): 2 lines but no help once the close comes, ~720 packets an hour per idle connection at 10 s; not built.
+Rerun (§10 pre-registered 2bef6b464, CI run 51921315210, one Android 16 emulator, 20 Mbit/s, kind silent, 15 rounds):
+0 of 43 counted Rust tries failed (§9: 6); six fills closed at 33 s, each re-dialled within 3 ms and ended done,
+added wait 30.2 s. Voids 21 (start not on Wi-Fi in 90 s). The page arm still fails as in §9 (its own fix row).
+Verdict: the fix merges; B3's D1 can run on it. Gate here stops at the WASM prerequisite (wasm-pack absent, not
+installed); CI's gate did not run on a PR into this branch. Evidence: docs/native/evidence/reconnect-after-a-loss.md §10–§11.
