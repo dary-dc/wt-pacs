@@ -36,7 +36,7 @@ pairing, WebCodecs first for AV1 with dav1d-WASM after a refusal, the label and 
 of coded frames, in the downloader, on by default (2026-12-01). Pixels cross in a transferred `ArrayBuffer` by default
 since 2026-12-03 (`pixels: "shared"` is the lab's old arm, [`evidence/navigation-memory.md`](evidence/navigation-memory.md) §7).
 The cine runs on the view worker's own timer (`client/view/clock.js`), its one tick source: `raf`, `channel` and `wait`
-were deleted 2026-12-22, unrun since 2026-11-19 (last at `b1c7a996f`), and the page's posted ticks 2026-12-25. Not built: M5's ring of frame slots, closed 2026-12-26 (a constant the owner ruled out; reusing a let-go frame's buffer shows in no common gesture by theory, [`frame-memory-ownership.md`](evidence/frame-memory-ownership.md) *Reusing a let-go frame's buffer*); its earlier status:
+were deleted 2026-12-22, unrun since 2026-11-19 (last at `b1c7a996f`), and the page's posted ticks 2026-12-25. Not built: M5's ring of frame slots, closed 2026-12-26 (a constant the owner ruled out; reusing a let-go frame's buffer could show, by theory, only on 17 MB frames past the window, decode-bound: over frames already here, or a first pass from ~430 Mbit/s; no change, one phone cell named, [`frame-memory-ownership.md`](evidence/frame-memory-ownership.md) *Reusing a let-go frame's buffer*); its earlier status:
 [`evidence/speed-of-the-assembled-design.md`](evidence/speed-of-the-assembled-design.md). Native has the same modules
 on threads ([`../native/README.md`](../native/README.md) §Built). The page's code: [`../../client/README.md`](../../client/README.md).
 

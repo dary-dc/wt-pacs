@@ -711,7 +711,10 @@ reusing the buffer of a frame already let go help a reader?
 the first time, and each first touch is a fault in which the kernel zeroes a page; the mapping is undone when the
 collector frees the buffer, in the view worker that holds it, not on the decode's wait. So the 11.4 % is mostly the
 kernel's faults and zeroing, plus the mapping call; the split was not measured. 0.30 ms a MB on that runner
-(*derived*) is about what zeroing and faulting a page in costs, which is consistent and proves nothing more.
+(*derived*) is about what zeroing and faulting a page in costs, which is consistent and proves nothing more. The 1.205 ms
+was taken against `copy-kept`, whose one kept buffer is warm in the cache; a handed-back buffer is a frame 15 or more
+frames old and cold, so at `dbts_a1`'s 4 MB the 1.205 ms is an upper bound on what a hand-back saves, and at 17 MB both
+miss the cache (*theory*).
 
 * **A reused buffer removes** the mapping, the faults and zeroing, the unmapping, and the collector's share: a frame let
   go stops being garbage the collector must find before its memory returns.
@@ -737,7 +740,9 @@ current frame past the budget). The budget today is 256 MiB of whole frames (`me
 *predicted* HTJ2K decode, 18–25 ms (`dbts_a1`), 22–31 (`dbts_c1`) and 78–109 (`dbts_b1`) a decoder at three decoders
 ([`exact-decode-and-frame-memory-on-a-phone.md`](exact-decode-and-frame-memory-on-a-phone.md) §1, *theory*, not run).
 Per frame, the runner spent on the wait 1.385 × the decode with the fresh buffer and 1.271 × without it (the copy out,
-the cache's copy, the check and its copies, the rows of PR 931's second-clause table; *derived*). Every number in this
+the cache's copy, the check and its copies, the rows of PR 931's second-clause table; *derived*). The cache's copy (row 6,
+0.478 ms) is taken only for a frame not yet in the cache, so for bytes already on the device the factors are 1.340 and
+1.226 (*derived*). Every number in this
 table is *derived* on *theory*: the phone's share of the fresh buffer is assumed to be the runner's, which nothing
 measures. The lines a reader sees by: 25 slices a second for a scroll ([`scroll-rate-and-skipping.md`](scroll-rate-and-skipping.md),
 IHE's "at least 25 frames per second" and the one measured rate, 25–30), and 100 ms where a response stops feeling
@@ -747,15 +752,19 @@ instant (`../design.md` §Decided).
 | --- | --- | --- | --- | --- |
 | the opening fill | no: every frame decoded is kept, up to the window | the link: `dbts_a1`'s exact series is 5.3 s at 103 Mbit/s and 1.8 s at 309 ([`../../transport/link-conditions.md`](../../transport/link-conditions.md) p50 and p90, cellular), against a decode floor of 0.47–0.65 s | unchanged: no buffer to reuse | no, on every fixture |
 | scroll inside the window | no decode | the paint | unchanged | no |
-| scroll past the window, first pass | yes, one a step | the link: `dbts_b1`'s 2.15 MB a coded frame is 167 ms at 103 Mbit/s, 56 ms at 309, against 36–50 ms of decode a frame (three decoders) | unchanged: the decoder waits on bytes | no |
-| scroll past the window over frames already here (the disk cache, or *wider* and *whole series*' keep) | yes, one a step | the decode | `dbts_b1`: 20–28 → 22–30 slices a second; `dbts_c1`: 70–99 → 76–107; `dbts_a1` and `usb_cine` never let a frame go | `dbts_b1` only, and only if today's rate falls in the ~2 slices a second below 25 that reuse lifts over it; elsewhere both sides of 25 alike |
-| a jump to a frame not held, its bytes here | yes, one | one decode | `dbts_b1`: 108–151 → 99–139 ms; `dbts_c1`: 31–43 → 28–39 | no: `dbts_b1` over 100 ms either way but at the range's lowest edge, `dbts_c1` under it either way |
-| the next series of the same frame size | the whole last series, at teardown | the link at first open; the decode when reopened from the disk | a reopened `dbts_a1`: about 40–55 ms off a 0.5–0.7 s decode-bound fill, and only if the decoders outlived the series | no: under 100 ms, and a hand-back across series is more code |
+| scroll past the window, first pass, below ~430 Mbit/s (cellular p50–p90 world, 103–309; Wi-Fi p50, 218 world, 387 US) | yes, one a step | the link: `dbts_b1`'s 2.15 MB a coded frame is 167 ms at 103 Mbit/s, 56 ms at 309, 79 ms at 218, 44 ms at 387, against 36–50 ms of decode a frame (three decoders); at 387 the decode sets the pace in part, but the link caps the scroll at 22.5 slices a second | unchanged under 344 Mbit/s; at 387, 19.9–22.5 → 21.7–22.5 | no: under 25 slices a second either way |
+| scroll past the window, first pass, from ~430 Mbit/s (Wi-Fi p90, 468 world, 474 Europe, 618 US; US cellular p90, 625) | yes, one a step | the decode: the same frame is 37 ms at 468, 28 ms at 618 and 625 | `dbts_b1`: 20–28 → 22–30 slices a second, capped at 27.2 at 468; `dbts_c1`, whose coded frame is at most 2.15 MB: over 27 either way, the link or its 70–99 → 76–107 setting it | `dbts_b1` only, in the same band as the next row: today's rate 22.9–25 |
+| scroll past the window over frames already here (the disk cache, or *wider* and *whole series*' keep) | yes, one a step | the decode | `dbts_b1`: 20.5–28.7 → 22.4–31.4 slices a second; `dbts_c1`: 72–102 → 79–111; `dbts_a1` and `usb_cine` never let a frame go | `dbts_b1` only, and only if today's rate falls in the ~2 slices a second below 25 that reuse lifts over it; elsewhere both sides of 25 alike |
+| a jump to a frame not held, its bytes here | yes, one | one decode | `dbts_b1`: 105–146 → 96–134 ms; `dbts_c1`: 29–42 → 27–38 | barely: `dbts_b1` crosses 100 ms only for a decode under 82 ms, the band's lowest 12 %, where 105 ms becomes 96; `dbts_c1` under 100 ms either way |
+| the next series of the same frame size | the whole last series, at teardown | the link at first open; the decode when reopened from the disk | a reopened `dbts_a1`: about 38–53 ms off a 0.45–0.63 s decode-bound fill, and only if the decoders outlived the series | no: under 100 ms, and a hand-back across series is more code |
 
 So in theory one gesture could show it: scrolling a `dbts_b1`-sized series (17 MB frames, a window of 15) past its
-window, over frames already on the device, on a phone. There reuse would raise the scroll by about 9 % (12.4 ms of
-151 a decoder at the slow end), and a reader would notice only if that carried the scroll over 25 slices a second;
-the predicted band is 20–28 and reuse crosses the line in about a quarter of it. Every input to that is *theory*: the
+window on a phone, over frames already on the device, or on a first pass where the link brings a frame faster than it
+decodes, from about 430 Mbit/s (25 frames of 2.15 MB a second, *derived*): the p90 of a phone's Wi-Fi tests and of
+US cellular in `link-conditions.md`, Ookla's multi-stream tests, faster than the 27–85 Mbit/s of one stream that page also
+gives. There reuse would raise the scroll by about 9 % (12.4 ms of 146–151 a decoder at the slow end), and a reader
+would notice only if that carried the scroll over 25 slices a second; the predicted band is 20–29 and reuse crosses
+the line in about a quarter of it (22.9–25, 26 %, on either gesture; *derived*). Every input to that is *theory*: the
 phone's decode is predicted, its fresh-buffer share assumed. On the three smaller fixtures nothing a reader does shows
 it. Apart from what a reader sees: where frames are let go, reuse saves the phone about a tenth of its decoding work
 (battery), and keeps a scroll's memory at the window and one frame a decoder, where today the let-go frames wait for
@@ -771,13 +780,15 @@ pre-registered and not run; this page does not answer it.
   allocates otherwise. The budget decides how many buffers exist: the store's frames, plus at most one a decoder,
   which is what a decoder holds while it decodes today. About fifteen lines over `frame-buffer.js`, `decoder.js`,
   `store.js` and `view-worker.js`, and three tests (a let-go buffer is reused, a size mismatch allocates, the frame
-  last painted is never handed back), each mutated. HTJ2K and dav1d only: WebCodecs' read takes no `frameBuffer`,
-  and the lab's `pixels: "shared"` branch would need (c)'s table and is left alone.
+  last painted is never handed back), each mutated. WebCodecs' read takes no `frameBuffer` but a fresh `new ArrayBuffer(size)` for `copyTo`
+  (`client/decode/av1-webcodecs.js:169`), which takes any buffer of the size, so the spare serves it too, on the route a
+  phone takes first for AV1; the lab's `pixels: "shared"` branch would need (c)'s table and is left alone.
 * **What stops a buffer being written while it is used.** A transfer detaches the sender's buffer, so once handed
   back, the view worker can no longer read it: a stale read finds the buffer empty and the upload fails; it never paints
   another frame's pixels. The paint uploads synchronously before its first `await` (`client/paint/paint-worker.js:243-262`),
-  and the texture keeps the picture, so a frame painted and then let go is safe to hand back; the rule is only never
-  the frame on screen. The exactness check runs in the decoder before the post (`decoder.js:65-67`), on a buffer
+  and the texture keeps the picture, so a frame painted and then let go is safe to hand back; the rule is never
+  the frame on screen, nor one queued for its first paint before the GL context is ready
+  (`client/view/view-worker.js:50`, `gl.promise.then(draw)`). The exactness check runs in the decoder before the post (`decoder.js:65-67`), on a buffer
   the decoder alone holds. Nothing decoded goes to disk: the cache keeps coded bytes (`client/transport/cache.js`).
 * **When the budget shrinks** (it follows the device once the owner's rule is built), the store lets several frames go
   at once; each decoder keeps one and the rest go to the collector, as every let-go frame does today. Reuse never
@@ -791,27 +802,34 @@ pre-registered and not run; this page does not answer it.
 ### Verdict, and what would reopen it
 
 **No change proposed** (*theory*, scope: the four fixtures, the 256 MiB window, the phone's predicted decode, the
-runner's ratio). By the brief's rule, a gain a reader would not see in a common gesture earns no change, and none is
-shown: the opening fill, every scroll inside the window, every first pass and every jump are untouched, and the one
-decode-bound scroll on `dbts_b1` crosses 25 slices a second only in part of a predicted band. **The ring of frame slots
+runner's ratio, `link-conditions.md`'s multi-stream rates). By the brief's rule, no change is proposed for a gain a
+reader would not see in a common gesture; if one is seen, the page names the one cheapest cell on a phone and builds
+nothing. The opening fill, every scroll inside the window and every first pass below about 430 Mbit/s are untouched,
+and a jump only at the band's lowest edge. A first pass through a `dbts_b1`-sized series is a common gesture, and from
+about 430 Mbit/s (a little more than the fastest tenth of a phone's Wi-Fi tests worldwide, and of US cellular) it is decode-bound like the scroll over frames already here:
+there a reader could see the gain, but only if the decode falls in a quarter of a predicted band. So one gain may be
+seen in a common gesture, on the largest frames and the fastest links, by theory; the rule's answer is the cell below,
+not a change. **The ring of frame slots
 is closed**: (b) and (c) are out by the owner's rule, and the hand-back above is the form reuse would take.
 
 *What would reopen it*, one cell on a phone, not queued here (nothing in this queue runs on a phone): PR 931's two
 worker arms, `copy-out` and `copy-kept` (`claude/copies-socket-to-screen:lab/copies-socket-to-screen/`, at `922998be9`), at
-`dbts_b1`'s 17 MB frame in the phone's Chrome, beside the cached `dbts_b1` decode the phone protocol already times.
+`dbts_b1`'s 17 MB frame in Chrome on Android (Chromium, the engine §1 traces; an iPhone's Chrome is WebKit, untraced), beside the cached `dbts_b1` decode the phone protocol already times.
 If the fresh buffer is over a tenth of that decode and the decode puts the scroll within a tenth of 25 slices a
-second, a fix row for the hand-back follows; otherwise this stays closed.
+second, a fix row for the hand-back follows; otherwise this stays closed. The first pass changes nothing in the cell: the
+same decode decides it, and the link's share comes from `link-conditions.md`.
 
 **In plain words, for the owner.** Every time the phone decodes a picture it asks for brand-new memory, and on the
 test machine that costs about an eighth of the decoding. Reusing the memory of a picture already thrown away would
 save it, but only when a picture is thrown away, and in most of what a reader does none is: a series that fits in
-memory is opened and kept whole, and while pictures arrive over the network the network, not the decoding, sets the
-pace. The one place it could matter is scrolling back and forth through a very large tomosynthesis series, whose
-pictures are 17 MB each, on a phone, after it is already on the device: there the scroll might run about 9 % faster,
-which a reader would notice only if it is right at the edge of smooth. That rests on predictions, not phone
-measurements, so I propose no change and close the ring of memory slots. If a phone sitting ever has a spare
-minute, one small measurement of that cost on the phone would settle it; the change it would lead to is about fifteen
-lines.
+memory is opened and kept whole, and on most connections the network, not the decoding, sets the pace while pictures
+arrive. The one place it could matter is a very large tomosynthesis series, whose pictures are 17 MB each, scrolled
+on a phone either back and forth once it is on the device or for the first time on a very fast connection (about
+430 Mbit/s and up, roughly the fastest tenth of phone speed tests on Wi-Fi). The first scroll through a series is something every reader
+does, so I had understated it; there the scroll might run about 9 % faster, which a reader would notice only if it
+is right at the edge of smooth. That rests on predictions, not phone measurements, so I still propose no change and
+close the ring of memory slots. One small measurement on an Android phone would settle it; the change it would lead
+to is about fifteen lines.
 
 ## Options, and what each costs
 
