@@ -23,7 +23,7 @@ Finished entries leave; 12-22 text: `git show f09556301:docs/lines/native.md`.
 * **The app in Rust alone** (2026-12-25, `claude/rust-app-trial`, PR 901): `lab/rust-app/`, one Slint window, its own
   lock; on CI's emulator and simulator the 1:1 crop exact, the fitted paint reported
   ([`../native/evidence/rust-app.md`](../native/evidence/rust-app.md)). Owed: the fix's review. The drag
-  (`claude/rust-app-drag`): the back gesture took it, kept, it follows; a flick falls short; owed: review, fix.
+  (`claude/rust-app-drag`): kept from the back gesture, it follows; the runner's wait fixed (`-fix`); owed: reviews, the flick.
 * **Merged 2026-12-24:** the cases only a reconnect serves (#821, [`../native/evidence/reconnect-only-cases.md`](../native/evidence/reconnect-only-cases.md);
   owed: the owner's run of `lab/visit-report/pauses.py` on the deployment's reports); the memory rule that follows the device, a
   design (#820, [`../native/evidence/memory-that-follows-the-device.md`](../native/evidence/memory-that-follows-the-device.md); owed: peak resident memory by part, the phone test of its §5); phones first in the pages (#824).
