@@ -101,6 +101,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | PAGE-WHOLE-ANDROID-TRIAL-REVIEW | 12-26 04:10 | PAGE-WHOLE-ANDROID-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | PAGE-WHOLE-ANDROID-TRIAL-FIX (appended by PAGE-WHOLE-ANDROID-TRIAL-REVIEW, 12-26: B1, the keyed relay refuses the iOS shell's scheme link; M1, the design's line not moved) | 12-26 07:10 | — | `claude/page-whole-android`, commits on PR 966, by `docs/queue/PAGE-WHOLE-ANDROID-TRIAL-REVIEW/findings.md` B1, M1, m1, m2; one macOS run | 12-29 12:00 |
 | PAGE-WHOLE-ANDROID-TRIAL-FIX-REVIEW (appended by PAGE-WHOLE-ANDROID-TRIAL-REVIEW, 12-26) | 12-26 07:10 | PAGE-WHOLE-ANDROID-TRIAL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
+| APP-CLIENT-WITHOUT-WEBTRANSPORT (appended by PAGE-WHOLE-ANDROID-TRIAL-FIX, 12-26: without WebTransport the page takes the WebSocket over the transport file's `app`, so the iOS shell's scheme link draws nothing) | 12-26 08:10 | — | `claude/app-client-without-webtransport` from `claude/release-v0`, a draft PR into it; one macOS run | 12-29 20:00 |
+| APP-CLIENT-WITHOUT-WEBTRANSPORT-REVIEW (appended by PAGE-WHOLE-ANDROID-TRIAL-FIX, 12-26) | 12-26 08:10 | APP-CLIENT-WITHOUT-WEBTRANSPORT done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | PAGE-WHOLE-RETURN-FIX (appended by PAGE-WHOLE-ANDROID-TRIAL, 12-26: after 60 s in the background the relay's QUIC had died while the app was frozen, and the reader's first ask paid the re-dial, 1.5 to 2.1 s against 0.16 to 0.47 s) | 12-26 06:30 | PAGE-WHOLE-IN-BACKGROUND done | `claude/page-whole-android`, a commit on PR 966; the workflow's background visit | 12-29 20:00 |
 | PAGE-WHOLE-RETURN-FIX-REVIEW (appended by PAGE-WHOLE-ANDROID-TRIAL, 12-26) | 12-26 06:30 | PAGE-WHOLE-RETURN-FIX done | blind, §Reviews; not merged | 12-29 23:00 |
 | PAGE-WHOLE-IPHONE-TRIAL (the app-routes session, 12-26: the same app on the iPhone simulator, from the same Rust library) | 12-26 04:10 | PAGE-WHOLE-ANDROID-TRIAL done | `claude/page-whole-iphone` from `claude/page-whole-android`; a CI job on the simulator, the same evidence page; a draft PR into it | 12-29 16:00 |
@@ -11009,6 +11011,27 @@ counts and its UDP-dropped result, linked. m1, m2 as the findings say. The line 
 
 Blind, §Reviews: the macOS run read, its mutant redone or its rows read, the README's line against the page, nothing else
 changed. Ends "ready to merge: branch, commit" or fix rows (a second round, then `blocked` for the owner).
+
+### APP-CLIENT-WITHOUT-WEBTRANSPORT (appended by PAGE-WHOLE-ANDROID-TRIAL-FIX, 2026-12-26)
+
+*Plan.* Found (*measured*, CI 51915220881 at `aaa2e37f0`, `page-whole-android.yml`'s iOS job, rows in
+`docs/app/evidence/page-whole-android/ios-51915220881/` on `claude/page-whole-android`): on the iOS 18.6 and 26.2
+simulators the transport file names `"client": "app"`, but `client/viewer/head.js` picks `ws` wherever `WebTransport`
+is absent and the link names no client (since `e2c770ce7`), so `ws-session` hands `viewer://app/carrier` to
+`new WebSocket` and the page stops before any dial ("The string did not match the expected pattern", 6 of 6 visits,
+the relay's log empty). The lab works round it by naming `client=app` in the page's link (`ios/run.sh` from
+`b8a3152c9`, `ios/lean.sh` already). Decided: the product's page, `head.js` alone. Simplest first: (a) a transport
+file that names `app` is obeyed whatever the browser has (`app` is the app's own link, not a browser's feature);
+(b) only if (a) breaks a case `crafted.mjs` holds, the app shell's transport file is read before the WebTransport test.
+What it removes: the `client=app` the lab's two iOS scripts add. Checked by: a `crafted.mjs` case (no WebTransport,
+the file names `app`: client `app`) failing on the parent, mutated; one macOS run of `LINK=scheme
+lab/viewer-shell/ios/run.sh` without the lab's `client=app`, every frame exact; `docs/CLIENTS.md` §Choosing the
+client's line moved. `scripts/gate.sh` named; CI's gate on the draft PR.
+
+### APP-CLIENT-WITHOUT-WEBTRANSPORT-REVIEW (appended by PAGE-WHOLE-ANDROID-TRIAL-FIX, 2026-12-26)
+
+Blind, §Reviews: the case fails on the parent and on a mutant, the macOS run read, nothing else changed. Ends "ready to
+merge: branch, commit" or fix rows.
 
 ### PAGE-WHOLE-RETURN-FIX (appended by PAGE-WHOLE-ANDROID-TRIAL, 2026-12-26)
 
