@@ -1,0 +1,28 @@
+{
+ "input": 267,
+ "read": 21953330,
+ "w5m": 0,
+ "w1h": 201207,
+ "out": 62243,
+ "requests": 138,
+ "side_requests": 0,
+ "start_load": 44240,
+ "peak_context": 230618,
+ "idle_over_5m": 13,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 7.2462,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-26T17:12:29.993Z",
+ "through": "2026-12-26T19:37:53.660Z",
+ "session_id": "8c403dc2-54df-5b69-b1e4-081e35b3b890",
+ "line": "usage: 138 requests (0 subagent), read 21953k, write 0 5m + 201k 1h, input 267, output 62k, start load 44k, peak context 231k, 0 misses (0 rewritten), 13 waits over 5 min, 0 compactions, ~$7.25 at list price, claude-opus-5-5, through 2026-12-26 19:37 UTC",
+ "branch": "claude/iphone-paint-corrected",
+ "remote_session": "cse_01BSzJmw3vsuFSpQHDB4Agsp",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
