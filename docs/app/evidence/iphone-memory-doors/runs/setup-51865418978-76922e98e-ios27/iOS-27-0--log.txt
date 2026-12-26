@@ -1,0 +1,1 @@
+lab/devices/memory-doors/run.sh: line 13: 14031 Alarm clock: 14         perl -e 'alarm shift; exec @ARGV' "$@"
