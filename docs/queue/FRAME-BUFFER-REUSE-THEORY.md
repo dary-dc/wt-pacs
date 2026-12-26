@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 11:28 UTC
-heartbeat: 2026-12-26 11:35 UTC
+heartbeat: 2026-12-26 11:37 UTC
 by: qhjB2SwV
-outputs: claude/frame-buffer-reuse cae58b929
+outputs: claude/frame-buffer-reuse 20734025a, PR 987
 
 ## Plan
 
@@ -23,3 +23,12 @@ common gesture: close the ring; else one phone cell named, nothing built).
 2026-12-26 11:28 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: `docs/client/evidence/frame-memory-ownership.md` §Reusing a let-go frame's buffer on `claude/frame-buffer-reuse` 20734025a, draft PR 987 into `claude/release-v0`; design.md, design.html and the client line updated (line doc trimmed under 12 288). Theory only; nothing built or run.
+(1) Read (Chromium 141.0.7390.0, WebKit-7626.1.17.10.8, mmap(2)): every buffer over 983 040 bytes is a fresh zeroed mapping in PartitionAlloc, unmapped on free; so the 11.4 % is mostly the kernel's faults and zeroing (split not measured). Reuse removes it only for a frame that replaces one let go; a kept frame needs fresh memory with or without reuse, and a carved ring only moves its faults.
+(2) Per gesture on the four fixtures at 256 MiB (derived on the phone's predicted decode and the runner's ratio): opening fill, scroll in the window, first pass past it, jumps and the next series show nothing; one case could show it: `dbts_b1` scrolled past its 15-frame window over frames on the device, 20-28 -> 22-30 slices/s, crossing IHE's 25 in part of that band.
+(3) Least code: the store hands an evicted frame's buffer back, transferred, to its decoder (one spare each, matched by size), ~15 lines; the transfer excludes (c)'s races; a shrinking budget gives memory back as today.
+Verdict: no change proposed; the ring of frame slots closed (a constant, out by the owner's rule). What would reopen it: PR 931's copy-out/copy-kept arms at `dbts_b1`'s 17 MB frame in a phone's Chrome, with the phone protocol's cached decode; named, not queued (nothing in this queue runs on a phone).
+Gate: --quick --no-browser stops at prerequisites (WASM client not built); docs steps by hand green (links: 3 unresolved, as on the base). CI did not run.
+In plain words: each decoded picture takes brand-new memory, about an eighth of the decoding on the test machine. Reusing a thrown-away picture's memory saves that only when a picture is thrown away, which in most reading never happens, and while pictures arrive over the network the network sets the pace. Only a very large tomosynthesis series scrolled back and forth on a phone might go ~9 % faster, and that rests on predictions, so nothing changes.
+Owner's decision: none.
