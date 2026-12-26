@@ -54,5 +54,14 @@ class Change(unittest.TestCase):
         self.assertAlmostEqual(tr.added_wait([0.0, 0.24, 0.48, 0.72, 1.20, 1.44], 0.50), 0.48 - 0.24)
 
 
+class AfterMove(unittest.TestCase):
+    def test_bytes_count_from_the_migration_not_from_the_change_and_only_inside_each_window(self):
+        events = [(9.9, "sent", 1000), (10.01, "sent", 50), (10.02, "migration", "remote=[::ffff:10.1.0.2]:5"), (10.03, "sent", 100),
+                  (10.06, "validated", ""), (10.07, "pacing", ""), (10.20, "sent", 10), (10.40, "sent", 1)]
+        row = tr.after_move(events, 10.0)
+        self.assertEqual((row["migration_ms"], row["validated_ms"], row["pacing_in_0.3s"]), (20.0, 40.0, 1))
+        self.assertEqual((row["bytes_in_0.1s"], row["bytes_in_0.2s"], row["bytes_in_0.3s"]), (100, 110, 110))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,16 @@
+{"try": "0 E-os", "exit": 0, "frames": 56, "wait_ms": 11.4}
+{"try": "0 D1", "exit": 0, "frames": 56, "wait_ms": 301.5}
+{"try": "1 E-os", "exit": 0, "frames": 56, "wait_ms": 57.7}
+{"try": "1 D1", "exit": 0, "frames": 56, "wait_ms": 290.6}
+{"try": "2 D1", "exit": 0, "frames": 56, "wait_ms": 109.2}
+{"try": "2 E-os", "exit": 0, "frames": 56, "wait_ms": 132.0}
+{"try": "3 E-os", "exit": 0, "frames": 56, "wait_ms": 104.8}
+{"try": "3 D1", "exit": 0, "frames": 56, "wait_ms": 294.1}
+{"try": "4 D1", "exit": 0, "frames": 56, "wait_ms": 99.5}
+{"try": "4 E-os", "exit": 0, "frames": 56, "wait_ms": 179.3}
+{"try": "5 E-os", "exit": 0, "frames": 56, "wait_ms": 180.9}
+{"try": "5 D1", "exit": 0, "frames": 56, "wait_ms": 240.8}
+{"try": "6 E-os", "exit": 0, "frames": 56, "wait_ms": 142.3}
+{"try": "6 D1", "exit": 0, "frames": 56, "wait_ms": 300.9}
+{"try": "7 E-os", "exit": 0, "frames": 56, "wait_ms": 203.9}
+{"try": "7 D1", "exit": 0, "frames": 56, "wait_ms": 223.6}

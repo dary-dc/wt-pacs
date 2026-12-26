@@ -6,6 +6,8 @@ them, the pacer's and the window's blocks, the probes, the validation, and the b
   trace_read.py emulator TRACE TRIES.jsonl   the emulator job: one server log, the tries' windows from tries.jsonl
   trace_read.py namespaces DIR               the namespaces job: DIR/<try>/server-trace.log[.gz] is the cell's log
   trace_read.py waits DIR                    the namespaces job's added waits, as reconnect-after-a-loss.md §8's metric
+  trace_read.py moves DIR                    Wi-Fi's return: each try's server from its migration, and the trace kept
+                                             within -0.5 to +1.5 s of each return (move-after-an-outage.md §4)
 """
 import gzip
 import json
@@ -172,6 +174,32 @@ def added_wait(arrivals, change):
     return max(after, default=float("inf")) - max(before, default=0.0)
 
 
+def after_move(events, change):
+    """From the first migration after `change` (else from `change`): validation, blocks and bytes sent in each window."""
+    t0 = next((t for t, k, _ in events if k == "migration" and t >= change), change)
+    later = [(t - t0, k, v) for t, k, v in events if t >= t0]
+    row = {"migration_ms": round((t0 - change) * 1000, 1) if t0 != change else None,
+           "remote": next((v for _, k, v in later if k == "migration"), None)}
+    row["validated_ms"] = next((round(dt * 1000, 1) for dt, k, _ in later if k == "validated"), None)
+    for kind in ("pacing", "window", "amplification", "pto"):
+        row[f"{kind}_in_0.3s"] = sum(1 for dt, k, _ in later if k == kind and dt <= 0.3)
+    for w in (0.1, 0.2, 0.3):
+        row[f"bytes_in_{w}s"] = sum(v for dt, k, v in later if k == "sent" and dt <= w)
+    return row
+
+
+def moves(directory):
+    for cell in sorted(Path(directory).glob("*/order.tsv")):
+        every = list(lines(cell.parent / "server-trace.log.gz"))
+        with gzip.open(cell.parent / "server-trace-windows.log.gz", "wt") as kept:
+            for n, arm, _, _ in (x.split("\t") for x in open(cell) if x[0].isdigit()):
+                switch = [x.split("\t") for x in open(cell.parent / f"{int(n):02d}-{arm}" / "switch.tsv")]
+                at = next(int(x[1]) / 1e9 for x in switch if x[2].strip() == "wifi_appears")
+                window = [(t, x) for t, x in every if at - 0.5 <= t <= at + 1.5]
+                kept.writelines(x if x.endswith("\n") else x + "\n" for _, x in window)
+                print(json.dumps({"try": f"{n} {arm}", **after_move(list(connection_events(window)), at)}))
+
+
 def change_at(switch_lines):
     """The monotonic second of the switch's first step: both networks down, or Wi-Fi appearing."""
     return next(int(x.split("\t")[0]) / 1e9 for x in switch_lines if x.rstrip().endswith(("both_down", "wifi_appears")))
@@ -191,4 +219,4 @@ def waits(directory):
 
 if __name__ == "__main__":
     {"emulator": lambda: emulator(sys.argv[2], sys.argv[3]), "namespaces": lambda: namespaces(sys.argv[2]),
-     "waits": lambda: waits(sys.argv[2])}[sys.argv[1]]()
+     "waits": lambda: waits(sys.argv[2]), "moves": lambda: moves(sys.argv[2])}[sys.argv[1]]()
