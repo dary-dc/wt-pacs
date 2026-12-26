@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-26 (the app studies gathered on `claude/app-studies-gather`; the two page-kept-whole trials joined on `claude/app-relay-one-endpoint`; the relay's miss forgotten on `claude/relay-miss-remembered`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-26 (the app studies gathered; the page-kept-whole trials joined; the relay's miss forgotten). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -11,13 +11,13 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
 ## In flight
 
 Each page below was reviewed blind to no blocker and is gathered on `claude/app-docs-gather`, a draft PR into
-`claude/release-v0` that replaces the stack of PRs named; the minors each review left are in its findings on the work ledger.
+`claude/release-v0` replacing the PRs named; each review's minors are in its findings on the work ledger.
 **2026-12-26, `claude/app-studies-gather`** (draft PR 990 into `claude/app-docs-gather`): PRs 940, 954, 926, 933, 970, 967,
 971, 944 and 982 at their reviewed commits, minors closed (the PR's body), its review's fixes in. **`claude/app-relay-one-endpoint`**
 (a draft PR into it): PRs 966, 974, 977 and 989 joined, the relay on `native_client`'s endpoint
 ([`../app/evidence/page-whole-android.md`](../app/evidence/page-whole-android.md) §One endpoint); the trials' minors closed.
-Owed: its blind review. **`claude/relay-miss-remembered`** (from it, a draft PR into `claude/app-studies-gather`): the relay's
-QUIC miss forgotten once a dial beside a TCP session is answered (§The miss forgotten); owed: its blind review.
+Owed: its blind review. **`claude/relay-miss-remembered`** (on it): a QUIC miss forgotten once QUIC answers
+(§The miss forgotten). Owed: its review.
 
 * **The ways, from zero; the trials compared; iOS's buffers; every way** (2026-12-23): [`../app/evidence/ways-into-an-app.md`](../app/evidence/ways-into-an-app.md)
   §5, §7 to §9; read, not run; PR 707. Two trials queued from it: the named buffer on iOS 27, and the app's paint under a transparent page.
