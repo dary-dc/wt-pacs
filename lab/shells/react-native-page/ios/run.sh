@@ -39,8 +39,9 @@ sockets() {
 }
 
 round() {
-  local round=$1 dir="$OUT/$1" docs pid
+  local round=$1 dir="$OUT/$1" docs pid start
   mkdir -p "$dir"
+  start="$(mktemp)"
   xcrun simctl uninstall "$DEVICE" "$BUNDLE" || true
   xcrun simctl install "$DEVICE" "$APP"
   sudo timeout 900 tcpdump -i lo0 -n -l -c 20 udp dst port "$SERVER_PORT" >"$dir/packets.txt" 2>"$dir/tcpdump.log" &
@@ -59,7 +60,7 @@ round() {
   xcrun simctl io "$DEVICE" screenshot "$dir/screen.png" >/dev/null 2>&1 || true
   cp "$docs"/*.json "$dir/" 2>/dev/null || true
   xcrun simctl spawn "$DEVICE" log show --last 30m --predicate 'process == "RnPage"' --style compact >"$dir/log.txt" 2>&1 || true
-  find "$HOME/Library/Logs/DiagnosticReports" -name 'RnPage*' -newer "$dir" -exec cp {} "$dir/" \; 2>/dev/null || true
+  find "$HOME/Library/Logs/DiagnosticReports" -name 'RnPage*' -newer "$start" -exec cp {} "$dir/" \; 2>/dev/null || true
   xcrun simctl terminate "$DEVICE" "$BUNDLE" || true
   echo "round $round: $(ls "$dir" | tr '\n' ' ')"
 }

@@ -1,8 +1,7 @@
 // The page's View role on React Native's runtime: the canvas, the WebGPU device, the view worker started on a worker
 // runtime, then the visit: fill, step, play, each run's rows written for the runner. docs/app/evidence/react-native-runs-the-page.md §10
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { PixelRatio, StyleSheet, View } from "react-native";
-import { Canvas } from "react-native-webgpu";
 import { getCurrentThreadId } from "react-native-worklets";
 import { createCore } from "rn-page-core";
 import { now } from "../../../client/view/clock.js";
@@ -118,10 +117,17 @@ function mark(core, stage) {
 
 export default function App() {
   const ref = useRef(null);
+  const [core] = useState(createCore);
+  const [webgpu, setWebgpu] = useState(null);
   useEffect(() => {
+    mark(core, "native object made");
+    mark(core, "loading react-native-webgpu");
+    setWebgpu(require("react-native-webgpu"));
+    mark(core, "react-native-webgpu installed");
+  }, [core]);
+  useEffect(() => {
+    if (!webgpu) return;
     (async () => {
-      const core = createCore();
-      mark(core, "native object made");
       const adapter = await navigator.gpu.requestAdapter();
       mark(core, "adapter");
       const device = await adapter.requestDevice();
@@ -139,10 +145,11 @@ export default function App() {
       await runAll(core, { device, context, format: navigator.gpu.getPreferredCanvasFormat(), renderer, usage });
     })().catch((e) => {
       console.log(`rn-page: ${e?.stack ?? e}`);
-      createCore().write("done.json", JSON.stringify({ error: String(e?.message ?? e) }));
+      core.write("done.json", JSON.stringify({ error: String(e?.message ?? e) }));
     });
-  }, []);
+  }, [core, webgpu]);
   const side = SIDE / PixelRatio.get();
+  const Canvas = webgpu?.Canvas ?? View;
   return (
     <View style={styles.screen}>
       <Canvas ref={ref} style={{ width: side, height: side }} />

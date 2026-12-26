@@ -296,7 +296,9 @@ emulator or a simulator is a phone's.
 *Written and pushed before the first counted run; the run that follows cites this commit.* The app is
 [`lab/shells/react-native-page/`](../../../lab/shells/react-native-page/): React Native 0.89.1 (Hermes from
 `hermes-compiler` 260318099.0.9), `react-native-worklets` 0.15.0 in Bundle Mode, Nitro 0.37.2, `react-native-webgpu`
-0.5.17 (Dawn); no web view, no Expo. It takes `client/`'s JavaScript as the release has it (`claude/release-v0`
+0.30.0 (Dawn); no web view, no Expo. (*Corrected* 2026-12-26 22:05 UTC, before any counted run: the first builds took
+`react-native-webgpu` 0.5.17 by mistake, a July release, read from the `react-native-wgpu` shim's version; on React Native
+0.89.1 it ended the app's process at its first `requestAdapter`, on both systems.) It takes `client/`'s JavaScript as the release has it (`claude/release-v0`
 `2c2fc1849`, checked out over the branch's by the workflow) and runs it on **one worker runtime**:
 `view/view-worker.js` and what it imports (`controller.js`, `store.js`, `clock.js`, `depth-cut.js`,
 `transport/consumer.js`, `paint/voi.js`). **Written anew** for the trial: the worker's scope (`view-scope.js`: the
