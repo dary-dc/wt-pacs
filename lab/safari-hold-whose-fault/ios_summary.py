@@ -7,13 +7,12 @@ from pathlib import Path
 
 import summary
 
-SHOWN_BY_S = 12
 NEAR = summary.NEAR_LEVELS
 LIT_SHARE = 0.05
 
 
 def shot_time(path):
-    return float(re.match(r"shot-\d+-([\d.]+)\.png", path.name).group(1))
+    return float(re.match(r"shot-\w+-([\d.]+)\.png", path.name).group(1))
 
 
 def colour_on_screen(png):
@@ -39,19 +38,24 @@ def right_half_moved(a, b):
     return sum(1 for y, x in points if max(abs(ra[y][x + k] - rb[y][x + k]) for k in range(3)) > 16) / len(points)
 
 
-def reading(arm, shots, log_text):
-    """One round. shots: [(seconds from the URL's opening, png bytes)] in order."""
+def reading(arm, shots, log_text, page=None):
+    """One round. shots: [(seconds from the URL's opening, png bytes)] in order; page: the smallest page's own log."""
     r = {"logged": "FlushContextSync" in log_text or "became unresponsive" in log_text}
     if arm == "smallest":
-        seen = [(t, colour_on_screen(p)) for t, p in shots]
-        r["colours"] = [c for _, c in seen]
-        r["shown"] = seen[-1][1] == 7
-        r["prompt"] = any(c == 7 for t, c in seen if t <= SHOWN_BY_S) and r["shown"]
+        r["colours"] = [colour_on_screen(p) for _, p in shots]
+        r["shown"] = r["colours"][-1] == 7
+        if page:
+            got = {e["step"]: e["at"] - page["startedAt"] for e in page["events"] if e.get("kind") == "cleared"}
+            r["delays"] = [got[i] - summary.sent_at(i) if i in got else None for i in range(8)]
+        delays = r.get("delays") or [None]
+        late = page is not None and any(d is None or d > summary.LATE_MS for d in delays)
+        r["prompt"] = page is not None and not late and all(d <= summary.PROMPT_MS for d in delays) and r["shown"]
+        r["held"] = r["logged"] or late
     else:
-        early, late = shots[1:3], shots[-2:]
+        early, late = shots[:2], shots[-2:]
         r["moved"] = [round(right_half_moved(early[0][1], early[1][1]), 4), round(right_half_moved(late[0][1], late[1][1]), 4)]
         r["prompt"] = all(m > summary.MOVED_SHARE for m in r["moved"])
-    r["held"] = r["logged"]
+        r["held"] = r["logged"]
     return r
 
 
@@ -63,7 +67,9 @@ def main():
             arm = d.name.rsplit("-", 1)[0]
             shots = [(shot_time(p), p.read_bytes()) for p in sorted(d.glob("shot-*.png"))]
             try:
-                r = reading(arm, shots, (d / "log.txt").read_text(errors="replace"))
+                page_file = d / "page.json"
+                page = json.loads(page_file.read_text()) if page_file.exists() and page_file.read_text().strip() else None
+                r = reading(arm, shots, (d / "log.txt").read_text(errors="replace"), page)
             except Exception as e:  # a round that cannot be read is void, named
                 r = {"void": str(e)[:200]}
             by_arm.setdefault(arm, []).append(r)

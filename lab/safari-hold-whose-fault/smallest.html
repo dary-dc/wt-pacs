@@ -23,5 +23,8 @@ globalThis.run = () => {
   for (let i = 1; i <= 7; i++) setTimeout(() => worker.postMessage({ step: i }), 1000 + (i - 1) * 500);
 };
 document.getElementById("run").onclick = () => globalThis.run();
-if (new URLSearchParams(location.search).has("auto")) setTimeout(globalThis.run, 3000);
+const search = new URLSearchParams(location.search);
+// With ?auto, the events reach the static server's request log 25 s after the first step: ios.sh reads them there.
+const report = () => fetch(`./report?round=${search.get("round")}&events=${encodeURIComponent(JSON.stringify(log))}`).catch(() => {});
+if (search.has("auto")) setTimeout(() => (globalThis.run(), setTimeout(report, 25000)), 3000);
 </script>
