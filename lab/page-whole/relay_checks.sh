@@ -35,6 +35,13 @@ relay() {
   URL=$(sed -n 's/^ws_url=//p' "$T/$name.out")
 }
 
+# fill.mjs's one line, or {} when it printed none; its exit is the check's to judge.
+fill() {
+  local got
+  got=$(node lab/page-whole/fill.mjs "$@") || true
+  echo "${got:-"{}"}"
+}
+
 row() {
   echo "{\"check\": \"$1\", \"pass\": $2, \"got\": $3}" | tee -a "$OUT/relay-checks.jsonl"
   [[ $2 == true ]] || failed=1
@@ -54,7 +61,7 @@ for door in "none $base" "wrong ${base}?key=0" "right $URL"; do
   row "key-$1" "$([[ $got == "$want" ]] && echo true || echo false)" "\"$got\""
 done
 
-quic=$(node lab/page-whole/fill.mjs "$URL" $FRAMES 40 || echo '{}')
+quic=$(fill "$URL" $FRAMES 40)
 # Past quinn's 30 s idle timeout, the server's and the relay's: the session holds only if one side pings.
 row quiet-session-held "$(grep -q '"again_ms"' <<<"$quic" && echo true || echo false)" "$quic"
 row fill-over-quic "$(grep -q "\"frames\":$FRAMES" <<<"$quic" && ! grep -q 'over TCP' "$OUT/relay-pinned.log" && echo true || echo false)" "$quic"
@@ -63,7 +70,7 @@ sha=$(python3 -I -c 'import json, sys; print(json.loads(sys.argv[1]).get("sha256
 iptables -I "${RULE[@]}"
 relay dropped --cert-sha256 "$CERT_HASH"
 for n in 1 2; do
-  got=$(node lab/page-whole/fill.mjs "$URL" $FRAMES || echo '{}')
+  got=$(fill "$URL" $FRAMES)
   first=$(python3 -I -c 'import json, sys; print(json.loads(sys.argv[1]).get("first_ms", 99999))' "$got")
   # The first dial waits out the deadline; the second is remembered and goes straight to TCP.
   bound=$([[ $n == 1 ]] && echo 3000 || echo 900)
@@ -74,7 +81,7 @@ row udp-dropped-asked-once "$([[ $asked == 1 ]] && echo true || echo false)" "$a
 iptables -D "${RULE[@]}"
 
 relay roots
-got=$(node lab/page-whole/fill.mjs "$URL" $FRAMES || true)
+got=$(fill "$URL" $FRAMES)
 refused=$(grep -c 'UnknownIssuer' "$OUT/relay-roots.log" || true)
 row roots-refuse-the-lab-certificate "$([[ $got != *sha256* && $refused -ge 1 ]] && echo true || echo false)" "$got"
 exit $failed

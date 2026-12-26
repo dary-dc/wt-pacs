@@ -41,7 +41,7 @@ serve() {
   cp "$metadata" "$SITE/series/metadata"
   local client=ws url="$(sed -n 's/^ws_url=//p' "$out/relay.out")" wt_host=${SERVER_HOST:-127.0.0.1}
   case "${LINK:-ws}" in
-    scheme) client=app url=viewer://app/carrier ;;
+    scheme) client=app url="viewer://app/carrier?${url#*\?}" ;;
     port) client=app url=port: ;;
     fallback) client=ts url="wss://$wt_host:$SERVER_PORT/" ;;
   esac

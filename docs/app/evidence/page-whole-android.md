@@ -113,7 +113,7 @@ interleaved on that runner; none is a phone's time.
 
 | visit | 3 rounds | what shows it |
 | --- | --- | --- |
-| fill (the page's check) | 56 of 56 exact, 3 of 3 | the check's `received` and `exact`; the relay's log: QUIC only |
+| fill (the page's check) | 56 of 56 exact, 3 of 3 | the check's `received` and `exact`; the relay's log's last 40 lines (all `run.sh` keeps) hold no `no QUIC answer`; no session's `opened` line is among them, so QUIC rests on that absence |
 | on demand (the check's on-demand steps) | 3 of 3 asked, 3 exact, 3 of 3 | the same |
 | doors, from `adb shell` (uid 2000) while the page is open | **403** at both doors, 3 of 3: the page and the transport file with no cookie or a wrong one, the relay's upgrade with no key or a wrong one | the app's two listening ports found by its uid (10216) in `/proc/net/tcp`; the page itself loaded and filled, so the web view sent the cookie on the load, the module imports, the workers and the fetches |
 | UDP dropped, on demand | exact, 3 of 3; the relay's log: `no QUIC answer in 1s`, then the server's WebSocket | |
