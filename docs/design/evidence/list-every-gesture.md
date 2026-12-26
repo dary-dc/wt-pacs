@@ -322,7 +322,7 @@ built by others but for new only's page key and the cells below.
 Chromium, the TS client, one 4-core cloud container, the userspace relay at 20 Mbit/s each way, no loss, links r40 and r150
 (round trips 40 and 150 ms). Fixture `dbts_b1`: 50 padded frames of 2.08–2.20 MB, Tf about 0.86 s at 20 Mbit/s, so the
 round trip is 0.05 Tf (r40) and 0.17 Tf (r150): §7's short round trip at two values; the 4 Tf case needs small frames and
-is not run (it is §2's model only). Every gesture starts 3 s after the opening fill, frames 0–15 held.
+is not run (it is §2's model only). Every gesture starts 3 s after the opening fill, frames 0–14 held (the uncounted pilot, `rows/gestures-pilot.jsonl`, 9 visits).
 
 **Arms** (page key; server):
 * **S**, what ships as built: today's asks at depth 4; the server with no lever.
@@ -346,7 +346,9 @@ is not run (it is §2's model only). Every gesture starts 3 s after the opening 
 1. `ARMS=S,A4,W,LA,N CELLS=RUN,FLICK,JUMPS LINKS=r40,r150 RUNS=4 STEP_MS=15000` → `rows/gestures.jsonl`.
 2. `ARMS=S,W,LA CELLS=NORMAL,TURN LINKS=r40,r150 RUNS=4` → `rows/gestures-normal.jsonl`.
 3. `ARMS=S,W CELLS=FLICK LINKS=r40,r40-thin RUNS=4` → `rows/gestures-thin.jsonl`; `r40-thin` is r40 with 256 kbit/s up.
-4. `WS=1 ARMS=S,W CELLS=RUN,JUMPS LINKS=r40,r150 RUNS=1` → `rows/gestures-ws.jsonl`: the WebSocket client, for behaviour.
+4. *Withdrawn before any counted row, 2026-12-26:* the WebSocket set. The rig's page on `client=ws` with the server under
+   `--websocket` and the relay on TCP reached no session in a 60 s pilot; the cause was not found in the row, and the rig
+   keeps no WebSocket mode. Owed (§11).
 
 **Measures.** The stop's wait (the last step's, from its input to its frame shown; for JUMPS each step); bytes up (the
 page's messages, `telemetry.sent`); on the thin link also the relay's client→server tally; **frames for nothing**: frames
@@ -363,7 +365,7 @@ relay's lateness rule) is kept and reported, not counted; a step not shown in `S
    in some visit of RUN, FLICK or TURN (§4). *Refuted* by LA under 0.90 × W on any cell's median, or by no LA visit over
    W's median + 3 Tf.
 4. Thin upstream: W's page bytes up during FLICK under 80 kbit/s; W's stop wait on r40-thin not over 1.10 × W on r40.
-5. WebSocket: W at or ahead of S on RUN and JUMPS at both links (behaviour, one round, no ratio claimed).
+5. WebSocket: withdrawn with set 4.
 
 **Not run here, named.** §7 cell 3 (a begun frame raised, not raised, finished): the server has no lever to keep a begun
 frame's rank or to finish it, and building two is a server change of its own (appended as its own row). The 4 Tf round

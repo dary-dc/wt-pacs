@@ -33,8 +33,6 @@ const LINKS = {
 const WINDOW = JSON.parse(env.WINDOW || '{"r40": 162500, "r150": 1750000}');
 const opts = (o) => `&opts=${encodeURIComponent(JSON.stringify(o))}`;
 const UNITS = (env.ARMS || "A,C").split(",");
-// WS=1: every arm on the WebSocket client, its server under `--websocket`, the relay carrying TCP only.
-const WS = Boolean(env.WS);
 const STEP_MS = Number(env.STEP_MS || 60000);
 const { order } = await import(path.join(BASE, "lab/order.mjs"));
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -128,7 +126,7 @@ const servers = Object.entries(SERVERS).filter(([key]) => KEYS.has(key)).map(([k
   writeFileSync(serverLog(key), "");
   const lever = LEVERS[key] ?? (key ? ["--send-window-bytes", String(WINDOW[key])] : []);
   return run("taskset", ["-c", CPU, path.join(BASE, "target/release/series-server"), "--port", String(port), "--series", path.join(DIR, "series.sbnd"),
-    "--cert-pem", path.join(BASE, "server/dev-cert/cert.pem"), "--key-pem", path.join(BASE, "server/dev-cert/key.pem"), ...lever, ...(WS ? ["--websocket"] : [])], BASE, serverLog(key), { RUST_LOG: "info,series_server::transport::link=debug" });
+    "--cert-pem", path.join(BASE, "server/dev-cert/cert.pem"), "--key-pem", path.join(BASE, "server/dev-cert/key.pem"), ...lever], BASE, serverLog(key), { RUST_LOG: "info,series_server::transport::link=debug" });
 });
 const host = run("taskset", ["-c", CPU, "python3", "server/dev-server.py", "--port", "8765", "--metadata", path.join(DIR, "metadata.json"),
   "--transport", path.join(RUN, "transport.json")], BASE, path.join(RUN, "host.log"));
@@ -234,7 +232,7 @@ async function visit(arm, link, cell) {
   const log = serverLog(key);
   const dropLog = path.join(RUN, "drops.log"), queueLog = path.join(RUN, "queue.log");
   const relay = run("taskset", ["-c", RELAY_CPU, "python3", path.join(BASE, "lab/scripts/link_impair.py"), "--self-timing", "--drop-log", dropLog,
-    ...(env.QUEUED ? ["--queue-log", queueLog] : []), ...(WS ? ["--tcp", `5433:${SERVERS[key]}`] : ["--udp", `5433:${SERVERS[key]}`]), "--tcp", "9700:8765", ...LINKS[link]], BASE);
+    ...(env.QUEUED ? ["--queue-log", queueLog] : []), "--udp", `5433:${SERVERS[key]}`, "--tcp", "9700:8765", ...LINKS[link]], BASE);
   let tally = "";
   relay.stdout.on("data", (d) => (tally += d));
   relay.stderr.on("data", (d) => (tally += d));
@@ -243,15 +241,15 @@ async function visit(arm, link, cell) {
   const logFrom = readFileSync(log, "utf8").length;
   const browser = await chromium.launch();
   const lever = LEVERS[key] ?? [];
-  const row = { arm, link, cell, ws: WS, fixture: env.FIXTURE || "dbts_b1", frames: N, opts: lab, sendWindow: WINDOW[key] ?? null, skipsOpen: lever.includes("--want-skips-open"), congestion: lever.includes("bbr-bound") ? "bbr-bound" : "bbr", underCwnd: lever.includes("--begin-under-cwnd"), gestures: c.path };
+  const row = { arm, link, cell, fixture: env.FIXTURE || "dbts_b1", frames: N, opts: lab, sendWindow: WINDOW[key] ?? null, skipsOpen: lever.includes("--want-skips-open"), congestion: lever.includes("bbr-bound") ? "bbr-bound" : "bbr", underCwnd: lever.includes("--begin-under-cwnd"), gestures: c.path };
   try {
-    const page = await browser.newPage({ viewport: { width: 1024, height: 768 }, ignoreHTTPSErrors: WS });
+    const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
     // CONSOLE=path keeps the page's console, a visit after another, for a debug visit; no counted row needs it.
     if (env.CONSOLE) page.on("console", (m) => appendFileSync(env.CONSOLE, `${new Date().toISOString()} ${arm} ${m.text()}\n`));
     await page.addInitScript(watch);
     page.on("worker", (w) => HANDS_ON.test(w.url()) && w.evaluate(LANDED).catch(() => {}));
     // `opts` on every arm, `{}` included, so every arm pays the lab levers' load: docs/design/evidence/list-with-a-bound.md §9.
-    await page.goto(`http://127.0.0.1:9700/?view=worker${WS ? "&client=ws" : ""}${opts(lab)}`, { waitUntil: "commit" });
+    await page.goto(`http://127.0.0.1:9700/?view=worker${opts(lab)}`, { waitUntil: "commit" });
     const started = await page.waitForFunction((fromFirst) => {
       const e = globalThis.__events ?? [];
       const bad = e.find((x) => x.type === "failed");
