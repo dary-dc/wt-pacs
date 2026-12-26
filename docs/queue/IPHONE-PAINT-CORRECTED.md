@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 17:13 UTC
-heartbeat: 2026-12-26 17:52 UTC
+heartbeat: 2026-12-26 18:11 UTC
 by: HDB4Agsp
 outputs: claude/iphone-paint-corrected 583a5a434
 
 ## Resume
 
+2026-12-26 18:11 UTC: 583a5a434: counted run 51984312184 still in visits (~30 min in); waiting
 2026-12-26 17:52 UTC: 583a5a434: counted run 51984312184 in its visits step; waiting. Next: §3 results from artifact iphone-paint-ios, rows committed under docs/app/evidence/page-paint-on-iphone/, PR, done
 2026-12-26 17:42 UTC: 583a5a434: counted run 51984312184 started (51983094253 stopped before any visit: app-session.js not built in 796's tree, patch drops the copy). Gate lab,native green here (product part needs the WASM pkg, not buildable here). Next: §3 results, PR, done
 2026-12-26 17:32 UTC: d2dc587e8: counted run 51983094253 started (setup run failed at macOS server build, fixed). Pages corrected, line doc updated. Next: §3 results from the run's artifact, gate (WASM pkg missing in container), draft PR into claude/app-docs-gather, ledger done
