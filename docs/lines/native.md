@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-26 (the app's start in the phone's log); 12-25 (the gathers; threads on one frame; the Tauri stall); 12-24 (Tauri built; reconnect-only cases, the memory rule, phones first, Apple devices counted, an app's callbacks), 12-23 (the probe's loopback fix), 12-22 (#615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-26 (the app's start in the log); 12-22 to 12-25 (gathers, Tauri, the probe, phones first, callbacks, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -30,8 +30,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 * **In `claude/release-gather-7`** (2026-12-25, draft PR 854, into the release): #830 with its fix #835, when an app hears a network
   change ([`../native/evidence/network-callback-times.md`](../native/evidence/network-callback-times.md); owed: the phone's run);
   #765, `native-fill` closes on every exit (`client/native/tests/exit.rs`); #817 with #819, the server bound before it serves.
-* **The app's start in the phone's log** (2026-12-26, `claude/callback-app-start-line`, draft PR into the release): phone_net.py's
-  logcat from the buffer's oldest line, so a switch is not voided for an app started before the log; review next.
+* **`claude/callback-app-start-line`** (12-26, into the release): the phone's log holds the app's start; review next.
 
 * **A frame cut by the app link's loss** (2026-12-24, `claude/truncated-frame-owed`, draft PR into `claude/release-v0`):
   the contract's `aCutIsTheSessionsLossOnlyAtItsEnd` and a downloader test; the trial's app carrier fixed on
