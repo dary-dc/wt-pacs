@@ -4,6 +4,16 @@ heartbeat: 2026-12-26 14:16 UTC
 by: hRuxYRPx
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: blind review of PR 994 (`claude/release-gather-12` at `e26bc7383`), no merge, no new run.
+1. Each `--no-ff` merge: its second parent is the commit the brief (or the PR's last review) names; diff the merge against that parent, restricted to the PR's own files, to find every non-PR change.
+2. Each conflict resolution read: no default and no result changed; the named resolutions (921 recycle, 924 answerAll, 890 JUMP, 922 lab lever, §Open 7) checked.
+3. Left out: 979 reverted to nothing; 986, 987, 959, clean-ups-of-three absent; 917 after `bbac7615d` absent; 924/985/988 reviews passed before the start.
+4. Non-merge commits read whole (line docs, main.rs test fix, minors).
+5. Tests: cargo test both builds, client tests, comment budget, line-doc size; one PR's test mutated; CI run 51956887690 read on `e26bc7383`.
+Ends "ready to merge: branch, commit" or fix rows.
+
 ## Resume
 
 2026-12-26 14:16 UTC: claimed. Next: the brief.
