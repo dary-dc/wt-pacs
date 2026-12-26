@@ -26,8 +26,9 @@ serve_series() {
   local name=$1 sbnd=$2 port=$3 bin=${4:-$ROOT/target/release/series-server}
   [[ ! -f $OUT/host/$name.out ]] || cat "$OUT/host/$name.out" >>"$OUT/host/$name.ended.out"
   SERVED_BY[$name]=$bin
+  echo "# process ${STEM:-start} $(date +%s%3N)" >"$OUT/host/$name.out"
   NO_COLOR=1 RUST_LOG=quinn_proto::endpoint=debug "$bin" --port "$port" --series "$sbnd" --raw-quic --cert-pem "$OUT/host/cert.pem" \
-    --key-pem "$OUT/host/key.pem" >"$OUT/host/$name.out" 2>>"$OUT/host/$name.log" &
+    --key-pem "$OUT/host/key.pem" >>"$OUT/host/$name.out" 2>>"$OUT/host/$name.log" &
   SERVED[$name]=$!
   until grep -q '^cert_sha256=' "$OUT/host/$name.out"; do kill -0 "${SERVED[$name]}" || { cat "$OUT/host/$name.log"; exit 1; }; sleep 0.2; done
 }
@@ -93,11 +94,12 @@ visit() {
   local round=$1 name=$2 page=$3 before back change=null start=$(date +%s)
   shift 3
   local stem="$LABEL-$round-$name"
+  STEM=$stem
   adb shell svc wifi enable
   adb shell am force-stop "$PKG"
   local by="$ROOT/target/release/series-server"
   [[ $name != unkeyed-* ]] || by=${UNKEYED:?}
-  if [[ ${SERVED_BY[view]} != "$by" ]]; then
+  if [[ -n ${VISITS:-} || ${SERVED_BY[view]} != "$by" ]]; then
     kill -TERM "${SERVED[view]}" && wait "${SERVED[view]}" || true
     serve_series view "$VIEW" "$VIEW_PORT" "$by"
   fi
@@ -114,13 +116,15 @@ visit() {
     adb shell svc wifi disable
     sleep 3
     change=$(printf '{"filling": %s, "wifiOffMs": %s, "before": "%s", "after": "%s"}' "$filling" "$off" "$was" "$(default_network)")
-  elif [[ $name == ended || $name == dead-ask || $name == restarted || $name == killed || $name == unkeyed-* ]]; then
-    local filling at
+  elif [[ $name == ended || $name == dead-ask || $name == restarted || $name == killed* || $name == unkeyed-* ]]; then
+    local filling at up
     filling=$(wait_for filling 240 0.2)
     at=$(adb shell date +%s%3N | tr -d '\r')
-    kill "-$([[ $name == *killed ]] && echo KILL || echo TERM)" "${SERVED[view]}" && wait "${SERVED[view]}" || true
-    serve_series view "$VIEW" "$VIEW_PORT" "${SERVED_BY[view]}"
-    change=$(printf '{"filling": %s, "serverEndMs": %s}' "$filling" "$at")
+    kill "-$([[ $name == *killed* ]] && echo KILL || echo TERM)" "${SERVED[view]}" && wait "${SERVED[view]}" || true
+    [[ $name != *-gap ]] || sleep 2
+    STEM="$stem restarted" serve_series view "$VIEW" "$VIEW_PORT" "${SERVED_BY[view]}"
+    up=$(adb shell date +%s%3N | tr -d '\r')
+    change=$(printf '{"filling": %s, "serverEndMs": %s, "serverUpMs": %s}' "$filling" "$at" "$up")
   fi
   before=$(wait_for before 420)
   [[ $change != *wifiOffMs* ]] || adb shell svc wifi enable

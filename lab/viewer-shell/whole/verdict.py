@@ -143,22 +143,23 @@ def server_end(row):
 
 # The idle timeout a session with nothing heard waits out, less its margin: a restart arm holding this long was not reset.
 HELD_MS = 25000
-RESTARTS = ("restarted", "killed", "unkeyed-restarted", "unkeyed-killed")
+RESTARTS = ("restarted", "killed", "killed-gap", "unkeyed-restarted", "unkeyed-killed")
 
 
 def restart(row):
-    """How long the view's session outlived its server's end, and whether the fill ended whole within 5 s of that end."""
+    """How long the view's session outlived its server's end; ok when it ended within 1 s and the fill whole within 5 s of the new server's start."""
     ch, rec = row.get("change"), row.get("before")
     if not isinstance(ch, dict) or not isinstance(rec, dict):
         return {"error": "no server end or no before"}
     state = rec["native"]["state"]
     end = ch["serverEndMs"] - state["connectedEpochMs"]
+    up = ch.get("serverUpMs", ch["serverEndMs"]) - state["connectedEpochMs"]
     sessions = state.get("sessions") or []
     heard = min((t for t, what in sessions if t > end and what.startswith("view ended")), default=None)
     heard_ms = None if heard is None else round(heard - end)
-    return {"endAtMs": round(end), "heardMs": heard_ms, "fillMs": state["fillMs"], "sessions": sessions,
+    return {"endAtMs": round(end), "upAtMs": round(up), "heardMs": heard_ms, "fillMs": state["fillMs"], "sessions": sessions,
             "failed": state["failed"], "ended": state["ended"],
-            "ok": heard_ms is not None and heard_ms <= 1000 and state["fillMs"] is not None and state["fillMs"] - end <= 5000
+            "ok": heard is not None and heard - up <= 1000 and state["fillMs"] is not None and state["fillMs"] - up <= 5000
                   and not state["failed"] and state["ended"] is None}
 
 
