@@ -797,7 +797,7 @@ decode-bound scroll on `dbts_b1` crosses 25 slices a second only in part of a pr
 is closed**: (b) and (c) are out by the owner's rule, and the hand-back above is the form reuse would take.
 
 *What would reopen it*, one cell on a phone, not queued here (nothing in this queue runs on a phone): PR 931's two
-worker arms, `copy-out` and `copy-kept` (`lab/copies-socket-to-screen/` on `claude/copies-socket-to-screen`), at
+worker arms, `copy-out` and `copy-kept` (`claude/copies-socket-to-screen:lab/copies-socket-to-screen/`, at `922998be9`), at
 `dbts_b1`'s 17 MB frame in the phone's Chrome, beside the cached `dbts_b1` decode the phone protocol already times.
 If the fresh buffer is over a tenth of that decode and the decode puts the scroll within a tenth of 25 slices a
 second, a fix row for the hand-back follows; otherwise this stays closed.
