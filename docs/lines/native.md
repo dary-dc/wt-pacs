@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-26 (the release's viewer over the app's view and its fixes, and while hidden; the paint under the page on Android), 2026-12-23 (the viewer in an app shell, with no socket, and the paint under the page), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-26 (the release's viewer over the app's view and its fixes; the paint under the page on Android), 2026-12-23 (the viewer in an app shell, with no socket, and the paint under the page), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -47,18 +47,16 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   review; a phone's feel (an S23 cell proposed); the product viewer carrying the mode; `Painter::paint` on a BGRA
   painter (found, not fixed: paused path).
 * **The release's viewer over the app's view** (2026-12-25): `claude/under-page-whole` (draft PR 906 into
-  `claude/paint-under-page-android`): every control but telemetry and the strip, no frame or decoder in the page (CI
-  51821556002, [`under-page-whole.md`](../native/evidence/under-page-whole.md)), reviewed. Its fixes, each a
-  draft PR into the one before: the network change (PR 920, CI 51840469224; owed: iOS on a device); a failed ask dials
-  again (PR 947, by reading, CI 51870236459); dials beside the view's loop, each step asking a slice not held (PR 953, CI
-  51941100638, its mutant killed 3 of 3; owed: iOS); a session that fails its first asks is a failed dial (PR 981, by
-  reading, CI 51931034432); a server's restart, QUIC keys from the TLS key and a 1 s keep-alive (PR 956,
-  [`server-restart.md`](../transport/evidence/server-restart.md); the interval, the owner); a server that accepts and
-  closes is dialled once a second (PR 995, CI 51957149569). Joined on
-  `claude/under-page-whole-together`, each visit as alone (CI 51954748487; with 995, CI 51971254189). Owed: iOS; its review.
-  While hidden (2026-12-26, draft PR 1004 into it, CI 51980770255): a view owing frames dials every 31 s with the screen
-  off, and at home until the freeze about 70 s in; one owing nothing does not
-  ([`view-while-hidden.md`](../native/evidence/view-while-hidden.md)). Owed: its fix (no dial while hidden) and review.
+  `claude/paint-under-page-android`): every control but telemetry and the strip ([`under-page-whole.md`](../native/evidence/under-page-whole.md)),
+  reviewed. Its fixes, each a draft
+  PR into the one before: the network change (PR 920; owed: iOS on a device); a failed ask dials again (PR 947, by
+  reading); dials beside the view's loop, each step asking a slice not held (PR 953; owed: iOS); a session that fails
+  its first asks is a failed dial (PR 981, by reading); a server's restart and a 1 s
+  keep-alive (PR 956, [`server-restart.md`](../transport/evidence/server-restart.md); the interval, the owner); a server
+  that accepts and closes is dialled once a second (PR 995). Joined on `claude/under-page-whole-together`, each visit as
+  alone. Owed: iOS; its review. While hidden (draft PR 1004 into it): owing frames, it dials every 31 s, screen off or
+  at home until frozen at about 70 s ([`view-while-hidden.md`](../native/evidence/view-while-hidden.md)). Owed:
+  its fix and review.
 * **The app shell probe** (`lab/devices/app-shell-probe/`, #584 in #601): isolation, a streamed app response and every
   local link timed against the local link study's §5 checks. On an Android 16 emulator in CI, behaviour only (#618,
   [`app-shell-emulator.md`](../native/evidence/app-shell-emulator.md)): the echo now binds `127.0.0.1`; the first two
