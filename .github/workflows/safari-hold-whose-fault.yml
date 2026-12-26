@@ -1,0 +1,60 @@
+# Safari's hold with none of our code in the page, §15's stand-in as the positive control, on two runner images: docs/client/evidence/safari-hold-whose-fault.md.
+# A push to this row's branch alone; no secret; rows leave as an artifact.
+name: safari-hold-whose-fault
+
+on:
+  push:
+    branches: [claude/safari-hold-whose-fault]
+    paths: [lab/safari-hold-whose-fault/**, '!lab/safari-hold-whose-fault/rows/**', .github/workflows/safari-hold-whose-fault.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: safari-hold-whose-fault-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CONTROL_REV: 54f0ec0934d07485491a3f2b6c0b860569c86563
+  THREE_TAG: r188
+
+jobs:
+  pages:
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [macos-26, macos-15]
+    runs-on: ${{ matrix.image }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ env.CONTROL_REV }}
+          path: control
+      - name: The rounds
+        run: |
+          echo "$CONTROL_REV, §15's stand-in" > control/TREE
+          CONTROL="$PWD/control" lab/safari-hold-whose-fault/run.sh --rounds 3 --seed 1226
+      - name: WebKit's build
+        if: always()
+        run: |
+          for f in /Applications/Safari.app/Contents/Info.plist \
+            /System/Library/Frameworks/WebKit.framework/Versions/A/Resources/Info.plist \
+            /Library/Apple/System/Library/StagedFrameworks/Safari/WebKit.framework/Versions/A/Resources/Info.plist; do
+            echo "$f $(defaults read "$f" CFBundleVersion 2>&1)"
+          done >> lab/safari-hold-whose-fault/run/where.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: safari-hold-whose-fault-${{ matrix.image }}
+          path: |
+            lab/safari-hold-whose-fault/run/*.jsonl
+            lab/safari-hold-whose-fault/run/*.txt
+            lab/safari-hold-whose-fault/run/*.log
+            lab/safari-hold-whose-fault/run/*.png
+            lab/safari-hold-whose-fault/run/stacks/*
+          if-no-files-found: warn
