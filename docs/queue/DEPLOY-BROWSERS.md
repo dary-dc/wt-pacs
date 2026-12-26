@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 20:05 UTC
-heartbeat: 2026-12-26 21:39 UTC
+heartbeat: 2026-12-26 21:49 UTC
 by: 4KtQU6md
 outputs: claude/deploy-browsers 9ec918197, draft PR 1033
 
 ## Resume
 
+2026-12-26 21:49 UTC: run 52010402991: desktop Chrome every step both commits; Safari every reader step both, its page check loses WebGL2 both; Firefox every step both but the candidate's beacon unseen by the reader (resource timing added at the tip); Android 5 of 8 pass, 3 fail after a commit switch on one origin (mixed builds from the HTTP cache: stale-client-code.md, the owner's 12-18 decision). Next: iOS (run at 7fa7db2be), Firefox's beacon (run at the tip)
 2026-12-26 21:39 UTC: run 52010402991 (9ec918197): iOS visits failed in the reader (the inspector's outer answer taken for the inner), fixed at the branch tip; desktop and Android of that run still running. Next: iOS from the tip's run, the rest from 52010402991
 2026-12-26 21:27 UTC: draft PR 1033 into claude/release-v0 (CI's gate there; the container lacks wasm-pack, gate not run here). Counted run 52010402991 at 9ec918197 in progress. Next: its rows into page.md, the line doc, done
 2026-12-26 21:21 UTC: run 52007357246: Android 8 of 8 visits pass on both commits (pinned: WebTransport; supplied: the WebSocket, reports kept after a yes); iOS 26.4.1/26.5 inspector reached, reader bug fixed. Counted run: the one at 9ec918197 (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/deploy-browsers). Next: its rows into page.md
