@@ -127,7 +127,7 @@ Protocol at `950087f4f`, pushed before every counted run. Fixtures: the release'
 `claude/app-docs-gather` `aa62b4f8d`) and its images; Android: a series of 160 distinct 1024² frames coded HTJ2K
 lossless with their digests, preset `nearby`, the emulator `android-36` `google_apis` x86_64 on `ubuntu-24.04`, WebView
 133.0.6943.137 (the image's own, older than the Chromium tag read in §1), the relay's phone end a process on the emulator;
-iOS: 80 copies of `client/contract/frames/grey-16`, `series-server` and `dev-server.py` on the Mac, the iOS 26.5
+iOS: 80 copies of `client/contract/frames/grey-16.j2c`, `series-server` and `dev-server.py` on the Mac, the iOS 26.5
 simulator, Xcode 26.6, `macos-26`, the phone end a process on the Mac. Behaviour only; nothing is timed.
 
 **Android** (run 51819730736 at `ac01d9dc7`; rows: [`lab/page-through-our-proxy/rows/android-51819730736`](../../../lab/page-through-our-proxy/rows/android-51819730736/rows.jsonl)), **measured**:

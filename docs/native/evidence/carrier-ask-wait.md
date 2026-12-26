@@ -17,7 +17,7 @@ stack as the carrier (`native-client`), so the extra is in the carrier or its ha
 
 Every ask of `lab/link-total-cost/page.js` (20 a visit, each after 300 ms idle) records its start on the page's clock
 (`performance.timeOrigin + now()`, epoch ms). The shell keeps the latest 4096 stamps of its own hops and of the
-carrier's, each the epoch's microseconds (`Stamps.kt`, `carrier/src/stamps.rs`), and gives them with the visit's
+carrier's, each the epoch's microseconds (`Stamps.kt`, `lab/viewer-shell/android/carrier/src/stamps.rs`), and gives them with the visit's
 result. `lab/link-total-cost/stamps.py` takes, inside each ask's own window, the first stamp of each hop after the hop
 before:
 

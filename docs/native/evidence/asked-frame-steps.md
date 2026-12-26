@@ -25,7 +25,7 @@ next ask's post (the last: its receipt and a pause). `lab/link-total-cost/losses
   the visit's asks. quinn counts no probe timeout: a tail lost and probed shows as lost packets with no loss before
   the tail (*theory*, quinn-proto 0.11.19's `detect_lost_packets`).
 * **The carrier's own socket** (`port`, `shared`, `journal`): its `SO_MEMINFO` drop count carried by each Rust stamp
-  (`carrier/src/stamps.rs`), from the ask written (hop 4) to the frame whole (hop 6).
+  (`lab/viewer-shell/android/carrier/src/stamps.rs`), from the ask written (hop 4) to the frame whole (hop 6).
 * **Every UDP socket on the device**: `/proc/net/udp`'s per-socket `drops`, read every 50 ms (`android.sh`), each
   read timed by a stamp written after it (in the runs here, by the next read's stamp, written before it), classed
   by its addresses and uid: the server's (port 4433), the relay's (the shell's uid), the app's connected to 4433
