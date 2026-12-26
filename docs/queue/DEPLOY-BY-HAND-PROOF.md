@@ -4,6 +4,19 @@ heartbeat: 2026-12-26 20:03 UTC
 by: rSYE4g9T
 outputs: (none yet)
 
+## Plan
+
+Decides whether `deploy/BY-HAND.md` holds for the candidate on hosts unlike the lab's.
+1. Commit check: `1a5f52324` (claude/release-next) holds `f85ee6319` and `50aacdd88` (done, read from git).
+2. `claude/deploy-by-hand-proof` from `claude/release-next`; `by-hand.yml` fires on a push to it; NEW `1a5f52324`, OLD `8d8f81d40`.
+3. Cells: the four present; OLD `f893d7743` (nginx received reports); distro nginx 1.24 with `LISTEN="443 http2"`; one cell with `--congestion bbr`
+   through a new setting; ARM64 nginx 1.28.2 without the HTTP/2 module; one pinned core half filled by a load beside two cores
+   (frames exact, first picture and fill, starvation); an nginx another program manages (site rendered on another machine and handed over,
+   no file under its folder edited, no signal); the log driver and its growth (*derived*).
+4. Step 1 made one read-only block that prints every fact, proved to change nothing by a snapshot before and after.
+5. Read artifacts; raw rows to `docs/queue/DEPLOY-BY-HAND-PROOF/`; correct the page where wrong or silent; draft PR into claude/release-next.
+If the push of the workflow file is refused: blocked, refusal quoted.
+
 ## Resume
 
 2026-12-26 20:03 UTC: claimed. Next: the brief.
