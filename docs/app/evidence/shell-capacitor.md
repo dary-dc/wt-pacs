@@ -190,3 +190,15 @@ the page's `ws_url` (fill fails at the relay's door, 403).
 
 *Raw rows* leave as the workflow's artifact (`.github/workflows/shell-capacitor.yml`, a push to this branch only,
 `contents: read`, no secret) and are committed under `lab/shells/capacitor/rows/`.
+
+*Added 2026-12-26 after the setup runs, before the counted run.* Two setup runs, one round each, not counted:
+51994865487 at `b3716f3d2` (Android only: iOS did not build, Swift refusing `super` in a closure that captures `self`)
+and 51997402003 at `67cd3112d` (both systems), rows in [`setup-51994865487/`](../../../lab/shells/capacitor/rows/setup-51994865487)
+and [`setup-51997402003/`](../../../lab/shells/capacitor/rows/setup-51997402003). The first stopped at the Capacitor CLI's
+floor, `"node": ">=24.0.0"`, so the app jobs run Node 24.24.0. In both, every visit of every arm passed and the mutant
+failed as named ("the WebSocket dial failed (code 1006)"), **Capacitor's own server on Android included: prediction 2
+failed in both setup runs**. The readbacks' SHA-256 differ between plain and Capacitor on each system and agree between
+the two Capacitor arms: the canvas differs, 1082×2273 plain and 1082×2210 Capacitor on Android, 1179×1998 plain and
+1179×2556 Capacitor on iOS (the template's view ignores the safe area). Each arm's worst |Δ| between painted and decoded
+is the same as plain's. Nothing in the protocol changes. The counted run is the workflow's run on the commit that adds
+this paragraph.

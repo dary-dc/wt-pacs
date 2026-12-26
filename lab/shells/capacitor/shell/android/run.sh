@@ -104,7 +104,7 @@ doors() {
 print(*sorted({int(f[1].split(":")[1], 16) for f in (l.split() for l in sys.stdin) if len(f) > 7 and f[3] == "0A" and f[7] == sys.argv[1]}), sep="\n")' "$u")
   for p in $(grep -vx "$PAGE_PORT" <<<"$ports"); do
     adb shell "printf 'GET /?ask=fill:0-1 HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: Upgrade\r\nUpgrade: websocket\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n' | timeout 5 nc 127.0.0.1 $p | head -1" < /dev/null | tr -d '\r' | sed "s|^|$p |"
-  done | python3 -I -c 'import json, sys; print(json.dumps({"listening_no_key": sys.stdin.read().splitlines(), "page_no_cookie": sys.argv[1]}))' \
+  done | python3 -I -c 'import json, sys; print(json.dumps({"listening_no_key": sys.stdin.read().splitlines(), "page_no_cookie": sys.argv[1] or "nothing listening"}))' \
     "$(adb shell "printf 'GET /wt/dev-transport.json HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n' | timeout 5 nc 127.0.0.1 $PAGE_PORT | head -1" < /dev/null | tr -d '\r')"
 }
 
