@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 18:32 UTC
-heartbeat: 2026-12-26 19:36 UTC
+heartbeat: 2026-12-26 19:59 UTC
 by: sfuDRVx3
-outputs: claude/list-small-jump f256c7a9d
+outputs: claude/list-small-jump 336701659, PR 1027
 
 ## Resume
 
@@ -17,3 +17,10 @@ outputs: claude/list-small-jump f256c7a9d
 2026-12-26 18:32 UTC: claimed. Next: the brief.
 
 ## Result
+
+done: the cause found by stamps and repaired in the lab server; `docs/design/evidence/list-small-jump.md` on `claude/list-small-jump` 336701659, draft PR 1027 into `claude/list-bounded`.
+Theory first (`15b75448a`, before any run): the read line of time missed every arm by 0.44–0.62 s. Stamps (r150, A4/B/LR, 8 rounds, 0 of 24 voided once Chromium was off the relay's core): (1) the rank: LR's new want raised the begun frames it named in the order raised, so the head ranked under all of them (26 sent ahead, none overtaken, 0.87 s in quinn); (2) in every arm about 0.55 s is loss recovery, the frame's packets meeting the relay's tail-drop bursts under `bbr-bound` (a frame meeting no drop: 92 ms on the wire). The page reads on arrival; the stream opens at once.
+Repair (`Ranks::take`: a frame's rank is its place in the want; no flag; the old order's test now pins the new one, fails on the old rule): r150 LR ÷ LR-before 0.780 (0.677–0.930, 12 rounds), r40 0.542 (0.480–0.702); LR ties today at r150 (1.12, 0.83–1.54) and the bound alone at r40 (0.92). Steps back and the fill unchanged.
+Measured; one 4-core container, headless Chromium, userspace relay 20 Mbit/s 170-packet queue, no link loss, 600 × 50 kB, `bbr-bound`; no phone time. Not run: BURST, JUMP on dbts_b1, the turn.
+No product path: the rank by want is lab-only; the shipped server ranks asks above fills. The loss recovery is the controller's: LIST-UNDER-CUBIC shows it under cubic-restart with `jump_line.py`; nothing else to do here.
+Also seen: r40 LR and LR-before re-dialled their opening in 9 of 12 visits (loss 1, LIST-OPENING-REDIALS-CAUSE's). Gate: stopped at its prerequisites (no WASM toolchain here); server tests pass but one timing test that fails 3 of 4 runs at the base too; CI did not run.
