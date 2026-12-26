@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 12:10 UTC
-heartbeat: 2026-12-26 13:53 UTC
+heartbeat: 2026-12-26 14:12 UTC
 by: oqEeAfMW
 outputs: claude/ios-shell-server-lost 82a5268fb, PR 989
 
 ## Resume
 
+2026-12-26 14:12 UTC: line doc pushed; CI run 51957011027 at 82a5268fb: relay-falls-to-tcp green, ios running; next: its rows to docs/native/evidence/viewer-without-socket/ios-51957011027-82a5268fb/, table's third line, done
 2026-12-26 13:53 UTC: evidence §The server lost pushed; RELAY-MISS-REMEMBERED appended (ledger 2301f9778); CI run 51957011027 at 82a5268fb running; next: its rows, the table's third line, app.md line doc, done
 2026-12-26 13:51 UTC: fix 82a5268fb: serve.sh always --websocket; serve_checks.sh fails on parent (frames 0), passes on fix (8 of 8 over TCP), mutant without the drop fails; CI run 51957011027 (relay-falls-to-tcp + ios ROUNDS=3) running; next: its artifact to docs/native/evidence/viewer-without-socket/ios-51957011027-82a5268fb/, evidence section, line doc app.md, relay-design row appended, done
 2026-12-26 13:46 UTC: cause found in run 51949416540 (rows at HEAD): server alive, relay's one 1s QUIC miss (lib.rs udp_dropped, sticky per network) sends every later session to TCP, and serve.sh's server has no --websocket outside LINK=fallback; next: serve.sh always --websocket, lab/viewer-shell/serve_checks.sh (UDP dropped, fill through relay) failing on parent, macOS ROUNDS=3 rerun
