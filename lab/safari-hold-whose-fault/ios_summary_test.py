@@ -11,6 +11,13 @@ VIOLET, RED, WHITE = (128, 0, 255), (255, 0, 0), (255, 255, 255)
 HELD_LOG = "RemoteGraphicsContextProxy::sendSync - failed, name:RemoteImageBuffer_FlushContextSync\n"
 
 
+def png_band(colour, share):
+    """A white screen whose bottom `share` of rows is `colour`."""
+    raw = b"".join(b"\0" + bytes(colour if y >= (1 - share) * H else WHITE) * W for y in range(H))
+    chunk = lambda kind, body: struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", W, H, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+
+
 def png(left, right=None):
     right = right or left
     raw = b"".join(b"\0" + bytes(left) * (W // 2) + bytes(right) * (W // 2) for _ in range(H))
@@ -27,6 +34,10 @@ class Screen(unittest.TestCase):
     def test_the_step_colour_covering_the_screen_is_read(self):
         """A screen in step 7's violet reads as step 7; a white one as no step."""
         self.assertEqual((ios_summary.colour_on_screen(png(VIOLET)), ios_summary.colour_on_screen(png(WHITE))), (7, None))
+
+    def test_a_colour_on_a_tenth_of_the_screen_is_read(self):
+        """Violet on 10% of the screen, above the 5% share, reads as step 7; on 2% it reads as no step."""
+        self.assertEqual((ios_summary.colour_on_screen(png_band(VIOLET, 0.1)), ios_summary.colour_on_screen(png_band(VIOLET, 0.02))), (7, None))
 
     def test_movement_is_read_on_the_right_half_only(self):
         """A change on the left half (the page's own canvas) is not movement; one on the right half is."""
@@ -59,6 +70,16 @@ class Reading(unittest.TestCase):
         """Prompt replies with the last shot white are not shown, so not prompt."""
         r = ios_summary.reading("smallest", [(9.0, png(VIOLET)), (40.0, png(WHITE))], "", page([5] * 8))
         self.assertEqual((r["prompt"], r["shown"]), (False, False))
+
+    def test_another_step_colour_at_the_end_is_not_shown(self):
+        """The last shot in step 0's red, a step colour but not step 7's, is not shown."""
+        r = ios_summary.reading("smallest", [(9.0, png(VIOLET)), (40.0, png(RED))], "", page([5] * 8))
+        self.assertFalse(r["shown"])
+
+    def test_a_missing_reply_is_a_hold(self):
+        """A step the page never answered is held."""
+        r = ios_summary.reading("smallest", [(9.0, png(VIOLET)), (40.0, png(VIOLET))], "", page([5] * 7))
+        self.assertTrue(r["held"])
 
     def test_no_page_log_is_neither_held_nor_prompt_by_the_page(self):
         """Without the page's own log, held is the WebKit log's alone and the round is not prompt."""

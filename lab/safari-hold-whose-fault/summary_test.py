@@ -35,6 +35,17 @@ class Reading(unittest.TestCase):
         r = summary.reading(smallest_row([5] * 8, [128, 0, 255], {"unresponsive": 1, "flushFailed": 1}), Path("."))
         self.assertTrue(r["held"])
 
+    def test_either_log_name_alone_is_a_hold(self):
+        """A failed flush logged alone is a hold, and so is an unresponsive GPU process logged alone."""
+        for log in ({"flushFailed": 1}, {"unresponsive": 1}):
+            self.assertTrue(summary.reading(smallest_row([5] * 8, [128, 0, 255], log), Path("."))["held"], log)
+
+    def test_late_means_over_5_s(self):
+        """A reply 5.5 s after its step is late; one 4.5 s after it is not."""
+        late = summary.reading(smallest_row([5, 5, 5500, 5, 5, 5, 5, 5], [128, 0, 255], {}), Path("."))
+        early = summary.reading(smallest_row([5, 5, 4500, 5, 5, 5, 5, 5], [128, 0, 255], {}), Path("."))
+        self.assertEqual((late["late"], early["late"]), (True, False))
+
     def test_a_missing_reply_is_late(self):
         """A step never answered is late."""
         r = summary.reading(smallest_row([5] * 7, [128, 0, 255], {}), Path("."))
