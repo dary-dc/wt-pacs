@@ -20,7 +20,10 @@ path, bundle = sys.argv[1:]
 plistlib.dump({"CFBundleIdentifier": bundle, "CFBundleExecutable": "Doors", "CFBundleName": "Doors",
                "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "1.0", "CFBundleVersion": "1",
                "CFBundleSupportedPlatforms": ["iPhoneSimulator"], "MinimumOSVersion": "18.4", "UIDeviceFamily": [1],
-               "LSRequiresIPhoneOS": True, "UILaunchScreen": {}}, open(path, "wb"))
+               "LSRequiresIPhoneOS": True, "UILaunchScreen": {},
+               "UIApplicationSceneManifest": {"UIApplicationSupportsMultipleScenes": False, "UISceneConfigurations": {
+                   "UIWindowSceneSessionRoleApplication": [{"UISceneDelegateClassName": "SceneDelegate"}]}}},
+              open(path, "wb"))
 PY
 limit 900 xcrun --sdk iphonesimulator swiftc -O -parse-as-library -target "$(uname -m)-apple-ios18.4-simulator" \
   "$HERE/Doors.swift" -o "$APP/Doors"

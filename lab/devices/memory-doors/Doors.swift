@@ -208,17 +208,18 @@ final class Doors: NSObject, WKScriptMessageHandler, WKScriptMessageHandlerWithR
 }
 
 @main
-final class AppDelegate: UIResponder, UIApplicationDelegate {
+final class AppDelegate: UIResponder, UIApplicationDelegate {}
+
+/// The window, in a scene: see docs/app/evidence/iphone-memory-doors.md, iOS 27.
+@objc(SceneDelegate)
+final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
   var window: UIWindow?
   let doors = Doors()
 
-  func application(
-    _ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?
-  ) -> Bool {
-    window = UIWindow(frame: UIScreen.main.bounds)
+  func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+    window = UIWindow(windowScene: scene as! UIWindowScene)
     window!.rootViewController = UIViewController()
     window!.makeKeyAndVisible()
     doors.start(in: window!)
-    return true
   }
 }
