@@ -97,7 +97,7 @@ Today's budget is 40 to 300 times the bound's on these links.
 * **Limits, before the run**: a runner's times are compared only between the arms; no device miss is forced (the lever
   makes a pool read of cached bytes), so the device row of §2 stays theory; no CPU quota; loopback, no loss.
 
-### Amended 2026-12-26 13:25 UTC, after run 1 and before run 2
+### Amended 2026-12-26 13:16 UTC, after run 1 and before run 2
 
 Run 1 (CI run 51942412142, at `19bbff237`) was cut at the job's 90 minutes after 58 of its 80 visits: every visit of
 *common* at 32, 64 and 128 sessions failed, **the rig's fault**. The server's admission bound refuses a 17th session from
@@ -108,6 +108,73 @@ failed session is void in the rule; and one cell added, the one §2 says is like
 1 ms, queue 400, frames 0–49, N = 1, 2 (the host's edge is near 1.8 Gbit/s on run 1's rows). Run 1's rows are kept,
 `lab/refill-load/rows/run-1/`; its valid cells are read in §5 beside run 2's, not pooled with them.
 
-## 5 · Results
+## 5 · Results (**measured**, run 2: CI run 51953111858 at `d37f0185e`, 96 of 96 visits valid)
 
-Not yet run.
+Fixtures: one GitHub `ubuntu-24.04` runner (4 vCPU AMD EPYC 9V45, kernel 7.0.0-1020-azure, 16 GB); the server on 2 of
+them, the client on the other 2; loopback shaped by HTB and netem per session, no loss, acks unshaped; dbts_b1's 50
+sizes padded; every read a pool read of cached bytes; four rounds. Rows: `lab/refill-load/rows/run-2/` (`summary.txt`
+is the rule's output). Idle share: the share of a fill its link carried none of its bytes, QUIC's overhead (about 5 %)
+included in both arms. Δ: the bound's less today's, paired by round, median of four.
+
+| cell | N | idle, today | idle, bound | Δ | frames begun with nothing unsent, bound / today | goodput a session, today | server cores |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| lan 1 000 Mbit/s, 1 ms | 1 | 0.154 | 0.142 | −0.012 | 0.12 / 0.06 | 846 Mbit/s | 1.19 |
+| | 2 | 0.099 | 0.105 | +0.006 | 0.13 / 0.00 | 901 | 1.72 |
+| nearby 200 Mbit/s, 2 ms | 1 | 0.065 | 0.057 | −0.005 | 0.17 / 0.00 | 187 | 0.21 |
+| | 2 | 0.055 | 0.060 | +0.006 | 0.01 / 0.00 | 189 | 0.39 |
+| | 4 | 0.054 | 0.053 | −0.000 | 0.00 / 0.01 | 189 | 0.87 |
+| | 8 | 0.056 | 0.055 | −0.001 | 0.00 / 0.01 | 189 | 1.68 |
+| | 16 *(the edge)* | 0.401 | 0.403 | −0.003 | 0.01 / 0.01 | 120 | 1.84 |
+| common 20 Mbit/s, 40 ms | 1 | 0.057 | 0.058 | +0.001 | 0 / 0 | 18.9 | 0.02 |
+| | 8 | 0.058 | 0.059 | +0.001 | 0 / 0 | 18.8 | 0.17 |
+| | 32 | 0.062 | 0.063 | +0.001 | 0 / 0 | 18.8 | 0.96 |
+| | 64 | 0.067 | 0.068 | +0.002 | 0 / 0 | 18.7 | 1.67 |
+| | 128 *(the edge)* | 0.397 | 0.381 | −0.035 | 0 / 0 | 12.1 | 1.23 |
+
+* **No bite anywhere below the host's edge**: every |Δ| ≤ 0.012, against the rule's 0.02; no cell has Δ ≥ 0.02 in more
+  than two of its four rounds.
+* **The host's edge**: *nearby* at 16 sessions (3.2 Gbit/s offered, 1.9 carried, the server's two cores busy); *common*
+  at 128 (2.56 Gbit/s offered): goodput fell to 12.1 Mbit/s a session with the server at 1.23 cores, so there the
+  limit is the rig (the client's two cores, or the kernel's shaping), not the server; nothing is claimed at either.
+  Below them the server carried 1.5 Gbit/s (nearby, 8) and 1.2 Gbit/s (common, 64) at about 1.7 cores.
+* ***lan* is host-bound at one session**: one connection carried 846 Mbit/s of 1 000 on 1.19 cores (each datagram its
+  own send, `--segmentation-offload false`), so its idle share holds the host's limit in both arms; Δ still ties.
+* **The sender did run out, and the link did not idle**: under the bound, 12–17 % of the frames on *lan* and *nearby* at
+  one session were handed to quinn with nothing unsent, yet Δ ties. *Theory, read after the run:* the bytes in flight
+  (BBR keeps about 2 × the path's BDP) leave a queue at the bottleneck, so the link has that queue's time as well as
+  the unsent bytes' before it idles; §1's T = U ÷ s is a lower bound on the time allowed, by about one round trip.
+* **Run 1** (`lab/refill-load/rows/run-1/`, another runner, Intel Xeon 6973P-C): its valid cells (*nearby* 1–16,
+  *common* 1 and 8, three rounds) give the same answer, every |Δ| ≤ 0.003, the edge at *nearby* 16.
+
+**Limits.** A runner's times between arms only; no time here is a phone's or a deployment's. No device miss: the
+lever reads cached bytes through the pool, so §2's device column (0.89 on home Wi-Fi, 1.78 on a 1 ms LAN) stays
+theory. No CPU quota, no loss, no other process on the host; one series of 2.1–2.2 MB frames; whole fills only, no
+asks during them; the bound polled every 1 ms as the lab builds it.
+
+## 6 · Verdict and its scope
+
+**Not needed below the host's edge.** On shaped links of 1–40 ms and 20–1 000 Mbit/s, up to 8 sessions at 200 Mbit/s and
+64 at 20 Mbit/s on two server cores, with every read through the pool, the small bound leaves the link idle no more
+than today's 10 MB does (|Δ| ≤ 1.2 % of a fill). §2's theory holds where it was tested, and is conservative by about a
+round trip. Nothing is designed for refilling now. **Open, theory only:** a device miss on a link of 1–2 ms (§2's ratio
+0.89–1.78); if the bound goes into the product for readers on the server's own network, a bound in time (§3) is the
+simplest answer, and a run with a forced device delay (a lever the store does not have) decides it. A CPU quota's
+stall stops today's sending too (§1), so it is no argument between the two.
+
+## 7 · For the owner, in plain words
+
+*Refill* is the server topping up what QUIC has to send. The server keeps a pile of bytes written but not yet sent; the
+link takes from the pile; the server adds the next picture before the pile is gone. Today the pile can be 10 MB, which
+lasts seconds. With the small bound the pile is under one congestion window, which lasts about two round trips: 2 ms
+on a fast local network, 80 ms on a phone 40 ms away. The drawing at the top shows both.
+
+The worry was that a busy server, or a disk that is slow to give the next picture, would take longer than that, and
+the link would stand idle. The arithmetic says the round trip decides, not the speed: on any link of 10 ms or more the
+server needs under a fifth of the time it has, and only on a 1–2 ms local network with a picture not in memory might it
+be late. The run on a test machine raised the readers until the server's two cores were full (16 readers at 200 Mbit/s,
+or 64 at 20 Mbit/s): the link was idle as often with the small pile as with the big one, within about 1 % of the
+download's time. Even when the pile did run empty for an instant, the bytes already on their way kept the link busy.
+
+So nothing needs building for this now. If the small bound is ever taken in for readers next to the server, keep the
+pile at least a few milliseconds deep (a bound in time); that is one line of arithmetic, not a new part.
+

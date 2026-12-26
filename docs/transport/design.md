@@ -145,6 +145,8 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   jump; under *nearby* it acts only during the opening fill; the rank reaches quinn's queue by the release's
 quinn-proto requeue patch (a unit test, 12-25). *Decides:* the owner, on pausing a begun frame; then the
   bounded list's trial, amended. *Evidence:* [`evidence/write-ahead.md`](evidence/write-ahead.md) (theory, 2026-12-25).
+  Under the small bound the link does not run dry below the host's edge (**measured**, one runner, pool reads, no device
+  miss: [`evidence/refill-when-busy.md`](evidence/refill-when-busy.md), 2026-12-26).
 * **The ask during a fill as the product:** one server queue with a send window that follows cwnd moved the ask to
   ×0.32–0.90, at a fill cost up to +45 ms in one cell. *Decides:* the owner.
   [`../client/evidence/ask-during-a-fill.md`](../client/evidence/ask-during-a-fill.md).

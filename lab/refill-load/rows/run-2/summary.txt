@@ -1,0 +1,14 @@
+common  n=1    idle today 0.057 bound 0.058 delta +0.001 (0/4 rounds) | dry begins bound 0.00 today 0.00 | goodput today 18.9 Mbit/s | cpu 0.02 | errors 0
+common  n=8    idle today 0.058 bound 0.059 delta +0.001 (0/4 rounds) | dry begins bound 0.00 today 0.00 | goodput today 18.8 Mbit/s | cpu 0.17 | errors 0
+common  n=32   idle today 0.062 bound 0.063 delta +0.001 (0/4 rounds) | dry begins bound 0.00 today 0.00 | goodput today 18.8 Mbit/s | cpu 0.96 | errors 0
+common  n=64   idle today 0.067 bound 0.068 delta +0.002 (0/4 rounds) | dry begins bound 0.00 today 0.00 | goodput today 18.7 Mbit/s | cpu 1.67 | errors 0
+common  n=128  idle today 0.397 bound 0.381 delta -0.035 (1/4 rounds) | dry begins bound 0.00 today 0.00 | goodput today 12.1 Mbit/s | cpu 1.23 | errors 0 | PAST THE EDGE
+lan     n=1    idle today 0.154 bound 0.142 delta -0.012 (0/4 rounds) | dry begins bound 0.12 today 0.06 | goodput today 846.0 Mbit/s | cpu 1.19 | errors 0
+lan     n=2    idle today 0.099 bound 0.105 delta +0.006 (2/4 rounds) | dry begins bound 0.13 today 0.00 | goodput today 900.5 Mbit/s | cpu 1.72 | errors 0
+nearby  n=1    idle today 0.065 bound 0.057 delta -0.005 (0/4 rounds) | dry begins bound 0.17 today 0.00 | goodput today 187.0 Mbit/s | cpu 0.21 | errors 0
+nearby  n=2    idle today 0.055 bound 0.060 delta +0.006 (0/4 rounds) | dry begins bound 0.01 today 0.00 | goodput today 189.1 Mbit/s | cpu 0.39 | errors 0
+nearby  n=4    idle today 0.054 bound 0.053 delta -0.000 (0/4 rounds) | dry begins bound 0.00 today 0.01 | goodput today 189.1 Mbit/s | cpu 0.87 | errors 0
+nearby  n=8    idle today 0.056 bound 0.055 delta -0.001 (0/4 rounds) | dry begins bound 0.00 today 0.01 | goodput today 188.7 Mbit/s | cpu 1.68 | errors 0
+nearby  n=16   idle today 0.401 bound 0.403 delta -0.003 (1/4 rounds) | dry begins bound 0.01 today 0.01 | goodput today 119.9 Mbit/s | cpu 1.84 | errors 0 | PAST THE EDGE
+edge: {'common': 128, 'nearby': 16}
+answer: not needed below the host's edge
