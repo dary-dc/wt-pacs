@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 22:34 UTC
-heartbeat: 2026-12-26 22:47 UTC
+heartbeat: 2026-12-26 22:52 UTC
 by: NwSgHk9p
-outputs: claude/list-in-the-product fb45d3cf2
+outputs: claude/list-in-the-product d7bdcd060
 
 ## Plan
 
@@ -22,6 +22,7 @@ Decided by the brief (amended 12-26 18:55): build the proposal's steps 1-3 on `c
 
 ## Resume
 
+2026-12-26 22:52 UTC: 22:52 page pushed (d7bdcd060): want/list in the TS client, downloader sendWant behind listed(), ?list= in the viewer, tests mutated. Next: docs/WIRE.md §The list, the gate (--brief --log), the old-trace check, the line doc, the PR.
 2026-12-26 22:47 UTC: 22:47 server and its tests pushed (fb45d3cf2): lib 216 pass, 7 mutants each fail their test. Next: the page (wire.ts, frame-session.ts want/list, session.ts list=1, downloader.js sendWant behind cfg.list, viewer ?list=), its tests, then the dist bundle, docs/WIRE.md §The list.
 2026-12-26 22:41 UTC: 22:41 server part pushed (1490d804d, claude/list-in-the-product): want/list messages, walk, open frames, bound, --list-default, patches; lib tests 200 pass. Next: server tests (walk, accept word, redial, bound wake), then the page.
 2026-12-26 22:34 UTC: claimed. Next: the brief.
