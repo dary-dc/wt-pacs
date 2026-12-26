@@ -9,6 +9,7 @@ members = [
     "metadata-store",
     "switch-client",
     "loopback-relay",
+    "page-relay",
     "rn-app/core",
     "compose-app/core",
     "compose-app/bindgen",
