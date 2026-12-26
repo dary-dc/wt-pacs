@@ -80,6 +80,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | CONTROLLER-AND-LIST-PAGE (what the night settled on the controller, the links and the list, in plain words) | 12-26 11:30 | CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW done, CONTROLLERS-BY-THEIR-SPEC-FIX-2-REVIEW done, LINKS-AND-NEEDS-REVIEW done | `docs/queue/CONTROLLER-AND-LIST-PAGE/page.md` on the ledger | 12-26 20:00 |
 | CONTROLLER-AND-LIST-PAGE-REVIEW | 12-26 11:30 | CONTROLLER-AND-LIST-PAGE done | blind, §Reviews | 12-26 23:00 |
 | ASKED-FRAME-STEPS-REVIEW | 12-26 01:18 | ASKED-FRAME-STEPS done | blind, §Reviews; not merged | 12-29 23:00 |
+| RUST-CLIENT-DRAIN (appended by ASKED-FRAME-STEPS, 12-26: at one socket buffer the Rust QUIC client drops ten times Chromium's packets on the loopback) | 12-26 05:30 | — | `claude/rust-client-drain` from `claude/ring-fewer-notices`; a CI run | 12-29 20:00 |
+| RUST-CLIENT-DRAIN-REVIEW | 12-26 05:30 | RUST-CLIENT-DRAIN done | blind, §Reviews; not merged | 12-29 23:00 |
 | IPHONE-MEMORY-DOORS-FIX-REVIEW | 12-26 03:05 | IPHONE-MEMORY-DOORS-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
 | RECONNECT-MOVE-BY-CASE (the app-routes session, 12-26: reconnecting against moving the connection through every kind of change, after the fix) | 12-26 04:10 | RECONNECT-KEEPS-DEAD-WIFI-REVIEW done | `docs/native/evidence/reconnect-after-a-loss.md` on `claude/reconnect-move-by-case` from the branch that review keeps; a CI run; a draft PR into it | 12-29 12:00 |
 | RECONNECT-MOVE-BY-CASE-REVIEW | 12-26 04:10 | RECONNECT-MOVE-BY-CASE done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
@@ -10294,6 +10296,14 @@ an equivalent one), and that the protocol's predictions and rule are unchanged.
 ### ASKED-FRAME-STEPS-REVIEW
 
 As §Reviews; also check that the per-ask counts are each ask's own (inside its window), and that the change was not judged against a run on another runner.
+
+### RUST-CLIENT-DRAIN (appended by ASKED-FRAME-STEPS, 2026-12-26)
+
+*Found* (`docs/native/evidence/asked-frame-steps.md` §Results and §Verdict, runs 51887324138 and 51896160970, one emulator, `rmem_max` 262 144): under the server's `bbr`, the Rust QUIC client's socket (the carrier's, the relay's) drops 30–37 thousand packets in 100 asks against Chromium's 2–3 thousand at the same 256 KiB, and its asks step; under `bbr-bound` 12–16 thousand against 1.7 thousand, sent 1.04–1.08× a byte needed. The server's bound is the default's question (RECEIVER-OVERRUN-SENDS); this row is the client's half. *Plan.* *Decides:* | the Rust client drops at most twice Chromium's packets in the asks under `bbr`, decode off | the change that does it, in `native_client::transport` (one way to make a client endpoint), kept, and what it removes | ; | no change does | the part of quinn's receive path that is slower, measured, and the verdict that the server's bound is the fix |. Simplest first, each an arm of `android.sh`'s A/B (a property the carrier reads, as `asked-frame-steps.md`'s first A/B did; `losses.py` counts): (1) the carrier's endpoint driven on a runtime of its own (quinn's endpoint and connection tasks off the readers' two workers); (2) quinn's read per wake (`RECV_TIME_BOUND`, 50 µs, in the patched quinn); (3) neither. Pre-register each arm's prediction before the counted run; the A/B on one runner, five rounds, the server on `bbr`. Bytes as sent a byte needed. A loopback faster than the client drains is the fixture: claim nothing about Wi-Fi.
+
+### RUST-CLIENT-DRAIN-REVIEW
+
+As §Reviews; also check that every arm ran on the same runner interleaved, and that the change kept removes something or says why not.
 
 ### COMPUTER-NATIVE-REASONS (the app-routes session, 2026-12-25)
 
