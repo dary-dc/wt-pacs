@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 05:34 UTC
-heartbeat: 2026-12-26 05:35 UTC
+heartbeat: 2026-12-26 05:38 UTC
 by: xu8jEk7J
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Outcome: "ready to merge: branch, commit" or fix rows (-FIX, -FIX-REVIEW) append
 
 ## Resume
 
+2026-12-26 05:38 UTC: rows recomputed (losses.py reproduces all four counted files byte for byte); found: sent-a-byte-needed is a median of medians (totals 1.15-1.23 under bbr-bound, S2 refuted by totals); /proc/net/udp per-ask counts bleed into the previous ask (t stamped before cat); next: tests rerun and mutated, then findings
 2026-12-26 05:35 UTC: pre-registration checked (every prediction set pushed in the commit its run ran on, none changed after); next: losses.py rerun on the two counted runs' visits, windows, runner
 2026-12-26 05:34 UTC: claimed. Next: the brief.
 
