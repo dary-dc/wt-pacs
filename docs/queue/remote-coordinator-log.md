@@ -91,3 +91,39 @@ The app and the native transport:
 * into the release: `claude/controller-release-default` 50aacdd88 (959), `claude/server-test-port-pair` 4ced36228 (946); `claude/reordering-on-quinn` 7b68ddb2f (960), `claude/links-from-recordings` 0c12a0c78 (962), `claude/controller-tests` 624044379 (964), `claude/controller-candidate` 75e913092 (963, its product gate red on the port race), which CONTROLLER-STUDIES-GATHER takes.
 * into `claude/controllers-by-spec`: `claude/controller-decision` b7ebe7a2f (955, moved).
 * into `claude/app-docs-gather`: `claude/ring-fewer-notices` 483587898 (940), `claude/iphone-memory-doors` 07dbe8d9d (954).
+
+## 2026-12-26 09:41 UTC
+
+**Ended since 06:50** (30 rows, one blocked; emulators, simulators, runners and containers, no phone):
+
+The controller and the release:
+* RELEASE-GATHER-11, review: eleven reviewed PRs stand together on PR 972, CI green. CONTROLLER-STUDIES-GATHER, review: ten more on PR 975, after 972, CI green; no default changed.
+* CONTROLLER-CANDIDATE-TESTS, review: K3 is missed. At 1 % random loss the candidate fills in 3.3× the lossless time (limit 1.5); on a 50 Mbit/s policer it loses 4.04 % (limit 3), Cubic 4.10 % (measured; the machine stops near 41 Mbit/s). It is no candidate for the phone sitting.
+* SITTING-C-TOOLS-FIX, review: bytes in flight are counted right; the test image is rebuilt (unit tests, nothing on a phone).
+* RUST-CLIENT-DRAIN-REVIEW: no blocker; neither client change is kept.
+
+The app and the native transport:
+* RECONNECT-MOVE-BY-CASE, review: moving the connection beats a reconnect by 0.20 s only when Wi-Fi returns in a fill, and loses 0.42 s after both networks drop; that loss has no known cause (measured, emulator). Reconnect first.
+* QUIET-WIFI-NATIVE-KEEPS-ASKS, review: the native client no longer gives up its frames after six dials (loopback tests). The page's and the switch client's fixes run.
+* LINKS-PHONE-KIT, review, fix: the S23 kit's bar blamed the local socket for the server's overrun; it now runs on `bbr-bound`, where the socket is on the bar (measured, emulator); its review is ready.
+* PAGE-WHOLE-IN-BACKGROUND-REVIEW: no blocker. PAGE-WHOLE-RETURN-FIX and -READY, reviews: a lost connection is now seen at once; dialling at the return made nothing faster and was withdrawn; Android cuts a background app's network after seconds (source, and 12 of 12 on an emulator).
+* PAGE-WHOLE-IPHONE-TRIAL, review: one Rust library serves both systems, 56 of 56 frames exact (behaviour, iOS 26.2 simulator).
+* PAGE-WHOLE-ANDROID-TRIAL-REVIEW, **blocked**: the relay's new key locks out the older iOS shell. Its fix runs; no other row is needed.
+* RAW-QUIC-NAMES-SERIES-FIX, review: the app can name its series with no server change (read; the time tie per frame is theory).
+
+Computers and the disk:
+* COMPUTER-RECEIVE-COST-FIX: on macOS Chrome receives 99 MB/s and quinn 143 to 152; the server binds there, so these are lower bounds for quinn (measured, runners, loopback).
+* WIRELESS-COMPUTER-QUIC-FIX, COMPUTER-NATIVE-REASONS-FIX: sources and scope corrected (reading). The browser on computers costs nothing more only while the phones keep the page.
+* DISK-READERS-ADMISSION-FIX: at 256 sessions the ring takes 3.7 to 4.8 % less CPU a frame on x64, a tie on arm64; the wait is not judged, 16 sessions and up being saturated (measured, runners).
+
+**Appended:** RUST-CLIENT-UNDER-CUBIC and review: PR 959 proposes `cubic-restart`, and the Rust client's 30 ms steps were never measured under it. APP-STUDIES-GATHER and review: the app studies sit on stacked branches, and their minors had no row; it waits for the reviews it reads.
+**Order:** as the file says; three fixes first, SWITCH-CLIENT-KEEP-ON-LOST-FIX moved up among them, then the reviews. By heartbeat 8 rows run; 31 are ready or due within 30 minutes. RemoteTrigger is not in this session (ToolSearch: "No matching deferred tools found"); no row started by hand.
+**Left for a later run:** the wording minors of PRs 973, 968, 978 and 975.
+
+**Waits for the owner:** (1) merge PR 972, then PR 975, and close the ten PRs that 975 replaces. (2) PR 959, or keep `bbr`, or `bbr-bound`; RUST-CLIENT-UNDER-CUBIC adds the app's side. (3) Confirm that the first version reconnects and the move waits. (4) An app over WebTransport as it is, PR 969: reviewed, no server change. (5) The candidate's 2 % bound: a new design, or drop the candidate. (6) The phone runs: sitting C, its tools reviewed; the S23 link kit once its fix is reviewed. (7) From before: how to replay 5G at its rate; may the server pause a frame it has begun?
+
+**Ready to merge, by their reviews (none merged), beside the earlier lists:**
+* into the release: `claude/release-gather-11` 26597eb66 (972), then `claude/controller-studies-gather` 68364e04b (975); `claude/controller-candidate-tests` e526f0f5a (973), `claude/raw-quic-series` a2919e4d5 (969).
+* into `claude/page-kept-whole`: `claude/page-whole-background` b8c21e354 (970). Not `claude/page-whole-android` (966) yet: two reviews passed its return work at 0a1630271, but the trial's blocker is open; `claude/page-whole-iphone` 0609db250 (974) goes into it and has moved since with its running fix.
+* into `claude/ring-fewer-notices`: `claude/rust-client-drain` 5e5813c64 (967).
+* into `claude/reconnect-keeps-dead-wifi`: `claude/reconnect-move-by-case` e7ea56ac5 (968), then `claude/quiet-wifi-native-keeps-asks` 22b319786 (978).
