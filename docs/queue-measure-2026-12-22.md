@@ -65,6 +65,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | CONTROLLER-CANDIDATE-IN-LAB-FIX-REVIEW | 12-26 04:39 | CONTROLLER-CANDIDATE-IN-LAB-FIX done | blind, §Reviews; not merged | 12-31 20:00 |
 | CONTROLLER-TESTS (the few tests CONTROLLER-DECISION names that need no phone) | 12-26 03:40 | CONTROLLER-DECISION-REVIEW done, LINKS-FROM-RECORDINGS-REVIEW done | `claude/controller-tests` from `claude/release-v0`, lab code and rows, a draft PR into it | 12-30 12:00 |
 | CONTROLLER-TESTS-REVIEW | 12-26 03:40 | CONTROLLER-TESTS done | blind, §Reviews; not merged | 12-30 20:00 |
+| CONTROLLER-TESTS-FIX (appended by CONTROLLER-TESTS-REVIEW, 12-26) | 12-26 06:05 | — | `claude/controller-tests` (PR 964), by `docs/queue/CONTROLLER-TESTS-REVIEW/findings.md` B1, B2 | 12-29 12:00 |
+| CONTROLLER-TESTS-FIX-REVIEW | 12-26 06:05 | CONTROLLER-TESTS-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
 | PHONE-SITTING-C-RESTATED (the phone's controller sitting, its arms from the decision) | 12-26 03:40 | CONTROLLER-DECISION-REVIEW done | `docs/queue/PHONE-SITTING-C.md` on the ledger; no phone touched | 12-29 12:00 |
 | PHONE-SITTING-C-RESTATED-REVIEW | 12-26 03:40 | PHONE-SITTING-C-RESTATED done | blind, §Reviews | 12-29 20:00 |
 | PHONE-SITTING-C-RESTATED-FIX (B1, B2, m1–m5 of its review) | 12-26 04:50 | — | `docs/queue/PHONE-SITTING-C.md` on the ledger, corrected in place; no phone touched | 12-29 12:00 |
@@ -10709,6 +10711,17 @@ Blind, §Reviews: CI's `gate (product)` and `gate-passed` read green on the head
 
 Only the tests CONTROLLER-DECISION names that need no phone, pre-registered with the prediction that would refute the theory, on LINKS-FROM-RECORDINGS' links, interleaved, never on a constant link alone. For each arm: the wait at a jump during a fill and after a pause, the fill, bytes sent against bytes needed, the bottleneck's queue. The host's own limit named. An arm that loses is checked once for losing to its build.
 If CONTROLLER-CANDIDATE-IN-LAB has passed its review, its arm runs too; if not, say so and leave the command that adds it. Ends with the plain-prose explanation for the owner.
+
+### CONTROLLER-TESTS-FIX (appended by CONTROLLER-TESTS-REVIEW, 2026-12-26)
+
+*Plan.* From `docs/queue/CONTROLLER-TESTS-REVIEW/findings.md`. Decided: the verdicts on wait and fill stand, and only the bytes and the ceiling are corrected. Simplest form, on `claude/controller-tests`, in place and dated as `docs/adr/disk-access.md` §2.
+(1) B1: `summary.py` divides sent bytes by the frames the view needed, the same for both arms of a cell: `total` frames at the row's mean frame size, plus frame 0 in J. It prints the frames received beyond that per arm. The table, the bytes part of the K1 verdicts, "The view received …", the Result's bytes line, the plain prose and the T1 line of `docs/transport/design.md` are restated from it. No rerun: the rows hold `arrivals.frames` and `total`. A test of the new denominator, mutated.
+(2) B2: one lossless 103 Mbit/s F cell (`K0`: `--delay-ms 13 --rate-kbit 103000 --queue-ms 725`), both arms, six rounds interleaved by `run.mjs`'s order, its rows beside the others. Push the page's one-line prediction first: if the fill sits at ~38 Mbit/s, that is the host's ceiling. Then K2's tie and ×7.6, and the plain prose, are restated as bounds at the ceiling, which is named in §Where the host saturates.
+Nothing else changed; m1–m5 go to the gathering row. Checked by: the summary recomputed from the rows, the new test mutated, the control cell's page pushed before its run, `scripts/gate.sh` (CI's run read on PR 964).
+
+### CONTROLLER-TESTS-FIX-REVIEW
+
+Blind, §Reviews: B1 and B2 closed as the findings ask, the bytes recomputed from the rows, the control cell's protocol pushed before it ran, nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### CONTROLLER-CANDIDATE-IN-LAB (appended 2026-12-26)
 
