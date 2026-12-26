@@ -8,11 +8,14 @@ export function startViewWorker(name, core, run, meta, onMessage) {
   const runtime = createWorkletRuntime({ name });
   scheduleOnRuntime(runtime, () => {
     "worklet";
+    core.write(`stage-${run.name}.json`, '"on its runtime"');
     install(core, run, meta, (m) => scheduleOnRN(onMessage, m), getCurrentThreadId());
+    core.write(`stage-${run.name}.json`, '"scope installed"');
   });
   scheduleOnRuntime(runtime, () => {
     "worklet";
     globalThis.scope.loaded = loaded;
+    core.write(`stage-${run.name}.json`, '"view-worker.js loaded"');
   });
   return (m) =>
     scheduleOnRuntime(runtime, () => {
