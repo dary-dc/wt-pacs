@@ -6,7 +6,7 @@ use bytes::Bytes;
 use fod::{check_fod_len, decode_fod_body, encode_fod_msg, FodMsg};
 use frame_envelope::{envelope_len, FRAME_HEAD_LEN, INDEX_LEN};
 use std::sync::Arc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 use tokio::io::{AsyncRead, AsyncReadExt};
 use tokio::sync::{mpsc, Semaphore};
 use wtransport::quinn;
@@ -26,6 +26,10 @@ impl Default for Windows {
         Self { stream: 6 << 20, connection: 15 << 20 }
     }
 }
+
+/// A quiet session pings its server this often, so a restarted server's reset reaches it.
+/// `docs/transport/evidence/server-restart.md` §A restart with a gap.
+const KEEP_ALIVE: Duration = Duration::from_secs(1);
 
 pub enum Event {
     /// `at` is when the envelope's last byte was read.
@@ -67,6 +71,7 @@ async fn connect(url: &str, cert_sha256: [u8; 32], windows: &Windows, alpn: &[u8
     let mut transport = quinn::TransportConfig::default();
     transport.stream_receive_window(quinn::VarInt::from_u64(windows.stream)?);
     transport.receive_window(quinn::VarInt::from_u64(windows.connection)?);
+    transport.keep_alive_interval(Some(KEEP_ALIVE));
     let mut config = quinn::ClientConfig::new(Arc::new(quinn::crypto::rustls::QuicClientConfig::try_from(tls)?));
     config.transport_config(Arc::new(transport));
 
@@ -198,7 +203,6 @@ pub(crate) mod tests {
     use clap::Parser;
     use frame_envelope::frame_head;
     use std::path::{Path, PathBuf};
-    use std::time::Duration;
 
     const FIXTURE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/us_cine_smoke/us_cine_smoke.sbnd");
 
@@ -367,6 +371,35 @@ pub(crate) mod tests {
         }
     }
 
+    /// A server in a runtime of its own; `kill` drops that runtime, so the server sends nothing more.
+    struct Killable {
+        kill: tokio::sync::oneshot::Sender<()>,
+        thread: std::thread::JoinHandle<()>,
+    }
+
+    impl Killable {
+        fn serve(dir: &Path, port: u16) -> Self {
+            let (kill, killed) = tokio::sync::oneshot::channel::<()>();
+            let config = config(dir, Path::new(FIXTURE), port);
+            let thread = std::thread::spawn(move || {
+                let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build().expect("runtime");
+                runtime.block_on(async {
+                    tokio::select! {
+                        _ = series_server::run_server(config, std::future::pending()) => {}
+                        _ = killed => {}
+                    }
+                });
+            });
+            Self { kill, thread }
+        }
+
+        async fn kill(self) {
+            self.kill.send(()).expect("the server is running");
+            let thread = self.thread;
+            tokio::task::spawn_blocking(move || thread.join()).await.expect("join").expect("the server panicked");
+        }
+    }
+
     /// **A restarted server ends the session its predecessor held.** The server dies sending nothing (its runtime
     /// dropped, as when its close is lost) and starts again on the same port and key file; the session it held ends at
     /// the client's next packet within 5 s, not at the 30 s idle timeout. `docs/transport/evidence/server-restart.md`.
@@ -375,26 +408,13 @@ pub(crate) mod tests {
         let dir = temp_dir("restart");
         let (port, hash) = certify(&dir).await;
         let url = format!("https://127.0.0.1:{port}/");
-        let (kill, killed) = tokio::sync::oneshot::channel::<()>();
-        let first = std::thread::spawn({
-            let config = config(&dir, Path::new(FIXTURE), port);
-            move || {
-                let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build().expect("runtime");
-                runtime.block_on(async {
-                    tokio::select! {
-                        _ = series_server::run_server(config, std::future::pending()) => {}
-                        _ = killed => {}
-                    }
-                });
-            }
-        });
+        let first = Killable::serve(&dir, port);
         let windows = Windows::default();
         let mut held = until_up(|| dial(&url, hash, &windows)).await;
         held.fill(0, 0).await.expect("fill");
         next_frame(&mut held).await;
 
-        kill.send(()).expect("the first server is running");
-        tokio::task::spawn_blocking(move || first.join()).await.expect("join").expect("the first server panicked");
+        first.kill().await;
         tokio::spawn(series_server::run_server(config(&dir, Path::new(FIXTURE), port), std::future::pending()));
         until_up(|| dial(&url, hash, &windows)).await.close();
 
@@ -403,6 +423,35 @@ pub(crate) mod tests {
         let ended = tokio::time::timeout(Duration::from_secs(5), async { while let Some(Ok(_)) = held.next().await {} }).await;
         std::fs::remove_dir_all(&dir).ok();
         assert!(ended.is_ok(), "the held session outlived the restart by {:?}", asked.elapsed());
+        let reason = held.connection.close_reason();
+        assert!(matches!(reason, Some(quinn::ConnectionError::Reset)), "ended as {reason:?}");
+    }
+
+    /// **A session with nothing owed ends when its server comes back after a gap.** The server dies sending nothing,
+    /// a new one starts 2 s later on the same port and key file, and the client asks nothing more; the session still
+    /// ends as a reset within 2 s of the new server's start, not at the 30 s idle timeout.
+    /// `docs/transport/evidence/server-restart.md` §A restart with a gap.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_quiet_session_is_reset_by_a_server_restarted_after_a_gap() {
+        let dir = temp_dir("restart-gap");
+        let (port, hash) = certify(&dir).await;
+        let url = format!("https://127.0.0.1:{port}/");
+        let first = Killable::serve(&dir, port);
+        let windows = Windows::default();
+        let mut held = until_up(|| dial(&url, hash, &windows)).await;
+        held.fill(0, 0).await.expect("fill");
+        next_frame(&mut held).await;
+        tokio::time::sleep(Duration::from_millis(200)).await;
+
+        first.kill().await;
+        tokio::time::sleep(Duration::from_secs(2)).await;
+        tokio::spawn(series_server::run_server(config(&dir, Path::new(FIXTURE), port), std::future::pending()));
+        let up = std::time::Instant::now();
+
+        let ended = tokio::time::timeout(Duration::from_secs(5), async { while let Some(Ok(_)) = held.next().await {} }).await;
+        std::fs::remove_dir_all(&dir).ok();
+        assert!(ended.is_ok(), "the quiet session outlived the new server's start by {:?}", up.elapsed());
+        assert!(up.elapsed() < Duration::from_secs(2), "ended {:?} after the new server's start", up.elapsed());
         let reason = held.connection.close_reason();
         assert!(matches!(reason, Some(quinn::ConnectionError::Reset)), "ended as {reason:?}");
     }
