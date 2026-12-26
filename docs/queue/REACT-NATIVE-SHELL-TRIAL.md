@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 18:00 UTC
-heartbeat: 2026-12-26 19:32 UTC
+heartbeat: 2026-12-26 19:42 UTC
 by: 46eiM48P
 outputs: claude/shell-react-native, 16d37cba2, PR 1006
 
@@ -16,6 +16,7 @@ Results section on the page, line doc, draft PR 1006 updated.
 
 ## Resume
 
+2026-12-26 19:42 UTC: 19:42 UTC: run 3 (51997414594) android job running; local: run 2 rows, results, README staged; next: touch rows, push, line doc, PR 1006 body, done
 2026-12-26 19:32 UTC: 19:32 UTC: run 2 (51991751345) rows staged locally, §Trial results and README lines drafted (not pushed: a push now would cancel run 3); run 3 (51997414594, Android touch, 16d37cba2) running; fix row REACT-NATIVE-SHELL-TRIAL-FIX + review appended (166b7d8c4); next: run 3's touch rows, then push all, line doc, PR 1006 body, done
 2026-12-26 19:10 UTC: 19:10 UTC: run 51991751345 android done (all equal; touch inconclusive: swipe went up from slice 1, in both arms); local commit 16d37cba2 (swipe down) [android] held unpushed until the run's ios job ends (concurrency cancels); next: push it, rows of both runs, §Trial results
 2026-12-26 18:51 UTC: 18:51 UTC: run 51991751345 at b83920a3f running (android in visits, ios queued for a runner); next: its rows into docs/app/evidence/shell-react-native/run-51991751345-b83920a3f, then §Trial results, README route A line and results row, line doc, PR 1006 body
