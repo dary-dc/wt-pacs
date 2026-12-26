@@ -52,6 +52,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | SERVER-QUIC-STACK-FIX-REVIEW | 12-26 01:35 | SERVER-QUIC-STACK-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
 | CONTROLLER-DECISION (the options in one frame, for the release now and for the product after, and the fewest tests that settle what theory cannot) | 12-25 22:20 | LINKS-AND-NEEDS-REVIEW done, LINKS-AND-NEEDS-FIX-REVIEW done, CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW done, CONTROLLERS-BY-THEIR-SPEC-FIX-2-REVIEW done, CONTROLLERS-BY-THEIR-CODE-FIX-REVIEW done, SERVER-QUIC-STACK-FIX-REVIEW done | `docs/queue/CONTROLLER-DECISION/page.md` on the ledger | 12-28 12:00 |
 | CONTROLLER-DECISION-REVIEW | 12-25 22:20 | CONTROLLER-DECISION done | blind, §Reviews | 12-28 20:00 |
+| CONTROLLER-DECISION-FIX (appended by CONTROLLER-DECISION-REVIEW, 12-26) | 12-26 03:40 | — | the page on the ledger and `claude/controller-decision`, by `docs/queue/CONTROLLER-DECISION-REVIEW/findings.md` B1, B2, m1–m4 | 12-28 12:00 |
+| CONTROLLER-DECISION-FIX-REVIEW | 12-26 03:40 | CONTROLLER-DECISION-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-28 20:00 |
 | ORDER-CLAIMS-CHECK-FIX (appended by ORDER-CLAIMS-CHECK-REVIEW, 12-26) | 12-26 02:00 | — | `claude/order-claims-check` and the page on the ledger, by `docs/queue/ORDER-CLAIMS-CHECK-REVIEW/findings.md` B1, m1, m2 | 12-27 12:00 |
 | ORDER-CLAIMS-CHECK-FIX-REVIEW | 12-26 02:00 | ORDER-CLAIMS-CHECK-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-27 20:00 |
 | LIST-EVERY-GESTURE-THEORY (the whole list at every gesture, against naming only what is new and against what ships, through every gesture and state) | 12-26 01:20 | — | `docs/design/evidence/list-every-gesture.md` and its model, `claude/list-every-gesture` from `claude/list-bounded`, a draft PR into it | 12-28 12:00 |
@@ -10605,6 +10607,14 @@ No time, port or device is asked for or named: the coordinating session asks the
 ### CONTROLLER-DECISION-REVIEW
 
 As §Reviews, an advocate for each option of the first question.
+
+### CONTROLLER-DECISION-FIX (appended by CONTROLLER-DECISION-REVIEW, 2026-12-26)
+
+*Plan.* From `docs/queue/CONTROLLER-DECISION-REVIEW/findings.md`. Decided: the first line stands (`cubic-restart` in place of `bbr`); only what the page tells the owner gets worse is corrected. Simplest form, in place and dated as `docs/adr/disk-access.md` §2: (1) B1, the page's jump at 1 % random loss: 2.1 MB at `controllers.md`'s 5.5 Mbit/s, ~3.1 s (D), in §3 and in "Judged by the rule"; (2) B2, `stream-shape.md` §Asks first's measured cost of ranked streams under Cubic (DEEP18's fill after a jump ×1.06–1.12) named in §3, in "what gets worse" and in the plain prose, beside `bbr`'s far-jump ×2, and K1 gains DEEP18's fill after a jump, `cubic-restart` against `bbr` under ranked streams, with its refuting prediction; (3) m1 the 25.5 % as lost in the network (≈24.5 % at the queue) on the page and in PR 955's `design.md` sentence; m2 the run's 1 Gbit/s cell and the gist's caveats in `controllers.md`, and "re-read at source 2026-12-26" there; m3 `bbr-bound`'s exclusion on its lifetime filter; m4 NewReno one line. Nothing else changed; no run. Checked by: each figure recomputed in the result; the link check unchanged (3 unresolved, all predating PR 955).
+
+### CONTROLLER-DECISION-FIX-REVIEW
+
+Blind, §Reviews: B1, B2, m1–m4 closed as the findings ask, the new figures recomputed, K1's new form with a refuting prediction, nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### ORDER-CLAIMS-CHECK (appended 2026-12-25)
 
