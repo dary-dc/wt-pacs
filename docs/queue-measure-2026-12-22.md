@@ -60,6 +60,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | KEEP-ALIVE-IDLE-CELL-FIX-REVIEW | 12-25 20:50 | KEEP-ALIVE-IDLE-CELL-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | PAGE-REFUSAL-SEEN-REVIEW | 12-25 18:30 | PAGE-REFUSAL-SEEN done | blind, §Reviews; not merged | 12-31 12:00 |
 | FINGER-SCROLL-CELL-FIX-REVIEW | 12-25 21:30 | FINGER-SCROLL-CELL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-31 12:00 |
+| FINGER-SCROLL-CELL-FIX-2 (appended by FINGER-SCROLL-CELL-FIX-REVIEW, 12-26: B1 no rest between the two strokes, so the 3 s split counts 7 trials a block) | 12-26 10:45 | FINGER-SCROLL-CELL-FIX-REVIEW done | on `claude/finger-scroll-cell-fix`, PR 927 updated; §6 only; nothing run | 12-30 12:00 |
+| FINGER-SCROLL-CELL-FIX-2-REVIEW | 12-26 10:45 | FINGER-SCROLL-CELL-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-31 12:00 |
 | SITTING-B1-READING-REVIEW | 12-25 22:20 | SITTING-B1-READING done | blind, §Reviews | 12-28 20:00 |
 | UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX-REVIEW (appended by UNDER-PAGE-WHOLE-FIX-2, 12-26) | 12-26 01:30 | UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX done | blind, §Reviews; not merged | 12-31 20:00 |
 | UNDER-PAGE-PHONE-KIT-REVIEW | 12-25 14:45 | UNDER-PAGE-PHONE-KIT done | blind, §Reviews; not merged | 12-28 12:00 |
@@ -1503,7 +1505,7 @@ The phone is not used piecemeal: every cell that needs one waits for a single co
 | the viewer cells on both hosts | ready at `claude/phone-viewer-driver` `a684cfa5a` |
 | HTTP/3 fetch across a switch | the owner's decision, after EMULATOR-SWITCH-ORDER: with stock nginx it is expected to read `died` at every switch |
 | the fill by HTTP/3 `GET` in the app's web view, K-e against K-f (`frames-over-http3.md` §The phone cell in the app's web view) | reviewed at `claude/webview-fetch-fill-cell` `87936ec45` (WEBVIEW-FETCH-FILL-CELL-REVIEW, 12-25); runs after REDIAL-ON-NETWORK-RETURN-REVIEW done, on its build; needs the host's certificate chaining to a public root |
-| one finger's distance a slice, 4 against 8 against 16 CSS px, the owner's hand alone, about 30 min (`docs/client/evidence/finger-scroll.md` §6) | FINGER-SCROLL-CELL-FIX-REVIEW done (FINGER-SCROLL-CELL-REVIEW's B1, 12-25); on the sitting's build, three page origins of one line each (§6.3) |
+| one finger's distance a slice, 4 against 8 against 16 CSS px, the owner's hand alone, about 30 min (`docs/client/evidence/finger-scroll.md` §6) | FINGER-SCROLL-CELL-FIX-2-REVIEW done (FINGER-SCROLL-CELL-REVIEW's B1, 12-25; FINGER-SCROLL-CELL-FIX-REVIEW's B1, 12-26); on the sitting's build, three page origins of one line each (§6.3) |
 | the loss mix on a radio (T1), HTJ2K decode per frame, frame memory shared against transferred | PHONE-DECODE-MEMORY-PROTOCOL-FIX-REVIEW done (its review's B1, 12-22); the loss mix rides on the server's rows of the cells above |
 
 *Derived from the protocols, nothing run:* measurements 1 to 3 at least 75 min, the fill about 20, the native arms about 3 h, the local links about 25
@@ -10295,6 +10297,14 @@ As §Reviews.
 ### FINGER-SCROLL-CELL-FIX-REVIEW
 
 As §Reviews: the script rerun, its table and the rooms recomputed, the outcomes checked exhaustive, nothing outside §6 changed; ends "ready to merge: branch, commit" or fix rows.
+
+### FINGER-SCROLL-CELL-FIX-2 (appended by FINGER-SCROLL-CELL-FIX-REVIEW, 2026-12-26)
+
+*Found:* `docs/queue/FINGER-SCROLL-CELL-FIX-REVIEW/findings.md` B1, m1 to m4. §6.4 item 1 has no rest between the two strokes, so the split at 3 s gaps joins them and every block counts 7, not 8. *Plan, simplest first.* (1) B1: item 1 reads "and lift; rest 3 s; then one up. Rest 3 s."; nothing else in the split changes. (2) m1: merge `claude/release-v0` into the branch, `docs/lines/client.md` resolved as the release's lines with "; cell §6" added (12 283 bytes). (3) m2: `PAGE_ARGS` named in full for one origin serving both series (`--series-dir`, no `--beacon`), checked against `server/dev-server.py --help` at the branch's tip. (4) m3: the rating clause made one with the ordered rule. (5) m4: the first stop drawn from where the up stroke ends, or the page says its band may be off. The table and its seed unchanged unless (5) changes the draw; if it does, the script rerun twice and the rooms checked as before. Checked by: the split rule read against item 1 gives 8 trials a block; the merge onto `claude/release-v0` without conflict and every line doc within 12 288 bytes; CI on PR 927. Nothing outside §6 but the merge; nothing run.
+
+### FINGER-SCROLL-CELL-FIX-2-REVIEW
+
+As §Reviews: the split counted against item 1, the merge and the line doc's size checked, `PAGE_ARGS` against `dev-server.py`, nothing outside §6 changed; ends "ready to merge: branch, commit" or fix rows.
 
 ### JUMPS-THAT-WAIT (the coordinating session, 2026-12-25)
 
