@@ -133,6 +133,7 @@ jobs:
         if: always()
         run: |
           F=lab/page-whole/android/app/src/main/kotlin/net/wtpacs/pagewhole/MainActivity.kt
+          git checkout -- "$F"
           sed -i 's|CookieManager.getInstance().setCookie(ORIGIN, "key=$key; HttpOnly; Path=/") { webView.loadUrl(ORIGIN + page) }|webView.loadUrl(ORIGIN + page)|' "$F"
           git diff --stat -- "$F" | grep -q '1 file changed' || { echo "the mutant's edit did not apply"; exit 1; }
           VISITS=fill OUT=out/mutant-cookie lab/page-whole/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json
@@ -141,6 +142,7 @@ jobs:
         if: always()
         run: |
           F=lab/page-whole/android/app/src/main/kotlin/net/wtpacs/pagewhole/MainActivity.kt
+          git checkout -- "$F"
           sed -i '/networks.registerDefaultNetworkCallback(noticing)/d' "$F"
           git diff --stat -- "$F" | grep -q '1 file changed' || { echo "the mutant's edit did not apply"; exit 1; }
           VISITS=change OUT=out/mutant-noticing lab/page-whole/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json

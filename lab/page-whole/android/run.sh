@@ -18,7 +18,8 @@ openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout "$OUT
 "$BIN/series-server" --port "$SERVER_PORT" --series "$SBND" --raw-quic --websocket --cert-pem "$OUT/cert.pem" \
   --key-pem "$OUT/key.pem" > "$OUT/server.out" 2> "$OUT/server.log" &
 SERVER=$!
-trap 'kill $SERVER 2>/dev/null || true; sudo iptables -D "${RULE[@]}" 2>/dev/null || true' EXIT
+# Waited on, so a next run finds the port free.
+trap 'kill $SERVER 2>/dev/null || true; wait $SERVER 2>/dev/null || true; sudo iptables -D "${RULE[@]}" 2>/dev/null || true' EXIT
 until grep -q '^cert_sha256=' "$OUT/server.out"; do kill -0 $SERVER; sleep 0.2; done
 hash=$(sed -n 's/^cert_sha256=//p' "$OUT/server.out")
 
