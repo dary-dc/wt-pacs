@@ -1,0 +1,28 @@
+{
+ "input": 102,
+ "read": 4509857,
+ "w5m": 0,
+ "w1h": 85072,
+ "out": 31627,
+ "requests": 53,
+ "side_requests": 0,
+ "start_load": 44249,
+ "peak_context": 114483,
+ "idle_over_5m": 1,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 2.2155,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-26T18:16:41.235Z",
+ "through": "2026-12-26T18:40:48.911Z",
+ "session_id": "9b002bac-6a2f-5157-b16e-642445c1ec81",
+ "line": "usage: 53 requests (0 subagent), read 4510k, write 0 5m + 85k 1h, input 102, output 32k, start load 44k, peak context 114k, 0 misses (0 rewritten), 1 waits over 5 min, 0 compactions, ~$2.22 at list price, claude-opus-5-5, through 2026-12-26 18:40 UTC",
+ "branch": "claude/relay-miss-remembered",
+ "remote_session": "cse_01BSzJmxmYT2y63txdxKa9LF",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
