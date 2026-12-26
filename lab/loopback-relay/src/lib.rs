@@ -415,6 +415,8 @@ async fn read_envelope(uni: &mut quinn::RecvStream) -> Result<Vec<u8>> {
 
 #[cfg(target_os = "android")]
 mod android;
+#[cfg(target_os = "ios")]
+mod ios;
 
 #[cfg(test)]
 mod tests {

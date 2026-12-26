@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 description = "A loopback WebSocket in front of the server's raw QUIC, or its WebSocket where UDP is dropped: the page-in-an-app's hop"
 
-# Built for an app as `cargo rustc --crate-type cdylib --lib` (.github/workflows/page-whole-android.yml).
+# Built for an app as `cargo rustc --lib --crate-type cdylib` (Android) or `staticlib` (iOS): .github/workflows/page-whole-*.yml.
 [lib]
 crate-type = ["rlib"]
 
