@@ -60,6 +60,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | APP-PAGE-BY-THEORY-REVIEW | 12-26 14:00 | APP-PAGE-BY-THEORY done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
 | PAGE-WHOLE-PHONE-KIT (the app-routes session, 12-26: no phone test has run the page with our transport inside the app) | 12-26 14:00 | — | `claude/page-whole-phone-kit` from `claude/page-whole-android` `40e64284f`, a draft PR into it; a kit and its emulator dry run | 12-29 20:00 |
 | PAGE-WHOLE-PHONE-KIT-REVIEW | 12-26 14:00 | PAGE-WHOLE-PHONE-KIT done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
+| PAGE-WHOLE-PHONE-KIT-FIX (PAGE-WHOLE-PHONE-KIT-REVIEW, 12-26: five lines of the visit proof held by no test) | 12-26 17:50 | — | `claude/page-whole-phone-kit`, a commit on PR 1000; tests only | 12-29 20:00 |
+| PAGE-WHOLE-PHONE-KIT-FIX-REVIEW | 12-26 17:50 | PAGE-WHOLE-PHONE-KIT-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
 | RELAY-FIRST-PICTURE-CAUSE (PAGE-WHOLE-PHONE-KIT, 12-26: the page over the app's relay painted its first picture 0.8 to 1.0 s after the same page on the web view's own WebTransport, both rounds of the dry run) | 12-26 16:30 | — | `claude/relay-first-picture` from `claude/page-whole-phone-kit` `35379e6c1`, a draft PR into it; theory from the source first, then one traced run | 12-29 20:00 |
 | RELAY-FIRST-PICTURE-CAUSE-REVIEW | 12-26 16:30 | RELAY-FIRST-PICTURE-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
 | RELAY-FORWARD-AS-READ (RELAY-FIRST-PICTURE-CAUSE, 12-26: the relay holds each frame whole before the page sees a byte, 29 to 145 ms of the first picture on the emulator) | 12-26 18:30 | — | `claude/relay-forward-as-read` from `claude/relay-first-picture` `576abb791`, a draft PR into it | 12-29 20:00 |
@@ -12060,6 +12062,19 @@ The prediction and the 0.1 s rule pushed before any counted try. Behaviour and d
 ### MOVE-AT-WIFI-BACK-NEW-ADDRESS-REVIEW (2026-12-26)
 
 Blind, §Reviews: the server's log shows the new address; the control read first; the rule applied as written.
+
+### PAGE-WHOLE-PHONE-KIT-FIX (PAGE-WHOLE-PHONE-KIT-REVIEW, 2026-12-26)
+
+*Found:* `docs/queue/PAGE-WHOLE-PHONE-KIT-REVIEW/findings.md` B1: of 17 mutants of `lab/page-whole/cost/visits.py`, five survive `visits_test.py`:
+line 1's wanted session, line 4's relay listener and its carried-equals-server count (where the QUIC client runs), "not exact" voids, a killed visit never void.
+*Question, one:* does each line fail a test when broken? *Leads to:* yes, the proof is ready for the phone's run.
+*Plan.* Tests only, one per survivor in `visits_test.py`'s form, each shown failing under its mutant (the five named in the findings) and passing on the
+code; no change to `visits.py` unless a test shows a defect, then the simplest fix and its own test. Minors m1 (`proof.py` named in the protocol for
+`visits.py`) and m4 (the kit's workflow asserts each mutant void, as the review's run did) closed in place; m2, m3 answered in one line. No new run.
+
+### PAGE-WHOLE-PHONE-KIT-FIX-REVIEW (2026-12-26)
+
+Blind, §Reviews: the five mutants redone against the new tests, nothing else in the kit changed.
 
 ### RELAY-FIRST-PICTURE-CAUSE (PAGE-WHOLE-PHONE-KIT, 2026-12-26)
 

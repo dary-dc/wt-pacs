@@ -1,0 +1,1 @@
+2026-12-26T17:00:15.220720Z  INFO series_server::transport::server: session opened peer=[::ffff:127.0.0.1]:56980 alpn=wt-pacs/1

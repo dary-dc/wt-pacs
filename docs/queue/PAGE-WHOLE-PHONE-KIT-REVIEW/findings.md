@@ -46,3 +46,25 @@ or voids a kill. Fix: tests only, one per survivor, each failing under its mutan
 * m4. The kit's workflow runs the mutants but does not assert they void: a mutant that counted would leave the job green.
 * m5. The other-network mutant ran on (c) only; the arm the decision rests on is (a). Redone on (a) here (below).
 * Pre-existing, not this PR: `scripts/comment_budget.sh` flags `lab/viewer-shell/serve.sh` (0.26) on the base too.
+
+## The mutants redone (measured, run 51976772122 at `760bc5784` on `claude/page-whole-phone-kit-review`)
+
+The kit at `35379e6c1` with one new workflow file (the kit's job, its dry run replaced by the steps below, each asserted).
+Fixtures: `dbts_a1` (56 HTJ2K frames, 67 815 143 B); one API 36 x86_64 Google APIs emulator on `ubuntu-24.04`, SwiftShader;
+one round each: behaviour and the proof only, no phone's number. Raw rows: [`run-51976772122/`](run-51976772122/).
+
+| step | predicted | seen |
+| --- | --- | --- |
+| control, (a) and (b) unmutated | both counted | both counted; (a) one unconnected UDP socket in the app's process, (b) one connected |
+| the built APK | the relay in it for both ABIs, 16 KB | `lib/arm64-v8a/libloopback_relay.so` 3 565 080 B and `lib/x86_64/` 3 721 880 B, `LOAD` 0x4000, `zipalign -c -P 16` OK; one activity, no `process` attribute in the manifest |
+| relay-on-host, (a) | void | void by lines 2, 3, 4 (the app's relay carried 0, the server saw 1), as the kit's run |
+| other-network, (c) | void | void by line 2: 0 B over `wlan0`, 82 745 973 B over `eth0` |
+| other-network, (a), new | void | void by line 2: 0 B over `wlan0`, 98 230 572 B over `eth0` (the relay dialled on the radio) |
+
+So where the QUIC client runs is read in the built APK and its running process, not in the page, and the proof voids a
+relay elsewhere and either arm on another network. One round only, read for the order: (a)'s first picture 1842 ms,
+(b)'s 1557 ms; the relay-on-host mutant's (a) 1236 ms. Not a measure; passed to RELAY-FIRST-PICTURE-CAUSE as a lead.
+
+## Verdict
+
+Not ready to merge: B1 first. Fix rows PAGE-WHOLE-PHONE-KIT-FIX and its review appended. Nothing else blocks.

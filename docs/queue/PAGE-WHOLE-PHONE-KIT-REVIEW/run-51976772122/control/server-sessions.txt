@@ -1,0 +1,2 @@
+2026-12-26T16:57:04.110833Z  INFO series_server::transport::server: session opened peer=[::ffff:127.0.0.1]:56836 alpn=h3
+2026-12-26T16:57:36.337973Z  INFO series_server::transport::server: session opened peer=[::ffff:127.0.0.1]:35990 alpn=wt-pacs/1

@@ -1,0 +1,1 @@
+2026-12-26T16:59:30.231216Z  INFO series_server::transport::server: session opened peer=[::ffff:127.0.0.1]:57875 alpn=h3

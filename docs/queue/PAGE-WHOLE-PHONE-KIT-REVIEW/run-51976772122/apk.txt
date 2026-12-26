@@ -1,0 +1,14 @@
+  3391880  1981-01-01 01:01   classes.dex
+    11732  1981-01-01 01:01   classes2.dex
+    32164  1981-01-01 01:01   classes3.dex
+  3565080  1981-01-01 01:01   lib/arm64-v8a/libloopback_relay.so
+  3721880  1981-01-01 01:01   lib/x86_64/libloopback_relay.so
+/tmp/apk/lib/arm64-v8a/libloopback_relay.so 0x4000 
+/tmp/apk/lib/x86_64/libloopback_relay.so 0x4000 
+ 1261568 lib/arm64-v8a/libloopback_relay.so (OK)
+ 4833280 lib/x86_64/libloopback_relay.so (OK)
+Verification successful
+      E: application (line=14)
+          E: activity (line=20)
+    legacyNativeLibraryDir=/data/app/~~0HZPLf90RYxJ_p8BcubJfg==/net.wtpacs.pagewhole-PjwDJhore09x62CJ6khsew==/lib
+    primaryCpuAbi=x86_64
