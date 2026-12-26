@@ -13,6 +13,7 @@ ACTIVITY=$PKG/android.app.NativeActivity
 source "$ROOT/lab/compose-app/serve.sh"
 trap 'kill "$SERVED" 2>/dev/null || true; adb shell svc wifi enable || true' EXIT
 serve "$SBND" "$METADATA" "$OUT" 10.0.2.2
+python3 -I "$ROOT/lab/devices/aligned_16k.py" "$APK"
 adb install -r "$APK" >/dev/null
 adb shell settings put global hide_error_dialogs 1
 adb shell settings put system accelerometer_rotation 0
