@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 15:36 UTC
-heartbeat: 2026-12-26 15:36 UTC
+heartbeat: 2026-12-26 15:38 UTC
 by: HGo8mfaK
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows and their reviews.
 
 ## Resume
 
+2026-12-26 15:38 UTC: 15:50 UTC: order checked (3a9a7d381 15:00:35 before run 51965157404 at 15:02:35; §1-2 untouched since); all source quotes opened in patched quinn-proto 0.11.19 and RFC 9000/9002: correct. Next: recompute §3 from rows (trace_read.py, by_case.py read), tests + mutant, §9 marks
 2026-12-26 15:36 UTC: claimed. Next: the brief.
 
 ## Result
