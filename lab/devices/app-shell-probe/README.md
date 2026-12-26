@@ -151,6 +151,9 @@ reaches the phone.
 2. The typed URL (a page from the network reaching loopback): serve `page/` over https from a name the phone trusts,
    `python3 serve.py --bind 0.0.0.0 --port 8460 --cert fullchain.pem --key privkey.pem`, then type
    `https://<name>:8460/dip/index.html` and *Page from this URL*. The app adds that origin to the allowlist.
+   On the lab host, whose shell a sitting does not have, the same page is a job (W3): with the host held,
+   `host.py run <ROW> w3 probe-page 900 --commit <REV> --timeout 960`, then `https://<the host's name>:4434/dip/index.html`
+   (`docs/design/lab-host.md` §5, `probe-page.sh`).
 3. `adb pull` the rows. Record the phone's model and its WebView version from the row, nothing else about the phone.
  Desktop smoke test, no phone: `node smoke.mjs [OUT.json]` (Playwright with its Chromium). Five loads: `/coop/` and
 `/dip/` with `serve.py`'s echo, then `/dip/` with no WebSocket whose page-side echoes change one byte, then

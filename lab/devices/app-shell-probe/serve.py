@@ -138,6 +138,7 @@ def main():
     parser.add_argument("--cert", help="PEM certificate chain: serves https, as a phone's typed URL needs")
     parser.add_argument("--key", help="PEM private key for --cert")
     parser.add_argument("--echo-port", type=int)
+    parser.add_argument("--for", dest="seconds", type=float, help="stop after this many seconds")
     args = parser.parse_args()
     if args.echo_port:
         echo = socketserver.ThreadingTCPServer(("127.0.0.1", args.echo_port), Echo)
@@ -148,6 +149,8 @@ def main():
         context.load_cert_chain(args.cert, args.key)
         server.socket = context.wrap_socket(server.socket, server_side=True)
     print(f"{'https' if args.cert else 'http'}://{args.bind}:{args.port}/coop/index.html", flush=True)
+    if args.seconds:
+        threading.Timer(args.seconds, server.shutdown).start()
     server.serve_forever()
 
 
