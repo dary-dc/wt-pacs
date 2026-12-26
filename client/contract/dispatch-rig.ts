@@ -64,6 +64,8 @@ type OpenOpts = {
   /** A frame whose bytes begin `lose` crashes its stand-in, or is never answered, `times` times in all. */
   lose?: { how: "crash" | "hang"; times: number };
   readMin?: number;
+  /** Bytes of shared memory each frame is read in place in, as the app's link hands frames (fake-session.ts). */
+  places?: number;
   /** The client holds a port linked to the downloader, as the view worker's does, so closing it does not end the worker. */
   linked?: boolean;
 };
@@ -95,7 +97,7 @@ function begin(DownloaderClient: DownloaderCtor, opts: OpenOpts) {
     perDecoder: opts.perDecoder ?? 2,
     want: opts.want,
     askDepth: opts.askDepth ?? 1,
-    transport: fakeSession(`ch=${ch}&hang=${opts.hangDials ?? 0}&refuse=${opts.refuseDials ?? 0}`),
+    transport: fakeSession(`ch=${ch}&hang=${opts.hangDials ?? 0}&refuse=${opts.refuseDials ?? 0}&places=${opts.places ?? 0}`),
     decoderWorker: opts.decoderWorker ?? (opts.realDecoder ? undefined : `/client/contract/fake-decoder.js?ch=${ch}`),
     decoder: opts.realDecoder ?? {
       delayMs: opts.delayMs ?? 0,
@@ -1879,6 +1881,35 @@ async function aHungDecodeIsReplaced(DownloaderClient: DownloaderCtor, check: Ch
   check(delivered === "0,1,2,3" && failures.length === 0, `lost decodes: a hang loses no frame (delivered ${delivered}; failed ${failures.map((f) => f.reason)})`);
 }
 
+/**
+ * A decoder lost while it holds frames read in place gives their places back with it: the shared memory, given back
+ * only in order, would otherwise stop at its next lap, and the fill behind never arrive. 64 bytes hold about eight
+ * frames, so a fill of 40 laps it four times.
+ */
+async function aLostDecodersPlacesComeBack(DownloaderClient: DownloaderCtor, check: Check, lose: OpenOpts["lose"], survival: OpenOpts["survival"] = false) {
+  const n = 40;
+  const got = new Set<number>();
+  const failures: Fail[] = [];
+  const { c, fake } = await open(DownloaderClient, { lose, survival, places: 64, onFrame: (f) => got.add(f.frameIndex), onError: (f) => failures.push(f) });
+  const bytes = (i: number) => enc.encode(i === 1 ? "lose-1" : `fill-${i}`);
+  c.want([...Array(n).keys()]);
+  for (let i = 0; i < n; i++) await fake.pushFrame(i, bytes(i));
+  let answered = 0;
+  for (const deadline = Date.now() + 6000; got.size + failures.length < n && Date.now() < deadline; await settle(20)) {
+    const asks = ((await fake.controlMessages()) as Wire[]).filter((m) => m.op === "request_frame");
+    for (const m of asks.slice(answered)) await fake.pushFrame(m.frame ?? -1, bytes(m.frame ?? -1));
+    answered = asks.length;
+  }
+  const wrong = await fake.wrongGiveBacks();
+  c.close();
+  check(got.size === n && failures.length === 0 && wrong === 0,
+    `lost decodes: a ${lose!.how} gives back the shared memory its frames held, and a fill lapping it arrives (${got.size} of ${n}; failed ${failures.map((f) => f.reason)}; ${wrong} wrong give-backs)`);
+}
+
+const aCrashedDecodersPlacesComeBack = (D: DownloaderCtor, check: Check) => aLostDecodersPlacesComeBack(D, check, { how: "crash", times: 1 });
+const aHungDecodersPlacesComeBack = (D: DownloaderCtor, check: Check) =>
+  aLostDecodersPlacesComeBack(D, check, { how: "hang", times: 1 }, { ...QUICK, stallMs: 30_000, decodeMs: 300 });
+
 /** A frame lost with its decoder twice fails by name, and every other frame still arrives. */
 async function aFrameLostTwiceFailsByName(DownloaderClient: DownloaderCtor, check: Check) {
   const { delivered, failures } = await aFillLosingFrameOne(DownloaderClient, { how: "crash", times: 2 });
@@ -2179,6 +2210,8 @@ export async function run(DownloaderClient: DownloaderCtor, log: Log, only?: str
     aDecoderLostBeforeTheDialDoesNotFailTheStart,
     aCrashedDecoderIsReplaced,
     aHungDecodeIsReplaced,
+    aCrashedDecodersPlacesComeBack,
+    aHungDecodersPlacesComeBack,
     aFrameLostTwiceFailsByName,
     aSecondAskForTheSameFrameIsRefused,
     anAskAfterCloseRejectsAtOnce,

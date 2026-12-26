@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-25 (the Tauri stall is tiny_http's), 2026-12-24 (Tauri built; the reconnect-only cases, the memory rule's design, phones first), 2026-12-23 (the probe's loopback fix onto the release), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624; the phone harness's make-before-break, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-26 (a lost wake; the asked frame's hops), 2026-12-25 (Android's shared memory, its journal; the Tauri stall is tiny_http's), 2026-12-24, 2026-12-23, 2026-12-22, earlier in git. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -28,14 +28,18 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 
 * **A frame cut by the app link's loss** (2026-12-24, `claude/truncated-frame-owed`, draft PR into `claude/release-v0`):
   the contract's `aCutIsTheSessionsLossOnlyAtItsEnd` and a downloader test; the trial's app carrier fixed on
-  `claude/truncated-frame-owed-port` (`6204ea562`); the port's change visit rerun on `claude/truncated-frame-owed-run`.
-  The link check's fail on `docs/CLIENTS.md` closed by the page's commit beside its path (2026-12-24).
+  `claude/truncated-frame-owed-port` (`6204ea562`); the visit rerun on `claude/truncated-frame-owed-run`.
 
-* **A Compose Multiplatform app, tried** (2026-12-23, `claude/app-trial-compose`, `lab/compose-app/`): the core over
-  UniFFI painting into the platform's view, on an Android emulator and the iOS simulator
-  ([`../native/evidence/compose-app.md`](../native/evidence/compose-app.md)), PR 734, reviewed; with PRs 720 and 738
-  in `claude/release-gather-2` (2026-12-23), the lab lock resolved again and `lab_lock_follows_root` empty. Owed: one copy
-  of `display.rs` and `decoders.sh`, now in both `lab/rn-app/core/` and `lab/compose-app/core/`.
+* **Android's shared memory read in place** (2026-12-25, draft #910): one copy after QUIC
+  ([`shared-memory-one-copy.md`](../native/evidence/shared-memory-one-copy.md)); fixes in, their review owed. Its
+  journal, draft #940, leads on both counts with the server's `bbr-bound`; on `bbr` a lone frame is late, the server
+  overrunning the Rust client; under the bound it still sends 1.13–1.21× (sums, corrected 12-26:
+  [`asked-frame-steps.md`](../native/evidence/asked-frame-steps.md)); a wake lost as a session ends fixed 12-26,
+  review owed; owed: the default.
+
+* **A Compose Multiplatform app, tried** (2026-12-23, `lab/compose-app/`,
+  [`../native/evidence/compose-app.md`](../native/evidence/compose-app.md)): PR 734, reviewed, in `claude/release-gather-2`
+  with PRs 720 and 738. Owed: one copy of `display.rs` and `decoders.sh`, now in `lab/rn-app/core/` and `lab/compose-app/core/`.
 
 * **The studies gathered** (2026-12-22): `claude/release-gather-studies`, over #623, holds each one below at its reviewed
   commit (#601 with #585 and #584, #615, #597, #611, #613, #616, #618, #600); draft PR #624, its blind review next.
@@ -70,7 +74,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   (PR 587); one minor and four nits owed at the next edit; a `design.html` owed. The survey beyond A–D
   ([`candidate-discovery.md`](../native/evidence/candidate-discovery.md), #597). Code claims re-read at the release (#600).
 * **`client/native/`** rides `claude/unified-client` to `main` through #367 then #250 (the owner's word). It is not
-  served by the image nor used by the page. Fresh cloud sessions skip the gate's lavapipe and Xvfb steps by name.
+  served by the image nor used by the page. Cloud sessions skip the gate's lavapipe and Xvfb steps by name.
 * **Lab settings inside the product window**: `window.rs` carries `--cine-hz`, `--busy-ui-ms`, `--steps`,
   `--steps-via`, `--stamp-painted` (off by default), and `count.rs` stamps every hop always. Owed: an inventory of each
   setting and its move as a draft PR; the owner's yes before any removal.
@@ -79,7 +83,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 * **Off the default paths** (`claude/native-off`, draft #496, unreviewed): `wt-pacs/1` only under `--raw-quic`; the crate
   out of `default-members`.
 * **Seen, not traced**: in a `view` cine run with `--check` each frame was decoded twice; a failed cache write still
-  marks the frame written. Theory first, then a failing test.
+  marks the frame written. Theory, then a failing test.
 
 ## PRs
 

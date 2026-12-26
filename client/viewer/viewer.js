@@ -351,6 +351,8 @@ async function connectView() {
     if (dialled) await view.join(dialled, issuedAt);
     else {
       const opts = { ...(await startOf(meta, transport.wt_url, delivery.transportFile, levels)), wsUrl: transport.ws_url };
+      // An app shell's port to its native part: docs/native/evidence/viewer-without-socket.md.
+      if (transport.client === "app" && transport.ws_url.startsWith("port:")) opts.app = await globalThis.viewerApp;
       // A lab harness slows the CPU from here: lab/viewer/levers.js.
       await levers.started?.();
       issuedAt = boot.connect = now();
