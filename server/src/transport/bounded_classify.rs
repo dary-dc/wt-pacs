@@ -1,5 +1,5 @@
 //! Lab only: `cubic-restart` that skips the cut on a loss that met no queue, while the round has
-//! lost no more than 2 % of what was in flight when it began. docs/transport/controllers.md §The candidate
+//! lost no more than 2 % of what was in flight when it began. docs/transport/evidence/candidate-on-a-relay.md
 
 use quinn_proto::RttEstimator;
 use std::any::Any;
