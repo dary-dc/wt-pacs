@@ -36,6 +36,8 @@ export function overlayText(about, quality, lossy) {
 export const lastError = (errors, shown, errorsWhenShown = new Map(), restoredAt = 0) =>
   errors.findLast((e, k) => !(shown?.quality === "lossless" && e.startsWith(`frame ${shown.i + 1}: lossless: `)) && !(k < errorsWhenShown.get(askedAgain(e)))
     && !(k < restoredAt && /^worker: paint(er)?: /.test(e)));
+/** The painter's last word kept two ways: the renderer's `name` for the report, null until one is named; the words the status line `shows`. */
+export const rendererOf = ({ renderer, error } = {}) => ({ name: renderer ?? null, shows: renderer ?? error ?? "starting" });
 const askedAgain = (e) => Number(/^frame (\d+): (?!lossless: ).*; asked again$/.exec(e)?.[1]) - 1;
 
 const VIEW = "AV1 view";
