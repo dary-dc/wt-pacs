@@ -23,7 +23,7 @@ let settling;
 let checks;
 let logCine = false;
 let cine = null;
-/** Resolves once the paint module holds its WebGL2 context, made once the dial has gone: docs/client/evidence/frame-store-owner.md §3, *Proposed: the page dials*. */
+/** Resolves once the paint module holds its WebGL2 context, made at connect: docs/client/evidence/frame-store-owner.md §3, *Proposed: the page dials*. */
 const gl = Promise.withResolvers();
 /** Steps on each play and pause, so a play whose clock is still loading starts no cine once overtaken. */
 let cues = 0;
@@ -92,8 +92,7 @@ async function connect({ port, issuedAt, sent }) {
     onError: ({ frameIndex, reason, lost }) => controller.refused(frameIndex, reason, lost),
     onEnded: (e) => emit("ended", e),
   });
-  // A task later, so the dial has been posted: connect posts it after a microtask.
-  setTimeout(() => startPainter(gl.canvas));
+  startPainter(gl.canvas);
   controller.client = await connecting;
   store.link(controller.client, sent);
 }

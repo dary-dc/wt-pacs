@@ -133,7 +133,7 @@ sequenceDiagram
   V-->>D: session accepted, SETTINGS early
   D->>V: open the control stream (bidi)
   D-->>W: started
-  W->>W: the painter takes its WebGL2 context, a task after the dial
+  W->>W: the painter takes its WebGL2 context at connect, the dial already posted by the page
   V-->>D: media uni: [len][index][codestream] for A, A+1, ...
   D->>K: decode {index, bytes transferred}
   K-->>W: frame {pixels transferred, exact true | false | unchecked} on the pixel port
