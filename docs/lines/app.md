@@ -61,7 +61,8 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   workflow `page-whole-android`; `claude/page-whole-android`, draft PR 966 into `claude/page-kept-whole`. The return's
   fix (12-26, run 51915619804): the relay ends the page's session at the loss; no failed ask. The return's dial
   (12-26, run 51924264368): the system cuts a backgrounded app's network; a dial at the return gained nothing and sent a
-  frame twice, withdrawn. Owed: the blind reviews; the S23.
+  frame twice, withdrawn. The iOS shell's scheme link carries the relay's key (12-26, run 51932889018, the job's `[ios]`):
+  56 of 56 exact on iOS 18.6 and 26.2, the mutant 403. Owed: the blind reviews; the S23.
 * **The page untouched, its bytes on our own connection** (2026-12-25): [`../app/evidence/page-through-our-proxy.md`](../app/evidence/page-through-our-proxy.md),
   the web view's proxy to `lab/page-relay`, the emulator and the iOS 26.5 simulator, behaviour only, workflow
   `page-through-our-proxy`; PR 909. Reviewed: the server end's address and safety lines corrected in place

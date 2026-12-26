@@ -294,6 +294,30 @@ front of a return: once the app is in front, the reader's first picture after 60
 151 to 252 ms here. Whether a phone's touch can land before the app is in front, and a phone's own dial time, are a
 phone's measurement.
 
+## The iOS shell's scheme link behind the keyed relay (measured, 2026-12-26)
+
+The relay answers 403 to an upgrade without its key, and its CLI makes a fresh key each start. The iOS shell's
+`Carrier` dials the relay with the page's own query, so `lab/viewer-shell/serve.sh` now writes the scheme link as
+`viewer://app/carrier?key=…`, the printed `ws_url`'s query; `app-session`'s opening ask appends `&ask=` to it
+(`openingAskUrl`). Nothing in the page or the relay changed. Checked by `page-whole-android.yml`'s iOS job, a commit
+with `[ios]`: `LINK=scheme ROUNDS=1 lab/viewer-shell/ios/run.sh` on the iOS 18.6 and 26.2 simulators, then its mutant
+(the scheme link without the key) on 26.2. Fixtures: `dbts_a1` (56 frames, HTJ2K); one `macos-15` runner, Xcode 16.4.
+Behaviour only; no time here is a phone's.
+
+| run, commit | what the visits showed | why |
+| --- | --- | --- |
+| 51914104130, `d77f849d8` | the shell did not build | `ios/run.sh` compiled `Shell.swift` without `Channels.swift`, which it names; fixed as `lean.sh` builds it |
+| 51915220881, `aaa2e37f0` | nothing drawn, key or not; the relay's log empty | without WebTransport (both runtimes) `viewer/head.js` takes `ws` over the transport file's `app`, and `new WebSocket` refuses `viewer://` before any dial; `run.sh` now names `client=app` in its pages, as `lean.sh` does |
+| 51919220334, `b8a3152c9` | nothing drawn: "Importing a module script failed" | the job's `build.sh --product` writes no `app-session.js`; the job builds all |
+| 51925820851, `da39348bd` | every session opened with the key and its ask (2 258 of them); nothing drawn. The mutant: 403 eighteen times, nothing drawn | the first QUIC dial went unanswered in 1 s on that runner; the relay remembered TCP for the network, and the lab's server served no WebSocket (connection refused); `serve.sh` now starts it with `--websocket` for every link |
+| **51932889018, `301cc59e1`** | **56 of 56 exact, first and second visit, both runtimes; the return's ask painted, both; the second visit read 56 from the cache on 26.2 and none on 18.6** (no `createWritable` there, as in the 12-23 run of this shell before the key); the relay's log: five sessions, QUIC throughout, no `no QUIC answer`. **The mutant: 403 eighteen times, the page's start failed (the scheme answered 502), nothing drawn** | B1 closed |
+
+Rows: [`page-whole-android/ios-51932889018/`](page-whole-android/ios-51932889018/), and the four before it beside it.
+A finding outside this page: a page served from the iOS shell without WebTransport ignores the transport file's
+`app` (the lab names it in the link); its fix is the page's, not the lab's, and is queued. Once, on one runner, the
+relay's first QUIC dial took over 1 s on loopback and the relay kept TCP for the rest of its life; the next run
+answered in time. Whether 1 s is short on a phone's cellular network is the phone's to show, not this runner's.
+
 ## Verdict, with its scope
 
 **The list holds; the Kotlin count holds; the shared Rust is 1.29 × its estimate, past the 1.25 × this page set.**
