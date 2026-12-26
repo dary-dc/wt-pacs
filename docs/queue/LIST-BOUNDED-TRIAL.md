@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 18:45 UTC
-heartbeat: 2026-12-26 09:05 UTC
+heartbeat: 2026-12-26 09:21 UTC
 by: pvQt9vJx
 outputs: claude/list-bounded 686c6d6fd (PR 891)
 
@@ -21,6 +21,7 @@ If step 4's fix has not landed when 1-3 are pushed, the row ends blocked on it, 
 
 ## Resume
 
+2026-12-26 09:21 UTC: 09:35 all counted sets done (second 312, small 120, recheck 138). Found: L, LR, R at r40 open a second session after ~6.3 s of the opening fill (11/62, 4/36, 8/36 visits; none in A4, A*, B): a stall by §5. Debug visits (uncommitted instrumentation, rows in scratch) to find the cause; then §9's stall paragraph and verdict, PR 891, gate, ledger done.
 2026-12-26 09:05 UTC: 09:05 the L recheck done (138) running, 138 visits pushed (686c6d6fd); resume per the 01:35 line with FIRST=<next round>.
 2026-12-26 08:56 UTC: 08:56 the L recheck, r40 RETURN's 6 more rounds running, 130 visits pushed (1fc978231); resume per the 01:35 line with FIRST=<next round>.
 2026-12-26 08:44 UTC: 08:44 the L recheck done (120) running, 120 visits pushed (9d1239630); resume per the 01:35 line with FIRST=<next round>.
