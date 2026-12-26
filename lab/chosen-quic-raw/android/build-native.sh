@@ -9,6 +9,7 @@ QUICHE="$(cd "$1" && pwd)" NDK=$2
 API=24 TARGET=x86_64-linux-android
 TC="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
 rustup target add "$TARGET" >/dev/null
+rustup component add rustfmt >/dev/null  # boring-sys names its ErrLib from bindgen's output as rustfmt lays it out
 export ANDROID_NDK_HOME="$NDK" CC_x86_64_linux_android="$TC/clang" CXX_x86_64_linux_android="$TC/clang++" \
   CFLAGS_x86_64_linux_android="--target=$TARGET$API" CXXFLAGS_x86_64_linux_android="--target=$TARGET$API" \
   AR_x86_64_linux_android="$TC/llvm-ar" CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$TC/$TARGET$API-clang" \
