@@ -1,0 +1,190 @@
+# The phone kit of docs/app/evidence/page-whole-phone-cost.md built once: the page's APK (arm64-v8a, x86_64), Compose's
+# (the same two), the series, their SHA-256 and the commit, as the artifact page-whole-phone-apks; then the dry run on one
+# Android emulator from those same files, with no Gradle, SDK build or NDK. Behaviour only; no number here is a phone's.
+name: page-whole-phone-prebuilt
+
+on:
+  push:
+    branches: [claude/page-whole-phone-prebuilt]
+    paths-ignore: ['docs/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: page-whole-phone-prebuilt-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  CARGO_TERM_COLOR: never
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      IMAGE: system-images;android-36;google_apis;x86_64
+      GRADLE_DIST: gradle-8.14.3
+      NDK_VERSION: 27.1.12297006
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - name: Room for the SDK and two Android builds
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift
+          df -h / | tail -1
+      - name: KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: SDK, NDK, image and AVD
+        run: |
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
+          echo "ANDROID_AVD_HOME=$HOME/.android/avd" >> "$GITHUB_ENV"
+          export ANDROID_USER_HOME=$HOME/.android ANDROID_AVD_HOME=$HOME/.android/avd
+          sudo apt-get update -q && sudo apt-get install -y -q libpulse0 ninja-build nasm > /dev/null
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$SDK/sdkmanager" --licenses > /dev/null || true
+          "$SDK/sdkmanager" --install emulator platform-tools "platforms;android-36" "platforms;android-37.0" "build-tools;36.0.0" \
+            "build-tools;35.0.0" "ndk;$NDK_VERSION" "$IMAGE" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$SDK/avdmanager" create avd -n cost -k "$IMAGE" -d pixel_6
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "NDK=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+      - name: Boot the emulator
+        run: |
+          nohup emulator -avd cost -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -partition-size 8192 -memory 4096 \
+            -camera-back none > emulator.log 2>&1 &
+      - name: The demo's first set, dbts_a1, as scripts/demo-series.sh makes it
+        run: |
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install -q meson
+          /tmp/venv/bin/pip install -q --require-hashes -r ingest/requirements.txt
+          /tmp/venv/bin/pip install -q --require-hashes -r lab/av1/requirements.txt
+          rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+          PATH="/tmp/venv/bin:$PATH" VENV=/tmp/venv scripts/demo-series.sh demo dbts_a1
+      - name: The server, the page's transports, the kit's tests
+        run: |
+          rustup target add x86_64-linux-android aarch64-linux-android
+          cargo build -q --release -p series-server
+          bash client/transport/ts/build.sh --product
+          (cd lab/page-whole/cost && python3 -B -m unittest -q visits_test)
+      - name: Compose's decoders and core for x86_64 and arm64-v8a, and UniFFI's Kotlin from them
+        run: |
+          # The same script for arm64-v8a: its x86_64 target names replaced, the host's prebuilt toolchain kept.
+          sed -e 's/x86_64-linux-android24/aarch64-linux-android24/g' -e 's/ANDROID_ABI=x86_64/ANDROID_ABI=arm64-v8a/' \
+            -e "s/^cpu_family = 'x86_64'/cpu_family = 'aarch64'/" -e "s/^cpu = 'x86_64'/cpu = 'aarch64'/" \
+            lab/compose-app/core/decoders.sh > /tmp/decoders-arm64.sh
+          BIN="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          for abi in x86_64:x86_64 arm64-v8a:aarch64; do
+            dir=${abi%%:*} arch=${abi##*:} triple=${abi##*:}-linux-android
+            script=lab/compose-app/core/decoders.sh && [[ $arch == aarch64 ]] && script=/tmp/decoders-arm64.sh
+            PATH="/tmp/venv/bin:$PATH" bash "$script" android "/tmp/decoders-$dir"
+            env_triple=${triple//-/_}
+            (cd lab && env "CC_$env_triple=$BIN/${triple}24-clang" "AR_$env_triple=$BIN/llvm-ar" \
+              "CARGO_TARGET_${env_triple^^}_LINKER=$BIN/${triple}24-clang" INGEST_BUILD="/tmp/decoders-$dir" \
+              cargo rustc -q --release -p compose-app-core --target "$triple" --crate-type cdylib)
+            LIBS=lab/compose-app/app/src/androidMain/jniLibs/$dir
+            mkdir -p "$LIBS" && cp "target/$triple/release/libcompose_app_core.so" "/tmp/decoders-$dir/payload/libdecode.so" "$LIBS/"
+          done
+          (cd lab && cargo run -q -p compose-app-bindgen -- generate --library ../target/x86_64-linux-android/release/libcompose_app_core.so \
+            --language kotlin --no-format --out-dir compose-app/app/build/generated/uniffi)
+          df -h / | tail -1
+      - name: Gradle
+        run: |
+          curl -sSLO "https://services.gradle.org/distributions/$GRADLE_DIST-bin.zip"
+          echo "$(curl -sSL "https://services.gradle.org/distributions/$GRADLE_DIST-bin.zip.sha256")  $GRADLE_DIST-bin.zip" | sha256sum -c
+          unzip -q "$GRADLE_DIST-bin.zip" -d /tmp
+          cat > /tmp/mirror.gradle <<'GRADLE'
+          def mirror = { it.maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" } }
+          beforeSettings { s ->
+              s.pluginManagement.repositories { mirror(delegate) }
+              s.dependencyResolutionManagement.repositories { mirror(delegate) }
+          }
+          GRADLE
+          echo "GRADLE=env JAVA_HOME=$JAVA_HOME_17_X64 /tmp/$GRADLE_DIST/bin/gradle -q --init-script /tmp/mirror.gradle" >> "$GITHUB_ENV"
+      - name: The kit, each APK built once
+        run: |
+          lab/page-whole/cost/build.sh demo/dbts_a1.metadata.json kit
+          (cd lab/compose-app && $GRADLE assembleRelease)
+          cp lab/compose-app/app/build/outputs/apk/release/app-release.apk kit/compose.apk
+          unzip -l kit/page-whole.apk | grep -E 'lib/.*\.so' | tee kit/page-whole-libs.txt
+          unzip -l kit/compose.apk | grep -E 'lib/.*\.so' | tee kit/compose-libs.txt
+          for abi in arm64-v8a x86_64; do
+            for apk in page-whole compose; do grep -q "lib/$abi/" "kit/$apk-libs.txt" || { echo "$apk.apk has no $abi"; exit 1; }; done
+          done
+          cp demo/dbts_a1.sbnd demo/dbts_a1.metadata.json kit/
+          echo "$GITHUB_SHA" > kit/COMMIT
+          (cd kit && find . -type f ! -name SHA256SUMS | sort | xargs sha256sum | tee SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: page-whole-phone-apks
+          path: kit/
+      - name: Wait for boot
+        run: |
+          timeout 600 adb wait-for-device || { tail -40 emulator.log; exit 1; }
+          timeout 600 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'
+          timeout 300 bash -c 'until adb shell service check package | grep -q ": found" && adb shell pm path android | grep -q package:; do sleep 2; done'
+          sleep 20
+          mkdir -p out && adb shell ip -o link > out/links.txt
+      - name: The dry run, two rounds of the four arms
+        run: |
+          env -u GRADLE -u NDK PAGE_APK=kit/page-whole.apk OUT=out/dry ROUNDS=2 \
+            lab/page-whole/cost/run.sh kit/dbts_a1.sbnd kit/dbts_a1.metadata.json kit/compose.apk
+      - name: "Mutant: the relay on the laptop"
+        if: always()
+        run: |
+          MUTANT=relay-on-host ARMS=relay env -u GRADLE -u NDK PAGE_APK=kit/page-whole.apk OUT=out/mutant-relay-on-host ROUNDS=1 \
+            lab/page-whole/cost/run.sh kit/dbts_a1.sbnd kit/dbts_a1.metadata.json kit/compose.apk
+          git diff --exit-code -- lab/page-whole/android
+      - name: "Mutant: an arm on another network"
+        if: always()
+        run: |
+          MUTANT=other-network ARM=chrome ARMS=chrome env -u GRADLE -u NDK PAGE_APK=kit/page-whole.apk OUT=out/mutant-other-network ROUNDS=1 \
+            lab/page-whole/cost/run.sh kit/dbts_a1.sbnd kit/dbts_a1.metadata.json kit/compose.apk
+      - name: Every mutant's visit void
+        if: always()
+        run: |
+          python3 -I - out <<'PY'
+          import json, pathlib, sys
+          bad = []
+          for name in ("mutant-relay-on-host", "mutant-other-network"):
+              f = pathlib.Path(sys.argv[1]) / name / "rows.jsonl"
+              rows = [json.loads(l) for l in f.read_text().splitlines() if l.startswith("{")] if f.exists() else []
+              print(name, [(r["arm"], r["void"]) for r in rows])
+              if not rows or any(r["counted"] or not r["void"] for r in rows):
+                  bad.append(name)
+          sys.exit(f"a mutant not void: {bad}" if bad else 0)
+          PY
+      - if: always()
+        run: |
+          cp emulator.log out/ 2> /dev/null || true
+          timeout 60 adb logcat -d -b crash > out/logcat-crash.txt 2>&1 || true
+          timeout 60 adb logcat -d > out/logcat.txt 2>&1 || true
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: page-whole-phone-cost
+          path: |
+            out/*.txt
+            out/*/rows.jsonl
+            out/*/verdict.json
+            out/*/compose-verdict.jsonl
+            out/*/device-arms.txt
+            out/*/libs.txt
+            out/*/server.log
+            out/*/server.out
+            out/*/host-relay.log
+            out/*/*-*/
+            !out/*/*-*/screen.png
+            out/emulator.log

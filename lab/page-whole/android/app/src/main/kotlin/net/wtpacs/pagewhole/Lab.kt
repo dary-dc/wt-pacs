@@ -67,6 +67,15 @@ object Lab {
     /** `transport=page`: the page's own WebTransport, no relay; docs/app/evidence/page-whole-phone-cost.md arm (b). */
     fun ownTransport(intent: Intent) = intent.getStringExtra("transport") == "page"
 
+    /** `wt_url` and `cert_sha256`: the server of this start, so one built APK dials any run's (lab/page-whole/cost/run.sh). */
+    fun server(intent: Intent): JSONObject? {
+        val url = intent.getStringExtra("wt_url") ?: return null
+        return JSONObject().put("wt_url", url).put("cert_sha256", intent.getStringExtra("cert_sha256"))
+    }
+
+    /** `ws_url`: a relay the page dials in place of the app's own; the relay-on-host mutant of page-whole-phone-cost.md. */
+    fun relayUrl(intent: Intent): String? = intent.getStringExtra("ws_url")
+
     fun step(webView: WebView, intent: Intent) {
         val step = intent.getStringExtra("step") ?: return
         note("step $step")

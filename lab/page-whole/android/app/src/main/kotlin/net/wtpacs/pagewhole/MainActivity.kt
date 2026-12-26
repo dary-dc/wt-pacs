@@ -29,7 +29,7 @@ class MainActivity : Activity() {
         val key = ByteArray(16).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
         webView = WebView(this)
         val page = Lab.attach(this, webView) ?: PAGE
-        val transport = JSONObject(assets.open("wt/dev-transport.json").bufferedReader().readText())
+        val transport = Lab.server(intent) ?: JSONObject(assets.open("wt/dev-transport.json").bufferedReader().readText())
         var headers = HEADERS
         if (Lab.ownTransport(intent)) {
             transport.put("client", "ts")
@@ -40,7 +40,7 @@ class MainActivity : Activity() {
             val port = Relay.start(transport.getString("wt_url"), transport.getString("cert_sha256"), key, network)
             if (port < 0) return end("The viewer's connection did not start.")
             relayed = true
-            transport.put("client", "ws").put("ws_url", "ws://127.0.0.1:$port/?key=$key")
+            transport.put("client", "ws").put("ws_url", Lab.relayUrl(intent) ?: "ws://127.0.0.1:$port/?key=$key")
         }
         val made = mapOf("/wt/dev-transport.json" to transport.toString().toByteArray())
         server = try {
