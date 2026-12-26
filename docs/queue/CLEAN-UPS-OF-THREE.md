@@ -4,6 +4,14 @@ heartbeat: 2026-12-26 11:36 UTC
 by: hnNactmb
 outputs: (none yet)
 
+## Plan
+
+Decided: three removals the owner said yes to, each its own commit on `claude/clean-ups-of-three` (from `claude/release-v0` `2c2fc1849`), one draft PR into it.
+(1) JS range pass. Read first: who loads `htj2k.js` on a decoder without `getRange`. Found in use (stops the item, written down): the gate's contract rig runs the product's decoder worker on npm's package in four checks (`dispatch-rig.ts` `realDecoders`, `vendorDecoder`), and two lab benches load `decoder.js` on the package (`lab/av1/bytes/frame-groups/page.js`, `lab/av1/decode/memory/page.js`). Not removed; the owner's options in the Result.
+(2) GL start: `setTimeout(() => startPainter(...))` becomes a direct call; the stale comment goes. Checked: viewer/contract tests green; first picture and fill timed parent vs change interleaved (seeded order) on a GitHub runner (a new workflow on this branch, push-triggered, contents: read), as KEPT-PASS-ON-NEED's `time.mjs` times them; a slowdown by the 10 % rule blocks it.
+(3) `end_stream`: `FodMsg::EndStream`, `Command::EndStream`, both transports' `endStream`, the three contract clauses' uses, the parser branch, fakes, `fetch-session.ts`, `WIRE.md`/`CLIENTS.md`/`server/README.md` rows; `r3_arm.sh`+test retired, `wake-before-lossless.md` dated line. An old page's `end_stream` then fails to decode: that session ends as any malformed message does, the server and other sessions go on. A server test sends it raw and checks both, mutated.
+Then gate (`--quick` as the container allows), line doc, PR, result.
+
 ## Resume
 
 2026-12-26 11:36 UTC: claimed. Next: the brief.
