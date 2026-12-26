@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 20:05 UTC
-heartbeat: 2026-12-26 21:09 UTC
+heartbeat: 2026-12-26 21:21 UTC
 by: 4KtQU6md
 outputs: claude/deploy-browsers f9d9d4143
 
 ## Resume
 
+2026-12-26 21:21 UTC: run 52007357246: Android 8 of 8 visits pass on both commits (pinned: WebTransport; supplied: the WebSocket, reports kept after a yes); iOS 26.4.1/26.5 inspector reached, reader bug fixed. Counted run: the one at 9ec918197 (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/deploy-browsers). Next: its rows into page.md
 2026-12-26 21:09 UTC: harness at the beacon count (see branch tip); run 52005347827 macOS desktop: every step passes in Chrome 159, Firefox 162, Safari 27.2 on both commits but the reader's own faults (report kept: by design none from WebDriver; f893d7743 reports no carrier) and Safari's page check (WebGL2 context lost, both commits); Linux WebKit: no WebGL2, both commits. Next: runs 52007357246 and the next one
 2026-12-26 20:53 UTC: harness fixes to 15b1d7e62 (run 52007137307); found: Linux WebKit without WebTransport through nginx gives no result on the candidate, completes on f893d7743 (runs 52004395882, 52005347827); run 52006034234 carries WebKit's console. Next: read that log, then the apple and android rows
 2026-12-26 20:40 UTC: run 52004395882 (f9d9d4143) desktop failed on bash 3.2 (fixed d431e6087, run 52005347827 queued); dry-run rows on the ledger. Next: read both runs' artifacts (gh api .../actions/runs/ID/artifacts), fix harness faults, rows into page.md
