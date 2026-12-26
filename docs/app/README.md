@@ -1,100 +1,243 @@
 # The viewer in a phone app
 
-A subproject started 2026-12-23 at the owner's word; documents and lab trials only so far: the reader's viewer in an app on
-Android and Apple devices, so that it goes on across a network change. It starts from zero and is not the October
-native client ([`../native/README.md`](../native/README.md)), whose goal was a faster client than the browser's. The
-evidence: [`evidence/ways-into-an-app.md`](evidence/ways-into-an-app.md) (*WA*); each way judged on what it keeps, costs,
-rests on and exposes: [`evidence/routes-compared.md`](evidence/routes-compared.md); whether to build the network part
-native, step by step with its pros and cons: [`decision.md`](decision.md) (open). The routes with no link inside the app, against the page kept with its link:
-[`evidence/routes-without-a-link.md`](evidence/routes-without-a-link.md). The routes no page had listed, searched wide:
-[`evidence/routes-wide-search.md`](evidence/routes-wide-search.md). The work in flight:
-rests on and exposes: [`evidence/routes-compared.md`](evidence/routes-compared.md). Which of the product's features each route with our own transport gives, and what
-each writes to equal today's viewer: [`evidence/features-native-routes.md`](evidence/features-native-routes.md) (read, 2026-12-25). The work in flight:
-[`../lines/app.md`](../lines/app.md).
+A subproject started 2026-12-23 at the owner's word: the reader's viewer in an app, phones first (Android and the
+iPhone apart), computers second. So far it is documents and lab trials on emulators, simulators and runners, plus one
+Android phone's browser sittings. **Nothing here is decided, and the owner has not decided to build an app.** An order
+below is a recommendation, never a decision. Rewritten 2026-12-25 with every 12-25 row that is done; the rows that are
+not are named in §What is not in yet. The work in flight: [`../lines/app.md`](../lines/app.md). Whether to build the
+network part native, step by step: [`decision.md`](decision.md).
 
-## The goal
+Labels: **source** (quoted from the page named), **read** (code or documentation read at a commit), **measured** (a run,
+its fixture named), **derived** (arithmetic on those), **theory** (reasoned, not checked). A way's label is no ranking.
+A page on another branch is linked there; it has been reviewed unless it says otherwise.
 
-The viewer goes on across a network change (Wi-Fi lost or found, mobile to Wi-Fi, the app away and back) on Android
-and on Apple devices; its frames are exact as today; it is no slower than the browser's viewer; it adds the least new
-code to keep; it fits the web platform as it is, and the browser stays a way back. What would show each met: *WA* §1.
-Not asked: a client faster than the browser's, a rewrite for its own sake. Computers, with no product for a browser
-alone (the owner, 2026-12-24): each way judged in [`evidence/app-on-computers.md`](evidence/app-on-computers.md).
+## The owner's rules, first (12-25)
 
-## The ways, in two families
+1. **Our own transport is the point of an app** (14:50). A page that dials for itself inside an app is the
+   **baseline** every route is measured against, not a route to try first: the web engine's network then sets its limits.
+2. **No link inside the app where it can be avoided** (14:50): complexity, efficiency, resources. A link stays a valid way.
+3. **The route wanted first is our page kept whole over a native transport, form A** (16:45, before rule 2's order). It
+   needs no port back when browsers improve, keeps one decoder and one painter, and needs little native code. The
+   page that keeps only its controls (**B**) also costs a second decoder and painter, kept in step with the web's.
+   No web page (**C**) costs that and every screen as well. B and C ask the most work, and they come after A here.
+4. A borrowed iPhone or Mac is not a way open to us (16:45).
+
+Rules 1 and 2 together leave only the ways with no web page (C). Beside them come B, the page that keeps its controls,
+where a few bytes cross per gesture, and then the page that draws, where frames cross. Rule 3 puts A first anyway, so A's first question is the
+link between our transport and the page. It is weighed by its total over a session, not by one frame.
 
 ```
- the page kept (every line of today's client)          no web view (the Rust kept; screens again)
-   page ── link ── native QUIC part ── server            screens ── our JS (React Native only) ── Rust session,
-     a loopback WebSocket                                          decoders, wgpu painter ── server
-     b a scheme the app answers (both stream it)          a React Native   b Flutter   c Compose
-     c binary messages (Android; iOS 27, app to page)     d .NET MAUI      e full Rust
-                                                           f our JS on the platform's own engine
-     d shared memory (Android, alpha)
-   page ── its own HTTP/3 fetch ── server
-     e Android's web view, no native part (whether it moves: re-opened)
-   page ── its own WebTransport ── server
-     f the shipped client unchanged; re-dials as in the browser (Android: or a TWA)
-   page ── its own WebSocket ── the app's proxy ── our QUIC ── a relay end ── server
-     g the page untouched, the web view's proxy setting (iOS: the page told to take its WebSocket)
+ A  page (asks, decoders, paint) ── link ── our Rust QUIC ── server     one client; the link is the question
+ B  page (controls only) ── gestures ── our Rust core + painter ── server   a second decoder and painter
+ C  our screens ── our Rust core + painter ── server                     no link; every screen again
+ 0  page ── its own WebTransport / HTTP/3 / WebSocket ── server          the baseline, not a route
 ```
 
-Each way's whole frame, Android and iOS apart, with its sources: *WA* §5; what each way binds us to in language: *WA* §5.15. The trials show only that a way is possible
-(emulator and simulator, behaviour only, no phone); no change was run on iOS.
+## A: the page kept whole over our transport
 
-| way | Android at a change | iOS at a change | ours kept; added | shown possible on | not known, the cheapest settlement |
-| --- | --- | --- | --- | --- | --- |
-| kept, a loopback | the part re-dials or moves; the page's socket stays up (*theory*: no change run) | the part moves with `.handover` if on Network.framework (Apple documents it for QUIC, *source*; untried) or quinn's on a rebind, else re-dials; Apple advises the socket closed and reopened at every return | all; a part, a relay, a scheme page on iOS | Android 16 emulator, iOS 18.6 and 26.2 simulators (a relay as the part; no change) | the loopback on a phone, timed |
-| kept, b scheme | as a, no socket | as a, nothing to reopen | all and a carrier (195 lines, shared by b–d); 87 lines of Swift | iOS 18.6, 26.2, 26.4 and 26.5 simulators; no way to our worker skips the page's main thread on iOS, the page's own WebTransport in a worker neither (*measured*, [`leanest-link-on-the-iphone.md`](evidence/leanest-link-on-the-iphone.md)) | the scheme on an iPhone, timed |
-| kept, c messages | as a, no frame socket; re-dialled through the port, 5 of 6 (*measured*) | to iOS 26 not possible as binary; from iOS 27 a buffer, app to page, read as a Latin-1 string on the page's main thread (*source*, *WA* §5.3) | all and the carrier; 135 lines of Kotlin | Android 16 emulator, WebView 133 and 162, a change | a change with a frame on the wire |
-| kept, d shared memory | as c, 3 of 3 on WebView 162 | none found | all and the carrier; a ring | Android 16 emulator, WebView 162 only; an alpha library | when it leaves alpha |
-| kept, e WebView HTTP/3 | **moves**, 20 of 20 switches per WebView (*measured*), against its source's reading | re-dials: WebKit opts nothing in | all and a carrier; an HTTP/3 door at the server | Android 16 emulator, WebView 133 and 162 (the lab's door) | whether a phone's WebView moves |
-| kept, f its own WebTransport | re-dials as the browser (*theory*) | re-dials: WebKit handles no path event (**not found** in its source) | all; nothing added | Android 16 emulator, WebView 133 and 162, a change; iOS 26.4 and 26.5 simulators, absent on 26.2 (*measured*, behaviour; corrected 2026-12-25: said owed) | a phone's re-dial in a web view |
-| kept, g through our proxy | the page keeps one WebSocket while the relay's QUIC moves, 3 of 3 visits of four switches, every frame exact (*measured*, emulator) | not run (a simulator's network is the Mac's); WebTransport goes round the proxy, so the page must take its WebSocket (*measured*, iOS 26.5 simulator) | all; a relay of 370 lines of Rust (lab) in the app and an end beside the server | Android 16 emulator, WebView 133; iOS 26.5 simulator | the in-app relay and a change, timed, on a phone ([`evidence/page-through-our-proxy.md`](evidence/page-through-our-proxy.md)) |
-| React Native | the Rust session re-dials make-before-break (*measured*) or moves by a rebind | as Android (*theory*); a session on Network.framework would move by `.handover` (*source*, untried) | 752 lines of our JS untouched, `client/native`'s downloader, the Rust; ~1 000 written; every screen | Android 16 emulator, a change; iOS 18.6 simulator | a change with a frame on the wire; iOS's change |
-| Flutter | as React Native (*measured*) | as React Native (*theory*) | the Rust; ~1 100 written; every screen | Android 16 emulator, a change; iOS 18.6 simulator | the paint off the main thread, where the trial put it |
-| Compose | as React Native (*measured*) | as React Native (*theory*) | the Rust and its simpler plan; ~1 200 written, bindings generated; every screen | Android 16 emulator, a change; iOS 18.6 simulator | the plan's parity with the browser's |
-| .NET MAUI | as React Native (*theory*) | as React Native (*theory*) | the Rust (on iOS by `__Internal`, documented for Xamarin.iOS, *source*); every screen in C# | not run | C# to our Rust on the iOS simulator |
-| full Rust | as React Native (*theory*) | as React Native (*theory*) | the Rust and its plan; every screen in a Rust toolkit | not run (its core ran in the Compose trial) | its window on emulator and simulator |
-| our JS on the platform's engine | as React Native (*theory*); the planner in another process, every call a message | as React Native (*theory*); the planner in the app, its calls synchronous, interpreted | the 752 lines (*theory*), the Rust; timers, a bridge and every screen per platform | not run | the planner on each engine, emulator and simulator; Hermes, V8 and QuickJS also run in-process on both phones, none compiles on iOS ([`evidence/engine-without-web-view.md`](evidence/engine-without-web-view.md), read) |
+**What it is.** It is the release's page, unchanged, in a web view. A Rust library holds the QUIC connection and hands
+each frame to the page. Today it does that over a loopback WebSocket, so the page takes its existing WebSocket carrier.
+**What it needs.** One Rust relay of about 285 lines when finished, 220 of which exist as `lab/loopback-relay`. Around
+it sit about 120 lines of Kotlin and about 70 of Swift, most of them the shell that serves the page. No line of the
+page's transport changes (*derived*, provisional on a phone: [`page-kept-whole.md`](evidence/page-kept-whole.md)).
+**Pros.** It is one client, the way back to the browser is a transport file, and no frame enters Kotlin or Swift.
+**Cons.** It keeps the web engine's memory and processor. On one emulator the page kept costs 1.98 × Compose's peak
+memory and 1.73 × its processor, about as much as Chrome (*measured*, ratios only,
+[`client-cost-emulated.md`](evidence/client-cost-emulated.md)). It also keeps WebKit's paint and memory limits on the iPhone, and
+in Lockdown Mode WKWebView's page has no WebAssembly, WebGL2 or WebTransport, so it cannot run there (*measured* on the
+iOS 26.5 simulator, the web view's own setting: [`features-by-route/probe.md`](evidence/features-by-route/probe.md)).
 
-On iOS every way re-dials after a long absence: a suspended app's sockets may be taken (*WA* §5.12). The loopback has
-no head start over the scheme and the port: none binds against the network on one phone, and on iOS only it breaks at
-every return (*WA* §5.13).
+**The link, by its total** (each against the page's own WebTransport, the baseline):
 
-Cost, upkeep and exposure, judged per way ([`evidence/routes-compared.md`](evidence/routes-compared.md)): the server's
-cost per transport is measured (any QUIC 5.4–25.9 × the WebSocket's processor time a MB in its own process, the ceiling,
-and 1.1–9.3 × counting core 0's softirq, the other bound; about twice its memory; runners, N ≤ 16), the phone's is not for any way; the page kept rests on web views updated outside our release, no web view
-moves TLS and the decoders into our own process.
+| link | Android | iPhone |
+| --- | --- | --- |
+| loopback WebSocket | 0.96 and 1.02 × the baseline a GiB, decode off; 0.94 and 1.00 on (*measured*, two runs, one emulator) | the scheme is 1.07 and 1.03 × the loopback (*measured*, one simulator) |
+| a message port | on the bar, not settled: 0.99, 1.00 in one run, 1.22, 1.11 in the other; 1.18 with the carrier off the UI thread | binary messages not possible to iOS 26 (*source*) |
+| shared memory | over the bar in every count (1.43 and 1.17; 1.30 off the UI thread), though it saves two copies; its class is in an alpha library | none found |
+| copies, from engine source | the port ties the page's WebTransport above 64 KiB and costs one copy more at or below; shared memory two fewer (*derived*) | the scheme ties it within one copy; every way waits for the page's main thread (*derived*, floors: closed libraries not read) |
 
-Every need of today's page is met in Android's WebView from 120 and WKWebView on iOS 26 and 27, or done without by the code as it is (on WebView 120–123 the slice slider is not draggable, a finger on the picture still steps; below 135 an edge-to-edge shell must inset the bar), but the paint on WebKit: it stalls about 15 s every step or two in Safari on macOS runners, not in WKWebView nor Safari on the iOS 26.5 simulator (*measured*, behaviour only), not known on a device, and Lockdown Mode leaves WKWebView's page no WebAssembly, WebGL2 or WebTransport (*measured* on the iOS 26.5 simulator, the web view's own setting); of the not-known cells ([`evidence/features-by-route.md`](evidence/features-by-route.md), *read*), the probe on emulators and simulators answers AV1 (exact in WebView 133 and 162, absent on the iOS simulator), WebTransport in WebView (32 MiB exact) and an iOS app scheme's storage, reports and full screen, and finds that an Android shell must turn DOM storage and full screen on; WebTransport in WKWebView carries our server's series exactly on 26.5, from the app's scheme once the server lists its origin; iOS 27, and the paint and a page's memory on a device stay open ([`evidence/features-by-route/probe.md`](evidence/features-by-route/probe.md), *measured* 2026-12-25).
+Sources: the totals, [`link-total-cost.md`](https://github.com/dary-dc/wt-pacs/blob/claude/link-total-cost/docs/app/evidence/link-total-cost.md)
+(android-36 x86_64 emulator, WebView 162, ubuntu-24.04; iPhone 16 simulator, iOS 26.2, macos-15; ratios only); the
+counts, [`link-share-or-pass.md`](evidence/link-share-or-pass.md) (Chromium 162.0.8239.0, WebKit-7626.1.17.10.8, nothing
+run). What the totals mean: on one runner a copy of the coded frame costs about 1 % of the decode, so a link's extra
+lies in its hand-overs, not its copies. A fresh 4 MB buffer per frame, an allocation, is 12 % of the decode (*measured*, Chromium 141
+headless, one runner, review owed: [`copies-socket-to-screen.md`](https://github.com/dary-dc/wt-pacs/blob/claude/copies-socket-to-screen/docs/app/evidence/copies-socket-to-screen.md)).
+Shared memory with a wake only for a reader that is asleep costs 0.42 and 0.78 of the local socket. Its asked frame
+comes later, though: 67 ms against 24 with decode off. Every arm through the app's Rust carrier shares that
+lateness, so it does not lead yet (*measured*, one emulator, provisional, review owed:
+[`ring-fewer-notices.md`](https://github.com/dary-dc/wt-pacs/blob/claude/ring-fewer-notices/docs/native/evidence/ring-fewer-notices.md)).
+The viewer runs exact over shared memory with one copy after our QUIC (*measured*, behaviour only, WebView 133 and 162:
+[`shared-memory-one-copy.md`](https://github.com/dary-dc/wt-pacs/blob/claude/link-ring-lean/docs/native/evidence/shared-memory-one-copy.md)).
 
-Nothing is eliminated: each constraint found fixes where the work goes, not whether the way can be built (*WA* §The
-answer).
+**The main thread.** On Android a port handed to our worker carries every frame exact. A main thread held for 50 ms at a
+time does not move its arrivals (p50 within 0.1 ms), where the main thread's port waits +22 to +25 ms (*measured*,
+emulator, WebView 133). On the iPhone none of the three ways tried reaches our worker without the page's main thread:
+the scheme kept open, `evaluateJavaScript`, and a loopback WebSocket from the worker each wait +18 to +28 ms p50 (*measured*, iOS 18.6 and 26.2
+simulators: [`port-to-worker.md`](evidence/port-to-worker.md); iOS 26.4 and 26.5 the same,
+[`leanest-link-on-the-iphone.md`](evidence/leanest-link-on-the-iphone.md)). That page's "13 to 39 ms while a reader
+scrolls" was the probe's own hold, not our viewer's: our viewer's callbacks are at most 2.4 % of a scroll phase. Its
+correction is owed. Whether any other door on iOS skips the main thread (a WebRTC data channel, read in source) is in flight.
 
-## Decided
+**Without a link the page was not built for.** Our proxy carries the page's own WebSocket. On the Android emulator
+(WebView 133) the release's page, untouched, ran exact and kept its socket across four Wi-Fi switches while our
+connection moved under it. On the iOS 26.5 simulator WKWebView's WebTransport goes round the proxy, so the page must take its
+WebSocket (*measured*, behaviour only; no change run on iOS, no relay inside an app:
+[`page-through-our-proxy.md`](evidence/page-through-our-proxy.md)).
 
-Nothing yet.
+## C: no web page (the ways with no link)
 
-## Open: the owner's choices
+**What it is.** Our Rust core holds the session, the decoders and a wgpu painter, under screens written again.
+**What it needs, by toolkit.** Compose about 1 200 lines (Android 16 emulator, iOS 18.6 simulator); Swift screens over the
+core pass every check the Compose trial did, with one binding written by hand and an app under a quarter of the
+Compose app's size (8.3 MB against 37.9). Their price is the screens written twice: 243 lines of Swift beside 231 of
+Kotlin for one screen (*measured*, iOS 18.6, 26.2, 26.5 simulators, behaviour only:
+[`swift-app.md`](https://github.com/dary-dc/wt-pacs/blob/claude/swift-screens-trial/docs/native/evidence/swift-app.md)).
+Rust alone is possible: a Slint window paints the series exact on both systems, re-dials on the system's word on
+Android with 14 lines of Java of ours, and takes a tap but not a drag on Android. The drag's cause is Android's back gesture, and its fix
+is in flight (*measured*, one emulator and one simulator, behaviour only, 462 lines of Rust:
+[`rust-app.md`](https://github.com/dary-dc/wt-pacs/blob/claude/rust-app-trial/docs/native/evidence/rust-app.md)). No
+Kotlin or Swift of ours is a must on any route (*derived* on the iPhone, *theory* on Android:
+[`rust-only-how-far.md`](evidence/rust-only-how-far.md)). Valdi stands to a trial of behaviour, and nothing in it was
+run ([`routes-wide-search.md`](evidence/routes-wide-search.md) §7).
+**Pros.** No frame enters a script or a web engine, and the engine's memory goes. On Neoverse-N2 the app's exact decode
+is 1.38–1.79 × faster than the product's WebAssembly with no SIMD port (*measured*, runners,
+[`arm-native-simd.md`](https://github.com/dary-dc/wt-pacs/blob/claude/arm-decode-simd-review/docs/decode/evidence/arm-native-simd.md)).
+**Cons.** It is a second client beside the browser's. To equal today's viewer it needs about 530 lines of Rust plus about
+860 of screens per toolkit (*estimate*, [`features-native-routes.md`](evidence/features-native-routes.md); its count for
+Rust alone predates the Rust window's trial). The Rust's planner differs from the browser's in cases a reader meets
+and lacks whole behaviours of the release: about 60 lines for the first, a few hundred for the rest (*measured* on a
+synthetic rig, lines *estimated*: [`../native/evidence/plan-parity.md`](../native/evidence/plan-parity.md)). On an Apple M1
+the SIMD port is part of the price on two of three sets (an owner's question in that page).
 
-1. **The bar on a change.** The shipped browser viewer's own wait on the same phone, **not measured**: the 1.6–2.7 s
-   on Wi-Fi lost (one phone, *measured*) is a lab page that asks one frame at a time, the worst case, a stand-in; or no
-   wait at all while reading forward, which frames held ahead may give with no app (*WA* §6 trial 3).
-2. **An alpha platform API** (Android's shared memory, *WA* §4.1 d): may a product way rest on it, or is it a trial only?
-3. **A binding that says it is not for production** (`uniffi-bindgen-react-native`, *WA* §4.2 a): for the trial only,
-   or Nitro, or hand-written JSI.
-4. **The iOS page's start-up guard** in an app, already asked in
-   [`../native/evidence/ios-shell.md`](../native/evidence/ios-shell.md): every kept way on iOS needs the answer.
-5. **Which family to carry on** ([`decision.md`](decision.md): the page kept, the network native, provisional until an iPhone runs the page), after the trials: the page kept keeps every line and one client; no web view keeps
-   the Rust and adds every screen, a second client to keep beside the browser's. On one emulator the page kept costs
-   about 2 × Compose's memory and 1.7 × its processor, as much as Chrome (*measured*, ratios only,
-   [`evidence/client-cost-emulated.md`](evidence/client-cost-emulated.md)); a phone's check is owed. Where it goes, by part and route, and what of it the page could shed: [`evidence/resources-by-route.md`](evidence/resources-by-route.md) (*theory*; outside the frames, which both arms hold alike, the web engine is 4.1 × at peak; on iOS the frames' process has no readable limit). With no link inside the app, only no web view saves the engine's cost; the page's own transport saves the link's code and its share of memory and processor, not measured apart from the engine's; Android's web view HTTP/3 against its own WebTransport re-dial first (a cell to specify), iOS the page kept first on an iPhone, provisional ([`evidence/routes-without-a-link.md`](evidence/routes-without-a-link.md), *theory*). Inside a native app no frame crosses into Kotlin or Swift, no screen takes gray (a 16-bit sample is an `R16Uint` texture our shader turns to colour), and no phone's hardware decodes HTJ2K ([`evidence/channels-native-code.md`](evidence/channels-native-code.md), *read*). Every way to share or pass a frame, counted from engine source against the page's own transports: Android's port ties the page's WebTransport above 64 KiB and costs one copy more at or below, and its shared memory saves two copies; on iOS the scheme ties it and the page's own WebTransport passes the main thread too ([`evidence/link-share-or-pass.md`](evidence/link-share-or-pass.md), *derived*, not timed). Joined, every route by every channel: with no web view no frame enters a script or a web engine, and on iOS no web view (Swift screens first) goes ahead of messages only, by the no-link rule ([`evidence/routes-by-channel.md`](evidence/routes-by-channel.md), *theory*, provisional).
-   [`evidence/client-cost-emulated.md`](evidence/client-cost-emulated.md)); a phone's check is owed. Where it goes, by part and route, and what of it the page could shed: [`evidence/resources-by-route.md`](evidence/resources-by-route.md) (*theory*; outside the frames, which both arms hold alike, the web engine is 4.1 × at peak; on iOS the frames' process has no readable limit). With no link inside the app, only no web view saves the engine's cost; the page's own transport saves the link's code and its share of memory and processor, not measured apart from the engine's; Android's web view HTTP/3 against its own WebTransport re-dial first (a cell to specify), iOS the page kept first on an iPhone, provisional ([`evidence/routes-without-a-link.md`](evidence/routes-without-a-link.md), *theory*). On computers, three shells hand a frame to the page with no copy, each at a price (CEF in its renderer, Electron with its sandbox and context isolation off, WebView2's shared buffer to the main frame only); every web-view route keeps the page, our Rust core behind each platform's channel, and Tauri alone of the shells read keeps both with no second language and one bridge on all five systems, at two or more copies ([`evidence/channels-desktop.md`](evidence/channels-desktop.md), *read*).
-   [`evidence/client-cost-emulated.md`](evidence/client-cost-emulated.md)); a phone's check is owed. Where it goes, by part and route, and what of it the page could shed: [`evidence/resources-by-route.md`](evidence/resources-by-route.md) (*theory*; outside the frames, which both arms hold alike, the web engine is 4.1 × at peak; on iOS the frames' process has no readable limit). With no link inside the app, only no web view saves the engine's cost; the page's own transport saves the link's code and its share of memory and processor, not measured apart from the engine's; Android's web view HTTP/3 against its own WebTransport re-dial first (a cell to specify), iOS the page kept first on an iPhone, provisional ([`evidence/routes-without-a-link.md`](evidence/routes-without-a-link.md), *theory*). Inside a native app no frame crosses into Kotlin or Swift, no screen takes gray (a 16-bit sample is an `R16Uint` texture our shader turns to colour), and no phone's hardware decodes HTJ2K ([`evidence/channels-native-code.md`](evidence/channels-native-code.md), *read*). Every way to share or pass a frame, counted from engine source against the page's own transports: Android's port ties the page's WebTransport above 64 KiB and costs one copy more at or below, and its shared memory saves two copies; on iOS the scheme ties it and the page's own WebTransport passes the main thread too ([`evidence/link-share-or-pass.md`](evidence/link-share-or-pass.md), *derived*, not timed). The page kept whole with only the transport native fits a small native part: the loopback WebSocket on both systems, the page's transport unchanged, one Rust relay of about 275 lines and about 110 of Kotlin and 70 of Swift; with UDP dropped the route as built shows nothing, and its fix is the part carrying TCP itself ([`evidence/page-kept-whole.md`](evidence/page-kept-whole.md), *derived*, provisional on a phone). Joined, every route by every channel: with no web view no frame enters a script or a web engine, and on iOS no web view (Swift screens first) goes ahead of messages only, by the no-link rule ([`evidence/routes-by-channel.md`](evidence/routes-by-channel.md), *theory*, provisional).
-6. **Trials for .NET MAUI and full Rust** (*WA* §6 trials 6 and 7): each is named, none is planned.
-7. **How computers are served** ([`evidence/app-on-computers.md`](evidence/app-on-computers.md), theory): a computer needs
-   no native part for the network; Electron keeps the measured engine on all three systems; Tauri is small and Rust but
-   brings Safari's paint hold on a Mac and leaves the page off on Linux. Recommended: decided after the phone's network
-   part, before the web viewer is retired.
-   [`evidence/client-cost-emulated.md`](evidence/client-cost-emulated.md)); a phone's check is owed. Where it goes, by part and route, and what of it the page could shed: [`evidence/resources-by-route.md`](evidence/resources-by-route.md) (*theory*; outside the frames, which both arms hold alike, the web engine is 4.1 × at peak; on iOS the frames' process has no readable limit). With no link inside the app, only no web view saves the engine's cost; the page's own transport saves the link's code and its share of memory and processor, not measured apart from the engine's; Android's web view HTTP/3 against its own WebTransport re-dial first (a cell to specify), iOS the page kept first on an iPhone, provisional ([`evidence/routes-without-a-link.md`](evidence/routes-without-a-link.md), *theory*). Inside a native app no frame crosses into Kotlin or Swift, no screen takes gray (a 16-bit sample is an `R16Uint` texture our shader turns to colour), and no phone's hardware decodes HTJ2K ([`evidence/channels-native-code.md`](evidence/channels-native-code.md), *read*). Joined, every route by every channel: with no web view no frame enters a script or a web engine, and on iOS no web view (Swift screens first) goes ahead of messages only, by the no-link rule ([`evidence/routes-by-channel.md`](evidence/routes-by-channel.md), *theory*, provisional).
-6. **Trials for .NET MAUI and full Rust** (*WA* §6 trials 6 and 7): each is named, none is planned. Full Rust needs no Swift on the iPhone and, on every route on Android, no Java or Kotlin of ours (theory: a library's or a tool's Java, or a few dozen lines of ours as the simpler way; keeping the page needs no web view client of ours for its own load); no Rust toolkit calls itself finished on phones (read, [`evidence/rust-only-how-far.md`](evidence/rust-only-how-far.md)).
+## B: the page keeps only its controls
+
+**What it is.** The release's controls stay in the page. Our painter draws under it, and each gesture crosses as one message of
+about 16–200 bytes; no frame byte crosses. **Shown.** Outcome A on both systems: every check passed on Android and 23
+of 24 visits on iOS (*measured*, Android 36 emulator, iOS 18.6 and 26.2 simulators, behaviour only). Its fix ends the
+30 s idle wait at a network change on the system's word, 178–459 ms over 3 rounds
+([`under-page-whole.md`](https://github.com/dary-dc/wt-pacs/blob/claude/under-page-whole-fix/docs/native/evidence/under-page-whole.md);
+the fix's review is in flight, with one blocker open). **Cons.** It carries a second decoder and painter beside the web's,
+and the strip and telemetry are not carried yet.
+
+## What our transport still gains, Android and the iPhone apart
+
+**Android.** Since PR 873 the page ends its re-dial's wait when a network arrives. The wait it added at a Wi-Fi loss fell
+from 1121–1134 ms to 208–290 ms as built, and to 0–249 and 188–253 ms in the two dialling arms, 8 of 8 rounds each
+(*measured*, one emulator, WebView 162, behaviour only:
+[`redial-after-a-drop.md`](../transport/evidence/redial-after-a-drop.md) §5). PR 921 then dials on every change of
+network type, and 16 of 16 losses re-dialled at once (review owed). Against that page our own transport gains two things on the emulator.
+When the web view keeps a dead session (3 of 16 losses) it gains 0.7 to 2.8 s, which the page's own dial on a change takes back. Otherwise it gains
+about 0.05 s for a plain reconnect, a tie, and 0.08–0.12 s for reconnect and migrate, not decided at n = 8 (*measured*,
+behaviour: [`native-gain-android.md`](evidence/native-gain-android.md)). On the S23 in Chrome Beta, a reader at the nearby preset
+rode out the loss 10 of 10 times. The next picture came about 1.55 s after the loss: 0.19 s was the phone switching, and
+1.28 s ran from the page's notice to the frame, its split unknown (*measured*, one phone, one evening; read from its rows).
+**What is left for native on Android**: the choice of network, mobile held up with a ready connection (at most about
+0.2 s and one handshake, 0.20–0.57 s, *derived*), and migration's kept state. None of it is measured on a phone.
+Standard clients come close to our QUIC: on Linux runners at 20 Mbit/s no standard client ties it on all three
+metrics, yet HTTP/3 ties our fill and jumps in half the time. Most of our slower jump is the fill the server had written
+(*measured*, Chrome 158, no network change:
+[`native-transport-arms.md`](https://github.com/dary-dc/wt-pacs/blob/claude/native-transport-arms/docs/transport/evidence/native-transport-arms.md); two review blockers being fixed).
+
+**The iPhone.** Safari tells the page nothing at a change, so an app gains the browser's noticing too. On Apple's system
+the path monitor stayed silent for the loss on runners, and the OS told our QUIC client at its first send, under a tenth of a
+second (*measured*, macos-15 and 26 runners, loopback:
+[`native-change-on-apple.md`](https://github.com/dary-dc/wt-pacs/blob/claude/native-change-on-apple/docs/transport/evidence/native-change-on-apple.md)).
+The page's own WebTransport runs in WKWebView on iOS 26.5 (26.4 by MDN, not run; absent on 26.2), from the app's
+scheme once the server lists its origin. Like every way, it re-dials: WebKit handles no path event (*read*). No iPhone has run anything.
+
+**Computers.** No reason other than the network stands for an app on computers today. The browser stays there,
+provisional until the receive-cost test reports (*theory*:
+[`computer-native-reasons.md`](https://github.com/dary-dc/wt-pacs/blob/claude/computer-native-reasons/docs/app/evidence/computer-native-reasons.md);
+one review blocker being fixed). That blocker applies here: a browser on computers adds no code only while the
+phones keep the page whole. A native QUIC on a computer's Wi-Fi has one named gain, the receive processor at about
+1 Gbit/s and above on Windows and macOS, sized in a published source and unmeasured here
+([`native-quic-on-wifi.md`](https://github.com/dary-dc/wt-pacs/blob/claude/wireless-computer-quic/docs/native/evidence/native-quic-on-wifi.md)).
+The desktop shells' channels: [`channels-desktop.md`](evidence/channels-desktop.md); each way on computers:
+[`app-on-computers.md`](evidence/app-on-computers.md).
+
+## What the evidence closes, and what it does not
+
+**Closed on emulators, simulators and runners (behaviour, ratios):**
+* A, B and C each run the release's series exact on both systems.
+* On Android the loopback link costs about what the page's own WebTransport does over a session.
+* No Kotlin or Swift of ours is a must.
+* With PR 873 the Android page's re-dial adds about 0.2–0.3 s at a Wi-Fi loss.
+
+**Not closed:**
+* every time on a phone;
+* any iPhone;
+* the port's place on the bar;
+* the carrier's late asked frame;
+* the iPhone's main-thread hop under our viewer;
+* Lockdown Mode for A and B.
+
+**Which measurement decides each open choice:**
+
+| open | the measurement | what each result leads to |
+| --- | --- | --- |
+| A on Android | the S23's evening A (A1–A5): the page kept in the shell, exact and painted, its memory and processor against Chrome and Compose, the local link, the WebSocket where UDP is dropped | holds: A on Android stands; a kill, or memory far over the emulator's ratio: C on Android |
+| what native gains on Android | the S23's evening B, B3: a native first version against migration (B1 and B2 are run) | migration earns its code, or the first version is noticing, mobile held up and a re-dial |
+| A on the iPhone | the iPhone cell ([`iphone-cell.md`](https://github.com/dary-dc/wt-pacs/blob/claude/iphone-cell-kit/docs/app/evidence/iphone-cell.md)): a kill, a freeze, painted ≠ decoded, a decode over 500 ms on one thread, web-content peak over 1.50 × Safari's | holds: A on the iPhone; refuted on its paint or its window: C on the iPhone (Swift screens first), or wait for WebKit |
+| the link on Android | the port's two runs disagree; a third, interleaved, on the emulator, then the S23 | the port within 1.1 ×: the port or the loopback, by code; over: the loopback |
+
+## The owner's choices (at most five)
+
+1. **Whether to build an app at all.** The benefits and costs above stand side by side. Android's gain is now small on the
+   emulator, and the iPhone's is the larger but untested. Nothing here asks for an answer before evening A and the iPhone cell.
+2. **How the iPhone is reached.** The rule closes a borrowed phone and Mac, and of the let services none meets every need
+   ([`iphone-by-the-minute.md`](evidence/iphone-by-the-minute.md), whose cheapest way rests on a borrowed phone). The choices
+   are a free cloud trial (rows 1, 2, 4, 5 of the cell, never 6–8), a used iPhone 11 at about $170, or no iPhone yet.
+3. **An alpha platform API.** Android's shared memory saves copies but loses on the total today. May a product way rest on
+   an alpha library, or is it a trial only?
+4. **The page's dial at Wi-Fi's return** (PR 921). Either keep the dial at every change, which is one rule and costs 18–229 ms
+   on the emulator, or dial at a loss only. A phone run that times the return decides it.
+5. **Arm's SIMD port for C on Apple silicon.** Take the port as C's price on tomosynthesis and ultrasound, or accept
+   the departure from the pre-registered table.
+
+## What is not in yet
+
+Not done, or done with a review owed. They are named here, not taken in:
+* IPHONE-MEMORY-DOORS (started);
+* RECONNECT-KEEPS-DEAD-WIFI (started);
+* CARRIER-ASK-WAIT (started);
+* VALDI-TRIAL;
+* UNDER-PAGE-PHONE-KIT;
+* the reviews of PAGE-KEPT-WHOLE-FIX, RING-FEWER-NOTICES, COPIES-SOCKET-TO-SCREEN, NATIVE-GAIN-ANDROID-FIX,
+  FEATURES-NATIVE-ROUTES-FIX, UNDER-PAGE-WHOLE-FIX, NATIVE-LIBS-16K-PAGES, NATIVE-CLIENT-LONG-READ and
+  PAGE-DIALS-AT-CHANGE;
+* the fixes LINK-IPHONE-LEAN-FIX, PAGE-THROUGH-OUR-PROXY-GATE-FIX, NATIVE-TRANSPORT-ARMS-FIX,
+  WIRELESS-COMPUTER-QUIC-FIX, COMPUTER-NATIVE-REASONS-FIX and RUST-APP-DRAG-FIX.
+
+The way-by-way table, its sources and the other routes: [`evidence/ways-into-an-app.md`](evidence/ways-into-an-app.md),
+[`evidence/routes-compared.md`](evidence/routes-compared.md),
+[`evidence/routes-without-a-link.md`](evidence/routes-without-a-link.md),
+[`evidence/routes-by-channel.md`](evidence/routes-by-channel.md),
+[`evidence/routes-wide-search.md`](evidence/routes-wide-search.md),
+[`evidence/features-by-route.md`](evidence/features-by-route.md),
+[`evidence/resources-by-route.md`](evidence/resources-by-route.md).
+
+## In plain words
+
+You asked for an app because it can hold its own connection to the server. A page that connects by itself is
+the baseline we measure against, not a way to build. You also asked for the way that keeps our page whole to come
+first, with only the connection made native.
+
+That way is small: one Rust part of about 285 lines, plus about 120 lines of Kotlin and 70 of Swift, and our page is
+unchanged. The question it raised was the cost of passing pictures from the native part to the page. On an Android
+emulator the simplest link, a local socket, costs about the same as the page fetching for itself. The fancier links
+(message ports, shared memory) do not beat it over a whole session today. On the iPhone every link we tried waits for
+the page's main thread. No iPhone has run any of it.
+
+The two other ways each mean a second decoder and painter to keep: the page keeping only its buttons, or our own
+screens with no web page. They avoid the web engine's cost, about twice the memory of an app without it on one
+emulator, and the web engine's limits on the iPhone, Lockdown Mode included. Their price is the most work, every
+screen again for the second of them.
+
+On Android, what an app still gains at a network change has become small. Since PR 873 the page itself reconnects
+about 0.2–0.3 s after a Wi-Fi loss on the emulator, and our own connection gained about 0.05–0.12 s more there.
+What is left is choosing the network, keeping mobile data ready, and moving the connection, none of it measured
+on a phone. On the iPhone the browser is told nothing at a change, so an app's gain is larger, but it is untested.
+
+Computers stay on the browser for now. Two evenings on the S23 (A and B's last part) and one iPhone cell decide
+most of what is open. The five choices above are yours. Nothing is a verdict, and building nothing is still an
+answer.
