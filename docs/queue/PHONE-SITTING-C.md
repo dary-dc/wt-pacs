@@ -50,7 +50,8 @@ So C is **kept, not withdrawn**.
   (`rtt_latest_us`, "`now − sent` of the last packet acknowledged before the event, ack delay included",
   `server/telemetry/src/cc_trace.rs` at `9c7399ff8`), `min_rtt_us`, `persistent` and `lost_bytes`, but not the round. So
   fact 1 is **two counts** (§What each fact is read from): the **upper bound**, events not persistent, with `lost_bytes` > 0
-  and `rtt_latest_us < min_rtt_us + q*`; and the **estimate**, those of them whose round's lost bytes stayed within 2 %
+  `min_rtt_us` > 0 (the candidate's `!self.min_rtt.is_zero()`: before the first acknowledgement both are zero; *added
+  2026-12-26*, M3, as `link_facts.py` reads it) and `rtt_latest_us < min_rtt_us + q*`; and the **estimate**, those of them whose round's lost bytes stayed within 2 %
   (*derived, approximate*: the round rebuilt from the CC rows). *Theory, their limit:* both count `cubic-restart`'s events;
   after a cut the candidate would have skipped, its window, in-flight and later events differ, so only the first such event
   of a fill is the candidate's own, and that up to the round's approximation. A paired arm would spend half the sitting to
@@ -87,7 +88,7 @@ to about 11.8 GB of the 25 (D: 13.9 − 3.5 + 1.4).
 
 | fact | read from (per open, its sessions by `controllers.py`'s clock rule) | field exists in |
 | --- | --- | --- |
-| 1, mix | `WTPACS_LOSS_TRACE`: per event `rtt_latest_us − min_rtt_us` against q* (clamped 4–16 ms): the upper bound; of those, the events within the round's 2 % (the round from `WTPACS_CC_TRACE` rows, below): the estimate. Path rows' `lost_packets` ÷ `sent_packets`: a loss rate per 250 ms row, *derived*; a row is not a round trip (a round on mobile is 17–1 879 ms, S), so a per-round figure is the row's rate scaled by its `rtt_us` ÷ 250 ms and labelled derived | **B13** (the estimate's round: B13's `in_flight`, `lost`, `srtt_us`; B14's `rtt_latest_us` closer) |
+| 1, mix | `WTPACS_LOSS_TRACE`: per event `rtt_latest_us − min_rtt_us` against q* (clamped 4–16 ms): the upper bound; of those, the events within the round's 2 % (the round from `WTPACS_CC_TRACE` rows, below): the estimate. Path rows' `lost_packets` ÷ `sent_packets`: a loss rate per 250 ms row, *derived*; a row is not a round trip (a round on mobile is 17–1 879 ms, S). The fraction `lost_packets ÷ sent_packets` is per packet and needs no scaling; a per-round figure is the count, `lost_packets × rtt_us ÷ 250 ms` (lost packets a round trip), labelled derived, as `link_facts.py` reads it (*corrected 2026-12-26*, M2: this scaled the rate) | **B13** (the estimate's round: B13's `in_flight`, `lost`, `srtt_us`; B14's `rtt_latest_us` closer) |
 | 2, buffer | `WTPACS_LOSS_TRACE`: the largest `rtt_latest_us − min_rtt_us` at an event met by a queue, in ms and × the rate in bytes | **B13** |
 | 2, falls | `WTPACS_CC_TRACE` rows, one per batch of acknowledgements: `delivered` over one `srtt_us` while the queue `srtt_us − min_rtt_us` of the same row is ≥ q* | **B13** has `delivered`, `srtt_us`, `min_rtt_us`; it needs the CC trace set, not B14's fields |
 | 3, noise | `WTPACS_CC_TRACE` rows of the read opens that are **quiet samples** (below): `rtt_latest_us − min_rtt_us`; each 10 s window's own minimum against the session's; wakes apart | per batch, the last acknowledged packet's `rtt_latest_us` and its `in_flight_at_send`: **missing** (B14) |
@@ -113,13 +114,21 @@ counts as quiet only when its packet was sent with **at most one initial window 
 1200, quinn-proto 0.11.19, S; the product sets none unless `initial_window` is given). The row's own `in_flight` (after
 the batch) cannot stand in: a step's first round sends its whole window before any row is written, and the row before is
 the last step's, with nothing in flight (*theory*). So **B14 must add one more field**, `in_flight_at_send` of the batch's
-last acknowledged packet (the wrapper can keep it, *theory*: quinn's `in_flight` at each `on_end_acks`, plus `on_sent`'s
-bytes, less `on_ack`'s and the events' `lost_bytes`, held per send time until `on_ack`'s `sent` names it); without it,
+last acknowledged packet, defined as the bytes in flight once that packet's send call was made, itself included (*defined
+2026-12-26*, M4, as `lab/phone/README.md` §The CC trace's B14 fields has it; the wrapper keeps it: quinn's own `in_flight`
+at each batch's `on_end_acks`, plus each send since, less each loss since, held per send time until `on_ack`'s `sent`
+names it; *corrected 2026-12-26*: this subtracted `on_ack`'s bytes, which the batch's resync already holds); without it,
 fact 3 is owed. A **wake**, the first row of a connection after more than 100 ms with none (LTE's DRX after "100 ms of
 quiet", S, `links-and-needs.md` §LTE and 5G, one US LTE network), is reported apart, as the radio's, not the link's noise.
 Its limit: a quiet sample still holds up to one window of the frame's own queue, at most 12 000 B ÷ the link's rate
 (D: 4.8 ms at 20 Mbit/s, 1.9 ms at 50), which only adds delay; and the wake's delay may reach the packets sent with the
-woken one, past its first row (*theory*, not separable here). `app_limited` is read by no fact and is not added.
+woken one, past its first row (*theory*, not separable here). *On mobile, with the wake (2026-12-26, M1 of the restated
+fix's review):* a read step comes every 937 ms and its 1.23 MB frame takes 0.2–0.5 s at 20–50 Mbit/s (D), so each step
+starts after 0.44 s or more with nothing in flight, past the 100 ms bound: each step's first row is a wake, and its quiet
+samples are the packets sent with the woken one. So on the mobile half fact 3 is the delay a sender sees when the page is
+quiet, the radio's wake included, not the link's noise alone, and P3 cannot tell a scheduler from DRX there. The
+refutation (p90 ≤ q*) and each outcome's action hold either way: the wake is apart only on Wi-Fi.
+`app_limited` is read by no fact and is not added.
 
 * **B13** (`docs/queue/PHONE-SHORT-SITTING/page.md` §Builds: `ghcr.io/dary-dc/wt-pacs-server:9c7399ff8…-dev`, telemetry and
   lab features, checked 2026-12-25) exists and, with `WTPACS_CC_TRACE` set, serves facts 1 and 2 and F, J, R. Its CC trace
@@ -179,7 +188,7 @@ woken one, past its first row (*theory*, not separable here). `app_limited` is r
 * **P2, falls.** *Not derived* for a stationary phone: no source here says how fast either link's rate moves when nothing
   moves (`links-and-needs.md` §Home Wi-Fi "How fast: not known"). Reported as found. A fall is the rate over one srtt
   under 50 % of the previous 2 s median with a queue standing; its depth and its time back to 80 %.
-* **P3, noise.** On both links the 90th percentile of the quiet samples' `rtt_latest − min_rtt`, wakes apart, exceeds
+* **P3, noise.** On both links the 90th percentile of the quiet samples' `rtt_latest − min_rtt`, wakes apart (on mobile with the wake, §The quiet sample), exceeds
   q* + W, W the initial window's own queue (12 000 B ÷ the link's median delivery rate in the same half's fill opens, D):
   Wi-Fi's aggregation returns ACKs in bursts (S, draft-07 §5.5.9, quoted in `links-and-needs.md`), and a cell's scheduler
   moves delay "even with no queue" (S, ibid.). *Refuted by* the 90th percentile ≤ q* on a link: the sample's own queue only
@@ -210,7 +219,7 @@ shares.
   in all the window-limited minutes: the falls are bounded above by the rule of three (3 ÷ minutes), and property 4 rests on
   LINKS-FROM-RECORDINGS' moving recordings. A mobile buffer ≥ 500 ms: Cubic's own queue puts a jump ≥ 0.5 s behind (N1),
   property 1 weighs first; under 100 ms: `cubic-restart`'s queue cost on N1 is small there.
-* **Fact 3**, on the quiet samples, wakes apart. Noise p90 ≤ q*: a delay signal holds when the page is quiet; delay-based
+* **Fact 3**, on the quiet samples, wakes apart (on mobile, the wake included: §The quiet sample). Noise p90 ≤ q*: a delay signal holds when the page is quiet; delay-based
   designs stay in the survey. p90 above 2 q* + W, or more than a quarter of 10 s windows' minima above min + q* + W ("more than", 2026-12-26, SITTING-C-TOOLS-FIX): they do not hold
   on that link when the page asks little; the
   candidate's classifier then errs toward cutting (Cubic's behaviour, safe), and Copa-like signals are out for it.
