@@ -29,6 +29,17 @@ class Estimator(unittest.TestCase):
         self.assertAlmostEqual(after("[::ffff:10.2.0.2]:6000"), 0.2)
         self.assertAlmostEqual(after("[::ffff:10.1.0.2]:6000"), (7 * 0.03 + 0.2) / 8)
 
+    def test_the_trace_s_ack_delay_of_625501_is_capped_at_25_ms_so_the_outage_lifts_smoothed_rtt(self):
+        """Through connection_events, the trace's `delay: 625501` (5.004 s) is capped at max_ack_delay as mod.rs 1542 does:
+        uncapped, the sample would lose the outage and smoothed would stay near 30 ms."""
+        stream = [line(0.0, "got Initial packet (51 bytes) from [::ffff:10.1.0.2]:5000 using id a"),
+                  line(0.1, "send{space=Data pn=1}: x"),
+                  line(0.13, "recv{space=Data pn=1}: quinn_proto::connection: got frame Ack(Ack { largest: 1, delay: 0,"),
+                  line(0.2, "send{space=Data pn=2}: x"),
+                  line(5.23, "recv{space=Data pn=2}: quinn_proto::connection: got frame Ack(Ack { largest: 2, delay: 625501,")]
+        smoothed = [v for _, k, v in tr.connection_events(stream) if k == "sample"][-1][1]
+        self.assertAlmostEqual(smoothed, (7 * 0.03 + 5.03 - 0.025) / 8)
+
 
 if __name__ == "__main__":
     unittest.main()
