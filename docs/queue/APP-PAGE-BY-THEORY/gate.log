@@ -1,0 +1,5 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+
+Scope note (2026-12-26): the gate stopped at its prerequisites: wasm-pack is not in this container (no tool installed by the worker), so no gate step ran. The change is docs only; the line-doc size step run by hand on the branch at df27685b6: every docs/lines/*.md within 12 288 bytes (app.md 12 251). CI did not run.
