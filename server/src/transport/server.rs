@@ -1867,6 +1867,49 @@ mod tests {
         .await;
     }
 
+    /// **Dials that never answer do not bound a reader's address**: 32 dials from four unproved addresses whose
+    /// answers are dropped hold half of 64 places; one address's 17th session is still admitted, as on a server
+    /// whose places are held by no one.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    #[ignore = "defect: dials from unproved addresses that never answer make the server crowded, so one address is bounded again"]
+    async fn dials_that_never_answer_do_not_bound_one_address() {
+        let fx = Fixture::new(1);
+        let limits = AdmissionLimits { max_sessions: 64, max_sessions_per_address: 16 };
+        let (port, server) = serving(ServeConfig { admission: limits, ..fx.config() }).await;
+        let mut silent = Vec::new();
+        for k in 2..=5u8 {
+            let front = tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay front");
+            let back = tokio::net::UdpSocket::bind((std::net::Ipv4Addr::new(127, 0, 0, k), 0)).await.expect("relay back");
+            back.connect(("127.0.0.1", port)).await.expect("relay upstream");
+            let at = front.local_addr().expect("relay addr");
+            silent.push(tokio::spawn(async move {
+                let mut buf = vec![0u8; 65536];
+                while let Ok((n, _)) = front.recv_from(&mut buf).await {
+                    back.send(&buf[..n]).await.ok();
+                }
+            }));
+            for _ in 0..8 {
+                let endpoint = client(pinned(fx.cert_hash));
+                silent.push(tokio::spawn(async move {
+                    let _ = endpoint.connect(format!("https://{at}/")).await;
+                }));
+            }
+        }
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        against(server, async {
+            let mut held = Vec::new();
+            for _ in 0..16 {
+                held.push(dial(port, fx.cert_hash, "").await);
+            }
+            let endpoint = client(pinned(fx.cert_hash));
+            let seventeenth = endpoint.connect(format!("https://127.0.0.1:{port}/"));
+            let seventeenth = tokio::time::timeout(Duration::from_secs(5), seventeenth).await.expect("no answer");
+            assert!(seventeenth.is_ok(), "a 17th reader behind one address refused: 32 dials that never answered made the server crowded");
+        })
+        .await;
+        silent.iter().for_each(tokio::task::JoinHandle::abort);
+    }
+
     /// **One address is bounded only once half of the bound in all is taken, on either carrier**: left
     /// to its defaults a server opens 17 sessions from one address; with 32 places in all, 16 from one
     /// address take half of them and the 17th is refused.
@@ -2620,6 +2663,39 @@ mod tests {
             .expect("uni");
         let (idx, body) = tokio::time::timeout(Duration::from_secs(5), read_envelope(&mut view)).await.expect("the view ask never ended");
         assert_eq!((idx, body == pattern(1)), (1, true), "the second stream is not the view ask, whole");
+        server.abort();
+    }
+
+    /// **Exact frames read and not yet on the wire are bounded**: a client that opens streams freely but reads none
+    /// asks the exact entries over and over; the server holds no more than `ASKS_AHEAD` of them read and unsent,
+    /// rather than reading one more frame into memory for each ask.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    #[ignore = "defect: beside an exact file every exact ask's frame is read and held in a spawned write, without bound"]
+    async fn exact_frames_read_and_unsent_are_bounded() {
+        let fx = Fixture::new(4);
+        let (port, server) = serving(fx.paired(4)).await;
+        let mut config = pinned(fx.cert_hash);
+        let mut transport = wtransport::quinn::TransportConfig::default();
+        transport.stream_receive_window(wtransport::quinn::VarInt::from_u32(1024));
+        transport.max_concurrent_uni_streams(wtransport::quinn::VarInt::from_u32(10_000));
+        config.quic_config_mut().transport_config(Arc::new(transport));
+        let endpoint = client(config);
+        let peer = SocketAddr::from(([127, 0, 0, 1], endpoint.local_addr().expect("client addr").port()));
+        let mut written = crate::transport::link::written::watch(peer);
+        let connection = endpoint.connect(format!("https://127.0.0.1:{port}/{PAIRED}")).await.expect("session");
+        let (mut control, _recv) = open_control(&connection).await;
+
+        let asks = 64u32;
+        for i in 0..asks {
+            write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: 4 + i % 4 }).await.expect("exact ask");
+        }
+        tokio::time::sleep(Duration::from_secs(2)).await;
+        let mut held = 0;
+        while let Ok((frame, true)) = written.try_recv() {
+            held += u32::from(frame >= 4);
+        }
+        assert!(held > 0, "no exact frame was written: the test bounded nothing");
+        assert!(held as usize <= ASKS_AHEAD, "{held} of {asks} exact frames read and held unsent, past {ASKS_AHEAD}");
         server.abort();
     }
 
