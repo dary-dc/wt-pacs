@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 01:25 UTC
-heartbeat: 2026-12-26 02:29 UTC
+heartbeat: 2026-12-26 02:59 UTC
 by: u9uc6tBe
-outputs: claude/ring-fewer-notices 7ac000a97, PR 940
+outputs: claude/ring-fewer-notices e64877a19, PR 940
 
 ## Resume
 
+2026-12-26 02:59 UTC: setup run 3 written (bbr-bound halves loss and steps, one round); counted run started at e64877a19: protocol as written + A/B bbr vs bbr-bound 5 rounds; next: download, losses.py on out and out/congestion, read.py verdict, write Results/Verdict on both pages
 2026-12-26 02:29 UTC: setup run 2 written: GRO off leaves the steps, reverted; now setup run 3 (A/B server bbr vs bbr-bound, port) on 7ac000a97; then counted run (push without [setup])
 2026-12-26 01:59 UTC: setup run 1 written (12d9915d1): every loss a socket drop, Rust clients 23 packets a drop (GRO), Chromium 1; change GRO off + A/B pushed; next: setup run 2 on the new commit, then counted run (push without [setup])
 2026-12-26 01:45 UTC: 77ae2ac99: setup run 51878189783 android job running (kit built with telemetry); next: download artifact ring-fewer-notices-android, losses.py + stamps.py, write Setup run 1 in docs/native/evidence/asked-frame-steps.md
