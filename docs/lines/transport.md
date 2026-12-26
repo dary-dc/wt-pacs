@@ -1,7 +1,7 @@
 # Transport
 
-Last verified 2026-12-26 (#959, `cubic-restart` the default; gather 13: #991, #917; gather 12: #921, #958, #973, #924; gather 11: #915, #918, #946; #975); 2026-12-22 to 12-25 (#869, #737 to #843, #750, #779, #781, #668, #624 to #681); the rest
-2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave; git keeps them (`git show
+Last verified 2026-12-26 (#959, gathers 11 to 13, #975); 12-22 to 12-25 (#624 to #869); the rest
+2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave; git has them (`git show
 71550b59b:docs/lines/transport.md`; 12-22: `f09556301`, then `7d564d6a4`; T7, decided: `9b067f95b`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
 T1–T11 rests on) and [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md). Labels:
@@ -57,7 +57,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   [in code](../transport/controllers-in-code.md), [links-and-needs](../transport/links-and-needs.md), [the QUIC stack](../transport/server-quic-stack.md);
   measured [reordering](../transport/evidence/reordering-on-quinn.md), [recordings](../transport/evidence/links-from-recordings.md),
   [the candidate](../transport/evidence/candidate-on-a-relay.md) (`lab-levers`), [K1, K2](../transport/evidence/controller-tests.md).
-* **T2** initial window: `bbr`'s 240 000 B; 38 400 was against Cubic's 12 000 (#915); `--initial-rtt-ms`. Decides: the cells at loaded RTTs, then a real link.
+* **T2** initial window: the default's 12 000 B (`bbr` 240 000); 38 400 measured better (#915). Decides: loaded RTTs, then a real link.
 * **T3** how an ask waits behind a fill: why PR 473 ran slower against its floor, then the send cap against ranked
   streams, interleaved; a wire change is the owner's. The relay. The cap also cut a session's memory through the relay; on a fast link unmeasured (PR 631).
 * **T4** the window's kept part on by default: after T3. The relay, then a phone.
@@ -102,7 +102,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #975 | ten controller and link studies (#941 to #965) | draft |
 | gather 12 | #921 (dial at a new network, §6; recycle gone), #958 (Chrome on loopback, T1), #973 (K3: missed), #924 (no type: `online` and a return count as a switch) | draft |
 | gather 13 | #991 (a restart resets the old sessions), #917 (keep-alive tools) | draft |
-| #959 | `cubic-restart` the default again, `bbr` a flag | in `claude/release-next` (12-26), draft |
+| #959 | `cubic-restart` the default, `bbr` a flag | in `claude/release-next`, draft |
 
 ## Owed runs
 
