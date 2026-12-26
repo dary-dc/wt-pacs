@@ -177,6 +177,23 @@ The processor half of the rule holds a third time (`journal` 0.39 and 0.77 × `w
 28–37 thousand packets in 100 asks against Chromium's 2–3 thousand, and send 1.33–1.52× for each byte needed against
 1.03–1.05 (`asked-frame-steps.md` §Results).
 
+## Rerun 3, 2026-12-26: the server on its loss bound (*measured*: ratios between arms interleaved on one runner)
+
+Run 51896160970 at `65d4c3f40`, the protocol as written but for the server's controller, `bbr-bound` for every arm
+([`asked-frame-steps.md`](asked-frame-steps.md) §Protocol under the bound, its predictions pushed with it). Fixtures as
+§Limits; 50 visits, **no miss**. Rows: [`run-51896160970-65d4c3f40/`](ring-fewer-notices/run-51896160970-65d4c3f40/).
+
+| arm | s a GiB, off (× `ws`) | on (× `ws`) | UI thread s a GiB, off | texts a GiB, off | asked frame ms, off | on | peak MiB, off |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `wt` | 9.86 (1.10 [1.08–1.11]) | 23.66 (1.03 [1.01–1.05]) | 0.05 | 0 | 14.4 | 37.0 | 257 |
+| `ws` | 8.96 (1) | 22.86 (1) | 0.06 | 0 | 14.2 | 37.3 | 272 |
+| `port` | 5.96 (0.66 [0.66–0.67]) | 20.43 (0.89 [0.88–0.90]) | 0.84 | 2 | 13.3 | 32.4 | 313 |
+| `shared` | 4.40 (0.48 [0.48–0.79]) | 18.36 (0.81 [0.78–0.83]) | 0.43 | 6 193 | 9.1 | 29.3 | 256 |
+| `journal` | 4.09 (0.45 [0.44–0.46]) | 17.97 (0.79 [0.77–0.80]) | 0.34 | 743 | 10.2 | 28.1 | 242 |
+
+Both halves of the rule hold: `journal` 0.45 and 0.79 × `ws`'s processor time, and its asked frame 10.2 ms against the
+bound 15.6 decode off, 28.1 against 41.0 on.
+
 ## Verdict (one emulator, WebView 162; ratios on one runner, not a phone's)
 
 By the rule fixed above the outcome is the second: the journal costs far less than the local socket a GiB (0.42 and
@@ -186,8 +203,11 @@ shared by every arm through the app's Rust carrier (`port` 55 ms, `shared` 71 ms
 frame's bytes arriving at the Rust QUIC client in steps of about 30 ms, the relay behind `ws` included, Chromium's
 client far less (`carrier-ask-wait.md` §Verdict). The rerun (§Rerun) gives the same outcome on a faster runner. Against the ring notice by notice, the journal posts a fifth of the texts, takes a
 third less of the UI thread with decode off, and costs the same or less, with no frame later: it replaces it.
-**Provisional** until the asked frame through the Rust client is no later than the socket's: if the follow-up's
-change brings it there, the journal meets both halves of the rule on this runner, and the phone's kit carries it.
+*Corrected 2026-12-26:* this was provisional until the asked frame through the Rust client was no later than the
+socket's. That lateness is the server's sends under `bbr` to a Rust client behind on the loopback
+(`asked-frame-steps.md` §Verdict); with the server's loss bound the journal meets both halves of the rule (§Rerun 3):
+**the first outcome, where the server bounds its sends**. On the server's default `bbr` it stays the second decode off,
+until the default for a receiver behind is decided (`asked-frame-steps.md` §Verdict, its last sentences).
 
 ## In plain words, for the owner
 
@@ -198,3 +218,6 @@ now uses well under the local socket's processor time for the same gigabyte. One
 frame asked on its own takes about three times as long through the app's native part as through the local socket,
 whichever of the app's links carries it. That is a delay in the network code receiving the frame (the same code sits
 behind the local socket), not in this change nor in the app's hand-overs, and the next row looks for it. Until it is fixed the recommendation stays provisional.
+*Corrected 2026-12-26:* the next row found it: the server sent the frame faster than the network code could take it in,
+and the server's existing mode that slows down on loss fixes it here, after which the journal wins on both counts.
+Whether that mode becomes the server's default is decided elsewhere.

@@ -170,7 +170,8 @@ into steps decides most of an arm's median, so five visits do not separate `ws` 
 10 %. The source of the step is not yet counted: *theory* names a loss at a full receive buffer recovered at the
 server's probe timeout; the device-wide drops are the fills' and say neither which socket nor which ask. The 1 MiB
 buffer, Chromium's, is capped at 256 KiB here and did not remove it. The follow-up row counts the loss per ask at
-both ends and takes the simplest change that stops it.
+both ends and takes the simplest change that stops it. *Counted 2026-12-26* ([`asked-frame-steps.md`](asked-frame-steps.md)):
+every loss is the receiving socket's drop, sent too fast by the server's `bbr`; its loss bound removes the steps.
 
 ## In plain words, for the owner
 

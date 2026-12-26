@@ -239,3 +239,63 @@ again on that runner; nothing else changed.
 * S3: the processor half of the rule still holds (`journal` within 1.10 of `ws`), and no arm's fill is over 10 %
   slower a GiB than under `bbr` in run 51887324138 (another runner: a direction only, not a verdict).
 * S4: the A/B repeats run 51887324138's direction: `bbr-bound` sooner decode off in most rounds.
+
+## Results under the bound, 2026-12-26 (*measured*: the counted run, arms interleaved on one runner)
+
+Run 51896160970 at `65d4c3f40` (S1–S4 pushed with it): the protocol as written with the server on `bbr-bound` for
+every arm, five arms, five rounds, 1 GiB a visit, 50 visits, then the A/B, five rounds, 20 visits; **no miss**, all 600
+carrier asks stamped, every sum its wait, none out of order. Fixtures as §Limits, a runner of 4 processors (`ws` 8.96
+processor s a GiB). Rows: [`../ring-fewer-notices/run-51896160970-65d4c3f40/`](ring-fewer-notices/run-51896160970-65d4c3f40/).
+
+| arm, decode | wait, ms [the five visits'] | visits in steps, of 5 | asks in a step, of 100 | lost packets | sent a byte needed |
+| --- | --- | --- | --- | --- | --- |
+| `wt` off | 14.4 [13.6–18.2] | 0 | 24 | 1 681 | 1.02 |
+| `ws` off | 14.2 [12.7–19.7] | 0 | 27 | 12 660 | 1.04 |
+| `port` off | 13.3 [10.8–13.6] | 0 | 23 | 15 413 | 1.08 |
+| `shared` off | 9.1 [7.4–18.9] | 0 | 22 | 11 488 | 1.04 |
+| `journal` off | 10.2 [8.1–11.9] | 0 | 28 | 15 963 | 1.06 |
+| `wt` on | 37.0 [34.4–42.6] | 2 | 50 | 412 | 1.02 |
+| `ws` on | 37.3 [31.4–42.7] | 1 | 44 | 13 989 | 1.06 |
+| `port` on | 32.4 [27.8–37.2] | 0 | 36 | 12 910 | 1.12 |
+| `shared` on | 29.3 [26.1–33.6] | 0 | 25 | 11 309 | 1.03 |
+| `journal` on | 28.1 [25.0–32.1] | 0 | 16 | 9 389 | 1.05 |
+
+The A/B again, `port`: `bbr` 38.1 ms [26.8–42.1] decode off, 4 of 5 visits in steps, 1.46× a byte needed;
+`bbr-bound` 14.0 [10.5–16.1], 0 of 5, 1.07×; decode on 35.1 against 31.9 ms, 1.44× against 1.03×; the bound sooner
+in each of the five rounds, decode off and on, and its fill faster (7.79 against 9.42 s a GiB decode off).
+
+* **S1 holds:** `journal`'s asked frame meets the rule against `ws`: 10.2 ms against the bound 15.6 decode off, 28.1
+  against 41.0 on (`ring-fewer-notices.md` §Rerun 3).
+* **S2 holds:** no Rust-client arm spends a visit in steps decode off; each sends 1.04–1.08× for each byte needed.
+* **S3 holds:** `journal`'s processor time is 0.45 and 0.79 × `ws`'s; every arm's fill is faster a GiB than under
+  `bbr` in run 51887324138, on another runner (a direction only).
+* **S4 holds:** the A/B repeats its direction on a second runner.
+
+## Verdict (one emulator, WebView 162; two runners, each change judged on one)
+
+The first outcome, with the change the brief named first. The steps are the server's: under its default `bbr`, a
+frame asked alone reaches a Rust QUIC client (the carrier's, the relay's) at the loopback's rate, faster than that
+client drains its 256 KiB socket, and the socket drops; every packet the server lost was a datagram the receiving
+socket dropped, none lost elsewhere. quinn's BBR does not lower its window for loss, so it sends 1.4–1.5× for each byte
+needed and the asks wait in steps of about 30 ms, the probe timeout by theory (quinn counts none). Chromium's client
+drains faster: a tenth of the drops at the same buffer, and it rarely steps. **The server's loss bound, `bbr-bound`,
+already in the server, removes the steps** in every Rust-client arm: on one runner the carrier's asked frame falls from
+43.6 to 14.3 ms and 38.1 to 14.0 on another, its sends from 1.51× to 1.09× a byte needed, its fill no slower; under it
+the journal meets both halves of `ring-fewer-notices.md`'s rule. Taking GRO off the client socket was tried and
+removes no step (§Setup run 2). Scope: a loopback faster than the Rust client drains, a socket capped at 256 KiB; on a
+link slower than the client drains, *theory* predicts no such drops, and nothing here measures a phone or Wi-Fi. The
+server's default is not changed here: `bbr-bound` failed its own rule under random loss
+(`docs/transport/transport-conclusions.md` §1 *The bound, measured*), and the row that decides the default for a
+receiver behind (Chrome on a Linux loopback, 2.0× a byte needed) is queued; these runs are a second fixture for it.
+
+## In plain words, for the owner
+
+A frame asked on its own came late through the app's network code because the server sent it faster than that code
+could take it in. On this test phone the network code's inbox holds only about a quarter of a megabyte, the frame is
+over a megabyte, and the server sends at the full speed of the phone's internal connection, so part of the frame
+overflows and is thrown away, and the server sends it again after a pause of about 30 ms. The browser's own network
+code empties its inbox faster and loses much less. The server already has a mode that slows down when the receiver
+loses data; with it, the frame arrives in a third of the time, the server sends 4–9 % extra instead of 40–50 %, and
+the app's shared memory with the journal now beats the local socket on both counts. Whether that mode becomes the
+server's default is a separate decision, because it did worse on lossy networks before; that row is queued. A real
+phone over Wi-Fi is not expected to overflow this way, but that is theory, not measured.
