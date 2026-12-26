@@ -97,6 +97,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | QUIET-WIFI-PAGE-KEEPS-ASKS-REVIEW | 12-26 08:00 | QUIET-WIFI-PAGE-KEEPS-ASKS done | blind, §Reviews; not merged | 12-29 23:00 |
 | QUIET-WIFI-SWITCH-CLIENT-REDIAL (RECONNECT-MOVE-BY-CASE, 12-26: `lab/switch-client` neither re-dials nor ends once quinn's idle timeout closes its connection in a fill) | 12-26 08:00 | — | `claude/quiet-wifi-switch-client-redial` from `claude/reconnect-move-by-case`: `lab/switch-client` and its test; the Rust arms' silent cell rerun; a draft PR into it | 12-29 12:00 |
 | QUIET-WIFI-SWITCH-CLIENT-REDIAL-REVIEW | 12-26 08:00 | QUIET-WIFI-SWITCH-CLIENT-REDIAL done | blind, §Reviews; not merged | 12-29 23:00 |
+| QUIET-WIFI-NATIVE-KEEPS-ASKS (QUIET-WIFI-PAGE-KEEPS-ASKS, 12-26: `client/native/src/redial.rs` fails its owed asks after six dials, as the page did) | 12-26 10:00 | — | `claude/quiet-wifi-native-keeps-asks` from `claude/reconnect-move-by-case`: `client/native/src/redial.rs` and its tests; a draft PR into it | 12-29 12:00 |
+| QUIET-WIFI-NATIVE-KEEPS-ASKS-REVIEW | 12-26 10:00 | QUIET-WIFI-NATIVE-KEEPS-ASKS done | blind, §Reviews; not merged | 12-29 23:00 |
 | PAGE-WHOLE-ANDROID-TRIAL (the app-routes session, 12-26: the smallest app that keeps the page whole, built once as a lab trial on Android) | 12-26 04:10 | PAGE-KEPT-WHOLE-FIX-REVIEW done | `lab/` on `claude/page-whole-android` from `claude/page-kept-whole`; a CI job on the emulator, one evidence page; a draft PR into it | 12-29 12:00 |
 | PAGE-WHOLE-ANDROID-TRIAL-REVIEW | 12-26 04:10 | PAGE-WHOLE-ANDROID-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | PAGE-WHOLE-ANDROID-TRIAL-FIX (appended by PAGE-WHOLE-ANDROID-TRIAL-REVIEW, 12-26: B1, the keyed relay refuses the iOS shell's scheme link; M1, the design's line not moved) | 12-26 07:10 | — | `claude/page-whole-android`, commits on PR 966, by `docs/queue/PAGE-WHOLE-ANDROID-TRIAL-REVIEW/findings.md` B1, M1, m1, m2; one macOS run | 12-29 12:00 |
@@ -11093,6 +11095,14 @@ As §Reviews; also check the test fails with the failure path restored, and that
 
 As §Reviews; also check the test fails with the rule taken out, and that a close with nothing owed does not dial.
 
+
+### QUIET-WIFI-NATIVE-KEEPS-ASKS (appended by QUIET-WIFI-PAGE-KEEPS-ASKS, 2026-12-26)
+
+*Found, by reading* (`claude/reconnect-move-by-case` `e7ea56ac5`): `redial.rs` `dial` counts `tries` while asks are owed and, at `TRIES` (6), drains every owed frame into `Outcome::GaveUp` instead of dialling. At a silent Wi-Fi with mobile data up that is the page's defect (`docs/client/evidence/a-frame-lost-in-an-outage.md` §Owed past the re-dials on `claude/quiet-wifi-page-keeps-asks`), which the page's fix removes: what is owed is dialled for until it comes. *Decides:* | the native reconnect keeps its asks owed past six failed dials and they arrive once a dial opens | the fix merges | ; | it cannot | the line that stops it |. *Plan, simplest first.* (1) The page's form: drop `TRIES`, `tries` and `Outcome::GaveUp`; a failed dial sets `retry_at` a `REDIAL_EVERY` after its start as now, and `Retry` dials again while anything is owed. Say whether a session that opens and closes before a frame is already spaced by `retry_at` or needs the page's spacing (a dial no sooner than `REDIAL_EVERY` after the last until a frame arrives). (2) Keep `GaveUp` and have the caller ask again: rejected unless (1) cannot be done, as it keeps the failure path. Tests: `six_failed_dials_fail_the_owed_asks_once` becomes dials failing past six with the asks still owed and asked on the dial that opens; it fails today; the mutant is `GaveUp` restored. No emulator run: behaviour by test only, and say so.
+
+### QUIET-WIFI-NATIVE-KEEPS-ASKS-REVIEW
+
+As §Reviews; also check the test fails with `GaveUp` restored.
 ### LINKS-PHONE-KIT
 
 *12-26, the remote coordinator:* RING-FEWER-NOTICES-REVIEW found a blocker on `claude/ring-fewer-notices` (a lost wake stalls every later session), so this row also waits for RING-FEWER-NOTICES-FIX-REVIEW and starts from the branch as that review leaves it.
