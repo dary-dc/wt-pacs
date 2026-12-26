@@ -4,6 +4,21 @@ heartbeat: 2026-12-26 03:48 UTC
 by: jhZSqyQd
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: open recordings only, fetched by a pinned-hash script, never committed; at most six; no controller judged.
+1. Survey (web, sources quoted verbatim): candidate open datasets of 5G, LTE/5G driving with cell changes, busy Wi-Fi; for each
+   source, year, licence, what was recorded (saturated downlink or an app's traffic), granularity, what it cannot say.
+   Eliminate only on a sourced hard constraint (no licence, not fetchable, no time series).
+2. Map each survivor's segments to LINKS-AND-NEEDS' behaviours (steady, sudden fall, sudden rise, handover gap, idle to active)
+   by a script over the fetched bytes (M); pick the least set covering all five, at most six.
+3. A behaviour with no open recording: a synthetic mahimahi trace from cited figures, `synthetic-` in its name.
+4. `lab/link-recordings/`: fetch script (sha256 pinned), converter to mahimahi format where a dataset is a rate log, the
+   segment finder, a relay check (link_impair.py --trace, open-loop sender above the mean, 100 ms bins vs the trace's own
+   counts) run in this container; protocol pushed before the counted runs.
+5. Evidence: `docs/transport/evidence/links-from-recordings.md`; one line in `docs/transport/link-conditions.md` and
+   `design.md` if it moves one; line doc; draft PR into `claude/release-v0`; gate run, CI not.
+
 ## Resume
 
 2026-12-26 03:48 UTC: claimed. Next: the brief.
