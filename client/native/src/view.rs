@@ -212,7 +212,7 @@ pub async fn redialling(
 
 /// The downloader on one session at a time, each dial, end and network change told to `events`. On `network`'s word a
 /// new session is dialled first and the old one's downloader then dropped (make-before-break); a session that ends is
-/// dialled again only once the want, which names frames not held, is not empty: an idle viewer holds no session.
+/// dialled again only once the want, which names frames not held, is not empty.
 /// Frames owed are asked again on the new session from the current want. Ends when the view drops `want`.
 #[allow(clippy::too_many_arguments)]
 pub async fn sessions(

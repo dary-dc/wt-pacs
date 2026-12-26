@@ -122,6 +122,38 @@ session survive, and it is ours. This was measured with an open bidi control str
 shape, and the case Chromium's ping timer covers; a session holding no stream open was not measured.
 Loopback still cannot show NAT rebinding, which is one of the things keep-alive is actually for.
 
+## The native client (2026-12-25)
+
+The native client (`client/native/src/transport.rs`) is a client that does not ping on its own: it started from
+`quinn::TransportConfig::default()`, whose keep-alive is off (`config/transport.rs:392`, `keep_alive_interval: None`)
+and whose idle timeout is 30 s (`:376`), and the server's are the same unless its flags are set (§The decision). So a
+reader who looked at one picture past 30 s lost the connection, and the next ask waited a new dial
+([`../native/evidence/idle-session-redial.md`](../native/evidence/idle-session-redial.md) arm **a**). It now sets
+`keep_alive_interval` to **15 s**, one constant: half the smaller idle timeout of the two ends (30 s each, the defaults),
+so a single lost ping still leaves a second inside the timeout, and Chromium's own interval (§What a real Chromium does),
+so the server sees both clients alike. With the recommended 60 s server timeout the smaller is still the client's 30 s.
+
+*Source*, quinn-proto 0.11.19 as the repository builds it. On setting it: "Only one side of any given connection needs
+keep-alive enabled for the connection to be preserved. Must be set lower than the idle_timeout of both peers to be
+effective." When it arms: `Timer::KeepAlive` is set only in `reset_keep_alive`, called only from
+`on_packet_authenticated` (`connection/mod.rs:1946`, `:2003`), once the handshake is done; when it fires it sends one
+PING (`:1205`). So the timer runs from the last packet *received*, not sent; the PING draws an ACK, which arms the next.
+A client that only sends while its peer is silent (a route that died) gets one PING, not one per interval.
+
+*Measured*, behaviour only (a cloud container, loopback, the server's defaults, debug build):
+`transport::tests::a_quiet_session_outlives_the_idle_timeout` dials, asks nothing for 35 s, then asks frame 1. Without
+the line it fails with the connection `TimedOut` and the ask's write lost; with it the frame comes on the same
+session. One run with the quiet set to 180 s (not committed) passed too: the same session through three minutes. Loopback shows nothing of NAT rebinding or a radio.
+
+*Theory, not built.* On a phone each PING wakes the radio, and the server's ACK keeps it awake for its tail, every 15 s
+while the app is open. A read of several minutes is worth it (no dial on the next ask); a viewer off the screen is
+not, so the session should end when the app leaves the screen and be dialled again when it returns, which the redial
+on a non-empty want already does. Where each trial would do it: the shared core's `sessions`
+(`client/native/src/view.rs`) takes a third word beside `network`, "away", that drops the session and waits for the
+want; Compose's `MainActivity.kt` sends it from `onStop`, beside its network callback; React Native's `App.js` from
+`AppState`'s `background`; Flutter's `lib/main.dart` from `AppLifecycleState.paused`, beside its `network` call; the
+desktop window's `redialling` (`view.rs`) on the window's occlusion. What it costs on a phone is not measured.
+
 ## What is not measured
 
 * ~~The browser's advertised idle timeout is assumed, not measured.~~ **Measured 2026-09-16**: it is
