@@ -157,7 +157,7 @@ def restart(row):
     heard = min((t for t, what in sessions if t > end and what.startswith("view ended")), default=None)
     heard_ms = None if heard is None else round(heard - end)
     return {"endAtMs": round(end), "heardMs": heard_ms, "fillMs": state["fillMs"], "sessions": sessions,
-            "failed": state["failed"], "ended": state["ended"], "held": heard_ms is None or heard_ms >= HELD_MS,
+            "failed": state["failed"], "ended": state["ended"],
             "ok": heard_ms is not None and heard_ms <= 1000 and state["fillMs"] is not None and state["fillMs"] - end <= 5000
                   and not state["failed"] and state["ended"] is None}
 
@@ -184,7 +184,8 @@ def main():
         ok = {m: passed(v) for m, v in c.items()}
         role = "mutant" if row["visit"] in ("opaque", "drop", "unwired", "dead-ask") or row["visit"].startswith("unkeyed-") else "trial"
         if row["visit"].startswith("unkeyed-"):
-            state = "NOT RUN" if "error" in c["restart"] else "held" if c["restart"]["held"] else "not held"
+            heard = c["restart"].get("heardMs")
+            state = "NOT RUN" if "error" in c["restart"] else "held" if heard is None or heard >= HELD_MS else "not held"
         elif role == "trial":
             state = "passed" if all(ok.values()) else "FAILED"
         elif any("error" in x for x in ([c["serverEnd"]] if row["visit"] == "dead-ask" else c.values())):
