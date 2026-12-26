@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 09:59 UTC
-heartbeat: 2026-12-26 10:03 UTC
+heartbeat: 2026-12-26 10:11 UTC
 by: eJMwwiMo
-outputs: (none yet)
+outputs: findings on claude/work-ledger d2c41bdfd; PR 956 not merged (B1); UNDER-PAGE-WHOLE-RESTART-UNHEARD-FIX appended
 
 ## Plan
 
@@ -21,3 +21,12 @@ Ends "ready to merge: branch, commit" or fix rows with their review.
 2026-12-26 09:59 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, blind. PR 956 (`claude/under-page-whole-restart-unheard` `adeaf2ea9`) is not ready to merge: B1. Findings: `docs/queue/UNDER-PAGE-WHOLE-RESTART-UNHEARD-REVIEW/findings.md`.
+Rerun here (Linux, loopback): `cargo test -p series-server -p native-client` is green. The 3 mutants (both keys per process, reset key only, CID key only) each fail the restart test, and the fix passes. Every end in the page's table recomputes from `rows.jsonl`. The protocol was pushed with the run's commit.
+B1 (*measured*, each restarted server's log read per process): the cause, an old packet dropped under a new key, shows in 3 of the 5 rounds that held 30 s. In round 1 `unkeyed-restarted`, a close lost mid-fill, no packet reached the new server in 30 s. A keyed server would have had nothing to reset there (*derived*). Every reset answered one burst of client packets 16-58 ms after the new process came up, then nothing more came.
+The restart was immediate in the run and in the test. So "ends whether the close is lost", "option (2) not needed" and the owner's "within half a second" go past the rows. The code fix is right and needed.
+Appended: UNDER-PAGE-WHOLE-RESTART-UNHEARD-FIX, a 2 s gap arm and, if it holds, the client's keep-alive. Also its review.
+Minors m1-m3: fresh servers not started on every visit, verdict.json's FAILED on `step`, per-round logs.
+Not run: `scripts/gate.sh`, which stops at its prerequisites (no `wasm-pack`, nothing installed). CI's gate does not run on this PR. `docs/lines/release.md` is over its size, from the base.
+For the owner: the server now keeps its connection keys across a restart, so a phone that sends a packet to the new server is told at once that the old connection is gone. In the test, the new server was up within milliseconds, in time to catch the phone's last packets. If it comes up later, the phone may send nothing more and still wait 30 s. The fix row measures that and, if the wait is real, has the phone send a small keep-alive.
