@@ -99,10 +99,10 @@ The app's routes have their own session and its own rows; this section is everyt
 * **The release:** `claude/release-v0` is still `2c2fc1849`. PR 999 (`claude/release-gather-13`, `f85ee6319`) holds PRs 972, 975 and 994 whole (`git merge-base --is-ancestor`), so
   one merge brings the four; its last review passed at 18:35. PR 959 (`cubic-restart` the default) conflicts with it in three documents only: DEPLOY-CANDIDATE joins them on `claude/release-next`, RELEASE-NEXT-WHOLE
   runs them against today's release and writes the owner's page. Two defect hunts read what changed since `aa8e4958e`.
-* **The list:** LIST-PROPOSAL is reviewed: a stop comes 2.2 to 3.1 times sooner on runs, flicks and short jumps (measured, one container), but two losses stand unexplained (openings that dial twice at r40; the jump on
-  small frames at r150). LIST-IN-THE-PRODUCT-BRANCH now waits for both causes and for LIST-UNDER-CUBIC.
+* **The list, tried for the same deploy (the owner, 18:50):** both losses' causes are close to known (their rows' Resume lines). LIST-IN-THE-PRODUCT-BRANCH builds it on the deploy's candidate behind one switch, off; LIST-UNDER-CUBIC tries it there with the
+  proposal's stopping tests (default, by link only, or not in); DEPLOY-WITH-LIST makes the second candidate. The deploy does not wait for it; the default is the owner's word.
 * **The controller:** its main cost is the deep queue of a mobile network; CUBIC-ON-A-DEEP-QUEUE looks for the smallest change, by theory.
-* **Dispatch:** more than eight rows run, so the starter starts nothing; the six ready rows were fired by hand once. Until 23:40 UTC only the deploy's rows run, by one hourly worker and the starter; from then four hourly workers and the remote coordinator, no local session
+* **Dispatch:** more than eight rows run, so the starter starts nothing; the six ready rows were fired by hand once. Until 23:40 UTC only the rows of the deploy and of its list run, by the hourly workers and the starter; from then four hourly workers and the remote coordinator, no local session
   (`docs/queue/remote-coordinator.md` §Order is new).
 * **Waits for the owner:** the default controller (PR 959), and `claude/release-v0` moved to the candidate; then the coordinator's log of 15:46, items 3 to 8.
 
