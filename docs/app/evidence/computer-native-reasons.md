@@ -15,8 +15,8 @@ this page names what would reopen it |.
 
 **Answer: none stands today while the phones keep the page whole; the browser stays on computers** (*theory* on sources
 and our code; provisional until the receive-cost test on computers, running, reports). The phone's form is open
-(`../decision.md` §4); if it takes native screens, or a native decoder and painter, a browser on computers is a second
-viewer of about 20 000 lines to keep, and reason 1 then argues for one form everywhere (§1). Three come closest, each "not yet", not "never": the receive cost above about
+(`../decision.md` §4); if it takes native screens, a browser on computers is a second viewer of about 20 000 lines to keep
+(with native decoders only, a second decoder of about 3 300; with the painter too, about 5 000), and reason 1 then argues for one form everywhere (§1). Three come closest, each "not yet", not "never": the receive cost above about
 a gigabit on Windows and macOS (§3), a decoder with 256-bit vectors (§4.4), and more than 8 bits of grey on a calibrated
 display (§4.5). None is met by an app's **transport**; the second needs a native **decoder**; the third needs our
 **painter** to change first, in any form.
@@ -25,7 +25,7 @@ display (§4.5). None is met by an app's **transport**; the second needs a nativ
 
 | # | reason, in one line | true? | for whom | what it costs | the browser's best answer | needs native |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | one product, not two | **with the page kept on phones, partly**: the page, decoders, painter, server and WebSocket are one code; kept twice is the browser's WebTransport client, 993 lines, the server's HTTP/3 layer and the browser test matrix. **With native screens or a native decoder and painter, yes**: the browser keeps a second viewer, about 20 000 lines (§1, *read*) | us | an app on computers adds 3 systems' shells, signing, installers and updates (§1) | page kept: it is already the way back (`../decision.md` §6, §7); native screens: none, it is the second viewer | page kept: —; otherwise the form the phones take |
+| 1 | one product, not two | **with the page kept on phones, partly**: the page, decoders, painter, server and WebSocket are one code; kept twice is the browser's WebTransport client, 993 lines, the server's HTTP/3 layer and the browser test matrix. **With native screens, yes**: the browser keeps a second viewer, about 20 000 lines; with native decoders only, a second decoder of about 3 300 (with the painter, about 5 000) (§1, *read*) | us | an app on computers adds 3 systems' shells, signing, installers and updates (§1) | page kept: it is already the way back (`../decision.md` §6, §7); native screens: none, it is the second viewer | page kept: —; otherwise the form the phones take |
 | 2 | one shell for all five systems | **yes, for Tauri 2, Flutter, Compose Multiplatform and Qt 6** (S1–S9); with our page in a web view on all five, only Tauri and Qt (§2) | us | 3 web engines (Tauri), a non-Chromium web view on Linux (Qt), no web view (Compose) | needs no shell | shell |
 | 3 | our transport: control, windows, ACKs, offloads, 0-RTT, resumption, NICs, VPN | **one item on paper**: batched receive on Windows and macOS above ~1 Gbit/s (*QW*, *theory*); the rest is the server's, or equal, or worse native | readers on fast links, Windows and macOS | a native client's knobs set by hand (*QW* §3.1) | Chromium's QUIC; the WebSocket where UDP is blocked | transport |
 | 4.1 | memory past a tab's limit; free memory read | **no need shown**: our frames are `ArrayBuffer`s outside the 4 GiB WebAssembly heap, and the window is a fixed 256 MiB in every form (*read*) | — | — | `deviceMemory`, rounded (S20) | shell |
@@ -47,14 +47,14 @@ so each part is counted for all three. A cell says where the part lives when com
 
 | part | lines | phones keep the page | phones' decoders native | phones with no page (native screens) |
 | --- | --- | --- | --- | --- |
-| the page: `client/view` 3 297, `viewer` 4 942, `paint` 1 781, `telemetry` 2 403, `decode` 3 334, and the downloader, cache and consumer of `client/transport` 4 740 | about 20 500 | shared | shared, but `decode` (3 334 and its WASM builds) is the browser's only | **all of it the browser's only** |
+| the page: `client/view` 3 297, `viewer` 4 942, `paint` 1 781, `telemetry` 2 403, `decode` 3 334 (3 233 without `xxh3.wasm`'s 101), and the downloader, cache and consumer of `client/transport` 4 740 | about 20 500 | shared | shared, but `decode` (3 334 and its WASM builds) is the browser's only | **all of it the browser's only** |
 | a native viewer already here: `client/native` (decode, paint, `paint.wgsl`, window, view; paused) | 3 480 | — | its decoder, on phones | its decoder, painter and window, on phones |
 | the trials' native cores under their own screens: `lab/compose-app/core` 590, `lab/rn-app/core` 480, `lab/flutter-app/core` 597 (`App.kt`, `App.js`, `main.dart`: no web view) | 480 to 600 each | — | — | the phones' viewer |
 | the server's ends: `server/src` (10 078) less the HTTP/3 layer; `common` (955) | about 11 000 | shared | shared | shared |
 | the WebSocket: `server/src/transport/websocket.rs` (345), `ws-session.ts` (75) | 420 | the page's fallback inside the app (`../decision.md` §5) and where UDP is blocked | the same | the browser's fallback only |
 | the browser's WebTransport: `session.ts` (124), `frame-session.ts` (446, shared with the WebSocket), the WASM `session.rs` (785) and `lib.rs` (84); the server's HTTP/3 layer and the patched `wtransport` | 993 on the client without `frame-session.ts`, 1 439 with it; the server's not counted apart | kept: the way back, dead inside the app if the native part carries the frames (`../decision.md` §7) | the same | the browser's only, as the second client's (`../decision.md` §4) |
 | a phone shell around the page (the trials: `lab/viewer-shell` 2 241, `lab/viewer-tauri` 743) | 750 to 2 250 a trial | the phones' | the phones' | — |
-| tests of the page in engines: the browser jobs and the web-view jobs (36 workflows, 4 666 lines) | — | shared engines: Android's WebView, WKWebView; Chrome, Edge, Firefox, Safari | the same | the browser's only |
+| tests of the page in engines: the browser jobs and the web-view jobs (all 36 workflows, 4 666 lines, an upper bound: not only those jobs) | — | shared engines: Android's WebView, WKWebView; Chrome, Edge, Firefox, Safari | the same | the browser's only |
 | releases, signing, stores, versions in the field | — | two stores for phones; one deploy for computers | the same | the same |
 
 Lines are the findings' count at the base (code and tests; generated `.wasm`, their notices and bundles out; *read*,
@@ -88,8 +88,10 @@ argues for one form everywhere: either native on computers too, or the page kept
 
 **Verdict on 1, with its condition:** while the phones keep the page, keeping the browser on computers adds Firefox to
 the tests and nothing to the code, and an app on computers adds a shell, signing and releases on three systems. The
-browser on computers is free only while the phones keep the page; with native screens or a native decoder and painter,
-it is a second viewer of about 20 000 lines, a cost of the browser.
+browser on computers is free only while the phones keep the page; with native screens
+it is a second viewer of about 20 000 lines, with native decoders a second decoder of about 3 300 (about 5 000 with the
+painter), a cost of the browser. (Corrected 2026-12-26: it read "with native screens or a native decoder and painter, it is a
+second viewer of about 20 000 lines"; about 20 000 is the native-screens form only, by the table above.)
 
 ## 2. One shell for five systems
 
@@ -218,8 +220,8 @@ You asked whether computers need an app for reasons other than the network. I we
 and checked each against the official pages and our own code. None of them is a need a browser cannot meet for readers
 we know of. That holds while the phone app keeps our page. Then keeping the browser on computers adds no new code,
 because the browser's connection is kept anyway as the way back, and one browser to test, Firefox. If the phone app
-instead draws its own screens, or decodes and paints natively, the browser on computers means keeping a second viewer of
-about 20 000 lines; then the same argument says to use one form everywhere. An app on computers would add a shell, signing, installers and updates
+instead draws its own screens, the browser on computers means keeping a second viewer of about 20 000 lines (if it only
+decodes natively, a second decoder of about 3 300 lines, about 5 000 with the painter); then the same argument says to use one form everywhere. An app on computers would add a shell, signing, installers and updates
 on three more systems. Three things could change this, and each can be measured: the browser's receive cost on very
 fast links (a test is running now), a native decoder that turns out much faster on desktop processors, and true 10-bit
 grey on medical displays, which first needs our painter changed in any form. If you close the browser as a way back,
