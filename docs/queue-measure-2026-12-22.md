@@ -39,12 +39,14 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | row | not before | needs | output | latest |
 | --- | --- | --- | --- | --- |
 | CONTROLLERS-BY-THEIR-CODE-REVIEW | 12-25 22:20 | CONTROLLERS-BY-THEIR-CODE done | blind, §Reviews; not merged | 12-27 20:00 |
+| CONTROLLERS-BY-THEIR-CODE-FIX (appended 12-26 by CONTROLLERS-BY-THEIR-CODE-REVIEW) | 12-26 02:30 | CONTROLLERS-BY-THEIR-CODE-REVIEW done | `claude/controllers-by-code`, PR 939 updated | 12-27 12:00 |
+| CONTROLLERS-BY-THEIR-CODE-FIX-REVIEW | 12-26 02:30 | CONTROLLERS-BY-THEIR-CODE-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
 | LINKS-AND-NEEDS-REVIEW | 12-26 01:20 | LINKS-AND-NEEDS done | blind, §Reviews | 12-28 04:00 |
 | CONTROLLERS-BY-THEIR-SPEC-FIX (appended by CONTROLLERS-BY-THEIR-SPEC-REVIEW, 12-26) | 12-26 01:35 | — | theory, the page corrected in place on `claude/controllers-by-spec`, PR 941, by `docs/queue/CONTROLLERS-BY-THEIR-SPEC-REVIEW/findings.md` B1–B3, m1–m8 | 12-27 16:00 |
 | CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW | 12-26 01:35 | CONTROLLERS-BY-THEIR-SPEC-FIX done | blind, §Reviews; not merged | 12-28 08:00 |
 | SERVER-QUIC-STACK-FIX | 12-26 01:35 | — | theory, the page corrected in place on `claude/server-quic-stack`, PR 935 | 12-27 12:00 |
 | SERVER-QUIC-STACK-FIX-REVIEW | 12-26 01:35 | SERVER-QUIC-STACK-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
-| CONTROLLER-DECISION (the options in one frame, for the release now and for the product after, and the fewest tests that settle what theory cannot) | 12-25 22:20 | LINKS-AND-NEEDS-REVIEW done, CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW done, CONTROLLERS-BY-THEIR-CODE-REVIEW done, SERVER-QUIC-STACK-FIX-REVIEW done | `docs/queue/CONTROLLER-DECISION/page.md` on the ledger | 12-28 12:00 |
+| CONTROLLER-DECISION (the options in one frame, for the release now and for the product after, and the fewest tests that settle what theory cannot) | 12-25 22:20 | LINKS-AND-NEEDS-REVIEW done, CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW done, CONTROLLERS-BY-THEIR-CODE-FIX-REVIEW done, SERVER-QUIC-STACK-FIX-REVIEW done | `docs/queue/CONTROLLER-DECISION/page.md` on the ledger | 12-28 12:00 |
 | CONTROLLER-DECISION-REVIEW | 12-25 22:20 | CONTROLLER-DECISION done | blind, §Reviews | 12-28 20:00 |
 | ORDER-CLAIMS-CHECK-FIX (appended by ORDER-CLAIMS-CHECK-REVIEW, 12-26) | 12-26 02:00 | — | `claude/order-claims-check` and the page on the ledger, by `docs/queue/ORDER-CLAIMS-CHECK-REVIEW/findings.md` B1, m1, m2 | 12-27 12:00 |
 | ORDER-CLAIMS-CHECK-FIX-REVIEW | 12-26 02:00 | ORDER-CLAIMS-CHECK-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-27 20:00 |
@@ -10439,6 +10441,17 @@ Ends with the plain-prose explanation for the owner.
 ### CONTROLLERS-BY-THEIR-CODE-REVIEW
 
 As §Reviews: each cell of the table read again in the source at its commit; an advocate for quinn as it is.
+
+### CONTROLLERS-BY-THEIR-CODE-FIX (appended 2026-12-26)
+
+*Plan.* From `docs/queue/CONTROLLERS-BY-THEIR-CODE-REVIEW/findings.md`, on `claude/controllers-by-code` (PR 939), the page only. Decided: no change to what the code is said to do in §1; no product change.
+B1: in §2.4, §3, §6.3 and §7, give beside each PR-page figure what the same page also says. That means the policer table's 95-100 % of the policed rate for all three, with the cost restated as bytes resent; PR 2481's 11-20 live-video rows (old BBR ahead of BBRv3 at 0.5 % loss); and the 12-09 review as an LLM-assisted review a maintainer posted, its 2× pacer figure from a `poll_transmit` loop and disputed the same day. Then give our own `stream-shape.md` §Adopted rows (18 of 30 helped, none cost; LOSS 14 of 30 losing 4.2-17.4 MB).
+B2: Cubic's growth after idle is capped at one MTU per ACK (`cubic.rs:160-163`). In §2.4's derived paragraph, ProbeRTT runs when the stamp expires inside an image, and Startup ends after one to three images. §2.5's "restart from idle" names the four stacks that have it.
+m1-m8 as worded. Simplest form: edit the cells in place, adding no new section. Checked by: the review re-reads each changed cell at its commit. The line doc is under its size on the merged tree.
+
+### CONTROLLERS-BY-THEIR-CODE-FIX-REVIEW
+
+Blind, §Reviews: B1, B2 and m1-m8 closed as the findings ask, each changed cell read at its commit, nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### SERVER-QUIC-STACK (appended 2026-12-25)
 
