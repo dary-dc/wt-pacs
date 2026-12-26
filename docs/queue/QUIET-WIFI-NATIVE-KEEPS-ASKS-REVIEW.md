@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 08:34 UTC
-heartbeat: 2026-12-26 08:34 UTC
+heartbeat: 2026-12-26 08:36 UTC
 by: xka7V9pC
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" or fix rows appended to the queue file.
 
 ## Resume
 
+2026-12-26 08:36 UTC: 2026-12-26 08:36 UTC: diff read; client/native tests green (31). Next: switch-client tests, mutants (GaveUp restored = base redial.rs + new tests; spacing removed; reset at frame removed), findings, ledger.py done.
 2026-12-26 08:34 UTC: claimed. Next: the brief.
 
 ## Result
