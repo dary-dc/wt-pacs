@@ -1,0 +1,4 @@
+cert_sha256=88a36864d61cf7a6c2f74d644cdfe541f883a345aba7049e491af5a636d3d316
+wrote /Users/runner/work/wt-pacs/wt-pacs/control/client/dev-transport.json
+Wrote /Users/runner/work/wt-pacs/wt-pacs/control/server/dev-cert/cert.pem and key.pem (gitignored; expires in ~10 days)
+port=8766 http://127.0.0.1:8766/ series=us_cine_smoke

@@ -1,0 +1,32 @@
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.GPU [9449]
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.WebContent [13674]
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.WebContent [8742]
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.WebContent [14070]
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.WebContent [14122]
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.WebContent [14128]
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.WebContent [7493]
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.WebContent [14123]
+Sampling completed, processing symbols...
+Sampling completed, processing symbols...
+Sampling completed, processing symbols...
+Sampling completed, processing symbols...
+Sampling completed, processing symbols...
+Sampling completed, processing symbols...
+Sampling completed, processing symbols...
+Sampling completed, processing symbols...
+Spindump analysis written to file lab/safari-hold-whose-fault/run/stacks/smallest-9-WebContent-14122.txt
+Spindump analysis written to file lab/safari-hold-whose-fault/run/stacks/smallest-9-WebContent-8742.txt
+Spindump analysis written to file lab/safari-hold-whose-fault/run/stacks/smallest-9-WebContent-14070.txt
+Spindump analysis written to file lab/safari-hold-whose-fault/run/stacks/smallest-9-WebContent-14128.txt
+Spindump analysis written to file lab/safari-hold-whose-fault/run/stacks/smallest-9-WebContent-13674.txt
+Spindump analysis written to file lab/safari-hold-whose-fault/run/stacks/smallest-9-WebContent-7493.txt
+Spindump analysis written to file lab/safari-hold-whose-fault/run/stacks/smallest-9-GPU-9449.txt
+Spindump analysis written to file lab/safari-hold-whose-fault/run/stacks/smallest-9-WebContent-14123.txt

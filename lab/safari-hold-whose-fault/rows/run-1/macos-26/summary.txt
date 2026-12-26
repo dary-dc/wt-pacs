@@ -1,0 +1,19 @@
+run smallest order 0 27.2: {"logged": true, "delays": [3, 2, 14523, 15023, 14524, 14024, 13524, 13024], "late": true, "prompt": false, "lost": 1, "shown": false, "held": true}
+run transferred order 1 27.2: {"logged": true, "delays": [422, 12, 14542, 14045, 13547, 13054, 12555, 12056], "late": true, "prompt": false, "lost": 1, "held": true}
+run chrome-three order 2 159.0.8154.59: {"logged": false, "moved": [0.2496, 0.217], "prompt": true, "held": false}
+run three order 3 27.2: {"logged": true, "moved": [0.0, 0.0], "prompt": false, "held": true}
+run transferred order 4 27.2: {"logged": true, "delays": [-69, 9, 14553, 14055, 13560, 13068, 12570, 12073], "late": true, "prompt": false, "lost": 1, "held": true}
+run transferred order 5 27.2: {"logged": true, "delays": [-88, 8, 14559, 14060, 13562, 13073, 12577, 12079], "late": true, "prompt": false, "lost": 1, "held": true}
+run chrome-smallest order 6 159.0.8154.59: {"logged": false, "delays": [4, 85, 184, 65, 118, 138, 99, 27], "late": false, "prompt": true, "lost": 0, "shown": true, "held": false}
+run chrome-three order 7 159.0.8154.59: {"logged": false, "moved": [0.3196, 0.1488], "prompt": true, "held": false}
+run chrome-smallest order 8 159.0.8154.59: {"logged": false, "delays": [1, 130, 41, 11, 114, 130, 86, 20], "late": false, "prompt": true, "lost": 0, "shown": true, "held": false}
+run smallest order 9 27.2: {"logged": true, "delays": [1, 2, 14536, 15034, 14535, 14035, 13535, 13035], "late": true, "prompt": false, "lost": 1, "shown": false, "held": true}
+run smallest order 10 27.2: {"logged": true, "delays": [1, 2, 14515, 15017, 14517, 14017, 13517, 13017], "late": true, "prompt": false, "lost": 1, "shown": false, "held": true}
+run chrome-three order 11 159.0.8154.59: {"logged": false, "moved": [0.1913, 0.1416], "prompt": true, "held": false}
+run chrome-smallest order 12 159.0.8154.59: {"logged": false, "delays": [2, 92, 118, 149, 113, 131, 122, 145], "late": false, "prompt": true, "lost": 0, "shown": true, "held": false}
+run three order 13 27.2: {"logged": true, "moved": [0.0, 0.0], "prompt": false, "held": true}
+run three order 14 27.2: {"logged": true, "moved": [0.0, 0.0], "prompt": false, "held": true}
+run chrome-smallest: held 0 of 3
+run chrome-three: held 0 of 3
+run smallest: holds
+run three: holds

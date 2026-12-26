@@ -1,0 +1,663 @@
+== smallest-0
+com.apple.WebKit.GPU [2691]  Thread name "RemoteRenderingBackend work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550]
+com.apple.WebKit.GPU [2691]  Thread name "RemoteGraphicsContextGL work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550]
+com.apple.WebKit.WebContent [2609]  Thread name "WebCore: Worker"
+    WTF::Detail::CallableWrapper<WebCore::WorkerThread::createThread()::$_1, void>::call()
+    WebCore::WorkerOrWorkletThread::workerOrWorkletThread()
+    WebCore::WorkerOrWorkletThread::runEventLoop()
+    WebCore::WorkerDedicatedRunLoop::run(WebCore::WorkerOrWorkletGlobalScope*)
+    WebCore::WorkerDedicatedRunLoop::runInMode(WebCore::WorkerOrWorkletGlobalScope*, WebCore::ModePredicate const&)
+    WebCore::WorkerDedicatedRunLoop::Task::performTask(WebCore::WorkerOrWorkletGlobalScope*)
+    WTF::Detail::CallableWrapper<WebCore::OffscreenCanvas::scheduleCommitToPlaceholderCanvas()::$_0, void, WebCore::ScriptExecutionContext&>::call(WebCore::ScriptExecutionContext&)
+    WebCore::WebGLRenderingContextBase::surfaceBufferToImageBuffer(WebCore::CanvasRenderingContext::SurfaceBuffer)
+    WebKit::RemoteImageBufferProxy::flushDrawingContext()
+    semaphore_timedwait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550] (blocked by semaphore owned by com.apple.WebKit.GPU [2691])
+== smallest-10
+com.apple.WebKit.GPU [14872]  Thread name "RemoteGraphicsContextGL work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550]
+com.apple.WebKit.GPU [14872]  Thread name "RemoteRenderingBackend work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550]
+com.apple.WebKit.WebContent [14128]  Thread name "WebCore: Worker"
+    WTF::Detail::CallableWrapper<WebCore::WorkerThread::createThread()::$_1, void>::call()
+    WebCore::WorkerOrWorkletThread::workerOrWorkletThread()
+    WebCore::WorkerOrWorkletThread::runEventLoop()
+    WebCore::WorkerDedicatedRunLoop::run(WebCore::WorkerOrWorkletGlobalScope*)
+    WebCore::WorkerDedicatedRunLoop::runInMode(WebCore::WorkerOrWorkletGlobalScope*, WebCore::ModePredicate const&)
+    WebCore::WorkerDedicatedRunLoop::Task::performTask(WebCore::WorkerOrWorkletGlobalScope*)
+    WTF::Detail::CallableWrapper<WebCore::OffscreenCanvas::scheduleCommitToPlaceholderCanvas()::$_0, void, WebCore::ScriptExecutionContext&>::call(WebCore::ScriptExecutionContext&)
+    WebCore::WebGLRenderingContextBase::surfaceBufferToImageBuffer(WebCore::CanvasRenderingContext::SurfaceBuffer)
+    WebKit::RemoteImageBufferProxy::flushDrawingContext()
+    semaphore_timedwait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550] (blocked by semaphore owned by com.apple.WebKit.GPU [14872])
+== smallest-9
+com.apple.WebKit.GPU [9449]  Thread name "RemoteGraphicsContextGL work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550]
+com.apple.WebKit.GPU [9449]  Thread name "RemoteRenderingBackend work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550]
+com.apple.WebKit.WebContent [8742]  Thread name "WebCore: Worker"
+    WTF::Detail::CallableWrapper<WebCore::WorkerThread::createThread()::$_1, void>::call()
+    WebCore::WorkerOrWorkletThread::workerOrWorkletThread()
+    WebCore::WorkerOrWorkletThread::runEventLoop()
+    WebCore::WorkerDedicatedRunLoop::run(WebCore::WorkerOrWorkletGlobalScope*)
+    WebCore::WorkerDedicatedRunLoop::runInMode(WebCore::WorkerOrWorkletGlobalScope*, WebCore::ModePredicate const&)
+    WebCore::WorkerDedicatedRunLoop::Task::performTask(WebCore::WorkerOrWorkletGlobalScope*)
+    WTF::Detail::CallableWrapper<WebCore::OffscreenCanvas::scheduleCommitToPlaceholderCanvas()::$_0, void, WebCore::ScriptExecutionContext&>::call(WebCore::ScriptExecutionContext&)
+    WebCore::WebGLRenderingContextBase::surfaceBufferToImageBuffer(WebCore::CanvasRenderingContext::SurfaceBuffer)
+    WebKit::RemoteImageBufferProxy::flushDrawingContext()
+    semaphore_timedwait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550] (blocked by semaphore owned by com.apple.WebKit.GPU [9449])
+== three-13
+com.apple.WebKit.GPU [16414]  Thread name "RemoteGraphicsContextGL work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550]
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550] (runnable)
+    ??? (kernel.release.vmapple + 67144) [0xfffffe0009c18648] (running)
+    ??? (WebKit + 20357156) [0x1078ae024]
+    ??? (WebKit + 20345692) [0x1078ab35c]
+    ??? (WebKit + 4753944) [0x1069cca18]
+    ??? (WebKit + 8037352) [0x106cee3e8]
+    ??? (WebCore + 10432948) [0x109a831b4]
+    ??? (WebCore + 10362792) [0x109a71fa8]
+    ??? (WebCore + 10355012) [0x109a70144]
+    ??? (libANGLE-shared.dylib + 562272) [0x101029460]
+    ??? (libANGLE-shared.dylib + 215456) [0x100fd49a0]
+    ??? (libANGLE-shared.dylib + 214828) [0x100fd472c]
+    ??? (libANGLE-shared.dylib + 862096) [0x101072790]
+    ??? (libANGLE-shared.dylib + 888596) [0x101078f14]
+    ??? (libANGLE-shared.dylib + 74368) [0x100fb2280]
+    ??? (libANGLE-shared.dylib + 1334456) [0x1010e5cb8]
+    ??? (libANGLE-shared.dylib + 1335172) [0x1010e5f84]
+    ??? (AppleParavirtGPUMetalIOGPUFamily + 33736) [0x103a883c8]
+    IOConnectCallMethod
+    io_connect_method
+    mach_msg2_trap
+    ??? (kernel.release.vmapple + 32500) [0xfffffe0009c0fef4]
+    ??? (kernel.release.vmapple + 1894796) [0xfffffe0009dd698c]
+    ??? (kernel.release.vmapple + 1848528) [0xfffffe0009dcb4d0]
+    ??? (kernel.release.vmapple + 336884) [0xfffffe0009c5a3f4]
+    ??? (kernel.release.vmapple + 335372) [0xfffffe0009c59e0c]
+    ??? (kernel.release.vmapple + 239956) [0xfffffe0009c42954]
+    ??? (kernel.release.vmapple + 430252) [0xfffffe0009c710ac]
+    ??? (kernel.release.vmapple + 1644220) [0xfffffe0009d996bc]
+    ??? (kernel.release.vmapple + 8916532) [0xfffffe000a488e34]
+    ??? (kernel.release.vmapple + 8915760) [0xfffffe000a488b30]
+    AppleParavirtDevice::removeChildResource(AppleParavirtRemoveChildResourceArgs const*)
+    AppleParavirtResource::removeChildResource(AppleParavirtDevice*, unsigned int)
+    AppleParavirtResource::deleteHostResourceID(unsigned int)
+    AppleParavirtWorkQueue::addCommandLocked(AppleParavirtCommandDescriptor*, IOGPUEvent*)
+    IOGPUScheduler::scheduleWorkqueue(IOGPUWorkQueue*)
+    IOCommandGate::runAction(int (*)(OSObject*, void*, void*, void*, void*), void*, void*, void*, void*)
+    invocation function for block in IOGPUScheduler::scheduleWorkqueue(IOGPUWorkQueue*)
+    IOGPUWorkQueue::submit_next_command(int)
+    AppleParavirtChannel::submitBuffer(IOGPUCommandDescriptor*)
+    AppleParavirtVirtualChannel::submitBufferLocked(IOGPUCommandDescriptor*) (running)
+    ??? (libANGLE-shared.dylib + 888492) [0x101078eac]
+    ??? (libANGLE-shared.dylib + 303560) [0x100fea1c8]
+    ??? (libANGLE-shared.dylib + 300616) [0x100fe9648]
+    ??? (libANGLE-shared.dylib + 1214200) [0x1010c86f8]
+    ??? (AppleParavirtGPUMetalIOGPUFamily + 87648) [0x103a95660]
+    ??? (AppleParavirtGPUMetalIOGPUFamily + 133028) [0x103aa07a4]
+    ??? (AppleParavirtGPUMetalIOGPUFamily + 73840) [0x103a92070]
+    ioGPUResourceListAddHashValue (running)
+    ??? (libANGLE-shared.dylib + 1214072) [0x1010c8678]
+    ??? (AppleParavirtGPUMetalIOGPUFamily + 131912) [0x103aa0348]
+    ??? (AppleParavirtGPUMetalIOGPUFamily + 130080) [0x103a9fc20]
+    ??? (AppleParavirtGPUMetalIOGPUFamily + 76336) [0x103a92a30]
+    ??? (AppleParavirtGPUMetalIOGPUFamily + 100112) [0x103a98710]
+    ??? (AppleParavirtGPUMetalIOGPUFamily + 134840) [0x103aa0eb8]
+    ??? (AppleParavirtGPUMetalIOGPUFamily + 134384) [0x103aa0cf0]
+    IOGPUMetalCommandBufferStorageBeginSegment
+    _platform_memset
+    ??? (kernel.release.vmapple + 32500) [0xfffffe0009c0fef4]
+    ??? (kernel.release.vmapple + 1893948) [0xfffffe0009dd663c]
+    ??? (kernel.release.vmapple + 1896860) [0xfffffe0009dd719c]
+    ??? (kernel.release.vmapple + 1165540) [0xfffffe0009d248e4]
+    ??? (kernel.release.vmapple + 1123436) [0xfffffe0009d1a46c]
+    ??? (kernel.release.vmapple + 1112224) [0xfffffe0009d178a0]
+    ??? (kernel.release.vmapple + 1113344) [0xfffffe0009d17d00] (running)
+    ??? (libANGLE-shared.dylib + 887440) [0x101078a90]
+    ??? (libANGLE-shared.dylib + 888904) [0x101079048]
+    ??? (libANGLE-shared.dylib + 2092104) [0x10119ec48]
+    ??? (libANGLE-shared.dylib + 2078420) [0x10119b6d4]
+    ??? (libANGLE-shared.dylib + 2078112) [0x10119b5a0]
+    ??? (libANGLE-shared.dylib + 2077892) [0x10119b4c4]
+    ??? (libANGLE-shared.dylib + 1329924) [0x1010e4b04]
+    ??? (libANGLE-shared.dylib + 1327612) [0x1010e41fc]
+    ??? (AppleParavirtGPUMetalIOGPUFamily + 35932) [0x103a88c5c]
+    ??? (AppleParavirtGPUMetalIOGPUFamily + 36052) [0x103a88cd4]
+    -[IOGPUMetalTexture initWithTexture:pixelFormat:textureType:levels:slices:swizzle:] (running)
+    ??? (WebCore + 10433028) [0x109a83204]
+    ??? (libANGLE-shared.dylib + 485904) [0x101016a10]
+    ??? (libANGLE-shared.dylib + 423032) [0x101007478]
+    ??? (libANGLE-shared.dylib + 380576) [0x100ffcea0]
+    ??? (libANGLE-shared.dylib + 400124) [0x101001afc]
+    -[_MTLCommandBuffer waitUntilScheduled]
+    __psynch_cvwait
+    psynch_cvcontinue
+    ??? (WebCore + 10433016) [0x109a831f8]
+    ??? (WebCore + 10430776) [0x109a82938]
+    ??? (libANGLE-shared.dylib + 474616) [0x101013df8]
+    ??? (libANGLE-shared.dylib + 430544) [0x1010091d0]
+    ??? (libANGLE-shared.dylib + 1992448) [0x101186700]
+    ??? (libANGLE-shared.dylib + 2002324) [0x101188d94]
+    ??? (libANGLE-shared.dylib + 283208) [0x100fe5248]
+    ??? (libANGLE-shared.dylib + 1208280) [0x1010c6fd8]
+    ??? (libANGLE-shared.dylib + 1208560) [0x1010c70f0]
+    ??? (AppleParavirtGPUMetalIOGPUFamily + 135776) [0x103aa1260]
+    -[IOGPUMetalCommandBuffer commit]
+    -[_MTLCommandQueue commitCommandBuffer:wake:]
+    dispatch_source_merge_data
+    _dispatch_event_loop_poke
+    kevent_id
+    ??? (kernel.release.vmapple + 32500) [0xfffffe0009c0fef4]
+    ??? (kernel.release.vmapple + 1893452) [0xfffffe0009dd644c]
+    ??? (kernel.release.vmapple + 7673652) [0xfffffe000a359734]
+    ??? (kernel.release.vmapple + 7673652) [0xfffffe000a359734] (running)
+    ??? (WebCore + 10432972) [0x109a831cc]
+    ??? (WebCore + 10433544) [0x109a83408]
+    ??? (libANGLE-shared.dylib + 427780) [0x101008704] (running)
+    ??? (WebKit + 8037200) [0x106cee350]
+    ??? (kernel.release.vmapple + 32500) [0xfffffe0009c0fef4]
+    ??? (kernel.release.vmapple + 1893808) [0xfffffe0009dd65b0]
+    ??? (kernel.release.vmapple + 1896860) [0xfffffe0009dd719c]
+    ??? (kernel.release.vmapple + 1160824) [0xfffffe0009d23678]
+    ??? (kernel.release.vmapple + 1184716) [0xfffffe0009d293cc]
+    ??? (kernel.release.vmapple + 1077044) [0xfffffe0009d0ef34]
+    ??? (kernel.release.vmapple + 6894332) [0xfffffe000a29b2fc]
+    apfs_vnop_pagein
+    apfs_pagein
+    decmpfs_pagein_compressed
+    ??? (kernel.release.vmapple + 2914880) [0xfffffe0009ecfa40]
+    ??? (AppleFSCompressionTypeZlib + 27412) [0xfffffe00082b9014]
+    ??? (AppleFSCompressionTypeZlib + 29904) [0xfffffe00082b99d0]
+    ??? (AppleFSCompressionTypeZlib + 29192) [0xfffffe00082b9708]
+    VNOP_GETXATTR
+    apfs_vnop_getxattr
+    apfs_inode_getxattr
+    apfs_nstream_read
+    cluster_read_ext
+    ??? (kernel.release.vmapple + 2470352) [0xfffffe0009e631d0]
+    ??? (kernel.release.vmapple + 6253828) [0xfffffe000a1fed04]
+    lck_mtx_sleep
+    ??? (kernel.release.vmapple + 617360) [0xfffffe0009c9eb90]
+    ??? (kernel.release.vmapple + 622000) [0xfffffe0009c9fdb0]
+    ??? (WebKit + 20343828) [0x1078aac14]
+    ??? (WebKit + 7867124) [0x106cc4af4]
+    ??? (WebCore + 10371420) [0x109a7415c]
+    ??? (libANGLE-shared.dylib + 216132) [0x100fd4c44]
+    ??? (libANGLE-shared.dylib + 877556) [0x1010763f4]
+    ??? (libANGLE-shared.dylib + 878264) [0x1010766b8]
+    ??? (libANGLE-shared.dylib + 891744) [0x101079b60]
+    ??? (libANGLE-shared.dylib + 889396) [0x101079234]
+    ??? (libANGLE-shared.dylib + 301176) [0x100fe9878]
+    ??? (libANGLE-shared.dylib + 1209324) [0x1010c73ec]
+    ??? (libANGLE-shared.dylib + 1205744) [0x1010c65f0]
+    ??? (kernel.release.vmapple + 32500) [0xfffffe0009c0fef4]
+    ??? (kernel.release.vmapple + 1893764) [0xfffffe0009dd6584]
+    ??? (kernel.release.vmapple + 1896860) [0xfffffe0009dd719c]
+    ??? (kernel.release.vmapple + 1160824) [0xfffffe0009d23678]
+    ??? (kernel.release.vmapple + 1184716) [0xfffffe0009d293cc]
+    ??? (kernel.release.vmapple + 1077044) [0xfffffe0009d0ef34]
+    ??? (kernel.release.vmapple + 6894332) [0xfffffe000a29b2fc]
+    apfs_vnop_pagein
+    apfs_pagein
+    decmpfs_pagein_compressed
+    ??? (kernel.release.vmapple + 2914880) [0xfffffe0009ecfa40]
+    ??? (AppleFSCompressionTypeZlib + 27412) [0xfffffe00082b9014]
+    ??? (AppleFSCompressionTypeZlib + 29904) [0xfffffe00082b99d0]
+    ??? (AppleFSCompressionTypeZlib + 29192) [0xfffffe00082b9708]
+    VNOP_GETXATTR
+    apfs_vnop_getxattr
+    apfs_inode_getxattr
+    apfs_nstream_read
+    cluster_read_ext
+    ??? (kernel.release.vmapple + 2470352) [0xfffffe0009e631d0]
+    ??? (kernel.release.vmapple + 6253828) [0xfffffe000a1fed04]
+    lck_mtx_sleep
+    ??? (kernel.release.vmapple + 617360) [0xfffffe0009c9eb90]
+    ??? (kernel.release.vmapple + 622000) [0xfffffe0009c9fdb0]
+    ??? (libANGLE-shared.dylib + 878180) [0x101076664]
+    ??? (libANGLE-shared.dylib + 893500) [0x10107a23c] (running)
+    ??? (libANGLE-shared.dylib + 216044) [0x100fd4bec]
+    ??? (libANGLE-shared.dylib + 871096) [0x101074ab8]
+    ??? (libANGLE-shared.dylib + 864772) [0x101073204]
+    ??? (libANGLE-shared.dylib + 874752) [0x101075900]
+    ??? (libANGLE-shared.dylib + 1793420) [0x101155d8c]
+    ??? (kernel.release.vmapple + 32500) [0xfffffe0009c0fef4]
+    ??? (kernel.release.vmapple + 1893808) [0xfffffe0009dd65b0]
+    ??? (kernel.release.vmapple + 1896860) [0xfffffe0009dd719c]
+    ??? (kernel.release.vmapple + 1160824) [0xfffffe0009d23678]
+    ??? (kernel.release.vmapple + 1184716) [0xfffffe0009d293cc]
+    ??? (kernel.release.vmapple + 1077044) [0xfffffe0009d0ef34]
+    ??? (kernel.release.vmapple + 6894332) [0xfffffe000a29b2fc]
+    apfs_vnop_pagein
+    apfs_pagein
+    decmpfs_pagein_compressed
+    ??? (kernel.release.vmapple + 2914880) [0xfffffe0009ecfa40]
+    ??? (AppleFSCompressionTypeZlib + 27412) [0xfffffe00082b9014]
+    ??? (AppleFSCompressionTypeZlib + 29904) [0xfffffe00082b99d0]
+    ??? (AppleFSCompressionTypeZlib + 29192) [0xfffffe00082b9708]
+    VNOP_GETXATTR
+    apfs_vnop_getxattr
+    apfs_inode_getxattr
+    apfs_nstream_read
+    cluster_read_ext
+    ??? (kernel.release.vmapple + 2470352) [0xfffffe0009e631d0]
+    ??? (kernel.release.vmapple + 6253828) [0xfffffe000a1fed04]
+    lck_mtx_sleep
+    ??? (kernel.release.vmapple + 617360) [0xfffffe0009c9eb90]
+    ??? (kernel.release.vmapple + 622000) [0xfffffe0009c9fdb0]
+    ??? (WebKit + 20343180) [0x1078aa98c]
+    ??? (WebKit + 21250844) [0x10798831c] (running)
+    ??? (WebKit + 20357148) [0x1078ae01c]
+    ??? (kernel.release.vmapple + 32500) [0xfffffe0009c0fef4]
+    ??? (kernel.release.vmapple + 1893808) [0xfffffe0009dd65b0]
+    ??? (kernel.release.vmapple + 1896860) [0xfffffe0009dd719c]
+    ??? (kernel.release.vmapple + 1159460) [0xfffffe0009d23124]
+    ??? (kernel.release.vmapple + 519544) [0xfffffe0009c86d78]
+    ??? (kernel.release.vmapple + 520144) [0xfffffe0009c86fd0]
+    ??? (kernel.release.vmapple + 9659052) [0xfffffe000a53e2ac]
+    ??? (kernel.release.vmapple + 617360) [0xfffffe0009c9eb90]
+    ??? (kernel.release.vmapple + 622000) [0xfffffe0009c9fdb0] (blocked by krwlock for reading owned by kernel_task [0] thread 0x65)
+com.apple.WebKit.GPU [16414]  Thread name "RemoteRenderingBackend work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550]
+com.apple.WebKit.GPU [16414]  Thread name "RemoteRenderingBackend work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550]
+com.apple.WebKit.WebContent [15659]  Thread name "WebCore: Worker"
+    ??? (WebCore + 55520120) [0x110426b78]
+    ??? (WebCore + 55463788) [0x110418f6c]
+    ??? (WebCore + 55461256) [0x110418588]
+    ??? (WebCore + 55461540) [0x1104186a4]
+    ??? (WebCore + 55469460) [0x11041a594]
+    ??? (WebCore + 55471352) [0x11041acf8]
+    ??? (WebCore + 46746400) [0x10fbc8b20]
+    ??? (WebCore + 47103884) [0x10fc1ff8c]
+    ??? (WebKit + 15759108) [0x10b2ef704]
+    semaphore_timedwait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550] (blocked by semaphore owned by com.apple.WebKit.GPU [16414])
+== three-14
+com.apple.WebKit.GPU [20981]  Thread name "RemoteGraphicsContextGL work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550]
+    WTF::Detail::CallableWrapper<IPC::StreamConnectionWorkQueue::startProcessingThread()::$_0, void>::call()
+    IPC::StreamConnectionWorkQueue::processStreams()
+    WebKit::RemoteGraphicsContextGL::didReceiveStreamMessage(IPC::StreamServerConnection&, IPC::Decoder&)
+    WebKit::(anonymous namespace)::RemoteGraphicsContextGLCocoa::prepareForDisplay(IPC::Semaphore&&, WTF::CompletionHandler<void (WTF::MachSendRight&&)>&&)
+    WebCore::GraphicsContextGLCocoa::prepareForDisplayWithFinishedSignal(WTF::Function<void ()>)
+    WebCore::GraphicsContextGLANGLE::prepareTexture()
+    WebCore::GraphicsContextGLANGLE::resolveMultisamplingIfNecessary(WebCore::IntRect const&)
+    ??? (libANGLE-shared.dylib + 562272) [0x104d91460]
+    ??? (libANGLE-shared.dylib + 215456) [0x104d3c9a0]
+    ??? (libANGLE-shared.dylib + 214828) [0x104d3c72c]
+    ??? (libANGLE-shared.dylib + 862096) [0x104dda790]
+    ??? (libANGLE-shared.dylib + 887440) [0x104de0a90]
+    ??? (libANGLE-shared.dylib + 888904) [0x104de1048]
+    ??? (libANGLE-shared.dylib + 2092104) [0x104f06c48]
+    ??? (libANGLE-shared.dylib + 2078420) [0x104f036d4]
+    ??? (libANGLE-shared.dylib + 2078112) [0x104f035a0]
+    ??? (libANGLE-shared.dylib + 2077892) [0x104f034c4]
+    ??? (libANGLE-shared.dylib + 1329924) [0x104e4cb04]
+    ??? (libANGLE-shared.dylib + 1327612) [0x104e4c1fc]
+    ??? (AppleParavirtGPUMetalIOGPUFamily + 35932) [0x108d88c5c]
+    ??? (AppleParavirtGPUMetalIOGPUFamily + 36052) [0x108d88cd4]
+    -[IOGPUMetalTexture initWithTexture:pixelFormat:textureType:levels:slices:swizzle:] (running)
+    ??? (AppleParavirtGPUMetalIOGPUFamily + 30224) [0x108d87610]
+    IOConnectCallMethod
+    io_connect_method
+    mach_msg2_trap
+    ??? (kernel.release.vmapple + 32500) [0xfffffe0009c0fef4]
+    ??? (kernel.release.vmapple + 1894796) [0xfffffe0009dd698c]
+    ??? (kernel.release.vmapple + 1848528) [0xfffffe0009dcb4d0]
+    ??? (kernel.release.vmapple + 336884) [0xfffffe0009c5a3f4]
+    ??? (kernel.release.vmapple + 335372) [0xfffffe0009c59e0c]
+    ??? (kernel.release.vmapple + 239956) [0xfffffe0009c42954]
+    ??? (kernel.release.vmapple + 430252) [0xfffffe0009c710ac]
+    ??? (kernel.release.vmapple + 1644220) [0xfffffe0009d996bc]
+    ??? (kernel.release.vmapple + 8916532) [0xfffffe000a488e34]
+    ??? (kernel.release.vmapple + 8915760) [0xfffffe000a488b30]
+    AppleParavirtDevice::addChildResource(AppleParavirtAddChildResourceArgs const*, unsigned long long)
+    AppleParavirtResource::addChildResource(AppleParavirtDevice*, void const*, unsigned long long, unsigned int) (running)
+    ??? (libANGLE-shared.dylib + 888596) [0x104de0f14]
+    ??? (libANGLE-shared.dylib + 74368) [0x104d1a280]
+    ??? (libANGLE-shared.dylib + 1334456) [0x104e4dcb8]
+    ??? (libANGLE-shared.dylib + 1335172) [0x104e4df84]
+    ??? (AppleParavirtGPUMetalIOGPUFamily + 33736) [0x108d883c8]
+    IOConnectCallMethod
+    io_connect_method
+    mach_msg2_trap
+    ??? (kernel.release.vmapple + 32500) [0xfffffe0009c0fef4]
+    ??? (kernel.release.vmapple + 1894796) [0xfffffe0009dd698c]
+    ??? (kernel.release.vmapple + 1848528) [0xfffffe0009dcb4d0]
+    ??? (kernel.release.vmapple + 336884) [0xfffffe0009c5a3f4]
+    ??? (kernel.release.vmapple + 335372) [0xfffffe0009c59e0c]
+    ??? (kernel.release.vmapple + 239956) [0xfffffe0009c42954]
+    ??? (kernel.release.vmapple + 430252) [0xfffffe0009c710ac]
+    ??? (kernel.release.vmapple + 1644220) [0xfffffe0009d996bc]
+    ??? (kernel.release.vmapple + 8916532) [0xfffffe000a488e34]
+    ??? (kernel.release.vmapple + 8915760) [0xfffffe000a488b30]
+    AppleParavirtDevice::removeChildResource(AppleParavirtRemoveChildResourceArgs const*)
+    AppleParavirtResource::removeChildResource(AppleParavirtDevice*, unsigned int)
+    AppleParavirtResource::deleteHostResourceID(unsigned int)
+    AppleParavirtWorkQueue::addCommandLocked(AppleParavirtCommandDescriptor*, IOGPUEvent*)
+    IOGPUScheduler::scheduleWorkqueue(IOGPUWorkQueue*)
+    IOCommandGate::runAction(int (*)(OSObject*, void*, void*, void*, void*), void*, void*, void*, void*)
+    invocation function for block in IOGPUScheduler::scheduleWorkqueue(IOGPUWorkQueue*)
+    IOGPUWorkQueue::submit_next_command(int)
+    AppleParavirtChannel::submitBuffer(IOGPUCommandDescriptor*)
+    AppleParavirtVirtualChannel::submitBufferLocked(IOGPUCommandDescriptor*) (running)
+    ??? (libANGLE-shared.dylib + 888492) [0x104de0eac]
+    ??? (libANGLE-shared.dylib + 303560) [0x104d521c8]
+    ??? (libANGLE-shared.dylib + 300616) [0x104d51648]
+    ??? (libANGLE-shared.dylib + 1215864) [0x104e30d78]
+    ??? (libANGLE-shared.dylib + 1212648) [0x104e300e8]
+    ??? (AppleParavirtGPUMetalIOGPUFamily + 76564) [0x108d92b14]
+    ??? (AppleParavirtGPUMetalIOGPUFamily + 96924) [0x108d97a9c]
+    -[_MTLCommandEncoder dealloc]
+    -[_MTLObjectWithLabel dealloc]
+    _xzm_free_outlined (running)
+    WebCore::GraphicsContextGLCocoa::prepareForDisplayWithFinishedSignal(WTF::Function<void ()>)
+    WebCore::GraphicsContextGLCocoa::bindNextDrawingBuffer()
+    ??? (libANGLE-shared.dylib + 474616) [0x104d7bdf8]
+    ??? (libANGLE-shared.dylib + 430544) [0x104d711d0]
+    ??? (libANGLE-shared.dylib + 1992448) [0x104eee700]
+    ??? (libANGLE-shared.dylib + 2002324) [0x104ef0d94]
+    ??? (libANGLE-shared.dylib + 283196) [0x104d4d23c]
+    ??? (libANGLE-shared.dylib + 300616) [0x104d51648]
+    ??? (libANGLE-shared.dylib + 1214072) [0x104e30678]
+    ??? (AppleParavirtGPUMetalIOGPUFamily + 131912) [0x108da0348]
+    ??? (AppleParavirtGPUMetalIOGPUFamily + 130080) [0x108d9fc20]
+    ??? (AppleParavirtGPUMetalIOGPUFamily + 76124) [0x108d9295c]
+    -[MTLRenderPassDescriptorInternal copyWithZone:]
+    -[MTLRenderPassColorAttachmentDescriptorInternal copyWithZone:]
+    objc_retain_x28 (running)
+    ??? (libANGLE-shared.dylib + 474508) [0x104d7bd8c]
+    ??? (libANGLE-shared.dylib + 924192) [0x104de9a20]
+    std::__1::mutex::lock()
+    pthread_mutex_lock (running)
+    WebCore::GraphicsContextGLCocoa::prepareForDisplayWithFinishedSignal(WTF::Function<void ()>)
+    ??? (libANGLE-shared.dylib + 485904) [0x104d7ea10]
+    ??? (libANGLE-shared.dylib + 423032) [0x104d6f478]
+    ??? (libANGLE-shared.dylib + 380576) [0x104d64ea0]
+    ??? (libANGLE-shared.dylib + 400124) [0x104d69afc]
+    -[_MTLCommandBuffer waitUntilScheduled]
+    __psynch_cvwait
+    psynch_cvcontinue (runnable)
+    WebCore::GraphicsContextGLCocoa::displayBufferSurface() (running)
+    WebKit::(anonymous namespace)::RemoteGraphicsContextGLCocoa::prepareForDisplay(IPC::Semaphore&&, WTF::CompletionHandler<void (WTF::MachSendRight&&)>&&)
+    WTF::Detail::CallableWrapper<void IPC::handleMessageSynchronous<Messages::RemoteGraphicsContextGL::PrepareForDisplay, WebKit::RemoteGraphicsContextGL, WebKit::RemoteGraphicsContextGL, void (IPC::Semap
+    <deduplicated_symbol>
+    bmalloc_heap_config_specialized_local_allocator_try_allocate_small_segregated_slow
+    pas_thread_local_cache_stop_local_allocators_if_necessary
+    bmalloc_small_segregated_page_config_specialized_local_allocator_return_memory_to_page (running)
+    WebKit::(anonymous namespace)::RemoteGraphicsContextGLCocoa::prepareForDisplay(IPC::Semaphore&&, WTF::CompletionHandler<void (WTF::MachSendRight&&)>&&)
+    WebCore::IOSurface::createSendRight() const
+    IOSurfaceClientCreateMachPortWithOptions
+    IOConnectCallMethod
+    io_connect_method
+    mach_msg2_trap
+    ??? (kernel.release.vmapple + 32500) [0xfffffe0009c0fef4]
+    ??? (kernel.release.vmapple + 1894796) [0xfffffe0009dd698c]
+    ??? (kernel.release.vmapple + 1848528) [0xfffffe0009dcb4d0]
+    ??? (kernel.release.vmapple + 337060) [0xfffffe0009c5a4a4]
+    ??? (kernel.release.vmapple + 335568) [0xfffffe0009c59ed0]
+    ??? (kernel.release.vmapple + 247152) [0xfffffe0009c44570]
+    ??? (kernel.release.vmapple + 290208) [0xfffffe0009c4eda0]
+    ??? (kernel.release.vmapple + 253448) [0xfffffe0009c45e08]
+    ??? (kernel.release.vmapple + 530348) [0xfffffe0009c897ac] (running)
+    IPC::StreamConnectionWorkQueue::processStreams()
+    WebKit::RemoteGraphicsContextGL::drawArrays(unsigned int, int, int)
+    WebCore::GraphicsContextGLANGLE::drawArrays(unsigned int, int, int)
+    ??? (libANGLE-shared.dylib + 531128) [0x104d89ab8]
+    ??? (libANGLE-shared.dylib + 287560) [0x104d4e348]
+    ??? (libANGLE-shared.dylib + 285984) [0x104d4dd20]
+    ??? (libANGLE-shared.dylib + 283708) [0x104d4d43c]
+    ??? (libANGLE-shared.dylib + 306416) [0x104d52cf0] (running)
+com.apple.WebKit.GPU [20981]  Thread name "RemoteRenderingBackend work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550]
+com.apple.WebKit.GPU [20981]  Thread name "RemoteRenderingBackend work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550]
+com.apple.WebKit.GPU [20981]  Thread name "RemoteRenderingBackend work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550]
+com.apple.WebKit.WebContent [15659]  Thread name "WebCore: Worker"
+    WTF::Detail::CallableWrapper<WebCore::WorkerThread::createThread()::$_1, void>::call()
+    WebCore::WorkerOrWorkletThread::workerOrWorkletThread()
+    WebCore::WorkerOrWorkletThread::runEventLoop()
+    WebCore::WorkerDedicatedRunLoop::run(WebCore::WorkerOrWorkletGlobalScope*)
+    WebCore::WorkerDedicatedRunLoop::runInMode(WebCore::WorkerOrWorkletGlobalScope*, WebCore::ModePredicate const&)
+    WebCore::WorkerDedicatedRunLoop::Task::performTask(WebCore::WorkerOrWorkletGlobalScope*)
+    WTF::Detail::CallableWrapper<WebCore::OffscreenCanvas::scheduleCommitToPlaceholderCanvas()::$_0, void, WebCore::ScriptExecutionContext&>::call(WebCore::ScriptExecutionContext&)
+    WebCore::WebGLRenderingContextBase::surfaceBufferToImageBuffer(WebCore::CanvasRenderingContext::SurfaceBuffer)
+    WebKit::RemoteImageBufferProxy::flushDrawingContext()
+    semaphore_timedwait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550] (blocked by semaphore owned by com.apple.WebKit.GPU [20981])
+com.apple.WebKit.WebContent [19881]  Thread name "WebCore: Worker"
+    WTF::Detail::CallableWrapper<WebCore::WorkerThread::createThread()::$_1, void>::call()
+    WebCore::WorkerOrWorkletThread::workerOrWorkletThread()
+    WebCore::WorkerOrWorkletThread::runEventLoop()
+    WebCore::WorkerDedicatedRunLoop::run(WebCore::WorkerOrWorkletGlobalScope*)
+    WebCore::WorkerDedicatedRunLoop::runInMode(WebCore::WorkerOrWorkletGlobalScope*, WebCore::ModePredicate const&)
+    WebCore::WorkerDedicatedRunLoop::Task::performTask(WebCore::WorkerOrWorkletGlobalScope*)
+    WTF::Detail::CallableWrapper<WebCore::OffscreenCanvas::scheduleCommitToPlaceholderCanvas()::$_0, void, WebCore::ScriptExecutionContext&>::call(WebCore::ScriptExecutionContext&)
+    WebCore::WebGLRenderingContextBase::surfaceBufferToImageBuffer(WebCore::CanvasRenderingContext::SurfaceBuffer)
+    WebKit::RemoteImageBufferProxy::flushDrawingContext()
+    semaphore_timedwait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550] (blocked by semaphore owned by com.apple.WebKit.GPU [20981])
+== three-3
+com.apple.WebKit.GPU [3888]  Thread name "RemoteGraphicsContextGL work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550]
+    WTF::Detail::CallableWrapper<IPC::StreamConnectionWorkQueue::startProcessingThread()::$_0, void>::call()
+    IPC::StreamConnectionWorkQueue::processStreams()
+    WebKit::RemoteGraphicsContextGL::didReceiveStreamMessage(IPC::StreamServerConnection&, IPC::Decoder&)
+    WebKit::(anonymous namespace)::RemoteGraphicsContextGLCocoa::prepareForDisplay(IPC::Semaphore&&, WTF::CompletionHandler<void (WTF::MachSendRight&&)>&&)
+    WebCore::GraphicsContextGLCocoa::prepareForDisplayWithFinishedSignal(WTF::Function<void ()>)
+    WebCore::GraphicsContextGLANGLE::prepareTexture()
+    WebCore::GraphicsContextGLANGLE::resolveMultisamplingIfNecessary(WebCore::IntRect const&)
+    GL_BlitFramebuffer
+    gl::Context::blitFramebuffer(int, int, int, int, int, int, int, int, unsigned int, unsigned int)
+    gl::Context::syncState(angle::BitSetT<64ul, unsigned long long, unsigned long>, angle::BitSetT<14ul, unsigned int, unsigned long>, angle::BitSetT<12ul, unsigned long long, unsigned long> const&, gl::C
+    gl::Framebuffer::syncState(gl::Context const*, unsigned int, gl::Command) const
+    rx::FramebufferMtl::syncState(gl::Context const*, unsigned int, angle::BitSetT<30ul, unsigned long long, unsigned long> const&, gl::Command)
+    std::__1::__shared_weak_count::__release_shared[abi:sqn220106]()
+    std::__1::__shared_ptr_pointer<rx::mtl::Texture*, std::__1::shared_ptr<rx::mtl::Texture>::__shared_ptr_default_delete<rx::mtl::Texture, rx::mtl::Texture>, std::__1::allocator<rx::mtl::Texture>>::__on_
+    rx::mtl::Texture::~Texture()
+    ??? (AppleParavirtGPUMetalIOGPUFamily + 33736) [0x1032883c8]
+    IOConnectCallMethod
+    io_connect_method
+    mach_msg2_trap
+    ??? (kernel.release.vmapple + 32500) [0xfffffe0009c0fef4]
+    ??? (kernel.release.vmapple + 1894796) [0xfffffe0009dd698c]
+    ??? (kernel.release.vmapple + 1848528) [0xfffffe0009dcb4d0]
+    ??? (kernel.release.vmapple + 336884) [0xfffffe0009c5a3f4]
+    ??? (kernel.release.vmapple + 335372) [0xfffffe0009c59e0c]
+    ??? (kernel.release.vmapple + 239956) [0xfffffe0009c42954]
+    ??? (kernel.release.vmapple + 430252) [0xfffffe0009c710ac]
+    ??? (kernel.release.vmapple + 1644220) [0xfffffe0009d996bc]
+    ??? (kernel.release.vmapple + 8916532) [0xfffffe000a488e34]
+    ??? (kernel.release.vmapple + 8915760) [0xfffffe000a488b30]
+    AppleParavirtDevice::removeChildResource(AppleParavirtRemoveChildResourceArgs const*)
+    AppleParavirtResource::removeChildResource(AppleParavirtDevice*, unsigned int)
+    IOGPUObject::release() const
+    AppleParavirtResourceHeapHandle::free()
+    AppleParavirtResourceHeap::removeObject(AppleParavirtResourceHeapHandle const*) (running)
+    AppleParavirtResource::removeChildResource(AppleParavirtDevice*, unsigned int)
+    AppleParavirtResource::deleteHostResourceID(unsigned int)
+    AppleParavirtCommandDescriptor::retainResourceHeap(AppleParavirtResourceHeap const*)
+    IOGPUCommandDescriptor::retainMemoryMap(IOGPUMemoryMap const*)
+    IOGPUCommandDescriptor::retainObject(OSObject const*)
+    ??? (kernel.release.vmapple + 476076) [0xfffffe0009c7c3ac]
+    ??? (kernel.release.vmapple + 922056) [0xfffffe0009ce91c8]
+    ??? (kernel.release.vmapple + 922056) [0xfffffe0009ce91c8] (running)
+    rx::FramebufferMtl::syncState(gl::Context const*, unsigned int, angle::BitSetT<30ul, unsigned long long, unsigned long> const&, gl::Command)
+    rx::FramebufferMtl::updateCachedRenderTarget(gl::Context const*, gl::FramebufferAttachment const*, rx::RenderTargetMtl**)
+    rx::TextureMtl::getAttachmentRenderTarget(gl::Context const*, unsigned int, gl::ImageIndex const&, int, rx::FramebufferAttachmentRenderTarget**)
+    rx::TextureMtl::getRenderTarget(rx::ContextMtl*, gl::ImageIndex const&, int, rx::RenderTargetMtl**)
+    rx::TextureMtl::getImageDefinition(gl::ImageIndex const&)
+    rx::TextureMtl::createImageViewFromTextureStorage(unsigned int, unsigned int)
+    rx::mtl::Texture::createMipView(gl::LevelIndexWrapper<unsigned int> const&)
+    rx::mtl::Texture::Texture(rx::mtl::Texture*, MTLPixelFormat, MTLTextureType, _NSRange, _NSRange)
+    ??? (AppleParavirtGPUMetalIOGPUFamily + 35932) [0x103288c5c]
+    ??? (AppleParavirtGPUMetalIOGPUFamily + 36052) [0x103288cd4]
+    ??? (AppleParavirtGPUMetalIOGPUFamily + 30520) [0x103287738]
+    objc_autoreleasePoolPop
+    _xzm_xzone_free_block_to_small_chunk
+    madvise
+    ??? (kernel.release.vmapple + 32500) [0xfffffe0009c0fef4]
+    ??? (kernel.release.vmapple + 1893452) [0xfffffe0009dd644c]
+    ??? (kernel.release.vmapple + 7673860) [0xfffffe000a359804]
+    ??? (kernel.release.vmapple + 6110420) [0xfffffe000a1dbcd4]
+    ??? (kernel.release.vmapple + 1295352) [0xfffffe0009d443f8] (running)
+    ??? (kernel.release.vmapple + 1298676) [0xfffffe0009d450f4]
+    ??? (kernel.release.vmapple + 1374520) [0xfffffe0009d57938]
+    ??? (kernel.release.vmapple + 1807388) [0xfffffe0009dc141c]
+    ??? (kernel.release.vmapple + 1795916) [0xfffffe0009dbe74c] (running)
+    rx::FramebufferMtl::syncState(gl::Context const*, unsigned int, angle::BitSetT<30ul, unsigned long long, unsigned long> const&, gl::Command)
+    rx::ContextMtl::onDrawFrameBufferChangedState(gl::Context const*, rx::FramebufferMtl*, bool)
+    rx::ContextMtl::endEncoding(bool)
+    rx::mtl::RenderCommandEncoder::endEncodingImpl(bool)
+    objc_msgSend (running)
+    WebCore::GraphicsContextGLANGLE::prepareTexture() (running)
+    WebCore::GraphicsContextGLCocoa::prepareForDisplayWithFinishedSignal(WTF::Function<void ()>)
+    EGL_WaitUntilWorkScheduledANGLE
+    egl::WaitUntilWorkScheduledANGLE(egl::Thread*, egl::Display*)
+    egl::Display::waitUntilWorkScheduled()
+    rx::DisplayMtl::waitUntilWorkScheduled()
+    -[_MTLCommandBuffer waitUntilScheduled]
+    __psynch_cvwait
+    psynch_cvcontinue (runnable)
+    psynch_cvcontinue
+    WebKit::(anonymous namespace)::RemoteGraphicsContextGLCocoa::prepareForDisplay(IPC::Semaphore&&, WTF::CompletionHandler<void (WTF::MachSendRight&&)>&&)
+    WebCore::IOSurface::createSendRight() const
+    IOSurfaceClientCreateMachPortWithOptions
+    IOConnectCallMethod
+    io_connect_method
+    mach_msg2_trap
+    ??? (kernel.release.vmapple + 32500) [0xfffffe0009c0fef4]
+    ??? (kernel.release.vmapple + 1894796) [0xfffffe0009dd698c]
+    ??? (kernel.release.vmapple + 1848528) [0xfffffe0009dcb4d0]
+    ??? (kernel.release.vmapple + 337060) [0xfffffe0009c5a4a4]
+    ??? (kernel.release.vmapple + 333992) [0xfffffe0009c598a8]
+    ??? (kernel.release.vmapple + 236388) [0xfffffe0009c41b64]
+    copyout (running)
+    ??? (kernel.release.vmapple + 336884) [0xfffffe0009c5a3f4]
+    ??? (kernel.release.vmapple + 335312) [0xfffffe0009c59dd0]
+    ??? (kernel.release.vmapple + 222696) [0xfffffe0009c3e5e8]
+    copyin (running)
+com.apple.WebKit.GPU [3888]  Thread name "RemoteRenderingBackend work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550]
+    start_wqthread
+    _pthread_wqthread
+    _dispatch_workloop_worker_thread
+    _dispatch_root_queue_drain_deferred_wlh
+    _dispatch_lane_invoke
+    _dispatch_lane_serial_drain
+    _dispatch_lane_invoke
+    _dispatch_lane_serial_drain
+    _dispatch_mach_invoke
+    _dispatch_lane_serial_drain
+    _dispatch_mach_msg_invoke
+    _dispatch_client_callout4
+    __IOGPUNotificationQueueSetDispatchQueue_block_invoke
+    IOGPUNotificationQueueDispatchAvailableCompletionNotifications
+    -[_MTLCommandQueue commandBufferDidComplete:startTime:completionTime:error:]
+    -[IOGPUMetalCommandBuffer didCompleteWithStartTime:endTime:error:]
+    FPCommandBufferCompleted (running)
+    -[_MTLCommandBuffer didScheduleWithStartTime:endTime:error:]
+    __psynch_cvbroad
+    ??? (kernel.release.vmapple + 32500) [0xfffffe0009c0fef4]
+    ??? (kernel.release.vmapple + 1893452) [0xfffffe0009dd644c]
+    ??? (kernel.release.vmapple + 7673860) [0xfffffe000a359804]
+    ??? (kernel.release.vmapple + 5746140) [0xfffffe000a182ddc]
+    __psynch_cvsignal
+    ksyn_handle_cvbroad
+    ksyn_signal (running)
+    IOGPUNotificationQueueDispatchAvailableCompletionNotifications
+    _Block_release
+    _call_custom_dispose_helper (running)
+com.apple.WebKit.GPU [3888]  Thread name "RemoteRenderingBackend work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550]
+com.apple.WebKit.WebContent [3607]  Thread name "WebCore: Worker"
+    WTF::Detail::CallableWrapper<WebCore::WorkerThread::createThread()::$_1, void>::call()
+    WebCore::WorkerOrWorkletThread::workerOrWorkletThread()
+    WebCore::WorkerOrWorkletThread::runEventLoop()
+    WebCore::WorkerDedicatedRunLoop::run(WebCore::WorkerOrWorkletGlobalScope*)
+    WebCore::WorkerDedicatedRunLoop::runInMode(WebCore::WorkerOrWorkletGlobalScope*, WebCore::ModePredicate const&)
+    WebCore::WorkerDedicatedRunLoop::Task::performTask(WebCore::WorkerOrWorkletGlobalScope*)
+    WTF::Detail::CallableWrapper<WebCore::OffscreenCanvas::scheduleCommitToPlaceholderCanvas()::$_0, void, WebCore::ScriptExecutionContext&>::call(WebCore::ScriptExecutionContext&)
+    WebCore::WebGLRenderingContextBase::surfaceBufferToImageBuffer(WebCore::CanvasRenderingContext::SurfaceBuffer)
+    WebKit::RemoteImageBufferProxy::flushDrawingContext()
+    semaphore_timedwait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550] (blocked by semaphore owned by com.apple.WebKit.GPU [3888])
+== transferred-1
+com.apple.WebKit.GPU [3163]  Thread name "RemoteGraphicsContextGL work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550]
+com.apple.WebKit.GPU [3163]  Thread name "RemoteRenderingBackend work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550]
+com.apple.WebKit.WebContent [3605]  Thread name "WebCore: Worker"
+    WTF::Detail::CallableWrapper<WebCore::WorkerThread::createThread()::$_1, void>::call()
+    WebCore::WorkerOrWorkletThread::workerOrWorkletThread()
+    WebCore::WorkerOrWorkletThread::runEventLoop()
+    WebCore::WorkerDedicatedRunLoop::run(WebCore::WorkerOrWorkletGlobalScope*)
+    WebCore::WorkerDedicatedRunLoop::runInMode(WebCore::WorkerOrWorkletGlobalScope*, WebCore::ModePredicate const&)
+    WebCore::WorkerDedicatedRunLoop::Task::performTask(WebCore::WorkerOrWorkletGlobalScope*)
+    WTF::Detail::CallableWrapper<WebCore::OffscreenCanvas::scheduleCommitToPlaceholderCanvas()::$_0, void, WebCore::ScriptExecutionContext&>::call(WebCore::ScriptExecutionContext&)
+    WebCore::WebGLRenderingContextBase::surfaceBufferToImageBuffer(WebCore::CanvasRenderingContext::SurfaceBuffer)
+    WebKit::RemoteImageBufferProxy::flushDrawingContext()
+    semaphore_timedwait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550] (blocked by semaphore owned by com.apple.WebKit.GPU [3163])
+== transferred-4
+com.apple.WebKit.GPU [7297]  Thread name "RemoteGraphicsContextGL work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550]
+com.apple.WebKit.GPU [7297]  Thread name "RemoteRenderingBackend work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550]
+com.apple.WebKit.WebContent [7396]  Thread name "WebCore: Worker"
+    WTF::Detail::CallableWrapper<WebCore::WorkerThread::createThread()::$_1, void>::call()
+    WebCore::WorkerOrWorkletThread::workerOrWorkletThread()
+    WebCore::WorkerOrWorkletThread::runEventLoop()
+    WebCore::WorkerDedicatedRunLoop::run(WebCore::WorkerOrWorkletGlobalScope*)
+    WebCore::WorkerDedicatedRunLoop::runInMode(WebCore::WorkerOrWorkletGlobalScope*, WebCore::ModePredicate const&)
+    WebCore::WorkerDedicatedRunLoop::Task::performTask(WebCore::WorkerOrWorkletGlobalScope*)
+    WTF::Detail::CallableWrapper<WebCore::OffscreenCanvas::scheduleCommitToPlaceholderCanvas()::$_0, void, WebCore::ScriptExecutionContext&>::call(WebCore::ScriptExecutionContext&)
+    WebCore::WebGLRenderingContextBase::surfaceBufferToImageBuffer(WebCore::CanvasRenderingContext::SurfaceBuffer)
+    WebKit::RemoteImageBufferProxy::flushDrawingContext()
+    semaphore_timedwait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550] (blocked by semaphore owned by com.apple.WebKit.GPU [7297])
+== transferred-5
+com.apple.WebKit.GPU [8026]  Thread name "RemoteGraphicsContextGL work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550]
+com.apple.WebKit.GPU [8026]  Thread name "RemoteRenderingBackend work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550]
+com.apple.WebKit.WebContent [8735]  Thread name "WebCore: Worker"
+    WTF::Detail::CallableWrapper<WebCore::WorkerThread::createThread()::$_1, void>::call()
+    WebCore::WorkerOrWorkletThread::workerOrWorkletThread()
+    WebCore::WorkerOrWorkletThread::runEventLoop()
+    WebCore::WorkerDedicatedRunLoop::run(WebCore::WorkerOrWorkletGlobalScope*)
+    WebCore::WorkerDedicatedRunLoop::runInMode(WebCore::WorkerOrWorkletGlobalScope*, WebCore::ModePredicate const&)
+    WebCore::WorkerDedicatedRunLoop::Task::performTask(WebCore::WorkerOrWorkletGlobalScope*)
+    WTF::Detail::CallableWrapper<WebCore::OffscreenCanvas::scheduleCommitToPlaceholderCanvas()::$_0, void, WebCore::ScriptExecutionContext&>::call(WebCore::ScriptExecutionContext&)
+    WebCore::WebGLRenderingContextBase::surfaceBufferToImageBuffer(WebCore::CanvasRenderingContext::SurfaceBuffer)
+    WebKit::RemoteImageBufferProxy::flushDrawingContext()
+    semaphore_timedwait_trap
+    ??? (kernel.release.vmapple + 689488) [0xfffffe0009cb0550] (blocked by semaphore owned by com.apple.WebKit.GPU [8026])

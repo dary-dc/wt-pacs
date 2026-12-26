@@ -1,0 +1,19 @@
+run smallest order 0 None: {"void": "driver: POST /session: 500 {\"value\":{\"error\":\"session not created\",\"message\":\"Could not create a session: The session timed out while connecting to a Safari instance. The following asynchronous operat"}
+run transferred order 1 27.2: {"logged": true, "delays": [390, 8, 14563, 14070, 13580, 13094, 12596, 12097], "late": true, "prompt": false, "lost": 1, "held": true}
+run chrome-three order 2 159.0.8154.59: {"logged": false, "moved": [0.4471, 0.1524], "prompt": true, "held": false}
+run three order 3 27.2: {"logged": true, "moved": [0.0, 0.0], "prompt": false, "held": true}
+run transferred order 4 27.2: {"logged": true, "delays": [-57, 18, 14554, 14058, 13559, 13070, 12572, 12072], "late": true, "prompt": false, "lost": 1, "held": true}
+run transferred order 5 27.2: {"logged": true, "delays": [-118, 8, 14534, 14036, 13540, 13049, 12550, 12051], "late": true, "prompt": false, "lost": 1, "held": true}
+run chrome-smallest order 6 159.0.8154.59: {"logged": false, "delays": [2, 45, 7, 151, 21, 18, 147, 142], "late": false, "prompt": true, "lost": 0, "shown": true, "held": false}
+run chrome-three order 7 159.0.8154.59: {"logged": false, "moved": [0.3483, 0.1758], "prompt": true, "held": false}
+run chrome-smallest order 8 159.0.8154.59: {"logged": false, "delays": [1, 4, 146, 40, 126, 33, 144, 120], "late": false, "prompt": true, "lost": 0, "shown": true, "held": false}
+run smallest order 9 27.2: {"logged": true, "delays": [2, 4, 14523, 14026, 13526, 13026, 12527, 12028], "late": true, "prompt": false, "lost": 1, "shown": false, "held": true}
+run smallest order 10 27.2: {"logged": true, "delays": [0, 3, 14530, 15029, 14529, 14029, 13529, 13029], "late": true, "prompt": false, "lost": 1, "shown": false, "held": true}
+run chrome-three order 11 159.0.8154.59: {"logged": false, "moved": [0.1564, 0.1245], "prompt": true, "held": false}
+run chrome-smallest order 12 159.0.8154.59: {"logged": false, "delays": [1, 25, 148, 150, 2, 152, 150, 154], "late": false, "prompt": true, "lost": 0, "shown": true, "held": false}
+run three order 13 27.2: {"logged": true, "moved": [0.0, 0.0], "prompt": false, "held": true}
+run three order 14 27.2: {"logged": true, "moved": [0.0, 0.0], "prompt": false, "held": true}
+run chrome-smallest: held 0 of 3
+run chrome-three: held 0 of 3
+run smallest: holds
+run three: holds

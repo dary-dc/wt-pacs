@@ -1,0 +1,28 @@
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.WebContent [2474]
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.WebContent [2482]
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.GPU [2460]
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.WebContent [2457]
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.WebContent [2481]
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.WebContent [2071]
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.WebContent [2450]
+Sampling completed, processing symbols...
+Sampling completed, processing symbols...
+Sampling completed, processing symbols...
+Sampling completed, processing symbols...
+Sampling completed, processing symbols...
+Sampling completed, processing symbols...
+Sampling completed, processing symbols...
+Spindump analysis written to file lab/safari-hold-whose-fault/run/stacks/transferred-1-WebContent-2481.txt
+Spindump analysis written to file lab/safari-hold-whose-fault/run/stacks/transferred-1-WebContent-2474.txt
+Spindump analysis written to file lab/safari-hold-whose-fault/run/stacks/transferred-1-WebContent-2071.txt
+Spindump analysis written to file lab/safari-hold-whose-fault/run/stacks/transferred-1-WebContent-2482.txt
+Spindump analysis written to file lab/safari-hold-whose-fault/run/stacks/transferred-1-GPU-2460.txt
+Spindump analysis written to file lab/safari-hold-whose-fault/run/stacks/transferred-1-WebContent-2450.txt
+Spindump analysis written to file lab/safari-hold-whose-fault/run/stacks/transferred-1-WebContent-2457.txt
