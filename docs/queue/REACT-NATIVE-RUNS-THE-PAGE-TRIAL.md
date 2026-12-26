@@ -4,6 +4,20 @@ heartbeat: 2026-12-26 18:09 UTC
 by: xJMMR4KS
 outputs: (none yet)
 
+## Plan
+
+The brief's plan, made concrete (2026-12-26 18:40 UTC):
+* App `lab/shells/react-native-page`: React Native 0.89.1 (Hermes V1), react-native-worklets 0.15.0 in Bundle Mode, one
+  Nitro 0.37.2 C++ object over a Rust core (`client/native`'s session and decoders, as `lab/rn-app/core`), react-native-webgpu 0.5.17.
+* One worker runtime runs `client/view/view-worker.js` and what it imports, files byte for byte; written anew: the worker's
+  globals (`postMessage`, `onmessage`, the B1 stand-ins), the downloader's port over the native object, a WebGPU painter
+  with `paint.wgsl` (Metro resolves view-worker's painter import to it), the page's View role.
+* Checks, each with a mutant run in the same launch or by the runner: C1 client/ files unchanged; C2 the UDP socket's owner
+  is the app's process; C3 56 filled, each stepped, played; C4 each frame's xxh3 over the buffer the worker holds equals the
+  server's; C5 that buffer's address is Rust's (no copy); C6 painted equals table[sample] at 1:1; C7 no web view (read).
+* Protocol section pushed on the page before the first counted run; CI on `.github/workflows/react-native-page.yml`.
+* Ends with the list: ran unchanged, ran changed, written anew; the page corrected where the build disagrees.
+
 ## Resume
 
 2026-12-26 18:09 UTC: claimed. Next: the brief.
