@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 10:42 UTC
-heartbeat: 2026-12-26 11:11 UTC
+heartbeat: 2026-12-26 11:20 UTC
 by: nTjvHR3U
-outputs: claude/under-page-whole-dial-aside-fix-review 7dd782fd2, CI 51936652419
+outputs: claude/under-page-whole-dial-aside-fix-review 6eaf7f218, CI 51936652419
 
 ## Plan
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows appended.
 
 ## Resume
 
+2026-12-26 11:20 UTC: 12:55 UTC: rerun CI 51936652419 done: dial-awaited SURVIVED (no step after the press needed an unheld frame), exact-down failed its pre-press step check (2 shows). Rows at ccff64551. Next: findings B1, fix rows appended to the queue file, done blocked-on-fix.
 2026-12-26 11:11 UTC: 12:00 UTC: findings drafted in the ledger tree (not yet pushed: code, rows and protocol checked, no blocker so far). Waiting on CI 51936652419 (the mutant rerun); then its rows into findings, done.
 2026-12-26 11:00 UTC: 11:40 UTC: cargo check fix+mutant ok (after ingest/tools.sh); gate stops at prerequisites (no WASM client), as the fix's. CI 51936652419 android in The visits. Next: its artifact, findings.md, done.
 2026-12-26 10:46 UTC: 11:10 UTC: rerun branch claude/under-page-whole-dial-aside-fix-review 7dd782fd2 (a new workflow, ROUNDS 1, fix 313cd92b1 untouched); CI 51936652419 running (~75 min). Next: wait on it (gh api .../actions/runs/51936652419), read exact-down and dial-awaited rows from its artifact, findings, done.
