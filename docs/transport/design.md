@@ -122,6 +122,9 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   failures under `bbr`; on the viewer through the relay with no random loss (20 Mbit/s, a 100 ms queue), 56 of 80 `bbr`
   sessions overflowed the queue from their first second and a far jump in them waited ×2, `cubic-restart` none and no
   cell later (**measured**, 2026-12-22, [`../client/evidence/far-jump-two-modes.md`](../client/evidence/far-jump-two-modes.md)).
+  The candidate after the release, `cubic-classify-bound` (`lab-levers` only): ×2.0 `cubic-restart`'s rate at 0.1 % random
+  loss, ×1.14 at 1 % (its 2 % bound a round trips on one loss under 50 packets in flight), Cubic at 3 % (**measured**,
+  2026-12-26, relay, 20 Mbit/s, 50 ms, tail drop, [`evidence/candidate-on-a-relay.md`](evidence/candidate-on-a-relay.md)).
   *Decides:* the server's round-trip samples before each loss on real links; the owner, on the
   phone round's rule. *Evidence:* [`../client/evidence/congestion-controller.md`](../client/evidence/congestion-controller.md),
   [`transport-conclusions.md`](transport-conclusions.md) §1, §9 item 2; a real-link protocol on
