@@ -201,7 +201,7 @@ caught.
 
 ### 5.3 Result on the iOS simulators, runs 51994213325 and 51995717425
 
-Rig `370a8c4c2` (amended at `6c0c39068`, then `370a8c4c2`), 2026-12-26 19:20–20:35 UTC; `macos-15` with Xcode 16.4,
+Rig `370a8c4c2` (amended at `6c0c39068`, then `370a8c4c2`), 2026-12-26 19:04–19:57 UTC; `macos-15` with Xcode 16.4,
 `macos-26` with Xcode 26.6; iPhone 16 Pro (iOS 18) and iPhone 17 Pro (iOS 26) simulators. *Measured*, rows
 [`lab/safari-hold-whose-fault/rows/run-3/`, `run-4/`](../../../lab/safari-hold-whose-fault/rows/run-4/), each
 runtime's `summary.txt`; every screenshot kept for iOS 18.5, the last of each round for the others.
