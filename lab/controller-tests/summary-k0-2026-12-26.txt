@@ -1,0 +1,5 @@
+12 rows, 12 counted; left out: 
+link arm n | jump fill pause ms | sent/needed | queue p50 p99 ms | received MB | frames beyond the needed | fill Mbit/s
+K0 B 6 | - 1448 - | 1.019 | 52 90 | 7.38 | 0 | 40.8
+K0 C 6 | - 1433 - | 1.019 | 119 262 | 7.38 | 0 | 41.2
+
