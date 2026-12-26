@@ -127,6 +127,8 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   controllers more than random loss, which the radio's own retransmission keeps rare ([`controllers.md`](controllers.md)). One shaped-lab run by a user of quinn's PR 2481 (100 Mbit/s, 50 ms, 1 % iid): the old BBR 98.9 Mbit/s with 25.5 % of its packets lost in the network (≈24.5 % at the queue), the PR's BBRv3 19.0, Cubic 2.9; behind a policer 50.6 · 17.0 · 0.23 % lost (**measured**, not ours, [`controllers.md`](controllers.md) §Measured beside the specifications).
   *Theory, the links against the needs (2026-12-26, corrected the same day):* a policer is the case the loss mix leaves out,
   and the radio's sleep after a quiet read is a wake's to take off, not a controller's, unless the server sends first; no controller of six has the five properties the needs ask for ([`links-and-needs.md`](links-and-needs.md)).
+  From source, quinn 0.11.19's `bbr` keeps the largest inter-ACK sample of the connection's life, never applies its
+  pacing rate and moves nothing on a loss (**source**, 2026-12-25, [`controllers-in-code.md`](controllers-in-code.md) §1, §6).
   *Decides:* the server's round-trip samples before each loss on real links; the owner, on the
   phone round's rule. *Evidence:* [`../client/evidence/congestion-controller.md`](../client/evidence/congestion-controller.md),
   [`transport-conclusions.md`](transport-conclusions.md) §1, §9 item 2; a real-link protocol on
