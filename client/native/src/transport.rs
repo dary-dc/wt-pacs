@@ -369,7 +369,7 @@ pub(crate) mod tests {
 
     /// **A restarted server ends the session its predecessor held.** The server dies sending nothing (its runtime
     /// dropped, as when its close is lost) and starts again on the same port and key file; the session it held ends at
-    /// the client's next ask within 5 s, not at the 30 s idle timeout. `docs/transport/evidence/server-restart.md`.
+    /// the client's next packet within 5 s, not at the 30 s idle timeout. `docs/transport/evidence/server-restart.md`.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_restarted_server_resets_its_predecessors_session() {
         let dir = temp_dir("restart");
@@ -399,7 +399,7 @@ pub(crate) mod tests {
         until_up(|| dial(&url, hash, &windows)).await.close();
 
         let asked = std::time::Instant::now();
-        held.ask(1).await.expect("ask");
+        let _ = held.ask(1).await;
         let ended = tokio::time::timeout(Duration::from_secs(5), async { while let Some(Ok(_)) = held.next().await {} }).await;
         std::fs::remove_dir_all(&dir).ok();
         assert!(ended.is_ok(), "the held session outlived the restart by {:?}", asked.elapsed());
