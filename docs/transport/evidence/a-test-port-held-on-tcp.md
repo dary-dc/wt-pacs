@@ -30,6 +30,32 @@ tests can fail for a port they did not choose, and where that is fixed:
   round, the first arm alternating by round and runner. Rows: one per run (runner, round, arm, green or red, ms) and
   every `panicked at`, `FAILED` or `Address already in use` line.
 
-## Results
+## Results (2026-12-26)
 
-Not yet run.
+Fixture: `cargo test -p series-server --features lab-levers` whole (the lib's 213 tests and the integration tests), Rust
+1.97.0, ten GitHub `ubuntu-24.04` runners, 20 rounds each, both arms in every round (a run's mean 19.3 s in either arm);
+loopback only, nothing else running on the runner. Behaviour only: no time here is a reader's. Protocol pushed at
+`7897d5912`, the commit the counted run (51868194282) ran; an earlier run at `66535681a`, started before the page, was
+cancelled and is not counted.
+
+| commit | what | runs | red |
+| --- | --- | --- | --- |
+| `f238db911` | before the rebind | 200 | 0 |
+| `7897d5912` | the rebind (`9b5eb24c9`) | 200 | 0 |
+
+Raw rows: [`runs.tsv`](a-test-port-held-on-tcp/runs.tsv) (runner, round, arm, green or red, ms);
+[`fails.tsv`](a-test-port-held-on-tcp/fails.tsv), empty.
+
+* *Measured (behaviour):* forced, the bind fails with `Address already in use` on one bind and serves on the second;
+  both mutants red. On an idle runner the failure did not occur in 200 runs before the rebind.
+* *Derived:* 0 in 200 puts the idle rate under about 1.5 % (95 %, the rule of three); it says nothing of the gate, where
+  the failure was seen with other parts building and testing beside it, so option (c) is not shown and the rebind stays.
+* *Not run here:* `scripts/gate.sh` (this container has no `wasm-pack`); its server steps, run one by one, green.
+
+**Verdict, scope: the server's tests on Linux.** The cause is the tests' port 0 alone (theory, forced in behaviour);
+the tests bind again, up to eight times, on `AddrInUse`. The product's bind is unchanged: a named port held on TCP is
+still the start's error, as `a_server_that_cannot_listen_fails_with_its_own_error` checks.
+
+*For the owner:* a server test asked the system for any free port, got one free for one kind of traffic (UDP) but held
+by another test for the other (TCP), and failed. Only tests ask for "any port", so readers are not affected. The tests
+now just ask again; 400 runs on GitHub machines were all green, before and after, so the slip is rare, and now harmless.
