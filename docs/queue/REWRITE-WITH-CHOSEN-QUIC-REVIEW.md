@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 17:52 UTC
-heartbeat: 2026-12-26 17:55 UTC
+heartbeat: 2026-12-26 17:57 UTC
 by: Hd86J63x
-outputs: (none yet)
+outputs: claude/rewrite-with-chosen-quic, b9daee6d2, PR 1008 (reviewed, not merged); findings docs/queue/REWRITE-WITH-CHOSEN-QUIC-REVIEW/findings.md
 
 ## Plan
 Decided: whether PR 1008's page (claude/rewrite-with-chosen-quic b9daee6d2) stands as written. Blind (by CL9NomFW, not this session).
@@ -20,3 +20,9 @@ Decided: whether PR 1008's page (claude/rewrite-with-chosen-quic b9daee6d2) stan
 2026-12-26 17:52 UTC: claimed. Next: the brief.
 
 ## Result
+
+Ready to merge: claude/rewrite-with-chosen-quic, b9daee6d2 (PR 1008, into claude/app-docs-gather). No blocker.
+Blind, read only, 2026-12-26: every iPhone, Android, WebTransport and migration cell re-read at the library's own repository at the commit the page pins, or its own docs (Apple JSON, Chromium gitiles, Maven, Android reference, pub.dev, Microsoft, Node, npm). Each holds; the library-by-toolkit table and both pairings stand.
+Merged in a scratch tree onto claude/app-docs-gather 863b412e6: no conflict, docs/lines/app.md 12 279 bytes (limit 12 288), links 4 unresolved as on the base; the rest of the gate stops at prerequisites here (wasm build missing); CI did not run.
+Minors m1 to m11 in docs/queue/REWRITE-WITH-CHOSEN-QUIC-REVIEW/findings.md, none moving a verdict, so no fix row: m1 the Maven package is one day old (0.4.0, 2026-12-25), not two months; m2 web-transport-ffi's own README says Android and iOS are "only cross-compiled", no phone run; m10 tquic, xquic and mvfst left out of the survey with no reason; m11 Network.framework's migration not reconciled with docs/native/quic.md; the rest quotes and line pointers.
+In plain words: the page is right. Every claim about which library runs on which phone, which speaks WebTransport and which can move a connection was checked at the library's own source and holds. The one wrong fact makes the WebTransport library look older than it is (it reached Maven yesterday), and its own README admits it has never been run on a phone, which is just what the first queued trial would check. The two trials can start from this branch.
