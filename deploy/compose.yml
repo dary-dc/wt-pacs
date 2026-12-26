@@ -27,7 +27,7 @@ services:
       - "visit-reports:/reports:z"
     ports:
       - "${PUBLISH_ADDR:-127.0.0.1}:4433:4433/udp"
-    # At most SERVER_CPUS of the host's cores, a guess: deploy/README.md §Container settings.
+    # At most SERVER_CPUS of the host's cores, raised per host: deploy/README.md §Container settings.
     cpus: "${SERVER_CPUS:-2}"
     # A QUIC handshake to the server itself; nothing restarts an unhealthy container: deploy/README.md §Health.
     healthcheck: &probe

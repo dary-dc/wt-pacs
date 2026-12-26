@@ -94,7 +94,7 @@ is 56 B"), `MAX_FRAME_LEN` 64 MiB (`common/frame-envelope/src/lib.rs:8–9`, "Th
 | `TLS_PORT`, `TLS_DIR` | 443, `./no-tls` (HTTP on 8765 only) | `compose.yml:70`, `:23` | **harmless**: the page is served over TLS only when the operator supplies a certificate, then on HTTPS's usual port | none |
 | `MEMLOCK` | 64 MiB | `compose.yml:12`, `:40` | `deploy/README.md`: "64 MiB: ~7 500 rings at 8.7 KiB, for this uid"; raising it "Not measured here" | theory |
 | `NOFILE` | 65535 | `compose.yml:13`, `:41` | `deploy/README.md`: "≥ sessions that miss + sockets" | theory |
-| `SERVER_CPUS` | 2 cores for each server container | `compose.yml:29`, `:58` | `deploy/README.md` §Container settings; **guess**: the owner asked for a CPU limit (2026-12-15), the number set per host by its deploy; not measured under load | none |
+| `SERVER_CPUS` | 2 cores for the server's container | `compose.yml:31` | `deploy/README.md` §Container settings; the owner asked for a CPU limit (2026-12-15); 2 kept, raised per host where more readers fill at once: theory on measured costs, not run under the quota ([`deploy/evidence/cpu-quota.md`](deploy/evidence/cpu-quota.md)) | theory |
 | seccomp profile | `seccomp-uring.json` | `compose.yml:10`, `:38` | `deploy/README.md`: "**The owner took it on 2026-10-14**" | measured |
 | healthchecks | 2 s interval, 2 s timeout, 15 retries | `compose.yml:27–31`, `:73–77` | **derived**: the web service waits for the server's (`depends_on: service_healthy`), so 2 s × 15 lets the server about 30 s to write its transport file; **untested** against a slow start | none |
 | image user | uid 10001, non-root | `deploy/Containerfile:54` | `deploy/README.md`: "The server needs no capability (non-root, port 4433)." | theory (a rule) |
