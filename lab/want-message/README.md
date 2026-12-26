@@ -11,6 +11,7 @@ here is proposed for the product.
 | `forms.mjs` | the one want written three ways over `wantOrder`, and the messages a gesture sends under each send rule; `--check` traces the list's 27 on RETURN; nothing run on a link |
 | `fours.py` | the fours on each link, cell and arm, against the relay's drops, the asks written and fills |
 | `summary.py` | each link and cell, each arm: step waits, messages and bytes up, bytes sent for each byte needed |
+| `gestures.py` | the gestures' trial (`docs/design/evidence/list-every-gesture.md` §10): the stop's wait, bytes up, frames passed over, frames twice |
 | `twice.py` | the I arm's frames written twice on BURST: which copy the page handed on, and the steps without the second copies |
 | `rows/` | the rows, committed as they land; `walk-*.jsonl` the server walk's frames twice, before and at its fix (`docs/design/evidence/list-with-a-bound.md` §2); `unsent-check.jsonl` the bound's reading at each frame begun (§3) |
 
@@ -30,4 +31,7 @@ python3 lab/want-message/fours.py lab/want-message/rows/fours.jsonl
 # the fours under `bbr-bound`
 BASE=$PWD DIR=/tmp/wm RUNS=4 ARMS=A,A-bound,A+ CELLS=RETURN,SCROLL LINKS=r150 OUT=lab/want-message/rows/bound.jsonl NODE_PATH=$(npm root -g) node lab/want-message/run.mjs
 python3 lab/want-message/fours.py lab/want-message/rows/bound.jsonl
+# the gestures' trial, set 1 (sets 2 and 3: list-every-gesture.md §10)
+BASE=$PWD DIR=/tmp/wm RUNS=4 ARMS=S,A4,W,LA,N CELLS=RUN,FLICK,JUMPS STEP_MS=15000 OUT=lab/want-message/rows/gestures.jsonl NODE_PATH=$(npm root -g) node lab/want-message/run.mjs
+python3 lab/want-message/gestures.py lab/want-message/rows/gestures.jsonl --steps
 ```

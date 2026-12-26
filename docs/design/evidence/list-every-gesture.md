@@ -268,7 +268,8 @@ but in burst-back, by a quarter frame at a short round trip and a frame at a lon
 **New only** fails every fast gesture and leaves frames owed forever: **rejected**. **Less arriving** turns on the server's
 rule for a begun frame (*corrected 2026-12-26*: this rejected it outright):
 * if a begun frame may pause (raised, or not raised): **rejected**, since it loses by the whole walk (22.25 Tf), as the
-  trial's LR already is;
+  trial's LR already is; *corrected 2026-12-26 by the run (§11):* on the rig's server, which raises a begun frame and resets
+  one unwanted, less arriving tied the whole list in every cell but r40's turn and never stalled past 2.4 s; the rejection holds in the model only;
 * if a begun frame is finished: it **ties whole** on every modelled wait, and the choice is made on what the model does
   not separate. A frame lost while arriving does not: a reset clears `arriving` before `notLanded` sends the list again, so
   both name it at once (§3, **read**). Bytes favour less arriving, about 9 % fewer up (finger-rate 2 968 against 3 256 B; run-to-19
@@ -371,3 +372,83 @@ relay's lateness rule) is kept and reported, not counted; a step not shown in `S
 frame's rank or to finish it, and building two is a server change of its own (appended as its own row). The 4 Tf round
 trip. Anything on a phone: every number here is a cloud container's, between arms interleaved on it, and no wait is a
 reader's on a phone.
+
+## 11 · Results (2026-12-26), the verdict, its scope
+
+Run as §10 pre-registered (`9920ce10d`, amended `ab5992449` before any counted row), on `claude/list-every-gesture`.
+Rows: [`gestures.jsonl`](../../../lab/want-message/rows/gestures.jsonl) (set 1, 120 visits),
+[`gestures-normal.jsonl`](../../../lab/want-message/rows/gestures-normal.jsonl) (set 2, 48),
+[`gestures-thin.jsonl`](../../../lab/want-message/rows/gestures-thin.jsonl) (set 3, 16); the uncounted pilot,
+[`gestures-pilot.jsonl`](../../../lab/want-message/rows/gestures-pilot.jsonl). `python3 lab/want-message/gestures.py <rows> --steps`
+gives every number below. No visit VOID, none failed, no step missed its cap. **Measured**, ms, median of 4 visits.
+
+**Fixtures and limits.** One 4-core cloud container, headless Chromium, the TS client, the userspace relay at 20 Mbit/s
+each way, no loss; `dbts_b1`'s 50 padded frames, 2.08–2.20 MB, Tf about 0.86 s; links r40 and r150; one viewer. Nothing
+here is a phone's time, and the container is not shown to saturate: the relay's lateness rule passed every visit. 4
+visits a cell: a ratio near 1 is a tie, not a win. The server's `session written` tally is not used: a session left by the
+arm before on the same server can end inside the next visit and be read as its (seen in set 1, W's rows), so frames twice
+are counted from the page's landings.
+
+| link, cell (the stop) | S (as built) | A4 (bound) | W whole | LA less arriving | N new only |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| r40 RUN | 4 027 | 4 025 | **1 427** | 1 796 | 6 050 |
+| r150 RUN | 3 955 | 4 234 | **1 784** | 1 889 | 7 970 |
+| r40 FLICK | 4 242 | 4 244 | 1 395 | **1 363** | 5 677 |
+| r150 FLICK | 6 091 | 4 464 | 1 990 | **1 802** | 7 254 |
+| r40 JUMPS, back to 25 | 4 213 | 4 409 | 1 677 | **1 543** | 9 476 |
+| r40 JUMPS, on to 35 | 4 345 | 4 346 | 1 774 | 1 607 | **1 551** |
+| r150 JUMPS, back to 25 | 3 629 | 4 343 | 1 676 | **1 316** | 11 015 |
+| r150 JUMPS, on to 35 | 3 994 | 4 344 | **1 481** | 1 683 | 1 881 |
+| r40 NORMAL (each step) | 4.5 | – | 4.5 | 4.0 | – |
+| r150 NORMAL | 4.0 | – | 4.0 | 4.5 | – |
+| r40 TURN, at 17 | 4.5 | – | 4.0 | 1 118 | – |
+| r150 TURN, at 17 | **4.0** | – | 1 312 | 948 | – |
+
+Frames landed for nothing (passed over, never shown), median: S and A4 4–8 a cell (8.7–17.5 MB: JUMPS 8, RUN 5–6, FLICK
+4); W 0–2 (at most 4.4 MB); LA 0–1; N 0–6. Frames twice: none in any list arm; S 1–2 in TURN. Bytes up, the page's
+messages: NORMAL W 280 against S 148–204; FLICK W 1 132 against 370; JUMPS 369 against 592.
+
+**Each prediction.**
+1. NORMAL: W ties S on the wait (4.0–4.5 ms each, frames held) and on bytes down (none passed over). **Holds.** Its side
+   claim, W's bytes up below S's, does not: W sends 280 B against 148–204 (S asks nothing for held frames).
+2. N over 3 × W: RUN 4.24, 4.47; FLICK 4.07, 3.65; the jump back 5.65, 6.57. **Refuted on the forward short jump**: N 0.87 ×
+   W (r40) and 1.27 × (r150), within 1.5 ×, since 35 is a frame no list had named, so it is new and goes first. W within
+   RTT + 2 Tf (1.8, 1.9 s): holds in every cell but r150 FLICK (1 990 ms, 90 ms over). S ÷ A4 at the stop: 0.84–1.00 in
+   every cell but **r150 FLICK, 1.36: refuted** there (the product as built waits 1.6 s longer than its asks on the
+   bounded server). S over W by up to 3 Tf (2.6 s): 2.6–2.8 s at r40, 4.1 s at r150 FLICK.
+3. LA at least W, a stall over W + 3 Tf somewhere: **refuted**. No LA visit of 40 waited over 2.4 s, so none over W + 3 Tf;
+   LA's medians are 0.72–1.26 × W's, under 0.90 × on r150 TURN (0.72) and the r150 jump back (0.79), but on r40 TURN, where
+   2 of 4 LA visits waited 2.2 s for 17 and W none (median 1 118 against 4 ms). The 9.5 s pause §4 explains did not recur
+   on this server (it raises a begun frame and resets an unwanted one); with 4 visits a cell, LA and W tie but at r40's turn.
+4. Thin upstream (256 kbit/s up): W's FLICK stop 1 455 against 1 442 ms on r40 (1.01 ×). **Holds.** The page's 1 132 B
+   over the 384 ms flick is at most 24 kbit/s (**derived**: every byte inside the flick), under 80.
+5. Withdrawn (§10).
+
+**Found, not predicted.** On r150 TURN both lists lose to what ships: 1.3 s (W) and 0.9 s (LA) against 4 ms. Theory, not
+shown: running ahead at a quarter frame a step on the longer round trip, the list ranks the frames ahead of the reader
+before those behind, so 15–17 are still owed at the turn; S's asks go in order and had landed them. At r40 every arm
+holds 17 by then but LA, in half its visits. This is the burst-back loss of §6 at a turn (one frame's time), and it is the list design's, not the
+message's: W and LA both pay it.
+
+**Verdict, its scope.** Outcome (b) and, for less arriving, (c). On the rig's links, frames and server: the **whole list**
+waits 2.2–3.1 × less than what ships at a run's, a flick's and a short jump's stop, lands 0–2 frames for nothing where
+ships lands 4–8, ties a normal scroll, and costs nothing measurable on a 256 kbit/s upstream; it **loses one cell**, the turn
+on r150, by about 1.3 s, which the design must answer before the list is adopted (§6's two repairs are the candidates; they
+are not built: cell 3). **New only** loses every stop but a jump to a frame no list named: rejected as §8 says, on a
+server that keeps no older list (§10's limit), so the run bounds it from above. **Less arriving** ties the whole list here but at r40's turn,
+and is not rejected: §8's conditional rejection is corrected in place. The choice between them is the code's (§8), not the
+wait's. Not shown: §7 cell 3, the 4 Tf round trip, the WebSocket, loss, a phone. **Still needs a phone:** every wait
+above as a reader's (the radio's round trip and its idle promotion, the phone's paint and decode), and the flick's
+message rate at a phone's touch rate.
+
+## 12 · For the owner (the gestures' trial)
+
+We ran the page you ship and a server, through a simulated 20 Mbit/s line, with four ways to say what the viewer wants.
+Sending the whole list every time is much better than today when you move fast: you stop and the image is there about
+three times sooner (1.4 to 2 seconds instead of 4 to 6), and it downloads far fewer images you flew past. When you scroll
+slowly through images already loaded, there is no difference you could see, and a thin upload line does not slow it.
+Sending only what is new is as bad as you said: when you stop, you wait up to 11 seconds. The list without what is already
+arriving did about as well as the whole list here, worse only on one turn, so it is not ruled out; the whole list is simpler. One thing is worse with
+any list: on the slower line, if you run forward and then turn back, the image you turn back to can take a second and a
+bit where today it is already there. That must be fixed in the list's design before it is adopted. None of this was on a
+phone; a phone's own line and screen are still to be tried.

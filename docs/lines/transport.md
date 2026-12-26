@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 12-26 (#891); 12-25 (#904, #826, #850, #856, #859); 12-23/24 (#750, #763, #779, #781, #812); 12-22 (#668, #624, #627, #673, #681; WebSocket fallback); the rest
+Last verified 12-26 (#891, #951); 12-25 (#904, #826, #850, #856, #859); 12-23/24 (#750, #763, #779, #781, #812); 12-22 (#668, #624, #627, #673, #681; WebSocket fallback); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave; git keeps them (`71550b59b`, `f09556301`, `7d564d6a4`; T7, decided: `9b067f95b`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, §The questions by number, which
 T1–T11 rest on) and [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md). Labels:
@@ -71,7 +71,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   fours `bbr`'s drops (#850, #859). The unheld list (#856) lost to begun bytes, not as a message; the bounded one's
   trial (#891): refuted by r150 JUMP's bar (0.95, tie); wins BURST, SMALL; B's head start the rig's; owner's call ([§9](../design/evidence/list-with-a-bound.md)).
   Write-ahead (#904): rank, not buffer, by the requeue patch; pausing the owner's ([`write-ahead.md`](../transport/evidence/write-ahead.md)).
-  At every gesture (model, #951) the whole list; new only loses, less arriving but on finished frames ([evidence](../design/evidence/list-every-gesture.md) §7).
+  At every gesture (model, #951; run 12-26, one container): the whole list 2.2–3.1 × sooner than ships at a stop, but loses r150's turn; new only loses; less arriving ties ([§11](../design/evidence/list-every-gesture.md)). Owed: the begun-frame repairs (§7 cell 3), the WebSocket set.
 * **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
   at 10 Mbit/s or 80 ms, so open for a design ([fill-cut-cost](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
 * **T8** survival on a device (handover, screen lock, idle radio, long outage): a device trace by a pre-registered
