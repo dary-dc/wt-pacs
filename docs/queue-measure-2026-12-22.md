@@ -40,6 +40,10 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | --- | --- | --- | --- | --- |
 | LIST-GESTURES-TRIAL-FIX (appended by LIST-GESTURES-TRIAL-REVIEW, 12-26) | 12-26 15:40 | — | `claude/list-every-gesture`, PR 951 updated, by `docs/queue/LIST-GESTURES-TRIAL-REVIEW/findings.md` B1, m1–m5 | 12-29 16:00 |
 | LIST-GESTURES-TRIAL-FIX-REVIEW | 12-26 15:40 | LIST-GESTURES-TRIAL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
+| MOVE-AFTER-BOTH-DOWN-CAUSE-FIX (MOVE-AFTER-BOTH-DOWN-CAUSE-REVIEW, 12-26: B1 the one-address results unmarked, M1 the ACK delay cap untested, m1–m6) | 12-26 15:40 | — | `claude/reconnect-move-by-case`, PR 968 updated | 12-29 20:00 |
+| MOVE-AFTER-BOTH-DOWN-CAUSE-FIX-REVIEW | 12-26 15:40 | MOVE-AFTER-BOTH-DOWN-CAUSE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
+| MOVE-AT-WIFI-BACK-NEW-ADDRESS (the remote coordinator, 12-26: the one gain of moving was measured with one address at the server) | 12-26 15:50 | MOVE-AFTER-BOTH-DOWN-CAUSE-FIX-REVIEW done | `docs/native/evidence/move-after-an-outage.md` on `claude/reconnect-move-by-case`, PR 968 updated | 12-30 12:00 |
+| MOVE-AT-WIFI-BACK-NEW-ADDRESS-REVIEW | 12-26 15:50 | MOVE-AT-WIFI-BACK-NEW-ADDRESS done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 20:00 |
 | RELEASE-GATHER-13 (the remote coordinator, 12-26: six PRs reviewed after or left out of 994) | 12-26 15:45 | — | `claude/release-gather-13` from `claude/release-gather-12` `e26bc7383`, a draft PR into `claude/release-v0` | 12-30 12:00 |
 | RELEASE-GATHER-13-REVIEW | 12-26 15:45 | RELEASE-GATHER-13 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-30 20:00 |
 | UNDER-PAGE-WHOLE-TOGETHER-2 (the remote coordinator, 12-26: the 1 s wait between dials was reviewed on a branch that conflicts with the joined view) | 12-26 15:45 | — | `claude/under-page-whole-together`, PR 996 updated | 12-30 12:00 |
@@ -48,8 +52,6 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | VIEW-DIALS-WHILE-HIDDEN-REVIEW | 12-26 15:45 | VIEW-DIALS-WHILE-HIDDEN done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-31 12:00 |
 | MOVE-AFTER-BOTH-DOWN-CAUSE (the app-routes session, 12-26: the 0.42 s a moved connection loses after both networks drop has a cause on file that the code contradicts) | 12-26 14:00 | — | `claude/reconnect-move-by-case`, PR 968 updated; theory from the source first, then one traced run | 12-29 20:00 |
 | MOVE-AFTER-BOTH-DOWN-CAUSE-REVIEW | 12-26 14:00 | MOVE-AFTER-BOTH-DOWN-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
-| MOVE-AFTER-BOTH-DOWN-CAUSE-FIX (MOVE-AFTER-BOTH-DOWN-CAUSE-REVIEW, 12-26: B1 the one-address results unmarked, M1 the ACK delay cap untested, m1–m6) | 12-26 15:40 | — | `claude/reconnect-move-by-case`, PR 968 updated | 12-29 20:00 |
-| MOVE-AFTER-BOTH-DOWN-CAUSE-FIX-REVIEW | 12-26 15:40 | MOVE-AFTER-BOTH-DOWN-CAUSE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | STALE-ACK-RTT-FIX (MOVE-AFTER-BOTH-DOWN-CAUSE, 12-26: the first ACK after an outage gives quinn a 5 s RTT sample and a kept path crawls) | 12-26 15:30 | MOVE-AFTER-BOTH-DOWN-CAUSE done | `claude/stale-ack-rtt` from `claude/release-v0`'s tip, draft PR into it; pre-registered run before any counted try | 12-29 20:00 |
 | STALE-ACK-RTT-FIX-REVIEW | 12-26 15:30 | STALE-ACK-RTT-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
 | APP-PAGE-BY-THEORY (the app-routes session, 12-26: the app page leads with ratios, lacks the phone's sitting A, and one cost test did not run the native part on the device) | 12-26 14:00 | — | `claude/app-page-by-theory` from `claude/app-studies-gather` `789a547ae`, a draft PR into it; pages only, nothing run | 12-29 12:00 |
@@ -12004,3 +12006,19 @@ and the server's, and the process's state. Behaviour only: no radio, no battery,
 ### VIEW-DIALS-WHILE-HIDDEN-REVIEW (2026-12-26)
 
 Blind, §Reviews: the counts recomputed from the rows; a dial while hidden is told apart from the one at the return.
+
+### MOVE-AT-WIFI-BACK-NEW-ADDRESS (the remote coordinator, 2026-12-26)
+
+*Found:* the one case where moving a connection beat reconnecting is Wi-Fi back in the middle of a fill, 0.20 s shorter, in 15 of 15 pairs
+(`reconnect-after-a-loss.md` §9, an emulator). Both networks there reached the server from one address, so quinn kept the old path's state. A
+real change from mobile to Wi-Fi brings another address (MOVE-AFTER-BOTH-DOWN-CAUSE-REVIEW B1).
+*Question, one:* with a new address, is the move still shorter than the reconnect at Wi-Fi's return in a fill? *Leads to:* yes, by more than 0.1 s:
+the gain stands and is the price of building the move later. No: no measured case is left for the move, and the owner's "reconnect first" rests on that.
+*Plan, simplest first.* (1) Theory from quinn's source: what a new path resets, and what the frame in flight costs each arm. (2) The
+namespaces of `move-after-an-outage.md`, which already give a new address: both paths up, the move or the reconnect in the middle of a frame, 8 interleaved
+rounds, and the same cell masqueraded to one address as the control: it must show §9's sign, or the rig does not stand for the case and the row says so.
+The prediction and the 0.1 s rule pushed before any counted try. Behaviour and differences between arms only, no phone's time.
+
+### MOVE-AT-WIFI-BACK-NEW-ADDRESS-REVIEW (2026-12-26)
+
+Blind, §Reviews: the server's log shows the new address; the control read first; the rule applied as written.
