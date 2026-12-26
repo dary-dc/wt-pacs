@@ -26,8 +26,8 @@ TIE_MS = 100
 MOST = 6
 CLIENT, CUT, CUTS = "/data/local/tmp/switch-client", "/data/local/tmp/cut", "/data/local/tmp/cuts.txt"
 WIFI_OFF, WIFI_ON = "cmd wifi set-wifi-enabled disabled", "cmd wifi set-wifi-enabled enabled"
-DROP = "for t in iptables ip6tables; do $t -w -I OUTPUT -o wlan0 -j DROP && $t -w -I INPUT -i wlan0 -j DROP; done"
-UNDROP = "for t in iptables ip6tables; do $t -w -D OUTPUT -o wlan0 -j DROP; $t -w -D INPUT -i wlan0 -j DROP; done; true"
+DROP = "tc qdisc replace dev wlan0 root netem loss 100% && for t in iptables ip6tables; do $t -w -I INPUT -i wlan0 -j DROP; done"
+UNDROP = "tc qdisc del dev wlan0 root 2> /dev/null; for t in iptables ip6tables; do $t -w -D INPUT -i wlan0 -j DROP; done; true"
 REBIND = "echo rebind | timeout 2 toybox nc -u 10.0.2.2 4499; true"
 
 

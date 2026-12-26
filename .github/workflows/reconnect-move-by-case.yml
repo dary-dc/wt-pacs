@@ -37,12 +37,13 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       mode: ${{ steps.m.outputs.mode }}
+      kinds: ${{ steps.m.outputs.kinds }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - id: m
-        run: echo "mode=$(python3 -c 'import json;print(json.load(open("lab/reconnect-by-case/mode.json"))["mode"])')" | tee -a "$GITHUB_OUTPUT"
+        run: python3 -c 'import json;m=json.load(open("lab/reconnect-by-case/mode.json"));print("mode="+m["mode"]);print("kinds="+json.dumps(m["kinds"]))' | tee -a "$GITHUB_OUTPUT"
       - run: cd "$H" && python3 by_case_test.py
 
   kind:
@@ -53,7 +54,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [lost, back, silent, both, port]
+        kind: ${{ fromJSON(needs.plan.outputs.kinds) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -165,7 +166,7 @@ jobs:
           adb install -r probe.apk
           adb shell getprop ro.build.fingerprint | tee out/emulator.txt
           adb shell settings put global mobile_data_always_on 1
-          adb shell iptables -w -L OUTPUT -n | head -3 | tee out/iptables.txt
+          { adb shell iptables -w -L INPUT -n | head -3; adb shell tc qdisc show dev wlan0; } | tee out/iptables.txt
           adb push switch-client /data/local/tmp/switch-client && adb push cut /data/local/tmp/cut
           adb shell chmod 755 /data/local/tmp/switch-client /data/local/tmp/cut
           python3 cell/lab/session-survival/emulator_networks.py networks | tee out/networks.json
