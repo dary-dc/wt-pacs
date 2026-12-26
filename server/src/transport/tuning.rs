@@ -1,5 +1,7 @@
 //! QUIC transport knobs. Cubic with nothing else set is quinn's stock configuration byte for byte.
 
+#[cfg(feature = "lab-levers")]
+use crate::transport::bounded_classify::BoundedClassifyConfig;
 use crate::transport::loss_bound::LossBoundConfig;
 use crate::transport::restart::SlowStartRestartConfig;
 use anyhow::{anyhow, Result};
@@ -22,6 +24,9 @@ pub enum Congestion {
     /// Lab only: `cubic-restart` that skips the cut on a loss that met no queue. lab/cc-classify.
     #[cfg(feature = "lab-classify")]
     CubicClassify,
+    /// Lab only: `cubic-classify` under a 2 % loss bound a round. `bounded_classify.rs`.
+    #[cfg(feature = "lab-levers")]
+    CubicClassifyBound,
 }
 
 impl Congestion {
@@ -39,6 +44,8 @@ impl Congestion {
             Self::BbrBound => Arc::new(LossBoundConfig::new(bbr)),
             #[cfg(feature = "lab-classify")]
             Self::CubicClassify => Arc::new(cc_classify::LossClassifyConfig::new(Arc::new(SlowStartRestartConfig::new(cubic)))),
+            #[cfg(feature = "lab-levers")]
+            Self::CubicClassifyBound => Arc::new(BoundedClassifyConfig::new(Arc::new(SlowStartRestartConfig::new(cubic)))),
         }
     }
 
@@ -50,6 +57,8 @@ impl Congestion {
             Self::BbrBound => "bbr-bound",
             #[cfg(feature = "lab-classify")]
             Self::CubicClassify => "cubic-classify",
+            #[cfg(feature = "lab-levers")]
+            Self::CubicClassifyBound => "cubic-classify-bound",
         }
     }
 }
@@ -257,5 +266,16 @@ mod tests {
         assert_eq!(built.initial_window(), 38_400);
         let classify = built.into_any().downcast::<cc_classify::LossClassify>().expect("a LossClassify");
         assert!(classify.into_inner().into_any().downcast::<crate::transport::restart::SlowStartRestart>().is_ok());
+    }
+
+    /// `cubic-classify-bound` wraps `cubic-restart`, so it differs from the release's start in the classifier and
+    /// its bound alone, and the initial window reaches it.
+    #[cfg(feature = "lab-levers")]
+    #[test]
+    fn cubic_classify_bound_wraps_cubic_restart() {
+        let built = Congestion::CubicClassifyBound.factory(Some(38_400)).build(std::time::Instant::now(), 1200);
+        assert_eq!(built.initial_window(), 38_400);
+        let bounded = built.into_any().downcast::<crate::transport::bounded_classify::BoundedClassify>();
+        assert!(bounded.expect("a BoundedClassify").into_inner().into_any().downcast::<crate::transport::restart::SlowStartRestart>().is_ok());
     }
 }

@@ -80,6 +80,21 @@ mod tests {
         assert_eq!(parse(&["--congestion", "cubic-classify"]).tuning.congestion, Congestion::CubicClassify);
     }
 
+    /// `cubic-classify-bound` is the lab's: a build without `lab-levers` refuses the flag.
+    #[cfg(not(feature = "lab-levers"))]
+    #[test]
+    fn the_default_build_has_no_cubic_classify_bound() {
+        let flags = ["series-server", "--series", "s.sbnd", "--congestion", "cubic-classify-bound"];
+        assert!(Args::try_parse_from(flags).is_err());
+    }
+
+    /// Under `lab-levers` the flag names the candidate.
+    #[cfg(feature = "lab-levers")]
+    #[test]
+    fn cubic_classify_bound_parses_under_lab_levers() {
+        assert_eq!(parse(&["--congestion", "cubic-classify-bound"]).tuning.congestion, Congestion::CubicClassifyBound);
+    }
+
     /// A server serves `--series` or `--root`, never both and never neither; `--root` takes no
     /// flag that sizes itself to one series.
     #[test]
