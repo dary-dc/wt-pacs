@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 02:17 UTC
-heartbeat: 2026-12-26 02:18 UTC
+heartbeat: 2026-12-26 02:24 UTC
 by: aBrWSwpr
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Checked by: findings.md on the ledger with each finding's source; ends "ready to
 
 ## Resume
 
+2026-12-26 02:24 UTC: rows reproduce byte-for-byte (both files), --check holds, three mutants as stated; own mutants: no let-go and no raise pass --check; findings drafted; next: gate on the branch (scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/LIST-EVERY-GESTURE-THEORY-REVIEW/gate.log), line-doc size on the merged tree, findings.md, fix rows
 2026-12-26 02:18 UTC: page and model read (claude/list-every-gesture 5eb70afcf); next: rerun --all into scratch and diff rows, --check, mutants, own mutant; then findings.md
 2026-12-26 02:17 UTC: claimed. Next: the brief.
 
