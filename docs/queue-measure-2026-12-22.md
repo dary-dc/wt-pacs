@@ -38,6 +38,41 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 
 | row | not before | needs | output | latest |
 | --- | --- | --- | --- | --- |
+| LINKS-PHONE-KIT-FIX-REVIEW | 12-26 08:05 | LINKS-PHONE-KIT-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
+| APP-PAGE-AFTER-THE-NIGHT (the app-routes session, 12-26: the owner's page on the app routes, with what the night settled) | 12-26 10:10 | RECONNECT-MOVE-BY-CASE-REVIEW done, ASKED-FRAME-STEPS-FIX-REVIEW done, IPHONE-MEMORY-DOORS-REVIEW done, IPHONE-MEMORY-DOORS-FIX-REVIEW done, PAGE-WHOLE-IN-BACKGROUND-REVIEW done, RAW-QUIC-NAMES-SERIES-REVIEW done, RAW-QUIC-NAMES-SERIES-FIX-REVIEW done | `docs/app/README.md` on `claude/app-order-again`, commits on PR 944 | 12-29 12:00 |
+| RUST-CLIENT-UNDER-CUBIC (does the Rust client still wait in 30 ms steps under the proposed default, `cubic-restart`) | 12-26 09:50 | RUST-CLIENT-DRAIN-REVIEW done, CONTROLLER-RELEASE-DEFAULT-FIX-2-REVIEW done | `claude/rust-client-under-cubic` from `claude/rust-client-drain`: the page and its rows; a draft PR into it | 12-29 12:00 |
+| RUST-CLIENT-UNDER-CUBIC-REVIEW | 12-26 09:50 | RUST-CLIENT-UNDER-CUBIC done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
+| COPIES-SOCKET-TO-SCREEN-FIX (appended by COPIES-SOCKET-TO-SCREEN-REVIEW, 12-26: the verdict weighs half its rule) | 12-26 01:30 | — | on `claude/copies-socket-to-screen`, PR 931 updated; no new run | 12-28 20:00 |
+| UNDER-PAGE-WHOLE-FIX-3 (appended by UNDER-PAGE-WHOLE-FIX-2-REVIEW, 12-26: a session that fails its first asks after its dial waits for the next ask) | 12-26 02:30 | UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX done | `claude/under-page-whole-fix-3` from `claude/under-page-whole-dial-aside`; a draft PR into it | 12-31 20:00 |
+| SWITCH-CLIENT-KEEP-ON-LOST-FIX (appended by SWITCH-CLIENT-KEEP-ON-LOST-REVIEW, 12-26: B1 CI gate red on PR 949, M1 the rtnetlink line untested) | 12-26 01:55 | SWITCH-CLIENT-KEEP-ON-LOST-REVIEW done, RECONNECT-KEEPS-DEAD-WIFI-REVIEW done | `claude/switch-client-keep-on-lost`, PR 949, pushed on; only if the choosing review keeps this branch | 12-29 12:00 |
+| UNDER-PAGE-WHOLE-RESTART-UNHEARD-REVIEW (appended by UNDER-PAGE-WHOLE-FIX-2-REVIEW, 12-26) | 12-26 02:30 | UNDER-PAGE-WHOLE-RESTART-UNHEARD done | blind, §Reviews; not merged | 12-31 23:00 |
+| NATIVE-LIBS-16K-PAGES-REVIEW | 12-25 20:30 | NATIVE-LIBS-16K-PAGES done | blind, §Reviews; not merged | 12-29 12:00 |
+| NATIVE-CLIENT-LONG-READ-REVIEW | 12-25 21:20 | NATIVE-CLIENT-LONG-READ done | blind, §Reviews; not merged | 12-29 20:00 |
+| PAGE-DIALS-AT-CHANGE-REVIEW | 12-25 16:40 | PAGE-DIALS-AT-CHANGE done | blind, §Reviews; not merged | 12-29 20:00 |
+| NATIVE-GAIN-ANDROID-FIX-REVIEW | 12-25 17:40 | NATIVE-GAIN-ANDROID-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
+| NATIVE-CHANGE-ON-APPLE-SEND-ERROR-REVIEW | 12-25 19:00 | NATIVE-CHANGE-ON-APPLE-SEND-ERROR done | blind, §Reviews; not merged | 12-29 23:00 |
+| FEATURES-NATIVE-ROUTES-FIX-REVIEW | 12-25 18:00 | FEATURES-NATIVE-ROUTES-FIX done | blind, §Reviews; PR 888, not merged | 12-29 20:00 |
+| DISK-READERS-FORCED-ON-RUNNERS-REVIEW | 12-25 17:50 | DISK-READERS-FORCED-ON-RUNNERS done | blind, §Reviews; not merged | 12-29 20:00 |
+| KEEP-ALIVE-IDLE-CELL-FIX-REVIEW | 12-25 20:50 | KEEP-ALIVE-IDLE-CELL-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
+| PAGE-REFUSAL-SEEN-REVIEW | 12-25 18:30 | PAGE-REFUSAL-SEEN done | blind, §Reviews; not merged | 12-31 12:00 |
+| FINGER-SCROLL-CELL-FIX-REVIEW | 12-25 21:30 | FINGER-SCROLL-CELL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-31 12:00 |
+| SITTING-B1-READING-REVIEW | 12-25 22:20 | SITTING-B1-READING done | blind, §Reviews | 12-28 20:00 |
+| UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX-REVIEW (appended by UNDER-PAGE-WHOLE-FIX-2, 12-26) | 12-26 01:30 | UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX done | blind, §Reviews; not merged | 12-31 20:00 |
+| UNDER-PAGE-PHONE-KIT-REVIEW | 12-25 14:45 | UNDER-PAGE-PHONE-KIT done | blind, §Reviews; not merged | 12-28 12:00 |
+| RECEIVER-OVERRUN-SENDS-REVIEW | 12-25 23:30 | RECEIVER-OVERRUN-SENDS done | blind, §Reviews; ends "ready to merge: branch, commit" or its fix rows | 12-29 23:00 |
+| COMPUTER-RECEIVE-COST-FIX-REVIEW | 12-26 03:45 | COMPUTER-RECEIVE-COST-FIX done | blind, §Reviews; PR 922, not merged | 12-29 23:00 |
+| WIRELESS-COMPUTER-QUIC-FIX-REVIEW | 12-25 21:00 | WIRELESS-COMPUTER-QUIC-FIX done | blind, §Reviews; PR 898, not merged | 12-28 20:00 |
+| COMPUTER-NATIVE-REASONS-FIX-REVIEW | 12-25 22:20 | COMPUTER-NATIVE-REASONS-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
+| DISK-READERS-ADMISSION-FIX-REVIEW | 12-25 22:50 | DISK-READERS-ADMISSION-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
+| NATIVE-LIBS-16K-BRANCHES (appended by NATIVE-LIBS-16K-PAGES, 12-25) | 12-26 00:00 | NATIVE-LIBS-16K-PAGES done | `claude/link-ring-lean` and `claude/rust-app-trial`: the NDK line and the check; a draft PR into each | 12-29 12:00 |
+| HOST-SERVES-THE-PROBE-PAGE (the phone sitting's W3 has no way to be served: no job of the lab host serves a lab page) | 12-25 21:45 | — | `claude/host-serves-probe-page` from `claude/release-v0`, a draft PR into `claude/release-v0`; `lab/host/` and its test, `lab/devices/app-shell-probe/README.md` | 12-30 12:00 |
+| CALLBACK-APP-START-LINE (the reader voids every switch when the app started before the phone's log) | 12-25 21:45 | — | `claude/callback-app-start-line` from `claude/release-v0`, a draft PR into `claude/release-v0`; `lab/devices/callback_times.py` or the driver's log, one of them | 12-30 12:00 |
+| FRAME-BUFFER-REUSE-THEORY (a fresh buffer for every decoded picture is 12 % of the decode on one runner; when would reusing one help a reader) | 12-25 22:00 | — | theory, `docs/client/evidence/frame-memory-ownership.md` extended on `claude/frame-buffer-reuse` from `claude/release-v0`, a draft PR into it; no product change | 12-30 12:00 |
+| SERVER-REFILL-WHEN-BUSY (does a busy server or a slow disk leave the link without bytes, once little is written ahead) | 12-26 01:20 | — | `docs/transport/evidence/refill-when-busy.md`, `claude/server-refill-when-busy` from `claude/list-bounded`, a draft PR into it; nothing built in the product | 12-31 12:00 |
+| CLEAN-UPS-OF-THREE (the owner's yes of 12-25: items 8's range pass and GL start, item 17's `end_stream`) | 12-25 22:20 | — | `claude/clean-ups-of-three` from `claude/release-v0`, a commit an item, a draft PR into it | 12-30 12:00 |
+| SERVER-CPUS-BY-LOAD (the limit of two cores a server container is a guess, never loaded) | 12-25 22:20 | — | theory first, then one runner; `deploy/README.md` §Container settings and an evidence page, `claude/server-cpus-by-load` from `claude/release-v0`, a draft PR into it | 12-30 12:00 |
+| APP-STUDIES-GATHER (the reviewed app and native studies on one branch, with the minors their reviews left) | 12-26 12:00 | APP-PAGE-AFTER-THE-NIGHT-REVIEW done, LINKS-PHONE-KIT-FIX-REVIEW done, PAGE-WHOLE-ANDROID-TRIAL-FIX-REVIEW done, PAGE-WHOLE-IPHONE-RETURN-FIX-REVIEW done, COMPUTER-NATIVE-REASONS-FIX-REVIEW done, RUST-CLIENT-UNDER-CUBIC-REVIEW done | `claude/app-studies-gather`, a draft PR into `claude/app-docs-gather` | 12-29 16:00 |
+| APP-STUDIES-GATHER-REVIEW | 12-26 12:00 | APP-STUDIES-GATHER done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | CONTROLLER-DECISION-FIX (appended by CONTROLLER-DECISION-REVIEW, 12-26) | 12-26 03:40 | — | the page on the ledger and `claude/controller-decision`, by `docs/queue/CONTROLLER-DECISION-REVIEW/findings.md` B1, B2, m1–m4 | 12-28 12:00 |
 | CONTROLLER-DECISION-FIX-REVIEW | 12-26 03:40 | CONTROLLER-DECISION-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-28 20:00 |
 | LIST-BOUNDED-TRIAL-REVIEW | 12-25 14:05 | LIST-BOUNDED-TRIAL done | blind, §Reviews; not merged | 12-30 12:00 |
@@ -120,45 +155,18 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | LINKS-PHONE-KIT (the app-routes session, 12-26: the links' total cost, made ready for one short S23 visit) | 12-26 04:10 | ASKED-FRAME-STEPS-FIX-REVIEW done, RING-FEWER-NOTICES-REVIEW done, RING-FEWER-NOTICES-FIX-REVIEW done, LINK-TOTAL-COST-FIX-REVIEW done | `claude/links-phone-kit` from `claude/ring-fewer-notices` as reviewed; a CI kit and the page's phone plan; a draft PR into it | 12-28 20:00 |
 | LINKS-PHONE-KIT-REVIEW | 12-26 04:10 | LINKS-PHONE-KIT done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | LINKS-PHONE-KIT-FIX (blocker B1 of LINKS-PHONE-KIT-REVIEW) | 12-26 08:05 | LINKS-PHONE-KIT-REVIEW done | `claude/links-phone-kit`, PR 971 updated, never merged by a session | 12-29 12:00 |
-| LINKS-PHONE-KIT-FIX-REVIEW | 12-26 08:05 | LINKS-PHONE-KIT-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | RAW-QUIC-NAMES-SERIES (the app-routes session, 12-26: how a raw QUIC connection says which series it wants and shows it may have it: a proposal) | 12-26 04:10 | — | `docs/design/raw-quic-series.md` on `claude/raw-quic-series` from `claude/release-v0`; a draft PR into it; no product code | 12-28 20:00 |
 | RAW-QUIC-NAMES-SERIES-REVIEW | 12-26 04:10 | RAW-QUIC-NAMES-SERIES done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | RAW-QUIC-NAMES-SERIES-FIX (blocker B1 of RAW-QUIC-NAMES-SERIES-REVIEW; m1 to m3) | 12-26 06:55 | RAW-QUIC-NAMES-SERIES-REVIEW done | `claude/raw-quic-series`, PR 969 updated, never merged by a session | 12-29 12:00 |
 | RAW-QUIC-NAMES-SERIES-FIX-REVIEW | 12-26 06:55 | RAW-QUIC-NAMES-SERIES-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
-| APP-PAGE-AFTER-THE-NIGHT (the app-routes session, 12-26: the owner's page on the app routes, with what the night settled) | 12-26 10:10 | RECONNECT-MOVE-BY-CASE-REVIEW done, ASKED-FRAME-STEPS-FIX-REVIEW done, IPHONE-MEMORY-DOORS-REVIEW done, IPHONE-MEMORY-DOORS-FIX-REVIEW done, PAGE-WHOLE-IN-BACKGROUND-REVIEW done, RAW-QUIC-NAMES-SERIES-REVIEW done, RAW-QUIC-NAMES-SERIES-FIX-REVIEW done | `docs/app/README.md` on `claude/app-order-again`, commits on PR 944 | 12-29 12:00 |
 | APP-PAGE-AFTER-THE-NIGHT-REVIEW | 12-26 10:10 | APP-PAGE-AFTER-THE-NIGHT done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | COMPUTER-RECEIVE-COST-FIX (appended by COMPUTER-RECEIVE-COST-REVIEW, 12-26: B1 the macOS quinn arm below its best on ACK rate) | 12-26 03:45 | — | `claude/computer-receive-cost`, commits on PR 922; CI runners, its workflow | 12-29 12:00 |
 | WIRELESS-COMPUTER-QUIC-FIX (appended by WIRELESS-COMPUTER-QUIC-REVIEW, 12-25: B1 the 45.2 % is QUIC against HTTP/2) | 12-25 21:00 | — | `claude/wireless-computer-quic`, a commit on PR 898; reading only | 12-28 12:00 |
 | COMPUTER-NATIVE-REASONS-FIX (appended by COMPUTER-NATIVE-REASONS-REVIEW, 12-25: B1) | 12-25 22:20 | — | `claude/computer-native-reasons`, PR 926; reading only | 12-29 12:00 |
 | DISK-READERS-ADMISSION-FIX (appended by DISK-READERS-FORCED-ON-RUNNERS, 12-25: 64 and 256 sessions refused by the server's admission bound; a failed cell leaves its server and sampler running) | 12-25 22:50 | — | `claude/disk-readers-admission-fix` from `claude/disk-readers-runners`; `run.sh`, then the forced run at the defaults on both runners, a dated Results section; a draft PR into `claude/disk-readers` | 12-29 12:00 |
 | FALLBACK-SWITCH-WITHOUT-TYPE-FIX (appended by FALLBACK-SWITCH-WITHOUT-TYPE-REVIEW, 12-25: B1 the downloader suite's leaked decode deadlines) | 12-25 21:50 | — | `claude/fallback-switch-without-type`, a commit on PR 924 | 12-31 12:00 |
-| COPIES-SOCKET-TO-SCREEN-FIX (appended by COPIES-SOCKET-TO-SCREEN-REVIEW, 12-26: the verdict weighs half its rule) | 12-26 01:30 | — | on `claude/copies-socket-to-screen`, PR 931 updated; no new run | 12-28 20:00 |
-| UNDER-PAGE-WHOLE-FIX-3 (appended by UNDER-PAGE-WHOLE-FIX-2-REVIEW, 12-26: a session that fails its first asks after its dial waits for the next ask) | 12-26 02:30 | UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX done | `claude/under-page-whole-fix-3` from `claude/under-page-whole-dial-aside`; a draft PR into it | 12-31 20:00 |
-| UNDER-PAGE-WHOLE-RESTART-UNHEARD-REVIEW (appended by UNDER-PAGE-WHOLE-FIX-2-REVIEW, 12-26) | 12-26 02:30 | UNDER-PAGE-WHOLE-RESTART-UNHEARD done | blind, §Reviews; not merged | 12-31 23:00 |
-| NATIVE-LIBS-16K-PAGES-REVIEW | 12-25 20:30 | NATIVE-LIBS-16K-PAGES done | blind, §Reviews; not merged | 12-29 12:00 |
-| NATIVE-CLIENT-LONG-READ-REVIEW | 12-25 21:20 | NATIVE-CLIENT-LONG-READ done | blind, §Reviews; not merged | 12-29 20:00 |
-| PAGE-DIALS-AT-CHANGE-REVIEW | 12-25 16:40 | PAGE-DIALS-AT-CHANGE done | blind, §Reviews; not merged | 12-29 20:00 |
-| NATIVE-GAIN-ANDROID-FIX-REVIEW | 12-25 17:40 | NATIVE-GAIN-ANDROID-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
-| NATIVE-CHANGE-ON-APPLE-SEND-ERROR-REVIEW | 12-25 19:00 | NATIVE-CHANGE-ON-APPLE-SEND-ERROR done | blind, §Reviews; not merged | 12-29 23:00 |
-| FEATURES-NATIVE-ROUTES-FIX-REVIEW | 12-25 18:00 | FEATURES-NATIVE-ROUTES-FIX done | blind, §Reviews; PR 888, not merged | 12-29 20:00 |
-| DISK-READERS-FORCED-ON-RUNNERS-REVIEW | 12-25 17:50 | DISK-READERS-FORCED-ON-RUNNERS done | blind, §Reviews; not merged | 12-29 20:00 |
-| KEEP-ALIVE-IDLE-CELL-FIX-REVIEW | 12-25 20:50 | KEEP-ALIVE-IDLE-CELL-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
-| PAGE-REFUSAL-SEEN-REVIEW | 12-25 18:30 | PAGE-REFUSAL-SEEN done | blind, §Reviews; not merged | 12-31 12:00 |
-| FINGER-SCROLL-CELL-FIX-REVIEW | 12-25 21:30 | FINGER-SCROLL-CELL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-31 12:00 |
-| SITTING-B1-READING-REVIEW | 12-25 22:20 | SITTING-B1-READING done | blind, §Reviews | 12-28 20:00 |
-| UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX-REVIEW (appended by UNDER-PAGE-WHOLE-FIX-2, 12-26) | 12-26 01:30 | UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX done | blind, §Reviews; not merged | 12-31 20:00 |
-| UNDER-PAGE-PHONE-KIT-REVIEW | 12-25 14:45 | UNDER-PAGE-PHONE-KIT done | blind, §Reviews; not merged | 12-28 12:00 |
-| RECEIVER-OVERRUN-SENDS-REVIEW | 12-25 23:30 | RECEIVER-OVERRUN-SENDS done | blind, §Reviews; ends "ready to merge: branch, commit" or its fix rows | 12-29 23:00 |
 | SERVER-RESTART-RESET-ON-RELEASE (the remote coordinator, 12-26: does the release's page in a browser also wait out the idle timeout after a server restart, and does the restart fix end that wait) | 12-26 04:30 | UNDER-PAGE-WHOLE-RESTART-UNHEARD-REVIEW done | `claude/server-restart-reset` from `claude/release-v0`, a draft PR into it; a dated section in `docs/transport/evidence/server-restart.md` | 12-29 12:00 |
 | SERVER-RESTART-RESET-ON-RELEASE-REVIEW | 12-26 04:30 | SERVER-RESTART-RESET-ON-RELEASE done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
-| NATIVE-LIBS-16K-BRANCHES (appended by NATIVE-LIBS-16K-PAGES, 12-25) | 12-26 00:00 | NATIVE-LIBS-16K-PAGES done | `claude/link-ring-lean` and `claude/rust-app-trial`: the NDK line and the check; a draft PR into each | 12-29 12:00 |
-| HOST-SERVES-THE-PROBE-PAGE (the phone sitting's W3 has no way to be served: no job of the lab host serves a lab page) | 12-25 21:45 | — | `claude/host-serves-probe-page` from `claude/release-v0`, a draft PR into `claude/release-v0`; `lab/host/` and its test, `lab/devices/app-shell-probe/README.md` | 12-30 12:00 |
-| CALLBACK-APP-START-LINE (the reader voids every switch when the app started before the phone's log) | 12-25 21:45 | — | `claude/callback-app-start-line` from `claude/release-v0`, a draft PR into `claude/release-v0`; `lab/devices/callback_times.py` or the driver's log, one of them | 12-30 12:00 |
-| FRAME-BUFFER-REUSE-THEORY (a fresh buffer for every decoded picture is 12 % of the decode on one runner; when would reusing one help a reader) | 12-25 22:00 | — | theory, `docs/client/evidence/frame-memory-ownership.md` extended on `claude/frame-buffer-reuse` from `claude/release-v0`, a draft PR into it; no product change | 12-30 12:00 |
-| SERVER-REFILL-WHEN-BUSY (does a busy server or a slow disk leave the link without bytes, once little is written ahead) | 12-26 01:20 | — | `docs/transport/evidence/refill-when-busy.md`, `claude/server-refill-when-busy` from `claude/list-bounded`, a draft PR into it; nothing built in the product | 12-31 12:00 |
-| CLEAN-UPS-OF-THREE (the owner's yes of 12-25: items 8's range pass and GL start, item 17's `end_stream`) | 12-25 22:20 | — | `claude/clean-ups-of-three` from `claude/release-v0`, a commit an item, a draft PR into it | 12-30 12:00 |
-| SERVER-CPUS-BY-LOAD (the limit of two cores a server container is a guess, never loaded) | 12-25 22:20 | — | theory first, then one runner; `deploy/README.md` §Container settings and an evidence page, `claude/server-cpus-by-load` from `claude/release-v0`, a draft PR into it | 12-30 12:00 |
-| SWITCH-CLIENT-KEEP-ON-LOST-FIX (appended by SWITCH-CLIENT-KEEP-ON-LOST-REVIEW, 12-26: B1 CI gate red on PR 949, M1 the rtnetlink line untested) | 12-26 01:55 | SWITCH-CLIENT-KEEP-ON-LOST-REVIEW done, RECONNECT-KEEPS-DEAD-WIFI-REVIEW done | `claude/switch-client-keep-on-lost`, PR 949, pushed on; only if the choosing review keeps this branch | 12-29 12:00 |
 | CONTROLLERS-BY-THEIR-CODE-REVIEW | 12-25 22:20 | CONTROLLERS-BY-THEIR-CODE done | blind, §Reviews; not merged | 12-27 20:00 |
 | CONTROLLERS-BY-THEIR-CODE-FIX (appended 12-26 by CONTROLLERS-BY-THEIR-CODE-REVIEW) | 12-26 02:30 | — | `claude/controllers-by-code`, PR 939 updated | 12-27 12:00 |
 | CONTROLLERS-BY-THEIR-CODE-FIX-REVIEW | 12-26 02:30 | CONTROLLERS-BY-THEIR-CODE-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
@@ -1390,8 +1398,6 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | COMPUTER-RECEIVE-COST (WIRELESS-COMPUTER-QUIC's cell, 12-25) | 12-25 18:00 | — | `claude/computer-receive-cost` from `claude/release-v0`; CI runners, a new workflow; a draft PR into it | 12-29 20:00 |
 | COMPUTER-RECEIVE-COST-REVIEW | 12-25 18:00 | COMPUTER-RECEIVE-COST done | blind, §Reviews; not merged | 12-29 23:00 |
 | RECEIVER-OVERRUN-SENDS (COMPUTER-RECEIVE-COST's action, 12-25) | 12-25 23:30 | — | `claude/receiver-overrun-sends` from `claude/release-v0`; CI runners, its own workflow; a draft PR into it | 12-29 20:00 |
-| COMPUTER-RECEIVE-COST-FIX-REVIEW | 12-26 03:45 | COMPUTER-RECEIVE-COST-FIX done | blind, §Reviews; PR 922, not merged | 12-29 23:00 |
-| WIRELESS-COMPUTER-QUIC-FIX-REVIEW | 12-25 21:00 | WIRELESS-COMPUTER-QUIC-FIX done | blind, §Reviews; PR 898, not merged | 12-28 20:00 |
 | PAGE-KEPT-WHOLE (the app-routes session, 12-25: the page kept whole over a native transport: the smallest app that is complete) | 12-25 16:40 | LINK-SHARE-OR-PASS-REVIEW done, LINK-RING-LEAN done, LINK-IPHONE-LEAN done, PAGE-THROUGH-OUR-PROXY done | `claude/page-kept-whole` from `claude/app-docs-gather`, the branches of those rows merged in; one evidence page; a draft PR into it | 12-29 12:00 |
 | PAGE-KEPT-WHOLE-REVIEW | 12-25 16:40 | PAGE-KEPT-WHOLE done | blind, §Reviews; not merged | 12-29 20:00 |
 | PAGE-KEPT-WHOLE-FIX (appended by PAGE-KEPT-WHOLE-REVIEW, 12-25: on Android the page server is a loopback socket, so the per-launch secret leaks and port 0 moves the page's origin) | 12-25 22:40 | PAGE-KEPT-WHOLE-REVIEW done | `claude/page-kept-whole`, PR 933 updated; `docs/app/evidence/page-kept-whole.md` corrected in place | 12-29 12:00 |
@@ -1403,7 +1409,6 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | CARRIER-ASK-WAIT-REVIEW | 12-25 23:40 | CARRIER-ASK-WAIT done | blind, §Reviews; not merged | 12-29 20:00 |
 | COMPUTER-NATIVE-REASONS (the app-routes session, 12-25: every reason for, and against, a native transport and an app on computers, each checked) | 12-25 20:30 | — | `claude/computer-native-reasons` from `claude/app-docs-gather`; one evidence page, reading only; a draft PR into it | 12-28 12:00 |
 | COMPUTER-NATIVE-REASONS-REVIEW | 12-25 20:30 | COMPUTER-NATIVE-REASONS done | blind, §Reviews; not merged | 12-29 12:00 |
-| COMPUTER-NATIVE-REASONS-FIX-REVIEW | 12-25 22:20 | COMPUTER-NATIVE-REASONS-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | NATIVE-LIBS-16K-PAGES (the app-routes session, 12-25: our Android libraries are not built for 16 KB memory pages) | 12-25 20:30 | — | `claude/native-libs-16k-pages` from `claude/app-docs-gather`; the build lines, a check in each job, a line in the app's document; a draft PR into it | 12-28 12:00 |
 | NATIVE-LIBS-16K-BRANCHES-REVIEW | 12-26 00:00 | NATIVE-LIBS-16K-BRANCHES done | blind, §Reviews; not merged | 12-29 18:00 |
 | NATIVE-CLIENT-LONG-READ (the app-routes session, 12-25: the native client's connection ends in a long read) | 12-25 21:20 | — | `claude/native-client-long-read` from `claude/release-v0`: the client's keep-alive, its test, the line in `docs/adr/transport-idle-sessions.md`; a draft PR into it | 12-28 20:00 |
@@ -1444,7 +1449,6 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | KEEP-ALIVE-IDLE-CELL (appended by CHOICES-OWED-A-MEASUREMENT, 12-25: what a server keep-alive costs a phone while the reader reads) | 12-25 17:50 | — | `claude/keep-alive-idle-cell` from `claude/release-v0`: a pre-registered phone cell, nothing run; a draft PR into it | 12-29 12:00 |
 | KEEP-ALIVE-IDLE-CELL-REVIEW (**held**: KEEP-ALIVE-IDLE-CELL-FIX-REVIEW replaces it) | 12-25 17:50 | KEEP-ALIVE-IDLE-CELL done | blind, §Reviews; not merged | 12-29 20:00 |
 | DISK-READERS-FORCED-ON-RUNNERS (appended by CHOICES-OWED-A-MEASUREMENT, 12-25: items 12 and 13, the mechanism half) | 12-25 17:50 | — | `claude/disk-readers-runners` from `claude/disk-readers` `461b927e0`: a workflow, the rows, a dated Results section; a draft PR into `claude/disk-readers` | 12-29 12:00 |
-| DISK-READERS-ADMISSION-FIX-REVIEW | 12-25 22:50 | DISK-READERS-ADMISSION-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | KEEP-ALIVE-IDLE-CELL-FIX (appended by CHOICES-OWED-A-MEASUREMENT-REVIEW, 12-25: Chromium pings every 15 s, so the cell's off arm is predicted not to redial) | 12-25 20:50 | KEEP-ALIVE-IDLE-CELL done | the cell's page on `claude/keep-alive-idle-cell`, a draft PR into `claude/release-v0`; `docs/queue/CHOICES-OWED-A-MEASUREMENT/page.md` §10, §17 and its plain words corrected in place on this branch | 12-29 12:00 |
 | NATIVE-IDLE-PHONE-TOOLS (appended by KEEP-ALIVE-IDLE-CELL-FIX, 12-25: the re-scoped cell's three tools) | 12-25 22:30 | KEEP-ALIVE-IDLE-CELL-FIX-REVIEW done | `claude/keep-alive-idle-cell`, PR 917 updated | 12-30 12:00 |
 | NATIVE-IDLE-PHONE-TOOLS-REVIEW | 12-25 22:30 | NATIVE-IDLE-PHONE-TOOLS done | blind, §Reviews; not merged | 12-31 12:00 |
@@ -11328,3 +11332,37 @@ CI's gate green on the tip, read by its number. The app side's minors (PRs 940, 
 
 Blind, §Reviews: each PR's tree is the commit its review named, no result changed in a conflict, each minor closed or answered, no
 default changed, PRs 958 and 959 not in the tree, and the reader `link_facts.py` still matches the sitting's page.
+
+### RUST-CLIENT-UNDER-CUBIC (the remote coordinator, 2026-12-26)
+
+*Found:* the Rust client's ~30 ms steps come from the server's `bbr` overrunning its socket, and `bbr-bound` removes them
+(`docs/native/evidence/asked-frame-steps.md`). The default proposed since is `cubic-restart` (PR 959), which no Rust-client run
+has used. *Question, one:* under `cubic-restart`, does a frame asked alone reach the Rust client without those steps?
+*Leads to:* yes: the proposed default also cures the overrun, the app needs no controller of its own, and the page says the S23
+sitting (`link-total-cost.md`) can run on that default. No: the page names the cost, for the owner's choice between `cubic-restart`
+and `bbr-bound`, and the sitting keeps `bbr-bound`. This row changes neither the default nor the sitting.
+*Plan, simplest first.* The A/B of `asked-frame-steps.md` as it stands (`port`, 1 GiB, decode off then on, the server restarted for
+each visit), with a third arm, `cubic-restart`: the server's existing flag, no new code. Predictions and what refutes them, pushed
+before the counted run; then five rounds, the three arms interleaved by seed on one runner. Read the asked frame's median wait, asks in
+a step, lost packets, bytes sent for each byte needed, the fill. A losing arm is checked once for its build.
+*Limits:* one emulator, a loopback, a 256 KiB socket: nothing about Wi-Fi or a phone. Ends with the plain-prose explanation for the owner.
+
+### RUST-CLIENT-UNDER-CUBIC-REVIEW (2026-12-26)
+
+Blind, §Reviews: predictions pushed before the counted run, each visit's controller read from its rows, the numbers recomputed, no
+default and no sitting changed.
+
+### APP-STUDIES-GATHER (the remote coordinator, 2026-12-26)
+
+*Found:* the reviewed app studies sit on stacked branches, and their reviews left minors "for the gathering row"; none waits.
+*Question, one:* do they stand together, those minors closed, as one PR the owner can merge? *Leads to:* yes: one draft PR replaces
+the single ones, named in its body. A branch that cannot be joined without changing a result is left out and named.
+*Plan.* From `claude/app-docs-gather`, `--no-ff`, each at the commit its last review names, bases first: PRs 940, 954, 926, 933, 970,
+966, 974, 967, 971, 944 and RUST-CLIENT-UNDER-CUBIC's. Not the reconnect stack (945, 968, 978): its base is another branch. A PR whose last review has a
+blocker is left out. Then the minors, dated and in place, from the `findings.md` of those rows' reviews and their fixes' reviews: each
+closed, or answered in one line. No new run, no number the rows do not give. The line docs hold the work only, within their size.
+The gate, or its steps by hand and said so.
+
+### APP-STUDIES-GATHER-REVIEW (2026-12-26)
+
+Blind, §Reviews: each PR's tree is the commit its review named, no result changed in a conflict, each minor closed or answered.
