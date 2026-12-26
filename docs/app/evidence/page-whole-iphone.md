@@ -121,6 +121,29 @@ no edit but `mod ios;` and no extra framework or link flag. *Prediction holds.*
 | the page | 0 | 0 | — |
 | the lab's (`Lab.swift`, `run.sh`) | — | 77, 121 lines | not the app's |
 
+## The return's fix (pre-registered 2026-12-26, before its counted run)
+
+*The decision.* Whether Android's fix in the shared relay (`over_quic` waits on `connection.closed()` beside the
+page's messages, `page-whole-android.md` §The return's fix, merged here unchanged at `80a7ca331`) is iOS's fix too, so
+nothing of iOS changes. Read here as: the return's first ask is never sent into the dead session. If it is in any
+round, the next form is iOS's own return telling the relay (`didBecomeActive`, one C call), named and counted.
+
+*Predictions (theory).* The simulator suspends the app's process while away (§Results, the return), so quinn's idle
+timer cannot fire then; at the thaw it is 30 s past due and fires on the runtime's first wake. That wake is the thaw
+itself, while the ask still has to cross the lab's file, the web view, the worker and the socket. So, with the fix:
+(F1) the relay's log has `ended: connection lost: timed out` for the page's first session **before** the return's
+`from the page: {"op":"request_frame",...}`, and that ask goes on a new session alone, 3 of 3; with the parent, the ask
+on the old session first, as in §Results. (F2) The fix's ask is not slower than its round's parent's: Android's run
+says the wait is the new connection's (dial and first frame), which both arms pay, so no gain is predicted beyond the
+parent's failed ask. *Refuted:* F1 if, in any fix round, the ask precedes the loss; F2 if the fix's median is above the
+parent's by more than the parent's own spread.
+
+*Protocol.* The workflow's `[return]` run: the `return` visit only, two relays built at one commit for the simulator,
+the fix and the parent (the fix with its `connection.closed()` arm taken out by `sed`, the same edit as Android's
+parent: it is the mutant), three rounds, the two arms in an order seeded per round (`20261227 + round`), the app built
+and a simulator made per visit. Read: the `after` ask's `ms` and the relay's log order. Behaviour on the simulator; an
+iPhone's time is owed.
+
 ## Verdict, with its scope
 
 **One Rust library serves both systems: yes**, as built, with one line of `cfg` and a C entry like Android's JNI. **Swift
