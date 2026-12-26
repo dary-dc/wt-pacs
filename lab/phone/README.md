@@ -285,8 +285,11 @@ buffer (`connection/mod.rs` 934–937), and no call makes two: each is added who
 limits (theory, from that source): every packet of one call shares one send time, so a packet carries the in-flight
 after its call's last packet, never less; ack-only packets are counted though quinn counts them in flight as 0 bytes
 (`packet_builder.rs` 221–224); and a lost MTU probe is taken off quinn's count without a congestion event (`mod.rs`
-1734–1737, 1825–1828), so not off the wrapper's until the next batch's resync. All three err high: toward a larger
-in-flight, so toward fewer quiet samples.
+1734–1737, 1825–1828), so not off the wrapper's until the next batch's resync. These three err high: toward a larger
+in-flight, so toward fewer quiet samples. An MTU probe or an off-path PATH_RESPONSE is counted by quinn with no `on_sent`
+(`mod.rs` 866, 986), so the wrapper is low by that one datagram, at most 1 452 B (quinn's default MTU discovery ceiling,
+`config/transport.rs` 750; the server sets none), until the next batch's resync, and high after it if the probe is then
+lost without a congestion event (*corrected 2026-12-26*: this said all err high).
 B13's CC rows have no `unix_ms`: their connections cannot be placed in an open, and `link_facts.py` refuses them.
 
 Checked by `link_facts_test.py` on made rows, each definition broken on purpose once (`claude/work-ledger:docs/queue/SITTING-C-TOOLS/mutants.md`

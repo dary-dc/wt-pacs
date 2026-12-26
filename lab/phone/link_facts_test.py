@@ -99,6 +99,11 @@ class Falls(unittest.TestCase):
         self.assertIsNone(f.falls(self.samples([10] * 25 + [4, 4]))[0]["back_us"])
         self.assertEqual(f.falls(self.samples([10] * 25 + [5.1, 10])), [], "5.1 is not under half of 10")
 
+    def test_window_limited_time_keeps_a_gap_of_exactly_100_ms_and_leaves_out_a_longer_one(self):
+        """A wake is a gap over 100 ms: a standing row 100 ms after the last counts its gap, one 101 ms after does not."""
+        rows = [cc(0), cc(100), cc(201)]
+        self.assertEqual(f.standing_us(rows, [(100 * MS, 1e6, True), (201 * MS, 1e6, True)]), 100 * MS)
+
     def test_the_prior_median_is_of_the_last_2_s_only(self):
         """10 for 3 s, 6 for 2.1 s (no fall), then 2.9: a fall from the last 2 s' 6, not from a median that kept the 10s."""
         got = f.falls(self.samples([10] * 30 + [6] * 21 + [2.9, 6]))
