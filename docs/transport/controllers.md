@@ -214,13 +214,26 @@ there is any, is iid and independent of the rate: the case the brief asks about,
   window of about 1.25 BDP sliding a packet at a time over REFILL and UP. At 1 %, **33–41 % of probes** on our three
   links are cut (22–28 % within one round); at 0.5 %, 3–8 %; at 0.1 %, none (D, simulated: iid loss, 4 000 seeded
   trials, a probe as two rounds of 1.25 BDP; *corrected 2026-12-26*: this said 7–9 % at 1 %, one fixed window a round,
-  which the draft does not count; the survey's 0.03–0.19 at 1 % used its own round sizes and one window). A cut sets
+  which the draft does not count; the survey's 0.03–0.19 at 1 % used its own round sizes and one window). The
+  simulation takes §5.5.10.2's prose, REFILL's packets tested with UP's. The pseudocode tests each lost packet
+  (`HandleLostPacket(Packet P)`, §5.5.10.2), armed as UP starts ("After one round of REFILL, start UP", then
+  `BBR.check_probe_loss = true`, §5.3.3.9), so a REFILL packet counts only if its loss is found in UP. Losses are
+  found about a round after sending, so the two readings count nearly the same packets (theory). A cut sets
   `inflight_longterm = max(RS.tx_in_flight, TargetInflight() * BBR.Beta)` (§5.5.10.2); in REFILL or UP
   `RS.tx_in_flight` is a BDP to 1.25 BDP, above 0.7 of the target, so the bound lands near what was in flight (theory;
-  *corrected 2026-12-26*: this said at 0.7 of the target). ProbeBW_DOWN then leaves 15 % headroom below it (§5.3.3.1),
-  0.85–1.06 BDP in flight until the next probe, so the rate given up beyond the loss itself is at most the cut's
-  chance × 15 %: **5–6 % at 1 % random loss** (D, an upper bound, a cut probe's whole cycle taken at the headroom),
-  not a collapse. Over 2 % every probe is cut and the short-term bound falls by 0.7 a lossy round: no closed form (D
+  *corrected 2026-12-26*: this said at 0.7 of the target). DOWN and CRUISE then keep 15 % headroom below it (§5.3.3.1),
+  0.85–1.06 BDP in flight. The bound outlives the probe. `StartProbeBW_REFILL()` resets only the short-term model
+  (`ResetShortTermModel()`, §5.3.3.9). `inflight_longterm` grows back only in UP, by `growth_this_round = 1 <<
+  BBR.bw_probe_up_rounds` packets a round (§5.3.3.9), each round tested again. And after a cut the next UP is "a brief
+  "precautionary bandwidth probing" phase that lasts only until C.inflight reaches BBR.inflight_longterm" (§5.3.3.6).
+  So at 1 % a cut can hold the bound below the BDP for several cycles (theory). A loss in UP of a packet sent in
+  REFILL can carry CRUISE's `tx_in_flight`, 0.85 of the bound, so the bound can step down toward its floor,
+  `TargetInflight() * BBR.Beta`. That floor is 0.7 of `min(BBR.bdp, C.cwnd)`, so CRUISE sits at 0.6 BDP or lower
+  (theory). Lossy CRUISE rounds also cut the short-term bound (§5.5.10.3). **What 1 % random loss costs v3's rate
+  beyond the loss itself is therefore not derived: theory puts it between nothing and 40 % or more**, the bound's
+  floor (theory). This is not a collapse. At 0.5 %, 3–8 % of probes are cut; at 0.1 %, none (D). (*Corrected
+  2026-12-26:* this said "at most the cut's chance × 15 %: 5–6 % at 1 % random loss (D, an upper bound)". That
+  bound held only the cut probe's own cycle at the headroom, and the bound outlasts it.) Over 2 % every probe is cut and the short-term bound falls by 0.7 a lossy round: no closed form (D
   marks it —). The queue: DOWN drains to a BDP or below each cycle; UP stands a quarter BDP for about a round;
   between, ~0 while the pacer binds (theory). Behind ACK aggregation the window binds as BBRv1's does: v3's cwnd gain
   is also 2, `BBR.DefaultCwndGain`, "Used by default in most phases for BBR.cwnd_gain" (§2.6), and "BBR augments
@@ -330,9 +343,10 @@ independent measurement (link-conditions.md).
 
 * *Lossy:* holds against CUBIC wherever the loss is random and under 2 % a round: 2.7 s against 15.9 s for the fill at
   0.1 % (D). It holds against BBRv1 only in a shallow buffer, where v1's indifference to loss overflows it; at 1–3 %
-  random loss v1 keeps more of the rate, since v3's probes are cut (D, simulated: a third of probes at 1 %, at most
-  5–6 % of the rate given up beyond the loss; every probe over 2 %; *corrected 2026-12-26* from 7–9 % of probe
-  rounds).
+  random loss v1 keeps more of the rate, since v3's probes are cut (D, simulated: a third of probes at 1 %, every
+  probe over 2 %; *corrected 2026-12-26* from 7–9 % of probe rounds). What that costs v3 at 1 % is not derived. It
+  lies between nothing and 40 % or more, since a cut's bound outlives its probe (theory, §BBRv3; *corrected
+  2026-12-26* from "at most 5–6 %").
 * *Wireless:* partly. Its gain there is the queue, not the loss: with nothing lost it stands ~0 where CUBIC stands
   66–157 ms during a fill and up to 725 ms once its window reaches the buffer (D). But on a fall of the radio's rate,
   the wireless case its signal handles worst, its loss bound does not fire under a deep buffer and the filter holds
@@ -373,8 +387,10 @@ sent-bytes.md §9).
 
 ## Where theory cannot order two controllers
 
-* **BBRv1 against BBRv3 on a phone's link.** v1 keeps more rate under 1–3 % random loss: at 1 % v3 gives up at most
-  5–6 % beyond the loss (D, simulated, iid loss; an upper bound), over 2 % more, not derived; v3 bounds what it
+* **BBRv1 against BBRv3 on a phone's link.** v1 keeps more rate under 1–3 % random loss. At 1 % a third of v3's probes
+  are cut (D, simulated, iid loss), and what that costs it beyond the loss lies between nothing and 40 % or more, not
+  derived (theory; *corrected 2026-12-26* from "at most 5–6 %, an upper bound"). Over 2 % it costs more, also not
+  derived. v3 bounds what it
   overflows and drains its queue each cycle; on a fall of the rate under a deep buffer v1's 10-round filter forgets as
   soon as v3's one to two cycles, or sooner. Which dominates depends on the mix of random loss, falls and buffer depth
   on real links, which no specification gives. *What decides it:* the server's own round-trip and delivery samples on
@@ -409,10 +425,12 @@ twenty seconds of sending without a pause. Either way the queue is there only wh
 not while the reader looks at an image.
 
 **The model-based ones (BBR, and Copa in its own way)** measure the link: the fastest delivery they recently saw and
-the shortest round trip, and send at that rate, not faster. A random loss barely matters to them, and they keep the
+the shortest round trip, and send at that rate, not faster. Random loss of one packet in a thousand or fewer barely matters to them, and they keep the
 queue near empty, so a jump goes almost straight through. BBRv1 ignores loss altogether; BBRv3 accepts up to 2 % a
 round trip and reacts beyond that, so it is kinder to other traffic; at one packet lost in a hundred, chance alone
-crosses that 2 % in about one probe of three, which costs it at most about 5 % of the speed. Their weak spot is the
+crosses that 2 % in about one probe of three. Each time, BBRv3 lowers its ceiling on what it keeps in flight, and
+that ceiling then climbs back only slowly. So the speed it gives up is somewhere between almost nothing and 40 %, and
+the rules alone do not say where (corrected 2026-12-26: this said at most about 5 %). Their weak spot is the
 moment the link gets slower, as when the phone moves: no packet is lost (the tower's queue is deep), so nothing tells
 them, and they keep sending at the old rate for a while, two to six seconds by their own rules, filling that queue
 meanwhile.

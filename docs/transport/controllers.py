@@ -20,7 +20,6 @@ LINKS = [  # name, Mbit/s, idle RTT ms, buffer ms: link-conditions.md §Link pro
 LOSSES = [1e-4, 1e-3, 1e-2, 3e-2]
 BETA_RENO, BETA_CUBIC, C_CUBIC = 0.5, 0.7, 0.4  # RFC 9002 kLossReductionFactor; RFC 9438 §4.6, §5.1
 BBR3_LOSS_THRESH = 0.02  # draft-ietf-ccwg-bbr-07 §2.8
-BBR3_HEADROOM = 0.15  # draft-ietf-ccwg-bbr-07 §2.8
 CSS_GROWTH_DIVISOR, CSS_ROUNDS = 4, 5  # RFC 9406 §4.3
 COPA_DELTA = 0.5  # Copa §2, the default mode
 
@@ -164,9 +163,9 @@ def near(a, b):
 
 
 def check():
-    """Each function against the sources' own figures or arithmetic done by hand; each term's mutation fails one."""
+    """Each function against the sources' own figures or arithmetic by hand; a mutation moving a printed value fails one, the seed's aside."""
     assert CAP == SEND_WINDOW == 10_000_000 and CREDIT_CONN == 15_728_640
-    assert BBR3_LOSS_THRESH == 0.02 and BBR3_HEADROOM == 0.15 and COPA_DELTA == 0.5
+    assert BBR3_LOSS_THRESH == 0.02 and COPA_DELTA == 0.5
     assert near(pps(116.16), 10_000) and bdp_bytes(100, 10) == 125_000 and near(mbps_of(1000, 116.16), 100)
     assert round(reno_window(1e-2)) == 12 and round(reno_window(1e-4)) == 122  # RFC 9438 Table 1: 12, 120
     assert round(cubic_window(1e-6, 100)[0]) == 5926 and round(cubic_window(1e-3, 100)[0]) == 39  # Table 1: 5926, 38
@@ -191,6 +190,7 @@ def check():
     spread = [i % 60 == 59 for i in range(300)]  # one loss in 60: never more than 2 in a window of 100
     assert not inflight_too_high([i < 2 for i in range(200)], 100) and inflight_too_high([i < 3 for i in range(200)], 100)
     assert not inflight_too_high(spread, 100) and sum(spread) > 100 * BBR3_LOSS_THRESH
+    assert inflight_too_high([146 <= i < 149 for i in range(150)], 149)  # the first window alone: 3 > 2.98, not > 3.0
     assert bbr3_probe_cut(100, 0.0, 2) == 0.0 and bbr3_probe_cut(100, 1.0, 2) == 1.0
     assert bbr3_probe_cut(50, 0.02, 1, trials=400) < bbr3_probe_cut(50, 0.02, 2, trials=400)  # more ACKs, more chances
     assert bbr3_probe_cut(100, 0.01, 1, trials=400) > 0.0794  # at least one fixed window's binomial tail
@@ -216,13 +216,13 @@ def main():
             loss_based, model = (FILL * 8 / (settled_rate(n, mbps, rtt, p) * 1e6) for n in ("CUBIC", "BBRv3"))
             print(f"| {link} | {p:.2%} | {loss_based:.1f} | {model:.1f} |")
     print("\n## BBRv3: chance random loss alone cuts a probe, checked on every ACK of REFILL and UP (D, simulated)\n")
-    print("| link | 1.25 BDP packets | 0.1 % | 0.5 % | 1 % | 1.5 % | 1 %, one round only | rate given up at 1 %, at most |")
-    print("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
+    print("| link | 1.25 BDP packets | 0.1 % | 0.5 % | 1 % | 1.5 % | 1 %, one round only |")
+    print("| --- | ---: | ---: | ---: | ---: | ---: | ---: |")
     for link, mbps, rtt, _ in LINKS:
         n = round(1.25 * bdp_bytes(mbps, rtt) / MSS)
         cut = [bbr3_probe_cut(n, p, 2) for p in (1e-3, 5e-3, 1e-2, 1.5e-2)]
         cells = " | ".join(f"{c:.3f}" for c in cut)
-        print(f"| {link} | {n} | {cells} | {bbr3_probe_cut(n, 1e-2, 1):.3f} | {cut[2] * BBR3_HEADROOM:.1%} |")
+        print(f"| {link} | {n} | {cells} | {bbr3_probe_cut(n, 1e-2, 1):.3f} |")
     print("\n## Standing queue with nothing lost, ms (D)\n")
     print("| link | BDP kB | BDP + buffer MB | NewReno | CUBIC | CUBIC after HyStart++ and CSS | s to the buffer's top "
           "| BBRv1 cap | BBRv1 probe | Copa mean · top |")
