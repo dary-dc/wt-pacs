@@ -14,7 +14,9 @@ KIT="$(realpath "$1")" ABI=$2
 SBND=$(ls "$KIT"/series/*.sbnd) BINS="$KIT/bin/$ABI" C="$KIT/cert"
 OUT="$(mkdir -p "${OUT:-$HERE/out}" && cd "${OUT:-$HERE/out}" && pwd)"
 ROUNDS=${ROUNDS:-5} BYTES=${BYTES:-1073741824} ARMS=${ARMS:-wt ws port shared journal} CONGESTION=${CONGESTION:-bbr} CONGESTION_ROUNDS=${CONGESTION_ROUNDS:-0}
-BUDGET_S=${BUDGET_S:-} START=$SECONDS LONGEST=0
+BUDGET_S=${BUDGET_S:-} START=$SECONDS LONGEST=0 RUN=$(date +%s)
+(cd "$KIT" && sha256sum -c --quiet SHA256SUMS)
+openssl x509 -in "$C/cert.pem" -noout -checkend 0 >/dev/null || { echo "the kit's certificate has expired: a new kit" >&2; exit 2; }
 PKG=net.wtpacs.viewershell DIR=/data/local/tmp/link-total-cost RELAY=ws://127.0.0.1:47100/ DEADLINE=900 SEED=20261225
 
 WEBVIEW=$(adb shell dumpsys webviewupdate | grep -m1 -i 'current webview package' | grep -oE '\([a-z][a-z0-9_]*(\.[a-z0-9_]+)+' | head -1 | tr -d '(')
@@ -48,7 +50,7 @@ ended() {
   if ((status)); then echo "stopped ($status): the same command again keeps the visits done and does the rest" >&2; fi
 }
 trap ended EXIT
-adb shell "$STOP; rm -rf $DIR && mkdir -p $DIR"
+adb shell "$STOP; rm -rf $DIR && mkdir -p $DIR && touch $DIR/live-$RUN"
 adb push "$BINS/series-server" "$BINS/loopback-relay" "$SBND" \
   "$C/cert.pem" "$C/key.pem" "$DIR/" >/dev/null
 adb shell "chmod 755 $DIR/series-server $DIR/loopback-relay"
@@ -101,9 +103,10 @@ drops() {
 }
 
 # Each UDP socket's drops on the device whenever they change, every 50 ms: `<inode> <local> <remote> <uid> <drops>`
-# (/proc/net/udp's columns, hex addresses), then `t <epoch ns>` stamped after the read, until $1 exists.
+# (/proc/net/udp's columns, hex addresses), then `t <epoch ns>` stamped after the read, until asked to stop or a later
+# run of this script has begun.
 socket_drops() {
-  adb shell "while [ ! -e $DIR/stop-drops ]; do cat /proc/net/udp /proc/net/udp6; echo t \$(date +%s%N); sleep 0.05; done" |
+  adb shell "while [ -e $DIR/live-$RUN ] && [ ! -e $DIR/stop-drops ]; do cat /proc/net/udp /proc/net/udp6; echo t \$(date +%s%N); sleep 0.05; done" |
     awk '$1 == "t" { print; next } $1 ~ /:$/ && (!($10 in last) || last[$10] != $NF) { last[$10] = $NF; print $10, $2, $3, $8, $NF }'
 }
 
