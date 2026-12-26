@@ -55,6 +55,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | REORDERING-ON-QUINN-REVIEW | 12-26 03:40 | REORDERING-ON-QUINN done | blind, §Reviews; not merged | 12-29 12:00 |
 | LINKS-FROM-RECORDINGS (link shapes for the controller tests from open recordings of 5G, LTE on the move and Wi-Fi) | 12-26 03:40 | LINKS-AND-NEEDS-REVIEW done | `claude/links-from-recordings` from `claude/release-v0`, a draft PR into it; lab and `docs/link-conditions.md` | 12-28 20:00 |
 | LINKS-FROM-RECORDINGS-REVIEW | 12-26 03:40 | LINKS-FROM-RECORDINGS done | blind, §Reviews; not merged | 12-29 12:00 |
+| LINKS-FROM-RECORDINGS-FIX (appended by LINKS-FROM-RECORDINGS-REVIEW, 12-26) | 12-26 04:34 | LINKS-FROM-RECORDINGS-REVIEW done | the page corrected in place and `relay_check.py`'s pass rule on `claude/links-from-recordings`, PR 962, by `docs/queue/LINKS-FROM-RECORDINGS-REVIEW/findings.md` B1, B2, m1, m2 | 12-28 20:00 |
+| LINKS-FROM-RECORDINGS-FIX-REVIEW | 12-26 04:34 | LINKS-FROM-RECORDINGS-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
 | CONTROLLER-CANDIDATE-IN-LAB (the controller for the product after, running on our server under a lab flag) | 12-26 03:40 | CONTROLLER-DECISION-REVIEW done | `claude/controller-candidate` from `claude/release-v0`, a draft PR into it; `lab-levers` only | 12-31 12:00 |
 | CONTROLLER-CANDIDATE-IN-LAB-REVIEW | 12-26 03:40 | CONTROLLER-CANDIDATE-IN-LAB done | blind, §Reviews; not merged | 12-31 20:00 |
 | CONTROLLER-TESTS (the few tests CONTROLLER-DECISION names that need no phone) | 12-26 03:40 | CONTROLLER-DECISION-REVIEW done, LINKS-FROM-RECORDINGS-REVIEW done | `claude/controller-tests` from `claude/release-v0`, lab code and rows, a draft PR into it | 12-30 12:00 |
@@ -10625,6 +10627,25 @@ real loss beside it (a raised threshold finds true loss later: say by how much).
 it cannot say (loss, queue depth). Fetched by a script with a pinned hash, never committed. Choose the least set, at most six, that covers LINKS-AND-NEEDS' behaviours: steady, a sudden fall, a sudden rise, a handover's gap, idle to active. Check that the relay delivers each recording's own rate. If a behaviour has no open recording, write a synthetic one from the cited figures and say so in its name.
 No controller is judged here. Ends with the plain-prose explanation for the owner.
 
+
+### LINKS-FROM-RECORDINGS-FIX (appended by LINKS-FROM-RECORDINGS-REVIEW, 2026-12-26)
+
+*Plan.* From `docs/queue/LINKS-FROM-RECORDINGS-REVIEW/findings.md`. Decided: `docs/transport/evidence/links-from-recordings.md`
+corrected in place (dated, as `docs/adr/disk-access.md` §2) and `lab/link-recordings/relay_check.py` on
+`claude/links-from-recordings` (pulled first), PR 962. B1: the 2× fall's base rate (seconds with no mode or cell change, the
+page's rule) and both directions of a mode change given, computed by a committed script over the 16 driving logs, and the
+headline, the verdict's line and the plain prose restated from them. B2: `pass` made the rule the page states (every 100 ms
+bin within one packet, not `VOID`, the sender at 95 %), tested by a shifted and a half-rate mutant (each failing), the
+existing rows rescored from their own fields with the registered result kept beside the per-bin one (C100 1 of 3), no rerun.
+m1, m2 as written. Simplest form: one condition in `pass`, no new flag; nothing beyond the findings. Checked by: the
+mutants' rows, `scripts/check_links.py`, the comment budget and the line doc's size on the tree merged onto
+`claude/release-v0`; CI's run on the PR read. Nothing timed as a phone's. A session that wrote neither the page (jhZSqyQd)
+nor its review (6M7vAKoM). Ends with the plain-prose explanation for the owner, corrected.
+
+### LINKS-FROM-RECORDINGS-FIX-REVIEW
+
+Blind, §Reviews: B1 recomputed from the logs, B2's mutants redone, m1 and m2 handled, nothing else changed. Ends "ready to
+merge: branch, commit" or fix rows.
 ### CONTROLLER-RELEASE-DEFAULT (appended 2026-12-26)
 
 The first line of CONTROLLER-DECISION, as its review left it, made into the smallest change: the default, its initial window and every setting that was right only under `bbr`; `docs/defaults.md`, `docs/transport/design.md`, the line doc, and any test that pins the old one. `bbr` stays selectable unless the decision says to remove it. The PR's first lines say what a reader and an operator see change, what gets worse, and how to go back
