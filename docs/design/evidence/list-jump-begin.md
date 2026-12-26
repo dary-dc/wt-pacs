@@ -88,3 +88,21 @@ it one way later (77–81 ms): **neither the page nor the way up holds it**. The
   its own: it is what the list replaces.
 * **LR (the list):** the walk is in the bound's wait, holding the want it has read until the *old* want's unsent bytes
   fall under cwnd: 9–197 ms after the read. **That is a defect of the lab's bound**, repaired in §3.
+
+## 3 · The repair: a message ends the bound's wait
+
+*The repair* (`server.rs` `steps`): a message arriving during the bound's wait goes to the planner at once, so the
+frame it asks for is begun over the bound; only the sleep loops back to the bound. It removes the `continue` that sent
+the message back to wait; it adds no flag. The bound exists so that a new want's head is not queued behind begun bytes:
+holding the head itself, until the old want's bytes drain, defeated it. At most one frame a message is begun over the
+bound. The test that said a want waits for the bound (`a_want_arriving_while_the_bound_holds_is_begun_at_once`) now
+says its head is begun at once; with the `continue` restored it fails ("the new want's head waited for the bound").
+
+*Predictions, pushed before the run* (theory, from §2): LR's head is begun ≤ 3 ms after the read in at least 7 of 8
+visits at r150 (from 9–197 ms), so its begin falls by about §2's 100 ms median; once begun it is sent as before (ranked
+first, nothing sent ahead of it). The jump's wait falls by about as much, inside an interval that loss recovery widens
+(§2 of `list-small-jump.md`): not a test of the repair. r40: the begin is near one way already, no change. The steps
+back and the fill do not move. *Refuted* if the head's begin is not within 3 ms of the read in at least 7 of 8 visits
+at r150, or frames are sent ahead of it, or the steps back's median or the fill grow by more than 10 %. *Run:*
+LR-before (the binary of `09773e50f`, the stamps without the repair) and LR (this tree) at r150, 8 rounds, and at r40,
+6 rounds, interleaved, the rig under `taskset -c 0-2`; rows `jump-begin-repair.jsonl`.

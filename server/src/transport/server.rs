@@ -594,7 +594,7 @@ async fn steps<P: FramePipeline>(pipeline: &mut P, asks: &mut mpsc::Receiver<Com
     #[cfg(feature = "lab-levers")]
     let mut bound_held = false;
     loop {
-        // Waited out before the planner chooses, so an ask arriving meanwhile decides the next frame.
+        // A message arriving meanwhile ends the wait: docs/design/evidence/list-jump-begin.md §3.
         #[cfg(feature = "lab-levers")]
         if let Some(wait) = pipeline.begin_after() {
             if !bound_held {
@@ -603,9 +603,8 @@ async fn steps<P: FramePipeline>(pipeline: &mut P, asks: &mut mpsc::Receiver<Com
             }
             tokio::select! {
                 Some(ask) = asks.recv() => plan.push(ask),
-                () = tokio::time::sleep(wait) => {}
+                () = tokio::time::sleep(wait) => continue,
             }
-            continue;
         }
         #[cfg(feature = "lab-levers")]
         if std::mem::take(&mut bound_held) {
@@ -814,14 +813,15 @@ mod tests {
         }
     }
 
-    /// Under `--begin-under-cwnd` the loop waits before the planner chooses: a want arriving while the bound holds
-    /// decides the next frame begun, and nothing the old want named is begun meanwhile.
+    /// Under `--begin-under-cwnd` a want arriving while the bound holds ends the wait: its head is begun at once, not
+    /// when the old want's bytes drain, and nothing the old want named is begun meanwhile.
     #[cfg(feature = "lab-levers")]
     #[tokio::test]
-    async fn a_want_arriving_while_the_bound_holds_decides_the_next_frame() {
+    async fn a_want_arriving_while_the_bound_holds_is_begun_at_once() {
         struct Held {
             store: Arc<FrameStore>,
             seen: Vec<u32>,
+            at: Vec<std::time::Instant>,
             last: Option<std::time::Instant>,
         }
         impl FramePipeline for Held {
@@ -830,6 +830,7 @@ mod tests {
             }
             async fn read(&mut self, frame: u32, _next: &Next) -> Result<bytes::Bytes> {
                 self.seen.push(frame);
+                self.at.push(std::time::Instant::now());
                 self.last = Some(std::time::Instant::now());
                 Ok(bytes::Bytes::new())
             }
@@ -846,7 +847,7 @@ mod tests {
         }
         let fx = Fixture::new(10);
         let store = Arc::new(FrameStore::open(&fx.series).expect("open store"));
-        let mut held = Held { store, seen: Vec::new(), last: None };
+        let mut held = Held { store, seen: Vec::new(), at: Vec::new(), last: None };
         let (tx, mut rx) = mpsc::channel(ASKS_AHEAD);
         tx.try_send(Command::Want(vec![[0, 3]])).expect("queue the first want");
         tokio::spawn(async move {
@@ -855,7 +856,8 @@ mod tests {
         });
         let plan = Planner::new(held.store.frame_count());
         drive(&mut held, &mut rx, plan).await.expect("drive");
-        assert_eq!(held.seen, vec![0, 9], "a frame was begun while the bound held, or chosen before it was waited out");
+        assert_eq!(held.seen, vec![0, 9], "a frame the old want named was begun, or the new want's head was not");
+        assert!(held.at[1] - held.at[0] < Duration::from_millis(150), "the new want's head waited for the bound");
     }
 
     /// A client's `frame_error` is ignored: the reader goes on and the loop is handed nothing.
