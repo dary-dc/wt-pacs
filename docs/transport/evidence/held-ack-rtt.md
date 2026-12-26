@@ -117,7 +117,7 @@ time. Rows: [`held-ack-rtt/both-51970457378/`](held-ack-rtt/both-51970457378/) a
 Patched − unpatched by round: the move **−425 ms** median (−1 089 to −359), 6 of 6 shorter; the reconnect −11 ms
 (−54 to +45), a tie.
 
-**`silent`** (24 tries a server, none void; 7 failed, below):
+**`silent`** (12 tries a server, none void; 7 of the 24 failed, below):
 
 * In two rounds (1 and 3) Android took Wi-Fi off about 12 s into the drop and the move arm moved to cellular on both
   servers. Its first packet acked what the server sent before the cut, with 11.9–12.9 s of ACK delay. The unpatched
