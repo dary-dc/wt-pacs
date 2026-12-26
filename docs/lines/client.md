@@ -53,7 +53,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
 | PR | what |
 | --- | --- |
-| #979 | what is owed never failed by the re-dials; review owed |
+| #979 | what is owed never failed by the re-dials; 12-26 rig clauses fixed; review owed |
 | #822 | a dial's run issued once; review owed |
 | #808 | cine's paints kept only for a lab; review owed |
 | #774 | the next run once a run's frames land; rerun 12-23, review owed |
