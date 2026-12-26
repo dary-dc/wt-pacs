@@ -45,21 +45,25 @@ final class ShellViewController: CAPBridgeViewController {
     monitor.pathUpdateHandler = { [self] path in
       if started { return relay_network_changed(networkName(path)) }
       started = true
-      guard open(network: networkName(path)) else { return }
-      super.viewDidLoad()
-      let page = lab?.page ?? "/client/viewer/index.html"
-      // Capacitor holds the navigation delegate, so the lab hears of the page's load from its isLoading.
-      loading = webView?.observe(\.isLoading) { [self] view, _ in
-        guard !view.isLoading, view.url?.path == "/client/viewer/index.html" else { return }
-        lab?.webView(view, didFinish: nil)
-        view.evaluateJavaScript("JSON.stringify({origin: location.origin, secure: isSecureContext})") { value, _ in
-          let row = try? JSONSerialization.data(withJSONObject: ["page": value ?? NSNull()])
-          try? row?.write(to: documents.appendingPathComponent("origin.json"))
-        }
-      }
-      webView?.load(URLRequest(url: URL(string: "capacitor://localhost" + page)!))
+      if open(network: networkName(path)) { load() }
     }
     monitor.start(queue: .main)
+  }
+
+  /// Capacitor's own viewDidLoad loads its start page, and the page follows it.
+  func load() {
+    super.viewDidLoad()
+    let page = lab?.page ?? "/client/viewer/index.html"
+    // Capacitor holds the navigation delegate, so the lab hears of the page's load from its isLoading.
+    loading = webView?.observe(\.isLoading) { [lab] view, _ in
+      guard !view.isLoading, view.url?.path == "/client/viewer/index.html" else { return }
+      lab?.webView(view, didFinish: nil)
+      view.evaluateJavaScript("JSON.stringify({origin: location.origin, secure: isSecureContext})") { value, _ in
+        let row = try? JSONSerialization.data(withJSONObject: ["page": value ?? NSNull()])
+        try? row?.write(to: documents.appendingPathComponent("origin.json"))
+      }
+    }
+    webView?.load(URLRequest(url: URL(string: "capacitor://localhost" + page)!))
   }
 
   func open(network: UInt64) -> Bool {

@@ -128,7 +128,7 @@ PY
 }
 
 row() {
-  printf '{"arm": "%s", "round": %s, "visit": "%s", "result": %s, "origin": %s, "relay_log": %s}\n' "$ARM" "$1" "$2" "$3" "$(file origin.json | grep . || echo null)" \
+  printf '{"arm": "%s", "round": %s, "visit": "%s", "result": %s, "origin": %s, "relay_log": %s}\n' "$ARM" "$1" "$2" "$3" "$(file origin.json | grep '^{' || echo null)" \
     "$(file relay.log | tail -40 | python3 -I -c 'import json, sys; print(json.dumps(sys.stdin.read().splitlines()))')" >> "$OUT/rows.jsonl"
   echo "$ARM round $1 $2: $(head -c 240 <<<"$3")"
 }
