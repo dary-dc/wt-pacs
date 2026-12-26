@@ -103,6 +103,49 @@ network up, and no iPhone.
   session per page dial and tells the page its `close`. Any reconnect is the page's, so the defect cannot occur in it.
   Its dead old session lasts until quinn's idle timeout unless the page closes it.
 
-## 6 · Results
+## 6 · Results, 2026-12-26 (measured)
 
-*(none yet: the cell runs after this page is pushed)*
+Run by the session that wrote §4 (no other at hand), as registered: the protocol was pushed at `659a94330`, then run
+51867649904 at `093af25fa` made 5 counted rounds, 20 visits, 0 `void`. **Fixtures**: one GitHub `ubuntu-24.04` runner
+with KVM; the Android 16 emulator (`sdk_gphone64_x86_64`, `BE2A.250530.026.F3`, API 36); wlan0 and eth0 (cellular)
+up, `mobile_data_always_on` 1; `series-server --raw-quic` (BBR) and `switch-client` at `093af25fa`; `dbts_b1`
+frames 0–15; the loopback at 20 Mbit/s. Rows: [`reconnect-after-a-loss/run-51867649904-093af25fa/`](reconnect-after-a-loss/run-51867649904-093af25fa/)
+(`visits-counted.jsonl`, and `read-counted.jsonl` and `summary.md` from §12's `summary.py`, which can recompute them).
+The pcaps and logcat are left in the run's artifact.
+
+**Checks.**
+
+1. Holds, 5 of 5: each `NQR` `change` row comes 0.02–0.72 ms before wlan0's address message, and each still logs
+   `keep conn=0 frames=[8]`. This is §12.6's case.
+2. Holds: every frame of every visit is whole at its length.
+3. Holds: no `conn=0` timed out. In each switch the client sent `fill 8` on `conn=1` once the new connection opened,
+   5–23 ms after the change. It closed `conn=0` 0.89–0.93 s after the change, once frame 8 was whole on the new one,
+   and every run ended `done`.
+
+| arm | plain F, median s | switch: carried · recovered · failed | A, median (range) s | G at the switch, median s | the wire |
+| --- | --- | --- | --- | --- | --- |
+| NQM (migrate) | 14.41 | 5 · 0 · 0 | 0.08 (0.05 to 0.13) | 0.99 | moved 5 |
+| NQR (reconnect, this fix) | 14.41 | 0 · 5 · 0 | **0.14 (0.14 to 0.19)** | 1.05 | re-dialled 5 |
+
+**By the rule: it holds.** Every `NQR` switch ended whole with A ≤ 0.19 s, well under 1.46 s, against 23.85 s before
+the fix (§12.6). B3 may run `D1` on this commit. A came in under the 0.3 s predicted. The part of frame 8 received
+before the change was 207–224 kB, 0.08–0.09 s at 20 Mbit/s (derived), less than the 142–198 ms guessed from §12's
+timing. Beside the migration, the reconnect cost 0.06 s more at the median (measured, interleaved on one runner). On
+this rig the move's edge is that part of a frame, and the dial.
+
+**Bytes at a loss** (measured): an `NQR` switch received 35.29–35.30 MB over UDP against 35.07 MB for a plain fill.
+The old connection's part of frame 8, sent again whole, comes to **1.006× the bytes for each byte needed**. When Wi-Fi
+merely appears the old path lives and finishes frame 8 too, so the cost is §3's derived bound, one frame: 1.06× at this
+switch point. That case is not run here. The Wi-Fi-appears cells of `first-version-trial.md` would show it.
+
+**Scope.** Wi-Fi lost with cellular up, on an emulator with one shared bottleneck. Not covered: a phone's time, its
+radio, Wi-Fi's return, a pace, and iOS.
+
+**For the owner, in plain words.** When Wi-Fi dropped on an Android emulator, our reconnecting client was sometimes
+fooled. Android removes Wi-Fi's route a moment before its address, so the client took the loss for Wi-Fi appearing. It
+left the frame it was downloading on the dead connection, and that frame came only after a 30-second timeout. The
+fix: once the new connection is up, the client asks it again for everything still missing, whatever it thinks
+happened, and drops the old one when the frame arrives. On the emulator the download then finished 0.14 s later than
+without a switch, against 24 s before, and only 0.06 s behind our connection-moving variant. The price is a part of one
+frame downloaded twice, about half a percent here. When Wi-Fi merely appears it is at most one frame, about 6%, and
+that frame no longer overlaps the next one. The phone sitting's native arm can now run on this build.
