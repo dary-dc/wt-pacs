@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 18:09 UTC
-heartbeat: 2026-12-26 22:48 UTC
+heartbeat: 2026-12-26 23:28 UTC
 by: xJMMR4KS
-outputs: claude/react-native-runs-the-page, f2cc3cdbe, PR 1011
+outputs: claude/react-native-runs-the-page, 7ed60a31b, PR 1011
 
 ## Plan
 
@@ -20,6 +20,7 @@ The brief's plan, made concrete (2026-12-26 18:40 UTC):
 
 ## Resume
 
+2026-12-26 23:28 UTC: Counted run 52020444626 (334706678): all seven checks hold on Android and iOS, every mutant fails; rows committed; §11 Results pushed 7ed60a31b. Waste found: each frame delivered ~4x (redial after idle timeout asks the stale want): NATIVE-REDIAL-ASKS-OWED-FIX + review appended (47e3c2a7d); trial core fixed e0e8a17df, its run 52024681096 going. Next: that run's deliveries into §11, line doc, PR 1011 body, line-doc size check, done.
 2026-12-26 22:48 UTC: First full Android run (52015946694, 06cd5cf79, rows committed): C1 runtime, C2, C3, C4, C6 hold with their mutants failing; C5 2/56 because the check compared with Rust's current frame, which redelivery replaces: 334706678 checks the lent buffer and counts deliveries. Next: the run on 334706678 (both systems), then Results.
 2026-12-26 22:33 UTC: iOS (run 52015946694 on 06cd5cf79): the counted run reached its hold; C2 seen: the app's UDP port 53872 is the source of the packets to the server; the round then stopped on the mutant's process lookup, fixed efbb5e343. Android of 52015946694 still in its rounds. Next: both.
 2026-12-26 22:09 UTC: With react-native-webgpu 0.30.0 the app reaches adapter, device, context and the worker runtime (Nitro object usable there); it then aborted: Bundle Mode does not forward a worklet's relative imports unless its path is listed (importForwarding.relativePaths), fixed 06cd5cf79. Next: its run.
