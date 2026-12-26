@@ -1,0 +1,88 @@
+diff --git a/lab/switch-client/src/run.rs b/lab/switch-client/src/run.rs
+index 5c4786d2c..630c26274 100644
+--- a/lab/switch-client/src/run.rs
++++ b/lab/switch-client/src/run.rs
+@@ -529,6 +529,7 @@ mod tests {
+         Force,
+         Appears,
+         AppearsLost,
++        AppearsDark,
+         Netlink,
+         Dark(Duration),
+         Slow,
+@@ -544,12 +545,44 @@ mod tests {
+ 
+     /// The client run with `flags` against a loopback server of `count` frames of `len` bytes, doing `then` once
+     /// the first frame is whole; the rows in the order written. The run must end `Ok` within 20 s.
++    async fn held_relay(server: SocketAddr, hold: Duration, lost: Arc<AtomicBool>) -> SocketAddr {
++        let near = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap());
++        let addr = near.local_addr().unwrap();
++        tokio::spawn(async move {
++            let mut ups: Vec<(SocketAddr, Arc<tokio::net::UdpSocket>, Instant)> = Vec::new();
++            let mut buf = vec![0u8; 1 << 16];
++            while let Ok((n, from)) = near.recv_from(&mut buf).await {
++                if !ups.iter().any(|(c, ..)| *c == from) {
++                    let far = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap());
++                    far.connect(server).await.unwrap();
++                    let (down, near, first, lost) = (far.clone(), near.clone(), ups.is_empty(), lost.clone());
++                    tokio::spawn(async move {
++                        let mut buf = vec![0u8; 1 << 16];
++                        loop {
++                            if let (Ok(n), false) = (down.recv(&mut buf).await, first && lost.load(Ordering::Relaxed)) {
++                                let _ = near.send_to(&buf[..n], from).await;
++                            }
++                        }
++                    });
++                    ups.push((from, far, Instant::now()));
++                }
++                let (i, (_, far, first)) = ups.iter().enumerate().find(|(_, (c, ..))| *c == from).unwrap();
++                let lost = i == 0 && lost.load(Ordering::Relaxed);
++                if !lost && (i == 0 || first.elapsed() >= hold) {
++                    let _ = far.send(&buf[..n]).await;
++                }
++            }
++        });
++        addr
++    }
++
+     async fn rows_of(count: u32, len: usize, flags: &[&str], then: Then) -> Vec<Row> {
+         let (server, cert_sha256) = serve(count, len).await;
+         let dark = Arc::new(AtomicBool::new(false));
+         let dialled = match then {
+             Then::Dark(_) => relay(server, dark.clone(), false).await,
+             Then::Slow => relay(server, dark.clone(), true).await,
++            Then::AppearsDark => held_relay(server, Duration::ZERO, dark.clone()).await,
+             _ => server,
+         };
+         let url = format!("https://{dialled}/");
+@@ -572,6 +605,13 @@ mod tests {
+                 }
+                 Then::Force => signals.send(Signal::Force(Instant::now())).unwrap(),
+                 Then::Appears => signals.send(Signal::Appears(Instant::now())).unwrap(),
++                Then::AppearsDark => {
++                    while !String::from_utf8_lossy(&seen.0.lock().unwrap()).contains("\tfirst_byte\t1\t") {
++                        tokio::time::sleep(Duration::from_millis(1)).await;
++                    }
++                    dark.store(true, Ordering::Relaxed);
++                    signals.send(Signal::Appears(Instant::now())).unwrap();
++                }
+                 Then::AppearsLost => {
+                     while !String::from_utf8_lossy(&seen.0.lock().unwrap()).contains("\tfirst_byte\t1\t") {
+                         tokio::time::sleep(Duration::from_millis(1)).await;
+@@ -669,6 +709,16 @@ mod tests {
+         }
+     }
+ 
++    /// Review cross-check: the old path dark at a make-before-break with no loss word after it.
++    #[tokio::test]
++    async fn review_dark_old_path_without_a_loss_word() {
++        let flags = ["--ask", "fill", "--frames", "0-7", "--pace-ms", "1", "--mode", "reconnect"];
++        let rows = rows_of(8, 8 << 20, &flags, Then::AppearsDark).await;
++        for r in rows.iter().filter(|r| !matches!(r.event.as_str(), "first_byte" | "last_byte")) { eprintln!("{} {} {:?} {}", r.t, r.event, r.frame, r.note); }
++        assert_eq!(count(&rows, "last_byte", ""), 8);
++        assert!(rows.last().unwrap().t < 10_000_000, "ended at {} us", rows.last().unwrap().t);
++    }
++
+     /// A loss read just after a make-before-break (Wi-Fi's routes gone, its address still listed) keeps no frame on
+     /// the old connection: it closes at the loss, each frame it kept and had not finished is asked on the new one,
+     /// and the fill ends whole well inside quinn's 30 s idle timeout.
