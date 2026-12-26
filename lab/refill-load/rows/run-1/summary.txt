@@ -1,0 +1,12 @@
+common  n=1    idle today 0.057 bound 0.055 delta -0.001 (0/3 rounds) | dry begins bound 0.00 today 0.00 | goodput today 18.9 Mbit/s | cpu 0.03 | errors 0
+common  n=8    idle today 0.059 bound 0.058 delta -0.000 (0/3 rounds) | dry begins bound 0.00 today 0.00 | goodput today 18.8 Mbit/s | cpu 0.18 | errors 0
+nearby  n=1    idle today 0.053 bound 0.053 delta +0.000 (0/3 rounds) | dry begins bound 0.00 today 0.00 | goodput today 189.4 Mbit/s | cpu 0.17 | errors 0
+nearby  n=2    idle today 0.052 bound 0.056 delta +0.003 (0/3 rounds) | dry begins bound 0.00 today 0.00 | goodput today 189.6 Mbit/s | cpu 0.43 | errors 0
+nearby  n=4    idle today 0.052 bound 0.052 delta +0.000 (0/3 rounds) | dry begins bound 0.00 today 0.00 | goodput today 189.7 Mbit/s | cpu 0.93 | errors 0
+nearby  n=8    idle today 0.053 bound 0.053 delta +0.000 (0/3 rounds) | dry begins bound 0.01 today 0.00 | goodput today 189.4 Mbit/s | cpu 1.65 | errors 0
+nearby  n=16   idle today 0.354 bound 0.355 delta +0.002 (0/3 rounds) | dry begins bound 0.00 today 0.00 | goodput today 129.1 Mbit/s | cpu 1.83 | errors 0 | PAST THE EDGE
+void: common n=32, 4 visits with a failed session
+void: common n=64, 6 visits with a failed session
+void: common n=128, 6 visits with a failed session
+edge: {'nearby': 16}
+answer: not needed below the host's edge

@@ -1,0 +1,6 @@
+4
+CPU(s):                                  4
+Model name:                              AMD EPYC 9V45 96-Core Processor
+7.0.0-1020-azure
+               total        used        free      shared  buff/cache   available
+Mem:           15983         990       12027          44        3348       14993

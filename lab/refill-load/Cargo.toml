@@ -1,0 +1,14 @@
+[package]
+name = "refill-load"
+version = "0.1.0"
+edition = "2021"
+description = "N raw-QUIC sessions, each one fill, each from its own port; one row per session of when its bytes came. README.md"
+
+[dependencies]
+anyhow = { workspace = true }
+clap = { version = "4", features = ["derive"] }
+fod = { path = "../../common/fod" }
+frame-envelope = { path = "../../common/frame-envelope" }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+wtransport = { version = "0.7", default-features = false, features = ["quinn", "ring"] }
