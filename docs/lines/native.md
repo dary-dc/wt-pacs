@@ -20,6 +20,8 @@ measurement.
 ## In flight
 
 Finished entries leave this file; the longer 12-22 text: `git show f09556301:docs/lines/native.md`.
+* **The probe's page as a lab-host job** (12-26, `lab/host/probe-page.sh`, [`../design/lab-host.md`](../design/lab-host.md) §5): W3's typed URL
+  served on TCP 4434 with the deploy up; draft PR into the release, review owed; not yet run on the host.
 * **What the app routes need not carry** (12-25, [`../lab-only-in-the-product.md`](../lab-only-in-the-product.md)): no product frame
   decodes on several threads; the iOS page's threads work recommended dropped; draft PR into the release, review owed.
 * **Merged 2026-12-24:** the cases only a reconnect serves (#821, [`../native/evidence/reconnect-only-cases.md`](../native/evidence/reconnect-only-cases.md);
