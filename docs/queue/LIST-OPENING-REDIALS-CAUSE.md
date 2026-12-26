@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 18:36 UTC
-heartbeat: 2026-12-26 22:25 UTC
+heartbeat: 2026-12-26 22:31 UTC
 by: fqS4jncs
-outputs: claude/list-opening-redials ee72bcbd3
+outputs: claude/list-opening-redials, e427eb683, PR 1038
 
 ## Resume
 
@@ -20,3 +20,14 @@ outputs: claude/list-opening-redials ee72bcbd3
 2026-12-26 18:36 UTC: claimed. Next: the brief.
 
 ## Result
+
+Cause found and repaired (measured, docs/design/evidence/list-opening-redials.md on claude/list-opening-redials, draft PR 1038 into claude/list-bounded).
+Cause: the 200 that the browser's `ready` waits for sat at quinn's priority 0 on the CONNECT stream, behind the opening's frames ranked above 0 (L's walk at the asks' rank, R's and LR's --rank-by-want); quinn sends the highest priority first, so in the visits where the first frame was queued before the 200 left, the 200 waited behind up to 17 MB, past the page's 5 s deadline. Shown by quinn's STREAM trace (rows/redial-trace*.jsonl, -sessions.txt). The server's order, not the rig or the list's message.
+Repair: patches/wtransport-0.7.2-response-first.patch sets the CONNECT stream to i32::MAX before the 200 (3 lines, no lever, no media rank changed).
+Run, pre-registered at ee72bcbd3, cell JUMP, r40 and r150: second dials 0 of 159 with the repair (W 60 a link, the proposal's bar; R 39), 19 of 79 on the binary without it, at both links; first picture with the repair within 1.4 % / 1.7 % of A4's. Set 1 has 159 of 160 visits (one cut by the job limit, named).
+Corrected in place: list-with-a-bound.md §8 (r150 is not spared: 7 of 39 there without the repair; why the earlier rows had none at r150 is not shown).
+Test: under_ranked_frames_the_session_is_answered_first passes 5 of 5, fails at its first dial without the patch.
+Shipped server: no path found by reading (opening fill at or under 0, asks only after ready); the patch is in its build at no cost. No fix row appended.
+Limits: one 4-core container, userspace relay at 20 Mbit/s without loss, headless Chromium, dbts_b1's 2 MB frames; a lost 200 argued, not run; no time is a phone's.
+Gate: not whole here: the product part needs wasm-pack (absent); the lab part stops at lab/disk-access-bench/arms/*.patch, failing on the base aedff3378 too. By hand: comment budget, the patch check, series-server tests default, lab-levers, telemetry: all pass (docs/queue/LIST-OPENING-REDIALS-CAUSE/). CI did not run.
+For the owner: loss 1 of the list proposal is repaired, and LIST-PROPOSAL §4 item 1 can say so once LIST-OPENING-REDIALS-CAUSE-REVIEW agrees. In plain words: when a study opens, the browser waits for a short "connected" reply before anything else; the new ordering sent images ahead of that reply, so about one opening in four waited behind 17 MB of images, gave up after 5 s and connected again (first image at 8 to 12 s instead of 2 to 5). The reply now always goes first; with it no opening connected twice in 159.
