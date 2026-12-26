@@ -1,0 +1,582 @@
+235064|RESOLVED FIXED|2022-01-11|ANGLE|[WPE] Enable WebGL ANGLE support|short_desc:WebGL
+235120|RESOLVED DUPLICATE|2022-01-12|ANGLE|[GTK][WPE] Make WebGL2 work for both ports|short_desc:WebGL
+235178|RESOLVED FIXED|2022-01-13|ANGLE|Remove the code inside USE(OPENGL) && ENABLE(WEBGL2)|short_desc:WebGL
+235233|RESOLVED FIXED|2022-01-14|WebGL|Implement WebGL GPU buffer texture upload path for Cocoa getUserMedia camera streams|longdesc:RemoteGraphicsContextGL,short_desc:WebGL
+235350|RESOLVED INVALID|2022-01-19|WebGL|WebGL texture upload of ImageBitmap does not respect UNPACK_FLIP_Y_WEBGL|short_desc:WebGL
+235420|RESOLVED FIXED|2022-01-20|Compositing|Position:fixed layers shouldn't allocate a backing buffer if all children are offscreen|short_desc:offscreen
+235449|RESOLVED FIXED|2022-01-21|New Bugs|REGRESSION(r282320): [Cocoa] User-installed fonts don't work in the GPU Process (in WKWebView)|short_desc:stall
+235478|NEW |2022-01-22|WebGL|WebGL enabling Blend causes high performance drop|short_desc:WebGL
+235515|NEW |2022-01-24|WebGL|Browser hangs with basic webgl usage such as showing pixi.js examples|short_desc:hang,short_desc:WebGL
+235600|RESOLVED FIXED|2022-01-25|WebGL|Capturing WebGL canvas through peer connection shows the image flipped|longdesc:prepareForDisplay,longdesc:RemoteGraphicsContextGL,short_desc:WebGL
+235626|RESOLVED DUPLICATE|2022-01-26|ANGLE|[WPE][GTK] Feature Request: WebGL2 Support|short_desc:WebGL
+235889|RESOLVED FIXED|2022-01-31|WebGL|Fix GPUP WebGL generator script wrt uninitialised sized span|short_desc:WebGL
+236099|RESOLVED FIXED|2022-02-03|Media|Introduce a RemoteMediaSampleProxy to represent captured video frames used in Media Streams and present in GPUP|longdesc:RemoteGraphicsContextGL
+236140|NEW |2022-02-04|Media|MediaPlayerPrivateMediaStreamAVFObjC needs the GPUP context to create GPUP ImageBuffers|longdesc:RemoteGraphicsContextGL
+236288|RESOLVED FIXED|2022-02-08|New Bugs|GPUP WebGL RELEASE_LOGs errorneously for unhandled messages|longdesc:RemoteGraphicsContextGL,short_desc:WebGL
+236290|RESOLVED FIXED|2022-02-08|ANGLE|[GTK][WPE] Fallback path for WebGL rendering with ANGLE is incorrectly scheduling on the compositor thread|short_desc:WebGL
+236382|RESOLVED FIXED|2022-02-09|WebGL|Turn WebGL in GPU Process on by default on iOS|short_desc:WebGL
+236487|RESOLVED FIXED|2022-02-11|WebGL|WebGL context should use discrete gpu if the context is created when the window is on external monitor, ANGLE Metal backend|short_desc:WebGL
+236496|RESOLVED CONFIGURATION CHANGED|2022-02-11|WebGL|Stream captured WebGL to Context2d or other WebGL texture upload not implemented in GPUP|short_desc:WebGL
+236505|RESOLVED FIXED|2022-02-11|WebGL|WebGL GPUP OpenGL context is not used even if WebGL via Metal is deselected|short_desc:WebGL
+236635|NEW |2022-02-15|ANGLE|[GTK][WPE] Implement dmabuf path for GStreamer texture sharing with WebGL/ANGLE|short_desc:WebGL
+236648|RESOLVED FIXED|2022-02-15|WebCore Misc.|Allow exposed WebGL and WebAudio interfaces to be controlled via a setting|short_desc:WebGL
+236757|RESOLVED FIXED|2022-02-17|New Bugs|REGRESSION(r289949): Breaks WPE builds with -DUSE_ANGLE_WEBGL=ON|short_desc:WebGL
+236878|RESOLVED FIXED|2022-02-19|WebGL|REGRESSION(r290175): ASSERTION FAILED: platformSample.type == PlatformSample::CMSampleBufferType while running webgl tests|short_desc:WebGL
+236962|RESOLVED FIXED|2022-02-21|WebKitGTK|[GTK][WPE] ANGLE: make USE_ANGLE_WEBGL build option public|short_desc:WebGL
+236964|RESOLVED DUPLICATE|2022-02-21|WebGL|WebGL GPUP fails to limit the context count|short_desc:WebGL
+236972|NEW |2022-02-21|Media|Add testing (and support if needed) for painting WebRTC VP8 stream on WebGL canvas in case WebGL is done in GPUProcess|short_desc:WebGL
+237113|RESOLVED FIXED|2022-02-23|WebGL|REGRESSION (iOS 15.4 beta) - WebGL yields incorrect results when using preserveDrawingBuffer on iOS 15.4 Beta|short_desc:WebGL
+237133|RESOLVED FIXED|2022-02-24|ANGLE|[GTK] WebGL ANGLE backend is broken after r290138|short_desc:WebGL
+237230|RESOLVED DUPLICATE|2022-02-25|WebGL|REGRESSION (iOS 15.4 beta) - WebGL race condition between clearing depth buffer and switching framebuffers|short_desc:WebGL
+237460|RESOLVED FIXED|2022-03-04|WebGL|[WinCairo] GraphicsContextGL should have one more output texture for double buffering WebGL|short_desc:WebGL
+237463|NEW |2022-03-04|WebGL|WebGL game tankionline.com/play doesn't seem to work|short_desc:WebGL
+237464|RESOLVED FIXED|2022-03-04|WebGL|Iteration to search for least active WebGLRenderingContextBase could use min_element|short_desc:WebGL
+237597|NEW |2022-03-08|WebGL|WebGL context should use discrete gpu if the context is created when the window is on external monitor, ANGLE OpenGL backend|short_desc:WebGL
+237666|RESOLVED FIXED|2022-03-09|WebKit Process Model|Update feature flags for WebGL|short_desc:WebGL
+237700|RESOLVED FIXED|2022-03-10|New Bugs|Disable WebGL and DOM GPU process when some dependencies are unavailable|short_desc:WebGL
+237906|RESOLVED FIXED|2022-03-15|WebGL|After 15.4, WebGL renders to offscreen buffer, then back to on-screen, are super broken (strobing, flashing, wrong textures)|short_desc:offscreen,short_desc:WebGL
+237998|RESOLVED FIXED|2022-03-17|WebGPU|[WebGPU] Mark unchanging class members as const|short_desc:hang
+238022|RESOLVED FIXED|2022-03-17|WebGL|WebGl incorrect rendering on 15.4 using Playcanvas|short_desc:WebGL
+238058|RESOLVED FIXED|2022-03-17|Platform|libANGLE-shared.dylib, libwebrtc.dylib & WebGPU install names are prefixed with the system content path|short_desc:stall
+238066|RESOLVED FIXED|2022-03-18|Layout and Rendering|[GPU Process] [GraphicsContextState 2/] Make GraphicsContextState keep track of changes till they are applied|short_desc:hang
+238135|RESOLVED CONFIGURATION CHANGED|2022-03-21|WebGL|REGRESSION (Safari 15.4): WebGL canvas suddenly turns black|short_desc:WebGL
+238239|RESOLVED FIXED|2022-03-22|WebGL|REGRESSION (r287807): WEBGL_multi_draw validation rejecting valid arguments|short_desc:WebGL
+238280|RESOLVED FIXED|2022-03-23|WebGL|REGRESSION? (248052@main): ASSERTION FAILED: didContain in WebCore::removeActiveContext(WebCore::WebGLRenderingContextBase &)|short_desc:WebGL
+238298|RESOLVED FIXED|2022-03-23|Layout and Rendering|[GPU Process] RemoteRenderingBackend::stopListeningForIPC() should not change the RemoteResourceCache on the main thread|short_desc:hang
+238328|NEW |2022-03-24|WebGL|WebGL2 occlusion query works only with early depth test|short_desc:WebGL
+238606|RESOLVED FIXED|2022-03-31|WebGL|Webgl Metal Backend Shader compilation bug|short_desc:WebGL
+238835|RESOLVED FIXED|2022-04-05|WebGL|Stop using the shared IOSurfacePool for WebGL|short_desc:WebGL
+239015|RESOLVED FIXED|2022-04-08|WebGL|REGRESSION (Safari 15.4) Performance regression after uploading WebGL buffers|short_desc:WebGL
+239154|RESOLVED FIXED|2022-04-12|WebGL|[CoreIPC][WebGL] Heap Buffer Overflow from CoreIPC WebGL MultiDraw* due to discarded firsts/counts length in favour of attacker controlled drawcount|longdesc:RemoteGraphicsContextGL,short_desc:WebGL
+239317|RESOLVED FIXED|2022-04-14|New Bugs|Replace PaintCompositedResultsToMediaSample with PaintCompositedResultsToVideoFrame in generate-gpup-webgl|short_desc:WebGL
+239330|RESOLVED FIXED|2022-04-14|New Bugs|[GTK][WPE] Make the ENABLE_GPU_PROCESS CMake option depend on USE_ANGLE_WEBGL|short_desc:WebGL
+239348|RESOLVED FIXED|2022-04-14|New Bugs|[GTK][WPE][GPUProcess] Add RemoteGraphicsContextGLGBM, RemoteGraphicsContextGLProxyGBM|longdesc:RemoteGraphicsContextGL
+239586|RESOLVED FIXED|2022-04-21|Web Inspector|Web Inspector: [WebGL] GLenums don't display for bufferSubData and other commands.|short_desc:WebGL
+239799|RESOLVED FIXED|2022-04-27|Layout and Rendering|Avoid sending a flush IPC to the GPU process when destroying a RemoteImageBuffer|longdesc:FlushContext
+239819|RESOLVED FIXED|2022-04-27|WebGPU|WebGPU doesn't create a symlink to the system content path in installhdrs|short_desc:stall
+239896|NEW |2022-04-29|WebGL|Safari Tab freezes when creating too many webgl render calls without flushing|short_desc:freeze,short_desc:WebGL
+239905|RESOLVED FIXED|2022-04-29|WebKit2|Connecting to GPU process may hang if UI process sends sync message simultaneously|short_desc:hang
+240919|RESOLVED WORKSFORME|2022-05-25|ANGLE|Material issues on Mac/iOS with WebGL via Metal|short_desc:WebGL
+240975|RESOLVED CONFIGURATION CHANGED|2022-05-26|WebGL|Odd WebGL framebuffer issues on M1 macs|short_desc:WebGL
+241010|RESOLVED FIXED|2022-05-27|WebGL|Parallel shader compilation does not work due to early validation in WebGLRenderingContextBase::compileShader|short_desc:WebGL
+241027|RESOLVED FIXED|2022-05-27|WebGL|Flakes in WebGL conformance[2]/textures/image_bitmap_from_image_bitmap/ tests|short_desc:WebGL
+241131|NEW |2022-05-31|WebKitGTK|BitmapTextureGL.cpp: undefined reference to WebCore::openGLFunctionTable when WEBGL=no|short_desc:WebGL
+241229|RESOLVED FIXED|2022-06-02|WebGL|WebGL extensions support code cleanup|short_desc:WebGL
+241264|RESOLVED FIXED|2022-06-03|WebGL|WebGL extensions enable code cleanup|short_desc:WebGL
+241347|RESOLVED FIXED|2022-06-06|WebGL|Align WebGL draw call functions|short_desc:WebGL
+241351|RESOLVED FIXED|2022-06-06|WebGL|Remove unused code from WebGL2RenderingContext|short_desc:WebGL
+241511|RESOLVED FIXED|2022-06-10|WebGL|WebGLRenderingContextBase::clearIfComposited must preserve indexed color write masks|short_desc:WebGL
+241628|RESOLVED FIXED|2022-06-15|Media|Tab snapshotting should not trigger the WebGL code path when HAVE(LOW_AV_SAMPLE_BUFFER_PRUNING_INTERVAL) is false|short_desc:WebGL
+241675|RESOLVED FIXED|2022-06-16|Accessibility|AX: Update the isolated tree in response to dynamic placeholder and aria-placeholder changes|short_desc:hang
+241728|NEW |2022-06-17|WebGL|WebGL Internal error compiling shader with Metal backend.|short_desc:WebGL
+241748|RESOLVED FIXED|2022-06-18|WebGL|Align uniform*, WebGLMultiDraw, and GraphicsContextGLANGLE functions|short_desc:WebGL
+241797|NEW |2022-06-21|WebGL|Skip implicit WebGL back buffer clears with clearBuffer calls if the conditions apply|short_desc:WebGL
+241918|RESOLVED FIXED|2022-06-23|WebGL|Implicit extension enabling should use WebGL frontend|short_desc:WebGL
+242028|RESOLVED FIXED|2022-06-27|WebGL|drawBuffersWEBGL generates incorrect error code|short_desc:WebGL
+242031|RESOLVED FIXED|2022-06-27|Layout and Rendering|[GPU Process] RemoteRenderingBackend has to explicitly stop IOSurfacePool::m_collectionTimer before destruction|longdesc:RemoteGraphicsContextGL
+242580|RESOLVED FIXED|2022-07-10|WebGL|Missing WebGLSampler validation|short_desc:WebGL
+242614|RESOLVED FIXED|2022-07-11|WebGL|[GPUP][WebGL]: Transfer only required number of bytes for texture initialisation from ArrayBufferView|short_desc:WebGL
+242783|RESOLVED FIXED|2022-07-15|WebGL|Validate array sizes in WebGLRenderingContextBase::initializeNewContext|short_desc:WebGL
+242788|RESOLVED FIXED|2022-07-15|WebGL|Don't nullify WebGLExtension::m_context on context loss.|short_desc:WebGL
+242814|RESOLVED FIXED|2022-07-15|WebKit Misc.|Make WebGL rendering context creation fail if GPU is not available|short_desc:WebGL
+243390|RESOLVED FIXED|2022-07-31|New Bugs|[GTK][WPE] Enable ENABLE_WEBGL2 compile-time guard when ANGLE WebGL is used|short_desc:WebGL
+243591|NEW |2022-08-05|WebGL|WebGL Video upload to SRGB8 textures is  slow|short_desc:WebGL
+243629|RESOLVED FIXED|2022-08-06|Compositing|composited canvas element should update the layer configuration after creating a WebGL context|short_desc:WebGL
+243818|NEW |2022-08-11|WebGL|WebGL testing improvements metabug|short_desc:WebGL
+244077|NEW |2022-08-18|Web Inspector|Add an UI element to report WebGL shader compilation errors|short_desc:WebGL
+244078|RESOLVED FIXED|2022-08-18|WebGL|[WebGL] Allow GCGLSpan to be assigned.|short_desc:WebGL
+244120|RESOLVED CONFIGURATION CHANGED|2022-08-19|WebGL|iOS 15.6 Some WebGL-enabled pages freeze when taking screenshots|short_desc:freeze,short_desc:WebGL
+244172|NEW |2022-08-21|WebGL|WebGL performance issue. <10fps for simple shader. Resolves with tiny tweaks to shader|short_desc:WebGL
+244252|RESOLVED FIXED|2022-08-23|WebGL|Hide more ANGLE internal formats from WebGL|short_desc:WebGL
+244289|RESOLVED FIXED|2022-08-24|WebGL|WebGLRenderingContextBase::readPixels should allow null pixels on the IDL level|short_desc:WebGL
+244290|RESOLVED FIXED|2022-08-24|WebGL|WebGLRenderingContextBase::readPixels should early reject FLOAT_32_UNSIGNED_INT_24_8_REV type|short_desc:WebGL
+244291|RESOLVED DUPLICATE|2022-08-24|WebGL|WebGLRenderingContextBase::validateArrayBufferType is missing return false after FLOAT_32_UNSIGNED_INT_24_8_REV case|short_desc:WebGL
+244485|RESOLVED FIXED|2022-08-29|New Bugs|[WPE] Enable USE_ANGLE_WEBGL|short_desc:WebGL
+244508|NEW |2022-08-29|ANGLE|New GCC warnings after enabling USE_ANGLE_WEBGL|short_desc:WebGL
+244568|RESOLVED FIXED|2022-08-31|WebGL|[GCC] Cannot convert GCGLint64 to WebGLAny|short_desc:WebGL
+244752|RESOLVED FIXED|2022-09-03|WebGL|[WebGL] Reinstate const only access to GCGLSpan buffer size|short_desc:WebGL
+244830|RESOLVED FIXED|2022-09-06|Layout and Rendering|Support transferring GPU-backed ImageBitmaps between main thread and workers|short_desc:worker
+244877|RESOLVED FIXED|2022-09-07|Layout and Rendering|Call prepareForDisplayWithPaint in  OffscreenCanvas::commitToPlaceholderCanvas|short_desc:OffscreenCanvas,short_desc:offscreen
+245137|RESOLVED FIXED|2022-09-13|WebGL|WebGL buffers maintain shadow copy|short_desc:WebGL
+245188|RESOLVED FIXED|2022-09-14|Platform|WC shouldn't require ENABLE_WEBGL|longdesc:RemoteGraphicsContextGL,short_desc:WebGL
+245193|RESOLVED FIXED|2022-09-14|WebGL|RemoteGraphicsContextGL is only present with ENABLE(WEBGL)|short_desc:WebGL
+245738|NEW |2022-09-27|WebGL|WebGLRenderingContext undefined|short_desc:WebGL
+245841|RESOLVED FIXED|2022-09-29|WebKitGTK|[GTK] Update TestExpectations for new WebGL ANGLE backend after 254947@main|short_desc:WebGL
+246060|RESOLVED FIXED|2022-10-05|Layout and Rendering|threejs.org renders mostly blank (lazy image loading inside 0-height inline is broken?)|short_desc:blank
+246335|NEW |2022-10-11|WebGL|'flat' vertex shader output is extremely slow with 'WebGL via Metal'|short_desc:WebGL
+246445|RESOLVED FIXED|2022-10-13|WebGL|Make WebGL use GPU process on macOS by default|short_desc:WebGL
+246456|RESOLVED FIXED|2022-10-13|Media|Enable OffscreenCanvas compilation flag for macOS and iOS ports|short_desc:OffscreenCanvas,short_desc:offscreen
+246538|RESOLVED FIXED|2022-10-14|Tools / Tests|Fix unused-but-set-variable warning in WebGL code|short_desc:WebGL
+246627|RESOLVED DUPLICATE|2022-10-17|Media|Set ENABLE_OFFSCREEN_CANVAS_IN_WORKERS to 1 for iOS and macOS ports|short_desc:offscreen,short_desc:worker
+246753|RESOLVED FIXED|2022-10-19|WebGL|WebGL compilation disabling WebGL 2 is broken|short_desc:WebGL
+247039|RESOLVED FIXED|2022-10-26|WebGL|Remove WebGLLoadPolicy code|short_desc:WebGL
+247077|RESOLVED FIXED|2022-10-26|New Bugs|REGRESSION(255952@main): Broke WebGL on some platforms.|short_desc:WebGL
+247103|RESOLVED FIXED|2022-10-27|Layout and Rendering|Add support for creating accelerated WebGL contexts in a worker|short_desc:worker,short_desc:WebGL
+247165|RESOLVED FIXED|2022-10-28|WebGL|P3 colorspace support for WebGL canvas on macOS|short_desc:WebGL
+247166|RESOLVED DUPLICATE|2022-10-28|WebGL|P3 colorspace support for WebGL canvas on iOS|short_desc:WebGL
+247240|RESOLVED CONFIGURATION CHANGED|2022-10-30|ANGLE|Missing WebGL2 extensions EXT_float_blend and EXT_color_buffer_float (on M1 iOS)|short_desc:WebGL
+247335|RESOLVED FIXED|2022-11-01|WebGL|Use WEBGL prefix for the provoking vertex extension|short_desc:WebGL
+247965|RESOLVED FIXED|2022-11-16|WebGL|REGRESSION (256576@main): P3 WebGL canvases get flattened to sRGB|short_desc:WebGL
+248167|RESOLVED FIXED|2022-11-21|WebGL|Cleanup non-ANGLE WebGL extensions code|short_desc:WebGL
+248232|RESOLVED FIXED|2022-11-22|WebKit Misc.|REGRESSION(256488@main): Gibberish text visible in blank placeholder tabs before first "real" page load|short_desc:blank
+248339|NEW |2022-11-25|ANGLE|Babylon.js Shadows are incorrect on iOS with WebGL via Metal|short_desc:WebGL
+248407|RESOLVED FIXED|2022-11-28|WebGL|Fix Typo in WebGLRenderingContextBase.h for "texParameter" helper function|short_desc:WebGL
+248419|RESOLVED FIXED|2022-11-28|Layout and Rendering|Create accelerated image buffers for OffscreenCanvas, even if they're on a worker.|short_desc:OffscreenCanvas,short_desc:offscreen,short_desc:worker
+248589|RESOLVED FIXED|2022-12-01|WebGL|Align WEBGL_provoking_vertex parameter name with the spec|short_desc:WebGL
+248596|RESOLVED FIXED|2022-12-01|WebGL|Check for WebGL 1.0 extensions in getFramebufferAttachmentParameter|short_desc:WebGL
+248667|RESOLVED FIXED|2022-12-02|WebKit Misc.|Merge WebGL2 enablement flag with WebGL flag|short_desc:WebGL
+248865|NEW |2022-12-07|WebGL|WebGL via Metal fails on MacBook Air running macOS 13|short_desc:WebGL
+248878|NEW |2022-12-07|Web Inspector|WebGL drawing commands on non-default framebuffer are marked as visual in Inspector|short_desc:WebGL
+249125|RESOLVED DUPLICATE|2022-12-12|ANGLE|[GTK] WebGL not available with USE_ANGLE_WEBGL and sandbox enabled|short_desc:WebGL
+249180|RESOLVED FIXED|2022-12-12|WebGL|P3 colorspace support for WebGL canvas on iOS|short_desc:WebGL
+249191|NEW |2022-12-13|WebGL|[WebGL 2] Fix to support mipmap level in framebufferTexture2D|short_desc:WebGL
+249304|RESOLVED FIXED|2022-12-14|WebGL|GPU process WebGL lacks a compile-time enablement flag|short_desc:WebGL
+249633|RESOLVED CONFIGURATION CHANGED|2022-12-20|WebGL|WebGLRenderingContextBase::copyTexImage2D does not handle "GCGLint level" parameter|short_desc:WebGL
+249679|RESOLVED FIXED|2022-12-20|Layout and Rendering|Lookup GraphicsClient for OffscreenCanvas on the main thread|short_desc:OffscreenCanvas,short_desc:offscreen
+250177|RESOLVED FIXED|2023-01-06|DOM|Remove OffscreenCanvasEnabled from DeprecatedGlobalSettings|short_desc:OffscreenCanvas,short_desc:offscreen
+250242|RESOLVED FIXED|2023-01-07|DOM|Remove OffscreenCanvasInWorkersEnabled from DeprecatedGlobalSettings|short_desc:OffscreenCanvas,short_desc:offscreen,short_desc:worker
+250307|RESOLVED DUPLICATE|2023-01-09|WebGL|"TypeError: Type error" when calling WebGL bufferData with typed array backed by growable SharedArrayBuffer|short_desc:WebGL
+250314|NEW |2023-01-09|Compositing|[WPE][WebGL][Canvas][Compositing] Threaded compositor may use a 3D canvas target FBO texture before the WebGL rendering has finished|short_desc:WebGL
+250433|RESOLVED FIXED|2023-01-11|WebGL|Make WebGL via Metal internal|short_desc:WebGL
+250479|RESOLVED FIXED|2023-01-11|Layout and Rendering|Require the GPUP to run WebGL in worker threads|short_desc:worker,short_desc:WebGL
+250565|ASSIGNED |2023-01-13|WebGL|WebGL GPUP does not have efficient way of reusing data buffers for big memory area return values|short_desc:WebGL
+250708|RESOLVED FIXED|2023-01-17|WebKitGTK|REGRESSION(257730@main): [GTK] WebGL 2 not available|short_desc:WebGL
+250783|RESOLVED FIXED|2023-01-18|WebKitGTK|[GTK][WPE] Fix compilation with  ENABLE_WEBGL=OFF|short_desc:WebGL
+250899|RESOLVED FIXED|2023-01-20|WebGL|Cocoa readPixels is slower in GPUP WebGL than in-process WebGL|short_desc:WebGL
+250904|RESOLVED FIXED|2023-01-20|New Bugs|Update generate-gpup-webgl and its output after 258127@main, 258650@main|short_desc:WebGL
+250995|RESOLVED FIXED|2023-01-23|WebGPU|[WebGPU] Migrate from createSurfaceTexture() to getCurrentTexture()|longdesc:prepareForDisplay
+251102|RESOLVED INVALID|2023-01-24|WebGPU|[WebGPU] Is defined(ENABLE_OFFSCREEN_CANVAS) necessary in GPUCanvasContext.idl?|short_desc:offscreen
+251153|RESOLVED FIXED|2023-01-25|WebGL|Implement WEBGL_clip_cull_distance|short_desc:WebGL
+251236|RESOLVED FIXED|2023-01-27|WebGL|Move WebGLStateTracker to html/canvas|short_desc:WebGL
+251259|RESOLVED FIXED|2023-01-27|WebGL|Move WEBGL_provoking_vertex out of draft|short_desc:WebGL
+251341|RESOLVED FIXED|2023-01-30|Layout and Rendering|Disable WebGL in worker threads|short_desc:worker,short_desc:WebGL
+251503|RESOLVED WONTFIX|2023-02-01|WebGL|WebGL IDL uses GenerateIsReachable=Impl in inconsistent manner|short_desc:WebGL
+251504|RESOLVED FIXED|2023-02-01|WebGL|WebGL IDL uses Exposed=Window in inconsistent manner|short_desc:WebGL
+251505|RESOLVED DUPLICATE|2023-02-01|WebGL|WebGL IDL uses enablement conditionals in inconsistent manner|short_desc:WebGL
+251506|RESOLVED DUPLICATE|2023-02-01|WebGL|WebGL in <iframe> is very slow with Metal|short_desc:WebGL
+251564|RESOLVED FIXED|2023-02-02|WebGPU|[WebGPU] Move prepareForDisplay() from PresentationContext to CompositorIntegration|longdesc:prepareForDisplay
+252388|RESOLVED FIXED|2023-02-16|WebGL|Implement EXT_disjoint_timer_query_webgl2|short_desc:WebGL
+252737|RESOLVED FIXED|2023-02-22|WebGL|Restored WebGL context is not visible until layout|short_desc:WebGL
+252788|RESOLVED FIXED|2023-02-23|WebKit Misc.|Guard WebGL serializers|short_desc:WebGL
+252795|RESOLVED FIXED|2023-02-23|WebGL|[WebGL] Avoid using glReadPixels to paint WebGL canvas into 2D canvas|short_desc:WebGL
+252876|RESOLVED FIXED|2023-02-24|WebGL|Slow performance of GPUP WebGL for rendering-heavy applications (like machine learning inference)|short_desc:WebGL
+252968|RESOLVED FIXED|2023-02-26|WebKit Misc.|Build Time Regression(260367@main): Including TypedArrayInlines.h in WebGLAny.h caused increased build times|short_desc:WebGL
+253172|RESOLVED DUPLICATE|2023-03-01|WebGL|REGRESSION (iOS 16.4 Public Beta): WebGL app jetsams quickly on iOS device|short_desc:WebGL
+253541|RESOLVED FIXED|2023-03-08|Tools / Tests|TestWebKitAPI.FontManagerTests.ChangeTypingAttributesWithInspectorBar fails when enabling GPU process and UI side compositing|short_desc:hang
+253879|RESOLVED DUPLICATE|2023-03-14|Web Inspector|Web Inspector does not support OffscreenCanvas|short_desc:OffscreenCanvas,short_desc:offscreen
+253949|RESOLVED FIXED|2023-03-15|WebGL|WebGLRenderingContextBase has multiple style rule violations in translation unit local code|short_desc:WebGL
+253960|RESOLVED FIXED|2023-03-15|WebGL|Enable new WebGL conformance tests, conformance/{attribs,buffers}|short_desc:WebGL
+254069|NEW |2023-03-17|Web Inspector|Web Inspector: support OffscreenCanvas for WebGL|short_desc:OffscreenCanvas,short_desc:offscreen,short_desc:WebGL
+254070|NEW |2023-03-17|Web Inspector|Web Inspector: support OffscreenCanvas for Workers|short_desc:OffscreenCanvas,short_desc:offscreen,short_desc:worker
+254208|RESOLVED FIXED|2023-03-21|WebGL|Enable new WebGL conformance tests, conformance/{context,extensions}|short_desc:WebGL
+254320|RESOLVED FIXED|2023-03-23|WebGL|Enable new WebGL conformance tests, conformance/{glsl,limits}|short_desc:WebGL
+254493|RESOLVED FIXED|2023-03-27|Layout and Rendering|OffscreenCanvas rendering can hide the border from the element|short_desc:OffscreenCanvas,short_desc:offscreen
+254733|RESOLVED FIXED|2023-03-30|WebKitGTK|[GTK] Inspector and inspected browser OffscreenCanvas setting mismatch|short_desc:OffscreenCanvas,short_desc:offscreen
+254804|RESOLVED FIXED|2023-03-31|WebGL|Enable new WebGL conformance tests, conformance/{programs,reading,renderbuffers,rendering}|short_desc:WebGL
+254912|RESOLVED FIXED|2023-04-03|WebGL|WebGL creating long dependencies in backboard render times|short_desc:WebGL
+254983|NEW |2023-04-04|WebGL|Enable new WebGL conformance tests, conformance/{state,textures,typedarrays,uniforms}|short_desc:WebGL
+255332|NEW |2023-04-12|WebGL|Cocoa in-process WebGL creating long dependencies in backboard render times|short_desc:WebGL
+255511|NEW |2023-04-17|WebGL|The gl.MAX_VERTEX_UNIFORM_VECTORS has only half of its quantity available in Safari 'WebGL via Matal'|short_desc:WebGL
+255587|RESOLVED FIXED|2023-04-18|WebKitGTK|[GTK][WPE] Ensure the right GPU is used by GBM for WebGL|short_desc:WebGL
+255597|NEW |2023-04-18|WebGL|Jank / lag with scroll linked WebGL animations.|short_desc:WebGL
+255624|RESOLVED FIXED|2023-04-18|Web Template Framework|REGRESSION: [Win] GPUProcess is randomly crasing for some WebGL tests: RELEASE_ASSERT(::IsWindow(m_runLoopMessageWindow))|short_desc:WebGL
+255647|RESOLVED FIXED|2023-04-19|WebGL|WebGL: Removed unused GraphicsContextGLANGLE::readCompositedResultsForPainting|short_desc:WebGL
+255756|RESOLVED FIXED|2023-04-21|New Bugs|Post process webgl canvas pixel buffer|short_desc:WebGL
+255860|RESOLVED FIXED|2023-04-24|WebGL|GPUP WebGL spends too much time allocating IOSurfaces|short_desc:WebGL
+255987|NEW |2023-04-26|WebGL|REGRESSION (iOS 15.4): Poor game render performance with "WebGL via Metal"|short_desc:WebGL
+255988|NEW |2023-04-26|Media|Creating a VideoFrame fails when canvas is backed by a WebGL context|short_desc:WebGL
+256016|NEW |2023-04-26|Layout and Rendering|WKContentView has an entire screen sized offscreen render pass|short_desc:offscreen
+256039|RESOLVED FIXED|2023-04-27|WebGL|iOS: Duplicate WebGL content after switching away from Safari and coming back|short_desc:WebGL
+256087|NEW |2023-04-28|WebGL|WebGL is not able to reuse old display buffers as drawing buffers if the frames are long|short_desc:WebGL
+256509|RESOLVED FIXED|2023-05-09|Canvas|canvas freezed when drawing new VideoFrame(video) to canvas|short_desc:freeze
+256747|RESOLVED FIXED|2023-05-13|Web Inspector|Web Inspector: Canvas: expand OffscreenCanvas support|short_desc:OffscreenCanvas,short_desc:offscreen
+256772|RESOLVED FIXED|2023-05-14|HTML Editing|Live Text text selection in image goes offscreen in Mail|short_desc:offscreen
+256861|RESOLVED FIXED|2023-05-16|WebGL|WebXR: Severe aliasing in WebXR experiences (with WebGL1 contexts)|short_desc:WebGL
+256944|RESOLVED FIXED|2023-05-18|WebGL|[WebGL] Abstract querying of drawing buffer texture target|longdesc:RemoteGraphicsContextGL,short_desc:WebGL
+256945|RESOLVED FIXED|2023-05-18|WebGL|[WebGL] Abstract attaching/detaching external images|short_desc:WebGL
+256954|RESOLVED FIXED|2023-05-18|WebGL|[WebGL] Abstract working with EGL sync objects created from MTLSharedEvent|short_desc:WebGL
+257202|RESOLVED FIXED|2023-05-23|WebGL|Fix WebGL code generator after 264081@main|short_desc:WebGL
+257282|NEW |2023-05-24|WebGL|[WebGL] Add ability to override default priority for WebGL content|short_desc:WebGL
+257595|RESOLVED FIXED|2023-06-01|WebGL|WebGL passes readPixels skip properties to the underlying context|short_desc:WebGL
+257602|RESOLVED FIXED|2023-06-01|WebGL|WebGL readPixels target memory is copied to GPUP and then back|short_desc:WebGL
+257644|NEW |2023-06-02|WebGL|GPUP WebGL flush() and finish() are asynchronous|short_desc:WebGL
+257669|RESOLVED FIXED|2023-06-02|WebGL|WebGL in the GPUP should be enabled for watchOS|short_desc:WebGL
+257958|NEW |2023-06-12|WebGL|WebGL GPUP texture uploads are slow due to excessive memory copying|short_desc:WebGL
+258063|NEW |2023-06-14|WebXR|Some gltf models not rendering properly on Mac Intel when using WebGL via Metal|short_desc:WebGL
+258107|RESOLVED FIXED|2023-06-15|WebGL|[WebGL] Rename ExternalImage to EGLImage|short_desc:WebGL
+258119|RESOLVED FIXED|2023-06-15|WebGL|[GTK][WPE] Stop using DMA-BUF for WebGL in the web process|short_desc:WebGL
+258142|NEW |2023-06-15|WebGL|[GTK][WPE] P3 colorspace support for WebGL canvas|short_desc:WebGL
+258294|RESOLVED FIXED|2023-06-20|WebGL|[GTK][WPE] WebGL: preserve drawing buffer is not working|short_desc:WebGL
+258348|RESOLVED FIXED|2023-06-21|WebGL|[CoordinatedGraphics] WebGL: the intermediate texture is no longer needed|short_desc:WebGL
+258350|RESOLVED FIXED|2023-06-21|WebGL|[GTK][WPE] WebGL: add support for platforms where surfaceless context is not available|short_desc:WebGL
+258367|RESOLVED FIXED|2023-06-21|WebGL|REGRESSION(265349@main) [Win] WebGL doesn't work|short_desc:WebGL
+258927|RESOLVED FIXED|2023-07-06|Canvas|Transparent, composited canvas is rendered black when layer is changed to render layer backing sharing|short_desc:hang
+259123|RESOLVED FIXED|2023-07-11|WebCore Misc.|Remove WebGLBlockList|short_desc:WebGL
+259362|RESOLVED FIXED|2023-07-20|WebKit API|window.postMessage with OffscreenCanvas is broken with isolated world message listener|short_desc:OffscreenCanvas,short_desc:offscreen
+259724|RESOLVED FIXED|2023-08-02|WebGL|WebGLRenderingContext classes have unused constructors|short_desc:WebGL
+259731|RESOLVED FIXED|2023-08-02|WebGL|WebGLRenderingContexts should initialize all context state in initializeNewContext()|short_desc:WebGL
+259756|NEW |2023-08-03|WebGL|GPUP WebGL in MiniBrowser still continuously allocates IOSurfaces|short_desc:WebGL
+259780|RESOLVED FIXED|2023-08-03|WebGL|[visionOS] WebGL content is empty in private browsing|short_desc:WebGL
+259849|RESOLVED FIXED|2023-08-05|Animations|REGRESSION (260398@main): DOFUS Touch app: Color palette canvas element is blank during character creation|short_desc:blank
+259883|RESOLVED FIXED|2023-08-07|WebGL|Implement new WebGL extension drafts|short_desc:WebGL
+260018|RESOLVED FIXED|2023-08-10|WebGL|WebGL sends nonstandard webglcontextchanged event|short_desc:hang,short_desc:WebGL
+260062|RESOLVED FIXED|2023-08-11|WebGL|WebGL has unfinished context sharing feature|short_desc:WebGL
+260063|RESOLVED FIXED|2023-08-11|WebGL|WebGL rendering contexts have unused fields for black textures, noExtensions|short_desc:WebGL
+260137|RESOLVED FIXED|2023-08-14|WebGL|WebGL extensions access the context root in racy way during GC|short_desc:WebGL
+260140|RESOLVED FIXED|2023-08-14|WebGL|WebGL extensions have unneeded virtual functions|short_desc:WebGL
+260241|RESOLVED FIXED|2023-08-16|WebGPU|[WebGPU] https://webgpu.github.io/webgpu-samples/samples/worker does not load|short_desc:worker
+260341|RESOLVED FIXED|2023-08-17|WebGL|WebGL extension context loss handling is more complex than needed|short_desc:WebGL
+260381|RESOLVED FIXED|2023-08-18|WebGL|WebGL rendering contexts have redundant framebuffer functions, TexImageSource typedef|short_desc:WebGL
+260475|RESOLVED FIXED|2023-08-21|WebGL|WebGL "is resource" checking and object validation contains repeated code|short_desc:WebGL
+260513|RESOLVED FIXED|2023-08-22|WebGL|WebGL resource creation is not robust against context loss|short_desc:WebGL
+260606|RESOLVED FIXED|2023-08-23|WebGL|WebGL DEPTH and STENCIL_ATTACHMENT overwrite deletes DEPTH_STENCIL_ATTACHMENT object prematurely|short_desc:WebGL
+260955|RESOLVED FIXED|2023-08-31|WebGL|WebGLFramebuffer uses renderbuffer  and texture attachments via WebGLObject|short_desc:WebGL
+261197|RESOLVED FIXED|2023-09-06|WebGL|WebGL draft extension should be a testable setting|short_desc:WebGL
+261286|RESOLVED FIXED|2023-09-07|WebGL|Move WEBGL_clip_cull_distance out of draft|short_desc:WebGL
+261398|RESOLVED FIXED|2023-09-11|WebGL|WebGLRenderingContextBase::create checks for webGLEnabled setting|short_desc:WebGL
+261653|RESOLVED FIXED|2023-09-17|WebKitGTK|[GTK] 2.42.0 doesn't support WebGL with GBM disabled under X11|short_desc:WebGL
+261865|RESOLVED FIXED|2023-09-21|Canvas|ImageBuffer has unused WebGL related functions|short_desc:WebGL
+262429|RESOLVED MOVED|2023-09-30|WebGL|REGRESSION (Safari 17): Incorrect color management in WebGL, out of gamut display|short_desc:WebGL
+262644|RESOLVED FIXED|2023-10-04|WebGPU|[WebGPU] built-in arrayLength is not supported - pipeline change|short_desc:hang
+262774|RESOLVED FIXED|2023-10-06|WebXR|[WebXR] Display WebGL content overlayed camera feed|short_desc:WebGL
+262777|RESOLVED FIXED|2023-10-06|WebCore Misc.|REGRESSION(265870.8@safari-7616-branch): [GTK] Cannot load Unity WebGL apps due to access control checks|short_desc:WebGL
+263648|RESOLVED FIXED|2023-10-25|WebGL|WebGLRenderingContextBase::m_needsUpdate is a redundant flag|short_desc:WebGL
+263649|RESOLVED DUPLICATE|2023-10-25|WebGL|WebGL context loss handling status diagnostic is not useful anymore|short_desc:WebGL
+263651|RESOLVED FIXED|2023-10-25|WebGL|WebGL high performance context status diagnostic is not useful anymore|short_desc:WebGL
+263661|RESOLVED FIXED|2023-10-25|WPE WebKit|[WPE] Do not force WebGL and allow disabling with glib APIs|short_desc:WebGL
+263721|RESOLVED FIXED|2023-10-26|WebGL|WebGLRenderingContextBase::m_layerCleared is a redundant flag|short_desc:WebGL
+263761|RESOLVED FIXED|2023-10-27|WebGL|WebGLRenderingContextBase::markContextChanged() is a redundant function|short_desc:hang,short_desc:WebGL
+263770|NEW |2023-10-27|WebGL|Umbrella bug for WebGL premultipliedAlpha: false|short_desc:WebGL
+263771|RESOLVED DUPLICATE|2023-10-27|WebGL|WebGL compositing incorrect with premultipliedAlpha: false|short_desc:WebGL
+263862|NEW |2023-10-30|Compositing|Filters are recalculated for each clipping area containing a webgl canvas|short_desc:WebGL
+263885|RESOLVED FIXED|2023-10-30|WebGL|WebGLRenderingContextBase preventBufferClearForInspector is redundant|short_desc:WebGL
+263963|RESOLVED FIXED|2023-10-31|WebGL|WebGL default framebuffer state management should be part of WebGLRenderingContext|short_desc:WebGL
+263964|NEW |2023-10-31|WebGL|Unattached WebGL Canvas elements have compositing display buffer, causing redundant memory use|short_desc:WebGL
+264026|RESOLVED WONTFIX|2023-11-01|Canvas|Changing width or height of a canvas synchronously creates the backing store|short_desc:hang
+264155|RESOLVED FIXED|2023-11-03|WebGL|Add max samples accessor for WebGLRenderingContextBase|short_desc:WebGL
+264347|RESOLVED FIXED|2023-11-07|WebGL|Remove remaining WebGL diagnostic logging|short_desc:WebGL
+264365|RESOLVED FIXED|2023-11-07|WebGL|Move approved WebGL extensions out of draft|short_desc:WebGL
+264468|RESOLVED FIXED|2023-11-09|WebGL|visionOS: Enable GPU Process for WebGL (and WebXR, indirectly)|short_desc:WebGL
+264925|RESOLVED FIXED|2023-11-16|WebXR|[WebXR] Correct WebGL content over camera feed|short_desc:WebGL
+265256|RESOLVED FIXED|2023-11-22|CMake|[cmake] Install GPUProcess for the non-mac ports with ENABLE_GPU_PROCESS=ON|short_desc:stall
+265447|RESOLVED FIXED|2023-11-28|WebGL|REGRESSION (267037@main): WebGLExtensionAny causes increase of binary size|short_desc:WebGL
+265519|RESOLVED FIXED|2023-11-29|WebGL|WebGLContextAttributes are used for GraphicsContextGL|short_desc:WebGL
+266113|RESOLVED FIXED|2023-12-09|Layout and Rendering|[WebGPU] ~60 second hang loading https://webgpu.github.io/webgpu-samples/samples/deferredRendering|short_desc:hang
+266510|NEW |2023-12-15|WebKitGTK|Graphics corruption and seemingly impossible behavior in WebAssembly/WebGL 2 app|short_desc:WebGL
+266992|RESOLVED FIXED|2024-01-02|WebGPU|[WebGPU] Changing bind groups during a render pass does not work as expected|short_desc:hang
+267218|NEW |2024-01-08|WebGL|GTK: WebGL not available in Worker but available in subworkers|short_desc:worker,short_desc:WebGL
+267323|RESOLVED FIXED|2024-01-10|WebAssembly|REGRESSION(270429@main): [Win Wasm] Nothing is shown in https://threejs.org/examples/#webgl_animation_keyframes|short_desc:WebGL
+267391|NEW |2024-01-11|WebGL|Memory Leak on pages running a WebGL context|short_desc:WebGL
+267453|RESOLVED FIXED|2024-01-12|WebGL|Move EXT_conservative_depth, NV_shader_noperspective_interpolation WebGL extensions out of draft|short_desc:WebGL
+267465|RESOLVED FIXED|2024-01-12|WebGL|Rename and enable EXT_blend_func_extended WebGL draft extension|short_desc:WebGL
+267818|RESOLVED FIXED|2024-01-20|WebGL|Fix use-after-move in WebCore::WebGLRenderingContextBase constructor|short_desc:WebGL
+268042|RESOLVED FIXED|2024-01-25|WebXR|[WebXR] WebGL THREE.js example broken in WebXR|short_desc:WebGL
+268070|RESOLVED DUPLICATE|2024-01-25|WebGL|The usage of flat qualifier breaks the WebGL context in Safari|short_desc:WebGL
+268163|RESOLVED FIXED|2024-01-26|WebGL|Move WebGL extensions approved on 2024-01-25 out of draft|short_desc:WebGL
+268256|RESOLVED FIXED|2024-01-28|WebCore Misc.|More dynamicDowncast<> adoption in editing and OffscreenCanvas|short_desc:OffscreenCanvas,short_desc:offscreen
+268745|RESOLVED FIXED|2024-02-05|Canvas|REGRESSION(267824@main): Changing HTMLCanvasElement width, height causes intermediate buffer allocations|short_desc:hang
+268868|RESOLVED FIXED|2024-02-06|WebGL|REGRESSION(271265@main): WebGLExtensionBase's derived classes are wrongly deleted|short_desc:WebGL
+269276|RESOLVED FIXED|2024-02-13|WebGL|[WebGL] Build gardening for generate-gpup-webgl|short_desc:WebGL
+269277|RESOLVED INVALID|2024-02-13|WebGL|[WebGL] Build gardening for generate-gpup-webgl|short_desc:WebGL
+270186|RESOLVED FIXED|2024-02-27|Platform|REGRESSION(275377@main): [Win] GLContext::makeContextCurrent calls purecall for WebGL tests|short_desc:WebGL
+271147|RESOLVED FIXED|2024-03-18|WebCore Misc.|Remove MaskWebGLStringsEnabled preference|short_desc:WebGL
+271453|RESOLVED FIXED|2024-03-22|WebGL|Update generate-gpup-webgl to match 2024-03-22 trunk|short_desc:WebGL
+271461|RESOLVED FIXED|2024-03-22|WebGL|GPUP WebGL resource creation functions are slow|short_desc:WebGL
+271874|RESOLVED FIXED|2024-03-29|WebGL|[WebGL] remove workaround for multisampled blits to blitFramebuffer|short_desc:WebGL
+272015|NEW |2024-04-02|WebGL|WebGL texImage does not support unpackColorSpace|short_desc:WebGL
+272074|NEW |2024-04-03|WebGL|[Gtk] WebGL not enabled|short_desc:WebGL
+272344|NEW |2024-04-08|WebGPU|[WebGPU] https://gpuweb.github.io/cts/standalone/?q=webgpu:web_platform,worker,worker:* do not pass|short_desc:worker
+272455|RESOLVED FIXED|2024-04-10|WebKitGTK|[GTK][WPE] Ensure that WebGL changes request a single composition|short_desc:WebGL
+272663|RESOLVED FIXED|2024-04-15|WebKitGTK|[GTK][WPE] Sync WebGL content with fences when available|short_desc:WebGL
+272664|RESOLVED FIXED|2024-04-15|Platform|[Skia] Add support for non-accelerated offscreen canvas|short_desc:offscreen
+272978|RESOLVED FIXED|2024-04-19|WebGL|Move WebGL extensions approved on 2024-04-18 out of draft|short_desc:WebGL
+273004|RESOLVED FIXED|2024-04-19|WebGL|Typo in error messages for multiDrawElementsInstancedWEBGL|short_desc:WebGL
+273195|RESOLVED FIXED|2024-04-24|WebGPU|[WebGPU] WebGPU spec updated to support SharedWorkers and ServiceWorkers from only DedicatedWorkers|short_desc:worker
+273285|RESOLVED FIXED|2024-04-25|WebCore Misc.|Assert hit in WebKit::RemoteImageBuffer::getShareableBitmap|longdesc:GetShareableBitmap
+273552|RESOLVED FIXED|2024-05-01|Tools / Tests|Update wpt html/canvas/<element/offscreen>/fill-and-stroke-styles|short_desc:offscreen
+273751|RESOLVED FIXED|2024-05-06|Layout and Rendering|[view-transitions] Offscreen elements that are visible onscreen via their pseudo are not rendered|short_desc:offscreen
+273974|ASSIGNED |2024-05-09|WebGL|UNPACK_COLORSPACE_CONVERSION_WEBGL should only be used from texImage2D and texSubImage2D calls taking HTMLImageElement|short_desc:WebGL
+274197|RESOLVED FIXED|2024-05-15|WebGL|[WebGL] Log KHR_debug messages to system console|short_desc:WebGL
+274461|RESOLVED FIXED|2024-05-21|Platform|[Skia][Nicosia] Add support for accelerated offscreen canvas|short_desc:offscreen
+274527|RESOLVED FIXED|2024-05-22|WPE WebKit|[GTK][WPE] Do not display uninitialized WebGL front buffer|short_desc:WebGL
+274753|RESOLVED FIXED|2024-05-27|WebKitGTK|[GTK][WPE] Enable offscreen canvas by default|short_desc:offscreen
+274769|RESOLVED FIXED|2024-05-28|WebGL|WebGL context loss does not work in workers|short_desc:worker,short_desc:WebGL
+274772|RESOLVED FIXED|2024-05-28|WebGL|WebGLTexture::TextureExtensionFlag is unused|short_desc:WebGL
+274774|RESOLVED FIXED|2024-05-28|WebGL|WebGLProgram::isUsingVertexAttrib0 is unused|short_desc:WebGL
+274983|RESOLVED FIXED|2024-05-31|WebGL|WebGLRenderingContextBase::validateBlendEquation is redundant|short_desc:WebGL
+274986|RESOLVED FIXED|2024-05-31|WebGL|WebGLRenderingContextBase::validateCompressedTexFormat is redundant|short_desc:WebGL
+274996|RESOLVED FIXED|2024-05-31|WebGL|WebGLRenderingContextBase::validateDrawMode is unused|short_desc:WebGL
+274997|RESOLVED FIXED|2024-05-31|WebGL|WebGLRenderingContextBase::validateStencilSettings is unused|short_desc:WebGL
+275049|RESOLVED FIXED|2024-06-03|WebGL|Make sure the GraphicsContextGL is protected in WebGLBlendFuncExtended|short_desc:WebGL
+275051|RESOLVED FIXED|2024-06-03|WebGL|WebGLRenderingContextBase::validateStencilFunc is redundant|short_desc:WebGL
+275101|RESOLVED FIXED|2024-06-04|WebGL|WebGLRenderingContextBase::m_stencilEnabled and m_stencilMaskBack are unused|short_desc:WebGL
+275149|RESOLVED FIXED|2024-06-05|WebGL|WebGLRenderingContextBase::depthRange validation is redundant|short_desc:WebGL
+275150|RESOLVED FIXED|2024-06-05|WebGL|WebGLRenderingContextBase::hint validation is redundant|short_desc:WebGL
+275245|NEW |2024-06-07|WebKit Process Model|ShapeDetection APIs implementations do not work with GPUP restarts|longdesc:RemoteGraphicsContextGL
+275472|RESOLVED FIXED|2024-06-14|WebGL|[WebGL] Return large getBufferSubData via shmem|longdesc:RemoteGraphicsContextGL,short_desc:WebGL
+275540|RESOLVED FIXED|2024-06-16|Web Inspector|Web Inspector: REGRESSION(?): Canvas: cannot scroll list of WebGL shader programs|short_desc:WebGL
+275680|RESOLVED FIXED|2024-06-20|WebKitGTK|[GTK][WPE] OffScreenCanvas not enabled by default|short_desc:OffscreenCanvas,short_desc:offscreen
+275761|RESOLVED FIXED|2024-06-21|WebGL|[WebGL] Allocate PixelBuffer for read back in web process|short_desc:WebGL
+275902|RESOLVED FIXED|2024-06-26|WebGL|WebGL context resize is more complex than needed|short_desc:WebGL
+276008|RESOLVED FIXED|2024-06-28|WebXR|[WebXR] Break reference cycle between WebXRSession and WebXRWebGLLayer|short_desc:WebGL
+277478|RESOLVED FIXED|2024-08-01|WebGL|WebGLRenderingContextBase accesses CanvasBase::buffer()|short_desc:WebGL
+277481|NEW |2024-08-01|WebGL|WebGLRenderingContextBase::m_compressedTextureFormats is redundant|short_desc:WebGL
+277534|RESOLVED FIXED|2024-08-02|WebGL|Only allow messages to RemoteGraphicsContextGL when WebGL is enabled|longdesc:RemoteGraphicsContextGL,short_desc:WebGL
+277622|RESOLVED FIXED|2024-08-05|WebGL|Remove OpenGL backend support from WebGL level for Cocoa|short_desc:WebGL
+277629|RESOLVED FIXED|2024-08-05|WebGL|WebGL context is constructed with window GPU ID if low-power GPU is requested|short_desc:WebGL
+278010|NEW |2024-08-13|WebGL|WebGL context loss breaks subsequent WebGL contexts on ANGLE Metal|short_desc:WebGL
+278152|RESOLVED FIXED|2024-08-15|WebGL|[WebGL] Fix generation of RemoteGraphicsContextGL message enable|short_desc:WebGL
+278277|RESOLVED WONTFIX|2024-08-17|WebGL|REGRESSION(281888@main) [WebGL][macOS] WebGL on GitHub Action macOS-13 isn't working anymore|short_desc:WebGL
+278695|NEW |2024-08-27|WebKitGTK|[GTK] WebGL: slow framerate, sluggish panning on the F4 demo 3D map of Paris with lots of trees|short_desc:WebGL
+278926|NEW |2024-08-30|WebGL|Additive colors broken with WebGL canvas and premultiplied alpha compositing|short_desc:WebGL
+279122|RESOLVED FIXED|2024-09-04|WebKitGTK|[GTK][WPE] Use GBM when available for WebGL in the web process|short_desc:WebGL
+279426|RESOLVED FIXED|2024-09-10|Platform|[CoordinatedGraphics] Add GraphicsLayerAsyncContentsDisplayDelegateTextureMapper to handle offscreen canvas|short_desc:offscreen
+279758|RESOLVED FIXED|2024-09-16|Tools / Tests|[GBM] Update generate-gpup-webgl script after 283461@main|longdesc:RemoteGraphicsContextGL,short_desc:WebGL
+279891|NEW |2024-09-18|WebGL|Green flickering when rendering VideoFrame to canvas using WebGL|short_desc:WebGL
+280428|RESOLVED FIXED|2024-09-26|WebGL|WebGLRenderingContextBase::getParameter must reject NUM_SHADER_BINARY_FORMATS|short_desc:WebGL
+280607|RESOLVED FIXED|2024-09-30|Canvas|[Canvas] Adopt smart pointers in WebGLDefaultFramebuffer|short_desc:WebGL
+280619|RESOLVED FIXED|2024-09-30|Canvas|[Canvas] Adopt smart pointers in WebGL utilities classes|short_desc:WebGL
+281451|RESOLVED FIXED|2024-10-14|WPE WebKit|[WPE][WebGL] Enable WebGL support on WPE-Android|short_desc:WebGL
+283233|RESOLVED FIXED|2024-11-16|WebGPU|[WebGPU] Blank screen on my DebugDraw project|short_desc:blank
+283576|RESOLVED FIXED|2024-11-22|WebGL|REGRESSION: WebGL shader linking error with Metal backend when mixing scalar with vector|short_desc:WebGL
+283736|RESOLVED FIXED|2024-11-27|Web Inspector|Web Inspector: Graphics: Recording: WebGL objects are not highlighted correctly|short_desc:WebGL
+284939|RESOLVED FIXED|2024-12-19|New Bugs|Guard GPUProcessWebWorkerClient::createGraphicsContextGL|short_desc:worker
+285129|RESOLVED FIXED|2024-12-24|WebGL|[WebGL] Remove orphaned m_isGLES2Compliant|short_desc:WebGL
+285671|RESOLVED FIXED|2025-01-09|WebGL|Ensure WebGL context drawing buffer EGL images are always unbound with the underlying context current during destruction|short_desc:WebGL
+285834|RESOLVED FIXED|2025-01-13|WebGL|Support long-lived images of WebGL backbuffers|short_desc:WebGL
+286116|RESOLVED FIXED|2025-01-17|WebCore Misc.|Drop use of WTF_ALLOW_UNSAFE_BUFFER_USAGE in WebGLRenderingContextBase|short_desc:WebGL
+286188|RESOLVED FIXED|2025-01-18|Platform|Drop use of WTF_ALLOW_UNSAFE_BUFFER_USAGE in WebGLUtilities|short_desc:WebGL
+286211|RESOLVED FIXED|2025-01-18|Animations|Remove `animation-offscreen-to-onscreen` local copy in favor of WPT (same name)|short_desc:offscreen
+286909|RESOLVED FIXED|2025-02-03|New Bugs|WebGL: multiDrawBuffers, blitFramebuffer does not prepare for drawing buffer write|short_desc:WebGL
+287004|NEW |2025-02-04|Canvas|When Manipulating image data of canvas, it leaves blank spots on canvas.|short_desc:blank
+287192|RESOLVED FIXED|2025-02-06|WebGL|Missing validation in WebGL2RenderingContext::getIndexedParameter|short_desc:WebGL
+287445|RESOLVED FIXED|2025-02-11|WebKit Misc.|[Screen Time Refactoring] Do not show shield and perform donations for offscreen web views|short_desc:offscreen
+289146|NEW |2025-03-05|WebXR|[WebGL] Remove check added in 291611@main from ScopedWebGLRestoreTexture|short_desc:WebGL
+289784|RESOLVED FIXED|2025-03-14|WebKit Misc.|[Screen Time Refactoring] Don't spin up Screen Time in offscreen web views|short_desc:offscreen
+290110|NEW |2025-03-20|WebKit Misc.|[Screen Time Refactoring] Uninstall controller if a webview is offscreen|short_desc:offscreen,short_desc:stall
+290436|RESOLVED WORKSFORME|2025-03-26|WebGL|Safari WebGL Context Synchronization Bug Report|short_desc:WebGL
+290521|RESOLVED FIXED|2025-03-27|New Bugs|Import WPTs from folder html/canvas/offscreen/manual/text/|short_desc:offscreen
+290522|NEW |2025-03-27|New Bugs|WPTs for direction in folder html/canvas/offscreen/manual/text/ fail|short_desc:offscreen
+290527|RESOLVED FIXED|2025-03-27|New Bugs|Import lang WPTs from folder html/canvas/offscreen/text|short_desc:offscreen
+290528|RESOLVED INVALID|2025-03-27|New Bugs|Some WPTs in folder html/canvas/offscreen/text/ fail|short_desc:offscreen
+290623|NEW |2025-03-28|WebGL|WebGL context loss on demo.epm.agency|short_desc:WebGL
+291372|RESOLVED FIXED|2025-04-10|WebKitGTK|REGRESSION(2.48): [GTK] Segfault when initialising on offscreen window|short_desc:offscreen
+291655|NEW |2025-04-17|WebGL|[WebGL] Handle SVG images without natural width/height|short_desc:WebGL
+291677|RESOLVED DUPLICATE|2025-04-17|WebAssembly|Memory Exceedance and Page Reload During WASM Compilation in WebGL Games on iOS 18.4|short_desc:WebGL
+291760|NEW |2025-04-18|WebGPU|[WebGPU] GPUDevice is incorrectly marked as only available in DedicatedWorkers|short_desc:worker
+292052|RESOLVED FIXED|2025-04-25|WebGL|Enable WebGL CTS conformance/typedarrays tests|short_desc:WebGL
+292053|RESOLVED FIXED|2025-04-25|WebGL|Enable newer WebGL CTS conformance/canvas tests|short_desc:WebGL
+292183|RESOLVED FIXED|2025-04-28|WebGL|Enable newer WebGL CTS conformance/ tests|short_desc:WebGL
+292244|RESOLVED FIXED|2025-04-29|WebGL|Enable newer WebGL CTS conformance2/attribs tests|short_desc:WebGL
+292248|RESOLVED FIXED|2025-04-29|WebGL|Enable newer WebGL CTS conformance2/buffers tests|short_desc:WebGL
+292251|RESOLVED FIXED|2025-04-29|WebGL|Enable newer WebGL CTS conformance2/vertex_arrays tests|short_desc:WebGL
+292252|RESOLVED FIXED|2025-04-29|WebGL|Enable newer WebGL CTS conformance2/extensions tests|short_desc:WebGL
+292253|RESOLVED FIXED|2025-04-29|WebGL|Enable newer WebGL CTS conformance2/glsl3 tests|short_desc:WebGL
+292255|RESOLVED FIXED|2025-04-29|WebGL|Enable newer WebGL CTS conformance2/misc tests|short_desc:WebGL
+292256|RESOLVED FIXED|2025-04-29|WebGL|Enable newer WebGL CTS conformance2/programs tests|short_desc:WebGL
+292257|NEW |2025-04-29|WebGL|Enable newer WebGL CTS conformance2/programs tests|short_desc:WebGL
+292258|RESOLVED FIXED|2025-04-29|WebGL|Enable newer WebGL CTS conformance2/query tests|short_desc:WebGL
+292259|RESOLVED FIXED|2025-04-29|WebGL|Enable newer WebGL CTS conformance2/reading tests|short_desc:WebGL
+292260|RESOLVED FIXED|2025-04-29|WebGL|Enable newer WebGL CTS conformance2/renderbuffers tests|short_desc:WebGL
+292261|RESOLVED FIXED|2025-04-29|WebGL|Enable newer WebGL CTS conformance2/rendering tests|short_desc:WebGL
+292262|RESOLVED FIXED|2025-04-29|WebGL|Enable newer WebGL CTS conformance2/samplers tests|short_desc:WebGL
+292263|RESOLVED FIXED|2025-04-29|WebGL|Enable newer WebGL CTS conformance2/sync tests|short_desc:WebGL
+292264|RESOLVED FIXED|2025-04-29|WebGL|Enable newer WebGL CTS 1.0.x/2.0.y|short_desc:WebGL
+292320|NEW |2025-04-30|WebGL|Enable newer WebGL CTS deqp tests|short_desc:WebGL
+293100|RESOLVED FIXED|2025-05-16|New Bugs|[Safer CPP] Address issues in WebGLRenderingContext|short_desc:WebGL
+293485|RESOLVED FIXED|2025-05-23|WebXR|WebXR WebGL1 context immersive mode does not work|short_desc:WebGL
+293547|RESOLVED FIXED|2025-05-25|WebCore Misc.|Reduce unsafeness of WebGLExtensions|short_desc:WebGL
+293683|NEW |2025-05-28|WebGL|Flickering in WebGL|short_desc:WebGL
+293792|RESOLVED FIXED|2025-05-30|New Bugs|[Safer CPP] Address issues in WebGLRenderingContextBase|short_desc:WebGL
+293997|RESOLVED FIXED|2025-06-04|New Bugs|[Safer CPP] Address issues in WebGL2RenderingContext|short_desc:WebGL
+294688|RESOLVED FIXED|2025-06-18|New Bugs|[Safer CPP] Address issues in remaining WebGL classes in html/canvas|short_desc:WebGL
+294871|RESOLVED FIXED|2025-06-23|WebGPU|[WebGPU] HDR gets clamped in workers|short_desc:worker
+295099|NEW |2025-06-27|WebGL|REGRESSION (iOS 18.5): WebGL not rendering STL/PLY files( using threejs library)|short_desc:WebGL
+295184|RESOLVED FIXED|2025-06-29|Animations|REGRESSION(294049@main): Comic-Con website may show menu content partly offscreen|short_desc:offscreen
+295509|NEW |2025-07-07|Animations|Not loading animated offscreen images|short_desc:offscreen
+296617|RESOLVED FIXED|2025-07-29|WebXR|[WebXR][OpenXR] Export OpenXR textures to WebProcess for WebGL rendering|short_desc:WebGL
+297108|RESOLVED FIXED|2025-08-08|WebXR|WebGL aquarium displays black screen|short_desc:WebGL
+297140|RESOLVED FIXED|2025-08-08|WebXR|[WebXR][OpenXR] Add EGL fences for WebGL content|short_desc:WebGL
+297213|RESOLVED FIXED|2025-08-11|WebGL|WebGL: Use MESSAGE_CHECK in RemoteGraphicsContextGL|longdesc:RemoteGraphicsContextGL,short_desc:WebGL
+297267|RESOLVED FIXED|2025-08-12|Platform|[CoordinatedGraphics] Prefer to use ANGLE API to create the fence for WebGL|short_desc:WebGL
+299934|RESOLVED FIXED|2025-10-01|WebXR|[WebXR] Warn developer when accessing XRWebGLLayer framebuffer dimensions before first render|short_desc:WebGL
+300085|RESOLVED FIXED|2025-10-03|WPE WebKit|[GTK][WPE] OpenGL assets created by WebGL are not released when destroying the WebGLRenderingContext|short_desc:WebGL
+300359|ASSIGNED |2025-10-08|New Bugs|[WebGL] Uploading full video image via texSubImage2D is slower than texImage2D|short_desc:WebGL
+300386|RESOLVED FIXED|2025-10-08|WebGL|WebGLRenderingContextBase::getUniformLocation spends time resolving uniform type|short_desc:WebGL
+300450|RESOLVED FIXED|2025-10-09|WebGL|WebGL spends time converting strings to UTF8 in GPUP|short_desc:WebGL
+300614|NEW |2025-10-13|WebKitGTK|[GTK][WPE] Make ANGLE WebGL context not current before its destruction|short_desc:WebGL
+300784|RESOLVED FIXED|2025-10-15|WebGL|WebGL getUniformLocation, getAttribLocation calls are slow|short_desc:WebGL
+301076|RESOLVED FIXED|2025-10-20|WebGL|SaferCPP: Simplify WebGL GraphicsCotentextGL accessors|short_desc:WebGL
+301079|RESOLVED FIXED|2025-10-20|WebGL|WebGL: GL_ANGLE_pack_reverse_row_order is not used even if it exists|short_desc:WebGL
+301102|RESOLVED FIXED|2025-10-20|WebXR|[WebXR] Implement XRWebGLBinding constructor|short_desc:WebGL
+301145|RESOLVED FIXED|2025-10-20|New Bugs|REGRESSION(300544@main): Caused excessive memory usage for offscreen position:sticky elements|short_desc:offscreen
+301177|RESOLVED FIXED|2025-10-21|WebGL|[GTK][WPE] Enable GPU process for WebGL by default|short_desc:WebGL
+301186|RESOLVED FIXED|2025-10-21|WebGL|WebGL: Pass a specific list of ANGLE extensions to GPUP|short_desc:WebGL
+301493|RESOLVED DUPLICATE|2025-10-27|WebXR|[WebXR][WPE] web-platform-tests/webxr//xrWebGLLayer_opaque_framebuffer_stencil fails|short_desc:WebGL
+301728|RESOLVED FIXED|2025-10-31|New Bugs|[WebXR][WPT] xrWebGLLayer_opaque_framebuffer_stencil sniffs navigator.platform|short_desc:WebGL
+301823|RESOLVED FIXED|2025-11-02|WebKitGTK|[GStreamer][GPUP] Video rendering to WebGL is unimplemented|longdesc:RemoteGraphicsContextGL,short_desc:WebGL
+301923|RESOLVED FIXED|2025-11-04|WPE WebKit|[GTK][WPE] WebGL support broken when there is no access to /dev/dri since GPU process was enabled by default at 301939@main|short_desc:WebGL
+302434|RESOLVED FIXED|2025-11-13|WebXR|[Regression 302027@main] Red and Blue channels are swapped on ToT WebGL WebXR|short_desc:WebGL
+302653|RESOLVED FIXED|2025-11-17|WebXR|[WebXR] Refactor the layer backings to allow WebGL layers|short_desc:WebGL
+302887|RESOLVED FIXED|2025-11-20|WebGPU|REGRESSION(303218@main)[macOS] ASSERTION FAILED: it != samplerStates.end() /Volumes/Data/worker/macOS-Tahoe-Debug-Build-EWS/build/Source/WebGPU/WebGPU/Sampler.mm|short_desc:worker
+303816|NEW |2025-12-09|Canvas|[WPT] re-import html/canvas/offscreen/text|short_desc:offscreen
+305073|RESOLVED FIXED|2026-01-07|New Bugs|[Win] Fix WebGL regression after 304611@main|short_desc:WebGL
+306617|RESOLVED FIXED|2026-01-30|Canvas|Avoid using CanvasBase::allocateImageBuffer() in WebGL, WebGPU transferToImageBuffer()|short_desc:WebGL
+307149|RESOLVED FIXED|2026-02-06|WebKitGTK|[GTK][WPE] WebGL doesn't work with accelerated compositing disabled|short_desc:WebGL
+307297|RESOLVED FIXED|2026-02-09|New Bugs|[AutoFill Debugging] Add an option to include offscreen password fields|short_desc:offscreen
+307316|RESOLVED FIXED|2026-02-09|New Bugs|[WebGL] Prevent READ_FRAMEBUFFER operations from corrupting DRAW_FRAMEBUFFER state|short_desc:WebGL
+307622|RESOLVED FIXED|2026-02-12|WebGL|[WebGL] Remove redundant m_filteredDrawBuffers code|short_desc:WebGL
+307824|RESOLVED FIXED|2026-02-13|New Bugs|[AutoFill Debugging] Continue refining the `includeOffscreenPasswordFields` heuristic|short_desc:offscreen
+309018|RESOLVED FIXED|2026-03-03|WebGL|REGRESSION (301944@main): WebGL uniform block variables get uniform location objects|short_desc:WebGL
+309664|RESOLVED FIXED|2026-03-11|WebGL|WebGL: Do not support in-process WebGL in Workers|short_desc:worker,short_desc:WebGL
+310348|RESOLVED FIXED|2026-03-20|WebGL|WebGL: timer queries make the result available in wrong ScriptExecutionContext|short_desc:WebGL
+310878|RESOLVED FIXED|2026-03-27|ANGLE|WebGL: Remove unneeded alpha channel clear on readPixels|short_desc:WebGL
+311335|RESOLVED FIXED|2026-04-02|WPE WebKit|REGRESSION(310393@main): [GTK][WPE] WebGL context lost after dma-buf/EGLImage refactorization|short_desc:WebGL
+311954|RESOLVED FIXED|2026-04-10|New Bugs|[AutoFill Debugging] It should be possible to click targets that are scrolled offscreen|short_desc:offscreen
+311981|RESOLVED FIXED|2026-04-10|WPE WebKit|[WPE][Qt] Remove apparently dead code writing to offscreen surface|short_desc:offscreen
+312323|RESOLVED FIXED|2026-04-14|WebXR|[WebXR] Add feature flag for XRWebGLBinding|short_desc:WebGL
+312510|RESOLVED FIXED|2026-04-16|New Bugs|[GPUP] Improve worker thread assertions in RemoteRenderingBackend|short_desc:worker
+312987|RESOLVED FIXED|2026-04-22|WebGL|REGRESSION (Safari 26.4): WebGL canvas filled with opaque color, hiding content beneath it (breaks Construct 3)|short_desc:WebGL
+313064|RESOLVED FIXED|2026-04-22|New Bugs|Use protect() instead of Ref { } in WebGL code|short_desc:WebGL
+313070|RESOLVED FIXED|2026-04-22|New Bugs|Use protect() instead of RefPtr { } in WebGL code|short_desc:WebGL
+313072|RESOLVED FIXED|2026-04-22|New Bugs|Use protect() instead of RetainPtr { } in WebGL code|short_desc:WebGL
+313146|RESOLVED FIXED|2026-04-23|New Bugs|[AutoFill Debugging] Include transparent or offscreen inputs, as long as they are labeled by visible elements|short_desc:offscreen
+313229|RESOLVED FIXED|2026-04-24|ANGLE|ANGLE: Metal WebGL2CompatibilityTest, DrawWithInstancedAndNonInstancedAttributes fails validation|short_desc:WebGL
+313387|RESOLVED FIXED|2026-04-27|WebGL|WebGL: compressedTexImage does not check if the texture format has been enabled|short_desc:WebGL
+313388|RESOLVED FIXED|2026-04-27|WebGL|WebGL: Some texImage functions use incorrect name when reporting errors|short_desc:WebGL
+313393|NEW |2026-04-27|WebGL|WebGL: webgl/2.0.y/conformance2/textures/image_bitmap_from_video/ fail on iOS|short_desc:WebGL
+313546|RESOLVED FIXED|2026-04-28|WebGPU|[WebGPU] Install libwgsl.a when FORCE_TOOL_INSTALL=YES|short_desc:stall
+313989|RESOLVED FIXED|2026-05-04|WebGL|WebGL: Some context state properties are not reset on context loss|short_desc:WebGL
+314068|RESOLVED FIXED|2026-05-05|WebGL|WebGL: Subobjects should be detached from context on context loss|short_desc:WebGL
+314071|RESOLVED FIXED|2026-05-05|WebGL|WebGL: WebGLTimerQueryEXT creation is not infallible|short_desc:WebGL
+314191|RESOLVED FIXED|2026-05-06|WebGL|WebGL: Remove old 1.0.3, 2.0.0 CTS tests|short_desc:WebGL
+315417|NEW |2026-05-23|WebGL|Webgl texImage2D / texSubImage2D with HTMLCanvasElement (2D) is slow|short_desc:WebGL
+315530|NEW |2026-05-25|JavaScriptCore|Debug assertion opening https://downloads.scirra.com/labs/bugs/ioswebgpu/webgpu/|longdesc:WorkerAnimationController
+316193|RESOLVED FIXED|2026-06-03|WebGL|WebGL: RemoteGraphicsContextGLProxy should batch state change commands|longdesc:RemoteGraphicsContextGL,short_desc:WebGL
+316247|NEW |2026-06-03|Canvas|[HTML-in-Canvas] Implement drawImageElement (and WebGL/WebGPU equivalents)|short_desc:WebGL
+316540|RESOLVED FIXED|2026-06-08|WebXR|[WebXR] WebGL extensions not enabled when using xrCompatible context creation attribute|short_desc:WebGL
+316650|RESOLVED CONFIGURATION CHANGED|2026-06-09|New Bugs|WebGL: Obtaining ImageBuffer flushes redundantly|short_desc:WebGL
+316998|RESOLVED DUPLICATE|2026-06-12|WebGL|WebGL2: deleting a draw framebuffer can leave a stale read-framebuffer attachment|short_desc:WebGL
+317581|RESOLVED FIXED|2026-06-22|WebGL|WebGL: Deleting draw framebuffer modifies read framebuffer binding|short_desc:WebGL
+317664|NEW |2026-06-23|New Bugs|[GStreamer] c263bec093@main broke video playback inside WebGL|short_desc:WebGL
+317740|RESOLVED FIXED|2026-06-24|WebKitGTK|[GTK][WPE] Skia compositor: bring back the quick reject for offscreen tiles|short_desc:offscreen
+317744|RESOLVED FIXED|2026-06-24|New Bugs|[GTK][WPE] Skia Compositor: directly composited image is painted as a solid rectangle when partially offscreen|short_desc:offscreen
+317746|RESOLVED FIXED|2026-06-24|WebGL|WebGL: GL limits are queried synchronously during context initialization|short_desc:WebGL
+317748|RESOLVED FIXED|2026-06-24|WebGL|WebGL: Use default frame buffer properties from WebGLDefaultFramebuffer|short_desc:WebGL
+317911|RESOLVED FIXED|2026-06-26|WebXR|[SaferCPP][WebXR] Use safe downcasts for WebGL layer backings|short_desc:WebGL
+317913|RESOLVED FIXED|2026-06-26|WebGL|WebGL: Move MSAA and preserveDrawingBuffer handing to WebGLRenderingContext level|short_desc:WebGL
+317923|RESOLVED FIXED|2026-06-26|ANGLE|WebGL: Remove code related to externalImageTextureBindingPoint()|short_desc:WebGL
+318605|NEW |2026-07-04|WPE WebKit|[GLIB/2.52] Backport WebGL context fixes from main|short_desc:WebGL
+318656|ASSIGNED |2026-07-06|Canvas|Ensure that worker canvases are remote in the GPU process whenever possible (318403 follow-up)|short_desc:worker
+318845|NEW |2026-07-08|WebGL|Google Maps becomes extremely laggy and unresponsive when “Allow WebGL in Web Workers” is enabled (Safari 26.5 / macOS Tahoe 26.5.2)|short_desc:worker,short_desc:unresponsive,short_desc:WebGL
+319298|RESOLVED FIXED|2026-07-13|WebGL|ride.nexttrain.london: Web app does not render (tons of WebGL: INVALID_OPERATION errors)|short_desc:WebGL
+319859|RESOLVED FIXED|2026-07-21|WebKit API|WKWebView._takeSnapshotOfNode() should support ImageData and OffscreenCanvas|short_desc:OffscreenCanvas,short_desc:offscreen
+319958|RESOLVED DUPLICATE|2026-07-22|WebGL|[WebGL][ANGLE Metal] Valid GLSL with multiple out parameters targeting struct fields produces invalid MSL|short_desc:WebGL
+320378|RESOLVED FIXED|2026-07-27|New Bugs|[WebXR] Remove unused Scope.h include in WebXRWebGLLayer|short_desc:WebGL
+320833|RESOLVED DUPLICATE|2026-08-02|WebGL|WebGL2 shader with inout parameters fails to link on iPadOS [X] — MSL error "could not bind to an lvalue of type '__metal_generic'" (regression from iPadOS [Y])|short_desc:WebGL
+320863|RESOLVED FIXED|2026-08-03|Web Inspector|Web Inspector: Canvas: record WebGL extension actions|short_desc:WebGL
+321216|RESOLVED FIXED|2026-08-06|WebKit Extensions|Web Extensions: Add support for the offscreen API|short_desc:offscreen
+321437|RESOLVED INVALID|2026-08-10|New Bugs|WebGL: draw calls should be StreamBatched|longdesc:RemoteGraphicsContextGL,short_desc:WebGL
+321513|RESOLVED FIXED|2026-08-11|WebKit Extensions|Manage an offscreen web view when implementing the browser.offscreen extension API|short_desc:offscreen
+321615|RESOLVED FIXED|2026-08-12|WebKit Extensions|Only give the offscreen web view access to the browser.runtime API|short_desc:offscreen
+321778|RESOLVED FIXED|2026-08-14|Canvas|Implement CanvasRenderingContext2DBase::drawImage() for an HDR WebGPU source|longdesc:surfaceBufferToImageBuffer
+321790|RESOLVED FIXED|2026-08-14|WebGL|WebGL: Copy context to NativeImage in straight orientation|short_desc:WebGL
+321794|RESOLVED FIXED|2026-08-14|WebKit Extensions|Only expose the offscreen API if the feature flag is on|short_desc:offscreen
+321797|RESOLVED FIXED|2026-08-14|WebKit Extensions|Put the extension created offscreen web view into a window so it's able to play audio|short_desc:offscreen
+321885|RESOLVED FIXED|2026-08-16|Layout and Rendering|[Site Isolation] Fix offscreen iframe throttling|short_desc:offscreen
+321923|RESOLVED FIXED|2026-08-17|WebKitGTK|[GTK][WPE] Skia compositor: use promise images for WebGL DMABuf buffers|short_desc:WebGL
+322040|RESOLVED DUPLICATE|2026-08-18|WebGL|[macOS Intel] WebGL2 bufferData silently truncates uploads larger than 1 MiB|short_desc:WebGL
+322322|RESOLVED FIXED|2026-08-22|WebGL|[WebGL] Querying an unlinked WebGL program with a reserved name prefix incorrectly reports no error|short_desc:WebGL
+322379|NEW |2026-08-24|WebGL|[WebGL] Allocate MSAA textures lazily|short_desc:WebGL
+322517|RESOLVED FIXED|2026-08-25|New Bugs|[WebXR] Remove unused WebXRSession.h include in XRWebGLSubImage|short_desc:WebGL
+322618|RESOLVED FIXED|2026-08-26|WebKit Extensions|browser.offscreen shouldn't be available to offscreen pages|short_desc:offscreen
+322728|NEW |2026-08-27|CSS|[content-visibility] Stale selection highlight remains after an offscreen auto subtree loses selection|short_desc:offscreen
+322752|RESOLVED FIXED|2026-08-27|WebKit Extensions|Enable the offscreen web extension API|short_desc:offscreen
+322782|RESOLVED FIXED|2026-08-28|WebKit Extensions|Fix compilation issue with WK_WEB_EXTENSIONS_OFFSCREEN on iOS|short_desc:offscreen
+322844|NEW |2026-08-28|ANGLE|[ANGLE Metal] WebGL 2 fails compiling valid GLSL when passing out varyings into function out parameters|short_desc:WebGL
+323327|RESOLVED FIXED|2026-09-03|New Bugs|[WPE][GTK] Improve GPU process performance by avoiding a lot of wake-up calls when WebGL draws|short_desc:WebGL
+323385|NEW |2026-09-03|WebGL|GPU process is never reset when GraphicsContextGL creation repeatedly fails, leaving WebGL permanently broken until the browser is quit|short_desc:WebGL
+323594|RESOLVED FIXED|2026-09-07|WPE WebKit|[WPE][GTK] transferToImageBitmap broken when offscreen WebGL used with GPUProcess|short_desc:offscreen,short_desc:WebGL
+323601|RESOLVED FIXED|2026-09-07|WPE WebKit|[WPE][GTK] Broken transferControlToOffscreen-ed WebGL canvas rendering in worker|short_desc:offscreen,short_desc:worker,short_desc:WebGL
+324043|RESOLVED FIXED|2026-09-12|WebGPU|WebGPU async pipeline creation stalls rendering|short_desc:stall
+324549|NEW |2026-09-18|Accessibility|[GTK] WebGL canvas presented one frame late with WEBKIT_DISABLE_DMABUF_RENDERER=1 when antialias and preserveDrawingBuffer are false|short_desc:WebGL
+324618|RESOLVED FIXED|2026-09-19|WebKitGTK|[GTK][WPE] Skia compositor: use promise image for WebGL buffers not using DMABuf|short_desc:WebGL
+324654|RESOLVED FIXED|2026-09-20|Canvas|Replace WebGL's BufferDataSource with BufferSource|short_desc:WebGL
+324702|NEW |2026-09-21|WebGL|Umbrella: WebGL: Support using WebGPU|short_desc:WebGL
+325140|RESOLVED FIXED|2026-09-24|ANGLE|ANGLE: Build WebGPU backend if ENABLE_WEBGL_WEBGPU is passed to buil|short_desc:WebGL
+325311|RESOLVED FIXED|2026-09-25|WebKit Extensions|Web Extension offscreen document calling window.close() doesn't close the document|short_desc:offscreen
+325617|RESOLVED FIXED|2026-09-29|WebGL|Remove redundant WebGL tests|short_desc:WebGL
+325690|RESOLVED FIXED|2026-09-29|WebKit Misc.|[Content Change Observer] Offscreen DOM rebuilds trigger unnecessary hover pauses|short_desc:offscreen
+325848|RESOLVED FIXED|2026-09-30|New Bugs|[WebXR] Remove unused WebXROpaqueFramebuffer.h include in XRWebGLLayerBacking|short_desc:WebGL
+325911|RESOLVED FIXED|2026-10-01|WebCore Misc.|Address Safer C++ static analysis warnings in WebCore/accessibility, WebCore/workers and WebGPU|short_desc:worker
+325940|RESOLVED FIXED|2026-10-01|WebGL|WebGL: Answer the default framebuffer queries in the WebGLRenderingContext level|short_desc:WebGL
+325942|RESOLVED FIXED|2026-10-01|ANGLE|WebGL: Upload NV12 video frames with glCopyTextureCHROMIUM|short_desc:WebGL
+325943|RESOLVED FIXED|2026-10-01|WebGL|WebGL: Resizing the canvas with separate width and height assignments can lose the context|short_desc:WebGL
+325944|RESOLVED FIXED|2026-10-01|WebGL|WebGL: Allocate the default framebuffer storage when it is first used|short_desc:WebGL
+325950|RESOLVED FIXED|2026-10-01|WebKitGTK|[CoordinatedGraphics] Use a swapchain of three buffers for WebGL|short_desc:WebGL
+326151|RESOLVED FIXED|2026-10-02|WebGL|Black pixel artifacts when drawing a Canvas 2D image through WebGL after applying a gradient|short_desc:WebGL
+326421|RESOLVED FIXED|2026-10-05|WebGL|[Win] Non-composited WebGL canvas is blank after its drawing buffer is resized|short_desc:WebGL,short_desc:blank
+326660|RESOLVED FIXED|2026-10-07|ANGLE|WebGL2 on Apple GPUs: ANGLE adds a [[sample_mask]] output to most fragment shaders, so the GPU handles them like discard shaders (overdraw cost)|short_desc:WebGL
+326917|RESOLVED FIXED|2026-10-09|Canvas|[HTML-in-Canvas] Implement texElementSubImage2D for WebGL|short_desc:WebGL
+327390|RESOLVED FIXED|2026-10-13|WebGL|WebGL: WebGL does not work in shared and service workers in some conditions|short_desc:worker,short_desc:WebGL
+327527|RESOLVED DUPLICATE|2026-10-14|WebKitGTK|[GStreamer][WebGL] Uploading a VideoFrame to a WebGL texture paints it into an intermediate image first|short_desc:WebGL
+327546|NEW |2026-10-14|Canvas|[HTML-in-Canvas] Handle HDR images in WebGL and WebGPU canvases|short_desc:WebGL
+327571|RESOLVED FIXED|2026-10-14|WebGL|Reuse WebGL drawing buffers once the compositor releases them|short_desc:WebGL
+327935|RESOLVED FIXED|2026-10-17|WebGL|[WebGL] Resizing a canvas that is not drawn to allocates the default framebuffer|short_desc:WebGL
+328185|RESOLVED FIXED|2026-10-20|WebGL|WebGL: GPU reset causes all subsequent contexts to not work on Cocoa|short_desc:WebGL
+328323|RESOLVED FIXED|2026-10-21|WebKitGTK|[Skia] Worker OffscreenCanvas: SIGSEGV in CoordinatedPlatformLayerBufferSkiaImage::create() when the page closes while its worker commits a frame|short_desc:OffscreenCanvas,short_desc:offscreen,short_desc:worker,longdesc:commitToPlaceholder
+328466|NEW |2026-10-22|WebGL|WebGL: Keep spare drawing buffers in an IOSurfacePool|short_desc:WebGL
+328469|RESOLVED FIXED|2026-10-22|WebGL|WebGL: Add video upload path testing hooks and some video upload path tests|short_desc:WebGL
+329234|NEW |2026-10-28|WebGL|WebGL: Software upload of a VideoFrame with alpha stores wrong colours for translucent pixels|short_desc:WebGL
+329235|NEW |2026-10-28|WebGL|WebGL: Software upload of 10-bit video played through MediaSource is black|short_desc:WebGL
+329236|NEW |2026-10-28|WebGL|WebGL: Software upload of 8-bit video played through MediaSource stores colour-managed values|short_desc:WebGL
+329237|NEW |2026-10-28|WebGL|WebGL: Software upload of SMPTE 240M video stores wrong colours|short_desc:WebGL
+329238|NEW |2026-10-28|WebGL|WebGL: Hardware upload of ProRes video (v216, y416 pixel formats) stores wrong levels|short_desc:WebGL
+329243|NEW |2026-10-28|WebGL|WebGL: On Intel Macs, converted hardware uploads of 2vuy, BGRA and v0a8 video store solid green|short_desc:WebGL
+329244|NEW |2026-10-28|WebGL|WebGL: On macOS Sequoia, software upload of AV1 VideoDecoder output leaves the texture unchanged|short_desc:WebGL
+329246|NEW |2026-10-28|WebGL|WebGL: On the iOS simulator, hardware upload of 4:4:4 HEVC video is off by up to 3|short_desc:WebGL
+329385|RESOLVED FIXED|2026-10-29|Tools / Tests|REGRESSION (322973@main): [iOS] WebKitTestRunner rebuilds the simulator keyboard on every launch, which can get the GPU process killed as unresponsive|longdesc:15 seconds,short_desc:unresponsive,longdesc:didBecomeUnresponsive
+329550|NEW |2026-10-30|WebGL|Add WebGL context creation, clear, draw, texture initialization and texture upload performance tests|short_desc:WebGL
+329615|RESOLVED FIXED|2026-10-30|New Bugs|Always render DOM and WebGL in the GPU process on Cocoa platforms|short_desc:WebGL
+330307|RESOLVED DUPLICATE|2026-11-05|New Bugs|Safari 27.2 (macOS): WebGL2 frames drawn from requestAnimationFrame are not presented; page stays white|short_desc:WebGL
+330511|NEW |2026-11-06|New Bugs|discord.com: Quirk text formatting menu to avoid panel positioning partially offscreen|short_desc:offscreen
+330737|NEW |2026-11-09|Layout and Rendering|GPU process: a paint after a second without one makes about 200 MB of graphics memory dirty for about a second, whatever the size of the paint|longdesc:prepareForDisplay
+331022|RESOLVED FIXED|2026-11-10|WebKit Extensions|browser.runtime.connect/sendMessage don't work when sent from an iframe in an offscreen document|short_desc:offscreen
+331214|NEW |2026-11-12|ANGLE|[TSan] ANGLE memory-tagged pool pages from mach_vm_map produce thousands of false-positive ThreadSanitizer races in WebGL tests|short_desc:WebGL
+332245|RESOLVED FIXED|2026-11-18|WebKit Extensions|browser.runtime messaging APIs can't send a message from an iframe in the offscreen page to the offscreen page|short_desc:offscreen
+332377|RESOLVED FIXED|2026-11-19|WebKit Process Model|This change introduced WebGL issues|short_desc:WebGL
+332838|NEW |2026-11-23|WebKit2|GPUP: Remove the main-thread hops around obtaining the GPU process connection|longdesc:RemoteGraphicsContextGL
+332839|NEW |2026-11-23|WebKit2|GPUP: Send GPU process releases and unresponsive reports from the calling thread|longdesc:RemoteGraphicsContextGL,short_desc:unresponsive
+332840|RESOLVED FIXED|2026-11-23|WebGPU|WebGPU: Make the WebGPU canvas snapshot a NativeImage created in the GPU process|longdesc:RemoteGraphicsContextGL
+332847|NEW |2026-11-23|WebKit2|GPUP: Take RemoteVideoFrameObjectHeapProxy from RemoteRenderingBackendProxy in the graphics proxies|longdesc:RemoteGraphicsContextGL
+332853|NEW |2026-11-23|Media|GPUP: Make NativeImages of video frames in the GPU process instead of reading the pixels back synchronously|longdesc:RemoteGraphicsContextGL
+332916|NEW |2026-11-24|Media|[macOS][GPUP] A slow VTIsHardwareDecodeSupported on the GPU process main thread gets every GPU process killed as unresponsive; Safari shows blank pages|short_desc:unresponsive,short_desc:blank,longdesc:didBecomeUnresponsive
+332936|RESOLVED FIXED|2026-11-24|WebGL|WebGL: Add ENABLE(WEBGL_WEBGPU) and the WebGLOnWebGPUEnabled preference|short_desc:WebGL
+332937|RESOLVED FIXED|2026-11-24|WebGL|WebGL: Make the Cocoa display and context creation of GraphicsContextGL reusable|short_desc:WebGL
+332938|RESOLVED FIXED|2026-11-24|WebGL|WebGL: Add a GraphicsContextGL that runs ANGLE on its WebGPU backend|short_desc:WebGL
+332939|RESOLVED FIXED|2026-11-24|WebGL|WebGL: Run WebGL in the Web Process on WebGPU when WebGLOnWebGPUEnabled is on|short_desc:WebGL
+332940|RESOLVED FIXED|2026-11-24|WebGL|WebGL: Present the frames of WebGL on WebGPU through the compositor integration|longdesc:prepareForDisplay,short_desc:WebGL
+333293|RESOLVED FIXED|2026-11-27|Media|copyTo() of a VideoFrame made in the GPU process returns unconverted colors, and premultiplied colors for WebGL and WebGPU canvases|short_desc:WebGL
+333451|NEW |2026-11-29|WebGL|Safari fails to render an I420 VideoFrame transferred from a worker as a WebGL texture|short_desc:WebGL
+333508|RESOLVED FIXED|2026-11-29|WPE WebKit|[GTK][WPE] Show frames of worker OffscreenCanvases without waiting for the main thread|short_desc:OffscreenCanvas,short_desc:offscreen
+333643|RESOLVED FIXED|2026-11-30|WPE WebKit|[GTK][WPE] Implement zero-copy path for WebGL frames of transferred canvases|short_desc:WebGL
+333751|NEW |2026-12-01|Media|The VideoFrame of a Display P3 OffscreenCanvas or ImageBitmap is converted to sRGB|short_desc:OffscreenCanvas,short_desc:offscreen
+333946|RESOLVED FIXED|2026-12-02|WPE WebKit|[GTK][WPE] Clean up the OffscreenCanvas buffer size terminology in CoordinatedPlatformLayer|short_desc:OffscreenCanvas,short_desc:offscreen
+333978|RESOLVED FIXED|2026-12-02|WebGL|WebGL: Build ANGLE WebGPU backend by default on Cocoa|short_desc:WebGL
+334046|RESOLVED FIXED|2026-12-02|WPE WebKit|[GTK][WPE] OffscreenCanvas frames should damage only what changed|short_desc:OffscreenCanvas,short_desc:offscreen
+334327|NEW |2026-12-04|WebRTC|[Tab Capture] Allow hosting the captured offscreen window in a virtual display|short_desc:offscreen
+334338|RESOLVED FIXED|2026-12-04|WebGL|WebGL: The finished signal of a displayed frame comes before the release of its drawing buffer|longdesc:prepareForDisplay,short_desc:WebGL
+334861|NEW |2026-12-08|ANGLE|ANGLE: WebGL contexts accept texture uploads with unsized GL_DEPTH_COMPONENT and GL_DEPTH_STENCIL internal formats without the depth texture extensions|short_desc:WebGL
+335082|NEW |2026-12-09|WebGL|Destroying a WebGL context right after drawing it into a canvas can kill the web process|short_desc:WebGL
+335361|NEW |2026-12-10|WebGL|WebGL: GraphicsContextGLCocoa drawing buffers should be EGLImages of Metal textures instead of IOSurface pbuffers|short_desc:WebGL
+335592|RESOLVED FIXED|2026-12-11|New Bugs|[WPE][GTK] Use the GPU process for WebGL by default|short_desc:WebGL
+336047|NEW |2026-12-14|WebGL|WebGL: GraphicsContextGLCocoa video uploads should use EGLImages of Metal textures instead of IOSurface pbuffers|short_desc:WebGL
+336146|NEW |2026-12-15|WebGL|[WebGL] Context is lost instead of shrinking a too-large drawing buffer|short_desc:WebGL
+336540|NEW |2026-12-17|ANGLE|WebGL2 on Apple GPUs: a 64-bit sum (uvec2 with carry) in a loop is doubled (Metal compiler miscompile)|short_desc:WebGL
+336545|RESOLVED FIXED|2026-12-17|WebGL|GPUP: Web process is terminated when reading a WebGL canvas after a GPU reset|longdesc:RemoteGraphicsContextGL,short_desc:WebGL
+336592|RESOLVED FIXED|2026-12-17|WebKit Misc.|Move some GPUProcess/graphics types that WebContent and shared code use to Shared/|longdesc:RemoteGraphicsContextGL
+336628|RESOLVED FIXED|2026-12-18|WebKit Misc.|Move WebContent-side media and video-frame types that the GPU process uses to Shared/|longdesc:RemoteGraphicsContextGL
+336755|NEW |2026-12-18|WebGL|WebGL (Metal): GPU process keeps ~100 bytes per vertex drawn between flushes|short_desc:WebGL
+336948|RESOLVED FIXED|2026-12-20|WPE WebKit|[WPE] WebGL in workers fails to create a context on the GPU bots because a DRM device with only a render node is ignored|short_desc:WebGL
+337068|NEW |2026-12-21|WPE WebKit|[GTK][WPE] Canvases remain blank after they move, their visibility changes or when returning from B/F cache|short_desc:blank
+337226|RESOLVED FIXED|2026-12-22|WebGL|GPUP: Remove the unused RemoteRenderingBackend from RemoteGraphicsContextGL|longdesc:RemoteGraphicsContextGL
