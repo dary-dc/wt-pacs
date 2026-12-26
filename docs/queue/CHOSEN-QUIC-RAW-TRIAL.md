@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 18:18 UTC
-heartbeat: 2026-12-26 18:46 UTC
+heartbeat: 2026-12-26 19:13 UTC
 by: i7Qujw5Y
 outputs: claude/chosen-quic-raw 171d60f64, PR 1018
 
 ## Resume
 
+2026-12-26 19:13 UTC: 2026-12-26 19:13 UTC: run 51992028755: Android stopped in boring-sys bindgen (NDK 30: unversioned triple); fix committed locally, held until the iOS job's visits end (a push cancels the run). Next: push, wait, artifacts, Results.
 2026-12-26 18:46 UTC: 2026-12-26 18:46 UTC: run 51990385059: iOS app built, visits stopped on bash 3.2 set -u; Android stopped in boring-sys configure. 171d60f64 fixes both (cargo-ndk 4.1.2 as quiche's README). Run 51992028755 in progress. Next: wait, fix, download artifacts chosen-quic-raw-{android,ios}, commit raw rows under docs/app/evidence/chosen-quic-raw/, Results.
 2026-12-26 18:32 UTC: 2026-12-26 18:32 UTC: 9a1140b3e (GNU tools on macOS, the sibling trial's stop); run 51990385059 replaces 51990216603. Gate here stops at prerequisites (client/transport/wasm/pkg missing; wasm-pack not in this container, not installed): docs/queue/CHOSEN-QUIC-RAW-TRIAL/gate.log; CI's gate does not run on this PR. Next: wait for run 51990385059, fix, download artifacts, Results.
 2026-12-26 18:31 UTC: 2026-12-26 18:31 UTC: pushed 20db1d9a4 (protocol page, before the run) and 367fe7249 (lab/chosen-quic-raw + workflow); run 51990216603 in progress; draft PR 1018 into claude/app-docs-gather. Pilot (not counted): quiche refuses the product cert profile as its own root (unknown_ca). Next: wait for the run (gh api repos/dary-dc/wt-pacs/actions/runs/51990216603/jobs), fix build failures, download artifacts chosen-quic-raw-{android,ios}, commit raw rows under docs/app/evidence/chosen-quic-raw/, write Results.
