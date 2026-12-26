@@ -131,7 +131,8 @@ The pcaps and logcat are left in the run's artifact.
 the fix (§12.6). B3 may run `D1` on this commit. A came in under the 0.3 s predicted. The part of frame 8 received
 before the change was 207–224 kB, 0.08–0.09 s at 20 Mbit/s (derived), less than the 142–198 ms guessed from §12's
 timing. Beside the migration, the reconnect cost 0.06 s more at the median (measured, interleaved on one runner). On
-this rig the move's edge is that part of a frame, and the dial.
+this rig the move's edge is that part of a frame, and the dial. That rests on one address at the server, the kept
+branch ([`move-after-an-outage.md`](move-after-an-outage.md) §1): the moved path kept its RTT and window.
 
 **Bytes at a loss** (measured): an `NQR` switch received 35.29–35.30 MB over UDP against 35.07 MB for a plain fill.
 The old connection's part of frame 8, sent again whole, comes to **1.006× the bytes for each byte needed**. When Wi-Fi
@@ -282,6 +283,9 @@ left in the run's artifacts.
 start not reached in 90 s (Android kept Wi-Fi off the default for a while after the drop it had noticed). 24 failed:
 the page 17 (12 of 14 fills, 5 of 14 reads), the reconnect 5 of 13 fills, the move 1 of 13 fills.
 
+Every cell rests on one address at the server, the kept branch ([`move-after-an-outage.md`](move-after-an-outage.md) §1):
+each change reached the server as a new port, so a moved path kept its RTT and window; a phone's change brings a new address.
+
 Added wait at the change, median s (reconnect · move · page), and the pre-registered verdict of the move and of the
 page against the reconnect (n pairs; in brackets how many of them lie within ±0.1 s):
 
@@ -339,14 +343,15 @@ after an outage on a path it keeps, and it is gone with a new address (`move-aft
 its median within ±0.1 s: `lost` in a fill (−0.07 s) and `silent` (+0.01, +0.05 s, set by the system's own timing).
 
 **What moving would save there** (derived). One frame's time at each Wi-Fi return that comes during a fill: 0.20 s
-measured here, X(F) in general (0.24 s for this series at 20 Mbit/s). `SWITCHES-HOW-OFTEN` (`switches-how-often.md`
+measured here with one address at the server, the kept branch (`move-after-an-outage.md` §1). With a new address the
+moved path starts at 333 ms and the initial window, so the gain is lower (*theory*, not measured). X(F) in general (0.24 s for this series at 20 Mbit/s). `SWITCHES-HOW-OFTEN` (`switches-how-often.md`
 on `claude/switch-cases`) finds 0.74–2.53 switches an hour between Wi-Fi and mobile, at all hours, not reading hours,
 and none of them timed against a transfer. About half are returns. So the move saves at most 1.3 × 0.20 ≈ 0.25 s an
 hour, and only if every return lands in a fill. The move lost 0.42 s each time both networks dropped together during
 a fill, on this rig; with a new address it does not (`move-after-an-outage.md`, corrected 2026-12-26: the loss was
 quinn's RTT estimate kept across the outage, which a fix row mends). **Recommendation**, corrected 2026-12-26: the first
 version reconnects, and moving waits for a reason, now on the gain alone: at most a quarter of a second an hour, at
-Wi-Fi's return in a fill. The first wording weighed that against the 0.42 s after both down, which is not a cost of moving. On a phone, where a round trip is near
+Wi-Fi's return in a fill, measured with one address at the server (less with a new address, *theory*). The first wording weighed that against the 0.42 s after both down, which is not a cost of moving. On a phone, where a round trip is near
 0.1 s, the move saves up to one more round trip at each change (theory, §8), which this emulator cannot show.
 
 **The page, for context.** It waited 0.1–0.2 s longer than the reconnect at a loss and after both down, and it tied
@@ -363,7 +368,8 @@ kinds of change, while browsing and while downloading a series. In most kinds th
 There were two exceptions, both during a download. When Wi-Fi comes back, reconnecting downloads the current picture
 again, which cost about 0.2 s. When both networks drop for 5 s, moving was 0.4 s slower, but a later trace showed that was our test rig and the
 network library, not moving (corrected 2026-12-26: `move-after-an-outage.md`). Wi-Fi comes back about once an hour, so
-moving would save at most a quarter of a second an hour. That is not worth building moving first. The
+moving would save at most a quarter of a second an hour, and that was measured on a rig where the server saw no new
+address; with one, it is likely less. That is not worth building moving first. The
 test also found two real faults when Wi-Fi goes silent without the phone noticing. Our test client gives up its
 download if the old connection times out. Worse, the shipped web page gives up the pictures it was fetching after
 about ten seconds, even though mobile data was there all along. Both are now queued for a fix.
