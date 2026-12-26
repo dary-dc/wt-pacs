@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 10:30 UTC
-heartbeat: 2026-12-26 10:30 UTC
+heartbeat: 2026-12-26 10:32 UTC
 by: 3zBGS3mw
 outputs: (none yet)
 
@@ -19,6 +19,7 @@ tree's line-doc size and comment budget. Findings to `docs/queue/KEEP-ALIVE-IDLE
 
 ## Resume
 
+2026-12-26 10:32 UTC: 10:50 sources traced (QUICHE 211fce416 and Chromium main's WebTransport client fetched to scratch), code claims read at bbac7615d. Next: rerun idle_hold.mjs here (cargo build series-server at bbac7615d), mutant, findings.md
 2026-12-26 10:30 UTC: claimed. Next: the brief.
 
 ## Result
