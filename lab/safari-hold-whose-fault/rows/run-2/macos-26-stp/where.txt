@@ -1,0 +1,12 @@
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+Safari 27.2 21625.2.8.18.4
+Safari Technology Preview 27.0
+Chrome 159.0.8154.59
+control tree 54f0ec0934d07485491a3f2b6c0b860569c86563, §15's stand-in
+arm64
+three.js r188 ef8cc6431ec0caea30aa9326dcf5d55d83f77391
+/Applications/Safari.app/Contents/Info.plist 21625.2.8.18.4
+/Applications/Safari Technology Preview.app/Contents/Info.plist 21627.1.9.19.2
+/System/Library/Frameworks/WebKit.framework/Versions/A/Resources/Info.plist 21624.5.1.11.3

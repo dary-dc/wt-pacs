@@ -1,0 +1,8 @@
+ios-26.5 smallest-0: {"logged": false, "colours": [null, 7, 7, 7], "shown": true, "delays": [2, 9, 11, 3, 3, 3, 13, 3], "prompt": true, "held": false}
+ios-26.5 three-1: {"logged": false, "moved": [1.0, 0.5843], "prompt": true, "held": false}
+ios-26.5 smallest-2: {"void": "[Errno 2] No such file or directory: 'lab/safari-hold-whose-fault/ios/ios-26.5/smallest-2/log.txt'"}
+ios-26.5 smallest-3: {"void": "[Errno 2] No such file or directory: 'lab/safari-hold-whose-fault/ios/ios-26.5/smallest-3/log.txt'"}
+ios-26.5 three-4: {"void": "[Errno 2] No such file or directory: 'lab/safari-hold-whose-fault/ios/ios-26.5/three-4/log.txt'"}
+ios-26.5 three-5: {"void": "[Errno 2] No such file or directory: 'lab/safari-hold-whose-fault/ios/ios-26.5/three-5/log.txt'"}
+ios-26.5 smallest: unclear: fewer than 2 rounds read
+ios-26.5 three: unclear: fewer than 2 rounds read

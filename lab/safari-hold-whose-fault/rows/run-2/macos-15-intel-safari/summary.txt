@@ -1,0 +1,19 @@
+run smallest order 0 27.2: {"logged": false, "delays": [71, 12, 11, 12, 13, 13, 13, 13], "late": false, "prompt": true, "lost": 1, "shown": false, "held": false}
+run transferred order 1 27.2: {"void": "the worker not ready in 30 s"}
+run chrome-three order 2 159.0.8154.59: {"logged": false, "moved": [0.0, 0.0], "prompt": false, "held": false}
+run three order 3 27.2: {"logged": false, "moved": [0.0, 0.0], "prompt": false, "held": false}
+run transferred order 4 27.2: {"void": "the worker not ready in 30 s"}
+run transferred order 5 27.2: {"void": "the worker not ready in 30 s"}
+run chrome-smallest order 6 159.0.8154.59: {"logged": false, "delays": [null, null, null, null, null, null, null, null], "late": true, "prompt": false, "lost": 0, "shown": false, "held": true}
+run chrome-three order 7 159.0.8154.59: {"logged": false, "moved": [0.0, 0.0], "prompt": false, "held": false}
+run chrome-smallest order 8 159.0.8154.59: {"logged": false, "delays": [null, null, null, null, null, null, null, null], "late": true, "prompt": false, "lost": 0, "shown": false, "held": true}
+run smallest order 9 27.2: {"logged": false, "delays": [0, 3, 3, 3, 3, 4, 4, 3], "late": false, "prompt": true, "lost": 1, "shown": false, "held": false}
+run smallest order 10 27.2: {"logged": false, "delays": [0, 2, 2, 3, 3, 3, 3, 3], "late": false, "prompt": true, "lost": 1, "shown": false, "held": false}
+run chrome-three order 11 159.0.8154.59: {"logged": false, "moved": [0.0, 0.0], "prompt": false, "held": false}
+run chrome-smallest order 12 159.0.8154.59: {"logged": false, "delays": [null, null, null, null, null, null, null, null], "late": true, "prompt": false, "lost": 0, "shown": false, "held": true}
+run three order 13 27.2: {"logged": false, "moved": [0.0, 0.0], "prompt": false, "held": false}
+run three order 14 27.2: {"logged": false, "moved": [0.0, 0.0], "prompt": false, "held": false}
+run chrome-smallest: held 3 of 3
+run chrome-three: held 0 of 3
+run smallest: void: the control held in fewer than 2 rounds
+run three: void: the control held in fewer than 2 rounds

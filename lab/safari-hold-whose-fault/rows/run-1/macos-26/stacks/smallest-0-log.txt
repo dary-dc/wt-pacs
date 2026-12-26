@@ -1,0 +1,162 @@
+2026-12-26 18:24:10.102 Df Safari[2602:2b90] [com.apple.AppKit:AutomaticTermination] void _NSEnableAutomaticTerminationAndLog(NSString *) No windows open yet
+2026-12-26 18:24:10.794 Df Safari[2602:2c04] [com.apple.Safari:AuthenticationSession] Timed out connecting to server. Clearing state.
+2026-12-26 18:24:11.079 Df com.apple.WebKit.Networking[2616:2c4e] [com.apple.WebKit:Network] 0x1230980f0 - PreconnectTask::start() timeout=10
+2026-12-26 18:24:11.083 Df com.apple.WebKit.Networking[2616:2c4e] [com.apple.network:url] Task <7A62C7D4-1DDA-4CB4-8CAA-920366E693DD>.<1> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 18:24:11.108 Df com.apple.WebKit.Networking[2616:2c4e] [com.apple.WebKit:Network] 0x123098120 - PreconnectTask::start() timeout=60
+2026-12-26 18:24:11.108 Df com.apple.WebKit.Networking[2616:2c4e] [com.apple.network:url] Task <7A62C7D4-1DDA-4CB4-8CAA-920366E693DD>.<2> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 18:24:11.118 Df Safari[2602:2c3b] [com.apple.CFNetwork:Default] Task <ED99A5E8-D9A0-466C-AA59-BE35973123B4>.<3> resuming, timeouts(31536000.0, 604800.0) qos(0x11) voucher((null)) activity(00000000-0000-0000-0000-000000000000)
+2026-12-26 18:24:11.785 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:11.785 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (1024 674) and format: (0)
+2026-12-26 18:24:11.804 E  Safari[2602:2b90] [com.apple.Safari:PerSitePreferences] Failed to set up all website policies before timeout
+2026-12-26 18:24:11.896 Df Safari[2602:2b90] [com.apple.WebKit:Process] 0x1110940c0 - [PID=2609] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=1, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=0)
+2026-12-26 18:24:11.942 Df com.apple.WebKit.Networking[2616:2c4e] [com.apple.WebKit:Network] 0x126320000 - [pageProxyID=29, webPageID=30, frameID=4294967297, resourceID=15, isMainResource=1, destination=3, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-26 18:24:11.943 Df com.apple.WebKit.Networking[2616:2c4e] [com.apple.network:url] Task <7A62C7D4-1DDA-4CB4-8CAA-920366E693DD>.<3> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(63C02F96-A0EF-42F5-93C8-F54972810A83)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 18:24:12.810 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:12.810 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (1024 674) and format: (0)
+2026-12-26 18:24:12.898 Df com.apple.WebKit.Networking[2616:2c4e] [com.apple.WebKit:Network] 0x126321800 - [pageProxyID=29, webPageID=30, frameID=4294967297, resourceID=26, isMainResource=0, destination=22, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-26 18:24:12.899 Df com.apple.WebKit.Networking[2616:2c4e] [com.apple.network:url] Task <7A62C7D4-1DDA-4CB4-8CAA-920366E693DD>.<4> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+2026-12-26 18:24:12.976 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:12.976 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (512 512) and format: (1)
+2026-12-26 18:24:12.976 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:12.976 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (1024 674) and format: (0)
+2026-12-26 18:24:13.289 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:13.289 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (512 512) and format: (1)
+2026-12-26 18:24:13.289 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:13.289 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (1024 674) and format: (0)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 18:24:13.471 Df Safari[2602:2d04] [com.apple.WebKit:Process] WebContent[2609]: GPUProcessConnection::create(33)
+2026-12-26 18:24:13.472 Df Safari[2602:2b90] [com.apple.WebKit:ProcessSuspension] 0x1112c0200 - GPUProcessProxy is taking a background assertion because a web process is requesting a connection
+2026-12-26 18:24:13.594 Df com.apple.WebKit.Networking[2616:2c4e] [com.apple.WebKit:Network] 0x126323000 - [pageProxyID=29, webPageID=30, frameID=4294967297, resourceID=34, isMainResource=0, destination=8, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-26 18:24:13.595 Df com.apple.WebKit.Networking[2616:2c4e] [com.apple.network:url] Task <EFC030E5-B1C1-4604-BA51-FE25C371EBB3>.<1> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+2026-12-26 18:24:13.601 Df Safari[2602:2b90] [com.apple.WebKit:Process] 0x1112c0200 - GPUProcessProxy::didFinishLaunching:
+2026-12-26 18:24:13.601 Df Safari[2602:2b90] [com.apple.WebKit:Process] 0x1112c0200 - GPUProcessProxy::connectionWillOpen:
+2026-12-26 18:24:13.601 Df Safari[2602:2c29] [com.apple.WebKit:ProcessSuspension] 0x111178240 - ProcessAssertion::acquireSync Trying to take RBS assertion 'GPUProcess Foreground Assertion' for process with PID=2691
+2026-12-26 18:24:13.603 Df Safari[2602:2c29] [com.apple.WebKit:ProcessSuspension] 0x111178240 - ProcessAssertion::acquireSync Successfully took RBS assertion 'GPUProcess Foreground Assertion' for process with PID=2691
+2026-12-26 18:24:13.616 Df com.apple.WebKit.GPU[2691:2dfa] (WebKit) 0x12403c0c0 - GPUProcess::GPUProcess:
+2026-12-26 18:24:13.745 Df com.apple.WebKit.GPU[2691:2dfa] [com.apple.WebKit:Process] 0x12403c0c0 - GPUProcess::initializeGPUProcess:
+2026-12-26 18:24:13.792 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:13.792 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (512 512) and format: (1)
+2026-12-26 18:24:13.792 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:13.792 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (1024 674) and format: (0)
+2026-12-26 18:24:13.798 Df com.apple.WebKit.GPU[2691:2dfa] [com.apple.WebKit:Process] 0x12403c0c0 - GPUProcess::createGPUConnectionToWebProcess: processIdentifier=2
+2026-12-26 18:24:13.933 Df Safari[2602:2d04] [com.apple.WebKit:Process] WebContent[2609]: GPUProcessConnection::didInitialize(33)
+2026-12-26 18:24:13.997 Df Safari[2602:2c0e] [com.apple.CFNetwork:Default] Task <FFCA5D90-864F-4782-B29F-0997094B0F73>.<4> resuming, timeouts(31536000.0, 604800.0) qos(0x11) voucher((null)) activity(00000000-0000-0000-0000-000000000000)
+2026-12-26 18:24:14.027 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:14.027 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (512 512) and format: (1)
+2026-12-26 18:24:14.027 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:14.027 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (1024 674) and format: (0)
+2026-12-26 18:24:14.066 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:14.066 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (512 512) and format: (1)
+2026-12-26 18:24:14.066 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:14.066 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (1024 674) and format: (0)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 18:24:14.607 E  com.apple.WebKit.Networking[2616:2c52] [com.apple.WebKit:PrivateClickMeasurement] 0x12313c0c0 - DatabaseUtilities::setBusyTimeout failed, error message: <private>
+2026-12-26 18:24:14.612 Df Safari[2602:2c27] [com.apple.CFNetwork:Default] Task <7188384D-06FC-4A95-8EA0-F623E41188FA>.<5> resuming, timeouts(31536000.0, 604800.0) qos(0x11) voucher((null)) activity(00000000-0000-0000-0000-000000000000)
+2026-12-26 18:24:14.630 E  com.apple.WebKit.Networking[2616:2d77] [com.apple.WebKit:PrivateClickMeasurement] 0x12326c160 - DatabaseUtilities::setBusyTimeout failed, error message: <private>
+2026-12-26 18:24:14.767 Df Safari[2602:2c1d] [com.apple.CFNetwork:Default] Task <EC368315-D39E-431D-812C-6F208E265B77>.<6> resuming, timeouts(31536000.0, 604800.0) qos(0x11) voucher((null)) activity(00000000-0000-0000-0000-000000000000)
+2026-12-26 18:24:14.866 E  com.apple.WebKit.Networking[2616:2d77] [com.apple.WebKit:PrivateClickMeasurement] 0x12326c0b0 - DatabaseUtilities::setBusyTimeout failed, error message: <private>
+2026-12-26 18:24:14.896 E  com.apple.WebKit.Networking[2616:2c52] [com.apple.WebKit:PrivateClickMeasurement] 0x12313c380 - DatabaseUtilities::setBusyTimeout failed, error message: <private>
+2026-12-26 18:24:15.065 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:15.065 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (512 512) and format: (1)
+2026-12-26 18:24:15.065 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:15.065 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (1024 674) and format: (0)
+2026-12-26 18:24:15.115 Df Safari[2602:2b90] [com.apple.WebKit:Process] 0x111095200 - [PID=2695] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=1, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=0)
+2026-12-26 18:24:15.226 Df Safari[2602:2b90] [com.apple.WebKit:Process] 0x111095200 - [PID=2695] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=0, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=1)
+2026-12-26 18:24:15.231 Df Safari[2602:2b90] [com.apple.WebKit:Process] 0x111095200 - [PID=2695] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=0, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=1)
+2026-12-26 18:24:15.236 Df Safari[2602:2b90] [com.apple.WebKit:Process] 0x111095200 - [PID=2695] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=0, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=1)
+2026-12-26 18:24:15.237 Df Safari[2602:2b90] [com.apple.WebKit:Process] 0x111095200 - [PID=2695] WebProcessProxy::canTerminateAuxiliaryProcess: returns true
+2026-12-26 18:24:15.237 Df Safari[2602:2c3c] [com.apple.WebKit:ProcessSuspension] 0x111178360 - ProcessAssertion::acquireSync Trying to take RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=2695
+2026-12-26 18:24:15.239 Df Safari[2602:2c3c] [com.apple.WebKit:ProcessSuspension] 0x111178360 - ProcessAssertion::acquireSync Successfully took RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=2695
+2026-12-26 18:24:28.871 Df Safari[2602:2bb3] [com.apple.launchservices:default] LSExceptions shared instance invalidated for timeout.
+2026-12-26 18:24:30.079 Df Safari[2602:2d04] [com.apple.WebKit:RemoteLayerBuffers] WebContent[2609] RemoteGraphicsContextProxy::sendSync - failed, name:RemoteImageBuffer_FlushContextSync, error:FailedToAcquireReplyBufferSpan
+2026-12-26 18:24:30.079 Df Safari[2602:2d04] [com.apple.WebKit:RemoteLayerBuffers] WebContent[2609] [renderingBackend=28] RemoteRenderingBackendProxy::didBecomeUnresponsive
+2026-12-26 18:24:30.079 E  Safari[2602:2b90] [com.apple.WebKit:Process] 0x1110940c0 - [PID=2609] WebProcessProxy::gpuProcessConnectionDidBecomeUnresponsive
+2026-12-26 18:24:30.079 E  Safari[2602:2b90] [com.apple.WebKit:Process] 0x1112c0200 - GPUProcessProxy::childConnectionDidBecomeUnresponsive:
+2026-12-26 18:24:30.079 E  Safari[2602:2b90] [com.apple.WebKit:Process] 0x1112c0200 - GPUProcessProxy::didBecomeUnresponsive: GPUProcess with PID 2691 became unresponsive, terminating it
+2026-12-26 18:24:30.079 Df Safari[2602:2b90] [com.apple.WebKit:Process] AuxiliaryProcessProxy::terminate: PID=2691
+2026-12-26 18:24:30.080 Df Safari[2602:2c1d] [com.apple.WebKit:ProcessSuspension] 0x111178180 - ProcessAssertion::acquireSync Trying to take RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=2691
+2026-12-26 18:24:30.081 E  Safari[2602:2b90] [com.apple.WebKit:Process] 0x1112c0200 - GPUProcessProxy::gpuProcessExited: reason=Unresponsive
+2026-12-26 18:24:30.081 Df Safari[2602:2b90] [com.apple.WebKit:Process] 0xb0a65ce08 - WebProcessPool::gpuProcessDidExit: PID=2691, reason=Unresponsive
+2026-12-26 18:24:30.081 E  Safari[2602:2b90] [com.apple.WebKit:Process] 0x1110940c0 - [PID=2609] WebProcessProxy::gpuProcessExited: reason=Unresponsive
+2026-12-26 18:24:30.081 E  Safari[2602:2b90] [com.apple.WebKit:Process] 0x111094680 - [PID=2690] WebProcessProxy::gpuProcessExited: reason=Unresponsive
+2026-12-26 18:24:30.085 Df Safari[2602:2c1d] [com.apple.WebKit:ProcessSuspension] 0x111178180 - ProcessAssertion::acquireSync Successfully took RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=2691
+2026-12-26 18:24:30.086 Df Safari[2602:2c1d] [com.apple.WebKit:ProcessSuspension] 0x1111782a0 - ProcessAssertion::acquireSync Trying to take RBS assertion 'GPUProcess Background Assertion' for process with PID=2691
+2026-12-26 18:24:30.089 Df Safari[2602:2c1d] [com.apple.WebKit:ProcessSuspension] 0x1111782a0 - ProcessAssertion::acquireSync Successfully took RBS assertion 'GPUProcess Background Assertion' for process with PID=2691
+2026-12-26 18:24:30.089 Df Safari[2602:2b90] [com.apple.WebKit:ProcessSuspension] 0x111178240 - ~ProcessAssertion: Releasing process assertion 'GPUProcess Foreground Assertion' for process with PID=2691
+2026-12-26 18:24:30.089 Df Safari[2602:2b90] [com.apple.WebKit:ProcessSuspension] 0x1111782a0 - ~ProcessAssertion: Releasing process assertion 'GPUProcess Background Assertion' for process with PID=2691
+2026-12-26 18:24:30.092 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:30.092 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (512 512) and format: (1)
+2026-12-26 18:24:30.092 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:30.092 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (1024 674) and format: (0)
+2026-12-26 18:24:30.095 E  Safari[2602:2d04] [com.apple.WebKit:Process] WebContent[2609] 0x12205a300 - GPUProcessConnection::didClose
+2026-12-26 18:24:31.089 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:31.089 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (512 512) and format: (1)
+2026-12-26 18:24:31.089 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:31.089 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (1007 49) and format: (0)
+2026-12-26 18:24:31.089 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:31.089 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (1007 674) and format: (0)
+2026-12-26 18:24:31.089 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:31.089 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (17 657) and format: (1)
+2026-12-26 18:24:31.090 Df Safari[2602:2d04] [com.apple.WebKit:Process] WebContent[2609]: GPUProcessConnection::create(58)
+2026-12-26 18:24:31.096 Df Safari[2602:2b90] [com.apple.WebKit:ProcessSuspension] 0x1112c0200 - GPUProcessProxy is taking a background assertion because a web process is requesting a connection
+2026-12-26 18:24:31.103 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:31.103 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (512 512) and format: (1)
+2026-12-26 18:24:31.103 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:31.103 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (1007 49) and format: (0)
+2026-12-26 18:24:31.103 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:31.103 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (1007 674) and format: (0)
+2026-12-26 18:24:31.103 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:31.103 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (17 657) and format: (1)
+2026-12-26 18:24:31.331 Df Safari[2602:2b90] [com.apple.WebKit:Process] 0x1112c0200 - GPUProcessProxy::didFinishLaunching:
+2026-12-26 18:24:31.331 Df Safari[2602:2b90] [com.apple.WebKit:Process] 0x1112c0200 - GPUProcessProxy::connectionWillOpen:
+2026-12-26 18:24:31.332 Df Safari[2602:2c1d] [com.apple.WebKit:ProcessSuspension] 0x111178240 - ProcessAssertion::acquireSync Trying to take RBS assertion 'GPUProcess Foreground Assertion' for process with PID=3163
+2026-12-26 18:24:31.334 Df Safari[2602:2c1d] [com.apple.WebKit:ProcessSuspension] 0x111178240 - ProcessAssertion::acquireSync Successfully took RBS assertion 'GPUProcess Foreground Assertion' for process with PID=3163
+2026-12-26 18:24:31.349 Df com.apple.WebKit.GPU[3163:3344] (WebKit) 0x12303c0c0 - GPUProcess::GPUProcess:
+2026-12-26 18:24:31.380 Df com.apple.WebKit.GPU[3163:3344] [com.apple.WebKit:Process] 0x12303c0c0 - GPUProcess::initializeGPUProcess:
+2026-12-26 18:24:31.413 Df com.apple.WebKit.GPU[3163:3344] [com.apple.WebKit:Process] 0x12303c0c0 - GPUProcess::createGPUConnectionToWebProcess: processIdentifier=2
+2026-12-26 18:24:31.621 Df Safari[2602:2d04] [com.apple.WebKit:Process] WebContent[2609]: GPUProcessConnection::didInitialize(58)
+2026-12-26 18:24:31.624 Sd com.apple.WebKit.GPU[3163:0] (WebKit) GPUProcess state
+2026-12-26 18:24:31.633 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:31.633 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (512 512) and format: (1)
+2026-12-26 18:24:31.633 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:31.633 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (1007 64) and format: (0)
+2026-12-26 18:24:31.633 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:31.633 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (1007 674) and format: (0)
+2026-12-26 18:24:31.633 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:31.633 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (17 657) and format: (1)
+2026-12-26 18:24:31.652 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:31.652 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (512 512) and format: (1)
+2026-12-26 18:24:31.652 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:31.652 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (1007 64) and format: (0)
+2026-12-26 18:24:31.652 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:31.652 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (1007 674) and format: (0)
+2026-12-26 18:24:31.652 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:31.652 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (17 657) and format: (1)
+2026-12-26 18:24:31.670 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:31.670 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (512 512) and format: (1)
+2026-12-26 18:24:31.670 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:31.670 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (1007 79) and format: (0)
+2026-12-26 18:24:31.670 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:31.670 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (1007 674) and format: (0)
+2026-12-26 18:24:31.670 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:31.670 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (17 657) and format: (1)
+2026-12-26 18:24:31.686 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:31.686 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (512 512) and format: (1)
+2026-12-26 18:24:31.686 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:31.686 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (1007 79) and format: (0)
+2026-12-26 18:24:31.686 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:31.686 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (1007 674) and format: (0)
+2026-12-26 18:24:31.686 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:31.686 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (17 657) and format: (1)
+2026-12-26 18:24:32.593 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:32.593 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (1007 512) and format: (0)
+2026-12-26 18:24:32.593 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:32.593 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (512 512) and format: (1)
+2026-12-26 18:24:32.593 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:32.593 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (17 657) and format: (1)
+2026-12-26 18:24:32.593 E  Safari[2602:2d04] (WebKit) WebContent[2609] IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-26 18:24:32.593 E  Safari[2602:2d04] [com.apple.WebKit:Layers] WebContent[2609] IOSurface creation failed for size: (1007 241) and format: (0)
+2026-12-26 18:24:45.238 Df Safari[2602:2b90] [com.apple.WebKit:ProcessSuspension] 0x111178360 - ~ProcessAssertion: Releasing process assertion 'XPCConnectionTerminationWatchdog' for process with PID=2695

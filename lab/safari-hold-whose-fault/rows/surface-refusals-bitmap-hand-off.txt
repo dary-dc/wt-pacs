@@ -1,0 +1,12 @@
+worker-bitmap-1/macos-15 bitmap order 0: refused 2, flushFailed 0, unresponsive 0, web content lines 10
+worker-bitmap-1/macos-15 worker-bitmap order 3: refused 2, flushFailed 0, unresponsive 0, web content lines 8
+worker-bitmap-1/macos-15 transferred order 8: refused 2, flushFailed 1, unresponsive 1, web content lines 14
+worker-bitmap-1/macos-15 transferred order 9: refused 3, flushFailed 1, unresponsive 1, web content lines 16
+worker-bitmap-1/macos-15 worker-bitmap order 10: refused 3, flushFailed 0, unresponsive 0, web content lines 9
+worker-bitmap-1/macos-15 bitmap order 11: refused 1, flushFailed 0, unresponsive 0, web content lines 5
+worker-bitmap-1/macos-26 bitmap order 0: refused 12, flushFailed 0, unresponsive 0, web content lines 15
+worker-bitmap-1/macos-26 worker-bitmap order 3: refused 12, flushFailed 0, unresponsive 0, web content lines 14
+worker-bitmap-1/macos-26 transferred order 8: refused 16, flushFailed 1, unresponsive 1, web content lines 24
+worker-bitmap-1/macos-26 transferred order 9: refused 10, flushFailed 1, unresponsive 1, web content lines 17
+worker-bitmap-1/macos-26 worker-bitmap order 10: refused 10, flushFailed 0, unresponsive 0, web content lines 12
+worker-bitmap-1/macos-26 bitmap order 11: refused 8, flushFailed 0, unresponsive 0, web content lines 10

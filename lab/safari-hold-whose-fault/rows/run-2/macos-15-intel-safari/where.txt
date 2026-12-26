@@ -1,0 +1,13 @@
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+Safari 27.2 20625.2.8.18.4
+Safari Technology Preview none
+Chrome 159.0.8154.59
+control tree 54f0ec0934d07485491a3f2b6c0b860569c86563, §15's stand-in
+x86_64
+three.js r188 ef8cc6431ec0caea30aa9326dcf5d55d83f77391
+/Applications/Safari.app/Contents/Info.plist 20625.2.8.18.4
+/Applications/Safari Technology Preview.app/Contents/Info.plist 2026-12-26 18:50:47.689 defaults[21368:61167] 
+The domain/default pair of (/Applications/Safari Technology Preview.app/Contents/Info.plist, CFBundleVersion) does not exist
+/System/Library/Frameworks/WebKit.framework/Versions/A/Resources/Info.plist 20621.3.11.11.3

@@ -1,0 +1,42 @@
+2026-12-26 18:40:45.169 Df Safari[2432:28ab] [com.apple.WebKit:ProcessSuspension] 0x11915c240 - ProcessAssertion::acquireSync Trying to take RBS assertion 'GPUProcess Background Assertion' for process with PID=2694
+2026-12-26 18:40:45.170 Df Safari[2432:28ab] [com.apple.WebKit:ProcessSuspension] 0x11915c240 - ProcessAssertion::acquireSync Successfully took RBS assertion 'GPUProcess Background Assertion' for process with PID=2694
+2026-12-26 18:40:45.229 Df com.apple.WebKit.Networking[2506:296a] [com.apple.WebKit:Network] 0x12b0a0120 - PreconnectTask::start() timeout=10
+2026-12-26 18:40:45.232 Df com.apple.WebKit.Networking[2506:296a] [com.apple.network:url] Task <434D6D3C-01C6-44C9-9D3D-09D8D892AD0B>.<1> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 18:40:45.248 Df com.apple.WebKit.Networking[2506:296a] [com.apple.WebKit:Network] 0x12b0a0150 - PreconnectTask::start() timeout=60
+2026-12-26 18:40:45.248 Df com.apple.WebKit.Networking[2506:296a] [com.apple.network:url] Task <434D6D3C-01C6-44C9-9D3D-09D8D892AD0B>.<2> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 18:40:45.712 E  com.apple.WebKit.Networking[2506:29a5] [com.apple.WebKit:PrivateClickMeasurement] 0x12b16c380 - DatabaseUtilities::setBusyTimeout failed, error message: <private>
+2026-12-26 18:40:45.767 Df com.apple.WebKit.WebContent[2494:28dd] [com.apple.WebKit:Process] GPUProcessConnection::create(13)
+2026-12-26 18:40:45.767 Df Safari[2432:2782] [com.apple.WebKit:ProcessSuspension] 0x119d5c200 - GPUProcessProxy is taking a background assertion because a web process is requesting a connection
+2026-12-26 18:40:45.767 Df com.apple.WebKit.GPU[2694:2b51] [com.apple.WebKit:Process] 0x13203c0c0 - GPUProcess::createGPUConnectionToWebProcess: processIdentifier=2
+2026-12-26 18:40:45.835 E  com.apple.WebKit.Networking[2506:2975] [com.apple.WebKit:PrivateClickMeasurement] 0x12b2200b0 - DatabaseUtilities::setBusyTimeout failed, error message: <private>
+2026-12-26 18:40:46.036 Df com.apple.WebKit.WebContent[2494:28dd] [com.apple.WebKit:Process] GPUProcessConnection::didInitialize(13)
+2026-12-26 18:40:46.043 Df Safari[2432:28ac] [com.apple.CFNetwork:Default] Task <C397A1F8-6603-429F-B9AA-FD0AFA3EEE31>.<4> resuming, timeouts(31536000.0, 604800.0) qos(0x11) voucher((null)) activity(00000000-0000-0000-0000-000000000000)
+2026-12-26 18:40:46.048 Df Safari[2432:28fb] [com.apple.CFNetwork:Default] Task <BB5F630F-F0BF-4C54-933F-AD930A5824CB>.<5> resuming, timeouts(31536000.0, 604800.0) qos(0x11) voucher((null)) activity(00000000-0000-0000-0000-000000000000)
+2026-12-26 18:40:46.060 E  Safari[2432:2782] [com.apple.Safari:PerSitePreferences] Failed to set up all website policies before timeout
+2026-12-26 18:40:46.070 Df Safari[2432:2782] [com.apple.WebKit:Process] 0x1190940c0 - [PID=2494] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=1, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=0)
+2026-12-26 18:40:46.107 Df com.apple.WebKit.Networking[2506:296a] [com.apple.WebKit:Network] 0x12c280000 - [pageProxyID=34, webPageID=35, frameID=4294967297, resourceID=21, isMainResource=1, destination=3, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-26 18:40:46.107 Df com.apple.WebKit.Networking[2506:296a] [com.apple.network:url] Task <434D6D3C-01C6-44C9-9D3D-09D8D892AD0B>.<3> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(EE1AD4E6-7AC2-4533-9E6A-87E008BEC6A4)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 18:40:46.212 Df Safari[2432:2782] [com.apple.WebKit:ProcessSuspension] 0x11915c240 - ~ProcessAssertion: Releasing process assertion 'GPUProcess Background Assertion' for process with PID=2694
+2026-12-26 18:40:46.254 Df Safari[2432:2966] [com.apple.CFNetwork:Default] Task <161DC988-AF6D-4EB3-BD0F-A3E71719C6F0>.<6> resuming, timeouts(31536000.0, 604800.0) qos(0x11) voucher((null)) activity(00000000-0000-0000-0000-000000000000)
+2026-12-26 18:40:46.438 Sd com.apple.WebKit.GPU[2694:0] (WebKit) GPUProcess state
+2026-12-26 18:40:47.079 Df com.apple.WebKit.WebContent[2705:2bc3] [com.apple.AppKit:AutomaticTermination] void _NSDisableAutomaticTerminationAndLog(NSString *) No windows open yet
+2026-12-26 18:40:47.494 Df com.apple.WebKit.Networking[2506:296a] [com.apple.WebKit:Network] 0x12c281800 - [pageProxyID=34, webPageID=35, frameID=4294967297, resourceID=55, isMainResource=0, destination=22, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-26 18:40:47.495 Df com.apple.WebKit.Networking[2506:296a] [com.apple.network:url] Task <434D6D3C-01C6-44C9-9D3D-09D8D892AD0B>.<4> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 18:40:48.255 Df com.apple.WebKit.Networking[2506:296a] [com.apple.WebKit:Network] 0x12c280000 - [pageProxyID=34, webPageID=35, frameID=4294967297, resourceID=59, isMainResource=0, destination=8, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-26 18:40:48.255 Df com.apple.WebKit.Networking[2506:296a] [com.apple.network:url] Task <7239AFFB-F78A-4493-BB76-DCB09E3E0194>.<1> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 18:40:48.629 Df com.apple.WebKit.WebContent[2710:2c04] [com.apple.AppKit:AutomaticTermination] void _NSDisableAutomaticTerminationAndLog(NSString *) No windows open yet
+2026-12-26 18:40:49.534 E  com.apple.WebKit.Networking[2506:2975] [com.apple.WebKit:PrivateClickMeasurement] 0x12b220160 - DatabaseUtilities::setBusyTimeout failed, error message: <private>
+2026-12-26 18:40:51.817 Df Safari[2432:2782] [com.apple.WebKit:Process] 0x119095200 - [PID=2710] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=1, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=0)
+2026-12-26 18:40:51.922 Df Safari[2432:2782] [com.apple.WebKit:Process] 0x119095200 - [PID=2710] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=0, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=1)
+2026-12-26 18:40:51.925 Df Safari[2432:2782] [com.apple.WebKit:Process] 0x119095200 - [PID=2710] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=0, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=1)
+2026-12-26 18:40:51.945 Df Safari[2432:2782] [com.apple.WebKit:Process] 0x119095200 - [PID=2710] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=0, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=1)
+2026-12-26 18:40:51.947 Df Safari[2432:2782] [com.apple.WebKit:Process] 0x119095200 - [PID=2710] WebProcessProxy::canTerminateAuxiliaryProcess: returns true
+2026-12-26 18:40:51.947 Df Safari[2432:2982] [com.apple.WebKit:ProcessSuspension] 0x11915c3c0 - ProcessAssertion::acquireSync Trying to take RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=2710
+2026-12-26 18:40:51.948 Df Safari[2432:2982] [com.apple.WebKit:ProcessSuspension] 0x11915c3c0 - ProcessAssertion::acquireSync Successfully took RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=2710
+2026-12-26 18:40:52.957 Df Safari[2432:2980] [com.apple.launchservices:default] LSExceptions shared instance invalidated for timeout.
+2026-12-26 18:41:21.947 Df Safari[2432:2782] [com.apple.WebKit:ProcessSuspension] 0x11915c3c0 - ~ProcessAssertion: Releasing process assertion 'XPCConnectionTerminationWatchdog' for process with PID=2710

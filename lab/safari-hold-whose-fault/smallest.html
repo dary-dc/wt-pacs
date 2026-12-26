@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>a worker's WebGL2 on a transferred canvas</title>
+<!-- No code of the product's: a worker clears a transferred canvas in a new colour each step. docs/client/evidence/safari-hold-whose-fault.md -->
+<canvas id="c" width="512" height="512" style="width: 512px; height: 512px"></canvas>
+<p><button id="run">run</button> a first clear, then seven 500 ms apart; a reply after a few seconds is the hold.</p>
+<pre id="out"></pre>
+<script type="module">
+const worker = new Worker("./smallest-worker.js");
+const canvas = document.getElementById("c");
+const out = document.getElementById("out");
+const log = (globalThis.smallest = { events: [], startedAt: null });
+worker.onmessage = ({ data }) => {
+  log.events.push({ ...data, at: Date.now() });
+  const t = log.startedAt === null ? "" : `${((Date.now() - log.startedAt) / 1000).toFixed(2)} s `;
+  out.textContent += `${t}${JSON.stringify(data)}\n`;
+};
+const offscreen = canvas.transferControlToOffscreen();
+worker.postMessage({ canvas: offscreen }, [offscreen]);
+globalThis.run = () => {
+  log.startedAt = Date.now() + 1000;
+  worker.postMessage({ step: 0 });
+  for (let i = 1; i <= 7; i++) setTimeout(() => worker.postMessage({ step: i }), 1000 + (i - 1) * 500);
+};
+document.getElementById("run").onclick = () => globalThis.run();
+const search = new URLSearchParams(location.search);
+// With ?auto, the events reach the static server's request log 25 s after the first step: ios.sh reads them there.
+const report = () => fetch(`./report?round=${search.get("round")}&events=${encodeURIComponent(JSON.stringify(log))}`).catch(() => {});
+if (search.has("auto")) setTimeout(() => (globalThis.run(), setTimeout(report, 25000)), 3000);
+</script>
