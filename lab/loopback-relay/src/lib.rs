@@ -23,6 +23,8 @@ use wtransport::tls::Sha256Digest;
 /// The server's own split of a frame into WebSocket messages.
 const MESSAGE_BYTES: usize = 64 * 1024;
 const QUIC_DEADLINE: Duration = Duration::from_secs(1);
+/// Chromium's ping of an idle connection with open streams; quinn sends none unless asked: page-whole-android.md §Results.
+const KEEP_ALIVE: Duration = Duration::from_secs(15);
 
 /// The relay on its own runtime: started once by the app, told of each new default network, stopped with the app.
 pub struct Relay {
@@ -219,6 +221,7 @@ fn client_config(upstream: &Upstream) -> Result<quinn::ClientConfig> {
     let mut transport = quinn::TransportConfig::default();
     transport.stream_receive_window(quinn::VarInt::from_u64(windows.stream)?);
     transport.receive_window(quinn::VarInt::from_u64(windows.connection)?);
+    transport.keep_alive_interval(Some(KEEP_ALIVE));
     let quic = quinn::crypto::rustls::QuicClientConfig::try_from(tls(upstream, ALPN))?;
     let mut config = quinn::ClientConfig::new(Arc::new(quic));
     config.transport_config(Arc::new(transport));

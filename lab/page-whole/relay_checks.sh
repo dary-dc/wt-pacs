@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# The relay's own checks of docs/app/evidence/page-whole-android.md §2, on this host, rows to OUT/relay-checks.jsonl:
-# the key at its door, a fill over QUIC, a fill with the server's UDP dropped (twice: the second remembers), and the
-# web's roots refusing the lab's certificate. Exits 1 if any check fails.
+# The relay's own checks of docs/app/evidence/page-whole-android.md §Protocol, on this host, rows to
+# OUT/relay-checks.jsonl: the key at its door; a fill over QUIC, then 40 s quiet and one more ask on that session; a
+# fill with the server's UDP dropped, twice (the second remembers); the web's roots refusing the lab's certificate.
+# Exits 1 if any check fails.
 #   lab/page-whole/relay_checks.sh OUT    root (iptables); series-server and loopback-relay built --release; node 22
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -53,7 +54,9 @@ for door in "none $base" "wrong ${base}?key=0" "right $URL"; do
   row "key-$1" "$([[ $got == "$want" ]] && echo true || echo false)" "\"$got\""
 done
 
-quic=$(node lab/page-whole/fill.mjs "$URL" $FRAMES || echo '{}')
+quic=$(node lab/page-whole/fill.mjs "$URL" $FRAMES 40 || echo '{}')
+# Past quinn's 30 s idle timeout, the server's and the relay's: the session holds only if one side pings.
+row quiet-session-held "$(grep -q '"again_ms"' <<<"$quic" && echo true || echo false)" "$quic"
 row fill-over-quic "$(grep -q "\"frames\":$FRAMES" <<<"$quic" && ! grep -q 'over TCP' "$OUT/relay-pinned.log" && echo true || echo false)" "$quic"
 sha=$(python3 -I -c 'import json, sys; print(json.loads(sys.argv[1]).get("sha256"))' "$quic")
 

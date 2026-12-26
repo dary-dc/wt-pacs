@@ -52,6 +52,13 @@ the second by 0.9 s, both the same bytes as over QUIC); the relay given no pin, 
 Mutants, each a one-line edit that must fail a named check: the key not checked; the deadline at 30 s; the network
 not remembered.
 
+*Added 2026-12-26 after the setup run (51903142548, one round, not counted), before the counted run:* the setup run's
+background visit showed the relay's QUIC connection ended by quinn's 30 s idle timeout while the page sat quiet, so the
+next ask paid a re-dial. The relay now pings every 15 s (*theory*: Chromium's QUIC pings an idle connection with open
+streams at 15 s, `kPingTimeoutSecs`, not read here at a tag), and the host checks gain one: a fill, 40 s quiet, then
+frame 0 asked on the same session, with its mutant (no ping). The setup run also found the doors' no-cookie requests
+unread (a shell variable unset): fixed, nothing else changed.
+
 *The app on the emulator* (`.github/workflows/page-whole-android.yml`, `lab/page-whole/android/run.sh`), rounds
 interleaved in a seeded order:
 
