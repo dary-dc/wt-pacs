@@ -1,0 +1,28 @@
+{
+ "input": 333,
+ "read": 31287609,
+ "w5m": 0,
+ "w1h": 235321,
+ "out": 113291,
+ "requests": 172,
+ "side_requests": 0,
+ "start_load": 44322,
+ "peak_context": 264732,
+ "idle_over_5m": 37,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 10.4072,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-25T21:08:10.594Z",
+ "through": "2026-12-26T03:02:54.944Z",
+ "session_id": "5e6156c1-1716-5c84-8687-c51f29630210",
+ "line": "usage: 172 requests (0 subagent), read 31288k, write 0 5m + 235k 1h, input 333, output 113k, start load 44k, peak context 265k, 0 misses (0 rewritten), 37 waits over 5 min, 0 compactions, ~$10.41 at list price, claude-opus-5-5, through 2026-12-26 03:02 UTC",
+ "branch": "claude/iphone-memory-doors",
+ "remote_session": "cse_01BSzJmxRed1pdCNWzBSobzR",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
