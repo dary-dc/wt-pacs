@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 00:07 UTC
-heartbeat: 2026-12-26 00:09 UTC
+heartbeat: 2026-12-26 00:11 UTC
 by: zDS5sTAQ
-outputs: (none yet)
+outputs: docs/queue/APP-ORDER-AGAIN-REVIEW/findings.md (290ac15fd); reviewed claude/app-order-again fecec160c, PR 944; not merged
 
 ## Plan
 
@@ -21,3 +21,10 @@ Ends "ready to merge" (not merged, per the row) or fix rows appended with their 
 2026-12-26 00:07 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, not merged (the row). No blocker. Ready to merge: claude/app-order-again, fecec160c (PR 944, into claude/app-docs-gather).
+Checked: the brief's order (the 12-25 rules first, A with its link by its total, then C and B; Android, iPhone, computers apart), the four corrections in place, every number of README §A to §What our transport still gains against its page, all 13 cross-branch links. check_links: one unresolved more than the base, from the merged proxy page (its gate fix is queued); comment budget ok; line docs under 12 288 bytes. Gate's other steps not run (no WASM build here); CI did not run.
+Minors m1 to m7 for the gathering row (an unlinked 2.4 %, +18 to +28 ms that reaches +35, a drag cause linked to the page that says "not found", Lockdown for A listed open though measured closed, a review called in flight that is done with a blocker, "Outcome A" beside route A, the ring run's port left out): docs/queue/APP-ORDER-AGAIN-REVIEW/findings.md.
+The last-ranked route on each phone is B (the page keeps only its controls). iPhone: B moves out of WebKit exactly what the iPhone cell tests A for (paint, decode time, web memory), keeps every screen, sends gestures not frames past the main thread, and needs none of what Lockdown Mode removes; it costs less than C by the page's own account. The page answers this only by the owner's rule: its table sends a refuted A to C, never weighing B there. Android: answered in substance (the link costs the baseline, the port skips the main thread, B keeps the web view's memory, unmeasured).
+In plain words: the page for you is right in its numbers and its order, with seven small wording fixes. One thing for you: if the iPhone test fails our page on its drawing or memory, the page goes straight to rewriting every screen, though keeping our page's buttons over native drawing would fix the same faults for less work. Your 12-25 order puts no-page first; say if that should hold there too.
+Owner: whether B comes before C where A is refuted on the iPhone.
