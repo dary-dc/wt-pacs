@@ -81,8 +81,11 @@ their minors. Its review's fixes (12-26): the summary's computer clause, the car
 * **The app's client without WebTransport** (2026-12-26): `viewer/head.js` obeys a transport file's `app`, the iOS scripts'
   `client=app` removed; [`../native/evidence/viewer-without-socket.md`](../native/evidence/viewer-without-socket.md) §Rerun
   2026-12-26, runs 51921662678 and 51926435707: `app` on every visit, 2 and 1 of 6 visits exact, the series' server lost from the third in both;
-  `claude/app-client-without-webtransport`, draft PR 977 into `claude/page-whole-android`. Owed: its blind review; why the
-  server stops answering.
+  `claude/app-client-without-webtransport`, draft PR 977 into `claude/page-whole-android`. Owed: its blind review.
+* **The iOS shell's server lost** (2026-12-26): not lost; one QUIC miss of the relay met a fixture with no TCP door.
+  [`../native/evidence/viewer-without-socket.md`](../native/evidence/viewer-without-socket.md) §The server lost;
+  `serve.sh` keeps the server's WebSocket, `serve_checks.sh` holds it; `claude/ios-shell-server-lost`, draft PR 989 into
+  `claude/app-client-without-webtransport`. Owed: its blind review; the relay's memory of a miss, queued.
 * **The page untouched, its bytes on our own connection** (2026-12-25): [`../app/evidence/page-through-our-proxy.md`](../app/evidence/page-through-our-proxy.md),
   the web view's proxy to `lab/page-relay`, the emulator and the iOS 26.5 simulator, behaviour only, workflow
   `page-through-our-proxy`; PR 909. Reviewed: the server end's address and safety lines corrected in place
