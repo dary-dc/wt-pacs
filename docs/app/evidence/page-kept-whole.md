@@ -57,6 +57,8 @@ costs, from *WA* §5.13:
     Once bound, no other app can share the port. *Source*, socket(7), `SO_REUSEPORT`: "To prevent port hijacking, all
     of the processes binding to the same address must have the same effective UID", and each Android app has its own.
     A squat before launch shows the reader an error, never a false page.
+    An activity made again just after `onDestroy` closed the port may meet it still held and end with no squatter;
+    whether Android's `ServerSocket` binds with `SO_REUSEADDR` is not read (*theory*). Step 4's check adds an immediate relaunch.
   * **One token made at each launch, required at both doors.** The relay binds port 0 and refuses an upgrade whose
     query lacks the token; the transport file names that port and the token in its `ws_url`, on both systems alike.
     On Android the app also gives the token to the web view as a cookie (`CookieManager.setCookie`, `HttpOnly`,
@@ -161,17 +163,19 @@ counted), counted at `b9af2ae54` by `git show b9af2ae54:<path>` and a reader of 
 
 | part | today in the lab (counted) | in the first version |
 | --- | --- | --- |
-| Rust, shared by both systems | `lab/loopback-relay/src/main.rs` 220 (WebSocket on loopback ↔ raw QUIC). The Android carrier `carrier/src/lib.rs` 310 (the port's and shared memory's link, not needed) | the relay as a library: 220 + the TCP path ~30 + the deadline and the network memory ~15 + a start/stop entry ~10 + the token's check in the upgrade's callback (`main.rs:97-100` already reads the query) ~8: **about 285** (*theory* for the additions) |
+| Rust, shared by both systems | `lab/loopback-relay/src/main.rs` 220 (WebSocket on loopback ↔ raw QUIC). The Android carrier `lab/viewer-shell/android/carrier/src/lib.rs` 310 (the port's and shared memory's link, not needed) | the relay as a library: 220 + the TCP path ~30 + the deadline and the network memory ~15 + a start/stop entry ~10 + the token's check in the upgrade's callback (`main.rs:97-100` already reads the query) ~8: **about 285** (*theory* for the additions) |
 | Rust, per system | `lab/viewer-shell/android/carrier/src/android.rs` 133 (JNI for the port and the ring, not needed) | a start/stop and a "network changed" call, JNI on Android and C on iOS: about 20 each (*theory*) |
-| Kotlin | `MainActivity.kt` 232: 128 the lab's visits (drive, poll, notes, console, progress, channels, the lab's certificate), 42 the port's (`givePort`, its script, its imports), 62 the shell (web view, allowlist, headers, file types); `AssetServer.kt` 36; `Carrier.kt` 39 and `Native.kt` 14 (the port's) | the page server 36 + its cookie check ~3 + the shell 62 + the token, its cookie and the checked bind ~5 + the network callback and the JNI calls about 15: **about 120** |
+| Kotlin | `MainActivity.kt` 232: 128 the lab's visits (drive, poll, notes, console, progress, channels, the lab's certificate), 42 the port's (`givePort`, its script, its imports), 62 the shell (web view, allowlist, headers, file types); `AssetServer.kt` 36; `Carrier.kt` 39 and `Native.kt` 14 (the port's); `Channels.kt` 108 (the lab's `channels` visit) | the page server 36 + its cookie check ~3 + the shell 62 + the token, its cookie and the checked bind ~5 + the network callback and the JNI calls about 15: **about 120** |
 | Swift | `Shell.swift` 239 and `Channels.swift` 188, mostly the lab's visits; the shell's own part about 50 (`viewer-in-tauri.md` §Count) | the scheme serving the page about 50 + the path monitor and the C calls about 20: **about 70** (*theory*) |
 | the page | `app-session.ts` 191, and 58 lines in `downloader.js` for the port and shared memory | **0** in the transport: the `ws` client as shipped. The transport file is the app's, naming the loopback `ws_url` and `"client": "ws"`, which `head.js` honours |
 
 *Checked by:* the trial's counts above recomputed at `b9af2ae54`. `MainActivity.kt`'s split, by its line numbers there
 (*corrected 2026-12-25*, replacing a count by hand): the lab's are `4;6;8-14;19;24;33;35;37-41;43;47-49;54;56-58;60;65-75;77;79;82-88;101-110;151-155;163-175;177-244`,
 the port's `16-18;36;61-64;112-149;158;248-249;252-254`; the 62 left are counted by `sed` deleting both lists and the
-Kotlin rule above. Two of them change in the first version (55, the page's path alone; 59, the allowlist called
-alone) and none is added by the split.
+Kotlin rule above. Four of them change or go in the first version (50, `headers(serverOrigins())`, whose helper is
+101–106; 55, the page's path alone; 59, the allowlist called alone; 66, `webView.webViewClient = Client()`, whose
+class is 200–244, both on the lab's list) and none is added by the split: the count moves by at most 2, so about 120
+holds (*corrected 2026-12-26*).
 
 **If the system's own client ties, the native part shrinks.** The control arms of `native-transport-arms.md`
 (PR 900, reviewed, the verdict holding; Linux runners, a 20 Mbit/s relay, no phone and no
@@ -234,7 +238,8 @@ Each step says what it depends on and how it is checked. The order gives a usabl
    the relay through JNI on port 0; the per-launch token in the relay's query and as the cookie the page server
    requires (§1). Depends on 2. *Checked:* the `link-ring-lean` workflow's passes on the emulator, `ws` link, every
    frame exact; while the page fills, a `curl` from `adb shell` to the page server and to the relay is refused; a run
-   with the cookie not set fails at the first load (the web view sends the cookie, or the check is not there).
+   with the cookie not set fails at the first load (the web view sends the cookie, or the check is not there); an
+   immediate relaunch binds the page server again.
 5. **Noticing and re-dial on Android** (§3, 1–2). Depends on 4. *Checked:* the emulator's Wi-Fi switches
    (`wifi-loss-on-android.yml`), then the phone's sitting.
    **First usable version: steps 1–5** (*corrected 2026-12-25*: noticing cannot be left out, below; without it the
