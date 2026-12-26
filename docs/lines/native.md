@@ -20,22 +20,17 @@ measurement.
 ## In flight
 
 Finished entries leave; the 12-22 text: `git show f09556301:docs/lines/native.md`.
-* **A computer's receive cost** (12-26 rerun, #922 in gather 12, [evidence](../native/evidence/computer-receive-cost.md)).
-* **A computer on Wi-Fi** (#898 in gather 12): theory, [`native-quic-on-wifi.md`](../native/evidence/native-quic-on-wifi.md), `design.md` §Open 7.
+* **Gather 12** (12-26, `claude/release-gather-12`): #922 [receive cost](../native/evidence/computer-receive-cost.md), #898 [Wi-Fi](../native/evidence/native-quic-on-wifi.md) (`design.md` §Open 7), #932 keep-alive, #890 the gain, #985 the app's start in the log.
 * **What the app routes need not carry** (12-25, [`../lab-only-in-the-product.md`](../lab-only-in-the-product.md)): no product frame
   decodes on several threads; the iOS page's threads work recommended dropped; draft PR into the release, review owed.
-* **The client's keep-alive** (12-25, #932, in gather 12): 15 s, so a read past the
-  idle timeout keeps its session ([`../adr/transport-idle-sessions.md`](../adr/transport-idle-sessions.md) §The native client); owed: its cost on a phone.
+* **The client's keep-alive** (#932): owed, its cost on a phone ([ADR](../adr/transport-idle-sessions.md) §The native client).
 * **Merged 12-24:** #821 (owed: the owner's `lab/visit-report/pauses.py` run), #820 (owed: memory by part, its §5 on a phone), #824.
-* **Our transport's gain on Android over the page** (12-25, #890 in gather 12, [evidence](../app/evidence/native-gain-android.md)): one
-  emulator; 0.7–2.8 s when the web view kept a dead session (3 of 16), its fix queued; with one cut in every arm, native a tie
-  (~0.05 s), reconnect and migrate 0.08–0.12 s, not decided.
+* **Our transport's gain on Android** (#890, [evidence](../app/evidence/native-gain-android.md)): not decided; its dead-session fix is #921 (gather 12).
 * **The phone harness** (#615, `claude/native-switch-harness` `8cf66ed85`): a `close` row when the old connection
   closes after the new one is up; the aarch64 client built in CI with its sha256 (`.github/workflows/switch-client-android.yml`).
 * **In `claude/release-gather-7`** (2026-12-25, draft PR 854, into the release): #830 with its fix #835, when an app hears a network
   change ([`network-callback-times.md`](../native/evidence/network-callback-times.md); owed: the phone's run);
   #765, `native-fill` closes on every exit (`client/native/tests/exit.rs`); #817 with #819, the server bound before it serves.
-* **#985** (12-26, in gather 12): the phone's log holds the app's start.
 
 * **A frame cut by the app link's loss** (2026-12-24, `claude/truncated-frame-owed`, draft PR into `claude/release-v0`):
   the contract's `aCutIsTheSessionsLossOnlyAtItsEnd` and a downloader test; the app carrier fixed and its visit rerun
