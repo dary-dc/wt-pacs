@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 00:51 UTC
-heartbeat: 2026-12-26 01:10 UTC
+heartbeat: 2026-12-26 01:30 UTC
 by: Ec9FnaZL
-outputs: (none yet)
+outputs: claude/rust-app-drag-fix-review, 532f6c187 (rows, not for merging); ready to merge claude/rust-app-drag-fix 0b64eec69, PR 948
 
 ## Plan
 
@@ -21,3 +21,13 @@ Blind review of `claude/rust-app-drag-fix` `0b64eec69` (PR 948) against B1 and F
 2026-12-26 00:51 UTC: claimed. Next: the brief.
 
 ## Result
+
+No blocker. ready to merge: claude/rust-app-drag-fix, 0b64eec69 (draft PR 948 into claude/rust-app-drag).
+B1 closed: `upright_slider` takes the test and the slider from one read; the app's `save` rewrites rows.json on a changed layout (outside the brief's runner-only form, which run 51864332096 refuted); verdict.mjs fails an arm off the slider. Nothing else changed; the simpler forms looked for (write every tick, force a row) are worse.
+Rerun from this review's own seed 8317 (run 51873651447, measured, behaviour only): 60 of 60 arms on the slider, no timeout, 55 of 60 pass; the five failures are fast swipes (242-809 ms) and one 65 px start in the back-gesture edge, the page's residual.
+Mutant (run 51873655856, the app's `dirty` put back, new runner kept): `open` and `open-three` time out and all 30 arms end at 1 779 px; the arms check is red. This is FLICK-REVIEW M1 reproduced; the fix closes it.
+Fix's figures recomputed from its rows: 51 of 60 pass, all on the slider; the arms check offline red on runs 51859517656 and 51864332096, as the page says.
+m1: the fix's own mutant (old wait) could not fail live, shown offline instead; m2: this review's rows commit 7c40a70d3 is misnamed (532f6c187 says so). Rows on claude/rust-app-drag-fix-review 532f6c187 (not for merging); findings in docs/queue/RUST-APP-DRAG-FIX-REVIEW/findings.md.
+Gate: --quick --no-browser --parts lab OK on 0b64eec69; full gate stops at the missing WASM client; CI's gate did not run.
+Fixtures: dbts_a1 56 frames; one API 36 x86_64 emulator, SwiftShader, GitHub runners; injected input; no time is a phone's.
+For the owner: the test now drags where the slider really is after the screen turns back; with my own random drags every one landed on it, and undoing the fix made the new check catch it. Only fast swipes still fall short (the next task).
