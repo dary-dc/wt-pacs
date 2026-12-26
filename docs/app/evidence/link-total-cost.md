@@ -221,6 +221,25 @@ range of two. Its times are one phone's on one day, its heat included. No time f
 5. It prints the table and the outcome at the end; again at any time:
    `python3 -I lab/link-total-cost/table.py phone kit/series/*.sbnd`. Bring back `phone/`.
 
+### Dry run, run 51909589576 at `ee0e98577`, 2026-12-26 (*behaviour*; an emulator's times, not a phone's)
+
+The kit `links-phone-kit` of that run, downloaded as an artifact, and the steps above with the emulator's ABI
+(`x86_64`), job `dry-run` of `.github/workflows/links-phone-kit.yml`. Fixtures: one `android-36` x86_64 emulator on an
+`ubuntu-24.04` runner, the Chromium snapshot's WebView 162 as the provider, `dbts_a1`; mobile data stands for the
+person's switch as `svc data`, the cable as a stand-in `adb` that answers "no devices" once a file exists (the
+device's own side of an unplug, its adb shells dying, is not reproduced: the next run's own token stops them).
+
+* Mobile data on: the command refused before installing anything (exit 2).
+* Cable pulled during the third visit: the command stopped (exit 75) with two visits written; the same command again
+  kept those two, redid the cut one and did the other 18, all counted, none skipped by the budget.
+* The sitting's time: the second command 14.4 minutes; 20 visits of 31.7–51.3 s, 13.6 minutes of them.
+* `table.py`'s table and outcome: [`dry-run-51909589576-ee0e98577/table.md`](link-total-cost/dry-run-51909589576-ee0e98577/table.md):
+  `ws` off the bar by its asked frame (43.2 ms against `wt`'s 17.3 decode off, 46.4 against 34.7 on), within it by
+  processor (0.99 and 0.98 × `wt`); `journal` leads (0.79 × `wt` decode on, `port` 0.89). On an emulator this is the
+  path's behaviour only: Q1 to Q3 are the phone's to hold or refute.
+
+Raw rows and every visit's samples: [`link-total-cost/dry-run-51909589576-ee0e98577/`](link-total-cost/dry-run-51909589576-ee0e98577/).
+
 ## Setup runs (before the counted run)
 
 One round of 256 MiB a visit (`[setup]`), not counted:
@@ -476,3 +495,9 @@ do no worse than this.
 Along the way three faults in the trial's link code were found and fixed: the shared-memory ring could overwrite
 frames not yet read (three corrupted frames in one run), the app link never answered the page's status request, and it
 did not mark itself closed the way the release's WebSocket client now does.
+
+*Added 2026-12-26:* the phone's visit is ready. One command on a laptop runs every link on the S23 in under 25 minutes,
+with the phone serving its own frames, so no network and no mobile data are used; if the cable comes out, the same
+command picks up where it stopped. At the end it prints a table and one sentence: whether the simple local socket is as
+good as the page's own WebTransport on that phone, or which of the two leaner links should replace it. The rehearsal on
+an emulator worked end to end; its numbers are not a phone's.
