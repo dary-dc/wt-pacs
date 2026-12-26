@@ -149,7 +149,7 @@ within −0.5 to +1 s of each return, `namespaces-new-51965157404/`, `namespaces
 | | move | reconnect |
 | --- | --- | --- |
 | added wait, median (range) s | 5.59 (5.30–5.85) | 5.05 (5.04–5.08) |
-| move − reconnect, by round | +0.50 median (+0.24 to +0.79), 6 of 6 at +100 ms or more: **longer**, as §9 (+0.42) | |
+| move − reconnect, by round | +0.50, `by_case.py`'s lower median of the six (their midpoint +0.54), (+0.24 to +0.79), 6 of 6 at +100 ms or more: **longer**, as §9 (+0.42) | |
 | server's address for the client | `127.0.0.1`, a new port: `from_previous` in 6 of 6 | a new connection |
 | first ACK after the return newly acks a packet sent before the cut | 6 of 6: an RTT sample of 4.99–5.03 s | — |
 | smoothed RTT, before → after that sample | 8–35 ms → 631–655 ms | — |
@@ -175,7 +175,7 @@ interface down and every queued ACK with it (6 of 6). In the namespaces the addr
 so the last ACK already queued still leaves, and the stale sample came in 2 of 32 tries (one move on the new address,
 one reconnect's old connection). This was not foreseen, and it is why the masqueraded move did not wait.
 
-**Each candidate, by its refuting row.** C1 **holds** on the emulator: the stale ACK in 6 of 6, a smoothed RTT 18 to 79
+**Each candidate, by its refuting row.** C1 **holds** on the emulator: the stale ACK in 6 of 6, a smoothed RTT 19 to 76
 times its value before, pacing the only block, and 73–534 kB sent in 0.5 s where the link carries 1.25 MB. C2 refuted
 (no `PTO fired` after any return: the first ACK resets the backoff). C3 refuted (validated within 3 ms). C4 refuted
 (no congestion block but in one try). C5 refuted (the pre-cut packets lost within 3 ms). C6 refuted (the server was the
@@ -184,19 +184,19 @@ predicted. The prediction that the masqueraded move would wait as on the emulato
 only when the stale sample comes, which that cut rarely made.
 
 **Verdict, scoped to these rigs.** (1) The moved connection waits because the first ACK after an outage gives quinn a
-5 s RTT sample, which RFC 9002 §5.3 tells it to keep ("loss of previous acknowledgments … are considered effectively
-part of path delay"), and on a port-only change `from_previous` keeps that estimate, so the pacer sends a sixteenth to
-a third of what the link carries in the first half second, until later samples pull the estimate back. It is a property of quinn's estimator after an outage on a
+5 s RTT sample, which RFC 9002 §5.3 tells it to keep ("such as scheduler latency at the peer or loss of previous acknowledgments." and "Therefore, these extra delays are
+considered effectively part of path delay and incorporated into the RTT estimate."), and on a port-only change `from_previous` keeps that estimate, so the pacer sends 6–43 % of what
+the link carries (73–534 kB of 1.25 MB) in the first half second, until later samples pull the estimate back. It is a property of quinn's estimator after an outage on a
 kept path, not of moving, and it can be mended in our quinn-proto patch. (2) Every move result of
 [`reconnect-after-a-loss.md`](reconnect-after-a-loss.md) §6 and §9 was taken on the kept branch: one NAT, one server
-address (the trace: `127.0.0.1` with a new port at all 12 migrations here). A change from Wi-Fi to mobile data on a
+address (the trace: `127.0.0.1` with a new port at all 15 `migration initiated`, the 6 moves' 12 and the reconnect's old
+connection in tries 3, 6 and 11). A change from Wi-Fi to mobile data on a
 phone brings a new address, which takes the other branch and is immune. So §9's 0.42 s after both down is the rig's
 and quinn's, not the move's: struck from the case against moving. The same sample would slow any connection that
 survives an outage on the same address and port (§9's `silent`, a NAT's rebinding), the reconnect's too; that is not
 measured here.
 
-**The fix** (a defect the server pays for, so its row and review are appended in the queue:
-`STALE-ACK-RTT-FIX`): the simplest form, one condition in the quinn-proto patch's `on_ack_received`, takes no RTT
+**The fix** (a defect the server pays for, so its fix and that fix's review are queued in the work ledger): the simplest form, one condition in the quinn-proto patch's `on_ack_received`, takes no RTT
 sample when the ACK delay the peer reports exceeds the current PTO, so an ACK held across an outage says nothing about
 the path. It removes the crawl after every outage on a kept path. It departs from RFC 9002 §5.3's guidance (not a
 MUST), so the fix row measures it on §9's `both` and `silent` before it is kept.
