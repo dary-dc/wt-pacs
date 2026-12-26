@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 20:16 UTC
-heartbeat: 2026-12-26 20:16 UTC
+heartbeat: 2026-12-26 20:19 UTC
 by: DgMK2RkJ
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Findings to docs/queue/LIST-SMALL-JUMP-CAUSE-REVIEW/findings.md; blockers append
 
 ## Resume
 
+2026-12-26 20:19 UTC: rows recomputed (all ratios and medians match); order page-before-rows held; tests built at 336701659. Next: cargo test lab_levers + mutant (old take), then findings.md (begin unexplained: no row appended; r150 extension after reading).
 2026-12-26 20:16 UTC: claimed. Next: the brief.
 
 ## Result
