@@ -1,7 +1,7 @@
 # Transport
 
-Last verified 2026-12-25 (#869; #737, #803, #843 gathered); 2026-12-24 (#750 gathered); 2026-12-23 (#779; nginx keep-alive, #781); 2026-12-22 (#668, #624, #627, #673, #681; the WebSocket fallback); the rest
-2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
+Last verified 2026-12-26 (#924); 12-25 (#869, #924; #737, #803, #843 gathered); 12-24 (#750 gathered); 12-23 (#779; nginx keep-alive, #781); 12-22 (#668, #624, #627, #673, #681; the WebSocket fallback); the rest
+2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave; git keeps them (`git show
 71550b59b:docs/lines/transport.md`; 12-22: `f09556301`, then `7d564d6a4`; T7, decided: `9b067f95b`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
 T1–T11 rests on) and [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md). Labels:
@@ -102,6 +102,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3); the shape adopted 12-11 |
 | #737, #803, #843 | the page's `dns-prefetch` (measured: #733); the loss bound's first round; Safari and a network change (`apple-network-change.md` §6) | in `claude/release-gather-7` (12-25), draft |
 | #869 | the re-dial's wait ends at a network's arrival (`redial-after-a-drop.md` §5) | in the release (#873, 12-25) |
+| #924 | no connection type (Safari, iPhone): `online` and a return from away count as a switch (`websocket-fallback.md`); suite: no decode left owed | draft |
 
 ## Owed runs
 
