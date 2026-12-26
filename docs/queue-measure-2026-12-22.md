@@ -65,9 +65,11 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | LIST-JUMP-BEGIN-CAUSE-REVIEW (appended by LIST-SMALL-JUMP-CAUSE-REVIEW, 12-26) | 12-26 21:00 | LIST-JUMP-BEGIN-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 12:00 |
 | LIST-IN-THE-PRODUCT-BRANCH (the list built as LIST-PROPOSAL states it, with both causes repaired, on the deploy's candidate, for the owner to adopt or refuse) | 12-26 18:55 | LIST-OPENING-REDIALS-CAUSE done, LIST-SMALL-JUMP-CAUSE done, DEPLOY-CANDIDATE-AGAIN done | `claude/list-in-the-product` from `claude/release-next`, a draft PR into it, never merged by a session | 12-27 20:00 |
 | LIST-IN-THE-PRODUCT-BRANCH-REVIEW | 12-26 18:55 | LIST-IN-THE-PRODUCT-BRANCH done, LIST-OPENING-REDIALS-CAUSE-REVIEW done, LIST-SMALL-JUMP-CAUSE-REVIEW done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 12:00 |
+| LIST-IN-THE-PRODUCT-BRANCH-FIX (appended by LIST-IN-THE-PRODUCT-BRANCH-REVIEW, 12-26: B1 the newest list ranks under what older lists began; B2 the keep part never fetched under the list) | 12-26 23:40 | LIST-IN-THE-PRODUCT-BRANCH-REVIEW done | `claude/list-in-the-product`, pulled first; PR 1039 updated; never merged by a session | 12-28 12:00 |
+| LIST-IN-THE-PRODUCT-BRANCH-FIX-REVIEW (appended by LIST-IN-THE-PRODUCT-BRANCH-REVIEW, 12-26) | 12-26 23:40 | LIST-IN-THE-PRODUCT-BRANCH-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
 | LIST-UNDER-CUBIC (the coordinating session, 12-26: the list's deciding cells, in the product, under the controller the release takes) | 12-26 18:55 | LIST-IN-THE-PRODUCT-BRANCH done | `claude/list-under-cubic` from `claude/list-in-the-product`: lab code and rows only; a draft PR into it | 12-28 12:00 |
 | LIST-UNDER-CUBIC-REVIEW | 12-26 18:55 | LIST-UNDER-CUBIC done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
-| DEPLOY-WITH-LIST (the coordinating session, 12-26: the owner wants the list in the deploy if it earns it) | 12-26 18:55 | LIST-IN-THE-PRODUCT-BRANCH-REVIEW done, LIST-UNDER-CUBIC-REVIEW done, DEPLOY-READY done | `docs/queue/DEPLOY-WITH-LIST/page.md`; images at its commit; then `docs/queue/DEPLOY-READY/notice.md` again | 12-29 12:00 |
+| DEPLOY-WITH-LIST (the coordinating session, 12-26: the owner wants the list in the deploy if it earns it) | 12-26 18:55 | LIST-IN-THE-PRODUCT-BRANCH-REVIEW done, LIST-IN-THE-PRODUCT-BRANCH-FIX-REVIEW done, LIST-UNDER-CUBIC-REVIEW done, DEPLOY-READY done | `docs/queue/DEPLOY-WITH-LIST/page.md`; images at its commit; then `docs/queue/DEPLOY-READY/notice.md` again | 12-29 12:00 |
 | RELEASE-NEXT-WHOLE (the coordinating session, 12-26: PR 999 holds 972, 975 and 994; the four and the default controller were never run as one) | 12-27 00:15 | DEPLOY-CANDIDATE-AGAIN done | rows on `claude/release-next-whole` from `claude/release-next`; `docs/queue/RELEASE-NEXT-WHOLE/page.md` | 12-28 12:00 |
 | RELEASE-NEXT-WHOLE-REVIEW | 12-27 00:15 | RELEASE-NEXT-WHOLE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
 | CUBIC-ON-A-DEEP-QUEUE (the coordinating session, 12-26: the main cost of the release's next controller, on the link a phone has most) | 12-26 18:30 | — | `docs/transport/cubic-on-a-deep-queue.md` on `claude/cubic-on-a-deep-queue` from `claude/release-gather-13`, a draft PR into it; theory, nothing run | 12-28 12:00 |
@@ -11460,6 +11462,30 @@ Port only what the proposal keeps from `claude/list-every-gesture` (it conflicts
 
 Only if LIST-PROPOSAL, as its review left it, finds no common gesture worse than today and every loss repaired or accepted there by name; otherwise end the row naming what stands in the way. Build it as the proposal states, no wider: the message, the server's walk and order, the page's sending rule, both transports; what of today's asks and runs it replaces goes in the same PR, so that two ways do not live side by side,
 unless the proposal keeps the old one for old pages. A begun frame is not paused in the product without the owner's word: leave that part out and say what it would add. Tests for each case of LIST-EVERY-GESTURE-THEORY's table, mutated; lines added and removed, counted. **Adopting it is the owner's.** Ends with the plain-prose explanation for the owner.
+
+### LIST-IN-THE-PRODUCT-BRANCH-FIX (appended by LIST-IN-THE-PRODUCT-BRANCH-REVIEW, 2026-12-26)
+
+*Plan.* Decided: `docs/queue/LIST-IN-THE-PRODUCT-BRANCH-REVIEW/findings.md` holds each finding with its source; on
+`claude/list-in-the-product` (pulled first), PR 1039 updated, the switch still off. In order, simplest first:
+B1: the walk's frames ranked by want, a band per want above every earlier want's and the frame's place inside it
+(`Ranks::take` of `claude/list-small-jump` without `raise`, `unplaced` or a lever), for walk frames only; asks keep
+`take_ask_priority`; `docs/WIRE.md` §The list's "at the asks' rank" corrected. Test: a second want's head ranked above the
+first want's begun frames, failing with the asks' rank restored. B2: the keep part under the list: either carried after
+the decode part as far as `serveKeep`'s reach and the cache's room, or the list not taken under a preset with
+`keepMs > 0`, said; name which and why; a test with a keep preset, mutated. M1: `list` said only to a dial that offered
+it under `--list-default` too, or the old WASM client's break said in WIRE.md, with a test of the base's `FodMsg` against
+the first control message. M2: a test for each surviving mutant (opening-ask path's `list`, a stop during the write, the
+page's `issueFill` routing, dropped frames pruned from `wanted`), each mutated. M3: the viewer's check with the switch
+off, frames and FoD messages logged at both ends, against the base `1a5f52324`'s, the rows committed. m1-m4 as written or
+left to the gathering row with a word. The gate as far as the container runs it, said; lines added and removed counted.
+Checked by: the review reruns each test and mutant and the old-trace comparison. A session that wrote neither the build
+(NwSgHk9p) nor this review (A69FkyDs).
+
+### LIST-IN-THE-PRODUCT-BRANCH-FIX-REVIEW (appended by LIST-IN-THE-PRODUCT-BRANCH-REVIEW, 2026-12-26)
+
+As §Reviews: each finding answered against its source, the tests and mutants rerun, the old trace compared, nothing else
+changed; says whether LIST-UNDER-CUBIC's deciding cells (run on `9efbea46d`, the asks' rank) need a rerun on the fixed
+tip, and if so appends it. Ends "ready to merge: branch, commit" or fix rows.
 
 ### CONTROLLER-AND-LIST-PAGE (appended 2026-12-26)
 
