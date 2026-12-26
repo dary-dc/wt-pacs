@@ -249,7 +249,10 @@ would ship (*FV*: reconnect on the OS's signal, the old connection kept until th
 `D1` at the build** (`09deceb9c` on, `lab/switch-client/phone_test.py` holds `D1` to the emulated trial's
 make-before-break flag for flag), so the arm `F` that stood beside `D1` here would have run one arm twice and is gone:
 `native-migration.md` §5.3's two rules on `D1` (the loss rule, and "*make-before-break reconnect is preferred* if E-os − D1
-is ≥ 0 in at least 9 of 12 pace rounds", *stated*) run as written, on the version that would ship. **No keep-alive arm** *(corrected 12-24 by NATIVE-KEEP-ALIVE-ARM-FIX)*: `E-os-ka` (`E-os` with `--keep-alive-ms 1500`) is
+is ≥ 0 in at least 9 of 12 pace rounds", *stated*) run as written, on the version that would ship. *(Added 2026-12-26 by RECONNECT-KEEPS-DEAD-WIFI)*: `D1`'s build is `claude/reconnect-keeps-dead-wifi` at `099f0482b` (PR 945), not
+`09deceb9c`. There, at Wi-Fi lost, the route went before the address and frame 8 waited 30 s on the dead connection. Now
+every owed frame is asked on the new connection once it opens. Emulated: A 0.14 s against 23.85 s
+(`docs/native/evidence/reconnect-after-a-loss.md` §6). B3 does not run before that row's review is done. **No keep-alive arm** *(corrected 12-24 by NATIVE-KEEP-ALIVE-ARM-FIX)*: `E-os-ka` (`E-os` with `--keep-alive-ms 1500`) is
 predicted from source to tie `E-os` (`native-migration.md` §5.3, corrected), and the keep-alive's own case, C0 with it on a
 fill at Wi-Fi lost, emulated by its pre-registered page (`docs/native/evidence/client-keep-alive.md` on
 `claude/native-keep-alive-arm`), chose no arm: C0 died in only 4 of 20 there. The arm stays in `phone.py`, out of the
