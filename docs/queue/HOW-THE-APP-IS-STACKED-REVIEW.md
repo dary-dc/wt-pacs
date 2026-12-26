@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 18:44 UTC
-heartbeat: 2026-12-26 18:44 UTC
+heartbeat: 2026-12-26 18:46 UTC
 by: L23vZpc8
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" or fix rows; findings in docs/queue/HOW-TH
 
 ## Resume
 
+2026-12-26 18:46 UTC: Sources A1-A4, G1-G6, F1, D1, R1, M1, M2, U1 re-opened: all quotes hold (G1's 'at any time' is from the receiver example); next: README §A, link-share-or-pass, glossary diff, scratch-merge checks, findings
 2026-12-26 18:44 UTC: Plan pushed; next: read the page against [pow], [wt]+fix, [srn] and their findings, then the sources
 2026-12-26 18:44 UTC: claimed. Next: the brief.
 
