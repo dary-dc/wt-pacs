@@ -38,6 +38,14 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 
 | row | not before | needs | output | latest |
 | --- | --- | --- | --- | --- |
+| LIST-GESTURES-TRIAL-FIX (appended by LIST-GESTURES-TRIAL-REVIEW, 12-26) | 12-26 15:40 | — | `claude/list-every-gesture`, PR 951 updated, by `docs/queue/LIST-GESTURES-TRIAL-REVIEW/findings.md` B1, m1–m5 | 12-29 16:00 |
+| LIST-GESTURES-TRIAL-FIX-REVIEW | 12-26 15:40 | LIST-GESTURES-TRIAL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
+| RELEASE-GATHER-13 (the remote coordinator, 12-26: six PRs reviewed after or left out of 994) | 12-26 15:45 | — | `claude/release-gather-13` from `claude/release-gather-12` `e26bc7383`, a draft PR into `claude/release-v0` | 12-30 12:00 |
+| RELEASE-GATHER-13-REVIEW | 12-26 15:45 | RELEASE-GATHER-13 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-30 20:00 |
+| UNDER-PAGE-WHOLE-TOGETHER-2 (the remote coordinator, 12-26: the 1 s wait between dials was reviewed on a branch that conflicts with the joined view) | 12-26 15:45 | — | `claude/under-page-whole-together`, PR 996 updated | 12-30 12:00 |
+| UNDER-PAGE-WHOLE-TOGETHER-2-REVIEW | 12-26 15:45 | UNDER-PAGE-WHOLE-TOGETHER-2 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-30 20:00 |
+| VIEW-DIALS-WHILE-HIDDEN (the remote coordinator, 12-26: a view that pings each second and dials again each second has never been watched in the background) | 12-26 15:45 | UNDER-PAGE-WHOLE-TOGETHER-2-REVIEW done | `claude/view-dials-while-hidden` from `claude/under-page-whole-together`, a draft PR into it | 12-30 20:00 |
+| VIEW-DIALS-WHILE-HIDDEN-REVIEW | 12-26 15:45 | VIEW-DIALS-WHILE-HIDDEN done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-31 12:00 |
 | MOVE-AFTER-BOTH-DOWN-CAUSE (the app-routes session, 12-26: the 0.42 s a moved connection loses after both networks drop has a cause on file that the code contradicts) | 12-26 14:00 | — | `claude/reconnect-move-by-case`, PR 968 updated; theory from the source first, then one traced run | 12-29 20:00 |
 | MOVE-AFTER-BOTH-DOWN-CAUSE-REVIEW | 12-26 14:00 | MOVE-AFTER-BOTH-DOWN-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
 | MOVE-AFTER-BOTH-DOWN-CAUSE-FIX (MOVE-AFTER-BOTH-DOWN-CAUSE-REVIEW, 12-26: B1 the one-address results unmarked, M1 the ACK delay cap untested, m1–m6) | 12-26 15:40 | — | `claude/reconnect-move-by-case`, PR 968 updated | 12-29 20:00 |
@@ -134,8 +142,6 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | LIST-BOUNDED-TRIAL-FIX-REVIEW | 12-26 11:50 | LIST-BOUNDED-TRIAL-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | LIST-GESTURES-TRIAL (the cells the theory names, run: normal and fast scroll, short jumps, turns) | 12-26 01:20 | LIST-EVERY-GESTURE-THEORY-REVIEW done, LIST-BOUNDED-TRIAL-REVIEW done, LIST-EVERY-GESTURE-THEORY-FIX-REVIEW done (added by LIST-EVERY-GESTURE-THEORY-REVIEW: the fix changes the cells), LIST-BOUNDED-TRIAL-FIX-REVIEW done (added by LIST-BOUNDED-TRIAL-REVIEW: the fix changes the rig's first picture) | `claude/list-every-gesture`, lab code and rows | 12-31 12:00 |
 | LIST-GESTURES-TRIAL-REVIEW | 12-26 01:20 | LIST-GESTURES-TRIAL done | blind, §Reviews; not merged | 12-31 20:00 |
-| LIST-GESTURES-TRIAL-FIX (appended by LIST-GESTURES-TRIAL-REVIEW, 12-26) | 12-26 15:40 | — | `claude/list-every-gesture`, PR 951 updated, by `docs/queue/LIST-GESTURES-TRIAL-REVIEW/findings.md` B1, m1–m5 | 12-29 16:00 |
-| LIST-GESTURES-TRIAL-FIX-REVIEW | 12-26 15:40 | LIST-GESTURES-TRIAL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | LIST-PROPOSAL (the ordered list with the server's order, against what ships, as one proposal the owner can adopt or refuse) | 12-25 22:20 | LIST-GESTURES-TRIAL-REVIEW done, LIST-GESTURES-TRIAL-FIX-REVIEW done (added by LIST-GESTURES-TRIAL-REVIEW: the turn's loss it would lead with is B1), LIST-BOUNDED-TRIAL-REVIEW done, ORDER-CLAIMS-CHECK-FIX-REVIEW done | `docs/queue/LIST-PROPOSAL/page.md` on the ledger | 01-01 12:00 |
 | LIST-PROPOSAL-REVIEW | 12-25 22:20 | LIST-PROPOSAL done | blind, §Reviews | 01-01 20:00 |
 | CONTROLLER-RELEASE-DEFAULT (the release's new default, ready to merge on the owner's word) | 12-26 03:40 | CONTROLLER-DECISION-REVIEW done | `claude/controller-release-default` from `claude/release-v0`, a draft PR into it, never merged by a session | 12-29 12:00 |
@@ -11381,6 +11387,7 @@ its cost); (c) a timed memory. Name what each removes. Checked by: a new `relay_
 one session then passed, a later session over QUIC (fails on the parent); `udp-dropped-asked-once` kept or its change
 said; the checks mutated; `scripts/gate.sh` named. Propose before building if (a) moves code shared with the app's
 client.
+*Corrected 2026-12-26 (IOS-SHELL-SERVER-LOST-REVIEW m1):* the 4.08 s round trip was session 4's, not that of the session just before the miss (session 7 had 658 µs).
 
 ### RELAY-MISS-REMEMBERED-REVIEW (appended by IOS-SHELL-SERVER-LOST, 2026-12-26)
 
@@ -11948,3 +11955,52 @@ bytes said. Libraries aligned to 16 KB pages. No phone is run by this row.
 ### PAGE-WHOLE-PHONE-KIT-REVIEW (2026-12-26)
 
 Blind, §Reviews: where the QUIC client runs is read in the built kit, not in its page; the two mutants redone; the same network for all arms.
+
+### RELEASE-GATHER-13 (the remote coordinator, 2026-12-26)
+
+*Found:* PR 994 left out 979, 986, 987 and 917's later commits, each since fixed or built and reviewed; 991 and 992 were reviewed after it. On
+994's tip, 991 conflicts in `client/native/src/transport.rs` and 992 in the downloader's test (`git merge-tree`, 12-26); the rest in documents.
+*Question, one:* do they stand together on top of 994? *Leads to:* yes: one draft PR, merged after 972, 975 and 994, replaces the single ones,
+named in its body. One that cannot be joined without changing a result is left out and named.
+*Plan.* As RELEASE-GATHER-12, from `e26bc7383`, `--no-ff`, each at the commit its last review names: 979 `10d57a15f`, 992 `db9ba4fe2`,
+991 `89ff64769`, 986 `1a96ec486`, 987 `1e09c1d15`, 917 `dc9d70a05`. 979 was merged and then reverted inside 994: a plain merge brings back only what
+came after the revert, so revert the revert (`9cd068210`) first, and compare the result with 979's own diff. 979 and 992 both touch the
+downloader: a frame lost with its decoder is asked again (992) and an owed ask outlives failed dials (979); the test of each still fails under its mutant.
+The reviews' minors, and those 994 deferred (921 m2, 988 m1-m7), are closed in place or answered in one line; `network-change.md` §7 gets
+a dated line: PR 921 removed the code of two of its arms. Not PR 959, not `claude/clean-ups-of-three`; 917's interval (its page says 10 s, its kit builds 15 s) stays
+as reviewed, the owner's. No new run. CI's gate green on the tip, read by its number. The PR body's first lines say what a reader sees change.
+
+### RELEASE-GATHER-13-REVIEW (2026-12-26)
+
+Blind, as RELEASE-GATHER-12-REVIEW; and 979 is wholly back after the revert, shown by a diff against its own branch.
+
+### UNDER-PAGE-WHOLE-TOGETHER-2 (the remote coordinator, 2026-12-26)
+
+*Found:* PR 995 (`bc057cb25`: 1 s between dials until a frame lands) was built on 981's branch, and conflicts with the joined view (PR 996,
+`ab233ea20`) in `whole.rs`, `whole.sh`, `verdict.py` and three documents. Without it the joined view dials a server that hangs up at once hundreds of times a second.
+*Question, one:* joined, does each visit still end as its own page says, `refused` included? *Leads to:* yes: PR 996 holds all four fixes. A
+visit that changes is named with its cause, and gets its fix row and review; nothing is tuned here.
+*Plan.* Merge 995 `--no-ff` into 996's branch, conflicts resolved to both sides' meaning. The prediction for each visit is pushed before the
+run: `refused` about one dial a second; `restarted-gap` and `killed-gap` may take up to 1 s longer than in PR 996, since the wait now starts at the first
+dial: say by reading whether they do. One run of the existing workflow's shape, 3 rounds, emulator and loopback, behaviour only; mutants
+`wait-on-writes` and `dial-awaited` killed. PR 995's minors and 996's closed or answered.
+
+### UNDER-PAGE-WHOLE-TOGETHER-2-REVIEW (2026-12-26)
+
+Blind, §Reviews: each side's fix still there after the conflicts, each mutant still killed, the prediction pushed before the run.
+
+### VIEW-DIALS-WHILE-HIDDEN (the remote coordinator, 2026-12-26)
+
+*Found:* QUIET-CLIENT-AT-RESTART-REVIEW M1 asks whether an open view keeps pinging in the background, for the owner's choice of interval. Half is
+answered: Android cuts a backgrounded app's network about 5 s after it leaves the screen (PAGE-WHOLE-RETURN-READY, measured on an emulator), so the pings go unanswered and the
+session ends. The view then dials again each second, and nobody has read what that does while hidden.
+*Question, one:* from the moment the app leaves the screen, what does the view send or try, and until when? *Leads to:* nothing after the
+session ends, or the system freezes the process soon: no change, one line in the interval's *Open* item. Dials that go on while hidden: a fix row and its review,
+the simplest form first: no dial while hidden, one at the return.
+*Plan.* Reading first: what the view's loop does at `onPause`, and what a dial does when the uid's network is blocked. The prediction pushed before
+the run. One emulator run, 3 rounds: home and screen off, 3 minutes each, the return after; count the client's dials and datagrams by its own log
+and the server's, and the process's state. Behaviour only: no radio, no battery, no phone's time; iOS by its documents only (theory).
+
+### VIEW-DIALS-WHILE-HIDDEN-REVIEW (2026-12-26)
+
+Blind, §Reviews: the counts recomputed from the rows; a dial while hidden is told apart from the one at the return.
