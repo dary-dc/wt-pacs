@@ -7,10 +7,10 @@ summary = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(summary)
 
 
-def row(link, arm, jump=None, fill=1000.0, sent=1100, received=1000, **extra):
+def row(link, arm, jump=None, fill=1000.0, sent=1100, received=1000, cell="F", total=10, frames=10, **extra):
     tally = {"sentBytes": sent, "queueP50Ms": 10, "queueP99Ms": 20}
     return {"round": 0, "link": link, "arm": arm, "jumpMs": jump, "fillMs": fill, "link_tally": tally,
-            "arrivals": {"bytes": received}, **extra}
+            "cell": cell, "total": total, "arrivals": {"bytes": received, "frames": frames}, **extra}
 
 
 class Summary(unittest.TestCase):
@@ -34,9 +34,15 @@ class Summary(unittest.TestCase):
         self.assertIn("holds", inside[0])
         self.assertIn("REFUTED", outside[0])
 
-    def test_ratio_is_sent_over_received(self):
-        """Bytes sent ÷ needed divides the link's offered bytes by the frame bytes the viewer received."""
-        self.assertAlmostEqual(summary.medians([row("R2", "B", sent=1300, received=1000)])[("R2", "B")]["ratio"], 1.3)
+    def test_needed_is_the_window_plus_frame_0_in_a_jump_not_what_arrived(self):
+        """Bytes needed are the window's frames, plus frame 0 in a jump, at the mean received frame size: frames that
+        arrived beyond them count as sent, not as needed, so two arms with the same window share one denominator."""
+        stale = summary.medians([row("D", "C", cell="J", total=10, frames=26, received=2600, sent=2860)])[("D", "C")]
+        self.assertAlmostEqual(stale["ratio"], 2860 / 1100)
+        self.assertEqual(stale["extra"], 15)
+        fill = summary.medians([row("K", "C", cell="F", total=16, frames=16, received=1600, sent=1760)])[("K", "C")]
+        self.assertAlmostEqual(fill["ratio"], 1.1)
+        self.assertEqual(fill["extra"], 0)
 
 
 if __name__ == "__main__":

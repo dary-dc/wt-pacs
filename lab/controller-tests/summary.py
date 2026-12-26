@@ -14,14 +14,24 @@ def counted(rows):
     return [r for r in rows if not r.get("error") and not r.get("void") and r.get("link_tally") and r.get("arrivals")]
 
 
+def frames_needed(r):
+    return r["total"] + (1 if r["cell"] == "J" else 0)
+
+
 def ratio(r):
-    return r["link_tally"]["sentBytes"] / r["arrivals"]["bytes"]
+    """Sent bytes over the needed frames at the visit's mean received frame size: one denominator for both arms of a cell."""
+    a = r["arrivals"]
+    return r["link_tally"]["sentBytes"] / (frames_needed(r) * a["bytes"] / a["frames"])
+
+
+def extra_frames(r):
+    return r["arrivals"]["frames"] - frames_needed(r)
 
 
 def medians(rows):
     out = {}
     for r in counted(rows):
-        cell = out.setdefault((r["link"], r["arm"]), {"n": 0, "jump": [], "fill": [], "pause": [], "ratio": [], "q50": [], "q99": [], "received": []})
+        cell = out.setdefault((r["link"], r["arm"]), {"n": 0, "jump": [], "fill": [], "pause": [], "ratio": [], "q50": [], "q99": [], "received": [], "extra": []})
         cell["n"] += 1
         for key, field in (("jump", "jumpMs"), ("fill", "fillMs"), ("pause", "afterPauseMs")):
             if r.get(field) is not None:
@@ -30,6 +40,7 @@ def medians(rows):
         cell["q50"].append(r["link_tally"]["queueP50Ms"])
         cell["q99"].append(r["link_tally"]["queueP99Ms"])
         cell["received"].append(r["arrivals"]["bytes"])
+        cell["extra"].append(extra_frames(r))
     return {k: {f: (statistics.median(v) if isinstance(v, list) and v else v) for f, v in c.items()} for k, c in out.items()}
 
 
@@ -62,10 +73,10 @@ def main(path):
     m = medians(rows)
     print(f"{len(rows)} rows, {len(counted(rows))} counted; left out: "
           + ", ".join(f"{r['round']} {r['link']} {r['arm']} {r.get('error') or 'VOID'}" for r in rows if r not in counted(rows)))
-    print("link arm n | jump fill pause ms | sent/needed | queue p50 p99 ms | received MB")
+    print("link arm n | jump fill pause ms | sent/needed | queue p50 p99 ms | received MB | frames beyond the needed")
     for (link, arm), c in sorted(m.items()):
         f = lambda x: "-" if x == [] else f"{x:.0f}"
-        print(f"{link} {arm} {c['n']} | {f(c['jump'])} {f(c['fill'])} {f(c['pause'])} | {c['ratio']:.3f} | {c['q50']:.0f} {c['q99']:.0f} | {c['received'] / 1e6:.2f}")
+        print(f"{link} {arm} {c['n']} | {f(c['jump'])} {f(c['fill'])} {f(c['pause'])} | {c['ratio']:.3f} | {c['q50']:.0f} {c['q99']:.0f} | {c['received'] / 1e6:.2f} | {c['extra']:g}")
     print("\n".join(verdicts(m)))
 
 
