@@ -149,6 +149,25 @@ is sent the whole frame at it, ask after ask. If the bound holds the window unde
 takes, the drops and their recovery go. Nothing in the product changes for this run: `android.sh`'s A/B restarts the
 server before each A/B visit with the controller that visit draws.
 
+## Setup run 3 (behaviour and order only)
+
+Run 51884170613 at `7ac000a97`: as run 1 (GRO back as quinn-udp sets it), then the A/B, one round (`port`, the server
+on `bbr` and on `bbr-bound`, each decode). Rows: [`run-51884170613-7ac000a97/`](asked-frame-steps/run-51884170613-7ac000a97/)
+(`cc-losses.jsonl` the A/B's, each A/B visit with its own server's `path.jsonl.gz`). Every carrier ask stamped, every
+sum its wait, none out of order; the restarted server served every A/B visit.
+
+A/B, one visit a cell (*measured*):
+
+| server | decode | asks in a step, of 20 | median wait, ms | lost packets | sent a byte needed | fill, s a GiB |
+| --- | --- | --- | --- | --- | --- | --- |
+| `bbr` | off | 11 | 37.5 | 6 042 | 1.47 | 9.2 |
+| `bbr-bound` | off | 5 | 12.2 | 2 986 | 1.12 | 8.3 |
+| `bbr` | on | 9 | 37.2 | 5 566 | 1.42 | 25.7 |
+| `bbr-bound` | on | 7 | 34.1 | 2 566 | 1.09 | 23.6 |
+
+The bound halves the loss and the steps in this one round, and the fill is no slower; one visit a cell decides
+nothing (`wt` in the same run: 6 of 20 in a step, 14.0 ms decode off). The counted run's A/B decides it.
+
 ## Predictions for the next runs (*theory*, pushed before the counted run)
 
 * R1: in the A/B (`port`, `bbr` against `bbr-bound`, interleaved), `bbr-bound` loses under a tenth of `bbr`'s packets
