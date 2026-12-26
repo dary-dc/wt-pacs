@@ -403,3 +403,39 @@ whole; such a try's added wait is near 30 s (the close, then one dial), not the 
 changes from §9. **Refuted** by any Rust fill failed with a close of the current connection and no dial after it, or
 with a dial after it and frames still missing: either names the line. Tries that close nothing are counted and are
 not evidence either way. The §8 cell verdicts are reported and decide nothing here (§9: the system's timing sets them).
+
+## 11 · Results of §10, 2026-12-26 (measured)
+
+**Fixtures.** CI run 51921315210 at `265ff8a09` (pre-registered at `2bef6b464`), one Android 16 emulator
+(`system-images;android-36;google_apis;x86_64`, GitHub's `ubuntu-24.04` runner), the switch client this branch's
+for `x86_64-linux-android`; the server, page and series as §9 (`series-server --raw-quic` at `2c2fc1849` with the
+patch, 60 frames of 607 232 B, 20 Mbit/s server to client); kind `silent`, 15 rounds, seed 20261226, three arms × two
+cycles. Rows: [`reconnect-after-a-loss/redial-51921315210-265ff8a09/silent/`](reconnect-after-a-loss/redial-51921315210-265ff8a09/silent/).
+
+**Voids and failures.** Void, a harness fault (the try did not start on Wi-Fi in 90 s): reconnect 4 read and 6 fill,
+move 4 read and 3 fill. Failed: no Rust try, 0 of 43 counted (reconnect 11 read and 9 fill, move 11 read and 12
+fill). The page failed 5 of 10 reads and 9 of 9 fills, as in §9: its fix is its own.
+
+**The prediction holds.** Six Rust fills closed their connection at the idle timeout (`closed conn=0 timed out` at
+33.0–33.1 s, three of each arm: the same count as §9's six failures). In each the `change closed` came in the same
+millisecond, a new connection was dialled and asked the fill from its first owed frame within 3 ms (1-RTT, the
+loopback hop), and the run ended `done` at 45.5–45.6 s, every frame whole. Their added wait was 30.21–30.26 s, the
+close and one dial, against the 120 s limit before. Bytes received twice in those tries: 0.55–0.58 MB, the part of the
+frame begun on the dead connection, about 1.016× the 36.4 MB needed (derived). The 31 other Rust tries closed nothing,
+as §10 said they would not count. No Rust try's close went without a dial.
+
+**Cells** (§8's rule, deciding nothing here): move against reconnect, read: not decided (n 10, median +0.71 s);
+fill: not decided (n 9, median +0.003 s). Page against reconnect, both: longer.
+
+**Verdict, its scope.** After a close with frames owed the switch client re-dials and ends the fill, in both arms, on
+one emulator at one shaped bottleneck. **The fix merges** and the phone sitting's `D1` can run on it. What the 30 s
+costs a reader is the idle timeout, which this client does not shorten: §10's keep-alive (2) is the lever if a phone
+shows silent drops shorter than the timeout often enough, at about 720 packets an hour for each idle connection.
+
+**For the owner, in plain words.** When Wi-Fi went silent for 20 seconds and the phone did not notice, our test
+client sometimes waited out its whole two-minute limit: its connection had timed out, and nothing told it to open a
+new one. It now treats a connection that closes while pictures are still owed as lost, and opens a new one at once.
+In the rerun, the same thing happened six times out of 43 counted tries, and all six now finished: 30 seconds after the
+drop started, instead of never. This is the rule the product's native client already follows. A keep-alive ping
+could cut those 30 seconds when the silence ends early, but it costs traffic on every idle connection, so it is left
+until a phone shows it matters.
