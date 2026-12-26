@@ -1,0 +1,28 @@
+{
+ "input": 269,
+ "read": 22453619,
+ "w5m": 0,
+ "w1h": 209180,
+ "out": 77146,
+ "requests": 139,
+ "side_requests": 0,
+ "start_load": 44243,
+ "peak_context": 238591,
+ "idle_over_5m": 10,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 7.7082,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-26T08:02:52.227Z",
+ "through": "2026-12-26T09:54:49.064Z",
+ "session_id": "33694c5c-b094-5595-ada4-e7e1d38cfba6",
+ "line": "usage: 139 requests (0 subagent), read 22454k, write 0 5m + 209k 1h, input 269, output 77k, start load 44k, peak context 239k, 0 misses (0 rewritten), 10 waits over 5 min, 0 compactions, ~$7.71 at list price, claude-opus-5-5, through 2026-12-26 09:54 UTC",
+ "branch": "claude/quiet-wifi-page-keeps-asks",
+ "remote_session": "cse_01BSzJmzxAULScbRmJmBeJp9",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
