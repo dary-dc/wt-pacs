@@ -24,6 +24,8 @@ enum Ask {
     ExactSeries(Spec),
     /// The system's default network is another: the sessions on the old one are ended and dialled again.
     NetworkChanged,
+    /// The app came on screen (true) or left it: noted with the view session's datagrams.
+    Shown(bool),
 }
 
 /// A series' URL, its server's certificate hash and its metadata.
@@ -394,6 +396,7 @@ async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedR
                         }
                     }
                 }
+                Some(Ask::Shown(shown)) => note(format!("{}: {}", if shown { "shown" } else { "hidden" }, datagrams(vs.as_ref()))),
                 Some(Ask::NetworkChanged) => {
                     for d in [view_dial.take(), exact_dial.take()].into_iter().flatten() {
                         d.abort();
@@ -437,8 +440,8 @@ async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedR
                     pending.remove(&frame);
                     held.lock().unwrap().failed.push(format!("frame {frame}: refused: {reason}"))
                 }
-                Some(Err(e)) => (vs = None, note(format!("view ended: {e:#}"))).1,
-                None => (vs = None, note("view ended".into())).1,
+                Some(Err(e)) => (note(datagrams(vs.take().as_ref())), note(format!("view ended: {e:#}"))).1,
+                None => (note(datagrams(vs.take().as_ref())), note("view ended".into())).1,
             },
             ev = async { es.as_mut().unwrap().next().await }, if es.is_some() => match ev {
                 Some(Ok(Event::Frame { index, body, .. })) => {
@@ -478,6 +481,13 @@ fn dial_aside(url: &str, cert: [u8; 32], wait: Duration) -> JoinHandle<Result<Se
     })
 }
 
+fn datagrams(s: Option<&Session>) -> String {
+    s.map_or("no view session".into(), |s| {
+        let (sent, read) = s.datagrams();
+        format!("view datagrams: sent {sent}, read {read}")
+    })
+}
+
 async fn ask_all(s: &mut Session, frames: impl IntoIterator<Item = u32>) -> Result<()> {
     for i in frames {
         s.ask(i).await?;
@@ -501,5 +511,8 @@ pub fn answer(app: &mut App, message: &str) -> Value {
 /// Called on the app's return or its leaving: away, nothing is painted; back, the current slice is painted again.
 pub fn set_active(app: &mut App, active: bool) -> Value {
     app.whole.active = active;
+    if let Some(tx) = &app.whole.asks {
+        let _ = tx.send(Ask::Shown(active));
+    }
     if active { app.paint_current().into() } else { json!([]) }
 }

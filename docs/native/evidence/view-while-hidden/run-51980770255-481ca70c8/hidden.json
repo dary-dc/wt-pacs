@@ -1,0 +1,884 @@
+[
+ {
+  "round": 1,
+  "visit": "home",
+  "state": "NOT as predicted",
+  "checks": {
+   "awayMs": 181692,
+   "heldAtLeaving": 56,
+   "count": 56,
+   "heldAtReturn": 56,
+   "frozenAtMs": 75859,
+   "frozenPolls": 21,
+   "polls": 36,
+   "adj": [
+    201,
+    701,
+    910
+   ],
+   "toServer": {
+    "first5s": 7,
+    "afterCut": 0,
+    "afterCutMs": [],
+    "return30s": 157
+   },
+   "fromServer": {
+    "first5s": 6,
+    "afterCut": 0
+   },
+   "hiddenNotes": [
+    [
+     0,
+     "hidden: view datagrams: sent 251, read 3389"
+    ],
+    [
+     36853,
+     "exact ended: connection lost: timed out"
+    ],
+    [
+     36854,
+     "view datagrams: sent 296, read 3396"
+    ],
+    [
+     36854,
+     "view ended: connection lost: timed out"
+    ]
+   ],
+   "returnNotes": [
+    [
+     697,
+     "shown: no view session"
+    ]
+   ],
+   "dialsHidden": 0,
+   "endsHidden": [
+    36854
+   ],
+   "fillMs": 2446.281035,
+   "returnFill": null,
+   "predicted": {
+    "networkCut": true,
+    "frozen": false,
+    "noDial": true,
+    "sessionEnd": false
+   }
+  }
+ },
+ {
+  "round": 1,
+  "visit": "home-owed",
+  "state": "NOT as predicted",
+  "checks": {
+   "awayMs": 181827,
+   "heldAtLeaving": 19,
+   "count": 56,
+   "heldAtReturn": 56,
+   "frozenAtMs": 76001,
+   "frozenPolls": 21,
+   "polls": 36,
+   "adj": [
+    201,
+    701,
+    910
+   ],
+   "toServer": {
+    "first5s": 5,
+    "afterCut": 0,
+    "afterCutMs": [],
+    "return30s": 496
+   },
+   "fromServer": {
+    "first5s": 0,
+    "afterCut": 1
+   },
+   "hiddenNotes": [
+    [
+     27315,
+     "view datagrams: sent 177, read 1245"
+    ],
+    [
+     27315,
+     "view ended: connection lost: timed out"
+    ],
+    [
+     57318,
+     "view dial failed: handshake: timed out"
+    ],
+    [
+     181824,
+     "view dial failed: handshake: timed out"
+    ]
+   ],
+   "returnNotes": [
+    [
+     464,
+     "shown: no view session"
+    ],
+    [
+     1013,
+     "view dialled"
+    ]
+   ],
+   "dialsHidden": 2,
+   "endsHidden": [
+    27315
+   ],
+   "fillMs": 190310.185477,
+   "returnFill": {
+    "done": true,
+    "waitedMs": 1959,
+    "status": "frame 1 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2145 ms · fill 190310 ms"
+   },
+   "predicted": {
+    "networkCut": false,
+    "frozen": false,
+    "owedAtLeaving": true,
+    "dials": false,
+    "dialAtReturn": true
+   }
+  }
+ },
+ {
+  "round": 1,
+  "visit": "screen-off",
+  "state": "as predicted",
+  "checks": {
+   "awayMs": 181520,
+   "heldAtLeaving": 56,
+   "count": 56,
+   "heldAtReturn": 56,
+   "frozenAtMs": null,
+   "frozenPolls": 0,
+   "polls": 36,
+   "adj": [
+    1
+   ],
+   "toServer": {
+    "first5s": 4,
+    "afterCut": 0,
+    "afterCutMs": [],
+    "return30s": 185
+   },
+   "fromServer": {
+    "first5s": 5,
+    "afterCut": 0
+   },
+   "hiddenNotes": [
+    [
+     0,
+     "hidden: view datagrams: sent 302, read 3382"
+    ],
+    [
+     35189,
+     "view datagrams: sent 346, read 3387"
+    ],
+    [
+     35189,
+     "view ended: connection lost: timed out"
+    ],
+    [
+     35392,
+     "exact ended: connection lost: timed out"
+    ]
+   ],
+   "returnNotes": [
+    [
+     69,
+     "shown: no view session"
+    ],
+    [
+     841,
+     "hidden: no view session"
+    ],
+    [
+     842,
+     "shown: no view session"
+    ]
+   ],
+   "dialsHidden": 0,
+   "endsHidden": [
+    35189
+   ],
+   "fillMs": 2419.2406809999998,
+   "returnFill": null,
+   "predicted": {
+    "networkCut": true,
+    "frozen": true,
+    "noDial": true,
+    "sessionEnd": true
+   }
+  }
+ },
+ {
+  "round": 1,
+  "visit": "screen-off-owed",
+  "state": "NOT as predicted",
+  "checks": {
+   "awayMs": 181621,
+   "heldAtLeaving": 53,
+   "count": 56,
+   "heldAtReturn": 56,
+   "frozenAtMs": null,
+   "frozenPolls": 0,
+   "polls": 36,
+   "adj": [
+    1
+   ],
+   "toServer": {
+    "first5s": 6,
+    "afterCut": 0,
+    "afterCutMs": [],
+    "return30s": 146
+   },
+   "fromServer": {
+    "first5s": 0,
+    "afterCut": 0
+   },
+   "hiddenNotes": [
+    [
+     28458,
+     "view datagrams: sent 208, read 3307"
+    ],
+    [
+     28458,
+     "view ended: connection lost: timed out"
+    ]
+   ],
+   "returnNotes": [
+    [
+     58,
+     "shown: no view session"
+    ],
+    [
+     791,
+     "hidden: no view session"
+    ],
+    [
+     791,
+     "shown: no view session"
+    ]
+   ],
+   "dialsHidden": 0,
+   "endsHidden": [
+    28458
+   ],
+   "fillMs": 2745.5985410000003,
+   "returnFill": {
+    "done": true,
+    "waitedMs": 0,
+    "status": "frame 1 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 1622 ms · fill 2746 ms"
+   },
+   "predicted": {
+    "networkCut": true,
+    "frozen": true,
+    "owedAtLeaving": true,
+    "dials": false,
+    "dialAtReturn": false
+   }
+  }
+ },
+ {
+  "round": 2,
+  "visit": "home-owed",
+  "state": "NOT as predicted",
+  "checks": {
+   "awayMs": 181752,
+   "heldAtLeaving": 35,
+   "count": 56,
+   "heldAtReturn": 56,
+   "frozenAtMs": 70858,
+   "frozenPolls": 22,
+   "polls": 36,
+   "adj": [
+    201,
+    701,
+    910
+   ],
+   "toServer": {
+    "first5s": 4,
+    "afterCut": 0,
+    "afterCutMs": [],
+    "return30s": 370
+   },
+   "fromServer": {
+    "first5s": 0,
+    "afterCut": 1
+   },
+   "hiddenNotes": [
+    [
+     0,
+     "hidden: view datagrams: sent 141, read 2299"
+    ],
+    [
+     27333,
+     "view datagrams: sent 168, read 2299"
+    ],
+    [
+     27333,
+     "view ended: connection lost: timed out"
+    ],
+    [
+     57337,
+     "view dial failed: handshake: timed out"
+    ],
+    [
+     181770,
+     "view dial failed: handshake: timed out"
+    ]
+   ],
+   "returnNotes": [
+    [
+     437,
+     "shown: no view session"
+    ],
+    [
+     994,
+     "view dialled"
+    ]
+   ],
+   "dialsHidden": 2,
+   "endsHidden": [
+    27333
+   ],
+   "fillMs": 190663.722795,
+   "returnFill": {
+    "done": true,
+    "waitedMs": 1512,
+    "status": "frame 1 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2155 ms · fill 190664 ms"
+   },
+   "predicted": {
+    "networkCut": false,
+    "frozen": false,
+    "owedAtLeaving": true,
+    "dials": false,
+    "dialAtReturn": true
+   }
+  }
+ },
+ {
+  "round": 2,
+  "visit": "home",
+  "state": "NOT as predicted",
+  "checks": {
+   "awayMs": 181981,
+   "heldAtLeaving": 56,
+   "count": 56,
+   "heldAtReturn": 56,
+   "frozenAtMs": 71124,
+   "frozenPolls": 22,
+   "polls": 36,
+   "adj": [
+    201,
+    701,
+    910
+   ],
+   "toServer": {
+    "first5s": 6,
+    "afterCut": 0,
+    "afterCutMs": [],
+    "return30s": 248
+   },
+   "fromServer": {
+    "first5s": 6,
+    "afterCut": 0
+   },
+   "hiddenNotes": [
+    [
+     1,
+     "hidden: view datagrams: sent 288, read 3368"
+    ],
+    [
+     36097,
+     "exact ended: connection lost: timed out"
+    ],
+    [
+     36154,
+     "view datagrams: sent 331, read 3375"
+    ],
+    [
+     36154,
+     "view ended: connection lost: timed out"
+    ]
+   ],
+   "returnNotes": [
+    [
+     608,
+     "shown: no view session"
+    ]
+   ],
+   "dialsHidden": 0,
+   "endsHidden": [
+    36154
+   ],
+   "fillMs": 2516.325691,
+   "returnFill": null,
+   "predicted": {
+    "networkCut": true,
+    "frozen": false,
+    "noDial": true,
+    "sessionEnd": false
+   }
+  }
+ },
+ {
+  "round": 2,
+  "visit": "screen-off",
+  "state": "as predicted",
+  "checks": {
+   "awayMs": 181584,
+   "heldAtLeaving": 56,
+   "count": 56,
+   "heldAtReturn": 56,
+   "frozenAtMs": null,
+   "frozenPolls": 0,
+   "polls": 36,
+   "adj": [
+    1
+   ],
+   "toServer": {
+    "first5s": 4,
+    "afterCut": 0,
+    "afterCutMs": [],
+    "return30s": 123
+   },
+   "fromServer": {
+    "first5s": 4,
+    "afterCut": 0
+   },
+   "hiddenNotes": [
+    [
+     0,
+     "hidden: view datagrams: sent 295, read 3359"
+    ],
+    [
+     35214,
+     "view datagrams: sent 339, read 3364"
+    ],
+    [
+     35214,
+     "view ended: connection lost: timed out"
+    ],
+    [
+     35422,
+     "exact ended: connection lost: timed out"
+    ]
+   ],
+   "returnNotes": [
+    [
+     97,
+     "shown: no view session"
+    ],
+    [
+     776,
+     "hidden: no view session"
+    ],
+    [
+     776,
+     "shown: no view session"
+    ]
+   ],
+   "dialsHidden": 0,
+   "endsHidden": [
+    35214
+   ],
+   "fillMs": 2563.6051939999998,
+   "returnFill": null,
+   "predicted": {
+    "networkCut": true,
+    "frozen": true,
+    "noDial": true,
+    "sessionEnd": true
+   }
+  }
+ },
+ {
+  "round": 2,
+  "visit": "screen-off-owed",
+  "state": "NOT as predicted",
+  "checks": {
+   "awayMs": 181589,
+   "heldAtLeaving": 31,
+   "count": 56,
+   "heldAtReturn": 56,
+   "frozenAtMs": null,
+   "frozenPolls": 0,
+   "polls": 36,
+   "adj": [
+    1
+   ],
+   "toServer": {
+    "first5s": 5,
+    "afterCut": 0,
+    "afterCutMs": [],
+    "return30s": 445
+   },
+   "fromServer": {
+    "first5s": 0,
+    "afterCut": 1
+   },
+   "hiddenNotes": [
+    [
+     25917,
+     "view datagrams: sent 144, read 2040"
+    ],
+    [
+     25917,
+     "view ended: connection lost: timed out"
+    ],
+    [
+     55920,
+     "view dial failed: handshake: timed out"
+    ],
+    [
+     86923,
+     "view dial failed: handshake: timed out"
+    ],
+    [
+     117926,
+     "view dial failed: handshake: timed out"
+    ],
+    [
+     148929,
+     "view dial failed: handshake: timed out"
+    ],
+    [
+     179932,
+     "view dial failed: handshake: timed out"
+    ]
+   ],
+   "returnNotes": [
+    [
+     45,
+     "shown: no view session"
+    ],
+    [
+     274,
+     "view dialled"
+    ],
+    [
+     778,
+     "hidden: view datagrams: sent 79, read 387"
+    ],
+    [
+     778,
+     "shown: view datagrams: sent 79, read 387"
+    ]
+   ],
+   "dialsHidden": 5,
+   "endsHidden": [
+    25917
+   ],
+   "fillMs": 189150.787944,
+   "returnFill": {
+    "done": true,
+    "waitedMs": 528,
+    "status": "frame 1 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2207 ms · fill 189151 ms"
+   },
+   "predicted": {
+    "networkCut": false,
+    "frozen": true,
+    "owedAtLeaving": true,
+    "dials": true,
+    "dialAtReturn": true
+   }
+  }
+ },
+ {
+  "round": 3,
+  "visit": "screen-off",
+  "state": "as predicted",
+  "checks": {
+   "awayMs": 181586,
+   "heldAtLeaving": 56,
+   "count": 56,
+   "heldAtReturn": 56,
+   "frozenAtMs": null,
+   "frozenPolls": 0,
+   "polls": 36,
+   "adj": [
+    1
+   ],
+   "toServer": {
+    "first5s": 7,
+    "afterCut": 0,
+    "afterCutMs": [],
+    "return30s": 287
+   },
+   "fromServer": {
+    "first5s": 6,
+    "afterCut": 0
+   },
+   "hiddenNotes": [
+    [
+     35108,
+     "view datagrams: sent 384, read 3374"
+    ],
+    [
+     35108,
+     "view ended: connection lost: timed out"
+    ],
+    [
+     35575,
+     "exact ended: connection lost: timed out"
+    ]
+   ],
+   "returnNotes": [
+    [
+     71,
+     "shown: no view session"
+    ],
+    [
+     705,
+     "hidden: no view session"
+    ],
+    [
+     706,
+     "shown: no view session"
+    ]
+   ],
+   "dialsHidden": 0,
+   "endsHidden": [
+    35108
+   ],
+   "fillMs": 2552.551954,
+   "returnFill": null,
+   "predicted": {
+    "networkCut": true,
+    "frozen": true,
+    "noDial": true,
+    "sessionEnd": true
+   }
+  }
+ },
+ {
+  "round": 3,
+  "visit": "home-owed",
+  "state": "NOT as predicted",
+  "checks": {
+   "awayMs": 181489,
+   "heldAtLeaving": 31,
+   "count": 56,
+   "heldAtReturn": 56,
+   "frozenAtMs": 75673,
+   "frozenPolls": 21,
+   "polls": 36,
+   "adj": [
+    201,
+    701,
+    910
+   ],
+   "toServer": {
+    "first5s": 5,
+    "afterCut": 0,
+    "afterCutMs": [],
+    "return30s": 498
+   },
+   "fromServer": {
+    "first5s": 0,
+    "afterCut": 1
+   },
+   "hiddenNotes": [
+    [
+     27346,
+     "view datagrams: sent 308, read 1976"
+    ],
+    [
+     27346,
+     "view ended: connection lost: timed out"
+    ],
+    [
+     57349,
+     "view dial failed: handshake: timed out"
+    ],
+    [
+     181497,
+     "view dial failed: handshake: timed out"
+    ]
+   ],
+   "returnNotes": [
+    [
+     421,
+     "shown: no view session"
+    ],
+    [
+     1037,
+     "view dialled"
+    ]
+   ],
+   "dialsHidden": 2,
+   "endsHidden": [
+    27346
+   ],
+   "fillMs": 189869.05087,
+   "returnFill": {
+    "done": true,
+    "waitedMs": 1513,
+    "status": "frame 1 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2352 ms · fill 189869 ms"
+   },
+   "predicted": {
+    "networkCut": false,
+    "frozen": false,
+    "owedAtLeaving": true,
+    "dials": false,
+    "dialAtReturn": true
+   }
+  }
+ },
+ {
+  "round": 3,
+  "visit": "home",
+  "state": "NOT as predicted",
+  "checks": {
+   "awayMs": 181958,
+   "heldAtLeaving": 56,
+   "count": 56,
+   "heldAtReturn": 56,
+   "frozenAtMs": 71128,
+   "frozenPolls": 22,
+   "polls": 36,
+   "adj": [
+    201,
+    701,
+    910
+   ],
+   "toServer": {
+    "first5s": 7,
+    "afterCut": 0,
+    "afterCutMs": [],
+    "return30s": 213
+   },
+   "fromServer": {
+    "first5s": 7,
+    "afterCut": 0
+   },
+   "hiddenNotes": [
+    [
+     0,
+     "hidden: view datagrams: sent 315, read 3368"
+    ],
+    [
+     35859,
+     "exact ended: connection lost: timed out"
+    ],
+    [
+     36291,
+     "view datagrams: sent 359, read 3375"
+    ],
+    [
+     36291,
+     "view ended: connection lost: timed out"
+    ]
+   ],
+   "returnNotes": [
+    [
+     607,
+     "shown: no view session"
+    ]
+   ],
+   "dialsHidden": 0,
+   "endsHidden": [
+    36291
+   ],
+   "fillMs": 2522.490588,
+   "returnFill": null,
+   "predicted": {
+    "networkCut": true,
+    "frozen": false,
+    "noDial": true,
+    "sessionEnd": false
+   }
+  }
+ },
+ {
+  "round": 3,
+  "visit": "screen-off-owed",
+  "state": "NOT as predicted",
+  "checks": {
+   "awayMs": 181551,
+   "heldAtLeaving": 45,
+   "count": 56,
+   "heldAtReturn": 56,
+   "frozenAtMs": null,
+   "frozenPolls": 0,
+   "polls": 36,
+   "adj": [
+    1
+   ],
+   "toServer": {
+    "first5s": 5,
+    "afterCut": 0,
+    "afterCutMs": [],
+    "return30s": 103
+   },
+   "fromServer": {
+    "first5s": 0,
+    "afterCut": 1
+   },
+   "hiddenNotes": [
+    [
+     26488,
+     "view datagrams: sent 234, read 2746"
+    ],
+    [
+     26488,
+     "view ended: connection lost: timed out"
+    ],
+    [
+     56492,
+     "view dial failed: handshake: timed out"
+    ],
+    [
+     87495,
+     "view dial failed: handshake: timed out"
+    ],
+    [
+     118499,
+     "view dial failed: handshake: timed out"
+    ],
+    [
+     149502,
+     "view dial failed: handshake: timed out"
+    ],
+    [
+     180504,
+     "view dial failed: handshake: timed out"
+    ]
+   ],
+   "returnNotes": [
+    [
+     72,
+     "shown: no view session"
+    ],
+    [
+     717,
+     "hidden: no view session"
+    ],
+    [
+     719,
+     "shown: no view session"
+    ],
+    [
+     911,
+     "view dialled"
+    ]
+   ],
+   "dialsHidden": 5,
+   "endsHidden": [
+    26488
+   ],
+   "fillMs": 189175.65513,
+   "returnFill": {
+    "done": true,
+    "waitedMs": 509,
+    "status": "frame 1 of 56 · client ts · delivery view · received 56, exact 0, not exact 0, no digest 56 · routes: app 56 · codec av1 · renderer the app's · first picture 2764 ms · fill 189176 ms"
+   },
+   "predicted": {
+    "networkCut": false,
+    "frozen": true,
+    "owedAtLeaving": true,
+    "dials": true,
+    "dialAtReturn": true
+   }
+  }
+ }
+]

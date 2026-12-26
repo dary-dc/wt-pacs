@@ -107,6 +107,12 @@ impl Session {
         self.connection.close(0u32.into(), b"done");
     }
 
+    /// UDP datagrams built for the socket and read from it; one the system drops counts as sent.
+    pub fn datagrams(&self) -> (u64, u64) {
+        let s = self.connection.stats();
+        (s.udp_tx.datagrams, s.udp_rx.datagrams)
+    }
+
     async fn send(&mut self, msg: &FodMsg) -> Result<()> {
         self.control.write_all(&encode_fod_msg(msg)?).await.context("write FoD")
     }
