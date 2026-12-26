@@ -32,14 +32,14 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 12-25, in gather 9: #872 (the ask-during-fill red was its wait,
 [evidence](../client/evidence/fill-stops-after-ask.md)), #827 (`linkOwed`); #839 reverted, open.
 12-25, in gather 10: #894 (uncalled code out), #895 (the owner's removals, `--hold-sessions` kept), #887 (the notice off Chromium, none in an app's web view).
-12-26: the cache's copy off the picture's wait: `claude/cache-copy-off-wait`.
+12-26: the cache's copy off the picture's wait (#992).
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751), gather 5.
 
 **Known, not carried by a row:**
 
-* `?series=0` lists, not opens: nginx's `if ($arg_series)` is false for `0` (PR 476 §Fix review).
+* `?series=0` lists, not opens: nginx's `if ($arg_series)` is false for `0` (PR 476).
 * A mutant hiding the metrics panel survives: the check reads its text, shown or not (PR 470, m1).
 * `again()`'s failed re-dial after a decoder loss: named, not changed (PR 438 §Re-review 2).
 * `claude/device-round-3:lab/devices/release-page.js` `losslessTwice` waits for a lossless button gone since LOSSLESS-STAYS.
