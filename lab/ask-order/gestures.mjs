@@ -49,6 +49,23 @@ if (flag("--all")) {
   process.exit(0);
 }
 
+/** The page's claims, each a pinned cell; every `--mutant` of the server's rule breaks one. */
+if (flag("--check")) {
+  const cell = (message, name, rtt, ...more) => {
+    const extra = [...more, ...(flag("--mutant") ? ["--mutant", arg("--mutant")] : [])];
+    return JSON.parse(spawnSync(process.execPath, [process.argv[1], message, name, "--rtt", rtt, ...extra], { encoding: "utf8" }).stdout);
+  };
+  const claims = {
+    "the whole list stops a fast run at one frame behind, ships at four": () => cell("whole", "run-to-19", "0.25").wait <= 1.5 && cell("ships", "run-to-19", "0.25").wait >= 4,
+    "naming only what is new leaves the stop behind every older list": () => cell("new", "run-to-19", "0.25").behind.length >= 20,
+    "less arriving leaves a paused frame last, the whole list does not": () => cell("lessArriving", "burst-back", "0.25").wait >= 10 && cell("whole", "burst-back", "0.25").wait <= 1,
+    "a list crossing a landing sends nothing twice": () => ["run-to-12", "steady-fast", "burst-back"].every((n) => cell("whole", n, "4").twice === 0 && cell("whole", n, "0.25").twice === 0),
+  };
+  const failed = Object.entries(claims).filter(([, holds]) => !holds()).map(([claim]) => claim);
+  console.log(failed.length ? `fails: ${failed.join("; ")}` : "all hold");
+  process.exit(failed.length ? 1 : 0);
+}
+
 const [message, name] = process.argv.slice(2);
 if (!MESSAGES.includes(message) || !CASES[name]) throw new Error(`usage: gestures.mjs ${MESSAGES.join("|")} ${Object.keys(CASES).join("|")}`);
 const mutant = arg("--mutant", "");
@@ -88,10 +105,10 @@ function onList(frames) {
     for (const [i, r] of server.rank) if (!named.has(i) && r < LAST) server.rank.set(i, LAST + r / 1e6);
     server.queue = server.queue.filter((i) => named.has(i) || (server.letGo++, note("let go", { i }), false));
     server.written = server.written.filter((w) => w.left < P || named.has(w.i) || (server.letGo++, note("reset", { i: w.i }), false));
+    for (const i of server.rank.keys()) if (!named.has(i) && !server.written.some((w) => w.i === i)) server.rank.delete(i);
   }
   frames.forEach((i, at) => {
     const written = server.written.some((w) => w.i === i);
-    if (written && mutant === "no-raise") return;
     server.rank.set(i, base + at);
     if (!written && !server.queue.includes(i) && (mutant === "no-memory" || !remembered(i))) server.queue.push(i);
   });
@@ -122,12 +139,13 @@ function topUp() {
 function sendPart() {
   topUp();
   if (!server.written.length) return;
-  server.written.sort(ws ? (a, b) => a.seq - b.seq : (a, b) => rankOf(a.i) - rankOf(b.i) || a.seq - b.seq);
+  const begunFirst = (a, b) => (mutant === "finish-begun" ? (a.left < P ? 0 : 1) - (b.left < P ? 0 : 1) : 0);
+  server.written.sort(ws ? (a, b) => a.seq - b.seq : (a, b) => begunFirst(a, b) || rankOf(a.i) - rankOf(b.i) || a.seq - b.seq);
   const w = server.written[0];
   w.left -= 1;
   downPipe.push({ at: t + 1 + DOWN, i: w.i, first: w.left === P - 1, last: w.left === 0 });
   if (w.left === 0) server.written.shift(), server.delivered.set(w.i, t), server.rank.delete(w.i);
-  server.memory = Math.max(server.memory, server.rank.size + server.queue.length + [...server.delivered.values()].filter((d) => d >= t - rtt).length);
+  server.memory = Math.max(server.memory, server.rank.size + [...server.delivered.values()].filter((d) => d >= t - rtt).length);
 }
 
 let messagesUp = 0;
@@ -188,7 +206,7 @@ const script = CASES[name];
 const c = new Controller({ meta: { frameCount: N, width: 3, height: 2 }, decode: Infinity, budget: WINDOW, size: { width: 2, height: 3, dpr: 1 }, emit: () => {}, paint: () => ({}) });
 const info = () => ({ pixels: new Uint16Array(6).buffer, width: 3, height: 2, bits: 16, components: 1, signed: false, min: 0, max: 0, exact: true, stamps: {} });
 const landings = [];
-const take = (i) => (everNamed.delete(i), landings.push({ t, i, held: c.store.has(i), wanted: c.want().slice(0, WINDOW).includes(i) && !c.store.has(i) }), c.take({ frameIndex: i, info: info() }));
+const take = (i) => (everNamed.delete(i), c.take({ frameIndex: i, info: info() }));
 globalThis.postMessage = (m) => m.kind === "frame" && take(m.index);
 c.current = script[0][1].at;
 const wantOnWire = { ships: undefined, whole: true, new: true, lessArriving: "lessArriving" }[message];
@@ -213,6 +231,7 @@ async function unit() {
     if (d.last) {
       arriving.delete(d.i);
       const open = stops.filter((s) => s.held === null);
+      landings.push({ t, i: d.i, held: c.store.has(d.i), wanted: c.want().slice(0, WINDOW).includes(d.i) && !c.store.has(d.i) });
       handlers.get(d.i)?.({ frameIndex: d.i, bytes: new Uint8Array(4), timing: {} });
       await settle();
       for (const s of open) if (s.i !== d.i) s.behind.push(d.i);

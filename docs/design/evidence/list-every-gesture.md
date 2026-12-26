@@ -1,0 +1,247 @@
+# The whole list at every gesture, naming only what is new, or the list less what is arriving: which, case by case, against what ships?
+
+*Decides:* which of three want messages the list design sends, before it is adopted
+([`list-with-a-bound.md`](list-with-a-bound.md)): **whole** (every frame wanted and not held, those arriving included),
+**new only** (what no earlier message named) or **less arriving** (whole less the frames whose bytes have begun to land),
+each against **what ships** (asks, four owed at most, and runs). Written 2026-12-26 on `claude/list-every-gesture` (from
+`claude/list-bounded` `17ce2dda3`) by a session that wrote none of the page or server code read. The owner's claim, to be
+checked rather than agreed with: naming only what is new fails a fast scroll and a short jump, since the reader who runs
+from 10 to 19 waits on 11 to 18 while the newest message names 21 to 30.
+
+Labels: **read** (code read, file named), **source** (quoted), **model** (a row of the model below: the order of frames on
+the page's real code, no time measured), **derived** (arithmetic shown), **theory** (argued, not run). Nothing here is
+timed and nothing here is product code.
+
+## 1 · The rule in five lines
+
+1. The page sends one list each time the frames it wants and does not hold change other than by a landing, at most one per
+   step it shows; on a new session it sends it again whole.
+2. The list is **whole**: every frame of the memory window wanted and not held, arriving ones included, in the want's order.
+3. The server serves the newest list first, in its order; a frame it is writing that the list names is raised to that place.
+4. A frame the newest list does not name is let go if none of it is written, else ranked last.
+5. The server never writes a frame twice: it skips one it is writing or delivered less than a round trip ago.
+
+Rules 3–5 are the bounded trial's server (`--rank-by-want`, `planner.rs` `walk_step`, `lab_levers.rs` `forget_delivered`;
+**read**); rule 2 is the downloader's `wantOnWire: true` (`client/transport/downloader.js` `sendWant`; **read**).
+
+## 2 · What runs
+
+[`lab/ask-order/gestures.mjs`](../../../lab/ask-order/gestures.mjs) drives the page's **real** `Controller`
+(`client/view/controller.js`: the want and its order) and its **real** downloader (`client/transport/downloader.js`: what goes
+on the wire) through one gesture per process, over a fake session and a model server:
+
+* **ships**: the downloader as built (`askDepth` 4); the server serves asks in arrival order above the fill, an ask ends the fill
+  (`planner.rs`, as `lab/ask-order/trace.mjs` modelled it at `805e20c4c`).
+* **whole** and **less arriving**: the downloader's own `wantOnWire: true` and `"lessArriving"`; the server of §1.
+* **new only**: the downloader's whole list with every frame already named and not yet landed taken out before it leaves
+  (a frame that landed and is wanted again is new again: without that, a return to a place left is never served, a loss of
+  the build and not of the message). The server cannot let go what a newer list does not name, since no list says a frame
+  is no longer wanted: each frame keeps the rank of the list that named it, newest list first.
+
+**Fixtures.** Series of 120 frames, memory window 24 frames, groups of 1, `askDepth` 4. A frame is 4 parts on the wire,
+one part a unit; Tf, one frame's time on the wire, is 4 units. Round trip 0.25 Tf (a large frame: 2.15 MB at r150 is about
+0.18 Tf, `list-with-a-bound.md` §1 point 2) or 4 Tf (a small frame on a slow round trip), split half each way. The server
+holds at most **2 frames written** (begun, handed to QUIC), each sent part by part in rank order, so a frame can pause;
+on the **WebSocket** what is written is sent in the order written. Lists and asks are JSON as the page writes them
+(`{op:"want",order:[[a,b],…]}`).
+
+**Limits.** No loss, no congestion control, no decode time, no cache, groups of 1, one series, one viewer, one window size;
+the round trip is fixed. A wait is in Tf from the step that shows the frame to its last part landing. "Behind" counts the
+frames that landed between the stop and its frame.
+
+**Mutated.** `node lab/ask-order/gestures.mjs --check` pins four claims: the whole list stops a fast run one frame behind
+and ships four; new only leaves the stop behind 20 or more frames; less arriving leaves a paused frame last and whole does
+not; a list crossing a landing sends nothing twice. Each holds on the rule as written; `--mutant oldest-first` (the oldest
+list first) fails the first three, `--mutant no-memory` (no memory of frames delivered) the fourth, `--mutant finish-begun`
+(a begun frame never pauses) the third. Raw rows: [`rows-gestures.jsonl`](../../../lab/ask-order/rows-gestures.jsonl),
+[`rows-gestures-finish-begun.jsonl`](../../../lab/ask-order/rows-gestures-finish-begun.jsonl) (`--all`, both).
+
+## 3 · Every case
+
+The wait at the gesture's stop, in Tf, at a round trip of **0.25 · 4** Tf (**model**). The floor, a frame not begun before the stop
+with nothing ahead of it, is one round trip and one frame: 1.25 · 5; a frame begun before the stop can beat it. "Owed at
+the end": frames of the last window not landed 30 to 50 Tf after the last step. Ships' 3 in steady-fast are still being
+asked, four at a time: at a round trip of 4 Tf four owed asks carry 4 frames each round trip and frame, four fifths of the link
+(**derived**), the depth the link-sized depth (PR 839) sets.
+
+| case | stop | ships | whole | new only | less arriving | landed ahead of the stop (0.25): S/W/N/L | landed and no longer wanted (0.25): S/W/N/L | owed at the end |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| opening | 10 | 1.25 · 5 | 1.25 · 5 | 1.25 · 5 | 1.25 · 5 | 0/0/0/0 | 0/0/0/0 | — |
+| steady-slow | 50 | 0 · 0 | 0 · 0 | 0 · 0 | 0 · 0 | 0/0/0/0 | 0/0/0/0 | — |
+| steady-pace | 60 | 0 · 0 | 0 · 0 | 0 · 0 | 0 · 0 | 0/0/0/0 | 0/0/0/0 | — |
+| steady-fast | 70 | 4.75 · 5.5 | 1.5 · 5.25 | 12.75 · 16.5 | 1.25 · 5.25 | 4/1/12/1 | 4/1/9/1 | ships 3 |
+| run-to-12 | 12 | 2 · 5.75 | 1 · 4.75 | 8 · 11.75 | 1 · 4.75 | 1/0/7/0 | 0/0/6/0 | — |
+| run-to-15 | 15 | 4.25 · 7 | 1.25 · 5 | 16.25 · 20 | 1.75 · 5 | 4/1/16/1 | 1/0/9/0 | — |
+| run-to-19 | 19 | 4.25 · 6 | 1.5 · 5.25 | 27.25 · 31 | 1.75 · 5.25 | 4/1/27/1 | 2/0/10/2 | — |
+| run-to-23 | 23 | 4.25 · 6 | 1.5 · 5.25 | 36.25 · 40 | 2 · 5.25 | 4/1/36/1 | 4/1/14/2 | — |
+| run-to-19-held | 19 | 0 · 0 | 0 · 0 | 0 · 0 | 0 · 0 | 0/0/0/0 | 0/0/0/0 | — |
+| short-jump-ahead | 18 | 4.25 · 7 | 1.25 · 5 | 20.25 · 24 | 1.25 · 5 | 4/1/20/1 | 0/0/7/0 | — |
+| short-jump-back | 10 | 4.25 · 7 | 1.25 · 5 | 21.25 · 25 | 1.25 · 5 | 4/1/21/1 | 0/0/7/0 | — |
+| turn | 38 | 0 · 0 | 0 · 0 | 0 · 0 | 0 · 0 | 0/0/0/0 | 0/0/13/1 | — |
+| far-jump | 90 | 1.25 · 5 | 1.25 · 5 | 1.25 · 5 | 1.25 · 5 | 0/0/0/0 | 0/0/0/0 | — |
+| jumps-in-a-row | 70 | 4.25 · 6 | 1.25 · 5 | 1.25 · 5 | 1.25 · 5 | 4/1/1/1 | 5/2/31/2 | new only 4 |
+| return | 10 | 1.25 · 7 | 1.25 · 5 | 1.25 · 5 | 1.25 · 5 | 0/0/0/0 | 0/0/5/0 | new only 3 |
+| series-end | 119 | 0 · 0 | 0 · 0 | 0 · 0 | 0 · 0 | 0/0/0/0 | 0/0/0/0 | — |
+| burst-back | 70 | 0 · 3 | 0.25 · 4 | 0 · 3 | 22.25 · 4 | 0/0/0/22 | 0/0/13/0 | — |
+| finger-rate | 80 | 4.75 · 5.5 | 1.5 · 5.25 | 14.75 · 18.5 | 1.5 · 5.25 | 4/1/14/1 | 6/1/17/5 | — |
+
+On the **WebSocket** (nothing written is overtaken; **model**):
+
+| case | ships | whole | new only | less arriving |
+| --- | --- | --- | --- | --- |
+| run-to-19 | 4.25 · 6 | 2.25 · 6 | 27.25 · 31 | 2.25 · 6 |
+| short-jump-ahead | 4.25 · 7 | 2.25 · 6 | 20.25 · 24 | 2.25 · 6 |
+| turn | 0 · 0 | 0 · 0 | 0 · 0 | 0 · 0 |
+| far-jump | 1.25 · 5 | 1.25 · 5 | 1.25 · 5 | 1.25 · 5 |
+| burst-back | 0 · 3 | 0 · 3 | 0 · 3 | 0 · 3 |
+
+A begun frame paused (the rule of §1) against finished before anything else (`--mutant finish-begun`), where they differ (**model**):
+
+| case | whole: pausing → finishing what is begun (0.25 · 4) | less arriving, the same |
+| --- | --- | --- |
+| steady-fast | 1.5 · 5.25 → 1.75 · 5.5 | 1.25 · 5.25 → 1.75 · 5.5 |
+| run-to-15 | 1.25 · 5 → 1.25 · 5 | 1.75 · 5 → 1.25 · 5 |
+| run-to-19 | 1.5 · 5.25 → 1.25 · 5 | 1.75 · 5.25 → 1.25 · 5 |
+| run-to-23 | 1.5 · 5.25 → 1.25 · 5 | 2 · 5.25 → 1.25 · 5 |
+| burst-back | 0.25 · 4 → 0 · 3 | 22.25 · 4 → 0 · 3 |
+| finger-rate | 1.5 · 5.25 → 1.75 · 5.5 | 1.5 · 5.25 → 1.75 · 5.5 |
+
+The cases the model does not run (**theory**, from the code **read**):
+
+| case | ships | whole | new only | less arriving |
+| --- | --- | --- | --- | --- |
+| far jump into held frames | 0: nothing is asked | 0: the list names nothing held | 0 | 0 |
+| the cache holds part | the cache's frames are read, never asked (`serveWant`: `!cache?.has(i)`) | the same: the list names only what the network brings | the same | the same |
+| the next series; a fill left half done | a new view, a new downloader and session (`client/view/view.js`) | the same: the old session's list goes with it | the same | the same |
+| a frame refused or failed | the page fails it and leaves it out (`fail`) | the same; the next list leaves it out | the same | the same |
+| a frame lost, reset or never landed | a dropped ask is never asked again (`ask-order.md` at `805e20c4c`, its finding 2) | named again by the next list, or at once through `notLanded` | never named again: no list names an owed frame twice | named again once it is no longer arriving |
+| a reconnect | owed asks re-asked on the new session | the list sent whole on the new session (`sendWant`: `wantSent.session !== session`) | must send whole too: the new server knows nothing, so new only becomes whole | as whole |
+| groups with key frames | a frame needs its group's earlier frames (`groupNear`) | the list names the group in order | a group's earlier frames may sit under an older list, below the newest list's: the stall of run-to-19, inside a group | as whole |
+| two viewers on one session | none: each view has its own downloader and session (`client/view/view.js`) | — | — | — |
+| an old page, a new server | asks and runs stay in the server | the server keeps `frame` and `stream_frames` beside `want` | the same | the same |
+| a new page, an old server | — | `want` is a lab lever (`planner.rs` `#[cfg(feature = "lab-levers")]`): the page must know the server takes it, else ask | the same | the same |
+
+**What the server must remember** (**derived**, from §1; the model's most, every case, in brackets): ships, the asks in hand
+and the fill's two ends (5). Whole and less arriving: the newest list (at most the window, 24), the frames written (2) and
+those delivered within a round trip (1 to 5 here): at most 31 (29). New only: every frame named and not delivered, of every
+list since the session began, with the list that named it (64); it grows with the gestures, not with the window.
+
+## 4 · The frame left paused for 9.5 s: the message's, not the arm's
+
+`063cf763a` saw it on r150 BURST: under less arriving, a frame paused by a burst's next want was never named again and
+waited behind the walk. **Model:** burst-back reproduces it at a round trip of 0.25 Tf, 22.25 Tf behind 22 frames, under
+less arriving only. It is a property of the message under any server that serves the newest list first: a frame that has
+begun to land is, by the message's own definition, left out of every later list, so it ranks below everything a later list
+names, whether "last" or kept at its old rank. Only a server that never pauses a begun frame avoids it (`--mutant
+finish-begun`: 0 Tf), and that is a different server rule. Whole names it, so it is raised (0.25 Tf). On the WebSocket it
+cannot happen, since nothing pauses. The trial's LR already moved to the whole list at `063cf763a`.
+
+## 5 · The message's own cost
+
+**Bytes up, model** (RTT 0.25 Tf; lists or asks, bytes):
+
+| case | ships | whole | new only | less arriving |
+| --- | --- | --- | --- | --- |
+| opening | 24, 590 B | 1, 171 B | 1, 171 B | 1, 171 B |
+| steady-pace | 28, 760 B | 20, 796 B | 20, 796 B | 20, 796 B |
+| run-to-19 | 29, 723 B | 10, 1114 B | 9, 419 B | 10, 1036 B |
+| far-jump | 48, 1193 B | 2, 384 B | 2, 384 B | 2, 384 B |
+| finger-rate | 56, 1415 B | 40, 3320 B | 40, 1416 B | 40, 2952 B |
+
+A whole list of a 24-frame window is 80–170 B (**model**); it is sent at most once a step and only while a step changes what
+is owed, so a scroll inside held frames sends the one or two frames it uncovers (steady: 40 B a list).
+
+**At a finger's rate** (**derived**): a step is at most one painted frame, so at most 60 lists a second on a 60 Hz screen,
+120 on a 120 Hz one. At 110 B a list and about 50 B of IP, UDP and QUIC header and tag a packet (**theory**: 20 + 8 + about 20
+for a short header and its 16 B tag), 60 × 160 B = 9.6 KB/s, 77 kbit/s; 154 kbit/s at 120 Hz. For scale, the acknowledgements
+of the frames coming down: RFC 9000 §13.2.2, **source**: "A receiver SHOULD send an ACK frame after receiving at least two
+ack-eliciting packets." At 20 Mbit/s down in 1 200 B packets, about 1 040 ACK packets a second, about 50 KB/s up
+(**derived**, 50 B each): the list at 60 Hz is a fifth of what the link already carries up. On an upstream of 256 kbit/s it is
+30 %, at 120 Hz 60 %.
+
+**A larger window** (**derived** from `lab/want-message/forms.mjs`'s table): with 512 frames wanted and none held, a list in
+exact order is about 2 KB, two packets; 60 a second is 125 KB/s, 1 Mbit/s up. The list is that long only while much is owed
+(an opening, a jump); once the window is held it names what a step uncovers.
+
+**Work at each end** (**theory**): the page already computes the want's order at every step (`wantOrder`); the list adds a
+filter and `ranges`, O(window). The server re-ranks at most the window and checks two sets, O(window log window) a list,
+against writing a frame of 50 kB to 2 MB.
+
+## 6 · Where it loses to what ships
+
+The whole list waits no longer than ships in every case modelled but one (**model**, §3):
+
+1. **burst-back at a round trip of 4 Tf: 4 against 3 Tf.** The list obeys each newer list as it arrives, a round trip late:
+   frame 70, begun, is paused for 71 and 72, which the reader had already left. Ships asks 70 first and serves in order.
+   Smallest repair: **finish what is begun** (`finish-begun`: 3 Tf, a tie), which also removes §4's stall for every
+   message; it costs at most 0.25 Tf in steady-fast and finger-rate (1.5 → 1.75 at 0.25; 5.25 → 5.5 at 4) and gains as much in
+   the runs (§3's third table). Whether a begun frame may pause is the owner's question (`write-ahead.md`); a run settles it (§7, cell 3).
+2. **The WebSocket at a round trip of 4 Tf: ties, not wins** (run-to-19 6 against 6; short jumps 6 against 7). What is
+   written cannot be overtaken, so the bound on what is written, not the message, sets the wait. **Accept.**
+3. **The message's bytes at a finger's rate on a thin upstream** (§5), and a long list while a large window fills. Ships
+   sends 25 B an ask, at most one per landing. Smallest repair, if a run shows the cost: send a list at most once every
+   50 ms and always the last one at the stop (at most 50 ms on the stop's list). Until a run: **accept.**
+
+New only loses to ships in every gesture that moves faster than the link fills the window: steady-fast 12.75 against 4.75,
+run-to-19 27.25 against 4.25, the short jumps 20 against 4.25 (**model**, 0.25), and it leaves frames owed behind older lists' frames no
+longer wanted, which it will not name again (jumps-in-a-row: 4 owed, 31 frames landed for nothing; return: 3). **The owner's claim holds**, with one correction of detail: the stop waits behind
+the frames the newest messages named (24 to 36 here, the window's front edge as it moved), then behind the older lists'
+frames 12 to 18 on their way down; under a server that served the oldest message first instead, it would wait on 11 to 18.
+Either way it is the message, not the server's order: no list after the first says that 19 matters most. No repair keeps it
+"new only": the repair is the whole list.
+
+Less arriving ties whole but in burst-back (22.25 against 0.25 at 0.25), and that loss is §4's.
+
+## 7 · The cells a run must settle
+
+Each with its prediction (**theory**, from §3 to §6), for the gestures' trial on `lab/want-message/`'s rig:
+
+1. **A normal scroll inside held frames, whole against ships** (the owner's question: does the whole list cost anything
+   there?). Prediction: a tie within 5 % on the stop's wait and on bytes down; bytes up below ships' (§5: 20 lists, 796 B,
+   against 28 asks, 760 B, at pace). Refuted by whole over 1.05 × ships on the wait.
+2. **The fast scroll that stops inside the window (10 to 19) and the short jump, r40 and r150**: whole against new only
+   against ships. Prediction: new only over 3 × whole's wait; whole at RTT + Tf + at most one begun frame; ships at RTT + Tf +
+   the owed asks' frames (up to 3 Tf more). Refuted by new only within 1.5 × whole.
+3. **burst-back and a burst on r150, pausing against finishing what is begun.** Prediction: finishing ties or beats pausing
+   on the stop's wait (within 0.25 Tf on scrolls, a frame's time better on a burst at a long round trip), and removes any wait
+   over 3 Tf on a frame begun. Refuted by finishing over 1.10 × pausing on a scroll's stop.
+4. **The thin upstream** (256 kbit/s up): bytes and packets up a second during a flick at 60 Hz, and the stop's wait,
+   whole against ships. Prediction: under 80 kbit/s up for a 24-frame window and no change in the stop's wait over 5 %;
+   refuted by a wait over 1.10 × the same flick on a full upstream.
+5. **The WebSocket path once, for behaviour**: whole and ships tie at a long round trip, whole ahead at a short one.
+
+## 8 · Verdict, its scope
+
+On the page's real controller and downloader, the model's server and §2's fixtures: the **whole list** waits at or within
+a quarter frame of the floor in every gesture but one, never longer than what ships but burst-back at a long round trip
+(one frame), which finishing a begun frame repairs. **New only** fails every fast gesture and leaves frames owed forever:
+**rejected**. **Less arriving** ties whole but where a begun frame pauses, where it loses by the whole walk: **rejected**,
+as the trial's LR already is. *Scope:* order only, no time on any link, no loss, no decode, one window of 24 frames, groups
+of 1; §5's bytes are derived, not measured.
+
+## 9 · For the owner
+
+Three ways for the page to tell the server what it wants were checked against every gesture, on the page's own code with a
+model of the server and of the round trip; nothing was timed. Sending **the whole list every time** works: when you stop,
+the frame under your finger is the first thing the server sends, at one round trip and one frame's time, or a quarter frame
+more. Sending **only what is new** fails exactly as you said: the newest messages name the far edge of the window, so the
+frame you stopped on waits behind it, 6 to 30 frames in these runs; and a frame it named once and lost is never named again.
+Sending **the list less what is arriving** works until a frame half-sent is paused; then it is never named again and waits
+behind everything, the 9.5 s seen in the trial. The whole list loses to what ships in one place: a short burst on a slow
+round trip, by one frame's time, because it obeys messages that are already old when they arrive; not pausing a frame once
+begun fixes that and is your open question. Its cost is upstream: about 80 kbit/s while a finger flicks at 60 Hz, a fifth
+of what the acknowledgements already use; only a large window during a fill makes it big. The run should check the normal
+scroll, the 10-to-19 stop, the burst with and without pausing, and a thin upstream.
+
+The reader opens at 10 and, two frames' time later, runs to 19 in a quarter frame a step (**model**, RTT 0.25 Tf, window 24):
+
+```
+ships         asks 4 nearest not asked:  …13, 15  (owed when the reader is at 19)   then 19 is asked
+              lands 15 … 19:  the stop waits 4.25 Tf behind 12 8 13 15
+whole         at 19:  19 20 18 21 22 23 17 24 25 26 16 …   (the list names every frame owed)
+              lands 16 (begun) then 19:  1.5 Tf
+new only      at 11…19:  24 25 26 27 28 29 · 30 · 31 · 32 · 33 · 34 · 35 · 36   (19 was named at 10, under the first list)
+              lands 32 36 35 34 33 31 30 24 25 … 29, then 12 … 18 of the first list, then 19:  27.25 Tf
+less arriving at 19:  19 20 18 21 22 23 24 25 26 16 …   (17, arriving, left out)
+              lands 17 (begun) then 19:  1.75 Tf
+```
