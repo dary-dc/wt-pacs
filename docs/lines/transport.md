@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-25 (#869; #737, #803, #843 gathered); 2026-12-24 (#750 gathered); 2026-12-23 (#779; nginx keep-alive, #781); 2026-12-22 (#668, #624, #627, #673, #681; the WebSocket fallback); the rest
+Last verified 2026-12-26 (the test port held on TCP); 2026-12-25 (#869; #737, #803, #843 gathered); 2026-12-24 (#750 gathered); 2026-12-23 (#779; nginx keep-alive, #781); 2026-12-22 (#668, #624, #627, #673, #681; the WebSocket fallback); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
 71550b59b:docs/lines/transport.md`; 12-22: `f09556301`, then `7d564d6a4`; T7, decided: `9b067f95b`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -77,6 +77,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   an iPhone; the owner's call on macOS 15: a recycle after fewer than 7 frames, or the WebSocket.
 * **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release since
   PR 494's branch was merged; the owner's call on the data cost on a metered link.
+* **A server test's port held on TCP** (2026-12-26, `claude/server-test-port-pair`): port 0's free UDP number may be held on TCP by
+  another test; the tests bind again on `AddrInUse`, the product unchanged ([a-test-port-held-on-tcp](../transport/evidence/a-test-port-held-on-tcp.md)).
 * **T11** which delivery on which link (crossovers at 77, 97, 357 Mbit/s, **derived**): real links.
 * **Gaps** owned by none: no phone on a real link against the host; no client telemetry of RTT or loss
   ([adr/telemetry-in-production](../adr/telemetry-in-production.md)); ports 4433/4434 against UDP 443; cellular
