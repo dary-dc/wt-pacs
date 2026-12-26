@@ -103,6 +103,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | LINKS-PHONE-KIT-REVIEW | 12-26 04:10 | LINKS-PHONE-KIT done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | RAW-QUIC-NAMES-SERIES (the app-routes session, 12-26: how a raw QUIC connection says which series it wants and shows it may have it: a proposal) | 12-26 04:10 | — | `docs/design/raw-quic-series.md` on `claude/raw-quic-series` from `claude/release-v0`; a draft PR into it; no product code | 12-28 20:00 |
 | RAW-QUIC-NAMES-SERIES-REVIEW | 12-26 04:10 | RAW-QUIC-NAMES-SERIES done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
+| RAW-QUIC-NAMES-SERIES-FIX (blocker B1 of RAW-QUIC-NAMES-SERIES-REVIEW; m1 to m3) | 12-26 06:55 | RAW-QUIC-NAMES-SERIES-REVIEW done | `claude/raw-quic-series`, PR 969 updated, never merged by a session | 12-29 12:00 |
+| RAW-QUIC-NAMES-SERIES-FIX-REVIEW | 12-26 06:55 | RAW-QUIC-NAMES-SERIES-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | APP-PAGE-AFTER-THE-NIGHT (the app-routes session, 12-26: the owner's page on the app routes, with what the night settled) | 12-26 10:10 | RECONNECT-MOVE-BY-CASE-REVIEW done, ASKED-FRAME-STEPS-FIX-REVIEW done, IPHONE-MEMORY-DOORS-REVIEW done, IPHONE-MEMORY-DOORS-FIX-REVIEW done, PAGE-WHOLE-IN-BACKGROUND-REVIEW done, RAW-QUIC-NAMES-SERIES-REVIEW done | `docs/app/README.md` on `claude/app-order-again`, commits on PR 944 | 12-29 12:00 |
 | APP-PAGE-AFTER-THE-NIGHT-REVIEW | 12-26 10:10 | APP-PAGE-AFTER-THE-NIGHT done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | COMPUTER-RECEIVE-COST-FIX (appended by COMPUTER-RECEIVE-COST-REVIEW, 12-26: B1 the macOS quinn arm below its best on ACK rate) | 12-26 03:45 | — | `claude/computer-receive-cost`, commits on PR 922; CI runners, its workflow | 12-29 12:00 |
@@ -11038,6 +11040,20 @@ As §Reviews; also run the kit from its page alone, as someone who did not write
 ### RAW-QUIC-NAMES-SERIES-REVIEW
 
 As §Reviews; also check the no-change way was weighed as fairly as the others.
+
+### RAW-QUIC-NAMES-SERIES-FIX (appended by RAW-QUIC-NAMES-SERIES-REVIEW, 2026-12-26: B1; m1 to m3)
+
+*Plan.* Decided: `docs/queue/RAW-QUIC-NAMES-SERIES-REVIEW/findings.md` holds each finding and its fix; on `claude/raw-quic-series`
+(pulled first), PR 969 updated, documents only. Simplest first: (1) B1: `docs/design/raw-quic-series.md:89` names
+`docs/app/evidence/page-kept-whole.md` beside its commit (`claude/page-kept-whole` at `e97022228`), so `scripts/check_links.py`
+resolves it; (2) m1: §3's time line names `stream_mode=shared` in its fixtures, says per-frame was not measured, and labels the
+per-frame tie *theory*; (3) m2: one clause on the relay's own change under (a) and (b); (4) m3: the no-`Origin` claim cites
+`wtransport-proto` `session.rs:131–158`. The recommendation stays unless (2) changes it. Checked by: `python3 scripts/check_links.py`
+with 0 unresolved, and CI's `gate (product)` on the new commit read and quoted.
+
+### RAW-QUIC-NAMES-SERIES-FIX-REVIEW
+
+Blind, §Reviews: B1 closed on CI's run, m1 to m3 as the findings ask, nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### APP-PAGE-AFTER-THE-NIGHT
 
