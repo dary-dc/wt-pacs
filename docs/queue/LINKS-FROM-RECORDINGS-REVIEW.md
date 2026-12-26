@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 04:27 UTC
-heartbeat: 2026-12-26 04:29 UTC
+heartbeat: 2026-12-26 04:33 UTC
 by: 6M7vAKoM
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Blind review (§Reviews of docs/queue-measure-2026-12-22.md) of claude/links-fro
 
 ## Resume
 
+2026-12-26 04:33 UTC: 04:50 sources verified (licences, CellReplay quotes, Raca README); segments and the 5G/LTE stats reproduced; mutants: relay_check passes a 50 ms-shifted delivery (B2), the 2x-fall base rate 14% unreported (B1). Next: gate on 09bd9a1b3 in /tmp/wt-rev, findings file, fix rows
 2026-12-26 04:29 UTC: 04:40 read the page, code and rows at 09bd9a1b3; table recomputed from rows (matches). Next: fetch.sh in /tmp/wt-rev, rerun segments.py and rate_log_steps.py, mutate, findings in docs/queue/LINKS-FROM-RECORDINGS-REVIEW/findings.md
 2026-12-26 04:27 UTC: claimed. Next: the brief.
 
