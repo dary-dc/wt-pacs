@@ -80,6 +80,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | CONTROLLER-AND-LIST-PAGE (what the night settled on the controller, the links and the list, in plain words) | 12-26 11:30 | CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW done, CONTROLLERS-BY-THEIR-SPEC-FIX-2-REVIEW done, LINKS-AND-NEEDS-REVIEW done | `docs/queue/CONTROLLER-AND-LIST-PAGE/page.md` on the ledger | 12-26 20:00 |
 | CONTROLLER-AND-LIST-PAGE-REVIEW | 12-26 11:30 | CONTROLLER-AND-LIST-PAGE done | blind, §Reviews | 12-26 23:00 |
 | ASKED-FRAME-STEPS-REVIEW | 12-26 01:18 | ASKED-FRAME-STEPS done | blind, §Reviews; not merged | 12-29 23:00 |
+| ASKED-FRAME-STEPS-FIX (appended by ASKED-FRAME-STEPS-REVIEW, 12-26: B1 bytes sent quoted as a median, not the sums; B2 the device's socket drops read late) | 12-26 05:41 | — | `claude/ring-fewer-notices` at its tip, commits on PR 940; no run | 12-29 12:00 |
+| ASKED-FRAME-STEPS-FIX-REVIEW | 12-26 05:41 | ASKED-FRAME-STEPS-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | RUST-CLIENT-DRAIN (appended by ASKED-FRAME-STEPS, 12-26: at one socket buffer the Rust QUIC client drops ten times Chromium's packets on the loopback) | 12-26 05:30 | — | `claude/rust-client-drain` from `claude/ring-fewer-notices`; a CI run | 12-29 20:00 |
 | RUST-CLIENT-DRAIN-REVIEW | 12-26 05:30 | RUST-CLIENT-DRAIN done | blind, §Reviews; not merged | 12-29 23:00 |
 | IPHONE-MEMORY-DOORS-FIX-REVIEW | 12-26 03:05 | IPHONE-MEMORY-DOORS-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
@@ -93,11 +95,11 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | PAGE-WHOLE-IN-BACKGROUND-REVIEW | 12-26 04:10 | PAGE-WHOLE-IN-BACKGROUND done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | RING-FEWER-NOTICES-FIX (appended by RING-FEWER-NOTICES-REVIEW, 12-26: B1, a wake lost to a stopped reader hangs every later session) | 12-26 02:30 | RING-FEWER-NOTICES-REVIEW done | `claude/ring-fewer-notices` at its tip, commits on PR 940; no run | 12-29 12:00 |
 | RING-FEWER-NOTICES-FIX-REVIEW | 12-26 02:30 | RING-FEWER-NOTICES-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
-| LINKS-PHONE-KIT (the app-routes session, 12-26: the links' total cost, made ready for one short S23 visit) | 12-26 04:10 | ASKED-FRAME-STEPS-REVIEW done, RING-FEWER-NOTICES-REVIEW done, RING-FEWER-NOTICES-FIX-REVIEW done, LINK-TOTAL-COST-FIX-REVIEW done | `claude/links-phone-kit` from `claude/ring-fewer-notices` as reviewed; a CI kit and the page's phone plan; a draft PR into it | 12-28 20:00 |
+| LINKS-PHONE-KIT (the app-routes session, 12-26: the links' total cost, made ready for one short S23 visit) | 12-26 04:10 | ASKED-FRAME-STEPS-FIX-REVIEW done, RING-FEWER-NOTICES-REVIEW done, RING-FEWER-NOTICES-FIX-REVIEW done, LINK-TOTAL-COST-FIX-REVIEW done | `claude/links-phone-kit` from `claude/ring-fewer-notices` as reviewed; a CI kit and the page's phone plan; a draft PR into it | 12-28 20:00 |
 | LINKS-PHONE-KIT-REVIEW | 12-26 04:10 | LINKS-PHONE-KIT done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | RAW-QUIC-NAMES-SERIES (the app-routes session, 12-26: how a raw QUIC connection says which series it wants and shows it may have it: a proposal) | 12-26 04:10 | — | `docs/design/raw-quic-series.md` on `claude/raw-quic-series` from `claude/release-v0`; a draft PR into it; no product code | 12-28 20:00 |
 | RAW-QUIC-NAMES-SERIES-REVIEW | 12-26 04:10 | RAW-QUIC-NAMES-SERIES done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
-| APP-PAGE-AFTER-THE-NIGHT (the app-routes session, 12-26: the owner's page on the app routes, with what the night settled) | 12-26 10:10 | RECONNECT-MOVE-BY-CASE-REVIEW done, ASKED-FRAME-STEPS-REVIEW done, IPHONE-MEMORY-DOORS-REVIEW done, IPHONE-MEMORY-DOORS-FIX-REVIEW done, PAGE-WHOLE-IN-BACKGROUND-REVIEW done, RAW-QUIC-NAMES-SERIES-REVIEW done | `docs/app/README.md` on `claude/app-order-again`, commits on PR 944 | 12-29 12:00 |
+| APP-PAGE-AFTER-THE-NIGHT (the app-routes session, 12-26: the owner's page on the app routes, with what the night settled) | 12-26 10:10 | RECONNECT-MOVE-BY-CASE-REVIEW done, ASKED-FRAME-STEPS-FIX-REVIEW done, IPHONE-MEMORY-DOORS-REVIEW done, IPHONE-MEMORY-DOORS-FIX-REVIEW done, PAGE-WHOLE-IN-BACKGROUND-REVIEW done, RAW-QUIC-NAMES-SERIES-REVIEW done | `docs/app/README.md` on `claude/app-order-again`, commits on PR 944 | 12-29 12:00 |
 | APP-PAGE-AFTER-THE-NIGHT-REVIEW | 12-26 10:10 | APP-PAGE-AFTER-THE-NIGHT done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | COMPUTER-RECEIVE-COST-FIX (appended by COMPUTER-RECEIVE-COST-REVIEW, 12-26: B1 the macOS quinn arm below its best on ACK rate) | 12-26 03:45 | — | `claude/computer-receive-cost`, commits on PR 922; CI runners, its workflow | 12-29 12:00 |
 | WIRELESS-COMPUTER-QUIC-FIX (appended by WIRELESS-COMPUTER-QUIC-REVIEW, 12-25: B1 the 45.2 % is QUIC against HTTP/2) | 12-25 21:00 | — | `claude/wireless-computer-quic`, a commit on PR 898; reading only | 12-28 12:00 |
@@ -10297,9 +10299,32 @@ an equivalent one), and that the protocol's predictions and rule are unchanged.
 
 As §Reviews; also check that the per-ask counts are each ask's own (inside its window), and that the change was not judged against a run on another runner.
 
+### ASKED-FRAME-STEPS-FIX (appended by ASKED-FRAME-STEPS-REVIEW, 2026-12-26)
+
+*Found* (`docs/queue/ASKED-FRAME-STEPS-REVIEW/findings.md`, B1, B2, m1). *Plan.* *Decides:* nothing new; it makes the page's
+numbers the owner's measure and each ask's count its own. Simplest first, no run (the committed rows hold everything):
+(B1) `losses.py`'s summary gives bytes sent for each byte needed as the asks' sums (server `sent_bytes` over the asks'
+`bytes`), the median kept only if named; every table of `asked-frame-steps.md` quotes the sums, S2's verdict corrected in
+place (refuted by the sums: 1.16–1.21 decode off), likewise the Verdict (1.51× → 1.20×, 1.47× → 1.17×), the plain words,
+`ring-fewer-notices.md` §Rerun 2, `docs/native/design.md`'s line and `docs/lines/native.md`, each correction in place as
+`docs/adr/disk-access.md` §2 does; tested (a visit whose stepped ask resends most: the sums differ from the median) and
+mutated. (B2) `android.sh`'s device read is stamped where it is read (the stamp after the `cat`, or both sides with a read
+that spans an ask's post counted for the later ask: the simpler that `losses_test.py` shows right with a read straddling a
+post, mutated); the setup run 1 sentence "agree in every carrier ask" corrected in place (21 of 120 disagree, the device's
+read late), with what of the verdict it moves (nothing: the sums, the server's and the carrier's counts are in-window).
+(m1) `ring-fewer-notices.yml` back to the server's default controller, the bound passed only where a run asks it. What it
+removes: a number that hides the resends, and a read that credits the wrong ask.
+
+### ASKED-FRAME-STEPS-FIX-REVIEW
+
+As §Reviews; also recompute every corrected "a byte needed" from the committed rows, check the device read's fix against a
+read that straddles a post, and that no claim other than those the findings name moved.
+
 ### RUST-CLIENT-DRAIN (appended by ASKED-FRAME-STEPS, 2026-12-26)
 
 *Found* (`docs/native/evidence/asked-frame-steps.md` §Results and §Verdict, runs 51887324138 and 51896160970, one emulator, `rmem_max` 262 144): under the server's `bbr`, the Rust QUIC client's socket (the carrier's, the relay's) drops 30–37 thousand packets in 100 asks against Chromium's 2–3 thousand at the same 256 KiB, and its asks step; under `bbr-bound` 12–16 thousand against 1.7 thousand, sent 1.04–1.08× a byte needed. The server's bound is the default's question (RECEIVER-OVERRUN-SENDS); this row is the client's half. *Plan.* *Decides:* | the Rust client drops at most twice Chromium's packets in the asks under `bbr`, decode off | the change that does it, in `native_client::transport` (one way to make a client endpoint), kept, and what it removes | ; | no change does | the part of quinn's receive path that is slower, measured, and the verdict that the server's bound is the fix |. Simplest first, each an arm of `android.sh`'s A/B (a property the carrier reads, as `asked-frame-steps.md`'s first A/B did; `losses.py` counts): (1) the carrier's endpoint driven on a runtime of its own (quinn's endpoint and connection tasks off the readers' two workers); (2) quinn's read per wake (`RECV_TIME_BOUND`, 50 µs, in the patched quinn); (3) neither. Pre-register each arm's prediction before the counted run; the A/B on one runner, five rounds, the server on `bbr`. Bytes as sent a byte needed. A loopback faster than the client drains is the fixture: claim nothing about Wi-Fi.
+
+*12-26, ASKED-FRAME-STEPS-REVIEW:* the "1.04–1.08×" above is a median of medians; the asks' sums are 1.16–1.21× decode off (findings B1). Quote the sums, and the device's per-socket drops only after ASKED-FRAME-STEPS-FIX's read (B2).
 
 ### RUST-CLIENT-DRAIN-REVIEW
 
