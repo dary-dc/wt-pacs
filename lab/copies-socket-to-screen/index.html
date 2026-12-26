@@ -1,0 +1,10 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>copies socket to screen</title>
+<script type="module">
+  const q = new URLSearchParams(location.search);
+  const rows = (globalThis.__rows = []);
+  const w = new Worker("./worker.js", { type: "module" });
+  w.onmessage = ({ data }) => rows.push(data);
+  w.postMessage({ bundle: q.get("bundle"), metadata: q.get("metadata"), rounds: Number(q.get("rounds") ?? 3), seed: Number(q.get("seed") ?? 1), mutant: q.get("mutant") });
+</script>
