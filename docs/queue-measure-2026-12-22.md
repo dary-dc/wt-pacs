@@ -192,6 +192,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | APP-CLIENT-WITHOUT-WEBTRANSPORT-REVIEW (appended by PAGE-WHOLE-ANDROID-TRIAL-FIX, 12-26) | 12-26 08:00 | APP-CLIENT-WITHOUT-WEBTRANSPORT done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | IOS-SHELL-SERVER-LOST (appended by APP-CLIENT-WITHOUT-WEBTRANSPORT, 12-26: on the iOS simulators the series' server stops answering the relay from the third visit on, twice) | 12-26 10:00 | — | `claude/ios-shell-server-lost` from `claude/app-client-without-webtransport`, a draft PR into it; macOS runs | 12-29 20:00 |
 | IOS-SHELL-SERVER-LOST-REVIEW (appended by APP-CLIENT-WITHOUT-WEBTRANSPORT, 12-26) | 12-26 10:00 | IOS-SHELL-SERVER-LOST done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows | 12-29 20:00 |
+| RELAY-MISS-REMEMBERED (appended by IOS-SHELL-SERVER-LOST, 12-26: one QUIC handshake over 1 s sends every later session of the relay to TCP for the network's life) | 12-26 15:00 | APP-RELAY-ONE-ENDPOINT done | `claude/relay-miss-remembered` from `claude/app-studies-gather`, a draft PR into it | 12-29 20:00 |
+| RELAY-MISS-REMEMBERED-REVIEW (appended by IOS-SHELL-SERVER-LOST, 12-26) | 12-26 15:00 | RELAY-MISS-REMEMBERED done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows | 12-29 20:00 |
 | PAGE-WHOLE-RETURN-FIX (appended by PAGE-WHOLE-ANDROID-TRIAL, 12-26: after 60 s in the background the relay's QUIC had died while the app was frozen, and the reader's first ask paid the re-dial, 1.5 to 2.1 s against 0.16 to 0.47 s) | 12-26 06:30 | PAGE-WHOLE-IN-BACKGROUND done | `claude/page-whole-android`, a commit on PR 966; the workflow's background visit | 12-29 20:00 |
 | PAGE-WHOLE-RETURN-FIX-REVIEW (appended by PAGE-WHOLE-ANDROID-TRIAL, 12-26) | 12-26 06:30 | PAGE-WHOLE-RETURN-FIX done | blind, §Reviews; not merged | 12-29 23:00 |
 | PAGE-WHOLE-RETURN-READY (appended by PAGE-WHOLE-RETURN-FIX, 12-26: the fix removed the failed ask but not the wait, 1534 against 1512 ms median; the wait is the new connection) | 12-26 08:45 | — | `claude/page-whole-android`, a commit on PR 966; the workflow's `[return]` run | 12-29 20:00 |
@@ -11337,6 +11339,28 @@ cause named with its evidence and the row blocked on it; `scripts/gate.sh` named
 
 Blind, §Reviews: the cause read from the kept logs, the case fails on the parent, the macOS run read, nothing else
 changed. Ends "ready to merge: branch, commit" or fix rows.
+
+### RELAY-MISS-REMEMBERED (appended by IOS-SHELL-SERVER-LOST, 2026-12-26)
+
+*Found* (*measured*, CI 51949416540 at `edb10b233`, rows in `docs/native/evidence/viewer-without-socket/ios-51949416540-edb10b233/`
+on `claude/ios-shell-server-lost`): the series' server alive and bound to UDP 4433 after every visit; one relay session's
+handshake took over 1 s on the loaded simulator host (the session before it had `rtt_us=4075210`), and from then on
+`lab/loopback-relay/src/lib.rs` (`udp_dropped`, per network, never cleared while the network stays 0) sent every session
+to TCP: 4 852 sessions, none tried QUIC again. The fixture's lack of a WebSocket door is closed on that branch; this row
+is the relay's rule. The browser's own rule (WEBSOCKET-FALLBACK and its fix) remembers a failed dial for a host for a
+day and probes QUIC once fallen back; the relay keeps a different one. *Decides:* the relay's memory of a QUIC miss.
+*Plan*, simplest first: (a) the browser's rule, one rule for both clients: the miss remembered, and once a session is up
+over TCP one QUIC dial in its background; its answer clears the memory; (b) nothing remembered: every session waits up
+to the deadline on a network that drops UDP (page-whole-android.md's "the next session does not wait" given up: say
+its cost); (c) a timed memory. Name what each removes. Checked by: a new `relay_checks.sh` check, the UDP dropped for
+one session then passed, a later session over QUIC (fails on the parent); `udp-dropped-asked-once` kept or its change
+said; the checks mutated; `scripts/gate.sh` named. Propose before building if (a) moves code shared with the app's
+client.
+
+### RELAY-MISS-REMEMBERED-REVIEW (appended by IOS-SHELL-SERVER-LOST, 2026-12-26)
+
+Blind, §Reviews: the rule against the browser's, the new check fails on the parent, the mutants, a reader moved to TCP
+for no reason and how they come back. Ends "ready to merge: branch, commit" or fix rows.
 
 ### PAGE-WHOLE-RETURN-FIX (appended by PAGE-WHOLE-ANDROID-TRIAL, 2026-12-26)
 
