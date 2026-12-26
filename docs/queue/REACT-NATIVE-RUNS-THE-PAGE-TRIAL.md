@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 18:09 UTC
-heartbeat: 2026-12-26 18:29 UTC
+heartbeat: 2026-12-26 18:39 UTC
 by: xJMMR4KS
-outputs: claude/react-native-runs-the-page, 70e6fffa2, PR 1011
+outputs: claude/react-native-runs-the-page, 89678da2e, PR 1011
 
 ## Plan
 
@@ -20,6 +20,7 @@ The brief's plan, made concrete (2026-12-26 18:40 UTC):
 
 ## Resume
 
+2026-12-26 18:39 UTC: 89678da2e: run 1 (51990009976) failed at sdkmanager (no platforms;android-37 package); fixed, AGP installs it. The JS logic checked on Node with a fake core and the release's view-worker.js (56 filled/shown, 15 played). Next: the new run on 89678da2e, fix, iterate.
 2026-12-26 18:29 UTC: 70e6fffa2: page §10 pre-registered + android/ios projects, run scripts, verdict.mjs, unchanged.sh (C1, mutant checked locally), workflow react-native-page.yml (that commit holds both; its message names only the docs). CI run 51990009976 started. Next: read its jobs (gh api repos/dary-dc/wt-pacs/actions/runs/51990009976/jobs), fix build failures, rerun by push; then Results on the page.
 2026-12-26 18:23 UTC: 2d69c8e49: app JS (worker scope, port over the native object, WebGPU painter), Nitro C++ object, Rust core; Metro bundles it (2 lab-only import() rewritten at bundle). Next: android/ and ios/ projects from the 0.89.1 template, run scripts, .github/workflows/react-native-page.yml, the protocol section on the page, then CI.
 2026-12-26 18:09 UTC: claimed. Next: the brief.
