@@ -151,3 +151,29 @@ rectangle, equals the kept paint of slice 31 byte for byte** (`count` 0, 900 × 
 tap meant to rotate back missed (idb's points after the turn), so one rotation, not two, is shown. Android: the
 emulator raised its own "System UI isn't responding" dialog over the app at launch and the visit found nothing to
 touch ([`1-launched.png`](valdi-trial/run-52019318288-04aac7b23/android/1-launched.png)); the first paint was exact.
+
+## Verdict (*derived*, scope: one emulator and one simulator, behaviour only, Valdi main at one commit)
+
+**Valdi stays beside React Native and Compose** as a way to write the screens once with our Rust holding the work: our
+painter draws exact on both phones inside a `<custom-view>`, a TypeScript slider moves it, a touch on it reaches our
+view on the main thread without passing through script, its surface is dropped and remade with its element, and a
+TypeScript call reaches Rust through Valdi's own binding. What it costs is its build: Bazel, about an hour cold on a CI
+runner and more disk than this container has, our Cargo crate kept beside it as a prebuilt library, JNI names fitted to
+its export list, and our planner's JavaScript lowered to ES2019 before Valdi takes it. Nothing here is a phone's time
+or memory.
+
+## For the owner, in plain words
+
+We built the smallest Valdi app that holds our viewer's picture: one screen written in Valdi's TypeScript with a slider
+and two buttons, and in it the same GPU painter the native client uses, drawing into the phone's own surface. It ran
+on an Android emulator and an iPhone simulator on GitHub's machines. On both, the picture our painter drew was exactly
+the reference picture, pixel for pixel; dragging the slider changed the slice; touching the picture went straight to
+our code; removing and re-adding the picture worked cleanly. On the iPhone simulator the picture on screen matched
+byte for byte. A call from Valdi's TypeScript into a small Rust function worked on both, and our existing frame-store
+JavaScript ran inside Valdi once it was converted to an older JavaScript dialect, because Valdi's build tool rejects
+the newer syntax we use.
+
+So Valdi does what it promised for our case. The price is in the build: Valdi uses Bazel, a first build takes close
+to an hour on a CI machine, and our Rust has to be built separately and handed to it. That is a real cost to keep,
+and it is the main thing to weigh against React Native and Compose. No phone timings or memory were measured: this
+was about whether it works, not how fast.
