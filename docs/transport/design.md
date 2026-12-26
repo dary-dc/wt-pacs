@@ -116,7 +116,7 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   (ratio 1.13, F, G, J better through the relay; through the kernel link F +1.5–1.8 %, G and J better); a fix of quinn's
   bandwidth sampler or recovery window (theory, not built). *Decides:* the owner, on the rule's miss of F on one link;
   then the same on a phone. *Evidence:* [`evidence/sent-bytes.md`](evidence/sent-bytes.md) §9 (measured, runners,
-  20 Mbit/s, 150 ms, tail drop, no random loss). On a kernel netem + tbf shaper at 300 Mbit/s and 40 ms, the QUIC arms still drop at the 100 ms queue (WT a median 364 send batches a fill, each up to 40 datagrams, H3 69) and no TCP visit does ([`evidence/fast-link.md`](evidence/fast-link.md) §7, measured, runners).
+  20 Mbit/s, 150 ms, tail drop, no random loss). To Chrome 158 on a runner's loopback `bbr` sends 1.95× (every extra packet the reader's 2 MiB socket dropped), `bbr-bound` 1.04× at 0.999 of its fill time, `cubic` 1.00× at 0.93 ([`evidence/sends-to-a-receiver-behind.md`](evidence/sends-to-a-receiver-behind.md) §4, measured, one runner, 7 rounds). On a kernel netem + tbf shaper at 300 Mbit/s and 40 ms, the QUIC arms still drop at the 100 ms queue (WT a median 364 send batches a fill, each up to 40 datagrams, H3 69) and no TCP visit does ([`evidence/fast-link.md`](evidence/fast-link.md) §7, measured, runners).
 * **The loss mix, and whether `bbr` is withdrawn.** BBR fills in 0.11–0.12 of Cubic's time under 1 % random loss on
   the lab's links; on the phone's Wi-Fi the loss was congestive and `cubic-restart` faster in 9 of 10 pairs, both
   failures under `bbr`; on the viewer through the relay with no random loss (20 Mbit/s, a 100 ms queue), 56 of 80 `bbr`

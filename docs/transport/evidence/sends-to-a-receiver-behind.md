@@ -47,6 +47,58 @@ events, in 7 of 7 fills, under `bbr`. It was 1.00× to quinn, to Chrome at 32 KB
   would meet; nothing here is about Wi-Fi or a phone, whose link is far below the reader's pace.
 * Misses are reported: a fill that times out or is not exact is a row with its error.
 
-## 4 · Results
+## 4 · Results (measured 2026-12-26)
 
-None yet.
+**Run.** Protocol at `73b0dc1b1`; counted run 51892192452 at `864f53d43`, one `ubuntu-24.04` job; one local smoke round
+before it, not counted. Rows: [`lab/overrun-sends/rows/`](../../../lab/overrun-sends/rows/). **21 of 21 fills, 16 800 of
+16 800 frames exact, no miss.** Chrome 158 (the page's user agent). `net.core.rmem_max` 1 048 576, `rmem_default`
+212 992; the reader's socket buffer (`skmem rb`) 2 097 152 B in every fill, one reader socket a fill, `mtu=1452`.
+
+| arm | sent per packet needed | lost | reader socket drops | `RcvbufErrors` | congestion events | fill, ms | fill ÷ `bbr`'s, by round |
+| --- | --: | --: | --: | --: | --: | --: | --: |
+| `bbr` | **1.951** [0.994–2.058] | 134 749 [0–149 937] | 134 749 | 134 749 | 1 725 [0–1 867] | 952 [916–1 046] | 1 |
+| `bbr-bound` | **1.037** [0.994–1.091] | 5 988 [0–13 523] | 5 988 | 5 988 | 258 [0–393] | 957 [922–1 514] | **0.999** [0.888–1.625] |
+| `cubic` | **1.003** [1.001–1.012] | 1 166 [926–2 404] | 1 166 | 1 166 | 24 [15–44] | 878 [838–970] | 0.934 [0.810–1.019] |
+
+Median [min–max] of 7; `run.py summary`'s table, columns cut.
+
+* **Every packet the server declared lost was dropped by the reader's socket**, in all 21 fills: `lost` equals the
+  reader socket's `drops` and the host's `RcvbufErrors` exactly; the server's own socket dropped none, and no other UDP
+  error was counted. None was loss declared for a packet that arrived. The reader's receive queue peaked at
+  1.54–1.98 × 10⁶ B of its 2 097 152 in every fill that lost.
+* **`bbr`** sent over 1.05× in 6 of 7 fills (1.24–2.06×); in one (round 2) its window stayed at 69 698 B and nothing was
+  lost. Its final window in the other six was 3.5–146 × 10⁶ B.
+* **`bbr-bound`** sent over 1.05× in 1 of 7 (1.091×, round 2). One fill took 1 514 ms, 1.62× its round's `bbr`.
+* Against Chrome's own lossless count in this run (140 176 and 140 181 packets, the two fills that lost nothing) in place
+  of quinn's 141 000, every ratio is 0.6 % higher: `bbr-bound`'s median 1.043, `cubic`'s 1.009 (*derived*).
+
+**Predictions.** P1 holds: the extra sends are the reader's socket overflowing. P2 holds (1.003). P3 holds on the
+medians: 1.037 ≤ 1.05 and 0.999 ≤ 1.05.
+
+## 5 · Verdict, with its scope
+
+§1's first row: **`bbr-bound` holds Chrome's loopback fill to 1.037 sent per packet needed, at 0.999 of `bbr`'s fill
+time** (medians of 7). The cause is the reader's 2 MiB socket buffer overflowing under `bbr`'s unbounded window, which
+a BBRv1 port does not shrink for loss; Cubic, which halves on loss, sends 1.003× and fills in 0.934 of `bbr`'s time here.
+
+The row's fix, `bbr-bound` the default, is **not made**: its cells on file cost elsewhere, and the default is the owner's
+open choice ([`../design.md`](../design.md) §Open, *quinn's `bbr` sends about twice what a 150 ms path holds*). Its
+costs on file: 2.3–3.2 % of its packets meet CoDel against a 2 % bar and an ask at 4 % loss +375 ms over `bbr` against
+a +73 ms bar ([`../transport-conclusions.md`](../transport-conclusions.md) §1 *The bound, measured*); through a kernel link the
+fill F +1.5–1.8 % ([`sent-bytes.md`](sent-bytes.md) §9). This result joins that item as one more cell where `bbr` sends
+twice and the bound does not.
+
+*Scope:* one runner, loopback, Chrome 158 on Linux, 250 KB frames, a reader the server can outrun by more than 1 Gbit/s.
+Only a wired computer on the server's host or a multi-gigabit LAN meets it (*theory*); nothing here is about Wi-Fi, a
+phone, or Chrome on Windows or macOS, where §5.1 saw 1.00–1.01×.
+
+## 6 · For the owner, in plain words
+
+When Chrome on a fast Linux machine downloads a series straight from the server, the server's current congestion
+controller sends almost every byte twice. We now know why: Chrome's network socket has a 2 MB inbox, the controller
+keeps pushing faster than Chrome empties it, the overflow is thrown away by the operating system, and the server resends
+it without slowing down. The bounded variant we already have (`bbr-bound`) stops that: 1.04 copies per byte instead of
+1.95, and the download takes the same time. Plain Cubic does even better here (1.00 copies, 7 % faster). This only
+happens where the network is faster than the browser, so a phone or Wi-Fi reader is not affected. It adds weight to the
+open question of whether `bbr` should stay the default; switching has costs measured elsewhere (slower asks under heavy
+loss), so that choice stays yours.
