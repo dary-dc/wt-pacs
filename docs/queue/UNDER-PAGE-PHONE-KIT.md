@@ -4,6 +4,23 @@ heartbeat: 2026-12-26 03:09 UTC
 by: n43AmdQP
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: both arms in one APK (arm64-v8a for the phone, x86_64 for the rehearsal), frames in the APK, no server host.
+* Frames: `dbts_a1`'s `.sbnd` and metadata in the APK's assets; the app decodes them once with the native client's decode, each
+  checked by its digest, before any step (the step, not the load, is timed). Arm A paints them with wgpu on the SurfaceView
+  under the page, one message a step; arm B hands the same samples to the page, which paints them with the product's painter
+  (`client/paint/painter.js`), no message a step.
+* The step: one injected `input motionevent MOVE` of 8 CSS px (one slice in `touch.js`), steps spaced, the controls hidden in
+  both arms so only the picture changes. Start: the MotionEvent's own event time, read in `Activity.dispatchTouchEvent`
+  (`uptimeNanos`, CLOCK_MONOTONIC). Stop: SurfaceFlinger's actual present time of the layer holding the picture
+  (`dumpsys SurfaceFlinger --latency`, the same clock): the SurfaceView's layer in A, the window's in B. Simplest that reads
+  both arms alike; ruled out: rAF (frame start, not present), FrameMetrics (no SurfaceView), video (not adb-only).
+* Phone commands: one Python script (`adb` and the standard library), the same on the emulator and the phone.
+* Checked: a CI job builds both APKs with `SHA256SUMS`, then runs the script as written on the x86_64 emulator; the trial's
+  `under.sh` with its two mutants still runs and must still kill both. Protocol (table, counts, interleave, void rule,
+  15-minute parts) in the evidence file before any counted row.
+
 ## Resume
 
 2026-12-26 03:09 UTC: claimed. Next: the brief.
