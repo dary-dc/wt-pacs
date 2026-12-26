@@ -2,7 +2,7 @@ state: started
 started: 2026-12-26 07:16 UTC
 heartbeat: 2026-12-26 07:43 UTC
 by: ArATyjHw
-outputs: claude/page-whole-iphone 611e3e8e1
+outputs: claude/page-whole-iphone 611e3e8e1, draft PR 974
 
 ## Plan
 
@@ -19,6 +19,7 @@ or memory: listed as owed. Checked by the visits' exact flags and the mutant; th
 
 ## Resume
 
+2026-12-26 07:43 UTC: draft PR 974 into claude/page-whole-android; counted run 51917097087 at 611e3e8e1 running; gate lab,native running locally; next: wait run, rows, results + counts, line doc
 2026-12-26 07:43 UTC: 611e3e8e1 pushed: setup rows lab/page-whole/rows/ios-setup-51914819378 (all checks pass, key mutant 403); counted run at 611e3e8e1 (3 rounds) running; found: return after 60 s pays a re-dial (QUIC timed out while suspended), same as Android's PAGE-WHOLE-RETURN-FIX; next: wait the counted run, rows into lab/page-whole/rows/ios-<run>, results + counts into the page, line doc, draft PR into claude/page-whole-android
 2026-12-26 07:32 UTC: waiting on setup run 51914819378 at 53bf637f0; next: read it, fix, counted push
 2026-12-26 07:22 UTC: 1cd548f7f pushed: protocol page docs/app/evidence/page-whole-iphone.md (before any counted run); setup run 51914819378 at 53bf637f0 running; next: read its jobs/logs, fix, then a counted push (no [setup]), rows into lab/page-whole/rows/ios-<run>, results + counts
