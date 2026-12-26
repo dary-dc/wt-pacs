@@ -1347,6 +1347,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | SILENT-SESSION-AT-A-MOVE-REVIEW | 12-25 23:50 | SILENT-SESSION-AT-A-MOVE done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 20:00 |
 | CONTROLLERS-BY-THEIR-SPEC (each congestion controller characterised from its RFC or draft against our traffic and wireless links; first of the controller decision) | 12-25 22:20 | — | theory, `docs/transport/controllers.md` §The specifications, on `claude/controllers-by-spec` from `claude/release-v0`, a draft PR into it | 12-27 12:00 |
 | CONTROLLERS-BY-THEIR-SPEC-REVIEW | 12-25 22:20 | CONTROLLERS-BY-THEIR-SPEC done | blind, §Reviews; not merged | 12-27 20:00 |
+| CONTROLLERS-BY-THEIR-SPEC-FIX (appended by CONTROLLERS-BY-THEIR-SPEC-REVIEW, 12-26) | 12-26 02:40 | — | theory, the page corrected in place on `claude/controllers-by-spec`, PR 941, by `docs/queue/CONTROLLERS-BY-THEIR-SPEC-REVIEW/findings.md` B1–B3, m1–m8 | 12-27 16:00 |
+| CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW | 12-26 02:40 | CONTROLLERS-BY-THEIR-SPEC-FIX done | blind, §Reviews; not merged | 12-28 08:00 |
 | CONTROLLERS-BY-THEIR-CODE (what quinn, its fork and the other stacks really implement, line by line against the specification) | 12-25 22:20 | — | theory from source, `docs/transport/controllers-in-code.md` on `claude/controllers-by-code` from `claude/release-v0`, a draft PR into it | 12-27 12:00 |
 | CONTROLLERS-BY-THEIR-CODE-REVIEW | 12-25 22:20 | CONTROLLERS-BY-THEIR-CODE done | blind, §Reviews; not merged | 12-27 20:00 |
 | SERVER-QUIC-STACK (stay on quinn, patch it, take its fork, or serve from another stack; the controller is the reason to ask) | 12-25 22:20 | — | theory, `docs/transport/server-quic-stack.md` on `claude/server-quic-stack` from `claude/release-v0`, a draft PR into it | 12-27 12:00 |
@@ -10374,6 +10376,24 @@ controller must have, and the two or three facts only a measurement can give. En
 ### CONTROLLERS-BY-THEIR-SPEC-REVIEW
 
 As §Reviews: every equation and quotation against its source, every derivation redone; an advocate for CUBIC, one for BBRv1, one for BBRv3.
+
+### CONTROLLERS-BY-THEIR-SPEC-FIX (appended by CONTROLLERS-BY-THEIR-SPEC-REVIEW, 2026-12-26)
+
+*Plan.* From `docs/queue/CONTROLLERS-BY-THEIR-SPEC-REVIEW/findings.md`. Decided: three derivations of `docs/transport/controllers.md`, corrected in
+place (dated, as `docs/adr/disk-access.md` §2) on `claude/controllers-by-spec` (pulled first), PR 941. In order: B1, the in-flight cap taken from
+the release's stream shape (a stream per frame: min of Chromium's connection window and quinn's send window, as `docs/native/quic_streams.py`),
+`controllers.py` and every place its numbers appear recomputed (§The answer, the CUBIC frame, the table, §Bytes, the plain prose); B2, HyStart++'s
+CSS and RFC 9438 §4.10's K = 0 in the CUBIC frame and the fill row; B3, BBRv3's loss check per ACK as the draft has it and `inflight_longterm`'s
+`max` as written, the 1 % claim and the v1-against-v3 line restated with their scope (a simulation is fine, labelled derived). Then m1 (an assert
+per function of the script, each mutated) to m8 as written. Simplest form: the page's own frame kept; nothing new beyond what the findings ask.
+Checked by: the numbers recomputed from the script; every new quote verbatim with its revision; `scripts/check_links.py` and the comment budget
+clean; the line doc's size on the tree merged onto `claude/release-v0`. Nothing timed; no product change. A session that wrote neither the page
+(GiTzUupC) nor its review (LqnorPL1). Ends with the plain-prose explanation for the owner, corrected.
+
+### CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW
+
+Blind, §Reviews: B1–B3 and m1–m8 closed as the findings ask, the numbers recomputed independently, the new asserts mutated, nothing else
+changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### CONTROLLERS-BY-THEIR-CODE (appended 2026-12-25)
 
