@@ -1,0 +1,7 @@
+aligned_16k_test ok
+comment budget ok
+bash -n lab/viewer-shell/android/run.sh ok
+bash -n lab/rust-app/android/run.sh ok
+bash -n scripts/gate.sh ok
+yaml ok
+no personal path
