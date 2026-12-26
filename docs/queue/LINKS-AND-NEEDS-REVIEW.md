@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 01:49 UTC
-heartbeat: 2026-12-26 01:49 UTC
+heartbeat: 2026-12-26 01:54 UTC
 by: PCYVR77S
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Checked by: each finding cites the page line and the source text; link check and
 
 ## Resume
 
+2026-12-26 01:54 UTC: Sources re-fetched (all pins match but Mishra's copy; arXiv refused the container), derivations redone, scratch merge onto claude/controllers-by-spec: line docs in size, 3 unresolved links as on base; next: findings.md (B1 handover duration read as the gap, B2 inherited controllers.md figures under fix, B3 the radio's wake vs transport-conclusions §3 measured), fix rows
 2026-12-26 01:49 UTC: claimed. Next: the brief.
 
 ## Result
