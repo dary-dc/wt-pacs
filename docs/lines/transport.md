@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-26 (gather 13: #991, #917; gather 12: #921, #917, #958, #973, #924; gather 11: #915, #918, #946; #975); 2026-12-22 to 12-25 (#869, #737 to #843, #750, #779, #781, #668, #624 to #681); the rest
+Last verified 2026-12-26 (gather 13: #991, #917; gather 12: #921, #958, #973, #924; gather 11: #915, #918, #946; #975); 2026-12-22 to 12-25 (#869, #737 to #843, #750, #779, #781, #668, #624 to #681); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave; git keeps them (`git show
 71550b59b:docs/lines/transport.md`; 12-22: `f09556301`, then `7d564d6a4`; T7, decided: `9b067f95b`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -99,9 +99,9 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #391 | the transport's design, an inventory (`claude/transport-design`, outside the release) | draft |
 | #403 | the transport arms, the stacks compared (`claude/transport-arms`, outside the release) | draft |
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3); the shape adopted 12-11 |
-| #975 | the controller and link studies: #941, #950, #955, #939, #935, #960, #962, #963, #964, #965 | draft |
-| gather 12 | #921 (dial at a new network, §6; recycle gone), #958 (Chrome on loopback, T1), #973 (K3: missed), #924 (no type: `online` and a return count as a switch) | `claude/release-gather-12`, draft |
-| gather 13 | #991 (a restart on the same key resets the old sessions, `server-restart.md`), #917 (keep-alive re-scoped onto the native client) | `claude/release-gather-13`, draft |
+| #975 | ten controller and link studies (#941 to #965) | draft |
+| gather 12 | #921 (dial at a new network, §6; recycle gone), #958 (Chrome on loopback, T1), #973 (K3: missed), #924 (no type: `online` and a return count as a switch) | draft |
+| gather 13 | #991 (a restart resets the old sessions), #917 (keep-alive tools) | draft |
 
 ## Owed runs
 
@@ -115,7 +115,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   `claude/work-ledger:docs/queue/PHONE-SHORT-SITTING/page.md`; their tools #627, reviewed.
 * T1's links on the phone: sitting C restated, `cubic-restart` alone, three facts at the server
   (`claude/work-ledger:docs/queue/PHONE-SITTING-C.md`), its tools #965. Not run.
-* Keep-alive (#917): the native client's own, a [phone cell](../transport/evidence/keep-alive-on-a-phone.md); its tools built 12-26, its run owed on a sitting.
+* Keep-alive (#917): the native client's own, a [phone cell](../transport/evidence/keep-alive-on-a-phone.md); tools built 12-26, run owed.
 * The sent-bytes ratio on a phone (#633: `bbr` sends about twice what a 150 ms path holds; [sent-bytes](../transport/evidence/sent-bytes.md) §9).
 
 ## Waits for the owner

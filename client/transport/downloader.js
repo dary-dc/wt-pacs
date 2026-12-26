@@ -663,15 +663,13 @@ function retire() {
   session.close();
 }
 
-/** A possible switch since the last session was dropped, its re-dial included: a new connection type, `offline`, `online`, or the page back
- *  from away; its silence is the switch's, not a stalled WebTransport's. A `change` keeping the type is a new estimate: not counted. */
+/** A possible switch since the last session was dropped (a new type, `offline`, `online`, the page back): its silence is the switch's, not WebTransport's. */
 let networkMoved = false;
 
 /** The connection's type at the last network event: a `change` that keeps it (a new rtt or downlink estimate) or reaches `none` has no new network to dial on. */
 let linkType = navigator.connection?.type;
 
-/** A new type, not `none`, is a network to dial on: a session open on the old one may be dead, the web view keeping it (docs/app/evidence/native-gain-android.md §Results).
- *  An unknown type (desktop Chromium) only ends a dial's wait: its `change` is mostly a new estimate. */
+/** A new type, not `none`, is a network to dial on; an unknown one (desktop Chromium) only ends a dial's wait. docs/app/evidence/native-gain-android.md §Results */
 function networkChanged() {
   const type = navigator.connection?.type;
   const moved = type !== linkType && type !== "none";
