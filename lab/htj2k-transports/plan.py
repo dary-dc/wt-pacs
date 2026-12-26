@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """plan.json as the workflow's matrix: `mode=` and `matrix=` lines for $GITHUB_OUTPUT, one job per form (and per run
 label when counted; per mutant, on the first form, under mutants), each with the plan's `args` too; a plan's `rounds` (counted),
-`mutants` (a name, or `{mutate, args}` whose args come first, so its `--arms` wins) and `minutes` replace the defaults. lab/htj2k-transports/README.md
+`mutants` (a name, or `{mutate, args, form}` whose args come first, so its `--arms` wins, on `form` or the first) and `minutes` replace the defaults. lab/htj2k-transports/README.md
 
     python3 lab/htj2k-transports/plan.py [PLAN]
 """
@@ -22,9 +22,9 @@ def jobs(plan):
     if mode == "pilot":
         return [{"name": f"{f} pilot", "args": ["--form", f, "--pilot", *page]} for f in forms]
     if mode == "mutants":
-        return [{"name": f"{forms[0]} {m['mutate'] if isinstance(m, dict) else m}",
-                 "args": ["--form", forms[0], "--rounds", "1", *(["--mutate", m] if isinstance(m, str) else m["args"]), *page]}
-                for m in plan.get("mutants", MUTANTS)]
+        mutants = [{"mutate": m, "args": ["--mutate", m]} if isinstance(m, str) else m for m in plan.get("mutants", MUTANTS)]
+        return [{"name": f"{m.get('form', forms[0])} {m['mutate']}",
+                 "args": ["--form", m.get("form", forms[0]), "--rounds", "1", *m["args"], *page]} for m in mutants]
     if mode == "counted":
         return [{"name": f"{f} run {r}", "args": ["--form", f, "--run", r, "--timeouts", plan["timeouts"], *page,
                                                        *(["--rounds", str(plan["rounds"])] if "rounds" in plan else [])]}

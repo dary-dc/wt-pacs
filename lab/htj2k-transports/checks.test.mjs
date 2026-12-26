@@ -1,7 +1,7 @@
 // The run's metrics and checks against hand-made visits:  node lab/htj2k-transports/checks.test.mjs
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { FILL, JUMP_TO, countsAgree, dropRuns, failedVisit, judge, metrics, pooledLoss, relayArgs, seedOf, sentBytes, tally } from "./checks.mjs";
+import { FILL, JUMP_TO, countsAgree, dropRuns, failedVisit, judge, metrics, pooledLoss, relayArgs, seedOf, sentBytes, tally, uncaught } from "./checks.mjs";
 import { ccSummary, pathTotals, tcpCounts } from "./server-counts.mjs";
 import fs from "node:fs";
 import os from "node:os";
@@ -270,4 +270,19 @@ test("ss's counters, summed over connections", () => {
   const ss = "ESTAB 0 0 10.77.0.2:4433 10.77.0.1:5000\n\t bbr wscale:7,7 bytes_sent:1000 bytes_retrans:10 segs_out:5 data_segs_out:4\n"
     + "ESTAB 0 0 10.77.0.2:4433 10.77.0.1:5001\n\t bbr wscale:7,7 bytes_sent:500 segs_out:2 data_segs_out:1";
   assert.deepEqual(tcpCounts(ss), { connections: 2, bytesSent: 1500, bytesRetrans: 10, segsOut: 7, dataSegsOut: 5 });
+});
+
+/** A mutant is caught only when its check fires on every arm it names: a fire on one arm leaves the others uncaught, and a VOID by another reason does not count. */
+test("a mutant's check must fire on every arm it names", () => {
+  const cubic = "check 1: the server's sockets ran cubic";
+  const rows = [
+    { arm: "NWS", void: [`${cubic}`] },
+    { arm: "NH2", void: ["check 1: the server's sockets ran nothing read"] },
+  ];
+  assert.deepEqual(uncaught(cubic, ["NH2", "NWS"], rows), ["NH2"]);
+  rows.push({ arm: "NH2", void: [cubic] });
+  assert.deepEqual(uncaught(cubic, ["NH2", "NWS"], rows), []);
+  const digest = [{ arm: "NQ", stop: "check 5: frame 0 false" }, { arm: "NQS" }];
+  assert.deepEqual(uncaught("check 5", ["NQ", "NQS"], digest), ["NQS"]);
+  assert.deepEqual(uncaught("check 2", ["NQ"], [{ arm: "NQ" }], { NQ: ["check 2: server->client mean run 1.00 packets, not 3–5"] }), []);
 });

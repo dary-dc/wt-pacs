@@ -199,3 +199,10 @@ export function pooledLoss(form, visits) {
   }
   return { ...out, fails };
 }
+
+/** The arms a mutant's check did not fire on: a visit's stop or VOID, or the arm's pooled `fails`, starting with `check` (§8 Checks). The mutant is caught when none is left. */
+export function uncaught(check, arms, rows, pooled = {}) {
+  const fired = (a) => (pooled[a] ?? []).some((f) => f.startsWith(check))
+    || rows.some((r) => r.arm === a && [r.stop, ...(r.void ?? [])].some((v) => v?.startsWith(check)));
+  return arms.filter((a) => !fired(a));
+}

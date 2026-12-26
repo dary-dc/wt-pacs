@@ -13,7 +13,7 @@ import path from "node:path";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { order } from "../order.mjs";
-import { FILL, FORMS, JUMP_TO, busiest, dropRuns, failedVisit, judge, metrics, pooledLoss, relayArgs, seedOf, sentBytes, tally } from "./checks.mjs";
+import { FILL, FORMS, JUMP_TO, busiest, dropRuns, failedVisit, judge, metrics, pooledLoss, relayArgs, seedOf, sentBytes, tally, uncaught } from "./checks.mjs";
 import { ccSummary, pathTotals, reportFrames, serverCpuMs, tcpCounts } from "./server-counts.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
@@ -28,7 +28,7 @@ if (!process.env.HTJ2K_TRANSPORTS_NS) {
 
 /** Each mutant, the check it must fire and the visits that show it (§8 Checks). */
 const MUTANTS = {
-  cubic: { check: "check 1", arms: ["WS", "H2"], kinds: ["plain"] },
+  cubic: { check: "check 1: the server's sockets ran cubic", arms: ["WS", "H2"], kinds: ["plain"] },
   "ge-r-100": { check: "check 2", arms: ["WT"], kinds: ["plain"] },
   "one-direction-log": { check: "check 2", arms: ["WT"], kinds: ["plain"] },
   "no-force-quic": { check: "check 3", arms: ["H3"], kinds: ["plain"] },
@@ -289,13 +289,14 @@ outer: for (let round = 0; round < ROUNDS; round++) {
         break outer;
       }
       stopped = judge(row, ARMS[name]);
+      if (stopped) row.stop = stopped;
       rows.push(row);
       fs.appendFileSync(OUT, JSON.stringify(row) + "\n");
       const m = kind === "plain" ? `F ${row.F?.toFixed(0)} G ${row.G?.toFixed(0)}` : `J ${row.J?.toFixed(0)} JF ${row.JF?.toFixed(0)}`;
       console.log(`r${round} ${kind.padEnd(5)} ${name.padEnd(3)} ${m} ms F0 ${row.F0?.toFixed(0)} wall ${row.end?.toFixed(0)}` +
         ` core ${row.busiestCore?.visit?.toFixed(2)}/${row.busiestCore?.max?.toFixed(2)} ${row.protocols?.join(",") ?? ""}${row.tcpCongestion ? ` ${row.tcpCongestion}` : ""}` +
         `${row.timedOut ? "  TIMEOUT" : ""}${row.void ? `  VOID ${row.void.join("; ")}` : ""}`);
-      if (stopped) break outer;
+      if (stopped && !MUTATE) break outer;
       prev = name;
     }
   }
@@ -314,9 +315,11 @@ if (PILOT && RUN === "pilot") {
   console.log(`visit timeouts, 3x the slowest arm's pilot median: ${JSON.stringify(limits)}`);
 }
 if (MUTATE) {
-  const fired = (stopped ?? "").startsWith(MUTANTS[MUTATE].check) || rows.some((r) => r.void?.some((v) => v.startsWith(MUTANTS[MUTATE].check)));
-  console.log(`MUTANT ${MUTATE}: ${fired ? "FIRED" : "NOT CAUGHT by"} ${MUTANTS[MUTATE].check}${stopped ? ` (${stopped})` : ""}`);
-  process.exit(fired ? 0 : 1);
+  const { check } = MUTANTS[MUTATE];
+  const pooled = Object.fromEntries(NAMES.map((a) => [a, pooledLoss(FORM, rows.filter((r) => r.arm === a)).fails.map((f) => `check 2: ${f}`)]));
+  const missed = uncaught(check, NAMES, rows, pooled);
+  console.log(`MUTANT ${MUTATE}: ${missed.length ? `NOT CAUGHT on ${missed.join(",")} by` : `FIRED on ${NAMES.join(",")}:`} ${check}`);
+  process.exit(missed.length ? 1 : 0);
 }
 if (stopped) {
   console.log(`STOPPED: ${stopped}`);
