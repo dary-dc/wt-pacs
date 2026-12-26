@@ -97,8 +97,9 @@ their minors. Its review's fixes (12-26): the summary's computer clause, the car
 * **The product's features by route, our Rust holding the connection** (2026-12-25): [`../app/evidence/features-native-routes.md`](../app/evidence/features-native-routes.md);
   read; PR 888, fixed at `ddbddd48a`, its fix's review owed.
 * **Which toolkits run the page's browser code itself** (2026-12-26): [`../app/evidence/which-toolkits-run-our-page.md`](../app/evidence/which-toolkits-run-our-page.md);
-  read; own engines run the planner only (C routes), the rest pack the page; `claude/which-toolkits-run-our-page`, draft PR into
-  `claude/app-docs-gather`. Queued from it: WebF's study and trial.
+  read; own engines run the planner only (C routes), the rest pack the page, Cefrium runs it whole on Android only;
+  `claude/which-toolkits-run-our-page`, PR 1010 into `claude/app-docs-gather`, corrected 12-26 by its review's findings,
+  its fix's review owed. Queued from it: WebF's study and trial.
 * **The app routes' order** (2026-12-25): the page's earlier form, PR 944, gathered; replaced by the page by route.
 
 ## Owed
