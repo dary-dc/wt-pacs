@@ -366,7 +366,7 @@ x86_64 image under SwiftShader's Vulkan; an iPhone 11 simulator on iOS 26.2, Xco
 counted runs). The server's log shows each session ending idle by timeout after the fill, about 32 s apart, and the
 next one asking the whole series again: `client/native`'s `sessions` dials again with the view's last want, which the
 page's store does not resend as frames arrive. The trial's core now drops what it holds from that want
-(`e0e8a17df`; its run below), and the fix where it belongs, in `sessions`, is the queued row NATIVE-REDIAL-ASKS-OWED-FIX.
+(`e0e8a17df`; its run below), and the fix where it belongs, in `sessions`, is queued.
 
 **What the build corrected** (each a change from §1 to §10, *measured* by the build or the run):
 

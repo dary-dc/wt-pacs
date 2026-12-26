@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-26 (the app page rewritten by route; React Native with no web view read). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-26 (the app page rewritten by route; React Native with no web view read and trialled). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -103,7 +103,7 @@ their minors. Its review's fixes (12-26): the summary's computer clause, the car
 * **The product's features by route, our Rust holding the connection** (2026-12-25): [`../app/evidence/features-native-routes.md`](../app/evidence/features-native-routes.md);
   read; PR 888, fixed at `ddbddd48a`, its fix's review owed.
 * **React Native with no web view** (2026-12-26): [`../app/evidence/react-native-runs-the-page.md`](../app/evidence/react-native-runs-the-page.md);
-  read; PR 1011, fixed; owed: its fix's review, its trial.
+  read, then its trial run (`lab/shells/react-native-page`, `react-native-page.yml`, run 52020444626); PR 1011. Owed: the trial's review; the redial fix in `client/native` (queued).
 
 ## Owed
 
