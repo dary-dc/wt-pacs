@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 11:41 UTC
-heartbeat: 2026-12-26 11:41 UTC
+heartbeat: 2026-12-26 11:44 UTC
 by: Y6pB8ng4
 outputs: (none yet)
 
@@ -19,6 +19,7 @@ Ends "ready to merge: branch, commit" or fix rows (a blocker appends FIX and FIX
 
 ## Resume
 
+2026-12-26 11:44 UTC: 12:25 steps 1-5 read: page before rows (yes), table and ratios recomputed by my own script (match), one cost found charged by key (the lab levers' load: every arm without a page key has the earlier first picture, 3 sets), B built as A4+bound not A*+bound, x on SMALL misstated. Next: lab levers' tests rerun and two mutants (server, cargo test --features lab-levers), then findings.md.
 2026-12-26 11:41 UTC: claimed. Next: the brief.
 
 ## Result
