@@ -14,8 +14,8 @@ No rerun of the counted visits (the host is a container, ~25 min; only if a figu
 
 ## Resume
 
-2026-12-26 05:27 UTC: 06:00 tests rerun (pass), 10 mutants redone (5 survive, on registered bounds); B1 bytes denominator, B2 K2 at host ceiling drafted; next: link check base vs branch, comment budget, findings.md, fix rows
-2026-12-26 05:26 UTC: 05:45 rows recomputed (medians match summary); two candidate blockers (bytes denominator differs by arm; K01/K1-B fills at a host ceiling); next: code tests and mutants, design.md diff, findings.md
+2026-12-26 05:27 UTC: tests rerun (pass), 10 mutants redone (5 survive, on registered bounds); B1 bytes denominator, B2 K2 at host ceiling drafted; next: link check base vs branch, comment budget, findings.md, fix rows
+2026-12-26 05:26 UTC: rows recomputed (medians match summary); two candidate blockers (bytes denominator differs by arm; K01/K1-B fills at a host ceiling); next: code tests and mutants, design.md diff, findings.md
 2026-12-26 05:24 UTC: claimed. Next: the brief.
 
 ## Result

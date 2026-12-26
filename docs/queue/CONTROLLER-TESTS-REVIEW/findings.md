@@ -20,7 +20,7 @@ the branch's rows, shown; **theory** not measured. Recompute script: `recompute.
   K2 0.1 % 1 556 ms against 3 412 ±25 %, refuted on the fast side. The registered thresholds in `summary.py` are the
   page's (1.25; 1.2–2.0; ±25 % at 17.3 and 5.5 Mbit/s).
 * **Tests (M).** `summary_test.py` OK (4); `tally.test.mjs` 3 pass. `scripts/check_links.py`: 3 unresolved on the branch,
-  the same 3 on `claude/release-v0` (none added). Comment budget ok. CI on `c28cac7a0` at 06:00: gate (lab), parts,
+  the same 3 on `claude/release-v0` (none added). Comment budget ok. CI on `c28cac7a0` at 05:28: gate (lab), parts,
   deploy success; gate (product) still running.
 * **The losing-arm check** names the controller lines and sessions; nothing outside the brief changed (the T1 line of
   `docs/transport/design.md`, the line doc, `lab/controller-tests/`).

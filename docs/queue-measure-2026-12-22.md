@@ -65,8 +65,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | CONTROLLER-CANDIDATE-IN-LAB-FIX-REVIEW | 12-26 04:39 | CONTROLLER-CANDIDATE-IN-LAB-FIX done | blind, §Reviews; not merged | 12-31 20:00 |
 | CONTROLLER-TESTS (the few tests CONTROLLER-DECISION names that need no phone) | 12-26 03:40 | CONTROLLER-DECISION-REVIEW done, LINKS-FROM-RECORDINGS-REVIEW done | `claude/controller-tests` from `claude/release-v0`, lab code and rows, a draft PR into it | 12-30 12:00 |
 | CONTROLLER-TESTS-REVIEW | 12-26 03:40 | CONTROLLER-TESTS done | blind, §Reviews; not merged | 12-30 20:00 |
-| CONTROLLER-TESTS-FIX (appended by CONTROLLER-TESTS-REVIEW, 12-26) | 12-26 06:05 | — | `claude/controller-tests` (PR 964), by `docs/queue/CONTROLLER-TESTS-REVIEW/findings.md` B1, B2 | 12-29 12:00 |
-| CONTROLLER-TESTS-FIX-REVIEW | 12-26 06:05 | CONTROLLER-TESTS-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
+| CONTROLLER-TESTS-FIX (appended by CONTROLLER-TESTS-REVIEW, 12-26) | 12-26 05:29 | — | `claude/controller-tests` (PR 964), by `docs/queue/CONTROLLER-TESTS-REVIEW/findings.md` B1, B2 | 12-29 12:00 |
+| CONTROLLER-TESTS-FIX-REVIEW | 12-26 05:29 | CONTROLLER-TESTS-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
 | PHONE-SITTING-C-RESTATED (the phone's controller sitting, its arms from the decision) | 12-26 03:40 | CONTROLLER-DECISION-REVIEW done | `docs/queue/PHONE-SITTING-C.md` on the ledger; no phone touched | 12-29 12:00 |
 | PHONE-SITTING-C-RESTATED-REVIEW | 12-26 03:40 | PHONE-SITTING-C-RESTATED done | blind, §Reviews | 12-29 20:00 |
 | PHONE-SITTING-C-RESTATED-FIX (B1, B2, m1–m5 of its review) | 12-26 04:50 | — | `docs/queue/PHONE-SITTING-C.md` on the ledger, corrected in place; no phone touched | 12-29 12:00 |
