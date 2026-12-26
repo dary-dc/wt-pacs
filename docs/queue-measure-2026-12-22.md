@@ -7,7 +7,7 @@ a review ends "ready to merge: branch, commit"; a review's blockers append their
 
 Closes 2026-12-29 23:59 UTC.
 
-Starter woken: 2026-12-26 18:24 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
+Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
 
 ## Rules of this file
 
@@ -39,7 +39,13 @@ Starter woken: 2026-12-26 18:24 UTC (a push that changes this line starts the re
 | row | not before | needs | output | latest |
 | --- | --- | --- | --- | --- |
 | RELEASE-GATHER-13-FIX-REVIEW | 12-26 16:50 | RELEASE-GATHER-13-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 23:00 |
-| RELEASE-NEXT-WHOLE (the coordinating session, 12-26: PR 999 holds 972, 975 and 994; the four and the default controller were never run as one) | 12-26 18:30 | RELEASE-GATHER-13-FIX-REVIEW done | `claude/release-next` from `claude/release-gather-13`, a draft PR into `claude/release-v0`; `docs/queue/RELEASE-NEXT-WHOLE/page.md` | 12-28 12:00 |
+| DEPLOY-CANDIDATE (the coordinating session, 12-26: one commit with images, fit to be deployed) | 12-26 18:40 | RELEASE-GATHER-13-FIX-REVIEW done | `claude/release-next` from `claude/release-gather-13`; CI and both images at its tip; a draft PR into `claude/release-v0` | 12-27 12:00 |
+| DEPLOY-LAB-HOST (the coordinating session, 12-26: the rehearsal, by the page's own steps) | 12-26 18:40 | DEPLOY-CANDIDATE done | the lab host at the candidate; `docs/queue/DEPLOY-LAB-HOST/page.md` | 12-27 16:00 |
+| DEPLOY-BY-HAND-PROOF (the coordinating session, 12-26: the by-hand page on hosts of several kinds) | 12-26 18:40 | DEPLOY-CANDIDATE done | `claude/deploy-by-hand-proof` from `claude/release-next`: `by-hand.yml` and `deploy/BY-HAND.md` only; a draft PR into it | 12-27 16:00 |
+| DEPLOY-BROWSERS (the coordinating session, 12-26: the candidate in Safari, Android's Chrome, Firefox) | 12-26 18:40 | DEPLOY-CANDIDATE done | runs and rows on `claude/deploy-browsers`; `docs/queue/DEPLOY-BROWSERS/page.md` | 12-27 16:00 |
+| DEPLOY-CANDIDATE-REVIEW | 12-26 18:40 | DEPLOY-CANDIDATE done | blind, §Reviews; each merge read against its parents; not merged | 12-27 16:00 |
+| DEPLOY-READY (the coordinating session, 12-26: the verdict, by a session that wrote none of it) | 12-26 18:40 | DEPLOY-CANDIDATE-REVIEW done, DEPLOY-LAB-HOST done, DEPLOY-BY-HAND-PROOF done, DEPLOY-BROWSERS done, DEFECT-HUNT-SERVER-2-REVIEW done, DEFECT-HUNT-PAGE-2-REVIEW done | `docs/queue/DEPLOY-READY/page.md`, then `docs/queue/DEPLOY-READY/notice.md` in a push of its own, last | 12-28 12:00 |
+| RELEASE-NEXT-WHOLE (the coordinating session, 12-26: PR 999 holds 972, 975 and 994; the four and the default controller were never run as one) | 12-26 18:30 | DEPLOY-CANDIDATE done | rows on `claude/release-next-whole` from `claude/release-next`; `docs/queue/RELEASE-NEXT-WHOLE/page.md` | 12-28 12:00 |
 | RELEASE-NEXT-WHOLE-REVIEW | 12-26 18:30 | RELEASE-NEXT-WHOLE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
 | LIST-OPENING-REDIALS-CAUSE (the coordinating session, 12-26: the list's loss 1, one opening in six dials twice at r40, its cause open) | 12-26 18:30 | — | `claude/list-opening-redials` from `claude/list-every-gesture`, a draft PR into `claude/list-bounded`; the cause and its smallest repair | 12-28 12:00 |
 | LIST-OPENING-REDIALS-CAUSE-REVIEW | 12-26 18:30 | LIST-OPENING-REDIALS-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
@@ -1657,11 +1663,40 @@ min: about 5 h before the viewer cells, checks and reruns. PHONE-SITTING-PLAN fi
 
 ## Briefs
 
+### DEPLOY-CANDIDATE (the coordinating session, 2026-12-26)
+
+*Decides:* which commit is deployed next. Urgent: before every other row. *Plan.* (1) RELEASE-GATHER-13-FIX-REVIEW named no blocker: go on; it named one: release this row, its fix's review added to the needs. (2) `claude/release-next` from `claude/release-gather-13`: PR 959 (`50aacdd88`, `cubic-restart` the default controller) merged onto it with `--no-ff` as the last merge,
+its three document conflicts resolved to what both sides say. Nothing else goes in. `claude/release-v0` must be an ancestor of the tip, so that it can later be moved to this very commit and the images stay valid. (3) CI's whole gate green at the tip (a draft PR into `claude/release-v0`). (4) The images at the tip: `image.yml` run by `workflow_dispatch` on this branch (`gh workflow run image.yml --ref claude/release-next`); both platforms and the manifest there, pulled once from the registry without a credential.
+Dispatch refused: say so with the exact words, leave the rest done, and note that the images then come when `claude/release-v0` is moved. (5) **The controller is a flag**: show on the built image that `--congestion bbr` still gives the earlier one, and how a host started by `deploy/BY-HAND.md` passes it, so that the owner's choice of default does not need another build. The Result's first line: the full commit, images yes or no. Moves neither `claude/release-v0` nor `main`.
+
+### DEPLOY-LAB-HOST (the coordinating session, 2026-12-26)
+
+*Decides:* whether the candidate can be put on a host by `deploy/BY-HAND.md` and taken off again. As RELEASE-LAB-HOST (12-23), HOST-LOCK held and freed; the lab host only, no other host named or touched. *Plan.* (1) `f893d77432e439190d79b935c7c9e20d022d752a` put there first, as a host that was set up on 12-23 has it: the host's nginx, one server container, the visit reports still written by nginx's own receiver.
+(2) The update to the candidate with the page's blocks as written, every command and its output kept (addresses scrubbed): what had to be typed that the page does not say, what of the old setup stays behind (the nginx receiver, its log, its include), whether the reports kept before are still there and where new ones go now. (3) The way back, then forward again. Seconds without the page and without the server, each way, measured from outside.
+(4) At the candidate: health; the net-check from a GitHub runner, `usb_cine` over WebTransport and over the WebSocket, two rounds interleaved, every frame exact and drawn; a server restart during a visit; the host rebooted once, and what came back by itself; memory and CPU at rest and in a fill, beside `f893d7743`'s. (5) From nothing: undo everything, then the page's steps 1 to 9 on the clean host. (6) `page.md`: the commands of the update from `f893d7743`, one by one, with what each prints, as a person will type them; what a reader notices; what is different on the host afterwards.
+A fault of the product's or of the page's gets its fix row, its review, and both names in DEPLOY-READY's needs. The host is left at the candidate, healthy.
+
+### DEPLOY-BY-HAND-PROOF (the coordinating session, 2026-12-26)
+
+*Decides:* whether `deploy/BY-HAND.md` holds for the candidate on hosts unlike the lab's. *Plan.* `by-hand.yml` on its own branch, `NEW` the candidate, `OLD` `8d8f81d40729279b67418e8ee5c2dc67db143591` and, in one more cell, `f893d7743`, whose reports nginx still received. Its present cells, and these, each because a real host may be so: ARM64 with nginx 1.28.2 built without the HTTP/2 module; the server on **one** core that other work already half fills (`--cpuset-cpus 0`, a load beside it): does every frame come exact, how long a first picture and a fill take beside the same with two cores, does the sender starve;
+a host whose nginx is managed by another program, so that no file under its own folder is edited and no signal is sent to it: the site file rendered beforehand on another machine and handed over (§A host whose nginx another program manages), with the list of the modules and directives our site needs, so that a person can compare it with `nginx -V` before anything is changed; the container's default log driver and its growth over a day (*derived*). Also what is read only on a host before anything is done: one block that prints every fact the page needs and changes nothing, proved to change nothing.
+Where the page is wrong or silent it is corrected here, simplest words first. Times are quoted only between cells of one machine.
+
+### DEPLOY-BROWSERS (the coordinating session, 2026-12-26)
+
+*Decides:* whether a reader's browser shows the candidate as it should. *Plan.* The candidate's page and server on GitHub's runners, by the workflows that exist (`release-browsers.yml`, `release-on-android.yml`), adjusted on this branch only: Chromium, Firefox and Safari on macOS, Safari on the iOS simulator at the two latest versions the runners have, Chrome on the Android emulator. In each: open, scroll, jump, *Lossless*, the list and back, the page hidden and shown, the network dropped and back, a visit where WebTransport cannot be had (the WebSocket), the visit report offered and sent only after a yes.
+Every frame's exactness checked where the engine lets it be read; the notice for browsers not built on Chromium seen where it belongs. Beside it, the same on `f893d7743` for what fails, so that an old fault is not called new. Known: Safari may hold a painted frame (`where-safari-holds-the-asks.md`); say how a reader meets it, no new study. Simulators and emulators show behaviour, never a phone's time. A new fault gets its fix row, its review, and both names in DEPLOY-READY's needs.
+
+### DEPLOY-READY (the coordinating session, 2026-12-26)
+
+*Decides:* whether a person can start the deploy. Blind, by a session that wrote none of the rows it needs; §Reviews holds for DEPLOY-LAB-HOST, DEPLOY-BY-HAND-PROOF and DEPLOY-BROWSERS, which have no review row of their own. *Plan.* (1) Their claims against their logs; the update's commands typed once more on the lab host from `f893d7743` by this session, from the page alone. (2) The two defect hunts' reviewed findings: any that a reader or a host would meet in the candidate and that is worse than what `f893d7743` does? Then not ready until its fix is reviewed: a new candidate is a new row, the lab host's update done again on it.
+(3) Not ready: append what is missing with its review, add the names to this row's needs, release the row. (4) Ready: `page.md`, at most a page and a half: the commit; what a reader notices since `f893d7743`; what gets worse and the flag that takes it back; the order of the update; what no test here covers (a phone on a mobile network, a real iPhone); the words asked of the owner. Then, **in a push of its own and last**, `notice.md`: its first line `ready <full commit>`, then at most eight plain lines for the owner. That push is what tells them; no other row writes that file. Nothing here names a host, an address, a person or a date of use.
+
 ### RELEASE-NEXT-WHOLE (the coordinating session, 2026-12-26)
 
 *Found:* by git, `claude/release-gather-13` holds gathers 11 and 12 and the controller studies, so one merge brings all four; PR 959 (the default controller, `50aacdd88`) conflicts with it in three documents only. What a reader gets from them together was never run.
 *Decides:* whether the owner takes gather 13, and PR 959 on top of it, with one word each. No loss against today: both go. A loss: it is named with the change that brings it, that change's fix row is appended, and the rest goes without it.
-*Plan.* (1) `claude/release-next`: gather 13 as its fix review left it, PR 959 merged onto it as the last commit, so that either can be taken alone; the conflicts resolved to what both pages say. CI's whole gate read green. (2) The protocol pushed before the first counted run. Arms, interleaved, seeded: the release's tip `2c2fc1849`; gather 13; `release-next`.
+*Plan.* (1) *(12-26 18:40: DEPLOY-CANDIDATE builds `claude/release-next`; this row runs it and changes nothing on it.)* (2) The protocol pushed before the first counted run. Arms, interleaved, seeded: the release's tip `2c2fc1849`; gather 13; `release-next`.
 The product's viewer and server, each arm's own page with its own server. Cells: the first open, a jump during the fill, a scroll at pace, the first ask after a pause of 15 s, a server restart, a reader refused; links from `docs/transport/link-conditions.md`, a phone's cellular median first, then Wi-Fi. Read: the wait at the stop, bytes sent for each byte needed, second dials, any frame lost or painted in the wrong place. The host's edge measured first; nothing claimed past it.
 (3) `page.md`, for the owner: what a reader notices, change by change, in at most a page; every default that changes, its old and new value and the flag back; what gets worse; the two words asked. A loss that comes from PR 959 is set beside that PR's own list, which already names several.
 *Checked by:* the numbers recomputed from the rows; `git merge-base --is-ancestor` shown for each PR said to be inside. Merges nothing.
