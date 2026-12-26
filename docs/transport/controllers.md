@@ -331,6 +331,9 @@ driver and the aggregation: a TCP download added "several hundred milliseconds o
 Linux (Ending the Anomaly §2.1, Figure 2); Wi-Fi's queue is shared with the home's other stations, the cellular one is
 the reader's own.
 
+Each link's rate, jitter, loss and queue, the radio's sleep, handovers, a policer, a VPN and the server's own uplink,
+with the needs they threaten: [`links-and-needs.md`](links-and-needs.md).
+
 **Verdict, with its scope.** On the phone's links as the standards and the measurements on file describe them, the
 common case is a changing rate behind a deep queue, with random loss at IP rare (≤ 0.1 %) and congestive loss at the
 buffer's overflow. Random loss of 1 % and over is a tail, and our lab's 1–3 % iid cells sit in it (M:
