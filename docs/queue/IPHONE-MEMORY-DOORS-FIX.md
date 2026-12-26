@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 03:11 UTC
-heartbeat: 2026-12-26 03:39 UTC
+heartbeat: 2026-12-26 03:40 UTC
 by: pMoX1Vn9
-outputs: claude/iphone-memory-doors, 6445cf61d, PR 954
+outputs: claude/iphone-memory-doors, cdb274e54, PR 954
 
 ## Resume
 
+2026-12-26 03:40 UTC: cdb274e54: iOS 26 results, verdict (m1, P3, P6), M1 written. Next: xcode-27 job of 51888871640 (gh api runs/51888871640/artifacts memory-doors-27) -> runs/51888871640-6445cf61d-ios27, the iOS 27 account in place (B2, m2), Not done, plain words, line doc, gate, ledger done.
 2026-12-26 03:39 UTC: a78f49c12: run 51888871640 macos-26 rows committed (P6 10/10 during hold; 26.5 file panel timeout). xcode-27 job still running; next: page rewrite, then its artifact.
 2026-12-26 03:15 UTC: 51856917321's memory-doors-27 committed; M1 read (app side at the tag: public addBuffer ios(27.0), _addDataSpan internal only). Waiting run 51888871640; then its rows, page rewrite (P3, P6, iOS 27 account, M1, m1, m2).
 2026-12-26 03:14 UTC: 6445cf61d pushed: run 51888871640 (both jobs). Next: wait it (gh api runs/51888871640), download memory-doors-26/27 artifacts into docs/app/evidence/iphone-memory-doors/runs/, commit 51856917321's memory-doors-27 (scratch a27/), restate P3, P6, M1, m1, m2 on the page.
