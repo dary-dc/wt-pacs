@@ -112,6 +112,9 @@ off. The server sends one datagram a `sendmsg` on macOS, so every arm there shar
 
 ### 5.1 Loopback, client CPU per 10⁶ B and ceiling (`loop-250k`; median [min–max] of 7)
 
+*Corrected 2026-12-26:* the quinn arm at its best on Linux is `quinn-ack2`, the server at its default, not `quinn (one ACK
+in 10)`; macOS ran only one-in-10 arms. §5.4 reruns both systems with every arm against the server at its default.
+
 | system | arm | client ms per 10⁶ B | ceiling, 10⁶ B/s | client cores | server cores | Chrome's network service, ms per 10⁶ B |
 | --- | --- | --: | --: | --: | --: | --: |
 | Linux | chrome | 8.00 [7.70–8.65] | 162 [152–181] | 1.37 | 0.66 | 5.05 [3.95–5.25] |
@@ -155,18 +158,74 @@ condition, twice. Under 2 % loss, CPU per byte here is time, not bytes (25 to 16
   1.055–1.090× slower (N1: 1.054–1.089). Asked for one in 10, quinn becomes the slower: Chrome's time is 0.91–0.92 of
   its own. The prediction was within 3 %.
 
+### 5.4 Rerun, 2026-12-26: every arm against the server at its default
+
+**Run.** The §3 addendum was pushed at `4911eb3c2` (committed 06:19:07 UTC); the counted run is 51908358469 at `8e7988e95`, Linux
+and macOS, its first fill ending 06:22:45 UTC. Rows: `lab/recv-cost/rows/{linux,darwin}-8e7988e95-counted-yes.jsonl`, the tables
+`run.py summary`'s. **7 of 7 fills in every (system, cell, arm): 126 fills, 100 800 of 100 800 frames exact, no miss.**
+Chrome 158 on `ubuntu-24.04` and 159 on `macos-latest` (arm64, 3 cores), as before. Every row's `server_flags` is empty but
+`quinn-ack10`'s (`--peer-ack-every 10`) and the loss cells' `--congestion cubic-restart`.
+
+`loop-250k`, median [min–max] of 7 (*measured*); **bold** is the quinn arm at its best on that system:
+
+| system | arm | client ms per 10⁶ B | ceiling, 10⁶ B/s | client cores | server cores | Chrome ÷ arm, fill time by round | stalls |
+| --- | --- | --: | --: | --: | --: | --: | --: |
+| Linux | chrome | 8.00 [7.50–9.20] | 189 [142–192] | 1.44 | 0.67 | — | 0 |
+| Linux | **quinn** (one ACK in 2) | 2.20 [2.15–2.20] | **430** [427–450] | 0.94 | 0.80 | 2.28 [2.23–3.01], 7/7 | 0 |
+| Linux | quinn-ack10 | 1.85 [1.75–1.90] | 393 [79–404] | 0.71 | 0.57 | 2.05 [0.55–2.73], 5/7 | 1 |
+| macOS | chrome | 12.49 [10.69–13.06] | **99** [71–132] | 1.24 | 0.76 | — | 0 |
+| macOS | quinn | 6.80 [6.14–7.49] | 143 [116–163] | 0.99 | **1.06** | 1.44 [0.98–2.31], 6/7 | 0 |
+| macOS | **quinn-apple** | 5.77 [4.97–6.79] | **152** [130–187] | 0.88 | **1.05** | 1.57 [1.12–2.14], 7/7 | 0 |
+
+`loop-32k` (ceiling, 10⁶ B/s; stalls): Linux chrome 56, quinn 119, quinn-ack10 100 (2 stalls: 13 and 25); macOS chrome
+61, quinn 100, quinn-apple 108, no stall. The loss cells (fill time, median of 7): 20 Mbit/s chrome 94.0 s, quinn 86.8 s,
+quinn-ack10 103.6 s; Chrome ÷ quinn 1.071 [1.058–1.091] 7/7 slower, Chrome ÷ quinn-ack10 0.905 [0.896–0.914] 0/7.
+50 Mbit/s: 89.4, 84.6, 98.2 s; 1.067 [1.043–1.132] 7/7 and 0.923 [0.884–0.966] 0/7. §5.2's reading of the ACK rate repeats.
+
+**The server binds on macOS's quinn arms** (1.05–1.06 of a core, every fill 0.86–1.20): by §4 their ceilings are lower
+bounds on the client. At quinn's default the server takes three times the ACKs it did at one in 10 (§5.2's 9 350 against
+3 100), so it spends more per byte sent (*theory* for the cause; the cores are measured). The runner is not
+full: client and server together are about 2 of its 3 cores.
+
+**Stalls** (a fill under a third of its arm's median, §3 addendum). *Measured*, both runs' loopback fills: **0 of 56** with
+the server at its default (Linux `quinn-ack2` 14, the rerun's Linux `quinn` 14, macOS `quinn` and `quinn-apple` 28), and
+**7 of 56** at one ACK in 10 (§5.1's Linux 2, macOS `quinn` 2, `quinn-apple` 0; the rerun's `quinn-ack10` 3). Chrome: 0 of
+56 (Linux and macOS, both runs). *Derived*: one-sided Fisher exact, p = 0.006. Under this rule §5.1 holds 4 stalls
+(Linux `loop-250k` round 4 and `loop-32k` round 2, macOS `quinn` rounds 2 and 6), not the review's seven slow fills: it
+also counted `quinn-apple`'s 54, 42 and 32 (medians 120 and 81) and Linux `loop-32k` round 1's 36.5. The association is now on both rates on one runner and in two runs; the cause is still not separated (*theory*, the review's:
+`bbr`'s bandwidth estimate falls when ACKs come ten packets at a time).
+
+**Predictions of the addendum.**
+
+* **R1 holds.** No stall at the server's default on either system; `quinn-ack10` stalls in 3 of 14 Linux loopback fills.
+* **R2 holds on macOS and on Linux's other cells, refuted on Linux `loop-250k`.** Chrome's median ceiling moved 106 → 99
+  (−7 %) on macOS and 57 → 56 at `loop-32k` on Linux, and its loss-cell times by under 3 %; on Linux `loop-250k` it moved
+  162 → 189 (+17 %), its range 152–181 then and 142–192 now. That is two runners, which §3 does not compare, and that cell
+  is the one where Chrome overflows (the server sent 1.91× for each byte needed at the default, 2.0× with the flag), so
+  the flag's effect on Chrome is not separated from the runner's there. *Sourced* (the review's QUICHE line): Chromium
+  sends `min_ack_delay` only when something sets it. On no system does the move cross the 125 × 10⁶ B/s bar.
+
 ## 6 · Verdict, with its scope
 
 By §4's rule, system by system:
 
 * **Windows: none.** Chrome's ceiling is 168 × 10⁶ B/s, above 1 Gbit/s. The quinn arm's 234 is server-bound (0.95 of a
-  core), so it is a lower bound.
-* **macOS: the rule's first row holds, weakly.** Chrome is at 106, under 125 × 10⁶ B/s. The quinn arm is at 124 (1.17×)
+  core), so it is a lower bound. Not rerun: its rows are at `--peer-ack-every 10`, Chrome's included; the default would
+  load the server more, and no move of Chrome's under 26 % would bring it under the bar (Linux's largest was 17 %).
+* **macOS: the rule's first row holds (rerun, §5.4).** Chrome's ceiling is 99 × 10⁶ B/s (0.79 Gbit/s), under 125. The
+  quinn arm at its best, `quinn-apple`, is at 152 (1.54×) and `quinn` at 143 (1.44×). Both are server-bound (1.05–1.06 of
+  a core), so these are lower bounds on the client, and the lower bounds clear the bar. Paired by round, Chrome is the
+  slower in 7 of 7 against `quinn-apple` and 6 of 7 against `quinn`; no fill stalled. This reads §4's "not server-bound
+  below it" as §4's own else-clause has it (a bound ceiling is a lower bound on the client); read strictly as "not
+  server-bound", the cell could not be read at all and would want a server that is not the bottleneck.
+* *Superseded 2026-12-26 by the bullet above: the 12-25 macOS reading, its quinn arms at one ACK in 10.* **The rule's
+  first row holds, weakly.** Chrome is at 106, under 125 × 10⁶ B/s. The quinn arm is at 124 (1.17×)
   and `quinn-apple` at 120 (1.13×). The server is at 0.78 and 0.84 of a core, under 0.9. By the pre-registered rule that
   is a computer case on macOS, sized next by the app's link. **But the cell is noisy.** Paired by round, quinn beat
   Chrome in 4 of 7 (median ratio 1.01) and `quinn-apple` in 4 of 7 (1.14). The quinn arm stalled in 2 of 7 fills (5 and
   27 × 10⁶ B/s, neither side busy, nothing lost; cause not found). A rerun, or the owner's Mac, would settle it.
-* **Linux (control):** Chrome at 162 clears a gigabit. The quinn arms are 2.4–2.7× faster; the server is not bound.
+* **Linux (control):** Chrome at 162 (189 in the rerun) clears a gigabit. The quinn arm at its best, one ACK in 2, is
+  2.3–2.7× faster; the server is not bound.
 * **Loss:** the receivers' ACK rate decides N1's 5–9 %. A native client gains it only at a high ACK rate, which costs
   ACKs on Wi-Fi's shared air (`native-quic-on-wifi.md` §3.2 b): the server should not ask a quinn client for one in 10.
 
@@ -176,7 +235,9 @@ streams, `bbr` on loopback and `cubic-restart` under loss. Chrome as installed, 
 profile; the product's `session.js` in a worker, without the viewer's decode or paint. A browser's real load (decode and
 paint on the same machine) would lower its ceiling further (*theory*). The app's own link into the page is not counted:
 on the route the owner wants, that hop takes back part of any gain (`native-quic-on-wifi.md` §3.2 f). Nothing here is
-Wi-Fi, a real link above 50 Mbit/s, or a phone.
+Wi-Fi, a real link above 50 Mbit/s, or a phone. On macOS the native side is server-bound on the runner, so its
+margin over Chrome is a floor; that macOS case is about one gigabit of loopback on a 3-core cloud runner, not a Mac on a
+real network.
 
 **Actions (a problem found gets its action the same day).** (1) The server's 2.0× sends to Chrome on a fast Linux
 receiver: the bytes the network pays for. A fix row and its review are appended to the queue to measure whether
@@ -190,6 +251,10 @@ We measured how fast Chrome can take in our series on a computer, against a smal
 Mac and Windows machines in the cloud. On Windows and Linux, Chrome already takes in more than a gigabit a second, so a
 native part buys a computer nothing there. On the Mac, Chrome topped out a little below a gigabit and our program a
 little above. That passes the bar we set in advance, but only just, and the Mac machine was erratic. Before building
-anything for Macs, run it again or on a real Mac. Two side findings. First, the earlier "Chrome is 5–9 % slower under
+anything for Macs, run it again or on a real Mac. *Rerun 2026-12-26:* the erratic Mac numbers came from a test
+setting, the server asking our program to acknowledge less often. With it off, our program took in about one and a half
+times what Chrome did on the Mac, in every round but one, with no stall, and our own server, not the program, was what
+held it back. So on a Mac, Chrome tops out just under a gigabit a second on a cloud machine, and a native part would take
+in more. Whether that matters depends on the link: on a link below a gigabit, Chrome is not the limit. Two side findings. First, the earlier "Chrome is 5–9 % slower under
 loss" came from how often each side sends acknowledgements, not from Chrome itself. Second, when Chrome on Linux could
 not keep up, our server sent every byte twice; a follow-up row checks the fix we already have.
