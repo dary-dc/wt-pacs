@@ -185,8 +185,8 @@ The smoothed RTT each session ended on (§6 counts it; *added 2026-12-26*, it wa
 | arm | j0 | r2 | r10 | loss1 |
 | --- | ---: | ---: | ---: | ---: |
 | cubic stock | 105 ms | 81 | 81 | 82 |
-| cubic p12 | 105 · −1 (−5/+6), 3/7 | 83 · +2 (+0/+60), 6/7 | 78 · −1 (−6/+4), 2/7 | 82 · +0, 0/7 |
-| cubic p12t5/4 | 106 · +1 (−1/+5), 4/7 | 83 · +2 (+1/+63), 7/7 | 76 · −1 (−9/+0), 0/7 | 82 · +0, 1/7 |
+| cubic p12 | 105 · −1 (−5/+6), 3/7 | 83 · +2 (+0/+60), 6/7 | 78 · −1 (−6/+4), 2/7 | 82 · +0 (−1/+0), 0/7 |
+| cubic p12t5/4 | 106 · +1 (−1/+5), 4/7 | 83 · +2 (+1/+63), 7/7 | 76 · −1 (−9/+0), 0/7 | 82 · +0 (−1/+1), 1/7 |
 | bbr stock | 93 | 95 | 71 | 100 |
 | bbr p12 | 94 · +2 (−19/+14), 5/7 | 139 · **+47** (+30/+52), 7/7 | 130 · **+58** (+11/+102), 7/7 | 92 · −8 (−15/+1), 1/7 |
 | bbr p12t5/4 | 95 · +1 (−19/+19), 4/7 | 137 · **+40** (+33/+83), 7/7 | 95 · **+25** (−7/+78), 6/7 | 93 · −4 (−15/+10), 2/7 |
@@ -202,7 +202,8 @@ the relay's queue was not logged.
 * **P2 holds.** At ±10 ms the time threshold is what declares: 5/4 cuts Cubic's false losses 144 → 35 and its fill to
   0.46 of `p12`'s; still 10× the clean fill. This answers §2's "what declares them is unattributed" for this fixture.
 * **P3 is refuted at ±10 ms and holds at ±2 ms on time.** BBR, the release's default, fills as fast at ±2 ms (1.01×) but
-  sends 1.16 datagrams for each one needed (1.15–1.19, 7 of 7 rounds; 253 false losses a session), which a packet
+  sends 1.16 datagrams for each one needed (against a clean Cubic fill, as the table; 1.15 against BBR's own clean fill,
+  D, *added 2026-12-26*; 1.15–1.19, 7 of 7 rounds; 253 false losses a session), which a packet
   threshold of 12 takes to 1.01 (*corrected 2026-12-26: was "does not care at ±2 ms", which dropped the bytes*). At
   ±10 ms it takes 2.67× the fill and sends 2.66 datagrams for each one needed; a packet threshold of 12 halves the fill
   (0.51×, 7 of 7 rounds) and the waste (1.60). What still declares ~1 000 losses under `p12t5/4` is not attributed: the
