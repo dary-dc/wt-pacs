@@ -4,6 +4,7 @@ interleaves arms and cycles in a seeded order, `read` gives each try's added wai
 docs/native/evidence/reconnect-after-a-loss.md §8. Standard library only.
 
   by_case.py run --kind KIND --cell DIR --out DIR --app PKG/ACTIVITY --base URL --url URL --cert-sha256 HEX [--rounds 15]
+      [--arms reconnect,move] [--cycles fill]
   by_case.py read DIR
 """
 import argparse
@@ -48,8 +49,8 @@ KINDS = {
 }
 
 
-def orders(rounds, seed):
-    tries = [(arm, cycle) for cycle in CYCLES for arm in ARMS]
+def orders(rounds, seed, arms=ARMS, cycles=CYCLES):
+    tries = [(arm, cycle) for cycle in CYCLES if cycle in cycles for arm in ARMS if arm in arms]
     rng = random.Random(seed)
     return [rng.sample(tries, len(tries)) for _ in range(rounds)]
 
@@ -153,9 +154,10 @@ def run(a):
     sys.path.insert(0, os.path.join(a.cell, "lab", "phone"))
     import devtools  # noqa: E402
     import emulator_networks as networks  # noqa: E402
-    devtools.forward(a.adb, a.port, devtools.webview_socket(a.adb, a.app.split("/")[0]))
+    if "page" in a.arms:
+        devtools.forward(a.adb, a.port, devtools.webview_socket(a.adb, a.app.split("/")[0]))
     os.makedirs(os.path.join(a.out, "rows"), exist_ok=True)
-    plan = orders(a.rounds, a.seed)
+    plan = orders(a.rounds, a.seed, a.arms, a.cycles)
     with open(os.path.join(a.out, "tries.jsonl"), "a") as out:
         out.write(json.dumps({"kind": a.kind, "seed": a.seed, "plan": [[f"{x}:{c}" for x, c in o] for o in plan]}) + "\n")
         n = 0
@@ -333,6 +335,8 @@ def main(argv=None):
     r.add_argument("--seed", type=int, default=20261226)
     r.add_argument("--rounds", type=int, default=15)
     r.add_argument("--settle", type=float, default=5)
+    r.add_argument("--arms", type=lambda v: v.split(","), default=list(ARMS), help="a subset of ARMS, comma-separated")
+    r.add_argument("--cycles", type=lambda v: v.split(","), default=list(CYCLES))
     d = sub.add_parser("read")
     d.add_argument("dir")
     a = ap.parse_args(argv)

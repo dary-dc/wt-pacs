@@ -1,0 +1,184 @@
+# docs/native/evidence/move-after-an-outage.md §2: §9's both kind on the emulator with the server traced, and the same
+# outage in network namespaces with a new address and with a masquerading router. No phone time.
+name: move-after-an-outage
+
+on:
+  push:
+    branches: [claude/reconnect-move-by-case]
+    paths: [.github/workflows/move-after-an-outage.yml]  # a run is asked by changing this file
+
+permissions:
+  contents: read
+
+concurrency:
+  group: move-after-an-outage-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  CARGO_TERM_COLOR: never
+  IMAGE: system-images;android-36;google_apis;x86_64
+  APP: net.wtpacs.appshellprobe/net.wtpacs.appshellprobe.MainActivity
+  CELL_COMMIT: 87936ec45a6c3cc2b6b02b7a06db76c498e91e02
+  RELEASE: 2c2fc1849e913fd43cccd9d917689e9c0d8fa766
+  SEED: '20261226'
+  H: lab/reconnect-by-case
+  ROUNDS: '6'
+  NS_ROUNDS: '8'
+  SIZES: lab/switch-client/dbts_a1-q8-g8-cut.sizes.tsv
+
+jobs:
+  emulator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ env.CELL_COMMIT }}
+          path: cell
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ env.RELEASE }}
+          path: release
+      - name: The page dialling at a change, on the release
+        run: |
+          git -C release apply "$GITHUB_WORKSPACE/$H/page-dials-on-release.patch"
+          git -C release diff --stat | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: KVM for the emulator
+        run: |
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
+          echo "ANDROID_AVD_HOME=$HOME/.android/avd" >> "$GITHUB_ENV"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulator, image and AVD, booting
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q libpulse0 > /dev/null
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$SDK/sdkmanager" --licenses > /dev/null || true
+          "$SDK/sdkmanager" --install emulator platform-tools "platforms;android-37.0" "build-tools;35.0.0" "$IMAGE" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$SDK/avdmanager" create avd -n switch -k "$IMAGE" -d pixel_6
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd switch -no-window -no-snapshot -no-audio -no-boot-anim \
+            -gpu swiftshader_indirect -partition-size 8192 -memory 4096 -camera-back none > emulator.log 2>&1 &
+      - name: Rust
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal --target x86_64-linux-android
+          rustup default "$RUST_VERSION"
+      - name: The switch client (this branch's) and the cutter, for the emulator
+        working-directory: lab
+        run: |
+          ndk=$(ls -d "$ANDROID_HOME"/ndk/27.* | sort -V | tail -1)
+          bin=$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin
+          CC_x86_64_linux_android=$bin/x86_64-linux-android24-clang AR_x86_64_linux_android=$bin/llvm-ar \
+          CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER=$bin/x86_64-linux-android24-clang \
+            cargo build -q --locked --release -p switch-client --target x86_64-linux-android
+          cd "$GITHUB_WORKSPACE"
+          cp lab/target/x86_64-linux-android/release/switch-client . 2> /dev/null || cp target/x86_64-linux-android/release/switch-client .
+          $bin/x86_64-linux-android24-clang -O2 -Wall -o cut "$H/cut.c"
+          sha256sum switch-client cut | tee binaries.sha256 | tee -a "$GITHUB_STEP_SUMMARY"
+          git log -1 --format='switch client at %H' | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The server and its series, the release's
+        working-directory: release
+        run: |
+          cargo build -q --release -p series-server
+          cargo build -q -p pack-series
+          O="$GITHUB_WORKSPACE/out" && S="$GITHUB_WORKSPACE/srv" && mkdir -p "$O" "$S/frames"
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout "$S/key.pem" -out "$S/cert.pem" -days 2 -nodes \
+            -subj '/CN=localhost' 2>/dev/null
+          openssl x509 -in "$S/cert.pem" -outform DER | openssl dgst -sha256 | awk '{print $2}' > "$S/cert.sha256"
+          for i in $(seq 0 59); do head -c 607232 /dev/urandom > "$S/frames/$(printf '%03d' "$i").htj2k"; done
+          echo '{"frameCount": 60}' > "$S/m.json"
+          target/debug/pack-series --metadata "$S/m.json" --frames "$S/frames" --output "$S/cell.sbnd" > /dev/null
+          sha256sum "$S/cell.sbnd" | tee "$O/series.sha256"
+          echo "{\"wt_url\": \"https://10.0.2.2:4434/\", \"cert_sha256\": \"$(cat "$S/cert.sha256")\"}" > "$O/transport.json"
+          port=4434
+          RUST_LOG=quinn_proto::connection=trace nohup target/release/series-server --port "$port" --bind 127.0.0.1 --raw-quic --allow-origin http://localhost:8792 \
+            --series "$S/cell.sbnd" --cert-pem "$S/cert.pem" --key-pem "$S/key.pem" > "$O/server.log" 2>&1 &
+          sleep 5 && tail -3 "$O/server.log" && pgrep -f series-server
+          git log -1 --format='page, client and server at %H, with the patch' | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Boot, root, the networks as the phone's with mobile data kept
+        run: |
+          timeout 600 adb wait-for-device || { tail -40 emulator.log; exit 1; }
+          timeout 600 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'
+          adb root && sleep 3 && timeout 120 adb wait-for-device
+          timeout 300 bash -c 'until adb shell service check wifi | grep -q ": found" && adb shell service check connectivity | grep -q ": found"; do sleep 2; done'
+          adb shell svc power stayon true && adb shell input keyevent 82
+          adb shell getprop ro.build.fingerprint | tee out/emulator.txt
+          adb shell settings put global mobile_data_always_on 1
+          { adb shell iptables -w -L INPUT -n | head -3; adb shell tc qdisc show dev wlan0; } | tee out/iptables.txt
+          adb push switch-client /data/local/tmp/switch-client && adb push cut /data/local/tmp/cut
+          adb shell chmod 755 /data/local/tmp/switch-client /data/local/tmp/cut
+          python3 cell/lab/session-survival/emulator_networks.py networks | tee out/networks.json
+      - name: The tries, reconnect and move in a fill, the server traced
+        run: |
+          sudo bash "$H/shape.sh"
+          nohup python3 cell/lab/session-survival/emulator_networks.py watch > out/watch.jsonl 2>&1 &
+          python3 "$H/by_case.py" run --kind both --cell cell --out out --app "$APP" --base http://localhost:8792 \
+            --url https://10.0.2.2:4434/ --cert-sha256 "$(cat srv/cert.sha256)" --rounds "$ROUNDS" --seed "$SEED" \
+            --arms reconnect,move --cycles fill
+          sudo bash "$H/shape.sh" off
+          python3 "$H/by_case.py" read out | tee out/read.jsonl | grep verdict >> "$GITHUB_STEP_SUMMARY" || true
+      - if: always()
+        run: |
+          pkill -f series-server || true
+          timeout 60 adb logcat -d -b crash > out/logcat-crash.txt 2>&1 || true
+          timeout 60 adb logcat -d > out/logcat.txt 2>&1 || true
+          gzip -k out/server.log; cp emulator.log binaries.sha256 out/ 2>/dev/null || true
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: emulator-both-traced
+          path: out/
+
+  namespaces:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        address: [new, nat]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+          cargo build -q --release -p series-server -p pack-series
+          (cd lab && cargo build -q --release -p switch-client)
+          mkdir bin && cp target/release/{series-server,pack-series} bin/
+          cp lab/target/release/switch-client bin/ 2> /dev/null || cp target/release/switch-client bin/
+          sha256sum bin/* | tee binaries.sha256
+      - name: The host
+        run: |
+          sudo apt-get install -y -q iproute2 nftables tcpdump >/dev/null
+          sudo modprobe sch_netem
+          { uname -a; nproc; grep -m1 'model name' /proc/cpuinfo; } | tee host.txt
+      - name: Both down 5 s, reconnect and move in a fill
+        run: |
+          mkdir -p out
+          nat=() && [[ "$ADDRESS" == nat ]] && nat=(--nat)
+          sudo python3 lab/switch-client/emulated.py out --sizes "$SIZES" --bin bin "${nat[@]}" --trace round \
+            --cell both --ask fill --rounds "$NS_ROUNDS" --seed "$SEED" --arms D1,E-os || echo "exit $?" >> out/failed
+          sudo chown -R "$USER" out
+          gzip out/*/server-trace.log || true
+          cp host.txt binaries.sha256 out/
+        env:
+          ADDRESS: ${{ matrix.address }}
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: namespaces-both-${{ matrix.address }}
+          path: out/

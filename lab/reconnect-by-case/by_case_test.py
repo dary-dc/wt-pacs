@@ -51,6 +51,10 @@ class Plan(unittest.TestCase):
         self.assertEqual(plan, bc.orders(15, 7))
         self.assertNotEqual(plan, bc.orders(15, 8))
 
+    def test_a_subset_of_arms_and_cycles_plans_only_those_tries(self):
+        for order in bc.orders(6, 7, ("reconnect", "move"), ("fill",)):
+            self.assertEqual(sorted(order), [("move", "fill"), ("reconnect", "fill")])
+
     def test_the_client_cuts_at_the_change_and_restores_after_its_kinds_time(self):
         args = bc.client_args("reconnect", "fill", "both", "https://h/", "ab", "/r", 101, 100)
         switches = [args[i + 1] for i, x in enumerate(args) if x == "--switch"]
