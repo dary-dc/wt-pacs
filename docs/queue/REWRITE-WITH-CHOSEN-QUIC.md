@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 17:16 UTC
-heartbeat: 2026-12-26 17:17 UTC
+heartbeat: 2026-12-26 17:24 UTC
 by: CL9NomFW
 outputs: claude/rewrite-with-chosen-quic, 863b412e6, PR pending
 
 ## Resume
 
+2026-12-26 17:24 UTC: toolkits sources gathered (scratchpad, not in repo); two library agents still running; next: write the evidence page
 2026-12-26 17:17 UTC: branch pushed at 863b412e6 (base); three source-gathering subagents running (C libs, other libs, toolkits) into scratchpad; next: write docs/app/evidence/rewrite-with-chosen-quic.md
 2026-12-26 17:16 UTC: claimed; branch claude/rewrite-with-chosen-quic from claude/app-docs-gather 863b412e6 (local, not pushed yet); next: read docs/native/quic.md, then sources per library
 2026-12-26 17:16 UTC: claimed. Next: the brief.
