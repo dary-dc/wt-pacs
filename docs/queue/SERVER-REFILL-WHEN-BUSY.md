@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 11:29 UTC
-heartbeat: 2026-12-26 13:17 UTC
+heartbeat: 2026-12-26 13:36 UTC
 by: hVgLVLjK
-outputs: claude/server-refill-when-busy
+outputs: claude/server-refill-when-busy 3faff9b64, PR 993 (draft, into claude/list-bounded)
 
 ## Plan
 
@@ -29,3 +29,11 @@ Simplest first: if theory shows the budget is >> every delay at every link, the 
 2026-12-26 11:29 UTC: claimed. Next: the brief.
 
 ## Result
+
+SERVER-REFILL-WHEN-BUSY done 2026-12-26: docs/transport/evidence/refill-when-busy.md (+ .svg) on claude/server-refill-when-busy 3faff9b64, draft PR 993 into claude/list-bounded; lab/refill-load (client, run.sh, rule tested and mutated), workflow refill-when-busy.yml; protocol pushed at 8f75d4c4c before any counted run.
+Theory: under the small bound the next frame is read only after the bound opens; the time allowed is unsent ÷ rate, about 2 × min RTT under BBR, whatever the rate. The poll (1 ms), a hit (61 µs) and a pool read fit on every link of 10 ms+ with 5x to spare. Only a device miss on a 1–2 ms link reaches it (ratio 0.89–1.78, derived). Answers, none built: a bound in time (the simplest), a larger bound, a frame read ahead.
+Measured, run 2 (CI 51953111858, 96/96 visits valid): one ubuntu-24.04 runner, server on 2 cores, one HTB+netem link per session (lan 1 Gbit/1 ms, nearby 200 Mbit/2 ms, common 20 Mbit/40 ms), every read a pool read, 4 interleaved rounds. Below the host's edge the bound's idle share is within 1.2 % of a fill of today's 10 MB (every |Δ| ≤ 0.012, rule 0.02). The edge: nearby at 16 sessions (server cores full); common at 128 (the rig's limit). Under the bound the sender ran out on 12–17 % of frames at one session, but the link did not idle: the bottleneck's queue covers it, so the theory is a lower bound.
+Run 1 (CI 51942412142) was cut at 90 min. Its common 32–128 cells were void because the admission bound refused sessions (the rig's fault). Fixed and the lan cell added, as a dated amendment before run 2. Its valid cells agree (|Δ| ≤ 0.003).
+Answer: not needed below the host's edge. No fix row: no defect found. Limits: no device miss forced (no store lever delays a read), no CPU quota, no loss, a runner's times between arms only.
+Gate: scripts/gate.sh stops at its prerequisites here (no transport WASM). Comment budget and check_links pass by hand (3 unresolved, not these files). The line doc is 12 288 bytes on the merged tree. CI's gate did not run.
+For the owner: refill is the server topping up the bytes QUIC has left to send. Today it can keep 10 MB in hand, which lasts seconds. The small bound keeps under one window, which lasts about two round trips. A test machine filled the server's two cores with readers, and the small pile left the link idle no more often than the big one. Nothing needs building. If the bound ever serves readers next to the server, keep a few milliseconds in hand.
