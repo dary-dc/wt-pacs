@@ -466,7 +466,7 @@ app (adj 700) through 60 s and is frozen by 600 s; with the screen off it stays 
 decision. In the two frozen cells the loopback WebSocket stayed established and the return painted, as A3 reads. *Scope stated
 2026-12-26*: with the relay on the runner, the device's end of that socket was `adb reverse`'s, so the frozen app held
 neither the relay's listener nor its UDP socket; this shows the web view's socket kept, not the relay inside the app
-kept (`run.sh` l. 23 at `ff017f008`).
+kept (`lab/viewer-shell/android/run.sh` l. 24 at `ff017f008`; *corrected 2026-12-26*: cited l. 23, the `serve` call).
 **The Android lines stand.** The iOS lines rest on source and are owed to an iPhone. One more line is owed in the
 shared part: in every 60 s and 600 s cell the relay learnt that its session was dead only at the page's ask ("ended:
 connection lost: timed out" in the same millisecond). The relay's close of the page's WebSocket (above) is counted at
