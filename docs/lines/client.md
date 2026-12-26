@@ -27,7 +27,7 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 on `ws` (PR 746).
 
-Safari's hold: WebKit's (PR 1015); hand-off, PR 796 ([evidence](../client/evidence/safari-hold-whose-fault.md)).
+Safari's hold: WebKit's, fix unproven (PR 1015); hand-off PR 796 ([evidence](../client/evidence/safari-hold-whose-fault.md)).
 
 **Known, not carried by a row:**
 
