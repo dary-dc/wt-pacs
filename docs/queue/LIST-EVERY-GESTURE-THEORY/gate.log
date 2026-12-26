@@ -1,0 +1,22 @@
+
+== lab: each closed arm's patch still applies to server/
+error: patch failed: server/Cargo.toml:18
+error: server/Cargo.toml: patch does not apply
+
+GATE FAILED: bash -c for p in lab/disk-access-bench/arms/*.patch; do git apply --check "$p" || exit 1; done; echo "arms apply"
+== Sat Dec 26 01:56:55 UTC 2026 claude/list-every-gesture 50b744283: scripts/gate.sh stops at its prerequisites in this container (client/transport/wasm/pkg not built; installing is not a worker's) and --parts lab at 'each closed arm's patch still applies' (fails the same on claude/list-bounded 17ce2dda3); the repo steps this change touches, by hand:
+$ scripts/comment_budget.sh
+comment budget ok
+exit 0
+$ python3 scripts/check_links.py
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 584 files, 5692 links, 7159 backticked paths (451 named beside their commit or removal); 3 unresolved
+exit 0
+$ node lab/ask-order/gestures.mjs --check
+all hold
+exit 0
+docs/lines/transport.md is 12535 bytes, over 12 288
+line docs checked
+$ wc -c docs/lines/transport.md after 8b: 12281 (under 12 288); target claude/list-bounded is this branch's ancestor, so the merged tree is this one
+merged onto claude/list-bounded fe989b09f in a scratch tree: no conflict, transport.md 12 281 bytes, links as on the target (3 unresolved, none from this branch)
