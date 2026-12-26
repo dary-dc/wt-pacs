@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # A crates.io crate with its patch from patches/ applied, into DIR. Run by patched/CRATE/build.rs;
 # why each patch exists: docs/ARCHITECTURE.md §Early SETTINGS and §What early SETTINGS cost, and for quinn
-# docs/transport/transport-conclusions.md §4; quinn-proto's port-only-mapped docs/transport/evidence/port-only-change.md,
-# its requeue-on-priority docs/transport/evidence/ask-behind-fill-headers.md, its held-ack-no-rtt
-# docs/transport/evidence/held-ack-rtt.md.
+# docs/transport/transport-conclusions.md §4; quinn-proto's, docs/transport/evidence/ port-only-change.md,
+# ask-behind-fill-headers.md and held-ack-rtt.md, in the order of WHAT's last three.
 #
 #   scripts/patch_crate.sh CRATE DIR [--copy-src SRC]   SRC receives the patched modules
 #   scripts/patch_crate.sh CRATE --check                 apply in a temp dir (gate.sh)
