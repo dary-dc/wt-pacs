@@ -138,6 +138,11 @@ toolkit cannot give exact. Each differs in its screens:
 | **our JavaScript on the system's engine** (N-js) | the planner in a script engine, no web view; network, decode, paint, screens native | 1 118 lines of `client/` run unchanged, 207 over host globals (*derived*); screens per platform | an engine beside the core; Android's `JavaScriptEngine` is "a connection to an isolated process" (*source*), a link | viable by its sources, in-process with a bundled engine (*derived*, [`engine-without-web-view.md`](evidence/engine-without-web-view.md)); not run | viable by its sources, interpreted only: no ordinary App Store app compiles script to machine code (*source*, there); the planner's time interpreted **not known** |
 | **Valdi** | TypeScript compiled to native views; our wgpu view in a `<custom-view>`, a `UIView` or `View` (*source*) | the screens again in TypeScript | a stable 1.0 from Snap | **not known**: a GPU surface in its custom view read, not run ([`routes-wide-search.md`](evidence/routes-wide-search.md) §7) | **not known**, as Android |
 
+No toolkit with its own script engine runs more of our page than the planner: workers, WebAssembly, WebGL2, WebCodecs,
+WebTransport and the private files are replaced natively in each, so each is a C route; the rest only pack the page in
+a web view (*read*, not run, [`which-toolkits-run-our-page.md`](evidence/which-toolkits-run-our-page.md)). WebF, its own
+HTML and CSS on Flutter, is the one exception read: a study and a trial are queued.
+
 ### Ruled out, each by its source
 
 * **Any other browser engine on iOS** (BrowserEngineKit): the app's "primary focus" must be "web browsing
