@@ -82,7 +82,7 @@ let beside = null;
 
 async function finish() {
   clock.push({ at: at(), wall: Date.now() });
-  const { resumedAt, recycledAt } = await client.telemetry();
+  const { resumedAt } = await client.telemetry();
   const last = Math.max(...frames.map((f) => f.at));
   const sha = {};
   for (const [i, b] of bodies) {
@@ -91,7 +91,7 @@ async function finish() {
   }
   const h3 = beside && await beside;
   globalThis.__wtpacsResult = {
-    variant, h3, frames, failures, resumedAt, recycledAt, issuedAt, sha, events, clock, spanMs: frames.length ? Math.round(last - issuedAt) : null,
+    variant, h3, frames, failures, resumedAt, issuedAt, sha, events, clock, spanMs: frames.length ? Math.round(last - issuedAt) : null,
   };
   globalThis.__wtpacsDone = true;
   client.close();

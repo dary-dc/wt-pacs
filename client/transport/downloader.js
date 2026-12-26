@@ -47,9 +47,8 @@ let epoch = 0;
 let resuming = null;
 /** Re-dials since a frame arrived or an idle re-dial opened: a session that dies before delivering spends them too. */
 let redials = 0;
-/** Epoch ms of each resume and each recycle, answered in `telemetry`. */
+/** Epoch ms of each resume, answered in `telemetry`. */
 const resumedAt = [];
-const recycledAt = [];
 let stall = null;
 /** Since when this session has owed work, 0 when it owes none; and the silence after it that condemns the session. */
 let owedSince = 0;
@@ -58,8 +57,6 @@ let quietMs = 0;
 let dialMs = 0;
 /** When the last frame's bytes, any frame's, were all here: a frame's wire time starts at its ask or there, the later. */
 let lastByteAt = 0;
-/** The dial of the live session's replacement once one is under way. */
-let recycling = null;
 /** Set by `close`: a dial that opens after it is closed, not adopted. */
 let closed = false;
 
@@ -502,7 +499,7 @@ const waitedOn = (index) => {
   return false;
 };
 
-/** A frame waited on stays, owed as an ask, so a resumed or recycled session asks it again. */
+/** A frame waited on stays, owed as an ask, so a resumed session asks it again. */
 function forgetEnded() {
   for (const i of ended) {
     const rec = records.get(i);
@@ -667,22 +664,6 @@ function retire() {
   epoch += 1;
   asksInFlight = 0;
   session.close();
-}
-
-/** A session swapped for its replacement at a network change, the replacement dialled while the old one still delivers. */
-async function recycle() {
-  const ep = epoch;
-  const next = await openSession(null).catch(() => null);
-  if (!next || ep !== epoch || resuming || !session) return void next?.close();
-  retire();
-  adopt(next);
-  reaskOwed();
-  issueFill();
-  recycledAt.push(now());
-}
-
-function startRecycle() {
-  recycling ??= recycle().finally(() => { recycling = null; });
 }
 
 /** A new connection type, or `offline`, since the last session was dropped, its re-dial included: its silence is the switch's, not a stalled WebTransport's.
@@ -1120,7 +1101,7 @@ async function command(e) {
       return void serveWant();
     }
     if (m.kind === "check") return void watch();
-    if (m.kind === "telemetry") return void toConsumer({ kind: "telemetry", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals, owed: [...records.values()].filter((r) => r.state === "wire").length }, mediaReads: session?.stats().mediaReads ?? null, boot: { ...boot }, resumedAt: [...resumedAt], recycledAt: [...recycledAt] });
+    if (m.kind === "telemetry") return void toConsumer({ kind: "telemetry", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals, owed: [...records.values()].filter((r) => r.state === "wire").length }, mediaReads: session?.stats().mediaReads ?? null, boot: { ...boot }, resumedAt: [...resumedAt] });
     // A decoded frame is forgotten only once the page has it, unless decoded again as its group's reference. docs/ARCHITECTURE.md §The downloader
     if (m.kind === "ack") return void (isReference(m.index) || records.delete(m.index));
     if (m.kind === "undelivered") {

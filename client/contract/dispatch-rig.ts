@@ -17,7 +17,7 @@ type Downloader = {
   want(indices: number[]): void;
   close(): void;
   stats(): { exact?: Record<string, Record<string, number>> };
-  telemetry(): Promise<{ resumedAt: number[]; recycledAt: number[] }>;
+  telemetry(): Promise<{ resumedAt: number[] }>;
 };
 type DownloaderCtor = {
   connect(url: string, certHash: string, opts: Record<string, unknown>): Promise<Downloader>;

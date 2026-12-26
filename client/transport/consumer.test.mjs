@@ -159,7 +159,7 @@ async function bytesOverEitherBuffer() {
 }
 await bytesOverEitherBuffer();
 
-/** `telemetry` is answered by the downloader's reply, in order, with the frames its cache took; a client that ends answers what is still waiting, and every later ask at once, with no link counters and no resume or recycle stamps. */
+/** `telemetry` is answered by the downloader's reply, in order, with the frames its cache took; a client that ends answers what is still waiting, and every later ask at once, with no link counters and no resume stamps. */
 async function telemetryIsAnswered() {
   let worker;
   globalThis.Worker = class {
@@ -182,7 +182,7 @@ async function telemetryIsAnswered() {
   worker.onmessage({ data: { kind: "closed" } });
   const after = await Promise.race([waiting, new Promise((r) => setTimeout(() => r("still waiting"), 50))]);
   check(after?.link === null && after.arrivals === null && after.cached?.ahead === 1, `an ended client answers with no link counters (${JSON.stringify(after)})`);
-  check(after?.resumedAt === null && after.recycledAt === null, `nor stamps, said as null (${JSON.stringify(after)})`);
+  check(after?.resumedAt === null, `nor stamps, said as null (${JSON.stringify(after)})`);
   const late = await Promise.race([client.telemetry(), new Promise((r) => setTimeout(() => r("still waiting"), 50))]);
   check(late?.link === null, `an ask after the end is answered at once (${JSON.stringify(late)})`);
 }

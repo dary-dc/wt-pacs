@@ -204,7 +204,7 @@ export class DownloaderClient {
     return { closed: this.#closedReason, inFlight: this.#waiters.size, overWebSocket: this.#overWebSocket, exact: structuredClone(this.#exact), cached: { ...this.#cached } };
   }
 
-  /** For the telemetry: the session's own counters (null where the browser keeps none), `arrivals`, `mediaReads`, `resumedAt` and `recycledAt` (epoch ms; null once closed), the downloader's start stamps `boot`, and `cached`. */
+  /** For the telemetry: the session's own counters (null where the browser keeps none), `arrivals`, `mediaReads`, `resumedAt` (epoch ms; null once closed), the downloader's start stamps `boot`, and `cached`. */
   telemetry() {
     if (this.#closedReason) return Promise.resolve(this.#ended());
     const answer = new Promise((r) => this.#telemetry.push(r));
@@ -213,7 +213,7 @@ export class DownloaderClient {
   }
 
   #ended() {
-    return { link: null, arrivals: null, mediaReads: null, boot: null, resumedAt: null, recycledAt: null, cached: { ...this.#cached } };
+    return { link: null, arrivals: null, mediaReads: null, boot: null, resumedAt: null, cached: { ...this.#cached } };
   }
 
   close() {

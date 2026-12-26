@@ -108,8 +108,7 @@
         const asked = await served(askP);
         check(asked?.frameIndex === ASK, `${client}: the ask is served during the fill`);
         const whole = await until(() => got.length === FILL, "", STALL_MS).then(() => true, () => false);
-        const { resumedAt, recycledAt } = await c.telemetry();
-        const redials = resumedAt.length + recycledAt.length;
+        const redials = (await c.telemetry()).resumedAt.length;
         check(whole && redials === 0, `${client}: the fill completes without being asked again, on its session (${got.length} of ${FILL} within ${STALL_MS} ms, ${redials} re-dials)`);
         if (!whole) await saidWhy(got, at);
         const [pause, k] = longestPause(at.slice(AT - 1));
