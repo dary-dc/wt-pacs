@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 21:09 UTC
-heartbeat: 2026-12-26 02:48 UTC
+heartbeat: 2026-12-26 03:01 UTC
 by: WzBSobzR
-outputs: claude/iphone-memory-doors, c8138500d
+outputs: claude/iphone-memory-doors, 4f3fc3aa7
 
 ## Resume
 
+2026-12-26 03:01 UTC: 2026-12-26 03:00 UTC: page complete (4f3fc3aa7): iOS 26 counted + repeated, iOS 27 not measured (runner stops answering, 5 jobs); next: line doc, gate, draft PR into claude/app-docs-gather, ledger done
 2026-12-26 02:48 UTC: 2026-12-26 02:48 UTC: run 51880252198: iOS 26 green with the scene app; xcode-27 job still running; next: read it
 2026-12-26 02:10 UTC: 2026-12-26 02:10 UTC: run 51880252198 (c8138500d, the app in a scene) running on both runners; next: read it
 2026-12-26 01:53 UTC: 2026-12-26 01:53 UTC: run 51871296045's xcode-27 job wedged to its 80 min limit, no artifact; theory: the app (no UIScene) does not launch with iOS 27's SDK; pushed c8138500d (scene lifecycle); next: read its run
