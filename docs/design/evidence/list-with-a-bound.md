@@ -325,7 +325,11 @@ counts against L, caused by its build. Re-checked once for losing to its build: 
 recheck runs in the second set. x is 1.000 in every arm; no frame owed and never landed in a counted visit; written ÷
 taken 1.094 for A4 and A839 on RETURN, 1.000 for L. **The first picture:** A839's is 270 ms (r40) and 360–440 ms (r150)
 earlier than both A4's and L's, more than one RTT, the same for A4 as for L, so the page's start, not the list's
-message; not explained, named.
+message; not explained, named. *Corrected 2026-12-26, the same day:* it is the rig's. A839 was the one arm with no page
+key, and the rig gave `&opts=` only to an arm with one, so only A839 was spared the lab levers' load (`/lab/viewer/levers.js`,
+3 module levels, fetched through the relay before the metadata: about 6 RTTs, *theory*); by §5's rule L's first picture
+here is 264 ms (more than one RTT) later than A839's for that reason, not the list's. Every arm now loads them (§9's
+check).
 
 **The `bbr` leg** (r150 JUMP and SCROLL, A839 and L under the default `bbr`, 4 rounds; rows
 [`rows/bounded-bbr.jsonl`](../../../lab/want-message/rows/bounded-bbr.jsonl)): JUMP A839 3 466, L 3 841 ms; SCROLL
@@ -379,14 +383,29 @@ L ÷ A4 (the better) 0.378 (0.368–0.386); r40 JUMP 1.002 (0.999–1.090); SMAL
 (r40), fill 0.53 ÷ A4 at r150 (0.94 ÷ A\*-bound's 3 visits) and 0.93 at r40. LR ÷ L: r150 JUMP 1.000 (0.707–1.099),
 BURST 1.040 (0.983–1.228) and 0.996, SMALL 1.00. B ÷ A + 839 on JUMP: 0.956 (r150), 1.002 (r40); B ÷ A4, its own
 message: 1.00 on BURST at both links. R ÷ L on the jump 1.049 (r150); R ÷ LR on BURST 2.148 (r40), 1.075 (0.929–1.162,
-r150). x: 1.000 for A4, B, L and LR in every cell; **1.070 for A\*-bound and R** on r40 BURST, 1.06–1.08 on SMALL.
-First picture within one RTT of A4's for every arm but B, which is earlier: 200–270 ms at r40, 900 ms at r150 (not
-explained, named). The BURST cells' frames the bursts passed over (6–9 of 30, the frames the viewer moved past within
+r150). x: 1.000 for A4, B, L and LR in every cell but SMALL, where A4 is 1.079 (r40) and 1.066 (r150) and B 1.010 and 1.033
+(*corrected 2026-12-26*: this read "every cell"); **1.070 for A\*-bound and R** on r40 BURST, 1.06–1.08 on SMALL.
+First picture within one RTT of A4's for every arm but B, which is earlier: 200–270 ms at r40, 900 ms at r150.
+*Corrected 2026-12-26, the same day:* the split is the rig's, not the bound's. B was the one arm of this set with no page
+key, and the rig gave `&opts=` only to an arm with one, so B alone was spared the lab levers' load before its first ask
+(§8's A839 the same); in all three sets the first picture splits exactly by the key (no key: r40 1 664–1 686, r150
+4 419–4 436 ms; keyed: 1 906–1 950 and 4 817–5 400). **The check** (measured, uncounted, rig at `b730c4b7c`: every arm's
+page loads the levers; B and A4, r40 and r150 JUMP, 4 rounds interleaved, same fixture and host; 9 of 16 visits VOID by the
+relay's lateness rule, kept as the check is uncounted; rows
+[`rows/bounded-opts-check.jsonl`](../../../lab/want-message/rows/bounded-opts-check.jsonl), `bounded.py --all`): the first
+picture, B against A4, r40 2 012 against 2 026 ms (within one RTT), r150 5 280 against 5 448 ms (168 ms, 18 ms over one
+RTT, the visits overlapping: B 5 083–5 303, A4 5 200–5 494). So the key's load is all of the 200–270 ms at r40 and about
+730 of the 900 ms at r150; what is left at r150 is within four visits' spread and **not explained** (*theory*, untested: B begins
+the opening's frames one under cwnd at a time, A4 its four at once). The BURST cells' frames the bursts passed over (6–9 of 30, the frames the viewer moved past within
 30 ms) never landed in A\*-bound, R, L and LR, and all landed in A4 and B, whose four asks were already out; no want at
 the visit's end named them, so they are read here as passed over, not owed.
 
 **Against the predictions.** *Held:* B ≈ its asks on JUMP and BURST (the order is unchanged; §2 of `write-ahead.md`
-stands: B is not under 0.9 × A + 839 on JUMP); R > LR on BURST past quick jumps (r40 2.1 ×; r150 straddles); on r40's
+stands: B is not under 0.9 × A + 839 on JUMP). *Corrected 2026-12-26, the same day:* the rig's B is A4 with the bound
+(`[{}, "bound-cwnd"]`: no `askDepth` on a tree without PR 839, so depth 4), not §5's "A + 839 with the bound", for which
+the amendment's A\*-bound stands; so "B ≈ A + 839" was not tested as written. B ÷ A4, the bound alone under its own
+asks, is the reading that holds (BURST 1.004 at r40, 1.000 at r150); against A\*-bound, the pre-registered comparator, B
+on BURST is 0.826 (0.822–0.830) at r40 and 1.588 (1.545–1.689) at r150, from the same rows (95 %, seed 1); R > LR on BURST past quick jumps (r40 2.1 ×; r150 straddles); on r40's
 JUMP every arm ties at RTT + Tf (0.90 s); L and LR win BURST on both links, 0.38–0.68 × the better of today's; L fills
 SMALL with no idle refill (5 ms against 32–128). *Missed:* §4's JUMP at r150 predicted A ≈ 3.5 s and L ≈ 1.6 s; every
 arm took 1.0 s (bimodal: 1.0 or about 1.43 s in every arm, 29 of 96 visits slow, with somewhat more relay drops, a
@@ -425,8 +444,8 @@ is over 1.10 × with its interval, x is 1.000, no frame was owed and never lande
 second dial above would add a stall and a late first picture at r40, caused by the trial's build, named. **LR is refuted** by its own added rule (not under 0.9 × L on r150's JUMP), and **R** by x over
 1.05 on r40 BURST and SMALL. **A + 839 is not refuted** (the rule needs L not refuted). **The bound alone** (B) ties its
 message on JUMP and BURST, so outcome **(1)**: today's messages stay, and B's result does not by itself make the bound a
-product row; its r40 SMALL jump (146 ms against 1 144) and its earlier first picture are what it shows, neither among
-the deciding refutations, the first not explained.
+product row; its r40 SMALL jump (146 ms against 1 144) is what it shows, not among the deciding refutations. *Corrected
+2026-12-26:* this also named B's earlier first picture; that was the rig's (above), withdrawn. The verdict is unchanged.
 
 **Each loser re-checked once for losing to its build.** L's refuting cell is one where every arm ties within 5 % and
 the intervals run 0.71–1.41 for all of them: it lost to the cell, which begins nothing ahead of its jump, not to its
@@ -453,7 +472,9 @@ connection was given up after 5 s and made again, so the first picture came at 8
 this test started the list, not yet explained, which would have to be fixed before the list could ship. The rule we wrote
 before running said the list must also be 10 % faster on that single jump on the slow link; it was 5 % faster, so by our own rule the list is
 refuted and today's messages stay. The leash alone, put under today's asks, did not speed the quick flicks (the old asks
-still go first), though it made the first picture appear sooner, which we cannot yet explain. What the race does show:
+still go first). *Corrected 2026-12-26:* this said the leash also made the first picture appear sooner; it did not: the
+test page loaded its test settings for every way but that one, and the time was theirs. Loaded for all, the first
+pictures match. What the race does show:
 the list's gain is in the gestures where the reader outruns the link, and the single-jump cell, as built, cannot show
 it. Whether to take the list into the product on the strength of the flicks and the small images, against the rule as
 written, is yours to decide.
