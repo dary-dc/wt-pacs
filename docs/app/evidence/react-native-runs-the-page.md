@@ -248,7 +248,7 @@ their state is from the package registry.
   `AbortController`, `AbortSignal`; `setUpPerformance.js`: `global.performance = new Performance()`;
   `src/private/webapis/structuredClone/structuredClone.js` present; no file named for `TextEncoder`, `TextDecoder`,
   `MessageChannel` or `Worker` in the package; `PointerEvent` sources in `ReactAndroid` and `React/Views`.
-* S2 `react-native-website` `main`, `docs/javascript-environment.md`: the Babel transforms ("Classes", "Modules",
+* S2 `github.com/facebook/react-native-website/blob/main/docs/javascript-environment.md`: the Babel transforms ("Classes", "Modules",
   "Class Fields", "Async Functions" among them); "Polyfills … Browser … `XMLHttpRequest`, `fetch` … `{set,
   clear}{Timeout, Interval, Immediate}, {request, cancel}AnimationFrame`".
 * S3 `docs.swmansion.com/react-native-worklets/docs/` (version 0.15): *Runtime kinds* ("There's only one React Native
@@ -267,7 +267,7 @@ their state is from the package registry.
   SIMD Threads and shared memory Performance optimizations".
 * S6 `raw.githubusercontent.com/facebook/hermes/main/lib/VM/JSLib/TextEncoder.cpp`: HTTP 200;
   `…/TextDecoder.cpp`: HTTP 404.
-* S7 `github.com/margelo/nitro` `main`, `docs/docs/types/array-buffers.md`: "Passing an `ArrayBuffer` between JS and
+* S7 `github.com/margelo/nitro/blob/main/docs/docs/types/array-buffers.md`: "Passing an `ArrayBuffer` between JS and
   native is zero-copy."; "Copying the handle shares its backing storage"; "An `ArrayBuffer` that was created on the
   native side is **owning** … It can be safely held strong for longer … and accessed from different Threads."; "A
   buffer received from JS may borrow storage owned by the JS runtime". `react-native-nitro-modules` 0.37.2 on npm,
@@ -280,7 +280,7 @@ their state is from the package registry.
   module."; its table: "WebAssembly 2.0 🟩", "Exceptions 🟥", "Threads 🟥".
 * S9 `github.com/cawfree/react-native-webassembly` README: "powered by C++ TurboModules and Wasm3, a fast and universal
   WebAssembly runtime"; "Currently, `wasm3` only supports a single memory region". npm 0.3.3, 2023-05-10.
-* S10 `expo-gl` 58.0.4 (npm, 2026-10-31, MIT): `common/EXWebGLMethodsTextures.cpp` (`texSubImage2D`: `std::vector<uint8_t>
+* S10 `expo-gl` 58.0.4 (npm, 2026-10-31, MIT): `package/common/EXWebGLMethodsTextures.cpp` (`texSubImage2D`: `std::vector<uint8_t>
   vec = rawTypedArray(runtime, std::move(data));` then `ctx->addToNextBatch(…glTexSubImage2D…)`; `texStorage2D` as
   `glTexStorage2D`); `ios/EXGLContext.mm`: `initWithAPI:kEAGLRenderingAPIOpenGLES3`; `docs.expo.dev/versions/latest/sdk/gl-view/`:
   "A library that provides GLView that acts as an OpenGL ES render target"; "`enableExperimentalWorkletSupport` …
