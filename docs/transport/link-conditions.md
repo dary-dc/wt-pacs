@@ -20,6 +20,9 @@ the common case. **The band is replaced** (§What it means).
 a summary computed here from an open dataset by the named script. Every fetch is pinned by SHA-256 in
 [`SHA256SUMS`](https://github.com/dary-dc/wt-pacs/tree/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/link-conditions/SHA256SUMS), its URL in [`sources.tsv`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/link-conditions/sources.tsv).
 
+**Recordings to replay.** Open traces of LTE and 5G, on the move and still, chosen for the relay and checked against it:
+[`evidence/links-from-recordings.md`](evidence/links-from-recordings.md) (2026-12-26); no open recording of busy Wi-Fi was found.
+
 ---
 
 ## Link profiles
