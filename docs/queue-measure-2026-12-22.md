@@ -53,6 +53,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | CONTROLLER-RELEASE-DEFAULT-FIX-2-REVIEW | 12-26 04:20 | CONTROLLER-RELEASE-DEFAULT-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
 | REORDERING-ON-QUINN (a packet late is taken for lost: how often on wireless, what it costs, what the server can set) | 12-26 03:40 | SERVER-QUIC-STACK-FIX-REVIEW done | `docs/transport/evidence/reordering-on-quinn.md`, `claude/reordering-on-quinn` from `claude/release-v0`, a draft PR into it; lab only | 12-28 20:00 |
 | REORDERING-ON-QUINN-REVIEW | 12-26 03:40 | REORDERING-ON-QUINN done | blind, §Reviews; not merged | 12-29 12:00 |
+| REORDERING-ON-QUINN-FIX (appended by REORDERING-ON-QUINN-REVIEW, 12-26) | 12-26 05:20 | REORDERING-ON-QUINN-REVIEW done | the page corrected in place on `claude/reordering-on-quinn`, PR 960, by `docs/queue/REORDERING-ON-QUINN-REVIEW/findings.md` B1, B2, m1, m2; no rerun | 12-29 12:00 |
+| REORDERING-ON-QUINN-FIX-REVIEW | 12-26 05:20 | REORDERING-ON-QUINN-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
 | LINKS-FROM-RECORDINGS (link shapes for the controller tests from open recordings of 5G, LTE on the move and Wi-Fi) | 12-26 03:40 | LINKS-AND-NEEDS-REVIEW done | `claude/links-from-recordings` from `claude/release-v0`, a draft PR into it; lab and `docs/link-conditions.md` | 12-28 20:00 |
 | LINKS-FROM-RECORDINGS-REVIEW | 12-26 03:40 | LINKS-FROM-RECORDINGS done | blind, §Reviews; not merged | 12-29 12:00 |
 | LINKS-FROM-RECORDINGS-FIX (appended by LINKS-FROM-RECORDINGS-REVIEW, 12-26) | 12-26 04:34 | LINKS-FROM-RECORDINGS-REVIEW done | the page corrected in place and `relay_check.py`'s pass rule on `claude/links-from-recordings`, PR 962, by `docs/queue/LINKS-FROM-RECORDINGS-REVIEW/findings.md` B1, B2, m1, m2 | 12-28 20:00 |
@@ -10631,6 +10633,23 @@ real loss beside it (a raised threshold finds true loss later: say by how much).
 it cannot say (loss, queue depth). Fetched by a script with a pinned hash, never committed. Choose the least set, at most six, that covers LINKS-AND-NEEDS' behaviours: steady, a sudden fall, a sudden rise, a handover's gap, idle to active. Check that the relay delivers each recording's own rate. If a behaviour has no open recording, write a synthetic one from the cited figures and say so in its name.
 No controller is judged here. Ends with the plain-prose explanation for the owner.
 
+
+### REORDERING-ON-QUINN-FIX (appended by REORDERING-ON-QUINN-REVIEW, 2026-12-26: B1, B2; m1, m2)
+
+*Plan.* From `docs/queue/REORDERING-ON-QUINN-REVIEW/findings.md`. Decided: `docs/transport/evidence/reordering-on-quinn.md`
+corrected in place (dated, as `docs/adr/disk-access.md` §2) on `claude/reordering-on-quinn` (pulled first), PR 960, from the
+committed rows only, no rerun. B1: §8, §9, design.md's line and the transport line doc give BBR's ±2 ms bytes (1.16 sent for
+each needed, 1.01 under `p12`) beside its unchanged fill. B2: §7 gains the pre-registered end smoothed RTT for every arm, from
+rows.tsv by a committed script, and §8's cost of a raised threshold names it (BBR ~40–60 ms higher on reordering links, none on
+j0 or loss1), what it does not attribute stated. m1, m2 as written. Simplest form: text and one small summary script; nothing
+in the product or `lab/` changes. Checked by: every new number recomputed from rows.tsv; the line doc's size on the tree merged
+onto `claude/release-v0`; CI's run on the PR read. A session that wrote neither the page (XDbRG1ir) nor its review
+(A5FgSuYi). Ends with the plain-prose explanation for the owner, corrected.
+
+### REORDERING-ON-QUINN-FIX-REVIEW
+
+Blind, §Reviews: B1 and B2's numbers recomputed from rows.tsv, m1 and m2 handled, nothing else changed. Ends "ready to merge:
+branch, commit" or fix rows.
 
 ### LINKS-FROM-RECORDINGS-FIX (appended by LINKS-FROM-RECORDINGS-REVIEW, 2026-12-26)
 
