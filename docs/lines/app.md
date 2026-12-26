@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-26 (the app studies gathered on `claude/app-studies-gather`, their reviews' minors closed). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-26 (the app studies gathered on `claude/app-studies-gather`; the two page-kept-whole trials joined on `claude/app-relay-one-endpoint`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -16,6 +16,10 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
 971, 944 and 982 merged at their reviewed commits, their reviews' minors closed or answered (the PR's body); PRs 966 and
 974 left out (their relay's QUIC endpoint and this branch's each changed: joined, neither run would hold), and with them
 their minors. Its review's fixes (12-26): the summary's computer clause, the carrier's refused-write test, two wordings.
+**2026-12-26, `claude/app-relay-one-endpoint`** (a draft PR into `claude/app-studies-gather`): PRs 966, 974, 977 and 989
+joined at their reviewed commits, the relay on `native_client`'s endpoint, the one way to dial
+([`../app/evidence/page-whole-android.md`](../app/evidence/page-whole-android.md) §One endpoint: runs 51964006947 and
+51968441799, the A/B on iOS 26.2 alike); the two trials' minors closed. Owed: its blind review.
 
 * **The ways, from zero; the trials compared; iOS's buffers; every way** (2026-12-23): [`../app/evidence/ways-into-an-app.md`](../app/evidence/ways-into-an-app.md)
   §5, §7 to §9; read, not run; PR 707. Two trials queued from it: the named buffer on iOS 27, and the app's paint under a transparent page.
@@ -72,20 +76,20 @@ their minors. Its review's fixes (12-26): the summary's computer clause, the car
   fix (12-26, run 51915619804): the relay ends the page's session at the loss; no failed ask. The return's dial
   (12-26, run 51924264368): the system cuts a backgrounded app's network; a dial at the return gained nothing and sent a
   frame twice, withdrawn. The iOS shell's scheme link carries the relay's key (12-26, run 51932889018, the job's `[ios]`):
-  56 of 56 exact on iOS 18.6 and 26.2, the mutant 403. Owed: the blind reviews; the S23.
+  56 of 56 exact on iOS 18.6 and 26.2, the mutant 403. Reviewed, each fix too. Owed: the S23.
 * **The page kept whole on iOS, from Android's Rust library** (2026-12-26): [`../app/evidence/page-whole-iphone.md`](../app/evidence/page-whole-iphone.md),
   `lab/loopback-relay/src/ios.rs` and `lab/page-whole/ios`, the iOS 26.2 simulator, behaviour only, workflow
   `page-whole-iphone`; `claude/page-whole-iphone`, draft PR 974 into `claude/page-whole-android`. The return's
   fix (12-26, run 51925707577): Android's relay change merged, nothing of iOS changed; the loss read before the ask 3 of 3.
-  Owed: its blind review and that fix's; an iPhone.
+  Reviewed, its fix too. Owed: an iPhone.
 * **The app's client without WebTransport** (2026-12-26): `viewer/head.js` obeys a transport file's `app`, the iOS scripts'
   `client=app` removed; [`../native/evidence/viewer-without-socket.md`](../native/evidence/viewer-without-socket.md) §Rerun
   2026-12-26, runs 51921662678 and 51926435707: `app` on every visit, 2 and 1 of 6 visits exact, the series' server lost from the third in both;
-  `claude/app-client-without-webtransport`, draft PR 977 into `claude/page-whole-android`. Owed: its blind review.
+  `claude/app-client-without-webtransport`, draft PR 977 into `claude/page-whole-android`. Reviewed.
 * **The iOS shell's server lost** (2026-12-26): not lost; one QUIC miss of the relay met a fixture with no TCP door.
   [`../native/evidence/viewer-without-socket.md`](../native/evidence/viewer-without-socket.md) §The server lost;
   `serve.sh` keeps the server's WebSocket, `serve_checks.sh` holds it; `claude/ios-shell-server-lost`, draft PR 989 into
-  `claude/app-client-without-webtransport`. Owed: its blind review; the relay's memory of a miss, queued.
+  `claude/app-client-without-webtransport`. Reviewed. Owed: the relay's memory of a miss, queued.
 * **The page untouched, its bytes on our own connection** (2026-12-25): [`../app/evidence/page-through-our-proxy.md`](../app/evidence/page-through-our-proxy.md),
   the web view's proxy to `lab/page-relay`, the emulator and the iOS 26.5 simulator, behaviour only, workflow
   `page-through-our-proxy`; PR 909. Reviewed: the server end's address and safety lines corrected in place

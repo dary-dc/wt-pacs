@@ -396,6 +396,24 @@ client, native), one `macos-15` runner; the runner's `net.inet.udp.recvspace` an
 fill alike (exact or both short), the miss is the runner's and the join keeps `native_client`'s; anything between is
 named as not decided.
 
+### The A/B (measured, run 51968441799 at `087853a50`, 2026-12-26; behaviour only)
+
+One `macos-15` runner, Xcode 16.4, the iOS 26.2 simulator, `dbts_a1`; `net.inet.udp.recvspace` 786 896,
+`kern.ipc.maxsockbuf` 6 291 456, so `native_client`'s 1 MiB is granted there (*derived*). Rows:
+[`ab-51968441799-087853a50/`](page-whole-android/relay-one-endpoint/ab-51968441799-087853a50/).
+
+| round, arm (in the order run) | first visit | second visit | return | QUIC missed at 1 s |
+| --- | --- | --- | --- | --- |
+| 1 native | 56 of 56 exact | 56 exact | painted | no |
+| 1 client | 56 of 56 exact | 56 exact | painted | once (the second visit), then the WebSocket |
+| 2 client | 56 of 56 exact | 56 exact | painted | no |
+| 2 native | 56 of 56 exact | 56 exact | painted | once (the second visit), then the WebSocket |
+
+**Both arms fill alike, so by the rule above the miss of run 51964006947 is the runner's, not the endpoint's, and the
+joined relay keeps `native_client`'s endpoint.** Each arm met one QUIC handshake over 1 s on loopback, the same
+miss the relay then remembers for the network's life (queued apart as its own row). *Scope:* four visits on one
+runner, a simulator's behaviour; no time here is a phone's, and nothing here says the larger buffer helps.
+
 ## Verdict, with its scope
 
 **The list holds; the Kotlin count holds; the shared Rust is 1.29 × its estimate, past the 1.25 × this page set.**
@@ -437,3 +455,8 @@ The wait we saw was not the connection: asked two seconds after coming back, a f
 about a quarter of a second; asked at the very instant the app returns, any version waits 1.5 to 2 seconds for the app
 itself to wake. Android also cuts an app's network about 5 to 20 seconds after it leaves the screen, so nothing can be
 kept ready in the background without a permanent notification (a foreground service), which we do not propose. Nothing ran on a real phone: the S23 is next.
+
+Joined with the other app studies (2026-12-26), the small Rust part now opens its connections the one way the rest of
+our native code does, with the same larger receive buffer the browser asks for. Every check of both trials was run
+again on it, on Android and on two iPhone simulators: every picture exact. One iPhone visit fell short once on a
+loaded test machine; run again beside the old way on one machine, both ways behaved alike, so that was the machine.
