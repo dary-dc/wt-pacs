@@ -92,7 +92,7 @@ no edit but `mod ios;` and no extra framework or link flag. *Prediction holds.*
 
 * **Exact.** Every fill and every ask exact, the page's `ws` client as shipped, through the relay in the app's
   process. The page not isolated (`crossOriginIsolated` false), as predicted.
-* **The door.** While the page filled, `curl` from the Mac (the simulator's loopback is the Mac's) got 403 with no key
+* **The door.** While the page was open, its session live, `curl` from the Mac (the simulator's loopback is the Mac's) got 403 with no key
   and with a wrong one, and the relay's log shows the two refusals. The mutant (the key left out of `ws_url`) drew
   nothing: the page reported "the downloader failed to start: the WebSocket dial failed (code 1006)" and the relay's
   log six 403s. *Prediction holds.*
@@ -102,8 +102,8 @@ no edit but `mod ios;` and no extra framework or link flag. *Prediction holds.*
 * **Return.** The page as it was and the ask painted, 3 of 3. But in each round the relay's QUIC had ended while the
   app was away ("connection lost: timed out", read only at the first ask after the return) and the page re-dialled
   (105–180 ms between the loss and the new session), so that ask painted at 467–691 ms against 100–410 ms for the
-  scrolls before. The 15 s ping did not hold it, so the app's process did not run while away (*derived*): the simulator
-  does suspend it. This is Android's finding (`page-whole-android.md`, the background row), in the same library:
+  scrolls before (the simulator's times, an ask after a re-dial beside scrolls in one visit, not interleaved arms). The 15 s ping did not hold it, so the app's process did not run while away (*derived*): the simulator
+  does suspend it, so of suspension only a phone's timing and its limits on a listening socket stay owed. This is Android's finding (`page-whole-android.md`, the background row), in the same library:
   Android's change to `over_quic` serves both systems: §The return's fix, measured here.
 * **The path monitor.** On every visit the lab's own monitor saw the first path 7–143 ms after launch (`en0`, no
   gateway listed), and the page loaded, so the shell's monitor had fired and started the relay. No change of network
@@ -148,14 +148,15 @@ iPhone's time is owed.
 
 Fixtures as §Results: `dbts_a1`, one iPhone 16 simulator of iOS 26.2, Xcode 16.4, SDK iOS 18.5, one `macos-15` arm64
 runner; the `return` visit only, 60 s in Settings, then slice 28 asked; a fresh simulator and app per visit. Arms in the
-order run: fix, parent; parent, fix; parent, fix. Raw rows:
+order run: fix, parent; parent, fix; parent, fix. Every row's `round` field reads 1, each `run.sh` call being a round of
+its own; the round is the directory's (`return-<round>-<arm>`). Raw rows:
 [`lab/page-whole/rows/ios-return-51925707577`](../../../lab/page-whole/rows/ios-return-51925707577). Behaviour and an
 order between arms on that runner; no time is an iPhone's. The rows' own commit started a full run (51930331526),
 cancelled, not counted; so was the merge's (51925595033).
 
 | arm | round 1 | round 2 | round 3 | the relay's log at the return |
 | --- | --- | --- | --- | --- |
-| fix | 515 ms | 520 ms | 630 ms | `session 1 ended: connection lost: timed out` before the ask 3 of 3: in round 1 30.7 s into the background, in rounds 2 and 3 at the thaw (0.78 and 0.35 s before the app's `active`); the ask then on a new session alone, 2.6 to 3.4 s after the loss |
+| fix | 515 ms | 520 ms | 630 ms | `session 1 ended: connection lost: timed out` before the ask 3 of 3: in round 1 30.7 s into the background, in rounds 2 and 3 at the thaw (0.78 and 0.35 s before the app's `active`); the ask then on a new session alone, 2.7 to 3.2 s after the app's `active` (32.1, 3.5 and 3.6 s after the loss) |
 | parent | 633 ms | 789 ms | 436 ms | rounds 1 and 2: the ask on the old session, the loss read 8 and 13 ms after it, a new session 0.19 and 0.22 s later, the ask again on it. Round 3: no loss; the old connection answered the ask, 79 s after the page's last one |
 
 **F1 holds, 3 of 3.** With the fix the loss is read before the return's ask and the ask goes once, on a new session. In

@@ -211,6 +211,10 @@ page's state is true and no ask is sent into a dead connection; it does not shor
 dial and a first frame on a fresh connection, about 1.5 s here, with either relay. What would shorten it is a
 connection ready before the ask.~~ *Corrected 2026-12-26:* a dial and a first frame on a fresh connection cost 151 to
 252 ms here once the app is in front; a connection dialled ahead gained nothing (§The return's dial).
+Read beside it (*theory*, no case here shows it): the relay ends the page's session when the server itself closes too,
+dropping frames already queued for the page; the page re-asks what it is owed on the new session, a re-ask at worst.
+The relay closes the page's socket without a Close frame (the page sees 1006), and the downloader re-dials on any
+closure. Each `app.jsonl` row's `round` reads 1; the round is the file's order and the relay log's clock.
 
 ## The return's dial (pre-registered 2026-12-26, before its counted run)
 
@@ -286,7 +290,10 @@ worker before `check`).
 **D2 is refuted.** At 2 s the fix is not below its round's parent (above in rounds 1 and 2, equal in 3): a fresh dial and
 its first frame cost the parent 151 to 252 ms, so there was nothing for a dial ahead to take away. At 0 s neither arm is
 faster; the 1.4 to 2.1 s is the ask sent while the app comes back (the renderer's resume and the uid's firewall lifted on
-its process state's change; *not split here*).
+its process state's change; *not split here* by process, but the relay's log puts part of it on its QUIC leg: the ask
+to the server's frame took 365–996 ms at 0 s against 78–245 ms at 2 s, all on fresh connections, *derived*). At 2 s the
+session dialled ahead was slower to its first frame on that leg (211–245 ms) than the parent's fresh one (78–215 ms),
+3 of 3, unexplained in three rounds; "gains nothing" holds.
 
 *Verdict, with its scope.* On one emulator: the page's dial at the return is withdrawn (the line and its test taken out
 in the commit after this run): it gains nothing at 2 s and sends a frame twice at 0 s. Nothing in the transport waits in

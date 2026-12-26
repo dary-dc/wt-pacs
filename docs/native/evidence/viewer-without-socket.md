@@ -240,8 +240,8 @@ Xcode 16.4 on `macos-15`, the iPhone 16 simulator on iOS 18.6 and 26.2, `dbts_a1
 
 Rows: [`ios-51945886097-2ca409ece/`](viewer-without-socket/ios-51945886097-2ca409ece/),
 [`ios-51949416540-edb10b233/`](viewer-without-socket/ios-51949416540-edb10b233/). In the second, during iOS 26.2's
-first return, relay session 8's handshake took over 1 s (the session before it ended with `rtt_us=4075210` in the
-server's log: the host loaded, two simulators booted); the server logged that handshake as aborted by the peer. The
+first return, relay session 8's handshake took over 1 s (session 4 had ended with `rtt_us=4075210` in the
+server's log, the host loaded, two simulators booted; session 7, just before it, with 658 µs); the server logged that handshake as aborted by the peer. The
 relay then marked network 0 as dropping UDP (`lab/loopback-relay/src/lib.rs`, `udp_dropped`), which nothing clears
 while the network stays 0, as it does in a simulator's shell. Sessions 9 to 4 860 went straight to TCP, never QUIC, and
 met `Connection refused`: `serve.sh` started the server's WebSocket only for `LINK=fallback`. The server logged no
@@ -250,7 +250,8 @@ door; what slowed the handshake past 1 s is not shown (*theory*: the loaded runn
 
 *Fix* (`claude/ios-shell-server-lost`): `serve.sh` starts the server with its WebSocket on every link, as
 `lab/page-whole/relay_checks.sh` and the product's server do; the `fallback` link keeps only its origin. It removes the
-link-specific flag set. `lab/viewer-shell/serve_checks.sh` (root, Linux) drops the server's UDP and fills 8 frames through
+link-specific flag set. Android's `run.sh` and `lean.sh`, which source `serve.sh`, get the WebSocket too, not rerun
+(*theory*: the same relay path). `lab/viewer-shell/serve_checks.sh` (root, Linux) drops the server's UDP and fills 8 frames through
 `serve.sh`'s relay: on the parent 0 frames and exit 1, on the fix 8 of 8 over TCP; with the drop removed it fails too
 (no `over TCP` line); the same check green in the run's Linux job. **Checked** (run 51957011027, rows
 [`ios-51957011027-82a5268fb/`](viewer-without-socket/ios-51957011027-82a5268fb/)): the miss came again (relay session 4,
