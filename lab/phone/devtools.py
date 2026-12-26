@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Chrome on the phone through adb's DevTools socket: tabs, console, evaluate, trace. Diagnosis loads only, never a
-counted one (docs/devices.md §7, Second amendment). Standard library only; lab/phone/README.md §DevTools.
+counted one (docs/devices.md §7, Second amendment). Standard library only; lab/phone/README.md §Which browser DevTools reaches.
 
-  devtools.py [--adb PATH] tabs
+  devtools.py [--adb PATH] [--package PKG] tabs          PKG, the browser under test: needed on a phone
+  devtools.py package                                     PKG resolved as the scripts take it
+  devtools.py forward                                     --port forwarded to PKG's own DevTools socket
   devtools.py console [--url URL] [--seconds 30]          one JSON line per console call, exception or log entry
   devtools.py eval EXPR                                   the value as JSON
   devtools.py trace --out FILE [--url URL] [--seconds 10] a Chrome trace for ui.perfetto.dev
@@ -23,6 +25,7 @@ import urllib.parse
 import urllib.request
 
 WEBSOCKET_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
+EMULATOR_BROWSER = "com.android.chrome"
 TRACE_CATEGORIES = "devtools.timeline,disabled-by-default-devtools.timeline,v8.execute,blink.user_timing,toplevel"
 
 
@@ -137,9 +140,39 @@ class Page:
         return None
 
 
-def forward(adb: str, port: int) -> None:
-    subprocess.run([adb, "forward", f"tcp:{port}", "localabstract:chrome_devtools_remote"], check=True,
-                   stdout=subprocess.DEVNULL)
+def browser_package(adb: list, named: str | None) -> str:
+    """The browser under test: the one named, else an emulator's own Chrome; a phone's own Chrome is never a default."""
+    if named:
+        return named
+    qemu = subprocess.run(adb + ["shell", "getprop ro.boot.qemu; getprop ro.kernel.qemu"], capture_output=True, text=True)
+    if "1" in qemu.stdout.split():
+        return EMULATOR_BROWSER
+    raise SystemExit("STOP: name the browser under test by its package (--package, CHROME=): on a phone none is taken by default")
+
+
+def answering_package(port: int) -> str | None:
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=5) as r:
+            return json.load(r).get("Android-Package")
+    except (OSError, http.client.HTTPException, ValueError):
+        return None
+
+
+def forward(adb: list, port: int, package: str | None, within_s: float = 20) -> str:
+    """Forwards `port` to the DevTools socket that answers as `browser_package(adb, package)` and returns that socket's
+    name. The first Chrome channel started holds the plain name; another's ends in its pid: lab/phone/README.md §Which browser DevTools reaches."""
+    package = browser_package(adb, package)
+    until = time.monotonic() + within_s
+    while True:
+        pids = subprocess.run(adb + ["shell", "pidof", package], capture_output=True, text=True).stdout.split()
+        for name in [f"chrome_devtools_remote_{pid}" for pid in pids] + ["chrome_devtools_remote"]:
+            subprocess.run(adb + ["forward", f"tcp:{port}", f"localabstract:{name}"], check=True, stdout=subprocess.DEVNULL)
+            if answering_package(port) == package:
+                return name
+        subprocess.run(adb + ["forward", "--remove", f"tcp:{port}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if time.monotonic() >= until:
+            raise SystemExit(f"STOP: no DevTools socket answers as {package}: start it on the device, USB debugging on")
+        time.sleep(0.5)
 
 
 def tabs(port: int) -> list:
@@ -227,9 +260,12 @@ def main(argv=None) -> int:
     ap.add_argument("--adb", default=os.path.expanduser("~/opt/platform-tools/adb"))
     ap.add_argument("--port", type=int, default=9222)
     ap.add_argument("--no-forward", action="store_true", help="the port is already forwarded")
+    ap.add_argument("--package", help="the browser under test; only an emulator's Chrome when omitted")
     ap.add_argument("--tab", help="a tab id from `tabs`; default the first page")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("tabs")
+    sub.add_parser("package")
+    sub.add_parser("forward")
     c = sub.add_parser("console")
     c.add_argument("--url")
     c.add_argument("--seconds", type=float, default=30)
@@ -241,8 +277,14 @@ def main(argv=None) -> int:
     t.add_argument("--seconds", type=float, default=10)
     a = ap.parse_args(argv)
 
+    adb = [a.adb]
+    if a.cmd == "package":
+        print(browser_package(adb, a.package))
+        return 0
     if not a.no_forward:
-        forward(a.adb, a.port)
+        forward(adb, a.port, a.package)
+    if a.cmd == "forward":
+        return 0
     try:
         pages = tabs(a.port)
     except (OSError, http.client.HTTPException) as e:

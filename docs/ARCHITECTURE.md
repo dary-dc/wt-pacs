@@ -302,7 +302,7 @@ sequenceDiagram
   alt exact true
     C->>C: hold it in the store in the slice's place, the view frame let go
     C-->>P: shown {quality "lossless"}: ✓ Lossless
-  else the ask lost (the session went, its re-dials failed), the first time
+  else the ask lost (the session went and a command's own dial failed), the first time
     C->>C: wait 1 s, ask once more
   else a slice already shown exact, its ask lost
     C-->>P: waiting {i}: the last picture stays, asked again after 1 s while near
@@ -338,7 +338,7 @@ sequenceDiagram
   V-->>D: frame_error {frame_index, reason} on the control stream (out of range, a fill outside the series, an empty series)
   D->>D: fail(index): record, want and order dropped, serveWant goes on
   D-->>C: failed {index, reason, lost}
-  alt lost (the session went and its re-dials failed), however many times
+  alt lost (the session went and a command's own dial failed), however many times
     C->>C: owed again: the want sent again 1 s later, one timer for every lost frame, with i in it while the reader is near
   else a refusal or a decode failure
     C->>C: store.withhold(i): out of every later want, for the session
@@ -347,7 +347,7 @@ sequenceDiagram
   end
   C-->>P: failed {scope frame, i, reason} → status line "error: frame i: …"
   Note over V,D: a series refused at open (bad name, not found, changed, unreadable, busy) closes the session with a code
-  Note over D: a decoder crash or 10 s silence: a new decoder, the frame dispatched again from its copy, the cache or the wire, failed by name, not lost, on the 2nd loss
+  Note over D: a decoder crash or 10 s silence: a new decoder, the frame dispatched again from the cache or the wire, failed by name, not lost, on the 2nd loss
   Note over D: a decode that fails, or a frame whose predecessor in its group never decoded: failed by name
 ```
 
@@ -511,7 +511,7 @@ leaving 10 in and 11 out; the 2026-12-06 table listed 12 + 12.
 | `kept` | the indices the cache holds | once the cache is open, before the first want |
 | `cached` | index, `ahead`, `kept`, `waitingPeak` | each frame written to the cache |
 | `uncached` | index | a kept frame whose read or decode failed: it goes to the wire |
-| `telemetry` | the session's counters (`link`), `arrivals`, `resumedAt` and `recycledAt` (epoch ms of each resume and recycle) | the answer to `telemetry` |
+| `telemetry` | the session's counters (`link`), `arrivals`, `resumedAt` (epoch ms of each resume) | the answer to `telemetry` |
 | `closed` | — : the consumer names the reason | the answer to `close` |
 
 Between the page and the view worker (`view.js`, `view-worker.js` `INTENTS` and `CALLS`): **intents**, posted and
@@ -725,8 +725,8 @@ to a frame it did not hold. A filled page keeps what it holds; a `/supplied` cer
   URL against its own script — unless the lab named `?wt=`, whose pair stays pinned.
 
 Nothing else moved: `tries`, `redialMs`, `dialMs` and the epoch are as §Re-dial and re-issue says. The cost is one
-same-origin GET per re-dial; the only re-dial a healthy session makes is a recycle, whose old session still delivers
-meanwhile. Not measured.
+same-origin GET per re-dial; the only re-dial a healthy session makes is at a change to a new network (*corrected 2026-12-26*: was "a recycle, whose old
+session still delivers meanwhile"; the recycle is gone, §Recycling before the stall). Not measured.
 
 **Each client.** The read is the downloader's, above the seam, so neither product client changed: both take the pair
 per `connect` and pin it on that dial alone, which [`CLIENTS.md`](CLIENTS.md) §The seam now requires as its fourth
@@ -764,9 +764,8 @@ certificate's hash changed across each restart:
 
 One run each. The build needed this host's limits and proxy: `MEMLOCK` 8 MiB and `NOFILE` 20 000 (the sandbox's hard
 limits), the ports moved off 8765/4433, and apt pointed at HTTPS through the build CA in a scratch copy of the
-`Containerfile`; nothing in the images' contents differs. A fill across a restart rides `tries` × `redialMs`, about 6 s
-if each stale dial is refused at once, up to about 30 s if each waits out `dialMs`; whether that outlasts a `compose
-restart` is not measured.
+`Containerfile`; nothing in the images' contents differs. A fill across a restart is dialled for until the server is back,
+one dial every `redialMs` if each stale dial is refused at once (*changed 2026-12-26*: it rode `tries` × `redialMs`, about 6 s).
 
 ### The first fill
 
@@ -1468,9 +1467,10 @@ over 40 / 80 / 160 ms, five variants interleaved, n = 7 a delay:
 
 **An RSA chain costs a round trip on every cold open and reconnect (+60–80 ms at the target's round
 trip); an ECDSA chain costs nothing — issue the server an ECDSA certificate.** Certificate compression
-(`series-server`'s `cert-compression` feature, no code) buys the round trip back, −32.3 % on the
-Certificate message; Chrome 148 offers it over QUIC, brotli only. **It stays off by default**: five
-crates and +1.29 MiB on the binary, for what ECDSA gets with none. **A leaf-only PEM** makes the
+(rustls's brotli and zlib, no code of ours) bought the round trip back, −32.3 % on the
+Certificate message; Chrome 148 offers it over QUIC, brotli only. Five crates and +1.29 MiB on the
+binary, for what ECDSA gets with none, and no gain measured on a real chain: the feature was removed
+2026-12-25 at the owner's yes; the script's compressed arms run at `9c7399ff8`. **A leaf-only PEM** makes the
 browser fetch the intermediate over AIA on every cold open until cached; `deploy/check_equivalence.sh`
 warns on one ([`../deploy/README.md`](../deploy/README.md)). The fetch's cost is not measured.
 
@@ -1706,13 +1706,15 @@ ended by idle timeout. *A frame's deadline counted from its ask*: **here, in thr
 transports' 15 s waiter, the consumer's timer) — six frames asked at once on the slow link failed 4 at
 15.0 s while their bytes still arrived. Waiters now time from the **last byte**, the consumer keeps no
 timer, and the burst delivers **6 of 6 in 31.2 s**; a server that accepts every dial and never sends
-kept an ask waiting through doubling re-dials (now `tries` ends it, §Re-dial and re-issue). Relay rates only — latency and completion, no
+kept an ask waiting through doubling re-dials (*corrected 2026-12-26*: ~~now `tries` ends it~~; what is owed is now dialled for `redialMs` apart until it comes, §Re-dial and re-issue). Relay rates only — latency and completion, no
 throughput; only the radio cell's re-dials are read, its fill time varying 20–54 s with the loss draw.
 
 ### Re-dial and re-issue
 
-A dial that fails is retried `tries` times, the tries starting `redialMs` apart, while anything is owed; then every owed
-frame is failed, once. On the new session the downloader issues exactly what the records still owe —
+A dial that fails is tried again, the dials starting `redialMs` apart until a frame arrives, for as long as anything
+is owed: nothing owed is failed by the re-dials (*changed 2026-12-26*: after `tries` dials every owed frame was failed,
+which lost a fill at a Wi-Fi gone silent with mobile data up, [`client/evidence/a-frame-lost-in-an-outage.md`](client/evidence/a-frame-lost-in-an-outage.md)
+§Owed past the re-dials). On the new session the downloader issues exactly what the records still owe —
 the fill's remainder as a run, any outstanding ask again. Frames delivered, decoding or queued for a
 decoder are untouched: **nothing that arrived is re-fetched or re-decoded**, which is why resumption
 sits behind the records rather than behind a session-level retry. **A resume is the same request**: a session
@@ -1720,9 +1722,10 @@ sits behind the records rather than behind a session-level retry. **A resume is 
 resume happened, as `telemetry()`'s `resumedAt`.
 
 Deadlines `{ stallMs: 3000, redialMs: 1000, tries: 6, dialMs: 5000 }`; `survival: false` turns it off,
-an object overrides them; nothing runs when nothing dies. **`tries` bounds the re-dials since a frame
-last arrived**, across resumptions: a session that is accepted and then dies or stays silent before
-delivering spends one, as a refused dial does, and once they are spent what was owed is named.
+an object overrides them; nothing runs when nothing dies. **`tries` bounds a first dial and an idle re-dial** (a network
+change with nothing owed); a session that is accepted and then dies or stays silent before delivering is dialled again
+`redialMs` after the last, as a refused dial is (*changed 2026-12-26*: `tries` bounded the re-dials since a frame
+last arrived, across resumptions, and once they were spent what was owed was failed).
 *Corrected 2026-10-03:* `tries` bounded the dials in one resumption only, so a server that accepted
 every dial and never sent was re-dialled for ever at a doubling wait. Eight dispatch clauses hold it,
 each mutated and seen to fail.
@@ -1759,8 +1762,9 @@ no iPhone). Today's client survives it as a death: `stallMs` of silence, a re-di
 delivered on one, closed the old one once the new was ready and issued the records' remainder on it, as a resume
 does; the lab server's `--stall-after-bytes N` made the bug's shape (N media bytes a session, then nothing and no
 FIN). No page set the trigger, and safari-session.md shows a byte budget would not have prevented the stall it saw
-(a bound by frames). Both are gone, with their clauses and `recycle_cells.sh`; the swap itself, `recycle()`, stays
-for the lab's network-change arm `networkChange: "recycle"`, whose test `aRecycleAsksOnlyWhatIsOwed` (`downloader.test.mjs`)
+(a bound by frames). Both are gone, with their clauses and `recycle_cells.sh`; the swap itself, `recycle()`, stayed
+for the lab's network-change arm `networkChange: "recycle"` until that arm went on 2026-12-26 and `recycle()` with it
+([`redial-after-a-drop.md`](transport/evidence/redial-after-a-drop.md) §6; *corrected 2026-12-26*, was "stays"); its test `aRecycleAsksOnlyWhatIsOwed` (`downloader.test.mjs`)
 holds the two claims the removed clause made (the owed ask re-asked on the new session; with no ask owed, the new session
 asked for the remainder and nothing that arrived) (*corrected 2026-12-25*: its no-ask case added; before it, the test held
 the asks' half alone, and `recycle()`'s own fill dropped passed the suite). The code as it was: `git show 851d5130c:client/transport/downloader.js`. The readings below stand as measured.
@@ -1882,7 +1886,7 @@ open WebTransport session in the back/forward cache (read, not measured).
 WebTransport needs UDP. Some networks impair it — Chrome's field data puts it near 5 % — and some
 browsers have no WebTransport. **A WebSocket carrying the same envelopes takes over when WebTransport
 cannot carry the page** (2026-12-22, the owner's choice): after a dial that never reached the server, remembered
-for the host a day unless a WebTransport probe beside it reaches the server, and after a session proved silent with no network switch since it opened (a new connection type, or `offline`), for the
+for the host a day unless a WebTransport probe beside it reaches the server, and after a session proved silent with no network switch since it opened (a new connection type, `offline`, `online`, or the page back from away: where the browser names no network, the only signs, 2026-12-25), for the
 rest of the page; a switch's silence re-dials WebTransport (2026-12-23,
 [`client/evidence/release-on-an-android-emulator.md`](client/evidence/release-on-an-android-emulator.md) §Rerun)
 ([`transport/evidence/websocket-fallback.md`](transport/evidence/websocket-fallback.md) §Built).

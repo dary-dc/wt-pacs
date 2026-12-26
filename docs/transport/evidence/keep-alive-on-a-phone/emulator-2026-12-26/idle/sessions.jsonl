@@ -1,0 +1,8 @@
+{"visit": "1-a", "packets": 1819, "connections": [{"packets": 923, "frames": 1, "end": "session ended: connection lost: timed out", "at_s": 32.8}, {"packets": 896, "frames": 1, "end": "session ended: connection lost: timed out", "at_s": 93.4}]}
+{"visit": "2-b", "packets": 1868, "connections": [{"packets": 1868, "frames": 2, "end": "session ended: connection lost: timed out", "at_s": 93.8}]}
+{"visit": "3-b", "packets": 2841, "connections": [{"packets": 1780, "frames": 2, "end": "session ended: connection lost: timed out", "at_s": 93.5}, {"packets": 1061, "frames": 1, "end": "session ended: connection lost: timed out", "at_s": 104.4}]}
+{"visit": "4-a", "packets": 930, "connections": [{"packets": 930, "frames": 1, "end": "session ended: connection lost: timed out", "at_s": 94.2}]}
+{"visit": "5-b", "packets": 2746, "connections": [{"packets": 1836, "frames": 2, "end": "session ended: connection lost: timed out", "at_s": 93.5}, {"packets": 910, "frames": 1, "end": "session ended: connection lost: timed out", "at_s": 104.3}]}
+{"visit": "6-a", "packets": 1990, "connections": [{"packets": 928, "frames": 1, "end": "session ended: connection lost: timed out", "at_s": 93.8}, {"packets": 1062, "frames": 1, "end": "session ended: connection lost: timed out", "at_s": 103.9}]}
+{"visit": "7-a", "packets": 916, "connections": [{"packets": 916, "frames": 1, "end": "session ended: connection lost: timed out", "at_s": 93.9}]}
+{"visit": "8-b", "packets": 1898, "connections": [{"packets": 1898, "frames": 2, "end": "session closed by peer: connection lost: closed", "at_s": 65.3}]}

@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-25 (the gathers; threads on one frame; the Tauri stall); 12-24 (Tauri built; reconnect-only cases, the memory rule, phones first, Apple devices counted, an app's callbacks), 12-23 (the probe's loopback fix), 12-22 (#615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 12-27 §5.5; 12-26 (gather 13: W3's host job; gather 12: receive cost, Wi-Fi, keep-alive, native gain, the app's start in the log); 12-22 to 12-25 (gathers, Tauri, the probe, phones first, callbacks, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -19,21 +19,23 @@ measurement.
 
 ## In flight
 
-Finished entries leave this file; the longer 12-22 text: `git show f09556301:docs/lines/native.md`.
+Finished entries leave; the 12-22 text: `git show f09556301:docs/lines/native.md`.
+* **Gather 12** (12-26, `claude/release-gather-12`): #922 [receive cost](../native/evidence/computer-receive-cost.md), #898 [Wi-Fi](../native/evidence/native-quic-on-wifi.md) (`design.md` §Open 7), #932 keep-alive, #890 the gain, #985 the app's start in the log.
+* **Gather 13** (12-26, `claude/release-gather-13`): #986 W3's host job.
 * **What the app routes need not carry** (12-25, [`../lab-only-in-the-product.md`](../lab-only-in-the-product.md)): no product frame
   decodes on several threads; the iOS page's threads work recommended dropped; draft PR into the release, review owed.
-* **Merged 2026-12-24:** the cases only a reconnect serves (#821, [`../native/evidence/reconnect-only-cases.md`](../native/evidence/reconnect-only-cases.md);
-  owed: the owner's run of `lab/visit-report/pauses.py` on the deployment's reports); the memory rule that follows the device, a
-  design (#820, [`../native/evidence/memory-that-follows-the-device.md`](../native/evidence/memory-that-follows-the-device.md); owed: peak resident memory by part, the phone test of its §5); phones first in the pages (#824).
+* **The client's keep-alive** (#932): owed, its cost on a phone ([ADR](../adr/transport-idle-sessions.md) §The native client).
+* **Merged 12-24:** #821 (owed: the owner's `lab/visit-report/pauses.py` run), #820 (owed: memory by part, its §5 on a phone), #824.
+* **Our transport's gain on Android** (#890, [evidence](../app/evidence/native-gain-android.md)): not decided; its dead-session fix is #921 (gather 12).
 * **The phone harness** (#615, `claude/native-switch-harness` `8cf66ed85`): a `close` row when the old connection
   closes after the new one is up; the aarch64 client built in CI with its sha256 (`.github/workflows/switch-client-android.yml`).
 * **In `claude/release-gather-7`** (2026-12-25, draft PR 854, into the release): #830 with its fix #835, when an app hears a network
-  change ([`../native/evidence/network-callback-times.md`](../native/evidence/network-callback-times.md); owed: the phone's run);
+  change ([`network-callback-times.md`](../native/evidence/network-callback-times.md); owed: the phone's run);
   #765, `native-fill` closes on every exit (`client/native/tests/exit.rs`); #817 with #819, the server bound before it serves.
 
 * **A frame cut by the app link's loss** (2026-12-24, `claude/truncated-frame-owed`, draft PR into `claude/release-v0`):
-  the contract's `aCutIsTheSessionsLossOnlyAtItsEnd` and a downloader test; the trial's app carrier fixed on
-  `claude/truncated-frame-owed-port` (`6204ea562`); the port's change visit rerun on `claude/truncated-frame-owed-run`.
+  the contract's `aCutIsTheSessionsLossOnlyAtItsEnd` and a downloader test; the app carrier fixed and its visit rerun
+  on `claude/truncated-frame-owed-port` and `-run`.
 
 * **A Compose Multiplatform app, tried** (12-23, `lab/compose-app/`, [evidence](../native/evidence/compose-app.md), PR 734 in
   `claude/release-gather-2`). Owed: one copy of `display.rs` and `decoders.sh`, in `lab/rn-app/core/` and `lab/compose-app/core/`.
@@ -42,23 +44,23 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   and, on Android only, shared memory (b) worth a trial; a shipped engine and a helper app ruled out on iOS
   ([`native-parts.md`](../native/evidence/native-parts.md), draft PR 630); corrected after its blind review, its fix review next.
 * **An app shell around the page**: Tauri 2 with a loopback relay recommended provisionally
-  ([`../native/evidence/app-shell-options.md`](../native/evidence/app-shell-options.md), PRs 575 and 581, the last review
+  ([`app-shell-options.md`](../native/evidence/app-shell-options.md), PRs 575 and 581, the last review
   owed). Tauri 2 built (12-24, `lab/viewer-tauri/`, [`viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md), PR 847, in #877):
-  iOS, and Android with the localhost plugin; the 1-in-8 stall is the plugin's tiny_http pool (a thread per connection: 0 of 60; review owed). The local link's cost, theory only ([`local-link-cost.md`](../native/evidence/local-link-cost.md), #597); the page
+  iOS, and Android with the localhost plugin; the 1-in-8 stall is the plugin's tiny_http pool (a thread per connection: 0 of 60; review owed). The local link's cost, theory ([`local-link-cost.md`](../native/evidence/local-link-cost.md), #597); the page
   over `lab/loopback-relay` against its own session, timed in headless Chromium
   ([`relayed-page-cost.md`](../native/evidence/relayed-page-cost.md), #611; owed: its line in the native design's §Open 4).
 * **The app shell probe** (`lab/devices/app-shell-probe/`, #584 in #601): isolation, a streamed app response and every
-  local link timed against the local link study's §5 checks. On an Android 16 emulator in CI, behaviour only (#618,
-  [`app-shell-emulator.md`](../native/evidence/app-shell-emulator.md)). Since 2026-12-23 (#717 onto the release,
+  local link timed against the local link study's §5. On an Android 16 emulator in CI, behaviour only (#618,
+  [`app-shell-emulator.md`](../native/evidence/app-shell-emulator.md)). Since 12-23 (#717 onto the release,
   `claude/release-probe-loopback`, its review owed): the echo binds `127.0.0.1` and hands the page its URL, a test dials
-  it, no action bar covers the buttons, the driver taps each at its place; both faults' mutants caught on the release's tree (run 51365349956). On iOS 18.6 (below the floor) and 26.2 simulators (#616, [`ios-shell.md`](../native/evidence/ios-shell.md)); owed: a device, and
+  it, no action bar covers the buttons, the driver taps each in place; both mutants caught (run 51365349956). On iOS 18.6 (below the floor) and 26.2 simulators (#616, [`ios-shell.md`](../native/evidence/ios-shell.md)); owed: a device, and
   the owner's word on relaxing the client's isolation guard inside an iOS app.
 * **`lab/switch-client/`** (#585 in #601): native reconnect against migration and the do-nothing control, rtnetlink or
   stall trigger, paced or fill asks; its phone harness (#615: `phone.py`, binding by `android_setsocknetwork`, a `cpu`
   row each second). The emulated switch (#613, [`migration-arms-emulated.md`](../native/evidence/migration-arms-emulated.md)):
   I1–I4 as predicted, every bound arm moves or re-dials, C0 dies during a fill; D1 made make-before-break. Both are merged
   here, so the harness carries the fixed D1. Owed: the phone run (`native-migration.md` §5.3), another row's.
-* **Reconnect against migrate, theory and protocol** ([`../native/evidence/native-migration.md`](../native/evidence/native-migration.md),
+* **Reconnect against migrate, theory and protocol** ([`native-migration.md`](../native/evidence/native-migration.md),
   PR 582, fixed after its blind review; the fix's review owed). network-change.md's native-migrating row (`R + X(F)`)
   carries the same amplification-limit gap, for that file's line.
 * **A client that keeps its connection across a network change** (documents only): four candidates at their best, the
@@ -83,14 +85,14 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 | --- | --- | --- |
 | #367, #250 | the demo tip, then `claude/core`, into `main` | open; the owner's word |
 | #277, #278 | parity with the browser's display controls and cine; the window timed against the browser (interim) | on `claude/core-fold-2026-10-30`, unreviewed as product |
-| #584, #618, #717 | the app shell probe; on an Android emulator; its loopback and title-bar fix | #584 in #601, #618 reviewed, both gathered into #624; #717 reviewed, composed onto the release on `claude/release-probe-loopback`, that review owed |
+| #584, #618, #717 | the app shell probe; on an Android emulator; its loopback and title-bar fix | #584 in #601, #618 reviewed, both in #624; #717 reviewed, on `claude/release-probe-loopback`, that review owed |
 | #211 | step 1's lab check behind the relay (`claude/native-core-2`) | open; run 2026-10-28, a tie ([`../client/evidence/native-client-wire-parity.md`](../client/evidence/native-client-wire-parity.md)); whether a tie closes step 1 is the owner's |
 
 ## Owed runs
 
 All paused with the line; the order to resume them is [`../native/README.md`](../native/README.md) §Status.
 
-* **For the migrating client** ([`../native/evidence/migrating-client.md`](../native/evidence/migrating-client.md) §4, §5):
+* **For the migrating client** ([`migrating-client.md`](../native/evidence/migrating-client.md) §4, §5):
   the switch client on the phone, the probe, the split of the browser's wait, the phone's fetch arm; then a head-to-head
   on one phone, pre-registered, which waits for B's held request and D's three changes. Its fixes' review left one major
   (H7's polled fallback adds the poll period to a wait that already holds it), two minors and two nits, owed before any run.
@@ -107,7 +109,7 @@ All paused with the line; the order to resume them is [`../native/README.md`](..
 * **The painter's proof and the fill on a GPU desktop** (the owner's machine): the first numbers that are not software
   rendering.
 * **Transport** ([`../native/quic.md`](../native/quic.md) §6): which native clients reach the server; the macOS receive
-  path (no Apple hardware here).
+  path (12-26, CI: a case on loopback, server-bound).
 
 ## Waits for the owner
 

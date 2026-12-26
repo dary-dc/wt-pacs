@@ -34,7 +34,7 @@ already defines (DICOM, AV1, JPEG 2000, QUIC, WebTransport) keeps the standard's
 | record | the downloader's state of one frame: `wire`, `queued`, `decoding` |
 | generation | a request's identity, moved by `cancel`; **epoch**, a session's, moved by a resume |
 | revision | one published state of a study's store, numbered from 1 and named by its `CURRENT` file ([`ingest/design.md`](ingest/design.md) §12) |
-| resume, recycle | a dead session replaced, owing what the records owe; a live one replaced before a byte budget |
+| resume | a dead session replaced, owing what the records owe (*recycle*, a live one swapped before a byte budget or at a network change, was retired 2026-12-26) |
 | transport file | `dev-transport.json`, served at `/wt/`: the server's `wt_url` and the `cert_sha256` it pins, rewritten at each start; the consumer's `transportFile` ([`ARCHITECTURE.md`](ARCHITECTURE.md) §An open page follows a server restart) |
 | downloader | the worker that owns a series' session, every frame's record and the queue (`client/transport/downloader.js`, [`ARCHITECTURE.md`](ARCHITECTURE.md)); one per series, so a pair runs two |
 | consumer | what a downloader hands its frames to, the page or the view worker; on the page side, `DownloaderClient` (`client/transport/consumer.js`, [`ARCHITECTURE.md`](ARCHITECTURE.md) §The consumer) |
@@ -90,7 +90,7 @@ already defines (DICOM, AV1, JPEG 2000, QUIC, WebTransport) keeps the standard's
 | status line | the bar's line: the frame, the client, frames received and their checks, the routes, the codec, the renderer, the fill's time (or *on demand*, the on demand preset: no fill, every frame asked) and the last error |
 | view | the viewer's frames held and painted, and the page's API to them (`View`, `client/view/view.js`); one since 2026-12-02, the view worker ([`lines/client.md`](lines/client.md) §One view) |
 | view worker | the worker that holds the controller, the frame store and the paint module; the page sends it intents and hears events, never a frame |
-| view candidate | one implementation of the view a page can carry, by its directory under `client/` (today one, `client/view/`); an image carries those its `VIEWS` names |
+| view candidate | one implementation of the view a page can carry, by its directory under `client/` (today one, `client/view/`, which every image carries) |
 | cursor | the frame the viewer shows, moved by each step ([`client/evidence/what-a-scroll-ahead-asks.md`](client/evidence/what-a-scroll-ahead-asks.md)) |
 | controller | the view's current frame, what it wants and in what order, and its paint (`client/view/controller.js`) |
 | frame store | the frames held, by index: has, get, put, a memory window; where a frame comes from: it sends the downloader the misses of each want (`client/view/store.js`) |

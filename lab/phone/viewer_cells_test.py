@@ -76,11 +76,22 @@ class Plan(unittest.TestCase):
         servers = ["bbr", "bbr-bound", "cubic-restart"]
         p = v.plan(["C"], 12, servers, "s", ["dbts_a1"])
         self.assertEqual([o["origin"] for o in p[:3]], servers)
-        self.assertEqual({o["arm"] for o in p}, {"jump"})
-        orders = [tuple(o["origin"] for o in p if o["cell"] == "C" and o["pair"] == k) for k in range(12)]
+        orders = [tuple(o["origin"] for o in p if o["cell"] == "C" and o["pair"] == k and o["arm"] == "jump") for k in range(12)]
         for block in (orders[:6], orders[6:]):
             self.assertEqual(sorted(block), sorted(itertools.permutations(servers)))
         self.assertNotEqual(orders[:6], orders[6:], "each block's orders shuffled again")
+
+    def test_one_server_alone_opens_a_fill_and_a_read_a_pair_in_the_seeds_order(self):
+        """Sitting C's server alone: one warm-up of each kind, then each pair a jump open and a read open, each block of two
+        pairs putting each first once, the blocks' orders fixed by the seed."""
+        p = v.plan(["C"], 8, ["cubic-restart"], "20261226", ["dbts_a1"])
+        self.assertEqual([(o["cell"], o["arm"]) for o in p[:2]], [("warm-up", "jump"), ("warm-up", "read")])
+        firsts = [[o["arm"] for o in p if o["pair"] == k and o["cell"] == "C"] for k in range(8)]
+        self.assertTrue(all(sorted(f) == ["jump", "read"] for f in firsts))
+        for block in range(4):
+            self.assertEqual(sorted(firsts[2 * block][0] + firsts[2 * block + 1][0]), sorted("jump" + "read"))
+        self.assertEqual(p, v.plan(["C"], 8, ["cubic-restart"], "20261226", ["dbts_a1"]))
+        self.assertNotEqual(firsts, [[o["arm"] for o in v.plan(["C"], 8, ["cubic-restart"], "20261227", ["dbts_a1"]) if o["pair"] == k and o["cell"] == "C"] for k in range(8)])
 
     def test_an_unknown_cell_is_refused(self):
         with self.assertRaises(SystemExit):
@@ -98,6 +109,11 @@ class Url(unittest.TestCase):
     def test_the_controller_cell_reads_the_exact_series(self):
         self.assertIn("delivery=exact", v.page_url("https://h", v.CELLS["C"][0], "dbts_a1", "n"))
         self.assertEqual(v.CELLS["C"][0]["during"], "j40")
+
+    def test_the_controller_cells_read_walks_on_demand_at_reading_pace_with_no_switch(self):
+        read = v.CELLS["C"][1]
+        self.assertEqual((read["arm"], read["steps"], read["switch"], read["delivery"]), ("read", "f937", (), "view"))
+        self.assertEqual(v.page_url("https://h", read, "dbts_a1", "n"), "https://h/?series=dbts_a1&preset=on-demand&run=n")
 
     def test_frame_memory_arms_differ_by_pixels_alone(self):
         """Both of M's arms pass the lab's opts, so both take the lab's path; only `pixels` differs."""
@@ -264,19 +280,20 @@ class Rows(unittest.TestCase):
         self.assertAlmostEqual(m["PSS samples: longest gap, s"], 2.0)
 
     def test_the_phone_sums_chromes_renderers_and_no_other_apps(self):
-        """Run on a `ps` listing holding Chrome's renderer, its GPU process and another app's WebView renderer, the
-        phone's command reads only Chrome's renderer."""
+        """Run on a `ps` listing holding Chrome's renderer, its GPU process, another channel's renderer and another app's
+        WebView renderer, the phone's command reads only the named browser's renderer."""
         bin_ = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, bin_)
         listing = ("  PID NAME\n 101 com.android.chrome\n 102 com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0\n"
                    " 103 com.android.chrome:privileged_process0\n 104 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0\n"
-                   " 105 com.example.app:sandboxed_process0\n")
+                   " 105 com.example.app:sandboxed_process0\n 106 com.chrome.beta:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0\n")
         for name, body in (("ps", f"cat <<'EOF'\n{listing}EOF"), ("dumpsys", 'echo "TOTAL PSS: $2"')):
             with open(os.path.join(bin_, name), "w") as f:
                 f.write(f"#!/bin/sh\n{body}\n")
             os.chmod(os.path.join(bin_, name), 0o755)
-        out = subprocess.run(["sh", "-c", v.RENDERERS_PSS_SH], capture_output=True, text=True, env={"PATH": f"{bin_}:/usr/bin:/bin"}).stdout
-        self.assertEqual(v.total_pss_kib(out), 102)
+        for package, pid in (("com.android.chrome", 102), ("com.chrome.beta", 106)):
+            out = subprocess.run(["sh", "-c", v.renderers_pss_sh(package)], capture_output=True, text=True, env={"PATH": f"{bin_}:/usr/bin:/bin"}).stdout
+            self.assertEqual(v.total_pss_kib(out), pid)
 
     def test_wire_counts_the_opens_own_bytes(self):
         rows = [{"kind": "open", "report": {"view": {"bytes": 3e6}}}, {"kind": "open", "failure": "x"}, {"kind": "start"}]
@@ -301,7 +318,8 @@ END_REPORT = {"fillMs": 1400, "steps": [[0, 0, 5]], "view": {"bytes": 9e6, "at":
 class FakePage:
     """The page an open drives, answering each of the driver's expressions as the viewer would."""
 
-    def __init__(self, wiped_left=0, viewer=True, seen=None, report=END_REPORT, step=None, at_loss=None, step_s=0):
+    def __init__(self, wiped_left=0, viewer=True, seen=None, report=END_REPORT, step=None, at_loss=None, step_s=0, visibility="visible"):
+        self.visibility = visibility
         self.calls, self.wiped_left, self.viewer, self.report, self.at_loss, self.step_s = [], wiped_left, viewer, report, at_loss, step_s
         self.step = step or {"step": "j20", "from": 0, "to": 1, "presses": []}
         self.seen = seen or {"firstPictureMs": 900.0, "fillMs": 1500.0, "errors": [], "hidden": False}
@@ -312,7 +330,7 @@ class FakePage:
             return {}
         e = params["expression"]
         answers = {v.WIPE_JS: self.wiped_left, "globalThis.__cells?.watching === true": self.viewer, v.LOADED_JS: '"wt-pacs series" at /?run=n',
-                 "__cells": self.seen, v.FILL_VIEW_JS: {"bytes": 2.5e6, "at": 1420}, v.PAGE_BYTES_JS: 1000}
+                 "__cells": self.seen, v.FILL_VIEW_JS: {"bytes": 2.5e6, "at": 1420}, v.PAGE_BYTES_JS: 1000, v.VISIBILITY_JS: self.visibility}
         if e in answers:
             return {"result": {"value": answers[e]}}
         if "__cells.lossWanted = true" in e:
@@ -371,6 +389,11 @@ class Open(unittest.TestCase):
         row = opened(FakePage(wiped_left=1))
         self.assertFalse(row["ok"])
         self.assertIn("not emptied", row["failure"])
+
+    def test_an_open_records_the_tabs_visibility_at_its_end(self):
+        """The tab's `document.visibilityState` once the open's steps are done is kept in its row, whatever it is."""
+        self.assertEqual(opened(FakePage())["visibility"], "visible")
+        self.assertEqual(opened(FakePage(visibility="hidden"))["visibility"], "hidden")
 
     def test_a_cached_open_keeps_the_origins_storage_and_fails_unless_every_frame_came_from_it(self):
         """E's cached arm runs no wipe; a report with fewer frames from the cache than received fails the open."""
@@ -905,7 +928,8 @@ class Drive(unittest.TestCase):
         """Cell C's origins are servers, not hosts: refused beside another cell."""
         with self.assertRaises(SystemExit):
             self.drive(lambda k: {"ok": True, "failure": None}, cells="C,J")
-        self.assertEqual(self.drive(lambda k: {"ok": True, "failure": None}, cells="C"), ["jump", "jump"])
+        arms = self.drive(lambda k: {"ok": True, "failure": None}, cells="C")
+        self.assertEqual((arms[:2], sorted(arms[2:])), (["jump", "read"], ["jump", "read"]))
 
     def test_wifi_on_refuses_the_run(self):
         """The cells are cellular: a phone with Wi-Fi on is refused unless --wifi says so."""
@@ -957,6 +981,24 @@ class PageScripts(unittest.TestCase):
         got = json.loads(r.stdout)
         self.assertEqual((got["left"], got["choice"], got["saved"]), (0, False, 0))
         self.assertEqual((got["fill"]["made"], got["report"]["made"]), (1, 2))
+
+
+class PhoneByPackage(unittest.TestCase):
+    def test_the_intent_the_version_the_renderers_memory_and_the_forward_go_to_the_named_package_only(self):
+        """The person's own Chrome holds the plain DevTools socket and the channel under test the pid's: `Phone` attaches to
+        the named channel and no adb call it makes names the other one."""
+        import devtools_test as dt
+        d = dt.Device(self, {"chrome_devtools_remote": dt.STABLE, "chrome_devtools_remote_222": dt.BETA},
+                      {dt.STABLE: "111", dt.BETA: "222"})
+        phone = v.Phone(d.adb, d.port, dt.BETA)
+        phone.open("https://example.test/viewer")
+        phone.version()
+        phone.pss()
+        self.assertEqual(v.devtools.answering_package(d.port), dt.BETA)
+        calls = [" ".join(c) for c in d.calls()]
+        self.assertFalse([c for c in calls if dt.STABLE in c or c.endswith("localabstract:chrome_devtools_remote")])
+        for needed in ("android.intent.action.VIEW", "dumpsys package", "sandboxed_process"):
+            self.assertTrue(any(needed in c and dt.BETA in c for c in calls), needed)
 
 
 if __name__ == "__main__":

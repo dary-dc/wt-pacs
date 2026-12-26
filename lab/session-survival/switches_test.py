@@ -296,19 +296,22 @@ class PhoneCommands(unittest.TestCase):
         with open(self.adb, "w") as f:
             f.write(FAKE_ADB)
         os.chmod(self.adb, 0o755)
-        self.phone = switches.Phone([self.adb, "-s", "S1"], 9333)
+        forwarded = []
+        with mock.patch.object(switches.devtools, "forward", lambda *a: forwarded.append(a)):
+            self.phone = switches.Phone([self.adb, "-s", "S1"], 9333, "com.chrome.beta")
+        self.forwarded = forwarded
 
     def calls(self):
         with open(os.path.join(self.dir, "argv")) as f:
             return [json.loads(line) for line in f]
 
-    def test_devtools_is_forwarded_to_the_port(self):
-        self.assertEqual(self.calls(), ["-s S1 forward tcp:9333 localabstract:chrome_devtools_remote".split()])
+    def test_devtools_is_forwarded_to_the_named_browser(self):
+        self.assertEqual(self.forwarded, [([self.adb, "-s", "S1"], 9333, "com.chrome.beta")])
 
     def test_wifi_off_disables_and_wifi_on_enables(self):
         self.phone.switch("wifi-off", None)
         self.phone.switch("wifi-on", None)
-        self.assertEqual(self.calls()[1:], ["-s S1 shell cmd wifi set-wifi-enabled disabled".split(),
+        self.assertEqual(self.calls(), ["-s S1 shell cmd wifi set-wifi-enabled disabled".split(),
                                             "-s S1 shell cmd wifi set-wifi-enabled enabled".split()])
 
     def test_restore_enables_wifi_and_a_failure_stops_nothing(self):
@@ -316,14 +319,14 @@ class PhoneCommands(unittest.TestCase):
         self.phone.restore()
         open(os.path.join(self.dir, "fail"), "w").close()
         self.phone.restore()
-        self.assertEqual(self.calls()[1:], ["-s S1 shell cmd wifi set-wifi-enabled enabled".split()] * 2)
+        self.assertEqual(self.calls(), ["-s S1 shell cmd wifi set-wifi-enabled enabled".split()] * 2)
 
     def test_the_always_on_setting_is_written_then_read_back(self):
         """The value written is the value read; a phone that reads back another stops the run before any round."""
         with open(os.path.join(self.dir, "says"), "w") as f:
             f.write("0")
         switches.fix_always_on(self.phone, "0")
-        self.assertEqual(self.calls()[1:], ["-s S1 shell settings put global mobile_data_always_on 0".split(),
+        self.assertEqual(self.calls(), ["-s S1 shell settings put global mobile_data_always_on 0".split(),
                                             "-s S1 shell settings get global mobile_data_always_on".split()])
         with self.assertRaises(SystemExit):
             switches.fix_always_on(self.phone, "1")
@@ -332,10 +335,10 @@ class PhoneCommands(unittest.TestCase):
         """`adb shell` joins its arguments into one shell line: an unquoted `&` would end the URL at the first option."""
         url = "http://localhost:8792/p.html?change=redial&follow=failure&run=n1"
         self.phone.open(url)
-        words = self.calls()[1]
+        words = self.calls()[0]
         self.assertEqual(words[:3], ["-s", "S1", "shell"])
         on_phone = list(shlex.shlex(" ".join(words[3:]), posix=True, punctuation_chars=True))
-        self.assertEqual(on_phone, ["am", "start", "-a", "android.intent.action.VIEW", "-d", url, "com.android.chrome"])
+        self.assertEqual(on_phone, ["am", "start", "-a", "android.intent.action.VIEW", "-d", url, "com.chrome.beta"])
 
 
 class Run(unittest.TestCase):

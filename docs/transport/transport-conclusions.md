@@ -493,7 +493,7 @@ derived.
 | loss in Startup | ignored by the window; Startup ends after a round without +25 % growth while in recovery | ignored by the window; Startup ends when a round loses > 2 % in ≥ 6 ranges, `inflight_hi` := max(BDP, last round's delivery) |
 | loss after Startup | one round of packet conservation, floored at in-flight + acked; the model never moves | a probe round losing > 2 %: `inflight_hi` := the in-flight where loss crossed 2 %, ≥ 0.7 × BDP; any lossy round: short-term rate and volume := max(last round's, 0.7 × previous), reset each probe cycle |
 | probing | `[1.25, 0.75, 1×6]`, one min RTT a phase, window 2 × BDP + aggregation throughout | DOWN 0.9 → CRUISE (cap 0.85 × `inflight_hi`) → REFILL → UP 1.25 (`inflight_hi` grown 1, 2, 4… packets a round); next probe in 2–3 s or min(BDP in packets, 63) rounds |
-| min RTT, ProbeRTT | all-time; every 10 s, 0.75 × BDP for 200 ms | 10 s window; every 5 s, 0.5 × BDP for 200 ms |
+| min RTT, ProbeRTT | all-time; every 10 s, 0.75 × BDP for 200 ms | 10 s window; every 5 s, 0.5 × BDP for 200 ms (draft-06; *corrected 2026-12-25:* draft-07 enters ProbeRTT "Up to once every BBR.MinRTTFilterLen = 10 seconds", [`controllers-in-code.md`](controllers-in-code.md) §2.5) |
 | ECN | quinn hands CE to the controller as 0 lost bytes: ignored | draft: CE is congestion, response unspecified; Linux: only at min RTT ≤ 5 ms |
 | pacing | computed, unused — quinn paces 1.25 × window / srtt (*Priced in a browser*) | the gains are v3's main queue control |
 

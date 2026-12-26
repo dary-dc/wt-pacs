@@ -56,7 +56,7 @@ coordinating session's text, "a review" a review's finding: neither is the owner
 | H15 | an operator's README, one screen first, followable by someone new | a brief, a review |
 
 **Asked by nobody, present anyway** (*counted*): the `pair` profile's second server; Kubernetes notes; a server compiled
-outside the image (`Containerfile.prebuilt`, `build-arm64.sh`); an untried SELinux module; rootless podman notes the
+outside the image (`Containerfile.prebuilt`); an untried SELinux module; rootless podman notes the
 scripts do not support. **Asked by nobody, absent:** an update that keeps sessions (every deploy recreates the
 containers), a backup of the series or the host's settings.
 
@@ -279,7 +279,7 @@ asks these be put to the owner, not assumed.
 | the `exact` service, its volume, nginx's exact locations, the entrypoint's check | `deploy.sh:7` passes no `--profile pair`; `host-setup.sh` writes `EVERY_SERIES=1`; only `lab/host/deploy.sh:38` uses it; `docs/paths-inventory.md` D8 "`pair`: lab" | move to the lab's compose file? |
 | the deploy agent (`agent.py`, its unit, 137 + 15 lines, 204 of tests) | no workflow or script names it; neither request nor result branch exists; "not installed" (`docs/lines/release.md`); it imports `lab/host/runner.py` | the owner said yes to it (12-16): keep, or drop until a second host? |
 | nginx's WebSocket tunnel (`websocket.conf`) | production empties `WS_UPSTREAM` (`compose.host.yml:20-21`); the gate and the lab's published mode use it | keep for the gate, or move it there? |
-| `Containerfile.prebuilt`, `build-arm64.sh` | nothing in CI or the deploy uses them (`docs/paths-inventory.md` D1, D2) | to `lab/host/`? |
+| `Containerfile.prebuilt` | nothing in CI or the deploy uses it (`docs/paths-inventory.md` D1) | to `lab/host/`? |
 | `wtpacs_io_uring.te` | no step installs it; "untried" | the owner's SELinux call is open |
 | the cross-origin isolation headers | **in use**: `client/transport/consumer.js:245-246` throws "serve the page cross-origin isolated" without them. The code that needs SharedArrayBuffer is lab-only (the `wait` clock; the product uses `"timeout"`, `view.js:162`; `pixels: "shared"` is a lab key); no decoder uses threads | remove the guard and the headers, or keep them for the timer's resolution and later threads? Either way the nginx comment and README's "degrades silently" are wrong: the page fails |
 | lab parts in the images | the server build copies three `lab/` sources so cargo resolves the workspace; the prod binary compiles none (`scripts/check_lab_absent.sh`); the prod web image is checked to hold no `lab/` (`image.yml:45-47`) | nothing to remove from the prod images; the dev and stats images are the owner's (12-15) |

@@ -41,4 +41,5 @@ node client/viewer/early-key-check.mjs
 # Several series of one host, ?series=<id>: client/README.md §The viewer, *Several series*.
 node client/viewer/series-check.mjs
 node client/viewer/fallback-check.mjs
+node client/viewer/failure-check.mjs
 echo "SKIPPED: the viewer's cross-codec arm and Firefox — they need the DICOM ingest's bundles and a GL display (client/README.md §The viewer)"

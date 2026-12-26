@@ -27,6 +27,8 @@ CLIENT_HEADERS = {
 DIP_HEADER = {"Document-Isolation-Policy": "isolate-and-require-corp"}
 STREAM_CHUNK_BYTES, STREAM_CHUNKS, STREAM_PAUSE_S = 64 << 10, 16, 0.1
 HELD_BYTES, HELD_PAUSE_S = 100 << 10, 2.0
+FRAME_MAX_BYTES = 4 << 20
+PEER_TIMEOUT_S = 30
 
 
 class Page(http.server.SimpleHTTPRequestHandler):
@@ -36,7 +38,7 @@ class Page(http.server.SimpleHTTPRequestHandler):
             return self.stream()
         if prefix == "held":
             return self.held()
-        if prefix == "frame" and rest.isdigit():
+        if prefix == "frame" and rest.isdigit() and int(rest) <= FRAME_MAX_BYTES:
             return self.body([b"\0" * int(rest)])
         if prefix not in ("coop", "dip"):
             return self.send_error(404)
@@ -122,6 +124,21 @@ class Echo(socketserver.StreamRequestHandler):
         self.wfile.write(header + payload)
 
 
+class TlsServer(http.server.ThreadingHTTPServer):
+    def __init__(self, address, handler, context):
+        super().__init__(address, handler)
+        self.context = context
+
+    def finish_request(self, request, client_address):
+        request.settimeout(PEER_TIMEOUT_S)
+        try:
+            tls = self.context.wrap_socket(request, server_side=True)
+        except OSError:
+            return
+        with tls:
+            super().finish_request(tls, client_address)
+
+
 def parse_ask(text):
     """`<link> <frames> <frameBytes> <messageBytes> <busyMs>` -> (frames, frameBytes, messageBytes), or None."""
     words = text.decode(errors="replace").split(" ")
@@ -138,16 +155,21 @@ def main():
     parser.add_argument("--cert", help="PEM certificate chain: serves https, as a phone's typed URL needs")
     parser.add_argument("--key", help="PEM private key for --cert")
     parser.add_argument("--echo-port", type=int)
+    parser.add_argument("--for", dest="seconds", type=float, help="stop after this many seconds")
     args = parser.parse_args()
     if args.echo_port:
         echo = socketserver.ThreadingTCPServer(("127.0.0.1", args.echo_port), Echo)
         threading.Thread(target=echo.serve_forever, daemon=True).start()
-    server = http.server.ThreadingHTTPServer((args.bind, args.port), partial(Page, directory=str(PAGE)))
+    handler = partial(Page, directory=str(PAGE))
     if args.cert:
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         context.load_cert_chain(args.cert, args.key)
-        server.socket = context.wrap_socket(server.socket, server_side=True)
+        server = TlsServer((args.bind, args.port), handler, context)
+    else:
+        server = http.server.ThreadingHTTPServer((args.bind, args.port), handler)
     print(f"{'https' if args.cert else 'http'}://{args.bind}:{args.port}/coop/index.html", flush=True)
+    if args.seconds:
+        threading.Timer(args.seconds, server.shutdown).start()
     server.serve_forever()
 
 

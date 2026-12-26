@@ -21,7 +21,7 @@ import java.util.concurrent.TimeUnit
  * `ring`: the page's shared memory, which the relay's bytes go through instead of ArrayBuffer messages; one session
  * writes it at a time (the shell ends the last before the next).
  */
-class Carrier(private val port: WebMessagePortCompat, url: String, ring: SharedArrayBuffer?, private val note: (String) -> Unit) {
+class Carrier(private val port: WebMessagePortCompat, relay: String, url: String, ring: SharedArrayBuffer?, private val note: (String) -> Unit) {
     private val ui = Handler(Looper.getMainLooper())
     private val lock = Object()
     private val shared = ring != null
@@ -47,7 +47,7 @@ class Carrier(private val port: WebMessagePortCompat, url: String, ring: SharedA
             }
         })
         val query = url.substringAfter('?', "").let { if (it.isEmpty()) "" else "?$it" }
-        socket = client.newWebSocket(Request.Builder().url(RELAY + query).build(), Listener())
+        socket = client.newWebSocket(Request.Builder().url(relay + query).build(), Listener())
     }
 
     private fun post(message: WebMessageCompat) {

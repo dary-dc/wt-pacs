@@ -29,7 +29,7 @@ expect '["product","lab"]' client/viewer/x.js
 expect '["product","lab"]' scripts/perf_campaign.mjs
 expect '["product","lab"]' .github/workflows/image.yml
 expect '["product","native"]' ingest/tools.sh
-expect '["product","lab","native"]' lab/cc-classify/src/x.rs
+expect '["product","lab"]' lab/cc-classify/src/x.rs
 expect '["product","lab","native"]' client/native/src/x.rs
 expect '["product","lab","native"]' client/paint/x.mjs
 expect '["product","lab","native"]' server/src/x.rs

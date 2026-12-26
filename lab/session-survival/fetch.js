@@ -97,7 +97,7 @@ if (PACE) {
 await protocols();
 const retriedAt = gets.filter((r) => r.retry).map((r) => r.startedAt);
 globalThis.__wtpacsResult = {
-  variant: "fetch", series: SERIES, tag: TAG, frames, failures, resumedAt: [], recycledAt: [], retriedAt, issuedAt, sha,
+  variant: "fetch", series: SERIES, tag: TAG, frames, failures, resumedAt: [], retriedAt, issuedAt, sha,
   shaMismatch, gets, spanMs: frames.length ? Math.round(Math.max(...frames.map((f) => f.at)) - issuedAt) : null,
 };
 globalThis.__wtpacsDone = true;

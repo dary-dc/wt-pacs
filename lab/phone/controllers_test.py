@@ -16,8 +16,8 @@ def path_row(session, unix_ms, t_ms, sent_b, packets, lost_b, family=4):
                        "lost_bytes": lost_b, "client_family": family})
 
 
-def open_row(origin, pair, at, fill_ms, jump_ms, view_bytes, ok=True):
-    return {"kind": "open", "cell": "C", "origin": origin, "pair": pair, "at": at, "seconds": 20, "ok": ok,
+def open_row(origin, pair, at, fill_ms, jump_ms, view_bytes, ok=True, arm="jump"):
+    return {"kind": "open", "cell": "C", "arm": arm, "origin": origin, "pair": pair, "at": at, "seconds": 20, "ok": ok,
             "phases": [{"step": "j40", "from": 1, "to": 2, "during": True}],
             "report": {"fillMs": fill_ms, "view": {"bytes": view_bytes}, "steps": [[0, 0, 5], [900, 40, jump_ms]]}}
 
@@ -87,6 +87,14 @@ class Read(unittest.TestCase):
         self.assertAlmostEqual(out["controllers"]["bbr"]["sent / received"], 2.0)
         self.assertEqual(out["controllers"]["bbr"]["opens"], 11)
         self.assertEqual((out["controllers"]["bbr"]["failed opens"], out["controllers"]["cubic-restart"]["failed opens"]), (1, 0))
+
+    def test_a_read_open_is_no_fill_open_and_holds_its_own_sessions(self):
+        """A pair's read open on the same server is neither counted nor failed among F, J and R, and its session is its own, not orphaned."""
+        rows = [open_row("cubic-restart", 0, 10_000, 1000, 300, 1_000_000), open_row("cubic-restart", 0, 10_100, None, None, 1, ok=False, arm="read")]
+        paths = {"cubic-restart": [path_row(0, 10_000_500, 250, 2_000_000, 0, 0), path_row(1, 10_100_500, 250, 9, 0, 0)]}
+        out = c.read(rows, paths)
+        self.assertEqual((out["failed opens"], out["sessions outside every open"]["cubic-restart"]), (0, 0))
+        self.assertEqual((out["controllers"]["cubic-restart"]["opens"], out["controllers"]["cubic-restart"]["sent / received"]), (1, 2.0))
 
     def test_the_rule_reads_each_median_ratio_against_1_plus_delta(self):
         """A candidate slower in 9 of 12 pairs shows no difference by the sign test, yet its median ratio past 1.05 is reported."""

@@ -159,7 +159,7 @@ python3 server/dev-server.py --port 8792 &
 adb reverse tcp:8792 tcp:8792
 # the clocks: the phone's and the host's, printed together, should agree within a few hundred ms (2 s at most)
 adb shell date +%s%3N; ssh <host> date +%s%3N
-python3 lab/session-survival/handover.py run --base http://localhost:8792 --out handover.jsonl \
+python3 lab/session-survival/handover.py run --package <the browser under test> --base http://localhost:8792 --out handover.jsonl \
   --rounds 8 --fill <the series' frames> --pace <60000 / frames>
 scp <host>:path.jsonl . && python3 lab/session-survival/handover.py summary handover.jsonl path.jsonl
 ```

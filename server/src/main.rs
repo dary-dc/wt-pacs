@@ -57,27 +57,28 @@ mod tests {
         Args::try_parse_from([&["series-server", "--series", "s.sbnd"], flags].concat()).expect("parses").serve
     }
 
-    /// BBR is the default controller; the restart after a silence stays a flag. docs/adr/stream-shape.md §Adopted.
+    /// The restart after a silence is the default controller; `bbr` stays a flag. docs/transport/design.md §Decided.
     #[test]
-    fn the_default_controller_is_bbr() {
-        assert_eq!(parse(&[]).tuning.congestion, Congestion::Bbr);
-        assert_eq!(parse(&["--congestion", "cubic-restart"]).tuning.congestion, Congestion::CubicRestart);
+    fn the_default_controller_is_cubic_restart() {
+        assert_eq!(parse(&[]).tuning.congestion, Congestion::CubicRestart);
+        assert_eq!(parse(&["--congestion", "bbr"]).tuning.congestion, Congestion::Bbr);
         assert_eq!(parse(&["--congestion", "cubic"]).tuning.congestion, Congestion::Cubic);
         assert_eq!(parse(&["--congestion", "bbr-bound"]).tuning.congestion, Congestion::BbrBound);
     }
 
-    /// `cubic-classify` is the lab's: a build without `lab-classify` refuses the flag.
-    #[cfg(not(feature = "lab-classify"))]
+    /// `cubic-classify-bound` is the lab's: a build without `lab-levers` refuses the flag.
+    #[cfg(not(feature = "lab-levers"))]
     #[test]
-    fn the_default_build_has_no_cubic_classify() {
-        assert!(Args::try_parse_from(["series-server", "--series", "s.sbnd", "--congestion", "cubic-classify"]).is_err());
+    fn the_default_build_has_no_cubic_classify_bound() {
+        let flags = ["series-server", "--series", "s.sbnd", "--congestion", "cubic-classify-bound"];
+        assert!(Args::try_parse_from(flags).is_err());
     }
 
-    /// Under `lab-classify` the flag names the lab's controller.
-    #[cfg(feature = "lab-classify")]
+    /// Under `lab-levers` the flag names the candidate.
+    #[cfg(feature = "lab-levers")]
     #[test]
-    fn cubic_classify_parses_under_its_feature() {
-        assert_eq!(parse(&["--congestion", "cubic-classify"]).tuning.congestion, Congestion::CubicClassify);
+    fn cubic_classify_bound_parses_under_lab_levers() {
+        assert_eq!(parse(&["--congestion", "cubic-classify-bound"]).tuning.congestion, Congestion::CubicClassifyBound);
     }
 
     /// A server serves `--series` or `--root`, never both and never neither; `--root` takes no
@@ -108,6 +109,9 @@ mod tests {
             initial_window: Some(4),
             initial_rtt_ms: None,
             segmentation_offload: true,
+            packet_threshold: None,
+            time_threshold: None,
+            peer_ack_every: None,
         };
         assert_eq!(parse(&flags).tuning, tuning);
     }
@@ -121,6 +125,7 @@ mod tests {
             &["--send-window-follows-cwnd"],
             &["--advise-tile-names"],
             &["--send-window-bytes", "1"], &["--initial-rtt-ms", "5"],
+            &["--packet-threshold", "6"], &["--time-threshold", "1.25"],
         ];
         for flag in flags {
             assert!(Args::try_parse_from([&["series-server", "--series", "s.sbnd"], flag].concat()).is_err(), "{flag:?} parsed");
@@ -148,6 +153,7 @@ mod tests {
             "--send-window-follows-cwnd",
             "--advise-tile-names",
             "--send-window-bytes", "1", "--initial-rtt-ms", "5",
+            "--packet-threshold", "6", "--time-threshold", "1.25", "--peer-ack-every", "10",
         ];
         let lab = LabLevers {
             force_pool_reads: true,
@@ -157,6 +163,9 @@ mod tests {
             advise_tile_names: true,
             send_window_bytes: Some(1),
             initial_rtt_ms: Some(5),
+            packet_threshold: Some(6),
+            time_threshold: Some(1.25),
+            peer_ack_every: Some(10),
         };
         let args = parse(&flags);
         assert_eq!(args.lab, lab);
