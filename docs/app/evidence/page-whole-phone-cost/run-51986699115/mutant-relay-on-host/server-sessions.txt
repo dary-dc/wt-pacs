@@ -1,0 +1,4 @@
+wt_url=https://127.0.0.1:4433/
+cert_sha256=9f88b2242444b0035f79a63cab1fed39315afad6fab07c5e4b45f25a10fac540
+[2m2026-12-26T18:24:33.960297Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session opened [3mpeer[0m[2m=[0m[::ffff:127.0.0.1]:54075 [3malpn[0m[2m=[0mwt-pacs/1
+[2m2026-12-26T18:24:38.159585Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session path [3mmtu[0m[2m=[0m1452 [3mrtt_us[0m[2m=[0m260 [3mcwnd[0m[2m=[0m41834370 [3msent[0m[2m=[0m57862 [3mlost[0m[2m=[0m10042 [3mcongestion_events[0m[2m=[0m16 [3mdatagrams_tx[0m[2m=[0m57862 [3msendmsg[0m[2m=[0m5796

@@ -1,0 +1,11 @@
+emulator=1
+model=sdk_gphone64_x86_64 sdk=36
+page_size=4096 abi=x86_64
+clk_tck=100
+MemTotal:        4014268 kB
+webview=com.google.android.webview versionName=133.0.6943.137
+chrome=com.android.chrome versionName=133.0.6943.137
+mutant=other-network arm=chrome
+page_apk_sha256=5a4e06c8be300dadfcaff2043a70ffbd4cece9101ef35cc204c9f64dc04f6470 compose_apk_sha256=6a127363edb2589d03fc4b4cbfdb708d373c32594c0fbfadd21ad09c17c5f688
+apk_bytes=9663585 compose_apk_bytes=34115492 series_bytes=67815143
+minutes=1
