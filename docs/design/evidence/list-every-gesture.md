@@ -394,7 +394,9 @@ reader's on a phone.
 Run as §10 pre-registered (`9920ce10d`, amended `ab5992449` before any counted row), on `claude/list-every-gesture`.
 Rows: [`gestures.jsonl`](../../../lab/want-message/rows/gestures.jsonl) (set 1, 120 visits),
 [`gestures-normal.jsonl`](../../../lab/want-message/rows/gestures-normal.jsonl) (set 2, 48),
-[`gestures-thin.jsonl`](../../../lab/want-message/rows/gestures-thin.jsonl) (set 3, 16); the uncounted pilot,
+[`gestures-thin.jsonl`](../../../lab/want-message/rows/gestures-thin.jsonl) (set 3, 16),
+[`gestures-turn-clock.jsonl`](../../../lab/want-message/rows/gestures-turn-clock.jsonl) (set 5, 24, pre-registered at
+`66e5d7120`; its 2-visit pilot was not kept); the uncounted pilot,
 [`gestures-pilot.jsonl`](../../../lab/want-message/rows/gestures-pilot.jsonl). `python3 lab/want-message/gestures.py <rows> --steps`
 gives every number below. No visit VOID, none failed, no step missed its cap. **Measured**, ms, median of 4 visits.
 
@@ -436,14 +438,14 @@ messages: NORMAL W 280 against S 148–204; FLICK W 1 132 against 370; JUMPS 369
    bounded server). S over W by up to 3 Tf (2.6 s): 2.6–2.8 s at r40, 4.1 s at r150 FLICK.
 3. LA at least W, a stall over W + 3 Tf somewhere: **refuted**. No LA visit of 40 waited over 2.4 s, so none over W + 3 Tf;
    LA's medians are 0.72–1.26 × W's, under 0.90 × on r150 TURN (0.72) and the r150 jump back (0.79), but on r40 TURN, where
-   2 of 4 LA visits waited 2.2 s for 17 and W none (median 1 118 against 4 ms). The 9.5 s pause §4 explains did not recur
+   2 of 4 LA visits waited 2.2 s for 18 and W none (median 1 118 against 4 ms). The 9.5 s pause §4 explains did not recur
    on this server (it raises a begun frame and resets an unwanted one); with 4 visits a cell, LA and W tie but at r40's turn.
 4. Thin upstream (256 kbit/s up): W's FLICK stop 1 455 against 1 442 ms on r40 (1.01 ×). **Holds.** The page's 1 132 B
    over the 384 ms flick is at most 24 kbit/s (**derived**: every byte inside the flick), under 80. The relay's client→server
    tally on r40-thin (§10's measure, first left out): S overflowed the 256 kbit/s upstream queue in 3 of 4 visits (233–259
    packets of 6 744–7 475 sent), W in none (3 528–4 422 sent); S's stop 4 600 ms against 4 394 on r40 (1.05 ×). What S sends
-   up there is not the page's messages (370 B) but the transport's own, on a heavier download (32 400 packets down against
-   W's 27 300); which of them overflowed is not shown.
+   up there is not the page's messages (370 B) but the transport's own; that they are the acknowledgements of a heavier
+   download (32 400 packets down against W's 27 300) is theory, not shown.
 5. Withdrawn (§10).
 
 **The turn, both stops** (*corrected 2026-12-26*, the review's B1). First written as "found, not predicted: on r150 TURN
@@ -462,15 +464,33 @@ S waits 2.6–2.8 s longer at 24, and lands 15–18 meanwhile. **Measured**, the
 
 From the gesture's first input, both lists show 18 sooner than what ships, on both links, and 24 sooner at the first stop:
 these rows show no turn a list loses. Whether a reader who turns back **at the same moment** waits longer under the list
-is set 5's question (TURN-CLOCK).
+is set 5's question.
 
-**Verdict, its scope.** Outcome (b) and, for less arriving, (c). On the rig's links, frames and server: the **whole list**
+**The turn on the clock** (set 5, TURN-CLOCK). Every arm input 17 at 6 464–6 467 ms after the first input, so the cell
+turns every arm at the same moment. **Measured**, median of 4, ms (each visit):
+
+| link | S (as built) | W whole | LA less arriving |
+| --- | ---: | ---: | ---: |
+| r40, wait at 17 | 5.0 (5, 4, 5, 5) | 4.5 (5, 4, 4, 5) | 414 (4, 5, 927, 822) |
+| r150, wait at 17 | 4.0 (4, 4, 4, 5) | 4.0 (5, 4, 4, 4) | 1 558 (1 228, 1 312, 1 874, 1 804) |
+
+Frames passed over for nothing: S 2 (r40) and 4 (r150), W 1, LA 1–1.5. Outcome **(ii), no loss**: W ties S at 17 on both
+links, every visit within 1 ms. The prediction (the list ranks the frames ahead before those behind, so 17 lands later
+under it) is **refuted** for the whole list on both links. **Less arriving loses the turn**: on r150 in all 4 visits
+(1.2–1.9 s), on r40 in 2 of 4 (0.8–0.9 s); why is not shown (theory: a frame begun before the turn is left out of its
+list as arriving, and the server ranks it below the frames named). No fix is owed: less arriving is not the form
+proposed, and this is one more reason against it (§8's choice between the two).
+
+**Verdict, its scope.** Outcome (a), the whole list's bound missed by 90 ms at r150 FLICK only, and, for less
+arriving, (c). *Corrected 2026-12-26:* first written as (b), on the turn. On the rig's links, frames and server: the **whole list**
 waits 2.2–3.1 × less than what ships at a run's, a flick's and a short jump's stop, lands 0–2 frames for nothing where
-ships lands 4–8, ties a normal scroll, and costs nothing measurable on a 256 kbit/s upstream; it **loses one cell**, the turn
-on r150, by about 1.3 s, which the design must answer before the list is adopted (§6's two repairs are the candidates; they
-are not built: cell 3). **New only** loses every stop but a jump to a frame no list named: rejected as §8 says, on a
-server that keeps no older list (§10's limit), so the run bounds it from above. **Less arriving** ties the whole list here but at r40's turn,
-and is not rejected: §8's conditional rejection is corrected in place. The choice between them is the code's (§8), not the
+ships lands 4–8, ties a normal scroll and a turn taken at the same moment (set 5), and costs nothing measurable on a 256 kbit/s upstream.
+*Corrected 2026-12-26 (the review's B1):* first written as "it loses one cell, the turn on r150, by about 1.3 s, which the
+design must answer before the list is adopted"; that was TURN's second stop, reached at each arm's own time, and from the
+first input the list shows 18 sooner on both links; on the clock it ties. **New only** loses every stop but a jump to a frame no list named: rejected as §8 says, on a
+server that keeps no older list (§10's limit), so the run bounds it from above. **Less arriving** ties the whole list at every stop but the turn, which
+it loses on the clock (1.6 s against 4 ms on r150, half its visits on r40); it is not rejected by the stops, and §8's
+conditional rejection is corrected in place, but the turn weighs against it. The choice between them is the code's (§8), not the
 wait's. Not shown: §7 cell 3, the 4 Tf round trip, the WebSocket, loss, a phone. **Still needs a phone:** every wait
 above as a reader's (the radio's round trip and its idle promotion, the phone's paint and decode), and the flick's
 message rate at a phone's touch rate.
@@ -482,7 +502,9 @@ Sending the whole list every time is much better than today when you move fast: 
 three times sooner (1.4 to 2 seconds instead of 4 to 6), and it downloads far fewer images you flew past. When you scroll
 slowly through images already loaded, there is no difference you could see, and a thin upload line does not slow it.
 Sending only what is new is as bad as you said: when you stop, you wait up to 11 seconds. The list without what is already
-arriving did about as well as the whole list here, worse only on one turn, so it is not ruled out; the whole list is simpler. One thing is worse with
-any list: on the slower line, if you run forward and then turn back, the image you turn back to can take a second and a
-bit where today it is already there. That must be fixed in the list's design before it is adopted. None of this was on a
-phone; a phone's own line and screen are still to be tried.
+arriving did about as well as the whole list at a stop, but when you run forward and turn back, the image you turn back to
+took one to two seconds on the slower line where the whole list and today show it at once; the whole list is also
+simpler. *Corrected 2026-12-26:* we first wrote that any list makes you wait a second and a bit when you turn back on the
+slower line. That was wrong: our test let today's viewer wait longer before turning, which gave it time to fetch the image.
+Turning at the same moment, the whole list shows it as quickly as today, on both lines. None of this was on a phone; a
+phone's own line and screen are still to be tried.
