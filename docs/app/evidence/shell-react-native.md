@@ -1,0 +1,217 @@
+# React Native as the app around our page (route A)
+
+*Written 2026-12-26 by the session that took the question, from official documents and source read at the commits
+below; nothing was built or run. Labels as in [`../README.md`](../README.md): **source** (quoted), **read** (code read at
+a commit), **theory** (reasoned, not checked), **derived** (arithmetic on sources). The trial that checks it is
+REACT-NATIVE-SHELL-TRIAL; its build corrects §6 first where it contradicts it.*
+
+## The question and what it decides
+
+[`react-native-app.md`](../../native/evidence/react-native-app.md) tried React Native as a whole new client: its screens
+over our Rust, no web page. This page asks the other thing: **an app made with React Native that keeps our page whole
+(route A of [`../README.md`](../README.md): the release's page in a web view, our Rust QUIC in the app, a link between)**.
+What does each part do, and what does it give or cost against a plain Swift and Kotlin shell, the one
+[`page-whole-android.md`](https://github.com/dary-dc/wt-pacs/blob/claude/page-whole-android/docs/app/evidence/page-whole-android.md)
+and [`page-whole-iphone.md`](https://github.com/dary-dc/wt-pacs/blob/claude/page-whole-iphone/docs/app/evidence/page-whole-iphone.md)
+built? It leads to whether A is built in React Native.
+
+| what the sources and the trial show | leads to |
+| --- | --- |
+| React Native is on no step of a frame's way, and its web view can be ours | A in it is the plain shell plus React Native: built in it only for screens beside the page |
+| a frame must pass through React Native's JavaScript, or the web view cannot be ours | A in it is worse than the plain shell on that system: not built there |
+
+**The answer in short (*theory*).** React Native can hold route A on both systems, but it does nothing on a frame's way:
+the page asks our Rust over a link that runs between the web view and our code, past React Native. So against the plain
+shell it adds a second JavaScript engine, a larger app and a release to follow, and gives one thing: screens beside the
+page (sign-in, lists, settings) written once in JavaScript. On the iPhone the community web view cannot be given our
+page's scheme without changing its source, so the web view would be a native component of our own, which React Native's
+own guide builds.
+
+## Sources
+
+Each read 2026-12-26 at the commit or the date given.
+
+* **RN**: React Native's documentation, `facebook/react-native-website` at `ae08c875ac4b`, for version 0.89, the latest
+  (*source*, [reactnative.dev/versions](https://reactnative.dev/versions)).
+* **RW**: `react-native-webview` 17.2.0, `react-native-webview/react-native-webview` at `d6af9c17273d`
+  (`packages/react-native-webview/`).
+* **WK**: WebKit at `3bc7b87e74f9`, `Source/WebKit/UIProcess/API/Cocoa/`.
+* **AD**: Android's reference pages (`WebViewClient`, androidx `ProxyController`), read the same day.
+* **ST**: Apple's App Review Guidelines and Google Play's Device and Network Abuse policy, read the same day.
+* *WA* and *FR*: this repository's [`ways-into-an-app.md`](ways-into-an-app.md) and
+  [`features-by-route.md`](features-by-route.md), reviewed, cited by their sections.
+
+## 1. How React Native works, and where our page sits
+
+**The words.** A *thread* is one line of work in a program; two threads run at once. The system's *main thread* (Android
+and iOS call it the *UI thread*) is the only one allowed to change what is on screen. A *native view* is one of the
+system's own screen pieces (a button, a text, a web view), written in Kotlin, Java, Swift or Objective-C. A *JavaScript
+engine* runs JavaScript; a browser has one, and a web view has its own.
+
+**React Native** is a way to write a phone app's screens in JavaScript with React. The JavaScript does not draw: it
+describes the screen, and React Native makes native views to match.
+
+* **Its engine is Hermes**: "an open-source JavaScript engine optimized for React Native", "used by default" (*source*,
+  RN `docs/hermes.md`). Its JavaScript is compiled ahead of time: "This will compile JavaScript to Hermes Bytecode during
+  build time which will improve your app's startup speed on device" (there, of a release build). So the shipped app carries Hermes and our
+  React Native JavaScript as bytecode, beside the native code.
+* **Its threads**: "**UI thread** (often called main): The only thread that can manipulate host views" and "**JavaScript
+  thread**: This is where React's render phase, as well as layout, are executed" (*source*, RN
+  `website/architecture/threading-model.md`). A *host view* is the native view a React component stands for.
+* **How JavaScript and native code call each other.** *JSI*: "A lightweight API to embed a JavaScript engine in a C++
+  application" (*source*, RN `architecture-glossary.md`): native code holds JavaScript objects and functions directly,
+  without turning each call into a message. A *Turbo Native Module* is our native code offered to JavaScript as an
+  object; its methods are declared in a typed JavaScript file, and *Codegen* "converts the specification into native
+  language interfaces" (*source*, RN `turbo-native-modules.md`). A *Fabric Native Component* is our native view offered
+  to JavaScript as a component (*source*, RN `fabric-native-components.md`); *Fabric* is the part that turns React's
+  description into native views. A module "in C++ is the best way to share platform-agnostic code between Android and
+  iOS" (*source*, RN `pure-cxx-modules.md`), and our Rust can sit under such a C++ module by its C entry (*theory*).
+* **What is built and shipped**: an ordinary Android app and an ordinary iOS app, each with its own native start
+  (`public class MainApplication extends Application implements ReactApplication`, *source*, RN
+  `turbo-native-modules-android.md` 234; on iOS "New apps should bootstrap from an app-owned `SceneDelegate`", *source*,
+  RN `_integration-with-existing-apps-ios.md` 252), Hermes, React Native's native libraries and the bytecode.
+
+**Where our page sits.** A web view is one native view among the others. It brings its own engine and its own
+processes: on Android the page runs in the WebView's *render process* ("Multiple WebView instances may be associated
+with a single render process", *source*, AD `WebViewClient.onRenderProcessGone`); on iOS in WebKit's web content
+process, whose end the app is told of by `webViewWebContentProcessDidTerminate:` (*source*, *WA* O129 in
+[`ways-into-an-app.md`](ways-into-an-app.md)). Our page's JavaScript runs in that engine, never in Hermes; Hermes runs
+only the React Native screens. Two JavaScript engines, which share nothing but the messages the app passes between them.
+
+```
+ the app's process                                           the web view's process (WebKit / Chromium)
+ ┌────────────────────────────────────────────────────┐      ┌──────────────────────────────────────┐
+ │ main (UI) thread: native views, the web view's      │      │ our page: its main thread, its        │
+ │   host side, touches                                │      │ downloader and decoders in workers,   │
+ │ JavaScript thread: Hermes, React Native's screens   │      │ its paint (WebGL2)                    │
+ │ our Rust relay: its own threads, QUIC to the server │◄────►│ link (§2): loopback WebSocket, scheme │
+ └───────────────▲────────────────────────────────────┘      └──────────────────────────────────────┘
+                 │ UDP (QUIC), or the WebSocket fallback
+              server
+```
+
+Nothing in this drawing puts React Native's JavaScript thread between the relay and the page (*theory*: no link in §2
+needs it).
+
+## 2. A frame's way, and what React Native is part of
+
+A frame goes: server → our Rust in the app (QUIC, TLS, receive) → the link → the page's downloader → its check, decoder
+and paint in the web view. React Native's part depends only on **who made the web view**.
+
+**The community web view, `react-native-webview` (RW).** Its own link is a message: "`data` must be a string" (*source*,
+RW `docs/Reference.md` 577). Page to app, on Android it listens with `WebViewCompat.addWebMessageListener(webView,
+JAVASCRIPT_INTERFACE, Set.of("*"), …)` and takes `message.getData()`, a string (*read*, RW `RNCWebView.java` 322–337); on
+iOS a `WKScriptMessage`'s body becomes an event for JavaScript (*read*, `RNCWebViewImpl.m` 746–760). App to page, on iOS
+`postMessage:` writes `window.dispatchEvent(new MessageEvent('message', …))` as script and runs it (*read*, 1081–1089).
+So a frame by its message would go as text through the app's main thread, React Native's JavaScript thread and back:
+two engines and a string each way. **Not a link for frames**; none of §A's links is this one.
+
+What the library lets us reach of the web view it made, per link of [`../README.md`](../README.md) §A:
+
+| link | Android with `react-native-webview` | iOS with `react-native-webview` |
+| --- | --- | --- |
+| loopback WebSocket | open: the page loads from the app's loopback page server by its `source` URL; the relay is not the web view's business (*theory*) | closed unless patched: the iPhone's form needs the page on the app's scheme (*measured*, *FR* §4), and the library registers none (*read*: no `setURLSchemeHandler` in `apple/`) |
+| the app's scheme, streamed | by subclassing: its client does not override `shouldInterceptRequest` (*read*, `RNCWebViewClient.java`); its guide subclasses `RNCWebViewManager`, `RNCWebView`, `RNCWebViewClient` (*source*, RW `docs/Custom-Android.md`), and the manager is `open` with `protected open fun createRNCWebViewInstance` (*read*, `RNCWebViewManager.kt` 55, 86) | closed unless patched, as the row above |
+| a message port, binary | by subclassing: the library's own listener reads strings; a port needs the `WebView` object, which a subclass holds (*theory*) | not binary on iOS 26 (*source*, *WA* 5.3) |
+| shared memory (alpha) | by subclassing, as the port (*theory*) | none found |
+| our proxy under the page's socket | open: "Sets ProxyConfig which will be used by all WebViews in the app" (*source*, AD `ProxyController`) | by the data store, not the view: WKWebView's WebTransport goes round the proxy (*measured*, [`page-through-our-proxy.md`](page-through-our-proxy.md)); not read for this library |
+
+**Why iOS is closed.** A scheme handler is set on the `WKWebViewConfiguration` before the web view exists: "The
+initializer copies the specified configuration, so mutating the configuration after invoking the initializer has no
+effect on the web view" (*source*, WK `WKWebView.h` 128–139). The library builds that configuration inside one method of
+its view (`setUpWkWebViewConfig`, *read*, `RNCWebViewImpl.m` 415–471, not in its header) and its React Native component
+makes that view itself, `_view = [[RNCWebViewImpl alloc] init]` (*read*, `RNCWebView.mm` 91). Its iOS guide to extending
+was "imported from the original WebView documentation" and "has not been adapted to React Native WebView yet"
+(*source*, RW `docs/Custom-iOS.md`). So our scheme needs a patch kept against each release of the library (*theory*).
+
+**A native component of our own.** React Native's guide to Fabric Native Components builds exactly a web view: "This
+guide will show you how to build Fabric Native Components, by implementing a web view component" (*source*, RN
+`fabric-native-components.md`), a `ReactWebView extends WebView` on Android and a class holding `WKWebView * _webView`
+made by `[WKWebView new]` on iOS (*source*, `fabric-native-components-android.md`, `-ios.md` 107–119). Made by us, the
+web view is created with our configuration, so every link of §A is open on both systems as in the plain shell
+(*theory*). React Native then only places the view on the screen; touches go to the web view itself (the library's
+Android manager says "let WebView implementation handle touches", *read*, `RNCWebViewManager.kt` 832).
+
+**So, by link: React Native is on no step of a frame's way** in either web view, as long as the link is one of §A's
+(*theory*). The copies per link are those of [`link-share-or-pass.md`](link-share-or-pass.md), unchanged.
+
+## 3. Our Rust inside a React Native app
+
+* **Linked** as in the plain shell: a shared library loaded by `System.loadLibrary` on Android, a static library behind
+  its C entry on iOS (*read*, `lab/page-whole/android/.../Relay.kt` on `claude/page-whole-android`). React Native's
+  build is Gradle and Xcode underneath; the library goes in as for any app (*theory*).
+* **Started** by the app's native start, not by JavaScript. A Turbo Module would not do: "The Native Module
+  infrastructure lazily creates a Native Module the first time it is accessed" (*source*, RN
+  `native-modules-lifecycle.md`), so a relay behind a module would wait for the screens' JavaScript. In
+  `MainApplication.onCreate` and the iOS app's own start the plain shell's lines run unchanged (*theory*).
+* **Told of a network change** by the plain shell's own code: Android's default-network callback, iOS's path monitor,
+  each calling the relay (*read*, `Relay.networkChanged`). React Native has no part in it.
+* **Kept when the app sleeps** under the same system rules as any app: React Native adds no background mode. Its
+  `AppState` tells the screens' JavaScript (*source*, RN `appstate.md`); the relay does not need it.
+* **A module only for what the screens must say**: the server and the sign-in, if those screens exist; small calls,
+  never a frame. A pure C++ module over the relay's C entry serves both systems in one file (*source*, RN
+  `pure-cxx-modules.md`; *theory* for our Rust under it).
+
+## 4. Route A's features, React Native against the plain shell
+
+Each *theory*, from §1 to §3.
+
+| feature | in React Native | why |
+| --- | --- | --- |
+| frames exact, every link of §A | the same | the same web view and relay, our component |
+| the page's decoders, workers, isolation | the same | the page is in the web view's engine, not Hermes |
+| a network change, the fallback, the door's key | the same | native code, started natively |
+| gestures on the image | the same | touches go to the web view |
+| the way back to the browser | the same | the page is unchanged |
+| the first picture after a cold start | **worse, by how much not known** | Hermes and React Native start before the screen that holds the web view; the relay can start first |
+| memory | **worse, not known** | a second JavaScript engine and React Native's libraries in the app's process |
+| app size | **worse, not known** | Hermes and React Native's native libraries; the trial counts it |
+| screens beside the page | **better** | written once in JavaScript for both systems |
+| with `react-native-webview` on iOS | **worse** | our scheme only by a patch (§2) |
+
+## 5. What it brings and what it costs
+
+**Brings.** Screens beside the page in one language for both systems, with React's libraries. Today the page holds the
+list and the viewer, so A has no such screens (*read*, [`../README.md`](../README.md)). Updates without the store: Google
+Play's rule exempts "code that runs in a virtual machine or an interpreter where either provides indirect access to
+Android APIs (such as JavaScript in a webview or browser)" (*source*, ST); Apple's 2.5.2 says apps may not "download,
+install, or execute code which introduces or changes features or functionality of the app" (*source*, ST), and its
+guidelines read 12-26 name no exception for an app's own JavaScript. Our page already updates from our server like any
+web page, in any shell, so over-the-air updates would only reach React Native's screens (*theory*).
+
+**Costs.**
+* A second JavaScript engine beside the page's (§1), its memory and its start (§4; not measured).
+* Its release pace: a minor version every two months, 0.84 to 0.89 released 2026-02-09 to 2026-12-09 (*derived*, the
+  schedule at [reactnative.dev/releases](https://reactnative.dev/releases/overview)), and "we're committed to maintain
+  the latest 3 minor series" (*source*, there): about six months a version, then an upgrade (*derived*).
+* `react-native-webview` "is a community-maintained WebView component" kept in its maintainers' "free time" (*source*,
+  RW `README.md`); with our own component we do not depend on it.
+* A third toolchain beside Gradle and Xcode: Node, Metro, Codegen (*source*, RN `what-is-codegen.mdx`).
+
+## 6. The simplest A in React Native, as REACT-NATIVE-SHELL-TRIAL builds it
+
+1. React Native's template app, Hermes, no other framework.
+2. One screen: our component `OurPage`, declared in TypeScript for Codegen, a web view of our own on each system (§2): on
+   Android a `WebView` subclass loading the page from the plain shell's loopback page server, its cookie set; on iOS a
+   `WKWebView` made with a configuration carrying the plain shell's scheme handler.
+3. The relay started in `MainApplication.onCreate` and the iOS app's own start, with the plain shell's network callbacks; no
+   Turbo Module.
+4. Beside it, `react-native-webview` on Android only, the page from the same loopback server; on iOS its obstacle shown
+   in its source (§2), not built.
+
+**Refuted** if: the component cannot carry our configuration on iOS; a frame or a paint differs from the plain shell's;
+touches do not reach the page; the relay does not run before the screens' JavaScript; the page does not come back after
+the app was away; on Android, the network change ends differently from the plain shell's. Its own question, which
+of `OurPage` and the library on Android takes less code of ours, is answered by the build.
+
+## In plain words
+
+React Native is a way to write an app's screens in JavaScript; it runs that JavaScript in its own engine and turns it
+into the phone's own screen pieces. Our page would be one of those pieces, a web view, and it keeps running in the web
+view's own engine exactly as in the browser. Our Rust connection lives in the app and hands frames to the page over the
+same links as in the plain Swift and Kotlin app, and none of those links passes through React Native. So React Native
+does not make frames faster or slower; it adds an engine, size and a release to follow every two months, and in return
+lets us write screens beside the page once for both phones. The page has no such screens today. On the iPhone, the
+ready-made web view people use with React Native cannot be told to serve our page from the app without changing its
+code, so we would write our own small web view component, which React Native's own guide shows how to do. Nothing here
+was built or run; the trial queued after this page builds it on an Android emulator and an iOS simulator.
