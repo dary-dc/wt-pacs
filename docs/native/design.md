@@ -105,6 +105,8 @@ on Wi-Fi appearing a make-before-break re-dial is no worse (*NM* §4).
 version, [`evidence/first-version.md`](evidence/first-version.md) §5. *Evidence so far* (emulated, one runner, `R` 80 ms,
 20 Mbit/s): the move ahead of make-before-break on a jump at Wi-Fi lost by 0.13–0.14 s with the server's BBR fix, inside
 §4's `ΔX` band and over 100 ms in 12 of 12 rounds (0.10–0.37 s without it, §6); on a jump with Wi-Fi back, make-before-break 0.08 s ahead of the move ([`evidence/first-version-trial.md`](evidence/first-version-trial.md)).
+On the Android emulator, five kinds, 15 rounds (2026-12-26): within 0.1 s or undecided near zero but in a fill, the move
+0.20 s ahead at Wi-Fi's return and 0.42 s behind after both down 5 s ([`evidence/reconnect-after-a-loss.md`](evidence/reconnect-after-a-loss.md) §9).
 So the owner's choice of the move or an ask by offset; *nearby*'s depth is settled (§First version).
 
 **3. Bind to mobile before the phone switches.** *Theory*: with mobile kept up, a socket bound to it skips most of `S`

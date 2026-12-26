@@ -1,0 +1,16 @@
+{"try": 0, "round": 0, "kind": "silent", "arm": "move", "cycle": "read", "void": null, "failed": null, "wait": 20003, "usual": 1001, "redials": 0, "moves": 0, "sent_per_needed": 1.0}
+{"try": 1, "round": 0, "kind": "silent", "arm": "reconnect", "cycle": "read", "void": null, "failed": null, "wait": 20000, "usual": 1002, "redials": 0, "moves": 0, "sent_per_needed": 1.0}
+{"try": 2, "round": 0, "kind": "silent", "arm": "reconnect", "cycle": "fill", "void": null, "failed": null, "wait": 16771, "usual": 257, "redials": 2, "moves": 0, "sent_per_needed": 1.0}
+{"try": 3, "round": 0, "kind": "silent", "arm": "page", "cycle": "fill", "void": null, "failed": "not done in 120 s", "wait": null}
+{"try": 4, "round": 0, "kind": "silent", "arm": "page", "cycle": "read", "void": null, "failed": "8 of 40 frames whole", "wait": null}
+{"try": 5, "round": 0, "kind": "silent", "arm": "move", "cycle": "fill", "void": null, "failed": "not done in 120 s", "wait": null}
+{"try": 6, "round": 1, "kind": "silent", "arm": "move", "cycle": "read", "void": null, "failed": null, "wait": 19994, "usual": 1002, "redials": 0, "moves": 0, "sent_per_needed": 1.0}
+{"try": 7, "round": 1, "kind": "silent", "arm": "reconnect", "cycle": "read", "void": null, "failed": null, "wait": 20008, "usual": 1001, "redials": 0, "moves": 0, "sent_per_needed": 1.0}
+{"try": 8, "round": 1, "kind": "silent", "arm": "reconnect", "cycle": "fill", "void": null, "failed": null, "wait": 22025, "usual": 257, "redials": 0, "moves": 0, "sent_per_needed": 1.0}
+{"try": 9, "round": 1, "kind": "silent", "arm": "page", "cycle": "read", "void": null, "failed": "8 of 40 frames whole", "wait": null}
+{"try": 10, "round": 1, "kind": "silent", "arm": "move", "cycle": "fill", "void": null, "failed": "not done in 120 s", "wait": null}
+{"try": 11, "round": 1, "kind": "silent", "arm": "page", "cycle": "fill", "void": null, "failed": "not done in 120 s", "wait": null}
+{"kind": "silent", "cycle": "read", "arm": "move", "against": "reconnect", "n": 2, "median_diff": -5.5, "diffs": [3, -14], "median": {"reconnect": 20004.0, "move": 19998.5, "page": Infinity}, "failed": {"reconnect": 0, "move": 0, "page": 2}, "verdict": "within 0.1 s"}
+{"kind": "silent", "cycle": "read", "arm": "page", "against": "reconnect", "n": 2, "median_diff": Infinity, "diffs": [Infinity, Infinity], "median": {"reconnect": 20004.0, "move": 19998.5, "page": Infinity}, "failed": {"reconnect": 0, "move": 0, "page": 2}, "verdict": "longer"}
+{"kind": "silent", "cycle": "fill", "arm": "move", "against": "reconnect", "n": 2, "median_diff": Infinity, "diffs": [Infinity, Infinity], "median": {"reconnect": 19398.0, "move": Infinity, "page": Infinity}, "failed": {"reconnect": 0, "move": 2, "page": 2}, "verdict": "longer"}
+{"kind": "silent", "cycle": "fill", "arm": "page", "against": "reconnect", "n": 2, "median_diff": Infinity, "diffs": [Infinity, Infinity], "median": {"reconnect": 19398.0, "move": Infinity, "page": Infinity}, "failed": {"reconnect": 0, "move": 2, "page": 2}, "verdict": "longer"}
