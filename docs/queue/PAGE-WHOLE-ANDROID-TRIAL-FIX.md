@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 07:12 UTC
-heartbeat: 2026-12-26 10:11 UTC
+heartbeat: 2026-12-26 10:31 UTC
 by: QWMaEZPD
 outputs: claude/page-whole-android d77f849d8, PR 966
 
 ## Resume
 
+2026-12-26 10:31 UTC: 301cc59e1: run 51932889018 ([ios]) queued behind 51928922757. Next: read it, page section, line doc, gate, done.
 2026-12-26 10:11 UTC: 301cc59e1: run 51925820851: B1 closed at the relay's door (sessions open with the key; mutant 403 x18, nothing drawn) but nothing drawn: first QUIC dial >1 s on macOS, TCP remembered, lab server without --websocket; serve.sh now always --websocket [ios]. Next: that push's run, page section, line doc, gate, done.
 2026-12-26 09:56 UTC: ae6f62956: run 51925820851 (da39348bd [ios]) in its visits. Next: read it (artifact page-whole-ios), rows to docs/app/evidence/page-whole-android/ios-51925820851/, page section, line doc, gate, done.
 2026-12-26 09:26 UTC: ae6f62956: run 51925820851 (da39348bd [ios]) queued behind 51924264368 (PAGE-WHOLE-RETURN-FIX). Next: read it (artifact page-whole-ios), rows to docs/app/evidence/page-whole-android/ios-<run>/, page section, line doc, gate, done.
