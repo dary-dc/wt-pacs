@@ -31,7 +31,8 @@ session that wrote none of the gathered work nor the gathering. Nothing pushed t
   out: 4 of its tests fail. `read`, `wakes`, `losses`, `table` tests pass on `2b57114d6`.
 * **Gate steps** on `2b57114d6` (scratch tree): comment budget ok; every line doc within 12 288 bytes (largest
   `native.md` 12 284); `check_links.py` 3 unresolved, the same three as `claude/app-docs-gather`'s tip;
-  `gate.sh --quick --no-browser --parts lab,native`: GATE_RESULT. Not run: the product part (no WASM client built in
+  `gate.sh --quick --no-browser --parts lab,native`: GATE OK in 76 s (`gate.log` beside this file; five steps
+  skipped for absent tools: the fetch rate test, the netem namespace test, native decode, painter and window checks). Not run: the product part (no WASM client built in
   this container), browsers, Swift; CI's gate does not run on a PR into this base.
 
 ## Blockers
