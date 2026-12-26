@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 16:17 UTC
-heartbeat: 2026-12-26 16:39 UTC
+heartbeat: 2026-12-26 16:46 UTC
 by: ZMTC2HNn
-outputs: (none yet)
+outputs: claude/work-ledger docs/queue/APP-RELAY-ONE-ENDPOINT-REVIEW/ (findings.md, gate.log); reviewed claude/app-relay-one-endpoint 7268ee38d, PR 1001
 
 ## Plan
 
@@ -22,3 +22,12 @@ Ends "ready to merge: branch, commit" or fix rows appended with their reviews.
 2026-12-26 16:17 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, blind: no blocker. ready to merge: claude/app-relay-one-endpoint, 7268ee38d (PR 1001 into claude/app-studies-gather); not merged.
+One way to dial: the relay makes its endpoint only by native_client::transport::endpoint; Endpoint::client is gone from it.
+Both studies' checks ran on the joined relay: predictions pushed at 21e2436b6 before run 51964006947 at that commit; the A/B pre-registered in 087853a50 before run 51968441799; counts, the seeded order and the loss-before-active times recomputed from the rows and they match.
+Rerun here (this container, Linux, root, loopback): relay_checks.sh 10 of 10; its 5 mutants each fail the checks the page names; the rebind test and the socket test pass, and each fails on a mutant.
+Scratch merge onto claude/app-studies-gather is clean. Line docs are within size. gate --quick --no-browser --parts lab,native is green there (log in this row's folder); browser, decoders and the product part not run; CI's gate did not run.
+Earlier numbers restated: m1 (README's "56 of 56 on 18.6 and 26.2" is run 51932889018's, the parent relay) and m2 (the page says relay_checks "9 of 9", the rows hold 10 of 10). Also m3, theory: network_changed wakes the sessions before it swaps the endpoint. And m4: the A/B rows' round field. All in findings.md; no fix row (§Rules: minors are gathered at the end).
+Darwin checked: XNU's sbreserve caps SO_RCVBUF at sb_max rather than refusing it, so an iPhone's relay still starts (sourced).
+In plain words: the joined iPhone and Android trial apps now open their server connection one way only, the way the rest of our native code does. Every check was rerun or recomputed and holds. Two docs quote counts from before the join and should be corrected. Nothing blocks the merge.
