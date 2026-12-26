@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 10:08 UTC
-heartbeat: 2026-12-26 10:14 UTC
+heartbeat: 2026-12-26 10:15 UTC
 by: gUJNkQtE
-outputs: docs/queue/PAGE-DIALS-AT-CHANGE-REVIEW/findings.md at 6c9bd5c5f; reviewed claude/page-dials-at-change a115ef76b, PR 921
+outputs: docs/queue/PAGE-DIALS-AT-CHANGE-REVIEW/findings.md at 6c9bd5c5f; reviewed claude/page-dials-at-change a115ef76b, PR 921; fix row appended
 
 ## Plan
 
@@ -22,3 +22,11 @@ Checks, in order: (1) the removed `networkChange` option and the lab page's `cha
 2026-12-26 10:08 UTC: claimed. Next: the brief.
 
 ## Result
+
+Reviewed blind: `claude/page-dials-at-change` `a115ef76b` (PR 921). Not ready to merge: two blockers, PAGE-DIALS-AT-CHANGE-FIX and its review appended. Findings: `docs/queue/PAGE-DIALS-AT-CHANGE-REVIEW/findings.md`.
+Holds: the change is the brief's simplest option and removes a flag. The unit tests pass, and four mutants redone each fail them. §6 was committed at 20:52 UTC, before the counted run started at 21:01. Every number in §6 recomputes exactly from the committed rows with the pinned tools: 16 of 16 losses re-dialled at once, back 18–229 ms, over 100 ms in 5 of 8 reads (*measured*, emulator, behaviour only).
+B1: `lab/session-survival/switches_dry.sh` still passes `change=redial`, and its README documents it. The page now ignores that key, so two of the dry run's arms would carry labels for a client that no longer exists.
+B2: `claude/release-v0`'s tip has already retired `recycleAtBytes`. With this branch's `recycle` arm gone too, `recycle()`, `startRecycle()` and the `recycledAt` stamps have no caller on the merged tree. §6's "stays for recycleAtBytes" is false there, and the branch conflicts with the tip in 4 files.
+Gate: on a scratch merge (conflicts resolved by hand) the unit tests, comment budget, settings owners and line-doc size pass. The link check has 3 unresolved, the same 3 as on the tip alone. The whole gate stops at its WASM prerequisite in this container. CI's gate on PR 921 was green on 12-25, before the tip moved.
+Plain words: the fix does what it says, and the rerun's numbers are right, but the run never saw the case the fix is for. Two loose ends must go before it merges: a lab script that still asks for the removed switch, and the old swap code, which no longer has anything that triggers it.
+Owner decision (carried, m3): keep dialling when Wi-Fi returns, or dial only at a loss. Only a phone run can decide it, and nothing in this queue runs on a phone.
