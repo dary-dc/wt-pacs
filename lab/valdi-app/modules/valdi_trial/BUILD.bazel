@@ -7,14 +7,12 @@ cc_import(
     name = "core_android",
     static_library = "prebuilt/android/libvaldi_trial_core.a",
     alwayslink = True,
-    target_compatible_with = ["@platforms//os:android"],
 )
 
 cc_import(
     name = "core_ios",
     static_library = "prebuilt/ios/libvaldi_trial_core.a",
     alwayslink = True,
-    target_compatible_with = ["@platforms//os:ios"],
 )
 
 valdi_android_library(
@@ -33,7 +31,6 @@ objc_library(
     hdrs = glob(["ios/**/*.h"]),
     copts = ["-I."],
     sdk_frameworks = ["Metal", "QuartzCore"],
-    target_compatible_with = ["@platforms//os:ios"],
     visibility = ["//visibility:public"],
     deps = [
         ":core_ios",
@@ -53,7 +50,7 @@ valdi_module(
     ios_deps = [":ios_impl"],
     ios_module_name = "SCCValdiTrial",
     native_deps = select({
-        "@platforms//os:android": [":core_android"],
+        "@snap_platforms//conditions:android": [":core_android"],
         "//conditions:default": [],
     }),
     visibility = ["//visibility:public"],
