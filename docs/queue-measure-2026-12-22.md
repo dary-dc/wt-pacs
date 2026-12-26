@@ -42,11 +42,13 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | CONTROLLERS-BY-THEIR-CODE-FIX (appended 12-26 by CONTROLLERS-BY-THEIR-CODE-REVIEW) | 12-26 02:30 | — | `claude/controllers-by-code`, PR 939 updated | 12-27 12:00 |
 | CONTROLLERS-BY-THEIR-CODE-FIX-REVIEW | 12-26 02:30 | CONTROLLERS-BY-THEIR-CODE-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
 | LINKS-AND-NEEDS-REVIEW | 12-26 01:20 | LINKS-AND-NEEDS done | blind, §Reviews | 12-28 04:00 |
+| LINKS-AND-NEEDS-FIX (appended by LINKS-AND-NEEDS-REVIEW, 12-26) | 12-26 02:15 | CONTROLLERS-BY-THEIR-SPEC-FIX done | theory, the page corrected in place on `claude/links-and-needs`, PR 950, by `docs/queue/LINKS-AND-NEEDS-REVIEW/findings.md` B1–B3, m1–m6 | 12-27 20:00 |
+| LINKS-AND-NEEDS-FIX-REVIEW | 12-26 02:15 | LINKS-AND-NEEDS-FIX done | blind, §Reviews; not merged | 12-28 08:00 |
 | CONTROLLERS-BY-THEIR-SPEC-FIX (appended by CONTROLLERS-BY-THEIR-SPEC-REVIEW, 12-26) | 12-26 01:35 | — | theory, the page corrected in place on `claude/controllers-by-spec`, PR 941, by `docs/queue/CONTROLLERS-BY-THEIR-SPEC-REVIEW/findings.md` B1–B3, m1–m8 | 12-27 16:00 |
 | CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW | 12-26 01:35 | CONTROLLERS-BY-THEIR-SPEC-FIX done | blind, §Reviews; not merged | 12-28 08:00 |
 | SERVER-QUIC-STACK-FIX | 12-26 01:35 | — | theory, the page corrected in place on `claude/server-quic-stack`, PR 935 | 12-27 12:00 |
 | SERVER-QUIC-STACK-FIX-REVIEW | 12-26 01:35 | SERVER-QUIC-STACK-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
-| CONTROLLER-DECISION (the options in one frame, for the release now and for the product after, and the fewest tests that settle what theory cannot) | 12-25 22:20 | LINKS-AND-NEEDS-REVIEW done, CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW done, CONTROLLERS-BY-THEIR-CODE-FIX-REVIEW done, SERVER-QUIC-STACK-FIX-REVIEW done | `docs/queue/CONTROLLER-DECISION/page.md` on the ledger | 12-28 12:00 |
+| CONTROLLER-DECISION (the options in one frame, for the release now and for the product after, and the fewest tests that settle what theory cannot) | 12-25 22:20 | LINKS-AND-NEEDS-REVIEW done, LINKS-AND-NEEDS-FIX-REVIEW done, CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW done, CONTROLLERS-BY-THEIR-CODE-FIX-REVIEW done, SERVER-QUIC-STACK-FIX-REVIEW done | `docs/queue/CONTROLLER-DECISION/page.md` on the ledger | 12-28 12:00 |
 | CONTROLLER-DECISION-REVIEW | 12-25 22:20 | CONTROLLER-DECISION done | blind, §Reviews | 12-28 20:00 |
 | ORDER-CLAIMS-CHECK-FIX (appended by ORDER-CLAIMS-CHECK-REVIEW, 12-26) | 12-26 02:00 | — | `claude/order-claims-check` and the page on the ledger, by `docs/queue/ORDER-CLAIMS-CHECK-REVIEW/findings.md` B1, m1, m2 | 12-27 12:00 |
 | ORDER-CLAIMS-CHECK-FIX-REVIEW | 12-26 02:00 | ORDER-CLAIMS-CHECK-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-27 20:00 |
@@ -10401,6 +10403,27 @@ its jitter, loss that is congestion and loss that is not, the queue's depth and 
 (2) *What we need,* in order: a jump overtaken soon (so a short queue), the fill's time, steady scroll, restart after a pause (most of our time is idle), few bytes wasted (mobile data), fair to the reader's other traffic, many sessions at the server. Each as a quantity a controller can be judged by.
 (3) *Both together:* which behaviours of a link threaten which need, what a controller must do there, and which of NewReno, Cubic, BBRv1, BBRv3, Copa and Prague does, by its specification. *Is Cubic a good choice for wireless?* Answer it apart: where it is, where it is not, and what a short queue at the bottleneck or a bound on the window would change. End with the least set of properties our
 controller must have, and the two or three facts only a measurement can give. Ends with the plain-prose explanation for the owner, who reads it to learn the subject.
+
+### LINKS-AND-NEEDS-FIX (appended by LINKS-AND-NEEDS-REVIEW, 2026-12-26)
+
+*Plan.* From `docs/queue/LINKS-AND-NEEDS-REVIEW/findings.md`. Decided: `docs/transport/links-and-needs.md` and its
+`link-conditions.md` handover row corrected in place (dated, as `docs/adr/disk-access.md` §2) on `claude/links-and-needs`
+(pulled first), PR 950. In order: B1, Hassan et al.'s handover *duration* (preparation included) kept apart from the data's gap,
+the gap given as the review's bound with its labels, and the persistent-congestion theory, the threat table's and the controller
+table's handover rows, the plain prose and the headline restated with it; B2, once CONTROLLERS-BY-THEIR-SPEC-FIX has landed on
+`claude/controllers-by-spec` (merge it into this branch first), every figure copied from `controllers.md` replaced by a pointer to
+its corrected place; B3, the radio's wake split by who sends first, the ask's case pointed to `transport-conclusions.md` §3 *The
+idle radio*, the server-started case (paging) stated as theory with which of our sends are server-started, property 5 and the
+plain prose's threats corrected. Then m1 to m6 as written. Simplest form: the page's frame kept; nothing new beyond what the findings
+ask. Checked by: every new quote verbatim with its section; derivations shown; `scripts/check_links.py` and the line doc's size on
+the tree merged onto `claude/controllers-by-spec`. Nothing timed; no product change. A session that wrote neither the page
+(qn7anjgm) nor its review (PCYVR77S). Ends with the plain-prose explanation for the owner, corrected.
+
+### LINKS-AND-NEEDS-FIX-REVIEW
+
+Blind, §Reviews: B1 to B3 closed against their sources (Hassan et al. §5.2, `transport-conclusions.md` §3 *The idle radio*,
+Huang 2013 Table 2.1, the corrected `controllers.md`), m1 to m6 handled, nothing else changed. Ends "ready to merge: branch,
+commit" or fix rows.
 
 ### CONTROLLERS-BY-THEIR-SPEC-REVIEW
 
