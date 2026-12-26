@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 14:56 UTC
-heartbeat: 2026-12-26 15:27 UTC
+heartbeat: 2026-12-26 15:37 UTC
 by: rGoUAxSW
-outputs: claude/page-whole-phone-kit d206b24b6
+outputs: claude/page-whole-phone-kit 667c7d2bd
 
 ## Resume
 
+2026-12-26 15:37 UTC: run 51966873180: run.sh not executable; fixed 667c7d2bd, run 51969303718 running
 2026-12-26 15:27 UTC: run 51965837113 failed at Compose's core (no Android target); fixed d206b24b6, run 51966873180 running; next: read it
 2026-12-26 15:11 UTC: waiting on run 51965837113 (dry run) at f3e68e94a; server transport tests 128 pass; gate stops at its prerequisites: no wasm-pack in this container (not installed, per the procedure)
 2026-12-26 15:08 UTC: kit pushed f3e68e94a (lab/page-whole/cost, server session-opened log 7f834b058, protocol 5179eac59); dry run = workflow page-whole-phone-cost on push; next: read the run, fix, commit rows under docs/app/evidence/page-whole-phone-cost/, write results, PR into claude/page-whole-android
