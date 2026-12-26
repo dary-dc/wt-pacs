@@ -1,0 +1,4 @@
+parent 2c2fc1849e913fd43cccd9d917689e9c0d8fa766
+change cb08329de0fb298d92d304621469e34f5be04bb1
+ client/view/view-worker.js | 5 ++---
+ 1 file changed, 2 insertions(+), 3 deletions(-)

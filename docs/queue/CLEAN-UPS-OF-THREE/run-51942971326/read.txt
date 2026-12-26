@@ -1,0 +1,4 @@
+cold   firstPictureMs  parent     191  change     189  ratio 0.9895  change slower in 7 of 15
+cold   fillMs          parent    1728  change    1729  ratio 1.0006  change slower in 6 of 15
+reopen firstPictureMs  parent     183  change     193  ratio 1.0546  change slower in 9 of 15
+reopen fillMs          parent    1135  change    1137  ratio 1.0018  change slower in 6 of 15
