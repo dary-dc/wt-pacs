@@ -36,7 +36,7 @@ nothing was timed. (S) a source's own text; (D, review) derived here, with the s
 * **On the tree merged onto `claude/release-v0` at `2c2fc1849`** (no conflict): `scripts/check_links.py` 3 unresolved, all
   outside this PR (`docs/av1/queue.md`, `docs/cloud-queue.md` ×2); `scripts/comment_budget.sh` ok;
   `docs/lines/transport.md` 12 273 B ≤ 12 288. CI on `ac59e1f0f`: gate (lab), gate (native), parts, deploy success;
-  gate (product) still running at 03:05 UTC. The local gate was not run (docs and a doc script only).
+  gate (product) still running at 02:54 UTC. The local gate was not run (docs and a doc script only).
 
 ## Blockers
 

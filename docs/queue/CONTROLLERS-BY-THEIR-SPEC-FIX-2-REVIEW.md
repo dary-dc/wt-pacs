@@ -19,6 +19,6 @@ The probe-cut figures rerun unchanged: 33–41 %, 22–28 % in one round, 3–8 
 m2 closed: the page names the reading its simulation takes. m1 closed: the window mutants die, 17 of the last review's mutants are killed, and the four that live are equivalent.
 Three wording minors are in `findings.md` (n1–n3), left for the row that gathers them. n1: the docstring still overclaims by ≤ 0.002 on one surviving mutant.
 Nothing else changed. Checked on the tree merged onto release-v0 (no conflict): check_links finds 3 unresolved links, all outside this PR; the comment budget is ok; the line doc is 12 273 B.
-CI on ac59e1f0f: lab, native, parts and deploy green; gate (product) was still running at 03:05. The local gate was not run.
+CI on ac59e1f0f: lab, native, parts and deploy green; gate (product) was still running at 02:54. The local gate was not run.
 Fixtures: the page's three links, iid loss, 4 000 seeded trials; nothing timed.
 For the owner: the page no longer claims BBRv3 loses at most 5 % of its speed when one packet in a hundred is lost by chance. That figure assumed a cut lasts one probe, but it lasts several. The page now says the loss lies somewhere between almost nothing and about 40 %. A rough model puts it near 20–25 %. BBRv1 keeps more speed there; at one loss in a thousand neither loses any.
