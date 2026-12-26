@@ -291,3 +291,90 @@ screen; we recorded both, made the script dismiss it, and the third run passed e
 caught. This is behaviour only: how fast it feels needs the real phone, and that measurement is proposed for your
 phone sitting, not run.
 
+
+## The phone: the step's time (kit and protocol pre-registered 2026-12-26)
+
+Built and pre-registered by the session that built the kit, before any counted row; nothing here has run on a phone.
+The rehearsal on the emulator is behaviour only: no time from it is a phone's.
+
+**Decides, on the phone** (the owner's S23 or any arm64 Android 14 or later):
+
+| outcome | what it leads to |
+| --- | --- |
+| P. Under the page, a step from the finger to the picture on the screen lands within one refresh of the page's own paint of the same step (median difference < the refresh period) | one small message a step costs the reader nothing seen; form B stands on that point |
+| Q. It lands a refresh or more later | that delay is form B's price, stated beside form C |
+
+**The kit** (`lab/viewer-shell/android/kit.sh`, CI job `kit` of `paint-under-page-android.yml`, artifact
+`under-page-phone-kit`): one debug APK, `viewer-shell.apk`, holding the painter for **arm64-v8a** (the phone) and
+x86_64 (the emulator), with `SHA256SUMS` and `build.txt` (commit, rustc, NDK, the series' digest, the APK's libraries).
+**No server host**: the series `dbts_a1` (as `scripts/demo-series.sh` makes it; 56 frames) travels in the APK's assets;
+the app decodes every frame once with the native client's decode, each held only if it matches the metadata's
+digest, before the first step; the load is not timed. The same APK holds both arms:
+
+* **arm `app`** (the app's paint under the page): the page's `show(i)` is one message; the app paints frame *i*
+  with wgpu on the `SurfaceView` under the transparent page and presents it, the read-back check of the trial off
+  (it would add a copy and a second paint to every step).
+* **arm `page`** (the page's own paint): the page takes the app's decoded samples once, before the first step
+  (`/frames/<i>` on the app's loopback server), the app's `SurfaceView` is removed, and `show(i)` paints frame *i* with
+  the product's painter (`client/paint/painter.js`, WebGL2 in its worker) on a canvas filling the page; no message a
+  step. The samples go to the worker as an `ArrayBuffer` copied each paint when the page is not cross-origin isolated
+  (`ready.json` says which), as a `SharedArrayBuffer` otherwise.
+
+In both, `touch.js` is the product's, unchanged, and the slider, the number and the button are hidden
+(`visibility: hidden`) so that the only pixels a step changes are the picture's.
+
+**The reading, one clock in both arms.**
+
+* *Start*: the touch's own event time, read by the activity (`dispatchTouchEvent`, before the WebView has it).
+  "Retrieve the time this event occurred, in the `SystemClock.uptimeMillis()` time base but with nanosecond
+  precision." (`MotionEvent.getEventTimeNanos`, Android API reference, read 2026-12-26; API 34, else
+  `getEventTime` in ms).
+* *Stop*: SurfaceFlinger's actual present time of the layer holding the picture, from `dumpsys SurfaceFlinger
+  --latency <layer>`: its first line the display's vsync period, then the layer's last 127 frames as desired present,
+  actual present and frame ready, in ns (`SurfaceFlinger::dumpStats` and `FrameTracker::dumpStats`,
+  `frameworks/native` at main, read 2026-12-26). The actual present is "the timestamp at which the current frame
+  became visible to the user" (`FrameTracker.h`, same reading). The layer: the `SurfaceView`'s buffer layer in arm
+  `app`, the window's own buffer layer in arm `page` (`phone.py`'s `picture_layer`, from `--list`; a visit whose layer
+  is not found once is void).
+* *One clock* (*theory*, to be confirmed by the rehearsal's presents falling after their touches): both are
+  `CLOCK_MONOTONIC`, which the uptime clock is ("This is the basis for most interval timing such as
+  `Thread.sleep(millis)`, `Object.wait(millis)`, and `System.nanoTime()`", `SystemClock`, Android API reference,
+  read 2026-12-26), and SurfaceFlinger's fence times are the kernel's monotonic timestamps.
+* *Left out*: the touchscreen and its driver (the touches are injected by `input motionevent`, which enters at the
+  input dispatcher); the panel's scan-out after the present (the same in both arms); in arm `app`, nothing of the
+  page's own frame (the slider would move in the window's layer, hidden here). The two arms start and stop at the
+  same events; only the layer read differs, as the picture lives in a different layer in each.
+
+**Each visit** (`lab/viewer-shell/android/phone.py`): the app started with `--ez timed true --es arm <arm>`; wait for
+`ready.json` (every frame held; in arm `page` every frame handed over and the painter's renderer named); clear the
+layers' stats; one finger: down at a third of the screen's height, one move of 40 CSS px (past any slop, 5 slices,
+not counted), 0.5 s, then **24 counted moves of 8 CSS px** (one slice each in `touch.js`), each its own `input`
+command and 0.2 s apart, then up; wait for `timed.json`; read every layer's `--latency`; a screenshot.
+
+**Counts and interleaving.** A part is **8 visits**, `app page page app` twice (ABBA, so neither arm always goes first
+or follows the other), 96 counted steps an arm; a part takes about 8–10 minutes (*theory*: the rehearsal's time
+below is the emulator's), **15 minutes at most**: a part not done in 15 minutes is stopped and reported. The sitting
+runs **3 parts** (288 steps an arm), the phone on its charger, the screen at its own brightness, nothing else open;
+`phone.py` names the model, build, WebView and screen in its first row.
+
+**Void rule.** A step is void when the picture's layer presented **no** frame between its touch and the next, or
+**more than one**; in arm `app` also when the app took other than one show in it. Every step of a visit is void when
+the visit had other than 24 counted moves, or the page other than 29 shows. A visit with more than 2 void steps is void
+whole; void visits are counted and reported, never rerun inside the part, and a part with more than 2 void visits is
+reported and not counted.
+
+**The table** (`OUT/table.json`, rewritten after each part from every row): per arm, visits, void visits, counted
+steps, void steps by reason, the median and 90th percentile step time in ms, the refresh periods seen; and the median
+of `app` less the median of `page`, beside the page's refresh period: **P** if under it, **Q** if not.
+
+**On the phone, the commands** (the machine that drives it needs only `adb` and Python 3, and builds nothing):
+
+```bash
+# once: the kit from the CI run's artifact `under-page-phone-kit`, unzipped into kit/; USB debugging on; one device
+adb devices
+python3 -I lab/viewer-shell/android/phone.py kit out 1    # part 1, about 10 min
+python3 -I lab/viewer-shell/android/phone.py kit out 2
+python3 -I lab/viewer-shell/android/phone.py kit out 3
+```
+
+`phone.py` refuses an APK that does not match `SHA256SUMS`. Raw rows: `out/rows.jsonl`; screenshots: `out/shots/`.

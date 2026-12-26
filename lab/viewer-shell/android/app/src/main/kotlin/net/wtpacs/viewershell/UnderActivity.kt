@@ -48,7 +48,7 @@ class UnderActivity : Activity(), SurfaceHolder.Callback {
     private var timed = false
     private var arm = "app"
     private val ui = Handler(Looper.getMainLooper())
-    /** Each touch the window took: action, its event time and when it was dispatched, ns of `SystemClock.uptimeNanos`. */
+    /** Each touch the window took: action, its event time and when it was dispatched, ns of `System.nanoTime` (the uptime clock). */
     private val touches = JSONArray()
     /** Each show the app took in a timed visit: frame, when it arrived and when its paint returned, ns of the same clock. */
     private val shown = JSONArray()
@@ -107,7 +107,7 @@ class UnderActivity : Activity(), SurfaceHolder.Callback {
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         val at = if (Build.VERSION.SDK_INT >= 34) ev.eventTimeNanos else ev.eventTime * 1_000_000
-        touches.put(JSONArray().put(ev.actionMasked).put(at).put(SystemClock.uptimeNanos()).put(ev.y.toDouble()))
+        touches.put(JSONArray().put(ev.actionMasked).put(at).put(System.nanoTime()).put(ev.y.toDouble()))
         return super.dispatchTouchEvent(ev)
     }
 
@@ -196,14 +196,14 @@ class UnderActivity : Activity(), SurfaceHolder.Callback {
             val i = body.getInt("show")
             counts["shows"] = counts.getValue("shows") + 1
             current = i
-            val came = SystemClock.uptimeNanos()
+            val came = System.nanoTime()
             if (drop > 0 && counts.getValue("shows") % drop == 0) {
                 counts["dropped"] = counts.getValue("dropped") + 1
                 return JSONObject().put("frame", i).put("painted", true).put("differing", 0)
             }
             val r = paint(i)
             if (r.optBoolean("painted")) counts["painted"] = counts.getValue("painted") + 1
-            if (timed) shown.put(JSONArray().put(i).put(came).put(SystemClock.uptimeNanos()))
+            if (timed) shown.put(JSONArray().put(i).put(came).put(System.nanoTime()))
             return r
         }
         if (body.has("state")) return state().put("opened", opened)
