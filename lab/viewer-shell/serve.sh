@@ -1,6 +1,5 @@
-# The host's side of every visit, sourced by ios/run.sh and android/run.sh: the series' server under --raw-quic and its
-# WebSocket (the relay's way where QUIC misses), the loopback relay before it on RELAY_PORT, and SITE, the tree the shell
-# serves on its own scheme.
+# The host's side of every visit, sourced by ios/run.sh and android/run.sh: the series' server (raw QUIC, its WebSocket
+# where QUIC misses), the loopback relay before it on RELAY_PORT, and SITE, the tree the shell serves on its own scheme.
 #   serve SERIES.sbnd METADATA.json OUT     sets SITE and SERVED (pids); needs series-server and loopback-relay built
 # LINK names the page's link to the frames: ws (the loopback WebSocket), scheme or port (the `app` client, no socket:
 # docs/native/evidence/viewer-without-socket.md), or fallback (the `ts` client to the server: viewer-in-app-shell.md
