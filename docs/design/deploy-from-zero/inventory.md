@@ -232,8 +232,7 @@ What needs them in the client:
   "degrades the client silently rather than failing, since the downloader refuses to start" disagree with each other on
   wording; the code throws).
 * Actual SharedArrayBuffer uses: client/view/clock.js:73-79, the `wait` tick source (`Atomics.wait`); but the product's
-  cine uses `source = "timeout"` (client/view/view.js:162, view-worker.js:103 "the product's on this worker's timer, a
-  lab's on another"). client/decode/frame-buffer.js:1-6 shares frames only under the lab key `pixels: "shared"`
+  cine runs on the view worker's timer (client/view/clock.js `Cine.run`; the `source` choice removed 2026-12-25). client/decode/frame-buffer.js:1-6 shares frames only under the lab key `pixels: "shared"`
   (consumer.js:41 in `LAB_KEYS`).
 * WASM decoder threads: none. No `pthread` in client/decode/wasm/build/ (grep empty); docs/decode/README.md:2841 "libjxl
   single-threaded ... (threads possible: the page is already cross-origin isolated)".
@@ -294,7 +293,7 @@ unused (template:62).
   page comes from `server/dev-server.py` (199 lines), not the Rust server (README.md:3-5).
 
 Settings: CLI only, through clap (`ServeConfig`, server.rs:36-71): `--port` (4433), `--series` | `--root`, `--cert-pem`,
-`--key-pem` (defaults under server/dev-cert), `--bind`, tuning and admission groups, `--opening-ask`, `--websocket`,
+`--key-pem` (defaults under server/dev-cert), `--bind`, tuning and admission groups, `--websocket` (`--opening-ask` removed 2026-12-25),
 `--raw-quic`, `--allow-origin`. Environment: `RUST_LOG` through `EnvFilter` (main.rs:15), `WTPACS_READ_PATH`
 (server.rs:185); no `env =` on any flag. The container's environment (`SERIES`, `WT_URL`, `WS_URL`, `RESTART_AFTER`,
 `CLIENT`, `EVERY_SERIES`) is read by server-start.sh:6, which turns it into flags and the transport file. The certificate

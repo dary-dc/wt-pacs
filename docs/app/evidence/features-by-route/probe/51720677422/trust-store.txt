@@ -1,0 +1,8 @@
+bare private/var/protected/trustd/private/TrustStore.sqlite3 CREATE TABLE tsettings(sha256 BLOB NOT NULL DEFAULT '',subj BLOB NOT NULL DEFAULT '',tset BLOB,data BLOB,uuid BLOB NOT NULL DEFAULT '',UNIQUE(sha256,uuid)): rows 0, the run's CA in 0
+bare stores 1, the run's CA (SHA-1 cb78bde8efc5ea5941d58a79a60a56d65457e8fc) absent
+ca private/var/protected/trustd/private/TrustStore.sqlite3 CREATE TABLE tsettings(sha256 BLOB NOT NULL DEFAULT '',subj BLOB NOT NULL DEFAULT '',tset BLOB,data BLOB,uuid BLOB NOT NULL DEFAULT '',UNIQUE(sha256,uuid)): rows 1, the run's CA in 1
+ca stores 1, the run's CA (SHA-1 cb78bde8efc5ea5941d58a79a60a56d65457e8fc) present
+after the loads: bare private/var/protected/trustd/private/TrustStore.sqlite3 CREATE TABLE tsettings(sha256 BLOB NOT NULL DEFAULT '',subj BLOB NOT NULL DEFAULT '',tset BLOB,data BLOB,uuid BLOB NOT NULL DEFAULT '',UNIQUE(sha256,uuid)): rows 0, the run's CA in 0
+after the loads: bare stores 1, the run's CA (SHA-1 cb78bde8efc5ea5941d58a79a60a56d65457e8fc) absent
+after the loads: ca private/var/protected/trustd/private/TrustStore.sqlite3 CREATE TABLE tsettings(sha256 BLOB NOT NULL DEFAULT '',subj BLOB NOT NULL DEFAULT '',tset BLOB,data BLOB,uuid BLOB NOT NULL DEFAULT '',UNIQUE(sha256,uuid)): rows 1, the run's CA in 1
+after the loads: ca stores 1, the run's CA (SHA-1 cb78bde8efc5ea5941d58a79a60a56d65457e8fc) present

@@ -1,0 +1,80 @@
+  446 client/transport/ts/frame-session.ts
+  124 client/transport/ts/session.ts
+  42 client/transport/ts/wire.ts
+  75 client/transport/ts/ws-session.ts
+transport-ts 687
+  84 client/transport/wasm/src/lib.rs
+  788 client/transport/wasm/src/session.rs
+rust-session 872
+  540 client/view/controller.js
+  130 client/view/store.js
+planner 670
+  1111 client/transport/downloader.js
+downloader 1111
+  267 client/transport/consumer.js
+consumer 267
+  119 client/transport/cache.js
+cache 119
+  50 client/decode/av1-dav1d.js
+  65 client/decode/av1-frame.js
+  160 client/decode/av1-payload.js
+  5 client/decode/av1-probe.js
+  176 client/decode/av1-webcodecs.js
+  64 client/decode/av1.js
+  97 client/decode/decoder.js
+  6 client/decode/depth-cut.js
+  9 client/decode/frame-buffer.js
+  81 client/decode/htj2k.js
+  48 client/decode/wasm-glue.js
+  31 client/decode/xxh3.js
+decoders-glue 792
+  288 client/paint/paint-worker.js
+  62 client/paint/painter.js
+  72 client/paint/voi.js
+painter 422
+  157 client/view/view-worker.js
+  41 client/view/presets.js
+view-worker 198
+  199 client/view/view.js
+  52 client/view/clock.js
+view-and-clock 251
+  65 client/viewer/dial-link.js
+  18 client/viewer/fullscreen.js
+  58 client/viewer/head.js
+  138 client/viewer/list.js
+  62 client/viewer/pair.js
+  80 client/viewer/screen.js
+  14 client/viewer/slider.js
+  105 client/viewer/strip.js
+  103 client/viewer/touch.js
+  498 client/viewer/viewer.js
+  128 client/viewer/index.html
+  43 client/viewer/list.html
+screens 1312
+  100 client/telemetry/attribution.ts
+  31 client/telemetry/clock.ts
+  65 client/telemetry/install.ts
+  86 client/telemetry/parse.ts
+  50 client/telemetry/percentiles.ts
+  215 client/telemetry/proxy.ts
+  211 client/telemetry/report.ts
+  219 client/telemetry/rows.ts
+  54 client/telemetry/session-telemetry.ts
+  293 client/telemetry/tap.ts
+  199 client/telemetry/types.ts
+  72 client/telemetry/wrap-session.ts
+  150 client/viewer/telemetry.js
+telemetry 1745
+  71 client/native/src/cache.rs
+  76 client/native/src/clock.rs
+  137 client/native/src/count.rs
+  145 client/native/src/decode.rs
+  11 client/native/src/lib.rs
+  234 client/native/src/main.rs
+  280 client/native/src/paint.rs
+  98 client/native/src/screen.rs
+  194 client/native/src/transport.rs
+  33 client/native/src/verify.rs
+  284 client/native/src/view.rs
+  693 client/native/src/window.rs
+native-without-tests 2256

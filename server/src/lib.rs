@@ -5,4 +5,4 @@ mod transport;
 
 #[cfg(feature = "lab-levers")]
 pub use transport::LabLevers;
-pub use transport::{run_server, Congestion, ServeConfig, TransportTuning, PROBE_ALPN};
+pub use transport::{run_server, BoundServer, Congestion, ServeConfig, TransportTuning, PROBE_ALPN};

@@ -14,9 +14,8 @@ let overWebSocket = false;
 
 /** clock.js's `now`, not imported: an import is one more fetch before this worker starts. */
 const now = () => performance.timeOrigin + performance.now();
-/** Epoch ms of this worker's start, for the lab's ledger; the first frame dispatched carries them: docs/client/evidence/view-worker-start.md §The view worker's start, timed. */
+/** Epoch ms of this worker's start, for the lab's ledger; the telemetry reply carries them: docs/client/evidence/view-worker-start.md §The view worker's start, timed. */
 const boot = { downloaderEvaluated: now() };
-let bootCarried = false;
 /** The page, or the view worker over the port the page links it to: docs/client/evidence/frame-store-owner.md §3, *Built*. */
 let consumer = null;
 const toConsumer = (m, transfer = []) => (consumer ?? globalThis).postMessage(m, transfer);
@@ -57,17 +56,14 @@ let owedSince = 0;
 let quietMs = 0;
 /** ms a dial may take, doubled by each dial it ends: the browser holds dials back after failed ones. docs/ARCHITECTURE.md §Re-dial and re-issue */
 let dialMs = 0;
-/** Envelope bytes the live session has delivered, and the dial of its replacement once one is under way. */
-let sessionBytes = 0;
 /** When the last frame's bytes, any frame's, were all here: a frame's wire time starts at its ask or there, the later. */
 let lastByteAt = 0;
+/** The dial of the live session's replacement once one is under way. */
 let recycling = null;
 /** Set by `close`: a dial that opens after it is closed, not adopted. */
 let closed = false;
 
 const decoders = [];
-/** Lab flag `startOnNeed`: the decoder coming up. */
-let growing = null;
 /** index → { state, priority, stamps, bytes, decoder, attempts }. State: wire | reading | queued | decoding, the last until the page acknowledges it. */
 const records = new Map();
 const queue = { ask: [], fill: [] };
@@ -208,22 +204,7 @@ function pump() {
       dispatch(d, index, rec);
     }
   }
-  grow();
   serveKept();
-}
-
-/** Lab flag `startOnNeed`: one decoder at the start, and frames still queued after a dispatch add one, up to `cfg.decoders`. docs/ARCHITECTURE.md §How many */
-function grow() {
-  if (!cfg.startOnNeed || growing || queue.ask.length + queue.fill.length === 0 || decoders.length >= cfg.decoders) return;
-  const d = spawn();
-  growing = d;
-  d.up.then(() => {
-    // A decoder that failed to come up blocks further growth: the next would fail the same way.
-    if (d.lost) return;
-    growing = null;
-    decoders.push(d);
-    pump();
-  });
 }
 
 function dispatch(d, index, rec) {
@@ -231,8 +212,6 @@ function dispatch(d, index, rec) {
   rec.decoder = d;
   rec.stamps.dispatched = now();
   rec.stamps.decoder = d.id;
-  if (!bootCarried) rec.stamps.boot = { ...boot };
-  bootCarried = true;
   d.outstanding += 1;
   if (d.outstanding === 1) arm(d);
   d.next = index + 1;
@@ -281,12 +260,10 @@ function arrived(index, frame) {
   boot.firstIn ??= now();
   redials = 0;
   wanted.delete(index);
-  sessionBytes += frame.bytes.length + 8;
   arrivals.bytes += frame.bytes.length;
   arrivals.frames += 1;
   const since = lastByteAt;
   lastByteAt = now();
-  if (cfg.recycleAtBytes && sessionBytes >= 0.75 * cfg.recycleAtBytes) startRecycle();
   if (!cfg.levels) landed(index, frame, since);
   else layered(index, frame, since);
   watch();
@@ -328,7 +305,6 @@ function landed(index, frame, since) {
   if (rec.priority === "ask") forgetEnded();
   rec.stamps.lastByte = lastByteAt;
   rec.stamps.wireMs = lastByteAt - Math.max(rec.stamps.ask, since);
-  rec.stamps.mediaReads = session?.stats().mediaReads;
   inHand(index, rec, frame.bytes);
 }
 
@@ -667,8 +643,19 @@ function lost(proved, { idle = false } = {}) {
   if (!proved && !session.stats().closed) return false;
   // A silent session the network did not move is what Safari's stalled WebTransport looks like: the page finishes on the WebSocket.
   if (proved && !idle && !networkMoved && cfg.fallback && !overWebSocket) toConsumer({ kind: "carrier", overWebSocket: (overWebSocket = true) });
+  if (!idle) sessionEnded(session);
   resuming ??= resume(idle).finally(() => { resuming = null; });
   return true;
+}
+
+/** The page's record of a session's end: closed, with its code where the close carried one, or silent. docs/adr/telemetry-in-production.md §8, `breaks` */
+let endedSession = null;
+function sessionEnded(s) {
+  if (s === endedSession) return;
+  endedSession = s;
+  const closedBy = s.stats().closed;
+  const code = /\(code (\d+)\)/.exec(closedBy)?.[1];
+  toConsumer({ kind: "ended", cause: closedBy ? "closed" : "silent", code: code === undefined ? null : Number(code) });
 }
 
 const owedAsks = () =>
@@ -682,8 +669,7 @@ function retire() {
   session.close();
 }
 
-/** A session swapped for its replacement before a byte budget runs out, the replacement dialled
- *  while the old one still delivers. docs/ARCHITECTURE.md §Recycling before the stall */
+/** A session swapped for its replacement at a network change, the replacement dialled while the old one still delivers. */
 async function recycle() {
   const ep = epoch;
   const next = await openSession(null).catch(() => null);
@@ -923,7 +909,7 @@ async function start(m) {
   for (const [k, v] of Object.entries(m.config ?? {})) if (v !== undefined) cfg[k] = v;
   // Awaited before the first want and the dial, so a reopen's opening run asks nothing kept. cache-plan.md §11.6 item 3
   opened = cfg.cache ? openCache(cfg.cache, { quiet }).catch(() => null) : null;
-  const count = !cfg.decode ? 0 : cfg.startOnNeed ? Math.min(1, cfg.decoders) : cfg.decoders;
+  const count = cfg.decode ? cfg.decoders : 0;
   for (let i = 0; i < count; i++) decoders.push(spawn());
   const ready = decoders.map((d) => d.up);
   if (cfg.survival && cfg.survival !== true) Object.assign(deadlines, cfg.survival);
@@ -934,7 +920,7 @@ async function start(m) {
   if (cache) toConsumer({ kind: "kept", indices: cache.kept() });
   // The decoders come up without the session URL, which arrives in `dial`; `decodersUp` gates
   // dispatch alone — docs/ARCHITECTURE.md §The downloader.
-  if (cfg.want) setWant(cfg.want, cfg.decodeFirst);
+  if (cfg.want) setWant(cfg.want);
   if (cfg.decode) await Promise.all(ready);
   boot.decodersReady = now();
   decodersUp = true;
@@ -966,7 +952,6 @@ async function openSession(opening) {
   // The ring is sized by what can be between the wire and a decoder. docs/decode/README.md §The wire buffer ring
   const options = { wireBuffers: cfg.decoders * cfg.perDecoder + 2 };
   if (cfg.survival) options.dialMs = dialMs;
-  if (cfg.readMin) options.readMin = cfg.readMin;
   if (opening) options.fill = opening;
   if (dial.wsUrl) options.wsUrl = dial.wsUrl;
   boot.dial ??= now();
@@ -1046,7 +1031,6 @@ async function remember(host, failed) {
 function adopt(next) {
   session = next;
   dialMs = deadlines.dialMs;
-  sessionBytes = 0;
   owedSince = performance.now();
   // A fill riding the dial goes on the wire with it, so its silence is watched from here.
   watch();
@@ -1086,6 +1070,7 @@ async function firstDial() {
 async function live() {
   await resuming;
   if (session && !session.stats().closed) return session;
+  if (session) sessionEnded(session);
   try {
     await connect();
   } catch (e) {
@@ -1136,7 +1121,7 @@ async function command(e) {
       return void serveWant();
     }
     if (m.kind === "check") return void watch();
-    if (m.kind === "telemetry") return void toConsumer({ kind: "telemetry", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals }, resumedAt: [...resumedAt], recycledAt: [...recycledAt] });
+    if (m.kind === "telemetry") return void toConsumer({ kind: "telemetry", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals, owed: [...records.values()].filter((r) => r.state === "wire").length }, mediaReads: session?.stats().mediaReads ?? null, boot: { ...boot }, resumedAt: [...resumedAt], recycledAt: [...recycledAt] });
     // A decoded frame is forgotten only once the page has it, unless decoded again as its group's reference. docs/ARCHITECTURE.md §The downloader
     if (m.kind === "ack") return void (isReference(m.index) || records.delete(m.index));
     if (m.kind === "undelivered") {

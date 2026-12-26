@@ -75,7 +75,7 @@ PATHS=(/ /client/viewer/index.html /client/viewer/viewer.js /client/transport/do
        "/?series=several-a" /client/viewer/list.js /series/index.json /series/several-a/metadata /wt/several_b/dev-transport.json /series/nope/metadata-404)
 # What the image must not answer: the dev server's lab routes, the checkout, the studies themselves.
 HIDDEN=(/harness/ /lab/order.mjs /lab/viewer/levers.js /fixtures/us_cine_smoke/metadata.json /server/dev-cert/key.pem /deploy/compose.yml
-        "/studies/$SERIES.sbnd" /wt/ /client/contract/run.mjs /client/paint/check.html /client/paint/painter.js
+        "/studies/$SERIES.sbnd" /wt/ /client/contract/run.mjs /client/paint/check.html /lab/painter/painter.js
         /client/viewer/check.mjs /client/telemetry/tap.ts /client/transport/ts/session.ts /client/decode/av1.test.mjs
         /client/decode/wasm/build/build.sh /client/transport/wasm/src/session.rs /client/transport/wasm/Cargo.toml
         /client/transport/wasm/build.sh /client/transport/wasm/pkg/package.json /client/README.md
@@ -118,6 +118,8 @@ else cert_chain "$ROOT/server/dev-cert/cert.pem" 0 || fail=1; fi
 probe() {  # port path -> "status|coop|coep|corp|ctype|cache-control|sha"
   local url="http://127.0.0.1:$1$2"
   local h; h=$(curl -sS -D- -o /tmp/body.$$ "$url" 2>/dev/null)
+  # The image's entrypoint adds the transport's hint to the viewer's page, asserted below.
+  case $2 in / | /client/viewer/index.html | "/?series="*) sed -i '/^<link rel="dns-prefetch"/d' /tmp/body.$$ ;; esac
   local get; get() { printf '%s' "$h" | grep -i "^$1:" | head -1 | tr -d '\r' | cut -d' ' -f2-; }
   printf '%s|%s|%s|%s|%s|%s|%s' \
     "$(printf '%s' "$h" | head -1 | awk '{print $2}')" \
@@ -162,6 +164,15 @@ for p in /client/viewer/viewer.js /client/decode/wasm/built/openjph/openjph.wasm
   else printf '  MISS %-38s gzip, got "%s"\n' "$p" "$enc"; fail=1; fi
 done
 [ $large -eq 1 ] || printf '  skip %-38s under 1 KiB, sent as it is\n' "/series/metadata gzip"
+if [ "$LOCAL" -eq 1 ]; then printf '  skip %-38s the image renders them\n' "dns-prefetch to the server"
+else
+  got=$(curl -s "http://127.0.0.1:$NG_PORT/?series=several-a" | grep -A2 '</title>' | grep -F dns-prefetch | tr '\n' ' ')
+  case $got in
+    '<link rel="dns-prefetch" href="https://127.0.0.1:4433"> ')
+      printf '  ok   %-38s after the title\n' "dns-prefetch to the server" ;;
+    *) printf '  MISS %-38s got "%s"\n' "dns-prefetch to the server" "$got"; fail=1 ;;
+  esac
+fi
 # The policy on the page and on a worker's script, naming the one server; the dev host's page differs in connect-src alone.
 csp() { curl -sS -o /dev/null -D- "http://127.0.0.1:$1$2" | grep -i '^content-security-policy:' | tr -d '\r' | cut -d' ' -f2-; }
 for p in / /client/transport/downloader.js; do

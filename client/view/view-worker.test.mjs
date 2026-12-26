@@ -84,10 +84,8 @@ test("the cine's paints are kept only for a lab that asked", async () => {
     send({ kind: "check", id: ++id, phase: "take", args: { frame: { frameIndex: 0, info } } });
     await settle(20);
     const painted = globalThis.painter.paints.length;
-    send({ kind: "play", fps: 50, t0: 1000, source: "posted" });
-    await settle(10);
-    send({ kind: "tick", t: 1000 });
-    await settle(20);
+    send({ kind: "play", fps: 1, t0: performance.timeOrigin + performance.now() });
+    await settle(30);
     send({ kind: "pause" });
     assert.ok(globalThis.painter.paints.length > painted, "the cine painted frame 0");
     return (await call("cine")).length;
@@ -144,6 +142,25 @@ test("a restored context repaints the current frame, uploaded anew", async () =>
   assert.equal(paints.length, before + 1);
   assert.equal(paints.at(-1).frame.width, 3);
   assert.equal(paints.at(-1).same, false);
+});
+
+/**
+ * A series with an optimal-quality pair asks its exact frames on the view's one session: a drop ends it, and the page
+ * hears one break.
+ */
+test("a pair's exact series on the view's session: one drop gives one break", async () => {
+  const { port1, port2 } = new MessageChannel();
+  onmessage({ data: { kind: "connect", id: ++id, port: port1, issuedAt: now(), sent: [] } });
+  await settle(10);
+  port2.postMessage({ kind: "started" });
+  await settle(20);
+  onmessage({ data: { kind: "exactOnView", id: ++id, exact: { from: 3, digests: [] } } });
+  await settle(10);
+  const before = posted.filter((m) => m.type === "ended").length;
+  port2.postMessage({ kind: "ended", cause: "closed", code: null });
+  await settle(20);
+  port2.close();
+  assert.equal(posted.filter((m) => m.type === "ended").length - before, 1);
 });
 
 let failed = 0;

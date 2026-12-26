@@ -57,8 +57,7 @@ function proxyWriter(writer: WritableStreamDefaultWriter<Uint8Array>) {
 
 type Readable = { read(...args: never[]): Promise<ReadableStreamReadResult<ArrayBufferView>> };
 
-/** `read` called with the reader's own arguments — a BYOB read needs its view and `{min}` — and
- *  every byte it returns handed to `onBytes`. */
+/** `read` called with the reader's own arguments, and every byte it returns handed to `onBytes`. */
 function proxyRead<R extends Readable>(reader: R, onBytes: (bytes: Uint8Array) => void): R {
   const base = bindGet(reader);
   return new Proxy(reader, {

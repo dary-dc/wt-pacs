@@ -90,7 +90,9 @@ by frames held ahead (*theory*: no row has a switch under the product's window);
 what exists: the reader's longest wait across a switch, against the client design's "100 ms where a response stops
 feeling instant". *For "the connection migrates"*: it is checkable without a reader model; it saves a half-received
 frame's resend, the one state where migration beats a re-dial by more than its cost (*MC* §3); and it keeps a fill's
-congestion window on a port-only rebinding (*NC* §2). Neither needs server state: "Nothing in either client needs its
+congestion window on a port-only rebinding (*NC* §2; *corrected 2026-12-24*: so does every QUIC client by passive
+migration, the browser's WebTransport included, and the server keeps an IPv4 client's window there since 2026-12-21,
+[`../../transport/evidence/port-only-change.md`](../../transport/evidence/port-only-change.md): not migration's own gain). Neither needs server state: "Nothing in either client needs its
 connection to survive a network change" (the design's §Rules).
 
 **What would decide it** (*theory*): the reader's longest wait across a Wi-Fi-lost switch with the product's viewer,

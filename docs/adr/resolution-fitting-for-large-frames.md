@@ -91,7 +91,9 @@ smaller image).
 in the current integration target; the constraint and the two routes around it are recorded outside
 this repo. Every row below rung 0 in §2 is what we would get, **not what we have.**
 
-Today everything ships at rung 0.
+Today everything ships at rung 0. (*Corrected 2026-12-23*: the resolution preview, an HTJ2K level never smaller than the
+screen, was decided 2026-12-01 and is built as the client's `level` delivery, [`../client/design.md`](../client/design.md)
+*Decided*; whether the block above still holds for the target it names is not read here.)
 
 ---
 

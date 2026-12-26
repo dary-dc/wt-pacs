@@ -1,0 +1,16 @@
+{"t": 1798155160.5, "procs": []}
+{"t": 1798155164.923, "procs": [{"name": "net.wtpacs.composeapp", "pid": 8500, "pss_kb": 287880, "ticks": 640}]}
+{"t": 1798155168.774, "procs": [{"name": "net.wtpacs.composeapp", "pid": 8500, "pss_kb": 490939, "ticks": 853}]}
+{"t": 1798155172.958, "procs": [{"name": "net.wtpacs.composeapp", "pid": 8500, "pss_kb": 708259, "ticks": 1090}]}
+{"t": 1798155177.003, "procs": [{"name": "net.wtpacs.composeapp", "pid": 8500, "pss_kb": 947586, "ticks": 1318}]}
+{"t": 1798155180.794, "procs": [{"name": "net.wtpacs.composeapp", "pid": 8500, "pss_kb": 1185652, "ticks": 1518}]}
+{"t": 1798155185.177, "procs": [{"name": "net.wtpacs.composeapp", "pid": 8500, "pss_kb": 1399197, "ticks": 1776}]}
+{"t": 1798155187.108, "procs": [{"name": "net.wtpacs.composeapp", "pid": 8500, "pss_kb": 1559258, "ticks": 1823}]}
+{"t": 1798155188.619, "procs": [{"name": "net.wtpacs.composeapp", "pid": 8500, "pss_kb": 1555538, "ticks": 1823}]}
+{"t": 1798155190.607, "procs": [{"name": "net.wtpacs.composeapp", "pid": 8500, "pss_kb": 1555506, "ticks": 1823}]}
+{"t": 1798155192.647, "procs": [{"name": "net.wtpacs.composeapp", "pid": 8500, "pss_kb": 1555506, "ticks": 1823}]}
+{"t": 1798155194.611, "procs": [{"name": "net.wtpacs.composeapp", "pid": 8500, "pss_kb": 1555506, "ticks": 1823}]}
+{"t": 1798155196.635, "procs": [{"name": "net.wtpacs.composeapp", "pid": 8500, "pss_kb": 1555506, "ticks": 1823}]}
+{"t": 1798155198.624, "procs": [{"name": "net.wtpacs.composeapp", "pid": 8500, "pss_kb": 1555506, "ticks": 1823}]}
+{"t": 1798155200.627, "procs": [{"name": "net.wtpacs.composeapp", "pid": 8500, "pss_kb": 1555506, "ticks": 1824}]}
+{"t": 1798155202.592, "procs": [{"name": "net.wtpacs.composeapp", "pid": 8500, "pss_kb": 1551926, "ticks": 1824}]}

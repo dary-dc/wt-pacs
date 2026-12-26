@@ -1,0 +1,544 @@
+{
+ "github.com/quinn-rs/quinn": {
+  "license": "Apache-2.0",
+  "stars": 5382,
+  "open_issues": 250,
+  "scorecard_date": "2026-08-24T00:00:00Z",
+  "overall": 5.8,
+  "Maintained": [
+   10,
+   "30 commit(s) and 22 issue activity found in the last 90 days -- score normalized to 10"
+  ],
+  "Contributors": null,
+  "Vulnerabilities": null,
+  "Security-Policy": [
+   0,
+   "security policy file not detected"
+  ],
+  "Code-Review": [
+   9,
+   "Found 13/14 approved changesets -- score normalized to 9"
+  ],
+  "Fuzzing": [
+   10,
+   "project is fuzzed"
+  ]
+ },
+ "github.com/rustls/rustls": {
+  "license": "non-standard",
+  "stars": 8005,
+  "open_issues": 84,
+  "scorecard_date": null,
+  "overall": null,
+  "Maintained": null,
+  "Contributors": null,
+  "Vulnerabilities": null,
+  "Security-Policy": null,
+  "Code-Review": null,
+  "Fuzzing": null
+ },
+ "github.com/briansmith/ring": {
+  "license": "non-standard",
+  "stars": 4216,
+  "open_issues": 68,
+  "scorecard_date": "2026-08-24T00:00:00Z",
+  "overall": 7,
+  "Maintained": [
+   10,
+   "20 commit(s) and 3 issue activity found in the last 90 days -- score normalized to 10"
+  ],
+  "Contributors": null,
+  "Vulnerabilities": null,
+  "Security-Policy": [
+   9,
+   "security policy file detected"
+  ],
+  "Code-Review": [
+   1,
+   "Found 2/18 approved changesets -- score normalized to 1"
+  ],
+  "Fuzzing": [
+   0,
+   "project is not fuzzed"
+  ]
+ },
+ "github.com/biagiofesta/wtransport": {
+  "license": "Apache-2.0",
+  "stars": 730,
+  "open_issues": 49,
+  "scorecard_date": null,
+  "overall": null,
+  "Maintained": null,
+  "Contributors": null,
+  "Vulnerabilities": null,
+  "Security-Policy": null,
+  "Code-Review": null,
+  "Fuzzing": null
+ },
+ "github.com/gfx-rs/wgpu": {
+  "license": "Apache-2.0",
+  "stars": 18900,
+  "open_issues": 1532,
+  "scorecard_date": "2026-08-24T00:00:00Z",
+  "overall": 6.9,
+  "Maintained": [
+   10,
+   "30 commit(s) and 19 issue activity found in the last 90 days -- score normalized to 10"
+  ],
+  "Contributors": null,
+  "Vulnerabilities": null,
+  "Security-Policy": [
+   10,
+   "security policy file detected"
+  ],
+  "Code-Review": [
+   10,
+   "all changesets reviewed"
+  ],
+  "Fuzzing": [
+   10,
+   "project is fuzzed"
+  ]
+ },
+ "github.com/rust-windowing/winit": {
+  "license": "Apache-2.0",
+  "stars": 6346,
+  "open_issues": 800,
+  "scorecard_date": "2026-08-24T00:00:00Z",
+  "overall": 5.2,
+  "Maintained": [
+   10,
+   "30 commit(s) and 2 issue activity found in the last 90 days -- score normalized to 10"
+  ],
+  "Contributors": null,
+  "Vulnerabilities": null,
+  "Security-Policy": [
+   0,
+   "security policy file not detected"
+  ],
+  "Code-Review": [
+   9,
+   "Found 22/24 approved changesets -- score normalized to 9"
+  ],
+  "Fuzzing": [
+   0,
+   "project is not fuzzed"
+  ]
+ },
+ "github.com/mozilla/uniffi-rs": {
+  "license": "non-standard",
+  "stars": 5257,
+  "open_issues": 323,
+  "scorecard_date": "2026-08-24T00:00:00Z",
+  "overall": 5.1,
+  "Maintained": [
+   10,
+   "30 commit(s) and 8 issue activity found in the last 90 days -- score normalized to 10"
+  ],
+  "Contributors": null,
+  "Vulnerabilities": null,
+  "Security-Policy": [
+   0,
+   "security policy file not detected"
+  ],
+  "Code-Review": [
+   10,
+   "all changesets reviewed"
+  ],
+  "Fuzzing": [
+   0,
+   "project is not fuzzed"
+  ]
+ },
+ "github.com/jni-rs/jni-rs": {
+  "license": "Apache-2.0",
+  "stars": 1616,
+  "open_issues": 58,
+  "scorecard_date": "2026-08-24T00:00:00Z",
+  "overall": 3.5,
+  "Maintained": [
+   3,
+   "2 commit(s) and 2 issue activity found in the last 90 days -- score normalized to 3"
+  ],
+  "Contributors": null,
+  "Vulnerabilities": null,
+  "Security-Policy": [
+   0,
+   "security policy file not detected"
+  ],
+  "Code-Review": [
+   1,
+   "Found 5/28 approved changesets -- score normalized to 1"
+  ],
+  "Fuzzing": [
+   0,
+   "project is not fuzzed"
+  ]
+ },
+ "github.com/tokio-rs/tokio": {
+  "license": "MIT",
+  "stars": 34119,
+  "open_issues": 457,
+  "scorecard_date": "2026-08-24T00:00:00Z",
+  "overall": 6.9,
+  "Maintained": [
+   10,
+   "30 commit(s) and 11 issue activity found in the last 90 days -- score normalized to 10"
+  ],
+  "Contributors": null,
+  "Vulnerabilities": null,
+  "Security-Policy": [
+   10,
+   "security policy file detected"
+  ],
+  "Code-Review": [
+   10,
+   "all changesets reviewed"
+  ],
+  "Fuzzing": [
+   10,
+   "project is fuzzed"
+  ]
+ },
+ "github.com/slint-ui/slint": {
+  "license": "non-standard",
+  "stars": 24991,
+  "open_issues": 827,
+  "scorecard_date": null,
+  "overall": null,
+  "Maintained": null,
+  "Contributors": null,
+  "Vulnerabilities": null,
+  "Security-Policy": null,
+  "Code-Review": null,
+  "Fuzzing": null
+ },
+ "github.com/emilk/egui": {
+  "license": "Apache-2.0",
+  "stars": 32982,
+  "open_issues": 1314,
+  "scorecard_date": "2026-08-24T00:00:00Z",
+  "overall": 4.5,
+  "Maintained": [
+   10,
+   "30 commit(s) and 4 issue activity found in the last 90 days -- score normalized to 10"
+  ],
+  "Contributors": null,
+  "Vulnerabilities": null,
+  "Security-Policy": [
+   0,
+   "security policy file not detected"
+  ],
+  "Code-Review": [
+   7,
+   "Found 21/30 approved changesets -- score normalized to 7"
+  ],
+  "Fuzzing": [
+   0,
+   "project is not fuzzed"
+  ]
+ },
+ "github.com/react/react-native": {
+  "license": "MIT",
+  "stars": 127114,
+  "open_issues": 1646,
+  "scorecard_date": null,
+  "overall": null,
+  "Maintained": null,
+  "Contributors": null,
+  "Vulnerabilities": null,
+  "Security-Policy": null,
+  "Code-Review": null,
+  "Fuzzing": null
+ },
+ "github.com/facebook/react-native": {
+  "license": "MIT",
+  "stars": 127214,
+  "open_issues": 1740,
+  "scorecard_date": "2026-08-24T00:00:00Z",
+  "overall": 4.4,
+  "Maintained": [
+   10,
+   "30 commit(s) and 15 issue activity found in the last 90 days -- score normalized to 10"
+  ],
+  "Contributors": null,
+  "Vulnerabilities": null,
+  "Security-Policy": [
+   0,
+   "security policy file not detected"
+  ],
+  "Code-Review": [
+   10,
+   "all changesets reviewed"
+  ],
+  "Fuzzing": [
+   0,
+   "project is not fuzzed"
+  ]
+ },
+ "github.com/facebook/hermes": {
+  "license": "MIT",
+  "stars": 11498,
+  "open_issues": 327,
+  "scorecard_date": "2026-08-24T00:00:00Z",
+  "overall": 5.5,
+  "Maintained": [
+   10,
+   "30 commit(s) and 0 issue activity found in the last 90 days -- score normalized to 10"
+  ],
+  "Contributors": null,
+  "Vulnerabilities": null,
+  "Security-Policy": [
+   9,
+   "security policy file detected"
+  ],
+  "Code-Review": [
+   10,
+   "all changesets reviewed"
+  ],
+  "Fuzzing": [
+   10,
+   "project is fuzzed"
+  ]
+ },
+ "github.com/jhugman/uniffi-bindgen-react-native": {
+  "license": "non-standard",
+  "stars": 582,
+  "open_issues": 72,
+  "scorecard_date": null,
+  "overall": null,
+  "Maintained": null,
+  "Contributors": null,
+  "Vulnerabilities": null,
+  "Security-Policy": null,
+  "Code-Review": null,
+  "Fuzzing": null
+ },
+ "github.com/margelo/nitro": {
+  "license": "MIT",
+  "stars": 2030,
+  "open_issues": 261,
+  "scorecard_date": null,
+  "overall": null,
+  "Maintained": null,
+  "Contributors": null,
+  "Vulnerabilities": null,
+  "Security-Policy": null,
+  "Code-Review": null,
+  "Fuzzing": null
+ },
+ "github.com/expo/expo": {
+  "license": "MIT",
+  "stars": 54248,
+  "open_issues": 1023,
+  "scorecard_date": "2026-08-24T00:00:00Z",
+  "overall": 5.2,
+  "Maintained": [
+   10,
+   "30 commit(s) and 21 issue activity found in the last 90 days -- score normalized to 10"
+  ],
+  "Contributors": null,
+  "Vulnerabilities": null,
+  "Security-Policy": [
+   4,
+   "security policy file detected"
+  ],
+  "Code-Review": [
+   9,
+   "Found 29/30 approved changesets -- score normalized to 9"
+  ],
+  "Fuzzing": [
+   0,
+   "project is not fuzzed"
+  ]
+ },
+ "github.com/flutter/flutter": {
+  "license": "BSD-3-Clause",
+  "stars": 181749,
+  "open_issues": 13771,
+  "scorecard_date": "2026-08-24T00:00:00Z",
+  "overall": 7.1,
+  "Maintained": [
+   10,
+   "30 commit(s) and 7 issue activity found in the last 90 days -- score normalized to 10"
+  ],
+  "Contributors": null,
+  "Vulnerabilities": null,
+  "Security-Policy": [
+   10,
+   "security policy file detected"
+  ],
+  "Code-Review": [
+   10,
+   "all changesets reviewed"
+  ],
+  "Fuzzing": [
+   0,
+   "project is not fuzzed"
+  ]
+ },
+ "github.com/jetbrains/compose-multiplatform": {
+  "license": "Apache-2.0",
+  "stars": 19543,
+  "open_issues": 27,
+  "scorecard_date": null,
+  "overall": null,
+  "Maintained": null,
+  "Contributors": null,
+  "Vulnerabilities": null,
+  "Security-Policy": null,
+  "Code-Review": null,
+  "Fuzzing": null
+ },
+ "github.com/dotnet/maui": {
+  "license": "MIT",
+  "stars": 23329,
+  "open_issues": 1129,
+  "scorecard_date": "2026-08-24T00:00:00Z",
+  "overall": 4.9,
+  "Maintained": [
+   10,
+   "30 commit(s) and 6 issue activity found in the last 90 days -- score normalized to 10"
+  ],
+  "Contributors": null,
+  "Vulnerabilities": null,
+  "Security-Policy": [
+   10,
+   "security policy file detected"
+  ],
+  "Code-Review": [
+   9,
+   "Found 22/23 approved changesets -- score normalized to 9"
+  ],
+  "Fuzzing": [
+   0,
+   "project is not fuzzed"
+  ]
+ },
+ "github.com/WebKit/WebKit": {
+  "license": "",
+  "stars": 10472,
+  "open_issues": 3640,
+  "scorecard_date": "2026-08-24T00:00:00Z",
+  "overall": 6,
+  "Maintained": [
+   10,
+   "30 commit(s) and 0 issue activity found in the last 90 days -- score normalized to 10"
+  ],
+  "Contributors": null,
+  "Vulnerabilities": null,
+  "Security-Policy": [
+   0,
+   "security policy file not detected"
+  ],
+  "Code-Review": [
+   10,
+   "all changesets reviewed"
+  ],
+  "Fuzzing": [
+   10,
+   "project is fuzzed"
+  ]
+ },
+ "github.com/aous72/OpenJPH": {
+  "license": "non-standard",
+  "stars": 302,
+  "open_issues": 56,
+  "scorecard_date": null,
+  "overall": null,
+  "Maintained": null,
+  "Contributors": null,
+  "Vulnerabilities": null,
+  "Security-Policy": null,
+  "Code-Review": null,
+  "Fuzzing": null
+ },
+ "github.com/Cyan4973/xxHash": {
+  "license": "non-standard",
+  "stars": 11494,
+  "open_issues": 17,
+  "scorecard_date": "2026-08-24T00:00:00Z",
+  "overall": 6.3,
+  "Maintained": [
+   5,
+   "4 commit(s) and 2 issue activity found in the last 90 days -- score normalized to 5"
+  ],
+  "Contributors": null,
+  "Vulnerabilities": null,
+  "Security-Policy": [
+   10,
+   "security policy file detected"
+  ],
+  "Code-Review": [
+   8,
+   "Found 4/5 approved changesets -- score normalized to 8"
+  ],
+  "Fuzzing": [
+   10,
+   "project is fuzzed"
+  ]
+ },
+ "github.com/videolan/dav1d": {
+  "license": "non-standard",
+  "stars": 847,
+  "open_issues": 0,
+  "scorecard_date": null,
+  "overall": null,
+  "Maintained": null,
+  "Contributors": null,
+  "Vulnerabilities": null,
+  "Security-Policy": null,
+  "Code-Review": null,
+  "Fuzzing": null
+ },
+ "github.com/java-native-access/jna": {
+  "license": "non-standard",
+  "stars": 8952,
+  "open_issues": 121,
+  "scorecard_date": "2026-08-24T00:00:00Z",
+  "overall": 4.4,
+  "Maintained": [
+   10,
+   "15 commit(s) and 1 issue activity found in the last 90 days -- score normalized to 10"
+  ],
+  "Contributors": null,
+  "Vulnerabilities": null,
+  "Security-Policy": [
+   0,
+   "security policy file not detected"
+  ],
+  "Code-Review": [
+   6,
+   "Found 10/15 approved changesets -- score normalized to 6"
+  ],
+  "Fuzzing": [
+   0,
+   "project is not fuzzed"
+  ]
+ },
+ "github.com/dart-lang/native": {
+  "license": "BSD-3-Clause",
+  "stars": 280,
+  "open_issues": 633,
+  "scorecard_date": "2026-08-24T00:00:00Z",
+  "overall": 6.5,
+  "Maintained": [
+   10,
+   "30 commit(s) and 12 issue activity found in the last 90 days -- score normalized to 10"
+  ],
+  "Contributors": null,
+  "Vulnerabilities": null,
+  "Security-Policy": [
+   10,
+   "security policy file detected"
+  ],
+  "Code-Review": [
+   10,
+   "all changesets reviewed"
+  ],
+  "Fuzzing": [
+   0,
+   "project is not fuzzed"
+  ]
+ }
+}

@@ -28,7 +28,7 @@ export class View {
   }
 
   /**
-   * `emit(type, event)` hears renderer, progress, shown, withheld `{i, reason}` and failed `{scope: frame | series | cache | worker, reason}`.
+   * `emit(type, event)` hears renderer, progress, shown, withheld `{i, reason}`, ended `{cause, code}` and failed `{scope: frame | series | cache | worker, reason}`.
    * `lab`, none in the product: lab/viewer/levers.js names its fields. `booted`, from `View.boot()`.
    */
   constructor(booted, canvas, { meta, decode, keepMs, size, emit, lab = {} }) {
@@ -73,7 +73,6 @@ export class View {
     return { downloader, port: port2, sent: firstWant ?? [], unstarted: unstarted.promise };
   }
 
-  /** `View.dial`, then `join`. */
   connect(url, certHash, opts, issuedAt, dialled) {
     if (dialled !== undefined) return Promise.reject(new Error("View.connect dials its own downloader: one already dialled is joined with view.join(dialled, issuedAt)"));
     return this.join(View.dial(url, certHash, opts), issuedAt);
@@ -143,10 +142,6 @@ export class View {
     return this.#call("repaint");
   }
 
-  valueAt(x, y) {
-    return this.#call("valueAt", { x, y });
-  }
-
   ledger(lab) {
     return this.#call("ledger", lab);
   }
@@ -159,17 +154,10 @@ export class View {
     return this.#call("strip");
   }
 
-  /**
-   * Cine on the view worker's own timer, the next frame due one period from now; a lab names its frame 0's time `t0`
-   * and `posted` for the ticks it sends: client/view/clock.js.
-   */
-  play(fps, t0 = now() - this.current * (1000 / fps), source = "timeout") {
+  /** Cine on the view worker's own timer, the next frame due one period from now; a lab names its frame 0's time `t0`. */
+  play(fps, t0 = now() - this.current * (1000 / fps)) {
     this.#playing = true;
-    this.#worker.postMessage({ kind: "play", fps, t0, source });
-  }
-
-  tick(t, vsync) {
-    this.#worker.postMessage({ kind: "tick", t, vsync });
+    this.#worker.postMessage({ kind: "play", fps, t0 });
   }
 
   pause() {

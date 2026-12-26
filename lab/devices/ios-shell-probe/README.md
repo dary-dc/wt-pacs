@@ -1,7 +1,7 @@
 # iOS shell probe
 
 The smallest WKWebView app that runs the iOS checks of [`docs/native/evidence/ios-shell.md`](../../../docs/native/evidence/ios-shell.md)
-on a simulator: the page on the app's own scheme (`probe://app/`, isolated under `/iso/`) or over https, an in-app
+on a simulator: the page on the app's own scheme (`probe://app/`, isolated under `/iso/`; the same handler answers `tauri://` and `capacitor://`, and `--fullscreen 1` sets `isElementFullscreenEnabled`) or over https, an in-app
 WebSocket echo on `127.0.0.1`, and a scheme response the page must read piece by piece.
 
 ```bash

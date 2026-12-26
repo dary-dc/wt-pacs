@@ -8,7 +8,7 @@ Rewritten in place when a result or a decision moves it, never appended to (`CLA
 ## What it is
 
 ```
-page (UI only) ── show(i) · exact · setDisplay · play · pause · valueAt ──►  view worker
+page (UI only) ── show(i) · exact · setDisplay · play · pause ──►  view worker
                ◄── shown {i, exact, quality} · progress · withheld · waiting · failed {scope, reason} ──
                                                                  ├ controller    what to want, in what order; the cine's timer
                                                                  ├ frame store   memory → downloader
@@ -35,8 +35,8 @@ Built: one view, the view worker (the page view removed 2026-12-02, its last com
 pairing, WebCodecs first for AV1 with dav1d-WASM after a refusal, the label and the exact frame on request. The cache
 of coded frames, in the downloader, on by default (2026-12-01). Pixels cross in a transferred `ArrayBuffer` by default
 since 2026-12-03 (`pixels: "shared"` is the lab's old arm, [`evidence/navigation-memory.md`](evidence/navigation-memory.md) §7).
-The cine runs on the view worker's own timer (`client/view/clock.js`, source `timeout`); the other tick sources
-are a lab's only: the page's posted ticks. `raf`, `channel` and `wait` were deleted 2026-12-22, unrun since 2026-11-19 (last at `b1c7a996f`). Not built: M5's ring of frame slots, proposed for the owner and in no setting of the client; its status:
+The cine runs on the view worker's own timer (`client/view/clock.js`), its one tick source: `raf`, `channel` and `wait`
+were deleted 2026-12-22, unrun since 2026-11-19 (last at `b1c7a996f`), and the page's posted ticks 2026-12-25. Not built: M5's ring of frame slots, proposed for the owner and in no setting of the client; its status:
 [`evidence/speed-of-the-assembled-design.md`](evidence/speed-of-the-assembled-design.md). Native has the same modules
 on threads ([`../native/README.md`](../native/README.md) §Built). The page's code: [`../../client/README.md`](../../client/README.md).
 
@@ -72,6 +72,7 @@ they start with `../`.
 | An OPFS cache for both web clients, no re-decoding (*superseded 2026-11-30*: re-decoding from local coded bytes is allowed for the cache, Amendment 1, "Yeah. At this point, we don't know which one is going to win") | 2026-10-10 | [`cache-in-opfs.md`](evidence/cache-in-opfs.md) |
 | The cache keeps coded bytes, in the downloader, OPFS by `createWritable` a file a frame, memory where refused, no eviction; decoded frames measured as an arm later | 2026-12-01 | [`cache-plan.md`](evidence/cache-plan.md) §11, built §11.15; its pass over the want only on need, §11.17, and no further than the decoders take, §11.18; the rest located, not cut, §11.19 |
 | The page stays in the pixel path unless a measured cost says otherwise; the checks stay on, the cache read's re-check included | 2026-10-11 | [`page-out-of-pixel-path.md`](evidence/page-out-of-pixel-path.md) §8 |
+| One media reader, the default: the BYOB `readMin` and the lab's `startOnNeed` removed, with their clauses and their lab arms | 2026-12-25 | [`../CLIENTS.md`](../CLIENTS.md) §Reading a frame whole; [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §How many |
 | The downloader re-asks the rest of a fill on the asked frame's head (`refill: "head"`); *the rule* | 2026-10-15 | [`re-asking-the-fill-after-an-ask.md`](evidence/re-asking-the-fill-after-an-ask.md) |
 | Two product clients, TS and WASM | 2026-10-16 | [`../CLIENTS.md`](../CLIENTS.md) |
 | The page names its client and transport in its HTML; a trusted deployment reads no transport file (not built here) | 2026-10-19 | `claude/page-without-transport-file:docs/CLIENTS.md` |
@@ -100,7 +101,7 @@ they start with `../`.
 | `cubic-restart` the default congestion controller; `bbr` and `bbr-bound` stay options; real-world runs decide (*superseded 2026-12-11*: `bbr` is the build's default, `cubic-restart` an option, [`../transport/design.md`](../transport/design.md) §Decided) | 2026-11-11 | [`../transport/transport-conclusions.md`](../transport/transport-conclusions.md) §1 |
 | Mobile on lossy wireless; no TCP for the fill unless proven; fill and on-demand latency optimized separately; resilience parked (*superseded 2026-12-20*: keeping the session across a network change is an open question since 2026-12-20, theory from sources and code only, nothing run, [`network-change.md`](../transport/evidence/network-change.md)) | 2026-11-11 | `claude/work-ledger:docs/queue-2026-11-10.md` |
 | Telemetry off by default (rate 0); the frame clock kept | 2026-11-11 | the same |
-| Telemetry is essential and built now, sampled; one implementation per job, so the phone's beacon becomes a switch over the load report | 2026-11-11 | [`what-a-load-report-sends.md`](evidence/what-a-load-report-sends.md) |
+| Telemetry is essential and built now, sampled (*superseded 2026-12-18*: not sampled, one switch, the reader's yes, [`../adr/telemetry-in-production.md`](../adr/telemetry-in-production.md) §7); one implementation per job, so the phone's beacon becomes a switch over the load report | 2026-11-11 | [`what-a-load-report-sends.md`](evidence/what-a-load-report-sends.md) |
 | The core design reaches `main`; then two weeks with no merges but those the owner names, one question a branch and a draft PR | 2026-11-11 | [`../lines/release.md`](../lines/release.md) |
 | One home per subject, `docs/<subject>/` (this file, the page, `evidence/`), and the product statement's framing | 2026-11-14 | `CLAUDE.md` §Docs; [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The product |
 | Exactness failures are a safety report, not telemetry: always on, never sampled, no pixels or patient data, the load report's endpoint and format; on a mismatch the second decode first, then the frame blocked, the reader told in that frame's view and the report sent at once. The sampled load report alone follows the rate | 2026-11-14 | [`../adr/exactness-in-production.md`](../adr/exactness-in-production.md) §4, §5, §8; [`where-a-frame-can-be-corrupted.md`](evidence/where-a-frame-can-be-corrupted.md) |
@@ -122,7 +123,7 @@ they start with `../`.
 | Three deliveries, each selectable from the URL: the AV1 view first with the exact frame on request (the default), the exact series only, and the resolution preview; which one serves best depends on the link and on the series' size against it, and large series are a main use case | 2026-12-01 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendments 2, 3 |
 | The resolution preview: an HTJ2K resolution level of the exact frame, shown first where the frame is about two times the screen or more, at the smallest level still at least the screen's size, so paint only scales down; no upscaled level; the rule itself stays evaluated | 2026-12-01 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendments 3, 4 |
 | A small series fills whole, a large one uses the scroll window; whether any use needs an ask during a fill is open | 2026-12-01 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 3 |
-| The WebSocket transport selectable from the URL, off by default; the deploy uses the host network; quinn's 12 000 B initial window stays and `bbr` an option, both later link work | 2026-12-01 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 2 |
+| The WebSocket transport selectable from the URL, off by default; the deploy uses the host network; quinn's 12 000 B initial window stays and `bbr` an option, both later link work (*superseded*: `bbr` the default since 2026-12-11; the WebSocket a fallback after a dial that never reached the server or a silent session since 2026-12-22, [`../transport/design.md`](../transport/design.md) §Decided) | 2026-12-01 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 2 |
 | 256 MiB of decoded frames a tab stays the line above which a read counts a cost; every memory difference is reported in full beside it | 2026-12-01 | the same |
 | One scroll window mechanism, the fill its case where the whole series fits the link's budget, whole groups asked; built behind a URL setting and made the default only if its pre-registered rule finds it better and stable | 2026-12-02 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 4; `claude/window-v0:docs/client/evidence/ask-model.md` §12 (design, not built) |
 | A slice asked lossless once is shown lossless from then on, for the rest of the series' viewing: no second press, no button back to the view | 2026-12-03 | `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 13; [`../../client/README.md`](../../client/README.md) §Optimal quality, exact on request; [`a-slice-asked-exact.md`](evidence/a-slice-asked-exact.md) |
@@ -281,7 +282,8 @@ next phone round. *So far:* #378 asks again only a lost ask (decided 2026-11-16,
 blocker (`claude/lossless-under-loss:docs/reviews/lossless-under-loss.md`), built in the release on 2026-12-02 for the
 exact ask (`Controller.showExact`; the view's frames since PR 452); whether one re-ask is enough, the owner's.
 
-**Exactness after a mismatch.** The 2026-11-14 decision is not built: the tip marks and paints, and the load report
+**Exactness after a mismatch.** (*Corrected 2026-12-23*: built 2026-12-05, the frame blocked, never painted, §Rules; the
+sentence after this predates it.) The 2026-11-14 decision is not built: the tip marks and paints, and the load report
 sends nothing at rate 0 ([`what-a-load-report-sends.md`](evidence/what-a-load-report-sends.md)). For the owner: a
 coded-bytes digest, to tell the bytes' fault from the decoder's
 ([`where-a-frame-can-be-corrupted.md`](evidence/where-a-frame-can-be-corrupted.md) Q1); a series without digests;
@@ -290,7 +292,8 @@ whether a blocked frame has a reveal; each worked from a fault model, 2026-11-22
 `fetch` with `keepalive` and the WebTransport session, and two receivers; run 2026-11-16 to 18 and judged
 (Chromium cell D only, provisional): BEACON and KEEPALIVE pass, the hybrid timing leading at-hide by 50 points; the
 carrier, the safety report's carrier and the receiver undecided ([`evidence/report-plan.md`](evidence/report-plan.md)
-§Verdict review; the rig #395). Telemetry stays off.
+§Verdict review; the rig #395). Telemetry stays off (*corrected 2026-12-23*: a visit report is sent on the reader's yes since
+2026-12-03, its one switch since 2026-12-18, [`../adr/telemetry-in-production.md`](../adr/telemetry-in-production.md) §7, §8).
 
 **The optimal-quality frame checked as coded** (#368): every frame, the shown one and the rest at a rate, or not
 taken. *Decides:* its six review findings fixed, a phone row, then the owner
@@ -331,7 +334,7 @@ fast scroll shows more of its path, at a paint each; (b) the frames passed let g
 frame and no scattered ones, and a step back decodes again; (c) the frames around the reader decoded from the device's
 kept copies, with no network use (the owner's idea, the first candidate), so a scroll near the reader waits on no
 decode, at the memory and decoder work *nearby* spends, without its link use. *Decides:* a timed scroll over kept
-frames at several speeds: each step's wait and the frames painted against the steps. *Evidence:* none yet.
+frames at several speeds: each step's wait and the frames painted against the steps. *Evidence:* (c) built and measured on the viewer 2026-12-22, PR 702, parked until *on demand* is a goal ([`../adr/on-demand-waits-for-a-goal.md`](../adr/on-demand-waits-for-a-goal.md); *corrected 2026-12-23*: this read "none yet").
 
 **Safari holds the view worker after a paint.** On two macOS runner images (virtual GPUs), Safari 27.2's view worker
 runs nothing for about 15 s after a context's first or second paint, inside no call, and Safari drops the WebGL2
@@ -376,8 +379,7 @@ refusal. Kept against the audit: `refuseWebCodecs`, the demo check's lever for t
 3. The phone run's 10-minute rule stopped its Wi-Fi block after four of six octets: does the rule stand against a
    six-octet reading, and do the run's two `bbr` failures withdraw `bbr`? ([`view-target.md`](evidence/view-target.md),
    [`congestion-controller.md`](evidence/congestion-controller.md)).
-4. `readMin`'s default is open; its cut-stream fix, lost at `dd681539`, is restored (corrected 2026-11-23,
-   `claude/readmin-restore`) ([`../merge-readiness.md`](../merge-readiness.md) H3).
+4. *Moved to Decided 2026-12-25:* `readMin` removed.
 5. The visually-lossless bar, 1.00 or 1.03 of the noise, and whether denoising counts (the owner's questions of
    2026-11-10; [`which-quality-is-visually-lossless.md`](evidence/which-quality-is-visually-lossless.md)).
 6. The ring's Firefox result was run on Firefox 155, not the 159 its bar was set on

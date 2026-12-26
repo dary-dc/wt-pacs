@@ -1,0 +1,21 @@
+# 2026-12-25 03:28 UTC, HEAD of https://dl.google.com/android/repository/sys-img/<tag>/<file>: tag file last-modified (200 only; r01..r10 tried; also 404: google_apis 33_r14 34_r05 34_r08 34_r15 35_r05 35_r10, playstore 33_r08 34_r08, android 35_r01)
+google_apis x86_64-VanillaIceCream_r01.zip Fri, 16 Feb 2024 18:15:00 GMT
+google_apis x86_64-VanillaIceCream_r02.zip Fri, 08 Mar 2024 00:07:36 GMT
+google_apis x86_64-VanillaIceCream_r03.zip Thu, 21 Mar 2024 17:33:44 GMT
+google_apis x86_64-VanillaIceCream_r04.zip Thu, 11 Apr 2024 19:32:52 GMT
+google_apis x86_64-VanillaIceCream_r05.zip Wed, 15 May 2024 16:36:29 GMT
+google_apis x86_64-UpsideDownCake_r01.zip Wed, 08 Feb 2023 17:30:00 GMT
+google_apis x86_64-UpsideDownCake_r02.zip Thu, 09 Mar 2023 21:44:18 GMT
+google_apis x86_64-UpsideDownCake_r03.zip Wed, 12 Apr 2023 16:15:00 GMT
+google_apis x86_64-UpsideDownCake_r04.zip Wed, 10 May 2023 19:30:00 GMT
+google_apis x86_64-UpsideDownCake_r05.zip Fri, 26 May 2023 00:17:09 GMT
+google_apis_playstore x86_64-VanillaIceCream_r01.zip Fri, 16 Feb 2024 18:15:00 GMT
+google_apis_playstore x86_64-VanillaIceCream_r02.zip Fri, 08 Mar 2024 00:07:36 GMT
+google_apis_playstore x86_64-VanillaIceCream_r03.zip Thu, 21 Mar 2024 17:33:44 GMT
+google_apis_playstore x86_64-VanillaIceCream_r04.zip Thu, 11 Apr 2024 19:32:52 GMT
+google_apis_playstore x86_64-VanillaIceCream_r05.zip Wed, 15 May 2024 16:36:29 GMT
+google_apis_playstore x86_64-UpsideDownCake_r01.zip Wed, 08 Feb 2023 17:30:00 GMT
+google_apis_playstore x86_64-UpsideDownCake_r02.zip Thu, 09 Mar 2023 21:44:18 GMT
+google_apis_playstore x86_64-UpsideDownCake_r03.zip Wed, 12 Apr 2023 16:15:00 GMT
+google_apis_playstore x86_64-UpsideDownCake_r04.zip Wed, 10 May 2023 19:30:00 GMT
+google_apis_playstore x86_64-UpsideDownCake_r05.zip Fri, 26 May 2023 00:17:09 GMT

@@ -11,14 +11,13 @@ const WORKER = q.get("client") ? new URL("worker.js", new URL(q.get("client"), l
 const variant = q.get("variant") || "built";
 /** `quick` is the same code with a tighter wait: what the default costs, not a proposed default. */
 const SURVIVAL = { today: false, built: undefined, quick: { stallMs: 1000 } };
-// Unknown variants (a recycle cell's) are the client as it is.
+// Unknown variants are the client as it is.
 const FILL = Number(q.get("fill") || 80);
 /** `asks=K` asks for frames 0..K-1 at once instead of filling: each settles its own promise. */
 const ASKS = Number(q.get("asks") || 0);
 /** `pace=MS` asks for frames 0..fill-1 one every MS ms, a reader stepping through: the session is busy across a handover or a switch. */
 const PACE = Number(q.get("pace") || 0);
-/** `recycle=N` swaps the session before N bytes; `sha=1` hashes every frame once the fill is done. */
-const RECYCLE = Number(q.get("recycle") || 0) || undefined;
+/** `sha=1` hashes every frame once the fill is done. */
 const SHA = q.get("sha") === "1";
 /** One of `allowed`, or absent; any other value refuses the run by name, so a typo cannot run as the baseline. */
 function option(key, allowed) {
@@ -105,7 +104,6 @@ client = await DownloaderClient.connect(cfg.wt_url, cfg.cert_sha256, {
   decode: false,
   decoders: 0,
   survival: SURVIVAL[variant],
-  recycleAtBytes: RECYCLE,
   networkChange: CHANGE,
   transportFile: FOLLOW ? new URL("/wt/dev-transport.json", location.href).href : undefined,
   transportFileOnFailure: FOLLOW === "failure" || undefined,
