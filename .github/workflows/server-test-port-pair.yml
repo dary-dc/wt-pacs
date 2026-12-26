@@ -1,11 +1,11 @@
-# The server's tests 200 times before and after the rebind, interleaved, on standard runners: docs/server/evidence/a-test-port-held-on-tcp.md.
+# The server's tests 200 times before and after the rebind, interleaved, on standard runners: docs/transport/evidence/a-test-port-held-on-tcp.md.
 # A push to this row's branch alone; no secret; rows leave as an artifact.
 name: server-test-port-pair
 
 on:
   push:
     branches: [claude/server-test-port-pair]
-    paths: [server/src/transport/server.rs, .github/workflows/server-test-port-pair.yml]
+    paths: [server/src/transport/server.rs, .github/workflows/server-test-port-pair.yml, docs/transport/evidence/a-test-port-held-on-tcp.md]
 
 permissions:
   contents: read
