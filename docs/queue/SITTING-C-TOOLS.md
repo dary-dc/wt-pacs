@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 05:06 UTC
-heartbeat: 2026-12-26 05:33 UTC
+heartbeat: 2026-12-26 05:52 UTC
 by: rzU7WoHm
 outputs: claude/sitting-c-tools, 9ffb88d6b, PR 965
 
 ## Resume
 
+2026-12-26 05:52 UTC: CI gate 51902363518 on 9ffb88d6b: native, deploy ok; product failed on one default-feature server test, EADDRINUSE on a test's own port (no server/src change here; passes locally); lab still running; next: lab result, then ledger.py done
 2026-12-26 05:33 UTC: B14 recorded on PHONE-SITTING-C.md (ledger 65e206f4f): run 51902358764 at 9ffb88d6b, ids amd64 5b7dd0db…, arm64 979606f8…; mutants rerun with -B (all fail); waiting on CI gate 51902363518 for 9ffb88d6b, then ledger.py done
 2026-12-26 05:32 UTC: PR 965 draft into claude/release-v0; line doc updated (b-tip); waiting on sitting-c-server and gate runs for the tip; next: B14's ids from build.txt onto PHONE-SITTING-C.md §What each fact is read from, then done
 2026-12-26 05:21 UTC: B14 build run 51902253310 at b0aaf01bf in progress (two earlier runs failed on the workflow's YAML, fixed); local gate stops at prerequisites (no wasm toolchain; not installed), steps run by hand: comment budget, links, unset settings, personal paths, gate parts, all lab/phone tests, cargo test -p server-telemetry; next PR, then B14 ids onto PHONE-SITTING-C.md
