@@ -48,6 +48,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | UNDER-PAGE-WHOLE-RESTART-UNHEARD-REVIEW (appended by UNDER-PAGE-WHOLE-FIX-2-REVIEW, 12-26) | 12-26 02:30 | UNDER-PAGE-WHOLE-RESTART-UNHEARD done | blind, §Reviews; not merged | 12-31 23:00 |
 | UNDER-PAGE-WHOLE-RESTART-UNHEARD-FIX (appended by UNDER-PAGE-WHOLE-RESTART-UNHEARD-REVIEW, 12-26: B1, the reset rides one packet sent at the restart) | 12-26 10:20 | UNDER-PAGE-WHOLE-RESTART-UNHEARD-REVIEW done | on `claude/under-page-whole-restart-unheard`, PR 956 updated; a dated section in `docs/transport/evidence/server-restart.md` | 12-31 20:00 |
 | UNDER-PAGE-WHOLE-RESTART-UNHEARD-FIX-REVIEW | 12-26 10:20 | UNDER-PAGE-WHOLE-RESTART-UNHEARD-FIX done | blind, §Reviews; not merged | 12-31 23:00 |
+| QUIET-CLIENT-AT-RESTART (appended by UNDER-PAGE-WHOLE-RESTART-UNHEARD-FIX, 12-26: a client with nothing unacknowledged sends nothing to be reset, the 30 s kept) | 12-26 11:30 | UNDER-PAGE-WHOLE-RESTART-UNHEARD-FIX-REVIEW done | on `claude/under-page-whole-restart-unheard`, PR 956 updated; a dated section in `docs/transport/evidence/server-restart.md` | 12-31 20:00 |
+| QUIET-CLIENT-AT-RESTART-REVIEW | 12-26 11:30 | QUIET-CLIENT-AT-RESTART done | blind, §Reviews; not merged | 12-31 23:00 |
 | NATIVE-LIBS-16K-PAGES-REVIEW | 12-25 20:30 | NATIVE-LIBS-16K-PAGES done | blind, §Reviews; not merged | 12-29 12:00 |
 | NATIVE-CLIENT-LONG-READ-REVIEW | 12-25 21:20 | NATIVE-CLIENT-LONG-READ done | blind, §Reviews; not merged | 12-29 20:00 |
 | PAGE-DIALS-AT-CHANGE-REVIEW | 12-25 16:40 | PAGE-DIALS-AT-CHANGE done | blind, §Reviews; not merged | 12-29 20:00 |
@@ -9521,6 +9523,29 @@ SERVER-RESTART-RESET-ON-RELEASE carries only the server's keys and is not held b
 
 Blind, §Reviews: B1 closed by the rows, per process; the gap arm's page pushed before its run; the mutant redone; nothing
 else changed.
+
+### QUIET-CLIENT-AT-RESTART (appended by UNDER-PAGE-WHOLE-RESTART-UNHEARD-FIX, 2026-12-26)
+
+*Found* (`docs/transport/evidence/server-restart.md` §Results: a restart with a gap, at `b572631a6`): a SIGKILL with a 2 s
+gap was reset 3 of 3 (CI 51933695989), the client's probes reaching the new server. But a client with nothing
+unacknowledged when its server dies sends nothing: the quiet-session restart test held 5 s past the new server in 3 of 3
+on loopback, and round 1 `unkeyed-restarted` of CI 51887692332 (a SIGTERM close lost mid-fill) got no packet in 30 s.
+*Question, one:* with the keys, does a SIGTERM whose close is lost, with a 2 s gap, leave the view's fill waiting 30 s?
+*Plan, simplest first.* (1) The page's prediction (theory: yes, the old process acknowledges the client's last packets in
+its 250 ms, leaving nothing to probe) pushed before the first counted run. (2) A `restarted-gap` arm (SIGTERM, the new
+server 2 s later) interleaved with `killed-gap`, 3 rounds, the same workflow; each restarted server's log per process.
+A lost close cannot be forced on loopback, so the rounds whose close is heard are reported, not judged. (3) If a round
+holds: apply `docs/transport/evidence/server-restart/keep-alive.patch` (quinn's `keep_alive_interval`, 1 s, on the native
+client; its quiet-session test; its mutant, the line removed, 3 of 3 killed locally), the arms rerun. Name what it costs
+beyond bytes (38 B/s up, 35 B/s down, measured): a whole view's session, today ended at the 30 s idle timeout, stays
+open, and on a phone the radio wakes every second (theory); a longer interval and its reset delay are the option to
+price against it. (4) The page's verdict, the design line and the owner's paragraph corrected to what the rows show.
+*Limits:* one emulator on loopback, behaviour not time; no other client changed; no deployment.
+
+### QUIET-CLIENT-AT-RESTART-REVIEW (2026-12-26)
+
+Blind, §Reviews: the arm's page pushed before its run; the per-process logs read; if the keep-alive lands, its mutant
+redone and its cost to an open view named; nothing else changed.
 
 ### SERVER-RESTART-RESET-ON-RELEASE (the remote coordinator, 2026-12-26)
 
