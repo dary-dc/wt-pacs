@@ -168,7 +168,7 @@ export function judge(row, arm) {
   if (wrong.length) return `check 5: frame ${wrong.map((i) => `${i} ${row.exact?.[i] ?? "unchecked"}`).join(", ")}`;
   const missing = owed.filter((i) => !(i in row.lastByte));
   if (missing.length && !row.timedOut && !row.void) return `frame ${missing.join(", ")} not delivered: ${JSON.stringify(row.failures)}`;
-  if (arm.proto && row.kind === "jump" && !missing.length) {
+  if (arm.aborts && row.kind === "jump" && !missing.length) {
     const t = row.lastByte;
     const owedAtAsk = FILL.filter((i) => !(t[i] <= row.askAt));
     const after = owedAtAsk.slice(1).filter((i) => t[i] <= t[JUMP_TO]);
@@ -198,4 +198,11 @@ export function pooledLoss(form, visits) {
     if (f.bursty && !(out[dir].meanRun >= 3 && out[dir].meanRun <= 5)) fails.push(`${dir} mean run ${out[dir].meanRun?.toFixed(2)} packets, not 3–5`);
   }
   return { ...out, fails };
+}
+
+/** The arms a mutant's check did not fire on: a visit's stop or VOID, or the arm's pooled `fails`, starting with `check` (§8 Checks). The mutant is caught when none is left. */
+export function uncaught(check, arms, rows, pooled = {}) {
+  const fired = (a) => (pooled[a] ?? []).some((f) => f.startsWith(check))
+    || rows.some((r) => r.arm === a && [r.stop, ...(r.void ?? [])].some((v) => v?.startsWith(check)));
+  return arms.filter((a) => !fired(a));
 }

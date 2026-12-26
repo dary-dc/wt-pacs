@@ -18,3 +18,5 @@ decoderWorker client/README.md
 networkChange docs/lab-only-in-the-product.md§2
 refuseWebCodecs docs/lab-only-in-the-product.md§2
 transportFileOnFailure docs/lab-only-in-the-product.md§2
+--lab-get-port lab/htj2k-transports/run.mjs
+--lab-get-file lab/htj2k-transports/run.mjs

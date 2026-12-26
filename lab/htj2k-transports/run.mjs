@@ -4,8 +4,8 @@
  * visits then its jump visits. Rows go to `--out` as they land. lab/htj2k-transports/README.md
  *
  *   node lab/htj2k-transports/run.mjs --form b3-150 [--run 1] [--rounds 10] [--pilot] [--timeouts FILE] [--limit-ms MS]
- *     [--mutate cubic|ge-r-100|one-direction-log|no-force-quic|await-restored|digest] [--arms A,B] [--kinds plain,jump]
- *     [--series DIR] [--server PATH] [--chrome PATH] [--page COMMIT] [--idle-ms 10000] [--out FILE]
+ *     [--mutate cubic|ge-r-100|one-direction-log|no-force-quic|await-restored|digest|ask-after-fill] [--arms A,B]
+ *     [--kinds plain,jump] [--series DIR] [--server PATH] [--native PATH] [--chrome PATH] [--page COMMIT] [--idle-ms 10000] [--out FILE]
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -13,7 +13,7 @@ import path from "node:path";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { order } from "../order.mjs";
-import { FILL, FORMS, JUMP_TO, busiest, dropRuns, failedVisit, judge, metrics, pooledLoss, relayArgs, seedOf, sentBytes, tally } from "./checks.mjs";
+import { FILL, FORMS, JUMP_TO, busiest, dropRuns, failedVisit, judge, metrics, pooledLoss, relayArgs, seedOf, sentBytes, tally, uncaught } from "./checks.mjs";
 import { ccSummary, pathTotals, reportFrames, serverCpuMs, tcpCounts } from "./server-counts.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
@@ -28,12 +28,13 @@ if (!process.env.HTJ2K_TRANSPORTS_NS) {
 
 /** Each mutant, the check it must fire and the visits that show it (§8 Checks). */
 const MUTANTS = {
-  cubic: { check: "check 1", arms: ["WS", "H2"], kinds: ["plain"] },
+  cubic: { check: "check 1: the server's sockets ran cubic", arms: ["WS", "H2"], kinds: ["plain"] },
   "ge-r-100": { check: "check 2", arms: ["WT"], kinds: ["plain"] },
   "one-direction-log": { check: "check 2", arms: ["WT"], kinds: ["plain"] },
   "no-force-quic": { check: "check 3", arms: ["H3"], kinds: ["plain"] },
   "await-restored": { check: "check 4", arms: ["H2", "H3"], kinds: ["jump"] },
   digest: { check: "check 5", arms: ["WT"], kinds: ["plain"] },
+  "ask-after-fill": { check: "check 4", arms: ["NH2", "NH3"], kinds: ["jump"] },
 };
 const FORM = arg("--form");
 const MUTATE = arg("--mutate", "");
@@ -42,6 +43,7 @@ const RUN = arg("--run", MUTATE ? `mutant-${MUTATE}` : PILOT ? "pilot" : "1");
 const ROUNDS = Number(arg("--rounds", PILOT ? 2 : 10));
 const SERIES = path.resolve(arg("--series", path.join(HERE, ".series")));
 const SERVER = arg("--server", path.join(ROOT, "target/release/series-server"));
+const NATIVE = arg("--native", path.join(ROOT, "target/release/native-arms"));
 const IDLE_MS = Number(arg("--idle-ms", 10_000));
 const PAGE_COMMIT = arg("--page", "97962bda9");
 const OUT = path.resolve(arg("--out", path.join(HERE, `rows/${FORM}-${RUN}.jsonl`)));
@@ -55,19 +57,27 @@ const SERVER_IP = "10.77.0.2";
 const [WT_PORT, GET_PORT, H2_PORT, PAGE_PORT] = [4433, 4434, 8443, 8765];
 const INDEX = `http://127.0.0.1:${PAGE_PORT}/lab/htj2k-transports/dist/series.index.json`;
 const fetchUrl = (port) => `https://${SERVER_IP}:${port}/series.bin?index=${encodeURIComponent(INDEX)}${MUTATE === "await-restored" ? "&mutate=await-restored" : ""}`;
-/** §5. `quic`: the banner lines that must read bbr; `tcp`: the server's sockets must; `proto`: every fetch's protocol. */
+/** §5. `quic`: the banner lines that must read bbr; `tcp`: the server's sockets must; `proto`: every fetch's protocol; `aborts`: a jump aborts the fill (check 4). */
 const WT = { transport: "/client/transport/ts/dist/session.js", url: `https://${SERVER_IP}:${WT_PORT}/`, quic: ["transport"] };
+const NQ = { native: "quic", url: WT.url, quic: ["transport"], proto: "wt-pacs/1", serverArgs: ["--raw-quic"] };
 const ARMS = {
   WT,
   "WT'": WT,
   WS: { transport: "/client/transport/ts/dist/ws-session.js", url: WT.url, tcp: true, ws: true },
-  H2: { transport: "/lab/htj2k-transports/dist/fetch-session.js", url: fetchUrl(H2_PORT), tcp: true, proto: "h2", nginx: true },
-  H3: { transport: "/lab/htj2k-transports/dist/fetch-session.js", url: fetchUrl(GET_PORT), quic: ["transport", "lab_get"], proto: "h3",
+  H2: { transport: "/lab/htj2k-transports/dist/fetch-session.js", url: fetchUrl(H2_PORT), tcp: true, proto: "h2", aborts: true, nginx: true },
+  H3: { transport: "/lab/htj2k-transports/dist/fetch-session.js", url: fetchUrl(GET_PORT), quic: ["transport", "lab_get"], proto: "h3", aborts: true,
     switches: MUTATE === "no-force-quic" ? [] : [`--origin-to-force-quic-on=${SERVER_IP}:${GET_PORT}`] },
   // docs/transport/evidence/sent-bytes.md §4: WT with one server setting changed each.
   "WT-window": { ...WT, serverArgs: ["--send-window-bytes", "625000"] },
   "WT-bound": { ...WT, serverArgs: ["--congestion", "bbr-bound"], cc: "bbr-bound" },
   "WT-burst": { ...WT, serverArgs: ["--segmentation-offload", "false"] },
+  // docs/transport/evidence/native-transport-arms.md §5: a native client of each protocol, `lab/native-arms`, no browser.
+  NQ: NQ,
+  "NQ'": NQ,
+  NQS: { ...NQ, native: "quic-stop", aborts: true },
+  NH3: { native: "h3", url: `https://${SERVER_IP}:${GET_PORT}/series.bin`, quic: ["transport", "lab_get"], proto: "h3", aborts: true },
+  NH2: { native: "h2", url: `https://${SERVER_IP}:${H2_PORT}/series.bin`, tcp: true, proto: "h2", aborts: true, nginx: true },
+  NWS: { native: "ws", url: `wss://${SERVER_IP}:${WT_PORT}/`, tcp: true, ws: true, proto: "websocket" },
 };
 const NAMES = (arg("--arms") ?? MUTANTS[MUTATE]?.arms.join(",") ?? "WT,WT',WS,H2,H3").split(",");
 const KINDS = (arg("--kinds") ?? MUTANTS[MUTATE]?.kinds.join(",") ?? "plain,jump").split(",");
@@ -156,6 +166,23 @@ async function startServer(arm, netns) {
   return { k, banner: fs.readFileSync(`${T}/server.log`, "utf8").split("\n").filter((l) => /^[a-z_]+=/.test(l)).join("\n") };
 }
 
+/** The page's `visit` and `check` in one, from a native client (lab/native-arms), which holds its connection until `client.stdin` ends. */
+function nativeVisit(arm, kind, limitMs) {
+  const args = ["--arm", arm.native, "--url", arm.url, "--cert-sha256", certHash, "--series", SERIES, "--kind", kind, "--limit-ms", String(limitMs)];
+  if (MUTATE === "digest" || MUTATE === "ask-after-fill") args.push("--mutate", MUTATE);
+  const client = spawn(NATIVE, args, { cwd: ROOT, stdio: ["pipe", "pipe", "pipe"] });
+  kids.add(client);
+  let out = "", err = "";
+  client.stderr.on("data", (d) => (err = (err + d).slice(-400)));
+  return new Promise((resolve, reject) => {
+    client.stdout.on("data", (d) => {
+      out += d;
+      if (out.includes("\n")) resolve({ ...JSON.parse(out.split("\n")[0]), client });
+    });
+    client.once("exit", (code) => reject(new Error(`native-arms exited ${code} before its row: ${err}`)));
+  });
+}
+
 async function visit(round, name, kind, prev) {
   const arm = ARMS[name];
   const seed = seedOf(FORM, RUN, round, name, kind);
@@ -170,22 +197,26 @@ async function visit(round, name, kind, prev) {
     row.tcpSettings = tcpSettings(netns);
     server = await startServer(arm, netns);
     row.banner = server.banner;
-    const switches = [`--ignore-certificate-errors-spki-list=${spki}`, "--enable-quic", ...(arm.switches ?? [])];
-    browser = await chromium.launch({ headless: true, executablePath: CHROME, args: switches });
-    browser.on("disconnected", () => closing || (row.crash ??= "the browser disconnected"));
-    Object.assign(row, { browser: browser.version(), switches });
-    const page = await browser.newPage();
-    page.on("crash", () => (row.crash ??= "the page crashed"));
-    page.on("pageerror", (e) => (row.pageErrors ??= []).push(String(e?.message ?? e)));
-    if (process.env.DEBUG_CONSOLE) page.on("console", (m) => console.error("console:", m.text()));
-    await page.goto(`http://127.0.0.1:${PAGE_PORT}/lab/htj2k-transports/page.html`);
-    await page.waitForFunction(() => globalThis.__ready);
+    let page;
+    if (arm.native) row.client = `native-arms --arm ${arm.native}`;
+    else {
+      const switches = [`--ignore-certificate-errors-spki-list=${spki}`, "--enable-quic", ...(arm.switches ?? [])];
+      browser = await chromium.launch({ headless: true, executablePath: CHROME, args: switches });
+      browser.on("disconnected", () => closing || (row.crash ??= "the browser disconnected"));
+      Object.assign(row, { browser: browser.version(), switches });
+      page = await browser.newPage();
+      page.on("crash", () => (row.crash ??= "the page crashed"));
+      page.on("pageerror", (e) => (row.pageErrors ??= []).push(String(e?.message ?? e)));
+      if (process.env.DEBUG_CONSOLE) page.on("console", (m) => console.error("console:", m.text()));
+      await page.goto(`http://127.0.0.1:${PAGE_PORT}/lab/htj2k-transports/page.html`);
+      await page.waitForFunction(() => globalThis.__ready);
+    }
     const limitMs = limitOf(kind);
     const samples = [cores()];
     const sampler = setInterval(() => samples.push(cores()), 1000);
     let guard;
     const r = await Promise.race([
-      page.evaluate((a) => globalThis.visit(a), { transport: arm.transport, url: arm.url, hash: certHash, kind, limitMs }),
+      arm.native ? nativeVisit(arm, kind, limitMs) : page.evaluate((a) => globalThis.visit(a), { transport: arm.transport, url: arm.url, hash: certHash, kind, limitMs }),
       new Promise((_, reject) => (guard = setTimeout(() => reject(new Error("the page never returned")), limitMs + 60_000))),
     ]).finally(() => clearTimeout(guard));
     clearInterval(sampler);
@@ -206,7 +237,8 @@ async function visit(round, name, kind, prev) {
     row.failed = failedVisit(row) ?? undefined;
     if (row.failed) Object.assign(row, { timedOut: true, end: limitMs });
     Object.assign(row, metrics({ ...row, dial: 0 }));
-    const checked = await page.evaluate((d) => globalThis.check(d), digests);
+    if (arm.native) row.clientCpuMs = r.cpuMs;
+    const checked = arm.native ? r : await page.evaluate((d) => globalThis.check(d), digests);
     row.exact = checked.exact ?? {};
     row.protocols = checked.protocols;
     if (checked.error) row.checkError = checked.error;
@@ -218,9 +250,11 @@ async function visit(round, name, kind, prev) {
   } finally {
     closing = true;
     await browser?.close().catch(() => {});
+    for (const k of [...kids].filter((k) => k.spawnfile === NATIVE)) (k.stdin.end(), await stop(k));
     if (server) {
       if (arm.quic) await until(`${T}/path.jsonl`, '"closed":true', 5_000).catch(() => (row.server = { noClosingRow: true }));
       row.server = { ...row.server, cpuMs: serverCpuMs(server.k.pid) };
+      if (row.clientCpuMs !== undefined && row.kind === "plain") row.CPU = row.clientCpuMs + row.server.cpuMs;
       await stop(server.k);
       Object.assign(row.server, pathTotals(`${T}/path.jsonl`), { frames: reportFrames(`${T}/report.json`) }, { cc: ccSummary(`${T}/cc.jsonl`) });
     }
@@ -255,13 +289,14 @@ outer: for (let round = 0; round < ROUNDS; round++) {
         break outer;
       }
       stopped = judge(row, ARMS[name]);
+      if (stopped) row.stop = stopped;
       rows.push(row);
       fs.appendFileSync(OUT, JSON.stringify(row) + "\n");
       const m = kind === "plain" ? `F ${row.F?.toFixed(0)} G ${row.G?.toFixed(0)}` : `J ${row.J?.toFixed(0)} JF ${row.JF?.toFixed(0)}`;
       console.log(`r${round} ${kind.padEnd(5)} ${name.padEnd(3)} ${m} ms F0 ${row.F0?.toFixed(0)} wall ${row.end?.toFixed(0)}` +
         ` core ${row.busiestCore?.visit?.toFixed(2)}/${row.busiestCore?.max?.toFixed(2)} ${row.protocols?.join(",") ?? ""}${row.tcpCongestion ? ` ${row.tcpCongestion}` : ""}` +
         `${row.timedOut ? "  TIMEOUT" : ""}${row.void ? `  VOID ${row.void.join("; ")}` : ""}`);
-      if (stopped) break outer;
+      if (stopped && !MUTATE) break outer;
       prev = name;
     }
   }
@@ -280,9 +315,11 @@ if (PILOT && RUN === "pilot") {
   console.log(`visit timeouts, 3x the slowest arm's pilot median: ${JSON.stringify(limits)}`);
 }
 if (MUTATE) {
-  const fired = (stopped ?? "").startsWith(MUTANTS[MUTATE].check) || rows.some((r) => r.void?.some((v) => v.startsWith(MUTANTS[MUTATE].check)));
-  console.log(`MUTANT ${MUTATE}: ${fired ? "FIRED" : "NOT CAUGHT by"} ${MUTANTS[MUTATE].check}${stopped ? ` (${stopped})` : ""}`);
-  process.exit(fired ? 0 : 1);
+  const { check } = MUTANTS[MUTATE];
+  const pooled = Object.fromEntries(NAMES.map((a) => [a, pooledLoss(FORM, rows.filter((r) => r.arm === a)).fails.map((f) => `check 2: ${f}`)]));
+  const missed = uncaught(check, NAMES, rows, pooled);
+  console.log(`MUTANT ${MUTATE}: ${missed.length ? `NOT CAUGHT on ${missed.join(",")} by` : `FIRED on ${NAMES.join(",")}:`} ${check}`);
+  process.exit(missed.length ? 1 : 0);
 }
 if (stopped) {
   console.log(`STOPPED: ${stopped}`);

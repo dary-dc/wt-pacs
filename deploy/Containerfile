@@ -30,6 +30,8 @@ COPY lab/noise-ingest/Cargo.toml ./lab/noise-ingest/
 COPY lab/noise-ingest/src ./lab/noise-ingest/src
 COPY lab/http3-get/Cargo.toml ./lab/http3-get/
 COPY lab/http3-get/src ./lab/http3-get/src
+COPY lab/native-arms/Cargo.toml ./lab/native-arms/
+COPY lab/native-arms/src ./lab/native-arms/src
 # The one lab source `lab-frame-cache` compiles in, by path (server/src/media/lab_frame_cache.rs).
 COPY lab/disk-access-bench/src/frame_cache.rs ./lab/disk-access-bench/src/
 COPY patched ./patched

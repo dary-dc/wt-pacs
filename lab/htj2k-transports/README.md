@@ -14,7 +14,7 @@ The run of [`docs/transport/evidence/exact-frames-under-loss.md`](../../docs/tra
 | `fetch-session.ts` | the HTTP arms' carrier behind the downloader's seam, the fill shape: a fill is one ranged `GET` of `series.bin` from its first owed byte to its last frame's end, an ask aborts it and `GET`s its frame's range, the next fill resumes from the first byte not received; each `GET`'s `nextHopProtocol` posted to the page; `&mutate=await-restored` is check 4's mutant |
 | `checks.mjs` | §6's metrics (F, G with its 15 gaps, F0; J, JF) and §8's checks as functions of a row; `checks.test.mjs`, `fetch-session.test.ts` (`build.sh`, then `node dist/fetch-session.test.mjs`) |
 | `summary.py OUTDIR ROWS…` | per form and metric, `aa_rule.py`'s input per run (`OUTDIR/FORM.METRIC.runR.aa.json`), its verdict at `--bar 0.05` with run 2 as `--confirm`, each arm's median ratio to WT, `TIMEOUT` and `VOID` counts, G99, the busiest core |
-| `plan.json`, `plan.py` | what the workflow runs: `mode` `off`, `smoke` (each form, one round), `pilot` (each form, two rounds; writes the visit timeouts), `mutants` (each mutant on the first form), `counted` (each form × each run label, ten rounds, `timeouts` from the pilot); `page` the protocol's commit, written in every row |
+| `plan.json`, `plan.py` | what the workflow runs: `mode` `off`, `smoke` (each form, one round), `pilot` (each form, two rounds; writes the visit timeouts), `mutants` (each mutant on its `form` or the first; caught only when its check fires on every arm it names, the run going on past a fire), `counted` (each form × each run label, ten rounds, `timeouts` from the pilot); `page` the protocol's commit, written in every row |
 | `runner-setup.sh SERIES` | `tcp_bbr` loaded, unprivileged user namespaces allowed, nginx fetched and checked: in `unshare -rn` on `bbr` with `tcp_notsent_lowat` 16384, bytes 0–99 of `series.bin` answered `206` over HTTP/2; then the versions, and the runner's Chrome (158, `/opt/google/chrome/google-chrome`; Playwright 1.56.1 installed without a browser) |
 
 ```bash
@@ -24,7 +24,7 @@ PORT=8443 CERT=… KEY=… SERIES=… RUN=… lab/htj2k-transports/nginx.sh run 
 cargo build --release -p series-server --features lab-get && bash lab/htj2k-transports/build.sh
 node lab/htj2k-transports/run.mjs --form b3-150 --pilot                      # two rounds; rows/b3-150-pilot.{jsonl,timeouts.json}
 node lab/htj2k-transports/run.mjs --form b3-150 --run 1 --timeouts FILE     # ten counted rounds
-node lab/htj2k-transports/run.mjs --form b3-40 --mutate NAME --rounds 1     # exits 0 only if NAME's check fired
+node lab/htj2k-transports/run.mjs --form b3-40 --mutate NAME --rounds 1     # exits 0 only if NAME's check fired on every arm
 python3 lab/htj2k-transports/summary.py OUT rows/b3-150-1.jsonl rows/b3-150-2.jsonl
 ```
 
@@ -34,6 +34,30 @@ Flags: `--rounds N`, `--arms A,B` (also `WT-window`, `WT-bound`, `WT-burst`: [`s
 default controller left; check 1; on a runner, where it is cubic), `ge-r-100` (check 2's run length), `one-direction-log`
 (the driver drops the log's client→server lines; check 2's line count), `no-force-quic` (check 3), `await-restored`
 (check 4), `digest` (frame 0's digest altered; check 5).
+
+## Native arms
+
+[`docs/transport/evidence/native-transport-arms.md`](../../docs/transport/evidence/native-transport-arms.md) (§5, §8):
+the same visits from a native client of each protocol, `lab/native-arms` (`cargo build --release -p native-arms`), in
+place of the browser, interleaved with the page's `WT` on the same runner; `.github/workflows/native-transport-arms.yml`
+runs `native-plan.json`.
+
+| arm | client | server |
+| --- | --- | --- |
+| `NQ`, `NQ'` (reference, A/A) | `--arm quic`: raw QUIC on `wt-pacs/1`, the FoD control stream, a uni a frame (`docs/WIRE.md` §The raw QUIC mapping) | the series-server with `--raw-quic` |
+| `NQS` | `--arm quic-stop`: as `NQ`, and an ask first stops every media stream then open (`STOP_SENDING`), so what the fill had written is not sent; and any opened after it but the asked frame's, until the next fill; the remainder re-asked from its first frame not whole | as `NQ` |
+| `NH3` | `--arm h3`: hyperium `h3` on quinn, the fill shape of `fetch-session.ts` | the `lab-get` path |
+| `NH2` | `--arm h2`: the `h2` crate over tokio-rustls, `TCP_NODELAY`, the fill shape | nginx, as `H2` |
+| `NWS` | `--arm ws`: tungstenite over tokio-rustls, `TCP_NODELAY`; FoD as text, envelopes as binary | `--websocket`, as `WS` |
+
+Every native arm grants 6 MB a stream and 15 MB a connection (the HTTP/2 arm as its stream and connection windows),
+pins the certificate by SHA-256, and re-asks the fill's remainder as its browser counterpart does: `NQ` and `NWS` on
+frame 40's head, `NQS`, `NH3` and `NH2` on its last byte (the HTTP carrier hands a frame over only whole). A frame is
+checked byte for byte against `series.bin` (the browser arms decode it and check its samples). The row adds `client`,
+`clientCpuMs` (the client process's user and system time over the visit) and, on a plain visit, `CPU` (the client's
+and the server's). `--mutate ask-after-fill` holds a native jump's ask until the fill is whole (check 4); `digest`
+flips a byte of frame 0's expected bytes in the native client (check 5). `summary.py --ref NQ` reads `NQ` as the
+reference and `NQ'` as its A/A.
 
 **A row** (one JSON line a visit): `form run round arm kind prev seed pilot mutate page at`; `tcpSettings` read back;
 `banner` (the series-server's `key=value` lines, or nginx's version); `browser` and `switches`; `busiestCore` `{visit,
