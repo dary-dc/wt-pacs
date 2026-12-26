@@ -96,4 +96,61 @@ turn's own spread is not read.
 
 ## Results
 
+**Run 51876902973** at `ed81b47bd` (the protocol as amended, pushed in that commit before the run), 3 rounds, iOS 26.2,
+26.4 and 26.5 on iPhone 16 (no iOS 27 runtime on the runner), WebKit builds as in the setup run; 27 visits, every one
+answered, no miss. Raw rows and the reader's output: [`worker-port-wait-ios/51876902973/`](worker-port-wait-ios/51876902973/)
+(`rows.jsonl`, `read.txt`, `webkit.txt`, `toolchain.txt`). *Measured*, ms a turn, the median of the rounds [their range]:
+
+| runtime | phase | kind | port | page | nested | port − page | noise | beyond |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 26.2 | idle | ask | 0.57 [0.44–0.60] | 0.14 [0.10–0.14] | 0.04 [0.02–0.04] | 0.43 | 0.16 | yes |
+| 26.2 | idle | frame | 3.61 [3.52–4.06] | 2.97 [2.80–3.20] | 2.81 [2.46–2.88] | 0.64 | 0.54 | yes |
+| 26.2 | scrolled | ask | 1.08 [0.78–1.10] | 0.26 [0.16–0.43] | 0.02 [0.02–0.06] | 0.82 | 0.32 | yes |
+| 26.2 | scrolled | frame | 4.49 [3.98–5.40] | 3.23 [2.99–3.28] | 2.32 [2.05–2.38] | 1.26 | 1.42 | no |
+| 26.4 | idle | ask | 0.48 [0.45–4.50] | 0.15 [0.12–0.17] | 0.03 [0.02–0.04] | 0.33 | 4.05 | no |
+| 26.4 | idle | frame | 4.00 [3.68–4.62] | 3.37 [3.27–3.81] | 2.68 [2.61–2.95] | 0.63 | 0.94 | no |
+| 26.4 | scrolled | ask | 0.76 [0.55–0.87] | 0.25 [0.19–0.26] | 0.04 [0.03–0.04] | 0.51 | 0.32 | yes |
+| 26.4 | scrolled | frame | 4.86 [3.71–9.34] | 3.59 [3.41–3.59] | 2.56 [2.52–2.72] | 1.27 | 5.63 | no |
+| 26.5 | idle | ask | 0.44 [0.37–0.66] | 0.14 [0.12–0.16] | 0.04 [0.03–0.04] | 0.30 | 0.29 | yes |
+| 26.5 | idle | frame | 4.19 [3.53–9.08] | 3.20 [2.89–3.23] | 2.85 [2.38–3.06] | 0.99 | 5.55 | no |
+| 26.5 | scrolled | ask | 1.02 [0.44–4.88] | 0.19 [0.18–0.20] | 0.02 [0.02–0.04] | 0.83 | 4.44 | no |
+| 26.5 | scrolled | frame | 4.55 [4.50–9.93] | 3.52 [3.18–3.61] | 2.77 [2.75–2.88] | 1.03 | 5.43 | no |
+
+* **Order** (*measured*): the port's turn was longer than the page's in every one of the 36 pairs of a round, runtime,
+  phase and kind, and the nested join's shortest in every cell. Only the port had a round about twice its median or more, in five of
+  its twelve cells; the page's widest range was 0.54 ms.
+* **Size** (*measured*, simulators): the port adds 0.30–0.83 ms to an ask turn and 0.63–1.27 ms to a frame turn over the
+  page's join, two to four and a half times the page's own ask turn; about half each per message (*derived*). A frame turn's
+  2.3–3.6 ms through every join is mostly the transfer of 1.2 MB, which the port does not change.
+* **Scroll stand-in** (*measured*): it lengthens the port's ask turn by 0.3–0.6 ms and the page's by at most 0.12 ms; the
+  nested join, which never takes the main thread (§Theory), not at all.
+* Phases ran 1.1–7.0 s; the page reported `crossOriginIsolated` false in every visit.
+
 ## Verdict
+
+**By the rule registered: no difference beyond noise.** Frame turns passed the noise in one cell of six (26.2 at rest),
+not in both phases on two runtimes. The rule's noise is the widest round range of either arm, and the port's own
+occasional rounds of twice its median widened it: the port is slower in every pair, and more variable, but by under 1.3 ms a frame
+turn, inside its own spread.
+
+**Nothing changes in the viewer**, for three reasons: the registered outcome; the size, under 1.3 ms a frame turn
+against a frame every 33 ms at 30 frames a second, on simulators whose times are no phone's; and the fix would be a new
+topology of our workers (the view worker nested in the downloader, or every frame relayed by the page), a structural
+change with a reviewed design, not one to make for a simulator's millisecond. *Not measured:* a phone's port, and the
+viewer's own per-frame wait. If a phone sitting times the viewer's frames, the port's share is the question to carry; on
+WebKit `main` the direct path (§Theory) would remove it, in a release not yet shipped.
+
+Scope: three iOS 26 simulators on one shared Mac runner, the Mac's processor; a page of two workers, not the viewer; the
+scroll scripted and its hold a stand-in; one run of three rounds. No time here is a phone's.
+
+## For the owner, in plain words
+
+Our viewer's background workers pass each picture, and the small messages about it, through a "message channel". On
+iPhones the browser engine in the shipped iOS 26 builds sends every such message past the page's main thread and asks a
+second process before handing it over; WebKit's newest code has a shortcut, but no iOS release has it yet. Measured on
+the iPhone simulators, that detour is real and consistent: a message channel was slower than the alternatives every
+single time. But it is small, about half a millisecond to a millisecond per round trip, while a picture arrives every 33
+milliseconds, and by the test agreed before the run it was not larger than the channel's own jitter for pictures. So
+nothing changes in the viewer. Changing how our workers are wired together to save it would be a structural change for a
+gain too small to matter on a simulator; if a test on a real iPhone ever shows the viewer waiting on pictures, this is
+one place to look.

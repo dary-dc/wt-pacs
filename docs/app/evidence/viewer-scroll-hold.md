@@ -127,10 +127,10 @@ under `window` (+0.02 to +0.07). P3 **refuted**: the page's callbacks run 0.1–
   with at most 3 gaps over 50 ms in 5 s (the longest 135 ms). Its own callbacks are at most 2.4 % of that time; the rest
   is the engine's work during the scroll (layout, paint, the canvas's frames, the scheme's loads), unattributed here.
   **Nothing to remove in the viewer's code**: no callback of it is large enough to be the cause.
-* **Open, theory only:** the channel loop waits longer while the viewer scrolls (0.65–0.87 against 0.14–0.40) than
-  on the empty page. Our downloader and view worker talk over a `MessageChannel` too (`View.dial`); if every delivery
-  there also waits on the networking process, each frame between our two workers pays it on iOS. Not measured: a row
-  is queued to time it.
+* **Was open, theory only; measured 2026-12-26:** the channel loop waits longer while the viewer scrolls (0.65–0.87
+  against 0.14–0.40) than on the empty page, and our downloader and view worker talk over a `MessageChannel` too
+  (`View.dial`). On the same simulators a port between two workers was slower than a relay through the page in every
+  pair, by 0.3–1.3 ms a turn, within its own noise for frames; nothing changed ([`worker-port-wait-ios.md`](worker-port-wait-ios.md) §Verdict).
 
 Scope: three iOS 26 simulators on one shared Mac runner, the Mac's processor; scripted events, so the browser's own
 touch handling is not in them; one series, on demand. No time here is a phone's; a phone owes the `window` probe's

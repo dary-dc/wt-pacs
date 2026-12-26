@@ -1,0 +1,14 @@
+iOS-26-2 idle     ask   ms a turn: port 0.570 [0.440–0.600]  page 0.140 [0.100–0.140]  nested 0.040 [0.020–0.040]  port−page 0.43 noise 0.16 beyond True
+iOS-26-2 idle     frame ms a turn: port 3.610 [3.520–4.060]  page 2.970 [2.800–3.200]  nested 2.810 [2.460–2.880]  port−page 0.64 noise 0.54 beyond True
+iOS-26-2 scrolled ask   ms a turn: port 1.080 [0.780–1.100]  page 0.260 [0.160–0.430]  nested 0.020 [0.020–0.060]  port−page 0.82 noise 0.32 beyond True
+iOS-26-2 scrolled frame ms a turn: port 4.490 [3.980–5.400]  page 3.230 [2.990–3.280]  nested 2.320 [2.050–2.380]  port−page 1.26 noise 1.42 beyond False
+iOS-26-4 idle     ask   ms a turn: port 0.480 [0.450–4.500]  page 0.150 [0.120–0.170]  nested 0.030 [0.020–0.040]  port−page 0.33 noise 4.05 beyond False
+iOS-26-4 idle     frame ms a turn: port 4.000 [3.680–4.620]  page 3.370 [3.270–3.810]  nested 2.680 [2.610–2.950]  port−page 0.63 noise 0.94 beyond False
+iOS-26-4 scrolled ask   ms a turn: port 0.760 [0.550–0.870]  page 0.250 [0.190–0.260]  nested 0.040 [0.030–0.040]  port−page 0.51 noise 0.32 beyond True
+iOS-26-4 scrolled frame ms a turn: port 4.860 [3.710–9.340]  page 3.590 [3.410–3.590]  nested 2.560 [2.520–2.720]  port−page 1.27 noise 5.63 beyond False
+iOS-26-5 idle     ask   ms a turn: port 0.440 [0.370–0.660]  page 0.140 [0.120–0.160]  nested 0.040 [0.030–0.040]  port−page 0.3 noise 0.29 beyond True
+iOS-26-5 idle     frame ms a turn: port 4.190 [3.530–9.080]  page 3.200 [2.890–3.230]  nested 2.850 [2.380–3.060]  port−page 0.99 noise 5.55 beyond False
+iOS-26-5 scrolled ask   ms a turn: port 1.020 [0.440–4.880]  page 0.190 [0.180–0.200]  nested 0.020 [0.020–0.040]  port−page 0.83 noise 4.44 beyond False
+iOS-26-5 scrolled frame ms a turn: port 4.550 [4.500–9.930]  page 3.520 [3.180–3.610]  nested 2.770 [2.750–2.880]  port−page 1.03 noise 5.43 beyond False
+misses: 0
+

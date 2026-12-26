@@ -1,0 +1,12 @@
+com.apple.CoreSimulator.SimRuntime.iOS-26-2 8623.1.14.10.9
+com.apple.CoreSimulator.SimRuntime.iOS-26-4 8624.1.16.10.6
+com.apple.CoreSimulator.SimRuntime.iOS-26-5 8624.2.5.10.4
+com.apple.CoreSimulator.SimRuntime.tvOS-26-2 8623.1.14.13.2
+com.apple.CoreSimulator.SimRuntime.tvOS-26-4 8624.1.16.13.2
+com.apple.CoreSimulator.SimRuntime.tvOS-26-5 8624.2.5.13.3
+com.apple.CoreSimulator.SimRuntime.watchOS-26-2 8623.1.14.12.2
+com.apple.CoreSimulator.SimRuntime.watchOS-26-4 8624.1.16.12.1
+com.apple.CoreSimulator.SimRuntime.watchOS-26-5 8624.2.5.12.3
+com.apple.CoreSimulator.SimRuntime.xrOS-26-2 8623.1.14.14.11
+com.apple.CoreSimulator.SimRuntime.xrOS-26-4 8624.1.16.14.7
+com.apple.CoreSimulator.SimRuntime.xrOS-26-5 8624.2.5.14.3
