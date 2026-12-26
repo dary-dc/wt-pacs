@@ -1,9 +1,6 @@
 --max-sessions deploy/README.md
 --max-sessions-per-address deploy/README.md
 --max-idle-timeout-ms deploy/README.md
---stall-after-bytes SIMPLIFY-NOW-REST
---opening-ask SIMPLIFY-NOW-REST
---fill-resumes-after-asks SIMPLIFY-NOW-REST
 --hold-sessions SIMPLIFY-NOW-REST
 --advise-tile-names SIMPLIFY-NOW-REST
 threads SIMPLIFY-NOW-REST
@@ -17,11 +14,7 @@ threads SIMPLIFY-NOW-REST
 --raw-quic LAB-FLAGS-OWNED
 --force-pool-reads LAB-FLAGS-OWNED
 WTPACS_READ_PATH LAB-FLAGS-OWNED
-decodeFirst RELEASE-GATHER-10
-decoderWorker RELEASE-GATHER-10
-networkChange RELEASE-GATHER-10
-readMin RELEASE-GATHER-10
-recycleAtBytes RELEASE-GATHER-10
-refuseWebCodecs RELEASE-GATHER-10
-startOnNeed RELEASE-GATHER-10
-transportFileOnFailure RELEASE-GATHER-10
+decoderWorker client/README.md
+networkChange docs/lab-only-in-the-product.md§2
+refuseWebCodecs docs/lab-only-in-the-product.md§2
+transportFileOnFailure docs/lab-only-in-the-product.md§2

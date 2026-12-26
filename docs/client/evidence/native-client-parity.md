@@ -66,8 +66,8 @@ native side. A row reading *not yet* is open.
   `core` is printed, not put in the title.
 * **Two cines.** The product's (Space) steps from the frame shown, as the browser's does; the lab's `--cine-hz` shows
   the frame due by the clock from the window's opening and counts late frames, for the native design run. Neither drives the other.
-* **No recycle.** The browser's recycle before a byte budget (`recycleAtBytes`) is a lab setting there, off by
-  default; not built.
+* **No recycle.** The browser's recycle is the lab's network-change arm there (its byte trigger `recycleAtBytes`
+  removed 2026-12-25); not built.
 
 ## Proposed: the series' metadata from the server (2026-10-30)
 
@@ -121,7 +121,7 @@ the fakes reach it. What holds native to the browser today is
 * **Two rigs.** The session's (`closure: "fail"`) wraps `transport::Session`; the downloader's (`closure: "redial"`)
   wraps `ResumingSession` with `Asking`, which is native's downloader.
 
-**What maps, and what does not.** Mapped: `noticesClose`, `bothStreamModes`, `reportsStats` (`inFlight`; `mediaReads`
+**What maps, and what does not.** Mapped: `noticesClose`, `bothStreamModes`, `reportsStats` (`inFlight`, removed 2026-12-25 with the sessions' count; `mediaReads`
 is optional), `oneDialServesLaterAsks`, `pushedFill`, `aTruncatedFrameIsAFailure`, `aDeadSessionNamesWhatItOwed`,
 `aLaterFailureIsNotTheFillsOne`, `redialsAfterClosure` (downloader rig), `aSlowFrameHoldsNoOther`,
 `aFrameIsLateOnlyWhenTheSessionGoesQuiet`, `endStreamIsAPromise`, `cancellable`, `anAskIsOnTheWireBeforeItReturns`,
