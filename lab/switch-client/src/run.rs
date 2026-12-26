@@ -251,34 +251,28 @@ impl Run<'_> {
             Net::Closed { conn, at, why } => {
                 self.rows.row(at, "closed", None, None, &format!("conn={conn} {why}"));
                 if self.old.as_ref().is_some_and(|old| old.conn == conn) {
-                    self.retire_old().await;
+                    self.retire_old();
                 }
                 if conn == self.conn && self.args.trigger == Trigger::Stall {
                     self.change(at, "closed", false).await;
                 }
             }
         }
-        self.close_old_once_paid().await;
+        self.close_old_once_paid();
     }
 
-    async fn close_old_once_paid(&mut self) {
+    fn close_old_once_paid(&mut self) {
         let paid = |old: &Old| old.owed.iter().all(|f| self.frames.has(*f) || self.refused.contains(f));
         if self.old.as_ref().is_some_and(paid) {
-            self.retire_old().await;
+            self.retire_old();
         }
     }
 
-    /// Closes the old connection, if any, and asks on the current one what it still owed.
-    async fn retire_old(&mut self) {
+    fn retire_old(&mut self) {
         let Some(old) = self.old.take() else { return };
         self.rows.row(Instant::now(), "close", None, None, &format!("conn={}", old.conn));
         old.session.connection.close(0u32.into(), b"moved");
         self.udp_rx += old.session.connection.stats().udp_rx.bytes;
-        let paid = |f: &u32| self.frames.has(*f) || self.refused.contains(f);
-        let owed: Vec<u32> = old.owed.into_iter().filter(|f| !paid(f)).collect();
-        for frame in owed {
-            self.send(FodMsg::RequestFrame { frame }).await;
-        }
     }
 
     async fn on_socket(&mut self, event: SocketEvent) {
@@ -345,7 +339,7 @@ impl Run<'_> {
             Ok(socket) => socket,
             Err(err) => return self.rows.row(Instant::now(), "error", None, None, &format!("bind {next}: {err}")),
         };
-        self.retire_old().await;
+        self.retire_old();
         if self.args.mode == Mode::Reconnect && old_stays {
             return self.make_before_break(next, socket).await;
         }
@@ -392,8 +386,8 @@ impl Run<'_> {
         self.dialing = Some(Dialing { endpoint, path: next, conn });
     }
 
-    /// The old connection keeps what it owes now (a pace's asks, a fill's frames begun), and every other owed frame is
-    /// asked on the new one.
+    /// Every owed frame is asked on the new one, as the old path may be dead with its address still listed; the old
+    /// connection is kept until what it owes now (a pace's asks, a fill's frames begun) is whole on either.
     async fn on_dialled(&mut self, dialled: Dialled) {
         let Some(dialing) = self.dialing.take_if(|d| d.conn == dialled.conn) else {
             return;
@@ -411,10 +405,10 @@ impl Run<'_> {
         };
         let note = format!("conn={} frames={kept:?}", self.conn - 1);
         self.rows.row(Instant::now(), "keep", None, None, &note);
-        let rest: Vec<u32> = self.owed_frames().filter(|f| !kept.contains(f)).collect();
+        let owed: Vec<u32> = self.owed_frames().collect();
         self.old = Some(Old { session, conn: self.conn - 1, owed: kept });
-        self.ask_again(rest).await;
-        self.close_old_once_paid().await;
+        self.ask_again(owed).await;
+        self.close_old_once_paid();
     }
 
     /// The old session once the new one is open; `None`, with an error row, when the dial fails.
@@ -611,9 +605,9 @@ mod tests {
     }
 
     /// A UDP relay to `server`, one upstream socket per client socket, that drops each datagram of every client socket
-    /// after the first for `hold` from its first datagram: a second connection's handshake waits for its probe timer.
-    /// A refusal read before the server listens ends nothing.
-    async fn held_relay(server: SocketAddr, hold: Duration) -> SocketAddr {
+    /// after the first for `hold` from its first datagram (a second connection's handshake waits for its probe timer),
+    /// and every datagram of the first either way while `lost` is set. A refusal read before the server listens ends nothing.
+    async fn held_relay(server: SocketAddr, hold: Duration, lost: Arc<AtomicBool>) -> SocketAddr {
         let near = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap());
         let addr = near.local_addr().unwrap();
         tokio::spawn(async move {
@@ -623,11 +617,11 @@ mod tests {
                 if !ups.iter().any(|(c, ..)| *c == from) {
                     let far = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap());
                     far.connect(server).await.unwrap();
-                    let (down, near) = (far.clone(), near.clone());
+                    let (down, near, first, lost) = (far.clone(), near.clone(), ups.is_empty(), lost.clone());
                     tokio::spawn(async move {
                         let mut buf = vec![0u8; 1 << 16];
                         loop {
-                            if let Ok(n) = down.recv(&mut buf).await {
+                            if let (Ok(n), false) = (down.recv(&mut buf).await, first && lost.load(Ordering::Relaxed)) {
                                 let _ = near.send_to(&buf[..n], from).await;
                             }
                         }
@@ -635,7 +629,8 @@ mod tests {
                     ups.push((from, far, Instant::now()));
                 }
                 let (i, (_, far, first)) = ups.iter().enumerate().find(|(_, (c, ..))| *c == from).unwrap();
-                if i == 0 || first.elapsed() >= hold {
+                let lost = i == 0 && lost.load(Ordering::Relaxed);
+                if !lost && (i == 0 || first.elapsed() >= hold) {
                     let _ = far.send(&buf[..n]).await;
                 }
             }
@@ -662,6 +657,8 @@ mod tests {
         Appears,
         /// As `Appears`, the new connection's first datagrams lost for this long.
         AppearsDialHeld(Duration),
+        /// As `Appears`, the old connection's path dark from then on: Wi-Fi lost, its address listed a moment longer.
+        LostAddressListed,
         Netlink,
         Dark(Duration),
         Slow,
@@ -684,7 +681,8 @@ mod tests {
         let dialled = match then {
             Then::Dark(_) => relay(server, dark.clone(), false).await,
             Then::Slow => relay(server, dark.clone(), true).await,
-            Then::AppearsDialHeld(hold) => held_relay(server, hold).await,
+            Then::AppearsDialHeld(hold) => held_relay(server, hold, dark.clone()).await,
+            Then::LostAddressListed => held_relay(server, Duration::ZERO, dark.clone()).await,
             _ => server,
         };
         let url = format!("https://{dialled}/");
@@ -709,6 +707,10 @@ mod tests {
                 }
                 Then::Force => signals.send(Signal::Force(Instant::now())).unwrap(),
                 Then::Appears | Then::AppearsDialHeld(_) => signals.send(Signal::Appears(Instant::now())).unwrap(),
+                Then::LostAddressListed => {
+                    dark.store(true, Ordering::Relaxed);
+                    signals.send(Signal::Appears(Instant::now())).unwrap();
+                }
                 Then::Netlink => signals.send(Signal::Netlink(Instant::now(), "addr")).unwrap(),
                 Then::Dark(d) => {
                     dark.store(true, Ordering::Relaxed);
@@ -783,12 +785,11 @@ mod tests {
     }
 
     /// Reconnecting while the old address stays is make-before-break: each answer the old connection owes at the
-    /// dial (a pace's asks, a fill's frames begun) finishes on it after the dial and is not asked again, and the old
-    /// connection closes after the last of them (the client's `close` row, or the `closed` one if that comes first).
+    /// dial (a pace's asks, a fill's frames begun) is asked again on the new one and is whole after the dial, and the
+    /// old connection closes after the last of them (the client's `close` row, or the `closed` one if that comes first).
     #[tokio::test]
     async fn a_reconnect_beside_a_live_old_path_lets_the_old_connection_finish() {
-        let pace = ["--ask", "pace", "--frames", "0-39", "--pace-ms", "20"];
-        for ask in [&pace[..], &FILL[..]] {
+        for ask in [&PACE[..], &FILL[..]] {
             let rows = rows_of(40, 1 << 20, &[ask, &["--mode", "reconnect"]].concat(), Then::Appears).await;
             let dial = rows[the(&rows, "dial", "conn=1")].t;
             let whole_at = |f: u32| rows.iter().find(|r| r.event == "last_byte" && r.frame == Some(f)).map(|r| r.t);
@@ -797,15 +798,37 @@ mod tests {
             let asked_old: HashSet<u32> = frames(&|r| r.event == "ask" && r.note == "conn=0");
             let in_flight = if asked_old.is_empty() { started } else { asked_old };
             let owed: Vec<u32> = in_flight.into_iter().filter(|f| whole_at(*f).is_none_or(|t| t > dial)).collect();
-            assert!(!owed.is_empty(), "nothing owed at the dial");
+            assert!(!owed.is_empty(), "nothing owed at the dial: {}", log(&rows));
             let closes = |r: &&Row| (r.event == "close" || r.event == "closed") && r.note.starts_with("conn=0");
             let closed = rows.iter().find(closes).expect("conn=0 never closed").t;
             for f in &owed {
                 assert!(whole_at(*f).is_some_and(|t| t > dial && t < closed), "frame {f}: dial {dial} closed {closed}");
-                let again = rows.iter().any(|r| r.event == "ask" && r.frame == Some(*f) && r.note == "conn=1");
-                assert!(!again, "frame {f} asked again");
+                let on_new = |r: &Row| r.note == "conn=1" && (r.event == "ask" && r.frame == Some(*f) || r.event == "fill" && r.frame <= Some(*f));
+                assert!(rows.iter().any(on_new), "frame {f} not asked again");
             }
             assert_eq!(count(&rows, "last_byte", ""), 40);
+            assert_eq!(count(&rows, "end", "done"), 1);
+            assert_eq!(count(&rows, "end", "conns=2"), 1);
+        }
+    }
+
+    /// Reconnecting while the old address is still listed but its path is dead (Wi-Fi lost, the route gone before the
+    /// address, as on the Android emulator) lets the old connection go soon after the new one opens: every frame the
+    /// old one owed at the dial is asked again on the new one, not left to the old one's idle timeout (30 s).
+    #[tokio::test]
+    async fn a_reconnect_beside_a_dead_old_path_asks_again_what_the_old_one_owed() {
+        for ask in [&PACE[..], &FILL[..]] {
+            let rows = rows_of(40, 256 << 10, &[ask, &["--mode", "reconnect"]].concat(), Then::LostAddressListed).await;
+            let dial = rows[the(&rows, "dial", "conn=1")].t;
+            let keep = &rows[the(&rows, "keep", "conn=0")].note;
+            let kept: Vec<u32> = keep.split(['[', ']']).nth(1).unwrap().split(", ").filter_map(|f| f.parse().ok()).collect();
+            assert!(!kept.is_empty(), "nothing kept: {}", log(&rows));
+            for f in kept {
+                let on_new = |r: &Row| r.note == "conn=1" && (r.event == "ask" && r.frame == Some(f) || r.event == "fill" && r.frame <= Some(f));
+                assert!(rows.iter().any(on_new), "frame {f} not asked again: {}", log(&rows));
+            }
+            let closed = rows[the(&rows, "close", "conn=0")].t;
+            assert!(closed - dial < 10_000_000, "dial {dial} closed {closed}: {}", log(&rows));
             assert_eq!(count(&rows, "end", "done"), 1);
             assert_eq!(count(&rows, "end", "conns=2"), 1);
         }

@@ -32,8 +32,11 @@ switch-client --url https://HOST:4433/ --cert-sha256 HEX --mode migrate|reconnec
 
 A reconnect asks again what it is still owed: a fill from its first frame not yet whole, a pace each frame asked and not
 yet whole. While the old address stays (Wi-Fi appears beside mobile data, `--trigger os`), a reconnect makes before it
-breaks: the new connection dials from its own endpoint, the old one keeps what it owes at the dial (a pace's asks, a
-fill's frames begun) and closes once they are whole; the rest is asked on the new one. A refused frame is owed no more (a refused fill, its whole range). Exit 0 when every frame asked is whole or
+breaks: the new connection dials from its own endpoint and, once it opens, everything still owed is asked on it; the
+old one is kept until what it owed at the dial (a pace's asks, a fill's frames begun) is whole on either, then closed.
+A listed address does not say the old path is alive: on Android the route goes before the address when Wi-Fi is lost,
+and the old connection would hold its frames until quinn's idle timeout (30 s). What it costs when Wi-Fi merely
+appears, the rest of each frame begun sent twice, is `docs/native/evidence/reconnect-after-a-loss.md`. A refused frame is owed no more (a refused fill, its whole range). Exit 0 when every frame asked is whole or
 refused, 1 at `--timeout-s`. The new source is kept only once the move or the dial succeeds, so a failed dial is retried
 at the next trigger; the dial holds the event loop for up to quinn's idle timeout (30 s) on a dead path.
 

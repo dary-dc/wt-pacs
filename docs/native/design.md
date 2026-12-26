@@ -72,7 +72,7 @@ Decided by the owner 2026-12-23; the events, waits, rules and trial in
 | a native client speaks raw QUIC with its own ALPN, `wt-pacs/1`, beside WebTransport for the browser | 2026-10-26, the owner | [`quic.md`](quic.md) §5 item 2, [`README.md`](README.md) §8 |
 | the native path is paused; the web's mobile options are explored first | 2026-11-15, the owner | [`../lines/native.md`](../lines/native.md) |
 | the server offers `wt-pacs/1` only under `--raw-quic` | 2026-12-05, the release | [`../WIRE.md`](../WIRE.md) §The raw QUIC mapping |
-| the first native version reconnects (make-before-break where the old path lives) and does not move; *nearby* covers the rest | 2026-12-23, the owner | [`evidence/first-version.md`](evidence/first-version.md), [`evidence/nearby-depth.md`](evidence/nearby-depth.md) (its floor, 2 ahead) |
+| the first native version reconnects (make-before-break where the old path lives, every owed frame asked on the new connection once ready, since a listed address may be dead: 2026-12-25) and does not move; *nearby* covers the rest | 2026-12-23, the owner | [`evidence/first-version.md`](evidence/first-version.md), [`evidence/nearby-depth.md`](evidence/nearby-depth.md) (its floor, 2 ahead), [`evidence/reconnect-after-a-loss.md`](evidence/reconnect-after-a-loss.md) |
 
 The owner's other open decisions (app shape, the cache's policy, intended use, distribution, the QUIC stack per
 platform) stay where they are: [`README.md`](README.md) §7, [`quic.md`](quic.md) §5.

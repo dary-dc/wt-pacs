@@ -111,7 +111,11 @@ held; and a series whose memory window is smaller than `k` at cine pace (none of
    lives takes that connection back (Wi-Fi back, then lost inside `L`); a change while a dial runs abandons that dial if
    its network is gone; the newest network wins.
 2. **An ask belongs to the connection it was written on.** At the switch: asks owed on a dead connection move to the new
-   one at once; asks owed on a living one (make-before-break) stay there until it ends, then move. Its deadline is
+   one at once; asks owed on a living one (make-before-break) stay there until it ends, then move. *Corrected
+   2026-12-25* ([`reconnect-after-a-loss.md`](reconnect-after-a-loss.md)): a listed address does not say the old path
+   lives. On the Android emulator, when Wi-Fi is lost, the route goes before the address, and a frame left on the old
+   connection waited 30 s. So every ask still owed is also asked on the new connection once it is ready, the first copy
+   kept, and the old one closes once its asks are whole on either. Its deadline is
    `onLosing`'s `maxMsToLive`, which only a callback registered for that network (mobile) receives, not the default
    network's (*theory*: neither *NM* §1 nor the Android page says so); an ask whose frame needs longer than the time
    left is asked again on the new connection at once, the first copy kept. While the new connection dials, new asks go
