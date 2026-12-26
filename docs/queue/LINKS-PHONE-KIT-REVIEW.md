@@ -4,6 +4,17 @@ heartbeat: 2026-12-26 07:55 UTC
 by: Yko5yAZV
 outputs: (none yet)
 
+## Plan
+
+Decided: a blind review of `claude/links-phone-kit` 4f38c5e7f..696be90d0 (PR 971 into `claude/ring-fewer-notices`) against LINKS-PHONE-KIT's brief and plan; nothing merged.
+1. The merge 4f38c5e7f redone with `git merge` in a scratch tree: same tree, or each difference read.
+2. `table.py`/`table_test.py`: tests rerun, the six mutants redone, one more of my own on the pass bar.
+3. `android.sh`: read whole; resumability, the mobile-data refusal, the budget, the sums and certificate checks; run what runs without a device (shellcheck, a stubbed `adb`).
+4. The page (§The S23 sitting): pushed at 27529b50e before the dry run's run; the bar in `table.py` is the page's bar; recompute `table.md` from the dry run's `rows.jsonl`.
+5. Run the kit from its page alone: download run 51909589576's artifact, check SHA256SUMS and the certificate, follow the steps as far as a container with no device allows; an emulator here if KVM exists, else named as not run.
+6. The workflow: push-only trigger, `contents: read`, no secret, actions pinned.
+Checked by: commands rerun here; findings as B/M/m in `docs/queue/LINKS-PHONE-KIT-REVIEW/findings.md`; ends "ready to merge: branch, commit" or fix rows.
+
 ## Resume
 
 2026-12-26 07:55 UTC: claimed. Next: the brief.
