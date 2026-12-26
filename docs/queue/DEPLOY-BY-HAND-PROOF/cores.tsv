@@ -1,0 +1,16 @@
+run4	B --cpuset-cpus 0,1 	300/300 received, 300 exact	fill 388 ms, first exact on screen 181 ms
+run4	A --cpuset-cpus 0 	300/300 received, 300 exact	fill 398 ms, first exact on screen 196 ms
+run4	A --cpuset-cpus 0 	300/300 received, 300 exact	fill 411 ms, first exact on screen 206 ms
+run4	B --cpuset-cpus 0,1 	300/300 received, 300 exact	fill 414 ms, first exact on screen 232 ms
+run4	A --cpuset-cpus 0 	300/300 received, 300 exact	fill 394 ms, first exact on screen 186 ms
+run4	B --cpuset-cpus 0,1 	300/300 received, 300 exact	fill 403 ms, first exact on screen 205 ms
+run4	B --cpuset-cpus 0,1 	300/300 received, 300 exact	fill 422 ms, first exact on screen 234 ms
+run4	A --cpuset-cpus 0 	300/300 received, 300 exact	fill 395 ms, first exact on screen 179 ms
+run5	B --cpuset-cpus 0,1 	300/300 received, 300 exact	fill 671 ms, first exact on screen 320 ms
+run5	A --cpuset-cpus 0 	300/300 received, 300 exact	fill 704 ms, first exact on screen 352 ms
+run5	A --cpuset-cpus 0 	300/300 received, 300 exact	fill 670 ms, first exact on screen 311 ms
+run5	B --cpuset-cpus 0,1 	300/300 received, 300 exact	fill 668 ms, first exact on screen 314 ms
+run5	A --cpuset-cpus 0 	300/300 received, 300 exact	fill 667 ms, first exact on screen 309 ms
+run5	B --cpuset-cpus 0,1 	300/300 received, 300 exact	fill 668 ms, first exact on screen 331 ms
+run5	B --cpuset-cpus 0,1 	300/300 received, 300 exact	fill 675 ms, first exact on screen 309 ms
+run5	A --cpuset-cpus 0 	300/300 received, 300 exact	fill 662 ms, first exact on screen 295 ms

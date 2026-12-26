@@ -1,0 +1,27 @@
++ PS4='+ ${EPOCHREALTIME} '
++ 1798317322.163062 COMMIT=1a5f523243b4f87f1013ac2853f1e0a3dcb445a9
++ 1798317322.163070 NAME=viewer.test
++ 1798317322.163073 ADDR=127.0.0.1
++ 1798317322.163075 LISTEN=127.0.0.1:443
++ 1798317322.163077 SITES=/etc/nginx/sites-enabled
++ 1798317322.163079 FROM=/opt/series
++ 1798317322.163081 SERIES=us_cine_smoke
++ 1798317322.163083 NEW=1a5f523243b4f87f1013ac2853f1e0a3dcb445a9
++ 1798317322.163092 INNER=8765
++ 1798317322.163104 CHAIN=/etc/ssl/host/viewer.test.chain
++ 1798317322.163112 KEY=/etc/ssl/host/viewer.test.key
++ 1798317322.163115 CORES='--cpus 2'
++ 1798317322.163118 VISIT_REPORTS=1
++ 1798317322.163120 SERVER_FLAGS=
++ 1798317322.163125 H2=
++ 1798317322.163165 docker pull -q ghcr.io/dary-dc/wt-pacs-web:1a5f523243b4f87f1013ac2853f1e0a3dcb445a9
+ghcr.io/dary-dc/wt-pacs-web:1a5f523243b4f87f1013ac2853f1e0a3dcb445a9
++ 1798317327.462171 render 1a5f523243b4f87f1013ac2853f1e0a3dcb445a9
++ 1798317327.462512 docker run --rm --entrypoint sh -e SERIES=us_cine_smoke -e 'HTTP_LISTEN=127.0.0.1:443 ssl' -e 'TLS_LISTEN= ssl_certificate /etc/ssl/host/viewer.test.chain; ssl_certificate_key /etc/ssl/host/viewer.test.key;' -e 'WT_ORIGINS=https://viewer.test:4433 wss://viewer.test:4433' -e WEBSOCKET= ghcr.io/dary-dc/wt-pacs-web:1a5f523243b4f87f1013ac2853f1e0a3dcb445a9 -c 'envsubst "\${SERIES} \${HTTP_LISTEN} \${TLS_LISTEN} \${WT_ORIGINS} \${WEBSOCKET}" < /etc/nginx/templates/wt-pacs.conf.template'
++ 1798317327.462601 sed -e 's/server_name  _;/server_name viewer.test;/' -e 's#alias /studies/#alias /srv/wt-pacs-studies/#'
++ 1798317327.788294 docker rmi ghcr.io/dary-dc/wt-pacs-web:1a5f523243b4f87f1013ac2853f1e0a3dcb445a9
++ 1798317327.957079 grep -nE '^\s*(listen|server_name|ssl_certificate|ssl_certificate_key|http2|include) ' site-1a5f523243b4f87f1013ac2853f1e0a3dcb445a9.conf
+19:    listen       127.0.0.1:443 ssl;
+20:     ssl_certificate /etc/ssl/host/viewer.test.chain; ssl_certificate_key /etc/ssl/host/viewer.test.key;
+21:    server_name viewer.test;
+37:    include      /etc/nginx/mime.types;
