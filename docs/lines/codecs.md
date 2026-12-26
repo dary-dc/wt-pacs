@@ -20,8 +20,9 @@ measured, and every result names its fixtures.
 
 ## In flight
 
-* **Asked-frame readers** (PR 648, [page](../disk-access/evidence/asked-frame-readers.md)): runners 12-25:
-  64+ sessions refused (admission), fix queued; at 1 and 16, CPU a tie.
+* **Asked-frame readers** (PR 648, [page](../disk-access/evidence/asked-frame-readers.md)): runners 12-26,
+  1 to 256 sessions after the admission fix: CPU a tie or the ring ≤ 5 % lower, ring threads flat, waits saturated.
+  Draft PR into `claude/disk-readers` from `claude/disk-readers-admission-fix`; its review is next.
 * **Element playback, shelved** (the owner, 2026-12-15): its code reverted from the release (`fda592905`, `040f763a1`;
   PR 536 merged at `3dc0bc3c3`); under `?play=element-url` it still booted the view worker and dialled a WebTransport session
   it asked nothing of, beside the MP4's HTTP/3 fetch, so no comparison with the other arms was fair. The
