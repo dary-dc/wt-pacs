@@ -1,12 +1,14 @@
-"""The channels visit's blocks in a seeded order: docs/app/evidence/port-to-worker.md §Protocol.
+"""The channels visits' blocks in a seeded order: docs/app/evidence/port-to-worker.md §Protocol; ios-lean's,
+docs/app/evidence/leanest-link-on-the-iphone.md §Protocol.
 
-    python3 schedule.py android|ios > schedule.json
+    python3 schedule.py android|ios|ios-lean > schedule.json
 """
 import json
 import random
 import sys
 
-ARMS = {"android": ["port-worker", "port-main", "listener"], "ios": ["scheme-worker", "socket-worker", "eval-main"]}
+ARMS = {"android": ["port-worker", "port-main", "listener"], "ios": ["scheme-worker", "socket-worker", "eval-main"],
+        "ios-lean": ["scheme-worker", "scheme-pieces", "scheme-offmain", "scheme-each", "nested-worker", "shared-worker", "eval-main"]}
 SIZES = {"gesture": 11, "frame": 1_210_937}
 ROUNDS = 20
 SEED = 20261225
@@ -27,4 +29,5 @@ def schedule(system: str) -> list[dict]:
 
 
 if __name__ == "__main__":
-    json.dump({"messages": 10, "gapMs": 70, "tailMs": 300, "pings": 30, "blocks": schedule(sys.argv[1])}, sys.stdout)
+    system = sys.argv[1]
+    json.dump({"messages": 10, "gapMs": 70, "tailMs": 300, "pings": 30, "lean": system == "ios-lean", "blocks": schedule(system)}, sys.stdout)

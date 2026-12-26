@@ -1512,6 +1512,7 @@ dependencies = [
  "pollster",
  "serde_json",
  "series-bundle",
+ "socket2",
  "tokio",
  "wgpu",
  "wtransport",
@@ -1710,6 +1711,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "page-relay"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "quinn",
+ "rcgen 0.13.2",
+ "ring",
+ "rustls",
+ "tokio",
+]
+
+[[package]]
 name = "parking_lot"
 version = "0.12.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1765,6 +1779,15 @@ name = "plain"
 version = "0.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b4596b6d070b27117e987119b4dac604f3c58cfb0b191112e24771b2faeac1a6"
+
+[[package]]
+name = "plan-parity"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "native-client",
+ "serde_json",
+]
 
 [[package]]
 name = "pollster"
@@ -2511,6 +2534,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
 
 [[package]]
+name = "swift-app-core"
+version = "0.1.0"
+dependencies = [
+ "compose-app-core",
+]
+
+[[package]]
 name = "switch-client"
 version = "0.1.0"
 dependencies = [
@@ -3083,6 +3113,20 @@ name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
+
+[[package]]
+name = "viewer-shell-carrier"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "fod",
+ "frame-envelope",
+ "jni",
+ "libc",
+ "native-client",
+ "tokio",
+ "wtransport",
+]
 
 [[package]]
 name = "walkdir"

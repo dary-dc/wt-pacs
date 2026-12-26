@@ -251,6 +251,25 @@ class Binding(unittest.TestCase):
         self.assertEqual(run.returncode, 2)
         self.assertIn("one address", run.stderr)
 
+    def test_a_pair_needs_no_exact_transport(self):
+        """--exact-metadata alone serves the exact series' metadata, and no transport file under its id; --exact-transport
+        adds it, and alone is refused."""
+        with tempfile.TemporaryDirectory() as d:
+            lossy, exact, transport = Path(d, "lossy.json"), Path(d, "exact.json"), Path(d, "t.json")
+            lossy.write_text('{"exactSeries": "s1"}')
+            exact.write_text("{}")
+            transport.write_text("{}")
+            pair = ["--metadata", str(lossy), "--exact-metadata", str(exact)]
+            with started(*pair) as url:
+                self.assertEqual(self.get(url + "series/s1/metadata")[0], 200)
+                with self.assertRaises(urllib.error.HTTPError):
+                    self.get(url + "wt/s1/dev-transport.json")
+            with started(*pair, "--exact-transport", str(transport)) as url:
+                self.assertEqual(self.get(url + "wt/s1/dev-transport.json")[0], 200)
+            run = subprocess.run([*COMMAND, "--metadata", str(lossy), "--exact-transport", str(transport)], capture_output=True, text=True, timeout=10)
+            self.assertEqual(run.returncode, 2)
+            self.assertIn("needs --exact-metadata", run.stderr)
+
     def test_cert_serves_https_alone(self):
         """--cert and --key serve the page over TLS with that certificate; plain http on the port gets no page, and a
         connection that never speaks does not hold the next one."""

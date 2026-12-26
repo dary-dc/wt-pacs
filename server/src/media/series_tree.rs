@@ -27,6 +27,11 @@ impl SeriesName {
         let (study, series) = path.strip_prefix('/')?.split_once('/')?;
         (coded_uid(study) && coded_uid(series)).then(|| Self { study: study.into(), series: series.into() })
     }
+
+    /// Another series of this one's study, by its coded UID.
+    pub fn beside(&self, series: &str) -> Option<Self> {
+        coded_uid(series).then(|| Self { study: self.study.clone(), series: series.into() })
+    }
 }
 
 fn coded_uid(segment: &str) -> bool {
@@ -294,6 +299,17 @@ mod tests {
             &format!("/TOMG/{longest}00"),
         ] {
             assert!(SeriesName::parse(path).is_none(), "{path:?} accepted");
+        }
+    }
+
+    /// A series beside another is named by its coded UID alone and lives in the other's study folder: a path, a
+    /// traversal or a name outside the grammar names none.
+    #[test]
+    fn a_series_beside_another_is_in_its_study_by_a_coded_uid_alone() {
+        let view = SeriesName::parse("/TOMG/A_z~").unwrap();
+        assert_eq!(series_path(Path::new("/r"), &view.beside("EXAC").unwrap()), Path::new("/r/TOMG/EXAC.sbnd"));
+        for series in ["/TOMG/EXAC", "TOMH/EXAC", "..", "EXA", "", "dbts_b1", "EX-C"] {
+            assert!(view.beside(series).is_none(), "{series:?} accepted");
         }
     }
 

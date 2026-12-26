@@ -1,0 +1,19 @@
+order 0: safari removed-20s: right | +0.26s closed None owed=True wait=20342 | painted 20.576s
+order 1: chrome removed-3s: right | +0.05s closed None owed=True wait=4097 | painted 4.145s
+order 2: chrome removed-3s: right | +0.11s closed None owed=True wait=4215 | painted 4.324s
+order 3: safari removed-20s: right | +0.10s closed None owed=True wait=20295 | painted 20.378s
+order 4: chrome removed-20s: right | +0.08s closed None owed=True wait=22667 | painted 22.744s
+order 5: chrome removed-20s: right | +0.05s closed None owed=True wait=22599 | painted 22.645s
+order 6: safari removed-3s: right | +0.10s closed None owed=True wait=5071 | painted 5.159s
+order 7: safari removed-3s: right | +0.06s closed None owed=True wait=5079 | painted 5.125s
+order 8: chrome removed-20s: right | +0.07s closed None owed=True wait=22769 | painted 22.834s
+order 9: safari removed-20s: right | +0.04s closed None owed=True wait=20311 | painted 20.339s
+order 10: safari none: right | none | painted 16.109s
+order 11: chrome removed-3s: right | +0.04s closed None owed=True wait=4064 | painted 4.102s
+order 12: chrome none: right | none | painted 3.042s
+order 13: safari none: right | none | painted 16.134s
+order 14: chrome none: right | none | painted 3.07s
+order 15: chrome none: right | none | painted 3.021s
+order 16: safari removed-3s: right | +0.05s closed None owed=True wait=5059 | painted 5.106s
+order 17: safari none: right | none | painted 16.112s
+0 rounds against the rules

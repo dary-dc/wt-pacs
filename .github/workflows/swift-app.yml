@@ -1,0 +1,175 @@
+# The Swift app on iOS simulators: the Compose trial's screen in SwiftUI over the same Rust core through a plain C header,
+# painting into a CAMetalLayer; both apps built on each leg for their sizes. Behaviour only, no time from it is a
+# phone's. docs/native/evidence/swift-app.md
+name: swift-app
+
+on:
+  push:
+    branches: [claude/swift-screens-trial]
+    paths-ignore: ['docs/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: swift-app-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  # The server the Compose trial's iOS visits were served by (compose-app.md, run 51312043180): this tree's lacks a macOS swap.
+  SERVED_AT: 0e00b66f4feaefc7eb8c4b440e93f1cbbf6c8f1d
+  CARGO_TERM_COLOR: never
+
+jobs:
+  series:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - name: The demo's first set, dbts_a1, as scripts/demo-series.sh makes it
+        run: |
+          sudo apt-get install -y -q nasm ninja-build > /dev/null
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install -q meson
+          /tmp/venv/bin/pip install -q --require-hashes -r ingest/requirements.txt
+          /tmp/venv/bin/pip install -q --require-hashes -r lab/av1/requirements.txt
+          rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+          PATH="/tmp/venv/bin:$PATH" VENV=/tmp/venv scripts/demo-series.sh demo dbts_a1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: demo-series
+          path: |
+            demo/dbts_a1.sbnd
+            demo/dbts_a1.metadata.json
+
+  ios:
+    needs: series
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - leg: xcode-16-4
+            runner: macos-15
+          - leg: newest
+            runner: macos-26
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    env:
+      GRADLE_DIST: gradle-8.14.3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: demo-series
+          path: demo
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - name: "Xcode and runtimes: 16.4 and iOS 18.6 (the Compose trial's), or the newest with the first iOS 26 and the newest iOS"
+        run: |
+          mkdir -p out
+          if [[ ${{ matrix.leg }} == xcode-16-4 ]]; then
+            sudo xcode-select -s /Applications/Xcode_16.4.app
+            RUNTIMES=iOS-18-6
+          else
+            sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+            ids=$(xcrun simctl list runtimes | grep -o 'SimRuntime\.iOS-[0-9-]*' | sed 's/SimRuntime\.//' | sort -V -u)
+            RUNTIMES=$(printf '%s\n' "$(grep '^iOS-26-' <<<"$ids" | head -1)" "$(tail -1 <<<"$ids")" | sort -u | xargs)
+          fi
+          { xcodebuild -version; sw_vers; xcrun simctl list runtimes; echo "runtimes: $RUNTIMES"; } | tee out/toolchain.txt
+          [[ -n ${RUNTIMES// } ]] || { echo "no iOS runtime chosen"; exit 1; }
+          echo "RUNTIMES=$RUNTIMES" >> "$GITHUB_ENV"
+      - name: GNU sha256sum and sed first, as scripts/patch_crate.sh expects; meson and ninja for the decoders
+        run: |
+          brew install coreutils gnu-sed meson ninja
+          echo "$(brew --prefix coreutils)/libexec/gnubin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix gnu-sed)/libexec/gnubin" >> "$GITHUB_PATH"
+          echo "JDK=$JAVA_HOME_17_arm64" >> "$GITHUB_ENV"
+      - name: Gradle, for the Compose app
+        run: |
+          curl -sSLO "https://services.gradle.org/distributions/$GRADLE_DIST-bin.zip"
+          echo "$(curl -sSL "https://services.gradle.org/distributions/$GRADLE_DIST-bin.zip.sha256")  $GRADLE_DIST-bin.zip" | sha256sum -c
+          unzip -q "$GRADLE_DIST-bin.zip" -d /tmp
+          cat > /tmp/mirror.gradle <<'GRADLE'
+          def mirror = { it.maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" } }
+          beforeSettings { s ->
+              s.pluginManagement.repositories { mirror(delegate) }
+              s.dependencyResolutionManagement.repositories { mirror(delegate) }
+          }
+          GRADLE
+          echo "GRADLE=env JAVA_HOME=$JDK /tmp/$GRADLE_DIST/bin/gradle -q --init-script /tmp/mirror.gradle" >> "$GITHUB_ENV"
+      - name: The server, the decoders and the cores
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+          rustup target add aarch64-apple-ios-sim
+          git fetch -q --depth 1 origin "$SERVED_AT" && git worktree add -q /tmp/served "$SERVED_AT"
+          (cd /tmp/served && python3 lab/safari-session/macos_build.py && cargo build -q --release --no-default-features -p series-server)
+          mkdir -p target/release && cp /tmp/served/target/release/series-server target/release/
+          lab/compose-app/core/decoders.sh ios-sim /tmp/decoders
+          (cd lab && INGEST_BUILD=/tmp/decoders cargo rustc -q --release -p swift-app-core --target aarch64-apple-ios-sim --crate-type staticlib)
+          (cd lab && INGEST_BUILD=/tmp/decoders cargo rustc -q --release -p compose-app-core --target aarch64-apple-ios-sim --crate-type staticlib)
+      - name: The apps; the Compose app's build only recorded, its pins unchanged, and its generated bindings counted
+        run: |
+          lab/swift-app/build.sh target/aarch64-apple-ios-sim/release/libswift_app_core.a /tmp/decoders/payload/libdecode.a /tmp/swift > out/build.log 2>&1 || { tail -80 out/build.log; exit 1; }
+          lab/compose-app/ios/build.sh target/aarch64-apple-ios-sim/release/libcompose_app_core.a /tmp/decoders/payload/libdecode.a /tmp/compose > out/build-compose.log 2>&1 \
+            && echo "compose build: built" > out/compose-build.txt || { echo "compose build: failed" > out/compose-build.txt; tail -40 out/build-compose.log | tee -a out/compose-build.txt; }
+          wc -l /tmp/compose/uniffi/* lab/compose-app/app/build/bin/iosSimulatorArm64/releaseFramework/ComposeApp.framework/Headers/* 2>&1 | tee out/generated.txt || true
+      - name: Each app's size, as built and with its executable stripped
+        run: |
+          for app in /tmp/swift/SwiftApp.app /tmp/compose/ComposeApp.app; do
+            [[ -d $app ]] || continue
+            exe="$app/$(plutil -extract CFBundleExecutable raw "$app/Info.plist")"
+            xcrun strip -x -o /tmp/stripped "$exe"
+            echo "$(basename "$app") bundle_kib=$(du -sk "$app" | cut -f1) executable_bytes=$(wc -c <"$exe" | tr -d " ") stripped_bytes=$(wc -c </tmp/stripped | tr -d " ") $(vtool -show-build "$exe" | awk '$1 == "minos" || $1 == "sdk" {printf "%s=%s ", $1, $2}')"
+            find "$app" -type f | sed "s|^$app/||" | sort | tr '\n' ' '; echo
+          done | tee out/sizes.txt
+          for lib in target/aarch64-apple-ios-sim/release/*.a /tmp/decoders/payload/libdecode.a; do echo "$lib $(wc -c <"$lib" | tr -d " ")"; done | tee -a out/sizes.txt
+      - name: The visits, two plain ones per runtime
+        run: |
+          for r in $RUNTIMES; do
+            BUNDLE=net.wtpacs.swiftapp PROCESS=SwiftApp OPENSSL="$(brew --prefix openssl@3)/bin/openssl" OUT="out/$r" \
+              lab/compose-app/ios/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json "$r" /tmp/swift/SwiftApp.app
+          done
+      - if: always()
+        name: The verdict per runtime, then the check's own check (one byte of a kept sample, then of a kept paint, altered)
+        run: |
+          for r in $RUNTIMES; do
+            [[ -e out/$r/visit.json ]] || { echo "$r: no visits"; continue; }
+            node lab/compose-app/verdict.mjs "out/$r" "ios-$r" | tee "out/$r/verdict.jsonl" || true
+            sha256sum out/$r/*-*/*.rgba out/$r/*-*/*.samples > "out/$r/sums.txt" || true
+          done
+          r=${RUNTIMES%% *}
+          [[ -e out/$r/1-plain/first.rgba ]] || { echo "no kept paint on $r: no mutant" | tee out/mutants.txt; exit 0; }
+          for f in first.samples first.rgba; do
+            rm -rf /tmp/mutant && cp -R "out/$r" /tmp/mutant
+            python3 -c 'import sys; b = bytearray(open(sys.argv[1], "rb").read()); b[4096] ^= 1; open(sys.argv[1], "wb").write(b)' "/tmp/mutant/1-plain/$f"
+            node lab/compose-app/verdict.mjs /tmp/mutant mutant > /tmp/mutant.jsonl && code=0 || code=$?
+            echo "$f altered at byte 4096: verdict exit $code; $(head -1 /tmp/mutant.jsonl | head -c 400)"
+          done | tee out/mutants.txt
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: swift-app-${{ matrix.leg }}
+          path: |
+            out/*.txt
+            out/*.log
+            out/*/verdict.jsonl
+            out/*/sums.txt
+            out/*/host/*.log
+            out/*/*-*/*.json
+            out/*/*-*/*.txt
+            out/*/*-*/*.png
+            out/*/*-*/*.rgba
+            out/*/*-*/*.samples

@@ -1,0 +1,7 @@
+direct open - first_picture 3/3 exact_all 3/3 no_error 3/3 fill_ended 3/3 through_relay 3/3
+proxied open - first_picture 3/3 exact_all 3/3 no_error 3/3 fill_ended 3/3 through_relay 0/3
+proxied-ws open - first_picture 3/3 exact_all 3/3 no_error 3/3 fill_ended 3/3 through_relay 3/3
+proxied-ws open alter first_picture 0/1 exact_all 0/1 no_error 0/1 fill_ended 0/1 through_relay 1/1
+proxied-ws open unused first_picture 1/1 exact_all 1/1 no_error 1/1 fill_ended 1/1 through_relay 0/1
+mutant alter: caught
+mutant unused: caught

@@ -1,0 +1,36 @@
+2026-12-26T06:28:59Z
+  *APP* UID 99011 ProcessRecord{3554bae 8281:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a216i11}
+    oom adj: max=1001 curRaw=701 setRaw=701 cur=701 set=701
+    curProcState=15 mRepProcState=15 setProcState=15 lastStateTime=-11s476ms
+    cached=false empty=false
+    hasPendingCompaction=false    isFreezeExempt=false isPendingFreeze=false isFrozen=false
+  *APP* UID 10216 ProcessRecord{73f64f9 8256:net.wtpacs.viewershell/u0a216}
+    oom adj: max=1001 curRaw=700 setRaw=700 cur=700 set=700
+    curProcState=15 mRepProcState=15 setProcState=15 lastStateTime=-11s476ms
+    cached=false empty=false
+    hasPendingCompaction=false    isFreezeExempt=false isPendingFreeze=false isFrozen=false
+        cached=false empty=false hasAboveClient=false
+        cached=false empty=false hasAboveClient=false
+   6: 0100007F:A3B0 0100007F:B7FC 06 00000000:00000000 03:000007EA 00000000     0        0 0 3 0000000000000000                                      
+   8: 0100007F:DEB4 0100007F:B7FC 01 00000000:00000000 00:00000000 00000000 10216        0 50083 1 0000000000000000 20 4 0 10 -1                     
+   0: 00000000000000000000000000000000:B7FC 00000000000000000000000000000000:0000 0A 00000000:00000000 00:00000000 00000000  2000        0 48691 1 0000000000000000 100 0 0 10 0
+   8: 0000000000000000FFFF00000100007F:B7FC 0000000000000000FFFF00000100007F:BECA 06 00000000:00000000 03:0000013A 00000000     0        0 0 3 0000000000000000
+  72: 0000000000000000FFFF00000100007F:B7FC 0000000000000000FFFF00000100007F:C126 06 00000000:00000000 03:000000C8 00000000     0        0 0 3 0000000000000000
+  80: 0000000000000000FFFF00000100007F:B7FC 0000000000000000FFFF00000100007F:A256 06 00000000:00000000 03:00000EEA 00000000     0        0 0 3 0000000000000000
+ 145: 0000000000000000FFFF00000100007F:B7FC 0000000000000000FFFF00000100007F:DEB4 01 00000000:00000000 00:00000000 00000000  2000        0 50524 1 0000000000000000 20 4 21 17 17
+2026-12-26T06:38:47Z
+  *APP* UID 99011 ProcessRecord{3554bae 8281:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a216i11}
+    oom adj: max=1001 curRaw=910 setRaw=910 cur=910 set=910
+    curProcState=15 mRepProcState=15 setProcState=15 lastStateTime=-9m59s527ms
+    cached=true empty=false
+    hasPendingCompaction=false    isFreezeExempt=false isPendingFreeze=false isFrozen=true
+  *APP* UID 10216 ProcessRecord{73f64f9 8256:net.wtpacs.viewershell/u0a216}
+    oom adj: max=1001 curRaw=900 setRaw=900 cur=900 set=900
+    curProcState=15 mRepProcState=15 setProcState=15 lastStateTime=-9m59s527ms
+    cached=true empty=false
+    hasPendingCompaction=false    isFreezeExempt=false isPendingFreeze=false isFrozen=true
+        cached=true empty=false hasAboveClient=false
+        cached=true empty=false hasAboveClient=false
+   5: 0100007F:DEB4 0100007F:B7FC 01 00000000:00000000 00:00000000 00000000 10216        0 50083 1 0000000000000000 20 4 0 10 -1                     
+   0: 00000000000000000000000000000000:B7FC 00000000000000000000000000000000:0000 0A 00000000:00000000 00:00000000 00000000  2000        0 48691 1 0000000000000000 100 0 0 10 0
+   3: 0000000000000000FFFF00000100007F:B7FC 0000000000000000FFFF00000100007F:DEB4 01 00000000:00000000 00:00000000 00000000  2000        0 50524 1 0000000000000000 20 4 21 17 17

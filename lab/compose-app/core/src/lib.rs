@@ -6,6 +6,9 @@ mod android;
 mod display;
 mod gpu;
 
+#[cfg(target_vendor = "apple")]
+pub use gpu::attach_layer;
+
 use anyhow::{Context, Result};
 use native_client::count::Sent;
 use native_client::paint::Frame;

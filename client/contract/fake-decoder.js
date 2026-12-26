@@ -61,6 +61,8 @@ onmessage = async (e) => {
   if (inFlight > maxInFlight) maxInFlight = inFlight;
   const stamps = { ...m.stamps, decodeStart: now() };
   const bytes = new Uint8Array(m.bytes);
+  // A frame read in place goes back to the app as decoder.js gives it back; a transferred buffer is the stand-in's.
+  const back = m.bytes.buffer instanceof SharedArrayBuffer ? { buffer: m.bytes.buffer, at: m.bytes.byteOffset } : {};
   await (hold === "decode" ? held() : sleep(delayMs));
   if (lose && new TextDecoder().decode(bytes).startsWith("lose") && Atomics.add(lose.ticket, 0, 1) < lose.times) {
     if (lose.how === "crash") setTimeout(() => { throw new Error("the stand-in crashed on purpose"); });
@@ -68,7 +70,7 @@ onmessage = async (e) => {
   }
   if (new TextDecoder().decode(bytes).startsWith("fail")) {
     inFlight -= 1;
-    return void postMessage({ kind: "failed", index: m.index, reason: "the stand-in failed it on purpose" });
+    return void postMessage({ kind: "failed", index: m.index, reason: "the stand-in failed it on purpose", ...back });
   }
   const sab = new SharedArrayBuffer(bytes.length);
   new Uint8Array(sab).set(bytes);
@@ -89,6 +91,6 @@ onmessage = async (e) => {
     decodeSeq: seq,
     maxInFlight,
   });
-  postMessage({ kind: "done", index: m.index });
+  postMessage({ kind: "done", index: m.index, ...back });
   inFlight -= 1;
 };

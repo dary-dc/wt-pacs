@@ -1,0 +1,25 @@
+headless Chromium 159.0.8154.112, Linux x86_64
+== fix (exact client's onEnded dropped)
+before the stop: ✓ Lossless
+after: ✓ Lossless
+breaks: [[8834,"silent",null,true,9586]], left out 0
+== bug (exact client's onEnded restored)
+before the stop: ✓ Lossless
+after: ✓ Lossless
+breaks: [[8853,"silent",null,true,9587],[13418,"silent",null,true,5022]], left out 0
+== bug (exact client's onEnded restored)
+before the stop: ✓ Lossless
+after: ✓ Lossless
+breaks: [[8829,"silent",null,true,9591],[13401,"silent",null,true,5019]], left out 0
+== fix (exact client's onEnded dropped)
+before the stop: ✓ Lossless
+after: ✓ Lossless
+breaks: [[8830,"silent",null,true,9593]], left out 0
+== fix (exact client's onEnded dropped)
+before the stop: ✓ Lossless
+after: ✓ Lossless
+breaks: [[8792,"silent",null,true,9575]], left out 0
+== bug (exact client's onEnded restored)
+before the stop: ✓ Lossless
+after: ✓ Lossless
+breaks: [[8798,"silent",null,true,9587],[13369,"silent",null,true,5016]], left out 0

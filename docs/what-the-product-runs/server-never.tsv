@@ -1,0 +1,114 @@
+common/fod/src/lib.rs:43	fod::encode_fod_msg
+common/fod/src/lib.rs:52	fod::decode_fod_msg
+common/frame-envelope/src/lib.rs:12	frame_envelope::envelope_len
+common/frame-envelope/src/lib.rs:29	frame_envelope::unwrap
+common/series-bundle/src/writer.rs:21	<series_bundle::writer::BundleWriter>::create
+common/series-bundle/src/writer.rs:36	<series_bundle::writer::BundleWriter>::create::{closure#0}
+common/series-bundle/src/writer.rs:63	<series_bundle::writer::BundleWriter>::write_frame
+common/series-bundle/src/writer.rs:67	<series_bundle::writer::BundleWriter>::write_frame::{closure#0}
+common/series-bundle/src/writer.rs:80	<series_bundle::writer::BundleWriter>::finish
+common/series-bundle/src/writer.rs:89	<series_bundle::writer::BundleWriter>::finish::{closure#0}
+common/series-bundle/src/writer.rs:91	<series_bundle::writer::BundleWriter>::finish::{closure#1}
+common/series-bundle/src/writer.rs:98	<series_bundle::writer::BundleWriter>::finish::{closure#2}
+common/series-bundle/src/writer.rs:99	<series_bundle::writer::BundleWriter>::finish::{closure#3}
+common/series-bundle/src/writer.rs:104	<series_bundle::writer::BundleWriter as core::ops::drop::Drop>::drop
+common/series-bundle/src/writer.rs:111	series_bundle::writer::write_bundle
+common/series-bundle/src/writer.rs:112	series_bundle::writer::write_bundle::{closure#0}
+server/src/main.rs:20	series_server::main::{closure#0}::{closure#0}
+server/src/media/frame_pool.rs:39	<series_server::media::frame_pool::Pool>::new
+server/src/media/frame_pool.rs:45	<series_server::media::frame_pool::Pool>::buffers::{closure#0}
+server/src/media/frame_store.rs:45	<series_server::media::frame_store::FrameStore>::open::{closure#0}
+server/src/media/frame_store.rs:47	<series_server::media::frame_store::FrameStore>::open::{closure#1}
+server/src/media/frame_store.rs:139	<series_server::media::frame_store::FrameStore>::read_at_blocking
+server/src/media/frame_store.rs:149	<series_server::media::frame_store::FrameStore>::read_at_blocking::{closure#0}
+server/src/media/frame_store.rs:166	<series_server::media::frame_store::FrameStore>::force_pool_reads
+server/src/media/frame_store.rs:218	series_server::media::frame_store::nowait_supported_at
+server/src/media/frame_store.rs:219	series_server::media::frame_store::nowait_supported_at::{closure#0}
+server/src/media/frame_store.rs:221	series_server::media::frame_store::nowait_supported_at::{closure#1}
+server/src/media/frame_store.rs:230	series_server::media::frame_store::nowait_supported_at::{closure#2}
+server/src/media/frame_store.rs:232	series_server::media::frame_store::nowait_supported_at::{closure#3}
+server/src/media/frame_store.rs:235	series_server::media::frame_store::nowait_supported_at::{closure#4}
+server/src/media/read_path.rs:95	series_server::media::read_path::read_rest_on_pool
+server/src/media/read_path.rs:104	series_server::media::read_path::read_rest_on_pool::{closure#0}
+server/src/media/read_path.rs:269	<series_server::media::read_path::Ring>::build_on_first_miss
+server/src/media/read_path.rs:279	<series_server::media::read_path::Ring>::build_on_first_miss::{closure#0}
+server/src/media/read_path.rs:313	<series_server::media::read_path::Slot>::submit_tail
+server/src/media/read_path.rs:395	<series_server::media::read_path::TileReader>::read::{closure#0}::{closure#1}
+server/src/media/read_path.rs:430	<series_server::media::read_path::TileReader>::free_slot::{closure#2}
+server/src/media/read_path.rs:451	<series_server::media::read_path::TileReader>::escalate
+server/src/media/series_tree.rs:54	<series_server::media::series_tree::SeriesRefusal>::code
+server/src/media/series_tree.rs:58	<series_server::media::series_tree::SeriesRefusal>::reason
+server/src/media/series_tree.rs:69	<series_server::media::series_tree::SeriesRefusal>::is_the_servers
+server/src/media/series_tree.rs:73	<series_server::media::series_tree::SeriesRefusal>::of_io
+server/src/media/series_tree.rs:82	<series_server::media::series_tree::SeriesRefusal>::of_open
+server/src/media/series_tree.rs:83	<series_server::media::series_tree::SeriesRefusal>::of_open::{closure#0}
+server/src/media/series_tree.rs:149	<series_server::media::series_tree::SeriesTree>::open::{closure#0}
+server/src/media/series_tree.rs:197	series_server::media::series_tree::file_id::{closure#0}
+server/src/media/uring_reader.rs:51	<series_server::media::uring_reader::UringReader>::submit
+server/src/media/uring_reader.rs:57	<series_server::media::uring_reader::UringReader>::submit::{closure#0}
+server/src/media/uring_reader.rs:66	<series_server::media::uring_reader::UringReader>::reap
+server/src/media/uring_reader.rs:82	<series_server::media::uring_reader::UringReader>::park
+server/src/media/uring_reader.rs:114	<series_server::media::uring_reader::UringReader>::submit_and_wait
+server/src/transport/admission.rs:22	<series_server::transport::admission::AdmissionLimits as core::default::Default>::default
+server/src/transport/link.rs:109	<series_server::transport::link::Link>::refuse
+server/src/transport/link.rs:162	<series_server::transport::link::QuicSession>::quic
+server/src/transport/link.rs:190	<series_server::transport::link::ControlStream>::write
+server/src/transport/loss_bound.rs:39	<series_server::transport::loss_bound::LossBound>::new
+server/src/transport/loss_bound.rs:56	<series_server::transport::loss_bound::LossBound>::note_ack
+server/src/transport/loss_bound.rs:67	<series_server::transport::loss_bound::LossBound>::end_round
+server/src/transport/loss_bound.rs:91	<series_server::transport::loss_bound::LossBound>::bdp
+server/src/transport/loss_bound.rs:95	<series_server::transport::loss_bound::LossBound>::cap
+server/src/transport/loss_bound.rs:102	<series_server::transport::loss_bound::LossBound as quinn_proto::congestion::Controller>::on_sent
+server/src/transport/loss_bound.rs:106	<series_server::transport::loss_bound::LossBound as quinn_proto::congestion::Controller>::on_ack
+server/src/transport/loss_bound.rs:111	<series_server::transport::loss_bound::LossBound as quinn_proto::congestion::Controller>::on_end_acks
+server/src/transport/loss_bound.rs:116	<series_server::transport::loss_bound::LossBound as quinn_proto::congestion::Controller>::on_congestion_event
+server/src/transport/loss_bound.rs:121	<series_server::transport::loss_bound::LossBound as quinn_proto::congestion::Controller>::on_mtu_update
+server/src/transport/loss_bound.rs:126	<series_server::transport::loss_bound::LossBound as quinn_proto::congestion::Controller>::window
+server/src/transport/loss_bound.rs:128	<series_server::transport::loss_bound::LossBound as quinn_proto::congestion::Controller>::window::{closure#0}
+server/src/transport/loss_bound.rs:131	<series_server::transport::loss_bound::LossBound as quinn_proto::congestion::Controller>::metrics
+server/src/transport/loss_bound.rs:137	<series_server::transport::loss_bound::LossBound as quinn_proto::congestion::Controller>::clone_box
+server/src/transport/loss_bound.rs:153	<series_server::transport::loss_bound::LossBound as quinn_proto::congestion::Controller>::initial_window
+server/src/transport/loss_bound.rs:157	<series_server::transport::loss_bound::LossBound as quinn_proto::congestion::Controller>::into_any
+server/src/transport/loss_bound.rs:167	<series_server::transport::loss_bound::LossBoundConfig>::new
+server/src/transport/loss_bound.rs:173	<series_server::transport::loss_bound::LossBoundConfig as quinn_proto::congestion::ControllerFactory>::build
+server/src/transport/origin.rs:30	<series_server::transport::origin::Origins>::admit::{closure#1}
+server/src/transport/origin.rs:44	series_server::transport::origin::parse_origin
+server/src/transport/origin.rs:50	series_server::transport::origin::parse_origin::{closure#0}
+server/src/transport/pipeline.rs:119	<series_server::transport::pipeline::ProductPipeline as series_server::transport::pipeline::FramePipeline>::refuse
+server/src/transport/reports.rs:92	<series_server::transport::reports::Reports>::in_rate::{closure#0}
+server/src/transport/reports.rs:108	<series_server::transport::reports::Reports>::take::{closure#0}
+server/src/transport/restart.rs:34	<series_server::transport::restart::SlowStartRestart>::new
+server/src/transport/restart.rs:46	<series_server::transport::restart::SlowStartRestart>::rebuild
+server/src/transport/restart.rs:54	<series_server::transport::restart::SlowStartRestart>::note_ack
+server/src/transport/restart.rs:55	<series_server::transport::restart::SlowStartRestart>::note_ack::{closure#0}
+server/src/transport/restart.rs:64	<series_server::transport::restart::SlowStartRestart as quinn_proto::congestion::Controller>::on_sent
+server/src/transport/restart.rs:72	<series_server::transport::restart::SlowStartRestart as quinn_proto::congestion::Controller>::on_ack
+server/src/transport/restart.rs:84	<series_server::transport::restart::SlowStartRestart as quinn_proto::congestion::Controller>::on_end_acks
+server/src/transport/restart.rs:96	<series_server::transport::restart::SlowStartRestart as quinn_proto::congestion::Controller>::on_congestion_event
+server/src/transport/restart.rs:103	<series_server::transport::restart::SlowStartRestart as quinn_proto::congestion::Controller>::on_congestion_event::{closure#0}
+server/src/transport/restart.rs:112	<series_server::transport::restart::SlowStartRestart as quinn_proto::congestion::Controller>::on_mtu_update
+server/src/transport/restart.rs:117	<series_server::transport::restart::SlowStartRestart as quinn_proto::congestion::Controller>::window
+server/src/transport/restart.rs:121	<series_server::transport::restart::SlowStartRestart as quinn_proto::congestion::Controller>::metrics
+server/src/transport/restart.rs:125	<series_server::transport::restart::SlowStartRestart as quinn_proto::congestion::Controller>::clone_box
+server/src/transport/restart.rs:137	<series_server::transport::restart::SlowStartRestart as quinn_proto::congestion::Controller>::initial_window
+server/src/transport/restart.rs:141	<series_server::transport::restart::SlowStartRestart as quinn_proto::congestion::Controller>::into_any
+server/src/transport/restart.rs:151	<series_server::transport::restart::SlowStartRestartConfig>::new
+server/src/transport/restart.rs:157	<series_server::transport::restart::SlowStartRestartConfig as quinn_proto::congestion::ControllerFactory>::build
+server/src/transport/server.rs:97	series_server::transport::server::run_server::<_>::{closure#0}::{closure#0}
+server/src/transport/server.rs:194	<series_server::transport::server::Sessions>::new::{closure#0}
+server/src/transport/server.rs:328	series_server::transport::server::bind_any::<quinn::endpoint::Endpoint, series_server::transport::server::build_endpoint::{closure#0}>::{clo
+server/src/transport/server.rs:417	series_server::transport::server::serve_raw
+server/src/transport/server.rs:430	series_server::transport::server::serve_raw::{closure#0}::{closure#0}
+server/src/transport/server.rs:447	series_server::transport::server::log_series_refusal
+server/src/transport/server.rs:457	series_server::transport::server::log_origin_refusal
+server/src/transport/tuning.rs:84	<series_server::transport::tuning::TransportTuning as core::default::Default>::default
+server/src/transport/tuning.rs:106	<series_server::transport::tuning::TransportTuning>::to_transport_config::{closure#0}
+server/src/transport/websocket.rs:79	<series_server::transport::websocket::WsWriter>::send_fod
+server/src/transport/websocket.rs:212	series_server::transport::websocket::named_reader
+server/src/transport/websocket.rs:213	series_server::transport::websocket::named_reader::{closure#0}
+server/src/transport/websocket.rs:220	series_server::transport::websocket::admit
+server/src/transport/websocket.rs:301	series_server::transport::websocket::on_the_socket
+server/src/transport/websocket.rs:302	series_server::transport::websocket::on_the_socket::{closure#0}
+server/src/transport/wire.rs:14	<quinn::recv_stream::RecvStream as series_server::transport::wire::QuicStream<quinn::recv_stream::RecvStream>>::quic
+server/src/transport/wire.rs:26	<wtransport::stream::SendStream as series_server::transport::wire::QuicStream<quinn::send_stream::SendStream>>::quic
+server/src/transport/wire.rs:47	series_server::transport::wire::write_fod_msg::<_>

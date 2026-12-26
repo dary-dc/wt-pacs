@@ -1,0 +1,25 @@
+webview=com.android.webview
+clk_tck=100
+ro.product.model=sdk_gphone64_x86_64
+ro.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys
+ro.build.version.sdk=36
+MemTotal:        4014272 kB
+    versionName=162.0.8232.0
+net.core.rmem_default=229376
+net.core.rmem_max=262144
+battery=  AC powered: true
+wifi_on=1
+mobile_data=0
+mobile_data1=null
+mobile_data2=null
+/home/runner/work/wt-pacs/wt-pacs/kit/bin/x86_64/series-server: 1 file pushed, 0 skipped. 77.6 MB/s (6478936 bytes in 0.080s)
+/home/runner/work/wt-pacs/wt-pacs/kit/bin/x86_64/loopback-relay: 1 file pushed, 0 skipped. 211.4 MB/s (3674560 bytes in 0.017s)
+/home/runner/work/wt-pacs/wt-pacs/kit/series/dbts_a1.sbnd: 1 file pushed, 0 skipped. 265.5 MB/s (67815143 bytes in 0.244s)
+/home/runner/work/wt-pacs/wt-pacs/kit/cert/cert.pem: 1 file pushed, 0 skipped. 24.2 MB/s (664 bytes in 0.000s)
+/home/runner/work/wt-pacs/wt-pacs/kit/cert/key.pem: 1 file pushed, 0 skipped. 19.2 MB/s (241 bytes in 0.000s)
+5 files pushed, 0 skipped. 197.7 MB/s (77969544 bytes in 0.376s)
+round 0 wt decode 0: {"order": "warmup", "visit_s": 32.4, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [777, 37182], "result": {"page":{"arm":"wt","decode":false,"frames":56,"bytes":271249772,"startedAt":1798267528736,"endedAt":179826
+round 1 shared decode 0: {"order": "shared port journal wt ws", "visit_s": 32.5, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [37182, 102242], "result": {"page":{"arm":"shared","decode":false,"frames":56,"bytes":1084999088,"startedAt":179
+round 1 port decode 0: {"order": "shared port journal wt ws", "visit_s": 34.7, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [102242, 167901], "result": {"page":{"arm":"port","decode":false,"frames":56,"bytes":1084999088,"startedAt":1798
+the device is gone
+stopped (75): the same command again keeps the visits done and does the rest

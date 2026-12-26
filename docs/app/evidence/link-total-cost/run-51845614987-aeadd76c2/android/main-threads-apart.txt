@@ -1,0 +1,8 @@
+port-d0      n=5 ui 1.08-1.14 med 1.11 | renderer main 0.36-0.38 med 0.37
+port-d1      n=5 ui 1.09-1.15 med 1.11 | renderer main 0.64-0.68 med 0.66
+shared-d0    n=5 ui 1.73-2.40 med 1.82 | renderer main 0.36-0.48 med 0.39
+shared-d1    n=5 ui 1.54-1.64 med 1.61 | renderer main 0.64-0.72 med 0.67
+ws-d0        n=5 ui 0.05-0.06 med 0.06 | renderer main 0.34-0.40 med 0.37
+ws-d1        n=5 ui 0.06-0.08 med 0.06 | renderer main 0.59-0.70 med 0.64
+wt-d0        n=5 ui 0.05-0.07 med 0.06 | renderer main 0.35-0.41 med 0.40
+wt-d1        n=5 ui 0.06-0.07 med 0.06 | renderer main 0.64-0.71 med 0.69

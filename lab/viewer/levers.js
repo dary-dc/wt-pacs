@@ -53,12 +53,10 @@ function totalTime(post, origin, settle, opts, after, traced, tasks, spans) {
     steps: Array.from({ length: after }, (_, k) => k + 1),
     started: () => send("hello"),
     filled: () => send("filled"),
-    async finished({ error, issuedAt, firstShownMs, fillMs, frames, errors, stats, stepped = [], cine, boot }) {
+    async finished({ error, issuedAt, firstShownMs, fillMs, frames, errors, stats, stepped = [], cine, boot, mediaReads }) {
       if (error) return send("result", { error }).catch(() => {});
       // Each frame's digest is taken where the frame is held, so no pixel need reach the page: client/view/controller.js.
       const sha = Object.fromEntries(frames.map((f) => [f.i, f.sha]));
-      const reads = (fs) => Math.max(0, ...fs.map((f) => f.mediaReads ?? 0));
-      const mediaReads = reads(frames);
       const arrived = new Map(frames.map((f) => [f.i, f.page]));
       const byIndex = new Map(frames.map((f) => [f.i, f]));
       const asked = traced ? [] : stepped;

@@ -8,8 +8,9 @@ use std::path::Path;
 use tracing::{info, warn};
 
 /// Under `--root` a series' lines are not printed: no series is open until a session names one.
-pub(super) fn print(config: &ServeConfig, series: &Series, bound: &str, cert_sha256: &str) {
-    let host = url_host(config.bind, config.wt_port);
+/// `port` is the bound one, which `--port 0` leaves to the OS.
+pub(super) fn print(config: &ServeConfig, port: u16, series: &Series, bound: &str, cert_sha256: &str) {
+    let host = url_host(config.bind, port);
     let wt_url = format!("https://{host}/");
     println!("wt_url={wt_url}");
     if config.websocket {

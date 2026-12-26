@@ -1,0 +1,11 @@
+23:40:51 build
+23:40:59 iOS-26-2: create, boot, install
+23:42:24 iOS-26-2 counted: launch
+23:42:55 iOS-26-2 counted:       64 rows
+23:42:55 iOS-26-5: create, boot, install
+23:46:48 iOS-26-5 counted: launch
+23:47:18 iOS-26-5 counted:       64 rows
+23:47:20 iOS-26-2 native: launch
+23:47:29 iOS-26-2 native:       24 rows
+23:47:29 iOS-26-2 page: launch
+23:47:35 iOS-26-2 page:       24 rows

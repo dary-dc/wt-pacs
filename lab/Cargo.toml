@@ -9,10 +9,14 @@ members = [
     "metadata-store",
     "switch-client",
     "loopback-relay",
+    "viewer-shell/android/carrier",
+    "page-relay",
     "rn-app/core",
     "compose-app/core",
     "compose-app/bindgen",
+    "swift-app/core",
     "flutter-app/core",
+    "plan-parity",
 ]
 # Members of the root workspace (series-server's lab features name the first two), not of this one.
 exclude = ["cc-classify", "noise-ingest"]

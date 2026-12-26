@@ -1,0 +1,128 @@
+2026-12-26T05:39:37Z
+ACTIVITY MANAGER RUNNING PROCESSES (dumpsys activity processes)
+  All known processes:
+  *APP* UID 99001 ProcessRecord{842ff1a 5044:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a216i1}
+    user #0 uid=10216 ISOLATED uid=99001 gids={}
+    mRequiredAbi=x86_64 instructionSet=x86_64
+    class=org.chromium.android_webview.nonembedded.WebViewApkApplication
+    dir=/data/app/~~W_GNnoJV9V_tBDemSaupHA==/com.google.android.webview-_WDy3VzQArQTL-4Fy_DX4A==/WebViewGoogle.apk publicDir=/data/app/~~W_GNnoJV9V_tBDemSaupHA==/com.google.android.webview-_WDy3VzQArQTL-4Fy_DX4A==/WebViewGoogle.apk data=/data/user/0/com.google.android.webview
+    packageList={net.wtpacs.viewershell}
+    compat={420dpi}
+    thread=com.android.server.am.ApplicationThreadDeferred@789b9d6
+    pid=5044
+    lastActivityTime=-16s633ms    startUpTime=-16s948ms    startElapsedTime=-16s948ms
+    startSeq=82
+    mountMode=NONE
+    lastCpuTime=0
+    lastRssTime=-16s949ms rssProcState=20 rssStatType=0 nextRssTime=+17m14s788ms
+    lastRss=0.00 lastCachedRss=0.00
+    trimMemoryLevel=0
+    procStateMemTracker: best=4 () / pending state=1 highest=1 1.0x
+    lastRequestedGc=-16s866ms lastLowMemory=-16s866ms reportLowMemory=false
+    currentHostingComponentTypes=0x200 historicalHostingComponentTypes=0x200
+    adjSeq=6182 lruSeq=3517
+    oom adj: max=1001 curRaw=1 setRaw=1 cur=1 set=1
+    mCurSchedGroup=0 setSchedGroup=0 systemNoUi=false
+    curProcState=12 mRepProcState=12 setProcState=12 lastStateTime=-11s201ms
+    curCapability=-------T setCapability=-------T
+
+    cached=false empty=false
+    whenUnimportant=-11s201ms
+    hasClientActivities=true hasAboveClient=false treatLikeActivity=false
+    Services:
+      - ServiceRecord{26df83c u0 net.wtpacs.viewershell/org.chromium.content.app.SandboxedProcessService0:0 c:net.wtpacs.viewershell}
+    scheduleServiceTimeoutPending=false
+    lastCompactTime=0 lastCompactProfile=null
+    hasPendingCompaction=false    isFreezeExempt=false isPendingFreeze=false isFrozen=false
+    earliestFreezableTimeMs=--
+     Configuration={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.58 fontWeightAdjustment=0}
+     OverrideConfiguration={0.0 ?mcc0mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=undefined mActivityType=undefined mAlwaysOnTop=undefined mRotation=undefined} ?fontWeightAdjustment}
+     mLastReportedConfiguration={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.58 fontWeightAdjustment=0}
+  *APP* UID 10216 ProcessRecord{628ddb8 5005:net.wtpacs.viewershell/u0a216}
+    user #0 uid=10216 gids={3003, 50216, 20216, 9997}
+    mRequiredAbi=x86_64 instructionSet=null
+    dir=/data/app/~~Zvh5dhXpV3AEwhYkP2jUQw==/net.wtpacs.viewershell-Y4OO-GdxpF46wLa_8o4YZw==/base.apk publicDir=/data/app/~~Zvh5dhXpV3AEwhYkP2jUQw==/net.wtpacs.viewershell-Y4OO-GdxpF46wLa_8o4YZw==/base.apk data=/data/user/0/net.wtpacs.viewershell
+    packageList={net.wtpacs.viewershell}
+    packageDependencies={com.google.android.webview}
+    compat={420dpi}
+    thread=com.android.server.am.ApplicationThreadDeferred@dc78457
+    pid=5005
+    lastActivityTime=-17s615ms    startUpTime=-18s848ms    startElapsedTime=-18s848ms
+    startSeq=81
+    mountMode=DEFAULT
+    lastCpuTime=0
+    lastRssTime=-18s867ms rssProcState=20 rssStatType=0 nextRssTime=+17m14s788ms
+    lastRss=0.00 lastCachedRss=0.00
+    trimMemoryLevel=0
+    procStateMemTracker: best=4 () / pending state=1 highest=1 1.0x
+    lastRequestedGc=-18s472ms lastLowMemory=-18s472ms reportLowMemory=false
+    currentHostingComponentTypes=0x0 historicalHostingComponentTypes=0x0
+    adjSeq=6182 lruSeq=3495
+    oom adj: max=1001 curRaw=0 setRaw=0 cur=0 set=0
+  15: 0100007F:8DCE 0100007F:B7FC 01 00000000:00000000 00:00000000 00000000 10216        0 26157 1 0000000000000000 20 4 0 10 -1                     
+   1: 00000000000000000000000000000000:B7FC 00000000000000000000000000000000:0000 0A 00000000:00000000 00:00000000 00000000  2000        0 23844 1 0000000000000000 100 0 0 10 0
+  38: 0000000000000000FFFF00000100007F:B7FC 0000000000000000FFFF00000100007F:8DCE 01 00000000:00000000 00:00000000 00000000  2000        0 26759 1 0000000000000000 20 4 21 20 20
+2026-12-26T05:40:25Z
+ACTIVITY MANAGER RUNNING PROCESSES (dumpsys activity processes)
+  All known processes:
+  *APP* UID 99001 ProcessRecord{842ff1a 5044:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a216i1}
+    user #0 uid=10216 ISOLATED uid=99001 gids={}
+    mRequiredAbi=x86_64 instructionSet=x86_64
+    class=org.chromium.android_webview.nonembedded.WebViewApkApplication
+    dir=/data/app/~~W_GNnoJV9V_tBDemSaupHA==/com.google.android.webview-_WDy3VzQArQTL-4Fy_DX4A==/WebViewGoogle.apk publicDir=/data/app/~~W_GNnoJV9V_tBDemSaupHA==/com.google.android.webview-_WDy3VzQArQTL-4Fy_DX4A==/WebViewGoogle.apk data=/data/user/0/com.google.android.webview
+    packageList={net.wtpacs.viewershell}
+    compat={420dpi}
+    thread=com.android.server.am.ApplicationThreadDeferred@789b9d6
+    pid=5044
+    lastActivityTime=-1m4s657ms    startUpTime=-1m4s972ms    startElapsedTime=-1m4s972ms
+    startSeq=82
+    mountMode=NONE
+    lastCpuTime=0
+    lastRssTime=-1m4s973ms rssProcState=20 rssStatType=0 nextRssTime=+16m26s764ms
+    lastRss=0.00 lastCachedRss=0.00
+    trimMemoryLevel=0
+    procStateMemTracker: best=4 () / pending state=1 highest=1 1.0x
+    lastRequestedGc=-1m4s890ms lastLowMemory=-1m4s890ms reportLowMemory=false
+    currentHostingComponentTypes=0x200 historicalHostingComponentTypes=0x200
+    adjSeq=6182 lruSeq=3517
+    oom adj: max=1001 curRaw=1 setRaw=1 cur=1 set=1
+    mCurSchedGroup=0 setSchedGroup=0 systemNoUi=false
+    curProcState=12 mRepProcState=12 setProcState=12 lastStateTime=-59s225ms
+    curCapability=-------T setCapability=-------T
+
+    cached=false empty=false
+    whenUnimportant=-59s225ms
+    hasClientActivities=true hasAboveClient=false treatLikeActivity=false
+    Services:
+      - ServiceRecord{26df83c u0 net.wtpacs.viewershell/org.chromium.content.app.SandboxedProcessService0:0 c:net.wtpacs.viewershell}
+    scheduleServiceTimeoutPending=false
+    lastCompactTime=0 lastCompactProfile=null
+    hasPendingCompaction=false    isFreezeExempt=false isPendingFreeze=false isFrozen=false
+    earliestFreezableTimeMs=--
+     Configuration={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.58 fontWeightAdjustment=0}
+     OverrideConfiguration={0.0 ?mcc0mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=undefined mActivityType=undefined mAlwaysOnTop=undefined mRotation=undefined} ?fontWeightAdjustment}
+     mLastReportedConfiguration={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.58 fontWeightAdjustment=0}
+  *APP* UID 10216 ProcessRecord{628ddb8 5005:net.wtpacs.viewershell/u0a216}
+    user #0 uid=10216 gids={3003, 50216, 20216, 9997}
+    mRequiredAbi=x86_64 instructionSet=null
+    dir=/data/app/~~Zvh5dhXpV3AEwhYkP2jUQw==/net.wtpacs.viewershell-Y4OO-GdxpF46wLa_8o4YZw==/base.apk publicDir=/data/app/~~Zvh5dhXpV3AEwhYkP2jUQw==/net.wtpacs.viewershell-Y4OO-GdxpF46wLa_8o4YZw==/base.apk data=/data/user/0/net.wtpacs.viewershell
+    packageList={net.wtpacs.viewershell}
+    packageDependencies={com.google.android.webview}
+    compat={420dpi}
+    thread=com.android.server.am.ApplicationThreadDeferred@dc78457
+    pid=5005
+    lastActivityTime=-1m5s639ms    startUpTime=-1m6s872ms    startElapsedTime=-1m6s872ms
+    startSeq=81
+    mountMode=DEFAULT
+    lastCpuTime=0
+    lastRssTime=-1m6s891ms rssProcState=20 rssStatType=0 nextRssTime=+16m26s764ms
+    lastRss=0.00 lastCachedRss=0.00
+    trimMemoryLevel=0
+    procStateMemTracker: best=4 () / pending state=1 highest=1 1.0x
+    lastRequestedGc=-1m6s496ms lastLowMemory=-1m6s496ms reportLowMemory=false
+    currentHostingComponentTypes=0x0 historicalHostingComponentTypes=0x0
+    adjSeq=6182 lruSeq=3495
+    oom adj: max=1001 curRaw=0 setRaw=0 cur=0 set=0
+  13: 0100007F:8DCE 0100007F:B7FC 01 00000000:00000000 00:00000000 00000000 10216        0 26157 1 0000000000000000 20 4 0 10 -1                     
+   1: 00000000000000000000000000000000:B7FC 00000000000000000000000000000000:0000 0A 00000000:00000000 00:00000000 00000000  2000        0 23844 1 0000000000000000 100 0 0 10 0
+  10: 0000000000000000FFFF00000100007F:B7FC 0000000000000000FFFF00000100007F:8DCE 01 00000000:00000000 00:00000000 00000000  2000        0 26759 1 0000000000000000 20 4 21 20 20

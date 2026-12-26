@@ -140,7 +140,8 @@ Each with its arms, what it records, its prediction (written before any data) an
 * **Arms** (`docs/client/design.md` §Open, *The delivery comparison*): **A** the optimal-quality view only; **B** the
   exact HTJ2K series only (the viewer pointed at the exact series, no pair); **C1** the view's fill, then one exact
   frame on request (an on-demand latency); **C2** the view's fill, then the whole exact series, measured, not summed.
-  `cubic-restart`, the page view. Two series: `dbts_b1-q8-g8` and the show list's first, `dbts_a1-q8-g8-cut` (where
+  `cubic-restart`, the page view (*corrected 2026-12-23*: the page view was removed 2026-12-02, PR 466, and `bbr` is the default since
+  2026-12-11; the view and controller this cell runs under are the owner's to re-register before the round). Two series: `dbts_b1-q8-g8` and the show list's first, `dbts_a1-q8-g8-cut` (where
   the start weighs most; `PHONE-RUN.md`). Eight rounds × four arms × two series = 64 loads, each round a Williams row
   of the four arms, the series alternating by round.
 * **Records per load:** the fill (the beacon's `fillFrom` → `fillTo`), the wire time (the server's first to last byte
@@ -165,6 +166,9 @@ Each with its arms, what it records, its prediction (written before any data) an
   Williams rows of four).
 
 ### Cell 3 · The view comparison (amendments 6, 7, 12)
+
+*Not run (corrected 2026-12-23):* the view worker is the one view and the page view was removed (the owner, 2026-12-01;
+PR 466, 2026-12-02; [`../client/design.md`](../client/design.md) *Decided*), so this cell has no second arm. Kept as written.
 
 **What the views differ on, from theory** (each a prediction, labelled theory; `docs/client/design.md`): in the page
 view the controller, the store and the paint run on the page's thread; in the worker view on the view worker's. Both

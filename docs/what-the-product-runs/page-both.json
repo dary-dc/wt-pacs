@@ -1,0 +1,535 @@
+{
+ "client/decode/av1-dav1d.js": {
+  "code": 38,
+  "ran": 38,
+  "never": []
+ },
+ "client/decode/av1-frame.js": {
+  "code": 50,
+  "ran": 36,
+  "never": [
+   "refuse:8",
+   "place:40"
+  ]
+ },
+ "client/decode/av1-payload.js": {
+  "code": 139,
+  "ran": 121,
+  "never": [
+   "refuse:9",
+   "lossless:14",
+   "uvlc:83"
+  ]
+ },
+ "client/decode/av1-probe.js": {
+  "code": 4,
+  "ran": 4,
+  "never": []
+ },
+ "client/decode/av1-webcodecs.js": {
+  "code": 143,
+  "ran": 133,
+  "never": [
+   "error:72",
+   "(anonymous):154"
+  ]
+ },
+ "client/decode/av1.js": {
+  "code": 50,
+  "ran": 47,
+  "never": [
+   "(anonymous):20",
+   "(anonymous):21"
+  ]
+ },
+ "client/decode/decoder.js": {
+  "code": 79,
+  "ran": 65,
+  "never": []
+ },
+ "client/decode/depth-cut.browser.mjs": {
+  "code": 70,
+  "ran": 0,
+  "never": []
+ },
+ "client/decode/depth-cut.js": {
+  "code": 2,
+  "ran": 2,
+  "never": []
+ },
+ "client/decode/frame-buffer.js": {
+  "code": 4,
+  "ran": 4,
+  "never": []
+ },
+ "client/decode/htj2k.js": {
+  "code": 63,
+  "ran": 34,
+  "never": [
+   "finish:11"
+  ]
+ },
+ "client/decode/wasm-glue.js": {
+  "code": 34,
+  "ran": 34,
+  "never": []
+ },
+ "client/decode/wasm/dav1d/dav1d.mjs": {
+  "code": 46,
+  "ran": 0,
+  "never": []
+ },
+ "client/decode/wasm/dav1d/exact.mjs": {
+  "code": 83,
+  "ran": 0,
+  "never": []
+ },
+ "client/decode/xxh3.js": {
+  "code": 25,
+  "ran": 25,
+  "never": []
+ },
+ "client/paint/cells.mjs": {
+  "code": 87,
+  "ran": 0,
+  "never": []
+ },
+ "client/paint/native.mjs": {
+  "code": 105,
+  "ran": 0,
+  "never": []
+ },
+ "client/paint/paint-worker.js": {
+  "code": 235,
+  "ran": 206,
+  "never": [
+   "onRestored:213",
+   "(anonymous):215",
+   "(anonymous):220"
+  ]
+ },
+ "client/paint/painter-worker.js": {
+  "code": 17,
+  "ran": 0,
+  "never": []
+ },
+ "client/paint/painter.js": {
+  "code": 55,
+  "ran": 0,
+  "never": []
+ },
+ "client/paint/reference.js": {
+  "code": 58,
+  "ran": 58,
+  "never": []
+ },
+ "client/paint/voi.js": {
+  "code": 56,
+  "ran": 42,
+  "never": [
+   "(anonymous):25",
+   "(anonymous):29"
+  ]
+ },
+ "client/paint/window.mjs": {
+  "code": 187,
+  "ran": 0,
+  "never": []
+ },
+ "client/transport/cache.js": {
+  "code": 91,
+  "ran": 80,
+  "never": [
+   "full:9",
+   "quiet:16",
+   "(anonymous):24",
+   "remember:31",
+   "(anonymous):79",
+   "drop:92",
+   "room:101",
+   "onDisk:103",
+   "(anonymous):52"
+  ]
+ },
+ "client/transport/consumer.js": {
+  "code": 214,
+  "ran": 200,
+  "never": [
+   "#failOne:166",
+   "#ended:217",
+   "(anonymous):69",
+   "(anonymous):70",
+   "m.port.onmessageerror:115",
+   "(anonymous):224"
+  ]
+ },
+ "client/transport/downloader.js": {
+  "code": 868,
+  "ran": 670,
+  "never": [
+   "fail:112",
+   "promote:124",
+   "(anonymous):170",
+   "(anonymous):174",
+   "(anonymous):211",
+   "failQueued:238",
+   "lose:245",
+   "(anonymous):368",
+   "askable:377",
+   "keepAhead:394",
+   "unkeep:403",
+   "(anonymous):438",
+   "recycle:678",
+   "startRecycle:689",
+   "networkChanged:701",
+   "(anonymous):761",
+   "replace:768",
+   "again:780",
+   "fromKeyframe:790",
+   "bytesAgain:804",
+   "uncached:830",
+   "worker.onerror:852",
+   "worker.onmessageerror:856",
+   "(anonymous):888",
+   "r.onerror:977",
+   "DialError:1055",
+   "(anonymous):1062",
+   "(anonymous):1098",
+   "(anonymous):815"
+  ]
+ },
+ "client/transport/opfs-stand-in.mjs": {
+  "code": 54,
+  "ran": 0,
+  "never": []
+ },
+ "client/transport/wasm/session-adapter.js": {
+  "code": 9,
+  "ran": 0,
+  "never": []
+ },
+ "client/view/clock.js": {
+  "code": 37,
+  "ran": 37,
+  "never": []
+ },
+ "client/view/controller.js": {
+  "code": 425,
+  "ran": 359,
+  "never": [
+   "#wait:457",
+   "refused:472",
+   "#failedCheck:487",
+   "valueAt:514"
+  ]
+ },
+ "client/view/presets.js": {
+  "code": 29,
+  "ran": 27,
+  "never": []
+ },
+ "client/view/store.js": {
+  "code": 95,
+  "ran": 80,
+  "never": [
+   "lost:107",
+   "withhold:111",
+   "#farthest:124",
+   "ack:53"
+  ]
+ },
+ "client/view/view-worker.js": {
+  "code": 122,
+  "ran": 119,
+  "never": [
+   "(anonymous):56",
+   "lost:65",
+   "restored:66",
+   "onError:92",
+   "tick:120",
+   "valueAt:133",
+   "cine:138",
+   "(anonymous):148"
+  ]
+ },
+ "client/view/view.js": {
+  "code": 152,
+  "ran": 134,
+  "never": [
+   "worker.onerror:26",
+   "View.#worker.onerror:38",
+   "View.#worker.onmessageerror:39",
+   "downloader.onerror:68",
+   "(anonymous):69",
+   "(anonymous):100",
+   "downloader.onmessage:101",
+   "#end:110",
+   "valueAt:151",
+   "tick:176",
+   "cine:190",
+   "downloader.onerror:92"
+  ]
+ },
+ "client/viewer/crafted.mjs": {
+  "code": 156,
+  "ran": 0,
+  "never": []
+ },
+ "client/viewer/dial-link.js": {
+  "code": 50,
+  "ran": 9,
+  "never": [
+   "dialFields:4",
+   "whole:16",
+   "dialOf:19",
+   "checkDial:47",
+   "href:62"
+  ]
+ },
+ "client/viewer/fullscreen.js": {
+  "code": 16,
+  "ran": 16,
+  "never": [
+   "(anonymous):14"
+  ]
+ },
+ "client/viewer/head.js": {
+  "code": 49,
+  "ran": 47,
+  "never": [
+   "(anonymous):12",
+   "(anonymous):39",
+   "(anonymous):40"
+  ]
+ },
+ "client/viewer/list.js": {
+  "code": 112,
+  "ran": 107,
+  "never": [
+   "(anonymous):105",
+   "(anonymous):135"
+  ]
+ },
+ "client/viewer/one-port.mjs": {
+  "code": 27,
+  "ran": 0,
+  "never": []
+ },
+ "client/viewer/pair.js": {
+  "code": 45,
+  "ran": 45,
+  "never": []
+ },
+ "client/viewer/screen.js": {
+  "code": 59,
+  "ran": 52,
+  "never": [
+   "overlayText:16",
+   "unfoldOnTap:45",
+   "(anonymous):54"
+  ]
+ },
+ "client/viewer/slider.js": {
+  "code": 9,
+  "ran": 9,
+  "never": []
+ },
+ "client/viewer/strip.js": {
+  "code": 88,
+  "ran": 85,
+  "never": [
+   "(anonymous):101"
+  ]
+ },
+ "client/viewer/telemetry.js": {
+  "code": 122,
+  "ran": 116,
+  "never": [
+   "choose:25",
+   "errorCode:73",
+   "(anonymous):99",
+   "(anonymous):99",
+   "(anonymous):157"
+  ]
+ },
+ "client/viewer/touch.js": {
+  "code": 81,
+  "ran": 81,
+  "never": [
+   "tapped:30"
+  ]
+ },
+ "client/viewer/viewer.js": {
+  "code": 429,
+  "ran": 411,
+  "never": [
+   "statusEl.onclick.qualityEl.onclick:30",
+   "(anonymous):46",
+   "(anonymous):63",
+   "(anonymous):79",
+   "(anonymous):97",
+   "(anonymous):106",
+   "(anonymous):110",
+   "ArrowRight:157",
+   "PageDown:157",
+   "ArrowLeft:158",
+   "PageUp:158",
+   "=:159",
+   "(anonymous):202",
+   "(anonymous):210",
+   "document.getElementById.onclick:255",
+   "document.getElementById.onclick:256",
+   "sendEl.onchange:257",
+   "shown:266",
+   "dialEarly:282",
+   "withheld:423",
+   "waiting:424",
+   "failed:425",
+   "unshown:434",
+   "(anonymous):242",
+   "(anonymous):243",
+   "(anonymous):262"
+  ]
+ },
+ "client/transport/ts/wire.ts (in session.js)": {
+  "code": 21,
+  "ran": 18,
+  "never": [
+   "decodeFodBody:11"
+  ]
+ },
+ "client/transport/ts/frame-session.ts (in session.js)": {
+  "code": 294,
+  "ran": 209,
+  "never": [
+   "(anonymous):27",
+   "(anonymous):31",
+   "markClosed:84",
+   "failWaiter:114",
+   "onControl:128",
+   "(anonymous):132",
+   "cancel:148",
+   "next:152",
+   "cancel:153",
+   "endStream:214",
+   "le32:235",
+   "byobReader:254",
+   "readEnvelopeInto:261",
+   "readInto:273",
+   "expire:93",
+   "(anonymous):186",
+   "onError:198",
+   "(anonymous):203"
+  ]
+ },
+ "client/transport/ts/session.ts (in session.js)": {
+  "code": 77,
+  "ran": 71,
+  "never": [
+   "(anonymous):347",
+   "(anonymous):351",
+   "(anonymous):392"
+  ]
+ },
+ "client/transport/ts/wire.ts (in ws-session.js)": {
+  "code": 3,
+  "ran": 3,
+  "never": []
+ },
+ "client/transport/ts/frame-session.ts (in ws-session.js)": {
+  "code": 293,
+  "ran": 189,
+  "never": [
+   "(anonymous):9",
+   "closedReasonOf:21",
+   "failAll:54",
+   "markClosed:66",
+   "failWaiter:96",
+   "onControl:110",
+   "newAccumulator:113",
+   "cancel:130",
+   "next:134",
+   "cancel:135",
+   "cancel:142",
+   "(anonymous):157",
+   "endStream:196",
+   "byobReader:235",
+   "readEnvelopeInto:242",
+   "readInto:254",
+   "expire:75",
+   "(anonymous):168",
+   "onError:180",
+   "(anonymous):185"
+  ]
+ },
+ "client/transport/ts/ws-session.ts (in ws-session.js)": {
+  "code": 50,
+  "ran": 37,
+  "never": [
+   "socket.onclose:344",
+   "(anonymous):349",
+   "close:357",
+   "seriesRefusalCode:361"
+  ]
+ },
+ "client/telemetry/attribution.ts (no bundle built)": {
+  "code": 84,
+  "ran": 0,
+  "never": []
+ },
+ "client/telemetry/clock.ts (no bundle built)": {
+  "code": 25,
+  "ran": 0,
+  "never": []
+ },
+ "client/telemetry/install.ts (no bundle built)": {
+  "code": 54,
+  "ran": 0,
+  "never": []
+ },
+ "client/telemetry/parse.ts (no bundle built)": {
+  "code": 65,
+  "ran": 0,
+  "never": []
+ },
+ "client/telemetry/percentiles.ts (no bundle built)": {
+  "code": 44,
+  "ran": 0,
+  "never": []
+ },
+ "client/telemetry/proxy.ts (no bundle built)": {
+  "code": 198,
+  "ran": 0,
+  "never": []
+ },
+ "client/telemetry/report.ts (no bundle built)": {
+  "code": 180,
+  "ran": 0,
+  "never": []
+ },
+ "client/telemetry/rows.ts (no bundle built)": {
+  "code": 187,
+  "ran": 0,
+  "never": []
+ },
+ "client/telemetry/session-telemetry.ts (no bundle built)": {
+  "code": 40,
+  "ran": 0,
+  "never": []
+ },
+ "client/telemetry/tap.ts (no bundle built)": {
+  "code": 245,
+  "ran": 0,
+  "never": []
+ },
+ "client/telemetry/types.ts (no bundle built)": {
+  "code": 156,
+  "ran": 0,
+  "never": []
+ },
+ "client/telemetry/wrap-session.ts (no bundle built)": {
+  "code": 64,
+  "ran": 0,
+  "never": []
+ }
+}

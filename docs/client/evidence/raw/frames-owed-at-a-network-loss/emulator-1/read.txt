@@ -1,0 +1,62 @@
+8 opens, 0 failed
+O nearby on emu ramp, 2 opens, delivered view
+  first picture, ms: median 1458, 1456 to 1460
+  fill of the window, ms: none
+  goodput to the fill, Mbit/s: none
+  scroll: median wait, ms: median 1, 1 to 1
+  scroll: longest wait, ms: median 6.5, 5 to 8
+  scroll: steps over 100 ms: median 0, 0 to 0
+  scroll: frames passed by unpainted: median 0, 0 to 0
+  O: frames owed at the loss: median 155, 154 to 156
+  O: frames arrived at the loss: median 5, 4 to 6
+  O: window at the loss: median 160, 160 to 160
+  O: the read, after the first picture, ms: median 277, 273 to 280
+  O: the command's own time, ms: median 71, 53 to 89
+  O: Wi-Fi off, after frame 8's ask, ms: median -6550, -6558 to -6542
+  O: longest wait before the switch, ms: median 2, 1 to 3
+  O: longest wait across it, ms: median 6.5, 5 to 8
+  O: steps across it over 100 ms: median 0, 0 to 0
+  O: steps across it passed by unpainted: median 0, 0 to 0
+  O: errors: median 0, 0 to 0
+O on-demand on emu ramp, 2 opens, delivered view
+  first picture, ms: median 1077, 948 to 1206
+  fill of the window, ms: none
+  goodput to the fill, Mbit/s: none
+  scroll: median wait, ms: median 63.5, 37 to 90
+  scroll: longest wait, ms: median 372, 159 to 586
+  scroll: steps over 100 ms: median 16.5, 7 to 26
+  scroll: frames passed by unpainted: median 0, 0 to 0
+  O: frames owed at the loss: median 1, 1 to 1
+  O: frames arrived at the loss: median 8, 8 to 8
+  O: window at the loss: median 1, 1 to 1
+  O: the read, after the first picture, ms: median 6637, 6629 to 6645
+  O: the command's own time, ms: median 20, 20 to 20
+  O: Wi-Fi off, after frame 8's ask, ms: median -521, -527 to -515
+  O: longest wait before the switch, ms: median 151, 143 to 159
+  O: longest wait across it, ms: median 350, 115 to 586
+  O: steps across it over 100 ms: median 11.5, 1 to 22
+  O: steps across it passed by unpainted: median 0, 0 to 0
+  O: errors: median 0, 0 to 0
+O on-demand on emu small, 1 opens, delivered view
+  first picture, ms: median 1074, 1074 to 1074
+  fill of the window, ms: none
+  goodput to the fill, Mbit/s: none
+  scroll: median wait, ms: median 3, 3 to 3
+  scroll: longest wait, ms: median 21, 21 to 21
+  scroll: steps over 100 ms: median 0, 0 to 0
+  scroll: frames passed by unpainted: median 0, 0 to 0
+  O: frames owed at the loss: median 1, 1 to 1
+  O: frames arrived at the loss: median 8, 8 to 8
+  O: window at the loss: median 1, 1 to 1
+  O: the read, after the first picture, ms: median 6651, 6651 to 6651
+  O: the command's own time, ms: median 20, 20 to 20
+  O: Wi-Fi off, after frame 8's ask, ms: median -503, -503 to -503
+  O: longest wait before the switch, ms: median 12, 12 to 12
+  O: longest wait across it, ms: median 21, 21 to 21
+  O: steps across it over 100 ms: median 0, 0 to 0
+  O: steps across it passed by unpainted: median 0, 0 to 0
+  O: errors: median 0, 0 to 0
+O nearby: 2 valid, 2 void: 2 no frame owed
+  no step over 100 ms or unpainted from Wi-Fi off: 2 of 2: fewer than 10 valid: no verdict
+O on-demand: 3 valid, 1 void: 1 no frame owed
+  longest wait across the loss 21 to 586 ms; a step unpainted in 0 of 3

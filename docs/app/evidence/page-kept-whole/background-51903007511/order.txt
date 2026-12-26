@@ -1,0 +1,12 @@
+60 screen
+600 screen
+600 screen
+5 home
+60 screen
+5 screen
+60 home
+600 home
+5 home
+5 screen
+600 home
+60 home

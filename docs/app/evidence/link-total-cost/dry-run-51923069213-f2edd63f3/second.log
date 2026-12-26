@@ -1,0 +1,49 @@
+webview=com.android.webview
+clk_tck=100
+ro.product.model=sdk_gphone64_x86_64
+ro.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys
+ro.build.version.sdk=36
+MemTotal:        4014272 kB
+    versionName=162.0.8232.0
+net.core.rmem_default=229376
+net.core.rmem_max=262144
+battery=  AC powered: true
+wifi_on=1
+mobile_data=0
+mobile_data1=null
+mobile_data2=null
+round 0 wt decode 0: {"order": "warmup", "congestion": "bbr-bound", "visit_s": 29.0, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [34833, 41469], "result": {"page":{"arm":"wt","decode":false,"frames":56,"bytes":271249772,"startedAt":1
+round 1 shared decode 0: done before
+round 1 port decode 0: done before
+round 1 journal decode 0: {"order": "shared port journal wt ws", "congestion": "bbr-bound", "visit_s": 32.2, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [41469, 55034], "result": {"page":{"arm":"journal","decode":false,"frames":56,"bytes"
+round 1 wt decode 0: {"order": "shared port journal wt ws", "congestion": "bbr-bound", "visit_s": 42.8, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [55034, 57378], "result": {"page":{"arm":"wt","decode":false,"frames":56,"bytes":1084
+round 1 ws decode 0: {"order": "shared port journal wt ws", "congestion": "bbr-bound", "visit_s": 41.5, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [57378, 61732], "result": {"page":{"arm":"ws","decode":false,"frames":56,"bytes":1084
+round 1 port decode 1: {"order": "port shared journal wt ws", "congestion": "bbr-bound", "visit_s": 53.4, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [61732, 75152], "result": {"page":{"arm":"port","decode":true,"frames":56,"bytes":108
+round 1 shared decode 1: {"order": "port shared journal wt ws", "congestion": "bbr-bound", "visit_s": 50.9, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [75152, 86322], "result": {"page":{"arm":"shared","decode":true,"frames":56,"bytes":1
+round 1 journal decode 1: {"order": "port shared journal wt ws", "congestion": "bbr-bound", "visit_s": 50.3, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [86322, 96918], "result": {"page":{"arm":"journal","decode":true,"frames":56,"bytes":
+round 1 wt decode 1: {"order": "port shared journal wt ws", "congestion": "bbr-bound", "visit_s": 59.5, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [96918, 98516], "result": {"page":{"arm":"wt","decode":true,"frames":56,"bytes":10849
+round 1 ws decode 1: {"order": "port shared journal wt ws", "congestion": "bbr-bound", "visit_s": 56.3, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [98516, 109848], "result": {"page":{"arm":"ws","decode":true,"frames":56,"bytes":1084
+round 2 shared decode 0: {"order": "shared ws port journal wt", "congestion": "bbr-bound", "visit_s": 32.1, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [109848, 124538], "result": {"page":{"arm":"shared","decode":false,"frames":56,"bytes
+round 2 ws decode 0: {"order": "shared ws port journal wt", "congestion": "bbr-bound", "visit_s": 39.3, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [124538, 137148], "result": {"page":{"arm":"ws","decode":false,"frames":56,"bytes":10
+round 2 port decode 0: {"order": "shared ws port journal wt", "congestion": "bbr-bound", "visit_s": 34.1, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [137148, 150696], "result": {"page":{"arm":"port","decode":false,"frames":56,"bytes":
+round 2 journal decode 0: {"order": "shared ws port journal wt", "congestion": "bbr-bound", "visit_s": 32.2, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [150696, 164673], "result": {"page":{"arm":"journal","decode":false,"frames":56,"byte
+round 2 wt decode 0: {"order": "shared ws port journal wt", "congestion": "bbr-bound", "visit_s": 42.7, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [164673, 166395], "result": {"page":{"arm":"wt","decode":false,"frames":56,"bytes":10
+round 2 wt decode 1: {"order": "wt port ws shared journal", "congestion": "bbr-bound", "visit_s": 59.7, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [166395, 166825], "result": {"page":{"arm":"wt","decode":true,"frames":56,"bytes":108
+round 2 port decode 1: {"order": "wt port ws shared journal", "congestion": "bbr-bound", "visit_s": 53.2, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [166825, 179757], "result": {"page":{"arm":"port","decode":true,"frames":56,"bytes":1
+round 2 ws decode 1: {"order": "wt port ws shared journal", "congestion": "bbr-bound", "visit_s": 56.6, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [179757, 190874], "result": {"page":{"arm":"ws","decode":true,"frames":56,"bytes":108
+round 2 shared decode 1: {"order": "wt port ws shared journal", "congestion": "bbr-bound", "visit_s": 50.2, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [190874, 201342], "result": {"page":{"arm":"shared","decode":true,"frames":56,"bytes"
+round 2 journal decode 1: {"order": "wt port ws shared journal", "congestion": "bbr-bound", "visit_s": 49.9, "battery": ["level:100 temperature:250", "level:100 temperature:250"], "udp_rcvbuf_errors": [201342, 212900], "result": {"page":{"arm":"journal","decode":true,"frames":56,"bytes
+| decode | arm | rounds | misses | processor s a GiB | × wt (range) | UI thread s a GiB | renderer main s a GiB | peak PSS MiB | asked frame ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| off | journal | 2 | 0 | 5.131 | 0.395 (0.395–0.395) | 0.411 | 0.421 | 261.1 | 18.325 |
+| off | port | 2 | 0 | 7.942 | 0.611 (0.602–0.619) | 1.069 | 0.416 | 322.9 | 19.775 |
+| off | shared | 2 | 0 | 5.567 | 0.428 (0.427–0.429) | 0.564 | 0.421 | 261.65 | 20.275 |
+| off | ws | 2 | 0 | 13.113 | 1.008 (0.998–1.018) | 0.079 | 0.455 | 289.45 | 21.375 |
+| off | wt | 2 | 0 | 13.003 | 1.0 (1.0–1.0) | 0.084 | 0.49 | 225.2 | 21.725 |
+| on | journal | 2 | 0 | 22.825 | 0.751 (0.742–0.76) | 0.604 | 0.807 | 314.6 | 37.95 |
+| on | port | 2 | 0 | 25.839 | 0.85 (0.841–0.859) | 1.089 | 0.782 | 439.7 | 42.3 |
+| on | shared | 2 | 0 | 23.216 | 0.764 (0.754–0.773) | 0.688 | 0.821 | 325.95 | 36.725 |
+| on | ws | 2 | 0 | 30.267 | 0.995 (0.986–1.005) | 0.094 | 0.841 | 341.55 | 47.025 |
+| on | wt | 2 | 0 | 30.411 | 1.0 (1.0–1.0) | 0.094 | 0.811 | 299.2 | 48.675 |
+
+ws stays on the bar: the first version keeps the local socket

@@ -1,0 +1,98 @@
+0 LTE X REL: first 1154 step 183 x 586 j - per 1.0207 
+0 LTE X OD: first 1164 step 185 x 481 j - per 1.0198 
+0 LTE XJ REL: first 1155 step - x - j 584 per 1.0071 
+0 LTE XJ OD: first 1179 step - x - j 446 per 0.9826 
+0 LOSS X REL: first 1297 step 213 x 2618 j - per 1.4531 
+0 LOSS X OD: first 1271 step 170 x 1172 j - per 1.0296 
+0 LOSS XJ REL: first 1303 step - x - j 1305 per 0.9245 
+0 LOSS XJ OD: first 1291 step - x - j 623 per 0.4633 
+1 LTE X OD: first 1162 step 172 x 495 j - per 1.0199 
+1 LTE X REL: first 1167 step 166 x 525 j - per 1.0204 
+1 LTE XJ OD: first 1173 step - x - j 382 per 0.8963 
+1 LTE XJ REL: first 1180 step - x - j 480 per 0.9802 
+1 LOSS X OD: first 1287 step 190 x 1846 j - per 2.0036 
+1 LOSS X REL: first 1363 step 202 x 2653 j - per 1.5776 
+1 LOSS XJ OD: first 1320 step - x - j 1390 per 0.8888 VOID 
+1 LOSS XJ REL: first 1313 step - x - j 1876 per 1.3025 VOID 
+2 LTE X REL: first 1181 step 236 x 525 j - per 1.02 
+2 LTE X OD: first 1179 step 205 x 528 j - per 1.02 
+2 LTE XJ REL: first 1248 step - x - j 575 per 0.9835 VOID 
+2 LTE XJ OD: first 1217 step - x - j 480 per 0.9479 VOID 
+2 LOSS X REL: first 1368 step 196 x 2581 j - per 1.801 VOID 
+2 LOSS X OD: first 1308 step 202 x 1169 j - per 1.0282 VOID 
+2 LOSS XJ REL: first 1367 step - x - j 1780 per 1.2389 VOID 
+2 LOSS XJ OD: first 1354 step - x - j 1354 per 0.9322 VOID 
+3 LTE X OD: first 1224 step 264 x 520 j - per 1.0196 VOID 
+3 LTE X REL: first 1262 step 201 x 636 j - per 1.0205 VOID 
+3 LTE XJ OD: first 1217 step - x - j 463 per 0.8983 
+3 LTE XJ REL: first 1167 step - x - j 533 per 0.9745 
+3 LOSS X OD: first 1312 step 193 x 1631 j - per 1.9382 VOID 
+3 LOSS X REL: first 1327 step 202 x 2627 j - per 1.5509 
+3 LOSS XJ OD: first 1288 step - x - j 640 per 0.4706 VOID 
+3 LOSS XJ REL: first 1308 step - x - j 1695 per 1.3326 
+4 LTE X REL: first 1169 step 180 x 605 j - per 1.0203 
+4 LTE X OD: first 1158 step 258 x 502 j - per 1.0197 
+4 LTE XJ REL: first 1204 step - x - j 504 per 1.0081 
+4 LTE XJ OD: first 1196 step - x - j 483 per 0.9452 
+4 LOSS X REL: first 1331 step 182 x 2654 j - per 1.5877 VOID 
+4 LOSS X OD: first 1315 step 176 x 1159 j - per 1.0286 
+4 LOSS XJ REL: first 1288 step - x - j 1745 per 1.107 VOID 
+4 LOSS XJ OD: first 1299 step - x - j 1683 per 1.1843 VOID 
+5 LTE X OD: first 1211 step 201 x 496 j - per 1.0198 
+5 LTE X REL: first 1154 step 167 x 586 j - per 1.0202 
+5 LTE XJ OD: first 1184 step - x - j 511 per 0.9548 
+5 LTE XJ REL: first 1212 step - x - j 629 per 0.954 
+5 LOSS X OD: first 1294 step 162 x 1175 j - per 1.0292 
+5 LOSS X REL: first 1286 step 192 x 2651 j - per 1.7948 
+5 LOSS XJ OD: first 1319 step - x - j 605 per 0.4537 
+5 LOSS XJ REL: first 1293 step - x - j 1617 per 0.9371 
+run exit 0
+6 LTE X REL: first 1183 step 196 x 628 j - per 1.0202 
+6 LTE X OD: first 1183 step 245 x 519 j - per 1.0199 
+6 LTE XJ REL: first 1167 step - x - j 520 per 0.9972 
+6 LTE XJ OD: first 1161 step - x - j 510 per 0.9743 
+6 LOSS X REL: first 1290 step 173 x 2666 j - per 1.6282 
+6 LOSS X OD: first 1261 step 182 x 1182 j - per 1.0308 
+6 LOSS XJ REL: first 1294 step - x - j 1779 per 1.0619 
+6 LOSS XJ OD: first 1292 step - x - j 1481 per 1.1861 
+7 LTE X OD: first 1198 step 192 x 511 j - per 1.02 
+7 LTE X REL: first 1122 step 191 x 544 j - per 1.0204 
+7 LTE XJ OD: first 1179 step - x - j 475 per 0.9062 
+7 LTE XJ REL: first 1171 step - x - j 479 per 0.9719 
+7 LOSS X OD: first 1274 step 161 x 1198 j - per 1.0278 
+7 LOSS X REL: first 1322 step 176 x 2610 j - per 1.5568 VOID 
+7 LOSS XJ OD: first 1294 step - x - j 784 per 0.5029 VOID 
+7 LOSS XJ REL: first 1307 step - x - j 1463 per 1.0503 VOID 
+8 LTE X REL: first 1191 step 192 x 570 j - per 1.0206 
+8 LTE X OD: first 1194 step 245 x 502 j - per 1.0195 
+8 LTE XJ REL: first 1169 step - x - j 489 per 0.9625 
+8 LTE XJ OD: first 1154 step - x - j 449 per 0.9039 
+8 LOSS X REL: first 1299 step 201 x 2639 j - per 1.689 
+8 LOSS X OD: first 1347 step 479 x 1164 j - per 1.0408 VOID 
+8 LOSS XJ REL: first 1291 step - x - j 1559 per 1.267 
+8 LOSS XJ OD: first 1275 step - x - j 1196 per 1.0921 
+9 LTE X OD: first 1154 step 194 x 497 j - per 1.0198 
+9 LTE X REL: first 1207 step 226 x 549 j - per 1.0206 
+9 LTE XJ OD: first 1161 step - x - j 517 per 0.8838 
+9 LTE XJ REL: first 1179 step - x - j 514 per 0.9717 
+9 LOSS X OD: first 1310 step 206 x 1166 j - per 1.0289 VOID 
+9 LOSS X REL: first 1313 step 212 x 2427 j - per 1.5233 
+9 LOSS XJ OD: first 1326 step - x - j 783 per 0.4881 VOID 
+9 LOSS XJ REL: first 1335 step - x - j 1677 per 1.1831 VOID 
+10 LTE X REL: first 1199 step 233 x 794 j - per 1.0205 
+10 LTE X OD: first 1183 step 199 x 505 j - per 1.0198 
+10 LTE XJ REL: first 1228 step - x - j 481 per 0.9831 
+10 LTE XJ OD: first 1201 step - x - j 624 per 1.0195 
+10 LOSS X REL: first 1299 step 181 x 2592 j - per 1.5307 
+10 LOSS X OD: first 1373 step 225 x 1162 j - per 1.0287 VOID 
+10 LOSS XJ REL: first 1351 step - x - j 1514 per 0.9447 VOID 
+10 LOSS XJ OD: first 1305 step - x - j 1511 per 1.1334 VOID 
+11 LTE X OD: first 1215 step 196 x 516 j - per 1.0198 
+11 LTE X REL: first 1185 step 183 x 512 j - per 1.0205 
+11 LTE XJ OD: first 1191 step - x - j 479 per 0.8962 
+11 LTE XJ REL: first 1171 step - x - j 402 per 0.9234 
+11 LOSS X OD: first 1333 step 243 x 1187 j - per 1.0356 
+11 LOSS X REL: first 1312 step 209 x 2627 j - per 1.5571 
+11 LOSS XJ OD: first 1273 step - x - j 648 per 0.4687 
+11 LOSS XJ REL: first 1295 step - x - j 1914 per 1.3447 
+run exit 0

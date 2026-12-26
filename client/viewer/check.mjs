@@ -111,7 +111,7 @@ async function chromium() {
   const context = await browser.newContext({ viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1 });
   const visit = arg("--telemetry-choice");
   if (process.argv.includes("--without-webtransport")) await context.addInitScript(() => delete globalThis.WebTransport);
-  if (visit) await context.addInitScript((v) => v !== "none" && localStorage.setItem("wt-pacs.telemetry-steps", v), visit);
+  if (visit) await context.addInitScript((v) => v !== "none" && localStorage.setItem("wt-pacs.telemetry-breaks", v), visit);
   if (arg("--url")) await context.route("**/lab/**", (route) => route.fulfill({ path: path.join(ROOT, new URL(route.request().url()).pathname) }));
   return { browser, context };
 }

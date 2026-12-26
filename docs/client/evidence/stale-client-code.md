@@ -61,7 +61,8 @@ cold open, and one or more on a warm open. Not measured on the viewer: the cell 
   `claude/phone-run` (DEVICEKIT-TOOLS's branch), so passing it there, and recording which code each load ran, is
   that row's (its item 2 checks the page's running code against the served tree). The default is unchanged, so
   `deploy/check_equivalence.sh` still holds the two servers to the same headers.
-* **The product: the owner's call**, because both ways out cost something:
+* **The product: the owner's call**, because both ways out cost something (*decided 2026-12-18*, the owner: no `no-cache` on the
+  client's modules, a fresh deploy checked in a private tab; the build key, 2 below, a question for the next release):
   1. `no-cache` on every response in the nginx template (one line). Correct after every deploy. Costs the round
      trips above on every open.
   2. Versioned URLs: the page names its code under a build key (`/client/<key>/…`), served `immutable`. Correct

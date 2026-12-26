@@ -1,0 +1,46 @@
+## as committed
+exit 0
+## --congestion owned by NO-SUCH-ROW-DONE
+--congestion: owner NO-SUCH-ROW-DONE is not a live row
+server flag --congestion: set by no product file, deploy file or owner
+exit 1
+## mutant: owners file not excluded, same dead owner
+exit 0
+## owners line WTPACS_READ_PATH removed
+server environment WTPACS_READ_PATH: set by no product file, deploy file or owner
+exit 1
+## owners line networkChange removed
+client option networkChange: read, set by no product file or owner
+exit 1
+## owners line readMin removed
+client option readMin: read, set by no product file or owner
+exit 1
+## mutant: x: undefined counted as set, readMin unowned
+exit 0
+## mutant: cfg.x without ?? not read, networkChange unowned
+exit 0
+
+## 2026-12-25: the owner rule reads the tree alone (7b7239eb8 + this change)
+$ as committed
+(no output)
+exit 0
+$ --congestion owned by SIMPLIFY-NOW, a row that ended done (red before this change)
+(no output)
+exit 0
+$ --congestion's owner line removed
+server flag --congestion: set by no product file, deploy file or owner
+exit 1
+$ --congestion owned by lab-flags, neither a row's name nor a page
+server flag --congestion: set by no product file, deploy file or owner
+exit 1
+$ --max-sessions owned by a page that does not exist
+server flag --max-sessions: set by no product file, deploy file or owner
+exit 1
+$ mutant: any non-empty owner taken for a row, with --congestion owned by lab-flags
+(no output)
+exit 0
+$ before this change, on the same tree (owners SIMPLIFY-NOW and UNCALLED-CODE, both done)
+--advise-tile-names: owner SIMPLIFY-NOW is not a live row
+server flag --advise-tile-names: set by no product file, deploy file or owner
+--fill-resumes-after-asks: owner SIMPLIFY-NOW is not a live row
+exit 1

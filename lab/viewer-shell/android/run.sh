@@ -4,6 +4,7 @@
 #   series-server, loopback-relay and client/transport/ts/dist/{ws,app}-session.js built; LINK= ws (default), messages or
 #   shared: the page's link to the frames, docs/native/evidence/viewer-without-socket.md, which adds the change visit;
 #   or fallback, the `ts` client to the server (serve.sh)
+#   VISITS=return runs the return visit alone, the app away AWAY seconds (15) by AWAY_BY: home (default) or screen
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
@@ -76,6 +77,27 @@ change() {
   echo "$LABEL $LINK round $round change: $(head -c 300 <<<"$on40")"
 }
 
+held() {
+  { date -u +%FT%TZ; adb shell dumpsys activity processes "$PKG" | grep -E '\*APP\*|oom adj|curProcState|isFrozen|cached=' || true
+    adb shell cat /proc/net/tcp /proc/net/tcp6 2>/dev/null | grep -i ":$(printf %04X "$RELAY_PORT") " || true; } >>"$1"
+}
+
+# The app away $1 s by $2 (home or screen), its process state and loopback sockets into $3: page-kept-whole.md §8.
+away() {
+  if [[ $2 == screen ]]; then adb shell input keyevent KEYCODE_SLEEP; else adb shell input keyevent KEYCODE_HOME; fi
+  if (($1 > 12)); then
+    sleep 12
+    held "$3"
+    sleep $(($1 - 12))
+    held "$3"
+  else
+    sleep "$1"
+    held "$3"
+  fi
+  [[ $2 == screen ]] && adb shell input keyevent KEYCODE_WAKEUP && adb shell wm dismiss-keyguard
+  return 0
+}
+
 # One visit: check (the page's own check) or return (drive.js's steps, the app sent home and brought back between them).
 visit() {
   local round=$1 name=$2 kind=$3 page=$4 result t0
@@ -89,10 +111,9 @@ visit() {
   else
     local before
     before=$(wait_for before 240)
-    adb shell input keyevent KEYCODE_HOME
-    sleep 15
+    away "${AWAY:-15}" "${AWAY_BY:-home}" "$OUT/away-$LABEL-$round-$name.txt"
     adb shell "am start -n $PKG/.MainActivity" >/dev/null
-    result=$(printf '{"before": %s, "return": %s}' "$before" "$(wait_for return 60)")
+    result=$(printf '{"before": %s, "away_s": %s, "away_by": "%s", "return": %s}' "$before" "${AWAY:-15}" "${AWAY_BY:-home}" "$(wait_for return 60)")
   fi
   adb shell am force-stop "$PKG"
   printf '{"system": "android", "runtime": "%s", "link": "%s", "round": %s, "visit": "%s", "start": %s, "end": %s, "result": %s}\n' \
@@ -104,6 +125,7 @@ CHECK="/client/viewer/index.html?check=1&deadline=300"
 # ROUND=<n> runs round n alone, so a job can interleave the shells round by round (android/interleave.sh).
 for round in ${ROUND:-$(seq "$ROUNDS")}; do
   adb shell pm clear "$PKG" >/dev/null
+  [[ ${VISITS:-all} == return ]] && { visit "$round" "return-${AWAY_BY:-home}-${AWAY:-15}" return "/client/viewer/index.html?preset=on-demand"; continue; }
   visit "$round" first check "$CHECK"
   # VISITS=first (udp_dropped.sh) stops each round there; a first visit that never reports stops the arm.
   [[ ${VISITS:-all} == first ]] && continue

@@ -149,15 +149,34 @@ export abstract class FrameSession {
     });
   }
 
-  /** An asked frame settles its waiter; a fill frame goes straight to the fill's callback. */
-  private deliver(frameIndex: number, bytes: Uint8Array, receivedMs: number) {
+  /** An asked frame settles its waiter; a fill frame goes straight to the fill's callback; false when neither wants it. */
+  private deliver(frameIndex: number, bytes: Uint8Array, receivedMs: number): boolean {
     const fill = this.fill;
     const owed = fill?.pending.delete(frameIndex) ?? false;
     const w = this.takeWaiter(frameIndex);
-    if (w) return void w.resolve({ bytes, receivedMs });
-    if (fill && owed) {
-      fill.onFrame(toResult(frameIndex, fill.askMs, bytes, receivedMs));
+    if (w) return w.resolve({ bytes, receivedMs }), true;
+    if (fill && owed) fill.onFrame(toResult(frameIndex, fill.askMs, bytes, receivedMs));
+    return fill !== null && owed;
+  }
+
+  private headRead(index: number) {
+    try {
+      this.waiters.get(index)?.onHead?.();
+    } catch (e) {
+      this.failWaiter(index, `onHead threw: ${(e as Error)?.message ?? e}`);
     }
+  }
+
+  /** A link that writes frames where the page reads them in place tells of each landing; the first is the head. */
+  protected landing(index: number, first: boolean) {
+    this.lastByteAt = performance.now();
+    this.reads += 1;
+    if (first) this.headRead(index);
+  }
+
+  /** A whole frame read in place; false when no one wants it. */
+  protected deliverPlaced(index: number, codestream: Uint8Array): boolean {
+    return this.deliver(index, codestream, this.lastByteAt);
   }
 
   protected failWaiter(frameIndex: number, reason: string) {
@@ -190,13 +209,7 @@ export abstract class FrameSession {
       this.lastByteAt = performance.now();
       this.reads += 1;
     };
-    const onHead = (index: number) => {
-      try {
-        this.waiters.get(index)?.onHead?.();
-      } catch (e) {
-        this.failWaiter(index, `onHead threw: ${(e as Error)?.message ?? e}`);
-      }
-    };
+    const onHead = (index: number) => this.headRead(index);
     let next: (() => Promise<Envelope | null>) | null = null;
     let cancel = () => Promise.resolve();
     if (this.readMin) {
@@ -293,9 +306,9 @@ export abstract class FrameSession {
     };
   }
 
-  /** A wire buffer the consumer has finished with, back into the ring. */
-  releaseWireBuffer(buffer: ArrayBuffer) {
-    this.wire.release(buffer);
+  /** A wire buffer the consumer has finished with, back into the ring; `at` is a frame's offset in shared memory. */
+  releaseWireBuffer(buffer: ArrayBufferLike, _at?: number) {
+    if (buffer instanceof ArrayBuffer) this.wire.release(buffer);
   }
 }
 

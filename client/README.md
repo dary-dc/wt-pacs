@@ -89,9 +89,10 @@ spatial layers`), its base never shown as the frame; no ingest writes one. The w
 **Optimal quality, exact on request** (2026-11-09; the product's approach and its status:
 [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) §The product). A series whose metadata carries `"codec": "av1"`,
 `"lossy": {"q", "g", "depth"}` and `"exactSeries": "<id>"` is shown at **optimal quality** — its AV1 frames, meant to be
-visually lossless and not yet confirmed by readers — as any series is: fill, steps, cine. Its **exact series** is the HTJ2K series of the same source on its
-own server. `viewer/pair.js` reads its metadata at `/series/<id>/metadata` and its transport file at
-`/wt/<id>/dev-transport.json` (`server/dev-server.py --exact-metadata … --exact-transport …`), and refuses by name an
+visually lossless and not yet confirmed by readers — as any series is: fill, steps, cine. Its **exact series** is the HTJ2K series of the same source,
+served beside the view by the same server (*changed 2026-12-25*: on its own server before). `viewer/pair.js` reads its
+metadata at `/series/<id>/metadata` (`server/dev-server.py --exact-metadata …`; its transport file, `--exact-transport`,
+only `?delivery=exact` reads), and refuses by name an
 exact series that is not HTJ2K, is not of the same source (another frame count, width, height, `bitsStored` or
 `signed`, or a `sourceFingerprint` missing from either or not the same, [`docs/av1/payload-format.md`](../docs/av1/payload-format.md) §Source fingerprint), is read otherwise (another `photometric`,
 `rescale` or `perFrame`), or has no XXH3-64 digest for each frame, since a frame without one could
@@ -101,12 +102,13 @@ the view claims nothing exact; the **lossless** button waits for the check, and 
 status line, the view left as it is and no button offered (*changed 2026-12-04*: nothing was painted before the check,
 and before 2026-11-24 nothing dialled; [`docs/client/evidence/pair-check-place.md`](../docs/client/evidence/pair-check-place.md)).
 `scripts/demo-series.sh` leaves out, by name, a view whose pair the page would refuse and a bundle whose own metadata
-names another series than the file beside it (`scripts/pair-check.mjs`, the page's `checkPair`). A
-second downloader, one decoder and no fill, dials it once the optimal-quality series is connected, in either view. The
+names another series than the file beside it (`scripts/pair-check.mjs`, the page's `checkPair`). Its
+frames are entries `N..` of the view's own session (the dial's `?exact=` names the exact file; one decoder of their own,
+no fill, *changed 2026-12-25*: a second downloader before). The
 **lossless** button, or `l`, asks the controller for the current slice exact, and **a slice asked exact has one
 picture from then on, the exact one** (*changed 2026-12-03*, queue 2026-11-30 Amendment 13: the exact frame was held
 beside the store until the reader stepped off the slice or pressed the button again). Frame *i* of the exact series is
-asked (its coded bytes kept by the exact series' downloader's cache like any frame's) and, once its digest matched,
+asked as entry `N + i` (its coded bytes kept in the downloader's cache like any frame's) and, once its digest matched,
 held in the slice's place in the frame store, in the same memory window, its decoded view frame let go. From then on
 the slice's view is never painted, whatever the movement (a step, a fast scroll, cine, a window or level change): the
 view series is not asked for it, a view frame of it that arrives anyway (a group's) is not kept, and coming near it
@@ -114,7 +116,7 @@ again decodes its exact frame ahead like any neighbour, from the device's cache,
 does not hold it. Not ready yet is any slice not ready: the last picture stays. Between the press and the first exact
 picture the view stays under *fetching lossless…*; leaving does not cancel the ask, so the slice is exact on return. A
 failed check or a refused ask shows the view, the red label and the button again. The button shows only where a press
-would do something: on the view and on a failed slice. The exact series' downloader has one decoder, so exact slices
+would do something: on the view and on a failed slice. The exact frames have one decoder, so exact slices
 not held are asked one at a time, **the slice under the hand first**, else the nearest; a press goes out at once,
 beside that one ask (*changed 2026-12-04*: a far pressed slice's ask, its wire time included, held the hand's back; an ask
 cannot be withdrawn, so one the reader has passed still does)

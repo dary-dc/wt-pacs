@@ -10,8 +10,12 @@ export function dialFields(meta, port) {
     bits: String(meta.bitsStored),
     lossy: [q, g, depth, ...(bitsStored === undefined ? [] : [bitsStored])].join("."),
     fp: meta.sourceFingerprint,
+    ...(typeof meta.exactSeries === "string" && { exact: meta.exactSeries }),
   };
 }
+
+/** A named series' segment under a static host's `/id/`: the id's bytes in hex, two digits a byte. docs/WIRE.md §Naming the series */
+export const idSegment = (id) => [...new TextEncoder().encode(id)].map((b) => b.toString(16).padStart(2, "0")).join("");
 
 const whole = (s) => (/^\d{1,9}$/.test(s ?? "") ? Number(s) : NaN);
 
@@ -35,11 +39,9 @@ export function dialOf(params, id, hostname) {
   if (![3, 4].includes(lossy.length) || lossy.some(Number.isNaN)) throw why("lossy");
   if (!/^[0-9a-f]{16}$/.test(params.get("fp"))) throw why("fp");
   const [q, g, depth, cut] = lossy;
-  const hex = [...new TextEncoder().encode(id)].map((b) => b.toString(16)).join("");
   return {
-    // The server's segment is the id's bytes in hex, two digits a byte since head.js admits only ASCII ids: docs/WIRE.md §Naming the series.
-    url: href(`https://${hostname}:${port}/id/${hex}`),
-    meta: { frameCount, width, height, bitsStored, codec: "av1", lossy: { q, g, depth, ...(cut === undefined ? {} : { bitsStored: cut }) }, sourceFingerprint: params.get("fp") },
+    url: href(`https://${hostname}:${port}/id/${idSegment(id)}`),
+    meta: { frameCount, width, height, bitsStored, codec: "av1", lossy: { q, g, depth, ...(cut === undefined ? {} : { bitsStored: cut }) }, sourceFingerprint: params.get("fp"), exactSeries: params.get("exact") ?? undefined },
   };
 }
 

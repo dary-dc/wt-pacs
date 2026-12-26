@@ -1,0 +1,1028 @@
+1798223380.770 phone end on 127.0.0.1:8118, origins ["probe-host.test:8443", "probe-host.test:4433"], server end 127.0.0.1:4434
+1798223406.664 connection to 127.0.0.1:4434 up
+1798223406.665 tunnel 1 to probe-host.test:8443 open
+1798223409.164 tunnel 2 to probe-host.test:8443 open
+1798223412.445 tunnel 2 closed, 2094 B up, 15241 B down
+1798223412.579 tunnel 7 to probe-host.test:8443 open
+1798223412.580 tunnel 3 to probe-host.test:8443 open
+1798223412.581 tunnel 4 to probe-host.test:8443 open
+1798223412.583 tunnel 5 to probe-host.test:8443 open
+1798223412.584 tunnel 6 to probe-host.test:8443 open
+1798223412.624 tunnel 1 closed, 2139 B up, 28191 B down
+1798223412.633 tunnel 8 to probe-host.test:8443 open
+1798223412.655 tunnel 7 closed, 2136 B up, 8461 B down
+1798223412.661 tunnel 6 closed, 2139 B up, 7541 B down
+1798223412.661 tunnel 3 closed, 2152 B up, 4015 B down
+1798223412.663 tunnel 9 to probe-host.test:8443 open
+1798223412.687 tunnel 10 to probe-host.test:8443 open
+1798223412.693 tunnel 11 to probe-host.test:8443 open
+1798223412.697 tunnel 4 closed, 2140 B up, 4048 B down
+1798223412.699 tunnel 12 to probe-host.test:8443 open
+1798223412.708 tunnel 5 closed, 2134 B up, 7900 B down
+1798223412.708 tunnel 8 closed, 2136 B up, 3865 B down
+1798223412.712 tunnel 13 to probe-host.test:8443 open
+1798223412.712 tunnel 14 to probe-host.test:8443 open
+1798223412.767 tunnel 9 closed, 2135 B up, 8428 B down
+1798223412.772 tunnel 15 to probe-host.test:8443 open
+1798223412.785 tunnel 10 closed, 2139 B up, 11507 B down
+1798223412.785 tunnel 12 closed, 2138 B up, 29031 B down
+1798223412.785 tunnel 16 to probe-host.test:8443 open
+1798223412.790 tunnel 17 to probe-host.test:8443 open
+1798223412.808 tunnel 11 closed, 2141 B up, 15090 B down
+1798223412.809 tunnel 13 closed, 2133 B up, 7637 B down
+1798223412.816 tunnel 18 to probe-host.test:8443 open
+1798223412.817 tunnel 19 to probe-host.test:8443 open
+1798223412.821 tunnel 14 closed, 2132 B up, 11586 B down
+1798223412.845 tunnel 15 closed, 2143 B up, 50390 B down
+1798223412.851 tunnel 16 closed, 2148 B up, 17699 B down
+1798223412.855 tunnel 17 closed, 2137 B up, 7007 B down
+1798223412.861 tunnel 18 closed, 2141 B up, 14621 B down
+1798223412.863 tunnel 19 closed, 2099 B up, 7522 B down
+1798223412.950 tunnel 20 to probe-host.test:8443 open
+1798223413.625 tunnel 25 to probe-host.test:8443 open
+1798223413.723 tunnel 21 to probe-host.test:8443 open
+1798223415.830 tunnel 23 to probe-host.test:8443 open
+1798223415.830 tunnel 24 to probe-host.test:8443 open
+1798223415.830 tunnel 22 to probe-host.test:8443 open
+1798223415.944 tunnel 20 closed, 2092 B up, 5014 B down
+1798223416.243 tunnel 26 to probe-host.test:8443 open
+1798223417.476 tunnel 21 closed, 2095 B up, 3292 B down
+1798223417.476 tunnel 27 to probe-host.test:8443 open
+1798223418.146 tunnel 25 closed, 2139 B up, 3509 B down
+1798223418.845 tunnel 29 to probe-host.test:8443 open
+1798223418.512 tunnel 28 to probe-host.test:8443 open
+1798223418.594 tunnel 22 closed, 2135 B up, 5335 B down
+1798223419.175 tunnel 27 closed, 2134 B up, 4166 B down
+1798223420.133 tunnel 30 to probe-host.test:8443 open
+1798223420.377 tunnel 24 closed, 2133 B up, 5095 B down
+1798223421.813 tunnel 28 closed, 2155 B up, 58824 B down
+1798223422.355 tunnel 30 closed, 2151 B up, 14697 B down
+1798223423.972 tunnel 26 closed, 2135 B up, 6769 B down
+1798223426.605 tunnel 23 closed, 2139 B up, 5639 B down
+1798223426.771 tunnel 32 to probe-host.test:8443 open
+1798223426.853 tunnel 31 to probe-host.test:8443 open
+1798223426.933 tunnel 29 closed, 2157 B up, 263063 B down
+1798223428.645 tunnel 32 closed, 2108 B up, 9436 B down
+1798223428.646 tunnel 31 closed, 2114 B up, 4015 B down
+1798223428.646 tunnel 33 to probe-host.test:8443 open
+1798223429.382 tunnel 34 to probe-host.test:8443 open
+1798223429.382 tunnel 35 to probe-host.test:8443 open
+1798223429.383 tunnel 36 to probe-host.test:8443 open
+1798223429.383 tunnel 37 to probe-host.test:8443 open
+1798223430.034 tunnel 33 closed, 2115 B up, 50389 B down
+1798223430.035 tunnel 38 to probe-host.test:8443 open
+1798223430.279 tunnel 36 closed, 2107 B up, 5096 B down
+1798223431.179 tunnel 37 closed, 2112 B up, 29031 B down
+1798223431.181 tunnel 40 to probe-host.test:8443 open
+1798223431.181 tunnel 39 to probe-host.test:8443 open
+1798223431.552 tunnel 35 closed, 2115 B up, 14619 B down
+1798223431.553 tunnel 41 to probe-host.test:8443 open
+1798223431.560 tunnel 34 closed, 2115 B up, 15089 B down
+1798223431.851 tunnel 39 closed, 2107 B up, 7638 B down
+1798223431.851 tunnel 40 closed, 2113 B up, 3510 B down
+1798223431.851 tunnel 38 closed, 2116 B up, 8336 B down
+1798223432.184 tunnel 42 to probe-host.test:8443 open
+1798223432.560 tunnel 42 closed, 2112 B up, 4165 B down
+1798223432.561 tunnel 43 to probe-host.test:8443 open
+1798223433.743 tunnel 43 closed, 2117 B up, 5640 B down
+1798223433.743 tunnel 41 closed, 2106 B up, 6476 B down
+1798223433.745 tunnel 44 to probe-host.test:8443 open
+1798223435.178 tunnel 45 to probe-host.test:8443 open
+1798223435.181 tunnel 46 to probe-host.test:8443 open
+1798223435.182 tunnel 47 to probe-host.test:8443 open
+1798223435.289 tunnel 44 closed, 2133 B up, 4017 B down
+1798223435.355 tunnel 48 to probe-host.test:8443 open
+1798223435.853 tunnel 47 closed, 2122 B up, 7006 B down
+1798223435.854 tunnel 46 closed, 2122 B up, 7005 B down
+1798223435.854 tunnel 45 closed, 2122 B up, 7006 B down
+1798223436.155 tunnel 49 to probe-host.test:8443 open
+1798223436.155 tunnel 50 to probe-host.test:8443 open
+1798223436.157 tunnel 51 to probe-host.test:8443 open
+1798223436.159 tunnel 52 to probe-host.test:8443 open
+1798223436.321 tunnel 48 closed, 2129 B up, 14697 B down
+1798223436.355 tunnel 53 to probe-host.test:8443 open
+1798223436.381 tunnel 50 closed, 2106 B up, 4167 B down
+1798223436.447 tunnel 54 to probe-host.test:8443 open
+1798223436.504 tunnel 51 closed, 2106 B up, 4166 B down
+1798223436.511 tunnel 52 closed, 2106 B up, 4167 B down
+1798223436.513 tunnel 56 to probe-host.test:8443 open
+1798223436.513 tunnel 55 to probe-host.test:8443 open
+1798223436.515 tunnel 49 closed, 2114 B up, 3717 B down
+1798223436.575 tunnel 54 closed, 2111 B up, 5641 B down
+1798223436.588 tunnel 57 to probe-host.test:8443 open
+1798223436.614 tunnel 55 closed, 2111 B up, 5639 B down
+1798223436.625 tunnel 56 closed, 2111 B up, 5639 B down
+1798223436.628 tunnel 58 to probe-host.test:8443 open
+1798223436.628 tunnel 59 to probe-host.test:8443 open
+1798223436.644 tunnel 53 closed, 2126 B up, 17700 B down
+1798223436.776 tunnel 57 closed, 2107 B up, 6769 B down
+1798223436.918 tunnel 60 to probe-host.test:8443 open
+1798223436.919 tunnel 61 to probe-host.test:8443 open
+1798223437.001 tunnel 58 closed, 2107 B up, 6768 B down
+1798223437.138 tunnel 62 to probe-host.test:8443 open
+1798223437.181 tunnel 63 to probe-host.test:8443 open
+1798223437.203 tunnel 59 closed, 2107 B up, 6769 B down
+1798223437.363 tunnel 64 to probe-host.test:8443 open
+1798223437.374 tunnel 65 to probe-host.test:8443 open
+1798223437.950 tunnel 62 closed, 2127 B up, 58825 B down
+1798223438.115 tunnel 60 closed, 2127 B up, 58826 B down
+1798223438.177 tunnel 64 closed, 2127 B up, 58825 B down
+1798223438.399 tunnel 61 closed, 2129 B up, 263063 B down
+1798223438.400 tunnel 63 closed, 2129 B up, 263063 B down
+1798223438.456 tunnel 67 to probe-host.test:8443 open
+1798223438.454 tunnel 66 to probe-host.test:8443 open
+1798223438.502 tunnel 67 closed, 2124 B up, 4016 B down
+1798223438.503 tunnel 66 closed, 2124 B up, 4015 B down
+1798223438.510 tunnel 69 to probe-host.test:8443 open
+1798223438.510 tunnel 68 to probe-host.test:8443 open
+1798223438.530 tunnel 65 closed, 2129 B up, 263063 B down
+1798223438.603 tunnel 70 to probe-host.test:8443 open
+1798223439.119 tunnel 68 closed, 2123 B up, 14697 B down
+1798223439.215 tunnel 69 closed, 2123 B up, 14696 B down
+1798223439.407 tunnel 70 closed, 2124 B up, 4016 B down
+1798223439.487 tunnel 71 to probe-host.test:8443 open
+1798223439.777 tunnel 71 closed, 2126 B up, 14697 B down
+1798223463.662 phone end on 127.0.0.1:8118, origins ["probe-host.test:8443", "probe-host.test:4433"], server end 127.0.0.1:4434
+1798223488.391 phone end on 127.0.0.1:8118, origins ["probe-host.test:8443", "probe-host.test:4433"], server end 127.0.0.1:4434
+1798223522.460 connection to 127.0.0.1:4434 up
+1798223522.461 tunnel 1 to probe-host.test:8443 open
+1798223524.442 tunnel 2 to probe-host.test:8443 open
+1798223527.517 tunnel 2 closed, 2104 B up, 15241 B down
+1798223527.934 tunnel 7 to probe-host.test:8443 open
+1798223527.934 tunnel 6 to probe-host.test:8443 open
+1798223528.012 tunnel 4 to probe-host.test:8443 open
+1798223527.518 tunnel 3 to probe-host.test:8443 open
+1798223527.518 tunnel 5 to probe-host.test:8443 open
+1798223528.081 tunnel 1 closed, 2149 B up, 28189 B down
+1798223528.089 tunnel 8 to probe-host.test:8443 open
+1798223528.273 tunnel 7 closed, 2146 B up, 8461 B down
+1798223528.765 tunnel 4 closed, 2150 B up, 4048 B down
+1798223528.273 tunnel 9 to probe-host.test:8443 open
+1798223528.852 tunnel 10 to probe-host.test:8443 open
+1798223528.852 tunnel 3 closed, 2162 B up, 4017 B down
+1798223528.854 tunnel 11 to probe-host.test:8443 open
+1798223528.855 tunnel 5 closed, 2144 B up, 7899 B down
+1798223528.855 tunnel 12 to probe-host.test:8443 open
+1798223529.065 tunnel 6 closed, 2149 B up, 7543 B down
+1798223529.065 tunnel 8 closed, 2146 B up, 3865 B down
+1798223529.084 tunnel 13 to probe-host.test:8443 open
+1798223529.084 tunnel 14 to probe-host.test:8443 open
+1798223529.703 tunnel 9 closed, 2145 B up, 8428 B down
+1798223529.723 tunnel 15 to probe-host.test:8443 open
+1798223529.851 tunnel 16 to probe-host.test:8443 open
+1798223529.855 tunnel 14 closed, 2142 B up, 11586 B down
+1798223529.877 tunnel 12 closed, 2148 B up, 29032 B down
+1798223529.881 tunnel 17 to probe-host.test:8443 open
+1798223529.925 tunnel 11 closed, 2151 B up, 15089 B down
+1798223529.931 tunnel 18 to probe-host.test:8443 open
+1798223529.969 tunnel 13 closed, 2143 B up, 7638 B down
+1798223529.973 tunnel 10 closed, 2149 B up, 11508 B down
+1798223530.101 tunnel 19 to probe-host.test:8443 open
+1798223530.273 tunnel 16 closed, 2158 B up, 17700 B down
+1798223530.273 tunnel 15 closed, 2153 B up, 50389 B down
+1798223530.787 tunnel 17 closed, 2147 B up, 7005 B down
+1798223530.934 tunnel 19 closed, 2109 B up, 7521 B down
+1798223530.947 tunnel 18 closed, 2151 B up, 14621 B down
+1798223531.009 tunnel 20 to probe-host.test:8443 open
+1798223531.052 tunnel 21 to probe-host.test:8443 open
+1798223531.054 tunnel 22 to probe-host.test:8443 open
+1798223531.054 tunnel 24 to probe-host.test:8443 open
+1798223531.056 tunnel 23 to probe-host.test:8443 open
+1798223531.066 tunnel 25 to probe-host.test:8443 open
+1798223531.389 tunnel 23 closed, 2149 B up, 5639 B down
+1798223531.390 tunnel 20 closed, 2102 B up, 5013 B down
+1798223531.394 tunnel 25 closed, 2149 B up, 3510 B down
+1798223531.521 tunnel 24 closed, 2143 B up, 5094 B down
+1798223531.515 tunnel 21 closed, 2105 B up, 3293 B down
+1798223531.523 tunnel 27 to probe-host.test:8443 open
+1798223531.526 tunnel 29 to probe-host.test:8443 open
+1798223531.527 tunnel 28 to probe-host.test:8443 open
+1798223531.527 tunnel 30 to probe-host.test:8443 open
+1798223531.515 tunnel 22 closed, 2145 B up, 5336 B down
+1798223531.524 tunnel 26 to probe-host.test:8443 open
+1798223531.609 tunnel 31 to probe-host.test:8443 open
+1798223531.756 tunnel 30 closed, 2161 B up, 14695 B down
+1798223531.967 tunnel 32 to probe-host.test:8443 open
+1798223532.098 tunnel 31 closed, 2124 B up, 4015 B down
+1798223532.100 tunnel 26 closed, 2145 B up, 6770 B down
+1798223532.107 tunnel 27 closed, 2144 B up, 4167 B down
+1798223532.118 tunnel 33 to probe-host.test:8443 open
+1798223532.193 tunnel 28 closed, 2165 B up, 58825 B down
+1798223532.237 tunnel 32 closed, 2118 B up, 9436 B down
+1798223532.248 tunnel 34 to probe-host.test:8443 open
+1798223532.252 tunnel 35 to probe-host.test:8443 open
+1798223532.255 tunnel 36 to probe-host.test:8443 open
+1798223532.259 tunnel 37 to probe-host.test:8443 open
+1798223532.349 tunnel 29 closed, 2167 B up, 263063 B down
+1798223532.387 tunnel 33 closed, 2122 B up, 50390 B down
+1798223532.404 tunnel 38 to probe-host.test:8443 open
+1798223532.419 tunnel 34 closed, 2115 B up, 15089 B down
+1798223532.486 tunnel 35 closed, 2115 B up, 14620 B down
+1798223532.501 tunnel 39 to probe-host.test:8443 open
+1798223532.536 tunnel 36 closed, 2107 B up, 5094 B down
+1798223532.581 tunnel 37 closed, 2112 B up, 29031 B down
+1798223532.613 tunnel 40 to probe-host.test:8443 open
+1798223532.614 tunnel 41 to probe-host.test:8443 open
+1798223532.889 tunnel 38 closed, 2116 B up, 8337 B down
+1798223532.889 tunnel 39 closed, 2106 B up, 6478 B down
+1798223532.900 tunnel 42 to probe-host.test:8443 open
+1798223532.925 tunnel 40 closed, 2107 B up, 7639 B down
+1798223532.925 tunnel 41 closed, 2113 B up, 3509 B down
+1798223533.103 tunnel 42 closed, 2112 B up, 4167 B down
+1798223533.119 tunnel 43 to probe-host.test:8443 open
+1798223533.215 tunnel 43 closed, 2120 B up, 5639 B down
+1798223533.231 tunnel 44 to probe-host.test:8443 open
+1798223533.258 tunnel 45 to probe-host.test:8443 open
+1798223533.262 tunnel 47 to probe-host.test:8443 open
+1798223533.264 tunnel 46 to probe-host.test:8443 open
+1798223533.305 tunnel 44 closed, 2133 B up, 4016 B down
+1798223533.311 tunnel 48 to probe-host.test:8443 open
+1798223533.388 tunnel 45 closed, 2122 B up, 7005 B down
+1798223533.420 tunnel 46 closed, 2122 B up, 7006 B down
+1798223533.442 tunnel 49 to probe-host.test:8443 open
+1798223533.444 tunnel 50 to probe-host.test:8443 open
+1798223533.446 tunnel 51 to probe-host.test:8443 open
+1798223533.464 tunnel 48 closed, 2129 B up, 14696 B down
+1798223533.465 tunnel 47 closed, 2122 B up, 7007 B down
+1798223533.471 tunnel 52 to probe-host.test:8443 open
+1798223533.522 tunnel 53 to probe-host.test:8443 open
+1798223533.608 tunnel 51 closed, 2106 B up, 4166 B down
+1798223533.611 tunnel 54 to probe-host.test:8443 open
+1798223533.625 tunnel 49 closed, 2114 B up, 3718 B down
+1798223533.640 tunnel 50 closed, 2106 B up, 4166 B down
+1798223533.654 tunnel 55 to probe-host.test:8443 open
+1798223533.679 tunnel 52 closed, 2106 B up, 4165 B down
+1798223533.759 tunnel 56 to probe-host.test:8443 open
+1798223534.014 tunnel 54 closed, 2111 B up, 5640 B down
+1798223534.014 tunnel 55 closed, 2111 B up, 5639 B down
+1798223534.014 tunnel 56 closed, 2111 B up, 5640 B down
+1798223534.100 tunnel 59 to probe-host.test:8443 open
+1798223534.101 tunnel 57 to probe-host.test:8443 open
+1798223534.107 tunnel 58 to probe-host.test:8443 open
+1798223534.187 tunnel 53 closed, 2129 B up, 16009 B down
+1798223534.202 tunnel 60 to probe-host.test:4433 open
+1798223534.202 tunnel 57 closed, 2107 B up, 6769 B down
+1798223534.212 tunnel 62 to probe-host.test:8443 open
+1798223534.221 tunnel 61 to probe-host.test:8443 open
+1798223534.221 tunnel 58 closed, 2107 B up, 6769 B down
+1798223534.226 tunnel 63 to probe-host.test:8443 open
+1798223534.227 tunnel 64 to probe-host.test:8443 open
+1798223534.239 tunnel 59 closed, 2107 B up, 6769 B down
+1798223534.271 tunnel 65 to probe-host.test:8443 open
+1798223534.274 tunnel 66 to probe-host.test:8443 open
+1798223534.335 tunnel 61 closed, 2127 B up, 58825 B down
+1798223534.347 tunnel 62 closed, 2129 B up, 263064 B down
+1798223534.347 tunnel 63 closed, 2127 B up, 58825 B down
+1798223534.412 tunnel 67 to probe-host.test:8443 open
+1798223534.528 tunnel 64 closed, 2129 B up, 263063 B down
+1798223534.560 tunnel 65 closed, 2127 B up, 58826 B down
+1798223534.567 tunnel 68 to probe-host.test:8443 open
+1798223534.619 tunnel 66 closed, 2129 B up, 263063 B down
+1798223534.662 tunnel 69 to probe-host.test:8443 open
+1798223534.674 tunnel 67 closed, 2124 B up, 4017 B down
+1798223534.677 tunnel 70 to probe-host.test:8443 open
+1798223534.695 tunnel 68 closed, 2124 B up, 4017 B down
+1798223534.710 tunnel 71 to probe-host.test:8443 open
+1798223534.729 tunnel 69 closed, 2124 B up, 4016 B down
+1798223534.766 tunnel 70 closed, 2123 B up, 14697 B down
+1798223534.768 tunnel 72 to probe-host.test:8443 open
+1798223534.808 tunnel 71 closed, 2123 B up, 14695 B down
+1798223534.839 tunnel 72 closed, 2123 B up, 14696 B down
+1798223537.453 tunnel 60 closed, 2287 B up, 3074457 B down
+1798223543.040 phone end on 127.0.0.1:8118, origins ["probe-host.test:8443", "probe-host.test:4433"], server end 127.0.0.1:4434
+1798223560.020 phone end on 127.0.0.1:8118, origins ["probe-host.test:8443", "probe-host.test:4433"], server end 127.0.0.1:4434
+1798223563.832 connection to 127.0.0.1:4434 up
+1798223563.836 tunnel 1 to probe-host.test:8443 open
+1798223564.658 tunnel 1 closed, 2097 B up, 15242 B down
+1798223564.661 tunnel 2 to probe-host.test:8443 open
+1798223564.697 tunnel 3 to probe-host.test:8443 open
+1798223564.698 tunnel 4 to probe-host.test:8443 open
+1798223564.700 tunnel 5 to probe-host.test:8443 open
+1798223564.703 tunnel 7 to probe-host.test:8443 open
+1798223564.707 tunnel 6 to probe-host.test:8443 open
+1798223564.708 tunnel 8 to probe-host.test:8443 open
+1798223564.707 tunnel 2 closed, 2139 B up, 28190 B down
+1798223564.750 tunnel 4 closed, 2140 B up, 4049 B down
+1798223564.766 tunnel 9 to probe-host.test:8443 open
+1798223564.782 tunnel 5 closed, 2134 B up, 7900 B down
+1798223564.782 tunnel 3 closed, 2152 B up, 4015 B down
+1798223564.805 tunnel 7 closed, 2136 B up, 8460 B down
+1798223564.810 tunnel 10 to probe-host.test:8443 open
+1798223564.811 tunnel 11 to probe-host.test:8443 open
+1798223564.815 tunnel 8 closed, 2136 B up, 3865 B down
+1798223564.817 tunnel 12 to probe-host.test:8443 open
+1798223564.818 tunnel 13 to probe-host.test:8443 open
+1798223564.827 tunnel 6 closed, 2139 B up, 7542 B down
+1798223564.831 tunnel 14 to probe-host.test:8443 open
+1798223564.860 tunnel 9 closed, 2135 B up, 8429 B down
+1798223564.869 tunnel 15 to probe-host.test:8443 open
+1798223564.875 tunnel 10 closed, 2139 B up, 11509 B down
+1798223564.880 tunnel 16 to probe-host.test:8443 open
+1798223564.891 tunnel 11 closed, 2141 B up, 15088 B down
+1798223564.895 tunnel 17 to probe-host.test:8443 open
+1798223564.906 tunnel 12 closed, 2138 B up, 29032 B down
+1798223564.918 tunnel 18 to probe-host.test:8443 open
+1798223564.940 tunnel 13 closed, 2133 B up, 7638 B down
+1798223564.941 tunnel 19 to probe-host.test:8443 open
+1798223564.954 tunnel 14 closed, 2132 B up, 11588 B down
+1798223564.969 tunnel 15 closed, 2143 B up, 50389 B down
+1798223565.001 tunnel 17 closed, 2137 B up, 7005 B down
+1798223565.055 tunnel 18 closed, 2141 B up, 14619 B down
+1798223565.056 tunnel 19 closed, 2099 B up, 7523 B down
+1798223565.056 tunnel 16 closed, 2148 B up, 17701 B down
+1798223565.102 tunnel 20 to probe-host.test:8443 open
+1798223565.102 tunnel 21 to probe-host.test:8443 open
+1798223565.104 tunnel 22 to probe-host.test:8443 open
+1798223565.105 tunnel 24 to probe-host.test:8443 open
+1798223565.105 tunnel 23 to probe-host.test:8443 open
+1798223565.105 tunnel 25 to probe-host.test:8443 open
+1798223565.179 tunnel 28 to probe-host.test:8443 open
+1798223565.179 tunnel 20 closed, 2089 B up, 5013 B down
+1798223565.179 tunnel 22 closed, 2135 B up, 5335 B down
+1798223565.180 tunnel 21 closed, 2095 B up, 3294 B down
+1798223565.181 tunnel 26 to probe-host.test:8443 open
+1798223565.182 tunnel 27 to probe-host.test:8443 open
+1798223565.192 tunnel 25 closed, 2139 B up, 3510 B down
+1798223565.195 tunnel 29 to probe-host.test:8443 open
+1798223565.200 tunnel 23 closed, 2139 B up, 5639 B down
+1798223565.201 tunnel 30 to probe-host.test:8443 open
+1798223565.263 tunnel 24 closed, 2133 B up, 5094 B down
+1798223565.273 tunnel 31 to probe-host.test:8443 open
+1798223565.301 tunnel 27 closed, 2134 B up, 4166 B down
+1798223565.301 tunnel 26 closed, 2135 B up, 6769 B down
+1798223565.301 tunnel 28 closed, 2155 B up, 58825 B down
+1798223565.303 tunnel 32 to probe-host.test:8443 open
+1798223565.336 tunnel 30 closed, 2151 B up, 14695 B down
+1798223565.359 tunnel 31 closed, 2114 B up, 4015 B down
+1798223565.359 tunnel 29 closed, 2157 B up, 263062 B down
+1798223565.371 tunnel 32 closed, 2108 B up, 9436 B down
+1798223565.372 tunnel 33 to probe-host.test:8443 open
+1798223565.396 tunnel 37 to probe-host.test:8443 open
+1798223565.398 tunnel 35 to probe-host.test:8443 open
+1798223565.398 tunnel 34 to probe-host.test:8443 open
+1798223565.399 tunnel 36 to probe-host.test:8443 open
+1798223565.432 tunnel 33 closed, 2115 B up, 50389 B down
+1798223565.438 tunnel 38 to probe-host.test:8443 open
+1798223565.467 tunnel 37 closed, 2112 B up, 29032 B down
+1798223565.470 tunnel 39 to probe-host.test:8443 open
+1798223565.472 tunnel 40 to probe-host.test:8443 open
+1798223565.485 tunnel 35 closed, 2115 B up, 14620 B down
+1798223565.485 tunnel 34 closed, 2115 B up, 15089 B down
+1798223565.486 tunnel 36 closed, 2107 B up, 5095 B down
+1798223565.486 tunnel 41 to probe-host.test:8443 open
+1798223565.495 tunnel 38 closed, 2116 B up, 8335 B down
+1798223565.497 tunnel 42 to probe-host.test:8443 open
+1798223565.502 tunnel 40 closed, 2113 B up, 3509 B down
+1798223565.516 tunnel 39 closed, 2107 B up, 7638 B down
+1798223565.523 tunnel 41 closed, 2106 B up, 6477 B down
+1798223565.540 tunnel 43 to probe-host.test:8443 open
+1798223565.550 tunnel 42 closed, 2112 B up, 4166 B down
+1798223565.585 tunnel 43 closed, 2120 B up, 5641 B down
+1798223565.598 tunnel 44 to probe-host.test:8443 open
+1798223565.623 tunnel 45 to probe-host.test:8443 open
+1798223565.625 tunnel 46 to probe-host.test:8443 open
+1798223565.625 tunnel 47 to probe-host.test:8443 open
+1798223565.636 tunnel 44 closed, 2133 B up, 4016 B down
+1798223565.641 tunnel 48 to probe-host.test:8443 open
+1798223565.709 tunnel 45 closed, 2122 B up, 7006 B down
+1798223565.709 tunnel 47 closed, 2122 B up, 7006 B down
+1798223565.710 tunnel 49 to probe-host.test:8443 open
+1798223565.717 tunnel 51 to probe-host.test:8443 open
+1798223565.716 tunnel 50 to probe-host.test:8443 open
+1798223565.742 tunnel 46 closed, 2122 B up, 7005 B down
+1798223565.743 tunnel 48 closed, 2129 B up, 14695 B down
+1798223565.750 tunnel 52 to probe-host.test:8443 open
+1798223565.751 tunnel 53 to probe-host.test:8443 open
+1798223565.765 tunnel 49 closed, 2114 B up, 3717 B down
+1798223565.765 tunnel 51 closed, 2106 B up, 4166 B down
+1798223565.768 tunnel 54 to probe-host.test:8443 open
+1798223565.775 tunnel 50 closed, 2106 B up, 4167 B down
+1798223565.778 tunnel 55 to probe-host.test:8443 open
+1798223565.845 tunnel 53 closed, 2126 B up, 17701 B down
+1798223565.861 tunnel 54 closed, 2111 B up, 5639 B down
+1798223565.861 tunnel 55 closed, 2111 B up, 5640 B down
+1798223565.861 tunnel 56 to probe-host.test:8443 open
+1798223565.861 tunnel 52 closed, 2106 B up, 4166 B down
+1798223565.862 tunnel 57 to probe-host.test:8443 open
+1798223565.868 tunnel 58 to probe-host.test:8443 open
+1798223565.945 tunnel 57 closed, 2107 B up, 6768 B down
+1798223565.946 tunnel 59 to probe-host.test:8443 open
+1798223565.946 tunnel 56 closed, 2107 B up, 6770 B down
+1798223565.983 tunnel 60 to probe-host.test:8443 open
+1798223565.983 tunnel 58 closed, 2111 B up, 5640 B down
+1798223565.985 tunnel 61 to probe-host.test:8443 open
+1798223565.986 tunnel 62 to probe-host.test:8443 open
+1798223565.989 tunnel 63 to probe-host.test:8443 open
+1798223566.035 tunnel 59 closed, 2127 B up, 58825 B down
+1798223566.055 tunnel 60 closed, 2129 B up, 263063 B down
+1798223566.067 tunnel 63 closed, 2107 B up, 6770 B down
+1798223566.067 tunnel 65 to probe-host.test:8443 open
+1798223566.067 tunnel 64 to probe-host.test:8443 open
+1798223566.128 tunnel 62 closed, 2129 B up, 263063 B down
+1798223566.128 tunnel 61 closed, 2127 B up, 58824 B down
+1798223566.129 tunnel 66 to probe-host.test:8443 open
+1798223566.129 tunnel 67 to probe-host.test:8443 open
+1798223566.191 tunnel 64 closed, 2127 B up, 58826 B down
+1798223566.210 tunnel 65 closed, 2129 B up, 263063 B down
+1798223566.271 tunnel 68 to probe-host.test:8443 open
+1798223566.272 tunnel 66 closed, 2124 B up, 4017 B down
+1798223566.272 tunnel 67 closed, 2124 B up, 4016 B down
+1798223566.277 tunnel 69 to probe-host.test:8443 open
+1798223566.277 tunnel 70 to probe-host.test:8443 open
+1798223566.314 tunnel 68 closed, 2124 B up, 4017 B down
+1798223566.314 tunnel 69 closed, 2123 B up, 14696 B down
+1798223566.314 tunnel 70 closed, 2123 B up, 14696 B down
+1798223566.314 tunnel 71 to probe-host.test:8443 open
+1798223566.342 tunnel 71 closed, 2123 B up, 14695 B down
+1798223573.641 phone end on 127.0.0.1:8118, origins ["probe-host.test:8443", "probe-host.test:4433"], server end 127.0.0.1:4434
+1798223583.337 connection to 127.0.0.1:4434 up
+1798223583.456 tunnel 1 to probe-host.test:8443 open
+1798223584.521 tunnel 1 closed, 2107 B up, 15240 B down
+1798223584.522 tunnel 2 to probe-host.test:8443 open
+1798223584.546 tunnel 4 to probe-host.test:8443 open
+1798223584.547 tunnel 5 to probe-host.test:8443 open
+1798223584.549 tunnel 6 to probe-host.test:8443 open
+1798223584.551 tunnel 3 to probe-host.test:8443 open
+1798223584.549 tunnel 7 to probe-host.test:8443 open
+1798223584.557 tunnel 2 closed, 2149 B up, 28191 B down
+1798223584.557 tunnel 8 to probe-host.test:8443 open
+1798223584.596 tunnel 4 closed, 2150 B up, 4048 B down
+1798223584.597 tunnel 9 to probe-host.test:8443 open
+1798223584.612 tunnel 5 closed, 2144 B up, 7900 B down
+1798223584.612 tunnel 6 closed, 2149 B up, 7541 B down
+1798223584.637 tunnel 10 to probe-host.test:8443 open
+1798223584.637 tunnel 11 to probe-host.test:8443 open
+1798223584.637 tunnel 12 to probe-host.test:8443 open
+1798223584.638 tunnel 7 closed, 2146 B up, 8462 B down
+1798223584.651 tunnel 3 closed, 2162 B up, 4016 B down
+1798223584.654 tunnel 13 to probe-host.test:8443 open
+1798223584.659 tunnel 8 closed, 2146 B up, 3865 B down
+1798223584.664 tunnel 14 to probe-host.test:8443 open
+1798223584.684 tunnel 9 closed, 2145 B up, 8429 B down
+1798223584.688 tunnel 15 to probe-host.test:8443 open
+1798223584.700 tunnel 10 closed, 2149 B up, 11509 B down
+1798223584.705 tunnel 12 closed, 2148 B up, 29033 B down
+1798223584.708 tunnel 17 to probe-host.test:8443 open
+1798223584.717 tunnel 11 closed, 2151 B up, 15089 B down
+1798223584.717 tunnel 18 to probe-host.test:8443 open
+1798223584.719 tunnel 16 to probe-host.test:8443 open
+1798223584.737 tunnel 13 closed, 2143 B up, 7639 B down
+1798223584.738 tunnel 19 to probe-host.test:8443 open
+1798223584.755 tunnel 14 closed, 2142 B up, 11586 B down
+1798223584.768 tunnel 18 closed, 2151 B up, 14620 B down
+1798223584.772 tunnel 15 closed, 2153 B up, 50390 B down
+1798223584.773 tunnel 17 closed, 2147 B up, 7005 B down
+1798223584.773 tunnel 16 closed, 2158 B up, 17700 B down
+1798223584.805 tunnel 19 closed, 2109 B up, 7521 B down
+1798223584.807 tunnel 20 to probe-host.test:8443 open
+1798223584.883 tunnel 25 to probe-host.test:8443 open
+1798223584.883 tunnel 21 to probe-host.test:8443 open
+1798223584.883 tunnel 22 to probe-host.test:8443 open
+1798223584.883 tunnel 23 to probe-host.test:8443 open
+1798223584.883 tunnel 24 to probe-host.test:8443 open
+1798223584.909 tunnel 20 closed, 2102 B up, 5015 B down
+1798223584.913 tunnel 26 to probe-host.test:8443 open
+1798223584.956 tunnel 24 closed, 2143 B up, 5095 B down
+1798223584.959 tunnel 25 closed, 2149 B up, 3510 B down
+1798223584.969 tunnel 27 to probe-host.test:8443 open
+1798223584.984 tunnel 28 to probe-host.test:8443 open
+1798223585.017 tunnel 22 closed, 2145 B up, 5336 B down
+1798223585.062 tunnel 21 closed, 2105 B up, 3292 B down
+1798223585.064 tunnel 23 closed, 2149 B up, 5640 B down
+1798223585.064 tunnel 29 to probe-host.test:8443 open
+1798223585.079 tunnel 30 to probe-host.test:8443 open
+1798223585.079 tunnel 31 to probe-host.test:8443 open
+1798223585.132 tunnel 26 closed, 2145 B up, 6769 B down
+1798223585.139 tunnel 32 to probe-host.test:8443 open
+1798223585.149 tunnel 27 closed, 2144 B up, 4166 B down
+1798223585.161 tunnel 28 closed, 2165 B up, 58825 B down
+1798223585.196 tunnel 31 closed, 2124 B up, 4016 B down
+1798223585.199 tunnel 30 closed, 2161 B up, 14695 B down
+1798223585.225 tunnel 29 closed, 2167 B up, 263062 B down
+1798223585.240 tunnel 32 closed, 2118 B up, 9436 B down
+1798223585.241 tunnel 37 to probe-host.test:8443 open
+1798223585.242 tunnel 33 to probe-host.test:8443 open
+1798223585.243 tunnel 34 to probe-host.test:8443 open
+1798223585.244 tunnel 35 to probe-host.test:8443 open
+1798223585.244 tunnel 36 to probe-host.test:8443 open
+1798223585.302 tunnel 37 closed, 2112 B up, 29032 B down
+1798223585.304 tunnel 38 to probe-host.test:8443 open
+1798223585.306 tunnel 39 to probe-host.test:8443 open
+1798223585.313 tunnel 34 closed, 2115 B up, 15089 B down
+1798223585.313 tunnel 36 closed, 2107 B up, 5096 B down
+1798223585.321 tunnel 35 closed, 2115 B up, 14620 B down
+1798223585.329 tunnel 40 to probe-host.test:8443 open
+1798223585.335 tunnel 33 closed, 2122 B up, 50389 B down
+1798223585.337 tunnel 41 to probe-host.test:8443 open
+1798223585.369 tunnel 38 closed, 2107 B up, 7638 B down
+1798223585.381 tunnel 39 closed, 2113 B up, 3509 B down
+1798223585.388 tunnel 41 closed, 2116 B up, 8335 B down
+1798223585.394 tunnel 40 closed, 2106 B up, 6476 B down
+1798223585.394 tunnel 42 to probe-host.test:8443 open
+1798223585.426 tunnel 42 closed, 2112 B up, 4166 B down
+1798223585.430 tunnel 43 to probe-host.test:8443 open
+1798223585.481 tunnel 43 closed, 2120 B up, 5640 B down
+1798223585.482 tunnel 44 to probe-host.test:8443 open
+1798223585.504 tunnel 45 to probe-host.test:8443 open
+1798223585.505 tunnel 47 to probe-host.test:8443 open
+1798223585.509 tunnel 46 to probe-host.test:8443 open
+1798223585.525 tunnel 44 closed, 2133 B up, 4016 B down
+1798223585.530 tunnel 48 to probe-host.test:8443 open
+1798223585.568 tunnel 45 closed, 2122 B up, 7007 B down
+1798223585.575 tunnel 49 to probe-host.test:8443 open
+1798223585.575 tunnel 50 to probe-host.test:8443 open
+1798223585.607 tunnel 46 closed, 2122 B up, 7006 B down
+1798223585.619 tunnel 47 closed, 2122 B up, 7005 B down
+1798223585.619 tunnel 48 closed, 2129 B up, 14695 B down
+1798223585.628 tunnel 52 to probe-host.test:8443 open
+1798223585.629 tunnel 51 to probe-host.test:8443 open
+1798223585.630 tunnel 53 to probe-host.test:8443 open
+1798223585.679 tunnel 49 closed, 2114 B up, 3717 B down
+1798223585.680 tunnel 50 closed, 2106 B up, 4167 B down
+1798223585.682 tunnel 54 to probe-host.test:8443 open
+1798223585.740 tunnel 51 closed, 2106 B up, 4167 B down
+1798223585.740 tunnel 52 closed, 2106 B up, 4167 B down
+1798223585.745 tunnel 55 to probe-host.test:8443 open
+1798223585.745 tunnel 53 closed, 2129 B up, 16010 B down
+1798223585.745 tunnel 57 to probe-host.test:4433 open
+1798223585.746 tunnel 56 to probe-host.test:8443 open
+1798223585.789 tunnel 54 closed, 2111 B up, 5639 B down
+1798223585.810 tunnel 58 to probe-host.test:8443 open
+1798223585.839 tunnel 56 closed, 2111 B up, 5640 B down
+1798223585.877 tunnel 60 to probe-host.test:8443 open
+1798223585.879 tunnel 55 closed, 2111 B up, 5640 B down
+1798223585.887 tunnel 59 to probe-host.test:8443 open
+1798223585.956 tunnel 58 closed, 2107 B up, 6769 B down
+1798223585.963 tunnel 61 to probe-host.test:8443 open
+1798223585.966 tunnel 62 to probe-host.test:8443 open
+1798223585.973 tunnel 60 closed, 2107 B up, 6768 B down
+1798223585.995 tunnel 63 to probe-host.test:8443 open
+1798223585.996 tunnel 59 closed, 2107 B up, 6770 B down
+1798223585.996 tunnel 64 to probe-host.test:8443 open
+1798223585.997 tunnel 65 to probe-host.test:8443 open
+1798223585.997 tunnel 66 to probe-host.test:8443 open
+1798223586.101 tunnel 61 closed, 2127 B up, 58825 B down
+1798223586.162 tunnel 66 closed, 2129 B up, 263063 B down
+1798223586.197 tunnel 63 closed, 2127 B up, 58825 B down
+1798223586.203 tunnel 65 closed, 2127 B up, 58825 B down
+1798223586.256 tunnel 64 closed, 2129 B up, 263063 B down
+1798223586.258 tunnel 67 to probe-host.test:8443 open
+1798223586.284 tunnel 62 closed, 2129 B up, 263064 B down
+1798223586.307 tunnel 69 to probe-host.test:8443 open
+1798223586.313 tunnel 68 to probe-host.test:8443 open
+1798223586.384 tunnel 67 closed, 2127 B up, 4017 B down
+1798223586.386 tunnel 70 to probe-host.test:8443 open
+1798223586.393 tunnel 69 closed, 2124 B up, 4016 B down
+1798223586.396 tunnel 71 to probe-host.test:8443 open
+1798223586.405 tunnel 68 closed, 2124 B up, 4016 B down
+1798223586.414 tunnel 72 to probe-host.test:8443 open
+1798223586.426 tunnel 70 closed, 2123 B up, 14695 B down
+1798223586.471 tunnel 71 closed, 2123 B up, 14696 B down
+1798223586.486 tunnel 72 closed, 2123 B up, 14696 B down
+1798223587.283 tunnel 57 closed, 2287 B up, 3074456 B down
+1798223593.133 phone end on 127.0.0.1:8118, origins ["probe-host.test:8443", "probe-host.test:4433"], server end 127.0.0.1:4434
+1798223601.725 connection to 127.0.0.1:4434 up
+1798223601.731 tunnel 1 to probe-host.test:8443 open
+1798223602.709 tunnel 1 closed, 2107 B up, 15240 B down
+1798223602.711 tunnel 2 to probe-host.test:8443 open
+1798223602.769 tunnel 3 to probe-host.test:8443 open
+1798223602.770 tunnel 4 to probe-host.test:8443 open
+1798223602.771 tunnel 5 to probe-host.test:8443 open
+1798223602.771 tunnel 6 to probe-host.test:8443 open
+1798223602.773 tunnel 7 to probe-host.test:8443 open
+1798223602.779 tunnel 2 closed, 2149 B up, 28191 B down
+1798223602.780 tunnel 8 to probe-host.test:8443 open
+1798223602.830 tunnel 9 to probe-host.test:8443 open
+1798223602.830 tunnel 7 closed, 2146 B up, 8461 B down
+1798223602.833 tunnel 3 closed, 2162 B up, 4016 B down
+1798223602.857 tunnel 10 to probe-host.test:8443 open
+1798223602.858 tunnel 11 to probe-host.test:8443 open
+1798223602.860 tunnel 5 closed, 2144 B up, 7901 B down
+1798223602.878 tunnel 6 closed, 2149 B up, 7542 B down
+1798223602.900 tunnel 12 to probe-host.test:8443 open
+1798223602.927 tunnel 4 closed, 2150 B up, 4049 B down
+1798223602.928 tunnel 8 closed, 2146 B up, 3865 B down
+1798223602.941 tunnel 9 closed, 2145 B up, 8429 B down
+1798223602.942 tunnel 13 to probe-host.test:8443 open
+1798223602.944 tunnel 14 to probe-host.test:8443 open
+1798223602.944 tunnel 15 to probe-host.test:8443 open
+1798223602.971 tunnel 10 closed, 2149 B up, 11508 B down
+1798223602.976 tunnel 16 to probe-host.test:8443 open
+1798223602.987 tunnel 12 closed, 2148 B up, 29033 B down
+1798223603.007 tunnel 18 to probe-host.test:8443 open
+1798223603.007 tunnel 11 closed, 2151 B up, 15089 B down
+1798223603.008 tunnel 17 to probe-host.test:8443 open
+1798223603.072 tunnel 14 closed, 2142 B up, 11588 B down
+1798223603.072 tunnel 16 closed, 2158 B up, 17700 B down
+1798223603.072 tunnel 15 closed, 2153 B up, 50388 B down
+1798223603.072 tunnel 19 to probe-host.test:8443 open
+1798223603.088 tunnel 18 closed, 2151 B up, 14620 B down
+1798223603.089 tunnel 13 closed, 2143 B up, 7638 B down
+1798223603.097 tunnel 17 closed, 2147 B up, 7005 B down
+1798223603.122 tunnel 19 closed, 2109 B up, 7523 B down
+1798223603.124 tunnel 20 to probe-host.test:8443 open
+1798223603.245 tunnel 21 to probe-host.test:8443 open
+1798223603.245 tunnel 23 to probe-host.test:8443 open
+1798223603.245 tunnel 22 to probe-host.test:8443 open
+1798223603.245 tunnel 24 to probe-host.test:8443 open
+1798223603.247 tunnel 25 to probe-host.test:8443 open
+1798223603.287 tunnel 20 closed, 2102 B up, 5015 B down
+1798223603.292 tunnel 26 to probe-host.test:8443 open
+1798223603.350 tunnel 23 closed, 2149 B up, 5640 B down
+1798223603.350 tunnel 27 to probe-host.test:8443 open
+1798223603.379 tunnel 25 closed, 2149 B up, 3509 B down
+1798223603.379 tunnel 22 closed, 2145 B up, 5334 B down
+1798223603.379 tunnel 24 closed, 2143 B up, 5096 B down
+1798223603.419 tunnel 30 to probe-host.test:8443 open
+1798223603.421 tunnel 29 to probe-host.test:8443 open
+1798223603.421 tunnel 28 to probe-host.test:8443 open
+1798223603.489 tunnel 21 closed, 2105 B up, 3292 B down
+1798223603.510 tunnel 26 closed, 2145 B up, 6769 B down
+1798223603.511 tunnel 31 to probe-host.test:8443 open
+1798223603.514 tunnel 32 to probe-host.test:8443 open
+1798223603.516 tunnel 27 closed, 2144 B up, 4166 B down
+1798223603.581 tunnel 30 closed, 2161 B up, 14696 B down
+1798223603.594 tunnel 28 closed, 2165 B up, 58826 B down
+1798223603.600 tunnel 29 closed, 2167 B up, 263062 B down
+1798223603.666 tunnel 31 closed, 2124 B up, 4015 B down
+1798223603.669 tunnel 32 closed, 2118 B up, 9437 B down
+1798223603.695 tunnel 33 to probe-host.test:8443 open
+1798223603.751 tunnel 34 to probe-host.test:8443 open
+1798223603.752 tunnel 36 to probe-host.test:8443 open
+1798223603.753 tunnel 37 to probe-host.test:8443 open
+1798223603.754 tunnel 35 to probe-host.test:8443 open
+1798223603.760 tunnel 33 closed, 2125 B up, 50388 B down
+1798223603.768 tunnel 38 to probe-host.test:8443 open
+1798223603.811 tunnel 34 closed, 2115 B up, 15088 B down
+1798223603.818 tunnel 36 closed, 2107 B up, 5096 B down
+1798223603.851 tunnel 35 closed, 2115 B up, 14621 B down
+1798223603.851 tunnel 37 closed, 2112 B up, 29032 B down
+1798223603.856 tunnel 39 to probe-host.test:8443 open
+1798223603.856 tunnel 40 to probe-host.test:8443 open
+1798223603.861 tunnel 41 to probe-host.test:8443 open
+1798223603.880 tunnel 38 closed, 2116 B up, 8336 B down
+1798223603.882 tunnel 42 to probe-host.test:8443 open
+1798223603.926 tunnel 40 closed, 2113 B up, 3509 B down
+1798223603.933 tunnel 39 closed, 2107 B up, 7638 B down
+1798223603.945 tunnel 42 closed, 2112 B up, 4166 B down
+1798223603.946 tunnel 43 to probe-host.test:8443 open
+1798223603.949 tunnel 41 closed, 2106 B up, 6477 B down
+1798223604.002 tunnel 43 closed, 2117 B up, 5640 B down
+1798223604.022 tunnel 44 to probe-host.test:8443 open
+1798223604.045 tunnel 45 to probe-host.test:8443 open
+1798223604.051 tunnel 44 closed, 2133 B up, 4016 B down
+1798223604.053 tunnel 46 to probe-host.test:8443 open
+1798223604.053 tunnel 47 to probe-host.test:8443 open
+1798223604.055 tunnel 48 to probe-host.test:8443 open
+1798223604.089 tunnel 45 closed, 2122 B up, 7007 B down
+1798223604.109 tunnel 46 closed, 2122 B up, 7006 B down
+1798223604.109 tunnel 47 closed, 2122 B up, 7006 B down
+1798223604.110 tunnel 52 to probe-host.test:8443 open
+1798223604.111 tunnel 49 to probe-host.test:8443 open
+1798223604.112 tunnel 50 to probe-host.test:8443 open
+1798223604.112 tunnel 51 to probe-host.test:8443 open
+1798223604.122 tunnel 48 closed, 2129 B up, 14696 B down
+1798223604.193 tunnel 53 to probe-host.test:8443 open
+1798223604.206 tunnel 52 closed, 2106 B up, 4166 B down
+1798223604.213 tunnel 54 to probe-host.test:8443 open
+1798223604.225 tunnel 51 closed, 2106 B up, 4167 B down
+1798223604.228 tunnel 55 to probe-host.test:8443 open
+1798223604.275 tunnel 50 closed, 2106 B up, 4165 B down
+1798223604.278 tunnel 49 closed, 2114 B up, 3716 B down
+1798223604.286 tunnel 56 to probe-host.test:8443 open
+1798223604.329 tunnel 54 closed, 2111 B up, 5639 B down
+1798223604.331 tunnel 53 closed, 2129 B up, 16010 B down
+1798223604.350 tunnel 57 to probe-host.test:8443 open
+1798223604.351 tunnel 58 to probe-host.test:4433 open
+1798223604.466 tunnel 59 to probe-host.test:8443 open
+1798223604.572 tunnel 55 closed, 2111 B up, 5641 B down
+1798223604.712 tunnel 56 closed, 2111 B up, 5641 B down
+1798223604.735 tunnel 62 to probe-host.test:8443 open
+1798223604.735 tunnel 57 closed, 2107 B up, 6769 B down
+1798223604.735 tunnel 60 to probe-host.test:8443 open
+1798223604.737 tunnel 61 to probe-host.test:8443 open
+1798223604.821 tunnel 59 closed, 2107 B up, 6769 B down
+1798223604.864 tunnel 64 to probe-host.test:8443 open
+1798223604.868 tunnel 63 to probe-host.test:8443 open
+1798223604.897 tunnel 60 closed, 2107 B up, 6769 B down
+1798223604.912 tunnel 65 to probe-host.test:8443 open
+1798223604.914 tunnel 66 to probe-host.test:8443 open
+1798223604.941 tunnel 62 closed, 2129 B up, 263063 B down
+1798223604.941 tunnel 61 closed, 2127 B up, 58824 B down
+1798223605.008 tunnel 67 to probe-host.test:8443 open
+1798223605.471 tunnel 63 closed, 2127 B up, 58826 B down
+1798223605.471 tunnel 65 closed, 2127 B up, 58826 B down
+1798223605.471 tunnel 67 closed, 2124 B up, 4017 B down
+1798223605.473 tunnel 68 to probe-host.test:8443 open
+1798223605.498 tunnel 64 closed, 2129 B up, 263062 B down
+1798223605.510 tunnel 66 closed, 2129 B up, 263064 B down
+1798223605.518 tunnel 68 closed, 2123 B up, 14696 B down
+1798223605.548 tunnel 69 to probe-host.test:8443 open
+1798223605.578 tunnel 70 to probe-host.test:8443 open
+1798223605.586 tunnel 69 closed, 2127 B up, 4015 B down
+1798223605.589 tunnel 71 to probe-host.test:8443 open
+1798223605.633 tunnel 70 closed, 2124 B up, 4015 B down
+1798223605.636 tunnel 72 to probe-host.test:8443 open
+1798223605.638 tunnel 71 closed, 2123 B up, 14697 B down
+1798223605.666 tunnel 72 closed, 2123 B up, 14697 B down
+1798223607.043 tunnel 58 closed, 2287 B up, 3074456 B down
+1798223613.321 phone end on 127.0.0.1:8118, origins ["probe-host.test:8443", "probe-host.test:4433"], server end 127.0.0.1:4434
+1798223635.131 phone end on 127.0.0.1:8118, origins ["probe-host.test:8443", "probe-host.test:4433"], server end 127.0.0.1:4434
+1798223641.757 connection to 127.0.0.1:4434 up
+1798223641.757 tunnel 1 to probe-host.test:8443 open
+1798223642.419 tunnel 2 to probe-host.test:8443 open
+1798223643.315 tunnel 2 closed, 2094 B up, 15241 B down
+1798223643.324 tunnel 3 to probe-host.test:8443 open
+1798223643.327 tunnel 4 to probe-host.test:8443 open
+1798223643.333 tunnel 5 to probe-host.test:8443 open
+1798223643.336 tunnel 6 to probe-host.test:8443 open
+1798223643.337 tunnel 7 to probe-host.test:8443 open
+1798223643.370 tunnel 1 closed, 2139 B up, 28189 B down
+1798223643.371 tunnel 8 to probe-host.test:8443 open
+1798223643.402 tunnel 7 closed, 2136 B up, 8461 B down
+1798223643.408 tunnel 9 to probe-host.test:8443 open
+1798223643.416 tunnel 10 to probe-host.test:8443 open
+1798223643.420 tunnel 3 closed, 2152 B up, 4015 B down
+1798223643.427 tunnel 5 closed, 2134 B up, 7901 B down
+1798223643.427 tunnel 6 closed, 2139 B up, 7542 B down
+1798223643.430 tunnel 8 closed, 2136 B up, 3865 B down
+1798223643.431 tunnel 4 closed, 2140 B up, 4047 B down
+1798223643.430 tunnel 12 to probe-host.test:8443 open
+1798223643.429 tunnel 13 to probe-host.test:8443 open
+1798223643.431 tunnel 11 to probe-host.test:8443 open
+1798223643.432 tunnel 14 to probe-host.test:8443 open
+1798223643.476 tunnel 10 closed, 2139 B up, 11508 B down
+1798223643.476 tunnel 9 closed, 2135 B up, 8430 B down
+1798223643.482 tunnel 15 to probe-host.test:8443 open
+1798223643.483 tunnel 16 to probe-host.test:8443 open
+1798223643.495 tunnel 17 to probe-host.test:8443 open
+1798223643.495 tunnel 13 closed, 2133 B up, 7639 B down
+1798223643.501 tunnel 12 closed, 2138 B up, 29032 B down
+1798223643.495 tunnel 11 closed, 2141 B up, 15089 B down
+1798223643.502 tunnel 19 to probe-host.test:8443 open
+1798223643.502 tunnel 18 to probe-host.test:8443 open
+1798223643.531 tunnel 14 closed, 2132 B up, 11586 B down
+1798223643.537 tunnel 16 closed, 2148 B up, 17700 B down
+1798223643.548 tunnel 15 closed, 2143 B up, 50388 B down
+1798223643.568 tunnel 17 closed, 2137 B up, 7006 B down
+1798223643.571 tunnel 19 closed, 2099 B up, 7522 B down
+1798223643.585 tunnel 18 closed, 2141 B up, 14620 B down
+1798223643.586 tunnel 20 to probe-host.test:8443 open
+1798223643.606 tunnel 21 to probe-host.test:8443 open
+1798223643.606 tunnel 23 to probe-host.test:8443 open
+1798223643.607 tunnel 24 to probe-host.test:8443 open
+1798223643.607 tunnel 22 to probe-host.test:8443 open
+1798223643.614 tunnel 20 closed, 2092 B up, 5014 B down
+1798223643.673 tunnel 23 closed, 2139 B up, 5640 B down
+1798223643.673 tunnel 24 closed, 2133 B up, 5096 B down
+1798223643.673 tunnel 22 closed, 2135 B up, 5335 B down
+1798223643.673 tunnel 21 closed, 2095 B up, 3294 B down
+1798223643.976 tunnel 25 to probe-host.test:8443 open
+1798223644.048 tunnel 26 to probe-host.test:8443 open
+1798223644.050 tunnel 27 to probe-host.test:8443 open
+1798223644.050 tunnel 29 to probe-host.test:8443 open
+1798223644.051 tunnel 28 to probe-host.test:8443 open
+1798223644.052 tunnel 30 to probe-host.test:8443 open
+1798223644.057 tunnel 25 closed, 2142 B up, 3509 B down
+1798223644.118 tunnel 31 to probe-host.test:8443 open
+1798223644.177 tunnel 30 closed, 2151 B up, 14696 B down
+1798223644.177 tunnel 26 closed, 2135 B up, 6770 B down
+1798223644.177 tunnel 27 closed, 2134 B up, 4166 B down
+1798223644.193 tunnel 32 to probe-host.test:8443 open
+1798223644.203 tunnel 31 closed, 2114 B up, 4016 B down
+1798223644.220 tunnel 28 closed, 2155 B up, 58824 B down
+1798223644.223 tunnel 33 to probe-host.test:8443 open
+1798223644.225 tunnel 29 closed, 2157 B up, 263064 B down
+1798223644.260 tunnel 32 closed, 2108 B up, 9436 B down
+1798223644.260 tunnel 34 to probe-host.test:8443 open
+1798223644.262 tunnel 35 to probe-host.test:8443 open
+1798223644.262 tunnel 36 to probe-host.test:8443 open
+1798223644.263 tunnel 37 to probe-host.test:8443 open
+1798223644.273 tunnel 33 closed, 2112 B up, 50389 B down
+1798223644.292 tunnel 38 to probe-host.test:8443 open
+1798223644.342 tunnel 37 closed, 2112 B up, 29031 B down
+1798223644.357 tunnel 40 to probe-host.test:8443 open
+1798223644.357 tunnel 35 closed, 2115 B up, 14619 B down
+1798223644.357 tunnel 41 to probe-host.test:8443 open
+1798223644.357 tunnel 39 to probe-host.test:8443 open
+1798223644.370 tunnel 34 closed, 2115 B up, 15089 B down
+1798223644.382 tunnel 36 closed, 2107 B up, 5095 B down
+1798223644.408 tunnel 38 closed, 2116 B up, 8336 B down
+1798223644.408 tunnel 42 to probe-host.test:8443 open
+1798223644.417 tunnel 40 closed, 2113 B up, 3509 B down
+1798223644.417 tunnel 41 closed, 2106 B up, 6478 B down
+1798223644.430 tunnel 39 closed, 2107 B up, 7637 B down
+1798223644.478 tunnel 42 closed, 2112 B up, 4166 B down
+1798223644.479 tunnel 43 to probe-host.test:8443 open
+1798223644.527 tunnel 43 closed, 2120 B up, 5641 B down
+1798223644.529 tunnel 44 to probe-host.test:8443 open
+1798223644.560 tunnel 46 to probe-host.test:8443 open
+1798223644.561 tunnel 44 closed, 2133 B up, 4015 B down
+1798223644.563 tunnel 45 to probe-host.test:8443 open
+1798223644.565 tunnel 47 to probe-host.test:8443 open
+1798223644.565 tunnel 48 to probe-host.test:8443 open
+1798223644.644 tunnel 45 closed, 2122 B up, 7006 B down
+1798223644.644 tunnel 49 to probe-host.test:8443 open
+1798223644.644 tunnel 50 to probe-host.test:8443 open
+1798223644.645 tunnel 51 to probe-host.test:8443 open
+1798223644.644 tunnel 46 closed, 2122 B up, 7005 B down
+1798223644.652 tunnel 48 closed, 2129 B up, 14696 B down
+1798223644.657 tunnel 47 closed, 2122 B up, 7006 B down
+1798223644.691 tunnel 53 to probe-host.test:8443 open
+1798223644.692 tunnel 52 to probe-host.test:8443 open
+1798223644.705 tunnel 51 closed, 2106 B up, 4167 B down
+1798223644.705 tunnel 49 closed, 2114 B up, 3717 B down
+1798223644.719 tunnel 54 to probe-host.test:8443 open
+1798223644.734 tunnel 50 closed, 2106 B up, 4166 B down
+1798223644.738 tunnel 55 to probe-host.test:8443 open
+1798223644.748 tunnel 52 closed, 2106 B up, 4165 B down
+1798223644.749 tunnel 56 to probe-host.test:8443 open
+1798223644.765 tunnel 53 closed, 2126 B up, 17700 B down
+1798223644.790 tunnel 54 closed, 2111 B up, 5640 B down
+1798223644.795 tunnel 57 to probe-host.test:8443 open
+1798223644.797 tunnel 55 closed, 2111 B up, 5640 B down
+1798223644.797 tunnel 58 to probe-host.test:8443 open
+1798223644.808 tunnel 56 closed, 2111 B up, 5641 B down
+1798223644.812 tunnel 59 to probe-host.test:8443 open
+1798223644.891 tunnel 57 closed, 2107 B up, 6769 B down
+1798223644.892 tunnel 58 closed, 2107 B up, 6770 B down
+1798223644.892 tunnel 63 to probe-host.test:8443 open
+1798223644.893 tunnel 60 to probe-host.test:8443 open
+1798223644.894 tunnel 61 to probe-host.test:8443 open
+1798223644.894 tunnel 62 to probe-host.test:8443 open
+1798223644.907 tunnel 59 closed, 2107 B up, 6769 B down
+1798223644.910 tunnel 64 to probe-host.test:8443 open
+1798223644.910 tunnel 65 to probe-host.test:8443 open
+1798223644.954 tunnel 62 closed, 2127 B up, 58825 B down
+1798223645.050 tunnel 63 closed, 2129 B up, 263063 B down
+1798223645.050 tunnel 64 closed, 2127 B up, 58824 B down
+1798223645.055 tunnel 61 closed, 2129 B up, 263063 B down
+1798223645.061 tunnel 66 to probe-host.test:8443 open
+1798223645.067 tunnel 65 closed, 2129 B up, 263062 B down
+1798223645.074 tunnel 60 closed, 2127 B up, 58825 B down
+1798223645.120 tunnel 68 to probe-host.test:8443 open
+1798223645.122 tunnel 67 to probe-host.test:8443 open
+1798223645.164 tunnel 66 closed, 2124 B up, 4015 B down
+1798223645.164 tunnel 69 to probe-host.test:8443 open
+1798223645.171 tunnel 68 closed, 2124 B up, 4016 B down
+1798223645.267 tunnel 67 closed, 2124 B up, 4016 B down
+1798223645.267 tunnel 70 to probe-host.test:8443 open
+1798223645.278 tunnel 71 to probe-host.test:8443 open
+1798223645.290 tunnel 69 closed, 2123 B up, 14697 B down
+1798223645.304 tunnel 70 closed, 2123 B up, 14696 B down
+1798223645.321 tunnel 71 closed, 2123 B up, 14695 B down
+1798223653.180 phone end on 127.0.0.1:8118, origins ["probe-host.test:8443", "probe-host.test:4433"], server end 127.0.0.1:4434
+1798223658.708 connection to 127.0.0.1:4434 up
+1798223658.735 tunnel 1 to probe-host.test:8443 open
+1798223658.925 tunnel 2 to probe-host.test:8443 open
+1798223659.518 tunnel 2 closed, 2104 B up, 15240 B down
+1798223659.526 tunnel 3 to probe-host.test:8443 open
+1798223659.529 tunnel 4 to probe-host.test:8443 open
+1798223659.532 tunnel 5 to probe-host.test:8443 open
+1798223659.549 tunnel 6 to probe-host.test:8443 open
+1798223659.553 tunnel 7 to probe-host.test:8443 open
+1798223659.617 tunnel 1 closed, 2149 B up, 28189 B down
+1798223659.623 tunnel 8 to probe-host.test:8443 open
+1798223659.649 tunnel 6 closed, 2149 B up, 7541 B down
+1798223659.689 tunnel 9 to probe-host.test:8443 open
+1798223659.690 tunnel 10 to probe-host.test:8443 open
+1798223659.707 tunnel 5 closed, 2144 B up, 7900 B down
+1798223659.731 tunnel 7 closed, 2146 B up, 8460 B down
+1798223659.735 tunnel 13 to probe-host.test:8443 open
+1798223659.735 tunnel 11 to probe-host.test:8443 open
+1798223659.736 tunnel 12 to probe-host.test:8443 open
+1798223659.745 tunnel 4 closed, 2150 B up, 4048 B down
+1798223659.745 tunnel 3 closed, 2162 B up, 4016 B down
+1798223659.787 tunnel 8 closed, 2146 B up, 3864 B down
+1798223659.803 tunnel 14 to probe-host.test:8443 open
+1798223659.824 tunnel 9 closed, 2145 B up, 8427 B down
+1798223659.834 tunnel 10 closed, 2149 B up, 11507 B down
+1798223659.838 tunnel 15 to probe-host.test:8443 open
+1798223659.839 tunnel 16 to probe-host.test:8443 open
+1798223659.931 tunnel 13 closed, 2143 B up, 7638 B down
+1798223659.935 tunnel 17 to probe-host.test:8443 open
+1798223659.947 tunnel 12 closed, 2148 B up, 29033 B down
+1798223659.951 tunnel 18 to probe-host.test:8443 open
+1798223659.977 tunnel 11 closed, 2151 B up, 15089 B down
+1798223659.980 tunnel 19 to probe-host.test:8443 open
+1798223660.023 tunnel 14 closed, 2142 B up, 11587 B down
+1798223660.050 tunnel 15 closed, 2153 B up, 50390 B down
+1798223660.050 tunnel 16 closed, 2158 B up, 17700 B down
+1798223660.050 tunnel 17 closed, 2147 B up, 7006 B down
+1798223660.060 tunnel 18 closed, 2151 B up, 14619 B down
+1798223660.139 tunnel 19 closed, 2109 B up, 7523 B down
+1798223660.140 tunnel 20 to probe-host.test:8443 open
+1798223660.218 tunnel 21 to probe-host.test:8443 open
+1798223660.233 tunnel 23 to probe-host.test:8443 open
+1798223660.235 tunnel 25 to probe-host.test:8443 open
+1798223660.227 tunnel 22 to probe-host.test:8443 open
+1798223660.271 tunnel 24 to probe-host.test:8443 open
+1798223660.275 tunnel 20 closed, 2102 B up, 5013 B down
+1798223660.278 tunnel 26 to probe-host.test:8443 open
+1798223660.295 tunnel 21 closed, 2105 B up, 3294 B down
+1798223660.301 tunnel 27 to probe-host.test:8443 open
+1798223660.305 tunnel 23 closed, 2149 B up, 5640 B down
+1798223660.314 tunnel 28 to probe-host.test:8443 open
+1798223660.318 tunnel 29 to probe-host.test:8443 open
+1798223660.319 tunnel 22 closed, 2145 B up, 5334 B down
+1798223660.379 tunnel 25 closed, 2149 B up, 3509 B down
+1798223660.381 tunnel 31 to probe-host.test:8443 open
+1798223660.384 tunnel 30 to probe-host.test:8443 open
+1798223660.386 tunnel 24 closed, 2143 B up, 5096 B down
+1798223660.413 tunnel 32 to probe-host.test:8443 open
+1798223660.415 tunnel 26 closed, 2145 B up, 6769 B down
+1798223660.502 tunnel 27 closed, 2144 B up, 4167 B down
+1798223660.512 tunnel 28 closed, 2165 B up, 58826 B down
+1798223660.522 tunnel 32 closed, 2118 B up, 9437 B down
+1798223660.527 tunnel 31 closed, 2124 B up, 4015 B down
+1798223660.530 tunnel 36 to probe-host.test:8443 open
+1798223660.531 tunnel 34 to probe-host.test:8443 open
+1798223660.531 mutant: flipped byte 100000 of a tunnel
+1798223660.532 tunnel 33 to probe-host.test:8443 open
+1798223660.532 tunnel 35 to probe-host.test:8443 open
+1798223660.548 tunnel 29 closed, 2167 B up, 263062 B down
+1798223660.549 tunnel 37 to probe-host.test:8443 open
+1798223660.551 tunnel 30 closed, 2161 B up, 14697 B down
+1798223660.596 tunnel 35 closed, 2107 B up, 5094 B down
+1798223660.597 tunnel 34 closed, 2115 B up, 14619 B down
+1798223660.597 tunnel 36 closed, 2112 B up, 29032 B down
+1798223660.606 tunnel 38 to probe-host.test:8443 open
+1798223660.608 tunnel 39 to probe-host.test:8443 open
+1798223660.608 tunnel 40 to probe-host.test:8443 open
+1798223660.611 tunnel 33 closed, 2115 B up, 15089 B down
+1798223660.623 tunnel 37 closed, 2122 B up, 50389 B down
+1798223660.634 tunnel 41 to probe-host.test:8443 open
+1798223660.651 tunnel 40 closed, 2113 B up, 3508 B down
+1798223660.651 tunnel 38 closed, 2106 B up, 6477 B down
+1798223660.658 tunnel 39 closed, 2107 B up, 7638 B down
+1798223660.665 tunnel 41 closed, 2116 B up, 8337 B down
+1798223660.669 tunnel 42 to probe-host.test:8443 open
+1798223660.694 tunnel 42 closed, 2115 B up, 4167 B down
+1798223660.694 tunnel 43 to probe-host.test:8443 open
+1798223660.714 tunnel 43 closed, 2120 B up, 5640 B down
+1798223660.722 tunnel 44 to probe-host.test:8443 open
+1798223660.750 tunnel 45 to probe-host.test:8443 open
+1798223660.751 tunnel 44 closed, 2133 B up, 4015 B down
+1798223660.752 tunnel 46 to probe-host.test:8443 open
+1798223660.752 tunnel 47 to probe-host.test:8443 open
+1798223660.754 tunnel 48 to probe-host.test:8443 open
+1798223660.781 tunnel 46 closed, 2122 B up, 7005 B down
+1798223660.809 tunnel 49 to probe-host.test:8443 open
+1798223660.817 tunnel 48 closed, 2129 B up, 14695 B down
+1798223660.817 tunnel 50 to probe-host.test:8443 open
+1798223660.821 tunnel 51 to probe-host.test:8443 open
+1798223660.823 tunnel 52 to probe-host.test:8443 open
+1798223660.823 tunnel 47 closed, 2122 B up, 7005 B down
+1798223660.827 tunnel 45 closed, 2122 B up, 7005 B down
+1798223660.834 tunnel 53 to probe-host.test:8443 open
+1798223660.868 tunnel 49 closed, 2114 B up, 3718 B down
+1798223660.868 tunnel 50 closed, 2106 B up, 4166 B down
+1798223660.871 tunnel 54 to probe-host.test:8443 open
+1798223660.879 tunnel 51 closed, 2106 B up, 4167 B down
+1798223660.880 tunnel 55 to probe-host.test:8443 open
+1798223660.921 tunnel 52 closed, 2129 B up, 16010 B down
+1798223660.936 tunnel 53 closed, 2106 B up, 4165 B down
+1798223660.937 tunnel 56 to probe-host.test:4433 open
+1798223660.940 tunnel 57 to probe-host.test:8443 open
+1798223660.956 tunnel 58 to probe-host.test:8443 open
+1798223660.956 tunnel 54 closed, 2111 B up, 5639 B down
+1798223660.963 tunnel 55 closed, 2111 B up, 5639 B down
+1798223660.964 tunnel 59 to probe-host.test:8443 open
+1798223660.982 mutant: flipped byte 100000 of a tunnel
+1798223660.990 tunnel 56 ended: Broken pipe (os error 32)
+1798223661.054 tunnel 57 closed, 2111 B up, 5641 B down
+1798223661.091 tunnel 63 to probe-host.test:8443 open
+1798223661.091 tunnel 60 to probe-host.test:8443 open
+1798223661.091 tunnel 61 to probe-host.test:8443 open
+1798223661.091 tunnel 62 to probe-host.test:8443 open
+1798223661.093 tunnel 58 closed, 2107 B up, 6770 B down
+1798223661.101 tunnel 59 closed, 2107 B up, 6768 B down
+1798223661.120 tunnel 64 to probe-host.test:8443 open
+1798223661.122 tunnel 65 to probe-host.test:8443 open
+1798223661.146 tunnel 62 closed, 2127 B up, 58826 B down
+1798223661.147 mutant: flipped byte 100000 of a tunnel
+1798223661.150 tunnel 63 ended: Broken pipe (os error 32)
+1798223661.171 tunnel 61 closed, 2154 B up, 3293 B down
+1798223661.171 tunnel 67 to probe-host.test:8443 open
+1798223661.171 tunnel 60 closed, 2107 B up, 6769 B down
+1798223661.175 tunnel 68 to probe-host.test:8443 open
+1798223661.175 tunnel 66 to probe-host.test:4433 open
+1798223661.220 tunnel 64 closed, 2127 B up, 58824 B down
+1798223661.225 mutant: flipped byte 100000 of a tunnel
+1798223661.236 tunnel 65 ended: Broken pipe (os error 32)
+1798223661.243 mutant: flipped byte 100000 of a tunnel
+1798223661.246 tunnel 66 ended: Broken pipe (os error 32)
+1798223661.246 mutant: flipped byte 100000 of a tunnel
+1798223661.253 tunnel 68 ended: Broken pipe (os error 32)
+1798223661.255 tunnel 67 closed, 2127 B up, 58824 B down
+1798223661.363 tunnel 69 to probe-host.test:8443 open
+1798223661.405 tunnel 69 closed, 2157 B up, 3293 B down
+1798223661.405 tunnel 70 to probe-host.test:4433 open
+1798223661.456 mutant: flipped byte 100000 of a tunnel
+1798223661.480 tunnel 70 ended: Broken pipe (os error 32)
+1798223661.557 tunnel 71 to probe-host.test:8443 open
+1798223661.597 tunnel 71 closed, 2157 B up, 3293 B down
+1798223661.599 tunnel 72 to probe-host.test:4433 open
+1798223661.789 mutant: flipped byte 100000 of a tunnel
+1798223661.812 tunnel 72 ended: Broken pipe (os error 32)
+1798223668.554 phone end on 127.0.0.1:8118, origins ["probe-host.test:8443", "probe-host.test:4433"], server end 127.0.0.1:4434

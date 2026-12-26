@@ -159,6 +159,9 @@ start, its six JavaScript engines, the digests, the link's chunks. The provider'
 
 ## 4. The emulator's 1.98 × and 1.73 ×, by parts, and what a phone changes
 
+These are K's, the page with a Kotlin WebSocket and its QUIC on the runner (D2), not the page kept over our transport
+in the app: that adds the second row of the table below (*corrected 2026-12-26*).
+
 **1.98 × at peak** = (frames 217.7 + K's non-frame 410.2) ÷ (frames 217.7 + C's non-frame 100.2). K's 410.2 is the
 median of the sums less the frames; the medians per process, the renderer's 271.3, the provider's 23.8 and the app's
 110.3, sum to 405.4. Of the renderer's 271.3, 131.6 is the fill's transient (the cache's ≤ 64.7, the ring's ≤ 9.6,

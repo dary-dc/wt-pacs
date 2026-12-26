@@ -1,0 +1,6 @@
+1798219526.990 phone end on 127.0.0.1:8118, origins ["10.0.2.2:443"], server end 10.0.2.2:4434
+1798219531.169 connection to 10.0.2.2:4434 up
+1798219531.170 tunnel 1 to 10.0.2.2:443 open
+1798219532.148 tunnel 2 to 10.0.2.2:443 open
+1798219541.000 tunnel 1 closed, 5293 B up, 205479 B down
+1798219545.107 tunnel 2 closed, 2660 B up, 103038596 B down

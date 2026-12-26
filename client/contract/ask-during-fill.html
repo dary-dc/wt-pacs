@@ -30,6 +30,8 @@
     const FILL = Number(q.get("fill") || 120);
     const ASK = Number(q.get("askFrame") || 190);
     const AT = Number(q.get("at") || 20);
+    // The downloader's `deadlines.stallMs`: a fill silent this long is a dead path it re-dials.
+    const STALL_MS = 3000;
     const logEl = document.getElementById("log");
     const log = (s) => { logEl.textContent += s + "\n"; };
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -55,6 +57,15 @@
         await sleep(10);
       }
     }
+    /** A fill that stopped short: whether the rest comes later, and the last arrivals, ms from the first. */
+    async function saidWhy(got, at) {
+      const short = got.length;
+      await quiet(() => got.length, 4000);
+      const tail = got.slice(-12).map((i, k) => `${i}@${(at[at.length - 12 + k] - at[0]).toFixed(0)}`).join(" ");
+      log(`  stopped at ${short}; ${got.length - short} more within 4 s of quiet; last: ${tail}`);
+    }
+    /** The longest gap in `t` (arrival times from the ask on) and the arrival it ended: [ms, k]. */
+    const longestPause = (t) => t.slice(1).reduce((m, x, k) => (x - t[k] > m[0] ? [x - t[k], k + 1] : m), [0, 0]);
     const served = (p, ms = 3000) => Promise.race([p.then((r) => r, () => null), sleep(ms).then(() => null)]);
 
     try {
@@ -83,20 +94,27 @@
       } else {
         const { DownloaderClient } = await import("/client/transport/consumer.js");
         const got = [];
+        const at = [];
         let askP = null;
         const c = await DownloaderClient.connect(cfg.wt_url, cfg.cert_sha256, {
           port: new Worker("/client/transport/downloader.js", { type: "module" }),
           decode: false,
           decoders: 0,
           transport: SESSIONS[carrier],
-          onFrame: (f) => { got.push(f.frameIndex); if (got.length === AT && !askP) askP = c.requestFrame(ASK); },
+          onFrame: (f) => { got.push(f.frameIndex); at.push(performance.now()); if (got.length === AT && !askP) askP = c.requestFrame(ASK); },
         });
         c.want(Array.from({ length: FILL }, (_, i) => i));
         await until(() => askP, `${client}: ${AT} frames of the fill arrive`);
         const asked = await served(askP);
         check(asked?.frameIndex === ASK, `${client}: the ask is served during the fill`);
+        const whole = await until(() => got.length === FILL, "", STALL_MS).then(() => true, () => false);
+        const { resumedAt, recycledAt } = await c.telemetry();
+        const redials = resumedAt.length + recycledAt.length;
+        check(whole && redials === 0, `${client}: the fill completes without being asked again, on its session (${got.length} of ${FILL} within ${STALL_MS} ms, ${redials} re-dials)`);
+        if (!whole) await saidWhy(got, at);
+        const [pause, k] = longestPause(at.slice(AT - 1));
+        log(`  longest pause between frames after the ask: ${pause.toFixed(0)} ms, before frame ${got[AT - 1 + k]}`);
         await quiet(() => got.length, 500);
-        check(got.length === FILL, `${client}: the fill completes without being asked again (${got.length} of ${FILL})`);
         check(new Set(got).size === got.length, `${client}: no frame arrives twice`);
         c.close();
       }

@@ -43,7 +43,7 @@ async fn main() -> Result<()> {
     .await?
     .next()
     .context("no address for --server")?;
-    let endpoint = quinn::Endpoint::client("0.0.0.0:0".parse()?)?;
+    let endpoint = native_client::transport::endpoint(addr)?;
     let listener = TcpListener::bind(&args.listen).await?;
     println!("ws_url=ws://{}/", listener.local_addr()?);
     for session in 1.. {

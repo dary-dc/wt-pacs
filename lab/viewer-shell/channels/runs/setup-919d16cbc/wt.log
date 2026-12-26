@@ -1,0 +1,9 @@
+webtransport on udp 8444, settings H3Connection
+quic [a6629564eae32017] Negotiated protocol version 0x00000001 (VERSION_1)
+alpn chosen, h3
+quic [a6629564eae32017] ALPN negotiated protocol h3
+handshake completed, the client's Finished verified
+client settings {'0x1': 16383, '0x7': 100, '0x33': 1, '0x1e4f8ccb1f': 1641441009, '0xc671706a': 1, '0x14e9cd29': 1, '0x2b61': 8388608, '0x2b64': 100, '0x2b65': 100}
+quic [a6629564eae32017] Stream 0 reset by peer (error code 268, final size 0)
+quic [a6629564eae32017] Connection close received (code 0x100, reason )
+closed, code 0x100, frame None, reason ''

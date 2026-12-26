@@ -1,0 +1,75 @@
+{
+ "port-own-runtime d0": {
+  "asks": 100,
+  "visits_in_steps": "1 of 5",
+  "stepped": "51 of 100",
+  "stepped_with_server_loss": "51 of 51",
+  "fast_with_server_loss": "33 of 49",
+  "stepped_with_carrier_drops": "51 of 51",
+  "fast_with_carrier_drops": "31 of 49",
+  "sent_per_byte_needed": 1.399,
+  "server_lost_packets": 31781,
+  "carrier_drops_in_asks": 1368,
+  "wait_ms_median": 35.8,
+  "socket_drops_in_asks": {
+   "app_unconnected": 1377,
+   "relay": 0,
+   "server": 0
+  }
+ },
+ "port-quinn d0": {
+  "asks": 100,
+  "visits_in_steps": "4 of 5",
+  "stepped": "65 of 100",
+  "stepped_with_server_loss": "65 of 65",
+  "fast_with_server_loss": "28 of 35",
+  "stepped_with_carrier_drops": "65 of 65",
+  "fast_with_carrier_drops": "28 of 35",
+  "sent_per_byte_needed": 1.441,
+  "server_lost_packets": 35392,
+  "carrier_drops_in_asks": 1540,
+  "wait_ms_median": 39.0,
+  "socket_drops_in_asks": {
+   "app_unconnected": 1540,
+   "relay": 0,
+   "server": 0
+  }
+ },
+ "port-until-empty d0": {
+  "asks": 100,
+  "visits_in_steps": "4 of 5",
+  "stepped": "74 of 100",
+  "stepped_with_server_loss": "74 of 74",
+  "fast_with_server_loss": "24 of 26",
+  "stepped_with_carrier_drops": "74 of 74",
+  "fast_with_carrier_drops": "24 of 26",
+  "sent_per_byte_needed": 1.519,
+  "server_lost_packets": 41998,
+  "carrier_drops_in_asks": 1829,
+  "wait_ms_median": 42.1,
+  "socket_drops_in_asks": {
+   "app_unconnected": 1829,
+   "relay": 0,
+   "server": 0
+  }
+ },
+ "wt d0": {
+  "asks": 100,
+  "visits_in_steps": "1 of 5",
+  "stepped": "28 of 100",
+  "stepped_with_server_loss": "25 of 28",
+  "fast_with_server_loss": "66 of 72",
+  "stepped_with_carrier_drops": "0 of 0",
+  "fast_with_carrier_drops": "0 of 0",
+  "sent_per_byte_needed": 1.113,
+  "server_lost_packets": 8057,
+  "carrier_drops_in_asks": 0,
+  "wait_ms_median": 18.1,
+  "socket_drops_in_asks": {
+   "app_connected": 8057,
+   "app_unconnected": 0,
+   "relay": 0,
+   "server": 0
+  }
+ }
+}

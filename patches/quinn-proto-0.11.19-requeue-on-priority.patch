@@ -1,0 +1,34 @@
+--- a/src/connection/streams/mod.rs
++++ b/src/connection/streams/mod.rs
+@@ -365,7 +365,11 @@
+             .map(get_or_insert_send(max_send_data))
+             .ok_or(ClosedStream { _private: () })?;
+ 
++        let requeue = stream.priority != priority;
+         stream.priority = priority;
++        if requeue {
++            self.state.pending.reprioritize(self.id, priority);
++        }
+         Ok(())
+     }
+ 
+@@ -433,6 +437,19 @@
+         });
+     }
+ 
++    /// Move a queued stream to `priority`, after the streams already queued at it; a stream not queued is left so
++    fn reprioritize(&mut self, id: StreamId, priority: i32) {
++        if let Some(next) = self.next.as_mut().filter(|next| next.id == id) {
++            next.priority = priority;
++            return;
++        }
++        let queued = self.streams.len();
++        self.streams.retain(|stream| stream.id != id);
++        if self.streams.len() < queued {
++            self.push_pending(id, priority);
++        }
++    }
++
+     fn pop(&mut self) -> Option<PendingStream> {
+         self.next.take().or_else(|| self.streams.pop())
+     }

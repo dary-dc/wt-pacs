@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# The channels visit on each simulator runtime: docs/app/evidence/port-to-worker.md. Writes OUT/ios-<runtime>.json.
-#   lab/viewer-shell/channels/ios.sh RUNTIME...   macOS with Xcode
+# The channels visit on each simulator runtime: docs/app/evidence/port-to-worker.md. Writes OUT/<SYSTEM>-<runtime>.json.
+#   lab/viewer-shell/channels/ios.sh RUNTIME...   macOS with Xcode; SYSTEM=ios-lean for leanest-link-on-the-iphone.md's arms
 set -euo pipefail
+SYSTEM="${SYSTEM:-ios}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 OUT="$(mkdir -p "${OUT:-$HERE/out}" && cd "${OUT:-$HERE/out}" && pwd)"
 BUNDLE=net.wtpacs.viewershell
@@ -20,8 +21,8 @@ plistlib.dump({"CFBundleIdentifier": bundle, "CFBundleExecutable": "Shell", "CFB
 PY
 xcrun --sdk iphonesimulator swiftc -O -parse-as-library -target "$(uname -m)-apple-ios17.0-simulator" \
   "$HERE/../ios/Shell.swift" "$HERE/../ios/Channels.swift" -o "$app/Shell"
-cp "$HERE"/{index.html,page.js,worker.js} "$app/site/channels/"
-python3 -I "$HERE/schedule.py" ios >"$app/site/channels/schedule.json"
+cp "$HERE"/{index.html,page.js,worker.js,frames.js,side.js} "$app/site/channels/"
+python3 -I "$HERE/schedule.py" "$SYSTEM" >"$app/site/channels/schedule.json"
 codesign --force --sign - "$app"
 
 for runtime in "$@"; do
@@ -32,8 +33,8 @@ for runtime in "$@"; do
   xcrun simctl install "$d" "$app"
   xcrun simctl launch "$d" "$BUNDLE" --page /channels/index.html --visit channels >/dev/null
   file="$(xcrun simctl get_app_container "$d" "$BUNDLE" data)/Documents/channels.json"
-  for _ in $(seq 900); do [[ -s $file ]] && break; sleep 1; done
-  if [[ -s $file ]]; then cp "$file" "$OUT/ios-$runtime.json"; echo "$runtime: $(wc -c <"$file") B"
-  else echo "{\"timeout\": \"$runtime\"}" >"$OUT/ios-$runtime.json"; echo "$runtime: timed out" >&2; fi
+  for _ in $(seq 1800); do [[ -s $file ]] && break; sleep 1; done
+  if [[ -s $file ]]; then cp "$file" "$OUT/$SYSTEM-$runtime.json"; echo "$runtime: $(wc -c <"$file") B"
+  else echo "{\"timeout\": \"$runtime\"}" >"$OUT/$SYSTEM-$runtime.json"; echo "$runtime: timed out" >&2; fi
   xcrun simctl shutdown "$d" || true
 done

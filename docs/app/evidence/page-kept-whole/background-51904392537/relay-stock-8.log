@@ -1,0 +1,27 @@
+1798265878.045 session 1 opened, opening ask {"op":"stream_frames","from":0,"to":0}
+1798265878.063 session 1 from the server: frame 0
+1798265878.064 session 1 to the page: frame 0
+1798265878.770 session 1 from the page: {"op":"request_frame","frame":55}
+1798265878.773 session 1 from the server: frame 55
+1798265878.774 session 1 to the page: frame 55
+1798265878.883 session 1 from the page: {"op":"request_frame","frame":54}
+1798265878.886 session 1 from the server: frame 54
+1798265878.887 session 1 to the page: frame 54
+1798265879.090 session 1 from the page: {"op":"request_frame","frame":53}
+1798265879.098 session 1 from the server: frame 53
+1798265879.102 session 1 to the page: frame 53
+1798265879.247 session 1 from the page: {"op":"request_frame","frame":52}
+1798265879.261 session 1 from the server: frame 52
+1798265879.262 session 1 to the page: frame 52
+1798265879.465 session 1 from the page: {"op":"request_frame","frame":51}
+1798265879.481 session 1 from the server: frame 51
+1798265879.482 session 1 to the page: frame 51
+1798265879.616 session 1 from the page: {"op":"request_frame","frame":50}
+1798265879.620 session 1 from the server: frame 50
+1798265879.621 session 1 to the page: frame 50
+1798266481.976 session 1 from the page: {"op":"request_frame","frame":27}
+1798266481.976 session 1 ended: connection lost: timed out
+1798266481.988 session 2 opened, opening ask none
+1798266481.990 session 2 from the page: {"op":"request_frame","frame":27}
+1798266482.008 session 2 from the server: frame 27
+1798266482.009 session 2 to the page: frame 27

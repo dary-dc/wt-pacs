@@ -1,0 +1,390 @@
+{
+ "journal d0": {
+  "asks": 100,
+  "stamped": 100,
+  "visits_drops": [
+   14928,
+   15141,
+   14167,
+   15102,
+   15155
+  ],
+  "ask_ms_median": 10.2,
+  "sums_match": true,
+  "out_of_order": 0,
+  "hops": {
+   "page_post_to_on_message": {
+    "median": 0.698,
+    "n": 100
+   },
+   "on_message_to_native_send": {
+    "median": 0.021,
+    "n": 100
+   },
+   "native_send_to_heard": {
+    "median": 0.051,
+    "n": 100
+   },
+   "heard_to_written": {
+    "median": 0.004,
+    "n": 100
+   },
+   "written_to_first_byte": {
+    "median": 1.007,
+    "n": 100
+   },
+   "first_byte_to_whole": {
+    "median": 5.79,
+    "n": 100
+   },
+   "whole_to_next": {
+    "median": 0.031,
+    "n": 61
+   },
+   "next_to_posted": {
+    "median": 0.066,
+    "n": 61
+   },
+   "posted_to_page_receipt": {
+    "median": 1.209,
+    "n": 61
+   },
+   "whole_to_page_receipt": {
+    "median": 1.177,
+    "n": 39
+   }
+  }
+ },
+ "journal d1": {
+  "asks": 100,
+  "stamped": 100,
+  "visits_drops": [
+   12499,
+   12917,
+   12174,
+   8069,
+   10690
+  ],
+  "ask_ms_median": 28.1,
+  "sums_match": true,
+  "out_of_order": 0,
+  "hops": {
+   "page_post_to_on_message": {
+    "median": 0.696,
+    "n": 100
+   },
+   "on_message_to_native_send": {
+    "median": 0.02,
+    "n": 100
+   },
+   "native_send_to_heard": {
+    "median": 0.048,
+    "n": 100
+   },
+   "heard_to_written": {
+    "median": 0.004,
+    "n": 100
+   },
+   "written_to_first_byte": {
+    "median": 1.067,
+    "n": 100
+   },
+   "first_byte_to_whole": {
+    "median": 4.032,
+    "n": 100
+   },
+   "whole_to_next": {
+    "median": 0.021,
+    "n": 66
+   },
+   "next_to_posted": {
+    "median": 0.057,
+    "n": 66
+   },
+   "posted_to_page_receipt": {
+    "median": 18.558,
+    "n": 66
+   },
+   "whole_to_page_receipt": {
+    "median": 16.841,
+    "n": 34
+   }
+  }
+ },
+ "port d0": {
+  "asks": 100,
+  "stamped": 100,
+  "visits_drops": [
+   15968,
+   14209,
+   4138,
+   14226,
+   13871
+  ],
+  "ask_ms_median": 12.2,
+  "sums_match": true,
+  "out_of_order": 0,
+  "hops": {
+   "page_post_to_on_message": {
+    "median": 0.713,
+    "n": 100
+   },
+   "on_message_to_native_send": {
+    "median": 0.02,
+    "n": 100
+   },
+   "native_send_to_heard": {
+    "median": 0.052,
+    "n": 100
+   },
+   "heard_to_written": {
+    "median": 0.005,
+    "n": 100
+   },
+   "written_to_first_byte": {
+    "median": 0.996,
+    "n": 100
+   },
+   "first_byte_to_whole": {
+    "median": 3.758,
+    "n": 100
+   },
+   "whole_to_next": {
+    "median": 0.632,
+    "n": 100
+   },
+   "next_to_posted": {
+    "median": 0.205,
+    "n": 98
+   },
+   "posted_to_page_receipt": {
+    "median": 2.767,
+    "n": 98
+   },
+   "next_to_page_receipt": {
+    "median": 3.0,
+    "n": 2
+   }
+  }
+ },
+ "port d1": {
+  "asks": 100,
+  "stamped": 100,
+  "visits_drops": [
+   15265,
+   14338,
+   14342,
+   14087,
+   14173
+  ],
+  "ask_ms_median": 31.6,
+  "sums_match": true,
+  "out_of_order": 0,
+  "hops": {
+   "page_post_to_on_message": {
+    "median": 0.708,
+    "n": 100
+   },
+   "on_message_to_native_send": {
+    "median": 0.02,
+    "n": 100
+   },
+   "native_send_to_heard": {
+    "median": 0.05,
+    "n": 100
+   },
+   "heard_to_written": {
+    "median": 0.004,
+    "n": 100
+   },
+   "written_to_first_byte": {
+    "median": 1.002,
+    "n": 100
+   },
+   "first_byte_to_whole": {
+    "median": 3.531,
+    "n": 100
+   },
+   "whole_to_next": {
+    "median": 0.616,
+    "n": 100
+   },
+   "next_to_posted": {
+    "median": 0.2,
+    "n": 100
+   },
+   "posted_to_page_receipt": {
+    "median": 21.706,
+    "n": 100
+   }
+  }
+ },
+ "shared d0": {
+  "asks": 100,
+  "stamped": 100,
+  "visits_drops": [
+   15869,
+   14841,
+   14062,
+   14527,
+   14072
+  ],
+  "ask_ms_median": 10.4,
+  "sums_match": true,
+  "out_of_order": 0,
+  "hops": {
+   "page_post_to_on_message": {
+    "median": 0.726,
+    "n": 100
+   },
+   "on_message_to_native_send": {
+    "median": 0.022,
+    "n": 100
+   },
+   "native_send_to_heard": {
+    "median": 0.053,
+    "n": 100
+   },
+   "heard_to_written": {
+    "median": 0.005,
+    "n": 100
+   },
+   "written_to_first_byte": {
+    "median": 1.162,
+    "n": 100
+   },
+   "first_byte_to_whole": {
+    "median": 4.747,
+    "n": 100
+   },
+   "whole_to_next": {
+    "median": 0.044,
+    "n": 100
+   },
+   "next_to_posted": {
+    "median": 0.038,
+    "n": 99
+   },
+   "posted_to_page_receipt": {
+    "median": 1.334,
+    "n": 99
+   },
+   "next_to_page_receipt": {
+    "median": 3.49,
+    "n": 1
+   }
+  }
+ },
+ "shared d1": {
+  "asks": 100,
+  "stamped": 100,
+  "visits_drops": [
+   12031,
+   11327,
+   11251,
+   10997,
+   12722
+  ],
+  "ask_ms_median": 29.2,
+  "sums_match": true,
+  "out_of_order": 0,
+  "hops": {
+   "page_post_to_on_message": {
+    "median": 0.71,
+    "n": 100
+   },
+   "on_message_to_native_send": {
+    "median": 0.021,
+    "n": 100
+   },
+   "native_send_to_heard": {
+    "median": 0.051,
+    "n": 100
+   },
+   "heard_to_written": {
+    "median": 0.005,
+    "n": 100
+   },
+   "written_to_first_byte": {
+    "median": 1.245,
+    "n": 100
+   },
+   "first_byte_to_whole": {
+    "median": 4.614,
+    "n": 100
+   },
+   "whole_to_next": {
+    "median": 0.045,
+    "n": 100
+   },
+   "next_to_posted": {
+    "median": 0.058,
+    "n": 100
+   },
+   "posted_to_page_receipt": {
+    "median": 17.721,
+    "n": 100
+   }
+  }
+ },
+ "ws d0": {
+  "asks": 100,
+  "stamped": 0,
+  "visits_drops": [
+   12942,
+   14299,
+   13618,
+   13429,
+   12676
+  ],
+  "ask_ms_median": 14.3,
+  "sums_match": true,
+  "out_of_order": 0,
+  "hops": {}
+ },
+ "ws d1": {
+  "asks": 100,
+  "stamped": 0,
+  "visits_drops": [
+   11454,
+   13257,
+   11879,
+   11927,
+   13025
+  ],
+  "ask_ms_median": 35.6,
+  "sums_match": true,
+  "out_of_order": 0,
+  "hops": {}
+ },
+ "wt d0": {
+  "asks": 100,
+  "stamped": 0,
+  "visits_drops": [
+   7507,
+   28199,
+   13025,
+   24409,
+   15748
+  ],
+  "ask_ms_median": 15.2,
+  "sums_match": true,
+  "out_of_order": 0,
+  "hops": {}
+ },
+ "wt d1": {
+  "asks": 100,
+  "stamped": 0,
+  "visits_drops": [
+   16300,
+   11468,
+   8901,
+   11226,
+   10229
+  ],
+  "ask_ms_median": 37.6,
+  "sums_match": true,
+  "out_of_order": 0,
+  "hops": {}
+ }
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The viewer timed on its host's own origin: cells T, D, J, E and M opened in Chrome over DevTools, each open's
-measures read from the page itself, hosts and series interleaved within each pair; cell S across Wi-Fi lost and back. lab/phone/README.md §The viewer's
+measures read from the page itself, hosts and series interleaved within each pair; cells S and O across Wi-Fi lost and back. lab/phone/README.md §The viewer's
 cells. Standard library only.
 
   viewer_cells.py --origin NAME=URL [--origin ...] --out rows.jsonl [--cells T,D,J] [--pairs 6] [--seed S]
@@ -8,6 +8,8 @@ cells. Standard library only.
   viewer_cells.py --read rows.jsonl
 """
 import argparse
+import atexit
+import calendar
 import itertools
 import json
 import math
@@ -26,6 +28,9 @@ import uuid
 
 import devtools
 
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "devices"))
+import phone_net  # noqa: E402
+
 CONTEXT_LOST = "Cannot find default execution context"
 OPEN_S = 240
 GAP_S = 5
@@ -38,13 +43,22 @@ MEGAPIXELS = {"dbts_a1": 1142 * 1785 / 1e6, "dbts_c1": 976 * 2513 / 1e6, "dbts_b
 PREDICTED_B1_DECODE_MS, MOST_MEGAPIXEL_SPREAD, MOST_FLOOR_OF_FILL = (78, 109), 0.25, 0.8
 
 
-def arm(name, steps, client="ts", delivery="view", during="", opts=None, wipe=True, memory=False, preset=None, switch=()):
+def arm(name, steps, client="ts", delivery="view", during="", opts=None, wipe=True, memory=False, preset=None, switch=(), loss=None):
     return {"arm": name, "steps": steps, "client": client, "delivery": delivery, "during": during, "opts": opts, "wipe": wipe, "memory": memory,
-            "preset": preset, "switch": switch}
+            "preset": preset, "switch": switch, "loss": loss}
 
 
 # Seconds into the steps, the phone's Wi-Fi off then on: network-change §7's schedule.
 WIFI_SWITCH = ((8, "disable"), (20, "enable"))
+# Cell O's loss: Wi-Fi off once the page meets the condition, the view polled every POLL_S s from just before the
+# command until Wi-Fi goes on again WIFI_BACK_S s after it. docs/client/evidence/frames-owed-at-a-network-loss.md §2–3
+AT_THE_FIRST_PICTURE = "__cells.firstPictureMs !== null"
+AT_FRAME_8S_ASK = "Number(document.getElementById('slice').value) >= 8"
+WIFI_BACK_S, POLL_S, CLOCK_EVERY_S = 12, 0.1, 10
+# s: frames whose last bytes the phone held this long after the loss without the page counting them are what the rule cannot exclude.
+RESIDUE_DRAIN_S = 0.2
+# s: Wi-Fi's address removals this close to its first are one loss.
+WIFI_INTERFACE, ADDRESSES_GONE_S = "wlan0", 1.0
 
 
 # The cells of docs/phone-rows/round-3-mobile.md; a step of 106 ms is a reader's 9.4 slices a second.
@@ -57,6 +71,8 @@ CELLS = {
     "M": [arm("transferred", "c30", opts={}, memory=True), arm("shared", "c30", opts={"pixels": "shared"}, memory=True)],
     # The product's viewer at reading pace across Wi-Fi lost and back; on-demand has no fill to wait for.
     "S": [arm("nearby", "f937", preset="nearby", switch=WIFI_SWITCH), arm("on-demand", "f937", preset="on-demand", switch=WIFI_SWITCH)],
+    # S with frames still owed at the loss: Wi-Fi off inside the fill, or inside frame 8's ask.
+    "O": [arm("nearby", "f937", preset="nearby", loss=AT_THE_FIRST_PICTURE), arm("on-demand", "f937", preset="on-demand", loss=AT_FRAME_8S_ASK)],
     # Its origins are one server each, one controller each; slice 40 asked as the first picture shows, as sent-bytes.md's jump.
     "C": [arm("jump", "", delivery="exact", during="j40")],
 }
@@ -67,7 +83,8 @@ WARM_UPS = [arm("view", "j20"), arm("websocket", "j20", client="ws")]
 # Installed before the page's own scripts: what the page shows, timed from its navigation, and its report captured
 # from the report button instead of saved.
 SEEN = r"""(() => {
-  const seen = (globalThis.__cells = { firstPictureMs: null, fillMs: null, errors: [], hidden: false, blob: null, report: null, fillReport: null });
+  const seen = (globalThis.__cells = { firstPictureMs: null, fillMs: null, errors: [], hidden: false, blob: null, report: null, fillReport: null,
+    lossWanted: false, lossReport: null });
   let fillWanted = false;
   addEventListener("error", (e) => seen.errors.push(`uncaught: ${e.message}`));
   addEventListener("unhandledrejection", (e) => seen.errors.push(`unhandled: ${e.reason?.message ?? e.reason}`));
@@ -78,7 +95,8 @@ SEEN = r"""(() => {
   HTMLAnchorElement.prototype.click = function () {
     if (!this.download.startsWith("telemetry-")) return click.call(this);
     const report = seen.blob.text().then(JSON.parse);
-    if (fillWanted) (fillWanted = false), (seen.fillReport = report);
+    if (seen.lossWanted) (seen.lossWanted = false), (seen.lossReport = report);
+    else if (fillWanted) (fillWanted = false), (seen.fillReport = report);
     else seen.report = report;
   };
   document.addEventListener("readystatechange", () => {
@@ -163,7 +181,7 @@ return { step, from, to: (await report()).steps.length, presses, startMs: atStar
 # On the origin's own error page, before the viewer: its stored frames and choices gone, the telemetry's answer kept no.
 WIPE_JS = r"""(async () => {
   localStorage.clear();
-  localStorage.setItem("wt-pacs.telemetry-steps", "keep");
+  localStorage.setItem("wt-pacs.telemetry-breaks", "keep");
   for (const k of await caches.keys()) await caches.delete(k);
   const root = await navigator.storage.getDirectory();
   for await (const [name] of root.entries()) await root.removeEntry(name, { recursive: true });
@@ -172,6 +190,17 @@ WIPE_JS = r"""(async () => {
   return left;
 })()"""
 
+# The report's view, in its own slot so the walk's reads are not raced; `nowMs` joins its clock to the first picture's.
+POLL_JS = PAGE_JS + r"""
+__cells.lossReport = null;
+__cells.lossWanted = true;
+document.getElementById("report").click();
+await until(() => __cells.lossReport, 10000, "the report at the loss");
+const r = await __cells.lossReport;
+const v = r.view ?? {};
+return { view: { at: v.at, bytes: v.bytes, linkFrames: v.linkFrames, linkOwed: v.linkOwed, window: v.window, decodedAhead: v.decodedAhead },
+  openMs: r.openMs, nowMs: performance.now(), slice: Number(slider.value) };
+"""
 FILL_VIEW_JS = "__cells.fillReport.then((r) => r.view && { bytes: r.view.bytes, at: r.view.at })"
 LOADED_JS = "`${JSON.stringify(document.title)} at ${location.pathname}${location.search}`"
 NOT_THE_VIEWER = "not the viewer"
@@ -336,6 +365,14 @@ class Phone:
     def pss(self):
         return total_pss_kib(subprocess.run(self.adb + ["shell", RENDERERS_PSS_SH], capture_output=True, text=True, timeout=30).stdout)
 
+    def log_network(self, path):
+        self.network_log = path
+        atexit.register(phone_net.start(self.adb, path, every_s=CLOCK_EVERY_S))
+
+    def network_events(self):
+        with open(self.network_log) as f:
+            return [json.loads(line) for line in f if line.strip()]
+
 
 class Desktop:
     """A desktop Chromium started with --remote-debugging-port, for the dry run."""
@@ -357,6 +394,12 @@ class Desktop:
 
     def version(self):
         return None
+
+    def log_network(self, path):
+        pass
+
+    def network_events(self):
+        return []
 
     def pss(self):
         dumps = ""
@@ -400,6 +443,77 @@ def switching(browser, schedule, clock=time.monotonic, sleep=time.sleep):
     return lambda: (stop.set(), thread.join(), done)[2]
 
 
+def losing(browser, ws_url, when, back_s=WIFI_BACK_S, poll_s=POLL_S, clock=phone_net.host_ms):
+    """Wi-Fi off once the page meets `when`, on a DevTools connection of its own, the view polled every `poll_s` from just
+    before the command until Wi-Fi goes on again `back_s` after it. The returned join gives the polls and both switches on
+    this host's clock in ms; Wi-Fi is always left enabled."""
+    got, stop = {"switches": [], "polls": []}, threading.Event()
+
+    def switch(what):
+        issued = clock()
+        browser.switch_wifi(what)
+        got["switches"].append({"what": what, "issuedMs": issued, "returnedMs": clock()})
+
+    def poll(page):
+        before = clock()
+        got["polls"].append({**evaluate(page, page_fn(POLL_JS)), "hostMs": [before, clock()]})
+
+    def loop():
+        try:
+            page = devtools.Page(ws_url, timeout=OPEN_S)
+            while not evaluate(page, when):
+                if stop.wait(0.02):
+                    return
+            poll(page)
+            switch("disable")
+            back = got["switches"][0]["issuedMs"] + back_s * 1000
+            while not stop.wait(poll_s) and clock() < back:
+                poll(page)
+            switch("enable")
+        except (RuntimeError, TimeoutError, TypeError, ValueError, KeyError, OSError, EOFError) as e:
+            got["failure"] = f"the loss: {e}"
+        finally:
+            if not got["switches"] or got["switches"][-1]["what"] != "enable":
+                browser.switch_wifi("enable")
+
+    thread = threading.Thread(target=loop, daemon=True)
+    thread.start()
+    return lambda: (stop.set(), thread.join(), got)[2]
+
+
+IP_TIMESTAMP = re.compile(r"^Timestamp: (\w{3} \w{3} +\d+ [\d:]+ \d{4}) (\d+) usec$")
+ADDRESS_DELETED = re.compile(r"^Deleted \d+: (\S+)\s+inet6? ")
+
+
+def loss_at(events, after_ms, interface=WIFI_INTERFACE):
+    """Wi-Fi's address removals received after `after_ms` in the phone's events (phone_net.py's rows), on this host's clock,
+    from the first to the last received within ADDRESSES_GONE_S of it: each `ip -timestamp` stamp, local time whose zone its receipt
+    gives, through the nearest clock check, no later than its receipt here; None where the events lack them. `clocksApart`: the offsets
+    of the clock checks either side of the removals, ms apart, and their half spreads summed; None without a check on each side."""
+    clocks = [e for e in events if e.get("source") == "clock" and "phone_ms" in e]
+    stamp, gone = None, []
+    for e in events:
+        if e.get("source") != "ip":
+            continue
+        line = e.get("line", "")
+        if m := IP_TIMESTAMP.match(line):
+            stamp = calendar.timegm(time.strptime(m[1], "%a %b %d %H:%M:%S %Y")) * 1000 + int(m[2]) / 1000
+        elif (m := ADDRESS_DELETED.match(line)) and m[1] == interface and stamp is not None and e["host_ms"] >= after_ms and clocks:
+            zone = round((stamp - e["host_ms"]) / 900_000) * 900_000
+            c = min(clocks, key=lambda c: abs(c["host_before_ms"] - e["host_ms"]))
+            since_check = stamp - zone - c["phone_ms"]
+            gone.append(([since_check + c["host_before_ms"], min(since_check + c["host_after_ms"], e["host_ms"])], e["host_ms"], line))
+        else:
+            stamp = None
+    if not gone:
+        return None
+    gone = [g for g in gone if g[1] <= gone[0][1] + ADDRESSES_GONE_S * 1000]
+    sides = [[c for c in clocks if c["host_after_ms"] <= gone[0][1]][-1:], [c for c in clocks if c["host_before_ms"] >= gone[-1][1]][:1]]
+    offsets = [(c[0]["phone_ms"] - (c[0]["host_before_ms"] + c[0]["host_after_ms"]) / 2, (c[0]["host_after_ms"] - c[0]["host_before_ms"]) / 2) for c in sides if c]
+    return {"hostMs": [gone[0][0][0], max(ms[1] for ms, _, _ in gone)], "lines": [line for _, _, line in gone],
+            "clocksApart": [abs(offsets[0][0] - offsets[1][0]), offsets[0][1] + offsets[1][1]] if len(offsets) == 2 else None}
+
+
 def run_open(browser, base, arm, series):
     """One open: a tab of its own on the origin's error page, wiped; the viewer opened in it; its steps; its report."""
     nonce = uuid.uuid4().hex[:12]
@@ -414,7 +528,7 @@ def run_open(browser, base, arm, series):
         raise RuntimeError("the open's own tab did not appear")
     page = devtools.Page(target["webSocketDebuggerUrl"], timeout=OPEN_S)
     row = {"device": browser.state()}
-    stop = None
+    stop = lost = None
     try:
         if arm.get("wipe", True) and evaluate(page, WIPE_JS):
             raise RuntimeError("the origin's storage was not emptied")
@@ -431,10 +545,12 @@ def run_open(browser, base, arm, series):
         if not evaluate(page, "globalThis.__cells?.watching === true"):
             raise RuntimeError(f"{NOT_THE_VIEWER}: {evaluate(page, LOADED_JS)}")
         phases = []
+        if arm.get("loss"):
+            lost = losing(browser, target["webSocketDebuggerUrl"], arm["loss"])
         if arm["during"]:
             wait_for(page, "__cells.firstPictureMs !== null || __cells.status !== undefined", 120, "the first picture")
             phases.append({**run_step(page, arm["during"]), "during": True})
-        fills = arm.get("preset") != "on-demand"
+        fills = arm.get("preset") != "on-demand" and not arm.get("loss")
         wait_for(page, f"(({'__cells.fillMs !== null' if fills else 'true'}) && __cells.firstPictureMs !== null) || __cells.status !== undefined || __cells.errors.length > 0",
                  120, "the fill and the first picture" if fills else "the first picture")
         seen = evaluate(page, "__cells")
@@ -451,23 +567,45 @@ def run_open(browser, base, arm, series):
             finally:
                 if joined:
                     row["switches"] = joined()
+        if lost:
+            keep_loss(row, lost(), browser.network_events)
+            lost = None
+        if row.get("failure"):
+            raise RuntimeError(row["failure"])
         seen = evaluate(page, "__cells")
         report = evaluate(page, page_fn(PAGE_JS + "return await report();"))
         cached = None if arm.get("wipe", True) else not_cached(report)
         row.update(phases=phases, report=report, pageBytes=evaluate(page, PAGE_BYTES_JS), seconds=round(time.monotonic() - t0, 1),
                    failure=(seen.get("status") or (seen["errors"] or [None])[0] or ("the page was hidden" if seen["hidden"] else None) or cached))
     except (RuntimeError, TimeoutError, TypeError, ValueError, KeyError, OSError, EOFError) as e:
-        row["failure"] = str(e)
+        row.update(failure=str(e), failedMs=phone_net.host_ms())
     finally:
         if stop:
             stop()
+        if lost:
+            try:
+                keep_loss(row, lost(), browser.network_events)
+            except OSError:
+                row["loss"] = None
         row["deviceAfter"] = browser.state()
         try:
             urllib.request.urlopen(f"http://127.0.0.1:{browser.port}/json/close/{target['id']}", timeout=10).close()
         except OSError:
             pass
     row["ok"] = row["failure"] is None
+    if not row["ok"]:
+        row.setdefault("failedMs", phone_net.host_ms())
     return row
+
+
+def keep_loss(row, got, events):
+    """The loss's polls and switches into the row, failed or not, its failure only where the row has none, and the loss
+    read from the phone's `events` after the disable."""
+    row.update(polls=got["polls"], switches=got["switches"])
+    if got.get("failure"):
+        row.setdefault("failure", got["failure"])
+    off = next((s["issuedMs"] for s in got["switches"] if s["what"] == "disable"), None)
+    row["loss"] = off and loss_at(events(), off)
 
 
 def not_cached(report):
@@ -508,8 +646,11 @@ def no_devtools(port, error):
 def drive(a):
     origins = dict(parse_origin(o) for o in a.origin)
     browser = Desktop(a.port) if a.desktop else Phone(a.adb, a.port)
-    if "S" in a.cells.split(",") and not (a.wifi and a.cells == "S"):
-        raise SystemExit("refused: cell S switches the phone's Wi-Fi itself, starting each open on it: --cells S --wifi, alone")
+    for cell in {"S", "O"} & set(a.cells.split(",")):
+        if not (a.wifi and a.cells == cell):
+            raise SystemExit(f"refused: cell {cell} switches the phone's Wi-Fi itself, starting each open on it: --cells {cell} --wifi, alone")
+    if a.cells == "O":
+        browser.log_network(os.path.splitext(a.out)[0] + "-phone-net.jsonl")
     if "C" in a.cells.split(",") and a.cells != "C":
         raise SystemExit("refused: cell C's origins are controllers, not hosts: --cells C, alone")
     if browser.state().get("wifi") and not a.wifi:
@@ -540,6 +681,9 @@ def drive(a):
         if key(o) in done:
             continue
         if (o["cell"], o["pair"]) != pair:
+            if o["cell"] == "O" and owed_enough(rows):
+                print("stopped: 10 valid opens an arm", flush=True)
+                break
             pair = (o["cell"], o["pair"])
             cool_down(browser, write)
         if wire_mb(rows) > a.most_mb:
@@ -586,6 +730,8 @@ def measures(row):
         m.update({f"Lossless on frame {ph['step'][1:]}, ms": p["ms"] for p in ph["presses"]})
     if row.get("cell") == "S":
         m.update(across_switch(row))
+    if row.get("cell") == "O":
+        m.update(across_loss(row))
     if row.get("cell") == "E":
         m.update({"decode a frame, ms": decode_ms(row), "decoders": decoders(row), "coded kB a frame": coded_bytes(row) and coded_bytes(row) / 1e3})
     if row.get("cell") == "M":
@@ -596,6 +742,22 @@ def measures(row):
     return m
 
 
+def walk(row):
+    phase = next(ph for ph in row["phases"] if ph["step"][0] == "f")
+    return row["report"]["steps"][phase["from"]:phase["to"]]
+
+
+def waits_across(row, off_ms, cell):
+    """The walk's waits before Wi-Fi off and from it to the walk's end, `off_ms` on the steps' clock."""
+    steps = walk(row)
+    before = [w for at, _, w in steps if at < off_ms and w is not None]
+    during = [w for at, _, w in steps if at >= off_ms]
+    painted = [w for w in during if w is not None]
+    return during, {f"{cell}: longest wait before the switch, ms": before and max(before), f"{cell}: longest wait across it, ms": painted and max(painted),
+                    f"{cell}: steps across it over 100 ms": sum(w > 100 for w in painted), f"{cell}: steps across it passed by unpainted": during.count(None),
+                    f"{cell}: errors": sum((row["report"].get("errors") or {}).values())}
+
+
 def across_switch(row):
     """Cell S: the reader's steps from Wi-Fi off to the walk's end, on the steps' clock, against the steps before it;
     steps painted, the steps after Wi-Fi off before the first that waited over 100 ms or passed unpainted."""
@@ -603,14 +765,136 @@ def across_switch(row):
     times = {s["what"]: phase["startMs"] + s["issued"] * 1000 for s in row.get("switches") or []}
     if not {"disable", "enable"} <= times.keys():
         return {"S: switches done": len(times)}
-    steps = row["report"]["steps"][phase["from"]:phase["to"]]
-    before = [w for at, _, w in steps if at < times["disable"] and w is not None]
-    during = [w for at, _, w in steps if at >= times["disable"]]
-    painted = [w for w in during if w is not None]
-    painted_in_a_row = next((k for k, w in enumerate(during) if w is None or w > 100), len(during))
-    return {"S: longest wait before the switch, ms": before and max(before), "S: longest wait across it, ms": painted and max(painted),
-            "S: steps across it over 100 ms": sum(w > 100 for w in painted), "S: steps across it passed by unpainted": during.count(None),
-            "S: steps painted after Wi-Fi off": painted_in_a_row, "S: errors": sum((row["report"].get("errors") or {}).values())}
+    during, m = waits_across(row, times["disable"], "S")
+    return {**m, "S: steps painted after Wi-Fi off": next((k for k, w in enumerate(during) if w is None or w > 100), len(during))}
+
+
+def around_loss(row):
+    """Cell O's last poll that read the view surely before the loss and its first surely RESIDUE_DRAIN_S after it, or None."""
+    lo, hi = row["loss"]["hostMs"]
+    before = [p for p in row["polls"] if p["hostMs"][1] <= lo]
+    after = [p for p in row["polls"] if p["hostMs"][0] >= hi + RESIDUE_DRAIN_S * 1000]
+    return before[-1] if before else None, after[0] if after else None
+
+
+def void(row):
+    """Why cell O's round tests nothing (docs/client/evidence/frames-owed-at-a-network-loss.md §3), or None: it is valid."""
+    if not row.get("polls") or not any(s["what"] == "disable" for s in row.get("switches") or []):
+        return "no loss"
+    if not row.get("loss"):
+        return "no time of the loss in the phone's events"
+    lo, hi = row["loss"]["hostMs"]
+    if lo > hi:
+        return "the loss's interval is inverted"
+    if not row["loss"].get("clocksApart"):
+        return "no clock check on each side of the loss"
+    if row["loss"]["clocksApart"][0] > row["loss"]["clocksApart"][1]:
+        return "the phone's clock moved across the loss"
+    before, after = around_loss(row)
+    if not before or not after:
+        return "no read of the view on both sides of the loss"
+    if any((p.get("view") or {}).get(k) is None for p in (before, after) for k in ("linkOwed", "linkFrames")):
+        return "no count of the frames owed"
+    if after["view"].get("at") is None or after["openMs"] - after["view"]["at"] > after["hostMs"][1] - after["hostMs"][0]:
+        return "the view after the loss was not read in its poll"
+    if owed_at_least(before, after) <= 0:
+        return "no frame surely owed"
+    return None
+
+
+def owed_at_least(before, after):
+    """The frames owed at the poll before the loss less those that arrived by the poll after it: not whole on the phone at the loss."""
+    return before["view"]["linkOwed"] - (after["view"]["linkFrames"] - before["view"]["linkFrames"])
+
+
+def page_clock(row):
+    """This host's ms less the page's `openMs`, from the poll read in the least time, and that poll's half time."""
+    p = min(row["polls"], key=lambda p: p["hostMs"][1] - p["hostMs"][0])
+    return sum(p["hostMs"]) / 2 - p["openMs"], (p["hostMs"][1] - p["hostMs"][0]) / 2, p["nowMs"] - p["openMs"]
+
+
+def across_loss(row):
+    """Cell O: what the network owed at the loss, the loss on the steps' clock and its error, the bytes' return after it,
+    and the waits from it to the walk's end."""
+    if void(row) in ("no loss", "no time of the loss in the phone's events"):
+        return {}
+    lo, hi = row["loss"]["hostMs"]
+    host_less_open, join_ms, now_less_open = page_clock(row)
+    loss_ms = (lo + hi) / 2 - host_less_open
+    off = next(s for s in row["switches"] if s["what"] == "disable")
+    before, after = around_loss(row)
+    view = (before or {}).get("view") or {}
+    owed = owed_at_least(before, after) if void(row) is None else None
+    bytes_at = [((p.get("view") or {}).get("bytes"), p["hostMs"]) for p in row["polls"]]
+    rise = next((ms for b, ms in bytes_at if before and b is not None and b > view["bytes"]), None)
+    still = [ms[0] for b, ms in bytes_at if before and b == view["bytes"]]
+    asked8 = next((at for at, i, _ in walk(row) if i == 8), None)
+    _, m = waits_across(row, loss_ms, "O")
+    return {"O: frames owed at the loss, at least": owed, "O: frames owed at the poll before the loss": view.get("linkOwed"),
+            "O: frames arrived at the poll before the loss": view.get("linkFrames"), "O: window at the loss": view.get("window"),
+            "O: frames decoded ahead at the loss": view.get("decodedAhead"), "O: the command's own time, ms": off["returnedMs"] - off["issuedMs"],
+            "O: Wi-Fi's address gone, after the command returned, ms": (lo + hi) / 2 - off["returnedMs"],
+            "O: the loss on the steps' clock, error, ms": (hi - lo) / 2 + join_ms,
+            "O: the loss, after the first picture, ms": loss_ms + now_less_open - row["firstPictureMs"],
+            "O: Wi-Fi off, after frame 8's ask, ms": None if asked8 is None else loss_ms - asked8,
+            "O: no bytes after the loss, at least, ms": still[-1] - hi if still else None,
+            "O: bytes again after the loss, at most, ms": None if rise is None else rise[1] - lo, **m}
+
+
+def failed_after_loss(row):
+    """A failed cell O open whose failure was seen once the disable had been issued: the loss's outcome, not a miss."""
+    off = next((s["issuedMs"] for s in row.get("switches") or [] if s["what"] == "disable"), None)
+    return not row["ok"] and off is not None and off <= row["failedMs"]
+
+
+def counted(row):
+    """A cell O open that enters its arm's verdict: valid, or failed after the loss."""
+    return failed_after_loss(row) or (row["ok"] and void(row) is None)
+
+
+def rode_out(row):
+    """A counted nearby open with no step from Wi-Fi off to the walk's end over 100 ms or unpainted; a failed one rode out nothing."""
+    m = row["ok"] and across_loss(row)
+    return bool(m) and m["O: steps across it over 100 ms"] == 0 and m["O: steps across it passed by unpainted"] == 0
+
+
+def tally(reasons):
+    return ": " + ", ".join(f"{reasons.count(why)} {why}" for why in sorted(set(reasons))) if reasons else ""
+
+
+def owed_rule(opens):
+    """Cell O's rule: opens counted (valid, or failed after the loss, by failure), void and missed ones by reason; nearby
+    rides out the loss in at least 9 of its first 10 counted in run order, and pays it once 2 counted did not;
+    on demand's wait across the ask in flight, a failed open a step unpainted."""
+    lines = []
+    for name in ("nearby", "on-demand"):
+        rows = [r for r in opens if r["cell"] == "O" and r["arm"] == name]
+        if not rows:
+            continue
+        broke = [r["failure"] for r in rows if failed_after_loss(r)]
+        missed = [r["failure"] for r in rows if not r["ok"] and not failed_after_loss(r)]
+        voids = [why for why in (void(r) for r in rows if r["ok"]) if why]
+        valid = [across_loss(r) for r in rows if r["ok"] and void(r) is None]
+        lines.append(f"O {name}: {len(valid)} valid; {len(broke)} failed after the loss{tally(broke)}; "
+                     f"{len(voids)} void{tally(voids)}; {len(missed)} missed before it{tally(missed)}")
+        n = len(valid) + len(broke)
+        if name == "nearby" and n:
+            first = [rode_out(r) for r in rows if counted(r)][:10]
+            rode = sum(first)
+            verdict = "pays the loss" if len(first) - rode >= 2 else "rides out the loss" if len(first) == 10 else "fewer than 10 counted: no verdict"
+            lines.append(f"  no step over 100 ms or unpainted from Wi-Fi off, first {len(first)} counted of {n}: {rode} of {len(first)}: {verdict}")
+        if name == "on-demand" and n:
+            longest = [m["O: longest wait across it, ms"] for m in valid if m["O: longest wait across it, ms"] != []]
+            unpainted = sum(m["O: steps across it passed by unpainted"] > 0 for m in valid) + len(broke)
+            lines.append(f"  longest wait across the loss {figure(min(longest)) if longest else '-'} to {figure(max(longest)) if longest else '-'} ms; "
+                         f"a step unpainted in {unpainted} of {n}")
+    return lines
+
+
+def owed_enough(rows):
+    """Cell O stops once each arm has 10 opens counted."""
+    return all(sum(r.get("kind") == "open" and r["cell"] == "O" and r["arm"] == name and counted(r) for r in rows) >= 10
+               for name in ("nearby", "on-demand"))
 
 
 def decode_ms(row):
@@ -740,16 +1024,16 @@ def read(path):
     lines = [f"{len(opens)} opens, {sum(not r['ok'] for r in opens)} failed"]
     groups = {}
     for r in opens:
-        if r["ok"]:
+        if r["ok"] and not (r["cell"] == "O" and void(r)):
             groups.setdefault((r["cell"], r["arm"], r["origin"], r.get("series") or ""), []).append(measures(r))
     for (cell, name, origin, series), ms in sorted(groups.items()):
         delivered = {r["report"]["series"]["delivery"] for r in opens
-                     if r["ok"] and (r["cell"], r["arm"], r["origin"], r.get("series") or "") == (cell, name, origin, series)}
+                     if r["ok"] and not (r["cell"] == "O" and void(r)) and (r["cell"], r["arm"], r["origin"], r.get("series") or "") == (cell, name, origin, series)}
         lines.append(f"{cell} {name} on {origin}{' ' + series if series else ''}, {len(ms)} opens, delivered {', '.join(sorted(delivered))}")
         for label in ms[0]:
             values = [x[label] for x in ms if x.get(label) not in (None, [])]
             lines.append(f"  {label}: median {figure(statistics.median(values))}, {figure(min(values))} to {figure(max(values))}" if values else f"  {label}: none")
-    return "\n".join(lines + crossover(opens) + decode_predictions(opens) + frame_memory_rule(opens))
+    return "\n".join(lines + crossover(opens) + decode_predictions(opens) + frame_memory_rule(opens) + owed_rule(opens))
 
 
 def main(argv=None):

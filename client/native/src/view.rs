@@ -154,7 +154,7 @@ pub async fn download(
         }
         if !viewing && pending.is_none() && asking.idle() {
             println!("downloader late={late}");
-            session.close();
+            session.close().await;
             return Ok(());
         }
         tokio::select! {

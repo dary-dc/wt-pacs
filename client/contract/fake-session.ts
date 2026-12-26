@@ -6,6 +6,7 @@
  * TypeScript client's, or the WASM client's under `?client=wasm`.
  */
 import { TransportSession as OverTs } from "../transport/ts/session.ts";
+import { Places } from "./fake-app.ts";
 import { FakeTransport, installFakeTransport, pinnedHash } from "./fake-transport.ts";
 
 const query = new URL(import.meta.url).searchParams;
@@ -36,11 +37,55 @@ const Session: typeof OverTs = query.get("client") === "wasm" ? (await import(WA
 /** The latest dial's `wsUrl` option, which only the WebSocket client reads. */
 let wsUrl: string | undefined;
 export const TransportSession = {
-  connect: (url: string, hash: string, options: Parameters<typeof OverTs.connect>[2]) => {
+  connect: async (url: string, hash: string, options: Parameters<typeof OverTs.connect>[2]) => {
     wsUrl = options?.wsUrl;
-    return Session.connect(url, hash, options);
+    const session = await Session.connect(url, hash, options);
+    if (places) readInPlace(session, places);
+    return session;
   },
 };
+
+/** `?places=` bytes of shared memory, kept for every session as the app keeps its ring. */
+const places = Number(query.get("places") ?? 0);
+const memory = places ? { bytes: new Uint8Array(new SharedArrayBuffer(places)), places: new Places(places) } : null;
+
+type Delivery = (index: number, bytes: Uint8Array, receivedMs: number) => boolean;
+
+/**
+ * Each frame the session takes is read in place in the shared memory, as the app's link hands it: written in order
+ * into a place the memory gives (fake-app.ts `Places`), the frames behind it waiting while it is full.
+ */
+function readInPlace(session: OverTs, size: number) {
+  const s = session as unknown as { deliver: Delivery; releaseWireBuffer: (b: ArrayBufferLike, at?: number) => void };
+  const deliver = s.deliver.bind(session);
+  const release = s.releaseWireBuffer.bind(session);
+  const waiting: [number, Uint8Array, number][] = [];
+  const flush = () => {
+    while (waiting.length) {
+      const [index, bytes, ms] = waiting[0];
+      const at = memory!.places.take(bytes.length);
+      if (at === null) return;
+      waiting.shift();
+      const view = memory!.bytes.subarray(at, at + bytes.length);
+      view.set(bytes);
+      if (!deliver(index, view, ms)) memory!.places.giveBack(at);
+    }
+  };
+  s.deliver = (index, bytes, ms) => {
+    if (bytes.length > size) return deliver(index, bytes, ms);
+    waiting.push([index, bytes.slice(), ms]);
+    release(bytes.buffer);
+    flush();
+    return true;
+  };
+  s.releaseWireBuffer = (buffer, at) => {
+    if (!(buffer instanceof SharedArrayBuffer)) return release(buffer, at);
+    if (!memory!.places.giveBack(at!)) wrongGiveBacks += 1;
+    flush();
+  };
+}
+/** Places given back that were not held: twice, or never taken. */
+let wrongGiveBacks = 0;
 
 type Command = { id: number; cmd: string; args: unknown[] };
 
@@ -54,6 +99,7 @@ function run(cmd: string, args: unknown[]): unknown {
   if (cmd === "openAfterMs") return void (FakeTransport.openAfterMs = args[0] as number);
   if (cmd === "pin") return void (FakeTransport.pin = args[0] as string);
   if (cmd === "dialWsUrl") return wsUrl ?? null;
+  if (cmd === "wrongGiveBacks") return wrongGiveBacks;
   if (cmd === "setTransportFile")
     return void (transportFile = { url: args[0] as string, body: args[1], missing: (args[2] as number) ?? 0 });
   if (!t) throw new Error(`${cmd}: nothing has dialled yet`);
