@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 18:45 UTC
-heartbeat: 2026-12-26 06:21 UTC
+heartbeat: 2026-12-26 06:23 UTC
 by: pvQt9vJx
-outputs: claude/list-bounded 27d1d80d7 (PR 891)
+outputs: claude/list-bounded f2c16ba09 (PR 891)
 
 ## Plan
 
@@ -21,6 +21,7 @@ If step 4's fix has not landed when 1-3 are pushed, the row ends blocked on it, 
 
 ## Resume
 
+2026-12-26 06:23 UTC: 06:23 the L recheck, RETURN and SCROLL running, 2 visits pushed (f2c16ba09); resume per the 01:35 line with FIRST=<next round>.
 2026-12-26 06:21 UTC: 06:30 second set counted at 063cf763a: JUMP,BURST x six arms x r40,r150 (JUMP 16 rounds, BURST 10; rows/bounded-second.jsonl, 312), SMALL (rows/bounded-small.jsonl, 120; 23 VOID by the relay's p99 rule). L recheck running: ARMS=A4,A*-bound,L CELLS=RETURN,SCROLL RUNS=10 -> rows/bounded-recheck.jsonl (FIRST=<round> to resume). Next: §9 of list-with-a-bound.md, design.md line, transport line doc, PR 891 body, gate, ledger done.
 2026-12-26 06:21 UTC: 06:21 JUMP's 6 more rounds done; the L recheck next running, 312 visits pushed (27d1d80d7); resume per the 01:35 line with FIRST=<next round>.
 2026-12-26 05:53 UTC: 05:53 JUMP's 6 more rounds (rounds 10-15) running, 277 visits pushed (55e4a0860); resume per the 01:35 line with FIRST=<next round>.
