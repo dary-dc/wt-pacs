@@ -553,7 +553,7 @@ loopback servers, the 56-frame view; a runner's times, never a phone's.
 | `dial-awaited` (mutant) | killed | killed 3 of 3: `after-1` held 30.07–30.09 s, nothing landed |
 | `opaque`, `drop` (mutants) | killed | killed |
 | `unwired` (mutant) | killed or survived by timing | survived: Wi-Fi off inside the fill, the longest gap 270 ms (fix-3 review m3) |
-| `ended` | failed 3 of 3, no ask met the ended session; round 1's close unheard, fill whole at 33 s | the same verdict; every close heard 21–130 ms after the end, `view dial failed` (refused) then `view dialled` 1.0 s later, fill whole 1.9–2.1 s after the end; no idle close after the fill |
+| `ended` | failed 3 of 3, no ask met the ended session; round 1's close unheard, fill whole at 33 s | the same verdict; every close heard 22–138 ms after the end, `view dial failed` (refused) then `view dialled` 1.0 s later, fill whole 1.88–2.04 s after the end; no idle close after the fill |
 | `dead-ask` (mutant) | survived | survived, as `ended` |
 | `killed-gap`, `restarted-gap` | 6 of 6 by `restart` | 6 of 6 by `restart`: ended 9–738 ms after the new server's start (reset) or before it (close heard, 2 of 3 `restarted-gap`), fill whole 0.5–2.6 s after it; `restarted-gap` round 1's close lost and reset 0.74 s after the new server |
 | `unkeyed-killed` (mutant) | held 3 of 3 (first restart run, no keep-alive) | held 3 of 3, 30.7–30.8 s, `timed out`; 113 `invalid CID` lines, no reset |
@@ -593,7 +593,8 @@ session under `--root` names none). Yes: the wait is reset by what proves the se
 
 **The way** (`whole.rs`). Every dial, view and exact series, sets its next dial's wait to 1 s (`REDIAL_WAIT`); a frame
 landed on that session, or a network change, sets it back to zero. A session that ends having landed nothing then waits
-as a failed dial does; one that landed frames, or a network change, dials at once as before. The `Ok`/`Err` pair of
+as a failed dial does; one that landed frames, or a network change, dials at once as before. So a lossless press after an exact dial
+that failed, or after an exact session that landed nothing, now waits 1 s before its dial (before: at once). The `Ok`/`Err` pair of
 waits goes: one assignment per dial, no new state but the exact series' wait.
 
 **Protocol** (pre-registered here, before the first counted run). CI `under-page-whole-accept-close.yml` on
@@ -619,7 +620,7 @@ loopback servers; a runner's times, never a phone's. The run's job ended failed 
 | Android visit | at `1ef30245d` | here |
 | --- | --- | --- |
 | `refused` (new) | — | 3 of 3: 10 dials in 10 s each round, about 1.005 s apart (first at 5–21 ms), all `view ended` (closed after the first writes), none `view dial failed`, no frame landed |
-| `wait-on-writes` (mutant, new) | — | killed: 2 037 dials in 10 s, 2–10 ms apart, all `view ended` |
+| `wait-on-writes` (mutant, new) | — | killed: 2 037 dials in 10 s, 2.5–95 ms apart (median 4.6), all `view ended` |
 | `whole`, `on-demand`, `exact-down` | 3 of 3 | 3 of 3 |
 | `change` | 2 of 3 | 3 of 3 (Wi-Fi off inside each fill) |
 | `ended` | failed 3 of 3, no ask met the ended session | the same; round 3 the close unheard, fill whole at 32 s on the idle timeout |
@@ -641,3 +642,30 @@ pictures: a waste of battery and of the server's time. Now it waits a second bef
 connection actually delivered something. On the emulator, against such a server, the app called 10 times in 10 seconds;
 the old behaviour, put back on purpose, called over 2 000 times. Nothing else in the emulator check changed.
 
+
+## The fixes joined, with the accept-and-close wait (2026-12-26)
+
+**Decision.** PR 995 (§A server that accepts and closes, at `bc057cb25`) was built beside §The fixes joined (PR 996 at
+`ab233ea20`) and conflicts with it. Merged `--no-ff` into `claude/under-page-whole-together` at `582fcd6ed` (conflicts in
+`whole.rs`, `whole.sh`, `verdict.py` and three documents, each named in the merge), does each visit still end as its own
+section says, `refused` included? *Yes:* PR 996 holds all four fixes. *No:* the visit that moved is named with its cause
+and gets its fix row.
+
+**Protocol** (pre-registered here, before the first counted run). CI `under-page-whole-together.yml`, this branch's
+workflow unchanged but its header's pointer: the two sets of §The fixes joined, each on its own Android 36 emulator on a
+standard Linux runner, loopback servers, `dbts_a1`'s 56-frame AV1 view, 3 rounds; a runner's times, never a phone's.
+`visits` gains §A server that accepts and closes' `refused` each round (after the `dial-awaited` pair) and its mutant
+`wait-on-writes` once (after `dead-ask`); `restart` is unchanged. A run started by the merge's own push (CI 51971089180,
+before this page) was cancelled within a minute, its rows never read: it is not counted.
+
+**Prediction** (*theory*). `refused` 3 of 3, about 10 dials in its 10 s (one at 0, then one each 1 s and a handshake),
+no frame landed; `wait-on-writes` killed with hundreds. Every other visit as §The fixes joined's run: `whole`,
+`on-demand`, `change`, `exact-down` 3 of 3; `opaque`, `drop`, `dial-awaited` killed (`dial-awaited` holding a step
+about 30 s); `ended` failed by its own clause and `dead-ask` survived; `unwired` by timing; `killed-gap`, `restarted-gap`
+6 of 6 by `restart`; `unkeyed-killed` held about 30 s 3 of 3. *Whether the restart arms take up to 1 s longer*, by
+reading `whole.rs`: no. The wait is set at every dial but zeroed when a frame lands, and both arms end the server inside
+a fill, after frames have landed, so the first dial after the end goes at once, as in PR 996; a dial in the gap fails
+and waits 1 s in both trees; the new server's session lands frames. Only a session that opens and ends before its first
+frame waits longer, and these arms make none. So `restart`'s times are predicted within the spread of PR 996's run.
+*Refuted* if `refused` dials more than 11 times, a mutant killed there survives, a visit that passed fails what it
+checks, or a restart arm's end or fill is later than PR 996's slowest by 1 s or more.
