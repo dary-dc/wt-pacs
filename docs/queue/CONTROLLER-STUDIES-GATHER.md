@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 07:41 UTC
-heartbeat: 2026-12-26 07:53 UTC
+heartbeat: 2026-12-26 07:54 UTC
 by: J1oDvg7q
-outputs: claude/controller-studies-gather, PR 975
+outputs: claude/controller-studies-gather 68364e04b, PR 975
 
 ## Resume
 
+2026-12-26 07:54 UTC: 11:00 all minors closed or answered, tip 68364e04b; local: comment budget ok, links 3 (base's), line docs within, gate stops at WASM (log on ledger); next: CI run 51918232576 on 68364e04b read to its end, then ledger.py done
 2026-12-26 07:53 UTC: 10:45 939 n1-n3, 955 n1-n3 (ledger page) closed; next: 950 n1-n3 links-and-needs.md, 941 n1 controllers.py docstring, then CI, result
 2026-12-26 07:52 UTC: 10:25 960 n1 n2, 935 n1-n4 closed (pushed); next: 939 n1-n3 controllers-in-code.md, 955 n1-n3, 950 n1-n3 links-and-needs.md, 941 n1 controllers.py docstring
 2026-12-26 07:51 UTC: 10:05 964 m1-m3 m6 m7 closed (tests, 7 mutants fail; page), m4 m5 m8 m9 to answer; next: 960 n1 n2, 935 n1-n4, 939 n1-n3, 955 n1-n3, 950 n1-n3, 941 n1-n3
