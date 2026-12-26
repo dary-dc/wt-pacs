@@ -1351,6 +1351,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | CONTROLLERS-BY-THEIR-CODE-REVIEW | 12-25 22:20 | CONTROLLERS-BY-THEIR-CODE done | blind, §Reviews; not merged | 12-27 20:00 |
 | SERVER-QUIC-STACK (stay on quinn, patch it, take its fork, or serve from another stack; the controller is the reason to ask) | 12-25 22:20 | — | theory, `docs/transport/server-quic-stack.md` on `claude/server-quic-stack` from `claude/release-v0`, a draft PR into it | 12-27 12:00 |
 | SERVER-QUIC-STACK-REVIEW | 12-25 22:20 | SERVER-QUIC-STACK done | blind, §Reviews; not merged | 12-27 20:00 |
+| SERVER-QUIC-STACK-FIX | 12-26 02:30 | — | theory, the page corrected in place on `claude/server-quic-stack`, PR 935 | 12-27 12:00 |
+| SERVER-QUIC-STACK-FIX-REVIEW | 12-26 02:30 | SERVER-QUIC-STACK-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
 | CONTROLLER-DECISION (the options in one frame, for the release now and for the product after, and the fewest tests that settle what theory cannot) | 12-25 22:20 | LINKS-AND-NEEDS-REVIEW, CONTROLLERS-BY-THEIR-SPEC-REVIEW, CONTROLLERS-BY-THEIR-CODE-REVIEW, SERVER-QUIC-STACK-REVIEW done | `docs/queue/CONTROLLER-DECISION/page.md` on the ledger | 12-28 12:00 |
 | CONTROLLER-DECISION-REVIEW | 12-25 22:20 | CONTROLLER-DECISION done | blind, §Reviews | 12-28 20:00 |
 | ORDER-CLAIMS-CHECK (what the coordinating session told the owner of asks, lists and the server's order, checked against the code by someone else) | 12-25 22:20 | — | `docs/queue/ORDER-CLAIMS-CHECK/page.md` on the ledger; unit tests of the real modules where a claim can be shown, nothing timed | 12-27 12:00 |
@@ -10403,6 +10405,22 @@ A recommendation, with what would change it. Ends with the plain-prose explanati
 ### SERVER-QUIC-STACK-REVIEW
 
 As §Reviews, an advocate for staying and one for leaving.
+
+### SERVER-QUIC-STACK-FIX (appended 2026-12-26 by SERVER-QUIC-STACK-REVIEW)
+
+*Plan, simplest first.* Correct `docs/transport/server-quic-stack.md` in place, dated and labelled, from
+`docs/queue/SERVER-QUIC-STACK-REVIEW/findings.md`: (1) B1, quinn-proto has no spurious-loss signal and noq's Cubic undoes a
+spurious cut: put it on the stack's side of §1's split, a column or line in §5 for each option, and say whether §6's
+recommendation moves (the measured reordering cost on quinn's Cubic cited with its fixture, no radio); read quinn's `main` at a
+pinned commit for the hook; (2) M1 to M6 (four patches for D; C's pacer about 70 lines and a signature change; the trait's gap
+stated as lost packet numbers and the pacer's coupling; `websocket.rs`'s wtransport and server ties; a resets column and what
+tests carry over; wtransport's pre-draft-06 ids and the shared web-transport API); (3) m1 to m7. `docs/transport/design.md`'s
+line moved with it. Nothing built or run. *Checked by:* each change against its finding, every quote at its pinned source.
+Ends with the plain-prose explanation for the owner.
+
+### SERVER-QUIC-STACK-FIX-REVIEW
+
+Blind, §Reviews: each finding closed or argued, nothing else changed, the quotes re-read at source.
 
 ### CONTROLLER-DECISION (appended 2026-12-25)
 
