@@ -1,12 +1,14 @@
 # App
 
-Last verified 2026-12-26 (the app studies gathered on `claude/app-studies-gather`, their reviews' minors closed). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-26 (the app page rewritten by route on `claude/app-page-by-theory`, from `claude/app-studies-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
 
 The reader's viewer in a phone app on Android and Apple devices, going on across a network change, frames exact, no
-slower than the browser's viewer, the least new code to keep, the browser a way back.
+slower than the browser's viewer, the least new code to keep, the browser a way back. Each route understood from its
+sources first, Android and iPhone apart; checked where emulators, simulators and one Android phone can; what only an
+iPhone can show named so, tried once a direction is chosen.
 
 ## In flight
 
@@ -27,7 +29,9 @@ their minors. Its review's fixes (12-26): the summary's computer clause, the car
   at the open, "not now" provisional), §7 (what native removes and when); theory first; PR 823. `migrating-client.md`,
   `candidate-discovery.md` and `native-migration.md` corrected in step. What it owes on a phone is its §Owed.
 * **What each family costs the device** (2026-12-24): [`../app/evidence/client-cost-emulated.md`](../app/evidence/client-cost-emulated.md),
-  one emulator, ratios only, job `app-client-cost.yml`; the peak ratio recomputed at 1.90 × by the phone kit's review.
+  one emulator, ratios only; **not route A's cost**: that arm's QUIC ran off the device (corrected 12-26).
+* **The app page by route** (2026-12-26): [`../app/README.md`](../app/README.md) rewritten, theory first, one results
+  table with what did not run; draft PR into `claude/app-studies-gather`, its blind review next.
 * **The page inside an app, on a phone: the kit and the commands** (2026-12-24): job `app-shell-phone-cell.yml`, the
   commands for [`viewer-in-app-shell.md`](../native/evidence/viewer-in-app-shell.md) §On a phone, `client-cost-emulated.md`
   §On a phone and [`decoders-in-app-shell.md`](../native/evidence/decoders-in-app-shell.md), each run once on an emulator,
@@ -78,8 +82,7 @@ their minors. Its review's fixes (12-26): the summary's computer clause, the car
   §The S23 sitting, pre-registered at `27529b50e`: the bar (`ws` against `wt`), the total, a 25-minute budget, one
   resumable command and `table.py`; kit `links-phone-kit` and its dry run on an emulator, workflow `links-phone-kit`; on
   `claude/links-phone-kit`, draft PR into `claude/ring-fewer-notices`; corrected in place 2026-12-26 at `3625bb87d` (the server on `bbr-bound` for every arm, the leader judged by the same bar, review B1); dry run 51923069213 at `f2edd63f3` green, cut and resumed, 20 of 20 counted, `ws` on the bar. Gathered. Owed: the sitting on the S23, from that run's kit.
-* **Not gathered:** `claude/paint-under-page-android` and `claude/webview-fetch-fill-cell` (their pages rest on client and
-  server code of their own, on a base 980 commits behind the release).
+* **Not gathered:** `claude/paint-under-page-android`, `claude/webview-fetch-fill-cell` (own client and server code, an old base).
 
 * **The routes with no link inside the app; every way the page and a native part talk** (2026-12-25):
   [`../app/evidence/routes-without-a-link.md`](../app/evidence/routes-without-a-link.md) and its §7; theory, provisional;
@@ -99,9 +102,7 @@ their minors. Its review's fixes (12-26): the summary's computer clause, the car
   read; PR 889, its fix reviewed, no blocker.
 * **The product's features by route, our Rust holding the connection** (2026-12-25): [`../app/evidence/features-native-routes.md`](../app/evidence/features-native-routes.md);
   read; PR 888, fixed at `ddbddd48a`, its fix's review owed.
-* **The app routes' order, one page for the owner** (2026-12-25): [`../app/README.md`](../app/README.md) rewritten, form A
-  first, the page's own transport the baseline; one table of what our transport brings over the page dialling for itself
-  and what it costs, Android and iPhone apart; on `claude/app-order-again`, PR 944, reviewed, no blocker; gathered.
+* **The app routes' order** (2026-12-25): the page's earlier form, PR 944, gathered; replaced by the page by route.
 
 ## Owed
 

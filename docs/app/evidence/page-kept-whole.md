@@ -463,7 +463,10 @@ The milliseconds are drive.js's from the ask to the paint, on an emulator: they 
 **Verdict, scoped to one API 36 emulator with its own WebView and the relay on the runner.** P2, P3 and P4 hold. P1 is
 refuted as worded: the app is not cached when it leaves, so it is not frozen 12 s in. Sent home it stays the previous
 app (adj 700) through 60 s and is frozen by 600 s; with the screen off it stays at adj 0. This does not move the
-decision. In the two frozen cells the loopback WebSocket stayed established and the return painted, as A3 reads.
+decision. In the two frozen cells the loopback WebSocket stayed established and the return painted, as A3 reads. *Scope stated
+2026-12-26*: with the relay on the runner, the device's end of that socket was `adb reverse`'s, so the frozen app held
+neither the relay's listener nor its UDP socket; this shows the web view's socket kept, not the relay inside the app
+kept (`run.sh` l. 23 at `ff017f008`).
 **The Android lines stand.** The iOS lines rest on source and are owed to an iPhone. One more line is owed in the
 shared part: in every 60 s and 600 s cell the relay learnt that its session was dead only at the page's ask ("ended:
 connection lost: timed out" in the same millisecond). The relay's close of the page's WebSocket (above) is counted at
