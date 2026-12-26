@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 05:10 UTC
-heartbeat: 2026-12-26 05:46 UTC
+heartbeat: 2026-12-26 06:06 UTC
 by: USYqsSDd
-outputs: claude/reconnect-move-by-case 3b760703d
+outputs: claude/reconnect-move-by-case 773c7936c
 
 ## Plan
 
@@ -22,6 +22,7 @@ Checked by: the harness's tests (each kind's step, the reader), a mutant each; t
 
 ## Resume
 
+2026-12-26 06:06 UTC: counted run 51906920666 773c7936c 2026-12-26T06:06:05Z (all five kinds, 15 rounds; protocol and its amendments pushed before it, last at the commit before 773c7936c). Next: wait (gh api actions/runs/ID), copy each artifact to docs/native/evidence/reconnect-after-a-loss/by-case-ID-773c7936c/KIND/ as the dry ones, read, §9 results, a fix row for each defect (seen in the dry silent: reconnect in a fill failed once, the page failed), PR into claude/reconnect-keeps-dead-wifi.
 2026-12-26 05:46 UTC: counted run 51904747873 cancelled before its first try: silent's iptables OUTPUT drop refused sends (EPERM), a notice. Pushed netem loss for silent and a dry run of silent alone. Next: read that dry run (no send_error rows in silent), then mode.json counted with all five kinds.
 2026-12-26 05:45 UTC: 07:10 UTC: counted run 51904747873 3b760703d 2026-12-26T05:45:08Z started (protocol amended at 929c1bea2 before it; dry rows committed). Next: wait for it (gh api actions/runs/<id>), download the five artifacts into docs/native/evidence/reconnect-after-a-loss/by-case-<run>-3b760703d/<kind>/, read, write §9 results, fix row for any defect found (dry run: move in a fill never recovered after a 20 s silent Wi-Fi), PR into claude/reconnect-keeps-dead-wifi.
 2026-12-26 05:33 UTC: 06:45 UTC: dry run 51902293982: both's Rust tries read well (5.04-5.14 s at both down 5 s), page try failed on a page with no context yet; fix local (settled()), waiting for the other four kinds before pushing it. Next: read the four dry artifacts, push the fix with mode dry again or counted.
