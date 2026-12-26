@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 03:09 UTC
-heartbeat: 2026-12-26 04:32 UTC
+heartbeat: 2026-12-26 04:53 UTC
 by: n43AmdQP
-outputs: claude/under-page-phone-kit 4da8b5e2a, PR 961
+outputs: claude/under-page-phone-kit eaea55add, PR 961
 
 ## Plan
 
@@ -23,6 +23,7 @@ Decided by the brief: both arms in one APK (arm64-v8a for the phone, x86_64 for 
 
 ## Resume
 
+2026-12-26 04:53 UTC: 07:40 UTC: rehearsal 3 (CI 51897208430 at 4da8b5e2a) ran end to end, both arms read on one clock (emulator: app 175-300 ms, page 80-145 ms, not a phone's), part 3.6 min; void rule refined, pushed. Next: rehearsal 4 at the tip, then the result.
 2026-12-26 04:32 UTC: 06:55 UTC: rehearsal 2 (CI 51894999326): SurfaceFlinger --latency read the SurfaceView's presents (29 of 29 shows); page arm failed on SharedArrayBuffer; emulator steps overlapped. Fixed at the pushed tip; next: rehearsal 3.
 2026-12-26 04:12 UTC: 06:25 UTC: draft PR 961 into claude/paint-under-page-android opened. Waiting on the run at 099612bfc (rehearsal 2).
 2026-12-26 04:11 UTC: 06:15 UTC: rehearsal 1 (CI 51890826929, kit at 724036459) ran every command, 21 min, 0 steps counted: layer names under Android 16's RequestedLayerState{}, page arm never ready (timeout). Fixed and pushed; next: the next run's rehearsal artifact under-page-phone-rehearsal.
