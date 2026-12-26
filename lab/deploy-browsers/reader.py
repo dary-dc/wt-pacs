@@ -409,6 +409,8 @@ def visit(a, tab, row):
         ok, s = v.until(lambda s: len(s.get("listed") or []) >= 2 and "series=" not in s.get("path", "x"), 30)
         fails = [] if ok else [f"the list not shown in 30 s: {s and s.get('path')}"]
         tab.js("history.back()")
+        # A page restored from the back-forward cache reloads itself (viewer.js `pageshow`): its reload is awaited too.
+        time.sleep(3)
         ok, s = v.until(lambda s: re.fullmatch(rf"\d+ / {v.n}", s.get("number") or "") is not None, SHOWN_S)
         return fails + ([] if ok else [f"back: no frame shown in {SHOWN_S} s: {s}"]), s
     v.step("list and back", list_and_back)
