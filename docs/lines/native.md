@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-25 (Android's shared memory read in place, its review's fixes; the Tauri stall is tiny_http's), 2026-12-24 (Tauri built; the reconnect-only cases, the memory rule's design, phones first), 2026-12-23, 2026-12-22 (the studies gathered, draft PR #624; #615), earlier in git. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-26 (the trial's native libraries on 16 KB pages), 2026-12-25 (Android's shared memory read in place, its review's fixes; the Tauri stall is tiny_http's), 2026-12-24 (Tauri built; the reconnect-only cases, the memory rule's design, phones first), 2026-12-23, 2026-12-22 (the studies gathered, draft PR #624; #615), earlier in git. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -30,6 +30,8 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   the contract's `aCutIsTheSessionsLossOnlyAtItsEnd` and a downloader test; the trial's app carrier fixed on
   `claude/truncated-frame-owed-port` (`6204ea562`); the port's change visit rerun on `claude/truncated-frame-owed-run`.
 
+* **On 16 KB pages** (2026-12-26, `claude/link-ring-lean-16k`, draft #983 into `claude/link-ring-lean`): NDK 28.2.13676358, and
+  `lab/devices/aligned_16k.py` before each install; run 51939733116 reads the carrier library aligned.
 * **Android's shared memory read in place** (2026-12-25, `claude/link-ring-lean`, draft #910 into `claude/app-docs-gather`): the
   shell's Rust QUIC client writes each frame where the page reads it, one copy (the decoder's) after QUIC
   ([`../native/evidence/shared-memory-one-copy.md`](../native/evidence/shared-memory-one-copy.md)). Its review's fixes
