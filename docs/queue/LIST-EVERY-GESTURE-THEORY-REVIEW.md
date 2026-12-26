@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 02:17 UTC
-heartbeat: 2026-12-26 02:24 UTC
+heartbeat: 2026-12-26 02:27 UTC
 by: aBrWSwpr
-outputs: (none yet)
+outputs: docs/queue/LIST-EVERY-GESTURE-THEORY-REVIEW/findings.md on claude/work-ledger 7b245472a; reviewed claude/list-every-gesture 5eb70afcf, PR 951: not ready
 
 ## Plan
 
@@ -21,3 +21,13 @@ Checked by: findings.md on the ledger with each finding's source; ends "ready to
 2026-12-26 02:17 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-26: blind review of `claude/list-every-gesture` 5eb70afcf (PR 951). **Not ready to merge**: fix rows LIST-EVERY-GESTURE-THEORY-FIX and its review appended; LIST-GESTURES-TRIAL now also needs that review. Findings: `docs/queue/LIST-EVERY-GESTURE-THEORY-REVIEW/findings.md`.
+Rerun: both rows files reproduce byte for byte; `--check` holds; the three mutants fail what the page says. Gate stops at its prerequisites here (WASM client not built); comment budget, links and line-doc size on the merge onto `claude/list-bounded` 378dbe4f4 pass by hand. CI did not run.
+Fixtures as the page's: 120 frames, 24-frame window, groups of 1, 2 frames written, round trip 0.25 and 4 Tf, no loss, order only, nothing timed.
+* B1: the "ships" arm runs on the bounded server (2 frames written, an ask overtakes a begun frame). The product writes up to quinn's 10 MB ahead with no stream priority (read). So "ships" is better in the model than what ships, and the one loss to it may be an artefact.
+* B2: under finishing what is begun (the page's own repair), less arriving equals whole on every wait in all 46 configurations and sends fewer bytes. So "rejected" holds only if a begun frame may pause.
+* M1: rules 3 and 4 pass `--check` when removed. M2: a written frame keeping its rank (no raise) ties ships at burst-back at both round trips and is not compared with the page's repair.
+* m1–m4: a second, quarter-frame loss to ships; 7 to 36 frames, not 6 to 30; the thin-upstream ACK comparison; trace.mjs not brought over.
+New only stays rejected, and the owner's claim stands.
+For the owner: the theory's main answer holds. Sending only what is new fails a fast stop, as you said. But its comparison with today's product used a server better than today's, and "the list less what is arriving" is only worse than the whole list if the server may pause a frame it has begun. That is your open question, so the fix keeps it open rather than settling it on the side.
