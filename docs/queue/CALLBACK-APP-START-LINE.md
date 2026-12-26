@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 11:16 UTC
-heartbeat: 2026-12-26 11:16 UTC
+heartbeat: 2026-12-26 11:20 UTC
 by: rXY68R3s
-outputs: (none yet)
+outputs: claude/callback-app-start-line b92c7f6bf
 
 ## Plan
 
@@ -16,6 +16,7 @@ Checked by: phone_net_test.py with a fake logcat that honours `-T N` (the app st
 
 ## Resume
 
+2026-12-26 11:20 UTC: b92c7f6bf pushed (fix, tests, mutants, page). Next: gate --brief --log /tmp/wt-ledger/docs/queue/CALLBACK-APP-START-LINE/gate.log, line-doc size on merge with release-v0, draft PR, done.
 2026-12-26 11:16 UTC: claimed. Next: the brief.
 
 ## Result
