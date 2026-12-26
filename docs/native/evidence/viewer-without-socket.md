@@ -236,6 +236,7 @@ Xcode 16.4 on `macos-15`, the iPhone 16 simulator on iOS 18.6 and 26.2, `dbts_a1
 | --- | --- | --- | --- | --- | --- |
 | 51945886097 | `2ca409ece` | 1 | alive, UDP 4433 bound, after every visit | 0 | 4 of 4 |
 | 51949416540 | `edb10b233` | 3 | alive, UDP 4433 bound, after every visit; no exit, no signal until the run's end | 1 | 4 of 12 |
+| 51957011027 | `82a5268fb` (the fix) | 3 | alive, UDP 4433 bound, after every visit | 1 | 12 of 12 |
 
 Rows: [`ios-51945886097-2ca409ece/`](viewer-without-socket/ios-51945886097-2ca409ece/),
 [`ios-51949416540-edb10b233/`](viewer-without-socket/ios-51949416540-edb10b233/). In the second, during iOS 26.2's
@@ -251,7 +252,11 @@ door; what slowed the handshake past 1 s is not shown (*theory*: the loaded runn
 `lab/page-whole/relay_checks.sh` and the product's server do; the `fallback` link keeps only its origin. It removes the
 link-specific flag set. `lab/viewer-shell/serve_checks.sh` (root, Linux) drops the server's UDP and fills 8 frames through
 `serve.sh`'s relay: on the parent 0 frames and exit 1, on the fix 8 of 8 over TCP; with the drop removed it fails too
-(no `over TCP` line). The relay's rule, one miss remembered for the network's life where the browser's client remembers a
+(no `over TCP` line); the same check green in the run's Linux job. **Checked** (run 51957011027, rows
+[`ios-51957011027-82a5268fb/`](viewer-without-socket/ios-51957011027-82a5268fb/)): the miss came again (relay session 4,
+iOS 26.2's first visit of round 1) and the 16 sessions after it went over the server's WebSocket: every check visit 56
+of 56 exact on both runtimes, every return a frame asked and drawn, 3 of 3 each; iOS 18.6's second visit read nothing
+from the cache, as on 12-23. *Scope*: one run of three rounds, simulators, behaviour only. The relay's rule, one miss remembered for the network's life where the browser's client remembers a
 host's for a day and probes back, is a question queued of its own.
 
 ## What changes, what it costs
@@ -341,3 +346,10 @@ earlier timings said none of these channels is slow enough to matter. **Owner's 
 would use (iOS has only the scheme; on Android messages work everywhere from WebView 116, shared memory only on the
 newest and from an alpha library), and whether Android's own HTTP/3, which moves without any app code, is preferred
 over any app-side part there.
+
+The iPhone runs of 12-26 that seemed to lose the server did not: the server kept running the whole time. The small
+stand-in for the app's network part gives QUIC one second to answer; once, on a busy test machine, it took longer, and
+from then on the stand-in sent everything over the ordinary web connection, which our test setup had not switched on.
+The setup now switches it on, as the real server does, and the rerun drew every picture on every visit. The stand-in
+never trying QUIC again after one slow second is a waste a real app would pay for; deciding how it should come back to
+QUIC is queued as its own question.
