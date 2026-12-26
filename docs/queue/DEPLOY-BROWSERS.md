@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 20:05 UTC
-heartbeat: 2026-12-26 22:16 UTC
+heartbeat: 2026-12-26 22:35 UTC
 by: 4KtQU6md
-outputs: claude/deploy-browsers 9ec918197, draft PR 1033
+outputs: claude/deploy-browsers 7e638ab85, draft PR 1033; docs/queue/DEPLOY-BROWSERS/page.md
 
 ## Resume
 
@@ -20,3 +20,14 @@ outputs: claude/deploy-browsers 9ec918197, draft PR 1033
 2026-12-26 20:05 UTC: claimed. Next: the brief.
 
 ## Result
+
+No new fault: on every engine reached, no step fails on the candidate `1a5f52324` that passes on `f893d7743`; no fix row (`docs/queue/DEPLOY-BROWSERS/page.md`, protocol pushed at `047686649` before the first run).
+Counted run 52015475687 (`claude/deploy-browsers` `aa961ecde`, page and server identical to `1a5f52324`); Android and Linux also run 52010402991, same outcome; rows in `docs/queue/DEPLOY-BROWSERS/rows/`.
+Chrome 159 and Firefox 162 on macOS 26.7: every step, 2/2 each commit (Firefox over the WebSocket: its WebTransport refused the runner's local root). Safari 27.2: every reader step on both; its own page check loses WebGL2 on both (where-safari-holds-the-asks.md §6).
+Safari on the iOS 26.4.1 and 26.5 simulators: candidate 4/4 every step over WebTransport; `f893d7743` 3/4 (one inspector link lost at a hide). Chrome 133 on the Android 16 emulator through the deployment: every visit not right after a commit switch passes, on both.
+Notice where it belongs (none in Chrome; Firefox and Safari theirs; the iPhone one in iOS Safari). Visit report: offered, nothing sent before a yes, kept after a yes (iOS, Android); under WebDriver beacons left and the server kept none, by design.
+Old, met at this update (both commits): a visit right after a switch of commit on one origin failed 3 of 4 switches on Android (`DownloaderClient.join is not a function`, Lossless check failed, no ask): modules without Cache-Control, a returning reader's cache mixes two builds (stale-client-code.md).
+Limits: CI runners, simulators and an emulator, no real GPU or phone, no time read; Safari before 26.4 seen only as Linux WebKit, which has no WebGL2 there; a finger's drag not driven.
+Outputs: `lab/deploy-browsers/` and `deploy-browsers.yml` on `claude/deploy-browsers` `7e638ab85`, draft PR 1033 into `claude/release-v0` (CI gate green; the container lacks wasm-pack, so the gate was not run here).
+For the owner, in plain words: the new version behaves like the deployed one or better in Chrome, Firefox and Safari on a Mac, Safari on simulated iPhones and Chrome on a simulated Android phone; pictures are exact and the visit report waits for a yes. One known risk shows up at this update: a recent visitor may see a broken page for a while, as their browser keeps old code.
+Owner decision: keep the 12-18 choice (no `no-cache` on the client's modules) for this deploy, or add the one-line `no-cache` before it (stale-client-code.md option 1).
