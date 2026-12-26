@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 16:56 UTC
-heartbeat: 2026-12-26 16:56 UTC
+heartbeat: 2026-12-26 17:01 UTC
 by: 6CJA469J
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or fix rows appended with their review.
 
 ## Resume
 
+2026-12-26 17:01 UTC: tip b8d46921c rerun here 12 of 12. Next: parent 7268ee38d's lib.rs and five mutants (author's four, probe awaited) with the tip's relay_checks.sh in /tmp/wt-tip; then findings: M on the missed session not probing (browser's dialEither probes on the page that fell back).
 2026-12-26 16:56 UTC: claimed. Next: the brief.
 
 ## Result
