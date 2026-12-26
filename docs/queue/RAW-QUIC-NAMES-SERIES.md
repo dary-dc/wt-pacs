@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 06:13 UTC
-heartbeat: 2026-12-26 06:13 UTC
+heartbeat: 2026-12-26 06:20 UTC
 by: fwEC49NT
-outputs: (none yet)
+outputs: claude/raw-quic-series 424445bfd
 
 ## Plan
 
@@ -18,6 +18,7 @@ Decides: the smallest server change that lets the app's relay open a series; the
 
 ## Resume
 
+2026-12-26 06:20 UTC: page pushed at 424445bfd on claude/raw-quic-series; next: gate (--quick, docs only), draft PR into claude/release-v0, done
 2026-12-26 06:13 UTC: claimed. Next: the brief.
 
 ## Result
