@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 11:39 UTC
-heartbeat: 2026-12-26 11:39 UTC
+heartbeat: 2026-12-26 11:44 UTC
 by: hYn3UoWX
 outputs: (none yet)
 
@@ -20,6 +20,7 @@ Decided: keep `SERVER_CPUS=2`, raise it, or drop the quota for a weight (`cpu_sh
 
 ## Resume
 
+2026-12-26 11:44 UTC: theory sourced (kernel sched-bwc, cgroup-v2, Docker, tokio 1.53.3; per-MB cost from load-by-transport.md at a5e352555); writing docs/deploy/evidence/cpu-quota.md on claude/server-cpus-by-load (no commit yet). Next: page, README §Container settings, design.md, push, PR.
 2026-12-26 11:39 UTC: claimed. Next: the brief.
 
 ## Result
