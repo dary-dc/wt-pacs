@@ -140,6 +140,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | PAGE-WHOLE-ANDROID-TRIAL-FIX-REVIEW (appended by PAGE-WHOLE-ANDROID-TRIAL-REVIEW, 12-26) | 12-26 07:10 | PAGE-WHOLE-ANDROID-TRIAL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | APP-CLIENT-WITHOUT-WEBTRANSPORT (appended by PAGE-WHOLE-ANDROID-TRIAL-FIX, 12-26: without WebTransport the page takes the WebSocket over the transport file's `app`, so the iOS shell's scheme link draws nothing) | 12-26 08:00 | — | `claude/app-client-without-webtransport` from `claude/release-v0`, a draft PR into it; one macOS run | 12-29 20:00 |
 | APP-CLIENT-WITHOUT-WEBTRANSPORT-REVIEW (appended by PAGE-WHOLE-ANDROID-TRIAL-FIX, 12-26) | 12-26 08:00 | APP-CLIENT-WITHOUT-WEBTRANSPORT done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
+| IOS-SHELL-SERVER-LOST (appended by APP-CLIENT-WITHOUT-WEBTRANSPORT, 12-26: on the iOS simulators the series' server stops answering the relay from the third visit on, twice) | 12-26 10:00 | — | `claude/ios-shell-server-lost` from `claude/app-client-without-webtransport`, a draft PR into it; macOS runs | 12-29 20:00 |
+| IOS-SHELL-SERVER-LOST-REVIEW (appended by APP-CLIENT-WITHOUT-WEBTRANSPORT, 12-26) | 12-26 10:00 | IOS-SHELL-SERVER-LOST done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows | 12-29 20:00 |
 | PAGE-WHOLE-RETURN-FIX (appended by PAGE-WHOLE-ANDROID-TRIAL, 12-26: after 60 s in the background the relay's QUIC had died while the app was frozen, and the reader's first ask paid the re-dial, 1.5 to 2.1 s against 0.16 to 0.47 s) | 12-26 06:30 | PAGE-WHOLE-IN-BACKGROUND done | `claude/page-whole-android`, a commit on PR 966; the workflow's background visit | 12-29 20:00 |
 | PAGE-WHOLE-RETURN-FIX-REVIEW (appended by PAGE-WHOLE-ANDROID-TRIAL, 12-26) | 12-26 06:30 | PAGE-WHOLE-RETURN-FIX done | blind, §Reviews; not merged | 12-29 23:00 |
 | PAGE-WHOLE-RETURN-READY (appended by PAGE-WHOLE-RETURN-FIX, 12-26: the fix removed the failed ask but not the wait, 1534 against 1512 ms median; the wait is the new connection) | 12-26 08:45 | — | `claude/page-whole-android`, a commit on PR 966; the workflow's `[return]` run | 12-29 20:00 |
@@ -11042,6 +11044,26 @@ client's line moved. `scripts/gate.sh` named; CI's gate on the draft PR.
 
 Blind, §Reviews: the case fails on the parent and on a mutant, the macOS run read, nothing else changed. Ends "ready to
 merge: branch, commit" or fix rows.
+
+### IOS-SHELL-SERVER-LOST (appended by APP-CLIENT-WITHOUT-WEBTRANSPORT, 2026-12-26)
+
+*Plan.* Found (*measured*, CI 51921662678 at `7dfce4bb3` and 51926435707 at `c2fe91544`, workflow
+`app-client-without-webtransport`, rows in `docs/native/evidence/viewer-without-socket/ios-*` on
+`claude/app-client-without-webtransport`, §Rerun 2026-12-26): in `LINK=scheme lab/viewer-shell/ios/run.sh`, from iOS
+18.6's return visit on, every relay session gets "no QUIC answer in 1s" from the series' server and then `Connection
+refused`, so 4 of 6 visits draw nothing, both runs; `server.log` is empty and `server.out` is not kept. Also in the
+second run, 18.6's first visit lost 11 frames as the scheme link's session ended every 13–17 s. The 12-23 counted run
+on the same script had 3 of 3 on both runtimes. Decided: find the cause before any fix. Simplest first: (a) keep
+`server.out`, check `kill -0` on the server after each visit and log it, one run: does the process exit (its status)
+or live and stop answering; (b) by what (a) shows, the smallest fix in the script or the server, with a case that fails
+on the parent; (c) if the server exits on something the page sends, that is a product defect: its row of its own. What
+it removes: nothing until (a) shows. Checked by: one macOS run with every visit 56 of 56 exact on both runtimes, or the
+cause named with its evidence and the row blocked on it; `scripts/gate.sh` named.
+
+### IOS-SHELL-SERVER-LOST-REVIEW (appended by APP-CLIENT-WITHOUT-WEBTRANSPORT, 2026-12-26)
+
+Blind, §Reviews: the cause read from the kept logs, the case fails on the parent, the macOS run read, nothing else
+changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### PAGE-WHOLE-RETURN-FIX (appended by PAGE-WHOLE-ANDROID-TRIAL, 2026-12-26)
 
