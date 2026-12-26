@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 22:33 UTC
-heartbeat: 2026-12-26 22:33 UTC
+heartbeat: 2026-12-26 22:38 UTC
 by: e7qUWbYQ
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows (+ their reviews) appended to 
 
 ## Resume
 
+2026-12-26 22:38 UTC: 22:58 UTC: read the page, rows recomputed (all §4 counts and medians match), pre-registration ee72bcbd3 committed 19:01:09 before the first counted visit 19:01:19; quinn strict priority confirmed; shipped-path claim read and holds; the test passes on e427eb683. Next: test 5x, mutant (patch_crate.sh WHAT without response-first) in /tmp/claude-0/rev, then findings.
 2026-12-26 22:33 UTC: claimed. Next: the brief.
 
 ## Result
