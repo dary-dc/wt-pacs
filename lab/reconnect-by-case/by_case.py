@@ -104,13 +104,21 @@ def prepare(adb, kind, networks, timeout_s=90):
         time.sleep(0.5)
 
 
+def settled(devtools, page, expression):
+    """The expression's value, or None while the new page has no context to run it in."""
+    try:
+        return devtools.evaluate(page, expression)
+    except RuntimeError:
+        return None
+
+
 def page_try(devtools, adb, port, app, url, cycle, kind):
     """The cuts placed on the page's clock at its ready moment plus the cycle's offset, run on the device then."""
     tab = devtools.open_tab(port, url, adb, app)
     page = devtools.Page(tab["webSocketDebuggerUrl"])
     try:
         opened = time.monotonic()
-        while not devtools.evaluate(page, "!!globalThis.__wtpacsReady"):
+        while not settled(devtools, page, "!!globalThis.__wtpacsReady"):
             if time.monotonic() - opened > 30:
                 return {"result": None, "why": "never ready"}
             time.sleep(0.05)
@@ -224,12 +232,19 @@ def wait_at_change(t):
     return None if gap is None else round(gap - usual), round(usual)
 
 
+def unfinished(row):
+    """A client that did not end its frames in 120 s: an outcome of the change, not of the harness."""
+    if row["arm"] == "page":
+        return row.get("why") == "not done in 120 s"
+    return row.get("exit") != 0 and "timed out" in row.get("stderr", "")
+
+
 def void(row, cuts, kind):
     if "why" in row.get("start", {}):
         return row["start"]["why"]
-    if row["arm"] == "page" and row.get("result") is None:
+    if row["arm"] == "page" and row.get("result") is None and not unfinished(row):
         return row.get("why", "no result")
-    if row["arm"] != "page" and row.get("exit") != 0:
+    if row["arm"] != "page" and row.get("exit") != 0 and not unfinished(row):
         return f"exit {row.get('exit')}"
     if row["arm"] == "page" and row.get("network") != KINDS[kind].starts_on.lower():
         return f"started on {row.get('network')}"
@@ -261,16 +276,23 @@ def read_try(d, row, kind):
     why = void(row, cuts, kind)
     if why:
         return {"void": why}
+    if unfinished(row):
+        return {"void": None, "failed": "not done in 120 s", "wait": None}
     if row["arm"] == "page":
         t = from_page(row["result"], cuts)
     else:
         with open(os.path.join(d, "rows", row["rows"])) as f:
             t = from_rust(rust_events_text(f.read()), cuts)
     if t["frames"] < FRAMES[row["cycle"]]:
-        return {"void": f"{t['frames']} of {FRAMES[row['cycle']]} frames whole"}
+        return {"void": None, "failed": f"{t['frames']} of {FRAMES[row['cycle']]} frames whole", "wait": None}
     wait, usual = wait_at_change(t)
     twice = None if t["needed_bytes"] is None else round(1 + t["twice_bytes"] / t["needed_bytes"], 3)
-    return {"void": None, "wait": wait, "usual": usual, "redials": t["redials"], "moves": t["moves"], "sent_per_needed": twice}
+    return {"void": None, "failed": None, "wait": wait, "usual": usual, "redials": t["redials"], "moves": t["moves"], "sent_per_needed": twice}
+
+
+def difference(wait, reconnect):
+    """Arm less reconnect, ms; a failed try is an endless wait, and two failed ones are the same outcome."""
+    return 0 if wait == reconnect == float("inf") else wait - reconnect
 
 
 def read(a):
@@ -282,15 +304,16 @@ def read(a):
         m = read_try(a.dir, row, kind)
         print(json.dumps({"try": row["try"], "round": row["round"], "kind": kind, "arm": row["arm"], "cycle": row["cycle"], **m}))
         if m["void"] is None:
-            cells.setdefault((row["cycle"], row["round"]), {})[row["arm"]] = m["wait"]
+            cells.setdefault((row["cycle"], row["round"]), {})[row["arm"]] = float("inf") if m["failed"] else m["wait"]
     for cycle in CYCLES:
         rounds = [v for (c, _), v in sorted(cells.items()) if c == cycle]
         own = {arm: [r[arm] for r in rounds if arm in r] for arm in ARMS}
         for arm in ARMS[1:]:
-            diffs = [r[arm] - r["reconnect"] for r in rounds if arm in r and "reconnect" in r]
+            diffs = [difference(r[arm], r["reconnect"]) for r in rounds if arm in r and "reconnect" in r]
             print(json.dumps({"kind": kind, "cycle": cycle, "arm": arm, "against": "reconnect", "n": len(diffs),
                               "median_diff": statistics.median(diffs) if diffs else None, "diffs": diffs,
                               "median": {x: statistics.median(v) if v else None for x, v in own.items()},
+                              "failed": {x: sum(w == float("inf") for w in v) for x, v in own.items()},
                               "verdict": verdict(diffs)}))
 
 

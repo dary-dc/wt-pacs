@@ -99,6 +99,31 @@ class Reading(unittest.TestCase):
         self.assertEqual(bc.void({"arm": "move", "start": {}, "exit": 2}, cuts, "lost"), "exit 2")
         self.assertEqual(bc.void({**good, "start": {"why": "start not WIFI in 90 s"}}, cuts, "lost"), "start not WIFI in 90 s")
 
+    def test_a_client_that_did_not_finish_failed_and_waits_longer_than_any_that_did(self):
+        timed_out = {"arm": "move", "start": {}, "exit": 1, "stderr": "Error: timed out after 120 s"}
+        self.assertIsNone(bc.void(timed_out, bc.cuts_text(cut_line(3000)), "lost"))
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "rows"))
+            with open(os.path.join(d, "rows", "t.cuts"), "w") as f:
+                f.write(cut_line(3000))
+            row = {**timed_out, "cycle": "fill", "cuts": "t.cuts"}
+            self.assertEqual(bc.read_try(d, row, "lost")["failed"], "not done in 120 s")
+        page = {"arm": "page", "start": {}, "result": None, "why": "not done in 120 s", "network": "wifi"}
+        self.assertIsNone(bc.void(page, bc.cuts_text(cut_line(3000)), "lost"))
+        self.assertEqual(bc.void({**page, "why": "never ready"}, bc.cuts_text(cut_line(3000)), "lost"), "never ready")
+        self.assertEqual(bc.difference(float("inf"), 20000), float("inf"))
+        self.assertEqual(bc.difference(float("inf"), float("inf")), 0)
+
+    def test_a_frame_missing_fails_the_try(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "rows"))
+            with open(os.path.join(d, "rows", "t.tsv"), "w") as f:
+                f.write(fill_rows(59, 3000, 0))
+            with open(os.path.join(d, "rows", "t.cuts"), "w") as f:
+                f.write(cut_line(3000))
+            row = {"arm": "reconnect", "cycle": "fill", "start": {}, "exit": 0, "rows": "t.tsv", "cuts": "t.cuts"}
+            self.assertEqual(bc.read_try(d, row, "lost")["failed"], "59 of 60 frames whole")
+
     def test_most_rounds_decide_and_exactly_100_ms_is_not_within(self):
         self.assertEqual(bc.verdict([0] * 12 + [300] * 3), "within 0.1 s")
         self.assertEqual(bc.verdict([0] * 11 + [300] * 4), "not decided at this n")
