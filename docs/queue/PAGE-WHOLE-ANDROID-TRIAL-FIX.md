@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 07:12 UTC
-heartbeat: 2026-12-26 08:05 UTC
+heartbeat: 2026-12-26 08:25 UTC
 by: QWMaEZPD
 outputs: claude/page-whole-android d77f849d8, PR 966
 
 ## Resume
 
+2026-12-26 08:25 UTC: 152c8c9a3: waiting on run 51919220334 (b8a3152c9, [ios]) queued behind PAGE-WHOLE-RETURN-FIX's 51915619804 (android in progress). Next: its artifact page-whole-ios, rows to docs/app/evidence/page-whole-android/ios-51919220334/, page section, line doc, gate, ledger done.
 2026-12-26 08:05 UTC: 152c8c9a3: rows of 51915220881 committed; APP-CLIENT-WITHOUT-WEBTRANSPORT and its review appended (245db0ffb on the ledger). Waiting on run 51919220334 (b8a3152c9, [ios]) queued behind 51915619804. Next: its artifact page-whole-ios, rows to docs/app/evidence/page-whole-android/ios-51919220334/, page section, README check, line doc, gate, ledger done.
 2026-12-26 08:03 UTC: b8a3152c9: run 51915220881 drew nothing on both runtimes, key or not: the page chose ws over the file's app without WebTransport (head.js, e2c770ce7), so run.sh now names client=app. Rows of 51915220881 to commit under docs/app/evidence/page-whole-android/ios-51915220881/. Next: wait for this push's ios run (queued behind 51915619804, PAGE-WHOLE-RETURN-FIX's), read it; append the product fix row (head.js: the file's app ignored without WebTransport) and its review.
 2026-12-26 07:37 UTC: aaa2e37f0: run 51915220881's ios job running. Next: its artifact page-whole-ios, verdict.py, rows under docs/app/evidence/page-whole-android/, page section, line doc.
