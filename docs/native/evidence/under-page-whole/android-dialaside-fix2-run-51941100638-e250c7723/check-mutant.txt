@@ -1,0 +1,14 @@
+# exact_down() of verdict.py at e250c7723 over CI 51886361273's rows (android-dialaside-run) and CI 51936652419's (re): with landedDuringDial in ok
+android-dialaside-run-51886361 1 exact-down ok False during [] failAfterEnd 32755
+android-dialaside-run-51886361 2 exact-down ok True during [46] failAfterEnd 32835
+android-dialaside-run-51886361 3 exact-down ok True during [45, 46, 47, 48] failAfterEnd 32755
+android-dialaside-run-51886361 1 dial-awaited ok False during [] failAfterEnd 32966
+re 1 exact-down ok True during [45, 46, 47, 48] failAfterEnd 32842
+re 1 dial-awaited ok False during [] failAfterEnd 32894
+# the same, landedDuringDial dropped from ok (the check's mutant)
+android-dialaside-run-51886361 1 exact-down ok True during [] failAfterEnd 32755
+android-dialaside-run-51886361 2 exact-down ok True during [46] failAfterEnd 32835
+android-dialaside-run-51886361 3 exact-down ok True during [45, 46, 47, 48] failAfterEnd 32755
+android-dialaside-run-51886361 1 dial-awaited ok False during [] failAfterEnd 32966
+re 1 exact-down ok True during [45, 46, 47, 48] failAfterEnd 32842
+re 1 dial-awaited ok True during [] failAfterEnd 32894

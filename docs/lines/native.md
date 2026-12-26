@@ -50,8 +50,8 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   `claude/paint-under-page-android`): every control but telemetry and the strip, no frame or decoder in the page (CI
   51821556002, [`under-page-whole.md`](../native/evidence/under-page-whole.md)), reviewed. Its fixes, each a
   draft PR into the one before: the network change (PR 920, CI 51840469224; owed: iOS on a device); a failed ask dials
-  again (PR 947, by reading, CI 51870236459); dials beside the view's loop (PR 953, CI 51886361273, its mutant killed;
-  owed: iOS); a session that fails its first asks is a failed dial (PR 981, `claude/under-page-whole-fix-3`, by reading,
+  again (PR 947, by reading, CI 51870236459); dials beside the view's loop, each step asking a slice not held (PR 953, CI 51941100638, its mutant
+  killed 3 of 3; owed: iOS); a session that fails its first asks is a failed dial (PR 981, `claude/under-page-whole-fix-3`, by reading,
   the rerun as before, CI 51931034432). Owed: the blind reviews of PRs 953 and 981.
 * **The app shell probe** (`lab/devices/app-shell-probe/`, #584 in #601): isolation, a streamed app response and every
   local link timed against the local link study's §5 checks. On an Android 16 emulator in CI, behaviour only (#618,

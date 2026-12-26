@@ -144,7 +144,9 @@ if (q.get("drive") === "1") {
   }));
   panel();
   if (q.has("exactdown")) {
-    // The exact series' server stopped by the host before the press: steps after it, then the lossless frame's failure.
+    // The exact series' server stopped by the host before the press: steps after it into slices no gesture reached (from
+    // the scroll's end), then the lossless frame's failure.
+    steps.push(await gesture("unreached", () => jump(steps[1].lastShown)));
     app({ mark: "exactdown" });
     await sleep(3000);
     steps.push(await gesture("lossless", () => $("lossless").click()));
