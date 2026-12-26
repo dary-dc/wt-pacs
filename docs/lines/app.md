@@ -60,6 +60,9 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   telemetry and close and the shared ring's overwrite fixed there (`3ab256512`). The carrier posts from the relay's thread
   (`aeadd76c2`, run 51845614987): the port's sends stay on the UI thread, about 1.1 s a GiB. Owed: the kit of a run at or after
   `aeadd76c2` on the S23; Android's scheme carrier, not built.
+* **Computers, every reason but the network** (2026-12-25): [`../app/evidence/computer-native-reasons.md`](../app/evidence/computer-native-reasons.md);
+  read, theory, provisional on the receive-cost test on computers; none stands while the phones keep the page, the browser
+  stays; with native screens it is a second viewer to keep (fix 2026-12-26, PR 926); `app-on-computers.md`'s Linux claim corrected.
 * **Not gathered:** `claude/paint-under-page-android` and `claude/webview-fetch-fill-cell` (their pages rest on client and
   server code of their own, on a base 980 commits behind the release).
 
