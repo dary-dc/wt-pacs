@@ -316,7 +316,7 @@ check, which must fail it. The workflow `react-native-page.yml` runs two launche
 | check | holds when (the counted run) | its mutant, which must fail it |
 | --- | --- | --- |
 | C1 the files | every `client/` file in the bundle (its source map) equals `2c2fc1849`'s | one line appended to `controller.js` |
-| C2 the socket | Android: a UDP socket of the app's uid held by the app's process (inode under `/proc/<pid>/fd`), and that uid's received bytes above 0; iOS: a UDP port the app's process holds is the source port of the packets the loopback carried to the server | the same check against `zygote64` or `launchd_sim` |
+| C2 the socket | Android: a UDP socket of the app's uid held by the app's process (inode under `/proc/<pid>/fd`), and that uid's received bytes above 0; iOS: a UDP port the app's process holds is the source port of the packets the loopback carried to the server | the same check against `zygote64` or the simulator's `SpringBoard` |
 | C3 the visit | 56 of 56 filled; each of the 56 stepped and shown; played at 10 fps for 3 s, at least 15 shown, in order | the port drops every want |
 | C4 the hash | for 56 of 56, XXH3-64 over the buffer the worker holds equals the server's digest | one byte of each frame flipped in Rust after its own check |
 | C5 no copy | for 56 of 56, the buffer's address as the worker hands it back equals Rust's allocation | the C++ object copies each frame into a new buffer |

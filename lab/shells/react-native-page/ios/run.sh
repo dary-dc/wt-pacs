@@ -33,9 +33,9 @@ xcrun simctl bootstatus "$DEVICE" -b >/dev/null
 # C2: quinn's socket is unconnected, so its far end is not listed: the UDP sockets process PID holds, by local port,
 # to be matched with the source port of the packets the loopback carried to the server.
 sockets() {
-  lsof -nP -a -p "$1" -iUDP 2>/dev/null | awk -v who="$2" -v pid="$1" '
+  { lsof -nP -a -p "$1" -iUDP 2>/dev/null || true; } | awk -v who="$2" -v pid="$1" '
     NR > 1 { n = split($9, a, ":"); printf "{\"who\":\"%s\",\"pid\":%s,\"command\":\"%s\",\"name\":\"%s\",\"port\":%s}\n", who, pid, $1, $9, a[n] }'
-  echo "{\"who\":\"$2\",\"pid\":$1}"
+  echo "{\"who\":\"$2\",\"pid\":${1:-null}}"
 }
 
 round() {
@@ -50,7 +50,7 @@ round() {
   docs="$(xcrun simctl get_app_container "$DEVICE" "$BUNDLE" data)/Documents"
   for _ in $(seq 600); do [[ -e "$docs/hold.json" ]] || ! kill -0 "$pid" 2>/dev/null && break; sleep 1; done
   if [[ -e "$docs/hold.json" ]]; then
-    { sockets "$pid" app; sockets "$(pgrep -f 'launchd_sim' | head -1)" mutant-launchd-sim; } >"$dir/sockets.jsonl"
+    { sockets "$pid" app; sockets "$(pgrep -x SpringBoard | head -1 || true)" mutant-springboard; } >"$dir/sockets.jsonl"
     ps -o pid,comm -p "$pid" >"$dir/process.txt" || true
   else
     echo "no hold.json within 600 s" >>"$dir/timeout.txt"

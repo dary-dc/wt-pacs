@@ -45,7 +45,7 @@ function socket(dir) {
   const packets = existsSync(join(dir, "packets.txt")) ? readFileSync(join(dir, "packets.txt"), "utf8") : "";
   const ports = new Set([...packets.matchAll(/\.(\d+) > [\d.]+\.\d+:/g)].map((m) => Number(m[1])));
   const matched = (who) => rows.filter((x) => x.who === who && ports.has(x.port)).length;
-  return { app: matched("app"), mutant: matched("mutant-launchd-sim"), sourcePorts: [...ports] };
+  return { app: matched("app"), mutant: matched("mutant-springboard"), sourcePorts: [...ports] };
 }
 
 const rounds = existsSync(out) ? readdirSync(out).filter((d) => /^\d+$/.test(d)).sort() : [];
