@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 10:13 UTC
-heartbeat: 2026-12-26 10:13 UTC
+heartbeat: 2026-12-26 10:18 UTC
 by: PCggQXbj
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends: no blocker, or blockers with fix rows appended. Not merged.
 
 ## Resume
 
+2026-12-26 10:18 UTC: findings pushed (no blocker, m1-m4). Next: ledger.py done.
 2026-12-26 10:13 UTC: claimed. Next: the brief.
 
 ## Result
