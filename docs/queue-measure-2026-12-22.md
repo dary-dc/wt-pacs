@@ -73,6 +73,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | PHONE-SITTING-C-RESTATED-FIX-REVIEW | 12-26 04:50 | PHONE-SITTING-C-RESTATED-FIX done | blind, §Reviews | 12-29 20:00 |
 | SITTING-C-TOOLS (sitting C's records and its read arm, from PHONE-SITTING-C-RESTATED) | 12-26 04:40 | — | `claude/sitting-c-tools` from `claude/release-v0`, a draft PR into it; B14 built by CI from it | 12-29 12:00 |
 | SITTING-C-TOOLS-REVIEW | 12-26 04:40 | SITTING-C-TOOLS done, PHONE-SITTING-C-RESTATED-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
+| SITTING-C-TOOLS-FIX (B1 of its review) | 12-26 06:40 | — | `claude/sitting-c-tools`, pulled first, PR 965; B14 rebuilt by its workflow | 12-29 12:00 |
+| SITTING-C-TOOLS-FIX-REVIEW | 12-26 06:40 | SITTING-C-TOOLS-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
 | RELEASE-GATHER-11 (the batch after: PRs 905, 911, 915, 903, 844, 913, 914, 902, and those of 916 to 919 and 924 whose review has passed) | 12-26 07:00 | JUMPS-THAT-WAIT-FIX-REVIEW done, ADMISSION-PER-ADDRESS-WHEN-CROWDED-FIX-REVIEW done | `claude/release-gather-11`, a draft PR into `claude/release-v0` | 12-29 12:00 |
 | RELEASE-GATHER-11-REVIEW | 12-26 07:00 | RELEASE-GATHER-11 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
 | LIST-IN-THE-PRODUCT-BRANCH (the list built as LIST-PROPOSAL states it, on a branch, for the owner to adopt or refuse) | 12-26 03:40 | LIST-PROPOSAL-REVIEW done | `claude/list-in-the-product` from `claude/release-v0`, a draft PR into it, never merged by a session | 01-02 12:00 |
@@ -11091,6 +11093,26 @@ Plan: sitting C restated (`docs/queue/PHONE-SITTING-C.md` on the ledger) reads t
 ### SITTING-C-TOOLS-REVIEW
 
 As §Reviews: the reader's definitions against `PHONE-SITTING-C.md` word for word, the trace fields against the wrapper's sources, the mutants, B14's ids.
+
+### SITTING-C-TOOLS-FIX (appended 2026-12-26 by SITTING-C-TOOLS-REVIEW)
+
+*Plan.* From `docs/queue/SITTING-C-TOOLS-REVIEW/findings.md` B1, on `claude/sitting-c-tools` at `9ffb88d6b` (PR 965). Decided:
+quinn-proto 0.11.19 calls `on_sent` once a `poll_transmit` with that call's whole buffer (`connection/mod.rs` 934–937), so
+the simplest form is the fix: `cc_trace.rs`'s `note_sent` adds `bytes` whole at every call, `call_bytes` and the same-call
+branch removed (one `sends` entry a `now` kept). The cc tests assert each call's whole length (three calls at `t0` of 1 200,
+2 400, 1 200 B: 4 800); the mutant "same-now growth subtracted" must fail. `lab/phone/README.md` §Sitting C's facts' limits
+rewritten from the source (no call makes two `on_sent`; ack-only packets counted; a lost MTU probe not subtracted; both err
+high). m1's four boundary cases pinned in `link_facts_test.py` (a line each), each mutant failing; m2's void sentence on
+`PHONE-SITTING-C.md` reworded to the reader's rule, dated. B14 rebuilt by `sitting-c-server.yml` on the push, its new tag
+and ids recorded on `PHONE-SITTING-C.md` §What each fact is read from, replacing `9ffb88d6b`'s in place (dated). Checked by
+`cargo test -p server-telemetry`, the lab/phone tests, the mutants' log extended, CI's run on the tip read (or the gate's
+steps by hand, said so). A session that wrote neither the tools (rzU7WoHm) nor this review (zLB5YkWp). Ends with the
+plain-prose explanation for the owner.
+
+### SITTING-C-TOOLS-FIX-REVIEW
+
+As §Reviews: `note_sent` against quinn-proto 0.11.19's `on_sent` call, its mutant redone, the boundary tests' mutants, B14's
+new ids from the run's artifacts, nothing else changed.
 
 ### CONTROLLER-CANDIDATE-IN-LAB-FIX (appended 2026-12-26, from CONTROLLER-CANDIDATE-IN-LAB-REVIEW)
 
