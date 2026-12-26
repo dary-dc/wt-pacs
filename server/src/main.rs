@@ -153,8 +153,7 @@ mod tests {
             "--send-window-follows-cwnd",
             "--advise-tile-names",
             "--send-window-bytes", "1", "--initial-rtt-ms", "5",
-            "--packet-threshold", "6", "--time-threshold", "1.25",
-            "--send-window-bytes", "1", "--initial-rtt-ms", "5", "--peer-ack-every", "10",
+            "--packet-threshold", "6", "--time-threshold", "1.25", "--peer-ack-every", "10",
         ];
         let lab = LabLevers {
             force_pool_reads: true,
