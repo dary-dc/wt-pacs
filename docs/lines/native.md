@@ -54,7 +54,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   51941100638, its mutant killed 3 of 3; owed: iOS); a session that fails its first asks is a failed dial (PR 981, by
   reading, CI 51931034432); a server's restart, QUIC keys from the TLS key and a 1 s keep-alive (PR 956,
   [`server-restart.md`](../transport/evidence/server-restart.md); the interval, the owner); a server that accepts and
-  closes is dialled once a second (PR 995, CI 51957149569, its mutant killed). Joined on
+  closes is dialled once a second (PR 995, CI 51957149569). Joined on
   `claude/under-page-whole-together`, each visit as alone (CI 51954748487; with 995, CI 51971254189). Owed: iOS; its review.
 * **The app shell probe** (`lab/devices/app-shell-probe/`, #584 in #601): isolation, a streamed app response and every
   local link timed against the local link study's §5 checks. On an Android 16 emulator in CI, behaviour only (#618,
