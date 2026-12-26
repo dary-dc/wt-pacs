@@ -17,7 +17,9 @@ Brief: as §Reviews; rerun both mutants; check UNDER-PAGE-WHOLE-FIX-REVIEW's B1 
   Rows and the verdict (recomputed by `verdict.py` from the rows and shots): [`android-rerun-51876047069-38d445b2d/`](android-rerun-51876047069-38d445b2d/).
   `unwired` killed at 30 025 ms; `change` 184 / 194 / 183 ms; `whole`, `on-demand` 3 of 3; `opaque`, `drop` killed. `ended`
   FAILED 3 of 3 by its own clause (no ask met the ended session) and `dead-ask` SURVIVED, as in the row's run: the visit
-  still cannot tell the fix from its mutant. Nothing failed and the view kept in every `ended` round. iOS: IOS.
+  still cannot tell the fix from its mutant. Nothing failed and the view kept in every `ended` round. iOS ([`ios-rerun-51876047069-38d445b2d/`](ios-rerun-51876047069-38d445b2d/), iOS 18.6 and 26.2 simulators,
+  no `ended` visit): 11 of 12 trial visits passed and the 4 mutants killed; round 1's `whole` on 26.2 FAILED its scroll
+  mark (m3).
 * **New in the rerun: the server's end unheard for 30 s** (*measured*, 2 of 3 `ended` rounds). In round 1 and in `dead-ask`
   the view read `closed by peer: server stopping` 0.2 s after the end and dialled again a second later (fill whole at 3.8 s
   and 3.6 s), as in all 3 rounds of the row's run. In rounds 2 and 3 the view never heard the close: its session ended
@@ -57,6 +59,10 @@ A bare `continue` without the pause would spin against a server that accepts and
 * m1. `serve`'s doc comment ("fails an ask … is dialled again at once") and the evidence's *The way* ("a fresh session
   that fails its first asks is dropped the same way") overstate what the loop does at the dial sites until B1 is fixed.
 * m2. UNDER-PAGE-WHOLE-FIX-REVIEW's m1 (the driver's start race) stays open, as the row's result says.
+* m3. iOS 26.2, round 1, `whole`: the scroll mark saw the lossless control lit with the view's quality `AV1 view`, and
+  the lossless mark saw it unlit with `✓ Lossless`, as if the two marks read one step apart (*measured*, once in 12;
+  not seen in the row's run). Not diagnosed; no `serve` path is in it by reading (the iOS visits never end a session).
+  For the gathering row, with m2: likely the same driver timing.
 
 ## Appended
 
