@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-26 07:05 UTC
-heartbeat: 2026-12-26 07:13 UTC
+heartbeat: 2026-12-26 07:31 UTC
 by: 2AS4SQ9s
 outputs: claude/release-gather-11, 26597eb66, draft PR 972
 
@@ -21,3 +21,12 @@ Steps: (1) claude/release-gather-11 from claude/release-v0 2c2fc1849; merge each
 2026-12-26 07:05 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-26: `claude/release-gather-11` `26597eb66`, draft PR 972 into `claude/release-v0` (from `2c2fc1849`), not merged.
+Merged `--no-ff` in the brief's order, each at the commit its last review named ready to merge (each equal to its PR's head): 905 `bbb16a357`, 911 `849cca0fb`, 915 `b3362d04d`, 903 `24f4441d7`, 844 `273c00677`, 913 `a81df4d24`, 914 `0863c6284`, 902 `1c6651116`, 918 `30180ecd3`, 919 `3c7ab972d`, and 946 `4ced36228` (the coordinator's addition).
+Left out: 916 (FINGER-SCROLL-CELL-FIX-REVIEW not run), 917 (KEEP-ALIVE-IDLE-CELL-FIX-REVIEW not run), 924 (its review's blocker; FALLBACK-SWITCH-WITHOUT-TYPE-FIX not run). None of 935, 936, 939, 941, 950 is in the tree; no default congestion controller changes (905 removes the lab's `cubic-classify` from the server); 839 stays reverted as in the release.
+Conflicts (the brief foresaw one; there were more), each the union both sides meant, listed in PR 972's body. Code among them: imports and the closing test line in 903's merge (`viewer.js`, `screen.test.mjs`, `downloader.test.mjs`), the emitted events in 919's (`view.js`, `viewer.js`: `step` and `restored` both), `lab/viewer-shell/serve.sh`'s header. `docs/defaults.md`'s initial-window pointer moved to `tuning.rs:64–66` after 905. The release and transport line docs trimmed to fit 12 288 bytes.
+Gate: CI run 51913797410 on `26597eb66` green (product, lab, native, parts, deploy, gate-passed). Here `scripts/gate.sh` stops at its WASM prerequisite (no toolchain in this container; log `docs/queue/RELEASE-GATHER-11/gate.log`); the server's `cargo test` passed here.
+Next: RELEASE-GATHER-11-REVIEW (blind).
+In plain words: eleven reviewed changes sit together on one branch, and CI's checks pass on it, so the release can take them all with one yes once the review agrees. A reader would notice three: the page explains failures more clearly, it decodes on one thread, and a busy server stops turning away many readers who share one network until it is half full. The rest are lab tools, tests and corrected pages. Three changes stay out because their fixes have not been reviewed yet.
+Owner: nothing to decide before the review.
