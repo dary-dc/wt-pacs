@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 11:45 UTC
-heartbeat: 2026-12-26 11:45 UTC
+heartbeat: 2026-12-26 11:47 UTC
 by: Mtnkbv2i
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Review of `claude/under-page-phone-kit` cbda7ffd8..abc82e0b8 (PR 961) against th
 
 ## Resume
 
+2026-12-26 11:47 UTC: B1 checked (kit artifact of CI 51940657295 from an empty folder, stub adb, tamper refused); rehearsal table recomputed, matches. Next: phone_test.py, own mutants, diff scope, findings in docs/queue/UNDER-PAGE-PHONE-KIT-FIX-REVIEW/findings.md
 2026-12-26 11:45 UTC: claimed. Next: the brief.
 
 ## Result
