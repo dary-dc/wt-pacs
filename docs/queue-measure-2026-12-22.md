@@ -94,7 +94,9 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | CONTROLLER-DECISION-FIX (appended by CONTROLLER-DECISION-REVIEW, 12-26) | 12-26 03:40 | — | the page on the ledger and `claude/controller-decision`, by `docs/queue/CONTROLLER-DECISION-REVIEW/findings.md` B1, B2, m1–m4 | 12-28 12:00 |
 | CONTROLLER-DECISION-FIX-REVIEW | 12-26 03:40 | CONTROLLER-DECISION-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-28 20:00 |
 | LIST-BOUNDED-TRIAL-REVIEW | 12-25 14:05 | LIST-BOUNDED-TRIAL done | blind, §Reviews; not merged | 12-30 12:00 |
-| LIST-GESTURES-TRIAL (the cells the theory names, run: normal and fast scroll, short jumps, turns) | 12-26 01:20 | LIST-EVERY-GESTURE-THEORY-REVIEW done, LIST-BOUNDED-TRIAL-REVIEW done, LIST-EVERY-GESTURE-THEORY-FIX-REVIEW done (added by LIST-EVERY-GESTURE-THEORY-REVIEW: the fix changes the cells) | `claude/list-every-gesture`, lab code and rows | 12-31 12:00 |
+| LIST-BOUNDED-TRIAL-FIX (LIST-BOUNDED-TRIAL-REVIEW's B1, M1, M2) | 12-26 12:55 | LIST-BOUNDED-TRIAL-REVIEW done | `claude/list-bounded`, PR 891 updated | 12-28 20:00 |
+| LIST-BOUNDED-TRIAL-FIX-REVIEW | 12-26 12:55 | LIST-BOUNDED-TRIAL-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
+| LIST-GESTURES-TRIAL (the cells the theory names, run: normal and fast scroll, short jumps, turns) | 12-26 01:20 | LIST-EVERY-GESTURE-THEORY-REVIEW done, LIST-BOUNDED-TRIAL-REVIEW done, LIST-EVERY-GESTURE-THEORY-FIX-REVIEW done (added by LIST-EVERY-GESTURE-THEORY-REVIEW: the fix changes the cells), LIST-BOUNDED-TRIAL-FIX-REVIEW done (added by LIST-BOUNDED-TRIAL-REVIEW: the fix changes the rig's first picture) | `claude/list-every-gesture`, lab code and rows | 12-31 12:00 |
 | LIST-GESTURES-TRIAL-REVIEW | 12-26 01:20 | LIST-GESTURES-TRIAL done | blind, §Reviews; not merged | 12-31 20:00 |
 | LIST-PROPOSAL (the ordered list with the server's order, against what ships, as one proposal the owner can adopt or refuse) | 12-25 22:20 | LIST-GESTURES-TRIAL-REVIEW done, LIST-BOUNDED-TRIAL-REVIEW done, ORDER-CLAIMS-CHECK-FIX-REVIEW done | `docs/queue/LIST-PROPOSAL/page.md` on the ledger | 01-01 12:00 |
 | LIST-PROPOSAL-REVIEW | 12-25 22:20 | LIST-PROPOSAL done | blind, §Reviews | 01-01 20:00 |
@@ -9197,6 +9199,25 @@ The protocol LIST-BOUNDED-THEORY pre-registered, as LIST-BOUNDED-THEORY-FIX corr
 ### LIST-BOUNDED-TRIAL-REVIEW
 
 As §Reviews; also recompute the table from the raw rows, and read the test page's code for a cost it charges to one arm only.
+
+### LIST-BOUNDED-TRIAL-FIX (appended by LIST-BOUNDED-TRIAL-REVIEW, 2026-12-26)
+
+*Found:* `docs/queue/LIST-BOUNDED-TRIAL-REVIEW/findings.md`. *Plan, simplest first.* **B1:** in `lab/want-message/run.mjs`
+every arm's page loads the lab levers: `&opts=` always, `{}` for an arm with no key (the condition removed, nothing
+added). Checked by one uncounted interleaved check, 4 rounds, B and A4 at r40 and r150 JUMP (rows in
+`rows/bounded-opts-check.jsonl`): B's first picture now within one RTT of A4's; if it is not, the split is not the
+levers' load, and §§8, 9 say what it is instead. Then §8, §9 and the owner's paragraph corrected in place, dated: the
+first-picture split is the rig's (the review's table), the bound's "sooner first picture" withdrawn, the verdict
+unchanged. **M1:** §9 names B as A4 + the bound (no PR 839 in the tree), the amendment's "B ≈ A + 839" not tested as
+written, B ÷ A*-bound on BURST given beside B ÷ A4; no rerun. **M2:** `frame-session.ts`'s catch keeps today's
+behaviour unless the lab's `notLanded` handler is set (the handler optional, the bookkeeping inside its branch); a TS
+test that a fill frame cut after its head is still failed at close with no handler, red on `359e7e706`'s form,
+mutated. m1 to m3 with them if a line each. *Checked by:* the lab levers' and client tests, `scripts/gate.sh` (or the
+steps it cannot run named), the line doc within its size on the merged tree. Nothing merged.
+
+### LIST-BOUNDED-TRIAL-FIX-REVIEW
+
+As §Reviews: B1's check rerun from its rows, M2's test red without the fix, nothing else changed.
 
 ### RELEASE-GATHER-9 (the coordinating session, 2026-12-25)
 
