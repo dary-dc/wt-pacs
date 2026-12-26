@@ -343,7 +343,7 @@ of the page's clock, `null` where not reached or not counted (never 0):
 | `device.system`, `.mobile` | family, boolean | phone or desktop, which system family |
 | `device.cores`, `.memoryGB`, `.link` | counts, GB, `4g`… | what the device had; memory (`navigator.deviceMemory`) and link where the browser says |
 | `device.screen` | CSS px, ratio | the screen's size and density |
-| `device.renderer` | `hardware`/`software` | painted on a GPU or not; never the renderer's name |
+| `device.renderer` | `hardware`/`software`/`null` | painted on a GPU or not, `null` while no renderer is named (no WebGL2, a context lost at start); never the renderer's name |
 | `memory.windowFrames`, `.windowMiB` | frames, MiB | the memory window the view was sized to (`memoryWindow`, `client/view/controller.js`): its whole decoded frames, and their MiB; null where the metadata gives no frame size |
 | `memory.frameBytes` | bytes | one whole decoded frame of the series |
 | `memory.tabBytes` | bytes | the tab's memory as Chrome counts it (`performance.measureUserAgentSpecificMemory()`, a cross-origin isolated page only), asked once after the fill, at rest: it resolves at a garbage collection, up to about 20 s later, so the send at the fill and a hide before it resolves carry null; null on other browsers and in Playwright's headless shell, which has no such call (measured once by hand, 2026-12-24, a 3-frame synthetic series in headless Chromium 159: null at the fill's send, 5 467 975 at a hide 25 s later, resolved 17.9 s after the ask) |
