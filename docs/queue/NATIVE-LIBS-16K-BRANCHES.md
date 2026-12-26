@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 11:13 UTC
-heartbeat: 2026-12-26 11:13 UTC
+heartbeat: 2026-12-26 11:15 UTC
 by: PcK6zRoH
-outputs: (none yet)
+outputs: claude/link-ring-lean-16k 24bdfe796 PR 983; claude/rust-app-trial-16k d9bb4c5de PR 984
 
 ## Resume
 
+2026-12-26 11:15 UTC: pushed claude/link-ring-lean-16k 24bdfe796 (PR 983) and claude/rust-app-trial-16k d9bb4c5de (PR 984); next: read the runs of link-ring-lean.yml and rust-app.yml on them (gh api repos/dary-dc/wt-pacs/actions/runs?branch=...), gate on each
 2026-12-26 11:13 UTC: claimed. Next: the brief.
 
 ## Result
