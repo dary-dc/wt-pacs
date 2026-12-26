@@ -107,6 +107,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | APP-CLIENT-WITHOUT-WEBTRANSPORT-REVIEW (appended by PAGE-WHOLE-ANDROID-TRIAL-FIX, 12-26) | 12-26 08:00 | APP-CLIENT-WITHOUT-WEBTRANSPORT done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | PAGE-WHOLE-RETURN-FIX (appended by PAGE-WHOLE-ANDROID-TRIAL, 12-26: after 60 s in the background the relay's QUIC had died while the app was frozen, and the reader's first ask paid the re-dial, 1.5 to 2.1 s against 0.16 to 0.47 s) | 12-26 06:30 | PAGE-WHOLE-IN-BACKGROUND done | `claude/page-whole-android`, a commit on PR 966; the workflow's background visit | 12-29 20:00 |
 | PAGE-WHOLE-RETURN-FIX-REVIEW (appended by PAGE-WHOLE-ANDROID-TRIAL, 12-26) | 12-26 06:30 | PAGE-WHOLE-RETURN-FIX done | blind, §Reviews; not merged | 12-29 23:00 |
+| PAGE-WHOLE-IPHONE-RETURN-FIX (appended by PAGE-WHOLE-IPHONE-TRIAL, 12-26: on the iOS simulator too the relay's QUIC died while the app was away, and the first ask after the return paid the re-dial, 467 to 691 ms against 100 to 410) | 12-26 08:50 | PAGE-WHOLE-RETURN-FIX done | `claude/page-whole-iphone`, a commit on PR 974; `page-whole-iphone.yml`'s return visit | 12-29 20:00 |
+| PAGE-WHOLE-IPHONE-RETURN-FIX-REVIEW (appended by PAGE-WHOLE-IPHONE-TRIAL, 12-26) | 12-26 08:50 | PAGE-WHOLE-IPHONE-RETURN-FIX done | blind, §Reviews; not merged | 12-29 23:00 |
 | PAGE-WHOLE-IPHONE-TRIAL (the app-routes session, 12-26: the same app on the iPhone simulator, from the same Rust library) | 12-26 04:10 | PAGE-WHOLE-ANDROID-TRIAL done | `claude/page-whole-iphone` from `claude/page-whole-android`; a CI job on the simulator, the same evidence page; a draft PR into it | 12-29 16:00 |
 | PAGE-WHOLE-IPHONE-TRIAL-REVIEW | 12-26 04:10 | PAGE-WHOLE-IPHONE-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | PAGE-WHOLE-IN-BACKGROUND (the app-routes session, 12-26: what happens to the connection and to the socket inside the phone when the app leaves the screen and returns) | 12-26 04:10 | — | a section of `docs/app/evidence/page-kept-whole.md` on `claude/page-whole-background` from `claude/page-kept-whole`; a draft PR into it | 12-28 20:00 |
@@ -11052,6 +11054,23 @@ gives the reader: the first ask after a return without a dial in front of it (be
 owed).
 
 ### PAGE-WHOLE-RETURN-FIX-REVIEW (appended by PAGE-WHOLE-ANDROID-TRIAL, 2026-12-26)
+
+As §Reviews.
+
+### PAGE-WHOLE-IPHONE-RETURN-FIX (appended by PAGE-WHOLE-IPHONE-TRIAL, 2026-12-26)
+
+*Plan.* Found (*measured*, CI 51917097087 at `611e3e8e1`, `docs/app/evidence/page-whole-iphone.md` §Results, the
+return row): the iOS simulator suspends the app sent to Settings for 60 s; the relay's QUIC ended by its idle timeout
+("connection lost: timed out"), read only at the first ask after the return, so that ask painted at 691, 467 and 520 ms
+against 100 to 410 for the scrolls before. The relay is the library Android's shell uses. Decided: nothing new to
+design; PAGE-WHOLE-RETURN-FIX's change to the shared library is the fix for both systems. Simplest first: (1) merge
+`claude/page-whole-android` with that fix into `claude/page-whole-iphone` and change nothing of iOS's; (2) only if (1)
+leaves the ask behind a dial, what iOS's own return needs (`didBecomeActive` telling the relay, one C call), named and
+counted. *Checked by:* `page-whole-iphone.yml`'s return visit, parent and fix interleaved, 3 rounds each, the ask's
+time and the relay's log order (the session ended at the thaw, before the ask); the mutant is the fix's rule taken
+out. Behaviour on the simulator; an iPhone's time owed.
+
+### PAGE-WHOLE-IPHONE-RETURN-FIX-REVIEW (appended by PAGE-WHOLE-IPHONE-TRIAL, 2026-12-26)
 
 As §Reviews.
 
