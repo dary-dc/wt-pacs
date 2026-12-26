@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-26 (the app page rewritten by route on `claude/app-page-by-theory`, from `claude/app-studies-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-26 (the app page by route, from `claude/app-studies-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -23,8 +23,7 @@ their minors. Its review's fixes (12-26): the summary's computer clause, the car
   §5, §7 to §9; read, not run; PR 707. Two trials queued from it: the named buffer on iOS 27, and the app's paint under a transparent page.
 * **Each way judged** (2026-12-24): [`../app/evidence/routes-compared.md`](../app/evidence/routes-compared.md); read, not run;
   PR 707. The app's own memory and processor per way, on one emulator: a runner row queued.
-* **Computers** (2026-12-24): [`../app/evidence/app-on-computers.md`](../app/evidence/app-on-computers.md), seven ways;
-  theory from official pages; PR 831.
+* **Computers** (2026-12-24): [`app-on-computers.md`](../app/evidence/app-on-computers.md), seven ways; theory; PR 831.
 * **The native decision** (2026-12-24): [`../app/decision.md`](../app/decision.md), its §1 (what each change keeps), §3 (0-RTT
   at the open, "not now" provisional), §7 (what native removes and when); theory first; PR 823. `migrating-client.md`,
   `candidate-discovery.md` and `native-migration.md` corrected in step. What it owes on a phone is its §Owed.
@@ -102,7 +101,8 @@ their minors. Its review's fixes (12-26): the summary's computer clause, the car
   read; PR 889, its fix reviewed, no blocker.
 * **The product's features by route, our Rust holding the connection** (2026-12-25): [`../app/evidence/features-native-routes.md`](../app/evidence/features-native-routes.md);
   read; PR 888, fixed at `ddbddd48a`, its fix's review owed.
-* **The app routes' order** (2026-12-25): the page's earlier form, PR 944, gathered; replaced by the page by route.
+* **Our page in a Capacitor app** (2026-12-26): [`shell-capacitor.md`](../app/evidence/shell-capacitor.md), behaviour
+  only; viable on both systems as designed; PR 1022, review owed.
 
 ## Owed
 
