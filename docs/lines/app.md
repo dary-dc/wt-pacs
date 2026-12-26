@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-26 (the app page rewritten by route on `claude/app-page-by-theory`, from `claude/app-studies-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-26 (the app page rewritten by route; React Native with no web view read). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -72,8 +72,8 @@ their minors. Its review's fixes (12-26): the summary's computer clause, the car
   the loopback link; an iPhone for the socket reclaim.
 * **The page untouched, its bytes on our own connection** (2026-12-25): [`../app/evidence/page-through-our-proxy.md`](../app/evidence/page-through-our-proxy.md),
   the web view's proxy to `lab/page-relay`, the emulator and the iOS 26.5 simulator, behaviour only, workflow
-  `page-through-our-proxy`; PR 909. Reviewed: the server end's address and safety lines corrected in place
-  (no client authenticated; which address the server saw); its fix's review owed.
+  `page-through-our-proxy`; PR 909. Reviewed: the server end's address and safety lines corrected in place;
+  its fix's review owed.
 * **Every way to share or pass a frame, against the page's own transports** (2026-12-25):
   [`../app/evidence/link-share-or-pass.md`](../app/evidence/link-share-or-pass.md); read at Chromium 162.0.8239.0 and
   WebKit-7626.1.17.10.8, nothing run; Android's port ties the page's WebTransport (3 + D) above 64 KiB and costs one
@@ -102,7 +102,8 @@ their minors. Its review's fixes (12-26): the summary's computer clause, the car
   read; PR 889, its fix reviewed, no blocker.
 * **The product's features by route, our Rust holding the connection** (2026-12-25): [`../app/evidence/features-native-routes.md`](../app/evidence/features-native-routes.md);
   read; PR 888, fixed at `ddbddd48a`, its fix's review owed.
-* **The app routes' order** (2026-12-25): the page's earlier form, PR 944, gathered; replaced by the page by route.
+* **React Native with no web view** (2026-12-26): [`../app/evidence/react-native-runs-the-page.md`](../app/evidence/react-native-runs-the-page.md);
+  read, not run; `claude/react-native-runs-the-page`. Owed: its trial (queued).
 
 ## Owed
 
