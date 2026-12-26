@@ -71,7 +71,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   fours `bbr`'s drops (#850, #859). The unheld list (#856) lost to begun bytes, not as a message; the bounded one's
   trial (#891): refuted by r150 JUMP's bar (0.95, tie); wins BURST, SMALL; B's head start the rig's; owner's call ([§9](../design/evidence/list-with-a-bound.md)).
   Write-ahead (#904): rank, not buffer, by the requeue patch; pausing the owner's ([`write-ahead.md`](../transport/evidence/write-ahead.md)).
-  The bound's refill (#993): not needed below saturation ([refill](../transport/evidence/refill-when-busy.md)).
+  The bound's refill (#993): not needed below saturation on 2–40 ms; 1 ms past the host's edge, open ([refill](../transport/evidence/refill-when-busy.md)).
 * **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
   at 10 Mbit/s or 80 ms, so open for a design ([fill-cut-cost](../transport/evidence/fill-cut-cost.md)).
 * **T8** survival on a device (handover, screen lock, idle radio, long outage): a device trace by a pre-registered
