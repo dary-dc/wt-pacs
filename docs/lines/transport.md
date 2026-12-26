@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 12-26 (#891); 12-25 (#904, #826, #850, #856, #859); 12-23/24 (#750, #763, #779, #781, #812); 12-22 (#668, #624, #627, #673, #681; WebSocket fallback); the rest
+Last verified 12-26 (#891, #951); 12-25 (#904, #826, #850, #856, #859); 12-23/24 (#750, #763, #779, #781, #812); 12-22 (#668, #624, #627, #673, #681; WebSocket fallback); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave; git keeps them (`71550b59b`, `f09556301`, `7d564d6a4`; T7, decided: `9b067f95b`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, §The questions by number, which
 T1–T11 rest on) and [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md). Labels:
@@ -67,17 +67,18 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   [`../transport/evidence/rootless-publish.md`](../transport/evidence/rootless-publish.md)). Owed if wanted: where tap
   drops begin, 218 Mbit/s–0.8 Gbit/s.
 * **The messages** (12-24): a frame asked again is sent again; `end_session` out, `fill_ended` in (#763, #667); judged
-  by our metrics ([`../design/protocol-metrics.md`](../design/protocol-metrics.md), #826); one form, ranges; r150's
-  fours `bbr`'s drops (#850, #859). The unheld list (#856) lost to begun bytes, not as a message; the bounded one's
-  trial (#891): refuted by r150 JUMP's bar (0.95, tie); wins BURST, SMALL; B's head start the rig's; owner's call ([§9](../design/evidence/list-with-a-bound.md)).
+  by [`protocol-metrics.md`](../design/protocol-metrics.md) (#826); one form, ranges; r150's
+  fours `bbr`'s drops (#850, #859). The unheld list (#856) lost to begun bytes; the bounded one's
+  trial (#891): refuted by r150 JUMP's bar (0.95, tie); wins BURST, SMALL; owner's call ([§9](../design/evidence/list-with-a-bound.md)).
   Write-ahead (#904): rank, not buffer, by the requeue patch; pausing the owner's ([`write-ahead.md`](../transport/evidence/write-ahead.md)).
+  At every gesture (#951): run and fixed 12-26 ([§11](../design/evidence/list-every-gesture.md)); owed: §7 cell 3, the WebSocket set.
 * **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
   at 10 Mbit/s or 80 ms, so open for a design ([fill-cut-cost](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
 * **T8** survival on a device (handover, screen lock, idle radio, long outage): a device trace by a pre-registered
-  protocol. Studies: [connection-migration](../transport/evidence/connection-migration.md) §6, [migration-mechanics](../transport/evidence/migration-mechanics.md), [network-change](../transport/evidence/network-change.md),
-  [reconnect-0rtt](../transport/evidence/reconnect-0rtt.md), [network-change-ranking](../transport/evidence/network-change-ranking.md), [apple-network-change](../transport/evidence/apple-network-change.md),
-  emulator: [emulator-network-switch](../transport/evidence/emulator-network-switch.md), [http3-switch](../transport/evidence/http3-switch.md).
-  Owed: the handover cell on a phone; network-change.md §6's five measurements, the owner's; the cell's re-dial-over-move test case at 3 800, not 4 000.
+  protocol. Studies: [migration](../transport/evidence/connection-migration.md) §6, [mechanics](../transport/evidence/migration-mechanics.md), [network-change](../transport/evidence/network-change.md),
+  [reconnect-0rtt](../transport/evidence/reconnect-0rtt.md), [ranking](../transport/evidence/network-change-ranking.md), [Apple](../transport/evidence/apple-network-change.md),
+  emulator: [switch](../transport/evidence/emulator-network-switch.md), [http3-switch](../transport/evidence/http3-switch.md).
+  Owed: the handover cell on a phone; network-change.md §6's five measurements (the owner's); the re-dial-over-move case at 3 800, not 4 000.
 * **T9** WebKit: macOS 15's Safari stalls after 7 frames a session, waiting for stream credit (**measured** on two macOS
   runners, #607; [`../transport/evidence/safari-session.md`](../transport/evidence/safari-session.md)). Owed: the owner's
   call on macOS 15 (a recycle under 7 frames, or the WebSocket); iPhone: §Owed runs.
