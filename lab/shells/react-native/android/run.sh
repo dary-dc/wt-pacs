@@ -103,8 +103,8 @@ visit() {
     touch)
       local first back
       first=$(wait_for touch 120)
-      # One finger up the picture, about 28 slices (client/viewer/touch.js), a step the page must fetch.
-      adb shell input swipe 540 1500 540 900 800
+      # One finger down the picture from slice 1, about 28 slices on (client/viewer/touch.js): a step the page must fetch.
+      adb shell input swipe 540 900 540 1500 800
       sleep 3
       back=$(ask after)
       result=$(printf '{"first": %s, "after": %s}' "$first" "$back") ;;
