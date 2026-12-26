@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-26 15:38 UTC
-heartbeat: 2026-12-26 16:27 UTC
+heartbeat: 2026-12-26 16:47 UTC
 by: E5Maj1eL
 outputs: claude/stale-ack-rtt, 453d084cb, PR 998
 
@@ -17,3 +17,13 @@ outputs: claude/stale-ack-rtt, 453d084cb, PR 998
 2026-12-26 15:38 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. `patches/quinn-proto-0.11.19-held-ack-no-rtt.patch` (the set's fourth): no RTT sample in the Data space when the peer's reported ACK delay exceeds the current PTO, which already holds its max_ack_delay; one condition in `on_ack_received`, a departure from RFC 9002 §5.3's guidance, not a MUST (`docs/transport/evidence/held-ack-rtt.md` §1).
+Unit tests (server.rs, loopback): held ACK 219 ms unpatched vs 1.7 ms; late ACKs in the network still raise it (79 ms); three mutants each fail a test.
+Run 51970457378 (protocol pushed at 6e45426a6 before it), emulator, one NAT, unpatched (2c2fc1849) and patched servers interleaved by seed, 6 rounds a kind, fill:
+both: patched move − reconnect −59 ms (unpatched +370); move patched − unpatched −425 ms, 6 of 6; reconnect ties (−11 ms). 8 samples dropped, all 4.99–5.03 s.
+silent: the two rounds that moved, patched 2.8 and 3.8 s shorter (the unpatched estimate 1.5 s, 14.5 kB in 0.5 s); 2 samples dropped (11.95, 12.89 s). 7 of 24 tries failed on both servers by the idle timeout with no packet after the drop: QUIET-WIFI-SWITCH-CLIENT-REDIAL's defect, already its row; nothing new to do.
+No dropped sample was the path's in this rig; a peer whose own hold repeats above a PTO is not in it (for the review).
+Gate: the container's gate stops at its prerequisite (the transport WASM not built; no wasm-pack); server tests pass (196); CI's gate on PR 998 green at 453d084cb.
+Outputs: claude/stale-ack-rtt, PR 998 (draft into claude/release-v0); design.md's Decided row; docs/lines/transport.md.
+For the owner, in plain words: after an outage, the phone's first acknowledgement can be for data sent before it, and the network library took the outage as the network's delay and crawled. The fix ignores an acknowledgement the phone itself says it held longer than the retransmission timer. On the emulator the moving connection went from half a second slower than a fresh one to as fast after both networks dropped, and 3–4 s faster after a silent Wi-Fi. A review is next.
