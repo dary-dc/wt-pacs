@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-26 (gather 11: #915, #918, #946; #975); 2026-12-22 to 12-25 (#869, #737, #803, #843, #750, #779, #781, #668, #624, #627, #673, #681); the rest
+Last verified 2026-12-26 (#921; gather 11: #915, #918, #946; #975); 2026-12-22 to 12-25 (#869, #737, #803, #843, #750, #779, #781, #668, #624, #627, #673, #681); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
 71550b59b:docs/lines/transport.md`; 12-22: `f09556301`, then `7d564d6a4`; T7, decided: `9b067f95b`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -104,6 +104,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #403 | the transport arms, the stacks compared (`claude/transport-arms`, outside the release) | draft |
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3); the shape adopted 12-11 |
 | #975 | the controller and link studies: #941, #950, #955, #939, #935, #960, #962, #963, #964, #965 | draft |
+| #921 | a dial at a new network while the session is open (§6); recycle() gone | draft |
 
 ## Owed runs
 

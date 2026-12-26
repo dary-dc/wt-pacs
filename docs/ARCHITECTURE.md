@@ -511,7 +511,7 @@ leaving 10 in and 11 out; the 2026-12-06 table listed 12 + 12.
 | `kept` | the indices the cache holds | once the cache is open, before the first want |
 | `cached` | index, `ahead`, `kept`, `waitingPeak` | each frame written to the cache |
 | `uncached` | index | a kept frame whose read or decode failed: it goes to the wire |
-| `telemetry` | the session's counters (`link`), `arrivals`, `resumedAt` and `recycledAt` (epoch ms of each resume and recycle) | the answer to `telemetry` |
+| `telemetry` | the session's counters (`link`), `arrivals`, `resumedAt` (epoch ms of each resume) | the answer to `telemetry` |
 | `closed` | — : the consumer names the reason | the answer to `close` |
 
 Between the page and the view worker (`view.js`, `view-worker.js` `INTENTS` and `CALLS`): **intents**, posted and
@@ -725,8 +725,8 @@ to a frame it did not hold. A filled page keeps what it holds; a `/supplied` cer
   URL against its own script — unless the lab named `?wt=`, whose pair stays pinned.
 
 Nothing else moved: `tries`, `redialMs`, `dialMs` and the epoch are as §Re-dial and re-issue says. The cost is one
-same-origin GET per re-dial; the only re-dial a healthy session makes is a recycle, whose old session still delivers
-meanwhile. Not measured.
+same-origin GET per re-dial; the only re-dial a healthy session makes is at a change to a new network (*corrected 2026-12-26*: was "a recycle, whose old
+session still delivers meanwhile"; the recycle is gone, §Recycling before the stall). Not measured.
 
 **Each client.** The read is the downloader's, above the seam, so neither product client changed: both take the pair
 per `connect` and pin it on that dial alone, which [`CLIENTS.md`](CLIENTS.md) §The seam now requires as its fourth
@@ -1760,8 +1760,9 @@ no iPhone). Today's client survives it as a death: `stallMs` of silence, a re-di
 delivered on one, closed the old one once the new was ready and issued the records' remainder on it, as a resume
 does; the lab server's `--stall-after-bytes N` made the bug's shape (N media bytes a session, then nothing and no
 FIN). No page set the trigger, and safari-session.md shows a byte budget would not have prevented the stall it saw
-(a bound by frames). Both are gone, with their clauses and `recycle_cells.sh`; the swap itself, `recycle()`, stays
-for the lab's network-change arm `networkChange: "recycle"`, whose test `aRecycleAsksOnlyWhatIsOwed` (`downloader.test.mjs`)
+(a bound by frames). Both are gone, with their clauses and `recycle_cells.sh`; the swap itself, `recycle()`, stayed
+for the lab's network-change arm `networkChange: "recycle"` until that arm went on 2026-12-26 and `recycle()` with it
+([`redial-after-a-drop.md`](transport/evidence/redial-after-a-drop.md) §6; *corrected 2026-12-26*, was "stays"); its test `aRecycleAsksOnlyWhatIsOwed` (`downloader.test.mjs`)
 holds the two claims the removed clause made (the owed ask re-asked on the new session; with no ask owed, the new session
 asked for the remainder and nothing that arrived) (*corrected 2026-12-25*: its no-ask case added; before it, the test held
 the asks' half alone, and `recycle()`'s own fill dropped passed the suite). The code as it was: `git show 851d5130c:client/transport/downloader.js`. The readings below stand as measured.

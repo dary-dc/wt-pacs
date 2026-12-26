@@ -42,7 +42,7 @@ CHROME="${CHROME_PATH:-$(NODE_PATH="${NODE_PATH:-$(npm root -g)}" node -e "conso
 PIDS+=("$!")
 for _ in $(seq 1 50); do curl -fs "http://127.0.0.1:$DT/json/version" >/dev/null && curl -fs "http://127.0.0.1:$HTTP/wt/dev-transport.json" >/dev/null && break; sleep 0.2; done
 
-[[ $# -gt 0 ]] || set -- --arm off= --arm redial=change=redial --arm "failure=change=redial&follow=failure" \
+[[ $# -gt 0 ]] || set -- --arm built= --arm "failure=follow=failure" \
   --rounds 2 --fill 40 --pace 200 --switch wifi-off@3 --switch wifi-on@6
 python3 lab/session-survival/switches.py --simulate --port "$DT" --base "http://127.0.0.1:$HTTP" \
   --transport "$T/transport.json" --out "$OUT/rows.jsonl" --settle 1 "$@"

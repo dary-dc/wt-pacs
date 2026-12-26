@@ -108,7 +108,6 @@ async function runOne(variant) {
     // From the fill's issue, ms: what a cell needs to find the gap at each swap of session.
     frameAt: r.frames.map((f) => [f.i, Math.round((f.at - r.issuedAt) * 10) / 10]),
     resumedAtMs: (r.resumedAt ?? []).map((t) => Math.round(t - r.issuedAt)),
-    recycledAtMs: (r.recycledAt ?? []).map((t) => Math.round(t - r.issuedAt)),
     sha: r.sha ?? {},
     events: r.events ?? [],
     clock: r.clock ?? [],

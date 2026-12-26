@@ -369,7 +369,7 @@ path the browser saw fail are each `closed` with `null`; over the WebSocket the 
 refusals' 1 to 5). `silent` is any path gone dark: a change of network the browser announced nothing for, a NAT rebinding, a crashed
 server, Safari's stalled WebTransport. A `type`, `offline` or `back` just before a `closed` or `silent` names the likely cause; nothing
 proves it. A change of network with no event and no frame owed leaves no break until the next ask finds the session closed, or none at
-all if the session survived it. A re-dial the lab's `networkChange` asks for is not a break: the page heard the change.
+all if the session survived it. A re-dial at a change to a new network type is not a break: the page heard the change (*corrected 2026-12-25*: was the lab's `networkChange`, now every page's).
 Only the view's session is recorded: an optimal-quality series' exact series has a session of its own on the same path, which a drop
 ends too, so recording both would count one drop twice; the exact session's end alone (its own idle timeout) is not recorded. Checked on
 emulated drops and the other causes: [`breaks-by-cause.md`](../client/evidence/breaks-by-cause.md) (18 of 18 rounds right).

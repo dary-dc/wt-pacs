@@ -321,7 +321,7 @@ def main(argv=None):
     r.add_argument("--package", help="the browser under test, on a phone a channel of its own (com.chrome.beta)")
     r.add_argument("--out", required=True)
     r.add_argument("--rounds", type=int, default=4)
-    r.add_argument("--arms", default="built", help="comma-separated; an arm may add query flags: built&change=recycle")
+    r.add_argument("--arms", default="built", help="comma-separated; an arm may add query flags: built&follow=failure")
     r.add_argument("--seed", type=int)
     r.add_argument("--fill", type=int, default=60)
     r.add_argument("--pace", type=int, default=500, help="ms between asks; 0, one fill")

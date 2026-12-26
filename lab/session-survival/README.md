@@ -95,17 +95,15 @@ the downloader does.
 
 **Options, off unless asked** (lab keys, `client/transport/consumer.js` `LAB_KEYS`; the viewer passes neither):
 
-* `change=redial` — a `change` or `online` resumes the session at once instead of waiting for the stall, even
-  between asks with nothing owed (`offline` only watches); an idle re-dial that opens gives the re-dial budget back,
-  so every change dials, and five refused re-dials in a row still end it;
-  `change=recycle` — dials the replacement while the old session still delivers and swaps (make before break).
 * `follow=always` — reads the transport file before each re-dial, as the viewer does; `follow=failure` — re-dials
   with the pair in hand and reads the file only after a dial fails.
 
-Any other value of `change=` or `follow=` is refused by name: the page throws and records nothing.
+Any other value of `follow=` is refused by name: the page throws and records nothing. `change=redial|recycle` is gone
+(2026-12-26): every page dials at a `change` or `online` to a new network
+([`redial-after-a-drop.md`](../../docs/transport/evidence/redial-after-a-drop.md) §6), and the page ignores the key.
 
 `run.mjs --change` hands the worker a `change` at the cut (headless Chromium fires none for DevTools' emulated
-connection); `--query` passes the options. Each row was seen once in the cut cell on one host, 2026-12-21: off,
+connection); `--query` passes the options. Each row was seen once, with the options as they were then, in the cut cell on one host, 2026-12-21: off,
 `change=redial`, `change=recycle`, `follow=always`, and `change=redial&follow=failure` behind a 7 s blackout, where the
 first re-dial failed and the file was read before the next. Rows: `claude/work-ledger:docs/queue/NETWORK-CHANGE-SPLIT-TOOLS/headless/`; each
 seen again with the `close` row, 2026-12-21, same cell and host: `claude/work-ledger:docs/queue/NETWORK-CHANGE-SPLIT-TOOLS-FIX/headless/`.
@@ -136,8 +134,8 @@ python3 server/dev-server.py --port 8792 --transport ~/cell/transport.json &   #
 adb reverse tcp:8792 tcp:8792
 # $BROWSER, the browser under test: ../phone/README.md §Which browser DevTools reaches
 python3 lab/session-survival/switches.py --package $BROWSER --base http://localhost:8792 --transport ~/cell/transport.json \
-  --out rows.jsonl --net-log phone-net.jsonl --mobile-data-always-on 0 --arm off= --arm redial=change=redial \
-  --arm 'failure=change=redial&follow=failure' --rounds 8 --fill 64 --pace 937 \
+  --out rows.jsonl --net-log phone-net.jsonl --mobile-data-always-on 0 --arm built= \
+  --arm 'failure=follow=failure' --rounds 8 --fill 64 --pace 937 \
   --switch wifi-off@8 --switch wifi-on@20
 ```
 
@@ -157,7 +155,7 @@ server's certificate step rewrites `client/dev-transport.json`) and must be what
 **The dry run**, [`switches_dry.sh`](switches_dry.sh), runs the same driver on one host against desktop Chromium with
 `--simulate`: no adb, the tab opened over DevTools, and a switch posted to `observe.js` instead (`wifi-off` closes every
 open session and then fires `change`; `wifi-on` fires `change`). The order of close and `change` there is the driver's,
-not a phone's. Seen 2026-12-21 on one host: off, `change=redial` and `change=redial&follow=failure` paced, and off and
+not a phone's. Its arms are `built=` and `failure=follow=failure` (renamed 2026-12-26 with `change=` gone). Seen 2026-12-21 on one host, with the options as they were then: off, `change=redial` and `change=redial&follow=failure` paced, and off and
 `change=recycle` as a fill, each arm's rows present and ordered (rows:
 `claude/work-ledger:docs/queue/PHONE-SPLIT-DRIVER/dry/`). They time nothing (loopback, one host, desktop Chromium, no
 `navigator.connection.type`), and the fill there could end before its switch. Another page (the viewer, through

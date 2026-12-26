@@ -17,6 +17,5 @@ threads SIMPLIFY-NOW-REST
 --force-pool-reads LAB-FLAGS-OWNED
 WTPACS_READ_PATH LAB-FLAGS-OWNED
 decoderWorker client/README.md
-networkChange docs/lab-only-in-the-product.md§2
 refuseWebCodecs docs/lab-only-in-the-product.md§2
 transportFileOnFailure docs/lab-only-in-the-product.md§2

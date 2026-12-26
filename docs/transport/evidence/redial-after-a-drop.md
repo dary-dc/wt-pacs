@@ -280,6 +280,77 @@ return in `change=redial` (round 3) added 407 ms, against at most 62 ms in eithe
 one GitHub-hosted Linux runner's emulator, its networks switched by the harness, one WebView build; behaviour and order
 only, no time here is a phone's.
 
+## 6. The page dials at a change to a new network while its session is open (2026-12-25)
+
+*Pre-registered 2026-12-25 before the first counted run, by the row that made the change. Labels as above.*
+
+**Found** (*measured*, behaviour, the emulator's): `docs/app/evidence/native-gain-android.md` at `1f6ab321c`
+(`claude/native-gain-android`) §Results, run 51806019245, the page as shipped in the app shell probe's web view: in 3 of
+16 Wi-Fi losses the web view did not close the session; the page saw `change` to cellular 310–358 ms after the drop,
+dialled nothing, and waited for its own 3 s silence (fills, closed at 3101 and 3129 ms) or the web view's close at 1059 ms
+(the read). Its loss there: 216–3084 ms in a fill and 30–981 in a read, against 108–260 for every Rust arm.
+
+**The change.** `networkChanged()` (`client/transport/downloader.js`) dials when the connection's type moves to a type
+other than `none` (the test §5 and the lab's `redial` already used), for every page: an open session is closed and a new
+one dialled at once, owed asks asked again, idle or not, as the lab's `networkChange: "redial"` did. Where the browser
+reports no type (desktop Chromium) a `change` dials nothing, as shipped: it fires on a "change in effective downlink or rtt estimates"
+(the Network Information draft, quoted in [`network-change.md`](network-change.md) §7) and would close a live session; it still ends a refused dial's wait (§5). Removed: the
+`networkChange` option, its `"recycle"` arm with the `recycle()` it called (*corrected 2026-12-26*: was "the `recycle()` it called stays for `recycleAtBytes`"; that trigger was retired 2026-12-25, so nothing else called it) and the lab page's
+`change=`. Test (`downloader.test.mjs`, `aChangeToANetworkDialsWhileTheSessionIsOpen`, fake transport): a session open
+and silent, a `change` to cellular, the next dial within 50 ms and the owed ask landing on it; it fails on the dial
+dropped and on a dial only once the session is closed; the desktop case fails on an unknown type counted as a network.
+
+**Protocol.** That page's §2–§6 as written, the **page arm alone** (its `native_gain.py` at
+`claude/native-gain-android` `1f6ab321c`, pinned, its `ARMS` set to the page's): eight rounds of the read and the fill in
+`orders(8, 20261225)`'s order, the same emulator image, WebView snapshot, probe, server flags and series; the page,
+client and server this branch's (`claude/release-v0` `f238db911` and this change; the counted run's were `851d5130c`).
+Workflow `.github/workflows/page-dials-at-change.yml`; `ROUNDS: 1` the dry run (the tools' check, not counted), 8 counted.
+
+**Measures**, per loss, from the page's own events: whether the first dial after the drop comes at or before the first
+`change` to a type not `none` plus 100 ms (*on the dial*), or waits for the session's end (*kept*); `native_gain.py
+read`'s `loss_read`, `loss_fill`, `back`, `jump`; re-dials a try.
+
+**Predictions** (*theory*). (P1) 16 of 16 losses *on the dial*, 0 *kept*; refuted by one *kept* loss. (P2) No loss over
+1 s in either cycle (the counted run: 3 of 16, 0.98–3.08 s); refuted by one. (P3) At Wi-Fi's return the page now dials
+too (a `change` to Wi-Fi): two re-dials a read try instead of one, and `back` may grow past the counted −6–27 ms (§5's
+rerun: `change=redial` 6–407 ms at the return); recorded as this change's cost, not a refutation. The comparison with the
+counted rows is of behaviour (P1, re-dials); their times are another runner's and are quoted beside, never subtracted.
+
+P1 is read by [`on_dial.py`](redial-after-a-drop/on_dial.py) from `tries.jsonl`; on the counted run's rows it gives 3
+*kept* of 16 (rounds 0 and 1 of the fill, round 3 of the read), as that page found.
+
+*The dry run* (run 51846442734 at `969e91bcf`, `ROUNDS: 1`, the tools' check, not counted; rows in
+[`redial-after-a-drop/2026-12-25-page-dials-dry-1/`](redial-after-a-drop/2026-12-25-page-dials-dry-1/), the 16 MB
+logcat and the emulator's log left in the artifact): two tries, none void, both *on the dial*; the read re-dialled twice, once at the return.
+§6 unchanged.
+
+**Results** (*measured*, behaviour; run 51847474797 at `5815f9051`, §6 as pushed at `969e91bcf`, `ROUNDS: 8`; rows in
+[`redial-after-a-drop/2026-12-25-page-dials-counted-51847474797/`](redial-after-a-drop/2026-12-25-page-dials-counted-51847474797/),
+`on_dial.jsonl` and `read.jsonl` read from them). 16 tries, none void, cellular down before every drop, every page
+started on Wi-Fi; the fixtures are that page's §6 but for the client.
+
+| | this run (the change) | the counted run (as shipped, another runner) |
+| --- | --- | --- |
+| losses *on the dial* / *kept* | 16 / 0 | 13 / 3 |
+| the web view closed the session before the `change` | **16 of 16** (closed 182–352 ms, `change` 305–433) | 13 of 16 |
+| loss, fill | 219–403 ms | 216–3084 |
+| loss, read | 1–371 ms | 30–981 |
+| jump | 13–309 ms | 13–429 |
+| back | **18–229 ms**, over 100 in 5 of 8 | −6–27 |
+| re-dials a read try | 2 (one at the return) in 8 of 8 | 1 in 8 of 8 |
+
+**Verdict, with its scope.** P1 and P2 hold, but **not by the change**: in this run the web view closed the session
+before the page saw cellular in all 16 losses, so the page re-dialled on the close as shipped and the new dial at a
+`change` with the session open never acted at the loss. Whether a kept session (3 of 16 before) is now dialled at the
+change rests on the unit test alone (behaviour, fake transport); why none was kept here is **not explained** (one run
+each; the chance of 0 of 16 at a rate of 3 of 16 is about 4 %, *derived*). P3 holds: the page now dials at Wi-Fi's
+return, and on this emulator, whose cellular never goes, that adds a gap of 115–229 ms in 5 of 8 reads where the page
+as shipped kept riding cellular. On a phone with mobile data not kept, the session on cellular ends when the OS tears
+cellular down after Wi-Fi returns, and the page as shipped dials then (*theory*, not run): the change moves that gap to
+the moment the page sees Wi-Fi rather than adding one; which is the shorter wait is a phone's question. Scope: one
+GitHub-hosted runner's Android 36 emulator, WebView 162, its NAT for both networks, 593 KiB random frames, no loss or
+shaping; behaviour and order, no time here is a phone's.
+
 ## For the owner, in plain words
 
 We cut the network under the real viewer for 3 s and for 20 s while a reader kept stepping, and timed how long after the
@@ -305,6 +376,16 @@ second later. Now a phone reporting a new network ends that wait, so the next tr
 the Android emulator in the app's web view this cut the extra wait at a Wi-Fi loss from about 1.1 s to about 0.2 s in
 all three WebTransport versions; the HTTP/3 fill still wins, by about 0.2 s instead of 1.1 s. Measured on an emulator,
 not a phone: it shows the order of events, not a phone's times.
+
+*The dial at a change (2026-12-25, §6).* Sometimes the app's web view kept a connection open after Wi-Fi went, and the
+page sat waiting 1 to 3 s although it already knew mobile data was up. Now every page starts a new connection as soon as
+the phone reports a different kind of network, without waiting for the old one to be declared dead; the lab-only switch
+that did this on request is gone. A test shows it happening within 50 ms. On the emulator rerun the web view never kept
+a dead connection this time (16 of 16 closed it promptly, against 13 of 16 before), so the run could not show the fix at
+work, only that nothing got worse at the loss. It did show its price: when Wi-Fi comes back the page now moves to it at
+once, and that cost 0.1–0.2 s of extra gap in 5 of 8 reads on an emulator that never turns mobile data off. On your
+phone mobile data goes away after Wi-Fi returns and the old page would have to reconnect then anyway (theory); whether
+moving early or late is better is for a phone run.
 
 ## Fixtures and limits
 
