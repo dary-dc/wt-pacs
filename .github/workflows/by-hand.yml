@@ -60,6 +60,7 @@ jobs:
           set -euxo pipefail
           sudo systemctl stop nginx 2>/dev/null || true
           sudo apt-get purge -y -q 'nginx*' >/dev/null 2>&1 || true
+          sudo ss -Hltnp 'sport = :443' || true
           case "$NGINX" in
             distro) sudo apt-get update -q && sudo apt-get install -y -q nginx; SITES=/etc/nginx/sites-enabled ;;
             nginx.org)
@@ -96,6 +97,7 @@ jobs:
           printf 'server {\n  listen %s ssl;\n  server_name other.test;\n  ssl_certificate /etc/ssl/host/other.test.chain;\n  ssl_certificate_key /etc/ssl/host/other.test.key;\n  root /srv/other;\n}\n' "$LISTEN" \
             | sudo tee "$SITES/other.test.conf"
           sudo nginx -t
+          sudo ss -Hltnp 'sport = :443' || true
           if systemctl cat nginx >/dev/null 2>&1; then sudo systemctl restart nginx || { sleep 3; sudo systemctl restart nginx || { sudo journalctl -u nginx -n 30 --no-pager; exit 1; }; }; else sudo nginx; fi
           sudo install -d /opt/series && sudo cp -L "$GITHUB_WORKSPACE"/fixtures/us_cine_smoke/us_cine_smoke.* /opt/series/
           sudo install -d -m 0755 /etc/letsencrypt/renewal-hooks/deploy
@@ -106,7 +108,7 @@ jobs:
             printf '#!/bin/sh\nset -e\necho "$(date -u +%%T) $*" >> /tmp/program.log\nchattr -i "%s" "%s/zz-wt-pacs.conf" 2>/dev/null || true\ncase "$1" in\n  add) install -m 0644 "$2" "%s/zz-wt-pacs.conf"; chattr +i "%s/zz-wt-pacs.conf" ;;\n  remove) rm -f "%s/zz-wt-pacs.conf" ;;\nesac\nchattr +i "%s"\nnginx -t && nginx -s reload && sleep 2\n' \
               "$SITES" "$SITES" "$SITES" "$SITES" "$SITES" "$SITES" | sudo tee /usr/local/sbin/nginx-program
             sudo chmod 0755 /usr/local/sbin/nginx-program
-            sudo chattr -R +i /etc/nginx
+            sudo find /etc/nginx ! -type l -exec chattr +i {} +
             if sudo touch /etc/nginx/probe 2>/dev/null; then echo "chattr did not hold"; exit 1; fi
           fi
           if [ "${{ matrix.load }}" = true ]; then
@@ -155,8 +157,8 @@ jobs:
           # Every file of these trees with its size and time, every container, image, volume, socket and nginx process: step 1 must move none.
           cat > /tmp/read-only.sh <<'EOF'
           find /etc /srv /opt /var/lib /root /tmp /usr/local -xdev \( -path /var/lib/docker -o -path /var/lib/containerd -o -path /var/lib/systemd \
-            -o -name 'by-hand*' -o -name 'watch.log' -o -name 'w.?' -o -name 'read-only-*' -o -path '/tmp/snap*' -o -path /tmp/ca \) -prune \
-            -o -printf '%p %y %m %U %s %T@\n' 2>/dev/null | sort
+            -o -path /var/lib/waagent -o -name 'by-hand*' -o -name 'watch.log' -o -name 'w.?' -o -path /tmp/ca \) -prune \
+            -o -printf '%p %y %m %U %s %T@\n' 2>/dev/null | sort -T /var/tmp
           docker ps -a --format '{{.Names}} {{.Image}} {{.Status}}' | sort; docker images -q | sort; docker volume ls -q | sort; docker network ls -q | sort
           ss -Hlntu | sort; ps -o pid,lstart,args -C nginx | sort; nginx -T 2>/dev/null | sha256sum
           EOF
@@ -181,7 +183,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          [ -z "$OLD_PAGE" ] || curl -fsSL -o /tmp/by-hand-old-page.md "https://raw.githubusercontent.com/dary-dc/wt-pacs/$OLD_PAGE/deploy/BY-HAND.md"
+          [ -z "$OLD_PAGE" ] || curl -fsSL --retry 5 -o /tmp/by-hand-old-page.md "https://raw.githubusercontent.com/dary-dc/wt-pacs/$OLD_PAGE/deploy/BY-HAND.md"
           # $1 the page, $2 a tag; $3 first: its first block only, rest: all but the first, reversed: last to first.
           blocks() { python3 -I - "$@" <<'PY'
           import re, sys
@@ -264,9 +266,9 @@ jobs:
           finding() { printf '|| { echo "FINDING: %s" | tee -a /tmp/findings.txt; }\n' "$1"; }
           {
             settings "$OLD"; session deploy/BY-HAND.md
-            echo 'bash /tmp/read-only.sh > /tmp/read-only-before.txt'
+            echo 'bash /tmp/read-only.sh > /var/tmp/read-only-before.txt'
             phase read-only; blocks deploy/BY-HAND.md install first
-            echo 'bash /tmp/read-only.sh > /tmp/read-only-after.txt; diff /tmp/read-only-before.txt /tmp/read-only-after.txt; echo "step 1 changed nothing"'
+            echo 'bash /tmp/read-only.sh > /var/tmp/read-only-after.txt; diff /var/tmp/read-only-before.txt /var/tmp/read-only-after.txt; echo "step 1 changed nothing"'
             if [ -n "$OLD_PAGE" ]; then
               session /tmp/by-hand-old-page.md
               phase install; blocks /tmp/by-hand-old-page.md install
@@ -366,7 +368,7 @@ jobs:
         shell: bash
         run: |
           sleep 3; pkill -f /tmp/watch.sh || true
-          [ -z "$MANAGED" ] || sudo chattr -R -i /etc/nginx
+          [ -z "$MANAGED" ] || sudo find /etc/nginx ! -type l -exec chattr -i {} +
           sudo bash /tmp/snapshot.sh > /tmp/after.txt
           diff /tmp/before.txt /tmp/after.txt
           echo "the host is as found"
@@ -378,7 +380,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          [ -z "$MANAGED" ] || sudo chattr -R -i /etc/nginx
+          [ -z "$MANAGED" ] || sudo find /etc/nginx ! -type l -exec chattr -i {} +
           printf 'events {}\nhttp { server { listen 127.0.0.1:9999; http2 on; } }\n' > /tmp/h2-on.conf
           sudo nginx -t -c /tmp/h2-on.conf 2>&1 | tail -n2 || true
           if [ "$NGINX" != no-http2 ] && [ "$LISTEN" = 443 ]; then
@@ -403,7 +405,7 @@ jobs:
             /tmp/watch.log
             /tmp/before.txt
             /tmp/after.txt
-            /tmp/read-only-*.txt
+            /var/tmp/read-only-*.txt
             /tmp/program.log
             /tmp/handed/
             /tmp/findings.txt
