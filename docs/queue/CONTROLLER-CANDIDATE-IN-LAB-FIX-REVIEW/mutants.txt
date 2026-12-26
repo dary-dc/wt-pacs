@@ -1,0 +1,9 @@
+ceiling removed (cf33ad156's form) | caught | the_threshold_is_rfc_9406s 
+ceiling 17 ms | caught | the_threshold_is_rfc_9406s 
+ceiling 15 ms | caught | the_threshold_is_rfc_9406s 
+floor 5 ms | caught | the_threshold_is_rfc_9406s 
+floor 3 ms | caught | the_threshold_is_rfc_9406s 
+no floor | caught | the_threshold_is_rfc_9406s 
+divisor 7 | caught | a_loss_behind_a_queue_cuts_by_beta_cubic the_threshold_is_rfc_9406s 
+divisor 9 | caught | a_loss_that_met_no_queue_keeps_the_window a_new_round_resets_the_count past_two_percent_of_the_round_every_loss_cuts the_threshold_is_rfc_9406s 
+restored
