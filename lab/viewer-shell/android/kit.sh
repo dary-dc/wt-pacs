@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The phone's kit of docs/native/evidence/paint-under-page.md §The phone: one APK for arm64-v8a and x86_64, both arms in
-# it, the series in its assets, and SHA256SUMS beside it; android/phone.py runs it.
+# it, the series in its assets, phone.py that runs it, and SHA256SUMS of both.
 #   lab/viewer-shell/android/kit.sh SERIES.sbnd METADATA.json KIT   GRADLE= the gradle command; NDK= the Android NDK;
 #   BUILD_ARM64= and BUILD_X86_64= decode.sh's builds for each ABI
 set -euo pipefail
@@ -33,7 +33,8 @@ painter x86_64 x86_64-linux-android x86_64 "${BUILD_X86_64:?}"
 
 (cd "$HERE" && SITE="$SITE" JNI="$WORK/jni" $GRADLE assembleDebug)
 cp "$HERE/app/build/outputs/apk/debug/app-debug.apk" "$KIT/viewer-shell.apk"
-(cd "$KIT" && sha256sum viewer-shell.apk >SHA256SUMS)
+cp "$HERE/phone.py" "$KIT/phone.py"
+(cd "$KIT" && sha256sum viewer-shell.apk phone.py >SHA256SUMS)
 { echo "commit $(git -C "$ROOT" rev-parse HEAD)"; rustc --version; echo "NDK $(grep Pkg.Revision "$NDK/source.properties")"
   echo "series $(sha256sum "$SBND" | cut -d' ' -f1) $(basename "$SBND")"; unzip -l "$KIT/viewer-shell.apk" | grep -E 'lib/|series/'; } >"$KIT/build.txt"
 rm -rf "$WORK"

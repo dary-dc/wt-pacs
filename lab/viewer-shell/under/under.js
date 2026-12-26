@@ -1,6 +1,7 @@
 /**
  * The viewer's slice controls over a picture the app paints beneath the page: no frame enters it. `timed`: the phone's
- * own fingers step it, the controls hidden; with `arm=page` the page paints the app's samples itself.
+ * own fingers step it, the controls hidden and never written, so the picture is all a step presents; with `arm=page` the
+ * page paints the app's samples itself.
  * docs/native/evidence/paint-under-page.md
  */
 import { sliceSlider } from "/client/viewer/slider.js";
@@ -89,14 +90,14 @@ const paintOf = (asked) => ownPaint
 
 function show(i) {
   current = Math.max(0, Math.min(count - 1, i));
-  follow(current);
+  if (!loaded) follow(current);
   sent.show++;
   const asked = current;
   const at = performance.now();
   const reply = paintOf(asked).then((r) => {
     if (loaded) timeline.push([asked, at, performance.now(), r.painted, moved]);
     replies.push({ asked, ...r });
-    if (r.painted) numberEl.textContent = `${r.frame + 1} / ${count}`;
+    if (r.painted && !loaded) numberEl.textContent = `${r.frame + 1} / ${count}`;
   });
   pending.add(reply);
   reply.finally(() => pending.delete(reply));
