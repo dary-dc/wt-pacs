@@ -79,8 +79,8 @@ jobs:
           python3 lab/safari-session/macos_build.py
           cargo build -q --release --no-default-features -p series-server
           (cd lab && cargo build -q --release -p loopback-relay)
-      - name: The page's transports
-        run: bash client/transport/ts/build.sh --product
+      - name: The page's transports, app-session.js among them (--product builds only ts and ws)
+        run: bash client/transport/ts/build.sh
       - run: xcodebuild -version; xcrun --sdk iphonesimulator --show-sdk-version; xcrun simctl list runtimes
       - name: The visits, the key in the scheme link's query
         run: LINK=scheme ROUNDS=1 OPENSSL="$(brew --prefix openssl@3)/bin/openssl" OUT=out/ios lab/viewer-shell/ios/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json iOS-18-6 iOS-26-2
