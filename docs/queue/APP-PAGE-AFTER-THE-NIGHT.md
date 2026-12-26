@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 09:46 UTC
-heartbeat: 2026-12-26 09:48 UTC
+heartbeat: 2026-12-26 09:53 UTC
 by: J3evbXik
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Checked by: check_links.py, comment budget, line-doc size on a scratch merge ont
 
 ## Resume
 
+2026-12-26 09:53 UTC: Pushed claude/app-order-again aea8c6e05 (page-kept-whole n1-n4) and 7716ec4d5 (README with the table, m1-m7, line doc). Next: scratch merge onto claude/app-docs-gather, line-doc size step, gate as far as it runs, then ledger done.
 2026-12-26 09:48 UTC: Plan pushed; branch claude/app-order-again at fecec160c checked out; results of the night's rows read. Next: rewrite docs/app/README.md (m1-m7, the night's results by branch links, the table), n1-n4 on page-kept-whole.md, push to claude/app-order-again (PR 944).
 2026-12-26 09:46 UTC: claimed. Next: the brief.
 
