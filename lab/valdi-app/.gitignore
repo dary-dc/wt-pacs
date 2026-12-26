@@ -5,3 +5,4 @@ node_modules
 
 # The Rust core, built by the workflow
 modules/valdi_trial/prebuilt/
+modules/valdi_trial/src/store.js
