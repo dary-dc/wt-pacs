@@ -1,6 +1,11 @@
-/** The viewer's slice controls over a picture the app paints beneath the page: no frame enters it. docs/native/evidence/paint-under-page.md */
+/**
+ * The viewer's slice controls over a picture the app paints beneath the page: no frame enters it. `timed`: the phone's
+ * own fingers step it, the controls hidden; with `arm=page` the page paints the app's samples itself.
+ * docs/native/evidence/paint-under-page.md
+ */
 import { sliceSlider } from "/client/viewer/slider.js";
 import { touchOn } from "/client/viewer/touch.js";
+import { Painter } from "/client/paint/painter.js";
 
 /** Android's listener (`addWebMessageListener`) has no reply but its proxy's: the app answers in the order asked. */
 function replying(listener) {
@@ -13,18 +18,76 @@ const handler = window.webkit?.messageHandlers.under ?? replying(window.under);
 const view = document.getElementById("view");
 const numberEl = document.getElementById("number");
 const sliceEl = document.getElementById("slice");
+const query = new URLSearchParams(location.search);
 const { count } = await handler.postMessage({ state: true });
 let current = 0;
 const sent = { show: 0 };
 const replies = [];
 const pending = new Set();
+/** A timed visit's shows: the frame asked, and `performance.now()` when asked and when its paint was answered. */
+const timeline = [];
+
+/** The app's state once it holds every frame, its fill has failed, or the deadline has passed. */
+async function filled(deadline = performance.now() + 300_000) {
+  for (;;) {
+    const s = await handler.postMessage({ state: true });
+    if (s.held === s.count || (s.ended && s.ended !== "filled") || performance.now() > deadline) return s;
+    await new Promise((r) => setTimeout(r, 500));
+  }
+}
+
+const loaded = query.has("timed") ? await filled() : null;
+const ownPaint = query.get("arm") === "page" ? await pagePainter() : null;
+
+/** The app's decoded samples painted by the product's painter in this page, the app's picture taken away. */
+async function pagePainter() {
+  const metadata = await (await fetch("/series/metadata")).json();
+  const Buffer = crossOriginIsolated ? SharedArrayBuffer : ArrayBuffer;
+  const frames = [];
+  for (let i = 0; i < count; i++) {
+    const got = new Uint8Array(await (await fetch(`/frames/${i}`)).arrayBuffer());
+    const pixels = new Buffer(got.byteLength);
+    new Uint8Array(pixels).set(got);
+    frames.push({ pixels, width: metadata.width, height: metadata.height, bits: metadata.bitsStored, components: metadata.channels ?? 1,
+      signed: metadata.signed ?? false });
+  }
+  const canvas = document.getElementById("picture");
+  canvas.hidden = false;
+  const painter = new Painter(canvas);
+  const renderer = await painter.renderer;
+  await handler.postMessage({ under: false });
+  const display = displayOf(metadata, frames[0]);
+  return { paint: (i) => painter.paint(frames[i], display), renderer, shared: Buffer === SharedArrayBuffer };
+}
+
+/** As the app's painter opens a series (lab/app-painter `display`): the metadata's first window, else the frame's range. */
+function displayOf(m, f) {
+  const w = m.window ?? {};
+  let [center, width] = [w.center?.[0], w.width?.[0]];
+  if (center === undefined || width === undefined) {
+    const View = f.bits > 8 ? (f.signed ? Int16Array : Uint16Array) : f.signed ? Int8Array : Uint8Array;
+    let [lo, hi] = [Infinity, -Infinity];
+    for (const v of new View(f.pixels)) (lo = Math.min(lo, v)), (hi = Math.max(hi, v));
+    [center, width] = [(lo + hi) / 2, Math.abs(hi - lo) + 1];
+  }
+  return { photometric: m.photometric ?? (f.components === 3 ? "RGB" : "MONOCHROME2"), invert: false,
+    rescale: { slope: m.rescale?.slope ?? 1, intercept: m.rescale?.intercept ?? 0 },
+    voi: { center, width: Math.max(1, width), function: w.function ?? "LINEAR" },
+    view: { fit: true, zoom: 1, panX: 0, panY: 0, rotate: 0, flipH: false, flipV: false } };
+}
+
+const paintOf = (asked) => ownPaint
+  ? ownPaint.paint(asked).then(() => ({ frame: asked, painted: true }), (e) => ({ frame: asked, painted: false, reason: e.message }))
+  : handler.postMessage({ show: asked });
 
 function show(i) {
   current = Math.max(0, Math.min(count - 1, i));
   follow(current);
   sent.show++;
   const asked = current;
-  const reply = handler.postMessage({ show: asked }).then((r) => {
+  const at = performance.now();
+  const reply = paintOf(asked).then((r) => {
+    if (loaded) timeline.push([asked, at, performance.now(), r.painted]);
     replies.push({ asked, ...r });
     if (r.painted) numberEl.textContent = `${r.frame + 1} / ${count}`;
   });
@@ -44,15 +107,6 @@ touchOn(target, document.getElementById("finger"), {
   level: { from: () => null, to: () => {} }, pose: () => ({ zoom: 1, panX: 0, panY: 0 }), setPose: () => {},
 });
 show(0);
-
-/** The app's state once it holds every frame, its fill has failed, or the deadline has passed. */
-async function filled(deadline = performance.now() + 300_000) {
-  for (;;) {
-    const s = await handler.postMessage({ state: true });
-    if (s.held === s.count || (s.ended && s.ended !== "filled") || performance.now() > deadline) return s;
-    await new Promise((r) => setTimeout(r, 500));
-  }
-}
 
 async function settled() {
   while (pending.size) await Promise.all([...pending]);
@@ -114,4 +168,15 @@ if (new URLSearchParams(location.search).has("drive")) {
     const back = [await gesture("jump", () => jump(1))];
     return mark("return", { steps: back });
   };
+}
+
+if (loaded) {
+  document.body.classList.add("timed");
+  await settled();
+  await mark("ready", { loaded, renderer: ownPaint?.renderer ?? null, shared: ownPaint?.shared ?? null });
+  /** The phone's finger lifted: the visit's shows, for the app to write beside its touches. */
+  view.addEventListener("pointerup", async () => {
+    await new Promise((r) => setTimeout(r, 500));
+    await mark("timed", { timeline, timeOrigin: performance.timeOrigin });
+  });
 }
