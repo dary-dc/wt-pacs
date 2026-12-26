@@ -946,6 +946,7 @@ async function anExactEntryIsAskedBesideTheFill() {
   await asked;
   check(exact.decoding.map((m) => m.index).join() === "13" && !view.decoding.some((m) => m.index === 13), `entry 13 decodes on the exact decoder alone (${exact.decoding.map((m) => m.index)})`);
   check(w.fills.length === 1 && w.ends.length === 0 && w.asks.length === 1, `nothing of the fill is asked again (runs ${JSON.stringify(w.fills)}, asks ${w.asks})`);
+  for (const m of exact.decoding.splice(0)) exact.onmessage({ data: { kind: "done", index: m.index } });
 }
 await anExactEntryIsAskedBesideTheFill();
 
@@ -1765,6 +1766,7 @@ async function anExactFrameIsKeptAndReadAgain() {
   void onmessage({ data: { kind: "ask", index: 10 } });
   await tick(20);
   check(w.asks.join() === "10" && exact.decoding.length === 1 && exact.decoding[0].index === 10, `asked again it is read, not asked (asks ${w.asks}, decoding ${exact.decoding.map((m) => m.index)})`);
+  await answerAll(made);
 }
 if (built) await anExactFrameIsKeptAndReadAgain();
 
@@ -3125,5 +3127,53 @@ async function anExactFrameFailedThenACrashIsFailedOnce() {
 }
 await anExactFrameFailedThenACrashIsFailedOnce();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, frames owed through failing dials all arriving, a frame ending the re-dials' spacing, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, a run waiting on a dial issued once, the decoder pool, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, a landed frame not asked again, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the lab's stamps on the telemetry, none on a frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, the copy taken once decoded, a lost decoder's frames asked again, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, a cache that cannot open, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: dialled while the session is open, idle too, every idle change, a dead network's dials ending, sessions dying before a frame dialled apart, on online not offline, nothing on an unknown type, only on a new network, a network's arrival ending the wait after a refused dial, the transport file read after a failed dial and not waited on, the first dial's WebSocket URL and a re-dial keeping exact=, a lost exact ask asked again, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, a refused IndexedDB, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, without a connection type on online and a return, an estimate's not, a write woken by a failed run, an exact entry asked beside the fill, an exact frame kept and read again, a session's end heard once, an exact frame failed or crashed answered once and its kept copy dropped: ok");
+/** An exact frame on the wire when its decoder crashes is posted to the respawned decoder, not the terminated one. Mutant: `askExact` reads the decoder before its wire wait. */
+async function anExactFrameOnTheWireWhenItsDecoderCrashesReachesTheNewOne() {
+  const made = handDecoders();
+  const held = [];
+  await changeWorld("exact-crash-during-wire", { decoders: 1 }, async () => ({ ...alive(true), requestFrame: (i) => new Promise((r) => held.push(() => r({ frameIndex: i, bytes: new Uint8Array(4), timing: {} }))) }));
+  await onmessage({ data: { kind: "exact", from: 10, decoder: { codec: "htj2k" }, digests: ["0".repeat(16)] } });
+  const exact = made.at(-1);
+  void onmessage({ data: { kind: "ask", index: 10 } });
+  for (let n = 0; n < 50 && !held.length; n++) await waitMs(5);
+  exact.crash();
+  await settle();
+  held.shift()?.();
+  for (let n = 0; n < 50 && !made.some((d) => d !== exact && d.decoding.length); n++) await waitMs(5);
+  const live = made.filter((d) => !d.terminated && d.decoding.some((m) => m.index === 10));
+  check(held.length === 0 && live.length === 1, `the frame reaches a live decoder (${made.map((d) => `${d.terminated ? "dead" : "live"}:${d.decoding.map((m) => m.index)}`)})`);
+  for (const d of live) for (const m of d.decoding.splice(0)) d.onmessage({ data: { kind: "done", index: m.index } });
+  await onmessage({ data: { kind: "close" } });
+}
+await anExactFrameOnTheWireWhenItsDecoderCrashesReachesTheNewOne();
+
+/** An exact decoder that answers nothing for `decodeMs` is replaced and its frame answered. Mutant: `askExact` does not arm the deadline. */
+async function aHungExactDecoderIsReplaced() {
+  const made = handDecoders();
+  await changeWorld("exact-hang", { decoders: 1, survival: { stallMs: 60_000, redialMs: 1, decodeMs: 50 } }, async () => alive(true));
+  await onmessage({ data: { kind: "exact", from: 10, decoder: { codec: "htj2k" }, digests: ["0".repeat(16)] } });
+  const exact = made.at(-1);
+  await onmessage({ data: { kind: "ask", index: 10 } });
+  for (let n = 0; n < 50 && !exact.decoding.length; n++) await waitMs(5);
+  await waitMs(400);
+  check(posted.some((m) => m.kind === "failed" && m.index === 10) || exact.terminated, `a hung exact decoder is answered (terminated ${exact.terminated}, made ${made.length})`);
+  await onmessage({ data: { kind: "close" } });
+}
+await aHungExactDecoderIsReplaced();
+
+/** An exact frame asked of an exact decoder that never came up is failed, not posted to it. Mutant: no `d.lost` check after `await d.up`. */
+async function anExactDecoderThatNeverCameUpFailsItsFrames() {
+  const made = handDecoders();
+  await changeWorld("exact-never-up", { decoders: 1, survival: { stallMs: 60_000, redialMs: 1, decodeMs: 50 } }, async () => alive(true));
+  const sent = onmessage({ data: { kind: "exact", from: 10, decoder: { codec: "htj2k" }, digests: ["0".repeat(16)] } });
+  made.at(-1).crash();
+  await sent;
+  await onmessage({ data: { kind: "ask", index: 10 } });
+  await waitMs(400);
+  check(posted.some((m) => m.kind === "failed" && m.index === 10), `an exact decoder that never came up: frame 10 answered (made ${made.length})`);
+  await onmessage({ data: { kind: "close" } });
+}
+await anExactDecoderThatNeverCameUpFailsItsFrames();
+
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, frames owed through failing dials all arriving, a frame ending the re-dials' spacing, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, a run waiting on a dial issued once, the decoder pool, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, a landed frame not asked again, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the lab's stamps on the telemetry, none on a frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, the copy taken once decoded, a lost decoder's frames asked again, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, a cache that cannot open, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: dialled while the session is open, idle too, every idle change, a dead network's dials ending, sessions dying before a frame dialled apart, on online not offline, nothing on an unknown type, only on a new network, a network's arrival ending the wait after a refused dial, the transport file read after a failed dial and not waited on, the first dial's WebSocket URL and a re-dial keeping exact=, a lost exact ask asked again, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, a refused IndexedDB, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, without a connection type on online and a return, an estimate's not, a write woken by a failed run, an exact entry asked beside the fill, an exact frame kept and read again, a session's end heard once, an exact frame failed or crashed answered once and its kept copy dropped, a frame on the wire when its decoder crashes reaching the new one, a hung exact decoder replaced, one that never came up failing its frames: ok");
 process.exit(failed ? 1 : 0);

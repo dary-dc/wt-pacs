@@ -838,7 +838,8 @@ async function askExact(index) {
   stamps.wireMs = stamps.lastByte - stamps.ask;
   const d = exact.decoder;
   await d.up;
-  d.outstanding += 1;
+  if (d.lost) return void fail(index, `exact decoder ${d.id} never came up`);
+  if (++d.outstanding === 1) arm(d);
   exact.held.add(index);
   d.worker.postMessage({ kind: "decode", index, key: true, bytes, stamps }, [bytes.buffer]);
 }
