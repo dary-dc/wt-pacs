@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 07:05 UTC
-heartbeat: 2026-12-26 07:11 UTC
+heartbeat: 2026-12-26 07:13 UTC
 by: 2AS4SQ9s
-outputs: claude/release-gather-11, 26597eb66
+outputs: claude/release-gather-11, 26597eb66, draft PR 972
 
 ## Plan
 Decides: one merge at one yes for the batch. Each PR at the commit its last review named ready to merge (all equal their PR heads):
@@ -16,6 +16,7 @@ Steps: (1) claude/release-gather-11 from claude/release-v0 2c2fc1849; merge each
 
 ## Resume
 
+2026-12-26 07:13 UTC: 08:05 UTC: draft PR 972 at 26597eb66; local gate stops at the WASM prerequisite (no toolchain here), server cargo test green. Next: read CI run 51913797410 on PR 972, then line doc done, ledger.py done.
 2026-12-26 07:11 UTC: 07:50 UTC: all 11 merged on claude/release-gather-11 26597eb66 (pushed); out 916, 917, 924. Next: scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/RELEASE-GATHER-11/gate.log, then gh pr create --draft into claude/release-v0, read CI.
 2026-12-26 07:05 UTC: claimed. Next: the brief.
 
