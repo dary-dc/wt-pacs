@@ -4,6 +4,16 @@ heartbeat: 2026-12-26 18:00 UTC
 by: 46eiM48P
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: a packing of route A; `docs/app/evidence/shell-react-native.md` §6 is the build, corrected where the build contradicts it.
+1. Base: the plain shells of `claude/page-whole-iphone` (Android `lab/page-whole/android`, iOS `lab/page-whole/ios`, the in-app relay `lab/loopback-relay`), checked out by CI beside this branch, unchanged; RN 0.81.6 scaffold from `lab/rn-app` (built on CI 12-23).
+2. `lab/shells/react-native`: template app, one screen `OurPage` (a ViewManager on each system wrapping the plain shell's web view setup: Android WebView on the loopback page server, iOS WKWebView with the scheme handler); the relay started in `MainApplication.onCreate` / the app delegate; Android only also `react-native-webview` as a second arm.
+3. Workflow `.github/workflows/shell-react-native.yml`, push to this branch only, contents: read, pinned as gate.yml: series job, then android (plain, RN-own, RN-webview, interleaved seeded) and ios (plain, RN-own interleaved) running the plain shell's visits (fill, step, jump, cine, away and back; Android one network change), hashes vs server, painted vs decoded, the UDP socket's owner pid.
+4. Options simplest first: own component vs reaching into react-native-webview; the simpler one built, the other's obstacle shown in its source (iOS: RNCWebView.mm configuration).
+5. Checked by: the plain shell's verdict lines on each arm; a mutant (relay not started natively) must fail the socket-owner row.
+Results section on the page, line doc, draft PR 1006 updated.
+
 ## Resume
 
 2026-12-26 18:00 UTC: claimed. Next: the brief.
