@@ -19,7 +19,7 @@ env:
   RUST_VERSION: 1.97.0
 
 # old_page: the commit of the page a host was set up from at OLD, before the server kept the visit reports; this_page: OLD set up by this page.
-# listen: the host's own sites' listen and LISTEN. load: a busy loop half filling core 0 beside the server.
+# listen: the host's own sites' listen and LISTEN, on 127.0.0.1 since some runners hold 127.0.0.2:443. load: a busy loop half filling core 0 beside the server.
 # managed: nginx's files are immutable but to a stand-in for the program that manages them.
 jobs:
   by-hand:
@@ -27,14 +27,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { cell: this-page, runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 1, browser: true, this_page: true, old: 8c14ea0d58a7cd5011741e2a888addae8a9f1cb8 }
+          - { cell: this-page, runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 1, browser: true, this_page: true, old: 2c2fc1849e913fd43cccd9d917689e9c0d8fa766 }
           - { cell: distro, runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 1, browser: true }
           - { cell: nginx.org-arm64, runner: ubuntu-24.04-arm, nginx: nginx.org, cores: "--cpuset-cpus 2,3", visit_reports: 1 }
           - { cell: no-http2-1.28.0, runner: ubuntu-24.04, nginx: no-http2, source: "1.28.0 c6b5c6b086c0df9d3ca3ff5e084c1d0ef909e6038279c71c1c3e985f576ff76a", cores: "--cpus 2", visit_reports: 1, browser: true }
-          - { cell: no-reports, runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 0, this_page: true, old: 8c14ea0d58a7cd5011741e2a888addae8a9f1cb8 }
+          - { cell: no-reports, runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 0, this_page: true, old: 2c2fc1849e913fd43cccd9d917689e9c0d8fa766 }
           - { cell: no-http2-1.28.2-arm64, runner: ubuntu-24.04-arm, nginx: no-http2, source: "1.28.2 20e5e0f2c917acfb51120eec2fba9a4ba4e1e10fd28465067cc87a7d81a829a3", cores: "--cpuset-cpus 2,3", visit_reports: 1 }
           - { cell: from-f893d7743, runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 1, old: f893d77432e439190d79b935c7c9e20d022d752a, old_page: 6cd68d1ae7674e984fc62af84174ced9a58d272d }
-          - { cell: listen-http2-bbr, runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 1, browser: true, listen: "443 http2", flags: "--congestion bbr" }
+          - { cell: listen-http2-bbr, runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 1, browser: true, listen: "127.0.0.1:443 http2", flags: "--congestion bbr" }
           - { cell: one-core-loaded, runner: ubuntu-24.04, nginx: distro, cores: "--cpuset-cpus 0", visit_reports: 1, browser: true, load: true }
           - { cell: managed, runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 1, managed: true }
     runs-on: ${{ matrix.runner }}
@@ -46,7 +46,7 @@ jobs:
       VISIT_REPORTS: ${{ matrix.visit_reports }}
       OLD: ${{ matrix.old || '8d8f81d40729279b67418e8ee5c2dc67db143591' }}
       OLD_PAGE: ${{ (!matrix.this_page && (matrix.old_page || '58a49f94445bec1d4cded1449d6148f2e1f1d24b')) || '' }}
-      LISTEN: ${{ matrix.listen || '443' }}
+      LISTEN: ${{ matrix.listen || '127.0.0.1:443' }}
       SERVER_FLAGS: ${{ matrix.flags }}
       MANAGED: ${{ matrix.managed && '1' || '' }}
     steps:
@@ -275,6 +275,7 @@ jobs:
               phase certbot; blocks /tmp/by-hand-old-page.md certbot; echo renew
               echo 'send "https://$NAME/visit-report" 204'; echo "kept 0 1 $(finding 'OLD: nginx kept no report')"
               session deploy/BY-HAND.md
+              phase earlier; blocks deploy/BY-HAND.md earlier
               phase update; blocks deploy/BY-HAND.md update
               echo 'send "https://$NAME:4433/visit-report" 204'; echo "kept 1 1 $(finding 'update: not one report in the day file and visits.log as it was')"
               phase back; blocks deploy/BY-HAND.md back
@@ -383,8 +384,8 @@ jobs:
           [ -z "$MANAGED" ] || sudo find /etc/nginx ! -type l -exec chattr -i {} +
           printf 'events {}\nhttp { server { listen 127.0.0.1:9999; http2 on; } }\n' > /tmp/h2-on.conf
           sudo nginx -t -c /tmp/h2-on.conf 2>&1 | tail -n2 || true
-          if [ "$NGINX" != no-http2 ] && [ "$LISTEN" = 443 ]; then
-            printf 'server {\n  listen 443 ssl http2;\n  server_name legacy.test;\n  ssl_certificate /etc/ssl/host/viewer.test.chain;\n  ssl_certificate_key /etc/ssl/host/viewer.test.key;\n}\n' \
+          if [ "$NGINX" != no-http2 ] && [ "$LISTEN" = 127.0.0.1:443 ]; then
+            printf 'server {\n  listen 127.0.0.1:443 ssl http2;\n  server_name legacy.test;\n  ssl_certificate /etc/ssl/host/viewer.test.chain;\n  ssl_certificate_key /etc/ssl/host/viewer.test.key;\n}\n' \
               | sudo tee "$SITES/zz-legacy.conf" >/dev/null
             echo "other site before: $(curl -s -o /dev/null -w 'h%{http_version}' https://other.test/)"
             sudo nginx -t 2>&1 | tail -n2 && sudo nginx -s reload && sleep 2
