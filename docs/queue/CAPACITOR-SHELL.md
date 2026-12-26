@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 18:39 UTC
-heartbeat: 2026-12-26 19:30 UTC
+heartbeat: 2026-12-26 19:50 UTC
 by: X1B6pj3f
 outputs: claude/capacitor-shell 67cd3112d, PR 1022
 
 ## Resume
 
+2026-12-26 19:50 UTC: 2026-12-26 19:50 UTC: setup run 51997402003 at 67cd3112d: Android passed again, iOS building; next: read iOS, then the counted run (no [setup]), rows, results
 2026-12-26 19:30 UTC: 2026-12-26 19:30 UTC: setup run 51994865487 at b3716f3d2: Android every arm passed (Capacitor's own server included, prediction 2 refuted), mutant failed as named; iOS did not build (super in a closure). Fixed 67cd3112d [setup], run 51997402003 in flight; next: read it, then the counted run (no [setup]), rows, results
 2026-12-26 19:09 UTC: 2026-12-26 19:55 UTC: setup run 51992581053 stopped at the Capacitor CLI's Node floor (>=24); fixed b3716f3d2 [setup], run 51994865487 in flight; PR 1022; next: read it, fix, counted run, rows into lab/shells/capacitor/rows/, results
 2026-12-26 18:51 UTC: 2026-12-26 19:20 UTC: theory 39270ce81; app+workflow 11dc2329e [setup], run 51992581053 in flight; draft PR 1022 into claude/app-docs-gather (opened by gh api: gh pr is refused in this session); next: read the setup run, fix, counted run (no [setup]), rows into lab/shells/capacitor/rows/, results in shell-capacitor.md
