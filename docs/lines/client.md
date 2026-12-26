@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-25 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
+Last verified 2026-12-26 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
 `LINE-DOCS-CLIENT/map.md`, `CLIENT-TRIM/map.md` or `CLIENT-TRIM-FIX/map.md`. The product:
 [`ARCHITECTURE.md`](../ARCHITECTURE.md) §The product; [the design](../client/design.md) and its open questions; the findings: [`evidence/`](../client/evidence/).
 
@@ -25,16 +25,15 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 
 Outside `claude/release-v0`, waiting on the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
-12-24: the report's `memory` (schema 5): `claude/view-memory-report`.
 12-25, in gather 7: #805 (the lab's stamps in `telemetry`),
 #828 (Apple devices counted), #798 (schema 6, [`breaks-by-cause.md`](../client/evidence/breaks-by-cause.md)).
 12-25: early controls, slice kept (#862, in #873); a test's timer leak (#893).
 12-25, in gather 9: #872 (the ask-during-fill red was its wait,
 [evidence](../client/evidence/fill-stops-after-ask.md)), #827 (`linkOwed`); #839 reverted, open.
 12-25, in gather 10: #894 (uncalled code out), #895 (the owner's removals, `--hold-sessions` kept), #887 (the notice off Chromium, none in an app's web view).
+12-26: `claude/clean-ups-of-three` (painter at connect, `end_stream` out), PR owed.
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
-#684 (page messages trimmed, #751), gather 5.
 
 **Known, not carried by a row:**
 
@@ -122,6 +121,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
   (the exact frame on a dwell, recommended yes; r-m1: the owner's line to carry *T*d > 0.54 s);
   [`ask-model.md`](../client/evidence/ask-model.md) §7 (a protocol row only on the owner's yes).
 * **Telemetry**: does a kept *Don't send* win over `?telemetry=1`? (left as built)
+* **JS range pass**: kept, in use (the contract's package arm, two lab benches).
 * **MODES-ONE-WINDOW**: blocked for the owner after two fix rounds (O1 timed from frame 0 shown with
   the old offsets never reaches the keep part; `MODES-ONE-WINDOW-FIX-REVIEW.md` in the ledger).
 * **The device round** (to 2026-12-11: [`devices.md`](../devices.md), the ledger's PHONE-ROUND-* files, not
