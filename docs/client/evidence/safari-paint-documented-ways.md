@@ -210,4 +210,37 @@ No other departure is found.
 
 ## 4. Recommendation
 
-[after the surveys]
+**Ranked by what documents each as a way to show a worker's picture**: A and B (the standard, its example, MDN's
+"asynchronous display", WebKit's blog) above D (MDN's "synchronous display", by name, and the standard's
+`ImageBitmapRenderingContext`) above C (its parts documented — the `bitmaprenderer` context of an `OffscreenCanvas` since
+Safari 16.4 in MDN's data, "Expanded OffscreenCanvas support for bitmaprenderer" in Technology Preview 185 — but given
+nowhere as a way to show a frame) above G. E and F are documented ways to paint, not to show a worker's picture: they
+move the paint off the worker.
+
+**What the source refutes** (*theory*, `d953bbedb`; measured where cited): A (held, measured), B (the same commit; not
+measured — SAFARI-HOLD-WITHOUT-OUR-CODE's run is the test) and G (the same flush in kind; not measured). It refutes
+neither C nor D.
+
+**The most documented way the source does not refute is D, MDN's synchronous display**: `transferToImageBitmap()` in the
+worker, the bitmap posted to the page, `transferFromImageBitmap()` on a visible canvas element's `bitmaprenderer`. Not
+held on the runners (`where-safari-holds-the-asks.md` §10, §15, a stand-in). Its cost, by mechanism: one post a frame
+and one transfer on the page's thread, no copy.
+
+**PR 796's way is C, not D.** It makes the same two calls but puts the `bitmaprenderer` on the transferred canvas, in
+the worker, so the page's thread does nothing; MDN's text names "a (visible) canvas element", and no Apple, WebKit or
+MDN page gives C as a way to show a frame. In WebKit's source C and D take the same path (`transferToImageBuffer` with
+no flush; the placeholder's read of a `bitmaprenderer` returns its own buffer), so C is as safe from the held read as D
+by the source, and measured not held (§17 there, `bitmap-hand-off.md` §8) — but it is the less documented of the two.
+
+**What would refute it.**
+
+* SAFARI-HOLD-WITHOUT-OUR-CODE finding that the smallest page, or three.js's example, is **not** held on a transferred
+  canvas: then the fault is ours, A — the most documented way — is corrected and kept, and neither C nor D is needed.
+* A paint in its worker's animation frame (B) shown with no hold: then B, the standard's own example, wins over C and D.
+* A Safari Technology Preview at or after `f86dfb23a` where A is not held: WebKit fixed it, and C or D is kept only for
+  the Safari versions before it.
+* A run of C or D on Safari where the page's frame number moves and the canvas does not (bug 272327's "shows a frame
+  and then loses it"): then the hand-off is not shown either.
+
+**Whose faults.** No departure of ours from the standard is found that WebKit's source makes matter (§2). The hold is in
+WebKit's own read, which no record names (§1).
