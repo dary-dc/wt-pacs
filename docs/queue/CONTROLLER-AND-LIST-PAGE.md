@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 11:43 UTC
-heartbeat: 2026-12-26 11:44 UTC
+heartbeat: 2026-12-26 11:45 UTC
 by: JRivkuV2
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ pages' owner-decision lines. Check: every number traced to a reviewed file (a so
 
 ## Resume
 
+2026-12-26 11:45 UTC: 12:10: sources read (controllers, links, decision, release default, list rows). Next: write page.md under docs/queue/CONTROLLER-AND-LIST-PAGE/ and push
 2026-12-26 11:44 UTC: 11:55: plan pushed (74fb126f9); read controllers/links results. Next: list rows' results, then write docs/queue/CONTROLLER-AND-LIST-PAGE/page.md
 2026-12-26 11:43 UTC: claimed. Next: the brief.
 
