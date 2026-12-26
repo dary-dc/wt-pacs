@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 20:34 UTC
-heartbeat: 2026-12-26 21:06 UTC
+heartbeat: 2026-12-26 21:13 UTC
 by: We7fGLQA
 outputs: claude/list-jump-begin 8456fe2c0
 
 ## Resume
 
+2026-12-26 21:13 UTC: af3c87766: repair run, r150 done, r40 in progress. Next as before.
 2026-12-26 21:06 UTC: b709ce81c: repair run in progress (rows/jump-begin-repair.jsonl; /tmp/wt-queue/run2.sh: r150 8 rounds then r40 6). Next: §3 results (begin_line.py + jump_line.py --ratio LR/LR-before), line doc transport.md (at 12 281 B on the base: trim), gate, draft PR into claude/list-bounded.
 2026-12-26 21:01 UTC: 8456fe2c0: repair + test (mutated: fails with the continue restored) + §3 protocol pushed. Running r150 then r40: BASE=$PWD DIR=/tmp/sm FIXTURE=small-600x50000 RUNS=8|6 ARMS=LR-before,LR CELLS=SMALL LINKS=r150|r40 QUEUED=1 BEFORE_BIN=/tmp/series-server-before (release build at 09773e50f) OUT=lab/want-message/rows/jump-begin-repair.jsonl taskset -c 0-2 node lab/want-message/run.mjs. Next: §3 results, line doc, PR into claude/list-bounded.
 2026-12-26 20:58 UTC: bb2759c7a: §2 results pushed (predictions held). Next: repair in server.rs steps (uncommitted in work tree; else redo: the select's sleep arm continues, the ask arm falls through), test a_want_arriving_while_the_bound_holds_is_begun_at_once, mutate, §3 protocol, run LR-before (BEFORE_BIN=binary of 09773e50f) vs LR at r150 8 rounds, r40 6, rows jump-begin-repair.jsonl.
