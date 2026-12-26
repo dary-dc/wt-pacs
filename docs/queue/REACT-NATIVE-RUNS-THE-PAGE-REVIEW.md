@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 17:54 UTC
-heartbeat: 2026-12-26 17:54 UTC
+heartbeat: 2026-12-26 17:59 UTC
 by: GoAzUxg5
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Decided: a blind review of PR 1011 (`claude/react-native-runs-the-page` 00fd1fae
 
 ## Resume
 
+2026-12-26 17:59 UTC: §1 counts recomputed (all match); found: the worker runtime lacks performance.timeOrigin/URL/structuredClone (worklets 0.15 WorkletRuntimeDecorator.cpp), RN 0.89.1 ships Hermes V1 tag hermes-v260318099.0.9 (has withResolvers, no TextEncoder); next: libraries (webgpu, expo-gl, skia, polygen, nitro), §7 drawing, findings.md
 2026-12-26 17:54 UTC: claimed. Next: the brief.
 
 ## Result
