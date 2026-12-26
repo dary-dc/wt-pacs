@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 05:10 UTC
-heartbeat: 2026-12-26 06:37 UTC
+heartbeat: 2026-12-26 07:07 UTC
 by: USYqsSDd
 outputs: claude/reconnect-move-by-case 773c7936c, PR 968
 
@@ -22,6 +22,7 @@ Checked by: the harness's tests (each kind's step, the reader), a mutant each; t
 
 ## Resume
 
+2026-12-26 07:07 UTC: counted run 51906920666: port, back, both done; lost and silent running. Next: copy artifacts, read, §9.
 2026-12-26 06:37 UTC: counted run 51906920666 still running, all five kinds in their tries. Next: as above.
 2026-12-26 06:07 UTC: draft PR 968 into claude/reconnect-keeps-dead-wifi. Counted run 51906920666 running. Dry silent showed two defects to confirm: switch-client reconnect neither re-dials nor ends after its connection is lost with no network change (008-fill-reconnect), and the page fails frames after a 20 s silent Wi-Fi with mobile up. Next: wait, read, §9, fix rows.
 2026-12-26 06:06 UTC: counted run 51906920666 773c7936c 2026-12-26T06:06:05Z (all five kinds, 15 rounds; protocol and its amendments pushed before it, last at the commit before 773c7936c). Next: wait (gh api actions/runs/ID), copy each artifact to docs/native/evidence/reconnect-after-a-loss/by-case-ID-773c7936c/KIND/ as the dry ones, read, §9 results, a fix row for each defect (seen in the dry silent: reconnect in a fill failed once, the page failed), PR into claude/reconnect-keeps-dead-wifi.
