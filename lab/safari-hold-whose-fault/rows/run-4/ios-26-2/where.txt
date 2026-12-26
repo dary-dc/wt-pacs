@@ -1,0 +1,9 @@
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+Xcode 26.6
+Build version 17F113
+three.js r188 ef8cc6431ec0caea30aa9326dcf5d55d83f77391
+com.apple.CoreSimulator.SimRuntime.iOS-26-2 com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro 26.2
+com.apple.CoreSimulator.SimRuntime.iOS-26-4 com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro 26.4.1
+com.apple.CoreSimulator.SimRuntime.iOS-26-5 com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro 26.5

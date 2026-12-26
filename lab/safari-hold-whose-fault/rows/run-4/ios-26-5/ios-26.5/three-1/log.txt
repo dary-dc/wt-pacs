@@ -1,0 +1,400 @@
+2026-12-26 19:37:47.031 Df MobileSafari[6988:6573] [com.apple.UIKit:BackgroundTask] Ending task with identifier 2 and description: <_UIBackgroundTaskInfo: 0x104b30600>: taskID = 2, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0), _expireHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.031 Df MobileSafari[6988:6573] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x1037fad20> (used by background task with identifier 2: <_UIBackgroundTaskInfo: 0x104b30600>: taskID = 2, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0))
+2026-12-26 19:37:47.161 Df MobileSafari[6988:6576] [com.apple.mobilesafari:SuddenTerminationDisabler] Beginning new task assertion with reason: com.apple.SafariShared.WBSSiteMetadataImageCache
+2026-12-26 19:37:47.163 Df MobileSafari[6988:6576] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: com.apple.SafariShared.SuddenTerminationDisabler, expirationHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.166 Df MobileSafari[6988:6576] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x104b31780>: taskID = 3, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0).
+2026-12-26 19:37:47.166 Df MobileSafari[6988:6576] [com.apple.mobilesafari:SuddenTerminationDisabler] Did begin task assertion with reason com.apple.SafariShared.WBSSiteMetadataImageCache
+2026-12-26 19:37:47.168 Df MobileSafari[6988:657d] [com.apple.mobilesafari:SuddenTerminationDisabler] Beginning new task assertion with reason: com.apple.SafariShared.WBSSiteMetadataImageCache
+2026-12-26 19:37:47.168 Df MobileSafari[6988:657d] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: com.apple.SafariShared.SuddenTerminationDisabler, expirationHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.168 Df MobileSafari[6988:657d] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x104b31800>: taskID = 4, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0).
+2026-12-26 19:37:47.168 Df MobileSafari[6988:657d] [com.apple.mobilesafari:SuddenTerminationDisabler] Did begin task assertion with reason com.apple.SafariShared.WBSSiteMetadataImageCache
+2026-12-26 19:37:47.168 Df MobileSafari[6988:657d] [com.apple.mobilesafari:SuddenTerminationDisabler] Interrupting previous coalesced task assertion to be replaced with existing reasons: {(
+2026-12-26 19:37:47.168 Df MobileSafari[6988:657d] [com.apple.UIKit:BackgroundTask] Ending task with identifier 3 and description: <_UIBackgroundTaskInfo: 0x104b31780>: taskID = 3, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0), _expireHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.168 Df MobileSafari[6988:657d] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x1037fad20> (used by background task with identifier 3: <_UIBackgroundTaskInfo: 0x104b31780>: taskID = 3, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0))
+2026-12-26 19:37:47.168 Df MobileSafari[6988:657d] [com.apple.mobilesafari:SuddenTerminationDisabler] Ending task assertion with reason com.apple.SafariShared.WBSSiteMetadataImageCache
+2026-12-26 19:37:47.168 Df MobileSafari[6988:657d] [com.apple.mobilesafari:SuddenTerminationDisabler] Continuing background task assertion with reasons {(
+2026-12-26 19:37:47.188 Df MobileSafari[6988:6576] [com.apple.mobilesafari:SuddenTerminationDisabler] Ending task assertion with reason com.apple.SafariShared.WBSSiteMetadataImageCache
+2026-12-26 19:37:47.201 Df MobileSafari[6988:6576] [com.apple.mobilesafari:SuddenTerminationDisabler] Ending background task assertion
+2026-12-26 19:37:47.221 Df MobileSafari[6988:6576] [com.apple.UIKit:BackgroundTask] Ending task with identifier 4 and description: <_UIBackgroundTaskInfo: 0x104b31800>: taskID = 4, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0), _expireHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.222 Df MobileSafari[6988:6576] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x1037fad20> (used by background task with identifier 4: <_UIBackgroundTaskInfo: 0x104b31800>: taskID = 4, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0))
+2026-12-26 19:37:47.239 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Beginning new task assertion with reason: com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:47.239 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: com.apple.SafariShared.SuddenTerminationDisabler, expirationHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.239 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x104b2e900>: taskID = 5, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0).
+2026-12-26 19:37:47.239 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Did begin task assertion with reason com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:47.240 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Beginning new task assertion with reason: com.apple.WebBookmarks.WebBookmarkCollection
+2026-12-26 19:37:47.240 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: com.apple.SafariShared.SuddenTerminationDisabler, expirationHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.240 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x104b2e880>: taskID = 6, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0).
+2026-12-26 19:37:47.240 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Did begin task assertion with reason com.apple.WebBookmarks.WebBookmarkCollection
+2026-12-26 19:37:47.240 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Interrupting previous coalesced task assertion to be replaced with existing reasons: {(
+2026-12-26 19:37:47.241 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Ending task with identifier 5 and description: <_UIBackgroundTaskInfo: 0x104b2e900>: taskID = 5, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0), _expireHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.241 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x1037fad20> (used by background task with identifier 5: <_UIBackgroundTaskInfo: 0x104b2e900>: taskID = 5, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0))
+2026-12-26 19:37:47.255 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Ending task assertion with reason com.apple.WebBookmarks.WebBookmarkCollection
+2026-12-26 19:37:47.255 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Continuing background task assertion with reasons {(
+2026-12-26 19:37:47.255 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Ending task assertion with reason com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:47.255 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Ending background task assertion
+2026-12-26 19:37:47.255 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Ending task with identifier 6 and description: <_UIBackgroundTaskInfo: 0x104b2e880>: taskID = 6, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0), _expireHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.255 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x1037fad20> (used by background task with identifier 6: <_UIBackgroundTaskInfo: 0x104b2e880>: taskID = 6, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0))
+2026-12-26 19:37:47.258 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Beginning new task assertion with reason: com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:47.258 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: com.apple.SafariShared.SuddenTerminationDisabler, expirationHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.259 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x104b2e440>: taskID = 7, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0).
+2026-12-26 19:37:47.259 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Did begin task assertion with reason com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:47.263 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Ending task assertion with reason com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:47.263 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Ending background task assertion
+2026-12-26 19:37:47.263 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Ending task with identifier 7 and description: <_UIBackgroundTaskInfo: 0x104b2e440>: taskID = 7, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0), _expireHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.263 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x1037fad20> (used by background task with identifier 7: <_UIBackgroundTaskInfo: 0x104b2e440>: taskID = 7, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0))
+2026-12-26 19:37:47.264 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Beginning new task assertion with reason: com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:47.264 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: com.apple.SafariShared.SuddenTerminationDisabler, expirationHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.264 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x104b2d740>: taskID = 8, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0).
+2026-12-26 19:37:47.264 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Did begin task assertion with reason com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:47.277 Df MobileSafari[6988:6576] [com.apple.mobilesafari:SuddenTerminationDisabler] Ending task assertion with reason com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:47.277 Df MobileSafari[6988:6576] [com.apple.mobilesafari:SuddenTerminationDisabler] Ending background task assertion
+2026-12-26 19:37:47.283 Df MobileSafari[6988:6576] [com.apple.UIKit:BackgroundTask] Ending task with identifier 8 and description: <_UIBackgroundTaskInfo: 0x104b2d740>: taskID = 8, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0), _expireHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.283 Df MobileSafari[6988:6576] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x1037fad20> (used by background task with identifier 8: <_UIBackgroundTaskInfo: 0x104b2d740>: taskID = 8, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0))
+2026-12-26 19:37:47.284 Df MobileSafari[6988:6573] [com.apple.mobilesafari:SuddenTerminationDisabler] Beginning new task assertion with reason: com.apple.SafariCore.WBSSQLiteStatement
+2026-12-26 19:37:47.284 Df MobileSafari[6988:6573] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: com.apple.SafariShared.SuddenTerminationDisabler, expirationHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.285 Df MobileSafari[6988:6573] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x104b2d740>: taskID = 9, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0).
+2026-12-26 19:37:47.285 Df MobileSafari[6988:6573] [com.apple.mobilesafari:SuddenTerminationDisabler] Did begin task assertion with reason com.apple.SafariCore.WBSSQLiteStatement
+2026-12-26 19:37:47.285 Df MobileSafari[6988:6573] [com.apple.mobilesafari:SuddenTerminationDisabler] Beginning new task assertion with reason: com.apple.SafariShared.WBSOnDiskDataCache
+2026-12-26 19:37:47.286 Df MobileSafari[6988:6573] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: com.apple.SafariShared.SuddenTerminationDisabler, expirationHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.286 Df MobileSafari[6988:6573] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x104b2dac0>: taskID = 10, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0).
+2026-12-26 19:37:47.286 Df MobileSafari[6988:6573] [com.apple.mobilesafari:SuddenTerminationDisabler] Did begin task assertion with reason com.apple.SafariShared.WBSOnDiskDataCache
+2026-12-26 19:37:47.286 Df MobileSafari[6988:6573] [com.apple.mobilesafari:SuddenTerminationDisabler] Interrupting previous coalesced task assertion to be replaced with existing reasons: {(
+2026-12-26 19:37:47.288 Df MobileSafari[6988:6573] [com.apple.UIKit:BackgroundTask] Ending task with identifier 9 and description: <_UIBackgroundTaskInfo: 0x104b2d740>: taskID = 9, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0), _expireHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.288 Df MobileSafari[6988:6573] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x1037fad20> (used by background task with identifier 9: <_UIBackgroundTaskInfo: 0x104b2d740>: taskID = 9, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0))
+2026-12-26 19:37:47.288 Df MobileSafari[6988:6573] [com.apple.mobilesafari:SuddenTerminationDisabler] Ending task assertion with reason com.apple.SafariShared.WBSOnDiskDataCache
+2026-12-26 19:37:47.290 Df MobileSafari[6988:6573] [com.apple.mobilesafari:SuddenTerminationDisabler] Continuing background task assertion with reasons {(
+2026-12-26 19:37:47.307 Df MobileSafari[6988:657c] [com.apple.mobilesafari:SuddenTerminationDisabler] Beginning new task assertion with reason: com.apple.SafariShared.WBSOnDiskDataCache
+2026-12-26 19:37:47.307 Df MobileSafari[6988:657c] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: com.apple.SafariShared.SuddenTerminationDisabler, expirationHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.308 Df MobileSafari[6988:657c] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x104b400c0>: taskID = 11, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0).
+2026-12-26 19:37:47.308 Df MobileSafari[6988:657c] [com.apple.mobilesafari:SuddenTerminationDisabler] Did begin task assertion with reason com.apple.SafariShared.WBSOnDiskDataCache
+2026-12-26 19:37:47.308 Df MobileSafari[6988:657c] [com.apple.mobilesafari:SuddenTerminationDisabler] Interrupting previous coalesced task assertion to be replaced with existing reasons: {(
+2026-12-26 19:37:47.308 Df MobileSafari[6988:657c] [com.apple.UIKit:BackgroundTask] Ending task with identifier 10 and description: <_UIBackgroundTaskInfo: 0x104b2dac0>: taskID = 10, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0), _expireHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.309 Df MobileSafari[6988:657c] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x1037fad20> (used by background task with identifier 10: <_UIBackgroundTaskInfo: 0x104b2dac0>: taskID = 10, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0))
+2026-12-26 19:37:47.309 Df MobileSafari[6988:657c] [com.apple.mobilesafari:SuddenTerminationDisabler] Ending task assertion with reason com.apple.SafariShared.WBSOnDiskDataCache
+2026-12-26 19:37:47.309 Df MobileSafari[6988:657c] [com.apple.mobilesafari:SuddenTerminationDisabler] Continuing background task assertion with reasons {(
+2026-12-26 19:37:47.322 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Beginning new task assertion with reason: com.apple.WebBookmarks.WebBookmarkCollection
+2026-12-26 19:37:47.322 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: com.apple.SafariShared.SuddenTerminationDisabler, expirationHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.322 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x104b40080>: taskID = 12, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0).
+2026-12-26 19:37:47.322 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Did begin task assertion with reason com.apple.WebBookmarks.WebBookmarkCollection
+2026-12-26 19:37:47.322 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Interrupting previous coalesced task assertion to be replaced with existing reasons: {(
+2026-12-26 19:37:47.322 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Ending task with identifier 11 and description: <_UIBackgroundTaskInfo: 0x104b400c0>: taskID = 11, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0), _expireHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.323 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x1037fad20> (used by background task with identifier 11: <_UIBackgroundTaskInfo: 0x104b400c0>: taskID = 11, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0))
+2026-12-26 19:37:47.323 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Beginning new task assertion with reason: com.apple.WebBookmarks.WebBookmarkCollection
+2026-12-26 19:37:47.323 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: com.apple.SafariShared.SuddenTerminationDisabler, expirationHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.323 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x104b40100>: taskID = 13, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0).
+2026-12-26 19:37:47.323 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Did begin task assertion with reason com.apple.WebBookmarks.WebBookmarkCollection
+2026-12-26 19:37:47.323 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Interrupting previous coalesced task assertion to be replaced with existing reasons: {(
+2026-12-26 19:37:47.323 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Ending task with identifier 12 and description: <_UIBackgroundTaskInfo: 0x104b40080>: taskID = 12, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0), _expireHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.323 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x1037fad20> (used by background task with identifier 12: <_UIBackgroundTaskInfo: 0x104b40080>: taskID = 12, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0))
+2026-12-26 19:37:47.339 Df MobileSafari[6988:6576] [com.apple.mobilesafari:SuddenTerminationDisabler] Beginning new task assertion with reason: com.apple.SafariShared.WBSOnDiskDataCache
+2026-12-26 19:37:47.339 Df MobileSafari[6988:6576] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: com.apple.SafariShared.SuddenTerminationDisabler, expirationHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.340 Df MobileSafari[6988:6576] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x104b40400>: taskID = 14, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0).
+2026-12-26 19:37:47.340 Df MobileSafari[6988:6576] [com.apple.mobilesafari:SuddenTerminationDisabler] Did begin task assertion with reason com.apple.SafariShared.WBSOnDiskDataCache
+2026-12-26 19:37:47.341 Df MobileSafari[6988:6576] [com.apple.mobilesafari:SuddenTerminationDisabler] Interrupting previous coalesced task assertion to be replaced with existing reasons: {(
+2026-12-26 19:37:47.342 Df MobileSafari[6988:6576] [com.apple.UIKit:BackgroundTask] Ending task with identifier 13 and description: <_UIBackgroundTaskInfo: 0x104b40100>: taskID = 13, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0), _expireHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.342 Df MobileSafari[6988:6576] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x1037fad20> (used by background task with identifier 13: <_UIBackgroundTaskInfo: 0x104b40100>: taskID = 13, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0))
+2026-12-26 19:37:47.342 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Ending task assertion with reason com.apple.WebBookmarks.WebBookmarkCollection
+2026-12-26 19:37:47.342 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Continuing background task assertion with reasons {(
+2026-12-26 19:37:47.342 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Ending task assertion with reason com.apple.WebBookmarks.WebBookmarkCollection
+2026-12-26 19:37:47.342 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Continuing background task assertion with reasons {(
+2026-12-26 19:37:47.349 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Beginning new task assertion with reason: com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:47.349 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: com.apple.SafariShared.SuddenTerminationDisabler, expirationHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.349 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x104b40100>: taskID = 15, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0).
+2026-12-26 19:37:47.349 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Did begin task assertion with reason com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:47.349 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Interrupting previous coalesced task assertion to be replaced with existing reasons: {(
+2026-12-26 19:37:47.349 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Ending task with identifier 14 and description: <_UIBackgroundTaskInfo: 0x104b40400>: taskID = 14, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0), _expireHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.349 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x1037fad20> (used by background task with identifier 14: <_UIBackgroundTaskInfo: 0x104b40400>: taskID = 14, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0))
+2026-12-26 19:37:47.350 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Ending task assertion with reason com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:47.350 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Continuing background task assertion with reasons {(
+2026-12-26 19:37:47.350 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Beginning new task assertion with reason: com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:47.350 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: com.apple.SafariShared.SuddenTerminationDisabler, expirationHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.350 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x104b40400>: taskID = 16, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0).
+2026-12-26 19:37:47.350 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Did begin task assertion with reason com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:47.350 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Interrupting previous coalesced task assertion to be replaced with existing reasons: {(
+2026-12-26 19:37:47.350 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Ending task with identifier 15 and description: <_UIBackgroundTaskInfo: 0x104b40100>: taskID = 15, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0), _expireHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.350 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x1037fad20> (used by background task with identifier 15: <_UIBackgroundTaskInfo: 0x104b40100>: taskID = 15, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 0))
+2026-12-26 19:37:47.355 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Ending task assertion with reason com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:47.355 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Continuing background task assertion with reasons {(
+2026-12-26 19:37:47.359 Df MobileSafari[6988:6576] [com.apple.mobilesafari:SuddenTerminationDisabler] Ending task assertion with reason com.apple.SafariShared.WBSOnDiskDataCache
+2026-12-26 19:37:47.359 Df MobileSafari[6988:6576] [com.apple.mobilesafari:SuddenTerminationDisabler] Continuing background task assertion with reasons {(
+2026-12-26 19:37:47.503 Df MobileSafari[6988:6502] [com.apple.xpc:connection] [0x10559cb40] activating connection: mach=true listener=false peer=false name=com.apple.IOSurface.Remote
+2026-12-26 19:37:47.603 Df MobileSafari[6988:657d] [com.apple.mobilesafari:SuddenTerminationDisabler] Beginning new task assertion with reason: com.apple.SafariShared.WBSFormAutoFillCorrectionsSQLiteStore
+2026-12-26 19:37:47.691 Df MobileSafari[6988:657d] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: com.apple.SafariShared.SuddenTerminationDisabler, expirationHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.691 Df MobileSafari[6988:657d] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x104b42680>: taskID = 17, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 397 (elapsed = 0).
+2026-12-26 19:37:47.746 Df MobileSafari[6988:657d] [com.apple.mobilesafari:SuddenTerminationDisabler] Did begin task assertion with reason com.apple.SafariShared.WBSFormAutoFillCorrectionsSQLiteStore
+2026-12-26 19:37:47.746 Df MobileSafari[6988:657d] [com.apple.mobilesafari:SuddenTerminationDisabler] Interrupting previous coalesced task assertion to be replaced with existing reasons: {(
+2026-12-26 19:37:47.746 Df MobileSafari[6988:657d] [com.apple.UIKit:BackgroundTask] Ending task with identifier 16 and description: <_UIBackgroundTaskInfo: 0x104b40400>: taskID = 16, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 1), _expireHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.747 Df MobileSafari[6988:657d] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x1037fad20> (used by background task with identifier 16: <_UIBackgroundTaskInfo: 0x104b40400>: taskID = 16, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 396 (elapsed = 1))
+2026-12-26 19:37:47.752 Df MobileSafari[6988:657d] [com.apple.mobilesafari:SuddenTerminationDisabler] Ending task assertion with reason com.apple.SafariShared.WBSFormAutoFillCorrectionsSQLiteStore
+2026-12-26 19:37:47.753 Df MobileSafari[6988:657d] [com.apple.mobilesafari:SuddenTerminationDisabler] Continuing background task assertion with reasons {(
+2026-12-26 19:37:47.879 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Beginning new task assertion with reason: com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:47.879 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: com.apple.SafariShared.SuddenTerminationDisabler, expirationHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.880 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x135206c00>: taskID = 18, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 397 (elapsed = 0).
+2026-12-26 19:37:47.880 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Did begin task assertion with reason com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:47.880 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Interrupting previous coalesced task assertion to be replaced with existing reasons: {(
+2026-12-26 19:37:47.880 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Ending task with identifier 17 and description: <_UIBackgroundTaskInfo: 0x104b42680>: taskID = 17, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 397 (elapsed = 0), _expireHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:47.880 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x1037fad20> (used by background task with identifier 17: <_UIBackgroundTaskInfo: 0x104b42680>: taskID = 17, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 397 (elapsed = 0))
+2026-12-26 19:37:47.914 Df MobileSafari[6988:6578] [com.apple.mobilesafari:SuddenTerminationDisabler] Ending task assertion with reason com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:47.915 Df MobileSafari[6988:6578] [com.apple.mobilesafari:SuddenTerminationDisabler] Continuing background task assertion with reasons {(
+2026-12-26 19:37:48.528 Df MobileSafari[6988:6502] [com.apple.UIKit:KeyboardSceneDelegate] _inputViewsForResponder, needsIVPlaceholder: 0, needsIAVPlaceholder: 0, needsInputSetWithPlaceholder: 0
+2026-12-26 19:37:48.791 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Beginning new task assertion with reason: com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:48.791 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: com.apple.SafariShared.SuddenTerminationDisabler, expirationHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:48.792 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x13ee4d2c0>: taskID = 19, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 398 (elapsed = 0).
+2026-12-26 19:37:48.792 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Did begin task assertion with reason com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:48.792 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Interrupting previous coalesced task assertion to be replaced with existing reasons: {(
+2026-12-26 19:37:48.793 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Ending task with identifier 18 and description: <_UIBackgroundTaskInfo: 0x135206c00>: taskID = 18, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 397 (elapsed = 1), _expireHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:48.793 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x1037fad20> (used by background task with identifier 18: <_UIBackgroundTaskInfo: 0x135206c00>: taskID = 18, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 397 (elapsed = 1))
+2026-12-26 19:37:48.793 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Beginning new task assertion with reason: com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:48.793 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: com.apple.SafariShared.SuddenTerminationDisabler, expirationHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:48.794 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x13ee4d300>: taskID = 20, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 398 (elapsed = 0).
+2026-12-26 19:37:48.794 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Did begin task assertion with reason com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:48.794 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Interrupting previous coalesced task assertion to be replaced with existing reasons: {(
+2026-12-26 19:37:48.794 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Ending task with identifier 19 and description: <_UIBackgroundTaskInfo: 0x13ee4d2c0>: taskID = 19, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 398 (elapsed = 0), _expireHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:48.795 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x1037fad20> (used by background task with identifier 19: <_UIBackgroundTaskInfo: 0x13ee4d2c0>: taskID = 19, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 398 (elapsed = 0))
+2026-12-26 19:37:48.803 Df MobileSafari[6988:6576] [com.apple.mobilesafari:SuddenTerminationDisabler] Ending task assertion with reason com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:48.804 Df MobileSafari[6988:6576] [com.apple.mobilesafari:SuddenTerminationDisabler] Continuing background task assertion with reasons {(
+2026-12-26 19:37:48.808 Df MobileSafari[6988:6576] [com.apple.mobilesafari:SuddenTerminationDisabler] Ending task assertion with reason com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:48.808 Df MobileSafari[6988:6576] [com.apple.mobilesafari:SuddenTerminationDisabler] Continuing background task assertion with reasons {(
+2026-12-26 19:37:48.910 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Beginning new task assertion with reason: com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:48.910 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: com.apple.SafariShared.SuddenTerminationDisabler, expirationHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:48.911 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x13ee4f7c0>: taskID = 21, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 398 (elapsed = 0).
+2026-12-26 19:37:48.911 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Did begin task assertion with reason com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:48.911 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Interrupting previous coalesced task assertion to be replaced with existing reasons: {(
+2026-12-26 19:37:48.911 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Ending task with identifier 20 and description: <_UIBackgroundTaskInfo: 0x13ee4d300>: taskID = 20, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 398 (elapsed = 0), _expireHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:48.912 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x1037fad20> (used by background task with identifier 20: <_UIBackgroundTaskInfo: 0x13ee4d300>: taskID = 20, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 398 (elapsed = 0))
+2026-12-26 19:37:48.912 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Beginning new task assertion with reason: com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:48.912 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: com.apple.SafariShared.SuddenTerminationDisabler, expirationHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:48.912 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x13ee4d300>: taskID = 22, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 398 (elapsed = 0).
+2026-12-26 19:37:48.912 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Did begin task assertion with reason com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:48.913 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Interrupting previous coalesced task assertion to be replaced with existing reasons: {(
+2026-12-26 19:37:48.913 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Ending task with identifier 21 and description: <_UIBackgroundTaskInfo: 0x13ee4f7c0>: taskID = 21, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 398 (elapsed = 0), _expireHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:48.913 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x1037fad20> (used by background task with identifier 21: <_UIBackgroundTaskInfo: 0x13ee4f7c0>: taskID = 21, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 398 (elapsed = 0))
+2026-12-26 19:37:48.999 Df MobileSafari[6988:6502] [com.apple.UIKit:KeyboardSceneDelegate] _inputViewsForResponder, needsIVPlaceholder: 0, needsIAVPlaceholder: 0, needsInputSetWithPlaceholder: 0
+2026-12-26 19:37:49.191 Df MobileSafari[6988:6573] [com.apple.mobilesafari:SuddenTerminationDisabler] Ending task assertion with reason com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:49.192 Df MobileSafari[6988:6573] [com.apple.mobilesafari:SuddenTerminationDisabler] Continuing background task assertion with reasons {(
+2026-12-26 19:37:49.271 Df MobileSafari[6988:6573] [com.apple.mobilesafari:SuddenTerminationDisabler] Ending task assertion with reason com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:49.271 Df MobileSafari[6988:6573] [com.apple.mobilesafari:SuddenTerminationDisabler] Continuing background task assertion with reasons {(
+2026-12-26 19:37:49.568 Df com.apple.WebKit.GPU[7086:65f0] (WebKit) 0x1f3ee7e98 - GPUProcess::GPUProcess:
+2026-12-26 19:37:49.789 Df MobileSafari[6988:6502] [com.apple.WebKit:Process] 0x1111281e0 - GPUProcessProxy::didFinishLaunching:
+2026-12-26 19:37:49.790 Df MobileSafari[6988:6502] [com.apple.WebKit:Process] 0x1111281e0 - GPUProcessProxy::connectionWillOpen:
+2026-12-26 19:37:49.821 Df com.apple.WebKit.GPU[7086:65f0] [com.apple.WebKit:Process] 0x1f3ee7e98 - GPUProcess::initializeGPUProcess:
+2026-12-26 19:37:50.050 Df MobileSafari[6988:6578] [com.apple.WebKit:ProcessSuspension] 0x111164240 - ProcessAssertion::acquireSync Trying to take RBS assertion 'GPUProcess Foreground Assertion' for process with PID=7086
+2026-12-26 19:37:50.329 Df com.apple.WebKit.Networking[7085:65ed] [com.apple.WebKit:Network] 0x11105c4b0 - PreconnectTask::start() timeout=10
+2026-12-26 19:37:50.329 Df com.apple.WebKit.Networking[7085:65ed] [com.apple.network:url] Task <03BE5B2D-9A51-4B27-8614-88D8F8433186>.<1> resuming, timeouts(60.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 19:37:51.383 Df MobileSafari[6988:6610] [com.apple.mobilesafari:SuddenTerminationDisabler] Beginning new task assertion with reason: com.apple.WebBookmarks.WebBookmarkCollection
+2026-12-26 19:37:51.383 Df MobileSafari[6988:6610] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: com.apple.SafariShared.SuddenTerminationDisabler, expirationHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:51.420 Df MobileSafari[6988:6617] [com.apple.WebKit:Process] WebContent[7061] GPUProcessConnection::create - 0x1110fb480
+2026-12-26 19:37:51.440 Df MobileSafari[6988:6502] [com.apple.WebKit:ProcessSuspension] 0x1111281e0 - GPUProcessProxy is taking a background assertion because a web process is requesting a connection
+2026-12-26 19:37:51.443 Df com.apple.WebKit.GPU[7086:65f0] [com.apple.WebKit:Process] 0x1f3ee7e98 - GPUProcess::createGPUConnectionToWebProcess: processIdentifier=3
+2026-12-26 19:37:51.505 Df MobileSafari[6988:6502] [com.apple.WebKit:Process] 0x1110d80c0 - [PID=7061] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=1, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=0)
+2026-12-26 19:37:51.551 Df MobileSafari[6988:6502] [com.apple.WebKit:Process] 0x1111281e0 - GPUProcessProxy::didCreateContextForVisibilityPropagation: webPageProxyID: 29, pagePID: 30, contextID: 3
+2026-12-26 19:37:51.558 Df com.apple.WebKit.GPU[7086:6643] [com.apple.xpc:connection] [0x110a38000] activating connection: mach=true listener=false peer=false name=com.apple.IOSurface.Remote
+2026-12-26 19:37:51.570 Df MobileSafari[6988:6617] [com.apple.WebKit:Process] WebContent[7061] 0x1110fb480 - GPUProcessConnection::didInitialize
+2026-12-26 19:37:51.589 Df com.apple.WebKit.Networking[7085:65ed] [com.apple.WebKit:Network] 0x113080000 - [pageProxyID=29, webPageID=30, frameID=8589934593, resourceID=20, isMainResource=1, destination=3, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=60.000000)
+2026-12-26 19:37:51.590 Df com.apple.WebKit.Networking[7085:65ed] [com.apple.network:url] Task <03BE5B2D-9A51-4B27-8614-88D8F8433186>.<2> resuming, timeouts(60.0, 604800.0), qos(0x19), activity(84B32B91-97E7-480E-8F26-74B79F68A457)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 19:37:51.897 Df MobileSafari[6988:6610] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x162802680>: taskID = 25, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 401 (elapsed = 0).
+2026-12-26 19:37:51.897 Df MobileSafari[6988:6610] [com.apple.mobilesafari:SuddenTerminationDisabler] Did begin task assertion with reason com.apple.WebBookmarks.WebBookmarkCollection
+2026-12-26 19:37:51.897 Df MobileSafari[6988:6610] [com.apple.mobilesafari:SuddenTerminationDisabler] Interrupting previous coalesced task assertion to be replaced with existing reasons: {(
+2026-12-26 19:37:51.897 Df MobileSafari[6988:6610] [com.apple.UIKit:BackgroundTask] Ending task with identifier 22 and description: <_UIBackgroundTaskInfo: 0x13ee4d300>: taskID = 22, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 398 (elapsed = 3), _expireHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:51.897 Df MobileSafari[6988:6610] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x1037fad20> (used by background task with identifier 22: <_UIBackgroundTaskInfo: 0x13ee4d300>: taskID = 22, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 398 (elapsed = 3))
+2026-12-26 19:37:51.897 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Beginning new task assertion with reason: com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:51.897 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: com.apple.SafariShared.SuddenTerminationDisabler, expirationHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:51.898 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x13ee4d300>: taskID = 26, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 401 (elapsed = 0).
+2026-12-26 19:37:51.898 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Did begin task assertion with reason com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:51.898 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Interrupting previous coalesced task assertion to be replaced with existing reasons: {(
+2026-12-26 19:37:51.898 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Ending task with identifier 25 and description: <_UIBackgroundTaskInfo: 0x162802680>: taskID = 25, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 401 (elapsed = 0), _expireHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:51.898 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x1037fad20> (used by background task with identifier 25: <_UIBackgroundTaskInfo: 0x162802680>: taskID = 25, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 401 (elapsed = 0))
+2026-12-26 19:37:51.898 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Beginning new task assertion with reason: com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:51.898 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: com.apple.SafariShared.SuddenTerminationDisabler, expirationHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:51.898 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x13ee4f240>: taskID = 27, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 401 (elapsed = 0).
+2026-12-26 19:37:51.898 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Did begin task assertion with reason com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:51.898 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Interrupting previous coalesced task assertion to be replaced with existing reasons: {(
+2026-12-26 19:37:51.898 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Ending task with identifier 26 and description: <_UIBackgroundTaskInfo: 0x13ee4d300>: taskID = 26, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 401 (elapsed = 0), _expireHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:51.898 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x1037fad20> (used by background task with identifier 26: <_UIBackgroundTaskInfo: 0x13ee4d300>: taskID = 26, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 401 (elapsed = 0))
+2026-12-26 19:37:51.899 Df MobileSafari[6988:6577] [com.apple.mobilesafari:SuddenTerminationDisabler] Ending task assertion with reason com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:51.899 Df MobileSafari[6988:6577] [com.apple.mobilesafari:SuddenTerminationDisabler] Continuing background task assertion with reasons {(
+2026-12-26 19:37:51.900 Df MobileSafari[6988:6577] [com.apple.mobilesafari:SuddenTerminationDisabler] Ending task assertion with reason com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:51.900 Df MobileSafari[6988:6577] [com.apple.mobilesafari:SuddenTerminationDisabler] Continuing background task assertion with reasons {(
+2026-12-26 19:37:51.909 Df com.apple.WebKit.Networking[7085:65ed] [com.apple.WebKit:Network] 0x113081e00 - [pageProxyID=29, webPageID=30, frameID=8589934593, resourceID=25, isMainResource=0, destination=19, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-26 19:37:51.909 Df com.apple.WebKit.Networking[7085:65ed] [com.apple.network:url] Task <03BE5B2D-9A51-4B27-8614-88D8F8433186>.<3> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(113C5492-E609-4949-8408-CC6B1830AFD0)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 19:37:52.083 E  com.apple.WebKit.Networking[7085:65f2] [com.apple.WebKit:PrivateClickMeasurement] 0x1111100c0 - DatabaseUtilities::setBusyTimeout failed, error message: not an error
+2026-12-26 19:37:52.097 Df com.apple.WebKit.Networking[7085:65ed] [com.apple.WebKit:Network] 0x113083c00 - [pageProxyID=29, webPageID=30, frameID=8589934593, resourceID=26, isMainResource=0, destination=15, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-26 19:37:52.097 Df com.apple.WebKit.Networking[7085:65ed] [com.apple.network:url] Task <03BE5B2D-9A51-4B27-8614-88D8F8433186>.<4> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(6565ACDE-23D6-46E7-BD0A-924BA1DD691F)
+2026-12-26 19:37:52.106 Df com.apple.WebKit.Networking[7085:65ed] [com.apple.WebKit:Network] 0x113085a00 - [pageProxyID=29, webPageID=30, frameID=8589934593, resourceID=27, isMainResource=0, destination=15, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-26 19:37:52.107 Df com.apple.WebKit.Networking[7085:65ed] [com.apple.network:url] Task <03BE5B2D-9A51-4B27-8614-88D8F8433186>.<5> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(2B8685BF-637E-489E-A5EE-FFC4E97E3031)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 19:37:52.244 Df com.apple.WebKit.Networking[7085:65ed] [com.apple.WebKit:Network] 0x113087800 - [pageProxyID=29, webPageID=30, frameID=8589934593, resourceID=28, isMainResource=0, destination=15, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-26 19:37:52.245 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Beginning new task assertion with reason: com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:52.245 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: com.apple.SafariShared.SuddenTerminationDisabler, expirationHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:52.245 Df com.apple.WebKit.Networking[7085:65ed] [com.apple.network:url] Task <03BE5B2D-9A51-4B27-8614-88D8F8433186>.<6> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+2026-12-26 19:37:52.245 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x13ee583c0>: taskID = 28, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 401 (elapsed = 0).
+2026-12-26 19:37:52.245 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Did begin task assertion with reason com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:52.246 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Interrupting previous coalesced task assertion to be replaced with existing reasons: {(
+2026-12-26 19:37:52.246 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Ending task with identifier 27 and description: <_UIBackgroundTaskInfo: 0x13ee4f240>: taskID = 27, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 401 (elapsed = 0), _expireHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:52.246 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x1037fad20> (used by background task with identifier 27: <_UIBackgroundTaskInfo: 0x13ee4f240>: taskID = 27, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 401 (elapsed = 0))
+2026-12-26 19:37:52.246 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Beginning new task assertion with reason: com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:52.246 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: com.apple.SafariShared.SuddenTerminationDisabler, expirationHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:52.247 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x13ee55ac0>: taskID = 29, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 401 (elapsed = 0).
+2026-12-26 19:37:52.247 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Did begin task assertion with reason com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:52.247 Df MobileSafari[6988:6502] [com.apple.mobilesafari:SuddenTerminationDisabler] Interrupting previous coalesced task assertion to be replaced with existing reasons: {(
+2026-12-26 19:37:52.247 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Ending task with identifier 28 and description: <_UIBackgroundTaskInfo: 0x13ee583c0>: taskID = 28, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 401 (elapsed = 0), _expireHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:52.247 Df MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x1037fad20> (used by background task with identifier 28: <_UIBackgroundTaskInfo: 0x13ee583c0>: taskID = 28, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 401 (elapsed = 0))
+2026-12-26 19:37:52.447 Df MobileSafari[6988:6576] [com.apple.mobilesafari:SuddenTerminationDisabler] Ending task assertion with reason com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:52.447 Df MobileSafari[6988:6576] [com.apple.mobilesafari:SuddenTerminationDisabler] Continuing background task assertion with reasons {(
+2026-12-26 19:37:52.448 Df MobileSafari[6988:6576] [com.apple.mobilesafari:SuddenTerminationDisabler] Ending task assertion with reason com.apple.WebBookmarks.WBTabCollection
+2026-12-26 19:37:52.452 Df MobileSafari[6988:6576] [com.apple.mobilesafari:SuddenTerminationDisabler] Continuing background task assertion with reasons {(
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 19:37:52.508 Df com.apple.WebKit.Networking[7085:65ed] [com.apple.WebKit:Network] 0x113089600 - [pageProxyID=29, webPageID=30, frameID=8589934593, resourceID=64, isMainResource=0, destination=15, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-26 19:37:52.508 Df com.apple.WebKit.Networking[7085:65ed] [com.apple.network:url] Task <03BE5B2D-9A51-4B27-8614-88D8F8433186>.<7> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 19:37:52.917 Df com.apple.WebKit.Networking[7085:65ed] [com.apple.WebKit:Network] 0x11308b400 - [pageProxyID=29, webPageID=30, frameID=8589934593, resourceID=65, isMainResource=0, destination=0, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-26 19:37:52.918 Df com.apple.WebKit.Networking[7085:65ed] [com.apple.network:url] Task <03BE5B2D-9A51-4B27-8614-88D8F8433186>.<8> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+2026-12-26 19:37:52.928 Df com.apple.WebKit.Networking[7085:65ed] [com.apple.WebKit:Network] 0x11308d200 - [pageProxyID=29, webPageID=30, frameID=8589934593, resourceID=66, isMainResource=0, destination=22, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-26 19:37:52.929 Df com.apple.WebKit.Networking[7085:65ed] [com.apple.network:url] Task <03BE5B2D-9A51-4B27-8614-88D8F8433186>.<9> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+2026-12-26 19:37:52.941 F  com.apple.WebKit.GPU[7086:65f4] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:37:52.942 Sd com.apple.WebKit.GPU[7086:0] (D627190A-DA4C-3A8E-A608-022203BB8CA9) GPUProcess state
+2026-12-26 19:37:53.095 Df com.apple.WebKit.Networking[7085:65ed] [com.apple.WebKit:Network] 0x113080000 - [pageProxyID=29, webPageID=30, frameID=8589934593, resourceID=69, isMainResource=0, destination=8, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-26 19:37:53.096 Df com.apple.WebKit.Networking[7085:65ed] [com.apple.network:url] Task <03BE5B2D-9A51-4B27-8614-88D8F8433186>.<10> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 19:37:53.311 Df com.apple.WebKit.Networking[7085:65ed] [com.apple.WebKit:Network] 0x113081e00 - [pageProxyID=29, webPageID=30, frameID=8589934593, resourceID=70, isMainResource=0, destination=0, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 19:37:53.515 Df MobileSafari[6988:6502] [com.apple.WebKit:Process] 0x1110d8680 - [PID=7114] WebProcessProxy::canTerminateAuxiliaryProcess: returns true
+2026-12-26 19:37:55.443 Df MobileSafari[6988:660f] [com.apple.mobilesafari:SuddenTerminationDisabler] Ending task assertion with reason com.apple.SafariCore.WBSSQLiteStatement
+2026-12-26 19:37:55.443 Df MobileSafari[6988:660f] [com.apple.mobilesafari:SuddenTerminationDisabler] Continuing background task assertion with reasons {(
+2026-12-26 19:37:56.644 Df MobileSafari[6988:6502] [com.apple.WebKit:Process] 0x1110d80c0 - [PID=7061] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=1, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=0)
+2026-12-26 19:37:56.660 Df MobileSafari[6988:6576] [com.apple.mobilesafari:SuddenTerminationDisabler] Beginning new task assertion with reason: com.apple.SafariCore.WBSSQLiteStatement
+2026-12-26 19:37:56.660 Df MobileSafari[6988:6576] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: com.apple.SafariShared.SuddenTerminationDisabler, expirationHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:56.694 Df MobileSafari[6988:6576] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x162cf2e00>: taskID = 30, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 406 (elapsed = 0).
+2026-12-26 19:37:56.694 Df MobileSafari[6988:6576] [com.apple.mobilesafari:SuddenTerminationDisabler] Did begin task assertion with reason com.apple.SafariCore.WBSSQLiteStatement
+2026-12-26 19:37:56.694 Df MobileSafari[6988:6576] [com.apple.mobilesafari:SuddenTerminationDisabler] Interrupting previous coalesced task assertion to be replaced with existing reasons: {(
+2026-12-26 19:37:56.694 Df MobileSafari[6988:6576] [com.apple.UIKit:BackgroundTask] Ending task with identifier 29 and description: <_UIBackgroundTaskInfo: 0x13ee55ac0>: taskID = 29, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 401 (elapsed = 5), _expireHandler: <__NSGlobalBlock__: 0x1eb471be0>
+2026-12-26 19:37:56.694 Df MobileSafari[6988:6576] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x1037fad20> (used by background task with identifier 29: <_UIBackgroundTaskInfo: 0x13ee55ac0>: taskID = 29, taskName = com.apple.SafariShared.SuddenTerminationDisabler, creationTime = 401 (elapsed = 5))
+2026-12-26 19:37:56.748 Df com.apple.WebKit.Networking[7085:65ed] [com.apple.WebKit:Network] 0x113087800 - [pageProxyID=29, webPageID=30, frameID=8589934593, resourceID=145, isMainResource=0, destination=0, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-26 19:37:57.031 F  com.apple.WebKit.GPU[7086:65f4] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:37:57.032 Sd com.apple.WebKit.GPU[7086:0] (D627190A-DA4C-3A8E-A608-022203BB8CA9) GPUProcess state
+2026-12-26 19:37:57.034 F  com.apple.WebKit.GPU[7086:65f4] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:37:57.052 F  com.apple.WebKit.GPU[7086:66c7] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:37:57.067 F  com.apple.WebKit.GPU[7086:66c7] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:37:57.098 F  com.apple.WebKit.GPU[7086:66c9] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:37:59.700 Df MobileSafari[6988:6612] [com.apple.mobilesafari:SuddenTerminationDisabler] Ending task assertion with reason com.apple.SafariCore.WBSSQLiteStatement
+2026-12-26 19:37:59.705 Df MobileSafari[6988:6612] [com.apple.mobilesafari:SuddenTerminationDisabler] Continuing background task assertion with reasons {(
+2026-12-26 19:38:01.582 F  com.apple.WebKit.GPU[7086:67fc] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:01.582 Sd com.apple.WebKit.GPU[7086:0] (D627190A-DA4C-3A8E-A608-022203BB8CA9) GPUProcess state
+2026-12-26 19:38:01.840 F  com.apple.WebKit.GPU[7086:65fe] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:01.862 F  com.apple.WebKit.GPU[7086:65fe] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:01.907 F  com.apple.WebKit.GPU[7086:66c7] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:02.221 F  com.apple.WebKit.GPU[7086:65fe] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:02.572 F  com.apple.WebKit.GPU[7086:67fc] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:02.601 F  com.apple.WebKit.GPU[7086:67fc] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:02.632 F  com.apple.WebKit.GPU[7086:67fc] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:02.656 F  com.apple.WebKit.GPU[7086:66c7] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:02.700 F  com.apple.WebKit.GPU[7086:66c7] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:02.737 F  com.apple.WebKit.GPU[7086:67fc] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:02.766 F  com.apple.WebKit.GPU[7086:66c7] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:02.802 F  com.apple.WebKit.GPU[7086:66c7] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:02.839 F  com.apple.WebKit.GPU[7086:65fe] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:02.870 F  com.apple.WebKit.GPU[7086:67fc] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:02.923 F  com.apple.WebKit.GPU[7086:67fc] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:02.948 F  com.apple.WebKit.GPU[7086:66c7] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:03.007 F  com.apple.WebKit.GPU[7086:680f] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:03.066 F  com.apple.WebKit.GPU[7086:65f4] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:03.109 F  com.apple.WebKit.GPU[7086:66c7] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:03.145 F  com.apple.WebKit.GPU[7086:65f4] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:03.174 F  com.apple.WebKit.GPU[7086:66c7] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:03.211 F  com.apple.WebKit.GPU[7086:67fc] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:03.246 F  com.apple.WebKit.GPU[7086:67fc] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:03.286 F  com.apple.WebKit.GPU[7086:67fc] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:03.327 F  com.apple.WebKit.GPU[7086:67fc] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:03.381 F  com.apple.WebKit.GPU[7086:680f] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:03.418 F  com.apple.WebKit.GPU[7086:65f4] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:03.478 F  com.apple.WebKit.GPU[7086:65f4] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:03.525 F  com.apple.WebKit.GPU[7086:66c7] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:03.583 F  com.apple.WebKit.GPU[7086:65f4] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:03.601 F  com.apple.WebKit.GPU[7086:66c7] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:03.632 F  com.apple.WebKit.GPU[7086:680f] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:03.715 F  com.apple.WebKit.GPU[7086:680f] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:03.757 F  com.apple.WebKit.GPU[7086:66c7] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:03.802 F  com.apple.WebKit.GPU[7086:680f] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:03.835 F  com.apple.WebKit.GPU[7086:66c7] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:03.870 F  com.apple.WebKit.GPU[7086:680f] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:03.906 F  com.apple.WebKit.GPU[7086:680f] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:03.945 F  com.apple.WebKit.GPU[7086:680f] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:04.676 F  com.apple.WebKit.GPU[7086:66c9] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:04.705 F  com.apple.WebKit.GPU[7086:66c9] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:04.730 F  com.apple.WebKit.GPU[7086:66c7] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:04.770 F  com.apple.WebKit.GPU[7086:66c7] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:04.800 F  com.apple.WebKit.GPU[7086:66c9] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:04.833 F  com.apple.WebKit.GPU[7086:65f4] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:04.885 F  com.apple.WebKit.GPU[7086:680f] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:04.933 F  com.apple.WebKit.GPU[7086:65fe] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:05.115 F  com.apple.WebKit.GPU[7086:66c9] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:05.116 Sd com.apple.WebKit.GPU[7086:0] (D627190A-DA4C-3A8E-A608-022203BB8CA9) GPUProcess state
+2026-12-26 19:38:05.284 F  com.apple.WebKit.GPU[7086:67fc] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:05.324 F  com.apple.WebKit.GPU[7086:66c7] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:05.386 F  com.apple.WebKit.GPU[7086:66c7] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:05.431 F  com.apple.WebKit.GPU[7086:65f4] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:05.474 F  com.apple.WebKit.GPU[7086:65f4] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:05.512 F  com.apple.WebKit.GPU[7086:66c9] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:05.556 F  com.apple.WebKit.GPU[7086:66c7] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:05.657 F  com.apple.WebKit.GPU[7086:66c9] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:38:31.937 E  MobileSafari[6988:6502] [com.apple.UIKit:BackgroundTask] Background Task 30 ("com.apple.SafariShared.SuddenTerminationDisabler"), was created over 30 seconds ago. In applications running in the background, this creates a risk of termination. Remember to call UIApplication.endBackgroundTask(_:) for your task in a timely manner to avoid this.
+2026-12-26 19:41:31.929 F  com.apple.WebKit.GPU[7086:66c9] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:41:31.934 Sd com.apple.WebKit.GPU[7086:0] (D627190A-DA4C-3A8E-A608-022203BB8CA9) GPUProcess state
+2026-12-26 19:42:46.993 F  com.apple.WebKit.GPU[7086:772f] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:42:46.995 Sd com.apple.WebKit.GPU[7086:0] (D627190A-DA4C-3A8E-A608-022203BB8CA9) GPUProcess state
+2026-12-26 19:42:47.021 F  com.apple.WebKit.GPU[7086:66c9] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:42:47.021 Sd com.apple.WebKit.GPU[7086:0] (D627190A-DA4C-3A8E-A608-022203BB8CA9) GPUProcess state
+2026-12-26 19:42:47.046 F  com.apple.WebKit.GPU[7086:7729] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:43:11.490 F  com.apple.WebKit.GPU[7086:76e9] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:43:11.493 Sd com.apple.WebKit.GPU[7086:0] (D627190A-DA4C-3A8E-A608-022203BB8CA9) GPUProcess state
+2026-12-26 19:43:11.524 F  com.apple.WebKit.GPU[7086:772a] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:43:11.562 F  com.apple.WebKit.GPU[7086:76e9] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:43:11.593 F  com.apple.WebKit.GPU[7086:772a] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:43:42.958 F  com.apple.WebKit.GPU[7086:7b35] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:43:42.967 Sd com.apple.WebKit.GPU[7086:0] (D627190A-DA4C-3A8E-A608-022203BB8CA9) GPUProcess state
+2026-12-26 19:43:42.990 F  com.apple.WebKit.GPU[7086:772a] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:43:43.016 F  com.apple.WebKit.GPU[7086:772a] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:44:12.723 F  com.apple.WebKit.GPU[7086:7f33] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:44:12.731 Sd com.apple.WebKit.GPU[7086:0] (D627190A-DA4C-3A8E-A608-022203BB8CA9) GPUProcess state
+2026-12-26 19:44:12.773 F  com.apple.WebKit.GPU[7086:7727] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:46:12.858 F  com.apple.WebKit.GPU[7086:7f33] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:46:12.861 Sd com.apple.WebKit.GPU[7086:0] (D627190A-DA4C-3A8E-A608-022203BB8CA9) GPUProcess state
+2026-12-26 19:46:12.884 F  com.apple.WebKit.GPU[7086:772a] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:46:12.913 F  com.apple.WebKit.GPU[7086:772a] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:46:20.964 F  com.apple.WebKit.GPU[7086:7727] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:46:20.965 Sd com.apple.WebKit.GPU[7086:0] (D627190A-DA4C-3A8E-A608-022203BB8CA9) GPUProcess state
+2026-12-26 19:46:20.982 F  com.apple.WebKit.GPU[7086:7d45] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:47:34.323 F  com.apple.WebKit.GPU[7086:7d45] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:47:34.336 Sd com.apple.WebKit.GPU[7086:0] (D627190A-DA4C-3A8E-A608-022203BB8CA9) GPUProcess state
+2026-12-26 19:47:34.919 F  com.apple.WebKit.GPU[7086:801a] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:47:35.378 F  com.apple.WebKit.GPU[7086:801a] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:47:35.379 Sd com.apple.WebKit.GPU[7086:0] (D627190A-DA4C-3A8E-A608-022203BB8CA9) GPUProcess state
+2026-12-26 19:47:48.065 E  MobileSafari[6988:6c3a] [com.apple.GeoServices:ResourceManifest] GEOResourceManifestServerRemoteProxy: Lost connection to geod (Connection interrupted)
+2026-12-26 19:48:42.721 F  com.apple.WebKit.GPU[7086:8a87] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:48:42.729 Sd com.apple.WebKit.GPU[7086:0] (D627190A-DA4C-3A8E-A608-022203BB8CA9) GPUProcess state
+2026-12-26 19:48:42.765 F  com.apple.WebKit.GPU[7086:7f33] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:48:42.818 F  com.apple.WebKit.GPU[7086:7f33] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:48:42.852 F  com.apple.WebKit.GPU[7086:7f33] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:48:42.912 F  com.apple.WebKit.GPU[7086:8a88] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:48:42.951 F  com.apple.WebKit.GPU[7086:8a88] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:48:43.011 F  com.apple.WebKit.GPU[7086:8a86] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:48:43.053 F  com.apple.WebKit.GPU[7086:8a88] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:48:43.184 F  com.apple.WebKit.GPU[7086:7f33] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:49:03.860 F  com.apple.WebKit.GPU[7086:8a87] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:49:03.866 Sd com.apple.WebKit.GPU[7086:0] (D627190A-DA4C-3A8E-A608-022203BB8CA9) GPUProcess state
+2026-12-26 19:49:11.128 F  com.apple.WebKit.GPU[7086:7f33] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:49:11.128 Sd com.apple.WebKit.GPU[7086:0] (D627190A-DA4C-3A8E-A608-022203BB8CA9) GPUProcess state
+2026-12-26 19:49:13.090 F  com.apple.WebKit.GPU[7086:89dd] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:49:13.108 F  com.apple.WebKit.GPU[7086:7f33] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:49:13.130 F  com.apple.WebKit.GPU[7086:89dd] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:49:13.158 F  com.apple.WebKit.GPU[7086:89dd] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:49:13.229 F  com.apple.WebKit.GPU[7086:89dd] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:52:09.352 F  com.apple.WebKit.GPU[7086:913f] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:52:09.355 Sd com.apple.WebKit.GPU[7086:0] (D627190A-DA4C-3A8E-A608-022203BB8CA9) GPUProcess state
+2026-12-26 19:52:09.375 F  com.apple.WebKit.GPU[7086:913e] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
+2026-12-26 19:52:09.403 F  com.apple.WebKit.GPU[7086:960d] (IOSurface) IOSurfaceQueryTransactionList got non-success return from kernel
