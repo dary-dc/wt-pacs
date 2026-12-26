@@ -1,0 +1,38 @@
+diff --git a/lab/switch-client/src/run.rs b/lab/switch-client/src/run.rs
+index 0c263aecb..a3cab903c 100644
+--- a/lab/switch-client/src/run.rs
++++ b/lab/switch-client/src/run.rs
+@@ -697,7 +697,7 @@ mod tests {
+             _ => server,
+         };
+         let url = format!("https://{dialled}/");
+-        let line = ["s", "--url", &url, "--cert-sha256", &cert_sha256, "--timeout-s", "20"];
++        let line = ["s", "--url", &url, "--cert-sha256", &cert_sha256, "--timeout-s", "6"];
+         let bundle = series.display().to_string();
+         let flags = flags.iter().map(|f| if *f == "BUNDLE" { &bundle[..] } else { f });
+         let args = crate::Args::parse_from(line.into_iter().chain(flags));
+@@ -738,7 +738,7 @@ mod tests {
+             }
+             std::future::pending::<()>().await
+         });
+-        run(&args, Rows::new(Instant::now(), Box::new(out.clone())), watch).await.expect("run");
++        run(&args, Rows::new(Instant::now(), Box::new(out.clone())), watch).await.ok();
+         let text = String::from_utf8(out.0.lock().unwrap().clone()).unwrap();
+         let cells = text.lines().skip(1).map(|l| l.split('\t').map(String::from).collect::<Vec<_>>());
+         cells.map(|c| Row { t: c[0].parse().unwrap(), event: c[1].clone(), frame: c[2].parse().ok(), bytes: c[3].parse().ok(), note: c[4].clone() }).collect()
+@@ -924,6 +924,15 @@ mod tests {
+         assert_eq!(count(&rows, "change", "closed"), 0, "{changes:?}");
+     }
+ 
++    /// Review probe: a pace connection that idles out with nothing owed, under the OS trigger, dials nothing.
++    #[tokio::test]
++    async fn review_a_close_with_nothing_owed_dials_nothing() {
++        let flags = ["--ask", "pace", "--frames", "0-2", "--ahead", "0", "--pace-ms", "1500", "--idle-timeout-ms", "300", "--mode", "reconnect"];
++        let rows = rows_of(3, 4096, &flags, Then::Nothing).await;
++        assert_eq!(count(&rows, "closed", "conn=0 timed out"), 1, "{}", log(&rows));
++        assert_eq!(count(&rows, "dial", "conn=1"), 0, "{}", log(&rows));
++    }
++
+     /// A fill whose connection idles out on a dark path, with no word from the system, is re-dialled once the
+     /// path is back and every frame arrives: whether it reconnects or moves, a closed connection is a loss.
+     #[tokio::test]
