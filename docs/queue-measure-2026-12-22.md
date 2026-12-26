@@ -46,9 +46,11 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | LINKS-AND-NEEDS-FIX-REVIEW | 12-26 02:15 | LINKS-AND-NEEDS-FIX done | blind, §Reviews; not merged | 12-28 08:00 |
 | CONTROLLERS-BY-THEIR-SPEC-FIX (appended by CONTROLLERS-BY-THEIR-SPEC-REVIEW, 12-26) | 12-26 01:35 | — | theory, the page corrected in place on `claude/controllers-by-spec`, PR 941, by `docs/queue/CONTROLLERS-BY-THEIR-SPEC-REVIEW/findings.md` B1–B3, m1–m8 | 12-27 16:00 |
 | CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW | 12-26 01:35 | CONTROLLERS-BY-THEIR-SPEC-FIX done | blind, §Reviews; not merged | 12-28 08:00 |
+| CONTROLLERS-BY-THEIR-SPEC-FIX-2 (appended by CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW, 12-26) | 12-26 02:50 | — | theory, the page corrected in place on `claude/controllers-by-spec`, PR 941, by `docs/queue/CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW/findings.md` B1, m1, m2 | 12-27 16:00 |
+| CONTROLLERS-BY-THEIR-SPEC-FIX-2-REVIEW | 12-26 02:50 | CONTROLLERS-BY-THEIR-SPEC-FIX-2 done | blind, §Reviews; not merged | 12-28 08:00 |
 | SERVER-QUIC-STACK-FIX | 12-26 01:35 | — | theory, the page corrected in place on `claude/server-quic-stack`, PR 935 | 12-27 12:00 |
 | SERVER-QUIC-STACK-FIX-REVIEW | 12-26 01:35 | SERVER-QUIC-STACK-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
-| CONTROLLER-DECISION (the options in one frame, for the release now and for the product after, and the fewest tests that settle what theory cannot) | 12-25 22:20 | LINKS-AND-NEEDS-REVIEW done, LINKS-AND-NEEDS-FIX-REVIEW done, CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW done, CONTROLLERS-BY-THEIR-CODE-FIX-REVIEW done, SERVER-QUIC-STACK-FIX-REVIEW done | `docs/queue/CONTROLLER-DECISION/page.md` on the ledger | 12-28 12:00 |
+| CONTROLLER-DECISION (the options in one frame, for the release now and for the product after, and the fewest tests that settle what theory cannot) | 12-25 22:20 | LINKS-AND-NEEDS-REVIEW done, LINKS-AND-NEEDS-FIX-REVIEW done, CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW done, CONTROLLERS-BY-THEIR-SPEC-FIX-2-REVIEW done, CONTROLLERS-BY-THEIR-CODE-FIX-REVIEW done, SERVER-QUIC-STACK-FIX-REVIEW done | `docs/queue/CONTROLLER-DECISION/page.md` on the ledger | 12-28 12:00 |
 | CONTROLLER-DECISION-REVIEW | 12-25 22:20 | CONTROLLER-DECISION done | blind, §Reviews | 12-28 20:00 |
 | ORDER-CLAIMS-CHECK-FIX (appended by ORDER-CLAIMS-CHECK-REVIEW, 12-26) | 12-26 02:00 | — | `claude/order-claims-check` and the page on the ledger, by `docs/queue/ORDER-CLAIMS-CHECK-REVIEW/findings.md` B1, m1, m2 | 12-27 12:00 |
 | ORDER-CLAIMS-CHECK-FIX-REVIEW | 12-26 02:00 | ORDER-CLAIMS-CHECK-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-27 20:00 |
@@ -80,7 +82,7 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | RELEASE-GATHER-11-REVIEW | 12-26 07:00 | RELEASE-GATHER-11 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
 | LIST-IN-THE-PRODUCT-BRANCH (the list built as LIST-PROPOSAL states it, on a branch, for the owner to adopt or refuse) | 12-26 03:40 | LIST-PROPOSAL-REVIEW done | `claude/list-in-the-product` from `claude/release-v0`, a draft PR into it, never merged by a session | 01-02 12:00 |
 | LIST-IN-THE-PRODUCT-BRANCH-REVIEW | 12-26 03:40 | LIST-IN-THE-PRODUCT-BRANCH done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 01-02 20:00 |
-| CONTROLLER-AND-LIST-PAGE (what the night settled on the controller, the links and the list, in plain words) | 12-26 11:30 | CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW done, LINKS-AND-NEEDS-REVIEW done | `docs/queue/CONTROLLER-AND-LIST-PAGE/page.md` on the ledger | 12-26 20:00 |
+| CONTROLLER-AND-LIST-PAGE (what the night settled on the controller, the links and the list, in plain words) | 12-26 11:30 | CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW done, CONTROLLERS-BY-THEIR-SPEC-FIX-2-REVIEW done, LINKS-AND-NEEDS-REVIEW done | `docs/queue/CONTROLLER-AND-LIST-PAGE/page.md` on the ledger | 12-26 20:00 |
 | CONTROLLER-AND-LIST-PAGE-REVIEW | 12-26 11:30 | CONTROLLER-AND-LIST-PAGE done | blind, §Reviews | 12-26 23:00 |
 | IPHONE-MEMORY-DOORS (the app-routes session, 12-25: every door by which an app's memory reaches our page's code on iOS, tried) | 12-25 20:30 | — | `claude/iphone-memory-doors` from `claude/app-docs-gather`; one evidence page, a CI job on the simulators; a draft PR into it | 12-28 12:00 |
 | IPHONE-MEMORY-DOORS-REVIEW | 12-25 20:30 | IPHONE-MEMORY-DOORS done | blind, §Reviews; not merged | 12-29 12:00 |
@@ -10458,6 +10460,24 @@ clean; the line doc's size on the tree merged onto `claude/release-v0`. Nothing 
 
 Blind, §Reviews: B1–B3 and m1–m8 closed as the findings ask, the numbers recomputed independently, the new asserts mutated, nothing else
 changed. Ends "ready to merge: branch, commit" or fix rows.
+
+### CONTROLLERS-BY-THEIR-SPEC-FIX-2 (appended by CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW, 2026-12-26)
+
+*Plan.* From `docs/queue/CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW/findings.md`. Decided: one claim of `docs/transport/controllers.md`, corrected in place
+(dated) on `claude/controllers-by-spec` (pulled first), PR 941: BBRv3's rate given up under 1 % random loss. Simplest first: (a) drop the
+"at most 5–6 %" bound and the script's column, saying the cost is not derived beyond the cut's chance, with the reason (the bound outlives the
+probe: draft-07 §5.3.3.6, §5.3.3.9); (b) a model of the draft's ProbeBW with `inflight_longterm`'s persistence, its regrowth and the precautionary
+probe (the review's `v3rounds.py` may be the start), labelled (D) with its limits and which reading of the loss test it takes (m2). (a) is ruled
+out only if the owner's assumption's verdict needs a size. Restate the five places B1 names and the plain prose with what 1 % costs v3 as a range.
+Then m1 (narrow `check()`'s docstring or pin `inflight_too_high`'s first window) and m2. Checked by: every new quote verbatim with its section;
+the numbers recomputed from the script; the asserts mutated; `scripts/check_links.py`, the comment budget and the line doc's size on the tree
+merged onto `claude/release-v0`. Nothing timed; no product change. A session that wrote none of the page (GiTzUupC), its review (LqnorPL1),
+the fix (7wzGmyPY) or this review (Zp25WSym). Ends with the plain-prose explanation for the owner, corrected.
+
+### CONTROLLERS-BY-THEIR-SPEC-FIX-2-REVIEW
+
+Blind, §Reviews: B1, m1 and m2 closed as the findings ask, the claim recomputed independently, nothing else changed. Ends "ready to merge:
+branch, commit" or fix rows.
 
 ### CONTROLLERS-BY-THEIR-CODE (appended 2026-12-25)
 
