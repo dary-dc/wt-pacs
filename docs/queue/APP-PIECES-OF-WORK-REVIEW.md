@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 17:24 UTC
-heartbeat: 2026-12-26 17:24 UTC
+heartbeat: 2026-12-26 17:27 UTC
 by: JP6Fwgge
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or the fix rows; findings in `docs/queue/A
 
 ## Resume
 
+2026-12-26 17:27 UTC: 17:50 read done: blockers B1 (§0 page↔downloader, wake triggers, close missing; A's app-session.ts not at release tip), B2 (B's cine moves to the page's timer), B3 (B's store/cache/plan/sessions not those whole.rs uses); scratch merge clean, app.md 12288 B; next: findings.md, append fix row + review, done blocked-not: done with fix rows
 2026-12-26 17:24 UTC: claimed. Next: the brief.
 
 ## Result
