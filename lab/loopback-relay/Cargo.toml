@@ -2,7 +2,11 @@
 name = "loopback-relay"
 version = "0.1.0"
 edition = "2021"
-description = "A loopback WebSocket in front of a raw QUIC session: the page-in-an-app's hop, copied bytes, no cache"
+description = "A loopback WebSocket in front of the server's raw QUIC, or its WebSocket where UDP is dropped: the page-in-an-app's hop"
+
+# Built for an app as `cargo rustc --crate-type cdylib --lib` (.github/workflows/page-whole-android.yml).
+[lib]
+crate-type = ["rlib"]
 
 [dependencies]
 anyhow = { workspace = true }
@@ -12,5 +16,10 @@ frame-envelope = { path = "../../common/frame-envelope" }
 futures-util = { version = "0.3", default-features = false, features = ["sink"] }
 native-client = { path = "../../client/native" }
 tokio = { workspace = true }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring"] }
 tokio-tungstenite = { version = "0.28", default-features = false, features = ["handshake"] }
+webpki-roots = "1"
 wtransport = { version = "0.7", default-features = false, features = ["quinn", "ring"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = { version = "0.22.4", default-features = false }
