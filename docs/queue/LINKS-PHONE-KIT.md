@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 06:23 UTC
-heartbeat: 2026-12-26 06:31 UTC
+heartbeat: 2026-12-26 06:42 UTC
 by: HuAJGSrk
 outputs: claude/links-phone-kit ee0e98577, run 51909589576
 
@@ -17,6 +17,7 @@ Checked by: the tests, the dry run's table, the gate's steps this container can 
 
 ## Resume
 
+2026-12-26 06:42 UTC: run 51909589576 in progress (kit, then dry run); line doc drafted uncommitted; next: read artifact links-phone-kit-dry-run
 2026-12-26 06:31 UTC: page §The S23 sitting pushed at 27529b50e (before any run); kit+dry run workflow at ee0e98577, run 51909589576 in progress; next: wait for it, read dry-run artifact, commit rows, line doc, PR, gate
 2026-12-26 06:28 UTC: android.sh resumable+budget+warm-up, table.py+tests pushed; next: link-total-cost.md §The S23 sitting pre-registered, then links-phone-kit.yml (kit + emulator dry run)
 2026-12-26 06:24 UTC: branch claude/links-phone-kit from ring-fewer-notices 483587898 + link-total-cost 59ec723c4 merged; next: plan, read android.sh/kit.sh, write phone plan page
