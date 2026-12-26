@@ -4,6 +4,17 @@ heartbeat: 2026-12-26 09:59 UTC
 by: eJMwwiMo
 outputs: (none yet)
 
+## Plan
+
+Decided: whether PR 956 (`claude/under-page-whole-restart-unheard` at `adeaf2ea9`) is ready, by §Reviews, not merged.
+1. The claims rerun: `cargo test -p series-server -p native-client` at `adeaf2ea9`; the restart test alone.
+2. The mutant redone: `unkeyed.patch` (keys per process) and the reset-key-only variant; the restart test must fail each.
+3. The cause shown, not assumed: with keys per process, the server's own trace shows the old session's packets dropped
+   (`invalid CID` or none sent), and with the fix a stateless reset sent; read the emulator rows for the same.
+4. The rows: the page's protocol commit before CI 51887692332's run; each end recomputed from `rows.jsonl`/`verdict.json`.
+5. Nothing outside the brief changed; the simpler form looked for (one key vs two, `ring` already a dependency).
+Ends "ready to merge: branch, commit" or fix rows with their review.
+
 ## Resume
 
 2026-12-26 09:59 UTC: claimed. Next: the brief.
