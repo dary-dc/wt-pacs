@@ -358,3 +358,35 @@ step took 5 s or more. The other visits and mutants as §An ask on an ended sess
 `dial-awaited` holds `after-1` until the dial fails, about 30 s (`quiet` gives up at 30 s, so 5 s or more either way).
 Refuted if `exact-down` fails a check, or if the mutant survives (then the dial ended fast, by an ICMP answer or a refusal
 the emulator's network passes on, and the visit cannot tell; the result says so).
+
+**Results** (*measured*, behaviour only), CI 51886361273 at `bacb00c37`, 3 rounds; protocol pushed at `0b1cbc68d`, before
+it. Rows: [`under-page-whole/android-dialaside-run-51886361273-bacb00c37/`](under-page-whole/android-dialaside-run-51886361273-bacb00c37/).
+Fixtures and their limits as §Results: the same series (56 frames), one Android 36 emulator on a standard Linux runner,
+loopback servers; a runner's times, never a phone's.
+
+| Android visit | steps after the press, key to settle | longest | lossless frame failed | anything else failed |
+| --- | --- | --- | --- | --- |
+| `exact-down`, round 1 | 1.01, 1.01, 1.11, 1.01, 1.01 s | 1.11 s | `handshake: timed out`, 82.5 s after the connect | no |
+| `exact-down`, round 2 | 1.01, 1.00, 1.01, 1.01, 1.21 s | 1.21 s | the same, 87.5 s | no |
+| `exact-down`, round 3 | 1.01, 1.11, 1.11, 1.10, 1.11 s | 1.11 s | the same, 87.4 s | no |
+| `dial-awaited` (mutant), round 1 | 1.01, 1.01, 1.01, **27.07**, 1.11 s | 27.07 s: **killed** | the same, 87.0 s | no |
+
+**The prediction holds**: with the dial beside the loop, every step after the press settled in about 1 s, as on demand
+does, while the exact series' dial waited out quinn's handshake timeout (about 30 s) and then failed the one lossless
+frame; with the dial awaited in the loop, the fourth step (*theory*: the first whose slice the view did not yet hold)
+waited 27 s for the dial to end. The other visits as at `e94159f0c`: `whole`, `on-demand` and `change` 3 of 3 (no
+dial was in flight at the change, so its abort is not exercised), `opaque` and `drop` killed. Two did not exercise their path, and neither is
+this change's: `unwired` **survived** because Wi-Fi went off 130 ms before its fill ended (4 frames after it, the longest
+gap 79 ms; no dial in it but the first); `ended` failed 3 of 3 and `dead-ask` survived as §An ask on an ended session
+(no ask met the ended session), and in round 1 and in `dead-ask` the view never heard the server's close, its fill whole
+at 33 s on the idle timeout, the case the queued restart-unheard row studies.
+
+**Verdict** (scope as above): a dial no longer holds the view; a server that does not answer costs only the frame asked
+of it. *Not shown*: the view's own dial when the view's server does not answer (the view then has nothing else to hold);
+iOS (no run, the same `whole.rs`).
+
+**For the owner, in plain words.** When the app reached for the lossless copy and its server did not answer, the
+ordinary picture froze too, for up to half a minute, because the app waited for that one connection before doing
+anything else. Now the app connects in the background: in the test, with the lossless server switched off, every
+slice step still showed in about a second, and only the lossless request failed, once, after half a minute. A copy of
+the app with the old behaviour put back froze a step for 27 seconds, so the test does tell the two apart.
