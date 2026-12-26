@@ -52,3 +52,28 @@ One GitHub ubuntu-24.04 runner, its android-36 x86_64 emulator (swiftshader, 4 G
 `ring-fewer-notices.yml` names, the demo's first set `dbts_a1`; server and relay on the emulator. The setup run is one
 round of 256 MiB a visit, every arm (`wt`, `shared` beside the brief's `ws`, `port`, `journal`): behaviour and order
 only. No time here is a phone's. The stamps stay in the build the protocol reruns: a clock read and a store a hop.
+
+## Setup run 1 (behaviour and order only)
+
+Run 51866275263 at `2670fd05b`: one round, 256 MiB a visit, every arm, 20 asks each, every ask stamped through the
+carrier, every ask's hops summing to its wait, none out of order. Hop 6 was stamped there after its message was
+queued, so 6→7 is short by that send; fixed for the next run. Rows:
+[`run-51866275263-2670fd05b/`](carrier-ask-wait/run-51866275263-2670fd05b/) (`stamps.jsonl`, `stamps-verdict.json`).
+
+Decode off, medians of 20 asks, ms (*measured*, one visit an arm):
+
+| arm | wait | 0→1 | 1→4 | 4→5 | 5→6 first byte to whole | 6→9 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `wt` | 16.0 | | | | | |
+| `ws` | 42.9 | | | | | |
+| `port` | 41.8 | 0.9 | 0.08 | 1.5 | 30.2 | 4.5 |
+| `shared` | 58.1 | 1.0 | 0.13 | 1.9 | 50.3 | 4.0 |
+| `journal` | 64.2 | 0.9 | 0.09 | 0.8 | 59.4 | 2.0 |
+
+C1, C2 and C4 are out (0→1 under 1 ms; 6→7 under 1 ms; 7→9 2–5 ms with decode off). The wait is in 5→6, the frame's
+bytes arriving after its first. Each arm's waits fall in steps of about 30 ms (`port`: 8.6, 19, 30–42, 57–74, 87–101;
+`ws` the same steps; `wt` 10–20 with two of 20 at 28 and 44), which is the step of QUIC's probe timeout on a
+loopback, its 25 ms largest acknowledgement delay and a little more (*theory*: RFC 9002 §6.2.1). *Hypothesis, to be
+counted next:* datagrams dropped at a full receive buffer, recovered a probe timeout later. Both Rust endpoints, the
+carrier's and the relay's, bind their sockets with the kernel's default buffer; Chromium asks for 1 MiB
+([`../../rig-limits.md`](../../rig-limits.md)). Setup run 2 counts the kernel's `RcvbufErrors` around each visit.
