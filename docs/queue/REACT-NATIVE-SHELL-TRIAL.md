@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 18:00 UTC
-heartbeat: 2026-12-26 18:00 UTC
+heartbeat: 2026-12-26 18:11 UTC
 by: 46eiM48P
-outputs: (none yet)
+outputs: claude/shell-react-native, 646328f10, PR 1006
 
 ## Plan
 
@@ -16,6 +16,7 @@ Results section on the page, line doc, draft PR 1006 updated.
 
 ## Resume
 
+2026-12-26 18:11 UTC: 18:11 UTC: protocol 3ef0df47c, app and workflow 646328f10 pushed on claude/shell-react-native; next: read the shell-react-native workflow run (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/shell-react-native), fix build failures, then rows into docs/app/evidence/shell-react-native/ and §Trial results
 2026-12-26 18:00 UTC: claimed. Next: the brief.
 
 ## Result
