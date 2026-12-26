@@ -65,8 +65,10 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | CONTROLLER-TESTS-REVIEW | 12-26 03:40 | CONTROLLER-TESTS done | blind, §Reviews; not merged | 12-30 20:00 |
 | PHONE-SITTING-C-RESTATED (the phone's controller sitting, its arms from the decision) | 12-26 03:40 | CONTROLLER-DECISION-REVIEW done | `docs/queue/PHONE-SITTING-C.md` on the ledger; no phone touched | 12-29 12:00 |
 | PHONE-SITTING-C-RESTATED-REVIEW | 12-26 03:40 | PHONE-SITTING-C-RESTATED done | blind, §Reviews | 12-29 20:00 |
+| PHONE-SITTING-C-RESTATED-FIX (B1, B2, m1–m5 of its review) | 12-26 05:10 | — | `docs/queue/PHONE-SITTING-C.md` on the ledger, corrected in place; no phone touched | 12-29 12:00 |
+| PHONE-SITTING-C-RESTATED-FIX-REVIEW | 12-26 05:10 | PHONE-SITTING-C-RESTATED-FIX done | blind, §Reviews | 12-29 20:00 |
 | SITTING-C-TOOLS (sitting C's records and its read arm, from PHONE-SITTING-C-RESTATED) | 12-26 04:40 | — | `claude/sitting-c-tools` from `claude/release-v0`, a draft PR into it; B14 built by CI from it | 12-29 12:00 |
-| SITTING-C-TOOLS-REVIEW | 12-26 04:40 | SITTING-C-TOOLS done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
+| SITTING-C-TOOLS-REVIEW | 12-26 04:40 | SITTING-C-TOOLS done, PHONE-SITTING-C-RESTATED-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
 | RELEASE-GATHER-11 (the batch after: PRs 905, 911, 915, 903, 844, 913, 914, 902, and those of 916 to 919 and 924 whose review has passed) | 12-26 07:00 | JUMPS-THAT-WAIT-FIX-REVIEW done, ADMISSION-PER-ADDRESS-WHEN-CROWDED-FIX-REVIEW done | `claude/release-gather-11`, a draft PR into `claude/release-v0` | 12-29 12:00 |
 | RELEASE-GATHER-11-REVIEW | 12-26 07:00 | RELEASE-GATHER-11 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
 | LIST-IN-THE-PRODUCT-BRANCH (the list built as LIST-PROPOSAL states it, on a branch, for the owner to adopt or refuse) | 12-26 03:40 | LIST-PROPOSAL-REVIEW done | `claude/list-in-the-product` from `claude/release-v0`, a draft PR into it, never merged by a session | 01-02 12:00 |
@@ -10969,6 +10971,24 @@ steps by hand where the container cannot run it, said so.
 ### COPIES-SOCKET-TO-SCREEN-FIX-REVIEW
 
 As §Reviews: B1 recomputed from the rows, the rule as pre-registered, the minors as worded, nothing else changed.
+
+### PHONE-SITTING-C-RESTATED-FIX (appended 2026-12-26 by PHONE-SITTING-C-RESTATED-REVIEW)
+
+*Plan.* From `docs/queue/PHONE-SITTING-C-RESTATED-REVIEW/findings.md`, on `docs/queue/PHONE-SITTING-C.md` at `ce199fb37`,
+corrected in place (dated), before any of its rows. Decided: the arms (`cubic-restart` alone) and the reversal of §7 hold.
+In order: (1) B1, the candidate's rule stated whole from `bounded_classify.rs` at `d003f2b47` (q* clamped 4–16 ms,
+persistent always cut, the 2 % round bound); fact 1 as two counts, the upper bound and the estimate within the bound, its
+outcomes read on the estimate; `losses.py`'s q* ceiling named for SITTING-C-TOOLS. (2) B2, fact 3's quiet sample defined
+so the frame's own queue is excluded (simplest first: in flight at send at most one initial window), the wake after a
+quiet excluded or apart, P3 and its refutation rewritten; if the trace cannot give it, the field B14 must add named on the
+page for SITTING-C-TOOLS item (1). (3) m1–m5 as worded. Checked by: every rule quoted from the code at its commit; every new
+figure labelled; minutes and MB recomputed if the fallback changes them. A session that wrote neither the page (VWWePjC1)
+nor its review (1V3XC7JG). Ends with the plain-prose explanation for the owner.
+
+### PHONE-SITTING-C-RESTATED-FIX-REVIEW
+
+As §Reviews: B1 against `bounded_classify.rs` word for word, B2's definition against the trace's fields, the minors as
+worded, nothing else changed.
 
 ### SITTING-C-TOOLS (appended 2026-12-26 by PHONE-SITTING-C-RESTATED)
 
