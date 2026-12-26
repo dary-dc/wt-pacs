@@ -29,6 +29,7 @@ fod = { path = "../../common/fod" }
 frame-envelope = { path = "../../common/frame-envelope" }
 serde_json = { workspace = true }
 series-bundle = { path = "../../common/series-bundle" }
+socket2 = "0.6"
 tokio = { workspace = true }
 # For its quinn and certificate pin only, so the version and the `[patch]` are the server's.
 wtransport = { version = "0.7", default-features = false, features = ["quinn", "ring"] }

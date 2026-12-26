@@ -1,0 +1,328 @@
+{
+ "journal d0": {
+  "asks": 20,
+  "stamped": 20,
+  "ask_ms_median": 64.2,
+  "sums_match": true,
+  "out_of_order": 0,
+  "hops": {
+   "page_post_to_on_message": {
+    "median": 0.893,
+    "n": 20
+   },
+   "on_message_to_native_send": {
+    "median": 0.018,
+    "n": 20
+   },
+   "native_send_to_heard": {
+    "median": 0.064,
+    "n": 20
+   },
+   "heard_to_written": {
+    "median": 0.006,
+    "n": 20
+   },
+   "written_to_first_byte": {
+    "median": 0.819,
+    "n": 20
+   },
+   "first_byte_to_whole": {
+    "median": 59.374,
+    "n": 20
+   },
+   "whole_to_page_receipt": {
+    "median": 1.974,
+    "n": 12
+   },
+   "whole_to_next": {
+    "median": 0.05,
+    "n": 8
+   },
+   "next_to_posted": {
+    "median": 0.1,
+    "n": 8
+   },
+   "posted_to_page_receipt": {
+    "median": 1.641,
+    "n": 8
+   }
+  }
+ },
+ "journal d1": {
+  "asks": 20,
+  "stamped": 20,
+  "ask_ms_median": 50.5,
+  "sums_match": true,
+  "out_of_order": 0,
+  "hops": {
+   "page_post_to_on_message": {
+    "median": 0.905,
+    "n": 20
+   },
+   "on_message_to_native_send": {
+    "median": 0.017,
+    "n": 20
+   },
+   "native_send_to_heard": {
+    "median": 0.05,
+    "n": 20
+   },
+   "heard_to_written": {
+    "median": 0.005,
+    "n": 20
+   },
+   "written_to_first_byte": {
+    "median": 1.432,
+    "n": 20
+   },
+   "first_byte_to_whole": {
+    "median": 31.861,
+    "n": 20
+   },
+   "whole_to_next": {
+    "median": 0.044,
+    "n": 8
+   },
+   "next_to_posted": {
+    "median": 0.061,
+    "n": 8
+   },
+   "posted_to_page_receipt": {
+    "median": 17.365,
+    "n": 8
+   },
+   "whole_to_page_receipt": {
+    "median": 16.451,
+    "n": 12
+   }
+  }
+ },
+ "port d0": {
+  "asks": 20,
+  "stamped": 20,
+  "ask_ms_median": 41.8,
+  "sums_match": true,
+  "out_of_order": 0,
+  "hops": {
+   "page_post_to_on_message": {
+    "median": 0.903,
+    "n": 20
+   },
+   "on_message_to_native_send": {
+    "median": 0.018,
+    "n": 20
+   },
+   "native_send_to_heard": {
+    "median": 0.054,
+    "n": 20
+   },
+   "heard_to_written": {
+    "median": 0.005,
+    "n": 20
+   },
+   "written_to_first_byte": {
+    "median": 1.45,
+    "n": 20
+   },
+   "first_byte_to_whole": {
+    "median": 30.181,
+    "n": 20
+   },
+   "whole_to_page_receipt": {
+    "median": 5.545,
+    "n": 2
+   },
+   "whole_to_next": {
+    "median": 0.756,
+    "n": 18
+   },
+   "next_to_posted": {
+    "median": 0.278,
+    "n": 18
+   },
+   "posted_to_page_receipt": {
+    "median": 3.732,
+    "n": 18
+   }
+  }
+ },
+ "port d1": {
+  "asks": 20,
+  "stamped": 20,
+  "ask_ms_median": 58.1,
+  "sums_match": true,
+  "out_of_order": 0,
+  "hops": {
+   "page_post_to_on_message": {
+    "median": 0.891,
+    "n": 20
+   },
+   "on_message_to_native_send": {
+    "median": 0.017,
+    "n": 20
+   },
+   "native_send_to_heard": {
+    "median": 0.06,
+    "n": 20
+   },
+   "heard_to_written": {
+    "median": 0.005,
+    "n": 20
+   },
+   "written_to_first_byte": {
+    "median": 1.542,
+    "n": 20
+   },
+   "first_byte_to_whole": {
+    "median": 32.894,
+    "n": 20
+   },
+   "whole_to_next": {
+    "median": 0.799,
+    "n": 15
+   },
+   "next_to_posted": {
+    "median": 1.057,
+    "n": 15
+   },
+   "posted_to_page_receipt": {
+    "median": 19.292,
+    "n": 15
+   },
+   "whole_to_page_receipt": {
+    "median": 18.341,
+    "n": 5
+   }
+  }
+ },
+ "shared d0": {
+  "asks": 20,
+  "stamped": 20,
+  "ask_ms_median": 58.1,
+  "sums_match": true,
+  "out_of_order": 0,
+  "hops": {
+   "page_post_to_on_message": {
+    "median": 0.988,
+    "n": 20
+   },
+   "on_message_to_native_send": {
+    "median": 0.018,
+    "n": 20
+   },
+   "native_send_to_heard": {
+    "median": 0.105,
+    "n": 20
+   },
+   "heard_to_written": {
+    "median": 0.005,
+    "n": 20
+   },
+   "written_to_first_byte": {
+    "median": 1.865,
+    "n": 20
+   },
+   "first_byte_to_whole": {
+    "median": 50.264,
+    "n": 20
+   },
+   "whole_to_next": {
+    "median": 0.104,
+    "n": 19
+   },
+   "next_to_posted": {
+    "median": 0.109,
+    "n": 19
+   },
+   "posted_to_page_receipt": {
+    "median": 3.784,
+    "n": 19
+   },
+   "whole_to_page_receipt": {
+    "median": 1.975,
+    "n": 1
+   }
+  }
+ },
+ "shared d1": {
+  "asks": 20,
+  "stamped": 20,
+  "ask_ms_median": 76.3,
+  "sums_match": true,
+  "out_of_order": 0,
+  "hops": {
+   "page_post_to_on_message": {
+    "median": 0.937,
+    "n": 20
+   },
+   "on_message_to_native_send": {
+    "median": 0.017,
+    "n": 20
+   },
+   "native_send_to_heard": {
+    "median": 0.052,
+    "n": 20
+   },
+   "heard_to_written": {
+    "median": 0.005,
+    "n": 20
+   },
+   "written_to_first_byte": {
+    "median": 1.141,
+    "n": 20
+   },
+   "first_byte_to_whole": {
+    "median": 58.116,
+    "n": 20
+   },
+   "whole_to_next": {
+    "median": 0.056,
+    "n": 16
+   },
+   "next_to_posted": {
+    "median": 0.065,
+    "n": 16
+   },
+   "posted_to_page_receipt": {
+    "median": 18.92,
+    "n": 16
+   },
+   "whole_to_page_receipt": {
+    "median": 16.402,
+    "n": 4
+   }
+  }
+ },
+ "ws d0": {
+  "asks": 20,
+  "stamped": 0,
+  "ask_ms_median": 42.9,
+  "sums_match": true,
+  "out_of_order": 0,
+  "hops": {}
+ },
+ "ws d1": {
+  "asks": 20,
+  "stamped": 0,
+  "ask_ms_median": 61.8,
+  "sums_match": true,
+  "out_of_order": 0,
+  "hops": {}
+ },
+ "wt d0": {
+  "asks": 20,
+  "stamped": 0,
+  "ask_ms_median": 16.0,
+  "sums_match": true,
+  "out_of_order": 0,
+  "hops": {}
+ },
+ "wt d1": {
+  "asks": 20,
+  "stamped": 0,
+  "ask_ms_median": 31.2,
+  "sums_match": true,
+  "out_of_order": 0,
+  "hops": {}
+ }
+}
