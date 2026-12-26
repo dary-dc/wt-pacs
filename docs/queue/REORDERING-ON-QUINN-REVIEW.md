@@ -4,6 +4,16 @@ heartbeat: 2026-12-26 04:58 UTC
 by: A5FgSuYi
 outputs: (none yet)
 
+## Plan
+
+Decided by §Reviews (blind; measurement checks) and the brief of REORDERING-ON-QUINN; not merged.
+1. Pre-registration: the protocol commit 61407b5fc precedes the first counted row's commit; the protocol unchanged after it.
+2. Rows: the committed rows.tsv/summary.raw match what the page's protocol says (arms, rounds, seeded interleave, misses).
+3. Recompute every number in the page's results and Result line from the raw rows with an independent script.
+4. Claims inside fixtures (lab relay, link parameters); theory/derived/measured labelled; sources quoted verbatim (spot-check against source).
+5. Any arm below its best (e.g. Cubic's arms really Cubic; thresholds really applied); code: the two lab levers' tests rerun and mutated; nothing outside the brief changed (diff vs claude/release-v0); the simpler form.
+6. Verdict: blockers append fix rows and their review; else "ready to merge: branch, commit". Findings in docs/queue/REORDERING-ON-QUINN-REVIEW/findings.md.
+
 ## Resume
 
 2026-12-26 04:58 UTC: claimed. Next: the brief.
