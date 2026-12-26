@@ -1,0 +1,286 @@
+### OffscreenCanvas Safari repo:mrdoob/three.js is:issue
+total=11
+  #33559 [closed] 2026-05-11 CI: Tests are not consistently running with WebGPU
+  #28652 [closed] 2024-06-13 WebGLRenderTarget Texture breaks glTF export
+  #18765 [closed] 2020-02-27 GLTFLoader: Doesn't work in Web Worker
+  #26992 [closed] 2023-10-16 Missing typecheck for GLTFExporter
+  #18234 [closed] 2019-12-23 TaskManager: Proposed worker management class
+  #25741 [closed] 2023-03-31 WebGL issues after iOS 16.4 update.
+  #24597 [closed] 2022-09-04 VideoTexture version problem with multiple WebGLRenderer's
+  #21088 [closed] 2021-01-14 Jank with trivial scrolling animation
+  #20132 [closed] 2020-08-20 Texture from TGALoader is flipped in chrome vs firefox
+  #1582 [closed] 2012-03-25 THREE.UnsignedShortType
+  #16782 [closed] 2019-06-14 iOS UIWebView doesn't provide OffscreenCanvas.getContext("2d")
+### OffscreenCanvas Safari repo:mrdoob/three.js is:pull-request
+total=2
+  #27283 [closed] 2023-11-30 Examples: OffscreenCanvas fix safari without WebGL context support
+  #18766 [closed] 2020-02-28 GLTF Loader doesn't work in Web Worker
+### transferControlToOffscreen repo:mrdoob/three.js is:issue
+total=2
+  #31826 [closed] 2025-09-05 WebWoker stop the render loop when use transferControlToOffscreen in CanvasTexture
+  #28950 [closed] 2024-07-23 NodeCache breaking change with offscreenCanvas in WebGPURenderer and Point Light
+### transferControlToOffscreen repo:mrdoob/three.js is:pull-request
+total=0
+### offscreen worker Safari repo:mrdoob/three.js is:issue
+total=1
+  #18234 [closed] 2019-12-23 TaskManager: Proposed worker management class
+### offscreen worker Safari repo:mrdoob/three.js is:pull-request
+total=0
+### context lost Safari worker repo:mrdoob/three.js is:issue
+total=5
+  #35659 [closed] 2026-11-22 WebGPURenderer: `compileAsync()` doesn't build the pipeline a `DirectRenderPipeline` draw uses
+  #33559 [closed] 2026-05-11 CI: Tests are not consistently running with WebGPU
+  #26183 [closed] 2023-06-02 Texture: Performance issues with hardware sRGB decode.
+  #23968 [closed] 2022-04-29 Non-smooth Points 'sizeAttenuation' on M1 Macbooks
+  #18540 [closed] 2020-02-04 DRACOLoader fails only on iOS Safari, only in production build
+### context lost Safari worker repo:mrdoob/three.js is:pull-request
+total=1
+  #24466 [closed] 2022-08-08 WebGLRenderer:  Async Readback API - WIP
+### OffscreenCanvas Safari repo:BabylonJS/Babylon.js is:issue
+total=1
+  #5811 [closed] 2019-01-24 Web workers / Offscreen canvas / async APIs 
+### OffscreenCanvas Safari repo:BabylonJS/Babylon.js is:pull-request
+total=2
+  #13803 [closed] 2023-05-03 Dump Tools: Use an offscreen canvas
+  #11109 [closed] 2021-09-18 Properly invert ImageBitmaps
+### transferControlToOffscreen repo:BabylonJS/Babylon.js is:issue
+total=1
+  #5811 [closed] 2019-01-24 Web workers / Offscreen canvas / async APIs 
+### transferControlToOffscreen repo:BabylonJS/Babylon.js is:pull-request
+total=0
+### offscreen worker Safari repo:BabylonJS/Babylon.js is:issue
+total=1
+  #5811 [closed] 2019-01-24 Web workers / Offscreen canvas / async APIs 
+### offscreen worker Safari repo:BabylonJS/Babylon.js is:pull-request
+total=1
+  #13803 [closed] 2023-05-03 Dump Tools: Use an offscreen canvas
+### context lost Safari worker repo:BabylonJS/Babylon.js is:issue
+total=0
+### context lost Safari worker repo:BabylonJS/Babylon.js is:pull-request
+total=1
+  #17216 [closed] 2025-10-01 Playground Editor V2: Multi-file, ES modules, NPM Support + Build output hashing
+### OffscreenCanvas Safari repo:BabylonJS/Documentation is:issue
+total=0
+### OffscreenCanvas Safari repo:BabylonJS/Documentation is:pull-request
+total=0
+### transferControlToOffscreen repo:BabylonJS/Documentation is:issue
+total=0
+### transferControlToOffscreen repo:BabylonJS/Documentation is:pull-request
+total=0
+### offscreen worker Safari repo:BabylonJS/Documentation is:issue
+total=0
+### offscreen worker Safari repo:BabylonJS/Documentation is:pull-request
+total=0
+### context lost Safari worker repo:BabylonJS/Documentation is:issue
+total=0
+### context lost Safari worker repo:BabylonJS/Documentation is:pull-request
+total=0
+### OffscreenCanvas Safari repo:pixijs/pixijs is:issue
+total=6
+  #12505 [open] 2026-12-06 Bug: Text in the macOS system font is cut off on the right in Firefox
+  #10849 [open] 2024-08-09 Bug: Alpha renders incorrectly for unclear reasons in Webkit and Blink
+  #10951 [closed] 2024-10-01 Bug: DynamicBitmap destroy on offscreen canvas
+  #8316 [closed] 2022-05-04 Text alignment in 6.3.1 seems to work differently across browsers
+  #7009 [closed] 2020-11-17 5.4.0-rc2 OffscreenCanvas issue
+  #6001 [closed] 2019-08-08 Crash Chrome when using BlinkMacSystemFont with PIXI.Text
+### OffscreenCanvas Safari repo:pixijs/pixijs is:pull-request
+total=2
+  #8700 [closed] 2022-10-07 WIP: Added willReadFrequently to text metrics context
+  #5938 [closed] 2019-07-22 Fix TextMetrics OffscreenCanvas context null
+### transferControlToOffscreen repo:pixijs/pixijs is:issue
+total=6
+  #11508 [open] 2025-07-01 Bug: renderer.resize(width, height) not working in big size in Offscreen canvas
+  #11450 [closed] 2025-05-29 Bug: onclick event for sprite/container not work in web worker
+  #9421 [closed] 2023-05-08 Bug: Creating a PIXI.Renderer() with an OffscreenCanvas in a worker fails due to internal access of `document`
+  #10993 [closed] 2024-10-13 Bug: autoDensity option errors when used with `OffscreenCanvas`
+  #10722 [closed] 2024-07-09 Bug: When using smartlook to record in website canvas use the canvas flickers
+  #4538 [closed] 2017-12-14 Experimental: OffscreenCanvas
+### transferControlToOffscreen repo:pixijs/pixijs is:pull-request
+total=1
+  #8904 [closed] 2022-11-29 Support XML fonts in Webworker
+### offscreen worker Safari repo:pixijs/pixijs is:issue
+total=1
+  #10951 [closed] 2024-10-01 Bug: DynamicBitmap destroy on offscreen canvas
+### offscreen worker Safari repo:pixijs/pixijs is:pull-request
+total=0
+### context lost Safari worker repo:pixijs/pixijs is:issue
+total=0
+### context lost Safari worker repo:pixijs/pixijs is:pull-request
+total=0
+### OffscreenCanvas Safari repo:visgl/deck.gl is:issue
+total=0
+### OffscreenCanvas Safari repo:visgl/deck.gl is:pull-request
+total=0
+### transferControlToOffscreen repo:visgl/deck.gl is:issue
+total=0
+### transferControlToOffscreen repo:visgl/deck.gl is:pull-request
+total=1
+  #10017 [closed] 2026-02-20 feat(core): Add OffscreenCanvas type support to DeckProps
+### offscreen worker Safari repo:visgl/deck.gl is:issue
+total=0
+### offscreen worker Safari repo:visgl/deck.gl is:pull-request
+total=0
+### context lost Safari worker repo:visgl/deck.gl is:issue
+total=0
+### context lost Safari worker repo:visgl/deck.gl is:pull-request
+total=0
+### OffscreenCanvas Safari repo:visgl/luma.gl is:issue
+total=0
+### OffscreenCanvas Safari repo:visgl/luma.gl is:pull-request
+total=2
+  #3194 [closed] 2026-09-08 fix(website): keep WebGL fallback without OffscreenCanvas
+  #2872 [closed] 2026-08-03 perf: trim backend browser detection
+### transferControlToOffscreen repo:visgl/luma.gl is:issue
+total=0
+### transferControlToOffscreen repo:visgl/luma.gl is:pull-request
+total=0
+### offscreen worker Safari repo:visgl/luma.gl is:issue
+total=0
+### offscreen worker Safari repo:visgl/luma.gl is:pull-request
+total=0
+### context lost Safari worker repo:visgl/luma.gl is:issue
+total=0
+### context lost Safari worker repo:visgl/luma.gl is:pull-request
+total=1
+  #3702 [closed] 2026-11-07 fix(website): improve iPhone docs and example navigation
+### OffscreenCanvas Safari repo:maplibre/maplibre-gl-js is:issue
+total=0
+### OffscreenCanvas Safari repo:maplibre/maplibre-gl-js is:pull-request
+total=5
+  #8339 [closed] 2026-09-06 perf: read image pixels back through an OffscreenCanvas
+  #3185 [closed] 2023-10-07 Fix Raster DEM decoding in safari private browsing mode
+  #7294 [closed] 2026-03-19 Cleanup: Remove legacy browser compatibility code (Baseline 2016)
+  #2458 [closed] 2023-04-29 Index by grapheme
+  #325 [closed] 2021-09-09 Fix regression of ImageBitmap in Safari
+### transferControlToOffscreen repo:maplibre/maplibre-gl-js is:issue
+total=0
+### transferControlToOffscreen repo:maplibre/maplibre-gl-js is:pull-request
+total=0
+### offscreen worker Safari repo:maplibre/maplibre-gl-js is:issue
+total=2
+  #1876 [open] 2022-11-26 Google PageSpeed score
+  #3110 [closed] 2023-09-23 Hillshade and 3d terrain look wrong in iOS 17 private browsing mode
+### offscreen worker Safari repo:maplibre/maplibre-gl-js is:pull-request
+total=7
+  #3185 [closed] 2023-10-07 Fix Raster DEM decoding in safari private browsing mode
+  #1891 [closed] 2022-11-30 use webgl2 when available
+  #1802 [closed] 2022-11-02 Make request for ImageSource cancelable
+  #1258 [closed] 2022-05-30 reset attrib summary element styles
+  #1022 [closed] 2022-02-24 Terrain 3D
+  #1234 [closed] 2022-05-13 Adding 'cooperative gestures' as an option when creating a map
+  #325 [closed] 2021-09-09 Fix regression of ImageBitmap in Safari
+### context lost Safari worker repo:maplibre/maplibre-gl-js is:issue
+total=2
+  #2507 [closed] 2023-05-11 Proposal: Better support for overzooming via very large tile extents
+  #3110 [closed] 2023-09-23 Hillshade and 3d terrain look wrong in iOS 17 private browsing mode
+### context lost Safari worker repo:maplibre/maplibre-gl-js is:pull-request
+total=2
+  #8491 [closed] 2026-09-18 Fix the web worker resource leak and recover maps after the browser terminates the workers
+  #1891 [closed] 2022-11-30 use webgl2 when available
+### OffscreenCanvas Safari repo:CesiumGS/cesium is:issue
+total=1
+  #6896 [open] 2018-08-08 WebGL in workers via OffscreenCanvas
+### OffscreenCanvas Safari repo:CesiumGS/cesium is:pull-request
+total=0
+### transferControlToOffscreen repo:CesiumGS/cesium is:issue
+total=0
+### transferControlToOffscreen repo:CesiumGS/cesium is:pull-request
+total=0
+### offscreen worker Safari repo:CesiumGS/cesium is:issue
+total=1
+  #6896 [open] 2018-08-08 WebGL in workers via OffscreenCanvas
+### offscreen worker Safari repo:CesiumGS/cesium is:pull-request
+total=0
+### context lost Safari worker repo:CesiumGS/cesium is:issue
+total=1
+  #8401 [closed] 2019-11-15 Warning during webpack compilation of ES6 modules
+### context lost Safari worker repo:CesiumGS/cesium is:pull-request
+total=0
+### OffscreenCanvas Safari repo:cornerstonejs/cornerstone3D is:issue
+total=0
+### OffscreenCanvas Safari repo:cornerstonejs/cornerstone3D is:pull-request
+total=1
+  #3174 [closed] 2026-11-26 fix(core): render nothing into a lost WebGL context, and keep rendering after a throw
+### transferControlToOffscreen repo:cornerstonejs/cornerstone3D is:issue
+total=0
+### transferControlToOffscreen repo:cornerstonejs/cornerstone3D is:pull-request
+total=0
+### offscreen worker Safari repo:cornerstonejs/cornerstone3D is:issue
+total=0
+### offscreen worker Safari repo:cornerstonejs/cornerstone3D is:pull-request
+total=1
+  #3167 [closed] 2026-11-25 feat(core): GPU memory failures, the wait for WebGL and calibration for auto
+### context lost Safari worker repo:cornerstonejs/cornerstone3D is:issue
+total=0
+### context lost Safari worker repo:cornerstonejs/cornerstone3D is:pull-request
+total=2
+  #3167 [closed] 2026-11-25 feat(core): GPU memory failures, the wait for WebGL and calibration for auto
+  #2768 [closed] 2026-06-21 chore(testing): Add new self-hosted runner for playwright tests.
+### OffscreenCanvas Safari repo:flutter/flutter is:issue
+total=18
+  #145420 [open] 2024-03-19 [web] Adopt single-context OffscreenCanvas rendering on Safari and Firefox (blocked by slow ImageBitmap transfer)
+  #198398 [closed] 2026-12-11 [canvaskit] Resize the canvas to 0x0 before losing its WebGL context on teardown
+  #175892 [open] 2025-09-24 Flutter embedded web large heights causes rendering issues with `multiViewEnabled` and `viewConstraints`
+  #188164 [open] 2026-06-18 Web (CanvasKit): the rendered UI is malformed or missing in an Android WebView on Samsung Xclipse GPUs (ANGLE-on-Vulkan) — regression between 3.38.5 and 3.41
+  #140417 [closed] 2023-12-19 [web:canvaskit] consider switching to transferToImageBitmap
+  #145360 [open] 2024-03-18 [web] explicit platform view compositing modes
+  #150801 [closed] 2024-06-25 Revisit disabled `OffscreenCanvas` support for Safari
+  #194283 [closed] 2026-10-13 [web] CanvasKit: downscaled images now generate mipmaps (kFast_SrcRectConstraint), blacking out ChromeOS on PowerVR Rogue GPUs
+  #195025 [closed] 2026-10-22 [web] CanvasKit view goes blank after a few removeView/addView cycles in Safari: too many active WebGL contexts
+  #189451 [closed] 2026-07-14 [vector_graphics] useHtmlRenderObject() doesn't catch engine surface-creation failures; SVG widgets crash repeatedly (CanvasKitError on 3.38.x, bare JS string on 3.44.x)
+  #187660 [closed] 2026-06-07 [web][skwasm] Design proposal: make Skwasm usable on Safari and Firefox without relying on slow ImageBitmap transfers
+  #180690 [closed] 2026-01-08 [google_sign_in_web] signing in with google looks incompatible with WASM
+  #171402 [closed] 2025-06-30 Flutter web not rendering the UI on latest Chrome
+  #128349 [closed] 2023-06-06 Application fully stucked when use ShaderMask on Web iPhone
+  #159974 [closed] 2024-12-09 Content is stretched when using canvaskit in Mobile Browsers
+### OffscreenCanvas Safari repo:flutter/flutter is:pull-request
+total=7
+  #198011 [closed] 2026-12-06 [web] Release Skwasm WebGL contexts on surface disposal
+  #196257 [closed] 2026-11-09 [web] Recover CanvasKit surfaces from WebGL failures without per-frame null crashes
+  #124750 [closed] 2023-04-13 Roll Flutter Engine from 372946ec7e64 to f242cbca64e4 (9 revisions)
+  #124747 [closed] 2023-04-13 Roll Flutter Engine from 372946ec7e64 to 9b72a5ddf17e (8 revisions)
+  #124752 [closed] 2023-04-13 Roll Flutter Engine from 372946ec7e64 to 66868fa6d1a8 (10 revisions)
+  #124757 [closed] 2023-04-13 Roll Flutter Engine from 372946ec7e64 to 39ec48fd7ebe (12 revisions)
+  #124754 [closed] 2023-04-13 Roll Flutter Engine from 372946ec7e64 to b50954c3f7d6 (11 revisions)
+### transferControlToOffscreen repo:flutter/flutter is:issue
+total=0
+### transferControlToOffscreen repo:flutter/flutter is:pull-request
+total=1
+  #188628 [closed] 2026-06-26 [web] Record end-to-end presentation duration in benchmarks
+### offscreen worker Safari repo:flutter/flutter is:issue
+total=0
+### offscreen worker Safari repo:flutter/flutter is:pull-request
+total=2
+  #195105 [open] 2026-10-22 [web] Add opt-in hybrid Skwasm canvas presentation
+  #188628 [closed] 2026-06-26 [web] Record end-to-end presentation duration in benchmarks
+### context lost Safari worker repo:flutter/flutter is:issue
+total=9
+  #181433 [open] 2026-01-24 Flutter Notable Commits - 2026
+  #186947 [closed] 2026-05-22 [web] Shader compilation error in CanvasKit and Skwasm on Chrome Intel Mac; only canvasKitForceCpuOnly works
+  #156842 [closed] 2024-10-15 Error: "The targeted input element must be the active input element" when switching focus between TextFormField
+  #119536 [closed] 2023-01-30 [web][3.7] Emojis are not properly rendered
+  #146302 [closed] 2024-04-04 Mac Safari Update, Version 17.4.1 , has broken our Flutter Web Game
+  #120808 [closed] 2023-02-15 Mac_ios hot_mode_dev_cycle_ios__benchmark is 2.00% flaky, `Process exited with status = -1 (0xffffffff) lost connection`
+  #24341 [closed] 2018-11-14 Calling cloud functions offline crashes the app
+  #26602 [closed] 2019-01-15 App crashes on iOS when deleting combining characters
+  #30279 [closed] 2019-03-31 Sudden application crash after hotreload
+### context lost Safari worker repo:flutter/flutter is:pull-request
+total=1
+  #198011 [closed] 2026-12-06 [web] Release Skwasm WebGL contexts on surface disposal
+### OffscreenCanvas Safari repo:flutter/engine is:issue
+{"message":"Validation Failed","errors":[{"message":"The listed users and repositories cannot be searched either because the resources do not exist or you do not have permission to view them.","resource":"Search","field":"q","code":"invalid"}],"documentation_url":"https://docs.github.com/v3/search/","status":"422"}gh: Validation Failed (HTTP 422)
+### OffscreenCanvas Safari repo:flutter/engine is:pull-request
+{"message":"Validation Failed","errors":[{"message":"The listed users and repositories cannot be searched either because the resources do not exist or you do not have permission to view them.","resource":"Search","field":"q","code":"invalid"}],"documentation_url":"https://docs.github.com/v3/search/","status":"422"}gh: Validation Failed (HTTP 422)
+### transferControlToOffscreen repo:flutter/engine is:issue
+{"message":"Validation Failed","errors":[{"message":"The listed users and repositories cannot be searched either because the resources do not exist or you do not have permission to view them.","resource":"Search","field":"q","code":"invalid"}],"documentation_url":"https://docs.github.com/v3/search/","status":"422"}gh: Validation Failed (HTTP 422)
+### transferControlToOffscreen repo:flutter/engine is:pull-request
+{"message":"Validation Failed","errors":[{"message":"The listed users and repositories cannot be searched either because the resources do not exist or you do not have permission to view them.","resource":"Search","field":"q","code":"invalid"}],"documentation_url":"https://docs.github.com/v3/search/","status":"422"}gh: Validation Failed (HTTP 422)
+### offscreen worker Safari repo:flutter/engine is:issue
+{"message":"Validation Failed","errors":[{"message":"The listed users and repositories cannot be searched either because the resources do not exist or you do not have permission to view them.","resource":"Search","field":"q","code":"invalid"}],"documentation_url":"https://docs.github.com/v3/search/","status":"422"}gh: Validation Failed (HTTP 422)
+### offscreen worker Safari repo:flutter/engine is:pull-request
+{"message":"Validation Failed","errors":[{"message":"The listed users and repositories cannot be searched either because the resources do not exist or you do not have permission to view them.","resource":"Search","field":"q","code":"invalid"}],"documentation_url":"https://docs.github.com/v3/search/","status":"422"}gh: Validation Failed (HTTP 422)
+### context lost Safari worker repo:flutter/engine is:issue
+{"message":"Validation Failed","errors":[{"message":"The listed users and repositories cannot be searched either because the resources do not exist or you do not have permission to view them.","resource":"Search","field":"q","code":"invalid"}],"documentation_url":"https://docs.github.com/v3/search/","status":"422"}gh: Validation Failed (HTTP 422)
+### context lost Safari worker repo:flutter/engine is:pull-request
+{"message":"Validation Failed","errors":[{"message":"The listed users and repositories cannot be searched either because the resources do not exist or you do not have permission to view them.","resource":"Search","field":"q","code":"invalid"}],"documentation_url":"https://docs.github.com/v3/search/","status":"422"}gh: Validation Failed (HTTP 422)
+DONE
