@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 22:34 UTC
-heartbeat: 2026-12-26 22:34 UTC
+heartbeat: 2026-12-26 22:41 UTC
 by: NwSgHk9p
-outputs: (none yet)
+outputs: claude/list-in-the-product 1490d804d
 
 ## Plan
 
@@ -22,6 +22,7 @@ Decided by the brief (amended 12-26 18:55): build the proposal's steps 1-3 on `c
 
 ## Resume
 
+2026-12-26 22:41 UTC: 22:41 server part pushed (1490d804d, claude/list-in-the-product): want/list messages, walk, open frames, bound, --list-default, patches; lib tests 200 pass. Next: server tests (walk, accept word, redial, bound wake), then the page.
 2026-12-26 22:34 UTC: claimed. Next: the brief.
 
 ## Result
