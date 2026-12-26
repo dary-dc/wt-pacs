@@ -127,3 +127,39 @@ Computers and the disk:
 * into `claude/page-kept-whole`: `claude/page-whole-background` b8c21e354 (970). Not `claude/page-whole-android` (966) yet: two reviews passed its return work at 0a1630271, but the trial's blocker is open; `claude/page-whole-iphone` 0609db250 (974) goes into it and has moved since with its running fix.
 * into `claude/ring-fewer-notices`: `claude/rust-client-drain` 5e5813c64 (967).
 * into `claude/reconnect-keeps-dead-wifi`: `claude/reconnect-move-by-case` e7ea56ac5 (968), then `claude/quiet-wifi-native-keeps-asks` 22b319786 (978).
+
+## 2026-12-26 12:41 UTC
+
+**Ended since 09:41** (about 70 rows, one blocked; emulators, simulators, runners and containers, no phone):
+
+The controller, the list and the server:
+* RUST-CLIENT-UNDER-CUBIC, review: under `cubic-restart` a lone frame reaches the Rust client in 13.4 ms, against 16.5 under `bbr-bound` and 40.4 under `bbr`, decode off; decode on, 39.2 against `bbr-bound`'s 33.6 (measured, emulator, loopback). The app needs no controller of its own.
+* LIST-BOUNDED-TRIAL, review, fix, review: by its rule today's messages stay. The list wins a burst's slowest step (0.38× and 0.68× today's best) and ties the rest; the "sooner first picture" was the rig's and is withdrawn (measured, container, 20 Mbit/s relay). LIST-GESTURES-TRIAL runs.
+* CONTROLLER-AND-LIST-PAGE, review, fix, review: the owner's page is ready, `docs/queue/CONTROLLER-AND-LIST-PAGE/page.md`.
+* QUIET-CLIENT-AT-RESTART: a restart whose close is lost held the view about 30 s in 2 of 2 such rounds; a 1 s keep-alive ended 6 of 6 within 0.5 s of the new server (measured, emulator, few rounds). Its review runs.
+* SERVER-CPUS-BY-LOAD: keep two cores (theory on measured costs). RECEIVER-OVERRUN-SENDS, fix, reviews: `bbr` sends Chrome 1.95× on a fast loopback, the bound 1.04× (measured, one runner).
+* DISK-READERS on runners, fixes, reviews: the ring never passes 4 threads, the pool reaches 270 (measured, two runners); wording corrected.
+
+The app and the page:
+* QUIET-WIFI-PAGE-KEEPS-ASKS, review: at a silent Wi-Fi the page lost 0 of 25 tries, the release 16 of 26 (measured, emulator). The switch client: 0 of 43.
+* PAGE-WHOLE-ANDROID-TRIAL-FIX, review: the relay's key reaches the iOS shell, 56 of 56 exact; the last run's blocker is closed. PAGE-WHOLE-IPHONE-RETURN-FIX, review: Android's fix cures the iPhone's return, 3 of 3 (behaviour, simulators).
+* APP-CLIENT-WITHOUT-WEBTRANSPORT, review: the page takes the app's link by itself. IOS-SHELL-SERVER-LOST runs on the lost frames.
+* UNDER-PAGE-PHONE-KIT-FIX, LINKS-PHONE-KIT-FIX, FINGER-SCROLL-CELL-FIX-2, reviews: three phone kits have no blocker left.
+* APP-PAGE-AFTER-THE-NIGHT, review; APP-STUDIES-GATHER: nine app studies stand on PR 990; its review runs. PRs 966 and 974 are out: two QUIC endpoints for one relay.
+* FRAME-BUFFER-REUSE-THEORY: no change proposed (theory).
+
+**Blocked:** CLEAN-UPS-OF-THREE, only at its pull request, refused to that session. Two of three items are done and pushed; no row appended to open it.
+
+**Appended, each with its review:** RELEASE-GATHER-12: a dozen reviewed PRs are in neither 972 nor 975, and most conflict with them. UNDER-PAGE-WHOLE-TOGETHER: PRs 953, 981 and 956 fix one view, conflict, and were never measured together. APP-RELAY-ONE-ENDPOINT: which endpoint the one relay keeps, with the run that choice needs.
+**Changed:** CLEAN-UPS-OF-THREE-REVIEW reads the pushed branch and no longer waits for `done`. SWITCH-CLIENT-KEEP-ON-LOST-FIX-REVIEW has nothing to review and is told so. NATIVE-IDLE-PHONE-TOOLS takes the keep-alive's interval as an argument.
+**Order:** reviews, then the rest; no fix is ready. By heartbeat 8 rows run; 13 are ready or due within 30 minutes. RemoteTrigger is not in this session (ToolSearch: "No matching deferred tools found"); no row started by hand.
+**Left for a later run:** on `claude/list-bounded` the gate's lab part stops at the disk-access arms' patch check, before and after the fix; it matters only if that branch is gathered.
+
+**Waits for the owner:** (1) Merge PR 972, then 975. (2) PR 959: the app's side is now measured and speaks for it. (3) Open the draft PR of `claude/clean-ups-of-three` into the release, so CI runs; and the range pass: keep it, drop that test arm, or wrap it. (4) The native client's keep-alive: PR 932 says 15 s, PR 956 says 1 s (73 B each time; the radio's cost is theory). (5) The list: today's messages by the rule, or the list for its bursts; LIST-GESTURES-TRIAL adds to it. (6) If the iPhone refutes our page: our buttons over native drawing, or native screens, first. (7) Page: keep dialling when Wi-Fi returns, or only at a loss; a phone decides. (8) A command's failed dial could wait as fills now do, which removes the `lost` flag: proposed, not built. (9) The server's hard CPU cap, or a weight. (10) Phone runs: the S23 link kit (`CONGESTION=bbr-bound`), the under-page kit, the finger test, sitting C. (11) From before: the first version reconnects and the move waits; PR 969; the candidate's 2 % bound; 5G at its rate; pausing a begun frame.
+
+**Ready to merge, by their reviews (none merged), beside the earlier lists:**
+* into the release, all in RELEASE-GATHER-12's brief: 921 8698bdb58, 930 bc1984871 (after 903), 979 c63ecd139, 932 c5908dd32, 917 bbac7615d, 890 527deebdb, 927 2ea0c3438 (its CI red on an outside download), 958 775e1cb93, 922 6faa7cbba, 898 e7e06bffe.
+* into `claude/page-kept-whole`: 966 40e64284f; into it, 974 956fa267d and 977 c97fdedb3. APP-RELAY-ONE-ENDPOINT joins them to PR 990.
+* into `claude/app-docs-gather`: 938 f09fd54b0; 926, 944, 971 and 982 are in PR 990.
+* into `claude/disk-readers`: 980 b3e2e8ab0, which holds 942. Into `claude/reconnect-move-by-case`: 976 f43824f9d, beside 978 (they conflict in the line doc only).
+* 961 abc82e0b8 into `claude/paint-under-page-android`; 934 963d6ff31 into `claude/native-change-on-apple`; 888 bb8af91f6 into `claude/app-features-by-route`; 891 c140423ad (`claude/list-bounded`, a lab trial). PR 956 has moved since its review at b572631a6.
