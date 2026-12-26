@@ -1,0 +1,29 @@
+{
+  "name": "rn-page",
+  "version": "0.0.1",
+  "private": true,
+  "description": "The page's own modules on a React Native worker runtime, no web view: docs/app/evidence/react-native-runs-the-page.md §10",
+  "dependencies": {
+    "react": "19.3.0",
+    "react-native": "0.89.1",
+    "react-native-nitro-modules": "0.37.2",
+    "react-native-webgpu": "0.5.17",
+    "react-native-worklets": "0.15.0",
+    "rn-page-core": "file:./core"
+  },
+  "devDependencies": {
+    "@babel/core": "7.28.5",
+    "@babel/preset-env": "7.28.5",
+    "@babel/runtime": "7.28.4",
+    "@react-native-community/cli": "21.1.2",
+    "@react-native-community/cli-platform-android": "21.1.2",
+    "@react-native-community/cli-platform-ios": "21.1.2",
+    "@react-native/babel-preset": "0.89.1",
+    "@react-native/community-cli-plugin": "0.89.1",
+    "@react-native/metro-config": "0.89.1",
+    "nitrogen": "0.37.2"
+  },
+  "engines": {
+    "node": ">=22.11"
+  }
+}

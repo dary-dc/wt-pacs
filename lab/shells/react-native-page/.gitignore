@@ -1,0 +1,13 @@
+node_modules/
+visit.json
+core/nitrogen/
+core/android/native/
+core/native/
+android/app/build/
+android/build/
+android/.gradle/
+android/app/.cxx/
+core/android/.cxx/
+core/android/build/
+ios/Pods/
+ios/build/

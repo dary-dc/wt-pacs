@@ -1,0 +1,8 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "cxxNamespace": ["rnpagecore"],
+  "ios": { "iosModuleName": "RnPageCore" },
+  "android": { "androidNamespace": ["rnpagecore"], "androidCxxLibName": "RnPageCore" },
+  "autolinking": { "Core": { "all": { "language": "c++", "implementationClassName": "HybridCore" } } },
+  "ignorePaths": ["**/node_modules"]
+}
