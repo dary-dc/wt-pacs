@@ -73,7 +73,7 @@ def start(adb: list, out, tags=TAGS, every_s=60.0):
     stop = threading.Event()
     log.write(clock_row(adb))
     commands = {
-        "logcat": (adb + ["logcat", "-v", "epoch", "-T", "1", "-s", *tags], logcat_row),
+        "logcat": (adb + ["logcat", "-v", "epoch", "-s", *tags], logcat_row),
         "ip": (adb + ["shell", "TZ=UTC", "ip", "-timestamp", "monitor", "link", "address", "route", "rule"], lambda l: {"source": "ip", "line": l}),
     }
     for source, (cmd, parse) in commands.items():

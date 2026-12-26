@@ -43,11 +43,16 @@ def ip_wall_ms(line: str):
 
 
 def events(rows):
-    """The phone's rows as (wall_ms, kind, fields), in time order: app rows, OS switches, Wi-Fi address losses."""
-    out = []
+    """The phone's rows as (wall_ms, kind, fields), in time order: app rows, OS switches, Wi-Fi address losses; a logcat line
+    (its time is in it) repeated by a second log of one buffer is read once."""
+    out, seen = [], set()
     stamp = None
     for r in rows:
         line = r.get("line", "")
+        if r.get("source") == "logcat":
+            if line in seen:
+                continue
+            seen.add(line)
         if r.get("source") == "logcat" and APP_TAG in line:
             try:
                 app = json.loads(line.split(APP_TAG, 1)[1])
