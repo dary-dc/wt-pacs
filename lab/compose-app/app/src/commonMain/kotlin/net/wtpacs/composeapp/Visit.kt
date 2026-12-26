@@ -37,6 +37,8 @@ class Visit(private val host: Host) {
     private val paints = mutableListOf<JsonElement>()
     private val errors = mutableListOf<JsonElement>()
     private val arrived = mutableMapOf<Int, JsonElement>()
+    /** When the core's event for each frame was taken, in the visit's ms. */
+    private val arrivedAt = mutableMapOf<Int, Double>()
     private var networks = 0
     @Volatile
     private var open = true
@@ -81,13 +83,16 @@ class Visit(private val host: Host) {
         paint(i, keep)
     }
 
-    /** docs/native/evidence/idle-session-redial.md §Protocol: nothing asked for IDLE_MS, then the one frame `i`. */
+    /**
+     * docs/native/evidence/idle-session-redial.md §Protocol: nothing asked for IDLE_MS, then the one frame `i`; its wait
+     * ends at the core's event, `polledMs` at the 50 ms poll that saw it (docs/transport/evidence/keep-alive-on-a-phone.md §5).
+     */
     private suspend fun next(i: Int) {
         delay(IDLE_MS)
         val asked = now()
         core.show(i, 1)
         until("frame $i held", 120) { arrived.containsKey(i) }
-        step("next", "i" to i, "waitMs" to now() - asked)
+        step("next", "i" to i, "waitMs" to arrivedAt.getValue(i) - asked, "polledMs" to now() - asked)
     }
 
     /** The core's events, waited for on another thread and taken on the visit's own. */
@@ -109,6 +114,7 @@ class Visit(private val host: Host) {
             }
             if (native.none { it.jsonObject["collectThread"] != null }) native += obj("collectThread" to o["thread"])
             arrived[frame.jsonPrimitive.int] = o["exact"] ?: JsonNull
+            arrivedAt.getOrPut(frame.jsonPrimitive.int) { now() }
         }
     }
 
