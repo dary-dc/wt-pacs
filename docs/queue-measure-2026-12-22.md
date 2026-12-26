@@ -155,6 +155,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | REACT-NATIVE-SHELL-TRIAL-REVIEW | 12-27 00:00 | REACT-NATIVE-SHELL-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 20:00 |
 | REACT-NATIVE-SHELL-TRIAL-FIX (REACT-NATIVE-SHELL-TRIAL, 12-26: iOS `OurPage` makes its web view before its frame) | 12-26 20:00 | REACT-NATIVE-SHELL-TRIAL done | `lab/shells/react-native/ios` and §Trial on `claude/shell-react-native`, PR 1006 updated | 12-29 20:00 |
 | REACT-NATIVE-SHELL-TRIAL-FIX-REVIEW | 12-26 20:00 | REACT-NATIVE-SHELL-TRIAL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 20:00 |
+| IOS-PAGE-TWO-HEIGHTS-CAUSE (appended by REACT-NATIVE-SHELL-TRIAL-FIX, 12-26: the viewer on the iOS simulator paints at one of two heights, in both shells) | 12-27 00:15 | — | `lab/page-whole/ios`, `client/viewer` if the cause is there, a cause section in `page-whole-iphone.md`, on `claude/ios-page-heights` from `claude/page-whole-iphone`, a draft PR into it | 12-29 20:00 |
+| IOS-PAGE-TWO-HEIGHTS-CAUSE-REVIEW | 12-27 00:15 | IOS-PAGE-TWO-HEIGHTS-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 20:00 |
 | FLUTTER-SHELL (**held**: packs A in the same web view as the plain shell; its links read in `channels-cross-platform.md` §2, WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW 12-26) (the app-routes session, 12-26: our page and our transport inside a Flutter app) | 12-26 17:05 | WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW done | `docs/app/evidence/shell-flutter.md` and `lab/shells/flutter` on `claude/flutter-shell` from `claude/app-docs-gather`, a draft PR into it; CI on a new workflow | 12-29 12:00 |
 | FLUTTER-SHELL-REVIEW (**held**: packs A in the same web view as the plain shell; its links read in `channels-cross-platform.md` §2, WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW 12-26) | 12-26 17:05 | FLUTTER-SHELL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | CAPACITOR-SHELL (the app-routes session, 12-26: our page and our transport inside a Capacitor app) | 12-26 17:05 | WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW done | `docs/app/evidence/shell-capacitor.md` and `lab/shells/capacitor` on `claude/capacitor-shell` from `claude/app-docs-gather`, a draft PR into it; CI on a new workflow | 12-29 12:00 |
@@ -12890,3 +12892,22 @@ Blind, §Reviews: the tests rerun, the mutants redone, the telemetry's `device.r
 ### REPORT-RENDERER-UNKNOWN-REVIEW
 
 Blind, §Reviews: the tests rerun, the mutants redone, the status line's text unchanged. Ends "ready to merge: branch, commit" or fix rows.
+
+### IOS-PAGE-TWO-HEIGHTS-CAUSE (appended by REACT-NATIVE-SHELL-TRIAL-FIX, 2026-12-26)
+
+*Plan.* Found (*measured*, run 52015336373 at `545780eb1` on `claude/shell-react-native`, iOS 18.6 simulator, iPhone 16,
+`fill` and `cine`, 24 visits): the viewer's read-backs are 1179×2277 in 8 visits and 1179×1998 in 16, in both shells
+(plain 3 of 12, React Native 5 of 12), exact at each size and the same hashes in both shells at each size. 279 px = the
+two safe-area insets, 59 + 34 pt at 3× (*derived*). The web view's bounds were 393×852 pt and its insets 0 + 0 pt when
+made, in every React Native visit whichever size followed, so its creation does not decide it. `client/viewer/index.html`
+takes the insets as `env(safe-area-inset-*)` under `viewport-fit=cover`. Decides: which height a reader on an iPhone gets
+on a given open, and the one the viewer means. *Theory* (unconfirmed): the page sizes its canvas before WebKit hands it
+the insets, and only some loads size it again. Options, simplest first: the page sizes from CSS alone so a later inset
+re-lays it; the page sizes again on the insets' change; the shell loads the page only once its insets are set. Check:
+the plain shell alone, `fill`, 12 visits, the page noting its `innerHeight`, the insets as its CSS resolves them and the
+canvas's size at sizing and at first paint; the theory holds if the taller visits are those that sized with insets 0
+and none sized again. The fix, if the cause is ours, ships with a mutant and the same 12 visits all at one height.
+
+### IOS-PAGE-TWO-HEIGHTS-CAUSE-REVIEW
+
+Blind, §Reviews: the rows reread from the raw artifact, the cause's notes against the code at the commit run, the mutant redone. Ends "ready to merge: branch, commit" or fix rows.
