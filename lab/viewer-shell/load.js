@@ -39,6 +39,17 @@
     });
   }
 
+  // paints.js's stamps on this page's clock, or null on a page whose view worker does not load it.
+  function paints() {
+    const channel = new BroadcastChannel("paints");
+    return new Promise((resolve) => {
+      const done = (stamps) => (channel.close(), resolve(stamps));
+      channel.onmessage = ({ data }) => done(data.map((t) => round(t - performance.timeOrigin)));
+      setTimeout(() => done(null), 1000);
+      channel.postMessage("ask");
+    });
+  }
+
   const gaps = (times) => times.slice(1).map((t, i) => t - times[i]);
   const round = (ms) => Math.round(ms * 100) / 100;
   // Every turn's count, and each gap over LONG_MS kept whole: the turns between are the loop's own, a few µs each.
@@ -54,11 +65,12 @@
     const timer = act && setInterval(() => { act(step++); shown.add(number()); }, 16);
     const { turns, frames } = await watch(ms, probe);
     if (timer) clearInterval(timer);
+    const drawn = (await paints())?.filter((t) => t >= turns[0] && t <= turns.at(-1)) ?? null;
     const long = gaps(turns).flatMap((g, i) => (g > LONG_MS ? [i] : []));
     // callbacks.js's, when the page loads it: [start, length, kind] on the turns' clock, as longStarts.
     const callbacks = globalThis.pageCallbacks?.splice(0).map(([t, length, kind]) => [round(t), round(length), kind]) ?? null;
     return { name, probe, ms, before, after: status(), acts: step, shown: shown.size, turns: turns.length, span: round(turns.at(-1) - turns[0]),
-      longGaps: long.map((i) => round(turns[i + 1] - turns[i])), longStarts: long.map((i) => round(turns[i])), frameGaps: gaps(frames).map(round), callbacks };
+      longGaps: long.map((i) => round(turns[i + 1] - turns[i])), longStarts: long.map((i) => round(turns[i])), frameGaps: gaps(frames).map(round), frames: frames.map(round), paints: drawn, callbacks };
   }
 
   globalThis.shellLoad = async (order, probe = "channel") => {
