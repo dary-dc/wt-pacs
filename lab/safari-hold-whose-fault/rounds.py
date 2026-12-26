@@ -3,6 +3,7 @@
 import argparse
 import base64
 import json
+import os
 import random
 import subprocess
 import sys
@@ -22,6 +23,8 @@ STACKS = HERE.parent / "redial-after-drop" / "held_stacks.sh"
 STEPS = 7
 STEP_MS = 500
 WATCH_S = 30
+SAFARI = os.environ.get("SAFARI_NAME", "safari")
+SAFARIDRIVER = os.environ.get("SAFARIDRIVER", "safaridriver")
 LOG_LINES = "unresponsive|sendSync|send - failed|timeout|timed out|terminat|GPUProcess|lost|WebGL|Placeholder|IOSurface"
 
 
@@ -46,7 +49,7 @@ def shot(do, selector, path):
 def webkit_log(since, path):
     """The WebKit log's lines since the round began, on the local clock `log show --start` reads."""
     r = subprocess.run(["sudo", "log", "show", "--start", since, "--style", "compact", "--predicate",
-                        'process BEGINSWITH "com.apple.WebKit" OR process == "Safari"'], capture_output=True, text=True)
+                        'process BEGINSWITH "com.apple.WebKit" OR process BEGINSWITH "Safari"'], capture_output=True, text=True)
     lines = [x for x in r.stdout.splitlines() if any(w.lower() in x.lower() for w in LOG_LINES.split("|"))]
     path.write_text("\n".join(lines[-400:]) + "\n")
     return {"flushFailed": sum("FlushContextSync" in x for x in lines), "unresponsive": sum("became unresponsive" in x for x in lines)}
@@ -54,7 +57,7 @@ def webkit_log(since, path):
 
 def one_round(a, arm, tag):
     browser = ARMS[arm]
-    caps = {"browserName": "safari"} if browser == "safari" else {"browserName": "chrome", "goog:chromeOptions": {"args": ["--no-first-run", "--no-default-browser-check"]}}
+    caps = {"browserName": SAFARI} if browser == "safari" else {"browserName": "chrome", "goog:chromeOptions": {"args": ["--no-first-run", "--no-default-browser-check"]}}
     v = draws.call(browser, "POST", "/session", {"capabilities": {"alwaysMatch": caps}})
     sid = v["sessionId"]
     do = lambda method, path, body=None: draws.call(browser, method, f"/session/{sid}{path}", body)
@@ -112,7 +115,7 @@ def main():
     (a.out / "stacks").mkdir(parents=True, exist_ok=True)
     order = [(arm, r) for r in range(a.rounds) for arm in a.arms.split(",")]
     random.Random(a.seed).shuffle(order)
-    drivers = [subprocess.Popen(draws.driver_command(b)) for b in ("chrome", "safari")]
+    drivers = [subprocess.Popen(draws.driver_command("chrome")), subprocess.Popen([SAFARIDRIVER, "-p", str(draws.DRIVERS["safari"])])]
     try:
         time.sleep(3)
         with (a.out / "rounds.jsonl").open("a") as rows:

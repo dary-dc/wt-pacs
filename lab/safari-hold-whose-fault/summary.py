@@ -58,8 +58,8 @@ def reading(row, shots_dir):
 
 
 def verdict(page_readings, control_readings):
-    """A page's verdict on one image: it holds, it does not, or unclear; void when the control did not hold."""
-    if sum(c.get("held", False) for c in control_readings) < 2:
+    """A page's verdict on one image: it holds, it does not, or unclear; void when the control, if run, did not hold."""
+    if control_readings is not None and sum(c.get("held", False) for c in control_readings) < 2:
         return "void: the control held in fewer than 2 rounds"
     counted = [r for r in page_readings if "void" not in r]
     if len(counted) < 2:

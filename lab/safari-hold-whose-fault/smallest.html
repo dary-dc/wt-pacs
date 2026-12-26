@@ -23,4 +23,5 @@ globalThis.run = () => {
   for (let i = 1; i <= 7; i++) setTimeout(() => worker.postMessage({ step: i }), 1000 + (i - 1) * 500);
 };
 document.getElementById("run").onclick = () => globalThis.run();
+if (new URLSearchParams(location.search).has("auto")) setTimeout(globalThis.run, 3000);
 </script>

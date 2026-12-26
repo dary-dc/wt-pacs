@@ -9,15 +9,13 @@ rm -rf "$RUN" && mkdir -p "$RUN"
 {
   sw_vers
   echo "Safari $(defaults read /Applications/Safari.app/Contents/Info CFBundleShortVersionString) $(defaults read /Applications/Safari.app/Contents/Info CFBundleVersion)"
+  echo "Safari Technology Preview $(defaults read '/Applications/Safari Technology Preview.app/Contents/Info' CFBundleShortVersionString 2>/dev/null || echo none)"
   echo "Chrome $(defaults read '/Applications/Google Chrome.app/Contents/Info' CFBundleShortVersionString 2>/dev/null || echo none)"
   echo "control tree $(cat "$CONTROL/TREE")"
   uname -m
 } > "$RUN/where.txt" 2>&1
 
-rm -rf "$RUN/three"
-git -c advice.detachedHead=false clone -q --depth 1 --branch "$THREE_TAG" --filter=blob:none --sparse https://github.com/mrdoob/three.js "$RUN/three"
-git -C "$RUN/three" sparse-checkout set --no-cone /build/ /examples/jsm/offscreen/ /examples/textures/matcaps/matcap-porcelain-white.jpg /examples/webgl_worker_offscreencanvas.html /examples/main.css
-echo "three.js $THREE_TAG $(git -C "$RUN/three" rev-parse HEAD)" >> "$RUN/where.txt"
+"$HERE/three.sh" "$RUN/three" >> "$RUN/where.txt"
 
 echo '{}' > "$RUN/metadata.json"
 (cd "$CONTROL" && exec python3 server/dev-server.py --port 8766 --metadata "$OLDPWD/$RUN/metadata.json") > "$RUN/page-control.log" 2>&1 &

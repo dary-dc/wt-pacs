@@ -1,4 +1,4 @@
-# Safari's hold with none of our code in the page, §15's stand-in as the positive control, on two runner images: docs/client/evidence/safari-hold-whose-fault.md.
+# Safari's hold with none of our code in the page on every Safari the runners offer (§3 ran macos-26 and macos-15's own Safari): docs/client/evidence/safari-hold-whose-fault.md §5.
 # A push to this row's branch alone; no secret; rows leave as an artifact.
 name: safari-hold-whose-fault
 
@@ -23,7 +23,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: [macos-26, macos-15]
+        include:
+          - { image: macos-15-intel, safari: safari }
+          - { image: macos-14, safari: safari }
+          - { image: macos-26, safari: stp }
+          - { image: macos-15, safari: stp }
     runs-on: ${{ matrix.image }}
     timeout-minutes: 90
     steps:
@@ -35,6 +39,13 @@ jobs:
           persist-credentials: false
           ref: ${{ env.CONTROL_REV }}
           path: control
+      - name: Safari Technology Preview and its driver
+        if: matrix.safari == 'stp'
+        run: |
+          brew install --cask safari-technology-preview
+          sudo "/Applications/Safari Technology Preview.app/Contents/MacOS/safaridriver" --enable
+          echo "SAFARI_NAME=Safari Technology Preview" >> "$GITHUB_ENV"
+          echo "SAFARIDRIVER=/Applications/Safari Technology Preview.app/Contents/MacOS/safaridriver" >> "$GITHUB_ENV"
       - name: The rounds
         run: |
           echo "$CONTROL_REV, §15's stand-in" > control/TREE
@@ -43,18 +54,41 @@ jobs:
         if: always()
         run: |
           for f in /Applications/Safari.app/Contents/Info.plist \
-            /System/Library/Frameworks/WebKit.framework/Versions/A/Resources/Info.plist \
-            /Library/Apple/System/Library/StagedFrameworks/Safari/WebKit.framework/Versions/A/Resources/Info.plist; do
+            "/Applications/Safari Technology Preview.app/Contents/Info.plist" \
+            /System/Library/Frameworks/WebKit.framework/Versions/A/Resources/Info.plist; do
             echo "$f $(defaults read "$f" CFBundleVersion 2>&1)"
           done >> lab/safari-hold-whose-fault/run/where.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: safari-hold-whose-fault-${{ matrix.image }}
+          name: safari-hold-whose-fault-${{ matrix.image }}-${{ matrix.safari }}
           path: |
             lab/safari-hold-whose-fault/run/*.jsonl
             lab/safari-hold-whose-fault/run/*.txt
             lab/safari-hold-whose-fault/run/*.log
             lab/safari-hold-whose-fault/run/*.png
             lab/safari-hold-whose-fault/run/stacks/*
+          if-no-files-found: warn
+
+  ios:
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [macos-26, macos-15]
+    runs-on: ${{ matrix.image }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The rounds on every iOS simulator runtime
+        run: lab/safari-hold-whose-fault/ios.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: safari-hold-whose-fault-ios-${{ matrix.image }}
+          path: |
+            lab/safari-hold-whose-fault/ios/*.txt
+            lab/safari-hold-whose-fault/ios/*.log
+            lab/safari-hold-whose-fault/ios/ios-*/**
           if-no-files-found: warn
