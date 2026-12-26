@@ -3493,6 +3493,68 @@ mod tests {
         server.abort();
     }
 
+    /// Under `--rank-by-want` the opening want's frames rank above 0, yet the session is answered first: the server's
+    /// first sends after the CONNECT are lost, so the 200 is resent beside those frames, on a link where they take seconds.
+    /// docs/design/evidence/list-opening-redials.md
+    #[cfg(feature = "lab-levers")]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn under_ranked_frames_the_session_is_answered_first() {
+        let frames = 16u32;
+        let fx = Fixture::new(frames);
+        let lab = LabLevers { rank_by_want: true, ..LabLevers::default() };
+        let (port, server) = serving(ServeConfig { opening_ask: true, lab, ..fx.config() }).await;
+        let endpoint = client(pinned(fx.cert_hash));
+        for dial in 0..3 {
+            let relay = dark_after_connect(port).await;
+            let url = format!("https://{relay}/?want=0-{}", frames - 1);
+            let session = tokio::time::timeout(Duration::from_secs(2), endpoint.connect(url)).await;
+            let session = session.unwrap_or_else(|_| panic!("dial {dial}: the 200 waited behind the frames"));
+            session.expect("session refused").close(VarInt::from_u32(0), b"");
+        }
+        server.abort();
+    }
+
+    /// A relay to the server on `port` at 2 Mbit/s towards the client, that drops the server's datagrams for 50 ms from
+    /// the client's first datagram with no Initial first in it (its handshake's end and the CONNECT).
+    #[cfg(feature = "lab-levers")]
+    async fn dark_after_connect(port: u16) -> SocketAddr {
+        let front = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
+        let relay = front.local_addr().expect("relay addr");
+        let back = tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay");
+        back.connect(("127.0.0.1", port)).await.expect("relay upstream");
+        let (down_tx, mut down_rx) = tokio::sync::mpsc::unbounded_channel::<(Vec<u8>, SocketAddr)>();
+        let sender = front.clone();
+        tokio::spawn(async move {
+            while let Some((datagram, to)) = down_rx.recv().await {
+                // 4 µs a byte: 2 Mbit/s.
+                tokio::time::sleep(Duration::from_micros(datagram.len() as u64 * 4)).await;
+                sender.send_to(&datagram, to).await.ok();
+            }
+        });
+        tokio::spawn(async move {
+            let (mut up, mut down, mut client, mut lit_at) = (vec![0u8; 65536], vec![0u8; 65536], None, None);
+            loop {
+                tokio::select! {
+                    Ok((n, from)) = front.recv_from(&mut up) => {
+                        client = Some(from);
+                        // A long header's type bits 0b00 are an Initial (RFC 9000 §17.2).
+                        if lit_at.is_none() && up[0] & 0x30 != 0 {
+                            lit_at = Some(tokio::time::Instant::now() + Duration::from_millis(50));
+                        }
+                        back.send(&up[..n]).await.ok();
+                    }
+                    Ok(n) = back.recv(&mut down) => {
+                        let lit = lit_at.is_none_or(|at| tokio::time::Instant::now() >= at);
+                        if let (true, Some(to)) = (lit, client) {
+                            down_tx.send((down[..n].to_vec(), to)).ok();
+                        }
+                    }
+                }
+            }
+        });
+        relay
+    }
+
     /// A relay to the server on `port` that drops the server's datagrams while `lit` holds false, and a watch on the frames
     /// the server writes to it.
     #[cfg(feature = "lab-levers")]

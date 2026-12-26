@@ -26,11 +26,14 @@ const CPU = env.CPU || "0-2", RELAY_CPU = env.RELAY_CPU || "3";
 const LINKS = {
   r40: ["--delay-ms", "20", "--rate-kbit", "20000", "--queue-pkts", "170"],
   r150: ["--delay-ms", "75", "--rate-kbit", "20000", "--queue-pkts", "170"],
+  // The gestures' thin upstream: docs/design/evidence/list-every-gesture.md §10.
+  "r40-thin": ["--delay-ms", "20", "--rate-kbit", "20000", "--rate-up-kbit", "256", "--queue-pkts", "170"],
 };
 // The send window, in bytes, an arm with `+` is served with on each link: the addendum's.
 const WINDOW = JSON.parse(env.WINDOW || '{"r40": 162500, "r150": 1750000}');
 const opts = (o) => `&opts=${encodeURIComponent(JSON.stringify(o))}`;
 const UNITS = (env.ARMS || "A,C").split(",");
+const STEP_MS = Number(env.STEP_MS || 60000);
 const { order } = await import(path.join(BASE, "lab/order.mjs"));
 const { chromium } = createRequire(import.meta.url)("playwright");
 
@@ -62,6 +65,14 @@ const ARMS = {
   "L-bbr": () => [{ wantOnWire: "lessArriving" }, "open-cwnd"],
   R: (link) => [{ askDepth: dMin(link), uncountPastAsks: true }, "rank"],
   LR: () => [{ wantOnWire: true }, "open-bound-cwnd-rank"],
+  // The gestures' trial (docs/design/evidence/list-every-gesture.md §10): what ships as built, and three lists on LR's server.
+  S: () => [{}, ""],
+  W: () => [{ wantOnWire: true }, "open-bound-cwnd-rank"],
+  LA: () => [{ wantOnWire: "lessArriving" }, "open-bound-cwnd-rank"],
+  N: () => [{ wantOnWire: "newOnly" }, "open-bound-cwnd-rank"],
+  // W on the binary at BEFORE, built without the response's rank: docs/design/evidence/list-opening-redials.md.
+  "W-before": () => [{ wantOnWire: true }, "open-bound-cwnd-rank@before"],
+  "R-before": (link) => [{ askDepth: dMin(link), uncountPastAsks: true }, "rank@before"],
 };
 const up = (from, to) => Array.from({ length: to - from }, (_, k) => from + 1 + k);
 // `afterMs` after the decode part is held; one step each `dwell` ms after its frame is shown. A step that is a list is a
@@ -74,6 +85,14 @@ const CELLS = {
   G8: { afterMs: 3000, path: [...up(0, 30), 3], dwell: 100, page: { groupLength: 8 } },
   // From the first picture, while the series still arrives; the visit then waits for every frame viewable.
   SMALL: { fromFirst: true, afterMs: 1000, path: [N - 1, ...Array.from({ length: 15 }, (_, k) => N - 2 - k)], dwell: 100, whole: true },
+  // The gestures' trial, docs/design/evidence/list-every-gesture.md §10: a step 215 ms is a quarter of the median frame's time at 20 Mbit/s.
+  NORMAL: { afterMs: 3000, path: up(0, 12), dwell: 100 },
+  RUN: { afterMs: 3000, path: [up(0, 24)], dwell: 100, gap: 215 },
+  FLICK: { afterMs: 3000, path: [up(0, 24)], dwell: 100, gap: 16 },
+  JUMPS: { afterMs: 3000, path: [30, 25, 35], dwell: 100 },
+  TURN: { afterMs: 3000, path: [up(0, 24), up(17, 23).reverse()], dwell: 100, gap: 215 },
+  // One gesture 0→24→17, no wait at 24, so every arm turns at the same moment: list-every-gesture.md §10, TURN-CLOCK.
+  "TURN-CLOCK": { afterMs: 3000, path: [[...up(0, 24), ...up(16, 23).reverse()]], dwell: 100, gap: 215 },
 };
 const RUN = path.join(BASE, "target/want-message");
 mkdirSync(RUN, { recursive: true });
@@ -98,7 +117,7 @@ const ready = (c, re) => new Promise((ok, no) => {
 const cert = JSON.parse(readFileSync(path.join(BASE, "client/dev-transport.json"))).cert_sha256;
 writeFileSync(path.join(RUN, "transport.json"), JSON.stringify({ wt_url: "https://127.0.0.1:5433/", cert_sha256: cert }));
 // One server for today's window, one a link for the arms with `+`, one that skips open frames, one under `bbr-bound`: the same binary.
-const SERVERS = { "": 4433, open: 4439, bound: 4440, "open-bound": 4441, "bound-cwnd": 4442, "open-bound-cwnd": 4443, "open-cwnd": 4444, rank: 4445, "open-bound-cwnd-rank": 4446, ...Object.fromEntries(LINKS_ASKED.map((l, k) => [l, 4434 + k])) };
+const SERVERS = { "": 4433, open: 4439, bound: 4440, "open-bound": 4441, "bound-cwnd": 4442, "open-bound-cwnd": 4443, "open-cwnd": 4444, rank: 4445, "open-bound-cwnd-rank": 4446, "open-bound-cwnd-rank@before": 4447, "rank@before": 4448, ...Object.fromEntries(LINKS_ASKED.map((l, k) => [l, 4434 + k])) };
 const LEVERS = {
   open: ["--want-skips-open"], bound: ["--congestion", "bbr-bound"], "open-bound": ["--want-skips-open", "--congestion", "bbr-bound"],
   "bound-cwnd": ["--congestion", "bbr-bound", "--begin-under-cwnd"], "open-bound-cwnd": ["--want-skips-open", "--congestion", "bbr-bound", "--begin-under-cwnd"],
@@ -110,9 +129,10 @@ const KEYS = new Set(UNITS.map((a) => ARMS[a](LINKS_ASKED[0])[1]).concat(UNITS.f
 const serverLog = (key) => path.join(RUN, `server${key && "-" + key}.log`);
 const servers = Object.entries(SERVERS).filter(([key]) => KEYS.has(key)).map(([key, port]) => {
   writeFileSync(serverLog(key), "");
-  const lever = LEVERS[key] ?? (key ? ["--send-window-bytes", String(WINDOW[key])] : []);
-  return run("taskset", ["-c", CPU, path.join(BASE, "target/release/series-server"), "--port", String(port), "--series", path.join(DIR, "series.sbnd"),
-    "--cert-pem", path.join(BASE, "server/dev-cert/cert.pem"), "--key-pem", path.join(BASE, "server/dev-cert/key.pem"), ...lever], BASE, serverLog(key), { RUST_LOG: "info,series_server::transport::link=debug" });
+  const lever = LEVERS[key.replace(/@before$/, "")] ?? (key ? ["--send-window-bytes", String(WINDOW[key])] : []);
+  const bin = key.endsWith("@before") ? env.BEFORE : path.join(BASE, "target/release/series-server");
+  return run("taskset", ["-c", CPU, bin, "--port", String(port), "--series", path.join(DIR, "series.sbnd"),
+    "--cert-pem", path.join(BASE, "server/dev-cert/cert.pem"), "--key-pem", path.join(BASE, "server/dev-cert/key.pem"), ...lever], BASE, serverLog(key), { RUST_LOG: env.SERVER_LOG || "info,series_server::transport::link=debug,wtransport::driver::worker=debug" });
 });
 const host = run("taskset", ["-c", CPU, "python3", "server/dev-server.py", "--port", "8765", "--metadata", path.join(DIR, "metadata.json"),
   "--transport", path.join(RUN, "transport.json")], BASE, path.join(RUN, "host.log"));
@@ -161,7 +181,8 @@ function serverSide(log, from) {
   const skipped = lines.filter((l) => l.includes("want skipped an open frame")).map((l) => field(l, "frame"));
   const passedDelivered = lines.filter((l) => l.includes("want skipped a frame delivered")).map((l) => field(l, "frame"));
   const begins = lines.filter((l) => l.includes("frame begun")).map((l) => [Date.parse(l.split(" ")[0]), field(l, "frame"), field(l, "unsent"), field(l, "cwnd")]);
-  return { asks, path, skipped, passedDelivered, begins };
+  const dials = lines.filter((l) => l.includes("wtransport::driver::worker: Started")).length;
+  return { asks, path, skipped, passedDelivered, begins, dials };
 }
 
 /** The relay's server->client drops as bursts `[first, last, count, bytes]` (epoch ms, from `CLOCK_MONOTONIC` ns by an
@@ -225,8 +246,9 @@ async function visit(arm, link, cell) {
   await ready(relay, /READY/);
   const anchor = { mono: process.hrtime.bigint(), epoch: Date.now() };
   const logFrom = readFileSync(log, "utf8").length;
-  const browser = await chromium.launch();
-  const lever = LEVERS[key] ?? [];
+  // NETLOG=dir keeps Chromium's net log a visit, for a debug visit; no counted row needs it.
+  const browser = await chromium.launch(env.NETLOG ? { args: [`--log-net-log=${path.join(env.NETLOG, `${arm}-${link}-${cell}-${Date.now()}.json`)}`] } : {});
+  const lever = LEVERS[key.replace(/@before$/, "")] ?? [];
   const row = { arm, link, cell, fixture: env.FIXTURE || "dbts_b1", frames: N, opts: lab, sendWindow: WINDOW[key] ?? null, skipsOpen: lever.includes("--want-skips-open"), congestion: lever.includes("bbr-bound") ? "bbr-bound" : "bbr", underCwnd: lever.includes("--begin-under-cwnd"), gestures: c.path };
   try {
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
@@ -249,7 +271,8 @@ async function visit(arm, link, cell) {
     row.firstPicture = Math.round(started.firstPicture);
     await page.evaluate(({ start, afterMs }) => new Promise((ok) => setTimeout(ok, start + afterMs - performance.now())), { start: started.t, afterMs: c.afterMs });
     row.before = await telemetry(page);
-    const r = await page.evaluate(async ({ path, dwell, gap }) => {
+    row.gesturesAt = Math.round(await page.evaluate(() => performance.timeOrigin + performance.now()));
+    const r = await page.evaluate(async ({ path, dwell, gap, stepMs }) => {
       const el = document.getElementById("slice");
       const go = async (to) => {
         const t0 = performance.now();
@@ -261,7 +284,7 @@ async function visit(arm, link, cell) {
           const bad = e.find((x) => x.type === "failed" && x.t >= t0);
           if (bad) return { error: `${bad.scope}: ${bad.reason}` };
           if (e.some((x) => x.type === "shown" && x.i === to && x.t >= t0)) return { ms: performance.now() - t0, at: performance.timeOrigin + t0 };
-          if (performance.now() - t0 > 60000) return { error: `${to}: no paint in 60 s` };
+          if (performance.now() - t0 > stepMs) return { error: `${to}: no paint in ${stepMs / 1000} s` };
         }
       };
       const steps = [], stepAt = [];
@@ -273,20 +296,22 @@ async function visit(arm, link, cell) {
           await new Promise((ok) => setTimeout(ok, gap));
         }
         const s = await go(burst.at(-1));
-        if (s.error) return s;
+        if (s.error) return { steps, stepAt, error: s.error };
         steps.push(Math.round(s.ms));
         stepAt.push(Math.round(s.at));
         await new Promise((ok) => setTimeout(ok, dwell));
       }
       return { steps, stepAt };
-    }, { path: c.path, dwell: c.dwell, gap: c.gap ?? 0 });
-    if (r.error) throw new Error(r.error);
+    }, { path: c.path, dwell: c.dwell, gap: c.gap ?? 0, stepMs: STEP_MS });
+    // A step never shown is a result, not a failed visit: the steps before it and the visit's tallies are kept.
+    if (r.error) row.stepError = r.error;
     row.steps = r.steps;
     row.stepAt = r.stepAt;
     await page.waitForTimeout(1000);
     // Every frame viewable, up to 120 s: the fill's time.
     for (let k = 0; c.whole && row.allViewableMs == null && k < 1200; k++) row.allViewableMs = (await telemetry(page))?.allViewableMs ?? (await page.waitForTimeout(100), null);
     row.telemetry = await telemetry(page);
+    row.shown = await page.evaluate(() => [...new Set(globalThis.__events.filter((e) => e.type === "shown").map((e) => e.i))]);
     row.events = await page.evaluate(() => globalThis.__events.reduce((n, e) => ((n[e.type] = (n[e.type] ?? 0) + 1), n), {}));
     row.landed = (await landed(page)).map((f) => ({ ...f, ask: f.ask && Math.round(f.ask), lastByte: f.lastByte ? Math.round(f.lastByte) : null }));
   } catch (e) {

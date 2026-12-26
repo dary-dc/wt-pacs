@@ -2,7 +2,7 @@
 # A crates.io crate with its patch from patches/ applied, into DIR. Run by patched/CRATE/build.rs;
 # why each patch exists: docs/ARCHITECTURE.md §Early SETTINGS and §What early SETTINGS cost, and for quinn
 # docs/transport/transport-conclusions.md §4; quinn-proto's port-only-mapped docs/transport/evidence/port-only-change.md,
-# its requeue-on-priority docs/transport/evidence/ask-behind-fill-headers.md. Both crates' unsent-stream-bytes and unsent-by-priority: docs/design/evidence/list-with-a-bound.md §3, §5.
+# its requeue-on-priority docs/transport/evidence/ask-behind-fill-headers.md. Both crates' unsent-stream-bytes and unsent-by-priority: docs/design/evidence/list-with-a-bound.md §3, §5; wtransport's response-first: list-opening-redials.md there.
 #
 #   scripts/patch_crate.sh CRATE DIR [--copy-src SRC]   SRC receives the patched modules
 #   scripts/patch_crate.sh CRATE --check                 apply in a temp dir (gate.sh)
@@ -13,7 +13,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 usage="usage: $0 CRATE DIR [--copy-src SRC] | CRATE --check | CRATE --version"
 CRATE="${1:?$usage}"
 case "$CRATE" in
-  wtransport) VERSION=0.7.2 WHAT=settings-in-handshake
+  wtransport) VERSION=0.7.2 WHAT="settings-in-handshake response-first"
     CHECKSUM=b4273ce3157a3262a68665f8d3f20a0ac0c5b8a69ffd67f05ae986832ebec036 ;;
   quinn-proto) VERSION=0.11.19 WHAT="probe-every-space requeue-on-priority port-only-mapped unsent-stream-bytes unsent-by-priority"
     CHECKSUM=0e750cca55fe4f0439a15d0bb529da9651e79993e8e72c61a899a36d462befbe ;;
