@@ -50,6 +50,8 @@ Starter woken: 2026-12-26 17:35 UTC (a push that changes this line starts the re
 | WEBF-RUNS-THE-PAGE-TRIAL-REVIEW | 12-26 17:45 | WEBF-RUNS-THE-PAGE-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | REACT-NATIVE-RUNS-THE-PAGE (the app-routes session, 12-26: React Native running the page's browser side itself, no web view) | 12-26 17:20 | — | `docs/app/evidence/react-native-runs-the-page.md` on `claude/react-native-runs-the-page` from `claude/app-docs-gather`, a draft PR into it; theory, nothing run | 12-28 04:00 |
 | REACT-NATIVE-RUNS-THE-PAGE-REVIEW | 12-26 17:20 | REACT-NATIVE-RUNS-THE-PAGE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 12:00 |
+| REACT-NATIVE-RUNS-THE-PAGE-FIX (appended by REACT-NATIVE-RUNS-THE-PAGE-REVIEW, 12-26: B1 the worker runtime's globals, B2 the downloader counted and not drawn; m1–m7) | 12-26 18:20 | — | `claude/react-native-runs-the-page`, a commit on PR 1011; reading only, nothing run | 12-28 04:00 |
+| REACT-NATIVE-RUNS-THE-PAGE-FIX-REVIEW | 12-26 18:20 | REACT-NATIVE-RUNS-THE-PAGE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
 | REACT-NATIVE-RUNS-THE-PAGE-TRIAL (the app-routes session, 12-26: the page's own modules inside React Native, no web view) | 12-26 17:20 | WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW done, REACT-NATIVE-RUNS-THE-PAGE-REVIEW done | `lab/shells/react-native-page` and a Results section on `claude/react-native-runs-the-page`, its PR updated; CI on a new workflow | 12-30 04:00 |
 | REACT-NATIVE-RUNS-THE-PAGE-TRIAL-REVIEW | 12-26 17:20 | REACT-NATIVE-RUNS-THE-PAGE-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
 | APP-FEATURES-BY-THEORY (the app-routes session, 12-26: for every feature and every way to build the app: can it work, by the documents, and how) | 12-26 17:05 | — | `docs/app/evidence/features-by-theory.md` on `claude/app-features-by-theory` from `claude/app-docs-gather`, a draft PR into it; reading only, nothing run | 12-28 12:00 |
@@ -12420,6 +12422,14 @@ Blind, §Reviews: the rows recomputed from the raw artifact; each predicted case
 ### REACT-NATIVE-RUNS-THE-PAGE-REVIEW (2026-12-26)
 
 Blind, §Reviews: every module's verdict checked at the code and at the documents; a library named as the answer opened for its last release and what it says of each system; the thread drawing checked step by step.
+
+### REACT-NATIVE-RUNS-THE-PAGE-FIX (appended by REACT-NATIVE-RUNS-THE-PAGE-REVIEW, 2026-12-26)
+
+*Plan.* From `docs/queue/REACT-NATIVE-RUNS-THE-PAGE-REVIEW/findings.md`. Decided: the page's text only, on its branch, corrected in place as `docs/adr/disk-access.md` §2 corrects (the claim, what refutes it, the corrected claim). Simplest first: (1) B1: §1's *unchanged* given against the runtime each module runs on; the worklets 0.15 worker runtime's globals quoted from its source (`WorkletRuntimeDecorator.cpp`, `initializers.native.ts`); the stand-ins the planner needs there (`performance.timeOrigin`, `structuredClone`, `TextEncoder`/`TextDecoder` where used) named as lines at the runtime's start; `react-native-app.md` R1's stand-ins quoted in `controller.js`'s row; §9's refutation counts stand-ins as that trial did. (2) B2: one form of the plan of asks for the count and the drawing (or a count for each form); the downloader-on-a-runtime form drawn if kept. (3) m1: the shipped Hermes (`sdks/.hermesv1version`, tag `hermes-v260318099.0.9`) read for S4 and S6, `TextEncoder`'s absence moved into the rows that use it. (4) m2–m7 as the findings give them. §The answer and §In plain words changed only where a number or a class moved. Checked by: each changed cell's source quoted in §Sources; the sums recomputed.
+
+### REACT-NATIVE-RUNS-THE-PAGE-FIX-REVIEW (2026-12-26)
+
+Blind, §Reviews: each finding's fix opened at its source; nothing else of the page changed; the sums recomputed.
 
 ### REACT-NATIVE-RUNS-THE-PAGE-TRIAL (the app-routes session, 2026-12-26)
 
