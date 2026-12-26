@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 14:56 UTC
-heartbeat: 2026-12-26 16:03 UTC
+heartbeat: 2026-12-26 16:14 UTC
 by: rGoUAxSW
-outputs: claude/page-whole-phone-kit 80228d518
+outputs: claude/page-whole-phone-kit 80228d518, PR 1000
 
 ## Resume
 
+2026-12-26 16:14 UTC: draft PR 1000 into claude/page-whole-android; run 51972366658 running at 80228d518
 2026-12-26 16:03 UTC: dry run 51969303718 at 667c7d2bd: all 8 visits ran exact-shaped but void by the kit's own defects (server logs to stdout, not read; (b)'s relay.log holds the web view's stderr; Compose's visit file misplaced); both mutants void as predicted; fixed 80228d518, run 51972366658 running; next: rows into docs/app/evidence/page-whole-phone-cost/, results, PR
 2026-12-26 15:37 UTC: run 51966873180: run.sh not executable; fixed 667c7d2bd, run 51969303718 running
 2026-12-26 15:27 UTC: run 51965837113 failed at Compose's core (no Android target); fixed d206b24b6, run 51966873180 running; next: read it
