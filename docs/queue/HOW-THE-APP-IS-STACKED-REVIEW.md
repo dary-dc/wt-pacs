@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" or fix rows; findings in docs/queue/HOW-TH
 
 ## Resume
 
+2026-12-26 18:44 UTC: Plan pushed; next: read the page against [pow], [wt]+fix, [srn] and their findings, then the sources
 2026-12-26 18:44 UTC: claimed. Next: the brief.
 
 ## Result
