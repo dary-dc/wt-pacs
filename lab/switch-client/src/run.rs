@@ -82,7 +82,7 @@ pub async fn run(args: &Args, mut rows: Rows, mut signals: UnboundedReceiver<Sig
     let authority = args.url.strip_prefix("https://").context("the URL is not https://")?.trim_end_matches('/');
     let server = tokio::net::lookup_host(authority).await?.next().context("no address for the URL")?;
     let host = authority.rsplit_once(':').map_or(authority, |(h, _)| h).trim_matches(['[', ']']).to_string();
-    let config = wire::client_config(cert_hash(&args.cert_sha256)?, args.zero_rtt)?;
+    let config = wire::client_config(cert_hash(&args.cert_sha256)?, args.zero_rtt, Duration::from_millis(args.idle_timeout_ms))?;
     let path = route(server, args.network).context("no route to the server")?;
     let (cpu_rows, mut cpu) = unbounded_channel();
     tokio::spawn(cpu_each_second(rows.start, cpu_rows));
@@ -253,7 +253,7 @@ impl Run<'_> {
                 if self.old.as_ref().is_some_and(|old| old.conn == conn) {
                     self.retire_old();
                 }
-                if conn == self.conn && self.args.trigger == Trigger::Stall {
+                if conn == self.conn && (self.args.trigger == Trigger::Stall || self.owed()) {
                     self.change(at, "closed", false).await;
                 }
             }
@@ -320,8 +320,9 @@ impl Run<'_> {
     }
 
     /// `self.path` moves only once the session is on the new socket, so a failed dial is retried on the next
-    /// message.
+    /// message. A closed session cannot move or finish beside a new one, so every mode re-dials it.
     async fn move_or_redial(&mut self, at: Instant, why: &str, old_stays: bool) {
+        let lost = self.session.connection.close_reason().is_some();
         let next = match self.next() {
             Ok(next) => next,
             Err(err) => return self.rows.row(at, "change", None, None, &format!("{why} no route: {err}")),
@@ -332,6 +333,9 @@ impl Run<'_> {
         self.rows.row(at, "in_flight", None, None, &in_flight.join(","));
         if self.args.mode == Mode::None {
             self.path = next;
+            if lost {
+                self.redial_asking_again(Instant::now()).await;
+            }
             return;
         }
         self.sockets += 1;
@@ -340,7 +344,7 @@ impl Run<'_> {
             Err(err) => return self.rows.row(Instant::now(), "error", None, None, &format!("bind {next}: {err}")),
         };
         self.retire_old();
-        if self.args.mode == Mode::Reconnect && old_stays {
+        if self.args.mode == Mode::Reconnect && old_stays && !lost {
             return self.make_before_break(next, socket).await;
         }
         if matches!(self.args.mode, Mode::Reconnect | Mode::PlainReconnect) {
@@ -350,16 +354,21 @@ impl Run<'_> {
         if let Err(err) = self.endpoint.rebind_abstract(socket) {
             return self.rows.row(started, "error", None, None, &format!("rebind: {err}"));
         }
-        if self.args.mode == Mode::Migrate {
+        if self.args.mode == Mode::Migrate && !lost {
             self.path = next;
             return self.rows.row(started, "move", None, None, &format!("socket={}", self.sockets));
         }
-        if let Some(old) = self.redial(started).await {
-            self.udp_rx += old.connection.stats().udp_rx.bytes;
-            let owed: Vec<u32> = self.owed_frames().collect();
-            self.ask_again(owed).await;
+        if self.redial_asking_again(started).await {
             self.path = next;
         }
+    }
+
+    async fn redial_asking_again(&mut self, started: Instant) -> bool {
+        let Some(old) = self.redial(started).await else { return false };
+        self.udp_rx += old.connection.stats().udp_rx.bytes;
+        let owed: Vec<u32> = self.owed_frames().collect();
+        self.ask_again(owed).await;
+        true
     }
 
     /// The new connection dials from its own endpoint, apart from the run's loop, so the reader keeps asking on the
@@ -661,6 +670,8 @@ mod tests {
         LostAddressListed,
         Netlink,
         Dark(Duration),
+        /// The path dark until the client's connection closes: a silent Wi-Fi back only after the idle timeout.
+        DarkUntilClosed,
         Slow,
         Socket(Vec<SocketEvent>),
     }
@@ -679,7 +690,7 @@ mod tests {
         let (server, cert_sha256, series) = serve(count, len).await;
         let dark = Arc::new(AtomicBool::new(false));
         let dialled = match then {
-            Then::Dark(_) => relay(server, dark.clone(), false).await,
+            Then::Dark(_) | Then::DarkUntilClosed => relay(server, dark.clone(), false).await,
             Then::Slow => relay(server, dark.clone(), true).await,
             Then::AppearsDialHeld(hold) => held_relay(server, hold, dark.clone()).await,
             Then::LostAddressListed => held_relay(server, Duration::ZERO, dark.clone()).await,
@@ -715,6 +726,13 @@ mod tests {
                 Then::Dark(d) => {
                     dark.store(true, Ordering::Relaxed);
                     tokio::time::sleep(d).await;
+                    dark.store(false, Ordering::Relaxed);
+                }
+                Then::DarkUntilClosed => {
+                    dark.store(true, Ordering::Relaxed);
+                    while !String::from_utf8_lossy(&seen.0.lock().unwrap()).contains("\tclosed\t") {
+                        tokio::time::sleep(Duration::from_millis(1)).await;
+                    }
                     dark.store(false, Ordering::Relaxed);
                 }
             }
@@ -904,6 +922,21 @@ mod tests {
         assert_eq!(count(&rows, "change", "forced"), 1);
         let changes: Vec<&str> = rows.iter().filter(|r| r.event == "change").map(|r| r.note.as_str()).collect();
         assert_eq!(count(&rows, "change", "closed"), 0, "{changes:?}");
+    }
+
+    /// A fill whose connection idles out on a dark path, with no word from the system, is re-dialled once the
+    /// path is back and every frame arrives: whether it reconnects or moves, a closed connection is a loss.
+    #[tokio::test]
+    async fn a_fill_whose_connection_idles_out_unheard_redials_and_ends() {
+        for mode in ["reconnect", "migrate"] {
+            let flags = [&FILL[..], &["--mode", mode, "--idle-timeout-ms", "1000"]].concat();
+            let rows = rows_of(40, 256 << 10, &flags, Then::DarkUntilClosed).await;
+            assert_eq!(count(&rows, "closed", "conn=0 timed out"), 1, "{mode}: {}", log(&rows));
+            assert_eq!(count(&rows, "change", "closed"), 1, "{mode}: {}", log(&rows));
+            assert_eq!(count(&rows, "dial", "conn=1"), 1, "{mode}: {}", log(&rows));
+            assert!(the(&rows, "closed", "conn=0") < the(&rows, "fill", "conn=1"), "{mode}: {}", log(&rows));
+            assert_eq!(count(&rows, "end", "done"), 1, "{mode}: {}", log(&rows));
+        }
     }
 
     /// `--zero-rtt` reaches the redial: its handshake row names 0-RTT's outcome, not a plain 1-RTT dial.
