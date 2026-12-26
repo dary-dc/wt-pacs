@@ -226,3 +226,57 @@ Each controller against `bbr` within each pair, a pair with a failed open left o
 ratio's median and whether it is within 1 + δ (`DELTA`, the page's rule), and *lower* or *higher* when a one-sided sign
 test at 2.5 % says so (10 of 12 pairs), else *no difference shown*; each controller's failed opens. Checked by
 `controllers_test.py`, each test broken on purpose once; not run on a phone or against a server.
+
+C's second arm, **`read`**, is cell S's walk with no switch: preset *on-demand*, one step every 937 ms through the
+series, each step's frame then a quiet. With one origin each pair is one `jump` and one `read` open, each block of two
+pairs putting each first once, the order from `--seed`; one warm-up of each. Every open keeps `visibility`, the tab's
+`document.visibilityState` at its end. `controllers.py` reads the `jump` opens alone; a `read` open's sessions are its own.
+
+### Sitting C's facts, `link_facts.py`
+
+The restated sitting C (`docs/queue/PHONE-SITTING-C.md` on `claude/work-ledger`, the pre-registration) reads three facts
+at one `cubic-restart` server, a half (one link) at a time:
+
+```bash
+python3 lab/phone/link_facts.py c-mobile.jsonl --path path.jsonl --loss loss.jsonl --cc cc.jsonl --link mobile [--offset S]
+```
+
+Each open owns the path sessions and the CC trace's connections that started in it, by `controllers.py`'s clock rule;
+a connection's start is its first CC row's `unix_ms`, its loss rows follow it by `conn`. The page's definitions, in code:
+
+* **q\*** is RFC 9406 §4.2's `RttThresh` as the candidate (`bounded_classify.rs`) clamps it: min RTT ÷ 8 within 4–16 ms.
+  **Fact 1's upper bound** counts the events not persistent, with bytes lost, a min RTT, and `rtt_latest_us` under min
+  RTT + q\* (`may_skip`, which `losses.py` now shares). **The estimate** keeps those whose round's lost bytes through
+  them stayed within 2 % of the round's starting `in_flight`: an event follows the last CC row whose cumulative `lost` is
+  under the events' running sum; a round starts at a connection's first row and ends at the first row whose last
+  acknowledged packet was sent at or after the round's start row (`t_us − rtt_latest_us`), or, on rows without that
+  field, one start-row `srtt_us` later. An open whose connection's last `lost` differs from its events' sum gives the
+  upper bound only. Loss per 250 ms path row, and per round as the row's losses × `rtt_us` ÷ the row's span (derived).
+* **Fact 2:** the rate is `delivered` over one `srtt_us` back; it is the link's only where the same row's `srtt_us −
+  min_rtt_us` ≥ q\*. A fall is a rate under half the median of the 2 s of such samples before it; its depth is the lowest
+  ÷ that median, its time back the time to 80 % of it. Window-limited minutes are the row gaps (≤ 100 ms) up to a row with
+  a queue standing. The buffer is the largest `rtt_latest_us − min_rtt_us` at an event that met a queue, per fill open,
+  in ms and × the open's median rate.
+* **Fact 3:** a quiet sample is a read open's CC row whose `in_flight_at_send` is at most 12 000 B (quinn's Cubic initial
+  window); a row more than 100 ms after its connection's last is a wake, reported apart. Noise is `rtt_latest_us −
+  min_rtt_us`; each connection's 10 s windows' minima are set against its last min RTT. W is 12 000 B ÷ the half's median
+  fill rate, q\* the read sessions' median min RTT's; the outcome follows the page's thresholds.
+* **Voids**, the page's: a failed open; no session in the window; path rows with `dropped_since_last`; sent bytes but no
+  CC rows; fewer loss rows than the path rows' `congestion_events`; Wi-Fi up at either reading of a mobile-half open;
+  a change of `client_family` or `client_address` in a Wi-Fi-half session; a tab not visible at its end. Fewer than 6
+  counted opens of a kind are named as counts, not shares.
+
+**The CC trace's B14 fields** (`server/telemetry/src/cc_trace.rs`), per batch of acknowledgements: `rtt_latest_us`, the
+batch's last acknowledged packet's `now − sent`, and `in_flight_at_send`, the bytes in flight once that packet's send
+call was made, itself included, both absent when the batch acknowledged nothing; and `unix_ms`, the host's wall clock.
+`in_flight_at_send` is kept by the wrapper: quinn's `in_flight` at each batch's end, plus each send since, less each
+loss since. quinn hands `on_sent` the length of the send call's buffer so far (`connection/mod.rs`, quinn-proto
+0.11.19), not the packet's, and one drive of the endpoint makes several calls at one `now`: a length that grew at the
+same `now` is counted as the same call's. Its limits (theory): every packet of one call shares one send time, so a
+packet carries the call's in-flight after its last packet, never less; ack-only packets are counted though quinn does
+not count them in flight; and a new call whose first packet is longer than the previous call's whole buffer at the same
+`now` is undercounted by that buffer. Each errs toward a larger in-flight, so toward fewer quiet samples, but the last.
+B13's CC rows have no `unix_ms`: their connections cannot be placed in an open, and `link_facts.py` refuses them.
+
+Checked by `link_facts_test.py` on made rows, each definition broken on purpose once (`docs/queue/SITTING-C-TOOLS/` on
+`claude/work-ledger` lists the mutants); not run on a phone or against a server.
