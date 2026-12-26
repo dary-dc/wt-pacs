@@ -33,8 +33,8 @@ nothing measurable in time (below). The raw QUIC path then has no planned user, 
 
 | | server lines | a proxy or balancer in front | what the page and the records keep | 0-RTT's replay, if turned on | how it is refused |
 | --- | --- | --- | --- | --- | --- |
-| **(a) WebTransport from the relay's Rust** | **0**; `--raw-quic` stays off | the same as a browser's session: ALPN `h3`, the path inside HTTP/3 | everything: the page's address whole (series, `digest`, `exact`, `ask`), logged by the server as a browser's is | the CONNECT is an HTTP request: RFC 8470's rules, the server's to apply | the same close codes 1 to 5; a Rust client reads them (§3) |
-| (b) the first message on a raw stream | about 20 (theory): a FoD message holding the address, read in `serve_raw` before `store_for`, its exact and ask; `--raw-quic` on in the deployment; the raw path's ~40 lines kept | ALPN `wt-pacs/1`; an HTTP/3 proxy has no route for it | the same, if the message carries the address whole | the first message replayable; the read is idempotent, the admission place is not | the same close codes |
+| **(a) WebTransport from the relay's Rust** | **0**; `--raw-quic` stays off; the relay's dial and stream types move to `wtransport` | the same as a browser's session: ALPN `h3`, the path inside HTTP/3 | everything: the page's address whole (series, `digest`, `exact`, `ask`), logged by the server as a browser's is | the CONNECT is an HTTP request: RFC 8470's rules, the server's to apply | the same close codes 1 to 5; a Rust client reads them (§3) |
+| (b) the first message on a raw stream | about 20 (theory): a FoD message holding the address, read in `serve_raw` before `store_for`, its exact and ask; `--raw-quic` on in the deployment; the raw path's ~40 lines kept; the relay's write of the opening ask becomes the address message | ALPN `wt-pacs/1`; an HTTP/3 proxy has no route for it | the same, if the message carries the address whole | the first message replayable; the read is idempotent, the admission place is not | the same close codes |
 | (c) HTTP/3 with a plain request | hundreds (theory): an HTTP/3 request handler and a new mapping of the frames | the path, as for (a) | the address | RFC 8470, as (a) | an HTTP status, which a page cannot read through the relay without a mapping of its own |
 | (d) the name at the handshake (ALPN or SNI) | a patched rustls server choice (theory) | the name itself, in the clear | the name only, no query | n/a | the handshake fails, no code |
 
@@ -54,11 +54,14 @@ It is the fallback if (a) were found to cost something that matters.
 
 ## 3. What (a) costs, weighed as fairly as the others
 
-* **Time: measured, a tie.** `docs/client/evidence/native-client-wire-parity.md` (run 2026-10-28) put a Rust
+* **Time: a tie, measured on one shared stream; per frame, theory.** `docs/client/evidence/native-client-wire-parity.md` (run 2026-10-28) put a Rust
   WebTransport client (`lab/window-harness`, `wtransport` 0.7) against the raw client on one server: fill time raw ÷
   WebTransport 1.0004 at 20 Mbit and 1.0023 at 50; a cold fill's first frame +0.6 and +1.1 ms, inside both arms' A/A
   ranges. *Fixtures:* one 4-vCPU container, a shaped relay at 80 ms round trip, 20 and 50 Mbit, one series of 24 frames
-  of 500–630 kB (13.2 MB), no decode; nothing claimed past ~150 Mbit, on a phone, or on loss.
+  of 500–630 kB (13.2 MB), `stream_mode=shared` (one stream for the series), no decode; nothing claimed past ~150 Mbit,
+  on a phone, or on loss. The product sends a stream per frame (`docs/WIRE.md`, since 2026-12-11), and per-frame was
+  not measured: its tie is *theory* (one 3-byte header read and one stream hand-off per frame against an 80 ms round
+  trip); test 4 below, or a per-frame rerun of the parity rig, measures it.
 * **Why it ties (source).** `wtransport`'s client waits for the server's SETTINGS before its CONNECT
   (`endpoint.rs:306`, `driver.accept_settings().await`), and this server sends them in its handshake flight (the
   patch of `docs/ARCHITECTURE.md` §Early SETTINGS), so the CONNECT with `?ask=` rides the client's first 1-RTT flight,
@@ -77,7 +80,8 @@ It is the fallback if (a) were found to cost something that matters.
   lost now; if that day comes, (b) is built then, not before (CLAUDE.md: "Do not build for a future that may not arrive").
 * **What the relay sheds (read).** It passes the page's address on and parses nothing: its own `ask_in_address` read
   and its write of the opening ask go (`main.rs:94–116`), and so does its address lookup (`wtransport` takes the
-  URL). It sends no `Origin` (`wtransport`'s `connect` adds only the headers given, `endpoint.rs:491`), so the server
+  URL). It sends no `Origin` (`wtransport`'s `connect` adds only the headers given: `wtransport-proto` 0.7.2's `SessionRequest::new`, `session.rs:131–158`, writes
+  `:method :scheme :protocol :authority :path` and no other), so the server
   admits it as "not a browser" under the default rule, with no `--allow-origin` for the app.
 * **The same in every way, so not weighed:** the server's real certificate verified through the system's roots
   rather than a pinned hash (the relay's `client_config`, `main.rs:71–88`, pins today), connection migration (QUIC's),
@@ -86,7 +90,7 @@ It is the fallback if (a) were found to cost something that matters.
 ## 4. Recommendation and its tests
 
 **(a): no server change is owed.** The work moves to the relay (the lab's step 2 of the app's order of work on
-`claude/page-kept-whole`, `docs/app/evidence/page-kept-whole.md` §6), and its step 1, "the server answers raw QUIC",
+`claude/page-kept-whole` at `e97022228`, `docs/app/evidence/page-kept-whole.md` §6), and its step 1, "the server answers raw QUIC",
 becomes "the relay dials WebTransport". Tests, each mutated:
 
 1. `the_relay_opens_the_series_its_page_names`: under `--root` with default flags, a page's

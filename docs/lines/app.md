@@ -52,7 +52,7 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
 * **The viewer in a Tauri app** (2026-12-25): [`../native/evidence/viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md)
   §Where the start stops, workflow `app-shell-tauri-arm`; PR 847.
 * **How the app's relay names its series** (2026-12-26): [`../design/raw-quic-series.md`](../design/raw-quic-series.md);
-  read, a proposal for the owner: the relay dials WebTransport, no server change owed; its review queued.
+  read, a proposal for the owner: the relay dials WebTransport, no server change owed; reviewed, its link and the tie's scope fixed (per frame: theory), the fix's review queued.
 * **Not gathered:** `claude/paint-under-page-android` and `claude/webview-fetch-fill-cell` (their pages rest on client and
   server code of their own, on a base 980 commits behind the release).
 
