@@ -15,7 +15,12 @@ serve() {
     >"$out/host/server.out" 2>"$out/host/server.log" &
   SERVED=$!
   until grep -q '^cert_sha256=' "$out/host/server.out"; do kill -0 "$SERVED" || { cat "$out/host/server.log"; return 1; }; sleep 0.2; done
-  python3 - "$metadata" "https://$host:$SERVER_PORT/" "$hash" >"$out/visit.json" <<'PY'
+  visit_json "$metadata" "https://$host:$SERVER_PORT/" "$hash" >"$out/visit.json"
+}
+
+#   visit_json METADATA.json URL CERT_SHA256     the visit.json of a server already running, on stdout
+visit_json() {
+  python3 - "$@" <<'PY'
 import json, sys
 print(json.dumps({"url": sys.argv[2], "cert": sys.argv[3], "metadata": json.load(open(sys.argv[1]))}))
 PY
