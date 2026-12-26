@@ -320,9 +320,12 @@ page against the reconnect (n pairs; in brackets how many of them lie within ±0
     loses those frames for good.
 * `both`: on demand all three waited the 5 s and a dial. In a fill the move waited 0.42 s more than the reconnect in
   14 of 15 pairs. After the move, its next frame landed 0.45–1.19 s after the client saw cellular, in 14 of 15 tries
-  (0.19 s in one). After the reconnect, its next frame landed 0.23–0.28 s after the change, about one frame's time. *Theory, not checked*: the moved connection carries its loss state across the
-  5 s outage, and quinn's estimate for the new path starts at its 333 ms default. A new connection measures its round
-  trip at once.
+  (0.19 s in one). After the reconnect, its next frame landed 0.23–0.28 s after the change, about one frame's time. *Theory, not checked*
+  when first written: the moved connection carries its loss state across the 5 s outage, and quinn's estimate for the new
+  path starts at its 333 ms default. **Corrected 2026-12-26** by [`move-after-an-outage.md`](move-after-an-outage.md)
+  (measured, traced): the server here sees one address and a new port, so quinn keeps the path's estimate; the first
+  ACK after the outage acknowledges a packet sent before it, a 5 s RTT sample, and the pacer crawls for 0.3–0.9 s. With
+  a new address, as a phone's change to mobile data brings, the move tied the reconnect within 0.1 s.
 * `port`: the server took each rebind as a known connection on a new address (the relay's log: one rebind a try).
   No client acted, and no arm waited.
 
@@ -331,17 +334,19 @@ page against the reconnect (n pairs; in brackets how many of them lie within ±0
 bottleneck: Wi-Fi and cellular here both reach the server through the emulator's one NAT.
 
 **By the rule: a kind sets them apart, Wi-Fi back in a fill** (the move shorter by 0.20 s). Both down 5 s in a fill
-sets them apart the other way (the reconnect shorter by 0.42 s). Every other cell is within 0.1 s, or not decided with
+sets them apart the other way (the reconnect shorter by 0.42 s), but on this rig only: that wait is quinn's estimate
+after an outage on a path it keeps, and it is gone with a new address (`move-after-an-outage.md` §3, corrected 2026-12-26). Every other cell is within 0.1 s, or not decided with
 its median within ±0.1 s: `lost` in a fill (−0.07 s) and `silent` (+0.01, +0.05 s, set by the system's own timing).
 
 **What moving would save there** (derived). One frame's time at each Wi-Fi return that comes during a fill: 0.20 s
 measured here, X(F) in general (0.24 s for this series at 20 Mbit/s). `SWITCHES-HOW-OFTEN` (`switches-how-often.md`
 on `claude/switch-cases`) finds 0.74–2.53 switches an hour between Wi-Fi and mobile, at all hours, not reading hours,
 and none of them timed against a transfer. About half are returns. So the move saves at most 1.3 × 0.20 ≈ 0.25 s an
-hour, and only if every return lands in a fill. The move loses 0.42 s each time both networks drop together during
-a fill. How often that happens has no source (`RECONNECT-CASES-HOW-OFTEN` does not count it). **Recommendation**: the
-first version reconnects, and moving waits for a reason. What the move gains, at most a quarter of a second an hour,
-is smaller than one loss in a fill after both networks drop, on this rig. On a phone, where a round trip is near
+hour, and only if every return lands in a fill. The move lost 0.42 s each time both networks dropped together during
+a fill, on this rig; with a new address it does not (`move-after-an-outage.md`, corrected 2026-12-26: the loss was
+quinn's RTT estimate kept across the outage, which a fix row mends). **Recommendation**, corrected 2026-12-26: the first
+version reconnects, and moving waits for a reason, now on the gain alone: at most a quarter of a second an hour, at
+Wi-Fi's return in a fill. The first wording weighed that against the 0.42 s after both down, which is not a cost of moving. On a phone, where a round trip is near
 0.1 s, the move saves up to one more round trip at each change (theory, §8), which this emulator cannot show.
 
 **The page, for context.** It waited 0.1–0.2 s longer than the reconnect at a loss and after both down, and it tied
@@ -356,8 +361,9 @@ iOS. **No time here is a phone's.**
 (reconnect) and moving the old one to the new network (move). We tried them on an Android emulator through five
 kinds of change, while browsing and while downloading a series. In most kinds they came within a tenth of a second.
 There were two exceptions, both during a download. When Wi-Fi comes back, reconnecting downloads the current picture
-again, which cost about 0.2 s. When both networks drop for 5 s, moving was 0.4 s slower. Wi-Fi comes back about once
-an hour, so moving would save at most a quarter of a second an hour. That is not worth building moving first. The
+again, which cost about 0.2 s. When both networks drop for 5 s, moving was 0.4 s slower, but a later trace showed that was our test rig and the
+network library, not moving (corrected 2026-12-26: `move-after-an-outage.md`). Wi-Fi comes back about once an hour, so
+moving would save at most a quarter of a second an hour. That is not worth building moving first. The
 test also found two real faults when Wi-Fi goes silent without the phone noticing. Our test client gives up its
 download if the old connection times out. Worse, the shipped web page gives up the pictures it was fetching after
 about ten seconds, even though mobile data was there all along. Both are now queued for a fix.

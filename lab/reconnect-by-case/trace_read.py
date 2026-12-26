@@ -5,6 +5,7 @@ them, the pacer's and the window's blocks, the probes, the validation, and the b
 
   trace_read.py emulator TRACE TRIES.jsonl   the emulator job: one server log, the tries' windows from tries.jsonl
   trace_read.py namespaces DIR               the namespaces job: DIR/<try>/server-trace.log[.gz] is the cell's log
+  trace_read.py waits DIR                    the namespaces job's added waits, as reconnect-after-a-loss.md §8's metric
 """
 import gzip
 import json
@@ -164,5 +165,25 @@ def namespaces(directory):
             read_window(((t, x) for t, x in every if lo <= t <= hi), f"{n} {arm}")
 
 
+def added_wait(arrivals, change):
+    """The longest gap between frames from the change on, less the longest gap before it (seconds)."""
+    before = [b - a for a, b in zip(arrivals, arrivals[1:]) if b <= change]
+    after = [b - a for a, b in zip([change] + [x for x in arrivals if x > change], [x for x in arrivals if x > change])]
+    return max(after, default=float("inf")) - max(before, default=0.0)
+
+
+def waits(directory):
+    for order in sorted(Path(directory).glob("*/order.tsv")):
+        for n, arm, _, code in (x.split("\t") for x in open(order) if x[0].isdigit()):
+            d = order.parent / f"{int(n):02d}-{arm}"
+            rows = [x.rstrip("\n").split("\t") for x in open(d / "rows.tsv")][1:]
+            zero = int(rows[0][4].split("=")[1]) / 1e9
+            arrivals = [zero + int(r[0]) / 1e6 for r in rows if r[1] == "last_byte"]
+            change = next(int(x.split("\t")[0]) / 1e9 for x in open(d / "switch.tsv") if x.rstrip().endswith("both_down"))
+            print(json.dumps({"try": f"{n} {arm}", "exit": int(code), "frames": len(arrivals),
+                              "wait_ms": round(added_wait(arrivals, change) * 1000, 1)}))
+
+
 if __name__ == "__main__":
-    {"emulator": lambda: emulator(sys.argv[2], sys.argv[3]), "namespaces": lambda: namespaces(sys.argv[2])}[sys.argv[1]]()
+    {"emulator": lambda: emulator(sys.argv[2], sys.argv[3]), "namespaces": lambda: namespaces(sys.argv[2]),
+     "waits": lambda: waits(sys.argv[2])}[sys.argv[1]]()

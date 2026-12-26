@@ -42,6 +42,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   D1 at Wi-Fi lost kept a frame on the dead connection 30 s; fixed (`claude/reconnect-keeps-dead-wifi`, draft PR into
   the arm's branch; [`reconnect-after-a-loss.md`](../native/evidence/reconnect-after-a-loss.md)), kept. By kind
   (PR 968, its §9): reconnect first; two silent-Wi-Fi defects queued, B3's `D1` waits for the client's.
+  Its 0.42 s after both down: quinn's RTT kept ([`move-after-an-outage.md`](../native/evidence/move-after-an-outage.md)).
 
 * **A Compose Multiplatform app, tried** (2026-12-23, `claude/app-trial-compose`, `lab/compose-app/`): the core over
   UniFFI painting into the platform's view, on an Android emulator and the iOS simulator

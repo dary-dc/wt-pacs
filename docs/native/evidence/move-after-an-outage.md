@@ -125,3 +125,87 @@ One workflow, `.github/workflows/move-after-an-outage.yml` on `claude/reconnect-
 
 What refutes the predictions is the table above. A try whose cut or start fails is void and named. Nothing here is a
 phone's time; the namespaces' times are compared only between arms interleaved on one runner.
+
+## 3 · Results, 2026-12-26 (measured)
+
+Run 51965157404 at `c881a026f` (the protocol above pushed at `3a9a7d381`, before it): the emulator job and the
+namespaces' new-address job. Its masquerading job failed at its `nft` rule before any try (a fault of the harness, no
+try made); fixed and run alone as 51967928596 at `f15642c24`, nothing else changed. No try void or failed: 12 of 12 on
+the emulator, 32 of 32 in the namespaces, every frame whole. Read by
+[`lab/reconnect-by-case/trace_read.py`](../../../lab/reconnect-by-case/trace_read.py) (the RTT samples recomputed as
+quinn's estimator takes them, per path; tested) and `by_case.py read`.
+
+**Fixtures.** *Emulator*: one GitHub `ubuntu-24.04` runner with KVM, the Android 16 image of §9, the release's
+`series-server --raw-quic` at `2c2fc1849` traced, this branch's `switch-client`, 60 frames of 607 232 B, 20 Mbit/s
+server to client, kind `both`, fill only, 6 rounds; the runner's CPU not sampled. *Namespaces*: one `ubuntu-24.04`
+runner a job (4 vCPUs, the busiest core at most 8 % in any second: far from saturating), this branch's server and
+client, netem 20 ms (Wi-Fi) and 40 ms (cellular) each way at 50 Mbit/s, no loss, `dbts_a1-q8-g8-cut`'s 56 frames of
+72–88 kB, 8 rounds. Rows: [`move-after-an-outage/`](move-after-an-outage/) (`emulator-51965157404/` with the trace
+within −0.5 to +1 s of each return, `namespaces-new-51965157404/`, `namespaces-nat-51967928596/`, each with its
+`trace-read.jsonl`; the full emulator trace is left in the run's artifact).
+
+**The emulator, the move's six tries** (measured, from the trace; the reconnect's six beside them):
+
+| | move | reconnect |
+| --- | --- | --- |
+| added wait, median (range) s | 5.59 (5.30–5.85) | 5.05 (5.04–5.08) |
+| move − reconnect, by round | +0.50 median (+0.24 to +0.79), 6 of 6 at +100 ms or more: **longer**, as §9 (+0.42) | |
+| server's address for the client | `127.0.0.1`, a new port: `from_previous` in 6 of 6 | a new connection |
+| first ACK after the return newly acks a packet sent before the cut | 6 of 6: an RTT sample of 4.99–5.03 s | — |
+| smoothed RTT, before → after that sample | 8–35 ms → 631–655 ms | — |
+| smoothed back within 2× its value before | 0.33–0.91 s after the return | — |
+| `new path validated`, pre-cut packets `packets lost` | 0.7–2.7 ms, 0.65–2.6 ms after the return | — |
+| `PTO fired` after the return | none | — |
+| in the first 0.5 s: `blocked by pacing` · `by congestion control` | 15–108 · 0 (41 in one) | — |
+| bytes sent in the first 0.5 s | 73–534 kB | 1.22–1.40 MB (the link's 1.25 MB) |
+
+In try 1, for one: the last ACK before the cut covered packet 5269; packet 5277, sent 15:09:22.316, was first acked by
+the PING the client sent on cellular, received 15:09:27.348 with an ACK delay of 5.0 s reported (capped to 25 ms by
+quinn, as RFC 9002 §5.3 asks: "MUST use the lesser of the acknowledgment delay and the peer's max_ack_delay").
+
+**The namespaces** (measured; move − reconnect, 8 pairs each):
+
+| address at the server | branch | move − reconnect, median (range) | first sample after the return |
+| --- | --- | --- | --- |
+| new (`10.1.0.2` → `10.2.0.2`) | `PathData::new` | −0.010 s (−0.019 to −0.003): **within 0.1 s**, 8 of 8 | the new path's own, 81 ms, in 7 of 8; in try 0 a 5.09 s sample was taken on the old path and left there, and that move tied too |
+| masqueraded (`10.9.1.1`, a new port) | `from_previous` | −0.015 s (−0.021 to −0.014): **within 0.1 s**, 8 of 8 | 81 ms in 8 of 8: no stale sample, so nothing slowed; the kept window sent 1.90–1.97 MB in its first 0.25 s against 0.61–0.63 MB for the reconnect's slow start |
+
+The stale sample needs the client's last ACK before the cut to be lost. On the emulator, Wi-Fi going off takes the
+interface down and every queued ACK with it (6 of 6). In the namespaces the address is removed but the link stays up,
+so the last ACK already queued still leaves, and the stale sample came in 2 of 32 tries (one move on the new address,
+one reconnect's old connection). This was not foreseen, and it is why the masqueraded move did not wait.
+
+**Each candidate, by its refuting row.** C1 **holds** on the emulator: the stale ACK in 6 of 6, a smoothed RTT 18 to 79
+times its value before, pacing the only block, and 73–534 kB sent in 0.5 s where the link carries 1.25 MB. C2 refuted
+(no `PTO fired` after any return: the first ACK resets the backoff). C3 refuted (validated within 3 ms). C4 refuted
+(no congestion block but in one try). C5 refuted (the pre-cut packets lost within 3 ms). C6 refuted (the server was the
+one held back). On a new address the stale sample stays with the old path and the move ties the reconnect, as
+predicted. The prediction that the masqueraded move would wait as on the emulator is **refuted as written**: it waits
+only when the stale sample comes, which that cut rarely made.
+
+**Verdict, scoped to these rigs.** (1) The moved connection waits because the first ACK after an outage gives quinn a
+5 s RTT sample, which RFC 9002 §5.3 tells it to keep ("loss of previous acknowledgments … are considered effectively
+part of path delay"), and on a port-only change `from_previous` keeps that estimate, so the pacer sends a sixteenth to
+a third of what the link carries in the first half second, until later samples pull the estimate back. It is a property of quinn's estimator after an outage on a
+kept path, not of moving, and it can be mended in our quinn-proto patch. (2) Every move result of
+[`reconnect-after-a-loss.md`](reconnect-after-a-loss.md) §6 and §9 was taken on the kept branch: one NAT, one server
+address (the trace: `127.0.0.1` with a new port at all 12 migrations here). A change from Wi-Fi to mobile data on a
+phone brings a new address, which takes the other branch and is immune. So §9's 0.42 s after both down is the rig's
+and quinn's, not the move's: struck from the case against moving. The same sample would slow any connection that
+survives an outage on the same address and port (§9's `silent`, a NAT's rebinding), the reconnect's too; that is not
+measured here.
+
+**The fix** (a defect the server pays for, so its row and review are appended in the queue:
+`STALE-ACK-RTT-FIX`): the simplest form, one condition in the quinn-proto patch's `on_ack_received`, takes no RTT
+sample when the ACK delay the peer reports exceeds the current PTO, so an ACK held across an outage says nothing about
+the path. It removes the crawl after every outage on a kept path. It departs from RFC 9002 §5.3's guidance (not a
+MUST), so the fix row measures it on §9's `both` and `silent` before it is kept.
+
+**For the owner, in plain words.** After both networks dropped for 5 seconds, the variant that moves its connection
+was half a second slower than the one that opens a new connection. The trace shows why: when the connection came back,
+the first acknowledgement from the phone was for data sent before the outage, so the server concluded the network had
+a 5-second round trip and slowed its sending to a crawl for about half a second. This happens only when the server
+sees the same address afterwards, which our emulator always produced because both its networks share one address.
+On a real phone, mobile data has another address, the server starts fresh, and the two variants tie, as they did in
+our second test. So that half second was a fault of the test rig and of the network library, not a cost of moving. It
+can still hit a connection that survives a short outage on the same network, which is why a fix is queued.
