@@ -25,7 +25,7 @@ No row runs on this line (2026-11-20).
   saturates; a run ending by failure wakes the cache's writes; a lost level frame is named by its slice. The list:
   `claude/work-ledger:docs/queue/DEFECT-HUNT/page.md`.
 
-* **Second hunt, ingest side, fixed** (2026-12-26, `claude/ingest-defects-2-fix`, draft PR into
+* **Second hunt, ingest side, fixed** (2026-12-26, `claude/ingest-defects-2-fix`, draft PR 1030 into
   `claude/release-gather-13`): the receiver refuses a bundle short of frame digests, holds `root/.lock` beside
   `incoming/.lock`, takes waiting revisions by (unit, revision), and keeps a refusal's cause when its undo fails (store
   and read-back paths); `deploy/visit_devices.py` counts a report of odd field types as unread. Tests in
