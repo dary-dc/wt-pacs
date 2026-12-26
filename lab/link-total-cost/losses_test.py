@@ -1,5 +1,7 @@
 """losses.py on a visit written here: docs/native/evidence/asked-frame-steps.md §What is read."""
+import contextlib
 import gzip
+import io
 import json
 import sys
 import tempfile
@@ -48,6 +50,14 @@ class Losses(unittest.TestCase):
 
     def tearDown(self):
         self.root.cleanup()
+
+    def test_a_folder_whose_visits_each_carry_their_server_s_file_never_reads_the_one_above(self):
+        """With every visit's own path file, a broken file above them (android.sh with ROUNDS=0) is not read."""
+        top = Path(self.root.name)
+        (top / "1-port-d0" / "path.jsonl.gz").write_bytes((top / "path.jsonl.gz").read_bytes())
+        (top / "path.jsonl.gz").write_bytes(gzip.compress(b"cat: no such file\n"))
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            losses.main(top)
 
     def test_each_ask_has_its_own_window_s_losses_at_both_ends(self):
         """The server's lost packets, the carrier's own drops and the device's socket drops are each ask's alone."""

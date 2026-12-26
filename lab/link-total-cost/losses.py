@@ -151,8 +151,8 @@ def summary(rows: list) -> dict:
 
 
 def main(out: Path) -> None:
-    sessions = server_rows(out)
     visits = sorted(p for p in out.iterdir() if (p / "visit.json").exists())
+    sessions = server_rows(out) if any(not (d / "path.jsonl.gz").exists() for d in visits) else {}
     rows = [r for d in visits for r in visit_rows(d, server_rows(d) if (d / "path.jsonl.gz").exists() else sessions)]
     mark_steps(rows)
     for r in rows:
