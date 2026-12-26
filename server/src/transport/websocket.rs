@@ -198,6 +198,7 @@ async fn answer(mut request: Request<Incoming>, peer: IpAddr, deadline: Instant,
         } else {
             None
         };
+        info!(%reader, "WebSocket session opened");
         let url = request.uri().to_string();
         *upgrade.lock().expect("upgrade lock") = Some((hyper::upgrade::on(&mut request), url, place));
         return switching;

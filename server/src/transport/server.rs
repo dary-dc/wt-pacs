@@ -354,6 +354,7 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions) -> Resul
         connecting.await.context("probe")?.close(quinn::VarInt::from_u32(0), b"");
         return Ok(());
     }
+    info!(peer = %connecting.remote_address(), alpn = %String::from_utf8_lossy(alpn.as_deref().unwrap_or_default()), "session opened");
     if alpn.as_deref() == Some(NATIVE_ALPN) {
         let connection = connecting.await.context("raw QUIC session")?;
         #[cfg(feature = "telemetry")]
@@ -1011,6 +1012,42 @@ mod tests {
         connection.close(0u32.into(), b"gone");
         let ended = tokio::time::timeout(Duration::from_secs(10), server).await.expect("never ended").expect("task");
         assert!(ended.is_ok(), "a close before the control stream ended the raw session as {ended:?}");
+    }
+
+    /// **Each session the server opens is logged once with its peer and ALPN**, so a lab can tell which client a
+    /// visit's session came from: `docs/app/evidence/page-whole-phone-cost.md` §Every visit proves its arm.
+    #[tokio::test]
+    async fn an_opened_session_is_logged_with_its_peer_and_alpn() {
+        let fx = Fixture::new(1);
+        let (config, sessions) = (ServeConfig { raw_quic: true, ..fx.config() }, plain_sessions(&fx.series));
+        let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem).await.expect("identity");
+        let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
+        let written = Arc::new(std::sync::Mutex::new(Vec::new()));
+        let lines = Arc::clone(&written);
+        let log = tracing_subscriber::fmt().with_ansi(false).with_writer(move || Lines(Arc::clone(&lines))).finish();
+        let _log = tracing::subscriber::set_default(log);
+        let server = tokio::spawn(async move { handle_incoming(endpoint.accept().await.expect("incoming"), sessions).await });
+        let connection = dial_raw(&fx).await.expect("raw QUIC");
+        connection.close(0u32.into(), b"gone");
+        tokio::time::timeout(Duration::from_secs(10), server).await.expect("never ended").expect("task").ok();
+        let text = String::from_utf8(written.lock().unwrap().clone()).unwrap();
+        let opened: Vec<_> = text.lines().filter(|l| l.contains("session opened")).collect();
+        assert_eq!(opened.len(), 1, "{text}");
+        assert!(opened[0].contains("peer=127.0.0.1:") && opened[0].contains("alpn=wt-pacs/1"), "{}", opened[0]);
+    }
+
+    /// Keeps what a log subscriber writes.
+    struct Lines(Arc<std::sync::Mutex<Vec<u8>>>);
+
+    impl std::io::Write for Lines {
+        fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+            self.0.lock().unwrap().extend_from_slice(buf);
+            Ok(buf.len())
+        }
+
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
     }
 
     /// **Under `--root` a raw QUIC session, which names no series, is closed as a bad series name**,
