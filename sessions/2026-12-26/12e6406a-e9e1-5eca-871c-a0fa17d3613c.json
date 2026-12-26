@@ -1,0 +1,28 @@
+{
+ "input": 130,
+ "read": 7239161,
+ "w5m": 0,
+ "w1h": 114942,
+ "out": 37173,
+ "requests": 68,
+ "side_requests": 0,
+ "start_load": 44246,
+ "peak_context": 144353,
+ "idle_over_5m": 5,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 3.1113,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-26T17:35:58.489Z",
+ "through": "2026-12-26T18:32:31.977Z",
+ "session_id": "12e6406a-e9e1-5eca-871c-a0fa17d3613c",
+ "line": "usage: 68 requests (0 subagent), read 7239k, write 0 5m + 115k 1h, input 130, output 37k, start load 44k, peak context 144k, 0 misses (0 rewritten), 5 waits over 5 min, 0 compactions, ~$3.11 at list price, claude-opus-5-5, through 2026-12-26 18:32 UTC",
+ "branch": "claude/page-whole-phone-prebuilt",
+ "remote_session": "cse_01BSzJmwsZ4m4n4stpT9ipeW",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
