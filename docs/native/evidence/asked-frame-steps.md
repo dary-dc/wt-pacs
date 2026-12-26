@@ -85,12 +85,12 @@ Chromium's; the server's own socket and the others dropped nothing in the asks. 
 `sendmsg` (`docs/transport/transport-conclusions.md` §4), and quinn-udp asks for UDP GRO on every socket: "opportunistically
 try to enable GRO" (quinn-udp 0.5.16, `src/unix.rs`). On the loopback the server's GSO batch then reaches the Rust
 client's socket as one buffer, and a full socket drops it whole; Chromium's socket asks for no GRO, so the kernel
-splits the batch and drops datagram by datagram. *Hypothesis, the next run's:* 24 packets lost together take the
-frame's tail with them more often, and a tail lost has no later packet to reveal it, so it waits for the probe
-timeout (~25 ms of `max_ack_delay` and the RTT, RFC 9002 §6.2.1): the step. The simplest change it names is the
-client's read, its batch: the client socket without GRO, as Chromium's.
+splits the batch and drops datagram by datagram. *Hypothesis, refuted by setup run 2:* 24 packets lost together
+take the frame's tail with them more often, and a tail lost has no later packet to reveal it, so it waits for the
+probe timeout (~25 ms of `max_ack_delay` and the RTT, RFC 9002 §6.2.1): the step. The simplest change it named was
+the client's read, its batch: the client socket without GRO, as Chromium's.
 
-## The change (this branch's)
+## A change tried and taken back: the client socket without GRO
 
 The client's read, its batch: `native_client::transport::endpoint_on` takes back the UDP GRO quinn-udp asks for
 (`set_gro`), so the kernel gives the Rust client's socket a sender's segments datagram by datagram, as Chromium's. It
@@ -101,7 +101,7 @@ gives GRO back for the A/B below. *Tested:* the endpoint's socket reads GRO off 
 sends and its congestion controller are unchanged: the brief's first candidate, the server's loss bound, is not tried
 first because run 1 shows the same drops costing Chromium no step (*derived*, run 1's table).
 
-## Predictions for the next runs (*theory*, pushed with the change, before the counted run)
+## Its predictions (*theory*, pushed with it at `958d6270a`, before its run)
 
 * Q1: the Rust clients lose about one packet a drop (under 2), as Chromium's. *Refuted* if over 5.
 * Q2: the carrier arms and `ws` have no more asks in a step than `wt`, decode off (the median over visits); a
@@ -113,5 +113,49 @@ first because run 1 shows the same drops costing Chromium no step (*derived*, ru
 * Q5: a GiB's fill costs the carrier's process under 10 % more processor time with GRO off (more datagrams read, one
   by one), from the A/B's samples. *Refuted* if more.
 
+## Setup run 2 (behaviour and order only)
+
+Run 51880852303 at `958d6270a`: as run 1 with the change in, then the A/B, one round (`port`, GRO off and on, each
+decode). Rows: [`run-51880852303-958d6270a/`](asked-frame-steps/run-51880852303-958d6270a/) (`gro-losses.jsonl` the
+A/B's). Every carrier ask stamped, every sum its wait, none out of order.
+
+Decode off, one visit an arm (*measured*):
+
+| arm | asks in a step, of 20 | median wait, ms | server's lost packets | receiving socket's drops | sent a byte needed |
+| --- | --- | --- | --- | --- | --- |
+| `wt` | 6 | 24.9 | 807 | 807 | 1.03 |
+| `ws` | 17 | 44.3 | 9 372 | 9 372 | 1.62 |
+| `port` | 15 | 43.7 | 8 074 | 8 074 | 1.44 |
+| `shared` | 9 | 28.1 | 9 115 | 9 115 | 1.54 |
+| `journal` | 16 | 47.5 | 12 689 | 12 689 | 1.72 |
+| A/B `port`, GRO off | 11 | 38.9 | 7 320 | 7 320 | 1.46 |
+| A/B `port`, GRO on | 11 | 40.5 | 5 916 | 259 | 1.40 |
+
+* **Q1 holds:** the Rust clients now lose one packet a drop (1.0 in every arm, 22.8 with GRO given back).
+* **Q2 refuted:** the steps stay (15–17 of 20 asks in the carrier arms and `ws`, against `wt`'s 6). **Q3 refuted:** in
+  the A/B, GRO off and on step alike (11 and 11 of 20; decode on 16 and 12).
+* So GRO decides how a drop is counted, not the step. What separates the Rust clients from Chromium is how much their
+  sockets drop: 8–13 thousand packets in 20 asks of 1.2 MB (about 880 packets each) against Chromium's 807, so about
+  half of each asked frame is sent twice (*derived*). The change is taken back (`set_gro` and the carrier's switch
+  removed): it removes no step and costs a datagram a read.
+
+## The server's sends to a receiver behind (the change under test)
+
+The brief's first candidate, now: the server's congestion controller under BBRv3's loss bound, `--congestion
+bbr-bound` (`server/src/transport/loss_bound.rs`), already in the server: a round losing over 2 % caps the window at
+0.85 of the highest in flight, regrown a packet at a time. quinn's BBR, the default, does not lower its window for
+loss (*theory*, `docs/transport/transport-conclusions.md` §1), so a receiver that cannot drain at the loopback's rate
+is sent the whole frame at it, ask after ask. If the bound holds the window under what the client's 256 KiB socket
+takes, the drops and their recovery go. Nothing in the product changes for this run: `android.sh`'s A/B restarts the
+server before each A/B visit with the controller that visit draws.
+
+## Predictions for the next runs (*theory*, pushed before the counted run)
+
+* R1: in the A/B (`port`, `bbr` against `bbr-bound`, interleaved), `bbr-bound` loses under a tenth of `bbr`'s packets
+  in the asks and has fewer asks in a step, decode off, in most rounds. *Refuted* if not.
+* R2: with `bbr-bound`, the asks' median wait is no longer than `bbr`'s, decode off and on. *Refuted* if longer.
+* R3: a GiB's fill takes no more than 10 % longer under `bbr-bound` (the bound's cost). *Refuted* if more.
+
 The counted run is `ring-fewer-notices.md`'s protocol as written (five arms interleaved by its seed, five rounds,
-1 GiB a visit, decode off then on), then the A/B on the same runner, five rounds, into `out/gro/`.
+1 GiB a visit, decode off then on, the server on `bbr` as before), then the A/B on the same runner, five rounds, into
+`out/congestion/`.

@@ -1,6 +1,6 @@
 """Each asked frame's losses at both ends, inside its own window: docs/native/evidence/asked-frame-steps.md §What is read.
 
-  python3 -I losses.py OUT > losses.jsonl 2> losses-verdict.json   OUT/gro too: its arms `port-gro0`, `port-gro1`
+  python3 -I losses.py OUT > losses.jsonl 2> losses-verdict.json   OUT/congestion too: its arms `port-bbr`, `port-bbr-bound`
 """
 import gzip
 import json
@@ -53,7 +53,7 @@ def drops_in(series: list, start: float, end: float) -> int | None:
 
 
 def server_rows(out: Path) -> dict:
-    """The server's path samples by session, from OUT or, for OUT/gro, the folder above."""
+    """The server's path samples by session, from the folder's own file or the one above (a server for each visit)."""
     path = next((p for p in (out / "path.jsonl.gz", out.parent / "path.jsonl.gz") if p.exists()), None)
     rows = {}
     if path:
@@ -147,7 +147,8 @@ def summary(rows: list) -> dict:
 
 def main(out: Path) -> None:
     sessions = server_rows(out)
-    rows = [r for d in sorted(p for p in out.iterdir() if (p / "visit.json").exists()) for r in visit_rows(d, sessions)]
+    visits = sorted(p for p in out.iterdir() if (p / "visit.json").exists())
+    rows = [r for d in visits for r in visit_rows(d, server_rows(d) if (d / "path.jsonl.gz").exists() else sessions)]
     mark_steps(rows)
     for r in rows:
         print(json.dumps(r))

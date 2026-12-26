@@ -25,7 +25,7 @@ env:
   ROUNDS: ${{ contains(github.event.head_commit.message, '[setup]') && '1' || '5' }}
   BYTES: ${{ contains(github.event.head_commit.message, '[setup]') && '268435456' || '1073741824' }}
   ARMS: wt ws port shared journal
-  GRO_ROUNDS: ${{ contains(github.event.head_commit.message, '[setup]') && '1' || '5' }}
+  CONGESTION_ROUNDS: ${{ contains(github.event.head_commit.message, '[setup]') && '1' || '5' }}
 
 jobs:
   series:
@@ -180,5 +180,5 @@ jobs:
             out/*.log
             out/SHA256SUMS
             out/*-*-d*/
-            out/gro/
+            out/congestion/
 

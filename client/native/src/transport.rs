@@ -31,36 +31,15 @@ impl Default for Windows {
 /// `docs/native/evidence/carrier-ask-wait.md`
 pub const RECEIVE_BUFFER: usize = 1 << 20;
 
-/// A client endpoint for a server at `server`, its socket holding a burst and taking it datagram by datagram, as
-/// Chromium's does.
+/// A client endpoint for a server at `server`, its socket holding a burst as Chromium's does.
 pub fn endpoint(server: std::net::SocketAddr) -> Result<quinn::Endpoint> {
     endpoint_on(client_socket(server)?)
 }
 
 /// As `endpoint`, on a socket from `client_socket` the caller kept a handle to.
 pub fn endpoint_on(socket: std::net::UdpSocket) -> Result<quinn::Endpoint> {
-    use std::os::fd::AsRawFd;
     let runtime = quinn::default_runtime().context("no async runtime")?;
-    let fd = socket.as_raw_fd();
-    let endpoint = quinn::Endpoint::new(quinn::EndpointConfig::default(), None, socket, runtime)?;
-    set_gro(fd, false)?;
-    Ok(endpoint)
-}
-
-/// Whether the kernel hands the socket a sender's segments as one buffer; quinn-udp turns it on, and a full buffer then
-/// drops them together. `docs/native/evidence/asked-frame-steps.md`
-pub fn set_gro(socket: std::os::fd::RawFd, on: bool) -> Result<()> {
-    // Linux's `include/uapi/linux/udp.h`, Android's too.
-    const UDP_GRO: libc::c_int = 104;
-    let value = libc::c_int::from(on);
-    // SAFETY: `value` is a readable c_int for the call's duration, its size passed with it.
-    let got = unsafe {
-        libc::setsockopt(socket, libc::SOL_UDP, UDP_GRO, (&value as *const libc::c_int).cast(), std::mem::size_of_val(&value) as _)
-    };
-    if got != 0 {
-        bail!("UDP_GRO: {}", std::io::Error::last_os_error());
-    }
-    Ok(())
+    Ok(quinn::Endpoint::new(quinn::EndpointConfig::default(), None, socket, runtime)?)
 }
 
 pub fn client_socket(server: std::net::SocketAddr) -> Result<std::net::UdpSocket> {
@@ -263,27 +242,6 @@ pub(crate) mod tests {
         let socket = client_socket("127.0.0.1:4433".parse().unwrap()).unwrap();
         let got = socket2::SockRef::from(&socket).recv_buffer_size().unwrap();
         assert_eq!(got, 2 * RECEIVE_BUFFER.min(cap));
-    }
-
-    /// The client endpoint's socket takes a sender's segments one datagram at a time, as Chromium's: quinn-udp asked
-    /// for GRO and the endpoint takes it back off.
-    #[tokio::test]
-    #[cfg(target_os = "linux")]
-    async fn the_client_socket_takes_datagrams_one_by_one() {
-        use std::os::fd::AsRawFd;
-        let gro = |fd| {
-            let (mut value, mut len) = (-1 as libc::c_int, std::mem::size_of::<libc::c_int>() as libc::socklen_t);
-            // SAFETY: `value` is writable for `len` bytes.
-            let got = unsafe { libc::getsockopt(fd, libc::SOL_UDP, 104, (&mut value as *mut libc::c_int).cast(), &mut len) };
-            assert_eq!(got, 0);
-            value
-        };
-        let socket = client_socket("127.0.0.1:4433".parse().unwrap()).unwrap();
-        let fd = socket.as_raw_fd();
-        set_gro(fd, true).unwrap();
-        assert_eq!(gro(fd), 1, "the kernel keeps GRO when asked");
-        let _endpoint = endpoint_on(socket).unwrap();
-        assert_eq!(gro(fd), 0);
     }
 
     /// Envelopes then an end between them read whole and in order; an end inside the head or the
