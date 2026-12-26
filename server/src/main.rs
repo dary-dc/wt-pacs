@@ -111,6 +111,7 @@ mod tests {
             segmentation_offload: true,
             packet_threshold: None,
             time_threshold: None,
+            peer_ack_every: None,
         };
         assert_eq!(parse(&flags).tuning, tuning);
     }
@@ -153,6 +154,7 @@ mod tests {
             "--advise-tile-names",
             "--send-window-bytes", "1", "--initial-rtt-ms", "5",
             "--packet-threshold", "6", "--time-threshold", "1.25",
+            "--send-window-bytes", "1", "--initial-rtt-ms", "5", "--peer-ack-every", "10",
         ];
         let lab = LabLevers {
             force_pool_reads: true,
@@ -164,6 +166,7 @@ mod tests {
             initial_rtt_ms: Some(5),
             packet_threshold: Some(6),
             time_threshold: Some(1.25),
+            peer_ack_every: Some(10),
         };
         let args = parse(&flags);
         assert_eq!(args.lab, lab);

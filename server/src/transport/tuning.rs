@@ -8,7 +8,7 @@ use anyhow::{anyhow, Result};
 use std::sync::Arc;
 use std::time::Duration;
 use wtransport::quinn::congestion::{BbrConfig, ControllerFactory, CubicConfig};
-use wtransport::quinn::{IdleTimeout, TransportConfig};
+use wtransport::quinn::{AckFrequencyConfig, IdleTimeout, TransportConfig, VarInt};
 
 /// Congestion controller. quinn's BBR is a port of quiche's BBRv1, not BBRv3.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default, clap::ValueEnum)]
@@ -85,6 +85,9 @@ pub struct TransportTuning {
     /// Lab only: set by `--time-threshold`, a flag of the `lab-levers` build.
     #[arg(skip)]
     pub time_threshold: Option<f32>,
+    /// Lab only: set by `--peer-ack-every`, a flag of the `lab-levers` build.
+    #[arg(skip)]
+    pub peer_ack_every: Option<u64>,
 }
 
 #[cfg(test)]
@@ -100,6 +103,7 @@ impl Default for TransportTuning {
             segmentation_offload: true,
             packet_threshold: None,
             time_threshold: None,
+            peer_ack_every: None,
         }
     }
 }
@@ -128,6 +132,10 @@ impl TransportTuning {
         }
         if let Some(rtts) = self.time_threshold {
             tc.time_threshold(rtts);
+        }
+        if let Some(packets) = self.peer_ack_every {
+            let threshold = VarInt::from_u64(packets.saturating_sub(1)).map_err(|_| anyhow!("peer_ack_every {packets} out of range"))?;
+            tc.ack_frequency_config(Some(AckFrequencyConfig::default().ack_eliciting_threshold(threshold).clone()));
         }
 
         let factory = self.congestion.factory(self.initial_window);
@@ -165,6 +173,9 @@ impl TransportTuning {
         }
         if !self.segmentation_offload {
             parts.push("segmentation_offload=false".to_string());
+        }
+        if let Some(v) = self.peer_ack_every {
+            parts.push(format!("peer_ack_every={v}"));
         }
         if parts.is_empty() {
             return "default".to_string();
@@ -224,6 +235,7 @@ mod tests {
             segmentation_offload: false,
             packet_threshold: Some(6),
             time_threshold: Some(1.25),
+            peer_ack_every: Some(10),
         };
         t.to_transport_config().expect("builds");
     }
@@ -239,6 +251,7 @@ mod tests {
             (TransportTuning { keep_alive_interval_ms: Some(20_000), ..stock() }, "keep_alive_interval_ms=20000"),
             (TransportTuning { initial_window: Some(38_400), ..stock() }, "initial_window=38400"),
             (TransportTuning { initial_rtt_ms: Some(100), ..stock() }, "initial_rtt_ms=100"),
+            (TransportTuning { peer_ack_every: Some(10), ..stock() }, "peer_ack_every=10"),
             (TransportTuning { segmentation_offload: false, ..stock() }, "segmentation_offload=false"),
             (TransportTuning { packet_threshold: Some(6), ..stock() }, "packet_threshold=6"),
             (TransportTuning { time_threshold: Some(1.25), ..stock() }, "time_threshold=1.25"),

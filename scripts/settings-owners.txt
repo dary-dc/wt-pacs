@@ -19,3 +19,4 @@ WTPACS_READ_PATH LAB-FLAGS-OWNED
 decoderWorker client/README.md
 refuseWebCodecs docs/lab-only-in-the-product.md§2
 transportFileOnFailure docs/lab-only-in-the-product.md§2
+--peer-ack-every COMPUTER-RECEIVE-COST
