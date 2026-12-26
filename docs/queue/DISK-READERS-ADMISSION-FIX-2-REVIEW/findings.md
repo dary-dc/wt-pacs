@@ -45,8 +45,9 @@ None.
 * **m1.** The owner's paragraph "as many as 120–270 at 256 readers" spans one-slot and four-slot maxima across hosts;
   each host's peak is 151 (x64) and 270 (arm64). Readable as is; "up to 151 on one machine, 270 on the other" is exact.
 * **m2.** The words-only push `b3e2e8ab0` re-triggered the branch's forced-run workflow (both jobs ran on that commit;
-  x64 success, arm64 in progress at 11:50 UTC). Its artifacts are not committed and change nothing on the page; the
-  workflow's push trigger should go before or at merge, so `claude/disk-readers` does not carry a runner job on every push.
+  x64 success, arm64 in progress at 11:50 UTC). Its artifacts are not committed and change nothing on the page. The
+  trigger names only `claude/disk-readers-admission-fix`, so a merge into `claude/disk-readers` starts no run; only
+  further pushes to this branch would spend runner time.
 
 ## Verdict
 
