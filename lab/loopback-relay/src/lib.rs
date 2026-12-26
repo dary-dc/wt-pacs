@@ -370,7 +370,8 @@ async fn media(session: u64, connection: quinn::Connection, to_page: ToPage) {
     }
 }
 
-/// Each read goes to the page as it lands. Errs at a clean end too: the stream is done either way.
+/// The head, then each 64 KiB as it lands: a message per read falls behind on the page, relay-first-picture.md §Rerun 1.
+/// Errs at a clean end too: the stream is done either way.
 async fn forward_envelope(
     session: u64,
     uni: &mut quinn::RecvStream,
@@ -384,15 +385,13 @@ async fn forward_envelope(
     page.send(Message::binary(head.to_vec())).await?;
     let mut left = len - INDEX_LEN;
     while left > 0 {
-        let chunk = uni
-            .read_chunk(left.min(MESSAGE_BYTES), true)
-            .await?
-            .context("the frame's stream ended inside its envelope")?;
-        left -= chunk.bytes.len();
+        let mut message = vec![0u8; left.min(MESSAGE_BYTES)];
+        uni.read_exact(&mut message).await?;
+        left -= message.len();
         if left == 0 {
             note(session, format_args!("from the server: frame {index}"));
         }
-        page.send(Message::binary(chunk.bytes)).await?;
+        page.send(Message::binary(message)).await?;
     }
     note(session, format_args!("to the page: frame {index}"));
     Ok(())
