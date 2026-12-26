@@ -21,13 +21,18 @@ def passed_over(row):
     return len(over), sum(f["bytes"] or 0 for f in over)
 
 
+def to_stop_ms(row):
+    """From the gesture's first input to the stop's frame shown."""
+    return row["stepAt"][-1] + row["steps"][-1] - row["gesturesAt"]
+
+
 def bytes_up(row):
     return (row["telemetry"] or {}).get("sent", {}).get("bytes", 0) - (row["before"] or {}).get("sent", {}).get("bytes", 0)
 
 
 def up_rate_kbit(row):
     """The page's bytes up over the gesture, from its first input to the stop's frame shown."""
-    ms = row["stepAt"][-1] + row["steps"][-1] - row["gesturesAt"]
+    ms = to_stop_ms(row)
     return 8 * bytes_up(row) / ms if ms > 0 else None
 
 
@@ -49,7 +54,7 @@ def main():
     for r in rows:
         cells[(r["link"], r["cell"], r["arm"])].append(r)
     med = lambda xs: statistics.median(xs) if xs else None
-    print("link cell arm | visits void miss | stop wait ms (each) | bytes up | up kbit/s | passed over frames, MB | twice | relay pkts up")
+    print("link cell arm | visits void miss | stop wait ms (each) | start to stop ms (each) | bytes up | up kbit/s | passed over frames, MB | twice | relay pkts up")
     for (link, cell, arm), rs in sorted(cells.items()):
         counted = [r for r in rs if not r.get("void") and not r.get("error")]
         done = [r for r in counted if not r.get("stepError")]
@@ -59,6 +64,7 @@ def main():
         twice = [twice_landed(r) for r in counted]
         rates = [x for x in (up_rate_kbit(r) for r in done) if x is not None]
         line = (f"{link} {cell} {arm} | {len(rs)} {sum(bool(r.get('void')) for r in rs)} {misses} | {med(waits)} ({','.join(map(str, waits))})"
+                f" | {med([to_stop_ms(r) for r in done])} ({','.join(str(to_stop_ms(r)) for r in done)})"
                 f" | {med([bytes_up(r) for r in counted])} | {med(rates) and round(med(rates), 1)}"
                 f" | {med([o[0] for o in over])}, {med([o[1] for o in over]) and round(med([o[1] for o in over]) / 1e6, 1)}"
                 f" | {med([t for t in twice if t is not None])} | {med([x for x in map(relay_up, counted) if x is not None])}")

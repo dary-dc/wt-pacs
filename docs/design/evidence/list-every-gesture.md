@@ -368,6 +368,20 @@ relay's lateness rule) is kept and reported, not counted; a step not shown in `S
 4. Thin upstream: W's page bytes up during FLICK under 80 kbit/s; W's stop wait on r40-thin not over 1.10 × W on r40.
 5. WebSocket: withdrawn with set 4.
 
+**Set 5, TURN-CLOCK** (pre-registered 2026-12-26 by the fix of the review's B1, before its first counted row; the rig,
+the arms and sets 1–3 are as above). TURN waits at 24 before it turns, so each arm turns at its own time: S, waiting
+2.6–2.8 s longer at 24, has that long to land 15–18 (§11). TURN-CLOCK turns on the clock: one gesture 0 → 24 → 17 at 215 ms
+a step, no wait at 24, the stop's wait at 17, so every arm inputs 17 at the same moment (about 6.5 s after the first input).
+`ARMS=S,W,LA CELLS=TURN-CLOCK LINKS=r40,r150 RUNS=4` → `rows/gestures-turn-clock.jsonl`, interleaved by `lab/order.mjs`
+(3 arms, period 6: 4 rounds are not balanced by position). Measures: the stop's wait at 17, the time from the first input to
+17 shown, and the time 17 was input (the same moment if the cell does what it says).
+*Decides:* whether a reader who turns back at the same moment waits longer under the list. Outcomes: (i) **the list loses
+the turn**: W's median wait at 17 over S's by more than one step (215 ms) and over 1.10 × S on a link; LIST-PROPOSAL leads
+with it and §6's repairs are owed; (ii) **no loss**: W within that, or below; §11's turn loss is retracted in place and the
+proposal does not lead with it. LA is reported beside W, not decided on.
+*Prediction* (theory, §11's): the list ranks frames ahead of the reader before those behind, so W and LA land 17 after S:
+outcome (i) on r150 at least. *Refuted* by outcome (ii) on both links.
+
 **Not run here, named.** §7 cell 3 (a begun frame raised, not raised, finished): the server has no lever to keep a begun
 frame's rank or to finish it, and building two is a server change of its own (appended as its own row). The 4 Tf round
 trip. Anything on a phone: every number here is a cloud container's, between arms interleaved on it, and no wait is a

@@ -88,6 +88,8 @@ const CELLS = {
   FLICK: { afterMs: 3000, path: [up(0, 24)], dwell: 100, gap: 16 },
   JUMPS: { afterMs: 3000, path: [30, 25, 35], dwell: 100 },
   TURN: { afterMs: 3000, path: [up(0, 24), up(17, 23).reverse()], dwell: 100, gap: 215 },
+  // One gesture 0→24→17, no wait at 24, so every arm turns at the same moment: list-every-gesture.md §10, TURN-CLOCK.
+  "TURN-CLOCK": { afterMs: 3000, path: [[...up(0, 24), ...up(16, 23).reverse()]], dwell: 100, gap: 215 },
 };
 const RUN = path.join(BASE, "target/want-message");
 mkdirSync(RUN, { recursive: true });
