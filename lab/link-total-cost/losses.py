@@ -1,9 +1,10 @@
 """Each asked frame's losses at both ends, inside its own window: docs/native/evidence/asked-frame-steps.md §What is read.
 
-  python3 -I losses.py OUT > losses.jsonl 2> losses-verdict.json   OUT/congestion too: its arms `port-bbr`, `port-bbr-bound`
+  python3 -I losses.py OUT > losses.jsonl 2> losses-verdict.json   OUT/congestion and OUT/drain too
 """
 import gzip
 import json
+import statistics
 import sys
 from pathlib import Path
 
@@ -141,6 +142,9 @@ def summary(rows: list) -> dict:
             "stepped_with_carrier_drops": share([r for r in mine if r["step"]], lambda r: None if r["carrier_drops"] is None else r["carrier_drops"] > 0),
             "fast_with_carrier_drops": share([r for r in mine if not r["step"]], lambda r: None if r["carrier_drops"] is None else r["carrier_drops"] > 0),
             "sent_per_byte_needed": round(sum(r["server"]["sent_bytes"] for r in counted) / sum(r["bytes"] for r in counted), 3) if counted else None,
+            "server_lost_packets": sum(r["server"]["lost_packets"] for r in counted),
+            "carrier_drops_in_asks": sum(r["carrier_drops"] or 0 for r in mine),
+            "wait_ms_median": round(statistics.median(r["ms"] for r in mine), 1),
             "socket_drops_in_asks": {c: sum(r["socket_drops"].get(c) or 0 for r in mine) for c in sorted({c for r in mine for c in r["socket_drops"]})},
         }
     return out

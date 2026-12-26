@@ -79,6 +79,12 @@ class Losses(unittest.TestCase):
         got = losses.summary([ask(0, 100, False), ask(1, 200, True), ask(2, 100, False)])["port d0"]
         self.assertEqual(got["sent_per_byte_needed"], 1.333)
 
+    def test_an_arm_s_losses_and_drops_are_its_asks_sums(self):
+        """The server's lost packets and the carrier's drops add over the arm's asks; the wait is their median."""
+        losses.mark_steps(self.rows)
+        got = losses.summary(self.rows)["port d0"]
+        self.assertEqual((got["server_lost_packets"], got["carrier_drops_in_asks"], got["wait_ms_median"]), (4, 3, 18.0))
+
 
 if __name__ == "__main__":
     unittest.main()
