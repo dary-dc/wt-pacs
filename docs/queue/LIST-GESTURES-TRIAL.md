@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 12:30 UTC
-heartbeat: 2026-12-26 12:52 UTC
+heartbeat: 2026-12-26 13:02 UTC
 by: 6ViPwRaH
 outputs: claude/list-every-gesture ab5992449
 
@@ -17,6 +17,7 @@ Order: merge claude/list-bounded (done); build; pilot uncounted; pre-register as
 run, rows pushed as they land; §11 results, verdict with scope, plain prose for the owner; line doc; gate (CI not run); draft PR into claude/list-bounded.
 ## Resume
 
+2026-12-26 13:02 UTC: Set 1 running (started 12:52, ~36 s a visit, 120 visits, rows pushed as they land in lab/want-message/rows/gestures.jsonl). Seen: W's server tally is one session's (W dials twice?): check sessions per visit in target/want-message/server-open-bound-cwnd-rank.log. Next sets 2, 3, then gestures.py, §11.
 2026-12-26 12:52 UTC: §10 pre-registered at 9920ce10d (amended ab5992449 before any counted row: WS withdrawn). Set 1 running since 12:53 (120 visits, ~100 min) → lab/want-message/rows/gestures.jsonl; push rows as they land. Next sets 2, 3 per §10, then summary, §11, line doc, PR.
 2026-12-26 12:37 UTC: 36078c8ff merged list-bounded; 1f arms/cells/newOnly pushed on claude/list-every-gesture. Next: pilot (uncounted) to set NORMAL's held range, then pre-register list-every-gesture.md §10, then counted run: BASE=$PWD DIR=/tmp/wm RUNS=4 ARMS=S,A4,W,LA,N CELLS=NORMAL,RUN,FLICK,JUMPS,TURN STEP_MS=30000 OUT=lab/want-message/rows/gestures.jsonl NODE_PATH=$(npm root -g) node lab/want-message/run.mjs
 2026-12-26 12:30 UTC: claimed. Next: the brief.
