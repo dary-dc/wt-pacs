@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-26 (#964; #973, K3: the candidate missed); 2026-12-25 (#869; #737, #803, #843 gathered); 2026-12-24 (#750 gathered); 2026-12-23 (#779; nginx keep-alive, #781); 2026-12-22 (#668, #624, #627, #673, #681; the WebSocket fallback); the rest
+Last verified 2026-12-26 (#964, #973); 12-25 (#869; #737, #803, #843 gathered); 2026-12-24 (#750 gathered); 2026-12-22–23 (#779, #781, #668, #624, #627, #673, #681); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
 71550b59b:docs/lines/transport.md`; 12-22: `f09556301`, then `7d564d6a4`; T7, decided: `9b067f95b`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -103,7 +103,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #737, #803, #843 | the page's `dns-prefetch` (measured: #733); the loss bound's first round; Safari and a network change (`apple-network-change.md` §6) | in `claude/release-gather-7` (12-25), draft |
 | #869 | the re-dial's wait ends at a network's arrival (`redial-after-a-drop.md` §5) | in the release (#873, 12-25) |
 | #964 | T1's tests on recorded links ([controller-tests](../transport/evidence/controller-tests.md)) | draft, fixed 12-26 |
-| #973 | K3, the candidate on the same links (same file §K3's results): missed at 1 % and at the 50 Mbit/s policer | draft, on #964 |
+| #973 | K3, the candidate: missed | draft, on #964 |
 
 ## Owed runs
 
