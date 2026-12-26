@@ -201,7 +201,7 @@ on the device, which stamps both device clocks; the page's cut is placed on its 
 | --- | --- | --- | --- |
 | `lost`: Wi-Fi lost with mobile up | Wi-Fi | `cmd wifi set-wifi-enabled disabled` | after the try |
 | `back`: Wi-Fi back | cellular, Wi-Fi off | `cmd wifi set-wifi-enabled enabled` | — |
-| `silent`: Wi-Fi silent, no notice from the system | Wi-Fi | `iptables`/`ip6tables` DROP in and out on `wlan0` (as root) | 20 s later |
+| `silent`: Wi-Fi silent, no notice from the system | Wi-Fi | `tc` netem loss 100% out of `wlan0`, and `iptables`/`ip6tables` DROP in (as root) | 20 s later |
 | `both`: both down 5 s | Wi-Fi | Wi-Fi off and `svc data disable` | 5 s later, both on |
 | `port`: the port changed by the network alone | Wi-Fi | a datagram to `lab/reconnect-by-case/relay.py`, which gives every client a new source port toward the server | — |
 
@@ -257,5 +257,9 @@ arms on one runner only, **no time a phone's**. Workflow `.github/workflows/reco
 
 **Dry run** (2 rounds a kind, run 51902293982 at `9490e7c02`, not counted): every kind's change was seen in the rows.
 The cuts all succeeded, the relay rebound once a try, and `iptables` worked as root. `both` stopped at its fourth try,
-on a page opened before it had a context (fixed: the wait for it). Rows:
+on a page opened before it had a context (fixed: the wait for it). Its `silent` was not silent: dropping outgoing
+packets with `iptables` makes each send fail with `EPERM` (`send_error … Operation not permitted` in the rows), a
+notice a real dead access point never gives. So the kind now drops outgoing packets in `netem`, where a send succeeds
+and vanishes (amended 2026-12-26). A first counted run, 51904747873, was cancelled for this before its first try, and a
+second dry run of `silent` alone checks it. The dry run's failures at `silent` above came under the old drop. Rows:
 [`reconnect-after-a-loss/by-case-dry-51902293982/`](reconnect-after-a-loss/by-case-dry-51902293982/).
