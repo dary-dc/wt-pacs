@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 20:03 UTC
-heartbeat: 2026-12-26 20:23 UTC
+heartbeat: 2026-12-26 20:29 UTC
 by: rSYE4g9T
-outputs: claude/deploy-by-hand-proof 99a909add
+outputs: claude/deploy-by-hand-proof 54487fd39
 
 ## Plan
 
@@ -19,6 +19,7 @@ If the push of the workflow file is refused: blocked, refusal quoted.
 
 ## Resume
 
+2026-12-26 20:29 UTC: 20:45 run 52003703478: all 7 OLD-page cells pass update and keep; the way back's check report was kept by 8d8f81d40's nginx (its regex wants a comma): body fixed in 54487fd39. Next: read run 52004355361.
 2026-12-26 20:23 UTC: 20:35 run 52003036705 measured: after an update from 8d8f81d40/f893d7743 the server answers 204 and keeps no report (folder uid 33 0700); the way back's check fails on an empty reports_url. Page fixed in 99a909add (earlier block, check fallback); rerun. Next: read it; append a fix row for the server's silent 204.
 2026-12-26 20:18 UTC: 20:25 run 52002415287: every cell stopped on proof noise (step 1 snapshot saw sort's temp files, chattr on links, 443 busy on two runners, raw 503); fixed in 4f3e0f233, rerun. Next: read that run.
 2026-12-26 20:13 UTC: 20:40 pushed claude/deploy-by-hand-proof e3c5b6d89 (page + by-hand.yml, 10 cells). Next: read the by-hand run on it (gh api runs?branch=claude/deploy-by-hand-proof), fix page, rerun.
