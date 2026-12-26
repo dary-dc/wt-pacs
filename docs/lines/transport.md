@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-26 (the recordings to replay); 2026-12-25 (#869; #737, #803, #843 gathered); 2026-12-24 (#750 gathered); 2026-12-23 (#779; nginx keep-alive, #781); 2026-12-22 (#668, #624, #627, #673, #681; the WebSocket fallback); the rest
+Last verified 2026-12-26; 2026-12-25 (#869; #737, #803, #843 gathered); 2026-12-24 (#750 gathered); 2026-12-23 (#779; nginx keep-alive, #781); 2026-12-22 (#668, #624, #627, #673, #681; the WebSocket fallback); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
 71550b59b:docs/lines/transport.md`; 12-22: `f09556301`, then `7d564d6a4`; T7, decided: `9b067f95b`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -89,7 +89,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
 * **The lab host's results not read**: the `-stats` image's path rows; `lab/host/arms.sh` (nothing run on it).
 
-* **Recordings to replay** (`claude/links-from-recordings`, PR_NUM): LTE and 5G chosen, LTE replayed at its rate, 5G over the relay's ceiling; its review is next ([links-from-recordings](../transport/evidence/links-from-recordings.md)).
+* **Recordings to replay** (PR_NUM): LTE replays, 5G is past the relay ([evidence](../transport/evidence/links-from-recordings.md)).
 * **The stall at a reading pace** (#668, reviewed, gathered in #679): [stall-at-a-reading-pace](../transport/evidence/stall-at-a-reading-pace.md).
   Owed separately: why a viewer started under blackouts hangs silently (5 of 13 `release` starts).
 * **Wire asks trimmed** (#687) onto the gather, draft #750; #641's goodbye kept as `EndSession`. CI green (once red at the strip check).
@@ -116,7 +116,6 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   `claude/work-ledger:docs/queue/PHONE-SHORT-SITTING/page.md`; their tools #627, reviewed.
 * T1 on the phone: `bbr` against `cubic-restart` and `bbr-bound`, sitting C of the short sittings' page, cell C and
   `lab/phone/controllers.py` (#653). Owed: the lab host's ports 4435–4436 open; not run.
-* 5G recordings at their own rate (~250 Mbit/s): a host or relay that passes `lab/link-recordings/relay_check.py` W1, W2.
 * The sent-bytes ratio on a phone (#633: `bbr` sends about twice what a 150 ms path holds; [sent-bytes](../transport/evidence/sent-bytes.md) §9).
 
 ## Waits for the owner

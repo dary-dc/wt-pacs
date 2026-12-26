@@ -5,7 +5,7 @@
 
 **The decision.** The controller tests replay links through `lab/scripts/link_impair.py --trace`. Until now they replayed
 three 2012 LTE recordings and step traces (`../../rig-limits.md` §3, *Phone profiles*). This page picks the least set
-of open recordings, at most six, that holds the behaviours [`links-and-needs.md`](../links-and-needs.md) §3 says threaten
+of open recordings, at most six, that holds the behaviours [`links-and-needs.md`](https://github.com/dary-dc/wt-pacs/blob/7aa2cd56f6a0fef8b5121d01f431419f5ea09538/docs/transport/links-and-needs.md) (on `claude/links-and-needs`, PR 950) §3 says threaten
 what we need — **steady, a sudden fall, a sudden rise, a handover's gap, idle to active** — and checks that the relay
 delivers each one's own rate, so a test that cites one replays what was recorded.
 
