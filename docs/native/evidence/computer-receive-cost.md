@@ -65,6 +65,25 @@ ACK rate (the server asking the quinn client for one ACK in 10, as Chromium does
   tree's user + system time (psutil) over the same span, sampled by the driver at the client's start and end marks; the
   server's over the same span tells where the runner saturates.
 
+**Addendum, 2026-12-26, before the rerun's first counted fill (the fixing session).** The review found every slow quinn
+fill of §5.1 at `--peer-ack-every 10`, and Chrome's arm run against a server with that flag on. The rerun changes the
+arms only; §1, §2 and §4 stand as written, "quinn at its best" now meaning quinn against the server at its default.
+
+* **Arms.** `chrome`, `quinn` and (macOS) `quinn-apple` all run against the server at its default: no
+  `--peer-ack-every`, so no ACK_FREQUENCY is sent (quinn's one ACK in 2). Linux keeps one named extra arm,
+  `quinn-ack10`, the quinn client with the server at `--peer-ack-every 10`, so the stalls' tie to the ACK rate is tested
+  on both rates on one runner. The arm called `quinn-ack2` in §5 is the new `quinn`.
+* **Systems.** Linux and macOS, one job each, as before. Windows is not rerun: its quinn arm was server-bound (0.95 of a
+  core) and the default rate costs the server more, so a rerun cannot move its verdict.
+* **Cells, rounds, order:** as above (Linux's four cells, macOS's two; 7 rounds; Williams order seeded by the round).
+* **Stall** (counted, not dropped): a fill whose `10⁶ B/s` is under a third of its arm's median in that cell. Counted per
+  (system, cell, arm), so per ACK rate.
+* **Reading the decision.** §4's rule on macOS with the new `quinn` and `quinn-apple`. If Chrome's median moves against
+  §5.1's 106, the rerun's figure is the one the rule reads; the flag's effect on Chrome is the difference, measured.
+* **Predictions** (*theory*). R1: no stall in any arm at the server's default; on Linux `quinn-ack10` stalls again in
+  at least one fill of 14 (refuted if it does not: then the stalls are not tied to the rate). R2: Chrome's medians move
+  under 10 % from §5 on each system (refuted if more: the flag reached Chrome).
+
 ## 4 · Metrics and rule
 
 * **CPU per 10⁶ B** = client CPU ms ÷ (frames × frame size ÷ 10⁶), median and range of 7.
