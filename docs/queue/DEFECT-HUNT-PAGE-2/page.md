@@ -7,7 +7,7 @@ First the client findings of 12-22 (`docs/queue/DEFECT-HUNT/page.md`), so that n
 branch and seen failing under `DEFECTS=1`, and passing without it.
 
 **A defect counts only with a failing test.** Each is on `claude/defect-hunt-page-2` `ec0c3786c` (tests `6ce69a7e6`,
-`c2a24c0b1`; line doc `ec0c3786c`), gated by `process.env.DEFECTS`, so the gate stays green until its fix lands. For each,
+`c4b3ecb00`; line doc `ec0c3786c`), gated by `process.env.DEFECTS`, so the gate stays green until its fix lands. For each,
 the smallest fix was applied, the test seen passing with its suite green, and the fix reverted; T1's and T3's fixes were
 applied again here and their failures went (measured). **No fix here** (the brief): the review appends the fix rows.
 
