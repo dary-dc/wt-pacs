@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-25 (the app's pages gathered onto the release in one merge, `claude/app-docs-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-26 (how the relay names its series, a proposal, `claude/raw-quic-series`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -51,6 +51,8 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   emulator and two simulators, behaviour only, workflow `port-to-worker`; PR 870.
 * **The viewer in a Tauri app** (2026-12-25): [`../native/evidence/viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md)
   §Where the start stops, workflow `app-shell-tauri-arm`; PR 847.
+* **How the app's relay names its series** (2026-12-26): [`../design/raw-quic-series.md`](../design/raw-quic-series.md);
+  read, a proposal for the owner: the relay dials WebTransport, no server change owed; its review queued.
 * **Not gathered:** `claude/paint-under-page-android` and `claude/webview-fetch-fill-cell` (their pages rest on client and
   server code of their own, on a base 980 commits behind the release).
 
