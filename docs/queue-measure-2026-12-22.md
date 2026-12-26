@@ -13,6 +13,7 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 
 ## Rules of this file
 
+* **Until 2026-12-26 23:40 UTC only the deploy runs (usage, the owner):** the rows DEPLOY-*, DEFECT-HUNT-SERVER-2, DEFECT-HUNT-PAGE-2, their reviews, and the fix and review rows any of these append keep the present time as their not-before. Every other row appended before then gets 12-27 00:15.
 * **Mobile first (the owner, 2026-12-24).** Phones are the product's first platform, computers second; the iPhone may well be the most common one (*not confirmed*: READERS-DEVICES). A design is judged on a phone first. The direction
   under study: the network part native, our page kept for everything else (its decoders and its paint); no product for a reader who has only a browser. The decision is open to change until the owner closes it.
 * **App routes with no link inside the app come first (the owner, 2026-12-25).** The link between the page and the native part stays a valid way; communication inside the app is avoided where it can be (complexity, efficiency, resources). APP-ROUTES-WITHOUT-LINK compares them. No question is posted to Apple or WebKit.

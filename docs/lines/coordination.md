@@ -102,7 +102,7 @@ The app's routes have their own session and its own rows; this section is everyt
 * **The list:** LIST-PROPOSAL is reviewed: a stop comes 2.2 to 3.1 times sooner on runs, flicks and short jumps (measured, one container), but two losses stand unexplained (openings that dial twice at r40; the jump on
   small frames at r150). LIST-IN-THE-PRODUCT-BRANCH now waits for both causes and for LIST-UNDER-CUBIC.
 * **The controller:** its main cost is the deep queue of a mobile network; CUBIC-ON-A-DEEP-QUEUE looks for the smallest change, by theory.
-* **Dispatch:** more than eight rows run, so the starter starts nothing; the six ready rows were fired by hand once. This evening four hourly workers and the remote coordinator run, no local session
+* **Dispatch:** more than eight rows run, so the starter starts nothing; the six ready rows were fired by hand once. Until 23:40 UTC only the deploy's rows run, by one hourly worker and the starter; from then four hourly workers and the remote coordinator, no local session
   (`docs/queue/remote-coordinator.md` §Order is new).
 * **Waits for the owner:** the default controller (PR 959), and `claude/release-v0` moved to the candidate; then the coordinator's log of 15:46, items 3 to 8.
 
