@@ -2398,7 +2398,7 @@ mod tests {
         const CWND_ALLOWANCE: usize = 64 * 1024;
         let frames = 32u32;
         let fx = Fixture::new(frames);
-        // The allowance is sized for Cubic's 12 000-byte start; BBR, the default, starts at 240 000.
+        // The allowance is sized for Cubic's 12 000-byte start; BBR starts at 240 000.
         let tuning = TransportTuning { congestion: crate::transport::tuning::Congestion::CubicRestart, ..TransportTuning::default() };
         let lab = LabLevers { send_window_follows_cwnd: true, ..LabLevers::default() };
         let (port, server) = serving(ServeConfig { lab, tuning, ..fx.config() }).await;
@@ -3170,7 +3170,10 @@ mod tests {
     async fn a_stream_ranked_after_its_header_is_queued_is_sent_at_its_rank() {
         let fills = 48usize;
         let fx = Fixture::new(1);
-        let tuning = TransportTuning { send_window: Some(64 << 20), ..TransportTuning::default() };
+        // The evidence's controller: under `cubic-restart` slow start overflows this loopback relay, and the
+        // losses, not the rank, hold the ask. docs/transport/evidence/ask-behind-fill-headers.md.
+        let congestion = crate::transport::Congestion::Bbr;
+        let tuning = TransportTuning { send_window: Some(64 << 20), congestion, ..TransportTuning::default() };
         let config = ServeConfig { raw_quic: true, tuning, ..fx.config() };
         let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem).await.expect("identity");
         let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
