@@ -23,7 +23,7 @@ Each visit is `lab/link-total-cost/page.js`'s, 20 asks each after 300 ms idle, d
   quinn's endpoint reads for at most `RECV_TIME_BOUND`, 50 µs, a wake, then wakes itself and yields.
 * **`own-runtime`**: the endpoint and its connection made under a tokio runtime of their own, one worker
   (`quic-endpoint`), so quinn's drivers and the UDP socket's readiness are off the readers' workers; the readers stay.
-* **`until-empty`**: the endpoint's read bound set to 1 s (`patches/quinn-0.11.11-recv-bound.patch`), so each wake
+* **`until-empty`**: the endpoint's read bound set to 1 s (`patches/quinn-0.11.11-recv-bound.patch` at `9f8380282`, taken back since), so each wake
   reads until the socket is empty; on the readers' workers as shipped.
 * **`wt`**: the page's own WebTransport, Chromium's QUIC client: the yardstick, the same visit, the same server.
 
@@ -120,9 +120,14 @@ By round, the server's lost packets (*measured*):
 
 Every stepped carrier ask holds a server loss (51 of 51, 65 of 65, 74 of 74). Over a whole visit (the fill with it) the
 carrier's QUIC threads take 4–5 % of one processor (`quic-endpoint`, or the two `tokio-rt-worker`s), Chromium's
-`NetworkService` 14–15 % (*measured*, the per-thread ticks of the first and last sample).
+`NetworkService` 14–15 % (*measured*, the per-thread ticks of the first and last sample). Those are averages over a visit,
+not a burst's ceiling: where the host saturates (the emulator on 4 processors, software rendering) is not measured here.
 
-* **D1 refuted as worded:** `quinn` loses 4.4× `wt`'s packets, not 5×; the gap is the one the brief starts from.
+* **D1 refuted as worded:** `quinn` loses 4.4× `wt`'s packets, not 5×. The yardstick moved: `wt` lost 8 057 here against 2 975 in
+[`asked-frame-steps.md`](asked-frame-steps.md)'s run 51887324138 (the same visit, `bbr`, decode off), 2.7× more, while
+`quinn` matched (35 392 against 37 145); the cause is not known. The brief's gap was about 12×, this run's 4.4×. The verdict
+holds against either (twice 2 975 or twice 8 057 is far under 31 781). (Corrected 2026-12-26: it read "the gap is the
+one the brief starts from".)
 * **D2 refuted:** `own-runtime` loses 3.9× `wt`'s, 10 % under `quinn`'s (lower in 4 of 5 rounds), far from half.
 * **D3 refuted:** `until-empty` loses more than `quinn` (5.2×, more in 4 of 5 rounds): a longer read per wake makes it worse.
 * **D4 holds:** `own-runtime`, the Rust arm that loses least, has the fewest stepped asks (51 of 100) and sends least
@@ -131,14 +136,14 @@ carrier's QUIC threads take 4–5 % of one processor (`quic-endpoint`, or the tw
 ## Verdict
 
 The decision's second row: no change of these two brings the Rust client within twice Chromium's lost packets. Where
-quinn's drivers run accounts for about a tenth of the gap; quinn's read bound for none (reading on makes it worse); and
+quinn's drivers run accounts for about a tenth of the gap; reading until empty makes it worse, and no read bound between 50 µs and 1 s (such as Chromium's) was tried; and
 the client is not short of processor time over a visit. So the slower part is not the endpoint's scheduling nor its
 read per wake, measured; what is left is *theory*, not measured here: the time from the socket becoming readable to
 the endpoint's task running, per wake, against a sender faster than the client on a loopback. The fix for the steps is
 the server's: its loss bound ([`asked-frame-steps.md`](asked-frame-steps.md) §Verdict, 1.16–1.21× sent a byte needed by
 the sums), whose default is the transport's open question ([`../../transport/design.md`](../../transport/design.md)
 §Open). Neither arm is kept: the carrier's switch, the quinn patch and the A/B's loop and workflow are taken back after
-`9f8380282`, where they stay; `losses.py`'s sums stay. Scope: one emulator on one runner, a loopback, decode off,
+`9f8380282`, where they stay; `losses.py`'s sums stay, an additive read the page's table uses. Scope: one emulator on one runner, a loopback, decode off,
 `rmem_max` 262 144; nothing about Wi-Fi or a phone.
 
 ## In plain words, for the owner
