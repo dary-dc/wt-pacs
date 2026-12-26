@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 04:31 UTC
-heartbeat: 2026-12-26 04:31 UTC
+heartbeat: 2026-12-26 04:34 UTC
 by: VsLXddE1
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ Blockers append a fix row and its review in the queue file; minors listed. Ends 
 
 ## Resume
 
+2026-12-26 04:34 UTC: 04:50 UTC: cargo test green with and without lab-levers on cf33ad156 (216/194). Next: mutants redone in /tmp/wt-cand, rows recomputed, findings to docs/queue/CONTROLLER-CANDIDATE-IN-LAB-REVIEW/findings.md
 2026-12-26 04:31 UTC: claimed. Next: the brief.
 
 ## Result
