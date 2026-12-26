@@ -12,8 +12,8 @@ TCP variants were not read for it. So it is written by us, over quinn 0.11's pub
 sources, each quoted verbatim:
 
 * **The queue test** — RFC 9406 (HyStart++) §4.2: *"RttThresh = max(MIN_RTT_THRESH, min(lastRoundMinRTT /
-  MIN_RTT_DIVISOR, MAX_RTT_THRESH))"*, with *"MIN_RTT_THRESH = 4 msec"*, *"MAX_RTT_THRESH = 16 msec"*, *"MIN_RTT_DIVISOR
-  = 8"*, as `lab/cc-classify` already used it: a loss whose last
+  MIN_RTT_DIVISOR, MAX_RTT_THRESH))"*, with §4.3's *"MIN_RTT_THRESH = 4 msec"*, *"MAX_RTT_THRESH = 16 msec"*,
+  *"MIN_RTT_DIVISOR = 8"* (*corrected 2026-12-26*: the constants were cited as §4.2's), as `lab/cc-classify` already used it: a loss whose last
   acknowledged packet took less than the minimum RTT plus that threshold met no queue. The 16 ms ceiling is applied
   (*corrected 2026-12-26, on review*: the first build left it out, following `lab/cc-classify`, which is a precedent
   and not a reason; above a 128 ms minimum RTT that read up to `min/8 − 16 ms` more queue as none, the pushy side.
@@ -78,7 +78,7 @@ q* = min/4. All six fail `the_threshold_is_rfc_9406s`; the last two also `a_loss
 
 ## 4 · The relay check: protocol (2026-12-26, by the session that built the controller)
 
-*Who and when, plainly:* the builder wrote this protocol at 04:10 UTC, five minutes after the run began and after one
+*Who and when, plainly:* the builder wrote this protocol by 04:07 UTC (commit `d4e9462fe`, 04:07:07; *corrected 2026-12-26*: this said 04:10), two minutes after the run began and after one
 8 s smoke round of every cell (not kept) had been seen; the model's 0, 1 and 3 % rows were computed before the smoke,
 its 0.1 % row after it. So this is not a pre-registration in `CLAUDE.md`'s sense. It chooses between nothing, so the
 advocate rule is not invoked; the review row re-checks it blind.
@@ -122,8 +122,8 @@ an agreement with them is derived after the fact, not a pre-registered check.
 | --- | --- | --- | --- | --- | --- |
 | 0 % | 19.40 · 17.7 · 28.2 | 19.40 · 17.2 · 28.2 | 1.00 × 5 | — | the same, queue standing: agrees |
 | 0.1 % | 8.88 [8.41–11.27] · 0.6 · 27.7 | **17.90** [12.27–18.61] · 1.1 · 22.9 | 2.10 2.02 1.22 2.07 1.60 | — | rate 9.5 · ≈ 20: agrees; queue "standing as clean": **refuted** (p50 1.1 against 17.2) |
-| 1 % | 2.71 [2.55–2.97] · 0.6 · 2.9 | 3.08 [2.39–3.37] · 0.6 · 3.6 | 0.94 1.13 0.99 1.12 1.22 | candidate near 19.4: **refuted** (3.08); Cubic 2.83: holds | 2.9 · 2.9: agrees, **no gain** (×1.14 against the 1.5 that refutes) |
-| 3 % | 1.45 [1.31–1.56] · 0.6 · 2.1 | 1.50 [1.42–1.80] · 0.6 · 2.3 | 1.08 1.15 1.05 1.10 0.99 | both at Mathis's 1.64: holds (−12 %, −9 %) | 1.6 · 1.6: agrees |
+| 1 % | 2.71 [2.55–2.97] · 0.6 · 2.9 | 3.08 [2.39–3.37] · 0.6 · 3.6 | 0.94 1.13 0.99 1.12 1.22 | candidate near 19.4: **refuted** (3.08); Cubic 2.83: holds (−4 %, within §4's ±25 %, written after the start; the plan gave no band) | 2.9 · 2.9: agrees, **no gain** (×1.14 against the 1.5 that refutes) |
+| 3 % | 1.45 [1.31–1.56] · 0.6 · 2.1 | 1.50 [1.42–1.80] · 0.6 · 2.3 | 1.08 1.15 1.05 1.10 0.99 | both at Mathis's 1.64: holds (−12 %, −9 %, within §4's ±25 %, as above) | 1.6 · 1.6: agrees |
 
 The clean cell's 19.40 is the relay's 20 Mbit/s less the packets' headers; each arm's bytes are the same to the frame,
 so both sit on the link. Cubic's measured 1 % and 3 % cells are within 5 % and 12 % of the Mathis rate (2.83, 1.64).
