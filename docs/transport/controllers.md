@@ -385,6 +385,56 @@ in a buffer shallower than its 2 BDP cap overflows every round of a probe, by de
 %; Copa overflows nothing below the buffer. Our sender's 2.1× at 150 ms is quinn's, not the specification's (M,
 sent-bytes.md §9).
 
+## Measured beside the specifications: one shaped-lab run, and BBRv3 on application-limited traffic
+
+*Added 2026-12-26.* **(M)** below is one person's run, not ours, read through a page fetch on 2026-12-26 (API access to
+the repository was refused, so no hash is pinned); re-read at source 2026-12-26, the post and its linked tables, every
+figure matching. It was posted
+on quinn's PR 2481 (BBRv3 for quinn `main`) on 2026-12-09 by a user of the PR, not a maintainer: "I ran this PR (head
+`0ebaf7e2`) against main (`620e559d`) in a shaped lab"; "Single upload stream with `quinn-perf`, tc in a router netns, 5
+runs per case, medians below"; "I used an AI assistant to help run these measurements and draft this comment. I checked
+the numbers myself." Its linked tables add: "four variants ran in parallel in separate netns on a shared host, so ranges
+are wider than on an idle machine"; "The policer is a pure token bucket without a queue". Its "main BBR" is quinn's old
+BBR, the model of 0.11.19's (`controllers-in-code.md` §1 at `212c61e99`, "Still so on `main`").
+
+| case (S, the post's words) | PR 2481 BBRv3 | quinn's old BBR | Cubic |
+| --- | --- | --- | --- |
+| "Random loss, 100 Mbit/s, 50 ms RTT, 1.2 MB queue", 1 % | 19.0 Mbit/s (16.0–22.5) | 98.9 "but with 25% of its packets overflowing the queue" (25.5 %, 13.3–29.8, lost in the network) | 2.9 (2.7–3.1) |
+| the same, 2 % | 14.1 (12.2–15.4) | 99.0 (22 % overflow) | 1.9 (1.6–2.0) |
+| "1 Gbit/s, 100 ms RTT, 0.01% loss" | 631 Mbit/s | 805 | 28 |
+| "Policer (token bucket, 4 MB burst, 20 ms RTT)", 50 Mbit/s, loss at the sender | 17.0 % | 50.6 % "(it sends at about 2x the limit)" | 0.23 % |
+| the same, 200 Mbit/s | 5.9 % | 51.8 % | 0.07 % |
+| "Shallow shaper (10 Mbit/s, 10 ms RTT, 150 KB queue), 1 KiB request every 100 ms on a second connection, p50 / p95" | 19.8 / 33.4 ms | 32.5 / 39.1 ms "(one run at 122 ms)" | 112.8 / 130.1 ms |
+
+On the policer "All three get 95–100% of the limit"; on the shallow shaper "Throughput 97–99% for all three"; at 1 Gbit/s
+"The sender is a single thread and was at about 90% of one core for both BBR variants, so this is partly a CPU ceiling."
+Its caveats: "Startup exit on loss was not measured."; "Whether the head tested here is the one the review referred to was
+not checked." (S) Of BBRv3 at 1 %: "stays at about 19% of the link, below the 2%
+loss threshold. The instrumented build showed cwnd around 110 KB, about 18 Mbit/s at 50 ms. I didn't dig further." (S)
+
+*Against this page.* **Cubic:** the Mathis rate at 100 Mbit/s, 50 ms, 1 % is 2.83 Mbit/s and at 2 % 2.0 (D: 1.22 × 1 452 B
+× 8 ÷ (0.05 s × √p)), against 2.9 and 1.9 measured: the Reno-friendly region of §CUBIC holds on its 50 ms cells. At 1 Gbit/s, 100 ms, 0.01 %
+Mathis gives 14.2 and Figure 6's cubic window 21.8 (D: 1.054 × 0.1^¾ ÷ 10⁻³ = 187 packets × 1 452 B × 8 ÷ 0.1 s), against
+28 measured: there Cubic leaves the Reno-friendly region, as theory expects at that RTT and loss. **BBRv3:** at
+1 % it kept 19 % of the link, below the floor §BBRv3 derives (0.6 BDP, ~40 % given up) and inside its "or more", the
+short-term bound's: what the draft's rules cost at 1 % iid loss is, on this one implementation and link, about four
+fifths of the rate (M). It is one code base at one head; whether it is the draft's or the code's is not read here.
+**The old BBR** keeps the rate under random loss by losing a quarter of its packets at the queue, ~1.34 sent per byte
+delivered (D: 1 ÷ (1 − 0.255)). *Limits:* one shared host, iid netem loss, a bulk upload (not our traffic), no radio.
+
+**Application-limited traffic in draft-07** (S, `addbcf4b687b`, fetched again 2026-12-26 and matching its pin). A sample
+is marked so "if there was some moment during the sampled time when congestion control would have allowed data packets to
+be sent, and yet there was no data to send", and then "it marks all bandwidth samples for the next round trip as
+application-limited" (§4.1.1.3). The max filter "discards application-limited samples, since by definition they reflect
+application limits. However, the estimator does use application-limited samples if the measured delivery rate happens to
+be larger than the current BBR.max_bw estimate" (§5.5.4). The probe's loss cut applies when "the ACK indicates that the
+loss rate over the past round trip exceeds the queue pressure objective, and the flow is not application limited"
+(§5.5.10.2); the steady response to loss is stated for "a non-application-limited round trip" (§5.3.3.8.3). Its test
+A.22 asks that samples "marked as application-limited and ... lower than BBR.max_bw" leave the estimate alone. So on our
+reading, app-limited between gestures, the 2 % cut fires during a fill and not between gestures, and the rate a gesture
+is sent at is the last fill's (theory); §3.8's "does not deal well with persistently application limited traffic" is the
+draft's own word on it.
+
 ## Where theory cannot order two controllers
 
 * **BBRv1 against BBRv3 on a phone's link.** v1 keeps more rate under 1–3 % random loss. At 1 % a third of v3's probes

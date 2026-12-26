@@ -123,7 +123,7 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   sessions overflowed the queue from their first second and a far jump in them waited ×2, `cubic-restart` none and no
   cell later (**measured**, 2026-12-22, [`../client/evidence/far-jump-two-modes.md`](../client/evidence/far-jump-two-modes.md)).
   *Theory from the specifications (2026-12-25):* on a phone's links the queue and a fall of the rate part the
-  controllers more than random loss, which the radio's own retransmission keeps rare ([`controllers.md`](controllers.md)).
+  controllers more than random loss, which the radio's own retransmission keeps rare ([`controllers.md`](controllers.md)). One shaped-lab run by a user of quinn's PR 2481 (100 Mbit/s, 50 ms, 1 % iid): the old BBR 98.9 Mbit/s with 25.5 % of its packets lost in the network (≈24.5 % at the queue), the PR's BBRv3 19.0, Cubic 2.9; behind a policer 50.6 · 17.0 · 0.23 % lost (**measured**, not ours, [`controllers.md`](controllers.md) §Measured beside the specifications).
   *Decides:* the server's round-trip samples before each loss on real links; the owner, on the
   phone round's rule. *Evidence:* [`../client/evidence/congestion-controller.md`](../client/evidence/congestion-controller.md),
   [`transport-conclusions.md`](transport-conclusions.md) §1, §9 item 2; a real-link protocol on
